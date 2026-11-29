@@ -1255,6 +1255,11 @@ class SchemaMixin(StoreBasis):
         # nach, bevor es merkt, dass es nichts nachzutragen gibt.
         "council_budget_execution": (None, "source_url", "ris"),
         "council_liquidity": (None, "url", "ris"),
+        # Die Schulstatistik: neu, ohne Altbestand und ohne Altspalten.
+        "council_school_stats":     (None, None, "city"),
+        "council_school_ganztag":   (None, None, "city"),
+        "council_school_forms":     (None, None, "city"),
+        "council_school_locations": (None, None, "opendata"),
         # Die Kontenebene der Teilhaushalte: neu, ohne Altbestand.
         "council_budget_accounts": (None, "url", "ris"),
     "council_enterprise_accounts": (None, None, "ris"),
@@ -4087,6 +4092,50 @@ class SchemaMixin(StoreBasis):
             "document_id INTEGER, url TEXT, template_number TEXT, "
             "probes TEXT NOT NULL, "
             "herkunft_id INTEGER, fetched_at TEXT NOT NULL)"
+        )
+        # Die Schulstatistik des Jahrbuchs (council/schulstatistik.py): je Schule
+        # und Schuljahr Schüler*innen und Klassen. `year` ist der BEGINN des
+        # Schuljahrs (2025 = 2025/26). Jede Ausgabe führt nur das aktuelle
+        # Schuljahr, die Reihe je Schule wächst deshalb erst mit den Ausgaben.
+        # `fulltime`/`parttime` nur für die Berufsbildenden Schulen (0511).
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_school_stats ("
+            "slug TEXT NOT NULL, year INTEGER NOT NULL, "
+            "name TEXT NOT NULL, form TEXT NOT NULL, "
+            "pupils INTEGER NOT NULL, classes INTEGER NOT NULL, "
+            "fulltime INTEGER, parttime INTEGER, "
+            "table_no TEXT NOT NULL, "
+            "herkunft_id INTEGER, fetched_at TEXT NOT NULL, "
+            "PRIMARY KEY (slug, year))"
+        )
+        # Die Grundschulen im Ganztag (Tabelle 0503-1): eigene Tabelle, weil sie
+        # aus einer anderen Tabelle des Jahrbuchs stammt und deshalb eine
+        # andere Herkunft trägt als Schüler- und Klassenzahl.
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_school_ganztag ("
+            "slug TEXT NOT NULL, year INTEGER NOT NULL, "
+            "pupils INTEGER NOT NULL, ganztag_pupils INTEGER NOT NULL, "
+            "herkunft_id INTEGER, fetched_at TEXT NOT NULL, "
+            "PRIMARY KEY (slug, year))"
+        )
+        # Je Schulform und Schuljahr (Übersicht 0501; Reihe der Grundschulen 0504).
+        # `foreign_pupils` gibt es nur aus 0501.
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_school_forms ("
+            "form TEXT NOT NULL, year INTEGER NOT NULL, "
+            "pupils INTEGER NOT NULL, classes INTEGER NOT NULL, "
+            "foreign_pupils INTEGER, table_no TEXT NOT NULL, "
+            "herkunft_id INTEGER, fetched_at TEXT NOT NULL, "
+            "PRIMARY KEY (form, year))"
+        )
+        # Die Schulstandorte (Open Data, dl-de/by-2.0). Mehrere Zeilen je Schule
+        # sind richtig: Außenstellen und Schulen an zwei Orten.
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_school_locations ("
+            "slug TEXT NOT NULL, site TEXT NOT NULL, "
+            "address TEXT, lat REAL NOT NULL, lon REAL NOT NULL, info_url TEXT, "
+            "herkunft_id INTEGER, fetched_at TEXT NOT NULL, "
+            "PRIMARY KEY (slug, site))"
         )
         # Die Kontenebene der Teilhaushalte (council/budget_accounts.py): je
         # Plan, Teilhaushalt, Konto, Jahr und Spaltenart EIN Betrag — „Was

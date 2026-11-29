@@ -214,6 +214,7 @@ ERWARTETE_METHODEN = {
     "assets": "assets_context",
     "approvals": "approvals_context",
     "population": "population_context",
+    "schools": "schools_context",
 }
 
 

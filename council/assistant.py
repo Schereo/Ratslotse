@@ -153,6 +153,10 @@ GELD_AUSSERHALB = frozenset({
     # kommt meist von einer Beschluss-Seite zum Jahresabschluss, nicht aus
     # dem Haushalts-Bereich.
     "handbook",
+    # Die Schulstatistik (11/2026): nur Zähl- und Größenfragen lösen sie aus
+    # („Wie viele Schüler*innen hat die Grundschule X?“); „Schule“ allein
+    # nicht — die steht in fast jeder zweiten Ratsfrage.
+    "schools",
 })
 
 @dataclass(frozen=True)

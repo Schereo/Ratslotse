@@ -157,6 +157,10 @@ die es nicht zeigen:
 | `council_tax_plan` | Je Steuerart und Jahr der **Ansatz des Haushaltsplans** neben dem **Rechnungsergebnis**; `vorlaeufig` ist die Angabe der Quelle über sich selbst. `art` trägt dieselbe Schreibweise wie `council_taxes` — daran hängt die Prüfung der Jahresbeschriftung | Statistisches Jahrbuch, Tabelle 1103 (PDF von oldenburg.de), **alle im Archiv gesicherten Ausgaben** | `scripts/ingest_steuertabellen.py` |
 | `council_business_plans` | Eckwerte der **Wirtschaftspläne** je Eigenbetrieb und Haushaltsjahr — Erfolgsplan (Erträge, Aufwendungen, steuerliche Aufwendungen, Ergebnis), Vermögensplan und Verpflichtungsermächtigungen, dazu der Stand des Verwaltungsentwurfs. Bisher nur der Eigenbetrieb Gebäudewirtschaft und Hochbau, 2019–2026 — als einziger nennt er sie im Beschlusstext | **Die Ratsvorlage selbst** (Beschlussvorschlag), nicht eine Anlage | `scripts/ingest_wirtschaftsplaene.py` |
 | `council_tax_rates` | Die Realsteuer-Hebesätze je **Änderungsjahr** seit 1980 — Grundsteuer A, Grundsteuer B, Gewerbesteuer, dazu der `vorheriger` Satz. Neun Änderungsjahre (27 Zeilen) decken 45 Jahre — zuletzt 2025, als die Grundsteuerreform A auf 500 und B auf 539 Punkte hob | Statistisches Jahrbuch, Tabelle 1105 (auf demselben Blatt wie 1104) | dito |
+| `council_school_stats` | **Schüler\*innen und Klassen je Schule und Schuljahr** (`year` ist der Beginn: 2025 = 2025/26), bei den Berufsbildenden Schulen dazu Voll- und Teilzeit. 57 Schulen in sieben Schulformen | Statistisches Jahrbuch der Stadt, Kapitel 05, Tabellen 0503, 0505, 0507-1, 0508, 0509, 0510, 0511 (PDF von oldenburg.de) | `scripts/ingest_schulstatistik.py` |
+| `council_school_ganztag` | Die Grundschulen im Ganztag: Schüler\*innen und davon im Ganztag (17 Schulen) | Tabelle 0503-1 | dito |
+| `council_school_forms` | Je Schulform und Schuljahr Schüler\*innen und Klassen (Übersicht 0501) — bei den Grundschulen zehn Schuljahre (Tabelle 0504) | Tabellen 0501 und 0504 | dito |
+| `council_school_locations` | Anschrift und Koordinate je Schulstandort (62 Standorte, auch Außenstellen); keine Telefonnummern, keine Namen von Personen | Open-Data-Portal, Datensatz „Schulstandorte“ (dl-de/by-2.0) | dito |
 
 :::note[Zwei Tabellen zu denselben Berichten]
 `council_audit_report_sources` hält die **Fundstelle** des Schlussberichts
@@ -3916,6 +3920,65 @@ Von Hand über SSH muss er dafür nicht mehr laufen: Der Ops-Workflow
 `council_business_plans` mit. Sein Exit-Code wird dort bis ans Ende
 aufgehoben — eine gerissene Rechenprobe färbt den Lauf rot, reißt aber nicht
 den Bericht und die Archiv-Sicherung mit sich, die nach ihm kommen.
+
+## Schulstatistik: Schüler\*innen und Klassen je Schule
+
+Das Statistische Jahrbuch führt in Kapitel 05 je Schule die Schüler\*innen- und
+Klassenzahl. **Gelesen werden die Tabellen, die je Schule berichten:** 0503
+(28 Grundschulen), 0503-1 (Ganztag), 0505 (3 Integrierte Gesamtschulen), 0507-1
+(4 Oberschulen), 0508 (6 Gymnasien), 0509 (Förderschulen), 0510 (8
+nichtstädtische Schulen), 0511 (4 Berufsbildende Schulen) sowie die Übersicht
+0501 und die Reihe 0504. **Nicht gelesen** werden 0512 (Berufsfelder, je Schule
+nur Summen), 0513 (Lehrkräfte, nur je Schulart), 0502 und 0502-1 (Text, andere
+Frage) und die Hochschul-Tabellen.
+
+**Die Grenze der Quelle:** Jede Ausgabe führt je Schule nur das **aktuelle**
+Schuljahr. Die Stadt hält keine alten Ausgaben online (die Adresse trägt den
+Jahrgang), also entsteht die Reihe je Schule aus dem Archiv, das
+`scripts/archive_statistik.py` täglich füllt — wie bei den Steuertabellen. Mit
+der ersten gesicherten Ausgabe (2025/26) steht je Schule **ein** Schuljahr; jede
+weitere Ausgabe fügt eines hinzu. Die einzige echte Zeitreihe der Quelle sind
+die Grundschulen zusammen (0504, zehn Schuljahre). Eine Zügigkeit und eine
+Prognose nennt die Quelle nicht, und der Baustein behauptet keine.
+
+**Die Proben.** Was nicht aufgeht, wird nicht gespeichert; der Lauf meldet es
+und endet mit Exit 2 (der Ops-Lauf wird rot, die übrigen Ingests laufen
+trotzdem):
+
+- die Schulen einer Tabelle ergeben ihre Summenzeile (und jede „Zwischensumme a
+  bis b“), bei Schüler\*innen wie bei Klassen,
+- die Summe der Schulen einer Schulform ist deren Zeile in der Übersicht 0501,
+  die auf einem anderen Blatt steht,
+- das jüngste Schuljahr der Reihe 0504 ist die Summe der 28 Grundschulen,
+- die Ganztagstabelle nennt dieselbe Schülerzahl wie die Grundschultabelle, und
+  die Prozentspalte ist nachgerechnet,
+- Voll- plus Teilzeit ergeben bei den Berufsbildenden Schulen die Gesamtzahl,
+- **steht ein Schuljahr in zwei Ausgaben, nennen beide dieselben Zahlen** —
+  sonst wird das Schuljahr dieser Schule nicht gespeichert.
+
+**Die Namen sind kuratiert.** Die Tabellen schreiben dieselbe Schule
+verschieden („Dietrichsfeld“ und „Drietrichsfeld“, „Bürgeresch²“ mit
+Fußnote), und „Eversten“ meint je Tabelle eine andere Schule. Der Abgleich läuft
+je Schulform über die Liste `SCHULEN` in `council/schulstatistik.py`; ein Name, der dort
+fehlt (neue Schule, Umbenennung), verwirft die Tabelle und steht im Protokoll.
+Dasselbe gilt für die Standorte: Jeder der 62 Einträge des Datensatzes ist über
+eine Namensliste einer Schule zugeordnet, ein unbekannter Name wird nicht
+übernommen.
+
+**Lauf.** `scripts/ingest_schulstatistik.py` hängt im Ops-Lauf „Finanzdaten
+einlesen“ hinter den Steuertabellen. Er liest alle Ausgaben im Archiv, älteste
+zuerst, und die Live-Dateien; ohne Archiv liest er nur diese. Der
+Bestandsschutz ersetzt nichts durch ein deutlich kleineres Ergebnis.
+
+**Abfrage.** Die Facette `schools` der KI-Frage (`council/geld/schools.py`)
+antwortet auf Zähl- und Größenfragen: „Wie viele Schüler\*innen hat die
+Grundschule Nadorst?“, „Wie haben sich die Schülerzahlen der IGS Flötenteich
+entwickelt?“, „Wie viele Klassen hat das Herbartgymnasium?“. Eine Frage, die nur
+das Wort „Schule“ trägt („Was wurde zur Sanierung der Grundschule X
+beschlossen?“), löst sie nicht aus. Lotti (`haushalt_nachschlagen`) und der
+MCP-Server (`budget_search`) bekommen denselben Baustein, die Reihe der
+Grundschulen auch als `zeitreihe` / `budget_series` mit dem Schlüssel
+`grundschueler`.
 
 ## Was bewusst fehlt
 

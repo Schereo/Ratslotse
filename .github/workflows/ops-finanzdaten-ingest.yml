@@ -358,6 +358,18 @@ jobs:
             # die von gestern schon.
             .venv/bin/python scripts/ingest_steuertabellen.py
 
+            # Die Schulstatistik des Jahrbuchs (Kapitel 05): Schüler*innen und
+            # Klassen je Schule, dazu die Standorte aus dem Open-Data-Portal.
+            # Keine Abhängigkeit von den Finanztabellen — aber dieselbe
+            # Eigenschaft wie die Steuertabellen: Jede Ausgabe führt je Schule
+            # nur das aktuelle Schuljahr, die Reihe entsteht allein aus dem
+            # Archiv (scripts/archive_statistik.py). Deshalb steht der Lauf
+            # VOR der heutigen Sicherung und NICHT unter `set -e`: Eine Probe,
+            # die reißt, meldet sich über den Exit-Code ganz unten, ohne die
+            # übrigen Ingests mitzunehmen.
+            schulen=0
+            .venv/bin/python scripts/ingest_schulstatistik.py || schulen=$?
+
             # Die dritte Schuldenzahl (Tabellenband der Statistischen Ämter).
             # Steht NACH ingest_finanzberichte.py, und das ist Pflicht, keine
             # Sortierlaune: Der Lauf speichert nur bei bestandener
@@ -431,6 +443,12 @@ jobs:
                 # Ausgabe nur drei Jahrgänge führt — sonst liest der Lauf das
                 # Archiv nicht mit.
                 "council_tax_plan", "council_tax_rates",
+                # Die Schulstatistik des Jahrbuchs. Bei `council_school_stats`
+                # sagt die Jahresspanne mehr als die Zeilenzahl: Sie muss mit
+                # den Ausgaben im Archiv WACHSEN, sonst liest der Lauf nur die
+                # Live-Datei.
+                "council_school_stats", "council_school_ganztag",
+                "council_school_forms", "council_school_locations",
                 # Bürgschaftsbestand und die dritte Schuldenzahl (#619). Bei
                 # `council_integrated_debt` ist EINE Zeile der
                 # Sollzustand, nicht ein Mangel: Die Quelle verbietet die
@@ -581,6 +599,13 @@ jobs:
               echo "Abruf, der dreimal ins Leere lief. Die gespeicherten Reihen"
               echo "bleiben stehen; die übrigen Ingests sind durchgelaufen."
             fi
+            if [ "$schulen" -ne 0 ]; then
+              echo ""
+              echo "Die Schulstatistik hat Exit $schulen gemeldet — eine Probe ist"
+              echo "gerissen oder eine Schule fehlt in council/schulstatistik.py."
+              echo "Was die Probe bestanden hat, ist gespeichert; die Meldung oben"
+              echo "nennt Tabelle und Grund."
+            fi
             if [ "$regional" -ne 0 ]; then
               echo ""
               echo "Die Regionaldatenbank hat Exit $regional gemeldet — meist ein"
@@ -595,6 +620,9 @@ jobs:
             # sein, wenn jemand nachschaut, warum.
             if [ "$ocr" -ne 0 ]; then
               exit "$ocr"
+            fi
+            if [ "$schulen" -ne 0 ]; then
+              exit "$schulen"
             fi
             if [ "$regional" -ne 0 ]; then
               exit "$regional"
