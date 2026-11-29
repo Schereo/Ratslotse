@@ -8478,5 +8478,636 @@
     }
    ]
   }
+ ],
+ "entwurf": [
+  {
+   "year": 2027,
+   "previous_year": 2026,
+   "totals": {
+    "revenues": 766437122.0,
+    "expenses": 939088893.0,
+    "result": -172651771.0
+   },
+   "previous": {
+    "revenues": 812860891.0,
+    "expenses": 883918387.0,
+    "result": -71057496.0
+   },
+   "annual_result": -170145721.0,
+   "bridge": {
+    "start": -71057496.0,
+    "end": -172651771.0,
+    "steps": [
+     {
+      "key": "taxes",
+      "side": "revenue",
+      "change": -63487300.0
+     },
+     {
+      "key": "grants",
+      "side": "revenue",
+      "change": 5699838.0
+     },
+     {
+      "key": "reimbursements",
+      "side": "revenue",
+      "change": 10336254.0
+     },
+     {
+      "key": "other_revenues",
+      "side": "revenue",
+      "change": 1027439.0
+     },
+     {
+      "key": "staff",
+      "side": "expense",
+      "change": -17734741.0
+     },
+     {
+      "key": "transfers",
+      "side": "expense",
+      "change": -33397298.0
+     },
+     {
+      "key": "goods_services",
+      "side": "expense",
+      "change": -168338.0
+     },
+     {
+      "key": "other_expenses",
+      "side": "expense",
+      "change": -3870129.0
+     }
+    ]
+   },
+   "areas": [
+    {
+     "sub_budget_no": 10,
+     "area": "Soziales und Gesundheit",
+     "previous_area": null,
+     "revenues": 179607519.0,
+     "expenses": 300933427.0,
+     "previous_revenues": 169924514.0,
+     "previous_expenses": 282296053.0
+    },
+    {
+     "sub_budget_no": 11,
+     "area": "Jugend und Familie",
+     "previous_area": null,
+     "revenues": 44080389.0,
+     "expenses": 170233400.0,
+     "previous_revenues": 39340080.0,
+     "previous_expenses": 169215201.0
+    },
+    {
+     "sub_budget_no": 4,
+     "area": "Finanzmanagement und Recht",
+     "previous_area": null,
+     "revenues": 462418565.0,
+     "expenses": 119305825.0,
+     "previous_revenues": 529282893.0,
+     "previous_expenses": 100677045.0
+    },
+    {
+     "sub_budget_no": 12,
+     "area": "Schule, Bildung und Sport",
+     "previous_area": "Schule und Bildung",
+     "revenues": 11008389.0,
+     "expenses": 88231742.0,
+     "previous_revenues": 10216595.0,
+     "previous_expenses": 75319287.0
+    },
+    {
+     "sub_budget_no": 5,
+     "area": "Sicherheit und Ordnung",
+     "previous_area": null,
+     "revenues": 34035749.0,
+     "expenses": 69180965.0,
+     "previous_revenues": 31887296.0,
+     "previous_expenses": 65290098.0
+    },
+    {
+     "sub_budget_no": 2,
+     "area": "Personal/Organisation/Digitalisierung/IT",
+     "previous_area": null,
+     "revenues": 4348776.0,
+     "expenses": 57397590.0,
+     "previous_revenues": 2699963.0,
+     "previous_expenses": 47027469.0
+    },
+    {
+     "sub_budget_no": 8,
+     "area": "Verkehr und Straßenbau",
+     "previous_area": null,
+     "revenues": 18334499.0,
+     "expenses": 46803583.0,
+     "previous_revenues": 17510636.0,
+     "previous_expenses": 46194645.0
+    },
+    {
+     "sub_budget_no": 9,
+     "area": "Klima/Umwelt/Mobilität/Bau/Grün/Friedh.",
+     "previous_area": null,
+     "revenues": 6872023.0,
+     "expenses": 32849856.0,
+     "previous_revenues": 6000586.0,
+     "previous_expenses": 32207954.0
+    },
+    {
+     "sub_budget_no": 6,
+     "area": "Kultur und Museen",
+     "previous_area": "Kultur, Museen, Sport",
+     "revenues": 1551872.0,
+     "expenses": 27426360.0,
+     "previous_revenues": 1881825.0,
+     "previous_expenses": 39716418.0
+    },
+    {
+     "sub_budget_no": 1,
+     "area": "Verwaltungsführung",
+     "previous_area": null,
+     "revenues": 628893.0,
+     "expenses": 9704950.0,
+     "previous_revenues": 867043.0,
+     "previous_expenses": 9711554.0
+    },
+    {
+     "sub_budget_no": 7,
+     "area": "Stadtplanung",
+     "previous_area": null,
+     "revenues": 893571.0,
+     "expenses": 8190951.0,
+     "previous_revenues": 612468.0,
+     "previous_expenses": 7380667.0
+    },
+    {
+     "sub_budget_no": 3,
+     "area": "Wirtschaftsförderung, Liegenschaften",
+     "previous_area": null,
+     "revenues": 2258271.0,
+     "expenses": 7442161.0,
+     "previous_revenues": 2217788.0,
+     "previous_expenses": 7398937.0
+    },
+    {
+     "sub_budget_no": 13,
+     "area": "nicht rechtsfähige Stiftungen",
+     "previous_area": null,
+     "revenues": 398604.0,
+     "expenses": 269076.0,
+     "previous_revenues": 419204.0,
+     "previous_expenses": 363566.0
+    }
+   ],
+   "movers": [
+    {
+     "account_no": "30130000",
+     "label": "Gewerbesteuer",
+     "kind": "revenue",
+     "amount": 153400000.0,
+     "previous": 227000000.0,
+     "change": -73600000.0,
+     "sub_budget_no": 4,
+     "area": "Finanzmanagement und Recht"
+    },
+    {
+     "account_no": "43150003",
+     "label": "Zuschüsse an verb. Unternehmen Klinikum",
+     "kind": "expense",
+     "amount": 35000000.0,
+     "previous": 21356000.0,
+     "change": 13644000.0,
+     "sub_budget_no": 4,
+     "area": "Finanzmanagement und Recht"
+    },
+    {
+     "account_no": "34811000",
+     "label": "Erstattungen vom Land - örtliche Träger-",
+     "kind": "revenue",
+     "amount": 132014924.0,
+     "previous": 121953346.0,
+     "change": 10061578.0,
+     "sub_budget_no": null,
+     "area": null
+    },
+    {
+     "account_no": "43390000",
+     "label": "Sonstige soziale Leistungen",
+     "kind": "expense",
+     "amount": 104480682.0,
+     "previous": 95498182.0,
+     "change": 8982500.0,
+     "sub_budget_no": null,
+     "area": null
+    },
+    {
+     "account_no": "43310000",
+     "label": "Soziale Leist.an natürl. Pers.außerh.v. E",
+     "kind": "expense",
+     "amount": 79991100.0,
+     "previous": 72942100.0,
+     "change": 7049000.0,
+     "sub_budget_no": null,
+     "area": null
+    },
+    {
+     "account_no": "30220000",
+     "label": "Gemeindeanteil an der Umsatzsteuer",
+     "kind": "revenue",
+     "amount": 31817100.0,
+     "previous": 25905700.0,
+     "change": 5911400.0,
+     "sub_budget_no": 4,
+     "area": "Finanzmanagement und Recht"
+    },
+    {
+     "account_no": "43410000",
+     "label": "Gewerbesteuerumlage",
+     "kind": "expense",
+     "amount": 11975900.0,
+     "previous": 17108630.0,
+     "change": -5132730.0,
+     "sub_budget_no": 4,
+     "area": "Finanzmanagement und Recht"
+    },
+    {
+     "account_no": "43150004",
+     "label": "Zuschüsse an verb. Unternehmen VWG",
+     "kind": "expense",
+     "amount": 21500000.0,
+     "previous": 16493040.0,
+     "change": 5006960.0,
+     "sub_budget_no": 4,
+     "area": "Finanzmanagement und Recht"
+    }
+   ],
+   "outlook": [
+    {
+     "year": 2023,
+     "kind": "actual",
+     "result": 49954927.29
+    },
+    {
+     "year": 2024,
+     "kind": "actual",
+     "result": 34641139.1
+    },
+    {
+     "year": 2025,
+     "kind": "actual",
+     "result": -28549511.08
+    },
+    {
+     "year": 2026,
+     "kind": "plan",
+     "result": -71057496.0
+    },
+    {
+     "year": 2027,
+     "kind": "draft",
+     "result": -172651771.0
+    },
+    {
+     "year": 2028,
+     "kind": "financial_plan",
+     "result": -165527720.0
+    },
+    {
+     "year": 2029,
+     "kind": "financial_plan",
+     "result": -182658526.0
+    },
+    {
+     "year": 2030,
+     "kind": "financial_plan",
+     "result": -199605363.0
+    }
+   ],
+   "upcoming": [
+    {
+     "ksinr": 4615,
+     "date": "2026-12-01",
+     "time": "17:00",
+     "committee": "Schulausschuss",
+     "items": 1
+    },
+    {
+     "ksinr": 4643,
+     "date": "2026-12-02",
+     "time": "17:00",
+     "committee": "Ausschuss für Finanzen und Beteiligungen",
+     "items": 5
+    },
+    {
+     "ksinr": 4620,
+     "date": "2026-12-07",
+     "time": "17:00",
+     "committee": "Ausschuss für Wirtschaftsförderung, Digitalisierung und internationale Zusammenarbeit",
+     "items": 2
+    }
+   ],
+   "beleg": {
+    "label": "2027 005 Vw Gesamtergebnishaushalt Haushalt 2027 Verwaltungsentwurf",
+    "citation": "Gesamtergebnishaushalt, Posten 1–24 — Spalte „Ansatz 2027“ und die drei Finanzplanungsjahre",
+    "page": null,
+    "as_of": "Haushaltsplan 2027, Anlage 005 — Stand der Einbringung",
+    "url": "https://ratsinfo.oldenburg.de/bi/getfile.asp?id=316693&type=do"
+   }
+  }
+ ],
+ "sicherung": [
+  {
+   "year": 2027,
+   "full": true,
+   "statement": "Die Stadt Oldenburg wird sich daher ab dem Jahr 2027 in die Haushaltssicherung begeben müssen und hat ein entsprechendes Haushaltskonsolidierungskonzept aufgestellt.",
+   "source": {
+    "label": "2027 001 Vw Vorbericht Haushalt 2027 Verwaltungsentwurf",
+    "url": "https://ratsinfo.oldenburg.de/bi/getfile.asp?id=316689&type=do",
+    "as_of": null
+   },
+   "reserve": {
+    "amount": 197800000.0,
+    "forecast_year": 2026,
+    "forecast_deficit": 64900000.0,
+    "remaining": 132900000.0,
+    "remaining_as_of": "2026-12-31",
+    "draft_deficit": 170145721.0,
+    "uncovered": 37200000.0
+   },
+   "concept": {
+    "source": {
+     "label": "2027 027 Vw Konsolidierungskonzept 2027",
+     "url": "https://ratsinfo.oldenburg.de/bi/getfile.asp?id=316684&type=do",
+     "as_of": null
+    },
+    "years": [
+     {
+      "year": 2027,
+      "deficit": -170145721.0,
+      "revenue_measures": 6155300.0,
+      "expense_measures": 805868.0,
+      "relief": 6961168.0,
+      "deficit_after": -163184553.0
+     },
+     {
+      "year": 2028,
+      "deficit": -162617670.0,
+      "revenue_measures": 7155300.0,
+      "expense_measures": 572168.0,
+      "relief": 7727468.0,
+      "deficit_after": -154890202.0
+     },
+     {
+      "year": 2029,
+      "deficit": -183398476.0,
+      "revenue_measures": 8155300.0,
+      "expense_measures": 575868.0,
+      "relief": 8731168.0,
+      "deficit_after": -174667308.0
+     },
+     {
+      "year": 2030,
+      "deficit": -200345313.0,
+      "revenue_measures": 8155300.0,
+      "expense_measures": 572168.0,
+      "relief": 8727468.0,
+      "deficit_after": -191617845.0
+     }
+    ]
+   },
+   "measures": [
+    {
+     "code": "HSK27_20.40",
+     "label": "Erhöhung der Grundsteuer",
+     "kind": "revenue",
+     "amounts": [
+      {
+       "year": 2027,
+       "amount": 5000000.0
+      },
+      {
+       "year": 2028,
+       "amount": 5000000.0
+      },
+      {
+       "year": 2029,
+       "amount": 5000000.0
+      },
+      {
+       "year": 2030,
+       "amount": 5000000.0
+      }
+     ]
+    },
+    {
+     "code": "HSK27_41.88",
+     "label": "Anpassung der allgemeinen Parkgebühren sowie die Gebühren der Bewohnerparkausweise",
+     "kind": "revenue",
+     "amounts": [
+      {
+       "year": 2027,
+       "amount": 1000000.0
+      },
+      {
+       "year": 2028,
+       "amount": 2000000.0
+      },
+      {
+       "year": 2029,
+       "amount": 3000000.0
+      },
+      {
+       "year": 2030,
+       "amount": 3000000.0
+      }
+     ]
+    },
+    {
+     "code": "HSK27_50.108",
+     "label": "Anpassung der Finanzierung Ambulante Flächenorientierte Beratung nach § 67 SGB XII",
+     "kind": "expense",
+     "amounts": [
+      {
+       "year": 2027,
+       "amount": 125000.0
+      },
+      {
+       "year": 2028,
+       "amount": 125000.0
+      },
+      {
+       "year": 2029,
+       "amount": 125000.0
+      },
+      {
+       "year": 2030,
+       "amount": 125000.0
+      }
+     ]
+    },
+    {
+     "code": "HSK27_12.37",
+     "label": "Einsparung durch vergünstigte Microsoft-Lizenzen im Bildungsbereich",
+     "kind": "expense",
+     "amounts": [
+      {
+       "year": 2027,
+       "amount": 120000.0
+      },
+      {
+       "year": 2028,
+       "amount": 120000.0
+      },
+      {
+       "year": 2029,
+       "amount": 120000.0
+      },
+      {
+       "year": 2030,
+       "amount": 120000.0
+      }
+     ]
+    },
+    {
+     "code": "HSK27_55.137",
+     "label": "befristeter Wegfall des Sicherheitsdienstes für die Kommunale Gemeinschaftsunterkunft (KGU) RatsherrSchulze-Straße",
+     "kind": "expense",
+     "amounts": [
+      {
+       "year": 2027,
+       "amount": 100000.0
+      },
+      {
+       "year": 2028,
+       "amount": 0.0
+      },
+      {
+       "year": 2029,
+       "amount": 0.0
+      },
+      {
+       "year": 2030,
+       "amount": 0.0
+      }
+     ]
+    },
+    {
+     "code": "HSK27_12.36",
+     "label": "Einsparungen durch Verschiebung von Beschaffungen im Bereich Schul-IT",
+     "kind": "expense",
+     "amounts": [
+      {
+       "year": 2027,
+       "amount": 80000.0
+      },
+      {
+       "year": 2028,
+       "amount": 0.0
+      },
+      {
+       "year": 2029,
+       "amount": 0.0
+      },
+      {
+       "year": 2030,
+       "amount": 0.0
+      }
+     ]
+    },
+    {
+     "code": "HSK27_41.89",
+     "label": "Anpassung der Parkgebühren für das Parkhaus am ZOB",
+     "kind": "revenue",
+     "amounts": [
+      {
+       "year": 2027,
+       "amount": 70000.0
+      },
+      {
+       "year": 2028,
+       "amount": 70000.0
+      },
+      {
+       "year": 2029,
+       "amount": 70000.0
+      },
+      {
+       "year": 2030,
+       "amount": 70000.0
+      }
+     ]
+    },
+    {
+     "code": "HSK27_55.136",
+     "label": "Umbesetzung einer Stelle bei der Migrationssozialarbeit",
+     "kind": "expense",
+     "amounts": [
+      {
+       "year": 2027,
+       "amount": 62530.0
+      },
+      {
+       "year": 2028,
+       "amount": 62530.0
+      },
+      {
+       "year": 2029,
+       "amount": 62530.0
+      },
+      {
+       "year": 2030,
+       "amount": 62530.0
+      }
+     ]
+    },
+    {
+     "code": "HSK27_21.52",
+     "label": "Gebührenerhöhung bei den Kfz-Mängelverfahren",
+     "kind": "revenue",
+     "amounts": [
+      {
+       "year": 2027,
+       "amount": 57500.0
+      },
+      {
+       "year": 2028,
+       "amount": 57500.0
+      },
+      {
+       "year": 2029,
+       "amount": 57500.0
+      },
+      {
+       "year": 2030,
+       "amount": 57500.0
+      }
+     ]
+    },
+    {
+     "code": "HSK27_12.35",
+     "label": "Einsparungen durch Verschiebung von ITBeschaffungen",
+     "kind": "expense",
+     "amounts": [
+      {
+       "year": 2027,
+       "amount": 50000.0
+      },
+      {
+       "year": 2028,
+       "amount": 0.0
+      },
+      {
+       "year": 2029,
+       "amount": 0.0
+      },
+      {
+       "year": 2030,
+       "amount": 0.0
+      }
+     ]
+    }
+   ],
+   "measures_total": 42
+  }
  ]
 }

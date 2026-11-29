@@ -2687,6 +2687,11 @@ export interface paths {
          *       Angabe darf keine der Zahlen angezeigt werden**,
          *     - ``upcoming``: die nächsten Sitzungen, auf deren Tagesordnung der Entwurf
          *       steht (höchstens drei),
+         *     - ``security``: die Haushaltssicherung, wenn der Vorbericht sie nennt —
+         *       sein wörtlicher Satz, seine Rechnung zur Rücklage und die Tabelle des
+         *       Sicherungskonzepts. Alles aus den beiden Dokumenten gelesen und nur
+         *       enthalten, wenn es aufgeht; ``reserve`` und ``concept`` können einzeln
+         *       ``null`` sein,
          *     - ``investments``, ``staff``, ``fees``: was der Entwurf außerhalb des
          *       Ergebnishaushalts mitbringt; ``null``, wo es (noch) nicht vorliegt.
          *
@@ -10621,6 +10626,45 @@ export interface components {
             previous_year: number | null;
             /** Rows */
             rows: components["schemas"]["BudgetDraftRow"][];
+            /**
+             * BudgetDraftSecurity
+             * @description Haushaltssicherung (``council/budget_security.py``): der wörtliche Satz
+             *     des Vorberichts, seine Rechnung und die Tabelle des Sicherungskonzepts.
+             */
+            security: {
+                /** BudgetDraftSecurityConcept */
+                concept: {
+                    /** Measures */
+                    measures: components["schemas"]["BudgetDraftSecurityMeasure"][];
+                    source: components["schemas"]["BudgetDraftSource"];
+                    /** Years */
+                    years: components["schemas"]["BudgetDraftSecurityYear"][];
+                } | null;
+                /**
+                 * BudgetDraftSecurityReserve
+                 * @description Die Rechnung des Vorberichts, warum die Rücklage nicht reicht — alle
+                 *     Beträge positiv, in Euro.
+                 */
+                reserve: {
+                    /** Amount */
+                    amount: number;
+                    /** Draft Deficit */
+                    draft_deficit: number;
+                    /** Forecast Deficit */
+                    forecast_deficit: number;
+                    /** Forecast Year */
+                    forecast_year: number;
+                    /** Remaining */
+                    remaining: number;
+                    /** Remaining As Of */
+                    remaining_as_of: string;
+                    /** Uncovered */
+                    uncovered: number;
+                } | null;
+                source: components["schemas"]["BudgetDraftSource"];
+                /** Statement */
+                statement: string;
+            } | null;
             /** BudgetDraftSource */
             source: {
                 /** As Of */
@@ -10744,6 +10788,110 @@ export interface components {
             revenues: number;
             /** Source Url */
             source_url: string | null;
+        };
+        /**
+         * BudgetDraftSecurity
+         * @description Haushaltssicherung (``council/budget_security.py``): der wörtliche Satz
+         *     des Vorberichts, seine Rechnung und die Tabelle des Sicherungskonzepts.
+         */
+        BudgetDraftSecurity: {
+            /** BudgetDraftSecurityConcept */
+            concept: {
+                /** Measures */
+                measures: components["schemas"]["BudgetDraftSecurityMeasure"][];
+                source: components["schemas"]["BudgetDraftSource"];
+                /** Years */
+                years: components["schemas"]["BudgetDraftSecurityYear"][];
+            } | null;
+            /**
+             * BudgetDraftSecurityReserve
+             * @description Die Rechnung des Vorberichts, warum die Rücklage nicht reicht — alle
+             *     Beträge positiv, in Euro.
+             */
+            reserve: {
+                /** Amount */
+                amount: number;
+                /** Draft Deficit */
+                draft_deficit: number;
+                /** Forecast Deficit */
+                forecast_deficit: number;
+                /** Forecast Year */
+                forecast_year: number;
+                /** Remaining */
+                remaining: number;
+                /** Remaining As Of */
+                remaining_as_of: string;
+                /** Uncovered */
+                uncovered: number;
+            } | null;
+            source: components["schemas"]["BudgetDraftSource"];
+            /** Statement */
+            statement: string;
+        };
+        /** BudgetDraftSecurityAmount */
+        BudgetDraftSecurityAmount: {
+            /** Amount */
+            amount: number;
+            /** Year */
+            year: number;
+        };
+        /** BudgetDraftSecurityConcept */
+        BudgetDraftSecurityConcept: {
+            /** Measures */
+            measures: components["schemas"]["BudgetDraftSecurityMeasure"][];
+            source: components["schemas"]["BudgetDraftSource"];
+            /** Years */
+            years: components["schemas"]["BudgetDraftSecurityYear"][];
+        };
+        /** BudgetDraftSecurityMeasure */
+        BudgetDraftSecurityMeasure: {
+            /** Amounts */
+            amounts: components["schemas"]["BudgetDraftSecurityAmount"][];
+            /** Code */
+            code: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "revenue" | "expense" | "receipts" | "payments";
+            /** Label */
+            label: string;
+        };
+        /**
+         * BudgetDraftSecurityReserve
+         * @description Die Rechnung des Vorberichts, warum die Rücklage nicht reicht — alle
+         *     Beträge positiv, in Euro.
+         */
+        BudgetDraftSecurityReserve: {
+            /** Amount */
+            amount: number;
+            /** Draft Deficit */
+            draft_deficit: number;
+            /** Forecast Deficit */
+            forecast_deficit: number;
+            /** Forecast Year */
+            forecast_year: number;
+            /** Remaining */
+            remaining: number;
+            /** Remaining As Of */
+            remaining_as_of: string;
+            /** Uncovered */
+            uncovered: number;
+        };
+        /** BudgetDraftSecurityYear */
+        BudgetDraftSecurityYear: {
+            /** Deficit */
+            deficit: number;
+            /** Deficit After */
+            deficit_after: number;
+            /** Expense Measures */
+            expense_measures: number;
+            /** Relief */
+            relief: number;
+            /** Revenue Measures */
+            revenue_measures: number;
+            /** Year */
+            year: number;
         };
         /** BudgetDraftSession */
         BudgetDraftSession: {
@@ -34154,4 +34302,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 64dbd4820ac4d1770f60bd61b83a0a9ac45799c95cf5f7625cf2a9854e06af78
+// vertrag-sha256: b8980e4c67073ab502bf93cf3a4de978db5abdeed27cb71ff726291402f34c44
