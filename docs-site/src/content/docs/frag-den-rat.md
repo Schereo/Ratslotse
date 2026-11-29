@@ -21,9 +21,11 @@ nachdem, welche Kanäle die Frage braucht. Die Texte baut der Server
 (`council/search_trail.py`) und schickt sie im gewohnten `step`-Rahmen:
 `text` öffnet einen Eintrag, `detail` ohne `text` ist das Ergebnis des
 zuletzt geöffneten. `step` bleibt eine der drei Phasen `expand`, `search`,
-`answer`, die ausgelieferte App liest also weiter nur die Phase. Das Web
-zeigt die Liste in der Ladekarte und danach zugeklappt über der Antwort
-(`components/suchweg.tsx`). Vorbild war der Ratsinformations-Chatbot der
+`answer`, eine ältere App liest also weiter nur die Phase. Web und App
+zeigen die Liste beim Warten und danach zugeklappt über der Antwort
+(`components/suchweg.tsx`; in der App `SearchTrailView.swift`, die Regeln der
+Rahmen in `SearchTrail.swift` im API-Paket). Ein Server ohne Suchweg bekommt
+in beiden je Phase einen Eintrag ohne Ergebnis. Vorbild war der Ratsinformations-Chatbot der
 Stadt Potsdam (siehe [Alternativen](/docs/alternativen/#ris-bot-potsdam)).
 
 Einzelne Aspekte haben eigene Abschnitte auf der Seite
