@@ -1,0 +1,52 @@
+name: "Ops: Beschlüsse ohne Beleg im Protokoll entfernen"
+
+# Räumt Beschlüsse weg, die in ihrem Protokoll nicht vorkommen — vom
+# Extraktionsmodell erfundene Blöcke (Anlass 29.11.2026: 25 Zeilen an der
+# Sitzung des Kulturausschusses vom 18.11.2025). Dieselbe Regel hält solche
+# Blöcke seitdem beim Einlesen draußen (council/protocols.py::split_unsupported);
+# dieser Lauf ist für den Bestand. Ohne Haken ist er ein Bericht.
+
+on:
+  workflow_dispatch:
+    inputs:
+      umgebung:
+        description: "Welche VM? (prod = ratslotse.de)"
+        type: choice
+        required: true
+        default: dev
+        options: [dev, prod]
+      ausfuehren:
+        description: "Wirklich löschen (aus = nur Bericht)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ops-erfundene-beschluesse-${{ inputs.umgebung }}
+  cancel-in-progress: false
+
+jobs:
+  aufraeumen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/actions
+          persist-credentials: false
+
+      - name: "Beschlüsse ohne Beleg (${{ inputs.umgebung }})"
+        uses: ./.github/actions/ssh
+        with:
+          host: ${{ inputs.umgebung == 'prod' && secrets.VPS_HOST || secrets.VPS_DEV_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.VPS_SSH_PORT }}
+          proxy_host: ${{ secrets.VPS_PROXY_HOST }}
+          proxy_username: ${{ secrets.VPS_PROXY_USER }}
+          proxy_key: ${{ secrets.SSH_PRIVATE_KEY }}
+          known_hosts: ${{ secrets.VPS_KNOWN_HOSTS }}
+          proxy_port: ${{ secrets.VPS_SSH_PORT }}
+          command_timeout: 20m
+          script: |
+            set -e
+            cd ~/app
+            .venv/bin/python scripts/fix_unsupported_decisions.py ${{ inputs.ausfuehren && '--ausfuehren' || '' }}
