@@ -42,6 +42,19 @@ def test_gefundene_beschluesse_mit_titeln_und_rest():
         "12 Beschlüsse gefunden: Radweg Nr. 0 · Radweg Nr. 1 und 10 weitere")
 
 
+def test_gleiche_titel_stehen_nur_einmal_da():
+    """Dieselbe Vorlage läuft durch Ausschuss und Rat und trägt beide Male
+    denselben Titel. Am 29.11.2026 stand „Zustand Radwege Alexanderstraße“
+    zweimal hintereinander in der Zeile."""
+    funde = [{"title": "Zustand Radwege Alexanderstraße"},
+             {"title": "Zustand Radwege Alexanderstraße"},
+             {"title": "Fahrradstraße Lindenallee"},
+             {"title": "Radweg Nr. 4"}]
+    assert trail.found_detail(funde) == (
+        "4 Beschlüsse gefunden: Zustand Radwege Alexanderstraße · "
+        "Fahrradstraße Lindenallee und 2 weitere")
+
+
 def test_ein_einzelner_fund_ohne_rest():
     assert trail.found_detail([{"title": "Fahrradstraße Lindenallee"}]) == (
         "1 Beschluss gefunden: Fahrradstraße Lindenallee")

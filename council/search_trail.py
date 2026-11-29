@@ -97,8 +97,15 @@ def found_detail(decisions: list[dict]) -> str:
     n = len(decisions)
     if n == 0:
         return "Keine passenden Beschlüsse gefunden"
-    titles = [_short(d.get("title") or "") for d in decisions[:TITLES_SHOWN]]
-    titles = [t for t in titles if t]
+    # The same Vorlage passes several committees under one title; naming it
+    # twice wastes the line, so the titles shown are distinct ones.
+    titles: list[str] = []
+    for d in decisions:
+        t = _short(d.get("title") or "")
+        if t and t not in titles:
+            titles.append(t)
+        if len(titles) == TITLES_SHOWN:
+            break
     head = f"{count(n, 'Beschluss', 'Beschlüsse')} gefunden"
     if not titles:
         return head
