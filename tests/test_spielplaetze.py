@@ -256,3 +256,26 @@ def test_die_route_ruft_den_baustein():
     quelle = (Path(__file__).resolve().parents[1] / "web/backend/app/routers/council.py").read_text()
     assert "spielplaetze.prompt_block(q, q_suche)" in quelle
     assert "and not election_block and not spiel_block" in quelle and "extra_block += spiel_block" in quelle
+
+
+# ── Plan-Seite ──────────────────────────────────────────────────────────────
+
+def test_die_plan_seite_traegt_den_block(tmp_path):
+    from council import plan_pages
+    from council.store import CouncilStore
+    store = CouncilStore(tmp_path / "council.sqlite")
+    try:
+        page = plan_pages.detail(store, "spielleitplanung")
+        other = plan_pages.detail(store, "waermeplan")
+    finally:
+        store.close()
+    block = page["playgrounds"]
+    assert len(block["items"]) == 166 and block["max_score"] == 18
+    assert [a["area"] for a in block["areas"]] == list("ABCDEF") and sum(a["count"] for a in block["areas"]) == 166
+    assert sum(t["count"] for t in block["types"]) == 166
+    assert ("playgrounds", "Spielplätze", 166) in [(s["key"], s["label"], s["count"]) for s in page["sections"]]
+    kamp = next(i for i in block["items"] if i["code"] == "A16")
+    assert kamp["score"] == 17 and kamp["source_url"].endswith("id=306889&type=do#page=3")
+    assert other["playgrounds"] is None and all(s["key"] != "playgrounds" for s in other["sections"])
+    # Keine Rangfolge: in der Reihenfolge der Stadt, nicht nach Punkten.
+    assert [i["code"] for i in block["items"]] == sorted(i["code"] for i in block["items"])

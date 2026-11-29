@@ -12,7 +12,7 @@ from __future__ import annotations
 from calendar import monthrange
 from datetime import date as _date
 
-from council import plan_judge, plan_state, ris
+from council import plan_judge, plan_state, ris, spielplaetze
 from council import plans as register
 
 #: Kurze Themenfeld-Namen für den Kicker. Die langen stehen in
@@ -977,6 +977,8 @@ def sections(page: dict) -> list[dict]:
         ("measures", "Maßnahmen", measures["count"] if measures else None, bool(measures)),
         ("places", "Karte", len(page["places"]["items"]) if page["places"] else None, bool(page["places"])),
         ("lists", "Aus dem Plan", sum(len(lst["rows"]) for lst in page["lists"]) or None, bool(page["lists"])),
+        ("playgrounds", "Spielplätze", len(page["playgrounds"]["items"]) if page["playgrounds"] else None,
+         bool(page["playgrounds"])),
         ("decisions", "Beschlüsse", decisions, decisions > 0),
     ]
     return [{"key": key, "label": label, "count": count} for key, label, count, shown in rows if shown]
@@ -1537,6 +1539,7 @@ def detail(store, key: str, today: str | None = None) -> dict | None:
         "related": related_block(plan, today),
         "places": places_block(store, plan),
         "lists": lists_block(plan),
+        "playgrounds": spielplaetze.page_block(key),
         "measures": measures_block(key, measure_links),
         "city_status": city_status_block(key),
         "indicators": indicator_blocks(key),
