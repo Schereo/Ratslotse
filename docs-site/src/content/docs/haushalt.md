@@ -617,7 +617,7 @@ Aus acht Jahrgängen Sitzungsdaten (`council_sessions.session_date` über
 | Was | Wann im Rat | Versatz zum Jahrgang | Ausnahmen |
 |---|---|---|---|
 | Jahresabschluss + RPA-Schlussbericht + Rechenschaftsbericht | **Anfang September** | + 1 Jahr | 1× August |
-| Haushaltsplan mit Gesamtergebnishaushalt, Teilhaushalten und Stellenplan | **Anfang Oktober** | − 1 Jahr | 1× November |
+| Haushaltsplan-**Entwurf** mit Gesamtergebnishaushalt, Teilhaushalten und Stellenplan | **Anfang Oktober** | − 1 Jahr | 1× November |
 | Konsolidierter Gesamtabschluss (Prüfbericht des RPA) | **Februar** | + 2 Jahre | Juni bis Februar |
 
 Der dritte Takt kam mit dem Konzern-Bereich dazu und ist der langsamste: Ein
@@ -631,9 +631,12 @@ Jahrgang länger als vier Wochen über seinen üblichen Monat hinaus aus, geht e
 Hinweis an `ALERT_EMAIL` — kein Fehler, sondern die Frage, ob die Stadt spät
 dran ist oder ein Erkennungsmuster nicht mehr greift. Die Mail unterscheidet
 beides: Liegt ein passendes Dokument vor und wird trotzdem nichts übernommen,
-steht das ausdrücklich drin. Gemeldet wird nur, wenn sich die Liste gegenüber
-dem letzten Lauf geändert hat (Vergleich über `job_runs`) — alle vierzehn Tage
-dieselbe Mail wäre eine, die niemand mehr liest.
+steht das ausdrücklich drin. Gemeldet wird nur, wenn gegenüber dem letzten
+Lauf etwas **dazugekommen** ist (Vergleich über `job_runs`) — jede Woche
+dieselbe Mail wäre eine, die niemand mehr liest, und eine Liste, die nur kürzer
+wird, ist keine Nachricht. Die Mail nennt alles, was offen ist, und
+kennzeichnet, was neu ist. Endet ein Ingest-Skript mit Fehler, steht auch das
+darin, samt den letzten Zeilen seiner Ausgabe.
 
 Dieselbe Mail trägt seit dem 20.08.2026 einen dritten Block: **Zeilen, die
 dastehen, ohne zu sagen, woher sie kommen** (`store.herkunft_luecken()`). Der
@@ -753,7 +756,7 @@ Antworten, und eine davon veraltet still.
 | Stellenplan | Label `%Stellenplan%`, > 10 Seiten, **ohne** `%eändert%`; Jahrgang aus dem **Tabellenkopf** (drei Schreibweisen im Label, eine mit zwei Jahreszahlen) | `council_staff_plan` | Oktober, Jahrgang − 1 |
 | Konsolidierter Gesamtabschluss | **nur** Text (`konzernabschluss.TEXT_MUSTER`), > 40 Seiten — die Labels dieser Reihe sind wertlos | `council_group_items` (+ `council_group_entities`) | Februar, Jahrgang + 2 |
 | Haushaltsvollzug | Label `%Leistungsbericht%` **oder** `%FLB%`; entschieden wird am **Dokument** — wer die stadtweite Übersichtstabelle nicht führt, fällt durch (Eigenbetriebe, Fachausschüsse) | `council_budget_execution` | April, Jahrgang + 1 (der Bericht zum 31.12. ist der späteste eines Jahrgangs) |
-| Haushaltsplan | *(kein Anlagen-Muster — Download)* | `council_budget` | Oktober, Jahrgang − 1 |
+| Haushaltsplan | *(kein Anlagen-Muster — Download)* | `council_budget` | Mai, Jahrgang + 0 (der **beschlossene** Plan: Ratsbeschluss Dezember bis Februar, genehmigt und veröffentlicht im Frühjahr) |
 | Steuerkraft im Städtevergleich | *(kein Anlagen-Muster — Download beim LSN)* | `council_city_comparison`, Reihe `steuerkraft` | April, Jahrgang + 0 |
 | Realsteuervergleich (Hebesätze, Steuereinnahmekraft) | *(kein Anlagen-Muster — Download beim LSN)* | `council_city_comparison`, Reihe `realsteuern` | November, Jahrgang + 1 |
 
@@ -1574,6 +1577,13 @@ statt Buchstaben aus (Seiten 5–9, s. u.), Teil A steht sauber da.
 
 Teil B trägt die vierte nicht: Er hat eine Gruppe, deren Summe zugleich die
 Gesamtsumme ist — sie wiederholte dort nur die zweite unter neuem Namen.
+
+Eine Summenzeile beginnt mit „Summe" **oder** „Insgesamt". Das zweite Wort kam
+mit dem Plan 2027: Teil B schließt dort mit „Insgesamt 1789,50 …" statt mit
+„Summe Beschäftigte TVöD …". Der Leser kannte bis 11/2026 nur das erste, fand
+„keine Summenzeile" und verwarf den Teil — 138 Zeilen, die sich tadellos selbst
+vorrechnen. Eine Gruppe ohne Namen bekommt keinen erfundenen (`pay_group`
+bleibt leer).
 
 :::caution[Die Besetzung gehört zur Vorjahresspalte]
 Der Plan 2026 sieht 815 Stellen vor **und** sagt daneben, wie es am 30.6.2025
@@ -3693,14 +3703,15 @@ gespeichert werden, ein „Überschuss" nie negativ — und ein Dokument, das be
 gegeneinander schreibt, wirft, statt still umgedreht zu werden.
 :::
 
-**Drei Beleglagen, auseinandergehalten**, weil die eine sich später auflöst und
-die andere nie:
+**Vier Beleglagen, auseinandergehalten**, weil sich manche später auflösen und
+eine nie:
 
 | Lage | Bedeutung | Zahl |
 |---|---|---|
 | `belegt` | dieselbe Zahl steht in der Anlage | 11 |
 | `ausgeglichen` | Ergebnis 0 — die Ziffer 0 steht in jeder Anlage hundertfach, daran ändert auch OCR nichts | 8 |
 | `ohne_anlage` | die Anlage trägt (noch) keinen lesbaren Text | 3 |
+| `ohne_zahlen` | die Anlage hat Text, zeigt ihre Tabellen aber als Bild — kein Betrag, gegen den sich prüfen ließe (Stadion 2027). Bis 11/2026 galt das als Widerspruch und ließ den Lauf mit Fehler enden | 1 |
 
 **Nur das Ergebnis.** Diese Route liefert kein Erträge/Aufwendungen-Paar; die
 einzige zweifach belegte Zahl dieser Dokumente ist das Jahresergebnis. Darum

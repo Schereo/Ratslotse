@@ -997,7 +997,9 @@ def test_haushalt_datenstand_nennt_alle_schichten(client):
 
     # Vier verschiedene Takte — das ist der Grund, warum der Block existiert.
     assert schichten["jahresabschluss"]["month_name"] == "September"
-    assert schichten["haushaltsplan"]["month_name"] == "Oktober"
+    # Der BESCHLOSSENE Plan: Ratsbeschluss Dezember bis Februar, genehmigt und
+    # veröffentlicht im Frühjahr des Haushaltsjahres — nicht im Herbst davor.
+    assert schichten["haushaltsplan"]["month_name"] == "Mai"
     # Die Investitionen hängen nicht am Rat, sondern am Open-Data-Portal: Der
     # Jahrgang erscheint dort erst im Folgejahr (gemessen Juni/Juli).
     assert schichten["investitionen"]["month_name"] == "Juli"

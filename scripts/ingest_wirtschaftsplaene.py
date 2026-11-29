@@ -97,6 +97,21 @@ def jahr_aus_titel(title: str) -> int | None:
     return years.pop() if len(years) == 1 else None
 
 
+def _ende(risse: list[str]) -> int:
+    """Der Rückgabewert — und bei einem Riss der Grund als LETZTE Zeilen.
+
+    ``check_finanzdaten`` ruft dieses Skript und behält von der Ausgabe nur den
+    Schluss (für Marke, Log und Mail). Bis 11/2026 stand dort die Erfolgszeile
+    „8 Eckwerte, 10 Erfolgspläne … gespeichert" über einem Rückgabewert 1: Der
+    Lauf galt als gescheitert, und nirgends stand, woran."""
+    if risse:
+        print(f"\nMit Fehler beendet — {len(risse)} Probe(n) gerissen, der Rest "
+              "ist gespeichert:")
+        for satz in risse:
+            print(f"  ! {satz}")
+    return 1 if risse else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(
         description="Wirtschaftspläne der Eigenbetriebe aus council_templates lesen")
@@ -228,7 +243,7 @@ def main() -> int:
         # eine Zeile mit bloßem Ergebnis gegen eine mit vollem Tripel.
         schon = {(plan.enterprise, plan.year) for plan, _ in gefunden} | {
             (plan.enterprise, plan.year) for plan, _, _ in aus_anlage}
-        kernzahlen = []
+        kernzahlen, kern_risse = [], []
         for r in rows:
             erkannt = betrieb_aus_titel(r["title"])
             year = jahr_aus_titel(r["title"])
@@ -241,10 +256,19 @@ def main() -> int:
                 res = parse_kernzahl(r["template_number"], r["title"], r["raw_text"],
                                      year, texte)
             except WirtschaftsplanFehler as fehler:
-                risse.append(str(fehler)); continue
+                kern_risse.append(str(fehler))
+                continue
             if res is None:
                 continue
             kernzahlen.append((*res, r))
+        # Wie bei den beiden Wegen davor: Ein Riss wird GENANNT, nicht nur
+        # gezählt. Hier fehlte die Ausgabe — das Skript endete mit Fehler,
+        # ohne dass irgendwo stand, welche Vorlage ihn ausgelöst hatte.
+        if kern_risse:
+            print("\nKernzahl im Beschlusstext, aber Probe gerissen — NICHT gespeichert:")
+            for satz in kern_risse:
+                print(f"  ! {satz}")
+        risse.extend(kern_risse)
 
         if kernzahlen:
             print("\nKernzahl aus dem Beschlusstext:")
@@ -340,7 +364,7 @@ def main() -> int:
 
         if args.trockenlauf:
             print("\n— Trockenlauf, nichts gespeichert.")
-            return 1 if risse else 0
+            return _ende(risse)
 
         for plan, kvonr in gefunden:
             url = ris.template_url(kvonr) if kvonr else None
@@ -378,7 +402,7 @@ def main() -> int:
             print(f"  ! {luecken_ohne_beleg} Zeile(n) ohne Herkunft — "
                   "das sollte nicht vorkommen (siehe council/herkunft.py)")
             return 1
-        return 1 if risse else 0
+        return _ende(risse)
     finally:
         store.close()
 
