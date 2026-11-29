@@ -1,0 +1,45 @@
+                                           Stadt Oldenburg (Oldb) - Statistik
+                                  Kapitel 05 - Wissenschaft und Bildung
+0503   Schülerinnen und Schüler an den Grundschulen
+           im Schuljahr 2025/2026
+                        Schule                              Schülerinnen/Schüler1                    Klassen1
+                           S 1                                          S 2                             S 3
+                               für Schülerinnen und Schüler aller Bekenntnisse
+  1 Alexandersfeld                                                       153                               8
+  2 Auf der Wunderburg                                                   155                               8
+  3 Babenend                                                             189                               9
+  4 Bloherfelde                                                          366                              17
+  5 Bümmerstede                                                          255                              12
+  6 Bürgeresch²                                                          199                               9
+  7 Dietrichsfeld                                                        299                              14
+  8 Donnerschwee                                                         215                              11
+  9 Drielake                                                             262                              13
+10 Etzhorn                                                               161                               8
+11 Haarentor                                                             130                               8
+12 Heiligengeisttor                                                      156                               8
+13 Hermann-Ehlers-Schule                                                 185                               9
+14 Hogenkamp                                                             199                              11
+15 Klingenbergstraße                                                     237                              12
+16 Kreyenbrück                                                           261                              13
+17 Krusenbusch                                                           271                              12
+18 Nadorst                                                               246                              12
+19 Ofenerdiek                                                            445                              20
+20 Ohmstede                                                              207                              11
+21 Paul-Maar-Schule                                                      254                              13
+22 Röwekamp                                                              164                               8
+23 Staakenweg                                                            360                              17
+24 Wallschule                                                            145                               8
+25 Wechloy                                                                64                               4
+Zwischensumme 1 bis 25                                                 5.578                             275
+                                            Katholische Grundschulen
+26 Eversten                                                              149                               8
+27 Harlingerstraße                                                       168                               8
+28 Unter dem Regenbogen                                                  164                               8
+Zwischensumme 26 bis 28                                                  481                              24
+Summe 1 bis 28                                                         6.059                             299
+Quelle: Amt für Schule und Bildung, Schulstatistik
+1 einschließlich Schulkindergärten
+2 An der Grundschule Bürgeresch befinden sich zusätzlich 5 Förderklassen Sprache, siehe Tabelle 0509.
+Die  Klassenstärke beträgt im Durchschnitt 20,3 Schülerinnen und Schüler und befindet sich dem Niveau
+des Vorjahres.
+                                                  Fachdienst Geo und Daten

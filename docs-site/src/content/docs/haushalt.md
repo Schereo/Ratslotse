@@ -157,6 +157,10 @@ die es nicht zeigen:
 | `council_tax_plan` | Je Steuerart und Jahr der **Ansatz des Haushaltsplans** neben dem **Rechnungsergebnis**; `vorlaeufig` ist die Angabe der Quelle über sich selbst. `art` trägt dieselbe Schreibweise wie `council_taxes` — daran hängt die Prüfung der Jahresbeschriftung | Statistisches Jahrbuch, Tabelle 1103 (PDF von oldenburg.de), **alle im Archiv gesicherten Ausgaben** | `scripts/ingest_steuertabellen.py` |
 | `council_business_plans` | Eckwerte der **Wirtschaftspläne** je Eigenbetrieb und Haushaltsjahr — Erfolgsplan (Erträge, Aufwendungen, steuerliche Aufwendungen, Ergebnis), Vermögensplan und Verpflichtungsermächtigungen, dazu der Stand des Verwaltungsentwurfs. Bisher nur der Eigenbetrieb Gebäudewirtschaft und Hochbau, 2019–2026 — als einziger nennt er sie im Beschlusstext | **Die Ratsvorlage selbst** (Beschlussvorschlag), nicht eine Anlage | `scripts/ingest_wirtschaftsplaene.py` |
 | `council_tax_rates` | Die Realsteuer-Hebesätze je **Änderungsjahr** seit 1980 — Grundsteuer A, Grundsteuer B, Gewerbesteuer, dazu der `vorheriger` Satz. Neun Änderungsjahre (27 Zeilen) decken 45 Jahre — zuletzt 2025, als die Grundsteuerreform A auf 500 und B auf 539 Punkte hob | Statistisches Jahrbuch, Tabelle 1105 (auf demselben Blatt wie 1104) | dito |
+| `council_school_stats` | **Schüler\*innen und Klassen je Schule und Schuljahr** (`year` ist der Beginn: 2025 = 2025/26), bei den Berufsbildenden Schulen dazu Voll- und Teilzeit. 57 Schulen in sieben Schulformen | Statistisches Jahrbuch der Stadt, Kapitel 05, Tabellen 0503, 0505, 0507-1, 0508, 0509, 0510, 0511 (PDF von oldenburg.de) | `scripts/ingest_schulstatistik.py` |
+| `council_school_ganztag` | Die Grundschulen im Ganztag: Schüler\*innen und davon im Ganztag (17 Schulen) | Tabelle 0503-1 | dito |
+| `council_school_forms` | Je Schulform und Schuljahr Schüler\*innen und Klassen (Übersicht 0501) — bei den Grundschulen zehn Schuljahre (Tabelle 0504) | Tabellen 0501 und 0504 | dito |
+| `council_school_locations` | Anschrift und Koordinate je Schulstandort (62 Standorte, auch Außenstellen); keine Telefonnummern, keine Namen von Personen | Open-Data-Portal, Datensatz „Schulstandorte“ (dl-de/by-2.0) | dito |
 
 :::note[Zwei Tabellen zu denselben Berichten]
 `council_audit_report_sources` hält die **Fundstelle** des Schlussberichts
@@ -1431,6 +1435,63 @@ Im Frontend: `lib/haushalt-entwurf.ts` (Sätze, Brücke, Formate, unter Test) un
 behauptet nicht mehr, das Minus komme „aus der Rücklage“ — wie es gedeckt wird,
 beschließt erst der Rat. Kassenzettel und Plan-Zeitreihe bleiben beim
 beschlossenen Plan.
+
+### Haushaltssicherung
+
+Reicht die Überschussrücklage nicht mehr, um das geplante Minus zu decken, gilt
+der Haushalt nicht als ausgeglichen, und die Stadt muss nach § 110 NKomVG ein
+**Haushaltssicherungskonzept** aufstellen. Mit dem Entwurf 2027 ist das in
+Oldenburg zum ersten Mal der Fall. Derselbe Endpunkt trägt dafür den Block
+`security` — `null`, solange der Vorbericht keine Haushaltssicherung nennt.
+
+Gelesen wird aus den beiden Anlagen, die neben dem Gesamtergebnishaushalt an der
+Einbringungs-Vorlage hängen (`council/budget_security.py`, ohne Modell und ohne
+eigene Tabelle — die Auswertung der Texte dauert 0,07 s):
+
+| Feld | Woher | Probe, ohne die es fehlt |
+|---|---|---|
+| `statement` | Vorbericht: der erste Satz, der die Haushaltssicherung nennt, wörtlich | — |
+| `reserve` | Vorbericht: Rücklage, erwartetes Minus des laufenden Jahres, Rest, ungedeckter Fehlbetrag | Rücklage − Minus = Rest; Rest + Jahresergebnis des Entwurfs + ungedeckter Betrag ≈ 0 (150.000 € Luft, der Text rundet auf 0,1 Mio. €) |
+| `concept.years` | Sicherungskonzept: je Jahr Fehlbedarf, Maßnahmen, Fehlbedarf danach | je Jahr auf den Euro: Fehlbedarf + Maßnahmen = Fehlbedarf danach; das erste Jahr = Jahresergebnis des Entwurfs |
+| `concept.measures` | Anlage 1 des Konzepts: jede Maßnahme mit Kennung, Art und Betrag je Jahr | Abschnittssummen der Liste auf den Euro, und dieselben Summen wie die Tabelle |
+
+:::caution[Nicht aus dem eigenen Bestand nachrechnen]
+Die Bilanz im Bestand führt die Überschussrücklage Ende 2025 mit 170,3 Mio. €,
+der Vorbericht rechnet mit 197,8 Mio. €: Die Stadt weist kriegsbedingte
+Fehlbeträge 2022–2025 nach einer Sonderregelung gesondert aus, statt sie
+abzuziehen. Ob ein Haushalt als ausgeglichen gilt, entscheidet die Rechnung der
+Stadt. Der Block trägt deshalb **ihre** Zahlen und setzt keine eigene daneben.
+
+Das „Jahresergebnis“ ist hier das ordentliche **plus** das außerordentliche
+Ergebnis (Posten 24), nicht die Zahl der Tafel: −170,1 statt −172,7 Mio. €.
+:::
+
+**In „Frag den Rat“** antworten zwei Geld-Facetten aus denselben Daten:
+
+- `entwurf` (`council/geld/entwurf.py`) — die Auswertung der Übersicht als
+  Prompt-Baustein: Summen, beschlossener Vorjahresplan, die Schritte der Brücke,
+  Bereiche und Konten mit der größten Bewegung, Finanzplanung, nächste
+  Beratungen. Sie zieht bei „Haushaltsentwurf“ und bei der Frage nach der Lage
+  („Defizit“ mit Haushalt, Stadt oder Oldenburg im selben Satz) und schweigt,
+  wenn die Frage ein anderes Jahr nennt.
+- `sicherung` (`council/geld/sicherung.py`) — Satz, Rechnung zur Rücklage,
+  Tabelle des Konzepts und die zehn größten Maßnahmen. Fragt jemand nur, ob
+  etwas teurer wird oder wegfällt („Wird die Grundsteuer erhöht?“), kommt
+  **allein die Maßnahme**, die das Stichwort der Frage nennt — und nur, wenn die
+  Frage schon eine Geldfrage ist („Wurde die Fassade gestrichen?“ fasst den
+  Haushalt nicht an).
+
+Gemessen am 29.11.2026, vor und nach den beiden Facetten: „Wie hoch ist das
+Defizit im Haushalt 2027?“ bekam Vollzug 2026 und Abschluss 2025, aber nicht die
+Zahl des Entwurfs; „Reicht die Rücklage der Stadt noch?“ bekam gar keinen
+Baustein; „Muss Oldenburg in die Haushaltssicherung?“ bekam Produktzeilen zur
+„Sicherstellung Datenschutz“. Die Volltext- und Ähnlichkeitssuche hilft hier
+nicht weiter: Von einer Anlage werden nur die ersten acht Abschnitte
+eingebettet (`ANLAGE_MAX_CHUNKS`), die Maßnahmenliste steht weit dahinter.
+
+Beide Bausteine sagen im Kopf, was jede Antwort mitführen muss: Es ist der
+Stand der Einbringung. Ob der Rat Haushalt und Konzept beschließt und ob die
+Kommunalaufsicht genehmigt, steht in keiner dieser Quellen.
 
 ## Haushaltsvollzug: das laufende Jahr
 
@@ -3916,6 +3977,65 @@ Von Hand über SSH muss er dafür nicht mehr laufen: Der Ops-Workflow
 `council_business_plans` mit. Sein Exit-Code wird dort bis ans Ende
 aufgehoben — eine gerissene Rechenprobe färbt den Lauf rot, reißt aber nicht
 den Bericht und die Archiv-Sicherung mit sich, die nach ihm kommen.
+
+## Schulstatistik: Schüler\*innen und Klassen je Schule
+
+Das Statistische Jahrbuch führt in Kapitel 05 je Schule die Schüler\*innen- und
+Klassenzahl. **Gelesen werden die Tabellen, die je Schule berichten:** 0503
+(28 Grundschulen), 0503-1 (Ganztag), 0505 (3 Integrierte Gesamtschulen), 0507-1
+(4 Oberschulen), 0508 (6 Gymnasien), 0509 (Förderschulen), 0510 (8
+nichtstädtische Schulen), 0511 (4 Berufsbildende Schulen) sowie die Übersicht
+0501 und die Reihe 0504. **Nicht gelesen** werden 0512 (Berufsfelder, je Schule
+nur Summen), 0513 (Lehrkräfte, nur je Schulart), 0502 und 0502-1 (Text, andere
+Frage) und die Hochschul-Tabellen.
+
+**Die Grenze der Quelle:** Jede Ausgabe führt je Schule nur das **aktuelle**
+Schuljahr. Die Stadt hält keine alten Ausgaben online (die Adresse trägt den
+Jahrgang), also entsteht die Reihe je Schule aus dem Archiv, das
+`scripts/archive_statistik.py` täglich füllt — wie bei den Steuertabellen. Mit
+der ersten gesicherten Ausgabe (2025/26) steht je Schule **ein** Schuljahr; jede
+weitere Ausgabe fügt eines hinzu. Die einzige echte Zeitreihe der Quelle sind
+die Grundschulen zusammen (0504, zehn Schuljahre). Eine Zügigkeit und eine
+Prognose nennt die Quelle nicht, und der Baustein behauptet keine.
+
+**Die Proben.** Was nicht aufgeht, wird nicht gespeichert; der Lauf meldet es
+und endet mit Exit 2 (der Ops-Lauf wird rot, die übrigen Ingests laufen
+trotzdem):
+
+- die Schulen einer Tabelle ergeben ihre Summenzeile (und jede „Zwischensumme a
+  bis b“), bei Schüler\*innen wie bei Klassen,
+- die Summe der Schulen einer Schulform ist deren Zeile in der Übersicht 0501,
+  die auf einem anderen Blatt steht,
+- das jüngste Schuljahr der Reihe 0504 ist die Summe der 28 Grundschulen,
+- die Ganztagstabelle nennt dieselbe Schülerzahl wie die Grundschultabelle, und
+  die Prozentspalte ist nachgerechnet,
+- Voll- plus Teilzeit ergeben bei den Berufsbildenden Schulen die Gesamtzahl,
+- **steht ein Schuljahr in zwei Ausgaben, nennen beide dieselben Zahlen** —
+  sonst wird das Schuljahr dieser Schule nicht gespeichert.
+
+**Die Namen sind kuratiert.** Die Tabellen schreiben dieselbe Schule
+verschieden („Dietrichsfeld“ und „Drietrichsfeld“, „Bürgeresch²“ mit
+Fußnote), und „Eversten“ meint je Tabelle eine andere Schule. Der Abgleich läuft
+je Schulform über die Liste `SCHULEN` in `council/schulstatistik.py`; ein Name, der dort
+fehlt (neue Schule, Umbenennung), verwirft die Tabelle und steht im Protokoll.
+Dasselbe gilt für die Standorte: Jeder der 62 Einträge des Datensatzes ist über
+eine Namensliste einer Schule zugeordnet, ein unbekannter Name wird nicht
+übernommen.
+
+**Lauf.** `scripts/ingest_schulstatistik.py` hängt im Ops-Lauf „Finanzdaten
+einlesen“ hinter den Steuertabellen. Er liest alle Ausgaben im Archiv, älteste
+zuerst, und die Live-Dateien; ohne Archiv liest er nur diese. Der
+Bestandsschutz ersetzt nichts durch ein deutlich kleineres Ergebnis.
+
+**Abfrage.** Die Facette `schools` der KI-Frage (`council/geld/schools.py`)
+antwortet auf Zähl- und Größenfragen: „Wie viele Schüler\*innen hat die
+Grundschule Nadorst?“, „Wie haben sich die Schülerzahlen der IGS Flötenteich
+entwickelt?“, „Wie viele Klassen hat das Herbartgymnasium?“. Eine Frage, die nur
+das Wort „Schule“ trägt („Was wurde zur Sanierung der Grundschule X
+beschlossen?“), löst sie nicht aus. Lotti (`haushalt_nachschlagen`) und der
+MCP-Server (`budget_search`) bekommen denselben Baustein, die Reihe der
+Grundschulen auch als `zeitreihe` / `budget_series` mit dem Schlüssel
+`grundschueler`.
 
 ## Was bewusst fehlt
 

@@ -40,8 +40,18 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
+from council import budget_security
+
 #: Posten des ordentlichen Ergebnisses im Gesamtergebnishaushalt.
 ITEM_REVENUES, ITEM_EXPENSES, ITEM_RESULT = 12, 20, 21
+#: Das außerordentliche Ergebnis. Mit Posten 21 zusammen ist es das
+#: JAHRESERGEBNIS — die Zahl, mit der Vorbericht und Sicherungskonzept rechnen
+#: (2027: −170,1 Mio. €, das ordentliche Ergebnis allein −172,7).
+ITEM_EXTRAORDINARY = 24
+
+#: Woran die beiden Anlagen zur Haushaltssicherung zu erkennen sind.
+PREFACE_LABELS = ("%Vorbericht%",)
+CONCEPT_LABELS = ("%onsolidierungskonzept%", "%aushaltssicherungskonzept%")
 
 #: Die Schritte der Brücke: Schlüssel, Seite, Posten. ``None`` ist der Rest
 #: seiner Seite. Die Beschriftung gehört der Oberfläche (``lib/haushalt-
@@ -271,6 +281,22 @@ def _facts(store, year: int, previous_year: int) -> dict[str, Any]:
     return {"investments": investments, "staff": staff, "fees": fees}
 
 
+def _security(store, document_id: int | None, year: int,
+              posten: dict[int, dict]) -> dict | None:
+    """Was der Entwurf zur Haushaltssicherung sagt (``budget_security``).
+
+    Die beiden Dokumente liegen an derselben Vorlage wie der
+    Gesamtergebnishaushalt, aus dem die Summen stammen."""
+    if document_id is None or ITEM_RESULT not in posten:
+        return None
+    jahresergebnis = posten[ITEM_RESULT]["amount"] + (
+        posten[ITEM_EXTRAORDINARY]["amount"] if ITEM_EXTRAORDINARY in posten else 0.0)
+    return budget_security.overview(
+        store.haushalt_entwurf_anlage(document_id, PREFACE_LABELS),
+        store.haushalt_entwurf_anlage(document_id, CONCEPT_LABELS),
+        year, jahresergebnis)
+
+
 def overview(store, today: date | None = None) -> dict[str, Any]:
     """Alles, was die Übersicht für das Entwurfsjahr braucht.
 
@@ -280,7 +306,7 @@ def overview(store, today: date | None = None) -> dict[str, Any]:
     leer: dict[str, Any] = {
         "year": None, "previous_year": None, "source": None, "rows": [],
         "totals": None, "previous": None, "areas": [], "bridge": None,
-        "movers": [], "outlook": [], "upcoming": [],
+        "movers": [], "outlook": [], "upcoming": [], "security": None,
         "investments": None, "staff": None, "fees": None}
     year = open_draft_year(store)
     if year is None:
@@ -323,5 +349,7 @@ def overview(store, today: date | None = None) -> dict[str, Any]:
         # einzige Frage mit einem Datum.
         "upcoming": store.haushalt_entwurf_termine(
             year, (today or date.today()).isoformat())[:UPCOMING],
+        "security": _security(store, quelle[0].get("document_id") if quelle else None,
+                              year, posten),
         **_facts(store, year, previous_year),
     }

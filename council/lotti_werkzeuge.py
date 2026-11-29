@@ -157,6 +157,10 @@ REIHEN: dict[str, tuple[str, str, str]] = {
                       "€"),
     "einwohner": ("Einwohner*innen (Jahresende)",
                   "SELECT year, population, herkunft_id FROM council_einwohner", ""),
+    "grundschueler": ("Schüler*innen an allen Grundschulen zusammen (Schuljahresbeginn; "
+                      "das Jahr ist der Beginn des Schuljahrs, 2025 = 2025/26)",
+                      "SELECT year, pupils, herkunft_id FROM council_school_forms "
+                      "WHERE form = 'primary'", ""),
     "stellen_teil_a": ("Stellen Teil A — Beamtinnen und Beamte (Plan; nie mit Teil B addieren)",
                        "SELECT budget_year, positions_planned, herkunft_id FROM council_staff_plan "
                        "WHERE part = 'A' AND kind = 'total' AND label = 'Summe'", ""),
@@ -388,6 +392,7 @@ _REIHEN_WOERTER: dict[str, tuple[str, ...]] = {
     "zinsaufwand_ist": ("zins",),
     "investitionen_ist": ("investi",),
     "einwohner": ("einwohner",),
+    "grundschueler": ("grundschüler", "schülerzahl"),
     "stellen_teil_a": ("stellen", "beamt"),
     "stellen_teil_b": ("stellen", "beschäftigt"),
     "hebesatz_gewerbesteuer": ("hebesatz",),

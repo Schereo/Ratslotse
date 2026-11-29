@@ -81,7 +81,11 @@ KORPUS: list[tuple[str, str, set[str]]] = [
     ("Wie hoch ist der Hebesatz der Grundsteuer?", "money",
      {"accounts", "taxes", "ausgleich", "tax_rates"}),
     ("Wie steht Oldenburg im Vergleich zu Osnabrück da?", "money", {"vergleich"}),
-    ("Welche Aufgaben könnte die Stadt streichen?", "topic", {"accounts", "produkte"}),
+    # Seit 11/2026 wird dabei auch das Haushaltssicherungskonzept GEFRAGT: Es
+    # ist die Liste dessen, was die Verwaltung tatsächlich streichen will. In
+    # den Kontext kommt es nur mit einer Maßnahme, die das Stichwort der
+    # Frage nennt (tests/test_geld_sicherung.py).
+    ("Welche Aufgaben könnte die Stadt streichen?", "topic", {"accounts", "produkte", "sicherung"}),
     # „Steuereinnahmen" trägt „einnahm" und zieht damit auch die Plan-Seite —
     # gewollt: Die Antwort kann Ist und Ansatz nebeneinanderstellen.
     ("Wie hoch waren die Steuereinnahmen?", "money",
@@ -184,6 +188,22 @@ KORPUS: list[tuple[str, str, set[str]]] = [
     # und genau daran ist das erste Bürgschafts-Muster gescheitert.
     ("Wie ist der Stand beim Bürgerbegehren zum Schloss?", "topic", set()),
     ("Wie viele Bürgerinnen und Bürger hat Oldenburg?", "topic", set()),
+
+    # --- Der Entwurf und die Haushaltssicherung (11/2026) -------------------
+    # Bis dahin bekam „Wie hoch ist das Defizit im Haushalt 2027?" Vollzug
+    # 2026 und Abschluss 2025, aber nicht die Zahl des Entwurfs; „Reicht die
+    # Rücklage der Stadt noch?" bekam gar keinen Baustein.
+    ("Wie hoch ist das Defizit im Haushalt 2027?", "money",
+     {"accounts", "ansatz", "entwurf", "execution", "ist", "kassensicht", "plan"}),
+    ("Warum fehlt der Stadt 2027 so viel Geld?", "money", {"accounts", "entwurf"}),
+    ("Reicht die Rücklage der Stadt noch?", "topic", {"sicherung"}),
+    ("Muss Oldenburg in die Haushaltssicherung?", "topic",
+     {"accounts", "ansatz", "plan", "produkte", "sicherung"}),
+    # Eine einzelne Maßnahme: Die Steuer-Quellen kommen, das Konzept dazu.
+    ("Wird die Grundsteuer erhöht?", "money",
+     {"accounts", "taxes", "ausgleich", "tax_rates", "sicherung"}),
+    # Die Gegenprobe: „gestrichen" ohne Geldbezug ist Farbe, kein Sparen.
+    ("Wurde die Fassade des Rathauses gestrichen?", "topic", set()),
 ]
 
 #: Welche Store-Methode eine Facette anfasst. Die zweite Hälfte der Messung:
@@ -214,6 +234,7 @@ ERWARTETE_METHODEN = {
     "assets": "assets_context",
     "approvals": "approvals_context",
     "population": "population_context",
+    "schools": "schools_context",
 }
 
 

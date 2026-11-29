@@ -93,7 +93,7 @@ def process_range(
             candidates.append(ksinr)
     print(f"{len(candidates)} session(s) to check with up to {workers} workers.", flush=True)
 
-    parsed = no_protocol = failed = 0
+    parsed = no_protocol = failed = unsupported = 0
     frisch: list[int] = []   # geparste ksinr — Auslöser für N3 (Design 30a)
     tok_in = tok_out = 0
     with ThreadPoolExecutor(max_workers=workers) as ex:
@@ -125,6 +125,11 @@ def process_range(
             tok_out += r["usage"].completion_tokens
             parsed += 1
             frisch.append(r["ksinr"])
+            if data.get("unsupported_dropped"):
+                unsupported += len(data["unsupported_dropped"])
+                print(f"  [{i}/{len(candidates)}] {r['ksinr']}: "
+                      f"{len(data['unsupported_dropped'])} Beschlüsse ohne Beleg im "
+                      f"Protokolltext verworfen", flush=True)
             n_sub = sum(len(d.get("sub_votes") or []) for d in data.get("decisions", []))
             print(f"  [{i}/{len(candidates)}] {r['session'].session_date} "
                   f"{r['session'].committee[:36]} → {len(data.get('decisions', []))} Beschl. "
@@ -134,7 +139,7 @@ def process_range(
     cost = tok_in / 1e6 * PRICE_IN + tok_out / 1e6 * PRICE_OUT
     return {"parsed": parsed, "no_protocol": no_protocol, "failed": failed,
             "tokens_in": tok_in, "tokens_out": tok_out, "cost": cost,
-            "ksinrs": frisch}
+            "ksinrs": frisch, "unsupported": unsupported}
 
 
 def main() -> int:

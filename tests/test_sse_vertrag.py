@@ -12,7 +12,8 @@ WURZEL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(WURZEL))
 
 from scripts.sse_vertrag import (app_gelesen, befunde,  # noqa: E402
-                                 gesendet, gespeicherter_blob, web_gelesen)
+                                 gesendet, gespeicherter_blob, rahmen_der_frage,
+                                 web_gelesen)
 
 
 def test_kein_client_liest_ein_feld_das_niemand_sendet():
@@ -47,6 +48,15 @@ def test_beide_stroeme_sind_vertreten():
     rahmen, _ = gesendet()
     assert {"step", "sources", "token", "done"} <= set(rahmen), sorted(rahmen)
     assert {"phase", "facets", "facette", "gestoppt", "fehler"} <= set(rahmen), sorted(rahmen)
+
+
+def test_der_suchweg_zaehlt_als_gesendet():
+    """Die Rahmen des Suchwegs baut ``council/search_trail.py`` — sie stehen
+    nicht als Wörterbuch im ``_sse``-Aufruf. Ohne den zweiten Leser kennt die
+    Messung ``detail`` nicht, und die App, die es liest, gälte als Befund."""
+    schritt = rahmen_der_frage()["step"]
+    assert {"step", "text", "detail"} <= schritt, sorted(schritt)
+    assert "detail" in app_gelesen()
 
 
 def test_lottis_erklaerung_teilt_sich_das_vokabular_der_frage():

@@ -57,7 +57,7 @@ test.describe("Ratsinformationssystem", () => {
     await page.goto("/council?tab=sessions");
     await expect(page.getByRole("heading", { name: "Sitzungen" }).first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Anstehend" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Vergangen" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Vergangen", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Alle", exact: true })).toBeVisible();
     await page.screenshot({ path: "test-results/screenshots/04-council-page.png", fullPage: true });
   });
@@ -131,7 +131,11 @@ test.describe("Ratsinformationssystem", () => {
     });
 
     await page.goto("/council?tab=sessions");
-    await page.getByRole("button", { name: "Vergangen" }).click();
+    // `exact`: Bei leerer Liste zeigt die Seite zusätzlich „Vergangene
+    // Sitzungen ansehen“. Ohne `exact` trifft „Vergangen“ als Teilwort beide
+    // Knöpfe, sobald der Leerzustand vor dem Klick steht — der Test war
+    // deshalb je nach Timing rot (29.11.2026: #1990 und #2013).
+    await page.getByRole("button", { name: "Vergangen", exact: true }).click();
     await page.waitForTimeout(500);
     expect(callCount).toBeGreaterThanOrEqual(2);
     await page.screenshot({ path: "test-results/screenshots/04-council-scope-switch.png", fullPage: true });
