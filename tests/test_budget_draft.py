@@ -110,7 +110,7 @@ def test_ohne_entwurf_bleibt_die_form_vollstaendig(tmp_path):
     store.close()
     assert leer["year"] is None and leer["rows"] == [] and leer["bridge"] is None
     assert set(leer) == {"year", "previous_year", "source", "rows", "totals", "previous",
-                         "areas", "bridge", "movers", "outlook", "upcoming",
+                         "areas", "bridge", "movers", "outlook", "upcoming", "security",
                          "investments", "staff", "fees"}
 
 
@@ -252,6 +252,43 @@ def test_naechste_beratungen_nur_kommende_nur_dieses_jahr(bestand):
         (2, "2026-12-01", "Schulausschuss", 1),
         (3, "2026-12-02", "Ausschuss für Finanzen und Beteiligungen", 2)]
     assert budget_draft.overview(bestand, today=date(2027, 1, 1))["upcoming"] == []
+
+
+def test_haushaltssicherung_kommt_aus_den_anlagen_derselben_vorlage(bestand, source):
+    """Vorbericht und Sicherungskonzept hängen an derselben Vorlage wie der
+    Gesamtergebnishaushalt. Gefunden werden sie über die Vorlage, nicht über
+    eine Jahreszahl im Namen — und ohne den Satz im Vorbericht gibt es keinen
+    Block (Einzelheiten: tests/test_budget_security.py)."""
+    assert budget_draft.overview(bestand)["security"] is None
+
+    # Der Gesamtergebnishaushalt als Anlage einer Vorlage, daneben die beiden
+    # Dokumente — und ein Vorbericht einer ANDEREN Vorlage, der nicht zählt.
+    def anlage(document_id, kvonr, label, text):
+        bestand._conn.execute(
+            "INSERT INTO council_attachments (document_id, kvonr, label, url, raw_text, "
+            " n_pages, fetched_at) VALUES (?,?,?,?,?,?,?)",
+            (document_id, kvonr, label, f"https://example.org/{document_id}.pdf", text, 20,
+             "2026-11-24"))
+
+    anlage(900, 77, "2027 005 Vw Gesamtergebnishaushalt", "…")
+    anlage(901, 77, "2027 001 Vw Vorbericht Haushalt 2027 Verwaltungsentwurf",
+           "Die Stadt Oldenburg wird sich daher ab dem Jahr 2027 in die Haushaltssicherung "
+           "begeben müssen und hat ein Konzept aufgestellt.")
+    anlage(902, 78, "2026 001 Vw Vorbericht Haushalt 2026", "Der Haushalt 2026 ist ausgeglichen.")
+    bestand._conn.commit()
+    from council import herkunft as h
+
+    zeilen = [dict(r) for r in bestand.get_ergebnishaushalt()
+              if r["plan_budget_year"] == 2027]
+    bestand.save_ergebnishaushalt(2027, zeilen, h.Herkunft(
+        kind="ris", probe="structure_check", document_id=900,
+        label="2027 005 Vw Gesamtergebnishaushalt", url="https://example.org/900.pdf"))
+
+    sicherung = budget_draft.overview(bestand)["security"]
+    assert sicherung["statement"].startswith("Die Stadt Oldenburg wird sich daher")
+    assert sicherung["source"]["url"] == "https://example.org/901.pdf"
+    # Fließtext ohne die Rechnung, kein Konzept-Dokument: beides bleibt leer.
+    assert sicherung["reserve"] is None and sicherung["concept"] is None
 
 
 def test_was_fehlt_bleibt_leer_statt_null(bestand):

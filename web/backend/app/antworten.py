@@ -4461,6 +4461,64 @@ class BudgetDraftSession(TypedDict):
     items: int
 
 
+class BudgetDraftSecurityReserve(TypedDict):
+    """Die Rechnung des Vorberichts, warum die Rücklage nicht reicht — alle
+    Beträge positiv, in Euro."""
+    #: Überschussrücklage vor dem laufenden Jahr.
+    amount: float
+    forecast_year: int
+    #: Erwarteter Fehlbedarf des laufenden Jahres.
+    forecast_deficit: float
+    remaining: float
+    #: ISO-Datum des Stands von ``remaining``.
+    remaining_as_of: str
+    #: Fehlbedarf des Entwurfs im JAHRESERGEBNIS (ordentlich plus außerordentlich).
+    draft_deficit: float
+    uncovered: float
+
+
+class BudgetDraftSecurityYear(TypedDict):
+    year: int
+    #: Negativ = Fehlbedarf.
+    deficit: float
+    revenue_measures: float
+    expense_measures: float
+    relief: float
+    deficit_after: float
+
+
+class BudgetDraftSecurityAmount(TypedDict):
+    year: int
+    amount: float
+
+
+class BudgetDraftSecurityMeasure(TypedDict):
+    #: Nummer der Maßnahme im Konzept, z. B. „HSK27_20.40".
+    code: str
+    label: str
+    #: Was sie verbessert: Erträge oder Aufwendungen des Ergebnishaushalts,
+    #: Ein- oder Auszahlungen des Finanzhaushalts.
+    kind: Literal["revenue", "expense", "receipts", "payments"]
+    amounts: list[BudgetDraftSecurityAmount]
+
+
+class BudgetDraftSecurityConcept(TypedDict):
+    source: BudgetDraftSource
+    years: list[BudgetDraftSecurityYear]
+    #: Die einzelnen Maßnahmen (Anlage 1) — leer, wenn die Liste fehlt oder
+    #: nicht auf die Tabelle aufgeht.
+    measures: list[BudgetDraftSecurityMeasure]
+
+
+class BudgetDraftSecurity(TypedDict):
+    """Haushaltssicherung (``council/budget_security.py``): der wörtliche Satz
+    des Vorberichts, seine Rechnung und die Tabelle des Sicherungskonzepts."""
+    statement: str
+    source: BudgetDraftSource
+    reserve: BudgetDraftSecurityReserve | None
+    concept: BudgetDraftSecurityConcept | None
+
+
 class BudgetDraftInvestments(TypedDict):
     #: Auszahlungen für Investitionstätigkeit im Entwurfsjahr (Finanzhaushalt).
     payments: float
@@ -4499,6 +4557,8 @@ class BudgetDraft(TypedDict):
     outlook: list[BudgetDraftOutlook]
     #: Die nächsten Sitzungen, auf deren Tagesordnung der Entwurf steht.
     upcoming: list[BudgetDraftSession]
+    #: ``None``, solange der Vorbericht keine Haushaltssicherung nennt.
+    security: BudgetDraftSecurity | None
     investments: BudgetDraftInvestments | None
     staff: list[BudgetDraftStaff] | None
     fees: list[BudgetDraftFee] | None
