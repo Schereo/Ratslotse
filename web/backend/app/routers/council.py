@@ -32,7 +32,7 @@ from council import expense_series as ausgabenreihe_mod
 from council import indicators as kennzahlen_mod
 from council import supplementary_approvals as nachbewilligungen_mod
 from council import donations as spenden_mod
-from council import steuertabellen
+from council import spielplaetze, steuertabellen
 from council import trade_tax_statistics as gewst
 from council import assistant as lotti
 from council import self_check
@@ -5888,6 +5888,15 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     election_block = election_answer.prompt_block()
                 except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
                     _log.exception("Wahl-Baustein nicht gebaut")
+            # Spielplatz-Bewertungen der Stadt (Anhang zur Spielleitplanung): am
+            # Wortlaut erkannt, aus der eingecheckten, geprüften Tabelle
+            # (council/spielplaetze.py) — kein Beschluss kennt Größe oder Punkte.
+            spiel_block = ""
+            if not einfach:
+                try:
+                    spiel_block = spielplaetze.prompt_block(q, q_suche)
+                except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
+                    _log.exception("Spielplatz-Baustein nicht gebaut")
             # Personen-Fragetyp (10.08.26): nennt die Frage eine Ratsperson,
             # antworten wir aus DEREN Wortbeiträgen — deterministisch erkannt,
             # schlägt thema/verlauf (nicht aber partei/geld). Auch nicht bei
@@ -6547,6 +6556,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # Da antwortet der Sitzungskalender, und der „mit Vorsicht"-
                 # Hinweis stünde falsch neben der Tagesordnungs-Karte.
                 lage = "solide"
+            if spiel_block:
+                # Die Tabelle der Stadt ist ein direkter Beleg — Beschlüsse
+                # kennen weder Größe noch Punktzahl eines Spielplatzes.
+                lage = "solide"
             if election_block:
                 # Das Wahlergebnis ist ein direkter Beleg wie die
                 # Geschäftsordnung darunter — Beschlüsse kennen es noch nicht.
@@ -6649,7 +6662,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             hat_geld = bool(geld.get("facets")) and any(
                 v for k, v in geld.items() if k != "facets")
             if (not candidates and not anlagen_rows and not hat_geld and not rules_sel
-                    and not election_block and not qa.fundortfrage(q, q_suche)):
+                    and not election_block and not spiel_block
+                    and not qa.fundortfrage(q, q_suche)):
                 leer_text = "Dazu habe ich keine passenden Beschlüsse gefunden."
                 if sitzungen and ort:
                     leer_text = (f"In der gefragten Sitzung habe ich keine Beschlüsse mit "
@@ -6846,6 +6860,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Tagesordnung stand — und, bei der Frage nach dem Fundort, wo
             # Ergebnisse überhaupt stehen (Auswertung 11.10.2026).
             extra_block = qa.FUNDORT_BLOCK if qa.fundortfrage(q, q_suche) else ""
+            extra_block += spiel_block
             if not einfach and not sitzungen:
                 try:
                     extra_block += qa.seither_block(store.agenda_since_decisions(

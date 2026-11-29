@@ -175,6 +175,7 @@ mit dem nächsten Batch erneut.
 | `list_sessions` | Sitzungen eines Gremiums, vergangen und geplant |
 | `get_agenda` | Die Tagesordnung einer Sitzung samt Ergebnissen, Vorlagennummer und den Anlagen, die nur am Punkt hängen |
 | `count_decisions` | Beschlüsse eines Jahres nach Ergebnis, Themenfeld, Gremium |
+| `playgrounds` | Spielplatz-Bewertungen der Stadt (Anhang zur Spielleitplanung 2026, Entwurf): Größe, Geräte, Erlebniseigenschaften, Altersgruppe, Inklusion, Punktzahl, Typ — nach Name, Ortsbereich, Typ oder Inklusionspunkten |
 
 Mit dem Recht `budget` kommen sieben Haushaltswerkzeuge dazu — dieselben
 Abfragen wie Lottis Haushaltswerkzeuge (`council/lotti_werkzeuge.py`,

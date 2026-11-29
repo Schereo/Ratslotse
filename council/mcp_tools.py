@@ -861,6 +861,27 @@ def cash_position(store, args: dict, base: str) -> str:
     return _json(aus)
 
 
+def playgrounds(store, args: dict, base: str) -> str:
+    from council import spielplaetze as sp
+    res = sp.search(name=str(args.get("name") or "")[:120], place=str(args.get("place") or "")[:80],
+                    type=str(args.get("type") or "")[:60],
+                    min_inclusion=_int(args, "min_inclusion_points", 0, 0, 2),
+                    limit=_int(args, "limit", 40, 1, 100))
+    keep = ("code", "name", "type", "subdistrict", "area_m2", "area_points", "devices", "device_points",
+            "experiences", "experience_points", "age_points", "inclusion_points", "school_score", "score",
+            "place_share", "source_url", "page")
+    aus = {"source": res["source"], "filters": res["filters"], "total": res["total"],
+           "counts_by_type": res["counts"],
+           "note": ("Punktzahlen und Typ sind die der Stadt (Entwurf des Anhangs zur Spielleitplanung 2026). "
+                    "Die Stadt nennt nur die Nummer des statistischen Unterbezirks; place_share ist der von "
+                    "Ratslotse gemessene Flächenanteil dieses Unterbezirks im gefragten Ortsbereich. Bei "
+                    "Schulhöfen gilt score (Punktzahl gesamt) für den Typ, school_score ist der Wert davor."),
+           "playgrounds": [{k: e[k] for k in keep if k in e} for e in res["matches"]]}
+    if not res["matches"] and res["filters"]:
+        aus["hint"] = "Dazu steht in der Tabelle der Stadt kein Spielplatz."
+    return _json(aus)
+
+
 #: Die Bestände von ``budget_document`` — Schlüssel → (Beschreibung, welches
 #: Jahr ``year`` meint, Leser). Sie standen bis 10/2026 nur auf den
 #: Haushaltsseiten (``routers/council.py``): weder die KI-Frage noch
@@ -1041,6 +1062,16 @@ TOOLS: dict[str, Tool] = {t.name: t for t in (
                   "policy_field": {"type": "string", "enum": list(_FELDER)},
                   "committee": {"type": "string"}}, ["year"]),
          count_decisions),
+    Tool("playgrounds", "Spielplatz-Bewertungen",
+         "Die Bewertungen der städtischen Spielplätze aus dem Anhang zur Spielleitplanung 2026: Größe, "
+         "Geräte, Erlebniseigenschaften, Altersgruppe, Inklusion, Punktzahl und Typ je Platz. Nach "
+         "Name („Kampstraße“), Ortsbereich („Kreyenbrück“), Typ („Quartiersspielplatz“) oder "
+         "Inklusionspunkten suchen; ohne Angabe nur die Zählung je Typ. Die Punktzahl ist die der "
+         "Stadt — daraus keine Rangliste bilden.",
+         _schema({"name": {"type": "string"}, "place": {"type": "string"}, "type": {"type": "string"},
+                  "min_inclusion_points": {"type": "integer", "minimum": 0, "maximum": 2},
+                  "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 40}}),
+         playgrounds),
     Tool("budget_search", "Haushalt durchsuchen",
          "Schlägt in den geprüften Haushaltsdaten der Stadt Oldenburg nach — Haushaltsplan, "
          "Jahresabschlüsse, Teilhaushalte, Produkte, Investitionen, Steuern, Schulden, "
