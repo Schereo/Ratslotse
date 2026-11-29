@@ -52,6 +52,11 @@ private struct QuestionTurn: Identifiable {
     var evidence: [String: JSONValue] = [:]
     var suggestions: [String] = []
     var status: String?
+    /// Der Suchweg: jeder Schritt der Frage mit seinem Ergebnis (`SearchTrail`).
+    var trail: [SearchTrailEntry] = []
+    /// Der Strom dieser Frage läuft noch — vom Absenden bis `done`, Abbruch
+    /// oder Fehler. Entscheidet, ob der letzte Schritt des Suchwegs sich dreht.
+    var isStreaming = false
     var error: String?
     var research: ResearchState?
     /// Die Kennung der Server-Kopie dieser Antwort — Teilen geht nur über sie.
@@ -226,6 +231,11 @@ struct QuestionsView: View {
                let name = ratsDebugValue("RATSLOTSE_DEBUG_QUESTION_FIXTURE"),
                let fixture = debugQuestionFixture(named: name) {
                 turns = [fixture]
+            }
+            // Eine echte Frage ohne Tippen stellen — für die Sichtprobe des
+            // Suchwegs gegen ein lokales Backend (`RATSLOTSE_API_BASE_URL`).
+            if turns.isEmpty, let question = ratsDebugValue("RATSLOTSE_DEBUG_ASK") {
+                ask(question)
             }
             researchMode = ratsDebugValue("RATSLOTSE_DEBUG_RESEARCH_MODE") == "1"
             showConversations = ratsDebugValue("RATSLOTSE_DEBUG_QUESTION_SHEET") == "conversations"
@@ -511,7 +521,10 @@ struct QuestionsView: View {
         if streamTask != nil {
             streamTask?.cancel()
             streamTask = nil
-            if let last = turns.indices.last { turns[last].status = "Abgebrochen – deine Frage bleibt erhalten." }
+            if let last = turns.indices.last {
+                turns[last].status = "Abgebrochen – deine Frage bleibt erhalten."
+                turns[last].isStreaming = false
+            }
             return
         }
         if let running = turns.last(where: { $0.research?.status == "laeuft" }) {
@@ -634,7 +647,7 @@ struct QuestionsView: View {
         let history = turns.suffix(4).map {
             AskRound(question: $0.question, answer: String($0.answer.prefix(600)))
         }
-        turns.append(QuestionTurn(question: question, status: "Beschlüsse durchsuchen …"))
+        turns.append(QuestionTurn(question: question, status: "Beschlüsse durchsuchen …", isStreaming: true))
         let index = turns.count - 1
         // Wer während der Antwort kurz die App wechselt, bekommt sie trotzdem:
         // iOS friert die App sonst nach wenigen Sekunden ein, der Socket stirbt
@@ -646,6 +659,7 @@ struct QuestionsView: View {
             defer {
                 streamTask = nil
                 grace.end()
+                if turns.indices.contains(index) { turns[index].isStreaming = false }
             }
             do {
                 let request = try await model.api.makeStreamingRequest(
@@ -659,7 +673,9 @@ struct QuestionsView: View {
                 for try await event in model.sse.events(for: request) {
                     guard !Task.isCancelled, turns.indices.contains(index) else { break }
                     switch event.type {
-                    case "step": turns[index].status = progressText(event.step)
+                    case "step":
+                        turns[index].status = progressText(event.step)
+                        turns[index].trail = SearchTrail.advanced(turns[index].trail, by: event)
                     case "sources":
                         turns[index].evidence = event.fields
                         turns[index].sources = event.fields["sources"]?.array?.compactMap {
@@ -1685,11 +1701,26 @@ private struct QuestionTurnView: View {
             }
 
             if let status = turn.status {
-                HStack(spacing: 9) {
-                    LottiSpriteView(animation: .thinking)
-                        .frame(width: 38, height: 38)
-                    Text(status).font(RatsFont.body(13)).foregroundStyle(RatsColor.secondary)
+                if turn.isStreaming, turn.answer.isEmpty, !turn.trail.isEmpty {
+                    // Der Suchweg statt der einen Zeile: was gesucht wird und
+                    // was dabei herauskam.
+                    HStack(alignment: .top, spacing: 9) {
+                        LottiSpriteView(animation: .thinking)
+                            .frame(width: 38, height: 38)
+                        SearchTrailList(entries: turn.trail, isRunning: true)
+                            .padding(.top, 3)
+                    }
+                } else {
+                    HStack(spacing: 9) {
+                        LottiSpriteView(animation: .thinking)
+                            .frame(width: 38, height: 38)
+                        Text(status).font(RatsFont.body(13)).foregroundStyle(RatsColor.secondary)
+                    }
                 }
+            }
+            // Wie die Antwort zustande kam — zugeklappt, sobald sie schreibt.
+            if !turn.answer.isEmpty, turn.research == nil, !turn.trail.isEmpty {
+                SearchTrailDisclosure(entries: turn.trail, isRunning: turn.isStreaming)
             }
             if !turn.answer.isEmpty {
                 CitedAnswerText(
