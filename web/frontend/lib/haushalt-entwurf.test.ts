@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   ausblick, ausblickSatz, bereichsAenderungen, bewegung, bruecke, entwurfZeilen,
-  ergebnisSatz, mioMitVorzeichen, offenerEntwurf, stellen, tagMonat, tarif, tarifName,
-  type Entwurf,
+  ergebnisSatz, groessteMassnahmen, mioMitVorzeichen, mioStand, offenerEntwurf, sicherungsBruecke,
+  sicherungsSatz, stellen, tagMonat, tarif, tarifName,
+  type Entwurf, type Sicherung,
 } from "@/lib/haushalt-entwurf";
 
 const MIO = 1_000_000;
@@ -158,6 +159,79 @@ describe("ausblick", () => {
     const ohne = entwurf();
     ohne.outlook = ohne.outlook.filter((r) => r.kind !== "financial_plan");
     expect(ausblickSatz(offenerEntwurf(ohne)!)).toBeNull();
+  });
+});
+
+describe("Haushaltssicherung", () => {
+  const sicherung: Sicherung = {
+    statement: "Die Stadt Oldenburg wird sich daher ab dem Jahr 2027 in die Haushaltssicherung begeben müssen.",
+    source: { label: "Vorbericht", url: "https://example.org/v.pdf", as_of: null },
+    reserve: {
+      amount: 197.8 * MIO, forecast_year: 2026, forecast_deficit: 64.9 * MIO,
+      remaining: 132.9 * MIO, remaining_as_of: "2026-12-31",
+      draft_deficit: 170_145_721, uncovered: 37.2 * MIO,
+    },
+    concept: null,
+  };
+
+  it("nennt den ungedeckten Betrag — oder nur die Feststellung", () => {
+    expect(sicherungsSatz(sicherung))
+      .toBe("Die Rücklage reicht nicht mehr: 37,2 Millionen Euro bleiben ungedeckt.");
+    expect(sicherungsSatz({ ...sicherung, reserve: null }))
+      .toBe("Die Stadt muss ein Haushaltssicherungskonzept aufstellen.");
+  });
+
+  it("führt von der Rücklage zum ungedeckten Betrag", () => {
+    const b = sicherungsBruecke(sicherung, 2027)!;
+    expect(b.start).toEqual({ label: "Rücklage Ende 2025", value: 197.8 });
+    expect(b.steps.map((s) => s.label)).toEqual(["Minus 2026, erwartet", "Minus 2027, Entwurf"]);
+    expect(b.end.label).toBe("ungedeckt");
+    expect(b.end.value).toBeCloseTo(-37.2);
+    // Die Rechnung des Dokuments geht innerhalb seiner Rundung auf — die
+    // Grafik meldet erst ab 0,15 Mio. €, dass sie nicht aufgeht.
+    const lauf = b.start.value + b.steps.reduce((n, s) => n + s.value, 0);
+    expect(Math.abs(lauf - b.end.value)).toBeLessThan(0.15);
+    expect(sicherungsBruecke({ ...sicherung, reserve: null }, 2027)).toBeNull();
+  });
+
+  it("nennt die größten Maßnahmen, und Zeilen plus Rest ergeben die Entlastung", () => {
+    const m = (label: string, kind: "revenue" | "expense" | "receipts", a: number, b: number) => ({
+      code: `HSK_${label}`, label, kind,
+      amounts: [{ year: 2027, amount: a }, { year: 2030, amount: b }],
+    });
+    const jahr = (year: number, relief: number) => ({
+      year, deficit: -170 * MIO, revenue_measures: 0, expense_measures: 0, relief,
+      deficit_after: -170 * MIO + relief,
+    });
+    const mit: Sicherung = {
+      ...sicherung,
+      concept: {
+        source: { label: "Konzept", url: null, as_of: null },
+        years: [jahr(2027, 6_225_000), jahr(2030, 8_125_000)],
+        measures: [
+          m("Parkgebühren", "revenue", 1_000_000, 3_000_000),
+          m("Grundsteuer", "revenue", 5_000_000, 5_000_000),
+          m("Lizenzen", "expense", 120_000, 120_000),
+          m("Sicherheitsdienst", "expense", 100_000, 0),
+          m("Gutachten", "expense", 5_000, 5_000),
+          // Der Finanzhaushalt zählt nicht zur Entlastung des Ergebnisses.
+          m("Grundstücksverkauf", "receipts", 900_000, 0),
+        ],
+      },
+    };
+    const g = groessteMassnahmen(mit, 2027, 3)!;
+    expect(g.top.map((x) => x.label)).toEqual(["Grundsteuer", "Parkgebühren", "Lizenzen"]);
+    expect(g.top[1]).toEqual({ label: "Parkgebühren", first: 1_000_000, last: 3_000_000 });
+    expect(g.rest).toMatchObject({ count: 2, first: 105_000, last: 5_000 });
+    expect(g.lastYear).toBe(2030);
+    const summe = g.top.reduce((n, x) => n + x.first, 0) + g.rest.first;
+    expect(summe).toBe(mit.concept!.years[0].relief);
+    expect(groessteMassnahmen(sicherung, 2027)).toBeNull();
+  });
+
+  it("schreibt einen Stand ohne Plus und mit echtem Minus", () => {
+    expect(mioStand(197.8 * MIO)).toBe("197,8");
+    expect(mioStand(-170_145_721)).toBe("−170,1");
   });
 });
 
