@@ -245,3 +245,25 @@ def render(res: dict, names_found: bool = False, place_ids: list[str] | None = N
         total = sum(res["counts"].values())
         out.append(f"Die Tabelle führt {total} Zeilen: " + ", ".join(f"{n} {t}" for t, n in res["counts"].items()) + ".")
     return "\n".join(out) + "\n"
+
+
+def page_block(plan_key: str) -> dict | None:
+    """Der Block „Spielplätze“ der Plan-Seite (``council/plan_pages.py``): jede Zeile der Stadt mit den
+    Feldern, die die Seite aufklappt. ``None``: Der Plan hat keine Bewertungen."""
+    if plan_key != PLAN_KEY or not data()["playgrounds"]:
+        return None
+    rows = data()["playgrounds"]
+    items = [{
+        "code": r["code"], "name": r["name"], "area": r["code"][0], "type": r["type"],
+        "subdistrict": r["subdistrict"], "scored": r["scored"], "area_m2": r["area_m2"],
+        "score": r["score"], "school_score": r["school_score"],
+        "area_points": r["area_points"], "devices": r["devices"], "device_points": r["device_points"],
+        "experiences": r["experiences"], "experience_points": r["experience_points"],
+        "age_points": r["age_points"], "inclusion_points": r["inclusion_points"],
+        "page": r["page"], "source_url": source_url(r["page"])} for r in rows]
+    return {
+        "title": "Spielplätze", "source_label": DOCUMENT["label"], "source_url": source_url(),
+        "types": [{"type": t, "count": sum(1 for r in rows if r["type"] == t)} for t in TYPE_ORDER],
+        "areas": [{"area": a, "count": sum(1 for r in rows if r["code"][0] == a)}
+                  for a in sorted({r["code"][0] for r in rows})],
+        "max_score": 18, "items": items}

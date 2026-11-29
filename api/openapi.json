@@ -27864,6 +27864,61 @@
               "null"
             ]
           },
+          "playgrounds": {
+            "properties": {
+              "areas": {
+                "items": {
+                  "$ref": "#/components/schemas/PlaygroundArea"
+                },
+                "title": "Areas",
+                "type": "array"
+              },
+              "items": {
+                "items": {
+                  "$ref": "#/components/schemas/Playground"
+                },
+                "title": "Items",
+                "type": "array"
+              },
+              "max_score": {
+                "title": "Max Score",
+                "type": "integer"
+              },
+              "source_label": {
+                "title": "Source Label",
+                "type": "string"
+              },
+              "source_url": {
+                "title": "Source Url",
+                "type": "string"
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              },
+              "types": {
+                "items": {
+                  "$ref": "#/components/schemas/PlaygroundType"
+                },
+                "title": "Types",
+                "type": "array"
+              }
+            },
+            "required": [
+              "title",
+              "source_label",
+              "source_url",
+              "types",
+              "areas",
+              "max_score",
+              "items"
+            ],
+            "title": "PlanPlaygrounds",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "policy_field": {
             "title": "Policy Field",
             "type": "string"
@@ -28401,6 +28456,7 @@
           "related",
           "places",
           "lists",
+          "playgrounds",
           "measures",
           "city_status",
           "indicators",
@@ -29729,6 +29785,58 @@
         "title": "PlanPlain",
         "type": "object"
       },
+      "PlanPlaygrounds": {
+        "properties": {
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/PlaygroundArea"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Playground"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "max_score": {
+            "title": "Max Score",
+            "type": "integer"
+          },
+          "source_label": {
+            "title": "Source Label",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "types": {
+            "items": {
+              "$ref": "#/components/schemas/PlaygroundType"
+            },
+            "title": "Types",
+            "type": "array"
+          }
+        },
+        "required": [
+          "title",
+          "source_label",
+          "source_url",
+          "types",
+          "areas",
+          "max_score",
+          "items"
+        ],
+        "title": "PlanPlaygrounds",
+        "type": "object"
+      },
       "PlanQuoted": {
         "description": "Ein Satz mit der wörtlichen Stelle, die ihn belegt.",
         "properties": {
@@ -30334,6 +30442,7 @@
               "measures",
               "places",
               "lists",
+              "playgrounds",
               "decisions"
             ],
             "title": "Key",
@@ -31051,6 +31160,171 @@
           "follow_up_caveat"
         ],
         "title": "Plans",
+        "type": "object"
+      },
+      "Playground": {
+        "description": "Eine Zeile der Bewertungstabelle der Stadt (Anhang 14.1). Die Punktzahl ist die der Stadt.",
+        "properties": {
+          "age_points": {
+            "title": "Age Points",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "area": {
+            "title": "Area",
+            "type": "string"
+          },
+          "area_m2": {
+            "title": "Area M2",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "area_points": {
+            "title": "Area Points",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "device_points": {
+            "title": "Device Points",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "devices": {
+            "title": "Devices",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "experience_points": {
+            "title": "Experience Points",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "experiences": {
+            "title": "Experiences",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "inclusion_points": {
+            "title": "Inclusion Points",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "school_score": {
+            "title": "School Score",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "score": {
+            "title": "Score",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "scored": {
+            "title": "Scored",
+            "type": "boolean"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "subdistrict": {
+            "title": "Subdistrict",
+            "type": "integer"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "area",
+          "type",
+          "subdistrict",
+          "scored",
+          "area_m2",
+          "score",
+          "school_score",
+          "area_points",
+          "devices",
+          "device_points",
+          "experiences",
+          "experience_points",
+          "age_points",
+          "inclusion_points",
+          "page",
+          "source_url"
+        ],
+        "title": "Playground",
+        "type": "object"
+      },
+      "PlaygroundArea": {
+        "properties": {
+          "area": {
+            "title": "Area",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "area",
+          "count"
+        ],
+        "title": "PlaygroundArea",
+        "type": "object"
+      },
+      "PlaygroundType": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "count"
+        ],
+        "title": "PlaygroundType",
         "type": "object"
       },
       "PolicyField": {

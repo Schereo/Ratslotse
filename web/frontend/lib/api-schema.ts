@@ -18968,6 +18968,23 @@ export interface components {
                 /** Sentences */
                 sentences: string[];
             } | null;
+            /** PlanPlaygrounds */
+            playgrounds: {
+                /** Areas */
+                areas: components["schemas"]["PlaygroundArea"][];
+                /** Items */
+                items: components["schemas"]["Playground"][];
+                /** Max Score */
+                max_score: number;
+                /** Source Label */
+                source_label: string;
+                /** Source Url */
+                source_url: string;
+                /** Title */
+                title: string;
+                /** Types */
+                types: components["schemas"]["PlaygroundType"][];
+            } | null;
             /** Policy Field */
             policy_field: string;
             /** PlanNeighbour */
@@ -19638,6 +19655,23 @@ export interface components {
             /** Sentences */
             sentences: string[];
         };
+        /** PlanPlaygrounds */
+        PlanPlaygrounds: {
+            /** Areas */
+            areas: components["schemas"]["PlaygroundArea"][];
+            /** Items */
+            items: components["schemas"]["Playground"][];
+            /** Max Score */
+            max_score: number;
+            /** Source Label */
+            source_label: string;
+            /** Source Url */
+            source_url: string;
+            /** Title */
+            title: string;
+            /** Types */
+            types: components["schemas"]["PlaygroundType"][];
+        };
         /**
          * PlanQuoted
          * @description Ein Satz mit der wörtlichen Stelle, die ihn belegt.
@@ -19880,7 +19914,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "content" | "review" | "reports" | "status" | "indicators" | "measures" | "places" | "lists" | "decisions";
+            key: "content" | "review" | "reports" | "status" | "indicators" | "measures" | "places" | "lists" | "playgrounds" | "decisions";
             /** Label */
             label: string;
         };
@@ -20149,6 +20183,62 @@ export interface components {
             upcoming: components["schemas"]["PlanUpcoming"][];
             /** Views */
             views: components["schemas"]["PlanView"][];
+        };
+        /**
+         * Playground
+         * @description Eine Zeile der Bewertungstabelle der Stadt (Anhang 14.1). Die Punktzahl ist die der Stadt.
+         */
+        Playground: {
+            /** Age Points */
+            age_points: number | null;
+            /** Area */
+            area: string;
+            /** Area M2 */
+            area_m2: number | null;
+            /** Area Points */
+            area_points: number | null;
+            /** Code */
+            code: string;
+            /** Device Points */
+            device_points: number | null;
+            /** Devices */
+            devices: number | null;
+            /** Experience Points */
+            experience_points: number | null;
+            /** Experiences */
+            experiences: number | null;
+            /** Inclusion Points */
+            inclusion_points: number | null;
+            /** Name */
+            name: string;
+            /** Page */
+            page: number;
+            /** School Score */
+            school_score: number | null;
+            /** Score */
+            score: number | null;
+            /** Scored */
+            scored: boolean;
+            /** Source Url */
+            source_url: string;
+            /** Subdistrict */
+            subdistrict: number;
+            /** Type */
+            type: string;
+        };
+        /** PlaygroundArea */
+        PlaygroundArea: {
+            /** Area */
+            area: string;
+            /** Count */
+            count: number;
+        };
+        /** PlaygroundType */
+        PlaygroundType: {
+            /** Count */
+            count: number;
+            /** Type */
+            type: string;
         };
         /** PolicyField */
         PolicyField: {
@@ -34302,4 +34392,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: b8980e4c67073ab502bf93cf3a4de978db5abdeed27cb71ff726291402f34c44
+// vertrag-sha256: b392bf43ec3d28e9eef7c9c8c79da05f8ce19c17792a9a9ce27156d0effead4a

@@ -24,6 +24,7 @@ const HEADING: Record<PlanSection["key"], string> = {
   measures: "plan-measures",
   places: "plan-places",
   lists: "plan-lists",
+  playgrounds: "plan-playgrounds",
   decisions: "plan-decisions",
 };
 

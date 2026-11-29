@@ -455,6 +455,30 @@ test("die Viertel-Tafel nennt das Stadterneuerungsgebiet und den Wärmeplan", as
   await expect(card.getByText(/Eignungsgebiet „WNG 9 Kreyenbrück“/)).toBeVisible();
 });
 
+test("die Spielleitplanung zeigt die Bewertungen der Stadt, filterbar, mit Details in der Zeile", async ({ page }) => {
+  await schalter(page, true);
+  // Die Tabelle kommt aus council/spielplaetze.json — auch gegen eine leere Ratsdatenbank.
+  await page.goto("/council/plan?key=spielleitplanung");
+  const block = page.locator('section[aria-labelledby="plan-playgrounds"]');
+  await expect(block.getByText("166", { exact: true })).toBeVisible();
+  await block.getByRole("searchbox", { name: "Spielplatz suchen" }).fill("Kampstraße");
+  const row = block.getByRole("button", { name: /Kampstraße/ });
+  await expect(row).toContainText("12.510 m²");
+  await expect(row).toContainText("Stadtteilspielplatz");
+  await expect(row).toContainText("17 Pkt.");
+  await row.click();
+  await expect(block.getByText("Inklusion")).toBeVisible();
+  await expect(block.getByRole("link", { name: /S\. 3/ })).toHaveAttribute("href", /id=306889&type=do#page=3/);
+  // Filter nach Typ: sechs Stadtteilspielplätze.
+  await block.getByRole("searchbox", { name: "Spielplatz suchen" }).fill("");
+  await block.getByRole("button", { name: "Typ", exact: true }).click();
+  await page.locator("[role=dialog]").getByText("Stadtteilspielplatz", { exact: true }).click();
+  await expect(block.getByText("6 von 166")).toBeVisible();
+  // Mobil läuft nichts seitwärts über.
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await ueberbreite(page)).toBeLessThanOrEqual(1);
+});
+
 test("ohne Schalter bleibt es bei den Zielen", async ({ page }) => {
   await schalter(page, false);
   await page.goto("/council?tab=analysis&sub=ziele");

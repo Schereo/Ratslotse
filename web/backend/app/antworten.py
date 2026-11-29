@@ -6470,9 +6470,55 @@ class PlanList(TypedDict):
     rows: list[PlanListRow]
 
 
+class PlaygroundType(TypedDict):
+    type: str
+    count: int
+
+
+class PlaygroundArea(TypedDict):
+    #: Der Buchstabe der Stadt (Karte 1 der Spielleitplanung: Bezirke A bis F).
+    area: str
+    count: int
+
+
+class Playground(TypedDict):
+    """Eine Zeile der Bewertungstabelle der Stadt (Anhang 14.1). Die Punktzahl ist die der Stadt."""
+    code: str
+    name: str
+    area: str
+    type: str
+    subdistrict: int
+    #: ``False``: Spielpunkt, Ballspielfläche, Outdoorfitness — ohne Punktzahl.
+    scored: bool
+    area_m2: int | None
+    score: int | None
+    #: Nur Schulhöfe: die Punktzahl vor dem Abschlag; ``score`` gilt für den Typ.
+    school_score: int | None
+    area_points: int | None
+    devices: int | None
+    device_points: int | None
+    experiences: int | None
+    experience_points: int | None
+    age_points: int | None
+    inclusion_points: int | None
+    page: int
+    source_url: str
+
+
+class PlanPlaygrounds(TypedDict):
+    title: str
+    source_label: str
+    source_url: str
+    types: list[PlaygroundType]
+    areas: list[PlaygroundArea]
+    max_score: int
+    items: list[Playground]
+
+
 class PlanSection(TypedDict):
     """Ein Abschnitt der Planseite, für die Sprungleiste."""
-    key: Literal["content", "review", "reports", "status", "indicators", "measures", "places", "lists", "decisions"]
+    key: Literal["content", "review", "reports", "status", "indicators", "measures", "places", "lists",
+                 "playgrounds", "decisions"]
     label: str
     #: ``None``: Hier gibt es nichts zu zählen.
     count: int | None
@@ -6516,6 +6562,8 @@ class PlanDetail(PlanCard):
     #: Die Karte; ``None`` unter drei Orten.
     places: PlanPlaces | None
     lists: list[PlanList]
+    #: Nur die Spielleitplanung: die Bewertungen der Stadt je Spielplatz.
+    playgrounds: PlanPlaygrounds | None
     measures: PlanMeasures | None
     city_status: PlanCityStatus | None
     indicators: list[PlanIndicator]
