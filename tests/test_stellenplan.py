@@ -169,6 +169,28 @@ Beschäftigte
 Summe Beschäftigte TVöD 115,00 104,00 75,83 28,17
 """
 
+#: Der Plan 2027 (Dokument 316680) nennt seine Summenzeile „Insgesamt". Kopf
+#: und die vier Zeilen stehen wörtlich so im Dokument, einschließlich der
+#: Seitenzahl dahinter; die Summenzeile ist die Summe genau dieser vier. Im
+#: Dokument selbst lautet sie „Insgesamt 1789,50 1767,00 1468,53 298,47".
+TEIL_B_2027_KLEIN = """Stellenplan 00100 Stadt Oldenburg
+Teil B: Arbeitnehmerinnen und Arbeitnehmer Datum: 01.01.2027
+Lfd.Nr. Funktionsbezeichnung Entgeltgruppe Zahl der Zahl der anderen Stellen im Vorjahr Vermerke, Erläuterungen
+Sondertarif anderen Stellen im insgesamt davon am 30.6.2026
+Haushaltsjahr 2027 tatsächlich
+besetzt
+nicht
+besetzt
+1 2 3 4 5 6 7 8
+135 Erziehungshelfer/-in S 03 5,00 5,00 3,38 1,62
+136 Kinderpfleger/in S 03 37,85 37,85 24,93 12,92
+137 Sozialassistent/-in S 03 5,00 9,00 5,47 3,53
+138 Sozialassistent/-in S 02 1,00 1,00 0,64 0,36
+Insgesamt 48,85 52,85 34,42 18,43
+1431
+Dienstkräfte in der Ausbildungszeit
+"""
+
 
 def _anlage(store: CouncilStore, text: str, document_id: int = 297432,
             label: str = "2026 022 Vw Stellenplan Haushalt 2026 Verwaltungsentwurf",
@@ -333,6 +355,53 @@ def test_gerissene_gesamtsumme_verwirft_den_ganzen_teil():
     part = _teil(text)
     assert part["bestanden"] is False
     assert part["zeilen"] == []
+
+
+def test_insgesamt_ist_eine_summenzeile():
+    """Der Plan 2027 schließt Teil B mit „Insgesamt …" statt mit „Summe
+    Beschäftigte TVöD …". Der Leser kannte nur das eine Wort, fand „keine
+    Summenzeile" und verwarf den ganzen Teil: 138 Zeilen und 1.789,5
+    Tarifstellen fehlten, obwohl das Dokument da war und sich selbst
+    vorrechnete (Cron-Hinweis vom 29.11.2026).
+
+    Eine Gruppe ohne Namen bekommt keinen erfundenen."""
+    part = _teil(TEIL_B_2027_KLEIN, "B")
+    assert part["bestanden"] is True, part["nachweis"]
+    assert part["verworfen"] == 0
+    assert part["year"] == 2027 and part["as_of_date"] == "2026-06-30"
+    assert [p["probe"] for p in part["probes"]] == [
+        "staffing_plan_columns", "staffing_plan_group_totals",
+        "staffing_plan_occupancy"]
+    g = _gesamt(part)
+    assert (g["positions_planned"], g["positions_prior_year"]) == (48.85, 52.85)
+    assert (g["filled"], g["vacant"]) == (34.42, 18.43)
+    gruppe = next(z for z in part["zeilen"] if z["kind"] == "group")
+    assert gruppe["label"] == "Summe" and gruppe["pay_group"] is None
+    assert {z["pay_group"] for z in part["zeilen"]} == {None}
+
+
+def test_insgesamt_steht_unter_denselben_proben_wie_summe():
+    """Ein zweites Wort für die Summenzeile ist keine Lockerung: Was unter
+    „Insgesamt" steht, muss genauso aufgehen."""
+    part = _teil(TEIL_B_2027_KLEIN.replace("Insgesamt 48,85", "Insgesamt 49,85"), "B")
+    assert part["bestanden"] is False
+    assert part["zeilen"] == []
+
+
+def test_insgesamt_in_teil_a_ist_die_erste_gesamtzeile():
+    """Teil A führt die Gesamtzeile zweimal — bis 2026 als „Summe Stadt
+    Oldenburg" und „Summe", seit 2027 als „Insgesamt" und „Summe". Beide
+    werden geprüft, gespeichert wird sie einmal."""
+    text = STELLENPLAN_2026_A.replace("Summe Stadt Oldenburg 815,00",
+                                      "Insgesamt 815,00")
+    part = _teil(text)
+    assert part["bestanden"] is True, part["nachweis"]
+    assert "2 Gesamtzeilen" in part["nachweis"]
+    assert part["zeilen"] == _teil(STELLENPLAN_2026_A)["zeilen"]
+
+    schief = _teil(text.replace("Insgesamt 815,00", "Insgesamt 820,00"))
+    assert schief["bestanden"] is False
+    assert schief["zeilen"] == []
 
 
 def test_besetzung_gegen_die_falsche_spalte_reisst_die_probe():

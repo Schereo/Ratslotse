@@ -45,7 +45,8 @@ von Beleg, die dieser Bereich kennt, und die einzige hier, die nicht davon
 abhängt, eine Tabellenzeile richtig zu deuten.
 
 Gemessen über den Bestand: Bäderbetriebsgesellschaft **9 von 9**, Stadion
-**2 von 2**.
+**2 von 2**. Der dritte Stadion-Jahrgang (2027) bettet seine Tabellen als Bild
+ein — dort gibt es nichts, wogegen sich prüfen ließe (``ohne_zahlen``).
 
 Nur das Ergebnis, und das ist der Punkt
 ---------------------------------------
@@ -161,6 +162,23 @@ def kernzahl_aus_beschluss(text: str) -> tuple[str, float] | None:
     return wort, amount
 
 
+#: Ein Betrag, wie ihn diese Dokumente setzen: Ziffern in Dreiergruppen mit
+#: Punkt (``991.500``, ``10.128.335``). Ein Datum (``24.10.2026``) trifft das
+#: nicht — dort stehen vor dem Punkt Ziffern und ein weiterer Punkt.
+_BETRAG = re.compile(r"(?<![\d.])\d{1,3}(?:\.\d{3})+(?![\d.])")
+
+
+def nennt_betraege(text: str | None) -> bool:
+    """Steht in diesem Anlagentext überhaupt ein Betrag?
+
+    Eine Anlage, deren Tabellen als **Bild** eingebettet sind, trägt Fließtext
+    und keine einzige Zahl: Der Wirtschaftsplan 2027 der Stadiongesellschaft
+    (Dokument 316389) hat 10.971 Zeichen Vorbericht und Erläuterungen, der
+    Erfolgsplan selbst ist eine Grafik. So ein Text kann die Zahl des
+    Beschlusses weder bestätigen noch ihr widersprechen."""
+    return bool(_BETRAG.search((text or "").replace(" ", "")))
+
+
 def _ziffern(amount: float) -> str:
     """Die Ziffernfolge, wie sie im Dokument steht: ``10.128.335``."""
     ganz = f"{abs(amount):,.0f}".replace(",", ".")
@@ -189,8 +207,10 @@ def parse_kernzahl(template_number: str, title: str, vorlage_text: str,
     """Das beschlossene Jahresergebnis — belegt durch die Anlage.
 
     ``None``, wenn der Beschlusstext keine Zahl nennt. Wirft, wenn er eine
-    nennt, die in keiner Anlage steht: Dann widersprechen sich zwei Dokumente,
-    oder eines von beiden ist falsch gelesen.
+    nennt, die in keiner Anlage steht, **obwohl dort Beträge stehen**: Dann
+    widersprechen sich zwei Dokumente, oder eines von beiden ist falsch
+    gelesen. Eine Anlage ganz ohne Beträge widerspricht nichts (s.
+    :func:`nennt_betraege`).
 
     **Die Null ist der Sonderfall.** Ein ausgeglichener Plan („Jahresfehlbetrag
     in Höhe von 0,00 Euro") lässt sich in der Anlage nicht suchen — die Ziffer
@@ -205,7 +225,13 @@ def parse_kernzahl(template_number: str, title: str, vorlage_text: str,
     wort, amount = erkannt
 
     readable = [x for x in anlagen_texte if x and x.strip()]
-    if amount != 0 and readable and not in_anlage_belegt(amount, readable):
+    # Die Gegenprobe läuft nur gegen Anlagen, die überhaupt Beträge nennen.
+    # Bis 11/2026 galt jeder lesbare Text als Zeuge: Beim Stadion 2027 stand
+    # der Erfolgsplan als Bild in der Anlage, der Text nannte keine Zahl —
+    # und das Skript meldete „zwei Dokumente widersprechen sich", endete mit
+    # Fehler und wäre es jeden Sonntag wieder (Cron-Hinweis vom 29.11.2026).
+    mit_zahlen = [x for x in readable if nennt_betraege(x)]
+    if amount != 0 and mit_zahlen and not in_anlage_belegt(amount, mit_zahlen):
         raise WirtschaftsplanFehler(
             f"{template_number}: Der Beschlusstext nennt {amount:,.2f} € "
             f"(„{wort}“), aber die Zahl steht in keiner Anlage — zwei "
@@ -222,10 +248,15 @@ def parse_kernzahl(template_number: str, title: str, vorlage_text: str,
     #     Anlage hundertfach. Daran ändert auch ein OCR-Lauf nichts.
     #   "ohne_anlage"  — es gibt schlicht keinen Anlagentext (Scan oder noch
     #     nicht nachgeladen). Das kann sich ändern.
+    #   "ohne_zahlen"  — die Anlage hat Text, aber ihre Tabellen sind Bilder:
+    #     kein Betrag, gegen den sich prüfen ließe. Das ändert erst eine
+    #     Texterkennung dieser Seiten.
     if amount == 0:
         beleglage = "ausgeglichen"
     elif not readable:
         beleglage = "ohne_anlage"
+    elif not mit_zahlen:
+        beleglage = "ohne_zahlen"
     else:
         beleglage = "belegt"
 
@@ -315,12 +346,14 @@ def _betrieb_key(title: str) -> str | None:
     return erkannt[0] if erkannt else None
 
 
-#: Wie der Beleg-Chip die drei Lagen anschreibt.
+#: Wie der Beleg-Chip die vier Lagen anschreibt.
 BELEGLAGE = {
     "belegt": "dieselbe Zahl steht in der Anlage",
     "ausgeglichen": "ausgeglichener Plan — die Null lässt sich in der Anlage "
                     "nicht gegenprüfen",
     "ohne_anlage": "die Anlage trägt (noch) keinen lesbaren Text",
+    "ohne_zahlen": "die Anlage zeigt ihre Tabellen als Bild — ihr Text nennt "
+                   "keinen Betrag zum Gegenprüfen",
 }
 
 

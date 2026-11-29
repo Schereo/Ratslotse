@@ -921,10 +921,31 @@ def test_datenstand_nennt_den_naechsten_jahrgang_und_wann_er_kommt(balance):
     assert ja["naechster_jahrgang"] == 2026 and ja["naechster_ab"] == "2027-09-01"
     assert ja["ueberfaellig"] == []
 
-    # Der Haushaltsplan kommt im Oktober für das FOLGEjahr — anderer Takt,
-    # deshalb steht er als eigene Zeile da.
+    # Der beschlossene Haushaltsplan steht erst im Frühjahr des Haushaltsjahres
+    # auf oldenburg.de — anderer Takt, deshalb steht er als eigene Zeile da.
     plan = as_of["haushaltsplan"]
-    assert plan["erwarteter_monat"] == 10 and plan["automatisch"] is False
+    assert plan["erwarteter_monat"] == 5 and plan["automatisch"] is False
+    balance.close()
+
+
+def test_beschlossener_haushaltsplan_ist_im_herbst_davor_nicht_ueberfaellig(balance, source):
+    """Die Schicht liest den BESCHLOSSENEN Plan. Der Rat beschließt ihn
+    zwischen Mitte Dezember und Ende Februar, genehmigt und veröffentlicht ist
+    er im Frühjahr (2026: 13.04.). Mit „Oktober des Vorjahres" meldete der
+    Cron am 29.11.2026 den Plan 2027 als „seit 59 Tagen offen" — fünf Monate,
+    bevor es ihn geben konnte."""
+    balance.save_haushalt(
+        2026, [{"area": "Gesamt", "revenues": 1.0, "expenses": 1.0,
+                "result": 0.0, "is_total": True}],
+        source("Haushaltsplan 2026", "https://example.org/plan.pdf", probe="total_row"))
+
+    def ueberfaellig(heute: date) -> list[int]:
+        as_of = {z["key"]: z for z in finanzquellen.datenstand(balance, heute)}
+        return as_of["haushaltsplan"]["ueberfaellig"]
+
+    assert ueberfaellig(date(2026, 11, 29)) == []   # der Tag der Mail
+    assert ueberfaellig(date(2027, 4, 30)) == []    # Genehmigung läuft noch
+    assert ueberfaellig(date(2027, 6, 15)) == [2027]  # jetzt fehlt er wirklich
     balance.close()
 
 
@@ -1307,12 +1328,21 @@ def test_gescheitertes_skript_wird_gemeldet_und_wiederholt(monkeypatch, tmp_path
     db = tmp_path / "council.sqlite"
     CouncilStore(db).close()
     marker = _mit_probequelle(monkeypatch, tmp_path, [5], rc=1)
+    gemeldet: list[str] = []
+    monkeypatch.setattr("kern.alerts.notify_admin", lambda text, **kw: gemeldet.append(text))
     p = finanzquellen.Protokoll(still=True)
     bericht = check_finanzdaten.main(db=str(db), heute=date(2026, 9, 2), still=True,
                                      trocken=False, protokoll=p)
     assert bericht["Skriptläufe fehlgeschlagen"] == 1
     assert "lauf:probe" in bericht["ausbleibend"]
     assert any("endete mit Fehler" in w for w in p.warnungen)
+    # Der Fehlschlag löst die Mail aus — also muss er auch darin stehen. Am
+    # 29.11.2026 tat er das nicht: `lauf:wirtschaftsplan` stand im
+    # Vergleichsschlüssel, die Mail nannte drei andere Dinge.
+    assert len(gemeldet) == 1
+    assert "Ingest-Skript mit Fehler" in gemeldet[0]
+    assert "Probequelle" in gemeldet[0] and "ingest_probe.py" in gemeldet[0]
+    assert "Probe-Skript: 3 Zeilen gespeichert" in gemeldet[0], "die Ausgabe des Skripts"
     marker.unlink()
     # Ohne Erfolg bleibt die Marke offen: der nächste Lauf versucht es erneut.
     bericht = check_finanzdaten.main(db=str(db), heute=date(2026, 9, 2), still=True)
@@ -1435,3 +1465,64 @@ def test_hinweis_nennt_strittige_ocr_seiten():
     assert "Texterkennungen" not in ohne and "Zeilen verschieden zuordnen" not in ohne
     assert "Dokument 206874, Seite 2, 5" in mit
     assert finanzquellen.QUELLEN["jahresabschluss"].label in mit
+    # Der Satz über fehlende Belege gehört zum Block „Zeilen ohne Herkunft".
+    # Seit #1717 hing er unter diesem hier und behauptete „ohne Beleg", wo
+    # null Zeilen ohne Herkunft waren.
+    assert "ohne Beleg" not in mit and "herkunft_id" not in mit
+    mit_luecke = check_finanzdaten._hinweis_text([], {}, {}, heute, {"council_taxes": 7})
+    assert "ohne Beleg" in mit_luecke and "herkunft_id" in mit_luecke
+
+
+def test_hinweis_kennzeichnet_was_neu_ist():
+    """Die Mail nennt immer alles, was offen ist — vier Scan-Dokumente vom
+    17.10. standen am 29.11.2026 neben dem einen neuen, und nichts sagte,
+    welches das neue ist."""
+    heute = date(2026, 11, 29)
+    ocr = {"wirtschaftsplan": {193959: [13, 30]}, "fees": {316027: [4, 16]}}
+    text = check_finanzdaten._hinweis_text(
+        [], {}, {"stellenplan": {(2027, "B")}}, heute, None, ocr,
+        neu={"ocr:316027:[4, 16]", "stellenplan:offen:(2027, 'B')"})
+    def zeile(stueck: str) -> str:
+        return next(z for z in text.split("\n") if stueck in z)
+
+    assert zeile("Dokument 316027").endswith("<b>neu</b>")
+    assert "neu" not in zeile("Dokument 193959")
+    assert zeile("2027 B").endswith("<b>neu</b>")
+    assert "früheren Meldung" in text
+    # Ist alles neu, sagt die Kennzeichnung nichts — sie bleibt weg.
+    alles = check_finanzdaten._hinweis_text([], {}, {}, heute, None, ocr)
+    assert "<b>neu</b>" not in alles and "früheren Meldung" not in alles
+
+
+def test_eine_liste_die_nur_kuerzer_wird_ist_keine_nachricht(monkeypatch, tmp_path):
+    """Gemeldet wird, was dazukommt. Verschwindet ein Befund und die übrigen
+    sind bekannt, schwiege der Job besser — sonst kommt nach jeder Reparatur
+    eine Mail „es fehlt etwas", in der nur Altbekanntes steht."""
+    db = tmp_path / "council.sqlite"
+    CouncilStore(db).close()
+    _mit_probequelle(monkeypatch, tmp_path, [5], rc=1)
+    gemeldet: list[str] = []
+    monkeypatch.setattr("kern.alerts.notify_admin", lambda text, **kw: gemeldet.append(text))
+
+    # Erster Lauf ohne Vorgeschichte: alles ist neu, also eine Mail ohne Marken.
+    monkeypatch.setattr(check_finanzdaten, "_zuletzt_gemeldet", list)
+    stand = check_finanzdaten.main(db=str(db), heute=date(2026, 9, 2), still=True)["ausbleibend"]
+    assert "lauf:probe" in stand and len(stand) > 1
+    assert len(gemeldet) == 1 and "<b>neu</b>" not in gemeldet[0]
+
+    # Der letzte Lauf führte dasselbe UND einen Befund mehr: Die Liste ist
+    # kürzer geworden — keine Mail.
+    monkeypatch.setattr(check_finanzdaten, "_zuletzt_gemeldet",
+                        lambda: [*stand, "ocr:1:[2]"])
+    bericht = check_finanzdaten.main(db=str(db), heute=date(2026, 9, 2), still=True)
+    assert bericht["ausbleibend"] == stand
+    assert bericht["Hinweis verschickt"] == 0 and len(gemeldet) == 1
+
+    # Kannte der letzte Lauf den Fehlschlag noch nicht, wird gemeldet — und
+    # nur seine Zeile trägt die Marke.
+    monkeypatch.setattr(check_finanzdaten, "_zuletzt_gemeldet",
+                        lambda: [k for k in stand if k != "lauf:probe"])
+    bericht = check_finanzdaten.main(db=str(db), heute=date(2026, 9, 2), still=True)
+    assert bericht["Hinweis verschickt"] == 1 and len(gemeldet) == 2
+    markiert = [z for z in gemeldet[1].split("\n") if z.endswith("<b>neu</b>")]
+    assert len(markiert) == 1 and "Probequelle" in markiert[0]
