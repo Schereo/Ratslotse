@@ -1,0 +1,30 @@
+                                           Stadt Oldenburg (Oldb) - Statistik
+                                  Kapitel 05 - Wissenschaft und Bildung
+0507-1   Schülerinnen und Schüler an den städtischen Oberschulen
+              im Schuljahr 2025/2026
+                  Schule                        Schülerinnen und Schüler1                        Klassen1
+                     S 1                                       S 2                                  S 3
+1 Oberschule Alexanderstraße                                  532                                   26
+2 Oberschule Eversten                                         477                                   26
+3 Oberschule Ofenerdiek                                       396                                   21
+4 Oberschule Osternburg                                       513                                   27
+Summe                                                       1.918                                  100
+Quelle: Amt für Schule und Bildung, Schulstatistik
+1 einschließlich Sprachlernklassen
+0508   Schülerinnen und Schüler an den städtischen Gymnasien im
+           Schuljahr 2025/2026
+                  Schule                        Schülerinnen und Schüler                        Klassen/
+                                                                                                   Kurse1
+                     S 1                                       S 2                                  S 3
+1 Abendgymnasium                                                80                                     6
+2 Altes Gymnasium                                             982                                    39
+3 Cäcilienschule                                              934                                    37
+4 Gymnasium Eversten                                          993                                    42
+5 Herbartgymnasium                                          1.080                                    41
+6 Neues Gymnasium                                             946                                    37
+Summe                                                       5.015                                   202
+Quelle: Amt für Schule und Bildung, Schulstatistik
+1 in der Oberstufe rechnerische Kursanzahl aus der Zahl der Schülerinnen und Schüler, und einem vorgegebenen Klassenteiler
+Das Gymnasium Eversten hat eine Außenstelle an der Oberschule Eversten und das Herbartgymnasium
+an der Hauptstraße.
+                                                 Fachdienst Geo und Daten

@@ -1,0 +1,872 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "Name": "GS Hogenkamp",
+    "Strasse": "Hogenkamp",
+    "Hausnummer": "10",
+    "Plz": 26131,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-hogenkamp.html?L="
+   },
+   "geometry": {
+    "x": 8.188775,
+    "y": 53.119437
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Röwekamp",
+    "Strasse": "Gertrudenstraße",
+    "Hausnummer": "25",
+    "Plz": 26121,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-roewekamp.html"
+   },
+   "geometry": {
+    "x": 8.209247,
+    "y": 53.150655
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Ofenerdiek",
+    "Strasse": "Lagerstraße",
+    "Hausnummer": "39",
+    "Plz": 26125,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-ofenerdiek.html?L="
+   },
+   "geometry": {
+    "x": 8.208034,
+    "y": 53.192346
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Wechloy",
+    "Strasse": "Küpkersweg",
+    "Hausnummer": "16",
+    "Plz": 26129,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-wechloy.html"
+   },
+   "geometry": {
+    "x": 8.168509,
+    "y": 53.155481
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Klingenbergstraße",
+    "Strasse": "Klingenbergstraße",
+    "Hausnummer": "197",
+    "Plz": 26133,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-klingenbergstrasse.html?L="
+   },
+   "geometry": {
+    "x": 8.235459,
+    "y": 53.109329
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Kath. GS Eversten",
+    "Strasse": "Lerigauweg",
+    "Hausnummer": "58",
+    "Plz": 26131,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/katholische-grundschule-eversten.html"
+   },
+   "geometry": {
+    "x": 8.176974,
+    "y": 53.13155
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Bürgeresch",
+    "Strasse": "Junkerstraße",
+    "Hausnummer": "17",
+    "Plz": 26123,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-buergeresch.html"
+   },
+   "geometry": {
+    "x": 8.227107,
+    "y": 53.151766
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Kath. GS Harlingerstraße",
+    "Strasse": "Harlingerstraße",
+    "Hausnummer": "14",
+    "Plz": 26121,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/katholische-grundschule-harlingerstrasse.html"
+   },
+   "geometry": {
+    "x": 8.215295,
+    "y": 53.160347
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Bloherfelde",
+    "Strasse": "Schramperweg",
+    "Hausnummer": "57",
+    "Plz": 26129,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-bloherfelde.html"
+   },
+   "geometry": {
+    "x": 8.155667,
+    "y": 53.137017
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Staakenweg",
+    "Strasse": "Staakenweg",
+    "Hausnummer": "7",
+    "Plz": 26131,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-staakenweg.html"
+   },
+   "geometry": {
+    "x": 8.182074,
+    "y": 53.135478
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Drielake",
+    "Strasse": "Schulstraße",
+    "Hausnummer": "21",
+    "Plz": 26135,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-drielake.html?L=0"
+   },
+   "geometry": {
+    "x": 8.23527,
+    "y": 53.135793
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Ohmstede",
+    "Strasse": "Rennplatzstraße",
+    "Hausnummer": "182",
+    "Plz": 26125,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-ohmstede.html?L="
+   },
+   "geometry": {
+    "x": 8.248618,
+    "y": 53.167347
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Dietrichsfeld",
+    "Strasse": "Liegnitzer Straße",
+    "Hausnummer": "37",
+    "Plz": 26127,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-dietrichsfeld.html"
+   },
+   "geometry": {
+    "x": 8.19412,
+    "y": 53.167729
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Haarentor",
+    "Strasse": "Schützenweg",
+    "Hausnummer": "25",
+    "Plz": 26129,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-haarentor.html?L="
+   },
+   "geometry": {
+    "x": 8.188665,
+    "y": 53.148462
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Babenend",
+    "Strasse": "Babenend",
+    "Hausnummer": "15-17",
+    "Plz": 26127,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-babenend.html"
+   },
+   "geometry": {
+    "x": 8.196929,
+    "y": 53.159035
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Alexandersfeld",
+    "Strasse": "Alexanderstraße",
+    "Hausnummer": "500",
+    "Plz": 26127,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-alexandersfeld.html"
+   },
+   "geometry": {
+    "x": 8.180557,
+    "y": 53.18349
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Wallschule",
+    "Strasse": "Georgstraße",
+    "Hausnummer": "1",
+    "Plz": 26121,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-wallschule.html"
+   },
+   "geometry": {
+    "x": 8.209465,
+    "y": 53.142811
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Hermann-Ehlers-Schule",
+    "Strasse": "Feststraße",
+    "Hausnummer": "12",
+    "Plz": 26122,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-hermann-ehlers.html?L="
+   },
+   "geometry": {
+    "x": 8.197858,
+    "y": 53.132075
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Nadorst",
+    "Strasse": "Eßkamp",
+    "Hausnummer": "6-8",
+    "Plz": 26127,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-nadorst.html?L="
+   },
+   "geometry": {
+    "x": 8.227831,
+    "y": 53.170614
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Kreyenbrück",
+    "Strasse": "Breewaterweg",
+    "Hausnummer": "2",
+    "Plz": 26133,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-kreyenbrueck.html?L="
+   },
+   "geometry": {
+    "x": 8.214018,
+    "y": 53.110374
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Auf der Wunderburg",
+    "Strasse": "Ekkardstraße",
+    "Hausnummer": "28",
+    "Plz": 26135,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-auf-der-wunderburg.html"
+   },
+   "geometry": {
+    "x": 8.222981,
+    "y": 53.128593
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Heiligengeisttor",
+    "Strasse": "Ehnernstraße",
+    "Hausnummer": "8",
+    "Plz": 26121,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-heiligengeisttor.html?L="
+   },
+   "geometry": {
+    "x": 8.216063,
+    "y": 53.151514
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Paul-Maar-Schule",
+    "Strasse": "Bremer Heerstraße",
+    "Hausnummer": "250",
+    "Plz": 26135,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-paul-maar.html"
+   },
+   "geometry": {
+    "x": 8.25405,
+    "y": 53.120799
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Donnerschwee",
+    "Strasse": "Donnerschweer Straße",
+    "Hausnummer": "262",
+    "Plz": 26123,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-donnerschwee.html"
+   },
+   "geometry": {
+    "x": 8.242463,
+    "y": 53.153053
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Krusenbusch",
+    "Strasse": "Dießelweg",
+    "Hausnummer": "25",
+    "Plz": 26135,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-krusenbusch.html?L="
+   },
+   "geometry": {
+    "x": 8.249044,
+    "y": 53.097623
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Etzhorn",
+    "Strasse": "Butjadinger Straße",
+    "Hausnummer": "355",
+    "Plz": 26125,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-etzhorn.html?L="
+   },
+   "geometry": {
+    "x": 8.242774,
+    "y": 53.187726
+   }
+  },
+  {
+   "attributes": {
+    "Name": "GS Bümmerstede",
+    "Strasse": "Bümmersteder Tredde",
+    "Hausnummer": "110",
+    "Plz": 26133,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/grundschule-buemmerstede.html"
+   },
+   "geometry": {
+    "x": 8.224586,
+    "y": 53.094266
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Kath. GS Unter dem Regenbogen",
+    "Strasse": "Klingenbergstraße",
+    "Hausnummer": "19a",
+    "Plz": 26133,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/katholische-grundschule-unter-dem-regenbogen.html"
+   },
+   "geometry": {
+    "x": 8.214245,
+    "y": 53.109475
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Landesbildungszentrum für Hörgeschädigte",
+    "Strasse": "Lerigauweg",
+    "Hausnummer": "39",
+    "Plz": 26131,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/foerderschulen/landesbildungszentrum-fuer-hoergeschaedigte.html"
+   },
+   "geometry": {
+    "x": 8.172673,
+    "y": 53.129259
+   }
+  },
+  {
+   "attributes": {
+    "Name": "IGS Flötenteich",
+    "Strasse": "Hochheider Weg",
+    "Hausnummer": "169",
+    "Plz": 26125,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/integrierte-gesamtschulen/igs-floetenteich.html"
+   },
+   "geometry": {
+    "x": 8.234712,
+    "y": 53.165574
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Herbartgymnasium",
+    "Strasse": "Herbartstraße",
+    "Hausnummer": "4",
+    "Plz": 26122,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/gymnasien/herbartgymnasium.html?L="
+   },
+   "geometry": {
+    "x": 8.206471,
+    "y": 53.140149
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Cäcilienschule",
+    "Strasse": "Haarenufer",
+    "Hausnummer": "11",
+    "Plz": 26122,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/gymnasien/caecilienschule.html?L="
+   },
+   "geometry": {
+    "x": 8.203839,
+    "y": 53.14093
+   }
+  },
+  {
+   "attributes": {
+    "Name": "OBS Osternburg",
+    "Strasse": "Sophie-Schütte-Straße",
+    "Hausnummer": "10",
+    "Plz": 26135,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/oberschulen/oberschule-osternburg.html"
+   },
+   "geometry": {
+    "x": 8.219269,
+    "y": 53.128804
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Schule an der Kleiststraße",
+    "Strasse": "Kleiststraße",
+    "Hausnummer": "43",
+    "Plz": 26122,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/foerderschulen/schule-an-der-kleiststrasse.html"
+   },
+   "geometry": {
+    "x": 8.201975,
+    "y": 53.131478
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Freie Schule Oldenburg ",
+    "Strasse": "Burmesterstraße",
+    "Hausnummer": "5-7",
+    "Plz": 26135,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/freie-schule-oldenburg.html"
+   },
+   "geometry": {
+    "x": 8.231132,
+    "y": 53.125888
+   }
+  },
+  {
+   "attributes": {
+    "Name": "BBS III Maastrichter Straße",
+    "Strasse": "Maastrichter Straße",
+    "Hausnummer": "27",
+    "Plz": 26123,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/berufsbildende-schulen/bbs-3.html?L="
+   },
+   "geometry": {
+    "x": 8.23416,
+    "y": 53.144385
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Oldenburg-Kolleg",
+    "Strasse": "Theodor-Heuss-Straße",
+    "Hausnummer": "75",
+    "Plz": 26129,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/gymnasien/oldenburg-kolleg.html?L="
+   },
+   "geometry": {
+    "x": 8.168144,
+    "y": 53.138638
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Gymnasium Eversten",
+    "Strasse": "Theodor-Heuss-Straße",
+    "Hausnummer": "7",
+    "Plz": 26129,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/gymnasien/gymnasium-eversten.html?L="
+   },
+   "geometry": {
+    "x": 8.17227,
+    "y": 53.139831
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Altes Gymnasium Oldenburg",
+    "Strasse": "Theaterwall",
+    "Hausnummer": "11",
+    "Plz": 26122,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/gymnasien/altes-gymnasium.html?L=0"
+   },
+   "geometry": {
+    "x": 8.211105,
+    "y": 53.138008
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Förderschulzweig der Freien Waldorfschule",
+    "Strasse": "Stedinger Straße",
+    "Hausnummer": "20-24",
+    "Plz": 26135,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/foerderschulen/foerderschulzweig-der-freien-waldorfschule-oldenburg.html"
+   },
+   "geometry": {
+    "x": 8.224656,
+    "y": 53.133017
+   }
+  },
+  {
+   "attributes": {
+    "Name": "OBS Ofenerdiek",
+    "Strasse": "Lagerstraße",
+    "Hausnummer": "32",
+    "Plz": 26125,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/oberschulen/oberschule-ofenerdiek.html"
+   },
+   "geometry": {
+    "x": 8.208572,
+    "y": 53.189908
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Bildungszentrum für Technik und Gestaltung (BZTG) Straßburger Straße",
+    "Strasse": "Straßburger Straße",
+    "Hausnummer": "2",
+    "Plz": 26123,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/berufsbildende-schulen/bildungszentrum-fuer-technik-und-gestaltung-bztg.html"
+   },
+   "geometry": {
+    "x": 8.224718,
+    "y": 53.147081
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Graf-Anton-Günther-Schule",
+    "Strasse": "Schleusenstraße",
+    "Hausnummer": "4",
+    "Plz": 26135,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/gymnasien/graf-anton-guenther-schule.html?L=0"
+   },
+   "geometry": {
+    "x": 8.218009,
+    "y": 53.133559
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Schule Sandkruger Straße",
+    "Strasse": "Sandkruger Straße",
+    "Hausnummer": "119",
+    "Plz": 26133,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/foerderschulen/schule-sandkruger-strasse.html"
+   },
+   "geometry": {
+    "x": 8.208602,
+    "y": 53.095799
+   }
+  },
+  {
+   "attributes": {
+    "Name": "IGS Helene-Lange-Schule",
+    "Strasse": "Marschweg",
+    "Hausnummer": "38",
+    "Plz": 26122,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/integrierte-gesamtschulen/igs-helene-lange-schule.html"
+   },
+   "geometry": {
+    "x": 8.201997,
+    "y": 53.130742
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Paulus-Schule",
+    "Strasse": "Margaretenstraße",
+    "Hausnummer": "46",
+    "Plz": 26121,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/oberschulen/oberschule-paulus-schule.html?L="
+   },
+   "geometry": {
+    "x": 8.200554,
+    "y": 53.147222
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Abendgymnasium",
+    "Strasse": "Theodor-Heuss-Straße",
+    "Hausnummer": "75",
+    "Plz": 26129,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/gymnasien/abendgymnasium.html"
+   },
+   "geometry": {
+    "x": 8.16844,
+    "y": 53.138346
+   }
+  },
+  {
+   "attributes": {
+    "Name": "OBS Alexanderstraße",
+    "Strasse": "Alexanderstraße",
+    "Hausnummer": "90",
+    "Plz": 26121,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/oberschulen/oberschule-alexanderstrasse.html"
+   },
+   "geometry": {
+    "x": 8.212436,
+    "y": 53.154189
+   }
+  },
+  {
+   "attributes": {
+    "Name": "BBS Wechloy",
+    "Strasse": "Am Heidbrook",
+    "Hausnummer": "10",
+    "Plz": 26129,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/berufsbildende-schulen/bbs-wechloy.html?L=0"
+   },
+   "geometry": {
+    "x": 8.178037,
+    "y": 53.16347
+   }
+  },
+  {
+   "attributes": {
+    "Name": "BBS Haarentor",
+    "Strasse": "Ammerländer Heerstraße",
+    "Hausnummer": "33-39",
+    "Plz": 26129,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/berufsbildende-schulen/bbs-haarentor.html?L="
+   },
+   "geometry": {
+    "x": 8.189277,
+    "y": 53.144658
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Liebfrauenschule",
+    "Strasse": "Auguststraße",
+    "Hausnummer": "31",
+    "Plz": 26121,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/gymnasien/gymnasium-liebfrauenschule.html?L=0"
+   },
+   "geometry": {
+    "x": 8.203524,
+    "y": 53.143776
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Neues Gymnasium",
+    "Strasse": "Alexanderstraße",
+    "Hausnummer": "90",
+    "Plz": 26121,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/gymnasien/neues-gymnasium.html?L="
+   },
+   "geometry": {
+    "x": 8.212372,
+    "y": 53.153447
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Freie Waldorfschule",
+    "Strasse": "Blumenhof",
+    "Hausnummer": "9",
+    "Plz": 26135,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/grundschulen/freie-waldorfschule.html?L="
+   },
+   "geometry": {
+    "x": 8.22249,
+    "y": 53.133338
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Schule Borchersweg",
+    "Strasse": "Borchersweg",
+    "Hausnummer": "80",
+    "Plz": 26135,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/foerderschulen/schule-borchersweg.html"
+   },
+   "geometry": {
+    "x": 8.275304,
+    "y": 53.09933
+   }
+  },
+  {
+   "attributes": {
+    "Name": "IGS Kreyenbrück",
+    "Strasse": "Brandenburger Straße",
+    "Hausnummer": "40",
+    "Plz": 26133,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/integrierte-gesamtschulen/igs-kreyenbrueck.html"
+   },
+   "geometry": {
+    "x": 8.223648,
+    "y": 53.111078
+   }
+  },
+  {
+   "attributes": {
+    "Name": "OBS Eversten",
+    "Strasse": "Brandsweg",
+    "Hausnummer": "50",
+    "Plz": 26131,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/oberschulen/oberschule-eversten.html"
+   },
+   "geometry": {
+    "x": 8.174836,
+    "y": 53.138884
+   }
+  },
+  {
+   "attributes": {
+    "Name": "BBS III Ammerländer Heerstraße",
+    "Strasse": "Ammerländer Heerstraße",
+    "Hausnummer": "115-117",
+    "Plz": 26129,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/berufsbildende-schulen/bbs-3.html?L="
+   },
+   "geometry": {
+    "x": 8.181145,
+    "y": 53.148649
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Bildungszentrum für Technik und Gestaltung (BZTG) Ehnernstraße",
+    "Strasse": "Ehnernstraße",
+    "Hausnummer": "132",
+    "Plz": 26121,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/berufsbildende-schulen/bildungszentrum-fuer-technik-und-gestaltung-bztg.html"
+   },
+   "geometry": {
+    "x": 8.213277,
+    "y": 53.160368
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Außenstelle Altes Gymnasium Oldenburg",
+    "Strasse": "Sophie-Schütte-Straße",
+    "Hausnummer": "10",
+    "Plz": 26135,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/gymnasien/altes-gymnasium.html?L="
+   },
+   "geometry": {
+    "x": 8.21939,
+    "y": 53.128741
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Außenstelle Gymnasium Eversten",
+    "Strasse": "Brandsweg",
+    "Hausnummer": "50",
+    "Plz": 26131,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/gymnasien/gymnasium-eversten.html?L="
+   },
+   "geometry": {
+    "x": 8.174989,
+    "y": 53.138677
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Außenstelle Herbartgymnasium",
+    "Strasse": "Hauptstraße",
+    "Hausnummer": "114",
+    "Plz": 26131,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/gymnasien/herbartgymnasium.html?L="
+   },
+   "geometry": {
+    "x": 8.188261,
+    "y": 53.134295
+   }
+  },
+  {
+   "attributes": {
+    "Name": "Außenstelle IGS Kreyenbrück",
+    "Strasse": "Kneippstraße",
+    "Hausnummer": "14",
+    "Plz": 26133,
+    "Ort": "Oldenburg",
+    "URL": "https://www.oldenburg.de/startseite/wissenschaft-bildung/schule/schulen-in-oldenburg/integrierte-gesamtschulen/igs-kreyenbrueck.html"
+   },
+   "geometry": {
+    "x": 8.219709,
+    "y": 53.116329
+   }
+  }
+ ]
+}
