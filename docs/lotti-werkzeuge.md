@@ -27,6 +27,7 @@ Nur lesen, höchstens drei Werkzeug-Runden je Antwort, danach antwortet sie
 | `seite_lesen` | die Zahlen einer anderen Haushaltsseite |
 | `betrieb_zeitreihe`, `gebuehren_zeitreihe`, `kassenstand` | Wirtschaftspläne, Gebührenkalkulationen, Liquidität je Monat |
 | `rechnen` | Anteil, Veränderung, Differenz, Summe, je Einwohner*in — **nur mit Zahlen, die schon im Gespräch stehen** |
+| `spielplaetze` | Spielplatz-Bewertungen der Stadt (Größe, Punktzahl, Inklusion, Typ), nach Name, Ortsbereich, Typ — ohne Haushaltsrecht |
 | `ratsarchiv_suchen`, `sitzungen`, `tagesordnung`, `beratungsfolge`, `beschluesse_zaehlen` | Rat: Beschlüsse, Kalender, Tagesordnung, eine Vorlage durch die Gremien, Zählen |
 
 Text aus dem Ratsarchiv läuft durch `kern/foreign_text.defuse` und steht

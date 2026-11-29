@@ -223,6 +223,12 @@ _BESCHREIBUNG = {
         "Straßenreinigung, Abfallsammlung, Abfallbehandlungsanlagen."),
     "kassenstand": (
         "Der Kassenstand (Liquidität) der Stadt je Monatsende, Monate als „JJJJ-MM“."),
+    "spielplaetze": (
+        "Die Spielplatz-Bewertungen der Stadt (Anhang zur Spielleitplanung 2026): je Spielplatz Größe, "
+        "Geräte, Erlebniseigenschaften, Altersgruppe, Inklusion, Punktzahl und Typ. Nach Name "
+        "(„Kampstraße“), Ortsbereich („Kreyenbrück“), Typ („Quartiersspielplatz“) oder "
+        "Inklusionspunkten suchen; ohne Angabe nur die Zählung je Typ. Die Punktzahl ist die der "
+        "Stadt — keine Rangliste daraus bilden."),
     "seite_lesen": (
         "Liest die Zahlen einer anderen Haushaltsseite so, wie sie dort stehen — wenn die "
         "Antwort auf einer anderen Seite steht. Seiten: /haushalt, /haushalt/einnahmen, "
@@ -262,6 +268,9 @@ def schemas(permissions: frozenset[str] | set[str]) -> list[dict]:
                                  "maxItems": 6},
                        "jahr": jahr}, ["art", "werte"])
     fn("ratsarchiv_suchen", {"suchbegriffe": {"type": "string"}}, ["suchbegriffe"])
+    fn("spielplaetze", {"name": {"type": "string"}, "ortsbereich": {"type": "string"},
+                        "typ": {"type": "string"},
+                        "inklusion_ab": {"type": "integer", "minimum": 0, "maximum": 2}}, [])
     if SCHRITT4:
         datum = {"type": "string", "description": "JJJJ-MM-TT"}
         # Der Zeitraum ist OPTIONAL (03.10.2026): Mit Pflichtfeldern musste
@@ -934,7 +943,20 @@ def seite_lesen(store, args: dict, permissions: frozenset[str] | set[str]) -> Er
                     f"Lotti liest die Seite „{titel}“")
 
 
+def spielplaetze(store, args: dict) -> Ergebnis:
+    from council import spielplaetze as sp
+    try:
+        inklusion = int(args.get("inklusion_ab") or 0)
+    except (TypeError, ValueError):
+        inklusion = 0
+    res = sp.search(name=str(args.get("name") or "")[:120], place=str(args.get("ortsbereich") or "")[:80],
+                    type=str(args.get("typ") or "")[:60], min_inclusion=inklusion)
+    beleg = {"label": res["source"]["label"], "year": 2026, "url": res["source"]["url"]}
+    return Ergebnis(sp.render(res), [beleg], "Lotti schlägt die Spielplatz-Bewertungen nach")
+
+
 _WERKZEUGE = {
+    "spielplaetze": spielplaetze,
     "haushalt_nachschlagen": haushalt_nachschlagen,
     "zeitreihe": zeitreihe,
     "produkt_zeitreihe": produkt_zeitreihe,

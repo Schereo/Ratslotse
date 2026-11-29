@@ -155,6 +155,10 @@ def _pruefe_listen() -> list[Befund]:
                for problem in plan_listen.check(key, plan_state.plan_lists(key) or {})]
     from council import stadterneuerung
     befunde += [Befund("stadterneuerung", "fehler", problem) for problem in erneuerung.check(stadterneuerung.data())]
+    from council import spielplaetze
+    from scripts import spielplaetze as spielplatz_erzeuger
+    befunde += [Befund("spielleitplanung", "fehler", problem)
+                for problem in spielplatz_erzeuger.check(spielplaetze.data())]
     from scripts import plan_karten, plan_umrisse
     for key in plan_state.shape_keys():
         data = plan_state.plan_shapes(key) or {"features": []}
