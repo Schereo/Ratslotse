@@ -1,36 +1,32 @@
 import { describe, expect, it } from "vitest";
-import {
-  FOLGE_ABSTAND, folgtDemEnde, schrittLaeuft, schritteWeiter, type RechercheSchritt,
-} from "./recherche-schritte";
+import { suchwegWeiter, type SuchwegEintrag } from "./qa-schritte";
+import { FOLGE_ABSTAND, folgtDemEnde, schrittLaeuft } from "./recherche-schritte";
 
-describe("schritteWeiter", () => {
+describe("die Rahmen des Nachfassens", () => {
+  // Der Server schickt sie OHNE `step`-Kennung (anders als „Frag den Rat“) —
+  // gelesen werden sie trotzdem mit demselben `suchwegWeiter`.
   it("text öffnet, detail schließt den letzten Eintrag", () => {
-    let l: RechercheSchritt[] = [];
-    l = schritteWeiter(l, { text: "Das Gefundene gegen die Frage halten" });
+    let l: SuchwegEintrag[] = [];
+    l = suchwegWeiter(l, { type: "step", text: "Das Gefundene gegen die Frage halten", remaining: 30 });
     expect(schrittLaeuft(l)).toBe(true);
-    l = schritteWeiter(l, { detail: "da fehlt noch etwas" });
-    l = schritteWeiter(l, { text: "Mir fehlt der Stand von 2026." });
-    l = schritteWeiter(l, { detail: "2 weitere Beschlüsse" });
-    expect(l).toEqual([
-      { text: "Das Gefundene gegen die Frage halten", detail: "da fehlt noch etwas" },
-      { text: "Mir fehlt der Stand von 2026.", detail: "2 weitere Beschlüsse" },
+    l = suchwegWeiter(l, { type: "step", detail: "da fehlt noch etwas" });
+    l = suchwegWeiter(l, { type: "step", text: "Ich lese die Ratsdebatte nach" });
+    l = suchwegWeiter(l, { type: "step", detail: "10 Wortbeiträge gelesen" });
+    expect(l.map((e) => [e.text, e.detail])).toEqual([
+      ["Das Gefundene gegen die Frage halten", "da fehlt noch etwas"],
+      ["Ich lese die Ratsdebatte nach", "10 Wortbeiträge gelesen"],
     ]);
     expect(schrittLaeuft(l)).toBe(false);
   });
   it("text und detail in einem Rahmen sind ein fertiger Eintrag", () => {
-    expect(schritteWeiter([], { text: "Befunde notieren", detail: "3 Beschlüsse dazugekommen" }))
-      .toEqual([{ text: "Befunde notieren", detail: "3 Beschlüsse dazugekommen" }]);
+    const l = suchwegWeiter([], { text: "Nachfassen abgeschlossen", detail: "3 Beschlüsse dazugekommen" });
+    expect(l).toHaveLength(1);
+    expect(schrittLaeuft(l)).toBe(false);
   });
-  it("ein Ergebnis ohne offenen Eintrag und leere Rahmen ändern nichts", () => {
-    expect(schritteWeiter([], { detail: "verwaist" })).toEqual([]);
-    const l = [{ text: "a" }];
-    expect(schritteWeiter(l, {})).toBe(l);
-    expect(schritteWeiter(l, { text: 7, detail: null })).toBe(l);
-  });
-  it("verändert die übergebene Liste nicht", () => {
-    const l: RechercheSchritt[] = [{ text: "a" }];
-    schritteWeiter(l, { detail: "b" });
-    expect(l).toEqual([{ text: "a" }]);
+  it("ein Rahmen ohne Text, Ergebnis und Kennung ändert nichts", () => {
+    const l: SuchwegEintrag[] = [{ step: "", text: "a" }];
+    expect(suchwegWeiter(l, { type: "step", remaining: 12 })).toBe(l);
+    expect(suchwegWeiter([], { detail: "verwaist" })).toEqual([]);
   });
 });
 

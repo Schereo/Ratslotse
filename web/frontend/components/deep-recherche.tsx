@@ -13,7 +13,9 @@ import { CalendarDays, Check, FlaskConical, Loader2, RotateCcw, Square, X } from
 
 import { Mascot } from "@/components/mascot";
 import { clock, restLabel, timeline, type DeepTiming } from "@/lib/recherche-zeit";
-import { schrittLaeuft, type RechercheSchritt } from "@/lib/recherche-schritte";
+import { SuchwegListe } from "@/components/suchweg";
+import type { SuchwegEintrag } from "@/lib/qa-schritte";
+import { schrittLaeuft } from "@/lib/recherche-schritte";
 import { cn } from "@/lib/utils";
 
 /** Künftige Beratungsstation einer zitierten Vorlage (Sitzungskalender). */
@@ -121,7 +123,7 @@ export function RechercheFortschritt({ phase, facets, facettenFertig, dokumente,
   phase: DeepPhase; facets: DeepFacette[]; facettenFertig: number;
   dokumente: number | null; channels: DeepChannel[]; timing: DeepTiming | null;
   /** Das Nachfassen (Schalter `recherche-agentisch`): was gerade gesucht wird. */
-  schritte?: RechercheSchritt[];
+  schritte?: SuchwegEintrag[];
   onStop: () => void;
 }) {
   const [now, setNow] = useState(() => Date.now());
@@ -200,21 +202,9 @@ export function RechercheFortschritt({ phase, facets, facettenFertig, dokumente,
               gesucht wird, und darunter, was dabei herauskam. Bleibt beim
               Schreiben stehen — der Weg zum Bericht ist dann nachlesbar. */}
           {schritte.length > 0 && (
-            <ol className="ml-[22px] flex flex-col gap-1.5 border-l border-border/70 pl-3" aria-label="Was die Recherche gerade tut">
-              {schritte.map((s, i) => {
-                const laeuft = i === schritte.length - 1 && schrittLaeuft(schritte) && phase === "lesen";
-                return (
-                  <li key={i} className="text-xs leading-snug">
-                    <span className={cn("flex items-start gap-1.5", laeuft ? "font-medium text-foreground" : "text-muted-foreground")}>
-                      {laeuft ? <Loader2 className="mt-0.5 h-3 w-3 shrink-0 animate-spin text-primary" aria-hidden />
-                        : <Check className="mt-0.5 h-3 w-3 shrink-0 text-green-600" aria-hidden />}
-                      <span className="min-w-0">{s.text}</span>
-                    </span>
-                    {s.detail && <span className="ml-[18px] block text-[11px] text-muted-foreground">{s.detail}</span>}
-                  </li>
-                );
-              })}
-            </ol>
+            <div className="ml-[22px] border-l border-border/70 pl-3" aria-label="Was die Recherche gerade tut">
+              <SuchwegListe eintraege={schritte} laeuft={schrittLaeuft(schritte) && phase === "lesen"} />
+            </div>
           )}
           {schritt(zustand(3), phase === "schreiben" ? "Bericht schreiben …" : "Bericht schreiben")}
         </div>

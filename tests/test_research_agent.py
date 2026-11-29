@@ -137,9 +137,10 @@ def test_sucht_nach_notiert_und_endet(monkeypatch):
     # Die Reihenfolge im Strom: erster Blick, dann je Aufruf Text und Ergebnis, am Ende die Notizen.
     assert ereignisse[0] == {"text": "Das Gefundene gegen die Frage halten"}
     assert ereignisse[1] == {"detail": "da fehlt noch etwas — ich fasse nach"}
-    assert ereignisse[2] == {"text": "Mir fehlt der Stand von 2026."}
+    # Ohne Schlusspunkt — die Liste hängt dem laufenden Schritt selbst „ …“ an.
+    assert ereignisse[2] == {"text": "Mir fehlt der Stand von 2026"}
     assert ereignisse[3]["detail"].startswith("2 weitere Beschlüsse")
-    assert ereignisse[4] == {"text": "Ich suche die Zusage der Verwaltung."}
+    assert ereignisse[4] == {"text": "Ich suche die Zusage der Verwaltung"}
     assert ereignisse[5]["detail"].startswith("2 weitere Wortbeiträge")
     assert ereignisse[6]["text"] == "Nachfassen abgeschlossen" and "offen" in ereignisse[6]["detail"]
     # Die erste Runde muss ein Werkzeug rufen; das Modell sieht die Kurzliste.

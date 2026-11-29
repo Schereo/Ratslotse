@@ -69,7 +69,7 @@ import {
   type DeepChannel, type DeepFacette, type DeepPhase, type Planung,
 } from "@/components/deep-recherche";
 import { nextTiming, type DeepTiming } from "@/lib/recherche-zeit";
-import { folgtDemEnde, schritteWeiter, type RechercheSchritt } from "@/lib/recherche-schritte";
+import { folgtDemEnde } from "@/lib/recherche-schritte";
 // Antworttext und Belege-Bausteine teilen sich Gespräch und Teilen-Seite
 // (app/g) — sonst driften die beiden Ansichten auseinander.
 import {
@@ -169,7 +169,7 @@ type Turn = {
   /** Zusatzquellen des Schritts „lesen" (Presse, Debatten, Anlagen). */
   deepChannels?: DeepChannel[];
   /** Das Nachfassen: was die Recherche gerade sucht und was dabei herauskam. */
-  deepSchritte?: RechercheSchritt[];
+  deepSchritte?: SuchwegEintrag[];
   /** Laufzeit und Restzeit-Schätzung des Servers für die Fortschrittskarte. */
   deepTiming?: DeepTiming;
   deepTeilberichtMoeglich?: boolean;
@@ -1049,7 +1049,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
             c.name === msg.name ? { ...c, hits: (msg.hits as number) ?? 0 } : c),
         }));
       } else if (msg.type === "step") {
-        patchTurn(turnKey, (t) => ({ deepSchritte: schritteWeiter(t.deepSchritte ?? [], msg) }));
+        patchTurn(turnKey, (t) => ({ deepSchritte: suchwegWeiter(t.deepSchritte ?? [], msg) }));
         // Der neueste Schritt ist die Auskunft, auf die man wartet — er darf
         // nicht unter den Rand rutschen, während die Liste wächst.
         if (typeof msg.text === "string") {
@@ -2457,6 +2457,10 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
           {/* Wie die Antwort zustande kam — zugeklappt, sobald sie schreibt. */}
           {!turn.research && (turn.suchweg?.length ?? 0) > 0 && (
             <SuchwegKlappe eintraege={turn.suchweg ?? []} laeuft={Boolean(loading && istLetzter)} />
+          )}
+          {/* Dasselbe für die Recherche: wo sie nachgefasst hat. */}
+          {turn.research && (turn.deepSchritte?.length ?? 0) > 0 && (
+            <SuchwegKlappe eintraege={turn.deepSchritte ?? []} laeuft={false} />
           )}
           {/* RG-10 (8b): Sprungmarken — Pflicht ab 4 Abschnitten. */}
           {turn.research && abschnitte.length >= 4 && (

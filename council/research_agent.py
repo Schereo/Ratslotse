@@ -515,7 +515,9 @@ _STEP_TEXT = {
 def _why(args: dict, name: str) -> str:
     """Der Satz für den Menschen — vom Modell geschrieben, also gekappt und entschärft."""
     satz = _one_line(defuse(str(args.get("why") or ""))[0], WHY_MAX)
-    return satz or _STEP_TEXT.get(name, "Nachsuchen")
+    # Ohne Schlusspunkt: Die Liste hängt dem laufenden Schritt selbst „ …“ an,
+    # wie beim Suchweg von „Frag den Rat“.
+    return satz.rstrip(". ") or _STEP_TEXT.get(name, "Nachsuchen")
 
 
 def _clean_list(raw: Any, limit: int, width: int) -> list[str]:
