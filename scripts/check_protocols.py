@@ -239,6 +239,10 @@ def main(fehler: list[str] | None = None) -> dict:
     _store.close()
     return {
         "Protokolle geparst": stats["parsed"],
+        # Vom Modell erfundene Punkte, die der Beleg-Wächter nicht gespeichert
+        # hat (council/protocols.py::split_unsupported). Dauerhaft 0 ist gut;
+        # eine Zahl hier heißt: das Protokoll einmal ansehen.
+        "Beschlüsse ohne Beleg verworfen": stats.get("unsupported", 0),
         "Beschlüsse klassifiziert": cstats["classified"],
         "Einfach erklärt": sstats["written"],
         "Interessantheit bewertet": irated,
