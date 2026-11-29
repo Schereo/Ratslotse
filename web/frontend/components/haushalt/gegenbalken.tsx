@@ -117,7 +117,13 @@ function Detail({ z, gepinnt, onClose, onOpen }: {
   );
 }
 
-export function Gegenbalken({ zeilen, year }: { zeilen: HaushaltZeile[]; year: number }) {
+export function Gegenbalken({ zeilen, year, entwurf = false }: {
+  zeilen: HaushaltZeile[]; year: number;
+  /** Entwurf der Verwaltung: Wie das Minus gedeckt wird, steht erst mit dem
+   *  Beschluss fest — die Schraffur bleibt, der Zusatz „aus der Rücklage"
+   *  entfällt. */
+  entwurf?: boolean;
+}) {
   const router = useRouter();
   // Zwei Zustände statt einem: `hover` ist flüchtig, `gepinnt` überlebt das
   // Verlassen des Segments. Vorher schloss das onMouseLeave des Segments die
@@ -235,13 +241,13 @@ export function Gegenbalken({ zeilen, year }: { zeilen: HaushaltZeile[]; year: n
                   {/* Schraffur = aus der Rücklage gedeckt; das stand nirgends
                       dabei, und der Kasten hing frei zwischen den Balken
                       (Durchsicht 02.09.2026). */}
-                  {deMio(-balance)}&#8239;Mio.&nbsp;€ geplantes Minus · aus der Rücklage
+                  {deMio(-balance)}&#8239;Mio.&nbsp;€ geplantes Minus{!entwurf && " · aus der Rücklage"}
                 </span>
               )}
             </div>
             {100 - einEnde < 20 && (
               <p className="absolute right-0 top-6 font-mono text-[9.5px] font-bold uppercase text-signal-ink">
-                {deMio(-balance)}&#8239;Mio.&nbsp;€ geplantes Minus · aus der Rücklage
+                {deMio(-balance)}&#8239;Mio.&nbsp;€ geplantes Minus{!entwurf && " · aus der Rücklage"}
               </p>
             )}
           </>

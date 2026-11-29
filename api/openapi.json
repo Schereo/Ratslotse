@@ -6342,6 +6342,653 @@
         "title": "BudgetDocuments",
         "type": "object"
       },
+      "BudgetDraft": {
+        "description": "Der Haushaltsentwurf, solange es für sein Jahr keinen beschlossenen\nPlan gibt (``council/budget_draft.py``). Ohne offenen Entwurf ist ``year``\n``None`` und jede Liste leer — die Form bleibt dieselbe.",
+        "properties": {
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetDraftArea"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "bridge": {
+            "properties": {
+              "end": {
+                "title": "End",
+                "type": "number"
+              },
+              "start": {
+                "title": "Start",
+                "type": "number"
+              },
+              "steps": {
+                "items": {
+                  "$ref": "#/components/schemas/BudgetDraftStep"
+                },
+                "title": "Steps",
+                "type": "array"
+              }
+            },
+            "required": [
+              "start",
+              "end",
+              "steps"
+            ],
+            "title": "BudgetDraftBridge",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "fees": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetDraftFee"
+            },
+            "title": "Fees",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "investments": {
+            "properties": {
+              "measures": {
+                "title": "Measures",
+                "type": "integer"
+              },
+              "payments": {
+                "title": "Payments",
+                "type": "number"
+              }
+            },
+            "required": [
+              "payments",
+              "measures"
+            ],
+            "title": "BudgetDraftInvestments",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "movers": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetDraftMover"
+            },
+            "title": "Movers",
+            "type": "array"
+          },
+          "outlook": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetDraftOutlook"
+            },
+            "title": "Outlook",
+            "type": "array"
+          },
+          "previous": {
+            "properties": {
+              "expenses": {
+                "title": "Expenses",
+                "type": "number"
+              },
+              "result": {
+                "title": "Result",
+                "type": "number"
+              },
+              "revenues": {
+                "title": "Revenues",
+                "type": "number"
+              }
+            },
+            "required": [
+              "revenues",
+              "expenses",
+              "result"
+            ],
+            "title": "BudgetDraftTotals",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "previous_year": {
+            "title": "Previous Year",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetDraftRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "source": {
+            "properties": {
+              "as_of": {
+                "title": "As Of",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "label": {
+                "title": "Label",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "title": "Url",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "label",
+              "url",
+              "as_of"
+            ],
+            "title": "BudgetDraftSource",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "staff": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetDraftStaff"
+            },
+            "title": "Staff",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "totals": {
+            "properties": {
+              "expenses": {
+                "title": "Expenses",
+                "type": "number"
+              },
+              "result": {
+                "title": "Result",
+                "type": "number"
+              },
+              "revenues": {
+                "title": "Revenues",
+                "type": "number"
+              }
+            },
+            "required": [
+              "revenues",
+              "expenses",
+              "result"
+            ],
+            "title": "BudgetDraftTotals",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "upcoming": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetDraftSession"
+            },
+            "title": "Upcoming",
+            "type": "array"
+          },
+          "year": {
+            "title": "Year",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "year",
+          "previous_year",
+          "source",
+          "rows",
+          "totals",
+          "previous",
+          "areas",
+          "bridge",
+          "movers",
+          "outlook",
+          "upcoming",
+          "investments",
+          "staff",
+          "fees"
+        ],
+        "title": "BudgetDraft",
+        "type": "object"
+      },
+      "BudgetDraftArea": {
+        "properties": {
+          "area": {
+            "title": "Area",
+            "type": "string"
+          },
+          "expenses": {
+            "title": "Expenses",
+            "type": "number"
+          },
+          "previous_area": {
+            "title": "Previous Area",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous_expenses": {
+            "title": "Previous Expenses",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "previous_revenues": {
+            "title": "Previous Revenues",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "revenues": {
+            "title": "Revenues",
+            "type": "number"
+          },
+          "sub_budget_no": {
+            "title": "Sub Budget No",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sub_budget_no",
+          "area",
+          "previous_area",
+          "revenues",
+          "expenses",
+          "previous_revenues",
+          "previous_expenses"
+        ],
+        "title": "BudgetDraftArea",
+        "type": "object"
+      },
+      "BudgetDraftBridge": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "number"
+          },
+          "start": {
+            "title": "Start",
+            "type": "number"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetDraftStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "steps"
+        ],
+        "title": "BudgetDraftBridge",
+        "type": "object"
+      },
+      "BudgetDraftFee": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "previous": {
+            "title": "Previous",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "title": "Unit",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "amount",
+          "unit",
+          "previous"
+        ],
+        "title": "BudgetDraftFee",
+        "type": "object"
+      },
+      "BudgetDraftInvestments": {
+        "properties": {
+          "measures": {
+            "title": "Measures",
+            "type": "integer"
+          },
+          "payments": {
+            "title": "Payments",
+            "type": "number"
+          }
+        },
+        "required": [
+          "payments",
+          "measures"
+        ],
+        "title": "BudgetDraftInvestments",
+        "type": "object"
+      },
+      "BudgetDraftMover": {
+        "properties": {
+          "account_no": {
+            "title": "Account No",
+            "type": "string"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "area": {
+            "title": "Area",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "change": {
+            "title": "Change",
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "revenue",
+              "expense"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "previous": {
+            "title": "Previous",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sub_budget_no": {
+            "title": "Sub Budget No",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "sub_budget_no",
+          "area",
+          "account_no",
+          "label",
+          "kind",
+          "amount",
+          "previous",
+          "change"
+        ],
+        "title": "BudgetDraftMover",
+        "type": "object"
+      },
+      "BudgetDraftOutlook": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "actual",
+              "plan",
+              "draft",
+              "financial_plan"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "result": {
+            "title": "Result",
+            "type": "number"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "kind",
+          "result"
+        ],
+        "title": "BudgetDraftOutlook",
+        "type": "object"
+      },
+      "BudgetDraftRow": {
+        "description": "Eine Zeile in der Form von ``BudgetOverview.years`` — die Übersicht\nzeichnet den Entwurf damit wie einen beschlossenen Plan.",
+        "properties": {
+          "area": {
+            "title": "Area",
+            "type": "string"
+          },
+          "expenses": {
+            "title": "Expenses",
+            "type": "number"
+          },
+          "is_total": {
+            "title": "Is Total",
+            "type": "integer"
+          },
+          "result": {
+            "title": "Result",
+            "type": "number"
+          },
+          "revenues": {
+            "title": "Revenues",
+            "type": "number"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "area",
+          "revenues",
+          "expenses",
+          "result",
+          "is_total",
+          "source_url"
+        ],
+        "title": "BudgetDraftRow",
+        "type": "object"
+      },
+      "BudgetDraftSession": {
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "time": {
+            "title": "Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ksinr",
+          "date",
+          "time",
+          "committee",
+          "items"
+        ],
+        "title": "BudgetDraftSession",
+        "type": "object"
+      },
+      "BudgetDraftSource": {
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "title": "Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "title": "Url",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "url",
+          "as_of"
+        ],
+        "title": "BudgetDraftSource",
+        "type": "object"
+      },
+      "BudgetDraftStaff": {
+        "properties": {
+          "part": {
+            "enum": [
+              "A",
+              "B"
+            ],
+            "title": "Part",
+            "type": "string"
+          },
+          "positions": {
+            "title": "Positions",
+            "type": "number"
+          },
+          "previous_positions": {
+            "title": "Previous Positions",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "part",
+          "positions",
+          "previous_positions"
+        ],
+        "title": "BudgetDraftStaff",
+        "type": "object"
+      },
+      "BudgetDraftStep": {
+        "properties": {
+          "change": {
+            "title": "Change",
+            "type": "number"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "revenue",
+              "expense"
+            ],
+            "title": "Side",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "side",
+          "change"
+        ],
+        "title": "BudgetDraftStep",
+        "type": "object"
+      },
+      "BudgetDraftTotals": {
+        "properties": {
+          "expenses": {
+            "title": "Expenses",
+            "type": "number"
+          },
+          "result": {
+            "title": "Result",
+            "type": "number"
+          },
+          "revenues": {
+            "title": "Revenues",
+            "type": "number"
+          }
+        },
+        "required": [
+          "revenues",
+          "expenses",
+          "result"
+        ],
+        "title": "BudgetDraftTotals",
+        "type": "object"
+      },
       "BudgetExecution": {
         "properties": {
           "budget_names": {
@@ -43209,6 +43856,28 @@
           }
         },
         "summary": "Haushalt Dokumente",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/budget/draft": {
+      "get": {
+        "description": "Der Haushaltsentwurf als Jahr der Übersicht — solange es für sein\nJahr noch keinen beschlossenen Plan gibt.\n\nZwischen Einbringung (Herbst) und Genehmigung (Frühjahr) gibt es für das\nkommende Jahr nur den Entwurf der Verwaltung. Dieser Endpunkt liefert ihn\nin der Form, in der die Übersicht ein Planjahr zeichnet, und dazu die\nAuswertung gegen das Vorjahr:\n\n- ``rows``: Teilhaushalte und Summenzeile wie in ``/budget`` → ``years``.\n  Die Summen stammen aus dem Gesamtergebnishaushalt, die Bereiche aus der\n  Kontenebene der Teilhaushalte,\n- ``previous``: die Summen des **beschlossenen** Vorjahresplans,\n- ``areas``: je Teilhaushalt beide Jahre aus demselben Dokument (die\n  Vorjahresspalte des Entwurfs ist der beschlossene Vorjahresplan),\n- ``bridge``: vom Ergebnis des Vorjahresplans zum Ergebnis des Entwurfs.\n  ``change`` ist die Wirkung auf das Ergebnis; Start plus Schritte ergibt\n  das Ende,\n- ``movers``: die Konten mit der größten Veränderung in Euro,\n- ``outlook``: das ordentliche Ergebnis über die Jahre. ``kind`` trennt\n  abgerechnet, beschlossen, entworfen und Finanzplanung — **ohne diese\n  Angabe darf keine der Zahlen angezeigt werden**,\n- ``upcoming``: die nächsten Sitzungen, auf deren Tagesordnung der Entwurf\n  steht (höchstens drei),\n- ``investments``, ``staff``, ``fees``: was der Entwurf außerhalb des\n  Ergebnishaushalts mitbringt; ``null``, wo es (noch) nicht vorliegt.\n\nOhne offenen Entwurf ist ``year`` ``null`` und jede Liste leer. Alles hier\nist der **Stand der Einbringung**: Was der Rat in den Beratungen ändert,\nsteht erst im beschlossenen Plan.",
+        "operationId": "haushalt_entwurf_api_council_budget_draft_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetDraft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Haushalt Entwurf",
         "tags": [
           "council"
         ]

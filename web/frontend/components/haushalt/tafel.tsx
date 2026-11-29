@@ -73,11 +73,16 @@ export function Summe({ label, value, ton, beleg }: {
   );
 }
 
-export function Tafel({ zeilen, year, aktuell, aktion, children }: {
+export function Tafel({ zeilen, year, aktuell, entwurf = false, aktion, children }: {
   zeilen: HaushaltZeile[];
   year: number;
   /** Ist das das jüngste Haushaltsjahr? Steuert nur die Zeitform. */
   aktuell: boolean;
+  /** Der Entwurf der Verwaltung, für den es noch keinen beschlossenen Plan
+   *  gibt (`council/budget_draft.py`). Dann plant nicht „Oldenburg", sondern
+   *  die Verwaltung — und der Satz über die Rücklage entfällt: Wie das Minus
+   *  gedeckt wird, beschließt erst der Rat. Gesagt wird das EINMAL, hier. */
+  entwurf?: boolean;
   /** Umschalter o. Ä., sitzt im Fuß der Tafel. */
   aktion?: ReactNode;
   /** Das Kern-Visual (Gegenbalken bzw. 100-Euro-Ansicht). */
@@ -104,7 +109,9 @@ export function Tafel({ zeilen, year, aktuell, aktion, children }: {
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
         <div className="min-w-0">
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-primary sm:text-[10.5px]">
-            Stadthaushalt Oldenburg {year}
+            {entwurf
+              ? <>Haushaltsentwurf {year} · noch nicht beschlossen</>
+              : <>Stadthaushalt Oldenburg {year}</>}
           </p>
           {/* 19ch war zu eng: Der Satz passt in zwei Zeilen, die Begrenzung erzwang
               aber eine dritte — und weil `hyphens: auto` auf allen Überschriften
@@ -113,15 +120,19 @@ export function Tafel({ zeilen, year, aktuell, aktion, children }: {
               `text-balance` verteilt die Zeilen gleichmäßig, statt die letzte
               mit einem Wort stehen zu lassen. */}
           <h1 className="mt-2.5 max-w-[30ch] text-balance font-display text-[23px] font-bold leading-[1.15] tracking-tight sm:text-[32px]">
-            {aktuell
+            {entwurf
+              ? <>Für {year} plant die Verwaltung Ausgaben von {deMio(ausMio)} Millionen&nbsp;Euro.</>
+              : aktuell
               ? <>Oldenburg plant Ausgaben von {deMio(ausMio)} Millionen&nbsp;Euro.</>
               : <>Für {year} plante Oldenburg Ausgaben von {deMio(ausMio)} Millionen&nbsp;Euro.</>}
           </h1>
           {fehlt != null && (
             <p className="mt-3 max-w-[52ch] text-[13.5px] leading-relaxed text-muted-foreground sm:text-[15px]">
               Den geplanten Einnahmen fehlen {deMio(fehlt)} Millionen Euro, um diese
-              Ausgaben vollständig zu decken. Im Haushaltsplan wird dieses Minus durch
-              die Rücklage ausgeglichen.
+              Ausgaben vollständig zu decken.{" "}
+              {entwurf
+                ? "Der Rat berät den Entwurf und kann ihn noch ändern."
+                : "Im Haushaltsplan wird dieses Minus durch die Rücklage ausgeglichen."}
             </p>
           )}
           {ueber != null && (
@@ -149,7 +160,7 @@ export function Tafel({ zeilen, year, aktuell, aktion, children }: {
       <p className="mt-3.5 max-w-[86ch] text-[11.5px] leading-relaxed text-muted-foreground">
         Gezeigt wird der{" "}
         <strong className="font-semibold text-foreground/90">Ergebnishaushalt</strong>
-        <Beleg q="plan" />: die laufenden Erträge und Aufwendungen eines Jahres,
+        <Beleg q={entwurf ? "income_budget" : "plan"} />: die laufenden Erträge und Aufwendungen eines Jahres,
         einschließlich Abschreibungen. Investitionen wie Neubauten, Fahrzeuge oder
         Grundstücke stehen im Finanzhaushalt und damit{" "}
         <Link href="/haushalt/investitionen" className="textlink">

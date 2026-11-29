@@ -31,6 +31,7 @@
 //     Überschuss deckt den Zuschussbedarf der übrigen Bereiche gerade NICHT,
 //     und die Differenz ist exakt das geplante Minus des Jahres.
 
+import type { QuellenSchluessel } from "@/lib/haushalt-quellen";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronRight, Info } from "lucide-react";
@@ -150,7 +151,12 @@ function Grund({ title, text }: { title: string; text: string }) {
   );
 }
 
-export function Bereichstabelle({ zeilen, year }: { zeilen: HaushaltZeile[]; year: number }) {
+export function Bereichstabelle({ zeilen, year, quelle = "plan" }: {
+  zeilen: HaushaltZeile[]; year: number;
+  /** Woher die Zeilen stammen. Im Entwurfsjahr sind es die Teilhaushalte des
+   *  Entwurfs, nicht der beschlossene Plan — der Beleg muss dorthin zeigen. */
+  quelle?: QuellenSchluessel;
+}) {
   const anker = useErklaerAnker("bereiche", "Die Teilhaushalte");
   const [sortierung, setSortierung] = useState<Sortierung>("stadt");
   const [alle, setAlle] = useState(false);
@@ -229,7 +235,7 @@ export function Bereichstabelle({ zeilen, year }: { zeilen: HaushaltZeile[]; yea
             <strong className="font-semibold">dunkle Teil</strong> ist der Zuschussbedarf aus
             dem allgemeinen Haushalt. Der <strong className="font-semibold">helle Teil</strong>{" "}
             zeigt Erträge, die direkt in diesem Bereich verbucht werden. Zusammen ergeben
-            beide Teile die geplanten Ausgaben.<Beleg q="plan" />
+            beide Teile die geplanten Ausgaben.<Beleg q={quelle} />
           </p>
 
           {/* „REIHENFOLGE" + Verb-Paar statt „nach Kosten für die Stadt": Der
@@ -386,7 +392,7 @@ export function Bereichstabelle({ zeilen, year }: { zeilen: HaushaltZeile[]; yea
             Erträge von seinen Aufwendungen übrig bleibt. Wie sich diese Erträge auf
             Erstattungen, Gebühren und Zuwendungen verteilen, weist der Haushaltsplan auf
             dieser Ebene nicht getrennt aus. Deshalb erklären wir die möglichen Gründe,
-            nennen dafür aber keine unbelegten Anteile.<Beleg q="plan" />
+            nennen dafür aber keine unbelegten Anteile.<Beleg q={quelle} />
           </p>
         </div>
       </div>

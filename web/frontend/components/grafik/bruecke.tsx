@@ -70,7 +70,11 @@ export function Bruecke({ start, steps, end, unit, label }: {
           const top = Math.min(y(s.von), y(s.bis));
           const h = Math.max(1.5, Math.abs(y(s.bis) - y(s.von)));
           const wert = s.summe ? deZahl(s.bis, 1) : mitVorzeichen(s.bis - s.von, 1);
-          const zeilen = s.label.length > 14 && band < 90 ? umbrechen(s.label) : [s.label];
+          // Umbrechen, sobald die Beschriftung breiter wäre als ihr Band
+          // (11 px Inter ≈ 6 px je Zeichen). Bis 11/2026 galt eine feste
+          // Schwelle (über 14 Zeichen UND Band unter 90 px): „Zuweisungen,
+          // Erstattungen" lief am Schreibtisch in die Nachbarsäule.
+          const zeilen = s.label.length * 6 > band - 6 ? umbrechen(s.label) : [s.label];
           return (
             <g key={`${s.label}-${i}`}>
               <rect x={x} y={top} width={sw} height={h} rx={2} fill={fill} className="gb-einblenden"
