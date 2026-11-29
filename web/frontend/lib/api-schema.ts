@@ -2655,6 +2655,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/budget/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Haushalt Entwurf
+         * @description Der Haushaltsentwurf als Jahr der Übersicht — solange es für sein
+         *     Jahr noch keinen beschlossenen Plan gibt.
+         *
+         *     Zwischen Einbringung (Herbst) und Genehmigung (Frühjahr) gibt es für das
+         *     kommende Jahr nur den Entwurf der Verwaltung. Dieser Endpunkt liefert ihn
+         *     in der Form, in der die Übersicht ein Planjahr zeichnet, und dazu die
+         *     Auswertung gegen das Vorjahr:
+         *
+         *     - ``rows``: Teilhaushalte und Summenzeile wie in ``/budget`` → ``years``.
+         *       Die Summen stammen aus dem Gesamtergebnishaushalt, die Bereiche aus der
+         *       Kontenebene der Teilhaushalte,
+         *     - ``previous``: die Summen des **beschlossenen** Vorjahresplans,
+         *     - ``areas``: je Teilhaushalt beide Jahre aus demselben Dokument (die
+         *       Vorjahresspalte des Entwurfs ist der beschlossene Vorjahresplan),
+         *     - ``bridge``: vom Ergebnis des Vorjahresplans zum Ergebnis des Entwurfs.
+         *       ``change`` ist die Wirkung auf das Ergebnis; Start plus Schritte ergibt
+         *       das Ende,
+         *     - ``movers``: die Konten mit der größten Veränderung in Euro,
+         *     - ``outlook``: das ordentliche Ergebnis über die Jahre. ``kind`` trennt
+         *       abgerechnet, beschlossen, entworfen und Finanzplanung — **ohne diese
+         *       Angabe darf keine der Zahlen angezeigt werden**,
+         *     - ``upcoming``: die nächsten Sitzungen, auf deren Tagesordnung der Entwurf
+         *       steht (höchstens drei),
+         *     - ``investments``, ``staff``, ``fees``: was der Entwurf außerhalb des
+         *       Ergebnishaushalts mitbringt; ``null``, wo es (noch) nicht vorliegt.
+         *
+         *     Ohne offenen Entwurf ist ``year`` ``null`` und jede Liste leer. Alles hier
+         *     ist der **Stand der Einbringung**: Was der Rat in den Beratungen ändert,
+         *     steht erst im beschlossenen Plan.
+         */
+        get: operations["haushalt_entwurf_api_council_budget_draft_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/budget/execution": {
         parameters: {
             query?: never;
@@ -10528,6 +10576,229 @@ export interface components {
             documents: unknown;
             /** Editions */
             editions: unknown;
+        };
+        /**
+         * BudgetDraft
+         * @description Der Haushaltsentwurf, solange es für sein Jahr keinen beschlossenen
+         *     Plan gibt (``council/budget_draft.py``). Ohne offenen Entwurf ist ``year``
+         *     ``None`` und jede Liste leer — die Form bleibt dieselbe.
+         */
+        BudgetDraft: {
+            /** Areas */
+            areas: components["schemas"]["BudgetDraftArea"][];
+            /** BudgetDraftBridge */
+            bridge: {
+                /** End */
+                end: number;
+                /** Start */
+                start: number;
+                /** Steps */
+                steps: components["schemas"]["BudgetDraftStep"][];
+            } | null;
+            /** Fees */
+            fees: components["schemas"]["BudgetDraftFee"][] | null;
+            /** BudgetDraftInvestments */
+            investments: {
+                /** Measures */
+                measures: number;
+                /** Payments */
+                payments: number;
+            } | null;
+            /** Movers */
+            movers: components["schemas"]["BudgetDraftMover"][];
+            /** Outlook */
+            outlook: components["schemas"]["BudgetDraftOutlook"][];
+            /** BudgetDraftTotals */
+            previous: {
+                /** Expenses */
+                expenses: number;
+                /** Result */
+                result: number;
+                /** Revenues */
+                revenues: number;
+            } | null;
+            /** Previous Year */
+            previous_year: number | null;
+            /** Rows */
+            rows: components["schemas"]["BudgetDraftRow"][];
+            /** BudgetDraftSource */
+            source: {
+                /** As Of */
+                as_of: string | null;
+                /** Label */
+                label: string | null;
+                /** Url */
+                url: string | null;
+            } | null;
+            /** Staff */
+            staff: components["schemas"]["BudgetDraftStaff"][] | null;
+            /** BudgetDraftTotals */
+            totals: {
+                /** Expenses */
+                expenses: number;
+                /** Result */
+                result: number;
+                /** Revenues */
+                revenues: number;
+            } | null;
+            /** Upcoming */
+            upcoming: components["schemas"]["BudgetDraftSession"][];
+            /** Year */
+            year: number | null;
+        };
+        /** BudgetDraftArea */
+        BudgetDraftArea: {
+            /** Area */
+            area: string;
+            /** Expenses */
+            expenses: number;
+            /** Previous Area */
+            previous_area: string | null;
+            /** Previous Expenses */
+            previous_expenses: number | null;
+            /** Previous Revenues */
+            previous_revenues: number | null;
+            /** Revenues */
+            revenues: number;
+            /** Sub Budget No */
+            sub_budget_no: number;
+        };
+        /** BudgetDraftBridge */
+        BudgetDraftBridge: {
+            /** End */
+            end: number;
+            /** Start */
+            start: number;
+            /** Steps */
+            steps: components["schemas"]["BudgetDraftStep"][];
+        };
+        /** BudgetDraftFee */
+        BudgetDraftFee: {
+            /** Amount */
+            amount: number;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Previous */
+            previous: number | null;
+            /** Unit */
+            unit: string | null;
+        };
+        /** BudgetDraftInvestments */
+        BudgetDraftInvestments: {
+            /** Measures */
+            measures: number;
+            /** Payments */
+            payments: number;
+        };
+        /** BudgetDraftMover */
+        BudgetDraftMover: {
+            /** Account No */
+            account_no: string;
+            /** Amount */
+            amount: number | null;
+            /** Area */
+            area: string | null;
+            /** Change */
+            change: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "revenue" | "expense";
+            /** Label */
+            label: string;
+            /** Previous */
+            previous: number | null;
+            /** Sub Budget No */
+            sub_budget_no: number | null;
+        };
+        /** BudgetDraftOutlook */
+        BudgetDraftOutlook: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "actual" | "plan" | "draft" | "financial_plan";
+            /** Result */
+            result: number;
+            /** Year */
+            year: number;
+        };
+        /**
+         * BudgetDraftRow
+         * @description Eine Zeile in der Form von ``BudgetOverview.years`` — die Übersicht
+         *     zeichnet den Entwurf damit wie einen beschlossenen Plan.
+         */
+        BudgetDraftRow: {
+            /** Area */
+            area: string;
+            /** Expenses */
+            expenses: number;
+            /** Is Total */
+            is_total: number;
+            /** Result */
+            result: number;
+            /** Revenues */
+            revenues: number;
+            /** Source Url */
+            source_url: string | null;
+        };
+        /** BudgetDraftSession */
+        BudgetDraftSession: {
+            /** Committee */
+            committee: string;
+            /** Date */
+            date: string;
+            /** Items */
+            items: number;
+            /** Ksinr */
+            ksinr: number;
+            /** Time */
+            time: string | null;
+        };
+        /** BudgetDraftSource */
+        BudgetDraftSource: {
+            /** As Of */
+            as_of: string | null;
+            /** Label */
+            label: string | null;
+            /** Url */
+            url: string | null;
+        };
+        /** BudgetDraftStaff */
+        BudgetDraftStaff: {
+            /**
+             * Part
+             * @enum {string}
+             */
+            part: "A" | "B";
+            /** Positions */
+            positions: number;
+            /** Previous Positions */
+            previous_positions: number | null;
+        };
+        /** BudgetDraftStep */
+        BudgetDraftStep: {
+            /** Change */
+            change: number;
+            /** Key */
+            key: string;
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "revenue" | "expense";
+        };
+        /** BudgetDraftTotals */
+        BudgetDraftTotals: {
+            /** Expenses */
+            expenses: number;
+            /** Result */
+            result: number;
+            /** Revenues */
+            revenues: number;
         };
         /** BudgetExecution */
         BudgetExecution: {
@@ -26891,6 +27162,26 @@ export interface operations {
             };
         };
     };
+    haushalt_entwurf_api_council_budget_draft_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetDraft"];
+                };
+            };
+        };
+    };
     haushalt_vollzug_api_council_budget_execution_get: {
         parameters: {
             query?: {
@@ -33863,4 +34154,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: afdb10f5793937bf4c810bc8655935bc5b781671cf0b11fc972483a9404a4e38
+// vertrag-sha256: 64dbd4820ac4d1770f60bd61b83a0a9ac45799c95cf5f7625cf2a9854e06af78

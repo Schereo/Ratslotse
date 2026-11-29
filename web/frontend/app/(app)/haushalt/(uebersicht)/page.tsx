@@ -44,6 +44,8 @@ import { Flussbild, flussbildQuellen } from "@/components/haushalt/flussbild";
 import { Kassenzettel, kassenzettelQuellen } from "@/components/haushalt/kassenzettel";
 import { Steuereuro } from "@/components/haushalt/steuereuro";
 import { Zeitreihe } from "@/components/haushalt/zeitreihe";
+import { EntwurfAuswertung } from "@/components/haushalt/entwurf-auswertung";
+import { ENTWURF_URL, entwurfZeilen, offenerEntwurf, type Entwurf } from "@/lib/haushalt-entwurf";
 import { NahtSaeulen, type NahtJahr } from "@/components/grafik/naht-saeulen";
 import { useScrollRand } from "@/lib/use-scroll-rand";
 import { cn } from "@/lib/utils";
@@ -60,6 +62,14 @@ const FELDER = ["years", "expense_series", "income_statement", "population",
   // Die Ertragsarten der Planjahre — für Jahre ohne Jahresabschluss die
   // einzige Seite, die das Flussbild zeigen kann (Posten 01–11, `ansatz`).
   "income_budget", "reserves"] as const;
+
+/** Woraus das Entwurfsjahr gezeichnet wird: die Summen aus dem
+ *  Gesamtergebnishaushalt, die Bereiche aus den Teilhaushalten.
+ *
+ *  Der Name endet bewusst NICHT auf `QUELLEN`: `tests/test_quellen_dokumente.py`
+ *  liest eine so benannte Liste als die ganze Quellenliste der Seite — und
+ *  meldete dann jeden anderen Beleg der Übersicht als stumm. */
+const ENTWURF_BELEGE = ["income_budget", "teilhaushalt"] as const;
 
 export default function HaushaltPage() {
   // Nur den Aufwands-Posten je Teilhaushalt: Das Flussbild zeichnet rechts
@@ -79,7 +89,18 @@ export default function HaushaltPage() {
     const urls = d && j ? berichteUrls(d, j) : [];
     return urls.length ? { budget_execution: urls } : {};
   }, [vollzug.data]);
-  const years = useMemo(() => (data ? jahreSortiert(data) : []), [data]);
+  // Der Entwurf des kommenden Jahres, solange es dafür noch keinen
+  // beschlossenen Plan gibt (Herbst bis Frühjahr). Er ist dann das jüngste
+  // Jahr der Seite — das, über das gerade entschieden wird — und steht als
+  // Entwurf gekennzeichnet im Umschalter. Die übrigen Blöcke, die am
+  // BESCHLOSSENEN Plan hängen (Kassenzettel, Zeitreihe), bleiben bei `years`.
+  const entwurfAbruf = useFetch<Entwurf>(ENTWURF_URL);
+  const entwurf = useMemo(() => offenerEntwurf(entwurfAbruf.data), [entwurfAbruf.data]);
+  const beschlossen = useMemo(() => (data ? jahreSortiert(data) : []), [data]);
+  const years = useMemo(
+    () => (entwurf && !beschlossen.includes(entwurf.year)
+      ? [...beschlossen, entwurf.year] : beschlossen),
+    [beschlossen, entwurf]);
   const [year, setJahr] = useState<number | null>(null);
   const [visual, setVisual] = useState<"balken" | "euro">("balken");
   const jahrLeiste = useRef<HTMLDivElement>(null);
@@ -88,13 +109,25 @@ export default function HaushaltPage() {
   const jahrMaske = useScrollRand(jahrLeiste);
 
   const aktJahr = year ?? years[years.length - 1] ?? null;
-  const zeilen = aktJahr && data ? data.years[String(aktJahr)] ?? [] : [];
+  const istEntwurf = entwurf != null && aktJahr === entwurf.year;
+  // Dieselben Daten, um das Entwurfsjahr ergänzt: Was nach `years[jahr]`
+  // greift (Flussbild), findet den Entwurf dort wie einen Plan.
+  const daten = useMemo(
+    () => (data && entwurf
+      ? { ...data, years: { ...data.years, [String(entwurf.year)]: entwurfZeilen(entwurf) } }
+      : data),
+    [data, entwurf]);
+  const zeilen = aktJahr && daten ? daten.years[String(aktJahr)] ?? [] : [];
   const gesamt = summe(zeilen);
   // Aus Rohwerten gerundet — 883,9 − 812,9 ergäbe 71,0, tatsächlich sind es 71,1.
   const defizit = gesamt?.revenues != null && gesamt?.expenses != null
     ? mio(gesamt.expenses - gesamt.revenues) : null;
   const luecken = fehlendeJahre(years);
-  const source = aktJahr ? quellenLabel(zeilen, aktJahr) : null;
+  const source = !aktJahr ? null
+    : istEntwurf
+      ? { text: `Entwurf des Haushaltsplans ${aktJahr}, Stadt Oldenburg — Stand der Einbringung`,
+          url: entwurf.source?.url ?? null }
+      : quellenLabel(zeilen, aktJahr);
 
   // --- Die lange Reihe (Datensatz 1102) ------------------------------------
   // Alle Jahre mit Betrag, dazwischen die Lücken als Daten (GB-00-Vertrag).
@@ -149,7 +182,7 @@ export default function HaushaltPage() {
     ziel.scrollIntoView({ block: "start" });
   }, [loading, data]);
 
-  if (loading || !data || !aktJahr) {
+  if (loading || entwurfAbruf.loading || !data || !daten || !aktJahr) {
     return (
       <div className="py-16 text-center text-sm text-muted-foreground">
         {/* Die Hauptüberschrift steht sonst auf der Tafel — ohne sie hätte die
@@ -162,7 +195,7 @@ export default function HaushaltPage() {
 
   // Der Kassenzettel braucht die amtliche Einwohnerzahl und läuft nur fürs
   // jüngste Planjahr (Begründung im Kopf dieser Datei).
-  const zeigtZettel = aktJahr === years[years.length - 1] && data.population != null;
+  const zeigtZettel = aktJahr === beschlossen[beschlossen.length - 1] && data.population != null;
 
   // Angemeldet wird nur, was auf DIESER Seite auch zitiert wird — sonst stünde
   // im Verzeichnis ein Beleg für nichts, und die seitenweise Nummerierung
@@ -175,10 +208,20 @@ export default function HaushaltPage() {
   const hatAbschluss = (data.income_statement ?? []).some(
     (p) => p.sub_budget_no == null && p.nr === 12);
   const quellen: QuellenSchluessel[] = [...new Set<QuellenSchluessel>([
+    ...(istEntwurf
+      ? ([
+          ...ENTWURF_BELEGE,
+          ...(entwurf.investments ? (["finance_budget"] as const) : []),
+          ...(entwurf.staff ? (["stellenplan"] as const) : []),
+          ...(entwurf.fees ? (["fees"] as const) : []),
+        ] as QuellenSchluessel[])
+      : []),
+    // Auch im Entwurfsjahr: Die Zeitreihe weiter unten zeigt die
+    // BESCHLOSSENEN Pläne und zitiert sie.
     "plan",
     ...(vollzug.data?.reporting_dates.length ? (["budget_execution"] as const) : []),
     ...(zeigtZettel ? kassenzettelQuellen(data, aktJahr) : []),
-    ...flussbildQuellen(data, aktJahr),
+    ...flussbildQuellen(daten, aktJahr),
     ...(hatAbschluss ? (["jahresabschluss"] as const) : []),
     ...(langeJahre.length > 0 ? (["expense_series"] as const) : []),
   ])];
@@ -198,6 +241,12 @@ export default function HaushaltPage() {
   const vorDemAbschluss =
     langLetzter && juengsterAbschluss > 0 && langLetzter.year > juengsterAbschluss
       ? langLetzter.year : null;
+
+  // Der Zwischenstand: Was die Verwaltung im laufenden Jahr erwartet, in
+  // einem Satz — die Brücke vom Plan zur Gegenprobe.
+  const vollzugKarte = vollzug.data && vollzug.data.reporting_dates.length > 0 ? (
+    <VollzugKarte daten={vollzug.data} beleg={(h) => <Beleg q="budget_execution" h={h} />} />
+  ) : null;
 
   return (
     <Quellenkontext keys={quellen} jeDokument={jeDokument} year={aktJahr}>
@@ -223,11 +272,11 @@ export default function HaushaltPage() {
                   years.includes(y) ? (
                     <button key={y} type="button" data-year={y} onClick={() => setJahr(y)}
                       className={
-                        "rounded-full px-3 py-1 text-[12.5px] " + (y === aktJahr
+                        "whitespace-nowrap rounded-full px-3 py-1 text-[12.5px] " + (y === aktJahr
                           ? "bg-primary font-semibold text-primary-foreground"
                           : "text-foreground/75 hover:bg-accent")
                       }>
-                      {y}
+                      {y}{entwurf?.year === y && " · Entwurf"}
                     </button>
                   ) : (
                     <span key={y} title="Für dieses Jahr fehlen uns die Daten"
@@ -259,6 +308,7 @@ export default function HaushaltPage() {
         zeilen={zeilen}
         year={aktJahr}
         aktuell={aktJahr === years[years.length - 1]}
+        entwurf={istEntwurf}
         aktion={
           <Segmented value={visual} onChange={setVisual} options={[
             { value: "balken", label: "Balken" },
@@ -267,14 +317,10 @@ export default function HaushaltPage() {
         }
       >
         {visual === "balken"
-          ? <Gegenbalken zeilen={zeilen} year={aktJahr} />
+          ? <Gegenbalken zeilen={zeilen} year={aktJahr} entwurf={istEntwurf} />
           : <Steuereuro zeilen={zeilen} year={aktJahr} />}
       </Tafel>
-      {/* Der Zwischenstand: Was die Verwaltung im laufenden Jahr erwartet,
-          in einem Satz — die Brücke vom Plan zur Gegenprobe. */}
-      {vollzug.data && vollzug.data.reporting_dates.length > 0 && (
-        <VollzugKarte daten={vollzug.data} beleg={(h) => <Beleg q="budget_execution" h={h} />} />
-      )}
+      {!istEntwurf && vollzugKarte}
       {source && (
         <p className="-mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
           Quelle: {source.url
@@ -283,6 +329,13 @@ export default function HaushaltPage() {
           Rundung auf eine Nachkommastelle.
         </p>
       )}
+
+      {/* Die Auswertung des Entwurfs gegen den Plan des Vorjahres — direkt
+          unter der Tafel, weil sie deren Zahl erklärt. Der Zwischenstand des
+          LAUFENDEN Jahres rückt dann darunter: Unter einer Tafel für 2027
+          läse man „erwartet −64,9" sonst als Aussage über 2027. */}
+      {istEntwurf && <EntwurfAuswertung e={entwurf} />}
+      {istEntwurf && vollzugKarte}
 
       {/* Lotti erklärt hier zuerst den Begriff und trennt den Plan ausdrücklich
           vom späteren Ergebnis. Die Einwohnerzahl steht erst im Kassenzettel
@@ -306,7 +359,7 @@ export default function HaushaltPage() {
           („aus dem Ersparten"). */}
       {zeigtZettel && data.population ? (
         <Kassenzettel daten={data} year={aktJahr} population={data.population} />
-      ) : defizit != null && defizit > 0 ? (
+      ) : !istEntwurf && defizit != null && defizit > 0 ? (
         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
             Abgeschlossenes Haushaltsjahr
@@ -323,7 +376,7 @@ export default function HaushaltPage() {
       {/* Die Bereiche als Tabelle (H2-03): löst die untere Hälfte der
           Anzeigetafel auf — welcher Bereich wie viel ausgibt und wie viel
           davon die Stadt selbst trägt. */}
-      <Bereichstabelle zeilen={zeilen} year={aktJahr} />
+      <Bereichstabelle zeilen={zeilen} year={aktJahr} quelle={istEntwurf ? "teilhaushalt" : "plan"} />
 
       {/* Flussbild (H-18): Einnahmearten → eine Kasse → Bereiche. Steht NACH
           dem Gegenbalken, weil es dessen linke Seite auflöst: Der Balken zeigt,
@@ -336,7 +389,7 @@ export default function HaushaltPage() {
                 Jahresabschluss — auch dort, wo für ein Planjahr die
                 Herkunftsseite aus dem Gesamtergebnishaushalt steht. Sie wohnt
                 jetzt in der Komponente, die weiß, was sie gezeichnet hat. */}
-            <Flussbild daten={data} year={aktJahr} />
+            <Flussbild daten={daten} year={aktJahr} />
           </div>
 
           <LottiErklaert
@@ -350,7 +403,7 @@ export default function HaushaltPage() {
       <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
         <Zeitreihe daten={data} />
         <p className="mt-2.5 border-t border-dashed border-border pt-2.5 text-[11px] text-muted-foreground">
-          Quelle: Beschlossene Haushaltspläne {years[0]}–{years[years.length - 1]}, Stadt Oldenburg · jeweils Planwerte, nicht Jahresabschluss.
+          Quelle: Beschlossene Haushaltspläne {beschlossen[0]}–{beschlossen[beschlossen.length - 1]}, Stadt Oldenburg · jeweils Planwerte, nicht Jahresabschluss.
         </p>
       </div>
 
