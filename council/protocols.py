@@ -265,10 +265,82 @@ def _merge_parts(results: list[dict]) -> dict:
     return merged
 
 
+# ---- Beleg-Wächter: Ein Beschluss muss im Protokoll vorkommen ---------------
+#
+# Am 29.11.2026 gefunden: An der Sitzung des Kulturausschusses vom 18.11.2025
+# hingen hinter den elf echten Punkten 25 Beschlüsse, die es nie gab — ein
+# ganzer „Schulausschuss" mit einer „Schulentwicklungsplanung 2025 – 2035" und
+# einem Dutzend abgelehnter Fraktionsanträge. Das Protokoll hat 16 Seiten und
+# 36 Seiten Anlagen; in einem der hinteren Teile hat das Modell eine
+# Tagesordnung erfunden. Die Zeilen standen drei Monate öffentlich auf der
+# Seite, samt erfundenen Anträgen echter Fraktionen.
+#
+# Die Regel ist gemessen, nicht geschätzt (8.591 Beschlüsse, 1.004 Protokolle):
+# Bei 8.560 steht eine Dreiwortfolge des Titels wörtlich im Protokolltext —
+# Protokolle drucken ihre Tagesordnungspunkte. Ohne solchen Beleg blieben 31:
+# die 25 erfundenen in EINER Sitzung und sechs einzelne in sechs anderen
+# (umformulierte Titel echter Punkte). Deshalb greift der Wächter erst ab
+# einem BLOCK: Ein einzelner unbelegter Titel bleibt stehen, drei in einem
+# Protokoll sind keine Umformulierung mehr.
+
+#: Ab so vielen unbelegten Beschlüssen in EINEM Protokoll gelten sie als
+#: erfunden und werden nicht gespeichert.
+UNSUPPORTED_BLOCK = 3
+
+
+def _norm_support(text: str | None) -> str:
+    """Klein, Umlaute ausgeschrieben, Silbentrennung am Zeilenende geheilt,
+    alles außer Buchstaben und Ziffern zu einem Leerzeichen."""
+    t = re.sub(r"-\s*\n\s*", "", text or "").lower()
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+        t = t.replace(a, b)
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", t).split())
+
+
+def decision_supported(decision: dict, norm_text: str) -> bool:
+    """Kommt dieser Beschluss im (normalisierten) Protokolltext vor?
+
+    Belegt ist er, wenn eine Dreiwortfolge seines Titels wörtlich dort steht
+    — oder, wo der Titel umformuliert ist, ein 40-Zeichen-Stück seines
+    Beschlusstexts. Ein Titel aus weniger als zwei Wörtern lässt sich nicht
+    prüfen und gilt als belegt: Der Wächter soll Erfundenes fangen, nicht
+    Kurzes verdächtigen."""
+    worte = _norm_support(decision.get("title")).split()
+    if len(worte) < 2:
+        return True
+    if len(worte) < 3:
+        if " ".join(worte) in norm_text:
+            return True
+    elif any(" ".join(worte[i:i + 3]) in norm_text for i in range(len(worte) - 2)):
+        return True
+    wortlaut = _norm_support(decision.get("official_text"))
+    if len(wortlaut) < 60:
+        return False
+    return any(wortlaut[i:i + 40] in norm_text for i in range(0, len(wortlaut) - 40, 20))
+
+
+def split_unsupported(decisions: list[dict], text: str) -> tuple[list[dict], list[dict]]:
+    """``(behalten, verworfen)`` — verworfen wird nur ein BLOCK.
+
+    Unter :data:`UNSUPPORTED_BLOCK` unbelegten Beschlüssen bleibt alles
+    stehen (s. Abschnittskopf). Teilabstimmungen hängen am Beschluss
+    (``sub_votes``) und gehen mit ihm."""
+    norm_text = _norm_support(text)
+    lose = [d for d in decisions if not decision_supported(d, norm_text)]
+    if len(lose) < UNSUPPORTED_BLOCK:
+        return list(decisions), []
+    lose_ids = {id(d) for d in lose}
+    return [d for d in decisions if id(d) not in lose_ids], lose
+
+
 def extract_protocol(text: str, model: str = MODEL):
     """Run the LLM extraction. Returns (data_dict, usage). Lange Protokolle
     werden an TOP-Grenzen zerlegt, je Teil extrahiert und zusammengeführt —
-    vorher fielen alle TOPs jenseits von MAX_INPUT_CHARS stillschweigend weg."""
+    vorher fielen alle TOPs jenseits von MAX_INPUT_CHARS stillschweigend weg.
+
+    Beschlüsse ohne Beleg im Protokolltext werden nicht zurückgegeben, wenn
+    sie als Block auftreten (:func:`split_unsupported`); wie viele das waren,
+    steht in ``data["unsupported_dropped"]``."""
     parts = _split_protocol(text)
     if len(parts) > 1:
         logger.info("Protokoll (%d Zeichen) in %d Teile zerlegt", len(text), len(parts))
@@ -279,6 +351,14 @@ def extract_protocol(text: str, model: str = MODEL):
         tok_in += getattr(usage, "prompt_tokens", 0) or 0
         tok_out += getattr(usage, "completion_tokens", 0) or 0
     data = results[0] if len(results) == 1 else _merge_parts(results)
+    behalten, verworfen = split_unsupported(data.get("decisions") or [], text)
+    if verworfen:
+        logger.warning(
+            "Protokoll: %d Beschlüsse ohne Beleg im Text verworfen (z. B. „%s“) — "
+            "vom Modell erfunden?", len(verworfen), (verworfen[0].get("title") or "")[:80])
+        data["decisions"] = behalten
+    data["unsupported_dropped"] = [
+        {"item_number": d.get("item_number"), "title": d.get("title")} for d in verworfen]
     return data, SimpleNamespace(prompt_tokens=tok_in, completion_tokens=tok_out)
 
 
