@@ -17,6 +17,7 @@ from council.wirtschaftsplan import WirtschaftsplanFehler, betrieb_aus_titel  # 
 from council.wirtschaftsplan_kernzahl import (  # noqa: E402
     herkunft_fuer,
     kernzahl_aus_beschluss,
+    nennt_betraege,
     parse_kernzahl,
 )
 
@@ -120,6 +121,76 @@ def test_ohne_anlagentext_wird_uebernommen_aber_angeschrieben():
     plan, _, lage = parse_kernzahl("23/0858", TITEL_STADION, TEXT_STADION, 2026, [])
     assert plan.result == -651_500.0
     assert lage == "ohne_anlage"
+
+
+#: Wörtlich aus Vorlage 26/0901 und ihrer Anlage (Dokument 316389): Der
+#: Erfolgsplan selbst ist dort ein Bild — im Text stehen Überschrift, Hinweis
+#: und Erläuterungen, aber kein einziger Betrag.
+TEXT_STADION_2027 = """Beschlussvorschlag:
+Der Wirtschaftsplan 2027 der Stadion Oldenburg GmbH & Co. KG,
+bestehend aus der Ergebnis- und Vermögensplanung, wird in der anliegenden Fassung mit
+einem maximalen Fehlbetrag in Höhe von 991.500 Euro beschlossen.
+"""
+ANLAGE_STADION_2027 = """-1Stand: 24.10.2026
+Wirtschaftsplan 2027
+Stadion Oldenburg GmbH & Co. KG
+und
+Stadion Oldenburg Beteiligungs-GmbH
+-3Stand: 24.10.2026
+2. Erfolgsplan
+2.1. Erfolgsplan 2027 der Stadion Oldenburg GmbH & Co. KG und Stadion
+Oldenburg Beteiligungs-GmbH
+Hinweis:
+Der dargestellte Planwert 2026 bildet nicht die Anpassung des Erfolgsplanes 2026 ab. Die
+notwendigen Gremienbeschlüsse sind zum Zeitpunkt der Planaufstellung noch ausstehend.
+"""
+
+
+def test_anlage_ohne_betraege_ist_kein_widerspruch():
+    """Steht der Erfolgsplan als BILD in der Anlage, nennt ihr Text keine
+    Zahl — und kann der des Beschlusses weder zustimmen noch widersprechen.
+    Bis 11/2026 warf das „zwei Dokumente widersprechen sich": Der Wochenlauf
+    endete mit Fehler und wäre es jeden Sonntag wieder (29.11.2026)."""
+    titel = TITEL_STADION.replace("2026", "2027")
+    plan, _, lage = parse_kernzahl("26/0901", titel, TEXT_STADION_2027, 2027,
+                                   [ANLAGE_STADION_2027])
+    assert plan.result == -991_500.0
+    assert lage == "ohne_zahlen"
+    h = herkunft_fuer(plan, "Fehlbetrag", lage, url=None, kvonr=1)
+    assert "als Bild" in h.probe_result
+    # Das Datum im Seitenkopf („24.10.2026") ist kein Betrag.
+    assert not nennt_betraege(ANLAGE_STADION_2027)
+    assert nennt_betraege("Jahresfehlbetrag 991.500") and nennt_betraege("-10.128.335")
+
+
+def test_anlage_mit_anderen_betraegen_widerspricht_weiterhin():
+    """Die Lockerung gilt nur für Anlagen GANZ ohne Beträge. Nennt eine
+    welche und die beschlossene Zahl ist nicht dabei, bleibt es ein Riss —
+    und eine zweite Anlage ohne Zahlen entschuldigt ihn nicht."""
+    titel = TITEL_STADION.replace("2026", "2027")
+    with pytest.raises(WirtschaftsplanFehler) as fehler:
+        parse_kernzahl("26/0901", titel, TEXT_STADION_2027, 2027,
+                       [ANLAGE_STADION_2027, "Jahresfehlbetrag -1.234.567"])
+    assert "widersprechen sich" in str(fehler.value)
+
+
+def test_ein_riss_steht_am_ende_der_ausgabe(capsys):
+    """``check_finanzdaten`` behält von der Ausgabe des Skripts nur den
+    Schluss. Dort stand die Erfolgszeile über einem Rückgabewert 1 — der Lauf
+    galt als gescheitert, und nirgends stand, woran."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "ingest_wirtschaftsplaene",
+        Path(__file__).resolve().parent.parent / "scripts" / "ingest_wirtschaftsplaene.py")
+    skript = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(skript)
+
+    assert skript._ende([]) == 0
+    assert capsys.readouterr().out == ""
+    assert skript._ende(["26/0901: Der Beschlusstext nennt …"]) == 1
+    schluss = capsys.readouterr().out.strip().splitlines()[-2:]
+    assert "Mit Fehler beendet" in schluss[0] and "26/0901" in schluss[1]
 
 
 def test_null_gilt_als_nicht_gegenpruefbar():

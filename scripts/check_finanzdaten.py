@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Neue Haushalts-Jahrgänge von allein nachziehen (alle zwei Wochen).
+"""Neue Haushalts-Jahrgänge von allein nachziehen (wöchentlich).
 
 Der Haushalts-Bereich lebt von vierunddreißig Datenschichten (``finanzquellen.
 REIHENFOLGE``), die bis 08/2026 alle von Hand eingelesen wurden. Dieser Job
@@ -70,8 +70,10 @@ Gemeldet wird an ``ALERT_EMAIL``, wenn eines von beidem zutrifft:
 
 Beides ist kein Fehler, sondern die Frage: Ist die Stadt spät dran, oder greift
 ein Erkennungsmuster nicht mehr? Das zweite ist der eigentliche Zweck. Gemeldet
-wird nur, wenn sich gegenüber dem letzten Lauf etwas geändert hat; alle
-vierzehn Tage dieselbe Mail wäre eine, die niemand mehr liest.
+wird nur, wenn gegenüber dem letzten Lauf etwas **dazugekommen** ist; jede
+Woche dieselbe Mail wäre eine, die niemand mehr liest. Die Mail nennt alles,
+was offen ist, und kennzeichnet, was neu ist. Auch ein Ingest-Skript, das mit
+Fehler endet, steht darin — samt den letzten Zeilen seiner Ausgabe.
 
 Was der Job **nicht** abdeckt: ``council_budget`` (die Planwerte), die
 Open-Data-Schichten (Steuern, Steuerkraft, Einwohner) und den Städtevergleich
@@ -84,9 +86,9 @@ eigentliche Wert: Die beiden LSN-Tabellen erscheinen nur **einmal im Jahr**
 und werden von Hand geholt — eine Handreichung, an die sich nach zwölf Monaten
 niemand mehr von selbst erinnert.
 
-Crontab (Server), alle zwei Wochen sonntags::
+Crontab (Prod), sonntags um sechs — so steht es dort, s. ``kern/jobs.py``::
 
-    30 4 * * 0  [ $(( ($(date +\\%s) / 604800) \\% 2 )) -eq 0 ] && … scripts/check_finanzdaten.py
+    0 6 * * 0  … scripts/check_finanzdaten.py
 
 Von Hand::
 
@@ -115,28 +117,57 @@ COUNCIL_DB = ROOT / "data" / "council.sqlite"
 JOB = "check_finanzdaten"
 
 
-def _schon_gemeldet(ausbleibend: list[str]) -> bool:
-    """Stand dieselbe Liste schon im letzten Lauf?
+def _zuletzt_gemeldet() -> list[str]:
+    """Was der letzte Lauf als ausbleibend führte — leer, wenn es keinen gab.
 
-    Der Hinweis ist eine Nachricht, keine Wiedervorlage: Solange sich nichts
-    ändert, schweigt der Job. Der Vergleichsstand kommt aus ``job_runs`` —
-    dafür braucht es keine eigene Tabelle, run_guarded schreibt ihn ohnehin."""
+    Der Hinweis ist eine Nachricht, keine Wiedervorlage: Solange nichts
+    **dazukommt**, schweigt der Job. Der Vergleichsstand kommt aus ``job_runs``
+    — dafür braucht es keine eigene Tabelle, run_guarded schreibt ihn ohnehin.
+
+    Bis 11/2026 hieß die Frage „ist die Liste dieselbe?". Damit löste auch
+    eine Liste, die **kürzer** wurde, eine Mail aus — und die trug unter „es
+    fehlt etwas" nur noch, was seit Wochen bekannt war. Am 29.11.2026 standen
+    so vier Scan-Dokumente vom 17.10. neben dem einen neuen, ohne dass die
+    Mail sagte, welches das neue ist."""
     try:
         from kern.store import Store
 
         db = Path(os.environ.get("RATSLOTSE_DB") or ROOT / "data" / "ratslotse.sqlite")
         if not db.exists():
-            return False
+            return []
         store = Store(db)
         try:
             laeufe = store.job_runs(job=JOB, limit=1)
         finally:
             store.close()
     except Exception:  # noqa: BLE001 — ohne Historie lieber einmal zu viel melden
-        return False
+        return []
     if not laeufe:
-        return False
-    return (laeufe[0].get("stats") or {}).get("ausbleibend") == ausbleibend
+        return []
+    return list((laeufe[0].get("stats") or {}).get("ausbleibend") or [])
+
+
+# Die Schlüssel der Liste ``ausbleibend`` — an EINER Stelle gebaut, weil die
+# Mail an ihnen abliest, welche Zeile neu ist. Zwei Schreibweisen liefen
+# auseinander, und dann wäre jede Zeile „neu" oder keine.
+def _k_jahrgang(key: str, jahr: int) -> str:
+    return f"{key}:{jahr}"
+
+
+def _k_einheit(key: str, einheit: tuple) -> str:
+    return f"{key}:offen:{einheit}"
+
+
+def _k_herkunft(tabelle: str, n: int) -> str:
+    return f"herkunft:{tabelle}:{n}"
+
+
+def _k_ocr(document_id: int, seiten: list[int]) -> str:
+    return f"ocr:{document_id}:{seiten}"
+
+
+def _k_lauf(key: str) -> str:
+    return f"lauf:{key}"
 
 
 def _kurz(einheiten: set[tuple]) -> str:
@@ -153,7 +184,9 @@ def _kurz(einheiten: set[tuple]) -> str:
 def _hinweis_text(zeilen: list[dict], gesehen: dict[str, set[int]],
                   rest: dict[str, set[tuple]], heute: date,
                   ohne_herkunft: dict[str, int] | None = None,
-                  ocr_strittig: dict[str, dict[int, list[int]]] | None = None) -> str:
+                  ocr_strittig: dict[str, dict[int, list[int]]] | None = None,
+                  fehlgeschlagen: dict[str, str] | None = None,
+                  neu: set[str] | None = None) -> str:
     """Die Mail: was fehlt, seit wann es fällig wäre — und welcher der beiden
     Gründe es ist.
 
@@ -171,7 +204,19 @@ def _hinweis_text(zeilen: list[dict], gesehen: dict[str, set[int]],
     Lagen, weil sie **nichts** vermissen lässt — der Jahrgang steht da, die
     Zahl steht da, nur der Beleg fehlt, und auf einer Seite, deren ganzer
     Anspruch „jede Zahl sagt, woher sie stammt" ist, fällt das erst auf, wenn
-    jemand auf den Chip tippt."""
+    jemand auf den Chip tippt.
+
+    ``fehlgeschlagen`` sind Ingest-Skripte, die mit Fehler endeten, samt den
+    letzten Zeilen ihrer Ausgabe. Der Block fehlte bis 11/2026: Der Fehlschlag
+    stand im Vergleichsschlüssel und löste die Mail deshalb mit aus — in der
+    Mail selbst kam er nicht vor.
+
+    ``neu`` sind die Schlüssel, die der letzte Lauf noch nicht führte. Ihre
+    Zeilen werden gekennzeichnet; ``None`` heißt „alles ist neu" und lässt die
+    Kennzeichnung weg."""
+    def marke(*schluessel: str) -> str:
+        return " — <b>neu</b>" if neu and neu.intersection(schluessel) else ""
+
     teile = []
     faellige = [(z, j) for z in zeilen for j in z["ueberfaellig"]]
     if faellige:
@@ -193,7 +238,8 @@ def _hinweis_text(zeilen: list[dict], gesehen: dict[str, set[int]],
             reason = q.nachschub or "wird von Hand eingelesen"
         teile.append(
             f"• <b>{html.escape(q.label)} {budget_year}</b> — üblich im {monat} "
-            f"{faellig.year}, seit {(heute - faellig).days} Tagen offen: {reason}")
+            f"{faellig.year}, seit {(heute - faellig).days} Tagen offen: {reason}"
+            f"{marke(_k_jahrgang(z['key'], budget_year))}")
 
     if rest:
         if teile:
@@ -203,7 +249,8 @@ def _hinweis_text(zeilen: list[dict], gesehen: dict[str, set[int]],
         for key, offen in rest.items():
             q = finanzquellen.QUELLEN[key]
             teile.append(f"• <b>{html.escape(q.label)}</b> — {len(offen)} Einheit(en) "
-                         f"offen: {html.escape(_kurz(offen))}")
+                         f"offen: {html.escape(_kurz(offen))}"
+                         f"{marke(*(_k_einheit(key, e) for e in offen))}")
 
     if ohne_herkunft:
         if teile:
@@ -211,7 +258,14 @@ def _hinweis_text(zeilen: list[dict], gesehen: dict[str, set[int]],
         teile.append("Außerdem stehen Zeilen in der Datenbank, die nicht sagen, "
                      "woher sie kommen:")
         for tabelle, n in sorted(ohne_herkunft.items()):
-            teile.append(f"• <b>{html.escape(tabelle)}</b> — {n} Zeile(n) ohne Herkunft")
+            teile.append(f"• <b>{html.escape(tabelle)}</b> — {n} Zeile(n) ohne Herkunft"
+                         f"{marke(_k_herkunft(tabelle, n))}")
+        # Dieser Satz gehört HIERHER. Von 10/2026 (#1717) bis 11/2026 hing er
+        # unter dem Block der Texterkennung und behauptete dort, Zahlen stünden
+        # „ohne Beleg" da, während null Zeilen ohne Herkunft waren.
+        teile.append("Diese Zahlen stehen auf den Seiten ohne Beleg. Meist fehlt der "
+                     "Zieltabelle die <code>herkunft_id</code> im Schreibweg "
+                     "(siehe council/herkunft.py).")
 
     if ocr_strittig:
         if teile:
@@ -223,10 +277,26 @@ def _hinweis_text(zeilen: list[dict], gesehen: dict[str, set[int]],
             q = finanzquellen.QUELLEN[key]
             for did, seiten in sorted(docs.items()):
                 teile.append(f"• <b>{html.escape(q.label)}</b> — Dokument {did}, "
-                             f"Seite {', '.join(map(str, seiten))}")
-        teile.append("Diese Zahlen stehen auf den Seiten ohne Beleg. Meist fehlt der "
-                     "Zieltabelle die <code>herkunft_id</code> im Schreibweg "
-                     "(siehe council/herkunft.py).")
+                             f"Seite {', '.join(map(str, seiten))}"
+                             f"{marke(_k_ocr(did, seiten))}")
+
+    if fehlgeschlagen:
+        if teile:
+            teile.append("")
+        teile.append("Außerdem endete ein Ingest-Skript mit Fehler — der nächste "
+                     "Lauf ruft es noch einmal. Die letzten Zeilen seiner Ausgabe:")
+        for key, schwanz in fehlgeschlagen.items():
+            q = finanzquellen.QUELLEN[key]
+            teile.append(f"• <b>{html.escape(q.label)}</b> — "
+                         f"{html.escape(q.lauf[0] if q.lauf else key)}"
+                         f"{marke(_k_lauf(key))}")
+            if schwanz:
+                teile.append(f"<code>{html.escape(schwanz)}</code>")
+
+    if neu:
+        teile.append("")
+        teile.append("Was nicht als neu gekennzeichnet ist, stand schon in einer "
+                     "früheren Meldung.")
 
     teile.append("")
     teile.append("Der Job hat nichts gelöscht und nichts verändert. Die Muster stehen "
@@ -241,7 +311,7 @@ SKRIPT_TIMEOUT_S = 1800
 
 
 def _skriptlauf(q, store: CouncilStore, p: finanzquellen.Protokoll,
-                trocken: bool, fehlgeschlagen: list[str]) -> int:
+                trocken: bool, fehlgeschlagen: dict[str, str]) -> int:
     """Das Ingest-Skript einer Datenart aufrufen — wenn ein neues Dokument da ist.
 
     Verglichen wird die Dokumentmarke (jüngstes lesbares Dokument im Bestand)
@@ -279,7 +349,7 @@ def _skriptlauf(q, store: CouncilStore, p: finanzquellen.Protokoll,
     if ok:
         p.sagen(f"  {q.label}: Skript fertig — {schwanz.splitlines()[-1] if schwanz else 'ohne Ausgabe'}")
     else:
-        fehlgeschlagen.append(q.key)
+        fehlgeschlagen[q.key] = schwanz
         p.warnen(f"  {q.label}: Skript {q.lauf[0]} endete mit Fehler:\n{schwanz}")
     return 1
 
@@ -297,8 +367,9 @@ def main(db: str | None = None, heute: date | None = None,
     #: Stadt ist spät dran" von „wir lesen es nicht mehr".
     gesehen: dict[str, set[int]] = {}
     geschuetzt = neue_einheiten = skriptlaeufe = 0
-    #: Skriptläufe, die mit Fehler endeten — sie gehören in die Meldung.
-    fehlgeschlagen: list[str] = []
+    #: Skriptläufe, die mit Fehler endeten, samt den letzten Zeilen ihrer
+    #: Ausgabe — sie gehören in die Meldung.
+    fehlgeschlagen: dict[str, str] = {}
     rest: dict[str, set[tuple]] = {}
 
     try:
@@ -421,19 +492,24 @@ def main(db: str | None = None, heute: date | None = None,
     # die Lücke von 3 auf 300 Zeilen, ist das eine neue Nachricht und keine
     # Wiederholung.
     ausbleibend = sorted(
-        [f"{z['key']}:{j}" for z in as_of for j in z["ueberfaellig"]]
-        + [f"{key}:offen:{e}" for key, offen in rest.items() for e in sorted(map(str, offen))]
-        + [f"herkunft:{tabelle}:{n}" for tabelle, n in ohne_herkunft.items()]
-        + [f"ocr:{did}:{seiten}" for docs in ocr_strittig.values()
+        [_k_jahrgang(z["key"], j) for z in as_of for j in z["ueberfaellig"]]
+        + [_k_einheit(key, e) for key, offen in rest.items() for e in offen]
+        + [_k_herkunft(tabelle, n) for tabelle, n in ohne_herkunft.items()]
+        + [_k_ocr(did, seiten) for docs in ocr_strittig.values()
            for did, seiten in docs.items()]
-        + [f"lauf:{key}" for key in fehlgeschlagen])
+        + [_k_lauf(key) for key in fehlgeschlagen])
 
+    # Gemeldet wird, was DAZUKOMMT. Eine Liste, die nur kürzer wird, ist keine
+    # Nachricht (s. `_zuletzt_gemeldet`).
     gemeldet = False
-    if ausbleibend and not trocken and not _schon_gemeldet(ausbleibend):
+    neu = set(ausbleibend) - set(_zuletzt_gemeldet()) if ausbleibend and not trocken else set()
+    if neu:
         from kern.alerts import notify_admin
 
         notify_admin(_hinweis_text(as_of, gesehen, rest, heute, ohne_herkunft,
-                                   ocr_strittig),
+                                   ocr_strittig, fehlgeschlagen,
+                                   # Ist alles neu, sagt die Kennzeichnung nichts.
+                                   neu if len(neu) < len(ausbleibend) else None),
                      betreff="Ratslotse – Haushaltsdaten: es fehlt etwas",
                      fusszeile="Hinweis des Cron-Jobs check_finanzdaten — kein Fehler.")
         gemeldet = True

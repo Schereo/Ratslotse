@@ -61,7 +61,8 @@ ist unsere Plausibilitätsannahme:
    die Besetzungsspalten zur Vorjahres- und nicht zur Planspalte gehören.
 4. **Gesamtsumme** (:func:`gesamtprobe`) — die Gruppensummen ergeben die
    Gesamtzeile, ebenfalls in jeder Spalte. Teil A führt sie zweimal („Summe
-   Stadt Oldenburg" und noch einmal „Summe"); beide müssen stimmen.
+   Stadt Oldenburg" und noch einmal „Summe", seit dem Plan 2027 „Insgesamt"
+   und „Summe"); beide müssen stimmen.
 
 Teil B trägt **keine** vierte Stufe: Er hat genau eine Gruppe, deren Summe
 zugleich die Gesamtsumme ist. Eine Probe zu behaupten, die nur eine andere
@@ -183,7 +184,16 @@ _NEUE_ZEILE = re.compile(r"^\d{1,3}\s")
 
 #: Eine Summenzeile. Was hinter „Summe" steht, ist der Name der Gruppe —
 #: leer bei der Gesamtzeile, die nur „Summe" heißt.
-_SUMME = re.compile(r"^Summe\b")
+#:
+#: Seit dem Plan 2027 (Dokument 316680) heißt sie auch „Insgesamt": Teil B
+#: schließt dort mit „Insgesamt 1789,50 1767,00 …" statt wie 2023–2026 mit
+#: „Summe Beschäftigte TVöD …", und Teil A führt „Insgesamt" an der Stelle
+#: von „Summe Stadt Oldenburg". Der Leser kannte nur das eine Wort, fand in
+#: Teil B „keine Summenzeile" und verwarf 138 Zeilen, die sich tadellos
+#: selbst vorrechnen. Das Wort ist großgeschrieben und steht am Zeilenanfang;
+#: das kleine „insgesamt" der Tabellenköpfe trifft es nicht.
+_SUMMENWORT = r"(?:Summe|Insgesamt)"
+_SUMME = re.compile(rf"^{_SUMMENWORT}\b")
 
 #: Textstellen, an denen ein Teil sicher zu Ende ist. Sie stehen als
 #: Überschrift einer anderen Tabelle im selben PDF; ohne diesen Schnitt liefe
@@ -247,8 +257,8 @@ def _zeilenregex(spalten: int) -> re.Pattern:
 
 def _summenregex(spalten: int) -> re.Pattern:
     n = len(LAYOUT[spalten])
-    return re.compile(r"^Summe\b\s*(.*?)\s*" + r"\s+".join([f"({_WERT})"] * n)
-                      + r"\s*$")
+    return re.compile(rf"^{_SUMMENWORT}\b\s*(.*?)\s*"
+                      + r"\s+".join([f"({_WERT})"] * n) + r"\s*$")
 
 
 def _werte(spalten: int, roh: tuple) -> dict:
@@ -569,11 +579,14 @@ def _zeilen_bauen(gruppen: list[dict], gesamt: list[dict],
     schief = {id(z) for z in unstimmig}
     aus: list[dict] = []
     for g in gruppen:
+        # Eine Gruppe ohne Namen („Insgesamt 1789,50 …", Teil B 2027) bekommt
+        # keinen erfundenen: `pay_group` bleibt leer, die Zeile heißt „Summe".
+        name = g["name"] or None
         for z in g["zeilen"]:
-            aus.append({"kind": "item", "pay_group": g["name"],
+            aus.append({"kind": "item", "pay_group": name,
                         "consistent": 0 if id(z) in schief else 1, **z})
-        aus.append({"kind": "group", "pay_group": g["name"], "seq_no": None,
-                    "label": f"Summe {g['name']}", "pay_grade": None,
+        aus.append({"kind": "group", "pay_group": name, "seq_no": None,
+                    "label": f"Summe {g['name']}".strip(), "pay_grade": None,
                     "consistent": 1, **g["summe"]})
     # Führt ein Teil die Gesamtzeile zweimal, wird sie einmal gespeichert:
     # Die zweite ist die Probe, nicht ein zweiter Wert.

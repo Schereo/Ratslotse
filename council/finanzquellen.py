@@ -643,7 +643,7 @@ def _einheiten_stellenplan(row: dict) -> set[tuple]:
     Buchführung sagen. Im Jahrgang 2026 war das der Fall, weil Teil B im PDF
     keine Zeichenzuordnung mitbrachte (seit 09/2026 liest der Text-Backfill
     solche Seiten per OCR, ``--glyphseiten``); der Cron meldet ihn einmal als offen und
-    schweigt danach (``_schon_gemeldet``)."""
+    schweigt danach (``_zuletzt_gemeldet``)."""
     year = stellenplan.budget_year(row.get("kopf"))
     return {(year, t) for t in sorted(stellenplan.TEIL_SPALTEN)} if year else set()
 
@@ -2979,9 +2979,19 @@ for _q in (
         was="Der Plan, den der Rat beschließt: was die Stadt im kommenden Jahr "
             "einnehmen und ausgeben will.",
         tabelle="council_budget",
-        erwarteter_monat=10,
-        # Der Plan für 2027 wird im Oktober 2026 beschlossen.
-        versatz=-1,
+        # Diese Schicht liest den BESCHLOSSENEN und genehmigten Plan — nicht
+        # den Entwurf, den die Verwaltung im Herbst davor einbringt (der steht
+        # in den Schichten darüber). Gemessen: Der Rat beschloss die Pläne
+        # 2020–2026 zwischen dem 16.12. des Vorjahres und dem 28.02. des
+        # Haushaltsjahres; die Genehmigung folgt, das Amtsblatt machte sie
+        # zwischen 17.02. und 22.04. bekannt (s. `budget_bylaw_published`),
+        # und das PDF für 2026 stand am 13.04.2026 auf oldenburg.de.
+        #
+        # Bis 11/2026 stand hier „Oktober des Vorjahres": Der Cron meldete den
+        # Plan jedes Jahr vier bis sechs Monate lang als überfällig, bevor es
+        # ihn geben konnte (am 29.11.2026 „seit 59 Tagen offen").
+        erwarteter_monat=5,
+        versatz=0,
         # Kommt NICHT aus council_attachments, sondern als PDF/CSV von oldenburg.de
         # (scripts/ingest_haushalt.py). Der Cron lädt nichts herunter — er
         # beobachtet diese Schicht nur und meldet, wenn ein Jahrgang ausbleibt.
