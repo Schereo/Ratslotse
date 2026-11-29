@@ -96,6 +96,9 @@ FACETS_DEFAULT = 4
 #: drei Teilfragen: dev 31 bis 35 s bei 9 bis 12 s je Teilfrage. Es ist
 #: derselbe Reranker auf derselben Maschine, die Verhältnisse wandern mit.
 EXTRAS_IN_FACETS = 3.0
+#: Das Nachfassen (Schalter ``recherche-agentisch``): zwei bis fünf
+#: Modellaufrufe und ein paar Suchen. Geschätzt, bis Messungen vorliegen.
+AGENT_SECONDS = 30.0
 #: Welcher Anteil der Zusatzquellen nach dem jeweiligen Kanal noch aussteht —
 #: die Wortbeiträge sind der Löwenanteil (dev 25 von 33 s, Prod 10,6 von 12).
 EXTRAS_LEFT_AFTER = {"press": 0.95, "speeches": 0.2, "attachments": 0.0}
@@ -118,6 +121,12 @@ class DeepJob:
     #: Lief der Job mit dem Recht ``premium_models``? Geht mit dem
     #: ``done``-Ereignis an den Client, der daraus den Hinweis im Bericht macht.
     premium: bool = False
+    #: Fasst die Recherche nach (``council/research_agent.py``)? Beim
+    #: Einreichen aus dem Schalter ``recherche-agentisch`` gesetzt; ein Messlauf
+    #: setzt es selbst. ``agent_model``: ``None`` = Vorgabe des Moduls.
+    agent: bool = False
+    agent_model: str | None = None
+    agent_done: bool = False
     #: Eigenständige Fassung der Frage — wird zu Beginn des Laufs aus Frage +
     #: Verlauf gebildet. Leer, solange (oder wenn) nichts aufzulösen war.
     recherche_frage: str = ""
@@ -185,6 +194,8 @@ def remaining_seconds(job: DeepJob, step: str, extras_left: float = 1.0) -> int:
         rest = extras * extras_left + FIRST_TEXT_SECONDS
     else:
         rest = FIRST_TEXT_SECONDS
+    if job.agent and not job.agent_done and step != "schreiben":
+        rest += AGENT_SECONDS
     return round(rest)
 
 
@@ -387,6 +398,16 @@ def _quellen_payload(m: dict, cited: list[int]) -> dict:
             "context": m.get("context")}
 
 
+def _notizen(result) -> dict | None:
+    """Das Ergebnis des Nachfassens fürs Material — ``None`` ohne Schleife."""
+    if result is None:
+        return None
+    from council import research_agent
+    return {"block": research_agent.notes_block(result), "findings": result.findings,
+            "open": result.open, "calls": result.calls, "rounds": result.rounds,
+            "log": result.log, "before": result.before, "error": result.error}
+
+
 def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
     """Der komplette Recherche-Ablauf. Läuft im eigenen Thread mit eigenen
     DB-Verbindungen (SQLite-Objekte sind nicht thread-übergreifend nutzbar)."""
@@ -546,6 +567,33 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
             except Exception:  # noqa: BLE001
                 pass
             channel_done("attachments", len(anlagen_rows))
+        # ---- Nachfassen: das Gefundene gegen die Frage halten -------------
+        # Eine Werkzeug-Schleife benennt, was fehlt, und sucht gezielt nach
+        # (council/research_agent.py). Jeder Schritt geht als ``step`` in den
+        # Strom: ``text`` öffnet einen Eintrag, ``detail`` ist sein Ergebnis —
+        # derselbe Rahmen wie der Suchweg von „Frag den Rat“. Die Phase bleibt
+        # „lesen“: Die ausgelieferte App kennt nur die vier und überliest
+        # ``step``.
+        notizen = None
+        if job.agent and emb is not None and candidates and not job.stop.is_set():
+            from council import research_agent
+            pool = research_agent.Pool(candidates, debatten_rows, presse_rows)
+            try:
+                notizen = research_agent.run(
+                    store, job.suchfrage, facetten, pool,
+                    emit=lambda e: _emit(job, {"type": "step", **e,
+                                               "remaining": remaining_seconds(job, "lesen", 0.0)}),
+                    stop=job.stop.is_set, model=job.agent_model, emb=emb)
+            except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
+                _log.exception("deep %s: Nachfassen scheiterte", job.id)
+            job.agent_done = True
+            for c in candidates:
+                if c["id"] in pool.passages:
+                    c["passage"] = pool.passages[c["id"]]
+            qa.markiere_veraltete(store, candidates)
+        if job.stop.is_set():
+            _gestoppt(job, ratslotse_db)
+            return
         try:
             orte = store.orte_fuer_decisions([c["id"] for c in candidates])
             for c in candidates:
@@ -586,6 +634,9 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
             "facet_names": [f["name"] for f in facetten],
             "facets_done": job.facetten_fertig, "documents_read": gelesen,
             "period": zeitraum, "context": job.suchfrage,
+            # Die Notizen des Nachfassens: als Block für den Berichts-Prompt
+            # und roh für den Messlauf (scripts/eval_deep_gold.py).
+            "notes": _notizen(notizen),
             # Der Aktenstand wie bei /ask (``qa.aktenstand``): Ohne ihn las der
             # Bericht einen Beschluss von 2018 als Gegenwart (Review 05.10.2026).
             "records_state": qa.aktenstand(store, candidates),
@@ -654,6 +705,11 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
                 if t:
                     grenze = VOLLTEXT_ZEICHEN if i < VOLLTEXT_TOP else KURZTEXT_ZEICHEN
                     c["vorlage_excerpt"] = vorlagen_mod.excerpt(t, grenze)
+                # Was das Nachfassen in der Vorlage nachgelesen hat, steht oft
+                # hinter dem Auszug (die Zahl auf Seite drei) — also dazu.
+                if c.get("passage") and c["passage"][:80] not in (c.get("vorlage_excerpt") or ""):
+                    c["vorlage_excerpt"] = ((c.get("vorlage_excerpt") or "")
+                                            + " … WEITER HINTEN IN DER VORLAGE: " + c["passage"]).strip()
         except Exception:  # noqa: BLE001 — Auszüge sind Kür, nie Blocker
             pass
 
@@ -705,6 +761,7 @@ def _schreiben_und_abschliessen(job: DeepJob, ratslotse_db: str, council_db: str
                                                     planungen=m.get("planning_procedures"),
                                                     anlagen=m.get("attachments"),
                                                     stand=m.get("records_state"),
+                                                    notizen=(m.get("notes") or {}).get("block", ""),
                                                     model=job.model):
                     if job.stop.is_set():
                         break

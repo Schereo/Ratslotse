@@ -1,0 +1,52 @@
+{
+ "schema": 1,
+ "benchmark": "deep-gold",
+ "label": "nachfassen-gepaart-2",
+ "started_at": "2026-11-29T22:34:48",
+ "environment": "local",
+ "code": {
+  "commit": "5a47e9813",
+  "branch": "feat/recherche-agentisch",
+  "dirty": true
+ },
+ "models": {
+  "deep_decomposition": "openai/gpt-5.6-luna",
+  "deep_report": "openai/gpt-6-luna",
+  "deep_agent": "openai/gpt-6-luna"
+ },
+ "judge": "anthropic/claude-opus-5.5",
+ "variant": "mit Nachfassen",
+ "flags": null,
+ "dataset": {
+  "path": "eval/cases_deep_gold.json",
+  "sha256": "7bc6a01b72ee",
+  "cases": 27,
+  "sample": 4
+ },
+ "data": null,
+ "metrics": {
+  "coverage": 0.59,
+  "passed": 3,
+  "violations": 0,
+  "context_recall": 0.6383,
+  "evidence_in_prompt": 30,
+  "evidence_total": 47,
+  "evidence_before_agent": 26,
+  "median_s": 45.5,
+  "coverage_before_agent": 0.5725,
+  "passed_before_agent": 3,
+  "violations_before_agent": 0,
+  "coverage_with_findings": 0.5425,
+  "cases": 4
+ },
+ "cost_usd": 0.845,
+ "duration_s": 536,
+ "latency_ms": null,
+ "purpose": "Schaden die Befund-Notizen im Berichts-Prompt? Drei Fassungen aus demselben Lauf: ohne Nachfassen, mit Material und offenen Punkten, zusätzlich mit Befunden.",
+ "conclusion": "Vier Fälle, drei Fassungen: ohne Nachfassen 57 %, mit neuem Material und „offen geblieben“ 59 %, zusätzlich mit Befunden im Prompt 54 %. Die Befunde bleiben deshalb aus dem Berichts-Prompt.",
+ "comparable": false,
+ "note": "Teillauf: schlossplatz-spielplatz-stand,stadion-stand,heidbrook-zusagen,behrens-baumschutz",
+ "raw": "eval/results/deep_gold/nachfassen-gepaart-2.json",
+ "raw_extra": null,
+ "source": "scripts/eval_deep_gold.py"
+}

@@ -222,6 +222,17 @@ WEB_DENKAUFWAND: dict[tuple[str, str], str] = {
     # Nur ``qa_answer``: das Vereinfachen (``qa_simple``) schreibt eine
     # vorhandene Antwort um und denkt ohnehin kurz.
     ("openai/gpt-6-luna", "qa_answer"): "low",
+    # Das Nachfassen der Gründlichen Recherche entscheidet je Runde nur, was
+    # fehlt und welches Werkzeug es holt — mehrere Aufrufe hintereinander, die
+    # Vorgabe des Anbieters summierte sich zu Minuten.
+    ("openai/gpt-6-luna", "deep_agent"): "low",
+    ("openai/gpt-5.6-luna", "deep_agent"): "low",
+    # Haiku ohne Denken: gleich gut und drei- bis viermal schneller als mit
+    # (Prüfstand 08.10.2026) — für den Fall, dass es die Schleife stellt.
+    ("anthropic/claude-haiku-5.5", "deep_agent"): "none",
+    # Die Prüfung des Entwurfs liest lang und schreibt kurz (eine Liste).
+    ("openai/gpt-6-luna", "deep_review"): "low",
+    ("anthropic/claude-haiku-5.5", "deep_review"): "none",
 }
 
 #: **Ein reiner Messschalter** wie ``TARIF_ENV``: überschreibt den Denkaufwand
