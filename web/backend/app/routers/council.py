@@ -25,6 +25,7 @@ from council.goals import GOALS
 from council.example_questions import TOP_QUESTIONS
 from council import gesellschaft_abschluss
 from council.parties import faction_label, order_key
+from council import budget_draft
 from council import expense_series as ausgabenreihe_mod
 from council import indicators as kennzahlen_mod
 from council import supplementary_approvals as nachbewilligungen_mod
@@ -56,7 +57,7 @@ from ..antworten import (AnalysisData, PageQuestions, SessionItemDetail, Elected
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
                          BudgetFixedAssets, BudgetGroup,
                          BudgetHoldings, BudgetInvestmentProgram, BudgetInvestments,
-                         BudgetOverview, BudgetPath, BudgetProducts, BudgetStaffPlan, Committees,
+                         BudgetDraft, BudgetOverview, BudgetPath, BudgetProducts, BudgetStaffPlan, Committees,
                          ConversationDetail, ConversationList, ConversationSetting,
                          ConversationsDeleted, CouncilMembers, CouncilRecess, CouncilWeekPreview,
                          DecisionDetail, DecisionList, DiscoveryOfTheDay, Districts, Entities,
@@ -670,6 +671,43 @@ def haushalt_produkte(
             "all_years": store.produkte_jahre(),
             "facets": store.produkt_facetten(year),
             "product": einzeln}
+
+
+@router.get("/budget/draft")
+def haushalt_entwurf(
+    _user: dict = Depends(require_budget),
+    store: CouncilStore = Depends(get_council_store),
+) -> BudgetDraft:
+    """Der Haushaltsentwurf als Jahr der Übersicht — solange es für sein
+    Jahr noch keinen beschlossenen Plan gibt.
+
+    Zwischen Einbringung (Herbst) und Genehmigung (Frühjahr) gibt es für das
+    kommende Jahr nur den Entwurf der Verwaltung. Dieser Endpunkt liefert ihn
+    in der Form, in der die Übersicht ein Planjahr zeichnet, und dazu die
+    Auswertung gegen das Vorjahr:
+
+    - ``rows``: Teilhaushalte und Summenzeile wie in ``/budget`` → ``years``.
+      Die Summen stammen aus dem Gesamtergebnishaushalt, die Bereiche aus der
+      Kontenebene der Teilhaushalte,
+    - ``previous``: die Summen des **beschlossenen** Vorjahresplans,
+    - ``areas``: je Teilhaushalt beide Jahre aus demselben Dokument (die
+      Vorjahresspalte des Entwurfs ist der beschlossene Vorjahresplan),
+    - ``bridge``: vom Ergebnis des Vorjahresplans zum Ergebnis des Entwurfs.
+      ``change`` ist die Wirkung auf das Ergebnis; Start plus Schritte ergibt
+      das Ende,
+    - ``movers``: die Konten mit der größten Veränderung in Euro,
+    - ``outlook``: das ordentliche Ergebnis über die Jahre. ``kind`` trennt
+      abgerechnet, beschlossen, entworfen und Finanzplanung — **ohne diese
+      Angabe darf keine der Zahlen angezeigt werden**,
+    - ``upcoming``: die nächsten Sitzungen, auf deren Tagesordnung der Entwurf
+      steht (höchstens drei),
+    - ``investments``, ``staff``, ``fees``: was der Entwurf außerhalb des
+      Ergebnishaushalts mitbringt; ``null``, wo es (noch) nicht vorliegt.
+
+    Ohne offenen Entwurf ist ``year`` ``null`` und jede Liste leer. Alles hier
+    ist der **Stand der Einbringung**: Was der Rat in den Beratungen ändert,
+    steht erst im beschlossenen Plan."""
+    return cast(BudgetDraft, budget_draft.overview(store))
 
 
 @router.get("/budget/staff-plan")

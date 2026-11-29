@@ -86,11 +86,16 @@ export function Summe({ label, value, ton, beleg, plan }: {
   );
 }
 
-export function Tafel({ zeilen, year, aktuell, ist = null, aktion, children }: {
+export function Tafel({ zeilen, year, aktuell, entwurf = false, ist = null, aktion, children }: {
   zeilen: HaushaltZeile[];
   year: number;
   /** Ist das das jüngste Haushaltsjahr? Steuert nur die Zeitform. */
   aktuell: boolean;
+  /** Der Entwurf der Verwaltung, für den es noch keinen beschlossenen Plan
+   *  gibt (`council/budget_draft.py`). Dann plant nicht „Oldenburg", sondern
+   *  die Verwaltung — und der Satz über die Rücklage entfällt: Wie das Minus
+   *  gedeckt wird, beschließt erst der Rat. Gesagt wird das EINMAL, hier. */
+  entwurf?: boolean;
   /** Was laut Jahresabschluss tatsächlich herauskam (`abschluss()` in
    *  lib/haushalt.ts) — dann führt das Ist, der Plan steht daneben. */
   ist?: Abschluss | null;
@@ -112,7 +117,8 @@ export function Tafel({ zeilen, year, aktuell, ist = null, aktion, children }: {
 
   const fehlt = balance != null && balance < 0 ? -balance : null;
   const ueber = balance != null && balance > 0 ? balance : null;
-  const abgeschlossen = ist != null && balance != null ? ist : null;
+  // Nur für ein abgeschlossenes Planjahr — für den Entwurf gibt es keins.
+  const abgeschlossen = !entwurf && ist != null && balance != null ? ist : null;
   // Wechselt das Vorzeichen, trägt der Plan seins mit: „Plus 34,6, geplant −34,2".
   const planSaldo = abgeschlossen && balance != null
     ? (Math.sign(balance) !== Math.sign(abgeschlossen.result) && balance !== 0
@@ -124,7 +130,9 @@ export function Tafel({ zeilen, year, aktuell, ist = null, aktion, children }: {
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
         <div className="min-w-0">
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-primary sm:text-[10.5px]">
-            {abgeschlossen
+            {entwurf
+              ? <>Haushaltsentwurf {year} · noch nicht beschlossen</>
+              : abgeschlossen
               ? <>Stadthaushalt {year} · Jahresabschluss</>
               : <>Stadthaushalt Oldenburg {year}</>}
           </p>
@@ -135,7 +143,9 @@ export function Tafel({ zeilen, year, aktuell, ist = null, aktion, children }: {
               `text-balance` verteilt die Zeilen gleichmäßig, statt die letzte
               mit einem Wort stehen zu lassen. */}
           <h1 className="mt-2.5 max-w-[30ch] text-balance font-display text-[23px] font-bold leading-[1.15] tracking-tight sm:text-[32px]">
-            {abgeschlossen
+            {entwurf
+              ? <>Für {year} plant die Verwaltung Ausgaben von {deMio(ausMio)} Millionen&nbsp;Euro.</>
+              : abgeschlossen
               ? <>{year} gab Oldenburg {deMio(abgeschlossen.expenses)} Millionen&nbsp;Euro aus.</>
               : aktuell
               ? <>Oldenburg plant Ausgaben von {deMio(ausMio)} Millionen&nbsp;Euro.</>
@@ -149,8 +159,10 @@ export function Tafel({ zeilen, year, aktuell, ist = null, aktion, children }: {
           {!abgeschlossen && fehlt != null && (
             <p className="mt-3 max-w-[52ch] text-[13.5px] leading-relaxed text-muted-foreground sm:text-[15px]">
               Den geplanten Einnahmen fehlen {deMio(fehlt)} Millionen Euro, um diese
-              Ausgaben vollständig zu decken. Im Haushaltsplan wird dieses Minus durch
-              die Rücklage ausgeglichen.
+              Ausgaben vollständig zu decken.{" "}
+              {entwurf
+                ? "Der Rat berät den Entwurf und kann ihn noch ändern."
+                : "Im Haushaltsplan wird dieses Minus durch die Rücklage ausgeglichen."}
             </p>
           )}
           {!abgeschlossen && ueber != null && (
@@ -188,7 +200,7 @@ export function Tafel({ zeilen, year, aktuell, ist = null, aktion, children }: {
       <p className="mt-3.5 max-w-[86ch] text-[11.5px] leading-relaxed text-muted-foreground">
         Gezeigt wird der{" "}
         <strong className="font-semibold text-foreground/90">Ergebnishaushalt</strong>
-        <Beleg q="plan" />
+        <Beleg q={entwurf ? "income_budget" : "plan"} />
         {abgeschlossen && <>, tatsächlich laut Jahresabschluss<Beleg q="jahresabschluss" /></>}
         : die laufenden Erträge und Aufwendungen eines Jahres,
         einschließlich Abschreibungen. Investitionen wie Neubauten, Fahrzeuge oder

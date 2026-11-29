@@ -1827,6 +1827,38 @@ class HaushaltMixin(StoreBasis):
                 runden.append(runde)
         return runden
 
+    def haushalt_entwurf_termine(self, year: int, ab: str) -> list[dict]:
+        """Sitzungen ab ``ab``, auf deren Tagesordnung der Haushalt ``year`` steht.
+
+        Für die Zeit ZWISCHEN Einbringung und Beschluss: ``haushalt_weg`` kennt
+        eine Runde erst, wenn die Sammelvorlage „Haushalt <Jahr> - Beschluss"
+        existiert — bis dahin stehen die Beratungen des Entwurfs zwar im
+        Kalender, aber auf keiner Haushaltsseite.
+
+        Gelesen aus den Tagesordnungen und nicht aus der Beratungsfolge: Was
+        hier steht, ist ein veröffentlichter Punkt einer angesetzten Sitzung.
+        Je Sitzung eine Zeile, mit der Zahl der Haushaltspunkte darauf."""
+        je: dict[int, dict] = {}
+        try:
+            rows = self._conn.execute(
+                "SELECT s.ksinr, s.session_date, s.session_time, s.committee, a.title "
+                "FROM council_agenda_items a JOIN council_sessions s ON s.ksinr = a.ksinr "
+                "WHERE s.session_date >= ? AND (a.title LIKE 'Haushalt%' OR a.title LIKE 'HH %') "
+                "ORDER BY s.session_date, s.session_time, s.committee", (ab,)).fetchall()
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
+            return []
+        for r in rows:
+            m = self._HH_TITEL.match(r["title"] or "")
+            if not m or int(m.group(1)) != year:
+                continue
+            e = je.setdefault(r["ksinr"], {
+                "ksinr": r["ksinr"], "date": r["session_date"], "time": r["session_time"],
+                "committee": r["committee"], "items": 0})
+            e["items"] += 1
+        return list(je.values())
+
     def _haushalt_runde(self, year: int, teile: dict[str, list[dict]]) -> dict | None:
         """Eine Haushaltsrunde zusammensetzen — siehe ``haushalt_weg``."""
         beschluss_vorlagen = teile["official_text"]
@@ -3364,6 +3396,55 @@ class HaushaltMixin(StoreBasis):
                   r["column_kind"], r["amount"], r.get("document_id"), r.get("url"), hid, now)
                  for r in rows])
         return len(rows)
+
+    def budget_account_cells(self, plan_year: int, years: list[int]) -> list[dict]:
+        """Die Ansatz-Spalten EINES Plans, Konto für Konto.
+
+        Ein Teilhaushaltsplan druckt neben seinem eigenen Jahr die Spalte des
+        Vorjahres — und die ist der **beschlossene** Plan des Vorjahres
+        (gemessen: Plan 2026, Spalte 2025, je Teilhaushalt auf 10.000 € gleich
+        der Übersicht des beschlossenen Haushaltsplans 2025). Wer zwei Jahre
+        vergleichen will, liest deshalb beide aus DEMSELBEN Dokument: gleiche
+        Kontengliederung, gleiche Zuordnung zu den Teilhaushalten.
+
+        Nur die Konten des ordentlichen Ergebnisses (Posten 1–11 und 13–19):
+        Interne Leistungsbeziehungen heben sich über die Stadt auf, und das
+        außerordentliche Ergebnis steht in keiner der Summen, die die
+        Übersicht zeigt."""
+        if not years:
+            return []
+        try:
+            return [dict(r) for r in self._conn.execute(
+                "SELECT sub_budget_no, sub_budget_name, account_no, label, posten_nr, "
+                "       kind, year, amount, url, herkunft_id "
+                "FROM council_budget_accounts "
+                "WHERE plan_year = ? AND column_kind = 'budget' "
+                f"  AND year IN ({','.join('?' * len(years))}) "
+                "  AND kind IN ('revenue', 'expense') "
+                "  AND (posten_nr BETWEEN 1 AND 11 OR posten_nr BETWEEN 13 AND 19) "
+                "ORDER BY sub_budget_no, account_no, year", (plan_year, *years))]
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
+            return []
+
+    def budget_account_area_names(self, plan_year: int) -> dict[int, str]:
+        """Wie die Teilhaushalte in EINEM Plan heißen — je Nummer ein Name.
+
+        Die Nummern bleiben über die Jahre, der Zuschnitt nicht: Teilhaushalt 6
+        heißt im Plan 2026 „Kultur, Museen, Sport" und im Plan 2027 „Kultur und
+        Museen" — der Sport ist nach Teilhaushalt 12 gewandert. Wer zwei Jahre
+        vergleicht, braucht beide Namen, sonst liest sich ein Umzug wie eine
+        Kürzung."""
+        try:
+            return {r[0]: r[1] for r in self._conn.execute(
+                "SELECT sub_budget_no, MAX(sub_budget_name) FROM council_budget_accounts "
+                "WHERE plan_year = ? AND sub_budget_name IS NOT NULL "
+                "GROUP BY sub_budget_no", (plan_year,))}
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
+            return {}
 
     def budget_accounts_einheiten(self) -> set[tuple]:
         """``(Planjahr, Teilhaushalt)`` — die Einheiten des Datenstands."""

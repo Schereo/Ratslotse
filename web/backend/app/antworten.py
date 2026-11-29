@@ -4379,6 +4379,131 @@ class BudgetStaffPlan(TypedDict):
     rows: Any
 
 
+class BudgetDraftTotals(TypedDict):
+    revenues: float
+    expenses: float
+    #: ``revenues − expenses`` — das ordentliche Ergebnis.
+    result: float
+
+
+class BudgetDraftSource(TypedDict):
+    label: str | None
+    url: str | None
+    as_of: str | None
+
+
+class BudgetDraftRow(TypedDict):
+    """Eine Zeile in der Form von ``BudgetOverview.years`` — die Übersicht
+    zeichnet den Entwurf damit wie einen beschlossenen Plan."""
+    area: str
+    revenues: float
+    expenses: float
+    result: float
+    is_total: int
+    source_url: str | None
+
+
+class BudgetDraftArea(TypedDict):
+    sub_budget_no: int
+    area: str
+    #: Der Name im Vorjahr, wo er ein anderer war — der Zuschnitt hat sich
+    #: dann geändert, und die Veränderung ist nicht nur mehr oder weniger Geld.
+    previous_area: str | None
+    revenues: float
+    expenses: float
+    #: ``None``, wenn der Entwurf keine Vorjahresspalte trägt.
+    previous_revenues: float | None
+    previous_expenses: float | None
+
+
+class BudgetDraftStep(TypedDict):
+    #: ``taxes``, ``grants``, ``reimbursements``, ``other_revenues``,
+    #: ``staff``, ``transfers``, ``goods_services``, ``other_expenses``.
+    key: str
+    side: Literal["revenue", "expense"]
+    #: Wirkung auf das ERGEBNIS: mehr Erträge positiv, mehr Aufwendungen negativ.
+    change: float
+
+
+class BudgetDraftBridge(TypedDict):
+    start: float
+    end: float
+    steps: list[BudgetDraftStep]
+
+
+class BudgetDraftMover(TypedDict):
+    #: Je Konto über die ganze Stadt. Teilhaushalt und Name nur, wo das Konto
+    #: in genau einem geführt wird.
+    sub_budget_no: int | None
+    area: str | None
+    account_no: str
+    label: str
+    kind: Literal["revenue", "expense"]
+    #: ``None``: Das Konto gibt es im jeweiligen Jahr nicht.
+    amount: float | None
+    previous: float | None
+    change: float
+
+
+class BudgetDraftOutlook(TypedDict):
+    year: int
+    #: Was für eine Zahl das ist — gehört an jede Anzeige.
+    kind: Literal["actual", "plan", "draft", "financial_plan"]
+    result: float
+
+
+class BudgetDraftSession(TypedDict):
+    ksinr: int
+    date: str
+    time: str | None
+    committee: str
+    #: Wie viele Punkte zum Haushalt des Entwurfsjahres auf der Tagesordnung stehen.
+    items: int
+
+
+class BudgetDraftInvestments(TypedDict):
+    #: Auszahlungen für Investitionstätigkeit im Entwurfsjahr (Finanzhaushalt).
+    payments: float
+    #: Vorhaben im Investitionsprogramm — 0, wenn es (noch) nicht vorliegt.
+    measures: int
+
+
+class BudgetDraftStaff(TypedDict):
+    part: Literal["A", "B"]
+    positions: float
+    previous_positions: float | None
+
+
+class BudgetDraftFee(TypedDict):
+    key: str
+    label: str
+    amount: float
+    unit: str | None
+    previous: float | None
+
+
+class BudgetDraft(TypedDict):
+    """Der Haushaltsentwurf, solange es für sein Jahr keinen beschlossenen
+    Plan gibt (``council/budget_draft.py``). Ohne offenen Entwurf ist ``year``
+    ``None`` und jede Liste leer — die Form bleibt dieselbe."""
+    year: int | None
+    previous_year: int | None
+    source: BudgetDraftSource | None
+    rows: list[BudgetDraftRow]
+    totals: BudgetDraftTotals | None
+    #: Der BESCHLOSSENE Plan des Vorjahres.
+    previous: BudgetDraftTotals | None
+    areas: list[BudgetDraftArea]
+    bridge: BudgetDraftBridge | None
+    movers: list[BudgetDraftMover]
+    outlook: list[BudgetDraftOutlook]
+    #: Die nächsten Sitzungen, auf deren Tagesordnung der Entwurf steht.
+    upcoming: list[BudgetDraftSession]
+    investments: BudgetDraftInvestments | None
+    staff: list[BudgetDraftStaff] | None
+    fees: list[BudgetDraftFee] | None
+
+
 class BudgetExecution(TypedDict):
     scope_note: Any
     #: Drei feste Nachschlagewerke aus ``council.budget_execution``:
