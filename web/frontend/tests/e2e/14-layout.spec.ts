@@ -245,3 +245,65 @@ for (const breite of [375, 320]) {
     });
   });
 }
+
+// ---------------------------------------------------------------------------
+// Themen-Seite einer Schule: der Block „Schüler*innen und Klassen"
+// ---------------------------------------------------------------------------
+//
+// Die Ratsdatenbank der CI hat keine Schulstatistik, der Block erschiene dort
+// nie — also mit gemockter Antwort, in den beiden Formen, die es gibt: die
+// Grundschule (mit der Reihe ihrer Schulform und einer Ganztagszahl) und die
+// Schule mit einem einzigen Schuljahr, bei der nur ein Satz unter den Zahlen
+// steht. Die engen Stellen: der lange Schulname und die Quellenzeile mit dem
+// Dateinamen.
+const SCHULE_GRUND = {
+  slug: "gs-ohmstede", name: "Grundschule Ohmstede", form_label: "Grundschule",
+  school_year: "2025/26", pupils: 207, classes: 11, ganztag: 175,
+  series: [{ year: 2025, pupils: 207, classes: 11 }],
+  form_plural: "Grundschulen",
+  form_series: Array.from({ length: 10 }, (_, i) => ({ year: 2016 + i, pupils: 5500 + i * 60, classes: 286 + i })),
+  addresses: ["Rennplatzstraße 182, 26125 Oldenburg"],
+  source: {
+    label: "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0503 (0503-2025-az.pdf)",
+    citation: null, as_of: "Schuljahr 2025/26",
+    url: "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik/0503-2025-az.pdf",
+  },
+};
+const SCHULE_EINZELN = {
+  ...SCHULE_GRUND, slug: "bbs-bztg", name: "Bildungszentrum für Technik und Gestaltung",
+  form_label: "Berufsbildende Schule", pupils: 3789, classes: 204, ganztag: null,
+  form_plural: "Berufsbildende Schulen", form_series: [],
+};
+
+function thema(slug: string, name: string, school: unknown) {
+  return {
+    entity: { slug, name, kind: "organisation", n: 3 }, description: null, geo: null,
+    decisions: [], money: 0, parties: [], fields: [], merged_from: null,
+    field_labels: {}, related: [], school,
+  };
+}
+
+for (const breite of [375, 320]) {
+  test.describe(`Themen-Seite einer Schule (${breite}px)`, () => {
+    test.use({ viewport: { width: breite, height: 812 } });
+
+    for (const [slug, name, school, erwartet] of [
+      ["grundschule-ohmstede", "Grundschule Ohmstede", SCHULE_GRUND, "Alle Grundschulen zusammen"],
+      ["bildungszentrum", "Bildungszentrum für Technik und Gestaltung", SCHULE_EINZELN,
+        "Das Jahrbuch führt je Schule nur das aktuelle Schuljahr."],
+    ] as const) {
+      test(`${slug} bleibt in der Breite`, async ({ page }) => {
+        await page.route(`**/api/council/entity/${slug}`, (route) =>
+          route.fulfill({ json: thema(slug, name, school) }));
+        await page.goto(`/council/thema?slug=${slug}`);
+        const block = page.getByTestId("schul-block");
+        await expect(block).toBeVisible();
+        // Der Titel der Reihe steht auch in der Vorlesehilfe der Grafik.
+        await expect(block.getByText(erwartet).first()).toBeVisible();
+        const zuviel = await ueberbreite(page);
+        expect(zuviel, `Die Seite ist bei ${breite}px ${zuviel}px zu breit. Schuldige:\n  `
+          + (await ueberstehende(page)).join("\n  ")).toBeLessThanOrEqual(1);
+      });
+    }
+  });
+}

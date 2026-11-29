@@ -14,7 +14,9 @@ from __future__ import annotations
 import sqlite3
 from datetime import UTC, datetime
 
+from council import schulstatistik as ss
 from council.store_basis import StoreBasis
+from kern.dbfehler import tabelle_fehlt
 
 
 class SchulenMixin(StoreBasis):
@@ -88,12 +90,59 @@ class SchulenMixin(StoreBasis):
         try:
             return {(r[0], r[1]) for r in self._conn.execute(
                 "SELECT slug, year FROM council_school_stats")}
-        except sqlite3.OperationalError:
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
             return set()
 
     def school_form_keys(self) -> set[tuple[str, int]]:
         try:
             return {(r[0], r[1]) for r in self._conn.execute(
                 "SELECT form, year FROM council_school_forms")}
-        except sqlite3.OperationalError:
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
             return set()
+
+    def school_profile(self, entity_slug: str) -> dict | None:
+        """Das Schulprofil zu einer Themen-Seite — ``None``, wenn das Thema keine
+        Schule der Statistik meint (``schulstatistik.THEMEN``) oder noch nichts
+        gelesen wurde. Für den Block „Schüler*innen und Klassen"."""
+        slug = ss.THEMEN.get(entity_slug)
+        if slug is None:
+            return None
+        try:
+            reihe = [dict(r) for r in self._conn.execute(
+                "SELECT year, pupils, classes, herkunft_id FROM council_school_stats "
+                "WHERE slug = ? ORDER BY year", (slug,))]
+            if not reihe:
+                return None
+            jetzt = reihe[-1]
+            schule = ss.SCHULE[slug]
+            ganztag = self._conn.execute(
+                "SELECT ganztag_pupils FROM council_school_ganztag WHERE slug = ? AND year = ?",
+                (slug, jetzt["year"])).fetchone()
+            formreihe = [dict(r) for r in self._conn.execute(
+                "SELECT year, pupils, classes FROM council_school_forms "
+                "WHERE form = ? ORDER BY year", (schule.form,))]
+            orte = [r[0] for r in self._conn.execute(
+                "SELECT address FROM council_school_locations WHERE slug = ? "
+                "AND address IS NOT NULL ORDER BY site", (slug,))]
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
+            return None
+        return {
+            "slug": slug, "name": schule.name,
+            "form_label": ss.FORMEN[schule.form],
+            "school_year": ss.schuljahr_text(jetzt["year"]),
+            "pupils": jetzt["pupils"], "classes": jetzt["classes"],
+            "ganztag": ganztag[0] if ganztag else None,
+            "series": [{"year": r["year"], "pupils": r["pupils"], "classes": r["classes"]}
+                       for r in reihe],
+            # Die Reihe der Schulform nur, wo sie mehr als ein Schuljahr trägt.
+            "form_plural": ss.FORMEN_PLURAL[schule.form],
+            "form_series": formreihe if len(formreihe) > 1 else [],
+            "addresses": orte,
+            "source": self._beleg(jetzt["herkunft_id"]),
+        }

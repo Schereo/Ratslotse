@@ -368,6 +368,44 @@ SCHULE: dict[str, Schule] = {s.slug: s for s in SCHULEN}
 assert len(SCHULE) == len(SCHULEN), "doppelter Slug in SCHULEN"
 
 
+#: Die Themen-Seiten (``council_entities.slug``), die eine Schule meinen →
+#: Slug der Schule. Von Hand geführt: Die Themen entstehen aus den Beschlüssen
+#: (Modell-Extraktion), ihre Namen schwanken („Integrierte Gesamtschule
+#: Kreyenbrück" und „IGS Kreyenbrück" sind zwei Einträge, einer davon als Alias
+#: zusammengeführt). Eine Seite, die hier fehlt, zeigt den Block nicht — es
+#: gibt keinen Namensabgleich, der eine falsche Schule an ein Thema hängt.
+#: Bewusst nicht dabei: „Förderschule Lernen" (2021/22 ausgelaufen),
+#: „Grundschule Fliegerhorst" und „Schule am Bürgerbusch" (stehen nicht in der
+#: Schulstatistik 2025/26) und alles, was keine einzelne Schule ist.
+THEMEN: dict[str, str] = {
+    "altes-gymnasium": "gym-altes",
+    "bbs-haarentor": "bbs-haarentor",
+    "berufsbildende-schulen-3": "bbs-3",
+    "caecilienschule": "gym-caecilienschule",
+    "grundschule-auf-der-wunderburg": "gs-auf-der-wunderburg",
+    "grundschule-buergeresch": "gs-buergeresch",
+    "grundschule-dietrichsfeld": "gs-dietrichsfeld",
+    "grundschule-hogenkamp": "gs-hogenkamp",
+    "grundschule-kreyenbrueck": "gs-kreyenbrueck",
+    "grundschule-ohmstede": "gs-ohmstede",
+    "grundschule-roewekamp": "gs-roewekamp",
+    "grundschule-wechloy": "gs-wechloy",
+    "gymnasium-eversten": "gym-eversten",
+    "helene-lange-schule": "igs-helene-lange",
+    "herbartgymnasium": "gym-herbart",
+    "hermann-ehlers-schule": "gs-hermann-ehlers",
+    "igs-floetenteich": "igs-floetenteich",
+    "igs-kreyenbrueck": "igs-kreyenbrueck",
+    "integrierte-gesamtschule-kreyenbrueck": "igs-kreyenbrueck",
+    "oberschule-alexanderstrasse": "obs-alexanderstrasse",
+    "oberschule-eversten": "obs-eversten",
+    "oberschule-ofenerdiek": "obs-ofenerdiek",
+    "oberschule-osternburg": "obs-osternburg",
+    "schule-an-der-kleiststrasse": "foe-kleiststrasse",
+    "schule-sandkruger-strasse": "foe-sandkruger-strasse",
+}
+
+
 def norm(text: str) -> str:
     """Name → Vergleichsform: ohne Fußnotenziffer, klein, Umlaute aufgelöst.
 

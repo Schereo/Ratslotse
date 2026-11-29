@@ -16,6 +16,7 @@ import { AbrufFehler } from "@/components/abruf-fehler";
 import { themaHref } from "@/lib/routes";
 import { ShareButton } from "@/components/share-button";
 import { useZurueck } from "@/lib/zurueck";
+import { SchulBlock } from "@/components/schul-block";
 
 // Leaflet needs `window` → load the map client-only.
 const EntityMap = dynamic(() => import("@/components/entity-map").then((m) => m.EntityMap), {
@@ -134,6 +135,8 @@ function EntityInner() {
           <EntityMap geo={data.geo} name={data.entity.name} />
         </div>
       )}
+
+      {data.school && <SchulBlock profil={data.school} />}
 
       {data.fields.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-1.5">
