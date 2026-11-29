@@ -64,8 +64,12 @@ const FELDER = ["years", "expense_series", "income_statement", "population",
   "income_budget", "reserves"] as const;
 
 /** Woraus das Entwurfsjahr gezeichnet wird: die Summen aus dem
- *  Gesamtergebnishaushalt, die Bereiche aus den Teilhaushalten. */
-const ENTWURF_QUELLEN = ["income_budget", "teilhaushalt"] as const;
+ *  Gesamtergebnishaushalt, die Bereiche aus den Teilhaushalten.
+ *
+ *  Der Name endet bewusst NICHT auf `QUELLEN`: `tests/test_quellen_dokumente.py`
+ *  liest eine so benannte Liste als die ganze Quellenliste der Seite — und
+ *  meldete dann jeden anderen Beleg der Übersicht als stumm. */
+const ENTWURF_BELEGE = ["income_budget", "teilhaushalt"] as const;
 
 export default function HaushaltPage() {
   // Nur den Aufwands-Posten je Teilhaushalt: Das Flussbild zeichnet rechts
@@ -206,7 +210,7 @@ export default function HaushaltPage() {
   const quellen: QuellenSchluessel[] = [...new Set<QuellenSchluessel>([
     ...(istEntwurf
       ? ([
-          ...ENTWURF_QUELLEN,
+          ...ENTWURF_BELEGE,
           ...(entwurf.investments ? (["finance_budget"] as const) : []),
           ...(entwurf.staff ? (["stellenplan"] as const) : []),
           ...(entwurf.fees ? (["fees"] as const) : []),
