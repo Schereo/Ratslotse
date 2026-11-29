@@ -1830,6 +1830,30 @@ class HaushaltMixin(StoreBasis):
                 runden.append(runde)
         return runden
 
+    def haushalt_entwurf_anlage(self, document_id: int, labels: tuple[str, ...]) -> dict | None:
+        """Eine Anlage DERSELBEN Vorlage wie ``document_id``, am Namen erkannt.
+
+        Der Verwaltungsentwurf hängt mit all seinen Teilen an einer Vorlage:
+        Gesamtergebnishaushalt, Vorbericht, Stellenplan, Sicherungskonzept.
+        Wer von einem Teil zum anderen will, geht über die Vorlage und nicht
+        über eine Jahreszahl im Namen — die steht dort in drei Schreibweisen.
+        ``labels`` sind LIKE-Muster; nur Anlagen mit Volltext zählen."""
+        if not labels:
+            return None
+        muster = " OR ".join("b.label LIKE ?" for _ in labels)
+        try:
+            r = self._conn.execute(
+                "SELECT b.document_id, b.label, b.url, b.raw_text "
+                "FROM council_attachments a JOIN council_attachments b ON b.kvonr = a.kvonr "
+                f"WHERE a.document_id = ? AND ({muster}) "
+                "  AND b.raw_text IS NOT NULL AND b.raw_text != '' "
+                "ORDER BY b.document_id LIMIT 1", (document_id, *labels)).fetchone()
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
+            return None
+        return dict(r) if r else None
+
     def haushalt_entwurf_termine(self, year: int, ab: str) -> list[dict]:
         """Sitzungen ab ``ab``, auf deren Tagesordnung der Haushalt ``year`` steht.
 

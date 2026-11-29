@@ -42,7 +42,7 @@ function entwurf(teil: Partial<Entwurf> = {}): Entwurf {
       { year: 2028, kind: "financial_plan", result: -150 * MIO },
       { year: 2029, kind: "financial_plan", result: -160 * MIO },
     ],
-    upcoming: [], investments: null, staff: null, fees: null,
+    upcoming: [], security: null, investments: null, staff: null, fees: null,
     ...teil,
   };
 }

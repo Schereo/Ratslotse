@@ -1436,6 +1436,63 @@ behauptet nicht mehr, das Minus komme „aus der Rücklage“ — wie es gedeckt
 beschließt erst der Rat. Kassenzettel und Plan-Zeitreihe bleiben beim
 beschlossenen Plan.
 
+### Haushaltssicherung
+
+Reicht die Überschussrücklage nicht mehr, um das geplante Minus zu decken, gilt
+der Haushalt nicht als ausgeglichen, und die Stadt muss nach § 110 NKomVG ein
+**Haushaltssicherungskonzept** aufstellen. Mit dem Entwurf 2027 ist das in
+Oldenburg zum ersten Mal der Fall. Derselbe Endpunkt trägt dafür den Block
+`security` — `null`, solange der Vorbericht keine Haushaltssicherung nennt.
+
+Gelesen wird aus den beiden Anlagen, die neben dem Gesamtergebnishaushalt an der
+Einbringungs-Vorlage hängen (`council/budget_security.py`, ohne Modell und ohne
+eigene Tabelle — die Auswertung der Texte dauert 0,07 s):
+
+| Feld | Woher | Probe, ohne die es fehlt |
+|---|---|---|
+| `statement` | Vorbericht: der erste Satz, der die Haushaltssicherung nennt, wörtlich | — |
+| `reserve` | Vorbericht: Rücklage, erwartetes Minus des laufenden Jahres, Rest, ungedeckter Fehlbetrag | Rücklage − Minus = Rest; Rest + Jahresergebnis des Entwurfs + ungedeckter Betrag ≈ 0 (150.000 € Luft, der Text rundet auf 0,1 Mio. €) |
+| `concept.years` | Sicherungskonzept: je Jahr Fehlbedarf, Maßnahmen, Fehlbedarf danach | je Jahr auf den Euro: Fehlbedarf + Maßnahmen = Fehlbedarf danach; das erste Jahr = Jahresergebnis des Entwurfs |
+| `concept.measures` | Anlage 1 des Konzepts: jede Maßnahme mit Kennung, Art und Betrag je Jahr | Abschnittssummen der Liste auf den Euro, und dieselben Summen wie die Tabelle |
+
+:::caution[Nicht aus dem eigenen Bestand nachrechnen]
+Die Bilanz im Bestand führt die Überschussrücklage Ende 2025 mit 170,3 Mio. €,
+der Vorbericht rechnet mit 197,8 Mio. €: Die Stadt weist kriegsbedingte
+Fehlbeträge 2022–2025 nach einer Sonderregelung gesondert aus, statt sie
+abzuziehen. Ob ein Haushalt als ausgeglichen gilt, entscheidet die Rechnung der
+Stadt. Der Block trägt deshalb **ihre** Zahlen und setzt keine eigene daneben.
+
+Das „Jahresergebnis“ ist hier das ordentliche **plus** das außerordentliche
+Ergebnis (Posten 24), nicht die Zahl der Tafel: −170,1 statt −172,7 Mio. €.
+:::
+
+**In „Frag den Rat“** antworten zwei Geld-Facetten aus denselben Daten:
+
+- `entwurf` (`council/geld/entwurf.py`) — die Auswertung der Übersicht als
+  Prompt-Baustein: Summen, beschlossener Vorjahresplan, die Schritte der Brücke,
+  Bereiche und Konten mit der größten Bewegung, Finanzplanung, nächste
+  Beratungen. Sie zieht bei „Haushaltsentwurf“ und bei der Frage nach der Lage
+  („Defizit“ mit Haushalt, Stadt oder Oldenburg im selben Satz) und schweigt,
+  wenn die Frage ein anderes Jahr nennt.
+- `sicherung` (`council/geld/sicherung.py`) — Satz, Rechnung zur Rücklage,
+  Tabelle des Konzepts und die zehn größten Maßnahmen. Fragt jemand nur, ob
+  etwas teurer wird oder wegfällt („Wird die Grundsteuer erhöht?“), kommt
+  **allein die Maßnahme**, die das Stichwort der Frage nennt — und nur, wenn die
+  Frage schon eine Geldfrage ist („Wurde die Fassade gestrichen?“ fasst den
+  Haushalt nicht an).
+
+Gemessen am 29.11.2026, vor und nach den beiden Facetten: „Wie hoch ist das
+Defizit im Haushalt 2027?“ bekam Vollzug 2026 und Abschluss 2025, aber nicht die
+Zahl des Entwurfs; „Reicht die Rücklage der Stadt noch?“ bekam gar keinen
+Baustein; „Muss Oldenburg in die Haushaltssicherung?“ bekam Produktzeilen zur
+„Sicherstellung Datenschutz“. Die Volltext- und Ähnlichkeitssuche hilft hier
+nicht weiter: Von einer Anlage werden nur die ersten acht Abschnitte
+eingebettet (`ANLAGE_MAX_CHUNKS`), die Maßnahmenliste steht weit dahinter.
+
+Beide Bausteine sagen im Kopf, was jede Antwort mitführen muss: Es ist der
+Stand der Einbringung. Ob der Rat Haushalt und Konzept beschließt und ob die
+Kommunalaufsicht genehmigt, steht in keiner dieser Quellen.
+
 ## Haushaltsvollzug: das laufende Jahr
 
 Zwischen dem Plan für das kommende Jahr und dem Jahresabschluss, der zwei
