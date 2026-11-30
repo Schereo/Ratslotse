@@ -18,7 +18,7 @@ from pydantic import (AliasChoices, BaseModel, Field, field_validator)
 
 from council.cities.model import display_title
 from council.cities.store import CitiesStore
-from council import ris
+from council import live_agenda, ris
 from council.store import CouncilStore
 from council.topics import POLICY_FIELDS
 from council.goals import GOALS
@@ -2080,6 +2080,11 @@ def session_detail(
     # TOPs ohne Protokoll-Beschluss; hier kommen sie immer mit, damit der
     # Wechsel Protokoll-vor-Video eine reine Anzeigefrage bleibt.
     session["video_results"] = store.get_video_results(ksinr)
+    # Was die Sitzungsleitung live an der Tagesordnung geändert hat („10.6
+    # ist abgesetzt“, council/live_agenda.py) — in derselben Form, für die
+    # Punkte, zu denen Mitschnitt und Aufzeichnung noch nichts sagen.
+    session["video_results"] += live_agenda.als_videoergebnisse(
+        store.live_agenda_changes(ksinr), session["video_results"])
     session["url"] = _ratsinfo_url(ksinr)
     # „Zuletzt geändert" (Tims Wunsch 18.08.): Die Push zur Änderungsmeldung
     # sagt nur noch den Satz — die Einzelheiten stehen hier, aus der Chronik.

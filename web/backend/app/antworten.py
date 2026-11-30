@@ -134,7 +134,9 @@ class Attendance(TypedDict):
 #: TOPs, und ``/council/session/4695`` antwortete seitdem mit einem 500er.
 #: Quelle ist ``CouncilStore._VIDEO_OUTCOMES``; ein Wächter in
 #: ``tests/test_api_vertrag.py`` hält beide zusammen.
-Videoergebnis = Literal["accepted", "rejected", "postponed", "noted", "removed"]
+#: ``withdrawn`` kommt nur aus der Live-Erkennung der Tagesordnung
+#: (``council/live_agenda.py``): Die antragstellende Fraktion zog zurück.
+Videoergebnis = Literal["accepted", "rejected", "postponed", "noted", "removed", "withdrawn"]
 
 
 class VideoResult(TypedDict):

@@ -376,7 +376,17 @@ class LiveTracker:
         #: ``stop`` an die Aufnahme (s. Modulkopf). Ein Event, weil der
         #: Tracker beim Streaming in einem eigenen Faden läuft.
         self.session_over = threading.Event()
+        #: Schon aufgerufene Punkte — „alle weiteren unter 15" meint die übrigen.
+        self.called: set[str] = set()
         store.clear_live_state(ksinr)
+        #: Änderungen der Tagesordnung („10.6 ist abgesetzt") — hört mit, kann
+        #: aber nichts kaputtmachen (s. ``council/live_agenda.py``).
+        from council.live_agenda import AgendaWatch  # noqa: PLC0415 — Ring livetracker ↔ live_agenda
+        try:
+            self.agenda_watch: AgendaWatch | None = AgendaWatch(store, ksinr, self.agenda)
+        except Exception:  # noqa: BLE001
+            log.exception("Sitzung %s: Tagesordnungs-Änderungen werden nicht verfolgt", ksinr)
+            self.agenda_watch = None
         if not self.people:
             log.warning("Sitzung %s: kein Sprecher-Verzeichnis — Fraktionen bleiben leer", ksinr)
 
@@ -394,13 +404,34 @@ class LiveTracker:
         self.segments.extend(segments)
         window = [s for s in self.segments if t_from - OVERLAP_SECONDS <= s[0] < t_to]
         if not window:
+            self._watch_agenda(t_from, t_to, segments, closing, "unklar")
             if closing:
                 self.finish(int(t_to))
             return
         text = format_window(window)
-        res = track_window(self._agenda_text, self._roster_text, self.state,
-                           text, int(t_from), int(t_to), self.model)
+        try:
+            res = track_window(self._agenda_text, self._roster_text, self.state,
+                               text, int(t_from), int(t_to), self.model)
+        except Exception:
+            # Der Tracker ist ausgefallen, die Ansage „10.6 ist abgesetzt"
+            # soll trotzdem ankommen.
+            self._watch_agenda(t_from, t_to, segments, closing, "unklar")
+            raise
         self.apply(res, int(t_from), int(t_to), closing, window_text=text)
+        self._watch_agenda(t_from, t_to, segments, closing, res.get("broadcast"))
+
+    def _watch_agenda(self, t_from: float, t_to: float, segments: list[tuple[float, str]],
+                      closing: bool, broadcast) -> None:
+        if self.agenda_watch is None:
+            return
+        current = self.state.get("top")
+        try:
+            self.agenda_watch.on_window(t_from, t_to, segments, self.segments, closing,
+                                        broadcast if isinstance(broadcast, str) else "unklar",
+                                        current, self.called - {current})
+        except Exception:  # noqa: BLE001 — Zugabe zur Zugabe
+            log.exception("Sitzung %s: Tagesordnungs-Änderungen im Fenster %.0f–%.0f s "
+                          "nicht geprüft", self.ksinr, t_from, t_to)
 
     def apply(self, res: dict, t_from: int, t_to: int, closing: bool = False,
               window_text: str = "") -> dict | None:
@@ -423,6 +454,7 @@ class LiveTracker:
         candidate = norm_top(res.get("top"))
         top = self.state.get("top")
         called = {e["item_number"] for e in events if e["kind"] in ("top", "vote")}
+        self.called |= called
         if broadcast != "anderes" and candidate and candidate != top and candidate in self.titles:
             if candidate in called or self._is_call(res.get("evidence"), candidate, window_text):
                 top = candidate
