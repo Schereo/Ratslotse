@@ -1,0 +1,47 @@
+{
+ "schema": 1,
+ "benchmark": "deep-gold",
+ "label": "suche-agent-luna56",
+ "started_at": "2026-11-29T23:10:40",
+ "environment": "local",
+ "code": {
+  "commit": "5a47e9813",
+  "branch": "feat/recherche-agentisch",
+  "dirty": true
+ },
+ "models": {
+  "deep_decomposition": "openai/gpt-5.6-luna",
+  "deep_report": "openai/gpt-6-luna",
+  "deep_agent": "openai/gpt-5.6-luna"
+ },
+ "judge": null,
+ "variant": "mit Nachfassen",
+ "flags": null,
+ "dataset": {
+  "path": "eval/cases_deep_gold.json",
+  "sha256": "7bc6a01b72ee",
+  "cases": 27
+ },
+ "data": null,
+ "metrics": {
+  "coverage": null,
+  "passed": null,
+  "violations": null,
+  "context_recall": 0.8477,
+  "evidence_in_prompt": 167,
+  "evidence_total": 197,
+  "evidence_before_agent": 155,
+  "median_s": 25.4,
+  "cases": 23
+ },
+ "cost_usd": 0.118,
+ "duration_s": 642,
+ "latency_ms": null,
+ "purpose": "Findet das Nachfassen mit GPT-5.6 Luna (EU, mit ZDR) Belege, die der ersten Suche fehlen? Gepaart an der Suche, alle Fälle.",
+ "conclusion": "GPT-5.6 Luna (EU, mit ZDR): 155 → 167 von 197, rund 0,5 ct je Recherche, kein Fehlschlag. Wird Vorgabe: gleicher Gewinn wie GPT-6 Luna, ohne Ausnahme von der ZDR-Pflicht.",
+ "comparable": true,
+ "note": "nur die Suche gemessen (ohne Bericht und Richter)",
+ "raw": "eval/results/deep_gold/suche-agent-luna56.json",
+ "raw_extra": null,
+ "source": "scripts/eval_deep_gold.py"
+}

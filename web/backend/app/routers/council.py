@@ -707,6 +707,11 @@ def haushalt_entwurf(
       Angabe darf keine der Zahlen angezeigt werden**,
     - ``upcoming``: die nächsten Sitzungen, auf deren Tagesordnung der Entwurf
       steht (höchstens drei),
+    - ``security``: die Haushaltssicherung, wenn der Vorbericht sie nennt —
+      sein wörtlicher Satz, seine Rechnung zur Rücklage und die Tabelle des
+      Sicherungskonzepts. Alles aus den beiden Dokumenten gelesen und nur
+      enthalten, wenn es aufgeht; ``reserve`` und ``concept`` können einzeln
+      ``null`` sein,
     - ``investments``, ``staff``, ``fees``: was der Entwurf außerhalb des
       Ergebnishaushalts mitbringt; ``null``, wo es (noch) nicht vorliegt.
 
@@ -4146,7 +4151,8 @@ def _deep_research_anlegen(body: DeepResearchBody, request: Request, user: dict,
     settings = get_settings()
     job = deepresearch.DeepJob(id=job_id, user_id=user["id"], question=question,
                                conversation_id=body.conversation_id, verlauf=verlauf,
-                               model=modell, premium=premium)
+                               model=modell, premium=premium,
+                               agent=features.an("recherche-agentisch"))
     deepresearch.start_job(job, settings.ratslotse_db, settings.council_db)
     return {"job_id": job_id, "remaining": _deep_frei(ratslotse, user)}
 

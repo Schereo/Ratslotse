@@ -69,6 +69,7 @@ import {
   type DeepChannel, type DeepFacette, type DeepPhase, type Planung,
 } from "@/components/deep-recherche";
 import { nextTiming, type DeepTiming } from "@/lib/recherche-zeit";
+import { folgtDemEnde } from "@/lib/recherche-schritte";
 // Antworttext und Belege-Bausteine teilen sich Gespräch und Teilen-Seite
 // (app/g) — sonst driften die beiden Ansichten auseinander.
 import {
@@ -167,6 +168,8 @@ type Turn = {
   deepFacettenFertig?: number;
   /** Zusatzquellen des Schritts „lesen" (Presse, Debatten, Anlagen). */
   deepChannels?: DeepChannel[];
+  /** Das Nachfassen: was die Recherche gerade sucht und was dabei herauskam. */
+  deepSchritte?: SuchwegEintrag[];
   /** Laufzeit und Restzeit-Schätzung des Servers für die Fortschrittskarte. */
   deepTiming?: DeepTiming;
   deepTeilberichtMoeglich?: boolean;
@@ -1021,8 +1024,9 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     if (abStart !== undefined) deepAb.current.set(jobId, abStart);
     if ((deepAb.current.get(jobId) ?? 0) === 0) {
       // Frischer Aufbau ab Event 0: eventuell schon gezeigten Text
-      // verwerfen, der Replay liefert gleich alles erneut.
-      patchTurn(turnKey, { answer: "" });
+      // verwerfen, der Replay liefert gleich alles erneut — auch die Schritte
+      // des Nachfassens, die sich sonst verdoppelten.
+      patchTurn(turnKey, { answer: "", deepSchritte: [] });
     }
 
     const verarbeite = (msg: { type: string; [k: string]: unknown }): boolean => {
@@ -1044,6 +1048,18 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
           deepChannels: (t.deepChannels ?? []).map((c) =>
             c.name === msg.name ? { ...c, hits: (msg.hits as number) ?? 0 } : c),
         }));
+      } else if (msg.type === "step") {
+        patchTurn(turnKey, (t) => ({ deepSchritte: suchwegWeiter(t.deepSchritte ?? [], msg) }));
+        // Der neueste Schritt ist die Auskunft, auf die man wartet — er darf
+        // nicht unter den Rand rutschen, während die Liste wächst.
+        if (typeof msg.text === "string") {
+          requestAnimationFrame(() => {
+            const ende = endRef.current;
+            if (ende && folgtDemEnde(ende.getBoundingClientRect().top, window.innerHeight)) {
+              ende.scrollIntoView({ behavior: "smooth", block: "end" });
+            }
+          });
+        }
       } else if (msg.type === "facets") {
         patchTurn(turnKey, {
           deepFacetten: ((msg.facets as string[]) ?? []).map((name) => ({ name })),
@@ -2360,6 +2376,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
           facettenFertig={turn.deepFacettenFertig ?? 0}
           dokumente={turn.deepDokumente ?? null}
           channels={turn.deepChannels ?? []}
+          schritte={turn.deepSchritte ?? []}
           timing={turn.deepTiming ?? null}
           onStop={() => onDeepStop?.()}
         />
@@ -2440,6 +2457,10 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
           {/* Wie die Antwort zustande kam — zugeklappt, sobald sie schreibt. */}
           {!turn.research && (turn.suchweg?.length ?? 0) > 0 && (
             <SuchwegKlappe eintraege={turn.suchweg ?? []} laeuft={Boolean(loading && istLetzter)} />
+          )}
+          {/* Dasselbe für die Recherche: wo sie nachgefasst hat. */}
+          {turn.research && (turn.deepSchritte?.length ?? 0) > 0 && (
+            <SuchwegKlappe eintraege={turn.deepSchritte ?? []} laeuft={false} />
           )}
           {/* RG-10 (8b): Sprungmarken — Pflicht ab 4 Abschnitten. */}
           {turn.research && abschnitte.length >= 4 && (

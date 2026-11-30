@@ -106,6 +106,17 @@ FEATURES: dict[str, Feature] = {
                     "und lag zwei Wochen auf Prod an; dann ist die Akte der Normalweg.",
         docs="frag-den-rat#akten-suche",
     ),
+    "recherche-agentisch": Feature(
+        key="recherche-agentisch",
+        description="Die Gründliche Recherche fasst nach: Eine Werkzeug-Schleife hält das "
+                    "Gefundene gegen die Frage, sucht gezielt nach (weitere Stationen, "
+                    "Aussprache, Stelle in der Vorlage, Presse) und sagt im Fenster, was sie "
+                    "gerade tut (council/research_agent.py).",
+        fertig_wenn="Die Gold-Fälle der Gründlichen Recherche zeigen mit Schleife mehr "
+                    "Abdeckung als ohne (zwei Läufe je Seite, über der Streuung) und keinen "
+                    "Verstoß mehr; dann ist das Nachfassen der Normalweg.",
+        docs="frag-den-rat#nachfassen",
+    ),
     "akten-zeitleiste": Feature(
         key="akten-zeitleiste",
         description="„Frag den Rat“ bekommt den Vorgang als datierte Zeitleiste (Block "

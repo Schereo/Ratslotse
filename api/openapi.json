@@ -7274,6 +7274,107 @@
             "title": "Rows",
             "type": "array"
           },
+          "security": {
+            "description": "Haushaltssicherung (``council/budget_security.py``): der wörtliche Satz\ndes Vorberichts, seine Rechnung und die Tabelle des Sicherungskonzepts.",
+            "properties": {
+              "concept": {
+                "properties": {
+                  "measures": {
+                    "items": {
+                      "$ref": "#/components/schemas/BudgetDraftSecurityMeasure"
+                    },
+                    "title": "Measures",
+                    "type": "array"
+                  },
+                  "source": {
+                    "$ref": "#/components/schemas/BudgetDraftSource"
+                  },
+                  "years": {
+                    "items": {
+                      "$ref": "#/components/schemas/BudgetDraftSecurityYear"
+                    },
+                    "title": "Years",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "source",
+                  "years",
+                  "measures"
+                ],
+                "title": "BudgetDraftSecurityConcept",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "reserve": {
+                "description": "Die Rechnung des Vorberichts, warum die Rücklage nicht reicht — alle\nBeträge positiv, in Euro.",
+                "properties": {
+                  "amount": {
+                    "title": "Amount",
+                    "type": "number"
+                  },
+                  "draft_deficit": {
+                    "title": "Draft Deficit",
+                    "type": "number"
+                  },
+                  "forecast_deficit": {
+                    "title": "Forecast Deficit",
+                    "type": "number"
+                  },
+                  "forecast_year": {
+                    "title": "Forecast Year",
+                    "type": "integer"
+                  },
+                  "remaining": {
+                    "title": "Remaining",
+                    "type": "number"
+                  },
+                  "remaining_as_of": {
+                    "title": "Remaining As Of",
+                    "type": "string"
+                  },
+                  "uncovered": {
+                    "title": "Uncovered",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "amount",
+                  "forecast_year",
+                  "forecast_deficit",
+                  "remaining",
+                  "remaining_as_of",
+                  "draft_deficit",
+                  "uncovered"
+                ],
+                "title": "BudgetDraftSecurityReserve",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "source": {
+                "$ref": "#/components/schemas/BudgetDraftSource"
+              },
+              "statement": {
+                "title": "Statement",
+                "type": "string"
+              }
+            },
+            "required": [
+              "statement",
+              "source",
+              "reserve",
+              "concept"
+            ],
+            "title": "BudgetDraftSecurity",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "source": {
             "properties": {
               "as_of": {
@@ -7372,6 +7473,7 @@
           "movers",
           "outlook",
           "upcoming",
+          "security",
           "investments",
           "staff",
           "fees"
@@ -7647,6 +7749,269 @@
           "source_url"
         ],
         "title": "BudgetDraftRow",
+        "type": "object"
+      },
+      "BudgetDraftSecurity": {
+        "description": "Haushaltssicherung (``council/budget_security.py``): der wörtliche Satz\ndes Vorberichts, seine Rechnung und die Tabelle des Sicherungskonzepts.",
+        "properties": {
+          "concept": {
+            "properties": {
+              "measures": {
+                "items": {
+                  "$ref": "#/components/schemas/BudgetDraftSecurityMeasure"
+                },
+                "title": "Measures",
+                "type": "array"
+              },
+              "source": {
+                "$ref": "#/components/schemas/BudgetDraftSource"
+              },
+              "years": {
+                "items": {
+                  "$ref": "#/components/schemas/BudgetDraftSecurityYear"
+                },
+                "title": "Years",
+                "type": "array"
+              }
+            },
+            "required": [
+              "source",
+              "years",
+              "measures"
+            ],
+            "title": "BudgetDraftSecurityConcept",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "reserve": {
+            "description": "Die Rechnung des Vorberichts, warum die Rücklage nicht reicht — alle\nBeträge positiv, in Euro.",
+            "properties": {
+              "amount": {
+                "title": "Amount",
+                "type": "number"
+              },
+              "draft_deficit": {
+                "title": "Draft Deficit",
+                "type": "number"
+              },
+              "forecast_deficit": {
+                "title": "Forecast Deficit",
+                "type": "number"
+              },
+              "forecast_year": {
+                "title": "Forecast Year",
+                "type": "integer"
+              },
+              "remaining": {
+                "title": "Remaining",
+                "type": "number"
+              },
+              "remaining_as_of": {
+                "title": "Remaining As Of",
+                "type": "string"
+              },
+              "uncovered": {
+                "title": "Uncovered",
+                "type": "number"
+              }
+            },
+            "required": [
+              "amount",
+              "forecast_year",
+              "forecast_deficit",
+              "remaining",
+              "remaining_as_of",
+              "draft_deficit",
+              "uncovered"
+            ],
+            "title": "BudgetDraftSecurityReserve",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/BudgetDraftSource"
+          },
+          "statement": {
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "statement",
+          "source",
+          "reserve",
+          "concept"
+        ],
+        "title": "BudgetDraftSecurity",
+        "type": "object"
+      },
+      "BudgetDraftSecurityAmount": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "amount"
+        ],
+        "title": "BudgetDraftSecurityAmount",
+        "type": "object"
+      },
+      "BudgetDraftSecurityConcept": {
+        "properties": {
+          "measures": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetDraftSecurityMeasure"
+            },
+            "title": "Measures",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/BudgetDraftSource"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetDraftSecurityYear"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "source",
+          "years",
+          "measures"
+        ],
+        "title": "BudgetDraftSecurityConcept",
+        "type": "object"
+      },
+      "BudgetDraftSecurityMeasure": {
+        "properties": {
+          "amounts": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetDraftSecurityAmount"
+            },
+            "title": "Amounts",
+            "type": "array"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "revenue",
+              "expense",
+              "receipts",
+              "payments"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "kind",
+          "amounts"
+        ],
+        "title": "BudgetDraftSecurityMeasure",
+        "type": "object"
+      },
+      "BudgetDraftSecurityReserve": {
+        "description": "Die Rechnung des Vorberichts, warum die Rücklage nicht reicht — alle\nBeträge positiv, in Euro.",
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "number"
+          },
+          "draft_deficit": {
+            "title": "Draft Deficit",
+            "type": "number"
+          },
+          "forecast_deficit": {
+            "title": "Forecast Deficit",
+            "type": "number"
+          },
+          "forecast_year": {
+            "title": "Forecast Year",
+            "type": "integer"
+          },
+          "remaining": {
+            "title": "Remaining",
+            "type": "number"
+          },
+          "remaining_as_of": {
+            "title": "Remaining As Of",
+            "type": "string"
+          },
+          "uncovered": {
+            "title": "Uncovered",
+            "type": "number"
+          }
+        },
+        "required": [
+          "amount",
+          "forecast_year",
+          "forecast_deficit",
+          "remaining",
+          "remaining_as_of",
+          "draft_deficit",
+          "uncovered"
+        ],
+        "title": "BudgetDraftSecurityReserve",
+        "type": "object"
+      },
+      "BudgetDraftSecurityYear": {
+        "properties": {
+          "deficit": {
+            "title": "Deficit",
+            "type": "number"
+          },
+          "deficit_after": {
+            "title": "Deficit After",
+            "type": "number"
+          },
+          "expense_measures": {
+            "title": "Expense Measures",
+            "type": "number"
+          },
+          "relief": {
+            "title": "Relief",
+            "type": "number"
+          },
+          "revenue_measures": {
+            "title": "Revenue Measures",
+            "type": "number"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "deficit",
+          "revenue_measures",
+          "expense_measures",
+          "relief",
+          "deficit_after"
+        ],
+        "title": "BudgetDraftSecurityYear",
         "type": "object"
       },
       "BudgetDraftSession": {
@@ -45385,7 +45750,7 @@
     },
     "/api/council/budget/draft": {
       "get": {
-        "description": "Der Haushaltsentwurf als Jahr der Übersicht — solange es für sein\nJahr noch keinen beschlossenen Plan gibt.\n\nZwischen Einbringung (Herbst) und Genehmigung (Frühjahr) gibt es für das\nkommende Jahr nur den Entwurf der Verwaltung. Dieser Endpunkt liefert ihn\nin der Form, in der die Übersicht ein Planjahr zeichnet, und dazu die\nAuswertung gegen das Vorjahr:\n\n- ``rows``: Teilhaushalte und Summenzeile wie in ``/budget`` → ``years``.\n  Die Summen stammen aus dem Gesamtergebnishaushalt, die Bereiche aus der\n  Kontenebene der Teilhaushalte,\n- ``previous``: die Summen des **beschlossenen** Vorjahresplans,\n- ``areas``: je Teilhaushalt beide Jahre aus demselben Dokument (die\n  Vorjahresspalte des Entwurfs ist der beschlossene Vorjahresplan),\n- ``bridge``: vom Ergebnis des Vorjahresplans zum Ergebnis des Entwurfs.\n  ``change`` ist die Wirkung auf das Ergebnis; Start plus Schritte ergibt\n  das Ende,\n- ``movers``: die Konten mit der größten Veränderung in Euro,\n- ``outlook``: das ordentliche Ergebnis über die Jahre. ``kind`` trennt\n  abgerechnet, beschlossen, entworfen und Finanzplanung — **ohne diese\n  Angabe darf keine der Zahlen angezeigt werden**,\n- ``upcoming``: die nächsten Sitzungen, auf deren Tagesordnung der Entwurf\n  steht (höchstens drei),\n- ``investments``, ``staff``, ``fees``: was der Entwurf außerhalb des\n  Ergebnishaushalts mitbringt; ``null``, wo es (noch) nicht vorliegt.\n\nOhne offenen Entwurf ist ``year`` ``null`` und jede Liste leer. Alles hier\nist der **Stand der Einbringung**: Was der Rat in den Beratungen ändert,\nsteht erst im beschlossenen Plan.",
+        "description": "Der Haushaltsentwurf als Jahr der Übersicht — solange es für sein\nJahr noch keinen beschlossenen Plan gibt.\n\nZwischen Einbringung (Herbst) und Genehmigung (Frühjahr) gibt es für das\nkommende Jahr nur den Entwurf der Verwaltung. Dieser Endpunkt liefert ihn\nin der Form, in der die Übersicht ein Planjahr zeichnet, und dazu die\nAuswertung gegen das Vorjahr:\n\n- ``rows``: Teilhaushalte und Summenzeile wie in ``/budget`` → ``years``.\n  Die Summen stammen aus dem Gesamtergebnishaushalt, die Bereiche aus der\n  Kontenebene der Teilhaushalte,\n- ``previous``: die Summen des **beschlossenen** Vorjahresplans,\n- ``areas``: je Teilhaushalt beide Jahre aus demselben Dokument (die\n  Vorjahresspalte des Entwurfs ist der beschlossene Vorjahresplan),\n- ``bridge``: vom Ergebnis des Vorjahresplans zum Ergebnis des Entwurfs.\n  ``change`` ist die Wirkung auf das Ergebnis; Start plus Schritte ergibt\n  das Ende,\n- ``movers``: die Konten mit der größten Veränderung in Euro,\n- ``outlook``: das ordentliche Ergebnis über die Jahre. ``kind`` trennt\n  abgerechnet, beschlossen, entworfen und Finanzplanung — **ohne diese\n  Angabe darf keine der Zahlen angezeigt werden**,\n- ``upcoming``: die nächsten Sitzungen, auf deren Tagesordnung der Entwurf\n  steht (höchstens drei),\n- ``security``: die Haushaltssicherung, wenn der Vorbericht sie nennt —\n  sein wörtlicher Satz, seine Rechnung zur Rücklage und die Tabelle des\n  Sicherungskonzepts. Alles aus den beiden Dokumenten gelesen und nur\n  enthalten, wenn es aufgeht; ``reserve`` und ``concept`` können einzeln\n  ``null`` sein,\n- ``investments``, ``staff``, ``fees``: was der Entwurf außerhalb des\n  Ergebnishaushalts mitbringt; ``null``, wo es (noch) nicht vorliegt.\n\nOhne offenen Entwurf ist ``year`` ``null`` und jede Liste leer. Alles hier\nist der **Stand der Einbringung**: Was der Rat in den Beratungen ändert,\nsteht erst im beschlossenen Plan.",
         "operationId": "haushalt_entwurf_api_council_budget_draft_get",
         "responses": {
           "200": {

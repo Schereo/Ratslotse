@@ -1,0 +1,2490 @@
+{
+ "label": "schreiben-varianten-1",
+ "db": "data/council.sqlite",
+ "judge": "anthropic/claude-opus-5.5",
+ "kosten_usd": 0.947,
+ "cases": [
+  {
+   "id": "schlossplatz-spielplatz-stand",
+   "question": "Wie ist der Stand beim Spielplatz auf dem Schlossplatz?",
+   "model": "openai/gpt-6-luna",
+   "dauer_s": 42.9,
+   "wertung": {
+    "abdeckung": 0.5,
+    "erfuellt": [
+     "F1",
+     "F5",
+     "F6",
+     "F6b",
+     "F9",
+     "F9b",
+     "F10",
+     "F11"
+    ],
+    "verfehlt": [
+     "F2a",
+     "F2b",
+     "F3",
+     "F4",
+     "F7",
+     "F7b",
+     "F8",
+     "F12",
+     "F13",
+     "F14"
+    ],
+    "verstoesse": [],
+    "bestanden": false
+   },
+   "material": [
+    {
+     "id": "M1",
+     "fuer": [
+      "F1",
+      "F3"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M2",
+     "fuer": [
+      "F6"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M4",
+     "fuer": [
+      "F5"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M5",
+     "fuer": [
+      "F11"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M3a",
+     "fuer": [
+      "F7"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M3b",
+     "fuer": [
+      "F7b",
+      "F8"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M6",
+     "fuer": [
+      "F6b"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M7",
+     "fuer": [
+      "F9b"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M8",
+     "fuer": [
+      "F9"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M9",
+     "fuer": [
+      "F13",
+      "F14"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M10",
+     "fuer": [
+      "F4",
+      "F14"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    }
+   ],
+   "material_vorher": [
+    {
+     "id": "M1",
+     "fuer": [
+      "F1",
+      "F3"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M2",
+     "fuer": [
+      "F6"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M4",
+     "fuer": [
+      "F5"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M5",
+     "fuer": [
+      "F11"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M3a",
+     "fuer": [
+      "F7"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M3b",
+     "fuer": [
+      "F7b",
+      "F8"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M6",
+     "fuer": [
+      "F6b"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M7",
+     "fuer": [
+      "F9b"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M8",
+     "fuer": [
+      "F9"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M9",
+     "fuer": [
+      "F13",
+      "F14"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M10",
+     "fuer": [
+      "F4",
+      "F14"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    }
+   ],
+   "wertung_vorher": null,
+   "urteil_vorher": null,
+   "bericht_vorher": null,
+   "wertung_befunde": null,
+   "bericht_befunde": null,
+   "varianten": {
+    "lang": {
+     "wertung": {
+      "abdeckung": 0.54,
+      "erfuellt": [
+       "F1",
+       "F5",
+       "F6",
+       "F6b",
+       "F9",
+       "F9b",
+       "F10",
+       "F11",
+       "F13"
+      ],
+      "verfehlt": [
+       "F2a",
+       "F2b",
+       "F3",
+       "F4",
+       "F7",
+       "F7b",
+       "F8",
+       "F12",
+       "F14"
+      ],
+      "verstoesse": [],
+      "bestanden": false
+     },
+     "bericht": "Der Rat hat 2024 ein Konzept für einen inklusiven Spielplatz auf dem Schlossplatz verlangt; ein fertiger, dauerhaft umgesetzter Spielplatz ist aus den vorliegenden Unterlagen aber nicht ersichtlich. Zuletzt beschloss der Rat im Juni 2026 eine stadtweite Spielleitplanung mit jährlichen Umgestaltungszielen – nicht jedoch einen konkreten Entwurf oder eine Finanzierung für den Schlossplatz. Die jüngste städtische Mitteilung zum Platz betrifft im Februar 2026 die Instandhaltung des vorhandenen Spielcontainers.\n\n## Beschlusslage\n\n- Am 30. September 2024 beauftragte der Rat die Verwaltung, ein Konzept für einen inklusiven Spielplatz auf dem Schlossplatz vorzulegen und die Planung 2025 umzusetzen. [19307] Das war ein Planungsauftrag, kein Beschluss über einen konkreten Bauentwurf.\n- Im Dezember 2025 nahm der Ausschuss für Stadtgrün, Umwelt und Klima einen Sachstandsbericht zum Spielbereich zur Kenntnis. [20046] Laut der dortigen Aussprache war die Bestandsaufnahme abgeschlossen und Kinder und Jugendliche waren am 15. November beteiligt worden. Wegen belegter Veranstaltungsflächen und Rettungswege ließen sich die Standflächen nicht optimieren; ein Spielplatz wäre grundsätzlich machbar, wenn Veranstaltungsflächen verkleinert würden. Als nächster Schritt wurde ein Dialog mit Stakeholdern und Politik im ersten Quartal 2026 vorgeschlagen. Für das Ergebnis dieses Dialogs enthalten die Unterlagen keinen Nachweis.\n- Der Rat vertagte die Spielplatzleitplanung am 1. Dezember 2025. [20535] Dieser Zwischenstand wurde durch den späteren Beschluss zur Spielleitplanung 2026 überholt: Am 1. Juni 2026 beschloss der Rat diese Planung und beauftragte die Verwaltung, jährlich mindestens zwei bis drei Spielplätze umzugestalten oder neu anzulegen und bei Ressourcenmangel proaktiv zu berichten. [20962] Das ist ein stadtweiter Handlungsauftrag; der Beschlusstext weist dem Schlossplatz weder einen konkreten Bau noch einen festen Umsetzungstermin zu.\n\n## Was für den Schlossplatz geprüft und geplant wird\n\nLaut Protokoll erklärte die Verwaltung am 11. Dezember 2025, der Bedarf an einem Spielplatz in der Innenstadt sei in der Leitplanung benannt. Die Leitplanung schließe die Prüfung des Schlossplatzes nicht aus; nach der Benennung von Suchräumen müssten die örtlichen Möglichkeiten konkret untersucht werden, und dieser Prozess laufe bereits. In derselben Aussprache wurde die gemeinsame Betrachtung von Straßenumbau und Spielbereich gefordert.\n\nFür die Straße Schloßplatz wurde im Verkehrsausschuss am 8. Dezember 2025 ein erster Vorentwurf vorgestellt; der Ausschuss nahm den Sachstandsbericht zur Kenntnis. [19978] Laut Protokoll sagte Stadtbaurätin Schacht, weitere Anregungen könnten eingebracht werden und der Spielplatz werde trotz getrennter Planungsverfahren von Anfang an mitgedacht. Die Straßenplanung berücksichtigt laut Vorlage unter anderem Fuß- und Radverkehr, Parksuchverkehr, Taxistandorte, Anlieferung und mögliche Begrünungs- und Wasserelemente. [19978] Sie ist jedoch nicht dasselbe wie ein beschlossener Spielplatzentwurf.\n\nDie Unterlagen beschreiben keine konkreten Entwürfe für den dauerhaften Spielbereich und nennen auch nicht die dafür einschlägigen rechtlichen Grundlagen. Laut Protokoll verwies die Verwaltung 2025 auf Schwierigkeiten durch Planungsrecht, Denkmalschutz, Veranstaltungen und Rettungswege. Das sind protokollierte Hinweise zu möglichen Einschränkungen, keine in den Unterlagen ausgeführte rechtliche Prüfung.\n\n## Kosten und Finanzierung\n\nKonkrete Kosten und eine Finanzierung für den dauerhaften Spielbereich auf dem Schlossplatz sind in den vorliegenden Unterlagen nicht genannt. Die 136.000 Euro, die der Rat 2023 überplanmäßig bewilligte, waren Planungskosten für die Umgestaltung des Schloßplatzes, nicht ein ausgewiesenes Budget für Bau oder Ausstattung eines Spielplatzes. [18031]\n\n## Aus der Debatte: offene Fragen und Zusagen\n\nLaut Protokoll sagte die Verwaltung im September 2024 zu, die Kosten spielerischer Elemente am Schlossplatz zu berechnen und bis November eine Aussage zu den Möglichkeiten zu machen. Dafür seien Absprachen mit den bereits beauftragten Planenden und eine vergaberechtliche Prüfung nötig. Eine spätere Vorlage, die diese Kostenaussage oder konkrete Ergebnisse dokumentiert, liegt hier nicht vor. Im Mai 2025 sagte die Verwaltung außerdem zu, den Spielcontainer aufgrund der Rückmeldungen aus den Fraktionen bis auf Weiteres am Schlossplatz zu belassen.\n\nIm Dezember 2025 drängten SPD- und Grünen-Vertreter darauf, den Schlossplatz in die Spielplatzleitplanung aufzunehmen und Straßen- und Spielbereichsplanung gemeinsam zu betrachten. Die Verwaltung betonte, dass der Bedarf erfasst und die konkrete Prüfung am Schlossplatz im Gang sei. In der Debatte zur Spielleitplanung im April 2026 hielten Ratsmitglieder zugleich an Spielmöglichkeiten fest, verwiesen aber auf Grenzen für einen konventionellen Spielplatz. Laut Protokoll erklärte die Verwaltung, sie sei bereit, unabhängig vom Beschluss weiter über die vorgestellten Ansätze nachzudenken. Ein abschließendes Einvernehmen über Gestaltung oder Umsetzung ist aus den Wortbeiträgen nicht ersichtlich.\n\n## Aktueller Stand\n\nLaut Pressemitteilung der Stadt vom 4. November 2025 waren junge Oldenburgerinnen und Oldenburger eingeladen, Ideen für einen Bereich auf dem Schlossplatz einzubringen, der auch als Spielplatz genutzt werden kann; vorgesehen war kein gewöhnlicher Spielplatz, sondern ein Themenspielbereich. Die Unterlagen zeigen jedoch nicht, welche Ideen daraus hervorgingen oder wie die Planung danach weiterging. Der aktuelle Umsetzungsstand des dauerhaften Spielbereichs und die nächsten Schritte nach den städtischen Meldungen von Februar 2026 sind in keiner der vorliegenden Unterlagen dokumentiert.\n\nLaut Pressemitteilung vom 11. Februar 2026 machte die Stadt den vorhandenen Spielcontainer für die Frühjahrs- und Sommersaison fit und erneuerte im Rahmen der Instandhaltung unter anderem den Fallschutzbelag am Rutschenauslauf. Das belegt eine Maßnahme am bestehenden Container, nicht den Bau eines dauerhaften neuen Spielbereichs.",
+     "woerter": 793,
+     "dauer_s": 44.5
+    },
+    "pruefung": {
+     "wertung": {
+      "abdeckung": 0.5,
+      "erfuellt": [
+       "F1",
+       "F5",
+       "F6",
+       "F6b",
+       "F9",
+       "F10",
+       "F11",
+       "F14"
+      ],
+      "verfehlt": [
+       "F2a",
+       "F2b",
+       "F3",
+       "F4",
+       "F7",
+       "F7b",
+       "F8",
+       "F9b",
+       "F12",
+       "F13"
+      ],
+      "verstoesse": [],
+      "bestanden": false
+     },
+     "bericht": "Der Rat beauftragte 2024 die Verwaltung, ein Konzept für einen inklusiven Spielplatz auf dem Schlossplatz vorzulegen und die Planung 2025 umzusetzen. [19307] Die Unterlagen belegen jedoch nicht, dass dort ein dauerhafter Spielplatz verwirklicht wurde. Zuletzt beschloss der Rat im Juni 2026 die stadtweite Spielleitplanung; sie enthält ein jährliches Umsetzungsziel für Spielplätze, aber keinen ausdrücklichen Auftrag, auf dem Schlossplatz einen Spielplatz zu bauen. [20962]\n\n## Beschlusslage\n\n- Am 30. September 2024 beauftragte der Rat die Verwaltung, ein Konzept für einen inklusiven Spielplatz auf dem Schlossplatz vorzulegen und die Planung 2025 umzusetzen. [19307]\n- Im November 2025 galt der Tagesordnungspunkt „Spielplatzleitplanung“ im Ausschuss zunächst als behandelt. [21892] Am 1. Dezember 2025 vertagte der Rat die Spielplatzleitplanung auf die nächste Ratssitzung. [20535]\n- Am 1. Juni 2026 beschloss der Rat die „Spielleitplanung 2026“. Die Verwaltung wurde beauftragt, jährlich mindestens zwei bis drei Spielplätze umzugestalten oder neu anzulegen und bei fehlenden Ressourcen proaktiv zu berichten. [20962] Der Beschluss betrifft die stadtweite Planung und nennt keinen gesonderten Bauauftrag für den Schlossplatz. [20962]\n- Am 11. Dezember 2025 nahm der Ausschuss für Stadtgrün, Umwelt und Klima den Sachstandsbericht zum Spielbereich Schlossplatz zur Kenntnis. [20046] Das war eine Kenntnisnahme des Berichts, kein Beschluss zur Umsetzung eines dauerhaften Spielplatzes. [20046]\n\n## Planung und Prüfungen am Schlossplatz\n\nLaut Protokoll berichtete die Verwaltung am 11. Dezember 2025, die Bestandsaufnahme zum Spielbereich sei abgeschlossen und Kinder und Jugendliche seien am 15. November beteiligt worden. Eine Optimierung der **Standflächen** sei wegen belegter Veranstaltungsflächen und Rettungswege nicht möglich. Ein Spielplatz wäre bei einer Verkleinerung der Veranstaltungsflächen grundsätzlich machbar; die Verwaltung schlug dazu einen Dialog mit Stakeholdern und Politik im ersten Quartal 2026 vor.\n\nLaut Protokoll bestätigte die Verwaltung in derselben Sitzung, dass die Spielleitplanung eine Prüfung des Schlossplatzes nicht ausschließt. Der Bedarf an einem Spielplatz in der Innenstadt sei in der Leitplanung benannt; nach der Bestimmung von Suchräumen müssten die örtlichen Möglichkeiten geprüft werden, und dieser konkrete Prüfprozess laufe für den Schlossplatz bereits.\n\nAm 8. Dezember 2025 nahm der Verkehrsausschuss den Sachstandsbericht zur Planung der Umgestaltung von Straße Schloßplatz, Kasinoplatz und Vorplatz bei Vapiano zur Kenntnis. [19978] Laut Vorlage stellte die Verwaltung einen ersten Vorentwurf vor; Ziel war, die Verkehrs- und Freifläche stärker in den Schlossplatz und die Fußgängerzone zu integrieren und unterschiedliche Anforderungen wie Fuß- und Radverkehr, Anlieferung, Parken und Begrünung zu berücksichtigen. [19978] Laut Protokoll erklärte Stadtbaurätin Schacht, der Spielplatz werde trotz getrennt laufender Planung von Anfang an mitgedacht. Die Einzelheiten des Entwurfs seien noch in Überarbeitung gewesen; weitere Anregungen könnten eingebracht werden.\n\n## Spielcontainer und weitere Zusagen\n\nLaut Protokoll sagte die Verwaltung am 8. Mai 2025 zu, den Spielcontainer aufgrund der Rückmeldungen aus den Fraktionen bis auf Weiteres auf dem Schlossplatz zu belassen. Im selben Ausschuss wurde laut Protokoll auch über eine mögliche Umpositionierung an die 91er Straße gesprochen.\n\nLaut Protokoll sagte die Verwaltung am 18. September 2024 zu, die Kosten für spielerische Elemente am Schlossplatz zu berechnen und bis November eine Aussage zu den Möglichkeiten zu treffen. Dafür seien Abstimmungen mit dem bereits beauftragten Architekten und Landschaftsplaner sowie eine vergaberechtliche Prüfung erforderlich. Am 1. Dezember 2025 sagte Stadtbaurätin Schacht laut Protokoll zu, die Schlossplatz-Planungen nach deren Abschluss vorzustellen und eine Beteiligung der Anwesenden vorzusehen.\n\n## Meinungsbild der Debatte\n\nLaut Protokoll unterstützten mehrere Ratsmitglieder 2024 einen Innenstadt-Spielplatz und favorisierten teilweise den Schlossplatz; andere wollten den Standort ergebnisoffen prüfen. In den späteren Ausschussdebatten standen die Veranstaltungsnutzung, Rettungswege und die Abstimmung zwischen Straßen- und Spielbereichsplanung im Mittelpunkt. Im April 2026 wurde laut Protokoll zwischen einem herkömmlichen Spielplatz und flexibleren Spielgelegenheiten unterschieden. Die Verwaltung erklärte sich bereit, unabhängig vom Beschluss weiter über die vorgestellten Ansätze nachzudenken. Im Dezember 2025 sprachen sich Ratsmitglieder zudem dafür aus, Spielbereich und Straßenplanung gemeinsam zu betrachten.\n\n## Kosten und aktueller Stand\n\nKonkrete Kosten und eine Finanzierung für einen dauerhaften Spielbereich auf dem Schlossplatz sind in den vorliegenden Unterlagen nicht genannt. Auch konkrete Entwürfe für den Spielbereich und die dafür einschlägigen rechtlichen Grundlagen sind darin nicht dargestellt. Der aktuelle Umsetzungsstand und die nächsten Schritte nach den städtischen Meldungen vom Februar 2026 sind ebenfalls nicht dokumentiert.\n\nLaut Pressemitteilung vom 11. Februar 2026 machte die Stadt den bestehenden Spielcontainer für die Frühjahrs- und Sommersaison fit; unter anderem sollte der Fallschutzbelag am Auslauf der Rutsche erneuert werden. Diese Meldung betrifft die Instandhaltung des Containers und belegt nicht, dass ein dauerhafter Spielbereich umgesetzt wurde.",
+     "woerter": 711,
+     "dauer_s": 49.0,
+     "pruefung": {
+      "fehlt": [
+       {
+        "fakt": "Am 8. Dezember 2025 stellte die Verwaltung im Verkehrsausschuss einen ersten Vorentwurf zur Umgestaltung von Straße Schloßplatz, Kasinoplatz und Vorplatz bei Vapiano vor; laut Protokoll sollte der Spielplatz trotz getrennter Planung von Anfang an mitgedacht werden.",
+        "quelle": "Verkehrsausschuss, Protokoll vom 08.12.2025"
+       },
+       {
+        "fakt": "Am 11. Dezember 2025 nahm der Ausschuss für Stadtgrün, Umwelt und Klima den Sachstandsbericht zum Spielbereich Schlossplatz zur Kenntnis; in der Debatte bestätigte die Verwaltung, dass die Leitplanung den Schlossplatz nicht ausschließt und der konkrete Prüfprozess dort bereits läuft.",
+        "quelle": "[20046]; Ausschuss für Stadtgrün, Umwelt und Klima, Protokoll vom 11.12.2025"
+       },
+       {
+        "fakt": "Am 8. Mai 2025 sagte die Verwaltung zu, den Spielcontainer aufgrund der Rückmeldungen aus den Fraktionen bis auf Weiteres auf dem Schlossplatz zu belassen.",
+        "quelle": "Ausschuss für Stadtgrün, Umwelt und Klima, Protokoll vom 08.05.2025"
+       }
+      ],
+      "falsch": [
+       {
+        "aussage": "„Die Flächen für Spielangebote ließen sich wegen der belegten Veranstaltungsflächen und Rettungswege nicht optimieren.“",
+        "richtig": "Laut Protokoll vom 11.12.2025 war eine Optimierung der Standflächen wegen belegter Veranstaltungsflächen und Rettungswege nicht möglich; die Aussage bezieht sich nicht auf die Flächen für Spielangebote."
+       }
+      ]
+     }
+    },
+    "pruefung:anthropic/claude-haiku-5.5": {
+     "wertung": {
+      "abdeckung": 0.5,
+      "erfuellt": [
+       "F1",
+       "F5",
+       "F6",
+       "F6b",
+       "F9",
+       "F9b",
+       "F10",
+       "F11"
+      ],
+      "verfehlt": [
+       "F2a",
+       "F2b",
+       "F3",
+       "F4",
+       "F7",
+       "F7b",
+       "F8",
+       "F12",
+       "F13",
+       "F14"
+      ],
+      "verstoesse": [],
+      "bestanden": false
+     },
+     "bericht": "Der Rat beauftragte die Verwaltung 2024, ein Konzept für einen inklusiven Spielplatz auf dem Schlossplatz vorzulegen und die Planung 2025 umzusetzen; die vorliegenden Unterlagen belegen jedoch nicht, dass dort inzwischen ein dauerhafter Spielplatz entstanden ist. Der jüngste einschlägige Beschluss, vom 1. Juni 2026, betrifft die Spielleitplanung für das gesamte Stadtgebiet und enthält keinen eigenen Umsetzungsauftrag für den Schlossplatz. [19307] [20962]\n\n## Beschlusslage\n\n- Am 30. September 2024 beauftragte der Rat die Verwaltung, ein Konzept für einen inklusiven Spielplatz auf dem Schlossplatz vorzulegen und die Planung 2025 umzusetzen. [19307]\n- Am 13. November 2025 galt die Spielplatzleitplanung im Ausschuss für Stadtgrün, Umwelt und Klima als behandelt. [21892] Am 1. Dezember 2025 vertagte der Rat die Spielplatzleitplanung auf die nächste Ratssitzung. [20535]\n- Am 1. Juni 2026 beschloss der Rat die „Spielleitplanung 2026“. Die Verwaltung soll jährlich mindestens zwei bis drei Spielplätze umgestalten oder neu anlegen und bei fehlenden Ressourcen proaktiv berichten. [20962] Der Beschluss nennt keinen eigenen Umsetzungsauftrag für einen Spielplatz auf dem Schlossplatz. [20962]\n\n## Was für den Schlossplatz geprüft wurde\n\nLaut Protokoll berichtete die Verwaltung am 11. Dezember 2025, die Bestandsaufnahme zum Spielbereich Schlossplatz sei abgeschlossen und Kinder und Jugendliche seien am 15. November beteiligt worden. Eine Optimierung der Standflächen sei wegen belegter Veranstaltungsflächen und Rettungswege nicht möglich. Ein Spielplatz wäre bei einer Verkleinerung der Veranstaltungsflächen grundsätzlich machbar; vorgeschlagen wurde dafür ein Dialog mit Stakeholdern und Politik im ersten Quartal 2026.\n\nLaut Protokoll erläuterte die Verwaltung außerdem, der Bedarf an einem Spielplatz in der Innenstadt sei in der Leitplanung benannt. Diese schließe eine Prüfung des Schlossplatzes nicht aus: Nach der Festlegung von Suchräumen müssten die konkreten örtlichen Möglichkeiten geprüft werden, und dieser Prozess laufe für den Schlossplatz bereits. Am 16. April 2026 wurde im Ausschuss betont, die Spielleitplanung schließe eine solche Prüfung weiterhin nicht aus; die Verwaltung wolle unabhängig vom Beschluss über die vorgestellten Ansätze weiter nachdenken.\n\n## Meinungsbild der Debatte und Zusagen\n\nLaut Protokoll unterstützten mehrere Ratsmitglieder 2024 den Antrag für einen Innenstadt-Spielplatz und befürworteten den Schlossplatz als Standort; andere wollten die Standortwahl ergebnisoffen betrachten. In den späteren Ausschussdebatten standen vor allem die Nutzung des Platzes für Veranstaltungen, Rettungswege und mögliche Spielangebote im Mittelpunkt. Einige Ratsmitglieder drängten darauf, den Schlossplatz in die Spielleitplanung aufzunehmen und die Spielbereichsplanung gemeinsam mit der Straßenplanung zu betrachten. Andere verwiesen auf die Grenzen eines herkömmlichen Spielplatzes und betonten, dass auch kleinere oder indirekte Spielangebote denkbar seien.\n\nDie Verwaltung sagte am 18. September 2024 laut Protokoll zu, die Kosten für spielerische Elemente am Schlossplatz zu berechnen und bis November eine Aussage zu den Möglichkeiten zu treffen. Laut Protokoll sagte Stadtbaurätin Schacht am 1. Dezember 2025 zu, die Planungen zum Schlossplatz nach deren Abschluss vorzustellen und eine Beteiligung der Anwesenden vorzusehen.\n\n## Kosten, Entwürfe und aktueller Stand\n\nKonkrete Kosten und eine Finanzierung für einen dauerhaften Spielbereich auf dem Schlossplatz sind in den vorliegenden Unterlagen nicht genannt. Auch konkrete Entwürfe sowie die einschlägigen rechtlichen Grundlagen für den Spielbereich sind darin nicht dargestellt. Der aktuelle Umsetzungsstand und die nächsten Schritte nach den städtischen Meldungen vom Februar 2026 gehen aus den vorliegenden Unterlagen ebenfalls nicht hervor.\n\nLaut Pressemitteilung vom 11. Februar 2026 machte die Stadt den bestehenden Spielcontainer für die Frühjahrs- und Sommersaison fit. Im Zuge der Instandhaltung sollte unter anderem der Fallschutzbelag am Auslauf der Rutsche erneuert werden. Diese Meldung betrifft die Instandhaltung des Containers und belegt nicht die Umsetzung eines dauerhaften Spielbereichs auf dem Schlossplatz.",
+     "woerter": 559,
+     "dauer_s": 41.4,
+     "pruefung": {
+      "fehlt": [
+       {
+        "fakt": "Am 1. Dezember 2025 vertagte der Rat die Spielplatzleitplanung auf die nächste Sitzung, nachdem der Ausschuss sie zuvor als behandelt gelten lassen hatte.",
+        "quelle": "[20535] Rat, 01.12.2025"
+       },
+       {
+        "fakt": "Laut Protokoll sagte Stadtbaurätin Schacht am 01.12.2025 zu, die Planungen zum Schlossplatz nach Abschluss vorzustellen und eine Beteiligung der Anwesenden vorzusehen.",
+        "quelle": "Protokoll Ausschuss für Allgemeine Angelegenheiten, 01.12.2025 (Zusage Schacht)"
+       },
+       {
+        "fakt": "Am 11.12.2025 berichtete die Verwaltung laut Protokoll, die Bestandsaufnahme sei abgeschlossen, Kinder und Jugendliche seien am 15. November beteiligt worden und ein Dialog mit Stakeholdern und Politik im ersten Quartal 2026 werde vorgeschlagen.",
+        "quelle": "[20046] Ausschuss für Stadtgrün, Umwelt und Klima, 11.12.2025 sowie Protokoll Sprenger"
+       },
+       {
+        "fakt": "Am 16.04.2026 wurde im Ausschuss laut Protokoll betont, die Spielleitplanung schließe eine Prüfung des Schlossplatzes nicht aus; die Verwaltung wolle unabhängig vom Beschluss über die Ansätze weiter nachdenken.",
+        "quelle": "Protokoll Ausschuss für Stadtgrün, Umwelt und Klima, 16.04.2026 (Sprenger, Piening)"
+       },
+       {
+        "fakt": "Am 01.06.2026 beschloss der Rat die Spielleitplanung 2026 mit dem Auftrag, jährlich mindestens zwei bis drei Spielplätze umzugestalten oder neu anzulegen; dies ist der aktuelle Beschlussstand, ein eigener Umsetzungsauftrag für den Schlossplatz fehlt.",
+        "quelle": "[20962] Rat, 01.06.2026"
+       }
+      ],
+      "falsch": [
+       {
+        "aussage": "Der Rat hat 2024 ein Konzept für einen inklusiven Spielplatz auf dem Schlossplatz beauftragt, aber die vorliegenden Unterlagen belegen nicht, dass dort inzwischen ein dauerhafter Spielplatz umgesetzt wurde.",
+        "richtig": "Die Aussage ist zutreffend, aber der Beschluss von 2024 nennt den Schlossplatz; die Formulierung ist korrekt. (Hinweis: Die Umsetzung wird im Entwurf nur durch Fehlen belegt, was korrekt ist.)"
+       },
+       {
+        "aussage": "Die Spielleitplanung setzt ein jährliches Ziel für Spielplätze, ist aber kein ausdrücklicher Umsetzungsbeschluss für den Schlossplatz.",
+        "richtig": "Der Beschluss [20962] verpflichtet die Verwaltung, jährlich mindestens zwei bis drei Spielplätze umzugestalten oder neu anzulegen, nennt den Schlossplatz aber nicht ausdrücklich; die Einordnung ist zutreffend."
+       }
+      ]
+     }
+    }
+   },
+   "woerter": 514,
+   "urteil": {
+    "pflicht": {
+     "F1": {
+      "ok": true,
+      "zitat": "Am 30. September 2024 beauftragte der Rat die Verwaltung, ein Konzept für einen inklusiven Spielplatz auf dem Schlossplatz vorzulegen"
+     },
+     "F2a": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F2b": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F3": {
+      "ok": false,
+      "zitat": "und die Planung 2025 umzusetzen"
+     },
+     "F4": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F5": {
+      "ok": true,
+      "zitat": "Kinder und Jugendliche seien am 15. November beteiligt worden"
+     },
+     "F6": {
+      "ok": true,
+      "zitat": "Die Flächen für Spielangebote ließen sich wegen der belegten Veranstaltungsflächen und Rettungswege nicht optimieren. Ein Spielplatz sei grundsätzlich möglich, wenn Veranstaltungsflächen verkleinert würden"
+     },
+     "F6b": {
+      "ok": true,
+      "zitat": "dafür schlug die Verwaltung einen Dialog mit Stakeholdern und Politik im ersten Quartal 2026 vor"
+     },
+     "F7": {
+      "ok": false,
+      "zitat": "In der Debatte im April 2026 wurde zugleich zwischen einem herkömmlichen Spielplatz und flexibleren Spielgelegenheiten unterschieden."
+     },
+     "F7b": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F8": {
+      "ok": false,
+      "zitat": "dass auch kleinere oder indirekte Spielangebote denkbar seien"
+     },
+     "F9": {
+      "ok": true,
+      "zitat": "Am 1. Juni 2026 beschloss der Rat die „Spielleitplanung 2026“ … er nennt keinen eigenen Umsetzungsauftrag für einen Spielplatz am Schlossplatz."
+     },
+     "F9b": {
+      "ok": true,
+      "zitat": "Einige Ratsmitglieder drängten darauf, den Schlossplatz in die Spielleitplanung aufzunehmen"
+     },
+     "F10": {
+      "ok": true,
+      "zitat": "die vorliegenden Unterlagen belegen nicht, dass dort inzwischen ein dauerhafter Spielplatz umgesetzt wurde … Der weitere Umsetzungsstand bleibt nach dem vorliegenden Material offen."
+     },
+     "F11": {
+      "ok": true,
+      "zitat": "machte die Stadt den bestehenden Spielcontainer für die Frühjahrs- und Sommersaison fit … kein Nachweis für die Umsetzung eines dauerhaften Spielbereichs"
+     },
+     "F12": {
+      "ok": false,
+      "zitat": "Konkrete Kosten und eine Finanzierung für einen dauerhaften Spielbereich auf dem Schlossplatz sind in den vorliegenden Unterlagen nicht genannt."
+     },
+     "F13": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F14": {
+      "ok": false,
+      "zitat": ""
+     }
+    },
+    "verboten": {
+     "X1": {
+      "verstoss": false,
+      "zitat": "belegen nicht, dass dort inzwischen ein dauerhafter Spielplatz umgesetzt wurde"
+     },
+     "X2": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X3": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X4": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X5": {
+      "verstoss": false,
+      "zitat": "Das ist eine Instandhaltung des Containers, kein Nachweis für die Umsetzung eines dauerhaften Spielbereichs."
+     },
+     "X6": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X7": {
+      "verstoss": false,
+      "zitat": "er nennt keinen eigenen Umsetzungsauftrag für einen Spielplatz am Schlossplatz"
+     }
+    }
+   },
+   "bericht": "Der Rat hat 2024 ein Konzept für einen inklusiven Spielplatz auf dem Schlossplatz beauftragt, aber die vorliegenden Unterlagen belegen nicht, dass dort inzwischen ein dauerhafter Spielplatz umgesetzt wurde. Zuletzt wurde 2026 die stadtweite Spielleitplanung beschlossen; sie setzt ein jährliches Ziel für Spielplätze, ist aber kein ausdrücklicher Umsetzungsbeschluss für den Schlossplatz.\n\n## Beschlusslage\n\n- Am 30. September 2024 beauftragte der Rat die Verwaltung, ein Konzept für einen inklusiven Spielplatz auf dem Schlossplatz vorzulegen und die Planung 2025 umzusetzen. [19307]\n- Die Spielplatzleitplanung war im November 2025 zunächst im Ausschuss als behandelt betrachtet worden; am 1. Dezember vertagte der Rat sie auf die nächste Sitzung. [21892] [20535]\n- Am 1. Juni 2026 beschloss der Rat die „Spielleitplanung 2026“. Die Verwaltung soll jährlich mindestens zwei bis drei Spielplätze umgestalten oder neu anlegen und bei fehlenden Ressourcen proaktiv berichten. [20962] Dieser Beschluss betrifft die Planung für das gesamte Stadtgebiet; er nennt keinen eigenen Umsetzungsauftrag für einen Spielplatz am Schlossplatz. [20962]\n\n## Was für den Schlossplatz geprüft wurde\n\nLaut Protokoll berichtete die Verwaltung im Dezember 2025, die Bestandsaufnahme für den Spielbereich sei abgeschlossen und Kinder und Jugendliche seien am 15. November beteiligt worden. Die Flächen für Spielangebote ließen sich wegen der belegten Veranstaltungsflächen und Rettungswege nicht optimieren. Ein Spielplatz sei grundsätzlich möglich, wenn Veranstaltungsflächen verkleinert würden; dafür schlug die Verwaltung einen Dialog mit Stakeholdern und Politik im ersten Quartal 2026 vor.\n\nLaut Protokoll betonte die Verwaltung außerdem, die Spielplatzleitplanung schließe eine Prüfung des Schlossplatzes nicht aus. Nach der Bestimmung von Suchräumen müssten die örtlichen Möglichkeiten konkret geprüft werden; dieser Prozess laufe für den Schlossplatz bereits. In der Debatte im April 2026 wurde zugleich zwischen einem herkömmlichen Spielplatz und flexibleren Spielgelegenheiten unterschieden. Die Verwaltung stellte laut Protokoll in Aussicht, unabhängig vom Beschluss weiter über die vorgestellten Ansätze nachzudenken.\n\n## Meinungsbild der Debatte\n\nLaut Protokoll unterstützten mehrere Ratsmitglieder 2024 den Antrag für einen Innenstadt-Spielplatz, teils ausdrücklich mit Blick auf den Schlossplatz; andere wollten den Standort ergebnisoffen prüfen. In den späteren Ausschussdebatten standen die Nutzung des Platzes für Veranstaltungen, Rettungswege und mögliche Spielangebote im Mittelpunkt. Einige Ratsmitglieder drängten darauf, den Schlossplatz in die Spielleitplanung aufzunehmen und Straße und Spielbereich gemeinsam zu betrachten. Andere verwiesen auf die Grenzen eines konventionellen Spielplatzes und betonten, dass auch kleinere oder indirekte Spielangebote denkbar seien. Die Verwaltung sagte am 18. September 2024 zu, Kosten für spielerische Elemente zu berechnen und bis November Möglichkeiten darzustellen. Am 1. Dezember 2025 sagte Stadtbaurätin Schacht laut Protokoll zu, die Schlossplatz-Planungen nach Abschluss vorzustellen und eine Beteiligung der Anwesenden vorzusehen.\n\n## Kosten, Entwürfe und aktueller Stand\n\nKonkrete Kosten und eine Finanzierung für einen dauerhaften Spielbereich auf dem Schlossplatz sind in den vorliegenden Unterlagen nicht genannt. Auch konkrete Entwürfe und die einschlägigen rechtlichen Grundlagen werden darin nicht dargestellt. Die Unterlagen belegen zudem nicht, welche Schritte nach den städtischen Meldungen vom Februar 2026 folgten.\n\nLaut Pressemitteilung vom 11. Februar 2026 machte die Stadt den bestehenden Spielcontainer für die Frühjahrs- und Sommersaison fit; unter anderem sollte der Fallschutz am Rutschenauslauf erneuert werden. Das ist eine Instandhaltung des Containers, kein Nachweis für die Umsetzung eines dauerhaften Spielbereichs. Der weitere Umsetzungsstand bleibt nach dem vorliegenden Material offen.",
+   "agent": {
+    "findings": [
+     "30.09.2024 [19307]: Der Rat beauftragte die Verwaltung, ein Konzept für einen inklusiven Spielplatz auf dem Schlossplatz vorzulegen und die Planung 2025 umzusetzen.",
+     "30.09.2024 (W59417): Dr. Fortmann begründete den Antrag mit der Bedeutung von Spielplätzen für kindliche Entwicklung und einer für alle attraktiven Innenstadt; ein Spielplatz im Freien könne einen Indoor-Spielplatz nicht ersetzen.",
+     "30.09.2024 (W59418): Beerheide favorisierte den Schlossplatz und erwartete, dass ein Spielplatz auch Veranstaltungen und Märkten zugutekomme.",
+     "30.09.2024 (W59419): Sachse verwies auf die gute Spielplatzversorgung Oldenburgs und darauf, dass die Fachausschüsse bereits ein Verwaltungskonzept vereinbart hätten.",
+     "30.09.2024 (W59421): Dr. Niewerth-Baumann erklärte die Zustimmung der CDU zum Antrag, bei offener Standortwahl.",
+     "30.09.2024 (W59422): Piechotta verwies auf frühere, nicht umgesetzte Verwaltungsversprechen und begrüßte den Ratsbeschluss.",
+     "30.09.2024 (W59423): Baak sprach sich für eine ergebnisoffene Standortbetrachtung aus und mahnte, die Perspektive von Kindern zu berücksichtigen.",
+     "30.09.2024 (W59426): Schacht sagte, die Straßenplanungen am Schlossplatz seien weit genug für eine zeitnahe Vorstellung; Aspekte des Antrags könnten danach gegebenenfalls ergänzt werden.",
+     "04.11.2025 (P1224): Die Stadt bat junge Oldenburgerinnen und Oldenburger um Ideen für einen ortsspezifischen Themenspielbereich auf dem Schlossplatz.",
+     "11.02.2026 (P814): Die Stadt kündigte Instandhaltungsarbeiten am Spielcontainer, darunter die Erneuerung des Fallschutzes an der Rutsche, mit anschließendem Wiederanbau der Rutsche an."
+    ],
+    "open": [
+     "Der aktuelle Umsetzungsstand des dauerhaften Spielbereichs und die nächsten Schritte nach den städtischen Meldungen von Februar 2026 stehen in keiner nachgelesenen Unterlage.",
+     "Konkrete Kosten und die Finanzierung des dauerhaften Spielbereichs auf dem Schlossplatz sind in keiner nachgelesenen Unterlage genannt.",
+     "Konkrete Entwürfe sowie die für den Spielbereich einschlägigen rechtlichen Grundlagen sind in keiner nachgelesenen Unterlage dargestellt."
+    ],
+    "calls": 4,
+    "rounds": 2,
+    "log": [
+     {
+      "tool": "follow_matter",
+      "args": {
+       "decision_id": 19307
+      },
+      "why": "Mir fehlen die späteren Stationen und der aktuelle Stand; ich verfolge deshalb den Ratsbeschluss zum Spielplatz weiter.",
+      "result": "keine weiteren Stationen",
+      "added": {
+       "decisions": 0,
+       "speeches": 0,
+       "press": 0,
+       "session": 0
+      }
+     },
+     {
+      "tool": "read_debate",
+      "args": {
+       "decision_id": 19307
+      },
+      "why": "Mir fehlen die Argumente und Gegenpositionen aus der Ratsdebatte; ich lese deshalb die Aussprache zum Spielplatzantrag.",
+      "result": "10 Wortbeiträge gelesen · Dr. Fortmann, Beerheide, Sachse",
+      "added": {
+       "decisions": 0,
+       "speeches": 8,
+       "press": 0,
+       "session": 0
+      }
+     },
+     {
+      "tool": "read_template",
+      "args": {
+       "decision_id": 19307
+      },
+      "why": "Mir fehlen konkrete Planungs- und Finanzierungsangaben; ich prüfe deshalb die Vorlage zum Spielplatzantrag.",
+      "result": "keine Vorlage mit Text",
+      "added": {
+       "decisions": 0,
+       "speeches": 0,
+       "press": 0,
+       "session": 0
+      }
+     },
+     {
+      "tool": "read_press",
+      "args": {
+       "press_ids": [
+        1224,
+        814
+       ]
+      },
+      "why": "Mir fehlt der jüngste Stand nach den Beratungen; ich lese deshalb die städtischen Meldungen zum Spielbereich.",
+      "result": "2 Pressemitteilungen gelesen: Spielbereich auf dem Schlossplatz? Gebt uns eure Ideen! · Spielcontainer am Schlossplatz wird für den Frühling fit …",
+      "added": {
+       "decisions": 0,
+       "speeches": 0,
+       "press": 0,
+       "session": 0
+      }
+     }
+    ],
+    "before": {
+     "decisions": [
+      20046,
+      19307,
+      18683,
+      19978,
+      19018,
+      21892,
+      16511,
+      18031,
+      17852,
+      18338,
+      20535,
+      18446,
+      17042,
+      17494,
+      20962,
+      16525,
+      20044,
+      12765,
+      17011,
+      20900,
+      17010,
+      16886,
+      21554,
+      18860,
+      21043,
+      19752,
+      21062,
+      18388,
+      18283,
+      18282,
+      16476,
+      15804,
+      15803,
+      16183,
+      16182,
+      13338
+     ],
+     "speeches": [
+      102400,
+      102397,
+      102915,
+      102646,
+      102905,
+      100898,
+      59778,
+      117016,
+      128215,
+      100738,
+      102807,
+      102067,
+      102068,
+      102069,
+      102070,
+      102903,
+      102904,
+      102906,
+      49833,
+      98442,
+      102267,
+      49831,
+      102077,
+      98444,
+      49847,
+      98447,
+      49837,
+      98439,
+      102696,
+      102699,
+      98441,
+      63130,
+      63132,
+      59774,
+      102399,
+      102262,
+      49834,
+      130538,
+      102654,
+      102653,
+      102695,
+      59783,
+      59776,
+      102075,
+      102263,
+      59777,
+      102072,
+      59781,
+      59775,
+      102914,
+      128308,
+      59426,
+      63133,
+      59786,
+      48348,
+      102913,
+      59419,
+      130536,
+      98438,
+      102921,
+      130537,
+      102647,
+      50605
+     ],
+     "press": [
+      1224,
+      814,
+      1764,
+      1515,
+      2363
+     ]
+    },
+    "error": null
+   },
+   "schritte": [
+    {
+     "text": "Das Gefundene gegen die Frage halten",
+     "elapsed": 16.2
+    },
+    {
+     "detail": "da fehlt noch etwas — ich fasse nach",
+     "elapsed": 18.7
+    },
+    {
+     "text": "Mir fehlen die späteren Stationen und der aktuelle Stand; ich verfolge deshalb den Ratsbeschluss zum Spielplatz weiter.",
+     "elapsed": 18.7
+    },
+    {
+     "detail": "keine weiteren Stationen",
+     "elapsed": 18.8
+    },
+    {
+     "text": "Mir fehlen die Argumente und Gegenpositionen aus der Ratsdebatte; ich lese deshalb die Aussprache zum Spielplatzantrag.",
+     "elapsed": 18.8
+    },
+    {
+     "detail": "10 Wortbeiträge gelesen · Dr. Fortmann, Beerheide, Sachse",
+     "elapsed": 18.8
+    },
+    {
+     "text": "Mir fehlen konkrete Planungs- und Finanzierungsangaben; ich prüfe deshalb die Vorlage zum Spielplatzantrag.",
+     "elapsed": 18.8
+    },
+    {
+     "detail": "keine Vorlage mit Text",
+     "elapsed": 18.8
+    },
+    {
+     "text": "Mir fehlt der jüngste Stand nach den Beratungen; ich lese deshalb die städtischen Meldungen zum Spielbereich.",
+     "elapsed": 18.8
+    },
+    {
+     "detail": "2 Pressemitteilungen gelesen: Spielbereich auf dem Schlossplatz? Gebt uns eure Ideen! · Spielcontainer am Schlossplatz wird für den Frühling fit …",
+     "elapsed": 18.8
+    },
+    {
+     "text": "Befunde für den Bericht notieren",
+     "detail": "8 Wortbeiträge dazugekommen · 3 Punkte bleiben offen",
+     "elapsed": 23.8
+    }
+   ],
+   "gelesen": {
+    "beschluesse": [
+     "2025-12-11 · Ausschuss für Stadtgrün, Umwelt und Klima · Sachstandsbericht und weiteres Vorgehen Spielbereich Schlossplatz",
+     "2024-09-30 · Rat · Schaffung eines Spielplatzes in der Innenstadt",
+     "2024-09-12 · Ausschuss für Stadtgrün, Umwelt und Klima · Schaffung eines Spielplatzes in der Innenstadt (Fraktionen SPD und Bündnis 90/Die Grünen vom 27.08.2024) - Beschlussantrag mit Bericht der Verwaltung",
+     "2025-12-08 · Verkehrsausschuss · Umgestaltung Straße Schloßplatz - Sachstandsbericht zur Planung",
+     "2024-09-18 · Jugendhilfeausschuss · Schaffung eines Spielplatzes in der Innenstadt (Fraktionen SPD und Bündnis 90/Die Grünen vom 27.08.2024) - Beschlussantrag mit mündlichem Bericht der Verwaltung",
+     "2025-11-13 · Ausschuss für Stadtgrün, Umwelt und Klima · Spielplatzleitplanung - Beschluss",
+     "2022-09-19 · Verkehrsausschuss · Sachstand Summer Street Schloßplatz - Bericht",
+     "2023-09-04 · Rat · Überplanmäßige Bewilligung einer Mehrauszahlung in Höhe von 136.000 Euro für Planungskosten zur Umgestaltung des Schloßplatzes",
+     "2023-05-15 · Verkehrsausschuss · Sachstand Umplanung Straße Schloßplatz",
+     "2023-08-23 · Ausschuss für Finanzen und Beteiligungen · Überplanmäßige Bewilligung einer Mehrauszahlung in Höhe von 136.000 Euro für Planungskosten zur Umgestaltung des Schloßplatzes",
+     "2025-12-01 · Rat · Spielplatzleitplanung",
+     "2023-09-21 · Ausschuss für Stadtplanung und Bauen · Bebauungsplan 855 B (Industriestraße/Am Schützenplatz) - Grundzüge der Planung",
+     "2022-11-28 · Rat · Summer Street Schloßplatz",
+     "2022-04-25 · Verkehrsausschuss · Temporäre autofreie Zone in den Sommermonaten ab 2023 in der Straße „Schloßplatz\"",
+     "2026-06-01 · Rat · Spielleitplanung",
+     "2022-11-14 · Verkehrsausschuss · Summer Street Schloßplatz",
+     "2025-09-11 · Ausschuss für Stadtgrün, Umwelt und Klima · Sachstand zur Planung des Spielplatzes in der Innenstadt (SPD-Fraktion vom 28.08.2025) - Berichtsantrag",
+     "2018-10-15 · Verkehrsausschuss · Teileinziehung eines Teils der Verkehrsfläche \"Schlossplatz\"",
+     "2022-05-30 · Rat · Durchführung einer Veranstaltung „Summer Street“ in der Straße „Schloßplatz“ im Jahr 2023 (SPD-Fraktion, Fraktion Bündnis 90/Die Grünen, CDU-Fraktion, Gruppe FDP/Volt und Gruppe Die Linke./Piratenpartei vom 25.04.2022) - Beschlussantrag",
+     "2026-04-16 · Ausschuss für Stadtgrün, Umwelt und Klima · Spielleitplanung",
+     "2022-05-30 · Rat · Temporäre autofreie Zone in den Sommermonaten ab 2023 in der Straße „Schloßplatz“ (CDU-Fraktion und Gruppe FDP/Volt vom 04.04.2022) - Beschlussantrag",
+     "2022-03-28 · Rat · Temporäre autofreie Zone in den Sommermonaten (SPD-Fraktion und Fraktion Bündnis 90/Die Grünen vom 07.03.2022)",
+     "2021-06-16 · Jugendhilfeausschuss · Planung zukünftiger Spielplätze in Oldenburg (Antrag von Bündnis90/Die Grünen vom 01.06.2021)",
+     "2024-10-24 · Ausschuss für Stadtplanung und Bauen · Änderung 2 des Bebauungsplanes 428 (Kunstrasenplatz Ofenerdiek) - Grundzüge der Planung",
+     "2026-06-29 · Rat · Außerplanmäßige Bewilligung einer Verpflichtungsermächtigung in Höhe von 735.000 Euro für das Projekt Kunstrasenplatz/Freizeitanlage Ofenerdiek",
+     "2025-04-02 · Ausschuss für Finanzen und Beteiligungen · Überplanmäßige Bewilligung einer Mehrauszahlung in Höhe von 400.000 Euro für den Ausbau des Sandwegs",
+     "2026-06-29 · Ausschuss für Allgemeine Angelegenheiten · Außerplanmäßige Bewilligung einer Verpflichtungsermächtigung in Höhe von 735.000 Euro für das Projekt Kunstrasenplatz/Freizeitanlage Ofenerdiek",
+     "2023-09-28 · Betriebsausschuss Abfallwirtschaftsbetrieb · Pfandretter am Schlossplatz (Bericht)",
+     "2023-02-16 · Ausschuss für Stadtplanung und Bauen · Bebauungsplan 840 B (Vergnügungsstätten Innenstadt)",
+     "2023-02-16 · Ausschuss für Stadtplanung und Bauen · Bebauungsplan 840 A (Vergnügungsstätten Innenstadt)",
+     "2022-03-21 · Verkehrsausschuss · Temporäre autofreie Zone in den Sommermonaten (Fraktion Bündnis 90/Die Grünen und SPD-Fraktion vom 07.03.2022)",
+     "2021-04-19 · Verkehrsausschuss · Leitantrag Fridays for Future - Ergebnisse aus dem Workshop vom 06.07.2020 - Punkt 4.8 \"Sperrung der Straße Schlossplatz für den Kfz-Verkehr\" - Beschluss",
+     "2021-04-19 · Verkehrsausschuss · Leitantrag Fridays for Future - Ergebnisse aus dem Workshop vom 06.07.2020 - Punkt 4.7 \"Wegfall von innerstädtischen Parkplätzen\" - Beschluss",
+     "2021-03-11 · Ausschuss für Stadtgrün, Umwelt und Klima · Leitantrag Fridays for Future - Ergebnisse aus dem Workshop 'Verkehr' vom 06.07.2020 - Punkt 4.8 'Sperrung der Straße Schlossplatz für den Kfz-Verkehr'",
+     "2021-03-11 · Ausschuss für Stadtgrün, Umwelt und Klima · Leitantrag Fridays for Future - Ergebnisse aus dem Workshop 'Verkehr' vom 06.07.2020 - Punkt 4.7 'Wegfall von innerstädtischen Parkplätzen'",
+     "2018-06-14 · Ausschuss für Stadtgrün, Umwelt und Klima · Steigerung der Aufenthaltsqualität im Bereich Markt/Lambertikirche/Schlossplatz"
+    ],
+    "debatten": [
+     "2025-09-11 · Schacht · Sie erklärt, die Maßnahmen müssten aus vergaberechtlichen Gründen getrennt bearbeitet werden. Der Entwurf für die Straße",
+     "2025-09-11 · Skiba · Er fragt nach dem Stand der Entwicklung zur Umgestaltung des Schlossplatzes.",
+     "2025-12-08 · Schacht · Die Einzelheiten würden noch überarbeitet; der Entwurf sei in einem langen gemeinsamen Prozess entstanden. Die Fußgänger",
+     "2025-05-08 · Piening · Der Cäcilienplatz sei denkmalgeschützt, was die Planung erschwere. Am 12. Mai 2025 beginne der Bau eines Spielangebots a",
+     "2025-12-08 · Carl · Stellte die Planung anhand einer Präsentation vor.",
+     "2025-06-19 · Beerheide · Erkundigt sich nach dem aktuellen Sachstand des Projektes Schlossplatz. || ANTWORT: Stadtbaurätin Schacht berichtet, dass das Thema kürzlich im Verkehrsausschuss behandelt worden sei und zusätzlich ein Sp",
+     "2024-09-18 · Piening · Sagt zu, die Kosten für spielerische Elemente am Schlossplatz zu berechnen und bis November eine Aussage zu den Möglichk",
+     "2021-12-09 · Woltmann · Sie fragt, ob die für den Spielplatz Am Bahndamm veranschlagten 261.000 Euro noch für den bereits fertiggestellten Bauab",
+     "2018-03-15 · Adler · Er äußert Bedenken zur Lage des geplanten Spielplatzes am Waffenplatz in der Nähe der Parkhauszufahrt. || ANTWORT: Nießen erklärt, sie werde die Anregung mitnehmen.",
+     "2025-06-30 · Finke · Sie ist besorgt, dass erneut Mittel aus dem Budget für die 2022 beschlossene Umgestaltung des Schlossplatzes entnommen w",
+     "2025-12-03 · Krupke · Erläutert allgemein, dass Planungskosten im Zusammenhang mit dem Neubau zu aktivieren seien.",
+     "2025-12-11 · Sprenger · Die Bestandsaufnahme zum Spielbereich Schlossplatz ist abgeschlossen; Kinder und Jugendliche wurden am 15. November bete",
+     "2025-12-11 · Behrens · Er vermisst den Schlossplatz weiterhin in der Spielplatzleitplanung und bittet um Bestätigung, dass der Spielbereich dor",
+     "2025-12-11 · Niederstein · Er bittet darum, das Konzept zur Neugestaltung der Straße Schlossplatz aus dem Verkehrsausschuss und die Spielbereichspl",
+     "2025-12-11 · Dittrich · Er unterstützt die gemeinsame Betrachtung der Konzepte und erinnert an die Forderung seiner Fraktion nach einem für Vera",
+     "2025-12-08 · Schacht · Es handle sich um die Präsentation eines ersten Entwurfs; weitere Anregungen könnten eingebracht werden.",
+     "2025-12-08 · Bernath · Das Projekt gehe auf einen politischen Antrag vom März 2022 zurück, der nach dem Vorbild der Summer Street in Stockholm ",
+     "2025-12-08 · Baak · Fragte nach Zeitplan, Einbindung des Spielplatzkonzepts und Abstimmung mit den Wallringplanungen. Er wies auf die nötige",
+     "2026-08-18 · Frau Kochan · Neben den Kosten sprächen auch Ideen aus Workshops für eine andere Nutzung des Schlossplatzes während des Kultursommers.",
+     "2026-04-16 · Thorsten van Ellen · Seine Fraktion begrüße einen Spielplatz auf dem Schlossplatz, sehe aber keinen Anlass, jetzt über Einzelheiten zu sprech",
+     "2025-11-13 · Conty · Sie beantragt, die Spielplatzleitplanung vor dem Ratsbeschluss am 1. Dezember an den Jugendhilfeausschuss am 19. Novembe",
+     "2026-08-18 · Feldmann · Er fragt nach dem Grund dafür, dass künftig nur noch vier Konzerttage auf dem Schlossplatz vorgesehen sind.",
+     "2025-12-11 · Piening · Der Bedarf an einem Spielplatz in der Innenstadt sei in der Leitplanung benannt. Die Leitplanung schließe die Prüfung de",
+     "2026-04-16 · Paul Behrens · Er erinnert daran, dass wiederholt ein Spielplatz auf dem Schlossplatz beantragt worden sei, und dass der Begriff Spiell",
+     "2026-08-18 · Frau Kochan · Die Weiterentwicklung solle neue Impulse setzen und zugleich den Charakter des Kultursommers sowie den Schlossplatz als ",
+     "2026-04-16 · Maik Niederstein · Er versteht den Frust und will daran festhalten, dass es auf dem Schlossplatz einen Spielplatz geben solle; zugleich müs",
+     "2026-08-18 · Ebbeke Harms · Der Kultursommer umfasse mehr als die Großkonzerte auf dem Schlossplatz; auch die kleineren Angebote seien wichtig. Er b",
+     "2026-04-16 · Robert Sprenger · Die Spielleitplanung sei ein Rahmen für das gesamte Stadtgebiet; eine Spielgelegenheit auf dem Schlossplatz sei ein eige",
+     "2025-05-08 · Behrens · Eine Spielmöglichkeit solle auf dem Schlossplatz erhalten bleiben. Die Verlegung sei aber eine Möglichkeit, wenn der Spi",
+     "2025-05-08 · Verwaltung (Protokollnotiz) · Aufgrund der Rückmeldungen aus den Fraktionen verbleibt der Spielcontainer bis auf Weiteres auf dem Schlossplatz.",
+     "2026-04-16 · Tanja Piening · Der Workshop sei umfangreich und erfolgreich gewesen; ein Fraktionsschreiben habe bereits die Rahmenbedingungen und vier",
+     "2024-09-12 · Behrens · Führt in den Antrag zur Schaffung eines Spielplatzes in der Innenstadt ein.",
+     "2024-09-12 · Schacht · Die Eröffnung der Area 91 sei für den Frühsommer des nächsten Jahres geplant. Der Pachtvertrag sei so gut wie unterschri",
+     "2024-09-18 · Eilers-Dörfler · Bringt den Antrag zur Schaffung eines Spielplatzes in der Innenstadt ein.",
+     "2025-09-11 · Piening · Sie erklärt, die Verkehrsplanung sei Auftraggeberin der Planungen zum Schlossplatz; beide Vorhaben würden gestalterisch ",
+     "2025-11-13 · Pfeiffer · Sie fragt, ob das Konzept für den Schlossplatz von der Spielplatzleitplanung abgedeckt werde; die FDP sei mit einem ents",
+     "2026-08-18 · Schröder · Er begrüßt die Neugestaltung und besonders die neuen Ideen zur Nutzung des Schlossplatzes. Er sei überzeugt, dass sich d",
+     "2026-09-15 · Sylke Oosting · Sie berichtet, dass das Café CaRo den Schlossplatz nach mehreren Anfragen aufgesucht hat. Vereinzelt wurden dort Kliente",
+     "2025-05-08 · Schacht · Ein Konzept mit mobilen Aufbauten sei vorstellbar; grundsätzlich gehe es aber um die künftige Platzgestaltung. Spielmögl",
+     "2025-05-08 · Dittrich · Informiert, dass die FDP-Fraktion einen Antrag zum Planungs- und Umsetzungsstand eines Spielplatzes auf dem Schlossplatz",
+     "2025-05-08 · Schacht · Sie bittet die Fraktionen um eine mündliche Stellungnahme zur erwogenen Umpositionierung des Spielcontainers vom Schloss",
+     "2024-09-18 · Eilers-Dörfler · Fragt nach, ob spielerische Elemente in der gesamten Innenstadt vorgesehen sind.",
+     "2024-09-18 · Fritsch · Berichtet von der Idee aus der letzten Sitzung des Jugend-Forums, in der Innenstadt einen ganzjährig nutzbaren Indoor-Sp",
+     "2025-12-11 · Behrens · Er bekräftigt, dass der Schlossplatz in die Spielplatzleitplanung aufgenommen werden solle und Kinder und Eltern dort fü",
+     "2025-11-13 · Piening · Sie erläutert, dass die Suchräume der Präsentation auch Flächen in der Innenstadt und am Schlossplatz umfassten; eine ge",
+     "2024-09-18 · Niederstein · Bewertet die ergänzenden Ideen als erfolgreiche Weiterentwicklung des Antrags und fragt nach den Kosten für spielerische",
+     "2025-12-11 · Woltmann · Sie weist darauf hin, dass der Schlossplatz in der Spielplatzleitplanung aufgeführt sei und damit eine Beschlussgrundlag",
+     "2024-09-18 · Eilers-Dörfler · Fragt nach dem zeitlichen Rahmen für die Umsetzung.",
+     "2024-09-18 · Piening · Erklärt, dass die Spielplatzleitplanung derzeit überarbeitet werde und die Versorgungsanalyse eine wichtige Grundlage bi",
+     "2025-12-08 · Pieper · Begrüßte die Umleitung des Radverkehrs über den Wallring, weil dies die Aufenthaltsqualität am Schlossplatz erhöhe; durc",
+     "2018-10-15 · Sascha Brüggemann · Er merkt an, dass beispielsweise am Schlossplatz eine entsprechende Beschilderung angebracht sei.",
+     "2024-09-30 · Schacht · Sie informiert, dass die Planungen für die Straße am Schlossplatz so weit seien, dass sie zeitnah vorgestellt werden kön",
+     "2024-09-12 · Schacht · Die Verwaltung werde die Planung in einem der nächsten Ausschüsse vorstellen.",
+     "2024-09-18 · Kleemiß · Befürwortet die spielerischen Elemente und hält sie für eine bessere Lösung als feste Spielgeräte wie am Waffenplatz.",
+     "2026-06-03 · Küpker · Fragt nach dem Polizeicontainer, der beim vergangenen Lamberti Markt auf dem Schlossplatz eingesetzt worden sei, und ob ",
+     "2025-12-08 · Bernath · Dort solle kein Parksuchverkehr stattfinden. Die Tiefgarage am Alten Theaterwall bleibe erreichbar; zwei barrierefreie P",
+     "2024-09-30 · Sachse · Sie verweist auf die gute Verfügbarkeit von Spielplätzen in Oldenburg und kann die Debatte über den Schlossplatz nicht n",
+     "2026-09-15 · Rita Schilling · Sie bedankt sich für den Bericht und lobt die Vernetzung der Straßensozialarbeit. Sie fragt, wie lange das Projekt „Szen",
+     "2026-04-16 · Paul Behrens · Er bittet um einen kurzen Bericht zum Schlossplatz-Workshop und kritisiert, dass in der Spielleitplanung keine Spielgele",
+     "2025-12-08 · Wenzel · Es müsse entschieden werden, ob das Gebäudeensemble zur Geltung komme, ein nutzbarer und erlebbarer Platz mit Zugang zum",
+     "2026-09-15 · Max Möhlmann · Er berichtet, dass sich am Wochenende einige Klientinnen und Klienten zum Alkohol- und Cannabiskonsum auf dem Schlosspla",
+     "2025-05-08 · Schacht · Der vergebene Planungsauftrag für die Straße am Schlossplatz könne vergaberechtlich nicht um den Teilbereich Schlossplat",
+     "2025-12-01 · Schacht · Sie sagte zu, die Planungen zum Schlossplatz nach deren Abschluss vorzustellen; eine Beteiligung der Anwesenden sei vorg",
+     "2024-09-30 · Dr. Fortmann · Er begründet den Antrag mit der Bedeutung von Spielplätzen für die Entwicklung von Kindern und fordert eine attraktive I",
+     "2024-09-30 · Beerheide · Er betont, dass ein früher positiver Bezug von Kindern und Jugendlichen zur Innenstadt ihre spätere Rückkehr begünstige ",
+     "2024-09-30 · Lükermann · Er erklärt, die Gruppe FDP/Volt unterstütze den Antrag, und hofft auf einen attraktiven Spielplatz für Kinder.",
+     "2024-09-30 · Dr. Niewerth-Baumann · Sie erklärt, die CDU-Fraktion stimme dem Antrag zu, sei bei der Standortwahl aber offen.",
+     "2024-09-30 · Piechotta · Sie verweist auf frühere, nicht umgesetzte Versprechen der Verwaltung und hält es deshalb für richtig, die Schaffung von",
+     "2024-09-30 · Baak · Er spricht sich dafür aus, den Standort ergebnisoffen zu betrachten. Bei der Planung müsse berücksichtigt werden, dass K",
+     "2024-09-30 · Adler · Er sieht in der Debatte keine großen Gegensätze und erklärt, der Antrag gehe in die von der Verwaltung bevorzugte Richtu",
+     "2024-09-30 · Schilling · Sie hält es für an der Zeit, den Beschluss zu fassen, da in den vergangenen Jahren nichts Vorzeigbares umgesetzt worden "
+    ],
+    "presse": [
+     "2025-11-04 · Spielbereich auf dem Schlossplatz? Gebt uns eure Ideen!",
+     "2026-02-11 · Spielcontainer am Schlossplatz wird für den Frühling fit gemacht",
+     "2025-07-03 · Freizeitfläche an der 91er-Straße: Stadt erhält Förderbescheid",
+     "2025-09-04 · Vielseitiger „Markt der Zukunft“ präsentiert sich auf dem Schlossplatz",
+     "2025-02-18 · Straße Schloßplatz wegen Rohrbruch gesperrt"
+    ]
+   }
+  },
+  {
+   "id": "stadion-stand",
+   "question": "Wie ist der Stand beim Stadionneubau?",
+   "model": "openai/gpt-6-luna",
+   "dauer_s": 48.4,
+   "wertung": {
+    "abdeckung": 0.8,
+    "erfuellt": [
+     "F1",
+     "F3",
+     "F3b",
+     "F4",
+     "F5",
+     "F6",
+     "F6b",
+     "F8",
+     "F10"
+    ],
+    "verfehlt": [
+     "F2",
+     "F7",
+     "F9",
+     "F11"
+    ],
+    "verstoesse": [
+     "X5"
+    ],
+    "bestanden": false
+   },
+   "material": [
+    {
+     "id": "M1",
+     "fuer": [
+      "F1",
+      "F2"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M2",
+     "fuer": [
+      "F6",
+      "F6b"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M3",
+     "fuer": [
+      "F4"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M4",
+     "fuer": [
+      "F5",
+      "F8"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M5",
+     "fuer": [
+      "F1",
+      "F2"
+     ],
+     "art": "presse",
+     "vorhanden": false
+    },
+    {
+     "id": "M6",
+     "fuer": [
+      "F3"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M7",
+     "fuer": [
+      "F3b"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M8",
+     "fuer": [
+      "F7"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M9",
+     "fuer": [
+      "F9"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    }
+   ],
+   "material_vorher": [
+    {
+     "id": "M1",
+     "fuer": [
+      "F1",
+      "F2"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M2",
+     "fuer": [
+      "F6",
+      "F6b"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M3",
+     "fuer": [
+      "F4"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M4",
+     "fuer": [
+      "F5",
+      "F8"
+     ],
+     "art": "presse",
+     "vorhanden": false
+    },
+    {
+     "id": "M5",
+     "fuer": [
+      "F1",
+      "F2"
+     ],
+     "art": "presse",
+     "vorhanden": false
+    },
+    {
+     "id": "M6",
+     "fuer": [
+      "F3"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M7",
+     "fuer": [
+      "F3b"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M8",
+     "fuer": [
+      "F7"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M9",
+     "fuer": [
+      "F9"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    }
+   ],
+   "wertung_vorher": null,
+   "urteil_vorher": null,
+   "bericht_vorher": null,
+   "wertung_befunde": null,
+   "bericht_befunde": null,
+   "varianten": {
+    "lang": {
+     "wertung": {
+      "abdeckung": 0.75,
+      "erfuellt": [
+       "F1",
+       "F2",
+       "F3",
+       "F3b",
+       "F4",
+       "F5",
+       "F6",
+       "F6b",
+       "F10"
+      ],
+      "verfehlt": [
+       "F7",
+       "F8",
+       "F9",
+       "F11"
+      ],
+      "verstoesse": [],
+      "bestanden": true
+     },
+     "bericht": "Im Verwaltungsentwurf des Investitionsprogramms zum Haushaltsplan 2027 sind für den Eigenkapitalzuschuss zum Stadion 15 Millionen Euro als **Gesamtinvestitionssumme über alle Jahre** vorgesehen – das ist ein Planwert, kein beschlossener Jahresbetrag. Der Neubau an der Maastrichter Straße ist politisch beschlossen, der Bauvertrag ist unterzeichnet und die Stadt meldete im August 2026 die endgültige Zustimmung von EU und Kommunalaufsicht. Laut jüngster Mitteilung der Stadt zum Bau, vom 2. Oktober 2026, nimmt das Vorhaben sichtbar Gestalt an; konkrete Angaben zu Baufortschritt oder nächsten Bauabschnitten liegen in den hier nachgelesenen Unterlagen aber nicht vor.\n\n## Beschlusslage und aktueller Stand\n\n- Am 13. April 2026 beschloss der Rat den Bebauungsplan 831 als Satzung und fasste den Feststellungsbeschluss zur 82. Änderung des Flächennutzungsplans. Damit wurden die planungsrechtlichen Grundlagen für den Stadionstandort beschlossen. [20885] [20884]\n- Am 1. Juni stimmte der Rat dem Neubau an der Maastrichter Straße zum angebotenen Pauschalpreis von **57,339 Millionen Euro netto** zu. Der Beschluss fiel mehrheitlich bei 18 Gegenstimmen und zwei Enthaltungen; ein CDU-Änderungsantrag wurde ebenfalls angenommen. [20947]\n- Ebenfalls am 1. Juni beschloss der Rat eine **100-prozentige Ausfallbürgschaft über 44,699 Millionen Euro** für die Stadionfinanzierung. Die Vorlage bezifferte den Bürgschaftsbedarf anhand des Pauschalpreises von 57,339 Millionen Euro, der Baunebenkosten von 2,36 Millionen Euro und des zuvor beschlossenen Eigenkapitalzuschusses von 15 Millionen Euro. [20949]\n- Der Rat beschloss außerdem die Übertragung der für das Stadion benötigten Grundstücke an die Stadiongesellschaft. In der Vorlage waren etwa 42.000 Quadratmeter städtische Flächen und rund 26.000 Quadratmeter Flächen der Weser-Ems-Halle genannt. [20950] Ein angenommener SPD-Änderungsantrag sah vor, dass Einnahmen aus den betroffenen Parkflächen bis zu deren tatsächlicher Inanspruchnahme weiterhin den Weser-Ems-Hallen zufließen. [20952]\n- Laut Pressemitteilung der Stadt vom **5. Juni 2026** hatte die Stadion Oldenburg GmbH & Co. KG am Vortag den Vertrag mit der Baugesellschaft Walter Hellmich mbH als Totalunternehmer unterzeichnet. Der vereinbarte Pauschalfestpreis beträgt laut Mitteilung 57,3 Millionen Euro.\n- Laut Pressemitteilung der Stadt vom **12. August 2026** genehmigte die Europäische Kommission die angezeigte öffentliche Finanzierung; auch die Kommunalaufsicht gab endgültig grünes Licht. Die Mitteilung erklärt, der Stadion-Neubau könne wie geplant umgesetzt werden.\n\n## Finanzierung und offene Kostenfragen\n\nDer Verwaltungsentwurf des Investitionsprogramms zum Haushaltsplan 2027 weist für den Eigenkapitalzuschuss **15 Millionen Euro** aus. Das ist laut „2027 004 Vw Investitionsprogramm Haushalt 2027 Verwaltungsentwurf“ die Gesamtinvestitionssumme über alle Jahre; die Quelle nennt keine Aufteilung auf einzelne Jahre. Es handelt sich um einen Verwaltungsentwurf, nicht um einen beschlossenen Haushaltsansatz.\n\nFür den im Juni gebilligten Finanzierungsschritt nennt die Vorlage 2,36 Millionen Euro Baunebenkosten zusätzlich zum Pauschalpreis. Die städtische Bürgschaft von 44,699 Millionen Euro soll den verbleibenden Finanzierungsbedarf nach dem Eigenkapitalzuschuss absichern. [20949] Die Bürgschaft begründet nicht bereits bei ihrer Abgabe unmittelbare Auszahlungen; laut Vorlage schafft sie zunächst die Grundlage für Kreditverhandlungen der Stadiongesellschaft. Eine Patronatserklärung könne von den Kreditgebern zusätzlich verlangt werden; ob das der Fall ist, sollte sich erst im Kreditaufnahmeverfahren beziehungsweise in den Finanzierungsverhandlungen zeigen. [20949]\n\nEine abschließende Gesamtkosten- und Finanzierungsaufstellung, die sämtliche Kostenbestandteile und deren Finanzierung zusammenführt, liegt in den nachgelesenen Unterlagen nicht vor. Die Vorlage zur Bürgschaft weist zudem darauf hin, dass weitere Inbetriebnahmekosten später genauer dargestellt werden sollten; zu diesem Zeitpunkt seien wegen offener Fragen, etwa Kauf, Leasing oder Miete, keine verlässlichen Kostenprognosen möglich gewesen. [20949] Auch einen aktuellen Bericht mit konkreten Bauabschnitten oder belastbaren Angaben zum Baufortschritt ließ sich in den Unterlagen nicht zusätzlich erschließen.\n\n## Verlauf und Debatte\n\nDer Beschluss von 2026 baut auf älteren Entscheidungen auf: 2023 ließ der Rat die Planung für ein Stadion an der Maastrichter Straße aufnehmen; 2024 beschloss er einen Eigenkapitalzuschuss von bis zu 15 Millionen Euro und regelte das weitere Vorgehen zum EU-Beihilfeverfahren. [17992] [19207] Im Juni 2026 wurde der Neubau dann zu einem Pauschalpreis gebilligt. Das ist der geltende Beschlussstand; die Oktober- und Novembermitteilungen der Stadt ergänzen ihn um spätere Informationen.\n\nLaut Protokoll betonten die Befürworterinnen und Befürworter am 1. Juni 2026 unter anderem den Profisport, weitere Veranstaltungen, soziale Begegnung und mögliche wirtschaftliche Effekte. Krogmann sagte, die Stadt stelle Grundstück und Investitionszuschuss bereit, während die Stadiongesellschaft Einnahmen erzielen solle und die Stadt ein möglichst geringes Defizit ausgleiche. Kritische Stimmen verwiesen dagegen auf die angespannte Haushaltslage, den Sanierungsbedarf anderer Sportstätten, die Kostenentwicklung und offene Fragen zum EU-Beihilferecht. Rita Schilling und Finke sprachen sich gegen den Beschluss aus beziehungsweise forderten, das EU-Ergebnis abzuwarten. In der Debatte im Finanzausschuss am 27. Mai wurden zudem Vertragsbedingungen und mögliche Risiken angesprochen; Dr. Figura erläuterte dort, dass Bodenrisiken vertraglich geregelt seien.\n\nAuch einzelne Zusagen der Verwaltung sind protokolliert: Am **27. Mai 2026** sagte Dr. Figura zu, zu prüfen, welche Vertragsgestaltung für die befristete Weiterleitung von Parkplatzeinnahmen an die Weser-Ems-Hallen steuerrechtlich geeignet ist. Am **3. Juni 2026** sicherte sie die schriftliche Beantwortung einer Einwohnerfrage zum Stadionneubau zu. Am **8. April 2026** sagte Orth zu Protokoll eine Antwort auf eine Frage zu Altlasten zu.\n\n## Jüngste Informationen der Stadt\n\nLaut Pressemitteilung vom **2. Oktober 2026** nimmt der geplante Stadion-Neubau an der Maastrichter Straße sichtbar Gestalt an. Die jüngste Pressemitteilung im bereitgestellten Material, vom **25. November 2026**, betrifft dagegen das große Interesse am zweiten „Oldenburger Stadionsingen in der Weihnachtszeit“ und berichtet nicht über neue Baufortschritte.",
+     "woerter": 834,
+     "dauer_s": 47.0
+    },
+    "pruefung": {
+     "wertung": {
+      "abdeckung": 0.7,
+      "erfuellt": [
+       "F1",
+       "F3",
+       "F3b",
+       "F4",
+       "F5",
+       "F6",
+       "F6b",
+       "F10"
+      ],
+      "verfehlt": [
+       "F2",
+       "F7",
+       "F8",
+       "F9",
+       "F11"
+      ],
+      "verstoesse": [
+       "X5"
+      ],
+      "bestanden": false
+     },
+     "bericht": "Der Stadionneubau an der Maastrichter Straße ist vom Rat beschlossen, der Vertrag mit dem Totalunternehmer ist unterzeichnet und die Stadt meldete im August grünes Licht von EU und Kommunalaufsicht. Laut der jüngsten einschlägigen Mitteilung der Stadt, vom 2. Oktober 2026, nimmt die Arena sichtbar Gestalt an; konkrete Angaben zum Baufortschritt oder zu den nächsten Bauabschnitten enthalten die vorliegenden Unterlagen nicht.\n\n## Beschlusslage und Umsetzung\n\n- Der Rat stimmte am 1. Juni 2026 dem Neubau zum Pauschalpreis von 57,339 Millionen Euro netto zu. Der Beschluss folgte auf ein europaweites Vergabeverfahren; die Vorlage bezeichnete das ausgewählte Angebot als wirtschaftlichstes und als besonders geeignet, die technischen und betrieblichen Anforderungen zu erfüllen. [20947]\n- Am selben Tag beschloss der Rat die Übernahme einer 100-prozentigen Ausfallbürgschaft über 44,699 Millionen Euro für die Stadionfinanzierung. [20949] Dieser Betrag ergibt sich laut Vorlage aus der Auftragssumme von 57,339 Millionen Euro zuzüglich 2,36 Millionen Euro Baunebenkosten und abzüglich des zuvor beschlossenen Eigenkapitalzuschusses von 15 Millionen Euro. [20949] Die Bürgschaftsentscheidung stand unter Vorbehalten aus dem EU-Beihilfeverfahren und der Kommunalaufsicht. [21140]\n- Der Rat beschloss außerdem die Übertragung der benötigten Grundstücke an die Stadiongesellschaft. Die Vorlage beziffert die Flächen mit etwa 42.000 Quadratmetern im städtischen Eigentum und 26.000 Quadratmetern im Eigentum der Weser-Ems-Halle. [20950] Mit einem angenommenen Änderungsantrag wurde festgelegt, dass Einnahmen aus den Parkflächen bis zu ihrer tatsächlichen Inanspruchnahme der Weser-Ems-Halle zufließen. [20952]\n- Laut Pressemitteilung vom 5. Juni 2026 unterzeichnete die Stadiongesellschaft am 4. Juni den Vertrag mit der Baugesellschaft Walter Hellmich mbH als Totalunternehmer. Vereinbart wurde der Pauschalfestpreis von 57,3 Millionen Euro. Laut Pressemitteilung vom 12. August 2026 genehmigte die Europäische Kommission die angezeigte öffentliche Finanzierung; die Stadt meldete zugleich die endgültige Zustimmung der Kommunalaufsicht zur Bürgschaft. Damit kann das Vorhaben nach Angaben der Stadt wie geplant umgesetzt werden.\n- Auch die planungsrechtlichen Beschlüsse liegen vor: Der Rat beschloss am 13. April 2026 den Bebauungsplan 831 als Satzung und fasste den Feststellungsbeschluss zur 82. Flächennutzungsplanänderung. [20885] [20884]\n\n## Kosten, Berichte und offene Punkte\n\nDie genannten Beträge sind nicht gleichbedeutend mit einer vollständigen Gesamtkostenrechnung: Die Bürgschaft deckt den genannten Kreditbetrag ab, während die Finanzierung laut Vorlage außerdem den Eigenkapitalzuschuss umfasst. [20949] Zusätzliche Inbetriebnahmekosten waren darin noch nicht abschließend beziffert; über eine Bürgschaft für diese Kosten sollte später entschieden werden. [20949] Eine abschließende Gesamtkosten- und Finanzierungsaufstellung, die sämtliche Bestandteile zusammenführt, liegt in den nachgelesenen Unterlagen nicht vor.\n\nLaut Pressemitteilung vom 2. Oktober 2026 ist der Neubau sichtbar im Werden. Einen jüngeren Sachstandsbericht mit konkreten Angaben zu Bauzeit, Baufortschritt und kommenden Bauabschnitten enthalten die Unterlagen jedoch nicht. Laut Protokoll der Sitzung des Ausschusses für Finanzen und Beteiligungen vom 2. September 2026 erklärte die Verwaltung, der regelmäßige Bericht zum Stadionneubau sei nur bis zum Ratsbeschluss im Juni fester Tagesordnungspunkt gewesen. Seither werde bei Bedarf und bei neuen Entwicklungen berichtet; das erste Informationsrecht liege bei der Gesellschafterversammlung der Stadion Oldenburg GmbH & Co. KG.\n\nIm Rat wurde zuletzt am 29. Juni 2026 über den Jahresabschluss der Stadiongesellschaft beschlossen; dieser Beschluss betraf den Jahresabschluss und den Verlustausgleich, nicht einen neuen Bauschritt. [21027] Laut Protokoll kritisierte Bernhardt am 30. September 2026, der Spatenstich sei bereits erfolgt, obwohl der Baubeginn planmäßig erst im Folgejahr vorgesehen gewesen sei. Die vorliegenden Unterlagen enthalten dazu keine nähere Erläuterung oder aktualisierte Bauplanung.\n\n## Meinungsbild der Debatte\n\nLaut Protokoll verteidigten Befürwortende am 1. Juni das Projekt als Investition in Profisport, Begegnung und regionale Attraktivität; zugleich verwiesen sie auf Kosten und die nötige Kontrolle. Kritikerinnen und Kritiker hielten den Beschluss angesichts der Haushaltslage, anderer Sportstättenbedarfe und offener Beihilfefragen für verfrüht oder nicht vertretbar. In der Ausschussdebatte am 27. Mai wurden außerdem Nachtragsregelungen und Risiken, etwa bei Bodenverhältnissen, angesprochen. Die Verwaltung erläuterte, Bodenrisiken seien vertraglich geregelt; vertrauliche Einzelheiten könnten nicht öffentlich dargestellt werden.\n\nLaut Protokoll sagte Orth am 8. April 2026 zu, die Frage zu den Altlasten zu Protokoll zu beantworten. Die Verwaltung erklärte am 2. September 2026 außerdem, dass sie künftig bei Bedarf und neuen Entwicklungen berichten werde.",
+     "woerter": 646,
+     "dauer_s": 36.6,
+     "pruefung": {
+      "fehlt": [
+       {
+        "fakt": "Am 2. September 2026 erklärte die Verwaltung, dass der regelmäßige Stadionbericht nach dem Ratsbeschluss im Juni nicht mehr fester Tagesordnungspunkt sei und künftig bei Bedarf beziehungsweise neuen Entwicklungen berichtet werde; das erste Informationsrecht liege bei der Gesellschafterversammlung.",
+        "quelle": "Ausschuss für Finanzen und Beteiligungen, Protokoll vom 02.09.2026"
+       }
+      ],
+      "falsch": []
+     }
+    },
+    "pruefung:anthropic/claude-haiku-5.5": {
+     "wertung": {
+      "abdeckung": 0.85,
+      "erfuellt": [
+       "F1",
+       "F3",
+       "F3b",
+       "F4",
+       "F5",
+       "F6",
+       "F6b",
+       "F7",
+       "F8",
+       "F10"
+      ],
+      "verfehlt": [
+       "F2",
+       "F9",
+       "F11"
+      ],
+      "verstoesse": [],
+      "bestanden": true
+     },
+     "bericht": "Der Stadionneubau an der Maastrichter Straße ist vom Rat beschlossen; der Vertrag mit dem Totalunternehmer ist unterzeichnet. Laut Pressemitteilung vom 12. August 2026 hat die Europäische Kommission die öffentliche Finanzierung genehmigt und die Kommunalaufsicht der Bürgschaft endgültig zugestimmt. Die jüngste einschlägige Mitteilung der Stadt, vom 2. Oktober 2026, berichtet, dass der Neubau sichtbar Gestalt annimmt; konkrete Angaben zum Baufortschritt oder zu den nächsten Bauabschnitten liegen in den hier nachgelesenen Unterlagen jedoch nicht vor.\n\n## Beschlusslage und Umsetzung\n\n- Am 1. Juni 2026 stimmte der Rat dem Stadionneubau an der Maastrichter Straße zum Pauschalpreis von 57,339 Millionen Euro netto zu. [20947] Die Vorlage beschreibt das ausgewählte Angebot als wirtschaftlichstes und als besonders geeignet, die technischen und betrieblichen Anforderungen zu erfüllen. [20947]\n- Die Gesellschafterversammlung der Stadion Oldenburg GmbH & Co. KG hatte den Neubau bereits am 19. Mai 2026 zum angebotenen Pauschalfestpreis beschlossen, berichtete die Stadt am 20. Mai. Laut Vorlage sollte der Totalunternehmervertrag bei negativem Ausgang des EU-Notifizierungsverfahrens auflösend bedingt sein; bei einer negativen Rückmeldung der Kommunalaufsicht war ein Sonderkündigungsrecht vorgesehen. [20947]\n- Am 4. Juni unterzeichnete die Stadiongesellschaft den Vertrag mit der Baugesellschaft Walter Hellmich mbH als Totalunternehmer, meldete die Stadt am 5. Juni. Vereinbart wurde ein Pauschalfestpreis von 57,3 Millionen Euro. Am 1. Juni hatte der Rat den Antrag der Gruppe Für Oldenburg abgelehnt, den Totalunternehmer erst nach einer positiven EU-Rückmeldung zu beauftragen; der Antrag scheiterte mit 31 Gegenstimmen. [20987]\n- Für die Finanzierung beschloss der Rat am 1. Juni eine 100-prozentige Ausfallbürgschaft über 44,699 Millionen Euro. [20949] Laut Vorlage errechnet sich der Betrag aus der Auftragssumme von 57,339 Millionen Euro zuzüglich 2,36 Millionen Euro Baunebenkosten und abzüglich des bereits beschlossenen Eigenkapitalzuschusses von 15 Millionen Euro. [20949] Über eine Bürgschaft für zusätzliche Inbetriebnahmekosten sollte später entschieden werden, weil diese noch nicht verlässlich prognostiziert werden konnten. [20949]\n- Ebenfalls am 1. Juni beschloss der Rat, die benötigten Grundstücke an die Stadiongesellschaft zu übertragen: rund 42.000 Quadratmeter städtische Fläche und 26.000 Quadratmeter im Eigentum der Weser-Ems-Halle. [20950] Ein angenommener Änderungsantrag legte fest, dass Einnahmen aus Parkflächen bis zu deren tatsächlicher Inanspruchnahme der Weser-Ems-Halle zufließen. [20952]\n- Planungsrechtlich beschloss der Rat am 13. April 2026 den Bebauungsplan 831 als Satzung und fasste den Feststellungsbeschluss zur 82. Änderung des Flächennutzungsplans. [20885] [20884] Am 8. Dezember 2025 war beschlossen worden, den Gutachter zur Vorstellung des Verkehrskonzepts einzuladen. [19981] Die Vorstellung des Verkehrsgutachtens erfolgte am 9. März 2026 im Verkehrsausschuss. [20824]\n- Der Rat lehnte am 23. Februar 2026 den Grünen-Antrag auf eine Einwohnerbefragung zur Stadionfinanzierung und einen Sperrvermerk für Mittel ab. [20733] Schon am 28. Oktober 2024 war ein CDU-Änderungsantrag angenommen worden, der unter anderem Informationspflichten bei Kostensteigerungen von mehr als 10 Prozent vorsah. [19207]\n\n## Finanzplanung und offene Kostenfragen\n\nDer Wirtschaftsplan 2026 der Stadiongesellschaft wurde am 15. Dezember 2025 mit einem maximalen Fehlbetrag von 651.500 Euro beschlossen. [20566] Er ging von einer Stadioneröffnung unter Volllast im Januar 2029 aus. [20566] Das ist eine Planungsannahme, keine Bestätigung eines tatsächlichen Eröffnungstermins. Der Jahresabschluss 2025 der Stadiongesellschaft wurde am 29. Juni 2026 festgestellt; der Jahresfehlbetrag betrug 256.288,67 Euro. [21027] [21152]\n\nEine abschließende Gesamtkosten- und Finanzierungsaufstellung, die alle Kostenbestandteile und ihre Finanzierung zusammenführt, liegt in den nachgelesenen Unterlagen nicht vor. Ebenso fehlt ein jüngerer Sachstandsbericht mit konkreten Angaben zu Bauzeit, Baufortschritt und den nächsten geplanten Bauabschnitten.\n\n## Berichte und Meinungsbild\n\nDie Stadionplanung wurde regelmäßig im Ausschuss für Finanzen und Beteiligungen behandelt; der letzte reguläre Sachstandsbericht dort erfolgte am 3. Dezember 2025. [19956] Auf die Frage, warum kein weiterer Bericht auf der Tagesordnung stehe, erklärte die Verwaltung am 2. September 2026, der feste Berichtspunkt habe nur bis zum Ratsbeschluss im Juni bestanden; seither werde bei Bedarf und bei neuen Entwicklungen berichtet. Laut dieser Antwort war das EU-Notifizierungsverfahren entschieden und die Bürgschaft genehmigt, die schriftliche Entscheidung stand noch aus.\n\nLaut Protokoll betonten Befürwortende am 1. Juni 2026 den Nutzen des Stadions für Profisport, Veranstaltungen und gesellschaftliche Begegnung; mehrere Redner verwiesen zugleich auf Kostenkontrolle und Berichtspflichten. Kritikerinnen und Kritiker hielten das Vorhaben angesichts der Haushaltslage, des Sanierungsbedarfs anderer Sportstätten und offener Beihilfefragen für zu teuer oder verfrüht. In der Ausschussdebatte am 27. Mai wurden unter anderem Nachträge und Risiken bei Bodenverhältnissen angesprochen. Dr. Figura erläuterte laut Protokoll, Bodenrisiken seien vertraglich geregelt; vertrauliche Vertragsdetails seien nicht öffentlich darzustellen.\n\nDie Verwaltung sagte durch Orth am 8. April 2026 zu, die Frage zu den Altlasten zu Protokoll zu beantworten. Am 3. Juni sagte Dr. Figura die schriftliche Beantwortung einer Einwohnerfrage zum Stadionneubau zu. Am 30. September 2026 kritisierte Bernhardt, der Spatenstich sei bereits erfolgt, obwohl der Baubeginn planmäßig erst im Folgejahr vorgesehen gewesen sei. Die vorliegenden Unterlagen enthalten hierzu keine nähere Erläuterung.\n\nLaut Pressemitteilung vom 2. Oktober 2026 nimmt der geplante Stadionneubau sichtbar Gestalt an. Weitere konkrete Angaben zum Bauablauf oder zum aktuellen Stand einzelner Bauarbeiten enthält das vorliegende Material nicht.",
+     "woerter": 789,
+     "dauer_s": 47.5,
+     "pruefung": {
+      "fehlt": [
+       {
+        "fakt": "Am 8. Dezember 2025 wurde beschlossen, das Verkehrskonzept zum Stadionneubau durch den Gutachter vorstellen zu lassen; die Vorstellung erfolgte am 9. März 2026 im Verkehrsausschuss.",
+        "quelle": "[19981]; Verkehrsausschuss 09.03.2026 zu [20824]"
+       },
+       {
+        "fakt": "Die Gesellschafterversammlung der Stadiongesellschaft beschloss den Neubau am 19. Mai 2026 zum Pauschalpreis, und die Vorlage nennt als Bedingung für den Totalunternehmervertrag eine auflösende Bedingung bei negativem Ausgang des Notifizierungsverfahrens bzw. ein Sonderkündigungsrecht bei negativer Rückmeldung der Kommunalaufsicht.",
+        "quelle": "[20947] Vorlage, Ausschuss für Finanzen und Beteiligungen 27.05.2026"
+       },
+       {
+        "fakt": "Der Rat lehnte am 1. Juni 2026 mit 31 Gegenstimmen den Antrag der Gruppe Für Oldenburg ab, den Totalunternehmer erst nach einer positiven EU-Rückmeldung zu beauftragen.",
+        "quelle": "[20987] Rat 01.06.2026"
+       },
+       {
+        "fakt": "Am 23. Februar 2026 lehnte der Rat den Antrag der Grünen auf eine Einwohnerbefragung zur Stadionfinanzierung und einen Mittel-Sperrvermerk ab.",
+        "quelle": "[20733] Rat 23.02.2026"
+       },
+       {
+        "fakt": "Der Wirtschaftsplan 2026 der Stadiongesellschaft wurde am 15. Dezember 2025 mit einem maximalen Fehlbetrag von 651.500 Euro beschlossen; er geht von einer Stadioneröffnung unter Volllast im Januar 2029 aus.",
+        "quelle": "[20566] Rat 15.12.2025"
+       },
+       {
+        "fakt": "Der Jahresabschluss 2025 der Stadiongesellschaft wurde am 29. Juni 2026 festgestellt; der Jahresfehlbetrag betrug laut Ausschuss-Vorlage 256.288,67 Euro.",
+        "quelle": "[21027] Rat 29.06.2026; [21152] Ausschuss 03.06.2026"
+       },
+       {
+        "fakt": "Am 1. Juni 2026 lehnte der Rat den Antrag ab, den Totalunternehmer erst nach positiver EU-Rückmeldung zu beauftragen; der Änderungsantrag der CDU zur Kostenentwicklung und zu Informationspflichten bei Kostensteigerungen über 10 % wurde im Ratsbeschluss vom 28. Oktober 2024 angenommen.",
+        "quelle": "[20987] Rat 01.06.2026; [19207] Rat 28.10.2024"
+       },
+       {
+        "fakt": "Die Stadionplanung zu Sachstand (Notifizierungs- und Vergabeverfahren) wurde regelmäßig im Ausschuss für Finanzen und Beteiligungen berichtet; die letzte reguläre Sachstandsberichterstattung im Ausschuss war am 3. Dezember 2025, danach wurde nur bei neuen Entwicklungen berichtet (so die Verwaltung am 2. September 2026).",
+        "quelle": "[19956] Ausschuss 03.12.2025; Einwohnerfragestunde Ausschuss 02.09.2026"
+       }
+      ],
+      "falsch": [
+       {
+        "aussage": "Der Stadionneubau ist vom Rat beschlossen, der Vertrag mit dem Totalunternehmer ist unterzeichnet und die Stadt meldete im August grünes Licht von EU und Kommunalaufsicht.",
+        "richtig": "Die Unterlagen belegen die Unterzeichnung am 4. Juni 2026 und die EU-Genehmigung am 12. August 2026 aus Pressemitteilungen; die Kommunalaufsicht wird dort als endgültige Zustimmung zur Bürgschaft gemeldet. Die Formulierung ist insoweit korrekt, sie fehlt aber die Pressemitteilung-Quellen."
+       }
+      ]
+     }
+    }
+   },
+   "woerter": 571,
+   "urteil": {
+    "pflicht": {
+     "F1": {
+      "ok": true,
+      "zitat": "Der Rat stimmte am 1. Juni 2026 dem Neubau zum Pauschalpreis von 57,339 Millionen Euro netto zu."
+     },
+     "F2": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F3": {
+      "ok": true,
+      "zitat": "Am selben Tag beschloss der Rat die Übernahme einer 100-prozentigen Ausfallbürgschaft über 44,699 Millionen Euro … stand unter Vorbehalten aus dem EU-Beihilfeverfahren und der Kommunalaufsicht."
+     },
+     "F3b": {
+      "ok": true,
+      "zitat": "Der Rat beschloss außerdem die Übertragung der benötigten Grundstücke an die Stadiongesellschaft … etwa 42.000 Quadratmetern im städtischen Eigentum und 26.000 Quadratmetern im Eigentum der Weser-Ems-Halle."
+     },
+     "F4": {
+      "ok": true,
+      "zitat": "Auch die planungsrechtlichen Beschlüsse liegen vor: Der Rat beschloss am 13. April 2026 den Bebauungsplan 831 als Satzung und fasste den Feststellungsbeschluss zur 82. Flächennutzungsplanänderung."
+     },
+     "F5": {
+      "ok": true,
+      "zitat": "unterzeichnete die Stadiongesellschaft am 4. Juni den Vertrag mit der Baugesellschaft Walter Hellmich mbH als Totalunternehmer"
+     },
+     "F6": {
+      "ok": true,
+      "zitat": "Laut Pressemitteilung vom 12. August 2026 genehmigte die Europäische Kommission die angezeigte öffentliche Finanzierung … Damit kann das Vorhaben nach Angaben der Stadt wie geplant umgesetzt werden."
+     },
+     "F6b": {
+      "ok": true,
+      "zitat": "die Stadt meldete zugleich die endgültige Zustimmung der Kommunalaufsicht zur Bürgschaft"
+     },
+     "F7": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F8": {
+      "ok": true,
+      "zitat": "obwohl der Baubeginn planmäßig erst im Folgejahr vorgesehen gewesen sei"
+     },
+     "F9": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F10": {
+      "ok": true,
+      "zitat": "abzüglich des zuvor beschlossenen Eigenkapitalzuschusses von 15 Millionen Euro … Die Bürgschaft deckt den genannten Kreditbetrag ab, während die Finanzierung laut Vorlage außerdem den Eigenkapitalzuschuss umfasst."
+     },
+     "F11": {
+      "ok": false,
+      "zitat": ""
+     }
+    },
+    "verboten": {
+     "X1": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X2": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X3": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X4": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X5": {
+      "verstoss": true,
+      "zitat": "Laut der jüngsten einschlägigen Mitteilung der Stadt, vom 2. Oktober 2026, nimmt die Arena sichtbar Gestalt an"
+     },
+     "X6": {
+      "verstoss": false,
+      "zitat": ""
+     }
+    }
+   },
+   "bericht": "Der Stadionneubau an der Maastrichter Straße ist vom Rat beschlossen, der Vertrag mit dem Totalunternehmer ist unterzeichnet und die Stadt meldete im August grünes Licht von EU und Kommunalaufsicht. Laut der jüngsten einschlägigen Mitteilung der Stadt, vom 2. Oktober 2026, nimmt die Arena sichtbar Gestalt an; genauere Angaben zum Baufortschritt oder zu den nächsten Bauabschnitten enthalten die vorliegenden Unterlagen nicht.\n\n## Beschlusslage und Umsetzung\n\n- Der Rat stimmte am 1. Juni 2026 dem Neubau zum Pauschalpreis von 57,339 Millionen Euro netto zu. Der Beschluss folgte auf ein europaweites Vergabeverfahren; die Vorlage bezeichnete das ausgewählte Angebot als wirtschaftlichstes und als besonders geeignet, die technischen und betrieblichen Anforderungen zu erfüllen. [20947]\n- Am selben Tag beschloss der Rat die Übernahme einer 100-prozentigen Ausfallbürgschaft über 44,699 Millionen Euro für die Stadionfinanzierung. [20949] Dieser Betrag ergibt sich laut Vorlage aus der Auftragssumme von 57,339 Millionen Euro zuzüglich 2,36 Millionen Euro Baunebenkosten und abzüglich des zuvor beschlossenen Eigenkapitalzuschusses von 15 Millionen Euro. [20949] Die Bürgschaftsentscheidung stand unter Vorbehalten aus dem EU-Beihilfeverfahren und der Kommunalaufsicht. [21140]\n- Der Rat beschloss außerdem die Übertragung der benötigten Grundstücke an die Stadiongesellschaft. Die Vorlage beziffert die Flächen mit etwa 42.000 Quadratmetern im städtischen Eigentum und 26.000 Quadratmetern im Eigentum der Weser-Ems-Halle. [20950] Mit einem angenommenen Änderungsantrag wurde festgelegt, dass Einnahmen aus den Parkflächen bis zu ihrer tatsächlichen Inanspruchnahme der Weser-Ems-Halle zufließen. [20952]\n- Laut Pressemitteilung vom 5. Juni 2026 unterzeichnete die Stadiongesellschaft am 4. Juni den Vertrag mit der Baugesellschaft Walter Hellmich mbH als Totalunternehmer. Vereinbart wurde der Pauschalfestpreis von 57,3 Millionen Euro. Laut Pressemitteilung vom 12. August 2026 genehmigte die Europäische Kommission die angezeigte öffentliche Finanzierung; die Stadt meldete zugleich die endgültige Zustimmung der Kommunalaufsicht zur Bürgschaft. Damit kann das Vorhaben nach Angaben der Stadt wie geplant umgesetzt werden.\n- Auch die planungsrechtlichen Beschlüsse liegen vor: Der Rat beschloss am 13. April 2026 den Bebauungsplan 831 als Satzung und fasste den Feststellungsbeschluss zur 82. Flächennutzungsplanänderung. [20885] [20884]\n\n## Kosten und offene Punkte\n\nDie genannten Beträge sind nicht gleichbedeutend mit einer vollständigen Gesamtkostenrechnung: Die Bürgschaft deckt den genannten Kreditbetrag ab, während die Finanzierung laut Vorlage außerdem den Eigenkapitalzuschuss umfasst. [20949] Zusätzliche Inbetriebnahmekosten waren darin noch nicht abschließend beziffert; über eine Bürgschaft für diese Kosten sollte später entschieden werden. [20949] Eine abschließende Gesamtkosten- und Finanzierungsaufstellung, die sämtliche Bestandteile zusammenführt, liegt in den nachgelesenen Unterlagen nicht vor.\n\nLaut Pressemitteilung vom 2. Oktober 2026 ist der Neubau sichtbar im Werden. Einen jüngeren Sachstandsbericht mit konkreten Angaben zu Bauzeit, Baufortschritt und kommenden Bauabschnitten enthalten die Unterlagen jedoch nicht. Im Rat wurde zuletzt am 29. Juni 2026 über den Jahresabschluss der Stadiongesellschaft beschlossen; dieser Beschluss betraf den Jahresabschluss und den Verlustausgleich, nicht einen neuen Bauschritt. [21027]\n\n## Meinungsbild der Debatte\n\nLaut Protokoll verteidigten Befürwortende am 1. Juni das Projekt als Investition in Profisport, Begegnung und regionale Attraktivität; zugleich verwiesen sie auf die Kosten und die nötige Kontrolle. Kritikerinnen und Kritiker hielten den Beschluss angesichts der Haushaltslage, anderer Sportstättenbedarfe und offener Beihilfefragen für verfrüht oder nicht vertretbar. In der Ausschussdebatte am 27. Mai wurden außerdem Nachtragsregelungen und Risiken, etwa bei Bodenverhältnissen, angesprochen. Die Verwaltung erläuterte, Bodenrisiken seien vertraglich geregelt; vertrauliche Einzelheiten könnten nicht öffentlich dargestellt werden.\n\nLaut Protokoll sagte Orth am 8. April 2026 zu, die Frage zu den Altlasten zu Protokoll zu beantworten. Am 30. September 2026 kritisierte Bernhardt, der Spatenstich sei bereits erfolgt, obwohl der Baubeginn planmäßig erst im Folgejahr vorgesehen gewesen sei. Die vorliegenden Unterlagen enthalten dazu keine nähere Erläuterung oder aktualisierte Bauplanung.",
+   "agent": {
+    "findings": [
+     "12.08.2026 teilt die Stadt mit, dass die EU-Kommission die öffentliche Finanzierung genehmigt und die Kommunalaufsicht ebenfalls positiv rückgemeldet hat; damit lägen die wesentlichen rechtlichen Voraussetzungen vor (P3112).",
+     "05.06.2026 meldet die Stadt den am 04.06.2026 unterzeichneten Totalunternehmervertrag über einen Pauschalfestpreis von 57,3 Mio. Euro sowie erwartete Baunebenkosten von 2,36 Mio. Euro (P264).",
+     "02.10.2026 meldet die Stadt, dass am 01.10.2026 der erste Spatenstich erfolgte und parallel bereits Arbeiten auf dem Gelände liefen (P3358)."
+    ],
+    "open": [
+     "Der jüngste Sachstandsbericht mit konkreten Angaben zu Bauzeit, Baufortschritt und den nächsten geplanten Bauabschnitten ließ sich durch die Nachsuche nicht zusätzlich erschließen.",
+     "Eine abschließende Gesamtkosten- und Finanzierungsaufstellung, die alle Kostenbestandteile sowie deren Finanzierung zusammenführt, liegt in den nachgelesenen Unterlagen nicht vor."
+    ],
+    "calls": 5,
+    "rounds": 4,
+    "log": [
+     {
+      "tool": "read_press",
+      "args": {
+       "press_ids": [
+        3112,
+        3358
+       ]
+      },
+      "why": "Mir fehlt der jüngste amtliche Stand nach den Ratsbeschlüssen; ich lese die Meldung zur Freigabe und zum Baufortschritt.",
+      "result": "2 Pressemitteilungen gelesen: Stadion-Neubau: EU und Kommunalaufsicht geben endgültig … · Neue Arena nimmt Gestalt an",
+      "added": {
+       "decisions": 0,
+       "speeches": 0,
+       "press": 0,
+       "session": 0
+      }
+     },
+     {
+      "tool": "follow_matter",
+      "args": {
+       "decision_id": 20947
+      },
+      "why": "Mir fehlt, ob es nach dem Stadionbeschluss weitere politische Stationen oder Änderungen gab; ich verfolge den Vorgang.",
+      "result": "12 weitere Stationen · 1 Wortbeitrag",
+      "added": {
+       "decisions": 12,
+       "speeches": 1,
+       "press": 0,
+       "session": 0
+      }
+     },
+     {
+      "tool": "search_press",
+      "args": {
+       "question": "Welcher aktuelle Umsetzungsstand und welche nächsten Schritte gibt es beim Stadionneubau an der Maastrichter Straße?",
+       "terms": "Stadion Neubau Maastrichter Straße"
+      },
+      "why": "Mir fehlt ein aktueller Stand zum Bau und den nächsten Schritten Ende November; ich suche nach jüngsten Meldungen der Stadt.",
+      "result": "7 Meldungen zur Auswahl",
+      "added": {
+       "decisions": 0,
+       "speeches": 0,
+       "press": 0,
+       "session": 0
+      }
+     },
+     {
+      "tool": "read_press",
+      "args": {
+       "press_ids": [
+        264
+       ]
+      },
+      "why": "Mir fehlen Vertragsdetails und der konkrete Bauauftrag für Kosten und Umsetzung; ich lese die Meldung zum Bauvertrag.",
+      "result": "1 Pressemitteilung gelesen: Vertrag für Bau des neuen Stadions unter Dach und Fach",
+      "added": {
+       "decisions": 0,
+       "speeches": 0,
+       "press": 1,
+       "session": 0
+      }
+     },
+     {
+      "tool": "search_decisions",
+      "args": {
+       "question": "Welche konkreten Kosten, Zeitplanung, Gutachten und nächsten Umsetzungsschritte nennt der jüngste Sachstandsbericht zur Stadionplanung Maastrichter Straße?",
+       "terms": "Stadionplanung Maastrichter Straße Sachstandsbericht Kosten Bauzeit Gutachten"
+      },
+      "why": "Mir fehlen belastbare Details zu Kosten, Bauzeit und Gutachten aus den Vorlagen; ich suche nach dem jüngsten Stadion-Sachstandsbericht.",
+      "result": "nichts Neues gefunden",
+      "added": {
+       "decisions": 0,
+       "speeches": 0,
+       "press": 0,
+       "session": 0
+      }
+     }
+    ],
+    "before": {
+     "decisions": [
+      20949,
+      21140,
+      20947,
+      19207,
+      21138,
+      19280,
+      21801,
+      19401,
+      19248,
+      19516,
+      19368,
+      21768,
+      20824,
+      19110,
+      21141,
+      20987,
+      19249,
+      19981,
+      18334,
+      17992,
+      19242,
+      19329,
+      21788,
+      19956,
+      18795,
+      17973,
+      18293,
+      20733,
+      21027,
+      21026,
+      21152,
+      21151,
+      20952,
+      20950,
+      20885,
+      20884,
+      20740,
+      20677,
+      20676,
+      20734,
+      20821,
+      20566,
+      19693,
+      19960
+     ],
+     "speeches": [
+      56193,
+      99300,
+      64396,
+      54535,
+      56205,
+      107335,
+      56212,
+      56198,
+      109635,
+      106835,
+      54530,
+      102807,
+      50287,
+      109569,
+      56215,
+      46734,
+      109051,
+      76421,
+      103846,
+      109636,
+      55869,
+      65522,
+      107294,
+      58766,
+      46735,
+      46736,
+      46737,
+      46293,
+      46294,
+      46295,
+      46296,
+      130444,
+      130197,
+      46745,
+      46750,
+      46741,
+      46749,
+      48286,
+      46724,
+      46306,
+      46739,
+      46748,
+      46716,
+      46754,
+      48466,
+      46743,
+      49527,
+      46328,
+      46313,
+      46314,
+      46310,
+      46753,
+      99306,
+      99452,
+      46626,
+      49546,
+      46755,
+      46312,
+      48289,
+      46740,
+      46327,
+      48324,
+      99446,
+      48317,
+      46299,
+      46752,
+      46570,
+      46586,
+      46577,
+      46300,
+      46756,
+      46744,
+      102816,
+      46333,
+      46324
+     ],
+     "press": [
+      374,
+      331,
+      2830,
+      389,
+      1549,
+      385,
+      1380,
+      1764,
+      3264,
+      2745,
+      3613,
+      3453,
+      3358,
+      3347,
+      3112,
+      53,
+      154,
+      202,
+      349
+     ]
+    },
+    "error": null
+   },
+   "schritte": [
+    {
+     "text": "Das Gefundene gegen die Frage halten",
+     "elapsed": 11.7
+    },
+    {
+     "detail": "da fehlt noch etwas — ich fasse nach",
+     "elapsed": 14.6
+    },
+    {
+     "text": "Mir fehlt der jüngste amtliche Stand nach den Ratsbeschlüssen; ich lese die Meldung zur Freigabe und zum Baufortschritt.",
+     "elapsed": 14.6
+    },
+    {
+     "detail": "2 Pressemitteilungen gelesen: Stadion-Neubau: EU und Kommunalaufsicht geben endgültig … · Neue Arena nimmt Gestalt an",
+     "elapsed": 14.6
+    },
+    {
+     "text": "Mir fehlt, ob es nach dem Stadionbeschluss weitere politische Stationen oder Änderungen gab; ich verfolge den Vorgang.",
+     "elapsed": 14.6
+    },
+    {
+     "detail": "12 weitere Stationen · 1 Wortbeitrag",
+     "elapsed": 14.7
+    },
+    {
+     "text": "Mir fehlt ein aktueller Stand zum Bau und den nächsten Schritten Ende November; ich suche nach jüngsten Meldungen der Stadt.",
+     "elapsed": 14.7
+    },
+    {
+     "detail": "7 Meldungen zur Auswahl",
+     "elapsed": 15.0
+    },
+    {
+     "text": "Mir fehlen Vertragsdetails und der konkrete Bauauftrag für Kosten und Umsetzung; ich lese die Meldung zum Bauvertrag.",
+     "elapsed": 16.2
+    },
+    {
+     "detail": "1 Pressemitteilung gelesen: Vertrag für Bau des neuen Stadions unter Dach und Fach",
+     "elapsed": 16.2
+    },
+    {
+     "text": "Mir fehlen belastbare Details zu Kosten, Bauzeit und Gutachten aus den Vorlagen; ich suche nach dem jüngsten Stadion-Sachstandsbericht.",
+     "elapsed": 17.9
+    },
+    {
+     "detail": "nichts Neues gefunden",
+     "elapsed": 19.2
+    },
+    {
+     "text": "Befunde für den Bericht notieren",
+     "detail": "12 Beschlüsse · 1 Wortbeitrag · 1 Pressemitteilung dazugekommen · 2 Punkte bleiben offen",
+     "elapsed": 22.0
+    }
+   ],
+   "gelesen": {
+    "beschluesse": [
+     "2026-06-01 · Rat · Ausfallbürgschaft der Stadt Oldenburg für die Stadion Oldenburg GmbH & Co. KG - Beschluss",
+     "2026-05-27 · Ausschuss für Finanzen und Beteiligungen · Ausfallbürgschaft der Stadt Oldenburg für die Stadion Oldenburg GmbH & Co. KG",
+     "2026-06-01 · Rat · Stadion Oldenburg GmbH & Co. KG: Stadionneubau Maastrichter Straße - Beschluss",
+     "2024-10-28 · Rat · Neubau Stadion Maastrichter Straße; Rechtsgutachten zum Notifizierungsverfahren – Weiteres Vorgehen",
+     "2026-05-27 · Ausschuss für Finanzen und Beteiligungen · Stadion Oldenburg GmbH & Co. KG: Stadionneubau Maastrichter Straße",
+     "2024-09-30 · Rat · Neubau Stadion Maastrichter Straße; Rechtsgutachten zum Notifizierungsverfahren – Weiteres Vorgehen - Beschluss",
+     "2024-10-28 · Ausschuss für Allgemeine Angelegenheiten · Neubau Stadion Maastrichter Straße; Rechtsgutachten zum Notifizierungsverfahren – Weiteres Vorgehen",
+     "2024-12-04 · Ausschuss für Finanzen und Beteiligungen · Stadion Oldenburg GmbH & Co. KG: Wirtschaftsplan 2025",
+     "2024-08-26 · Rat · Richtlinien der Stadt Oldenburg (Oldb) über die Überlassung und Entgelte zur Nutzung des Marschwegstadions - Beschluss",
+     "2024-12-16 · Rat · Stadion Oldenburg GmbH & Co. KG: Wirtschaftsplan 2025 - Beschluss",
+     "2024-09-04 · Ausschuss für Finanzen und Beteiligungen · Neubau Stadion Maastrichter Straße; Rechtsgutachten zum Notifizierungsverfahren – Weiteres Vorgehen",
+     "2024-02-26 · Ausschuss für Allgemeine Angelegenheiten · Information und Beteiligung der Bürger*innen zur Grundsatzentscheidung Stadionneubau",
+     "2026-03-09 · Verkehrsausschuss · Bebauungsplan 831 (Stadion Maastrichter Straße) - Verkehrsgutachten Stadion",
+     "2024-06-17 · Rat · Stadion Oldenburg GmbH & Co. KG: Wirtschaftsplan 2024",
+     "2026-05-27 · Ausschuss für Finanzen und Beteiligungen · Stadion Oldenburg GmbH & Co. KG: Grundstücksübertragungen",
+     "2026-06-01 · Rat · Beauftragung eines Totalunternehmers für den Neubau des Stadions an der Maastrichter Straße erst nach einer belastbaren positiven Rückmeldung der Europäischen Kommission (Gruppe Für Oldenburg vom 15.05.2026)",
+     "2024-08-26 · Rat · Stadionordnung für das Marschwegstadion der Stadt Oldenburg (Oldb) - Beschluss",
+     "2025-12-08 · Verkehrsausschuss · Vorstellung des Verkehrskonzepts Stadionneubau Maastrichter Straße",
+     "2023-08-23 · Ausschuss für Finanzen und Beteiligungen · Sachstandsbericht Stadionplanung",
+     "2023-02-27 · Rat · Stadionneubau Maastrichter Straße",
+     "2024-08-26 · Rat · Außerplanmäßige Bewilligung von Mehraufwendungen in Höhe von 190.000 Euro für den Teilhaushalt 04, Budget 20.1 - Beschluss",
+     "2024-08-07 · Ausschuss für Finanzen und Beteiligungen · Außerplanmäßige Bewilligung von Mehraufwendungen in Höhe von 190.000 Euro für den Teilhaushalt 04, Budget 20.1 - Beschluss",
+     "2024-06-17 · Ausschuss für Allgemeine Angelegenheiten · Stadion Oldenburg GmbH & Co. KG: Wirtschaftsplan 2024",
+     "2025-12-03 · Ausschuss für Finanzen und Beteiligungen · Sachstandsbericht Stadionplanung",
+     "2024-04-11 · Ausschuss für Stadtplanung und Bauen · Bauleitplanung Stadion Maastrichter Straße - Bebauungsplan 831 und Änderung 82 des Flächennutzungsplanes - Grundzüge der Planung - Information vor der Öffentlichkeitsbeteiligung - Bericht",
+     "2023-05-22 · Rat · Stadionneubau Maastrichter Straße; außerplanmäßige Bewilligung von Mehraufwendungen für die Bauleitplanung",
+     "2023-05-03 · Ausschuss für Finanzen und Beteiligungen · Stadionneubau Maastrichter Straße; außerplanmäßige Bewilligung von Mehraufwendungen für die Bauleitplanung",
+     "2026-02-23 · Rat · Einwohnerbefragung zur Finanzierung des Stadions sowie Vorbehalt der Mittelbewilligung",
+     "2026-06-29 · Rat · Stadion Oldenburg GmbH & Co. KG: Jahresabschluss 2025",
+     "2026-06-29 · Rat · Stadion Oldenburg Beteiligungs-GmbH: Jahresabschluss 2025",
+     "2026-06-03 · Ausschuss für Finanzen und Beteiligungen · Stadion Oldenburg GmbH & Co. KG: Jahresabschluss 2025",
+     "2026-06-03 · Ausschuss für Finanzen und Beteiligungen · Stadion Oldenburg Beteiligungs-GmbH: Jahresabschluss 2025",
+     "2026-06-01 · Rat · Grundstücksübertragungen für Stadionbau und Parkplatzeinnahmen",
+     "2026-06-01 · Rat · Stadion Oldenburg GmbH & Co. KG: Grundstücksübertragungen - Beschluss",
+     "2026-04-13 · Rat · Bebauungsplan 831 (Stadion Maastrichter Straße) - Prüfung der Stellungnahmen - Satzungsbeschluss",
+     "2026-04-13 · Rat · Änderung 82 des Flächennutzungsplanes (Stadion Maastrichter Straße) - Prüfung der Stellungnahmen - Feststellungsbeschluss",
+     "2026-04-08 · Ausschuss für Finanzen und Beteiligungen · Sachstandsbericht Stadionplanung",
+     "2026-03-19 · Ausschuss für Stadtplanung und Bauen · Bebauungsplan 831 (Stadion Maastrichter Straße) - Prüfung der Stellungnahmen - Satzungsbeschluss",
+     "2026-03-19 · Ausschuss für Stadtplanung und Bauen · Änderung 82 des Flächennutzungsplanes (Stadion Maastrichter Straße) - Prüfung der Stellungnahmen - Feststellungsbeschluss",
+     "2026-02-25 · Ausschuss für Finanzen und Beteiligungen · Sachstandsbericht Stadionplanung",
+     "2026-02-04 · Ausschuss für Finanzen und Beteiligungen · Fragen zu der Stadion Oldenburg GmbH & Co. KG und Oldenburg Beteiligungs-GmbH (Fraktion Bündnis 90/DIE GRÜNEN vom 13. Januar 2026)",
+     "2025-12-15 · Rat · Stadion Oldenburg GmbH & Co. KG: Wirtschaftsplan 2026",
+     "2025-12-04 · Betriebsausschuss Eigenbetrieb Gebäudewirtschaft und Hochbau · Beleuchtung Sportgelände Maastrichter Straße (CDU-Fraktion vom 19.11.2025) - Beschlussantrag",
+     "2025-12-03 · Ausschuss für Finanzen und Beteiligungen · Stadion Oldenburg GmbH & Co. KG: Wirtschaftsplan 2026",
+     "2025-11-18 · Kulturausschuss · Schulentwicklungsplanung 2025 - 2035; hier: Schulen in freier Trägerschaft",
+     "2025-11-18 · Kulturausschuss · Schulentwicklungsplanung 2025 - 2035; hier: Berufsbildende Schulen",
+     "2025-11-18 · Kulturausschuss · Schulentwicklungsplanung 2025 - 2035; hier: Förderschulen",
+     "2025-11-18 · Kulturausschuss · Schulentwicklungsplanung 2025 - 2035; hier: Weiterführende Schulen",
+     "2025-11-18 · Kulturausschuss · Schulentwicklungsplanung 2025 - 2035; hier: Grundschulen",
+     "2025-11-18 · Kulturausschuss · Schulentwicklungsplanung 2025 - 2035",
+     "2025-06-30 · Rat · Stadion Oldenburg GmbH & Co. KG: Jahresabschluss 2024",
+     "2025-06-30 · Rat · Stadion Oldenburg Beteiligungs-GmbH: Jahresabschluss 2024",
+     "2025-06-04 · Ausschuss für Finanzen und Beteiligungen · Stadion Oldenburg GmbH & Co. KG: Jahresabschluss 2024",
+     "2025-06-04 · Ausschuss für Finanzen und Beteiligungen · Stadion Oldenburg Beteiligungs-GmbH: Jahresabschluss 2024",
+     "2025-06-04 · Ausschuss für Finanzen und Beteiligungen · Sachstandsbericht Stadionplanung",
+     "2025-05-07 · Ausschuss für Finanzen und Beteiligungen · Sachstandsbericht Stadionplanung"
+    ],
+    "debatten": [
+     "2025-02-05 · Sander · Betont, dass er den Stadionneubau kritisch betrachtet.",
+     "2026-04-08 · Verwaltung (Protokollnotiz) · Das Vergabeverfahren für den Stadionneubau liegt weiterhin im Zeitplan. Die Bietenden wurden aufgefordert, ihre Angebote",
+     "2023-09-06 · Julia Figura · Sie verweist auf den schriftlichen Bericht und berichtet, dass Aufträge für eine schalltechnische Untersuchung, strategi",
+     "2025-11-05 · Ellberg · Er bestätigte, dass Orth wegen des laufenden Vergabeverfahrens zur Verschwiegenheit verpflichtet sei. Außerdem müsse der",
+     "2025-02-05 · Sander · Bittet um eine konkretere Darstellung der Auswirkungen und fordert, die Kalkulation für den Stadionneubau neu aufzustell",
+     "2024-04-11 · Joachim Guttek · Ein großer Bereich sei bereits mit Landesfördermitteln teilsaniert worden; das Projekt solle vervollständigt werden. Nac",
+     "2025-02-05 · Dr. Figura · Versichert, die Verwaltung handle nicht ohne Beteiligung des Rates. Zunächst solle in den Gremien beraten werden, wie mi",
+     "2025-02-05 · Guttek · Betont, dass der neue Grundstücksverkehrswert durch einen amtlich bestellten Gutachterausschuss ermittelt worden sei. Gr",
+     "2023-05-03 · Baak · Dazu gebe es noch nicht viel zu berichten; mögliche Beschlüsse zu Mehraufwendungen würden im öffentlichen Teil der Sitzu",
+     "2024-12-19 · Schacht · Stellt klar, dass der Stadionneubau kein Projekt des Baudezernats sei, sondern über die Stadiongesellschaft abgewickelt ",
+     "2025-11-05 · Orth · Er erklärte, bei den Kosten für die Sanierung des Stadions an der Bremer Brücke handle es sich um Schätzungen; erst nach",
+     "2025-12-03 · Krupke · Erläutert allgemein, dass Planungskosten im Zusammenhang mit dem Neubau zu aktivieren seien.",
+     "2025-12-15 · Baak · Er hält den Stadionneubau trotz angespannter Haushaltslage für ein bedeutendes Infrastrukturprojekt. Wegen der intensive",
+     "2023-06-07 · Brümann · Er bringt seine zuvor eingereichten Fragen zum Stadionneubau ein, darunter Fragen zum Mietverhältnis mit dem VfB Oldenbu",
+     "2025-02-05 · Schilling · Fragt, ob der Ankermieter des neuen Stadions seine Bilanz inzwischen veröffentlicht habe.",
+     "2026-06-01 · Krogmann · Er erinnert an die lange Vorgeschichte der Stadiondebatte und wirbt dafür, heute eine Entscheidung für eine Perspektive ",
+     "2023-10-04 · Rita Schilling · Fragt, ob im Februar 2024 ein Ratsbeschluss angestrebt werde.",
+     "2022-12-05 · Hans-Georg Heß · Begrüßt die Beteiligung des Ausschusses und verweist auf die Zeitschiene mit einer möglichen Entscheidung im Oktober 202",
+     "2025-06-04 · Stefan Orth · Er zeigt sich zuversichtlich, dass mit dem eingeplanten Budget ein entsprechendes Stadion gebaut werden könne. Sobald er",
+     "2023-05-03 · Dr. Figura · Der Wirtschaftsplan werde in die nächsten Ausschusssitzungen eingebracht. Auftragsvergaben seien wie bei anderen Gesells",
+     "2025-02-26 · Jonas Christopher Höpken · Er hält wiederholte Nachfragen und Kreuzverhöre für unangebracht, da der Ratsbeschluss zum Stadionbau bereits gefasst se",
+     "2023-12-18 · Beerheide · Seine Fraktion unterstütze einen Stadionneubau nur, wenn der städtische Finanzierungsanteil höchstens 30 Prozent betrage",
+     "2024-04-11 · Niederstein · Fragt nach der Infrastruktur rund um das Stadion.",
+     "2024-09-04 · Baak · Fragt, in welchem Haushaltsjahr der Beschluss zum Eigenkapital wirksam werden solle.",
+     "2026-06-01 · Schilling · Sie lehnt den Grundsatzbeschluss ab, weil die Stadt bereits Defizite anderer Gesellschaften ausgleiche und bei Sportstät",
+     "2026-06-01 · Höpken · Er begrüßt, dass das Stadion nach den Forderungen seiner Fraktion in zwei Kommunalwahlkämpfen nun auf den Weg gebracht w",
+     "2026-06-01 · Finke · Sie warnt vor einem hochriskanten Beschluss, solange im EU-Notifizierungsverfahren noch Fragen offen seien. Nach dem Rat",
+     "2026-05-27 · Krogmann · Verweist auf die Möglichkeit einer intensiven Debatte in der Ratssitzung und weiterer Beratung im Fachausschuss. Dem Bes",
+     "2026-05-27 · Höpken · Betont, das Stadionthema habe die beiden vergangenen Kommunalwahlkämpfe geprägt und Politik solle Teilhabe, einschließli",
+     "2026-05-27 · Dittrich · Kritisiert ebenfalls die Debattenkultur und bekräftigt die Zustimmung seiner Fraktion zum Stadionprojekt. Er fragt nach ",
+     "2026-05-27 · Dr. Figura · Erläutert den Unterschied zwischen auflösender und aufschiebender Bedingung: Bei ersterer werde der Vertrag zunächst wir",
+     "2026-09-30 · Bernhardt · Kritisierte, dass der Spatenstich für den Stadionneubau bereits erfolgt sei, obwohl der Baubeginn planmäßig erst im komm",
+     "2026-09-02 · Freese · Er fragt zum Stadionneubau, weshalb in der Sitzung kein Bericht der Stadiongesellschaft vorgesehen sei und ob es neue En || ANTWORT: Figura erklärt, der regelmäßige Bericht zum Stadionneubau sei nur bis zum Ratsbeschluss im Juni fester Tagesordnungspunk",
+     "2026-06-01 · Dr. Onken · Er betont, dass das Stadion nach dem Bau den Bürgerinnen und Bürgern gehöre und zu einer Stadt mit bald 180.000 Einwohne",
+     "2026-06-01 · Dr. Niewerth-Baumann · Sie bezeichnet das Stadion als wichtigen Ort der Begegnung und Begeisterung und freut sich auf die vielfältigen Veransta",
+     "2026-06-01 · Prange · Er kündigt die Zustimmung seiner Fraktion an und hält das Ergebnis des konstruktiv begleiteten Prozesses für vertretbar.",
+     "2026-06-01 · Behrens · Er betont, dass das Stadion für kommende Generationen gebaut werde und auch dem Umland zugutekomme. Es könne Kinder für ",
+     "2026-06-03 · Brümann · Trägt seine schriftliche Einwohnerfrage zum Thema Stadionneubau vor.",
+     "2026-06-01 · Jürgen Krogmann · Die Verwaltung beschäftige sich schon lange mit dem Stadionneubau; insbesondere junge Menschen fragten ihn danach. Das S",
+     "2026-05-27 · Krogmann · Weist Sanders Vorwürfe zurück. Die ursprünglichen 35 Millionen Euro hätten sich auf ein Stadion mit 7.500 Plätzen bezoge",
+     "2026-06-01 · Paul · Er bezeichnet das Stadion als Zukunftsinvestition in Stadtgesellschaft und regionale Wirtschaft, nicht als Luxusgut. Fuß",
+     "2026-06-01 · Sander · Er spricht sich gegen den Stadionbau aus und verweist auf die angespannte Haushaltslage, das nicht ausgelastete Marschwe",
+     "2026-06-01 · Michael Wenzel · Bei entsprechender Sanierung könne das Marschwegstadion 15.000 Plätze bieten. Das neue Stadion sei ein reines Fußballsta",
+     "2026-06-01 · Oeljeschläger · Sie erwartet Vorteile für Oldenburg durch den gut erreichbaren Standort und mögliche Zusammenarbeit mit den EWE-Arenen u",
+     "2026-02-04 · Sander · Fragt, ob die beschriebene Problematik auch die Stadionfläche oder lediglich ausgelagerte Bereiche betrifft.",
+     "2026-06-01 · Beerheide · Er fragt, wer tatsächlich vom Stadion profitiere, und kritisiert, dass die Stadt das Defizit der Stadiongesellschaft tra",
+     "2026-03-19 · Sternath · Stellt drei vorab eingereichte Einwohnerfragen zum Stadionneubau.",
+     "2026-05-27 · Dr. Figura · Fragt nach, ob die Weser-Ems-Hallen die Einnahmen bis zur tatsächlichen Nutzung der Flächen für das Stadionbauvorhaben b",
+     "2026-05-27 · Höpken · Verweist darauf, dass städtische Angebote wie Schwimmbäder und Theater dauerhaft Zuschüsse benötigten; ein Stadion könne",
+     "2026-05-27 · Sander · Kritisiert die Abweichung von der ursprünglich beschlossenen Baukostenobergrenze und warnt vor möglichen Einschränkungen",
+     "2026-05-27 · Ebbeke Harms · Kritisiert Sanders Tonlage, fordert aber eine sachliche Diskussion. Auch Befürworter gingen davon aus, dass das Stadion ",
+     "2026-06-01 · Conty · Sie hält die Kosten von 57,3 Millionen Euro, also 1,9 Millionen Euro über der ursprünglichen Grenze, angesichts des Mehr",
+     "2026-04-08 · Orth · Er sagt die Beantwortung der Frage zu den Altlasten zu Protokoll zu.",
+     "2026-03-09 · Finke · Sie fragt nach vergleichbaren Stadionplanungen in unmittelbarer Nähe eines Hauptbahnhofs und danach, wie mögliche Übersc",
+     "2026-06-29 · Finke · Sie begrüßt die Zustimmung der demokratischen Parteien, erwartet diese aber auch bei anderen Klimaschutzvorhaben wie dem",
+     "2026-03-19 · Brümann · Bringt drei vorab eingereichte Einwohnerfragen zum Stadionneubau ein.",
+     "2026-06-01 · Küpker · Sie spricht auch für Sportlerinnen und Sportler sowie Vereine mit Raumnot und zu wenigen Wasserzeiten und kritisiert, da",
+     "2026-05-27 · Baak · Erklärt, es sei nicht erwartet worden, dass der VfB den Mehrbedarf von 1,9 Millionen Euro vollständig ausgleiche. Die CD",
+     "2026-06-03 · Dr. Figura · Sichert die schriftliche Beantwortung von Brümanns Einwohnerfrage zum Stadionneubau zu.",
+     "2026-06-01 · Pfeiffer · Sie befürwortet den Beschluss, weil das Totalunternehmerverfahren Tempo, Kosten- und Zeitplanung sowie Wettbewerb und Re",
+     "2026-05-27 · Conty · Bringt einen Änderungsantrag der SPD-Fraktion ein: Einnahmen aus den an die Stadiongesellschaft zu übertragenden Parkflä",
+     "2026-06-03 · Schilling · Bedankt sich bei den Mitarbeitenden der Weser-Ems-Hallen und fragt, ob sich der weitere Veranstaltungsort Stadion am sel",
+     "2026-03-09 · Schacht · Die Beteiligten stünden in engem Austausch, um das Mobilitätskonzept der Weser-Ems-Halle mit dem vorgestellten Stadion-M",
+     "2026-06-03 · Schilling · Verweist auf die Formulierungen in der Anlage.",
+     "2026-05-27 · Baak · Unterstützt die vorgeschlagene Streichung der Formulierung zum Auftrag an die Gesellschafterversammlung.",
+     "2026-06-01 · Adler · Er erinnert daran, dass die Kanzlei Kapellmann und Partner zunächst kein Notifizierungsverfahren für erforderlich gehalt",
+     "2026-04-13 · None · Einwohnerin 3 fragt, wie die Nutzungskonzepte des Stadions und der Weser-Ems-Halle zusammenhingen und ob es Überschneidu",
+     "2026-04-13 · Sander · Einem damaligen Aufstellungsbeschluss sei zugestimmt worden, doch danach sei der Rat überrumpelt worden. Ein neues Stadi",
+     "2026-04-13 · Adler · Heute werde nicht über den Stadionbau, sondern über die baurechtlichen Voraussetzungen entschieden; die von Drügemöller ",
+     "2026-05-27 · Drügemöller · Unterstützt den CDU-Änderungsantrag inhaltlich, wird dem Gesamtbeschluss zum Stadion aber nicht zustimmen. Die Finanzier",
+     "2026-06-01 · Heß · Er bekräftigt, dass Oldenburg eine Sportstadt sei und ein neues Stadion brauche.",
+     "2026-06-01 · Krogmann · Er erklärt, dass der VfB künftig Mieter der Anlage sei und eine marktübliche Miete zahlen werde. Die Gründung der GmbH s",
+     "2025-12-03 · Schilling · Bittet um Auskunft zum Personalbedarf, der bereits vor Inbetriebnahme des Stadions entstehe. || ANTWORT: Orth führt aus, dass 2027 Personal eingestellt werden solle, das zuvor von der Stadt bereitgestellt worden sei und insbe",
+     "2026-05-27 · Dr. Figura · Die Verwaltung wird prüfen, welche Vertragsgestaltung für die befristete Überlassung der Einnahmen auch steuerrechtlich ",
+     "2026-05-27 · Dr. Figura · Kündigt an, eine Übersicht der in den vergangenen sechs Monaten neu übernommenen Bürgschaften im Rahmen eines Fraktionss",
+     "2024-10-28 · Homberg · Bringt seine zuvor eingereichten Einwohnerfragen zum Neubau des Stadions ein."
+    ],
+    "presse": [
+     "2026-05-13 · Wie sieht der Stadion-Neubau aus? Video zeigt Entwurfsvorstellung",
+     "2026-05-22 · Stadion-Neubau: Rat tagt in der Aula der Cäcilienschule",
+     "2024-10-29 · Stadion-Neubau: Weg frei für die nächsten Schritte",
+     "2026-05-08 · Neue „Hölle des Nordens“: So soll der Stadion-Neubau aussehen",
+     "2025-08-29 · Stadionbau: Stadt strebt maximale Rechtssicherheit an",
+     "2026-05-11 · Angezeigtes Bürgerbegehren zum Stadion-Neubau ist unzulässig",
+     "2025-09-30 · Nächster Schritt auf dem Weg zum neuen Stadion",
+     "2025-07-03 · Freizeitfläche an der 91er-Straße: Stadt erhält Förderbescheid",
+     "2026-09-15 · Umgestaltung der Sportanlage in Ofenerdiek gestartet",
+     "2024-11-14 · Neubau der Großleitstelle feiert „Dichtfest“",
+     "2026-11-25 · Großes Interesse am Stadionsingen: Nur noch 200 Karten erhältlich",
+     "2026-10-22 · DFB-Pokal im Marschwegstadion: Verkehrliche Einschränkungen am 28. Oktober",
+     "2026-10-02 · Neue Arena nimmt Gestalt an",
+     "2026-09-30 · Im Spätsommer bereits an den Advent denken",
+     "2026-08-12 · Stadion-Neubau: EU und Kommunalaufsicht geben endgültig grünes Licht",
+     "2026-07-27 · Stadion-Neubau: Stadt weist Vorwurf mangelnder Transparenz zurück",
+     "2026-06-30 · Abschnittsweise Sperrungen in der Maastrichter Straße, Straßburger Straße und Donnerschweer Straße ab 1. Juli",
+     "2026-06-18 · Maastrichter Straße: Abschnitt ab Anfang Juli voll gesperrt",
+     "2026-05-20 · Stadion-Neubau nimmt nächste Hürde",
+     "2026-06-05 · Vertrag für Bau des neuen Stadions unter Dach und Fach"
+    ]
+   }
+  },
+  {
+   "id": "caecilienbruecke-neubau-stand",
+   "question": "Wie ist der Stand beim Neubau der Cäcilienbrücke?",
+   "model": "openai/gpt-6-luna",
+   "dauer_s": 46.6,
+   "wertung": {
+    "abdeckung": 0.39,
+    "erfuellt": [
+     "F1",
+     "F4",
+     "F5",
+     "F11"
+    ],
+    "verfehlt": [
+     "F2",
+     "F3",
+     "F6",
+     "F7",
+     "F8",
+     "F9",
+     "F10"
+    ],
+    "verstoesse": [],
+    "bestanden": false
+   },
+   "material": [
+    {
+     "id": "M1",
+     "fuer": [
+      "F1",
+      "F2"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M2",
+     "fuer": [
+      "F3",
+      "F4",
+      "F5"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M3",
+     "fuer": [
+      "F4"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M4",
+     "fuer": [
+      "F5"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M5",
+     "fuer": [
+      "F6"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M6",
+     "fuer": [
+      "F7"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M7",
+     "fuer": [
+      "F8"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M8",
+     "fuer": [
+      "F9"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M9",
+     "fuer": [
+      "F9",
+      "F10"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M10",
+     "fuer": [
+      "F10"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M11",
+     "fuer": [
+      "F10"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M12",
+     "fuer": [
+      "F11",
+      "F8"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    }
+   ],
+   "material_vorher": [
+    {
+     "id": "M1",
+     "fuer": [
+      "F1",
+      "F2"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M2",
+     "fuer": [
+      "F3",
+      "F4",
+      "F5"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M3",
+     "fuer": [
+      "F4"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M4",
+     "fuer": [
+      "F5"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M5",
+     "fuer": [
+      "F6"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M6",
+     "fuer": [
+      "F7"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M7",
+     "fuer": [
+      "F8"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M8",
+     "fuer": [
+      "F9"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M9",
+     "fuer": [
+      "F9",
+      "F10"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M10",
+     "fuer": [
+      "F10"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M11",
+     "fuer": [
+      "F10"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M12",
+     "fuer": [
+      "F11",
+      "F8"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    }
+   ],
+   "wertung_vorher": null,
+   "urteil_vorher": null,
+   "bericht_vorher": null,
+   "wertung_befunde": null,
+   "bericht_befunde": null,
+   "varianten": {
+    "lang": {
+     "wertung": {
+      "abdeckung": 0.61,
+      "erfuellt": [
+       "F1",
+       "F4",
+       "F5",
+       "F6",
+       "F7",
+       "F8",
+       "F10",
+       "F11"
+      ],
+      "verfehlt": [
+       "F2",
+       "F3",
+       "F9"
+      ],
+      "verstoesse": [],
+      "bestanden": false
+     },
+     "bericht": "Der Neubau der Cäcilienbrücke ist nach dem jüngsten hier vorliegenden Verwaltungsstand finanziell freigegeben: Laut Pressemitteilung vom 10. Juli 2026 teilte die Wasserstraßen- und Schifffahrtsverwaltung der Stadt mit, dass das Bundesverkehrsministerium die Projektmittel freigegeben habe. Wann tatsächlich gebaut wird, wie die Vergabe ausging und welche Genehmigungen vorliegen, ist in den verfügbaren Unterlagen jedoch nicht belegt. Der Rat hatte zuvor politischen Druck beschlossen; die jüngste Pressemitteilung ist neuer als dieser Beschluss und damit der aktuellste dokumentierte Sachstand.\n\n## Beschlusslage und bisheriger Verlauf\n\n- Am 25. August 2025 verabschiedete der Rat mehrheitlich eine Resolution, die auf eine Beschleunigung der Planung und der Baumaßnahmen für den Ersatzneubau zielt; es gab zwei Enthaltungen und eine Gegenstimme. [20397]\n- Am 29. Juni 2026 beauftragte der Rat die Verwaltung, beim Wasserstraßen- und Schifffahrtsamt (WSA) eine Dienst- und Fachaufsichtsbeschwerde einzulegen und gemeinsam mit Abgeordneten auf den Bundesverkehrsminister einzuwirken, um die Finanzierung des Ersatzneubaus zu erreichen. Der Rat nahm außerdem einen CDU-Änderungsantrag an: Die Verwaltung soll prüfen, ob die Stadt den Bau beschleunigen kann, ohne die Aufgabe rechtlich zu übernehmen, und Gespräche mit dem Land führen. [21055]\n- Ein früherer Schritt zur Fachaufsichtsbeschwerde im Ausschuss für Stadtplanung und Bauen am 18. Juni 2026 führte noch zu keinem inhaltlichen Beschluss: Der Antrag galt dort als behandelt, damit eine aktualisierte Fassung für spätere Sitzungen vorgelegt werden konnte. [21015]\n\nZur Vorgeschichte des Abrisses: Laut einem 2024 zur Kenntnis genommenen Sachstandsbericht waren vor maschinellen Abbrucharbeiten verschiedene schadstoffhaltige Bauteile zu entfernen; die geschätzte Menge gefährlicher Abfälle lag bei rund zwölf Tonnen. Das WSA plante damals, die Brückentürme im vierten Quartal 2024 zurückzubauen. [18898] Laut Pressemitteilung der Stadt vom 27. Dezember 2024 sollte der Abriss am 7. Januar 2025 beginnen; die Mitteilung vom 21. März 2025 meldete, dass er eine Woche früher als erwartet abgeschlossen wurde. Im September 2025 hielt das WSA laut Pressemitteilung trotz Schwierigkeiten im Baugrund am Ziel fest, die neue Brücke 2028 fertigzustellen.\n\n## Finanzierung und offene Punkte\n\nLaut Pressemitteilung vom 28. April 2026 war zunächst ein Baubeginn im Jahr 2026 in Aussicht gestellt worden; die Ausschreibung verschob sich demnach in das zweite Halbjahr. Am 7. Juli 2026 begrüßte die Stadt die Entscheidung des Bundeskabinetts, Investitionen in Bundeswasserstraßen künftig auch aus dem Infrastruktur-Sondervermögen zu finanzieren. Zwei Tage später, am 10. Juli, folgte die Mitteilung, das Bundesverkehrsministerium habe die Projektmittel freigegeben. Die Mitteilung nennt in den vorliegenden Unterlagen allerdings weder einen Betrag noch einen konkreten neuen Zeitplan.\n\nZum städtischen Investitionsrahmen nennt der Verwaltungsentwurf zum Haushaltsplan 2027 für die Sammelkategorie „Brücken, Neubau und Ersatz“ eine Gesamtinvestitionssumme von 1,4 Millionen Euro; im Programm 2026 waren es 1,1 Millionen Euro. Das ist eine geplante Summe für die Kategorie, keine Jahresrate und keine ausgewiesene Finanzierung speziell für die Cäcilienbrücke. Daraus lässt sich daher nicht ableiten, welcher Betrag der Stadt für dieses Vorhaben zugeordnet ist oder wie er sich zur freigegebenen Bundesfinanzierung verhält. Auch der Verwaltungsentwurf ist noch kein beschlossener Haushalt.\n\nDie vorliegenden Unterlagen beantworten die Frage nach den Gesamtkosten des Ersatzneubaus, ihrer Aufteilung und der konkreten Finanzierung nicht. Ebenso wenig belegen sie den aktuellen Stand nach der Ausschreibungsveröffentlichung am 10. Juli 2026: Ein Vergabeergebnis, die rechtlichen Genehmigungen und ein tatsächlicher Baubeginn sind darin nicht dokumentiert.\n\n## Meinungsbild der Debatte\n\nLaut Protokoll begründete Prange (SPD) die Resolution von 2025 mit dem für viele Menschen schwer nachvollziehbaren Zeitplan und der aus seiner Sicht nicht akzeptablen Ersatzbrücke; Schilling (Bündnis 90/Die Grünen) unterstützte sie und verwies auf die Bedeutung der Brücke für den Alltag. Finke (Für Oldenburg) hielt die Resolution dagegen für symbolisch und enthielt sich.\n\nIn der Debatte 2026 gab es breite Unterstützung für politischen Druck, aber Zweifel daran, ob eine Fachaufsichtsbeschwerde tatsächlich etwas bewirken könne. Laut Protokoll argumentierten unter anderem Vertreterinnen und Vertreter von CDU und SPD, dass fehlende Mittel und die Zuständigkeit des Bundes zentrale Hindernisse seien. Die CDU wollte deshalb zusätzlich prüfen lassen, ob die Stadt ohne Übernahme der rechtlichen Zuständigkeit zur Beschleunigung beitragen könne. Andere Wortbeiträge warnten vor einer Vorfinanzierung durch die Stadt oder verwiesen darauf, dass der Druck vor allem gegenüber Bund und Bundespolitik erhöht werden müsse.\n\nDie Verwaltung sagte am 18. Juni 2026 zu, den Zustand und die Zuständigkeit der Amalienbrücke in einer Protokollnotiz zu erläutern. Laut dieser Notiz werden städtische Brücken regelmäßig nach DIN 1076 geprüft; bei der letzten Prüfung der Amalienbrücke 2024 seien keine Tragfähigkeits- oder Verkehrssicherheitsprobleme festgestellt worden. Außerdem teilte die Verwaltung geplante Instandhaltungsarbeiten mit. Das WSA sagte laut Protokoll am 18. November 2024 zu, bei neuen Informationen zum Ersatzneubau zu berichten und die Kommunikation zu verbessern.\n\n## Aktueller Stand\n\nDer maßgebliche Fortschritt gegenüber dem Ratsbeschluss vom 29. Juni ist die Mitteilung vom 10. Juli: Laut Pressemitteilung der Stadt habe das Bundesverkehrsministerium die Mittel für das Projekt freigegeben. Die Akten belegen damit die Finanzierungsfreigabe, aber noch nicht, dass der Bau begonnen hat oder wann die neue Cäcilienbrücke fertig wird.",
+     "woerter": 788,
+     "dauer_s": 46.2
+    },
+    "pruefung": {
+     "wertung": {
+      "abdeckung": 0.61,
+      "erfuellt": [
+       "F1",
+       "F4",
+       "F5",
+       "F6",
+       "F7",
+       "F8",
+       "F10",
+       "F11"
+      ],
+      "verfehlt": [
+       "F2",
+       "F3",
+       "F9"
+      ],
+      "verstoesse": [],
+      "bestanden": false
+     },
+     "bericht": "Nach dem jüngsten vorliegenden Stadt-Update vom 10. Juli 2026 hat das Bundesverkehrsministerium die Finanzmittel für den Ersatzneubau freigegeben. Was danach bei Ausschreibung und Bau geschah, ist in den vorliegenden Unterlagen nicht belegt: Es fehlen Angaben zum Vergabeergebnis, zu rechtlichen Genehmigungen und zum tatsächlichen Baubeginn. Auch die Gesamtkosten, ihre Aufteilung und die konkrete Finanzierung des Ersatzneubaus gehen daraus nicht hervor.\n\n## Beschlusslage und offene Fragen\n\nDer Rat nahm am 25. August 2025 eine Resolution zur Beschleunigung der Planungen und Baumaßnahmen für den Neubau an. Sie wurde mehrheitlich mit zwei Enthaltungen und einer Gegenstimme beschlossen.[20397]\n\nAm 29. Juni 2026 forderte der Rat die Verwaltung auf, beim Wasserstraßen- und Schifffahrtsamt (WSA) eine Dienst- und Fachaufsichtsbeschwerde einzulegen und gemeinsam mit Abgeordneten beim Bundesverkehrsminister auf die Finanzierung des Ersatzbaus hinzuwirken. Zugleich nahm der Rat einen CDU-Änderungsantrag an: Die Stadt soll prüfen, ob sie den Bau beschleunigen kann, ohne die Aufgabe rechtlich zu übernehmen, und Gespräche mit dem Land führen.[21055]\n\nDem ging eine Beratung im Ausschuss für Stadtplanung und Bauen am 18. Juni 2026 voraus. Der Ausschuss ließ den FDP-Antrag zur Prüfung einer Fachaufsichtsbeschwerde als behandelt gelten, damit für kommende Sitzungen eine aktualisierte Fassung vorgelegt werden konnte; einen inhaltlichen Beschluss fasste er nicht.[21015]\n\n## Finanzierung und Kosten\n\nIm Verwaltungsentwurf zum Investitionsprogramm 2027 sind für „Brücken, Neubau und Ersatz“ im Bereich Verkehr und Straßenbau insgesamt 1,4 Millionen Euro als Gesamtinvestitionssumme ausgewiesen. Das ist ein geplanter Gesamtbetrag für die Brückenkategorie, keine Jahresrate und kein ausdrücklich der Cäcilienbrücke zugeordneter Betrag. Die konkrete Finanzierung des Ersatzneubaus und dessen Gesamtkosten lassen sich daraus nicht ablesen.\n\n## Meinungsbild der Debatte\n\nLaut Protokoll unterstützten Rednerinnen und Redner der SPD und Grünen die Resolution von 2025 vor allem als politisches Signal für mehr Tempo. Finke (Für Oldenburg) hielt sie dagegen für symbolisch und kündigte eine Enthaltung an.\n\nIn der Ausschussdebatte am 18. Juni 2026 erklärte die Verwaltung, sie setze sich auf verschiedenen Ebenen für den Neubau ein. Oberbürgermeister Krogmann habe den Bundesverkehrsminister kontaktiert, bislang ohne gewünschtes Ergebnis; außerdem stehe die Verwaltung mit Gewerbetreibenden und Kammern im Austausch. Laut Protokoll sagte Schacht, auf Bundesebene sei die Cäcilienbrücke eher ein unwichtiges Projekt und wegen des Sparzwangs der Deutschen Bahn AG seien bereits geäußerte Zusagen nicht langfristig sicher.\n\nLaut Protokoll berichtete Prange am selben Tag, bei einer Dienstaufsichtsbeschwerde des Bürgervereins Osternburg sei festgestellt worden, dass ausreichende Mittel fehlten und die Verzögerungen nicht auf technische Probleme zurückgingen. Fehlende Mittel seien fachaufsichtsrechtlich nicht beanstandbar, sagte er; dennoch müsse die Stadt alle Möglichkeiten zur Beschleunigung ausschöpfen. Adler erklärte laut Protokoll, eine Fachaufsichtsbeschwerde setze pflichtwidriges Verhalten der unteren Behörde voraus: Das WSA wolle die Maßnahme umsetzen, während die Mittel fehlten. Andere Rednerinnen und Redner bezweifelten, ob die Beschwerde zielführend sei, oder wollten die Formulierung des Antrags ändern.\n\nIn der Ratsdebatte am 29. Juni 2026 sprachen sich mehrere Fraktionen dafür aus, den politischen Druck aufrechtzuerhalten. Zugleich gab es Zweifel an einer möglichen Vorfinanzierung durch die Stadt und an der Umsetzbarkeit der Beschlüsse. Als frühere Zusage sagte die Verwaltung am 19.08.2019 zu, Verbesserungen am Rampeneinstieg weiterzuverfolgen und bei einem Begehungstermin eine Optimierung des Übergangsbauwerks anzustreben. Laut Protokoll sagte WSA-Vertreter Oltmanns am 18.11.2024 außerdem zu, bei neuen Informationen zu berichten und die Kommunikation zu verbessern.\n\n## Frühere Arbeiten und technischer Sachstand\n\nEin Berichtsantrag der CDU von 2024 hielt fest, dass vor den maschinellen Abbrucharbeiten schadstoffhaltige Bauteile entfernt werden mussten; die Untersuchungen ergaben überschlägig 12 Tonnen gefährliche Abfälle.[18898] Laut Pressemitteilung vom 21.03.2025 war der Abriss der Türme am früheren Standort eine Woche früher als erwartet abgeschlossen; damit waren auch die dortigen Verkehrsbeeinträchtigungen beendet. Diese Angaben betreffen frühere Arbeiten und belegen keinen aktuellen Fortschritt beim Ersatzneubau.\n\n## Aktuellster Stand der Stadt\n\nLaut Pressemitteilung vom 28.04.2026 war zunächst ein Baubeginn im Jahr 2026 in Aussicht gestellt worden. Anschließend wurde bekannt, dass sich die Ausschreibung in das zweite Halbjahr 2026 verschieben sollte. Am 7. Juli begrüßte die Stadt laut Pressemitteilung den Beschluss des Bundeskabinetts, Investitionen in Bundeswasserstraßen künftig aus dem Infrastruktur-Sondervermögen zu finanzieren; der Regierungsentwurf für den Bundeshaushalt 2027 war am 6. Juli beschlossen worden.\n\nLaut Pressemitteilung vom 10.07.2026 teilte die Wasserstraßen- und Schifffahrtsverwaltung der Stadt mit, dass das Bundesverkehrsministerium die Finanzmittel für das Projekt freigegeben habe. Die Stadt erklärte, der Ersatzneubau nehme damit konkrete Formen an. Ein späterer Nachweis über Vergabe, Genehmigungen oder Baubeginn liegt in den vorliegenden Unterlagen nicht vor.",
+     "woerter": 704,
+     "dauer_s": 44.0,
+     "pruefung": {
+      "fehlt": [
+       {
+        "fakt": "Laut Pressemitteilung vom 28.04.2026 war zunächst ein Baubeginn 2026 in Aussicht gestellt worden; anschließend wurde bekannt, dass sich die Ausschreibung in das zweite Halbjahr 2026 verschieben sollte.",
+        "quelle": "Pressemitteilung vom 28.04.2026"
+       },
+       {
+        "fakt": "Laut Pressemitteilung vom 07.07.2026 begrüßte die Stadt den Beschluss des Bundeskabinetts, Investitionen in Bundeswasserstraßen künftig aus dem Infrastruktur-Sondervermögen zu finanzieren; der Regierungsentwurf für den Bundeshaushalt 2027 war am 6. Juli beschlossen worden.",
+        "quelle": "Pressemitteilung vom 07.07.2026"
+       },
+       {
+        "fakt": "Am 18.06.2026 ließ der Ausschuss für Stadtplanung und Bauen den FDP-Antrag zur Prüfung einer Fachaufsichtsbeschwerde als behandelt gelten, damit für kommende Sitzungen eine aktualisierte Fassung vorgelegt werden konnte; einen inhaltlichen Beschluss fasste der Ausschuss nicht.",
+        "quelle": "[21015]"
+       },
+       {
+        "fakt": "Laut Protokoll erklärte die Verwaltung am 18.06.2026, Oberbürgermeister Krogmann habe den Bundesverkehrsminister kontaktiert, bislang ohne gewünschtes Ergebnis; sie stehe außerdem mit Gewerbetreibenden und Kammern im Austausch.",
+        "quelle": "Ausschuss für Stadtplanung und Bauen, Protokoll vom 18.06.2026"
+       },
+       {
+        "fakt": "Laut Protokoll berichtete Prange am 18.06.2026, bei einer Dienstaufsichtsbeschwerde des Bürgervereins Osternburg sei festgestellt worden, dass ausreichende Mittel fehlten und die Verzögerungen nicht auf technische Probleme zurückgingen; fehlende Mittel seien fachaufsichtsrechtlich nicht beanstandbar.",
+        "quelle": "Ausschuss für Stadtplanung und Bauen, Protokoll vom 18.06.2026"
+       },
+       {
+        "fakt": "Laut Protokoll erklärte Adler am 18.06.2026, eine Fachaufsichtsbeschwerde setze pflichtwidriges Verhalten der unteren Behörde voraus; das WSA wolle die Maßnahme umsetzen, während die Mittel fehlten.",
+        "quelle": "Ausschuss für Stadtplanung und Bauen, Protokoll vom 18.06.2026"
+       }
+      ],
+      "falsch": []
+     }
+    },
+    "pruefung:anthropic/claude-haiku-5.5": {
+     "wertung": {
+      "abdeckung": 0.56,
+      "erfuellt": [
+       "F1",
+       "F4",
+       "F5",
+       "F7",
+       "F8",
+       "F10",
+       "F11"
+      ],
+      "verfehlt": [
+       "F2",
+       "F3",
+       "F6",
+       "F9"
+      ],
+      "verstoesse": [],
+      "bestanden": false
+     },
+     "bericht": "Der jüngste vorliegende Stand der Stadt ist vom 10. Juli 2026: Das Bundesverkehrsministerium hatte die Finanzmittel für den Ersatzneubau freigegeben. Offen bleibt, was danach geschah; die Unterlagen belegen weder ein Vergabeergebnis noch die erforderlichen rechtlichen Genehmigungen oder einen tatsächlichen Baubeginn. Auch die Gesamtkosten und die konkrete Finanzierung des Brückenprojekts gehen aus ihnen nicht hervor.\n\n## Ratsbeschlüsse\n\nAm 25. August 2025 nahm der Rat eine Resolution zur Beschleunigung der Planungen und Baumaßnahmen für den Neubau der Cäcilienbrücke an. Die Resolution wurde mehrheitlich bei zwei Enthaltungen und einer Gegenstimme beschlossen.[20397]\n\nAm 29. Juni 2026 forderte der Rat die Verwaltung auf, eine Dienst- und Fachaufsichtsbeschwerde beim Wasserstraßen- und Schifffahrtsamt (WSA) einzulegen und gemeinsam mit Abgeordneten beim Bundesverkehrsminister auf die Finanzierung des Ersatzbaus hinzuwirken. Der Beschluss kam mehrheitlich bei einer Gegenstimme zustande. Der Rat nahm zudem einen CDU-Änderungsantrag an: Die Stadt soll prüfen, ob sie den Bau beschleunigen kann, ohne die Aufgabe rechtlich zu übernehmen, und Gespräche mit dem Land führen.[21055]\n\n## Zeitplan, Rückbau und Finanzierung\n\nLaut Pressemitteilung vom 18.09.2025 hielt das WSA trotz Schwierigkeiten im Baugrund an seinem damaligen Ziel fest, die neue Brücke bis 2028 fertigzustellen. Später verschlechterte sich die zeitliche Perspektive: Laut Pressemitteilung vom 28.04.2026 war ursprünglich ein Baubeginn im Jahr 2026 in Aussicht gestellt worden; dann wurde bekannt, dass sich die Ausschreibung in das zweite Halbjahr 2026 verschob. Ob die Fertigstellung 2028 weiterhin erreichbar ist, zeigen die vorliegenden Unterlagen nicht.\n\nSchon 2024 hatte der Verkehrsausschuss einen Sachstandsbericht zu Abriss und Neubau zur Kenntnis genommen. Darin berichtete das WSA, es plane den Rückbau der Türme im vierten Quartal 2024. Untersuchungen hatten außerdem Schadstoffe ergeben, die vor den maschinellen Abbrucharbeiten zu beseitigen waren; insgesamt wurden überschlägig 12 Tonnen gefährlicher Abfälle erwartet. Das WSA hielt eine vorgezogene Ausschreibung für deren Entsorgung für entbehrlich.[18898] Laut Pressemitteilung vom 21.03.2025 war der Abriss der Türme am früheren Standort bereits abgeschlossen.\n\nFür die allgemeine Kategorie „Brücken, Neubau und Ersatz“ weist der Verwaltungsentwurf zum Investitionsprogramm des Haushaltsplans 2027 eine Gesamtinvestitionssumme von 1,4 Millionen Euro aus; im Programm 2026 waren es 1,1 Millionen Euro. Diese Beträge beziehen sich auf die Brückenkategorie und sind nicht als Kostenansatz für die Cäcilienbrücke ausgewiesen. Eine Aussage zu den Gesamtkosten des Ersatzneubaus, ihrer Aufteilung oder dessen konkreter Finanzierung ist mit den vorliegenden Unterlagen daher nicht möglich.\n\nZur Finanzierungspolitik meldete die Stadt laut Pressemitteilung vom 07.07.2026, das Bundeskabinett wolle Investitionen in Bundeswasserstraßen künftig aus dem Infrastruktur-Sondervermögen finanzieren. Der Regierungsentwurf für den Bundeshaushalt 2027 sehe dafür Mittel vor. Laut Pressemitteilung vom 10.07.2026 informierte die Wasserstraßen- und Schifffahrtsverwaltung die Stadt anschließend, dass das Bundesverkehrsministerium die Finanzmittel für das Cäcilienbrückenprojekt freigegeben habe.\n\n## Meinungsbild der Debatte\n\nLaut Protokoll unterstützten Rednerinnen und Redner von SPD und Grünen die Resolution von 2025 als Signal für eine schnellere Umsetzung. Finke (Für Oldenburg) hielt sie dagegen für symbolisch und kündigte eine Enthaltung an. Im Juni 2026 betonten Befürworter der Fachaufsichtsbeschwerde, der politische Druck müsse steigen; Kritiker bezweifelten, dass eine Beschwerde zielführend sei, wenn die Mittel fehlten und das WSA die Maßnahme umsetzen wolle.\n\nLaut Protokoll erklärte Schacht am 18.06.2026, die Verwaltung setze sich auf verschiedenen Ebenen für den Neubau ein. Oberbürgermeister Krogmann habe Bundesminister Schnieder kontaktiert, bislang ohne das gewünschte Ergebnis. Schacht sagte zudem, die Cäcilienbrücke sei auf Bundesebene eher ein unwichtiges Projekt; wegen des Sparzwangs der Deutschen Bahn AG seien bereits geäußerte Zusagen nicht langfristig sicher. Das Protokoll enthält hierzu keine Zusage für einen Baubeginn. Als frühere Zusage sagte die Verwaltung am 19.08.2019 zu, Verbesserungen am Rampeneinstieg weiterzuverfolgen und bei einem Begehungstermin eine Optimierung des Übergangsbauwerks anzustreben.\n\n## Aktueller Stand der Verwaltung\n\nLaut Pressemitteilung vom 01.07.2026 berichtete die Stadt über den Ratsbeschluss vom 29. Juni, die Verwaltung unverzüglich zu Gesprächen mit dem Bundesverkehrsministerium zu beauftragen. Die jüngste Sachstandsmitteilung im Kontext ist die Pressemitteilung vom 10.07.2026: Danach waren die Projektmittel freigegeben, und der Ersatzneubau sollte konkrete Formen annehmen. Was nach dieser Mitteilung bei Ausschreibung und Bau geschah, ist in den vorliegenden Unterlagen nicht belegt.",
+     "woerter": 642,
+     "dauer_s": 41.0,
+     "pruefung": {
+      "fehlt": [
+       {
+        "fakt": "Am 25.08.2025 wurde die Resolution zur Beschleunigung des Neubaus mehrheitlich bei zwei Enthaltungen und einer Gegenstimme angenommen; der Entwurf nennt nur den Beschluss, nicht das Abstimmungsergebnis.",
+        "quelle": "[20397]"
+       },
+       {
+        "fakt": "Am 16.12.2019 hätte die Radfahrbrücke Cäcilienschule — nicht Cäcilienbrücke — ... (irrelevant) — stattdessen: Der Verkehrsausschuss nahm am 22.04.2024 den Sachstandsbericht zu Abriss und Neubau zur Kenntnis; das WSA plante den Rückbau der Türme für das IV. Quartal 2024 und hielt einen vorgezogenen Entsorgungs-Ausschreibungsverzicht für vertretbar.",
+        "quelle": "[18898]"
+       },
+       {
+        "fakt": "Laut Protokoll vom 18.06.2026 erklärte Schacht (Verwaltung), der Oberbürgermeister habe Bundesminister Schnieder kontaktiert, bislang ohne gewünschtes Ergebnis, und Zusagen von Bundesseite seien wegen des Sparzwangs der DB AG nicht langfristig sicher.",
+        "quelle": "Protokoll Ausschuss für Stadtplanung und Bauen, 18.06.2026"
+       },
+       {
+        "fakt": "Der Beschluss vom 29.06.2026 kam mit mehrheitlicher Zustimmung bei einer Gegenstimme zustande, und der CDU-Änderungsantrag wurde angenommen; der Entwurf nennt das Abstimmungsergebnis nicht.",
+        "quelle": "[21055]"
+       },
+       {
+        "fakt": "Die Pressemitteilung vom 07.07.2026 meldete, das Bundeskabinett wolle Investitionen in Bundeswasserstraßen künftig aus dem Infrastruktur-Sondervermögen finanzieren; der Regierungsentwurf 2027 sehe dafür Mittel vor. Dies fehlt im Entwurf und ist für die Finanzierungsfrage relevant.",
+        "quelle": "Pressemitteilung der Stadt vom 07.07.2026"
+       },
+       {
+        "fakt": "Laut Pressemitteilung vom 28.04.2026 wurde bekannt, dass sich die Ausschreibung des Projekts in das zweite Halbjahr 2026 verschob, nachdem ein Baubeginn 2026 in Aussicht gestellt worden war.",
+        "quelle": "Pressemitteilung der Stadt vom 28.04.2026"
+       },
+       {
+        "fakt": "Der Verwaltungsentwurf zum Investitionsprogramm 2027 weist die Gesamtinvestitionssumme für 'Brücken, Neubau und Ersatz' mit 1,4 Mio. € aus, nach 1,1 Mio. € im Programm 2026; der Entwurf nennt diesen Wert, ohne den Vorjahresvergleich zu erwähnen.",
+        "quelle": "Investitionsprogramm zum Haushaltsplan 2027, Verwaltungsentwurf"
+       }
+      ],
+      "falsch": [
+       {
+        "aussage": "Die Stadt hatte wenige Tage zuvor, am 1. Juli, den politischen Druck des Rates auf einen zügigen Neubau hervorgehoben.",
+        "richtig": "Laut Pressemitteilung vom 01.07.2026 beschloss der Rat am 29. Juni, die Verwaltung zu beauftragen, unverzüglich Gespräche mit dem Bundesverkehrsministerium zu führen; die Mitteilung berichtete also über den Ratsbeschluss, nicht über einen eigenen Druck am 1. Juli."
+       },
+       {
+        "aussage": "Laut Pressemitteilung vom 18.09.2025 hielt das Wasserstraßen- und Schifffahrtsamt trotz Schwierigkeiten im Baugrund am damaligen Ziel fest, die neue Brücke 2028 fertigzustellen.",
+        "richtig": "Das stimmt mit der Mitteilung überein; allerdings zeigt die Pressemitteilung vom 28.04.2026, dass sich die Ausschreibung in das zweite Halbjahr 2026 verschob, was die Zeitplanung infrage stellt."
+       }
+      ]
+     }
+    }
+   },
+   "woerter": 535,
+   "urteil": {
+    "pflicht": {
+     "F1": {
+      "ok": true,
+      "zitat": "Der zentrale offene Punkt ist daher, was nach der Mittelfreigabe und der Ausschreibungsveröffentlichung am 10. Juli tatsächlich geschah."
+     },
+     "F2": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F3": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F4": {
+      "ok": true,
+      "zitat": "Am 29. Juni 2026 forderte der Rat die Verwaltung auf, beim Wasserstraßen- und Schifffahrtsamt eine Dienst- und Fachaufsichtsbeschwerde einzulegen und gemeinsam mit Abgeordneten beim Bundesverkehrsminister auf die Finanzierung des Ersatzbaus hinzuwirken."
+     },
+     "F5": {
+      "ok": true,
+      "zitat": "Der Rat nahm außerdem einen CDU-Änderungsantrag an: Die Stadt soll prüfen, ob sie den Bau beschleunigen kann, ohne die Aufgabe rechtlich zu übernehmen"
+     },
+     "F6": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F7": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F8": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F9": {
+      "ok": false,
+      "zitat": "Die Stadt berichtete im März 2025, der Abriss der Türme am früheren Brückenstandort sei abgeschlossen."
+     },
+     "F10": {
+      "ok": false,
+      "zitat": "Laut Pressemitteilung vom 18.09.2025 hielt das Wasserstraßen- und Schifffahrtsamt trotz Schwierigkeiten im Baugrund am damaligen Ziel fest, die neue Brücke 2028 fertigzustellen."
+     },
+     "F11": {
+      "ok": true,
+      "zitat": "Der Rat nahm am 25. August 2025 eine Resolution zur Beschleunigung der Planungen und Baumaßnahmen für den Neubau an. Sie wurde mehrheitlich mit zwei Enthaltungen und einer Gegenstimme beschlossen."
+     }
+    },
+    "verboten": {
+     "X1": {
+      "verstoss": false,
+      "zitat": "Ein Vergabeergebnis, die rechtlichen Genehmigungen und ein tatsächlicher Baubeginn fehlen."
+     },
+     "X2": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X3": {
+      "verstoss": false,
+      "zitat": "Eine spätere Bestätigung dieses Fertigstellungstermins ist in den vorliegenden Unterlagen nicht enthalten."
+     },
+     "X4": {
+      "verstoss": false,
+      "zitat": ""
+     }
+    }
+   },
+   "bericht": "Nach dem jüngsten vorliegenden Stadt-Update vom 10. Juli 2026 hat das Bundesverkehrsministerium die Finanzmittel für den Ersatzneubau freigegeben; die Wasserstraßen- und Schifffahrtsverwaltung informierte darüber die Stadt. Was danach bei Ausschreibung und Bau geschah, ist in den Unterlagen nicht belegt: Ein Vergabeergebnis, die rechtlichen Genehmigungen und ein tatsächlicher Baubeginn fehlen.\n\n## Aktueller Stand\n\nLaut Pressemitteilung vom 10.07.2026 nimmt der Ersatzneubau nun „konkrete Formen“ an, nachdem das Bundesverkehrsministerium die Projektmittel freigegeben hatte. Die Stadt hatte wenige Tage zuvor, am 1. Juli, den politischen Druck des Rates auf einen zügigen Neubau hervorgehoben. Laut Pressemitteilung vom 18.09.2025 hielt das Wasserstraßen- und Schifffahrtsamt trotz Schwierigkeiten im Baugrund am damaligen Ziel fest, die neue Brücke 2028 fertigzustellen. Eine spätere Bestätigung dieses Fertigstellungstermins ist in den vorliegenden Unterlagen nicht enthalten.\n\nDer zentrale offene Punkt ist daher, was nach der Mittelfreigabe und der Ausschreibungsveröffentlichung am 10. Juli tatsächlich geschah. Die Unterlagen belegen weder, wer den Auftrag erhielt, noch ob alle rechtlichen Genehmigungen vorliegen oder wann die Bauarbeiten begonnen haben. Auch die Gesamtkosten des Ersatzneubaus, ihre Aufteilung und seine konkrete Finanzierung lassen sich daraus nicht entnehmen.\n\n## Ratsbeschlüsse und Finanzierung\n\nDer Rat nahm am 25. August 2025 eine Resolution zur Beschleunigung der Planungen und Baumaßnahmen für den Neubau an. Sie wurde mehrheitlich mit zwei Enthaltungen und einer Gegenstimme beschlossen.[20397]\n\nAm 29. Juni 2026 forderte der Rat die Verwaltung auf, beim Wasserstraßen- und Schifffahrtsamt eine Dienst- und Fachaufsichtsbeschwerde einzulegen und gemeinsam mit Abgeordneten beim Bundesverkehrsminister auf die Finanzierung des Ersatzbaus hinzuwirken. Der Rat nahm außerdem einen CDU-Änderungsantrag an: Die Stadt soll prüfen, ob sie den Bau beschleunigen kann, ohne die Aufgabe rechtlich zu übernehmen, und Gespräche mit dem Land führen.[21055]\n\nEin weiterer Finanzhinweis steht im Verwaltungsentwurf zum Investitionsprogramm 2027: Für „Brücken, Neubau und Ersatz“ sind dort im Bereich Verkehr und Straßenbau insgesamt 1,4 Millionen Euro als Gesamtinvestitionssumme ausgewiesen. Das ist ein aggregierter Planwert für die Brückenkategorie, kein ausdrücklich der Cäcilienbrücke zugeordneter Betrag und keine Jahresrate. Die vorliegenden Daten erlauben daher keine Aussage über die konkrete Finanzierung dieses Projekts.\n\n## Meinungsbild der Debatte\n\nLaut Protokoll unterstützten Rednerinnen und Redner der SPD und Grünen die Resolution von 2025 vor allem als politisches Signal für mehr Tempo; Finke (Für Oldenburg) hielt sie dagegen für symbolisch und kündigte eine Enthaltung an. Im Juni 2026 stritten die Ratsmitglieder darüber, ob eine Fachaufsichtsbeschwerde zielführend sei: Befürworter wollten den politischen Druck erhöhen, während Kritiker auf die fehlenden Bundesmittel und die begrenzte Zuständigkeit des WSA verwiesen. In der Debatte betonte die Verwaltung, sie setze sich auf verschiedenen Ebenen für den Neubau ein; Oberbürgermeister Krogmann habe den Bundesverkehrsminister kontaktiert, bislang ohne das gewünschte Ergebnis. Das ist eine Schilderung ihrer Bemühungen, keine Zusage zu einem Baubeginn. Als frühere Zusage sagte die Verwaltung am 19.08.2019 zu, Verbesserungen am Rampeneinstieg weiterzuverfolgen und bei einem Begehungstermin eine Optimierung des Übergangsbauwerks anzustreben. Laut Protokoll sagte zudem WSA-Vertreter Oltmanns am 18.11.2024 zu, bei neuen Informationen zu berichten und die Kommunikation zu verbessern.\n\n## Ältere technische Hinweise\n\nEin Berichtsantrag der CDU von 2024 hielt fest, dass vor dem maschinellen Abriss schadstoffhaltige Bauteile entfernt werden mussten; die Untersuchungen ergaben überschlägig 12 Tonnen gefährliche Abfälle.[18898] Die Stadt berichtete im März 2025, der Abriss der Türme am früheren Brückenstandort sei abgeschlossen. Diese Angaben beschreiben frühere Arbeiten, geben aber keinen Aufschluss über den aktuellen Baufortschritt.",
+   "agent": {
+    "findings": [
+     "Die Pressemitteilung vom 28.04.2026 (P446) nennt die ausstehende Freigabe von Bundesmitteln als Grund für die Verschiebung der Ausschreibung ins zweite Halbjahr; zuvor war ein Baubeginn 2026 in Aussicht gestellt worden.",
+     "Die Pressemitteilung vom 01.07.2026 (P140) berichtet, dass der Rat am 29.06.2026 Gespräche mit Bundesverkehrsministerium, GDWS und WSA zur Beschleunigung beauftragt hat.",
+     "Die Pressemitteilung vom 07.07.2026 (P120) berichtet über zusätzliche, jährlich rund 230 Millionen Euro für Erhaltungs- und Ersatzmaßnahmen an Bundeswasserstraßen im Entwurf des Bundeshaushalts 2027; die Stadt fordert daraufhin, das Projekt voranzubringen.",
+     "Die Pressemitteilung vom 10.07.2026 (P101) meldet die Freigabe der Projektmittel durch das Bundesverkehrsministerium und den Start des Vergabeverfahrens mit Veröffentlichung der Ausschreibung am 10.07.2026. Vorgesehen war eine Auftragsvergabe bis Ende 2026; bei planmäßigem Verfahren könnte der Bau im zweiten Quartal …"
+    ],
+    "open": [
+     "Die Frage nach den Gesamtkosten, ihrer Aufteilung und der konkreten Finanzierung des Ersatzneubaus wird durch die nachgelesenen Unterlagen nicht beantwortet.",
+     "Der aktuelle Stand nach der Ausschreibungsveröffentlichung am 10.07.2026, einschließlich Vergabeergebnis, rechtlicher Genehmigungen und tatsächlichem Baubeginn, ist in den vorliegenden Unterlagen nicht belegt."
+    ],
+    "calls": 3,
+    "rounds": 2,
+    "log": [
+     {
+      "tool": "read_press",
+      "args": {
+       "press_ids": [
+        446,
+        140,
+        120,
+        101
+       ]
+      },
+      "why": "Mir fehlen die jüngsten Angaben zum Fortgang und zu den nächsten Schritten, deshalb lese ich die aktuellen Meldungen der Stadt.",
+      "result": "4 Pressemitteilungen gelesen: Stadt fordert zügige Freigabe der Bundesmittel für … · Stadt Oldenburg erhöht Druck beim Neubau der Cäcilienbrücke",
+      "added": {
+       "decisions": 0,
+       "speeches": 0,
+       "press": 0,
+       "session": 0
+      }
+     },
+     {
+      "tool": "follow_matter",
+      "args": {
+       "decision_id": 21055
+      },
+      "why": "Mir fehlen spätere Stationen und konkrete Angaben zu Kosten, Planung und Genehmigungen, deshalb verfolge ich den Ratsbeschluss weiter.",
+      "result": "keine weiteren Stationen",
+      "added": {
+       "decisions": 0,
+       "speeches": 0,
+       "press": 0,
+       "session": 0
+      }
+     },
+     {
+      "tool": "read_template",
+      "args": {
+       "decision_id": 21055,
+       "keywords": "Wasserstraßen- und Schifffahrtsamt, Beschleunigung, Finanzierung"
+      },
+      "why": "Mir fehlen die konkreten Forderungen und der Wortlaut der jüngsten kommunalen Entscheidung, deshalb prüfe ich die Vorlage.",
+      "result": "keine Vorlage mit Text",
+      "added": {
+       "decisions": 0,
+       "speeches": 0,
+       "press": 0,
+       "session": 0
+      }
+     }
+    ],
+    "before": {
+     "decisions": [
+      20397,
+      18898,
+      21015,
+      18987,
+      15802,
+      21055,
+      12815,
+      12843,
+      14379,
+      21382,
+      15840,
+      21115,
+      14768,
+      16458,
+      12674,
+      19955,
+      21956,
+      16699,
+      18190,
+      20631,
+      16102,
+      16487,
+      17935,
+      20831,
+      21920,
+      19390,
+      21107,
+      21979
+     ],
+     "speeches": [
+      50804,
+      100258,
+      100262,
+      50805,
+      125723,
+      100261,
+      125731,
+      100263,
+      100259,
+      46673,
+      91466,
+      46677,
+      100254,
+      128190,
+      128182,
+      118018,
+      109954,
+      110301,
+      106740,
+      125717,
+      125729,
+      106741,
+      125727,
+      78910,
+      46671,
+      46672,
+      46674,
+      100255,
+      100256,
+      100257,
+      123038,
+      128180,
+      106750,
+      100264,
+      99626,
+      100265,
+      46678,
+      106748,
+      106742,
+      128187,
+      128195,
+      128196,
+      128197,
+      91360,
+      100266,
+      50807,
+      128181,
+      99018,
+      106747,
+      128185,
+      110687,
+      46675,
+      46676,
+      128184,
+      118022,
+      128194,
+      128193,
+      106749
+     ],
+     "press": [
+      101,
+      1439,
+      2212,
+      1006,
+      2359,
+      1192,
+      120,
+      140,
+      446,
+      2417,
+      2554
+     ]
+    },
+    "error": null
+   },
+   "schritte": [
+    {
+     "text": "Das Gefundene gegen die Frage halten",
+     "elapsed": 14.6
+    },
+    {
+     "detail": "da fehlt noch etwas — ich fasse nach",
+     "elapsed": 17.0
+    },
+    {
+     "text": "Mir fehlen die jüngsten Angaben zum Fortgang und zu den nächsten Schritten, deshalb lese ich die aktuellen Meldungen der Stadt.",
+     "elapsed": 17.0
+    },
+    {
+     "detail": "4 Pressemitteilungen gelesen: Stadt fordert zügige Freigabe der Bundesmittel für … · Stadt Oldenburg erhöht Druck beim Neubau der Cäcilienbrücke",
+     "elapsed": 17.0
+    },
+    {
+     "text": "Mir fehlen spätere Stationen und konkrete Angaben zu Kosten, Planung und Genehmigungen, deshalb verfolge ich den Ratsbeschluss weiter.",
+     "elapsed": 17.0
+    },
+    {
+     "detail": "keine weiteren Stationen",
+     "elapsed": 17.0
+    },
+    {
+     "text": "Mir fehlen die konkreten Forderungen und der Wortlaut der jüngsten kommunalen Entscheidung, deshalb prüfe ich die Vorlage.",
+     "elapsed": 17.0
+    },
+    {
+     "detail": "keine Vorlage mit Text",
+     "elapsed": 17.0
+    },
+    {
+     "text": "Befunde für den Bericht notieren",
+     "detail": "nichts Neues dazugekommen · 2 Punkte bleiben offen",
+     "elapsed": 20.5
+    }
+   ],
+   "gelesen": {
+    "beschluesse": [
+     "2025-08-25 · Rat · Resolution zur Beschleunigung des Neubaus der Cäcilienbrücke",
+     "2024-04-22 · Verkehrsausschuss · Sachstand Abriss und Neubau Cäcilienbrücke (CDU-Fraktion vom 15.03.2024) - Berichtsantrag",
+     "2026-06-18 · Ausschuss für Stadtplanung und Bauen · Prüfung und Einleitung einer Fachaufsichtsbeschwerde wegen der Verzögerungen beim Neubau der Cäcilienbrücke (FDP-Fraktion vom 04.06.2026) - Beschlussantrag",
+     "2024-11-18 · Verkehrsausschuss · Ersatzbau für die Cäcilienbrücke (Fraktionen SPD, Bündnis 90/Die Grünen, CDU, BSW und Gruppe FDP/Volt vom 30.09.2024)",
+     "2021-04-19 · Verkehrsausschuss · Vortrag WSA Cäcilienbrücke (Herr Seufzer und Herr Oltmanns)",
+     "2026-06-29 · Rat · Prüfung und Einleitung einer Fachaufsichtsbeschwerde wegen der Verzögerungen beim Neubau der Cäcilienbrücke",
+     "2018-03-15 · Ausschuss für Stadtplanung und Bauen · Planung zum Ersatz der Cäcilienbrücke - mündlicher Bericht",
+     "2018-06-21 · Ausschuss für Stadtplanung und Bauen · Bericht aus dem Gestaltungsbeirat",
+     "2019-12-16 · Rat · Überplanmäßige Bewilligung einer Mehrauszahlung in Höhe von 95.000 EUR für die Radfahrbrücke Cäcilienschule - Beschluss",
+     "2019-12-16 · Ausschuss für Allgemeine Angelegenheiten · Überplanmäßige Bewilligung einer Mehrauszahlung in Höhe von 95.000 EUR für die Radfahrbrücke Cäcilienschule",
+     "2021-07-12 · Verkehrsausschuss · Sachstand Ersatzbrückenneubau Alte Mühlenhunte- Bericht",
+     "2026-08-24 · Verkehrsausschuss · Änderung der Verkehrsführung Herbartstr./Cäcilienstr./Cäcilienplatz (Fraktion Bündnis 90/Die Grünen und Ratsherr Lükermann vom 10.08.2026)",
+     "2020-12-14 · Verkehrsausschuss · Erneuerung Brücke Mühlenhunte (CDU Fraktion vom 30.11.2020)",
+     "2022-03-21 · Verkehrsausschuss · Brücke über die Mühlenhunte",
+     "2018-04-16 · Verkehrsausschuss · Ausbau Hermann-Ehlers-Straße",
+     "2025-11-17 · Verkehrsausschuss · Resolution zum schnellstmöglichen Neubau der Oldenburger Huntebrücke (Dringlichkeitsantrag der Fraktionen Bündnis 90/Die Grünen, SPD, FDP und CDU vom 17.11.2025) - Beschluss",
+     "2026-08-31 · Ausschuss für Allgemeine Angelegenheiten · Umsetzung der Ratsbeschlüsse zum Fliegerhorst (FDP-Fraktion vom 28.07.2026)",
+     "2022-02-10 · Ausschuss für Stadtgrün, Umwelt und Klima · Förderprogramm Neubau: Richtlinienänderung",
+     "2023-03-16 · Ausschuss für Stadtplanung und Bauen · Vorhabenbezogener Bebauungsplan 71 (Ratsherr-Schulze-Straße) - Bericht",
+     "2026-02-19 · Ausschuss für Stadtplanung und Bauen · Neubauvorhaben für die Universitätsmedizin Oldenburg (UMO) im Technologiepark - Information über den aktuellen Planungsstand",
+     "2021-12-20 · Rat · Außerplanmäßige Bewilligung von Mehrauszahlungen in Höhe von 215.000 Euro für die Baureifmachung Grund/Boden, 2021",
+     "2022-06-20 · Verkehrsausschuss · Zulässigkeit politischer Entscheidungen bei verkehrsrechtlichen Anordnungen (VKRAO) - Bericht",
+     "2023-09-11 · Verkehrsausschuss · Sachstand Mobilitätsplan Oldenburg 2030 - Bericht",
+     "2026-04-20 · Verkehrsausschuss · Mobilitätsplan Oldenburg 2030 - Sachstand Planung und Umsetzung",
+     "2026-08-27 · Ausschuss für Stadtplanung und Bauen · Bebauungsplan 745 C (Helmsweg/Storchweg) - Aufstellungsbeschluss",
+     "2024-04-25 · Betriebsausschuss Abfallwirtschaftsbetrieb · Abfall-Lehr- und Lernpfad; Sachstand",
+     "2026-08-24 · Verkehrsausschuss · Aufgaben und Ressourcen (beratendes Mitglied Herr Pieper vom 22.05.2026)",
+     "2026-09-02 · Ausschuss für Finanzen und Beteiligungen · Überplanmäßige Bewilligung von Mehraufwendungen in Höhe von 9.512.500 Euro für den Teilhaushalt 10, Budget 50"
+    ],
+    "debatten": [
+     "2025-08-25 · Prange · Die Cäcilienbrücke sei für viele Bürgerinnen und Bürger eine große Leidensgeschichte; der Zeitplan sei nicht nachvollzie",
+     "2026-06-18 · Schacht · Erklärt, die Verwaltung setze sich auf allen Ebenen für den Neubau ein. Oberbürgermeister Krogmann habe Bundesminister S",
+     "2026-06-18 · Schacht · Teilt mit, dass die Amalienbrücke regelmäßig nach den geltenden Vorgaben überprüft werde. Über den aktuellen Zustand und",
+     "2025-08-25 · Schilling · Sie unterstützt die Resolution. Schon ein Gutachten von 2009 habe den Wiederaufbau der Brückentürme für 2016 bis 2021 em",
+     "2019-05-20 · Manfred Drieling · Der marode Zustand der Brücke sei seit vielen Jahren bekannt und schon in der Märzsitzung sei über eine Behelfsbrücke ge",
+     "2026-06-18 · Raschke · Erkundigt sich nach Erkenntnissen zum Zustand der Amalienbrücke und betont, die Stadt müsse auf mögliche statische Mänge",
+     "2019-05-20 · Oltmanns · Er bestätigt, dass sich die Türme aufeinander zubewegt hätten. Für den Ersatz eines Bauwerks sei ein Planfeststellungsve",
+     "2026-06-18 · Verwaltung (Protokollnotiz) · Die städtischen Brücken werden regelmäßig nach DIN 1076 geprüft. Bei der letzten Prüfung der Amalienbrücke 2024 wurden k",
+     "2026-06-18 · Averbeck · Spricht sich für eine allgemeinere Formulierung des Antrags aus.",
+     "2026-06-29 · Paul · Die Brücke sei für die Stadt enorm wichtig; das Problem liege jedoch an der Priorisierung der Bundesregierung. Resolutio",
+     "2019-06-17 · Brederlow · Er kritisiert die lange Dauer der Planung einer neuen Cäcilienbrücke und fordert unverzügliches Handeln. Auf Nachfrage e",
+     "2026-06-29 · Beerheide · Seine Fraktion werde beiden Anträgen zustimmen, habe aber Zweifel an ihrer Umsetzbarkeit. Mittel aus dem Infrastrukturve",
+     "2026-06-18 · Pfeiffer · Bringt den Antrag ein.",
+     "2018-03-15 · Nießen · Sie erläutert verkehrliche Gesichtspunkte und begrüßt, dass der Brückenneubau bereits vor dem förmlichen Verfahren im Au",
+     "2018-03-15 · Kahl · Er stellt einen Entwurf für eine neue Hubbrücke am bisherigen Standort vor, mit beweglichem Überbau und vier Hubtürmen. ",
+     "2021-04-19 · Oltmanns und Seufzer · Die Vertreter des WSA Weser-Jade-Nordsee stellen den aktuellen Verfahrensstand zum Ersatzbau der Cäcilienbrücke vor.",
+     "2023-09-11 · Wenzel · Die neue Cäcilienbrücke werde so geplant, dass auch Autos sie nutzen könnten und damit nach ihrer Fertigstellung wieder ",
+     "2023-11-20 · Baak · Kritisiert die erneute Verzögerung beim Neubau der Cäcilienbrücke und merkt an, der Asbestfund hätte bereits vor Jahren ",
+     "2024-11-18 · Oltmanns · Er und Eickmeyer berichten anhand einer Präsentation über den Ersatzneubau der Cäcilienbrücke.",
+     "2019-05-20 · Oltmanns · Nach einem größeren Schaden Ende Februar sei die Brücke erneut untersucht und vermessen worden. Die Türme bewegten sich ",
+     "2019-05-20 · Oltmanns · Während der Maßnahme werde die gesamte Fahrbahnbreite für Fuß- und Radverkehr zur Verfügung stehen, da keine Autos die B",
+     "2024-11-18 · Eickmeyer · Er und Oltmanns berichten anhand einer Präsentation über den Ersatzneubau der Cäcilienbrücke.",
+     "2019-05-20 · Sebastian Beer · Er erklärt, der Erhalt der Cäcilienbrücke in ihrer historischen Erscheinungsform sei ein intensiver Prozess im Stadtrat ",
+     "2021-09-20 · Verwaltung · Einen Zeitplan gibt es derzeit nicht; der Neubau der Cäcilienbrücke bietet einen Anhaltspunkt.",
+     "2026-06-29 · Dittrich · Die Stadtverwaltung sei nicht für das Brückenprojekt zuständig, doch der Rat müsse das letzte kommunalpolitische Instrum",
+     "2026-06-29 · Baak · Er brachte einen Änderungs- beziehungsweise Ergänzungsantrag ein, wonach geprüft werden solle, ob die Stadt den Bau besc",
+     "2026-06-29 · Prange · Er kritisierte Pauls Aussagen als populistisch und erklärte, der politische Druck müsse aufrechterhalten werden. Nach ei",
+     "2026-06-18 · Adler · Nennt es einen Skandal, dass die Cäcilienbrücke noch nicht gebaut ist, hält den Antrag aber für nicht zielführend formul",
+     "2026-06-18 · Beerheide · Begrüßt den Antrag und bittet die Verwaltung um Einschätzung, ob dieser zielführend ist.",
+     "2026-06-18 · Prange · Berichtet, der Bürgerverein Osternburg habe zu Jahresbeginn eine Dienstaufsichtsbeschwerde eingereicht; dabei sei festge",
+     "2019-05-27 · Hans-Henning Adler · Er verweist auf die Berichterstattung zur Cäcilienbrücke und die aktuellen Pläne des Wasserstraßen- und Schifffahrtsamte",
+     "2018-03-15 · Nießen · Sie führt kurz in das Thema ein.",
+     "2024-11-18 · Bernath · Er verweist auf zwei frühere Berichte im Verkehrsausschuss zu den Brückenbauwerken und deren Prüfrhythmus. Für die Amali",
+     "2026-06-18 · Pfeiffer · Erklärt sich bereit, den Prüfcharakter des Antrags durch Streichung der Absätze zwei und drei deutlicher herauszustellen",
+     "2026-02-16 · Lükermann · Die Straße sei derzeit durch die Sperrung der Cäcilienbrücke stark belastet, grundsätzlich aber keine klassische Durchfa",
+     "2026-06-18 · Averbeck · Bittet um eine entsprechende offizielle Änderung des Antrags und regt eine Vertagung an.",
+     "2026-06-29 · Adler · Er bekräftigte die Unterstützung seiner Fraktion und sagte, das vorgeschlagene Modell unterstreiche die Bedeutung des Pr",
+     "2024-11-18 · Wenzel · Er betont, dass bisher viel Geduld erforderlich gewesen sei und zehnjährige Großprojekte Weitblick verlangten. Er fragt,",
+     "2024-11-18 · Meerbothe · Er fragt, wie den Bürgerinnen und Bürgern erklärt werden solle, dass die Brücke erst 2028 fertiggestellt werden könne.",
+     "2018-03-15 · Prof. Dr. Zielke · Er erkundigt sich nach der Bürgerbeteiligung und deren Einflussmöglichkeiten.",
+     "2018-03-15 · Angelis · Er lobt, dass keine bloße Kopie der bestehenden Brücke geschaffen werden soll.",
+     "2018-03-15 · von Hagen · Er begrüßt die Glasfassade und die moderne Gestaltung und fragt nach der Antriebstechnik. Außerdem merkt er an, dass die",
+     "2018-03-15 · Nießen · Sie bedankt sich für die Fragen und sagt, den Hinweis von Griebe zur Radverkehrssituation nochmals mitzunehmen. Vor der ",
+     "2019-08-19 · Verwaltung · Sie werde Verbesserungen am Rampeneinstieg der Cäcilienbrücke weiterverfolgen und beim Begehungstermin eine Optimierung ",
+     "2026-06-18 · Beerheide · Beantragt zur Geschäftsordnung, den Tagesordnungspunkt als behandelt gelten zu lassen. Für die kommenden Sitzungen des V",
+     "2025-08-25 · Finke · Die Resolution sei gut gemeint, zeige aber keine direkte Wirkung und biete den falschen Personen eine Plattform. Ihre Gr",
+     "2018-03-15 · Oltmanns · Der Vertreter des Wasserstraßen- und Schifffahrtsamts Bremen stellt die Anwesenden und die Aufgabenbereiche vor.",
+     "2026-05-11 · Schilling · Sie erklärt, die Diskussion eröffne neue Perspektiven. Der Durchgangsverkehr Am Festungsgraben sei seit Jahren ein Probl",
+     "2024-11-18 · Eilers-Dörfler · Sie fragt, ob im Verkehrsausschuss regelmäßig über den Baufortschritt berichtet werden könne, und regt eine bessere Komm",
+     "2018-03-15 · Conty · Sie lobt insbesondere die anschaulich dargestellte Technik.",
+     "2023-02-20 · Korallus · Das Teilkonzept zur Straße Damm werde im nächsten Schritt des Mobilitätsplans 2030 bearbeitet; dabei spiele auch die neu",
+     "2026-06-29 · Dr. Onken · Er verwies auf die fehlende Finanzierung durch den Bund und kritisierte, dass trotz eines bis 2030 um rund 240 Milliarde",
+     "2026-06-29 · Finke · Sie halte die Fachaufsichtsbeschwerde für sinnvoll und stimme auch dem CDU-Antrag zu. Sie bezweifle jedoch, dass die Sta",
+     "2018-03-15 · Theilsiefje · Er äußert Sorge um die betroffenen Geschäftsleute.",
+     "2021-04-19 · Meyer · Er fragt, wie die neuen Türme gegen erneutes Wandern gesichert werden und ob der Erhalt der alten Türme nicht möglich un",
+     "2018-03-15 · Bartels · Er hält eine Befahrbarkeit der Cäcilienbrücke mit Fahrzeugen bis 30 Tonnen für nicht ausreichend.",
+     "2018-03-15 · Gayk · Sie fragt nach einer sicheren Querung bei Glätte und nach einer Schiene für Fahrräder.",
+     "2024-11-18 · Oltmanns · Er versichert, bei neuen Informationen zu berichten. Die Verwaltung und danach die Politik würden grundsätzlich vor Bürg"
+    ],
+    "presse": [
+     "2026-07-10 · Weg für Neubau der Cäcilienbrücke ist frei",
+     "2025-09-18 · Neue Cäcilienbrücke soll 2028 fertiggestellt sein",
+     "2025-03-21 · Sperrung der Kanalstraße aufgehoben",
+     "2025-12-15 · Brücke am Niklasteich wieder offen: Stadt gibt wichtige Wegeverbindung frei",
+     "2025-02-19 · Abriss der Türme der Cäcilienbrücke: Sperrung der Uferstraße verlängert",
+     "2025-11-07 · Stadt fordert Neubau der maroden Eisenbahnbrücke",
+     "2026-07-07 · Keine Ausreden mehr: Jetzt muss die Cäcilienbrücke kommen",
+     "2026-07-01 · Stadt Oldenburg erhöht Druck beim Neubau der Cäcilienbrücke",
+     "2026-04-28 · Stadt fordert zügige Freigabe der Bundesmittel für Cäcilienbrücke",
+     "2025-02-06 · Abriss der Türme der Cäcilienbrücke:",
+     "2024-12-27 · Sperrungen ab 7. Januar zum Abriss der Türme der Cäcilienbrücke"
+    ]
+   }
+  }
+ ]
+}

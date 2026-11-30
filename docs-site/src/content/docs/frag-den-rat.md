@@ -237,6 +237,43 @@ gilt für beide Modelle
 ins Speichern löscht `scripts/speicherfristen.py` eine Recherche sieben Tage
 nach ihrem letzten Stand.
 
+### Nachfassen
+
+Schalter `recherche-agentisch`. Nach der ersten Suche hält ein Modell das
+Gefundene gegen die Frage und die Teilfragen und benennt, was fehlt: eine
+Station des Vorgangs, der Stand nach dem jüngsten Beleg, eine Zahl, die
+Begründung aus der Debatte, eine Zusage der Verwaltung. Es schließt die Lücken
+mit Werkzeugen (`council/research_agent.py`):
+
+| Werkzeug | Was es holt |
+|---|---|
+| `search_decisions` | Beschlüsse und Vorlagen zu einer gezielten Suchfrage |
+| `search_speeches` | Wortbeiträge samt der Beschlüsse, zu denen sie gehören; mit `speaker` die Beiträge einer Person |
+| `search_press`, `read_press` | Pressemitteilungen erst als Liste (Datum, Titel), dann die ausgewählten |
+| `read_session` | alle Beschlüsse einer Sitzung (Gremium und Datum) |
+| `follow_matter` | die übrigen Stationen eines Vorgangs aus der Akte |
+| `read_debate` | die Aussprache zu einem Beschluss |
+| `read_template` | die Stelle einer Vorlage, an der die Stichwörter stehen |
+
+Höchstens zehn Aufrufe in sechs Runden; was dazukommt, ist gedeckelt, und
+derselbe Aufruf läuft nicht zweimal. Jeder Aufruf trägt einen Satz, warum
+gesucht wird. Er geht als `step` in den Strom des Jobs (`text` öffnet einen
+Eintrag, `detail` ist sein Ergebnis), die Recherche sagt also im Fenster, was
+sie gerade tut.
+
+Den Bericht schreibt weiter `qa.deep_bericht_stream` aus dem erweiterten
+Material. Von den Notizen der Schleife geht nur in den Prompt, was trotz Suche
+offen blieb. Ihre Befunde bleiben draußen: Sie sind eine Auswahl aus einer
+Kurzliste, und mit ihnen im Prompt richtete sich der Bericht an ihnen aus und
+ließ Wichtigeres weg (gemessen am 29.11.2026). Das Modell stellt
+`COUNCIL_RESEARCH_AGENT_MODEL`.
+
+Gemessen wird mit `scripts/eval_deep_gold.py --agent`: `--nur-material` zählt
+nur die Belege im Material (ohne Bericht und Richter), `--gepaart` schreibt
+aus demselben Lauf zusätzlich den Bericht ohne das Nachgefasste. Zwei getrennte
+Läufe eignen sich dafür nicht, weil schon die Zerlegung die Suche um mehrere
+Belege schwanken lässt.
+
 ## Auf der Seite eines Beschlusses oder Punkts
 
 Schalter `beschluss-chat` (Beschluss-Seite) und `punkt-seite`

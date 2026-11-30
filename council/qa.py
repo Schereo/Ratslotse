@@ -10,8 +10,10 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
+from typing import Any
 
 from kern import glossar, llm, prompts
 from kern.foreign_text import defuse
@@ -3058,8 +3060,14 @@ def deep_bericht_stream(question: str, candidates: list[dict],
                         taxes: list[dict] | None = None,
                         tax_capacity: dict | None = None,
                         geld: dict | None = None,
-                        stand: dict | None = None):
+                        stand: dict | None = None,
+                        notizen: str = "",
+                        umfang: str = ""):
     """Der lange Deep-Research-Bericht als Token-Stream (Task 34).
+
+    ``notizen`` ist der Block aus dem Nachfassen (``research_agent.notes_block``):
+    Befunde, auf die es ankommt, und was trotz Suche offen blieb. Leer ohne
+    die Schleife — dann ist der Prompt zeichengleich wie vorher.
 
     ``stand`` ist der Aktenstand (``aktenstand``) wie bei ``/ask``: wie alt der
     jüngste Beleg ist und wann der Rat zuletzt getagt hat. Er steht direkt
@@ -3079,6 +3087,35 @@ def deep_bericht_stream(question: str, candidates: list[dict],
     # Import eingefroren, und ein Test (oder Messlauf), der DEEP_MODEL setzt,
     # liefe still am alten Modell vorbei.
     model = model or DEEP_MODEL
+    prompt = deep_bericht_prompt(question, candidates, presse=presse, staedte=staedte,
+                                 debatten=debatten, haushalt=haushalt, planungen=planungen,
+                                 anlagen=anlagen, taxes=taxes, tax_capacity=tax_capacity,
+                                 geld=geld, stand=stand, notizen=notizen, umfang=umfang)
+    # Der Denkaufwand je Modell UND Feature, wie bei Lotti und der Antwort
+    # (`llm.WEB_DENKAUFWAND`) — bis 23.09.2026 stand hier nur DeepSeeks
+    # Aus-Schalter, der Bericht lief also immer mit der Vorgabe des Anbieters.
+    extra = llm.web_denk_extra(model, "deep_report")
+    yield from llm.chat_stream(model=model, _feature="deep_report", temperature=0.2,
+                               max_tokens=4000, timeout=DEEP_FRIST_S,
+                               messages=[{"role": "user", "content": prompt}], **extra)
+
+
+def deep_bericht_prompt(question: str, candidates: list[dict],
+                        presse: list[dict] | None = None,
+                        staedte: list[dict] | None = None,
+                        debatten: list[dict] | None = None,
+                        haushalt: list[dict] | None = None,
+                        planungen: list[dict] | None = None,
+                        anlagen: list[dict] | None = None,
+                        taxes: list[dict] | None = None,
+                        tax_capacity: dict | None = None,
+                        geld: dict | None = None,
+                        stand: dict | None = None,
+                        notizen: str = "",
+                        umfang: str = "") -> str:
+    """Der Prompt des Berichts — Auftrag, Unterlagen, Frage. Eigene Funktion,
+    weil die Prüfung des Entwurfs (:func:`deep_pruefe`) dieselben Unterlagen
+    braucht wie der Bericht."""
     geld = _geld_vereinheitlichen(geld, haushalt, taxes, tax_capacity)
     # Der lange Bericht rendert im Frontend durch dieselbe Komponente wie die
     # kurze Antwort — die Fachwörter darin tragen also ohnehin ihre Erklärung
@@ -3089,20 +3126,77 @@ def deep_bericht_stream(question: str, candidates: list[dict],
               + _fremd(_presse_block(presse))
               + _fremd(_staedte_block(staedte))
               + geld_regeln(geld) + geld_block(geld) + _fremd(_anlagen_block(anlagen))
+              + notizen
               # Zuletzt, wie bei /ask: die Zeit-Tatsachen direkt über der FRAGE.
               + aktenstand_regel(stand))
-    prompt = prompts.render("deep_report", question=question.strip()[:300],
-                            heute=_heute(),
-                            context=_fremd(_build_context(candidates)),
-                            zusatz=zusatz,
-                            planungen=_fremd(_planungen_block(planungen)))
-    # Der Denkaufwand je Modell UND Feature, wie bei Lotti und der Antwort
-    # (`llm.WEB_DENKAUFWAND`) — bis 23.09.2026 stand hier nur DeepSeeks
-    # Aus-Schalter, der Bericht lief also immer mit der Vorgabe des Anbieters.
+    return prompts.render("deep_report", question=question.strip()[:300],
+                          heute=_heute(),
+                          context=_fremd(_build_context(candidates)),
+                          zusatz=zusatz,
+                          planungen=_fremd(_planungen_block(planungen)),
+                          umfang=umfang or DEEP_UMFANG)
+
+
+#: Umfang des Berichts in Wörtern (steht so im Prompt) — und wie lang er nach
+#: einer Überarbeitung werden darf.
+DEEP_UMFANG = "400-800"
+DEEP_UMFANG_UEBERARBEITET = "1.200"
+#: Das Modell der Prüfung; leer = das Berichts-Modell.
+DEEP_REVIEW_MODEL = os.environ.get("COUNCIL_DEEP_REVIEW_MODEL", "").strip()
+
+
+def deep_pruefe(auftrag: str, entwurf: str, model: str | None = None) -> dict:
+    """Den Entwurf gegen die Unterlagen halten: ``{"fehlt": [...], "falsch": [...]}``.
+
+    ``auftrag`` ist der Prompt, mit dem der Entwurf entstand
+    (:func:`deep_bericht_prompt`) — die Prüfung sieht also genau dieselben
+    Unterlagen. Scheitert der Aufruf oder das JSON, kommt eine leere Prüfung
+    zurück: Dann bleibt der Entwurf der Bericht.
+    """
+    model = model or DEEP_REVIEW_MODEL or DEEP_MODEL
+    leer: dict = {"fehlt": [], "falsch": []}
+    try:
+        resp = llm.chat_complete(
+            model=model, _feature="deep_review", temperature=0, max_tokens=2500,
+            timeout=DEEP_FRIST_S, response_format={"type": "json_object"},
+            messages=[{"role": "user", "content": prompts.render(
+                "deep_review", auftrag=auftrag, entwurf=entwurf[:24000])}],
+            **llm.web_denk_extra(model, "deep_review"))
+        data = json.loads(_strip_fences(resp.choices[0].message.content or ""))
+    except Exception:  # noqa: BLE001 — die Prüfung ist Zusatz, nie Blocker
+        logging.getLogger(__name__).warning("deep: Prüfung des Entwurfs scheiterte", exc_info=True)
+        return leer
+
+    def sauber(rows: Any, a: str, b: str, limit: int) -> list[dict]:
+        aus = []
+        for r in rows if isinstance(rows, list) else []:
+            if isinstance(r, dict) and str(r.get(a) or "").strip():
+                aus.append({a: " ".join(str(r[a]).split())[:400],
+                            b: " ".join(str(r.get(b) or "").split())[:300]})
+        return aus[:limit]
+    return {"fehlt": sauber(data.get("fehlt"), "fakt", "quelle", 10),
+            "falsch": sauber(data.get("falsch"), "aussage", "richtig", 5)}
+
+
+def deep_ueberarbeite_stream(auftrag: str, entwurf: str, pruefung: dict,
+                             model: str | None = None):
+    """Der überarbeitete Bericht als Token-Stream — das Berichts-Modell bekommt
+    seinen Entwurf und die Befunde der Prüfung und prüft jeden selbst nach."""
+    model = model or DEEP_MODEL
+    fehlt = "\n".join(f"- {f['fakt']}" + (f" ({f['quelle']})" if f.get("quelle") else "")
+                      for f in pruefung.get("fehlt") or []) or "- nichts"
+    falsch = "\n".join(f"- „{f['aussage']}“" + (f" — laut Unterlagen: {f['richtig']}" if f.get("richtig") else "")
+                       for f in pruefung.get("falsch") or []) or "- nichts"
     extra = llm.web_denk_extra(model, "deep_report")
-    yield from llm.chat_stream(model=model, _feature="deep_report", temperature=0.2,
-                               max_tokens=4000, timeout=DEEP_FRIST_S,
-                               messages=[{"role": "user", "content": prompt}], **extra)
+    yield from llm.chat_stream(
+        model=model, _feature="deep_revision", temperature=0.2, max_tokens=5000,
+        timeout=DEEP_FRIST_S,
+        messages=[{"role": "user", "content": auftrag},
+                  {"role": "assistant", "content": entwurf},
+                  {"role": "user", "content": _fremd(prompts.render(
+                      "deep_revision", fehlt=fehlt, falsch=falsch,
+                      umfang=DEEP_UMFANG_UEBERARBEITET))}],
+        **extra)
 
 
 def _fraktions_label(raw: str | None) -> str | None:
