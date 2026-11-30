@@ -430,6 +430,21 @@ gelten drei Regeln:
   anderes, wird der Stand zurückgezogen. Bleibt es dabei, gilt die Sitzung
   als beendet, und der Mitschnitt hört auf.
 
+**Änderungen der Tagesordnung** (seit 11/2026). Bei der Feststellung der
+Tagesordnung sagt die Sitzungsleitung, welche Punkte heute abgesetzt, vertagt
+oder zurückgezogen sind; das Ratsinfo weiß davon am Abend nichts.
+`council/live_agenda.py` hört im Tracker mit: Fällt im Fenster ein
+Änderungswort („abgesetzt“, „vertagt“, „zurückgezogen“ …), fragt es 15
+Sekunden später ein Modell nach den betroffenen Punkten. Gilt nur mit
+wörtlichem Zitat, das das Änderungswort trägt und den Punkt nennt: Nummer
+(auch „147, 148, 149 und 1410“ oder „61 bis 63“), ein Wort aus dem Titel oder
+„alle weiteren unter 15“ für die Unterpunkte nach dem laufenden. Die Zeilen
+stehen in `council_live_agenda_changes`. Die Sitzungsseite zeigt sie als
+vorläufige Ergebnisse „Abgesetzt“, „Vertagt“ oder „Zurückgezogen“, solange weder Mitschnitt
+noch Protokoll etwas zum Punkt sagen. Gemessen an fünf Ratssitzungen
+(16.03.–30.11.2026): 22 von 22 Änderungen gefunden, keine falsche, mit 38
+Modellaufrufen für zusammen rund 13 Stunden Sitzung.
+
 **Vorläufige Ergebnisse.** `council/videos.py` liest aus dem Transkript die
 Abstimmungsergebnisse in die Tabelle `council_video_results`, ausdrücklich als
 vorläufig. Gemessen gegen 120 protokollierte Hauptabstimmungen aus sechs

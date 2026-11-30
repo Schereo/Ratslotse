@@ -28,13 +28,16 @@ import { voteLabel } from "@/components/decision-ui";
 
 /** Farben wie OUTCOME_DOT_CLS in decision-ui.tsx — `removed` gibt es nur
  *  hier (das Protokoll kennt den Wert nicht: abgesetzte TOPs haben dort
- *  einfach keinen Beschluss). */
+ *  einfach keinen Beschluss). `withdrawn` setzt nur die Live-Erkennung der
+ *  Tagesordnung (council/live_agenda.py): Die Fraktion zog ihren Antrag
+ *  zurück — heute nicht dran wie abgesetzt, darum dieselbe Farbe. */
 const DOT_CLS: Record<VideoResult["outcome"], string> = {
   accepted: "bg-[#22c55e]",
   rejected: "bg-[#ef4444]",
   postponed: "bg-[#f59e0b]",
   noted: "bg-blue-500",
   removed: "bg-muted-foreground/50",
+  withdrawn: "bg-muted-foreground/50",
 };
 
 const LABEL: Record<VideoResult["outcome"], string> = {
@@ -43,6 +46,7 @@ const LABEL: Record<VideoResult["outcome"], string> = {
   postponed: "Vertagt",
   noted: "Zur Kenntnis",
   removed: "Abgesetzt",
+  withdrawn: "Zurückgezogen",
 };
 
 /** 5025 → „1:23:45" — Stunden ohne führende Null, wie YouTube selbst. */

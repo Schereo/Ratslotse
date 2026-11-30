@@ -410,7 +410,7 @@ CREATE TABLE IF NOT EXISTS council_video_results (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     ksinr         INTEGER NOT NULL,
     item_number   TEXT NOT NULL,               -- ohne Ö-/N-Präfix, wie council_decisions
-    outcome       TEXT NOT NULL,               -- accepted|rejected|postponed|noted|removed
+    outcome       TEXT NOT NULL,               -- accepted|rejected|postponed|noted|removed (withdrawn nur live, s. live_agenda)
     vote          TEXT,                        -- unanimous|majority|NULL (nicht belegt → offen)
     no_votes      INTEGER,                     -- nur wenn in der Sitzung ausgesprochen
     abstentions   INTEGER,
@@ -460,6 +460,22 @@ CREATE TABLE IF NOT EXISTS council_live_events (
     created_at   TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_live_events_ksinr ON council_live_events(ksinr, at_seconds);
+
+-- Änderungen der Tagesordnung, live aus der Übertragung (council/live_agenda.py):
+-- „Punkt 10.6 und 10.4 sind abgesetzt", „9.2 wurde vertagt". EINE Zeile je
+-- Punkt, die erste Meldung gilt. Bleibt bei einem Neustart des Recorders
+-- stehen — der hört die Feststellung der Tagesordnung nicht noch einmal.
+CREATE TABLE IF NOT EXISTS council_live_agenda_changes (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    ksinr        INTEGER NOT NULL,
+    item_number  TEXT NOT NULL,              -- ohne Ö-/N-Präfix
+    change       TEXT NOT NULL,              -- abgesetzt|vertagt|zurückgezogen
+    evidence     TEXT NOT NULL,              -- wörtliches Zitat aus dem Transkript
+    at_seconds   INTEGER,                    -- seit Aufnahmestart
+    model        TEXT NOT NULL,
+    created_at   TEXT NOT NULL,
+    UNIQUE (ksinr, item_number)
+);
 
 -- Fundstück des Tages (RL-U11): je Ausspiel-Tag EIN kuratierter Archiv-Fund
 -- mit 1-Satz-Story — vorab generiert von scripts/generate_fundstuecke.py.

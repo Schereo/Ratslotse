@@ -955,6 +955,27 @@ def test_council_sessions_and_detail(client):
     assert kurs["items"]["Ö 1"]["icon"] == "plan"
 
 
+def test_council_session_shows_live_agenda_changes_as_preliminary_results(client):
+    """„9.2 wurde vertagt" aus der Übertragung (council/live_agenda.py) steht
+    in ``video_results`` — für Punkte, zu denen der Mitschnitt nichts sagt."""
+    cs = CouncilStore(COUNCIL_DB)
+    cs.save_session(CouncilSession(44, "Rat", "2026-11-30", "18:00", "PFL", agenda_items=[
+        AgendaItem("Ö 9.2", "Wahl des Kreisjägermeisters"), AgendaItem("Ö 10.4", "Geschäftsordnung")]))
+    cs.add_live_agenda_changes(44, [
+        {"item_number": "9.2", "change": "vertagt", "evidence": "Der wurde vertagt.", "at_seconds": 655},
+        {"item_number": "10.4", "change": "abgesetzt", "evidence": "Punkt 10.4 abgesetzt", "at_seconds": 643},
+    ], "google/gemini-3.5-flash-lite")
+    cs.save_video_results(44, "", "stt+m", [
+        {"item_number": "10.4", "outcome": "accepted", "quote": "angenommen", "video_seconds": 900}])
+    cs.close()
+    detail = client.get("/api/council/session/44").json()
+    by_item = {(v["item_number"], v["outcome"]) for v in detail["video_results"]}
+    # Der Mitschnitt gewinnt; die Ansage ergänzt, was er nicht kennt.
+    assert by_item == {("10.4", "accepted"), ("9.2", "postponed")}
+    live = next(v for v in detail["video_results"] if v["item_number"] == "9.2")
+    assert live["quote"] == "Der wurde vertagt." and live["video_id"] == ""
+
+
 def test_council_session_ohne_tagesordnung_ohne_kurs(client):
     cs = CouncilStore(COUNCIL_DB)
     cs.save_session(CouncilSession(43, "Rat", "2026-12-10", "17:00", "Rathaus", agenda_items=[]))

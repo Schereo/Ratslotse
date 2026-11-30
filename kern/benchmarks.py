@@ -233,6 +233,8 @@ PIPELINES: tuple[Pipeline, ...] = (
                  "council.livestream:STT_MODEL"),
             Step("live_top_tracker", "Welcher Punkt läuft", ("live_top_tracker",),
                  "council.livetracker:TRACKER_MODEL"),
+            Step("live_agenda_changes", "Tagesordnung geändert", ("live_agenda_changes",),
+                 "council.live_agenda:MODEL"),
             Step("video_results", "Ergebnisse aus dem Video", ("video_results",), "council.videos:MODEL"),
         ),
     ),
