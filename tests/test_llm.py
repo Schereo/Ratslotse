@@ -972,16 +972,19 @@ def test_eu_strom_verbindungsfehler_faellt_zurueck(_eu_umgebung, monkeypatch):
 
 def test_eu_strom_fehler_nach_dem_ersten_token_reisst_wie_bisher(_eu_umgebung, monkeypatch):
     """Schon ausgeliefert → kein zweiter Weg (sonst zwei Antworten in einem
-    Fenster); der Router erzeugt wie bisher neu."""
+    Fenster); der Router erzeugt wie bisher neu. Zwei Stücke vor dem Abriss:
+    Das erste wartet seit 30.11.2026 auf das zweite (Azures Absage, s.
+    ``test_absage_im_strom_wird_zum_fehler_und_erreicht_keinen_leser``) —
+    beim Leser ist es erst, wenn das zweite kam."""
     from openai import APIError
-    aufrufe = _strom_mit(monkeypatch, [[_strom_teil("Anfang"),
+    aufrufe = _strom_mit(monkeypatch, [[_strom_teil("Anfang"), _strom_teil(" Mitte"),
                                         APIError("weg", request=_make_request(), body=None)],
                                        [_strom_teil("nie")]])
     teile = []
     with pytest.raises(APIError):
         for t in llm.chat_stream(model="openai/gpt-6-luna", messages=[], _feature="qa_answer"):
             teile.append(t)
-    assert teile == ["Anfang"] and len(aufrufe) == 1
+    assert teile == ["Anfang", " Mitte"] and len(aufrufe) == 1
 
 
 def test_eu_strom_inhaltsfilter_faellt_nicht_zurueck(_eu_umgebung, monkeypatch):
@@ -1150,3 +1153,58 @@ def test_der_boden_laesst_sich_fuer_eine_gemessene_decke_abschalten(monkeypatch)
                       max_tokens=12000, _no_token_floor=True, _feature="cities_classify")
     assert gesendet["max_tokens"] == 12000
     assert "_no_token_floor" not in gesendet, "der private Schalter geht nicht an den Anbieter"
+
+
+# --- Azures Absage als gewöhnliche Antwort (30.11.2026) ----------------------
+
+_ABSAGE = "I'm sorry, but I cannot assist with that request."
+
+
+def _filter_teil():
+    """Das Stück, mit dem Azure eine ersetzte Antwort beendet."""
+    wahl = type("C", (), {"delta": type("D", (), {"content": None})(),
+                          "finish_reason": "content_filter"})()
+    return type("K", (), {"choices": [wahl], "usage": None, "model": None})()
+
+
+def test_absage_im_strom_wird_zum_fehler_und_erreicht_keinen_leser(_eu_umgebung, monkeypatch):
+    """So sah es am 30.11.2026 aus: die Absage als ein Stück Text, dann
+    `content_filter`. Sie darf nicht als Bericht durchgehen — und auch mit dem
+    Notausgang nicht in die USA wandern (sie hängt am Text, nicht am Anbieter)."""
+    monkeypatch.setenv(llm.AUSSERHALB_EU_ENV, "1")
+    aufrufe = _strom_mit(monkeypatch, [[_strom_teil(_ABSAGE), _filter_teil()]])
+    gesehen = []
+    with pytest.raises(llm.InhaltsfilterTreffer) as exc:
+        for teil in llm.chat_stream(model="openai/gpt-6-luna", messages=[], _feature="deep_report"):
+            gesehen.append(teil)
+    assert gesehen == []
+    assert len(aufrufe) == 1
+    assert llm.is_content_filter(exc.value)
+
+
+def test_der_strom_haelt_nur_das_erste_stueck_zurueck(_eu_umgebung, monkeypatch):
+    _strom_mit(monkeypatch, [[_strom_teil("Der "), _strom_teil("Rat "), _strom_teil("beschloss")],
+                             [_strom_teil("Ein Stück")]])
+    strom = llm.chat_stream(model="openai/gpt-6-luna", messages=[], _feature="deep_report")
+    assert next(strom) == "Der "          # sobald das zweite Stück da ist
+    assert list(strom) == ["Rat ", "beschloss"]
+    assert list(llm.chat_stream(model="openai/gpt-6-luna", messages=[],
+                                _feature="deep_report")) == ["Ein Stück"]
+
+
+def test_filter_nach_dem_ersten_text_laesst_den_text_stehen(_eu_umgebung, monkeypatch):
+    """Ein Filter MITTEN in der Ausgabe: Was beim Leser ist, bleibt; ein neuer
+    Anlauf hieße eine zweite, andere Antwort im selben Fenster."""
+    _strom_mit(monkeypatch, [[_strom_teil("Der "), _strom_teil("Rat"), _filter_teil()]])
+    assert "".join(llm.chat_stream(model="openai/gpt-6-luna", messages=[],
+                                   _feature="deep_report")) == "Der Rat"
+
+
+def test_absage_im_einzelaufruf_wird_zum_fehler(monkeypatch):
+    antwort = _Antwort(_ABSAGE)
+    antwort.choices[0].finish_reason = "content_filter"
+    _stub_create(monkeypatch, [antwort])
+    with pytest.raises(llm.InhaltsfilterTreffer) as exc:
+        llm.chat_complete(model="m", messages=[{"role": "user", "content": "x"}], _feature="qa_analysis")
+    # Batch-Jobs überspringen dann den Datensatz statt den Lauf (kern/CLAUDE.md).
+    assert llm.is_content_filter(exc.value)
