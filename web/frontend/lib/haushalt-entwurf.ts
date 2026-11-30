@@ -174,6 +174,76 @@ export function ausblickSatz(e: OffenerEntwurf): string | null {
   return `Für ${minus.map((r) => r.year).join(", ")} rechnet die Verwaltung mit einem Minus.`;
 }
 
+// --- Haushaltssicherung -----------------------------------------------------
+
+export type Sicherung = NonNullable<Entwurf["security"]>;
+
+/** Der Satz über der Karte. Mit der Rechnung des Vorberichts nennt er den
+ *  ungedeckten Betrag; ohne sie nur, was der Vorbericht feststellt. */
+export function sicherungsSatz(s: Sicherung): string {
+  return s.reserve
+    ? `Die Rücklage reicht nicht mehr: ${millionen(s.reserve.uncovered)} Millionen Euro bleiben ungedeckt.`
+    : "Die Stadt muss ein Haushaltssicherungskonzept aufstellen.";
+}
+
+/** Die Rechnung des Vorberichts als Brücke: Rücklage, das erwartete Minus
+ *  des laufenden Jahres, das Minus des Entwurfs — und was offen bleibt.
+ *
+ *  Die Werte sind die des Dokuments, nicht nachgerechnet: Der Text rundet auf
+ *  eine Nachkommastelle (197,8 − 64,9 − 170,1 = −37,2), der Entwurf nennt
+ *  170.145.721 €. Die Grafik duldet diese Rundung (0,15 Mio. €). */
+export function sicherungsBruecke(s: Sicherung, year: number): BrueckenDaten | null {
+  const r = s.reserve;
+  if (!r) return null;
+  return {
+    start: { label: `Rücklage Ende ${r.forecast_year - 1}`, value: r.amount / 1e6 },
+    steps: [
+      { label: `Minus ${r.forecast_year}, erwartet`, value: -r.forecast_deficit / 1e6 },
+      { label: `Minus ${year}, Entwurf`, value: -r.draft_deficit / 1e6 },
+    ],
+    end: { label: "ungedeckt", value: -r.uncovered / 1e6 },
+  };
+}
+
+type Massnahme = NonNullable<Sicherung["concept"]>["measures"][number];
+export type SicherungsMassnahme = { label: string; first: number; last: number };
+
+/** Die größten Maßnahmen des Konzepts im Entwurfsjahr — und was die übrigen
+ *  zusammen bringen. Gezählt werden die Maßnahmen des ERGEBNIShaushalts
+ *  (Erträge und Aufwendungen): Nur sie stehen in der Entlastung der Tabelle
+ *  darüber, und so ergeben Zeilen plus Rest genau deren Zahl. `first` ist das
+ *  Entwurfsjahr, `last` das letzte Jahr des Konzepts. */
+export function groessteMassnahmen(s: Sicherung, year: number, anzahl = 4): {
+  top: SicherungsMassnahme[]; rest: SicherungsMassnahme & { count: number }; lastYear: number;
+} | null {
+  const jahre = s.concept?.years.map((z) => z.year) ?? [];
+  const lastYear = jahre[jahre.length - 1];
+  if (!s.concept?.measures?.length || lastYear == null) return null;
+  const wert = (m: Massnahme, y: number) => m.amounts.find((a) => a.year === y)?.amount ?? 0;
+  const alle = s.concept.measures
+    .filter((m) => m.kind === "revenue" || m.kind === "expense")
+    .map((m) => ({ label: m.label, first: wert(m, year), last: wert(m, lastYear) }))
+    .sort((a, b) => b.first - a.first);
+  if (!alle.length) return null;
+  const uebrige = alle.slice(anzahl);
+  return {
+    top: alle.slice(0, anzahl),
+    rest: {
+      label: "", count: uebrige.length,
+      first: uebrige.reduce((n, m) => n + m.first, 0),
+      last: uebrige.reduce((n, m) => n + m.last, 0),
+    },
+    lastYear,
+  };
+}
+
+/** Ein Stand in Mio. — „197,8" oder „−170,1", ohne Plus: Ein Bestand ist
+ *  keine Veränderung. */
+export function mioStand(euro: number): string {
+  const v = mio(euro) ?? 0;
+  return `${v < 0 ? "−" : ""}${deMio(Math.abs(v))}`;
+}
+
 // --- Kleine Formate ---------------------------------------------------------
 
 const MONAT = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.",
