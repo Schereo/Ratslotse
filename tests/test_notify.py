@@ -798,10 +798,113 @@ def test_vorabend_erinnert_an_die_sitzung_von_morgen(store, tmp_path):
     assert "18. August, 17:00 Uhr" in p["title"] and "Radwege" in p["title"]
     assert "Morgen" not in p["title"]
     assert "Ö 6" in p["body_html"] and "Fleiwa" in p["body_html"]
-    assert p["url"] == "/council?tab=sessions&ksinr=4652"
+    # Antippen springt zum getroffenen Punkt, nicht nur zur Sitzung.
+    assert p["url"] == "/council?tab=sessions&ksinr=4652&top=%C3%96%206"
 
     # Übermorgen ist nicht morgen.
     assert vorabend(council, store, heute - timedelta(days=1)) == 0
+    council.close()
+
+
+def _schulausschuss(council, mit_saetzen: bool = True):
+    """Die Sitzung aus Tims Befund (30.11.2026), verkürzt: Routine vorn, sechs
+    inhaltliche Punkte, nichtöffentlicher Teil hinten."""
+    from council.scraper import AgendaItem, CouncilSession
+
+    punkte = [AgendaItem("Ö 1", "Feststellung der Beschlussfähigkeit"),
+              AgendaItem("Ö 2", "Vorstellung Amt für Schule - mündlicher Bericht"),
+              AgendaItem("Ö 3", "Haushalt 2027 - Teilhaushalt 12"),
+              AgendaItem("Ö 4", 'Änderung der "Satzung über die Mittagsverpflegung"'),
+              AgendaItem("Ö 5", "Schülerstatistik 2026/27"),
+              AgendaItem("Ö 6", "Sitzungstermine 2027"),
+              AgendaItem("Ö 7", "Finanzielle Bildung an Schulen (FDP-Fraktion)"),
+              AgendaItem("N 8", "gesperrte Information", is_public=False)]
+    council.save_session(CouncilSession(4615, "Schulausschuss", "2026-12-01", "17:00",
+                                        "Alte Fleiwa", agenda_items=punkte))
+    if mit_saetzen:
+        council.save_item_summaries(4615, "h", [
+            {"number": f"Ö {n}", "summary": f"Kurzfassung {n}."} for n in (2, 3, 4, 5, 7)])
+        council.save_social_text(4615, "Ö 3", "Das Amt braucht 2027 rund 98 Mio. €.", "test")
+        for nr, wert in (("Ö 2", 10), ("Ö 3", 45), ("Ö 4", 40), ("Ö 5", 25), ("Ö 7", 20)):
+            council.save_agenda_impact(4615, nr, wert, None)
+
+
+def test_vorabend_fuers_gremien_abo_bringt_die_tagesordnung(store, tmp_path):
+    """Tims Befund 30.11.2026: „Schulausschuss am 1. Dezember, 17:00 Uhr, Alte
+    Fleiwa" — und sonst nichts. Wer das Gremium abonniert hat, bekommt jetzt
+    die Punkte, das Wichtigste vorweg, und den Weg zur ganzen Tagesordnung."""
+    from council.abendmeldungen import vorabend
+
+    owner = _konto(store)
+    store.set_notify_prefs(owner, {notify.N5_VORABEND: True})
+    store.subscribe(owner, "Schulausschuss")
+    council = _council(tmp_path)
+    _schulausschuss(council)
+
+    assert vorabend(council, store, date(2026, 11, 30)) == 1
+    p = store.due_notifications(owner, "2999-01-01")[0]
+    body = p["body_html"]
+    assert p["title"] == "1. Dezember, 17:00 Uhr: Schulausschuss tagt"
+    # Kartentext vor Kurzfassung, Titel über jedem Satz.
+    assert "<b>Ö 3 · Haushalt 2027 - Teilhaushalt 12</b>\nDas Amt braucht 2027 rund 98 Mio. €." in body
+    assert "Kurzfassung 3." not in body
+    # Das Wichtigste: nur, was die Schwelle nimmt (45, 40) — in Tagesordnungs-Reihenfolge.
+    oben, unten = body.split("Alle Punkte", 1)
+    assert "Das Wichtigste" in oben
+    assert oben.index("<b>Ö 3 · ") < oben.index("<b>Ö 4 · ")
+    assert "<b>Ö 5 · " not in oben
+    # Unten vollständig, ohne Routine und ohne den nichtöffentlichen Teil.
+    for nr in ("Ö 2", "Ö 3", "Ö 4", "Ö 5", "Ö 7"):
+        assert f"<b>{nr} · " in unten
+    assert "Beschlussfähigkeit" not in body and "Sitzungstermine" not in body
+    assert "gesperrte Information" not in body
+    assert "Tagesordnung ansehen" in body and "si0057" in body
+    assert "„Schulausschuss“ abonniert" in body
+    # Der Push nennt die Sache, nicht noch einmal Datum und Ort — und ist Klartext.
+    assert p["push_text"].startswith("Ö 3 · Haushalt 2027")
+    assert '"Satzung' in p["push_text"] and "&quot;" not in p["push_text"]
+    council.close()
+
+
+def test_vorabend_ohne_saetze_zeigt_die_oeffentlichen_titel(store, tmp_path):
+    """Ist zu keinem Punkt etwas geschrieben, kommt die Tagesordnung, wie das
+    Ratsinfo sie führt — N5 ruft kein Sprachmodell."""
+    from council.abendmeldungen import vorabend
+
+    owner = _konto(store)
+    store.set_notify_prefs(owner, {notify.N5_VORABEND: True})
+    store.subscribe(owner, "Schulausschuss")
+    council = _council(tmp_path)
+    _schulausschuss(council, mit_saetzen=False)
+
+    assert vorabend(council, store, date(2026, 11, 30)) == 1
+    body = store.due_notifications(owner, "2999-01-01")[0]["body_html"]
+    assert "<b>Ö 1 · Feststellung der Beschlussfähigkeit</b></div>" in body
+    assert "<b>Ö 7 · Finanzielle Bildung" in body
+    assert "gesperrte Information" not in body and "Das Wichtigste" not in body
+    council.close()
+
+
+def test_vorabend_zum_thema_nennt_titel_und_satz(store, tmp_path):
+    """Statt „TOP Ö 4 — Schulessen" der Punkt, wie er in der App steht."""
+    from council.abendmeldungen import vorabend
+
+    owner = _konto(store)
+    thema = store.add_topic(owner, "Schulessen", "Mittagsverpflegung an Schulen")
+    store.set_notify_prefs(owner, {notify.N5_VORABEND: True})
+    store.replace_agenda_matches(owner, 4615, "h", {thema.id: ["Ö 4"]})
+    council = _council(tmp_path)
+    _schulausschuss(council)
+
+    assert vorabend(council, store, date(2026, 11, 30)) == 1
+    p = store.due_notifications(owner, "2999-01-01")[0]
+    assert p["title"] == "1. Dezember, 17:00 Uhr: Schulessen im Schulausschuss"
+    assert "Dein Thema · Schulessen" in p["body_html"]
+    assert "<b>Ö 4 · Änderung der &quot;Satzung über die Mittagsverpflegung&quot;</b>\nKurzfassung 4." \
+        in p["body_html"]
+    # Nur der getroffene Punkt, nicht die ganze Tagesordnung.
+    assert "Ö 3 · " not in p["body_html"]
+    assert p["url"].endswith("&top=%C3%96%204")
     council.close()
 
 

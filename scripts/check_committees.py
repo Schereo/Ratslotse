@@ -5,7 +5,6 @@ Run daily via cron: 0 7 * * *
 from __future__ import annotations
 
 import hashlib
-from html import escape as _esc
 import re
 import sys
 from pathlib import Path
@@ -26,8 +25,8 @@ from council.agenda_diff import (anlagen_schluessel, diff_html, diff_satz,
                                  nur_nummern_versatz)
 from council import social_text
 from council.committee_summary import sitzungskopf, summarize_agenda_items
-from council.dringlichkeit import ist_dringlichkeitsantrag
 from council.ergebnisse import sitzung_href
+from council import tagesordnung_mail
 
 RATSLOTSE_DB = ROOT / "data" / "ratslotse.sqlite"
 COUNCIL_DB = ROOT / "data" / "council.sqlite"
@@ -165,8 +164,6 @@ def _tragweite_der_sitzung(council_store: CouncilStore, ksinr: int) -> dict[str,
         return {}
 
 
-#: Höchstens so viele Punkte stehen oben. Dieselbe Zahl wie auf der
-#: Wochen-Karte (``store_sitzungen``): Vier sind keine Auswahl mehr.
 def _sitzung_ist_wichtig(council_store: CouncilStore, ksinr: int) -> bool:
     """Hat die Sitzung einen Punkt ab ``TOP_MINDEST``? Nur gemessene zählen."""
     try:
@@ -174,34 +171,6 @@ def _sitzung_ist_wichtig(council_store: CouncilStore, ksinr: int) -> bool:
     except Exception:  # noqa: BLE001 — Kür, nie Blocker
         return False
     return any(w >= CouncilStore.TOP_MINDEST for w in werte)
-
-
-_HERVOR_MAX = 3
-
-#: Erst ab so vielen Punkten wird überhaupt gegliedert. Bei vier Punkten gibt
-#: es nichts zu überblicken — da wäre der Kicker Bürokratie über einer Liste,
-#: die ohnehin auf den Schirm passt.
-_HERVOR_AB = 5
-
-
-def _hervorgehoben(wichtig: dict[str, int], punkte: list[dict]) -> set[str]:
-    """Die Nummern, die oben stehen: höchstens drei, und nur über der Schwelle.
-
-    Die Schwelle ist dieselbe wie auf der Wochen-Karte
-    (``CouncilStore.WICHTIG_MINDEST``) — derselbe Punkt soll nicht in der Mail
-    „das Wichtigste" heißen und auf der Karte durchfallen. Eine Tagesordnung
-    aus Widmungen und Kenntnisnahmen bekommt so gar keine Hervorhebung, statt
-    drei künstlich gekürte Belanglosigkeiten.
-
-    Unbewertete Punkte zählen nicht mit: Ohne Bewertung gibt es keine
-    Rangfolge, und geraten wird hier nichts.
-    """
-    if len(punkte) < _HERVOR_AB:
-        return set()
-    kandidaten = [p["number"] for p in punkte
-                  if wichtig.get(p["number"], 0) >= CouncilStore.WICHTIG_MINDEST]
-    kandidaten.sort(key=lambda n: -wichtig[n])
-    return set(kandidaten[:_HERVOR_MAX])
 
 
 def _aufzaehlung(council_store: CouncilStore, ksinr: int, punkte: list[dict]) -> str:
@@ -216,74 +185,17 @@ def _aufzaehlung(council_store: CouncilStore, ksinr: int, punkte: list[dict]) ->
     ist: „DZT 1" ist eine Nummer, die wir selbst vergeben haben — im
     Ratsinformationssystem sucht man sie vergeblich.
 
-    Über der vollständigen Liste stehen seit dem 03.09.2026 die höchstens drei
-    wichtigsten Punkte (Tims Befund: „momentan ist das einfach eine lange
-    Liste, die schwer zu überblicken ist"). Vollständig bleibt sie trotzdem —
-    die hervorgehobenen Punkte stehen unten ein zweites Mal, an ihrem Platz in
-    der Tagesordnung. Wer die Mail von oben nach unten liest, soll die
-    Tagesordnung lesen und nicht eine Auswahl daraus.
-
-    Die Reihenfolge oben ist die der Tagesordnung, nicht die der Punktzahl:
-    Ein Rang wäre eine Aussage über den Abstand zwischen zwei Punkten, und den
-    misst die Bewertung nicht genau genug.
+    Gesetzt wird der Block in ``council/tagesordnung_mail.py`` — dort stehen
+    auch die Regeln für „Das Wichtigste". Die Vorabend-Erinnerung (N5) baut
+    ihn aus denselben Teilen; hier kommt nur dazu, dass fehlende Sätze und
+    Bewertungen vorher noch geschrieben werden.
     """
     kartentexte = _kartentexte(council_store, ksinr)
     titel = {i["item_number"]: i["title"] for i in council_store.agenda_items(ksinr)}
-
-    def zeile(p: dict) -> str:
-        nummer = p["number"]
-        text = kartentexte.get(nummer) or p["summary"]
-        mark = "Dringlichkeitsantrag" if ist_dringlichkeitsantrag(nummer) else nummer
-        return top_block(mark, titel.get(nummer), text)
-
-    alle = "".join(zeile(p) for p in punkte)
-    oben = _hervorgehoben(_tragweite_der_sitzung(council_store, ksinr), punkte)
-    if not oben:
-        return alle
-    # Ohne Zeilenumbruch an die Kicker gesetzt: Die Mail-Hülle rendert mit
-    # ``white-space:pre-wrap`` — jedes ``\n`` neben einem Block wäre dort eine
-    # sichtbare Leerzeile.
-    return (digest_email.abschnitt("Das Wichtigste")
-            + "".join(zeile(p) for p in punkte if p["number"] in oben)
-            + digest_email.abschnitt("Alle Punkte", str(len(punkte)))
-            + alle)
-
-
-#: Kennzeichen eines Tagesordnungspunkts in der gecachten Mail. Daran erkennt
-#: ``_gecachte_aufzaehlung``, ob ein Block aus der Zeit vor den Überschriften
-#: stammt — der wird dann aus den gespeicherten Sätzen neu gebaut.
-_TOP_MARKE = "rl-top"
-_DRINGLICH_MARKE_RE = re.compile(r"^\s*Dringlichkeitsantrag\s*[:–-]\s*", re.IGNORECASE)
-
-
-def top_block(mark: str, title: str | None, text: str) -> str:
-    """Ein Tagesordnungspunkt der Mail: Überschrift oben, der Satz darunter.
-
-    Bis zum 19.09.2026 stand je Punkt nur „Ö 6.3: Beantragt sind 9.512.500
-    Euro zusätzlich für Wohngeld …" — der Kartentext nennt bewusst nicht, wie
-    der Punkt heißt (er ergänzt den Titel, unter dem er in der App steht), in
-    der Mail fehlte der Titel aber ganz. Zwanzig Sätze ohne Überschrift, und
-    man wusste bei keinem, worum es formal geht (Tims Befund an der
-    Rats-Tagesordnung vom 28.09.2026).
-
-    Jetzt steht über jedem Satz, was auch in der App darüber steht: Nummer
-    und Titel des Punktes, so wie das Ratsinformationssystem ihn führt. Bei
-    einem Dringlichkeitsantrag nennt die Überschrift, was er ist, und lässt
-    die Marke im Titel weg — dieselbe Regel wie ``ohneMarke`` in der
-    Tagesordnung des Webs.
-
-    Der Umbruch zwischen Überschrift und Satz ist ein ``\n``, kein ``<br>``:
-    Die Hülle rendert mit ``white-space:pre-wrap``, und die Push-Vorschau
-    streicht Tags ersatzlos — mit ``<br>`` klebte dort der Titel am Satz.
-    """
-    if title and mark == "Dringlichkeitsantrag":
-        title = _DRINGLICH_MARKE_RE.sub("", title).strip() or None
-    kopf = f"{_esc(mark)} · {_esc(title)}" if title else _esc(mark)
-    # Der Satz ist Modellausgabe, geschrieben aus Vorlagen und Anlagen der
-    # Stadt — fremder Text. Unmaskiert wurde eine `<a href=…>` darin in jeder
-    # Tagesordnungs-Mail zum echten Link (Sicherheitsprüfung 10/2026, F26).
-    return (f"<div class='{_TOP_MARKE}' style='margin:0 0 14px'>"
-            f"<b>{kopf}</b>\n{_esc(text, quote=False)}</div>")
+    return tagesordnung_mail.aufzaehlung(
+        [{"number": p["number"], "title": titel.get(p["number"]),
+          "text": kartentexte.get(p["number"]) or p["summary"]} for p in punkte],
+        _tragweite_der_sitzung(council_store, ksinr))
 
 
 def _gecachte_aufzaehlung(council_store: CouncilStore, ksinr: int,
@@ -299,7 +211,7 @@ def _gecachte_aufzaehlung(council_store: CouncilStore, ksinr: int,
     Sätze fehlen, bleibt der alte Block stehen — lieber der als keiner.
     """
     summary = _ohne_altkopf(_ohne_altlink(council_store.get_cached_summary(ksinr, agenda_hash)))
-    if not summary or _TOP_MARKE in summary:
+    if not summary or tagesordnung_mail.TOP_MARKE in summary:
         return summary
     punkte = council_store.item_summaries(ksinr, agenda_hash)
     if not punkte:
@@ -326,19 +238,6 @@ def _ohne_altkopf(summary: str | None) -> str | None:
     muss also weg, sonst stünde er zweimal in der Mail, einmal davon falsch.
     """
     return summary if summary is None else _ALT_KOPF.sub("", summary)
-
-
-def _push_kurz(html: str, limit: int = 180) -> str:
-    """HTML zu einem Push-tauglichen Kurztext einstampfen — wie
-    ``kern.delivery._plain``, nur ohne den Mail-Kopf davor.
-
-    Die Abschnitts-Kicker fallen vorher weg: Auf dem Sperrbildschirm sind 180
-    Zeichen alles, was es gibt — „Das Wichtigste Alle Punkte 10" wäre davon
-    ein Fünftel Gliederung und kein Wort Inhalt. Übrig bleibt genau die
-    Reihenfolge, die dort zählt: die hervorgehobenen Punkte zuerst."""
-    t = re.sub(r"<[^>]+>", "", digest_email.ohne_abschnitte(html or ""))
-    t = re.sub(r"\s+", " ", t).strip()
-    return (t[: limit - 1] + "…") if len(t) > limit else t
 
 
 def _diff_fuer(alt: list[dict] | None, jetzt: list[dict]) -> dict | None:
@@ -537,7 +436,7 @@ def main() -> dict:
         subject = f"{session.committee}: Tagesordnung ist da"
         # Push-Vorschau ohne den Mail-Kopf (Tims Wunsch 18.08.): Datum und
         # Sitzungsort stehen dort nur im Weg — die Sache zuerst.
-        push_neu = (_push_kurz(summary) if summary
+        push_neu = (tagesordnung_mail.push_kurz(summary) if summary
                     else "Die Tagesordnung enthält nur Routine-Punkte." if summary == ""
                     else None)
         # Trägt die Sitzung einen Punkt mit großer Tragweite, darf die Meldung
