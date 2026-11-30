@@ -1470,6 +1470,14 @@ Das „Jahresergebnis“ ist hier das ordentliche **plus** das außerordentliche
 Ergebnis (Posten 24), nicht die Zahl der Tafel: −170,1 statt −172,7 Mio. €.
 :::
 
+**Auf der Übersicht** steht dazu eine eigene Karte über der Auswertung
+(`Haushaltssicherung` in `components/haushalt/entwurf-auswertung.tsx`): die
+Rechnung des Vorberichts als Brücke von der Rücklage zum ungedeckten Betrag,
+der Satz als wörtliches Zitat mit Link, die Tabelle des Konzepts und die vier
+größten Maßnahmen. Gezählt werden dort nur die Maßnahmen des Ergebnishaushalts
+(`lib/haushalt-entwurf.ts::groessteMassnahmen`) — so ergeben die Zeilen und der
+Rest genau die Entlastung der Tabelle darüber.
+
 **In „Frag den Rat“** antworten zwei Geld-Facetten aus denselben Daten:
 
 - `entwurf` (`council/geld/entwurf.py`) — die Auswertung der Übersicht als

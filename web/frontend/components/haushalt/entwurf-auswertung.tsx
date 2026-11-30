@@ -24,11 +24,13 @@ import { Bruecke } from "@/components/grafik/bruecke";
 import { ArtLegende, VorzeichenSaeulen } from "@/components/grafik/vorzeichen-saeulen";
 import { Beleg } from "@/components/haushalt/source";
 import { BetragZelle, TextZelle, ZahlenTabelle } from "@/components/haushalt/zahlen-tabelle";
-import { bereichSlug, deMio, mio } from "@/lib/haushalt";
+import { amount, bereichSlug, deMio, mio } from "@/lib/haushalt";
 import { sessionHref } from "@/lib/routes";
 import {
   ausblick, ausblickSatz, bereichsAenderungen, bewegung, bruecke, ergebnisSatz,
-  mioMitVorzeichen, stellen, tagMonat, tarif, tarifName, type BrueckenDaten, type OffenerEntwurf,
+  groessteMassnahmen, mioMitVorzeichen, mioStand, sicherungsBruecke, sicherungsSatz, stellen,
+  tagMonat, tarif,
+  tarifName, type BrueckenDaten, type OffenerEntwurf, type Sicherung,
 } from "@/lib/haushalt-entwurf";
 
 const KICKER = "font-mono text-[10px] font-medium uppercase tracking-[0.11em] text-muted-foreground";
@@ -80,11 +82,12 @@ function Konten({ e }: { e: OffenerEntwurf }) {
  *  Länge misst sich am größten Schritt. */
 function SchrittListe({ b }: { b: BrueckenDaten }) {
   const max = Math.max(...b.steps.map((s) => Math.abs(s.value)), 0.1);
+  // Anfang und Ende sind STÄNDE, keine Veränderungen — ohne Plus davor.
   const summe = (p: { label: string; value: number }) => (
     <li className="flex items-baseline justify-between gap-3 py-1.5 text-[13px] font-semibold">
       <span>{p.label}</span>
       <span className="whitespace-nowrap font-mono text-[12px] tabular-nums">
-        {mioMitVorzeichen(p.value * 1e6)}&#8239;Mio.&nbsp;€
+        {mioStand(p.value * 1e6)}&#8239;Mio.&nbsp;€
       </span>
     </li>
   );
@@ -110,6 +113,126 @@ function SchrittListe({ b }: { b: BrueckenDaten }) {
       ))}
       {summe(b.end)}
     </ul>
+  );
+}
+
+const QUELLE = "text-[11.5px] leading-relaxed text-muted-foreground";
+
+/** Haushaltssicherung: was der Vorbericht feststellt, seine Rechnung zur
+ *  Rücklage und was das Sicherungskonzept bisher vorsieht.
+ *
+ *  Die Aussage selbst steht als wörtliches Zitat da — ob eine Stadt in die
+ *  Haushaltssicherung muss, ist eine Feststellung der Verwaltung, keine
+ *  Folgerung dieser Seite. Die Zahlen sind die der beiden Dokumente
+ *  (`council/budget_security.py`). */
+function Haushaltssicherung({ e, s }: { e: OffenerEntwurf; s: Sicherung }) {
+  const b = sicherungsBruecke(s, e.year);
+  const eigenes = s.concept?.years.find((z) => z.year === e.year);
+  const groesste = groessteMassnahmen(s, e.year);
+  const betrag = (euro: number) => { const a = amount(euro); return `${a.value} ${a.unit}`; };
+  const link = (q: { label: string | null; url: string | null }, text: string) =>
+    q.url
+      ? <a href={q.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted">{text}</a>
+      : text;
+  return (
+    <section className={`${KARTE} flex flex-col gap-4`}>
+      <div>
+        <p className={KICKER}>Haushaltssicherung ab {e.year}</p>
+        <h2 className="mt-1.5 max-w-[34ch] text-balance font-display text-[19px] font-bold leading-snug tracking-tight sm:text-[22px]">
+          {sicherungsSatz(s)}
+        </h2>
+        <p className="mt-1.5 max-w-[74ch] text-sm leading-relaxed text-foreground/90">
+          Ein geplantes Minus darf die Stadt aus ihrer Rücklage decken. Reicht sie
+          nicht, braucht es ein Haushaltssicherungskonzept: einen Plan zum Ausgleich,
+          den der Rat mit dem Haushalt beschließt und die Kommunalaufsicht prüft.
+        </p>
+      </div>
+
+      {b && s.reserve && (
+        <>
+          <div className="hidden sm:block">
+            <Bruecke start={b.start} steps={b.steps} end={b.end} unit="Mio. €"
+              label={`Von der Rücklage Ende ${s.reserve.forecast_year - 1} über das erwartete `
+                + `Minus ${s.reserve.forecast_year} und das Minus des Entwurfs ${e.year} `
+                + "zum ungedeckten Betrag"} />
+          </div>
+          <SchrittListe b={b} />
+          <p className={QUELLE}>
+            Gerechnet wird hier mit dem Jahresergebnis {e.year} von{" "}
+            {mioStand(-s.reserve.draft_deficit)}&#8239;Mio.&nbsp;€. Es enthält auch
+            außerordentliche Erträge; die Tafel oben zeigt das ordentliche Ergebnis.
+          </p>
+        </>
+      )}
+
+      <blockquote className="border-l-2 border-primary/40 pl-3">
+        <p className="max-w-[74ch] text-[13.5px] leading-relaxed text-foreground/90">
+          „{s.statement}“
+        </p>
+        <footer className={`mt-1 ${QUELLE}`}>
+          {link(s.source, `Vorbericht zum Haushaltsentwurf ${e.year}`)}
+        </footer>
+      </blockquote>
+
+      {s.concept && eigenes && (
+        <div className="flex flex-col gap-2">
+          <Zwischentitel>Was das Sicherungskonzept bisher bringt</Zwischentitel>
+          <p className="max-w-[74ch] text-sm leading-relaxed text-foreground/90">
+            Die vorgesehenen Maßnahmen senken das Minus {e.year} um{" "}
+            {mioStand(eigenes.relief)}&#8239;Mio.&nbsp;€. Im Entwurf sind sie noch nicht
+            eingerechnet.
+          </p>
+          <ZahlenTabelle spalten={[
+            { title: "Jahr" },
+            { title: "Minus laut Entwurf", zahl: true },
+            { title: "Maßnahmen", zahl: true },
+            { title: "Minus danach", zahl: true },
+          ]}>
+            {s.concept.years.map((z) => (
+              <tr key={z.year}>
+                <TextZelle><span className="font-medium tabular-nums">{z.year}</span></TextZelle>
+                <BetragZelle schlicht euro={z.deficit} label="Minus laut Entwurf"
+                  text={`${mioStand(z.deficit)} Mio. €`} />
+                <BetragZelle schlicht euro={z.relief} label="Maßnahmen"
+                  text={`${mioStand(z.relief)} Mio. €`} />
+                <BetragZelle schlicht euro={z.deficit_after} label="Minus danach"
+                  text={`${mioStand(z.deficit_after)} Mio. €`} />
+              </tr>
+            ))}
+          </ZahlenTabelle>
+          {groesste && (
+            <ZahlenTabelle spalten={[
+              { title: "Größte Maßnahmen" },
+              { title: String(e.year), zahl: true },
+              { title: String(groesste.lastYear), zahl: true },
+            ]}>
+              {groesste.top.map((m) => (
+                <tr key={m.label}>
+                  <TextZelle>{m.label}</TextZelle>
+                  <BetragZelle schlicht euro={m.first} label={String(e.year)} text={betrag(m.first)} />
+                  <BetragZelle schlicht euro={m.last} label={String(groesste.lastYear)} text={betrag(m.last)} />
+                </tr>
+              ))}
+              {groesste.rest.count > 0 && (
+                <tr>
+                  <TextZelle>
+                    <span className="text-muted-foreground">{groesste.rest.count} weitere Maßnahmen</span>
+                  </TextZelle>
+                  <BetragZelle schlicht euro={groesste.rest.first} label={String(e.year)}
+                    text={betrag(groesste.rest.first)} />
+                  <BetragZelle schlicht euro={groesste.rest.last} label={String(groesste.lastYear)}
+                    text={betrag(groesste.rest.last)} />
+                </tr>
+              )}
+            </ZahlenTabelle>
+          )}
+          <p className={QUELLE}>
+            Quelle: {link(s.concept.source, `Haushaltssicherungskonzept ${s.concept.years[0].year}–${s.concept.years[s.concept.years.length - 1].year}`)}
+            {" "}· Stand der Einbringung.
+          </p>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -161,6 +284,8 @@ export function EntwurfAuswertung({ e }: { e: OffenerEntwurf }) {
           </ul>
         </section>
       )}
+
+      {e.security && <Haushaltssicherung e={e} s={e.security} />}
 
       {e.previous && (
         <section className={`${KARTE} flex flex-col gap-4`}>
