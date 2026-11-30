@@ -119,12 +119,11 @@ class SchulenMixin(StoreBasis):
                 return None
             jetzt = reihe[-1]
             schule = ss.SCHULE[slug]
+            # Die Ganztagszahl steht in einer eigenen Tabelle (0503-1) und
+            # trägt deshalb ihre eigene Quelle.
             ganztag = self._conn.execute(
-                "SELECT ganztag_pupils FROM council_school_ganztag WHERE slug = ? AND year = ?",
-                (slug, jetzt["year"])).fetchone()
-            formreihe = [dict(r) for r in self._conn.execute(
-                "SELECT year, pupils, classes FROM council_school_forms "
-                "WHERE form = ? ORDER BY year", (schule.form,))]
+                "SELECT ganztag_pupils, herkunft_id FROM council_school_ganztag "
+                "WHERE slug = ? AND year = ?", (slug, jetzt["year"])).fetchone()
             orte = [r[0] for r in self._conn.execute(
                 "SELECT address FROM council_school_locations WHERE slug = ? "
                 "AND address IS NOT NULL ORDER BY site", (slug,))]
@@ -140,9 +139,7 @@ class SchulenMixin(StoreBasis):
             "ganztag": ganztag[0] if ganztag else None,
             "series": [{"year": r["year"], "pupils": r["pupils"], "classes": r["classes"]}
                        for r in reihe],
-            # Die Reihe der Schulform nur, wo sie mehr als ein Schuljahr trägt.
-            "form_plural": ss.FORMEN_PLURAL[schule.form],
-            "form_series": formreihe if len(formreihe) > 1 else [],
             "addresses": orte,
             "source": self._beleg(jetzt["herkunft_id"]),
+            "ganztag_source": self._beleg(ganztag[1]) if ganztag else None,
         }

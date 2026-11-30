@@ -14336,9 +14336,8 @@ export interface components {
              * @description Schüler*innen und Klassen einer Schule (``CouncilStore.school_profile``).
              *
              *     ``series`` ist die Reihe der Schule — heute meist ein Schuljahr, sie wächst
-             *     mit den Ausgaben des Jahrbuchs. ``form_series`` ist die Reihe aller Schulen
-             *     derselben Schulform und nur gefüllt, wo die Quelle mehr als ein Schuljahr
-             *     führt (Grundschulen).
+             *     mit den Ausgaben des Jahrbuchs. ``source`` belegt Schüler*innen und Klassen,
+             *     ``ganztag_source`` die Ganztagszahl (eigene Tabelle des Jahrbuchs).
              */
             school: {
                 /** Addresses */
@@ -14347,12 +14346,22 @@ export interface components {
                 classes: number;
                 /** Form Label */
                 form_label: string;
-                /** Form Plural */
-                form_plural: string;
-                /** Form Series */
-                form_series: components["schemas"]["SchulJahr"][];
                 /** Ganztag */
                 ganztag: number | null;
+                /**
+                 * SchulQuelle
+                 * @description Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.
+                 */
+                ganztag_source: {
+                    /** As Of */
+                    as_of: string | null;
+                    /** Citation */
+                    citation: string | null;
+                    /** Label */
+                    label: string | null;
+                    /** Url */
+                    url: string | null;
+                } | null;
                 /** Name */
                 name: string;
                 /** Pupils */
@@ -22470,9 +22479,8 @@ export interface components {
          * @description Schüler*innen und Klassen einer Schule (``CouncilStore.school_profile``).
          *
          *     ``series`` ist die Reihe der Schule — heute meist ein Schuljahr, sie wächst
-         *     mit den Ausgaben des Jahrbuchs. ``form_series`` ist die Reihe aller Schulen
-         *     derselben Schulform und nur gefüllt, wo die Quelle mehr als ein Schuljahr
-         *     führt (Grundschulen).
+         *     mit den Ausgaben des Jahrbuchs. ``source`` belegt Schüler*innen und Klassen,
+         *     ``ganztag_source`` die Ganztagszahl (eigene Tabelle des Jahrbuchs).
          */
         SchulProfil: {
             /** Addresses */
@@ -22481,12 +22489,22 @@ export interface components {
             classes: number;
             /** Form Label */
             form_label: string;
-            /** Form Plural */
-            form_plural: string;
-            /** Form Series */
-            form_series: components["schemas"]["SchulJahr"][];
             /** Ganztag */
             ganztag: number | null;
+            /**
+             * SchulQuelle
+             * @description Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.
+             */
+            ganztag_source: {
+                /** As Of */
+                as_of: string | null;
+                /** Citation */
+                citation: string | null;
+                /** Label */
+                label: string | null;
+                /** Url */
+                url: string | null;
+            } | null;
             /** Name */
             name: string;
             /** Pupils */
@@ -34364,4 +34382,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: a998b8d3152f2121e3c88360cb437eb0313f57ea8497704b6d02c34750a36127
+// vertrag-sha256: d7002963c960ed6906fc32c590b43e6d4750a22b8b8175fbadc32771a79b9117

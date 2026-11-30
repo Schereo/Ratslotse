@@ -3982,16 +3982,17 @@ Grundschulen auch als `zeitreihe` / `budget_series` mit dem Schlüssel
 
 **Die Themen-Seite einer Schule.** `/council/entity/{slug}` trägt zusätzlich das
 Feld `school` (`CouncilStore.school_profile`): Schüler\*innen, Klassen, Ganztag,
-die Reihe der Schule, bei den Grundschulen die Reihe der Schulform, die Anschrift
-und die Quelle. Welches Thema welche Schule meint, steht von Hand in
+die Reihe der Schule, die Anschrift und die Quellen — `source` für Schüler\*innen
+und Klassen, `ganztag_source` für die Ganztagszahl aus Tabelle 0503-1. Welches Thema welche Schule meint, steht von Hand in
 `THEMEN` (`council/schulstatistik.py`) — die Themen entstehen aus den Beschlüssen
 und heißen schwankend, ein Namensabgleich hängte früher oder später die falsche
 Schule an ein Thema. Eine Schule ohne eigene Themen-Seite (etwa die
 Grundschule Nadorst, solange kein Beschluss sie nennt) bekommt den Block nicht.
-Die Seite zeigt ihn unter der Karte (`components/schul-block.tsx`): bei einem
-Schuljahr die Zahlen und den Satz, dass das Jahrbuch je Schule nur das
-aktuelle Schuljahr führt; bei den Grundschulen zusätzlich die Reihe aller
-Grundschulen, unter ihrem eigenen Titel.
+Die Seite zeigt ihn unter der Karte (`components/schul-block.tsx`): die Zahlen
+des aktuellen Schuljahrs und ihre Quellen, keine Grafik. Die Reihe aller
+Grundschulen (0504) steht bewusst nicht dort — unter dem Namen einer Schule
+läse man sie als deren Entwicklung; sie bleibt der KI-Frage und dem
+MCP-Server (`grundschueler`).
 
 ## Was bewusst fehlt
 

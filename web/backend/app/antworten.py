@@ -4035,9 +4035,8 @@ class SchulProfil(TypedDict):
     """Schüler*innen und Klassen einer Schule (``CouncilStore.school_profile``).
 
     ``series`` ist die Reihe der Schule — heute meist ein Schuljahr, sie wächst
-    mit den Ausgaben des Jahrbuchs. ``form_series`` ist die Reihe aller Schulen
-    derselben Schulform und nur gefüllt, wo die Quelle mehr als ein Schuljahr
-    führt (Grundschulen)."""
+    mit den Ausgaben des Jahrbuchs. ``source`` belegt Schüler*innen und Klassen,
+    ``ganztag_source`` die Ganztagszahl (eigene Tabelle des Jahrbuchs)."""
     slug: str
     name: str
     form_label: str
@@ -4046,10 +4045,9 @@ class SchulProfil(TypedDict):
     classes: int
     ganztag: int | None
     series: list[SchulJahr]
-    form_plural: str
-    form_series: list[SchulJahr]
     addresses: list[str]
     source: SchulQuelle | None
+    ganztag_source: SchulQuelle | None
 
 
 class EntityDetail(TypedDict):

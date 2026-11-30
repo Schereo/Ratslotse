@@ -16600,7 +16600,7 @@
             "type": "array"
           },
           "school": {
-            "description": "Schüler*innen und Klassen einer Schule (``CouncilStore.school_profile``).\n\n``series`` ist die Reihe der Schule — heute meist ein Schuljahr, sie wächst\nmit den Ausgaben des Jahrbuchs. ``form_series`` ist die Reihe aller Schulen\nderselben Schulform und nur gefüllt, wo die Quelle mehr als ein Schuljahr\nführt (Grundschulen).",
+            "description": "Schüler*innen und Klassen einer Schule (``CouncilStore.school_profile``).\n\n``series`` ist die Reihe der Schule — heute meist ein Schuljahr, sie wächst\nmit den Ausgaben des Jahrbuchs. ``source`` belegt Schüler*innen und Klassen,\n``ganztag_source`` die Ganztagszahl (eigene Tabelle des Jahrbuchs).",
             "properties": {
               "addresses": {
                 "items": {
@@ -16617,21 +16617,54 @@
                 "title": "Form Label",
                 "type": "string"
               },
-              "form_plural": {
-                "title": "Form Plural",
-                "type": "string"
-              },
-              "form_series": {
-                "items": {
-                  "$ref": "#/components/schemas/SchulJahr"
-                },
-                "title": "Form Series",
-                "type": "array"
-              },
               "ganztag": {
                 "title": "Ganztag",
                 "type": [
                   "integer",
+                  "null"
+                ]
+              },
+              "ganztag_source": {
+                "description": "Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.",
+                "properties": {
+                  "as_of": {
+                    "title": "As Of",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "citation": {
+                    "title": "Citation",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "label": {
+                    "title": "Label",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "title": "Url",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "label",
+                  "citation",
+                  "as_of",
+                  "url"
+                ],
+                "title": "SchulQuelle",
+                "type": [
+                  "object",
                   "null"
                 ]
               },
@@ -16712,10 +16745,9 @@
               "classes",
               "ganztag",
               "series",
-              "form_plural",
-              "form_series",
               "addresses",
-              "source"
+              "source",
+              "ganztag_source"
             ],
             "title": "SchulProfil",
             "type": [
@@ -36968,7 +37000,7 @@
         "type": "object"
       },
       "SchulProfil": {
-        "description": "Schüler*innen und Klassen einer Schule (``CouncilStore.school_profile``).\n\n``series`` ist die Reihe der Schule — heute meist ein Schuljahr, sie wächst\nmit den Ausgaben des Jahrbuchs. ``form_series`` ist die Reihe aller Schulen\nderselben Schulform und nur gefüllt, wo die Quelle mehr als ein Schuljahr\nführt (Grundschulen).",
+        "description": "Schüler*innen und Klassen einer Schule (``CouncilStore.school_profile``).\n\n``series`` ist die Reihe der Schule — heute meist ein Schuljahr, sie wächst\nmit den Ausgaben des Jahrbuchs. ``source`` belegt Schüler*innen und Klassen,\n``ganztag_source`` die Ganztagszahl (eigene Tabelle des Jahrbuchs).",
         "properties": {
           "addresses": {
             "items": {
@@ -36985,21 +37017,54 @@
             "title": "Form Label",
             "type": "string"
           },
-          "form_plural": {
-            "title": "Form Plural",
-            "type": "string"
-          },
-          "form_series": {
-            "items": {
-              "$ref": "#/components/schemas/SchulJahr"
-            },
-            "title": "Form Series",
-            "type": "array"
-          },
           "ganztag": {
             "title": "Ganztag",
             "type": [
               "integer",
+              "null"
+            ]
+          },
+          "ganztag_source": {
+            "description": "Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.",
+            "properties": {
+              "as_of": {
+                "title": "As Of",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "citation": {
+                "title": "Citation",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "label": {
+                "title": "Label",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "title": "Url",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "label",
+              "citation",
+              "as_of",
+              "url"
+            ],
+            "title": "SchulQuelle",
+            "type": [
+              "object",
               "null"
             ]
           },
@@ -37080,10 +37145,9 @@
           "classes",
           "ganztag",
           "series",
-          "form_plural",
-          "form_series",
           "addresses",
-          "source"
+          "source",
+          "ganztag_source"
         ],
         "title": "SchulProfil",
         "type": "object"
