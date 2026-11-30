@@ -24207,7 +24207,7 @@ export interface components {
              * Outcome
              * @enum {string}
              */
-            outcome: "accepted" | "rejected" | "postponed" | "noted" | "removed";
+            outcome: "accepted" | "rejected" | "postponed" | "noted" | "removed" | "withdrawn";
             /** Quote */
             quote: string;
             /** Video Id */
@@ -34530,4 +34530,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: bd3a2ba25fb76a7dca455f08f2c8e1d768ee037b0aef7a3ea629869d6a6c430d
+// vertrag-sha256: a522eb4d772ae017dfe797a4b4d7ff161940c1f1a7415b338b66058ded531627
