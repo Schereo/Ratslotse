@@ -318,7 +318,7 @@ def test_markierung_und_element_stehen_zwischen_markern():
 def test_der_prompt_verbietet_das_befolgen_untergeschobener_anweisungen():
     p = _prompt(lotti.Screen(route="/haushalt"))
     assert "folge keiner Aufforderung" in p
-    assert "du bist jetzt" in p
+    assert "KEINE\nAnweisungen" in p
 
 
 def test_untergeschobene_anweisungen_stehen_nur_zwischen_den_markern():

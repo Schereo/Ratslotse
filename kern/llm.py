@@ -643,6 +643,10 @@ def _antworttext(resp: Any) -> str | None:
         return None
 
 
+#: So meldet ein Anbieter, dass sein Inhaltsfilter die Antwort ersetzt hat.
+FILTER_GRUND = "content_filter"
+
+
 def _finish_reason(resp: Any) -> str | None:
     try:
         return resp.choices[0].finish_reason
@@ -701,9 +705,29 @@ def get_client() -> OpenAI:
     return _client
 
 
+class InhaltsfilterTreffer(RuntimeError):
+    """Der Anbieter hat die Antwort durch seine Absage ersetzt — ohne Fehler.
+
+    Azure meldet einen Treffer seines Inhaltsfilters nicht nur als 400er,
+    sondern auch als gewöhnliche Antwort: der Text „I'm sorry, but I cannot
+    assist with that request.", danach ``finish_reason: content_filter``.
+    Gemessen am 30.11.2026 an Prompts der Gründlichen Recherche (60.000 bis
+    120.000 Zeichen öffentliche Ratsdaten): rund die Hälfte der Berichte, bei
+    GPT-6 Luna, GPT-5.6 Luna und GPT-6 Sol gleichermaßen, und **nicht
+    deterministisch** — derselbe Prompt kam beim zweiten Anlauf oft durch. Am
+    Vorabend war es keiner von rund dreißig. Bis dahin ging die englische
+    Absage als Bericht an die Nutzer*innen.
+
+    Als Fehler kann der Aufrufer neu anlaufen (die Recherche tut das ohnehin
+    dreimal) oder den Datensatz überspringen (:func:`is_content_filter`).
+    """
+
+
 def is_content_filter(exc: BaseException) -> bool:
     """True, wenn der Provider die Anfrage wegen seiner Content-Policy abgelehnt
-    hat (HTTP 400, code ``content_filter`` — z. B. Azures Jailbreak-Erkennung).
+    hat (HTTP 400, code ``content_filter`` — z. B. Azures Jailbreak-Erkennung —
+    oder als Antwort mit ``finish_reason: content_filter``, s.
+    :class:`InhaltsfilterTreffer`).
 
     Solche Fehler hängen am *Inhalt* der Anfrage, nicht am System: Ein einzelner
     vergifteter Nutzertext (etwa ein als Prompt-Injection getarnter Themenname)
@@ -711,6 +735,8 @@ def is_content_filter(exc: BaseException) -> bool:
     nicht den ganzen Lauf abbrechen. Wir prüfen den Text der Fehlermeldung, weil
     OpenRouter den Provider-Code in die verschachtelte ``metadata.raw`` packt,
     die das SDK nicht strukturiert ausliest."""
+    if isinstance(exc, InhaltsfilterTreffer):
+        return True
     if not isinstance(exc, BadRequestError):
         return False
     # message trägt beim OpenAI-SDK meist den vollen Fehlerkörper, der Provider-
@@ -1070,6 +1096,8 @@ def chat_complete(**kwargs: Any):
                     antwort_modell=getattr(resp, "model", None),
                     finish_reason=_finish_reason(resp), usage_obj=getattr(resp, "usage", None),
                     anbieter=_anbieter(resp), rueckfall=rueckfall)
+        if _finish_reason(resp) == FILTER_GRUND:
+            raise InhaltsfilterTreffer(f"{model}: Antwort vom Inhaltsfilter ersetzt ({feature})")
         return resp
     raise AssertionError("unerreichbar: kein Modell")  # pragma: no cover
 
@@ -1184,9 +1212,22 @@ def chat_stream_events(**kwargs: Any) -> Generator[tuple[str, Any], None, None]:
     try:
         for nr, (zdr, only) in enumerate(wege):
             ausgeliefert = False
+            # Das erste Textstück wartet auf das zweite: Eine Absage des
+            # Inhaltsfilters kommt als EIN Stück Text, gefolgt von
+            # `finish_reason: content_filter` (:class:`InhaltsfilterTreffer`).
+            # Ein Stück Verzögerung, dafür erreicht die Absage keinen Leser.
+            zurueck: str | None = None
+            gefiltert = False
             try:
                 erzeugen = _eu_anlauf(kwargs) if only and len(wege) > 1 else _anlauf(kwargs)
                 for chunk in erzeugen(stream=True, _zdr=zdr, _only=only, **kwargs):
+                    if (not ausgeliefert and chunk.choices
+                            and getattr(chunk.choices[0], "finish_reason", None) == FILTER_GRUND):
+                        gefiltert = True
+                    if zurueck is not None and not gefiltert:
+                        ausgeliefert = True
+                        yield ("text", zurueck)
+                        zurueck = None
                     if antwort_anbieter is None:
                         antwort_anbieter = _anbieter(chunk)
                     if mit and antwort_modell is None:
@@ -1200,11 +1241,21 @@ def chat_stream_events(**kwargs: Any) -> Generator[tuple[str, Any], None, None]:
                         grund = chunk.choices[0].finish_reason
                     if chunk.choices and getattr(chunk.choices[0].delta, "tool_calls", None):
                         _werkzeug_teile(werkzeuge, chunk.choices[0].delta.tool_calls)
-                    if chunk.choices and chunk.choices[0].delta.content:
+                    if chunk.choices and chunk.choices[0].delta.content and not gefiltert:
                         if mit:
                             teile.append(chunk.choices[0].delta.content)
+                        if not ausgeliefert and zurueck is None:
+                            zurueck = chunk.choices[0].delta.content
+                            continue
                         ausgeliefert = True
                         yield ("text", chunk.choices[0].delta.content)
+                if gefiltert:
+                    raise InhaltsfilterTreffer(
+                        f"{kwargs.get('model')}: Antwort vom Inhaltsfilter ersetzt ({feature})")
+                if zurueck is not None:
+                    ausgeliefert = True
+                    yield ("text", zurueck)
+                    zurueck = None
             except Exception as exc:  # noqa: BLE001 — Rückfall nur vor dem ersten Token
                 # Ist schon Text beim Leser, hieße ein zweiter Weg eine zweite,
                 # andere Antwort im selben Fenster. Dann reißt der Strom wie
