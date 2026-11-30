@@ -133,6 +133,7 @@ const FEATURE_LABELS: Record<string, string> = {
   interest_rating: "Gesprächswert",
   livestream_transcript: "Livestream-Transkript",
   live_top_tracker: "Live-Verfolgung (welcher TOP läuft)",
+  live_agenda_changes: "Live: Tagesordnung geändert",
   minutes_extraction: "Protokoll-Extraktion",
   party_opinions: "Haltungen der Fraktionen",
   qa_analysis: "Frag den Rat — Analyse",
