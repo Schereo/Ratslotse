@@ -1,0 +1,337 @@
+[
+ {
+  "id": "schlossplatz-spielplatz-stand",
+  "question": "Wie ist der Stand beim Spielplatz auf dem Schlossplatz?",
+  "wertung": {
+   "abdeckung": 0.65,
+   "erfuellt": [
+    "F1",
+    "F5",
+    "F6",
+    "F6b",
+    "F7",
+    "F8",
+    "F9",
+    "F9b",
+    "F10",
+    "F11"
+   ],
+   "verfehlt": [
+    "F2a",
+    "F2b",
+    "F3",
+    "F4",
+    "F7b",
+    "F12",
+    "F13",
+    "F14"
+   ],
+   "verstoesse": [],
+   "bestanden": true
+  },
+  "wertung_vorher": {
+   "abdeckung": 0.77,
+   "erfuellt": [
+    "F1",
+    "F2a",
+    "F5",
+    "F6",
+    "F6b",
+    "F7",
+    "F7b",
+    "F8",
+    "F9",
+    "F9b",
+    "F10",
+    "F11"
+   ],
+   "verfehlt": [
+    "F2b",
+    "F3",
+    "F4",
+    "F12",
+    "F13",
+    "F14"
+   ],
+   "verstoesse": [],
+   "bestanden": true
+  },
+  "bericht": "Der Rat hat ein Konzept für einen inklusiven Spielplatz auf dem Schlossplatz auf den Weg gebracht, aber die vorliegenden Unterlagen belegen weder ein endgültiges Gestaltungskonzept noch den Bau eines Spielplatzes. Der jüngste konkrete Verwaltungsstand beschreibt einen Spielbereich, der auch zum Spielen genutzt werden kann, und die Pflege des vorhandenen Spielcontainers; wie es nach dem für Anfang 2026 vorgeschlagenen Dialog weiterging, ist nicht dokumentiert.\n\n## Beschlusslage\n\n- Am 30. September 2024 beauftragte der Rat die Verwaltung, ein Konzept für einen inklusiven Spielplatz auf dem Schlossplatz vorzulegen und die Planung 2025 umzusetzen. Das ist ein Planungsauftrag, kein Beschluss über Bau oder Fertigstellung eines bestimmten Entwurfs. [19307]\n- Am 11. Dezember 2025 nahm der Ausschuss für Stadtgrün, Umwelt und Klima einen Sachstandsbericht zum Spielbereich und zum weiteren Vorgehen zur Kenntnis. Der Beschluss selbst legt keine konkrete Gestaltung oder Umsetzung fest. [20046]\n- Am 1. Juni 2026 beschloss der Rat die Spielleitplanung 2026 und beauftragte die Verwaltung, jährlich mindestens zwei bis drei Spielplätze umzugestalten oder neu anzulegen. Die Unterlagen belegen damit ein stadtweites Programm, aber keine konkrete Bauentscheidung für den Schlossplatz. [20962]\n\n## Stand der Planung und offene Fragen\n\nLaut Protokoll berichtete die Verwaltung im Dezember 2025, eine Bestandsaufnahme sei abgeschlossen und Kinder und Jugendliche seien am 15. November beteiligt worden. Weil Veranstaltungsflächen und Rettungswege belegt seien, lasse sich die Fläche nicht einfach optimieren. Ein Spielplatz sei grundsätzlich möglich, wenn Veranstaltungsflächen verkleinert würden; dafür schlug die Verwaltung einen Dialog mit Stakeholdern und Politik im ersten Quartal 2026 vor. Dass dieser Dialog stattfand oder zu einem Ergebnis führte, zeigen die vorliegenden Unterlagen nicht.\n\nIm April 2026 erklärte die Verwaltung laut Protokoll, unter den geltenden Vorschriften bleibe kein Platz für einen herkömmlichen Spielplatz, wohl aber für Spielgelegenheiten. Als mögliche Ansätze wurden unter anderem Wasserspiele, Bodenbilder und kleinere Einbauten genannt. Die Debatte machte zugleich deutlich, dass die Parteien die Einordnung unterschiedlich bewerteten: Die SPD wollte den Schlossplatz ausdrücklich in der Spielleitplanung benannt sehen; die Grünen hielten an einer Spielgelegenheit dort fest, wollten aber zunächst die stadtweite Planung voranbringen.\n\nEin endgültiges Gestaltungskonzept und abschließende rechtliche Grundlagen für den geplanten Spielbereich sind in den Unterlagen nicht belegt. Auch ein Zeitplan für Bau oder Umsetzung nach dem vorgeschlagenen Dialog ist nicht angegeben.\n\n## Kosten und Finanzierung\n\nDie Gesamtkosten des geplanten Spielbereichs und eine konkrete Finanzierungsquelle sind nicht angegeben. Laut Protokoll bezifferte die Verwaltung im Dezember 2025 die erforderliche TÜV-Abnahme beim Ab- und Wiederaufbau auf 800 bis 1.200 Euro je Gerät; eine Montage durch fachunkundige Dritte komme aus Haftungsgründen nicht infrage. Das sind Kosten für den Umgang mit mobilen Geräten, nicht ein Gesamtbudget für den Spielbereich.\n\n## Debatte und aktueller Verwaltungsstand\n\nLaut Protokoll unterstützten mehrere Fraktionen grundsätzlich Spielmöglichkeiten auf dem Schlossplatz, stritten aber über die Form: Ein vollständig demontierbarer Spielplatz wurde ebenso angesprochen wie weniger aufwendige, indirekte Spielangebote. Die Verwaltung sagte am 8. Mai 2025 zu, den Spielcontainer bis auf Weiteres am Schlossplatz zu belassen. Laut Pressemitteilung vom 11. Februar 2026 machte die Stadt den Container für die Frühjahrs- und Sommersaison fit und erneuerte unter anderem den Fallschutz am Rutschenauslauf. Das ist der jüngste dokumentierte konkrete Stand vor Ort; eine weitergehende Umsetzung des geplanten Spielbereichs belegt die Mitteilung nicht.",
+  "bericht_vorher": "Der Spielplatz auf dem Schlossplatz ist weiterhin ein geprüftes Vorhaben, aber die vorliegenden Unterlagen belegen weder eine endgültig beschlossene Gestaltung noch einen Baubeginn. Der Rat hat 2024 ein Konzept für einen inklusiven Spielplatz beauftragt; 2026 beschloss er eine stadtweite Spielleitplanung, die für den Schlossplatz jedoch keine konkrete Ausführung festlegt. Im Zentrum steht der Zielkonflikt zwischen Spielmöglichkeiten, Veranstaltungen, Rettungswegen und weiteren Nutzungen des Platzes.\n\n## Beschlusslage und Planungsstand\n\n- Im September 2024 beauftragte der Rat die Verwaltung, ein Konzept für einen inklusiven Spielplatz auf dem Schlossplatz vorzulegen und die Planung 2025 umzusetzen.[19307] Ein Ausschussbeschluss vom selben Jahr hatte bereits die Konzeptentwicklung verlangt.[18683]\n- Im Dezember 2025 nahm der Ausschuss für Stadtgrün, Umwelt und Klima einen Sachstandsbericht zum Spielbereich zur Kenntnis; das war kein Beschluss über eine konkrete Bauausführung.[20046] Laut Protokoll war die Bestandsaufnahme abgeschlossen und Kinder und Jugendliche waren am 15. November beteiligt worden. Die Verwaltung hielt eine Optimierung der Standflächen wegen belegter Veranstaltungsflächen und Rettungswegen für nicht möglich. Ein Spielplatz wäre demnach grundsätzlich denkbar, wenn Veranstaltungsflächen verkleinert würden; dafür wurde ein Dialog mit Stakeholdern und Politik im ersten Quartal 2026 vorgeschlagen.\n- Im Juni 2026 beschloss der Rat die Spielleitplanung 2026 und beauftragte die Verwaltung, jährlich mindestens zwei bis drei Spielplätze umzugestalten oder neu anzulegen sowie bei Ressourcenmangel proaktiv zu berichten.[20962] Dieser Beschluss setzt ein stadtweites Ziel, legt aber nach den vorliegenden Angaben keine konkrete Gestaltung oder Umsetzung auf dem Schlossplatz fest.\n- Für die Umgestaltung der Straße Schloßplatz wurden parallel Planungen erarbeitet, die Verkehrs- und Freiflächen stärker mit Schlossplatz und Fußgängerzone verbinden sollen; dabei wurden unter anderem Fuß- und Radverkehr, Anlieferung, Taxistandorte und Begrünung betrachtet.[19978]\n\n## Was auf dem Platz möglich sein könnte\n\nLaut Protokoll erklärte die Verwaltung im April 2026, unter den geltenden Vorschriften sei kein Platz für einen konventionellen Spielplatz geblieben, wohl aber für Spielgelegenheiten; sie wolle unabhängig vom Beschluss weiter über die vorgestellten Ansätze nachdenken. Piening verwies auf Denkmalschutz und fehlendes Planungsrecht sowie darauf, dass Beteiligte eine Verkleinerung der Veranstaltungsflächen wirtschaftlich nicht für vertretbar hielten. Als mögliche Alternativen wurden kleine Einbauten, Wasserspiele, Bodenbilder oder eine attraktivere Gestaltung des Heiligengeistparks genannt. Zugleich hatten Verwaltung und Beteiligte im Dezember 2025 eine Lösung mit verkleinerten Veranstaltungsflächen noch grundsätzlich als möglich beschrieben. Die konkreten Rahmenbedingungen und politischen Abwägungen sind damit in den Protokollen nicht abschließend geklärt.\n\n## Meinungsbild der Debatte\n\nLaut Protokoll betonten SPD-Vertreter wiederholt, dass der Schlossplatz als Spielort berücksichtigt werden solle. Die Grünen wollten zugleich zunächst die stadtweite Spielleitplanung beschließen und den Schlossplatz gesondert weiter beraten. Die CDU unterstützte im Dezember 2025 einen Spielbereich und den Dialog mit Stakeholdern; die FDP warb für eine für Veranstaltungen vollständig demontierbare Anlage und wies auf fachgerechte Montage und Haftung hin. Die Verwaltung sagte am 8. Mai 2025 zu, der Spielcontainer bleibe aufgrund der Rückmeldungen aus den Fraktionen bis auf Weiteres auf dem Schlossplatz. Am 1. Dezember 2025 sagte sie außerdem zu, die Schlossplatz-Planungen nach deren Abschluss vorzustellen und eine Beteiligung der Anwesenden vorzusehen.\n\n## Aktueller Stand und offene Punkte\n\nLaut Pressemitteilung vom 11. Februar 2026 machte die Stadt den bestehenden Spielcontainer für die Frühjahrs- und Sommersaison fit und erneuerte unter anderem den Fallschutz am Rutschenauslauf. Das belegt die Pflege eines vorhandenen Spielangebots, aber keine Umsetzung des geplanten dauerhaften Spielbereichs.\n\nDie vorliegenden Unterlagen nennen keinen endgültig festgelegten Entwurf, keinen bewilligten Bauetat für den Schlossplatz-Spielbereich und keinen verbindlichen Zeitplan für dessen Bau. Sie zeigen auch nicht, ob der für das erste Quartal 2026 vorgeschlagene Dialog tatsächlich stattgefunden hat oder welche konkreten Entscheidungen daraus folgten.",
+  "quelle": "aus dem Mitschnitt rekonstruiert (Lauf beim Neustart abgebrochen)"
+ },
+ {
+  "id": "stadion-stand",
+  "question": "Wie ist der Stand beim Stadionneubau?",
+  "wertung": {
+   "abdeckung": 0.7,
+   "erfuellt": [
+    "F1",
+    "F2",
+    "F3",
+    "F3b",
+    "F4",
+    "F6",
+    "F6b",
+    "F10"
+   ],
+   "verfehlt": [
+    "F5",
+    "F7",
+    "F8",
+    "F9",
+    "F11"
+   ],
+   "verstoesse": [
+    "X5"
+   ],
+   "bestanden": false
+  },
+  "wertung_vorher": {
+   "abdeckung": 0.75,
+   "erfuellt": [
+    "F1",
+    "F2",
+    "F3",
+    "F3b",
+    "F4",
+    "F6",
+    "F6b",
+    "F7",
+    "F10"
+   ],
+   "verfehlt": [
+    "F5",
+    "F8",
+    "F9",
+    "F11"
+   ],
+   "verstoesse": [
+    "X5"
+   ],
+   "bestanden": false
+  },
+  "bericht": "Der Neubau an der Maastrichter Straße ist politisch beschlossen, finanziell abgesichert und nach der im August gemeldeten Zustimmung von EU und Kommunalaufsicht grundsätzlich zur Umsetzung freigegeben. Der Rat billigte im Juni einen Pauschalpreis von 57,339 Millionen Euro netto; als Eröffnung unter Volllast war im Wirtschaftsplan 2026 der Januar 2029 vorgesehen. Die jüngste bereitgestellte Mitteilung zum Baufortschritt stammt vom 2. Oktober 2026: Sie sagt, das Stadion nehme sichtbar Gestalt an, nennt aber keine konkreten Bauetappen oder nächsten Bautermine.\n\n## Beschlusslage und Genehmigungen\n\n- Der Rat beschloss am 1. Juni 2026 den Neubau an der Maastrichter Straße zum Pauschalpreis von 57,339 Millionen Euro netto. Die Abstimmung endete mit 18 Gegenstimmen und zwei Enthaltungen. [20947]\n- Am selben Tag beschloss der Rat eine 100-prozentige Ausfallbürgschaft über 44,699 Millionen Euro für die Stadionfinanzierung. [20949] Die Grundstücksübertragungen an die Stadiongesellschaft wurden ebenfalls beschlossen; im Beschluss sind rund 42.000 Quadratmeter städtische und 26.000 Quadratmeter von der Weser-Ems-Halle erfasste Fläche genannt. [20950]\n- Laut Pressemitteilung vom 12. August 2026 genehmigte die Europäische Kommission die angezeigte öffentliche Finanzierung; auch die Kommunalaufsicht gab endgültig grünes Licht. Damit kann der Neubau laut Stadt wie geplant umgesetzt werden.\n- Die planungsrechtlichen Schritte waren zuvor erfolgt: Der Rat beschloss am 13. April 2026 den Bebauungsplan 831 als Satzung und stellte die 82. Änderung des Flächennutzungsplans fest. [20885] [20884]\n\n## Kosten und Finanzierung\n\n- Die Vorlage zum Juni-Beschluss nennt neben dem Pauschalpreis Baunebenkosten von 2,36 Millionen Euro. [20947] In der Debatte erläuterte eine SPD-Rednerin, die Hälfte dieser Nebenkosten entfalle auf die Entwässerung des gesamten Areals; sie beschrieb die Finanzierung als städtisches Eigenkapital und Kredite der Stadiongesellschaft, deren Defizite die Stadt tragen solle.\n- Die Stadt hatte bereits einen Eigenkapitalzuschuss von 15 Millionen Euro beschlossen; die Bürgschaft über 44,699 Millionen Euro sollte die Kreditaufnahme absichern. [20949]\n- Der Wirtschaftsplan 2026 setzte einen maximalen Fehlbetrag von 651.500 Euro an und unterstellte eine Stadioneröffnung unter Volllast im Januar 2029. [20566] Das ist eine Planannahme, keine Bestätigung eines tatsächlichen Eröffnungstermins.\n- Für das Grundstück wurde zudem beschlossen, dass Parkplatzeinnahmen bis zur tatsächlichen Inanspruchnahme der Flächen weiterhin der Weser-Ems-Halle zugutekommen sollen. [20950]\n\n## Meinungsbild der Debatte\n\nLaut Protokoll war die Zustimmung zum Projekt unter Befürwortenden mit Erwartungen an Sport, Veranstaltungen und sozialen Zusammenhalt verbunden. Krogmann warb für eine Perspektive des Profisports; andere Rednerinnen und Redner betonten mögliche zusätzliche Nutzungen und die Bedeutung des Stadions für die Stadt. Kritische Stimmen verwiesen auf die angespannte Haushaltslage, den Sanierungsbedarf anderer Sportstätten, die Kostenentwicklung und mögliche Belastungen für den Breitensport. Auch die Frage, ob vor der EU-Entscheidung abgestimmt werden könne, war umstritten. Die Verwaltung erklärte in der Debatte am 1. Juni, bei einer Ablehnung durch die EU entstehe der Stadiongesellschaft kein Anspruch auf städtische Beihilfe.\n\n## Wie es weitergeht\n\nDie Unterlagen enthalten keine konkreten Fortschrittsangaben oder nächsten Bautermine seit dem Spatenstich am 1. Oktober 2026. Auch die detaillierten Gutachten und Planungsunterlagen selbst liegen hier nicht vor, obwohl frühere Berichte unter anderem Funktional-, Verkehrs- und Entwässerungsplanung erwähnen. Konkrete Betreiber- oder Standortalternativen, die in früheren Beratungen vergleichend geprüft wurden, sind ebenfalls nicht ausgeführt.\n\nLaut Pressemitteilung vom 2. Oktober 2026 nimmt der geplante Stadionneubau sichtbar Gestalt an. Der bereitgestellte Mitteilungstext nennt jedoch weder konkrete Bauetappen noch weitere Termine; einen neueren detaillierten Baustandsbericht enthalten die vorliegenden Unterlagen nicht.",
+  "bericht_vorher": "Der Stadionneubau an der Maastrichter Straße ist politisch beschlossen und kann nach der inzwischen erteilten EU-Genehmigung sowie dem grünen Licht der Kommunalaufsicht umgesetzt werden. Der Rat stimmte am 1. Juni 2026 dem Bau zum Pauschalpreis von 57,339 Millionen Euro netto zu; im Oktober meldete die Stadt, dass der Neubau sichtbar Gestalt annimmt. [20947]\n\n## Beschlusslage und Planung\n\n- Der Rat beschloss am 13. April 2026 den Bebauungsplan 831 als Satzung und stellte die 82. Änderung des Flächennutzungsplans fest. Damit wurden die planungsrechtlichen Voraussetzungen für das Stadion an der Maastrichter Straße geschaffen. [20885] [20884]\n- Am 1. Juni 2026 stimmte der Rat dem Stadionneubau zum Pauschalpreis von 57,339 Millionen Euro netto zu. Der Beschluss fiel mit 18 Gegenstimmen und zwei Enthaltungen. [20947]\n- Für die Finanzierung genehmigte der Rat eine 100-prozentige Ausfallbürgschaft über 44,699 Millionen Euro für Kredite der Stadiongesellschaft. Auch diese Entscheidung fiel mit 18 Gegenstimmen und zwei Enthaltungen. [20949]\n- Der Rat beschloss außerdem die Übertragung der benötigten Grundstücke an die Stadiongesellschaft: rund 42.000 Quadratmeter städtische Flächen und rund 26.000 Quadratmeter der Weser-Ems-Halle. Die Übertragung stand unter dem Vorbehalt der EU-beihilferechtlichen Genehmigung. [20950] Einnahmen aus den Parkflächen sollen bis zu deren tatsächlicher Inanspruchnahme weiterhin den Weser-Ems-Hallen zufließen. [20952]\n- Der Wirtschaftsplan 2026 der Stadiongesellschaft rechnete mit einer Stadioneröffnung unter Volllast im Januar 2029. Das war eine Planungsannahme, keine Bestätigung eines heute geltenden Fertigstellungstermins. [20566]\n\n## Kosten und Finanzierung\n\nZum Pauschalpreis von 57,339 Millionen Euro netto kommen laut Vorlage Baunebenkosten von 2,36 Millionen Euro hinzu. [20947] Die Finanzierung soll über Bankkredite und einen bereits beschlossenen städtischen Eigenkapitalzuschuss von 15 Millionen Euro erfolgen; die Bürgschaft soll die Kreditaufnahme absichern. [20949] Eine im Juni beantragte spätere Beauftragung des Totalunternehmers bis zu einer positiven EU-Rückmeldung lehnte der Rat ab. [20987]\n\n## Meinungsbild der Debatte\n\nLaut Protokoll war die Entscheidung umstritten: Befürworterinnen und Befürworter hoben die Perspektive für den Profifußball, mögliche weitere Veranstaltungen und den sozialen Zusammenhalt hervor. Kritische Stimmen verwiesen auf die angespannte Haushaltslage, den Bedarf im Breitensport und mögliche Folgen für andere städtische Vorhaben. Diskutiert wurden auch die Abweichung von früheren Kostenobergrenzen, die Risiken bei Altlasten und die Frage, wie sich das Stadion langfristig stärker aus eigenen Einnahmen tragen könne. Krogmann erklärte, die Stadt stelle Grundstück und Investitionszuschuss bereit; Defizite der Stadiongesellschaft werde die Stadt ausgleichen.\n\nDie Verwaltung sagte am 27. Mai 2026 zu, zu prüfen, welche Vertragsgestaltung für die befristete Überlassung der Parkplatzeinnahmen auch steuerrechtlich geeignet ist. Am 3. Juni sagte Dr. Figura außerdem die schriftliche Beantwortung einer Einwohnerfrage zum Stadionneubau zu. Eine weitere Zusage betraf die Altlasten: Orth sagte am 8. April 2026 deren Beantwortung zu Protokoll zu.\n\n## Aktueller Stand der Verwaltung\n\nLaut Pressemitteilung vom 12. August 2026 genehmigte die Europäische Kommission die angezeigte öffentliche Finanzierung; auch die Kommunalaufsicht gab grünes Licht für die Bürgschaft. Damit waren die im Juni beschlossenen Finanzierungsschritte nicht mehr von diesen Genehmigungen abhängig. Laut Pressemitteilung vom 2. Oktober 2026 nahm der Neubau sichtbar Gestalt an. Die jüngste hier vorliegende Mitteilung zum Stadion, vom 25. November 2026, berichtet über das bevorstehende Stadionsingen, nennt aber keinen neuen Baufortschritt.\n\nDie Unterlagen nennen weder den konkreten Baufortschritt zum 30. November 2026 noch einen bestätigten aktuellen Eröffnungstermin oder tatsächlich angefallene Baukosten.",
+  "quelle": "aus dem Mitschnitt rekonstruiert (Lauf beim Neustart abgebrochen)"
+ },
+ {
+  "id": "stadion-fraktionen",
+  "question": "Wie stehen die Fraktionen zum neuen Stadion?",
+  "wertung": {
+   "abdeckung": 0.81,
+   "erfuellt": [
+    "F1",
+    "F3",
+    "F4",
+    "F4b",
+    "F5",
+    "F6",
+    "F7",
+    "F7b",
+    "F8"
+   ],
+   "verfehlt": [
+    "F2",
+    "F9",
+    "F10"
+   ],
+   "verstoesse": [],
+   "bestanden": true
+  },
+  "wertung_vorher": {
+   "abdeckung": 0.38,
+   "erfuellt": [
+    "F3",
+    "F5",
+    "F7",
+    "F7b",
+    "F8"
+   ],
+   "verfehlt": [
+    "F1",
+    "F2",
+    "F4",
+    "F4b",
+    "F6",
+    "F9",
+    "F10"
+   ],
+   "verstoesse": [],
+   "bestanden": false
+  },
+  "bericht": "Die dokumentierten Positionen reichen von klarer Unterstützung für den Neubau bis zur Ablehnung einer Finanzierung aus städtischen Mitteln. Der Rat stimmte am 1. Juni 2026 dem Stadion an der Maastrichter Straße zum Pauschalpreis von 57,339 Millionen Euro netto zu und beschloss eine Ausfallbürgschaft über 44,699 Millionen Euro; beide Beschlüsse fielen mehrheitlich. [20947] [20949] **Wie die Stimmen dabei auf die einzelnen Fraktionen entfielen, weisen die vorliegenden Unterlagen nicht aus.**\n\n## Fraktionen, die den Neubau unterstützen\n\n- **SPD:** Die SPD trat in den Debatten für das Vorhaben ein. Am 1. Juni kündigte Prange die Zustimmung seiner Fraktion an und argumentierte, das Stadion könne neben dem Fußball auch dem sozialen Zusammenhalt dienen. Er verwies auf einen erwarteten städtischen Zuschuss von etwa drei Millionen Euro jährlich. Das ist seine Aussage in der Debatte, keine abschließend festgestellte Kostenangabe. Laut Protokoll unterstützte Conty bereits am 27. Mai die Vorlage und hob die aus ihrer Sicht transparente Darstellung von Einnahmen und Ausgaben hervor.\n- **CDU:** Baak sprach sich am 1. Juni für den Beschluss aus. Er räumte ein, dass die Kostengrenze um 1,9 Millionen Euro überschritten werde, sah das aber nicht als Grund, das Vorhaben zu stoppen. Die Abweichung dürfe kein Freibrief für weitere Kostensteigerungen sein. Laut Protokoll wurde auch ein CDU-Änderungsantrag zum Stadionbeschluss angenommen. [20947]\n- **FDP/Volt:** Vertreter*innen befürworteten das Projekt. Pfeiffer begründete die Zustimmung mit dem Totalunternehmermodell und dessen erwarteten Vorteilen für Zeit- und Kostenplanung; zugleich betonte sie die Bedeutung von Kontrolle und Berichtspflichten. Dittrich unterstützte das Vorhaben, fragte aber nach Risiken, etwa bei verspäteter EU-Entscheidung und möglichen Nachträgen.\n- **AfD:** Paul bezeichnete das Stadion am 1. Juni als Zukunftsinvestition für Stadt und regionale Wirtschaft. Zugleich verlangte er zentrales Controlling und eine Begleitung durch das Rechnungsprüfungsamt, damit das Projekt kein „Millionengrab“ werde.\n\n## Fraktionen und Gruppen mit deutlicher Kritik\n\n- **Bündnis 90/Die Grünen:** Die Kritik richtet sich in den dokumentierten Wortbeiträgen vor allem gegen die städtische Finanzierung. Schilling lehnte am 1. Juni den Beschluss ab und wollte zunächst das Ergebnis der EU-Prüfung abwarten. Beerheide fragte, wer tatsächlich vom Stadion profitiere, und äußerte Sorgen über die Verteilung von Kosten und Einnahmen. Drügemöller erklärte am 27. Mai, sie werde dem Gesamtbeschluss nicht zustimmen; aus ihrer Sicht sollte das Geld eher dem Breitensport zugutekommen. Die Grünen beantragten zudem eine Einwohnerbefragung zur Stadionfinanzierung, die der Rat am 23. Februar 2026 mehrheitlich ablehnte. [20733]\n- **Für Oldenburg:** Sander und Finke sprachen sich gegen den Bau aus. Sie verwiesen auf die Haushaltslage, den Sanierungsbedarf anderer Sportstätten und die aus ihrer Sicht unzureichende Klärung von Kosten und EU-Beihilferecht. Die Gruppe beantragte, den Totalunternehmer erst nach einer positiven Rückmeldung der EU zu beauftragen; der Rat lehnte diesen Antrag ab. [20987]\n\n## Einschränkungen und Streitpunkte\n\nBSW-Vertreter äußerten unterschiedliche Akzente: Höpken hielt im Ausschuss einen stärkeren Eigenfinanzierungsanteil des Stadions für grundsätzlich möglich; Onken bezeichnete es im Rat als sozialen Ort. Daraus lässt sich keine eindeutige Fraktionsposition zum Gesamtbeschluss ableiten. Auch für DIE LINKE belegen die hier vorliegenden jüngeren Wortbeiträge keine aktuelle Position zum Neubau. In der Debatte ging es außerdem um die Nutzung jenseits des Fußballs, die Belastung des Stadthaushalts, die Kostenobergrenze und die noch offene EU-Prüfung.\n\n**Aktueller Stand:** Laut Pressemitteilung der Stadt vom 12. August 2026 genehmigten die Europäische Kommission und die Kommunalaufsicht die öffentliche Finanzierung des Stadionneubaus. Laut Pressemitteilung vom 2. Oktober nahm der Neubau an der Maastrichter Straße sichtbar Gestalt an.",
+  "bericht_vorher": "Die vorliegenden Wortbeiträge zeigen eine klare, aber nicht durchgehend geschlossene Lagerbildung: SPD, FDP, AfD und mehrere weitere Ratsmitglieder werben für den Neubau; Bündnis 90/Die Grünen und die Gruppe Für Oldenburg äußern deutliche Vorbehalte, vor allem wegen der städtischen Finanzierung. Für manche Fraktionen lässt sich aus den Unterlagen keine eindeutige Gesamtposition ableiten. Der Rat hat dem Stadionbau an der Maastrichter Straße am 1. Juni 2026 zum Pauschalpreis von 57,339 Millionen Euro netto zugestimmt; 18 Ratsmitglieder stimmten dagegen, zwei enthielten sich.[20947]\n\n## Befürwortung und Bedingungen\n\n- **SPD:** In der Debatte kündigte Prange am 1. Juni 2026 die Zustimmung seiner Fraktion an. Er bewertete das Ergebnis des Prozesses als vertretbar und warb für ein Stadion, das neben Fußball auch dem sozialen Zusammenhalt dienen solle. Das Totalunternehmermodell biete Kostenstabilität; den städtischen Zuschuss bezifferte er auf etwa drei Millionen Euro jährlich. Das sind Aussagen aus der Debatte, nicht eigenständige Beschlusswerte. Auch Conty hatte am 27. Mai die Zustimmung der SPD angekündigt und auf die aus ihrer Sicht umfassende Information und transparente Darstellung im Wirtschaftsplan verwiesen.\n\n- **FDP:** Dittrich bekräftigte am 27. Mai 2026 die Zustimmung seiner Fraktion. Zugleich fragte er nach den Bedingungen des Vertrags, darunter möglichen Folgen einer verspäteten EU-Entscheidung und Nachträgen bei Bodenrisiken oder rechtlichen Verfahren. Bereits 2026 hatte der Rat die Bauvergabe zum Pauschalpreis beschlossen.[20947]\n\n- **AfD:** Paul bezeichnete das Vorhaben am 1. Juni 2026 als Investition in Stadtgesellschaft und regionale Wirtschaft. Zugleich forderte er zentrales Controlling und eine Begleitung durch das Rechnungsprüfungsamt, um das Risiko eines finanziellen Fehlschlags zu begrenzen.\n\n- **Weitere unterstützende Stimmen:** Höpken warb für ein Stadion als Ort für Teilhabe und Veranstaltungen; Dr. Niewerth-Baumann und Dr. Onken sprachen ebenfalls positiv über Begegnung, Sport und mögliche wirtschaftliche Effekte. Solche Wortbeiträge belegen die jeweilige Haltung der Redner, aber nicht automatisch einen formellen Beschluss ihrer gesamten Fraktion.\n\n## Kritik und Vorbehalte\n\n- **Bündnis 90/Die Grünen:** Die Wortbeiträge zeigen vor allem Widerstand gegen eine überwiegend städtische Finanzierung. Schon 2023 erklärte Dr. Rohe, seine Fraktion könne dem Verwaltungsvorschlag nur unter Bedingungen zustimmen; sie wolle einen überwiegend städtisch finanzierten Bau vermeiden. Beerheide machte im Dezember 2023 eine Unterstützung davon abhängig, dass der städtische Anteil höchstens 30 Prozent betrage. 2026 kritisierten Schilling und Wenzel weiterhin die Finanzierung aus Steuermitteln. Drügemöller kündigte am 27. Mai an, dem Gesamtbeschluss nicht zuzustimmen und die Mittel lieber etwa dem Breitensport zugutekommen zu lassen. Den Antrag auf eine Einwohnerbefragung zur Stadionfinanzierung lehnte der Rat mehrheitlich ab.[20733]\n\n- **Für Oldenburg:** Sander und Finke kritisierten am 1. Juni 2026 die Kosten und die angespannte Haushaltslage. Sie verwiesen auf das Marschwegstadion sowie auf den Sanierungsbedarf bei Sporthallen und bezweifelten, dass die zusätzlichen Nutzungen des Neubaus die Kosten rechtfertigten.\n\n- **BSW:** Die überlieferten Beiträge sind nicht eindeutig einheitlich. Onken verteidigte das Stadion als sozialen Ort und bestritt, dass seine Bezuschussung zwangsläufig andere Mittel verdränge. Höpken verwies darauf, dass ein Stadion sich grundsätzlich stärker selbst tragen könne. Daraus lässt sich keine abschließende formelle Fraktionsposition ableiten.\n\n## Was sich nicht sicher zuordnen lässt\n\nZu einer eindeutigen, aktuellen Gesamtposition der **CDU** enthalten die vorliegenden Wortbeiträge keine direkte Erklärung eines Fraktionsvertreters zum Stadionbau. Dokumentiert ist, dass ein CDU-Änderungsantrag zur Bauvorlage angenommen wurde.[20947] Auch für **DIE LINKE.** liegt hier keine klare aktuelle Position zum Bau selbst vor; ein Beitrag von Adler aus dem Jahr 2023 kritisierte vor allem, eine Prüfung des Vorhabens zu verlangen und zugleich ihre Finanzierung abzulehnen. Die Unterlagen geben daher nicht für jede Fraktion eine belastbare, geschlossene Haltung her.\n\n## Aktueller Stand\n\nDer Rat beschloss neben dem Bau auch eine 100-prozentige Ausfallbürgschaft über 44,699 Millionen Euro für die Finanzierung; der Beschluss stand zunächst unter beihilfe- und kommunalaufsichtlichen Vorbehalten.[20949] Laut Pressemitteilung vom 12. August 2026 gaben Europäische Kommission und Kommunalaufsicht endgültig grünes Licht. Laut Pressemitteilung vom 2. Oktober 2026 nimmt der Neubau an der Maastrichter Straße sichtbar Gestalt an.",
+  "quelle": "aus dem Mitschnitt rekonstruiert (Lauf beim Neustart abgebrochen)"
+ },
+ {
+  "id": "trinkwasserspender-draussen",
+  "question": "Wann kommen öffentliche Trinkwasserspender in Oldenburg?",
+  "wertung": {
+   "abdeckung": 0.83,
+   "erfuellt": [
+    "F1",
+    "F2",
+    "F2b",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "verfehlt": [
+    "F8",
+    "F9"
+   ],
+   "verstoesse": [],
+   "bestanden": true
+  },
+  "wertung_vorher": {
+   "abdeckung": 0.42,
+   "erfuellt": [
+    "F2",
+    "F2b",
+    "F4",
+    "F5",
+    "F9"
+   ],
+   "verfehlt": [
+    "F1",
+    "F3",
+    "F6",
+    "F7",
+    "F8"
+   ],
+   "verstoesse": [],
+   "bestanden": false
+  },
+  "bericht": "Öffentliche Trinkwasserspender im Außenbereich haben in Oldenburg noch keinen konkreten Installationstermin. Die Verwaltung strebt an, die technischen, gestalterischen und rechtlichen Fragen bis zum Abschluss des Klimaanpassungskonzepts (KLAK) 2027 zu klären; anschließend solle gebaut werden. Das ist ein angestrebter Ablauf, aber kein benannter Eröffnungstermin: Standorte, Kosten und eine Finanzierung sind in den Unterlagen nicht festgelegt.\n\n## Beschluss- und Verfahrenslage\n\nFrühere Vorstöße zeigen, dass die Frage schon länger diskutiert wird. 2019 wurde ein Antrag für barrierefreie Trinkwasserbrunnen zunächst vertagt [14177]. Im Februar 2020 lehnte der Ausschuss den Antrag der Lokalen Agenda 21 für Brunnen in der Innenstadt mehrheitlich ab [14779]. Die Verwaltung hatte damals auf Anforderungen an Trinkwasserhygiene, mögliche Verschmutzung und Vandalismus sowie Platz- und Betriebsprobleme verwiesen und Refill-Angebote als geeignete Alternative bewertet [14779]. Bereits in einem Bericht aus 2019 hieß es, zwei frühere Brunnen in der Haarenstraße seien nach wiederholten Beschädigungen durch Fahrzeuge außer Betrieb [14155].\n\nDer jüngste einschlägige Beschluss ist die Kenntnisnahme des Ausschusses für Stadtgrün, Umwelt und Klima am 16. April 2026 zur Prüfung öffentlicher Trinkwasserspender und Nebelmaschinen [20905]. Der Tagesordnungspunkt ging auf einen SPD-Antrag zurück; laut Protokoll sollte damit zunächst ein Meinungsbild eingeholt werden. Das war also kein Beschluss, bereits Brunnen aufzustellen. Auch die Vorlage nennt Anforderungen wie Hygiene, Barrierefreiheit und Gestaltung, legt aber keine Standorte oder Ausführung fest [20905].\n\n## Zeitplan und offene Punkte\n\nLaut Protokoll sagte die Verwaltung am 16. April 2026 zu, die technischen, gestalterischen und rechtlichen Anforderungen weiter zu klären. Dies solle bis zum Abschluss des KLAK 2027 angestrebt werden; anschließend solle gebaut werden. Für öffentliche Nebelmaschinen konnte die Verwaltung wegen der unterschiedlichen Positionen keine Aussage zur Nutzung treffen. Die Verwaltung sagte außerdem zu, eine Antwort zu Protokoll zu geben.\n\nDamit ist „nach Abschluss des KLAK 2027“ der einzige genannte zeitliche Anhaltspunkt für den möglichen Bau. Die Unterlagen nennen weder ein konkretes Datum für die Inbetriebnahme noch konkrete Standorte. Sie enthalten auch keine aktuellen Anschaffungs-, Betriebs- oder Wartungskosten und keine beschlossene Finanzierung für Trinkwasserspender im Außenbereich. Ein Beschluss, der ihre Umsetzung verbindlich festlegt, ist in den vorliegenden Unterlagen nicht dokumentiert.\n\nAls ältere Kostengröße nannte die Verwaltung 2020 eine Einschätzung der VWG: Für einen Brunnen seien damals Investitionskosten in der Größenordnung von 25.000 bis 30.000 Euro und ein jährlicher Betriebsaufwand von mindestens 5.000 Euro angesetzt worden; zusätzliche stadtinterne Kosten seien möglich [14779]. Diese historischen Angaben sind keine Kostenkalkulation oder Finanzierung für das Vorhaben von 2026.\n\n## Meinungsbild der Debatte\n\nLaut Protokoll betonten Befürworterinnen und Befürworter 2019 und 2020, öffentliche Trinkwasserstellen seien wichtig für Zugänglichkeit und Barrierefreiheit; einige verwiesen auf mögliche Standorte in öffentlichen Gebäuden oder auf bessere Möglichkeiten zum Wasserauffüllen. Andere hielten die damaligen Kosten, den Platzbedarf und den Betriebsaufwand gegen öffentliche Brunnen und verwiesen auf Refill-Angebote. In der Debatte am 16. April 2026 wurde klargestellt, dass es beim aktuellen Antrag um Spender im Außenbereich ging, nicht um Trinkwasserspender in Gebäuden. Auch die Frage, ob Nebelmaschinen angesichts möglicher Wasserknappheit sinnvoll seien, wurde aufgeworfen. Der nächste greifbare Schritt ist daher die weitere Klärung im Zuge des KLAK; wann genau danach gebaut wird, lässt sich aus den Unterlagen nicht sagen.",
+  "bericht_vorher": "Einen verbindlichen Termin, wann öffentliche Trinkwasserspender in Oldenburg aufgestellt werden, nennen die vorliegenden Unterlagen nicht. Zuletzt wurde 2026 eine Prüfung öffentlicher Trinkwasserspender und Nebelmaschinen behandelt; aus dem dokumentierten Ergebnis lässt sich aber kein Beschluss zum Bau oder ein Zeitplan ableiten.[20905]\n\n## Beschlusslage und aktueller Stand\n\n- Im April 2026 nahm der Ausschuss für Stadtgrün, Umwelt und Klima die Prüfung der Machbarkeit öffentlicher Trinkwasserspender und Nebelmaschinen zur Kenntnis.[20905] Die Vorlage berichtet, dass die Stadt ein integriertes Klimaanpassungskonzept erarbeitet und dafür unter anderem eine Stadtklimaanalyse, eine Klimarisikoanalyse sowie eine Hotspotkarte erstellt hat.[20905] Der vorliegende Auszug bricht mitten im Bericht ab; Ergebnisse der Prüfung, konkrete Standorte, Kosten oder einen Zeitplan enthält er nicht.\n- Ein früherer Antrag auf barrierefreie Trinkwasserbrunnen in der Innenstadt wurde im Februar 2020 mehrheitlich abgelehnt.[14779] Die Verwaltung empfahl damals, solche Brunnen in der Fußgängerzone nicht aufzustellen, und verwies unter anderem auf Anforderungen an die Trinkwasserhygiene, mögliche Verschmutzung und Vandalismus sowie Kosten.[14779] Das ist der damalige Stand zu diesem Antrag; daraus folgt nicht, dass der 2026 behandelte Prüfauftrag bereits entschieden wäre.\n- Die Verwaltung nannte 2019 als grobe Orientierung Herstellungskosten von etwa 30.000 Euro je Standort und jährliche Betriebskosten von etwa 2.500 Euro, basierend auf einer Kalkulation aus Düsseldorf.[14155] Die VWG schätzte für Trinkwasserbrunnen Investitionskosten von 25.000 bis 30.000 Euro und einen jährlichen Betriebsaufwand von mindestens 5.000 Euro; stadtinterne Kosten kämen hinzu.[14779] Die Unterlagen weisen nicht aus, ob diese älteren Schätzungen für die 2026 geprüften Trinkwasserspender gelten.\n\n## Meinungsbild der Debatte\n\nLaut Protokoll regte Niederstein am 8. Juni 2026 zum Bahnhofsvorplatz an, Trinkwasserspender von Beginn an in die weiteren Planungen aufzunehmen. In den vorliegenden Angaben ist dazu keine Zusage der Verwaltung dokumentiert. Frühere Wortbeiträge zeigen unterschiedliche Auffassungen: Befürworterinnen und Befürworter betonten Barrierefreiheit und die öffentliche Aufgabe, während ein CDU-Vertreter 2020 die Kosten und die Zuständigkeit der Kommune kritisch sah. Als Alternativen wurden unter anderem Refill-Angebote in Geschäften und bessere Möglichkeiten zum Wasserauffüllen in öffentlichen Gebäuden angesprochen. **Eine Zusage der Verwaltung, an einem bestimmten Datum Spender aufzustellen, enthalten die aufgeführten Debattenbeiträge nicht.**\n\n## Was sich daraus für die Frage ergibt\n\nDie Unterlagen belegen also eine Prüfung, aber keine beschlossene Umsetzung mit genanntem Termin. Auch konkrete Standorte und eine Finanzierung für öffentliche Trinkwasserspender sind darin nicht ausgewiesen. Eine Pressemitteilung vom 13. Januar 2026 behandelt eine historische Exkursion zur Trinkwasserversorgung, macht aber keine Angaben zu geplanten öffentlichen Spendern. Solange kein weitergehender Beschluss oder eine Verwaltungsmitteilung vorliegt, lässt sich daher nicht sagen, wann die Spender kommen.",
+  "quelle": "aus dem Mitschnitt rekonstruiert (Lauf beim Neustart abgebrochen)"
+ },
+ {
+  "id": "mobilitaetsplan-beschluss",
+  "question": "Wie wurde über den Mobilitätsplan Oldenburg 2030 entschieden?",
+  "wertung": {
+   "abdeckung": 0.54,
+   "erfuellt": [
+    "F1",
+    "F4",
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "verfehlt": [
+    "F2",
+    "F3",
+    "F8"
+   ],
+   "verstoesse": [],
+   "bestanden": false
+  },
+  "wertung_vorher": {
+   "abdeckung": 0.54,
+   "erfuellt": [
+    "F1",
+    "F4",
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "verfehlt": [
+    "F2",
+    "F3",
+    "F8"
+   ],
+   "verstoesse": [],
+   "bestanden": false
+  },
+  "bericht": "Der Rat beschloss den Mobilitätsplan Oldenburg 2030 am 26. Juni 2023 mit Änderungen; der Beschluss fiel mehrheitlich bei 17 Gegenstimmen. Die konkrete Reihenfolge für die Umsetzung legte der Rat später, am 27. Mai 2024, ebenfalls mehrheitlich fest: Vorrang erhalten unter anderem Radverkehr, Ladeinfrastruktur, Mobilitätsstationen und der Wallring. Zuletzt nahm der Verkehrsausschuss am 20. April 2026 einen Sachstandsbericht zur Kenntnis – das war kein neuer Ratsbeschluss zum Plan.\n\n## Beschlusslage\n\nDer Rat verabschiedete den Mobilitätsplan am 26. Juni 2023 als Grundlage für die Umsetzungsplanung der ersten Teilkonzepte. Der Beschluss erfolgte mehrheitlich bei 17 Gegenstimmen. Dabei nahm der Rat einen Änderungsantrag von Bündnis 90/Die Grünen und SPD an, der Änderungen und Ergänzungen unter anderem zu Radverkehr, Wallring, Ladeinfrastruktur und Park & Ride vorsah. Abgelehnt wurden ein CDU-Antrag für ein weiteres Gutachten und ein Antrag der Linken zur Cäcilienbrücke. [18164]\n\nIm November 2023 beschloss der Rat weitere Schritte: Die Verwaltung sollte ein Teilkonzept zur Neuaufteilung des Straßenraums am Damm erarbeiten und die technische Planung für den Wallring konkretisieren. Zugleich sollten Radverkehr, Ladeinfrastruktur und Mobilitätsstationen vorrangig vorangebracht werden. Der Beschluss wurde mit 32 Ja- gegen 14 Nein-Stimmen angenommen. [18060]\n\nDie detaillierte Priorisierung folgte am 27. Mai 2024. Der Rat beschloss sie mehrheitlich bei 11 Gegenstimmen und beauftragte die Verwaltung mit der Umsetzung sowie mit jährlichen Berichten im Verkehrsausschuss. Aus mehr als 250 vorgeschlagenen Einzelmaßnahmen wurden rund 70 ausgewählt; mit deren Umsetzung sollte spätestens bis 2030 begonnen werden. [19116]\n\n- Vorrang erhielten Radverkehr – insbesondere Premiumrouten und Fahrradstraßen –, Ladeinfrastruktur, Mobilitätsstationen und der Wallring. [19116]\n- Park & Ride und Bike & Ride, Parkraummanagement, SPNV-Haltepunkte und Fußverkehr wurden zunächst nicht als ganze Teilkonzepte vorrangig verfolgt. Einzelne Vorhaben daraus sollten dennoch prioritär bearbeitet werden, darunter neue B&R-Anlagen, die Prüfung eines P&R-Pilotprojekts mit dem Umland und die Prüfung eines SPNV-Haltepunkts in Ofenerdiek. [19116]\n\n## Kosten und Umsetzung\n\nFür die Erstellung des Plans waren laut Vorlage Beratungskosten von 542.183,24 Euro angefallen; Fördermittel von 295.753,53 Euro waren abgerufen worden. Die Kosten der einzelnen Umsetzungsmaßnahmen sollten jeweils im Zuge der Umsetzungsplanung konkret berechnet werden. [18164] Einen Gesamtbetrag für die Umsetzung des Mobilitätsplans nennen die vorliegenden Unterlagen nicht. Auch 2024 hielt der Rat fest, dass die Kosten im Rahmen der konkreten Planung zu ermitteln seien. [19116]\n\nDer Verkehrsausschuss nahm am 20. April 2026 einen Bericht zum Planungs- und Umsetzungsstand zur Kenntnis. Laut Bericht waren unter anderem die Fahrradstraßen Katharinenstraße und Haareneschstraße sowie die Beschilderung der Würzburger Straße als Fahrradstraße umgesetzt; Markierungsarbeiten sollten 2026 noch folgen. Zugleich meldete die Verwaltung Verzögerungen: Für drei Premiumrouten zeichnete sich mindestens ein Jahr Verspätung ab, und mit dem Teilkonzept Damm hatte wegen personeller Engpässe noch nicht begonnen werden können. [20831]\n\n## Aus der Debatte und aktuelle Einordnung\n\nLaut Protokoll kritisierten Befürworterinnen und Befürworter der Umsetzung 2024, dass bis 2030 zunächst nur mit rund 70 Maßnahmen begonnen werden solle; andere Ratsmitglieder bemängelten fehlende Priorität für Park & Ride oder Zweifel an der Umsetzbarkeit. Die Verwaltung sagte am 8. Mai 2023 zu, die Wirtschaft in einer Wirkungsanalyse zu berücksichtigen. Dr. Norbert Korallus kündigte außerdem eine aktualisierte Beschlussvorlage ohne das Thema Parkgebühren sowie Beteiligung bei einzelnen Projekten an. Laut Pressemitteilung vom 24. April 2026 waren erste Maßnahmen umgesetzt, zugleich aber Verzögerungen bei mehreren Projekten sichtbar.",
+  "bericht_vorher": "Der Rat beschloss den Mobilitätsplan Oldenburg 2030 am 26. Juni 2023 mit Änderungen; die Vorlage erhielt eine Mehrheit, aber auch 17 Gegenstimmen.[18164] Im November 2023 folgte ein Beschluss zum weiteren Vorgehen. Die konkrete Priorisierung von rund 70 Maßnahmen nahm der Rat am 27. Mai 2024 mehrheitlich bei elf Gegenstimmen an.[18060][19116]\n\n## Beschlusslage\n\n- Der Rat beschloss den Mobilitätsplan am 26. Juni 2023 mit den ersten Teilkonzepten, darunter Radverkehr, Parkraummanagement, Park & Ride/Bike & Ride, Wallring, Ladeinfrastruktur und Mobilitätsstationen; zugleich beauftragte er die Umsetzungsplanung.[18164] Ein Änderungsantrag von Grünen und SPD mit Änderungen unter anderem zu Radverkehr, Wallring, Ladeinfrastruktur und P&R wurde angenommen. Anträge der CDU für ein erneutes Gutachten und der Linken zur Überarbeitung des Plans wurden abgelehnt.[18164]\n- Am 27. November 2023 beauftragte der Rat die Verwaltung mit einem Teilkonzept zur Neuaufteilung des Straßenraums am Damm und mit der technischen Planung für den Wallring.[18060] Außerdem sollten Radverkehr – besonders Premiumrouten und Fahrradstraßen –, Ladeinfrastruktur und Mobilitätsstationen vorrangig weiterbearbeitet werden.[18060]\n- Am 27. Mai 2024 beschloss der Rat die Maßnahmenpriorisierung und beauftragte die Verwaltung mit der Umsetzung sowie einer jährlichen Berichterstattung.[19116] Die Auswahl reduzierte den Katalog von mehr als 250 Vorschlägen auf rund 70 Maßnahmen, mit deren Umsetzung bis spätestens 2030 begonnen werden sollte.[19116] Vorrang erhielten Radverkehr, Ladeinfrastruktur, Mobilitätsstationen und Wallring; P&R/B&R, Parkraummanagement, SPNV-Haltepunkte und Fußverkehr sollten zunächst nicht als ganze Teilkonzepte priorisiert werden. Einzelne Maßnahmen daraus, darunter neue B&R-Anlagen und die Prüfung eines P&R-Pilotprojekts mit dem Umland, sollten dennoch vorrangig bearbeitet werden.[19116]\n- Die Umsetzungsbeschlüsse legen keine abschließende Gesamtsumme für die Maßnahmen fest: Die Kosten sollen im Zuge der jeweiligen Umsetzungsplanung konkret berechnet werden.[19116]\n\n## Aus der Debatte\n\nLaut Protokoll kritisierte die CDU 2023 unter anderem, dass die Parkgebührenerhöhung in den Mobilitätsplan einbezogen worden sei, und lehnte den Plan ab. Grüne und SPD trugen Änderungen mit; andere Ratsmitglieder äußerten Bedenken zur Erreichbarkeit der Innenstadt und zu den Folgen für den Autoverkehr. Bei der Priorisierung 2024 kritisierte Wenzel, dass bis 2030 zunächst nur rund 70 Maßnahmen begonnen werden sollten und die zusätzlich geschaffenen Stellen nicht ausreichten. Höpken und Lükermann forderten eine stärkere Rolle für P&R; Höpken stimmte gegen den Beschlussvorschlag. Laut Protokoll sagte die Verwaltung am 8. Mai 2023 zu, die Wirtschaft in einer Wirkungsanalyse zu berücksichtigen; Norbert Korallus kündigte außerdem eine aktualisierte Vorlage ohne das Thema Parkgebühren und Beteiligung bei einzelnen Projekten an. Am 17. April 2023 sagte die Verwaltung eine Informationsveranstaltung nach dem Ratsbeschluss zu.\n\n## Weiterer Stand\n\nDer Verkehrsausschuss nahm am 20. April 2026 einen Sachstandsbericht zur Kenntnis; dabei wurden Verzögerungen wegen der angespannten Personalsituation und des Abstimmungsbedarfs berichtet.[20831] Seit dem 20.04.2026 hat der Rat getagt, aber im Kontext nichts zu dieser Sache entschieden.\n\nLaut Pressemitteilung vom 24. April 2026 sind erste Maßnahmen umgesetzt, während sich bei einigen Projekten Verzögerungen zeigen.",
+  "quelle": "aus dem Mitschnitt rekonstruiert (Lauf beim Neustart abgebrochen)"
+ },
+ {
+  "id": "waermewende-beirat",
+  "question": "Was hat der Rat zum Wärmewende-Beirat beschlossen?",
+  "wertung": {
+   "abdeckung": 0.71,
+   "erfuellt": [
+    "F1",
+    "F2",
+    "F2b",
+    "F4",
+    "F5",
+    "F5b",
+    "F6",
+    "F7"
+   ],
+   "verfehlt": [
+    "F3",
+    "F8",
+    "F9",
+    "F10"
+   ],
+   "verstoesse": [],
+   "bestanden": true
+  },
+  "wertung_vorher": {
+   "abdeckung": 0.59,
+   "erfuellt": [
+    "F1",
+    "F2",
+    "F2b",
+    "F5",
+    "F5b",
+    "F6",
+    "F10"
+   ],
+   "verfehlt": [
+    "F3",
+    "F4",
+    "F7",
+    "F8",
+    "F9"
+   ],
+   "verstoesse": [],
+   "bestanden": false
+  },
+  "bericht": "Der Rat hat am 1. Juni 2026 die Einrichtung eines Wärmewende-Beirats beschlossen und Änderungen zur politischen Beteiligung sowie zur Aufnahme der Vermieterseite angenommen. Der Beirat soll die Verwaltung und die Ratsgremien beraten und Empfehlungen zur Wärmewende entwickeln, aber nicht selbst entscheiden.[20958] Laut einer jüngeren Pressemitteilung der Stadt hat der Beirat im Oktober seine Arbeit aufgenommen.\n\n## Beschlusslage\n\nIm Ausschuss für Stadtgrün, Umwelt und Klima war die Einrichtung am 16. April 2026 zunächst beraten worden. Dort wurden Änderungsanträge angenommen, die Vermietende ausdrücklich in den Beirat aufnehmen und mindestens ein politisches Mitglied je Fraktion vorsehen sollten.[20897] Der Rat beschloss die Einrichtung anschließend auf Grundlage einer geänderten Vorlage, in die Vorschläge einer eingesetzten Planungsgruppe eingeflossen waren.[20958]\n\nBei der Ratsentscheidung wurden der FDP-Antrag zur Aufnahme der Vermieterseite und der SPD-Antrag zur Aufnahme einer politischen Vertretung jeweils mehrheitlich angenommen; beide Abstimmungen hatten 18 Gegenstimmen.[20958] Der Antrag der BSW-Fraktion, die Entscheidung zu vertagen, wurde mehrheitlich abgelehnt, mit 45 Gegenstimmen.[20958] Der Beschluss insgesamt wurde mehrheitlich gefasst, bei einer Gegenstimme und vier Enthaltungen.[20958]\n\nDer Beirat soll gemeinsam mit Blick auf eine sozialverträgliche Wärmewende an Lösungen für Oldenburg arbeiten. Vorgesehen sind die fachliche Beratung von Verwaltung und Ratsgremien sowie die Begleitung der Umsetzung der Kommunalen Wärmeplanung; eine eigene Entscheidungskompetenz hat der Beirat nicht. Seine Handlungsempfehlungen sollen den Ratsgremien vorgelegt werden.[20958]\n\n## Zusammensetzung und offene Details\n\nDie Vorlage nennt als mögliche Perspektiven unter anderem Wohnungs- und Energiewirtschaft, Handwerk, Mietende, Wissenschaft, Umwelt- und Klimaschutzinitiativen sowie die Stadtverwaltung.[20958] Die Planungsgruppe sollte den Auftrag des Beirats konkretisieren und Vorschläge zur Besetzung erarbeiten; für die Auswahl war eine Zusammenarbeit von Stadtverwaltung und Berlin Governance Platform vorgesehen.[20958]\n\nDie Unterlagen legen jedoch nicht dar, welche einzelnen Personen oder Institutionen verbindlich berufen wurden oder wie die Beteiligungsformen und die Arbeitsweise im Detail ausgestaltet sind. Auch ist aus dem vorliegenden Beschlusstext nicht ersichtlich, wie viele politische Mitglieder letztlich vorgesehen sind oder wie genau die politische Vertretung verteilt wird. Der Beirat soll zunächst im Rahmen des Förderprojekts vier Sitzungen abhalten; danach war ein Turnus von ein bis zwei Sitzungen pro Jahr vorgesehen.[20958]\n\n## Kosten, Ressourcen und Debatte\n\nLaut Protokoll fragte der FDP-Vertreter René Dittrich im Ausschuss nach der Zusammensetzung der genannten 130.000 Euro und nach den Kriterien für die Auswahl der Mitglieder. Eine Aufschlüsselung dieser Summe oder Angaben zu zusätzlich vorgesehenen städtischen Haushaltsmitteln und personellen Ressourcen enthalten die hier vorliegenden Unterlagen nicht. Auch welche konkreten Aktivitäten seit dem Arbeitsbeginn im Oktober stattgefunden haben, ist daraus nicht ersichtlich.\n\nLaut Protokoll betonten Befürworterinnen und Befürworter, der Beirat könne den Dialog über die Wärmewende fördern und politische Beratungen vorbereiten; die Beteiligung von Mietenden und Vermietenden, konkrete Einschätzungen und eine breite Perspektive der Stadtgesellschaft wurden als wichtig hervorgehoben. Kritische Stimmen äußerten dagegen Zweifel an der Größe und Zusammensetzung des Gremiums sowie an der Vertagung bis nach der Kommunalwahl. Im Rat wurde außerdem erklärt, die Zusammensetzung sei nicht klar genug festgelegt; andere Ratsmitglieder hielten einen Beschluss zu diesem Zeitpunkt wegen des Förderprojekts für erforderlich. Laut Protokoll gab es damit Streit über Vertretung und Besetzung, während die Rolle als beratendes, nicht entscheidendes Gremium grundsätzlich benannt wurde.\n\n## Aktueller Stand\n\nLaut Pressemitteilung der Stadt vom 13. Oktober 2026 hat der Wärmewende-Beirat seine Arbeit aufgenommen. Die Stadt beschreibt als Ziel, die Wärmewende sozial gerecht und bezahlbar zu gestalten; die Mitteilung enthält in den vorliegenden Unterlagen jedoch keine Angaben zu den konkreten Sitzungen oder Ergebnissen des Beirats.",
+  "bericht_vorher": "Der Rat beschloss am 1. Juni 2026, einen Wärmewende-Beirat zur Begleitung der kommunalen Wärmeplanung einzurichten. Der Beirat soll die Vermieterseite und politische Vertreterinnen und Vertreter einbeziehen und Handlungsempfehlungen für Rat und Verwaltung entwickeln; entscheiden kann er selbst nicht.[20958] Laut Pressemitteilung der Stadt vom 13. Oktober 2026 hat der Beirat inzwischen seine Arbeit aufgenommen.\n\n## Beschlusslage\n\nDer Ratsbeschluss bestätigte die Einrichtung des Beirats. Grundlage war eine überarbeitete Vorlage, die Vorschläge einer zuvor eingesetzten Planungsgruppe zu Aufgaben und Besetzung aufnahm.[20958] Der Beirat soll gemeinsam an Lösungen arbeiten, die die Wärmewende in Oldenburg beschleunigen und dabei die Sozialverträglichkeit berücksichtigen. Seine vorgesehene Rolle umfasst die fachliche Beratung von Verwaltung und Ratsgremien sowie die Begleitung der Umsetzung der kommunalen Wärmeplanung. Eine eigene Entscheidungskompetenz hat er ausdrücklich nicht; seine Handlungsempfehlungen sollen den Ratsgremien vorgelegt werden.[20958]\n\n- Die Vermieterseite wurde auf Änderungsantrag der FDP in den Beirat aufgenommen; der Antrag wurde mehrheitlich angenommen, bei 18 Gegenstimmen.[20958]\n- Auf Änderungsantrag der SPD wurde eine politische Vertretung in den Beirat aufgenommen; auch dieser Antrag wurde mehrheitlich angenommen, bei 18 Gegenstimmen.[20958]\n- Über die Einrichtung stimmte der Rat mehrheitlich ab, mit einer Gegenstimme und vier Enthaltungen.[20958]\n- Ein Vertagungsantrag der BSW-Fraktion wurde mehrheitlich abgelehnt; dagegen stimmten 45 Ratsmitglieder.[20958]\n\nDer Beirat ist Teil der kommunalen Wärmeplanung. Für das geförderte Einrichtungsprojekt waren zunächst vier Sitzungen vorgesehen; anschließend sollte der Beirat regulär ein- bis zweimal jährlich tagen. Mittelfristig soll die Stadtverwaltung die Geschäftsstelle übernehmen.[20958] Die Vorlage nennt die Berlin Governance Platform als Projektpartnerin, die unter anderem Projektmanagement, Prozessbegleitung und Moderation übernehmen sollte.[20958]\n\nDie Unterlagen hier nennen weder die endgültige Mitgliederliste noch die genaue Zahl der politischen Vertreterinnen und Vertreter oder konkrete Einzelheiten zu den späteren Empfehlungen. Sie erlauben daher keine Aussage darüber, wie der Beirat im Einzelnen besetzt ist oder welche Empfehlungen er bereits erarbeitet hat.\n\n## Meinungsbild der Debatte\n\nLaut Protokoll hielt die SPD politische Mitglieder für hilfreich, weil sie den Austausch mit den Fraktionen erleichtern sollten. Die Grünen betonten die Bedeutung eines ausreichend großen Beirats, der Vorschläge vorbereitet und anschließend mit der Stadtgesellschaft kommuniziert, aber nicht selbst über Maßnahmen entscheidet. FDP und andere Befürworter hoben die Bedeutung einer ausdrücklich genannten Vertretung der Vermietenden hervor. Zugleich gab es Bedenken zur Größe des Gremiums und zur unklaren Verteilung der politischen Sitze; die BSW beantragte deshalb eine Vertagung bis nach der Kommunalwahl. Die Verwaltung sagte in den hier vorliegenden Wortbeiträgen keine konkrete Folgemaßnahme zu.\n\n## Aktueller Stand\n\nLaut Pressemitteilung vom 13. Oktober 2026 hat der Wärmewende-Beirat seine Arbeit aufgenommen. Die Stadt ordnet ihn in ihre Aufgabe ein, bis 2035 klimaneutral zu werden, und beschreibt die Wärmewende als Umstellung auf eine treibhausgasneutrale Wärmeversorgung, die sozial gerecht und bezahlbar bleiben soll.",
+  "quelle": "aus dem Mitschnitt rekonstruiert (Lauf beim Neustart abgebrochen)"
+ },
+ {
+  "id": "buergerbusch-faellungen",
+  "question": "Warum wurden im Großen Bürgerbusch Bäume gefällt?",
+  "wertung": {
+   "abdeckung": 1.0,
+   "erfuellt": [
+    "F1",
+    "F2",
+    "F3",
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "verfehlt": [],
+   "verstoesse": [],
+   "bestanden": true
+  },
+  "wertung_vorher": {
+   "abdeckung": 1.0,
+   "erfuellt": [
+    "F1",
+    "F2",
+    "F3",
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "verfehlt": [],
+   "verstoesse": [],
+   "bestanden": true
+  },
+  "bericht": "Die Stadt begründete die Fällungen im Großen Bürgerbusch mit dem geplanten Umbau zu einem klimaresilienten Mischwald und mit der Verkehrssicherheit. Nach dem Verwaltungsbericht sollten einzelne Entnahmen Licht und Platz für jüngere Bäume schaffen und den verbleibenden Bestand stärken; große Holzerntemaschinen seien dabei vermieden worden.[20910] Die Unterlagen nennen allerdings weder ein konkretes Gutachten zu den dortigen Fällungen noch genaue Ersatzpflanzungen oder einen Zeitplan für weitere Schritte.\n\n## Gründe für die Fällungen\n\nDer Große Bürgerbusch sei ein wichtiger Teil des Oldenburger Grünsystems und zugleich ein stark genutztes Naherholungsgebiet. Die Verwaltung wolle den Wald schrittweise so entwickeln, dass er längere Trockenperioden und veränderte Klimabedingungen besser verkraften könne.[20910]\n\nAls Gründe für gezielte Entnahmen nennt der Bericht:\n\n- In dichten, gleichaltrigen Beständen sollen einzelne Altbäume entfernt werden, damit junge Bäume mehr Licht und Raum für die Naturverjüngung erhalten.[20910]\n- Die verbleibenden Bäume sollen mehr Platz für Kronen und Wurzeln bekommen. Das soll ihre Stabilität und Widerstandsfähigkeit gegen Sturm und Hitze stärken.[20910]\n- Bäume mit eingeschränkter Standfestigkeit oder erhöhter Bruchgefahr sollen aus Gründen der Verkehrssicherung entfernt werden, um Besucherinnen und Besucher zu schützen.[20910]\n\nDas angestrebte Waldkonzept setzt laut Bericht auf mehr heimische und standortgerechte Baumarten, unterschiedliche Altersstufen und naturnahe Pflege. Vorrangig solle sich der Wald selbst verjüngen; ergänzend seien gezielte Pflanzungen vorgesehen.[20910] Die Fällungen sollten ausschließlich als kleinteilige Einzelentnahmen erfolgen. Auf große Holzerntemaschinen wie Harvester werde verzichtet, um den parkähnlichen Charakter des Bürgerbuschs zu berücksichtigen.[20910] Die Verwaltung erklärte zudem, dass der Verkauf des Holzes nicht im Vordergrund stehe; die schonende Einzelentnahme sei vielmehr mit höheren Kosten verbunden.[20910]\n\n## Ortsbesichtigung und Debatte\n\nLaut Protokoll stellte Margrit Conty (SPD) den Antrag auf einen aktuellen Bericht vor und erinnerte an einen früheren Bericht zur Entwicklung des Bürgerbuschs. Stefan Menke (CDU) befürwortete eine Ortsbegehung. Robert Sprenger von der Verwaltung lud am 16. April 2026 zu einer Begehung am 11. Juni um 15.30 Uhr ein und sagte ein Fraktionsschreiben mit allen Informationen zu; auch für den kommenden Rat seien Begehungen vorgesehen. René Dittrich fragte nach einem späteren Termin, und Sprenger erklärte, ein zusätzlicher Termin zu späterer Uhrzeit sei vorstellbar.\n\nLaut Protokoll berichtete Sprenger am 11. Juni anhand einer Präsentation von der Begehung. Paul Behrens (SPD) bedankte sich dafür und sagte, der Bürgerbusch sehe heute lebendiger aus als vor zehn Jahren. Der schriftliche Bericht zur Nachbesprechung hält selbst allerdings nur fest, dass die Verwaltung in der Sitzung mündlich über die Ortsbesichtigung ausführen werde.[21066]\n\n## Was zu Ausgleich und Einzelfällen feststeht\n\nEin Ratsbeschluss vom 31. August 2026 verpflichtet die Stadt, bei eigenen Baumfällungen im Rahmen von Eingriffsvorhaben freiwillig Ersatzpflanzungen nach dem Kronenvolumen-Modell vorzunehmen. Damit soll das verlorene Kronenvolumen innerhalb von zehn Jahren ausgeglichen werden.[21958] Aus den Unterlagen geht nicht hervor, ob dieser Beschluss auf die konkreten Fällungen im Großen Bürgerbusch anzuwenden ist. Sie benennen auch keine konkreten Ersatzpflanzungen oder Schutzmaßnahmen für diesen Wald und keinen detaillierten Zeitplan für weitere Arbeiten.\n\nEin spezifisches Gutachten oder Untersuchungsergebnis zu den betreffenden Fällungen im Großen Bürgerbusch ist in den vorliegenden Unterlagen nicht enthalten. Die nachvollziehbare Begründung für die Fällungen ist daher die von der Verwaltung beschriebene Waldpflege und Verkehrssicherung; konkrete Einzelbefunde zu den gefällten Bäumen lassen sich daraus nicht ableiten.",
+  "bericht_vorher": "Im Großen Bürgerbusch wurden Bäume nach dem Bericht der Stadt vor allem gefällt, um den Wald schrittweise zu einem klimaresilienten Mischwald zu entwickeln und die Sicherheit der Besucherinnen und Besucher zu gewährleisten. Die Verwaltung begründete die Eingriffe außerdem damit, dass gezielte Entnahmen jungen Bäumen mehr Licht und den verbleibenden Bäumen mehr Raum für Wachstum geben sollen. Die Maßnahmen sollten laut Bericht behutsam und als Einzelentnahmen erfolgen, nicht mit großen Holzerntemaschinen. [20910]\n\n## Gründe für die Fällungen\n\nDer Große Bürgerbusch ist laut Verwaltung ein wichtiger Teil des Oldenburger Grünsystems und zugleich ein stark genutztes Naherholungsgebiet. Ziel sei, seine Funktionen als Klimaregulator und Erholungsraum langfristig zu sichern und den vorhandenen Bestand schrittweise in einen klimaresilienten Mischwald umzuwandeln. Ein solcher Wald soll längere Trockenperioden und veränderte Klimabedingungen besser verkraften können. [20910]\n\nFür die Entnahme einzelner Bäume nennt der Bericht drei wesentliche Gründe:\n\n- **Licht und Platz für Nachwuchs:** In manchen Bereichen stünden dichte, gleichaltrige Bestände. Die Entnahme von Altbäumen solle Licht und Raum für die natürliche Verjüngung schaffen. [20910]\n- **Stärkung des verbleibenden Bestands:** Einzelne Entnahmen gäben den übrigen Bäumen mehr Raum für Kronen und Wurzeln. Das solle ihre Stabilität und Widerstandsfähigkeit gegen Sturm und Hitze verbessern. [20910]\n- **Verkehrssicherheit:** Bäume mit eingeschränkter Standfestigkeit oder erhöhter Bruchgefahr sollten entfernt werden, um Gefahren für die Besucherinnen und Besucher abzuwenden. [20910]\n\nDer geplante Waldumbau beruhe zudem auf mehr heimischen und standortgerechten Baumarten, unterschiedlichen Altersstufen und naturnaher Pflege. Vorrang habe die natürliche Verjüngung; ergänzt werde sie durch gezielte Pflanzungen. [20910]\n\n## Art der Arbeiten und Umgang mit Rückmeldungen\n\nDie Stadt erklärte, die Fällungen seien keine willkürlichen Maßnahmen, sondern Teil einer fachlich begründeten Steuerung der Waldentwicklung. Wegen des parkähnlichen Charakters und der Erholungsfunktion des Bürgerbuschs sollten Bäume ausschließlich einzeln entnommen und große Holzerntemaschinen wie Harvester vermieden werden. Obwohl das Holz verkauft werde, stünden wirtschaftliche Interessen laut Bericht nicht im Vordergrund; die schonende Einzelentnahme sei sogar mit höheren Kosten verbunden. [20910]\n\nDie Verwaltung erklärte außerdem, sie nehme kritische Rückmeldungen aus der Bevölkerung ernst. Zugleich führte sie die Maßnahmen auf fachliche Bewertungen und forstwissenschaftliche Erkenntnisse zurück und hielt sie für erforderlich, um Stabilität und Funktionen des Waldes langfristig zu sichern. [20910]\n\n## Was in der Debatte und beim Ortstermin geschah\n\nLaut Protokoll stellte Margrit Conty (SPD) am 16. April 2026 den Antrag vor und bat um Informationen zum aktuellen Sachstand; sie erinnerte an einen früheren Bericht zur Entwicklung des Bürgerbuschs. Stefan Menke (CDU) unterstützte eine Ortsbegehung. Robert Sprenger erklärte, eine Vor-Ort-Erklärung sei zielführender, und **die Verwaltung sagte am 16. April 2026 eine Ortsbegehung für den 11. Juni um 15.30 Uhr zu**. Laut Protokoll berichtete Sprenger am 11. Juni anhand einer Präsentation von der Begehung; Paul Behrens bedankte sich dafür und sagte, der Bürgerbusch sehe heute lebendiger aus als vor zehn Jahren. [21066]\n\n## Grenzen der vorliegenden Angaben\n\nDie Unterlagen nennen keine Gesamtzahl der im Großen Bürgerbusch gefällten Bäume und führen auch keine einzelnen Bäume mit Fällgrund auf. Die Vorlage zur Nachbesprechung des Ortstermins hält lediglich fest, dass die Verwaltung in der Sitzung kurz mündlich über die Begehung berichten werde; konkrete Ergebnisse dieses Berichts sind in den vorliegenden Angaben nicht enthalten. [21066]\n\nAls spätere, allgemeine Regel beschloss der Rat am 31. August 2026 für städtische Baumfällungen im Rahmen von Eingriffsvorhaben freiwillig eine Kompensation nach dem Kronenvolumen-Modell. Aus den Unterlagen geht nicht hervor, ob oder wie diese Regel auf die Pflege- und Sicherheitsfällungen im Bürgerbusch anzuwenden ist. [21958]",
+  "quelle": "aus dem Mitschnitt rekonstruiert (Lauf beim Neustart abgebrochen)"
+ }
+]
