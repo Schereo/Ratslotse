@@ -383,7 +383,7 @@ wörtlichem Zitat, das das Änderungswort trägt und den Punkt nennt: Nummer
 (auch „147, 148, 149 und 1410“ oder „61 bis 63“), ein Wort aus dem Titel oder
 „alle weiteren unter 15“ für die Unterpunkte nach dem laufenden. Die Zeilen
 stehen in `council_live_agenda_changes`. Die Sitzungsseite zeigt sie als
-vorläufige Ergebnisse „Abgesetzt“ oder „Vertagt“, solange weder Mitschnitt
+vorläufige Ergebnisse „Abgesetzt“, „Vertagt“ oder „Zurückgezogen“, solange weder Mitschnitt
 noch Protokoll etwas zum Punkt sagen. Gemessen an fünf Ratssitzungen
 (16.03.–30.11.2026): 22 von 22 Änderungen gefunden, keine falsche, mit 38
 Modellaufrufen für zusammen rund 13 Stunden Sitzung.

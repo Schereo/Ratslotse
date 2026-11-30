@@ -30,7 +30,11 @@ class WortbeitraegeMixin(StoreBasis):
     #: Beschluss), ``no_decision`` nur dort. Bis 09/2026 trug der Vertrag
     #: trotzdem die Beschluss-Aufzählung, und jede Sitzung mit einem
     #: abgesetzten TOP antwortete mit einem 500er.
-    _VIDEO_OUTCOMES = ("accepted", "rejected", "postponed", "noted", "removed")
+    #:
+    #: ``withdrawn`` setzt nur die Live-Erkennung der Tagesordnung
+    #: (``council/live_agenda.py``): „der Antrag ist zurückgezogen“ heißt für
+    #: den Abend dasselbe wie abgesetzt, sagt aber, WER ihn heruntergenommen hat.
+    _VIDEO_OUTCOMES = ("accepted", "rejected", "postponed", "noted", "removed", "withdrawn")
 
     # Sammel-TOPs: Hier landet alles, was sonst nirgends hingehört. Ein Treffer
     # darauf koppelt keine Debatte ZUR SACHE, sondern eine Wundertüte.

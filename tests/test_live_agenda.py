@@ -263,5 +263,5 @@ def test_als_videoergebnisse_fills_only_items_without_a_result():
     r = got[0]
     assert (r["item_number"], r["outcome"], r["video_id"], r["quote"]) == ("9.2", "postponed", "", "Der wurde vertagt.")
     assert r["id"] < 0 and r["model"] == "live:m"
-    # Zurückgezogen zeigt die Anzeige wie abgesetzt: heute nicht dran.
-    assert live_agenda.als_videoergebnisse(changes[1:], [])[0]["outcome"] == "removed"
+    # Zurückgezogen hat ein eigenes Wort (Tims Wunsch 30.11.).
+    assert live_agenda.als_videoergebnisse(changes[1:], [])[0]["outcome"] == "withdrawn"

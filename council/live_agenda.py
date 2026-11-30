@@ -33,8 +33,8 @@ zurückgezogene Kandidatur, ein „das wurde im Ausschuss vertagt" in einer Rede
 ohne Punkt-Nennung nichts durch.
 
 **Wo es erscheint.** Als vorläufiges Ergebnis an der TOP-Zeile, genau wie die
-Abstimmungsergebnisse aus dem Mitschnitt (``als_videoergebnisse``): „Vertagt"
-oder „Abgesetzt" im gestrichelten Rahmen. Eine eigene Tabelle
+Abstimmungsergebnisse aus dem Mitschnitt (``als_videoergebnisse``): „Vertagt",
+„Abgesetzt" oder „Zurückgezogen" im gestrichelten Rahmen. Eine eigene Tabelle
 (``council_live_agenda_changes``), weil ``council_video_results`` bei jedem
 Lauf komplett ersetzt wird und der Recorder an ihr erkennt, dass eine Sitzung
 schon ausgewertet ist. Ein Ergebnis aus der Aufzeichnung gewinnt, das
@@ -67,9 +67,10 @@ FOLLOW_SECONDS = 15
 #: „Wir kommen zur Genehmigung der Tagesordnung".
 BEFORE_SECONDS = 90
 #: Was die Anzeige daraus macht (Vokabular der vorläufigen Ergebnisse,
-#: ``CouncilStore._VIDEO_OUTCOMES``): Ein zurückgezogener Antrag ist für den
-#: Abend dasselbe wie ein abgesetzter — er kommt heute nicht dran.
-OUTCOME = {"abgesetzt": "removed", "zurückgezogen": "removed", "vertagt": "postponed"}
+#: ``CouncilStore._VIDEO_OUTCOMES``). Zurückgezogen hat ein eigenes Wort
+#: (Tims Wunsch 30.11.): Heute kommt der Punkt so wenig dran wie ein
+#: abgesetzter, aber heruntergenommen hat ihn die Fraktion selbst.
+OUTCOME = {"abgesetzt": "removed", "zurückgezogen": "withdrawn", "vertagt": "postponed"}
 
 SYSTEM = """Du hörst live eine Sitzung des Oldenburger Stadtrats mit (automatisches
 Transkript). Finde Änderungen an der Tagesordnung DIESER Sitzung: Punkte, die
@@ -296,7 +297,7 @@ def als_videoergebnisse(changes: list[dict], video_results: list[dict]) -> list[
     """Die Änderungen in der Form der vorläufigen Ergebnisse — für die Punkte,
     zu denen der Mitschnitt oder die Aufzeichnung noch nichts sagt. So zeigt
     die Tagesordnung sie ohne eigenen Baustein: gestrichelter Chip
-    „Abgesetzt"/„Vertagt", der Wortlaut im Tooltip."""
+    „Abgesetzt"/„Vertagt"/„Zurückgezogen", der Wortlaut im Tooltip."""
     schon = {norm_top(v.get("item_number")) for v in video_results}
     out: list[dict] = []
     for c in changes:

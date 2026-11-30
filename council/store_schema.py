@@ -394,7 +394,7 @@ CREATE TABLE IF NOT EXISTS council_video_results (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     ksinr         INTEGER NOT NULL,
     item_number   TEXT NOT NULL,               -- ohne Ö-/N-Präfix, wie council_decisions
-    outcome       TEXT NOT NULL,               -- accepted|rejected|postponed|noted|removed
+    outcome       TEXT NOT NULL,               -- accepted|rejected|postponed|noted|removed (withdrawn nur live, s. live_agenda)
     vote          TEXT,                        -- unanimous|majority|NULL (nicht belegt → offen)
     no_votes      INTEGER,                     -- nur wenn in der Sitzung ausgesprochen
     abstentions   INTEGER,

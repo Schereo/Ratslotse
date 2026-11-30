@@ -37255,7 +37255,8 @@
               "rejected",
               "postponed",
               "noted",
-              "removed"
+              "removed",
+              "withdrawn"
             ],
             "title": "Outcome",
             "type": "string"
