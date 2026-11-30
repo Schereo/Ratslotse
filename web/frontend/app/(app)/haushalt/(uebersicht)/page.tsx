@@ -50,7 +50,7 @@ import { NahtSaeulen, type NahtJahr } from "@/components/grafik/naht-saeulen";
 import { useScrollRand } from "@/lib/use-scroll-rand";
 import { cn } from "@/lib/utils";
 import {
-  AUSGABEN_QUELLE_LABEL, HaushaltAuswahl, haushaltUrl,
+  AUSGABEN_QUELLE_LABEL, HaushaltAuswahl, haushaltUrl, abschluss,
   ausgabenKonflikte, expense_series,
   deMio, fehlendeJahre, flussJahre, jahreSortiert, mio, quellenLabel, summe,
 } from "@/lib/haushalt";
@@ -307,8 +307,12 @@ export default function HaushaltPage() {
       <Tafel
         zeilen={zeilen}
         year={aktJahr}
-        aktuell={aktJahr === years[years.length - 1]}
+        // Das jüngste BESCHLOSSENE Jahr ist das laufende — auch wenn der
+        // Entwurf des nächsten schon im Umschalter steht. Bis 11/2026 stand
+        // hier `years`, und 2026 hieß im November „Für 2026 plante Oldenburg".
+        aktuell={aktJahr === beschlossen[beschlossen.length - 1]}
         entwurf={istEntwurf}
+        ist={istEntwurf ? null : abschluss(data, aktJahr)}
         aktion={
           <Segmented value={visual} onChange={setVisual} options={[
             { value: "balken", label: "Balken" },

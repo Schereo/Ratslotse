@@ -754,6 +754,53 @@ export function planGegenIst(
     .filter((x): x is NonNullable<typeof x> => x !== null);
 }
 
+/** Was in einem Jahr tatsächlich herauskam, in Mio. € (einmal gerundet).
+ *  Minus ist negativ. */
+export type Abschluss = { revenues: number; expenses: number; result: number };
+
+/** Das Ist eines Jahres aus der Ergebnisrechnung seines Jahresabschlusses:
+ *  Summe der ordentlichen Erträge (Posten 12), der ordentlichen Aufwendungen
+ *  (20) und das ordentliche Ergebnis (21) — `null`, solange der Abschluss
+ *  fehlt.
+ *
+ *  ORDENTLICH, weil die Tafel den Plan genauso zeigt: ohne außerordentliches
+ *  Ergebnis. Das Jahresergebnis (21 + 24) rechnet `planGegenIst`.
+ *
+ *  Das Ergebnis kommt aus Posten 21, nicht aus den beiden gerundeten Summen:
+ *  821,1 − 849,7 ergäbe 2025 −28,6, der Abschluss nennt −28,5. */
+export function abschluss(
+  daten: HaushaltAuswahl<"income_statement">, year: number,
+): Abschluss | null {
+  const ist = (nr: number) => (daten.income_statement ?? []).find(
+    (p) => p.year === year && p.nr === nr && p.sub_budget_no == null)?.result ?? null;
+  const ein = ist(12);
+  const aus = ist(20);
+  if (ein == null || aus == null) return null;
+  return { revenues: mio(ein)!, expenses: mio(aus)!, result: mio(ist(21) ?? ein - aus)! };
+}
+
+/** Der Satz unter der Überschrift eines abgeschlossenen Jahres: das geplante
+ *  gegen das tatsächliche Ergebnis, beide in Mio. € (Minus negativ, schon
+ *  gerundet). Gerechnet, nicht geschrieben — 2020–2022 plante die Stadt ein
+ *  Plus, 2023–2025 ein Minus, und am Ende stand fast immer etwas anderes. */
+export function abschlussSatz(plan: number, ist: number): string {
+  const p = deMio(Math.abs(plan));
+  const i = deMio(Math.abs(ist));
+  const art = (v: number) => (v < 0 ? "Minus" : "Plus");
+  const geplant = `Geplant war ein ${art(plan)} von ${p} Millionen Euro`;
+  if (ist === 0) {
+    return plan === 0
+      ? "Der Haushalt war am Jahresende wie geplant ausgeglichen."
+      : `${geplant}, am Jahresende war der Haushalt ausgeglichen.`;
+  }
+  if (plan === 0) {
+    return `Geplant war ein ausgeglichener Haushalt, am Jahresende stand ein ${art(ist)} von ${i} Millionen Euro.`;
+  }
+  if (Math.sign(plan) !== Math.sign(ist)) return `${geplant}, am Jahresende stand ein ${art(ist)} von ${i}.`;
+  if (Math.abs(ist) === Math.abs(plan)) return `Das ${art(ist)} lag wie geplant bei ${i} Millionen Euro.`;
+  return `${geplant}, am Jahresende waren es ${i}.`;
+}
+
 /** Die Kassensicht eines Jahres, nach Rollen aufgeschlüsselt.
  *
  *  Gibt `null`, wenn der Jahrgang keine Finanzrechnung im Bestand hat — dann
