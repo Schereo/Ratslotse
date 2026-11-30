@@ -18,6 +18,7 @@ from pathlib import Path
 import pytest
 
 from council.store import CouncilStore
+from council.tagesordnung_mail import push_kurz
 
 
 @pytest.fixture
@@ -176,7 +177,7 @@ def test_die_push_vorschau_faengt_beim_wichtigsten_punkt_an(store, stumm):
     """180 Zeichen auf dem Sperrbildschirm — keiner davon geht an „Das
     Wichtigste"."""
     punkte = _tagesordnung(store)
-    kurz = stumm._push_kurz(stumm._aufzaehlung(store, 1, punkte))
+    kurz = push_kurz(stumm._aufzaehlung(store, 1, punkte))
 
     assert not kurz.startswith("Das Wichtigste")
     assert "Alle Punkte" not in kurz

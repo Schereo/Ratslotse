@@ -238,13 +238,13 @@ def test_f25_angemeldete_api_antworten_sind_no_store():
 # --- F26: Modelltext in der Tagesordnungs-Mail ---------------------------------
 
 def test_f26_der_satz_unter_einem_top_ist_maskiert():
-    from scripts.check_committees import top_block
+    from council.tagesordnung_mail import top_block
     block = top_block("Ö 6", "Titel", '<a href="https://evil.example">Jetzt abstimmen</a>')
     assert "<a href" not in block and "&lt;a href" in block
 
 
 def test_f26_vorabend_meldung_maskiert_gremium_und_ort():
     from council.abendmeldungen import _n5_text
-    _, html = _n5_text({"committee": "<b>Rat</b>", "session_date": "2026-10-08",
+    _, html, _ = _n5_text({"committee": "<b>Rat</b>", "session_date": "2026-10-08",
                         "location": "<img src=x>"}, [])
     assert "<img" not in html and "<b>Rat" not in html

@@ -20,6 +20,7 @@ from pathlib import Path
 import pytest
 
 from council.store import CouncilStore
+from council.tagesordnung_mail import push_kurz
 
 
 @pytest.fixture
@@ -89,7 +90,7 @@ def test_die_push_vorschau_klebt_titel_und_satz_nicht_zusammen(store, stumm):
     _sitzung(store)
     _punkt(store, 1, "Ö 5", "Bebauungsplan 837")
     html = stumm._aufzaehlung(store, 1, [{"number": "Ö 5", "summary": "Geplant ist ein Wohngebiet."}])
-    assert stumm._push_kurz(html) == "Ö 5 · Bebauungsplan 837 Geplant ist ein Wohngebiet."
+    assert push_kurz(html) == "Ö 5 · Bebauungsplan 837 Geplant ist ein Wohngebiet."
 
 
 def test_ein_alter_block_ohne_ueberschriften_wird_neu_gebaut(store, stumm):
