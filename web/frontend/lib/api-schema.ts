@@ -14479,6 +14479,62 @@ export interface components {
             parties: string[];
             /** Related */
             related: components["schemas"]["RelatedEntity"][];
+            /**
+             * SchulProfil
+             * @description Schüler*innen und Klassen einer Schule (``CouncilStore.school_profile``).
+             *
+             *     ``series`` ist die Reihe der Schule — heute meist ein Schuljahr, sie wächst
+             *     mit den Ausgaben des Jahrbuchs. ``source`` belegt Schüler*innen und Klassen,
+             *     ``ganztag_source`` die Ganztagszahl (eigene Tabelle des Jahrbuchs).
+             */
+            school: {
+                /** Addresses */
+                addresses: string[];
+                /** Classes */
+                classes: number;
+                /** Form Label */
+                form_label: string;
+                /** Ganztag */
+                ganztag: number | null;
+                /**
+                 * SchulQuelle
+                 * @description Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.
+                 */
+                ganztag_source: {
+                    /** As Of */
+                    as_of: string | null;
+                    /** Citation */
+                    citation: string | null;
+                    /** Label */
+                    label: string | null;
+                    /** Url */
+                    url: string | null;
+                } | null;
+                /** Name */
+                name: string;
+                /** Pupils */
+                pupils: number;
+                /** School Year */
+                school_year: string;
+                /** Series */
+                series: components["schemas"]["SchulJahr"][];
+                /** Slug */
+                slug: string;
+                /**
+                 * SchulQuelle
+                 * @description Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.
+                 */
+                source: {
+                    /** As Of */
+                    as_of: string | null;
+                    /** Citation */
+                    citation: string | null;
+                    /** Label */
+                    label: string | null;
+                    /** Url */
+                    url: string | null;
+                } | null;
+            } | null;
         };
         /** EntityFieldCount */
         EntityFieldCount: {
@@ -22553,6 +22609,88 @@ export interface components {
             first: number;
             /** Runoff */
             runoff: number;
+        };
+        /**
+         * SchulJahr
+         * @description Ein Schuljahr: ``year`` ist der Beginn (2025 = 2025/26).
+         */
+        SchulJahr: {
+            /** Classes */
+            classes: number;
+            /** Pupils */
+            pupils: number;
+            /** Year */
+            year: number;
+        };
+        /**
+         * SchulProfil
+         * @description Schüler*innen und Klassen einer Schule (``CouncilStore.school_profile``).
+         *
+         *     ``series`` ist die Reihe der Schule — heute meist ein Schuljahr, sie wächst
+         *     mit den Ausgaben des Jahrbuchs. ``source`` belegt Schüler*innen und Klassen,
+         *     ``ganztag_source`` die Ganztagszahl (eigene Tabelle des Jahrbuchs).
+         */
+        SchulProfil: {
+            /** Addresses */
+            addresses: string[];
+            /** Classes */
+            classes: number;
+            /** Form Label */
+            form_label: string;
+            /** Ganztag */
+            ganztag: number | null;
+            /**
+             * SchulQuelle
+             * @description Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.
+             */
+            ganztag_source: {
+                /** As Of */
+                as_of: string | null;
+                /** Citation */
+                citation: string | null;
+                /** Label */
+                label: string | null;
+                /** Url */
+                url: string | null;
+            } | null;
+            /** Name */
+            name: string;
+            /** Pupils */
+            pupils: number;
+            /** School Year */
+            school_year: string;
+            /** Series */
+            series: components["schemas"]["SchulJahr"][];
+            /** Slug */
+            slug: string;
+            /**
+             * SchulQuelle
+             * @description Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.
+             */
+            source: {
+                /** As Of */
+                as_of: string | null;
+                /** Citation */
+                citation: string | null;
+                /** Label */
+                label: string | null;
+                /** Url */
+                url: string | null;
+            } | null;
+        };
+        /**
+         * SchulQuelle
+         * @description Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.
+         */
+        SchulQuelle: {
+            /** As Of */
+            as_of: string | null;
+            /** Citation */
+            citation: string | null;
+            /** Label */
+            label: string | null;
+            /** Url */
+            url: string | null;
         };
         /**
          * ScreenContext
@@ -34392,4 +34530,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: b392bf43ec3d28e9eef7c9c8c79da05f8ce19c17792a9a9ce27156d0effead4a
+// vertrag-sha256: bd3a2ba25fb76a7dca455f08f2c8e1d768ee037b0aef7a3ea629869d6a6c430d

@@ -4728,6 +4728,9 @@ def entity(slug: str, store: CouncilStore = Depends(get_council_store)) -> Entit
     # Verwandte Themen (council.related, vorberechnet). Nach dem kanonischen Slug
     # nachschlagen — bei einem zusammengeführten Alias hängen die Nachbarn am Kanon.
     data["related"] = store.related_entities(data["entity"]["slug"])
+    # Ist das Thema eine Schule der Schulstatistik, kommen ihre Zahlen mit
+    # (kuratierte Zuordnung `schulstatistik.THEMEN`); sonst bleibt das Feld leer.
+    data["school"] = store.school_profile(data["entity"]["slug"])
     return data
 
 

@@ -269,6 +269,10 @@ export type EntityGeo = S["EntityGeo"];
  *  `aehnlich` = semantischer Nachbar aus den Embeddings, füllt nur auf. */
 export type RelatedEntity = S["RelatedEntity"];
 
+/** Schüler*innen und Klassen einer Schule (nur wo das Thema eine Schule der
+ *  Schulstatistik ist). `series.year` ist der Beginn des Schuljahrs. */
+export type SchulProfil = S["SchulProfil"];
+
 export interface EntityDetail {
   entity: Entity;
   description: string | null;
@@ -279,6 +283,7 @@ export interface EntityDetail {
   fields: { field: string; n: number }[];
   field_labels: Record<string, string>;
   related?: RelatedEntity[];
+  school?: SchulProfil | null;
 }
 
 export interface Member {

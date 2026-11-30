@@ -4016,6 +4016,40 @@ class RelatedEntity(TypedDict):
     score: float
 
 
+class SchulJahr(TypedDict):
+    """Ein Schuljahr: ``year`` ist der Beginn (2025 = 2025/26)."""
+    year: int
+    pupils: int
+    classes: int
+
+
+class SchulQuelle(TypedDict):
+    """Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF."""
+    label: str | None
+    citation: str | None
+    as_of: str | None
+    url: str | None
+
+
+class SchulProfil(TypedDict):
+    """Schüler*innen und Klassen einer Schule (``CouncilStore.school_profile``).
+
+    ``series`` ist die Reihe der Schule — heute meist ein Schuljahr, sie wächst
+    mit den Ausgaben des Jahrbuchs. ``source`` belegt Schüler*innen und Klassen,
+    ``ganztag_source`` die Ganztagszahl (eigene Tabelle des Jahrbuchs)."""
+    slug: str
+    name: str
+    form_label: str
+    school_year: str
+    pupils: int
+    classes: int
+    ganztag: int | None
+    series: list[SchulJahr]
+    addresses: list[str]
+    source: SchulQuelle | None
+    ganztag_source: SchulQuelle | None
+
+
 class EntityDetail(TypedDict):
     """Eine Themen-Seite mit allen ihren Beschlüssen und den Aggregaten.
 
@@ -4036,6 +4070,8 @@ class EntityDetail(TypedDict):
     # legt der Router dazu
     field_labels: dict[str, str]
     related: list[RelatedEntity]
+    # Das Schulprofil, wo das Thema eine Schule der Schulstatistik ist (sonst None).
+    school: SchulProfil | None
 
 
 class Speech(TypedDict):

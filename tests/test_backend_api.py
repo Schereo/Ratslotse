@@ -5542,6 +5542,59 @@ def test_entity_ohne_verwandte_liefert_leere_liste(client):
     store.close()
     r = client.get("/api/council/entity/solo")
     assert r.status_code == 200 and r.json()["related"] == []
+    # Kein Schulthema: das Feld ist da, aber leer.
+    assert r.json()["school"] is None
+
+
+# ---- Themen-Seite einer Schule: Schüler*innen und Klassen ----
+def _schulthemen(slugs):
+    store = CouncilStore(COUNCIL_DB)
+    store._conn.executemany(
+        "INSERT INTO council_entities(id, slug, name, kind, n) VALUES (?,?,?,?,?)",
+        [(i + 1, s, n, k, 3) for i, (s, n, k) in enumerate(slugs)])
+    store._conn.commit()
+    store.close()
+
+
+def test_entity_einer_schule_traegt_ihr_schulprofil(client, tmp_path, monkeypatch):
+    from tests import test_schulstatistik as ts
+    assert ts._lauf(tmp_path, monkeypatch, "--db", COUNCIL_DB) == 0
+    _schulthemen([("grundschule-wechloy", "Grundschule Wechloy", "organisation"),
+                  ("grundschule-ohmstede", "Grundschule Ohmstede", "organisation"),
+                  ("igs-floetenteich", "IGS Flötenteich", "organisation"),
+                  ("integrierte-gesamtschule-kreyenbrueck",
+                   "Integrierte Gesamtschule Kreyenbrück", "organisation"),
+                  ("musikschule", "Musikschule Oldenburg", "organisation")])
+    s = client.get("/api/council/entity/grundschule-wechloy").json()["school"]
+    assert (s["name"], s["school_year"], s["pupils"], s["classes"]) == (
+        "Grundschule Wechloy", "2025/26", 64, 4)
+    assert s["ganztag"] is None                       # Wechloy ist keine Ganztagsschule
+    assert s["ganztag_source"] is None
+    # Die Schule hat bisher ein Schuljahr; die Reihe aller Grundschulen gehört
+    # nicht unter ihren Namen.
+    assert len(s["series"]) == 1 and "form_series" not in s
+    assert s["addresses"] == ["Küpkersweg 16, 26129 Oldenburg"]
+    assert s["source"]["url"].endswith("/Statistik/0503-2025-az.pdf")
+    assert "Tabelle 0503" in s["source"]["label"]
+    # Eine Ganztagsschule: die Ganztagszahl belegt ihre eigene Tabelle (0503-1).
+    oh = client.get("/api/council/entity/grundschule-ohmstede").json()["school"]
+    assert oh["ganztag"] is not None
+    assert "0503-1" in oh["ganztag_source"]["label"]
+    assert oh["ganztag_source"]["url"] != oh["source"]["url"]
+    igs = client.get("/api/council/entity/igs-floetenteich").json()["school"]
+    assert igs["pupils"] == 1225 and igs["series"][-1]["pupils"] == 1225
+    # Ein zweites Thema für dieselbe Schule (anderer Name im Bestand).
+    assert client.get("/api/council/entity/integrierte-gesamtschule-kreyenbrueck"
+                      ).json()["school"]["slug"] == "igs-kreyenbrueck"
+    # Eine Musikschule ist keine Schule der Statistik.
+    assert client.get("/api/council/entity/musikschule").json()["school"] is None
+
+
+def test_themen_zuordnung_zeigt_nur_auf_schulen_der_liste():
+    from council import schulstatistik as ss
+    assert set(ss.THEMEN.values()) <= {s.slug for s in ss.SCHULEN}
+    # Kein Thema zeigt auf die Förderklassen (keine Schule, kein Thema).
+    assert "foe-sprache-buergeresch" not in ss.THEMEN.values()
 
 
 
