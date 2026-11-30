@@ -13,6 +13,9 @@ import { CalendarDays, Check, FlaskConical, Loader2, RotateCcw, Square, X } from
 
 import { Mascot } from "@/components/mascot";
 import { clock, restLabel, timeline, type DeepTiming } from "@/lib/recherche-zeit";
+import { SuchwegListe } from "@/components/suchweg";
+import type { SuchwegEintrag } from "@/lib/qa-schritte";
+import { schrittLaeuft } from "@/lib/recherche-schritte";
 import { cn } from "@/lib/utils";
 
 /** Künftige Beratungsstation einer zitierten Vorlage (Sitzungskalender). */
@@ -116,9 +119,11 @@ const KANAL_TEXT: Record<string, string> = {
  *  obwohl alle fertig waren: Die Zusatzquellen liefen ohne ein Zeichen. Jetzt
  *  sind sie ein eigener Schritt mit je einem Haken pro Kanal, und die Zeit
  *  kommt vom Server (`lib/recherche-zeit.ts`). */
-export function RechercheFortschritt({ phase, facets, facettenFertig, dokumente, channels, timing, onStop }: {
+export function RechercheFortschritt({ phase, facets, facettenFertig, dokumente, channels, schritte = [], timing, onStop }: {
   phase: DeepPhase; facets: DeepFacette[]; facettenFertig: number;
   dokumente: number | null; channels: DeepChannel[]; timing: DeepTiming | null;
+  /** Das Nachfassen (Schalter `recherche-agentisch`): was gerade gesucht wird. */
+  schritte?: SuchwegEintrag[];
   onStop: () => void;
 }) {
   const [now, setNow] = useState(() => Date.now());
@@ -192,6 +197,14 @@ export function RechercheFortschritt({ phase, facets, facettenFertig, dokumente,
                 );
               })}
             </span>
+          )}
+          {/* Das Nachfassen sagt, was es tut: je Schritt der Satz, warum
+              gesucht wird, und darunter, was dabei herauskam. Bleibt beim
+              Schreiben stehen — der Weg zum Bericht ist dann nachlesbar. */}
+          {schritte.length > 0 && (
+            <div className="ml-[22px] border-l border-border/70 pl-3" aria-label="Was die Recherche gerade tut">
+              <SuchwegListe eintraege={schritte} laeuft={schrittLaeuft(schritte) && phase === "lesen"} />
+            </div>
           )}
           {schritt(zustand(3), phase === "schreiben" ? "Bericht schreiben …" : "Bericht schreiben")}
         </div>

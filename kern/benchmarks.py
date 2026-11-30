@@ -173,6 +173,8 @@ PIPELINES: tuple[Pipeline, ...] = (
         steps=(
             Step("deep_decomposition", "Zerlegung", ("deep_decomposition",), _EXPAND),
             Step("retrieval", "Suche je Teilfrage", (), "council.embeddings:RERANK_MODEL"),
+            Step("deep_agent", "Nachfassen (Werkzeug-Schleife)", ("deep_agent",),
+                 "council.research_agent:MODEL"),
             Step("deep_report", "Bericht", ("deep_report",), "council.qa:DEEP_MODEL"),
         ),
     ),
@@ -332,6 +334,11 @@ PIPELINES: tuple[Pipeline, ...] = (
 #: Feature-Namen, die zu keiner Pipeline des Produkts gehören — mit Grund.
 OUTSIDE_PIPELINES: dict[str, str] = {
     "quality_judge": "der Richter der Gold-Läufe (scripts/eval_deep_gold.py), kein Produkt-Feature",
+    # Die Prüfrunde des Berichts (qa.deep_pruefe, qa.deep_ueberarbeite_stream):
+    # bisher nur eine Messvariante (eval_deep_gold.py --varianten pruefung).
+    # Am 29.11.2026 an drei Fällen +4 bis +8 Punkte — innerhalb der Streuung.
+    "deep_review": "Prüfung des Recherche-Entwurfs — Messvariante, nicht im Betrieb",
+    "deep_revision": "Überarbeitung nach der Prüfung — Messvariante, nicht im Betrieb",
 }
 
 _FAKTEN_KZ = (Metric("kontextfehler", "Kontextfehler", "count", False),
@@ -431,8 +438,13 @@ BENCHMARKS: tuple[Benchmark, ...] = (
     Benchmark(
         key="deep-gold", pipeline="deep", title="Gold-Fälle",
         measures="Wie viele Pflichtfakten der Bericht trifft — dieselben Fälle wie Frag den Rat.",
-        metric=Metric("coverage", "Abdeckung"), secondary=(Metric("passed", "bestanden", "count"),),
-        steps=("deep_decomposition", "retrieval", "deep_report"), cases=("eval/cases_deep_gold.json",),
+        metric=Metric("coverage", "Abdeckung"),
+        secondary=(Metric("passed", "bestanden", "count"),
+                   Metric("violations", "Verstöße", "count", False),
+                   Metric("context_recall", "Kontext-Recall"),
+                   Metric("median_s", "Dauer (Median)", "seconds", False)),
+        steps=("deep_decomposition", "retrieval", "deep_agent", "deep_report"),
+        cases=("eval/cases_deep_gold.json",),
         truth="Pflichtfakten und verbotene Behauptungen je Frage, von Hand belegt",
         judge="anthropic/claude-opus-5.5", runs_on="server",
         command="gh workflow run ops-gold.yml -f umgebung=prod -f weg=deep -f label=<name>",

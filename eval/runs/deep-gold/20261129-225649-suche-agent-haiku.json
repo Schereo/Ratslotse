@@ -1,0 +1,47 @@
+{
+ "schema": 1,
+ "benchmark": "deep-gold",
+ "label": "suche-agent-haiku",
+ "started_at": "2026-11-29T22:56:49",
+ "environment": "local",
+ "code": {
+  "commit": "5a47e9813",
+  "branch": "feat/recherche-agentisch",
+  "dirty": true
+ },
+ "models": {
+  "deep_decomposition": "openai/gpt-5.6-luna",
+  "deep_report": "openai/gpt-6-luna",
+  "deep_agent": "anthropic/claude-haiku-5.5"
+ },
+ "judge": null,
+ "variant": "mit Nachfassen",
+ "flags": null,
+ "dataset": {
+  "path": "eval/cases_deep_gold.json",
+  "sha256": "7bc6a01b72ee",
+  "cases": 27
+ },
+ "data": null,
+ "metrics": {
+  "coverage": null,
+  "passed": null,
+  "violations": null,
+  "context_recall": 0.8376,
+  "evidence_in_prompt": 165,
+  "evidence_total": 197,
+  "evidence_before_agent": 153,
+  "median_s": 26.5,
+  "cases": 23
+ },
+ "cost_usd": 0.192,
+ "duration_s": 617,
+ "latency_ms": null,
+ "purpose": "Taugt Haiku 5.5 als Modell der Nachfass-Schleife? Gepaart an der Suche, alle Fälle.",
+ "conclusion": "Haiku 5.5 als Schleife: 153 → 165 von 197, gleich schnell, rund 0,8 ct je Recherche. Gleichwertig mit Luna bei gut doppeltem Preis — kein Grund zu wechseln.",
+ "comparable": true,
+ "note": "nur die Suche gemessen (ohne Bericht und Richter)",
+ "raw": "eval/results/deep_gold/suche-agent-haiku.json",
+ "raw_extra": null,
+ "source": "scripts/eval_deep_gold.py"
+}
