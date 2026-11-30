@@ -314,7 +314,7 @@ OHNE_NUTZEREINGABE: frozenset[str] = frozenset({
     "daily_find_story", "week_number", "quiz_generation", "quiz_verify", "quiz_appeal", "quiz_motion_context",
     # Protokolle, Anlagen, Sitzungs-Mitschnitt
     "minutes_extraction", "attachment_ocr", "speeches", "video_results",
-    "livestream_transcript", "live_top_tracker",
+    "livestream_transcript", "live_top_tracker", "live_agenda_changes",
     # Entitäten, Orte, Viertel
     "entity_ner", "entity_duplicates", "entity_description", "decision_places",
     "district_projects",

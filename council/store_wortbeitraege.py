@@ -181,6 +181,28 @@ class WortbeitraegeMixin(StoreBasis):
     def get_live_state(self, ksinr: int) -> dict | None:
         return self.live_states([ksinr]).get(ksinr)
 
+    def add_live_agenda_changes(self, ksinr: int, changes: list[dict], model: str) -> int:
+        """Belegte Änderungen der Tagesordnung (``council/live_agenda.py``)
+        anhängen. Je Punkt gilt die erste Meldung."""
+        if not changes:
+            return 0
+        now = datetime.now().isoformat(timespec="seconds")
+        with self.transaktion():
+            cur = self._conn.executemany(
+                """INSERT OR IGNORE INTO council_live_agenda_changes
+                   (ksinr, item_number, change, evidence, at_seconds, model, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                [(ksinr, c["item_number"], c["change"], c.get("evidence") or "",
+                  c.get("at_seconds"), model, now) for c in changes],
+            )
+        return cur.rowcount
+
+    def live_agenda_changes(self, ksinr: int) -> list[dict]:
+        rows = self._conn.execute(
+            "SELECT * FROM council_live_agenda_changes WHERE ksinr = ? ORDER BY id",
+            (ksinr,)).fetchall()
+        return [dict(r) for r in rows]
+
     def live_events(self, ksinr: int) -> list[dict]:
         rows = self._conn.execute(
             "SELECT * FROM council_live_events WHERE ksinr = ? ORDER BY at_seconds, id",
