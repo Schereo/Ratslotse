@@ -950,7 +950,7 @@ Alle Variablen sind optional. Ohne Angabe gilt der Standardwert aus dem Code.
 | `COUNCIL_PLAN_MODEL` | Pläne der Stadt: Stand je Maßnahme, Umsetzung oder Erwähnung (`council/plan_judge.py`) | `openai/gpt-6-luna` |
 | `COUNCIL_DEEP_MODEL` | Bericht der ausführlichen Recherche; leer heißt wie `COUNCIL_QA_MODEL` | leer |
 | `COUNCIL_DEEP_PLUS_MODEL` | derselbe Bericht für Konten mit dem Recht `premium_models` | `openai/gpt-6-sol` |
-| `COUNCIL_RESEARCH_AGENT_MODEL` | das Nachfassen der ausführlichen Recherche (`council/research_agent.py`, Schalter `recherche-agentisch`); braucht Werkzeugaufrufe und einen EU-Anbieter mit ZDR | `openai/gpt-5.6-luna` |
+| `COUNCIL_RESEARCH_AGENT_MODEL` | das Nachfassen der ausführlichen Recherche (`council/research_agent.py`, Schalter `recherche-agentisch`); braucht Werkzeugaufrufe und einen EU-Anbieter mit ZDR | `openai/gpt-6-luna` |
 | `COUNCIL_VIDEO_MODEL` | Abstimmungsergebnisse aus Sitzungs-Transkripten (`council/videos.py`) | `openai/gpt-5.6-luna` |
 | `COUNCIL_STT_MODEL` | Transkription der Audio-Stücke, wenn kein Streaming-Schlüssel gesetzt ist (`council/livestream.py`) | `google/gemini-3.1-flash-lite` |
 | `COUNCIL_LIVE_TRACKER_MODEL` | Live-Verfolgung: welcher Punkt läuft, wer spricht (`council/livetracker.py`) | `google/gemini-3.5-flash-lite` |

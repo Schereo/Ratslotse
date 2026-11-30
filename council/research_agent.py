@@ -54,9 +54,13 @@ _log = logging.getLogger(__name__)
 #: Das Modell der Schleife. Es braucht Werkzeugaufrufe und — weil die Frage im
 #: Prompt steht — einen EU-Anbieter MIT ZDR (``llm.EU_ZUERST``,
 #: ``llm.zdr_pflicht``): Das Feature steht bewusst nicht in ``ZDR_VERZICHT``,
-#: wie die Analyse vor der Suche. GPT-6 Luna hat keinen ZDR-Anbieter und
-#: scheidet deshalb aus; GPT-5.6 Luna (Azure EU) und Haiku 5.5 erfüllen es.
-MODEL = os.environ.get("COUNCIL_RESEARCH_AGENT_MODEL", "openai/gpt-5.6-luna")
+#: wie die Analyse vor der Suche. GPT-6 Luna erfüllt das über Azure EU
+#: (Probe 30.11.2026: drei von drei Werkzeugaufrufen unter ZDR-Pflicht, je ~1 s)
+#: und ist die günstigste der drei gemessenen Besetzungen (29.11.2026, 23
+#: Gold-Fälle gepaart, Belege im Material): GPT-6 Luna 157 → 167 von 197 bei
+#: ~0,3 ct je Recherche, GPT-5.6 Luna 155 → 167 bei ~0,5 ct, Haiku 5.5
+#: 153 → 165 bei ~0,8 ct.
+MODEL = os.environ.get("COUNCIL_RESEARCH_AGENT_MODEL", "openai/gpt-6-luna")
 FEATURE = "deep_agent"
 
 #: Runden (Modellaufrufe) und Werkzeugaufrufe insgesamt. Die letzte Runde

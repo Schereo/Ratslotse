@@ -498,8 +498,7 @@ def main() -> None:
     ap.add_argument("--varianten", default="",
                     help="weitere Fassungen aus demselben Material, durch Komma: lang, pruefung, "
                          "pruefung:<modell> — je Fassung ein Richter-Aufruf mehr. Die Prüfrunde ist "
-                         "eine Messvariante ohne ZDR-Verzicht: mit GPT-6 Luna braucht der Lauf "
-                         "NWZ_OPENROUTER_ZDR=0 (nur im Messlauf, die Fragen sind Gold-Fragen)")
+                         "eine Messvariante, im Betrieb nicht verdrahtet")
     args = ap.parse_args()
     lauf(Path(args.db), args.label, args.premium, args.nur, agent=args.agent,
          agent_model=args.agent_modell, report_model=args.bericht_modell,
