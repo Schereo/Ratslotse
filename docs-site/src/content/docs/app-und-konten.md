@@ -1008,7 +1008,7 @@ selbst entstehen:
 | E-Mail-Adresse, Passwort-Hash (scrypt), Anzeigename | `web_users` |
 | Apple-Kennung (`apple_sub`) und die von Apple bestätigte Adresse — bei „E-Mail verbergen" eine Weiterleitungsadresse | `web_users` |
 | Themen und Ausschuss-Abos (frei formulierte Interessen) | `topics`, `committee_subscriptions` |
-| gesehene Treffer, Onboarding-Fortschritt, Abzeichen-Stand | `topic_hits_seen`, `web_users.onboarding`, `web_users.badges` |
+| gesehene Treffer, im Rückblick „Seit deinem letzten Besuch“ abgehakte Einträge, Onboarding-Fortschritt, Abzeichen-Stand | `topic_hits_seen`, `today_updates_seen`, `web_users.onboarding`, `web_users.badges` |
 | Quiz-Antworten (Punkte je Gebiet) | `quiz_answers` |
 | Push-Geräte-Token | `push_tokens` |
 | Aktivität für die Admin-Statistik: eine Zeile je Konto/Tag/Feature/Client mit Zähler. Features sind die genutzten Funktionen, seit 11/2026 außerdem `minutes` (Minuten mit Aktivität) und `area:<bereich>` (besuchte Bereiche aus `kern/activity_areas.py`, keine einzelnen Seiten, keine Uhrzeit) | `user_activity` |

@@ -421,6 +421,19 @@ CREATE TABLE IF NOT EXISTS topic_hits_seen (
 );
 CREATE INDEX IF NOT EXISTS idx_topic_hits_seen_owner ON topic_hits_seen(owner_id, topic_id);
 
+-- Was im Rückblick „Seit deinem letzten Besuch" als gesehen weggeklickt wurde.
+-- `item_id` ist die Kennung aus `updates_since` („protocol:123"), `arrived`
+-- der Eingang des Eintrags beim Wegklicken: Kommt zu einer Sitzung eine
+-- NEUE Tagesordnungsänderung, ist ihr Eingang jünger, und sie erscheint
+-- wieder. Zeilen vor dem aktuellen Besuchsfenster räumt das Markieren weg.
+CREATE TABLE IF NOT EXISTS today_updates_seen (
+  owner_id INTEGER NOT NULL,
+  item_id TEXT NOT NULL,
+  arrived TEXT NOT NULL,
+  seen_at TEXT NOT NULL,
+  PRIMARY KEY (owner_id, item_id)
+);
+
 -- Treffer der Tagesordnungs-Klassifikation (kommende Sitzungen ↔ eigene
 -- Themen) — Grundlage der „n TOPs zu deinen Themen"-Chips (RL-902). Die
 -- Sitzungen liegen in council.sqlite (kein DB-übergreifender Join), daher
@@ -1208,6 +1221,7 @@ USER_OWNED_TABLES: tuple[tuple[str, str], ...] = (
     ("council_results_sent", "owner_id"),
     ("evening_notices_sent", "owner_id"),
     ("topic_hits_seen", "owner_id"),
+    ("today_updates_seen", "owner_id"),
     ("council_topic_matches", "owner_id"),
     ("council_topic_match_meta", "owner_id"),
     ("council_agenda_matches", "owner_id"),
@@ -4705,6 +4719,42 @@ class Store:
             "until": until.replace("+00:00", "Z"),
             "first_visit": previous is None,
         }
+
+    def seen_updates(self, owner_id: int) -> dict[str, str]:
+        """Im Rückblick weggeklickte Einträge: Kennung → Eingang beim Wegklicken."""
+        return {r["item_id"]: r["arrived"] for r in self._conn.execute(
+            "SELECT item_id, arrived FROM today_updates_seen WHERE owner_id = ?", (owner_id,))}
+
+    def mark_updates_seen(self, owner_id: int, items: list[tuple[str, str]], before: str) -> None:
+        """Einträge des Rückblicks als gesehen markieren.
+
+        ``items`` sind Paare (Kennung, Eingang) aus ``updates_since`` — den
+        Eingang liest der Server, er kommt nie vom Client. Derselbe Eintrag mit
+        jüngerem Eingang (eine neue Tagesordnungsänderung) rückt die Marke nach.
+
+        ``before`` ist der Anfang des aktuellen Besuchsfensters. Was davor
+        eingegangen ist, zeigt der Rückblick nie wieder — die Fenster folgen
+        lückenlos aufeinander und überlappen nicht —, die Zeile ist also
+        nutzlos und fliegt raus. Die Tabelle bleibt so je Konto so klein wie
+        ein Fenster.
+        """
+        now = datetime.now(UTC).isoformat(timespec="seconds")
+        with self._conn:
+            self._conn.execute(
+                "DELETE FROM today_updates_seen WHERE owner_id = ? AND julianday(arrived) <= julianday(?)",
+                (owner_id, before))
+            self._conn.executemany(
+                "INSERT INTO today_updates_seen (owner_id, item_id, arrived, seen_at) VALUES (?, ?, ?, ?) "
+                "ON CONFLICT(owner_id, item_id) DO UPDATE SET "
+                "arrived = MAX(arrived, excluded.arrived), seen_at = excluded.seen_at",
+                [(owner_id, item_id, arrived, now) for item_id, arrived in items])
+
+    def unmark_updates_seen(self, owner_id: int, item_ids: list[str]) -> None:
+        """Weggeklickte Einträge wieder einblenden."""
+        with self._conn:
+            self._conn.executemany(
+                "DELETE FROM today_updates_seen WHERE owner_id = ? AND item_id = ?",
+                [(owner_id, item_id) for item_id in item_ids])
 
     def record_activity(self, owner_id: int, feature: str = "session",
                         client: str = "unknown", *, anzahl: int = 1,

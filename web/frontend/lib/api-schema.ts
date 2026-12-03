@@ -6848,6 +6848,35 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/today/updates/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Seen
+         * @description Einträge aus dem Rückblick wegklicken; Antwort: die neue erste Seite.
+         *
+         *     Welche Einträge es gibt und wann sie eingegangen sind, liest der Server
+         *     selbst aus dem Fenster — eine Kennung, die dort nicht vorkommt, bleibt
+         *     folgenlos. Der Eingang wird mitgemerkt, damit eine spätere
+         *     Tagesordnungsänderung derselben Sitzung wieder erscheint.
+         */
+        post: operations["mark_seen_api_today_updates_seen_post"];
+        /**
+         * Unmark Seen
+         * @description Alles, was in diesem Fenster weggeklickt wurde, wieder einblenden.
+         */
+        delete: operations["unmark_seen_api_today_updates_seen_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/today/visit": {
         parameters: {
             query?: never;
@@ -22736,6 +22765,34 @@ export interface components {
             surface: "lotti" | "page";
         };
         /**
+         * SeenIn
+         * @description Was im Rückblick als gesehen gelten soll.
+         *
+         *     Mit ``ids`` genau diese Einträge, sonst alle des Fensters — eingeschränkt
+         *     auf ``kind`` und ``committee``, wenn gesetzt (eine Gremiengruppe).
+         */
+        SeenIn: {
+            /** Committee */
+            committee?: string | null;
+            /** Ids */
+            ids?: string[] | null;
+            /**
+             * Kind
+             * @enum {string|null}
+             */
+            kind?: "protocol" | "agenda" | "agenda_change" | null;
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+            /**
+             * Until
+             * Format: date-time
+             */
+            until: string;
+        };
+        /**
          * SessionCourse
          * @description Der „Kurs der Sitzung" (``docs/plan-sitzungsseite-kurs.md``, Schritt 1).
          *
@@ -23725,6 +23782,8 @@ export interface components {
             first_visit: boolean;
             /** Groups */
             groups: components["schemas"]["TodayUpdateGroup"][];
+            /** Hidden */
+            hidden: number;
             /** Items */
             items: components["schemas"]["TodayUpdate"][];
             /** Since */
@@ -33371,6 +33430,71 @@ export interface operations {
             };
         };
     };
+    mark_seen_api_today_updates_seen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodayUpdates"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unmark_seen_api_today_updates_seen_delete: {
+        parameters: {
+            query: {
+                since: string;
+                until: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodayUpdates"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     visit_api_today_visit_post: {
         parameters: {
             query?: never;
@@ -34530,4 +34654,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: a522eb4d772ae017dfe797a4b4d7ff161940c1f1a7415b338b66058ded531627
+// vertrag-sha256: fa53f20adc3a171a9f2c681feeaceb5804e3397d123e7cabf87336229c5db703

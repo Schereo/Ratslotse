@@ -37609,6 +37609,58 @@
         "title": "ScreenContext",
         "type": "object"
       },
+      "SeenIn": {
+        "description": "Was im Rückblick als gesehen gelten soll.\n\nMit ``ids`` genau diese Einträge, sonst alle des Fensters — eingeschränkt\nauf ``kind`` und ``committee``, wenn gesetzt (eine Gremiengruppe).",
+        "properties": {
+          "committee": {
+            "maxLength": 300,
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Ids",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "protocol",
+              "agenda",
+              "agenda_change"
+            ],
+            "title": "Kind",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "until": {
+            "format": "date-time",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "since",
+          "until"
+        ],
+        "title": "SeenIn",
+        "type": "object"
+      },
       "SessionCourse": {
         "description": "Der „Kurs der Sitzung\" (``docs/plan-sitzungsseite-kurs.md``, Schritt 1).\n\n``items`` ist nach Tagesordnungsnummer geschlüsselt und trägt jeden Punkt,\nder in einer Boje steht — nicht die Überschriften und nicht den\nnichtöffentlichen Teil. ``public_count`` und ``closed_count`` zählen alle\nZeilen der Tagesordnung („17 öffentlich · 5 nichtöffentlich\"),\n``substantive_count`` die inhaltlichen Punkte (ohne Formalien,\nFragestunde, Anfragen, Mitteilungen — „3 von 9\").",
         "properties": {
@@ -40046,6 +40098,10 @@
             "title": "Groups",
             "type": "array"
           },
+          "hidden": {
+            "title": "Hidden",
+            "type": "integer"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/TodayUpdate"
@@ -40071,6 +40127,7 @@
           "until",
           "first_visit",
           "total",
+          "hidden",
           "counts",
           "items",
           "groups"
@@ -54371,6 +54428,100 @@
           }
         },
         "summary": "Updates",
+        "tags": [
+          "today"
+        ]
+      }
+    },
+    "/api/today/updates/seen": {
+      "delete": {
+        "description": "Alles, was in diesem Fenster weggeklickt wurde, wieder einblenden.",
+        "operationId": "unmark_seen_api_today_updates_seen_delete",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "since",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "Since",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "Until",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayUpdates"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unmark Seen",
+        "tags": [
+          "today"
+        ]
+      },
+      "post": {
+        "description": "Einträge aus dem Rückblick wegklicken; Antwort: die neue erste Seite.\n\nWelche Einträge es gibt und wann sie eingegangen sind, liest der Server\nselbst aus dem Fenster — eine Kennung, die dort nicht vorkommt, bleibt\nfolgenlos. Der Eingang wird mitgemerkt, damit eine spätere\nTagesordnungsänderung derselben Sitzung wieder erscheint.",
+        "operationId": "mark_seen_api_today_updates_seen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayUpdates"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mark Seen",
         "tags": [
           "today"
         ]

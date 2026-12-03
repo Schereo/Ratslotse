@@ -1,9 +1,9 @@
 "use client";
 
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { History, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { History, Check, CheckCheck, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { vertrag, type ApiAntwort } from "@/lib/vertrag";
 import { sitzungHref } from "@/lib/routes";
@@ -19,14 +19,22 @@ type Kind = Group["kind"];
 const labels: Record<Kind, string> = { protocol: "Protokolle & Ergebnisse", agenda: "Neue Tagesordnungen", agenda_change: "Tagesordnungen geändert" };
 const order: Kind[] = ["agenda", "agenda_change", "protocol"];
 
+/** Was „gesehen" werden soll: einzelne Einträge, eine Gremiengruppe — oder,
+ *  ohne alles, der ganze Rückblick. Welche Einträge das sind, entscheidet der
+ *  Server im Fenster des Rückblicks. */
+type Auswahl = { ids?: string[]; kind?: Kind; committee?: string };
+const GesehenContext = createContext<{ markieren: (auswahl: Auswahl) => void; beschaeftigt: boolean } | null>(null);
+
 function range(first: string, last: string) {
   return first === last ? formatDate(first) : `${formatDate(first)} – ${formatDate(last)}`;
 }
 
 export function SeitBesuchWidget({ size }: { size?: WidgetSize }) {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const queryKey = ["today-updates", user?.id];
   const query = useQuery({
-    queryKey: ["today-updates", user?.id],
+    queryKey,
     // Besuch aufzeichnen und Rückblick lesen in EINEM Aufruf — vorher erst
     // POST /today/visit und danach GET /today/updates, eine Netzlaufzeit mehr.
     // Die Reihenfolge hält der Server (routers/today.py), und solange diese
@@ -35,12 +43,36 @@ export function SeitBesuchWidget({ size }: { size?: WidgetSize }) {
     enabled: !!user,
   });
   const data = query.data;
+  // Die Antwort IST der neue Rückblick. Aufgeklappte Gremien laden ihre Liste
+  // vorher neu, damit Zahl und Liste im selben Moment wechseln (die Mutation
+  // wartet auf onSuccess, die Knöpfe bleiben so lange gesperrt).
+  const uebernehmen = async (neu: Updates) => {
+    await queryClient.invalidateQueries({ queryKey: ["today-update-group"] });
+    queryClient.setQueryData(queryKey, neu);
+    // Der Knopf mit dem Fokus ist mit seiner Zeile verschwunden.
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) document.getElementById("seit-besuch-title")?.focus();
+    });
+  };
+  const gesehen = useMutation({
+    mutationFn: (auswahl: Auswahl) => vertrag.post("/today/updates/seen", { since: data!.since, until: data!.until, ...auswahl }),
+    onSuccess: uebernehmen,
+  });
+  const einblenden = useMutation({
+    mutationFn: () => vertrag.del(`/today/updates/seen?since=${encodeURIComponent(data!.since)}&until=${encodeURIComponent(data!.until)}`),
+    onSuccess: uebernehmen,
+  });
+  const beschaeftigt = gesehen.isPending || einblenden.isPending;
   return (
     // Beim ersten Besuch NICHT „Neu bei Ratslotse": So heißt die Release-Karte
     // im Hinweis-Slot direkt darüber, und zwei gleiche Überschriften auf
     // einer Seite meinen zwei verschiedene Dinge (Review 07.10.2026).
     <HeuteWidget id="seit-besuch" title={data?.first_visit ? "Dein erster Rückblick" : "Seit deinem letzten Besuch"}
-      icon={History} size={size}>
+      icon={History} size={size}
+      meta={data && data.total > 0 && <button type="button" onClick={() => gesehen.mutate({})} disabled={beschaeftigt}
+        className="-my-2.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 font-medium text-primary transition-colors hover:bg-primary/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60">
+        <CheckCheck className="h-4 w-4" aria-hidden />Alles gesehen
+      </button>}>
       {query.isPending && <RueckblickSkelett />}
       {query.isError && <div role="alert">
         <p className="text-hinweis text-muted-foreground">Der Rückblick konnte nicht {data ? "aktualisiert" : "geladen"} werden.</p>
@@ -50,15 +82,22 @@ export function SeitBesuchWidget({ size }: { size?: WidgetSize }) {
         <p className="text-hinweis text-muted-foreground">
           {data.first_visit ? "Zum Einstieg: die letzten sieben Tage." : `Seit ${formatDate(data.since)} – auch außerhalb deiner Themen.`}
         </p>
-        {data.total > 0 ? <div className="mt-2 divide-y divide-border">
-          {order.map(kind => {
-            const groups = data.groups.filter(group => group.kind === kind);
-            return groups.length > 0 && <UpdateSection key={`${data.until}-${kind}`} kind={kind} groups={groups} window={data} userId={user!.id} />;
-          })}
-        </div> : <div className="mt-3">
-          <p className="text-quelle font-medium">Keine neuen relevanten Ratsunterlagen in diesem Zeitraum.</p>
-          <p className="mt-1 text-hinweis text-muted-foreground">Hier erscheinen Tagesordnungen für Sitzungen ab heute und ergänzte Protokolle mit ihren Ergebnissen.</p>
-        </div>}
+        <GesehenContext.Provider value={{ markieren: auswahl => gesehen.mutate(auswahl), beschaeftigt }}>
+          {data.total > 0 ? <div className="mt-2 divide-y divide-border">
+            {order.map(kind => {
+              const groups = data.groups.filter(group => group.kind === kind);
+              return groups.length > 0 && <UpdateSection key={`${data.until}-${kind}`} kind={kind} groups={groups} window={data} userId={user!.id} />;
+            })}
+          </div> : data.hidden > 0 ? <p className="mt-3 text-quelle font-medium">Alles gesehen.</p> : <div className="mt-3">
+            <p className="text-quelle font-medium">Keine neuen relevanten Ratsunterlagen in diesem Zeitraum.</p>
+            <p className="mt-1 text-hinweis text-muted-foreground">Hier erscheinen Tagesordnungen für Sitzungen ab heute und ergänzte Protokolle mit ihren Ergebnissen.</p>
+          </div>}
+        </GesehenContext.Provider>
+        {data.hidden > 0 && <Button variant="ghost" onClick={() => einblenden.mutate()} disabled={beschaeftigt}
+          className="mt-1 min-h-11 h-auto whitespace-normal px-0 text-muted-foreground hover:bg-transparent hover:text-primary">
+          {data.hidden === 1 ? "1 gesehenen Eintrag" : `${data.hidden} gesehene Einträge`} wieder einblenden
+        </Button>}
+        {(gesehen.isError || einblenden.isError) && <p role="alert" className="mt-1 text-hinweis text-muted-foreground">Das hat nicht geklappt. Bitte versuch es noch einmal.</p>}
       </div>}
     </HeuteWidget>
   );
@@ -94,17 +133,20 @@ function UpdateSection({ kind, groups, window, userId }: { kind: Kind; groups: G
   const firstDate = groups.map(group => group.first_session_date).sort()[0];
   const lastDate = groups.map(group => group.last_session_date).sort().at(-1)!;
   return <div>
-    <button type="button" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}
-      className={`-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-lg px-2 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
-      <span className="min-w-[2ch] shrink-0 font-display text-2xl font-bold tabular-nums text-primary" aria-hidden>{count}</span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-quelle font-semibold"><span className="sr-only">{count} </span>{labels[kind]}</span>
-        <span className="mt-1 block text-meta text-muted-foreground">
-          {kind === "protocol" ? `${groups.length} ${groups.length === 1 ? "Gremium" : "Gremien"} · ${range(firstDate, lastDate)}` : `Für Sitzungen ab heute · nächster Termin ${formatDate(firstDate)}`}
+    <div className="flex items-center gap-1">
+      <button type="button" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}
+        className={`-ml-2 flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
+        <span className="min-w-[2ch] shrink-0 font-display text-2xl font-bold tabular-nums text-primary" aria-hidden>{count}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-quelle font-semibold"><span className="sr-only">{count} </span>{labels[kind]}</span>
+          <span className="mt-1 block text-meta text-muted-foreground">
+            {kind === "protocol" ? `${groups.length} ${groups.length === 1 ? "Gremium" : "Gremien"} · ${range(firstDate, lastDate)}` : `Für Sitzungen ab heute · nächster Termin ${formatDate(firstDate)}`}
+          </span>
         </span>
-      </span>
-      <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground ${styles.chevron} ${expanded ? styles.expanded : ""}`} aria-hidden />
-    </button>
+        <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground ${styles.chevron} ${expanded ? styles.expanded : ""}`} aria-hidden />
+      </button>
+      <GesehenKnopf auswahl={{ kind }} label={`${labels[kind]}: alle als gesehen markieren`} />
+    </div>
     {!expanded && detail === "expanded" && <div className="grid grid-cols-2 gap-x-6 pb-2">
       {groups.slice(0, 2).map(group => <UpdateLink key={group.committee} item={group.latest} />)}
     </div>}
@@ -126,18 +168,23 @@ function UpdateSection({ kind, groups, window, userId }: { kind: Kind; groups: G
 function UpdateGroup({ group, window, userId }: { group: Group; window: Updates; userId: number }) {
   const [expanded, setExpanded] = useState(false);
   const id = useId();
-  if (group.count === 1) return <UpdateLink item={group.latest} />;
+  if (group.count === 1) return <UpdateLink item={group.latest} markierbar />;
+  const art = group.kind === "protocol" ? "Protokolle" : "Sitzungen";
   return <div>
-    <button type="button" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}
-      className={`flex w-full items-center gap-3 rounded-lg py-3 text-left text-quelle focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
-      <span className="min-w-0 flex-1">
-        <span className="block font-semibold" title={group.committee}>{shortCommittee(group.committee)}</span>
-        <span className="mt-1 block text-meta text-muted-foreground">
-          {group.count} {group.kind === "protocol" ? "Protokolle" : "Sitzungen"} · {range(group.first_session_date, group.last_session_date)}
+    <div className="flex items-center gap-1">
+      <button type="button" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}
+        className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg py-3 text-left text-quelle focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold" title={group.committee}>{shortCommittee(group.committee)}</span>
+          <span className="mt-1 block text-meta text-muted-foreground">
+            {group.count} {art} · {range(group.first_session_date, group.last_session_date)}
+          </span>
         </span>
-      </span>
-      <ChevronDown className={`h-4 w-4 shrink-0 ${styles.chevron} ${expanded ? styles.expanded : ""}`} aria-hidden />
-    </button>
+        <ChevronDown className={`h-4 w-4 shrink-0 ${styles.chevron} ${expanded ? styles.expanded : ""}`} aria-hidden />
+      </button>
+      <GesehenKnopf auswahl={{ kind: group.kind, committee: group.committee }}
+        label={`${group.committee}: alle ${art} als gesehen markieren`} />
+    </div>
     <div id={id} hidden={!expanded}>
       {expanded && <GroupEntries group={group} window={window} userId={userId} />}
     </div>
@@ -170,7 +217,7 @@ function GroupEntries({ group, window, userId }: { group: Group; window: Updates
       <Button variant="ghost" className="min-h-11 h-auto whitespace-normal" disabled={query.isFetching}
         onClick={() => query.isFetchNextPageError ? query.fetchNextPage() : query.refetch()}>Erneut versuchen</Button>
     </div>}
-    <ul className="divide-y divide-border/60">{items.map(item => <li key={item.id}><UpdateLink item={item} id={`${id}-${item.id}`} inGroup /></li>)}</ul>
+    <ul className="divide-y divide-border/60">{items.map(item => <li key={item.id}><UpdateLink item={item} id={`${id}-${item.id}`} inGroup markierbar /></li>)}</ul>
     {query.hasNextPage && <Button variant="ghost" className="min-h-11 h-auto whitespace-normal" disabled={query.isFetching}
       onClick={() => { nextFocus.current = items.length; void query.fetchNextPage(); }}>
       {query.isFetchingNextPage ? "Wird geladen …" : `Weitere Sitzungen (${query.data!.pages[0].total - items.length})`}
@@ -179,10 +226,23 @@ function GroupEntries({ group, window, userId }: { group: Group; window: Updates
   </div>;
 }
 
-function UpdateLink({ item, inGroup = false, id }: { item: Update; inGroup?: boolean; id?: string }) {
-  return <Link id={id} href={sitzungHref(item.ksinr)}
+/** Ein Knopf, der Einträge aus dem Rückblick nimmt. Ein Häkchen neben dem
+ *  Pfeil — kein Menü, keine Rückfrage: Was weg ist, holt „wieder einblenden"
+ *  unter der Liste zurück. */
+function GesehenKnopf({ auswahl, label }: { auswahl: Auswahl; label: string }) {
+  const gesehen = useContext(GesehenContext);
+  if (!gesehen) return null;
+  return <button type="button" onClick={() => gesehen.markieren(auswahl)} disabled={gesehen.beschaeftigt}
+    aria-label={label} title="Als gesehen markieren"
+    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-primary/[0.06] hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60">
+    <Check className="h-4 w-4" aria-hidden />
+  </button>;
+}
+
+function UpdateLink({ item, inGroup = false, id, markierbar = false }: { item: Update; inGroup?: boolean; id?: string; markierbar?: boolean }) {
+  const link = <Link id={id} href={sitzungHref(item.ksinr)}
     aria-label={`${item.committee}. Sitzung vom ${formatDate(item.session_date)}${item.decision_count ? `. ${item.decision_count} Ergebnisse` : ""}. Bei Ratslotse ergänzt am ${formatDate(item.arrived)}.`}
-    className={`group flex items-center gap-3 rounded-lg py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
+    className={`group flex min-w-0 flex-1 items-center gap-3 rounded-lg py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
     <span className="min-w-0 flex-1">
       <span className="block text-quelle font-semibold group-hover:text-primary">{inGroup ? `Sitzung vom ${formatDate(item.session_date)}` : shortCommittee(item.committee)}</span>
       <span className="mt-1 block text-meta text-muted-foreground">
@@ -192,4 +252,10 @@ function UpdateLink({ item, inGroup = false, id }: { item: Update; inGroup?: boo
     </span>
     <ChevronRight className={`h-4 w-4 shrink-0 text-muted-foreground ${styles.arrow}`} aria-hidden />
   </Link>;
+  if (!markierbar) return link;
+  return <div className="flex items-center gap-1">
+    {link}
+    <GesehenKnopf auswahl={{ ids: [item.id] }}
+      label={`${item.committee}, Sitzung vom ${formatDate(item.session_date)} als gesehen markieren`} />
+  </div>;
 }

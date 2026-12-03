@@ -3,6 +3,7 @@ from datetime import datetime, UTC
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
 
 from council.store import CouncilStore
 from kern.store import Store
@@ -13,6 +14,31 @@ router = APIRouter(prefix="/api/today", tags=["today"])
 
 #: So viele Einträge trägt die erste Seite des Rückblicks.
 FIRST_PAGE_LIMIT = 3
+
+UpdateKind = Literal["protocol", "agenda", "agenda_change"]
+
+
+def _window(store: Store, user_id: int, since: datetime | None, until: datetime | None) -> dict:
+    """Das Besuchsfenster — oder das vom Client genannte.
+
+    Folgeseiten und Markierungen bleiben im Fenster, das der Client zeigt,
+    selbst wenn ein zweites Gerät inzwischen einen neuen Besuch begonnen hat.
+    """
+    window = store.visit_window(user_id)
+    if (since is None) != (until is None):
+        raise HTTPException(422, "Der Zeitraum braucht Anfang und Ende.")
+    if since is not None and until is not None:
+        if since.tzinfo is None or until.tzinfo is None or since >= until:
+            raise HTTPException(422, "Ungültiger Zeitraum.")
+        window["since"] = since.astimezone(UTC).isoformat().replace("+00:00", "Z")
+        window["until"] = until.astimezone(UTC).isoformat().replace("+00:00", "Z")
+    return window
+
+
+def _first_page(window: dict, user_id: int, store: Store, council: CouncilStore) -> TodayUpdates:
+    return TodayUpdates(**window, **council.updates_since(
+        window["since"], window["until"], 0, FIRST_PAGE_LIMIT, None, None,
+        seen=store.seen_updates(user_id)))
 
 
 @router.post("/visit")
@@ -40,9 +66,7 @@ def visit_with_updates(
     braucht die Rats-Datenbank.
     """
     store.record_visit(user["id"])
-    window = store.visit_window(user["id"])
-    return TodayUpdates(**window, **council.updates_since(
-        window["since"], window["until"], 0, FIRST_PAGE_LIMIT, None, None))
+    return _first_page(store.visit_window(user["id"]), user["id"], store, council)
 
 
 @router.get("/updates")
@@ -51,21 +75,66 @@ def updates(
     limit: int = Query(FIRST_PAGE_LIMIT, ge=1, le=50),
     since: datetime | None = None,
     until: datetime | None = None,
-    kind: Literal["protocol", "agenda", "agenda_change"] | None = None,
+    kind: UpdateKind | None = None,
     committee: str | None = Query(None, max_length=300),
     user: dict = Depends(require_active),
     store: Store = Depends(get_store),
     council: CouncilStore = Depends(get_council_store),
 ) -> TodayUpdates:
-    window = store.visit_window(user["id"])
-    # Folgeseiten bleiben im selben Fenster, selbst wenn ein zweites Gerät
-    # inzwischen einen neuen Besuch begonnen hat.
-    if (since is None) != (until is None):
-        raise HTTPException(422, "Der Zeitraum braucht Anfang und Ende.")
-    if since is not None and until is not None:
-        if since.tzinfo is None or until.tzinfo is None or since >= until:
-            raise HTTPException(422, "Ungültiger Zeitraum.")
-        window["since"] = since.astimezone(UTC).isoformat().replace("+00:00", "Z")
-        window["until"] = until.astimezone(UTC).isoformat().replace("+00:00", "Z")
+    window = _window(store, user["id"], since, until)
     return TodayUpdates(**window, **council.updates_since(
-        window["since"], window["until"], offset, limit, kind, committee))
+        window["since"], window["until"], offset, limit, kind, committee,
+        seen=store.seen_updates(user["id"])))
+
+
+class SeenIn(BaseModel):
+    """Was im Rückblick als gesehen gelten soll.
+
+    Mit ``ids`` genau diese Einträge, sonst alle des Fensters — eingeschränkt
+    auf ``kind`` und ``committee``, wenn gesetzt (eine Gremiengruppe).
+    """
+    since: datetime
+    until: datetime
+    ids: list[str] | None = Field(None, max_length=200)
+    kind: UpdateKind | None = None
+    committee: str | None = Field(None, max_length=300)
+
+
+@router.post("/updates/seen")
+def mark_seen(
+    body: SeenIn,
+    user: dict = Depends(require_active),
+    store: Store = Depends(get_store),
+    council: CouncilStore = Depends(get_council_store),
+) -> TodayUpdates:
+    """Einträge aus dem Rückblick wegklicken; Antwort: die neue erste Seite.
+
+    Welche Einträge es gibt und wann sie eingegangen sind, liest der Server
+    selbst aus dem Fenster — eine Kennung, die dort nicht vorkommt, bleibt
+    folgenlos. Der Eingang wird mitgemerkt, damit eine spätere
+    Tagesordnungsänderung derselben Sitzung wieder erscheint.
+    """
+    window = _window(store, user["id"], body.since, body.until)
+    rows = council.updates_since(window["since"], window["until"], 0, None,
+                                 body.kind, body.committee)["items"]
+    if body.ids is not None:
+        wanted = set(body.ids)
+        rows = [row for row in rows if row["id"] in wanted]
+    store.mark_updates_seen(user["id"], [(row["id"], row["arrived"]) for row in rows],
+                            before=store.visit_window(user["id"])["since"])
+    return _first_page(window, user["id"], store, council)
+
+
+@router.delete("/updates/seen")
+def unmark_seen(
+    since: datetime,
+    until: datetime,
+    user: dict = Depends(require_active),
+    store: Store = Depends(get_store),
+    council: CouncilStore = Depends(get_council_store),
+) -> TodayUpdates:
+    """Alles, was in diesem Fenster weggeklickt wurde, wieder einblenden."""
+    window = _window(store, user["id"], since, until)
+    rows = council.updates_since(window["since"], window["until"], 0, None)["items"]
+    store.unmark_updates_seen(user["id"], [row["id"] for row in rows])
+    return _first_page(window, user["id"], store, council)
