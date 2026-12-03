@@ -7,12 +7,15 @@ type AppConfig = ApiAntwort<"/app-config">;
 
 /**
  * `/llms.txt` — a short note for language models and the agents behind AI
- * search (https://llmstxt.org): what Ratslotse is, which pages there are and
- * how to reach the data properly (the MCP server) instead of scraping.
+ * search (https://llmstxt.org): what Ratslotse is and which pages there are.
+ *
+ * **The MCP server is not mentioned here** (Tim, 03.12.2026): it is not a
+ * public offer — access is granted per account — and this file is read by
+ * every crawler.
  *
  * Served in the dev build too; robots.txt keeps dev out of every index
- * anyway. The item page and the MCP server are only mentioned while their
- * flags are on — a line about a page that answers 404 helps nobody.
+ * anyway. The item page is only mentioned while its flag is on — a line
+ * about a page that answers 404 helps nobody.
  */
 export async function GET(): Promise<Response> {
   await connection(); // the flags at request time, not those of the build
@@ -48,19 +51,6 @@ export async function GET(): Promise<Response> {
     "",
     "Suche, Fragen an das Archiv und persönliche Bereiche verlangen ein Konto und sind für Crawler",
     "gesperrt (robots.txt).",
-    ...(on("mcp-server") ? [
-      "",
-      "## Daten für Agenten: MCP-Server",
-      "",
-      `- Adresse: ${SITE}/api/mcp (Model Context Protocol, Streamable HTTP, nur lesend)`,
-      "- Werkzeuge u. a.: search_decisions, get_decision, get_template, get_attachment,",
-      "  get_protocol_section, get_template_history, list_committees, list_sessions, get_agenda,",
-      "  count_decisions",
-      "- Anmeldung per OAuth 2.1 mit PKCE (Freigabe auf ratslotse.de) oder mit einem Schlüssel aus den",
-      "  Einstellungen (Kopfzeile Authorization: Bearer rlmcp_…). Nötig ist ein Konto mit dem Recht",
-      "  „MCP-Zugang“; es wird auf Anfrage vergeben.",
-      `- Anleitung: ${SITE}/docs/mcp/`,
-    ] : []),
     "",
     "## Mehr",
     "",

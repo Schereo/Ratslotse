@@ -335,10 +335,11 @@ Dazu schlankes JSON-LD (`lib/structured-data.ts`): die Sitzung als `Event`,
 Beschluss und Punkt als `WebPage` mit `recordedAt` (der Sitzung) und
 `isBasedOn` (dem Ratsinfo), das Thema als `CollectionPage`.
 
-**`/llms.txt`** beschreibt in wenigen Zeilen, was Ratslotse ist, welche
-Adressmuster es gibt und wie Agenten über den [MCP-Server](/docs/mcp/) an die
-Daten kommen (`web/frontend/app/llms.txt/route.ts`). Zeilen zu Seiten hinter
-einem Schalter erscheinen nur, solange er an ist.
+**`/llms.txt`** beschreibt in wenigen Zeilen, was Ratslotse ist und welche
+Adressmuster es gibt (`web/frontend/app/llms.txt/route.ts`). Zeilen zu Seiten
+hinter einem Schalter erscheinen nur, solange er an ist. Der MCP-Server steht
+dort bewusst nicht: Er ist kein öffentliches Angebot, der Zugang wird je
+Konto vergeben.
 
 ### Sign in with Apple
 
