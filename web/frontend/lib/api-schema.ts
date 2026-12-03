@@ -4885,6 +4885,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/sitemap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sitemap Index
+         * @description The years with public council pages, each with its page count and the
+         *     date of its newest change.
+         */
+        get: operations["sitemap_index_api_council_sitemap_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/sitemap/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sitemap Topics
+         * @description Topic pages (entities with at least one decision, never people).
+         */
+        get: operations["sitemap_topics_api_council_sitemap_topics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/sitemap/{year}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sitemap Year
+         * @description All public pages of one year (by session date): decisions, sessions
+         *     and — with the flag ``punkt-seite`` — public agenda items.
+         */
+        get: operations["sitemap_year_api_council_sitemap__year__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/template/{kvonr}/follow": {
         parameters: {
             query?: never;
@@ -23300,6 +23362,76 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** SitemapDecision */
+        SitemapDecision: {
+            /** Id */
+            id: number;
+            /** Lastmod */
+            lastmod: string;
+        };
+        /**
+         * SitemapIndex
+         * @description The years of the sitemap (council/store_sitemap.py). ``items`` says
+         *     whether agenda item pages are listed — they are only with the flag
+         *     ``punkt-seite``.
+         */
+        SitemapIndex: {
+            /** Items */
+            items: boolean;
+            /** Years */
+            years: components["schemas"]["SitemapYearSummary"][];
+        };
+        /** SitemapItem */
+        SitemapItem: {
+            /** Item Number */
+            item_number: string;
+            /** Ksinr */
+            ksinr: number;
+            /** Lastmod */
+            lastmod: string;
+        };
+        /** SitemapSession */
+        SitemapSession: {
+            /** Ksinr */
+            ksinr: number;
+            /** Lastmod */
+            lastmod: string;
+        };
+        /** SitemapTopic */
+        SitemapTopic: {
+            /** Lastmod */
+            lastmod: string;
+            /** Slug */
+            slug: string;
+        };
+        /** SitemapTopics */
+        SitemapTopics: {
+            /** Topics */
+            topics: components["schemas"]["SitemapTopic"][];
+        };
+        /**
+         * SitemapYearPages
+         * @description Every public page of one year, for ``/sitemaps/council-<year>.xml``.
+         */
+        SitemapYearPages: {
+            /** Decisions */
+            decisions: components["schemas"]["SitemapDecision"][];
+            /** Items */
+            items: components["schemas"]["SitemapItem"][];
+            /** Sessions */
+            sessions: components["schemas"]["SitemapSession"][];
+            /** Year */
+            year: number;
+        };
+        /** SitemapYearSummary */
+        SitemapYearSummary: {
+            /** Lastmod */
+            lastmod: string;
+            /** Pages */
+            pages: number;
+            /** Year */
+            year: number;
+        };
         /**
          * SocialDecision
          * @description Fester SELECT im Router plus ``votes`` — deshalb hier vollständig.
@@ -30110,6 +30242,77 @@ export interface operations {
             };
         };
     };
+    sitemap_index_api_council_sitemap_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitemapIndex"];
+                };
+            };
+        };
+    };
+    sitemap_topics_api_council_sitemap_topics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitemapTopics"];
+                };
+            };
+        };
+    };
+    sitemap_year_api_council_sitemap__year__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitemapYearPages"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     follow_vorlage_api_council_template__kvonr__follow_post: {
         parameters: {
             query?: never;
@@ -34654,4 +34857,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: fa53f20adc3a171a9f2c681feeaceb5804e3397d123e7cabf87336229c5db703
+// vertrag-sha256: 141a2813bd5930e7a4da6007f9d6eaa14164feca2c5f249644afb66c035de404

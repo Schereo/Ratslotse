@@ -1,0 +1,111 @@
+"""Sitemap: which public council pages exist, per year, and when they changed.
+
+Search engines and AI search agents find Ratslotse through `/sitemap.xml`
+(web/frontend/app/sitemap.xml). That index points to one file per calendar
+year of the session date, so no file comes near the 50,000 URL limit and a
+crawler can skip the years it has already seen.
+
+What is listed, and what is not:
+
+- **Sessions** — every session we hold.
+- **Decisions** — only ``kind = 'decision'``. Sub-votes (amendments voted on
+  separately) live on their decision's page; on their own they are thin.
+- **Agenda items** — only public ones (``is_public = 1``), and only when the
+  item page is switched on (flag ``punkt-seite``; the caller decides).
+- **Topics** — entities with at least one decision, never of kind
+  ``person``: the sitemap is not the place to decide about pages that carry
+  names of people.
+
+``lastmod`` is a date (``YYYY-MM-DD``), shared by every page of a session:
+the newer of the protocol extraction and the latest agenda snapshot, else
+the time the session was fetched. A timestamp without time zone is not a
+valid W3C datetime, a date is.
+"""
+from __future__ import annotations
+
+from council.store_basis import StoreBasis
+
+# One row per session with the date its pages last changed.
+_SESSION_PAGES = """
+WITH snap AS (
+    SELECT ksinr, MAX(created_at) AS at FROM agenda_snapshots GROUP BY ksinr
+)
+SELECT s.ksinr AS ksinr, s.session_date AS session_date,
+       substr(COALESCE(
+           CASE WHEN p.extracted_at IS NULL THEN snap.at
+                WHEN snap.at IS NULL THEN p.extracted_at
+                WHEN p.extracted_at > snap.at THEN p.extracted_at
+                ELSE snap.at END,
+           s.fetched_at), 1, 10) AS lastmod
+FROM council_sessions s
+LEFT JOIN council_protocols p ON p.ksinr = s.ksinr AND p.status = 'ok'
+LEFT JOIN snap ON snap.ksinr = s.ksinr
+"""
+
+
+class SitemapMixin(StoreBasis):
+    """The sitemap queries — only for inheriting into ``CouncilStore``."""
+
+    def sitemap_years(self, *, with_items: bool) -> list[dict]:
+        """Per year: number of pages and the newest ``lastmod`` among them.
+
+        Oldest year first; years without a single page do not appear."""
+        sessions = self._conn.execute(
+            f"""WITH pages AS ({_SESSION_PAGES})
+                SELECT substr(session_date, 1, 4) AS year, COUNT(*) AS n, MAX(lastmod) AS lastmod
+                FROM pages GROUP BY year""").fetchall()
+        decisions = {r["year"]: r["n"] for r in self._conn.execute(
+            """SELECT substr(s.session_date, 1, 4) AS year, COUNT(*) AS n
+               FROM council_decisions d JOIN council_sessions s ON s.ksinr = d.ksinr
+               WHERE d.kind = 'decision' GROUP BY year""")}
+        items = {r["year"]: r["n"] for r in self._conn.execute(
+            """SELECT substr(s.session_date, 1, 4) AS year, COUNT(*) AS n
+               FROM council_agenda_items a JOIN council_sessions s ON s.ksinr = a.ksinr
+               WHERE a.is_public = 1 AND TRIM(a.item_number) <> '' GROUP BY year""")} if with_items else {}
+        out = [{"year": int(r["year"]), "lastmod": r["lastmod"],
+                "pages": r["n"] + decisions.get(r["year"], 0) + items.get(r["year"], 0)}
+               for r in sessions if str(r["year"]).isdigit()]
+        return sorted(out, key=lambda y: y["year"])
+
+    def sitemap_year(self, year: int, *, with_items: bool) -> dict:
+        """All pages of one year: decisions, sessions and (optionally) items."""
+        start, end = f"{year:04d}-01-01", f"{year + 1:04d}-01-01"
+        sessions = self._conn.execute(
+            f"""WITH pages AS ({_SESSION_PAGES})
+                SELECT ksinr, lastmod FROM pages
+                WHERE session_date >= ? AND session_date < ?
+                ORDER BY session_date, ksinr""", (start, end)).fetchall()
+        decisions = self._conn.execute(
+            f"""WITH pages AS ({_SESSION_PAGES})
+                SELECT d.id AS id, pg.lastmod AS lastmod
+                FROM council_decisions d JOIN pages pg ON pg.ksinr = d.ksinr
+                WHERE d.kind = 'decision' AND pg.session_date >= ? AND pg.session_date < ?
+                ORDER BY pg.session_date, d.ksinr, d.position, d.id""", (start, end)).fetchall()
+        items = self._conn.execute(
+            f"""WITH pages AS ({_SESSION_PAGES})
+                SELECT a.ksinr AS ksinr, a.item_number AS item_number, pg.lastmod AS lastmod
+                FROM council_agenda_items a JOIN pages pg ON pg.ksinr = a.ksinr
+                WHERE a.is_public = 1 AND TRIM(a.item_number) <> ''
+                  AND pg.session_date >= ? AND pg.session_date < ?
+                ORDER BY pg.session_date, a.ksinr, a.id""", (start, end)).fetchall() if with_items else []
+        return {
+            "year": year,
+            "sessions": [{"ksinr": r["ksinr"], "lastmod": r["lastmod"]} for r in sessions],
+            "decisions": [{"id": r["id"], "lastmod": r["lastmod"]} for r in decisions],
+            "items": [{"ksinr": r["ksinr"], "item_number": r["item_number"].strip(),
+                       "lastmod": r["lastmod"]} for r in items],
+        }
+
+    def sitemap_topics(self) -> list[dict]:
+        """Topic pages with at least one decision; never people."""
+        rows = self._conn.execute(
+            f"""WITH pages AS ({_SESSION_PAGES})
+                SELECT e.slug AS slug, MAX(pg.lastmod) AS lastmod
+                FROM council_entities e
+                JOIN council_entity_links l ON l.entity_id = e.id
+                JOIN council_decisions d ON d.id = l.decision_id
+                JOIN pages pg ON pg.ksinr = d.ksinr
+                WHERE COALESCE(e.kind, '') <> 'person' AND TRIM(e.slug) <> ''
+                GROUP BY e.id
+                ORDER BY e.slug""").fetchall()
+        return [{"slug": r["slug"], "lastmod": r["lastmod"]} for r in rows]

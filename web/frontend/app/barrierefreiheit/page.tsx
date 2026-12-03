@@ -6,6 +6,7 @@ import { KONTAKT_EMAIL, KONTAKT_MAILTO } from "@/lib/kontakt";
 import { KopfKontoLink } from "@/components/kopf-konto-link";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/barrierefreiheit" },
   title: "Erklärung zur Barrierefreiheit – Ratslotse",
   description: "Wie barrierefrei Ratslotse ist, was noch fehlt und wie du Barrieren meldest.",
 };

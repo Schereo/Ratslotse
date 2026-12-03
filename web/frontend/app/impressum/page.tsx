@@ -7,6 +7,7 @@ import { RIS_BASE, RIS_HOST } from "@/lib/ris";
 import { KopfKontoLink } from "@/components/kopf-konto-link";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/impressum" },
   title: "Impressum – Ratslotse",
   description: "Anbieterkennzeichnung und Kontakt für Ratslotse.",
 };

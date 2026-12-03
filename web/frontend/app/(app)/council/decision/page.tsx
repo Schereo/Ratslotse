@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { vorschauMetadata } from "@/lib/share-metadata";
+import { decisionHref } from "@/lib/routes";
 import View from "./view";
 
 type Props = { searchParams: Promise<{ id?: string }> };
@@ -8,7 +9,8 @@ type Props = { searchParams: Promise<{ id?: string }> };
  *  und Datum in die Link-Vorschau. Die Ansicht selbst bleibt unverändert. */
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { id } = await searchParams;
-  return vorschauMetadata("decision", id, `/council/decision?id=${id ?? ""}`);
+  const nr = id && /^\d+$/.test(id) ? id : undefined;
+  return vorschauMetadata("decision", nr, nr ? decisionHref(nr) : "");
 }
 
 export default function Page() {

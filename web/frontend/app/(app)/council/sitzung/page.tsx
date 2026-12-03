@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { vorschauMetadata } from "@/lib/share-metadata";
+import { sitzungHref } from "@/lib/routes";
 import View from "./view";
 
 type Props = { searchParams: Promise<{ ksinr?: string }> };
@@ -8,7 +9,9 @@ type Props = { searchParams: Promise<{ ksinr?: string }> };
  *  gab es für Sitzungen schon, sie hing nur an der Listen-Adresse). */
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { ksinr } = await searchParams;
-  return vorschauMetadata("sitzung", ksinr, `/council/sitzung?ksinr=${ksinr ?? ""}`);
+  const nr = ksinr && /^\d+$/.test(ksinr) ? ksinr : undefined;
+  // Kanonisch ohne `&top=`: Der Sprung zu einem Punkt ist dieselbe Seite.
+  return vorschauMetadata("sitzung", nr, nr ? sitzungHref(Number(nr)) : "");
 }
 
 export default function Page() {

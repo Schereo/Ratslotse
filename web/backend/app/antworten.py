@@ -5581,6 +5581,54 @@ class SharePreview(TypedDict):
     title: str
 
 
+class SitemapYearSummary(TypedDict):
+    year: int
+    #: Date (``YYYY-MM-DD``) of the newest change among the year's pages.
+    lastmod: str
+    pages: int
+
+
+class SitemapIndex(TypedDict):
+    """The years of the sitemap (council/store_sitemap.py). ``items`` says
+    whether agenda item pages are listed — they are only with the flag
+    ``punkt-seite``."""
+    years: list[SitemapYearSummary]
+    items: bool
+
+
+class SitemapDecision(TypedDict):
+    id: int
+    lastmod: str
+
+
+class SitemapSession(TypedDict):
+    ksinr: int
+    lastmod: str
+
+
+class SitemapItem(TypedDict):
+    ksinr: int
+    item_number: str
+    lastmod: str
+
+
+class SitemapYearPages(TypedDict):
+    """Every public page of one year, for ``/sitemaps/council-<year>.xml``."""
+    year: int
+    decisions: list[SitemapDecision]
+    sessions: list[SitemapSession]
+    items: list[SitemapItem]
+
+
+class SitemapTopic(TypedDict):
+    slug: str
+    lastmod: str
+
+
+class SitemapTopics(TypedDict):
+    topics: list[SitemapTopic]
+
+
 class CouncilMembers(TypedDict):
     members: Any
 
