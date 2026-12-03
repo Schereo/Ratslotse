@@ -72,6 +72,8 @@ class TodayUpdateGroup(TypedDict):
 
 class TodayUpdates(VisitWindow):
     total: int
+    #: Als gesehen weggeklickt — in ``total`` und ``counts`` nicht enthalten.
+    hidden: int
     counts: dict[str, int]
     items: list[TodayUpdate]
     groups: list[TodayUpdateGroup]

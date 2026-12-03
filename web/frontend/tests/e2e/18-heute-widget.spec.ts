@@ -11,7 +11,7 @@ const groups = Array.from({ length: 17 }, (_, i) => ({ kind: "protocol" as const
   first_session_date: "2026-01-01", last_session_date: item.session_date,
   latest: { ...item, committee: i === 0 ? item.committee : `Gremium ${i}` },
 }));
-const full = { ...first, total: 849, counts: { protocol: 849 }, groups, items: [item] };
+const full = { ...first, total: 849, hidden: 0, counts: { protocol: 849 }, groups, items: [item] };
 const widget = (page: Page) => page.locator('[data-heute-widget="seit-besuch"]');
 async function stub(page: Page, data = full) {
   await page.route("**/api/today/visit", route => route.fulfill({ json: first }));
@@ -84,6 +84,40 @@ test("einzelne Sitzung braucht keine zusätzliche Gremium-Ebene", async ({ page 
   await widget(page).getByRole("button", { name: /1 Protokolle/ }).click();
   await expect(widget(page).getByRole("link")).toHaveCount(1);
   await expect(widget(page).getByRole("link")).toHaveAttribute("href", "/council/sitzung?ksinr=4675");
+});
+
+test("Einträge, Gremien und alles lassen sich als gesehen wegklicken und wieder einblenden", async ({ page }) => {
+  const klein = { ...first, total: 3, hidden: 0, counts: { protocol: 3 }, items: [item],
+    groups: [{ ...groups[0], count: 2 }, { ...groups[1], count: 1 }] };
+  await stub(page, klein);
+  const gesendet: { method: string; body: unknown; query: string }[] = [];
+  const antworten = [
+    { ...klein, total: 2, hidden: 1, counts: { protocol: 2 }, groups: [klein.groups[0]] },
+    { ...klein, total: 0, hidden: 3, counts: {}, groups: [], items: [] },
+    klein,
+  ];
+  await page.route("**/api/today/updates/seen**", route => {
+    const request = route.request();
+    gesendet.push({ method: request.method(), body: request.postDataJSON(), query: new URL(request.url()).search });
+    return route.fulfill({ json: antworten[gesendet.length - 1] });
+  });
+  await page.goto("/dashboard");
+  await widget(page).getByRole("button", { name: /3 Protokolle/ }).click();
+  await widget(page).getByRole("button", { name: /^Gremium 1, Sitzung vom .* als gesehen markieren$/ }).click();
+  await expect(widget(page)).not.toContainText("Gremium 1");
+  await expect(widget(page).getByRole("button", { name: "1 gesehenen Eintrag wieder einblenden" })).toBeVisible();
+  // Der Server bekommt das Fenster des Rückblicks mit — und entscheidet selbst.
+  expect(gesendet[0]).toEqual({ method: "POST", body: { since: first.since, until: first.until, ids: [item.id] }, query: "" });
+
+  await widget(page).getByRole("button", { name: "Alles gesehen", exact: true }).click();
+  await expect(widget(page)).toContainText("Alles gesehen.");
+  await expect(widget(page).getByRole("button", { name: "Alles gesehen", exact: true })).toHaveCount(0);
+  expect(gesendet[1].body).toEqual({ since: first.since, until: first.until });
+
+  await widget(page).getByRole("button", { name: "3 gesehene Einträge wieder einblenden" }).click();
+  await expect(widget(page).getByRole("button", { name: /3 Protokolle/ })).toBeVisible();
+  expect(gesendet[2].method).toBe("DELETE");
+  expect(new URLSearchParams(gesendet[2].query).get("since")).toBe(first.since);
 });
 
 test("erster Besuch und leerer Zeitraum werden ehrlich benannt", async ({ page }) => {
