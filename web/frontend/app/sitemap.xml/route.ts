@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { BackendUnavailable, fetchPublic } from "@/lib/server-fetch";
 import {
   SITE, SITEMAP_FILES, SITEMAP_MAX_AGE, sitemapIndexXml, xmlResponse, type SitemapIndex,
@@ -7,6 +8,10 @@ import {
  *  year (lib/sitemap.ts explains why). An empty council database yields just
  *  the fixed pages and the (empty) topics file — still a valid index. */
 export async function GET(): Promise<Response> {
+  // At request time, never at build time: the build has no backend to ask
+  // (CI) or an old one (deploy), and would bake that answer in for an hour.
+  // The backend's answer itself is still cached (`revalidate`).
+  await connection();
   let index: SitemapIndex | null;
   try {
     index = await fetchPublic<SitemapIndex>("/council/sitemap", { revalidate: SITEMAP_MAX_AGE });

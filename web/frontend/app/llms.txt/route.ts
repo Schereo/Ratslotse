@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { fetchPublic } from "@/lib/server-fetch";
 import { SITE } from "@/lib/sitemap";
 import type { ApiAntwort } from "@/lib/vertrag";
@@ -14,6 +15,7 @@ type AppConfig = ApiAntwort<"/app-config">;
  * flags are on — a line about a page that answers 404 helps nobody.
  */
 export async function GET(): Promise<Response> {
+  await connection(); // the flags at request time, not those of the build
   let config: AppConfig | null = null;
   try {
     config = await fetchPublic<AppConfig>("/app-config", { revalidate: 3600 });
