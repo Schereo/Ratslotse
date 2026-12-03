@@ -35,24 +35,15 @@ import { decisionHref, sitzungHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { ohneRisErgebnis } from "@/lib/ris-titel";
 import { risSitzung } from "@/lib/ris";
+import { ergebnisseJeTop, topKey, videoKey } from "@/lib/ergebnisse";
+
+// Hier zu Hause, bis sie nach `lib/ergebnisse.ts` zogen — die Aufrufer
+// importieren sie weiter von hier.
+export { ergebnisseJeTop, topKey, videoKey };
 
 export const sessionUrl = risSitzung;
 
-/* TOP-Nummern zusammenführen. Die Tagesordnung führt sie mit Sichtbarkeits-
-   Präfix („Ö 6.1", „N 12"), das Protokoll ohne („6.1") — ein direkter Vergleich
-   trifft deshalb NIE. Der Ergebnis-Punkt an der TOP-Zeile war damit von Anfang
-   an tot, und der Beschluss-Link aus 28a/S1 hätte dasselbe Schicksal geteilt.
-   Nichtöffentliche Punkte bleiben außen vor: „N 5" und „Ö 5" fielen sonst auf
-   denselben Schlüssel, und der öffentliche Beschluss landete an der falschen
-   Zeile. */
-export const topKey = (n: string | null | undefined) => (n ?? "").replace(/^\p{L}+\s+/u, "").trim();
 export const agendaNumber = (n: string | null | undefined) => n?.match(/\d+(?:\.\d+)*/)?.[0] ?? "";
-/* Schlüssel für Video-Ergebnisse: wie `topKey`, aber es fallen NUR die
-   amtlichen Ö/N-Marker weg. Dringlichkeitsanträge zählen eigenständig —
-   „DZT 1" ist nicht „Ö 1". `topKey` verkürzte beide auf „1" und hängte das
-   Ergebnis des Antrags an „Feststellung der Beschlussfähigkeit" (02.09.2026);
-   spiegelt `videos.strip_prefix` im Backend. */
-export const videoKey = (n: string | null | undefined) => (n ?? "").replace(/^[ÖN]\s+/iu, "").trim();
 
 /** Gliederungs-TOPs wie „Anträge der Fraktionen“ haben kein eigenes Ergebnis.
  *  Öffentlicher und nichtöffentlicher Teil werden getrennt betrachtet. */
@@ -475,27 +466,6 @@ export function AttendanceSection({ detail }: { detail: SessionDetail }) {
       </div>
     </div>
   );
-}
-/** Ergebnis-Punkt und Beschluss-Link je TOP, aus den Protokoll-Beschlüssen der
- *  Sitzung — und die vorläufigen Video-Ergebnisse für die TOPs, die noch
- *  keinen haben (das Protokoll gewinnt immer). Eine Schleife, drei Karten:
- *  Beide Ansichten der Tagesordnung brauchen exakt diese drei. */
-export function ergebnisseJeTop(detail: SessionDetail | undefined) {
-  const outcomeByItem: Record<string, DecisionOutcome | null> = {};
-  const decisionByItem: Record<string, number> = {};
-  for (const dec of detail?.decisions ?? []) {
-    if (dec.kind === "decision" && dec.item_number) {
-      const key = topKey(dec.item_number);
-      outcomeByItem[key] = dec.outcome;
-      decisionByItem[key] ??= dec.id;
-    }
-  }
-  const videoByItem: Record<string, VideoResult> = {};
-  for (const v of detail?.video_results ?? []) {
-    const key = videoKey(v.item_number);
-    if (!(key in outcomeByItem)) videoByItem[key] ??= v;
-  }
-  return { outcomeByItem, decisionByItem, videoByItem };
 }
 
 /** `?top=…` — der Tagesordnungspunkt aus einem geteilten Link oder einer
