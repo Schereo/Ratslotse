@@ -186,3 +186,12 @@ def test_jeder_baustein_kennt_seinen_umfang_und_der_einzug_sieht_ihn():
     kasten = rp.toolbox(full=True)
     for c in rp.COMPONENTS.values():
         assert c.budget and f"Umfang: {c.budget}." in kasten and c.data in kasten
+
+
+def test_grosses_modell_plant_kleines_schreibt(monkeypatch):
+    gesehen = _laufen(monkeypatch, {"bausteine": [{"typ": "answer"}, {"typ": "section", "titel": "Kosten"}]},
+                      {"1": {"text": "Kern [101]."}, "2": {"text": "Teuer [101]."}})
+    rp.write("Frage?", [], model="gross", effort="low", block_model="klein")
+    modelle = {(kw["_feature"], kw["model"], json.dumps(kw.get("extra_body"))) for kw in gesehen}
+    assert ("deep_plan", "gross", json.dumps({"reasoning": {"effort": "low"}})) in modelle
+    assert {m for f, m, _ in modelle if f == "deep_block"} == {"klein"}

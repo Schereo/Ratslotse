@@ -119,7 +119,13 @@ MODEL_PARAMS: dict[str, dict[str, Any]] = {
     # der Bericht nur die 4.000 Tokens aus `qa.deep_bericht_stream`, von denen
     # das Denken zuerst zehrt.
     **{m: {"min_max_tokens": GPT56_MIN_MAX_TOKENS} for m in (
-        "openai/gpt-6-luna", "openai/gpt-6-sol")},
+        "openai/gpt-6-luna", "openai/gpt-6-sol",
+        # Same family, measured as deep-report candidates on 03.12.2026.
+        "openai/gpt-6.1-terra", "openai/gpt-6.1-sol", "openai/gpt-6.2-sol")},
+    # Deep-report candidates (03.12.2026), run without thinking: no floor needed.
+    "anthropic/claude-sonnet-5.5": {},
+    "mistralai/mistral-medium-3-5": {},
+    "mistralai/mistral-large-2512": {},
     # Claude Haiku 5.5 denkt bei schweren Prompts von selbst (adaptiv) —
     # gemessen 08.10.2026 an der KI-Frage: 1.000 Tokens Budget, alle 1.000
     # als reasoning_tokens, finish_reason `length`, kein Text. Bei einer
@@ -453,6 +459,14 @@ EU_ZUERST: dict[str, tuple[str, ...]] = {
     "openai/gpt-6-luna": ("azure/eu",),
     "openai/gpt-6-sol": ("azure/eu",),
     "openai/gpt-5.6-luna": ("azure/eu",),
+    # Candidates for the deep report (probed 03.12.2026: answer from the EU
+    # provider with ZDR and `only` set). Unused until a feature names them.
+    "openai/gpt-6.1-terra": ("azure/eu",),
+    "openai/gpt-6.1-sol": ("azure/eu",),
+    "openai/gpt-6.2-sol": ("azure/eu",),
+    "anthropic/claude-sonnet-5.5": ("amazon-bedrock/eu-west-1", "amazon-bedrock/eu-central-1"),
+    "mistralai/mistral-medium-3-5": ("mistral/eu",),
+    "mistralai/mistral-large-2512": ("mistral/eu",),
     "google/gemini-3.1-flash-lite": ("google-vertex/eu",),
     # Lottis Prüfer (`assistant_check`): bewusst nicht aus der Familie der
     # Antwort (OpenAI), s. council/self_check.py.
