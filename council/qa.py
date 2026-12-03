@@ -3116,6 +3116,31 @@ def deep_bericht_prompt(question: str, candidates: list[dict],
     """Der Prompt des Berichts — Auftrag, Unterlagen, Frage. Eigene Funktion,
     weil die Prüfung des Entwurfs (:func:`deep_pruefe`) dieselben Unterlagen
     braucht wie der Bericht."""
+    return prompts.render("deep_report", question=question.strip()[:300],
+                          heute=_heute(), umfang=umfang or DEEP_UMFANG,
+                          **deep_unterlagen(question, candidates, presse=presse,
+                                            staedte=staedte, debatten=debatten,
+                                            haushalt=haushalt, planungen=planungen,
+                                            anlagen=anlagen, taxes=taxes,
+                                            tax_capacity=tax_capacity, geld=geld,
+                                            stand=stand, notizen=notizen))
+
+
+def deep_unterlagen(question: str, candidates: list[dict],
+                    presse: list[dict] | None = None,
+                    staedte: list[dict] | None = None,
+                    debatten: list[dict] | None = None,
+                    haushalt: list[dict] | None = None,
+                    planungen: list[dict] | None = None,
+                    anlagen: list[dict] | None = None,
+                    taxes: list[dict] | None = None,
+                    tax_capacity: dict | None = None,
+                    geld: dict | None = None,
+                    stand: dict | None = None,
+                    notizen: str = "") -> dict[str, str]:
+    """Die Unterlagen des Berichts als Prompt-Teile ``context``, ``zusatz``,
+    ``planungen`` — dieselben für den Bericht in einem Zug und für den
+    Bericht aus Bausteinen (``council/report_plan.py``)."""
     geld = _geld_vereinheitlichen(geld, haushalt, taxes, tax_capacity)
     # Der lange Bericht rendert im Frontend durch dieselbe Komponente wie die
     # kurze Antwort — die Fachwörter darin tragen also ohnehin ihre Erklärung
@@ -3129,12 +3154,8 @@ def deep_bericht_prompt(question: str, candidates: list[dict],
               + notizen
               # Zuletzt, wie bei /ask: die Zeit-Tatsachen direkt über der FRAGE.
               + aktenstand_regel(stand))
-    return prompts.render("deep_report", question=question.strip()[:300],
-                          heute=_heute(),
-                          context=_fremd(_build_context(candidates)),
-                          zusatz=zusatz,
-                          planungen=_fremd(_planungen_block(planungen)),
-                          umfang=umfang or DEEP_UMFANG)
+    return {"context": _fremd(_build_context(candidates)), "zusatz": zusatz,
+            "planungen": _fremd(_planungen_block(planungen))}
 
 
 #: Umfang des Berichts in Wörtern (steht so im Prompt) — und wie lang er nach

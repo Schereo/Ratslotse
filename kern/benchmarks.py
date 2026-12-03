@@ -340,6 +340,10 @@ OUTSIDE_PIPELINES: dict[str, str] = {
     # bisher nur eine Messvariante (eval_deep_gold.py --varianten pruefung).
     # Am 29.11.2026 an drei Fällen +4 bis +8 Punkte — innerhalb der Streuung.
     "deep_review": "Prüfung des Recherche-Entwurfs — Messvariante, nicht im Betrieb",
+    # Der Bericht aus Bausteinen (council/report_plan.py): bisher nur die
+    # Messvariante eval_deep_gold.py --varianten planer.
+    "deep_plan": "Planung des Recherche-Berichts aus Bausteinen — Messvariante, nicht im Betrieb",
+    "deep_block": "Ein Baustein des Recherche-Berichts — Messvariante, nicht im Betrieb",
     "deep_revision": "Überarbeitung nach der Prüfung — Messvariante, nicht im Betrieb",
 }
 
