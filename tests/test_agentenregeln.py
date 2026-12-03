@@ -1,15 +1,23 @@
 """Die Regeln, die Agents lesen, müssen zum Repo passen.
 
 **Warum das ein Test ist.** An diesem Repo arbeiten mehrere Coding-Agents
-parallel, und sie lesen unterschiedliche Dateien: Claude Code liest
-``CLAUDE.md`` (samt der verzeichnis-lokalen Fassungen), Codex liest
-``AGENTS.md``. Bis 09/2026 trug ``AGENTS.md`` vier Zeilen Arbeitsablauf und
-sonst nichts — ein Agent, der nur sie las, kannte weder das Branch-Modell noch
-die Changelog-Pflicht noch die Designsprache.
+parallel, und sie lesen unterschiedliche Dateien: Codex und die meisten
+anderen lesen ``AGENTS.md``, Claude Code liest ``CLAUDE.md`` (``AGENTS.md``
+nur als Rückfall, wenn keine ``CLAUDE.md`` da ist — und das nicht in jeder
+Version und Umgebung). Bis 09/2026 trug ``AGENTS.md`` vier Zeilen
+Arbeitsablauf und sonst nichts — ein Agent, der nur sie las, kannte weder das
+Branch-Modell noch die Changelog-Pflicht noch die Designsprache.
 
 Zwei Dateien mit denselben Regeln laufen auseinander; das ist keine Vermutung,
 sondern die Erfahrung dieses Repos mit jeder doppelt geführten Wahrheit.
-``AGENTS.md`` ist deshalb ein Symlink, und dieser Test hält ihn dort fest.
+Seit 12/2026 ist ``AGENTS.md`` die echte Datei, in der Wurzel wie in jeder
+Schicht, und ``CLAUDE.md`` daneben ein Symlink darauf. Dieser Test hält das
+fest.
+
+**Die Wurzel ist eine Karte.** Bis 12/2026 hatte sie 862 Zeilen, rund 6.600
+Wörter, die jede Sitzung vorab las — die wichtigen Regeln gingen zwischen den
+Begründungen unter. Seitdem steht dort je Regel ein Satz und der Verweis; die
+Begründungen liegen unter ``docs/regeln/``. Die Obergrenze unten hält das.
 
 Dazu zwei Drift-Prüfungen: Die Tabelle der verzeichnis-lokalen Regeln muss
 vollständig sein, und ``scripts/pruefe.py`` muss jeden Prüfschritt kennen, den
@@ -25,32 +33,48 @@ from pathlib import Path
 WURZEL = Path(__file__).resolve().parents[1]
 
 
-def test_agents_md_ist_ein_symlink_auf_claude_md():
-    """Eine Quelle für beide Agenten — nicht zwei Dateien, die driften."""
-    agents = WURZEL / "AGENTS.md"
-    assert agents.is_symlink(), (
-        "AGENTS.md ist kein Symlink mehr. Codex liest diese Datei und sonst "
-        "keine; als eigene Kopie veraltet sie lautlos.\n"
-        "  git rm AGENTS.md && ln -s CLAUDE.md AGENTS.md"
-    )
-    assert Path(agents.readlink()).name == "CLAUDE.md", (
-        f"AGENTS.md zeigt auf {agents.readlink()}, erwartet wird CLAUDE.md."
-    )
-    assert agents.read_text() == (WURZEL / "CLAUDE.md").read_text()
+#: Länger darf die Karte nicht werden; was mehr Platz braucht, gehört in
+#: eine Datei unter ``docs/regeln/`` und dort verlinkt.
+KARTE_HOECHSTENS_ZEILEN = 160
+
+_AUSGENOMMEN = {"node_modules", ".git", ".venv", ".claude", "DerivedData", ".build"}
 
 
-def _verzeichnis_regeln() -> set[Path]:
-    """Alle verzeichnis-lokalen CLAUDE.md, relativ zur Wurzel."""
+def _regeldateien() -> set[Path]:
+    """Alle ``AGENTS.md`` im Repo, relativ zur Wurzel (samt der Wurzeldatei)."""
     gefunden = set()
-    for pfad in WURZEL.rglob("CLAUDE.md"):
+    for pfad in WURZEL.rglob("AGENTS.md"):
         rel = pfad.relative_to(WURZEL)
-        if rel == Path("CLAUDE.md"):
-            continue  # die Wurzeldatei selbst
-        teile = set(rel.parts)
-        if teile & {"node_modules", ".git", ".venv", ".claude", "DerivedData", ".build"}:
+        if set(rel.parts) & _AUSGENOMMEN:
             continue
         gefunden.add(rel)
     return gefunden
+
+
+def test_claude_md_ist_ueberall_ein_symlink_auf_agents_md():
+    """Eine Quelle für alle Agents — nicht zwei Dateien, die driften."""
+    regeln = _regeldateien()
+    assert Path("AGENTS.md") in regeln
+    for rel in sorted(regeln):
+        claude = WURZEL / rel.parent / "CLAUDE.md"
+        assert claude.is_symlink(), (
+            f"{claude.relative_to(WURZEL)} ist kein Symlink. Claude Code liest "
+            "diese Datei; als eigene Kopie veraltet sie lautlos.\n"
+            f"  cd {rel.parent} && git rm CLAUDE.md && ln -s AGENTS.md CLAUDE.md"
+        )
+        assert claude.readlink() == Path("AGENTS.md"), (
+            f"{claude.relative_to(WURZEL)} zeigt auf {claude.readlink()}, "
+            "erwartet wird AGENTS.md daneben."
+        )
+    # Und umgekehrt: keine CLAUDE.md ohne AGENTS.md — die läse Codex nicht.
+    for pfad in WURZEL.rglob("CLAUDE.md"):
+        rel = pfad.relative_to(WURZEL)
+        if set(rel.parts) & _AUSGENOMMEN:
+            continue
+        assert rel.parent / "AGENTS.md" in regeln, (
+            f"{rel} steht ohne AGENTS.md daneben — Codex sieht diese Regeln nicht.\n"
+            f"  cd {rel.parent} && git mv CLAUDE.md AGENTS.md && ln -s AGENTS.md CLAUDE.md"
+        )
 
 
 def test_die_wurzel_kennt_jede_verzeichnis_regel():
@@ -59,21 +83,59 @@ def test_die_wurzel_kennt_jede_verzeichnis_regel():
     Und umgekehrt: ein Eintrag ohne Datei ist ein toter Link im Repo, das
     öffentlich ist.
     """
-    text = (WURZEL / "CLAUDE.md").read_text()
-    genannt = {Path(m) for m in re.findall(r"\(([\w./-]*CLAUDE\.md)\)", text)}
-    genannt = {p for p in genannt if p != Path("CLAUDE.md")}
-    vorhanden = _verzeichnis_regeln()
+    text = (WURZEL / "AGENTS.md").read_text()
+    genannt = {Path(m) for m in re.findall(r"\(([\w./-]*AGENTS\.md)\)", text)}
+    genannt = {p for p in genannt if p != Path("AGENTS.md")}
+    vorhanden = _regeldateien() - {Path("AGENTS.md")}
 
     fehlen = sorted(str(p) for p in vorhanden - genannt)
     assert not fehlen, (
-        "Diese Regeldateien stehen in keiner Übersicht in CLAUDE.md:\n  "
+        "Diese Regeldateien stehen in keiner Übersicht in AGENTS.md:\n  "
         + "\n  ".join(fehlen)
     )
     tot = sorted(str(p) for p in genannt - vorhanden)
     assert not tot, (
-        "CLAUDE.md verweist auf Regeldateien, die es nicht gibt:\n  "
+        "AGENTS.md verweist auf Regeldateien, die es nicht gibt:\n  "
         + "\n  ".join(tot)
     )
+
+
+def test_die_wurzel_bleibt_eine_karte():
+    """Kurz, und jede Detaildatei ist von dort erreichbar."""
+    text = (WURZEL / "AGENTS.md").read_text()
+    zeilen = text.count("\n")
+    assert zeilen <= KARTE_HOECHSTENS_ZEILEN, (
+        f"AGENTS.md hat {zeilen} Zeilen (Grenze {KARTE_HOECHSTENS_ZEILEN}). "
+        "Die Wurzel ist die Karte: je Regel ein Satz und der Verweis. "
+        "Begründungen und Einzelheiten gehören nach docs/regeln/."
+    )
+    details = sorted(p.relative_to(WURZEL).as_posix()
+                     for p in (WURZEL / "docs" / "regeln").glob("*.md"))
+    assert details, "docs/regeln/ ist leer — wohin zeigt die Karte?"
+    fehlen = [d for d in details if f"]({d}" not in text]
+    assert not fehlen, (
+        "Diese Detaildateien verlinkt die Karte nicht — dann findet sie keiner:\n  "
+        + "\n  ".join(fehlen)
+    )
+
+
+def test_die_verweise_der_regeln_fuehren_irgendwohin():
+    """Ein relativer Link in einer Regeldatei zeigt auf eine Datei, die es gibt.
+
+    Beim Umzug in die Karte sind die Pfade der Detaildateien eine Ebene tiefer
+    gerutscht; ein vergessenes ``../../`` fiele sonst niemandem auf.
+    """
+    dateien = sorted(_regeldateien()) + sorted(
+        p.relative_to(WURZEL) for p in (WURZEL / "docs" / "regeln").glob("*.md"))
+    tot = []
+    for rel in dateien:
+        for ziel in re.findall(r"\]\(([^)\s]+)\)", (WURZEL / rel).read_text()):
+            if re.match(r"(https?:|mailto:|#)", ziel):
+                continue
+            pfad = ziel.split("#", 1)[0]
+            if not (WURZEL / rel.parent / pfad).exists():
+                tot.append(f"{rel}: {ziel}")
+    assert not tot, "Tote Verweise in den Regeldateien:\n  " + "\n  ".join(tot)
 
 
 def _ci_schritte(datei: Path) -> set[str]:

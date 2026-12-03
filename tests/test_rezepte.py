@@ -62,10 +62,10 @@ def test_jeder_genannte_pfad_existiert(pfad: str):
 
 
 def test_die_landkarte_verweist_auf_die_regeln():
-    """Sie ersetzt die CLAUDE.md-Dateien nicht, sie führt zu ihnen."""
+    """Sie ersetzt die AGENTS.md-Dateien nicht, sie führt zu ihnen."""
     text = REZEPTE.read_text(encoding="utf-8")
-    assert "CLAUDE.md" in text
-    assert "gilt die `CLAUDE.md`" in text, (
+    assert "AGENTS.md" in text
+    assert "gilt die `AGENTS.md`" in text, (
         "Der Vorrang fehlt. Ohne ihn wird die Landkarte zur zweiten Wahrheit "
         "neben den Regeln — und veraltet dann unbemerkt.")
 

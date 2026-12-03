@@ -39,7 +39,7 @@ Backend-Prozess prüfen und beenden.
 
 Lokale Daten liegen unter `data/` und werden nicht eingecheckt. Eine frische
 Installation enthält keine Ratsdaten. Hinweise zu Beispieldaten und optionalen
-Zugangsdaten stehen unter [Lokale Entwicklung](CLAUDE.md#lokale-entwicklung).
+Zugangsdaten stehen unter [Lokal entwickeln](docs/regeln/entwicklung.md).
 KI-Antworten, E-Mail und Push benötigen die jeweiligen Dienstzugänge.
 
 ## Den richtigen Branch wählen
@@ -55,7 +55,7 @@ in deinen Commit auf.
 
 Ein gemergter PR nach `main` löst den produktiven Deploy aus. Pushes auf `dev`
 aktualisieren die Vorschau auf dev.ratslotse.de. Details stehen in den
-[Projektregeln](CLAUDE.md#deployment--branch-modell).
+[Projektregeln](docs/regeln/ausliefern.md).
 
 ## Änderungen prüfen
 
@@ -106,7 +106,7 @@ unnötige Werbesprache. Verwende Fachbegriffe dort, wo sie etwas erklären, und
 beschreibe Einschränkungen ebenso klar wie Funktionen. Halte dich im Code an
 die Konventionen des jeweiligen Moduls.
 
-Die [Projektregeln](CLAUDE.md) und die `CLAUDE.md` im betroffenen Unterverzeichnis
+Die [Projektregeln](AGENTS.md) und die `AGENTS.md` im betroffenen Unterverzeichnis
 enthalten die technischen Vorgaben. Die [Entwicklungsrezepte](REZEPTE.md)
 helfen, die relevanten Dateien zu finden.
 
