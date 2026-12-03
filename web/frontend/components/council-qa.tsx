@@ -70,6 +70,8 @@ import {
 } from "@/components/deep-recherche";
 import { nextTiming, type DeepTiming } from "@/lib/recherche-zeit";
 import { folgtDemEnde } from "@/lib/recherche-schritte";
+import { BerichtBausteine } from "@/components/bericht-bausteine";
+import { abschnitteAusBausteinen, sichtbareBausteine, type BerichtBaustein } from "@/lib/bausteine";
 // Antworttext und Belege-Bausteine teilen sich Gespräch und Teilen-Seite
 // (app/g) — sonst driften die beiden Ansichten auseinander.
 import {
@@ -170,6 +172,9 @@ type Turn = {
   deepChannels?: DeepChannel[];
   /** Das Nachfassen: was die Recherche gerade sucht und was dabei herauskam. */
   deepSchritte?: SuchwegEintrag[];
+  /** The report as blocks (Recherche Plus): drawn by `BerichtBausteine`, the
+   *  Markdown in `answer` stays the version for citations, sharing and reading aloud. */
+  bausteine?: BerichtBaustein[];
   /** Laufzeit und Restzeit-Schätzung des Servers für die Fortschrittskarte. */
   deepTiming?: DeepTiming;
   deepTeilberichtMoeglich?: boolean;
@@ -970,7 +975,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     sources?: { sources?: QaSource[]; press_releases?: PresseHinweis[]; debates?: DebattenHinweis[];
       planning_procedures?: Planung[]; attachments?: AnlagenHinweis[]; cited?: number[];
       documents_read?: number; period?: string; context?: string | null;
-      facets?: string[]; facets_done?: number } | null;
+      facets?: string[]; facets_done?: number; bausteine?: BerichtBaustein[] | null } | null;
     premium_model?: boolean;
   }): Turn => ({
     key: naechsterKey(),
@@ -986,6 +991,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     deepFacettenFertig: job.sources?.facets_done ?? 0,
     deepTeilberichtMoeglich: false,
     deepPremium: Boolean(job.premium_model),
+    bausteine: job.sources?.bausteine ?? undefined,
     documents_read: job.sources?.documents_read, period: job.sources?.period,
     planning_procedures: job.sources?.planning_procedures ?? [],
   });
@@ -1026,7 +1032,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
       // Frischer Aufbau ab Event 0: eventuell schon gezeigten Text
       // verwerfen, der Replay liefert gleich alles erneut — auch die Schritte
       // des Nachfassens, die sich sonst verdoppelten.
-      patchTurn(turnKey, { answer: "", deepSchritte: [] });
+      patchTurn(turnKey, { answer: "", deepSchritte: [], bausteine: undefined });
     }
 
     const verarbeite = (msg: { type: string; [k: string]: unknown }): boolean => {
@@ -1048,6 +1054,8 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
           deepChannels: (t.deepChannels ?? []).map((c) =>
             c.name === msg.name ? { ...c, hits: (msg.hits as number) ?? 0 } : c),
         }));
+      } else if (msg.type === "blocks") {
+        patchTurn(turnKey, { bausteine: (msg.blocks as BerichtBaustein[]) ?? [] });
       } else if (msg.type === "step") {
         patchTurn(turnKey, (t) => ({ deepSchritte: suchwegWeiter(t.deepSchritte ?? [], msg) }));
         // Der neueste Schritt ist die Auskunft, auf die man wartet — er darf
@@ -1501,6 +1509,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
         research?: boolean; context?: string | null; unclear?: boolean;
         answer_id?: string; deep_job_id?: string;
         documents_read?: number; period?: string; premium_model?: boolean;
+        bausteine?: BerichtBaustein[] | null;
         chart?: QaGrafik | null; timeline?: AkteZeitleisteDaten | null;
         key_facts?: KeyFacts | null;
         rules_of_procedure?: RulesOfProcedureCard | null } | null };
@@ -1531,6 +1540,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
         ...(t.sources?.research ? {
           research: true, deepStatus: "fertig" as const,
           deepPremium: Boolean(t.sources?.premium_model),
+          bausteine: t.sources?.bausteine ?? undefined,
           documents_read: t.sources?.documents_read, period: t.sources?.period,
         } : {}),
       })));
@@ -2322,9 +2332,13 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
   // Auch der Fehler-Torso zählt als „nicht abgeschlossen": Meta-Zeile und
   // Bausteine würden ihn sonst wie einen fertigen Bericht aussehen lassen.
   const beschaeftigt = loading || deepLaeuft || deepGescheitert;
+  const bausteine = useMemo(
+    () => (turn.research ? sichtbareBausteine(turn.bausteine) : []),
+    [turn.research, turn.bausteine]);
   const abschnitte = useMemo(
-    () => (turn.research ? berichtAbschnitte(turn.answer) : []),
-    [turn.research, turn.answer]);
+    () => (!turn.research ? [] : bausteine.length > 0
+      ? abschnitteAusBausteinen(bausteine) : berichtAbschnitte(turn.answer)),
+    [turn.research, turn.answer, bausteine]);
   // Die Rückfrage („deine Frage nennt keinen Gegenstand") ist hier
   // ausgenommen: Sie hat nichts gefunden, weil sie nichts gesucht hat. „Als
   // Thema anlegen" trüge sonst „Was hast du?" als Themennamen, und die
@@ -2470,7 +2484,14 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
           {(turn.steckbriefe?.length ?? 0) > 0 && (
             <SteckbriefBaustein steckbriefe={turn.steckbriefe ?? []} />
           )}
-          {/* div statt p: die Antwort darf Listen (ul) enthalten. */}
+          {bausteine.length > 0 ? (
+            // Recherche Plus: the report as blocks, same citations and anchors.
+            <BerichtBausteine bausteine={bausteine} idToNum={idToNum} onJump={(id) => setPeekId(id)}
+              anlBuchstaben={anlBuchstaben}
+              onAnlage={(nr) => jumpZuAnlage(turnIdx, nr, istLetzter)}
+              ankerPrefix={`qa-section-${turnIdx}`} />
+          ) : (
+          /* div statt p: die Antwort darf Listen (ul) enthalten. */
           <div className="whitespace-pre-wrap text-lese text-foreground">
             {/* 5a/I-01: Der Chip öffnet erst das Peek — nicht sofort wegspringen. */}
             <AntwortText text={turn.answer} idToNum={idToNum} onJump={(id) => setPeekId(id)}
@@ -2480,6 +2501,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
               berichtKoepfe={turn.research} />
             {((loading && step === "answer") || deepLaeuft) && <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-primary align-text-bottom" />}
           </div>
+          )}
 
           {peekId != null && (() => {
             const q = turn.sources.find((s) => s.id === peekId);

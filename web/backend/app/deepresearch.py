@@ -398,7 +398,9 @@ def _quellen_payload(m: dict, cited: list[int]) -> dict:
             # Worauf sich der Bericht bezieht (bei Anschlussfragen die
             # aufgelöste Fassung): Ein aus der DB wiederhergestellter Turn
             # soll denselben Schlüssel tragen wie der live gezeigte.
-            "context": m.get("context")}
+            "context": m.get("context"),
+            # The report as blocks (Recherche Plus) — a reopened report is drawn the same way.
+            "bausteine": m.get("bausteine")}
 
 
 def _notizen(result) -> dict | None:
@@ -749,6 +751,10 @@ def _bausteine_schreiben(job: DeepJob, ratslotse_db: str, m: dict,
         _emit(job, {"type": "step", "detail": "wie gewohnt"})
         return "", False
     _emit(job, {"type": "step", "detail": res.plan.get("form") or "eigene Form"})
+    # The blocks as data, for clients that draw them (web: components/
+    # bericht-bausteine.tsx); the Markdown below stays the version for all.
+    m["bausteine"] = res.blocks
+    _emit(job, {"type": "blocks", "blocks": res.blocks, "form": res.plan.get("form")})
     gezaehlt = _zaehlt_ab_jetzt(job, ratslotse_db, False)
     text = res.markdown
     for i in range(0, len(text), TOKEN_BUENDEL):
@@ -885,7 +891,8 @@ def _gespraech_anhaengen(ratslotse: Store, job: DeepJob, bericht: str,
              "attachments": m.get("anlagen_kompakt", []),
              "planning_procedures": m.get("planning_procedures", []),
              "documents_read": m.get("documents_read"), "period": m.get("period"),
-             "context": m.get("context"), "premium_model": job.premium},
+             "context": m.get("context"), "premium_model": job.premium,
+             "bausteine": m.get("bausteine")},
             ensure_ascii=False)
         if not ratslotse.qa_turn_speichern(conversation_id, job.user_id, job.question,
                                      bericht, quellen_json):

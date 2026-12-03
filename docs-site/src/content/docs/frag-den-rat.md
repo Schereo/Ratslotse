@@ -294,8 +294,14 @@ Form nach der Frage und füllt sie in **einem** Aufruf
 | `table` | Werte zum Vergleichen |
 | `section`, `next_steps`, `gap` | Fließtext, was ansteht, was die Unterlagen nicht hergeben |
 
-Jeder Baustein ist Daten mit einer Markdown-Fassung. App, Mail und
-gespeichertes Gespräch zeigen die Markdown-Fassung. Ein neuer Baustein ist
+Jeder Baustein ist Daten mit einer Markdown-Fassung. Die Web-App zeichnet die
+Bausteine als eigene Komponenten (`components/bericht-bausteine.tsx`): das
+Urteil als Badge, Kennzahlen als Kacheln, den Verlauf als Zeitstrahl, die
+Tagesordnung mit Ergebnis-Badges und die Positionen mit Parteipunkt und
+Haltung. Sie bekommt die Daten als Stromrahmen `blocks` und, für einen wieder
+geöffneten Bericht, unter `sources.bausteine`. Belegnummern und Sprungmarken
+stammen weiter aus der Markdown-Fassung, die auch die iOS-App, die Mail und
+die Teilen-Seite zeigen. Ein neuer Baustein ist
 ein Eintrag in `COMPONENTS`, und das Modell kann ihn sofort wählen. Die
 gewählte Form steht als Schritt in der Karte („Form des Berichts wählen“ →
 „Stand mit Vorgeschichte“). Kommt kein Bericht zustande, schreibt der alte

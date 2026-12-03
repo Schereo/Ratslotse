@@ -508,6 +508,17 @@ iOS-Schrift.
   und Als Nächstes mit Punkt wie im Verlauf (RG-03). Steht **unter** der
   Antwort, nicht darüber: Die Karte kommt erst mit dem Ende der Antwort, und
   darüber eingeschoben spränge der Text, den man gerade liest.
+- **Bericht aus Bausteinen** (Recherche Plus, `components/bericht-bausteine.tsx`,
+  seit 12/2026): Das Modell wählt die Form, die Komponenten folgen den Mustern
+  hier. Urteil als großes Badge in Semantik-Tints (Ja grün, Nein rot,
+  Teilweise amber, Noch offen neutral), auf dem Handy über dem Satz, ab `sm`
+  daneben. Kennzahlen als Kacheln wie die Eckdaten (Radius 10, `bg-muted/60`,
+  Bricolage 24). Verlauf als Zeitstrahl (RG-03), die jüngste Station gefüllt
+  mit Halo. Tagesordnung mit den Ergebnis-Badges der Beschlussseiten.
+  Positionen mit Parteipunkt, Name 700 und Haltungs-Chip in Semantik-Tints.
+  Zitate kursiv mit Primär-Linie, Urheber in Mono. Was die Unterlagen nicht
+  hergeben, steht gestrichelt und kursiv (§ 4). Jeder Beleg steht im Satz,
+  nie in einer eigenen Zeile.
 - **Parteien** (RG-09): Dot + Label 700 + Position 1–2 Sätze + Paraphrase kursiv
   „— Sprecher, Datum"; Badge „uneinheitlich" (Amber); Fußzeile „Paraphrasen,
   keine wörtlichen Zitate". Die Kopfzeile (Name · Haltung · Beiträge · „Dazu
