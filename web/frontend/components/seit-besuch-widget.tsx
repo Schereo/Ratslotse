@@ -2,7 +2,7 @@
 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { History, Check, CheckCheck, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
+import { History, CircleCheck, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { vertrag, type ApiAntwort } from "@/lib/vertrag";
@@ -10,6 +10,7 @@ import { sitzungHref } from "@/lib/routes";
 import { shortCommittee } from "@/lib/committees";
 import { Button, Skeleton, formatDate } from "@/components/ui";
 import { HeuteWidget, useWidgetDetail, type WidgetSize } from "@/components/heute-widget";
+import { cn } from "@/lib/utils";
 import styles from "./seit-besuch-widget.module.css";
 
 type Updates = ApiAntwort<"/today/updates">;
@@ -19,11 +20,11 @@ type Kind = Group["kind"];
 const labels: Record<Kind, string> = { protocol: "Protokolle & Ergebnisse", agenda: "Neue Tagesordnungen", agenda_change: "Tagesordnungen geändert" };
 const order: Kind[] = ["agenda", "agenda_change", "protocol"];
 
-/** Was „gesehen" werden soll: einzelne Einträge, eine Gremiengruppe — oder,
- *  ohne alles, der ganze Rückblick. Welche Einträge das sind, entscheidet der
- *  Server im Fenster des Rückblicks. */
-type Auswahl = { ids?: string[]; kind?: Kind; committee?: string };
-const GesehenContext = createContext<{ markieren: (auswahl: Auswahl) => void; beschaeftigt: boolean } | null>(null);
+/** What to mark as seen: single entries, a committee group, a whole kind —
+ *  or, with nothing set, the whole review. The server resolves it against the
+ *  review window. */
+type Selection = { ids?: string[]; kind?: Kind; committee?: string };
+const SeenContext = createContext<{ markSeen: (selection: Selection) => void; busy: boolean } | null>(null);
 
 function range(first: string, last: string) {
   return first === last ? formatDate(first) : `${formatDate(first)} – ${formatDate(last)}`;
@@ -43,36 +44,45 @@ export function SeitBesuchWidget({ size }: { size?: WidgetSize }) {
     enabled: !!user,
   });
   const data = query.data;
-  // Die Antwort IST der neue Rückblick. Aufgeklappte Gremien laden ihre Liste
-  // vorher neu, damit Zahl und Liste im selben Moment wechseln (die Mutation
-  // wartet auf onSuccess, die Knöpfe bleiben so lange gesperrt).
-  const uebernehmen = async (neu: Updates) => {
+  // The response IS the new review. Expanded committees reload their list
+  // first so count and list change in the same moment (the mutation waits for
+  // onSuccess, the buttons stay disabled until then).
+  const apply = async (next: Updates) => {
     await queryClient.invalidateQueries({ queryKey: ["today-update-group"] });
-    queryClient.setQueryData(queryKey, neu);
-    // Der Knopf mit dem Fokus ist mit seiner Zeile verschwunden.
+    queryClient.setQueryData(queryKey, next);
+    // The focused button disappeared together with its row.
     requestAnimationFrame(() => {
       if (document.activeElement === document.body) document.getElementById("seit-besuch-title")?.focus();
     });
   };
-  const gesehen = useMutation({
-    mutationFn: (auswahl: Auswahl) => vertrag.post("/today/updates/seen", { since: data!.since, until: data!.until, ...auswahl }),
-    onSuccess: uebernehmen,
+  const markSeen = useMutation({
+    mutationFn: (selection: Selection) => vertrag.post("/today/updates/seen", { since: data!.since, until: data!.until, ...selection }),
+    onSuccess: apply,
   });
-  const einblenden = useMutation({
+  const restore = useMutation({
     mutationFn: () => vertrag.del(`/today/updates/seen?since=${encodeURIComponent(data!.since)}&until=${encodeURIComponent(data!.until)}`),
-    onSuccess: uebernehmen,
+    onSuccess: apply,
   });
-  const beschaeftigt = gesehen.isPending || einblenden.isPending;
+  const busy = markSeen.isPending || restore.isPending;
+  // "Alles gesehen" lives in the footer, not the header: next to the long
+  // title it wrapped into a second header line on phones (Tim, 03.12.2026).
+  const footer = data && (data.total > 0 || data.hidden > 0) && <div className="flex flex-wrap items-center justify-between gap-x-4">
+    {data.total > 0 && <button type="button" onClick={() => markSeen.mutate({})} disabled={busy}
+      className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-primary transition-colors hover:bg-primary/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60">
+      <CircleCheck className="h-[18px] w-[18px]" aria-hidden />Alles gesehen
+    </button>}
+    {data.hidden > 0 && <button type="button" onClick={() => restore.mutate()} disabled={busy}
+      aria-label={data.hidden === 1 ? "1 gesehenen Eintrag wieder einblenden" : `${data.hidden} gesehene Einträge wieder einblenden`}
+      className="-mr-2 ml-auto inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60">
+      Wieder einblenden ({data.hidden})
+    </button>}
+  </div>;
   return (
     // Beim ersten Besuch NICHT „Neu bei Ratslotse": So heißt die Release-Karte
     // im Hinweis-Slot direkt darüber, und zwei gleiche Überschriften auf
     // einer Seite meinen zwei verschiedene Dinge (Review 07.10.2026).
     <HeuteWidget id="seit-besuch" title={data?.first_visit ? "Dein erster Rückblick" : "Seit deinem letzten Besuch"}
-      icon={History} size={size}
-      meta={data && data.total > 0 && <button type="button" onClick={() => gesehen.mutate({})} disabled={beschaeftigt}
-        className="-my-2.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 font-medium text-primary transition-colors hover:bg-primary/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60">
-        <CheckCheck className="h-4 w-4" aria-hidden />Alles gesehen
-      </button>}>
+      icon={History} size={size} footer={footer || undefined}>
       {query.isPending && <RueckblickSkelett />}
       {query.isError && <div role="alert">
         <p className="text-hinweis text-muted-foreground">Der Rückblick konnte nicht {data ? "aktualisiert" : "geladen"} werden.</p>
@@ -82,8 +92,8 @@ export function SeitBesuchWidget({ size }: { size?: WidgetSize }) {
         <p className="text-hinweis text-muted-foreground">
           {data.first_visit ? "Zum Einstieg: die letzten sieben Tage." : `Seit ${formatDate(data.since)} – auch außerhalb deiner Themen.`}
         </p>
-        <GesehenContext.Provider value={{ markieren: auswahl => gesehen.mutate(auswahl), beschaeftigt }}>
-          {data.total > 0 ? <div className="mt-2 divide-y divide-border">
+        <SeenContext.Provider value={{ markSeen: selection => markSeen.mutate(selection), busy }}>
+          {data.total > 0 ? <div className="@container/rueckblick mt-2 divide-y divide-border">
             {order.map(kind => {
               const groups = data.groups.filter(group => group.kind === kind);
               return groups.length > 0 && <UpdateSection key={`${data.until}-${kind}`} kind={kind} groups={groups} window={data} userId={user!.id} />;
@@ -92,12 +102,8 @@ export function SeitBesuchWidget({ size }: { size?: WidgetSize }) {
             <p className="text-quelle font-medium">Keine neuen relevanten Ratsunterlagen in diesem Zeitraum.</p>
             <p className="mt-1 text-hinweis text-muted-foreground">Hier erscheinen Tagesordnungen für Sitzungen ab heute und ergänzte Protokolle mit ihren Ergebnissen.</p>
           </div>}
-        </GesehenContext.Provider>
-        {data.hidden > 0 && <Button variant="ghost" onClick={() => einblenden.mutate()} disabled={beschaeftigt}
-          className="mt-1 min-h-11 h-auto whitespace-normal px-0 text-muted-foreground hover:bg-transparent hover:text-primary">
-          {data.hidden === 1 ? "1 gesehenen Eintrag" : `${data.hidden} gesehene Einträge`} wieder einblenden
-        </Button>}
-        {(gesehen.isError || einblenden.isError) && <p role="alert" className="mt-1 text-hinweis text-muted-foreground">Das hat nicht geklappt. Bitte versuch es noch einmal.</p>}
+        </SeenContext.Provider>
+        {(markSeen.isError || restore.isError) && <p role="alert" className="mt-1 text-hinweis text-muted-foreground">Das hat nicht geklappt. Bitte versuch es noch einmal.</p>}
       </div>}
     </HeuteWidget>
   );
@@ -145,7 +151,11 @@ function UpdateSection({ kind, groups, window, userId }: { kind: Kind; groups: G
         </span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground ${styles.chevron} ${expanded ? styles.expanded : ""}`} aria-hidden />
       </button>
-      <GesehenKnopf auswahl={{ kind }} label={`${labels[kind]}: alle als gesehen markieren`} />
+      {/* Only with room to spare: at very large text the big count, the chevron
+          and a 44 px button no longer fit next to the label (320 px, 200 %).
+          "Alles gesehen" and the rows below still cover it there. */}
+      <SeenButton selection={{ kind }} label={`${labels[kind]}: alle als gesehen markieren`}
+        className="hidden @[15rem]/rueckblick:flex" />
     </div>
     {!expanded && detail === "expanded" && <div className="grid grid-cols-2 gap-x-6 pb-2">
       {groups.slice(0, 2).map(group => <UpdateLink key={group.committee} item={group.latest} />)}
@@ -168,7 +178,7 @@ function UpdateSection({ kind, groups, window, userId }: { kind: Kind; groups: G
 function UpdateGroup({ group, window, userId }: { group: Group; window: Updates; userId: number }) {
   const [expanded, setExpanded] = useState(false);
   const id = useId();
-  if (group.count === 1) return <UpdateLink item={group.latest} markierbar />;
+  if (group.count === 1) return <UpdateLink item={group.latest} dismissible />;
   const art = group.kind === "protocol" ? "Protokolle" : "Sitzungen";
   return <div>
     <div className="flex items-center gap-1">
@@ -182,7 +192,7 @@ function UpdateGroup({ group, window, userId }: { group: Group; window: Updates;
         </span>
         <ChevronDown className={`h-4 w-4 shrink-0 ${styles.chevron} ${expanded ? styles.expanded : ""}`} aria-hidden />
       </button>
-      <GesehenKnopf auswahl={{ kind: group.kind, committee: group.committee }}
+      <SeenButton selection={{ kind: group.kind, committee: group.committee }}
         label={`${group.committee}: alle ${art} als gesehen markieren`} />
     </div>
     <div id={id} hidden={!expanded}>
@@ -217,7 +227,7 @@ function GroupEntries({ group, window, userId }: { group: Group; window: Updates
       <Button variant="ghost" className="min-h-11 h-auto whitespace-normal" disabled={query.isFetching}
         onClick={() => query.isFetchNextPageError ? query.fetchNextPage() : query.refetch()}>Erneut versuchen</Button>
     </div>}
-    <ul className="divide-y divide-border/60">{items.map(item => <li key={item.id}><UpdateLink item={item} id={`${id}-${item.id}`} inGroup markierbar /></li>)}</ul>
+    <ul className="divide-y divide-border/60">{items.map(item => <li key={item.id}><UpdateLink item={item} id={`${id}-${item.id}`} inGroup dismissible /></li>)}</ul>
     {query.hasNextPage && <Button variant="ghost" className="min-h-11 h-auto whitespace-normal" disabled={query.isFetching}
       onClick={() => { nextFocus.current = items.length; void query.fetchNextPage(); }}>
       {query.isFetchingNextPage ? "Wird geladen …" : `Weitere Sitzungen (${query.data!.pages[0].total - items.length})`}
@@ -226,20 +236,20 @@ function GroupEntries({ group, window, userId }: { group: Group; window: Updates
   </div>;
 }
 
-/** Ein Knopf, der Einträge aus dem Rückblick nimmt. Ein Häkchen neben dem
- *  Pfeil — kein Menü, keine Rückfrage: Was weg ist, holt „wieder einblenden"
- *  unter der Liste zurück. */
-function GesehenKnopf({ auswahl, label }: { auswahl: Auswahl; label: string }) {
-  const gesehen = useContext(GesehenContext);
-  if (!gesehen) return null;
-  return <button type="button" onClick={() => gesehen.markieren(auswahl)} disabled={gesehen.beschaeftigt}
+/** Takes entries out of the review. A ringed check, so it never reads as one
+ *  more chevron next to the row's own arrow (Tim, 03.12.2026). No menu, no
+ *  confirmation: "Wieder einblenden" in the footer brings everything back. */
+function SeenButton({ selection, label, className }: { selection: Selection; label: string; className?: string }) {
+  const seen = useContext(SeenContext);
+  if (!seen) return null;
+  return <button type="button" onClick={() => seen.markSeen(selection)} disabled={seen.busy}
     aria-label={label} title="Als gesehen markieren"
-    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-primary/[0.06] hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60">
-    <Check className="h-4 w-4" aria-hidden />
+    className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-primary/[0.06] hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60", className)}>
+    <CircleCheck className="h-5 w-5" strokeWidth={1.75} aria-hidden />
   </button>;
 }
 
-function UpdateLink({ item, inGroup = false, id, markierbar = false }: { item: Update; inGroup?: boolean; id?: string; markierbar?: boolean }) {
+function UpdateLink({ item, inGroup = false, id, dismissible = false }: { item: Update; inGroup?: boolean; id?: string; dismissible?: boolean }) {
   const link = <Link id={id} href={sitzungHref(item.ksinr)}
     aria-label={`${item.committee}. Sitzung vom ${formatDate(item.session_date)}${item.decision_count ? `. ${item.decision_count} Ergebnisse` : ""}. Bei Ratslotse ergänzt am ${formatDate(item.arrived)}.`}
     className={`group flex min-w-0 flex-1 items-center gap-3 rounded-lg py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
@@ -252,10 +262,10 @@ function UpdateLink({ item, inGroup = false, id, markierbar = false }: { item: U
     </span>
     <ChevronRight className={`h-4 w-4 shrink-0 text-muted-foreground ${styles.arrow}`} aria-hidden />
   </Link>;
-  if (!markierbar) return link;
+  if (!dismissible) return link;
   return <div className="flex items-center gap-1">
     {link}
-    <GesehenKnopf auswahl={{ ids: [item.id] }}
+    <SeenButton selection={{ ids: [item.id] }}
       label={`${item.committee}, Sitzung vom ${formatDate(item.session_date)} als gesehen markieren`} />
   </div>;
 }

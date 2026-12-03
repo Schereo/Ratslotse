@@ -12,6 +12,12 @@ struct TodayUpdatesWidget: View {
     @State private var failed = false
     @State private var loading = false
     @State private var requestID = UUID()
+    /// Bumped after every mark/restore so expanded committees reload their list.
+    @State private var revision = 0
+    /// Marked in this window — hidden at once, before the reload arrives.
+    @State private var dismissed: Set<String> = []
+    @State private var busy = false
+    @State private var seenFailed = false
 
     var body: some View {
         // Beim ersten Besuch NICHT „Neu bei Ratslotse": So heißt die
@@ -39,16 +45,23 @@ struct TodayUpdatesWidget: View {
                             let kinds = ["agenda", "agenda_change", "protocol"].filter { kind in state.groups.contains { $0.kind == kind } }
                             ForEach(kinds, id: \.self) { kind in
                                 if kind != kinds.first { Divider().overlay(RatsColor.separator) }
-                                TodayUpdateSection(model: model, window: state, kind: kind, groups: state.groups.filter { $0.kind == kind })
+                                TodayUpdateSection(model: model, window: state, kind: kind, groups: state.groups.filter { $0.kind == kind }, seen: seenAction)
                                     .id("\(state.until)-\(kind)")
                             }
                         }
+                    } else if (state.hidden ?? 0) > 0 {
+                        Text("Alles gesehen.").font(RatsFont.sourceTitle(weight: .semibold))
                     } else {
                         Text("Keine neuen relevanten Ratsunterlagen in diesem Zeitraum.")
                             .font(RatsFont.sourceTitle(weight: .semibold))
                         Text("Hier erscheinen Tagesordnungen für Sitzungen ab heute und ergänzte Protokolle mit ihren Ergebnissen.")
                             .font(RatsFont.notice()).foregroundStyle(RatsColor.secondary)
                     }
+                    if seenFailed {
+                        Text("Das hat nicht geklappt. Bitte versuch es noch einmal.")
+                            .font(RatsFont.notice()).foregroundStyle(RatsColor.secondary)
+                    }
+                    footer(state)
                 }
             }
         }
@@ -56,6 +69,79 @@ struct TodayUpdatesWidget: View {
             guard scenePhase == .active else { return }
             await load()
         }
+    }
+
+    /// `nil` while the server does not know the feature yet (`hidden` missing,
+    /// e.g. production before the release) — then there are no check buttons.
+    private var seenAction: SeenAction? {
+        guard state?.hidden != nil else { return nil }
+        return SeenAction(busy: busy, revision: revision, dismissed: dismissed) { selection in
+            Task { await markSeen(selection) }
+        }
+    }
+
+    /// "Alles gesehen" sits at the bottom, not in the header: next to the long
+    /// title it would wrap into a second line (Tim, 03.12.2026).
+    @ViewBuilder private func footer(_ state: TodayUpdates) -> some View {
+        if let hidden = state.hidden, state.total > 0 || hidden > 0 {
+            Divider().overlay(RatsColor.separator)
+            HStack(spacing: 12) {
+                if state.total > 0 {
+                    Button { Task { await markSeen(SeenSelection()) } } label: {
+                        HStack(spacing: 8) {
+                            RatsIcon(.circleCheck, size: 18)
+                            Text("Alles gesehen").font(RatsFont.notice(weight: .semibold))
+                        }.foregroundStyle(RatsColor.primary).frame(minHeight: 44).contentShape(Rectangle())
+                    }.buttonStyle(.plain).disabled(busy)
+                }
+                Spacer(minLength: 0)
+                if hidden > 0 {
+                    Button { Task { await restore() } } label: {
+                        Text("Wieder einblenden (\(hidden))").font(RatsFont.notice())
+                            .foregroundStyle(RatsColor.secondary).frame(minHeight: 44).contentShape(Rectangle())
+                    }.buttonStyle(.plain).disabled(busy)
+                        .accessibilityLabel(hidden == 1 ? "1 gesehenen Eintrag wieder einblenden" : "\(hidden) gesehene Einträge wieder einblenden")
+                }
+            }
+        }
+    }
+
+    private func markSeen(_ selection: SeenSelection) async {
+        guard let state, !busy else { return }
+        busy = true
+        seenFailed = false
+        dismissed.formUnion(selection.ids ?? [])
+        do {
+            let request = SeenRequest(since: state.since, until: state.until, selection: selection)
+            let result: TodayUpdates = try await model.api.send("/api/today/updates/seen", body: request, as: TodayUpdates.self)
+            apply(result)
+            AccessibilityNotification.Announcement("Als gesehen markiert.").post()
+        } catch {
+            dismissed.subtract(selection.ids ?? [])
+            seenFailed = true
+        }
+        busy = false
+    }
+
+    private func restore() async {
+        guard let state, !busy else { return }
+        busy = true
+        seenFailed = false
+        do {
+            let result: TodayUpdates = try await model.api.sendWithoutBody("/api/today/updates/seen", method: .delete, query: [
+                .init(name: "since", value: state.since), .init(name: "until", value: state.until),
+            ], as: TodayUpdates.self)
+            dismissed = []
+            apply(result)
+        } catch {
+            seenFailed = true
+        }
+        busy = false
+    }
+
+    private func apply(_ result: TodayUpdates) {
+        state = result
+        revision += 1
     }
 
     private func load() async {
@@ -67,6 +153,7 @@ struct TodayUpdatesWidget: View {
             try await model.api.sendVoid("/api/today/visit")
             let result: TodayUpdates = try await model.api.get("/api/today/updates")
             guard !Task.isCancelled, requestID == request else { return }
+            if result.since != state?.since || result.until != state?.until { dismissed = [] }
             state = result
         } catch {
             guard !Task.isCancelled, requestID == request else { return }
@@ -81,6 +168,7 @@ private struct TodayUpdateSection: View {
     let window: TodayUpdates
     let kind: String
     let groups: [TodayUpdateGroup]
+    let seen: SeenAction?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var expanded = false
     @State private var visible = 4
@@ -108,11 +196,12 @@ private struct TodayUpdateSection: View {
                         .foregroundStyle(RatsColor.secondary).accessibilityHidden(true)
                 }.padding(.vertical, 16).contentShape(Rectangle())
             }.buttonStyle(UpdateButtonStyle()).accessibilityValue(expanded ? "Geöffnet" : "Geschlossen")
+                .seenButton(seen, SeenSelection(kind: kind), label: "\(title): alle als gesehen markieren")
             if expanded {
                 VStack(spacing: 0) {
                     ForEach(Array(groups.prefix(visible).enumerated()), id: \.element.committee) { index, group in
                         if index > 0 { Divider().overlay(RatsColor.separator) }
-                        TodayUpdateGroupRow(model: model, window: window, group: group)
+                        TodayUpdateGroupRow(model: model, window: window, group: group, seen: seen)
                     }
                     if visible < groups.count {
                         Button("Weitere Gremien (\(groups.count - visible))") { visible += 4 }
@@ -128,12 +217,14 @@ private struct TodayUpdateGroupRow: View {
     let model: AppModel
     let window: TodayUpdates
     let group: TodayUpdateGroup
+    let seen: SeenAction?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var expanded = false
+    private var noun: String { group.kind == "protocol" ? "Protokolle" : "Sitzungen" }
 
     var body: some View {
         if group.count == 1 {
-            TodayUpdateLink(model: model, item: group.latest)
+            TodayUpdateLink(model: model, item: group.latest, seen: seen)
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 Button { expanded.toggle() } label: {
@@ -147,9 +238,11 @@ private struct TodayUpdateGroupRow: View {
                             .foregroundStyle(RatsColor.secondary).accessibilityHidden(true)
                     }.padding(.vertical, 12).contentShape(Rectangle())
                 }.buttonStyle(UpdateButtonStyle()).accessibilityValue(expanded ? "Geöffnet" : "Geschlossen")
-                    .accessibilityLabel("\(group.committee), \(group.count) \(group.kind == "protocol" ? "Protokolle" : "Sitzungen"), \(dateRange(group.firstSessionDate, group.lastSessionDate))")
+                    .accessibilityLabel("\(group.committee), \(group.count) \(noun), \(dateRange(group.firstSessionDate, group.lastSessionDate))")
+                    .seenButton(seen, SeenSelection(kind: group.kind, committee: group.committee),
+                                label: "\(group.committee): alle \(noun) als gesehen markieren")
                 if expanded {
-                    TodayGroupEntries(model: model, window: window, group: group)
+                    TodayGroupEntries(model: model, window: window, group: group, seen: seen)
                         .padding(.leading, 12).transition(reduceMotion ? .identity : .opacity)
                 }
             }.animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: expanded)
@@ -161,6 +254,7 @@ private struct TodayGroupEntries: View {
     let model: AppModel
     let window: TodayUpdates
     let group: TodayUpdateGroup
+    let seen: SeenAction?
     @State private var items: [TodayUpdate] = []
     @State private var total = 0
     @State private var loading = true
@@ -176,30 +270,36 @@ private struct TodayGroupEntries: View {
                 Text("Die Sitzungen konnten nicht geladen werden.").font(RatsFont.notice()).foregroundStyle(RatsColor.secondary)
                 Button("Erneut versuchen") { Task { await load() } }.frame(minHeight: 44).disabled(loading)
             }
-            ForEach(items) { item in
-                TodayUpdateLink(model: model, item: item, inGroup: true)
+            let shown = items.filter { !(seen?.dismissed.contains($0.id) ?? false) }
+            ForEach(shown) { item in
+                TodayUpdateLink(model: model, item: item, inGroup: true, seen: seen)
                     .accessibilityFocused($focusedUpdate, equals: item.id)
-                if item.id != items.last?.id { Divider().overlay(RatsColor.separator) }
+                if item.id != shown.last?.id { Divider().overlay(RatsColor.separator) }
             }
             if items.count < total {
                 Button(loading ? "Wird geladen …" : "Weitere Sitzungen (\(total - items.count))") { Task { await load() } }
                     .font(RatsFont.notice(weight: .semibold)).frame(minHeight: 44).disabled(loading)
             }
-        }.task { await load() }
+        }
+        .task { await load() }
+        // After a mark/restore: the same entries again from the top, without
+        // what was taken out — in one swap, no spinner.
+        .onChange(of: seen?.revision) { Task { await load(reset: true) } }
     }
 
-    private func load() async {
+    private func load(reset: Bool = false) async {
         loading = true
         failed = false
         do {
             let result: TodayUpdates = try await model.api.get("/api/today/updates", query: [
                 .init(name: "since", value: window.since), .init(name: "until", value: window.until),
                 .init(name: "kind", value: group.kind), .init(name: "committee", value: group.committee),
-                .init(name: "offset", value: "\(items.count)"), .init(name: "limit", value: "3"),
+                .init(name: "offset", value: "\(reset ? 0 : items.count)"),
+                .init(name: "limit", value: "\(reset ? min(max(items.count, 3), 50) : 3)"),
             ])
             guard !Task.isCancelled else { return }
-            let firstNew = items.isEmpty ? nil : result.items.first?.id
-            items += result.items
+            let firstNew = items.isEmpty || reset ? nil : result.items.first?.id
+            items = reset ? result.items : items + result.items
             total = result.total
             if let firstNew { focusedUpdate = firstNew }
         } catch {
@@ -214,6 +314,7 @@ private struct TodayUpdateLink: View {
     let model: AppModel
     let item: TodayUpdate
     var inGroup = false
+    var seen: SeenAction?
     var body: some View {
         Button { model.navigation.append(.sessions(ksinr: item.ksinr, tops: [])) } label: {
             HStack(spacing: 12) {
@@ -229,6 +330,58 @@ private struct TodayUpdateLink: View {
         }.buttonStyle(UpdateButtonStyle())
             .accessibilityLabel("\(item.committee). Sitzung vom \(dateLabel(item.sessionDate)). \(item.decisionCount > 0 ? "\(item.decisionCount) Ergebnisse. " : "")Bei Ratslotse ergänzt am \(dateLabel(item.arrived)).")
             .accessibilityHint("Öffnet die Sitzung mit ihren Unterlagen.")
+            .seenButton(seen, SeenSelection(ids: [item.id]),
+                        label: "\(item.committee), Sitzung vom \(dateLabel(item.sessionDate)) als gesehen markieren")
+    }
+}
+
+/// What a check button takes out of the review — single entries, a committee
+/// group, a whole kind or (all empty) everything. The server resolves it
+/// against the window.
+private struct SeenSelection: Sendable {
+    var ids: [String]?
+    var kind: String?
+    var committee: String?
+}
+
+private struct SeenRequest: Encodable, Sendable {
+    let since: String
+    let until: String
+    let ids: [String]?
+    let kind: String?
+    let committee: String?
+    init(since: String, until: String, selection: SeenSelection) {
+        self.since = since
+        self.until = until
+        ids = selection.ids
+        kind = selection.kind
+        committee = selection.committee
+    }
+}
+
+/// Handed down to every row that can be checked off.
+private struct SeenAction {
+    let busy: Bool
+    let revision: Int
+    let dismissed: Set<String>
+    let mark: (SeenSelection) -> Void
+}
+
+private extension View {
+    /// The row, plus a ringed check on its right. A ring, not a bare check, so
+    /// it never reads as a second chevron next to the row's own (Tim, 03.12.2026).
+    @ViewBuilder func seenButton(_ seen: SeenAction?, _ selection: SeenSelection, label: String) -> some View {
+        if let seen {
+            HStack(spacing: 4) {
+                self
+                Button { seen.mark(selection) } label: {
+                    RatsIcon(.circleCheck, size: 20).foregroundStyle(RatsColor.secondary)
+                        .frame(width: 44, height: 44).contentShape(Circle())
+                }.buttonStyle(.plain).disabled(seen.busy).accessibilityLabel(label)
+            }
+        } else {
+            self
+        }
     }
 }
 
@@ -252,11 +405,14 @@ private struct TodayUpdates: Decodable, Sendable {
     let until: String
     let firstVisit: Bool
     let total: Int
+    /// Checked off in this window. Optional: production only knows it after
+    /// the release, and without it there are no check buttons.
+    let hidden: Int?
     let counts: [String: Int]
     let items: [TodayUpdate]
     let groups: [TodayUpdateGroup]
     enum CodingKeys: String, CodingKey {
-        case since, until, total, counts, items, groups
+        case since, until, total, hidden, counts, items, groups
         case firstVisit = "first_visit"
     }
 }
