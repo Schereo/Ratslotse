@@ -278,6 +278,43 @@ ausfällt. Varianten mit `&zeig=`, `&suche=` oder Tracking-Parametern zählen so
 nicht als eigene Seiten; die Sitzung aus der Liste (`/council?ksinr=…`) zeigt
 auf `/council/sitzung?ksinr=…`.
 
+**Inhalt vom Server.** Beschluss, Sitzung, Tagesordnungspunkt und Thema kommen
+fertig im ersten HTML: Titel, Gremium, Datum, Ergebnis, Kurzfassung und
+amtlicher Wortlaut, Tagesordnung, Vorlagennummer, Link ins Ratsinfo — dieselbe
+Ansicht wie im Browser, kein Extra-Text für Crawler. Drei Teile greifen
+ineinander:
+
+- **Die Seite holt ihre Daten selbst** (`web/frontend/lib/page-data.ts`):
+  dieselben öffentlichen Endpunkte, ohne Cookie, mit React `cache` (Metadaten
+  und Seite fragen einmal) und Next' Daten-Cache (Beschluss und Thema
+  zehn Minuten, Sitzung und Punkt eine Minute). Ein Crawler, der alle
+  Beschlüsse abläuft, kostet je Beschluss eine Backend-Abfrage pro Fenster.
+  Gäste bekommen die Antwort als Startwert (`useFetch(…, { initial })`), der
+  Browser fragt nicht nach. Die Namen in Anwesenheitslisten werden vorher
+  geleert — die Seiten zeigen nur Zahlen je Fraktion, die Antwort reist aber
+  im HTML mit. Die Schalter (`/api/app-config`) kommen mit, damit der Server
+  dasselbe rendert wie der Browser. Ein unbekannter Datensatz ist ein echter
+  404. Mit Sitzungs-Cookie bleibt alles wie vorher: kein Abruf auf dem
+  Server, der Browser holt selbst — nur seine Antwort trägt `follow`.
+- **Die Seite rahmt sich selbst**, solange niemand angemeldet ist
+  (`components/page-frame.tsx`). Das App-Layout erfährt erst im Browser, wer
+  da ist; das Sitzungs-Cookie im Layout zu lesen hätte jede Seite der App
+  dynamisch gemacht (`/dashboard`, `/fragen` … sind vorgerendert). Die vier
+  Seiten sind ohnehin dynamisch: Ohne Cookie zeichnen sie die Gast-Hülle samt
+  Inhalt, mit Cookie das Gerüst wie bisher.
+- **Gäste bekommen das Dokument in einem Stück** (`web/frontend/lib/full-page.ts`,
+  `proxy.ts`). Ein `loading.tsx` ist eine Suspense-Grenze, und React streamt
+  eine Grenze über 12,8 KB als Platzhalter plus `<div hidden>`, auch wenn der
+  Inhalt längst fertig ist. Ein Crawler ohne JavaScript sah dann das Gerüst;
+  Extraktoren wie Readability verwerfen `hidden`. Ein ganzer Seitenaufruf ohne
+  Sitzungs-Cookie geht deshalb an dasselbe Seitenmodul unter `/full-page/…`,
+  ohne Ladegrenze darüber. Entschieden wird am Cookie, nicht am User-Agent;
+  Navigation in der App und Angemeldete behalten `loading.tsx`.
+
+Dazu schlankes JSON-LD (`lib/structured-data.ts`): die Sitzung als `Event`,
+Beschluss und Punkt als `WebPage` mit `recordedAt` (der Sitzung) und
+`isBasedOn` (dem Ratsinfo), das Thema als `CollectionPage`.
+
 **`/llms.txt`** beschreibt in wenigen Zeilen, was Ratslotse ist, welche
 Adressmuster es gibt und wie Agenten über den [MCP-Server](/docs/mcp/) an die
 Daten kommen (`web/frontend/app/llms.txt/route.ts`). Zeilen zu Seiten hinter

@@ -163,3 +163,29 @@ test.describe("Kein Bildoptimierer", () => {
     expect(icon.status()).toBe(200);
   });
 });
+
+test.describe("Für Suchmaschinen", () => {
+  test("die Sitemap steht, und ein Beschluss daraus kommt fertig im HTML", async ({ request }) => {
+    // Gegen die LEERE Ratsdatenbank (CI) bleibt der Index gültig, nur ohne
+    // Jahrgänge. Mit Daten: der erste Beschluss des ersten Jahres, so wie ein
+    // Crawler ohne Konto und ohne JavaScript ihn liest. Ein `<template
+    // id="B:…">` hieße, React hat den Inhalt als versteckten Block gestreamt
+    // — für Readability & Co. ist die Seite dann leer (lib/full-page.ts).
+    const index = await request.get("/sitemap.xml");
+    expect(index.status()).toBe(200);
+    const xml = await index.text();
+    expect(xml).toContain("<sitemapindex");
+    expect(xml).toContain("/sitemaps/pages.xml");
+    const jahr = /\/sitemaps\/(council-\d{4}\.xml)/.exec(xml)?.[1];
+    if (!jahr) return;
+    const datei = await (await request.get(`/sitemaps/${jahr}`)).text();
+    const id = /\/council\/decision\?id=(\d+)/.exec(datei)?.[1];
+    if (!id) return;
+    const seite = await request.get(`/council/decision?id=${id}`);
+    expect(seite.status()).toBe(200);
+    const html = await seite.text();
+    expect(html).not.toContain('<template id="B:');
+    expect(html).toMatch(/<h1[^>]*>[^<]{3,}/);
+    expect(html).toContain('"@type":"WebPage"');
+  });
+});
