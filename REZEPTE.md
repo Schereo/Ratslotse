@@ -1,10 +1,10 @@
 # Rezepte: welche Aufgabe fasst welche Dateien an
 
-Die [`CLAUDE.md`](CLAUDE.md) sagt, **welche Regeln** gelten. Diese Datei sagt,
+Die [`AGENTS.md`](AGENTS.md) sagt, **welche Regeln** gelten. Diese Datei sagt,
 **wo man anfängt** — für die Aufgaben, die hier immer wieder vorkommen.
 
 Sie ersetzt keine der Schicht-Dateien; sie führt zu ihnen. Wenn ein Rezept und
-eine `CLAUDE.md` sich widersprechen, gilt die `CLAUDE.md`.
+eine `AGENTS.md` sich widersprechen, gilt die `AGENTS.md`.
 
 **Vor jedem Push:** `python scripts/pruefe.py` — und nach einer NEUEN Datei
 einmal die volle Suite, nicht nur `--schnell`. Der pre-push-Hook fährt nur die
@@ -38,7 +38,8 @@ schnellen Prüfungen, und `tests` steckt bewusst nicht darin.
 2. **Vor der ersten Zeile** [`web/frontend/DESIGNSPRACHE.md`](web/frontend/DESIGNSPRACHE.md)
    lesen. Abweichungen dort nachziehen, nicht danebenlegen.
 3. Antworttypen aus `web/frontend/lib/vertrag.ts`, nicht abtippen.
-4. Reine Logik gehört nach `web/frontend/lib/` und bekommt dort einen `*.test.ts` daneben.
+4. Reine Logik gehört nach `web/frontend/lib/`. Einen `*.test.ts` daneben bekommt sie nur,
+   wo ein Rückfall teuer wäre (Zahlen, Fristen, Parser — s. [`tests/AGENTS.md`](tests/AGENTS.md)).
 5. Soll die Seite noch nicht für alle sichtbar sein: Recht (`web/frontend/lib/rechte.ts`) für
    „wer darf", Feature-Schalter (`web/frontend/lib/features.ts`) für „schon so weit?".
 
@@ -150,7 +151,7 @@ nicht gibt.
 ## Einen Release fahren
 
 Der einzige Ablauf, der von Hand geht und **nicht** gesquasht wird. Er steht
-vollständig in [`CLAUDE.md`](CLAUDE.md) unter „Deployment & Branch-Modell".
+vollständig in [`docs/rules/deployment-and-releases.md`](docs/rules/deployment-and-releases.md).
 Die Dinge, die man dabei vergisst:
 
 1. `python3 scripts/ios_vertrag.py --ausgeliefert` — bricht die App im Store?
@@ -173,7 +174,7 @@ Die Dinge, die man dabei vergisst:
    crontab-Zeile, meldet `check_herzschlag` den Job am nächsten Morgen.
 5. **Der Rückmerge nach `dev` läuft von selbst** (`sync-main-to-dev.yml`).
    Nur wenn er rot wird (Konflikt), von Hand nachziehen — der Befehl steht in
-   [`CLAUDE.md`](CLAUDE.md).
+   [`docs/rules/deployment-and-releases.md`](docs/rules/deployment-and-releases.md).
 6. **Nur bei einer Major-Version (x.0.0): die Karte „Neu bei Ratslotse"** — ein
    `Release(…)` in [`kern/releases.py`](kern/releases.py), in denselben Commit
    wie der Versionsschnitt (Tims Entscheidung 21.09.2026; bis dahin galt sie

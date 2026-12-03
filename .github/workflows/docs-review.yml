@@ -53,7 +53,10 @@ jobs:
             Basis-Branch) darauf, ob sie Dokumentation veralten lassen.
 
             Relevante Doku:
-            - Markdown im Repo-Root: README.md, CLAUDE.md, REZEPTE.md, scripts/README.md
+            - Markdown im Repo-Root: README.md, AGENTS.md (die Karte der Projektregeln;
+              CLAUDE.md ist ein Symlink darauf), REZEPTE.md, scripts/README.md
+            - Die Einzelheiten zu den Projektregeln unter docs/rules/ und die
+              AGENTS.md der berührten Verzeichnisse
             - Die Starlight-Doku unter docs-site/src/content/docs/ — ALLE Seiten
               dort (lies das Verzeichnis, die Liste wächst) samt den ADRs unter adr/.
               Welche Seite ein Feature erklärt, steht je Feature-Schalter in
