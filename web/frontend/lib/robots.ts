@@ -31,9 +31,12 @@ import { SITE } from "./sitemap";
 
 /** Crawlers that collect training data. `Google-Extended` and
  *  `Applebot-Extended` are not crawlers but switches: they keep Googlebot's
- *  and Applebot's pages out of training without touching search. */
+ *  and Applebot's pages out of training without touching search. The second
+ *  line came on 03.12.2026 (Tim: "alle Training-Crawler sperren"); whether
+ *  they listen shows in the crawler counter (`kern/traffic.py`). */
 export const TRAINING_CRAWLERS = [
   "GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended", "meta-externalagent",
+  "Bytespider", "Amazonbot", "anthropic-ai", "cohere-training-data-crawler", "Diffbot", "AI2Bot", "PanguBot",
 ];
 
 /** Council pages crawlers may read (all four render server-side). */

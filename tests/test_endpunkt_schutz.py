@@ -88,6 +88,13 @@ OEFFENTLICH = {
     # Konto auflösen — der Anmeldestatus kommt als Ja/Nein vom Client.
     ("post", "/api/page-views"),
 
+    # Crawler-Abrufe, gemeldet vom Next-Proxy (lib/bot-counter.ts). Der
+    # Aufrufer ist der Frontend-Server nebenan, kein Konto. Geschützt ist der
+    # Endpunkt trotzdem: Er nimmt nur Aufrufe vom eigenen Rechner OHNE
+    # `X-Forwarded-For` an (`_from_this_host`), alles über den Reverse-Proxy
+    # bekommt 403 — `tests/test_herkunft_crawler.py` hält das fest.
+    ("post", "/api/page-views/bots"),
+
     # Öffentliche Ratsinhalte: Beschluss-, Personen- und Ortsseiten sind ohne
     # Konto lesbar, weil die Arbeit des Rats öffentlich ist. Die Sitzung
     # hängt daran (die Beschluss-Seite zieht Gremium und Datum nach).

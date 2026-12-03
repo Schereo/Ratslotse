@@ -1277,6 +1277,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/stats/traffic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stats Traffic
+         * @description Where visits come from and which crawlers read the site.
+         *
+         *     Two halves of the question whether search engines and AI services find
+         *     Ratslotse: the people they send (by source) and their own requests (by
+         *     crawler). Categories only — see ``kern/traffic.py``.
+         */
+        get: operations["stats_traffic_api_admin_stats_traffic_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/users": {
         parameters: {
             query?: never;
@@ -5792,6 +5816,36 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/page-views/bots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bot Hits
+         * @description Crawler requests, reported by the Next.js proxy once a minute.
+         *
+         *     Crawlers run no JavaScript, so the browser-side counter above never sees
+         *     them. The proxy forwards bot-like user agents with the path and a count;
+         *     here they become a category and a page kind (``kern/traffic.py``), and the
+         *     user agent is dropped. A user agent that matches no category is not
+         *     counted at all.
+         *
+         *     **Only from this host.** Everyone else gets 403 — otherwise anyone could
+         *     write crawler numbers. There is no account and no token: the caller is
+         *     the frontend server next door.
+         */
+        post: operations["bot_hits_api_page_views_bots_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/push/register": {
         parameters: {
             query?: never;
@@ -8146,6 +8200,41 @@ export interface components {
             /** Stale After Days */
             stale_after_days: number;
         };
+        /** AdminBot */
+        AdminBot: {
+            /** Bot */
+            bot: string;
+            /** Group */
+            group: string;
+            /** Group Label */
+            group_label: string;
+            /** Label */
+            label: string;
+            /** Last Day */
+            last_day: string;
+            /** N */
+            n: number;
+            /** Pages */
+            pages: components["schemas"]["AdminBotSeite"][];
+        };
+        /** AdminBotSeite */
+        AdminBotSeite: {
+            /** Label */
+            label: string;
+            /** N */
+            n: number;
+            /** Page */
+            page: string;
+        };
+        /** AdminBotTag */
+        AdminBotTag: {
+            /** Ai */
+            ai: number;
+            /** Day */
+            day: string;
+            /** N */
+            n: number;
+        };
         /** AdminClientShare */
         AdminClientShare: {
             /** Client */
@@ -8438,6 +8527,34 @@ export interface components {
             wau: number[];
             /** Wau Days */
             wau_days: string[];
+        };
+        /**
+         * AdminHerkunft
+         * @description Where visits come from and which crawlers read the site — categories
+         *     only (``kern/traffic.py``); no host, no user agent, no account.
+         */
+        AdminHerkunft: {
+            /** Bot Requests */
+            bot_requests: number;
+            /** Bot Series */
+            bot_series: components["schemas"]["AdminBotTag"][];
+            /** Bots */
+            bots: components["schemas"]["AdminBot"][];
+            /** Days */
+            days: number;
+            /** Sources */
+            sources: components["schemas"]["AdminHerkunftQuelle"][];
+            /** Visits */
+            visits: number;
+        };
+        /** AdminHerkunftQuelle */
+        AdminHerkunftQuelle: {
+            /** Label */
+            label: string;
+            /** N */
+            n: number;
+            /** Source */
+            source: string;
         };
         /**
          * AdminJob
@@ -10444,6 +10561,26 @@ export interface components {
         BookmarkNotificationIn: {
             /** Notify Result */
             notify_result: boolean;
+        };
+        /**
+         * BotHitIn
+         * @description Crawler requests the Next.js proxy saw, summed per user agent and path.
+         */
+        BotHitIn: {
+            /** N */
+            n: number;
+            /** Path */
+            path: string;
+            /** Ua */
+            ua: string;
+        };
+        /**
+         * BotHitsIn
+         * @description A batch from the Next.js proxy (``web/frontend/lib/bot-counter.ts``).
+         */
+        BotHitsIn: {
+            /** Hits */
+            hits?: components["schemas"]["BotHitIn"][];
         };
         /** BriefingBreak */
         BriefingBreak: {
@@ -17856,11 +17993,15 @@ export interface components {
              * @default false
              */
             logged_in: boolean;
+            /** Ref Host */
+            ref_host?: string | null;
             /**
              * Route
              * @default /
              */
             route: string;
+            /** Utm */
+            utm?: string | null;
             /** Von */
             von?: string | null;
         };
@@ -26344,6 +26485,37 @@ export interface operations {
             };
         };
     };
+    stats_traffic_api_admin_stats_traffic_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHerkunft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_users_api_admin_users_get: {
         parameters: {
             query?: never;
@@ -31644,6 +31816,46 @@ export interface operations {
             };
         };
     };
+    bot_hits_api_page_views_bots_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BotHitsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Not from this host */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     register_push_api_push_register_post: {
         parameters: {
             query?: never;
@@ -34857,4 +35069,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 141a2813bd5930e7a4da6007f9d6eaa14164feca2c5f249644afb66c035de404
+// vertrag-sha256: f1f4a59a6f0fee1fe1c6c1a731586640f6e9d0575a7f430381441fa0658113c6

@@ -19,7 +19,9 @@ from ..ratelimit import (
     client_error_limiter, feedback_limiter, page_view_limiter, support_limiter, ui_event_limiter,
 )
 from ..clients import client_kind
-from ..schemas import ActivityEventIn, ActivityPageIn, ClientErrorIn, FeedbackIn, PageViewIn, SupportIn
+from ..schemas import (
+    ActivityEventIn, ActivityPageIn, BotHitsIn, ClientErrorIn, FeedbackIn, PageViewIn, SupportIn,
+)
 
 logger = logging.getLogger("ratslotse.web.feedback")
 
@@ -240,13 +242,21 @@ def seitenaufruf(payload: PageViewIn, request: Request,
 
     try:
         from kern import seitenaufrufe as sa
+        from kern import traffic
 
+        route = sa.normalisieren(payload.route)
         store.merke_seitenaufruf(
-            sa.normalisieren(payload.route),
+            route,
             sa.client_normalisieren(payload.client),
             angemeldet=bool(payload.logged_in),
             erster=bool(payload.first),
         )
+        # Where the visit came from — once per tab, as a category only. The
+        # referrer host and utm value end here; kern/traffic.py says why.
+        if payload.first:
+            store.count_visit_source(
+                traffic.classify_source(payload.ref_host, payload.utm, from_mail=bool(payload.von)),
+                route)
         # Kam der Aufruf aus einer Mail, wird er ZUSÄTZLICH gezählt — in einer
         # eigenen Tabelle, wieder ohne Konto. Erst diese Zahl neben der oberen
         # beantwortet, ob die Mails jemanden zurückholen oder ob die Leute
@@ -255,6 +265,50 @@ def seitenaufruf(payload: PageViewIn, request: Request,
             store.merke_mail_rueckkehr(payload.von, angemeldet=bool(payload.logged_in))
     except Exception:  # noqa: BLE001 — die Zählung bleibt folgenlos
         logger.exception("Seitenaufruf ließ sich nicht zählen")
+    return {"ok": True}
+
+
+def _from_this_host(request: Request) -> bool:
+    """True only for a request that did not pass the reverse proxy.
+
+    Caddy sets ``X-Forwarded-For`` on every request it passes on (it is how
+    the rate limits learn the real address), and the backend only listens on
+    the loopback interface. A call from the Next.js server to ``BACKEND_URL``
+    carries neither — that is the one caller this endpoint is for.
+    """
+    host = request.client.host if request.client else ""
+    return host in ("127.0.0.1", "::1", "localhost") and "x-forwarded-for" not in request.headers
+
+
+@page_views_router.post("/bots", responses={403: {"description": "Not from this host"}})
+def bot_hits(payload: BotHitsIn, request: Request, store: Store = Depends(get_store)) -> Ok:
+    """Crawler requests, reported by the Next.js proxy once a minute.
+
+    Crawlers run no JavaScript, so the browser-side counter above never sees
+    them. The proxy forwards bot-like user agents with the path and a count;
+    here they become a category and a page kind (``kern/traffic.py``), and the
+    user agent is dropped. A user agent that matches no category is not
+    counted at all.
+
+    **Only from this host.** Everyone else gets 403 — otherwise anyone could
+    write crawler numbers. There is no account and no token: the caller is
+    the frontend server next door.
+    """
+    if not _from_this_host(request):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Nur vom Frontend-Server.")
+    from collections import Counter
+
+    from kern import traffic
+
+    summed: Counter[tuple[str, str]] = Counter()
+    for hit in payload.hits:
+        bot = traffic.classify_bot(hit.ua)
+        if bot:
+            summed[(bot, traffic.bot_page(hit.path))] += hit.n
+    try:
+        store.count_bot_hits([(bot, page, n) for (bot, page), n in summed.items()])
+    except Exception:  # noqa: BLE001 — a lost minute of crawler counts costs nothing
+        logger.exception("Crawler-Abrufe ließen sich nicht zählen")
     return {"ok": True}
 
 

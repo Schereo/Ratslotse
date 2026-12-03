@@ -58,7 +58,8 @@ describe("robots — search engines", () => {
 });
 
 describe("robots — training crawlers and dev", () => {
-  it.each(["GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended", "meta-externalagent"])(
+  it.each(["GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended", "meta-externalagent",
+    "Bytespider", "Amazonbot"])(
     "%s reads nothing", (agent) => expect(allowed(ruleFor(agent), "/council/decision?id=1")).toBe(false));
 
   it("the dev build closes everything", () => {
