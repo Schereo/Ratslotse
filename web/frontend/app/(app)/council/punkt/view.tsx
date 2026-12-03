@@ -7,7 +7,7 @@
    Hinweis mit Link zur Beschluss-Seite — der Inhalt bleibt lesbar, niemand
    landet woanders als erwartet (Plan 3.9). */
 
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import { notFound, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Printer } from "lucide-react";
@@ -31,7 +31,7 @@ import { Wahlprogramme } from "@/components/session/wahlprogramme";
 import { HaushaltsentwurfBefunde } from "@/components/session/haushaltsentwurf-befunde";
 import { AehnlicheBeschluesse, BeteiligungsHinweis, VideoSprung, WoDasIst } from "@/components/session/punkt-umfeld";
 import { ErklaerBereich, Erklaert, SeitenBegriffe } from "@/components/session/begriffe";
-import { useFetch } from "@/lib/use-fetch";
+import { useFetch, type Initial } from "@/lib/use-fetch";
 import { istNichtGefunden } from "@/lib/api";
 import { useFeature } from "@/lib/features";
 import { shortCommittee } from "@/lib/committees";
@@ -41,21 +41,19 @@ import { cn } from "@/lib/utils";
 
 const KICKER = "font-mono text-meta uppercase tracking-[0.06em] text-muted-foreground";
 
-export default function PunktPage() {
-  return (
-    <Suspense fallback={<DetailSkeleton />}>
-      <PunktInner />
-    </Suspense>
-  );
+// Keine Suspense-Grenze um den Inhalt — Begründung an DecisionDetailPage
+// (council/decision/view.tsx).
+export default function PunktPage({ initial }: { initial?: Initial<Punkt> }) {
+  return <PunktInner initial={initial} />;
 }
 
-function PunktInner() {
+function PunktInner({ initial }: { initial?: Initial<Punkt> }) {
   const sp = useSearchParams();
   const ksinr = Number(sp.get("ksinr") || 0);
   const nr = (sp.get("top") || "").trim();
   const an = useFeature("punkt-seite");
   const { data, loading, error, refetch } = useFetch<Punkt>(
-    ksinr > 0 && nr ? `/council/session/${ksinr}/item?nr=${encodeURIComponent(nr)}` : null, { quiet: true });
+    ksinr > 0 && nr ? `/council/session/${ksinr}/item?nr=${encodeURIComponent(nr)}` : null, { quiet: true, initial });
 
   if (ksinr <= 0 || !nr) notFound();
   if (loading) return <DetailSkeleton />;

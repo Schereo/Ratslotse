@@ -127,6 +127,17 @@ The export is gone; these rules stay:
   metadata not — then the links stay and lead nowhere. This applies unchanged
   to the permission gate: whoever locks a section locks every anchor pointing
   to it as well.
+- **A Suspense boundary hides server-rendered content from crawlers.** React
+  streams every boundary larger than 12.8 KB as a placeholder plus a
+  `<div hidden>` that a script moves into place — even when the content was
+  ready (measured 03.12.2026, Next 16.4 / React 19.3). `loading.tsx` is such
+  a boundary. The pages that render for crawlers (decision, session, item,
+  topic) therefore have no Suspense of their own, frame themselves
+  (`components/page-frame.tsx`), and a guest's full page load goes to their
+  twin under `/full-page/…` without `loading.tsx` (`lib/full-page.ts`). A new
+  page of that kind needs all three; `lib/full-page.test.ts` holds the list.
+  Check with `curl` against `next start`, not `next dev` — dev streams
+  differently.
 
 ## Check permissions, not roles
 

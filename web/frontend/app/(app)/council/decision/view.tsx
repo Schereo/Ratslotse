@@ -5,7 +5,7 @@ import { ErklaerBereich, Erklaert, SeitenBegriffe } from "@/components/session/b
 import { AntragKarte } from "@/components/session/aenderungsantraege";
 import { useVorschlagsfragen } from "@/lib/vorschlagsfragen";
 import { KiStern } from "@/components/ki-stern";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter, notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, ExternalLink, FileText, FileDown, GitCompareArrows, Leaf, Tag, Euro } from "lucide-react";
@@ -28,7 +28,7 @@ import { kamDirektAusSuche, suchRueckweg } from "@/lib/suchkontext";
 import { Mascot } from "@/components/mascot";
 import { Elsewhere } from "@/components/elsewhere";
 import { cn } from "@/lib/utils";
-import { useFetch } from "@/lib/use-fetch";
+import { useFetch, type Initial } from "@/lib/use-fetch";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { useAuth } from "@/lib/auth";
 import { darfHaushalt } from "@/lib/rechte";
@@ -649,7 +649,7 @@ function DecisionTags({ detail }: { detail: DecisionDetail }) {
   );
 }
 
-function DecisionDetailInner() {
+function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> }) {
   const sp = useSearchParams();
   const id = sp.get("id");
   const suche = suchRueckweg(sp.get("suche"));
@@ -660,7 +660,7 @@ function DecisionDetailInner() {
   const { data, loading, error, refetch } = useFetch<DecisionDetail>(id ? `/council/decision/${id}` : null,
     // Still: Die Seite zeigt den Fehler selbst (<AbrufFehler>) — der Toast
     // daneben sagte denselben Satz ein zweites Mal.
-    { quiet: true });
+    { quiet: true, initial });
   // Für „Zuletzt angesehen" (Dashboard) und die Command-Palette merken.
   useEffect(() => {
     const dec = data?.decision;
@@ -1084,10 +1084,10 @@ function FragZumBeschluss({ d, hatVorlage }: { d: CouncilDecision; hatVorlage: b
   );
 }
 
-export default function DecisionDetailPage() {
-  return (
-    <Suspense fallback={<DetailSkeleton />}>
-      <DecisionDetailInner />
-    </Suspense>
-  );
+/** No Suspense boundary around the content (until 12/2026 there was one for
+ *  `useSearchParams`): the route is dynamic, nothing is prerendered, and a
+ *  boundary would make React stream the content as a hidden block — for a
+ *  crawler without JavaScript the page stayed empty (lib/full-page.ts). */
+export default function DecisionDetailPage({ initial }: { initial?: Initial<DecisionDetail> }) {
+  return <DecisionDetailInner initial={initial} />;
 }

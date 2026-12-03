@@ -53,6 +53,9 @@ export const CLOSED_PATHS = [
   "/notiz-einladung", "/oauth",
   // The betting game: its scoreboards carry the names players gave themselves.
   "/tipp",
+  // The internal twins of the open council pages (lib/full-page.ts) — the
+  // same pages under a second address; crawlers get them under the first.
+  "/full-page",
   // Variants of open pages that only add a parameter: the way back to the
   // search a decision was opened from (one per hit and search!), the agenda
   // item a session page jumps to. Written out per page on purpose — a short

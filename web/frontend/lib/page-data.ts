@@ -1,0 +1,69 @@
+/**
+ * Server side of the pages that render their content for crawlers and
+ * guests (decision, session, agenda item, topic; see components/page-frame.tsx).
+ *
+ * Each loader is wrapped in React's `cache`: `generateMetadata`, the JSON-LD
+ * and the page ask in the same request, the backend is asked once. Across
+ * requests Next's data cache holds the answers (`revalidate`) — a crawler
+ * walking all 10,000 decisions costs each one backend query per window, not
+ * per visit.
+ *
+ * Only public endpoints, always without the cookie (lib/server-fetch.ts):
+ * what is cached here is the same for everyone. Personal parts (`follow`)
+ * only ever come from the browser's own fetch.
+ */
+import "server-only";
+import { cookies } from "next/headers";
+import { cache } from "react";
+import { SESSION_COOKIE } from "./landing-redirect";
+import { BackendUnavailable, fetchPublic } from "./server-fetch";
+import type { ApiAntwort } from "./vertrag";
+
+export type AppConfig = ApiAntwort<"/app-config">;
+export type DecisionData = ApiAntwort<"/council/decision/{decision_id}">;
+export type SessionData = ApiAntwort<"/council/session/{ksinr}">;
+export type ItemData = ApiAntwort<"/council/session/{ksinr}/item">;
+export type TopicData = ApiAntwort<"/council/entity/{slug}">;
+
+/** Seconds an answer may come from the data cache. Sessions change while they
+ *  run (agenda changes, live state), decisions and topics hardly ever. */
+const FRESH = { decision: 600, session: 60, topic: 600, config: 300 } as const;
+
+/** No session cookie → certainly nobody signed in. (A cookie may still be
+ *  stale; then the browser finds out and the page behaves as before.) */
+export const isAnonymous = cache(async (): Promise<boolean> => !(await cookies()).has(SESSION_COOKIE));
+
+/** `undefined` = the backend did not answer (render without, the browser
+ *  fetches as before); `null` = it does not exist (404). */
+async function load<T>(path: string, revalidate: number): Promise<T | null | undefined> {
+  try {
+    return await fetchPublic<T>(path, { revalidate });
+  } catch (e) {
+    if (e instanceof BackendUnavailable) return undefined;
+    throw e;
+  }
+}
+
+export const loadDecision = cache((id: string) =>
+  load<DecisionData>(`/council/decision/${id}`, FRESH.decision));
+
+export const loadSession = cache((ksinr: number) =>
+  load<SessionData>(`/council/session/${ksinr}`, FRESH.session));
+
+export const loadItem = cache((ksinr: number, nr: string) =>
+  load<ItemData>(`/council/session/${ksinr}/item?nr=${encodeURIComponent(nr)}`, FRESH.session));
+
+export const loadTopic = cache((slug: string) =>
+  load<TopicData>(`/council/entity/${encodeURIComponent(slug)}`, FRESH.topic));
+
+/** The flags, so the server renders what the browser will render
+ *  (`useFeature` reads them from the same query). */
+export const loadAppConfig = cache(() => load<AppConfig>("/app-config", FRESH.config));
+
+/** The names in an attendance list, blanked. The pages show only counts per
+ *  party, but the answer travels with the page to the browser — in the HTML,
+ *  where any crawler reads it. Guests of a session (experts, residents) are
+ *  named there; they do not belong in a search index. */
+export function withoutAttendeeNames<T extends { attendance?: { name: string | null }[] | null }>(d: T): T {
+  return d.attendance ? { ...d, attendance: d.attendance.map((a) => ({ ...a, name: "" })) } : d;
+}

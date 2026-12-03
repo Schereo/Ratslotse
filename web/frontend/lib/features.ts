@@ -21,6 +21,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ApiAntwort } from "./vertrag";
 import { api } from "./api";
+import { APP_CONFIG_KEY } from "./app-config-key";
 
 // Aus dem Vertrag statt von Hand: Die Form stand hier bis 09/2026 abgetippt
 // daneben, und ein neues Feld (jetzt `election`) fiel deshalb gar nicht auf.
@@ -43,7 +44,7 @@ export function featureAktiv(config: { features?: string[] | null } | undefined 
  *  Sitzung reicht — Schalter wechseln nicht im Minutentakt. */
 export function useAppConfig() {
   return useQuery({
-    queryKey: ["app-config"],
+    queryKey: APP_CONFIG_KEY,
     queryFn: () => api.get<AppConfig>("/app-config"),
     staleTime: 5 * 60 * 1000,
     // Ein Fehler hier darf keine Seite umbringen: Ohne Antwort ist jeder

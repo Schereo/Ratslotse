@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import { notFound, useSearchParams } from "next/navigation";
 import { ArrowLeft, CalendarDays, ExternalLink, MapPin } from "lucide-react";
 import type { SessionDetail } from "@/lib/types";
@@ -15,7 +15,7 @@ import {
 } from "@/components/tagesordnung";
 import { sitzungHref, sitzungslisteHref } from "@/lib/routes";
 import { isLiveNow } from "@/lib/live";
-import { useFetch } from "@/lib/use-fetch";
+import { useFetch, type Initial } from "@/lib/use-fetch";
 import { istNichtGefunden } from "@/lib/api";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { useHeute } from "@/lib/use-heute";
@@ -41,15 +41,13 @@ const KOPF_AKTION = "min-h-11 h-auto min-w-0 justify-start gap-2 whitespace-norm
  *  Punkte und der Sprung zum verlinkten TOP kommen aus
  *  `components/tagesordnung.tsx`, damit die beiden Orte nicht auseinanderlaufen.
  */
-export default function SitzungPage() {
-  return (
-    <Suspense fallback={<DetailSkeleton />}>
-      <SitzungInner />
-    </Suspense>
-  );
+// Keine Suspense-Grenze um den Inhalt — Begründung an DecisionDetailPage
+// (council/decision/view.tsx).
+export default function SitzungPage({ initial }: { initial?: Initial<SessionDetail> }) {
+  return <SitzungInner initial={initial} />;
 }
 
-function SitzungInner() {
+function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
   const sp = useSearchParams();
   const ksinr = Number(sp.get("ksinr") || 0);
   const tops = useTopsAusLink(sp.get("top"));
@@ -58,7 +56,7 @@ function SitzungInner() {
   const { data, loading, error, refetch } = useFetch<SessionDetail>(ksinr > 0 ? `/council/session/${ksinr}` : null,
     // Still: Die Seite zeigt den Fehler selbst (<AbrufFehler>) — der Toast
     // daneben sagte denselben Satz ein zweites Mal.
-    { quiet: true });
+    { quiet: true, initial });
   // Erst hervorheben, wenn die Punkte im DOM stehen können — die Mechanik
   // dahinter (und ihre drei Fallen) steckt im Hook. Die Markierung bleibt hier
   // stehen: Der geteilte Punkt ist der Grund, warum diese Seite offen ist.

@@ -53,6 +53,7 @@ describe("robots — search engines", () => {
     "/council/sitzung?ksinr=4481&top=%C3%96%206",
     "/api/council/decision/15001",
     "/dashboard", "/fragen?q=Radweg", "/login?weiter=%2Fdashboard", "/tipp/live",
+    "/full-page/decision?id=15001",
   ])("not %s", (url) => expect(allowed(r, url)).toBe(false));
 });
 
