@@ -162,17 +162,21 @@ Kachelgeometrie nach, weil beide Fehler typkorrekt waren. Ein Bild vor dem
 Merge ersetzt keine dieser Prüfungen — und keine von ihnen ersetzt das Bild.
 
 
-## Logik in `lib/` gehört unter Test
+## Tests für `lib/`: nur, wo ein Rückfall teuer ist
 
-Seit 09/2026 läuft `npx vitest run` (auch über `pruefe.py` und die CI). Die
-Testdateien liegen **neben** ihrem Modul: `lib/live.ts` → `lib/live.test.ts`.
+Es gilt die Regel aus [`../../tests/AGENTS.md`](../../tests/AGENTS.md): belegt
+wird durch Ausführen, ein Test kommt nur dazu, wo ein stiller Rückfall teuer
+ist. `npx vitest run` läuft über `pruefe.py` und die CI; die Testdateien
+liegen **neben** ihrem Modul: `lib/live.ts` → `lib/live.test.ts`.
 
-**Was hierher gehört:** reine Funktionen — rechnen, formatieren, Adressen
-bauen, Text zerlegen. Der Grenzfall ist hier eine Zeile; im Browsertest ist er
-oft gar nicht herstellbar („16:29 gegen 16:30" im Live-Fenster bräuchte eine
-gestellte Systemuhr).
+**Was hierher gehören kann:** Rechnungen, auf die sich jemand verlässt
+(Prozente, Euro, Skalen), Zeitfenster und Fristen, Adressen und Deep-Links,
+Parser (Ereignis-Strom, Text zerlegen). Der Grenzfall ist hier eine Zeile; im
+Browsertest ist er oft gar nicht herstellbar („16:29 gegen 16:30" im
+Live-Fenster bräuchte eine gestellte Systemuhr).
 
-**Was NICHT hierher gehört:** Komponenten. Ein Test, der JSX rendert, prüft am
+**Was NICHT hierher gehört:** Formatierung für die Anzeige, Texte, Konstanten
+— und Komponenten. Ein Test, der JSX rendert, prüft am
 Ende meist die eigene Fixture (s. [`../../tests/AGENTS.md`](../../tests/AGENTS.md))
 und braucht eine DOM-Nachbildung, die mit jeder React-Fassung nachgezogen
 werden will. Flüsse durch die Oberfläche prüfen die Browsertests
@@ -208,6 +212,14 @@ E2E_PORT=3010 E2E_API_PORT=8012 npx playwright test tests/e2e/09-konto   # auf f
 npx playwright test $(node tests/shard-specs.mjs 2 8)   # genau das, was Teil 2 der CI fährt
 npx playwright test                       # alles — lokal 15–20 Minuten, s. u.
 ```
+
+**Ein neuer Browsertest nur für einen wichtigen Weg** — einen, dessen Bruch
+Nutzer*innen aussperrt, Daten verliert oder die Hauptfunktion nimmt
+(Anmelden, Konto, Frag den Rat, Benachrichtigungen einrichten, Beschluss und
+Sitzung öffnen, Navigation) — und für die Barrierefreiheits-Prüfung. Was eine
+Änderung sonst zeigt, belegt das Bild. Eine bestehende Spec, die nur prüft,
+dass ein Text oder Element dasteht, und bei einer gewollten Änderung rot wird,
+wird gelöscht statt nachgezogen.
 
 **Lokal nur die Dateien zur Änderung, die ganze Suite fährt die CI.** Seriell
 auf einem Rechner braucht sie 15–20 Minuten (gemessen 22.11.2026: 19 min für

@@ -56,7 +56,7 @@ gelten; sie wird mitgelesen, sobald dort gearbeitet wird:
 | [`web/frontend/AGENTS.md`](web/frontend/AGENTS.md) | Nur über `lib/api.ts` ans Backend, Typen aus `lib/vertrag.ts`, Designsprache, Browsertests |
 | [`ios/AGENTS.md`](ios/AGENTS.md) | XcodeGen-Nachzug, handgeschriebene Modelle, Decode-Fallen |
 | [`scripts/AGENTS.md`](scripts/AGENTS.md) | Cron-Jobs: `run_guarded`, Takt in `kern/jobs.py`, Kennzahlen |
-| [`tests/AGENTS.md`](tests/AGENTS.md) | Wächter-Tests: was sie halten sollen und wie man einen neuen baut |
+| [`tests/AGENTS.md`](tests/AGENTS.md) | Wann überhaupt ein Test (selten), Wächter-Tests, wie man einen baut |
 
 ## Arbeitsablauf
 
@@ -126,6 +126,13 @@ Einzelheiten und Begründungen:
 - **Was nur dev anreichert** (eine Tabelle, die Prod nicht hat), gehört in
   `DEV_ONLY_TABLES` — sonst löscht sie der nächtliche Spiegel.
   → [local-development](docs/rules/local-development.md)
+- **Tests sind die Ausnahme.** Eine Änderung wird durch Ausführen belegt —
+  laufender Dienst, Bild, Skript gegen echte Daten. Einen Test gibt es nur, wo
+  ein stiller Rückfall teuer ist (Parser, Migrationen, Rechte und Datenschutz,
+  Zahlen, Benachrichtigungs-Riegel, Verträge), und als Wächter für
+  Projektregeln. Keine Tests auf Texte, Konstanten, Mock-Aufrufe oder
+  UI-Verhalten; wer einen schwachen Test anfasst, löscht ihn.
+  → [`tests/AGENTS.md`](tests/AGENTS.md)
 - **Die Datenbank heißt `data/ratslotse.sqlite`** (`RATSLOTSE_DB`); „nwz“ in
   Variablen und Unit-Namen ist ein Altname.
 

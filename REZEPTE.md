@@ -38,7 +38,8 @@ schnellen Prüfungen, und `tests` steckt bewusst nicht darin.
 2. **Vor der ersten Zeile** [`web/frontend/DESIGNSPRACHE.md`](web/frontend/DESIGNSPRACHE.md)
    lesen. Abweichungen dort nachziehen, nicht danebenlegen.
 3. Antworttypen aus `web/frontend/lib/vertrag.ts`, nicht abtippen.
-4. Reine Logik gehört nach `web/frontend/lib/` und bekommt dort einen `*.test.ts` daneben.
+4. Reine Logik gehört nach `web/frontend/lib/`. Einen `*.test.ts` daneben bekommt sie nur,
+   wo ein Rückfall teuer wäre (Zahlen, Fristen, Parser — s. [`tests/AGENTS.md`](tests/AGENTS.md)).
 5. Soll die Seite noch nicht für alle sichtbar sein: Recht (`web/frontend/lib/rechte.ts`) für
    „wer darf", Feature-Schalter (`web/frontend/lib/features.ts`) für „schon so weit?".
 

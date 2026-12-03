@@ -4,6 +4,70 @@ Die Suite ist in diesem Repo nicht nur Regressionsschutz, sondern das
 Werkzeug, mit dem Konventionen durchgesetzt werden. Allgemeines:
 [`../AGENTS.md`](../AGENTS.md).
 
+## Tests sind die Ausnahme
+
+Seit 12/2026, nach dem Vorbild von Orca (das Team liefert täglich aus):
+**Eine Änderung wird durch Ausführen belegt, nicht durch einen neuen Test.**
+Die Suite bleibt klein und hält, was still kaputtgehen und teuer werden kann;
+alles andere zeigt der laufende Dienst (Tims Entscheidung 03.12.2026; die
+Suite war bis dahin auf 515 Python-Dateien mit über 10.000 Fällen gewachsen).
+
+**So belegst du eine Änderung ohne Test:**
+
+- Backend: `python scripts/dev.py start`, dann den Endpunkt aufrufen — gegen
+  echte Daten aus `scripts/lokale_daten.py`, nicht gegen drei erfundene Zeilen.
+- Oberfläche: ein Bild der geänderten Stelle (Playwright gegen den lokalen
+  Dev-Server); es geht ohnehin an Tim.
+- Skripte und Crons: einmal gegen den lokalen Abzug laufen lassen, mit kleiner
+  Grenze, und die Ausgabe lesen.
+
+Was du so geprüft hast, steht im PR — ein Satz je Prüfung, mit Ergebnis.
+
+**Einen Test committen nur, wo ein stiller Rückfall teuer ist:**
+
+- Parser und Formate: Ratsinfo-Seiten, Protokolle, PDF-Text, LLM-JSON, der
+  Ereignis-Strom, alles, was Dateien liest oder schreibt.
+- Daten: Schema **und** Migration, alles, was Zeilen löscht, umzieht oder
+  überschreibt.
+- Sicherheit und Datenschutz: Rechte, Anmeldung, Token, Escaping, was der
+  Fehlersammler speichert.
+- Zahlen, auf die sich jemand verlässt: Haushalt, Prozente, Stimmen, Fristen
+  und Zeitfenster.
+- Riegel vor Nutzer*innen und Kosten: `notify.einreihen` samt Nachtruhe und
+  Tagesgrenze, Kostengrenzen der Modellaufrufe.
+- Verträge zwischen den Teilen: API-Antworten, iOS-Modelle.
+- **Wächter** für Projektregeln (nächster Abschnitt) — sie sind die Form, in
+  der dieses Repo seine Regeln durchsetzt, und bleiben ausdrücklich erwünscht.
+
+Ein solcher Test ruft den echten Code mit so wenig Mocks wie möglich, schreibt
+seine Erwartung als Wert hin (nicht vom Produktionscode berechnet), wird
+**rot, wenn man den Fix zurückdreht**, und ist so groß wie die Änderung: Ein
+Einzeiler-Fix bekommt etwa einen Fall. Lieber eine Invariante als zehn
+Beispiele. Wichtige Wege durch die Oberfläche gehören in die Browsertests
+([`../web/frontend/AGENTS.md`](../web/frontend/AGENTS.md)), nicht in
+Unit-Tests.
+
+**Keine Tests, die …**
+
+- UI-Verhalten („Knopf tut X"), Texte, Übersetzungen, CSS-Klassen oder Layout
+  aus gerendertem Markup prüfen;
+- Konstanten, Vorgabewerte, Versionen, Listen oder Anzahlen abschreiben
+  (`len(REGISTRY) == 50`) — ausgenommen Wächter, die eine Liste gegen die
+  Wirklichkeit halten;
+- nur Mock-Aufrufe, vom Mock gelieferte Werte oder die eigene Fixture prüfen;
+- Produktionslogik nachbauen oder als Orakel benutzen
+  (`assert aus == baue_x(ein)`);
+- nichts Bestimmtes zusichern (`is not None`, `!= ""`, ein nacktes
+  `pytest.raises(Exception)`);
+- das Verhalten von Fremdbibliotheken prüfen (FastAPI, SQLite, React, zod);
+- auf echte Zeit oder echtes Netz warten oder Laufzeiten messen;
+- in privaten Zustand greifen — und kein Produktionscode, der nur für Tests
+  da ist (Exporte, Schalter, Hintertüren).
+
+**Wer einen schwachen Test anfasst, löscht ihn**, statt ihn nachzuziehen. Rot
+wird so ein Test meist genau dann, wenn er einen Text oder eine Konstante
+abgeschrieben hat — dann ist das Löschen die Reparatur.
+
 ## Wächter statt Bitten im Review
 
 Wenn eine Regel wichtig genug ist, dass ihr Bruch etwas kaputt macht, gehört
