@@ -1388,6 +1388,123 @@ Erträge). Beides ist brauchbar — aber nur, wenn die Seite den Unterschied
 benennt.
 :::
 
+## Der Entwurf als Jahr der Übersicht
+
+Die Übersicht `/haushalt` hängt am **beschlossenen** Plan (`council_budget`).
+Zwischen Einbringung (Herbst) und Genehmigung (Frühjahr) gibt es für das
+kommende Jahr aber nur den Entwurf der Verwaltung — und in genau diesen Monaten
+wird über ihn gestritten. Bis 11/2026 endete die Übersicht dann beim Vorjahr,
+obwohl der Entwurf längst eingelesen war.
+
+Seitdem liefert `GET /api/council/budget/draft` (`council/budget_draft.py`) das
+**offene Entwurfsjahr**: das jüngste Jahr mit Haushaltsansatz, für das noch kein
+beschlossener Plan vorliegt. Ohne offenen Entwurf ist `year` `null` und die
+Seite zeigt den beschlossenen Plan wie immer; liegt der genehmigte Plan vor,
+verschwindet der Entwurf von selbst.
+
+| Was | Woher | Warum von dort |
+|---|---|---|
+| Summen des Entwurfs | Gesamtergebnishaushalt, Posten 12 und 20 (`council_income_budget`) | die Zahl, die der Vorbericht nennt |
+| Bereiche und Konten | Kontenebene der Teilhaushalte (`council_budget_accounts`, Posten 1–11 und 13–19) | einzige Stelle mit der Aufteilung je Teilhaushalt |
+| Vorjahr, Summen | beschlossener Plan (`council_budget`) | dieselbe Zahl, die die Tafel für das Vorjahr zeigt |
+| Vorjahr, Bereiche und Konten | Vorjahresspalte **desselben** Entwurfs | gleiche Kontengliederung; die Spalte ist der beschlossene Vorjahresplan (gemessen: Plan 2026, Spalte 2025, je Teilhaushalt auf 10.000 € gleich) |
+
+**Die Brücke** führt vom Ergebnis des Vorjahresplans zum Ergebnis des Entwurfs.
+Die benannten Schritte sind Unterschiede je Posten; was sie nicht erklären — die
+übrigen Posten und die wenigen Konten, die der Leser keiner Spalte zuordnen
+konnte —, steht in den beiden Rest-Schritten. Start plus Schritte ergibt damit
+immer das Ende.
+
+:::caution[Zwei Fallen im Entwurf 2027]
+**Ein Teilhaushalt behält seine Nummer, nicht seinen Zuschnitt.** Der Sport
+wechselte 2027 von Teilhaushalt 6 („Kultur, Museen, Sport“) nach 12 („Schule,
+Bildung und Sport“); die Vorjahresspalte trägt noch den alten Zuschnitt. Ohne
+Hinweis liest sich „Kultur und Museen −12,3 Mio. €“ wie eine Kürzung. `areas`
+nennt deshalb `previous_area`, wo der Name ein anderer war.
+
+**Dasselbe Konto steht dann zweimal in der Liste** — als Kürzung im einen und
+als Zuwachs im anderen Teilhaushalt („Leistungsentgelte EGH“ −9,4 und +9,2).
+`movers` rechnet deshalb je Konto über die ganze Stadt.
+:::
+
+`investments` nennt die **Auszahlungen für Investitionstätigkeit** des Jahres
+aus dem Gesamtfinanzhaushalt, nicht die Summe des Investitionsprogramms: Das
+Programm führt je Vorhaben die Gesamtsumme über alle Jahre. `upcoming` sind die
+nächsten Sitzungen mit dem Entwurf auf der Tagesordnung — `haushalt_weg` kennt
+eine Runde erst, wenn die Sammelvorlage „Haushalt … - Beschluss“ existiert.
+
+Im Frontend: `lib/haushalt-entwurf.ts` (Sätze, Brücke, Formate, unter Test) und
+`components/haushalt/entwurf-auswertung.tsx`. Die Tafel sagt im Entwurfsjahr
+„plant die Verwaltung“ und „noch nicht beschlossen“, und der Gegenbalken
+behauptet nicht mehr, das Minus komme „aus der Rücklage“ — wie es gedeckt wird,
+beschließt erst der Rat. Kassenzettel und Plan-Zeitreihe bleiben beim
+beschlossenen Plan.
+
+### Haushaltssicherung
+
+Reicht die Überschussrücklage nicht mehr, um das geplante Minus zu decken, gilt
+der Haushalt nicht als ausgeglichen, und die Stadt muss nach § 110 NKomVG ein
+**Haushaltssicherungskonzept** aufstellen. Mit dem Entwurf 2027 ist das in
+Oldenburg zum ersten Mal der Fall. Derselbe Endpunkt trägt dafür den Block
+`security` — `null`, solange der Vorbericht keine Haushaltssicherung nennt.
+
+Gelesen wird aus den beiden Anlagen, die neben dem Gesamtergebnishaushalt an der
+Einbringungs-Vorlage hängen (`council/budget_security.py`, ohne Modell und ohne
+eigene Tabelle — die Auswertung der Texte dauert 0,07 s):
+
+| Feld | Woher | Probe, ohne die es fehlt |
+|---|---|---|
+| `statement` | Vorbericht: der erste Satz, der die Haushaltssicherung nennt, wörtlich | — |
+| `reserve` | Vorbericht: Rücklage, erwartetes Minus des laufenden Jahres, Rest, ungedeckter Fehlbetrag | Rücklage − Minus = Rest; Rest + Jahresergebnis des Entwurfs + ungedeckter Betrag ≈ 0 (150.000 € Luft, der Text rundet auf 0,1 Mio. €) |
+| `concept.years` | Sicherungskonzept: je Jahr Fehlbedarf, Maßnahmen, Fehlbedarf danach | je Jahr auf den Euro: Fehlbedarf + Maßnahmen = Fehlbedarf danach; das erste Jahr = Jahresergebnis des Entwurfs |
+| `concept.measures` | Anlage 1 des Konzepts: jede Maßnahme mit Kennung, Art und Betrag je Jahr | Abschnittssummen der Liste auf den Euro, und dieselben Summen wie die Tabelle |
+
+:::caution[Nicht aus dem eigenen Bestand nachrechnen]
+Die Bilanz im Bestand führt die Überschussrücklage Ende 2025 mit 170,3 Mio. €,
+der Vorbericht rechnet mit 197,8 Mio. €: Die Stadt weist kriegsbedingte
+Fehlbeträge 2022–2025 nach einer Sonderregelung gesondert aus, statt sie
+abzuziehen. Ob ein Haushalt als ausgeglichen gilt, entscheidet die Rechnung der
+Stadt. Der Block trägt deshalb **ihre** Zahlen und setzt keine eigene daneben.
+
+Das „Jahresergebnis“ ist hier das ordentliche **plus** das außerordentliche
+Ergebnis (Posten 24), nicht die Zahl der Tafel: −170,1 statt −172,7 Mio. €.
+:::
+
+**Auf der Übersicht** steht dazu eine eigene Karte über der Auswertung
+(`Haushaltssicherung` in `components/haushalt/entwurf-auswertung.tsx`): die
+Rechnung des Vorberichts als Brücke von der Rücklage zum ungedeckten Betrag,
+der Satz als wörtliches Zitat mit Link, die Tabelle des Konzepts und die vier
+größten Maßnahmen. Gezählt werden dort nur die Maßnahmen des Ergebnishaushalts
+(`lib/haushalt-entwurf.ts::groessteMassnahmen`) — so ergeben die Zeilen und der
+Rest genau die Entlastung der Tabelle darüber.
+
+**In „Frag den Rat“** antworten zwei Geld-Facetten aus denselben Daten:
+
+- `entwurf` (`council/geld/entwurf.py`) — die Auswertung der Übersicht als
+  Prompt-Baustein: Summen, beschlossener Vorjahresplan, die Schritte der Brücke,
+  Bereiche und Konten mit der größten Bewegung, Finanzplanung, nächste
+  Beratungen. Sie zieht bei „Haushaltsentwurf“ und bei der Frage nach der Lage
+  („Defizit“ mit Haushalt, Stadt oder Oldenburg im selben Satz) und schweigt,
+  wenn die Frage ein anderes Jahr nennt.
+- `sicherung` (`council/geld/sicherung.py`) — Satz, Rechnung zur Rücklage,
+  Tabelle des Konzepts und die zehn größten Maßnahmen. Fragt jemand nur, ob
+  etwas teurer wird oder wegfällt („Wird die Grundsteuer erhöht?“), kommt
+  **allein die Maßnahme**, die das Stichwort der Frage nennt — und nur, wenn die
+  Frage schon eine Geldfrage ist („Wurde die Fassade gestrichen?“ fasst den
+  Haushalt nicht an).
+
+Gemessen am 29.11.2026, vor und nach den beiden Facetten: „Wie hoch ist das
+Defizit im Haushalt 2027?“ bekam Vollzug 2026 und Abschluss 2025, aber nicht die
+Zahl des Entwurfs; „Reicht die Rücklage der Stadt noch?“ bekam gar keinen
+Baustein; „Muss Oldenburg in die Haushaltssicherung?“ bekam Produktzeilen zur
+„Sicherstellung Datenschutz“. Die Volltext- und Ähnlichkeitssuche hilft hier
+nicht weiter: Von einer Anlage werden nur die ersten acht Abschnitte
+eingebettet (`ANLAGE_MAX_CHUNKS`), die Maßnahmenliste steht weit dahinter.
+
+Beide Bausteine sagen im Kopf, was jede Antwort mitführen muss: Es ist der
+Stand der Einbringung. Ob der Rat Haushalt und Konzept beschließt und ob die
+Kommunalaufsicht genehmigt, steht in keiner dieser Quellen.
+
 ## Haushaltsvollzug: das laufende Jahr
 
 Zwischen dem Plan für das kommende Jahr und dem Jahresabschluss, der zwei

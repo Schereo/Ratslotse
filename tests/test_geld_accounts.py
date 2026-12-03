@@ -170,6 +170,20 @@ def test_parkgebuehren_ist_ansatz_und_soll_ist(tmp_path):
     st.close()
 
 
+def test_bezeichnung_kommt_aus_dem_juengsten_plan(tmp_path):
+    """Heißt ein Konto in einem alten Plan anders, zählt der Name des
+    jüngsten — die Auswahl läuft in EINEM Durchgang über die Tabelle (die
+    Unterabfrage je Zeile kostete am Bestand 6 s je Frage)."""
+    st = _store(tmp_path)
+    st._conn.execute(  # noqa: SLF001
+        "UPDATE council_budget_accounts SET label = 'Parkuhren alt' "
+        "WHERE account_no = '33211000' AND plan_year = 2019")
+    st._conn.commit()  # noqa: SLF001
+    assert st.budget_accounts_context(["Parkgebühren"])["accounts"][0]["account_no"] == "33211000"
+    assert st.budget_accounts_context(["Parkuhren"]) is None
+    st.close()
+
+
 def test_gattungswort_waehlt_kein_konto(tmp_path):
     """„Einnahmen", „Gebühren", „sonstige" stehen in der Frage und in vielen
     Kontennamen — sie wählen nichts aus."""
