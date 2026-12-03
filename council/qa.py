@@ -18,6 +18,7 @@ from kern.foreign_text import defuse
 from council import ernte
 from council.applicants import applicants_named
 from council import outcome_note
+from council import ris
 from council import geld as _geld
 from council.geld import alltag as _alltag
 from council.topics import _strip_fences  # noqa: F401  (kept for symmetry / future use)
@@ -1142,6 +1143,64 @@ def zukunftsfrage(question: str) -> bool:
     if _ZUKUNFT_VERGANGEN_RE.search(frage):
         return False
     return bool(_ZUKUNFT_RE.search(frage))
+
+
+# --- Questions about a time before the archive -------------------------------
+# Found on 03.12.2026: someone asked Frag den Rat about a council resolution
+# from 02/2012 and got no source and no reason. Our sessions start in January
+# 2018, so the archive could not have it; ChatGPT cited a competitor covering
+# 2006 onwards instead. The question names the year — say so deterministically
+# rather than hoping the model notices that every hit is years later.
+
+#: A four-digit year ("1999", "02/2012", "im Jahr 2015"), not part of a longer
+#: number. Template numbers ("12/0042") carry two-digit years and stay out.
+_YEAR_RE = re.compile(r"(?<!\d)(19[5-9]\d|20\d\d)(?!\d)")
+
+_MONTH_NAMES = ("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
+                "August", "September", "Oktober", "November", "Dezember")
+
+
+def years_before_archive(question: str, archive_start: str | None) -> list[int]:
+    """Years named in the question that lie before the archive's first session
+    (``archive_start`` as ``YYYY-MM-DD``), ascending."""
+    if not archive_start:
+        return []
+    first = int(archive_start[:4])
+    return sorted({int(y) for y in _YEAR_RE.findall(question or "") if int(y) < first})
+
+
+def _archive_start_words(archive_start: str) -> str:
+    """``2018-01-11`` → „Januar 2018“."""
+    return f"{_MONTH_NAMES[int(archive_start[5:7]) - 1]} {archive_start[:4]}"
+
+
+def _years_words(years: list[int]) -> str:
+    return str(years[0]) if len(years) == 1 else "dieser Zeit"
+
+
+def archive_empty_text(years: list[int], archive_start: str) -> str:
+    """The answer when nothing was found for a question about a time before the
+    archive. Plain domain, no link: answer text renders no links (web and app)."""
+    return (f"Sitzungen und Beschlüsse reichen bei Ratslotse bis "
+            f"{_archive_start_words(archive_start)} zurück, zu {_years_words(years)} "
+            f"habe ich deshalb nichts. Ältere Unterlagen stehen im "
+            f"Ratsinformationssystem der Stadt ({ris.HOST}).")
+
+
+def archive_rule(years: list[int], archive_start: str) -> str:
+    """Prompt rule for a question about a time before the archive that still
+    found later decisions. Empty without such years."""
+    if not years:
+        return ""
+    return (
+        f"\n\nZEITRAUM VOR DEM ARCHIV: Die Frage nennt {', '.join(map(str, years))}. "
+        f"Sitzungen und Beschlüsse in Ratslotse reichen nur bis "
+        f"{_archive_start_words(archive_start)} zurück; aus der Zeit davor steht nichts "
+        "im Kontext. Sage das im ersten Satz und verweise für ältere Unterlagen auf das "
+        f"Ratsinformationssystem der Stadt ({ris.HOST}). Gib einen späteren Beschluss nie "
+        "als den gefragten aus. Was ab dann vorliegt, nenne nur, wenn es dieselbe Sache "
+        "betrifft, und immer mit seinem Datum."
+    )
 
 
 #: Zukunftsfrage, aber kein einziger kommender Termin im Kontext. Ohne diese
@@ -5752,7 +5811,9 @@ def _answer_messages(question: str, candidates: list[dict], typ: str = "topic",
                      # „Wo Ergebnisse stehen"); per NAME übergeben wie oben.
                      extra_block: str = "",
                      # Ortsüberblick (s. ``place_overview_question``) — per NAME.
-                     overview: bool = False) -> tuple[list[dict], dict]:
+                     overview: bool = False,
+                     # Fertige Regel aus ``archive_rule`` — per NAME, ANS ENDE.
+                     archive: str = "") -> tuple[list[dict], dict]:
     vtext = _verlauf_zeilen(verlauf_ohne_dieselbe_frage(verlauf, question))
     gespraech = (f"Dies ist eine Anschlussfrage in einem Gespräch. Bisher:\n{vtext}\n"
                  f"{ANSCHLUSS_REGEL}\n\n"
@@ -5839,7 +5900,8 @@ def _answer_messages(question: str, candidates: list[dict], typ: str = "topic",
                             + ((akte_suche.AKTE_REGEL_ENG if eng else akte_suche.AKTE_REGEL)
                                if akte_text else "")
                             + (GESCHAEFTSORDNUNG_REGEL if rules_block else "")
-                            + (WAHL_REGEL if election_block else ""),
+                            + (WAHL_REGEL if election_block else "")
+                            + archive,
                             # Die Geschäftsordnung zuerst: Für eine
                             # Verfahrensfrage IST sie die Antwort, die übrigen
                             # Bausteine sind Beiwerk.
@@ -6013,7 +6075,7 @@ def answer_question(question: str, candidates: list[dict], model: str = MODEL, t
                     zukunft_leer: bool = False, stand: dict | None = None,
                   screen: dict | None = None, akte: dict | None = None,
                   rules_block: str = "", election_block: str = "",
-                  extra_block: str = "", overview: bool = False):
+                  extra_block: str = "", overview: bool = False, archive: str = ""):
     """Synthesise an answer from retrieved candidates. Returns ``(answer, cited_ids)``."""
     messages, extra = _answer_messages(question, candidates, typ, model, presse, verlauf,
                                        haushalt, debatten, anlagen, gross, steckbriefe, duenn, eng,
@@ -6027,7 +6089,8 @@ def answer_question(question: str, candidates: list[dict], model: str = MODEL, t
                                        staedte, zukunft_leer, stand, screen, akte,
                                        rules_block=rules_block,
                                        election_block=election_block,
-                                       extra_block=extra_block, overview=overview)
+                                       extra_block=extra_block, overview=overview,
+                                       archive=archive)
     resp = llm.chat_complete(model=model, _feature="qa_answer", temperature=0.2,
                              max_tokens=_answer_tokens(typ, gross, eng), timeout=ANTWORT_FRIST_S,
                              messages=messages, **extra)
@@ -6047,7 +6110,7 @@ def answer_stream(question: str, candidates: list[dict], model: str = MODEL, typ
                   zukunft_leer: bool = False, stand: dict | None = None,
                   screen: dict | None = None, akte: dict | None = None,
                   rules_block: str = "", election_block: str = "",
-                  extra_block: str = "", overview: bool = False):
+                  extra_block: str = "", overview: bool = False, archive: str = ""):
     """Stream the answer text deltas (same prompt/context as answer_question) so the
     UI can render the answer as it is written. Citation resolution is the caller's
     job once the full text is assembled (see resolve_citations)."""
@@ -6063,7 +6126,8 @@ def answer_stream(question: str, candidates: list[dict], model: str = MODEL, typ
                                        staedte, zukunft_leer, stand, screen, akte,
                                        rules_block=rules_block,
                                        election_block=election_block,
-                                       extra_block=extra_block, overview=overview)
+                                       extra_block=extra_block, overview=overview,
+                                       archive=archive)
     yield from llm.chat_stream(model=model, _feature="qa_answer", temperature=0.2,
                                max_tokens=_answer_tokens(typ, gross, eng), timeout=ANTWORT_FRIST_S,
                                messages=messages, **extra)

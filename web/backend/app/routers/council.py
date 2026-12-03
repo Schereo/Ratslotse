@@ -6448,6 +6448,13 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Bebauungsplan von 2018 („ist geplant"). Deterministisch am
             # Fragewortlaut, nicht am Bedarf des Analysemodells.
             zukunft_leer = qa.zukunftsfrage(q_suche) and not planungen
+            # A question about a time before the archive (02/2012 while the
+            # sessions start in 2018) gets said so, not just "nothing found".
+            try:
+                archive_start = store.archive_start()
+            except Exception:  # noqa: BLE001 — a hint, never a blocker
+                archive_start = None
+            archive_years = qa.years_before_archive(q_suche, archive_start)
             # Hintergrund zu den genannten Objekten („Was ist die GSG?").
             steckbriefe = qa.steckbriefe_mit_ort(
                 qa.steckbriefe_fuer(store, q_suche), ort)
@@ -6592,6 +6599,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     # Das pauschale „nichts gefunden" wäre hier die falsche
                     # Auskunft.
                     leer_text = qa.sitzungs_leer_text(sitzungen)
+                elif archive_years and archive_start:
+                    leer_text = qa.archive_empty_text(archive_years, archive_start)
                 elif debatten_rows:
                     # Die Debatten-Treffer stehen bereits sichtbar in den
                     # Belegen — ein hartes „nichts gefunden" daneben wäre
@@ -6623,6 +6632,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 ratslotse.record_activity(user["id"], "ai_answer_empty", client_kind(request))
                 yield _sse({"type": "done", "cited": [], "conversation_id": conversation_id})
                 return
+            # Budget figures reach further back than the sessions — with money
+            # in the context the archive start is no limit worth a sentence.
+            archive_prompt = ("" if hat_geld or not archive_start
+                              else qa.archive_rule(archive_years, archive_start))
             # Task 32: Themengröße deterministisch — viele Treffer über eine
             # lange Zeitspanne (Stadion: 8 Jahre) heißt lange Historie, die
             # Antwort darf dann ausführlich gegliedert sein (GROSS_REGEL).
@@ -6886,7 +6899,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           rules_block=rules_block,
                                           election_block=election_block,
                                           extra_block=extra_block,
-                                          overview=overview))
+                                          overview=overview, archive=archive_prompt))
             try:
                 for delta in strom:
                     if not buf and delta:
@@ -6928,7 +6941,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                                  rules_block=rules_block,
                                           election_block=election_block,
                                           extra_block=extra_block,
-                                          overview=overview))
+                                          overview=overview, archive=archive_prompt))
                     buf = ans
                     yield _sse({"type": "replace", "text": qa.split_followups(ans)[0]})
                     sent = len(ans)
