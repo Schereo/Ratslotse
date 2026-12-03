@@ -962,6 +962,15 @@ Abschnitt 6.3.1 rechnen 2018 gegen die Gesamtermächtigung (3 von 3 Posten,
 gegen den Ansatz nur 1 von 3) und 2020 gegen Ansatz + Nachtrag (4 von 4).
 :::
 
+**Auf der Übersicht** zeigt die Tafel für ein Jahr mit Abschluss das Ist:
+Überschrift und Summen tragen die Ergebnisrechnung (Posten 12, 20 und 21 —
+ordentlich, wie der Plan der Tafel), der beschlossene Plan steht klein
+darunter, und ein gerechneter Satz stellt das geplante neben das tatsächliche
+Ergebnis (`abschluss` und `abschlussSatz` in `lib/haushalt.ts`, unter Test).
+„Geplant“ ist dort der Plan aus `council_budget`, den auch der Gegenbalken
+zeigt — nicht die Bezugsgröße aus der Tabelle oben: Sonst stünde 2020 auf der
+Tafel ein anderes „geplant“ als eine Zeile tiefer.
+
 ### Das „Warum" zu den Abweichungen
 
 Abschnitt **6.3.1** des Jahresabschlusses begründet jede Abweichung ab 20 %
@@ -1435,15 +1444,6 @@ Im Frontend: `lib/haushalt-entwurf.ts` (Sätze, Brücke, Formate, unter Test) un
 behauptet nicht mehr, das Minus komme „aus der Rücklage“ — wie es gedeckt wird,
 beschließt erst der Rat. Kassenzettel und Plan-Zeitreihe bleiben beim
 beschlossenen Plan.
-
-**Abgeschlossene Jahre zeigen auf der Tafel das Ist.** Liegt für das gewählte
-Jahr der Jahresabschluss vor, stehen in Überschrift und Summen seine Zahlen
-(Ergebnisrechnung, Posten 12, 20 und 21 — ordentlich, wie der Plan der Tafel),
-der beschlossene Plan klein darunter, und ein gerechneter Satz stellt das
-geplante neben das tatsächliche Ergebnis (`abschluss` und `abschlussSatz` in
-`lib/haushalt.ts`, unter Test). „Geplant“ ist dabei der Plan aus
-`council_budget`, den auch der Gegenbalken zeigt, nicht die Plan-Spalte des
-Abschlusses: Die führt 2020 den Nachtrag (−18,2 statt +6,3 Mio. €).
 
 ### Haushaltssicherung
 

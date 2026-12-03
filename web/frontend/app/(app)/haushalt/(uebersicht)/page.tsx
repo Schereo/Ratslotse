@@ -196,6 +196,10 @@ export default function HaushaltPage() {
   // Der Kassenzettel braucht die amtliche Einwohnerzahl und läuft nur fürs
   // jüngste Planjahr (Begründung im Kopf dieser Datei).
   const zeigtZettel = aktJahr === beschlossen[beschlossen.length - 1] && data.population != null;
+  // Was das gewählte Jahr laut Jahresabschluss tatsächlich ergab — `null`,
+  // solange der Abschluss fehlt oder oben der Entwurf steht. Dann führt die
+  // Tafel das Ist.
+  const ist = istEntwurf ? null : abschluss(data, aktJahr);
 
   // Angemeldet wird nur, was auf DIESER Seite auch zitiert wird — sonst stünde
   // im Verzeichnis ein Beleg für nichts, und die seitenweise Nummerierung
@@ -312,7 +316,7 @@ export default function HaushaltPage() {
         // hier `years`, und 2026 hieß im November „Für 2026 plante Oldenburg".
         aktuell={aktJahr === beschlossen[beschlossen.length - 1]}
         entwurf={istEntwurf}
-        ist={istEntwurf ? null : abschluss(data, aktJahr)}
+        ist={ist}
         aktion={
           <Segmented value={visual} onChange={setVisual} options={[
             { value: "balken", label: "Balken" },
@@ -363,7 +367,7 @@ export default function HaushaltPage() {
           („aus dem Ersparten"). */}
       {zeigtZettel && data.population ? (
         <Kassenzettel daten={data} year={aktJahr} population={data.population} />
-      ) : !istEntwurf && defizit != null && defizit > 0 ? (
+      ) : !istEntwurf && !ist && defizit != null && defizit > 0 ? (
         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
             Abgeschlossenes Haushaltsjahr
