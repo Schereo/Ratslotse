@@ -4158,7 +4158,8 @@ def _deep_research_anlegen(body: DeepResearchBody, request: Request, user: dict,
     job = deepresearch.DeepJob(id=job_id, user_id=user["id"], question=question,
                                conversation_id=body.conversation_id, verlauf=verlauf,
                                model=modell, premium=premium,
-                               agent=features.an("recherche-agentisch"))
+                               agent=features.an("recherche-agentisch"),
+                               blocks=premium and features.an("recherche-bausteine"))
     deepresearch.start_job(job, settings.ratslotse_db, settings.council_db)
     return {"job_id": job_id, "remaining": _deep_frei(ratslotse, user)}
 

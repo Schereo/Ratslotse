@@ -238,6 +238,8 @@ WEB_DENKAUFWAND: dict[tuple[str, str], str] = {
     ("openai/gpt-6-luna", "deep_plan"): "low",
     ("openai/gpt-6-luna", "deep_block"): "low",
     ("openai/gpt-6-luna", "deep_oneshot"): "low",
+    # Recherche Plus (03.12.2026): measured with `low`; `none` is refused.
+    ("openai/gpt-6.2-sol", "deep_oneshot"): "low",
     ("openai/gpt-5.6-luna", "deep_agent"): "low",
     # Haiku ohne Denken: gleich gut und drei- bis viermal schneller als mit
     # (Prüfstand 08.10.2026) — für den Fall, dass es die Schleife stellt.

@@ -6665,6 +6665,7 @@ def test_recherche_plus_waehlt_das_groessere_modell(client, monkeypatch):
     _deep_mocks(monkeypatch)
     monkeypatch.setattr(qa_mod, "DEEP_MODEL", "openai/gpt-6-luna")
     monkeypatch.setattr(qa_mod, "DEEP_PLUS_MODEL", "openai/gpt-6-sol")
+    monkeypatch.setenv("FEATURE_FLAGS", "")
     modelle: list[str | None] = []
 
     def _bericht(question, cands, **k):
@@ -6705,6 +6706,62 @@ def test_recherche_plus_waehlt_das_groessere_modell(client, monkeypatch):
     assert tuple(zeile) == ("openai/gpt-6-sol", 1)
     # Das Kontingent gilt für beide Modelle gleich: zwei von fünf verbraucht.
     assert client.get("/api/council/deep-research/current").json()["remaining"] == 3
+
+
+def test_recherche_plus_schreibt_den_bericht_aus_bausteinen(client, monkeypatch):
+    """Schalter `recherche-bausteine` (03.12.2026): Recherche Plus bekommt den
+    Bericht aus Bausteinen in einem Aufruf, mit dem Plus-Modell. Die gewählte
+    Form steht als Schritt in der Karte, der Text geht in den gewohnten
+    Token-Rahmen raus. Ohne Recht bleibt der Bericht in einem Zug; liefern
+    die Bausteine nichts, schreibt ihn der alte Weg."""
+    from council import qa as qa_mod
+    from council import report_plan
+
+    _deep_mocks(monkeypatch)
+    monkeypatch.setenv("FEATURE_FLAGS", "recherche-bausteine")
+    monkeypatch.setattr(qa_mod, "DEEP_PLUS_MODEL", "openai/gpt-6.2-sol")
+    aufrufe: list[dict] = []
+    alt: list[str | None] = []
+    ergebnis: dict = {"res": report_plan.Result(
+        plan={"form": "Stand mit Vorgeschichte", "warum": "w", "bausteine": []},
+        blocks=[], markdown="Der Neubau ist beschlossen [5].\n\n## Verlauf\n- **2026** — Bau [5]")}
+
+    def _write(question, cands, **k):
+        aufrufe.append(k)
+        return ergebnis["res"]
+
+    def _bericht(question, cands, **k):
+        alt.append(k.get("model"))
+        return iter(["Alter Bericht [5]."])
+
+    monkeypatch.setattr(report_plan, "write", _write)
+    monkeypatch.setattr(qa_mod, "deep_bericht_stream", _bericht)
+    frage = {"question": "Wie ist der Stand beim Stadionneubau?"}
+    _register(client, "plus@example.org")
+    store = Store(RATSLOTSE_DB)
+    try:
+        store.set_web_user_roles(store.get_web_user_by_email("plus@example.org")["id"], ["research_plus"])
+    finally:
+        store.close()
+    client.post("/api/auth/login", json={"email": "plus@example.org", "password": "password123"})
+
+    job = client.post("/api/council/deep-research", json=frage).json()["job_id"]
+    events = _deep_events(client, job)
+    assert aufrufe[0]["model"] == "openai/gpt-6.2-sol" and aufrufe[0]["oneshot"] is True
+    schritte = [e for e in events if e["type"] == "step"]
+    assert {"text": "Form des Berichts wählen"}.items() <= schritte[-2].items()
+    assert schritte[-1].get("detail") == "Stand mit Vorgeschichte"
+    text = "".join(e["text"] for e in events if e["type"] == "token")
+    assert text.startswith("Der Neubau ist beschlossen [5].") and "## Verlauf" in text
+    assert alt == []
+    assert next(e for e in events if e["type"] == "done")["cited"] == [5]
+
+    # Ohne Bausteine: der alte Bericht, mit demselben Modell.
+    ergebnis["res"] = None
+    job = client.post("/api/council/deep-research", json=frage).json()["job_id"]
+    events = _deep_events(client, job)
+    assert alt == ["openai/gpt-6.2-sol"]
+    assert "".join(e["text"] for e in events if e["type"] == "token") == "Alter Bericht [5]."
 
 
 def test_recherche_plus_ohne_eigenes_modell_ist_kein_plus(client, monkeypatch):
