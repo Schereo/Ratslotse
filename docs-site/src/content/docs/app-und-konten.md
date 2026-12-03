@@ -246,7 +246,9 @@ Seit 12/2026 dürfen Suchmaschinen und die Agenten hinter KI-Suchen
 (OAI-SearchBot, PerplexityBot, Claude-User …) die offenen Ratsseiten lesen.
 Crawler, die Trainingsdaten sammeln, sind ausgesperrt — dieselbe Liste wie im
 Ratsinformationssystem der Stadt: GPTBot, ClaudeBot, CCBot, Google-Extended,
-Applebot-Extended, meta-externalagent. Regeln und Begründung stehen in
+Applebot-Extended, meta-externalagent, dazu seit 03.12.2026 Bytespider,
+Amazonbot, anthropic-ai, cohere-training-data-crawler, Diffbot, AI2Bot und
+PanguBot. Regeln und Begründung stehen in
 `web/frontend/lib/robots.ts`, `web/frontend/lib/robots.test.ts` prüft sie so,
 wie Google sie liest (die längste passende Regel gewinnt).
 
@@ -259,6 +261,24 @@ wie Google sie liest (die längste passende Regel gewinnt).
 | App-Bereiche hinter der Anmeldung, Konto-Seiten, `/tipp`, `/api/` | gesperrt |
 
 Auf dev sperrt `robots.ts` weiterhin alles.
+
+**Ob es wirkt, zeigen zwei Zähler** (Admin-Panel, *Statistik → Reichweite*,
+`GET /api/admin/stats/traffic`). Beide speichern nur Kategorien aus
+`kern/traffic.py`, keinen Host, keinen User-Agent, kein Konto:
+
+- **Herkunft der Besuche.** Beim ersten Aufruf eines Tabs schickt der Browser
+  den Host des Referrers (nie den Pfad) und den Wert von `utm_source` mit
+  (`lib/aufrufe-melden.ts`). Der Server macht daraus Google, Bing, ChatGPT,
+  Perplexity, E-Mail, direkt … und verwirft den Rest (Tabelle
+  `visit_sources`).
+- **Crawler-Abrufe.** Crawler führen kein JavaScript aus, der Zähler im
+  Browser sieht sie also nie. Der Next-Proxy sieht jeden Abruf der offenen
+  Ratsseiten, von `robots.txt`, den Sitemaps und `llms.txt`
+  (`lib/bot-counter.ts`). Er schickt bot-artige User-Agents einmal je Minute
+  summiert an `POST /api/page-views/bots`. Der Endpunkt nimmt nur Aufrufe vom
+  eigenen Rechner an (kein `X-Forwarded-For`), ordnet sie Bot und Seitenart
+  zu und verwirft den User-Agent (Tabelle `bot_hits`). Ein User-Agent ohne
+  Kategorie wird nicht gezählt.
 
 **Die Sitemap** ist ein Index (`/sitemap.xml`) mit einer Datei je Jahr der
 Sitzung (`/sitemaps/council-2025.xml`), dazu `/sitemaps/topics.xml` und

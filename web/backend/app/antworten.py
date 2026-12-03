@@ -2441,6 +2441,48 @@ class AdminSeitenaufrufe(TypedDict):
     clients: list[AdminSeitenClient]
 
 
+class AdminHerkunftQuelle(TypedDict):
+    source: str
+    label: str
+    n: int
+
+
+class AdminBotSeite(TypedDict):
+    page: str
+    label: str
+    n: int
+
+
+class AdminBot(TypedDict):
+    bot: str
+    label: str
+    #: search | ai_search | ai_user | training | preview | seo | other
+    group: str
+    group_label: str
+    n: int
+    last_day: str
+    pages: list[AdminBotSeite]
+
+
+class AdminBotTag(TypedDict):
+    day: str
+    n: int
+    #: Of these, requests by AI search and AI agents.
+    ai: int
+
+
+class AdminHerkunft(TypedDict):
+    """Where visits come from and which crawlers read the site — categories
+    only (``kern/traffic.py``); no host, no user agent, no account."""
+    days: int
+    #: Visits (first page of a tab) with a known source.
+    visits: int
+    sources: list[AdminHerkunftQuelle]
+    bot_requests: int
+    bots: list[AdminBot]
+    bot_series: list[AdminBotTag]
+
+
 class AdminEreignis(TypedDict):
     key: str
     label: str

@@ -719,6 +719,26 @@ class PageViewIn(BaseModel):
     #: ``MAIL_ANLAESSE``. Das ist die **einzige** Ausnahme von „keine Query":
     #: Ohne sie ist nicht zu beantworten, ob die Mails jemanden zurückholen.
     von: str | None = Field(default=None, max_length=40)
+    #: Only on the first page of a tab: the HOST of the referrer, never its
+    #: path. The server maps it onto a category (``kern/traffic.py``) and keeps
+    #: only that — the host itself is never stored.
+    ref_host: str | None = Field(default=None, max_length=100)
+    #: Only on the first page of a tab: the value of ``utm_source`` (ChatGPT and
+    #: Perplexity tag their links with it and often send no referrer). Mapped
+    #: like ``ref_host``, never stored.
+    utm: str | None = Field(default=None, max_length=60)
+
+
+class BotHitIn(BaseModel):
+    """Crawler requests the Next.js proxy saw, summed per user agent and path."""
+    ua: str = Field(max_length=400)
+    path: str = Field(max_length=200)
+    n: int = Field(ge=1, le=100_000)
+
+
+class BotHitsIn(BaseModel):
+    """A batch from the Next.js proxy (``web/frontend/lib/bot-counter.ts``)."""
+    hits: list[BotHitIn] = Field(default_factory=list, max_length=500)
 
 
 class ActivityPageIn(BaseModel):

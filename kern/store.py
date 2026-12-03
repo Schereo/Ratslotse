@@ -790,6 +790,30 @@ CREATE TABLE IF NOT EXISTS mail_returns (
 );
 CREATE INDEX IF NOT EXISTS idx_mail_returns_day ON mail_returns(day);
 
+-- Where a visit came from, as a category (kern/traffic.py) — counted once per
+-- tab, on its first page. No host, no address, no account, no IP: the browser
+-- sends the referrer host, the server maps it and keeps only the category.
+CREATE TABLE IF NOT EXISTS visit_sources (
+    day    TEXT NOT NULL,
+    source TEXT NOT NULL,             -- see kern/traffic.py::SOURCES
+    route  TEXT NOT NULL,             -- landing page pattern (kern/seitenaufrufe.py)
+    count  INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, source, route)
+);
+CREATE INDEX IF NOT EXISTS idx_visit_sources_day ON visit_sources(day);
+
+-- Crawler requests per day, crawler category and page kind (kern/traffic.py).
+-- Crawlers run no JavaScript, so the page view counter never sees them; the
+-- Next.js proxy reports them. The user agent itself is not stored.
+CREATE TABLE IF NOT EXISTS bot_hits (
+    day   TEXT NOT NULL,
+    bot   TEXT NOT NULL,              -- see kern/traffic.py::BOT_CATEGORIES
+    page  TEXT NOT NULL,              -- see kern/traffic.py::BOT_PAGES
+    count INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, bot, page)
+);
+CREATE INDEX IF NOT EXISTS idx_bot_hits_day ON bot_hits(day);
+
 CREATE INDEX IF NOT EXISTS idx_user_activity_owner ON user_activity(owner_id);
 
 -- Ein Eintrag je Cron-Lauf, geschrieben von run_guarded (kern/alerts.py).
@@ -5330,6 +5354,90 @@ class Store:
                 )
         except Exception:  # noqa: BLE001 — Zählung darf nie einen Request brechen
             pass
+
+    def count_visit_source(self, source: str, route: str) -> None:
+        """Count where a visit came from — best effort, like the page views.
+
+        The caller maps both values first (``kern.traffic.classify_source``,
+        ``kern.seitenaufrufe.normalisieren``); an unknown category is dropped
+        here rather than stored as a row of its own.
+        """
+        from datetime import date
+
+        from kern.traffic import SOURCES
+        if source not in SOURCES:
+            return
+        try:
+            with self._conn:
+                self._conn.execute(
+                    "INSERT INTO visit_sources (day, source, route, count) VALUES (?, ?, ?, 1) "
+                    "ON CONFLICT(day, source, route) DO UPDATE SET count = count + 1",
+                    (date.today().isoformat(), source, route))
+        except Exception:  # noqa: BLE001 — counting must never break a request
+            pass
+
+    def count_bot_hits(self, hits: list[tuple[str, str, int]]) -> int:
+        """Add ``(bot, page, n)`` rows for today; returns how many requests were
+        counted. Unknown categories are dropped (see ``kern.traffic``)."""
+        from datetime import date
+
+        from kern.traffic import BOT_CATEGORIES, BOT_PAGES
+        day = date.today().isoformat()
+        rows = [(day, bot, page, n) for bot, page, n in hits
+                if bot in BOT_CATEGORIES and page in BOT_PAGES and n > 0]
+        if not rows:
+            return 0
+        with self._conn:
+            self._conn.executemany(
+                "INSERT INTO bot_hits (day, bot, page, count) VALUES (?, ?, ?, ?) "
+                "ON CONFLICT(day, bot, page) DO UPDATE SET count = count + excluded.count",
+                rows)
+        return sum(r[3] for r in rows)
+
+    def traffic_stats(self, days: int = 30) -> dict:
+        """Sources of visits and crawler requests over the last ``days`` days,
+        with the labels from ``kern.traffic`` — the admin panel shows them as
+        they come."""
+        from datetime import date
+
+        from kern.traffic import BOT_CATEGORIES, BOT_GROUPS, BOT_PAGES, SOURCES
+        days = max(1, days)
+        since = (date.today() - timedelta(days=days - 1)).isoformat()
+        sources = [{"source": r["source"], "label": SOURCES.get(r["source"], r["source"]), "n": r["n"]}
+                   for r in self._conn.execute(
+                       "SELECT source, SUM(count) n FROM visit_sources WHERE day >= ? "
+                       "GROUP BY source ORDER BY n DESC", (since,)).fetchall()]
+        pages_by_bot: dict[str, list[dict]] = {}
+        for r in self._conn.execute(
+                "SELECT bot, page, SUM(count) n FROM bot_hits WHERE day >= ? "
+                "GROUP BY bot, page ORDER BY n DESC", (since,)).fetchall():
+            pages_by_bot.setdefault(r["bot"], []).append(
+                {"page": r["page"], "label": BOT_PAGES.get(r["page"], r["page"]), "n": r["n"]})
+        bots = []
+        for r in self._conn.execute(
+                "SELECT bot, SUM(count) n, MAX(day) last_day FROM bot_hits WHERE day >= ? "
+                "GROUP BY bot ORDER BY n DESC", (since,)).fetchall():
+            label, group = BOT_CATEGORIES.get(r["bot"], (r["bot"], "other"))
+            bots.append({"bot": r["bot"], "label": label, "group": group,
+                         "group_label": BOT_GROUPS.get(group, group), "n": r["n"],
+                         "last_day": r["last_day"], "pages": pages_by_bot.get(r["bot"], [])})
+        ai = {c for c, (_, g) in BOT_CATEGORIES.items() if g in ("ai_search", "ai_user")}
+        series: dict[str, dict] = {}
+        for r in self._conn.execute(
+                "SELECT day, bot, SUM(count) n FROM bot_hits WHERE day >= ? "
+                "GROUP BY day, bot ORDER BY day", (since,)).fetchall():
+            row = series.setdefault(r["day"], {"day": r["day"], "n": 0, "ai": 0})
+            row["n"] += r["n"]
+            if r["bot"] in ai:
+                row["ai"] += r["n"]
+        return {
+            "days": days,
+            "visits": sum(s["n"] for s in sources),
+            "sources": sources,
+            "bot_requests": sum(b["n"] for b in bots),
+            "bots": bots,
+            "bot_series": list(series.values()),
+        }
 
     def record_signup_rejection(self, reason: str) -> None:
         """Eine abgewiesene Registrierung zählen (best-effort, nie load-bearing).

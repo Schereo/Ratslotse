@@ -977,6 +977,98 @@
         "title": "AdminBenchmarks",
         "type": "object"
       },
+      "AdminBot": {
+        "properties": {
+          "bot": {
+            "title": "Bot",
+            "type": "string"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "group_label": {
+            "title": "Group Label",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "last_day": {
+            "title": "Last Day",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBotSeite"
+            },
+            "title": "Pages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "bot",
+          "label",
+          "group",
+          "group_label",
+          "n",
+          "last_day",
+          "pages"
+        ],
+        "title": "AdminBot",
+        "type": "object"
+      },
+      "AdminBotSeite": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "page": {
+            "title": "Page",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "label",
+          "n"
+        ],
+        "title": "AdminBotSeite",
+        "type": "object"
+      },
+      "AdminBotTag": {
+        "properties": {
+          "ai": {
+            "title": "Ai",
+            "type": "integer"
+          },
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "n",
+          "ai"
+        ],
+        "title": "AdminBotTag",
+        "type": "object"
+      },
       "AdminClientShare": {
         "properties": {
           "client": {
@@ -1745,6 +1837,77 @@
           "signup_clients"
         ],
         "title": "AdminGrowth",
+        "type": "object"
+      },
+      "AdminHerkunft": {
+        "description": "Where visits come from and which crawlers read the site — categories\nonly (``kern/traffic.py``); no host, no user agent, no account.",
+        "properties": {
+          "bot_requests": {
+            "title": "Bot Requests",
+            "type": "integer"
+          },
+          "bot_series": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBotTag"
+            },
+            "title": "Bot Series",
+            "type": "array"
+          },
+          "bots": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBot"
+            },
+            "title": "Bots",
+            "type": "array"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AdminHerkunftQuelle"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "visits": {
+            "title": "Visits",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "days",
+          "visits",
+          "sources",
+          "bot_requests",
+          "bots",
+          "bot_series"
+        ],
+        "title": "AdminHerkunft",
+        "type": "object"
+      },
+      "AdminHerkunftQuelle": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "label",
+          "n"
+        ],
+        "title": "AdminHerkunftQuelle",
         "type": "object"
       },
       "AdminJob": {
@@ -6590,6 +6753,49 @@
           "notify_result"
         ],
         "title": "BookmarkNotificationIn",
+        "type": "object"
+      },
+      "BotHitIn": {
+        "description": "Crawler requests the Next.js proxy saw, summed per user agent and path.",
+        "properties": {
+          "n": {
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "path": {
+            "maxLength": 200,
+            "title": "Path",
+            "type": "string"
+          },
+          "ua": {
+            "maxLength": 400,
+            "title": "Ua",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ua",
+          "path",
+          "n"
+        ],
+        "title": "BotHitIn",
+        "type": "object"
+      },
+      "BotHitsIn": {
+        "description": "A batch from the Next.js proxy (``web/frontend/lib/bot-counter.ts``).",
+        "properties": {
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/BotHitIn"
+            },
+            "maxItems": 500,
+            "title": "Hits",
+            "type": "array"
+          }
+        },
+        "title": "BotHitsIn",
         "type": "object"
       },
       "BriefingBreak": {
@@ -24787,11 +24993,27 @@
             "title": "Logged In",
             "type": "boolean"
           },
+          "ref_host": {
+            "maxLength": 100,
+            "title": "Ref Host",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "route": {
             "default": "/",
             "maxLength": 200,
             "title": "Route",
             "type": "string"
+          },
+          "utm": {
+            "maxLength": 60,
+            "title": "Utm",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "von": {
             "maxLength": 40,
@@ -44200,6 +44422,50 @@
         ]
       }
     },
+    "/api/admin/stats/traffic": {
+      "get": {
+        "description": "Where visits come from and which crawlers read the site.\n\nTwo halves of the question whether search engines and AI services find\nRatslotse: the people they send (by source) and their own requests (by\ncrawler). Categories only — see ``kern/traffic.py``.",
+        "operationId": "stats_traffic_api_admin_stats_traffic_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHerkunft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stats Traffic",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/admin/users": {
       "get": {
         "description": "Nutzer-Liste mit Aktivitätssignalen (Design 20a): Themen-/Abo-/Quiz-/\nKI-Frage-Zahl + letzter Aktivitätstag je Konto.",
@@ -51750,6 +52016,51 @@
           }
         },
         "summary": "Seitenaufruf",
+        "tags": [
+          "page-views"
+        ]
+      }
+    },
+    "/api/page-views/bots": {
+      "post": {
+        "description": "Crawler requests, reported by the Next.js proxy once a minute.\n\nCrawlers run no JavaScript, so the browser-side counter above never sees\nthem. The proxy forwards bot-like user agents with the path and a count;\nhere they become a category and a page kind (``kern/traffic.py``), and the\nuser agent is dropped. A user agent that matches no category is not\ncounted at all.\n\n**Only from this host.** Everyone else gets 403 — otherwise anyone could\nwrite crawler numbers. There is no account and no token: the caller is\nthe frontend server next door.",
+        "operationId": "bot_hits_api_page_views_bots_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BotHitsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Not from this host"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bot Hits",
         "tags": [
           "page-views"
         ]
