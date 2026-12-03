@@ -239,7 +239,7 @@ function SeenButton({ selection, label }: { selection: Selection; label: string 
   if (!seen) return null;
   return <button type="button" onClick={() => seen.markSeen(selection)} disabled={seen.busy}
     aria-label={label} title="Als gesehen markieren"
-    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground/80 transition-colors hover:bg-primary/[0.06] hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60">
+    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-primary/[0.06] hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60">
     <CircleCheck className="h-5 w-5" strokeWidth={1.75} aria-hidden />
   </button>;
 }
