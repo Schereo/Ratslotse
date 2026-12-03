@@ -1,6 +1,7 @@
 # Plan: backfill the council archive 2006–2017
 
-Status: proposed (03.12.2026), waiting for Tim's decisions under "Open questions".
+Status: proposed (03.12.2026), model choice agreed with Tim the same evening;
+waiting for his decisions under "Open questions".
 
 ## Why
 
@@ -41,6 +42,31 @@ Old protocols parse fine. The resolution itself came out as "accepted, by
 majority" with its text, and the joint SPD/Grüne amendment is a decision of
 its own.
 
+## Model choice (measured 03.12.2026, evening)
+
+The first measurement ran every step on today's models — DeepSeek V4 Pro
+does most of the work. Cheaper models were measured on the same February 2012
+sample. **Relace was excluded** via `NWZ_OPENROUTER_IGNORE`: by price,
+OpenRouter routes DeepSeek there by default, and Relace serves an fp4-quantised
+model and charges more per output token. Pro against Pro is the noise floor.
+
+| Step | V4 Flash against Pro | Pro against Pro | Cost Flash / Pro | Choice |
+|---|---|---|---:|---|
+| Protocols (110 official results from the Ratsinfo) | 94–99 found, 84–88 right (2 runs) | Pro: 96 found, 85 right | $0.021 / $0.152 | **V4 Flash** — within noise |
+| Interest | Spearman 0.75, mean 12.8 points apart | 0.78, 10.0 points | $0.004 / $0.043 | **V4 Flash** — within noise |
+| "Einfach erklärt" | outcome eval 20/20 (`eval/run_ergebnis_texte.py`) | 20/20 | $0.003 / $0.044 | **V4 Flash** — correct, slightly less plain language |
+| Classification (policy field) | 121/133 the same | 129/133 | $0.005 / $0.053 | **V4 Pro** — Flash puts "Ortsfeuerwehr" under administration |
+
+Also measured for the protocols and dropped: GPT-6 Luna (79 of 95 outcomes
+right), Gemini 3.1 Flash Lite, GLM 5.3 Flash and Qwen 3.8 Flash (broken JSON on
+2–9 of 11 protocols). A Chinese provider for V4 Flash would save about
+$0.20 on the whole run; the China exclusion stays.
+
+Speeches, session sentences and impact stay on GPT-6 Luna, on the flex tier
+(half the price at the same quality, `docs/modell-batch-flex.md`). Goals,
+entities and their descriptions stay on V4 Pro (not measured with Flash; small
+amounts).
+
 ## Volume
 
 | | 2006–2017 | Basis |
@@ -56,23 +82,29 @@ That is 1.2 to 1.6 times today's archive (8,839 decisions 2018–2025).
 
 ## Cost
 
-| Step | Low | High |
-|---|---:|---:|
-| Protocols | $15.9 | $17.2 |
-| "Einfach erklärt" | $8.4 | $11.8 |
-| Speeches | $5.9 | $6.4 |
-| Interest | $3.7 | $5.2 |
-| Classification | $2.8 | $4.0 |
-| Places, entities, goals, impact, session sentences | $3.6 | $4.9 |
-| Entity descriptions, Mein Viertel | $1.5 | $3.0 |
-| **Sum** | **$42** | **$52** |
-| plus 20 % for retries | **$50** | **$63** |
-| optional: OCR for scanned attachments | +$3 | +$17 |
+With the model choice above, from the measured per-unit costs:
 
-**Expect about $55–65, at most about $80 with full OCR.** Embeddings
-(decisions, speeches, attachment chunks), full texts, the Beratungsfolge,
-Akten, importance scores and the full-text index cost no model calls, only
-CPU time on the server.
+| Step | Model | Low | High |
+|---|---|---:|---:|
+| Classification | V4 Pro | $4.3 | $6.0 |
+| Speeches | GPT-6 Luna, flex | $2.9 | $3.2 |
+| Protocols | V4 Flash | $2.2 | $2.4 |
+| Entities | V4 Pro | $1.3 | $1.8 |
+| Places | Gemini 3.1 Flash Lite | $1.3 | $1.8 |
+| Goals | V4 Pro | $0.4 | $0.6 |
+| Interest | V4 Flash | $0.4 | $0.5 |
+| "Einfach erklärt" | V4 Flash | $0.2 | $0.3 |
+| Session sentences, impact | GPT-6 Luna, flex | $0.3 | $0.4 |
+| Entity descriptions, Mein Viertel | V4 Pro, GPT-6 Luna | $2.0 | $3.0 |
+| **Sum** | | **$15** | **$20** |
+| plus 20 % for retries | | **$18** | **$24** |
+| optional: OCR for scanned attachments | Gemini 3.1 Flash Lite | +$3 | +$17 |
+
+**Expect about $20, at most about $40 with full OCR** — against $50–63 with
+today's models. "Einfach erklärt" on V4 Pro instead of Flash would add
+$4–5. Embeddings (decisions, speeches, attachment chunks), full texts, the
+Beratungsfolge, Akten, importance scores and the full-text index cost no model
+calls, only CPU time on the server.
 
 OCR range: today 49 of 6,845 attachments went through OCR (908 pages). The
 low end assumes the same rate. The high end assumes 5 % of old pages are
@@ -85,9 +117,10 @@ from 2025/26), so a 2019 document does not have them either.
 
 ## Runtime
 
-From the sample (4 workers): protocols ≈ 5 h, "Einfach erklärt" ≈ 7 h,
-speeches ≈ 4 h, Vorlagen ≈ 1.5 h, interest and classification ≈ 3 h, plus
-embeddings on the CPU. **About 20–25 hours in all**, which is two to three
+From the sample (4 workers): protocols ≈ 5 h, speeches ≈ 4 h, Vorlagen
+≈ 1.5 h, interest and classification ≈ 3 h, plus embeddings on the CPU.
+"Einfach erklärt" took ≈ 7 h on V4 Pro, mostly thinking tokens; V4 Flash
+writes about a tenth of the output. **About 15–20 hours in all**, which is two
 nights in yearly tranches. Every step works in batches and gets out of the
 deploy's way (`kern/stopp.py`).
 
@@ -97,21 +130,27 @@ deploy's way (`kern/stopp.py`).
    title: `… vom 22.12.2011) Beschluss: geändert beschlossen`. The scraper
    should cut it off, and check the result against the Ratsinfo result.
 2. **`nachlauf_sitzungen.py --bis JJJJ-MM`**, so that one year can run on its own.
-3. **One runner per year:** `scripts/archive_backfill.py --year 2012
+3. **Models for the run, not for the crons:** the runner sets
+   `COUNCIL_PROTOCOL_MODEL`, `COUNCIL_INTEREST_MODEL` and `COUNCIL_SIMPLE_MODEL`
+   to `deepseek/deepseek-v4-flash` and adds `relace` to
+   `NWZ_OPENROUTER_IGNORE`, in its own process only. Speeches, session
+   sentences and impact call with `_tarif="flex"`. Whether the daily crons
+   switch too is a separate decision.
+4. **One runner per year:** `scripts/archive_backfill.py --year 2012
    [--trocken]`. It chains the steps below over that year's sessions only.
    A cost cap goes through `stopp.ausgeben`, and it reports counts per step.
    The first run on Prod goes through a workflow (`ops-archive-backfill.yml`,
    input `year`), following the pattern of `ops-stammdaten-backfill.yml`.
-4. **No notifications.** Topic matching runs with `--ohne-meldungen`. N3
+5. **No notifications.** Topic matching runs with `--ohne-meldungen`. N3
    result mails only fire for protocols that `check_protocols` itself has just
    parsed, so the runner never calls `melde_ergebnisse`. Topic mails already
    have an age guard (`meldestichtage`). A test on the 2012 sample confirms
    that nothing gets enqueued.
-5. **Old committees.** Committees from older terms (e.g. "Ausschuss für
+6. **Old committees.** Committees from older terms (e.g. "Ausschuss für
    Stadtgrün, Umwelt und Klima") must not show up as current committees in
    `list_committees` or the committee pages. The filter is: a meeting within
    the last 24 months.
-6. **Date floor for "now" features**, depending on the answers below: Mein
+7. **Date floor for "now" features**, depending on the answers below: Mein
    Viertel, Fundstück des Tages, quiz.
 
 ## Order per year (newest first, 2017 → 2006)
