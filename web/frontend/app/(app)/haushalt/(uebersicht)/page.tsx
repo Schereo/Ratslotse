@@ -48,7 +48,7 @@ import { NahtSaeulen, type NahtJahr } from "@/components/grafik/naht-saeulen";
 import { useScrollRand } from "@/lib/use-scroll-rand";
 import { cn } from "@/lib/utils";
 import {
-  AUSGABEN_QUELLE_LABEL, HaushaltAuswahl, haushaltUrl,
+  AUSGABEN_QUELLE_LABEL, HaushaltAuswahl, haushaltUrl, abschluss,
   ausgabenKonflikte, expense_series,
   deMio, fehlendeJahre, flussJahre, jahreSortiert, mio, quellenLabel, summe,
 } from "@/lib/haushalt";
@@ -156,6 +156,9 @@ export default function HaushaltPage() {
   // Der Kassenzettel braucht die amtliche Einwohnerzahl und läuft nur fürs
   // jüngste Planjahr (Begründung im Kopf dieser Datei).
   const zeigtZettel = aktJahr === years[years.length - 1] && data.population != null;
+  // Was das gewählte Jahr laut Jahresabschluss tatsächlich ergab — `null`,
+  // solange der Abschluss fehlt. Dann führt die Tafel das Ist.
+  const ist = abschluss(data, aktJahr);
 
   // Angemeldet wird nur, was auf DIESER Seite auch zitiert wird — sonst stünde
   // im Verzeichnis ein Beleg für nichts, und die seitenweise Nummerierung
@@ -252,6 +255,7 @@ export default function HaushaltPage() {
         zeilen={zeilen}
         year={aktJahr}
         aktuell={aktJahr === years[years.length - 1]}
+        ist={ist}
         aktion={
           <Segmented value={visual} onChange={setVisual} options={[
             { value: "balken", label: "Balken" },
@@ -299,7 +303,7 @@ export default function HaushaltPage() {
           („aus dem Ersparten"). */}
       {zeigtZettel && data.population ? (
         <Kassenzettel daten={data} year={aktJahr} population={data.population} />
-      ) : defizit != null && defizit > 0 ? (
+      ) : !ist && defizit != null && defizit > 0 ? (
         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.11em] text-muted-foreground">
             Abgeschlossenes Haushaltsjahr
