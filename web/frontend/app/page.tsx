@@ -18,6 +18,7 @@ import { Reveal } from "@/components/reveal";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   title: "Ratslotse — Oldenburger Ratsinformationen verständlich",
   description:
     "Beschlüsse des Oldenburger Stadtrats durchsuchen, Fragen in eigenen Worten stellen, Themen auf der Karte entdecken und den Rat besser verstehen. Aus dem amtlichen Ratsinformationssystem, verständlich aufbereitet.",

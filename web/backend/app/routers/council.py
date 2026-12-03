@@ -79,7 +79,8 @@ from ..antworten import (AnalysisData, PageQuestions, SessionItemDetail, Elected
                          PlaceDetail, PLANZEICHNUNG_JPEG, SEITENBILD_JPEG, DocumentPages, PolicyFieldRecaps, PolicyFields,
                          PublicNumbers, QaExampleSession, QaExamples,
                          QaShare, QaShareToken, ResearchCurrent, ResearchSnapshot, ResearchStarted,
-                         ResearchStopped, SessionDetail, SessionList, SharePreview, Speeches,
+                         ResearchStopped, SessionDetail, SessionList, SharePreview, SitemapIndex, SitemapTopics,
+                         SitemapYearPages, Speeches,
                          SSE_ERKLAERUNG, SSE_FRAGE, SSE_RECHERCHE,
                          TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThisWeek,
                          TodayBriefing, TrendData)
@@ -4716,6 +4717,48 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         }
 
     raise HTTPException(status.HTTP_404_NOT_FOUND, "Unbekannte Vorschau-Art.")
+
+
+# ---- Sitemap (search engines and AI search agents) ----
+# Public on purpose, like `preview`: it lists addresses of pages that anyone
+# can read without an account, nothing else. The frontend turns it into
+# `/sitemap.xml` (web/frontend/app/sitemap.xml) and caches it for an hour;
+# here every answer is built once per data state (app/response_cache.py), so
+# a crawler fetching the sitemap a thousand times costs one query each.
+
+#: Years outside this range cannot hold sessions; they get a 404 instead of a
+#: query (and a cache entry) per invented year.
+_SITEMAP_YEARS = range(2000, 2100)
+
+
+@router.get("/sitemap")
+def sitemap_index(store: CouncilStore = Depends(get_council_store)) -> SitemapIndex:
+    """The years with public council pages, each with its page count and the
+    date of its newest change."""
+    items = features.an("punkt-seite")
+    return cast(SitemapIndex, response_cache.cached(
+        "council.sitemap", [store],
+        lambda: {"years": store.sitemap_years(with_items=items), "items": items},
+        key=items, maxsize=2, per_day=False))
+
+
+@router.get("/sitemap/topics")
+def sitemap_topics(store: CouncilStore = Depends(get_council_store)) -> SitemapTopics:
+    """Topic pages (entities with at least one decision, never people)."""
+    return cast(SitemapTopics, response_cache.cached(
+        "council.sitemap_topics", [store], lambda: {"topics": store.sitemap_topics()}, per_day=False))
+
+
+@router.get("/sitemap/{year}")
+def sitemap_year(year: int, store: CouncilStore = Depends(get_council_store)) -> SitemapYearPages:
+    """All public pages of one year (by session date): decisions, sessions
+    and — with the flag ``punkt-seite`` — public agenda items."""
+    if year not in _SITEMAP_YEARS:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kein Jahr mit Sitzungen.")
+    items = features.an("punkt-seite")
+    return cast(SitemapYearPages, response_cache.cached(
+        "council.sitemap_year", [store], lambda: store.sitemap_year(year, with_items=items),
+        key=(year, items), maxsize=24, per_day=False))
 
 
 @router.get("/entity/{slug}")

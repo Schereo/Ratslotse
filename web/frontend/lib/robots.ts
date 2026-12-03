@@ -1,0 +1,77 @@
+import type { MetadataRoute } from "next";
+import { SITE } from "./sitemap";
+
+/**
+ * Who may crawl what (app/robots.ts).
+ *
+ * **Search yes, training no** (Tim's decision 03.12.2026). Search engines and
+ * the agents that look things up for a person — OAI-SearchBot, ChatGPT-User,
+ * PerplexityBot, Claude-User/-SearchBot — fall under `*` and may read the
+ * public council pages. The crawlers that collect training data are shut
+ * out; the list is the one the city's own council information system uses
+ * (ratsinfo.oldenburg.de/robots.txt).
+ *
+ * **Which council pages.** Exactly the ones anyone can read without an
+ * account and that have content of their own: decisions, sessions, agenda
+ * items, topics (`lib/public-routes.ts` lists what is open). Everything else
+ * under `/council` stays closed:
+ * - `/council/person` — pages about named people. Open question for Tim,
+ *   until then closed.
+ * - `/council/sitzung/mitlesen` — a live view of a session, the same content
+ *   as the session page.
+ * - the search, lists, map, plans, ideas, the new council — they need an
+ *   account; a crawler would only see the way to the login.
+ *
+ * **Rule order matters.** Google and Bing take the longest matching rule
+ * (`Allow: /council/decision` beats `Disallow: /council`); simpler parsers
+ * take the first. Next writes `Allow` before `Disallow`, so both agree — as
+ * long as there is no `Allow: /`, which would win everything for the simple
+ * ones. `/` is allowed anyway when nothing forbids it.
+ */
+
+/** Crawlers that collect training data. `Google-Extended` and
+ *  `Applebot-Extended` are not crawlers but switches: they keep Googlebot's
+ *  and Applebot's pages out of training without touching search. */
+export const TRAINING_CRAWLERS = [
+  "GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended", "meta-externalagent",
+];
+
+/** Council pages crawlers may read (all four render server-side). */
+export const OPEN_COUNCIL_PAGES = [
+  "/council/decision", "/council/sitzung", "/council/punkt", "/council/thema",
+];
+
+export const CLOSED_PATHS = [
+  "/api/",
+  // The app behind the login (app/(app)/…) — a crawler sees the way to /login.
+  "/abos", "/account", "/admin", "/bookmarks", "/council", "/dashboard", "/fragen", "/haushalt",
+  "/karte", "/quiz", "/topics", "/viertel", "/werkzeuge",
+  // Under /council, closed although longer than an open path above.
+  "/council/person", "/council/sitzung/mitlesen",
+  // Accounts and personal links.
+  "/login", "/register", "/forgot-password", "/reset-password", "/verify-email",
+  "/notiz-einladung", "/oauth",
+  // The betting game: its scoreboards carry the names players gave themselves.
+  "/tipp",
+  // Variants of open pages that only add a parameter: the way back to the
+  // search a decision was opened from (one per hit and search!), the agenda
+  // item a session page jumps to. Written out per page on purpose — a short
+  // `/*?*suche=` loses against the longer `Allow: /council/decision`.
+  "/council/decision?*suche=", "/council/sitzung?*top=",
+];
+
+export function robotsRules(devBuild: boolean): MetadataRoute.Robots {
+  // dev.ratslotse.de (built with NEXT_PUBLIC_RATSLOTSE_ENV=dev) must never be
+  // indexed: since 10/2026 dev is reachable without Basic-Auth, and a crawled
+  // copy would compete with ratslotse.de. Caddy additionally sends
+  // `X-Robots-Tag: noindex` there.
+  if (devBuild) return { rules: { userAgent: "*", disallow: "/" } };
+  return {
+    rules: [
+      { userAgent: TRAINING_CRAWLERS, disallow: "/" },
+      { userAgent: "*", allow: OPEN_COUNCIL_PAGES, disallow: CLOSED_PATHS },
+    ],
+    sitemap: `${SITE}/sitemap.xml`,
+    host: SITE,
+  };
+}

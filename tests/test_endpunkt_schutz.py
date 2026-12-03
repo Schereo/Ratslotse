@@ -203,6 +203,12 @@ OEFFENTLICH = {
     ("get", "/api/council/preview/{kind}/{key:path}"),
     ("get", "/api/council/plan-bild/{document_id}"),
 
+    # Die Sitemap für Suchmaschinen (council/store_sitemap.py): nur Adressen
+    # von Seiten, die ohnehin jede*r ohne Konto lesen kann — Crawler haben keins.
+    ("get", "/api/council/sitemap"),
+    ("get", "/api/council/sitemap/topics"),
+    ("get", "/api/council/sitemap/{year}"),
+
     # Der Kalender-Feed: Apple Kalender, Google und Outlook rufen ihn ohne
     # Konto ab, ein Kalender-Abo kennt keine Anmeldung. Autorisiert ist er
     # über das Token in der Adresse (eigenes Geheimnis je Konto, erneuerbar);

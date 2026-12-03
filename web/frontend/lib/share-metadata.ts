@@ -45,7 +45,10 @@ async function holeVorschau(art: VorschauArt, key: string) {
 }
 
 /** Fertige `Metadata` für eine geteilte Detailseite. Ohne Treffer bleibt es bei
- *  den Vorgaben aus dem Wurzel-Layout. */
+ *  den Vorgaben aus dem Wurzel-Layout — die kanonische Adresse steht trotzdem:
+ *  Sie hängt nicht an der Vorschau, und ohne sie zählte jede Variante
+ *  (`&zeig=…`, Tracking-Parameter) für Suchmaschinen als eigene Seite.
+ *  `pfad` ist deshalb die bereinigte Adresse, nicht die aufgerufene. */
 export async function vorschauMetadata(
   art: VorschauArt,
   key: string | undefined,
@@ -53,7 +56,7 @@ export async function vorschauMetadata(
 ): Promise<Metadata> {
   if (!key) return {};
   const v = await holeVorschau(art, key);
-  if (!v) return {};
+  if (!v) return { alternates: { canonical: pfad } };
   return {
     title: v.title,
     description: v.description,

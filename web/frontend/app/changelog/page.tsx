@@ -7,6 +7,7 @@ import { BackLink } from "@/components/back-link";
 import { KopfKontoLink } from "@/components/kopf-konto-link";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/changelog" },
   title: "Changelog – Ratslotse",
   description: "Alle nennenswerten Änderungen an Ratslotse, nach Version.",
 };

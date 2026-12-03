@@ -7,6 +7,7 @@ import { KONTAKT_EMAIL, KONTAKT_MAILTO } from "@/lib/kontakt";
 import { KopfKontoLink } from "@/components/kopf-konto-link";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/hilfe" },
   title: "Hilfe & Kontakt – Ratslotse",
   description: "Fragen, Fehler oder Probleme mit dem Konto? Hier erreichst du den Ratslotse-Support.",
 };

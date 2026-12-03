@@ -38892,6 +38892,182 @@
         "title": "SimilarDecision",
         "type": "object"
       },
+      "SitemapDecision": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lastmod": {
+            "title": "Lastmod",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "lastmod"
+        ],
+        "title": "SitemapDecision",
+        "type": "object"
+      },
+      "SitemapIndex": {
+        "description": "The years of the sitemap (council/store_sitemap.py). ``items`` says\nwhether agenda item pages are listed — they are only with the flag\n``punkt-seite``.",
+        "properties": {
+          "items": {
+            "title": "Items",
+            "type": "boolean"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapYearSummary"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "years",
+          "items"
+        ],
+        "title": "SitemapIndex",
+        "type": "object"
+      },
+      "SitemapItem": {
+        "properties": {
+          "item_number": {
+            "title": "Item Number",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "lastmod": {
+            "title": "Lastmod",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ksinr",
+          "item_number",
+          "lastmod"
+        ],
+        "title": "SitemapItem",
+        "type": "object"
+      },
+      "SitemapSession": {
+        "properties": {
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "lastmod": {
+            "title": "Lastmod",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ksinr",
+          "lastmod"
+        ],
+        "title": "SitemapSession",
+        "type": "object"
+      },
+      "SitemapTopic": {
+        "properties": {
+          "lastmod": {
+            "title": "Lastmod",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "lastmod"
+        ],
+        "title": "SitemapTopic",
+        "type": "object"
+      },
+      "SitemapTopics": {
+        "properties": {
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapTopic"
+            },
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "topics"
+        ],
+        "title": "SitemapTopics",
+        "type": "object"
+      },
+      "SitemapYearPages": {
+        "description": "Every public page of one year, for ``/sitemaps/council-<year>.xml``.",
+        "properties": {
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapDecision"
+            },
+            "title": "Decisions",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapSession"
+            },
+            "title": "Sessions",
+            "type": "array"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "decisions",
+          "sessions",
+          "items"
+        ],
+        "title": "SitemapYearPages",
+        "type": "object"
+      },
+      "SitemapYearSummary": {
+        "properties": {
+          "lastmod": {
+            "title": "Lastmod",
+            "type": "string"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": "integer"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "lastmod",
+          "pages"
+        ],
+        "title": "SitemapYearSummary",
+        "type": "object"
+      },
       "SocialDecision": {
         "description": "Fester SELECT im Router plus ``votes`` — deshalb hier vollständig.",
         "properties": {
@@ -49640,6 +49816,93 @@
           }
         },
         "summary": "Sessions",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/sitemap": {
+      "get": {
+        "description": "The years with public council pages, each with its page count and the\ndate of its newest change.",
+        "operationId": "sitemap_index_api_council_sitemap_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapIndex"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sitemap Index",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/sitemap/topics": {
+      "get": {
+        "description": "Topic pages (entities with at least one decision, never people).",
+        "operationId": "sitemap_topics_api_council_sitemap_topics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapTopics"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sitemap Topics",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/sitemap/{year}": {
+      "get": {
+        "description": "All public pages of one year (by session date): decisions, sessions\nand — with the flag ``punkt-seite`` — public agenda items.",
+        "operationId": "sitemap_year_api_council_sitemap__year__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "title": "Year",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapYearPages"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sitemap Year",
         "tags": [
           "council"
         ]

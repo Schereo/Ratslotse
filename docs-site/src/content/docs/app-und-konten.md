@@ -240,6 +240,49 @@ Sitzungsübersicht als Fallback würde eine Anmeldung verlangen.
 `history.length > 1` unterscheidet diese Fälle nicht, weil es auch
 Einträge anderer Websites zählt.
 
+### Suchmaschinen und KI-Agenten
+
+Seit 12/2026 dürfen Suchmaschinen und die Agenten hinter KI-Suchen
+(OAI-SearchBot, PerplexityBot, Claude-User …) die offenen Ratsseiten lesen.
+Crawler, die Trainingsdaten sammeln, sind ausgesperrt — dieselbe Liste wie im
+Ratsinformationssystem der Stadt: GPTBot, ClaudeBot, CCBot, Google-Extended,
+Applebot-Extended, meta-externalagent. Regeln und Begründung stehen in
+`web/frontend/lib/robots.ts`, `web/frontend/lib/robots.test.ts` prüft sie so,
+wie Google sie liest (die längste passende Regel gewinnt).
+
+| Pfad | Für Crawler |
+|---|---|
+| `/council/decision`, `/council/sitzung`, `/council/punkt`, `/council/thema` | offen |
+| `/council/person` | gesperrt — Seiten über namentlich genannte Personen |
+| `/council/sitzung/mitlesen`, alles Übrige unter `/council` | gesperrt — Live-Ansicht bzw. nur mit Konto |
+| Varianten mit `?suche=` (Beschluss) und `&top=` (Sitzung) | gesperrt — dieselbe Seite mit Rücksprung bzw. Sprungziel |
+| App-Bereiche hinter der Anmeldung, Konto-Seiten, `/tipp`, `/api/` | gesperrt |
+
+Auf dev sperrt `robots.ts` weiterhin alles.
+
+**Die Sitemap** ist ein Index (`/sitemap.xml`) mit einer Datei je Jahr der
+Sitzung (`/sitemaps/council-2025.xml`), dazu `/sitemaps/topics.xml` und
+`/sitemaps/pages.xml` für die festen Seiten. Was hineinkommt, entscheidet das
+Backend (`council/store_sitemap.py`, öffentlich über
+`GET /api/council/sitemap`, `…/sitemap/{year}` und `…/sitemap/topics`): Sitzungen,
+Beschlüsse ohne Teilabstimmungen, öffentliche Tagesordnungspunkte nur mit dem
+Schalter `punkt-seite`, Themen nie der Art `person`. `lastmod` ist ein Datum je
+Sitzung: das jüngere von Protokoll-Auslesung und Tagesordnungs-Stand. Das
+Backend rechnet jede Antwort einmal je Datenstand (`app/response_cache.py`),
+das Frontend hält sie eine Stunde. Ist das Backend nicht erreichbar, antworten
+die Sitemaps mit 503 statt mit einer verkürzten Liste.
+
+**Kanonische Adressen:** Jede Detailseite nennt ihre bereinigte Adresse
+(`alternates.canonical`, `lib/share-metadata.ts`) — auch wenn die Vorschau
+ausfällt. Varianten mit `&zeig=`, `&suche=` oder Tracking-Parametern zählen so
+nicht als eigene Seiten; die Sitzung aus der Liste (`/council?ksinr=…`) zeigt
+auf `/council/sitzung?ksinr=…`.
+
+**`/llms.txt`** beschreibt in wenigen Zeilen, was Ratslotse ist, welche
+Adressmuster es gibt und wie Agenten über den [MCP-Server](/docs/mcp/) an die
+Daten kommen (`web/frontend/app/llms.txt/route.ts`). Zeilen zu Seiten hinter
+einem Schalter erscheinen nur, solange er an ist.
+
 ### Sign in with Apple
 
 `web/backend/app/routers/auth_apple.py`. Die App holt über das native
