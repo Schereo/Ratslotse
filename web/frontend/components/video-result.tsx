@@ -22,8 +22,9 @@ import { voteLabel } from "@/components/decision-ui";
  *   Vorbehalt (Ehrlichkeit ist Designprinzip — der Disclaimer hat einen
  *   festen Ort und hängt nicht an jedem Chip einzeln).
  *
- * Beide erscheinen nur, solange der TOP keinen Protokoll-Beschluss hat —
- * sobald das Protokoll da ist, gewinnt es, und die Chips verschwinden.
+ * Beide erscheinen nur, solange die Sitzung kein Protokoll hat, und dann
+ * nur an TOPs ohne Beschluss — sobald das Protokoll da ist, gewinnt es, und
+ * Chips wie Hinweis verschwinden ganz (`lib/ergebnisse.ts`).
  */
 
 /** Farben wie OUTCOME_DOT_CLS in decision-ui.tsx — `removed` gibt es nur
