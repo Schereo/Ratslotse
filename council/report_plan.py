@@ -166,52 +166,63 @@ class Component:
     render: Callable[[str, dict], str]
     #: Braucht eine Überschrift (alles außer der Antwort ganz oben).
     titled: bool = True
+    #: Length cap the writer gets — keeps the report short (Tim, 03.12.2026:
+    #: "kurze Sätze, nicht so extrem lang").
+    budget: str = "so kurz wie möglich"
 
 
 COMPONENTS: dict[str, Component] = {c.key: c for c in (
     Component("answer", "Die direkte Antwort auf die Frage in ein bis drei Sätzen.",
-              '{"text": "1–3 Sätze, Kernantwort zuerst, mit Belegen"}', _md_text, titled=False),
+              '{"text": "1–3 Sätze, Kernantwort zuerst, mit Belegen"}', _md_text, titled=False, budget="höchstens 3 kurze Sätze"),
     Component("verdict", "Ja/Nein-Frage: das Urteil vorneweg, mit einem Satz Begründung.",
               '{"urteil": "ja" | "nein" | "teilweise" | "offen", "text": "ein Satz Begründung mit Beleg"}',
-              _md_verdict, titled=False),
+              _md_verdict, titled=False, budget="ein kurzer Satz"),
     Component("figures", "Ein bis vier Kennzahlen, die die Frage beantworten (Betrag, Hebesatz, "
               "Anzahl, Fläche) — jede mit Stand und Beleg.",
               '{"zahlen": [{"wert": "57,3 Mio. €", "was": "wofür die Zahl steht", '
-              '"stand": "Monat/Jahr", "beleg": "[id] oder Quelle"}]}', _md_figures),
+              '"stand": "Monat/Jahr", "beleg": "[id] oder Quelle"}]}', _md_figures,
+              budget="höchstens 4 Zahlen, je Erklärung höchstens 8 Wörter"),
     Component("timeline", "Ein Verlauf über die Zeit: Stationen mit Datum, älteste zuerst.",
               '{"stationen": [{"datum": "TT.MM.JJJJ", "text": "was geschah", "beleg": "[id] oder Quelle"}]}',
-              _md_timeline),
+              _md_timeline, budget="höchstens 8 Stationen, je ein kurzer Satz"),
     Component("agenda", "Eine Sitzung: was zu jedem Tagesordnungspunkt entschieden wurde.",
               '{"punkte": [{"titel": "Tagesordnungspunkt", "ergebnis": "beschlossen | abgelehnt | '
               'vertagt | zur Kenntnis genommen | …", "text": "worum es ging, ein Satz", "beleg": "[id]"}]}',
-              _md_agenda),
+              _md_agenda, budget="je Tagesordnungspunkt ein kurzer Satz"),
     Component("positions", "Wer wo steht: Fraktionen, Gruppen oder Personen mit ihrer Haltung "
               "und ihrem wichtigsten Argument.",
               '{"positionen": [{"wer": "Fraktion oder Person", "haltung": "dafür | dagegen | '
               'gespalten | offen | gewandelt", "text": "Kernargument", "beleg": "[id] oder Quelle"}]}',
-              _md_positions),
+              _md_positions, budget="höchstens 6 Einträge, je ein kurzer Satz"),
     Component("quotes", "Wörtliche Aussagen aus Wortbeiträgen, wenn der Wortlaut zählt.",
               '{"zitate": [{"wer": "Name (Fraktion)", "datum": "TT.MM.JJJJ", "zitat": "wörtlich '
-              'aus dem Wortbeitrag", "beleg": "Quelle"}]}', _md_quotes),
+              'aus dem Wortbeitrag", "beleg": "Quelle"}]}', _md_quotes,
+              budget="höchstens 3 Zitate, je höchstens 2 Sätze"),
     Component("table", "Werte zum Vergleichen in Zeilen und Spalten (Jahre, Varianten, Plan und Ist).",
-              '{"spalten": ["…", "…"], "zeilen": [["…", "…"]], "beleg": "[id] oder Quelle"}', _md_table),
+              '{"spalten": ["…", "…"], "zeilen": [["…", "…"]], "beleg": "[id] oder Quelle"}', _md_table,
+              budget="höchstens 8 Zeilen"),
     Component("section", "Ein Abschnitt Fließtext oder Liste zu einem Aspekt, der in keinen "
               "anderen Baustein passt.",
-              '{"text": "Markdown: Absätze und Spiegelstriche, keine Überschriften"}', _md_text),
+              '{"text": "Markdown: Absätze und Spiegelstriche, keine Überschriften"}', _md_text,
+              budget="höchstens 80 Wörter"),
     Component("next_steps", "Was als Nächstes ansteht oder noch offen ist, mit Datum, wo eins bekannt ist.",
               '{"punkte": [{"datum": "TT.MM.JJJJ oder leer", "text": "was ansteht", "beleg": "[id] oder Quelle"}]}',
-              _md_steps),
+              _md_steps, budget="höchstens 4 Punkte, je ein kurzer Satz"),
     Component("gap", "Was die Unterlagen zu einem naheliegenden Aspekt der Frage NICHT hergeben.",
-              '{"text": "ein bis zwei Sätze, was fehlt"}', _md_text),
+              '{"text": "ein bis zwei Sätze, was fehlt"}', _md_text, budget="ein Satz"),
 )}
 
 #: Was zuerst stehen darf: die Antwort auf die Frage.
 FIRST = ("answer", "verdict")
 
 
-def toolbox() -> str:
-    """Der Baukasten, wie ihn der Planer liest."""
-    return "\n".join(f"- `{c.key}`: {c.use}" for c in COMPONENTS.values())
+def toolbox(full: bool = False) -> str:
+    """Der Baukasten, wie ihn der Planer liest — ``full`` mit Datenform und
+    Umfang, für den Einzelaufruf, der plant und schreibt."""
+    if not full:
+        return "\n".join(f"- `{c.key}`: {c.use}" for c in COMPONENTS.values())
+    return "\n".join(f"- `{c.key}`: {c.use} Umfang: {c.budget}.\n  daten: {c.data}"
+                     for c in COMPONENTS.values())
 
 
 # --------------------------------------------------------------------------- #
@@ -265,35 +276,50 @@ def _plan_text(plan: dict) -> str:
                      + f": {b['auftrag']}" for i, b in enumerate(plan["bausteine"], 1))
 
 
-def _call(model: str, feature: str, prompt: str, max_tokens: int) -> dict:
+def _thinking(model: str, feature: str, effort: str | None) -> dict:
+    """Reasoning setting: an explicit ``effort`` (measurement variants) wins
+    over the measured default in ``llm.WEB_DENKAUFWAND``."""
+    if effort:
+        return {"extra_body": {"reasoning": {"effort": effort}}}
+    return llm.web_denk_extra(model, feature)
+
+
+def _call(model: str, feature: str, prompt: str, max_tokens: int,
+          effort: str | None = None) -> dict:
+    # One branch per feature: the cost guard wants the `_feature` name literally.
+    messages = [{"role": "user", "content": prompt}]
     if feature == "deep_plan":
         resp = llm.chat_complete(model=model, _feature="deep_plan", temperature=0.2,
                                  max_tokens=max_tokens, timeout=qa.DEEP_FRIST_S,
-                                 response_format={"type": "json_object"},
-                                 messages=[{"role": "user", "content": prompt}],
-                                 **llm.web_denk_extra(model, "deep_plan"))
+                                 response_format={"type": "json_object"}, messages=messages,
+                                 **_thinking(model, feature, effort))
+    elif feature == "deep_oneshot":
+        resp = llm.chat_complete(model=model, _feature="deep_oneshot", temperature=0.2,
+                                 max_tokens=max_tokens, timeout=qa.DEEP_FRIST_S,
+                                 response_format={"type": "json_object"}, messages=messages,
+                                 **_thinking(model, feature, effort))
     else:
         resp = llm.chat_complete(model=model, _feature="deep_block", temperature=0.2,
                                  max_tokens=max_tokens, timeout=qa.DEEP_FRIST_S,
-                                 response_format={"type": "json_object"},
-                                 messages=[{"role": "user", "content": prompt}],
-                                 **llm.web_denk_extra(model, "deep_block"))
+                                 response_format={"type": "json_object"}, messages=messages,
+                                 **_thinking(model, feature, effort))
     return _json(resp.choices[0].message.content or "")
 
 
-def plan(question: str, material: dict[str, str], model: str) -> dict:
+def plan(question: str, material: dict[str, str], model: str, effort: str | None = None) -> dict:
     """Die Form des Berichts — oder ``{}``, wenn kein brauchbarer Plan entstand."""
     prompt = prompts.render("deep_plan", question=question.strip()[:300], heute=qa._heute(),
                             baukasten=toolbox(), **material)
     try:
-        p = clean_plan(_call(model, "deep_plan", prompt, 2500))
+        p = clean_plan(_call(model, "deep_plan", prompt, 2500, effort))
     except Exception:  # noqa: BLE001 — ohne Plan schreibt der Bericht wie bisher
         _log.warning("deep: Planung scheiterte", exc_info=True)
         return {}
     return p if p["bausteine"] else {}
 
 
-def write_block(question: str, material: dict[str, str], p: dict, nr: int, model: str) -> dict:
+def write_block(question: str, material: dict[str, str], p: dict, nr: int, model: str,
+                effort: str | None = None) -> dict:
     """Einen Baustein schreiben: ``{"typ", "titel", "daten"}`` — ``daten`` leer, wenn nichts kam."""
     b = p["bausteine"][nr]
     comp = COMPONENTS[b["typ"]]
@@ -301,8 +327,8 @@ def write_block(question: str, material: dict[str, str], p: dict, nr: int, model
         "deep_block", question=question.strip()[:300], heute=qa._heute(), plan=_plan_text(p),
         nummer=str(nr + 1), typ=b["typ"], titel=f" „{b['titel']}“" if b["titel"] else "",
         auftrag=b["auftrag"] or "—", belege=", ".join(b["belege"]) or "—",
-        zweck=comp.use, daten=comp.data, **material)
-    daten = _call(model, "deep_block", prompt, 3000).get("daten")
+        zweck=comp.use, daten=comp.data, umfang=comp.budget, **material)
+    daten = _call(model, "deep_block", prompt, 3000, effort).get("daten")
     return {"typ": b["typ"], "titel": b["titel"], "daten": daten if isinstance(daten, dict) else {}}
 
 
@@ -322,22 +348,28 @@ _ID = re.compile(r"\[(\d{2,7})\]")
 
 
 def write(question: str, candidates: list[dict], *, model: str | None = None,
+          effort: str | None = None, oneshot: bool = False,
           **unterlagen: Any) -> Result | None:
     """Planen, alle Bausteine gleichzeitig schreiben, zusammensetzen.
 
     ``unterlagen`` sind dieselben Argumente wie bei :func:`qa.deep_bericht_prompt`.
     ``None`` heißt: kein Plan — der Aufrufer schreibt den Bericht wie bisher.
+    ``oneshot``: plan and write in ONE call (:func:`write_oneshot`) instead of
+    a planner plus one call per block. ``effort`` overrides the reasoning
+    effort (measurement variants).
     """
     model = MODEL or model or qa.DEEP_MODEL
     material = qa.deep_unterlagen(question, candidates, **unterlagen)
-    p = plan(question, material, model)
+    if oneshot:
+        return write_oneshot(question, material, model, effort)
+    p = plan(question, material, model, effort)
     if not p:
         return None
     errors: list[str] = []
 
     def eins(nr: int) -> dict:
         try:
-            return write_block(question, material, p, nr, model)
+            return write_block(question, material, p, nr, model, effort)
         except Exception as exc:  # noqa: BLE001 — ein Baustein reißt nicht den Bericht
             _log.warning("deep: Baustein %d (%s) scheiterte", nr + 1, p["bausteine"][nr]["typ"],
                          exc_info=True)
@@ -353,3 +385,38 @@ def write(question: str, candidates: list[dict], *, model: str | None = None,
     return Result(plan=p, blocks=blocks, markdown=markdown,
                   cited=len(geplant & set(_ID.findall(markdown))), planned=len(geplant),
                   errors=errors)
+
+
+def write_oneshot(question: str, material: dict[str, str], model: str,
+                  effort: str | None = None) -> Result | None:
+    """Plan and write all blocks in a single call.
+
+    The planner-plus-blocks path needs two rounds (plan, then blocks in
+    parallel) and sends the material once per block. One call that picks the
+    blocks and fills them at the same time is as fast as the old report —
+    whether it is as good is what the measurement variant ``einzug`` answers.
+    """
+    prompt = prompts.render("deep_oneshot", question=question.strip()[:300], heute=qa._heute(),
+                            baukasten=toolbox(full=True), **material)
+    try:
+        raw = _call(model, "deep_oneshot", prompt, 6000, effort)
+    except Exception:  # noqa: BLE001 — without an answer the old report is written
+        _log.warning("deep: one-shot report failed", exc_info=True)
+        return None
+    p = clean_plan(raw)
+    # clean_plan keeps type and title; the data comes from the same entries.
+    roh = [b for b in raw.get("bausteine") or [] if isinstance(b, dict) and b.get("typ") in COMPONENTS]
+    daten = {i: b.get("daten") for i, b in enumerate(roh)}
+    blocks, j = [], 0
+    for b in p["bausteine"]:
+        while j < len(roh) and roh[j]["typ"] != b["typ"]:
+            j += 1
+        d = daten.get(j) if j < len(roh) else None
+        j += 1
+        blocks.append({"typ": b["typ"], "titel": b["titel"], "daten": d if isinstance(d, dict) else {}})
+    markdown = to_markdown(blocks)
+    if not markdown:
+        return None
+    return Result(plan=p, blocks=blocks, markdown=markdown,
+                  cited=len(set(_ID.findall(markdown))), planned=0)
+

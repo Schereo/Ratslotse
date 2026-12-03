@@ -146,7 +146,7 @@ def test_die_prompts_tragen_den_schutzsatz_und_die_belegregeln():
 def test_die_datenskizze_passt_in_den_prompt(key):
     """Die Skizze wird als Wert eingesetzt — geschweifte Klammern darin stören nicht."""
     text = prompts.render("deep_block", question="q", heute="h", plan="p", nummer="1", typ=key,
-                          titel="", auftrag="a", belege="b", zweck="z",
+                          titel="", auftrag="a", belege="b", zweck="z", umfang=rp.COMPONENTS[key].budget,
                           daten=rp.COMPONENTS[key].data, **_material())
     assert rp.COMPONENTS[key].data in text
 
@@ -159,3 +159,30 @@ def test_eine_schon_zitierte_id_steht_nicht_doppelt_dahinter():
     assert md.count("[13922]") == 1
     assert "Erhöhung abgelehnt. [18358]" in md
     assert "(Protokoll vom 15.12.2025)" not in md
+
+
+def test_einzug_plant_und_schreibt_in_einem_aufruf(monkeypatch):
+    gesehen = []
+
+    def fake(**kw):
+        gesehen.append(kw)
+        return _antwort({"form": "Ja/Nein", "warum": "w", "bausteine": [
+            {"typ": "verdict", "titel": "", "daten": {"urteil": "nein", "text": "Kein Verbot [101]."}},
+            {"typ": "erfunden", "titel": "x", "daten": {"text": "weg"}},
+            {"typ": "timeline", "titel": "Verlauf", "daten": {"stationen": [
+                {"datum": "08.05.2025", "text": "Bericht zur Kenntnis genommen", "beleg": "[101]"}]}}]})
+
+    monkeypatch.setattr(rp.llm, "chat_complete", fake)
+    monkeypatch.setattr(rp.qa, "deep_unterlagen", lambda *a, **k: _material())
+    res = rp.write("Gibt es ein Böllerverbot?", [], model="m", oneshot=True, effort="none")
+    assert [kw["_feature"] for kw in gesehen] == ["deep_oneshot"]
+    assert gesehen[0]["extra_body"] == {"reasoning": {"effort": "none"}}
+    assert res.markdown.startswith("**Nein.** Kein Verbot [101].")
+    assert "## Verlauf\n- **08.05.2025** — Bericht zur Kenntnis genommen [101]" in res.markdown
+    assert "weg" not in res.markdown
+
+
+def test_jeder_baustein_kennt_seinen_umfang_und_der_einzug_sieht_ihn():
+    kasten = rp.toolbox(full=True)
+    for c in rp.COMPONENTS.values():
+        assert c.budget and f"Umfang: {c.budget}." in kasten and c.data in kasten

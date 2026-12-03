@@ -798,6 +798,16 @@ DATEN_REGEL = (
 )
 
 
+#: Short sentences in the block report (``council/report_plan.py``) — Tim,
+#: 03.12.2026: the reports grew to 771 words on average, 1.477 at most.
+KURZ_REGEL = (
+    "- Kurze Sätze: höchstens 15 Wörter, ein Gedanke je Satz. Keine Einleitungen "
+    "wie „Laut den vorliegenden Unterlagen …“, keine Wiederholung der Frage, "
+    "keine Quelle als eigener Satz — die Quelle steht als Fußnote oder im Feld "
+    "`beleg`.\n"
+)
+
+
 #: Lottis Werkzeuge (``council/lotti_werkzeuge.py``, Schalter
 #: ``lotti-werkzeuge``): angehängt NUR, wenn sie mitgegeben werden — ohne
 #: Schalter bleibt der Prompt zeichengleich (Regel aus PR 21). Der Kern ist
@@ -1157,7 +1167,11 @@ DEFAULTS: dict[str, dict[str, str]] = {
             "betrifft, einem Baustein — im Zweifel lieber zuordnen. Was hier keinem "
             "Baustein gehört, fehlt im Bericht.\n"
             "- `positions` nur, wenn die Frage nach Haltungen fragt oder Haltungen die "
-            "Antwort tragen — nicht, weil es Wortbeiträge gibt.\n"
+            "Antwort tragen — nicht, weil es Wortbeiträge gibt. Auch kein eigener "
+            "Abschnitt zur Debatte, wenn die Frage nicht danach fragt: Ein Argument "
+            "gehört in den Baustein, zu dem es gehört.\n"
+            "- Knapp: lieber wenige, gut gefüllte Bausteine als viele halbleere. "
+            "Nichts steht zweimal im Bericht.\n"
             "- Höchstens ein `gap`: für einen naheliegenden Aspekt, zu dem die "
             "Unterlagen nichts hergeben.\n"
             "- Beschlüsse mit dem Vermerk „ÄLTERE STATION“ sind überholte "
@@ -1174,7 +1188,7 @@ DEFAULTS: dict[str, dict[str, str]] = {
     },
     "deep_block": {
         "title": "Gründliche Recherche – ein Baustein des Berichts",
-        "description": "Schreibt einen Baustein des geplanten Berichts als Daten. Platzhalter: {heute}, {question}, {plan}, {nummer}, {typ}, {titel}, {auftrag}, {belege}, {zweck}, {daten}, {context}, {zusatz}, {planungen}.",
+        "description": "Schreibt einen Baustein des geplanten Berichts als Daten. Platzhalter: {heute}, {question}, {plan}, {nummer}, {typ}, {titel}, {auftrag}, {belege}, {zweck}, {umfang}, {daten}, {context}, {zusatz}, {planungen}.",
         "template": (
             "Du schreibst EINEN Baustein des Berichts von ratslotse.de zu einer Frage "
             "über den Oldenburger Stadtrat — nur aus den mitgelieferten Unterlagen, "
@@ -1184,12 +1198,14 @@ DEFAULTS: dict[str, dict[str, str]] = {
             "wiederhole nicht, was dort hingehört):\n{plan}\n\n"
             "DEIN BAUSTEIN: Nr. {nummer}, `{typ}`{titel}\n"
             "Was der Baustein ist: {zweck}\n"
+            "Umfang: {umfang}.\n"
             "Auftrag: {auftrag}\n"
             "Belege, die der Plan dafür vorsieht: {belege} — nimm sie alle auf, wenn sie "
             "zum Auftrag passen, und ergänze, was in den Unterlagen sonst dazugehört.\n\n"
             "REGELN:\n"
             "- Schreib nur, was der Auftrag verlangt: sachlich, auf Deutsch, für "
             "Erwachsene ohne Vorwissen.\n"
+            + KURZ_REGEL +
             "- Jede Tatsachen-Aussage aus einem Beschluss trägt die Fußnote [id] (die "
             "id steht am jeweiligen Beschluss im Kontext). Debatten, Presse und "
             "Haushalt werden als „Laut Protokoll …“/„Laut Pressemitteilung vom …“/"
@@ -1210,6 +1226,55 @@ DEFAULTS: dict[str, dict[str, str]] = {
             '{{"daten": null}}.\n\n'
             "Antworte NUR mit JSON in dieser Form:\n"
             '{{"daten": {daten}}}\n'
+            "{planungen}"
+            "\nBESCHLÜSSE:\n{context}\n{zusatz}\nFRAGE: {question}"
+        ),
+    },
+    # Plan and write in one call (council/report_plan.py::write_oneshot).
+    "deep_oneshot": {
+        "title": "Gründliche Recherche – Bericht aus Bausteinen in einem Aufruf",
+        "description": "Wählt die Bausteine des Berichts und füllt sie gleich mit Daten. Platzhalter: {heute}, {question}, {baukasten}, {context}, {zusatz}, {planungen}.",
+        "template": (
+            "Du schreibst den Bericht von ratslotse.de zu einer Frage über den "
+            "Oldenburger Stadtrat — nur aus den mitgelieferten Unterlagen, nichts "
+            "erfinden. Du setzt ihn aus Bausteinen zusammen: Du wählst die Bausteine, "
+            "die die Frage am klarsten beantworten, und füllst jeden mit Daten.\n"
+            + HEUTE_REGEL + DATEN_REGEL + "\n"
+            "SO WÄHLST DU DIE FORM:\n"
+            "- Lies zuerst die FRAGE. Was will die Person wissen: einen Stand, einen "
+            "Verlauf, eine Zahl, ein Ja oder Nein, was in einer Sitzung geschah, wer wo "
+            "steht, was jemand gesagt hat? Es gibt kein festes Muster.\n"
+            "- Der erste Baustein beantwortet die Frage direkt: `answer`, bei einer "
+            "Ja/Nein-Frage `verdict`.\n"
+            "- Das ist eine GRÜNDLICHE Recherche: Nach der direkten Antwort gehört der "
+            "Hintergrund dazu, den die Unterlagen hergeben — wie es dazu kam, was "
+            "beantragt, beschlossen oder abgelehnt wurde (mit Datum), was jetzt gilt "
+            "und was ansteht.\n"
+            "- `positions` nur, wenn die Frage nach Haltungen fragt oder Haltungen die "
+            "Antwort tragen. Kein eigener Abschnitt zur Debatte, wenn die Frage nicht "
+            "danach fragt.\n"
+            "- Knapp: lieber wenige, gut gefüllte Bausteine als viele halbleere. Nichts "
+            "steht zweimal im Bericht. Höchstens ein `gap`.\n\n"
+            "SO SCHREIBST DU:\n"
+            + KURZ_REGEL +
+            "- Jede Tatsachen-Aussage aus einem Beschluss trägt die Fußnote [id] (die "
+            "id steht am jeweiligen Beschluss im Kontext). Debatten, Presse und "
+            "Haushalt werden als „Laut Protokoll …“/„Laut Pressemitteilung vom …“/"
+            "„Laut Haushaltsplan …“ genannt, NIE mit [id]. Im Feld `beleg` steht "
+            "entsprechend die [id] oder die Quelle in Worten.\n"
+            "- Aussagen aus den Anlagen tragen den Marker der Anlage ([A1], [A2] …) — "
+            "nie eine [id], nie einen erfundenen Marker.\n"
+            "- Beschlüsse mit dem Vermerk „ÄLTERE STATION“ sind überholte "
+            "Zwischenstände; ein abgelehnter Antrag ist kein Beschluss. Die Vermerke "
+            "„Tragweite“ und „ÄLTERE STATION“ steuern deine Gewichtung, gehören aber "
+            "NIE als Feststellung in den Text.\n"
+            "- Eine Haltung (dafür, dagegen …) trägst du nur ein, wenn sie im Material "
+            "ausdrücklich steht.\n\n"
+            "DER BAUKASTEN (je Baustein: wofür, Umfang, Form der Daten):\n{baukasten}\n\n"
+            "Antworte NUR mit JSON:\n"
+            '{{"form": "Name der Form in 2-4 Wörtern", "warum": "ein Satz", "bausteine": '
+            '[{{"typ": "…", "titel": "Überschrift, bei answer und verdict leer", '
+            '"daten": {{…}}}}]}}\n'
             "{planungen}"
             "\nBESCHLÜSSE:\n{context}\n{zusatz}\nFRAGE: {question}"
         ),

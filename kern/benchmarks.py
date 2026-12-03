@@ -344,6 +344,7 @@ OUTSIDE_PIPELINES: dict[str, str] = {
     # Messvariante eval_deep_gold.py --varianten planer.
     "deep_plan": "Planung des Recherche-Berichts aus Bausteinen — Messvariante, nicht im Betrieb",
     "deep_block": "Ein Baustein des Recherche-Berichts — Messvariante, nicht im Betrieb",
+    "deep_oneshot": "Recherche-Bericht aus Bausteinen in einem Aufruf — Messvariante, nicht im Betrieb",
     "deep_revision": "Überarbeitung nach der Prüfung — Messvariante, nicht im Betrieb",
 }
 
