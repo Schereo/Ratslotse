@@ -71,10 +71,17 @@ def test_fremde_clients_werden_zu_web():
 
 # ------------------------------------------------------------------ Der Wächter
 
+#: Ziele einer internen Weiterleitung (web/frontend/lib/full-page.ts): Sie
+#: stehen nie in der Adresszeile, gezählt wird die Seite, die dort steht.
+_NUR_INTERN = ("full-page",)
+
+
 def _routen_des_frontends() -> set[str]:
     """Jede Seite, die Next tatsächlich ausliefert, als Pfad."""
     routen = set()
     for datei in APP.rglob("page.tsx"):
+        if any(teil in _NUR_INTERN for teil in datei.relative_to(APP).parts):
+            continue
         teile = []
         for teil in datei.relative_to(APP).parent.parts:
             if teil.startswith("(") and teil.endswith(")"):

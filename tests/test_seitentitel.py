@@ -27,7 +27,11 @@ ALLGEMEIN = {APP / "layout.tsx", APP / "(app)" / "layout.tsx"}
 #: Seiten, die den Titel des Wurzel-Layouts mit Absicht tragen. Mit Grund.
 AUSNAHMEN: dict[str, str] = {}
 
-_METADATEN = re.compile(r"export\s+(?:const\s+metadata\b|(?:async\s+)?function\s+generateMetadata\b)")
+#: Auch weitergereicht zählt: Die Zwillinge unter app/(app)/full-page/
+#: exportieren das Seitenmodul ihrer Ratsseite samt `generateMetadata`
+#: (web/frontend/lib/full-page.ts).
+_METADATEN = re.compile(r"export\s+(?:const\s+metadata\b|(?:async\s+)?function\s+generateMetadata\b"
+                        r"|\{[^}]*\bgenerateMetadata\b[^}]*\}\s*from\b)")
 
 
 def _route(page: Path) -> str:
