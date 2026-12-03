@@ -1,0 +1,49 @@
+{
+ "schema": 1,
+ "benchmark": "deep-gold",
+ "label": "modelle-scan-sonnet",
+ "started_at": "2026-12-03T21:16:30",
+ "environment": "local",
+ "code": {
+  "commit": "79ad10b3b",
+  "branch": "feat/recherche-modellvergleich",
+  "dirty": true
+ },
+ "models": {
+  "deep_decomposition": "openai/gpt-5.6-luna",
+  "deep_report": "openai/gpt-6-luna"
+ },
+ "judge": "anthropic/claude-opus-5.5",
+ "variant": null,
+ "flags": null,
+ "dataset": {
+  "path": "eval/cases_deep_gold.json",
+  "sha256": "7bc6a01b72ee",
+  "cases": 27,
+  "sample": 2
+ },
+ "data": null,
+ "metrics": {
+  "coverage": 0.725,
+  "passed": 2,
+  "violations": 0,
+  "context_recall": 0.8947,
+  "evidence_in_prompt": 17,
+  "evidence_total": 19,
+  "median_s": 50.7,
+  "coverage_einzug_anthropic_claude-sonnet-5.5_low": 0.83,
+  "important": 0.915,
+  "important_einzug_anthropic_claude-sonnet-5.5_low": 1.0,
+  "cases": 2
+ },
+ "cost_usd": 0.509,
+ "duration_s": 179,
+ "latency_ms": null,
+ "purpose": "Modellvergleich EU+ZDR, Nachmessung: Claude Sonnet 5.5 mit wenig Denken (ohne Denken lehnt der Anbieter ab), 2 Fragen.",
+ "conclusion": "Claude Sonnet 5.5 (Bedrock EU) mit wenig Denken: 83 % / Wichtiges 100 %, 288 Wörter, 26 s, 13,8 ct — gleichauf mit GPT-6.2 Sol, teurer.",
+ "comparable": false,
+ "note": "Teillauf: stadion-stand,grundsteuer-hebesatz-aktuell",
+ "raw": "eval/results/deep_gold/modelle-scan-sonnet.json",
+ "raw_extra": null,
+ "source": "scripts/eval_deep_gold.py"
+}

@@ -350,16 +350,25 @@ def lauf(db: Path, label: str, premium: bool, nur: str | None, agent: bool = Fal
                     elif v.split(":")[0] in ("planer", "einzug"):
                         # Der Bericht aus Bausteinen (council/report_plan.py) aus
                         # demselben Material — misst nur das Schreiben.
-                        # Form: name[:modell[:denkaufwand]], z. B. einzug::none.
+                        # Form: name[:modell[:denkaufwand[:bausteinmodell]]],
+                        # z. B. einzug::none oder planer:openai/gpt-6.2-sol:low:openai/gpt-6-luna.
                         from council import report_plan
-                        name, modell, aufwand = (v.split(":") + ["", ""])[:3]
+                        name, modell, aufwand, bausteine = (v.split(":") + ["", "", ""])[:4]
                         res = report_plan.write(job.suchfrage, m["candidates"], notizen=block,
                                                 model=modell or job.model, effort=aufwand or None,
-                                                oneshot=name == "einzug", **_unterlagen(m))
-                        text = res.markdown if res else bericht
-                        extra_info = ({"plan": res.plan, "bausteine": res.blocks,
-                                       "belege_geplant": res.planned, "belege_zitiert": res.cited,
-                                       "fehler": res.errors} if res else {"plan": None})
+                                                oneshot=name == "einzug",
+                                                block_model=bausteine or None, **_unterlagen(m))
+                        if res is None:
+                            # No report: do NOT judge the old one in its place —
+                            # that once passed a refusing model off as good (03.12.2026).
+                            weitere[v] = {"fehlgeschlagen": True,
+                                          "dauer_s": round(time.perf_counter() - t0, 1)}
+                            print(f"{case['id']} [{v}]: FEHLGESCHLAGEN — kein Bericht", flush=True)
+                            continue
+                        text = res.markdown
+                        extra_info = {"plan": res.plan, "bausteine": res.blocks,
+                                      "belege_geplant": res.planned, "belege_zitiert": res.cited,
+                                      "fehler": res.errors}
                     else:
                         raise SystemExit(f"Unbekannte Variante: {v}")
                     urteil_v = _judge(case, text)
@@ -458,7 +467,10 @@ def lauf(db: Path, label: str, premium: bool, nur: str | None, agent: bool = Fal
     namen = sorted({v for e in ergebnisse for v in e.get("varianten") or {}})
     je_variante: dict[str, dict] = {}
     for v in namen:
-        mit = [e for e in ergebnisse if v in e["varianten"]]
+        mit = [e for e in ergebnisse if "wertung" in (e["varianten"].get(v) or {})]
+        if not mit:
+            print(f"VARIANTE {v}: in keinem Fall ein Bericht", flush=True)
+            continue
         mittel = lambda xs: round(sum(xs) / len(xs), 4)  # noqa: E731
         je_variante[v] = {
             "coverage": mittel([e["varianten"][v]["wertung"]["abdeckung"] for e in mit]),

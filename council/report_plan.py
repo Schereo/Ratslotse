@@ -348,7 +348,7 @@ _ID = re.compile(r"\[(\d{2,7})\]")
 
 
 def write(question: str, candidates: list[dict], *, model: str | None = None,
-          effort: str | None = None, oneshot: bool = False,
+          effort: str | None = None, oneshot: bool = False, block_model: str | None = None,
           **unterlagen: Any) -> Result | None:
     """Planen, alle Bausteine gleichzeitig schreiben, zusammensetzen.
 
@@ -356,7 +356,9 @@ def write(question: str, candidates: list[dict], *, model: str | None = None,
     ``None`` heißt: kein Plan — der Aufrufer schreibt den Bericht wie bisher.
     ``oneshot``: plan and write in ONE call (:func:`write_oneshot`) instead of
     a planner plus one call per block. ``effort`` overrides the reasoning
-    effort (measurement variants).
+    effort (measurement variants). ``block_model``: a different (cheaper)
+    model for the blocks — a large model plans, a small one fills in; the
+    blocks then keep their measured default effort.
     """
     model = MODEL or model or qa.DEEP_MODEL
     material = qa.deep_unterlagen(question, candidates, **unterlagen)
@@ -369,7 +371,8 @@ def write(question: str, candidates: list[dict], *, model: str | None = None,
 
     def eins(nr: int) -> dict:
         try:
-            return write_block(question, material, p, nr, model, effort)
+            return write_block(question, material, p, nr, block_model or model,
+                               None if block_model else effort)
         except Exception as exc:  # noqa: BLE001 — ein Baustein reißt nicht den Bericht
             _log.warning("deep: Baustein %d (%s) scheiterte", nr + 1, p["bausteine"][nr]["typ"],
                          exc_info=True)

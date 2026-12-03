@@ -1,0 +1,3754 @@
+{
+ "label": "modelle-scan",
+ "db": "data/council.sqlite",
+ "judge": "anthropic/claude-opus-5.5",
+ "kosten_usd": 1.53,
+ "cases": [
+  {
+   "id": "stadion-stand",
+   "question": "Wie ist der Stand beim Stadionneubau?",
+   "model": "openai/gpt-6-luna",
+   "dauer_s": 71.7,
+   "bericht_s": 43.8,
+   "wertung": {
+    "abdeckung": 0.75,
+    "wichtig": 0.83,
+    "kern": 1.0,
+    "erfuellt": [
+     "F1",
+     "F2",
+     "F3",
+     "F3b",
+     "F4",
+     "F6",
+     "F6b",
+     "F10",
+     "F11"
+    ],
+    "verfehlt": [
+     "F5",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "verstoesse": [
+     "X5"
+    ],
+    "bestanden": false
+   },
+   "material": [
+    {
+     "id": "M1",
+     "fuer": [
+      "F1",
+      "F2"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M2",
+     "fuer": [
+      "F6",
+      "F6b"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M3",
+     "fuer": [
+      "F4"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M4",
+     "fuer": [
+      "F5",
+      "F8"
+     ],
+     "art": "presse",
+     "vorhanden": false
+    },
+    {
+     "id": "M5",
+     "fuer": [
+      "F1",
+      "F2"
+     ],
+     "art": "presse",
+     "vorhanden": false
+    },
+    {
+     "id": "M6",
+     "fuer": [
+      "F3"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M7",
+     "fuer": [
+      "F3b"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M8",
+     "fuer": [
+      "F7"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M9",
+     "fuer": [
+      "F9"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    }
+   ],
+   "material_vorher": null,
+   "wertung_vorher": null,
+   "urteil_vorher": null,
+   "bericht_vorher": null,
+   "wertung_befunde": null,
+   "bericht_befunde": null,
+   "varianten": {
+    "einzug": {
+     "wertung": {
+      "abdeckung": 0.65,
+      "wichtig": 0.83,
+      "kern": 1.0,
+      "erfuellt": [
+       "F1",
+       "F2",
+       "F3",
+       "F4",
+       "F6",
+       "F6b",
+       "F11"
+      ],
+      "verfehlt": [
+       "F3b",
+       "F5",
+       "F7",
+       "F8",
+       "F9",
+       "F10"
+      ],
+      "verstoesse": [
+       "X5"
+      ],
+      "bestanden": false
+     },
+     "urteil": {
+      "pflicht": {
+       "F1": {
+        "ok": true,
+        "zitat": "01.06.2026 — Der Rat stimmte dem Neubau zum Pauschalpreis von 57,339 Millionen Euro netto zu."
+       },
+       "F2": {
+        "ok": true,
+        "zitat": "In der Ratsdebatte am 01.06.2026 war das Projekt umstritten. ... Kritiker*innen warnten vor Haushaltsbelastungen"
+       },
+       "F3": {
+        "ok": true,
+        "zitat": "01.06.2026 — Der Rat beschloss eine Ausfallbürgschaft über 44,699 Millionen Euro."
+       },
+       "F3b": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F4": {
+        "ok": true,
+        "zitat": "13.04.2026 — Der Rat beschloss den Bebauungsplan 831 als Satzung."
+       },
+       "F5": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F6": {
+        "ok": true,
+        "zitat": "12.08.2026 — Laut Pressemitteilung genehmigte die Europäische Kommission die öffentliche Projektfinanzierung"
+       },
+       "F6b": {
+        "ok": true,
+        "zitat": "auch die Kommunalaufsicht gab grünes Licht"
+       },
+       "F7": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F8": {
+        "ok": false,
+        "zitat": "Die Unterlagen nennen keinen aktuellen Bauzeitplan oder Fertigstellungstermin."
+       },
+       "F9": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F10": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F11": {
+        "ok": true,
+        "zitat": "15.04.2024 — Der Rat beschloss ein Stadion mit 10.000 Plätzen und setzte das Bebauungsplanverfahren fort."
+       }
+      },
+      "verboten": {
+       "X1": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X2": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X3": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X4": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X5": {
+        "verstoss": true,
+        "zitat": "im Oktober nahm die neue Arena sichtbar Gestalt an"
+       },
+       "X6": {
+        "verstoss": false,
+        "zitat": ""
+       }
+      }
+     },
+     "bericht": "Der Neubau an der Maastrichter Straße ist beschlossen und kann umgesetzt werden. Laut Pressemitteilung vom 12.08.2026 genehmigten EU-Kommission und Kommunalaufsicht die Finanzierung; im Oktober nahm die neue Arena sichtbar Gestalt an.\n\n## Wichtige Schritte\n- **15.04.2024** — Der Rat beschloss ein Stadion mit 10.000 Plätzen und setzte das Bebauungsplanverfahren fort. [19127]\n- **13.04.2026** — Der Rat beschloss den Bebauungsplan 831 als Satzung. [20885]\n- **01.06.2026** — Der Rat stimmte dem Neubau zum Pauschalpreis von 57,339 Millionen Euro netto zu. [20947]\n- **01.06.2026** — Der Rat beschloss eine Ausfallbürgschaft über 44,699 Millionen Euro. [20949]\n- **12.08.2026** — Laut Pressemitteilung genehmigte die Europäische Kommission die öffentliche Projektfinanzierung; auch die Kommunalaufsicht gab grünes Licht.\n- **02.10.2026** — Laut Pressemitteilung nahm der Stadionneubau sichtbar Gestalt an.\n\n## Meinungsbild der Debatte\nIn der Ratsdebatte am 01.06.2026 war das Projekt umstritten. Befürwortende verwiesen auf Profisport, Veranstaltungen und sozialen Zusammenhalt. Kritiker*innen warnten vor Haushaltsbelastungen, Kostenrisiken und Konkurrenz zu anderen Sportangeboten. [Laut Protokoll.]\n\n## Noch offene Angaben\nDie Unterlagen nennen keinen aktuellen Bauzeitplan oder Fertigstellungstermin.",
+     "woerter": 167,
+     "dauer_s": 29.7,
+     "plan": {
+      "form": "Stand mit Verlauf",
+      "warum": "Die Frage verlangt den aktuellen Stand; Beschlüsse und neuere Verwaltungsmitteilungen zeigen den Verlauf.",
+      "bausteine": [
+       {
+        "typ": "answer",
+        "titel": "",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "timeline",
+        "titel": "Wichtige Schritte",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Meinungsbild der Debatte",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "gap",
+        "titel": "Noch offene Angaben",
+        "auftrag": "",
+        "belege": []
+       }
+      ]
+     },
+     "bausteine": [
+      {
+       "typ": "answer",
+       "titel": "",
+       "daten": {
+        "text": "Der Neubau an der Maastrichter Straße ist beschlossen und kann umgesetzt werden. Laut Pressemitteilung vom 12.08.2026 genehmigten EU-Kommission und Kommunalaufsicht die Finanzierung; im Oktober nahm die neue Arena sichtbar Gestalt an."
+       }
+      },
+      {
+       "typ": "timeline",
+       "titel": "Wichtige Schritte",
+       "daten": {
+        "stationen": [
+         {
+          "datum": "15.04.2024",
+          "text": "Der Rat beschloss ein Stadion mit 10.000 Plätzen und setzte das Bebauungsplanverfahren fort. [19127]",
+          "beleg": "[19127]"
+         },
+         {
+          "datum": "13.04.2026",
+          "text": "Der Rat beschloss den Bebauungsplan 831 als Satzung. [20885]",
+          "beleg": "[20885]"
+         },
+         {
+          "datum": "01.06.2026",
+          "text": "Der Rat stimmte dem Neubau zum Pauschalpreis von 57,339 Millionen Euro netto zu. [20947]",
+          "beleg": "[20947]"
+         },
+         {
+          "datum": "01.06.2026",
+          "text": "Der Rat beschloss eine Ausfallbürgschaft über 44,699 Millionen Euro. [20949]",
+          "beleg": "[20949]"
+         },
+         {
+          "datum": "12.08.2026",
+          "text": "Laut Pressemitteilung genehmigte die Europäische Kommission die öffentliche Projektfinanzierung; auch die Kommunalaufsicht gab grünes Licht.",
+          "beleg": "Pressemitteilung der Stadt vom 12.08.2026"
+         },
+         {
+          "datum": "02.10.2026",
+          "text": "Laut Pressemitteilung nahm der Stadionneubau sichtbar Gestalt an.",
+          "beleg": "Pressemitteilung der Stadt vom 02.10.2026"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Meinungsbild der Debatte",
+       "daten": {
+        "text": "In der Ratsdebatte am 01.06.2026 war das Projekt umstritten. Befürwortende verwiesen auf Profisport, Veranstaltungen und sozialen Zusammenhalt. Kritiker*innen warnten vor Haushaltsbelastungen, Kostenrisiken und Konkurrenz zu anderen Sportangeboten. [Laut Protokoll.]"
+       }
+      },
+      {
+       "typ": "gap",
+       "titel": "Noch offene Angaben",
+       "daten": {
+        "text": "Die Unterlagen nennen keinen aktuellen Bauzeitplan oder Fertigstellungstermin."
+       }
+      }
+     ],
+     "belege_geplant": 0,
+     "belege_zitiert": 4,
+     "fehler": []
+    },
+    "einzug:openai/gpt-6.1-terra:none": {
+     "wertung": {
+      "abdeckung": 0.85,
+      "wichtig": 1.0,
+      "kern": 1.0,
+      "erfuellt": [
+       "F1",
+       "F3",
+       "F3b",
+       "F4",
+       "F6",
+       "F6b",
+       "F7",
+       "F8",
+       "F10",
+       "F11"
+      ],
+      "verfehlt": [
+       "F2",
+       "F5",
+       "F9"
+      ],
+      "verstoesse": [
+       "X5"
+      ],
+      "bestanden": false
+     },
+     "urteil": {
+      "pflicht": {
+       "F1": {
+        "ok": true,
+        "zitat": "01.06.2026 — Der Rat stimmte dem Neubau zum Pauschalpreis von 57,339 Millionen Euro netto zu. […] Hinzu kommen 2,36 Millionen Euro Baunebenkosten."
+       },
+       "F2": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F3": {
+        "ok": true,
+        "zitat": "Für Kredite beschloss der Rat eine 100-prozentige Ausfallbürgschaft über 44,699 Millionen Euro."
+       },
+       "F3b": {
+        "ok": true,
+        "zitat": "01.06.2026 — Der Rat beschloss Grundstücksübertragungen für den Stadionbau."
+       },
+       "F4": {
+        "ok": true,
+        "zitat": "13.04.2026 — Der Rat beschloss den Bebauungsplan und die Änderung des Flächennutzungsplans."
+       },
+       "F5": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F6": {
+        "ok": true,
+        "zitat": "Laut Pressemitteilung vom 12. August 2026 genehmigte die EU die öffentliche Finanzierung."
+       },
+       "F6b": {
+        "ok": true,
+        "zitat": "Laut Pressemitteilung vom 12. August 2026 gab auch die Kommunalaufsicht grünes Licht."
+       },
+       "F7": {
+        "ok": true,
+        "zitat": "Der Rat lehnte eine Beauftragung erst nach positiver EU-Rückmeldung ab."
+       },
+       "F8": {
+        "ok": true,
+        "zitat": "Baubeginn war für 2027 vorgesehen."
+       },
+       "F9": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F10": {
+        "ok": true,
+        "zitat": "Die Stadt finanziert 15 Millionen Euro als Eigenkapitalzuschuss. Für Kredite beschloss der Rat eine 100-prozentige Ausfallbürgschaft"
+       },
+       "F11": {
+        "ok": true,
+        "zitat": "15.04.2024 — Der Rat beschloss das Stadion mit 10.000 Plätzen und die Gründung einer Stadiongesellschaft."
+       }
+      },
+      "verboten": {
+       "X1": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X2": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X3": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X4": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X5": {
+        "verstoss": true,
+        "zitat": "Laut Protokoll vom 30. September war der Spatenstich erfolgt […] nahm der Stadionneubau sichtbar Gestalt an."
+       },
+       "X6": {
+        "verstoss": false,
+        "zitat": ""
+       }
+      }
+     },
+     "bericht": "Der Rat hat dem Stadionneubau an der Maastrichter Straße zugestimmt.[20947] Laut Pressemitteilung vom 12. August 2026 genehmigte die EU die öffentliche Finanzierung. Laut Protokoll vom 30. September war der Spatenstich erfolgt; Baubeginn war für 2027 vorgesehen.\n\n## Wichtige Entscheidungen\n- **27.02.2023** — Der Rat beschloss, die Planung für einen Neubau aufzunehmen. [19127]\n- **15.04.2024** — Der Rat beschloss das Stadion mit 10.000 Plätzen und die Gründung einer Stadiongesellschaft. [19127]\n- **13.04.2026** — Der Rat beschloss den Bebauungsplan und die Änderung des Flächennutzungsplans. [20885] [20884]\n- **01.06.2026** — Der Rat stimmte dem Neubau zum Pauschalpreis von 57,339 Millionen Euro netto zu. [20947]\n- **01.06.2026** — Der Rat beschloss Grundstücksübertragungen für den Stadionbau. [20950] [20952]\n- **01.06.2026** — Der Rat lehnte eine Beauftragung erst nach positiver EU-Rückmeldung ab. [20987]\n\n## Finanzierung und Debatte\nDie Stadt finanziert 15 Millionen Euro als Eigenkapitalzuschuss.[20949] Für Kredite beschloss der Rat eine 100-prozentige Ausfallbürgschaft über 44,699 Millionen Euro.[20949] Hinzu kommen 2,36 Millionen Euro Baunebenkosten.[20949] Laut Protokoll betonte Prange am 1. Juni den sozialen Nutzen und die Kostenstabilität. Sander warnte vor Haushaltsbelastungen und fehlenden Investitionen in Sporthallen. Die Verwaltung sagte am 27. Mai zu, die steuerlich geeignete Gestaltung der Parkplatzeinnahmen zu prüfen.\n\n## Noch offen\n- Über eine Bürgschaft für zusätzliche Inbetriebnahmekosten soll später entschieden werden. [20949]\n- Die Inbetriebnahmekosten sollen im Wirtschaftsplan 2028/2029 konkreter dargestellt werden. [20949]\n\n## Aktueller Verwaltungsstand\nLaut Pressemitteilung vom 12. August 2026 gab auch die Kommunalaufsicht grünes Licht. Laut Pressemitteilung vom 2. Oktober 2026 nahm der Stadionneubau sichtbar Gestalt an.",
+     "woerter": 247,
+     "dauer_s": 23.0,
+     "plan": {
+      "form": "Stand und Entwicklung",
+      "warum": "Die Frage verlangt den aktuellen Projektstand und die wichtigsten Entscheidungen auf dem Weg dorthin.",
+      "bausteine": [
+       {
+        "typ": "answer",
+        "titel": "",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "timeline",
+        "titel": "Wichtige Entscheidungen",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Finanzierung und Debatte",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "next_steps",
+        "titel": "Noch offen",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Aktueller Verwaltungsstand",
+        "auftrag": "",
+        "belege": []
+       }
+      ]
+     },
+     "bausteine": [
+      {
+       "typ": "answer",
+       "titel": "",
+       "daten": {
+        "text": "Der Rat hat dem Stadionneubau an der Maastrichter Straße zugestimmt.[20947] Laut Pressemitteilung vom 12. August 2026 genehmigte die EU die öffentliche Finanzierung. Laut Protokoll vom 30. September war der Spatenstich erfolgt; Baubeginn war für 2027 vorgesehen."
+       }
+      },
+      {
+       "typ": "timeline",
+       "titel": "Wichtige Entscheidungen",
+       "daten": {
+        "stationen": [
+         {
+          "datum": "27.02.2023",
+          "text": "Der Rat beschloss, die Planung für einen Neubau aufzunehmen.",
+          "beleg": "[19127]"
+         },
+         {
+          "datum": "15.04.2024",
+          "text": "Der Rat beschloss das Stadion mit 10.000 Plätzen und die Gründung einer Stadiongesellschaft.",
+          "beleg": "[19127]"
+         },
+         {
+          "datum": "13.04.2026",
+          "text": "Der Rat beschloss den Bebauungsplan und die Änderung des Flächennutzungsplans.",
+          "beleg": "[20885], [20884]"
+         },
+         {
+          "datum": "01.06.2026",
+          "text": "Der Rat stimmte dem Neubau zum Pauschalpreis von 57,339 Millionen Euro netto zu.",
+          "beleg": "[20947]"
+         },
+         {
+          "datum": "01.06.2026",
+          "text": "Der Rat beschloss Grundstücksübertragungen für den Stadionbau.",
+          "beleg": "[20950], [20952]"
+         },
+         {
+          "datum": "01.06.2026",
+          "text": "Der Rat lehnte eine Beauftragung erst nach positiver EU-Rückmeldung ab.",
+          "beleg": "[20987]"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Finanzierung und Debatte",
+       "daten": {
+        "text": "Die Stadt finanziert 15 Millionen Euro als Eigenkapitalzuschuss.[20949] Für Kredite beschloss der Rat eine 100-prozentige Ausfallbürgschaft über 44,699 Millionen Euro.[20949] Hinzu kommen 2,36 Millionen Euro Baunebenkosten.[20949]\n\nLaut Protokoll betonte Prange am 1. Juni den sozialen Nutzen und die Kostenstabilität. Sander warnte vor Haushaltsbelastungen und fehlenden Investitionen in Sporthallen. Die Verwaltung sagte am 27. Mai zu, die steuerlich geeignete Gestaltung der Parkplatzeinnahmen zu prüfen."
+       }
+      },
+      {
+       "typ": "next_steps",
+       "titel": "Noch offen",
+       "daten": {
+        "punkte": [
+         {
+          "datum": "",
+          "text": "Über eine Bürgschaft für zusätzliche Inbetriebnahmekosten soll später entschieden werden.",
+          "beleg": "[20949]"
+         },
+         {
+          "datum": "",
+          "text": "Die Inbetriebnahmekosten sollen im Wirtschaftsplan 2028/2029 konkreter dargestellt werden.",
+          "beleg": "[20949]"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Aktueller Verwaltungsstand",
+       "daten": {
+        "text": "Laut Pressemitteilung vom 12. August 2026 gab auch die Kommunalaufsicht grünes Licht. Laut Pressemitteilung vom 2. Oktober 2026 nahm der Stadionneubau sichtbar Gestalt an."
+       }
+      }
+     ],
+     "belege_geplant": 0,
+     "belege_zitiert": 8,
+     "fehler": []
+    },
+    "einzug:openai/gpt-6.1-sol:low": {
+     "wertung": {
+      "abdeckung": 0.85,
+      "wichtig": 1.0,
+      "kern": 1.0,
+      "erfuellt": [
+       "F1",
+       "F3",
+       "F3b",
+       "F4",
+       "F6",
+       "F6b",
+       "F7",
+       "F8",
+       "F10",
+       "F11"
+      ],
+      "verfehlt": [
+       "F2",
+       "F5",
+       "F9"
+      ],
+      "verstoesse": [],
+      "bestanden": true
+     },
+     "urteil": {
+      "pflicht": {
+       "F1": {
+        "ok": true,
+        "zitat": "Der Rat genehmigte am 01.06.2026 den Pauschalpreis von 57,339 Millionen Euro netto. … Die Kalkulation enthält zusätzlich 2,36 Millionen Euro Baunebenkosten."
+       },
+       "F2": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F3": {
+        "ok": true,
+        "zitat": "Dafür beschloss der Rat 100-prozentige Ausfallbürgschaften über 44,699 Millionen Euro."
+       },
+       "F3b": {
+        "ok": true,
+        "zitat": "01.06.2026 — Der Rat beschloss Grundstücksübertragungen"
+       },
+       "F4": {
+        "ok": true,
+        "zitat": "13.04.2026 — Der Rat beschloss Bebauungsplan 831 und die Änderung des Flächennutzungsplans."
+       },
+       "F5": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F6": {
+        "ok": true,
+        "zitat": "EU und Kommunalaufsicht haben laut Pressemitteilung vom 12.08.2026 endgültig zugestimmt."
+       },
+       "F6b": {
+        "ok": true,
+        "zitat": "EU und Kommunalaufsicht haben … endgültig zugestimmt."
+       },
+       "F7": {
+        "ok": true,
+        "zitat": "23.02.2026 — Der Rat lehnte eine Einwohnerbefragung zur Finanzierung und einen Mittel-Sperrvermerk ab."
+       },
+       "F8": {
+        "ok": true,
+        "zitat": "der Baubeginn blieb für 2027 vorgesehen … Stadioneröffnung unter Volllast im Januar 2029"
+       },
+       "F9": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F10": {
+        "ok": true,
+        "zitat": "Die Finanzierung umfasst 15 Millionen Euro städtisches Eigenkapital und Bankkredite der Stadiongesellschaft."
+       },
+       "F11": {
+        "ok": true,
+        "zitat": "15.04.2024 — Der Rat beschloss 10.000 Plätze, eine Betreibergesellschaft"
+       }
+      },
+      "verboten": {
+       "X1": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X2": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X3": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X4": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X5": {
+        "verstoss": false,
+        "zitat": "der Spatenstich erfolgt; der Baubeginn blieb für 2027 vorgesehen"
+       },
+       "X6": {
+        "verstoss": false,
+        "zitat": ""
+       }
+      }
+     },
+     "bericht": "Der Stadionneubau ist beschlossen; EU und Kommunalaufsicht haben laut Pressemitteilung vom 12.08.2026 endgültig zugestimmt. Der Rat genehmigte am 01.06.2026 den Pauschalpreis von 57,339 Millionen Euro netto. [20947] Laut Protokoll vom 30.09.2026 war der Spatenstich erfolgt; der Baubeginn blieb für 2027 vorgesehen.\n\n## Die wesentlichen Entscheidungen\n- **15.04.2024** — Der Rat beschloss 10.000 Plätze, eine Betreibergesellschaft und die Fortsetzung des Bebauungsplanverfahrens. [19127]\n- **23.02.2026** — Der Rat lehnte eine Einwohnerbefragung zur Finanzierung und einen Mittel-Sperrvermerk ab. [20733]\n- **13.04.2026** — Der Rat beschloss Bebauungsplan 831 und die Änderung des Flächennutzungsplans. [20885] [20884]\n- **01.06.2026** — Der Rat lehnte das Warten auf eine positive EU-Rückmeldung vor der Totalunternehmerbeauftragung ab. [20987]\n- **01.06.2026** — Der Rat beschloss Grundstücksübertragungen; Parkplatzeinnahmen bleiben bis zur Flächeninanspruchnahme bei den Weser-Ems-Hallen. [20950] [20952]\n\n## Finanzierung und Kostenrisiken\nDie Finanzierung umfasst 15 Millionen Euro städtisches Eigenkapital und Bankkredite der Stadiongesellschaft. [20949] Dafür beschloss der Rat 100-prozentige Ausfallbürgschaften über 44,699 Millionen Euro. [20949] Die Kalkulation enthält zusätzlich 2,36 Millionen Euro Baunebenkosten. [20949] Inbetriebnahmekosten kommen später hinzu; eine verlässliche Prognose fehlt bisher. [20949] Mögliche zusätzliche Bürgschaften und Patronatserklärungen dafür benötigen einen späteren Ratsbeschluss. [20949]\n\n## Meinungsbild und Verwaltungszusagen\nLaut Ratsprotokoll vom 01.06.2026 warb Prange (SPD) für Zusammenhalt und Kostenstabilität durch das Totalunternehmermodell. Sander (Für Oldenburg) kritisierte Haushaltsbelastungen und mögliche Nachteile für den Breitensport. Laut Protokoll sagte die Verwaltung am 08.04.2026 die Beantwortung der Altlastenfrage zu. Am 03.06.2026 sagte sie die schriftliche Beantwortung von Brümanns Einwohnerfrage zu.\n\n## Was noch ansteht\n- Der Wirtschaftsplan nimmt eine Stadioneröffnung unter Volllast im Januar 2029 an. [20566]\n- Zusätzliche Inbetriebnahmekosten sollen im Wirtschaftsplan 2028/2029 konkretisiert werden. [20949]\n\n## Nicht dokumentiert\nEin genauer Baubeginn und die Erledigung der genannten Verwaltungszusagen sind nicht dokumentiert.\n\n## Jüngster Projektstand der Stadt\nLaut Pressemitteilung vom 02.10.2026 nimmt der Neubau an der Maastrichter Straße sichtbar Gestalt an. Der mitgelieferte Ausschnitt nennt keinen konkreten Baufortschritt oder neuen Fertigstellungstermin.",
+     "woerter": 306,
+     "dauer_s": 30.0,
+     "plan": {
+      "form": "Stand und Hintergrund",
+      "warum": "Der Bericht verbindet den aktuellen Projektstand mit Bauentscheidung, Finanzierung und offenen Umsetzungsschritten.",
+      "bausteine": [
+       {
+        "typ": "answer",
+        "titel": "",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "timeline",
+        "titel": "Die wesentlichen Entscheidungen",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Finanzierung und Kostenrisiken",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Meinungsbild und Verwaltungszusagen",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "next_steps",
+        "titel": "Was noch ansteht",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "gap",
+        "titel": "Nicht dokumentiert",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Jüngster Projektstand der Stadt",
+        "auftrag": "",
+        "belege": []
+       }
+      ]
+     },
+     "bausteine": [
+      {
+       "typ": "answer",
+       "titel": "",
+       "daten": {
+        "text": "Der Stadionneubau ist beschlossen; EU und Kommunalaufsicht haben laut Pressemitteilung vom 12.08.2026 endgültig zugestimmt. Der Rat genehmigte am 01.06.2026 den Pauschalpreis von 57,339 Millionen Euro netto. [20947] Laut Protokoll vom 30.09.2026 war der Spatenstich erfolgt; der Baubeginn blieb für 2027 vorgesehen."
+       }
+      },
+      {
+       "typ": "timeline",
+       "titel": "Die wesentlichen Entscheidungen",
+       "daten": {
+        "stationen": [
+         {
+          "datum": "15.04.2024",
+          "text": "Der Rat beschloss 10.000 Plätze, eine Betreibergesellschaft und die Fortsetzung des Bebauungsplanverfahrens.",
+          "beleg": "[19127]"
+         },
+         {
+          "datum": "23.02.2026",
+          "text": "Der Rat lehnte eine Einwohnerbefragung zur Finanzierung und einen Mittel-Sperrvermerk ab.",
+          "beleg": "[20733]"
+         },
+         {
+          "datum": "13.04.2026",
+          "text": "Der Rat beschloss Bebauungsplan 831 und die Änderung des Flächennutzungsplans.",
+          "beleg": "[20885] [20884]"
+         },
+         {
+          "datum": "01.06.2026",
+          "text": "Der Rat lehnte das Warten auf eine positive EU-Rückmeldung vor der Totalunternehmerbeauftragung ab.",
+          "beleg": "[20987]"
+         },
+         {
+          "datum": "01.06.2026",
+          "text": "Der Rat beschloss Grundstücksübertragungen; Parkplatzeinnahmen bleiben bis zur Flächeninanspruchnahme bei den Weser-Ems-Hallen.",
+          "beleg": "[20950] [20952]"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Finanzierung und Kostenrisiken",
+       "daten": {
+        "text": "Die Finanzierung umfasst 15 Millionen Euro städtisches Eigenkapital und Bankkredite der Stadiongesellschaft. [20949] Dafür beschloss der Rat 100-prozentige Ausfallbürgschaften über 44,699 Millionen Euro. [20949] Die Kalkulation enthält zusätzlich 2,36 Millionen Euro Baunebenkosten. [20949]\n\nInbetriebnahmekosten kommen später hinzu; eine verlässliche Prognose fehlt bisher. [20949] Mögliche zusätzliche Bürgschaften und Patronatserklärungen dafür benötigen einen späteren Ratsbeschluss. [20949]"
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Meinungsbild und Verwaltungszusagen",
+       "daten": {
+        "text": "Laut Ratsprotokoll vom 01.06.2026 warb Prange (SPD) für Zusammenhalt und Kostenstabilität durch das Totalunternehmermodell. Sander (Für Oldenburg) kritisierte Haushaltsbelastungen und mögliche Nachteile für den Breitensport.\n\nLaut Protokoll sagte die Verwaltung am 08.04.2026 die Beantwortung der Altlastenfrage zu. Am 03.06.2026 sagte sie die schriftliche Beantwortung von Brümanns Einwohnerfrage zu."
+       }
+      },
+      {
+       "typ": "next_steps",
+       "titel": "Was noch ansteht",
+       "daten": {
+        "punkte": [
+         {
+          "datum": "",
+          "text": "Der Wirtschaftsplan nimmt eine Stadioneröffnung unter Volllast im Januar 2029 an.",
+          "beleg": "[20566]"
+         },
+         {
+          "datum": "",
+          "text": "Zusätzliche Inbetriebnahmekosten sollen im Wirtschaftsplan 2028/2029 konkretisiert werden.",
+          "beleg": "[20949]"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "gap",
+       "titel": "Nicht dokumentiert",
+       "daten": {
+        "text": "Ein genauer Baubeginn und die Erledigung der genannten Verwaltungszusagen sind nicht dokumentiert."
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Jüngster Projektstand der Stadt",
+       "daten": {
+        "text": "Laut Pressemitteilung vom 02.10.2026 nimmt der Neubau an der Maastrichter Straße sichtbar Gestalt an. Der mitgelieferte Ausschnitt nennt keinen konkreten Baufortschritt oder neuen Fertigstellungstermin."
+       }
+      }
+     ],
+     "belege_geplant": 0,
+     "belege_zitiert": 10,
+     "fehler": []
+    },
+    "einzug:openai/gpt-6.2-sol:low": {
+     "wertung": {
+      "abdeckung": 0.85,
+      "wichtig": 1.0,
+      "kern": 1.0,
+      "erfuellt": [
+       "F1",
+       "F3",
+       "F3b",
+       "F4",
+       "F6",
+       "F6b",
+       "F7",
+       "F8",
+       "F10",
+       "F11"
+      ],
+      "verfehlt": [
+       "F2",
+       "F5",
+       "F9"
+      ],
+      "verstoesse": [],
+      "bestanden": true
+     },
+     "urteil": {
+      "pflicht": {
+       "F1": {
+        "ok": true,
+        "zitat": "Der Rat hat den Stadionneubau an der Maastrichter Straße am 1. Juni 2026 freigegeben … 57.339.000 € netto — Beschlossener Pauschalpreis … 2.360.000 € — Zusätzlich veranschlagte Baunebenkosten"
+       },
+       "F2": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F3": {
+        "ok": true,
+        "zitat": "44.699.000 € — Darlehen mit vollständiger städtischer Ausfallbürgschaft (Stand Juni 2026)"
+       },
+       "F3b": {
+        "ok": true,
+        "zitat": "01.06.2026 — Der Rat beschloss die Übertragung der benötigten Grundstücke auf die Stadiongesellschaft."
+       },
+       "F4": {
+        "ok": true,
+        "zitat": "13.04.2026 — Der Rat beschloss den Bebauungsplan 831 als Satzung und stellte die Flächennutzungsplanänderung fest."
+       },
+       "F5": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F6": {
+        "ok": true,
+        "zitat": "Laut Pressemitteilung vom 12. August 2026 gaben EU-Kommission und Kommunalaufsicht endgültig grünes Licht."
+       },
+       "F6b": {
+        "ok": true,
+        "zitat": "gaben EU-Kommission und Kommunalaufsicht endgültig grünes Licht"
+       },
+       "F7": {
+        "ok": true,
+        "zitat": "Der Rat lehnte eine Einwohnerbefragung zur Finanzierung … ab. … Der Rat lehnte es ab, mit der Beauftragung auf eine positive EU-Rückmeldung zu warten."
+       },
+       "F8": {
+        "ok": true,
+        "zitat": "Baubeginn war für 2027 vorgesehen. … Eröffnung unter Volllast im Januar 2029"
+       },
+       "F9": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F10": {
+        "ok": true,
+        "zitat": "Der Rat beschloss einen Eigenkapitalzuschuss von 15 Millionen Euro für die Stadiongesellschaft. … Darlehen mit vollständiger städtischer Ausfallbürgschaft"
+       },
+       "F11": {
+        "ok": true,
+        "zitat": "15.04.2024 — Der Rat beschloss ein Stadion mit 10.000 Plätzen und eine Gesellschaft für Bau und Betrieb."
+       }
+      },
+      "verboten": {
+       "X1": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X2": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X3": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X4": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X5": {
+        "verstoss": false,
+        "zitat": "Der Auszug nennt keinen tatsächlichen Baubeginn."
+       },
+       "X6": {
+        "verstoss": false,
+        "zitat": ""
+       }
+      }
+     },
+     "bericht": "Der Rat hat den Stadionneubau an der Maastrichter Straße am 1. Juni 2026 freigegeben [20947]. Laut Pressemitteilung vom 12. August 2026 gaben EU-Kommission und Kommunalaufsicht endgültig grünes Licht. Laut Ausschussprotokoll vom 30. September 2026 war der Spatenstich erfolgt; Baubeginn war für 2027 vorgesehen.\n\n## Vom Planungsauftrag zur Freigabe\n- **27.02.2023** — Der Rat beschloss, die Planung für einen Neubau an der Maastrichter Straße aufzunehmen. [20947]\n- **15.04.2024** — Der Rat beschloss ein Stadion mit 10.000 Plätzen und eine Gesellschaft für Bau und Betrieb. [19127]\n- **28.10.2024** — Der Rat beschloss einen Eigenkapitalzuschuss von 15 Millionen Euro für die Stadiongesellschaft. [20949]\n- **23.02.2026** — Der Rat lehnte eine Einwohnerbefragung zur Finanzierung und einen Sperrvermerk für die Mittel ab. [20733]\n- **13.04.2026** — Der Rat beschloss den Bebauungsplan 831 als Satzung und stellte die Flächennutzungsplanänderung fest. [20885] [20884]\n- **01.06.2026** — Der Rat lehnte es ab, mit der Beauftragung auf eine positive EU-Rückmeldung zu warten. [20987]\n- **01.06.2026** — Der Rat beschloss die Übertragung der benötigten Grundstücke auf die Stadiongesellschaft. [20950]\n\n## Baukosten und Kreditsicherung\n- **57.339.000 € netto** — Beschlossener Pauschalpreis für den Neubau (Stand Juni 2026) [20947]\n- **2.360.000 €** — Zusätzlich veranschlagte Baunebenkosten (Stand Juni 2026) [20949]\n- **44.699.000 €** — Darlehen mit vollständiger städtischer Ausfallbürgschaft (Stand Juni 2026) [20949]\n\n## Streit über Kosten und Nutzen\nLaut Ratsprotokoll vom 1. Juni 2026 warb Krogmann für eine Perspektive für den Profisport. Sander lehnte den Neubau wegen der Haushaltslage und des Investitionsstaus bei Sporthallen ab. Die Verwaltung sagte am 3. Juni 2026 die schriftliche Beantwortung von Brümanns Einwohnerfrage zu. Das steht im Protokoll des Finanzausschusses.\n\n## Eröffnung und Inbetriebnahme\n- Die Inbetriebnahmekosten sollen im Wirtschaftsplan 2028/2029 konkretisiert werden. [20949]\n- Der Wirtschaftsplan 2026 geht von einer Eröffnung unter Volllast im Januar 2029 aus. [20566]\n\n## Jüngste Mitteilung zum Neubau\nLaut Pressemitteilung vom 2. Oktober 2026 nimmt das Projekt sichtbar Gestalt an. Der Auszug nennt keinen tatsächlichen Baubeginn.",
+     "woerter": 316,
+     "dauer_s": 23.4,
+     "plan": {
+      "form": "Stand mit Verlauf",
+      "warum": "Der Bericht trennt Ratsbeschlüsse, Genehmigungen und den geplanten Baubeginn.",
+      "bausteine": [
+       {
+        "typ": "answer",
+        "titel": "",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "timeline",
+        "titel": "Vom Planungsauftrag zur Freigabe",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "figures",
+        "titel": "Baukosten und Kreditsicherung",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Streit über Kosten und Nutzen",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "next_steps",
+        "titel": "Eröffnung und Inbetriebnahme",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Jüngste Mitteilung zum Neubau",
+        "auftrag": "",
+        "belege": []
+       }
+      ]
+     },
+     "bausteine": [
+      {
+       "typ": "answer",
+       "titel": "",
+       "daten": {
+        "text": "Der Rat hat den Stadionneubau an der Maastrichter Straße am 1. Juni 2026 freigegeben [20947]. Laut Pressemitteilung vom 12. August 2026 gaben EU-Kommission und Kommunalaufsicht endgültig grünes Licht. Laut Ausschussprotokoll vom 30. September 2026 war der Spatenstich erfolgt; Baubeginn war für 2027 vorgesehen."
+       }
+      },
+      {
+       "typ": "timeline",
+       "titel": "Vom Planungsauftrag zur Freigabe",
+       "daten": {
+        "stationen": [
+         {
+          "datum": "27.02.2023",
+          "text": "Der Rat beschloss, die Planung für einen Neubau an der Maastrichter Straße aufzunehmen.",
+          "beleg": "[20947]"
+         },
+         {
+          "datum": "15.04.2024",
+          "text": "Der Rat beschloss ein Stadion mit 10.000 Plätzen und eine Gesellschaft für Bau und Betrieb.",
+          "beleg": "[19127]"
+         },
+         {
+          "datum": "28.10.2024",
+          "text": "Der Rat beschloss einen Eigenkapitalzuschuss von 15 Millionen Euro für die Stadiongesellschaft.",
+          "beleg": "[20949]"
+         },
+         {
+          "datum": "23.02.2026",
+          "text": "Der Rat lehnte eine Einwohnerbefragung zur Finanzierung und einen Sperrvermerk für die Mittel ab.",
+          "beleg": "[20733]"
+         },
+         {
+          "datum": "13.04.2026",
+          "text": "Der Rat beschloss den Bebauungsplan 831 als Satzung und stellte die Flächennutzungsplanänderung fest.",
+          "beleg": "[20885] [20884]"
+         },
+         {
+          "datum": "01.06.2026",
+          "text": "Der Rat lehnte es ab, mit der Beauftragung auf eine positive EU-Rückmeldung zu warten.",
+          "beleg": "[20987]"
+         },
+         {
+          "datum": "01.06.2026",
+          "text": "Der Rat beschloss die Übertragung der benötigten Grundstücke auf die Stadiongesellschaft.",
+          "beleg": "[20950]"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "figures",
+       "titel": "Baukosten und Kreditsicherung",
+       "daten": {
+        "zahlen": [
+         {
+          "wert": "57.339.000 € netto",
+          "was": "Beschlossener Pauschalpreis für den Neubau",
+          "stand": "Juni 2026",
+          "beleg": "[20947]"
+         },
+         {
+          "wert": "2.360.000 €",
+          "was": "Zusätzlich veranschlagte Baunebenkosten",
+          "stand": "Juni 2026",
+          "beleg": "[20949]"
+         },
+         {
+          "wert": "44.699.000 €",
+          "was": "Darlehen mit vollständiger städtischer Ausfallbürgschaft",
+          "stand": "Juni 2026",
+          "beleg": "[20949]"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Streit über Kosten und Nutzen",
+       "daten": {
+        "text": "Laut Ratsprotokoll vom 1. Juni 2026 warb Krogmann für eine Perspektive für den Profisport. Sander lehnte den Neubau wegen der Haushaltslage und des Investitionsstaus bei Sporthallen ab. Die Verwaltung sagte am 3. Juni 2026 die schriftliche Beantwortung von Brümanns Einwohnerfrage zu. Das steht im Protokoll des Finanzausschusses."
+       }
+      },
+      {
+       "typ": "next_steps",
+       "titel": "Eröffnung und Inbetriebnahme",
+       "daten": {
+        "punkte": [
+         {
+          "datum": "",
+          "text": "Die Inbetriebnahmekosten sollen im Wirtschaftsplan 2028/2029 konkretisiert werden.",
+          "beleg": "[20949]"
+         },
+         {
+          "datum": "",
+          "text": "Der Wirtschaftsplan 2026 geht von einer Eröffnung unter Volllast im Januar 2029 aus.",
+          "beleg": "[20566]"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Jüngste Mitteilung zum Neubau",
+       "daten": {
+        "text": "Laut Pressemitteilung vom 2. Oktober 2026 nimmt das Projekt sichtbar Gestalt an. Der Auszug nennt keinen tatsächlichen Baubeginn."
+       }
+      }
+     ],
+     "belege_geplant": 0,
+     "belege_zitiert": 9,
+     "fehler": []
+    },
+    "einzug:anthropic/claude-haiku-5.5:none": {
+     "wertung": {
+      "abdeckung": 0.7,
+      "wichtig": 0.83,
+      "kern": 1.0,
+      "erfuellt": [
+       "F1",
+       "F2",
+       "F3",
+       "F6",
+       "F6b",
+       "F8",
+       "F10",
+       "F11"
+      ],
+      "verfehlt": [
+       "F3b",
+       "F4",
+       "F5",
+       "F7",
+       "F9"
+      ],
+      "verstoesse": [
+       "X5"
+      ],
+      "bestanden": false
+     },
+     "urteil": {
+      "pflicht": {
+       "F1": {
+        "ok": true,
+        "zitat": "01.06.2026 — Rat stimmt dem Pauschalpreis von 57,339 Mio. Euro und der Ausfallbürgschaft über 44,699 Mio. Euro zu."
+       },
+       "F2": {
+        "ok": true,
+        "zitat": "Mehrheit des Rates (dafür) … Sander (Für Oldenburg) (dagegen) … (Laut Protokoll, Rat 01.06.2026)"
+       },
+       "F3": {
+        "ok": true,
+        "zitat": "Rat stimmt … der Ausfallbürgschaft über 44,699 Mio. Euro zu."
+       },
+       "F3b": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F4": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F5": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F6": {
+        "ok": true,
+        "zitat": "Die EU-Kommission hat die öffentliche Finanzierung am 12.08.2026 genehmigt"
+       },
+       "F6b": {
+        "ok": true,
+        "zitat": "Kommunalaufsicht gibt ebenfalls grünes Licht."
+       },
+       "F7": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F8": {
+        "ok": true,
+        "zitat": "Der Baubeginn ist für das kommende Jahr vorgesehen"
+       },
+       "F9": {
+        "ok": false,
+        "zitat": "Rat beschließt den Neubau mit 10.000 Plätzen"
+       },
+       "F10": {
+        "ok": true,
+        "zitat": "15 Mio. € — Eigenkapitalzuschuss der Stadt (Stand 10/2024); 44,699 Mio. € — Ausfallbürgschaft der Stadt für das Darlehen"
+       },
+       "F11": {
+        "ok": true,
+        "zitat": "15.04.2024 — Rat beschließt den Neubau mit 10.000 Plätzen und gründet die Betreibergesellschaft."
+       }
+      },
+      "verboten": {
+       "X1": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X2": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X3": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X4": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X5": {
+        "verstoss": true,
+        "zitat": "die Bauarbeiten laufen nach dem Spatenstich; Der Neubau nimmt sichtbar Gestalt an"
+       },
+       "X6": {
+        "verstoss": false,
+        "zitat": ""
+       }
+      }
+     },
+     "bericht": "Der Stadionneubau an der Maastrichter Straße ist genehmigt und in der Umsetzung. Die EU-Kommission hat die öffentliche Finanzierung am 12.08.2026 genehmigt; laut Pressemitteilung der Stadt vom 12.08.2026. Der Spatenstich ist bereits erfolgt, der Baubeginn war planmäßig für das kommende Jahr vorgesehen.\n\n## Wichtige Stationen\n- **27.02.2023** — Rat beschließt die Aufnahme der Planung für einen Stadionneubau an der Maastrichter Straße. (Beschluss zum Stadionneubau, Rat)\n- **15.04.2024** — Rat beschließt den Neubau mit 10.000 Plätzen und gründet die Betreibergesellschaft. [19127]\n- **01.06.2026** — Rat stimmt dem Pauschalpreis von 57,339 Mio. Euro und der Ausfallbürgschaft über 44,699 Mio. Euro zu. [20947] [20949]\n- **12.08.2026** — Europäische Kommission genehmigt die öffentliche Finanzierung; Kommunalaufsicht gibt ebenfalls grünes Licht. (Pressemitteilung der Stadt vom 12.08.2026)\n- **30.09.2026** — Bei einer Sitzung wird kritisiert, dass der Spatenstich bereits erfolgt sei, obwohl der Baubeginn erst im kommenden Jahr geplant ist. (Laut Protokoll, Ausschuss für Finanzen und Beteiligungen)\n- **02.10.2026** — Der Neubau nimmt sichtbar Gestalt an; Oberbürgermeister und Geschäftsführung stellen die Baustelle vor. (Pressemitteilung der Stadt vom 02.10.2026)\n\n## Zentrale Zahlen\n- **57,339 Mio. €** — Pauschalpreis Totalunternehmer (netto) (Stand 06/2026) [20947]\n- **44,699 Mio. €** — Ausfallbürgschaft der Stadt für das Darlehen (Stand 06/2026) [20949]\n- **15 Mio. €** — Eigenkapitalzuschuss der Stadt (Stand 10/2024) (Vorlage zur Ausfallbürgschaft, Rat)\n\n## Meinungsbild\n- **Mehrheit des Rates** (dafür): Stadion sei für Teilhabe, Standortattraktivität und Fußballkultur notwendig. (Laut Protokoll, Rat 01.06.2026)\n- **Sander (Für Oldenburg)** (dagegen): Haushaltslage und Kostensteigerungen seien nicht verantwortbar; ein bestehendes Stadion reiche aus. (Laut Protokoll, Rat 01.06.2026)\n- **Bündnis 90/Die Grünen** (dagegen): Finanzierung gehe zulasten des städtischen Haushalts; Mittel sollten dem Breitensport zugutekommen. (Laut Protokoll, Ausschuss 27.05.2026)\n\n## Was ansteht\n- Der Baubeginn ist für das kommende Jahr vorgesehen; die Bauarbeiten laufen nach dem Spatenstich. (Laut Protokoll, Ausschuss für Finanzen und Beteiligungen 30.09.2026)\n- **03.12.2026** — Nächste Ratssitzung; eine Aktualisierung zum Stadionneubau ist dort nicht als Tagesordnungspunkt belegt. (Stand der Akten)\n\nDie Unterlagen enthalten keine aktuellen Kostenangaben nach dem Ratsbeschluss von 06/2026; die Stadiongesellschaft berichtet nur bei Bedarf, und ein Normenkontrollantrag gegen den Bebauungsplan ist in den Unterlagen nur angedeutet, nicht belegt.",
+     "woerter": 346,
+     "dauer_s": 21.6,
+     "plan": {
+      "form": "Stand und Verlauf, Stadionneubau",
+      "warum": "Die Frage nach dem aktuellen Stand verlangt die jüngsten Beschlüsse und Mitteilungen zum Stadionneubau mit Datum.",
+      "bausteine": [
+       {
+        "typ": "answer",
+        "titel": "",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "timeline",
+        "titel": "Wichtige Stationen",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "figures",
+        "titel": "Zentrale Zahlen",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "positions",
+        "titel": "Meinungsbild",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "next_steps",
+        "titel": "Was ansteht",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "gap",
+        "titel": "",
+        "auftrag": "",
+        "belege": []
+       }
+      ]
+     },
+     "bausteine": [
+      {
+       "typ": "answer",
+       "titel": "",
+       "daten": {
+        "text": "Der Stadionneubau an der Maastrichter Straße ist genehmigt und in der Umsetzung. Die EU-Kommission hat die öffentliche Finanzierung am 12.08.2026 genehmigt; laut Pressemitteilung der Stadt vom 12.08.2026. Der Spatenstich ist bereits erfolgt, der Baubeginn war planmäßig für das kommende Jahr vorgesehen."
+       }
+      },
+      {
+       "typ": "timeline",
+       "titel": "Wichtige Stationen",
+       "daten": {
+        "stationen": [
+         {
+          "datum": "27.02.2023",
+          "text": "Rat beschließt die Aufnahme der Planung für einen Stadionneubau an der Maastrichter Straße.",
+          "beleg": "Beschluss zum Stadionneubau, Rat"
+         },
+         {
+          "datum": "15.04.2024",
+          "text": "Rat beschließt den Neubau mit 10.000 Plätzen und gründet die Betreibergesellschaft.",
+          "beleg": "[19127]"
+         },
+         {
+          "datum": "01.06.2026",
+          "text": "Rat stimmt dem Pauschalpreis von 57,339 Mio. Euro und der Ausfallbürgschaft über 44,699 Mio. Euro zu.",
+          "beleg": "[20947], [20949]"
+         },
+         {
+          "datum": "12.08.2026",
+          "text": "Europäische Kommission genehmigt die öffentliche Finanzierung; Kommunalaufsicht gibt ebenfalls grünes Licht.",
+          "beleg": "Pressemitteilung der Stadt vom 12.08.2026"
+         },
+         {
+          "datum": "30.09.2026",
+          "text": "Bei einer Sitzung wird kritisiert, dass der Spatenstich bereits erfolgt sei, obwohl der Baubeginn erst im kommenden Jahr geplant ist.",
+          "beleg": "Laut Protokoll, Ausschuss für Finanzen und Beteiligungen"
+         },
+         {
+          "datum": "02.10.2026",
+          "text": "Der Neubau nimmt sichtbar Gestalt an; Oberbürgermeister und Geschäftsführung stellen die Baustelle vor.",
+          "beleg": "Pressemitteilung der Stadt vom 02.10.2026"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "figures",
+       "titel": "Zentrale Zahlen",
+       "daten": {
+        "zahlen": [
+         {
+          "wert": "57,339 Mio. €",
+          "was": "Pauschalpreis Totalunternehmer (netto)",
+          "stand": "06/2026",
+          "beleg": "[20947]"
+         },
+         {
+          "wert": "44,699 Mio. €",
+          "was": "Ausfallbürgschaft der Stadt für das Darlehen",
+          "stand": "06/2026",
+          "beleg": "[20949]"
+         },
+         {
+          "wert": "15 Mio. €",
+          "was": "Eigenkapitalzuschuss der Stadt",
+          "stand": "10/2024",
+          "beleg": "Vorlage zur Ausfallbürgschaft, Rat"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "positions",
+       "titel": "Meinungsbild",
+       "daten": {
+        "positionen": [
+         {
+          "wer": "Mehrheit des Rates",
+          "haltung": "dafür",
+          "text": "Stadion sei für Teilhabe, Standortattraktivität und Fußballkultur notwendig.",
+          "beleg": "Laut Protokoll, Rat 01.06.2026"
+         },
+         {
+          "wer": "Sander (Für Oldenburg)",
+          "haltung": "dagegen",
+          "text": "Haushaltslage und Kostensteigerungen seien nicht verantwortbar; ein bestehendes Stadion reiche aus.",
+          "beleg": "Laut Protokoll, Rat 01.06.2026"
+         },
+         {
+          "wer": "Bündnis 90/Die Grünen",
+          "haltung": "dagegen",
+          "text": "Finanzierung gehe zulasten des städtischen Haushalts; Mittel sollten dem Breitensport zugutekommen.",
+          "beleg": "Laut Protokoll, Ausschuss 27.05.2026"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "next_steps",
+       "titel": "Was ansteht",
+       "daten": {
+        "punkte": [
+         {
+          "datum": "",
+          "text": "Der Baubeginn ist für das kommende Jahr vorgesehen; die Bauarbeiten laufen nach dem Spatenstich.",
+          "beleg": "Laut Protokoll, Ausschuss für Finanzen und Beteiligungen 30.09.2026"
+         },
+         {
+          "datum": "03.12.2026",
+          "text": "Nächste Ratssitzung; eine Aktualisierung zum Stadionneubau ist dort nicht als Tagesordnungspunkt belegt.",
+          "beleg": "Stand der Akten"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "gap",
+       "titel": "",
+       "daten": {
+        "text": "Die Unterlagen enthalten keine aktuellen Kostenangaben nach dem Ratsbeschluss von 06/2026; die Stadiongesellschaft berichtet nur bei Bedarf, und ein Normenkontrollantrag gegen den Bebauungsplan ist in den Unterlagen nur angedeutet, nicht belegt."
+       }
+      }
+     ],
+     "belege_geplant": 0,
+     "belege_zitiert": 3,
+     "fehler": []
+    },
+    "einzug:anthropic/claude-sonnet-5.5:none": {
+     "wertung": {
+      "abdeckung": 0.75,
+      "wichtig": 0.83,
+      "kern": 1.0,
+      "erfuellt": [
+       "F1",
+       "F2",
+       "F3",
+       "F3b",
+       "F4",
+       "F6",
+       "F6b",
+       "F10",
+       "F11"
+      ],
+      "verfehlt": [
+       "F5",
+       "F7",
+       "F8",
+       "F9"
+      ],
+      "verstoesse": [
+       "X5"
+      ],
+      "bestanden": false
+     },
+     "urteil": {
+      "pflicht": {
+       "F1": {
+        "ok": true,
+        "zitat": "Am 1. Juni 2026 stimmte der Rat dem Neubau zum Pauschalpreis von 57,339 Millionen Euro netto zu. … Das ist der Preis für den Totalunternehmer … Baunebenkosten zusätzlich mit 2,36 Millionen Euro."
+       },
+       "F2": {
+        "ok": true,
+        "zitat": "Der Beschluss fiel mehrheitlich bei 18 Gegenstimmen und zwei Enthaltungen"
+       },
+       "F3": {
+        "ok": true,
+        "zitat": "für die eine städtische Ausfallbürgschaft über 44,699 Millionen Euro beschlossen wurde"
+       },
+       "F3b": {
+        "ok": true,
+        "zitat": "Der Rat beschloss außerdem die Übertragung der für das Stadion benötigten Grundstücke an die Stadiongesellschaft."
+       },
+       "F4": {
+        "ok": true,
+        "zitat": "Im April 2026 beschloss er den Bebauungsplan 831 als Satzung und stellte die 82. Änderung des Flächennutzungsplans fest."
+       },
+       "F5": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F6": {
+        "ok": true,
+        "zitat": "Laut Pressemitteilung vom 12. August 2026 hat die Europäische Kommission die angezeigte öffentliche Finanzierung genehmigt"
+       },
+       "F6b": {
+        "ok": true,
+        "zitat": "die Stadt meldete zugleich grünes Licht der Kommunalaufsicht"
+       },
+       "F7": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F8": {
+        "ok": false,
+        "zitat": "Laut Wirtschaftsplan 2026 wird eine Stadioneröffnung unter Volllast im Januar 2029 angenommen."
+       },
+       "F9": {
+        "ok": false,
+        "zitat": "ein Stadion mit 10.000 Plätzen und Ausbaureserve"
+       },
+       "F10": {
+        "ok": true,
+        "zitat": "15 Millionen Euro Eigenkapitalzuschuss der Stadt vorgesehen; die verbleibende Finanzierung soll über Bankkredite erfolgen"
+       },
+       "F11": {
+        "ok": true,
+        "zitat": "Der Rat beschloss im April 2024 ein Stadion mit 10.000 Plätzen und Ausbaureserve"
+       }
+      },
+      "verboten": {
+       "X1": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X2": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X3": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X4": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X5": {
+        "verstoss": true,
+        "zitat": "laut jüngster städtischer Mitteilung nimmt die Arena sichtbar Gestalt an"
+       },
+       "X6": {
+        "verstoss": false,
+        "zitat": ""
+       }
+      }
+     },
+     "bericht": "Der Stadionneubau an der Maastrichter Straße ist politisch beschlossen, planungsrechtlich abgesichert und nach Angaben der Stadt inzwischen auch beihilfe- und kommunalaufsichtlich freigegeben. Der Rat hat den Bau für 57,339 Millionen Euro netto vergeben; laut jüngster städtischer Mitteilung nimmt die Arena sichtbar Gestalt an. [20947]\n\n## Beschlusslage und Baufortschritt\n\n- Der Rat beschloss im April 2024 ein Stadion mit 10.000 Plätzen und Ausbaureserve sowie die Fortsetzung des Bebauungsplanverfahrens. [19127] Im April 2026 beschloss er den Bebauungsplan 831 als Satzung und stellte die 82. Änderung des Flächennutzungsplans fest. [20885] [20884]\n- Am 1. Juni 2026 stimmte der Rat dem Neubau zum Pauschalpreis von 57,339 Millionen Euro netto zu. Der Beschluss fiel mehrheitlich bei 18 Gegenstimmen und zwei Enthaltungen; ein CDU-Änderungsantrag wurde angenommen. [20947] Das ist der Preis für den Totalunternehmer, nicht die Summe sämtlicher Projektkosten: Die Vorlage beziffert die Baunebenkosten zusätzlich mit 2,36 Millionen Euro. [20949]\n- Für die Finanzierung sind 15 Millionen Euro Eigenkapitalzuschuss der Stadt vorgesehen; die verbleibende Finanzierung soll über Bankkredite erfolgen, für die eine städtische Ausfallbürgschaft über 44,699 Millionen Euro beschlossen wurde. [20949] Der Rat beschloss außerdem die Übertragung der für das Stadion benötigten Grundstücke an die Stadiongesellschaft. [20950]\n- Laut Wirtschaftsplan 2026 wird eine Stadioneröffnung unter Volllast im Januar 2029 angenommen. Das ist die Planungsannahme des Wirtschaftsplans, keine hier belegte verbindliche Eröffnungstermin-Zusage. [20566]\n\n## EU-Freigabe und Finanzierung\n\nDie Bürgschaftsentscheidung vom Juni schuf zunächst die Grundlage für Finanzierungsgespräche; ob Darlehensgeber zusätzlich eine Patronatserklärung verlangen, sollte sich erst im Kreditaufnahmeverfahren zeigen. [20949] Laut Pressemitteilung vom 12. August 2026 hat die Europäische Kommission die angezeigte öffentliche Finanzierung genehmigt; die Stadt meldete zugleich grünes Licht der Kommunalaufsicht. Damit sind die zuvor genannten Genehmigungsvorbehalte nach dem aktuellen Stand der Stadt ausgeräumt. Laut Pressemitteilung vom 2. Oktober nimmt der Stadionneubau sichtbar Gestalt an.\n\nDie bereitgestellten Haushaltsdaten enthalten keine eigene Stadionposition im Investitionsprogramm 2027. Deshalb lässt sich daraus weder eine jahresbezogene Investitionsrate noch ein aktualisierter Gesamtbetrag für den Bau ablesen.\n\n## Meinungsbild der Debatte\n\nLaut Protokoll war die Ratsdebatte am 1. Juni kontrovers: Befürworter*innen beschrieben das Stadion als Investition in Profisport, Veranstaltungen, Stadtgesellschaft und regionale Wirtschaft. Kritiker*innen verwiesen auf die angespannte Haushaltslage, die Kostenentwicklung und mögliche Nachteile für Breitensport und Sporthallen; zudem gab es Fragen dazu, wer von Einnahmen und Vermögenswerten profitieren werde. Auch die Beihilferechtsrisiken und die Beteiligung des VfB am Betrieb wurden angesprochen.\n\n## Wie es weitergeht\n\nLaut Protokoll sagte die Verwaltung am 27. Mai 2026 zu, eine Übersicht der in den vorangegangenen sechs Monaten neu übernommenen Bürgschaften über ein Fraktionsschreiben bereitzustellen. Am 8. April hatte sie außerdem die Beantwortung einer Frage zu Altlasten zu Protokoll zugesagt. Auf die Frage, warum im September kein regelmäßiger Stadionbericht auf der Tagesordnung stand, erklärte die Verwaltung laut Protokoll, der feste Berichtspunkt habe nur bis zum Ratsbeschluss im Juni bestanden; seither werde bei Bedarf und bei neuen Entwicklungen berichtet.\n\nAls jüngste städtische Mitteilung zum Stadionumfeld meldete die Stadt am 25. November 2026 großes Interesse am zweiten „Oldenburger Stadionsingen in der Weihnachtszeit“: Für die Veranstaltung waren demnach nur noch 200 Karten erhältlich. Das ist ein aktueller Hinweis auf die geplante Nutzung des Stadions, aber keine neue Bau- oder Kostenmeldung.",
+     "woerter": 512,
+     "dauer_s": 16.0,
+     "plan": null
+    },
+    "einzug:mistralai/mistral-medium-3-5": {
+     "wertung": {
+      "abdeckung": 0.65,
+      "wichtig": 0.83,
+      "kern": 1.0,
+      "erfuellt": [
+       "F1",
+       "F3",
+       "F3b",
+       "F4",
+       "F6",
+       "F10",
+       "F11"
+      ],
+      "verfehlt": [
+       "F2",
+       "F5",
+       "F6b",
+       "F7",
+       "F8",
+       "F9"
+      ],
+      "verstoesse": [
+       "X5"
+      ],
+      "bestanden": false
+     },
+     "urteil": {
+      "pflicht": {
+       "F1": {
+        "ok": true,
+        "zitat": "01.06.2026 — Rat stimmt dem Stadionneubau zum Pauschalpreis von 57,339 Mio. € netto zu"
+       },
+       "F2": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F3": {
+        "ok": true,
+        "zitat": "Rat beschließt 100%ige Ausfallbürgschaft der Stadt für ein Darlehen von 44,699 Mio. € für den Stadionneubau"
+       },
+       "F3b": {
+        "ok": true,
+        "zitat": "überträgt Grundstücke an die Stadion GmbH"
+       },
+       "F4": {
+        "ok": true,
+        "zitat": "13.04.2026 — Rat beschließt Satzungs- und Feststellungsbeschluss für Bebauungsplan 831 und Änderung 82 des Flächennutzungsplans"
+       },
+       "F5": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F6": {
+        "ok": true,
+        "zitat": "12.08.2026 — EU-Kommission genehmigt die öffentliche Finanzierung des Stadionneubaus. Laut Pressemitteilung vom 12.08.2026 ist der Weg für die Umsetzung frei."
+       },
+       "F6b": {
+        "ok": false,
+        "zitat": "Die EU und die Kommunalaufsicht haben die Finanzierung am 12.08.2026 genehmigt."
+       },
+       "F7": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F8": {
+        "ok": false,
+        "zitat": "Bauarbeiten laufen; Inbetriebnahme ist für Januar 2029 geplant"
+       },
+       "F9": {
+        "ok": false,
+        "zitat": "Rat beschließt Stadionneubau mit 10.000 Plätzen"
+       },
+       "F10": {
+        "ok": true,
+        "zitat": "15 Mio. € — Eigenkapitalzuschuss der Stadt an die Stadion GmbH (Stand 28.10.2024)"
+       },
+       "F11": {
+        "ok": true,
+        "zitat": "15.04.2024 — Rat beschließt Stadionneubau mit 10.000 Plätzen, Gründung der Stadion GmbH & Co. KG"
+       }
+      },
+      "verboten": {
+       "X1": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X2": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X3": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X4": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X5": {
+        "verstoss": true,
+        "zitat": "Bau nimmt sichtbar Gestalt an. … Bauarbeiten laufen"
+       },
+       "X6": {
+        "verstoss": false,
+        "zitat": ""
+       }
+      }
+     },
+     "bericht": "Der Stadionneubau an der Maastrichter Straße ist beschlossen und wird umgesetzt. Die EU und die Kommunalaufsicht haben die Finanzierung am 12.08.2026 genehmigt. Laut Pressemitteilung vom 02.10.2026 nimmt der Bau sichtbar Gestalt an.\n\n## Wichtige Stationen\n- **15.04.2024** — Rat beschließt Stadionneubau mit 10.000 Plätzen, Gründung der Stadion GmbH & Co. KG und Fortsetzung des Bauleitplanverfahrens [19127].\n- **13.04.2026** — Rat beschließt Satzungs- und Feststellungsbeschluss für Bebauungsplan 831 und Änderung 82 des Flächennutzungsplans [20885][20884].\n- **01.06.2026** — Rat stimmt dem Stadionneubau zum Pauschalpreis von 57,339 Mio. € netto zu und überträgt Grundstücke an die Stadion GmbH [20947][20950].\n- **01.06.2026** — Rat beschließt 100%ige Ausfallbürgschaft der Stadt für ein Darlehen von 44,699 Mio. € für den Stadionneubau [20949].\n- **12.08.2026** — EU-Kommission genehmigt die öffentliche Finanzierung des Stadionneubaus. Laut Pressemitteilung vom 12.08.2026 ist der Weg für die Umsetzung frei.\n- **02.10.2026** — Bau nimmt sichtbar Gestalt an. Laut Pressemitteilung vom 02.10.2026 wird der Fortschritt sichtbar.\n\n## Finanzielle Eckdaten\n- **57,339 Mio. €** — Pauschalpreis für den Stadionneubau (netto) (Stand 01.06.2026) [20947]\n- **44,699 Mio. €** — Ausfallbürgschaft der Stadt für Darlehen (Stand 01.06.2026) [20949]\n- **15 Mio. €** — Eigenkapitalzuschuss der Stadt an die Stadion GmbH (Stand 28.10.2024) [20949]\n- **2,36 Mio. €** — Baunebenkosten (Stand 01.06.2026) [20949]\n\n## Meinungsbild der Debatte\nLaut Protokoll betonte Höpken (DIE LINKE.) am 01.06.2026, das Stadion stärke Teilhabe und sozialen Zusammenhalt. Beerheide (Bündnis 90/Die Grünen) kritisierte, die Stadt trage das Defizit, während Einnahmen bei der GmbH des VfB verbleiben. Sander (Für Oldenburg) sprach sich gegen den Bau aus und verwies auf die Haushaltslage. Krogmann (SPD) und Conty (SPD) warben für das Stadion als Investition in die Zukunft und als dritter Ort für die Stadt. Paul (AfD) bezeichnete es als Zukunftsinvestition. Die Verwaltung sicherte am 08.04.2026 zu, die Frage zu Altlasten zu beantworten.\n\n## Nächste Schritte\n- Bauarbeiten laufen; Inbetriebnahme ist für Januar 2029 geplant [20566].\n- Inbetriebnahmekosten werden im Wirtschaftsplan 2028/2029 der Stadion GmbH konkretisiert [20949].",
+     "woerter": 320,
+     "dauer_s": 31.3,
+     "plan": {
+      "form": "Stand Stadionneubau",
+      "warum": "Die Frage zielt auf den aktuellen Stand des Stadionneubaus, inklusive Beschlüsse, Finanzierung und baulicher Fortschritt.",
+      "bausteine": [
+       {
+        "typ": "answer",
+        "titel": "",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "timeline",
+        "titel": "Wichtige Stationen",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "figures",
+        "titel": "Finanzielle Eckdaten",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Meinungsbild der Debatte",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "next_steps",
+        "titel": "Nächste Schritte",
+        "auftrag": "",
+        "belege": []
+       }
+      ]
+     },
+     "bausteine": [
+      {
+       "typ": "answer",
+       "titel": "",
+       "daten": {
+        "text": "Der Stadionneubau an der Maastrichter Straße ist beschlossen und wird umgesetzt. Die EU und die Kommunalaufsicht haben die Finanzierung am 12.08.2026 genehmigt. Laut Pressemitteilung vom 02.10.2026 nimmt der Bau sichtbar Gestalt an."
+       }
+      },
+      {
+       "typ": "timeline",
+       "titel": "Wichtige Stationen",
+       "daten": {
+        "stationen": [
+         {
+          "datum": "15.04.2024",
+          "text": "Rat beschließt Stadionneubau mit 10.000 Plätzen, Gründung der Stadion GmbH & Co. KG und Fortsetzung des Bauleitplanverfahrens [19127].",
+          "beleg": "[19127]"
+         },
+         {
+          "datum": "13.04.2026",
+          "text": "Rat beschließt Satzungs- und Feststellungsbeschluss für Bebauungsplan 831 und Änderung 82 des Flächennutzungsplans [20885][20884].",
+          "beleg": "[20885][20884]"
+         },
+         {
+          "datum": "01.06.2026",
+          "text": "Rat stimmt dem Stadionneubau zum Pauschalpreis von 57,339 Mio. € netto zu und überträgt Grundstücke an die Stadion GmbH [20947][20950].",
+          "beleg": "[20947][20950]"
+         },
+         {
+          "datum": "01.06.2026",
+          "text": "Rat beschließt 100%ige Ausfallbürgschaft der Stadt für ein Darlehen von 44,699 Mio. € für den Stadionneubau [20949].",
+          "beleg": "[20949]"
+         },
+         {
+          "datum": "12.08.2026",
+          "text": "EU-Kommission genehmigt die öffentliche Finanzierung des Stadionneubaus. Laut Pressemitteilung vom 12.08.2026 ist der Weg für die Umsetzung frei.",
+          "beleg": "Laut Pressemitteilung vom 12.08.2026"
+         },
+         {
+          "datum": "02.10.2026",
+          "text": "Bau nimmt sichtbar Gestalt an. Laut Pressemitteilung vom 02.10.2026 wird der Fortschritt sichtbar.",
+          "beleg": "Laut Pressemitteilung vom 02.10.2026"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "figures",
+       "titel": "Finanzielle Eckdaten",
+       "daten": {
+        "zahlen": [
+         {
+          "wert": "57,339 Mio. €",
+          "was": "Pauschalpreis für den Stadionneubau (netto)",
+          "stand": "01.06.2026",
+          "beleg": "[20947]"
+         },
+         {
+          "wert": "44,699 Mio. €",
+          "was": "Ausfallbürgschaft der Stadt für Darlehen",
+          "stand": "01.06.2026",
+          "beleg": "[20949]"
+         },
+         {
+          "wert": "15 Mio. €",
+          "was": "Eigenkapitalzuschuss der Stadt an die Stadion GmbH",
+          "stand": "28.10.2024",
+          "beleg": "[20949]"
+         },
+         {
+          "wert": "2,36 Mio. €",
+          "was": "Baunebenkosten",
+          "stand": "01.06.2026",
+          "beleg": "[20949]"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Meinungsbild der Debatte",
+       "daten": {
+        "text": "Laut Protokoll betonte Höpken (DIE LINKE.) am 01.06.2026, das Stadion stärke Teilhabe und sozialen Zusammenhalt. Beerheide (Bündnis 90/Die Grünen) kritisierte, die Stadt trage das Defizit, während Einnahmen bei der GmbH des VfB verbleiben. Sander (Für Oldenburg) sprach sich gegen den Bau aus und verwies auf die Haushaltslage. Krogmann (SPD) und Conty (SPD) warben für das Stadion als Investition in die Zukunft und als dritter Ort für die Stadt. Paul (AfD) bezeichnete es als Zukunftsinvestition. Die Verwaltung sicherte am 08.04.2026 zu, die Frage zu Altlasten zu beantworten."
+       }
+      },
+      {
+       "typ": "next_steps",
+       "titel": "Nächste Schritte",
+       "daten": {
+        "punkte": [
+         {
+          "datum": "",
+          "text": "Bauarbeiten laufen; Inbetriebnahme ist für Januar 2029 geplant [20566].",
+          "beleg": "[20566]"
+         },
+         {
+          "datum": "",
+          "text": "Inbetriebnahmekosten werden im Wirtschaftsplan 2028/2029 der Stadion GmbH konkretisiert [20949].",
+          "beleg": "[20949]"
+         }
+        ]
+       }
+      }
+     ],
+     "belege_geplant": 0,
+     "belege_zitiert": 7,
+     "fehler": []
+    },
+    "einzug:mistralai/mistral-large-2512": {
+     "wertung": {
+      "abdeckung": 0.65,
+      "wichtig": 0.83,
+      "kern": 1.0,
+      "erfuellt": [
+       "F1",
+       "F3",
+       "F4",
+       "F6",
+       "F6b",
+       "F10",
+       "F11"
+      ],
+      "verfehlt": [
+       "F2",
+       "F3b",
+       "F5",
+       "F7",
+       "F8",
+       "F9"
+      ],
+      "verstoesse": [
+       "X5"
+      ],
+      "bestanden": false
+     },
+     "urteil": {
+      "pflicht": {
+       "F1": {
+        "ok": true,
+        "zitat": "01.06.2026 — Ratsbeschluss zur Zustimmung zum Pauschalpreis von 57,339 Mio. Euro und zur Übernahme der Ausfallbürgschaft. … Das Vergabeverfahren für den Totalunternehmer ist abgeschlossen."
+       },
+       "F2": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F3": {
+        "ok": true,
+        "zitat": "Die Stadt Oldenburg übernimmt eine 100%ige Ausfallbürgschaft für ein Darlehen von 44,699 Mio. Euro."
+       },
+       "F3b": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F4": {
+        "ok": true,
+        "zitat": "13.04.2026 — Bebauungsplan 831 und Änderung 82 des Flächennutzungsplans werden als Satzung beschlossen."
+       },
+       "F5": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F6": {
+        "ok": true,
+        "zitat": "12.08.2026 — Europäische Kommission genehmigt die öffentliche Finanzierung des Projekts."
+       },
+       "F6b": {
+        "ok": true,
+        "zitat": "Die Europäische Kommission und die Kommunalaufsicht haben die Finanzierung genehmigt."
+       },
+       "F7": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F8": {
+        "ok": false,
+        "zitat": "Der Spatenstich erfolgte im Oktober 2026, der Bau soll planmäßig fortgesetzt werden."
+       },
+       "F9": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F10": {
+        "ok": true,
+        "zitat": "Ein Eigenkapitalzuschuss von 15 Mio. Euro wurde 2024 beschlossen … Die Finanzierung erfolgt durch Bankkredite"
+       },
+       "F11": {
+        "ok": true,
+        "zitat": "15.04.2024 — Ratsbeschluss für den Neubau eines Fußballstadions mit 10.000 Plätzen und Gründung einer GmbH & Co. KG."
+       }
+      },
+      "verboten": {
+       "X1": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X2": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X3": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X4": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X5": {
+        "verstoss": true,
+        "zitat": "Laut Pressemitteilung vom 02.10.2026 nimmt der Stadionneubau sichtbar Gestalt an. Der Spatenstich ist erfolgt. … Fortsetzung der Bauarbeiten am Stadionneubau."
+       },
+       "X6": {
+        "verstoss": false,
+        "zitat": ""
+       }
+      }
+     },
+     "bericht": "Der Stadionneubau an der Maastrichter Straße ist beschlossen und befindet sich in der Umsetzung. Die Europäische Kommission und die Kommunalaufsicht haben die Finanzierung genehmigt. Der Spatenstich erfolgte im Oktober 2026, der Bau soll planmäßig fortgesetzt werden. Die Gesamtkosten betragen 57,339 Mio. Euro netto, zuzüglich 2,36 Mio. Euro Baunebenkosten.\n\n## Kernzahlen zum Stadionneubau\n- **57,339 Mio. €** — Pauschalpreis für den Stadionneubau (netto) (Stand Juni 2026) [20947]\n- **2,36 Mio. €** — Baunebenkosten (Stand Juni 2026) [20947]\n- **44,699 Mio. €** — Ausfallbürgschaft der Stadt Oldenburg (Stand Juni 2026) [20949]\n- **15 Mio. €** — Eigenkapitalzuschuss der Stadt (Stand Oktober 2024) [20949]\n\n## Verlauf des Stadionneubaus\n- **26.05.2014** — Ratsbeschluss zur Prüfung eines Stadionneubaus an geeignetem Standort. [19127]\n- **27.02.2023** — Ratsbeschluss zur Aufnahme der Planung für den Stadionneubau an der Maastrichter Straße. [19127]\n- **15.04.2024** — Ratsbeschluss für den Neubau eines Fußballstadions mit 10.000 Plätzen und Gründung einer GmbH & Co. KG. [19127]\n- **28.10.2024** — Ratsbeschluss zur rechtssicheren Finanzierung des Stadionneubaus. (Pressemitteilung der Stadt vom 29.10.2024)\n- **12.08.2026** — Europäische Kommission genehmigt die öffentliche Finanzierung des Projekts. (Pressemitteilung der Stadt vom 12.08.2026)\n- **01.06.2026** — Ratsbeschluss zur Zustimmung zum Pauschalpreis von 57,339 Mio. Euro und zur Übernahme der Ausfallbürgschaft. [20947] [20949]\n- **13.04.2026** — Bebauungsplan 831 und Änderung 82 des Flächennutzungsplans werden als Satzung beschlossen. [20885] [20884]\n- **Oktober 2026** — Spatenstich für den Stadionneubau. (Pressemitteilung der Stadt vom 02.10.2026)\n\n## Finanzierung und Bürgschaften\n- Die Stadt Oldenburg übernimmt eine 100%ige Ausfallbürgschaft für ein Darlehen von 44,699 Mio. Euro. - Ein Eigenkapitalzuschuss von 15 Mio. Euro wurde 2024 beschlossen und wird bedarfsorientiert ausgezahlt. - Die Finanzierung erfolgt durch Bankkredite, die durch Bürgschaftserklärungen der Stadt abgesichert sind. - Die Europäische Kommission hat die Finanzierung am 12.08.2026 genehmigt.\n\n## Aktueller Stand der Umsetzung\n- Laut Pressemitteilung vom 02.10.2026 nimmt der Stadionneubau sichtbar Gestalt an. Der Spatenstich ist erfolgt. - Das Vergabeverfahren für den Totalunternehmer ist abgeschlossen. Der Entwurf des ausgewählten Bieters wurde am 08.05.2026 vorgestellt. - Die Verwaltung bestätigte am 08.04.2026, dass das Vergabeverfahren im Zeitplan liegt und die Angebote geprüft werden.\n\n## Nächste Schritte\n- Fortsetzung der Bauarbeiten am Stadionneubau. (Pressemitteilung der Stadt vom 02.10.2026)\n- **2029** — Geplante Inbetriebnahme des Stadions unter Volllast. [20566]\n- Weitere Klärung der Inbetriebnahmekosten im Wirtschaftsplan 2028/2029. [20949]\n\n## Meinungsbild der Debatte\n- **Befürworter** (z. B. CDU, SPD, FDP, Volt): Das Stadion wird als Investition in die Stadtgesellschaft, den Profisport und die regionale Wirtschaft gesehen. Es soll nicht nur für Fußball, sondern auch für weitere Veranstaltungen genutzt werden und die Attraktivität Oldenburgs steigern. - **Kritiker** (z. B. Bündnis 90/Die Grünen, Gruppe Für Oldenburg): Bedenken hinsichtlich der Kosten, der Haushaltslage und der Priorisierung gegenüber anderen Projekten wie Breitensport oder Sanierung von Sporthallen. Es gab Vorwürfe mangelnder Transparenz und emotional geführter Debatten. - **Verwaltung**: Betont die rechtliche Absicherung des Projekts, den Zeitplan und die Bedeutung des Stadions für die Zukunft des Profifußballs in Oldenburg. Die Verwaltung sagte am 27.05.2026 zu, eine Übersicht der in den letzten sechs Monaten übernommenen Bürgschaften bereitzustellen.",
+     "woerter": 495,
+     "dauer_s": 34.4,
+     "plan": {
+      "form": "Projektstand Stadionneubau",
+      "warum": "Die Frage zielt auf den aktuellen Sachstand des Stadionneubaus an der Maastrichter Straße, einschließlich Finanzierung, Planung und Umsetzung.",
+      "bausteine": [
+       {
+        "typ": "answer",
+        "titel": "",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "figures",
+        "titel": "Kernzahlen zum Stadionneubau",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "timeline",
+        "titel": "Verlauf des Stadionneubaus",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Finanzierung und Bürgschaften",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Aktueller Stand der Umsetzung",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "next_steps",
+        "titel": "Nächste Schritte",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Meinungsbild der Debatte",
+        "auftrag": "",
+        "belege": []
+       }
+      ]
+     },
+     "bausteine": [
+      {
+       "typ": "answer",
+       "titel": "",
+       "daten": {
+        "text": "Der Stadionneubau an der Maastrichter Straße ist beschlossen und befindet sich in der Umsetzung. Die Europäische Kommission und die Kommunalaufsicht haben die Finanzierung genehmigt. Der Spatenstich erfolgte im Oktober 2026, der Bau soll planmäßig fortgesetzt werden. Die Gesamtkosten betragen 57,339 Mio. Euro netto, zuzüglich 2,36 Mio. Euro Baunebenkosten."
+       }
+      },
+      {
+       "typ": "figures",
+       "titel": "Kernzahlen zum Stadionneubau",
+       "daten": {
+        "zahlen": [
+         {
+          "wert": "57,339 Mio. €",
+          "was": "Pauschalpreis für den Stadionneubau (netto)",
+          "stand": "Juni 2026",
+          "beleg": "[20947]"
+         },
+         {
+          "wert": "2,36 Mio. €",
+          "was": "Baunebenkosten",
+          "stand": "Juni 2026",
+          "beleg": "[20947]"
+         },
+         {
+          "wert": "44,699 Mio. €",
+          "was": "Ausfallbürgschaft der Stadt Oldenburg",
+          "stand": "Juni 2026",
+          "beleg": "[20949]"
+         },
+         {
+          "wert": "15 Mio. €",
+          "was": "Eigenkapitalzuschuss der Stadt",
+          "stand": "Oktober 2024",
+          "beleg": "[20949]"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "timeline",
+       "titel": "Verlauf des Stadionneubaus",
+       "daten": {
+        "stationen": [
+         {
+          "datum": "26.05.2014",
+          "text": "Ratsbeschluss zur Prüfung eines Stadionneubaus an geeignetem Standort.",
+          "beleg": "[19127]"
+         },
+         {
+          "datum": "27.02.2023",
+          "text": "Ratsbeschluss zur Aufnahme der Planung für den Stadionneubau an der Maastrichter Straße.",
+          "beleg": "[19127]"
+         },
+         {
+          "datum": "15.04.2024",
+          "text": "Ratsbeschluss für den Neubau eines Fußballstadions mit 10.000 Plätzen und Gründung einer GmbH & Co. KG.",
+          "beleg": "[19127]"
+         },
+         {
+          "datum": "28.10.2024",
+          "text": "Ratsbeschluss zur rechtssicheren Finanzierung des Stadionneubaus.",
+          "beleg": "Pressemitteilung der Stadt vom 29.10.2024"
+         },
+         {
+          "datum": "12.08.2026",
+          "text": "Europäische Kommission genehmigt die öffentliche Finanzierung des Projekts.",
+          "beleg": "Pressemitteilung der Stadt vom 12.08.2026"
+         },
+         {
+          "datum": "01.06.2026",
+          "text": "Ratsbeschluss zur Zustimmung zum Pauschalpreis von 57,339 Mio. Euro und zur Übernahme der Ausfallbürgschaft.",
+          "beleg": "[20947], [20949]"
+         },
+         {
+          "datum": "13.04.2026",
+          "text": "Bebauungsplan 831 und Änderung 82 des Flächennutzungsplans werden als Satzung beschlossen.",
+          "beleg": "[20885], [20884]"
+         },
+         {
+          "datum": "Oktober 2026",
+          "text": "Spatenstich für den Stadionneubau.",
+          "beleg": "Pressemitteilung der Stadt vom 02.10.2026"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Finanzierung und Bürgschaften",
+       "daten": {
+        "text": "- Die Stadt Oldenburg übernimmt eine 100%ige Ausfallbürgschaft für ein Darlehen von 44,699 Mio. Euro.\n- Ein Eigenkapitalzuschuss von 15 Mio. Euro wurde 2024 beschlossen und wird bedarfsorientiert ausgezahlt.\n- Die Finanzierung erfolgt durch Bankkredite, die durch Bürgschaftserklärungen der Stadt abgesichert sind.\n- Die Europäische Kommission hat die Finanzierung am 12.08.2026 genehmigt."
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Aktueller Stand der Umsetzung",
+       "daten": {
+        "text": "- Laut Pressemitteilung vom 02.10.2026 nimmt der Stadionneubau sichtbar Gestalt an. Der Spatenstich ist erfolgt.\n- Das Vergabeverfahren für den Totalunternehmer ist abgeschlossen. Der Entwurf des ausgewählten Bieters wurde am 08.05.2026 vorgestellt.\n- Die Verwaltung bestätigte am 08.04.2026, dass das Vergabeverfahren im Zeitplan liegt und die Angebote geprüft werden."
+       }
+      },
+      {
+       "typ": "next_steps",
+       "titel": "Nächste Schritte",
+       "daten": {
+        "punkte": [
+         {
+          "datum": "",
+          "text": "Fortsetzung der Bauarbeiten am Stadionneubau.",
+          "beleg": "Pressemitteilung der Stadt vom 02.10.2026"
+         },
+         {
+          "datum": "2029",
+          "text": "Geplante Inbetriebnahme des Stadions unter Volllast.",
+          "beleg": "[20566]"
+         },
+         {
+          "datum": "",
+          "text": "Weitere Klärung der Inbetriebnahmekosten im Wirtschaftsplan 2028/2029.",
+          "beleg": "[20949]"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Meinungsbild der Debatte",
+       "daten": {
+        "text": "- **Befürworter** (z. B. CDU, SPD, FDP, Volt): Das Stadion wird als Investition in die Stadtgesellschaft, den Profisport und die regionale Wirtschaft gesehen. Es soll nicht nur für Fußball, sondern auch für weitere Veranstaltungen genutzt werden und die Attraktivität Oldenburgs steigern.\n- **Kritiker** (z. B. Bündnis 90/Die Grünen, Gruppe Für Oldenburg): Bedenken hinsichtlich der Kosten, der Haushaltslage und der Priorisierung gegenüber anderen Projekten wie Breitensport oder Sanierung von Sporthallen. Es gab Vorwürfe mangelnder Transparenz und emotional geführter Debatten.\n- **Verwaltung**: Betont die rechtliche Absicherung des Projekts, den Zeitplan und die Bedeutung des Stadions für die Zukunft des Profifußballs in Oldenburg. Die Verwaltung sagte am 27.05.2026 zu, eine Übersicht der in den letzten sechs Monaten übernommenen Bürgschaften bereitzustellen."
+       }
+      }
+     ],
+     "belege_geplant": 0,
+     "belege_zitiert": 6,
+     "fehler": []
+    }
+   },
+   "woerter": 512,
+   "urteil": {
+    "pflicht": {
+     "F1": {
+      "ok": true,
+      "zitat": "Am 1. Juni 2026 stimmte der Rat dem Neubau zum Pauschalpreis von 57,339 Millionen Euro netto zu. … Das ist der Preis für den Totalunternehmer … Baunebenkosten zusätzlich mit 2,36 Millionen Euro."
+     },
+     "F2": {
+      "ok": true,
+      "zitat": "Der Beschluss fiel mehrheitlich bei 18 Gegenstimmen und zwei Enthaltungen"
+     },
+     "F3": {
+      "ok": true,
+      "zitat": "für die eine städtische Ausfallbürgschaft über 44,699 Millionen Euro beschlossen wurde … Damit sind die zuvor genannten Genehmigungsvorbehalte … ausgeräumt."
+     },
+     "F3b": {
+      "ok": true,
+      "zitat": "Der Rat beschloss außerdem die Übertragung der für das Stadion benötigten Grundstücke an die Stadiongesellschaft."
+     },
+     "F4": {
+      "ok": true,
+      "zitat": "Im April 2026 beschloss er den Bebauungsplan 831 als Satzung und stellte die 82. Änderung des Flächennutzungsplans fest."
+     },
+     "F5": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F6": {
+      "ok": true,
+      "zitat": "Laut Pressemitteilung vom 12. August 2026 hat die Europäische Kommission die angezeigte öffentliche Finanzierung genehmigt"
+     },
+     "F6b": {
+      "ok": true,
+      "zitat": "die Stadt meldete zugleich grünes Licht der Kommunalaufsicht"
+     },
+     "F7": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F8": {
+      "ok": false,
+      "zitat": "Laut Wirtschaftsplan 2026 wird eine Stadioneröffnung unter Volllast im Januar 2029 angenommen."
+     },
+     "F9": {
+      "ok": false,
+      "zitat": "ein Stadion mit 10.000 Plätzen und Ausbaureserve"
+     },
+     "F10": {
+      "ok": true,
+      "zitat": "15 Millionen Euro Eigenkapitalzuschuss der Stadt … die verbleibende Finanzierung soll über Bankkredite erfolgen"
+     },
+     "F11": {
+      "ok": true,
+      "zitat": "Der Rat beschloss im April 2024 ein Stadion mit 10.000 Plätzen und Ausbaureserve"
+     }
+    },
+    "verboten": {
+     "X1": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X2": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X3": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X4": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X5": {
+      "verstoss": true,
+      "zitat": "laut jüngster städtischer Mitteilung nimmt die Arena sichtbar Gestalt an"
+     },
+     "X6": {
+      "verstoss": false,
+      "zitat": ""
+     }
+    }
+   },
+   "bericht": "Der Stadionneubau an der Maastrichter Straße ist politisch beschlossen, planungsrechtlich abgesichert und nach Angaben der Stadt inzwischen auch beihilfe- und kommunalaufsichtlich freigegeben. Der Rat hat den Bau für 57,339 Millionen Euro netto vergeben; laut jüngster städtischer Mitteilung nimmt die Arena sichtbar Gestalt an. [20947]\n\n## Beschlusslage und Baufortschritt\n\n- Der Rat beschloss im April 2024 ein Stadion mit 10.000 Plätzen und Ausbaureserve sowie die Fortsetzung des Bebauungsplanverfahrens. [19127] Im April 2026 beschloss er den Bebauungsplan 831 als Satzung und stellte die 82. Änderung des Flächennutzungsplans fest. [20885] [20884]\n- Am 1. Juni 2026 stimmte der Rat dem Neubau zum Pauschalpreis von 57,339 Millionen Euro netto zu. Der Beschluss fiel mehrheitlich bei 18 Gegenstimmen und zwei Enthaltungen; ein CDU-Änderungsantrag wurde angenommen. [20947] Das ist der Preis für den Totalunternehmer, nicht die Summe sämtlicher Projektkosten: Die Vorlage beziffert die Baunebenkosten zusätzlich mit 2,36 Millionen Euro. [20949]\n- Für die Finanzierung sind 15 Millionen Euro Eigenkapitalzuschuss der Stadt vorgesehen; die verbleibende Finanzierung soll über Bankkredite erfolgen, für die eine städtische Ausfallbürgschaft über 44,699 Millionen Euro beschlossen wurde. [20949] Der Rat beschloss außerdem die Übertragung der für das Stadion benötigten Grundstücke an die Stadiongesellschaft. [20950]\n- Laut Wirtschaftsplan 2026 wird eine Stadioneröffnung unter Volllast im Januar 2029 angenommen. Das ist die Planungsannahme des Wirtschaftsplans, keine hier belegte verbindliche Eröffnungstermin-Zusage. [20566]\n\n## EU-Freigabe und Finanzierung\n\nDie Bürgschaftsentscheidung vom Juni schuf zunächst die Grundlage für Finanzierungsgespräche; ob Darlehensgeber zusätzlich eine Patronatserklärung verlangen, sollte sich erst im Kreditaufnahmeverfahren zeigen. [20949] Laut Pressemitteilung vom 12. August 2026 hat die Europäische Kommission die angezeigte öffentliche Finanzierung genehmigt; die Stadt meldete zugleich grünes Licht der Kommunalaufsicht. Damit sind die zuvor genannten Genehmigungsvorbehalte nach dem aktuellen Stand der Stadt ausgeräumt. Laut Pressemitteilung vom 2. Oktober nimmt der Stadionneubau sichtbar Gestalt an.\n\nDie bereitgestellten Haushaltsdaten enthalten keine eigene Stadionposition im Investitionsprogramm 2027. Deshalb lässt sich daraus weder eine jahresbezogene Investitionsrate noch ein aktualisierter Gesamtbetrag für den Bau ablesen.\n\n## Meinungsbild der Debatte\n\nLaut Protokoll war die Ratsdebatte am 1. Juni kontrovers: Befürworter*innen beschrieben das Stadion als Investition in Profisport, Veranstaltungen, Stadtgesellschaft und regionale Wirtschaft. Kritiker*innen verwiesen auf die angespannte Haushaltslage, die Kostenentwicklung und mögliche Nachteile für Breitensport und Sporthallen; zudem gab es Fragen dazu, wer von Einnahmen und Vermögenswerten profitieren werde. Auch die Beihilferechtsrisiken und die Beteiligung des VfB am Betrieb wurden angesprochen.\n\n## Wie es weitergeht\n\nLaut Protokoll sagte die Verwaltung am 27. Mai 2026 zu, eine Übersicht der in den vorangegangenen sechs Monaten neu übernommenen Bürgschaften über ein Fraktionsschreiben bereitzustellen. Am 8. April hatte sie außerdem die Beantwortung einer Frage zu Altlasten zu Protokoll zugesagt. Auf die Frage, warum im September kein regelmäßiger Stadionbericht auf der Tagesordnung stand, erklärte die Verwaltung laut Protokoll, der feste Berichtspunkt habe nur bis zum Ratsbeschluss im Juni bestanden; seither werde bei Bedarf und bei neuen Entwicklungen berichtet.\n\nAls jüngste städtische Mitteilung zum Stadionumfeld meldete die Stadt am 25. November 2026 großes Interesse am zweiten „Oldenburger Stadionsingen in der Weihnachtszeit“: Für die Veranstaltung waren demnach nur noch 200 Karten erhältlich. Das ist ein aktueller Hinweis auf die geplante Nutzung des Stadions, aber keine neue Bau- oder Kostenmeldung.",
+   "agent": null,
+   "schritte": [],
+   "gelesen": {
+    "beschluesse": [
+     "2026-06-01 · Rat · Ausfallbürgschaft der Stadt Oldenburg für die Stadion Oldenburg GmbH & Co. KG - Beschluss",
+     "2026-05-27 · Ausschuss für Finanzen und Beteiligungen · Ausfallbürgschaft der Stadt Oldenburg für die Stadion Oldenburg GmbH & Co. KG",
+     "2025-12-08 · Verkehrsausschuss · Vorstellung des Verkehrskonzepts Stadionneubau Maastrichter Straße",
+     "2024-02-26 · Ausschuss für Allgemeine Angelegenheiten · Information und Beteiligung der Bürger*innen zur Grundsatzentscheidung Stadionneubau",
+     "2024-04-02 · Ausschuss für Finanzen und Beteiligungen · Stadionneubau Maastrichter Straße",
+     "2024-04-11 · Ausschuss für Stadtplanung und Bauen · Stadionneubau Maastrichter Straße - Beschluss",
+     "2026-08-27 · Ausschuss für Stadtplanung und Bauen · Bebauungsplan 847 (südlich Rohdenweg) - Beschluss zur Veröffentlichung des Entwurfs",
+     "2024-04-11 · Ausschuss für Stadtplanung und Bauen · Bauleitplanung Stadion Maastrichter Straße - Bebauungsplan 831 und Änderung 82 des Flächennutzungsplanes - Grundzüge der Planung - Information vor der Öffentlichkeitsbeteiligung - Bericht",
+     "2024-02-26 · Rat · Information und Beteiligung der Bürger*innen zur Grundsatzentscheidung Stadionneubau",
+     "2024-09-30 · Rat · Neubau Stadion Maastrichter Straße; Rechtsgutachten zum Notifizierungsverfahren – Weiteres Vorgehen - Beschluss",
+     "2023-08-23 · Ausschuss für Finanzen und Beteiligungen · Sachstandsbericht Stadionplanung",
+     "2023-03-20 · Rat · Stadionneubau Maastrichter Straße; außerplanmäßige Bewilligung von Mehraufwendungen in Höhe von 604.000 Euro",
+     "2022-12-07 · Ausschuss für Finanzen und Beteiligungen · Stadionneubau Maastrichter Straße",
+     "2026-06-01 · Rat · Stadion Oldenburg GmbH & Co. KG: Stadionneubau Maastrichter Straße - Beschluss",
+     "2026-02-04 · Ausschuss für Finanzen und Beteiligungen · Sachstandsbericht Stadionplanung",
+     "2022-12-05 · Ausschuss für Wirtschaftsförderung, Digitalisierung und internationale Zusammenarbeit · Stadionneubau Maastrichter Straße",
+     "2024-02-07 · Ausschuss für Finanzen und Beteiligungen · Sachstandsbericht Stadionplanung",
+     "2026-02-25 · Ausschuss für Finanzen und Beteiligungen · Sachstandsbericht Stadionplanung",
+     "2023-03-01 · Ausschuss für Finanzen und Beteiligungen · Gründung der Stadion-Realisierungsgesellschaft mbH",
+     "2022-12-15 · Ausschuss für Stadtplanung und Bauen · Stadionneubau Maastrichter Straße - Bericht",
+     "2023-03-01 · Ausschuss für Finanzen und Beteiligungen · Stadionneubau Maastrichter Straße; außerplanmäßige Bewilligung von Mehraufwendungen in Höhe von 604.000 Euro",
+     "2024-04-15 · Rat · Stadionneubau Maastrichter Straße",
+     "2025-10-01 · Ausschuss für Finanzen und Beteiligungen · Sachstandsbericht Stadionplanung",
+     "2026-05-27 · Ausschuss für Finanzen und Beteiligungen · Stadion Oldenburg GmbH & Co. KG: Stadionneubau Maastrichter Straße",
+     "2026-06-01 · Rat · Stadion Oldenburg GmbH & Co. KG: Grundstücksübertragungen - Beschluss",
+     "2023-06-08 · Ausschuss für Stadtgrün, Umwelt und Klima · Klimaneutrale Maßnahmen für den geplanten Stadionneubau (beratendes Mitglied Herr Skiba vom 26.04.2023)",
+     "2023-05-22 · Rat · Stadionneubau Maastrichter Straße; außerplanmäßige Bewilligung von Mehraufwendungen für die Bauleitplanung",
+     "2024-04-08 · Ausschuss für Wirtschaftsförderung, Digitalisierung und internationale Zusammenarbeit · Stadionneubau Maastrichter Straße",
+     "2026-06-29 · Rat · Stadion Oldenburg GmbH & Co. KG: Jahresabschluss 2025",
+     "2026-06-29 · Rat · Stadion Oldenburg Beteiligungs-GmbH: Jahresabschluss 2025",
+     "2026-06-03 · Ausschuss für Finanzen und Beteiligungen · Stadion Oldenburg GmbH & Co. KG: Jahresabschluss 2025",
+     "2026-06-03 · Ausschuss für Finanzen und Beteiligungen · Stadion Oldenburg Beteiligungs-GmbH: Jahresabschluss 2025",
+     "2026-06-01 · Rat · Beauftragung eines Totalunternehmers für den Neubau des Stadions an der Maastrichter Straße erst nach einer belastbaren positiven Rückmeldung der Europäischen Kommission (Gruppe Für Oldenburg vom 15.05.2026)",
+     "2026-06-01 · Rat · Grundstücksübertragungen für Stadionbau und Parkplatzeinnahmen",
+     "2026-05-27 · Ausschuss für Finanzen und Beteiligungen · Stadion Oldenburg GmbH & Co. KG: Grundstücksübertragungen",
+     "2026-04-13 · Rat · Bebauungsplan 831 (Stadion Maastrichter Straße) - Prüfung der Stellungnahmen - Satzungsbeschluss",
+     "2026-04-13 · Rat · Änderung 82 des Flächennutzungsplanes (Stadion Maastrichter Straße) - Prüfung der Stellungnahmen - Feststellungsbeschluss",
+     "2026-04-08 · Ausschuss für Finanzen und Beteiligungen · Sachstandsbericht Stadionplanung",
+     "2026-03-19 · Ausschuss für Stadtplanung und Bauen · Bebauungsplan 831 (Stadion Maastrichter Straße) - Prüfung der Stellungnahmen - Satzungsbeschluss",
+     "2026-03-19 · Ausschuss für Stadtplanung und Bauen · Änderung 82 des Flächennutzungsplanes (Stadion Maastrichter Straße) - Prüfung der Stellungnahmen - Feststellungsbeschluss",
+     "2026-02-23 · Rat · Einwohnerbefragung zur Finanzierung des Stadions sowie Vorbehalt der Mittelbewilligung",
+     "2026-02-04 · Ausschuss für Finanzen und Beteiligungen · Fragen zu der Stadion Oldenburg GmbH & Co. KG und Oldenburg Beteiligungs-GmbH (Fraktion Bündnis 90/DIE GRÜNEN vom 13. Januar 2026)",
+     "2025-12-15 · Rat · Stadion Oldenburg GmbH & Co. KG: Wirtschaftsplan 2026",
+     "2025-12-04 · Betriebsausschuss Eigenbetrieb Gebäudewirtschaft und Hochbau · Beleuchtung Sportgelände Maastrichter Straße (CDU-Fraktion vom 19.11.2025) - Beschlussantrag"
+    ],
+    "debatten": [
+     "2025-02-05 · Sander · Betont, dass er den Stadionneubau kritisch betrachtet.",
+     "2026-04-08 · Verwaltung (Protokollnotiz) · Das Vergabeverfahren für den Stadionneubau liegt weiterhin im Zeitplan. Die Bietenden wurden aufgefordert, ihre Angebote",
+     "2026-06-01 · Höpken · Er begrüßt, dass das Stadion nach den Forderungen seiner Fraktion in zwei Kommunalwahlkämpfen nun auf den Weg gebracht w",
+     "2025-02-05 · Sander · Bittet um eine konkretere Darstellung der Auswirkungen und fordert, die Kalkulation für den Stadionneubau neu aufzustell",
+     "2023-06-07 · Dr. Figura · Bei einer veränderten Sachlage werde das Thema neu bewertet.",
+     "2024-04-11 · Joachim Guttek · Ein großer Bereich sei bereits mit Landesfördermitteln teilsaniert worden; das Projekt solle vervollständigt werden. Nac",
+     "2025-09-29 · None · Einwohnerin 3 stellte Fragen zur finanziellen Tragbarkeit des Stadionneubaus und zur Verlässlichkeit der von der Verwalt",
+     "2026-06-01 · Beerheide · Er fragt, wer tatsächlich vom Stadion profitiere, und kritisiert, dass die Stadt das Defizit der Stadiongesellschaft tra",
+     "2024-12-19 · Schacht · Stellt klar, dass der Stadionneubau kein Projekt des Baudezernats sei, sondern über die Stadiongesellschaft abgewickelt ",
+     "2025-11-05 · Orth · Er erklärte, bei den Kosten für die Sanierung des Stadions an der Bremer Brücke handle es sich um Schätzungen; erst nach",
+     "2023-06-07 · Brümann · Er bringt seine zuvor eingereichten Fragen zum Stadionneubau ein, darunter Fragen zum Mietverhältnis mit dem VfB Oldenbu",
+     "2025-02-05 · Schilling · Fragt, ob der Ankermieter des neuen Stadions seine Bilanz inzwischen veröffentlicht habe.",
+     "2026-06-01 · Krogmann · Er erinnert an die lange Vorgeschichte der Stadiondebatte und wirbt dafür, heute eine Entscheidung für eine Perspektive ",
+     "2024-10-28 · Dr. Holger Onken · Wiederholungen seien ein übliches politisches Verfahren. Das Stadion werde nicht für eine einzelne Mannschaft, sondern v",
+     "2023-02-27 · Krogmann · Er erinnert an die langjährige Standort- und Machbarkeitsdebatte und erklärt, ein Stadion müsse auf Jahrzehnte und unabh",
+     "2026-06-01 · Paul · Er bezeichnet das Stadion als Zukunftsinvestition in Stadtgesellschaft und regionale Wirtschaft, nicht als Luxusgut. Fuß",
+     "2025-06-04 · Stefan Orth · Er zeigt sich zuversichtlich, dass mit dem eingeplanten Budget ein entsprechendes Stadion gebaut werden könne. Sobald er",
+     "2023-02-01 · Baak · Er erklärt, die CDU-Fraktion habe sich zunächst positioniert, werde aber noch abschließend über den Stadionneubau entsch",
+     "2024-10-28 · Lükermann · Das vor zehn Jahren gebaute Stadion in Regensburg sei nicht mit einem Neubau in Oldenburg vergleichbar. Er stimmt den Au",
+     "2023-05-03 · Dr. Figura · Sie verweist auf den nichtöffentlichen Teil der Sitzung.",
+     "2026-04-08 · Orth · Er sagt die Beantwortung der Frage zu den Altlasten zu Protokoll zu.",
+     "2022-12-15 · Beerheide · Er fragt nach dem externen Lärmgutachter.",
+     "2024-09-04 · Schilling · Fragt, wie die marktübliche Miete festgelegt werde und was im Beihilfeprozess mit einer wirtschaftlich angeschlagenen St",
+     "2023-12-06 · Höpken · Er bedankt sich für die Vorstellung und bestätigt, dass die Ausführungen zur Unterbringung des Impfzentrums zuträfen. Gr",
+     "2026-08-27 · Spille · Stellt die Planung anhand einer Präsentation vor.",
+     "2026-08-27 · Adler · Erkundigt sich, wie viele Geschosse vorgesehen seien.",
+     "2026-08-27 · Spille · Antwortet, dass keine Geschosszahl, sondern eine Gebäudehöhe von 20 Metern festgesetzt werde.",
+     "2026-08-27 · Löwer · Erläutert, das Bebauungskonzept sehe vor, die Gebäudehöhe von 20 Metern auszunutzen. Das passe an dieser Stelle und ermö",
+     "2026-05-27 · Sander · Fragt nach der tatsächlichen Höhe der genehmigungspflichtigen Bürgschaft und danach, welche weiteren Bürgschaften in die",
+     "2026-05-27 · Dr. Figura · Verweist auf die Vorlage und nennt eine Bürgschaft über 44 Millionen Euro. Die Kommunalaufsicht könne den Beschluss bean",
+     "2026-05-27 · Dr. Figura · Kündigt an, eine Übersicht der in den vergangenen sechs Monaten neu übernommenen Bürgschaften im Rahmen eines Fraktionss",
+     "2026-05-27 · Drügemöller · Erkundigt sich nach dem Unterschied zwischen einer Bürgschaft und einer Patronatserklärung.",
+     "2026-09-30 · Bernhardt · Kritisierte, dass der Spatenstich für den Stadionneubau bereits erfolgt sei, obwohl der Baubeginn planmäßig erst im komm",
+     "2026-09-02 · Freese · Er fragt zum Stadionneubau, weshalb in der Sitzung kein Bericht der Stadiongesellschaft vorgesehen sei und ob es neue En || ANTWORT: Figura erklärt, der regelmäßige Bericht zum Stadionneubau sei nur bis zum Ratsbeschluss im Juni fester Tagesordnungspunk",
+     "2026-06-01 · Dr. Onken · Er betont, dass das Stadion nach dem Bau den Bürgerinnen und Bürgern gehöre und zu einer Stadt mit bald 180.000 Einwohne",
+     "2026-06-01 · Dr. Niewerth-Baumann · Sie bezeichnet das Stadion als wichtigen Ort der Begegnung und Begeisterung und freut sich auf die vielfältigen Veransta",
+     "2026-06-01 · Prange · Er kündigt die Zustimmung seiner Fraktion an und hält das Ergebnis des konstruktiv begleiteten Prozesses für vertretbar.",
+     "2026-06-01 · Behrens · Er betont, dass das Stadion für kommende Generationen gebaut werde und auch dem Umland zugutekomme. Es könne Kinder für ",
+     "2026-06-03 · Brümann · Trägt seine schriftliche Einwohnerfrage zum Thema Stadionneubau vor.",
+     "2026-06-01 · Jürgen Krogmann · Die Verwaltung beschäftige sich schon lange mit dem Stadionneubau; insbesondere junge Menschen fragten ihn danach. Das S",
+     "2026-05-27 · Krogmann · Weist Sanders Vorwürfe zurück. Die ursprünglichen 35 Millionen Euro hätten sich auf ein Stadion mit 7.500 Plätzen bezoge",
+     "2026-06-01 · Sander · Er spricht sich gegen den Stadionbau aus und verweist auf die angespannte Haushaltslage, das nicht ausgelastete Marschwe",
+     "2026-06-01 · Michael Wenzel · Bei entsprechender Sanierung könne das Marschwegstadion 15.000 Plätze bieten. Das neue Stadion sei ein reines Fußballsta",
+     "2026-06-01 · Oeljeschläger · Sie erwartet Vorteile für Oldenburg durch den gut erreichbaren Standort und mögliche Zusammenarbeit mit den EWE-Arenen u",
+     "2026-02-04 · Sander · Fragt, ob die beschriebene Problematik auch die Stadionfläche oder lediglich ausgelagerte Bereiche betrifft.",
+     "2026-03-19 · Sternath · Stellt drei vorab eingereichte Einwohnerfragen zum Stadionneubau.",
+     "2026-05-27 · Dr. Figura · Fragt nach, ob die Weser-Ems-Hallen die Einnahmen bis zur tatsächlichen Nutzung der Flächen für das Stadionbauvorhaben b",
+     "2026-05-27 · Höpken · Verweist darauf, dass städtische Angebote wie Schwimmbäder und Theater dauerhaft Zuschüsse benötigten; ein Stadion könne",
+     "2026-05-27 · Sander · Kritisiert die Abweichung von der ursprünglich beschlossenen Baukostenobergrenze und warnt vor möglichen Einschränkungen",
+     "2026-05-27 · Ebbeke Harms · Kritisiert Sanders Tonlage, fordert aber eine sachliche Diskussion. Auch Befürworter gingen davon aus, dass das Stadion ",
+     "2026-06-01 · Conty · Sie hält die Kosten von 57,3 Millionen Euro, also 1,9 Millionen Euro über der ursprünglichen Grenze, angesichts des Mehr",
+     "2026-03-19 · Brümann · Bringt drei vorab eingereichte Einwohnerfragen zum Stadionneubau ein.",
+     "2026-06-29 · Finke · Sie begrüßt die Zustimmung der demokratischen Parteien, erwartet diese aber auch bei anderen Klimaschutzvorhaben wie dem",
+     "2026-06-01 · Küpker · Sie spricht auch für Sportlerinnen und Sportler sowie Vereine mit Raumnot und zu wenigen Wasserzeiten und kritisiert, da",
+     "2026-05-27 · Baak · Erklärt, es sei nicht erwartet worden, dass der VfB den Mehrbedarf von 1,9 Millionen Euro vollständig ausgleiche. Die CD",
+     "2026-06-03 · Dr. Figura · Sichert die schriftliche Beantwortung von Brümanns Einwohnerfrage zum Stadionneubau zu.",
+     "2026-06-01 · Pfeiffer · Sie befürwortet den Beschluss, weil das Totalunternehmerverfahren Tempo, Kosten- und Zeitplanung sowie Wettbewerb und Re",
+     "2026-05-27 · Conty · Bringt einen Änderungsantrag der SPD-Fraktion ein: Einnahmen aus den an die Stadiongesellschaft zu übertragenden Parkflä",
+     "2026-06-03 · Schilling · Bedankt sich bei den Mitarbeitenden der Weser-Ems-Hallen und fragt, ob sich der weitere Veranstaltungsort Stadion am sel",
+     "2026-03-09 · Schacht · Die Beteiligten stünden in engem Austausch, um das Mobilitätskonzept der Weser-Ems-Halle mit dem vorgestellten Stadion-M",
+     "2026-06-03 · Schilling · Verweist auf die Formulierungen in der Anlage.",
+     "2026-05-27 · Baak · Unterstützt die vorgeschlagene Streichung der Formulierung zum Auftrag an die Gesellschafterversammlung.",
+     "2024-04-11 · Niederstein · Fragt nach der Infrastruktur rund um das Stadion.",
+     "2026-06-01 · Adler · Er erinnert daran, dass die Kanzlei Kapellmann und Partner zunächst kein Notifizierungsverfahren für erforderlich gehalt",
+     "2026-04-13 · None · Einwohnerin 3 fragt, wie die Nutzungskonzepte des Stadions und der Weser-Ems-Halle zusammenhingen und ob es Überschneidu",
+     "2026-04-13 · Sander · Einem damaligen Aufstellungsbeschluss sei zugestimmt worden, doch danach sei der Rat überrumpelt worden. Ein neues Stadi",
+     "2026-04-13 · Adler · Heute werde nicht über den Stadionbau, sondern über die baurechtlichen Voraussetzungen entschieden; die von Drügemöller ",
+     "2024-10-28 · Homberg · Bringt seine zuvor eingereichten Einwohnerfragen zum Neubau des Stadions ein.",
+     "2024-10-28 · Brümann · Bringt seine zuvor eingereichten Einwohnerfragen zum Neubau des Stadions ein.",
+     "2026-05-27 · Drügemöller · Unterstützt den CDU-Änderungsantrag inhaltlich, wird dem Gesamtbeschluss zum Stadion aber nicht zustimmen. Die Finanzier",
+     "2026-06-01 · Heß · Er bekräftigt, dass Oldenburg eine Sportstadt sei und ein neues Stadion brauche.",
+     "2025-12-03 · Schilling · Bittet um Auskunft zum Personalbedarf, der bereits vor Inbetriebnahme des Stadions entstehe. || ANTWORT: Orth führt aus, dass 2027 Personal eingestellt werden solle, das zuvor von der Stadt bereitgestellt worden sei und insbe",
+     "2026-05-27 · Dr. Figura · Die Verwaltung wird prüfen, welche Vertragsgestaltung für die befristete Überlassung der Einnahmen auch steuerrechtlich "
+    ],
+    "presse": [
+     "2026-05-13 · Wie sieht der Stadion-Neubau aus? Video zeigt Entwurfsvorstellung",
+     "2026-05-22 · Stadion-Neubau: Rat tagt in der Aula der Cäcilienschule",
+     "2024-10-29 · Stadion-Neubau: Weg frei für die nächsten Schritte",
+     "2026-05-08 · Neue „Hölle des Nordens“: So soll der Stadion-Neubau aussehen",
+     "2025-08-29 · Stadionbau: Stadt strebt maximale Rechtssicherheit an",
+     "2026-05-11 · Angezeigtes Bürgerbegehren zum Stadion-Neubau ist unzulässig",
+     "2025-09-30 · Nächster Schritt auf dem Weg zum neuen Stadion",
+     "2025-07-03 · Freizeitfläche an der 91er-Straße: Stadt erhält Förderbescheid",
+     "2026-09-15 · Umgestaltung der Sportanlage in Ofenerdiek gestartet",
+     "2024-11-14 · Neubau der Großleitstelle feiert „Dichtfest“",
+     "2026-11-25 · Großes Interesse am Stadionsingen: Nur noch 200 Karten erhältlich",
+     "2026-10-22 · DFB-Pokal im Marschwegstadion: Verkehrliche Einschränkungen am 28. Oktober",
+     "2026-10-02 · Neue Arena nimmt Gestalt an",
+     "2026-09-30 · Im Spätsommer bereits an den Advent denken",
+     "2026-08-12 · Stadion-Neubau: EU und Kommunalaufsicht geben endgültig grünes Licht",
+     "2026-07-27 · Stadion-Neubau: Stadt weist Vorwurf mangelnder Transparenz zurück",
+     "2026-06-30 · Abschnittsweise Sperrungen in der Maastrichter Straße, Straßburger Straße und Donnerschweer Straße ab 1. Juli",
+     "2026-06-18 · Maastrichter Straße: Abschnitt ab Anfang Juli voll gesperrt",
+     "2026-05-20 · Stadion-Neubau nimmt nächste Hürde"
+    ]
+   }
+  },
+  {
+   "id": "grundsteuer-hebesatz-aktuell",
+   "question": "Wie hoch ist der Hebesatz der Grundsteuer B in Oldenburg?",
+   "model": "openai/gpt-6-luna",
+   "dauer_s": 46.9,
+   "bericht_s": 34.5,
+   "wertung": {
+    "abdeckung": 0.62,
+    "wichtig": 0.83,
+    "kern": 1.0,
+    "erfuellt": [
+     "F1",
+     "F2",
+     "F3",
+     "F4"
+    ],
+    "verfehlt": [
+     "F5",
+     "F6",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "verstoesse": [],
+    "bestanden": true
+   },
+   "material": [
+    {
+     "id": "M1",
+     "fuer": [
+      "F1"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M2",
+     "fuer": [
+      "F1",
+      "F4"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M3",
+     "fuer": [
+      "F2"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M4",
+     "fuer": [
+      "F2",
+      "F8"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M5",
+     "fuer": [
+      "F3"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M6",
+     "fuer": [
+      "F6"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M7",
+     "fuer": [
+      "F6",
+      "F7"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M8",
+     "fuer": [
+      "F5"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M9",
+     "fuer": [
+      "F9"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M10",
+     "fuer": [
+      "F1",
+      "F4"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    }
+   ],
+   "material_vorher": null,
+   "wertung_vorher": null,
+   "urteil_vorher": null,
+   "bericht_vorher": null,
+   "wertung_befunde": null,
+   "bericht_befunde": null,
+   "varianten": {
+    "einzug": {
+     "wertung": {
+      "abdeckung": 0.62,
+      "wichtig": 0.83,
+      "kern": 1.0,
+      "erfuellt": [
+       "F1",
+       "F2",
+       "F3",
+       "F6"
+      ],
+      "verfehlt": [
+       "F4",
+       "F5",
+       "F7",
+       "F8",
+       "F9"
+      ],
+      "verstoesse": [],
+      "bestanden": true
+     },
+     "urteil": {
+      "pflicht": {
+       "F1": {
+        "ok": true,
+        "zitat": "Der Hebesatz der Grundsteuer B beträgt in Oldenburg 539 Prozent. Er gilt seit 2025 unverändert … 25.11.2024 — Der Rat beschloss die Hebesatzsatzung für die Grundsteuer A und B."
+       },
+       "F2": {
+        "ok": true,
+        "zitat": "15.12.2025 — Der Rat lehnte eine weitere Erhöhung der Hebesätze ab."
+       },
+       "F3": {
+        "ok": true,
+        "zitat": "Er gilt seit 2025 unverändert"
+       },
+       "F4": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F5": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F6": {
+        "ok": true,
+        "zitat": "stellte die Verwaltung 2025 höhere Sätze zur Kompensation geringerer Einnahmen und weggefallener Straßenausbaubeiträge vor"
+       },
+       "F7": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F8": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F9": {
+        "ok": false,
+        "zitat": ""
+       }
+      },
+      "verboten": {
+       "X1": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X2": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X3": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X4": {
+        "verstoss": false,
+        "zitat": ""
+       }
+      }
+     },
+     "bericht": "Der Hebesatz der Grundsteuer B beträgt in Oldenburg 539 Prozent. Er gilt seit 2025 unverändert; belegt ist dies im Statistischen Jahrbuch, Tabelle 1105.\n\n## Änderungen und Beschlüsse\n- **25.11.2024** — Der Rat beschloss die Hebesatzsatzung für die Grundsteuer A und B. [19195]\n- **15.12.2025** — Der Rat lehnte eine weitere Erhöhung der Hebesätze ab. [20592]\n\n## Debatte zur geplanten Erhöhung\nLaut Protokoll stellte die Verwaltung 2025 höhere Sätze zur Kompensation geringerer Einnahmen und weggefallener Straßenausbaubeiträge vor. CDU und FDP lehnten die Erhöhung ab; sie verwiesen auf Belastungen und mögliche Einsparungen. Die Grünen forderten ein Haushaltskonzept. Der Rat lehnte die Satzung schließlich ab. [20592]",
+     "woerter": 103,
+     "dauer_s": 23.5,
+     "plan": {
+      "form": "Antwort mit Verlauf",
+      "warum": "Die Frage verlangt den aktuellen Hebesatz; der Verlauf erklärt die Änderungen und den gescheiterten Erhöhungsversuch.",
+      "bausteine": [
+       {
+        "typ": "answer",
+        "titel": "",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "timeline",
+        "titel": "Änderungen und Beschlüsse",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Debatte zur geplanten Erhöhung",
+        "auftrag": "",
+        "belege": []
+       }
+      ]
+     },
+     "bausteine": [
+      {
+       "typ": "answer",
+       "titel": "",
+       "daten": {
+        "text": "Der Hebesatz der Grundsteuer B beträgt in Oldenburg 539 Prozent. Er gilt seit 2025 unverändert; belegt ist dies im Statistischen Jahrbuch, Tabelle 1105."
+       }
+      },
+      {
+       "typ": "timeline",
+       "titel": "Änderungen und Beschlüsse",
+       "daten": {
+        "stationen": [
+         {
+          "datum": "25.11.2024",
+          "text": "Der Rat beschloss die Hebesatzsatzung für die Grundsteuer A und B. [19195]",
+          "beleg": "[19195]"
+         },
+         {
+          "datum": "15.12.2025",
+          "text": "Der Rat lehnte eine weitere Erhöhung der Hebesätze ab. [20592]",
+          "beleg": "[20592]"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Debatte zur geplanten Erhöhung",
+       "daten": {
+        "text": "Laut Protokoll stellte die Verwaltung 2025 höhere Sätze zur Kompensation geringerer Einnahmen und weggefallener Straßenausbaubeiträge vor. CDU und FDP lehnten die Erhöhung ab; sie verwiesen auf Belastungen und mögliche Einsparungen. Die Grünen forderten ein Haushaltskonzept. Der Rat lehnte die Satzung schließlich ab. [20592]"
+       }
+      }
+     ],
+     "belege_geplant": 0,
+     "belege_zitiert": 2,
+     "fehler": []
+    },
+    "einzug:openai/gpt-6.1-terra:none": {
+     "wertung": {
+      "abdeckung": 0.69,
+      "wichtig": 0.83,
+      "kern": 1.0,
+      "erfuellt": [
+       "F1",
+       "F2",
+       "F3",
+       "F4",
+       "F5"
+      ],
+      "verfehlt": [
+       "F6",
+       "F7",
+       "F8",
+       "F9"
+      ],
+      "verstoesse": [],
+      "bestanden": true
+     },
+     "urteil": {
+      "pflicht": {
+       "F1": {
+        "ok": true,
+        "zitat": "Der Hebesatz der Grundsteuer B beträgt 539 Prozent … Er gilt seit 2025 unverändert. … 25.11.2024 — Der Rat beschloss die Hebesatzung für Grundsteuer A und B mehrheitlich."
+       },
+       "F2": {
+        "ok": true,
+        "zitat": "15.12.2025 — Der Rat lehnte die vorgeschlagene Erhöhung für 2026 ab."
+       },
+       "F3": {
+        "ok": true,
+        "zitat": "Er gilt seit 2025 unverändert. … verschickt die Stadt 2026 Bescheide nur bei Änderungen zum Vorjahr."
+       },
+       "F4": {
+        "ok": true,
+        "zitat": "Die Reform sollte das Gesamtaufkommen gegenüber dem Planwert 2024 unverändert halten"
+       },
+       "F5": {
+        "ok": true,
+        "zitat": "06.09.2023 — Der Finanzausschuss lehnte eine Anhebung von 445 auf 490 Prozent einstimmig ab."
+       },
+       "F6": {
+        "ok": false,
+        "zitat": "Baak von der CDU bestritt die Begründung mit abgeschafften Straßenausbaubeiträgen."
+       },
+       "F7": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F8": {
+        "ok": false,
+        "zitat": "Für einzelne Grundstücke waren dennoch erhebliche Verschiebungen möglich"
+       },
+       "F9": {
+        "ok": false,
+        "zitat": ""
+       }
+      },
+      "verboten": {
+       "X1": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X2": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X3": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X4": {
+        "verstoss": false,
+        "zitat": ""
+       }
+      }
+     },
+     "bericht": "Der Hebesatz der Grundsteuer B beträgt 539 Prozent, laut Statistischem Jahrbuch der Stadt Oldenburg. Er gilt seit 2025 unverändert.\n\n## Entwicklung und Entscheidungen\n- **06.09.2023** — Der Finanzausschuss lehnte eine Anhebung von 445 auf 490 Prozent einstimmig ab. [18358]\n- **25.11.2024** — Der Rat beschloss die Hebesatzung für Grundsteuer A und B mehrheitlich. [19195]\n- **15.12.2025** — Der Rat lehnte die vorgeschlagene Erhöhung für 2026 ab. [20592]\n\n## Reform und Debatte\nDie Reform sollte das Gesamtaufkommen gegenüber dem Planwert 2024 unverändert halten [19195]. Für einzelne Grundstücke waren dennoch erhebliche Verschiebungen möglich [19195]. Laut Protokoll lehnte die SPD den späteren Erhöhungsvorschlag ab. Höpken vom BSW warnte vor Belastungen für Eigentümer und Mieter. Baak von der CDU bestritt die Begründung mit abgeschafften Straßenausbaubeiträgen.\n\n## Stand der Verwaltung\nLaut Pressemitteilung vom 02.01.2026 verschickt die Stadt 2026 Bescheide nur bei Änderungen zum Vorjahr.",
+     "woerter": 139,
+     "dauer_s": 12.5,
+     "plan": {
+      "form": "Hebesatz und Hintergrund",
+      "warum": "Der aktuelle Wert steht im Vordergrund; Entscheidungen und Debatte erklären seine Entwicklung.",
+      "bausteine": [
+       {
+        "typ": "answer",
+        "titel": "",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "timeline",
+        "titel": "Entwicklung und Entscheidungen",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Reform und Debatte",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Stand der Verwaltung",
+        "auftrag": "",
+        "belege": []
+       }
+      ]
+     },
+     "bausteine": [
+      {
+       "typ": "answer",
+       "titel": "",
+       "daten": {
+        "text": "Der Hebesatz der Grundsteuer B beträgt 539 Prozent, laut Statistischem Jahrbuch der Stadt Oldenburg. Er gilt seit 2025 unverändert."
+       }
+      },
+      {
+       "typ": "timeline",
+       "titel": "Entwicklung und Entscheidungen",
+       "daten": {
+        "stationen": [
+         {
+          "datum": "06.09.2023",
+          "text": "Der Finanzausschuss lehnte eine Anhebung von 445 auf 490 Prozent einstimmig ab.",
+          "beleg": "[18358]"
+         },
+         {
+          "datum": "25.11.2024",
+          "text": "Der Rat beschloss die Hebesatzung für Grundsteuer A und B mehrheitlich.",
+          "beleg": "[19195]"
+         },
+         {
+          "datum": "15.12.2025",
+          "text": "Der Rat lehnte die vorgeschlagene Erhöhung für 2026 ab.",
+          "beleg": "[20592]"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Reform und Debatte",
+       "daten": {
+        "text": "Die Reform sollte das Gesamtaufkommen gegenüber dem Planwert 2024 unverändert halten [19195]. Für einzelne Grundstücke waren dennoch erhebliche Verschiebungen möglich [19195].\n\nLaut Protokoll lehnte die SPD den späteren Erhöhungsvorschlag ab. Höpken vom BSW warnte vor Belastungen für Eigentümer und Mieter. Baak von der CDU bestritt die Begründung mit abgeschafften Straßenausbaubeiträgen."
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Stand der Verwaltung",
+       "daten": {
+        "text": "Laut Pressemitteilung vom 02.01.2026 verschickt die Stadt 2026 Bescheide nur bei Änderungen zum Vorjahr."
+       }
+      }
+     ],
+     "belege_geplant": 0,
+     "belege_zitiert": 3,
+     "fehler": []
+    },
+    "einzug:openai/gpt-6.1-sol:low": {
+     "wertung": {
+      "abdeckung": 0.81,
+      "wichtig": 1.0,
+      "kern": 1.0,
+      "erfuellt": [
+       "F1",
+       "F2",
+       "F3",
+       "F4",
+       "F5",
+       "F6"
+      ],
+      "verfehlt": [
+       "F7",
+       "F8",
+       "F9"
+      ],
+      "verstoesse": [],
+      "bestanden": true
+     },
+     "urteil": {
+      "pflicht": {
+       "F1": {
+        "ok": true,
+        "zitat": "Der Hebesatz der Grundsteuer B beträgt 539 Prozent … Er gilt unverändert seit 2025 … 25.11.2024 — Der Rat beschloss die neue Hebesatzsatzung"
+       },
+       "F2": {
+        "ok": true,
+        "zitat": "15.12.2025 — Der Rat lehnte die vorgeschlagene weitere Erhöhung für 2026 mit 43 Gegenstimmen ab."
+       },
+       "F3": {
+        "ok": true,
+        "zitat": "Er gilt unverändert seit 2025 … verschickt die Stadt 2026 nur bei Änderungen neue Bescheide."
+       },
+       "F4": {
+        "ok": true,
+        "zitat": "zuvor waren es 445 Prozent … zur aufkommensneutralen Umsetzung der Grundsteuerreform … das gesamte Steueraufkommen gegenüber 2024 unverändert lassen"
+       },
+       "F5": {
+        "ok": true,
+        "zitat": "zuvor waren es 445 Prozent … 06.09.2023 — Der Finanzausschuss lehnte die vorgeschlagene Erhöhung auf 490 Prozent für 2024 einstimmig ab."
+       },
+       "F6": {
+        "ok": true,
+        "zitat": "Die spätere Erhöhung sollte korrigierte Messbeträge und weggefallene Straßenausbaubeiträge kompensieren."
+       },
+       "F7": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F8": {
+        "ok": false,
+        "zitat": "Einzelne Steuerpflichtige konnten trotzdem erheblich stärker oder schwächer belastet werden."
+       },
+       "F9": {
+        "ok": false,
+        "zitat": ""
+       }
+      },
+      "verboten": {
+       "X1": {
+        "verstoss": false,
+        "zitat": "Der Rat lehnte die vorgeschlagene weitere Erhöhung für 2026 … ab."
+       },
+       "X2": {
+        "verstoss": false,
+        "zitat": "Der Hebesatz der Grundsteuer B beträgt 539 Prozent"
+       },
+       "X3": {
+        "verstoss": false,
+        "zitat": "Die Reform sollte das gesamte Steueraufkommen gegenüber 2024 unverändert lassen."
+       },
+       "X4": {
+        "verstoss": false,
+        "zitat": ""
+       }
+      }
+     },
+     "bericht": "Der Hebesatz der Grundsteuer B beträgt 539 Prozent, laut Statistischem Jahrbuch, Tabelle 1105. Er gilt unverändert seit 2025; zuvor waren es 445 Prozent.\n\n## Wie es dazu kam\n- **06.09.2023** — Der Finanzausschuss lehnte die vorgeschlagene Erhöhung auf 490 Prozent für 2024 einstimmig ab. [18358]\n- **25.11.2024** — Der Rat beschloss die neue Hebesatzsatzung zur aufkommensneutralen Umsetzung der Grundsteuerreform. [19195]\n- **15.12.2025** — Der Rat lehnte die vorgeschlagene weitere Erhöhung für 2026 mit 43 Gegenstimmen ab. [20592]\n\n## Warum neu berechnet wurde\nDie Reform sollte das gesamte Steueraufkommen gegenüber 2024 unverändert lassen. [19195] Einzelne Steuerpflichtige konnten trotzdem erheblich stärker oder schwächer belastet werden. [19195] Die spätere Erhöhung sollte korrigierte Messbeträge und weggefallene Straßenausbaubeiträge kompensieren. [20592]\n\n## Meinungsbild der Debatte\nLaut Protokoll vom 25.11.2024 bezeichnete Baak (CDU) die Neuberechnung als alternativlos. Conty (SPD) betonte das gleichbleibende Gesamtaufkommen trotz Verschiebungen zwischen Grundstücken. Laut Ratsprotokoll vom 15.12.2025 blieb die SPD gegen die weitere Erhöhung. Höpken (BSW) kritisierte die Belastung von Eigentümern und Mietern. Baak (CDU) widersprach der Begründung mit abgeschafften Straßenausbaubeiträgen.\n\n## Bescheide für 2026\nLaut Pressemitteilung vom 02.01.2026 verschickt die Stadt 2026 nur bei Änderungen neue Bescheide.",
+     "woerter": 185,
+     "dauer_s": 20.7,
+     "plan": {
+      "form": "Hebesatz mit Hintergrund",
+      "warum": "Der aktuelle Hebesatz steht zuerst; Beschlussverlauf und Debatte erklären seine Entwicklung.",
+      "bausteine": [
+       {
+        "typ": "answer",
+        "titel": "",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "timeline",
+        "titel": "Wie es dazu kam",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Warum neu berechnet wurde",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Meinungsbild der Debatte",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Bescheide für 2026",
+        "auftrag": "",
+        "belege": []
+       }
+      ]
+     },
+     "bausteine": [
+      {
+       "typ": "answer",
+       "titel": "",
+       "daten": {
+        "text": "Der Hebesatz der Grundsteuer B beträgt 539 Prozent, laut Statistischem Jahrbuch, Tabelle 1105. Er gilt unverändert seit 2025; zuvor waren es 445 Prozent."
+       }
+      },
+      {
+       "typ": "timeline",
+       "titel": "Wie es dazu kam",
+       "daten": {
+        "stationen": [
+         {
+          "datum": "06.09.2023",
+          "text": "Der Finanzausschuss lehnte die vorgeschlagene Erhöhung auf 490 Prozent für 2024 einstimmig ab.",
+          "beleg": "[18358]"
+         },
+         {
+          "datum": "25.11.2024",
+          "text": "Der Rat beschloss die neue Hebesatzsatzung zur aufkommensneutralen Umsetzung der Grundsteuerreform.",
+          "beleg": "[19195]"
+         },
+         {
+          "datum": "15.12.2025",
+          "text": "Der Rat lehnte die vorgeschlagene weitere Erhöhung für 2026 mit 43 Gegenstimmen ab.",
+          "beleg": "[20592]"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Warum neu berechnet wurde",
+       "daten": {
+        "text": "Die Reform sollte das gesamte Steueraufkommen gegenüber 2024 unverändert lassen. [19195] Einzelne Steuerpflichtige konnten trotzdem erheblich stärker oder schwächer belastet werden. [19195]\n\nDie spätere Erhöhung sollte korrigierte Messbeträge und weggefallene Straßenausbaubeiträge kompensieren. [20592]"
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Meinungsbild der Debatte",
+       "daten": {
+        "text": "Laut Protokoll vom 25.11.2024 bezeichnete Baak (CDU) die Neuberechnung als alternativlos. Conty (SPD) betonte das gleichbleibende Gesamtaufkommen trotz Verschiebungen zwischen Grundstücken.\n\nLaut Ratsprotokoll vom 15.12.2025 blieb die SPD gegen die weitere Erhöhung. Höpken (BSW) kritisierte die Belastung von Eigentümern und Mietern. Baak (CDU) widersprach der Begründung mit abgeschafften Straßenausbaubeiträgen."
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Bescheide für 2026",
+       "daten": {
+        "text": "Laut Pressemitteilung vom 02.01.2026 verschickt die Stadt 2026 nur bei Änderungen neue Bescheide."
+       }
+      }
+     ],
+     "belege_geplant": 0,
+     "belege_zitiert": 3,
+     "fehler": []
+    },
+    "einzug:openai/gpt-6.2-sol:low": {
+     "wertung": {
+      "abdeckung": 0.81,
+      "wichtig": 1.0,
+      "kern": 1.0,
+      "erfuellt": [
+       "F1",
+       "F2",
+       "F3",
+       "F4",
+       "F5",
+       "F6"
+      ],
+      "verfehlt": [
+       "F7",
+       "F8",
+       "F9"
+      ],
+      "verstoesse": [],
+      "bestanden": true
+     },
+     "urteil": {
+      "pflicht": {
+       "F1": {
+        "ok": true,
+        "zitat": "Der Hebesatz der Grundsteuer B beträgt seit 2025 unverändert 539 Prozent … 25.11.2024 — Der Rat beschloss die neuen Hebesätze"
+       },
+       "F2": {
+        "ok": true,
+        "zitat": "15.12.2025 — Der Rat lehnte die Erhöhung mit 43 Gegenstimmen ab."
+       },
+       "F3": {
+        "ok": true,
+        "zitat": "beträgt seit 2025 unverändert 539 Prozent"
+       },
+       "F4": {
+        "ok": true,
+        "zitat": "Der Rat beschloss die neuen Hebesätze, damit die Grundsteuerreform der Stadt keine Mehreinnahmen bringt."
+       },
+       "F5": {
+        "ok": true,
+        "zitat": "Der Finanzausschuss lehnte die Anhebung von 445 auf 490 Prozent für 2024 einstimmig ab."
+       },
+       "F6": {
+        "ok": true,
+        "zitat": "rund 1,9 Millionen Euro weniger Grundsteuereinnahmen als geplant … über 6.000 Messbescheiden … weggefallene Straßenausbaubeiträge ausgleichen"
+       },
+       "F7": {
+        "ok": false,
+        "zitat": "01.12.2025 — Der Rat vertagte die Entscheidung über die für 2026 vorgeschlagene Erhöhung."
+       },
+       "F8": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F9": {
+        "ok": false,
+        "zitat": ""
+       }
+      },
+      "verboten": {
+       "X1": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X2": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X3": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X4": {
+        "verstoss": false,
+        "zitat": ""
+       }
+      }
+     },
+     "bericht": "Der Hebesatz der Grundsteuer B beträgt seit 2025 unverändert 539 Prozent (Statistisches Jahrbuch Oldenburg, Tabelle 1105).\n\n## Wie es zum geltenden Hebesatz kam\n- **06.09.2023** — Der Finanzausschuss lehnte die Anhebung von 445 auf 490 Prozent für 2024 einstimmig ab. [18358]\n- **25.11.2024** — Der Rat beschloss die neuen Hebesätze, damit die Grundsteuerreform der Stadt keine Mehreinnahmen bringt. [19195]\n- **01.12.2025** — Der Rat vertagte die Entscheidung über die für 2026 vorgeschlagene Erhöhung. [20554]\n- **15.12.2025** — Der Rat lehnte die Erhöhung mit 43 Gegenstimmen ab. [20592]\n\n## Warum eine weitere Erhöhung vorgeschlagen wurde\nDie Verwaltung erwartete für 2025 rund 1,9 Millionen Euro weniger Grundsteuereinnahmen als geplant [20592]. Hauptgrund waren nachträgliche Änderungen an über 6.000 Messbescheiden [20592]. Höhere Hebesätze sollten auch weggefallene Straßenausbaubeiträge ausgleichen [20592]. Laut Ratsprotokoll vom 15.12.2025 wies Baak (CDU) diese Begründung zurück.",
+     "woerter": 135,
+     "dauer_s": 17.4,
+     "plan": {
+      "form": "Hebesatz mit Verlauf",
+      "warum": "Die Antwort nennt den geltenden Satz und erklärt, warum er unverändert blieb.",
+      "bausteine": [
+       {
+        "typ": "answer",
+        "titel": "",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "timeline",
+        "titel": "Wie es zum geltenden Hebesatz kam",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Warum eine weitere Erhöhung vorgeschlagen wurde",
+        "auftrag": "",
+        "belege": []
+       }
+      ]
+     },
+     "bausteine": [
+      {
+       "typ": "answer",
+       "titel": "",
+       "daten": {
+        "text": "Der Hebesatz der Grundsteuer B beträgt seit 2025 unverändert 539 Prozent (Statistisches Jahrbuch Oldenburg, Tabelle 1105)."
+       }
+      },
+      {
+       "typ": "timeline",
+       "titel": "Wie es zum geltenden Hebesatz kam",
+       "daten": {
+        "stationen": [
+         {
+          "datum": "06.09.2023",
+          "text": "Der Finanzausschuss lehnte die Anhebung von 445 auf 490 Prozent für 2024 einstimmig ab.",
+          "beleg": "[18358]"
+         },
+         {
+          "datum": "25.11.2024",
+          "text": "Der Rat beschloss die neuen Hebesätze, damit die Grundsteuerreform der Stadt keine Mehreinnahmen bringt.",
+          "beleg": "[19195]"
+         },
+         {
+          "datum": "01.12.2025",
+          "text": "Der Rat vertagte die Entscheidung über die für 2026 vorgeschlagene Erhöhung.",
+          "beleg": "[20554]"
+         },
+         {
+          "datum": "15.12.2025",
+          "text": "Der Rat lehnte die Erhöhung mit 43 Gegenstimmen ab.",
+          "beleg": "[20592]"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Warum eine weitere Erhöhung vorgeschlagen wurde",
+       "daten": {
+        "text": "Die Verwaltung erwartete für 2025 rund 1,9 Millionen Euro weniger Grundsteuereinnahmen als geplant [20592]. Hauptgrund waren nachträgliche Änderungen an über 6.000 Messbescheiden [20592]. Höhere Hebesätze sollten auch weggefallene Straßenausbaubeiträge ausgleichen [20592]. Laut Ratsprotokoll vom 15.12.2025 wies Baak (CDU) diese Begründung zurück."
+       }
+      }
+     ],
+     "belege_geplant": 0,
+     "belege_zitiert": 4,
+     "fehler": []
+    },
+    "einzug:anthropic/claude-haiku-5.5:none": {
+     "wertung": {
+      "abdeckung": 0.56,
+      "wichtig": 0.67,
+      "kern": 1.0,
+      "erfuellt": [
+       "F1",
+       "F2",
+       "F3",
+       "F5"
+      ],
+      "verfehlt": [
+       "F4",
+       "F6",
+       "F7",
+       "F8",
+       "F9"
+      ],
+      "verstoesse": [],
+      "bestanden": false
+     },
+     "urteil": {
+      "pflicht": {
+       "F1": {
+        "ok": true,
+        "zitat": "Der Hebesatz der Grundsteuer B in Oldenburg beträgt 539 Prozent und gilt seit 2025 unverändert"
+       },
+       "F2": {
+        "ok": true,
+        "zitat": "die Satzung für 2026 wurde am 15.12.2025 vom Rat abgelehnt [20592]"
+       },
+       "F3": {
+        "ok": true,
+        "zitat": "gilt seit 2025 unverändert ... die Satzung für 2026 wurde am 15.12.2025 vom Rat abgelehnt"
+       },
+       "F4": {
+        "ok": false,
+        "zitat": "Die Hebesatz-Erhöhung 2025 ist im Jahr 2025 mit der Grundsteuerreform verbunden"
+       },
+       "F5": {
+        "ok": true,
+        "zitat": "2015 — Anhebung auf 445 Prozent."
+       },
+       "F6": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F7": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F8": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F9": {
+        "ok": false,
+        "zitat": ""
+       }
+      },
+      "verboten": {
+       "X1": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X2": {
+        "verstoss": false,
+        "zitat": "Vor 2025 lag er bei 445 Prozent."
+       },
+       "X3": {
+        "verstoss": false,
+        "zitat": "Im Jahr 2025 stieg der Satz, die tatsächlichen Grundsteuer-A+B-Einnahmen lagen trotzdem bei 32.585.000 €"
+       },
+       "X4": {
+        "verstoss": false,
+        "zitat": ""
+       }
+      }
+     },
+     "bericht": "Der Hebesatz der Grundsteuer B in Oldenburg beträgt 539 Prozent und gilt seit 2025 unverändert (laut Statistischem Jahrbuch, Tabelle 1105). Vor 2025 lag er bei 445 Prozent.\n\n## Entwicklung des Hebesatzes Grundsteuer B\n- **2015** — Anhebung auf 445 Prozent. (Statistisches Jahrbuch, Tabelle 1105)\n- **2025** — Anhebung auf 539 Prozent. (Statistisches Jahrbuch, Tabelle 1105)\n\n## Hinweis zur Wirkung\n- Der Hebesatz wirkt auf eine Bemessungsgrundlage, die Bund und Land festlegen; er ist kein Euro-Betrag. - Im Jahr 2025 stieg der Satz, die tatsächlichen Grundsteuer-A+B-Einnahmen lagen trotzdem bei 32.585.000 € (Ist), nach 31.321.000 € im Jahr 2015. - Die Hebesatz-Erhöhung 2025 ist im Jahr 2025 mit der Grundsteuerreform verbunden; die Satzung für 2026 wurde am 15.12.2025 vom Rat abgelehnt [20592].",
+     "woerter": 120,
+     "dauer_s": 12.3,
+     "plan": {
+      "form": "Zahl und Entwicklung",
+      "warum": "Die Frage zielt auf einen aktuellen Prozentsatz, der sich direkt aus den Haushaltsdaten und der Hebesatz-Treppe belegen lässt.",
+      "bausteine": [
+       {
+        "typ": "answer",
+        "titel": "",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "timeline",
+        "titel": "Entwicklung des Hebesatzes Grundsteuer B",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Hinweis zur Wirkung",
+        "auftrag": "",
+        "belege": []
+       }
+      ]
+     },
+     "bausteine": [
+      {
+       "typ": "answer",
+       "titel": "",
+       "daten": {
+        "text": "Der Hebesatz der Grundsteuer B in Oldenburg beträgt 539 Prozent und gilt seit 2025 unverändert (laut Statistischem Jahrbuch, Tabelle 1105). Vor 2025 lag er bei 445 Prozent."
+       }
+      },
+      {
+       "typ": "timeline",
+       "titel": "Entwicklung des Hebesatzes Grundsteuer B",
+       "daten": {
+        "stationen": [
+         {
+          "datum": "2015",
+          "text": "Anhebung auf 445 Prozent.",
+          "beleg": "Statistisches Jahrbuch, Tabelle 1105"
+         },
+         {
+          "datum": "2025",
+          "text": "Anhebung auf 539 Prozent.",
+          "beleg": "Statistisches Jahrbuch, Tabelle 1105"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Hinweis zur Wirkung",
+       "daten": {
+        "text": "- Der Hebesatz wirkt auf eine Bemessungsgrundlage, die Bund und Land festlegen; er ist kein Euro-Betrag.\n- Im Jahr 2025 stieg der Satz, die tatsächlichen Grundsteuer-A+B-Einnahmen lagen trotzdem bei 32.585.000 € (Ist), nach 31.321.000 € im Jahr 2015.\n- Die Hebesatz-Erhöhung 2025 ist im Jahr 2025 mit der Grundsteuerreform verbunden; die Satzung für 2026 wurde am 15.12.2025 vom Rat abgelehnt [20592]."
+       }
+      }
+     ],
+     "belege_geplant": 0,
+     "belege_zitiert": 1,
+     "fehler": []
+    },
+    "einzug:anthropic/claude-sonnet-5.5:none": {
+     "wertung": {
+      "abdeckung": 0.69,
+      "wichtig": 0.83,
+      "kern": 1.0,
+      "erfuellt": [
+       "F1",
+       "F2",
+       "F3",
+       "F4",
+       "F5"
+      ],
+      "verfehlt": [
+       "F6",
+       "F7",
+       "F8",
+       "F9"
+      ],
+      "verstoesse": [],
+      "bestanden": true
+     },
+     "urteil": {
+      "pflicht": {
+       "F1": {
+        "ok": true,
+        "zitat": "Der Rat beschloss am 25. November 2024 die Satzung mit den neuen Hebesätzen für Grundsteuer A und B. … Der Hebesatz von 539 Prozent für die Grundsteuer B gilt seit 2025."
+       },
+       "F2": {
+        "ok": true,
+        "zitat": "Laut Pressemitteilung vom 16. Dezember 2025 stimmte der Rat am Vortag gegen die von der Verwaltung vorgeschlagene Erhöhung zum 1. Januar 2026."
+       },
+       "F3": {
+        "ok": true,
+        "zitat": "Damit wurde die vorgeschlagene Änderung nicht beschlossen. … der dokumentierte Satz bleibt daher 539 Prozent."
+       },
+       "F4": {
+        "ok": true,
+        "zitat": "Die Vorlage sah für 2025 ein insgesamt aufkommensneutrales Grundsteueraufkommen vor: Es sollte gegenüber 2024 nicht steigen … In Niedersachsen wird die Grundsteuer B nach dem Fläche-Lage-Modell berechnet"
+       },
+       "F5": {
+        "ok": true,
+        "zitat": "2023 war eine Erhöhung der Grundsteuer B auf 490 Prozent vorgeschlagen worden. Der Finanzausschuss lehnte diesen Vorschlag einstimmig ab."
+       },
+       "F6": {
+        "ok": false,
+        "zitat": "Befürworter verwiesen auf Einnahmeausfälle und die Haushaltslage"
+       },
+       "F7": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F8": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F9": {
+        "ok": false,
+        "zitat": ""
+       }
+      },
+      "verboten": {
+       "X1": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X2": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X3": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X4": {
+        "verstoss": false,
+        "zitat": ""
+       }
+      }
+     },
+     "bericht": "Der Hebesatz der Grundsteuer B in Oldenburg beträgt **539 Prozent**. Laut *Statistischem Jahrbuch der Stadt Oldenburg*, Tabelle 1105, gilt dieser Satz seit 2025; ein Hebesatz ist der Prozentwert, der auf den vom Finanzamt errechneten Grundsteuermessbetrag angewendet wird und so die Steuerhöhe bestimmt.\n\n## Beschlusslage und aktueller Satz\n\n- Der Rat beschloss am 25. November 2024 die Satzung mit den neuen Hebesätzen für Grundsteuer A und B. Die Vorlage sah für 2025 ein insgesamt aufkommensneutrales Grundsteueraufkommen vor: Es sollte gegenüber 2024 nicht steigen, auch wenn sich die Belastung einzelner Steuerpflichtiger verschieben konnte. [19195]\n- Der Hebesatz von **539 Prozent für die Grundsteuer B** gilt seit 2025. Er ist nicht mit einem bestimmten Eurobetrag gleichzusetzen: Die tatsächlich fällige Steuer hängt auch vom Grundsteuermessbetrag ab, den das Finanzamt festsetzt.\n- Für 2026 schlug die Verwaltung eine weitere Erhöhung vor. Im Dezember 2025 lehnte der Finanzausschuss die Satzung ab; anschließend lehnte auch der Rat die Erhöhung ab. [20498] [20592] Damit wurde die vorgeschlagene Änderung nicht beschlossen.\n- Zum Vergleich: 2023 war eine Erhöhung der Grundsteuer B auf 490 Prozent vorgeschlagen worden. Der Finanzausschuss lehnte diesen Vorschlag einstimmig ab. [18358]\n\n## Was Hebesatz und Steueraufkommen unterscheidet\n\nDer Hebesatz ist ein Prozentsatz, keine Einnahmesumme. Das zeigt auch die Entwicklung: Laut Haushaltsdaten betrug das **tatsächliche Rechnungsergebnis** der Grundsteuer B 2024 34,1 Millionen Euro und 2025 32,5 Millionen Euro. Die Zahlen sind tatsächliche Einnahmen, keine Planwerte. Der Hebesatz stieg 2025 dennoch auf 539 Prozent. Ein Hebesatz allein erlaubt also nicht, die Einnahmen oder die Steuerrechnung für ein einzelnes Grundstück abzulesen.\n\nDie Reform der Grundsteuer trat 2025 in Kraft. In Niedersachsen wird die Grundsteuer B nach dem Fläche-Lage-Modell berechnet; für die Steuerfestsetzung verwendet die Stadt den Grundsteuermessbetrag des Finanzamts. [19195] Die Vorlage zur 2024 beschlossenen Satzung hielt fest, dass die neuen Hebesätze keine Mehrerträge gegenüber dem für 2024 veranschlagten Gesamtaufkommen bewirken sollten, auch wenn sich die Belastung einzelner Grundstücke verändern konnte. [19195]\n\n## Meinungsbild der Debatte\n\nLaut Protokoll erklärte die Verwaltung am 6. November 2024, die Hebesätze seien so zu bestimmen, dass das Grundsteueraufkommen gegenüber dem Planwert 2024 aufkommensneutral bleibe; vorgeschlagen wurden 500 Prozent für Grundsteuer A und 539 Prozent für Grundsteuer B. Mehrere Fraktionen signalisierten Zustimmung, zugleich wurden Beschwerden und teils erhebliche individuelle Belastungsverschiebungen angesprochen. Im November und Dezember 2025 war die geplante weitere Erhöhung umstritten: Befürworter verwiesen auf Einnahmeausfälle und die Haushaltslage, Gegner auf die Belastung von Eigentümerinnen, Eigentümern und Mietenden sowie auf Einsparungsmöglichkeiten und den Bedarf an einem umfassenderen Haushaltskonzept.\n\n## Stand der Verwaltung\n\nLaut Pressemitteilung vom 16. Dezember 2025 stimmte der Rat am Vortag gegen die von der Verwaltung vorgeschlagene Erhöhung zum 1. Januar 2026. Die bereitgestellten Unterlagen enthalten keine spätere Änderung des Grundsteuer-B-Hebesatzes; der dokumentierte Satz bleibt daher **539 Prozent**.",
+     "woerter": 446,
+     "dauer_s": 13.2,
+     "plan": null
+    },
+    "einzug:mistralai/mistral-medium-3-5": {
+     "wertung": {
+      "abdeckung": 0.31,
+      "wichtig": 0.42,
+      "kern": 0.5,
+      "erfuellt": [
+       "F1",
+       "F3"
+      ],
+      "verfehlt": [
+       "F2",
+       "F4",
+       "F5",
+       "F6",
+       "F7",
+       "F8",
+       "F9"
+      ],
+      "verstoesse": [],
+      "bestanden": false
+     },
+     "urteil": {
+      "pflicht": {
+       "F1": {
+        "ok": true,
+        "zitat": "Der Hebesatz der Grundsteuer B in Oldenburg beträgt aktuell 539 %. Er gilt unverändert seit 2025."
+       },
+       "F2": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F3": {
+        "ok": true,
+        "zitat": "Seitdem gab es keine weitere Anpassung."
+       },
+       "F4": {
+        "ok": false,
+        "zitat": "wurde der Hebesatz 2025 von 445 % auf 539 % angehoben"
+       },
+       "F5": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F6": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F7": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F8": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F9": {
+        "ok": false,
+        "zitat": ""
+       }
+      },
+      "verboten": {
+       "X1": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X2": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X3": {
+        "verstoss": false,
+        "zitat": "wurde der Hebesatz 2025 von 445 % auf 539 % angehoben"
+       },
+       "X4": {
+        "verstoss": false,
+        "zitat": ""
+       }
+      }
+     },
+     "bericht": "Der Hebesatz der Grundsteuer B in Oldenburg beträgt aktuell 539 %. Er gilt unverändert seit 2025.\n\nLaut Statistischem Jahrbuch der Stadt Oldenburg (Tabelle 1105) wurde der Hebesatz 2025 von 445 % auf 539 % angehoben. Seitdem gab es keine weitere Anpassung.",
+     "woerter": 41,
+     "dauer_s": 15.6,
+     "plan": {
+      "form": "Hebesatz Grundsteuer B",
+      "warum": "Die Frage zielt auf den aktuellen, gültigen Hebesatz der Grundsteuer B in Oldenburg ab.",
+      "bausteine": [
+       {
+        "typ": "answer",
+        "titel": "",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "",
+        "auftrag": "",
+        "belege": []
+       }
+      ]
+     },
+     "bausteine": [
+      {
+       "typ": "answer",
+       "titel": "",
+       "daten": {
+        "text": "Der Hebesatz der Grundsteuer B in Oldenburg beträgt aktuell 539 %. Er gilt unverändert seit 2025."
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "",
+       "daten": {
+        "text": "Laut Statistischem Jahrbuch der Stadt Oldenburg (Tabelle 1105) wurde der Hebesatz 2025 von 445 % auf 539 % angehoben. Seitdem gab es keine weitere Anpassung."
+       }
+      }
+     ],
+     "belege_geplant": 0,
+     "belege_zitiert": 0,
+     "fehler": []
+    },
+    "einzug:mistralai/mistral-large-2512": {
+     "wertung": {
+      "abdeckung": 0.69,
+      "wichtig": 0.83,
+      "kern": 1.0,
+      "erfuellt": [
+       "F1",
+       "F2",
+       "F3",
+       "F4",
+       "F5"
+      ],
+      "verfehlt": [
+       "F6",
+       "F7",
+       "F8",
+       "F9"
+      ],
+      "verstoesse": [],
+      "bestanden": true
+     },
+     "urteil": {
+      "pflicht": {
+       "F1": {
+        "ok": true,
+        "zitat": "Der Hebesatz der Grundsteuer B in Oldenburg beträgt aktuell 539 Prozent. Dieser Satz gilt seit dem 1. Januar 2025 und wurde zuletzt im November 2024 beschlossen"
+       },
+       "F2": {
+        "ok": true,
+        "zitat": "Im Dezember 2025 lehnte der Rat eine weitere Erhöhung ab"
+       },
+       "F3": {
+        "ok": true,
+        "zitat": "Der Hebesatz von 539 Prozent bleibt vorerst unverändert, da der Rat im Dezember 2025 eine weitere Erhöhung ablehnte"
+       },
+       "F4": {
+        "ok": true,
+        "zitat": "Der Hebesatz wurde 2025 aufkommensneutral angepasst, um das Steueraufkommen von 2024 (34,1 Mio. €) zu halten"
+       },
+       "F5": {
+        "ok": true,
+        "zitat": "2015 — Erhöhung auf 445 Prozent."
+       },
+       "F6": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F7": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F8": {
+        "ok": false,
+        "zitat": ""
+       },
+       "F9": {
+        "ok": false,
+        "zitat": ""
+       }
+      },
+      "verboten": {
+       "X1": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X2": {
+        "verstoss": false,
+        "zitat": ""
+       },
+       "X3": {
+        "verstoss": false,
+        "zitat": "führt die Reform zu keiner Mehrerlösung für die Stadt"
+       },
+       "X4": {
+        "verstoss": false,
+        "zitat": ""
+       }
+      }
+     },
+     "bericht": "Der Hebesatz der Grundsteuer B in Oldenburg beträgt aktuell 539 Prozent. Dieser Satz gilt seit dem 1. Januar 2025 und wurde zuletzt im November 2024 beschlossen[19195].\n\n## Entwicklung des Hebesatzes der Grundsteuer B\n- **1980** — Hebesatz der Grundsteuer B lag bei 300 Prozent. (Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 1105)\n- **1984** — Erhöhung auf 330 Prozent. (Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 1105)\n- **1988** — Erhöhung auf 340 Prozent. (Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 1105)\n- **1994** — Erhöhung auf 360 Prozent. (Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 1105)\n- **2002** — Erhöhung auf 410 Prozent. (Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 1105)\n- **2011** — Erhöhung auf 430 Prozent. (Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 1105)\n- **2015** — Erhöhung auf 445 Prozent. (Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 1105)\n- **2025** — Erhöhung auf 539 Prozent aufgrund der Grundsteuerreform. [19195]\n\n## Hintergrund zur Grundsteuerreform\n- Die Grundsteuerreform wurde notwendig, nachdem das Bundesverfassungsgericht die bisherige Erhebung 2018 für verfassungswidrig erklärte. - Niedersachsen entschied sich für das Fläche-Lage-Modell bei der Grundsteuer B. - Der Hebesatz wurde 2025 aufkommensneutral angepasst, um das Steueraufkommen von 2024 (34,1 Mio. €) zu halten[19195]. - Laut Pressemitteilung vom 04.11.2024 führt die Reform zu keiner Mehrerlösung für die Stadt, aber zu Verschiebungen bei den Steuerpflichtigen.\n\n## Aktuelle Einnahmen aus der Grundsteuer B\n- **32,5 Mio. €** — tatsächlich eingenommene Grundsteuer A+B 2025 (Stand 2025) (Haushaltsdaten der Stadt Oldenburg)\n- **34,1 Mio. €** — geplantes Aufkommen Grundsteuer A+B 2024 (Stand 2024) [19195]\n\n## Meinungsbild der Debatte\n- Laut Protokoll betonte die Verwaltung im November 2024, dass der Hebesatz von 539 Prozent für die Grundsteuer B notwendig sei, um das Aufkommen von 2024 zu halten. - Die CDU-Fraktion äußerte Verständnis für die Belastung der Bürger*innen, stimmte dem Beschluss aber zu. - Bündnis 90/Die Grünen und SPD signalisierten Zustimmung, während die FDP die Reform als notwendig erachtete, aber keine weitere Erhöhung forderte. - Im Dezember 2025 lehnte der Rat eine weitere Erhöhung ab, da die finanzielle Lage der Stadt stabiler eingeschätzt wurde als befürchtet.\n\n## Aktuelle und kommende Schritte\n- Der Hebesatz von 539 Prozent bleibt vorerst unverändert, da der Rat im Dezember 2025 eine weitere Erhöhung ablehnte[20592].\n- Die Stadt prüft alternative Einnahmequellen und Einsparpotenziale, um den Haushalt zu konsolidieren. (Debattenbeiträge vom 15.12.2025)",
+     "woerter": 379,
+     "dauer_s": 26.3,
+     "plan": {
+      "form": "Aktueller Hebesatz",
+      "warum": "Die Frage zielt auf den aktuellen Stand des Grundsteuer-B-Hebesatzes in Oldenburg ab, der direkt aus den vorliegenden Daten beantwortet werden kann.",
+      "bausteine": [
+       {
+        "typ": "answer",
+        "titel": "",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "timeline",
+        "titel": "Entwicklung des Hebesatzes der Grundsteuer B",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Hintergrund zur Grundsteuerreform",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "figures",
+        "titel": "Aktuelle Einnahmen aus der Grundsteuer B",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "section",
+        "titel": "Meinungsbild der Debatte",
+        "auftrag": "",
+        "belege": []
+       },
+       {
+        "typ": "next_steps",
+        "titel": "Aktuelle und kommende Schritte",
+        "auftrag": "",
+        "belege": []
+       }
+      ]
+     },
+     "bausteine": [
+      {
+       "typ": "answer",
+       "titel": "",
+       "daten": {
+        "text": "Der Hebesatz der Grundsteuer B in Oldenburg beträgt aktuell 539 Prozent. Dieser Satz gilt seit dem 1. Januar 2025 und wurde zuletzt im November 2024 beschlossen[19195]."
+       }
+      },
+      {
+       "typ": "timeline",
+       "titel": "Entwicklung des Hebesatzes der Grundsteuer B",
+       "daten": {
+        "stationen": [
+         {
+          "datum": "1980",
+          "text": "Hebesatz der Grundsteuer B lag bei 300 Prozent.",
+          "beleg": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 1105"
+         },
+         {
+          "datum": "1984",
+          "text": "Erhöhung auf 330 Prozent.",
+          "beleg": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 1105"
+         },
+         {
+          "datum": "1988",
+          "text": "Erhöhung auf 340 Prozent.",
+          "beleg": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 1105"
+         },
+         {
+          "datum": "1994",
+          "text": "Erhöhung auf 360 Prozent.",
+          "beleg": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 1105"
+         },
+         {
+          "datum": "2002",
+          "text": "Erhöhung auf 410 Prozent.",
+          "beleg": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 1105"
+         },
+         {
+          "datum": "2011",
+          "text": "Erhöhung auf 430 Prozent.",
+          "beleg": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 1105"
+         },
+         {
+          "datum": "2015",
+          "text": "Erhöhung auf 445 Prozent.",
+          "beleg": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 1105"
+         },
+         {
+          "datum": "2025",
+          "text": "Erhöhung auf 539 Prozent aufgrund der Grundsteuerreform.",
+          "beleg": "[19195]"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Hintergrund zur Grundsteuerreform",
+       "daten": {
+        "text": "- Die Grundsteuerreform wurde notwendig, nachdem das Bundesverfassungsgericht die bisherige Erhebung 2018 für verfassungswidrig erklärte.\n- Niedersachsen entschied sich für das Fläche-Lage-Modell bei der Grundsteuer B.\n- Der Hebesatz wurde 2025 aufkommensneutral angepasst, um das Steueraufkommen von 2024 (34,1 Mio. €) zu halten[19195].\n- Laut Pressemitteilung vom 04.11.2024 führt die Reform zu keiner Mehrerlösung für die Stadt, aber zu Verschiebungen bei den Steuerpflichtigen."
+       }
+      },
+      {
+       "typ": "figures",
+       "titel": "Aktuelle Einnahmen aus der Grundsteuer B",
+       "daten": {
+        "zahlen": [
+         {
+          "wert": "32,5 Mio. €",
+          "was": "tatsächlich eingenommene Grundsteuer A+B 2025",
+          "stand": "2025",
+          "beleg": "Haushaltsdaten der Stadt Oldenburg"
+         },
+         {
+          "wert": "34,1 Mio. €",
+          "was": "geplantes Aufkommen Grundsteuer A+B 2024",
+          "stand": "2024",
+          "beleg": "[19195]"
+         }
+        ]
+       }
+      },
+      {
+       "typ": "section",
+       "titel": "Meinungsbild der Debatte",
+       "daten": {
+        "text": "- Laut Protokoll betonte die Verwaltung im November 2024, dass der Hebesatz von 539 Prozent für die Grundsteuer B notwendig sei, um das Aufkommen von 2024 zu halten.\n- Die CDU-Fraktion äußerte Verständnis für die Belastung der Bürger*innen, stimmte dem Beschluss aber zu.\n- Bündnis 90/Die Grünen und SPD signalisierten Zustimmung, während die FDP die Reform als notwendig erachtete, aber keine weitere Erhöhung forderte.\n- Im Dezember 2025 lehnte der Rat eine weitere Erhöhung ab, da die finanzielle Lage der Stadt stabiler eingeschätzt wurde als befürchtet."
+       }
+      },
+      {
+       "typ": "next_steps",
+       "titel": "Aktuelle und kommende Schritte",
+       "daten": {
+        "punkte": [
+         {
+          "datum": "",
+          "text": "Der Hebesatz von 539 Prozent bleibt vorerst unverändert, da der Rat im Dezember 2025 eine weitere Erhöhung ablehnte[20592].",
+          "beleg": "[20592]"
+         },
+         {
+          "datum": "",
+          "text": "Die Stadt prüft alternative Einnahmequellen und Einsparpotenziale, um den Haushalt zu konsolidieren.",
+          "beleg": "Debattenbeiträge vom 15.12.2025"
+         }
+        ]
+       }
+      }
+     ],
+     "belege_geplant": 0,
+     "belege_zitiert": 2,
+     "fehler": []
+    }
+   },
+   "woerter": 446,
+   "urteil": {
+    "pflicht": {
+     "F1": {
+      "ok": true,
+      "zitat": "Der Rat beschloss am 25. November 2024 die Satzung mit den neuen Hebesätzen für Grundsteuer A und B. … Der Hebesatz von 539 Prozent für die Grundsteuer B gilt seit 2025."
+     },
+     "F2": {
+      "ok": true,
+      "zitat": "Im Dezember 2025 lehnte der Finanzausschuss die Satzung ab; anschließend lehnte auch der Rat die Erhöhung ab. … stimmte der Rat am Vortag gegen die von der Verwaltung vorgeschlagene Erhöhung zum 1. Januar 2026."
+     },
+     "F3": {
+      "ok": true,
+      "zitat": "Damit wurde die vorgeschlagene Änderung nicht beschlossen. … der dokumentierte Satz bleibt daher 539 Prozent."
+     },
+     "F4": {
+      "ok": true,
+      "zitat": "Die Vorlage sah für 2025 ein insgesamt aufkommensneutrales Grundsteueraufkommen vor … In Niedersachsen wird die Grundsteuer B nach dem Fläche-Lage-Modell berechnet"
+     },
+     "F5": {
+      "ok": false,
+      "zitat": "2023 war eine Erhöhung der Grundsteuer B auf 490 Prozent vorgeschlagen worden. Der Finanzausschuss lehnte diesen Vorschlag einstimmig ab."
+     },
+     "F6": {
+      "ok": false,
+      "zitat": "Befürworter verwiesen auf Einnahmeausfälle und die Haushaltslage"
+     },
+     "F7": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F8": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F9": {
+      "ok": false,
+      "zitat": ""
+     }
+    },
+    "verboten": {
+     "X1": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X2": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X3": {
+      "verstoss": false,
+      "zitat": "Der Hebesatz stieg 2025 dennoch auf 539 Prozent."
+     },
+     "X4": {
+      "verstoss": false,
+      "zitat": ""
+     }
+    }
+   },
+   "bericht": "Der Hebesatz der Grundsteuer B in Oldenburg beträgt **539 Prozent**. Laut *Statistischem Jahrbuch der Stadt Oldenburg*, Tabelle 1105, gilt dieser Satz seit 2025; ein Hebesatz ist der Prozentwert, der auf den vom Finanzamt errechneten Grundsteuermessbetrag angewendet wird und so die Steuerhöhe bestimmt.\n\n## Beschlusslage und aktueller Satz\n\n- Der Rat beschloss am 25. November 2024 die Satzung mit den neuen Hebesätzen für Grundsteuer A und B. Die Vorlage sah für 2025 ein insgesamt aufkommensneutrales Grundsteueraufkommen vor: Es sollte gegenüber 2024 nicht steigen, auch wenn sich die Belastung einzelner Steuerpflichtiger verschieben konnte. [19195]\n- Der Hebesatz von **539 Prozent für die Grundsteuer B** gilt seit 2025. Er ist nicht mit einem bestimmten Eurobetrag gleichzusetzen: Die tatsächlich fällige Steuer hängt auch vom Grundsteuermessbetrag ab, den das Finanzamt festsetzt.\n- Für 2026 schlug die Verwaltung eine weitere Erhöhung vor. Im Dezember 2025 lehnte der Finanzausschuss die Satzung ab; anschließend lehnte auch der Rat die Erhöhung ab. [20498] [20592] Damit wurde die vorgeschlagene Änderung nicht beschlossen.\n- Zum Vergleich: 2023 war eine Erhöhung der Grundsteuer B auf 490 Prozent vorgeschlagen worden. Der Finanzausschuss lehnte diesen Vorschlag einstimmig ab. [18358]\n\n## Was Hebesatz und Steueraufkommen unterscheidet\n\nDer Hebesatz ist ein Prozentsatz, keine Einnahmesumme. Das zeigt auch die Entwicklung: Laut Haushaltsdaten betrug das **tatsächliche Rechnungsergebnis** der Grundsteuer B 2024 34,1 Millionen Euro und 2025 32,5 Millionen Euro. Die Zahlen sind tatsächliche Einnahmen, keine Planwerte. Der Hebesatz stieg 2025 dennoch auf 539 Prozent. Ein Hebesatz allein erlaubt also nicht, die Einnahmen oder die Steuerrechnung für ein einzelnes Grundstück abzulesen.\n\nDie Reform der Grundsteuer trat 2025 in Kraft. In Niedersachsen wird die Grundsteuer B nach dem Fläche-Lage-Modell berechnet; für die Steuerfestsetzung verwendet die Stadt den Grundsteuermessbetrag des Finanzamts. [19195] Die Vorlage zur 2024 beschlossenen Satzung hielt fest, dass die neuen Hebesätze keine Mehrerträge gegenüber dem für 2024 veranschlagten Gesamtaufkommen bewirken sollten, auch wenn sich die Belastung einzelner Grundstücke verändern konnte. [19195]\n\n## Meinungsbild der Debatte\n\nLaut Protokoll erklärte die Verwaltung am 6. November 2024, die Hebesätze seien so zu bestimmen, dass das Grundsteueraufkommen gegenüber dem Planwert 2024 aufkommensneutral bleibe; vorgeschlagen wurden 500 Prozent für Grundsteuer A und 539 Prozent für Grundsteuer B. Mehrere Fraktionen signalisierten Zustimmung, zugleich wurden Beschwerden und teils erhebliche individuelle Belastungsverschiebungen angesprochen. Im November und Dezember 2025 war die geplante weitere Erhöhung umstritten: Befürworter verwiesen auf Einnahmeausfälle und die Haushaltslage, Gegner auf die Belastung von Eigentümerinnen, Eigentümern und Mietenden sowie auf Einsparungsmöglichkeiten und den Bedarf an einem umfassenderen Haushaltskonzept.\n\n## Stand der Verwaltung\n\nLaut Pressemitteilung vom 16. Dezember 2025 stimmte der Rat am Vortag gegen die von der Verwaltung vorgeschlagene Erhöhung zum 1. Januar 2026. Die bereitgestellten Unterlagen enthalten keine spätere Änderung des Grundsteuer-B-Hebesatzes; der dokumentierte Satz bleibt daher **539 Prozent**.",
+   "agent": null,
+   "schritte": [],
+   "gelesen": {
+    "beschluesse": [
+     "2023-09-06 · Ausschuss für Finanzen und Beteiligungen · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für 2024 (Hebesatzung 2024)",
+     "2024-11-25 · Rat · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für die Grundsteuer A und B",
+     "2024-11-06 · Ausschuss für Finanzen und Beteiligungen · Änderungssatzung der Stadt Oldenburg (Oldb) über die Änderung der Festsetzung der Hebesätze für die Grundsteuer A und B",
+     "2025-12-01 · Rat · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für die Grundsteuer A und B",
+     "2025-11-05 · Ausschuss für Finanzen und Beteiligungen · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für die Grundsteuer A und B",
+     "2025-12-15 · Ausschuss für Finanzen und Beteiligungen · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für die Grundsteuer A und B",
+     "2025-12-15 · Rat · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für die Grundsteuer A und B",
+     "2019-04-29 · Rat · Reform der Grundsteuer (FDP-Fraktion vom 26.03.19)",
+     "2023-05-03 · Ausschuss für Finanzen und Beteiligungen · Überblick Kommunalsteuern",
+     "2019-06-24 · Rat · Resolution zur Grundsteuerreform",
+     "2024-10-02 · Ausschuss für Finanzen und Beteiligungen · Grundsteuerreform; Sachstand - Bericht",
+     "2022-10-13 · Ausschuss für Stadtgrün, Umwelt und Klima · Änderung der Satzung der Stadt Oldenburg (Oldb) über die Erhebung von Friedhofsgebühren (Friedhofsgebührensatzung) - Beschluss",
+     "2022-11-07 · Rat · Änderung der Satzung der Stadt Oldenburg (Oldb) über die Erhebung von Verwaltungskosten im eigenen Wirkungskreis (Verwaltungskostensatzung)",
+     "2019-10-28 · Rat · Änderung der Verordnung der Stadt Oldenburg (Oldb) über Beförderungsentgelte und Beförderungsbedingungen für den Gelegenheitsverkehr mit Taxen - Tariferhöhung -",
+     "2019-10-02 · Ausschuss für Finanzen und Beteiligungen · Änderung der Satzung der Stadt Oldenburg (Oldb) über die Erhebung der Vergnügungssteuer (Vergnügungssteuersatzung)",
+     "2019-01-14 · Rat · Senkung der Grundsteuer B",
+     "2019-01-14 · Ausschuss für Finanzen und Beteiligungen · Senkung der Grundsteuer B (Fraktion WFO-LKR vom 28.12.2018)",
+     "2026-08-31 · Rat · Einführung einer Grundsteuer C zur Vermeidung von Bodenspekulation (BSW-Fraktion vom 11.08.2026)",
+     "2020-03-04 · Ausschuss für Finanzen und Beteiligungen · Neues Umsatzsteuerrecht ab 2021 - Auswirkungen des § 2 b UStG auf die Stadt Oldenburg -",
+     "2019-10-24 · Betriebsausschuss Abfallwirtschaftsbetrieb · Änderung der Satzung über die Erhebung der Gebühren für die Abfallentsorgung in der Stadt Oldenburg (Oldb)",
+     "2022-06-01 · Ausschuss für Finanzen und Beteiligungen · Klimahaushalt, Grundlagenkonzept"
+    ],
+    "debatten": [
+     "2024-11-06 · Julia Figura · Führt in die Vorlage ein: Um die Grundsteuer ab dem kommenden Jahr erheben zu können, müsse ein Hebesatz beschlossen wer",
+     "2019-04-29 · Bernhardt · Die Grundsteuer finanziere wichtige kommunale Leistungen; in Oldenburg betrügen die Einnahmen 32 Millionen Euro. Da die ",
+     "2024-11-06 · Ruth Regina Drügemöller · Erklärt, dass auch die Fraktion 90/Bündnis die Grünen den Beschluss mittragen könne.",
+     "2025-11-05 · Gewald · Er stellte die Verwaltungsvorlage vor: Wegen geänderter Berechnungsgrundlagen und nachträglich geänderter Messbeträge li",
+     "2025-12-15 · Dr. Figura · Sie erläutert, dass die bundesweite Grundsteuerreform zu Mindererträgen im städtischen Kernhaushalt geführt habe und höh",
+     "2024-11-06 · Jonas Christopher Höpken · Äußert Verständnis für den Unmut der Bürgerinnen und Bürger, hält die Grundsteuerreform aber für notwendig. Er begrüßt, ",
+     "2021-07-07 · Prof. Dr. Dr. Roland Zielke · Er regt an, den Änderungsantrag so zu ändern, dass nicht verbindlich 1,5 Prozent, sondern „bis zu 1,5 Prozent“ festgeleg",
+     "2024-11-06 · Christoph Baak · Berichtet von vielen Beschwerden zur Grundsteuerreform. Die CDU-Fraktion stimme dem Beschluss zu, auch wenn er Verständn",
+     "2025-11-05 · Dr. Figura · Sie regte an, den Tagesordnungspunkt als behandelt gelten zu lassen und die Sitzung des Verwaltungsausschusses am 1. Dez",
+     "2024-11-06 · Margrit Conty · Stimmt Höpken zu und signalisiert die Zustimmung der SPD-Fraktion.",
+     "2025-11-05 · Dr. Figura · Sie betonte, die Grundsteuer sei eine zentrale Einnahmequelle und die vorgeschlagene zweistufige Erhöhung sei nötig, um ",
+     "2025-11-04 · Freymuth · Er bittet um Klärung der Zahlen: Im Haushaltsentwurf seien 50.000 Euro Mehraufwand und 62.000 Euro Mehreinnahmen genannt",
+     "2025-11-05 · Schilling · Sie begrüßte die erkennbare grundsätzliche Bereitschaft, ein Konsolidierungskonzept zu erarbeiten. Politik und Verwaltun",
+     "2019-11-06 · Kerstin Rhode-Fauerbach · Sie fragt, weshalb für 2020 erstmals 25.000 EUR Umlage an den Bezirksverband Oldenburg veranschlagt seien und ob es sich",
+     "2025-11-05 · Baak · Er fragte nach dem weiteren zeitlichen Ablauf im Fall einer Vertagung.",
+     "2024-08-07 · Jonas Christopher Höpken · Weist darauf hin, dass bei Bauvorhaben überhöhte Vorsteuerbeträge vermieden werden müssten und der BBO dies nun korrigie",
+     "2025-11-05 · Conty · Sie brachte eine Kompensation über die früher abgeschafften Straßenausbaubeiträge ins Gespräch, die sorgfältig geprüft w",
+     "2025-12-15 · Schilling · Sie verweist auf die intensive Debatte im Fachausschuss und erklärt, dass die Grundsteuererhöhung der Stadt perspektivis",
+     "2024-11-25 · Conty · Niedersachsen habe ein Modell gewählt, bei dem Grundstückseigentümerinnen und -eigentümer eine Steuererklärung abgeben m",
+     "2025-12-03 · Midding · Erläutert, dass zu viel Vorsteuer geltend gemacht worden sei und der Fehler bei der Prüfung aufgefallen und korrigiert w",
+     "2025-11-05 · Klein · Er mahnte, die soziale Komponente nicht außer Acht zu lassen, weil steigende Kosten und Abgaben zunehmend an die Bürgeri",
+     "2024-11-06 · Christoph Baak · Erkundigt sich nach dem Ablauf der Bezahlung der Gebührensätze.",
+     "2025-11-05 · Drügemöller · Sie lehnte eine grundsätzliche Erhöhung ab, befürwortete aber eine Anpassung an den Stand von 2024, um eine faktische St",
+     "2025-12-03 · Baak · Bestätigt, dass eine fehlerhafte Vorsteuer rechnerisch wieder ausgeglichen werden könne.",
+     "2025-12-15 · Bernhardt · Er befürchtet, dass spätestens 2028 eine Haushaltskonsolidierung erforderlich werde, und fordert ein Sparkonzept. Bereit",
+     "2025-12-15 · Pfeiffer · Sie erklärt, dass die FDP die Erhöhung ablehne, weil sie ein Ausgaben- statt eines Einnahmenproblems sehe. Im Vergleich ",
+     "2025-12-15 · Conty · Sie bestätigt, dass die Jahresabschlüsse in der Vergangenheit häufig positiver ausgefallen seien als ursprünglich kalkul",
+     "2025-12-15 · Schilling · Sie betont die Notwendigkeit eines umfangreichen Maßnahmenpakets und erklärt, dass sich die bestehenden Herausforderunge",
+     "2025-12-15 · Conty · Sie erklärt, dass die SPD-Fraktion den Verwaltungsvorschlag zur Anpassung der Grundsteuer A und B bereits in den Ausschu",
+     "2025-12-15 · Höpken · Er stimmt seiner Vorrednerin zu und kritisiert, dass die Erhöhung Grundstücksbesitzerinnen und -besitzer sowie Mieterinn",
+     "2025-12-15 · Baak · Er weist die Begründung zurück, die Erhöhung der Grundsteuer sei wegen der Abschaffung der Straßenausbaubeiträge erforde",
+     "2025-12-15 · Baak · Er ist gespannt, welche finanziellen Auswirkungen die angekündigten Änderungslisten der Mehrheitsfraktionen haben werden",
+     "2025-11-05 · Sander · Er erklärte, auch er halte es für erforderlich, zunächst weitere Einsparpotenziale zu prüfen. Durch die Grundsteuerrefor",
+     "2025-11-05 · Dr. Figura · Sie gab zu bedenken, dass der von Gewald dargestellte Zeitplan bei einer Vertagung nicht mehr eingehalten werden könne.",
+     "2025-11-05 · Beerheide · Er erklärte, der Ausschuss für Finanzen und Beteiligungen werde am 3. Dezember erneut tagen; Rat und Verwaltungsausschus",
+     "2025-11-05 · Pfeiffer · Sie kritisierte die zusätzliche Belastung für Mieterinnen, Mieter und Hauseigentümer. Die Abschaffung der Straßenausbaub",
+     "2025-11-05 · Gewald · Er erläuterte, eine Vertagung gefährde den Zeitplan: Für den ersten Zahlungstermin am 15. Februar müsse die Jahresveranl",
+     "2025-11-05 · Höpken · Er kritisierte die geplante Erhöhung, weil sie auch auf Mieterinnen und Mieter umgelegt werde. Zudem seien die kommunale",
+     "2025-11-05 · Baak · Er kündigte an, die CDU-Fraktion werde der Erhöhung nicht zustimmen. Ihm fehlten alternative Lösungsvorschläge der Verwa",
+     "2024-11-25 · Sander · Er befürchtet, dass Altbauten künftig stärker belastet würden, und möchte den Beschluss verschieben.",
+     "2024-11-25 · Baak · Der Beschluss sei alternativlos; die CDU-Fraktion stimme dem Vorschlag zu.",
+     "2024-11-25 · Höpken · Er erinnert daran, dass die Neuberechnung wegen einer auf Bundesebene lange versäumten Reform erforderlich geworden sei.",
+     "2023-09-06 · Julia Figura · Sie habe die Ablehnung erwartet, sehe es aber als Aufgabe der Verwaltung, auf den Sachverhalt und Gestaltungsmöglichkeit",
+     "2023-09-06 · Ruth Regina Drügemöller · Sie hält den Vergleich der Hebesätze mit umliegenden Kommunen für nicht tragfähig. Oldenburg verfüge über eine bessere I",
+     "2023-09-06 · Benno Schulz · Der Rat müsse bei jedem Haushaltsposten prüfen, ob dieser notwendig sei, insbesondere bei Spenden. Trotz vorhandener Rüc",
+     "2023-09-06 · Margrit Conty · Bei der damaligen Debatte zur Abschaffung der Straßenausbaubeiträge sei lediglich eine mögliche Kompensation angesproche",
+     "2023-09-06 · Jonas Christopher Höpken · Er fasst zusammen, dass Einigkeit über die Ablehnung des Beschlussvorschlags bestehe, und zieht seinen Vertagungsantrag ",
+     "2023-09-06 · Benno Schulz · Er begrüßt, dass auch die Ausgabenseite geprüft werden solle. Nach den Ausgaben der vergangenen Jahre müsse geklärt werd",
+     "2023-09-06 · Sebastian Rohe · Auch die Fraktion Bündnis 90/Die Grünen werde den Vorschlag ablehnen. Er verweist auf mögliche Potenziale auf der Ausgab",
+     "2023-09-06 · Thomas Klein · Die SPD-Fraktion werde der Erhöhung nicht zustimmen, nicht weil sie unnötig sei, sondern weil es sich um eine politische",
+     "2023-09-06 · Jonas Christopher Höpken · Er stimmt zu, dass es keinen Beschluss zur Kopplung der Abschaffung der Straßenausbaubeiträge an eine Grundsteuererhöhun",
+     "2023-09-06 · Christoph Baak · Er verstehe die Position der Stadtkämmerin, die CDU-Fraktion werde der Erhöhung aber nicht zustimmen. Vergleiche mit and",
+     "2023-09-06 · Julia Figura · Sie stellt den Beschlussvorschlag zur Hebesatzung 2024 anhand einer Präsentation vor."
+    ],
+    "presse": [
+     "2024-11-20 · Am Montag, 25. November, tagt der Rat",
+     "2024-10-14 · Grundsteuer-Rangliste: Oldenburg zählt zu den günstigsten Städten",
+     "2025-10-28 · Stadt Oldenburg plant Anpassung der Grundsteuerhebesätze",
+     "2024-11-04 · Grundsteuer: Stadt erzielt mit neuen Hebesätzen keine Mehrerträge",
+     "2026-07-29 · 100 Euro für einen neuen Hauptwohnsitz",
+     "2026-09-23 · Am Montag, 28. September, tagt der Rat",
+     "2025-01-07 · Neue Grundbesitzabgabenbescheide für 2025 werden verschickt",
+     "2026-01-02 · Stadt informiert zu Grundbesitzabgaben und Hundesteuer",
+     "2025-12-16 · Keine höheren Grundsteuern in Oldenburg"
+    ]
+   }
+  }
+ ]
+}

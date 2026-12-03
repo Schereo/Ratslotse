@@ -1,0 +1,53 @@
+{
+ "schema": 1,
+ "benchmark": "deep-gold",
+ "label": "modelle-kombi",
+ "started_at": "2026-12-03T21:07:31",
+ "environment": "local",
+ "code": {
+  "commit": "79ad10b3b",
+  "branch": "feat/recherche-modellvergleich",
+  "dirty": true
+ },
+ "models": {
+  "deep_decomposition": "openai/gpt-5.6-luna",
+  "deep_report": "openai/gpt-6-luna"
+ },
+ "judge": "anthropic/claude-opus-5.5",
+ "variant": null,
+ "flags": null,
+ "dataset": {
+  "path": "eval/cases_deep_gold.json",
+  "sha256": "7bc6a01b72ee",
+  "cases": 27,
+  "sample": 7
+ },
+ "data": null,
+ "metrics": {
+  "coverage": 0.47,
+  "passed": 1,
+  "violations": 1,
+  "context_recall": 0.6429,
+  "evidence_in_prompt": 45,
+  "evidence_total": 70,
+  "median_s": 48.3,
+  "coverage_einzug_openai_gpt-6.1-terra_none": 0.5043,
+  "coverage_einzug_openai_gpt-6.2-sol_low": 0.5757,
+  "coverage_planer_openai_gpt-6.2-sol_low_openai_gpt-6-luna": 0.6257,
+  "important": 0.5371,
+  "important_einzug_openai_gpt-6.1-terra_none": 0.5529,
+  "important_einzug_openai_gpt-6.2-sol_low": 0.6514,
+  "important_planer_openai_gpt-6.2-sol_low_openai_gpt-6-luna": 0.6571,
+  "cases": 7
+ },
+ "cost_usd": 3.192,
+ "duration_s": 946,
+ "latency_ms": null,
+ "purpose": "Größere Modelle für den Bausteine-Bericht: 6.2 Sol oder Terra in einem Aufruf, 6.2 Sol plant + Luna schreibt — gleiches Material, 7 Fragen.",
+ "conclusion": "7 Fragen, gleiches Material, gegen den heutigen Bericht (Luna, 47 % / Wichtiges 54 % / Kern 71 %, 491 Wörter, 32 s, 0,5 ct): GPT-6.2 Sol in einem Aufruf (wenig Denken) 58 % / 65 % / 86 %, 248 Wörter, 21 s, 9,2 ct — in 5 Fällen besser, 2 gleich, keiner schlechter. 6.2 Sol plant + Luna schreibt 63 % / 66 % / 86 %, 507 Wörter, 35 s, ~11 ct. Terra in einem Aufruf ohne Denken 50 % / 55 % / 64 %, 17 s, 4,5 ct.",
+ "comparable": false,
+ "note": "Teillauf: asuk-2026-02-12-beschluesse,behrens-baumschutz,stadion-fraktionen,boellerverbot-kein-beschluss,grundsteuer-hebesatz-aktuell,weser-ems-hallen-neubau-kosten,stadion-stand",
+ "raw": "eval/results/deep_gold/modelle-kombi.json",
+ "raw_extra": null,
+ "source": "scripts/eval_deep_gold.py"
+}
