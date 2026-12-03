@@ -50,8 +50,8 @@ that have a source in code (cron jobs, flags, roles, eval runs, workflows)
 are generated as pages from it (`python scripts/docs_reference.py`), and
 `tests/test_docs_current.py` holds the written pages against the code. Every
 feature flag names in its `docs` field where it is explained. What this means
-day to day is in [`REZEPTE.md`](../../REZEPTE.md) under "Die Technik-Doku
-nachziehen".
+day to day is in [`RECIPES.md`](../../RECIPES.md) under "Updating the technical
+docs".
 
 ## Python type check: hard gate and ratchet
 

@@ -1,14 +1,14 @@
-# Zu Ratslotse beitragen
+# Contributing to Ratslotse
 
-Du kannst mit Code, Dokumentation, verständlicheren Texten und Fehlerberichten
-helfen. Besprich größere Änderungen vorab in einem Issue, damit Ziel und Umfang
-klar sind. Kleine Korrekturen können direkt als Pull Request kommen.
+You can help with code, documentation, clearer texts and bug reports. Discuss
+larger changes in an issue first, so that goal and scope are clear. Small fixes
+can come directly as a pull request.
 
-## Lokal einrichten
+## Local setup
 
-Du brauchst Git, Python 3.12 und Node.js ab Version 22. Für die native App gelten
-zusätzlich die Voraussetzungen in der [iOS-Anleitung](ios/README.md).
-Die folgenden Befehle beginnen im Root deines geklonten Repositorys.
+You need Git, Python 3.12 and Node.js 22 or later. For the native app, the
+prerequisites in the [iOS guide](ios/README.md) apply as well. The following
+commands start in the root of your cloned repository.
 
 ```bash
 python3.12 -m venv .venv
@@ -18,74 +18,77 @@ npm --prefix web/frontend ci
 git config core.hooksPath .githooks
 ```
 
-Starte das Backend im Root:
+Start the backend in the root:
 
 ```bash
 .venv/bin/python scripts/dev.py start
 ```
 
-Der Starter wählt einen freien Port und gibt den passenden Frontend-Befehl aus.
-Führe diesen in einem zweiten Terminal unter `web/frontend/` aus und setze
-zusätzlich `BACKEND_URL` auf dieselbe Backend-Adresse. Beispiel für Port 8600:
+The starter picks a free port and prints the matching frontend command. Run it
+in a second terminal under `web/frontend/` and also set `BACKEND_URL` to the same
+backend address. Example for port 8600:
 
 ```bash
 cd web/frontend
 BACKEND_URL=http://127.0.0.1:8600 NEXT_PUBLIC_API_BASE=http://127.0.0.1:8600 npm run dev
 ```
 
-Verwende den tatsächlich ausgegebenen Port. Mit
-`.venv/bin/python scripts/dev.py status` und `stop` kannst du den eigenen
-Backend-Prozess prüfen und beenden.
+Use the port that was actually printed. With
+`.venv/bin/python scripts/dev.py status` and `stop` you can check and stop your
+own backend process.
 
-Lokale Daten liegen unter `data/` und werden nicht eingecheckt. Eine frische
-Installation enthält keine Ratsdaten. Hinweise zu Beispieldaten und optionalen
-Zugangsdaten stehen unter [Lokal entwickeln](docs/rules/local-development.md).
-KI-Antworten, E-Mail und Push benötigen die jeweiligen Dienstzugänge.
+Local data lives under `data/` and is not checked in. A fresh installation
+contains no council data. Notes on sample data and optional credentials are in
+[Local development](docs/rules/local-development.md). AI answers, email and
+push need the respective service credentials.
 
-## Den richtigen Branch wählen
+## Choosing the right branch
 
-| Änderung | Ausgangspunkt und PR-Ziel | Merge |
+| Change | Branch from and PR target | Merge |
 | --- | --- | --- |
-| Neue Funktion | `dev` | Squash |
-| Fehlerbehebung oder Korrektur der veröffentlichten Dokumentation | `main` | Squash; anschließend `main` nach `dev` übernehmen |
-| Release | `dev` → `main` | Merge-Commit |
+| New feature | `dev` | Squash |
+| Bug fix or correction of the published documentation | `main` | Squash; `main` then flows back into `dev` |
+| Release | `dev` → `main` | Merge commit |
 
-Verwende für jeden Auftrag einen eigenen Branch. Nimm keine fremden Änderungen
-in deinen Commit auf.
+Use a separate branch for every task. Do not include unrelated changes in your
+commit.
 
-Ein gemergter PR nach `main` löst den produktiven Deploy aus. Pushes auf `dev`
-aktualisieren die Vorschau auf dev.ratslotse.de. Details stehen in den
-[Projektregeln](docs/rules/deployment-and-releases.md).
+A merged PR into `main` triggers the production deploy. Pushes to `dev` update
+the preview at dev.ratslotse.de. Details are in the
+[project rules](docs/rules/deployment-and-releases.md).
 
-## Änderungen prüfen
+## Checking your changes
 
 ```bash
 .venv/bin/python scripts/pruefe.py
 ```
 
-Der Prüflauf bündelt unter anderem Python- und Frontend-Tests, Linter,
-Typprüfungen, den API-Vertrag und Changelog-Prüfungen. `--liste` zeigt die
-aktuelle Auswahl, `--schnell` führt eine kürzere Auswahl aus. Fehlende Werkzeuge
-werden als übersprungen gemeldet; das ersetzt keine erfolgreiche Prüfung.
+The check run bundles Python and frontend tests, linters, type checks, the API
+contract and changelog checks, among other things. `--liste` shows the current
+selection, `--schnell` runs a shorter one. Missing tools are reported as
+skipped; that does not replace a successful check.
 
-Je nach Änderung kommen hinzu:
+Depending on the change, add:
 
-- Frontend-Build: `npm --prefix web/frontend run build`.
-- Browsertests: in `web/frontend/` mit `npx playwright test`; bei belegten Ports
-  beispielsweise `E2E_PORT=3010 E2E_API_PORT=8012 npx playwright test`.
-- Dokumentation: `npm --prefix docs-site ci` und
+- Frontend build: `npm --prefix web/frontend run build`.
+- Browser tests: in `web/frontend/` with `npx playwright test`; if ports are
+  taken, for example `E2E_PORT=3010 E2E_API_PORT=8012 npx playwright test`.
+- Documentation: `npm --prefix docs-site ci` and
   `npm --prefix docs-site run build`.
-- iOS: die Tests und Builds aus [ios/README.md](ios/README.md).
+- iOS: the tests and builds from [ios/README.md](ios/README.md).
 
-Die Hooks führen vor Commits den Adressen-Lint und vor Pushes die schnelle
-Prüfauswahl aus. Alle verpflichtenden CI-Prüfungen müssen am aktuellen
-PR-Stand erfolgreich sein, bevor gemergt wird.
+Prove a change by running it; add a test only where a silent regression would
+be expensive (see [`tests/AGENTS.md`](tests/AGENTS.md)).
 
-## Den Pull Request vorbereiten
+The hooks run the address lint before commits and the quick check selection
+before pushes. All required CI checks must pass on the current PR state before
+merging.
 
-Beschreibe das Problem, die Änderung und die durchgeführten Prüfungen.
-Verlinke ein zugehöriges Issue, falls vorhanden. Für Änderungen am Verhalten
-der Anwendung gehört ein Fragment unter `changelog.d/<slug>.md` dazu:
+## Preparing the pull request
+
+Describe the problem, the change and the checks you ran. Link a related issue
+if there is one. Changes to the application's behaviour need a fragment under
+`changelog.d/<slug>.md`:
 
 ```markdown
 ---
@@ -95,26 +98,29 @@ kategorie: behoben
 **Kurze Beschreibung der Änderung.** Erkläre, was sich für Nutzer*innen ändert.
 ```
 
-Mögliche Kategorien sind `hinzugefuegt`, `geaendert` und `behoben`. Keine
-Überschriften oder PR-Nummern im Fragment; die Nummer ergänzt der Versionsschnitt.
-Reine Dokumentations- und Repositorypflege braucht keinen Produkteintrag.
+The possible categories are `hinzugefuegt`, `geaendert` and `behoben`. No
+headings or PR numbers in the fragment; the version cut adds the number. The
+entry itself is German, because the changelog page is. Pure documentation and
+repository maintenance needs no product entry.
 
-## Sprache und Projektregeln
+## Language and project rules
 
-Schreibe UI-Texte und Dokumentation auf Deutsch: konkret, verständlich und ohne
-unnötige Werbesprache. Verwende Fachbegriffe dort, wo sie etwas erklären, und
-beschreibe Einschränkungen ebenso klar wie Funktionen. Halte dich im Code an
-die Konventionen des jeweiligen Moduls.
+UI texts, mails, the changelog and the technical docs under `docs-site/` are
+German: concrete, understandable and without needless marketing language. Use
+technical terms where they explain something, and describe limitations as
+clearly as features. Code, the repository docs (`AGENTS.md`, `docs/rules/`,
+`RECIPES.md`, this file) and commit-level developer notes are English. In code,
+follow the conventions of the respective module.
 
-Die [Projektregeln](AGENTS.md) und die `AGENTS.md` im betroffenen Unterverzeichnis
-enthalten die technischen Vorgaben. Die [Entwicklungsrezepte](REZEPTE.md)
-helfen, die relevanten Dateien zu finden.
+The [project rules](AGENTS.md) and the `AGENTS.md` in the affected subdirectory
+hold the technical requirements. The [recipes](RECIPES.md) help you find the
+relevant files.
 
-Zugangsdaten, private Serveradressen und personenbezogene Testdaten gehören
-nicht ins Repository. Nutze für Beispieladressen `example.org`.
+Credentials, private server addresses and personal test data do not belong in
+the repository. Use `example.org` for example addresses.
 
-## Zusammenarbeit und Lizenz
+## Collaboration and licence
 
-Es gilt der [Verhaltenskodex](CODE_OF_CONDUCT.md). Sicherheitslücken werden über
-den [vertraulichen Meldeweg](SECURITY.md) gemeldet. Beiträge werden unter der
-[AGPL-3.0](LICENSE) veröffentlicht.
+The [code of conduct](CODE_OF_CONDUCT.md) applies. Security vulnerabilities are
+reported via the [confidential reporting channel](SECURITY.md). Contributions
+are published under the [AGPL-3.0](LICENSE).

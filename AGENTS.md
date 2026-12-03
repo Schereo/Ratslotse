@@ -43,7 +43,7 @@ source references and notifications by email or app push.
 | [`docs/rules/accounts-and-permissions.md`](docs/rules/accounts-and-permissions.md) | First admin, roles and permissions, disposable addresses, rejected sign-ups |
 | [`docs/rules/jobs-and-monitoring.md`](docs/rules/jobs-and-monitoring.md) | The crons, paused jobs, deploy step-aside, error collector, heartbeat |
 | [`docs/rules/code-conventions.md`](docs/rules/code-conventions.md) | Design language, no real addresses in the repo, prompts as code, `notify.einreihen`, council info address, fastembed |
-| [`REZEPTE.md`](REZEPTE.md) | Step-by-step recipes: endpoint, page, column, cron, role, flag, release — and which guard catches which mistake |
+| [`RECIPES.md`](RECIPES.md) | Step-by-step recipes: endpoint, page, column, cron, role, flag, release — and which guard catches which mistake |
 
 **Rules per layer.** Every larger directory has its own `AGENTS.md` (with
 `CLAUDE.md` as a symlink) holding the rules that apply exactly there; it is
@@ -80,7 +80,7 @@ read along as soon as you work there:
    not merge; report the blocker.
 6. **The release** `dev` → `main` is manual: a merge commit, **not** a squash;
    run `python3 scripts/ios_vertrag.py --ausgeliefert` first. The steps are in
-   [`REZEPTE.md`](REZEPTE.md) under "Einen Release fahren". A workflow merges
+   [`RECIPES.md`](RECIPES.md) under "Cutting a release". A workflow merges
    `main` back into `dev` by itself.
 
 Details and reasons:

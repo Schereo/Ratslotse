@@ -1,4 +1,7 @@
-"""Wächter für [`REZEPTE.md`](../REZEPTE.md) — die Landkarte für Coding-Agents.
+"""Wächter für [`RECIPES.md`](../RECIPES.md) — die Landkarte für Coding-Agents.
+
+Bis 12/2026 hieß sie ``REZEPTE.md`` und war deutsch; seitdem englisch wie
+die übrigen Regeldateien.
 
 **Wogegen das steht.** Eine Datei, die auf Dateien und Wächter zeigt, ist
 genau so lange nützlich, wie die Ziele existieren. Ein Rezept, das
@@ -17,7 +20,7 @@ from pathlib import Path
 import pytest
 
 WURZEL = Path(__file__).resolve().parents[1]
-REZEPTE = WURZEL / "REZEPTE.md"
+REZEPTE = WURZEL / "RECIPES.md"
 
 #: Pfade in Markdown-Links: `[Text](pfad)`.
 _LINK = re.compile(r"\]\(([^)\s#]+)\)")
@@ -43,8 +46,8 @@ def _genannte_pfade() -> set[str]:
 
 def test_die_landkarte_gibt_es_ueberhaupt():
     assert REZEPTE.exists(), (
-        "REZEPTE.md ist weg. Sie ist die Landkarte für Coding-Agents — "
-        "welche Aufgabe fasst welche Dateien an. Die CLAUDE.md-Dateien sagen "
+        "RECIPES.md ist weg. Sie ist die Landkarte für Coding-Agents — "
+        "welche Aufgabe fasst welche Dateien an. Die AGENTS.md-Dateien sagen "
         "die Regeln, nicht den Einstieg.")
 
 
@@ -56,7 +59,7 @@ def test_jeder_genannte_pfad_existiert(pfad: str):
     nicht in der Anleitung.
     """
     assert (WURZEL / pfad).exists(), (
-        f"REZEPTE.md nennt `{pfad}`, das gibt es nicht. Entweder ist die Datei "
+        f"RECIPES.md nennt `{pfad}`, das gibt es nicht. Entweder ist die Datei "
         "umgezogen (dann den Verweis nachziehen) oder der Name ist ein "
         "Tippfehler.")
 
@@ -65,13 +68,13 @@ def test_die_landkarte_verweist_auf_die_regeln():
     """Sie ersetzt die AGENTS.md-Dateien nicht, sie führt zu ihnen."""
     text = REZEPTE.read_text(encoding="utf-8")
     assert "AGENTS.md" in text
-    assert "gilt die `AGENTS.md`" in text, (
+    assert "the `AGENTS.md` wins" in text, (
         "Der Vorrang fehlt. Ohne ihn wird die Landkarte zur zweiten Wahrheit "
         "neben den Regeln — und veraltet dann unbemerkt.")
 
 
 def test_jedes_rezept_nennt_seinen_waechter():
-    """Ein Rezept ohne „Was dich fängt" lädt dazu ein, blind zu pushen.
+    """Ein Rezept ohne „What catches you" lädt dazu ein, blind zu pushen.
 
     Ausgenommen sind die Abschnitte, die selbst keine Änderung beschreiben
     (Release, Wächter-Erklärung) — sie stehen namentlich hier.
@@ -79,9 +82,9 @@ def test_jedes_rezept_nennt_seinen_waechter():
     text = REZEPTE.read_text(encoding="utf-8")
     abschnitte = re.split(r"^## ", text, flags=re.MULTILINE)[1:]
     ohne = [a.splitlines()[0].strip() for a in abschnitte
-            if "Was dich fängt" not in a
-            and not a.startswith(("Einen Release fahren", "Wenn ein Wächter anschlägt",
-                                  "Einen Prompt ändern"))]
+            if "What catches you" not in a
+            and not a.startswith(("Cutting a release", "When a guard fires",
+                                  "Changing a prompt"))]
     assert not ohne, (
         f"Diese Rezepte nennen keinen Wächter: {ohne}. Wer nicht weiß, was "
         "seinen Fehler fängt, pusht blind — schreib dazu, welcher Test oder "

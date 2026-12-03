@@ -28,7 +28,7 @@ Tipps — je Beat wird EINE Aufnahme gemacht (Tipp auslösen, drei Sekunden
 laufen lassen). Dieses Skript findet in jeder den ersten Bildwechsel (die
 Reaktion auf den Tipp), schneidet darum herum und legt die Stücke aneinander;
 die Nähte liegen auf identischen Standbildern. Der Tippunkt kommt als Rohpixel
-mit (``DATEI:X:Y``). Das Rezept dazu steht in REZEPTE.md („Release fahren").
+mit (``DATEI:X:Y``). Das Rezept dazu steht in RECIPES.md („Cutting a release").
 
 **Seit 3.0.0: Remotion** (``web/clips/``, einmal ``npm ci`` dort). Ein
 Drehbuch mit ``titel`` wird nicht mehr gezoomt, sondern geschnitten wie ein
