@@ -1,174 +1,171 @@
-# Regeln für `tests/`
+# Rules for `tests/`
 
-Die Suite ist in diesem Repo nicht nur Regressionsschutz, sondern das
-Werkzeug, mit dem Konventionen durchgesetzt werden. Allgemeines:
-[`../AGENTS.md`](../AGENTS.md).
+In this repo the suite is not only regression protection but also the tool
+that enforces conventions. General rules: [`../AGENTS.md`](../AGENTS.md).
 
-## Tests sind die Ausnahme
+## Tests are the exception
 
-Seit 12/2026, nach dem Vorbild von Orca (das Team liefert täglich aus):
-**Eine Änderung wird durch Ausführen belegt, nicht durch einen neuen Test.**
-Die Suite bleibt klein und hält, was still kaputtgehen und teuer werden kann;
-alles andere zeigt der laufende Dienst (Tims Entscheidung 03.12.2026; die
-Suite war bis dahin auf 515 Python-Dateien mit über 10.000 Fällen gewachsen).
+Since 12/2026, following Orca's example (that team ships every day): **a
+change is proven by running it, not by a new test.** The suite stays small and
+holds what can break silently and become expensive; everything else is shown
+by the running service (Tim's decision, 03.12.2026; by then the suite had
+grown to 515 Python files with more than 10,000 cases).
 
-**So belegst du eine Änderung ohne Test:**
+**How to prove a change without a test:**
 
-- Backend: `python scripts/dev.py start`, dann den Endpunkt aufrufen — gegen
-  echte Daten aus `scripts/lokale_daten.py`, nicht gegen drei erfundene Zeilen.
-- Oberfläche: ein Bild der geänderten Stelle (Playwright gegen den lokalen
-  Dev-Server); es geht ohnehin an Tim.
-- Skripte und Crons: einmal gegen den lokalen Abzug laufen lassen, mit kleiner
-  Grenze, und die Ausgabe lesen.
+- Backend: `python scripts/dev.py start`, then call the endpoint — against
+  real data from `scripts/lokale_daten.py`, not against three made-up rows.
+- UI: a picture of the changed spot (Playwright against the local dev server);
+  it goes to Tim anyway.
+- Scripts and crons: run them once against the local snapshot, with a small
+  limit, and read the output.
 
-Was du so geprüft hast, steht im PR — ein Satz je Prüfung, mit Ergebnis.
+What you checked this way goes into the PR — one sentence per check, with its
+result.
 
-**Einen Test committen nur, wo ein stiller Rückfall teuer ist:**
+**Commit a test only where a silent regression is expensive:**
 
-- Parser und Formate: Ratsinfo-Seiten, Protokolle, PDF-Text, LLM-JSON, der
-  Ereignis-Strom, alles, was Dateien liest oder schreibt.
-- Daten: Schema **und** Migration, alles, was Zeilen löscht, umzieht oder
-  überschreibt.
-- Sicherheit und Datenschutz: Rechte, Anmeldung, Token, Escaping, was der
-  Fehlersammler speichert.
-- Zahlen, auf die sich jemand verlässt: Haushalt, Prozente, Stimmen, Fristen
-  und Zeitfenster.
-- Riegel vor Nutzer*innen und Kosten: `notify.einreihen` samt Nachtruhe und
-  Tagesgrenze, Kostengrenzen der Modellaufrufe.
-- Verträge zwischen den Teilen: API-Antworten, iOS-Modelle.
-- **Wächter** für Projektregeln (nächster Abschnitt) — sie sind die Form, in
-  der dieses Repo seine Regeln durchsetzt, und bleiben ausdrücklich erwünscht.
+- Parsers and formats: council info pages, protocols, PDF text, LLM JSON, the
+  event stream, anything that reads or writes files.
+- Data: schema **and** migration, anything that deletes, moves or overwrites
+  rows.
+- Security and privacy: permissions, sign-in, tokens, escaping, what the error
+  collector stores.
+- Numbers people rely on: budget, percentages, votes, deadlines and time
+  windows.
+- Gates in front of users and costs: `notify.einreihen` with quiet hours and
+  the daily limit, cost limits of model calls.
+- Contracts between the parts: API responses, iOS models.
+- **Guards** for project rules (next section) — they are how this repo
+  enforces its rules, and they remain explicitly welcome.
 
-Ein solcher Test ruft den echten Code mit so wenig Mocks wie möglich, schreibt
-seine Erwartung als Wert hin (nicht vom Produktionscode berechnet), wird
-**rot, wenn man den Fix zurückdreht**, und ist so groß wie die Änderung: Ein
-Einzeiler-Fix bekommt etwa einen Fall. Lieber eine Invariante als zehn
-Beispiele. Wichtige Wege durch die Oberfläche gehören in die Browsertests
-([`../web/frontend/AGENTS.md`](../web/frontend/AGENTS.md)), nicht in
-Unit-Tests.
+Such a test calls the real code with as few mocks as possible, writes its
+expectation down as a value (not computed by production code), turns **red
+when the fix is reverted**, and is as big as the change: a one-line fix gets
+about one case. Prefer one invariant over ten examples. Important paths
+through the UI belong in the browser tests
+([`../web/frontend/AGENTS.md`](../web/frontend/AGENTS.md)), not in unit tests.
 
-**Keine Tests, die …**
+**No tests that …**
 
-- UI-Verhalten („Knopf tut X"), Texte, Übersetzungen, CSS-Klassen oder Layout
-  aus gerendertem Markup prüfen;
-- Konstanten, Vorgabewerte, Versionen, Listen oder Anzahlen abschreiben
-  (`len(REGISTRY) == 50`) — ausgenommen Wächter, die eine Liste gegen die
-  Wirklichkeit halten;
-- nur Mock-Aufrufe, vom Mock gelieferte Werte oder die eigene Fixture prüfen;
-- Produktionslogik nachbauen oder als Orakel benutzen
-  (`assert aus == baue_x(ein)`);
-- nichts Bestimmtes zusichern (`is not None`, `!= ""`, ein nacktes
+- check UI behaviour ("button does X"), copy, translations, CSS classes or
+  layout from rendered markup;
+- copy constants, defaults, versions, lists or counts
+  (`len(REGISTRY) == 50`) — except guards that hold a list against reality;
+- only check mock calls, values supplied by the mock, or their own fixture;
+- re-implement production logic or use it as the oracle
+  (`assert out == build_x(inp)`);
+- assert nothing specific (`is not None`, `!= ""`, a bare
   `pytest.raises(Exception)`);
-- das Verhalten von Fremdbibliotheken prüfen (FastAPI, SQLite, React, zod);
-- auf echte Zeit oder echtes Netz warten oder Laufzeiten messen;
-- in privaten Zustand greifen — und kein Produktionscode, der nur für Tests
-  da ist (Exporte, Schalter, Hintertüren).
+- test the behaviour of third-party libraries (FastAPI, SQLite, React, zod);
+- wait on real time or a real network, or measure durations;
+- reach into private state — and no production code that exists only for
+  tests (exports, switches, back doors).
 
-**Wer einen schwachen Test anfasst, löscht ihn**, statt ihn nachzuziehen. Rot
-wird so ein Test meist genau dann, wenn er einen Text oder eine Konstante
-abgeschrieben hat — dann ist das Löschen die Reparatur.
+**Whoever touches a weak test deletes it** instead of updating it. Such a test
+usually turns red exactly when it copied some copy or a constant — then
+deleting it is the fix.
 
-## Wächter statt Bitten im Review
+## Guards instead of pleas in review
 
-Wenn eine Regel wichtig genug ist, dass ihr Bruch etwas kaputt macht, gehört
-sie als Test hierher und nicht in eine Prosa-Zeile, die niemand liest. Das
-Muster steht in `test_api_vertrag.py`: eine ausdrückliche Ausnahmeliste, ein
-Test, der die Liste gegen die Wirklichkeit hält, und ein zweiter, der meldet,
-wenn ein Eintrag überflüssig geworden ist.
+If a rule matters enough that breaking it breaks something, it belongs here as
+a test and not in a line of prose nobody reads. The pattern is in
+`test_api_vertrag.py`: an explicit exception list, one test that holds the
+list against reality, and a second one that reports when an entry is no longer
+needed.
 
-**Eine Ausnahmeliste, die nur wächst, ist kaputt.** Deshalb prüft jeder
-Wächter beide Richtungen: Fehlt etwas, und steht etwas drin, das es nicht mehr
-braucht.
+**An exception list that only grows is broken.** That is why every guard
+checks both directions: is something missing, and is something listed that
+is no longer needed?
 
-Die Fehlermeldung nennt den Befehl, der das Problem behebt. Ein Wächter, der
-nur „assert False" sagt, kostet die nächste Person eine halbe Stunde.
+The error message names the command that fixes the problem. A guard that only
+says "assert False" costs the next person half an hour.
 
-## Die Suite fasst nichts Echtes an
+## The suite touches nothing real
 
-`conftest.py` erzwingt leere Schlüssel für Mail und LLM und schaltet das Lesen
-der `.env` global ab. Der Grund ist gemessen: Ein Test, der einen Schlüssel per
-`monkeypatch` entfernte, machte Platz, und der nächste Modul-Import füllte ihn
-aus der Entwickler-`.env` mit einem echten Wert nach — die Suite verschickte
-lokal echte Mail.
+`conftest.py` forces empty keys for mail and LLM and switches off reading
+`.env` globally. The reason was measured: a test that removed a key via
+`monkeypatch` made room, and the next module import filled it from the
+developer's `.env` with a real value — the suite sent real mail locally.
 
-Wer einen Test schreibt, der eine Modellantwort braucht, mockt sie. Ein Test,
-der nur mit Netz grün ist, ist kein Test.
+Whoever writes a test that needs a model answer mocks it. A test that is only
+green with a network is not a test.
 
-## Datenbank-Tests laufen gegen eine frische DB — das ist die Lücke
+## Database tests run against a fresh database — that is the gap
 
-Lokal und in der CI entsteht jede Datenbank aus dem Schema. Auf dev und Prod
-entsteht sie aus der Migration. **Ein Test, der nur die frische DB anfasst,
-sieht Migrationsfehler nie.** Genau daran hing die Mehrzahl der Fixes im
-Sommer 2026.
+Locally and in CI every database is created from the schema. On dev and prod
+it is created by migration. **A test that only touches the fresh database
+never sees migration errors.** Most of the fixes in summer 2026 came down to
+exactly that.
 
-Wer eine Migration schreibt, prüft sie deshalb gegen einen **gewachsenen**
-Stand: eine Datenbank im alten Schema anlegen, migrieren, und Spalte für
-Spalte mit einer frisch angelegten vergleichen. Und zweimal migrieren — eine
-Migration, die beim zweiten Lauf stolpert, bricht den nächsten Deploy.
+Whoever writes a migration therefore checks it against a **grown** state:
+create a database in the old schema, migrate, and compare it column by column
+with a freshly created one. And migrate twice — a migration that stumbles on
+the second run breaks the next deploy.
 
-`test_migration_bestand.py` tut das automatisch, gegen die eingecheckten
-Schema-Auszüge von dev **und** Prod — und seit 09/2026 auch mit **zwei Zeilen
-je Tabelle**. Der Unterschied ist gemessen: Auf dem leeren Auszug fasst kein
-einziger Migrationsschritt eine Zeile an, mit Inhalt sind es drei. Alles
-Inhaltsabhängige — eine Werte-Migration auf einem schon vergebenen Zielwert,
-ein `NOT NULL` ohne Vorgabewert, ein Umzug, der auf zwei gefüllte Tabellen
-trifft — war vorher unerreichbar. Zwei Zeilen und nicht eine, weil ein
-doppelter Zielwert sonst gar nicht entstehen kann.
+`test_migration_bestand.py` does this automatically, against the checked-in
+schema extracts of dev **and** prod — and since 09/2026 also with **two rows
+per table**. The difference was measured: on the empty extract not a single
+migration step touches a row; with content, three do. Everything
+content-dependent — a value migration onto a target value already taken, a
+`NOT NULL` without a default, a move that meets two filled tables — was
+unreachable before. Two rows rather than one, because otherwise a duplicate
+target value cannot even arise.
 
-## Echte Daten, wo sie fehlen
+## Real data where it is missing
 
-Die Suite läuft absichtlich gegen leere Datenbanken — das hält sie schnell und
-unabhängig. Für alles, was erst an Menge auffällt (Paginierung, lange Titel,
-Sonderfälle im Bestand), gibt es den Abzug: `python scripts/lokale_daten.py
-hol && setz` holt die Ratsdaten von dev, `python scripts/saat_konten.py` legt
-erfundene Konten dazu. Beides steht in
+The suite deliberately runs against empty databases — that keeps it fast and
+independent. For everything that only shows up with volume (pagination, long
+titles, special cases in the holdings) there is the snapshot:
+`python scripts/lokale_daten.py hol && setz` fetches the council data from dev,
+`python scripts/saat_konten.py` adds made-up accounts. Both are described in
 [`docs/rules/local-development.md`](../docs/rules/local-development.md).
 
-Ein Test, der eine echte Datenbank braucht, hängt an einer **eigenen**
-Umgebungsvariable (`RATSLOTSE_MESS_DB`), nicht an `COUNCIL_DB` — die zeigt im
-Testlauf immer auf eine leere Wegwerf-Datei, eine Bedingung darauf übersprang
-nie und riss den Lauf um. `test_testpfade.py` hält das fest.
+A test that needs a real database depends on a variable of its **own**
+(`RATSLOTSE_MESS_DB`), not on `COUNCIL_DB` — in a test run that always points
+at an empty throwaway file, so a condition on it never skipped and broke the
+run. `test_testpfade.py` holds that.
 
-## Die Suite läuft parallel — kein Modul redet über den Prozess
+## The suite runs in parallel — no module talks across the process
 
-Der Lauf fährt `pytest -n auto` (in der CI und in `scripts/pruefe.py`); jeder
-xdist-Arbeiter ist ein eigener Prozess und importiert eine **andere** Teilmenge
-der Module in anderer Reihenfolge. Alles, was zwei Testmodule über eine
-Prozessvariable verabreden, wird damit zum Zufall.
+The run uses `pytest -n auto` (in CI and in `scripts/pruefe.py`); every xdist
+worker is a separate process and imports a **different** subset of the modules
+in a different order. Anything two test modules agree on via a process
+variable thus becomes chance.
 
-Bis 09/2026 taten sie genau das: Jedes Backend-Testmodul setzte beim Import
-`os.environ.setdefault("COUNCIL_DB", …)` auf ein eigenes tempfile-Verzeichnis.
-`setdefault` heißt „nimm, was schon da ist" — seriell entschied die feste
-Import-Reihenfolge, parallel entschied der Zufall, und ein Modul schrieb seine
-Zeilen in eine andere Datei, als die App las.
+Until 09/2026 they did exactly that: every backend test module set
+`os.environ.setdefault("COUNCIL_DB", …)` to its own tempfile directory on
+import. `setdefault` means "take what is already there" — run serially, the
+fixed import order decided; run in parallel, chance decided, and a module
+wrote its rows into a different file than the one the app read.
 
-Deshalb setzt **`conftest.py`** diese Werte, einmal je Prozess:
-`RATSLOTSE_DB`, `COUNCIL_DB`, `RATSLOTSE_SQLITE` (LLM-Kosten), `CITIES_DB`
-samt Ablagen, `WAHLABEND_HISTORY_FILE`, `WEB_JWT_SECRET`, `WEB_ADMIN_EMAIL`,
-`COOKIE_SECURE`, `DISABLE_RATE_LIMIT`. Ein Testmodul setzt sie nicht mehr —
-`test_testpfade.py` meldet jede neue Zuweisung.
+That is why **`conftest.py`** sets these values, once per process:
+`RATSLOTSE_DB`, `COUNCIL_DB`, `RATSLOTSE_SQLITE` (LLM costs), `CITIES_DB` with
+its storage, `WAHLABEND_HISTORY_FILE`, `WEB_JWT_SECRET`, `WEB_ADMIN_EMAIL`,
+`COOKIE_SECURE`, `DISABLE_RATE_LIMIT`. A test module no longer sets them —
+`test_testpfade.py` reports every new assignment.
 
-**Kein Test öffnet eine Datenbank unter `data/`.** `conftest.py` ersetzt
-`sqlite3.connect` durch einen Wächter, der jeden Zugriff auf den
-`data/`-Ordner des Checkouts mit einem `RuntimeError` abweist — ausgenommen
-reines Lesen (`file:…?mode=ro`) für die Messtests am echten Bestand. Anlass
-(23.09.2026): `kern/usage.py` fällt ohne `RATSLOTSE_SQLITE` auf
-`data/ratslotse.sqlite` zurück, und jeder Lauf legte dort acht erfundene
-Kostenzeilen ab, die im Admin-Panel unter *LLM-Kosten* standen. Beim
-Einschalten fand der Wächter gleich den zweiten Fall: Die KI-Frage öffnete
-`data/cities.sqlite` beschreibbar. Weil `usage.record` Fehler bewusst
-schluckt, prüft `test_keine_echte_db.py` den Kostenpfad zusätzlich direkt.
+**No test opens a database under `data/`.** `conftest.py` replaces
+`sqlite3.connect` with a guard that rejects every access to the checkout's
+`data/` folder with a `RuntimeError` — except pure reading
+(`file:…?mode=ro`) for the measurement tests on the real holdings. Reason
+(23.09.2026): without `RATSLOTSE_SQLITE`, `kern/usage.py` falls back to
+`data/ratslotse.sqlite`, and every run left eight made-up cost rows there that
+showed up in the admin panel under *LLM-Kosten*. When switched on, the guard
+immediately found the second case: the AI question opened
+`data/cities.sqlite` writable. Because `usage.record` deliberately swallows
+errors, `test_keine_echte_db.py` additionally checks the cost path directly.
 
-Braucht ein Test einen anderen Wert, nimmt er `monkeypatch.setenv` (wird nach
-dem Test zurückgenommen). Braucht er eine eigene Datenbank, legt er sie unter
-`tmp_path` an und hängt sie über `app.dependency_overrides` ein — nicht über
-die Umgebung: `web/backend/app/main.py` ruft `get_settings()` schon beim
-Import, und `get_settings` ist `lru_cache`. Wer die Variable danach umsetzt,
-ändert nur seine eigene Sicht, nicht die der App.
+If a test needs a different value, it uses `monkeypatch.setenv` (reverted
+after the test). If it needs its own database, it creates it under `tmp_path`
+and plugs it in via `app.dependency_overrides` — not via the environment:
+`web/backend/app/main.py` calls `get_settings()` already on import, and
+`get_settings` is `lru_cache`d. Changing the variable afterwards only changes
+your own view, not the app's.
 
-## Kein Test gegen die eigene Fixture
+## No test against its own fixture
 
-Wenn beide Seiten einer Schnittstelle ihre Testdaten selbst schreiben, prüfen
-sie nur, dass sie sich selbst verstehen. Ein vergessenes Feld ließ so beide
-Frontends „0 Tagesordnungspunkte" anzeigen, bei grüner Suite auf beiden
-Seiten. Antwortformen also gegen den Vertrag prüfen, nicht gegen eine Kopie.
+When both sides of an interface write their test data themselves, they only
+check that they understand themselves. A forgotten field made both frontends
+show "0 agenda items" that way, with a green suite on both sides. So check
+response shapes against the contract, not against a copy.
