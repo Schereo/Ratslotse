@@ -249,7 +249,9 @@ test("die Übersicht klappt eine Zeile auf und kennt drei Reihenfolgen", async (
   await expect(page.getByRole("heading", { name: "Endet bald" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Laufend" })).toHaveCount(0);
   const first = page.locator("#plans-ending li").first();
-  await expect(first).toContainText(/noch \d+ (Monat|Jahr)/i);
+  // Auch „weniger als ein Monat" (plan_pages.duration): Im Dezember steht
+  // vorn ein Plan, der mit dem Jahr endet — so war der Test am 03.12.2026 rot.
+  await expect(first).toContainText(/noch (\d+|weniger als ein) (Monat|Jahr)/i);
   // Mit dem Themenfeld zusammen: nur dessen Pläne, in derselben Reihenfolge.
   await page.getByRole("group", { name: "Nach Themenfeld filtern" }).getByRole("button", { name: /^Verkehr/ }).click();
   await expect(page.locator('#plans-ending a[href="/council/plan?key=mobilitaetsplan_2030"]')).toBeVisible();

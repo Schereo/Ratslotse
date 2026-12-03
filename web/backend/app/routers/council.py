@@ -2076,9 +2076,9 @@ def session_detail(
     session["attendance"] = store.get_attendance(ksinr)
     session["has_protocol"] = store.has_protocol(ksinr)
     # Vorläufige Ergebnisse aus der O1-Videoaufzeichnung (council/videos.py) —
-    # die Brücke, bis das Protokoll kommt. Das Frontend zeigt sie nur an
-    # TOPs ohne Protokoll-Beschluss; hier kommen sie immer mit, damit der
-    # Wechsel Protokoll-vor-Video eine reine Anzeigefrage bleibt.
+    # die Brücke, bis das Protokoll kommt. Das Frontend zeigt sie nur, solange
+    # die Sitzung kein Protokoll hat (web/frontend/lib/ergebnisse.ts); hier
+    # kommen sie immer mit, damit der Wechsel eine reine Anzeigefrage bleibt.
     session["video_results"] = store.get_video_results(ksinr)
     # Was die Sitzungsleitung live an der Tagesordnung geändert hat („10.6
     # ist abgesetzt“, council/live_agenda.py) — in derselben Form, für die
