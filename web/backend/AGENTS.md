@@ -1,104 +1,102 @@
-# Regeln für `web/backend/`
+# Rules for `web/backend/`
 
-FastAPI. Diese Schicht bedient **zwei** Clients, das Web-Frontend und die
-native iOS-App. Was hier still die Form ändert, macht dort eine leere Seite.
-Allgemeines: [`../../AGENTS.md`](../../AGENTS.md).
+FastAPI. This layer serves **two** clients, the web frontend and the native
+iOS app. Whatever silently changes shape here produces an empty page there.
+General rules: [`../../AGENTS.md`](../../AGENTS.md).
 
-## Vorher: echte Daten holen
+## First: fetch real data
 
-Ein Endpunkt gegen eine leere Datenbank sagt wenig. Ob eine Abfrage bei 8.000
-Beschlüssen noch schnell ist, ob ein Feld wirklich nie `null` wird, ob die
-Antwort in eine Seite passt — das zeigt erst der Bestand:
+An endpoint against an empty database tells you little. Whether a query is
+still fast with 8,000 decisions, whether a field really never becomes `null`,
+whether the response fits on one page — only the real holdings show that:
 
 ```bash
 python scripts/lokale_daten.py hol && python scripts/lokale_daten.py setz
 python scripts/saat_konten.py
 ```
 
-Nützlich auch beim Beschreiben einer Antwortform: Die Nullbarkeit eines Feldes
-lässt sich am Bestand **messen** statt raten — genau so sind die Formen in
-`antworten.py` entstanden, die zuletzt dazugekommen sind. Näheres in
+Also useful when describing a response shape: whether a field is nullable can
+be **measured** on the real data instead of guessed — that is exactly how the
+most recent shapes in `antworten.py` came about. More in
 [`docs/rules/local-development.md`](../../docs/rules/local-development.md).
 
-## Ein neuer Endpunkt ist erst fertig, wenn der Vertrag stimmt
+## A new endpoint is only done once the contract is right
 
-1. Router unter `app/routers/`, und in `app/main.py` per `include_router`
-   registrieren. **Ein zweites Router-Objekt in derselben Datei existiert
-   nicht, solange es kein eigenes `include_router` hat.**
-2. **Rückgabe-Annotation ist Pflicht**, und zwar eine Form aus
-   `app/antworten.py` — niemals `-> dict`. Sonst steht im Vertrag nur
-   „irgendein Objekt", und kein Client kann daraus generieren. Ein Test hält
-   das fest; die Ausnahmeliste ist seit 09/2026 leer, ein neuer Eintrag ist
-   eine bewusste Entscheidung.
-3. **Neu schneiden und mitcommitten:**
+1. Router under `app/routers/`, registered in `app/main.py` via
+   `include_router`. **A second router object in the same file does not
+   exist until it has its own `include_router`.**
+2. **A return annotation is required**, and it must be a shape from
+   `app/antworten.py` — never `-> dict`. Otherwise the contract only says
+   "some object", and no client can generate anything from it. A test holds
+   that; the exception list has been empty since 09/2026, and a new entry is a
+   deliberate decision.
+3. **Regenerate and commit along:**
    ```bash
    python scripts/openapi_schnitt.py
    cd web/frontend && npm run api:typen
    ```
-   Oder einfach `python scripts/pruefe.py --schnell`, das meldet beides.
+   Or simply `python scripts/pruefe.py --schnell`, which reports both.
 
-## Zwei Fallen in den Antwortformen
+## Two traps in the response shapes
 
-- **Ein fehlender Pflichtschlüssel ist ein 500er**, kein leeres Feld. Alles
-  Optionale gehört als `NotRequired[...]`, alles Nullbare als `| None`. Ein
-  als `int` deklariertes Feld hat jede Woche ohne Tagesordnung zerlegt.
-- **Nicht deklarierte Felder werden still ENTFERNT**, nicht gemeldet. Ein
-  vergessenes Feld ließ beide Frontends „0 Tagesordnungspunkte" anzeigen — und
-  weil die Testfixturen beider Seiten das Feld selbst setzten, blieb alles
-  grün. Deshalb steht für breite `SELECT *`-Nutzlasten bewusst
-  `dict[str, Any]` statt einer Aufzählung, die beim nächsten `ALTER TABLE`
-  Daten verliert.
+- **A missing required key is a 500**, not an empty field. Everything optional
+  belongs as `NotRequired[...]`, everything nullable as `| None`. A field
+  declared as `int` broke every week without an agenda.
+- **Undeclared fields are silently REMOVED**, not reported. A forgotten field
+  made both frontends show "0 agenda items" — and because the test fixtures on
+  both sides set the field themselves, everything stayed green. That is why
+  broad `SELECT *` payloads deliberately use `dict[str, Any]` instead of an
+  enumeration that loses data at the next `ALTER TABLE`.
 
-Nullbare Felder müssen im Vertrag als `type: [T, "null"]` landen, nicht als
-`anyOf` mit null: Der Swift-Generator lässt solche Felder sonst **still weg**.
+Nullable fields must end up in the contract as `type: [T, "null"]`, not as
+`anyOf` with null: otherwise the Swift generator **silently drops** them.
 
-Antworten ohne JSON brauchen **beides**: `response_class=…` und
-`responses=…` am Dekorator, plus den Eintrag in der Ausnahmeliste des
-Vertragstests.
+Responses without JSON need **both** `response_class=…` and `responses=…` on
+the decorator, plus the entry in the exception list of the contract test.
 
-## Schutz vergisst sich lautlos
+## Protection forgets itself silently
 
-`Depends(require_active)` für „eingeloggt", `require_admin` für Admin,
-`optional_user` für öffentliche Seiten mit persönlichem Zusatz. Ein neuer
-Endpunkt, bei dem die Dependency fehlt, ist offen — und fällt durch **kein**
-generisches Netz: Es gibt nur endpunkt-eigene Tests, ein versehentlich offener
-neuer Endpunkt bleibt grün. Beim Anlegen also ausdrücklich entscheiden, ob er
-öffentlich sein soll, und die Entscheidung in den Pull Request schreiben.
+`Depends(require_active)` for "signed in", `require_admin` for admins,
+`optional_user` for public pages with a personal extra. A new endpoint that
+lacks the dependency is open — and falls through **no** generic net: there
+are only endpoint-specific tests, so an accidentally open new endpoint stays
+green. When creating one, decide explicitly whether it should be public, and
+write the decision into the pull request.
 
-**Braucht der Endpunkt mehr als „eingeloggt", dann ein RECHT — keinen
-Rollennamen.** Die Rollen und ihre Rechte stehen in `kern/roles.py`, die
-Prüfung baut `require_permission("…")`:
+**If the endpoint needs more than "signed in", use a PERMISSION — not a role
+name.** Roles and their permissions live in `kern/roles.py`; the check is
+built by `require_permission("…")`:
 
 ```python
-require_budget = require_permission("budget")   # Modul-Konstante neben dem Router
+require_budget = require_permission("budget")   # module constant next to the router
 …
 _user: dict = Depends(require_budget),
 ```
 
-`user["role"] == "admin"` im Router ist der Fehler, gegen den das gebaut ist:
-Ein Konto trägt seit 09/2026 **mehrere** Rollen, und jede neue müsste sonst an
-jeder Prüfstelle nachgezogen werden. Wer einen ganzen Bereich absichert,
-schreibt den Wächter dazu — für den Haushalt hält `tests/test_rollen.py` fest,
-dass jede der zwanzig `/budget…`-Routen die Prüfung trägt, und nennt die
-vergessene beim Namen.
+`user["role"] == "admin"` in a router is exactly the mistake this was built
+against: since 09/2026 an account carries **several** roles, and every new one
+would otherwise have to be added at every check. Whoever secures a whole
+section writes the guard for it — for the budget, `tests/test_rollen.py` holds
+that each of the twenty `/budget…` routes carries the check, and names the
+forgotten one.
 
-Gesperrte oder unbestätigte Konten bekommen **403, nicht 401** — die iOS-App
-unterscheidet daran, ob sie zur Anmeldung schickt oder das Konto erklärt.
+Locked or unconfirmed accounts get **403, not 401** — the iOS app uses that to
+tell whether to send the user to sign in or to explain the account state.
 
-## Streams und Proxys
+## Streams and proxies
 
-Der Strom der KI-Frage darf durch **keine** `BaseHTTPMiddleware` laufen, die
-puffert ihn. Deshalb ist die Sitzungsverlängerung rohes ASGI. Streamende
-Antworten tragen `Cache-Control: no-cache` **und** `X-Accel-Buffering: no`.
+The AI question's stream must not pass through **any** `BaseHTTPMiddleware`;
+that buffers it. That is why the session extension is raw ASGI. Streaming
+responses carry `Cache-Control: no-cache` **and** `X-Accel-Buffering: no`.
 
-## Echte IP und Rate-Limit
+## Real IP and rate limits
 
-`X-Forwarded-For` **nie selbst auslesen** — die echte Adresse setzt die
-Proxy-Middleware, und ein selbstgelesener Header ist ein Rate-Limit-Bypass.
-Teure, angemeldete Endpunkte zählen pro Konto statt pro IP, weil
-Mobilfunkanbieter viele Geräte hinter einer Adresse bündeln.
+**Never read `X-Forwarded-For` yourself** — the proxy middleware sets the real
+address, and a header you read yourself is a rate-limit bypass. Expensive
+signed-in endpoints count per account instead of per IP, because mobile
+carriers bundle many devices behind one address.
 
-## Datenbank
+## Database
 
-Router gehen über `Depends(get_store)` / `Depends(get_council_store)`. Roh-SQL
-im Router gibt es an vier begründeten Stellen; neue gehören nicht dazu.
+Routers go through `Depends(get_store)` / `Depends(get_council_store)`. Raw SQL
+in a router exists in four justified places; new ones are not among them.

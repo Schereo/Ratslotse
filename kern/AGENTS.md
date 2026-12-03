@@ -1,97 +1,98 @@
-# Regeln für `kern/`
+# Rules for `kern/`
 
-Geteilte Infrastruktur: Konten-Store, Benachrichtigungen, LLM-Client, Prompts,
-Cron-Rahmen. Was hier bricht, bricht überall. Allgemeines:
+Shared infrastructure: accounts store, notifications, LLM client, prompts, cron
+frame. What breaks here breaks everywhere. General rules:
 [`../AGENTS.md`](../AGENTS.md).
 
-## Benachrichtigungen gehen NUR über `notify.einreihen`
+## Notifications go ONLY through `notify.einreihen`
 
-`store.enqueue_notification` direkt aufzurufen umgeht auf einen Schlag den
-Aus-Schalter des Kontos, die Nachtruhe und die Tagesgrenze. Für einen neuen
-Meldeanlass gehören vier Dinge zusammen:
+Calling `store.enqueue_notification` directly bypasses the account's off
+switch, quiet hours and the daily limit in one go. A new reason to notify
+needs four things together:
 
-1. Konstante `N…` **und** Eintrag in `NOTIFY_DEFAULTS` — fehlt er, gilt der
-   Anlass als gewünscht und geht ungefragt raus.
-2. Eintrag in `NOTIFY_LABELS`, sonst fehlt der Schalter in den Einstellungen.
-3. `url` ist Pflicht und muss ein **App-Pfad** sein (`/…`). Eine externe
-   Ratsinfo-Adresse lässt den Tap wortlos nichts tun.
-4. Optional `NOTIFY_PARENT` (Unteroption) und `TERMINGEBUNDEN` (eigener
-   Tagestopf).
+1. A constant `N…` **and** an entry in `NOTIFY_DEFAULTS` — if it is missing,
+   the reason counts as wanted and goes out unasked.
+2. An entry in `NOTIFY_LABELS`, otherwise the switch is missing in the
+   settings.
+3. `url` is required and must be an **app path** (`/…`). An external council
+   info address makes the tap silently do nothing.
+4. Optionally `NOTIFY_PARENT` (sub-option) and `TERMINGEBUNDEN` (its own
+   daily pot).
 
-Eine leere Empfängerliste heißt: Es ist **nichts** rausgegangen. `sent_at`
-darf dann nicht gesetzt werden, sonst verschwindet eine Meldung bei einem
-Zustell-Ausfall lautlos für immer.
+An empty recipient list means **nothing** went out. `sent_at` must not be set
+then, otherwise a notification silently disappears for good during a
+delivery outage.
 
-## LLM-Aufrufe
+## LLM calls
 
-- Immer über `llm.chat_complete` / `chat_stream`, nie ein eigener Client. Dort
-  hängen Auth, Retry, das DSGVO-Provider-Routing und die Kostenzählung.
-- `_feature="…"` mitgeben. Ohne den Wert gibt es kein Kostentracking, und ein
-  Name ohne Gegenstück im Admin-Frontend macht einen Test rot. Ein **neuer**
-  Name gehört außerdem als Stufe in eine Pipeline in `benchmarks.py` — sonst
-  fehlt er im Benchmark-Bereich des Admin-Panels (`tests/test_benchmarks.py`).
-- **Neues Modell heißt: Eintrag in `MODEL_PARAMS`.** Bei Reasoning-Modellen
-  ohne Token-Floor kommt die Antwort sporadisch leer zurück
-  (`finish_reason='length'`), und zwar ohne Fehler.
-- Ein Inhaltsfilter-Treffer überspringt **einen Datensatz**, nicht den Lauf.
-- **Batch-Jobs rufen mit `_geduld=True, _ersatz=llm.ersatz_fuer(MODEL)`.**
-  Die vier schnellen Anläufe des Clients (2–8 s) überleben keine
-  Rate-Limit-Welle von Minuten — OpenRouters geteilter OpenAI-Zugang meldet
-  Luna so, als 200 ohne `choices`. Mit Geduld wartet der Aufruf 30/90/180 s,
-  danach übernimmt das gemessene Ersatzmodell (`ERSATZ` in `llm.py`, Golden-
-  Set-Messung im Kommentar). **Nie in einer Web-Anfrage** — die darf nicht
-  minutenlang hängen.
-- **Lange Extraktionen nehmen `llm.ersatz_fuer(MODEL, lange_ausgabe=True)`.**
-  Das lässt Ersatzmodelle mit hohem Token-Boden weg (DeepSeek, 24k): Bei
-  langen Ausgaben bezahlt der Boden das Denken voll, ein Ersatzlauf kostete
-  am 09.11.2026 0,78 $ ohne Ergebnis. Dokumentierte Ausnahme für die
-  Antrags-Auszüge (`docs/plan-vorlagen-aufbereiten.md`, Frage 10). **Das
-  Dossier läuft ganz ohne Ersatz:** Das Ersatzmodell verfehlte dort das
-  Qualitätstor (83 % gegen 85 % Pflichtfakten), also wartet es auf den
-  nächsten Lauf. Ein Ersatz, der das Tor nicht hält, ist schlechter als keiner.
-- **`_tarif="flex"` halbiert den Preis bei gleicher Qualität**, gemessen am
-  Tragweite-Golden-Set in `docs/modell-batch-flex.md`. Der Tarif gilt nur
-  für Features ohne `zdr_pflicht`, denn Flex-Endpunkte haben kein ZDR. Sonst
-  fliegt `FlexNichtErlaubt`, und der Aufruf fällt **nicht** still in den
-  normalen Tarif. Weist der Anbieter ab, läuft der Aufruf im normalen Tarif
-  weiter. Die Batch-Schnittstelle von OpenRouter ist bewusst nicht
-  angeschlossen: Sie ist genauso teuer wie Flex, braucht Minuten bis
-  Stunden, lässt sich nicht abbrechen und nimmt kein `ignore` im Routing an.
-- **`RATSLOTSE_LLM_TARIF` ist ein Messschalter, keine Einstellung.** Der
-  Modell-Prüfstand (`eval/pruefstand.py --tarif flex`) setzt ihn im
-  Unterprozess eines Messlaufs; `chat_complete` nimmt ihn als Vorgabe für
-  `_tarif`. Ein ausdrückliches `_tarif` gewinnt, und für ZDR-Features wirft
-  er wie der Parameter `FlexNichtErlaubt`. In eine `.env` gehört er nie —
-  dort stellte er alle Features auf einmal um.
-- **Neues Modell? Erst der Prüfstand:** `python eval/pruefstand.py --modell
-  <id> --laeufe 2`, dann `bericht` (`docs/modell-pruefstand.md`).
+- Always via `llm.chat_complete` / `chat_stream`, never a client of your own.
+  Auth, retry, the GDPR provider routing and cost tracking hang off them.
+- Pass `_feature="…"`. Without it there is no cost tracking, and a name
+  without a counterpart in the admin frontend turns a test red. A **new**
+  name also belongs as a stage in a pipeline in `benchmarks.py` — otherwise
+  it is missing from the benchmark section of the admin panel
+  (`tests/test_benchmarks.py`).
+- **A new model means an entry in `MODEL_PARAMS`.** Reasoning models without
+  a token floor sporadically return an empty answer
+  (`finish_reason='length'`), and without an error.
+- A content filter hit skips **one record**, not the run.
+- **Batch jobs call with `_geduld=True, _ersatz=llm.ersatz_fuer(MODEL)`.** The
+  client's four quick attempts (2–8 s) do not survive a rate-limit wave lasting
+  minutes — OpenRouter's shared OpenAI access reports Luna that way, as a 200
+  without `choices`. With patience, the call waits 30/90/180 s, then the
+  measured fallback model takes over (`ERSATZ` in `llm.py`, golden set
+  measurement in the comment). **Never inside a web request** — that must not
+  hang for minutes.
+- **Long extractions use `llm.ersatz_fuer(MODEL, lange_ausgabe=True)`.** That
+  leaves out fallback models with a high token floor (DeepSeek, 24k): with
+  long outputs the floor pays for the thinking in full; a fallback run on
+  09.11.2026 cost $0.78 without a result. Documented exception for the motion
+  excerpts (`docs/plan-vorlagen-aufbereiten.md`, question 10). **The dossier
+  runs without any fallback:** the fallback model missed the quality gate there
+  (83 % against 85 % required facts), so it waits for the next run. A fallback
+  that does not hold the gate is worse than none.
+- **`_tarif="flex"` halves the price at the same quality**, measured on the
+  impact golden set in `docs/modell-batch-flex.md`. The tier only applies to
+  features without `zdr_pflicht`, because flex endpoints have no ZDR.
+  Otherwise `FlexNichtErlaubt` is raised, and the call does **not** silently
+  fall back to the normal tier. If the provider refuses, the call continues on
+  the normal tier. OpenRouter's batch interface is deliberately not wired up:
+  it costs the same as flex, takes minutes to hours, cannot be cancelled and
+  does not accept `ignore` in the routing.
+- **`RATSLOTSE_LLM_TARIF` is a measurement switch, not a setting.** The model
+  test bench (`eval/pruefstand.py --tarif flex`) sets it in the subprocess of
+  a measurement run; `chat_complete` takes it as the default for `_tarif`. An
+  explicit `_tarif` wins, and for ZDR features it raises `FlexNichtErlaubt`
+  just like the parameter. It never belongs in a `.env` — there it would
+  switch every feature at once.
+- **New model? Test bench first:** `python eval/pruefstand.py --modell <id>
+  --laeufe 2`, then `bericht` (`docs/modell-pruefstand.md`).
 
-## Prompts sind Code
+## Prompts are code
 
-Sie stehen in `prompts.py::DEFAULTS` und werden über `prompts.get(key)` bzw.
-`prompts.render(key, **kwargs)` geholt. Geschweifte Klammern, die wörtlich
-gemeint sind (JSON-Beispiele), gehören als `{{` und `}}` verdoppelt.
+They live in `prompts.py::DEFAULTS` and are fetched via `prompts.get(key)` or
+`prompts.render(key, **kwargs)`. Curly braces meant literally (JSON examples)
+are doubled as `{{` and `}}`.
 
-Ein DB-Override ist ein stiller Killer für jede Umbenennung: Das Modell
-liefert weiter den alten Namen, die Extraktion bleibt leer, es gibt keinen
-Fehler. Vor einem Umbau also prüfen, ob Overrides existieren.
+A database override silently kills every rename: the model keeps returning
+the old name, the extraction stays empty, and there is no error. So before a
+restructuring, check whether overrides exist.
 
-## Cron-Jobs
+## Cron jobs
 
-Jedes Skript läuft über `alerts.run_guarded("<key>", main)`. Ohne den Rahmen
-gibt es keinen Alarm, keinen Traceback und keinen `job_runs`-Eintrag — der Job
-kann monatelang stumm tot sein. Der Key muss **exakt** dem Eintrag in
-`jobs.py::JOBS` entsprechen; dort stehen auch `schedule` und `max_age_h`. Wer
-die crontab auf dem Server ändert, zieht sie hier nach, sonst schlägt die
-Überfällig-Ampel falsch an.
+Every script runs via `alerts.run_guarded("<key>", main)`. Without that frame
+there is no alarm, no traceback and no `job_runs` entry — the job can be
+silently dead for months. The key must match the entry in `jobs.py::JOBS`
+**exactly**; `schedule` and `max_age_h` live there too. Whoever changes the
+crontab on the server updates it here, otherwise the overdue light fires
+wrongly.
 
-`main()` gibt ein `dict` zurück — es landet als Kennzahlen in `job_runs` und im
-Admin-Panel. Eine Kennzahl, die dauerhaft 0 ist, ist ein Ausfall und kein
-Zustand.
+`main()` returns a `dict` — it ends up as metrics in `job_runs` and in the
+admin panel. A metric that is permanently 0 is an outage, not a state.
 
-## Schema und Migration
+## Schema and migration
 
-Dieselbe Regel wie in [`../council/AGENTS.md`](../council/AGENTS.md): Spalte
-ins `SCHEMA` **und** nach `_migrate()`, Guard nennt die Spalte selbst (ein
-AST-Wächter erzwingt das hier), Umbenennung zuerst, Werte danach. Eine neue
-konto-gebundene Tabelle gehört in `USER_OWNED_TABLES`.
+The same rule as in [`../council/AGENTS.md`](../council/AGENTS.md): column
+into `SCHEMA` **and** into `_migrate()`, the guard names the column itself (an
+AST guard enforces that here), rename first, values afterwards. A new
+account-bound table belongs in `USER_OWNED_TABLES`.

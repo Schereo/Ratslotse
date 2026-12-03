@@ -1,99 +1,96 @@
-# Regeln für `ios/`
+# Rules for `ios/`
 
-Native SwiftUI-App. Sie ist der Client, den die Testsuite des Backends **nicht**
-erreicht — hier fällt eine Schnittstellenänderung erst im Simulator auf, oder
-gar erst im Store. Siehe auch [`README.md`](README.md) und
+Native SwiftUI app. It is the client the backend test suite does **not**
+reach — an interface change only shows up here in the simulator, or not until
+the store. See also [`README.md`](README.md) and
 [`../AGENTS.md`](../AGENTS.md).
 
-## Ein Feldname ändert sich hier NICHT von selbst
+## A field name does NOT change here by itself
 
-Web und Backend teilen sich einen erzeugten Typ; die App tippt ihre `struct`s
-und `CodingKeys` von Hand. Eine Umbenennung im Backend erreicht sie deshalb auf
-keinem Weg — sie liest weiter den alten Namen, bekommt nichts und setzt ihre
-Vorgabe ein. Genau so stand nach #826 unter jedem Thema eine 0, monatelang, auf
-Prod.
+Web and backend share a generated type; the app types its `struct`s and
+`CodingKeys` by hand. A rename in the backend therefore reaches it by no
+route — it keeps reading the old name, gets nothing and uses its default.
+That is exactly how a 0 sat under every topic on prod for months after #826.
 
-Vor **jeder** Änderung an einem Modell und nach jedem Merge aus `dev`:
+Before **every** change to a model and after every merge from `dev`:
 
 ```bash
 python scripts/ios_vertrag.py
 ```
 
-Das rechnet die Bindung aus der Aufrufstelle aus (Pfad und Zieltyp stehen in
-derselben Zeile) und hält jede `struct` gegen das Schema, das sie decodieren
-muss. Was dabei offen bleiben darf, steht mit Begründung in
-`tests/test_ios_vertrag.py`; die Liste darf schrumpfen und nicht wachsen.
+It works out the binding from the call site (path and target type are on the
+same line) and holds every `struct` against the schema it has to decode. What
+may stay open is listed with reasons in `tests/test_ios_vertrag.py`; the list
+may shrink, not grow.
 
-Drei Dinge, die dabei auffallen und im Simulator NICHT:
+Three things this catches that the simulator does NOT:
 
-- ein Feld, das der Vertrag nicht kennt — die App liest ins Leere,
-- ein nicht-optionales Feld, das der Vertrag weglassen darf — `JSONDecoder`
-  wirft, die Seite bleibt leer statt falsch,
-- ein Typ, der nicht passt (`Int` gegen einen String-Schlüssel) — ebenfalls ein
-  Abbruch.
+- a field the contract does not know — the app reads into thin air,
+- a non-optional field the contract may omit — `JSONDecoder` throws, and the
+  page stays empty instead of wrong,
+- a type that does not match (`Int` against a string key) — also an abort.
 
-## Neue Datei heißt: neu generieren
+## A new file means: regenerate
 
-Das Projekt entsteht aus `project.yml` per XcodeGen, **die `.xcodeproj` ist
-trotzdem eingecheckt**, damit man ohne XcodeGen öffnen kann. Nach jeder neuen
-Datei unter `RatslotseApp/` oder `Resources/` und nach jeder Änderung an
+The project is generated from `project.yml` via XcodeGen; **the `.xcodeproj`
+is checked in anyway**, so it can be opened without XcodeGen. After every new
+file under `RatslotseApp/` or `Resources/` and after every change to
 `project.yml`:
 
 ```bash
 xcodegen generate --spec ios/project.yml
 ```
 
-und das Ergebnis mitcommitten. Die `sources`-Einträge sind Verzeichnisse — wer
-das vergisst, hat die Datei nur bei sich. **Die CI merkt es nicht**, sie
-generiert vor dem Build selbst.
+and commit the result along. The `sources` entries are directories — whoever
+forgets this only has the file locally. **CI does not notice**, because it
+generates on its own before the build.
 
-Dateien innerhalb der Pakete unter `Packages/` brauchen das nicht.
+Files inside the packages under `Packages/` do not need this.
 
-## Paketgrenzen
+## Package boundaries
 
-| Paket | Inhalt | Abhängigkeiten |
+| Package | Contents | Dependencies |
 |---|---|---|
-| `RatslotseAPI` | Client, Modelle, SSE, Keychain, Routing | keine, deshalb ohne Simulator testbar |
-| `RatslotseDesign` | Tokens und Bausteine | keine |
-| `RatslotseFeatures` | alle Screens, `AppModel` | beide |
-| `RatslotseApp/` | Lebenszyklus, Push, Entitlements | — |
+| `RatslotseAPI` | Client, models, SSE, keychain, routing | none, so testable without a simulator |
+| `RatslotseDesign` | Tokens and building blocks | none |
+| `RatslotseFeatures` | All screens, `AppModel` | both |
+| `RatslotseApp/` | Life cycle, push, entitlements | — |
 
-Kein SwiftUI in `RatslotseAPI`. Das ist der Grund, warum seine Tests in
-Sekunden laufen.
+No SwiftUI in `RatslotseAPI`. That is why its tests run in seconds.
 
-## Die Modelle sind handgeschrieben — und das ist die Schwachstelle
+## The models are hand-written — and that is the weak spot
 
-`Models.swift` bildet Feldnamen pro Struct über `CodingKeys` ab; der Decoder
-wandelt nichts automatisch um. Eine Umbenennung im Backend trifft also genau
-die Structs, die den alten Namen führen, und je nach Struct auf zwei Arten:
+`Models.swift` maps field names per struct via `CodingKeys`; the decoder
+converts nothing automatically. A rename in the backend therefore hits exactly
+the structs that carry the old name, in one of two ways depending on the
+struct:
 
-- **Gehärtet** (`decodeIfPresent` mit Default): Das Feld wird still `nil`, die
-  Oberfläche bleibt leer. Kein Fehler, keine Meldung.
-- **Hart** (`decode`): Der Decode der **ganzen** Antwort kippt. Der Client
-  ersetzt jeden Decode-Fehler durch „Die Antwort des Servers hat ein
-  unerwartetes Format" — ohne zu sagen, welcher Schlüssel fehlte.
+- **Hardened** (`decodeIfPresent` with a default): the field silently becomes
+  `nil`, the UI stays empty. No error, no message.
+- **Strict** (`decode`): decoding of the **whole** response fails. The client
+  replaces every decoding error with "Die Antwort des Servers hat ein
+  unerwartetes Format" — without saying which key was missing.
 
-Deshalb gilt: **Wer im Backend ein Feld anfasst, fasst `Models.swift` mit an.**
-Der Vertrag `api/openapi.json` ist die Referenz; die aufgezeichneten Antworten
-unter `Packages/RatslotseAPI/Tests/RatslotseAPITests/Fixtures/` sind die Probe.
+Hence: **whoever touches a field in the backend touches `Models.swift` too.**
+The contract `api/openapi.json` is the reference; the recorded responses under
+`Packages/RatslotseAPI/Tests/RatslotseAPITests/Fixtures/` are the sample.
 
-Ein Feld, das die App aktiv als `null` senden muss, gehört mit `encode` und
-nicht `encodeIfPresent` geschrieben — sonst schaltet sich die Funktion
-unbemerkt ab.
+A field the app has to send actively as `null` must be written with `encode`,
+not `encodeIfPresent` — otherwise the feature switches itself off unnoticed.
 
-## Die CI läuft nur bei Änderungen unter `ios/`
+## CI only runs on changes under `ios/`
 
-Eine reine Backend-Änderung löst die iOS-Tests **nicht** aus. Wer eine
-Schnittstelle ändert, prüft die App von Hand oder zieht die Fixtures nach.
+A pure backend change does **not** trigger the iOS tests. Whoever changes an
+interface checks the app by hand or updates the fixtures.
 
-## Vor einem Upload
+## Before an upload
 
-`CURRENT_PROJECT_VERSION` in `project.yml` erhöhen **und neu generieren**.
-Bundle-IDs kommen aus den xcconfig-Dateien, nicht aus dem Projekt.
+Increase `CURRENT_PROJECT_VERSION` in `project.yml` **and regenerate**. Bundle
+IDs come from the xcconfig files, not from the project.
 
-`MARKETING_VERSION` dagegen fasst niemand von Hand an: Sie zieht der
-Versionsschnitt mit (`scripts/changelog_schnitt.py x.y.z`), und
-`tests/test_app_version.py` hält sie gegen die jüngste Version im Changelog —
-in **beiden** Dateien, denn die eingecheckte `.xcodeproj` schleppt den Wert
-mit. Sie stand am 04.09.2026 auf 2.0.0, während 2.1.0 draußen war; gemerkt
-hätte es erst, wer eine Fehlermeldung zur falschen Fassung sucht.
+`MARKETING_VERSION`, on the other hand, nobody touches by hand: the version cut
+updates it (`scripts/changelog_schnitt.py x.y.z`), and
+`tests/test_app_version.py` holds it against the latest version in the
+changelog — in **both** files, because the checked-in `.xcodeproj` carries the
+value along. On 04.09.2026 it said 2.0.0 while 2.1.0 was out; only someone
+looking for an error report against the wrong version would have noticed.

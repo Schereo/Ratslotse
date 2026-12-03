@@ -1,246 +1,243 @@
-# Regeln für `web/frontend/`
+# Rules for `web/frontend/`
 
-Next.js 16 (App Router, Turbopack) mit React 19, nur die Webanwendung. Bis
-11/2026 wurde derselbe Code zusätzlich als statischer Export in eine
-Capacitor-Hülle gebaut (Android, nie veröffentlicht); einige Konventionen
-unten stammen daher und gelten weiter.
+Next.js 16 (App Router, Turbopack) with React 19, the web application only.
+Until 11/2026 the same code was additionally built as a static export into a
+Capacitor shell (Android, never published); some conventions below come from
+that time and still apply.
 
-**Pflichtlektüre vor UI-Arbeit:** [`DESIGNSPRACHE.md`](DESIGNSPRACHE.md).
-Grafiken zusätzlich: [`components/grafik/README.md`](components/grafik/README.md).
-Allgemeines: [`../../AGENTS.md`](../../AGENTS.md).
+**Required reading before UI work:** [`DESIGNSPRACHE.md`](DESIGNSPRACHE.md).
+For charts also: [`components/grafik/README.md`](components/grafik/README.md).
+General rules: [`../../AGENTS.md`](../../AGENTS.md).
 
-**Die Doku zur installierten Next-Fassung liegt im Paket:**
-`node_modules/next/dist/docs/` (nach `npm ci`). Next 16 weicht an vielen
-Stellen von dem ab, was man aus 14 kennt (`params` und `searchParams` sind
-Promises, `middleware.ts` heißt `proxy.ts`, `next lint` gibt es nicht mehr) —
-dort nachlesen, bevor eine Next-API aus dem Gedächtnis benutzt wird. `next dev`
-würde denselben Hinweis von sich aus in eine `AGENTS.md` schreiben; das ist in
-`next.config.mjs` abgeschaltet (`agentRules: false`), die Regeln stehen hier.
+**The docs for the installed Next version ship with the package:**
+`node_modules/next/dist/docs/` (after `npm ci`). Next 16 differs in many places
+from what you know from 14 (`params` and `searchParams` are promises,
+`middleware.ts` is called `proxy.ts`, `next lint` no longer exists) — read up
+there before using a Next API from memory. `next dev` would write the same
+hint into an `AGENTS.md` by itself; that is switched off in `next.config.mjs`
+(`agentRules: false`), the rules live here.
 
-## Vorher: echte Daten holen
+## First: fetch real data
 
-Eine Oberfläche gegen eine leere Datenbank zu bauen heißt, an den Daten vorbei
-zu bauen. Eine Liste, die nie mehr als drei Einträge sieht, bekommt keine
-Paginierung. Ein Titel, der nie lang wird, bricht erst auf dem Server um. Ein
-Feld, das lokal immer `null` ist, fällt niemandem auf.
+Building a UI against an empty database means building past the data. A list
+that never sees more than three entries never gets pagination. A title that is
+never long only wraps on the server. A field that is always `null` locally
+goes unnoticed.
 
 ```bash
-python scripts/lokale_daten.py hol    # Ratsdaten von dev, ~220 MB, ~25 s
-python scripts/lokale_daten.py setz   # in data/ DIESES Worktrees
-python scripts/saat_konten.py         # erfundene Konten dazu
+python scripts/lokale_daten.py hol    # council data from dev, ~220 MB, ~25 s
+python scripts/lokale_daten.py setz   # into data/ of THIS worktree
+python scripts/saat_konten.py         # add made-up accounts
 ```
 
-Danach steht der Bestand: rund 8.200 Beschlüsse, 870 Sitzungen, 42.000
-Wortbeiträge, dazu ein Konto mit Themen und Treffern. Anmelden als
-`nutzerin@example.org`, `chef@example.org` (Admin-Bereich) oder
-`ratsfrau@example.org` — nur die kommt in den **Haushalt**, er hängt am Recht
-`budget`. Passwort überall `password123`. `stand` sagt, wie alt der Abzug ist.
+After that the holdings are there: about 8,200 decisions, 870 sessions, 42,000
+speeches, plus an account with topics and matches. Sign in as
+`nutzerin@example.org`, `chef@example.org` (admin section) or
+`ratsfrau@example.org` — only she gets into the **budget**, which depends on
+the `budget` permission. The password is `password123` everywhere. `stand`
+says how old the snapshot is.
 
-Der Abzug trägt **keine** Konten und keine Personendaten; Näheres in
+The snapshot carries **no** accounts and no personal data; more in
 [`docs/rules/local-development.md`](../../docs/rules/local-development.md).
 
-## Ans Backend nur über `lib/api.ts`
+## The backend only via `lib/api.ts`
 
-`api.get/post/put/del` setzt die Adresse, schickt das Sitzungs-Cookie mit,
-übersetzt Validierungsfehler in deutsche Sätze, setzt eine Zeitgrenze und
-behandelt 401 zentral.
+`api.get/post/put/del` sets the address, sends the session cookie along,
+turns validation errors into German sentences, sets a timeout and handles 401
+centrally.
 
-**Ein nacktes `fetch("/api/…")` ist ein Fehler**, auch wenn es funktioniert:
-Es umgeht all das. Wo der Wrapper wirklich nicht passt (Streams), nimm
-`apiUrl()` aus demselben Modul. Entstanden ist die Regel, weil der relative
-Pfad in der Capacitor-Hülle ins Nichts zeigte; sie bleibt, weil eine Stelle
-für die Adresse besser ist als achtzig.
+**A bare `fetch("/api/…")` is a bug**, even if it works: it bypasses all of
+that. Where the wrapper really does not fit (streams), use `apiUrl()` from the
+same module. The rule came about because the relative path pointed into
+nothing inside the Capacitor shell; it stays because one place for the address
+is better than eighty.
 
-Seit 09/2026 ist das keine Bitte mehr, sondern eine ESLint-Regel
-(`no-restricted-syntax` in `eslint.config.mjs`) und damit Teil von `npm run lint`
-und `pruefe.py`. Sie trifft genau den Fehler — ein Zeichenketten- oder
-Template-Literal, das mit `/api/` beginnt — und lässt `apiUrl(…)` und absolute
-URLs in Ruhe. Eingeführt wurde sie mit **null** Verstößen im Bestand; sie
-räumt nichts auf, sie hält.
+Since 09/2026 this is no longer a plea but an ESLint rule
+(`no-restricted-syntax` in `eslint.config.mjs`) and thereby part of
+`npm run lint` and `pruefe.py`. It hits exactly the mistake — a string or
+template literal starting with `/api/` — and leaves `apiUrl(…)` and absolute
+URLs alone. It was introduced with **zero** violations in the existing code;
+it does not clean up, it holds.
 
-## Antworttypen aus dem Vertrag ziehen
+## Take response types from the contract
 
-`lib/api-schema.ts` ist generiert (`npm run api:typen`), `lib/vertrag.ts` macht
-daraus benutzbare Typen: `ApiAntwort<"/council/decision/{decision_id}">` —
-Pfad **ohne** `/api`, das hängt `api.get()` selbst an.
+`lib/api-schema.ts` is generated (`npm run api:typen`), `lib/vertrag.ts` turns
+it into usable types: `ApiAntwort<"/council/decision/{decision_id}">` — the
+path **without** `/api`, `api.get()` adds that itself.
 
-Einen Antworttyp in `lib/types.ts` nachzutippen ist eine zweite Wahrheit neben
-dem Backend. Sie veraltet lautlos, und zwar in jedem Frontend einzeln. Neue
-Typen also aus `lib/vertrag.ts`; die verbliebenen Handtypen sind Restschuld,
-kein Vorbild.
+Retyping a response type in `lib/types.ts` creates a second truth next to the
+backend. It goes stale silently, and in every frontend separately. So new
+types come from `lib/vertrag.ts`; the remaining hand-written types are
+leftover debt, not a model.
 
-## Konventionen aus der Zeit des statischen Exports
+## Conventions from the time of the static export
 
-Der Export ist weg, diese Regeln bleiben:
+The export is gone; these rules stay:
 
-- `useSearchParams` zwingt die Seite in eine Suspense-Grenze; ohne sie bricht
-  `next build` beim Vorrendern ab. Wo es unvermeidlich ist, muss die Grenze
-  wirklich da sein — sonst `window.location` nach dem Mount.
-- Detailseiten arbeiten mit Query-Parametern statt dynamischer Pfadsegmente
-  (`lib/routes.ts`). Mails, geteilte Links und die iOS-App kennen diese
-  Adressen; ein Umbau bräuchte für jede eine Weiterleitung.
-- Pfade werden über `pfad()` aus `lib/utils.ts` verglichen, nicht roh
-  (`pathname === "/council"`): Ein Schluss-Schrägstrich machte den exakten
-  Vergleich schon einmal blind.
-- Ein Redirect in `next.config.mjs` ersetzt nie das Nachziehen der internen
-  Links.
+- `useSearchParams` forces the page into a Suspense boundary; without it
+  `next build` aborts while prerendering. Where it is unavoidable, the
+  boundary must really be there — otherwise use `window.location` after mount.
+- Detail pages work with query parameters instead of dynamic path segments
+  (`lib/routes.ts`). Mails, shared links and the iOS app know these addresses;
+  changing them would need a redirect for each one.
+- Paths are compared via `pfad()` from `lib/utils.ts`, not raw
+  (`pathname === "/council"`): a trailing slash once made the exact comparison
+  blind.
+- A redirect in `next.config.mjs` never replaces updating the internal links.
 
-## Gemessene Fallen
+## Measured traps
 
-- **Der Dev-Server baut in ein eigenes Verzeichnis.** Ein `next build` neben
-  einem laufenden Dev-Server überschreibt dessen Chunks; die Seite liefert
-  danach für jede Chunk-URL eine 404-Seite. Das sieht aus wie ein Fehler im
-  Code und ist keiner. Die Konfiguration ist deshalb eine Funktion über die
-  Phase — nicht zu einem Objekt zurückbauen. (Next 16 trennt Dev und Build
-  inzwischen selbst, der Dev-Server schreibt nach `<distDir>/dev`, hier also
-  `.next-dev/dev`. Die eigene Trennung bleibt, weil die Deploys daran hängen.)
-- **Turbopack schreibt keinen Cache auf die Platte**, weder beim Bauen noch im
-  Dev-Server (beide Schalter in `next.config.mjs`). Der Dev-Cache wog nach
-  einem Nachmittag 1,4 GB je Worktree und hielt einen Fehler fest, der keiner
-  war — auch ein neu gestarteter Dev-Server meldete ihn. Wer den Cache
-  einschaltet, liest vorher die Begründung dort.
-- **Der Deploy baut ebenfalls daneben.** Dasselbe Bild traf den alten
-  `next start` auf den Servern: jede Seite ungestaltet, bis zum Neustart.
-  Die Deploys bauen deshalb mit `NEXT_DIST_DIR=.next-build` (wirkt nur in der
-  Build-Phase) und schalten erst unmittelbar vor `systemctl restart` um;
-  `tests/test_pruefe_build_chunks.py` hält die Reihenfolge in beiden
-  Deploy-Workflows fest.
-- **Die Typprüfung des Builds liest auch `.next/types` — die Typen des
-  Builds, der gerade ausliefert.** Die `tsconfig.json` schließt alle drei
-  Bauverzeichnisse ein (sonst schreibt Next sie bei jedem Lauf um), und Next
-  legt dort je Route eine Prüfzeile ab. Passt die nicht zum neuen Stand — eine
-  Route gelöscht oder umgezogen, ein anderes Next —, scheitert der Build an
-  Dateien, die nicht seine sind (22.11.2026 auf dev: „Cannot find module
-  'next/types.js'"). Die Deploys räumen `.next/types` deshalb vor dem Build
-  weg; `next start` braucht es nicht. **Kein `exclude` in der tsconfig
-  dafür:** Der gewöhnliche Build nach `.next` prüft dann die Seiten-Exporte
-  gar nicht mehr und meldet trotzdem Erfolg. Lokal dasselbe Bild nach einem
-  Zweigwechsel: `rm -rf .next/types`.
-- **Tailwinds `min-[…]`-Kurzform ist in diesem Projekt aus.** Die Klasse steht
-  im DOM, CSS gibt es keins. Benannte Breakpoints benutzen.
-- **Breiten mit `getBoundingClientRect()` messen**, nicht `clientWidth` — das
-  rundet, und zwar sichtbar auf genau den Fensterbreiten, auf denen niemand
-  testet.
-- **Der Kartenkachel-Parameter heißt `key`, nicht `api_key`.** Ein falscher
-  Name liefert Status 200 samt Wasserzeichen; der Fehler sieht aus wie „Key
-  wirkt nicht". Die URL entsteht zentral in `lib/basemap.ts`.
-- **Ein Gate braucht auch seine Einstiegspunkte.** Seite gesperrt, Navigation
-  und Metadaten aber nicht — dann stehen die Links weiter da und führen ins
-  Leere. Gilt unverändert für das Rechte-Gate: Wer einen Bereich sperrt,
-  sperrt jeden Anker darauf mit.
+- **The dev server builds into a directory of its own.** A `next build` next
+  to a running dev server overwrites its chunks; the page then returns a 404
+  page for every chunk URL. That looks like a bug in the code and is not. The
+  configuration is therefore a function of the phase — do not turn it back
+  into an object. (Next 16 now separates dev and build itself, the dev server
+  writes to `<distDir>/dev`, here `.next-dev/dev`. Our own separation stays
+  because the deploys depend on it.)
+- **Turbopack writes no cache to disk**, neither when building nor in the dev
+  server (both switches in `next.config.mjs`). After one afternoon the dev
+  cache weighed 1.4 GB per worktree and held on to an error that was none —
+  even a restarted dev server reported it. Whoever switches the cache on reads
+  the reasoning there first.
+- **The deploy builds next to it as well.** The same picture hit the old
+  `next start` on the servers: every page unstyled until the restart. The
+  deploys therefore build with `NEXT_DIST_DIR=.next-build` (only effective in
+  the build phase) and only switch over right before `systemctl restart`;
+  `tests/test_pruefe_build_chunks.py` holds the order in both deploy
+  workflows.
+- **The build's type check also reads `.next/types` — the types of the build
+  that is currently serving.** `tsconfig.json` includes all three build
+  directories (otherwise Next rewrites it on every run), and Next puts a check
+  line per route there. If that does not match the new state — a route deleted
+  or moved, a different Next — the build fails on files that are not its own
+  (22.11.2026 on dev: "Cannot find module 'next/types.js'"). The deploys
+  therefore remove `.next/types` before the build; `next start` does not need
+  it. **No `exclude` in the tsconfig for this:** the ordinary build into
+  `.next` then no longer checks the page exports at all and still reports
+  success. Locally the same picture after switching branches:
+  `rm -rf .next/types`.
+- **Tailwind's `min-[…]` shorthand is off in this project.** The class is in
+  the DOM, but there is no CSS. Use named breakpoints.
+- **Measure widths with `getBoundingClientRect()`**, not `clientWidth` — that
+  one rounds, and visibly so on exactly the window widths nobody tests.
+- **The map tile parameter is called `key`, not `api_key`.** A wrong name
+  returns status 200 with a watermark; the error looks like "the key does not
+  work". The URL is built in one place, `lib/basemap.ts`.
+- **A gate needs its entry points too.** Page locked, but navigation and
+  metadata not — then the links stay and lead nowhere. This applies unchanged
+  to the permission gate: whoever locks a section locks every anchor pointing
+  to it as well.
 
-## Rechte prüfen, nicht Rollen
+## Check permissions, not roles
 
-`user.role === "admin"` stand bis 09/2026 an sechs Stellen. Ein Konto trägt
-inzwischen **mehrere** Rollen, und jede neue hätte alle sechs gebraucht — die
-vergessene Stelle meldet sich nicht, sie lässt jemanden rein oder sperrt ihn
-aus. Deshalb geht jede Prüfung über [`lib/rechte.ts`](lib/rechte.ts):
+`user.role === "admin"` appeared in six places until 09/2026. An account now
+carries **several** roles, and every new one would have needed all six — the
+forgotten place does not report itself, it lets someone in or locks them out.
+That is why every check goes through [`lib/rechte.ts`](lib/rechte.ts):
 
 ```ts
 import { darfHaushalt, darfAdmin, hatRecht } from "@/lib/rechte";
 ```
 
-Die Rechte kommen als `user.permissions` aus dem Vertrag; welche Rolle welches
-trägt, weiß nur der Server (`kern/roles.py`). Eine neue Rolle wirkt damit ohne
-Frontend-Release. **Ein Rollenname im Frontend ist der Rückschritt** — auch in
-einer Auswahl: Das Admin-Panel baut seine aus `GET /admin/roles`.
+The permissions come as `user.permissions` from the contract; which role
+carries which only the server knows (`kern/roles.py`). A new role thus takes
+effect without a frontend release. **A role name in the frontend is a step
+backwards** — in a dropdown, too: the admin panel builds its own from
+`GET /admin/roles`.
 
-Zwei Dinge, die daran hängen:
+Two things depend on this:
 
-- **Auf `loading` warten, bevor gesperrt wird.** `useAuth()` kennt die Rechte
-  erst nach `/auth/me`; ein `notFound()` davor trifft jede berechtigte Person
-  beim ersten Aufruf und bei jedem Neuladen.
-- **Das Gate im Frontend ist Höflichkeit, nicht Schutz.** Die Sperre sitzt an
-  den Endpunkten. Ein Bereich, dessen Seiten gegatet sind und dessen Routen
-  offen, ist offen.
+- **Wait for `loading` before locking.** `useAuth()` only knows the
+  permissions after `/auth/me`; a `notFound()` before that hits every
+  authorised person on the first visit and on every reload.
+- **The gate in the frontend is courtesy, not protection.** The lock sits at
+  the endpoints. A section whose pages are gated but whose routes are open is
+  open.
 
-## Was die Prüfungen NICHT sehen
+## What the checks do NOT see
 
-`tsc --noEmit` fängt Typfehler, sonst nichts: keine CSS-Klasse, kein Layout,
-keinen `next build`. Die beiden Grafik-Proben rechnen Skalen und
-Kachelgeometrie nach, weil beide Fehler typkorrekt waren. Ein Bild vor dem
-Merge ersetzt keine dieser Prüfungen — und keine von ihnen ersetzt das Bild.
+`tsc --noEmit` catches type errors, nothing else: no CSS class, no layout, no
+`next build`. The two chart probes recompute scales and tile geometry,
+because both errors were type-correct. A picture before the merge replaces
+none of these checks — and none of them replaces the picture.
 
+## Tests for `lib/`: only where a regression is expensive
 
-## Tests für `lib/`: nur, wo ein Rückfall teuer ist
+The rule from [`../../tests/AGENTS.md`](../../tests/AGENTS.md) applies: changes
+are proven by running them, and a test is only added where a silent
+regression is expensive. `npx vitest run` runs via `pruefe.py` and CI; test
+files live **next to** their module: `lib/live.ts` → `lib/live.test.ts`.
 
-Es gilt die Regel aus [`../../tests/AGENTS.md`](../../tests/AGENTS.md): belegt
-wird durch Ausführen, ein Test kommt nur dazu, wo ein stiller Rückfall teuer
-ist. `npx vitest run` läuft über `pruefe.py` und die CI; die Testdateien
-liegen **neben** ihrem Modul: `lib/live.ts` → `lib/live.test.ts`.
+**What can belong here:** calculations people rely on (percentages, euros,
+scales), time windows and deadlines, addresses and deep links, parsers (event
+stream, splitting text). The edge case is one line here; in a browser test it
+often cannot be produced at all ("16:29 versus 16:30" in the live window would
+need a staged system clock).
 
-**Was hierher gehören kann:** Rechnungen, auf die sich jemand verlässt
-(Prozente, Euro, Skalen), Zeitfenster und Fristen, Adressen und Deep-Links,
-Parser (Ereignis-Strom, Text zerlegen). Der Grenzfall ist hier eine Zeile; im
-Browsertest ist er oft gar nicht herstellbar („16:29 gegen 16:30" im
-Live-Fenster bräuchte eine gestellte Systemuhr).
+**What does NOT belong here:** formatting for display, copy, constants — and
+components. A test that renders JSX usually ends up checking its own fixture
+(see [`../../tests/AGENTS.md`](../../tests/AGENTS.md)) and needs a DOM
+emulation that has to be updated with every React version. Flows through the
+UI are checked by the browser tests (`npx playwright test`).
 
-**Was NICHT hierher gehört:** Formatierung für die Anzeige, Texte, Konstanten
-— und Komponenten. Ein Test, der JSX rendert, prüft am
-Ende meist die eigene Fixture (s. [`../../tests/AGENTS.md`](../../tests/AGENTS.md))
-und braucht eine DOM-Nachbildung, die mit jeder React-Fassung nachgezogen
-werden will. Flüsse durch die Oberfläche prüfen die Browsertests
-(`npx playwright test`).
+**vitest 5 (since 11/2026) behaves differently from older examples in three
+places.** The call history of every mock is cleared before each test
+(`clearMocks` is on by default): a module-level `vi.fn()` carries no calls over
+from the previous test. `vi.mock(…)` and `vi.hoisted(…)` sit at the top level
+of the file, otherwise the run aborts instead of warning. And an
+`expect(p).rejects…` without `await` fails the test. Node ≥ 22.12 is required.
+vite only enters the tree as a peer of vitest — Next builds with Turbopack and
+does not need it. The configuration is called `vitest.config.mts`; why `.mts`
+and why the pool is pinned there is explained in the file.
 
-**vitest 5 (seit 11/2026) verhält sich an drei Stellen anders als ältere
-Beispiele.** Der Aufrufverlauf jedes Mocks wird vor jedem Test geleert
-(`clearMocks` ist ab Werk an): Ein `vi.fn()` auf Modulebene bringt keine
-Aufrufe aus dem Test davor mit. `vi.mock(…)` und `vi.hoisted(…)` stehen auf
-oberster Ebene der Datei, sonst bricht der Lauf ab, statt zu warnen. Und ein
-`expect(p).rejects…` ohne `await` lässt den Test scheitern. Verlangt wird
-Node ≥ 22.12. vite kommt nur als Peer von vitest in den Baum — Next baut mit
-Turbopack und braucht es nicht. Die Konfiguration heißt `vitest.config.mts`;
-warum `.mts` und warum der Pool dort festgeschrieben ist, steht in der Datei.
+**Browser storage without jsdom.** `lib/__testhilfen/speicher.ts` provides a
+`localStorage`/`sessionStorage` stand-in including a "locked" switch — the
+real case in a private window. Loading a whole DOM emulation for that costs
+seconds per run.
 
-**Browser-Speicher ohne jsdom.** `lib/__testhilfen/speicher.ts` liefert einen
-`localStorage`/`sessionStorage`-Ersatz samt Schalter „gesperrt" — der echte
-Fall im privaten Fenster. Eine ganze DOM-Nachbildung dafür zu laden kostet
-Sekunden je Lauf.
+**Do not pin tests to the output of the locale database.**
+`toLocaleDateString` returns "Mi." or "Mi" depending on the ICU version. A
+test on the exact spelling breaks with the next Node upgrade without anyone
+having made a mistake — check the promise (which day, how long), not the
+characters.
 
-**Nicht auf Ausgaben der Sprachdatenbank festnageln.** `toLocaleDateString`
-liefert je nach ICU-Fassung „Mi." oder „Mi". Ein Test auf die genaue
-Schreibweise geht beim nächsten Node-Sprung kaputt, ohne dass jemand einen
-Fehler gemacht hat — prüfe die Zusage (welcher Tag, wie lang), nicht das
-Zeichen.
-
-
-## Browsertests: was sie abdecken und wie man sie startet
+## Browser tests: what they cover and how to run them
 
 ```bash
-npx playwright test tests/e2e/09-konto    # eine Datei — der Normalfall lokal
-E2E_PORT=3010 E2E_API_PORT=8012 npx playwright test tests/e2e/09-konto   # auf freien Ports
-npx playwright test $(node tests/shard-specs.mjs 2 8)   # genau das, was Teil 2 der CI fährt
-npx playwright test                       # alles — lokal 15–20 Minuten, s. u.
+npx playwright test tests/e2e/09-konto    # one file — the normal case locally
+E2E_PORT=3010 E2E_API_PORT=8012 npx playwright test tests/e2e/09-konto   # on free ports
+npx playwright test $(node tests/shard-specs.mjs 2 8)   # exactly what part 2 of CI runs
+npx playwright test                       # everything — 15–20 minutes locally, see below
 ```
 
-**Ein neuer Browsertest nur für einen wichtigen Weg** — einen, dessen Bruch
-Nutzer*innen aussperrt, Daten verliert oder die Hauptfunktion nimmt
-(Anmelden, Konto, Frag den Rat, Benachrichtigungen einrichten, Beschluss und
-Sitzung öffnen, Navigation) — und für die Barrierefreiheits-Prüfung. Was eine
-Änderung sonst zeigt, belegt das Bild. Eine bestehende Spec, die nur prüft,
-dass ein Text oder Element dasteht, und bei einer gewollten Änderung rot wird,
-wird gelöscht statt nachgezogen.
+**A new browser test only for an important path** — one whose breakage locks
+users out, loses data or takes away the main function (sign-in, account, Frag
+den Rat, setting up notifications, opening a decision and a session,
+navigation) — and for the accessibility check. Anything else a change shows is
+proven by the picture. An existing spec that only checks that a text or
+element is there, and turns red on an intended change, is deleted instead of
+updated.
 
-**Lokal nur die Dateien zur Änderung, die ganze Suite fährt die CI.** Seriell
-auf einem Rechner braucht sie 15–20 Minuten (gemessen 22.11.2026: 19 min für
-426 Tests), in der CI auf acht Läufern rund fünf. Wer lokal „zur Sicherheit"
-alles startet, wartet also viermal so lang auf dasselbe Ergebnis. Lokal
-gehören die Spec-Dateien dazu, die den geänderten Bereich prüfen — und
-`12-navigation` plus `14-layout`, sobald die Hülle (Navigation, Layout,
-`globals.css`) angefasst ist. Für alles, was neue Tests mitbringt, einmal
-gegen die leere Datenbank (s. u.).
+**Locally only the files for your change; CI runs the whole suite.** Serially
+on one machine it takes 15–20 minutes (measured 22.11.2026: 19 min for 426
+tests), in CI on eight runners about five. Whoever starts everything locally
+"to be safe" waits four times as long for the same result. Locally, run the
+spec files that check the changed area — plus `12-navigation` and `14-layout`
+as soon as the shell (navigation, layout, `globals.css`) is touched. For
+anything that brings new tests, run once against the empty database (see
+below).
 
-**In der CI läuft die Suite auf acht Läufern**, verteilt nach gemessener Dauer
-je Datei (`tests/shard-specs.mjs`, Zahlen in `tests/e2e-durations.json`, s.
-`e2e.yml`). Jeder bringt sein eigenes Backend auf einer eigenen
-Wegwerf-Datenbank mit, die Teile teilen also nichts. Eine neue Spec-Datei
-läuft von selbst mit — ohne Eintrag mit mittlerem Gewicht. Laufen die Teile
-sichtbar auseinander: `python scripts/e2e_durations.py --write` zieht die
-Dauern aus dem jüngsten grünen Lauf.
+**In CI the suite runs on eight runners**, distributed by measured duration
+per file (`tests/shard-specs.mjs`, numbers in `tests/e2e-durations.json`, see
+`e2e.yml`). Each brings its own backend on its own throwaway database, so the
+parts share nothing. A new spec file runs along automatically — without an
+entry, with medium weight. If the parts visibly drift apart:
+`python scripts/e2e_durations.py --write` pulls the durations from the latest
+green run.
 
-**Was lokal NICHT geht: mehrere Teile gleichzeitig starten.** Verschiedene
-Ports reichen dafür nicht — alle `next dev` eines Worktrees teilen sich
-**dasselbe `.next-dev/`**. Seit Next 16 startet der zweite gar nicht erst:
+**What does NOT work locally: starting several parts at once.** Different
+ports are not enough — all `next dev` processes of a worktree share **the same
+`.next-dev/`**. Since Next 16 the second one does not even start:
 
 ```
 ⨯ Another next dev server is already running.
@@ -248,87 +245,86 @@ Ports reichen dafür nicht — alle `next dev` eines Worktrees teilen sich
 - PID:          39577
 ```
 
-Das gilt auch für einen Dev-Server, der noch von der Arbeit an einer Seite
-läuft: Playwright startet seinen eigenen (`npm run dev -- --port …`) und
-scheitert daran. Vorher den EIGENEN anhalten (die PID steht in der Meldung).
-Bis Next 15 starteten beide und zerlegten sich gegenseitig den Webpack-Cache.
-Das Ergebnis sah aus wie ein echter Befund und war keiner: 21 Fehlschläge
-über vier gleichzeitige Teile, dieselbe Suite seriell 140/140 grün, jeder Teil
-einzeln grün (gemessen 07.09.2026). Wer die Teile wirklich parallel messen will,
-braucht je einen eigenen Worktree — oder lässt es und misst sie nacheinander.
+That also applies to a dev server still running from working on a page:
+Playwright starts its own (`npm run dev -- --port …`) and fails because of it.
+Stop your OWN one first (the PID is in the message). Up to Next 15 both
+started and broke each other's webpack cache. The result looked like a real
+finding and was none: 21 failures across four simultaneous parts, the same
+suite serially 140/140 green, each part green on its own (measured
+07.09.2026). Whoever really wants to measure the parts in parallel needs one
+worktree each — or skips it and measures them one after another.
 
-**Die Ports sind einstellbar, und das braucht man wirklich.** Dieses Repo wird
-in mehreren `git worktree`s gleichzeitig bearbeitet, und dort läuft fast immer
-schon ein `next dev` auf 3000. Playwright bricht dann mit „is already used" ab
-— und der naheliegende Ausweg, den fremden Prozess abzuschießen, trifft die
-Arbeit einer anderen Sitzung. Erst `lsof -ti :3000` fragen, dann einen freien
-Port nehmen.
+**The ports are configurable, and you really need that.** This repo is worked
+on in several `git worktree`s at once, and there is almost always a `next dev`
+on 3000 already. Playwright then aborts with "is already used" — and the
+obvious way out, killing the other process, hits another session's work. Ask
+`lsof -ti :3000` first, then take a free port.
 
-**Die Ratsdatenbank ist in der CI LEER.** Lokal zieht `tests/start-backend.sh`
-den Abzug aus `~/.cache/ratslotse`, in der CI gibt es ihn nicht. Ein Test, der
-auf einen bestimmten Beschluss zeigt, ist dort also blind — entweder mockt er
-seine Daten (`page.route`) oder er prüft eine Zusage, die in beiden Fällen
-gilt („die Seite bietet ein Spiel an ODER sagt, dass gerade keins da ist").
-**Vor dem Push einmal gegen leer laufen lassen:**
+**The council database is EMPTY in CI.** Locally `tests/start-backend.sh`
+pulls the snapshot from `~/.cache/ratslotse`; in CI there is none. A test that
+points at a specific decision is therefore blind there — either it mocks its
+data (`page.route`) or it checks a promise that holds in both cases ("the page
+offers a game OR says there is none right now"). **Run once against empty
+before pushing:**
 
 ```bash
 mkdir -p /tmp/leer && XDG_CACHE_HOME=/tmp/leer npx playwright test
 ```
 
-Genau so ist der einzige Test aufgefallen, der nur mit Daten grün war.
+That is exactly how the only test that was green only with data was found.
 
-**Abgedeckt sind (Stand 09/2026):**
+**Covered (as of 09/2026):**
 
-| Datei | Worum es geht |
+| File | What it covers |
 |---|---|
-| `01-auth` | Registrieren, Anmelden, Abmelden, Passwort-Sichtbarkeit |
-| `02-dashboard` | „Heute" |
-| `03-oeffentlich` | Was OHNE Konto geht — und was nicht |
-| `04-council` | Beschlüsse, Sitzungen, Filter, geteilte Sitzung |
-| `05-topics` | Eigene Themen |
-| `06-visual-pages` | Screenshots aller Hauptseiten, mobil und am Schreibtisch |
-| `07-qa-feedback` | Daumen an der KI-Antwort |
-| `08-haushalt` | Das Rechte-Gate und alle 15 Haushaltsseiten |
-| `09-konto` | Anzeigename, Passwort, Erscheinungsbild, Löschung, Abmelden |
-| `10-merkliste-abos` | Merkliste (Gruppen, Suche, Entfernen) und Ausschuss-Abos |
-| `11-quiz-admin` | Quiz und die Admin-Grenze (drei Konten, drei Rechte) |
-| `12-navigation` | Jeder Navigationspunkt, der aktive Zustand, Deep-Links |
-| `13-einrichtung` | Der Assistent — den alle anderen absichtlich überspringen |
-| `14-layout` | Keine Seite scrollt seitwärts (390 px und 320 px); die Antwort samt Parteien-Baustein gestubbt bei 375 und 320 px |
-| `36-barrierefreiheit` | axe (WCAG 2.2 AA + Best Practices) auf allen Hauptseiten, hell und dunkel, **null Befunde**; Fokus nie unter einer festen Leiste (390 px) |
+| `01-auth` | Register, sign in, sign out, password visibility |
+| `02-dashboard` | "Heute" |
+| `03-oeffentlich` | What works WITHOUT an account — and what does not |
+| `04-council` | Decisions, sessions, filters, shared session |
+| `05-topics` | Own topics |
+| `06-visual-pages` | Screenshots of all main pages, mobile and desktop |
+| `07-qa-feedback` | Thumbs on the AI answer |
+| `08-haushalt` | The permission gate and all 15 budget pages |
+| `09-konto` | Display name, password, appearance, deletion, sign-out |
+| `10-merkliste-abos` | Watch list (groups, search, removal) and committee subscriptions |
+| `11-quiz-admin` | Quiz and the admin boundary (three accounts, three permission sets) |
+| `12-navigation` | Every navigation item, the active state, deep links |
+| `13-einrichtung` | The assistant — which all the others deliberately skip |
+| `14-layout` | No page scrolls sideways (390 px and 320 px); the answer with the party block stubbed at 375 and 320 px |
+| `36-barrierefreiheit` | axe (WCAG 2.2 AA + best practices) on all main pages, light and dark, **zero findings**; focus never under a fixed bar (390 px) |
 
-**Barrierefreiheit: Ausnahmen stehen am Element.** Was bewusst nicht passt
-(die Haushalts-Leiste ist so schmal wie ihr Betrag), trägt
-`data-a11y-ausnahme="<regel>"`, die Begründung steht in
-`tests/e2e/a11y-ausnahmen.json`; `tests/test_a11y_ausnahmen.py` hält beide
-Richtungen. Kein Abschalten einer Regel für eine ganze Seite — ein neuer
-Befund daneben fiele sonst durch.
+**Accessibility: exceptions sit on the element.** Whatever deliberately does
+not fit (the budget bar is as narrow as its amount) carries
+`data-a11y-ausnahme="<rule>"`; the reason is in
+`tests/e2e/a11y-ausnahmen.json`; `tests/test_a11y_ausnahmen.py` holds both
+directions. No switching off a rule for a whole page — a new finding next to
+it would slip through.
 
-**Der Assistent ist der Sonderfall.** `einrichtungUeberspringen()` schaltet ihn
-über den Server ab, weil seine Fläche (`fixed inset-0`) jeden Klick abfängt:
-Der Abmelde-Knopf ist dahinter sichtbar UND unerreichbar. Wer den Assistenten
-selbst prüft, ruft den Helfer NICHT auf — und braucht je Test ein **frisches**
-Konto, denn ein eingerichtetes bekommt ihn nie wieder zu sehen.
+**The assistant is the special case.** `einrichtungUeberspringen()` switches it
+off via the server, because its surface (`fixed inset-0`) catches every click:
+the sign-out button is visible behind it AND unreachable. Whoever tests the
+assistant itself does NOT call the helper — and needs a **fresh** account per
+test, because an account that has been set up never sees it again.
 
+## Layout invariants instead of pixel comparison
 
-## Layout-Invarianten statt Pixelvergleich
+`14-layout.spec.ts` checks **one** promise, on every page: the page does not
+scroll sideways. On a phone that is the most common layout bug — a wide
+table, a long word without a break opportunity, one `min-w` too many — and on
+a desktop it never shows.
 
-`14-layout.spec.ts` prüft **eine** Zusage, und zwar auf jeder Seite: Die Seite
-scrollt nicht seitwärts. Auf dem Handy ist das der häufigste Layout-Fehler —
-eine breite Tabelle, ein langes Wort ohne Trennmöglichkeit, ein `min-w` zu
-viel —, und am Schreibtisch fällt er nie auf.
+**Why no pixel comparison.** It reports every intended change as an error and
+gets clicked away after the third time. What is design belongs in front of
+Tim's eyes (a picture before the merge, see
+[`docs/rules/checks-and-merging.md`](../../docs/rules/checks-and-merging.md));
+what is mechanics belongs in a test that only fires on a real break.
 
-**Warum kein Pixelvergleich.** Er meldet jede beabsichtigte Änderung als
-Fehler und wird nach dem dritten Mal weggeklickt. Was Gestaltung ist, gehört
-vor Tims Augen (Bild per `SendUserFile`, Gegenlesen abwarten); was Mechanik
-ist, gehört in einen Test, der nur bei echtem Bruch anschlägt.
+**An element MAY overflow** if it or an ancestor scrolls itself — that is
+exactly how wide tables should be built (`overflow-x: auto`). The test takes
+that into account; it only reports what pushes the WINDOW.
 
-**Ein Element DARF überstehen**, wenn es oder ein Vorfahr selbst scrollt —
-genau so gehören breite Tabellen gebaut (`overflow-x: auto`). Der Test
-berücksichtigt das; er meldet nur, was das FENSTER schiebt.
-
-**Ein bekannter Befund gehört als `test.fail()` hinein**, nicht in eine Liste,
-die niemand liest: Der Test meldet sich, sobald jemand ihn behebt, und dann
-fliegt die Markierung raus. So stand bis 10/2026 die Startseite drin (bei
-320 px 14 px zu breit); seit dem Review sind sie und fünf weitere Seiten in
-der Breite und werden bei 320 px ausdrücklich geprüft.
+**A known finding goes in as `test.fail()`**, not into a list nobody reads:
+the test reports as soon as someone fixes it, and then the marker comes out.
+That is how the start page sat in there until 10/2026 (14 px too wide at
+320 px); since the review it and five more pages fit the width and are
+explicitly checked at 320 px.
