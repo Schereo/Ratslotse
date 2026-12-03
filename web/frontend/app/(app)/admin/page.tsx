@@ -117,6 +117,7 @@ const FEATURE_LABELS: Record<string, string> = {
   deep_review: "Gründliche Recherche — Prüfung des Entwurfs (Messlauf)",
   deep_plan: "Gründliche Recherche — Bericht planen (Messlauf)",
   deep_block: "Gründliche Recherche — Baustein schreiben (Messlauf)",
+  deep_oneshot: "Gründliche Recherche — Bausteine in einem Aufruf (Messlauf)",
   deep_revision: "Gründliche Recherche — Überarbeitung (Messlauf)",
   entity_description: "Themen-Beschreibungen",
   entity_duplicates: "Entitäten-Dubletten",

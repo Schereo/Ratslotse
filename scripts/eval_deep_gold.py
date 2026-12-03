@@ -202,7 +202,14 @@ def _bewerten(case: dict, urteil: dict, punktregel: bool = False) -> dict:
     kern = [p["id"] for p in case["pflicht"] if p["gewicht"] >= 3]
     schwelle = 0.0 if (punktregel and case.get("punktfrage")) else 0.6
     bestanden = (abdeckung >= schwelle and all(k in erfuellt for k in kern) and not verstoesse)
-    return {"abdeckung": round(abdeckung, 2), "erfuellt": erfuellt,
+    # Nur das Wichtige (Tim, 03.12.2026: es muss nicht alles drinstehen, was es
+    # gibt — die wichtigsten Informationen schon). Gewicht ≥ 2 und Kernfakten.
+    wichtig = [p for p in case["pflicht"] if p["gewicht"] >= 2]
+    wichtig_anteil = (sum(p["gewicht"] for p in wichtig if p["id"] in erfuellt)
+                      / sum(p["gewicht"] for p in wichtig)) if wichtig else abdeckung
+    kern_anteil = (sum(1 for k in kern if k in erfuellt) / len(kern)) if kern else 1.0
+    return {"abdeckung": round(abdeckung, 2), "wichtig": round(wichtig_anteil, 2),
+            "kern": round(kern_anteil, 2), "erfuellt": erfuellt,
             "verfehlt": [p["id"] for p in case["pflicht"] if p["id"] not in erfuellt],
             "verstoesse": verstoesse, "bestanden": bestanden}
 
@@ -320,7 +327,9 @@ def lauf(db: Path, label: str, premium: bool, nur: str | None, agent: bool = Fal
                 #   lang              der Bericht darf 600–1.200 Wörter lang sein
                 #   pruefung          Entwurf prüfen (Berichts-Modell), einmal überarbeiten
                 #   pruefung:<modell> dasselbe mit einem anderen Prüf-Modell
-                #   planer            der Bericht aus Bausteinen (council/report_plan.py)
+                #   planer[:m[:a]]    der Bericht aus Bausteinen (council/report_plan.py),
+                #                     wahlweise mit Modell m und Denkaufwand a
+                #   einzug[:m[:a]]    dasselbe in EINEM Aufruf (planen und schreiben)
                 for v in [x.strip() for x in varianten.split(",") if x.strip()]:
                     block = str((m.get("notes") or {}).get("block") or "")
                     t0 = time.perf_counter()
@@ -338,27 +347,38 @@ def lauf(db: Path, label: str, premium: bool, nur: str | None, agent: bool = Fal
                                                                     model=job.model))
                                 if (pruefung["fehlt"] or pruefung["falsch"]) else bericht)
                         extra_info = {"pruefung": pruefung}
-                    elif v == "planer":
+                    elif v.split(":")[0] in ("planer", "einzug"):
                         # Der Bericht aus Bausteinen (council/report_plan.py) aus
                         # demselben Material — misst nur das Schreiben.
+                        # Form: name[:modell[:denkaufwand]], z. B. einzug::none.
                         from council import report_plan
+                        name, modell, aufwand = (v.split(":") + ["", ""])[:3]
                         res = report_plan.write(job.suchfrage, m["candidates"], notizen=block,
-                                                model=job.model, **_unterlagen(m))
+                                                model=modell or job.model, effort=aufwand or None,
+                                                oneshot=name == "einzug", **_unterlagen(m))
                         text = res.markdown if res else bericht
                         extra_info = ({"plan": res.plan, "bausteine": res.blocks,
                                        "belege_geplant": res.planned, "belege_zitiert": res.cited,
                                        "fehler": res.errors} if res else {"plan": None})
                     else:
                         raise SystemExit(f"Unbekannte Variante: {v}")
-                    w = _bewerten(case, _judge(case, text))
-                    weitere[v] = {"wertung": w, "bericht": text, "woerter": len(text.split()),
+                    urteil_v = _judge(case, text)
+                    w = _bewerten(case, urteil_v)
+                    weitere[v] = {"wertung": w, "urteil": urteil_v, "bericht": text,
+                                  "woerter": len(text.split()),
                                   "dauer_s": round(time.perf_counter() - t0, 1), **extra_info}
-                    print(f"{case['id']} [{v}]: Abdeckung {w['abdeckung']:.0%}, verfehlt {w['verfehlt']}, "
+                    print(f"{case['id']} [{v}]: Abdeckung {w['abdeckung']:.0%} (Wichtiges {w['wichtig']:.0%}, "
+                          f"Kern {w['kern']:.0%}), verfehlt {w['verfehlt']}, "
                           f"Verstöße {w['verstoesse']} → {'BESTANDEN' if w['bestanden'] else 'NICHT bestanden'} "
                           f"({weitere[v]['woerter']} Wörter, +{weitere[v]['dauer_s']} s)", flush=True)
+            zeiten = {e.get("phase") or e.get("type"): e.get("elapsed") for e in job.events
+                      if e.get("type") in ("phase", "done")}
+            bericht_s = (round(zeiten["done"] - zeiten["schreiben"], 1)
+                         if zeiten.get("done") is not None and zeiten.get("schreiben") is not None
+                         else None)
             ergebnisse.append({
                 "id": case["id"], "question": case["question"], "model": job.model,
-                "dauer_s": dauer, "wertung": wertung, "material": material,
+                "dauer_s": dauer, "bericht_s": bericht_s, "wertung": wertung, "material": material,
                 "material_vorher": material_vorher,
                 "wertung_vorher": wertung_vorher, "urteil_vorher": urteil_vorher,
                 "bericht_vorher": bericht_vorher,
@@ -439,14 +459,24 @@ def lauf(db: Path, label: str, premium: bool, nur: str | None, agent: bool = Fal
     je_variante: dict[str, dict] = {}
     for v in namen:
         mit = [e for e in ergebnisse if v in e["varianten"]]
+        mittel = lambda xs: round(sum(xs) / len(xs), 4)  # noqa: E731
         je_variante[v] = {
-            "coverage": round(sum(e["varianten"][v]["wertung"]["abdeckung"] for e in mit) / len(mit), 4),
-            "base": round(sum(e["wertung"]["abdeckung"] for e in mit) / len(mit), 4),
+            "coverage": mittel([e["varianten"][v]["wertung"]["abdeckung"] for e in mit]),
+            "base": mittel([e["wertung"]["abdeckung"] for e in mit]),
+            "important": mittel([e["varianten"][v]["wertung"].get("wichtig", 0) for e in mit]),
+            "important_base": mittel([e["wertung"].get("wichtig", 0) for e in mit]),
             "passed": sum(1 for e in mit if e["varianten"][v]["wertung"]["bestanden"]),
-            "violations": sum(len(e["varianten"][v]["wertung"]["verstoesse"]) for e in mit)}
+            "violations": sum(len(e["varianten"][v]["wertung"]["verstoesse"]) for e in mit),
+            "words": mittel([e["varianten"][v]["woerter"] for e in mit]),
+            "seconds": mittel([e["varianten"][v]["dauer_s"] for e in mit])}
+        basis_s = [e["bericht_s"] for e in mit if e.get("bericht_s") is not None]
         print(f"VARIANTE {v} ({len(mit)} Fälle): Abdeckung {je_variante[v]['base']:.0%} → "
-              f"{je_variante[v]['coverage']:.0%}, bestanden {je_variante[v]['passed']}, "
-              f"Verstöße {je_variante[v]['violations']}", flush=True)
+              f"{je_variante[v]['coverage']:.0%}, Wichtiges {je_variante[v]['important_base']:.0%} → "
+              f"{je_variante[v]['important']:.0%}, bestanden {je_variante[v]['passed']}, "
+              f"Verstöße {je_variante[v]['violations']}, Wörter "
+              f"{mittel([e['woerter'] for e in mit]):.0f} → {je_variante[v]['words']:.0f}, Zeit "
+              + (f"{mittel(basis_s):.0f}" if basis_s else "?") + f" → {je_variante[v]['seconds']:.0f} s",
+              flush=True)
     code = bm.code_state() or ({"commit": os.environ["GOLD_COMMIT"][:9], "from": "workflow"}
                                if os.environ.get("GOLD_COMMIT") else None)
     rec = bm.new_run(
@@ -468,6 +498,12 @@ def lauf(db: Path, label: str, premium: bool, nur: str | None, agent: bool = Fal
                  **({"coverage_with_findings": round(sum(e["wertung_befunde"]["abdeckung"] for e in drei)
                                                      / len(drei), 4)} if drei else {}),
                  **{f"coverage_{v.replace(':', '_').replace('/', '_')}": w["coverage"]
+                    for v, w in je_variante.items()},
+                 # Only the important facts (weight >= 2) — Tim, 03.12.2026.
+                 **({"important": round(sum(e["wertung"].get("wichtig", 0) for e in ergebnisse
+                                            if e.get("wertung")) / n, 4)}
+                    if n and not nur_material else {}),
+                 **{f"important_{v.replace(':', '_').replace('/', '_')}": w["important"]
                     for v, w in je_variante.items()},
                  "cases": n},
         models={"deep_decomposition": qa.EXPAND_MODEL,
@@ -508,7 +544,8 @@ def main() -> None:
                          "schreiben und richten (ab Werk gehen nur die offenen Punkte hinein)")
     ap.add_argument("--varianten", default="",
                     help="weitere Fassungen aus demselben Material, durch Komma: lang, pruefung, "
-                         "pruefung:<modell>, planer — je Fassung ein Richter-Aufruf mehr. Die Prüfrunde ist "
+                         "pruefung:<modell>, planer[:modell[:denkaufwand]], einzug[:modell[:denkaufwand]] — "
+                         "je Fassung ein Richter-Aufruf mehr. Die Prüfrunde ist "
                          "eine Messvariante, im Betrieb nicht verdrahtet")
     args = ap.parse_args()
     lauf(Path(args.db), args.label, args.premium, args.nur, agent=args.agent,

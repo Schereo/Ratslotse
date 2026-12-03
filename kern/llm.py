@@ -231,6 +231,7 @@ WEB_DENKAUFWAND: dict[tuple[str, str], str] = {
     # 03.12.2026 55–84 s statt rund 30 s für den Bericht in einem Zug.
     ("openai/gpt-6-luna", "deep_plan"): "low",
     ("openai/gpt-6-luna", "deep_block"): "low",
+    ("openai/gpt-6-luna", "deep_oneshot"): "low",
     ("openai/gpt-5.6-luna", "deep_agent"): "low",
     # Haiku ohne Denken: gleich gut und drei- bis viermal schneller als mit
     # (Prüfstand 08.10.2026) — für den Fall, dass es die Schleife stellt.
