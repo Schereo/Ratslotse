@@ -174,7 +174,9 @@ class Component:
 COMPONENTS: dict[str, Component] = {c.key: c for c in (
     Component("answer", "Die direkte Antwort auf die Frage in ein bis drei Sätzen.",
               '{"text": "1–3 Sätze, Kernantwort zuerst, mit Belegen"}', _md_text, titled=False, budget="höchstens 3 kurze Sätze"),
-    Component("verdict", "Ja/Nein-Frage: das Urteil vorneweg, mit einem Satz Begründung.",
+    Component("verdict", "Ja/Nein-Frage: das Urteil vorneweg, mit einem Satz Begründung. "
+              "`offen` nur, wenn eine Entscheidung noch aussteht; wurde nichts beschlossen, "
+              "heißt das Urteil `nein`.",
               '{"urteil": "ja" | "nein" | "teilweise" | "offen", "text": "ein Satz Begründung mit Beleg"}',
               _md_verdict, titled=False, budget="ein kurzer Satz"),
     Component("figures", "Ein bis vier Kennzahlen, die die Frage beantworten (Betrag, Hebesatz, "

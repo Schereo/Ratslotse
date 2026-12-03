@@ -6755,6 +6755,9 @@ def test_recherche_plus_schreibt_den_bericht_aus_bausteinen(client, monkeypatch)
     assert text.startswith("Der Neubau ist beschlossen [5].") and "## Verlauf" in text
     assert alt == []
     assert next(e for e in events if e["type"] == "done")["cited"] == [5]
+    # Die Bausteine als Daten — live und im gespeicherten Bericht.
+    assert next(e for e in events if e["type"] == "blocks")["form"] == "Stand mit Vorgeschichte"
+    assert client.get(f"/api/council/deep-research/{job}").json()["sources"]["bausteine"] == []
 
     # Ohne Bausteine: der alte Bericht, mit demselben Modell.
     ergebnis["res"] = None
