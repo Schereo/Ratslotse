@@ -38,6 +38,13 @@ def _punkt_nummer(n: str | None) -> list[str]:
 class SitzungenMixin(StoreBasis):
     """Die Sitzungs-Abfragen — nur zum Mitvererben."""
 
+    def archive_start(self) -> str | None:
+        """Date of the earliest session in the archive (``YYYY-MM-DD``), or
+        ``None`` on an empty database. Read from the data, not a constant: a
+        backfill of older years moves it without anyone touching this."""
+        row = self._conn.execute("SELECT MIN(session_date) FROM council_sessions").fetchone()
+        return row[0] if row and row[0] else None
+
     def meldewuerdige_beschluss_ids(self, ids, *, sitzung_seit: str,
                                     protokoll_seit: str) -> set[int]:
         """Welche dieser Beschlüsse eine Mail wert sind — Sitzung nicht zu alt,
