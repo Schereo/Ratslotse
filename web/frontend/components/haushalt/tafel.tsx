@@ -17,9 +17,15 @@
 //  1. **Jahresabhängige Sätze werden gerechnet.** Für 2020–2022 plante die
 //     Stadt einen Überschuss, ab 2023 ein Minus; ein fester Satz „71,1 Mio.
 //     fehlen" wäre beim Umschalten auf 2021 schlicht gelogen.
-//  2. **„plant" ist Pflicht.** `council_haushalt` trägt Planwerte, und die
-//     Ist-Jahre widersprechen ihnen regelmäßig (2023 geplant −9,8, tatsächlich
-//     +50,0). Für abgeschlossene Jahre steht der Satz deshalb im Präteritum.
+//  2. **„plant" ist Pflicht — bis der Jahresabschluss da ist.** `council_budget`
+//     trägt Planwerte, und die Ist-Jahre widersprechen ihnen regelmäßig (2023
+//     geplant −9,8, tatsächlich +50,0). Liegt der Abschluss vor (`ist`), steht
+//     seit 11/2026 SEINE Zahl in der Überschrift und in den drei Summen, der
+//     Plan klein darunter (Tim: „den tatsächlichen Haushalt in der Überschrift
+//     anzeigen"). „Geplant" bleibt dabei der beschlossene Plan, den auch der
+//     Gegenbalken zeigt — nicht die Plan-Spalte des Abschlusses: Die führt
+//     2020 den Nachtrag (−18,2 statt +6,3) und wiche damit von der Zahl ab,
+//     die eine Zeile tiefer steht.
 //  3. **Die Summe ist nicht das Budget.** 883,9 Mio. sind der
 //     Ergebnishaushalt; die Investitionen des Finanzhaushalts fehlen darin.
 //     Der Hinweis steht auf der Tafel neben der Zahl, nicht als Fußnote
@@ -30,7 +36,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Beleg } from "@/components/haushalt/source";
-import { HaushaltZeile, deMio, mio, summe } from "@/lib/haushalt";
+import { type Abschluss, HaushaltZeile, abschlussSatz, deMio, mio, summe } from "@/lib/haushalt";
 import { cn } from "@/lib/utils";
 import { useErklaerAnker } from "@/lib/erklaer-anker";
 
@@ -41,8 +47,10 @@ import { useErklaerAnker } from "@/lib/erklaer-anker";
  *  `signal` an die Schraffur-Lücke. Die Einheit hängt an JEDER Zahl statt
  *  einmal am Ende der Reihe: Umbrechen die drei, stünde sie sonst allein in
  *  einer vierten Zeile und gehörte sichtbar zu nichts mehr. */
-export function Summe({ label, value, ton, beleg }: {
+export function Summe({ label, value, ton, beleg, plan }: {
   label: string; value: number | null; ton?: "signal" | "ein"; beleg?: ReactNode;
+  /** Der geplante Wert, klein unter dem tatsächlichen (abgeschlossene Jahre). */
+  plan?: string;
 }) {
   return (
     <div className="min-w-0">
@@ -69,15 +77,23 @@ export function Summe({ label, value, ton, beleg }: {
           Mio.&nbsp;€
         </span>
       </p>
+      {plan && (
+        <p className="mt-1.5 whitespace-nowrap text-[11.5px] leading-none text-muted-foreground tabular-nums">
+          geplant {plan}
+        </p>
+      )}
     </div>
   );
 }
 
-export function Tafel({ zeilen, year, aktuell, aktion, children }: {
+export function Tafel({ zeilen, year, aktuell, ist = null, aktion, children }: {
   zeilen: HaushaltZeile[];
   year: number;
   /** Ist das das jüngste Haushaltsjahr? Steuert nur die Zeitform. */
   aktuell: boolean;
+  /** Was laut Jahresabschluss tatsächlich herauskam (`abschluss()` in
+   *  lib/haushalt.ts) — dann führt das Ist, der Plan steht daneben. */
+  ist?: Abschluss | null;
   /** Umschalter o. Ä., sitzt im Fuß der Tafel. */
   aktion?: ReactNode;
   /** Das Kern-Visual (Gegenbalken bzw. 100-Euro-Ansicht). */
@@ -96,13 +112,21 @@ export function Tafel({ zeilen, year, aktuell, aktion, children }: {
 
   const fehlt = balance != null && balance < 0 ? -balance : null;
   const ueber = balance != null && balance > 0 ? balance : null;
+  const abgeschlossen = ist != null && balance != null ? ist : null;
+  // Wechselt das Vorzeichen, trägt der Plan seins mit: „Plus 34,6, geplant −34,2".
+  const planSaldo = abgeschlossen && balance != null
+    ? (Math.sign(balance) !== Math.sign(abgeschlossen.result) && balance !== 0
+      ? (balance < 0 ? "−" : "+") : "") + deMio(Math.abs(balance))
+    : undefined;
 
   return (
     <div {...anker} className="hh-tafel rounded-2xl p-4 sm:p-6">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
         <div className="min-w-0">
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-primary sm:text-[10.5px]">
-            Stadthaushalt Oldenburg {year}
+            {abgeschlossen
+              ? <>Stadthaushalt {year} · Jahresabschluss</>
+              : <>Stadthaushalt Oldenburg {year}</>}
           </p>
           {/* 19ch war zu eng: Der Satz passt in zwei Zeilen, die Begrenzung erzwang
               aber eine dritte — und weil `hyphens: auto` auf allen Überschriften
@@ -111,18 +135,25 @@ export function Tafel({ zeilen, year, aktuell, aktion, children }: {
               `text-balance` verteilt die Zeilen gleichmäßig, statt die letzte
               mit einem Wort stehen zu lassen. */}
           <h1 className="mt-2.5 max-w-[30ch] text-balance font-display text-[23px] font-bold leading-[1.15] tracking-tight sm:text-[32px]">
-            {aktuell
+            {abgeschlossen
+              ? <>{year} gab Oldenburg {deMio(abgeschlossen.expenses)} Millionen&nbsp;Euro aus.</>
+              : aktuell
               ? <>Oldenburg plant Ausgaben von {deMio(ausMio)} Millionen&nbsp;Euro.</>
               : <>Für {year} plante Oldenburg Ausgaben von {deMio(ausMio)} Millionen&nbsp;Euro.</>}
           </h1>
-          {fehlt != null && (
+          {abgeschlossen && balance != null && (
+            <p className="mt-3 max-w-[52ch] text-[13.5px] leading-relaxed text-muted-foreground sm:text-[15px]">
+              {abschlussSatz(balance, abgeschlossen.result)}
+            </p>
+          )}
+          {!abgeschlossen && fehlt != null && (
             <p className="mt-3 max-w-[52ch] text-[13.5px] leading-relaxed text-muted-foreground sm:text-[15px]">
               Den geplanten Einnahmen fehlen {deMio(fehlt)} Millionen Euro, um diese
               Ausgaben vollständig zu decken. Im Haushaltsplan wird dieses Minus durch
               die Rücklage ausgeglichen.
             </p>
           )}
-          {ueber != null && (
+          {!abgeschlossen && ueber != null && (
             <p className="mt-3 max-w-[52ch] text-[13.5px] leading-relaxed text-muted-foreground sm:text-[15px]">
               {aktuell ? "Geplant sind" : "Geplant waren"} {deMio(ueber)} Millionen Euro mehr
               Einnahmen als Ausgaben. Was am Jahresende wirklich herauskam, steht
@@ -131,6 +162,15 @@ export function Tafel({ zeilen, year, aktuell, aktion, children }: {
           )}
         </div>
 
+        {abgeschlossen ? (
+          <div className="flex flex-none gap-6 sm:gap-7 sm:pt-1">
+            <Summe label="Einnahmen" value={abgeschlossen.revenues} plan={deMio(einMio)} />
+            <Summe label="Ausgaben" value={abgeschlossen.expenses} plan={deMio(ausMio)} />
+            <Summe label={abgeschlossen.result < 0 ? "Minus" : "Plus"}
+              value={Math.abs(abgeschlossen.result)}
+              ton={abgeschlossen.result < 0 ? "signal" : undefined} plan={planSaldo} />
+          </div>
+        ) : (
         <div className="flex flex-none gap-6 sm:gap-7 sm:pt-1">
           <Summe label="geplante Einnahmen" value={einMio} />
           <Summe label="geplante Ausgaben" value={ausMio} />
@@ -140,6 +180,7 @@ export function Tafel({ zeilen, year, aktuell, aktion, children }: {
               ? <Summe label="geplantes Plus" value={ueber} />
               : null}
         </div>
+        )}
       </div>
 
       {/* Steht bei der Zahl, nicht in einer Fußnote: Wer „883,9 Millionen"
@@ -147,7 +188,9 @@ export function Tafel({ zeilen, year, aktuell, aktion, children }: {
       <p className="mt-3.5 max-w-[86ch] text-[11.5px] leading-relaxed text-muted-foreground">
         Gezeigt wird der{" "}
         <strong className="font-semibold text-foreground/90">Ergebnishaushalt</strong>
-        <Beleg q="plan" />: die laufenden Erträge und Aufwendungen eines Jahres,
+        <Beleg q="plan" />
+        {abgeschlossen && <>, tatsächlich laut Jahresabschluss<Beleg q="jahresabschluss" /></>}
+        : die laufenden Erträge und Aufwendungen eines Jahres,
         einschließlich Abschreibungen. Investitionen wie Neubauten, Fahrzeuge oder
         Grundstücke stehen im Finanzhaushalt und damit{" "}
         <Link href="/haushalt/investitionen" className="text-primary hover:underline">
