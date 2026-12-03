@@ -320,6 +320,7 @@ def lauf(db: Path, label: str, premium: bool, nur: str | None, agent: bool = Fal
                 #   lang              der Bericht darf 600–1.200 Wörter lang sein
                 #   pruefung          Entwurf prüfen (Berichts-Modell), einmal überarbeiten
                 #   pruefung:<modell> dasselbe mit einem anderen Prüf-Modell
+                #   planer            der Bericht aus Bausteinen (council/report_plan.py)
                 for v in [x.strip() for x in varianten.split(",") if x.strip()]:
                     block = str((m.get("notes") or {}).get("block") or "")
                     t0 = time.perf_counter()
@@ -337,6 +338,16 @@ def lauf(db: Path, label: str, premium: bool, nur: str | None, agent: bool = Fal
                                                                     model=job.model))
                                 if (pruefung["fehlt"] or pruefung["falsch"]) else bericht)
                         extra_info = {"pruefung": pruefung}
+                    elif v == "planer":
+                        # Der Bericht aus Bausteinen (council/report_plan.py) aus
+                        # demselben Material — misst nur das Schreiben.
+                        from council import report_plan
+                        res = report_plan.write(job.suchfrage, m["candidates"], notizen=block,
+                                                model=job.model, **_unterlagen(m))
+                        text = res.markdown if res else bericht
+                        extra_info = ({"plan": res.plan, "bausteine": res.blocks,
+                                       "belege_geplant": res.planned, "belege_zitiert": res.cited,
+                                       "fehler": res.errors} if res else {"plan": None})
                     else:
                         raise SystemExit(f"Unbekannte Variante: {v}")
                     w = _bewerten(case, _judge(case, text))
@@ -497,7 +508,7 @@ def main() -> None:
                          "schreiben und richten (ab Werk gehen nur die offenen Punkte hinein)")
     ap.add_argument("--varianten", default="",
                     help="weitere Fassungen aus demselben Material, durch Komma: lang, pruefung, "
-                         "pruefung:<modell> — je Fassung ein Richter-Aufruf mehr. Die Prüfrunde ist "
+                         "pruefung:<modell>, planer — je Fassung ein Richter-Aufruf mehr. Die Prüfrunde ist "
                          "eine Messvariante, im Betrieb nicht verdrahtet")
     args = ap.parse_args()
     lauf(Path(args.db), args.label, args.premium, args.nur, agent=args.agent,

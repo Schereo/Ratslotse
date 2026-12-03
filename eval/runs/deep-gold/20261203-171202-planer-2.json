@@ -1,0 +1,47 @@
+{
+ "schema": 1,
+ "benchmark": "deep-gold",
+ "label": "planer-2",
+ "started_at": "2026-12-03T17:12:02",
+ "environment": "local",
+ "code": {
+  "commit": "60d3fe215",
+  "branch": "feat/recherche-planer",
+  "dirty": true
+ },
+ "models": {
+  "deep_decomposition": "openai/gpt-5.6-luna",
+  "deep_report": "openai/gpt-6-luna"
+ },
+ "judge": "anthropic/claude-opus-5.5",
+ "variant": null,
+ "flags": null,
+ "dataset": {
+  "path": "eval/cases_deep_gold.json",
+  "sha256": "7bc6a01b72ee",
+  "cases": 27,
+  "sample": 7
+ },
+ "data": null,
+ "metrics": {
+  "coverage": 0.5914,
+  "passed": 4,
+  "violations": 1,
+  "context_recall": 0.6,
+  "evidence_in_prompt": 42,
+  "evidence_total": 70,
+  "median_s": 52.6,
+  "coverage_planer": 0.5957,
+  "cases": 7
+ },
+ "cost_usd": 1.024,
+ "duration_s": 772,
+ "latency_ms": null,
+ "purpose": "Bericht aus Bausteinen, 2. Fassung (gründlich, alle Beschlüsse zuordnen, positions nur bei Haltungsfragen, Denkaufwand niedrig) gegen den Bericht in einem Zug.",
+ "conclusion": "Zweite Fassung (gründlich mit Vorgeschichte, jeden Beschluss zuordnen, Haltungen nur bei Haltungsfragen, Denkaufwand niedrig): Abdeckung 59 % → 60 %, bestanden 4 → 4, Verstöße 1 → 0 — gleich gut wie der Bericht in einem Zug, in anderer Form (Urteil, Kennzahl, Zeitleiste, Positionen). Berichte länger (502 → 771 Wörter), Debatte teils doppelt; 16–47 s für Planung und Bausteine.",
+ "comparable": false,
+ "note": "Teillauf: asuk-2026-02-12-beschluesse,behrens-baumschutz,stadion-fraktionen,boellerverbot-kein-beschluss,grundsteuer-hebesatz-aktuell,weser-ems-hallen-neubau-kosten,stadion-stand",
+ "raw": "eval/results/deep_gold/planer-2.json",
+ "raw_extra": null,
+ "source": "scripts/eval_deep_gold.py"
+}

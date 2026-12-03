@@ -226,6 +226,11 @@ WEB_DENKAUFWAND: dict[tuple[str, str], str] = {
     # fehlt und welches Werkzeug es holt — mehrere Aufrufe hintereinander, die
     # Vorgabe des Anbieters summierte sich zu Minuten.
     ("openai/gpt-6-luna", "deep_agent"): "low",
+    # Der Bericht aus Bausteinen (council/report_plan.py): Planer und Bausteine
+    # laufen hintereinander — mit der Vorgabe des Anbieters dauerte das am
+    # 03.12.2026 55–84 s statt rund 30 s für den Bericht in einem Zug.
+    ("openai/gpt-6-luna", "deep_plan"): "low",
+    ("openai/gpt-6-luna", "deep_block"): "low",
     ("openai/gpt-5.6-luna", "deep_agent"): "low",
     # Haiku ohne Denken: gleich gut und drei- bis viermal schneller als mit
     # (Prüfstand 08.10.2026) — für den Fall, dass es die Schleife stellt.

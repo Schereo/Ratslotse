@@ -1115,6 +1115,7 @@ Nur für Eval-Läufe und Werkzeuge von Hand; kein Dienst liest sie.
 | `COUNCIL_GOLD_JUDGE_MODEL` | Richter-Modell der Gold-Läufe (`scripts/eval_deep_gold.py`) | `anthropic/claude-opus-5.5` |
 | `GOLD_OHNE_RICHTER` | `true` lässt den Gold-Lauf von „Frag den Rat“ ohne Richter laufen | nicht gesetzt |
 | `COUNCIL_DEEP_REVIEW_MODEL` | Modell der Prüfrunde des Recherche-Berichts — bisher nur eine Messvariante (`scripts/eval_deep_gold.py --varianten pruefung`) | das Berichts-Modell |
+| `COUNCIL_DEEP_PLAN_MODEL` | Planung und Bausteine des Recherche-Berichts aus Bausteinen (`council/report_plan.py`, bisher nur Messvariante `--varianten planer`); leer = das Modell des Berichts | leer |
 | `GOLD_ZWECK` | Warum gemessen wird — steht im Lauf und im Admin-Panel unter *Benchmarks* (`ops-gold.yml`, Eingabe `zweck`) | nicht gesetzt |
 | `GOLD_COMMIT` | Code-Stand eines Gold-Laufs, wo kein `.git` liegt (Prod); setzt `ops-gold.yml` | nicht gesetzt |
 | `COUNCIL_QUALITY_JUDGE_MODEL` | Richter der Qualitäts-Suite (`eval/quality_qa.py`) | `google/gemini-3.5-flash` |
