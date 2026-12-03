@@ -117,6 +117,17 @@ FEATURES: dict[str, Feature] = {
                     "Verstoß mehr; dann ist das Nachfassen der Normalweg.",
         docs="frag-den-rat#nachfassen",
     ),
+    "recherche-bausteine": Feature(
+        key="recherche-bausteine",
+        description="Konten mit „Recherche Plus“ bekommen den Bericht der Gründlichen "
+                    "Recherche aus Bausteinen: GPT-6.2 Sol wählt in einem Aufruf die Form "
+                    "(Antwort, Urteil, Kennzahlen, Zeitleiste, Positionen …) und füllt sie "
+                    "(council/report_plan.py). Alle anderen behalten den Bericht in einem Zug.",
+        fertig_wenn="Die Bausteine haben im Web eigene Komponenten und die Gold-Fälle zeigen "
+                    "für Recherche Plus keine Verschlechterung gegenüber dem Bericht in einem Zug; "
+                    "dann ist der Bausteine-Bericht der Normalweg für Recherche Plus.",
+        docs="frag-den-rat#bericht-aus-bausteinen",
+    ),
     "akten-zeitleiste": Feature(
         key="akten-zeitleiste",
         description="„Frag den Rat“ bekommt den Vorgang als datierte Zeitleiste (Block "

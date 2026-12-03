@@ -176,6 +176,8 @@ PIPELINES: tuple[Pipeline, ...] = (
             Step("deep_agent", "Nachfassen (Werkzeug-Schleife)", ("deep_agent",),
                  "council.research_agent:MODEL"),
             Step("deep_report", "Bericht", ("deep_report",), "council.qa:DEEP_MODEL"),
+            Step("deep_oneshot", "Bericht aus Bausteinen (Recherche Plus)", ("deep_oneshot",),
+                 "council.qa:DEEP_PLUS_MODEL"),
         ),
     ),
     Pipeline(
@@ -344,7 +346,6 @@ OUTSIDE_PIPELINES: dict[str, str] = {
     # Messvariante eval_deep_gold.py --varianten planer.
     "deep_plan": "Planung des Recherche-Berichts aus Bausteinen — Messvariante, nicht im Betrieb",
     "deep_block": "Ein Baustein des Recherche-Berichts — Messvariante, nicht im Betrieb",
-    "deep_oneshot": "Recherche-Bericht aus Bausteinen in einem Aufruf — Messvariante, nicht im Betrieb",
     "deep_revision": "Überarbeitung nach der Prüfung — Messvariante, nicht im Betrieb",
 }
 

@@ -274,6 +274,62 @@ aus demselben Lauf zusätzlich den Bericht ohne das Nachgefasste. Zwei getrennte
 Läufe eignen sich dafür nicht, weil schon die Zerlegung die Suche um mehrere
 Belege schwanken lässt.
 
+### Bericht aus Bausteinen
+
+Schalter `recherche-bausteine`, nur für Konten mit `premium_models` (Rolle
+„Recherche Plus“; auf Prod tragen sie seit 03.12.2026 alle Ratsmitglieder
+zusätzlich). Statt eines Berichts in fester Form (Überblick, dann
+Beschlusslage · Kosten · Debatte · Wie es weitergeht) wählt ein Modell die
+Form nach der Frage und füllt sie in **einem** Aufruf
+(`council/report_plan.py::write_oneshot`, `_feature="deep_oneshot"`):
+
+| Baustein | wofür |
+|---|---|
+| `answer` / `verdict` | Kernantwort oder Ja/Nein-Urteil vorneweg |
+| `figures` | ein bis vier Kennzahlen mit Stand und Beleg |
+| `timeline` | ein Verlauf mit Datum |
+| `agenda` | eine Sitzung, Punkt für Punkt mit Ergebnis |
+| `positions` | wer wo steht, mit Haltung (nur wenn ausdrücklich belegt) |
+| `quotes` | wörtliche Aussagen |
+| `table` | Werte zum Vergleichen |
+| `section`, `next_steps`, `gap` | Fließtext, was ansteht, was die Unterlagen nicht hergeben |
+
+Jeder Baustein ist Daten mit einer Markdown-Fassung. App, Mail und
+gespeichertes Gespräch zeigen die Markdown-Fassung. Ein neuer Baustein ist
+ein Eintrag in `COMPONENTS`, und das Modell kann ihn sofort wählen. Die
+gewählte Form steht als Schritt in der Karte („Form des Berichts wählen“ →
+„Stand mit Vorgeschichte“). Kommt kein Bericht zustande, schreibt der alte
+Weg mit demselben Modell. Alle anderen Konten behalten den Bericht in einem
+Zug mit GPT-6 Luna.
+
+Neben dem Einzelaufruf gibt es den Weg „Planer plus Bausteine“: Ein Planer
+wählt die Bausteine, danach wird jeder Baustein für sich geschrieben
+(`deep_plan`, `deep_block`). Er ist nur Messvariante.
+
+#### Die Messungen
+
+Alle Läufe stehen im Benchmark-Bereich unter `deep-gold`, die Rohdaten in
+`eval/results/deep_gold/<label>.json`. Gemessen wird gepaart, also beide
+Fassungen aus demselben Material, mit dem Opus-Richter. „Wichtiges“ zählt nur
+die Pflichtfakten mit Gewicht 2 und 3, „Kern“ nur die mit Gewicht 3.
+
+| Lauf (03.12.2026) | Frage | Ergebnis |
+|---|---|---|
+| `planer-1`, `planer-2` | Planer plus Bausteine, 7 Fragen | erste Fassung 56 → 52 %, zweite 59 → 60 % — gleich gut, aber 502 → 771 Wörter |
+| `planer-3` | kurze Sätze, Einzelaufruf mit Luna oder Haiku | Planer 57 → 55 %, Wichtiges 66 → 65 %, Kern 79 → 86 %, 505 → 314 Wörter; Einzelaufruf mit Luna oder Haiku zu knapp (Wichtiges 54–61 %) |
+| `modelle-kombi` | größere Modelle, 7 Fragen | **6.2 Sol im Einzelaufruf: 47 → 58 %, Wichtiges 54 → 65 %, Kern 71 → 86 %, 491 → 248 Wörter, 32 → 21 s, 9,2 ct je Bericht**; 6.2 Sol plant + Luna schreibt: 63 %, 507 Wörter, 35 s, ~11 ct; Terra im Einzelaufruf: 50 %, 17 s, 4,5 ct |
+| `modelle-scan`, `modelle-scan-sonnet` | alle Modelle mit EU-Anbieter und ZDR, 2 Fragen | 6.2 Sol, 6.1 Sol und Sonnet 5.5 je 83 % (Wichtiges 100 %); Terra 77 %; Mistral Large 2512 67 %; Luna 64 %; Haiku 5.5 63 %; Mistral Medium 3.5 48 % |
+
+Für den Modellvergleich infrage kommen nur Modelle mit EU-Anbieter und ZDR
+(`kern/llm.py::EU_ZUERST`, Probe 03.12.2026). Das sind GPT-6.x Luna, Terra und
+Sol über Azure EU, Claude Haiku und Sonnet über Bedrock EU sowie Mistral
+Medium und Large über Mistral EU. Gemini 3.5 bis 3.8 und 3.1 Pro haben keinen
+solchen Anbieter. GPT-6.2 Sol und Sonnet 5.5 lehnen „ohne Denken“ ab.
+
+Messen lassen sich weitere Fassungen mit `scripts/eval_deep_gold.py
+--varianten einzug:<modell>:<denkaufwand>` oder
+`planer:<modell>:<denkaufwand>:<bausteinmodell>`.
+
 ## Auf der Seite eines Beschlusses oder Punkts
 
 Schalter `beschluss-chat` (Beschluss-Seite) und `punkt-seite`
@@ -302,7 +358,7 @@ einfachen Worten?“ bleibt.
 | Frage-Analyse, Suchbegriffe, Zerlegen | `COUNCIL_QA_EXPAND_MODEL` | `openai/gpt-5.6-luna` |
 | Antwort | `COUNCIL_QA_MODEL` | `openai/gpt-6-luna` |
 | Bericht der ausführlichen Recherche | `COUNCIL_DEEP_MODEL` | wie die Antwort |
-| derselbe Bericht mit `premium_models` | `COUNCIL_DEEP_PLUS_MODEL` | `openai/gpt-6-sol` |
+| derselbe Bericht mit `premium_models` (mit Schalter `recherche-bausteine` aus Bausteinen) | `COUNCIL_DEEP_PLUS_MODEL` | `openai/gpt-6.2-sol` |
 | Embeddings (lokal) | `COUNCIL_EMBED_MODEL` | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` |
 | Reranker (lokal) | `COUNCIL_RERANK_MODEL` | `jinaai/jina-reranker-v2-base-multilingual` |
 

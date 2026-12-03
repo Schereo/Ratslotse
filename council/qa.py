@@ -54,7 +54,12 @@ DEEP_MODEL = os.environ.get("COUNCIL_DEEP_MODEL") or MODEL
 # Behandlung wie Luna: `deep_report` steht in `llm.ZDR_VERZICHT`, und Sol hat
 # wie Luna einen Azure-EU-Endpunkt, der auch ZDR annimmt (Probe 23.09.2026).
 # Leer gesetzt = das Recht wirkt nicht, alle bekommen `DEEP_MODEL`.
-DEEP_PLUS_MODEL = os.environ.get("COUNCIL_DEEP_PLUS_MODEL", "openai/gpt-6-sol").strip() or DEEP_MODEL
+# Since 03.12.2026 GPT-6.2 Sol (Tim): with the block report written in one
+# call it beat the Luna report on 7 gold questions — 47 -> 58 % coverage, core
+# facts 71 -> 86 %, 491 -> 248 words, 32 -> 21 s — at 9.2 ct per report
+# (eval/runs/deep-gold/*-modelle-kombi.json). Azure EU with ZDR; thinking
+# cannot be switched off for this model, `low` is the setting.
+DEEP_PLUS_MODEL = os.environ.get("COUNCIL_DEEP_PLUS_MODEL", "openai/gpt-6.2-sol").strip() or DEEP_MODEL
 
 #: **Fristen der Modellaufrufe, auf die jemand wartet** (Review 05.10.2026).
 #: Sekunden ohne ein einziges Byte (httpx-Lesefrist) — dieselbe Bauform wie

@@ -126,6 +126,9 @@ class DeepJob:
     #: setzt es selbst. ``agent_model``: ``None`` = Vorgabe des Moduls.
     agent: bool = False
     agent_model: str | None = None
+    #: Report from blocks in one call (``council/report_plan.py``) — set on
+    #: submit for Recherche Plus with the switch ``recherche-bausteine``.
+    blocks: bool = False
     agent_done: bool = False
     #: Eigenständige Fassung der Frage — wird zu Beginn des Laufs aus Frage +
     #: Verlauf gebildet. Leer, solange (oder wenn) nichts aufzulösen war.
@@ -722,6 +725,37 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
         store.close()
 
 
+def _bausteine_schreiben(job: DeepJob, ratslotse_db: str, m: dict,
+                         candidates: list[dict]) -> tuple[str, bool]:
+    """The report from blocks (Recherche Plus, switch ``recherche-bausteine``).
+
+    One call picks the form and fills the blocks (``report_plan.write_oneshot``).
+    The chosen form appears as a step in the progress card, the text goes out
+    in the usual token frames — every client shows the Markdown version. An
+    empty string means: no report, the caller writes the old one.
+    """
+    from council import report_plan
+    _emit(job, {"type": "step", "text": "Form des Berichts wählen"})
+    try:
+        res = report_plan.write(job.suchfrage, candidates, model=job.model, oneshot=True,
+                                presse=m.get("press_releases"), debatten=m.get("debates"),
+                                geld=m.get("money"), planungen=m.get("planning_procedures"),
+                                anlagen=m.get("attachments"), stand=m.get("records_state"),
+                                notizen=(m.get("notes") or {}).get("block", ""))
+    except Exception:  # noqa: BLE001 — the old report takes over
+        _log.warning("deep %s: report from blocks failed", job.id, exc_info=True)
+        res = None
+    if res is None or job.stop.is_set():
+        _emit(job, {"type": "step", "detail": "wie gewohnt"})
+        return "", False
+    _emit(job, {"type": "step", "detail": res.plan.get("form") or "eigene Form"})
+    gezaehlt = _zaehlt_ab_jetzt(job, ratslotse_db, False)
+    text = res.markdown
+    for i in range(0, len(text), TOKEN_BUENDEL):
+        _emit(job, {"type": "token", "text": text[i:i + TOKEN_BUENDEL]})
+    return text, gezaehlt
+
+
 def _schreiben_und_abschliessen(job: DeepJob, ratslotse_db: str, council_db: str,
                                 teilbericht: bool) -> None:
     """Phase „Bericht schreiben" + Persistenz + Gesprächs-Anhang. Läuft am Ende
@@ -749,7 +783,9 @@ def _schreiben_und_abschliessen(job: DeepJob, ratslotse_db: str, council_db: str
         # Client weg, die Event-Liste bleibt für Replays konsistent.
         buf = ""
         gezaehlt = False
-        for versuch in range(3):
+        if job.blocks and not teilbericht:
+            buf, gezaehlt = _bausteine_schreiben(job, ratslotse_db, m, candidates)
+        for versuch in range(0 if buf else 3):
             if versuch > 0:
                 _emit(job, {"type": "replace", "text": vermerk})
             buf, gesendet = "", 0

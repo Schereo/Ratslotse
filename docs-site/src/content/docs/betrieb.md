@@ -949,7 +949,7 @@ Alle Variablen sind optional. Ohne Angabe gilt der Standardwert aus dem Code.
 | `COUNCIL_PAGE_QUESTIONS_MODEL` | Vorschlagsfragen auf Punkt- und Beschluss-Seite (`council/vorschlagsfragen.py`) | `openai/gpt-6-luna` |
 | `COUNCIL_PLAN_MODEL` | Pläne der Stadt: Stand je Maßnahme, Umsetzung oder Erwähnung (`council/plan_judge.py`) | `openai/gpt-6-luna` |
 | `COUNCIL_DEEP_MODEL` | Bericht der ausführlichen Recherche; leer heißt wie `COUNCIL_QA_MODEL` | leer |
-| `COUNCIL_DEEP_PLUS_MODEL` | derselbe Bericht für Konten mit dem Recht `premium_models` | `openai/gpt-6-sol` |
+| `COUNCIL_DEEP_PLUS_MODEL` | der Bericht für Konten mit dem Recht `premium_models` (mit Schalter `recherche-bausteine` aus Bausteinen in einem Aufruf) | `openai/gpt-6.2-sol` |
 | `COUNCIL_RESEARCH_AGENT_MODEL` | das Nachfassen der ausführlichen Recherche (`council/research_agent.py`, Schalter `recherche-agentisch`); braucht Werkzeugaufrufe und einen EU-Anbieter mit ZDR | `openai/gpt-6-luna` |
 | `COUNCIL_VIDEO_MODEL` | Abstimmungsergebnisse aus Sitzungs-Transkripten (`council/videos.py`) | `openai/gpt-5.6-luna` |
 | `COUNCIL_STT_MODEL` | Transkription der Audio-Stücke, wenn kein Streaming-Schlüssel gesetzt ist (`council/livestream.py`) | `google/gemini-3.1-flash-lite` |
@@ -1115,7 +1115,7 @@ Nur für Eval-Läufe und Werkzeuge von Hand; kein Dienst liest sie.
 | `COUNCIL_GOLD_JUDGE_MODEL` | Richter-Modell der Gold-Läufe (`scripts/eval_deep_gold.py`) | `anthropic/claude-opus-5.5` |
 | `GOLD_OHNE_RICHTER` | `true` lässt den Gold-Lauf von „Frag den Rat“ ohne Richter laufen | nicht gesetzt |
 | `COUNCIL_DEEP_REVIEW_MODEL` | Modell der Prüfrunde des Recherche-Berichts — bisher nur eine Messvariante (`scripts/eval_deep_gold.py --varianten pruefung`) | das Berichts-Modell |
-| `COUNCIL_DEEP_PLAN_MODEL` | Planung und Bausteine des Recherche-Berichts aus Bausteinen (`council/report_plan.py`, bisher nur Messvariante `--varianten planer`); leer = das Modell des Berichts | leer |
+| `COUNCIL_DEEP_PLAN_MODEL` | Planung und Bausteine des Recherche-Berichts aus Bausteinen (`council/report_plan.py`): überschreibt das Modell der Bausteine, auch für Recherche Plus; leer = das Modell des Berichts | leer |
 | `GOLD_ZWECK` | Warum gemessen wird — steht im Lauf und im Admin-Panel unter *Benchmarks* (`ops-gold.yml`, Eingabe `zweck`) | nicht gesetzt |
 | `GOLD_COMMIT` | Code-Stand eines Gold-Laufs, wo kein `.git` liegt (Prod); setzt `ops-gold.yml` | nicht gesetzt |
 | `COUNCIL_QUALITY_JUDGE_MODEL` | Richter der Qualitäts-Suite (`eval/quality_qa.py`) | `google/gemini-3.5-flash` |
