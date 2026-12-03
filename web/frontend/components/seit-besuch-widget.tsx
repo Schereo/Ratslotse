@@ -10,6 +10,7 @@ import { sitzungHref } from "@/lib/routes";
 import { shortCommittee } from "@/lib/committees";
 import { Button, Skeleton, formatDate } from "@/components/ui";
 import { HeuteWidget, useWidgetDetail, type WidgetSize } from "@/components/heute-widget";
+import { cn } from "@/lib/utils";
 import styles from "./seit-besuch-widget.module.css";
 
 type Updates = ApiAntwort<"/today/updates">;
@@ -92,7 +93,7 @@ export function SeitBesuchWidget({ size }: { size?: WidgetSize }) {
           {data.first_visit ? "Zum Einstieg: die letzten sieben Tage." : `Seit ${formatDate(data.since)} – auch außerhalb deiner Themen.`}
         </p>
         <SeenContext.Provider value={{ markSeen: selection => markSeen.mutate(selection), busy }}>
-          {data.total > 0 ? <div className="mt-2 divide-y divide-border">
+          {data.total > 0 ? <div className="@container/rueckblick mt-2 divide-y divide-border">
             {order.map(kind => {
               const groups = data.groups.filter(group => group.kind === kind);
               return groups.length > 0 && <UpdateSection key={`${data.until}-${kind}`} kind={kind} groups={groups} window={data} userId={user!.id} />;
@@ -150,7 +151,11 @@ function UpdateSection({ kind, groups, window, userId }: { kind: Kind; groups: G
         </span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground ${styles.chevron} ${expanded ? styles.expanded : ""}`} aria-hidden />
       </button>
-      <SeenButton selection={{ kind }} label={`${labels[kind]}: alle als gesehen markieren`} />
+      {/* Only with room to spare: at very large text the big count, the chevron
+          and a 44 px button no longer fit next to the label (320 px, 200 %).
+          "Alles gesehen" and the rows below still cover it there. */}
+      <SeenButton selection={{ kind }} label={`${labels[kind]}: alle als gesehen markieren`}
+        className="hidden @[15rem]/rueckblick:flex" />
     </div>
     {!expanded && detail === "expanded" && <div className="grid grid-cols-2 gap-x-6 pb-2">
       {groups.slice(0, 2).map(group => <UpdateLink key={group.committee} item={group.latest} />)}
@@ -234,12 +239,12 @@ function GroupEntries({ group, window, userId }: { group: Group; window: Updates
 /** Takes entries out of the review. A ringed check, so it never reads as one
  *  more chevron next to the row's own arrow (Tim, 03.12.2026). No menu, no
  *  confirmation: "Wieder einblenden" in the footer brings everything back. */
-function SeenButton({ selection, label }: { selection: Selection; label: string }) {
+function SeenButton({ selection, label, className }: { selection: Selection; label: string; className?: string }) {
   const seen = useContext(SeenContext);
   if (!seen) return null;
   return <button type="button" onClick={() => seen.markSeen(selection)} disabled={seen.busy}
     aria-label={label} title="Als gesehen markieren"
-    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-primary/[0.06] hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60">
+    className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-primary/[0.06] hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60", className)}>
     <CircleCheck className="h-5 w-5" strokeWidth={1.75} aria-hidden />
   </button>;
 }
