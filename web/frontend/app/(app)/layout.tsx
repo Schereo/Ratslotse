@@ -29,7 +29,8 @@ import { Button, Card, ErrorState, Input, Label, PasswordInput, Spinner, toast }
 import { CodeEingabe } from "@/components/code-eingabe";
 import { SETUP_QUERY_KEY, holeSetupStand } from "@/lib/onboarding-setup";
 import { KONTAKT_EMAIL, KONTAKT_MAILTO } from "@/lib/kontakt";
-import { framesItself, istOeffentlich, mitRuecksprung } from "@/lib/public-routes";
+import { istOeffentlich, mitRuecksprung } from "@/lib/public-routes";
+import { framesItself } from "@/lib/self-framed";
 import { useZugangAusAdresseRaeumen, zugangAus } from "@/lib/zugangslink";
 import { abmeldenAbholen, abmeldenMerken } from "@/lib/abmelden";
 import { breiteFuer, huellenKlasse } from "@/lib/vollbreit";

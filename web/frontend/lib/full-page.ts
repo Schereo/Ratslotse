@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "./landing-redirect";
-import { SELF_FRAMED_PATHS } from "./public-routes";
+import { SELF_FRAMED_PATHS } from "./self-framed";
 
 /**
  * A complete document for whoever loads a public council page without an

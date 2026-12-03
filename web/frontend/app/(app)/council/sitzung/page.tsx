@@ -24,21 +24,22 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return vorschauMetadata("sitzung", nr ? String(nr) : undefined, nr ? sitzungHref(nr) : "");
 }
 
-/** Tagesordnung und Ergebnisse kommen fertig vom Server
- *  (components/page-frame.tsx); die Ansicht ist dieselbe wie im Browser. */
+/** Für Gäste kommen Tagesordnung und Ergebnisse fertig vom Server, in
+ *  derselben Ansicht wie im Browser (components/page-frame.tsx); mit
+ *  Sitzungs-Cookie bleibt alles wie bisher (s. council/decision/page.tsx). */
 export default async function Page({ searchParams }: Props) {
   const nr = sessionNr((await searchParams).ksinr);
   if (!nr) notFound();
-  const [anonymous, session, config] = await Promise.all([isAnonymous(), loadSession(nr), loadAppConfig()]);
+  if (!(await isAnonymous())) return <PageFrame anonymous={false}><View /></PageFrame>;
+  const [session, config] = await Promise.all([loadSession(nr), loadAppConfig()]);
   if (session === null) notFound();
-  const initial = anonymous && session
-    ? { path: `/council/session/${nr}`, data: withoutAttendeeNames(session) as unknown as SessionDetail }
-    : null;
   return (
-    <PageFrame anonymous={anonymous}>
+    <PageFrame anonymous>
       {session && <JsonLd data={sessionJsonLd({ ...session, ksinr: nr })} />}
       <WithAppConfig config={config}>
-        <View initial={initial} />
+        <View initial={session
+          ? { path: `/council/session/${nr}`, data: withoutAttendeeNames(session) as unknown as SessionDetail }
+          : null} />
       </WithAppConfig>
     </PageFrame>
   );

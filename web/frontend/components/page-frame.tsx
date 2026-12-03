@@ -1,13 +1,14 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import { PageIn } from "@/components/page-in";
 import { PublicShell } from "@/components/public-shell";
 import { ShellSkeleton } from "@/components/shell-skeleton";
 import { DetailSkeleton } from "@/components/ui";
 
 /**
  * The frame of a page that renders its content on the server
- * (`SELF_FRAMED_PATHS` in lib/public-routes.ts).
+ * (`SELF_FRAMED_PATHS` in lib/self-framed.ts).
  *
  * **Why the page frames itself.** Which frame is right — the app shell or the
  * guest shell (`PublicShell`) — depends on who is there, and the app layout
@@ -36,7 +37,10 @@ export const ShellPhaseContext = createContext<ShellPhase>("app");
 export function PageFrame({ anonymous, children }: { anonymous: boolean; children: React.ReactNode }) {
   const phase = useContext(ShellPhaseContext);
   if (phase === "app") return <>{children}</>;
-  if (phase === "guest" || anonymous) return <PublicShell>{children}</PublicShell>;
+  // The page fade-in sits INSIDE the guest shell, as it did when the layout
+  // drew the shell: the template above steps aside for these pages
+  // (app/(app)/template.tsx), otherwise the header would blink on every click.
+  if (phase === "guest" || anonymous) return <PublicShell><PageIn>{children}</PageIn></PublicShell>;
   return <ShellSkeleton />;
 }
 
@@ -48,5 +52,5 @@ export function PageFrameLoading({ children = <DetailSkeleton /> }: { children?:
   const phase = useContext(ShellPhaseContext);
   if (phase === "loading") return <ShellSkeleton />;
   const skeleton = <div>{children}</div>;
-  return phase === "guest" ? <PublicShell>{skeleton}</PublicShell> : skeleton;
+  return phase === "guest" ? <PublicShell><PageIn>{skeleton}</PageIn></PublicShell> : skeleton;
 }

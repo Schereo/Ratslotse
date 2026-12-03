@@ -22,23 +22,22 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return vorschauMetadata("thema", slug, slug ? themaHref(slug) : "");
 }
 
-/** Das Thema samt Beschlussliste kommt fertig vom Server
- *  (components/page-frame.tsx). */
+/** Für Gäste kommt das Thema samt Beschlussliste fertig vom Server
+ *  (components/page-frame.tsx); mit Sitzungs-Cookie bleibt alles wie bisher
+ *  (s. council/decision/page.tsx). */
 export default async function Page({ searchParams }: Props) {
   const slug = topicSlug((await searchParams).slug);
   if (!slug) notFound();
-  const [anonymous, topic, config] = await Promise.all([isAnonymous(), loadTopic(slug), loadAppConfig()]);
+  if (!(await isAnonymous())) return <PageFrame anonymous={false}><View /></PageFrame>;
+  const [topic, config] = await Promise.all([loadTopic(slug), loadAppConfig()]);
   if (topic === null) notFound();
-  // Die Ansicht fragt `/council/entity/${slug}` mit dem Slug, wie er in der
-  // Adresse steht — derselbe Schlüssel hier.
-  const initial = anonymous && topic
-    ? { path: `/council/entity/${slug}`, data: topic as unknown as EntityDetail }
-    : null;
   return (
-    <PageFrame anonymous={anonymous}>
+    <PageFrame anonymous>
       {topic && <JsonLd data={topicJsonLd(topic)} />}
       <WithAppConfig config={config}>
-        <View initial={initial} />
+        {/* Die Ansicht fragt `/council/entity/${slug}` mit dem Slug, wie er in
+            der Adresse steht — derselbe Schlüssel hier. */}
+        <View initial={topic ? { path: `/council/entity/${slug}`, data: topic as unknown as EntityDetail } : null} />
       </WithAppConfig>
     </PageFrame>
   );

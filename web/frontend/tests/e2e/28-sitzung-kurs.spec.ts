@@ -13,11 +13,13 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fetchInBrowser } from "./helpers";
 
 const VORHER = JSON.parse(readFileSync(join(__dirname, "fixtures", "sitzung-kurs-4654.json"), "utf-8"));
 const NACHHER = JSON.parse(readFileSync(join(__dirname, "fixtures", "sitzung-kurs-4653.json"), "utf-8"));
 
 async function stubs(page: Page, detail: unknown, ksinr: number, features = ["sitzung-kurs"]) {
+  await fetchInBrowser(page);
   await page.route("**/api/app-config", (route) => route.fulfill({ json: { min_build: 0, features } }));
   await page.route(`**/api/council/session/${ksinr}`, (route) => route.fulfill({ json: detail }));
 }

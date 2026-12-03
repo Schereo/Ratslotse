@@ -28,24 +28,25 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     key ? punktHref(key.ksinr, key.nr) : "");
 }
 
-/** Der Punkt kommt fertig vom Server (components/page-frame.tsx). Ob die
- *  Seite ihn zeigt oder auf die Sitzung verweist, entscheidet weiter der
- *  Schalter `punkt-seite` — auf dem Server wie im Browser, weil die Schalter
- *  mitkommen (`WithAppConfig`). */
+/** Für Gäste kommt der Punkt fertig vom Server (components/page-frame.tsx);
+ *  mit Sitzungs-Cookie bleibt alles wie bisher (s. council/decision/page.tsx).
+ *  Ob die Seite den Punkt zeigt oder auf die Sitzung verweist, entscheidet
+ *  weiter der Schalter `punkt-seite` — auf dem Server wie im Browser, weil die
+ *  Schalter mitkommen (`WithAppConfig`). */
 export default async function Page({ searchParams }: Props) {
   const key = await itemKey(searchParams);
   if (!key) notFound();
-  const [anonymous, item, config] = await Promise.all([isAnonymous(), loadItem(key.ksinr, key.nr), loadAppConfig()]);
+  if (!(await isAnonymous())) return <PageFrame anonymous={false}><View /></PageFrame>;
+  const [item, config] = await Promise.all([loadItem(key.ksinr, key.nr), loadAppConfig()]);
   if (item === null) notFound();
-  const initial = anonymous && item
-    ? { path: `/council/session/${key.ksinr}/item?nr=${encodeURIComponent(key.nr)}`, data: item as unknown as Punkt }
-    : null;
   const on = Boolean(config?.features?.includes("punkt-seite"));
   return (
-    <PageFrame anonymous={anonymous}>
+    <PageFrame anonymous>
       {item && on && <JsonLd data={itemJsonLd(item, item.course_item?.short_title || item.item.title)} />}
       <WithAppConfig config={config}>
-        <View initial={initial} />
+        <View initial={item
+          ? { path: `/council/session/${key.ksinr}/item?nr=${encodeURIComponent(key.nr)}`, data: item as unknown as Punkt }
+          : null} />
       </WithAppConfig>
     </PageFrame>
   );

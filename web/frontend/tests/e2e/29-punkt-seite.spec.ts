@@ -10,11 +10,13 @@ import { test, expect, type Page } from "@playwright/test";
 import { zustandsDatei } from "./konten";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fetchInBrowser } from "./helpers";
 
 const PUNKT = JSON.parse(readFileSync(join(__dirname, "fixtures", "punkt-4654-11-1.json"), "utf-8"));
 const SITZUNG = JSON.parse(readFileSync(join(__dirname, "fixtures", "sitzung-kurs-4654.json"), "utf-8"));
 
 async function stubs(page: Page, features = ["sitzung-kurs", "punkt-seite"]) {
+  await fetchInBrowser(page);
   await page.route("**/api/app-config", (route) => route.fulfill({ json: { min_build: 0, features } }));
   await page.route("**/api/council/session/4654/item**", (route) => route.fulfill({ json: PUNKT }));
   await page.route("**/api/council/session/4654", (route) => route.fulfill({ json: SITZUNG }));

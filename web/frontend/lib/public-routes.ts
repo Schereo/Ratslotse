@@ -36,33 +36,13 @@ export const OEFFENTLICHE_PFADE = [
   // Anmeldung und mit `?weiter=` zurück zur Karte.
 ] as const;
 
-/** Public pages that render their content on the server and draw their own
- *  frame while the sign-in is checked (components/page-frame.tsx). Each of
- *  them wraps its view in `PageFrame` and its loading.tsx in
- *  `PageFrameLoading` — a path here without both would show no frame at all. */
-export const SELF_FRAMED_PATHS = [
-  "/council/decision",
-  "/council/sitzung",
-  "/council/punkt",
-  "/council/thema",
-] as const;
-
-function ohneSchlussStrich(pfad: string): string {
-  // Mit und ohne Schluss-Schrägstrich — beide Schreibweisen müssen treffen
-  // (s. `pfad` in lib/utils.ts).
-  return pfad.length > 1 && pfad.endsWith("/") ? pfad.slice(0, -1) : pfad;
-}
-
 /** Ist dieser Pfad ohne Konto lesbar? */
 export function istOeffentlich(pfad: string | null | undefined): boolean {
   if (!pfad) return false;
-  return (OEFFENTLICHE_PFADE as readonly string[]).includes(ohneSchlussStrich(pfad));
-}
-
-/** Does this page frame itself (see {@link SELF_FRAMED_PATHS})? */
-export function framesItself(pfad: string | null | undefined): boolean {
-  if (!pfad) return false;
-  return (SELF_FRAMED_PATHS as readonly string[]).includes(ohneSchlussStrich(pfad));
+  // Mit und ohne Schluss-Schrägstrich — beide Schreibweisen müssen treffen
+  // (s. `pfad` in lib/utils.ts).
+  const p = pfad.length > 1 && pfad.endsWith("/") ? pfad.slice(0, -1) : pfad;
+  return (OEFFENTLICHE_PFADE as readonly string[]).includes(p);
 }
 
 /** Ein Rücksprungziel, dem man folgen darf.

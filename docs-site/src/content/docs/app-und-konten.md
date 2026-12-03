@@ -290,12 +290,12 @@ ineinander:
   zehn Minuten, Sitzung und Punkt eine Minute). Ein Crawler, der alle
   Beschlüsse abläuft, kostet je Beschluss eine Backend-Abfrage pro Fenster.
   Gäste bekommen die Antwort als Startwert (`useFetch(…, { initial })`), der
-  Browser fragt nicht nach; Angemeldete holen weiter selbst, weil nur ihre
-  Antwort `follow` trägt. Die Namen in Anwesenheitslisten werden vorher
+  Browser fragt nicht nach. Die Namen in Anwesenheitslisten werden vorher
   geleert — die Seiten zeigen nur Zahlen je Fraktion, die Antwort reist aber
   im HTML mit. Die Schalter (`/api/app-config`) kommen mit, damit der Server
   dasselbe rendert wie der Browser. Ein unbekannter Datensatz ist ein echter
-  404.
+  404. Mit Sitzungs-Cookie bleibt alles wie vorher: kein Abruf auf dem
+  Server, der Browser holt selbst — nur seine Antwort trägt `follow`.
 - **Die Seite rahmt sich selbst**, solange niemand angemeldet ist
   (`components/page-frame.tsx`). Das App-Layout erfährt erst im Browser, wer
   da ist; das Sitzungs-Cookie im Layout zu lesen hätte jede Seite der App

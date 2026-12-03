@@ -1,4 +1,4 @@
-import { Page, expect } from "@playwright/test";
+import { Page, expect, test } from "@playwright/test";
 
 const ADMIN_EMAIL = "admin@test.de";
 const ADMIN_PASSWORD = "password123";
@@ -48,6 +48,18 @@ export async function loginAdmin(page: Page) {
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
   await page.waitForURL(/\/(link|dashboard)/, { timeout: 15_000 });
   await einrichtungUeberspringen(page);
+}
+
+/** Stubs (`page.route`) only reach the browser. Decision, session, item and
+ *  topic render for guests on the SERVER (components/page-frame.tsx), which
+ *  asks the real backend — empty in CI, so the stubbed record is a 404 there.
+ *  With a session cookie the page fetches in the browser as before and the
+ *  stubs apply. The cookie is not valid: `/auth/me` answers 401 and the page
+ *  is read as a guest all the same. A real session stays untouched. */
+export async function fetchInBrowser(page: Page) {
+  const base = String(test.info().project.use.baseURL);
+  if ((await page.context().cookies(base)).some((c) => c.name === "access_token")) return;
+  await page.context().addCookies([{ name: "access_token", value: "e2e-stub", url: base }]);
 }
 
 /** Wait for toast message to appear. */

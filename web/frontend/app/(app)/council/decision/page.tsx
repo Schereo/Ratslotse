@@ -20,31 +20,27 @@ function decisionId(raw: string | string[] | undefined): string | undefined {
  *  Link-Vorschau. */
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const nr = decisionId((await searchParams).id);
-  const [meta] = await Promise.all([
-    vorschauMetadata("decision", nr, nr ? decisionHref(nr) : ""),
-    nr && loadDecision(nr), isAnonymous(), loadAppConfig(),
-  ]);
-  return meta;
+  return vorschauMetadata("decision", nr, nr ? decisionHref(nr) : "");
 }
 
-/** Der Beschluss kommt fertig vom Server (Suchmaschinen, KI-Suchen, Gäste
- *  ohne JavaScript-Wartezeit); die Ansicht ist dieselbe wie im Browser
- *  (components/page-frame.tsx). */
+/** Für Gäste (Suchmaschinen, KI-Suchen, geteilte Links) kommt der Beschluss
+ *  fertig vom Server, in derselben Ansicht wie im Browser
+ *  (components/page-frame.tsx). Wer ein Sitzungs-Cookie hat, bekommt die Seite
+ *  wie bisher: Der Browser holt den Beschluss selbst, samt dem Persönlichen
+ *  (`follow`), das in der Antwort für Gäste fehlt. */
 export default async function Page({ searchParams }: Props) {
   const nr = decisionId((await searchParams).id);
   if (!nr) notFound();
-  const [anonymous, detail, config] = await Promise.all([isAnonymous(), loadDecision(nr), loadAppConfig()]);
+  if (!(await isAnonymous())) return <PageFrame anonymous={false}><View /></PageFrame>;
+  const [detail, config] = await Promise.all([loadDecision(nr), loadAppConfig()]);
   if (detail === null) notFound();
-  // Only guests get the server's answer as their starting point: for a signed-in
-  // reader it lacks the personal part (`follow`), the browser fetches as before.
-  const initial = anonymous && detail
-    ? { path: `/council/decision/${nr}`, data: withoutAttendeeNames(detail) as unknown as DecisionDetail }
-    : null;
   return (
-    <PageFrame anonymous={anonymous}>
+    <PageFrame anonymous>
       {detail && <JsonLd data={decisionJsonLd(detail)} />}
       <WithAppConfig config={config}>
-        <View initial={initial} />
+        <View initial={detail
+          ? { path: `/council/decision/${nr}`, data: withoutAttendeeNames(detail) as unknown as DecisionDetail }
+          : null} />
       </WithAppConfig>
     </PageFrame>
   );

@@ -16,6 +16,7 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { zustandsDatei } from "./konten";
+import { fetchInBrowser } from "./helpers";
 
 
 /** Die Seiten, die ein gewöhnliches Konto erreicht. */
@@ -296,6 +297,7 @@ for (const breite of [375, 320]) {
       ["bildungszentrum", "Bildungszentrum für Technik und Gestaltung", SCHULE_EINZELN, 1],
     ] as const) {
       test(`${slug} bleibt in der Breite`, async ({ page }) => {
+        await fetchInBrowser(page);
         await page.route(`**/api/council/entity/${slug}`, (route) =>
           route.fulfill({ json: thema(slug, name, school) }));
         await page.goto(`/council/thema?slug=${slug}`);
