@@ -1436,6 +1436,15 @@ behauptet nicht mehr, das Minus komme „aus der Rücklage“ — wie es gedeckt
 beschließt erst der Rat. Kassenzettel und Plan-Zeitreihe bleiben beim
 beschlossenen Plan.
 
+**Abgeschlossene Jahre zeigen auf der Tafel das Ist.** Liegt für das gewählte
+Jahr der Jahresabschluss vor, stehen in Überschrift und Summen seine Zahlen
+(Ergebnisrechnung, Posten 12, 20 und 21 — ordentlich, wie der Plan der Tafel),
+der beschlossene Plan klein darunter, und ein gerechneter Satz stellt das
+geplante neben das tatsächliche Ergebnis (`abschluss` und `abschlussSatz` in
+`lib/haushalt.ts`, unter Test). „Geplant“ ist dabei der Plan aus
+`council_budget`, den auch der Gegenbalken zeigt, nicht die Plan-Spalte des
+Abschlusses: Die führt 2020 den Nachtrag (−18,2 statt +6,3 Mio. €).
+
 ### Haushaltssicherung
 
 Reicht die Überschussrücklage nicht mehr, um das geplante Minus zu decken, gilt

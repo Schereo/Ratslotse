@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { amount, deMio, haushaltUrl, herkunftVon, jahreSortiert, mio } from "./haushalt";
+import {
+  abschluss, abschlussSatz, amount, deMio, haushaltUrl, herkunftVon, jahreSortiert, mio,
+} from "./haushalt";
 
 describe("herkunftVon — die Funktion aus dem Vorfall", () => {
   // #970: Die Antwortform war geschlossen und trug `provenance` nicht mehr.
@@ -106,5 +108,57 @@ describe("jahreSortiert", () => {
 
   it("verträgt einen leeren Jahrgang", () => {
     expect(jahreSortiert({ years: {} } as never)).toEqual([]);
+  });
+});
+
+describe("abschluss — das Ist eines Jahres für die Tafel", () => {
+  const zeile = (year: number, nr: number, result: number | null, sub: number | null = null) =>
+    ({ year, nr, result, sub_budget_no: sub });
+  // Jahresabschluss 2025, Ergebnisrechnung (Euro).
+  const daten = {
+    income_statement: [
+      zeile(2025, 12, 821_098_000), zeile(2025, 20, 849_651_000), zeile(2025, 21, -28_543_000),
+      // Ein Teilhaushalt mit denselben Posten darf die Summe nicht stellen.
+      zeile(2025, 12, 5_000_000, 3),
+      zeile(2024, 12, 799_100_000), zeile(2024, 20, 764_400_000),
+    ],
+  } as never;
+
+  it("nimmt die Summenzeilen und das ordentliche Ergebnis des Abschlusses", () => {
+    expect(abschluss(daten, 2025)).toEqual({ revenues: 821.1, expenses: 849.7, result: -28.5 });
+  });
+
+  it("rechnet das Ergebnis aus den Rohwerten, wenn Posten 21 fehlt", () => {
+    expect(abschluss(daten, 2024)).toEqual({ revenues: 799.1, expenses: 764.4, result: 34.7 });
+  });
+
+  it("gibt null für ein Jahr ohne Abschluss", () => {
+    expect(abschluss(daten, 2026)).toBeNull();
+    expect(abschluss({} as never, 2025)).toBeNull();
+  });
+});
+
+describe("abschlussSatz — geplant gegen tatsächlich", () => {
+  it("nennt den Wechsel vom geplanten Minus zum Plus", () => {
+    expect(abschlussSatz(-34.2, 34.6)).toBe(
+      "Geplant war ein Minus von 34,2 Millionen Euro, am Jahresende stand ein Plus von 34,6.");
+    expect(abschlussSatz(6.3, -2.1)).toBe(
+      "Geplant war ein Plus von 6,3 Millionen Euro, am Jahresende stand ein Minus von 2,1.");
+  });
+
+  it("nennt bei gleichem Vorzeichen beide Beträge", () => {
+    expect(abschlussSatz(-96.2, -28.5)).toBe(
+      "Geplant war ein Minus von 96,2 Millionen Euro, am Jahresende waren es 28,5.");
+    expect(abschlussSatz(6.3, 44.2)).toBe(
+      "Geplant war ein Plus von 6,3 Millionen Euro, am Jahresende waren es 44,2.");
+    expect(abschlussSatz(-10, -10)).toBe("Das Minus lag wie geplant bei 10,0 Millionen Euro.");
+  });
+
+  it("kennt den ausgeglichenen Haushalt auf beiden Seiten", () => {
+    expect(abschlussSatz(0, 0)).toBe("Der Haushalt war am Jahresende wie geplant ausgeglichen.");
+    expect(abschlussSatz(-3, 0)).toBe(
+      "Geplant war ein Minus von 3,0 Millionen Euro, am Jahresende war der Haushalt ausgeglichen.");
+    expect(abschlussSatz(0, 4.5)).toBe(
+      "Geplant war ein ausgeglichener Haushalt, am Jahresende stand ein Plus von 4,5 Millionen Euro.");
   });
 });
