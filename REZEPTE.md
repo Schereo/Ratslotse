@@ -150,7 +150,7 @@ nicht gibt.
 ## Einen Release fahren
 
 Der einzige Ablauf, der von Hand geht und **nicht** gesquasht wird. Er steht
-vollständig in [`docs/regeln/ausliefern.md`](docs/regeln/ausliefern.md).
+vollständig in [`docs/rules/deployment-and-releases.md`](docs/rules/deployment-and-releases.md).
 Die Dinge, die man dabei vergisst:
 
 1. `python3 scripts/ios_vertrag.py --ausgeliefert` — bricht die App im Store?
@@ -173,7 +173,7 @@ Die Dinge, die man dabei vergisst:
    crontab-Zeile, meldet `check_herzschlag` den Job am nächsten Morgen.
 5. **Der Rückmerge nach `dev` läuft von selbst** (`sync-main-to-dev.yml`).
    Nur wenn er rot wird (Konflikt), von Hand nachziehen — der Befehl steht in
-   [`docs/regeln/ausliefern.md`](docs/regeln/ausliefern.md).
+   [`docs/rules/deployment-and-releases.md`](docs/rules/deployment-and-releases.md).
 6. **Nur bei einer Major-Version (x.0.0): die Karte „Neu bei Ratslotse"** — ein
    `Release(…)` in [`kern/releases.py`](kern/releases.py), in denselben Commit
    wie der Versionsschnitt (Tims Entscheidung 21.09.2026; bis dahin galt sie

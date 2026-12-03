@@ -58,7 +58,7 @@ unabhängig. Für alles, was erst an Menge auffällt (Paginierung, lange Titel,
 Sonderfälle im Bestand), gibt es den Abzug: `python scripts/lokale_daten.py
 hol && setz` holt die Ratsdaten von dev, `python scripts/saat_konten.py` legt
 erfundene Konten dazu. Beides steht in
-[`docs/regeln/entwicklung.md`](../docs/regeln/entwicklung.md).
+[`docs/rules/local-development.md`](../docs/rules/local-development.md).
 
 Ein Test, der eine echte Datenbank braucht, hängt an einer **eigenen**
 Umgebungsvariable (`RATSLOTSE_MESS_DB`), nicht an `COUNCIL_DB` — die zeigt im

@@ -15,7 +15,7 @@ python scripts/lokale_daten.py hol && python scripts/lokale_daten.py setz
 
 Ohne Konten, ohne Personendaten, ohne Embeddings und Anlagen-Rohtexte — aber
 mit allem, was die Auswertungen lesen. Näheres in
-[`docs/regeln/entwicklung.md`](../docs/regeln/entwicklung.md).
+[`docs/rules/local-development.md`](../docs/rules/local-development.md).
 
 ## Das Ratsinfo: eine Adresse, geprüfte Abrufe
 

@@ -91,7 +91,7 @@ lokale Einrichtung, Prüfungen und den Weg zum Pull Request.
 | [iOS-App](ios/README.md) | SwiftUI-Projekt, Tests und Builds |
 | [Technische Dokumentation](https://ratslotse.de/docs/) | Architektur, Datenverarbeitung und Betrieb |
 | [Entwicklungsrezepte](REZEPTE.md) | Wiederkehrende Änderungen mit den zugehörigen Dateien |
-| [Projektregeln](AGENTS.md) | Arbeitsablauf und technische Vorgaben, als Karte mit Verweisen nach `docs/regeln/`; auch als `CLAUDE.md` erreichbar |
+| [Projektregeln](AGENTS.md) | Arbeitsablauf und technische Vorgaben, als Karte mit Verweisen nach `docs/rules/`; auch als `CLAUDE.md` erreichbar |
 | [Änderungsverlauf](CHANGELOG.md) | Veröffentlichte Änderungen |
 
 <details>

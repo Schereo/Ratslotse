@@ -18,7 +18,7 @@ python scripts/saat_konten.py
 Nützlich auch beim Beschreiben einer Antwortform: Die Nullbarkeit eines Feldes
 lässt sich am Bestand **messen** statt raten — genau so sind die Formen in
 `antworten.py` entstanden, die zuletzt dazugekommen sind. Näheres in
-[`docs/regeln/entwicklung.md`](../../docs/regeln/entwicklung.md).
+[`docs/rules/local-development.md`](../../docs/rules/local-development.md).
 
 ## Ein neuer Endpunkt ist erst fertig, wenn der Vertrag stimmt
 

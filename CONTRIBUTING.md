@@ -39,7 +39,7 @@ Backend-Prozess prüfen und beenden.
 
 Lokale Daten liegen unter `data/` und werden nicht eingecheckt. Eine frische
 Installation enthält keine Ratsdaten. Hinweise zu Beispieldaten und optionalen
-Zugangsdaten stehen unter [Lokal entwickeln](docs/regeln/entwicklung.md).
+Zugangsdaten stehen unter [Lokal entwickeln](docs/rules/local-development.md).
 KI-Antworten, E-Mail und Push benötigen die jeweiligen Dienstzugänge.
 
 ## Den richtigen Branch wählen
@@ -55,7 +55,7 @@ in deinen Commit auf.
 
 Ein gemergter PR nach `main` löst den produktiven Deploy aus. Pushes auf `dev`
 aktualisieren die Vorschau auf dev.ratslotse.de. Details stehen in den
-[Projektregeln](docs/regeln/ausliefern.md).
+[Projektregeln](docs/rules/deployment-and-releases.md).
 
 ## Änderungen prüfen
 

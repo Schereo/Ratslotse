@@ -37,7 +37,7 @@ Wortbeiträge, dazu ein Konto mit Themen und Treffern. Anmelden als
 `budget`. Passwort überall `password123`. `stand` sagt, wie alt der Abzug ist.
 
 Der Abzug trägt **keine** Konten und keine Personendaten; Näheres in
-[`docs/regeln/entwicklung.md`](../../docs/regeln/entwicklung.md).
+[`docs/rules/local-development.md`](../../docs/rules/local-development.md).
 
 ## Ans Backend nur über `lib/api.ts`
 

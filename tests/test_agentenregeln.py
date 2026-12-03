@@ -17,7 +17,7 @@ fest.
 **Die Wurzel ist eine Karte.** Bis 12/2026 hatte sie 862 Zeilen, rund 6.600
 Wörter, die jede Sitzung vorab las — die wichtigen Regeln gingen zwischen den
 Begründungen unter. Seitdem steht dort je Regel ein Satz und der Verweis; die
-Begründungen liegen unter ``docs/regeln/``. Die Obergrenze unten hält das.
+Begründungen liegen auf Englisch unter ``docs/rules/``. Die Obergrenze unten hält das.
 
 Dazu zwei Drift-Prüfungen: Die Tabelle der verzeichnis-lokalen Regeln muss
 vollständig sein, und ``scripts/pruefe.py`` muss jeden Prüfschritt kennen, den
@@ -34,7 +34,7 @@ WURZEL = Path(__file__).resolve().parents[1]
 
 
 #: Länger darf die Karte nicht werden; was mehr Platz braucht, gehört in
-#: eine Datei unter ``docs/regeln/`` und dort verlinkt.
+#: eine Datei unter ``docs/rules/`` und dort verlinkt.
 KARTE_HOECHSTENS_ZEILEN = 160
 
 _AUSGENOMMEN = {"node_modules", ".git", ".venv", ".claude", "DerivedData", ".build"}
@@ -107,11 +107,11 @@ def test_die_wurzel_bleibt_eine_karte():
     assert zeilen <= KARTE_HOECHSTENS_ZEILEN, (
         f"AGENTS.md hat {zeilen} Zeilen (Grenze {KARTE_HOECHSTENS_ZEILEN}). "
         "Die Wurzel ist die Karte: je Regel ein Satz und der Verweis. "
-        "Begründungen und Einzelheiten gehören nach docs/regeln/."
+        "Begründungen und Einzelheiten gehören nach docs/rules/."
     )
     details = sorted(p.relative_to(WURZEL).as_posix()
-                     for p in (WURZEL / "docs" / "regeln").glob("*.md"))
-    assert details, "docs/regeln/ ist leer — wohin zeigt die Karte?"
+                     for p in (WURZEL / "docs" / "rules").glob("*.md"))
+    assert details, "docs/rules/ ist leer — wohin zeigt die Karte?"
     fehlen = [d for d in details if f"]({d}" not in text]
     assert not fehlen, (
         "Diese Detaildateien verlinkt die Karte nicht — dann findet sie keiner:\n  "
@@ -126,7 +126,7 @@ def test_die_verweise_der_regeln_fuehren_irgendwohin():
     gerutscht; ein vergessenes ``../../`` fiele sonst niemandem auf.
     """
     dateien = sorted(_regeldateien()) + sorted(
-        p.relative_to(WURZEL) for p in (WURZEL / "docs" / "regeln").glob("*.md"))
+        p.relative_to(WURZEL) for p in (WURZEL / "docs" / "rules").glob("*.md"))
     tot = []
     for rel in dateien:
         for ziel in re.findall(r"\]\(([^)\s]+)\)", (WURZEL / rel).read_text()):

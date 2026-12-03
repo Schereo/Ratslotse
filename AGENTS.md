@@ -23,7 +23,7 @@ Quellenverweisen und Benachrichtigungen per E-Mail oder App-Push.
 | `web/frontend/` | Next.js-Frontend; **Designsprache: `web/frontend/DESIGNSPRACHE.md`** |
 | `ios/` | Native SwiftUI-App für iPhone und iPad |
 | `docs-site/` | Astro-Starlight-Technik-Doku |
-| `docs/regeln/` | Die Einzelheiten zu dieser Karte (s. u. „Wo steht was“) |
+| `docs/rules/` | Die Einzelheiten zu dieser Karte, auf Englisch (s. u. „Wo steht was“) |
 | `changelog.d/` | Changelog-Fragmente: je PR eine Datei, beim Versionsschnitt eingesammelt |
 | `eval/` | Eval-Harness für die LLM-Qualität |
 | `kommunalwahl/` | Wahlprogramm-Vergleich, Kandidatenregister und Referenzdaten für den Wahlabend; Einstieg: `kommunalwahl/README.md` |
@@ -33,11 +33,14 @@ Quellenverweisen und Benachrichtigungen per E-Mail oder App-Push.
 
 | Datei | Worum es geht |
 |---|---|
-| [`docs/regeln/entwicklung.md`](docs/regeln/entwicklung.md) | Lokal starten, echte Daten, der nächtliche dev-Spiegel, `launch.json`, woher „nwz“ stammt |
-| [`docs/regeln/pruefen-und-mergen.md`](docs/regeln/pruefen-und-mergen.md) | `pruefe.py`, Browsertests, Doku-Prüfung, Typ-Sperrklinke, Hooks, Schichten, Mergen, Bild bei UI-PRs |
-| [`docs/regeln/ausliefern.md`](docs/regeln/ausliefern.md) | Branch-Modell, Release, App-Vertrag, Deploy, Rauchprobe, Schalter, dev-Umgebung, Secrets, Changelog |
-| [`docs/regeln/konfiguration.md`](docs/regeln/konfiguration.md) | Die `.env`-Variablen |
-| [`docs/regeln/wissenswertes.md`](docs/regeln/wissenswertes.md) | Admin, Rollen, Wegwerf-Adressen, Crons, Zustellung, Prompts, Fehlersammler, Herzschlag, Ratsinfo-Adresse |
+| [`web/frontend/DESIGNSPRACHE.md`](web/frontend/DESIGNSPRACHE.md) | **Designsprache** — Farben, Typo, Abstände, Bausteine, Interaktion, Anti-Patterns; Pflicht vor jeder UI-Arbeit |
+| [`docs/rules/local-development.md`](docs/rules/local-development.md) | Lokal starten, echte Daten, der nächtliche dev-Spiegel, `launch.json`, woher „nwz“ stammt |
+| [`docs/rules/checks-and-merging.md`](docs/rules/checks-and-merging.md) | `pruefe.py`, Browsertests, Doku-Prüfung, Typ-Sperrklinke, Hooks, Schichten, Mergen, Bild bei UI-PRs |
+| [`docs/rules/deployment-and-releases.md`](docs/rules/deployment-and-releases.md) | Branch-Modell, Release, App-Vertrag, Deploy, Rauchprobe, Schalter, dev-Umgebung, Secrets, Changelog |
+| [`docs/rules/configuration.md`](docs/rules/configuration.md) | Die `.env`-Variablen |
+| [`docs/rules/accounts-and-permissions.md`](docs/rules/accounts-and-permissions.md) | Erster Admin, Rollen und Rechte, Wegwerf-Adressen, abgewiesene Registrierungen |
+| [`docs/rules/jobs-and-monitoring.md`](docs/rules/jobs-and-monitoring.md) | Die Crons, pausierte Jobs, Deploy-Stopp, Fehlersammler, Herzschlag |
+| [`docs/rules/code-conventions.md`](docs/rules/code-conventions.md) | Designsprache, keine echten Adressen im Repo, Prompts als Code, `notify.einreihen`, Ratsinfo-Adresse, fastembed |
 | [`REZEPTE.md`](REZEPTE.md) | Aufgaben Schritt für Schritt: Endpunkt, Seite, Spalte, Cron, Rolle, Schalter, Release — und welcher Wächter welchen Fehler fängt |
 
 **Regeln je Schicht.** In jedem größeren Verzeichnis liegt eine eigene
@@ -79,8 +82,8 @@ gelten; sie wird mitgelesen, sobald dort gearbeitet wird:
    `main` → `dev` macht ein Workflow selbst.
 
 Einzelheiten und Begründungen:
-[`docs/regeln/pruefen-und-mergen.md`](docs/regeln/pruefen-und-mergen.md),
-[`docs/regeln/ausliefern.md`](docs/regeln/ausliefern.md).
+[`docs/rules/checks-and-merging.md`](docs/rules/checks-and-merging.md),
+[`docs/rules/deployment-and-releases.md`](docs/rules/deployment-and-releases.md).
 
 ## Feste Regeln
 
@@ -88,37 +91,41 @@ Einzelheiten und Begründungen:
   Frontmatter `kategorie: hinzugefuegt | geaendert | behoben`, dann ein fett
   beginnender Kernsatz, **keine Überschrift, keine PR-Nummer**. Hinter einem
   Schalter zusätzlich `schalter: <key>`.
-  → [ausliefern](docs/regeln/ausliefern.md#changelog-pflicht)
+  → [deployment-and-releases](docs/rules/deployment-and-releases.md#changelog)
 - **Keine echten E-Mail-Adressen im Repo**, auch nicht als Beispiel — dafür
   `example.org`. Das Repo ist öffentlich; nach dem Push hilft nur ein
   History-Rewrite. `scripts/lint_adressen.py` prüft vor jedem Commit.
+  → [code-conventions](docs/rules/code-conventions.md)
 - **Die Schichten zeigen nur nach unten:** `kern ← council ← app ← scripts`,
   daneben `eval`; die erlaubten Pfeile hält `tests/test_schichten.py`.
 - **Typprüfung:** `kern/` und der Backend-Kern sind harter Gate; `council/`,
   die Router, `scripts/` und `eval/` stehen unter einer Sperrklinke — die Zahl
-  der Befunde darf nur sinken. → [prüfen](docs/regeln/pruefen-und-mergen.md)
+  der Befunde darf nur sinken. → [checks-and-merging](docs/rules/checks-and-merging.md)
 - **Was auf Prod noch nicht an sein soll,** kommt hinter einen Schalter aus
   `kern/features.py` (Frontend: `useFeature`); auf dev sind alle an. Ein
   Schalter ist keine Rechteprüfung und trägt `fertig_wenn` und `docs`.
-  → [ausliefern](docs/regeln/ausliefern.md)
+  → [deployment-and-releases](docs/rules/deployment-and-releases.md)
 - **Gegen Rechte prüfen, nie gegen Rollennamen:** `require_permission("…")`,
   `lib/rechte.ts`, `User.can(_:)`. Rollen stehen nur in `kern/roles.py`.
+  → [accounts-and-permissions](docs/rules/accounts-and-permissions.md)
 - **Benachrichtigungen nur über `notify.einreihen`** — sonst umgehen sie
   Aus-Schalter, Nachtruhe und Tagesgrenze.
 - **Crons** laufen in `run_guarded`; wer die crontab ändert, zieht den Takt in
   `kern/jobs.py` nach. Lange Schleifen reichen `stopp` durch und schreiben
-  stapelweise. → [`scripts/AGENTS.md`](scripts/AGENTS.md)
+  stapelweise. → [jobs-and-monitoring](docs/rules/jobs-and-monitoring.md),
+  [`scripts/AGENTS.md`](scripts/AGENTS.md)
 - **Prompts** stehen als Code in `kern/prompts.py`, nicht in der Datenbank.
 - **Ratsinfo-Adressen** nur über `council/ris.py` (`ris.page_url`, `ris.get`, …)
   bzw. `web/frontend/lib/ris.ts`; **Kartenkacheln** nur über
   `web/frontend/lib/basemap.ts`.
-- **Vor UI-Arbeit** die Designsprache lesen: `web/frontend/DESIGNSPRACHE.md`.
+- **Vor UI-Arbeit** die Designsprache lesen:
+  [`web/frontend/DESIGNSPRACHE.md`](web/frontend/DESIGNSPRACHE.md).
 - **Die Technik-Doku wird mitgeprüft:** Listen mit einer Quelle im Code
   entstehen per `python scripts/docs_reference.py`;
   `tests/test_docs_current.py` hält die geschriebenen Seiten gegen den Code.
 - **Was nur dev anreichert** (eine Tabelle, die Prod nicht hat), gehört in
   `DEV_ONLY_TABLES` — sonst löscht sie der nächtliche Spiegel.
-  → [entwicklung](docs/regeln/entwicklung.md)
+  → [local-development](docs/rules/local-development.md)
 - **Die Datenbank heißt `data/ratslotse.sqlite`** (`RATSLOTSE_DB`); „nwz“ in
   Variablen und Unit-Namen ist ein Altname.
 
@@ -132,4 +139,4 @@ python scripts/saat_konten.py        # erfundene Konten
 ```
 
 Einrichtung, Frontend und Doku-Server:
-[`docs/regeln/entwicklung.md`](docs/regeln/entwicklung.md).
+[`docs/rules/local-development.md`](docs/rules/local-development.md).
