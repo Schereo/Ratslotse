@@ -35,7 +35,7 @@ import { Wegweiser } from "@/components/haushalt/wegweiser";
 import { DATA_STATUS_URL, Datenstand } from "@/components/haushalt/datenstand";
 import { QuellenUmfang, SOURCE_STATS_URL } from "@/components/haushalt/quellen-umfang";
 import { useFetch, usePreload } from "@/lib/use-fetch";
-import { Tafel } from "@/components/haushalt/tafel";
+import { Tafel, type TafelJahr } from "@/components/haushalt/tafel";
 import { VollzugKarte } from "@/components/haushalt/vollzug";
 import { berichteUrls, type VollzugDaten } from "@/lib/haushalt-vollzug";
 import { Bereichstabelle } from "@/components/haushalt/bereichstabelle";
@@ -200,6 +200,23 @@ export default function HaushaltPage() {
   // solange der Abschluss fehlt oder oben der Entwurf steht. Dann führt die
   // Tafel das Ist.
   const ist = istEntwurf ? null : abschluss(data, aktJahr);
+  // ALLE Jahre für die Tafel, nicht nur das gezeigte: Ihr Kopf und die
+  // Legenden der Leisten halten die Höhe des höchsten Jahres, und die Leisten
+  // teilen einen Maßstab — so stehen sie beim Durchklicken still und lassen
+  // sich vergleichen (Tim, 04.12.2026).
+  const tafelJahre: TafelJahr[] = years.map((y) => {
+    const imEntwurf = entwurf != null && y === entwurf.year;
+    return {
+      year: y,
+      zeilen: daten.years[String(y)] ?? [],
+      // Das jüngste BESCHLOSSENE Jahr ist das laufende — auch wenn der
+      // Entwurf des nächsten schon im Umschalter steht. Bis 11/2026 stand
+      // hier `years`, und 2026 hieß im November „Für 2026 plante Oldenburg".
+      aktuell: y === beschlossen[beschlossen.length - 1],
+      entwurf: imEntwurf,
+      ist: imEntwurf ? null : abschluss(data, y),
+    };
+  });
 
   // Angemeldet wird nur, was auf DIESER Seite auch zitiert wird — sonst stünde
   // im Verzeichnis ein Beleg für nichts, und die seitenweise Nummerierung
@@ -309,14 +326,8 @@ export default function HaushaltPage() {
       {/* Anzeigetafel (H2-01/H2-11/H2-12): Kernzahl, die drei Summen und das
           Kern-Visual auf einer Fläche, die in beiden Themes dunkel ist. */}
       <Tafel
-        zeilen={zeilen}
+        jahre={tafelJahre}
         year={aktJahr}
-        // Das jüngste BESCHLOSSENE Jahr ist das laufende — auch wenn der
-        // Entwurf des nächsten schon im Umschalter steht. Bis 11/2026 stand
-        // hier `years`, und 2026 hieß im November „Für 2026 plante Oldenburg".
-        aktuell={aktJahr === beschlossen[beschlossen.length - 1]}
-        entwurf={istEntwurf}
-        ist={ist}
         aktion={
           <Segmented value={visual} onChange={setVisual} options={[
             { value: "balken", label: "Balken" },
@@ -325,7 +336,7 @@ export default function HaushaltPage() {
         }
       >
         {visual === "balken"
-          ? <Gegenbalken zeilen={zeilen} year={aktJahr} entwurf={istEntwurf} />
+          ? <Gegenbalken jahre={tafelJahre} year={aktJahr} entwurf={istEntwurf} />
           : <Steuereuro zeilen={zeilen} year={aktJahr} />}
       </Tafel>
       {!istEntwurf && vollzugKarte}
