@@ -659,7 +659,11 @@ iOS-Schrift.
   Fläche verdeckt"). Die Andockkante ist `TABLEISTE_HOEHE` aus
   `components/nav.tsx` — nie eine eigene Zahl.
 - **Lotti-Knopf und Lotti-Fenster**: Der Knopf schwebt unten rechts auf jeder
-  angemeldeten Seite, 56 px rund, darin der **Kopf der 3D-Lotti**
+  angemeldeten Seite — **in der iOS-App nicht in „Frag den Rat“** (Tim,
+  04.12.2026): Dort stand er zwischen Eingabefeld und Tab-Leiste über dem
+  Gespräch und störte auf der einen Seite, die selbst schon das Fragen ist
+  (`LottiPlacement.showsButton`; ohne Knopf klopft Lotti dort auch nicht an).
+  56 px rund, darin der **Kopf der 3D-Lotti**
   (`public/lotti/kopf.png`, aus der Ruhe-Pose geschnitten) auf Hafenblau,
   `shadow-lifted`, `z-50`. Das Bild ist größer als der Kreis und wird von ihm
   beschnitten wie ein Porträt; die runde Fläche kommt aus dem CSS und nicht

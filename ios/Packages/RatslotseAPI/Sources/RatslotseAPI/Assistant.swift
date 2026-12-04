@@ -323,6 +323,20 @@ public enum LottiPlacement {
         stackDepth == 0 && !keyboardVisible ? tabBarHeight : 0
     }
 
+    /// Steht der schwebende Knopf auf diesem Screen?
+    ///
+    /// Überall, wo Lotti etwas erklären kann — außer in „Frag den Rat“ (Tims
+    /// Befund 04.12.2026): Dort schwebte er zwischen Eingabefeld und
+    /// Tab-Leiste über dem Gespräch, auf der einen Seite, die selbst schon
+    /// das Fragen ist. Eine Seite, die aus dem Gespräch geschoben wird (ein
+    /// Beschluss), hat ihre eigene Route und behält ihn. Wer Lotti dort
+    /// trotzdem will, bekommt sie über einen Link (`LottiRequest`) — der
+    /// Bildschirm bleibt erklärbar, nur der Knopf und sein Anklopfen fehlen.
+    public static func showsButton(on screen: ExplainScreen?) -> Bool {
+        guard let screen else { return false }
+        return screen.route != "/fragen"
+    }
+
     /// Der Rand, den eine geschobene Seite für den Knopf frei hält — nur wo er
     /// auch steht: Lotti eingeschaltet, Tastatur zu und eine Seite, zu der es
     /// etwas zu erklären gibt (`ExplainScreen.from`; Admin und fremde
