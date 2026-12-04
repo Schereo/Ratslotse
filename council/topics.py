@@ -53,6 +53,9 @@ Für JEDEN Eintrag liefere:
   Dann nennt "summary" das Ergebnis ausdrücklich ("… wurde abgelehnt", "… wurde vertagt",
   "… in den Fachausschuss verwiesen", "kein Beschluss zu …") und beschreibt den Inhalt
   als Vorschlag — nie so, als sei er beschlossen.
+  Ist "Beschluss" leer und steht dort "Ergebnis laut Tagesordnung:", kennst du nur Titel und
+  Ergebnis: "summary" sagt dann, worum es ging und wie es ausging ("… zur Kenntnis genommen",
+  "… beschlossen"), ohne Einzelheiten zu erfinden.
 
 Antworte mit NUR JSON in dieser Form:
 {{"results": [{{"id": <id>, "field": "<schlüssel>", "tags": ["..."], "summary": "..."}}]}}
@@ -120,6 +123,11 @@ def _render_items(decisions: list[dict]) -> str:
         if outcome in outcome_note.NOT_ADOPTED:
             raw = " ".join((d.get("raw_result") or "").split())[:200]
             line += f"\n  Ergebnis: {outcome_note.LABEL[outcome]}" + (f" ({raw})" if raw else "")
+        elif not official_text and d.get("raw_result"):
+            # Aus der Tagesordnung abgeleitet (Sitzung ohne Protokoll, scripts/decisions_from_agenda.py):
+            # Ohne diese Zeile kannte das Modell nur den Titel und schrieb zu „zur Kenntnis
+            # genommen“ „… wurde beschlossen“ — 40 von 637 solcher Punkte (04.12.2026).
+            line += f"\n  Ergebnis laut Tagesordnung: {' '.join(d['raw_result'].split())[:200]}"
         lines.append(line)
     return "\n".join(lines)
 
