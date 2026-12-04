@@ -525,6 +525,7 @@ public final class AppModel {
             case .subscriptions: return "Abos"
             case .analysis: return "Auswertung"
             case .saved: return "Merkliste"
+            case .majorities: return "Mehrheitsrechner"
             default: break
             }
         }

@@ -61,7 +61,11 @@ struct MoreHubView: View {
                     profileCard
                     if horizontalSizeClass == .regular {
                         HStack(alignment: .top, spacing: 18) {
-                            councilGroup.frame(maxWidth: .infinity, alignment: .top)
+                            VStack(spacing: 20) {
+                                councilGroup
+                                if hasTools { toolsGroup }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .top)
                             personalGroup.frame(maxWidth: .infinity, alignment: .top)
                         }
                         HStack(alignment: .top, spacing: 18) {
@@ -74,6 +78,7 @@ struct MoreHubView: View {
                         }
                     } else {
                         councilGroup
+                        if hasTools { toolsGroup }
                         personalGroup
                         ratslotseGroup
                         logoutButton
@@ -131,14 +136,7 @@ struct MoreHubView: View {
                 },
             ] : []) + [
                 .link("Analyse", "Trends, Parteien, Personen, Finanzen und Ziele", .analysis, .analysis),
-                // The budget stays on the web (Tim, 04.12.2026: "einfach
-                // verlinken") — twenty pages of charts the app would only
-                // copy. Since 12/2026 it needs no account, so the browser
-                // opens it without asking anyone to sign in first.
-                .action("Haushalt", "Einnahmen, Ausgaben und Schulden der Stadt", .euro) {
-                    openURL(MoreHubView.haushaltURL)
-                },
-            ] + (model.feature("ideen-anderswo") ? [
+            ] + (hasTools ? [] : [budgetRow]) + (model.feature("ideen-anderswo") ? [
                 // Hinter der Analyse, wie im Web: Beide stellen dieselbe Frage
                 // aus verschiedenen Richtungen.
                 .link("Ideen aus anderen Städten", "Was andere Räte beantragt oder beschlossen haben",
@@ -154,6 +152,32 @@ struct MoreHubView: View {
                     if let url = URL(string: "https://ratslotse.de/wahlen") { openURL(url) }
                 },
             ] : [])
+        )
+    }
+
+    /// The budget stays on the web (Tim, 04.12.2026: "einfach verlinken") —
+    /// twenty pages of charts the app would only copy. Since 12/2026 it needs
+    /// no account, so the browser opens it without asking anyone to sign in.
+    private var budgetRow: MoreRow {
+        .action("Haushalt", "Einnahmen, Ausgaben und Schulden der Stadt", .euro) {
+            openURL(MoreHubView.haushaltURL)
+        }
+    }
+
+    /// Council members get budget and tools side by side, as on the web
+    /// (group „Ratsarbeit", 11/2026); everyone else finds the budget under
+    /// „Im Rat".
+    private var hasTools: Bool { model.user?.can("council_tools") ?? false }
+
+    private var toolsGroup: some View {
+        destinationGroup(
+            title: "Ratsarbeit",
+            subtitle: "Zahlen und Werkzeuge für die Arbeit im Rat",
+            rows: [
+                budgetRow,
+                .link("Mehrheitsrechner", "Mit wem es im Rat und in den Ausschüssen reicht",
+                      .wrench, .majorities),
+            ]
         )
     }
 
