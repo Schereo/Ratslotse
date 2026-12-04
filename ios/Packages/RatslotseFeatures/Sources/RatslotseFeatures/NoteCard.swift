@@ -12,6 +12,8 @@ struct NoteCard: View {
     let targetKey: String
     /// „Beschluss" oder „Punkt" — für die Sätze der Karte.
     var wofuer = "Beschluss"
+    /// What the card belongs to, for the head of the shared notes.
+    var title: String?
 
     /// Gemeinsame Notizen zu diesem Ziel (Schalter `notizen-teilen`) — sie
     /// öffnen sich als Blatt mit dem Code des Webs (`EmbeddedNotesView`).
@@ -59,7 +61,8 @@ struct NoteCard: View {
         .ratsCard()
         .sheet(item: $gemeinsam) { offen in
             SharedNotesSheet(model: model, dk: offen.dk, keyVersion: offen.keyVersion,
-                             targetKind: targetKind, targetKey: targetKey, openNote: offen.openNote) { n, i in
+                             targetKind: targetKind, targetKey: targetKey, title: title,
+                             openNote: offen.openNote) { n, i in
                 zaehler = (n, i)
             }
             .ratsLargeSheet()
@@ -94,11 +97,11 @@ struct NoteCard: View {
     }
 
     private var zaehlerText: String {
-        guard let zaehler else { return "Zu mehreren schreiben, live und verschlüsselt" }
+        guard let zaehler else { return "Zu mehreren schreiben, live" }
         var teile: [String] = []
         if zaehler.notes > 0 { teile.append(zaehler.notes == 1 ? "1 Notiz" : "\(zaehler.notes) Notizen") }
         if zaehler.invitations > 0 { teile.append(zaehler.invitations == 1 ? "1 Einladung" : "\(zaehler.invitations) Einladungen") }
-        return teile.isEmpty ? "Zu mehreren schreiben, live und verschlüsselt" : teile.joined(separator: " · ")
+        return teile.isEmpty ? "Zu mehreren schreiben, live" : teile.joined(separator: " · ")
     }
 
     private func zaehlen() async {
@@ -122,6 +125,9 @@ struct NoteCard: View {
 struct NotesLockGate<Content: View>: View {
     let model: AppModel
     var wofuer = "Beschluss"
+    /// The sentence above setting up, where the default (a note of one's
+    /// own) does not fit — an invite, for one.
+    var einleitung: String?
     @ViewBuilder let content: (Data, Int) -> Content
 
     @State private var keys: NoteKeysState?
@@ -139,7 +145,7 @@ struct NotesLockGate<Content: View>: View {
                         NoteUnlock(model: model, keys: k, passkeys: keys.passkeys ?? []) { neu in self.keys = neu }
                     }
                 } else {
-                    NoteSetup(model: model, wofuer: wofuer) { neu in self.keys = neu }
+                    NoteSetup(model: model, wofuer: wofuer, einleitung: einleitung) { neu in self.keys = neu }
                 }
             } else {
                 ProgressView()
@@ -153,6 +159,7 @@ struct NotesLockGate<Content: View>: View {
         // Visual QA ohne Backend (`RATSLOTSE_DEBUG_NOTES=einrichten|gesperrt`,
         // wie die übrigen `RATSLOTSE_DEBUG_*`-Schalter in NativeRootView).
         if let stand = ratsDebugValue("RATSLOTSE_DEBUG_NOTES") {
+            if let owner = model.user?.id { model.restoreNotesKey(owner: owner) }
             let json = stand == "einrichten" ? #"{"configured":false,"keys":null}"#
                 : #"{"configured":true,"keys":{"key_version":1,"kdf":"pbkdf2-sha256","iterations":600000,"salt":"IiIiIiIiIiIiIiIiIiIiIg==","wrapped_passphrase":"KZBQ5RLifL4peGycImj2c/TFMBLLQD6pyJn5xC+fiNRbFyGjeDlT9A==","wrapped_recovery":"9HwcefHPWDI9QlFn+K8vRoyz3naFbfeXB9Ea5l/dfpcD/68sZgdhgw==","updated_at":"2026-11-10T17:00:00"}}"#
             keys = try? JSONDecoder().decode(NoteKeysState.self, from: Data(json.utf8))
@@ -175,6 +182,7 @@ private let feld = RoundedRectangle(cornerRadius: 12, style: .continuous)
 private struct NoteSetup: View {
     let model: AppModel
     var wofuer = "Beschluss"
+    var einleitung: String?
     let fertig: (NoteKeysState) -> Void
     @State private var offen = false
     @State private var p1 = ""
@@ -193,7 +201,7 @@ private struct NoteSetup: View {
     var body: some View {
         if !offen {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Notiere dir, was du zu diesem \(wofuer) wissen oder nachfragen willst. Nur du kannst es lesen.")
+                Text(einleitung ?? "Notiere dir, was du zu diesem \(wofuer) wissen oder nachfragen willst. Nur du kannst es lesen.")
                     .font(RatsFont.body(14)).foregroundStyle(RatsColor.secondary)
                 if mitPasskey {
                     Button { Task { await mitPasskeyEinrichten() } } label: {

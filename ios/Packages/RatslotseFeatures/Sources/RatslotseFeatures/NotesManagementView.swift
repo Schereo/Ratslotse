@@ -15,66 +15,60 @@ struct NotesManagementView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var state: NoteKeysState?
+    @State private var noteCount: Int?
     @State private var loadError: String?
     @State private var oldPassphrase = ""
     @State private var newPassphrase = ""
     @State private var busy = false
     @State private var message: String?
     @State private var code: String?
+    @State private var open: Way?
     @State private var resetOpen = false
     @State private var export: URL?
+    /// Export while only the old passphrase opens the data key: it unfolds
+    /// at the row instead of failing.
+    @State private var exportAsk = false
 
     private static let minPassphrase = 10
+
+    /// The three ways to the notes; one unfolds at a time.
+    enum Way: Hashable { case passkeys, code, passphrase }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 RatsSheetHeader("Notizen", leadingTitle: "Fertig", leadingAction: { dismiss() })
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
-                        RatsModalIntro(
-                            kicker: "Verschlüsselt",
-                            title: "Deine Notizen",
-                            message: "Sie werden auf deinem Gerät verschlüsselt. Hier verwaltest du die Schlüssel dazu.",
-                            symbol: .lock
-                        )
+                    VStack(alignment: .leading, spacing: 14) {
                         if let state, state.configured, let keys = state.keys {
-                            if needsOld(keys) {
-                                // Once, not at every panel: every change below
-                                // needs the data key, and without the session
-                                // or a passkey only the old passphrase opens it.
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text("Zum Ändern brauchst du deine bisherige Passphrase.")
-                                        .font(RatsFont.body(13))
-                                        .foregroundStyle(RatsColor.secondary)
-                                    oldPassphraseField
-                                }
-                            }
-                            passkeysPanel(state, keys: keys)
-                            codePanel(keys)
-                            passphrasePanel(keys)
-                            actionsPanel(state)
+                            board(state, keys: keys)
+                            if let message { banner(message) }
+                            waysCard(state, keys: keys)
+                            deviceCard
                             resetPanel
                         } else if state != nil {
-                            Text("Noch nicht eingerichtet. Das geht an jedem Tagesordnungspunkt und Beschluss unter „Meine Notiz“.")
-                                .font(RatsFont.body(14))
-                                .foregroundStyle(RatsColor.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
+                            NotesBoard(
+                                kicker: "Nur für dich",
+                                title: "Noch keine Notizen",
+                                lotti: .sleeping
+                            ) {
+                                Text("Einrichten geht an jedem Punkt und Beschluss, unter „Meine Notiz“.")
+                                    .font(RatsFont.body(14))
+                                    .foregroundStyle(RatsColor.bodyText)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            if let message { banner(message) }
                         } else if let loadError {
                             ErrorCard(message: loadError) { Task { await load() } }
                         } else {
-                            ProgressView().tint(RatsColor.primary).frame(maxWidth: .infinity)
-                        }
-                        if let message {
-                            Text(message)
-                                .font(RatsFont.body(13))
-                                .foregroundStyle(RatsColor.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .accessibilityAddTraits(.updatesFrequently)
+                            RatsLoadingState(message: "Notizen werden geladen")
                         }
                     }
                     .frame(maxWidth: 560, alignment: .leading)
                     .padding(18)
+                    .animation(.easeOut(duration: 0.22), value: open)
+                    .animation(.easeOut(duration: 0.22), value: resetOpen)
+                    .animation(.easeOut(duration: 0.22), value: exportAsk)
                 }
                 .background(RatsColor.page)
             }
@@ -83,146 +77,365 @@ struct NotesManagementView: View {
         }
     }
 
-    // MARK: Panels
+    // MARK: The board
+
+    /// The one number of the page — how many notes — and whether they are
+    /// open on this device.
+    private func board(_ state: NoteKeysState, keys: NoteKeys) -> some View {
+        NotesBoard(kicker: "Nur für dich", title: "Deine Notizen", lotti: nil) {
+            HStack(alignment: .lastTextBaseline, spacing: 12) {
+                HStack(spacing: 7) {
+                    Circle()
+                        .fill(model.notesKey == nil ? RatsColor.muted : RatsColor.success)
+                        .frame(width: 8, height: 8)
+                    Text(model.notesKey == nil ? "Gesperrt" : "Offen auf diesem Gerät")
+                        .font(RatsFont.body(13, weight: .semibold))
+                        .foregroundStyle(RatsColor.bodyText)
+                }
+                .padding(.horizontal, 11)
+                .padding(.vertical, 6)
+                .background(Capsule().fill(RatsColor.card))
+                .overlay(Capsule().stroke(RatsColor.boardBorder))
+                Spacer(minLength: 0)
+            }
+        } trailing: {
+            if let noteCount {
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text("\(noteCount)")
+                        .font(RatsFont.title(44))
+                        .foregroundStyle(RatsColor.primary)
+                        .monospacedDigit()
+                    Text(noteCount == 1 ? "Notiz" : "Notizen")
+                        .font(RatsFont.mono(10, weight: .semibold))
+                        .foregroundStyle(RatsColor.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private func banner(_ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            RatsIcon(.circleCheck, size: 13)
+                .foregroundStyle(RatsColor.success)
+            Text(text)
+                .font(RatsFont.body(13, weight: .medium))
+                .foregroundStyle(RatsColor.text)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 11)
+        .background(RatsColor.successTint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .accessibilityAddTraits(.updatesFrequently)
+        .transition(.opacity)
+    }
+
+    // MARK: The ways in
 
     /// How many ways lead to the notes — the last one stays.
     private func ways(_ state: NoteKeysState, _ keys: NoteKeys) -> Int {
         (state.passkeys?.count ?? 0) + (keys.wrappedPassphrase == nil ? 0 : 1) + (keys.wrappedRecovery == nil ? 0 : 1)
     }
 
-    private func passkeysPanel(_ state: NoteKeysState, keys: NoteKeys) -> some View {
+    private func waysCard(_ state: NoteKeysState, keys: NoteKeys) -> some View {
         let passkeys = state.passkeys ?? []
-        return RatsSectionPanel("Passkeys", symbol: .key) {
-            if passkeys.isEmpty {
-                Text("Noch keiner. Mit einem Passkey entsperrst du deine Notizen per Face ID, Touch ID oder Gerätecode.")
-                    .font(RatsFont.body(13))
-                    .foregroundStyle(RatsColor.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+        return VStack(alignment: .leading, spacing: 0) {
+            MonoKicker("Wege zu deinen Notizen")
+                .padding(.bottom, 6)
+            wayRow(.passkeys, glyph: .key, title: "Passkeys", detail: "Face ID, Touch ID oder Gerätecode",
+                   badge: passkeys.isEmpty ? .missing("Keiner") : .count(passkeys.count)) {
+                passkeysDetail(state, keys: keys)
             }
-            ForEach(passkeys, id: \.id) { p in
+            Rectangle().fill(RatsColor.separator).frame(height: 1)
+            wayRow(.code, glyph: .shieldCheck, title: "Notfall-Code", detail: "Zum Aufschreiben",
+                   badge: keys.wrappedRecovery == nil ? .missing("Keiner") : .done("Angelegt")) {
+                codeDetail(keys)
+            }
+            Rectangle().fill(RatsColor.separator).frame(height: 1)
+            wayRow(.passphrase, glyph: .lock, title: "Passphrase", detail: "Für Geräte ohne Passkey",
+                   badge: keys.wrappedPassphrase == nil ? .missing("Keine") : .done("Gesetzt")) {
+                passphraseDetail(keys)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .ratsCard()
+    }
+
+    private enum Badge { case count(Int), done(String), missing(String) }
+
+    private func wayRow<Detail: View>(_ way: Way, glyph: RatsGlyph, title: String, detail: String, badge: Badge,
+                                      @ViewBuilder content: () -> Detail) -> some View {
+        let isOpen = open == way
+        return VStack(alignment: .leading, spacing: 0) {
+            Button {
+                open = isOpen ? nil : way
+                if !isOpen { newPassphrase = "" }
+            } label: {
                 HStack(spacing: 12) {
+                    RatsIcon(glyph, size: 15)
+                        .foregroundStyle(RatsColor.primary)
+                        .frame(width: 36, height: 36)
+                        .background(RatsColor.primary.opacity(0.08),
+                                    in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(p.label.isEmpty ? "Passkey" : p.label)
-                            .font(RatsFont.body(14, weight: .semibold))
+                        Text(title)
+                            .font(RatsFont.body(15, weight: .semibold))
                             .foregroundStyle(RatsColor.text)
-                        Text("Seit \(RatsDate.short(p.createdAt) ?? String(p.createdAt.prefix(10)))")
+                        Text(detail)
                             .font(RatsFont.body(12))
                             .foregroundStyle(RatsColor.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                     }
-                    Spacer(minLength: 8)
-                    Button("Entfernen") { step { try await removePasskey(p) } }
-                        .font(RatsFont.body(13, weight: .medium))
-                        .foregroundStyle(ways(state, keys) <= 1 ? RatsColor.muted : RatsColor.danger)
-                        .disabled(busy || ways(state, keys) <= 1)
-                        .frame(minHeight: 44)
-                        .accessibilityHint(ways(state, keys) <= 1 ? "Der letzte Schlüssel zu deinen Notizen bleibt." : "")
+                    Spacer(minLength: 6)
+                    badgeView(badge)
+                    RatsIcon(.chevronDown, size: 13)
+                        .foregroundStyle(RatsColor.muted)
+                        .rotationEffect(.degrees(isOpen ? 180 : 0))
                 }
-                if p.id != passkeys.last?.id { Divider().overlay(RatsColor.separator) }
+                .padding(.vertical, 12)
+                .contentShape(Rectangle())
             }
-            if model.passkeysEnabled && PasskeyAuthenticator.supportsPRF {
-                Button { step { try await addPasskey(keys) } } label: {
-                    RatsLabel(busy ? "Wartet auf den Passkey …" : "Passkey hinzufügen", .key)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(SecondaryButtonStyle())
-                .disabled(busy || (needsOld(keys) && oldPassphrase.isEmpty))
+            .buttonStyle(RatsPlainButtonStyle())
+            .accessibilityHint(isOpen ? "Zuklappen" : "Aufklappen")
+            if isOpen {
+                VStack(alignment: .leading, spacing: 10) { content() }
+                    .padding(.leading, 48)
+                    .padding(.bottom, 14)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
     }
 
-    private func codePanel(_ keys: NoteKeys) -> some View {
-        RatsSectionPanel("Notfall-Code", symbol: .shieldCheck) {
-            Text(keys.wrappedRecovery == nil
-                 ? "Freiwillig: ein Code zum Aufschreiben, falls alle Passkeys einmal weg sind."
-                 : "Ist angelegt. Ein neuer ersetzt den alten.")
-                .font(RatsFont.body(13))
-                .foregroundStyle(RatsColor.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            if let shown = code {
-                Text(shown)
-                    .font(RatsFont.mono(15))
-                    .foregroundStyle(RatsColor.text)
-                    .textSelection(.enabled)
-                    .multilineTextAlignment(.center)
+    @ViewBuilder
+    private func badgeView(_ badge: Badge) -> some View {
+        switch badge {
+        case .count(let n):
+            Text("\(n)")
+                .font(RatsFont.body(12, weight: .bold))
+                .foregroundStyle(RatsColor.primary)
+                .frame(minWidth: 24, minHeight: 24)
+                .background(Circle().fill(RatsColor.primary.opacity(0.1)))
+        case .done(let text):
+            HStack(spacing: 4) {
+                RatsIcon(.check, size: 11)
+                Text(text)
+            }
+            .font(RatsFont.body(11, weight: .semibold))
+            .foregroundStyle(RatsColor.success)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(RatsColor.successTint))
+        case .missing(let text):
+            Text(text)
+                .font(RatsFont.body(11, weight: .semibold))
+                .foregroundStyle(RatsColor.muted)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .overlay(Capsule().strokeBorder(RatsColor.border, style: StrokeStyle(lineWidth: 1, dash: [3, 2])))
+        }
+    }
+
+    /// Only where a change needs it and nothing else opens the data key —
+    /// inside the row that is open, not as a form field above everything.
+    @ViewBuilder
+    private func oldPassphraseIfNeeded(_ keys: NoteKeys) -> some View {
+        if needsOld(keys) { oldPassphraseField }
+    }
+
+    @ViewBuilder
+    private func passkeysDetail(_ state: NoteKeysState, keys: NoteKeys) -> some View {
+        let passkeys = state.passkeys ?? []
+        ForEach(passkeys, id: \.id) { p in
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(p.label.isEmpty ? "Passkey" : p.label)
+                        .font(RatsFont.body(14, weight: .semibold))
+                        .foregroundStyle(RatsColor.text)
+                    Text("Seit \(RatsDate.short(p.createdAt) ?? String(p.createdAt.prefix(10)))")
+                        .font(RatsFont.body(12))
+                        .foregroundStyle(RatsColor.secondary)
+                }
+                Spacer(minLength: 8)
+                Button("Entfernen") { step { try await removePasskey(p) } }
+                    .font(RatsFont.body(13, weight: .medium))
+                    .foregroundStyle(ways(state, keys) <= 1 ? RatsColor.muted : RatsColor.danger)
+                    .disabled(busy || ways(state, keys) <= 1)
+                    .frame(minHeight: 40)
+                    .accessibilityHint(ways(state, keys) <= 1 ? "Der letzte Weg zu deinen Notizen bleibt." : "")
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(RatsColor.stage, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        if model.passkeysEnabled && PasskeyAuthenticator.supportsPRF {
+            oldPassphraseIfNeeded(keys)
+            Button { step { try await addPasskey(keys) } } label: {
+                RatsLabel(busy ? "Wartet auf den Passkey …" : "Passkey hinzufügen", .plus)
                     .frame(maxWidth: .infinity)
-                    .padding(12)
-                    .background(RatsColor.stage, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .accessibilityLabel("Notfall-Code \(shown)")
-                Text("Nur jetzt zu sehen. Schreib ihn auf.")
-                    .font(RatsFont.body(12))
-                    .foregroundStyle(RatsColor.secondary)
-                Button("Fertig") { code = nil }
-                    .buttonStyle(SecondaryButtonStyle())
-            } else {
-                Button(keys.wrappedRecovery == nil ? "Notfall-Code erstellen" : "Neuen Notfall-Code erzeugen") {
-                    step { try await newRecoveryCode(keys) }
-                }
-                .buttonStyle(SecondaryButtonStyle())
-                .disabled(busy || (needsOld(keys) && oldPassphrase.isEmpty))
-            }
-        }
-    }
-
-    private func passphrasePanel(_ keys: NoteKeys) -> some View {
-        RatsSectionPanel(keys.wrappedPassphrase == nil ? "Passphrase (freiwillig)" : "Passphrase ändern",
-                         symbol: .lock) {
-            if keys.wrappedPassphrase == nil {
-                Text("Ein Rückfall für Geräte, die keinen Passkey können.")
-                    .font(RatsFont.body(13))
-                    .foregroundStyle(RatsColor.secondary)
-            }
-            SecureField("Neue Passphrase (mindestens \(Self.minPassphrase) Zeichen)", text: $newPassphrase)
-                .textContentType(.newPassword)
-                .padding(10)
-                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(RatsColor.border))
-            Button(busy ? "Rechnet …" : (keys.wrappedPassphrase == nil ? "Passphrase anlegen" : "Passphrase ändern")) {
-                step { try await setPassphrase(keys) }
             }
             .buttonStyle(SecondaryButtonStyle())
-            .disabled(busy || newPassphrase.count < Self.minPassphrase
-                      || (needsOld(keys) && oldPassphrase.isEmpty))
+            .disabled(busy || (needsOld(keys) && oldPassphrase.isEmpty))
         }
     }
 
-    private func actionsPanel(_ state: NoteKeysState) -> some View {
-        RatsSectionPanel("Auf diesem Gerät", symbol: .fileText) {
+    @ViewBuilder
+    private func codeDetail(_ keys: NoteKeys) -> some View {
+        if let shown = code {
+            Text(shown)
+                .font(RatsFont.mono(15))
+                .foregroundStyle(RatsColor.text)
+                .textSelection(.enabled)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(12)
+                .background(RatsColor.stage, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(RatsColor.border, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                .accessibilityLabel("Notfall-Code \(shown)")
+            Text("Nur jetzt zu sehen. Schreib ihn auf.")
+                .font(RatsFont.body(12, weight: .medium))
+                .foregroundStyle(RatsColor.signalInk)
+            Button("Aufgeschrieben") { code = nil }
+                .buttonStyle(SecondaryButtonStyle())
+        } else {
+            oldPassphraseIfNeeded(keys)
+            Button {
+                step { try await newRecoveryCode(keys) }
+            } label: {
+                Text(keys.wrappedRecovery == nil ? "Notfall-Code erstellen" : "Neuen Code erzeugen")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(SecondaryButtonStyle())
+            .disabled(busy || (needsOld(keys) && oldPassphrase.isEmpty))
+        }
+    }
+
+    @ViewBuilder
+    private func passphraseDetail(_ keys: NoteKeys) -> some View {
+        oldPassphraseIfNeeded(keys)
+        SecureField(keys.wrappedPassphrase == nil ? "Passphrase (mindestens \(Self.minPassphrase) Zeichen)"
+                                                  : "Neue Passphrase (mindestens \(Self.minPassphrase) Zeichen)",
+                    text: $newPassphrase)
+            .textContentType(.newPassword)
+            .font(RatsFont.body(15))
+            .padding(.horizontal, 12)
+            .frame(minHeight: 44)
+            .background(RatsColor.stage, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(RatsColor.border))
+        Button {
+            step { try await setPassphrase(keys) }
+        } label: {
+            Text(busy ? "Rechnet …" : (keys.wrappedPassphrase == nil ? "Passphrase anlegen" : "Passphrase ändern"))
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(SecondaryButtonStyle())
+        .disabled(busy || newPassphrase.count < Self.minPassphrase
+                  || (needsOld(keys) && oldPassphrase.isEmpty))
+    }
+
+    // MARK: This device
+
+    private var deviceCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MonoKicker("Auf diesem Gerät")
+                .padding(.bottom, 6)
             if let export {
                 ShareLink(item: export) {
-                    RatsLabel("Datei teilen oder sichern", .download)
-                        .frame(maxWidth: .infinity)
+                    deviceRow(.download, "Datei teilen oder sichern", detail: "Alle Notizen als eine Datei",
+                              tint: RatsColor.primary)
                 }
-                .buttonStyle(PrimaryButtonStyle())
+                .buttonStyle(RatsPlainButtonStyle())
             } else {
-                Button { step { try await exportAll() } } label: {
-                    RatsLabel("Alle Notizen exportieren", .download)
-                        .frame(maxWidth: .infinity)
+                Button {
+                    if let keys = state?.keys, needsOld(keys) {
+                        exportAsk.toggle()
+                    } else {
+                        step { try await exportAll() }
+                    }
+                } label: {
+                    deviceRow(.download, "Alle Notizen exportieren", detail: "Als Datei, zum Sichern",
+                              tint: RatsColor.primary, chevron: exportAsk ? .chevronDown : .chevronRight)
                 }
-                .buttonStyle(SecondaryButtonStyle())
+                .buttonStyle(RatsPlainButtonStyle())
                 .disabled(busy)
+                if exportAsk, let keys = state?.keys, needsOld(keys) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        oldPassphraseField
+                        Button { step { try await exportAll() } } label: {
+                            Text(busy ? "Rechnet …" : "Exportieren").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .disabled(busy || oldPassphrase.isEmpty)
+                    }
+                    .padding(.leading, 48)
+                    .padding(.bottom, 14)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
             }
-            Button("Auf diesem Gerät sperren") {
-                model.lockNotes()
-                message = "Auf diesem Gerät gesperrt."
+            if model.notesKey != nil {
+                Rectangle().fill(RatsColor.separator).frame(height: 1)
+                Button {
+                    model.lockNotes()
+                    message = "Auf diesem Gerät gesperrt."
+                } label: {
+                    deviceRow(.lock, "Sperren", detail: "Beim nächsten Mal neu entsperren",
+                              tint: RatsColor.primary, chevron: nil)
+                }
+                .buttonStyle(RatsPlainButtonStyle())
             }
-            .buttonStyle(SecondaryButtonStyle())
-            .disabled(model.notesKey == nil)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .ratsCard()
+    }
+
+    private func deviceRow(_ glyph: RatsGlyph, _ title: String, detail: String, tint: Color,
+                           chevron: RatsGlyph? = .chevronRight) -> some View {
+        HStack(spacing: 12) {
+            RatsIcon(glyph, size: 15)
+                .foregroundStyle(tint)
+                .frame(width: 36, height: 36)
+                .background(tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(RatsFont.body(15, weight: .semibold))
+                    .foregroundStyle(RatsColor.text)
+                Text(detail)
+                    .font(RatsFont.body(12))
+                    .foregroundStyle(RatsColor.secondary)
+            }
+            Spacer(minLength: 6)
+            if let chevron {
+                RatsIcon(chevron, size: 13)
+                    .foregroundStyle(RatsColor.muted)
+            }
+        }
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
     }
 
     /// Starting over opens in place — no dialog (Tim's rule for the app:
     /// controls unfold at the card, 24.11.2026).
     private var resetPanel: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             if !resetOpen {
-                Button("Neu anfangen …") { resetOpen = true }
-                    .font(RatsFont.body(14, weight: .medium))
-                    .foregroundStyle(RatsColor.danger)
-                    .frame(minHeight: 44)
+                Button { resetOpen = true } label: {
+                    RatsLabel("Neu anfangen …", .rotateCcw, size: 13)
+                        .font(RatsFont.body(14, weight: .medium))
+                        .foregroundStyle(RatsColor.danger)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(RatsPlainButtonStyle())
             } else {
-                Text("Löscht alle Notizen und alle Schlüssel. Das lässt sich nicht rückgängig machen — gedacht für den Fall, dass kein Weg mehr zu den Notizen führt.")
-                    .font(RatsFont.body(13))
-                    .foregroundStyle(RatsColor.text)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .top, spacing: 10) {
+                    RatsIcon(.triangleAlert, size: 15)
+                        .foregroundStyle(RatsColor.danger)
+                    Text("Löscht alle Notizen und alle Wege dorthin. Das lässt sich nicht rückgängig machen.")
+                        .font(RatsFont.body(13, weight: .medium))
+                        .foregroundStyle(RatsColor.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 HStack(spacing: 10) {
                     Button("Alles löschen") { step { try await resetAll() } }
                         .buttonStyle(SignalButtonStyle())
@@ -232,13 +445,19 @@ struct NotesManagementView: View {
                 }
             }
         }
+        .padding(resetOpen ? 14 : 0)
+        .background(resetOpen ? RatsColor.dangerTint : Color.clear,
+                    in: RoundedRectangle(cornerRadius: RatsRadius.card, style: .continuous))
         .padding(.top, 4)
     }
 
     private var oldPassphraseField: some View {
-        SecureField("Bisherige Notiz-Passphrase", text: $oldPassphrase)
+        SecureField("Bisherige Passphrase", text: $oldPassphrase)
             .textContentType(.password)
-            .padding(10)
+            .font(RatsFont.body(15))
+            .padding(.horizontal, 12)
+            .frame(minHeight: 44)
+            .background(RatsColor.stage, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(RatsColor.border))
     }
 
@@ -291,10 +510,15 @@ struct NotesManagementView: View {
     }
 
     private func load() async {
+        // Remembered on this device counts as open — as at every note.
+        if let owner = model.user?.id { model.restoreNotesKey(owner: owner) }
         do {
             let loaded: NoteKeysState = try await model.api.get("/api/notes/keys")
             state = loaded
             loadError = nil
+            // Only the number: the notes stay sealed.
+            let list: NoteList? = try? await model.api.get("/api/notes")
+            noteCount = list?.notes.count
         } catch {
             loadError = error.localizedDescription
         }

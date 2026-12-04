@@ -5,7 +5,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import type { Offen } from "@/components/notiz/notiz-schloss";
 import { embedConfig, emit } from "./bridge";
-import { Einladung } from "./einladung";
+import { beitreten } from "./einladung";
 import { Panel } from "./panel";
 
 function farbschema(dark: boolean) {
@@ -49,16 +49,19 @@ async function start() {
   cfg.dk = "";
   const o: Offen = { owner: cfg.me.id, dk, keyVersion: cfg.keyVersion };
 
+  // Eine Einladung zeichnet die App selbst; hier nur der Schritt mit dem Schlüssel.
+  if (cfg.mode === "invite") {
+    emit({ type: "ready" });
+    await beitreten(o, cfg.invite ?? {});
+    return;
+  }
+
   const root = document.getElementById("root");
-  if (!root) return;
+  if (!root || !cfg.target) return;
   createRoot(root).render(
     <StrictMode>
       <main className="p-4 pb-10">
-        {cfg.mode === "invite"
-          ? <Einladung o={o} id={cfg.invite?.id} secret={cfg.invite?.secret} address={cfg.invite?.address} />
-          : cfg.target
-            ? <Panel o={o} cfg={cfg} target={cfg.target} />
-            : null}
+        <Panel o={o} cfg={cfg} target={cfg.target} />
       </main>
     </StrictMode>,
   );
@@ -66,6 +69,8 @@ async function start() {
 }
 
 void start().catch((e) => {
+  const message = e instanceof Error && e.message ? e.message : "Das hat nicht geklappt.";
+  emit({ type: "failed", message });
   const root = document.getElementById("root");
-  if (root) root.textContent = e instanceof Error ? e.message : "Das hat nicht geklappt.";
+  if (root) root.textContent = message;
 });
