@@ -125,13 +125,13 @@ def test_speichern_und_endpunkt(tmp_path):
                         kind="ris", probe=[bb.PROBE_BUDGETBERICHT],
                         document_id=FIX[vorlage]["document_id"], label=vorlage))
         assert "council_budget_measures" not in store.herkunft_luecken()
-        a = haushalt_budgetbericht(sub_budget=11, _user={}, store=store)
+        a = haushalt_budgetbericht(sub_budget=11, store=store)
         assert [r["as_of"] for r in a["reports"]] == ["2025-12-31", "2021-12-31"]
         assert a["as_of"] == "2025-12-31" and len(a["measures"]) == 8
         assert a["reports"][0]["planned"] == pytest.approx(1_715_500)
         assert a["measures"][0]["note"].startswith("Der Erweiterungsbau")
-        aelter = haushalt_budgetbericht(sub_budget=11, as_of="2021-12-31", _user={}, store=store)
+        aelter = haushalt_budgetbericht(sub_budget=11, as_of="2021-12-31", store=store)
         assert any(m["measure_no"] is None for m in aelter["measures"])
-        assert haushalt_budgetbericht(sub_budget=4, _user={}, store=store)["measures"] == []
+        assert haushalt_budgetbericht(sub_budget=4, store=store)["measures"] == []
     finally:
         store.close()

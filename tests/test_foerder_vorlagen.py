@@ -88,7 +88,7 @@ def test_endpunkt_traegt_vorlagen_und_antraege(tmp_path):
         vorlagen = [dict(r) for r in store._conn.execute(
             "SELECT template_number, title, raw_text FROM council_templates")]
         store.save_foerder_verweise(fv.verknuepfe(vorhaben, vorlagen))
-        a = haushalt_foerdermittel(_user={}, store=store)
+        a = haushalt_foerdermittel(store=store)
         assert [t["template_number"] for t in a["rows"][0]["templates"]] == ["23/0896"]
         assert [t["template_number"] for t in a["applications"]] == ["25/0893"]
     finally:

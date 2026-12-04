@@ -68,17 +68,17 @@ name.** Roles and their permissions live in `kern/roles.py`; the check is
 built by `require_permission("…")`:
 
 ```python
-require_budget = require_permission("budget")   # module constant next to the router
+require_tools = require_permission("council_tools")   # module constant next to the router
 …
-_user: dict = Depends(require_budget),
+_user: dict = Depends(require_tools),
 ```
 
 `user["role"] == "admin"` in a router is exactly the mistake this was built
 against: since 09/2026 an account carries **several** roles, and every new one
 would otherwise have to be added at every check. Whoever secures a whole
-section writes the guard for it — for the budget, `tests/test_rollen.py` holds
-that each of the twenty `/budget…` routes carries the check, and names the
-forgotten one.
+section writes the guard for it. (The budget routes carried such a guard
+until 12/2026; since the budget is public they stand in the public list of
+`tests/test_endpunkt_schutz.py` instead.)
 
 Locked or unconfirmed accounts get **403, not 401** — the iOS app uses that to
 tell whether to send the user to sign in or to explain the account state.

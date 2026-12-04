@@ -103,7 +103,7 @@ def test_endpunkt_rechnet_verteilung_ohne_rang(tmp_path):
                    "value": v, "unit": "eur_je_ew"} for (s, kopf, j), v in w.items()]
         store.save_staedtevergleich(bv.SERIES, zeilen, herkunft.Herkunft(
             kind="wegweiser", probe=[bv.PROBE], url=bv.DATEN_SEITE, label="Wegweiser"))
-        a = haushalt_bundesvergleich(_user={}, store=store)
+        a = haushalt_bundesvergleich(store=store)
         einkommen = next(k for k in a["indicators"] if k["key"] == "income_tax")
         j = next(y for y in einkommen["years"] if y["year"] == 2023)
         assert j["oldenburg"] == 527 and j["stats"]["n"] == 12
@@ -113,6 +113,6 @@ def test_endpunkt_rechnet_verteilung_ohne_rang(tmp_path):
         assert a["group"]["lower_saxony"] == 2               # Oldenburg und Osnabrück
         assert not any("rank" in k or "platz" in k for k in j)
         # Die Seite der acht Städte sieht die neue Reihe nicht.
-        assert all(v["series"] != bv.SERIES for v in haushalt_vergleich(_user={}, store=store)["values"])
+        assert all(v["series"] != bv.SERIES for v in haushalt_vergleich(store=store)["values"])
     finally:
         store.close()

@@ -17,7 +17,8 @@ agentisch auf den Daten handeln kann“.
 ## Was sie darf
 
 Nur lesen, höchstens drei Werkzeug-Runden je Antwort, danach antwortet sie
-(`tool_choice="none"`). Haushalts-Werkzeuge nur mit dem Recht `budget`.
+(`tool_choice="none"`). Haushalts-Werkzeuge für jedes Konto (bis 12/2026 nur
+mit dem Recht `budget`).
 
 | Werkzeug | liefert |
 |---|---|

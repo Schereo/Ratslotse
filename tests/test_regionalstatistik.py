@@ -71,14 +71,14 @@ def test_endpunkt_je_einwohner_alphabetisch(tmp_path):
                   for (k, j, i), v in l.werte.items() if j in l.bestanden]
         store.save_staedtevergleich(rs.SERIES, zeilen, herkunft.Herkunft(
             kind="regionalstatistik", probe=[rs.PROBE], url="https://x", label="71327"))
-        a = haushalt_schuldenvergleich(_user={}, store=store)
+        a = haushalt_schuldenvergleich(store=store)
         assert [y["year"] for y in a["years"]] == [2023]
         staedte = a["years"][0]["cities"]
         assert [c["city"] for c in staedte] == sorted(namen.values())
         ol = next(c for c in staedte if c["is_oldenburg"])
         assert ol["core_per_capita"] == round(46_577_118 / ol["population"], 2)
         assert all("rank" not in c for c in staedte)
-        assert all(v["series"] != rs.SERIES for v in haushalt_vergleich(_user={}, store=store)["values"])
+        assert all(v["series"] != rs.SERIES for v in haushalt_vergleich(store=store)["values"])
     finally:
         store.close()
 

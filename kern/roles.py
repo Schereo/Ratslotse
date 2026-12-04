@@ -4,7 +4,7 @@ Ein Konto trägt **mehrere** Rollen (Tabelle ``web_user_roles``); jede Rolle
 bündelt eine Menge von **Rechten**. Geprüft wird immer gegen ein Recht, nie
 gegen einen Rollennamen:
 
-    if "budget" in permissions_for(user["roles"]): ...
+    if "mandate" in permissions_for(user["roles"]): ...
 
 Der Unterschied ist der ganze Zweck dieser Datei. Ein ``role == "admin"``
 verstreut über Router und zwei Frontends heißt, dass jede neue Rolle an
@@ -13,7 +13,7 @@ meldet sich nicht, sie lässt einfach jemanden rein oder sperrt ihn aus. Ein
 Recht dagegen wird einmal hier vergeben; wer es hat, ergibt sich.
 
 Deshalb schickt ``/auth/me`` auch die **Rechte** mit und nicht nur die Rollen:
-Die Clients sollen `hatRecht(user, "budget")` fragen können, ohne zu wissen,
+Die Clients sollen `hatRecht(user, "council_tools")` fragen können, ohne zu wissen,
 welche Rollen es überhaupt gibt. Eine neue Rolle ist damit ein Eintrag in
 ``ROLES`` — ohne Frontend-Release, ohne App-Update im Store.
 """
@@ -26,7 +26,13 @@ from dataclasses import dataclass, field
 #: geschnitten wird erst, wenn sich zwei Rollen innerhalb eines Bereichs
 #: wirklich unterscheiden — vorher ist es Verwaltung ohne Nutzen.
 #:
-#: - ``budget``:  der Haushalts-Bereich (20 Seiten, 20 API-Routen)
+#: Der Haushalt hat KEIN Recht mehr (seit 12/2026, Tims Entscheidung
+#: 04.12.2026): Er ist öffentlich wie Beschlüsse und Sitzungen, auch ohne
+#: Konto. Bis dahin hing er am Recht ``budget`` — erst nur Ratsmitglieder
+#: und Fachpublikum, ab 08.11.2026 über die Standardrolle jedes Konto. Die
+#: Rolle *Fachpublikum*, die nur dieses Recht trug, ist mit ihm entfallen;
+#: steht sie noch in ``web_user_roles``, überliest ``known_roles`` sie.
+#:
 #: - ``mandate``: ein Ratsmandat — Benachrichtigungen ab Werk vollständig
 #:   (jede Tagesordnung jedes abonnierten Gremiums sofort; Tims Entscheidung
 #:   06.09.2026: „Leute mit Ratsmitgliedsstatus kriegen per Default alle Abos")
@@ -54,12 +60,7 @@ from dataclasses import dataclass, field
 #:   sind“. Ein eigenes Recht und nicht ``mandate``: Das regelt
 #:   Benachrichtigungen, und wer die Werkzeuge bekommt (etwa
 #:   Fraktionsmitarbeit), soll sich davon unabhängig vergeben lassen.
-#:
-#: Dass ``budget`` und ``mandate`` **zwei** Rechte sind und nicht eines, ist
-#: der Grund, warum es die Rolle *Fachpublikum* ohne einen einzigen weiteren
-#: Handgriff geben kann: Sie nimmt das eine und lässt das andere liegen.
-PERMISSIONS: tuple[str, ...] = ("budget", "mandate", "premium_models", "mcp", "council_tools",
-                                 "admin")
+PERMISSIONS: tuple[str, ...] = ("mandate", "premium_models", "mcp", "council_tools", "admin")
 
 
 @dataclass(frozen=True)
@@ -76,9 +77,8 @@ class Role:
 
 
 #: Die Rolle, die jedes Konto hat — auch ohne Zeile in ``web_user_roles``.
-#: Ihre Rechte gelten für alle (``permissions_for``). Bis 11/2026 trug sie
-#: keine; seit Tims Entscheidung vom 08.11.2026 gehört der Haushalt allen
-#: (``budget``) — kurz vor den Haushaltsberatungen des neuen Rats.
+#: Ihre Rechte gelten für alle (``permissions_for``). Vom 08.11. bis 12/2026
+#: trug sie ``budget``; seit der Haushalt öffentlich ist, wieder keines.
 DEFAULT_ROLE = "user"
 
 ROLES: dict[str, Role] = {
@@ -87,7 +87,6 @@ ROLES: dict[str, Role] = {
         label="Nutzer*in",
         description="Der Standard: Ratsinhalte, eigene Themen, Benachrichtigungen, KI-Frage "
                     "und der Haushalts-Bereich.",
-        permissions=frozenset({"budget"}),
         assignable=False,
     ),
     "research_plus": Role(
@@ -106,32 +105,17 @@ ROLES: dict[str, Role] = {
         label="MCP-Zugang",
         description="Darf persönliche Schlüssel für den MCP-Server ausstellen und damit "
                     "einen eigenen Agenten (Claude, ChatGPT, Cursor …) an die Ratsdaten "
-                    "anschließen — lesend, ohne Haushalt. Wird zusätzlich zu einer anderen "
+                    "anschließen — lesend. Wird zusätzlich zu einer anderen "
                     "Rolle vergeben.",
         # Ein Zusatz wie „Recherche Plus“: genau dieses eine Recht.
         permissions=frozenset({"mcp"}),
     ),
-    "expert": Role(
-        key="expert",
-        label="Fachpublikum",
-        description="Zusätzlich der Haushalts-Bereich mit allen Zahlen, Belegen und Auswertungen. "
-                    "Benachrichtigungen bleiben die normalen — wer hier Tagesordnungen will, "
-                    "schaltet sie selbst ein.",
-        # Bewusst NUR `budget`. Wer den Haushalt braucht, aber nicht im Rat
-        # sitzt — Verwaltung, Presse, sachkundige Bürger*innen,
-        # Fraktionsmitarbeit — will die Zahlen, nicht die Tagesordnung jedes
-        # abonnierten Gremiums am Tag ihrer Veröffentlichung. Tims Auftrag
-        # 21.09.2026: „erweiterte Informationen wie den Haushalt, aber nicht
-        # Updates über jeden abonnierten Ausschuss."
-        permissions=frozenset({"budget"}),
-    ),
     "council_member": Role(
         key="council_member",
         label="Ratsmitglied",
-        description="Zusätzlich der Haushalts-Bereich mit allen Zahlen, Belegen und Auswertungen, "
-                    "die Werkzeuge für die Ratsarbeit (etwa der Mehrheitsrechner); "
+        description="Zusätzlich die Werkzeuge für die Ratsarbeit (etwa der Mehrheitsrechner); "
                     "Benachrichtigungen ab Werk vollständig.",
-        permissions=frozenset({"budget", "mandate", "council_tools"}),
+        permissions=frozenset({"mandate", "council_tools"}),
     ),
     "admin": Role(
         key="admin",
@@ -147,16 +131,13 @@ ROLES: dict[str, Role] = {
 #: Die Reihenfolge, in der Rollen angezeigt und in die Kompatibilitäts-Spalte
 #: `web_users.role` geschrieben werden — schwächste zuerst.
 #:
-#: „Schwächste zuerst" heißt hier: nach Umfang der Rechte. *Fachpublikum*
-#: trägt eine echte Teilmenge dessen, was *Ratsmitglied* trägt, und steht
-#: deshalb davor — wer beide Rollen hat, erscheint als Ratsmitglied.
+#: „Schwächste zuerst" heißt hier: nach Umfang der Rechte.
 #:
 #: *Recherche Plus* steht direkt nach dem Standard: Sie ist ein Zusatz, der
 #: neben jeder anderen Rolle vergeben wird, und soll in der Alt-Spalte nie
 #: eine davon verdrängen — ein Ratsmitglied mit Recherche Plus erscheint dort
 #: als Ratsmitglied, ein Admin als Admin. Dasselbe gilt für *MCP-Zugang*.
-ROLE_ORDER: tuple[str, ...] = ("user", "research_plus", "mcp_access", "expert", "council_member",
-                               "admin")
+ROLE_ORDER: tuple[str, ...] = ("user", "research_plus", "mcp_access", "council_member", "admin")
 
 
 def known_roles(roles) -> list[str]:

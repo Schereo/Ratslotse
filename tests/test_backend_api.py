@@ -7845,31 +7845,17 @@ def test_council_parties_liefert_kanonische_filterwerte(client):
 
 
 # ---- Rollen und Rechte ----
-def test_haushalt_ist_offen_fuer_jedes_konto_und_zu_ohne_anmeldung(client):
+def test_haushalt_ist_offen_auch_ohne_anmeldung(client):
     """Der Beweis am laufenden Server statt an der Signatur.
 
-    Seit 08.11.2026 (Tims Entscheidung) trägt die Standardrolle das Recht
-    `budget`: Jedes angemeldete Konto sieht den Haushalt, ohne Anmeldung
-    bleibt er zu. Bis dahin bekam ein reguläres Konto hier 403.
+    Seit 12/2026 (Tims Entscheidung 04.12.2026) ist der Haushalt öffentlich
+    wie Beschlüsse und Sitzungen. Bis 08.11.2026 bekam ein reguläres Konto
+    hier 403, bis 12/2026 ein Besuch ohne Anmeldung 401 — und der App-Link
+    auf /haushalt landete im Browser vor einer Anmeldung.
     """
-    assert client.get("/api/council/budget/data-status").status_code == 401
+    assert client.get("/api/council/budget/data-status").status_code == 200
+    assert client.get("/api/council/budget/plan/klimaschutz").status_code in (200, 404)
     _register(client, "buerger@example.org")
-    assert client.get("/api/council/budget/data-status").status_code == 200
-
-    store = Store(RATSLOTSE_DB)
-    try:
-        uid = store.get_web_user_by_email("buerger@example.org")["id"]
-        store.set_web_user_roles(uid, ["council_member"])
-    finally:
-        store.close()
-    assert client.get("/api/council/budget/data-status").status_code == 200
-
-    # Der Admin kommt über sein eigenes Recht hinein, ohne Ratsmandat.
-    store = Store(RATSLOTSE_DB)
-    try:
-        store.set_web_user_roles(uid, ["admin"])
-    finally:
-        store.close()
     assert client.get("/api/council/budget/data-status").status_code == 200
 
 
@@ -7879,7 +7865,7 @@ def test_konto_schickt_seine_rechte_mit(client):
     Rolle bräuchte ein App-Update im Store."""
     _register(client, "wer@example.org")
     me = client.get("/api/auth/me").json()
-    assert me["roles"] == [] and me["permissions"] == ["budget"]   # Standardrolle, s. kern/roles.py
+    assert me["roles"] == [] and me["permissions"] == []   # Standardrolle, s. kern/roles.py
     # `role` bleibt gefüllt: Die ausgelieferte App liest es als Pflichtfeld.
     assert me["role"] == "user"
 
@@ -7891,7 +7877,7 @@ def test_konto_schickt_seine_rechte_mit(client):
         store.close()
     me = client.get("/api/auth/me").json()
     assert me["roles"] == ["council_member"]
-    assert me["permissions"] == ["budget", "council_tools", "mandate"]
+    assert me["permissions"] == ["council_tools", "mandate"]
     assert me["role"] == "council_member"
 
 
@@ -7915,11 +7901,7 @@ def test_admin_verwaltet_rollen_und_sperrt_sich_nicht_selbst_aus(client):
     assert {r["key"] for r in katalog} == set(_roles.ROLES)
     assert [r["key"] for r in katalog] == list(_roles.ROLE_ORDER)
     nach_key = {r["key"]: r for r in katalog}
-    assert nach_key["council_member"]["permissions"] == ["budget", "council_tools", "mandate"]
-    # Fachpublikum: derselbe Haushalt, aber kein Mandat. Der Unterschied muss
-    # bis in den Katalog durchkommen, denn daraus baut das Panel seine Kästchen.
-    assert nach_key["expert"]["permissions"] == ["budget"]
-    assert nach_key["expert"]["assignable"] is True
+    assert nach_key["council_member"]["permissions"] == ["council_tools", "mandate"]
     assert nach_key["user"]["assignable"] is False
 
     r = client.put(f"/api/admin/users/{ziel_id}/roles", json={"roles": ["council_member"]})

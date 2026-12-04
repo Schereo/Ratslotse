@@ -583,7 +583,7 @@ def test_endpunkt_liefert_werte_und_den_beleg(tmp_path, kfa2026):
     try:
         store.save_staedtevergleich(
             "tax_capacity", sv.zeilen_steuerkraft(sv.lies_kfa(kfa2026)), _herkunft())
-        answer = haushalt_vergleich(_user=None, store=store)
+        answer = haushalt_vergleich(store=store)
 
         assert len(answer["cities"]) == 8
         oldenburg = next(s for s in answer["cities"] if s["is_oldenburg"])

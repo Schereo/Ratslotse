@@ -11,10 +11,8 @@
  * "admin"`. Jede neue Rolle hätte alle sechs gebraucht, und die vergessene
  * Stelle meldet sich nicht — sie lässt jemanden rein oder sperrt ihn aus.
  *
- * Diese Datei ersetzt `lib/haushalt-frei.ts`: Der Haushalt hing an einem
- * Umgebungs-Gate (`NEXT_PUBLIC_RATSLOTSE_ENV === "dev"`) und hängt jetzt am
- * Recht `budget`. Damit fährt der Bereich mit nach Prod und ist dort für
- * Ratsmitglieder sichtbar, statt für alle zu verschwinden.
+ * Der Haushalt hing bis 12/2026 hier mit dran (Recht `budget`, davor ein
+ * Umgebungs-Gate). Seit er öffentlich ist, braucht er keine Prüfung mehr.
  */
 import type { User } from "./types";
 
@@ -39,11 +37,6 @@ type MitRechten = { permissions?: readonly string[] | null };
  */
 export function hatRecht(user: MitRechten | null | undefined, recht: Recht): boolean {
   return !!user?.permissions?.includes(recht);
-}
-
-/** Der Haushalts-Bereich: 20 Seiten, 20 API-Routen, ein Recht. */
-export function darfHaushalt(user: MitRechten | null | undefined): boolean {
-  return hatRecht(user, "budget");
 }
 
 /** Das Admin-Panel. Ersetzt das verstreute `user.role === "admin"`. */

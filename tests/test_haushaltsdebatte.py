@@ -463,16 +463,16 @@ def test_endpunkt_liefert_den_wortlaut_nur_fuer_einen_jahrgang():
     bestand = Bestand()
     unberuehrt = copy.deepcopy(bestand.runden)
 
-    assert haushalt_streit(year=None, texts=None, _user={}, store=bestand) == {"rounds": unberuehrt}
-    alt = haushalt_streit(year=None, texts="2025", _user={}, store=bestand)
+    assert haushalt_streit(year=None, texts=None, store=bestand) == {"rounds": unberuehrt}
+    alt = haushalt_streit(year=None, texts="2025", store=bestand)
     assert texte(alt) == {2026: [None], 2025: ["Rede 2025"]}
     # Gezählt werden kann weiter: Der Beitrag steht da, nur ohne Wortlaut.
     beitrag = alt["rounds"][0]["stationen"][0]["debatte"][0]
     assert {k: v for k, v in beitrag.items() if k != "text"} == {
         k: v for k, v in unberuehrt[0]["stationen"][0]["debatte"][0].items() if k != "text"}
-    assert texte(haushalt_streit(year=None, texts="latest", _user={}, store=bestand)) == {
+    assert texte(haushalt_streit(year=None, texts="latest", store=bestand)) == {
         2026: ["Rede 2026"], 2025: [None]}
     # Ein Jahr ohne Runde fällt auf den jüngsten zurück — wie die Seite.
-    assert texte(haushalt_streit(year=None, texts="2017", _user={}, store=bestand)) == {
+    assert texte(haushalt_streit(year=None, texts="2017", store=bestand)) == {
         2026: ["Rede 2026"], 2025: [None]}
     assert bestand.runden == unberuehrt

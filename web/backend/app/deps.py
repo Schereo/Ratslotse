@@ -205,7 +205,7 @@ def require_permission(permission: str) -> Callable[[dict], dict]:
     Der Rückgabewert ist selbst eine Dependency — gedacht als Modul-Konstante
     neben dem Router::
 
-        require_budget = Depends(require_permission("budget"))
+        require_tools = Depends(require_permission("council_tools"))
 
     Geprüft wird gegen das Recht, nie gegen einen Rollennamen: Welche Rollen
     das Recht tragen, steht in ``kern/roles.py`` und nur dort. Wer hier
@@ -229,8 +229,7 @@ def require_permission(permission: str) -> Callable[[dict], dict]:
         if permission not in rollen.permissions_for(user.get("roles")):
             raise HTTPException(
                 status.HTTP_403_FORBIDDEN,
-                "Dieser Bereich ist Ratsmitgliedern vorbehalten."
-                if permission == "budget" else "Fehlende Berechtigung.",
+                "Fehlende Berechtigung.",
             )
         return user
 

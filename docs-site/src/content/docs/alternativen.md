@@ -27,8 +27,7 @@ Vier Fragen trennen die Angebote:
 
 Ratslotse beantwortet sie so: öffentlich, eine Stadt (Oldenburg), tief.
 Beschlüsse, Vorlagen mit Anlagen, Protokolle mit Wortbeiträgen und
-Abstimmungen, Pressemitteilungen der Stadt, für Konten mit dem Recht
-`budget` auch der Haushalt. Dazu [Frag den Rat](/docs/frag-den-rat/) mit
+Abstimmungen, Pressemitteilungen der Stadt und der Haushalt. Dazu [Frag den Rat](/docs/frag-den-rat/) mit
 Belegen, Benachrichtigungen per Mail und Push, die
 [Live-Verfolgung der Ratssitzung](/docs/sitzungen/#live-verfolgung-der-ratssitzung),
 Web, iOS-App und ein [MCP-Server](/docs/mcp/). Andere Städte kommen nur im

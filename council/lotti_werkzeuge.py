@@ -78,8 +78,6 @@ MAX_RUNDEN = 3
 #: immer nur einer durch; gilt auch für den MCP-Server (`mcp_tools`).
 BLOCK_MAX = 4500
 
-_RECHT = "budget"
-
 #: Schritt 4 (24.09.2026): die Werkzeuge für Sitzungen, Beratungsfolge, Zählen,
 #: Betriebe, Gebühren, Kasse und andere Haushaltsseiten. Ein Schalter, damit
 #: die Messung mit und ohne auf demselben Stand läuft.
@@ -250,8 +248,11 @@ SEITEN = ("/haushalt", "/haushalt/einnahmen", "/haushalt/pflicht", "/haushalt/pr
 
 
 def schemas(permissions: frozenset[str] | set[str]) -> list[dict]:
-    """Die Werkzeuge, die dieses Konto benutzen darf."""
-    haushalt = _RECHT in permissions
+    """Die Werkzeuge, die dieses Konto benutzen darf.
+
+    Die Haushaltswerkzeuge hingen bis 12/2026 am Recht ``budget``; seit der
+    Haushalt öffentlich ist, bekommt sie jedes Konto. ``permissions`` bleibt
+    für Seiten mit eigenem Recht (``seite_lesen`` → ``knowledge``)."""
     aus: list[dict] = []
 
     def fn(name: str, props: dict, pflicht: list[str]) -> None:
@@ -261,16 +262,15 @@ def schemas(permissions: frozenset[str] | set[str]) -> list[dict]:
                            "additionalProperties": False}}})
 
     jahr = {"type": "integer", "minimum": 1990, "maximum": 2035}
-    if haushalt:
-        fn("haushalt_nachschlagen", {"suchbegriffe": {"type": "string"}}, ["suchbegriffe"])
-        fn("zeitreihe", {"reihe": {"type": "string", "enum": sorted(REIHEN)},
-                         "von_jahr": jahr, "bis_jahr": jahr}, ["reihe", "von_jahr", "bis_jahr"])
-        fn("produkt_zeitreihe", {"produkt": {"type": "string"}, "von_jahr": jahr,
-                                 "bis_jahr": jahr}, ["produkt", "von_jahr", "bis_jahr"])
-        fn("rechnen", {"art": {"type": "string", "enum": list(RECHENARTEN)},
-                       "werte": {"type": "array", "items": {"type": "number"}, "minItems": 1,
-                                 "maxItems": 6},
-                       "jahr": jahr}, ["art", "werte"])
+    fn("haushalt_nachschlagen", {"suchbegriffe": {"type": "string"}}, ["suchbegriffe"])
+    fn("zeitreihe", {"reihe": {"type": "string", "enum": sorted(REIHEN)},
+                     "von_jahr": jahr, "bis_jahr": jahr}, ["reihe", "von_jahr", "bis_jahr"])
+    fn("produkt_zeitreihe", {"produkt": {"type": "string"}, "von_jahr": jahr,
+                             "bis_jahr": jahr}, ["produkt", "von_jahr", "bis_jahr"])
+    fn("rechnen", {"art": {"type": "string", "enum": list(RECHENARTEN)},
+                   "werte": {"type": "array", "items": {"type": "number"}, "minItems": 1,
+                             "maxItems": 6},
+                   "jahr": jahr}, ["art", "werte"])
     fn("ratsarchiv_suchen", {"suchbegriffe": {"type": "string"}}, ["suchbegriffe"])
     fn("spielplaetze", {"name": {"type": "string"}, "ortsbereich": {"type": "string"},
                         "typ": {"type": "string"},
@@ -286,14 +286,13 @@ def schemas(permissions: frozenset[str] | set[str]) -> list[dict]:
         fn("beratungsfolge", {"vorlage": {"type": "string"}}, ["vorlage"])
         fn("beschluesse_zaehlen", {"jahr": jahr, "themenfeld": {"type": "string"},
                                    "gremium": {"type": "string"}}, ["jahr"])
-        if haushalt:
-            fn("betrieb_zeitreihe", {"betrieb": {"type": "string"}, "von_jahr": jahr,
-                                     "bis_jahr": jahr}, ["betrieb", "von_jahr", "bis_jahr"])
-            fn("gebuehren_zeitreihe", {"bereich": {"type": "string"}, "von_jahr": jahr,
-                                       "bis_jahr": jahr}, ["bereich", "von_jahr", "bis_jahr"])
-            monat = {"type": "string", "description": "JJJJ-MM"}
-            fn("kassenstand", {"von_monat": monat, "bis_monat": monat}, ["von_monat", "bis_monat"])
-            fn("seite_lesen", {"route": {"type": "string", "enum": list(SEITEN)}}, ["route"])
+        fn("betrieb_zeitreihe", {"betrieb": {"type": "string"}, "von_jahr": jahr,
+                                 "bis_jahr": jahr}, ["betrieb", "von_jahr", "bis_jahr"])
+        fn("gebuehren_zeitreihe", {"bereich": {"type": "string"}, "von_jahr": jahr,
+                                   "bis_jahr": jahr}, ["bereich", "von_jahr", "bis_jahr"])
+        monat = {"type": "string", "description": "JJJJ-MM"}
+        fn("kassenstand", {"von_monat": monat, "bis_monat": monat}, ["von_monat", "bis_monat"])
+        fn("seite_lesen", {"route": {"type": "string", "enum": list(SEITEN)}}, ["route"])
     return aus
 
 
