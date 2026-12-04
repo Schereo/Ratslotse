@@ -28,6 +28,8 @@ from council.scraper import CouncilScraper
     "Protokoll AAA 17.08.2026",                      # der Ausschuss, der es weglässt
     "Protokoll ASUK 11.06.2026",
     "Niederschrift über die Sitzung vom 01.06.2026",
+    "Protokoll mit Anlagen",                         # AAA 31.03.2014: das Protokoll selbst
+    "BEGH 02 15 Protokoll öffentl. Teil",
 ])
 def test_oeffentliches_protokoll_wird_erkannt(label):
     assert is_public_protocol_label(label)
@@ -41,6 +43,13 @@ def test_oeffentliches_protokoll_wird_erkannt(label):
     "Genehmigung des Protokolls Nr. 07/26 vom 11.05.2026",
     "Vorlage",
     "Aushang",
+    # Anlagen ZUM Protokoll (Ratsinfo 2007–2021, jeweils statt eines Protokolls gelesen):
+    "Anlage 1 zur Niederschrift",
+    "Anlage zu TOP 4.4 der Niederschrift",
+    "Antrag Grüne, TOP 8.01 - Kohlekraftwerke - Anlage 1 Niederschrift",
+    "Protokollanlage 1 IBIS-Präsentation 2014",
+    "Protokoll 04/16 Anlage 1",
+    "IntA 1-17 Protokoll Anlagen",
 ])
 def test_fremde_beschriftungen_bleiben_draussen(label):
     assert not is_public_protocol_label(label)

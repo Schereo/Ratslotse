@@ -35,6 +35,13 @@ _session.headers["User-Agent"] = "Mozilla/5.0"
 #: nicht: Es steht öffentlich gar nicht zum Abruf, und was daraus zitiert würde,
 #: gehörte nicht auf die Seite.
 _NICHTOEFFENTLICH = re.compile(r"nicht[-\s]?öffentlich")
+#: A protocol's annexes carry the word too: "Anlage 1 zur Niederschrift",
+#: "Protokollanlage 1 IBIS-Präsentation", "Protokoll 04/16 Anlage 2". Measured
+#: on 04.12.2026: 14 sessions 2007–2021 had an annex (a letter, a fax, slides)
+#: read as their protocol, each with zero decisions. "Protokoll mit Anlagen"
+#: is the protocol itself.
+_ANNEX = re.compile(r"anlage")
+_WITH_ANNEX = re.compile(r"(mit|inkl\.?|inklusive|einschl\.?|einschließlich|samt|nebst|und)\s+anlage")
 
 
 def is_public_protocol_label(label: str) -> bool:
@@ -69,6 +76,8 @@ def is_public_protocol_label(label: str) -> bool:
     # Niederschrift dieser Sitzung herein, und die Beschlüsse landeten am
     # falschen Tag. (Vorher hielt die Pflicht zum Wort „öffentlich" das ab.)
     if "genehmigung" in l or "protokolls" in l:
+        return False
+    if _ANNEX.search(l) and not _WITH_ANNEX.search(l):
         return False
     return True
 
@@ -127,6 +136,34 @@ def page_offsets(seiten: list[str]) -> list[int]:
     return offsets
 
 
+#: Below this many characters per page on average, a protocol PDF is a scan.
+#: Measured on 04.12.2026: 33 scanned protocols (2014–2020, mostly the
+#: Ausschuss für Allgemeine Angelegenheiten) held one character per page, and
+#: the extraction found no decision in any of them — silently, status "ok".
+SCAN_CHARS_PER_PAGE = 100
+
+
+def is_scan(pages: list[str]) -> bool:
+    """True if the PDF has (almost) no text layer."""
+    return bool(pages) and sum(len(p.strip()) for p in pages) < SCAN_CHARS_PER_PAGE * len(pages)
+
+
+def _ocr_pages(data: bytes) -> list[str]:
+    """Read a scanned PDF page by page (``council.ocr``, about 0.2 ct a page)."""
+    import io
+
+    import pypdf
+
+    from council import ocr
+    pages: list[str] = []
+    for page in pypdf.PdfReader(io.BytesIO(data)).pages:
+        try:
+            pages.append(ocr.lies_seite(ocr.aufrichten(ocr.seite_als_bild(page))))
+        except ocr.OcrFehler:
+            pages.append("")
+    return pages
+
+
 def extract_pdf_text(url: str) -> tuple[str, int, list[int]]:
     """Download a PDF and return (text, n_pages, page_offsets)."""
     r = ris.fetch(_session, url, timeout=45)
@@ -134,6 +171,11 @@ def extract_pdf_text(url: str) -> tuple[str, int, list[int]]:
     # 25 Protokollen), der TOP-Schnitt trifft mit beiden gleich oft
     # (``council/anlagentext.py``).
     seiten = anlagentext.pdf_seiten(r.content)
+    if is_scan(seiten):
+        gelesen = _ocr_pages(r.content)
+        if not is_scan(gelesen):
+            logger.info("Protokoll ohne Textebene per OCR gelesen (%d Seiten): %s", len(gelesen), url)
+            seiten = gelesen
     return "\n".join(seiten), len(seiten), page_offsets(seiten)
 
 
