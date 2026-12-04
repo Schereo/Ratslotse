@@ -138,7 +138,10 @@ function UpdateSection({ kind, groups, window, userId }: { kind: Kind; groups: G
   const count = groups.reduce((n, group) => n + group.count, 0);
   const firstDate = groups.map(group => group.first_session_date).sort()[0];
   const lastDate = groups.map(group => group.last_session_date).sort().at(-1)!;
-  return <div>
+  // An open section is one tinted surface, header and committees together, so
+  // the rows below read as this section's and not as the start of the next one
+  // (Tim, 04.12.2026). The divider between sections stays on the outer div.
+  return <div><div className={cn("transition-colors", expanded && "-mx-2 my-1.5 rounded-xl bg-primary/[0.045] px-2")}>
     <div className="flex items-center gap-1">
       <button type="button" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}
         className={`-ml-2 flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
@@ -161,18 +164,26 @@ function UpdateSection({ kind, groups, window, userId }: { kind: Kind; groups: G
       {groups.slice(0, 2).map(group => <UpdateLink key={group.committee} item={group.latest} />)}
     </div>}
     <div id={id} hidden={!expanded}>
-      {expanded && <div className={`pb-3 ${styles.arrival}`}>
-        <ul className="divide-y divide-border/60">
-          {groups.slice(0, visible).map(group => <li key={group.committee}>
-            <UpdateGroup group={group} window={window} userId={userId} />
-          </li>)}
-        </ul>
-        {visible < groups.length && <Button variant="ghost" className="min-h-11 h-auto whitespace-normal" onClick={() => setVisible(visible + 4)}>
-          Weitere Gremien ({groups.length - visible})
-        </Button>}
+      {expanded && <div className={`flex pb-3 @[15rem]/rueckblick:gap-3 ${styles.arrival}`}>
+        {/* The section's own line, from under the count down to its last
+            committee; the committees step in under the section title. Only
+            with room: at very large text the indent would leave them none. */}
+        <span aria-hidden className="relative hidden w-[2ch] shrink-0 font-display text-2xl font-bold @[15rem]/rueckblick:block">
+          <span className="absolute bottom-1 top-0 left-[calc(0.5ch-1px)] w-0.5 rounded-full bg-primary/30" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <ul className="divide-y divide-border/60">
+            {groups.slice(0, visible).map(group => <li key={group.committee}>
+              <UpdateGroup group={group} window={window} userId={userId} />
+            </li>)}
+          </ul>
+          {visible < groups.length && <Button variant="ghost" className="min-h-11 h-auto whitespace-normal" onClick={() => setVisible(visible + 4)}>
+            Weitere Gremien ({groups.length - visible})
+          </Button>}
+        </div>
       </div>}
     </div>
-  </div>;
+  </div></div>;
 }
 
 function UpdateGroup({ group, window, userId }: { group: Group; window: Updates; userId: number }) {
