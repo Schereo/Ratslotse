@@ -510,33 +510,61 @@ iOS-Schrift.
   darüber eingeschoben spränge der Text, den man gerade liest.
 - **Bericht aus Bausteinen** (Recherche Plus, `components/bericht-bausteine.tsx`,
   seit 12/2026): Das Modell wählt die Form, die Komponenten folgen den Mustern
-  hier. Urteil als großes Badge in Semantik-Tints (Ja grün, Nein rot,
-  Teilweise amber, Noch offen neutral), auf dem Handy über dem Satz, ab `sm`
-  daneben. Kennzahlen als Kacheln wie die Eckdaten (Radius 10, `bg-muted/60`,
-  Bricolage 24). Verlauf als Zeitstrahl (RG-03), die jüngste Station gefüllt
-  mit Halo. Tagesordnung mit den Ergebnis-Badges der Beschlussseiten.
-  Positionen mit Parteipunkt, Name 700 und Haltungs-Chip in Semantik-Tints.
-  Was die Unterlagen nicht hergeben, steht gestrichelt und kursiv (§ 4) mit
-  gestricheltem Kreis. Jeder Beleg steht im Satz, nie in einer eigenen Zeile.
-  Vor jeder Überschrift ein 16-px-Zeichen in Primär /70 (Verlauf, Kennzahlen,
-  Abstimmung …): Man sieht die Form des Berichts beim Überfliegen.
-  **Datenbausteine stehen auf einer Karte** (`bg-card`, Rahmen, Radius 12),
-  Fließtext bleibt auf der Seite: Kennzahlen, Tabelle, Verfahrensstand,
-  Abstimmung. **Verfahrensstand** (Daten aus der Datenbank): Mono-Kicker mit
-  Kennung und rechts „Schritt 3 von 5“ bzw. „nächste Beratung in 2 Wochen“,
-  darunter der Zeitstrahl. Erledigt = gefüllter Punkt auf durchgezogener
-  Schiene, eine Sitzung ohne verzeichnetes Ergebnis = hohler Punkt, der
-  aktuelle Schritt in der primary/6-Box („LÄUFT GERADE“ / „ALS NÄCHSTES“),
-  was aussteht gestrichelt. Künftige Termine sagen ihren Abstand („in 2
-  Wochen“, im Browser gerechnet). **Abstimmung** als Text wie die Kachel der
-  Eckdaten, nie als Grafik, darunter „IM SELBEN TAGESORDNUNGSPUNKT“ die
-  Vertagungs- und Änderungsanträge. Zeilen mit Beschluss öffnen ihn: Fläche
-  und Pfeil unter dem Zeiger. **Bewegung** (§ 7): Die Bausteine laufen
-  gestaffelt ein, Verlauf und Verfahrensstand gehen chronologisch auf
-  (`.zeitleiste-auf`), Kennzahlen zählen hoch (`useCountUp`), das Urteil und
-  das Ergebnis der Abstimmung springen kurz auf (`animate-pop-in`). Am
-  aktuellen Schritt läuft ein Ring nach außen und ruht 60 % des Takts
-  (`.verfahren-jetzt`).
+  hier. **Kopf jedes Abschnitts:** Zeichen in einer 28-px-Kachel (Radius 8,
+  bg primary/10), Titel in Bricolage, eine Haarlinie bis zum Rand und rechts
+  die ehrliche Angabe in Mono („2023–2026“, „6 Punkte“) — man sieht die Form
+  des Berichts beim Überfliegen. **Datenbausteine stehen auf einer Karte**
+  (`bg-card`, Rahmen, Radius 12, Schatten § 4), Fließtext bleibt auf der
+  Seite.
+  - **Urteil** ist die Schlagzeile: Karte mit 40-px-Scheibe samt Zeichen
+    (Haken, Kreuz, halber Kreis, Sanduhr) und dem Wort in Bricolage 24; der
+    Ton (Semantik-Tints) steht nur in Scheibe und Wort, daneben hinter einer
+    Haarlinie der Satz — auf dem Handy darunter.
+  - **Kennzahlen:** die Zahl groß (allein 30, sonst 24, zu dritt 22), „rund“
+    davor und die Einheit dahinter kleiner und gedämpft, darüber ein
+    3-px-Strich in Primär. Eine Zahl steht allein über die volle Breite, drei
+    stehen in einer Reihe; auf dem Handy zwei Spalten, mit einem langen
+    Betrag („57.339.000 € netto“) eine.
+  - **Verlauf:** ab `sm` eine Datumsspalte links der Schiene (Tag.Monat,
+    darunter das Jahr — kräftig, wo es wechselt). **Mehr Zeit zwischen zwei
+    Stationen, mehr Schiene** (vier Stufen: unter 2, unter 8, unter 20 Monate,
+    mehr), aber nur, wenn jede Station ein volles Datum trägt. Die letzte
+    Station steht in der primary/6-Box mit „ZULETZT · vor 6 Monaten“.
+  - **Verfahrensstand** (Daten aus der Datenbank): Mono-Kicker mit Kennung,
+    rechts je Schritt ein 10-px-Kästchen (gefüllt = erledigt, Ring = aktuell,
+    gestrichelt = steht aus; die Kästchen der Maßnahmen) und „Schritt 3 von
+    5“ bzw. „nächste Beratung in 2 Wochen“. Darunter der Zeitstrahl: erledigt
+    = gefüllter Punkt auf durchgezogener Schiene, Sitzung ohne verzeichnetes
+    Ergebnis = hohler Punkt, der aktuelle Schritt in der primary/6-Box
+    („LÄUFT GERADE“ / „ALS NÄCHSTES“), was aussteht gestrichelt. Eine laufende
+    Beteiligung trägt ein Band in der Grammatik des Zeitbands: ein Ton von
+    Beginn bis Ende, heute ein 1,5-px-Strich in Signal-Orange, kein Füllstand.
+  - **Abstimmung** als Text, nie als Grafik: Ergebnis-Badge, „Mehrheitlich“
+    in Bricolage 24, die Zählungen als Chips (Gegenstimmen im Fehler-Tint),
+    darunter „IM SELBEN TAGESORDNUNGSPUNKT“ die Anträge mit dem Ergebnis in
+    einer Spalte am rechten Rand.
+  - **Tagesordnung:** Titel links, Ergebnis-Badge rechts in einer Spalte —
+    wer sie hinunterliest, kennt die Sitzung.
+  - **Positionen** als Karten in zwei Spalten: Parteipunkt, Name 700, rechts
+    der Haltungs-Chip mit Zeichen; die Haltung ist außerdem die 3 px breite
+    linke Kante der Karte (eine Linie, keine Fläche). Eine Quelle in Worten
+    steht als Mono-Fuß der Karte, eine [id] bleibt Chip im Satz.
+  - **Nächste Schritte:** der Termin als Kalenderblatt (44 × 52, Monat auf
+    primary/10, Tag in Bricolage), ohne Termin ein gestricheltes Blatt mit
+    Sanduhr; daneben der Abstand („in 4 Wochen“, im Browser gerechnet).
+  - **Tabelle:** Kopf in Mono-Versalien, erste Spalte 600 und linksbündig,
+    Zahlenspalten rechtsbündig, Zeile unter dem Zeiger hinterlegt.
+  - Was die Unterlagen nicht hergeben, steht gestrichelt und kursiv (§ 4) mit
+    gestricheltem Kreis. Ein Beleg als [id] steht im Satz, nie in einer
+    eigenen Zeile. Zeilen mit Beschluss öffnen ihn: Fläche und Pfeil unter
+    dem Zeiger.
+  - **Bewegung** (§ 7) spielt erst, wenn der Baustein im Bild ist
+    (`lib/use-im-bild.ts`) — unter dem Falz spielte sie für niemanden. Die
+    Bausteine laufen gestaffelt ein, Verlauf und Verfahrensstand gehen
+    chronologisch auf (`.zeitleiste-auf`), Kennzahlen zählen hoch
+    (`useCountUp`), Scheibe, Badge, Kästchen und Kalenderblatt springen kurz
+    auf (`animate-pop-in`, alles unter 44 px). Am aktuellen Schritt läuft ein
+    Ring nach außen und ruht 60 % des Takts (`.verfahren-jetzt`).
 - **Parteien** (RG-09): Dot + Label 700 + Position 1–2 Sätze + Paraphrase kursiv
   „— Sprecher, Datum"; Badge „uneinheitlich" (Amber); Fußzeile „Paraphrasen,
   keine wörtlichen Zitate". Die Kopfzeile (Name · Haltung · Beiträge · „Dazu
@@ -1031,6 +1059,15 @@ unten sind der gemeinsame Nenner; die Bausteine dazu stehen in
   ein Zitat auf, fährt einmal ein Textmarker darüber: Unter dem Text liegt die
   Markierung, eine Decke in Kartenfarbe fährt per `transform` zur Seite weg.
   Kein animiertes `background-size`.
+- **Bewegung spielt im Bild, nicht beim Laden** (`lib/use-im-bild.ts`, seit
+  12/2026). Ein Baustein unter dem Falz, der beim Erscheinen der Seite schon
+  hochzählt und aufgeht, bewegt sich für niemanden — wer hinscrollt, findet
+  ihn fertig vor. Was beim Aufbau außerhalb des Fensters liegt, wartet
+  unsichtbar und läuft ein, sobald es ins Bild kommt; was schon im Bild
+  steht, spielt sofort. Nichts wartet auf ein Ereignis allein: Beobachter
+  **und** Scroll-Lauscher, weil gedrosselte WebViews Beobachter-Rückrufe
+  auslassen und der Inhalt sonst unsichtbar bliebe. Einmal erschienen,
+  bleibt es stehen — kein zweites Einlaufen beim Zurückscrollen.
 - **Gestaffelt heißt gedeckelt.** Der Versatz endet bei der sechsten Zeile
   (`components/staffel.tsx`); ohne Deckel käme die 40. Zeile einer
   Trefferliste 1,8 s nach der ersten und die Seite wirkte lahm statt lebendig.

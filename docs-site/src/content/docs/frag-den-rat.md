@@ -320,10 +320,12 @@ die Liste zum Nachlesen doppelte die Quellen.
 
 Jeder Baustein ist Daten mit einer Markdown-Fassung. Die Web-App zeichnet die
 Bausteine als eigene Komponenten (`components/bericht-bausteine.tsx`): das
-Urteil als Badge mit Zeichen, Kennzahlen als Kacheln, die auf ihren Wert
-hochzählen, den Verlauf und den Verfahrensstand als Zeitstrahl, der
-Station für Station aufgeht, die Tagesordnung mit Ergebnis-Badges und die
-Positionen mit Parteipunkt und Haltung. Sie bekommt die Daten als Stromrahmen `blocks` und, für einen wieder
+Urteil als Schlagzeile mit Zeichen, Kennzahlen als Kacheln, die auf ihren
+Wert hochzählen, den Verlauf als Zeitstrahl mit Datumsspalte, den
+Verfahrensstand mit einem Kästchen je Schritt, die Tagesordnung mit
+Ergebnis-Badges, die Positionen als Karten mit Parteipunkt und Haltung und
+die nächsten Schritte mit Kalenderblatt. Die Bewegung eines Bausteins
+beginnt erst, wenn er im Bild ist (`lib/use-im-bild.ts`). Sie bekommt die Daten als Stromrahmen `blocks` und, für einen wieder
 geöffneten Bericht, unter `sources.bausteine`. Belegnummern und Sprungmarken
 stammen weiter aus der Markdown-Fassung, die auch die iOS-App, die Mail und
 die Teilen-Seite zeigen. Ein neuer Baustein ist

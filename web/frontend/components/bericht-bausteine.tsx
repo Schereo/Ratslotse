@@ -12,14 +12,15 @@
  * headings carry the same anchors as its `## ` lines, so the jump marks keep
  * working.
  *
- * Motion (§ 7), each with a reason: the blocks arrive one after the other in
- * reading order; timeline and Verfahrensstand open chronologically with the
- * rail growing to the next station; key figures count up to their value; the
- * current step of a procedure breathes. Hover only where there is a target —
- * the rows that open a decision. Reduced motion shows the end state at once.
+ * Motion (§ 7), each with a reason, and only once a block is in view
+ * (`useImBild`) — below the fold it would play for nobody: the blocks arrive
+ * in reading order; timeline and Verfahrensstand open chronologically with
+ * the rail growing to the next station; key figures count up to their value;
+ * the current step of a procedure breathes. Hover only where there is a
+ * target — the rows that open a decision. Reduced motion shows the end state.
  */
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
 import {
   CalendarClock, Check, ChevronRight, CircleDashed, Contrast, Hash, History, Hourglass,
   ListChecks, Route, Table2, Users, Vote, X, type LucideIcon,
@@ -28,12 +29,13 @@ import { OutcomeBadge } from "@/components/decision-ui";
 import { AntwortText, parteiDot } from "@/components/qa-bausteine";
 import { STAFFEL, staffelStil } from "@/components/staffel";
 import {
-  abstandText, datumDe, ergebnisOutcome, haltungTon, mitBeleg, outcome, stationen, text, urteil,
-  zahlenSpalten, zahlTeile, zeilen,
+  abstandText, datumDe, ergebnisOutcome, fensterLage, haltungTon, kalenderblatt, mitBeleg, outcome,
+  seitText, stationen, text, urteil, zahlenSpalten, zahlTeile, zeilen, zeitachse,
   type BausteinTyp, type Daten, type SichtbarerBaustein, type Station, type Ton,
 } from "@/lib/bausteine";
 import { decisionHref, planHref } from "@/lib/routes";
 import { useCountUp } from "@/lib/use-countup";
+import { useImBild } from "@/lib/use-im-bild";
 import { cn } from "@/lib/utils";
 
 type Belege = {
@@ -49,39 +51,90 @@ const TON: Record<Ton, string> = {
   mix: "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300",
   neutral: "bg-muted text-muted-foreground",
 };
+const TON_SCHRIFT: Record<Ton, string> = {
+  pos: "text-green-700 dark:text-green-300",
+  neg: "text-red-700 dark:text-red-300",
+  mix: "text-amber-800 dark:text-amber-300",
+  neutral: "text-foreground",
+};
+/** The stance as a 3-px edge of a position card — a line, never an area (§ 2). */
+const TON_KANTE: Record<Ton, string> = {
+  pos: "border-l-green-600 dark:border-l-green-500",
+  neg: "border-l-red-600 dark:border-l-red-500",
+  mix: "border-l-amber-500",
+  neutral: "border-l-border",
+};
+const TON_ZEICHEN: Partial<Record<Ton, LucideIcon>> = { pos: Check, neg: X, mix: Contrast };
 
-/** A small sign before each heading: the form of the report at a glance. */
+/** A sign before each heading: the form of the report at a glance. */
 const ZEICHEN: Partial<Record<BausteinTyp, LucideIcon>> = {
   figures: Hash, timeline: History, agenda: ListChecks, positions: Users, table: Table2,
   next_steps: CalendarClock, procedure: Route, vote: Vote,
 };
 
-/** Data blocks stand on a card of their own — prose stays on the page. */
-const KARTE = "rounded-xl border border-border/70 bg-card";
+/** Data blocks stand on a card of their own (§ 4) — prose stays on the page. */
+const KARTE = "rounded-xl border border-border/70 bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)]";
+const KICKER = "font-mono text-[10.5px] font-semibold uppercase tracking-wider";
+
+/** Is the block in view yet? Its motion starts only then. */
+const ImBild = createContext(true);
+const useAktiv = () => useContext(ImBild);
 
 export function BerichtBausteine({ bausteine, ankerPrefix, ...belege }: Belege & {
   bausteine: SichtbarerBaustein[];
   ankerPrefix?: string;
 }) {
   return (
-    <div className="flex flex-col gap-5">
-      {bausteine.map((b, i) => {
-        const Zeichen = ZEICHEN[b.typ];
-        return (
-          <section key={i} className={cn("min-w-0", STAFFEL)} style={staffelStil(i)}
-            aria-label={b.titel || undefined}>
-            {b.titel && (
-              <h3 id={ankerPrefix && b.anker !== null ? `${ankerPrefix}-${b.anker}` : undefined}
-                className="mb-2.5 flex scroll-mt-16 items-center gap-2 font-display text-lg font-bold tracking-tight">
-                {Zeichen && <Zeichen aria-hidden className="h-4 w-4 shrink-0 text-primary/70" strokeWidth={2.25} />}
-                {b.titel}
-              </h3>
-            )}
-            <Inhalt b={b} {...belege} />
-          </section>
-        );
-      })}
+    <div className="flex flex-col gap-6">
+      {bausteine.map((b, i) => (
+        <Abschnitt key={i} b={b} i={i}
+          anker={ankerPrefix && b.anker !== null ? `${ankerPrefix}-${b.anker}` : undefined}>
+          <Inhalt b={b} {...belege} />
+        </Abschnitt>
+      ))}
     </div>
+  );
+}
+
+/** What stands at the right end of a heading: an honest count or period (§ 5). */
+function randnotiz(b: SichtbarerBaustein): string {
+  if (b.typ === "timeline") {
+    const achse = zeitachse(zeilen(b.daten, "stationen").map((z) => z.datum));
+    if (!achse) return "";
+    const von = achse[0].jahr, bis = achse[achse.length - 1].jahr;
+    return von === bis ? String(von) : `${von}–${bis}`;
+  }
+  if (b.typ === "agenda") return `${zeilen(b.daten, "punkte").length} Punkte`;
+  return "";
+}
+
+function Abschnitt({ b, i, anker, children }: {
+  b: SichtbarerBaustein; i: number; anker?: string; children: ReactNode;
+}) {
+  const [ref, da, gewartet] = useImBild<HTMLElement>();
+  const Zeichen = ZEICHEN[b.typ];
+  const rechts = randnotiz(b);
+  return (
+    // Waiting below the fold it is invisible; in view it arrives like a list row.
+    // Staggered by position only with its siblings at the start — on a scroll it comes at once.
+    <section ref={ref} aria-label={b.titel || undefined} style={gewartet ? undefined : staffelStil(i)}
+      className={cn("min-w-0 print:!opacity-100", da ? STAFFEL : "opacity-0")}>
+      {b.titel && (
+        <div className="mb-3 flex items-center gap-2.5">
+          {Zeichen && (
+            <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+              <Zeichen className="h-4 w-4" />
+            </span>
+          )}
+          <h3 id={anker} className="min-w-0 scroll-mt-16 font-display text-lg font-bold leading-snug tracking-tight">
+            {b.titel}
+          </h3>
+          <span aria-hidden className="h-px min-w-3 flex-1 bg-border" />
+          {rechts && <span className="shrink-0 font-mono text-meta tabular-nums text-muted-foreground">{rechts}</span>}
+        </div>
+      )}
+      <ImBild.Provider value={da}>{children}</ImBild.Provider>
+    </section>
   );
 }
 
@@ -119,77 +172,104 @@ function Satz({ text: t, className, ...belege }: Belege & { text: string; classN
   );
 }
 
-function Chip({ ton, children, gross, className }: { ton: Ton; children: ReactNode; gross?: boolean; className?: string }) {
+function Chip({ ton, children, className }: { ton: Ton; children: ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full font-semibold",
-      gross ? "px-3 py-1 text-sm" : "min-h-6 px-2.5 py-0.5 text-xs", TON[ton], className)}>
+    <span className={cn("inline-flex min-h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold",
+      TON[ton], className)}>
       {children}
     </span>
   );
 }
 
-/** Mono kicker as in § 5 („AKTUELLER STAND“), optionally with a count on the right. */
-function Kicker({ children, rechts, className }: { children: ReactNode; rechts?: ReactNode; className?: string }) {
-  return (
-    <div className={cn("flex items-baseline justify-between gap-3 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground", className)}>
-      <span className="min-w-0">{children}</span>
-      {rechts && <span className="shrink-0 normal-case tracking-normal">{rechts}</span>}
-    </div>
-  );
+/** Staggered arrival of a row — only once its block is in view. */
+function reihe(aktiv: boolean, i: number): { className?: string; style?: CSSProperties } {
+  return aktiv ? { className: STAFFEL, style: staffelStil(i) } : {};
 }
 
 const URTEIL_ZEICHEN: Record<Ton, LucideIcon> = { pos: Check, neg: X, mix: Contrast, neutral: Hourglass };
 
+/**
+ * The verdict is the headline of the report: a disc with its sign, the word
+ * in display type, the sentence next to it (on a phone below). The tone lives
+ * in disc and word only — the card stays a card.
+ */
 function Urteil({ d, ...belege }: Belege & { d: Daten }) {
+  const aktiv = useAktiv();
   const u = urteil(d.urteil);
-  const Zeichen = u ? URTEIL_ZEICHEN[u.ton] : null;
+  if (!u) return <Satz text={text(d.text)} {...belege} />;
+  const Zeichen = URTEIL_ZEICHEN[u.ton];
   return (
-    // On a phone the verdict sits above its sentence — next to it the text got a third of the width.
-    <div className="flex flex-col items-start gap-2 sm:flex-row sm:gap-3">
-      {u && Zeichen && (
-        // The answer arrives first: the badge pops in (small part, § 7 allows the overshoot).
-        <Chip ton={u.ton} gross className="animate-pop-in">
-          <Zeichen aria-hidden className="h-3.5 w-3.5" strokeWidth={2.75} />
-          {u.label}
-        </Chip>
-      )}
+    <div className={cn(KARTE, "flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:gap-4")}>
+      <div className="flex shrink-0 items-center gap-3">
+        <span aria-hidden className={cn("grid h-10 w-10 place-items-center rounded-full", TON[u.ton], aktiv && "animate-pop-in")}>
+          <Zeichen className="h-5 w-5" strokeWidth={2.5} />
+        </span>
+        <span className={cn("font-display text-2xl font-bold tracking-tight", TON_SCHRIFT[u.ton])}>{u.label}</span>
+      </div>
+      <span aria-hidden className="hidden w-px self-stretch bg-border sm:block" />
       <Satz text={text(d.text)} className="min-w-0 flex-1" {...belege} />
     </div>
   );
 }
 
-/** A key figure counting up to its value — the number stays in its own format all the way. */
-function ZahlHoch({ wert }: { wert: string }) {
+/**
+ * A key figure: the number large, what comes before („rund“) and its unit
+ * („Mio. €“, „ha“) smaller beside it — and it counts up to its value in its
+ * own format all the way.
+ */
+function Wert({ wert, groesse }: { wert: string; groesse: string }) {
+  const aktiv = useAktiv();
   const teile = zahlTeile(wert);
   const faktor = 10 ** (teile?.nachkomma ?? 0);
-  const n = useCountUp(teile ? Math.round(teile.wert * faktor) : 0, Boolean(teile), 900);
-  if (!teile) return <>{wert}</>;
+  const n = useCountUp(teile ? Math.round(teile.wert * faktor) : 0, Boolean(teile) && aktiv, 900);
+  if (!teile) return <div className="font-display text-xl font-bold tracking-tight">{wert}</div>;
   const zahl = (n / faktor).toLocaleString("de-DE", {
     minimumFractionDigits: teile.nachkomma, maximumFractionDigits: teile.nachkomma, useGrouping: teile.gruppiert,
   });
-  return <>{teile.vor}{zahl}{teile.nach}</>;
+  const vor = teile.vor.trim(), nach = teile.nach.trim();
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-1.5 font-display font-bold tracking-tight">
+      {vor && <span className="text-sm font-semibold text-muted-foreground">{vor}</span>}
+      <span className={cn("tabular-nums leading-none", groesse)}>{zahl}</span>
+      {nach && <span className="text-base font-semibold text-muted-foreground">{nach}</span>}
+    </div>
+  );
 }
 
 const STAND_DATUM = /^(\d|Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Anfang|Mitte|Ende)/;
 
 function Kennzahlen({ d, ...belege }: Belege & { d: Daten }) {
+  const aktiv = useAktiv();
+  const zahlen = zeilen(d, "zahlen");
+  const n = zahlen.length;
+  // „57.339.000 € netto“ does not fit half a phone: then one column there.
+  const lang = zahlen.some((z) => text(z.wert).length > 11);
   return (
-    // Two columns on a phone too: four tiles under each other filled a whole screen.
-    <div className="grid grid-cols-2 gap-2">
-      {zeilen(d, "zahlen").map((z, i) => {
+    // One figure stands alone and large; three sit in a row from tablet width;
+    // on a phone two columns — four tiles under each other filled a whole screen.
+    <div className={cn("grid gap-2", n === 1 || lang ? "grid-cols-1" : "grid-cols-2",
+      n === 3 ? "sm:grid-cols-3" : n > 1 && "sm:grid-cols-2")}>
+      {zahlen.map((z, i) => {
+        const wert = text(z.wert);
         const was = text(z.was);
         // „Stand August 2026“ — but a document as the stand („Vorlage 26/0839“) stays as it is.
         const stand = text(z.stand);
         const standText = STAND_DATUM.test(stand) ? `Stand ${stand}` : stand;
+        // Of three short ones the first gets the full width on a phone: one above, two below.
+        const breit = n === 3 && !lang && i === 0;
+        const r = reihe(aktiv, i);
         return (
-          <div key={i} className={cn(KARTE, STAFFEL, "min-w-0 px-3 py-2.5 sm:px-3.5 sm:py-3")} style={staffelStil(i)}>
-            <div className="break-words font-display text-xl font-bold tabular-nums tracking-tight sm:text-2xl">
-              <ZahlHoch wert={text(z.wert)} />
-            </div>
-            {was && <div className="mt-0.5 text-meta text-foreground">{was}</div>}
-            <div className="mt-1 font-mono text-meta text-muted-foreground">
-              <AntwortText text={mitBeleg(standText, z.beleg)} {...belege} />
-            </div>
+          <div key={i} style={r.style}
+            className={cn(KARTE, "min-w-0 px-3.5 py-3", breit && "col-span-2 sm:col-span-1", r.className)}>
+            <span aria-hidden className="mb-2.5 block h-[3px] w-6 rounded-full bg-primary" />
+            {/* Large amounts 22–30 (§ 3): alone 30, three in a row 22 — „57.339.000“ has to fit a third. */}
+            <Wert wert={wert} groesse={n === 1 ? "text-[1.875rem]" : n === 3 ? "text-2xl sm:text-[1.375rem]" : "text-2xl"} />
+            {was && <div className="mt-1.5 text-sm text-foreground">{was}</div>}
+            {(standText || text(z.beleg)) && (
+              <div className="mt-1 font-mono text-meta text-muted-foreground">
+                <AntwortText text={mitBeleg(standText, z.beleg)} {...belege} />
+              </div>
+            )}
           </div>
         );
       })}
@@ -202,47 +282,77 @@ function stufe(i: number): CSSProperties {
   return { "--zl-i": Math.max(0, Math.min(i, 15)) } as CSSProperties;
 }
 
+type Punkt = "voll" | "hohl" | "jetzt" | "zuletzt" | "plan";
+
 /**
- * One station on a rail: dot, the rail down to the next station (grows from
- * the top), content. `art` sets the dot and whether the rail is solid
- * (behind us) or dashed (ahead, „noch nicht“, § 4).
+ * One station on a rail: an optional date column (from tablet width), the
+ * dot with the rail down to the next station (grows from the top), the
+ * content. The rail is solid behind us and dashed ahead („noch nicht“, § 4).
  */
-function Schiene({ i, letzte, punkt, gestrichelt, children, className }: {
-  i: number; letzte: boolean; punkt: "voll" | "hohl" | "jetzt" | "plan"; gestrichelt?: boolean;
-  children: ReactNode; className?: string;
+function Halt({ i, letzte, punkt, gestrichelt, links, children, className }: {
+  i: number; letzte: boolean; punkt: Punkt; gestrichelt?: boolean;
+  links?: ReactNode; children: ReactNode; className?: string;
 }) {
+  const aktiv = useAktiv();
   return (
-    <li className={cn("zeitleiste-auf relative pl-6", !letzte && "pb-3.5", className)} style={stufe(i)}>
-      {!letzte && (
-        <span aria-hidden style={stufe(i)} className={cn("zeitleiste-schiene absolute bottom-0 left-[4px] top-[14px] w-0",
-          gestrichelt ? "border-l-2 border-dashed border-border" : "border-l-2 border-primary/30")} />
+    <li className={cn("group/zeile flex gap-3", aktiv && "zeitleiste-auf")} style={aktiv ? stufe(i) : undefined}>
+      {links !== undefined && (
+        <div className="hidden w-[4.25rem] shrink-0 text-right font-mono tabular-nums sm:block">{links}</div>
       )}
-      <span aria-hidden className={cn(
-        "absolute left-0 top-[6px] h-2.5 w-2.5 rounded-full border-2 transition-transform duration-tipp ease-out-strong group-hover/zeile:scale-125",
-        punkt === "voll" && "border-primary bg-primary",
-        punkt === "hohl" && "border-primary/60 bg-card",
-        punkt === "jetzt" && "verfahren-jetzt border-primary bg-primary ring-4 ring-primary/15",
-        punkt === "plan" && "border-border bg-card")} />
-      {children}
+      <div aria-hidden className="relative w-2.5 shrink-0">
+        {!letzte && (
+          <span style={aktiv ? stufe(i) : undefined}
+            className={cn("absolute bottom-0 left-[4px] top-[16px] w-0", aktiv && "zeitleiste-schiene",
+              gestrichelt ? "border-l-2 border-dashed border-border" : "border-l-2 border-primary/30")} />
+        )}
+        <span className={cn(
+          "absolute left-0 top-[6px] h-2.5 w-2.5 rounded-full border-2 transition-transform duration-tipp ease-out-strong group-hover/zeile:scale-125",
+          punkt === "voll" && "border-primary bg-primary",
+          punkt === "hohl" && "border-primary/60 bg-card",
+          punkt === "jetzt" && "verfahren-jetzt border-primary bg-primary ring-4 ring-primary/15",
+          punkt === "zuletzt" && "border-primary bg-primary ring-4 ring-primary/15",
+          punkt === "plan" && "border-border bg-card")} />
+      </div>
+      <div className={cn("min-w-0 flex-1", className)}>{children}</div>
     </li>
   );
 }
 
+/** More time between two stations, more rail between them — four steps, not a scale. */
+const ABSTAND = ["pb-3.5", "pb-6", "pb-9", "pb-12"] as const;
+
 function Zeitleiste({ d, ...belege }: Belege & { d: Daten }) {
   const liste = zeilen(d, "stationen");
+  const achse = zeitachse(liste.map((z) => z.datum));
   return (
     <ol>
       {liste.map((z, i) => {
         const letzte = i === liste.length - 1;
+        const p = achse?.[i];
+        const seit = letzte ? seitText(z.datum) : "";
         return (
-          <Schiene key={i} i={i} letzte={letzte} punkt={letzte ? "jetzt" : "hohl"} className="group/zeile">
-            <div className="font-mono text-meta tabular-nums text-muted-foreground transition-colors duration-tipp group-hover/zeile:text-primary">
-              {text(z.datum)}
+          <Halt key={i} i={i} letzte={letzte} punkt={letzte ? "zuletzt" : "hohl"}
+            className={cn(!letzte && ABSTAND[p?.abstand ?? 0])}
+            links={p ? (
+              <>
+                <div className="text-meta text-foreground transition-colors duration-tipp group-hover/zeile:text-primary">{p.kurz}</div>
+                {/* The year is set stronger where it changes — the eye finds the years without a heading. */}
+                <div className={cn("text-[11px]", p.neuesJahr ? "font-semibold text-foreground" : "text-muted-foreground")}>{p.jahr}</div>
+              </>
+            ) : <div className="text-meta text-muted-foreground">{text(z.datum)}</div>}>
+            <div className={cn(letzte && "-mt-1.5 rounded-lg bg-primary/[0.06] px-3 py-2")}>
+              {letzte && (
+                <div className={cn(KICKER, "flex flex-wrap gap-x-2 text-primary")}>
+                  Zuletzt
+                  {seit && <span className="font-medium normal-case tracking-normal text-muted-foreground">{seit}</span>}
+                </div>
+              )}
+              <div className="font-mono text-meta tabular-nums text-muted-foreground sm:hidden">{text(z.datum)}</div>
+              <div className="text-lese text-foreground">
+                <AntwortText text={mitBeleg(text(z.text), z.beleg)} {...belege} />
+              </div>
             </div>
-            <div className="text-lese text-foreground">
-              <AntwortText text={mitBeleg(text(z.text), z.beleg)} {...belege} />
-            </div>
-          </Schiene>
+          </Halt>
         );
       })}
     </ol>
@@ -250,18 +360,23 @@ function Zeitleiste({ d, ...belege }: Belege & { d: Daten }) {
 }
 
 function Tagesordnung({ d, ...belege }: Belege & { d: Daten }) {
+  const aktiv = useAktiv();
   return (
     <ol className="flex flex-col divide-y divide-border/60">
       {zeilen(d, "punkte").map((z, i) => {
         const erg = ergebnisOutcome(z.ergebnis);
         const t = text(z.text);
+        const r = reihe(aktiv, i);
         return (
-          <li key={i} className={cn(STAFFEL, "py-2.5 first:pt-0 last:pb-0")} style={staffelStil(i)}>
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <li key={i} style={r.style} className={cn("py-3 first:pt-0 last:pb-0", r.className)}>
+            {/* The outcomes stand in one column at the right edge: read down it, and the session is told. */}
+            <div className="flex items-start justify-between gap-3">
               <span className="min-w-0 font-semibold text-foreground">{text(z.titel)}</span>
-              {erg ? <OutcomeBadge outcome={erg} />
-                : text(z.ergebnis) && <Chip ton="neutral">{text(z.ergebnis)}</Chip>}
-              {text(z.abstimmung) && <span className="text-meta text-muted-foreground">{text(z.abstimmung)}</span>}
+              <span className="flex shrink-0 flex-col items-end gap-0.5">
+                {erg ? <OutcomeBadge outcome={erg} />
+                  : text(z.ergebnis) && <Chip ton="neutral" className="max-w-[11rem] whitespace-normal text-right">{text(z.ergebnis)}</Chip>}
+                {text(z.abstimmung) && <span className="text-[11px] text-muted-foreground">{text(z.abstimmung)}</span>}
+              </span>
             </div>
             {t && (
               <div className="mt-0.5 text-lese text-foreground">
@@ -275,27 +390,46 @@ function Tagesordnung({ d, ...belege }: Belege & { d: Daten }) {
   );
 }
 
+/** Each position a card; the stance is its left edge and a chip with a sign. */
 function Positionen({ d, ...belege }: Belege & { d: Daten }) {
+  const aktiv = useAktiv();
   return (
-    <ul className="flex flex-col divide-y divide-border/60">
+    <ul className="grid gap-2 sm:grid-cols-2">
       {zeilen(d, "positionen").map((z, i) => {
         const wer = text(z.wer);
         const dot = parteiDot(wer);
         const haltung = text(z.haltung);
+        const ton = haltungTon(haltung);
+        const Zeichen = TON_ZEICHEN[ton];
         const t = text(z.text);
+        // An id stays a chip in the sentence; a source in words („Ratsprotokoll
+        // vom …“) becomes the foot of the card, in mono like every attribution (§ 3).
+        const beleg = text(z.beleg);
+        const alsChip = /\[(?:\d+|A\d+)\]|^\d{2,7}$/.test(beleg);
+        const fuss = !alsChip && !t.toLowerCase().includes("laut ") ? beleg : "";
+        const r = reihe(aktiv, i);
         return (
-          <li key={i} className={cn(STAFFEL, "py-2.5 first:pt-0 last:pb-0")} style={staffelStil(i)}>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span aria-hidden className="h-2 w-2 shrink-0 rounded-full"
-                style={{ background: dot.bg, boxShadow: dot.ring ? "inset 0 0 0 1px rgba(0,0,0,.15)" : undefined }} />
-              <span className="font-bold text-foreground">{wer}</span>
-              {haltung && <Chip ton={haltungTon(haltung)}>{haltung}</Chip>}
+          <li key={i} style={r.style}
+            className={cn(KARTE, "flex min-w-0 flex-col border-l-[3px] px-3.5 py-3", TON_KANTE[ton], r.className)}>
+            <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5">
+              <span className="flex min-w-0 items-baseline gap-2">
+                <span aria-hidden className="h-2 w-2 shrink-0 -translate-y-px rounded-full dark:ring-1 dark:ring-white/35"
+                  style={{ background: dot.bg, boxShadow: dot.ring ? "inset 0 0 0 1px rgba(0,0,0,.15)" : undefined }} />
+                <span className="min-w-0 font-bold leading-snug text-foreground">{wer}</span>
+              </span>
+              {haltung && (
+                <Chip ton={ton}>
+                  {Zeichen && <Zeichen aria-hidden className="h-3 w-3" strokeWidth={2.75} />}
+                  {haltung}
+                </Chip>
+              )}
             </div>
             {t && (
-              <div className="mt-0.5 pl-4 text-lese text-foreground">
-                <AntwortText text={mitBeleg(t, z.beleg)} {...belege} />
+              <div className="mt-1.5 text-[0.9375rem] leading-relaxed text-foreground">
+                <AntwortText text={alsChip ? mitBeleg(t, beleg) : t} {...belege} />
               </div>
             )}
+            {fuss && <div className="mt-auto pt-2 font-mono text-[11px] text-muted-foreground">{fuss}</div>}
           </li>
         );
       })}
@@ -304,55 +438,93 @@ function Positionen({ d, ...belege }: Belege & { d: Daten }) {
 }
 
 function Tabelle({ d, ...belege }: Belege & { d: Daten }) {
+  const aktiv = useAktiv();
   const spalten = (Array.isArray(d.spalten) ? d.spalten : []).map(text);
   const reihen = (Array.isArray(d.zeilen) ? d.zeilen : []).filter(Array.isArray) as unknown[][];
-  const rechts = zahlenSpalten(spalten.length, reihen);
+  // The first column names the row („2025“, „Grundsteuer B“) and stays left even when it is a number.
+  const rechts = zahlenSpalten(spalten.length, reihen).map((r, j) => r && j > 0);
+  const quelle = text(d.beleg);
   return (
     <div className="min-w-0">
       <div className={cn(KARTE, "overflow-x-auto")}>
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="bg-muted/40">{spalten.map((s, i) => (
-              <th key={i} className={cn("border-b border-border px-3 py-2 text-meta font-semibold text-muted-foreground",
+              <th key={i} className={cn("border-b border-border px-3 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground",
                 rechts[i] ? "text-right" : "text-left")}>{s}</th>
             ))}</tr>
           </thead>
           <tbody>
-            {reihen.map((r, i) => (
-              // Row highlight under the pointer: an aid for reading across a wide row.
-              <tr key={i} className="border-b border-border/60 transition-colors duration-tipp last:border-0 hover:bg-muted/40">
-                {spalten.map((_, j) => (
-                  <td key={j} className={cn("px-3 py-2 align-top tabular-nums text-foreground",
-                    rechts[j] && "whitespace-nowrap text-right")}>{text(r[j])}</td>
-                ))}
-              </tr>
-            ))}
+            {reihen.map((zeile, i) => {
+              const r = reihe(aktiv, i);
+              return (
+                // Row highlight under the pointer: an aid for reading across a wide row.
+                <tr key={i} style={r.style}
+                  className={cn("border-b border-border/60 transition-colors duration-tipp last:border-0 hover:bg-muted/40", r.className)}>
+                  {spalten.map((_, j) => (
+                    <td key={j} className={cn("px-3 py-2 align-top tabular-nums text-foreground",
+                      j === 0 && "font-semibold",
+                      rechts[j] && "whitespace-nowrap text-right")}>{text(zeile[j])}</td>
+                  ))}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
-      {text(d.beleg) && (
-        <div className="mt-1 text-meta text-muted-foreground">
-          <AntwortText text={mitBeleg("Quelle:", d.beleg)} {...belege} />
+      {quelle && (
+        <div className="mt-1.5 font-mono text-meta text-muted-foreground">
+          <AntwortText text={/\[(?:\d+|A\d+)\]|^\d{2,7}$/.test(quelle) ? mitBeleg("Quelle:", quelle) : `Quelle: ${quelle}`} {...belege} />
         </div>
       )}
     </div>
   );
 }
 
-function NaechsteSchritte({ d, ...belege }: Belege & { d: Daten }) {
+/** A date as a leaf of a wall calendar; without a date a dashed leaf („noch nicht“, § 4). */
+function Kalenderblatt({ datum }: { datum: unknown }) {
+  const aktiv = useAktiv();
+  const blatt = kalenderblatt(datum);
+  if (!blatt) {
+    return (
+      <span aria-hidden className="grid h-[3.25rem] w-11 shrink-0 place-items-center rounded-lg border border-dashed border-border text-muted-foreground">
+        <Hourglass className="h-4 w-4" />
+      </span>
+    );
+  }
+  const heuer = blatt.jahr === new Date().getFullYear();
   return (
-    <ul className="flex flex-col gap-2">
+    <span aria-hidden className={cn("flex h-[3.25rem] w-11 shrink-0 flex-col overflow-hidden rounded-lg border border-border/70 bg-card text-center shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
+      aktiv && "animate-pop-in")}>
+      <span className="bg-primary/10 py-px font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">
+        {heuer ? blatt.monat : `${blatt.monat} ${String(blatt.jahr).slice(2)}`}
+      </span>
+      <span className="grid flex-1 place-items-center font-display text-lg font-bold leading-none tabular-nums text-foreground">{blatt.tag}</span>
+    </span>
+  );
+}
+
+function NaechsteSchritte({ d, ...belege }: Belege & { d: Daten }) {
+  const aktiv = useAktiv();
+  return (
+    <ul className="flex flex-col gap-3">
       {zeilen(d, "punkte").map((z, i) => {
+        const datum = text(z.datum);
         const abstand = abstandText(z.datum);
+        const r = reihe(aktiv, i);
         return (
-          <li key={i} className={cn(STAFFEL, "flex gap-3")} style={staffelStil(i)}>
-            <div className="w-24 shrink-0 pt-0.5">
-              <div className="font-mono text-meta tabular-nums text-muted-foreground">{text(z.datum) || "offen"}</div>
-              {abstand && <div className="text-[11px] font-semibold text-primary">{abstand}</div>}
+          <li key={i} style={r.style} className={cn("flex gap-3", r.className)}>
+            <Kalenderblatt datum={z.datum} />
+            <div className="min-w-0 flex-1 self-center">
+              {/* The leaf shows the date; the line says it for screen readers and adds the distance. */}
+              <div className="flex flex-wrap items-baseline gap-x-2 font-mono text-meta tabular-nums text-muted-foreground">
+                <span className={cn(kalenderblatt(z.datum) && "sr-only")}>{datum || "ohne Termin"}</span>
+                {abstand && <span className="font-sans text-xs font-semibold text-primary">{abstand}</span>}
+              </div>
+              <div className="text-lese text-foreground">
+                <AntwortText text={mitBeleg(text(z.text), z.beleg)} {...belege} />
+              </div>
             </div>
-            <span className="min-w-0 text-lese text-foreground">
-              <AntwortText text={mitBeleg(text(z.text), z.beleg)} {...belege} />
-            </span>
           </li>
         );
       })}
@@ -365,6 +537,44 @@ const STATUS_TEXT: Partial<Record<Station["status"], string>> = {
   ohne_ergebnis: "kein Ergebnis verzeichnet",
   aussteht: "steht aus",
 };
+
+/** One small box per step (the boxes of „Maßnahmen“, § 5): where the procedure stands, before reading a word. */
+function Schritte({ liste, aktuell }: { liste: Station[]; aktuell: number }) {
+  const aktiv = useAktiv();
+  return (
+    <span aria-hidden className="flex items-center gap-1">
+      {liste.map((st, i) => {
+        const vorbei = aktuell === -1 || i < aktuell;
+        return (
+          <span key={i} style={aktiv ? { animationDelay: `${Math.min(i, 8) * 55}ms` } : undefined}
+            className={cn("h-2.5 w-2.5 rounded-[3px] border", aktiv && "animate-pop-in",
+              i === aktuell ? "border-primary bg-card ring-2 ring-primary/25"
+                : vorbei && st.status === "erledigt" ? "border-primary bg-primary"
+                  : vorbei ? "border-primary/40 bg-primary/15" : "border-dashed border-muted-foreground/50")} />
+        );
+      })}
+    </span>
+  );
+}
+
+/**
+ * The window of a public participation as a band (the grammar of the
+ * Zeitband, § 5): one tone from start to end, today a 1.5-px stroke in signal
+ * orange — a marker, no fill. Purely pictorial; the dates stand as text.
+ */
+function Fensterband({ von, bis }: { von: string; bis: string }) {
+  const lage = fensterLage(von, bis);
+  return (
+    <div aria-hidden className="mt-1.5 max-w-[17rem]">
+      <div className="relative h-2 rounded-full border border-primary/45 bg-primary/20">
+        {lage !== null && (
+          <span title="heute" className="absolute -bottom-1 -top-1 w-[1.5px] rounded-full bg-signal"
+            style={{ left: `${Math.round(lage * 100)}%` }} />
+        )}
+      </div>
+    </div>
+  );
+}
 
 /**
  * Verfahrensstand — filled by the server from the database. Done stations on
@@ -381,32 +591,35 @@ function Verfahrensstand({ d }: { d: Daten }) {
     : naechste ? `nächste Beratung ${abstandText(naechste.datum)}`.trim() : "";
   return (
     <div className={cn(KARTE, "min-w-0 px-4 py-3.5")}>
-      <Kicker rechts={rechts}>{text(d.kennung)}</Kicker>
-      {text(d.titel) && <div className="mt-0.5 line-clamp-2 text-sm font-semibold text-foreground">{text(d.titel)}</div>}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+        <span className={cn(KICKER, "text-muted-foreground")}>{text(d.kennung)}</span>
+        <span className="flex items-center gap-2.5">
+          <Schritte liste={liste} aktuell={aktuell} />
+          {rechts && <span className="font-mono text-[11px] font-medium text-muted-foreground">{rechts}</span>}
+        </span>
+      </div>
+      {text(d.titel) && <div className="mt-1 line-clamp-2 font-semibold text-foreground">{text(d.titel)}</div>}
       {text(d.amt) && <div className="text-meta text-muted-foreground">Federführend: {text(d.amt)}</div>}
-      <ol className="mt-3">
+      <ol className="mt-3.5">
         {liste.map((st, i) => {
           const vorbei = aktuell === -1 || i < aktuell;
           const jetzt = i === aktuell;
+          const letzte = i === liste.length - 1;
           return (
-            <Schiene key={i} i={i} letzte={i === liste.length - 1}
-              gestrichelt={!vorbei}
+            <Halt key={i} i={i} letzte={letzte} gestrichelt={!vorbei}
+              className={cn(!letzte && "pb-3.5")}
               punkt={jetzt ? "jetzt" : vorbei && st.status === "erledigt" ? "voll" : vorbei ? "hohl" : "plan"}>
-              <div className={cn(jetzt && "-ml-2 -mt-1 rounded-lg bg-primary/[0.06] px-2 py-1.5")}>
-                {jetzt && (
-                  <div className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-primary">
-                    {st.status === "laeuft" ? "Läuft gerade" : "Als Nächstes"}
-                  </div>
-                )}
+              <div className={cn(jetzt && "-mt-1.5 rounded-lg bg-primary/[0.06] px-3 py-2")}>
+                {jetzt && <div className={cn(KICKER, "text-primary")}>{st.status === "laeuft" ? "Läuft gerade" : "Als Nächstes"}</div>}
                 <StationZeile st={st} />
               </div>
-            </Schiene>
+            </Halt>
           );
         })}
       </ol>
       {text(d.plan) && (
         <Link href={planHref(text(d.plan))}
-          className="group mt-3 inline-flex items-center gap-0.5 text-meta font-medium text-primary hover:underline">
+          className="group mt-3 inline-flex min-h-6 items-center gap-0.5 text-meta font-medium text-primary hover:underline">
           Plan auf der Karte
           <ChevronRight aria-hidden className="h-3.5 w-3.5 transition-transform duration-tipp ease-out-strong group-hover:translate-x-0.5" />
         </Link>
@@ -416,19 +629,20 @@ function Verfahrensstand({ d }: { d: Daten }) {
 }
 
 function StationZeile({ st }: { st: Station }) {
-  const abstand = st.status === "geplant" || st.status === "laeuft" ? abstandText(st.datum) : "";
+  const abstand = st.status === "geplant" ? abstandText(st.datum) : "";
   const zusatz = [
     st.gremium && st.gremium !== st.schritt ? st.gremium : "",
     st.status === "geplant" ? st.art : "",
     STATUS_TEXT[st.status] ?? "",
     st.oeffentlich === false ? "nicht öffentlich" : "",
   ].filter(Boolean).join(" · ");
+  const endet = st.status === "laeuft" ? abstandText(st.fensterBis) : "";
   const inhalt = (
     <>
       {st.datum && (
         <div className="flex items-baseline gap-2">
           <span className="font-mono text-meta tabular-nums text-muted-foreground">{datumDe(st.datum)}</span>
-          {abstand && <span className="text-[11px] font-semibold text-primary">{abstand}</span>}
+          {abstand && <span className="text-xs font-semibold text-primary">{abstand}</span>}
         </div>
       )}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -438,11 +652,12 @@ function StationZeile({ st }: { st: Station }) {
       </div>
       {zusatz && <div className="text-meta text-muted-foreground">{zusatz}</div>}
       {st.fensterVon && st.fensterBis && (
-        <div className="text-meta text-foreground">
-          Öffentliche Beteiligung {datumDe(st.fensterVon)} bis {datumDe(st.fensterBis)}
-          {st.status === "laeuft" && abstandText(st.fensterBis) && (
-            <span className="text-muted-foreground"> · endet {abstandText(st.fensterBis)}</span>
-          )}
+        <div className="mt-1.5">
+          <div className="text-meta text-foreground">
+            Öffentliche Beteiligung {datumDe(st.fensterVon)} bis {datumDe(st.fensterBis)}
+            {endet && <span className="font-semibold text-primary"> · endet {endet}</span>}
+          </div>
+          {st.status === "laeuft" && <Fensterband von={st.fensterVon} bis={st.fensterBis} />}
         </div>
       )}
     </>
@@ -464,36 +679,42 @@ function ZeilenLink({ href, children, className }: { href: string; children: Rea
 
 /** Abstimmung as text, never as a graphic (§ 8) — like the vote tile of the Eckdaten. */
 function Abstimmung({ d, ...belege }: Belege & { d: Daten }) {
+  const aktiv = useAktiv();
   const art = text(d.abstimmung);
   const zaehlung = (Array.isArray(d.zaehlung) ? d.zaehlung : []).map(text).filter(Boolean);
   const antrag = (Array.isArray(d.antrag_von) ? d.antrag_von : []).map(text).filter(Boolean);
   const teil = zeilen(d, "teilabstimmungen");
   return (
     <div className={cn(KARTE, "min-w-0 px-4 py-3.5")}>
-      <Kicker>{[text(d.gremium), datumDe(d.datum)].filter(Boolean).join(" · ")}</Kicker>
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="inline-flex animate-pop-in"><OutcomeBadge outcome={outcome(d.ergebnis)} /></span>
-        {art && <span className="font-display text-xl font-bold tracking-tight">{art[0].toUpperCase() + art.slice(1)}</span>}
-        {zaehlung.length > 0 && <span className="text-meta text-foreground">{zaehlung.join(" · ")}</span>}
+      <div className={cn(KICKER, "text-muted-foreground")}>{[text(d.gremium), datumDe(d.datum)].filter(Boolean).join(" · ")}</div>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <span className={cn("inline-flex", aktiv && "animate-pop-in")}><OutcomeBadge outcome={outcome(d.ergebnis)} /></span>
+        {art && <span className="font-display text-2xl font-bold leading-none tracking-tight">{art[0].toUpperCase() + art.slice(1)}</span>}
+        {zaehlung.map((z, i) => (
+          <Chip key={i} ton={/gegen/i.test(z) ? "neg" : "neutral"}>{z}</Chip>
+        ))}
       </div>
-      <div className="mt-1.5 text-lese text-foreground">
+      <div className="mt-2 text-lese text-foreground">
         <AntwortText text={mitBeleg(text(d.titel), String(d.beleg ?? ""))} {...belege} />
       </div>
       {antrag.length > 0 && <div className="text-meta text-muted-foreground">Antrag: {antrag.join(", ")}</div>}
       {teil.length > 0 && (
         <div className="mt-3 border-t border-border/60 pt-2.5">
-          <Kicker>Im selben Tagesordnungspunkt</Kicker>
+          <div className={cn(KICKER, "text-muted-foreground")}>Im selben Tagesordnungspunkt</div>
           <ul className="mt-1 flex flex-col">
             {teil.map((z, i) => {
+              const r = reihe(aktiv, i);
               const zeile = (
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 py-1">
+                <div className="flex items-start justify-between gap-3 py-1.5">
                   <span className="min-w-0 text-sm text-foreground">{text(z.titel)}</span>
-                  <OutcomeBadge outcome={outcome(z.ergebnis)} />
-                  {text(z.abstimmung) && <span className="text-meta text-muted-foreground">{text(z.abstimmung)}</span>}
+                  <span className="flex shrink-0 flex-col items-end gap-0.5">
+                    <OutcomeBadge outcome={outcome(z.ergebnis)} />
+                    {text(z.abstimmung) && <span className="text-[11px] text-muted-foreground">{text(z.abstimmung)}</span>}
+                  </span>
                 </div>
               );
               return (
-                <li key={i} className={STAFFEL} style={staffelStil(i)}>
+                <li key={i} style={r.style} className={r.className}>
                   {typeof z.beschluss === "number"
                     ? <ZeilenLink href={decisionHref(z.beschluss)}>{zeile}</ZeilenLink> : zeile}
                 </li>
