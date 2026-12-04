@@ -26,8 +26,10 @@ STORE = WURZEL / "council" / "store.py"
 #: noch hier liegt, ist der Kern: Beschlüsse, Vorlagen, Anlagen, Herkunft,
 #: Suche und Embeddings. 161 seit 10/2026: ``vorlagentext_ersetzen`` — der
 #: Vorlagentext ist Kern, und ``save_vorlage`` (INSERT OR REPLACE) setzte beim
-#: Neulesen des Bestands alle übrigen Spalten zurück.
-HOECHSTENS_METHODEN = 161
+#: Neulesen des Bestands alle übrigen Spalten zurück. 162 seit 12/2026:
+#: ``save_agenda_decisions`` — ein Beschluss ist Kern und braucht
+#: ``_insert_decision``, wie ``save_protocol`` daneben.
+HOECHSTENS_METHODEN = 162
 HOECHSTENS_ZEILEN = 4786
 
 

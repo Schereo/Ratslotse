@@ -487,6 +487,25 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
                     [(cur.lastrowid, f, s) for f, s in parsed],
                 )
 
+    def save_agenda_decisions(self, ksinr: int, decisions: list[dict]) -> int:
+        """Decisions of a session WITHOUT a protocol, built from the results the
+        Ratsinfo prints in its agenda (``council/agenda_results.py``).
+
+        Writes nothing if the session has a protocol or already has decisions:
+        the protocol is the better source, and when one turns up later,
+        ``save_protocol`` replaces these rows (it deletes by session). Returns
+        the number of decisions written."""
+        with self._conn:
+            if self._conn.execute("SELECT 1 FROM council_protocols WHERE ksinr = ?", (ksinr,)).fetchone():
+                return 0
+            if self._conn.execute("SELECT 1 FROM council_decisions WHERE ksinr = ?", (ksinr,)).fetchone():
+                return 0
+            for pos, d in enumerate(decisions):
+                self._insert_decision(ksinr, pos, "decision", None, d.get("item_number"), d.get("title"), None,
+                                      d.get("outcome"), d.get("vote"), d.get("no_votes"), d.get("abstentions"),
+                                      [], d.get("template_number"), d.get("kvonr"), d.get("raw_result"))
+        return len(decisions)
+
     def save_protocol(
         self,
         ksinr: int,
