@@ -20,3 +20,9 @@ def test_procedural_items_and_items_without_result_stay_out():
     assert decision_from_item("Ö 2", "Genehmigung der Tagesordnung (öffentlicher Teil) Beschluss: ungeändert "
                                      "beschlossen") is None
     assert decision_from_item("Ö 11", "Antrag ohne Ergebnis") is None
+
+
+def test_all_zero_votes_are_the_empty_form_not_a_unanimous_vote():
+    d = decision_from_item("Ö 6", "Telemedizin in Oldenburg - Bericht Beschluss: zur Kenntnis genommen "
+                                  "Abstimmung: Ja:\xa00, Nein:\xa00, Enthaltung:\xa00, Befangen:\xa00")
+    assert (d["outcome"], d["vote"], d["no_votes"], d["abstentions"]) == ("noted", None, None, None)
