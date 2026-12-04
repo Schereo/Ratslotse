@@ -24,6 +24,9 @@ export interface EmbedTarget {
   ownText?: string;
   /** Open this shared note first (after joining through an invite). */
   openNote?: string | null;
+  /** Create a shared note right away: the app showed the empty state
+   *  natively, and „Anlegen" was tapped there. */
+  create?: { withOwnText: boolean } | null;
 }
 
 export interface EmbedConfig {
@@ -35,6 +38,7 @@ export interface EmbedConfig {
   dark: boolean;
   rows?: number;
   target?: EmbedTarget;
+  /** `mode: "invite"`: join, no surface — the app draws the invite. */
   invite?: { id?: string | null; secret?: string | null; address?: string | null };
 }
 
@@ -75,6 +79,10 @@ export type EmbedEvent =
   | { type: "ready" }
   | { type: "changed"; notes: number; invitations: number }
   | { type: "opened"; target_kind: string; target_key: string; note_id: string }
+  /** An invite by address is accepted, but no member has handed the note over yet. */
+  | { type: "accepted" }
+  /** Joining did not work; `message` is a sentence for the app to show. */
+  | { type: "failed"; message: string }
   | { type: "share"; url: string }
   | { type: "copy"; text: string };
 

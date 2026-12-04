@@ -6,7 +6,7 @@
    web's code: invitations (`EinladungHier`), creating (`Anlegen`), the live
    note (`SharedNoteView`). */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Offen } from "@/components/notiz/notiz-schloss";
 import SharedNoteView, { type SharedNote } from "@/components/notiz/shared-note";
 import { Anlegen, EinladungHier } from "@/components/notiz/gemeinsam-teile";
@@ -44,6 +44,29 @@ export function Panel({ o, cfg, target }: { o: Offen; cfg: EmbedConfig; target: 
   }, [target.kind, target.key]);
   useEffect(() => { void laden(); }, [laden]);
 
+  const anlegen = useCallback(async (mitText: boolean) => {
+    const nk = await newNoteKey();
+    const w = await wrapForMe(o.dk, nk);
+    const n = await api.post<ApiAntwort<"/shared-notes", "post">>("/shared-notes", {
+      target_kind: target.kind, target_key: target.key,
+      key_iv: w.iv, key_ct: w.ct, key_version: o.keyVersion,
+    });
+    if (mitText && target.ownText?.trim()) setSeed({ id: n.id, text: target.ownText });
+    setNotes((g) => [n, ...(g ?? [])]);
+    setAnsicht(n.id);
+    void laden();
+  }, [o, target, laden]);
+
+  // Die App zeigt den leeren Zustand selbst und öffnet die Seite erst mit
+  // „Anlegen" (`create`) — dann legt sie hier gleich an, einmal.
+  const angelegt = useRef(false);
+  useEffect(() => {
+    if (!target.create || notes === null || angelegt.current) return;
+    angelegt.current = true;
+    anlegen(target.create.withOwnText).catch((e) =>
+      setFehler(e instanceof Error ? e.message : "Das hat nicht geklappt."));
+  }, [target.create, notes, anlegen]);
+
   const liste = notes ?? [];
   const aktiv = liste.find((n) => n.id === ansicht) ?? null;
   const name = (n: SharedNote) => {
@@ -72,19 +95,10 @@ export function Panel({ o, cfg, target }: { o: Offen; cfg: EmbedConfig; target: 
             <SharedNoteView note={aktiv} dk={o.dk} keyVersion={o.keyVersion} meId={o.owner} meName={cfg.me.name}
               rows={cfg.rows ?? 8} documents={target.documents}
               seed={seed?.id === aktiv.id ? seed.text : undefined} onChanged={() => void laden()} />
+          ) : target.create && !fehler ? (
+            <p className="min-h-11 text-sm text-muted-foreground" role="status">Legt an …</p>
           ) : (
-            <Anlegen eigenerText={target.ownText ?? ""} onAnlegen={async (mitText) => {
-              const nk = await newNoteKey();
-              const w = await wrapForMe(o.dk, nk);
-              const n = await api.post<ApiAntwort<"/shared-notes", "post">>("/shared-notes", {
-                target_kind: target.kind, target_key: target.key,
-                key_iv: w.iv, key_ct: w.ct, key_version: o.keyVersion,
-              });
-              if (mitText && target.ownText?.trim()) setSeed({ id: n.id, text: target.ownText });
-              setNotes((g) => [n, ...(g ?? [])]);
-              setAnsicht(n.id);
-              void laden();
-            }} />
+            <Anlegen eigenerText={target.ownText ?? ""} onAnlegen={anlegen} />
           )}
         </>
       )}

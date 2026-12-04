@@ -60,6 +60,9 @@ struct MajorityCalculatorView: View {
 #endif
         }
         .task(id: selection) { await load() }
+        // Opened by a link at a cold start, the account arrives after the
+        // first try — which then returned without loading.
+        .task(id: model.user?.id) { if data == nil { await load() } }
 #if DEBUG
         .onAppear {
             // Visual QA: a selection without tapping (`simctl` cannot tap).
@@ -197,7 +200,7 @@ struct MajorityCalculatorView: View {
                 partners(data)
             }
             if !body.notes.isEmpty || !data.advisory.isEmpty {
-                Divider().overlay(RatsColor.separator)
+                Rectangle().fill(RatsColor.boardBorder).frame(height: 1)
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(body.notes, id: \.self) { note in
                         Text(note)
@@ -216,7 +219,12 @@ struct MajorityCalculatorView: View {
                 }
             }
         }
-        .ratsCard()
+        // The arc is the one picture of the page — on the board
+        // (Anzeigetafel, Designsprache § 4), not one white card among many.
+        .padding(RatsSpacing.lg)
+        .background(RatsColor.board)
+        .overlay(RoundedRectangle(cornerRadius: RatsRadius.panel, style: .continuous).stroke(RatsColor.boardBorder))
+        .clipShape(RoundedRectangle(cornerRadius: RatsRadius.panel, style: .continuous))
     }
 
     /// The reading line under the arc — never empty, and it says what the
@@ -261,7 +269,7 @@ struct MajorityCalculatorView: View {
         let alone = data.partners.filter(\.completes)
         let together = data.partners.filter { !$0.completes }
         return VStack(alignment: .leading, spacing: 8) {
-            Divider().overlay(RatsColor.separator)
+            Rectangle().fill(RatsColor.boardBorder).frame(height: 1)
             if !alone.isEmpty {
                 partnerRow(alone.count == 1 ? "Für die Mehrheit reicht:" : "Für die Mehrheit reicht jeweils:",
                            alone, blocks: blocks, dashed: false)

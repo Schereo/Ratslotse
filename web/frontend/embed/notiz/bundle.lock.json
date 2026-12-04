@@ -1,6 +1,6 @@
 {
   "output": "ios/Resources/shared-note.html",
-  "output_sha256": "aaa31b4599176eb3b64fec89578a60d450eec242e56f4b38c28bd008e4e6445e",
+  "output_sha256": "d6582fe814fb3d5e210447b28aea4c0427ab5177ceb20204477848e89ec6a1e5",
   "inputs": {
     "web/frontend/app/globals.css": "ed2cb1984425bdc6be9549417d4b0b1ad1e6d899bdb38362db532e4d1b248d30",
     "web/frontend/components/aufklapp.tsx": "f3203435544474fdfb10dd2ece05ad31d7f53afcd114aab6b1298921559e78c2",
@@ -14,11 +14,11 @@
     "web/frontend/components/notiz/page-zoom.tsx": "b2f13827cbbb5cfa0192a5963e632dc307863f20bac8c50fdb6fa084baf02954",
     "web/frontend/components/notiz/shared-note.tsx": "a18c555cab4b8e9bd1ea73a4d26b48e239bfa829c1a214ff800eb5082566fc8e",
     "web/frontend/components/ui/segmented.tsx": "54c2b0cb7c4a565f35dad0cfbada0a9b02855c62a218eb9fc6b721bcf0d3c19c",
-    "web/frontend/embed/notiz/bridge.ts": "a8fd131bab406a2dc40626306107ff1e27cae171a462a49f3458de3165ebe7be",
+    "web/frontend/embed/notiz/bridge.ts": "4f604e6ce400fd52266b0a2eda5c200fe7b570e8b6dccd2db28681219575fccd",
     "web/frontend/embed/notiz/build.mjs": "f57a482f1d9e9336ec150f05da8082959e4455c132286b1e035ea1447d5e5aa9",
-    "web/frontend/embed/notiz/einladung.tsx": "79efa7884317be1c8bb0ba0e7e1c7ee5833384f67a1fcaea598f944489b74a5b",
-    "web/frontend/embed/notiz/main.tsx": "037d409d32d488c6648a7d0b2be93dd682c9ae30c929685549a5e6fdc5b8cb91",
-    "web/frontend/embed/notiz/panel.tsx": "071a203647a8717ed98290ed276c8a25ea21b64a0c6fd05f8376e891ff6e40d9",
+    "web/frontend/embed/notiz/einladung.ts": "a4165003f9eec87ee7836df792e39000a787aaf7970335758a7bad16861909b7",
+    "web/frontend/embed/notiz/main.tsx": "2294774b6d3baf1f4ec62736f636f135d755a284e1e20773acfbef25e404812b",
+    "web/frontend/embed/notiz/panel.tsx": "02c1e058c3903856de6f20cd8f0fea0bc04d268ca535b9174188f7c712ead354",
     "web/frontend/embed/notiz/shims/api.ts": "d48e2cce71e35675af7352692e3617735f0049d8b13849496181f4e8702cd46a",
     "web/frontend/embed/notiz/shims/next-dynamic.tsx": "dc3e919e2a3391243c91b52dbe05e0947571c9a96b077ed719b7ab4b979cf9e0",
     "web/frontend/embed/notiz/shims/page-image.ts": "4f4e578adde5076245cb75795a79702cac4a7870e335e9129f56053f24668b89",

@@ -81,3 +81,77 @@ public struct SharedNotesSummary: Decodable, Sendable {
     public let notes: [Note]
     public let invitations: [Invitation]
 }
+
+// MARK: - Invites, read by the app itself
+
+/// What an invite says about itself — who invites to what. The app draws the
+/// invite natively from this (`NoteInviteSheet`); only joining needs the
+/// data key and happens in the page.
+///
+/// By LINK: `GET /api/note-invites/{id}` (`NoteInviteInfo` in the contract).
+public struct NoteInviteInfo: Decodable, Sendable, Equatable {
+    public let inviteID: String
+    public let inviterName: String
+    public let targetKind: String
+    public let targetKey: String
+    public let targetTitle: String?
+    public let alreadyMember: Bool
+    public let noteID: String
+    public let expiresAt: String
+
+    enum CodingKeys: String, CodingKey {
+        case inviteID = "invite_id"
+        case inviterName = "inviter_name"
+        case targetKind = "target_kind"
+        case targetKey = "target_key"
+        case targetTitle = "target_title"
+        case alreadyMember = "already_member"
+        case noteID = "note_id"
+        case expiresAt = "expires_at"
+    }
+}
+
+/// By ADDRESS: `GET /api/note-invites/address/{id}` (`NoteInvitation`).
+/// `accepted` without `grant`: waiting until a member hands the note over.
+public struct NoteInvitation: Decodable, Sendable, Equatable {
+    /// Only whether it is there — opening it is the page's business.
+    public struct Grant: Decodable, Sendable, Equatable {
+        public let epk: String
+        public let iv: String
+        public let ct: String
+    }
+
+    public let id: String
+    public let inviterName: String
+    public let targetKind: String
+    public let targetKey: String
+    public let targetTitle: String?
+    public let alreadyMember: Bool
+    public let accepted: Bool
+    public let noteID: String
+    public let expiresAt: String
+    public let grant: Grant?
+
+    enum CodingKeys: String, CodingKey {
+        case id, accepted, grant
+        case inviterName = "inviter_name"
+        case targetKind = "target_kind"
+        case targetKey = "target_key"
+        case targetTitle = "target_title"
+        case alreadyMember = "already_member"
+        case noteID = "note_id"
+        case expiresAt = "expires_at"
+    }
+}
+
+public enum NoteInviteID {
+    /// An invite id from a link, safe to put into a path: base64url or hex,
+    /// nothing that could leave the segment. `nil` otherwise.
+    public static func checked(_ raw: String?) -> String? {
+        guard let raw, !raw.isEmpty, raw.count <= 128,
+              raw.unicodeScalars.allSatisfy({ CharacterSet(charactersIn:
+                  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_").contains($0) })
+        else { return nil }
+        return raw
+    }
+}

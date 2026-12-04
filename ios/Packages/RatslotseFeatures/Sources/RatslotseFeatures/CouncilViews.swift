@@ -1503,7 +1503,8 @@ struct DecisionDetailView: View {
                     DecisionDetailPrimaryLayout(detail: detail) { previewAttachment = $0 }
 
                     if model.feature("notizen") || ratsDebugValue("RATSLOTSE_DEBUG_NOTES") != nil {
-                        NoteCard(model: model, targetKind: "decision", targetKey: String(decisionID))
+                        NoteCard(model: model, targetKind: "decision", targetKey: String(decisionID),
+                                 title: decision.title)
                     }
 
                     let stops = detail.consultations.isEmpty

@@ -66,3 +66,13 @@ func embeddedNotesMayReachNothingElse(method: String, path: String) {
     let leer = try #require(URL(string: "https://ratslotse.de/notiz-einladung"))
     #expect(AppRouter().route(for: leer) == .tab(.today))
 }
+
+// The invite id comes from a link and goes into a path the app sends with its
+// token (`NoteInviteSheet`): nothing may leave the segment.
+@Test func inviteIdStaysInItsSegment() {
+    #expect(NoteInviteID.checked("s0R726uIXjOzuVVI6a1mgQ") == "s0R726uIXjOzuVVI6a1mgQ")
+    #expect(NoteInviteID.checked("7aa682ef61b2abd4") == "7aa682ef61b2abd4")
+    for bad in ["", "..", "a/b", "../auth/me", "%2e%2e", "a?b=1", "a#b", "a b", nil] {
+        #expect(NoteInviteID.checked(bad) == nil)
+    }
+}

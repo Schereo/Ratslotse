@@ -128,6 +128,10 @@ struct EmbeddedNotesView: UIViewRepresentable {
                 guard let kind = body["target_kind"] as? String, let key = body["target_key"] as? String,
                       let note = body["note_id"] as? String else { return }
                 onEvent(.opened(PendingSharedNote(targetKind: kind, targetKey: key, noteID: note)))
+            case "accepted":
+                onEvent(.accepted)
+            case "failed":
+                onEvent(.failed(body["message"] as? String ?? "Das hat nicht geklappt."))
             case "share":
                 if let raw = body["url"] as? String, let url = URL(string: raw) { teilen(url) }
             case "copy":
@@ -197,7 +201,10 @@ struct EmbeddedNotesConfig: Encodable {
         let key: String
         var ownText: String?
         var openNote: String?
+        /// Create a note right away — the app showed the empty state itself.
+        var create: Create?
     }
+    struct Create: Encodable { let withOwnText: Bool }
     struct Invite: Encodable { let id: String?; let secret: String?; let address: String? }
 
     let mode: String
@@ -213,11 +220,13 @@ struct EmbeddedNotesConfig: Encodable {
 
     @MainActor
     static func panel(model: AppModel, dk: Data, keyVersion: Int, kind: String, key: String,
-                      ownText: String?, openNote: String?) -> EmbeddedNotesConfig? {
+                      ownText: String?, openNote: String?, create: Create? = nil,
+                      rows: Int = 8) -> EmbeddedNotesConfig? {
         guard let user = model.user else { return nil }
         return EmbeddedNotesConfig(mode: "panel", me: Me(id: user.id, name: user.displayName ?? "Ich"),
-                                   keyVersion: keyVersion, dk: dk.base64EncodedString(),
-                                   target: Target(kind: kind, key: key, ownText: ownText, openNote: openNote))
+                                   keyVersion: keyVersion, dk: dk.base64EncodedString(), rows: rows,
+                                   target: Target(kind: kind, key: key, ownText: ownText, openNote: openNote,
+                                                  create: create))
     }
 
     @MainActor
@@ -232,6 +241,9 @@ struct EmbeddedNotesConfig: Encodable {
 enum EmbeddedNotesEvent {
     case changed(notes: Int, invitations: Int)
     case opened(PendingSharedNote)
+    /// Invite by address accepted; a member still has to hand the note over.
+    case accepted
+    case failed(String)
 }
 
 /// After joining: which shared note to open, and where it belongs.
@@ -260,42 +272,171 @@ struct NoteInviteRequest: Identifiable, Equatable {
 // MARK: - The sheet at an agenda item or decision
 
 /// „Gemeinsame Notizen" of one target, opened from „Meine Notiz".
+///
+/// With nothing there yet, the app draws the start itself — what it is, how
+/// it goes, the own note to begin with — and opens the page only with
+/// „Anlegen" (`create`). Otherwise the page fills the sheet; the editor gets
+/// as many lines as there is room for.
 struct SharedNotesSheet: View {
     let model: AppModel
     let dk: Data
     let keyVersion: Int
     let targetKind: String
     let targetKey: String
+    var title: String?
     var openNote: String?
     var onChanged: (Int, Int) -> Void = { _, _ in }
 
     @Environment(\.dismiss) private var dismiss
     @State private var ownText: String?
-    @State private var bereit = false
+    @State private var leer: Bool?
+    @State private var mitText = true
+    @State private var create: EmbeddedNotesConfig.Create?
 
     var body: some View {
         VStack(spacing: 0) {
             RatsSheetHeader("Gemeinsam", leadingTitle: "Fertig", leadingAction: { dismiss() })
-            if bereit, let config = EmbeddedNotesConfig.panel(model: model, dk: dk, keyVersion: keyVersion,
-                                                               kind: targetKind, key: targetKey,
-                                                               ownText: ownText, openNote: openNote) {
-                EmbeddedNotesView(model: model, config: config) { event in
-                    if case let .changed(notes, invitations) = event { onChanged(notes, invitations) }
+            if let title { context(title) }
+            if leer == true && create == nil {
+                start
+            } else if leer == false || create != nil {
+                GeometryReader { geo in
+                    if let config = EmbeddedNotesConfig.panel(
+                        model: model, dk: dk, keyVersion: keyVersion, kind: targetKind, key: targetKey,
+                        ownText: ownText, openNote: openNote, create: create,
+                        rows: max(8, Int((geo.size.height - 200) / 26))) {
+                        EmbeddedNotesView(model: model, config: config) { event in
+                            if case let .changed(notes, invitations) = event { onChanged(notes, invitations) }
+                        }
+                    }
                 }
+                .background(RatsColor.card)
             } else {
-                ProgressView().tint(RatsColor.primary).frame(maxWidth: .infinity, maxHeight: .infinity)
+                RatsLoadingState(message: "Gemeinsame Notizen werden geladen")
+                    .padding(18)
+                Spacer(minLength: 0)
             }
         }
-        .background(RatsColor.card.ignoresSafeArea())
+        .background(RatsColor.page.ignoresSafeArea())
         .task {
             // Die eigene Notiz, für „Mit meiner Notiz beginnen" — entschlüsselt
             // hier, wie im Editor daneben.
-            ownText = await eigeneNotiz()
-            bereit = true
+            async let eigene = eigeneNotiz()
+            async let gibt = gibtEsSchon()
+            ownText = await eigene
+            mitText = !(ownText ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            leer = !(await gibt)
         }
     }
 
+    /// What the notes belong to, in one line under the header.
+    private func context(_ title: String) -> some View {
+        HStack(spacing: 10) {
+            RatsIcon(targetKind == "decision" ? .badgeCheck : .listOrdered, size: 13)
+                .foregroundStyle(RatsColor.primary)
+                .frame(width: 30, height: 30)
+                .background(RatsColor.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            Text(title)
+                .font(RatsFont.body(13, weight: .semibold))
+                .foregroundStyle(RatsColor.bodyText)
+                .lineLimit(2)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 10)
+        .background(RatsColor.page)
+        .overlay(alignment: .bottom) { Rectangle().fill(RatsColor.separator).frame(height: 1) }
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Nothing there yet
+
+    private var start: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                NotesBoard(kicker: "Gemeinsame Notiz", title: "Zusammen schreiben", lotti: .idea) {
+                    Text("Lade andere ein und schreibt live an einer Notiz. Nur ihr könnt sie lesen.")
+                        .font(RatsFont.body(14))
+                        .foregroundStyle(RatsColor.bodyText)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                SharedNoteSteps()
+                if let ownText, !ownText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    ownNote(ownText)
+                }
+            }
+            .padding(18)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) { create = .init(withOwnText: mitText) }
+            } label: {
+                HStack(spacing: 8) {
+                    RatsIcon(.plus, size: 15)
+                    Text("Gemeinsame Notiz anlegen")
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .padding(.horizontal, 18)
+            .padding(.top, 12)
+            .padding(.bottom, 10)
+            .background(RatsColor.page.ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) { Rectangle().fill(RatsColor.separator).frame(height: 1) }
+        }
+    }
+
+    /// The own note as the first page — shown, so the choice is not blind.
+    private func ownNote(_ text: String) -> some View {
+        Button { mitText.toggle() } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    RatsIcon(mitText ? .circleCheck : .circle, size: 18)
+                        .foregroundStyle(mitText ? RatsColor.primary : RatsColor.muted)
+                    Text("Mit meiner Notiz beginnen")
+                        .font(RatsFont.body(15, weight: .semibold))
+                        .foregroundStyle(RatsColor.text)
+                    Spacer(minLength: 0)
+                }
+                Text(text)
+                    .font(RatsFont.body(13))
+                    .foregroundStyle(RatsColor.secondary)
+                    .lineSpacing(2)
+                    .lineLimit(4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
+                    .background(RatsColor.stage, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay(alignment: .leading) {
+                        Rectangle().fill(RatsColor.primary.opacity(mitText ? 0.6 : 0.2)).frame(width: 3)
+                            .clipShape(RoundedRectangle(cornerRadius: 1.5))
+                    }
+            }
+            .ratsCard()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RatsPlainButtonStyle())
+        .accessibilityAddTraits(mitText ? .isSelected : [])
+    }
+
+    private func gibtEsSchon() async -> Bool {
+        #if DEBUG
+        if ratsDebugValue("RATSLOTSE_DEBUG_SHARED_EMPTY") != nil { return false }
+        #endif
+        if openNote != nil { return true }
+        let query = [URLQueryItem(name: "target_kind", value: targetKind),
+                     URLQueryItem(name: "target_key", value: targetKey)]
+        guard let summary: SharedNotesSummary = try? await model.api.get("/api/shared-notes", query: query) else {
+            return true
+        }
+        return !summary.notes.isEmpty || summary.invitations.contains { !$0.alreadyMember }
+    }
+
     private func eigeneNotiz() async -> String? {
+        #if DEBUG
+        if let text = ratsDebugValue("RATSLOTSE_DEBUG_SHARED_EMPTY"), !text.isEmpty, text != "1" { return text }
+        #endif
         let aad = NotesCrypto.aad(targetKind: targetKind, targetKey: targetKey, kind: "note")
         guard let list: NoteList = try? await model.api.get(
             "/api/notes", query: [URLQueryItem(name: "target_kind", value: targetKind),
@@ -307,52 +448,40 @@ struct SharedNotesSheet: View {
     }
 }
 
-// MARK: - An invite
-
-/// `/notiz-einladung` in the app: unlock (or set up) the notes, then join
-/// in the page; afterwards the app goes to the agenda item or decision and
-/// opens the note there.
-struct NoteInviteSheet: View {
-    let model: AppModel
-    let request: NoteInviteRequest
-
-    @Environment(\.dismiss) private var dismiss
+/// How it goes, in three marks on a line: create, invite, write live.
+private struct SharedNoteSteps: View {
+    private let steps: [(RatsGlyph, String)] = [
+        (.squarePen, "Anlegen"),
+        (.share, "Einladen"),
+        (.usersRound, "Live schreiben"),
+    ]
 
     var body: some View {
-        VStack(spacing: 0) {
-            RatsSheetHeader("Einladung", leadingTitle: "Schließen", leadingAction: { dismiss() })
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    if model.user == nil {
-                        Text("Melde dich an, um der Notiz beizutreten. Danach öffnet der Link sie hier.")
-                            .font(RatsFont.body(14))
-                            .foregroundStyle(RatsColor.secondary)
-                    } else if !model.feature("notizen-teilen") {
-                        Text("Gemeinsame Notizen sind hier noch nicht freigeschaltet.")
-                            .font(RatsFont.body(14))
-                            .foregroundStyle(RatsColor.secondary)
-                    } else {
-                        NotesLockGate(model: model, wofuer: "Punkt") { dk, keyVersion in
-                            if let config = EmbeddedNotesConfig.invite(model: model, dk: dk, keyVersion: keyVersion,
-                                                                       request: request) {
-                                EmbeddedNotesView(model: model, config: config) { event in
-                                    guard case .opened(let pending) = event else { return }
-                                    beigetreten(pending)
-                                }
-                                .frame(height: 360)
-                            }
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                VStack(spacing: 8) {
+                    ZStack {
+                        if index > 0 {
+                            Rectangle().fill(RatsColor.border).frame(height: 1.5)
+                                .offset(x: -50).frame(width: 60)
                         }
+                        RatsIcon(step.0, size: 16)
+                            .foregroundStyle(index == 0 ? RatsColor.primaryText : RatsColor.primary)
+                            .frame(width: 40, height: 40)
+                            .background(Circle().fill(index == 0 ? RatsColor.primary : RatsColor.primary.opacity(0.09)))
                     }
+                    Text(step.1)
+                        .font(RatsFont.body(12, weight: .semibold))
+                        .foregroundStyle(RatsColor.bodyText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                 }
-                .padding(18)
+                .frame(maxWidth: .infinity)
             }
         }
-        .background(RatsColor.card.ignoresSafeArea())
-    }
-
-    private func beigetreten(_ pending: PendingSharedNote) {
-        model.pendingSharedNote = pending
-        dismiss()
-        if let route = pending.route { model.handle(route: route) }
+        .padding(.vertical, 4)
+        .ratsCard()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Anlegen, einladen, live zusammen schreiben")
     }
 }

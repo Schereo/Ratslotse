@@ -111,7 +111,16 @@ of 04.12.2026, because a native Yjs/TipTap would drift from the web's format.
   content other people wrote.
 - **The data key enters once** as raw bytes and becomes a non-extractable
   WebCrypto key; it never goes to the network.
+- **An invite is drawn natively** (`NoteInviteSheet`): who invites, to what,
+  every state. Only joining runs in the page, loaded hidden (mode `invite`),
+  which answers with one event (`opened`, `accepted`, `failed`). Likewise the
+  empty state of „Gemeinsam" is native; „Anlegen" opens the page with
+  `create`, and the page creates the note right away.
 - Visual QA without tapping: `RATSLOTSE_DEBUG_NOTES_KEY=<base64>` (open
   notes), `RATSLOTSE_DEBUG_SHARED_NOTE=kind|key|noteId` (open a shared note the
-  way joining an invite does), `RATSLOTSE_DEBUG_OPEN_URL=https://ratslotse.de/notiz-einladung?i=…#…`.
+  way joining an invite does), `RATSLOTSE_DEBUG_OPEN_URL=https://ratslotse.de/notiz-einladung?i=…#…`,
+  `RATSLOTSE_DEBUG_INVITE_JOIN=1` (join right away, against a real backend),
+  `RATSLOTSE_DEBUG_INVITE=link|address|member|waiting|gone|declined|unconfirmed|signedOut`
+  (every state of the invite without a backend), `RATSLOTSE_DEBUG_SHARED_EMPTY=<own note text>`
+  (the empty state of „Gemeinsam").
 

@@ -402,3 +402,59 @@ extension View {
         }
     }
 }
+
+/// The head of a notes page on the board (Anzeigetafel, Designsprache § 4):
+/// kicker, title, one line of content — and on the right either the one
+/// number of the page or Lotti in the pose of the state. Never a white card
+/// with a sentence in the void (Tim, 04.12.2026).
+struct NotesBoard<Content: View, Trailing: View>: View {
+    let kicker: String
+    let title: String
+    let lotti: LottiAnimation?
+    @ViewBuilder let content: Content
+    @ViewBuilder let trailing: Trailing
+
+    init(kicker: String, title: String, lotti: LottiAnimation?,
+         @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing) {
+        self.kicker = kicker
+        self.title = title
+        self.lotti = lotti
+        self.content = content()
+        self.trailing = trailing()
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(kicker.uppercased())
+                    .font(RatsFont.mono(9, weight: .semibold))
+                    .tracking(1)
+                    .foregroundStyle(RatsColor.signalInk)
+                Text(title)
+                    .font(RatsFont.title(26))
+                    .foregroundStyle(RatsColor.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                content
+                    .padding(.top, 2)
+            }
+            Spacer(minLength: 0)
+            if let lotti {
+                LottiSpriteView(animation: lotti)
+                    .frame(width: 78, height: 78)
+                    .accessibilityHidden(true)
+            }
+            trailing
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RatsColor.board)
+        .overlay(RoundedRectangle(cornerRadius: RatsRadius.panel, style: .continuous).stroke(RatsColor.boardBorder))
+        .clipShape(RoundedRectangle(cornerRadius: RatsRadius.panel, style: .continuous))
+    }
+}
+
+extension NotesBoard where Trailing == EmptyView {
+    init(kicker: String, title: String, lotti: LottiAnimation?, @ViewBuilder content: () -> Content) {
+        self.init(kicker: kicker, title: title, lotti: lotti, content: content, trailing: { EmptyView() })
+    }
+}
