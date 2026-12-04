@@ -313,6 +313,14 @@ Baustein, der die laufende Beteiligung zeigte. Die Tagesordnung bekommt zu
 jedem Punkt mit genau einem Beleg das Ergebnis und die Abstimmung aus der
 Datenbank.
 
+Eine Tabelle bekommt ihre Lesehilfen ebenfalls im Backend
+(`council/report_table.py`, Feld `daten.auswertung`): Ist die erste Spalte
+Zeit (Jahre oder volle Daten in einer Richtung), steht je Zeile der Abstand
+zur Zeile davor („+4 Jahre“) und je Zahlenspalte die Veränderung vom älteren
+zum neueren Wert („+70 Pkt.“), dazu die Zeilen mit dem kleinsten und größten
+Wert einer Spalte. Gerechnet wird mit genau den Zahlen, die in den Zellen
+stehen, ohne zu runden; die Differenz zweier Prozentwerte heißt Punkte.
+
 Wörtliche Zitate und eine Liste zum Nachlesen gab es kurz als eigene
 Bausteine. Das Modell wählte sie aber nur, wenn die Frage ausdrücklich danach
 fragte. Zitate sind außerdem Wiedergaben aus dem Protokoll, kein Wortlaut, und

@@ -538,7 +538,10 @@ iOS-Schrift.
     Ergebnis = hohler Punkt, der aktuelle Schritt in der primary/6-Box
     („LÄUFT GERADE“ / „ALS NÄCHSTES“), was aussteht gestrichelt. Eine laufende
     Beteiligung trägt ein Band in der Grammatik des Zeitbands: ein Ton von
-    Beginn bis Ende, heute ein 1,5-px-Strich in Signal-Orange, kein Füllstand.
+    Beginn bis Ende, heute ein 1,5-px-Strich in Signal-Orange, kein Füllstand
+    — **mit seiner Achse:** „Beginn 23.11.2026“ und „Ende 28.12.2026“ unter
+    den Enden, „heute“ über dem Strich. Ein Balken mit einem Strich darin sagt
+    für sich nichts (Tim, 04.12.2026).
   - **Abstimmung** als Text, nie als Grafik: Ergebnis-Badge, „Mehrheitlich“
     in Bricolage 24, die Zählungen als Chips (Gegenstimmen im Fehler-Tint),
     darunter „IM SELBEN TAGESORDNUNGSPUNKT“ die Anträge mit dem Ergebnis in
@@ -553,7 +556,21 @@ iOS-Schrift.
     primary/10, Tag in Bricolage), ohne Termin ein gestricheltes Blatt mit
     Sanduhr; daneben der Abstand („in 4 Wochen“, im Browser gerechnet).
   - **Tabelle:** Kopf in Mono-Versalien, erste Spalte 600 und linksbündig,
-    Zahlenspalten rechtsbündig, Zeile unter dem Zeiger hinterlegt.
+    Zahlenspalten rechtsbündig, Zeile unter dem Zeiger hinterlegt. **Ist die
+    erste Spalte Zeit, steht zwischen zwei Zeilen ein Streifen** (Mono 11,
+    `bg-muted/40`): links der Abstand („+4 Jahre“), in jeder Zahlenspalte die
+    Veränderung („+70 Pkt.“, „±0“) in den Richtungsfarben der Zahlentabelle
+    (Plus Smaragd, Minus Signal, kein Urteil). Ungleiche Schritte — 1980,
+    1984, … 2015, 2025 — lassen einen Sprung sonst größer oder kleiner wirken,
+    als er ist. **Größter und kleinster Wert je Spalte sind markiert:** der
+    größte auf primary/10 mit Pfeil nach oben, der kleinste umrandet mit Pfeil
+    nach unten, bei Gleichstand alle. Nicht die größte Veränderung — mit
+    fehlenden Jahren ließe sie sich nicht ehrlich je Jahr angeben. Gerechnet
+    wird im Backend (`council/report_table.py`), unter der Tabelle steht in
+    einer Zeile, was die Zeichen bedeuten.
+  - **Keine Grafik ohne ihre Beschriftung.** Jedes Band, jede Markierung
+    nennt, was sie zeigt und was an ihren Enden steht — an der Grafik selbst,
+    nicht nur im Satz daneben.
   - Was die Unterlagen nicht hergeben, steht gestrichelt und kursiv (§ 4) mit
     gestricheltem Kreis. Ein Beleg als [id] steht im Satz, nie in einer
     eigenen Zeile. Zeilen mit Beschluss öffnen ihn: Fläche und Pfeil unter
