@@ -48,7 +48,7 @@ export const CLOSED_PATHS = [
   "/api/",
   // The app behind the login (app/(app)/…) — a crawler sees the way to /login.
   "/abos", "/account", "/admin", "/bookmarks", "/council", "/dashboard", "/fragen", "/haushalt",
-  "/karte", "/quiz", "/topics", "/viertel", "/werkzeuge",
+  "/karte", "/notizen", "/quiz", "/topics", "/viertel", "/werkzeuge",
   // Under /council, closed although longer than an open path above.
   "/council/person", "/council/sitzung/mitlesen",
   // Accounts and personal links.

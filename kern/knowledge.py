@@ -652,6 +652,7 @@ PAGES: dict[str, PageKnowledge] = dict([
 OHNE_ERKLAERUNG: dict[str, str] = {
     "/admin": "Auf der Seite stehen fremde Konten und ihre Adressen.",
     "/account": "Auf der Seite stehen die eigene Adresse und Kontodaten.",
+    "/notizen": "Auf der Seite stehen die eigenen Notizen, die nur das Konto lesen kann.",
 }
 
 

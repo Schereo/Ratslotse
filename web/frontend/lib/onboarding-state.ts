@@ -28,7 +28,7 @@ import { pfad } from "@/lib/utils";
  *  Erstnutzer*innen auf genau dieser Seite. */
 export const APP_BEREICHE = [
   "/dashboard", "/council", "/fragen", "/topics", "/abos",
-  "/bookmarks", "/quiz", "/account", "/admin", "/haushalt",
+  "/bookmarks", "/notizen", "/quiz", "/account", "/admin", "/haushalt",
 ];
 
 export function imAppBereich(pathname: string | null): boolean {

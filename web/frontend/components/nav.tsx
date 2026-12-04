@@ -6,7 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Home, Tags, Search, Settings, LogOut, UserCircle, ChevronRight,
   CalendarDays, BarChart3, Trophy, Sparkles, Command,
-  MoreHorizontal, MessageCircle, Bookmark, Euro, Bell, MapPinned, LifeBuoy, Wrench,
+  MoreHorizontal, MessageCircle, Bookmark, Euro, Bell, MapPinned, LifeBuoy, Wrench, NotebookPen,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
@@ -168,6 +168,9 @@ const PERSONAL: Item = { href: "/topics", label: "Meine Themen", icon: Tags, tou
 // war neben „Meine Themen" nicht zu unterscheiden (beides sind Abos).
 const ABOS: Item = { href: "/abos", label: "Ausschuss-Abos", icon: Bell };
 const BOOKMARKS: Item = { href: "/bookmarks", label: "Merkliste", icon: Bookmark };
+// Seit 12/2026: alle Notizen an einem Ort (Schalter `notizen`) — vorher
+// standen sie nur an ihrem Punkt oder Beschluss.
+const NOTIZEN: Item = { href: "/notizen", label: "Meine Notizen", icon: NotebookPen };
 const QUIZ: Item = { href: "/quiz", label: "Quiz", icon: Trophy };
 
 // Mobile Tab-Bar (Design 9a③): fünf gleichwertige Ziele, kein FAB mehr —
@@ -191,7 +194,7 @@ const MEHR_AKTIV = (pathname: string, tab: string | null) =>
   // (Beschluss, Person, Thema), die ihr Inneres sind.
   (pathname === "/council" && tab !== "sessions")
   || (pathname.startsWith("/council/") && !pathname.startsWith("/council/sitzung"))
-  || ["/wahlen", "/wahlabend", "/karte", "/viertel", "/abos", "/bookmarks", "/quiz", "/account", "/admin", "/werkzeuge"].some((p) => pathname === p || pathname.startsWith(p + "/"));
+  || ["/wahlen", "/wahlabend", "/karte", "/viertel", "/abos", "/bookmarks", "/notizen", "/quiz", "/account", "/admin", "/werkzeuge"].some((p) => pathname === p || pathname.startsWith(p + "/"));
 
 // RL-U09: In der App-Hülle sitzt der Lotti-Himmel-Schalter (LottiThemeSwitch)
 // nur in der Desktop-Sidebar — mobil läuft die Wahl über Konto →
@@ -408,6 +411,7 @@ function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
   const unread = useUnreadTopicHits();
   const openFeedback = useUnreadFeedback(darfAdmin(user));
   const viertel = useFeature("mein-viertel");
+  const notizen = useFeature("notizen");
   const viertelZiel = useViertelZiel(viertel && !!user);
 
   // Die Untermenüs: was sie zeigen und welche Zeile der Standort ist.
@@ -484,6 +488,7 @@ function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
         <NavItem item={PERSONAL} active={isActive("/topics")} badge={unread} onNavigate={onNavigate} />
         <NavItem item={ABOS} active={isActive("/abos")} onNavigate={onNavigate} />
         <NavItem item={BOOKMARKS} active={isActive("/bookmarks")} onNavigate={onNavigate} />
+        {notizen && user && <NavItem item={NOTIZEN} active={isActive("/notizen")} onNavigate={onNavigate} />}
         <NavItem item={QUIZ} active={isActive("/quiz")} onNavigate={onNavigate} />
         {darfAdmin(user) && (
           <NavItem
@@ -851,6 +856,7 @@ function MehrSheet({ abgang, onClose, onFertig }: { abgang: boolean; onClose: ()
   const pathname = pfad(usePathname());
   const openFeedbackUnread = useUnreadFeedback(darfAdmin(user));
   const viertel = useFeature("mein-viertel");
+  const notizen = useFeature("notizen");
   const viertelZiel = useViertelZiel(viertel && !!user);
   // Hintergrund einfrieren, solange das Sheet offen ist.
   useEffect(() => {
@@ -958,6 +964,7 @@ function MehrSheet({ abgang, onClose, onFertig }: { abgang: boolean; onClose: ()
               28.08.2026 keinen eigenen Weg mehr auf dem Telefon. */}
           <MehrZeile href="/abos" icon={Bell} label="Ausschuss-Abos" onClose={onClose} />
           <MehrZeile href="/bookmarks" icon={Bookmark} label="Merkliste" onClose={onClose} />
+          {notizen && user && <MehrZeile href="/notizen" icon={NotebookPen} label="Meine Notizen" onClose={onClose} />}
           <MehrZeile href="/quiz" icon={Trophy} label="Quiz" onClose={onClose} />
           {darfAdmin(user) && (
             <MehrZeile href={adminHref(openFeedbackUnread, pathname)} icon={Settings} label="Admin" badge={openFeedbackUnread} badgeLabel={feedbackLabel(openFeedbackUnread)} primaerFarbe={false} onClose={onClose} />
