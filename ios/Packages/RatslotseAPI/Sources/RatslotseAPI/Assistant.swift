@@ -184,6 +184,19 @@ public struct ExplainDone: Codable, Sendable, Equatable {
     public var leadsToCouncilQuestion: Bool { next == "ratsfrage" }
 }
 
+/// The two curated starter questions for an empty Lotti chat
+/// (`GET /api/council/assistant/starters?route=`). No model call on the
+/// server — the questions live in `kern/knowledge.py`, so web and app show
+/// the same ones. A page without starters (or without the permission for
+/// it) answers with an empty list, never with an error.
+public struct AssistantStarters: Decodable, Sendable, Equatable {
+    public let starters: [String]
+
+    public init(starters: [String]) {
+        self.starters = starters
+    }
+}
+
 // MARK: - Der Bildschirm als Web-Route
 
 /// Was die App gerade zeigt, in der Sprache des Backends.
