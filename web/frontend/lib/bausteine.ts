@@ -324,3 +324,49 @@ export function fensterLage(von: unknown, bis: unknown, heute: Date = new Date()
   if (h < a.getTime() || h > b.getTime()) return null;
   return (h - a.getTime()) / (b.getTime() - a.getTime());
 }
+
+export type Veraenderung = { text: string; richtung: -1 | 0 | 1 };
+
+export type TabellenAuswertung = {
+  /** Per row: how far it lies from the row above („+4 Jahre“), empty without a time column. */
+  abstand: string[];
+  /** Per column: the rows with its lowest and highest value and the change to each row — `null` for a column without numbers. */
+  spalten: ({ min: Set<number>; max: Set<number>; delta: (Veraenderung | null)[] } | null)[];
+  /** Is there anything to show between the rows? */
+  zwischen: boolean;
+  /** Is any lowest or highest value marked? */
+  marken: boolean;
+};
+
+/**
+ * The reading aids of a table as the server worked them out
+ * (`council/report_table.py`, stored under `daten.auswertung`). Nothing is
+ * calculated here — the iOS app shows the same strings. `null` for an older
+ * report without the field, or one that does not fit the table any more.
+ */
+export function tabellenAuswertung(d: Daten, zeilenZahl: number, spaltenZahl: number): TabellenAuswertung | null {
+  const a = d.auswertung;
+  if (!a || typeof a !== "object" || Array.isArray(a)) return null;
+  const roh = a as Daten;
+  if (!Array.isArray(roh.abstand) || !Array.isArray(roh.spalten)) return null;
+  if (roh.abstand.length !== zeilenZahl || roh.spalten.length !== spaltenZahl) return null;
+  const index = (w: unknown) => new Set((Array.isArray(w) ? w : [])
+    .filter((i): i is number => Number.isInteger(i) && (i as number) >= 0 && (i as number) < zeilenZahl));
+  const abstand = roh.abstand.map(text);
+  const spalten = roh.spalten.map((s) => {
+    if (!s || typeof s !== "object" || Array.isArray(s)) return null;
+    const sp = s as Daten;
+    const delta = (Array.isArray(sp.delta) ? sp.delta : []).map((x): Veraenderung | null => {
+      if (!x || typeof x !== "object" || !text((x as Daten).text)) return null;
+      const r = (x as Daten).richtung;
+      return { text: text((x as Daten).text), richtung: r === 1 || r === -1 ? r : 0 };
+    });
+    while (delta.length < zeilenZahl) delta.push(null);
+    return { min: index(sp.min), max: index(sp.max), delta: delta.slice(0, zeilenZahl) };
+  });
+  return {
+    abstand, spalten,
+    zwischen: abstand.some(Boolean) || spalten.some((s) => s?.delta.some(Boolean)),
+    marken: spalten.some((s) => s && (s.min.size > 0 || s.max.size > 0)),
+  };
+}

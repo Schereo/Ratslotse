@@ -20,9 +20,9 @@
  * target — the rows that open a decision. Reduced motion shows the end state.
  */
 import Link from "next/link";
-import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
+import { createContext, Fragment, useContext, type CSSProperties, type ReactNode } from "react";
 import {
-  CalendarClock, Check, ChevronRight, CircleDashed, Contrast, Hash, History, Hourglass,
+  ArrowDown, ArrowUp, CalendarClock, Check, ChevronRight, CircleDashed, Contrast, Hash, History, Hourglass,
   ListChecks, Route, Table2, Users, Vote, X, type LucideIcon,
 } from "lucide-react";
 import { OutcomeBadge } from "@/components/decision-ui";
@@ -30,7 +30,7 @@ import { AntwortText, parteiDot } from "@/components/qa-bausteine";
 import { STAFFEL, staffelStil } from "@/components/staffel";
 import {
   abstandText, datumDe, ergebnisOutcome, fensterLage, haltungTon, kalenderblatt, mitBeleg, outcome,
-  seitText, stationen, text, urteil, zahlenSpalten, zahlTeile, zeilen, zeitachse,
+  seitText, stationen, tabellenAuswertung, text, urteil, zahlenSpalten, zahlTeile, zeilen, zeitachse,
   type BausteinTyp, type Daten, type SichtbarerBaustein, type Station, type Ton,
 } from "@/lib/bausteine";
 import { decisionHref, planHref } from "@/lib/routes";
@@ -437,12 +437,43 @@ function Positionen({ d, ...belege }: Belege & { d: Daten }) {
   );
 }
 
+/** Direction of a change, no verdict — the colours of the budget's number table (`haushalt/zahlen-tabelle.tsx`). */
+const RICHTUNG = {
+  1: "text-emerald-700 dark:text-emerald-400",
+  0: "text-muted-foreground",
+  [-1]: "text-signal-ink",
+} as const;
+
+/** The highest value of a column on a primary tint with an arrow up, the lowest outlined with an arrow down. */
+function Marke({ art, children }: { art: "max" | "min"; children: ReactNode }) {
+  const Pfeil = art === "max" ? ArrowUp : ArrowDown;
+  return (
+    // The negative margin puts the digits back in line with the unmarked cells above and below.
+    <span className={cn("-my-0.5 -mr-1.5 inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 sm:gap-1",
+      art === "max" ? "bg-primary/10 font-semibold text-primary" : "border border-border bg-card font-medium text-foreground")}>
+      <Pfeil aria-hidden className="h-3 w-3" strokeWidth={2.5} />
+      <span className="sr-only">{art === "max" ? "größter Wert: " : "kleinster Wert: "}</span>
+      {children}
+    </span>
+  );
+}
+
+/**
+ * A table of values. Where the first column is time, a strip between two
+ * rows says how far they lie apart and how each value changed — uneven steps
+ * („1980, 1984, … 2015, 2025“) otherwise make a jump look bigger or smaller
+ * than it is. Lowest and highest value of a column are marked. All of it is
+ * worked out by the server (`council/report_table.py`) and explained in one
+ * line below the table.
+ */
 function Tabelle({ d, ...belege }: Belege & { d: Daten }) {
   const aktiv = useAktiv();
   const spalten = (Array.isArray(d.spalten) ? d.spalten : []).map(text);
   const reihen = (Array.isArray(d.zeilen) ? d.zeilen : []).filter(Array.isArray) as unknown[][];
   // The first column names the row („2025“, „Grundsteuer B“) and stays left even when it is a number.
   const rechts = zahlenSpalten(spalten.length, reihen).map((r, j) => r && j > 0);
+  const a = tabellenAuswertung(d, reihen.length, spalten.length);
+  const punkte = Boolean(a?.spalten.some((s) => s?.delta.some((x) => x?.text.includes("Pkt."))));
   const quelle = text(d.beleg);
   return (
     <div className="min-w-0">
@@ -450,28 +481,71 @@ function Tabelle({ d, ...belege }: Belege & { d: Daten }) {
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="bg-muted/40">{spalten.map((s, i) => (
-              <th key={i} className={cn("border-b border-border px-3 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground",
+              // Tighter on a phone: four columns with their marks have to fit 358 px.
+              <th key={i} className={cn("border-b border-border px-2 py-2 font-mono text-[10px] font-semibold uppercase text-muted-foreground sm:px-3 sm:text-[11px] sm:tracking-wider",
                 rechts[i] ? "text-right" : "text-left")}>{s}</th>
             ))}</tr>
           </thead>
           <tbody>
             {reihen.map((zeile, i) => {
               const r = reihe(aktiv, i);
+              const zwischen = Boolean(a && (a.abstand[i] || a.spalten.some((s) => s?.delta[i])));
               return (
-                // Row highlight under the pointer: an aid for reading across a wide row.
-                <tr key={i} style={r.style}
-                  className={cn("border-b border-border/60 transition-colors duration-tipp last:border-0 hover:bg-muted/40", r.className)}>
-                  {spalten.map((_, j) => (
-                    <td key={j} className={cn("px-3 py-2 align-top tabular-nums text-foreground",
-                      j === 0 && "font-semibold",
-                      rechts[j] && "whitespace-nowrap text-right")}>{text(zeile[j])}</td>
-                  ))}
-                </tr>
+                <Fragment key={i}>
+                  {zwischen && a && (
+                    // Between two rows: the distance in time and the change of each value.
+                    <tr style={r.style} className={cn("border-y border-border/50 bg-muted/40 font-mono text-[11px]", r.className)}>
+                      {spalten.map((_, j) => {
+                        const delta = a.spalten[j]?.delta[i];
+                        return (
+                          <td key={j} className={cn("whitespace-nowrap px-2 py-[3px] tabular-nums sm:px-3", rechts[j] && "text-right",
+                            j === 0 ? "text-muted-foreground" : delta ? RICHTUNG[delta.richtung] : "")}>
+                            {j === 0 ? a.abstand[i] : delta?.text}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  )}
+                  {/* Row highlight under the pointer: an aid for reading across a wide row. */}
+                  <tr style={r.style}
+                    className={cn("transition-colors duration-tipp hover:bg-muted/40", r.className,
+                      !a?.zwischen && "border-b border-border/60 last:border-0")}>
+                    {spalten.map((_, j) => {
+                      const marke = a?.spalten[j]?.max.has(i) ? "max" : a?.spalten[j]?.min.has(i) ? "min" : null;
+                      return (
+                        <td key={j} className={cn("px-2 py-2 align-top tabular-nums text-foreground sm:px-3",
+                          j === 0 && "font-semibold",
+                          rechts[j] && "whitespace-nowrap text-right")}>
+                          {marke ? <Marke art={marke}>{text(zeile[j])}</Marke> : text(zeile[j])}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                </Fragment>
               );
             })}
           </tbody>
         </table>
       </div>
+      {a && (a.marken || a.zwischen) && (
+        // What the marks mean, said once — a graphic without its key is a riddle.
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+          {a.marken && (
+            <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-1.5 py-0.5 font-semibold text-primary">
+                <ArrowUp aria-hidden className="h-3 w-3" strokeWidth={2.5} />größter
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-1.5 py-0.5 font-medium text-foreground">
+                <ArrowDown aria-hidden className="h-3 w-3" strokeWidth={2.5} />kleinster
+              </span>
+              Wert der Spalte
+            </span>
+          )}
+          {a.zwischen && (
+            <span>Zwischen den Zeilen: Abstand und Veränderung{punkte && " (Pkt. = Prozentpunkte)"}</span>
+          )}
+        </div>
+      )}
       {quelle && (
         <div className="mt-1.5 font-mono text-meta text-muted-foreground">
           <AntwortText text={/\[(?:\d+|A\d+)\]|^\d{2,7}$/.test(quelle) ? mitBeleg("Quelle:", quelle) : `Quelle: ${quelle}`} {...belege} />
@@ -560,17 +634,32 @@ function Schritte({ liste, aktuell }: { liste: Station[]; aktuell: number }) {
 /**
  * The window of a public participation as a band (the grammar of the
  * Zeitband, § 5): one tone from start to end, today a 1.5-px stroke in signal
- * orange — a marker, no fill. Purely pictorial; the dates stand as text.
+ * orange — a marker, no fill. With its axis: start and end under the ends,
+ * „heute“ above the stroke — a bar with a line in it says nothing by itself
+ * (Tim, 04.12.2026). Pictorial; the same dates stand as text for screen readers.
  */
 function Fensterband({ von, bis }: { von: string; bis: string }) {
   const lage = fensterLage(von, bis);
+  const links = lage === null ? 0 : Math.round(lage * 100);
   return (
-    <div aria-hidden className="mt-1.5 max-w-[17rem]">
+    <div aria-hidden className="mt-1 max-w-[19rem]">
+      <div className="relative h-4">
+        {lage !== null && (
+          // Kept inside the band's width: near an end the word hangs to the inside.
+          <span className={cn("absolute bottom-0.5 font-mono text-[10.5px] font-semibold leading-none text-signal-ink",
+            links < 12 ? "" : links > 88 ? "-translate-x-full" : "-translate-x-1/2")} style={{ left: `${links}%` }}>
+            heute
+          </span>
+        )}
+      </div>
       <div className="relative h-2 rounded-full border border-primary/45 bg-primary/20">
         {lage !== null && (
-          <span title="heute" className="absolute -bottom-1 -top-1 w-[1.5px] rounded-full bg-signal"
-            style={{ left: `${Math.round(lage * 100)}%` }} />
+          <span className="absolute -bottom-1 -top-1 w-[1.5px] rounded-full bg-signal" style={{ left: `${links}%` }} />
         )}
+      </div>
+      <div className="mt-1.5 flex justify-between gap-3 font-mono text-[10.5px] leading-none tabular-nums text-muted-foreground">
+        <span>Beginn {datumDe(von)}</span>
+        <span>Ende {datumDe(bis)}</span>
       </div>
     </div>
   );
@@ -653,11 +742,21 @@ function StationZeile({ st }: { st: Station }) {
       {zusatz && <div className="text-meta text-muted-foreground">{zusatz}</div>}
       {st.fensterVon && st.fensterBis && (
         <div className="mt-1.5">
-          <div className="text-meta text-foreground">
-            Öffentliche Beteiligung {datumDe(st.fensterVon)} bis {datumDe(st.fensterBis)}
-            {endet && <span className="font-semibold text-primary"> · endet {endet}</span>}
-          </div>
-          {st.status === "laeuft" && <Fensterband von={st.fensterVon} bis={st.fensterBis} />}
+          {st.status === "laeuft" ? (
+            <>
+              {/* The band carries the dates on its axis; the sentence names what it shows. */}
+              <div className="text-meta text-foreground">
+                Öffentliche Beteiligung läuft
+                <span className="sr-only"> vom {datumDe(st.fensterVon)} bis {datumDe(st.fensterBis)}</span>
+                {endet && <span className="font-semibold text-primary"> · endet {endet}</span>}
+              </div>
+              <Fensterband von={st.fensterVon} bis={st.fensterBis} />
+            </>
+          ) : (
+            <div className="text-meta text-foreground">
+              Öffentliche Beteiligung {datumDe(st.fensterVon)} bis {datumDe(st.fensterBis)}
+            </div>
+          )}
         </div>
       )}
     </>

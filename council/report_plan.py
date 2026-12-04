@@ -31,7 +31,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any
 
-from council import qa, report_facts
+from council import qa, report_facts, report_table
 from kern import llm, prompts
 
 _log = logging.getLogger(__name__)
@@ -458,6 +458,7 @@ def write(question: str, candidates: list[dict], *, model: str | None = None,
 
     with ThreadPoolExecutor(max_workers=len(p["bausteine"])) as pool:
         blocks = list(pool.map(eins, range(len(p["bausteine"]))))
+    report_table.enrich(blocks)
     if conn is not None:
         report_facts.fill(blocks, conn)
     markdown = to_markdown(blocks)
@@ -496,6 +497,7 @@ def write_oneshot(question: str, material: dict[str, str], model: str,
         d = daten.get(j) if j < len(roh) else None
         j += 1
         blocks.append({"typ": b["typ"], "titel": b["titel"], "daten": d if isinstance(d, dict) else {}})
+    report_table.enrich(blocks)
     if conn is not None:
         report_facts.fill(blocks, conn)
     markdown = to_markdown(blocks)
