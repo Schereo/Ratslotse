@@ -13,7 +13,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 // `npm run lint` und der Editor dasselbe sehen. Wer einen Ordner dazunimmt,
 // nimmt seinen Bestand mit (`scripts/`, `tests/e2e/` und die Dateien in der
 // Wurzel sind nie geprüft worden).
-const GEPRUEFT = ["app", "components", "lib"];
+const GEPRUEFT = ["app", "components", "lib", "embed"];
 
 // Das Plugin holt `eslint-config-next` nur für .ts/.tsx herein. Es wird hier
 // für alle geprüften Dateien angemeldet, wie es die alte Konfiguration tat

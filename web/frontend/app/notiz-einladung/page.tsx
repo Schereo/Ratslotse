@@ -30,8 +30,7 @@ import { useAuth } from "@/lib/auth";
 import { useAppConfig, featureAktiv } from "@/lib/features";
 import { mitRuecksprung } from "@/lib/public-routes";
 import { decisionHref, punktHref } from "@/lib/routes";
-import { inviteVerifier, openInvite, wrapForMe } from "@/lib/shared-note-crypto";
-import { acceptInvitation, declineInvitation, joinInvitation } from "@/lib/shared-note-invite";
+import { acceptInvitation, declineInvitation, joinByLink, joinInvitation } from "@/lib/shared-note-invite";
 import { EINRICHTUNG_SPAETER, geheimnisLesen, geheimnisMerken, geheimnisVergessen } from "@/lib/einladung-merken";
 import type { ApiAntwort } from "@/lib/vertrag";
 
@@ -257,15 +256,10 @@ function LinkEinladung({ id }: { id: string }) {
     setLaeuft(true);
     setFehler(null);
     try {
-      const nk = await openInvite(geheimnis, { iv: info.iv, ct: info.ciphertext });
-      const verifier = await inviteVerifier(geheimnis);
-      if (!nk || !verifier) {
+      if (!await joinByLink(info, geheimnis, o.dk, o.keyVersion)) {
         setFehler("Der Link ist unvollständig oder gehört zu einer anderen Einladung. Lass ihn dir noch einmal schicken.");
         return;
       }
-      const w = await wrapForMe(o.dk, nk);
-      await api.post(`/note-invites/${encodeURIComponent(info.invite_id)}/accept`,
-        { key_iv: w.iv, key_ct: w.ct, key_version: o.keyVersion, verifier });
       geheimnisVergessen(id);
       try { sessionStorage.setItem(OFFEN_KEY, info.note_id); } catch { /* privat */ }
       merken();

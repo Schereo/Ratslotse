@@ -60,6 +60,10 @@ public enum AppRoute: Sendable, Hashable {
     /// not claim `/werkzeuge`, so links from outside still open the web; this
     /// case is for the app's own stack (and for Lotti, who explains it).
     case majorities
+    /// Joining a shared note (`/notiz-einladung`): by LINK the invite id
+    /// (`?i=`) plus the secret from the fragment (`#…`, never sent to any
+    /// server), by ADDRESS only the id (`?a=`, from mail or push).
+    case noteInvite(id: String?, address: String?, secret: String?)
     case admin
     case web(URL)
 }
@@ -114,6 +118,11 @@ public struct AppRouter: Sendable {
             return .agendaItem(ksinr: ksinr, item: top)
         case "/council/ideen": return .ideas
         case "/werkzeuge/mehrheiten": return .majorities
+        case "/notiz-einladung":
+            let id = value("i"), address = value("a")
+            let secret = url.fragment.flatMap { $0.isEmpty ? nil : $0 }
+            guard (id?.isEmpty == false) || (address?.isEmpty == false) else { return .tab(.today) }
+            return .noteInvite(id: id, address: address, secret: secret)
         case "/council/neuer-rat":
             // Ausdrücklich ins Web: Die Seite gibt es nur dort. Die
             // Universal-Link-Datei nimmt sie mit `NOT` aus — sonst ginge ein
@@ -229,6 +238,11 @@ public struct AppRouter: Sendable {
             components.path = "/council"; components.queryItems = [.init(name: "tab", value: "analysis")]
         case .saved: components.path = "/bookmarks"
         case .majorities: components.path = "/werkzeuge/mehrheiten"
+        case let .noteInvite(id, address, secret):
+            components.path = "/notiz-einladung"
+            components.queryItems = [URLQueryItem(name: "i", value: id), URLQueryItem(name: "a", value: address)]
+                .filter { $0.value != nil }
+            components.fragment = secret
         case .admin: return nil
         case .web(let url): return url
         }

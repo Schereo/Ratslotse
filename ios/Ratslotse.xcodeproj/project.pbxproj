@@ -21,6 +21,7 @@
 		70E48ADF8EA66F7332243AB4 /* IBMPlexMono-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B4D5A7A73D7B0847301DC406 /* IBMPlexMono-Regular.ttf */; };
 		76EE984AE63A9BBA12A9806E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 2E0527A1C047C39F746509A8 /* PrivacyInfo.xcprivacy */; };
 		8B63FA9C87C24D3BA7F73301 /* RatslotseFeatures in Frameworks */ = {isa = PBXBuildFile; productRef = 47DA8380009C9C1263B18CA6 /* RatslotseFeatures */; };
+		9DA8BF61E1161E7D56357D05 /* shared-note.html in Resources */ = {isa = PBXBuildFile; fileRef = F061FC2042FE6909869C964C /* shared-note.html */; };
 		A0246E965BDFE016AD176FB3 /* stadtteile-oldenburg.json in Resources */ = {isa = PBXBuildFile; fileRef = 71991107FF7E56E02998B6A7 /* stadtteile-oldenburg.json */; };
 		A09D3F22A10C89AACDE3958C /* IBMPlexMono-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3B8E61A6D22EEC9444ADC6F5 /* IBMPlexMono-Medium.ttf */; };
 		A7519997B2B46A65936251BA /* BricolageGrotesque-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C15D21A7E586A8F88CAE7931 /* BricolageGrotesque-Variable.ttf */; };
@@ -60,6 +61,7 @@
 		E140ED40D24CFEA81D628ADE /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
 		E3C2D5448BA212656A6B890F /* RatslotseAppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RatslotseAppTests.swift; sourceTree = "<group>"; };
 		E60A8FF280F6CB476028D701 /* RatslotseFeatures */ = {isa = PBXFileReference; lastKnownFileType = folder; name = RatslotseFeatures; path = Packages/RatslotseFeatures; sourceTree = SOURCE_ROOT; };
+		F061FC2042FE6909869C964C /* shared-note.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = "shared-note.html"; sourceTree = "<group>"; };
 		F2470F6BF2181DFA7911BB1B /* LucideIcons-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "LucideIcons-LICENSE.txt"; sourceTree = "<group>"; };
 		F6217EB0DE76D0F28ACDDE9D /* Inter-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Variable.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -149,6 +151,7 @@
 				BB30C7E925B562746E8169C7 /* Assets.xcassets */,
 				F2470F6BF2181DFA7911BB1B /* LucideIcons-LICENSE.txt */,
 				2E0527A1C047C39F746509A8 /* PrivacyInfo.xcprivacy */,
+				F061FC2042FE6909869C964C /* shared-note.html */,
 				71991107FF7E56E02998B6A7 /* stadtteile-oldenburg.json */,
 				49BD0FB274C9379B24E91104 /* wahlbezirke-oldenburg.json */,
 			);
@@ -265,6 +268,7 @@
 				2CCEC9C8A8DB932EBFB273E8 /* OFL-IBMPlexMono.txt in Resources */,
 				3DC82352060A9FC7219544CD /* OFL-Inter.txt in Resources */,
 				76EE984AE63A9BBA12A9806E /* PrivacyInfo.xcprivacy in Resources */,
+				9DA8BF61E1161E7D56357D05 /* shared-note.html in Resources */,
 				A0246E965BDFE016AD176FB3 /* stadtteile-oldenburg.json in Resources */,
 				1AE58B84DA6D12F276A82B8F /* wahlbezirke-oldenburg.json in Resources */,
 			);

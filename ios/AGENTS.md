@@ -94,3 +94,24 @@ updates it (`scripts/changelog_schnitt.py x.y.z`), and
 changelog — in **both** files, because the checked-in `.xcodeproj` carries the
 value along. On 04.09.2026 it said 2.0.0 while 2.1.0 was out; only someone
 looking for an error report against the wrong version would have noticed.
+
+## The one web view: shared notes
+
+Shared notes are the web's own code (`web/frontend/embed/notiz`), bundled into
+`Resources/shared-note.html` and shown by `EmbeddedNotesView` — Tim's decision
+of 04.12.2026, because a native Yjs/TipTap would drift from the web's format.
+
+- **Whoever changes the notes code on the web rebuilds the page:**
+  `cd web/frontend && npm run embed:notiz`, and commits the page together with
+  `embed/notiz/bundle.lock.json`. `tests/test_embed_notiz.py` names that command
+  when a source file or a bundled package changed without it.
+- **The page has no session.** It asks the app for every request; which paths
+  may pass is `EmbeddedNotesBridge.allows` (shared notes, invites, document
+  pictures to read) — tested in `EmbeddedNotesTests`, because the page shows
+  content other people wrote.
+- **The data key enters once** as raw bytes and becomes a non-extractable
+  WebCrypto key; it never goes to the network.
+- Visual QA without tapping: `RATSLOTSE_DEBUG_NOTES_KEY=<base64>` (open
+  notes), `RATSLOTSE_DEBUG_SHARED_NOTE=kind|key|noteId` (open a shared note the
+  way joining an invite does), `RATSLOTSE_DEBUG_OPEN_URL=https://ratslotse.de/notiz-einladung?i=…#…`.
+

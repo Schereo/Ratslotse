@@ -133,6 +133,23 @@ public actor APIClient {
     /// Nur für Tests: ein Token setzen, ohne den Schlüsselbund anzufassen.
     func setAccessTokenInMemory(_ token: String?) { accessToken = token }
 
+    /// A request whose answer goes back unread — for the embedded shared
+    /// notes (`EmbeddedNotesBridge`), which read status and body themselves.
+    /// Carries the token like every request; a 401 on it is reported like any.
+    /// Throws only when the server could not be reached.
+    public func passThrough(method: String, path: String, query: [URLQueryItem] = [],
+                            body: Data?) async throws -> PassThroughResponse {
+        guard let m = HTTPMethod(rawValue: method.uppercased()) else {
+            throw APIError(statusCode: 0, message: "Unbekannte Methode.", retryAfter: nil)
+        }
+        let request = try makeRequest(path, method: m, query: query, body: body)
+        let (data, response) = try await session.data(for: request)
+        let http = response as? HTTPURLResponse
+        if http?.statusCode == 401 { reportUnauthorized(sent: request.value(forHTTPHeaderField: "Authorization")) }
+        return PassThroughResponse(status: http?.statusCode ?? 0, body: data,
+                                   contentType: http?.value(forHTTPHeaderField: "Content-Type"))
+    }
+
     /// Absenden, prüfen, und ein 401 auf das eigene Token melden.
     private func perform(_ request: URLRequest) async throws -> Data {
         let (data, response) = try await session.data(for: request)

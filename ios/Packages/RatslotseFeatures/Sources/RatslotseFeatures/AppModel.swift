@@ -88,6 +88,11 @@ public final class AppModel {
     /// `docs/plan-notizen-app.md`). Im Speicher immer; in der Keychain nur
     /// mit „Auf diesem Gerät merken". Abmelden räumt beides.
     public private(set) var notesKey: Data?
+    /// An invite to a shared note waiting to be shown (`/notiz-einladung`).
+    var noteInvite: NoteInviteRequest?
+    /// After joining: open this shared note at its agenda item or decision —
+    /// the `NoteCard` there picks it up.
+    var pendingSharedNote: PendingSharedNote?
     private let noteVault = NoteKeyVault()
 
     public func setNotesKey(_ dk: Data, remember: Bool) {
@@ -97,6 +102,14 @@ public final class AppModel {
     }
 
     public func restoreNotesKey(owner: Int) {
+#if DEBUG
+        // Visual QA: a notes key without typing a passphrase (`simctl`
+        // cannot type) — `RATSLOTSE_DEBUG_NOTES_KEY=<base64>`.
+        if notesKey == nil, let raw = ratsDebugValue("RATSLOTSE_DEBUG_NOTES_KEY"), let dk = Data(base64Encoded: raw) {
+            notesKey = dk
+            return
+        }
+#endif
         if notesKey == nil { notesKey = noteVault.load(owner: owner) }
     }
 
@@ -706,6 +719,11 @@ public final class AppModel {
             Task { await verifyEmail(token: token) }
         case .resetPassword(let token): authPresentation = .resetPassword(token: token)
         case .web(let url): UIApplication.shared.open(url)
+        // Kein Ziel im Stapel, sondern ein Blatt über allem (`NoteInviteSheet`):
+        // Wer eingeladen wurde, landet nach dem Beitreten am Punkt oder
+        // Beschluss — dorthin führt erst das Blatt.
+        case let .noteInvite(id, address, secret):
+            noteInvite = NoteInviteRequest(inviteID: id, address: address, secret: secret)
         case .sessions:
             selectedTab = .council
             councilSection = .sessions

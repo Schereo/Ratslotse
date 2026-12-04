@@ -115,6 +115,12 @@ public struct NativeRootView: View {
             }
         }
         .animation(.snappy, value: model.badgeCelebration?.id)
+        // Eine Einladung zu einer gemeinsamen Notiz (`/notiz-einladung`) —
+        // über allem, wie die Anmeldung: Sie führt erst danach an den Punkt.
+        .sheet(item: $model.noteInvite) { request in
+            NoteInviteSheet(model: model, request: request)
+                .ratsLargeSheet()
+        }
         .sheet(item: $model.authPresentation) { presentation in
             AuthFlowView(model: model, initial: presentation)
                 .ratsLargeSheet()
@@ -621,6 +627,20 @@ private struct MainTabsView: View {
             // erst, wenn die Seite davor steht. Für die Sichtprobe der Wege
             // „Mehr → Ideen → Bewegung" ohne Simulator-Steuerung; mehrere
             // Pfade mit `|` getrennt.
+            // Eine gemeinsame Notiz gleich offen (`kind|key|noteId`) — der Weg,
+            // den auch das Beitreten über eine Einladung nimmt.
+            if let raw = ratsDebugValue("RATSLOTSE_DEBUG_SHARED_NOTE") {
+                let teile = raw.split(separator: "|").map(String.init)
+                if teile.count >= 3 {
+                    let offen = PendingSharedNote(targetKind: teile[0], targetKey: teile[1..<(teile.count - 1)].joined(separator: "|"),
+                                                  noteID: teile[teile.count - 1])
+                    Task {
+                        try? await Task.sleep(for: .seconds(2))
+                        model.pendingSharedNote = offen
+                        if let route = offen.route { model.handle(route: route) }
+                    }
+                }
+            }
             if let raw = ratsDebugValue("RATSLOTSE_DEBUG_PUSH") {
                 let routes = raw.split(separator: "|").compactMap { model.router.route(forPath: String($0)) }
                 Task {
