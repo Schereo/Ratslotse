@@ -93,7 +93,7 @@ export function SeitBesuchWidget({ size }: { size?: WidgetSize }) {
           {data.first_visit ? "Zum Einstieg: die letzten sieben Tage." : `Seit ${formatDate(data.since)} – auch außerhalb deiner Themen.`}
         </p>
         <SeenContext.Provider value={{ markSeen: selection => markSeen.mutate(selection), busy }}>
-          {data.total > 0 ? <div className="@container/rueckblick mt-2 divide-y divide-border">
+          {data.total > 0 ? <div className="@container/rueckblick mt-3 space-y-2">
             {order.map(kind => {
               const groups = data.groups.filter(group => group.kind === kind);
               return groups.length > 0 && <UpdateSection key={`${data.until}-${kind}`} kind={kind} groups={groups} window={data} userId={user!.id} />;
@@ -117,8 +117,8 @@ function RueckblickSkelett() {
     <span role="status" className="sr-only">Dein Rückblick wird geladen.</span>
     <div aria-hidden>
       <Skeleton className="h-3.5 w-3/5" />
-      <div className="mt-2 divide-y divide-border">
-        {["w-2/5", "w-1/2"].map(breite => <div key={breite} className="flex items-center gap-3 py-2.5">
+      <div className="mt-3 space-y-2">
+        {["w-2/5", "w-1/2"].map(breite => <div key={breite} className="flex items-center gap-2.5 rounded-xl bg-primary/[0.045] px-3 py-2.5">
           <Skeleton className="h-7 w-5 shrink-0" />
           <div className="min-w-0 flex-1">
             <Skeleton className={`h-4 ${breite}`} />
@@ -138,14 +138,15 @@ function UpdateSection({ kind, groups, window, userId }: { kind: Kind; groups: G
   const count = groups.reduce((n, group) => n + group.count, 0);
   const firstDate = groups.map(group => group.first_session_date).sort()[0];
   const lastDate = groups.map(group => group.last_session_date).sort().at(-1)!;
-  // An open section is one tinted surface, header and committees together, so
-  // the rows below read as this section's and not as the start of the next one
-  // (Tim, 04.12.2026). The divider between sections stays on the outer div.
-  return <div><div className={cn("transition-colors", expanded && "-mx-2 my-1.5 rounded-xl bg-primary/[0.045] px-2")}>
+  // Every section is one tinted tile, closed or open, so the rows below read as
+  // this section's (Tim, 04.12.2026) and opening it moves nothing. The tile's
+  // own padding keeps the count off its edge. At very large text the tile
+  // would take the room the rows need, so there the sections stay plain.
+  return <div className="rounded-xl @[15rem]/rueckblick:bg-primary/[0.045] @[15rem]/rueckblick:px-3">
     <div className="flex items-center gap-1">
       <button type="button" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}
-        className={`-ml-2 flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
-        <span className="min-w-[2ch] shrink-0 font-display text-2xl font-bold tabular-nums text-primary" aria-hidden>{count}</span>
+        className={`-ml-2 flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
+        <span className="shrink-0 font-display text-2xl font-bold tabular-nums text-primary" aria-hidden>{count}</span>
         <span className="min-w-0 flex-1">
           <span className="block text-quelle font-semibold"><span className="sr-only">{count} </span>{labels[kind]}</span>
           <span className="mt-1 block text-meta text-muted-foreground">
@@ -164,11 +165,13 @@ function UpdateSection({ kind, groups, window, userId }: { kind: Kind; groups: G
       {groups.slice(0, 2).map(group => <UpdateLink key={group.committee} item={group.latest} />)}
     </div>}
     <div id={id} hidden={!expanded}>
-      {expanded && <div className={`flex pb-3 @[15rem]/rueckblick:gap-3 ${styles.arrival}`}>
+      {expanded && <div className={`flex pb-2 @[15rem]/rueckblick:gap-2.5 ${styles.arrival}`}>
         {/* The section's own line, from under the count down to its last
-            committee; the committees step in under the section title. Only
-            with room: at very large text the indent would leave them none. */}
-        <span aria-hidden className="relative hidden w-[2ch] shrink-0 font-display text-2xl font-bold @[15rem]/rueckblick:block">
+            committee. The gutter is the count again, invisible, so the
+            committees start exactly under the section title whatever its
+            number of digits. Only with room, like the tile. */}
+        <span aria-hidden className="relative hidden shrink-0 select-none font-display text-2xl font-bold tabular-nums text-transparent @[15rem]/rueckblick:block">
+          {count}
           <span className="absolute bottom-1 top-0 left-[calc(0.5ch-1px)] w-0.5 rounded-full bg-primary/30" />
         </span>
         <div className="min-w-0 flex-1">
@@ -183,7 +186,7 @@ function UpdateSection({ kind, groups, window, userId }: { kind: Kind; groups: G
         </div>
       </div>}
     </div>
-  </div></div>;
+  </div>;
 }
 
 function UpdateGroup({ group, window, userId }: { group: Group; window: Updates; userId: number }) {
@@ -194,7 +197,7 @@ function UpdateGroup({ group, window, userId }: { group: Group; window: Updates;
   return <div>
     <div className="flex items-center gap-1">
       <button type="button" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}
-        className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg py-3 text-left text-quelle focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
+        className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg py-2.5 text-left text-quelle focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold" title={group.committee}>{shortCommittee(group.committee)}</span>
           <span className="mt-1 block text-meta text-muted-foreground">
@@ -263,7 +266,7 @@ function SeenButton({ selection, label, className }: { selection: Selection; lab
 function UpdateLink({ item, inGroup = false, id, dismissible = false }: { item: Update; inGroup?: boolean; id?: string; dismissible?: boolean }) {
   const link = <Link id={id} href={sitzungHref(item.ksinr)}
     aria-label={`${item.committee}. Sitzung vom ${formatDate(item.session_date)}${item.decision_count ? `. ${item.decision_count} Ergebnisse` : ""}. Bei Ratslotse ergänzt am ${formatDate(item.arrived)}.`}
-    className={`group flex min-w-0 flex-1 items-center gap-3 rounded-lg py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
+    className={`group flex min-w-0 flex-1 items-center gap-3 rounded-lg py-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${styles.row}`}>
     <span className="min-w-0 flex-1">
       <span className="block text-quelle font-semibold group-hover:text-primary">{inGroup ? `Sitzung vom ${formatDate(item.session_date)}` : shortCommittee(item.committee)}</span>
       <span className="mt-1 block text-meta text-muted-foreground">
