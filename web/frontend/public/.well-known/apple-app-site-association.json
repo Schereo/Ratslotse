@@ -30,6 +30,8 @@
           "/karte/",
           "/viertel",
           "/viertel/",
+          "/werkzeuge/mehrheiten",
+          "/werkzeuge/mehrheiten/",
           "NOT /council/neuer-rat*",
           "/council*"
         ]

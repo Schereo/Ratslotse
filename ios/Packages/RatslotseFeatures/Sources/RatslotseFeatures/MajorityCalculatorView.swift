@@ -127,17 +127,14 @@ struct MajorityCalculatorView: View {
     private func bodyPicker(_ data: MajorityCalculator, body: MajorityBody) -> some View {
         HStack(spacing: 10) {
             Menu {
-                ForEach(data.bodies) { option in
-                    Button {
-                        setBody(option.key, in: data)
-                    } label: {
-                        if option.key == body.key {
-                            Label("\(option.short) · \(votesText(option.votes))", systemImage: "checkmark")
-                        } else {
-                            Text("\(option.short) · \(votesText(option.votes))")
-                        }
+                // An inline picker marks the current body itself — no SF
+                // Symbol needed (the app draws its icons from `RatsGlyph`).
+                Picker("Gremium", selection: Binding(get: { body.key }, set: { setBody($0, in: data) })) {
+                    ForEach(data.bodies) { option in
+                        Text("\(option.short) · \(votesText(option.votes))").tag(option.key)
                     }
                 }
+                .pickerStyle(.inline)
             } label: {
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
