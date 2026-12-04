@@ -59,6 +59,10 @@ private struct QuestionTurn: Identifiable {
     var isStreaming = false
     var error: String?
     var research: ResearchState?
+    /// The report as blocks (Recherche Plus, `ReportBlocksView`). Empty for
+    /// every other answer — then `answer` is drawn as text. Comes from the
+    /// stream frame `blocks`, or from `sources.bausteine` of a stored report.
+    var blocks: [ReportBlock] = []
     /// Die Kennung der Server-Kopie dieser Antwort — Teilen geht nur über sie.
     var answerID: String?
     /// Die Verbindung riss, während die App im Hintergrund lag. Beim nächsten
@@ -386,6 +390,17 @@ struct QuestionsView: View {
                 // daneben ebenso; die Knöpfe im Gespräch reagieren weiter.
                 .scrollDismissesKeyboard(.interactively)
                 .simultaneousGesture(TapGesture().onEnded { composerFocused = false })
+#if DEBUG
+                // Visual check without a finger (`simctl` cannot scroll):
+                // `RATSLOTSE_DEBUG_SCROLL_END_AFTER=<seconds>` scrolls slowly to
+                // the end — what waits below the fold has to arrive on the way.
+                .task {
+                    guard let raw = ratsDebugValue("RATSLOTSE_DEBUG_SCROLL_END_AFTER"),
+                          let delay = Double(raw) else { return }
+                    try? await Task.sleep(for: .seconds(delay))
+                    withAnimation(.easeInOut(duration: 7)) { proxy.scrollTo(Self.chatEndAnchor, anchor: .bottom) }
+                }
+#endif
                 .overlay(alignment: .bottom) {
                     if showsJumpToEnd {
                         JumpToEndButton { scrollToEnd(proxy) }
@@ -592,6 +607,7 @@ struct QuestionsView: View {
                 sources: sources,
                 evidence: evidence,
                 research: research,
+                blocks: ReportBlock.visible(from: evidence["bausteine"]),
                 answerID: evidence["answer_id"]?.string
             )
         }
@@ -832,11 +848,16 @@ struct QuestionsView: View {
                 try? $0.decoded(DecisionSummary.self)
             } ?? []
             turns[index].error = nil
+        case "blocks":
+            turns[index].blocks = ReportBlock.visible(from: event.fields["blocks"])
         case "token":
             turns[index].answer += event.text ?? ""
             turns[index].error = nil
         case "replace":
+            // The server starts the report over as plain text (the report from
+            // blocks failed half-way): the blocks no longer match it.
             turns[index].answer = event.text ?? turns[index].answer
+            turns[index].blocks = []
             turns[index].error = nil
         case "gestoppt":
             turns[index].research?.status = "gestoppt"
@@ -970,6 +991,7 @@ struct QuestionsView: View {
             turns[index].sources = root["sources"]?.array?.compactMap {
                 try? $0.decoded(DecisionSummary.self)
             } ?? []
+            turns[index].blocks = ReportBlock.visible(from: root["bausteine"])
         }
         model.hasRecoverableResearch = snapshot.status == "laeuft" || snapshot.report != nil
     }
@@ -998,10 +1020,68 @@ struct QuestionsView: View {
     private func debugQuestionFixture(named name: String) -> QuestionTurn? {
         switch name {
         case "1": debugQuestionFixture()
+        case "bausteine": debugReportFixture()
         case "geschaeftsordnung": debugRulesOfProcedureFixture(overview: false)
         case "geschaeftsordnung-alt": debugRulesOfProcedureFixture(overview: true)
         default: nil
         }
+    }
+
+    /// A report from blocks for the visual check, read from a file:
+    /// `RATSLOTSE_DEBUG_REPORT_FILE=<path>` with `{"frage": …, "frames": […]}` —
+    /// the stream frames of a deep research (`blocks`, `sources`, `token`).
+    /// The simulator reads the Mac's file system, so a recorded or replayed
+    /// report can be shown without a backend. Without the file: nothing.
+    private func debugReportFixture() -> QuestionTurn? {
+        guard let path = ratsDebugValue("RATSLOTSE_DEBUG_REPORT_FILE"),
+              let data = FileManager.default.contents(atPath: path),
+              let root = try? JSONDecoder().decode(JSONValue.self, from: data).object else { return nil }
+        var turn = QuestionTurn(question: root["frage"]?.string ?? "", research: ResearchState(status: "fertig"))
+        for frame in root["frames"]?.array ?? [] {
+            guard let fields = frame.object else { continue }
+            switch fields["type"]?.string {
+            case "sources":
+                turn.evidence = fields
+                turn.sources = fields["sources"]?.array?.compactMap { try? $0.decoded(DecisionSummary.self) } ?? []
+            case "blocks": turn.blocks = ReportBlock.visible(from: fields["blocks"])
+            case "token": turn.answer += fields["text"]?.string ?? ""
+            default: break
+            }
+        }
+        // `RATSLOTSE_DEBUG_REPORT_KINDS=procedure,figures`: only these blocks —
+        // the phone shows a third of a screen between header and composer.
+        if let kinds = ratsDebugValue("RATSLOTSE_DEBUG_REPORT_KINDS"), !kinds.isEmpty {
+            let wanted = Set(kinds.split(separator: ",").map(String.init))
+            turn.blocks = turn.blocks.filter { wanted.contains($0.kind.rawValue) }
+        }
+        // `RATSLOTSE_DEBUG_REPORT_EXPORT=<file.png>`: the whole report as one
+        // picture, in its end state (`RATSLOTSE_DEBUG_REPORT_WIDTH`, default 370 pt).
+        if let target = ratsDebugValue("RATSLOTSE_DEBUG_REPORT_EXPORT") {
+            let width = Double(ratsDebugValue("RATSLOTSE_DEBUG_REPORT_WIDTH") ?? "") ?? 370
+            let dark = ratsDebugValue("RATSLOTSE_DEBUG_REPORT_DARK") == "1"
+            let renderer = ImageRenderer(content:
+                ReportBlocksView(
+                    blocks: turn.blocks,
+                    context: ReportContext(answer: turn.answer, model: model, sources: turn.sources,
+                                           evidence: turn.evidence, people: []),
+                    still: true
+                )
+                .frame(width: width)
+                .padding(16)
+                .background(RatsColor.page)
+                .environment(\.colorScheme, dark ? .dark : .light)
+                .environment(\.horizontalSizeClass, width > 600 ? .regular : .compact)
+            )
+            // A long report is too tall for one image at 3x — then smaller.
+            for scale in [3.0, 2.0, 1.0] {
+                renderer.scale = scale
+                if let png = renderer.uiImage?.pngData() {
+                    try? png.write(to: URL(fileURLWithPath: target))
+                    break
+                }
+            }
+        }
+        return turn
     }
 
     private func debugRulesOfProcedureFixture(overview: Bool) -> QuestionTurn {
@@ -1722,7 +1802,17 @@ private struct QuestionTurnView: View {
             if !turn.answer.isEmpty, turn.research == nil, !turn.trail.isEmpty {
                 SearchTrailDisclosure(entries: turn.trail, isRunning: turn.isStreaming)
             }
-            if !turn.answer.isEmpty {
+            if !turn.blocks.isEmpty {
+                // Recherche Plus: the report as blocks. Its citation numbers
+                // come from `turn.answer`, the Markdown version of the same report.
+                ReportBlocksView(
+                    blocks: turn.blocks,
+                    context: ReportContext(
+                        answer: turn.answer, model: model, sources: turn.sources,
+                        evidence: turn.evidence, people: people
+                    )
+                )
+            } else if !turn.answer.isEmpty {
                 CitedAnswerText(
                     text: turn.answer,
                     model: model,
@@ -1863,10 +1953,30 @@ func questionCitationIDs(in text: String) -> [Int] {
     }
 }
 
+/// The letters of the cited attachments, in the order of their first mention.
+/// The report from blocks numbers over the WHOLE report: each block is its
+/// own text, and counted per block every attachment would be „a“ again.
+func questionAttachmentLetters(in text: String, attachmentNumbers: Set<Int>) -> [Int: String] {
+    guard let regex = try? NSRegularExpression(pattern: #"\[A(\d{1,2})\]"#) else { return [:] }
+    let ns = text as NSString
+    var letters: [Int: String] = [:]
+    for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+        guard let number = Int(ns.substring(with: match.range(at: 1))),
+              attachmentNumbers.contains(number), letters[number] == nil else { continue }
+        let scalar = UnicodeScalar(97 + letters.count) ?? UnicodeScalar(97)!
+        letters[number] = String(Character(scalar))
+    }
+    return letters
+}
+
+/// `numbering` and `attachmentLetters` fix the citation numbers from outside —
+/// for a text that is one part of a larger one (a block of the report).
 func questionCitationMarkdown(
     text: String,
     sources: [DecisionSummary],
-    attachmentNumbers: Set<Int> = []
+    attachmentNumbers: Set<Int> = [],
+    numbering: [Int: Int]? = nil,
+    attachmentLetters presetLetters: [Int: String]? = nil
 ) -> String {
     let normalized = text.replacingOccurrences(
         of: #"(\[(?:A\d{1,2}|\d[^\]\n]{0,160})\])([.!?])(?=\p{Lu})"#,
@@ -1877,8 +1987,8 @@ func questionCitationMarkdown(
         pattern: #"\[(?:A\d{1,2}|\d[^\]\n]{0,160})\]"#
     ) else { return normalized }
     let ns = normalized as NSString
-    let citationIndex = QuestionCitationIndex(text: normalized, sources: sources)
-    var attachmentLetters: [Int: String] = [:]
+    let numberByID = numbering ?? QuestionCitationIndex(text: normalized, sources: sources).numberByID
+    var attachmentLetters: [Int: String] = presetLetters ?? [:]
     var result = ""
     var cursor = 0
     for match in regex.matches(in: normalized, range: NSRange(location: 0, length: ns.length)) {
@@ -1893,7 +2003,7 @@ func questionCitationMarkdown(
             result += "[\(letter)](ratslotse://attachment/\(number))"
         } else {
             let links = questionCitationIDs(in: marker).compactMap { id -> String? in
-                guard let number = citationIndex.numberByID[id] else { return nil }
+                guard let number = numberByID[id] else { return nil }
                 return "[\(questionCitationLabel(number))](ratslotse://decision/\(id))"
             }
             result += links.joined(separator: " ")
@@ -3957,6 +4067,10 @@ struct CitedAnswerText: View {
     var sources: [DecisionSummary] = []
     var evidence: [String: JSONValue] = [:]
     var people: [QuestionPerson] = []
+    /// Citation numbers and attachment letters fixed from outside: a block of
+    /// the report from blocks carries the numbers of the whole report.
+    var numbering: [Int: Int]?
+    var attachmentLetters: [Int: String]?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -4070,7 +4184,9 @@ struct CitedAnswerText: View {
         return questionCitationMarkdown(
             text: text,
             sources: sources,
-            attachmentNumbers: attachmentNumbers
+            attachmentNumbers: attachmentNumbers,
+            numbering: numbering,
+            attachmentLetters: attachmentLetters
         )
     }
 
