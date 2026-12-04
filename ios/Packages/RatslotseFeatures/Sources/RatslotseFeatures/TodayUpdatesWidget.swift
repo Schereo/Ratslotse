@@ -41,10 +41,9 @@ struct TodayUpdatesWidget: View {
                          : "Seit \(dateLabel(state.since)) – auch außerhalb deiner Themen.")
                         .font(RatsFont.notice()).foregroundStyle(RatsColor.secondary)
                     if state.total > 0 {
-                        VStack(spacing: 0) {
+                        VStack(spacing: 8) {
                             let kinds = ["agenda", "agenda_change", "protocol"].filter { kind in state.groups.contains { $0.kind == kind } }
                             ForEach(kinds, id: \.self) { kind in
-                                if kind != kinds.first { Divider().overlay(RatsColor.separator) }
                                 TodayUpdateSection(model: model, window: state, kind: kind, groups: state.groups.filter { $0.kind == kind }, seen: seenAction)
                                     .id("\(state.until)-\(kind)")
                             }
@@ -173,13 +172,15 @@ private struct TodayUpdateSection: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var expanded = false
     @State private var visible = 4
-    @ScaledMetric(relativeTo: .title) private var countWidth: CGFloat = 54
+    /// The count's own width: the committees start exactly under the section
+    /// title, however many digits it has (Tim, 04.12.2026: no fixed column
+    /// that leaves a gap after a single digit).
+    @State private var countWidth: CGFloat = 18
     /// Centre of the first digit of the count — where the section's line runs down.
     @ScaledMetric(relativeTo: .title) private var digitCentre: CGFloat = 8
-    /// The committees sit under the section title, not under the count. At
-    /// accessibility sizes the count column would leave them no room, so they
-    /// only step in a little there.
-    private var childIndent: CGFloat { typeSize.isAccessibilitySize ? 14 : countWidth + 12 }
+    /// At accessibility sizes the count would leave the committees no room, so
+    /// they only step in a little there.
+    private var childIndent: CGFloat { typeSize.isAccessibilitySize ? 12 : countWidth + 10 }
     private var lineInset: CGFloat { typeSize.isAccessibilitySize ? 0 : digitCentre - 1 }
     private var count: Int { groups.reduce(0) { $0 + $1.count } }
     private var firstDate: String { groups.map(\.firstSessionDate).min() ?? "" }
@@ -191,9 +192,10 @@ private struct TodayUpdateSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button { expanded.toggle() } label: {
-                HStack(spacing: 12) {
+                HStack(spacing: 10) {
                     Text("\(count)").font(RatsFont.title(28)).monospacedDigit().foregroundStyle(RatsColor.primary)
-                        .frame(minWidth: countWidth, alignment: .leading)
+                        .fixedSize()
+                        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { countWidth = $0 }
                     VStack(alignment: .leading, spacing: 4) {
                         Text(title).font(RatsFont.sourceTitle(weight: .semibold)).foregroundStyle(RatsColor.text)
                         Text(kind == "protocol" ? "\(groups.count) \(groups.count == 1 ? "Gremium" : "Gremien") · \(dateRange(firstDate, lastDate))"
@@ -202,7 +204,7 @@ private struct TodayUpdateSection: View {
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     RatsIcon(.chevronDown, size: 15).rotationEffect(.degrees(expanded ? 180 : 0))
                         .foregroundStyle(RatsColor.secondary).accessibilityHidden(true)
-                }.padding(.vertical, 16).contentShape(Rectangle())
+                }.padding(.vertical, 10).contentShape(Rectangle())
             }.buttonStyle(UpdateButtonStyle()).accessibilityValue(expanded ? "Geöffnet" : "Geschlossen")
                 .seenButton(seen, SeenSelection(kind: kind), label: "\(title): alle als gesehen markieren")
             if expanded {
@@ -225,18 +227,14 @@ private struct TodayUpdateSection: View {
                         .padding(.leading, lineInset).padding(.bottom, 4)
                         .accessibilityHidden(true)
                 }
-                .padding(.bottom, 12).transition(reduceMotion ? .identity : .opacity)
+                .padding(.bottom, 8).transition(reduceMotion ? .identity : .opacity)
             }
         }
-        // An open section is one tinted surface: header and committees together.
-        .padding(.horizontal, expanded ? 10 : 0)
-        .background {
-            if expanded {
-                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(RatsColor.primary.opacity(0.05))
-            }
-        }
-        .padding(.horizontal, expanded ? -10 : 0)
-        .padding(.vertical, expanded ? 6 : 0)
+        // Every section is one tinted tile, closed or open: header and
+        // committees belong together, the count keeps off the edge, and
+        // opening it moves nothing.
+        .padding(.horizontal, 12)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(RatsColor.primary.opacity(0.05)))
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: expanded)
     }
 }
@@ -264,7 +262,7 @@ private struct TodayUpdateGroupRow: View {
                         }.frame(maxWidth: .infinity, alignment: .leading)
                         RatsIcon(.chevronDown, size: 15).rotationEffect(.degrees(expanded ? 180 : 0))
                             .foregroundStyle(RatsColor.secondary).accessibilityHidden(true)
-                    }.padding(.vertical, 12).contentShape(Rectangle())
+                    }.padding(.vertical, 9).contentShape(Rectangle())
                 }.buttonStyle(UpdateButtonStyle()).accessibilityValue(expanded ? "Geöffnet" : "Geschlossen")
                     .accessibilityLabel("\(group.committee), \(group.count) \(noun), \(dateRange(group.firstSessionDate, group.lastSessionDate))")
                     .seenButton(seen, SeenSelection(kind: group.kind, committee: group.committee),
@@ -358,7 +356,7 @@ private struct TodayUpdateLink: View {
                         .font(RatsFont.metadata()).foregroundStyle(RatsColor.secondary)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 RatsIcon(.chevronRight, size: 15).foregroundStyle(RatsColor.secondary).accessibilityHidden(true)
-            }.padding(.vertical, 12).contentShape(Rectangle())
+            }.padding(.vertical, 9).contentShape(Rectangle())
         }.buttonStyle(UpdateButtonStyle())
             .accessibilityLabel("\(item.committee). Sitzung vom \(dateLabel(item.sessionDate)). \(item.decisionCount > 0 ? "\(item.decisionCount) Ergebnisse. " : "")Bei Ratslotse ergänzt am \(dateLabel(item.arrived)).")
             .accessibilityHint("Öffnet die Sitzung mit ihren Unterlagen.")
