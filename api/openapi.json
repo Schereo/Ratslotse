@@ -23591,6 +23591,39 @@
             "title": "Kind",
             "type": "string"
           },
+          "target": {
+            "description": "Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine\nÜbersicht aller Notizen sagt, worum es jeweils geht.",
+            "properties": {
+              "committee": {
+                "title": "Committee",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "session_date": {
+                "title": "Session Date",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "committee",
+              "session_date"
+            ],
+            "title": "NoteTarget",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "target_key": {
             "title": "Target Key",
             "type": "string"
@@ -24177,6 +24210,36 @@
           "created_at"
         ],
         "title": "NotePasskey",
+        "type": "object"
+      },
+      "NoteTarget": {
+        "description": "Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine\nÜbersicht aller Notizen sagt, worum es jeweils geht.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "committee",
+          "session_date"
+        ],
+        "title": "NoteTarget",
         "type": "object"
       },
       "NotesDeleted": {
@@ -38852,6 +38915,39 @@
             "title": "Role",
             "type": "string"
           },
+          "target": {
+            "description": "Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine\nÜbersicht aller Notizen sagt, worum es jeweils geht.",
+            "properties": {
+              "committee": {
+                "title": "Committee",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "session_date": {
+                "title": "Session Date",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "committee",
+              "session_date"
+            ],
+            "title": "NoteTarget",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "target_key": {
             "title": "Target Key",
             "type": "string"
@@ -51054,7 +51150,7 @@
     },
     "/api/notes": {
       "get": {
-        "description": "Die Notizen einer Seite — ohne Filter alle (Export; entschlüsselt wird im Browser).",
+        "description": "Die Notizen einer Seite — ohne Filter alle (Übersicht und Export;\nentschlüsselt wird auf dem Gerät), dann mit dem Gegenstand in Worten.",
         "operationId": "list_notes_api_notes_get",
         "parameters": [
           {

@@ -155,3 +155,36 @@ public enum NoteInviteID {
         return raw
     }
 }
+
+/// All shared notes of the account, for „Meine Notizen"
+/// (`GET /api/shared-notes` without a filter): what they belong to and who
+/// writes along. The content is only in the live document.
+public struct SharedNotesListing: Decodable, Sendable {
+    public struct Member: Decodable, Sendable, Equatable {
+        public let userID: Int
+        public let displayName: String
+
+        enum CodingKeys: String, CodingKey {
+            case userID = "user_id"
+            case displayName = "display_name"
+        }
+    }
+
+    public struct Note: Decodable, Sendable, Equatable, Identifiable {
+        public let id: String
+        public let targetKind: String
+        public let targetKey: String
+        public let members: [Member]
+        public let updatedAt: String
+        public let target: NoteTarget?
+
+        enum CodingKeys: String, CodingKey {
+            case id, members, target
+            case targetKind = "target_kind"
+            case targetKey = "target_key"
+            case updatedAt = "updated_at"
+        }
+    }
+
+    public let notes: [Note]
+}

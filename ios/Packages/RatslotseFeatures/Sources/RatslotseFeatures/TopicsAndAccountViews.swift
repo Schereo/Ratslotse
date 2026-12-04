@@ -692,8 +692,8 @@ struct AccountView: View {
                             Divider().overlay(RatsColor.separator)
                             Button { isManagingNotes = true } label: {
                                 RatsSettingsRow(
-                                    "Notizen",
-                                    detail: "Schlüssel, Notfall-Code, Export",
+                                    "Zugang zu Notizen",
+                                    detail: "\(DeviceUnlock.name) und Notfall-Code",
                                     symbol: .lock
                                 ) {
                                     RatsIcon(.chevronRight, size: 16).foregroundStyle(RatsColor.muted)

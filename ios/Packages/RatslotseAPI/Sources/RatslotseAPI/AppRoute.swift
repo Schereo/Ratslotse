@@ -64,6 +64,10 @@ public enum AppRoute: Sendable, Hashable {
     /// (`?i=`) plus the secret from the fragment (`#…`, never sent to any
     /// server), by ADDRESS only the id (`?a=`, from mail or push).
     case noteInvite(id: String?, address: String?, secret: String?)
+    /// „Meine Notizen": alle eigenen Notizen auf einen Blick (seit 12/2026,
+    /// nur in der App). Keine Adresse, nichts zu teilen — und nichts für
+    /// Lotti: Dort steht, was nur das Konto lesen kann.
+    case notes
     case admin
     case web(URL)
 }
@@ -243,7 +247,7 @@ public struct AppRouter: Sendable {
             components.queryItems = [URLQueryItem(name: "i", value: id), URLQueryItem(name: "a", value: address)]
                 .filter { $0.value != nil }
             components.fragment = secret
-        case .admin: return nil
+        case .admin, .notes: return nil
         case .web(let url): return url
         }
         return components.url

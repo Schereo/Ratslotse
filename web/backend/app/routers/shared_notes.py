@@ -79,6 +79,7 @@ from kern.store import Store
 from ..antworten import (LiveTicket, NoteIdentityState, NoteInvitation, NoteInviteInfo, Ok, SharedNote,
                          SharedNoteInvite, SharedNoteInvites, SharedNoteList)
 from ..config import get_settings
+from ..notiz_ziel import ziel
 from ..deps import get_council_store, get_store, require_active
 from ..ratelimit import RateLimiter
 from .notes import TargetKind, _ziel
@@ -233,7 +234,12 @@ def list_shared(target_kind: TargetKind | None = None, target_key: str | None = 
     _an()
     if target_key and target_kind:
         _ziel(target_kind, target_key)
-    return {"notes": [_note_out(n, store) for n in store.shared_notes_for(user["id"], target_kind, target_key)],
+    notes = [_note_out(n, store) for n in store.shared_notes_for(user["id"], target_kind, target_key)]
+    if not target_key:
+        # Die Übersicht aller Notizen nennt den Gegenstand; an einem Ziel ist er bekannt.
+        for n in notes:
+            n["target"] = ziel(council, n["target_kind"], n["target_key"])
+    return {"notes": notes,
             "invitations": [_invitation_out(a, store, council)
                             for a in store.address_invites_for(user["id"], target_kind, target_key)]}
 
@@ -442,17 +448,9 @@ def live_ticket(note_id: str, user: dict = Depends(require_active), store: Store
 
 
 def _ziel_titel(council: CouncilStore, target_kind: str, target_key: str) -> str | None:
-    """Der Titel des Punkts oder Beschlusses — öffentliche Ratsdaten, damit die
-    Einladung sagt, worum es geht."""
-    try:
-        if target_kind == "agenda_item":
-            ksinr, nr = target_key.split("|", 1)
-            p = council.agenda_item_subject(int(ksinr), nr)
-            return (p or {}).get("title") or None
-        d = council.get_decision(int(target_key))
-        return (d or {}).get("title") or None
-    except Exception:  # noqa: BLE001 — ohne Titel lädt die Einladung trotzdem
-        return None
+    """Der Titel des Punkts oder Beschlusses, damit die Einladung sagt, worum es geht."""
+    z = ziel(council, target_kind, target_key)
+    return z["title"] if z else None
 
 
 @invites_router.get("/{invite_id}")

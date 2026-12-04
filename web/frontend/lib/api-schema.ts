@@ -5467,7 +5467,8 @@ export interface paths {
         };
         /**
          * List Notes
-         * @description Die Notizen einer Seite — ohne Filter alle (Export; entschlüsselt wird im Browser).
+         * @description Die Notizen einer Seite — ohne Filter alle (Übersicht und Export;
+         *     entschlüsselt wird auf dem Gerät), dann mit dem Gegenstand in Worten.
          */
         get: operations["list_notes_api_notes_get"];
         put?: never;
@@ -17356,6 +17357,19 @@ export interface components {
              * @enum {string}
              */
             kind: "note" | "transcript";
+            /**
+             * NoteTarget
+             * @description Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine
+             *     Übersicht aller Notizen sagt, worum es jeweils geht.
+             */
+            target?: {
+                /** Committee */
+                committee: string | null;
+                /** Session Date */
+                session_date: string | null;
+                /** Title */
+                title: string;
+            } | null;
             /** Target Key */
             target_key: string;
             /**
@@ -17608,6 +17622,19 @@ export interface components {
             prf_salt: string;
             /** Wrapped Key */
             wrapped_key: string;
+        };
+        /**
+         * NoteTarget
+         * @description Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine
+         *     Übersicht aller Notizen sagt, worum es jeweils geht.
+         */
+        NoteTarget: {
+            /** Committee */
+            committee: string | null;
+            /** Session Date */
+            session_date: string | null;
+            /** Title */
+            title: string;
         };
         /** NotesDeleted */
         NotesDeleted: {
@@ -23407,6 +23434,19 @@ export interface components {
              * @enum {string}
              */
             role: "owner" | "editor";
+            /**
+             * NoteTarget
+             * @description Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine
+             *     Übersicht aller Notizen sagt, worum es jeweils geht.
+             */
+            target?: {
+                /** Committee */
+                committee: string | null;
+                /** Session Date */
+                session_date: string | null;
+                /** Title */
+                title: string;
+            } | null;
             /** Target Key */
             target_key: string;
             /**
@@ -35070,4 +35110,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 0f3b47997a6dbb3ea0e0c37a8cef10c136251f9d44de05a8af67ce1736b106c8
+// vertrag-sha256: 60e0983f1be3cd058b11610213877a83685a6f4ef3536be18987d85e3694a116

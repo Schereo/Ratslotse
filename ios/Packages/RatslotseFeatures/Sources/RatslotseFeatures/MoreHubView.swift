@@ -188,6 +188,9 @@ struct MoreHubView: View {
             rows: [
                 .link("Ausschuss-Abos", "Neue und geänderte Tagesordnungen", .subscriptions, .subscriptions),
                 .link("Merkliste", "Beschlüsse und Vorgänge wiederfinden", .saved, .saved),
+            ] + (model.feature("notizen") && model.user != nil ? [
+                .link("Meine Notizen", "Alles, was du dir notiert hast", .squarePen, .notes),
+            ] : []) + [
                 .link("Oldenburg-Quiz", "Dein Wissen über Stadt und Rat", .quiz, .quiz(area: nil)),
             ]
         )

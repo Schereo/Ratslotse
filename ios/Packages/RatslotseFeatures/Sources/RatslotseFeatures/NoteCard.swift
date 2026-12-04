@@ -1,3 +1,4 @@
+import LocalAuthentication
 import RatslotseAPI
 import RatslotseDesign
 import SwiftUI
@@ -32,11 +33,8 @@ struct NoteCard: View {
             HStack {
                 Text("Meine Notiz").font(RatsFont.body(16, weight: .semibold)).foregroundStyle(RatsColor.text)
                 Spacer()
-                if model.notesKey != nil, model.user != nil {
-                    Button { model.lockNotes() } label: { RatsLabel("Sperren", .lock) }
-                        .font(RatsFont.body(12)).foregroundStyle(RatsColor.muted)
-                        .accessibilityHint("Sperrt die Notizen auf diesem Gerät")
-                } else {
+                // Kein „Sperren" mehr: Die App sperrt von selbst (AppModel.notesAutoLock).
+                if model.user == nil {
                     Text("MIT KONTO").font(RatsFont.mono(10)).foregroundStyle(RatsColor.muted)
                 }
             }
@@ -187,7 +185,6 @@ private struct NoteSetup: View {
     @State private var offen = false
     @State private var p1 = ""
     @State private var p2 = ""
-    @State private var merken = true
     @State private var entwurf: (keys: NotesCrypto.WrappedKeys, recoveryCode: String, dk: Data)?
     @State private var abgetippt = ""
     @State private var arbeit = false
@@ -210,8 +207,8 @@ private struct NoteSetup: View {
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(arbeit)
                     if let fehler { Text(fehler).font(RatsFont.body(13)).foregroundStyle(RatsColor.danger) }
-                    Button("Lieber mit Notiz-Passphrase") { offen = true }
-                        .font(RatsFont.body(13, weight: .medium)).foregroundStyle(RatsColor.primary)
+                    // Keine Passphrase als zweiter Weg: Auf einem Gerät mit
+                    // Passkeys verwirrt sie nur (Tim, 04.12.2026).
                 } else {
                     Button("Notizen einrichten") { offen = true }.buttonStyle(PrimaryButtonStyle())
                 }
@@ -241,7 +238,6 @@ private struct NoteSetup: View {
                     .textContentType(.newPassword).padding(10).overlay(feld.stroke(RatsColor.border))
                 SecureField("Noch einmal", text: $p2)
                     .textContentType(.newPassword).padding(10).overlay(feld.stroke(RatsColor.border))
-                Toggle("Auf diesem Gerät merken", isOn: $merken).font(RatsFont.body(14))
                 Button(arbeit ? "Rechnet …" : "Weiter") {
                     arbeit = true
                     let pass = p1
@@ -275,7 +271,7 @@ private struct NoteSetup: View {
         defer { arbeit = false }
         do {
             let state: NoteKeysState = try await model.api.send("/api/notes/keys", method: .put, body: e.keys)
-            model.setNotesKey(e.dk, remember: merken)
+            model.setNotesKey(e.dk)
             fertig(await model.attachPendingNotesPasskey(dk: e.dk, keyVersion: e.keys.key_version) ?? state)
         } catch {
             fehler = (error as? APIError)?.message ?? "Einrichten hat nicht geklappt."
@@ -283,102 +279,105 @@ private struct NoteSetup: View {
     }
 }
 
+/// Öffnen, in der Reihenfolge, in der es am wenigsten kostet: ein Blick aufs
+/// Gerät (Face ID, wenn der Schlüssel hier liegt), sonst ein Passkey, sonst —
+/// nur wo es keinen Passkey-Weg gibt — die Passphrase aus dem Web. Der
+/// Notfall-Code klappt als letzter Ausweg auf.
 private struct NoteUnlock: View {
     let model: AppModel
     let keys: NoteKeys
     var passkeys: [NotePasskey] = []
     let neueKeys: (NoteKeysState) -> Void
     @State private var pass = ""
-    @State private var merken = true
-    @State private var vergessen = false
+    @State private var mitCode = false
     @State private var code = ""
-    @State private var neu = ""
     @State private var arbeit = false
     @State private var fehler: String?
 
-    /// Nur mit Passkey eingerichtet: Ohne Passkey-Weg bleibt dann nur der
-    /// Notfall-Code, falls es einen gibt.
-    private var nurPasskey: Bool { keys.wrappedPassphrase == nil }
-    private var mitCode: Bool { vergessen || nurPasskey }
     /// Mit einem der Notiz-Passkeys entsperren (Schalter `passkey-anmeldung`,
     /// ab iOS 18 — davor liefert das Gerät kein PRF).
     private var passkeyWeg: Bool {
         model.passkeysEnabled && PasskeyAuthenticator.supportsPRF && !passkeys.isEmpty
     }
-
-    /// Warum es hier keinen Passkey-Knopf gibt — und was stattdessen bleibt.
-    private var ohnePasskeyWeg: String {
-        let rest = keys.wrappedRecovery == nil
-            ? "Öffne sie im Browser."
-            : "Bis dahin öffnet sie hier der Notfall-Code."
-        return PasskeyAuthenticator.supportsPRF
-            ? "Deine Notizen schützt ein Passkey. In der App kommt das bald. \(rest)"
-            : "Deine Notizen schützt ein Passkey. In der App geht das ab iOS 18. \(rest)"
-    }
+    private var blickWeg: Bool { model.notesOnDevice || passkeyWeg }
+    /// Die Passphrase nur, wenn sonst nichts öffnet — eingerichtet im Web,
+    /// ohne Passkey.
+    private var passphraseWeg: Bool { keys.wrappedPassphrase != nil && !blickWeg }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if passkeyWeg {
-                Button { Task { await mitPasskey() } } label: {
-                    RatsLabel(arbeit ? "Wartet auf den Passkey …" : "Mit Passkey entsperren", .key)
+            if blickWeg {
+                Button { Task { await mitBlick() } } label: {
+                    HStack(spacing: 8) {
+                        if arbeit { ProgressView().tint(RatsColor.primaryText) } else { RatsIcon(.lock, size: 15) }
+                        Text("Mit \(DeviceUnlock.name) öffnen")
+                    }
+                    .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(arbeit)
-                // Ohne Code fehlt unten die Zeile für Fehler.
-                if nurPasskey && keys.wrappedRecovery == nil, let fehler {
-                    Text(fehler).font(RatsFont.body(13)).foregroundStyle(RatsColor.danger)
+            } else if passphraseWeg {
+                SecureField("Passphrase", text: $pass)
+                    .textContentType(.password)
+                    .font(RatsFont.body(15))
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 44)
+                    .background(RatsColor.stage, in: feld)
+                    .overlay(feld.stroke(RatsColor.border))
+                    .onSubmit { Task { await mitPassphrase() } }
+                Button { Task { await mitPassphrase() } } label: {
+                    Text(arbeit ? "Rechnet …" : "Öffnen").frame(maxWidth: .infinity)
                 }
-            } else if nurPasskey {
-                Text(ohnePasskeyWeg)
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(arbeit || pass.isEmpty)
+            } else if keys.wrappedRecovery == nil {
+                Text(PasskeyAuthenticator.supportsPRF
+                     ? "Deine Notizen öffnet ein Passkey, den es hier noch nicht gibt. Öffne sie im Browser."
+                     : "Deine Notizen öffnet ein Passkey. In der App geht das ab iOS 18 — bis dahin im Browser.")
                     .font(RatsFont.body(14)).foregroundStyle(RatsColor.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if mitCode {
-                if keys.wrappedRecovery != nil {
-                    TextField(nurPasskey ? "Notfall-Code" : "Wiederherstellungscode", text: $code)
+            if keys.wrappedRecovery != nil {
+                if mitCode || (!blickWeg && !passphraseWeg) {
+                    TextField("Notfall-Code", text: $code)
                         .textInputAutocapitalization(.characters).autocorrectionDisabled()
-                        .font(RatsFont.mono(14)).padding(10).overlay(feld.stroke(RatsColor.border))
+                        .font(RatsFont.mono(14))
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
+                        .background(RatsColor.stage, in: feld)
+                        .overlay(feld.stroke(RatsColor.border))
+                    Button { Task { await mitNotfallCode() } } label: {
+                        Text(arbeit ? "Rechnet …" : "Mit Notfall-Code öffnen").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .disabled(arbeit || code.isEmpty)
+                } else {
+                    Button("Kein Zugang? Notfall-Code") { mitCode = true; fehler = nil }
+                        .font(RatsFont.body(13, weight: .medium))
+                        .foregroundStyle(RatsColor.primary)
+                        .frame(maxWidth: .infinity, minHeight: 36)
                 }
-                if !nurPasskey {
-                    SecureField("Neue Notiz-Passphrase (mindestens 10 Zeichen)", text: $neu)
-                        .textContentType(.newPassword).padding(10).overlay(feld.stroke(RatsColor.border))
-                }
-            } else {
-                SecureField("Notiz-Passphrase", text: $pass)
-                    .textContentType(.password).padding(10).overlay(feld.stroke(RatsColor.border))
             }
-            if !(nurPasskey && keys.wrappedRecovery == nil) {
-                Toggle("Auf diesem Gerät merken", isOn: $merken).font(RatsFont.body(14))
-                if let fehler { Text(fehler).font(RatsFont.body(13)).foregroundStyle(RatsColor.danger) }
-                HStack {
-                    Button(arbeit ? "Rechnet …" : (mitCode && !nurPasskey ? "Neue Passphrase setzen" : "Entsperren")) {
-                        Task { await los() }
-                    }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .disabled(arbeit || gesperrt)
-                    .opacity(arbeit || gesperrt ? 0.55 : 1)
-                    if !nurPasskey && keys.wrappedRecovery != nil {
-                        Button(vergessen ? "Zurück" : "Passphrase vergessen?") { vergessen.toggle(); fehler = nil }
-                            .font(RatsFont.body(14, weight: .medium)).foregroundStyle(RatsColor.primary)
-                    }
-                }
+            if let fehler {
+                Text(fehler).font(RatsFont.body(13)).foregroundStyle(RatsColor.danger)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
-    private var gesperrt: Bool {
-        if nurPasskey { return code.isEmpty }
-        return vergessen ? neu.count < 10 || code.isEmpty : pass.isEmpty
-    }
-
-    private func mitPasskey() async {
+    /// Erst das Gerät (liegt der Schlüssel hier?), dann ein Passkey.
+    private func mitBlick() async {
         arbeit = true
         defer { arbeit = false }
         fehler = nil
+        if model.notesOnDevice, await model.unlockNotesOnDevice() { return }
+        guard passkeyWeg else {
+            if !model.notesOnDevice { fehler = "Das hat nicht geklappt." }
+            return
+        }
         do {
             let dk = try await model.unlockNotesWithPasskey(passkeys)
-            model.setNotesKey(dk, remember: merken)
-            if let state = await model.attachPendingNotesPasskey(dk: dk, keyVersion: keys.keyVersion) { neueKeys(state) }
+            await offen(dk)
         } catch {
             fehler = PasskeyError.message(for: error)
         }
@@ -387,48 +386,49 @@ private struct NoteUnlock: View {
     /// Offen — und liegt ein Anmelde-Passkey aus dieser Sitzung bereit, kommt
     /// er dazu: Die nächste Anmeldung öffnet die Notizen dann von selbst.
     private func offen(_ dk: Data) async {
-        model.setNotesKey(dk, remember: merken)
+        model.setNotesKey(dk)
         if let state = await model.attachPendingNotesPasskey(dk: dk, keyVersion: keys.keyVersion) { neueKeys(state) }
     }
 
-    private func los() async {
+    private func mitPassphrase() async {
+        guard let wrappedPassphrase = keys.wrappedPassphrase, !pass.isEmpty else { return }
         arbeit = true
         defer { arbeit = false }
         fehler = nil
-        let k = keys
-        if mitCode {
-            guard let wrappedRecovery = k.wrappedRecovery else { return }
-            let (c, n) = (code, neu)
-            let dk: Data? = await Task.detached {
-                NotesCrypto.unlock(recoveryCode: c, salt: k.salt, wrappedRecovery: wrappedRecovery)
-            }.value
-            guard let dk else { fehler = "Dieser Code passt nicht."; return }
-            if nurPasskey {
-                // Ohne Passphrase gibt es nichts neu zu verpacken.
-                await offen(dk)
-                return
-            }
-            let neuVerpackt: String? = await Task.detached {
-                NotesCrypto.rewrap(dk: dk, passphrase: n, salt: k.salt, iterations: k.iterations)
-            }.value
-            guard let w = neuVerpackt else { fehler = "Das hat nicht geklappt."; return }
-            do {
-                let body = NoteKeysRewrap(keyVersion: k.keyVersion, iterations: k.iterations, salt: k.salt, wrappedPassphrase: w)
-                let state: NoteKeysState = try await model.api.send("/api/notes/keys", method: .put, body: body)
-                neueKeys(state)
-                await offen(dk)
-            } catch {
-                fehler = (error as? APIError)?.message ?? "Das hat nicht geklappt."
-            }
-        } else {
-            guard let wrappedPassphrase = k.wrappedPassphrase else { return }
-            let p = pass
-            let dk: Data? = await Task.detached {
-                NotesCrypto.unlock(passphrase: p, salt: k.salt, iterations: k.iterations, wrappedPassphrase: wrappedPassphrase)
-            }.value
-            guard let dk else { fehler = "Diese Passphrase passt nicht."; return }
-            pass = ""
-            await offen(dk)
+        let (p, k) = (pass, keys)
+        let dk: Data? = await Task.detached {
+            NotesCrypto.unlock(passphrase: p, salt: k.salt, iterations: k.iterations, wrappedPassphrase: wrappedPassphrase)
+        }.value
+        guard let dk else { fehler = "Diese Passphrase passt nicht."; return }
+        pass = ""
+        await offen(dk)
+    }
+
+    private func mitNotfallCode() async {
+        guard let wrappedRecovery = keys.wrappedRecovery else { return }
+        arbeit = true
+        defer { arbeit = false }
+        fehler = nil
+        let (c, k) = (code, keys)
+        let dk: Data? = await Task.detached {
+            NotesCrypto.unlock(recoveryCode: c, salt: k.salt, wrappedRecovery: wrappedRecovery)
+        }.value
+        guard let dk else { fehler = "Dieser Code passt nicht."; return }
+        code = ""
+        await offen(dk)
+    }
+}
+
+/// Wie das Gerät öffnet — für die Knöpfe: „Mit Face ID öffnen".
+enum DeviceUnlock {
+    static var name: String {
+        let context = LAContext()
+        _ = context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
+        switch context.biometryType {
+        case .faceID: return "Face ID"
+        case .touchID: return "Touch ID"
+        case .opticID: return "Optic ID"
+        default: return "Gerätecode"
         }
     }
 }
