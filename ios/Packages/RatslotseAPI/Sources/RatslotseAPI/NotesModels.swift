@@ -109,6 +109,23 @@ public struct NoteKeysRewrap: Encodable, Sendable {
     }
 }
 
+/// A new emergency code (`PUT /api/notes/keys/recovery`, `RecoveryIn`): the
+/// data key wrapped with the code — the code itself never leaves the device.
+public struct NoteRecoveryUpdate: Encodable, Sendable {
+    public let key_version: Int
+    public let wrapped_recovery: String
+
+    public init(keyVersion: Int, wrappedRecovery: String) {
+        key_version = keyVersion
+        wrapped_recovery = wrappedRecovery
+    }
+}
+
+/// Starting over (`DELETE /api/notes/keys`): how many notes went with it.
+public struct NotesDeleted: Decodable, Sendable, Equatable {
+    public let deleted: Int
+}
+
 /// Das Dokument einer Notiz. Kodiert genau wie `JSON.stringify({ text })` im
 /// Web — die Schlüssel sind dieselben, die Reihenfolge spielt beim Lesen keine Rolle.
 public struct NoteDocument: Codable, Sendable, Equatable {
