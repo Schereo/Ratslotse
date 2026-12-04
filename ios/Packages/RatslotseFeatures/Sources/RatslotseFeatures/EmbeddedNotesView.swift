@@ -95,13 +95,13 @@ struct EmbeddedNotesView: UIViewRepresentable {
                 replyHandler(nil, "Ungültige Anfrage.")
                 return
             }
-            guard EmbeddedNotesBridge.allows(method: method, path: path) else {
+            // Geprüft und weitergereicht wird DERSELBE Pfad (`forward`).
+            guard let (apiPath, query) = EmbeddedNotesBridge.forward(method: method, path: path) else {
                 replyHandler(["status": 403, "body": #"{"detail":"Nicht erlaubt."}"#], nil)
                 return
             }
             let binary = body["binary"] as? Bool ?? false
             let payload = (body["body"] as? String).map { Data($0.utf8) }
-            let (apiPath, query) = EmbeddedNotesBridge.split(path)
             let api = model.api
             Task { @MainActor in
                 do {

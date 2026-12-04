@@ -11,25 +11,47 @@ import Foundation
 public enum EmbeddedNotesBridge {
     static let methods: Set<String> = ["GET", "POST", "PUT", "DELETE"]
 
+    /// What may stand in a path the page sends: note and invite ids are hex
+    /// or base64url, document ids and pages digits. Everything else — above
+    /// all `%`, which `URLComponents` would decode into `/` or `..` AFTER a
+    /// check on the raw string — is refused.
+    private static let pathCharacters = CharacterSet(
+        charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~/")
+
+    /// The page's request, checked: the path exactly as it will be forwarded
+    /// (`/api` + path), and its query. `nil` for anything outside the
+    /// allowlist. **The string that is checked is the string that is sent** —
+    /// a check on one form and forwarding another (raw vs. decoded) is how an
+    /// allowlist gets walked around.
+    static func parse(method: String, path raw: String) -> (path: String, query: [URLQueryItem])? {
+        let m = method.uppercased()
+        guard methods.contains(m) else { return nil }
+        let teile = raw.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
+        let path = String(teile[0])
+        guard path.hasPrefix("/"),
+              path.unicodeScalars.allSatisfy({ pathCharacters.contains($0) }) else { return nil }
+        // Keine leeren, `.`- oder `..`-Stücke: Sie lösten sich unterwegs auf.
+        let stuecke = path.split(separator: "/", omittingEmptySubsequences: false).dropFirst()
+        guard !stuecke.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." }) else { return nil }
+        let erlaubt = path == "/shared-notes" || path.hasPrefix("/shared-notes/")
+            || path.hasPrefix("/note-invites/")
+            || (m == "GET" && path.hasPrefix("/council/documents/"))
+        guard erlaubt else { return nil }
+        let query = teile.count > 1 ? (URLComponents(string: "?" + teile[1])?.queryItems ?? []) : []
+        return ("/api" + path, query)
+    }
+
     /// Is this request one the page may make? `path` is what the page sends
     /// (without `/api`), e.g. `/shared-notes?target_kind=decision&target_key=8525`:
     /// shared notes, their invites, the own key pair — and the page pictures
     /// of documents a note points to, only to read.
     public static func allows(method: String, path: String) -> Bool {
-        let m = method.uppercased()
-        guard methods.contains(m), path.hasPrefix("/"),
-              !path.contains(".."), !path.contains("//"), !path.contains("\\"),
-              let parts = URLComponents(string: path), parts.host == nil, parts.scheme == nil
-        else { return false }
-        let p = parts.path
-        if p == "/shared-notes" || p.hasPrefix("/shared-notes/") || p.hasPrefix("/note-invites/") { return true }
-        return m == "GET" && p.hasPrefix("/council/documents/")
+        parse(method: method, path: path) != nil
     }
 
-    /// Splits what the page sends into the API path and its query.
-    public static func split(_ path: String) -> (path: String, query: [URLQueryItem]) {
-        let parts = URLComponents(string: path)
-        return ("/api" + (parts?.path ?? path), parts?.queryItems ?? [])
+    /// The checked request, ready to forward; `nil` if it is not allowed.
+    public static func forward(method: String, path: String) -> (path: String, query: [URLQueryItem])? {
+        parse(method: method, path: path)
     }
 }
 

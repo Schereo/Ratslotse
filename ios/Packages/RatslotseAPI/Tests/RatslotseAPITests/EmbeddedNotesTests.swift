@@ -31,13 +31,22 @@ func embeddedNotesMayReachSharedNotes(method: String, path: String) {
     ("GET", "shared-notes"),
     ("PATCH", "/shared-notes/abc"),
     ("GET", "/shared-notesX"),
+    // Kodiert, was der rohe Text nicht verrät: `%2e%2e` ist `..`, `%2F` ist `/`.
+    ("GET", "/shared-notes/%2e%2e/auth/me"),
+    ("GET", "/shared-notes/%2E%2E%2Fauth%2Fme"),
+    ("GET", "/shared-notes/abc%2F..%2F..%2Fauth%2Fme"),
+    ("GET", "/shared-notes/./abc"),
+    ("GET", "/shared-notes/a/../../notes"),
+    ("GET", "/shared-notes/"),
+    ("GET", "/shared-notes/ä"),
 ])
 func embeddedNotesMayReachNothingElse(method: String, path: String) {
     #expect(!EmbeddedNotesBridge.allows(method: method, path: path))
 }
 
-@Test func embeddedNotesSplitKeepsTheQuery() {
-    let (path, query) = EmbeddedNotesBridge.split("/shared-notes?target_kind=agenda_item&target_key=4653%7C%C3%96%205")
+@Test func embeddedNotesForwardsWhatItChecked() throws {
+    let (path, query) = try #require(EmbeddedNotesBridge.forward(
+        method: "GET", path: "/shared-notes?target_kind=agenda_item&target_key=4653%7C%C3%96%205"))
     #expect(path == "/api/shared-notes")
     #expect(query.first { $0.name == "target_key" }?.value == "4653|Ö 5")
 }
