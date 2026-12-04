@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  abschnitteAusBausteinen, ergebnisOutcome, haltungTon, mitBeleg, sichtbareBausteine, urteil,
+  abschnitteAusBausteinen, abstandText, ergebnisOutcome, haltungTon, mitBeleg, sichtbareBausteine, urteil,
+  zahlenSpalten, zahlTeile,
 } from "./bausteine";
 
 describe("sichtbareBausteine", () => {
@@ -48,5 +49,36 @@ describe("mitBeleg", () => {
     expect(mitBeleg("Bau begonnen.", "Pressemitteilung vom 02.10.2026"))
       .toBe("Bau begonnen. (Pressemitteilung vom 02.10.2026)");
     expect(mitBeleg("Text", "")).toBe("Text");
+  });
+});
+
+describe("abstandText", () => {
+  const heute = new Date(2026, 11, 4, 15, 30);
+  it("counts calendar days from today, in words", () => {
+    expect(["04.12.2026", "2026-12-05", "10.12.2026", "21.12.2026", "22.02.2027"].map((d) => abstandText(d, heute)))
+      .toEqual(["heute", "morgen", "in 6 Tagen", "in 2 Wochen", "in 3 Monaten"]);
+  });
+  it("says nothing about the past or about no date", () => {
+    expect(["03.12.2026", "offen", "", undefined].map((d) => abstandText(d, heute))).toEqual(["", "", "", ""]);
+  });
+});
+
+describe("zahlTeile", () => {
+  it("finds the first German number with its surroundings", () => {
+    expect(zahlTeile("rund 3,3 ha")).toEqual({ vor: "rund ", wert: 3.3, nachkomma: 1, gruppiert: false, nach: " ha" });
+    expect(zahlTeile("1.250.000 €")).toMatchObject({ wert: 1250000, gruppiert: true, nach: " €" });
+    expect(zahlTeile("0,6")).toMatchObject({ wert: 0.6, nachkomma: 1 });
+  });
+  it("leaves bare years and figures without a number alone", () => {
+    expect(zahlTeile("2027")).toBeNull();
+    expect(zahlTeile("einstimmig")).toBeNull();
+    expect(zahlTeile("ab 2027")).toMatchObject({ wert: 2027 });
+  });
+});
+
+describe("zahlenSpalten", () => {
+  it("marks columns that mostly hold numbers", () => {
+    expect(zahlenSpalten(3, [["2025", "57,3 Mio. €", "Plan"], ["2026", "61,0 Mio. €", "Ist"]]))
+      .toEqual([true, true, false]);
   });
 });

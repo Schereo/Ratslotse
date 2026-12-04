@@ -290,15 +290,40 @@ Form nach der Frage und füllt sie in **einem** Aufruf
 | `timeline` | ein Verlauf mit Datum |
 | `agenda` | eine Sitzung, Punkt für Punkt mit Ergebnis |
 | `positions` | wer wo steht, mit Haltung (nur wenn ausdrücklich belegt) |
-| `quotes` | wörtliche Aussagen |
 | `table` | Werte zum Vergleichen |
 | `section`, `next_steps`, `gap` | Fließtext, was ansteht, was die Unterlagen nicht hergeben |
+| `procedure` | Verfahrensstand einer Vorlage oder eines Bebauungsplans, aus der Datenbank |
+| `vote` | wie über einen Beschluss abgestimmt wurde, aus der Datenbank |
+
+Bei `procedure` und `vote` nennt das Modell nur einen Beschluss
+(`{"beleg": "[21913]"}`), den Rest füllt `council/report_facts.py` aus der
+Datenbank. So kann das Modell keine Termine, Ergebnisse oder Stimmen erfinden
+oder vertauschen. Der Verfahrensstand einer Vorlage besteht aus den
+Beratungen in `council_deliberations` mit dem Ergebnis aus den Beschlüssen und
+den noch geplanten Terminen aus der Beratungsfolge im Vorlagentext. Das
+Ratsinfo führt nur Stationen mit Sitzung, den nicht öffentlichen
+Verwaltungsausschuss nie. Bei einem Bebauungsplan sind es die fünf
+Verfahrensschritte (Aufstellung, frühzeitige Beteiligung, Veröffentlichung
+des Entwurfs, Satzungsbeschluss, Inkrafttreten) aus den Beschlusstiteln,
+`council_bplan_outlines` und `council_beteiligungen`. Damit der Text dem
+Baustein nicht widerspricht, steht der Verfahrensstand der ersten passenden
+Beschlüsse schon in den Unterlagen des Modells. Ohne diese Zeilen schrieb es
+am 04.12.2026 „Veröffentlichung nicht dokumentiert“ direkt unter einen
+Baustein, der die laufende Beteiligung zeigte. Die Tagesordnung bekommt zu
+jedem Punkt mit genau einem Beleg das Ergebnis und die Abstimmung aus der
+Datenbank.
+
+Wörtliche Zitate und eine Liste zum Nachlesen gab es kurz als eigene
+Bausteine. Das Modell wählte sie aber nur, wenn die Frage ausdrücklich danach
+fragte. Zitate sind außerdem Wiedergaben aus dem Protokoll, kein Wortlaut, und
+die Liste zum Nachlesen doppelte die Quellen.
 
 Jeder Baustein ist Daten mit einer Markdown-Fassung. Die Web-App zeichnet die
 Bausteine als eigene Komponenten (`components/bericht-bausteine.tsx`): das
-Urteil als Badge, Kennzahlen als Kacheln, den Verlauf als Zeitstrahl, die
-Tagesordnung mit Ergebnis-Badges und die Positionen mit Parteipunkt und
-Haltung. Sie bekommt die Daten als Stromrahmen `blocks` und, für einen wieder
+Urteil als Badge mit Zeichen, Kennzahlen als Kacheln, die auf ihren Wert
+hochzählen, den Verlauf und den Verfahrensstand als Zeitstrahl, der
+Station für Station aufgeht, die Tagesordnung mit Ergebnis-Badges und die
+Positionen mit Parteipunkt und Haltung. Sie bekommt die Daten als Stromrahmen `blocks` und, für einen wieder
 geöffneten Bericht, unter `sources.bausteine`. Belegnummern und Sprungmarken
 stammen weiter aus der Markdown-Fassung, die auch die iOS-App, die Mail und
 die Teilen-Seite zeigen. Ein neuer Baustein ist

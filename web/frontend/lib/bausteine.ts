@@ -12,7 +12,9 @@ import type { DecisionOutcome } from "@/lib/types";
 
 export const BAUSTEIN_TYPEN = [
   "answer", "verdict", "figures", "timeline", "agenda", "positions",
-  "quotes", "table", "section", "next_steps", "gap",
+  "table", "section", "next_steps", "gap",
+  // Filled by the server from the database (`council/report_facts.py`).
+  "procedure", "vote",
 ] as const;
 export type BausteinTyp = (typeof BAUSTEIN_TYPEN)[number];
 
@@ -31,8 +33,12 @@ export type SichtbarerBaustein = {
 
 /** The two blocks that answer the question come without a heading. */
 const OHNE_TITEL = new Set<BausteinTyp>(["answer", "verdict"]);
-/** Same default as the server's Markdown version (`report_plan._md_steps`). */
-const STANDARD_TITEL: Partial<Record<BausteinTyp, string>> = { next_steps: "Wie es weitergeht" };
+/** Same defaults as the server's Markdown version (`report_plan._md_*`). */
+const STANDARD_TITEL: Partial<Record<BausteinTyp, string>> = {
+  next_steps: "Wie es weitergeht",
+  procedure: "Verfahrensstand",
+  vote: "Abstimmung",
+};
 
 export function text(wert: unknown): string {
   if (wert == null) return "";
@@ -55,11 +61,63 @@ function hatInhalt(typ: BausteinTyp, d: Daten): boolean {
     case "timeline": return zeilen(d, "stationen").length > 0;
     case "agenda": case "next_steps": return zeilen(d, "punkte").length > 0;
     case "positions": return zeilen(d, "positionen").length > 0;
-    case "quotes": return zeilen(d, "zitate").length > 0;
     case "table":
       return Array.isArray(d.spalten) && d.spalten.length > 0
         && Array.isArray(d.zeilen) && d.zeilen.some(Array.isArray);
+    case "procedure": return zeilen(d, "stationen").length > 0;
+    case "vote": return Boolean(text(d.titel)) && outcome(d.ergebnis) !== null;
   }
+}
+
+const OUTCOMES = new Set<DecisionOutcome>(["accepted", "rejected", "postponed", "noted", "no_decision", "settled"]);
+
+/** An outcome code from the database (`council_decisions.outcome`), or `null`. */
+export function outcome(wert: unknown): DecisionOutcome | null {
+  return OUTCOMES.has(wert as DecisionOutcome) ? (wert as DecisionOutcome) : null;
+}
+
+/** ISO date → „21.08.2025“; anything else stays as it is. */
+export function datumDe(wert: unknown): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(text(wert));
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : text(wert);
+}
+
+export type Station = {
+  schritt: string;
+  gremium: string;
+  datum: string;
+  status: "erledigt" | "laeuft" | "geplant" | "aussteht" | "protokoll_aus" | "ohne_ergebnis";
+  ergebnis: DecisionOutcome | null;
+  abstimmung: string;
+  beschluss: number | null;
+  art: string;
+  oeffentlich: boolean | null;
+  fensterVon: string;
+  fensterBis: string;
+};
+
+const STATUS = new Set(["erledigt", "laeuft", "geplant", "aussteht", "protokoll_aus", "ohne_ergebnis"]);
+
+/**
+ * The stations of a Verfahrensstand, plus which one is current: the first
+ * that is running or still ahead. `aktuell` is `-1` when everything is done.
+ */
+export function stationen(d: Daten): { liste: Station[]; aktuell: number } {
+  const liste = zeilen(d, "stationen").map((z): Station => ({
+    schritt: text(z.schritt),
+    gremium: text(z.gremium),
+    datum: text(z.datum),
+    status: (STATUS.has(text(z.status)) ? text(z.status) : "aussteht") as Station["status"],
+    ergebnis: outcome(z.ergebnis),
+    abstimmung: text(z.abstimmung),
+    beschluss: typeof z.beschluss === "number" ? z.beschluss : null,
+    art: text(z.art),
+    oeffentlich: typeof z.oeffentlich === "boolean" ? z.oeffentlich : null,
+    fensterVon: text(z.fenster_von),
+    fensterBis: text(z.fenster_bis),
+  }));
+  const aktuell = liste.findIndex((s) => s.status === "laeuft" || s.status === "geplant" || s.status === "aussteht");
+  return { liste, aktuell };
 }
 
 /** The blocks worth drawing, with their headings and anchors. */
@@ -135,4 +193,66 @@ export function mitBeleg(zeile: string, beleg: unknown): string {
   }
   if (zeile.toLowerCase().includes("laut ")) return zeile;
   return `${zeile} (${b})`.trim();
+}
+
+/** „21.12.2026“ or „2026-12-21“ → a local date at midnight, or `null`. */
+function tag(wert: unknown): Date | null {
+  const t = text(wert);
+  let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+  if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(t);
+  if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+  return null;
+}
+
+/**
+ * How far ahead a date lies, in words: „heute“, „morgen“, „in 6 Tagen“,
+ * „in 3 Wochen“, „in 2 Monaten“ — empty for the past or anything that is no
+ * date. Computed in the browser, not stored: a report reopened a week later
+ * must say „in 10 Tagen“, not what it said when it was written.
+ */
+export function abstandText(wert: unknown, heute: Date = new Date()): string {
+  const d = tag(wert);
+  if (!d) return "";
+  const h = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate());
+  const tage = Math.round((d.getTime() - h.getTime()) / 86_400_000);
+  if (tage < 0) return "";
+  if (tage === 0) return "heute";
+  if (tage === 1) return "morgen";
+  if (tage < 14) return `in ${tage} Tagen`;
+  if (tage < 60) return `in ${Math.round(tage / 7)} Wochen`;
+  return `in ${Math.round(tage / 30)} Monaten`;
+}
+
+export type ZahlTeile = { vor: string; wert: number; nachkomma: number; gruppiert: boolean; nach: string };
+
+/**
+ * The first number in a key figure, for counting it up: „rund 3,3 ha“ →
+ * vor „rund “, 3.3, nach „ ha“. `null` for a figure without a number — and for
+ * a bare year, which counting from 0 to 2027 would only make look silly.
+ */
+export function zahlTeile(wert: unknown): ZahlTeile | null {
+  const t = text(wert);
+  const m = /(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?/.exec(t);
+  if (!m) return null;
+  if (!m[2] && /^(19|20)\d{2}$/.test(m[1]) && t.trim() === m[0]) return null;
+  const ganz = Number(m[1].replace(/\./g, ""));
+  const nachkomma = m[2]?.length ?? 0;
+  return {
+    vor: t.slice(0, m.index),
+    wert: ganz + (nachkomma ? Number(m[2]) / 10 ** nachkomma : 0),
+    nachkomma,
+    gruppiert: m[1].includes("."),
+    nach: t.slice(m.index + m[0].length),
+  };
+}
+
+const ZAHL_ZELLE = /^[+−-]?\s*[\d.,]+\s*(%|€|Mio\.?|Mrd\.?|Tsd\.?|ha|m²|m)?(\s*(€|Mio\.? €|Mrd\.? €))?$/;
+
+/** Which table columns hold numbers — those are set right-aligned, so digits line up. */
+export function zahlenSpalten(spalten: number, reihen: unknown[][]): boolean[] {
+  return Array.from({ length: spalten }, (_, j) => {
+    const zellen = reihen.map((r) => text(r[j])).filter(Boolean);
+    return zellen.length > 0 && zellen.filter((z) => ZAHL_ZELLE.test(z)).length / zellen.length >= 0.6;
+  });
 }

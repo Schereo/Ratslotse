@@ -31,7 +31,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any
 
-from council import qa
+from council import qa, report_facts
 from kern import llm, prompts
 
 _log = logging.getLogger(__name__)
@@ -125,12 +125,62 @@ def _md_positions(titel: str, daten: dict) -> str:
     return _kopf(titel) + "\n".join(out)
 
 
-def _md_quotes(titel: str, daten: dict) -> str:
-    out = []
-    for z in _zeilen(daten, "zitate"):
-        wer = ", ".join(t for t in (_s(z.get("wer"), 80), _s(z.get("datum"), 40)) if t)
-        out.append(f"> „{_s(z.get('zitat'), 600)}“\n> — {wer}{_beleg(z.get('beleg'))}")
-    return _kopf(titel) + "\n\n".join(out)
+def _de(iso: Any) -> str:
+    """ISO date → TT.MM.JJJJ (data blocks carry ISO, the text speaks German)."""
+    m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", _s(iso, 10))
+    return f"{m.group(3)}.{m.group(2)}.{m.group(1)}" if m else _s(iso, 20)
+
+
+_STATUS_WORT = {"geplant": "geplant", "laeuft": "läuft", "aussteht": "steht aus",
+                "protokoll_aus": "Protokoll steht noch aus", "ohne_ergebnis": "kein Ergebnis verzeichnet"}
+
+
+def _md_procedure(titel: str, daten: dict) -> str:
+    """Filled from the database (``report_facts.procedure``). No ``[id]``: the
+    stations' decisions need not be among the report's sources."""
+    from council.ergebnisse import ERGEBNIS_WORT
+    kopf = " · ".join(t for t in (_s(daten.get("kennung"), 60), _s(daten.get("titel"), 160)) if t)
+    if _s(daten.get("amt"), 120):
+        kopf += f" — federführend: {_s(daten.get('amt'), 120)}"
+    out = [kopf] if kopf else []
+    for z in _zeilen(daten, "stationen"):
+        datum = _de(z.get("datum"))
+        wer = _s(z.get("schritt"), 120)
+        if z.get("gremium") and z.get("gremium") != z.get("schritt"):
+            wer += f" ({_s(z.get('gremium'), 120)})"
+        if z.get("ergebnis"):
+            stand = ERGEBNIS_WORT.get(_s(z.get("ergebnis")), "erledigt")
+            if _s(z.get("abstimmung")):
+                stand += f", {_s(z.get('abstimmung'))}"
+        elif z.get("status") == "erledigt":
+            stand = "erledigt"
+        elif z.get("status") == "laeuft":
+            stand = ""
+        else:
+            stand = _STATUS_WORT.get(_s(z.get("status")), "")
+        if z.get("oeffentlich") is False:
+            stand += " (nicht öffentlich)"
+        if z.get("fenster_von") and z.get("fenster_bis"):
+            stand += (f"; öffentliche Beteiligung vom {_de(z['fenster_von'])} bis {_de(z['fenster_bis'])}"
+                      + (" (läuft)" if z.get("status") == "laeuft" else ""))
+        out.append("- " + (f"**{datum}** — " if datum else "") + wer + (f": {stand.lstrip('; ')}" if stand else ""))
+    return _kopf(titel or "Verfahrensstand") + "\n".join(out)
+
+
+def _md_vote(titel: str, daten: dict) -> str:
+    from council.ergebnisse import ERGEBNIS_WORT
+    teile = [ERGEBNIS_WORT.get(_s(daten.get("ergebnis")), "")]
+    teile += [_s(daten.get("abstimmung"))] + [_s(z) for z in daten.get("zaehlung") or []]
+    satz = ", ".join(t for t in teile if t)
+    wo = ", ".join(t for t in (_s(daten.get("gremium"), 120), _de(daten.get("datum"))) if t)
+    out = [f"**{_s(daten.get('titel'), 300)}**" + (f" ({wo})" if wo else "") + f": {satz}"
+           + _beleg(daten.get("beleg"))]
+    if daten.get("antrag_von"):
+        out.append(f"Antrag von: {', '.join(_s(a, 80) for a in daten['antrag_von'])}")
+    for z in _zeilen(daten, "teilabstimmungen"):
+        erg = ", ".join(t for t in (ERGEBNIS_WORT.get(_s(z.get("ergebnis")), ""), _s(z.get("abstimmung"))) if t)
+        out.append(f"- {_s(z.get('titel'), 200)}" + (f": {erg}" if erg else ""))
+    return _kopf(titel or "Abstimmung") + "\n".join(out)
 
 
 def _md_table(titel: str, daten: dict) -> str:
@@ -196,10 +246,20 @@ COMPONENTS: dict[str, Component] = {c.key: c for c in (
               '{"positionen": [{"wer": "Fraktion oder Person", "haltung": "dafür | dagegen | '
               'gespalten | offen | gewandelt", "text": "Kernargument", "beleg": "[id] oder Quelle"}]}',
               _md_positions, budget="höchstens 6 Einträge, je ein kurzer Satz"),
-    Component("quotes", "Wörtliche Aussagen aus Wortbeiträgen, wenn der Wortlaut zählt.",
-              '{"zitate": [{"wer": "Name (Fraktion)", "datum": "TT.MM.JJJJ", "zitat": "wörtlich '
-              'aus dem Wortbeitrag", "beleg": "Quelle"}]}', _md_quotes,
-              budget="höchstens 3 Zitate, je höchstens 2 Sätze"),
+    # The next two fill themselves from the database (council/report_facts.py):
+    # the model names only the decision, so dates, results and votes cannot be
+    # invented or mixed up.
+    Component("procedure", "Wo ein Vorhaben im Verfahren steht: jede Beratung einer Vorlage "
+              "(Ausschuss, Verwaltungsausschuss, Rat) mit Ergebnis und den geplanten Terminen — "
+              "bei einem Bebauungsplan die Verfahrensschritte bis zum Inkrafttreten. Füllt sich "
+              "aus der Datenbank: nenne nur einen Beschluss zur Vorlage oder zum Plan.",
+              '{"beleg": "[id] eines Beschlusses zur Vorlage oder zum Bebauungsplan", '
+              '"vorlage": "Vorlagennummer wie 26/0844, nur wenn es noch keinen Beschluss gibt"}', _md_procedure,
+              budget="nur der Beleg, sonst nichts"),
+    Component("vote", "Wie über einen Beschluss abgestimmt wurde — Ergebnis, einstimmig oder "
+              "mehrheitlich, Gegenstimmen, Enthaltungen, Änderungsanträge —, wenn die Abstimmung "
+              "zur Frage gehört. Füllt sich aus der Datenbank: nenne nur den Beschluss.",
+              '{"beleg": "[id] des Beschlusses"}', _md_vote, budget="nur der Beleg, sonst nichts"),
     Component("table", "Werte zum Vergleichen in Zeilen und Spalten (Jahre, Varianten, Plan und Ist).",
               '{"spalten": ["…", "…"], "zeilen": [["…", "…"]], "beleg": "[id] oder Quelle"}', _md_table,
               budget="höchstens 8 Zeilen"),
@@ -207,7 +267,8 @@ COMPONENTS: dict[str, Component] = {c.key: c for c in (
               "anderen Baustein passt.",
               '{"text": "Markdown: Absätze und Spiegelstriche, keine Überschriften"}', _md_text,
               budget="höchstens 80 Wörter"),
-    Component("next_steps", "Was als Nächstes ansteht oder noch offen ist, mit Datum, wo eins bekannt ist.",
+    Component("next_steps", "Was als Nächstes ansteht oder noch offen ist, mit Datum, wo eins bekannt "
+              "ist — nicht für eine Vorlage, deren Termine schon `procedure` zeigt.",
               '{"punkte": [{"datum": "TT.MM.JJJJ oder leer", "text": "was ansteht", "beleg": "[id] oder Quelle"}]}',
               _md_steps, budget="höchstens 4 Punkte, je ein kurzer Satz"),
     Component("gap", "Was die Unterlagen zu einem naheliegenden Aspekt der Frage NICHT hergeben.",
@@ -349,9 +410,21 @@ def to_markdown(blocks: list[dict]) -> str:
 _ID = re.compile(r"\[(\d{2,7})\]")
 
 
+def procedures_block(procs: list[dict]) -> str:
+    """The Verfahrensstand from the database as material: what the
+    ``procedure`` block will show, so the text neither contradicts it nor
+    reports it as missing (measured 04.12.2026: a running participation for
+    plan 847 came out as „nicht dokumentiert“ right under the block showing it)."""
+    if not procs:
+        return ""
+    teile = [_md_procedure("", p).removeprefix("## Verfahrensstand\n") for p in procs]
+    return ("\nVERFAHRENSSTAND AUS DER DATENBANK (gilt; der Baustein `procedure` zeigt ihn — "
+            "nicht als fehlend melden, nicht mit [id]):\n" + "\n\n".join(teile) + "\n")
+
+
 def write(question: str, candidates: list[dict], *, model: str | None = None,
           effort: str | None = None, oneshot: bool = False, block_model: str | None = None,
-          **unterlagen: Any) -> Result | None:
+          conn: Any = None, **unterlagen: Any) -> Result | None:
     """Planen, alle Bausteine gleichzeitig schreiben, zusammensetzen.
 
     ``unterlagen`` sind dieselben Argumente wie bei :func:`qa.deep_bericht_prompt`.
@@ -364,8 +437,10 @@ def write(question: str, candidates: list[dict], *, model: str | None = None,
     """
     model = MODEL or model or qa.DEEP_MODEL
     material = qa.deep_unterlagen(question, candidates, **unterlagen)
+    if conn is not None:
+        material["planungen"] += procedures_block(report_facts.procedures_for(conn, candidates))
     if oneshot:
-        return write_oneshot(question, material, model, effort)
+        return write_oneshot(question, material, model, effort, conn=conn)
     p = plan(question, material, model, effort)
     if not p:
         return None
@@ -383,6 +458,8 @@ def write(question: str, candidates: list[dict], *, model: str | None = None,
 
     with ThreadPoolExecutor(max_workers=len(p["bausteine"])) as pool:
         blocks = list(pool.map(eins, range(len(p["bausteine"]))))
+    if conn is not None:
+        report_facts.fill(blocks, conn)
     markdown = to_markdown(blocks)
     if not markdown:
         return None
@@ -393,7 +470,7 @@ def write(question: str, candidates: list[dict], *, model: str | None = None,
 
 
 def write_oneshot(question: str, material: dict[str, str], model: str,
-                  effort: str | None = None) -> Result | None:
+                  effort: str | None = None, conn: Any = None) -> Result | None:
     """Plan and write all blocks in a single call.
 
     The planner-plus-blocks path needs two rounds (plan, then blocks in
@@ -419,6 +496,8 @@ def write_oneshot(question: str, material: dict[str, str], model: str,
         d = daten.get(j) if j < len(roh) else None
         j += 1
         blocks.append({"typ": b["typ"], "titel": b["titel"], "daten": d if isinstance(d, dict) else {}})
+    if conn is not None:
+        report_facts.fill(blocks, conn)
     markdown = to_markdown(blocks)
     if not markdown:
         return None
