@@ -5,30 +5,35 @@
 // Seit 12/2026 beginnt die Achse 2006 und reicht zehn Jahre nach vorn — über
 // 30 Jahre auf der Breite einer halben Karte. Ein Programm, das zwei Jahre
 // läuft, wäre dort ein Strich von ein paar Pixeln (Tim, 04.12.2026). Deshalb
-// zoomt die Achse: Jede Zeile trägt ihr Band in einem Ausschnitt, der breiter
-// ist als die Spalte, und alle Ausschnitte der Seite scrollen gemeinsam —
-// wer eine Zeile seitwärts wischt, verschiebt Kopfzeile und alle Bänder mit.
+// zoomt die Achse stufenlos: auf dem Telefon mit zwei Fingern, am Schreibtisch
+// mit Plus und Minus (und der Trackpad-Geste). Feste Zeiträume zum Auswählen
+// gibt es nicht — „31, 15, 6 Jahre“ wirkte beliebig (Tim, 04.12.2026).
 //
-// Die Lagen bleiben, was das Backend rechnet (Anteile der ganzen Achse); hier
-// wird nur der sichtbare Ausschnitt größer. Beim Öffnen und bei jedem Zoom
-// steht „heute“ im rechten Drittel: Die Vergangenheit ist der lange Teil.
+// Jede Zeile trägt ihr Band in einem Ausschnitt, der so viel breiter ist wie
+// gezoomt; alle Ausschnitte der Seite scrollen gemeinsam. Beim Zoomen bleibt
+// stehen, was unter den Fingern (oder dem Zeiger) liegt; beim Öffnen steht
+// „heute“ im rechten Drittel. Die Lagen bleiben, was das Backend rechnet.
 
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState,
   type ReactNode } from "react";
-import { Segmented } from "@/components/ui";
+import { Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Wie viele Jahre ein Ausschnitt zeigt — `null` ist die ganze Achse. */
-const LEVELS = [null, 15, 6] as const;
-type Level = (typeof LEVELS)[number];
-const DEFAULT: Level = 15;
-/** Wo „heute“ nach einem Zoom steht, als Anteil der sichtbaren Breite. */
+/** Beim Öffnen sichtbare Jahre, und der engste Ausschnitt. */
+const START_YEARS = 15;
+const MIN_YEARS = 4;
+/** Wo „heute“ beim Öffnen steht, als Anteil der sichtbaren Breite. */
 const TODAY_AT = 0.7;
+/** Ein Druck auf Plus oder Minus. */
+const STEP = 1.6;
+
+type Anchor = { frac: number; x: number };
 
 type Zoom = {
   factor: number;
-  level: Level;
-  setLevel: (l: Level) => void;
+  maxFactor: number;
+  /** Neuer Zoom; `anchor`: Diese Stelle der Achse bleibt bei `x` Pixeln im Ausschnitt stehen. */
+  zoomTo: (factor: number, anchor?: Anchor) => void;
   register: (el: HTMLDivElement) => () => void;
   sync: (from: HTMLDivElement) => void;
   /** Wie viele Jahre zwischen zwei beschrifteten Marken liegen. */
@@ -37,8 +42,8 @@ type Zoom = {
 
 const ZoomContext = createContext<Zoom | null>(null);
 
-function placeAtToday(v: HTMLDivElement, today: number) {
-  const target = today * v.scrollWidth - TODAY_AT * v.clientWidth;
+function placeAt(v: HTMLDivElement, a: Anchor) {
+  const target = a.frac * v.scrollWidth - a.x;
   v.scrollLeft = Math.max(0, Math.min(target, v.scrollWidth - v.clientWidth));
 }
 
@@ -47,13 +52,19 @@ export function PlanZoomProvider({ years, today, children }: {
   /** Lage von „heute“ auf der Achse (0–1). */ today: number;
   children: ReactNode;
 }) {
-  const [level, setLevel] = useState<Level>(DEFAULT);
-  const factor = level ? Math.max(1, years / level) : 1;
+  const maxFactor = Math.max(1, years / MIN_YEARS);
+  const [factor, setFactor] = useState(() => Math.min(maxFactor, Math.max(1, years / START_YEARS)));
   const viewports = useRef(new Set<HTMLDivElement>());
   const syncing = useRef(false);
-
+  const pending = useRef<Anchor | null>(null);
   const todayRef = useRef(today);
   todayRef.current = today;
+
+  const each = (fn: (v: HTMLDivElement) => void) => {
+    syncing.current = true;
+    viewports.current.forEach(fn);
+    requestAnimationFrame(() => { syncing.current = false; });
+  };
 
   const register = useCallback((el: HTMLDivElement) => {
     // Ein später erscheinender Ausschnitt (Aufklappen, Filter) übernimmt die Lage der anderen;
@@ -64,33 +75,38 @@ export function PlanZoomProvider({ years, today, children }: {
       el.scrollLeft = (other.scrollLeft / Math.max(1, other.scrollWidth - other.clientWidth))
         * (el.scrollWidth - el.clientWidth);
     } else {
-      placeAtToday(el, todayRef.current);
+      placeAt(el, { frac: todayRef.current, x: TODAY_AT * el.clientWidth });
     }
     return () => { viewports.current.delete(el); };
   }, []);
 
   const sync = useCallback((from: HTMLDivElement) => {
     if (syncing.current) return;
-    syncing.current = true;
     const ratio = from.scrollLeft / Math.max(1, from.scrollWidth - from.clientWidth);
-    for (const v of viewports.current) {
-      if (v === from) continue;
-      v.scrollLeft = ratio * (v.scrollWidth - v.clientWidth);
-    }
-    requestAnimationFrame(() => { syncing.current = false; });
+    each((v) => { if (v !== from) v.scrollLeft = ratio * (v.scrollWidth - v.clientWidth); });
   }, []);
 
-  // Nach jedem Zoom: „heute“ ins rechte Drittel, in allen Ausschnitten gleich.
+  const zoomTo = useCallback((next: number, anchor?: Anchor) => {
+    const clamped = Math.min(maxFactor, Math.max(1, next));
+    const first = [...viewports.current][0];
+    // Ohne Angabe bleibt die Mitte des Ausschnitts stehen.
+    pending.current = anchor ?? (first
+      ? { frac: (first.scrollLeft + first.clientWidth / 2) / first.scrollWidth, x: first.clientWidth / 2 }
+      : null);
+    setFactor(clamped);
+  }, [maxFactor]);
+
+  // Nach dem Zeichnen mit der neuen Breite: den festgehaltenen Punkt wieder unter Finger/Zeiger.
   useLayoutEffect(() => {
-    syncing.current = true;
-    for (const v of viewports.current) placeAtToday(v, today);
-    requestAnimationFrame(() => { syncing.current = false; });
-  }, [factor, today]);
+    const a = pending.current;
+    pending.current = null;
+    if (a) each((v) => placeAt(v, a));
+  }, [factor]);
 
   const visibleYears = years / factor;
   const labelEvery = visibleYears <= 8 ? 1 : visibleYears <= 16 ? 2 : 5;
-  const value = useMemo(() => ({ factor, level, setLevel, register, sync, labelEvery }),
-    [factor, level, register, sync, labelEvery]);
+  const value = useMemo(() => ({ factor, maxFactor, zoomTo, register, sync, labelEvery }),
+    [factor, maxFactor, zoomTo, register, sync, labelEvery]);
   return <ZoomContext.Provider value={value}>{children}</ZoomContext.Provider>;
 }
 
@@ -100,16 +116,58 @@ function useZoom(): Zoom {
   return z;
 }
 
-/** Ein Ausschnitt der Achse: so breit wie die Spalte, innen `factor`-mal breiter. */
+/** Ein Ausschnitt der Achse: so breit wie die Spalte, innen `factor`-mal breiter.
+ *  Zwei Finger zoomen, die Trackpad-Geste (Strg + Rad) auch; ein Finger schiebt. */
 export function ZoomLane({ children, className }: { children: ReactNode; className?: string }) {
-  const { factor, register, sync } = useZoom();
+  const { factor, register, sync, zoomTo } = useZoom();
   const ref = useRef<HTMLDivElement>(null);
+  const live = useRef({ factor, zoomTo });
+  live.current = { factor, zoomTo };
+
   // Layout-Effekt: Die Lage steht, bevor der Ausschnitt zum ersten Mal gezeichnet wird.
   useLayoutEffect(() => (ref.current ? register(ref.current) : undefined), [register]);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const anchorAt = (clientX: number): Anchor => {
+      const x = clientX - el.getBoundingClientRect().left;
+      return { frac: (el.scrollLeft + x) / el.scrollWidth, x };
+    };
+    // Nicht passiv: Nur so lässt sich das Zoomen der ganzen Seite verhindern.
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      live.current.zoomTo(live.current.factor * Math.exp(-e.deltaY * 0.01), anchorAt(e.clientX));
+    };
+    let pinch: { dist: number; factor: number } | null = null;
+    const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) pinch = { dist: dist(e.touches), factor: live.current.factor };
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (!pinch || e.touches.length !== 2) return;
+      e.preventDefault();
+      const mid = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      live.current.zoomTo(pinch.factor * dist(e.touches) / pinch.dist, anchorAt(mid));
+    };
+    const onTouchEnd = (e: TouchEvent) => { if (e.touches.length < 2) pinch = null; };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    el.addEventListener("touchend", onTouchEnd);
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+      el.removeEventListener("touchend", onTouchEnd);
+    };
+  }, []);
+
   return (
     <div ref={ref} onScroll={(e) => sync(e.currentTarget)}
-      className={cn("h-full overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-        className)}>
+      className={cn("h-full touch-pan-x touch-pan-y overflow-x-auto overscroll-x-contain [scrollbar-width:none]",
+        "[&::-webkit-scrollbar]:hidden", className)}>
       <div className="relative h-full" style={{ width: `${factor * 100}%` }}>{children}</div>
     </div>
   );
@@ -121,18 +179,21 @@ export function useZoomTicks<T extends { label: string }>(ticks: readonly T[]): 
   return ticks.filter((t) => Number(t.label) % labelEvery === 0);
 }
 
-/** Der Umschalter: ganze Achse, 15 Jahre, 6 Jahre. */
-export function ZoomControl({ years, className }: { years: number; className?: string }) {
-  const { level, setLevel } = useZoom();
-  const options = LEVELS.map((l) => ({
-    value: String(l ?? "alle"),
-    label: l ? `${l} Jahre` : `${years} Jahre`,
-  }));
+/** Plus und Minus für die Zeitachse — am Schreibtisch; auf dem Telefon zoomen zwei Finger. */
+export function ZoomButtons({ className }: { className?: string }) {
+  const { factor, maxFactor, zoomTo } = useZoom();
+  const btn = "flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors "
+    + "hover:bg-muted hover:text-foreground disabled:opacity-35 disabled:hover:bg-transparent";
   return (
-    <div className={cn("flex flex-wrap items-center gap-2", className)}>
-      <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">Zeitraum</span>
-      <Segmented value={String(level ?? "alle")} options={options}
-        onChange={(v) => setLevel(v === "alle" ? null : (Number(v) as Level))} />
+    <div className={cn("items-center gap-0.5", className)}>
+      <button type="button" className={btn} aria-label="Zeitachse herauszoomen"
+        disabled={factor <= 1.001} onClick={() => zoomTo(factor / STEP)}>
+        <Minus className="h-3.5 w-3.5" aria-hidden />
+      </button>
+      <button type="button" className={btn} aria-label="Zeitachse heranzoomen"
+        disabled={factor >= maxFactor - 0.001} onClick={() => zoomTo(factor * STEP)}>
+        <Plus className="h-3.5 w-3.5" aria-hidden />
+      </button>
     </div>
   );
 }

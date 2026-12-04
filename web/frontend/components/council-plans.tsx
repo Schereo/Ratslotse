@@ -6,8 +6,9 @@
 // DIE ERZÄHLUNG: Ein Plan ist eine Strecke in der Zeit. Jede Zeile trägt
 // deshalb ihr Zeitband auf EINER gemeinsamen Achse — vom Beginn des Bestands
 // (2006) bis zehn Jahre nach vorn, der Strich für heute läuft quer durch alle.
-// Über 30 Jahre sind zu breit für einen Blick: Die Achse zoomt, alle Zeilen
-// scrollen gemeinsam seitwärts (components/plans/plan-zoom.tsx).
+// Über 30 Jahre sind zu breit für einen Blick: Die Achse zoomt stufenlos (zwei
+// Finger, am Schreibtisch Plus und Minus), alle Zeilen scrollen gemeinsam
+// seitwärts (components/plans/plan-zoom.tsx).
 // Man sieht ohne ein Wort der Wertung, wie lange ein Plan gilt, wie oft im
 // Rat berichtet wurde und wo es still geworden ist: Die Lücke ist ein leeres
 // Stück Band, kein Warnzeichen.
@@ -26,7 +27,7 @@
 // Ein Tipp auf eine Zeile klappt auf, worum es im Plan geht — Zweck, zwei
 // Kernpunkte, der letzte Bericht —, der Titel führt zum Plan.
 
-import { PlanZoomProvider, ZoomControl, ZoomLane, useZoomTicks } from "@/components/plans/plan-zoom";
+import { PlanZoomProvider, ZoomButtons, ZoomLane, useZoomTicks } from "@/components/plans/plan-zoom";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, ChevronRight, CircleDashed, Info, MessageCircleQuestion } from "lucide-react";
@@ -311,6 +312,12 @@ function PlanRow({ plan, axis, showField, index, stagger, extra }: {
   // Aufklappen lohnt, wo es etwas zu zeigen gibt; sonst führt die ganze Zeile zum Plan, wie bisher.
   const expandable = !!plan.brief || !!plan.latest_report;
   const goto = (e: React.MouseEvent) => openPlan(e, e.currentTarget.closest("li")?.querySelector<HTMLElement>("[data-band-shape]") ?? null);
+  // Das Band liegt über der Tippfläche der Zeile — sonst erreichen Wischen und Zoomen den
+  // Ausschnitt nie. Ein Tipp aufs Band tut dasselbe wie einer auf die Zeile.
+  const tapRow = (e: React.MouseEvent<HTMLElement>) => {
+    const li = e.currentTarget.closest("li");
+    (li?.querySelector<HTMLElement>(":scope > button") ?? li?.querySelector<HTMLElement>("h4 a"))?.click();
+  };
   const Chevron = expandable ? ChevronDown : ChevronRight;
   const chevron = cn("mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform ease-out-strong",
     expandable ? cn("duration-weg", open && "rotate-180") : "duration-fluss group-hover:translate-x-0.5");
@@ -332,7 +339,7 @@ function PlanRow({ plan, axis, showField, index, stagger, extra }: {
             {[showField ? plan.kicker : plan.timing, extra, plan.measure_count ? `${plan.measure_count} Maßnahmen` : null].filter(Boolean).join(" · ")}
           </Kicker>
         </div>
-        <div className={cn(LANE_CELL, "@2xl:row-span-2 @5xl:row-span-1")}>
+        <div className={cn(LANE_CELL, "relative z-[1] cursor-pointer @2xl:row-span-2 @5xl:row-span-1")} onClick={tapRow}>
           <ZoomLane className="h-7 @2xl:h-full @2xl:min-h-11">
             <TimeBand lane={plan.lane} ticks={ticks} today={axis.today} fade={axis.fade} className="h-full" />
           </ZoomLane>
@@ -386,6 +393,8 @@ function GroupCard({ group, axis, splitByField, showField, stagger, hint, remain
         <div className="flex items-baseline gap-2.5 px-4 pb-1 pt-3.5 @2xl:pb-3">
           <h3 id={`plans-${group.key}-title`} className="font-display text-[17px] font-bold leading-tight text-foreground">{group.label}</h3>
           <span className="font-mono text-meta text-muted-foreground">{group.plans.length}</span>
+          {/* Am Schreibtisch Plus und Minus; auf dem Telefon zoomen zwei Finger auf der Achse. */}
+          <ZoomButtons className="ml-auto hidden self-center desk:flex" />
         </div>
         <div className={cn(LANE_CELL, "@container/axis")}>
           <ZoomLane><ZoomedAxis axis={axis} /></ZoomLane>
@@ -487,7 +496,6 @@ export function PlansView() {
       <div className="space-y-1.5">
         <FieldChips data={data} field={field} setField={(f) => change(() => setField(f))} />
         <ViewChips views={data.views} view={view} setView={(v) => change(() => setView(v))} />
-        <ZoomControl years={years} className="pt-1" />
         <div className="pt-1"><Legend /></div>
       </div>
       <div ref={root} className="space-y-5">
