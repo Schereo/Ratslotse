@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  abschnitteAusBausteinen, abstandText, ergebnisOutcome, haltungTon, mitBeleg, sichtbareBausteine, urteil,
-  zahlenSpalten, zahlTeile,
+  abschnitteAusBausteinen, abstandText, ergebnisOutcome, fensterLage, haltungTon, kalenderblatt, mitBeleg,
+  seitText, sichtbareBausteine, urteil, zahlenSpalten, zahlTeile, zeitachse,
 } from "./bausteine";
 
 describe("sichtbareBausteine", () => {
@@ -80,5 +80,33 @@ describe("zahlenSpalten", () => {
   it("marks columns that mostly hold numbers", () => {
     expect(zahlenSpalten(3, [["2025", "57,3 Mio. €", "Plan"], ["2026", "61,0 Mio. €", "Ist"]]))
       .toEqual([true, true, false]);
+  });
+});
+
+describe("timeline dates", () => {
+  const heute = new Date(2026, 11, 4);
+  it("says how long ago the last station was", () => {
+    expect(["04.12.2026", "03.12.2026", "20.11.2026", "01.06.2026", "15.12.2025", "15.04.2024", "05.12.2026", "Sommer"]
+      .map((d) => seitText(d, heute)))
+      .toEqual(["heute", "gestern", "vor 2 Wochen", "vor 6 Monaten", "vor einem Jahr", "vor 3 Jahren", "", ""]);
+  });
+  it("gives each station its year and the distance to the next", () => {
+    expect(zeitachse(["27.02.2023", "15.04.2024", "28.10.2024", "13.11.2024"])).toEqual([
+      { kurz: "27.02.", jahr: 2023, neuesJahr: true, abstand: 2 },
+      { kurz: "15.04.", jahr: 2024, neuesJahr: true, abstand: 1 },
+      { kurz: "28.10.", jahr: 2024, neuesJahr: false, abstand: 0 },
+      { kurz: "13.11.", jahr: 2024, neuesJahr: false, abstand: 0 },
+    ]);
+    // One station without a full date: no time axis, the timeline is drawn plainly.
+    expect(zeitachse(["27.02.2023", "2024"])).toBeNull();
+  });
+  it("places today inside a participation window", () => {
+    expect(fensterLage("2026-11-24", "2026-12-14", heute)).toBe(0.5);
+    expect(fensterLage("2026-12-05", "2026-12-14", heute)).toBeNull();
+    expect(fensterLage("2026-11-01", "2026-12-03", heute)).toBeNull();
+  });
+  it("turns a date into a calendar leaf", () => {
+    expect(kalenderblatt("21.12.2026")).toEqual({ tag: 21, monat: "Dez", jahr: 2026 });
+    expect(kalenderblatt("2028/2029")).toBeNull();
   });
 });

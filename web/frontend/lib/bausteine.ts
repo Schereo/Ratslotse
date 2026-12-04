@@ -256,3 +256,71 @@ export function zahlenSpalten(spalten: number, reihen: unknown[][]): boolean[] {
     return zellen.length > 0 && zellen.filter((z) => ZAHL_ZELLE.test(z)).length / zellen.length >= 0.6;
   });
 }
+
+/**
+ * How long ago a date was: „heute“, „gestern“, „vor 5 Tagen“, „vor 3 Wochen“,
+ * „vor 7 Monaten“, „vor 2 Jahren“ — empty for the future or no date. Says how
+ * fresh the last station of a timeline is.
+ */
+export function seitText(wert: unknown, heute: Date = new Date()): string {
+  const d = tag(wert);
+  if (!d) return "";
+  const h = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate());
+  const tage = Math.round((h.getTime() - d.getTime()) / 86_400_000);
+  if (tage < 0) return "";
+  if (tage === 0) return "heute";
+  if (tage === 1) return "gestern";
+  if (tage < 14) return `vor ${tage} Tagen`;
+  if (tage < 60) return `vor ${Math.round(tage / 7)} Wochen`;
+  if (tage < 345) return `vor ${Math.round(tage / 30)} Monaten`;
+  const jahre = Math.round(tage / 365);
+  return jahre === 1 ? "vor einem Jahr" : `vor ${jahre} Jahren`;
+}
+
+const MONATE = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+
+/** A date as a calendar leaf: day, short month, year — `null` for anything that is no full date. */
+export function kalenderblatt(wert: unknown): { tag: number; monat: string; jahr: number } | null {
+  const d = tag(wert);
+  return d ? { tag: d.getDate(), monat: MONATE[d.getMonth()], jahr: d.getFullYear() } : null;
+}
+
+export type Zeitpunkt = {
+  /** „27.02.“ */
+  kurz: string;
+  jahr: number;
+  /** First station of its year — the year is set stronger there. */
+  neuesJahr: boolean;
+  /** Distance to the NEXT station in four steps: under 2 months, under 8, under 20, more. */
+  abstand: 0 | 1 | 2 | 3;
+};
+
+/**
+ * A timeline's dates for drawing: short date, year, and how far the next
+ * station is — the rail between two stations is longer when more time passed.
+ * `null` unless every station carries a full date (the model also writes
+ * „2025“ or „Sommer 2024“); then the timeline is drawn plainly.
+ */
+export function zeitachse(daten: unknown[]): Zeitpunkt[] | null {
+  const tage = daten.map(tag);
+  if (tage.length === 0 || tage.some((d) => d === null)) return null;
+  const ds = tage as Date[];
+  return ds.map((d, i) => {
+    const monate = i < ds.length - 1 ? Math.abs(ds[i + 1].getTime() - d.getTime()) / (30.44 * 86_400_000) : 0;
+    return {
+      kurz: `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.`,
+      jahr: d.getFullYear(),
+      neuesJahr: i === 0 || ds[i - 1].getFullYear() !== d.getFullYear(),
+      abstand: monate < 2 ? 0 : monate < 8 ? 1 : monate < 20 ? 2 : 3,
+    };
+  });
+}
+
+/** Where today lies inside a window, 0–1 — `null` outside of it or without both dates. */
+export function fensterLage(von: unknown, bis: unknown, heute: Date = new Date()): number | null {
+  const a = tag(von), b = tag(bis);
+  if (!a || !b || b.getTime() <= a.getTime()) return null;
+  const h = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate()).getTime();
+  if (h < a.getTime() || h > b.getTime()) return null;
+  return (h - a.getTime()) / (b.getTime() - a.getTime());
+}
