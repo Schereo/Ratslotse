@@ -72,7 +72,7 @@ ROUTEN: frozenset[str] = frozenset({
     # „Suche", „Sitzungen", „Themen" und „Analyse" sind KEINE eigenen Seiten —
     # sie sind /council mit einem ?tab=, siehe COUNCIL_TABS.
     "/dashboard", "/fragen", "/karte", "/viertel",
-    "/topics", "/abos", "/bookmarks", "/quiz", "/quiz/stats",
+    "/topics", "/abos", "/bookmarks", "/notizen", "/quiz", "/quiz/stats",
     "/account", "/admin", "/tipp/admin",
     # Haushalt
     "/haushalt", "/haushalt/bereich", "/haushalt/einnahmen",
