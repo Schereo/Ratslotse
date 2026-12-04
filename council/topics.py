@@ -53,9 +53,9 @@ Für JEDEN Eintrag liefere:
   Dann nennt "summary" das Ergebnis ausdrücklich ("… wurde abgelehnt", "… wurde vertagt",
   "… in den Fachausschuss verwiesen", "kein Beschluss zu …") und beschreibt den Inhalt
   als Vorschlag — nie so, als sei er beschlossen.
-  Ist "Beschluss" leer und steht dort "Ergebnis laut Tagesordnung:", kennst du nur Titel und
-  Ergebnis: "summary" sagt dann, worum es ging und wie es ausging ("… zur Kenntnis genommen",
-  "… beschlossen"), ohne Einzelheiten zu erfinden.
+  Ist "Beschluss" leer und steht dort "Ergebnis laut Tagesordnung:", kennst du nur den Titel
+  und das Ergebnis. Dann sagt "summary", worum es ging und wie es ausging ("… zur Kenntnis
+  genommen", "… beschlossen"), ohne Einzelheiten zu erfinden.
 
 Antworte mit NUR JSON in dieser Form:
 {{"results": [{{"id": <id>, "field": "<schlüssel>", "tags": ["..."], "summary": "..."}}]}}
