@@ -862,6 +862,7 @@ private struct RatsSidebarNavigation: View {
     let model: AppModel
     let active: MainNavigationDestination
     let select: (MainNavigationDestination) -> Void
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -893,6 +894,9 @@ private struct RatsSidebarNavigation: View {
                 ForEach(MainNavigationDestination.tabletCouncilCases) { destination in
                     sidebarButton(destination)
                 }
+                // Not a destination: the budget opens on the web, like the
+                // row in the phone's "Mehr" sheet (`MoreHubView.haushaltURL`).
+                sidebarLink("Haushalt", .euro) { openURL(MoreHubView.haushaltURL) }
             }
             .padding(.horizontal, 10)
 
@@ -939,6 +943,35 @@ private struct RatsSidebarNavigation: View {
             .padding(.bottom, 12)
         }
         .background(RatsColor.card.ignoresSafeArea())
+    }
+
+    /// A sidebar row that leaves the app — same shape as a destination, with
+    /// the arrow that says so.
+    private func sidebarLink(_ label: String, _ glyph: RatsGlyph,
+                             action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 11) {
+                RatsGlyphView(glyph: glyph, color: RatsColor.secondary)
+                    .frame(width: 20, height: 20)
+                    .frame(width: 34, height: 34)
+                    .background(RatsColor.stage)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                Text(label)
+                    .font(RatsFont.body(13.5, weight: .medium))
+                    .foregroundStyle(RatsColor.bodyText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                RatsIcon(.arrowUpRight, size: 13)
+                    .foregroundStyle(RatsColor.muted)
+            }
+            .padding(.horizontal, 8)
+            .frame(minHeight: 45)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RatsNavigationButtonStyle())
+        .accessibilityLabel(label)
+        .accessibilityHint("Öffnet die Seite im Browser.")
     }
 
     private func sidebarButton(_ destination: MainNavigationDestination) -> some View {

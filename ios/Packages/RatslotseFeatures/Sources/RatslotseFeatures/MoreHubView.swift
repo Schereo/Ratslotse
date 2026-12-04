@@ -26,6 +26,9 @@ struct MoreHubView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.openURL) private var openURL
+    /// The budget section on the web — the one address the phone's "Mehr"
+    /// sheet and the iPad sidebar both open.
+    static let haushaltURL = URL(string: "https://ratslotse.de/haushalt")!
     @State private var showsFeedback = ProcessInfo.processInfo.environment["RATSLOTSE_DEBUG_FEEDBACK"] == "1"
 
     var body: some View {
@@ -128,6 +131,13 @@ struct MoreHubView: View {
                 },
             ] : []) + [
                 .link("Analyse", "Trends, Parteien, Personen, Finanzen und Ziele", .analysis, .analysis),
+                // The budget stays on the web (Tim, 04.12.2026: "einfach
+                // verlinken") — twenty pages of charts the app would only
+                // copy. Since 12/2026 it needs no account, so the browser
+                // opens it without asking anyone to sign in first.
+                .action("Haushalt", "Einnahmen, Ausgaben und Schulden der Stadt", .euro) {
+                    openURL(MoreHubView.haushaltURL)
+                },
             ] + (model.feature("ideen-anderswo") ? [
                 // Hinter der Analyse, wie im Web: Beide stellen dieselbe Frage
                 // aus verschiedenen Richtungen.
