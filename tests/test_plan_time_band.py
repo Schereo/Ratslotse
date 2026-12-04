@@ -75,9 +75,9 @@ def test_band_runs_from_start_to_end_of_term():
     lane = _lane("klimaschutzplan_2035")
     band = lane["band"]
     assert lane["style"] == "adopted"
-    assert 0.25 < band["x0"] < 0.27 and 0.94 < band["x1"] < 0.95   # 12/2022 bis Ende 2035 auf 2018–2036
+    assert 0.54 < band["x0"] < 0.55 and 0.96 < band["x1"] < 0.97   # 12/2022 bis Ende 2035 auf 2006–2036
     assert not band["open_end"] and not band["open_start"] and not band["beyond"]
-    assert 0.49 < lane["review"] < 0.51                             # Überprüfung 2027
+    assert 0.68 < lane["review"] < 0.70                             # Überprüfung Mitte 2027
     # Der Vorgänger (Aktionsplan Energie 2019/2020) läuft als Spur davor.
     assert lane["predecessor"]["x1"] < band["x0"]
 
@@ -100,8 +100,9 @@ def test_noted_and_preparing_have_their_own_look():
 
 
 def test_band_beyond_the_axis():
-    assert _lane("kita_ausbau")["band"]["open_start"] is True         # beschlossen 2008
-    assert _lane("kita_ausbau")["band"]["x0"] == 0
+    # Beschlossen 2008: Seit die Achse 2006 beginnt, liegt der Anfang auf ihr.
+    assert _lane("kita_ausbau")["band"]["open_start"] is False
+    assert 0.07 < _lane("kita_ausbau")["band"]["x0"] < 0.08
     assert _lane("digitalisierungsstrategie")["band"]["beyond"] is True  # Vision bis 2045
 
 
@@ -122,13 +123,14 @@ def test_preparation_marks_only_on_the_runway():
     assert 0 < strip["today"] < 1 and strip["archive_from"] is None
 
 
-def test_before_2018_the_data_is_missing_not_the_reports():
+def test_plan_inside_the_archive_has_no_missing_stretch():
+    # 2008 beschlossen: Seit dem Archiv-Nachlauf (Sitzungen ab 2006) fehlt davor nichts mehr.
     plan = P["kita_ausbau"]
     items = [_item(1, "2018-08-15", "report", "18/0526")]
     stations = plan_pages.timeline(items, plan)["stations"]
     strip = plan_pages.runway(plan, items, "running", TODAY, stations)
     assert strip["start"] == "2008-01-01"
-    assert 0.4 < strip["archive_from"] < 0.45      # 2018 auf der Achse 2008–2030
+    assert strip["archive_from"] is None
 
 
 # ── Lücken im Zeitstrahl ──────────────────────────────────────────────────
@@ -153,13 +155,13 @@ def test_no_gap_in_the_year_of_adoption():
     assert _log("waermeplan", items) == [("year", 2026, 2026, None)]
 
 
-def test_gaps_start_no_earlier_than_2018():
-    # 2009 beschlossen: Davor kennt das Ratsinformationssystem keine Sitzungen.
+def test_gaps_start_after_the_year_of_adoption():
+    # 2009 beschlossen: Die Lücke beginnt 2010 — der Bestand reicht seit 12/2026 bis 2006.
     items = [_item(1, "2019-11-13", "report", None, oral=True)]
     assert _log("sportentwicklungsplan_2009", items) == [
         ("gap", 2020, 2026, "kein Bericht im Rat gefunden"),
         ("year", 2019, 2019, None),
-        ("gap", 2018, 2018, "kein Bericht im Rat gefunden")]
+        ("gap", 2010, 2018, "kein Bericht im Rat gefunden")]
 
 
 def test_superseded_plan_counts_only_until_its_end():
@@ -188,9 +190,10 @@ class _EmptyStore:
 def test_overview_has_axis_and_fields_without_data():
     o = plan_pages.overview(_EmptyStore(), TODAY)
     axis = o["axis"]
-    assert axis["start"] == "2018-01-01" and axis["end"] == "2036-12-31"
-    assert 0.46 < axis["today"] < 0.47
-    assert [t["label"] for t in axis["ticks"]] == [str(j) for j in range(2018, 2037, 2)]
+    assert axis["start"] == "2006-01-01" and axis["end"] == "2036-12-31"
+    assert 0.67 < axis["today"] < 0.68                    # 09.11.2026 auf 2006–2036
+    # Jedes Jahr — welche eine Zahl tragen, entscheidet der Zoom im Browser.
+    assert [t["label"] for t in axis["ticks"]] == [str(j) for j in range(2006, 2037)]
     assert sum(f["count"] for f in o["fields"]) == o["count"]
     assert o["recent"] == [] and len(o["upcoming"]) == 4
     cards = [c for g in o["groups"] for c in g["plans"]]

@@ -171,14 +171,16 @@ export function TimeBand({ lane, ticks, today, fade, className }: {
 /** Die Jahre an den Bändern, jede Zahl mittig an ihrer Linie; auf schmalen
  *  Achsen nur jede zweite. `below`: Die Achse steht UNTER dem Band
  *  (Detailseite) — dann hängt „heute“ über den Jahren statt darunter. */
-export function TimeAxis({ ticks, today, below = false, className }: {
-  ticks: readonly { label: string; x: number }[]; today: number | null; below?: boolean; className?: string;
+export function TimeAxis({ ticks, today, below = false, every = false, className }: {
+  ticks: readonly { label: string; x: number }[]; today: number | null; below?: boolean;
+  /** Jede Marke zeigen — die Übersicht hat schon nach Zoom ausgedünnt (plan-zoom.tsx). */
+  every?: boolean; className?: string;
 }) {
   return (
     <div aria-hidden className={cn("relative h-9 font-mono text-[10px] leading-none text-muted-foreground", className)}>
       {ticks.map((t, i) => (
         <span key={t.label}
-          className={cn("absolute", below ? "bottom-0.5" : "top-1", i % 2 === 1 && "hidden @md/axis:block",
+          className={cn("absolute", below ? "bottom-0.5" : "top-1", !every && i % 2 === 1 && "hidden @md/axis:block",
             // Auf der Detailseite endet die Achse am Kartenrand: Die äußeren Zahlen bleiben innen.
             below && t.x < 0.03 ? "" : below && t.x > 0.97 ? "-translate-x-full" : "-translate-x-1/2")}
           style={{ left: percent(t.x) }}>
