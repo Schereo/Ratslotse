@@ -139,6 +139,19 @@ The export is gone; these rules stay:
   Check with `curl` against `next start`, not `next dev` — dev streams
   differently.
 
+## Shared notes also run in the app
+
+`embed/notiz` bundles the shared notes (`components/notiz/shared-note.tsx`,
+`gemeinsam-teile.tsx`, `lib/shared-note-*.ts`, TipTap, Yjs) into one page for
+the iOS app (`ios/Resources/shared-note.html`, Tim's decision 04.12.2026).
+Three modules are swapped there (`embed/notiz/shims/`): `@/lib/api` and
+`@/lib/page-image` go through the app, which holds the token; `next/dynamic`
+has no Next around it.
+
+**Changing that code means rebuilding:** `npm run embed:notiz`, then commit
+the page and `embed/notiz/bundle.lock.json` along. `tests/test_embed_notiz.py`
+fails with that command otherwise — the app would ship the old notes.
+
 ## Check permissions, not roles
 
 `user.role === "admin"` appeared in six places until 09/2026. An account now

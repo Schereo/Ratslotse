@@ -13,8 +13,17 @@ struct NoteCard: View {
     /// „Beschluss" oder „Punkt" — für die Sätze der Karte.
     var wofuer = "Beschluss"
 
-    @State private var keys: NoteKeysState?
-    @State private var fehler: String?
+    /// Gemeinsame Notizen zu diesem Ziel (Schalter `notizen-teilen`) — sie
+    /// öffnen sich als Blatt mit dem Code des Webs (`EmbeddedNotesView`).
+    @State private var gemeinsam: SharedOpen?
+    @State private var zaehler: (notes: Int, invitations: Int)?
+
+    private struct SharedOpen: Identifiable {
+        let dk: Data
+        let keyVersion: Int
+        let openNote: String?
+        var id: String { openNote ?? "overview" }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -29,35 +38,114 @@ struct NoteCard: View {
                     Text("MIT KONTO").font(RatsFont.mono(10)).foregroundStyle(RatsColor.muted)
                 }
             }
-            inhalt
+            if model.user == nil {
+                Text("Mit einem Konto kannst du dir zu diesem \(wofuer) etwas notieren — nur für dich lesbar.")
+                    .font(RatsFont.body(14)).foregroundStyle(RatsColor.secondary)
+            } else {
+                NotesLockGate(model: model, wofuer: wofuer) { dk, keyVersion in
+                    VStack(alignment: .leading, spacing: 10) {
+                        NoteEditor(model: model, dk: dk, keyVersion: keyVersion, targetKind: targetKind, targetKey: targetKey)
+                        if model.feature("notizen-teilen") {
+                            gemeinsamKnopf(dk: dk, keyVersion: keyVersion)
+                        }
+                    }
+                }
+            }
             Label {
                 Text("Wird auf deinem Gerät verschlüsselt, bevor sie gespeichert wird. Ratslotse sieht nur den verschlüsselten Text.")
             } icon: { RatsIcon(.lock, size: 12) }
                 .font(RatsFont.body(12)).foregroundStyle(RatsColor.muted)
         }
         .ratsCard()
-        .task(id: model.user?.id) { await laden() }
+        .sheet(item: $gemeinsam) { offen in
+            SharedNotesSheet(model: model, dk: offen.dk, keyVersion: offen.keyVersion,
+                             targetKind: targetKind, targetKey: targetKey, openNote: offen.openNote) { n, i in
+                zaehler = (n, i)
+            }
+            .ratsLargeSheet()
+        }
     }
 
-    @ViewBuilder private var inhalt: some View {
-        if model.user == nil {
-            Text("Mit einem Konto kannst du dir zu diesem \(wofuer) etwas notieren — nur für dich lesbar.")
-                .font(RatsFont.body(14)).foregroundStyle(RatsColor.secondary)
-        } else if let fehler {
-            Text(fehler).font(RatsFont.body(14)).foregroundStyle(RatsColor.secondary)
-        } else if let keys {
-            if let k = keys.keys, keys.configured {
-                if let dk = model.notesKey {
-                    NoteEditor(model: model, dk: dk, keyVersion: k.keyVersion, targetKind: targetKind, targetKey: targetKey)
+    /// The way to the shared notes, with what waits there. After joining
+    /// through an invite, the note opens by itself (`pendingSharedNote`).
+    private func gemeinsamKnopf(dk: Data, keyVersion: Int) -> some View {
+        Button {
+            gemeinsam = SharedOpen(dk: dk, keyVersion: keyVersion, openNote: nil)
+        } label: {
+            HStack(spacing: 10) {
+                RatsIcon(.users, size: 16).foregroundStyle(RatsColor.primary)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Gemeinsame Notizen")
+                        .font(RatsFont.body(14, weight: .semibold)).foregroundStyle(RatsColor.text)
+                    Text(zaehlerText)
+                        .font(RatsFont.body(12)).foregroundStyle(RatsColor.secondary)
+                }
+                Spacer(minLength: 8)
+                RatsIcon(.chevronRight, size: 14).foregroundStyle(RatsColor.muted)
+            }
+            .padding(12)
+            .background(RatsColor.stage, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RatsPlainButtonStyle())
+        .task(id: targetKey) { await zaehlen() }
+        .onAppear { einladungOeffnen(dk: dk, keyVersion: keyVersion) }
+        .onChange(of: model.pendingSharedNote) { _, _ in einladungOeffnen(dk: dk, keyVersion: keyVersion) }
+    }
+
+    private var zaehlerText: String {
+        guard let zaehler else { return "Zu mehreren schreiben, live und verschlüsselt" }
+        var teile: [String] = []
+        if zaehler.notes > 0 { teile.append(zaehler.notes == 1 ? "1 Notiz" : "\(zaehler.notes) Notizen") }
+        if zaehler.invitations > 0 { teile.append(zaehler.invitations == 1 ? "1 Einladung" : "\(zaehler.invitations) Einladungen") }
+        return teile.isEmpty ? "Zu mehreren schreiben, live und verschlüsselt" : teile.joined(separator: " · ")
+    }
+
+    private func zaehlen() async {
+        let r: SharedNotesSummary? = try? await model.api.get(
+            "/api/shared-notes", query: [URLQueryItem(name: "target_kind", value: targetKind),
+                                         URLQueryItem(name: "target_key", value: targetKey)])
+        if let r { zaehler = (r.notes.count, r.invitations.filter { !$0.alreadyMember }.count) }
+    }
+
+    private func einladungOeffnen(dk: Data, keyVersion: Int) {
+        guard let p = model.pendingSharedNote, p.targetKind == targetKind, p.targetKey == targetKey else { return }
+        model.pendingSharedNote = nil
+        gemeinsam = SharedOpen(dk: dk, keyVersion: keyVersion, openNote: p.noteID)
+    }
+}
+
+/// Die vier Zustände der Notizen vor dem Inhalt: ohne Konto (das prüft der
+/// Aufrufer), einrichten, gesperrt, offen — und erst offen kommt `content`
+/// mit dem Datenschlüssel. „Meine Notiz" und die Einladung zu einer
+/// gemeinsamen Notiz (`NoteInviteSheet`) teilen sich das.
+struct NotesLockGate<Content: View>: View {
+    let model: AppModel
+    var wofuer = "Beschluss"
+    @ViewBuilder let content: (Data, Int) -> Content
+
+    @State private var keys: NoteKeysState?
+    @State private var fehler: String?
+
+    var body: some View {
+        Group {
+            if let fehler {
+                Text(fehler).font(RatsFont.body(14)).foregroundStyle(RatsColor.secondary)
+            } else if let keys {
+                if let k = keys.keys, keys.configured {
+                    if let dk = model.notesKey {
+                        content(dk, k.keyVersion)
+                    } else {
+                        NoteUnlock(model: model, keys: k, passkeys: keys.passkeys ?? []) { neu in self.keys = neu }
+                    }
                 } else {
-                    NoteUnlock(model: model, keys: k, passkeys: keys.passkeys ?? []) { neu in self.keys = neu }
+                    NoteSetup(model: model, wofuer: wofuer) { neu in self.keys = neu }
                 }
             } else {
-                NoteSetup(model: model, wofuer: wofuer) { neu in self.keys = neu }
+                ProgressView()
             }
-        } else {
-            ProgressView()
         }
+        .task(id: model.user?.id) { await laden() }
     }
 
     private func laden() async {

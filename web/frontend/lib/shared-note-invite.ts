@@ -20,7 +20,7 @@
 import type * as Y from "yjs";
 import { api } from "@/lib/api";
 import {
-  grantFor, newIdentity, openGrant, openIdentity, wrapForMe, type Identity, type NoteKey,
+  grantFor, inviteVerifier, newIdentity, openGrant, openIdentity, openInvite, wrapForMe, type Identity, type NoteKey,
 } from "@/lib/shared-note-crypto";
 import { toB64 } from "@/lib/notiz-krypto";
 import type { ApiAntwort } from "@/lib/vertrag";
@@ -60,6 +60,23 @@ export async function joinInvitation(inv: Invitation, dk: CryptoKey, keyVersion:
   const w = await wrapForMe(dk, nk);
   return api.post<Note>(`/note-invites/address/${encodeURIComponent(inv.id)}/join`,
     { key_iv: w.iv, key_ct: w.ct, key_version: keyVersion });
+}
+
+type LinkInfo = Pick<ApiAntwort<"/note-invites/{invite_id}">, "invite_id" | "iv" | "ciphertext">;
+
+/** Join through an invite LINK: open the note key with the secret from the
+ *  link's fragment, wrap it with the own data key, prove the secret. `false`:
+ *  the secret does not fit (cut-off link, or one for another invite).
+ *  Shared by the web page (`app/notiz-einladung`) and the app's embedded
+ *  editor (`embed/notiz`). */
+export async function joinByLink(info: LinkInfo, secret: string, dk: CryptoKey, keyVersion: number): Promise<boolean> {
+  const nk = await openInvite(secret, { iv: info.iv, ct: info.ciphertext });
+  const verifier = await inviteVerifier(secret);
+  if (!nk || !verifier) return false;
+  const w = await wrapForMe(dk, nk);
+  await api.post(`/note-invites/${encodeURIComponent(info.invite_id)}/accept`,
+    { key_iv: w.iv, key_ct: w.ct, key_version: keyVersion, verifier });
+  return true;
 }
 
 /** Where the tokens live inside the shared document. */

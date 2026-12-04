@@ -224,7 +224,9 @@ public struct ExplainScreen: Sendable, Equatable {
         switch route {
         // Dieselbe Sperre wie im Web (`kern/knowledge.OHNE_ERKLAERUNG`):
         // Dort stehen eigene Kontodaten, die nicht in einen Prompt gehören.
-        case .tab(.account), .admin, .web:
+        // Eine Einladung trägt im Anker das Geheimnis zur Notiz — nie in
+        // einen Prompt.
+        case .tab(.account), .admin, .web, .noteInvite:
             return nil
         default:
             break
