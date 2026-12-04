@@ -343,7 +343,19 @@ public enum LottiPlacement {
     /// Adressen nicht).
     public static func pageInset(for route: AppRoute, enabled: Bool,
                                  keyboardVisible: Bool) -> Double {
-        enabled && !keyboardVisible && ExplainScreen.from(route) != nil ? pageInset : 0
+        enabled && !keyboardVisible && showsButton(on: ExplainScreen.from(route)) ? pageInset : 0
+    }
+
+    /// Derselbe Rand für die Seite eines Tabs (über der Tab-Leiste).
+    ///
+    /// **Wo kein Knopf steht, bleibt auch kein Platz für ihn.** Nach dem
+    /// Ausblenden in „Frag den Rat“ blieb der Rand zuerst stehen: 58 pt
+    /// zwischen Eingabefeld und Tab-Leiste, durch die das Gespräch schien
+    /// (Tims Befund 04.12.2026). Knopf und Rand fragen deshalb dieselbe
+    /// Regel — `showsButton`.
+    public static func tabInset(for screen: ExplainScreen?, enabled: Bool,
+                                keyboardVisible: Bool) -> Double {
+        enabled && !keyboardVisible && showsButton(on: screen) ? pageInset : 0
     }
 }
 

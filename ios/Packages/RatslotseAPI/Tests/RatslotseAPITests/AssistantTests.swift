@@ -242,6 +242,19 @@ func keinKnopfInFragDenRat() {
     #expect(!LottiPlacement.showsButton(on: nil))
 }
 
+@Test("Wo kein Knopf steht, bleibt unten auch kein Platz für ihn frei")
+func ohneKnopfKeinRand() {
+    let fragen = ExplainScreen.from(.tab(.questions))
+    let start = ExplainScreen.from(.tab(.today))
+    // Frag den Rat: Das Eingabefeld sitzt direkt über der Tab-Leiste.
+    #expect(LottiPlacement.tabInset(for: fragen, enabled: true, keyboardVisible: false) == 0)
+    #expect(LottiPlacement.pageInset(for: .question(prefill: nil, share: nil), enabled: true, keyboardVisible: false) == 0)
+    // Start: Der letzte Eintrag darf nicht unter dem Knopf liegen.
+    #expect(LottiPlacement.tabInset(for: start, enabled: true, keyboardVisible: false) == LottiPlacement.pageInset)
+    #expect(LottiPlacement.tabInset(for: start, enabled: false, keyboardVisible: false) == 0)
+    #expect(LottiPlacement.tabInset(for: start, enabled: true, keyboardVisible: true) == 0)
+}
+
 @Test("Jede erklärbare Seite hält unten Platz für den Knopf frei", arguments: [
     AppRoute.decision(id: 1), .sessions(ksinr: 7, tops: []), .person(slug: "anna-muster"),
     .topic(slug: "radverkehr"), .place(id: "stadtteil:eversten"), .movement(id: 5), .ideas,

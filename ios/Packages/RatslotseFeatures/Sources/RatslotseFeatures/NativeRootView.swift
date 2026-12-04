@@ -453,11 +453,9 @@ private struct MainTabsView: View {
     /// unter ihm, egal wie weit man scrollte — derselbe Befund wie bei der
     /// Tab-Leiste selbst (Tim, 09.09.2026), nur eine Ebene höher.
     private var lottiClearance: CGFloat {
-        zeigtLotti && !keyboardVisible ? LottiPlacement.pageInset : 0
-    }
-
-    private var zeigtLotti: Bool {
-        model.feature("lotti-assistentin") && model.currentExplainScreen != nil
+        LottiPlacement.tabInset(for: model.currentExplainScreen,
+                                enabled: model.feature("lotti-assistentin"),
+                                keyboardVisible: keyboardVisible)
     }
 
     /// Der Rand, den jede Seite unten freihält.
