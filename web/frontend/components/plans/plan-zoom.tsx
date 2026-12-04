@@ -6,7 +6,7 @@
 // 30 Jahre auf der Breite einer halben Karte. Ein Programm, das zwei Jahre
 // läuft, wäre dort ein Strich von ein paar Pixeln (Tim, 04.12.2026). Deshalb
 // zoomt die Achse stufenlos: auf dem Telefon mit zwei Fingern, am Schreibtisch
-// mit Plus und Minus (und der Trackpad-Geste). Feste Zeiträume zum Auswählen
+// mit den Lupen auf der Achse (und der Trackpad-Geste). Feste Zeiträume zum Auswählen
 // gibt es nicht — „31, 15, 6 Jahre“ wirkte beliebig (Tim, 04.12.2026).
 //
 // Jede Zeile trägt ihr Band in einem Ausschnitt, der so viel breiter ist wie
@@ -16,7 +16,7 @@
 
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState,
   type ReactNode } from "react";
-import { Minus, Plus } from "lucide-react";
+import { ZoomIn, ZoomOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Beim Öffnen sichtbare Jahre, und der engste Ausschnitt. */
@@ -179,21 +179,28 @@ export function useZoomTicks<T extends { label: string }>(ticks: readonly T[]): 
   return ticks.filter((t) => Number(t.label) % labelEvery === 0);
 }
 
-/** Plus und Minus für die Zeitachse — am Schreibtisch; auf dem Telefon zoomen zwei Finger. */
+/** Die Lupen für die Zeitachse — am Schreibtisch; auf dem Telefon zoomen zwei Finger.
+ *  Sie sitzen auf der Achse selbst, wie die Zoomknöpfe einer Karte: Neben dem Titel
+ *  standen Plus und Minus im luftleeren Raum, und man sah nicht, was sie tun (Tim, 04.12.2026).
+ *  Die Jahreszahlen gleiten unter einem Verlauf darunter durch. */
 export function ZoomButtons({ className }: { className?: string }) {
   const { factor, maxFactor, zoomTo } = useZoom();
-  const btn = "flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors "
+  const btn = "flex h-7 w-8 items-center justify-center text-muted-foreground transition-colors "
     + "hover:bg-muted hover:text-foreground disabled:opacity-35 disabled:hover:bg-transparent";
   return (
-    <div className={cn("items-center gap-0.5", className)}>
-      <button type="button" className={btn} aria-label="Zeitachse herauszoomen"
-        disabled={factor <= 1.001} onClick={() => zoomTo(factor / STEP)}>
-        <Minus className="h-3.5 w-3.5" aria-hidden />
-      </button>
-      <button type="button" className={btn} aria-label="Zeitachse heranzoomen"
-        disabled={factor >= maxFactor - 0.001} onClick={() => zoomTo(factor * STEP)}>
-        <Plus className="h-3.5 w-3.5" aria-hidden />
-      </button>
+    <div className={cn("pointer-events-none items-center bg-gradient-to-l from-card from-60% to-transparent pl-8 pr-3",
+      className)}>
+      <div className="pointer-events-auto flex items-center overflow-hidden rounded-lg border border-border bg-card shadow-sm">
+        <button type="button" className={btn} aria-label="Zeitachse herauszoomen" title="Herauszoomen"
+          disabled={factor <= 1.001} onClick={() => zoomTo(factor / STEP)}>
+          <ZoomOut className="h-4 w-4" aria-hidden />
+        </button>
+        <span className="h-4 w-px bg-border" aria-hidden />
+        <button type="button" className={btn} aria-label="Zeitachse heranzoomen" title="Heranzoomen"
+          disabled={factor >= maxFactor - 0.001} onClick={() => zoomTo(factor * STEP)}>
+          <ZoomIn className="h-4 w-4" aria-hidden />
+        </button>
+      </div>
     </div>
   );
 }

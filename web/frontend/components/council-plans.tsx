@@ -393,11 +393,11 @@ function GroupCard({ group, axis, splitByField, showField, stagger, hint, remain
         <div className="flex items-baseline gap-2.5 px-4 pb-1 pt-3.5 @2xl:pb-3">
           <h3 id={`plans-${group.key}-title`} className="font-display text-[17px] font-bold leading-tight text-foreground">{group.label}</h3>
           <span className="font-mono text-meta text-muted-foreground">{group.plans.length}</span>
-          {/* Am Schreibtisch Plus und Minus; auf dem Telefon zoomen zwei Finger auf der Achse. */}
-          <ZoomButtons className="ml-auto hidden self-center desk:flex" />
         </div>
-        <div className={cn(LANE_CELL, "@container/axis")}>
+        <div className={cn(LANE_CELL, "@container/axis relative")}>
           <ZoomLane><ZoomedAxis axis={axis} /></ZoomLane>
+          {/* Am Schreibtisch die Lupen auf der Achse; auf dem Telefon zoomen zwei Finger. */}
+          <ZoomButtons className="absolute inset-y-0 right-0 hidden desk:flex" />
         </div>
       </div>
       {hint && (
