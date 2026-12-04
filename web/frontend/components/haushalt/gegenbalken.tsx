@@ -15,6 +15,7 @@ import { X } from "lucide-react";
 import { Gleichhoch } from "@/components/gleichhoch";
 import { SegmentText } from "@/components/grafik/gegenbalken";
 import { bereichKanon } from "@/lib/haushalt-bereiche";
+import { mitVorzeichen } from "@/components/grafik/format";
 import { HaushaltZeile, bereichSlug, deMio, mio } from "@/lib/haushalt";
 import { cn } from "@/lib/utils";
 
@@ -135,6 +136,9 @@ function aufbereiten(year: number, zeilen: HaushaltZeile[]) {
     year, parts,
     einSumme: mio(gesamt.revenues) ?? 0,
     ausSumme: mio(gesamt.expenses) ?? 0,
+    // Roh, für die Differenz zum Vergleichsjahr — einmal gerundet.
+    einRoh: gesamt.revenues ?? 0,
+    ausRoh: gesamt.expenses ?? 0,
     // Saldo aus den Rohwerten runden — 812,9 − 883,9 ergäbe −71,0, tatsächlich −71,1.
     balance: mio((gesamt.revenues ?? 0) - (gesamt.expenses ?? 0)) ?? 0,
     ein: sortiert("revenues"),
@@ -142,7 +146,39 @@ function aufbereiten(year: number, zeilen: HaushaltZeile[]) {
   };
 }
 
-export function Gegenbalken({ jahre, year, entwurf = false }: {
+const GLEITEN = "duration-300 ease-out motion-reduce:transition-none";
+
+/** Das Vergleichsjahr hinter einer Leiste: seine Länge als gestrichelter
+ *  Umriss (wo es länger war, ragt er über die Leiste hinaus) und ein Strich
+ *  an seinem Ende (wo es kürzer war, steht er IN der Leiste). Dank des
+ *  gemeinsamen Maßstabs ist der Abstand die Differenz. */
+function Schatten({ ende }: { ende: number }) {
+  return (
+    <>
+      <div aria-hidden style={{ width: `${ende}%` }}
+        className={cn("pointer-events-none absolute inset-y-0 left-0 rounded-md border border-dashed border-foreground/45 bg-foreground/[0.05] transition-[width]", GLEITEN)} />
+      <div aria-hidden style={{ left: `${ende}%` }}
+        className={cn("pointer-events-none absolute -inset-y-1 z-[3] w-0.5 -translate-x-1/2 rounded-full bg-foreground/75 transition-[left]", GLEITEN)} />
+    </>
+  );
+}
+
+/** „+45,3 Mio. € gegenüber 2025" rechts neben dem Leisten-Titel. Ohne
+ *  Vergleich steht dort ein unsichtbarer Platzhalter gleicher Breite — sonst
+ *  bräche der Titel auf dem Handy beim ersten Vergleich in zwei Zeilen um,
+ *  und die Leiste spränge doch. */
+function VergleichsNotiz({ differenz, jahr }: { differenz: number | null; jahr: number }) {
+  return (
+    <span aria-hidden={differenz == null || undefined}
+      className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-[11.5px] font-normal text-muted-foreground",
+        differenz == null && "invisible")}>
+      <span className="inline-block h-2.5 w-3.5 rounded-[2px] border border-dashed border-foreground/50 bg-foreground/[0.05]" />
+      {mitVorzeichen(differenz ?? -888.8)}&#8239;Mio.&nbsp;€ gegenüber {jahr}
+    </span>
+  );
+}
+
+export function Gegenbalken({ jahre, year, vergleich = null, entwurf = false }: {
   /** ALLE Jahre der Seite, nicht nur das gezeigte: Sie geben den gemeinsamen
    *  Maßstab vor, und die Legenden halten die Höhe des höchsten Jahres — so
    *  stehen die Leisten beim Durchklicken an derselben Stelle und sind
@@ -150,6 +186,9 @@ export function Gegenbalken({ jahre, year, entwurf = false }: {
    *  vergleichen"). */
   jahre: { year: number; zeilen: HaushaltZeile[] }[];
   year: number;
+  /** Das Jahr, mit dem verglichen wird — es steht als Schatten hinter den
+   *  Leisten. Die Seite setzt es auf das zuvor gezeigte Jahr. */
+  vergleich?: number | null;
   /** Entwurf der Verwaltung: Wie das Minus gedeckt wird, steht erst mit dem
    *  Beschluss fest — die Schraffur bleibt, der Zusatz „aus der Rücklage"
    *  entfällt. */
@@ -174,6 +213,8 @@ export function Gegenbalken({ jahre, year, entwurf = false }: {
   const dieses = alle.find((j) => j.year === year);
   if (!dieses) return null;
   const { parts, einSumme, ausSumme, balance, ein, aus } = dieses;
+  const anderes = vergleich != null && vergleich !== year
+    ? alle.find((j) => j.year === vergleich) ?? null : null;
 
   // EIN Maßstab für alle Jahre: 100 % = die größte Summe, die irgendein Jahr
   // hat. Bis 12/2026 war es die größere Summe des gezeigten Jahres — jede
@@ -181,6 +222,7 @@ export function Gegenbalken({ jahre, year, entwurf = false }: {
   const skala = Math.max(...alle.map((j) => Math.max(j.einSumme, j.ausSumme)));
   const einEnde = (einSumme / skala) * 100;
   const ausEnde = (ausSumme / skala) * 100;
+  const differenz = (jetzt: number, vorher: number) => (anderes ? mio(jetzt - vorher) : null);
   // Der Überhang ist schmal, wenn das Label nicht hineinpasst — dann steht es
   // darunter, und die Achse braucht in JEDEM Jahr diese Höhe, sobald es in
   // einem so ist (sonst spränge die Ausgaben-Leiste).
@@ -269,13 +311,17 @@ export function Gegenbalken({ jahre, year, entwurf = false }: {
           heraus, das meiste Geld komme aus der Verwaltung selbst. Woher es
           wirklich stammt, beantwortet die Seite „Einnahmen der Stadt"
           und das Flussbild darunter. */}
-      <p className="mb-1.5 text-[12.5px] font-semibold">
-        Wo Einnahmen verbucht werden <span className="font-normal text-muted-foreground">— {deMio(einSumme)}&#8239;Mio.&nbsp;€</span>
+      <p className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[12.5px] font-semibold">
+        <span>Wo Einnahmen verbucht werden <span className="font-normal text-muted-foreground">— {deMio(einSumme)}&#8239;Mio.&nbsp;€</span></span>
+        <VergleichsNotiz differenz={differenz(dieses.einRoh, anderes?.einRoh ?? 0)} jahr={anderes?.year ?? year} />
       </p>
-      <div className={gleiten} style={{ width: `${einEnde}%` }}>
-        <Leiste page="ein" zeilen={ein} skala={einSumme} aktiv={aktiv}
-          onHover={(b) => setHover({ page: "ein", area: b })}
-          onPin={(b) => pinnen({ page: "ein", area: b })} />
+      <div className="relative">
+        {anderes && <Schatten ende={(anderes.einSumme / skala) * 100} />}
+        <div className={cn(gleiten, "relative")} style={{ width: `${einEnde}%` }}>
+          <Leiste page="ein" zeilen={ein} skala={einSumme} aktiv={aktiv}
+            onHover={(b) => setHover({ page: "ein", area: b })}
+            onPin={(b) => pinnen({ page: "ein", area: b })} />
+        </div>
       </div>
       <Gleichhoch aktiv={year} varianten={alle.map((j) => ({ key: j.year, inhalt: legendeEin(j.ein) }))} />
       {wahl?.page === "ein" && <Detail z={gewaehlte} gepinnt={!!gepinnt} onClose={() => { setGepinnt(null); setHover(null); }} onOpen={oeffnen} />}
@@ -326,13 +372,17 @@ export function Gegenbalken({ jahre, year, entwurf = false }: {
       </div>
 
       <div onMouseLeave={() => setHover(null)}>
-      <p className="mb-1.5 text-[12.5px] font-semibold">
-        Wo Ausgaben verbucht werden <span className="font-normal text-muted-foreground">— {deMio(ausSumme)}&#8239;Mio.&nbsp;€</span>
+      <p className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[12.5px] font-semibold">
+        <span>Wo Ausgaben verbucht werden <span className="font-normal text-muted-foreground">— {deMio(ausSumme)}&#8239;Mio.&nbsp;€</span></span>
+        <VergleichsNotiz differenz={differenz(dieses.ausRoh, anderes?.ausRoh ?? 0)} jahr={anderes?.year ?? year} />
       </p>
-      <div className={gleiten} style={{ width: `${ausEnde}%` }}>
-        <Leiste page="aus" zeilen={aus} skala={ausSumme} aktiv={aktiv}
-          onHover={(b) => setHover({ page: "aus", area: b })}
-          onPin={(b) => pinnen({ page: "aus", area: b })} />
+      <div className="relative">
+        {anderes && <Schatten ende={(anderes.ausSumme / skala) * 100} />}
+        <div className={cn(gleiten, "relative")} style={{ width: `${ausEnde}%` }}>
+          <Leiste page="aus" zeilen={aus} skala={ausSumme} aktiv={aktiv}
+            onHover={(b) => setHover({ page: "aus", area: b })}
+            onPin={(b) => pinnen({ page: "aus", area: b })} />
+        </div>
       </div>
       <Gleichhoch aktiv={year} varianten={alle.map((j) => ({ key: j.year, inhalt: legendeAus(j.aus) }))} />
       {wahl?.page === "aus" && <Detail z={gewaehlte} gepinnt={!!gepinnt} onClose={() => { setGepinnt(null); setHover(null); }} onOpen={oeffnen} />}
