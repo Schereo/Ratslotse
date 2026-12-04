@@ -189,3 +189,13 @@ def test_item_arguments_prompt_carries_outcome(monkeypatch):
                        outcome_note.note("rejected", "- einstimmig abgelehnt -"))
     assert "ERGEBNIS: ABGELEHNT" in fake.prompt
     assert "nichts als beschlossen" in fake.prompt
+
+
+def test_classifier_sees_the_agenda_result_when_there_is_no_decision_text():
+    """Aus der Tagesordnung abgeleitete Punkte haben keinen Beschlusstext; ohne Ergebnis
+    machte die Klassifikation aus „zur Kenntnis genommen“ „wurde beschlossen“."""
+    from council import topics
+
+    zeile = topics._render_items([{"id": 7, "title": "Erweiterung des Alten Gymnasiums", "official_text": None,
+                                   "outcome": "noted", "raw_result": "zur Kenntnis genommen", "committee": "Schulausschuss"}])
+    assert "Ergebnis laut Tagesordnung: zur Kenntnis genommen" in zeile
