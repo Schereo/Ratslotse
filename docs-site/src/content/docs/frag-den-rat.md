@@ -335,8 +335,14 @@ Ergebnis-Badges, die Positionen als Karten mit Parteipunkt und Haltung und
 die nächsten Schritte mit Kalenderblatt. Die Bewegung eines Bausteins
 beginnt erst, wenn er im Bild ist (`lib/use-im-bild.ts`). Sie bekommt die Daten als Stromrahmen `blocks` und, für einen wieder
 geöffneten Bericht, unter `sources.bausteine`. Belegnummern und Sprungmarken
-stammen weiter aus der Markdown-Fassung, die auch die iOS-App, die Mail und
-die Teilen-Seite zeigen. Ein neuer Baustein ist
+stammen weiter aus der Markdown-Fassung, die auch die Mail und die
+Teilen-Seite zeigen. Die iOS-App zeichnet die Bausteine genauso
+(`ios/Packages/RatslotseFeatures/Sources/RatslotseFeatures/ReportBlocksView.swift`,
+Lesen der Daten in
+`ios/Packages/RatslotseAPI/Sources/RatslotseAPI/ReportBlocks.swift`); die Regeln zum Lesen sind dort ein zweites
+Mal geschrieben und müssen mit `lib/bausteine.ts` gleich bleiben. Was der
+Server gerechnet hat (Verfahrensstand, Abstimmung, Lesehilfen der Tabelle),
+rechnet keine der beiden Oberflächen nach. Ein neuer Baustein ist
 ein Eintrag in `COMPONENTS`, und das Modell kann ihn sofort wählen. Die
 gewählte Form steht als Schritt in der Karte („Form des Berichts wählen“ →
 „Stand mit Vorgeschichte“). Kommt kein Bericht zustande, schreibt der alte

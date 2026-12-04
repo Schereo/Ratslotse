@@ -571,6 +571,15 @@ iOS-Schrift.
   - **Keine Grafik ohne ihre Beschriftung.** Jedes Band, jede Markierung
     nennt, was sie zeigt und was an ihren Enden steht — an der Grafik selbst,
     nicht nur im Satz daneben.
+  - **iOS** (`ReportBlocksView.swift`) zeichnet dieselben Bausteine mit den
+    Bausteinen der App (`OutcomeBadge`, `RatsCountingNumber`, `RatsMotion`).
+    Was sich mit der Breite ändert, hängt dort an der Größenklasse: Auf dem
+    iPhone steht das Datum über dem Text, die Positionen untereinander und
+    das Urteil über seinem Satz; auf dem iPad gibt es die Datumsspalte, zwei
+    Spalten Positionen und drei Kennzahlen in einer Reihe. Die Anträge einer
+    Abstimmung stehen auf beiden mit Badge und Zählung unter dem Titel, weil
+    nebeneinander beides umbrach. Eine Zeile mit Beschluss ist als Ganzes
+    das Ziel (44 pt) und trägt den Pfeil immer — einen Zeiger gibt es nicht.
   - Was die Unterlagen nicht hergeben, steht gestrichelt und kursiv (§ 4) mit
     gestricheltem Kreis. Ein Beleg als [id] steht im Satz, nie in einer
     eigenen Zeile. Zeilen mit Beschluss öffnen ihn: Fläche und Pfeil unter

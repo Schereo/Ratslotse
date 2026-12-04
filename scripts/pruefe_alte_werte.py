@@ -256,6 +256,17 @@ ERLAUBT_STELLE = {
     ("ProfileAndQuizViews.swift", "rat"): "`art` des Personen-Profils, im Backend deutsch",
     ("ProfileAndQuizViews.swift", "beratend"): "`art` des Personen-Profils, im Backend deutsch",
     ("RatslotseAppTests.swift", "thema"): "`qtype` der Beleg-Prüfung, im Backend deutsch",
+    # Der Bericht aus Bausteinen (council/report_plan.py, report_facts.py): Das
+    # Modell schreibt seine Felder deutsch (`titel`, `daten`, `haltung: dagegen`),
+    # der Server füllt `beschluss` (die Kennung) dazu. Keine umbenannte Spalte —
+    # im Web liest dieselben Felder `lib/bausteine.ts` als Eigenschaft.
+    ("ReportBlocks.swift", "titel"): "Feldname der Berichts-Bausteine, im Backend deutsch",
+    ("ReportBlocks.swift", "beschluss"): "Feldname der Berichts-Bausteine (Kennung des Beschlusses)",
+    ("ReportBlocks.swift", "dagegen"): "Haltungswort, wie es das Modell in `haltung` schreibt",
+    ("ReportBlocksView.swift", "titel"): "Feldname der Berichts-Bausteine, im Backend deutsch",
+    ("ReportBlocksView.swift", "beschluss"): "Feldname der Berichts-Bausteine (Kennung des Beschlusses)",
+    ("ReportBlocksTests.swift", "titel"): "Feldname der Berichts-Bausteine, im Backend deutsch",
+    ("ReportBlocksTests.swift", "beschluss"): "Feldname der Berichts-Bausteine (Kennung des Beschlusses)",
     ("ModelDecodingTests.swift", "alt"): "Feldname `alt` der Bildbeschreibung (ReleaseMedia, wie das HTML-Attribut), kein Wert",
     ("haushalt-vergleich.ts", "stadt"): "Feldname der Vergleichsstädte-Zeilen (`{stadt, was}`), kein Wert",
     ("haushalt-indicators.ts", "einwohner"): "Kennzahl-Schlüssel der Stadt (`council_indicators`) bleiben deutsch wie `steuerquote`; umbenannt wurde nur der Einwohner-Indikator des Städtevergleichs",
