@@ -94,7 +94,13 @@ export function SegmentText({ stufen }: { stufen: string[] }) {
       const stil = getComputedStyle(el);
       const platz = el.clientWidth
         - parseFloat(stil.paddingLeft || "0") - parseFloat(stil.paddingRight || "0");
-      setGross((alt) => (alt === platz >= 180 ? alt : platz >= 180));
+      const gr = platz >= 180;
+      setGross((alt) => (alt === gr ? alt : gr));
+      // Gemessen wird in der Schrift, die der Text DANACH trägt: Wuchs ein
+      // Segment über 180 px, maß der Zwilling noch klein, der Text stand dann
+      // groß da und lief über — und weil sich die Breite nicht mehr änderte,
+      // maß niemand nach (gesehen beim Jahreswechsel auf /haushalt, 04.12.2026).
+      m.style.fontSize = gr ? "12.5px" : getComputedStyle(el.parentElement ?? el).fontSize;
       let passend = "";
       for (const k of kandidaten) {
         m.textContent = k;

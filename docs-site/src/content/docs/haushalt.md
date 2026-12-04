@@ -46,7 +46,7 @@ genau dieser Reihenfolge.
 
 | Route | Inhalt |
 |---|---|
-| `/haushalt` | Einstieg: Anzeigetafel mit der Kernzahl, Gegenbalken (umschaltbar auf die 100-Euro-Ansicht), Rücklagen-Reichweite, Bereichstabelle, Geldfluss (für Planjahre nur die Herkunftsseite, s. u.), Zeitreihe, Datenstand. Die Tafel bekommt **alle** Jahre: Ihr Kopf und die Legenden halten die Höhe des höchsten Jahres (`components/gleichhoch.tsx`), und die Leisten teilen einen Maßstab — beim Durchklicken der Jahre stehen sie still und sind vergleichbar |
+| `/haushalt` | Einstieg: Anzeigetafel mit der Kernzahl, Gegenbalken (umschaltbar auf die 100-Euro-Ansicht), Rücklagen-Reichweite, Bereichstabelle, Geldfluss (für Planjahre nur die Herkunftsseite, s. u.), Zeitreihe, Datenstand. Die Tafel bekommt **alle** Jahre: Ihr Kopf und die Legenden halten die Höhe des höchsten Jahres (`components/gleichhoch.tsx`), und die Leisten teilen einen Maßstab — beim Durchklicken der Jahre stehen sie still und sind vergleichbar. Das zuvor gezeigte Jahr bleibt als gestrichelter Schatten hinter den Leisten stehen (`vergleich`, Differenz neben dem Leisten-Titel); ein Klick auf das gestrichelte Jahr im Umschalter tauscht die beiden, „Vergleich … ×“ beendet ihn |
 | **Einnahmen und Ausgaben** | |
 | `/haushalt/einnahmen` | Schritt 1 — „Einnahmen der Stadt“: alle Einnahmequellen, **nach Entscheidungsmacht gruppiert** statt nach Betrag sortiert |
 | `/haushalt/pflicht` | Schritt 2 — „Pflichtausgaben und Spielraum“: Ausgaben nach Gestaltungsspielraum, gegen die Selbstauskunft der Stadt gehalten |
