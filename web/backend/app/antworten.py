@@ -741,6 +741,14 @@ class NoteKeysState(TypedDict):
     passkeys: list[NotePasskey]
 
 
+class NoteTarget(TypedDict):
+    """Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine
+    Übersicht aller Notizen sagt, worum es jeweils geht."""
+    title: str
+    committee: str | None
+    session_date: str | None
+
+
 class NoteEntry(TypedDict):
     """Eine Notiz, wie der Server sie kennt: Ziel, IV, Geheimtext, Version."""
     target_kind: Literal["agenda_item", "decision"]
@@ -751,6 +759,9 @@ class NoteEntry(TypedDict):
     key_version: int
     version: int
     updated_at: str
+    #: Nur in der Liste aller Notizen (``GET /api/notes`` ohne Filter);
+    #: ``None``, wenn der Punkt nicht (mehr) öffentlich ist.
+    target: NotRequired[NoteTarget | None]
 
 
 class NoteList(TypedDict):
@@ -7451,6 +7462,8 @@ class SharedNote(TypedDict):
     pending: list[PendingGrant]
     created_at: str
     updated_at: str
+    #: Nur in der Liste aller gemeinsamen Notizen (ohne Filter).
+    target: NotRequired[NoteTarget | None]
 
 
 class SharedNoteList(TypedDict):

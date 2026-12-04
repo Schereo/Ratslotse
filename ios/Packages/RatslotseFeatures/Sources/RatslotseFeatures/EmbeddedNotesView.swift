@@ -253,9 +253,12 @@ struct PendingSharedNote: Equatable {
     let noteID: String
 
     /// The agenda item or decision the note belongs to.
-    var route: AppRoute? {
-        if targetKind == "decision" { return Int(targetKey).map { .decision(id: $0) } }
-        let parts = targetKey.split(separator: "|", maxSplits: 1).map(String.init)
+    var route: AppRoute? { Self.route(kind: targetKind, key: targetKey) }
+
+    /// Where a note lives: `decision` + id, or `agenda_item` + `ksinr|item`.
+    static func route(kind: String, key: String) -> AppRoute? {
+        if kind == "decision" { return Int(key).map { .decision(id: $0) } }
+        let parts = key.split(separator: "|", maxSplits: 1).map(String.init)
         guard parts.count == 2, let ksinr = Int(parts[0]) else { return nil }
         return .agendaItem(ksinr: ksinr, item: parts[1])
     }

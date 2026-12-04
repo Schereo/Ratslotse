@@ -226,7 +226,7 @@ public struct ExplainScreen: Sendable, Equatable {
         // Dort stehen eigene Kontodaten, die nicht in einen Prompt gehören.
         // Eine Einladung trägt im Anker das Geheimnis zur Notiz — nie in
         // einen Prompt.
-        case .tab(.account), .admin, .web, .noteInvite:
+        case .tab(.account), .admin, .web, .noteInvite, .notes:
             return nil
         default:
             break

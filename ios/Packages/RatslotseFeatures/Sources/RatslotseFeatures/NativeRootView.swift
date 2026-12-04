@@ -85,6 +85,8 @@ public struct NativeRootView: View {
         .lottiHost(model: model, presence: lotti, active: showsMainTabs)
         .environment(\.ratsZoomNamespace, zoomNamespace)
         .sensoryFeedback(.success, trigger: model.actionFeedback)
+        // Notizen sperren sich von selbst (`AppModel.notesAutoLock`).
+        .onChange(of: scenePhase) { _, phase in model.notesScenePhase(active: phase == .active) }
         .task(id: "\(scenePhase)-\(model.session)") {
             guard scenePhase == .active, case .active = model.session else { return }
             while !Task.isCancelled {
@@ -248,6 +250,7 @@ private extension AppRoute {
         case .saved: "Merkliste"
         case .quiz: "Oldenburg-Quiz"
         case .majorities: "Mehrheitsrechner"
+        case .notes: "Meine Notizen"
         default: "Ratslotse"
         }
     }
@@ -641,6 +644,13 @@ private struct MainTabsView: View {
                     }
                 }
             }
+            // „Meine Notizen" gleich offen (`RATSLOTSE_DEBUG_OPEN_NOTES=1`).
+            if ratsDebugValue("RATSLOTSE_DEBUG_OPEN_NOTES") != nil {
+                Task {
+                    try? await Task.sleep(for: .seconds(2))
+                    model.navigation.append(.notes)
+                }
+            }
             if let raw = ratsDebugValue("RATSLOTSE_DEBUG_PUSH") {
                 let routes = raw.split(separator: "|").compactMap { model.router.route(forPath: String($0)) }
                 Task {
@@ -933,6 +943,9 @@ private struct RatsSidebarNavigation: View {
                 ForEach(MainNavigationDestination.tabletPersonalCases) { destination in
                     sidebarButton(destination)
                 }
+                if model.feature("notizen") && model.user != nil {
+                    sidebarRouteButton("Meine Notizen", .squarePen, route: .notes)
+                }
             }
             .padding(.horizontal, 10)
 
@@ -1217,6 +1230,7 @@ struct RouteDestinationView: View {
         case .saved: SavedCouncilView(model: model)
         case .admin: AdminView(model: model)
         case .majorities: MajorityCalculatorView(model: model)
+        case .notes: NotesOverviewView(model: model)
         case .sharedAnswer(let token): SharedAnswerView(model: model, token: token)
         case .web(let url): ExternalWebView(url: url)
         default: EmptyView()
