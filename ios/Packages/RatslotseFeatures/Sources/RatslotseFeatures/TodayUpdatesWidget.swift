@@ -170,9 +170,17 @@ private struct TodayUpdateSection: View {
     let groups: [TodayUpdateGroup]
     let seen: SeenAction?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var expanded = false
     @State private var visible = 4
     @ScaledMetric(relativeTo: .title) private var countWidth: CGFloat = 54
+    /// Centre of the first digit of the count — where the section's line runs down.
+    @ScaledMetric(relativeTo: .title) private var digitCentre: CGFloat = 8
+    /// The committees sit under the section title, not under the count. At
+    /// accessibility sizes the count column would leave them no room, so they
+    /// only step in a little there.
+    private var childIndent: CGFloat { typeSize.isAccessibilitySize ? 14 : countWidth + 12 }
+    private var lineInset: CGFloat { typeSize.isAccessibilitySize ? 0 : digitCentre - 1 }
     private var count: Int { groups.reduce(0) { $0 + $1.count } }
     private var firstDate: String { groups.map(\.firstSessionDate).min() ?? "" }
     private var lastDate: String { groups.map(\.lastSessionDate).max() ?? "" }
@@ -198,7 +206,7 @@ private struct TodayUpdateSection: View {
             }.buttonStyle(UpdateButtonStyle()).accessibilityValue(expanded ? "Geöffnet" : "Geschlossen")
                 .seenButton(seen, SeenSelection(kind: kind), label: "\(title): alle als gesehen markieren")
             if expanded {
-                VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(groups.prefix(visible).enumerated()), id: \.element.committee) { index, group in
                         if index > 0 { Divider().overlay(RatsColor.separator) }
                         TodayUpdateGroupRow(model: model, window: window, group: group, seen: seen)
@@ -207,9 +215,29 @@ private struct TodayUpdateSection: View {
                         Button("Weitere Gremien (\(groups.count - visible))") { visible += 4 }
                             .font(RatsFont.notice(weight: .semibold)).frame(minHeight: 44)
                     }
-                }.padding(.bottom, 10).transition(reduceMotion ? .identity : .opacity)
+                }
+                .padding(.leading, childIndent)
+                // The section's own line, from under the count down to its last
+                // committee: the rows below read as this section's, not as the
+                // start of the next one (Tim, 04.12.2026).
+                .overlay(alignment: .leading) {
+                    Capsule().fill(RatsColor.primary.opacity(0.3)).frame(width: 2)
+                        .padding(.leading, lineInset).padding(.bottom, 4)
+                        .accessibilityHidden(true)
+                }
+                .padding(.bottom, 12).transition(reduceMotion ? .identity : .opacity)
             }
-        }.animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: expanded)
+        }
+        // An open section is one tinted surface: header and committees together.
+        .padding(.horizontal, expanded ? 10 : 0)
+        .background {
+            if expanded {
+                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(RatsColor.primary.opacity(0.05))
+            }
+        }
+        .padding(.horizontal, expanded ? -10 : 0)
+        .padding(.vertical, expanded ? 6 : 0)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: expanded)
     }
 }
 
@@ -243,7 +271,11 @@ private struct TodayUpdateGroupRow: View {
                                 label: "\(group.committee): alle \(noun) als gesehen markieren")
                 if expanded {
                     TodayGroupEntries(model: model, window: window, group: group, seen: seen)
-                        .padding(.leading, 12).transition(reduceMotion ? .identity : .opacity)
+                        .padding(.leading, 12)
+                        .overlay(alignment: .leading) {
+                            Rectangle().fill(RatsColor.separator).frame(width: 1).accessibilityHidden(true)
+                        }
+                        .transition(reduceMotion ? .identity : .opacity)
                 }
             }.animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: expanded)
         }
