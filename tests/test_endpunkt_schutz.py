@@ -248,6 +248,42 @@ OEFFENTLICH = {
     # Wahlprogramm-Quellen: Belege einer öffentlichen Vergleichsseite.
     ("get", "/api/kommunalwahl/source/{slug}"),
 
+    # Der Haushalt (seit 12/2026, Tims Entscheidung 04.12.2026): öffentlich
+    # wie Beschlüsse und Sitzungen. Haushaltsplan, Abschlüsse, Berichte und
+    # Vergleiche sind Veröffentlichungen der Stadt; jede Route liest nur
+    # Zahlen, die für alle gleich sind — nichts Kontobezogenes, kein
+    # Sprachmodell. Bis dahin hingen sie am Recht `budget`.
+    ("get", "/api/council/budget"),
+    ("get", "/api/council/budget/amendment-lists"),
+    ("get", "/api/council/budget/assets"),
+    ("get", "/api/council/budget/audit-reports"),
+    ("get", "/api/council/budget/balance-sheet"),
+    ("get", "/api/council/budget/comparison"),
+    ("get", "/api/council/budget/data-status"),
+    ("get", "/api/council/budget/debate"),
+    ("get", "/api/council/budget/debt"),
+    ("get", "/api/council/budget/debt-comparison"),
+    ("get", "/api/council/budget/documents"),
+    ("get", "/api/council/budget/draft"),
+    ("get", "/api/council/budget/execution"),
+    ("get", "/api/council/budget/federal-comparison"),
+    ("get", "/api/council/budget/grants"),
+    ("get", "/api/council/budget/grants-received"),
+    ("get", "/api/council/budget/group"),
+    ("get", "/api/council/budget/investment-programme"),
+    ("get", "/api/council/budget/investments"),
+    ("get", "/api/council/budget/journey"),
+    ("get", "/api/council/budget/liquidity"),
+    ("get", "/api/council/budget/loans"),
+    ("get", "/api/council/budget/measures"),
+    ("get", "/api/council/budget/notes"),
+    ("get", "/api/council/budget/plan/{key}"),
+    ("get", "/api/council/budget/preface-figures"),
+    ("get", "/api/council/budget/products"),
+    ("get", "/api/council/budget/shareholdings"),
+    ("get", "/api/council/budget/source-stats"),
+    ("get", "/api/council/budget/staff-plan"),
+
     # Kontaktformular — der einzige Schreibpfad ohne Konto. Er ist deshalb
     # eigens ratenbegrenzt.
     ("post", "/api/feedback/contact"),

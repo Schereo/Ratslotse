@@ -35563,7 +35563,6 @@
               "user",
               "research_plus",
               "mcp_access",
-              "expert",
               "council_member",
               "admin"
             ],
@@ -35577,7 +35576,6 @@
           "permissions": {
             "items": {
               "enum": [
-                "budget",
                 "mandate",
                 "premium_models",
                 "mcp",
@@ -41239,7 +41237,6 @@
           "permissions": {
             "items": {
               "enum": [
-                "budget",
                 "mandate",
                 "premium_models",
                 "mcp",
@@ -41256,7 +41253,6 @@
               "user",
               "research_plus",
               "mcp_access",
-              "expert",
               "council_member",
               "admin"
             ],
@@ -41269,7 +41265,6 @@
                 "user",
                 "research_plus",
                 "mcp_access",
-                "expert",
                 "council_member",
                 "admin"
               ],
@@ -41790,7 +41785,6 @@
               "user",
               "research_plus",
               "mcp_access",
-              "expert",
               "council_member",
               "admin"
             ],
@@ -41804,7 +41798,6 @@
                 "user",
                 "research_plus",
                 "mcp_access",
-                "expert",
                 "council_member",
                 "admin"
               ],
@@ -46699,7 +46692,7 @@
     },
     "/api/council/budget/plan/{key}": {
       "get": {
-        "description": "Haushaltsposten, deren eigener Text den Plan nennt — nur mit dem Recht ``budget``.",
+        "description": "Haushaltsposten, deren eigener Text den Plan nennt — öffentlich wie der\nganze Haushalt (seit 12/2026; die Route liegt unter /api/council/budget).",
         "operationId": "plan_budget_api_council_budget_plan__key__get",
         "parameters": [
           {

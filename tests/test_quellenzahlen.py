@@ -55,7 +55,7 @@ def test_endpunkt(tmp_path):
     from app.routers.council import haushalt_quellenzahlen
     store = _store(tmp_path)
     try:
-        a = haushalt_quellenzahlen(_user={}, store=store)
+        a = haushalt_quellenzahlen(store=store)
     finally:
         store.close()
     assert a["documents"] == 1 and a["other"]["rows"] == 0

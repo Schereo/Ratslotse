@@ -13,12 +13,9 @@ from council import plan_pages
 from council.store import CouncilStore
 
 from ..antworten import PlanBudget, PlanDetail, PlanGeoJson, Plans
-from ..deps import get_council_store, require_active, require_permission
+from ..deps import get_council_store, require_active
 
 router = APIRouter(prefix="/api/council", tags=["council"])
-#: Was im Haushalt den Plan nennt, sieht nur, wer den Haushalt sieht — die Sperre sitzt hier, und die
-#: Route liegt deshalb unter /api/council/budget (tests/test_rollen.py hält beides zusammen).
-require_budget = require_permission("budget")
 
 
 @router.get("/plans")
@@ -51,9 +48,9 @@ def plan_geojson(key: str, response: Response, _user: dict = Depends(require_act
 
 
 @router.get("/budget/plan/{key}")
-def plan_budget(key: str, _user: dict = Depends(require_budget),
-                store: CouncilStore = Depends(get_council_store)) -> PlanBudget:
-    """Haushaltsposten, deren eigener Text den Plan nennt — nur mit dem Recht ``budget``."""
+def plan_budget(key: str, store: CouncilStore = Depends(get_council_store)) -> PlanBudget:
+    """Haushaltsposten, deren eigener Text den Plan nennt — öffentlich wie der
+    ganze Haushalt (seit 12/2026; die Route liegt unter /api/council/budget)."""
     plan = plan_pages.register.PLANS.get(key)
     if plan is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Plan nicht gefunden.")

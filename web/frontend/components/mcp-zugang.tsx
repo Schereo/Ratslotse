@@ -45,12 +45,12 @@ export function McpCard() {
   const { user } = useAuth();
   const an = useFeature("mcp-server");
   if (!an || !hatRecht(user, "mcp")) return null;
-  return <McpKarte haushalt={hatRecht(user, "budget")} />;
+  return <McpKarte />;
 }
 
-/** ``haushalt``: Das Konto hat das Recht `budget` — dann bekommt auch der
- *  Agent die Haushaltswerkzeuge (seit 21.10.2026). */
-function McpKarte({ haushalt }: { haushalt: boolean }) {
+/** Der Agent bekommt seit 21.10.2026 auch die Haushaltswerkzeuge — bis 12/2026
+ *  nur mit dem Recht `budget`, seither für jeden Schlüssel. */
+function McpKarte() {
   const qc = useQueryClient();
   const [label, setLabel] = useState("");
   const [neu, setNeu] = useState<Ausgestellt | null>(null);
@@ -105,8 +105,7 @@ function McpKarte({ haushalt }: { haushalt: boolean }) {
       <p className="mt-1 text-sm text-muted-foreground">
         Schließ Claude, ChatGPT, Cursor oder einen anderen MCP-fähigen Agenten an die Ratsdaten an.
         Er sucht dann selbst in Beschlüssen, Vorlagen und Tagesordnungen
-        {haushalt ? " und in den Haushaltszahlen" : ""}. Er kann nur lesen
-        {haushalt ? "." : ", und der Haushalt ist nicht dabei."}
+        und in den Haushaltszahlen. Er kann nur lesen.
       </p>
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
         Ratslotse speichert zu deinem Konto, welche Werkzeuge dein Agent aufruft und wonach er sucht,

@@ -7,24 +7,17 @@ Der Bereich `/haushalt` erläutert Begriffe der Doppik, ordnet
 Millionenbeträge ein und zeigt Zuständigkeiten auf den drei staatlichen
 Ebenen. Er kennzeichnet amtliche, von Ratslotse berechnete und fehlende Werte.
 
-:::note[Einer Rolle vorbehalten]
-Seit 09/2026 erfordert der Bereich das Recht `budget`. Die Rollen
-*Ratsmitglied* und *Fachpublikum* sowie Admins haben dieses Recht. Ohne
-das Recht zeigt die Oberfläche eine 404-Seite und blendet die Links in
-der Seitenleiste, im „Mehr"-Menü und auf Beschlussseiten aus. Das Backend
-verlangt das Recht auf allen zwanzig `/api/council/budget…`-Routen.
-`tests/test_rollen.py` prüft diese Zugriffskontrolle.
+:::note[Öffentlich]
+Seit 12/2026 ist der Bereich öffentlich wie Beschlüsse und Sitzungen, auch
+ohne Konto (Tims Entscheidung 04.12.2026). Die dreißig
+`/api/council/budget…`-Routen stehen in der Liste der offenen Endpunkte
+(`tests/test_endpunkt_schutz.py`), die Seiten in `lib/public-routes.ts`.
 
-*Fachpublikum* ist seit 09/2026 die Rolle für alle, die die Zahlen brauchen,
-aber nicht im Rat sitzen — Verwaltung, Presse, sachkundige Bürger*innen,
-Fraktionsmitarbeit. Sie trägt `budget` und **nicht** `mandate`: derselbe
-Haushalt, aber die gewöhnlichen Benachrichtigungs-Vorgaben statt der
-vollständigen eines Mandats (siehe [Konten und
-Benachrichtigungen](/docs/app-und-konten/)).
-
-Zuvor war der Bereich durch eine Prüfung der Umgebung auf ratslotse.de
-für alle ausgeblendet. Die Rollenprüfung erlaubt den Zugriff in der
-Produktionsumgebung für die vorgesehenen Konten.
+Davor hing er am Recht `budget` — ab 09/2026 für *Ratsmitglied*, die Rolle
+*Fachpublikum* und Admins, ab 08.11.2026 über die Standardrolle für jedes
+Konto. Ganz am Anfang blendete eine Prüfung der Umgebung ihn auf
+ratslotse.de für alle aus.
+:::
 
 Auf Prod ist der Bestand seit dem 03.09.2026 eingelesen, und der Cron
 `check_finanzdaten` hält ihn dort sonntags aktuell. Auch in einer frisch eingerichteten Umgebung mit leeren Datenbanken

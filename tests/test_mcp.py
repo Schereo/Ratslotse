@@ -601,22 +601,14 @@ def test_aufrufe_werden_gezaehlt(client):
 
 # ---- Grenzen der Werkzeuge ---------------------------------------------------
 
-#: Lotti-Funktionen, die ein Werkzeug OHNE Recht benutzen darf — keine davon
-#: fasst den Haushalt an.
-LW_OHNE_HAUSHALT = {"sitzungen_daten", "tagesordnung_daten", "beratungsfolge_daten",
-                    "beschluesse_zaehlen_daten", "VORLAGEN_NR"}
-_HAUSHALT_RE = re.compile(
-    r"\bcouncil_(budget|debt|taxes|tax_plan|tax_rates|liquidity|staff_plan|products|"
-    r"business_plans|fees|income_statement|investments_actual|einwohner)\b|\bqa\.geld_")
 
-
-def test_haushalt_nur_mit_budget_und_nichts_kontogebundenes():
-    """Kein Werkzeug fasst eine Tabelle an, die an einem Konto hängt — und den
-    Haushalt nur eines mit ``recht="budget"``. Geprüft am Quelltext jedes
-    Werkzeugs UND der Lotti-Funktionen, die es benutzt: Eine neue Abfrage auf
-    ``bookmarks`` oder ``council_debt`` in einem Werkzeug ohne Recht soll hier
-    auffallen, nicht erst in einem fremden Agenten (bis 21.10.2026 galt
-    „gar kein Haushalt“, seitdem „nur mit budget“)."""
+def test_kein_werkzeug_liest_kontogebundenes():
+    """Kein Werkzeug fasst eine Tabelle an, die an einem Konto hängt. Geprüft
+    am Quelltext jedes Werkzeugs UND der Lotti-Funktionen, die es benutzt:
+    Eine neue Abfrage auf ``bookmarks`` in einem Werkzeug soll hier auffallen,
+    nicht erst in einem fremden Agenten. (Bis 12/2026 prüfte der Test auch,
+    dass der Haushalt nur mit ``recht="budget"`` kam; seither ist er
+    öffentlich.)"""
     import inspect
 
     from council import lotti_werkzeuge as lw
@@ -629,19 +621,11 @@ def test_haushalt_nur_mit_budget_und_nichts_kontogebundenes():
     treffer = sorted(t for t in verboten if re.search(rf"\b{t}\b", text))
     assert not treffer, f"Die MCP-Werkzeuge lesen kontogebundene Tabellen: {treffer}"
 
+    from kern import roles
+
     for tool in mcp_tools.TOOLS.values():
-        if tool.recht == "budget":
-            continue
-        assert tool.recht is None, f"{tool.name}: unbekanntes Recht {tool.recht}"
-        quelle = inspect.getsource(tool.run)
-        benutzt = set(re.findall(r"lw\.(\w+)", quelle))
-        assert benutzt <= LW_OHNE_HAUSHALT, (
-            f"{tool.name} hat kein Recht, benutzt aber {benutzt - LW_OHNE_HAUSHALT}. "
-            "Haushalt? Dann recht=\"budget\" setzen; sonst hier aufnehmen.")
-        assert not _HAUSHALT_RE.search(quelle), (
-            f"{tool.name} liest Haushaltsdaten ohne recht=\"budget\".")
-    assert {t.name for t in mcp_tools.erlaubt(set())} == {
-        t.name for t in mcp_tools.TOOLS.values() if t.recht is None}
+        assert tool.recht is None or tool.recht in roles.PERMISSIONS, (
+            f"{tool.name}: unbekanntes Recht {tool.recht}")
 
 
 def _schuldenstand() -> None:
@@ -659,13 +643,10 @@ def _schuldenstand() -> None:
     cs.close()
 
 
-def test_haushaltswerkzeuge_nur_mit_budget(client):
-    """Ohne ``budget`` stehen die Haushaltswerkzeuge nicht in der Liste — als
-    gäbe es sie nicht. Seit 08.11.2026 trägt jedes Konto das Recht
-    (Standardrolle), ein MCP-Schlüssel ohne Ratsmandat bekommt sie also mit;
-    die Filterung selbst prüft der erste Teil direkt."""
-    assert not any(t.name.startswith(("budget_", "enterprise_", "fee_", "cash_"))
-                   for t in mcp_tools.erlaubt(set()))
+def test_haushaltswerkzeuge_fuer_jeden_schluessel(client):
+    """Der Haushalt ist seit 12/2026 öffentlich: Seine Werkzeuge stehen für
+    jeden Schlüssel in der Liste, auch ohne ein einziges Recht."""
+    assert {"budget_search", "cash_position"} <= {t.name for t in mcp_tools.erlaubt(set())}
     _schuldenstand()
     _konto(client, email="mcp@example.org")
     mit = _schluessel(client)

@@ -233,7 +233,7 @@ Vorlage ausdrücklich nennt:
 - den Namen eines städtischen Betriebs zusammen mit einem Finanzwort,
 - eine Steuer, die Schulden oder den Haushalt als Ganzes im Titel.
 
-Der Kasten ist für alle sichtbar, nicht nur mit dem Recht `budget`.
+Der Kasten ist für alle sichtbar, wie der ganze Haushalt seit 12/2026.
 
 ### Fachwörter aus der Vorlage
 

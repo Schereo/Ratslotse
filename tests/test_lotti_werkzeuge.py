@@ -40,15 +40,12 @@ def _namen(permissions) -> set[str]:
     return {s["function"]["name"] for s in lw.schemas(permissions)}
 
 
-def test_haushalts_werkzeuge_nur_mit_dem_recht_budget():
-    assert "zeitreihe" not in _namen(frozenset()) and "ratsarchiv_suchen" in _namen(frozenset())
-    assert {"zeitreihe", "rechnen", "haushalt_nachschlagen"} <= _namen(HAUSHALT)
-
-
-def test_ein_nicht_erlaubtes_werkzeug_wird_abgewiesen(store):
-    e = lw.ausfuehren(store, "zeitreihe", '{"reihe":"schulden","von_jahr":2010,"bis_jahr":2024}',
+def test_ein_nicht_angebotenes_werkzeug_wird_abgewiesen(store):
+    """Das Modell darf nur rufen, was es angeboten bekam — ein erfundener
+    Name wird zum Ergebnis, nicht zu einem Aufruf."""
+    e = lw.ausfuehren(store, "zeilen_loeschen", '{"reihe":"schulden"}',
                       permissions=frozenset(), bekannt="")
-    assert "nicht zur Verfügung" in e.text and "153.997.000" not in e.text
+    assert "nicht zur Verfügung" in e.text
 
 
 def test_kaputte_argumente_werden_zum_ergebnis(store):
@@ -247,15 +244,6 @@ def test_zaehlen_nach_themenfeld(rat):
     e = lw.ausfuehren(rat, "beschluesse_zaehlen", '{"jahr":2025,"themenfeld":"finanzen"}',
                       permissions=frozenset(), bekannt="")
     assert "1 insgesamt" in e.text and "vertagt 1" in e.text
-
-
-def test_betriebe_gebuehren_kasse_nur_mit_recht_budget():
-    ohne = _namen(frozenset())
-    assert {"sitzungen", "tagesordnung", "beratungsfolge", "beschluesse_zaehlen"} <= ohne
-    assert not {"betrieb_zeitreihe", "gebuehren_zeitreihe", "kassenstand", "seite_lesen"} & ohne
-    assert {"betrieb_zeitreihe", "gebuehren_zeitreihe", "kassenstand", "seite_lesen"} <= _namen(HAUSHALT)
-
-
 
 
 def test_der_ersatzweg_schlaegt_mit_schalter_auch_nach(store, monkeypatch):

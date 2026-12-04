@@ -33,9 +33,9 @@ python scripts/saat_konten.py         # add made-up accounts
 After that the holdings are there: about 8,200 decisions, 870 sessions, 42,000
 speeches, plus an account with topics and matches. Sign in as
 `nutzerin@example.org`, `chef@example.org` (admin section) or
-`ratsfrau@example.org` — only she gets into the **budget**, which depends on
-the `budget` permission. The password is `password123` everywhere. `stand`
-says how old the snapshot is.
+`ratsfrau@example.org` — only she gets the **Werkzeuge**, which depend on the
+`council_tools` permission (the budget is public since 12/2026). The password
+is `password123` everywhere. `stand` says how old the snapshot is.
 
 The snapshot carries **no** accounts and no personal data; more in
 [`docs/rules/local-development.md`](../../docs/rules/local-development.md).
@@ -147,7 +147,7 @@ forgotten place does not report itself, it lets someone in or locks them out.
 That is why every check goes through [`lib/rechte.ts`](lib/rechte.ts):
 
 ```ts
-import { darfHaushalt, darfAdmin, hatRecht } from "@/lib/rechte";
+import { darfAdmin, darfWerkzeuge, hatRecht } from "@/lib/rechte";
 ```
 
 The permissions come as `user.permissions` from the contract; which role

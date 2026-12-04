@@ -3199,7 +3199,8 @@ export interface paths {
         };
         /**
          * Plan Budget
-         * @description Haushaltsposten, deren eigener Text den Plan nennt — nur mit dem Recht ``budget``.
+         * @description Haushaltsposten, deren eigener Text den Plan nennt — öffentlich wie der
+         *     ganze Haushalt (seit 12/2026; die Route liegt unter /api/council/budget).
          */
         get: operations["plan_budget_api_council_budget_plan__key__get"];
         put?: never;
@@ -22108,11 +22109,11 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "user" | "research_plus" | "mcp_access" | "expert" | "council_member" | "admin";
+            key: "user" | "research_plus" | "mcp_access" | "council_member" | "admin";
             /** Label */
             label: string;
             /** Permissions */
-            permissions: ("budget" | "mandate" | "premium_models" | "mcp" | "council_tools" | "admin")[];
+            permissions: ("mandate" | "premium_models" | "mcp" | "council_tools" | "admin")[];
         };
         /**
          * RoleUpdate
@@ -24384,14 +24385,14 @@ export interface components {
             /** Pending Email */
             pending_email?: string | null;
             /** Permissions */
-            permissions: ("budget" | "mandate" | "premium_models" | "mcp" | "council_tools" | "admin")[];
+            permissions: ("mandate" | "premium_models" | "mcp" | "council_tools" | "admin")[];
             /**
              * Role
              * @enum {string}
              */
-            role: "user" | "research_plus" | "mcp_access" | "expert" | "council_member" | "admin";
+            role: "user" | "research_plus" | "mcp_access" | "council_member" | "admin";
             /** Roles */
-            roles: ("user" | "research_plus" | "mcp_access" | "expert" | "council_member" | "admin")[];
+            roles: ("user" | "research_plus" | "mcp_access" | "council_member" | "admin")[];
             /** Saves Conversations */
             saves_conversations?: number | null;
             /**
@@ -24586,12 +24587,12 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "user" | "research_plus" | "mcp_access" | "expert" | "council_member" | "admin";
+            role: "user" | "research_plus" | "mcp_access" | "council_member" | "admin";
             /**
              * Roles
              * @default []
              */
-            roles: ("user" | "research_plus" | "mcp_access" | "expert" | "council_member" | "admin")[];
+            roles: ("user" | "research_plus" | "mcp_access" | "council_member" | "admin")[];
             /**
              * Status
              * @default pending
@@ -35069,4 +35070,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: f1f4a59a6f0fee1fe1c6c1a731586640f6e9d0575a7f430381441fa0658113c6
+// vertrag-sha256: 0f3b47997a6dbb3ea0e0c37a8cef10c136251f9d44de05a8af67ce1736b106c8

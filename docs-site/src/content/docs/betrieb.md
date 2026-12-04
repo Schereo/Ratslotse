@@ -254,8 +254,8 @@ prüft, ob jeder Job in der Tabelle steht.
 ¹ **Nur auf Prod** — und das ist seit 09/2026 die richtige Seite. Der
 Haushalts-Bereich hing bis dahin an einem Umgebungs-Gate und war auf
 ratslotse.de unsichtbar; hier stand deshalb das Gegenteil („nur auf der
-Dev-VM"). Seit dem Rollen-Umbau hängt er am Recht `budget` und ist dort für
-Ratsmitglieder sichtbar (`kern/roles.py`), die Daten sind eingelesen. Auf der
+Dev-VM"). Seit 12/2026 ist er öffentlich (vorher Recht `budget`), die Daten
+sind eingelesen. Auf der
 Dev-VM gibt es beide Jobs **nicht**; dort zieht `ops-finanzdaten-ingest.yml`
 den Bestand von Hand nach.
 

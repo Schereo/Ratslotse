@@ -14,7 +14,7 @@ import { vertrag } from "@/lib/vertrag";
 import { useAuth } from "@/lib/auth";
 import { useFeature } from "@/lib/features";
 import { LANDING_HREF } from "@/components/landing-redirect";
-import { darfAdmin, darfHaushalt, darfWerkzeuge } from "@/lib/rechte";
+import { darfAdmin, darfWerkzeuge } from "@/lib/rechte";
 import { Brand, BrandMark } from "@/components/brand";
 import { FeedbackButton, openFeedback } from "@/components/feedback";
 import { LottiThemeSwitch } from "@/components/theme-switch";
@@ -147,10 +147,9 @@ const MAIN_ITEMS: (Item & { tab?: string })[] = [
 // Design-Serie „Haushalt" (H-01): eigener Bereich in der Sidebar; mobil hängt
 // er im „Mehr"-Sheet — die Tab-Bar bleibt fünfteilig (H-05).
 //
-// Steht seit dem Rollen-Umbau NEBEN der Liste statt darin: Wer ihn sehen darf,
-// hängt am Konto (Recht `budget`), und eine Modul-Konstante kennt kein Konto.
-// Ein Anker auf eine Seite, die für diese Person ein 404 ist, wäre schlechter
-// als kein Anker — genau diese Falle steht in web/frontend/CLAUDE.md.
+// Steht NEBEN der Liste statt darin, weil er als Untermenü mit Etappen
+// gerendert wird. Seit 12/2026 für alle sichtbar, auch ohne Konto (bis dahin
+// Recht `budget`).
 const HAUSHALT: Item = { href: "/haushalt", label: "Haushalt", icon: Euro };
 // Werkzeuge für die Ratsarbeit (Recht `council_tools`, Tims Wunsch
 // 22.11.2026): wie der Haushalt neben der Liste, weil es am Konto hängt.
@@ -361,9 +360,8 @@ function NavSection({ item, active, sub, activeKey, onNavigate }: {
 /** Die Etappen des Haushalts — nachgeladen, sobald jemand den Bereich betritt.
  *
  *  Sie stehen in `wegweiser.tsx`, und der hängt an Schlangenpfad, Lesestand
- *  und siebzehn Symbolen. Die Navigation steht auf JEDER Seite; den Haushalt
- *  sehen nur Konten mit dem Recht `budget`, und auch die brauchen die Etappen
- *  erst dort. Auf den Haushaltsseiten ist der Wegweiser ohnehin geladen.
+ *  und siebzehn Symbolen. Die Navigation steht auf JEDER Seite; die Etappen
+ *  braucht man erst im Haushalt. Auf den Haushaltsseiten ist der Wegweiser ohnehin geladen.
  *
  *  Der Merkstand liegt außerhalb von React: Next baut die Leiste bei einer
  *  Navigation neu auf (s. `gleit-marker.tsx`), und ohne ihn kämen die Zeilen
@@ -422,7 +420,7 @@ function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
   // Ein Ziel hinter einem abgeschalteten Schalter hat keine Zeile — dann
   // trägt der Hauptpunkt die Fläche.
   const analysisKey = analysisItems.some((z) => z.key === analysisSection) ? analysisSection : null;
-  const budgetOpen = darfHaushalt(user) && isActive("/haushalt");
+  const budgetOpen = isActive("/haushalt");
   const stages = useBudgetStages(budgetOpen);
   const stageKey = stages?.find((e) => e.steps.includes(pathname))?.key ?? null;
   const toolKey = TOOL_ITEMS.find((w) => isActive(w.href))?.key ?? null;
@@ -465,21 +463,19 @@ function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
             „Heute" und „Fragen".
 
             Die Überschrift hängt am Recht `council_tools`, NICHT am Haushalt:
-            Den sieht seit 08.11.2026 jedes Konto (`kern/roles.py`). Für alle
+            Den sieht seit 12/2026 jede*r, auch ohne Konto. Für alle
             ohne Mandat bliebe „Ratsarbeit" eine Überschrift über einer
             einzigen Zeile, die mit ihrer Arbeit im Rat nichts zu tun hat —
             dort steht der Haushalt wie bisher am Ende der Hauptliste, an
             derselben Stelle, nur ohne Überschrift. */}
         {darfWerkzeuge(user) && <SectionHeader>Ratsarbeit</SectionHeader>}
-        {darfHaushalt(user) && (
-          <NavSection
-            item={HAUSHALT}
-            active={isActive("/haushalt")}
-            sub={stages ?? []}
-            activeKey={stageKey}
-            onNavigate={onNavigate}
-          />
-        )}
+        <NavSection
+          item={HAUSHALT}
+          active={isActive("/haushalt")}
+          sub={stages ?? []}
+          activeKey={stageKey}
+          onNavigate={onNavigate}
+        />
         {darfWerkzeuge(user) && (
           <NavSection item={WERKZEUGE} active={isActive("/werkzeuge")} sub={TOOL_ITEMS} activeKey={toolKey} onNavigate={onNavigate} />
         )}
@@ -954,7 +950,7 @@ function MehrSheet({ abgang, onClose, onFertig }: { abgang: boolean; onClose: ()
               nur für Konten mit Mandat; sonst bleibt der Haushalt eine Zeile
               von „Entdecken". */}
           {darfWerkzeuge(user) && <MehrKicker>Ratsarbeit</MehrKicker>}
-          {darfHaushalt(user) && <MehrZeile href="/haushalt" icon={Euro} label="Haushalt" onClose={onClose} />}
+          <MehrZeile href="/haushalt" icon={Euro} label="Haushalt" onClose={onClose} />
           {darfWerkzeuge(user) && <MehrZeile href="/werkzeuge" icon={Wrench} label="Werkzeuge" onClose={onClose} />}
           <MehrKicker>Für dich</MehrKicker>
           {/* Direkt hinter „Themen" in der Tab-Leiste gedacht: Die Abos sind

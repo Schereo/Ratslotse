@@ -89,7 +89,7 @@ from ..election import answer_context as election_answer
 from ..election import elected as elected_mod
 from .. import fehlersammler
 from ..deps import (get_cities_store, get_council_store, get_store,
-                    optional_user, require_active, require_permission)
+                    optional_user, require_active)
 from ..ratelimit import (
     page_image_limiter,
     assistant_event_limiter,
@@ -171,13 +171,11 @@ BEWEGUNGEN_HOECHSTENS = 50
 #: die Suche braucht den Namen, um die richtigen Kanten zu finden.
 from council.cities.index import EMBED_MODEL as EMBED_MODEL_FUER_SUCHE  # noqa: E402
 
-#: Der Haushalts-Bereich ist Ratsmitgliedern (und Admins) vorbehalten — 20
-#: Routen unter ``/budget…``, eine Dependency für alle. Wer eine neue anlegt,
-#: nimmt DIESE hier und nicht ``require_active``; ``tests/test_rollen.py``
-#: hält das fest und nennt den vergessenen Pfad beim Namen. Ohne den Wächter
-#: wäre eine vergessene Route offen und niemandem fiele es auf (die Regel
-#: dazu steht in ``web/backend/CLAUDE.md``).
-require_budget = require_permission("budget")
+#: Der Haushalts-Bereich (die Routen unter ``/budget…``) ist seit 12/2026
+#: öffentlich, auch ohne Konto — wie Beschlüsse und Sitzungen (Tims
+#: Entscheidung 04.12.2026). Bis dahin hing er am Recht ``budget``. Wer dort
+#: eine neue Route anlegt, liefert nur, was für alle gleich ist; der Wächter
+#: ``tests/test_endpunkt_schutz.py`` verlangt sie in seiner Liste.
 
 _log = logging.getLogger(__name__)
 
@@ -624,7 +622,6 @@ def haushalt_produkte(
     office: str | None = None,
     controllability: str | None = None,
     number: str | None = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetProducts:
     """Produktebene eines Haushaltsjahres — was einzelne Aufgaben kosten,
@@ -682,7 +679,6 @@ def haushalt_produkte(
 
 @router.get("/budget/draft")
 def haushalt_entwurf(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetDraft:
     """Der Haushaltsentwurf als Jahr der Übersicht — solange es für sein
@@ -725,7 +721,6 @@ def haushalt_entwurf(
 @router.get("/budget/staff-plan")
 def haushalt_stellenplan(
     budget_year: int | None = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetStaffPlan:
     """Der Stellenplan: wie viele Stellen die Stadt vorhält und wie viele
@@ -790,7 +785,6 @@ def haushalt_stellenplan(
 @router.get("/budget/execution")
 def haushalt_vollzug(
     budget_year: int | None = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetExecution:
     """Der Haushaltsvollzug: wie das laufende Jahr gegen seinen Plan läuft.
@@ -853,7 +847,6 @@ def haushalt_vollzug(
 @router.get("/budget/audit-reports")
 def haushalt_pruefberichte(
     mark: str | None = Query(None, pattern="^(B|WB|H|K)$"),
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetAuditReports:
     """Prüfungsfeststellungen des Rechnungsprüfungsamts, alle Jahrgänge.
@@ -893,7 +886,6 @@ def haushalt_pruefberichte(
 
 @router.get("/budget/group")
 def haushalt_konzern(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetGroup:
     """Der Konzern Stadt Oldenburg — was der Kernhaushalt **nicht** zeigt.
@@ -1049,7 +1041,6 @@ def _lexikon_zuordnung(store: CouncilStore,
 
 @router.get("/budget/shareholdings")
 def haushalt_beteiligungen(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetHoldings:
     """Die städtischen Gesellschaften — was sie tun, wer sie beaufsichtigt.
@@ -1098,8 +1089,8 @@ def haushalt_beteiligungen(
 
     Gelesen werden die Berichte ab 2022; davor ist das Dokument anders
     aufgebaut und nicht maschinenlesbar (``council/beteiligungsbericht.py``)."""
-    # Für alle mit dem Recht gleich — einmal je Datenstand
-    # (app/response_cache.py), hinter `require_budget`. Ungepuffert war das die
+    # Für alle gleich — einmal je Datenstand
+    # (app/response_cache.py), für alle gleich. Ungepuffert war das die
     # letzte Antwort von /haushalt/konzern (70 ms, fast alles im Personen-Lexikon).
     return response_cache.cached("council.budget_shareholdings", [store],
                                  lambda: _beteiligungen(store))
@@ -1178,7 +1169,6 @@ def _beteiligungen(store: CouncilStore) -> BudgetHoldings:
 def haushalt_budgetbericht(
     sub_budget: int,
     as_of: str | None = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetMeasures:
     """Was aus den Investitionen eines Teilhaushalts im Jahr wird — die
@@ -1205,7 +1195,6 @@ def haushalt_budgetbericht(
 @router.get("/budget/preface-figures")
 def haushalt_vorbericht_zahlen(
     series: Annotated[list[str], Query()],
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetPrefaceFigures:
     """Zahlen aus dem Vorbericht der Haushaltspläne (``council/vorbericht_zahlen.py``):
@@ -1227,7 +1216,6 @@ def haushalt_vorbericht_zahlen(
 @router.get("/budget/notes")
 def haushalt_vorbericht(
     sub_budget: int,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetNotes:
     """Was die Verwaltung im Vorbericht zu einem Teilhaushalt schreibt — je
@@ -1245,7 +1233,6 @@ def haushalt_vorbericht(
 def haushalt_zuschuesse(
     sub_budget: int | None = None,
     year: int | None = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetGrants:
     """Wer von der Stadt Zuschüsse bekommt — die Übersicht aus Anlage 003.
@@ -1278,7 +1265,6 @@ def haushalt_zuschuesse(
 
 @router.get("/budget/grants-received")
 def haushalt_foerdermittel(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetGrantsReceived:
     """Fördermittel von EU und Bund — je Vorhaben der Stadt oder einer ihrer
@@ -1327,7 +1313,6 @@ def haushalt_foerdermittel(
 
 @router.get("/budget/investments")
 def haushalt_investitionen(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetInvestments:
     """Was die Stadt bauen und kaufen will — die Investitionen des
@@ -1377,7 +1362,6 @@ def haushalt_investitionen(
 @router.get("/budget/investment-programme")
 def haushalt_investitionsprogramm(
     year: Annotated[str | None, Query(pattern=r"^(\d{4}|latest)$")] = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetInvestmentProgram:
     """Die einzelnen Vorhaben — die Ebene unter ``/haushalt/investitionen``.
@@ -1430,7 +1414,6 @@ def haushalt_investitionsprogramm(
 
 @router.get("/budget/data-status")
 def haushalt_datenstand(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetDataState:
     """Bis wann die Zahlen reichen — je Datenschicht ein Jahrgangs-Stand.
@@ -1462,7 +1445,6 @@ def haushalt_datenstand(
 
 @router.get("/budget/source-stats")
 def haushalt_quellenzahlen(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetSourceStats:
     """Wie viele Zahlen aus wie vielen Dokumenten der Bereich zusammenträgt —
@@ -1474,7 +1456,6 @@ def haushalt_quellenzahlen(
 
 @router.get("/budget/documents")
 def haushalt_dokumente(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetDocuments:
     """Je Quelle des Haushalts-Bereichs das **Dokument** — Jahrgang für Jahrgang.
@@ -1505,7 +1486,7 @@ def haushalt_dokumente(
     ist eine Abfrage je Quelle, keine je Zeile. Zwei Endpunkte dafür hießen
     zwei Rundreisen für einen Seitenfuß."""
     # Läuft auf jeder der 15 Haushalts-Seiten mit und ändert sich nur mit dem
-    # Ingest — einmal je Datenstand (app/response_cache.py), hinter `require_budget`.
+    # Ingest — einmal je Datenstand (app/response_cache.py).
     return response_cache.cached("council.budget_documents", [store], lambda: {
         "documents": store.haushalt_dokumente(),
         "editions": store.haushalt_jahrgaenge()})
@@ -1515,7 +1496,6 @@ def haushalt_dokumente(
 def haushalt_uebersicht(
     felder: str | None = None,
     sub_budget_item: str | None = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetOverview:
     """Datenfundament des Haushalts-Bereichs, in einem Aufruf:
@@ -1993,7 +1973,6 @@ def _spenden_jahre(vorlagen: list[dict]) -> list[dict]:
 @router.get("/budget/journey")
 def haushalt_weg(
     year: int | None = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetPath:
     """Der Weg eines Haushalts durch den Rat — wann welche Station war.
@@ -2027,7 +2006,6 @@ def haushalt_weg(
 def haushalt_streit(
     year: int | None = None,
     texts: Annotated[str | None, Query(pattern=r"^(\d{4}|latest)$")] = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetDispute:
     """Der Streit ums Geld — die Auseinandersetzung um jeden Haushaltsjahrgang.
@@ -2075,7 +2053,6 @@ _AMENDMENT_PARTS = ("rows", "totals", "cash_budget_rows", "cash_budget_totals")
 @router.get("/budget/amendment-lists")
 def haushalt_aenderungslisten(
     fields: Annotated[str | None, Query(pattern=r"^[a-z_]+(,[a-z_]+)*$")] = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetAmendmentLists:
     """Der Inhalt der Änderungslisten — die Ebene unter ``/haushalt/streit``.
@@ -5230,8 +5207,8 @@ def explain(body: ExplainBody, request: Request, user: dict = Depends(require_ac
     # Knopf erscheint auf einer gesperrten Seite gar nicht, aber der Knopf ist
     # Höflichkeit, nicht die Sperre: Ein Konto ohne `budget` konnte bis hier
     # `route=/haushalt/schulden` schicken und bekam das Seiten-Wissen samt der
-    # Haushaltszahlen aus `geld_kontext` — also genau den Inhalt, für den es
-    # das Recht braucht. Dieselbe Regel wie für die Seite selbst
+    # Haushaltszahlen (bis 12/2026, seither ist der Haushalt öffentlich; heute
+    # trifft die Regel die Werkzeuge, `council_tools`). Dieselbe Regel wie für die Seite selbst
     # (`require_permission`), nur an der Stelle, an der der Text entsteht.
     # **Rechte kommen aus den Rollen, nicht aus einem Feld `permissions`.**
     # Das Konto-Dict trägt `roles`; ein `permissions`-Schlüssel steht nur in
@@ -7304,7 +7281,6 @@ VERGLEICH_BELEG_KVONR = 17170
 
 @router.get("/budget/comparison")
 def haushalt_vergleich(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetComparison:
     """Was sich zwischen Städten vergleichen lässt — und der Beleg, warum das
@@ -7390,7 +7366,6 @@ def haushalt_vergleich(
 
 @router.get("/budget/debt-comparison")
 def haushalt_schuldenvergleich(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetDebtComparison:
     """Die Schulden der acht kreisfreien Städte Niedersachsens — Kernhaushalt
@@ -7425,7 +7400,6 @@ def haushalt_schuldenvergleich(
 
 @router.get("/budget/federal-comparison")
 def haushalt_bundesvergleich(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetFederalComparison:
     """Oldenburg im Bundesvergleich (``council/bundesvergleich.py``).
@@ -7469,7 +7443,6 @@ def haushalt_bundesvergleich(
 
 @router.get("/budget/assets")
 def haushalt_gebaut(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetFixedAssets:
     """Was die Stadt wirklich investiert hat — Tabellen 1107/1107-1 des
@@ -7565,7 +7538,6 @@ def haushalt_gebaut(
 
 @router.get("/budget/balance-sheet")
 def haushalt_bilanz(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetBalanceSheet:
     """Die Bilanz der Stadt — Abschnitt 2.1 der Jahresabschlüsse.
@@ -7616,7 +7588,6 @@ def haushalt_bilanz(
 
 @router.get("/budget/liquidity")
 def haushalt_liquiditaet(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetLiquidity:
     """Der Liquiditätsstand — wie viel Geld die Stadt am Monatsende auf dem Konto hat.
@@ -7670,7 +7641,6 @@ def haushalt_liquiditaet(
 
 @router.get("/budget/loans")
 def haushalt_kredite(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetLoans:
     """Kredite und Zinsen — die Unterrichtungen des Rates nach der Kreditrichtlinie.
@@ -7753,7 +7723,6 @@ def haushalt_kredite(
 
 @router.get("/budget/debt")
 def haushalt_schulden(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetDebt:
     """Der Schuldenstand der Stadt seit 1995 — Tabelle 1108 des Statistischen

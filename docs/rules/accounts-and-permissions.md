@@ -27,9 +27,11 @@ which roles exist and what they may do is defined in exactly one place —
 via `User.can(_:)`. A new role is therefore one entry in the registry —
 without a frontend release and without an app update in the store.
 
-There are six permissions today:
+There are five permissions today (the budget section has none since 12/2026 —
+it is public like decisions and sessions, even without an account; until then
+it hung on `budget`, and the *Fachpublikum* role carried nothing else and went
+with it):
 
-- `budget` — the budget section;
 - `mandate` — notifications complete out of the box;
 - `premium_models` — the in-depth research writes its report with the larger
   model from `COUNCIL_DEEP_PLUS_MODEL` (default GPT-6 Sol);
@@ -40,8 +42,6 @@ There are six permissions today:
   run);
 - `admin`.
 
-That the first two are separate is why *Fachpublikum* (only `budget`) and
-*Ratsmitglied* (both) can be told apart without a single extra line of code.
 *Recherche Plus* (since 09/2026) carries only `premium_models` and is granted
 **in addition** to another role; the permission is checked when the job is
 submitted and recorded in `deep_research_jobs.model`/`premium`, the daily

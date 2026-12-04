@@ -105,7 +105,7 @@ def test_speichern_und_endpunkt(tmp_path):
             store.save_vorbericht_zahlen(jahr, [asdict(w) for w in _lesung(jahr).werte], herkunft.Herkunft(
                 kind="ris", probe=[vz.PROBE], document_id=FIX[str(jahr)]["document_id"], label="Vorbericht"))
         assert "council_budget_preface_figures" not in store.herkunft_luecken()
-        a = haushalt_vorbericht_zahlen(series=["tax_trade"], _user={}, store=store)
+        a = haushalt_vorbericht_zahlen(series=["tax_trade"], store=store)
         assert [p["plan_budget_year"] for p in a["plans"]] == [2026, 2021]
         assert {f["series"] for p in a["plans"] for f in p["figures"]} == {"tax_trade"}
     finally:

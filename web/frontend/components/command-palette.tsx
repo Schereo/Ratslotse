@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { api, qs } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { darfAdmin, darfHaushalt, darfWerkzeuge } from "@/lib/rechte";
+import { darfAdmin, darfWerkzeuge } from "@/lib/rechte";
 import { openFeedback } from "@/components/feedback";
 import { useFeature } from "@/lib/features";
 import { openLotti } from "@/components/assistentin";
@@ -167,9 +167,7 @@ export function CommandPalette() {
       ...(neuerRat
         ? [{ key: "nav-neuer-rat", section: "Navigation", label: "Der neue Rat", icon: Landmark, run: () => go("/council/neuer-rat") } as Item]
         : []),
-      ...(darfHaushalt(user)
-        ? [{ key: "nav-haushalt", section: "Navigation", label: "Haushalt", icon: Euro, run: () => go("/haushalt") } as Item]
-        : []),
+      { key: "nav-haushalt", section: "Navigation", label: "Haushalt", icon: Euro, run: () => go("/haushalt") } as Item,
       ...(darfWerkzeuge(user)
         ? [{ key: "nav-werkzeuge", section: "Navigation", label: "Werkzeuge · Mehrheitsrechner", icon: Wrench, run: () => go("/werkzeuge/mehrheiten") } as Item]
         : []),

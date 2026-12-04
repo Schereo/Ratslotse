@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { darfAdmin, darfHaushalt, hatRecht } from "./rechte";
+import { darfAdmin, hatRecht } from "./rechte";
 
 // Die Rechteprüfung der ganzen Oberfläche. Ein Fehler hier hat zwei Gestalten,
 // und beide sind schlimm: jemanden aussperren, der darf — oder jemanden
@@ -7,20 +7,20 @@ import { darfAdmin, darfHaushalt, hatRecht } from "./rechte";
 
 describe("hatRecht", () => {
   it("erkennt ein vorhandenes Recht", () => {
-    expect(hatRecht({ permissions: ["budget"] }, "budget")).toBe(true);
-    expect(hatRecht({ permissions: ["admin", "budget"] }, "admin")).toBe(true);
+    expect(hatRecht({ permissions: ["mandate"] }, "mandate")).toBe(true);
+    expect(hatRecht({ permissions: ["admin", "mandate"] }, "admin")).toBe(true);
   });
 
   it("sagt nein zu einem Recht, das nicht dasteht", () => {
-    expect(hatRecht({ permissions: ["budget"] }, "admin")).toBe(false);
-    expect(hatRecht({ permissions: [] }, "budget")).toBe(false);
+    expect(hatRecht({ permissions: ["mandate"] }, "admin")).toBe(false);
+    expect(hatRecht({ permissions: [] }, "mandate")).toBe(false);
   });
 
   it("sagt nein, solange kein Konto da ist — auch beim Laden", () => {
     // Absicht: Ein kurz aufblitzender Link, den man gleich darauf nicht mehr
     // anklicken kann, ist schlechter als einer, der später erscheint.
     for (const u of [null, undefined, {}, { permissions: null }, { permissions: undefined }]) {
-      expect(hatRecht(u as never, "budget")).toBe(false);
+      expect(hatRecht(u as never, "mandate")).toBe(false);
     }
   });
 
@@ -28,12 +28,12 @@ describe("hatRecht", () => {
     // `!!` steht aus einem Grund in der Funktion: `user?.permissions?.includes`
     // liefert sonst `undefined`, und ein `checked={undefined}` macht aus einem
     // kontrollierten Eingabefeld ein unkontrolliertes.
-    expect(hatRecht(null, "budget")).toBe(false);
-    expect(typeof hatRecht(null, "budget")).toBe("boolean");
+    expect(hatRecht(null, "mandate")).toBe(false);
+    expect(typeof hatRecht(null, "mandate")).toBe("boolean");
   });
 
   it("prüft genau, nicht auf Teilzeichenketten", () => {
-    expect(hatRecht({ permissions: ["budget_readonly"] }, "budget")).toBe(false);
+    expect(hatRecht({ permissions: ["mandate_readonly"] }, "mandate")).toBe(false);
     expect(hatRecht({ permissions: ["superadmin"] }, "admin")).toBe(false);
   });
 
@@ -44,23 +44,11 @@ describe("hatRecht", () => {
   });
 });
 
-describe("darfHaushalt / darfAdmin", () => {
-  it("hängen an ihrem Recht, nicht aneinander", () => {
-    const ratsmitglied = { permissions: ["budget"] };
-    expect(darfHaushalt(ratsmitglied)).toBe(true);
-    expect(darfAdmin(ratsmitglied)).toBe(false);
-  });
-
-  it("Admin trägt beides — weil die Registry es so vergibt", () => {
-    const admin = { permissions: ["budget", "admin"] };
-    expect(darfHaushalt(admin)).toBe(true);
-    expect(darfAdmin(admin)).toBe(true);
-  });
-
-  it("ein gewöhnliches Konto darf keins von beiden", () => {
-    const nutzer = { permissions: [] };
-    expect(darfHaushalt(nutzer)).toBe(false);
-    expect(darfAdmin(nutzer)).toBe(false);
+describe("darfAdmin", () => {
+  it("hängt an seinem Recht, nicht an einem anderen", () => {
+    expect(darfAdmin({ permissions: ["mandate", "council_tools"] })).toBe(false);
+    expect(darfAdmin({ permissions: ["mandate", "admin"] })).toBe(true);
+    expect(darfAdmin({ permissions: [] })).toBe(false);
   });
 });
 
@@ -68,7 +56,7 @@ describe("darfWerkzeuge", () => {
   it("hängt am Recht council_tools und an keinem anderen", async () => {
     const { darfWerkzeuge } = await import("./rechte");
     expect(darfWerkzeuge({ permissions: ["council_tools"] })).toBe(true);
-    expect(darfWerkzeuge({ permissions: ["budget", "mandate"] })).toBe(false);
+    expect(darfWerkzeuge({ permissions: ["mandate"] })).toBe(false);
     expect(darfWerkzeuge(null)).toBe(false);
   });
 });
