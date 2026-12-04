@@ -3,7 +3,7 @@ title: Bewertungs-Scores
 description: Berechnung und Verwendung der Scores für Wichtigkeit, Tragweite und Gesprächswert von Ratsbeschlüssen.
 ---
 
-Für die mehr als 7.700 Beschlüsse seit 2018 berechnet Ratslotse drei Scores,
+Für die mehr als 22.500 Beschlüsse seit 2006 berechnet Ratslotse drei Scores,
 die beim Sichten des Bestands helfen. Eine kostengünstige, nachvollziehbare
 **Heuristik** ermittelt die Wichtigkeit. Ein LLM bewertet **Tragweite** und
 **Gesprächswert**. Die Tragweite fließt in die Wichtigkeit ein. Der

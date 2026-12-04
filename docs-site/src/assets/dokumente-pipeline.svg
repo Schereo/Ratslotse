@@ -32,7 +32,7 @@
   <rect x="20" y="196" width="260" height="104" rx="12" fill="#0b4a75"/>
   <text x="36" y="224" font-size="14.5" font-weight="700" fill="#ffffff">Sitzungsprotokoll</text>
   <text x="36" y="244" font-size="11.5" fill="#bcd9ee">PDF je Sitzung · ~820 Protokolle</text>
-  <text x="36" y="260" font-size="11.5" fill="#bcd9ee">lückenlos seit Januar 2018</text>
+  <text x="36" y="260" font-size="11.5" fill="#bcd9ee">seit 2006</text>
   <line x1="280" y1="248" x2="322" y2="248" stroke="#5b87a6" stroke-width="2" marker-end="url(#arrow)"/>
 
   <rect x="326" y="196" width="340" height="104" rx="12" fill="#ffffff" stroke="#94b8d0" stroke-width="1.5"/>
@@ -110,6 +110,6 @@
   </g>
 
   <!-- Fußnote -->
-  <text x="480" y="586" text-anchor="middle" font-size="11.5" fill="#5b87a6">Datenbestand lückenlos seit Januar 2018 · Aktualisierung täglich per Cron · nicht-öffentliche TOPs (N) bleiben außen vor</text>
+  <text x="480" y="586" text-anchor="middle" font-size="11.5" fill="#5b87a6">Datenbestand seit 2006 · Aktualisierung täglich per Cron · nicht-öffentliche TOPs (N) bleiben außen vor</text>
   <text x="480" y="604" text-anchor="middle" font-size="11.5" fill="#5b87a6">LLM nur für Protokoll-Extraktion und Klassifikation (DSGVO-Provider-Routing) — Vorlagen und Anlagen werden ohne LLM ausgewertet</text>
 </svg>

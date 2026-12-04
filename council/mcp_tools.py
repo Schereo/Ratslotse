@@ -979,7 +979,7 @@ _JAHRE = {"year_from": _JAHR, "year_to": _JAHR}
 TOOLS: dict[str, Tool] = {t.name: t for t in (
     Tool("search_decisions", "Beschlüsse suchen",
          "Durchsucht die Beschlüsse des Oldenburger Stadtrats und seiner Ausschüsse "
-         "(seit Januar 2018). Volltextsuche auf DEUTSCH über Titel, Beschlusstext, "
+         "(seit 2006). Volltextsuche auf DEUTSCH über Titel, Beschlusstext, "
          "Kurzfassung und Vorlage; die besten Treffer zuerst. Ohne query: die neuesten "
          "zuerst. Filter lassen sich kombinieren. Für Details eines Treffers "
          "get_decision mit seiner id.",

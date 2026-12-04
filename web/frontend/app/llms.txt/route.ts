@@ -35,7 +35,7 @@ export async function GET(): Promise<Response> {
     "> verständlich aufbereitet und jeweils mit Verweis auf das amtliche Ratsinformationssystem",
     "> (ratsinfo.oldenburg.de).",
     "",
-    "Datenbestand: Rat und Ausschüsse der Stadt Oldenburg, Sitzungen seit Januar 2018, laufend",
+    "Datenbestand: Rat und Ausschüsse der Stadt Oldenburg, Sitzungen seit 2006, laufend",
     "ergänzt. Kurzfassungen in einfacher Sprache entstehen automatisch; verbindlich ist der amtliche",
     "Wortlaut, den jede Beschluss-Seite mitzeigt.",
     "",
