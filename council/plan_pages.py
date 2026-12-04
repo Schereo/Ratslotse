@@ -63,9 +63,12 @@ STALE_DAYS = 730
 
 #: Der Satz neben „kein Bericht“ (§ 3.3a): Die Lücke sagt etwas über die
 #: Berichte, nichts über die Arbeit.
-#: Die gemeinsame Zeitachse der Übersicht beginnt, wo der Bestand beginnt
-#: (Sitzungen ab 01/2018), und reicht zehn Jahre nach vorn.
-ARCHIVE_START = "2018-01-01"
+#: Die gemeinsame Zeitachse der Übersicht beginnt, wo der Bestand beginnt,
+#: und reicht zehn Jahre nach vorn. Seit dem Archiv-Nachlauf vom 03./04.12.2026
+#: reichen die Sitzungen bis 2006 zurück (vorher 01/2018). Die Übersicht ist
+#: damit über 30 Jahre breit — die Oberfläche zoomt und scrollt seitwärts
+#: (components/plans/plan-zoom.tsx), sonst wären kurze Programme nur Striche.
+ARCHIVE_START = "2006-01-01"
 AXIS_YEARS_AHEAD = 10
 #: So viele Jahre hinter heute läuft ein Band ohne Enddatum blass aus.
 OPEN_END_YEARS = 3
@@ -358,8 +361,8 @@ def runway(plan: register.Plan, items: list[dict], state: str, today: str, stati
         "review": ({"x": _pos(_mid_date(plan.review_due), start, end), "label": _month(plan.review_due)}
                    if plan.review_due else None),
         "dues": due_marks(plan, start, end),
-        #: Vor 2018 kennt das Ratsinformationssystem keine Sitzungen: Dort
-        #: stehen keine Marken, weil es keine Daten gibt — nicht, weil nichts war.
+        #: Vor dem Beginn des Bestands stehen keine Marken, weil es keine Daten
+        #: gibt — nicht, weil nichts war.
         "archive_from": _pos(ARCHIVE_START, start, end) if start < ARCHIVE_START else None,
     }
 
@@ -674,8 +677,11 @@ def overview(store, today: str | None = None) -> dict:
             f["count"] += 1
     return {"as_of": today, "as_of_label": _datum_lang(today), "groups": groups, "references": references,
             "count": sum(len(g["plans"]) for g in groups),
+            # Jede Jahresmarke: Welche davon eine Zahl trägt, hängt am Zoom
+            # (components/plans/plan-zoom.tsx), nicht an der Achse.
             "axis": {"start": start, "end": end, "today": _pos(today, start, end),
-                     "ticks": [t for t in _ticks(start, end) if int(t["label"]) % 2 == 0],
+                     "ticks": [{"label": str(y), "x": _pos(f"{y}-01-01", start, end)}
+                               for y in range(int(start[:4]), int(end[:4]) + 1)],
                      "fade": round(_pos(f"{int(start[:4]) + OPEN_END_YEARS}-01-01", start, end), 4)},
             "fields": sorted(fields.values(), key=lambda f: f["label"]),
             "views": views(cards, today),

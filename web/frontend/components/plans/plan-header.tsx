@@ -47,11 +47,11 @@ function Runway({ runway, stations, onStation, onPoint }: {
     <div className="@container/axis">
       <div className="relative h-[68px]">
         {runway.archive_from != null && (
-          // Vor 2018 kennt das Ratsinformationssystem keine Sitzungen: Die Fläche
-          // sagt „hier fehlen die Daten“, nicht „hier war nichts“.
+          // Vor dem Beginn des Bestands (2006, council/plan_pages.py) fehlen die
+          // Sitzungen: Die Fläche sagt „hier fehlen die Daten“, nicht „hier war nichts“.
           <span aria-hidden className="absolute inset-y-0 left-0 border-r border-dashed border-muted-foreground/50 bg-muted-foreground/[0.07]"
             style={{ width: percent(runway.archive_from) }}>
-            <span className="absolute bottom-1 left-1.5 font-mono text-[10px] leading-none text-muted-foreground">vor 2018</span>
+            <span className="absolute bottom-1 left-1.5 font-mono text-[10px] leading-none text-muted-foreground">vor 2006</span>
           </span>
         )}
         <div aria-hidden className="absolute inset-0"><AxisGrid ticks={runway.ticks} today={runway.today} /></div>
@@ -115,7 +115,7 @@ function RunwayLegend({ runway }: { runway: PlanRunway }) {
       {runway.review && <li className={item}><Diamond /> Überprüfung vorgesehen</li>}
       {runway.dues.length > 0 && <li className={item}><DueGlyph className="scale-[0.7]" /> Termin laut Plan</li>}
       {runway.band?.open_end && <li className={item}>Band läuft aus: ohne Enddatum</li>}
-      {runway.archive_from != null && <li className={item}>vor 2018: nicht im Ratsinformationssystem</li>}
+      {runway.archive_from != null && <li className={item}>vor 2006: nicht im Bestand</li>}
     </ul>
   );
 }
@@ -180,7 +180,7 @@ function Title({ plan }: { plan: PlanDetail }) {
         {adoption && (
           <span className="text-meta text-muted-foreground">
             {[adoption.committee, formatDate(adoption.date), vote, adoption.label].filter(Boolean).join(" · ")}
-            {!adoption.template_number && " · vor 2018, nicht im Ratsinformationssystem"}
+            {!adoption.template_number && adoption.date < "2006" && " · vor 2006, nicht im Bestand"}
           </span>
         )}
         {adoption?.template_number && (
