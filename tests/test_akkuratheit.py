@@ -401,11 +401,15 @@ def test_rerank_cache_spart_den_teuren_schritt(monkeypatch):
     zweimal zahlen. Gemessen: 3,6 s → 0,07 s bei identischer Reihenfolge."""
     aufrufe = {"n": 0}
 
+    # Scores hang on the text, not on the position: rerank() hands the pairs
+    # to the model sorted by length, so a score that landed on the wrong id
+    # would break the order asserted below.
+    rang = {"Stadion Maastrichter Straße": 3.0, "Radweg": 2.0, "Hafen": 1.0}
+
     class _Fake:
-        def rerank(self, query, texte):
+        def rerank(self, query, texte, **_):
             aufrufe["n"] += 1
-            # Später gelistete Dokumente sollen schlechter ranken.
-            return [1.0 - i for i, _ in enumerate(texte)]
+            return [rang.get(t, 0.0) for t in texte]
 
     emb._RERANK_CACHE.clear()
     monkeypatch.setattr(emb, "_get_reranker", lambda: _Fake())
