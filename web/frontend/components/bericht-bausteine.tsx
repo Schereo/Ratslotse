@@ -33,7 +33,7 @@ import {
   seitText, stationen, tabellenAuswertung, text, urteil, zahlenSpalten, zahlTeile, zeilen, zeitachse,
   type BausteinTyp, type Daten, type SichtbarerBaustein, type Station, type Ton,
 } from "@/lib/bausteine";
-import { decisionHref, planHref } from "@/lib/routes";
+import { decisionHref } from "@/lib/routes";
 import { useCountUp } from "@/lib/use-countup";
 import { useImBild } from "@/lib/use-im-bild";
 import { cn } from "@/lib/utils";
@@ -706,13 +706,6 @@ function Verfahrensstand({ d }: { d: Daten }) {
           );
         })}
       </ol>
-      {text(d.plan) && (
-        <Link href={planHref(text(d.plan))}
-          className="group mt-3 inline-flex min-h-6 items-center gap-0.5 text-meta font-medium text-primary hover:underline">
-          Plan auf der Karte
-          <ChevronRight aria-hidden className="h-3.5 w-3.5 transition-transform duration-tipp ease-out-strong group-hover:translate-x-0.5" />
-        </Link>
-      )}
     </div>
   );
 }
