@@ -55,6 +55,11 @@ public enum AppRoute: Sendable, Hashable {
     /// und nähme sie sie auf, schickte die ausgelieferte App (ohne diesen
     /// Fall) jeden solchen Link gleich wieder ins Web.
     case saved
+    /// The majority calculator (`/werkzeuge/mehrheiten`, permission
+    /// `council_tools`) — native since 12/2026. The universal-link file does
+    /// not claim `/werkzeuge`, so links from outside still open the web; this
+    /// case is for the app's own stack (and for Lotti, who explains it).
+    case majorities
     case admin
     case web(URL)
 }
@@ -108,6 +113,7 @@ public struct AppRouter: Sendable {
                   let top = value("top"), !top.isEmpty else { return .tab(.council) }
             return .agendaItem(ksinr: ksinr, item: top)
         case "/council/ideen": return .ideas
+        case "/werkzeuge/mehrheiten": return .majorities
         case "/council/neuer-rat":
             // Ausdrücklich ins Web: Die Seite gibt es nur dort. Die
             // Universal-Link-Datei nimmt sie mit `NOT` aus — sonst ginge ein
@@ -222,6 +228,7 @@ public struct AppRouter: Sendable {
         case .analysis:
             components.path = "/council"; components.queryItems = [.init(name: "tab", value: "analysis")]
         case .saved: components.path = "/bookmarks"
+        case .majorities: components.path = "/werkzeuge/mehrheiten"
         case .admin: return nil
         case .web(let url): return url
         }

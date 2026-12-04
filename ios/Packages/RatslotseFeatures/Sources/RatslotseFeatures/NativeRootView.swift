@@ -241,6 +241,7 @@ private extension AppRoute {
         case .subscriptions: "Ausschuss-Abos"
         case .saved: "Merkliste"
         case .quiz: "Oldenburg-Quiz"
+        case .majorities: "Mehrheitsrechner"
         default: "Ratslotse"
         }
     }
@@ -897,6 +898,9 @@ private struct RatsSidebarNavigation: View {
                 // Not a destination: the budget opens on the web, like the
                 // row in the phone's "Mehr" sheet (`MoreHubView.haushaltURL`).
                 sidebarLink("Haushalt", .euro) { openURL(MoreHubView.haushaltURL) }
+                if model.user?.can("council_tools") ?? false {
+                    sidebarRouteButton("Mehrheitsrechner", .wrench, route: .majorities)
+                }
             }
             .padding(.horizontal, 10)
 
@@ -943,6 +947,38 @@ private struct RatsSidebarNavigation: View {
             .padding(.bottom, 12)
         }
         .background(RatsColor.card.ignoresSafeArea())
+    }
+
+    /// A sidebar row for a page on the stack (no tab of its own) — same shape
+    /// as a destination; marked while that page is on top.
+    private func sidebarRouteButton(_ label: String, _ glyph: RatsGlyph, route: AppRoute) -> some View {
+        let on = model.navigation.last == route
+        return Button {
+            model.tabletPage = nil
+            model.navigation = [route]
+        } label: {
+            HStack(spacing: 11) {
+                RatsGlyphView(glyph: glyph, color: on ? RatsColor.primaryText : RatsColor.secondary)
+                    .frame(width: 20, height: 20)
+                    .frame(width: 34, height: 34)
+                    .background(on ? RatsColor.primary : RatsColor.stage)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                Text(label)
+                    .font(RatsFont.body(13.5, weight: on ? .semibold : .medium))
+                    .foregroundStyle(on ? RatsColor.text : RatsColor.bodyText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 8)
+            .frame(minHeight: 45)
+            .background(on ? RatsColor.primary.opacity(0.08) : Color.clear)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RatsNavigationButtonStyle())
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     /// A sidebar row that leaves the app — same shape as a destination, with
@@ -1160,6 +1196,7 @@ struct RouteDestinationView: View {
         case .analysis: CouncilInsightsView(model: model)
         case .saved: SavedCouncilView(model: model)
         case .admin: AdminView(model: model)
+        case .majorities: MajorityCalculatorView(model: model)
         case .sharedAnswer(let token): SharedAnswerView(model: model, token: token)
         case .web(let url): ExternalWebView(url: url)
         default: EmptyView()
