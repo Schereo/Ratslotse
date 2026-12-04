@@ -75,8 +75,13 @@ def decision_from_item(item_number: str | None, title: str | None, template_numb
     vote = "unanimous" if "einstimmig" in result.lower() else None
     v = _VOTES.search(result)
     if v:
-        no, abstain = _number(v.group("rest"), "Nein"), _number(v.group("rest"), "Enthaltung")
-        if vote is None and no is not None:
+        rest = v.group("rest")
+        yes, no, abstain = _number(rest, "Ja"), _number(rest, "Nein"), _number(rest, "Enthaltung")
+        if not (yes or no or abstain):
+            # "Ja: 0, Nein: 0, Enthaltung: 0" is the empty form: no vote was recorded
+            # (on noted and postponed items too). Read as numbers it was "unanimous".
+            no = abstain = None
+        elif vote is None and no is not None:
             vote = "unanimous" if no == 0 and not abstain else "majority"
     return {
         "item_number": re.sub(r"^\D+", "", item_number or "").strip() or None,
