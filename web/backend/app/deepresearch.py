@@ -727,7 +727,7 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
         store.close()
 
 
-def _bausteine_schreiben(job: DeepJob, ratslotse_db: str, m: dict,
+def _bausteine_schreiben(job: DeepJob, ratslotse_db: str, council_db: str, m: dict,
                          candidates: list[dict]) -> tuple[str, bool]:
     """The report from blocks (Recherche Plus, switch ``recherche-bausteine``).
 
@@ -738,8 +738,12 @@ def _bausteine_schreiben(job: DeepJob, ratslotse_db: str, m: dict,
     """
     from council import report_plan
     _emit(job, {"type": "step", "text": "Form des Berichts wählen"})
+    store = None
     try:
+        # Procedure, vote and reading fill themselves from the council store.
+        store = CouncilStore(council_db)
         res = report_plan.write(job.suchfrage, candidates, model=job.model, oneshot=True,
+                                conn=store._conn,  # noqa: SLF001
                                 presse=m.get("press_releases"), debatten=m.get("debates"),
                                 geld=m.get("money"), planungen=m.get("planning_procedures"),
                                 anlagen=m.get("attachments"), stand=m.get("records_state"),
@@ -747,6 +751,9 @@ def _bausteine_schreiben(job: DeepJob, ratslotse_db: str, m: dict,
     except Exception:  # noqa: BLE001 — the old report takes over
         _log.warning("deep %s: report from blocks failed", job.id, exc_info=True)
         res = None
+    finally:
+        if store is not None:
+            store.close()
     if res is None or job.stop.is_set():
         _emit(job, {"type": "step", "detail": "wie gewohnt"})
         return "", False
@@ -790,7 +797,7 @@ def _schreiben_und_abschliessen(job: DeepJob, ratslotse_db: str, council_db: str
         buf = ""
         gezaehlt = False
         if job.blocks and not teilbericht:
-            buf, gezaehlt = _bausteine_schreiben(job, ratslotse_db, m, candidates)
+            buf, gezaehlt = _bausteine_schreiben(job, ratslotse_db, council_db, m, candidates)
         for versuch in range(0 if buf else 3):
             if versuch > 0:
                 _emit(job, {"type": "replace", "text": vermerk})

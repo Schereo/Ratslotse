@@ -516,9 +516,27 @@ iOS-Schrift.
   Bricolage 24). Verlauf als Zeitstrahl (RG-03), die jüngste Station gefüllt
   mit Halo. Tagesordnung mit den Ergebnis-Badges der Beschlussseiten.
   Positionen mit Parteipunkt, Name 700 und Haltungs-Chip in Semantik-Tints.
-  Zitate kursiv mit Primär-Linie, Urheber in Mono. Was die Unterlagen nicht
-  hergeben, steht gestrichelt und kursiv (§ 4). Jeder Beleg steht im Satz,
-  nie in einer eigenen Zeile.
+  Was die Unterlagen nicht hergeben, steht gestrichelt und kursiv (§ 4) mit
+  gestricheltem Kreis. Jeder Beleg steht im Satz, nie in einer eigenen Zeile.
+  Vor jeder Überschrift ein 16-px-Zeichen in Primär /70 (Verlauf, Kennzahlen,
+  Abstimmung …): Man sieht die Form des Berichts beim Überfliegen.
+  **Datenbausteine stehen auf einer Karte** (`bg-card`, Rahmen, Radius 12),
+  Fließtext bleibt auf der Seite: Kennzahlen, Tabelle, Verfahrensstand,
+  Abstimmung. **Verfahrensstand** (Daten aus der Datenbank): Mono-Kicker mit
+  Kennung und rechts „Schritt 3 von 5“ bzw. „nächste Beratung in 2 Wochen“,
+  darunter der Zeitstrahl. Erledigt = gefüllter Punkt auf durchgezogener
+  Schiene, eine Sitzung ohne verzeichnetes Ergebnis = hohler Punkt, der
+  aktuelle Schritt in der primary/6-Box („LÄUFT GERADE“ / „ALS NÄCHSTES“),
+  was aussteht gestrichelt. Künftige Termine sagen ihren Abstand („in 2
+  Wochen“, im Browser gerechnet). **Abstimmung** als Text wie die Kachel der
+  Eckdaten, nie als Grafik, darunter „IM SELBEN TAGESORDNUNGSPUNKT“ die
+  Vertagungs- und Änderungsanträge. Zeilen mit Beschluss öffnen ihn: Fläche
+  und Pfeil unter dem Zeiger. **Bewegung** (§ 7): Die Bausteine laufen
+  gestaffelt ein, Verlauf und Verfahrensstand gehen chronologisch auf
+  (`.zeitleiste-auf`), Kennzahlen zählen hoch (`useCountUp`), das Urteil und
+  das Ergebnis der Abstimmung springen kurz auf (`animate-pop-in`). Am
+  aktuellen Schritt läuft ein Ring nach außen und ruht 60 % des Takts
+  (`.verfahren-jetzt`).
 - **Parteien** (RG-09): Dot + Label 700 + Position 1–2 Sätze + Paraphrase kursiv
   „— Sprecher, Datum"; Badge „uneinheitlich" (Amber); Fußzeile „Paraphrasen,
   keine wörtlichen Zitate". Die Kopfzeile (Name · Haltung · Beiträge · „Dazu

@@ -3107,8 +3107,9 @@ def _planungen_block(planungen: list[dict] | None) -> str:
     if not planungen:
         return ""
     zeilen = "\n".join(
-        f"- {p.get('template_title') or p.get('template_number')}: {p.get('committee')} am "
-        f"{_datum_de(p.get('date'))}" for p in planungen[:8])
+        f"- {p.get('template_title') or p.get('template_number')}"
+        + (f" (Vorlage {p['template_number']})" if p.get("template_title") and p.get("template_number") else "")
+        + f": {p.get('committee')} am {_datum_de(p.get('date'))}" for p in planungen[:8])
     return ("\nGEPLANTE NÄCHSTE STATIONEN (aus den Beratungsfolgen — für den Abschnitt "
             "„Wie es weitergeht“; als Termin nennen, NIE mit [id]):\n" + zeilen + "\n")
 
