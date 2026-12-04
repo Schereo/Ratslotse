@@ -2,7 +2,8 @@
 
 // Kern-Visual der Haushalts-Übersicht (Design H-03, Empfehlung aus dem
 // Variantenvergleich H-02…H-04): zwei gestapelte Leisten „Woher"/„Wohin" auf
-// GEMEINSAMER Achse — 100 % = die größere der beiden Summen. Endet die
+// GEMEINSAMER Achse — 100 % = die größte Summe über ALLE Jahre der Seite
+// (seit 12/2026, davor die größere des gezeigten Jahres). Endet die
 // Einnahmen-Leiste früher, ist der Überhang das Minus: Er wird als
 // schraffierter Rücklagen-Kasten gezeigt (die eine Stärke des verworfenen
 // Sankeys, hierher übernommen). Kein Sankey: Der Plan kennt keine
@@ -11,6 +12,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
+import { Gleichhoch } from "@/components/gleichhoch";
 import { SegmentText } from "@/components/grafik/gegenbalken";
 import { bereichKanon } from "@/lib/haushalt-bereiche";
 import { HaushaltZeile, bereichSlug, deMio, mio } from "@/lib/haushalt";
@@ -116,8 +118,37 @@ function Detail({ z, gepinnt, onClose, onOpen }: {
   );
 }
 
-export function Gegenbalken({ zeilen, year, entwurf = false }: {
-  zeilen: HaushaltZeile[]; year: number;
+type Reihe = { z: HaushaltZeile; value: number }[];
+
+/** Ein Jahr, aufbereitet für die beiden Leisten — `null` ohne Summenzeile. */
+function aufbereiten(year: number, zeilen: HaushaltZeile[]) {
+  const parts = zeilen.filter((z) => z.is_total !== 1);
+  const gesamt = zeilen.find((z) => z.is_total === 1);
+  if (!gesamt || !parts.length) return null;
+  const sortiert = (key: "revenues" | "expenses"): Reihe =>
+    parts
+      .map((z) => ({ z, value: mio(z[key]) ?? 0 }))
+      .filter((x) => x.value > 0)
+      .sort((a, b) => b.value - a.value);
+  return {
+    year, parts,
+    einSumme: mio(gesamt.revenues) ?? 0,
+    ausSumme: mio(gesamt.expenses) ?? 0,
+    // Saldo aus den Rohwerten runden — 812,9 − 883,9 ergäbe −71,0, tatsächlich −71,1.
+    balance: mio((gesamt.revenues ?? 0) - (gesamt.expenses ?? 0)) ?? 0,
+    ein: sortiert("revenues"),
+    aus: sortiert("expenses"),
+  };
+}
+
+export function Gegenbalken({ jahre, year, entwurf = false }: {
+  /** ALLE Jahre der Seite, nicht nur das gezeigte: Sie geben den gemeinsamen
+   *  Maßstab vor, und die Legenden halten die Höhe des höchsten Jahres — so
+   *  stehen die Leisten beim Durchklicken an derselben Stelle und sind
+   *  gleich skaliert (Tim, 04.12.2026: „dadurch kann man die Balken schwer
+   *  vergleichen"). */
+  jahre: { year: number; zeilen: HaushaltZeile[] }[];
+  year: number;
   /** Entwurf der Verwaltung: Wie das Minus gedeckt wird, steht erst mit dem
    *  Beschluss fest — die Schraffur bleibt, der Zusatz „aus der Rücklage"
    *  entfällt. */
@@ -136,37 +167,82 @@ export function Gegenbalken({ zeilen, year, entwurf = false }: {
   const pinnen = (w: Wahl) =>
     setGepinnt((g) => (g?.area === w.area && g.page === w.page ? null : w));
 
-  const parts = zeilen.filter((z) => z.is_total !== 1);
-  const gesamt = zeilen.find((z) => z.is_total === 1);
-  if (!gesamt || !parts.length) return null;
+  const alle = jahre
+    .map((j) => aufbereiten(j.year, j.zeilen))
+    .filter((j): j is NonNullable<typeof j> => j !== null);
+  const dieses = alle.find((j) => j.year === year);
+  if (!dieses) return null;
+  const { parts, einSumme, ausSumme, balance, ein, aus } = dieses;
 
-  const einSumme = mio(gesamt.revenues) ?? 0;
-  const ausSumme = mio(gesamt.expenses) ?? 0;
-  const skala = Math.max(einSumme, ausSumme);
-  // Saldo aus den Rohwerten runden — 812,9 − 883,9 ergäbe −71,0, tatsächlich −71,1.
-  const balance = mio((gesamt.revenues ?? 0) - (gesamt.expenses ?? 0)) ?? 0;
-  const einEnde = (einSumme / skala) * 100; // wo die kürzere Leiste endet
+  // EIN Maßstab für alle Jahre: 100 % = die größte Summe, die irgendein Jahr
+  // hat. Bis 12/2026 war es die größere Summe des gezeigten Jahres — jede
+  // Leiste füllte die Breite, und 588 Mio. € (2020) sahen aus wie 939 (2027).
+  const skala = Math.max(...alle.map((j) => Math.max(j.einSumme, j.ausSumme)));
+  const einEnde = (einSumme / skala) * 100;
+  const ausEnde = (ausSumme / skala) * 100;
+  // Der Überhang ist schmal, wenn das Label nicht hineinpasst — dann steht es
+  // darunter, und die Achse braucht in JEDEM Jahr diese Höhe, sobald es in
+  // einem so ist (sonst spränge die Ausgaben-Leiste).
+  const schmal = (j: { einSumme: number; ausSumme: number }) =>
+    ((j.ausSumme - j.einSumme) / skala) * 100 < 20;
+  const achseHoch = alle.some((j) => j.balance < 0 && schmal(j));
 
-  const sortiert = (key: "revenues" | "expenses") =>
-    [...parts]
-      .map((z) => ({ z, value: mio(z[key]) ?? 0 }))
-      .filter((x) => x.value > 0)
-      .sort((a, b) => b.value - a.value);
-
-  const ein = sortiert("revenues");
-  const aus = sortiert("expenses");
   const gewaehlte = aktiv ? parts.find((z) => z.area === aktiv) : null;
   const oeffnen = (area: string) => router.push(`/haushalt/bereich?name=${bereichSlug(area)}`);
 
   // Legende: alles, was in der Leiste kein Label mehr trägt, steht hier als Text.
-  const legende = (rows: { z: HaushaltZeile; value: number }[]) => {
+  const legende = (rows: Reihe) => {
     const klein = rows.filter(({ value }) => (value / skala) * 100 <= 7);
     const gezeigt = klein.slice(0, 4);
     const rest = klein.slice(4);
     return { gezeigt, rest, restSumme: rest.reduce((s, r) => s + r.value, 0) };
   };
-  const einLeg = legende(ein);
-  const ausLeg = legende(aus);
+  // Die Legenden stehen zwischen bzw. unter den Leisten — sie halten die Höhe
+  // des Jahres mit der längsten Legende (`Gleichhoch`).
+  const legendeEin = (rows: Reihe) => {
+    const leg = legende(rows);
+    return (
+      <>
+        <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1">
+          {leg.gezeigt.map(({ z, value }) => (
+            <span key={z.area} className="inline-flex items-center gap-1.5 text-[11px] text-foreground/80">
+              <span className="h-2 w-2 rounded-[2px]" style={{ background: `var(--hh-ein-${Math.min(rows.findIndex((e) => e.z === z), 6)})` }} />
+              {bereichKanon(z.area).name} {deMio(value)}&#8239;Mio.&nbsp;€
+            </span>
+          ))}
+          {leg.rest.length > 0 && (
+            <span className="text-[11px] text-muted-foreground">{leg.rest.length} weitere {deMio(leg.restSumme)}&#8239;Mio.&nbsp;€</span>
+          )}
+        </div>
+        {rows[0] && (
+          <p className="mt-1.5 max-w-[74ch] text-[11.5px] leading-relaxed text-muted-foreground">
+            Der größte Abschnitt ist keine einzelne Einnahmequelle. Im Bereich
+            „{bereichKanon(rows[0].z.area).name}“ verbucht die Stadt Steuern und allgemeine
+            Zuweisungen zentral. Die tatsächlichen Einnahmearten zeigt weiter unten der
+            Abschnitt <em>Woher kommt das Geld?</em>
+          </p>
+        )}
+      </>
+    );
+  };
+  const legendeAus = (rows: Reihe) => {
+    const leg = legende(rows);
+    return (
+      <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1">
+        {leg.gezeigt.map(({ z, value }) => (
+          <span key={z.area} className="inline-flex items-center gap-1.5 text-[11px] text-foreground/80">
+            <span className="h-2 w-2 rounded-[2px]" style={{ background: `var(--hh-aus-${Math.min(rows.findIndex((a) => a.z === z), 9)})` }} />
+            {bereichKanon(z.area).name} {deMio(value)}&#8239;Mio.&nbsp;€
+          </span>
+        ))}
+        {leg.rest.length > 0 && (
+          <span className="text-[11px] text-muted-foreground">{leg.rest.length} weitere {deMio(leg.restSumme)}&#8239;Mio.&nbsp;€</span>
+        )}
+      </div>
+    );
+  };
+  // Die Breite gleitet beim Jahreswechsel: So sieht man, was größer wird.
+  const gleiten = "transition-[width] duration-300 ease-out motion-reduce:transition-none";
 
   return (
     <div>
@@ -195,30 +271,12 @@ export function Gegenbalken({ zeilen, year, entwurf = false }: {
       <p className="mb-1.5 text-[12.5px] font-semibold">
         Wo Einnahmen verbucht werden <span className="font-normal text-muted-foreground">— {deMio(einSumme)}&#8239;Mio.&nbsp;€</span>
       </p>
-      <div style={{ width: `${einEnde}%` }}>
+      <div className={gleiten} style={{ width: `${einEnde}%` }}>
         <Leiste page="ein" zeilen={ein} skala={einSumme} aktiv={aktiv}
           onHover={(b) => setHover({ page: "ein", area: b })}
           onPin={(b) => pinnen({ page: "ein", area: b })} />
       </div>
-      <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1">
-        {einLeg.gezeigt.map(({ z, value }, i) => (
-          <span key={z.area} className="inline-flex items-center gap-1.5 text-[11px] text-foreground/80">
-            <span className="h-2 w-2 rounded-[2px]" style={{ background: `var(--hh-ein-${Math.min(ein.findIndex((e) => e.z === z), 6)})` }} />
-            {bereichKanon(z.area).name} {deMio(value)}&#8239;Mio.&nbsp;€
-          </span>
-        ))}
-        {einLeg.rest.length > 0 && (
-          <span className="text-[11px] text-muted-foreground">{einLeg.rest.length} weitere {deMio(einLeg.restSumme)}&#8239;Mio.&nbsp;€</span>
-        )}
-      </div>
-      {ein[0] && (
-        <p className="mt-1.5 max-w-[74ch] text-[11.5px] leading-relaxed text-muted-foreground">
-          Der größte Abschnitt ist keine einzelne Einnahmequelle. Im Bereich
-          „{bereichKanon(ein[0].z.area).name}“ verbucht die Stadt Steuern und allgemeine
-          Zuweisungen zentral. Die tatsächlichen Einnahmearten zeigt weiter unten der
-          Abschnitt <em>Woher kommt das Geld?</em>
-        </p>
-      )}
+      <Gleichhoch aktiv={year} varianten={alle.map((j) => ({ key: j.year, inhalt: legendeEin(j.ein) }))} />
       {wahl?.page === "ein" && <Detail z={gewaehlte} gepinnt={!!gepinnt} onClose={() => { setGepinnt(null); setHover(null); }} onOpen={oeffnen} />}
       </div>
 
@@ -226,16 +284,16 @@ export function Gegenbalken({ zeilen, year, entwurf = false }: {
           bei Plus ein grüner Überschuss-Vermerk — nie interpoliert. Bei
           schmalem Überhang steht das Label rechtsbündig UNTER dem Kasten
           (wie H-03 mobil), sonst liefe es aus der Karte. */}
-      <div className={cn("relative my-3.5", 100 - einEnde < 20 && balance < 0 ? "h-10" : "h-6")}>
+      <div className={cn("relative my-3.5", achseHoch ? "h-10" : "h-6")}>
         <div className="absolute inset-x-0 top-3 border-t border-border/60" />
         {balance < 0 && (
           <>
             <div className="absolute -top-1.5 h-9 border-l border-dashed border-signal" style={{ left: `${einEnde}%` }} />
             <div
               className="absolute top-1 flex h-4 items-center justify-center rounded border border-signal/55 hh-schraffur"
-              style={{ left: `${einEnde}%`, right: 0 }}
+              style={{ left: `${einEnde}%`, right: `${100 - ausEnde}%` }}
             >
-              {100 - einEnde >= 20 && (
+              {!schmal(dieses) && (
                 <span className="whitespace-nowrap font-mono text-[9.5px] font-bold uppercase text-signal">
                   {/* Schraffur = aus der Rücklage gedeckt; das stand nirgends
                       dabei, und der Kasten hing frei zwischen den Balken
@@ -244,8 +302,9 @@ export function Gegenbalken({ zeilen, year, entwurf = false }: {
                 </span>
               )}
             </div>
-            {100 - einEnde < 20 && (
-              <p className="absolute right-0 top-6 font-mono text-[9.5px] font-bold uppercase text-signal">
+            {schmal(dieses) && (
+              <p className="absolute top-6 whitespace-nowrap font-mono text-[9.5px] font-bold uppercase text-signal"
+                style={{ right: `${100 - ausEnde}%` }}>
                 {deMio(-balance)}&#8239;Mio.&nbsp;€ geplantes Minus{!entwurf && " · aus der Rücklage"}
               </p>
             )}
@@ -258,7 +317,8 @@ export function Gegenbalken({ zeilen, year, entwurf = false }: {
             damit als Gegenstück zum orangefarbenen Minus da: gut gegen
             schlecht, ohne dass irgendwer das behaupten wollte. */}
         {balance > 0 && (
-          <span className="absolute right-0 top-0 rounded-full border border-border bg-muted px-2 py-0.5 text-[10.5px] font-semibold text-foreground/80">
+          <span style={{ right: `${100 - Math.max(einEnde, ausEnde)}%` }}
+            className="absolute top-0 whitespace-nowrap rounded-full border border-border bg-muted px-2 py-0.5 text-[10.5px] font-semibold text-foreground/80">
             +{deMio(balance)}&#8239;Mio.&nbsp;€ Überschuss geplant
           </span>
         )}
@@ -268,22 +328,12 @@ export function Gegenbalken({ zeilen, year, entwurf = false }: {
       <p className="mb-1.5 text-[12.5px] font-semibold">
         Wo Ausgaben verbucht werden <span className="font-normal text-muted-foreground">— {deMio(ausSumme)}&#8239;Mio.&nbsp;€</span>
       </p>
-      <div style={{ width: `${(ausSumme / skala) * 100}%` }}>
+      <div className={gleiten} style={{ width: `${ausEnde}%` }}>
         <Leiste page="aus" zeilen={aus} skala={ausSumme} aktiv={aktiv}
           onHover={(b) => setHover({ page: "aus", area: b })}
           onPin={(b) => pinnen({ page: "aus", area: b })} />
       </div>
-      <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1">
-        {ausLeg.gezeigt.map(({ z, value }) => (
-          <span key={z.area} className="inline-flex items-center gap-1.5 text-[11px] text-foreground/80">
-            <span className="h-2 w-2 rounded-[2px]" style={{ background: `var(--hh-aus-${Math.min(aus.findIndex((a) => a.z === z), 9)})` }} />
-            {bereichKanon(z.area).name} {deMio(value)}&#8239;Mio.&nbsp;€
-          </span>
-        ))}
-        {ausLeg.rest.length > 0 && (
-          <span className="text-[11px] text-muted-foreground">{ausLeg.rest.length} weitere {deMio(ausLeg.restSumme)}&#8239;Mio.&nbsp;€</span>
-        )}
-      </div>
+      <Gleichhoch aktiv={year} varianten={alle.map((j) => ({ key: j.year, inhalt: legendeAus(j.aus) }))} />
       {wahl?.page === "aus" && <Detail z={gewaehlte} gepinnt={!!gepinnt} onClose={() => { setGepinnt(null); setHover(null); }} onOpen={oeffnen} />}
       </div>
 

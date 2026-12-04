@@ -35,7 +35,8 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Beleg } from "@/components/haushalt/source";
+import { Gleichhoch } from "@/components/gleichhoch";
+import { Beleg, BelegPlatz } from "@/components/haushalt/source";
 import { type Abschluss, HaushaltZeile, abschlussSatz, deMio, mio, summe } from "@/lib/haushalt";
 import { cn } from "@/lib/utils";
 import { useErklaerAnker } from "@/lib/erklaer-anker";
@@ -86,25 +87,62 @@ export function Summe({ label, value, ton, beleg, plan }: {
   );
 }
 
-export function Tafel({ zeilen, year, aktuell, entwurf = false, ist = null, aktion, children }: {
-  zeilen: HaushaltZeile[];
+/** Ein Jahr der Tafel — die Seite reicht ALLE Jahre herein, damit der Kopf
+ *  so hoch ist wie der höchste (`Gleichhoch`). */
+export type TafelJahr = {
   year: number;
-  /** Ist das das jüngste Haushaltsjahr? Steuert nur die Zeitform. */
+  zeilen: HaushaltZeile[];
+  /** Ist das das jüngste beschlossene Haushaltsjahr? Steuert nur die Zeitform. */
   aktuell: boolean;
   /** Der Entwurf der Verwaltung, für den es noch keinen beschlossenen Plan
    *  gibt (`council/budget_draft.py`). Dann plant nicht „Oldenburg", sondern
    *  die Verwaltung — und der Satz über die Rücklage entfällt: Wie das Minus
    *  gedeckt wird, beschließt erst der Rat. Gesagt wird das EINMAL, hier. */
-  entwurf?: boolean;
+  entwurf: boolean;
   /** Was laut Jahresabschluss tatsächlich herauskam (`abschluss()` in
    *  lib/haushalt.ts) — dann führt das Ist, der Plan steht daneben. */
-  ist?: Abschluss | null;
+  ist: Abschluss | null;
+};
+
+export function Tafel({ jahre, year, aktion, children }: {
+  jahre: TafelJahr[];
+  /** Das gezeigte Jahr. */
+  year: number;
   /** Umschalter o. Ä., sitzt im Fuß der Tafel. */
   aktion?: ReactNode;
   /** Das Kern-Visual (Gegenbalken bzw. 100-Euro-Ansicht). */
   children?: ReactNode;
 }) {
   const anker = useErklaerAnker("tafel", "Die Anzeigetafel");
+  const gezeigt = jahre.find((j) => j.year === year);
+  // Ohne Zahl keine Tafel — aber die Seite behält ihre Hauptüberschrift,
+  // sonst fehlt ihr das h1 (axe-Wächter gegen die leere Datenbank, 11/2026).
+  if (!gezeigt || mio(summe(gezeigt.zeilen)?.expenses) == null) {
+    return <h1 className="sr-only">Haushalt der Stadt Oldenburg</h1>;
+  }
+  // Der Kopf hält die Höhe des höchsten Jahres: Sonst stünde das Kern-Visual
+  // darunter in jedem Jahr woanders, und wer die Jahre durchklickt, um die
+  // Balken zu vergleichen, sähe sie springen (Tim, 04.12.2026).
+  return (
+    <div {...anker} className="hh-tafel rounded-2xl p-4 sm:p-6">
+      <Gleichhoch aktiv={year} varianten={jahre
+        .filter((j) => mio(summe(j.zeilen)?.expenses) != null)
+        .map((j) => ({ key: j.year, inhalt: <TafelKopf j={j} geist={j.year !== year} /> }))} />
+
+      {children && <div className="mt-5">{children}</div>}
+
+      {aktion && (
+        <div className="mt-5 flex justify-end border-t border-border pt-4">{aktion}</div>
+      )}
+    </div>
+  );
+}
+
+/** Kopf und Fußnote der Tafel für ein Jahr. `geist`: unsichtbarer Zwilling,
+ *  der nur Höhe hält — statt Beleg-Chips stehen dort Platzhalter derselben
+ *  Größe (`BelegPlatz`). */
+function TafelKopf({ j, geist }: { j: TafelJahr; geist: boolean }) {
+  const { year, zeilen, aktuell, entwurf, ist } = j;
   const gesamt = summe(zeilen);
   const einMio = mio(gesamt?.revenues);
   const ausMio = mio(gesamt?.expenses);
@@ -113,8 +151,6 @@ export function Tafel({ zeilen, year, aktuell, entwurf = false, ist = null, akti
   const balance = gesamt?.revenues != null && gesamt?.expenses != null
     ? mio(gesamt.revenues - gesamt.expenses)
     : null;
-  if (ausMio == null) return null;
-
   const fehlt = balance != null && balance < 0 ? -balance : null;
   const ueber = balance != null && balance > 0 ? balance : null;
   // Nur für ein abgeschlossenes Planjahr — für den Entwurf gibt es keins.
@@ -124,9 +160,16 @@ export function Tafel({ zeilen, year, aktuell, entwurf = false, ist = null, akti
     ? (Math.sign(balance) !== Math.sign(abgeschlossen.result) && balance !== 0
       ? (balance < 0 ? "−" : "+") : "") + deMio(Math.abs(balance))
     : undefined;
+  const beleg = (q: "plan" | "income_budget" | "jahresabschluss") =>
+    geist ? <BelegPlatz /> : <Beleg q={q} />;
+  // Nur der sichtbare Kopf ist die Überschrift der Seite. Der Zwilling trägt
+  // dieselbe Trennregel wie h1 in globals.css — sonst umbräche er anders und
+  // hielte eine falsche Höhe (gemessen: 6 px auf dem Handy).
+  const Titel = geist ? "p" : "h1";
+  const trennen = geist ? " [hyphens:auto] [hyphenate-limit-chars:14_6_5]" : "";
 
   return (
-    <div {...anker} className="hh-tafel rounded-2xl p-4 sm:p-6">
+    <>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
         <div className="min-w-0">
           <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-primary sm:text-[10.5px]">
@@ -142,7 +185,7 @@ export function Tafel({ zeilen, year, aktuell, entwurf = false, ist = null, akti
               Browser mitten in „Millionen", während rechts 400 px frei blieben.
               `text-balance` verteilt die Zeilen gleichmäßig, statt die letzte
               mit einem Wort stehen zu lassen. */}
-          <h1 className="mt-2.5 max-w-[30ch] text-balance font-display text-[23px] font-bold leading-[1.15] tracking-tight sm:text-[32px]">
+          <Titel className={"mt-2.5 max-w-[30ch] text-balance font-display text-[23px] font-bold leading-[1.15] tracking-tight sm:text-[32px]" + trennen}>
             {entwurf
               ? <>Für {year} plant die Verwaltung Ausgaben von {deMio(ausMio)} Millionen&nbsp;Euro.</>
               : abgeschlossen
@@ -150,7 +193,7 @@ export function Tafel({ zeilen, year, aktuell, entwurf = false, ist = null, akti
               : aktuell
               ? <>Oldenburg plant Ausgaben von {deMio(ausMio)} Millionen&nbsp;Euro.</>
               : <>Für {year} plante Oldenburg Ausgaben von {deMio(ausMio)} Millionen&nbsp;Euro.</>}
-          </h1>
+          </Titel>
           {abgeschlossen && balance != null && (
             <p className="mt-3 max-w-[52ch] text-[13.5px] leading-relaxed text-muted-foreground sm:text-[15px]">
               {abschlussSatz(balance, abgeschlossen.result)}
@@ -200,8 +243,8 @@ export function Tafel({ zeilen, year, aktuell, entwurf = false, ist = null, akti
       <p className="mt-3.5 max-w-[86ch] text-[11.5px] leading-relaxed text-muted-foreground">
         Gezeigt wird der{" "}
         <strong className="font-semibold text-foreground/90">Ergebnishaushalt</strong>
-        <Beleg q={entwurf ? "income_budget" : "plan"} />
-        {abgeschlossen && <>, tatsächlich laut Jahresabschluss<Beleg q="jahresabschluss" /></>}
+        {beleg(entwurf ? "income_budget" : "plan")}
+        {abgeschlossen && <>, tatsächlich laut Jahresabschluss{beleg("jahresabschluss")}</>}
         : die laufenden Erträge und Aufwendungen eines Jahres,
         einschließlich Abschreibungen. Investitionen wie Neubauten, Fahrzeuge oder
         Grundstücke stehen im Finanzhaushalt und damit{" "}
@@ -211,11 +254,6 @@ export function Tafel({ zeilen, year, aktuell, entwurf = false, ist = null, akti
         . Die Zahl oben bildet deshalb nicht den gesamten Haushalt ab.
       </p>
 
-      {children && <div className="mt-5">{children}</div>}
-
-      {aktion && (
-        <div className="mt-5 flex justify-end border-t border-border pt-4">{aktion}</div>
-      )}
-    </div>
+    </>
   );
 }
