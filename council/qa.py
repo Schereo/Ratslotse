@@ -2066,15 +2066,57 @@ def anker_ids_fuer(store, question: str, texte: list[str] | None = None) -> list
     """Bequemer Einzeiler für alle Aufrufer (Router, Deep-Research, Evals):
     die passendsten Beschlüsse eines in der Frage genannten Zeitraums
     (:func:`zeit_anker_ids`, ``texte`` = Expansion und Varianten der Analyse),
-    dann die erkannten Entitäten → deren Beschluss-ids, neueste zuerst. Leer
-    bei Fehlern — der Anker ist Zusatz, nie Blocker."""
+    die Beschlüsse mit einem seltenen Fragewort im Titel
+    (:func:`titel_anker_ids`), dann die erkannten Entitäten → deren
+    Beschluss-ids, neueste zuerst. Leer bei Fehlern — der Anker ist Zusatz,
+    nie Blocker."""
     zeit = zeit_anker_ids(store, question, texte)
+    titel = titel_anker_ids(store, question)
     try:
         ent = finde_entitaeten(store, question)
         ids = store.decision_ids_for_entities([e["id"] for e in ent]) if ent else []
     except Exception:  # noqa: BLE001
         ids = []
-    return list(dict.fromkeys([*zeit, *ids]))
+    return list(dict.fromkeys([*zeit, *titel, *ids]))
+
+
+# Titelanker (12/2026). Die typische Frage ans Archiv nennt kein Jahr: „Wurde
+# im Rat jemals über das Gutscheinsystem für Flüchtlinge gesprochen?“ Die
+# Resolution vom 27.02.2012 stand dann weder im Vektor-Pool (die Begriffsliste
+# der Analyse liegt nahe an den vielen Flüchtlingsbeschlüssen von 2015; der
+# Beschluss selbst sagt „Asylbewerberleistungsgesetz“, nicht „Flüchtlinge“) noch
+# in der Volltextsuche (ganze Wörter: „Gutscheinsystem“ ≠ „Gutscheinsystems“,
+# ≠ „Wertgutscheinsystem“; Stemming hilft hier nicht, Snowball macht aus beiden
+# verschiedene Stämme). Ein seltenes Wort der Frage als WORTTEIL im Titel trifft
+# sie, gleich aus welchem Jahr: „gutscheinsystem“ steht in drei von 25.000 Titeln.
+TITEL_ANKER_SELTEN = 30
+TITEL_ANKER_MAX = 6
+
+
+def titel_anker_ids(store, question: str) -> list[int]:
+    """Beschlüsse, deren Titel ein SELTENES Wort der Frage als Wortteil trägt
+    (in höchstens :data:`TITEL_ANKER_SELTEN` Titeln) — das seltenste Wort
+    zuerst, je Wort neueste zuerst, höchstens :data:`TITEL_ANKER_MAX`. Leer
+    ohne seltenes Wort und bei Fehlern."""
+    words = _titel_woerter(question)
+    if not words:
+        return []
+    try:
+        freq = store.title_frequencies(words)
+        # Dativ-Plural und Genitiv stehen in keinem Titel — dann zählt die
+        # Grundform (wie in :func:`title_match_decisions`).
+        stems = {w: w[:-1] for w in words if not freq.get(w) and w[-1] in "ns"}
+        if stems:
+            freq.update(store.title_frequencies(list(stems.values())))
+            words = [stems.get(w, w) for w in words]
+        rare = sorted((w for w in words if 0 < freq.get(w, 0) <= TITEL_ANKER_SELTEN),
+                      key=lambda w: freq[w])
+        out: list[int] = []
+        for w in rare:
+            out += store.decision_ids_mit_titelwort(w, limit=TITEL_ANKER_MAX)
+        return list(dict.fromkeys(out))[:TITEL_ANKER_MAX]
+    except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
+        return []
 
 
 # Zeitanker (12/2026). Seit das Archiv 2006 beginnt, konkurrieren auf die Frage
