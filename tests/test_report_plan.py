@@ -195,3 +195,12 @@ def test_grosses_modell_plant_kleines_schreibt(monkeypatch):
     modelle = {(kw["_feature"], kw["model"], json.dumps(kw.get("extra_body"))) for kw in gesehen}
     assert ("deep_plan", "gross", json.dumps({"reasoning": {"effort": "low"}})) in modelle
     assert {m for f, m, _ in modelle if f == "deep_block"} == {"klein"}
+
+
+def test_das_urteil_steht_nur_einmal_da():
+    """„Ja.“ vorn und „Ja, der Rat …“ darunter las sich als „Ja. Ja, der Rat …“
+    (Recherche Plus, 05.12.2026). „Jahrelang“ ist kein Urteilswort."""
+    bloecke = [{"typ": "verdict", "titel": "", "daten": {"urteil": "ja", "text": "Ja, der Rat debattierte [1]."}},
+               {"typ": "verdict", "titel": "", "daten": {"urteil": "ja", "text": "Jahrelang wurde gestritten [2]."}}]
+    rp.urteil_entdoppeln(bloecke)
+    assert [b["daten"]["text"] for b in bloecke] == ["Der Rat debattierte [1].", "Jahrelang wurde gestritten [2]."]

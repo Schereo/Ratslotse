@@ -395,6 +395,31 @@ def write_block(question: str, material: dict[str, str], p: dict, nr: int, model
     return {"typ": b["typ"], "titel": b["titel"], "daten": daten if isinstance(daten, dict) else {}}
 
 
+#: Wörter, mit denen ein Begründungssatz das Urteil wiederholt: Das Urteil
+#: steht als eigenes Wort vorn („Ja.“); „Ja, der Rat debattierte …“ darunter
+#: las sich als „Ja. Ja, der Rat …“ (Recherche Plus, 05.12.2026).
+_URTEIL_WORT = {
+    "ja": re.compile(r"^\s*ja\b[\s,.:;!–—-]*", re.I),
+    "nein": re.compile(r"^\s*nein\b[\s,.:;!–—-]*", re.I),
+    "teilweise": re.compile(r"^\s*teilweise\b[\s,.:;!–—-]*", re.I),
+    "offen": re.compile(r"^\s*(?:noch\s+)?offen\b[\s,.:;!–—-]*", re.I),
+}
+
+
+def urteil_entdoppeln(blocks: list[dict]) -> None:
+    """Beginnt die Begründung eines Urteils mit dem Urteilswort, fällt es dort
+    weg, und der Satz beginnt groß. Wirkt auf die Daten, also auf Web, App und
+    Markdown-Fassung zugleich."""
+    for b in blocks:
+        d = b.get("daten") if b.get("typ") == "verdict" else None
+        if not isinstance(d, dict) or not isinstance(d.get("text"), str):
+            continue
+        muster = _URTEIL_WORT.get(str(d.get("urteil") or "").strip().lower())
+        rest = muster.sub("", d["text"], count=1) if muster else d["text"]
+        if rest != d["text"]:
+            d["text"] = rest[:1].upper() + rest[1:]
+
+
 def to_markdown(blocks: list[dict]) -> str:
     teile = []
     for b in blocks:
@@ -458,6 +483,7 @@ def write(question: str, candidates: list[dict], *, model: str | None = None,
 
     with ThreadPoolExecutor(max_workers=len(p["bausteine"])) as pool:
         blocks = list(pool.map(eins, range(len(p["bausteine"]))))
+    urteil_entdoppeln(blocks)
     report_table.enrich(blocks)
     if conn is not None:
         report_facts.fill(blocks, conn)
@@ -497,6 +523,7 @@ def write_oneshot(question: str, material: dict[str, str], model: str,
         d = daten.get(j) if j < len(roh) else None
         j += 1
         blocks.append({"typ": b["typ"], "titel": b["titel"], "daten": d if isinstance(d, dict) else {}})
+    urteil_entdoppeln(blocks)
     report_table.enrich(blocks)
     if conn is not None:
         report_facts.fill(blocks, conn)
