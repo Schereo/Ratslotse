@@ -1126,7 +1126,9 @@ unten sind der gemeinsame Nenner; die Bausteine dazu stehen in
   Regel, nach der Lotti ihre Weihnachtsmütze trägt). Schnee fällt dann
   HINTER dem Inhalt, klein, langsam und blass, und ist nur in den Lücken zu
   sehen; nie über einer Karte. Eiszapfen hängen an wenigen Kanten (Kopfleiste,
-  Kacheln auf „Heute“), still. Bei reduzierter Bewegung schneit es nicht.
+  Kacheln auf „Heute“), still. Bei reduzierter Bewegung schneit es nicht, und
+  unter Konto → Erscheinungsbild (oder ⌘K) lässt sich beides je Gerät
+  abschalten (`lib/weihnachten.ts`) — Deko ohne Ausschalter wäre ein Möbelstück.
   Wer eine weitere Saison-Dekoration baut, hält sich an dieselben drei Dinge:
   hinter dem Inhalt, ein Datum aus `lib/mascot-theme.ts`, still bei
   reduzierter Bewegung.

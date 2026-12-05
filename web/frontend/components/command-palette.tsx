@@ -7,6 +7,7 @@ import {
   BarChart3, Bookmark, CalendarDays, CornerDownLeft, Gavel, History, Home, Landmark,
   Play, Scale, Search, Settings, Sparkles, SunMoon, Tag, Tags, UserCircle, type LucideIcon,
   Lightbulb, MapPinned, MessageCircleQuestion, Euro, Bell, Trophy, Vote, LifeBuoy, MessageCircle, Wrench, NotebookPen,
+  Snowflake,
 } from "lucide-react";
 import { api, qs } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -19,6 +20,8 @@ import { reportUiEvent } from "@/lib/ui-events";
 import { decisionHref } from "@/lib/routes";
 import { getRecentDecisions } from "@/lib/recent";
 import { applyTheme, isDarkNow } from "@/lib/theme";
+import { setzeDekoAus } from "@/lib/weihnachten";
+import { useWeihnachtsdeko, useWeihnachtszeit } from "@/components/weihnachten";
 import { formatDate, toast } from "@/components/ui";
 import { Mascot } from "@/components/mascot";
 import { startGuidedTour } from "@/components/tour";
@@ -56,6 +59,8 @@ export function CommandPalette() {
   const router = useRouter();
   const { user } = useAuth();
   const lotti = useFeature("lotti-assistentin");
+  const weihnachtszeit = useWeihnachtszeit();
+  const deko = useWeihnachtsdeko();
   const ideen = useFeature("ideen-anderswo");
   const neuerRat = useFeature("neuer-rat");
   const notizen = useFeature("notizen");
@@ -201,6 +206,15 @@ export function CommandPalette() {
           toast.success(`Design: ${dark ? "Dunkel" : "Hell"}`);
         },
       },
+      // Nur im Dezember — derselbe Schalter wie unter Konto → Erscheinungsbild.
+      ...(weihnachtszeit
+        ? [{
+            key: "act-weihnachten", section: "Aktionen",
+            label: deko ? "Schnee und Eiszapfen ausschalten" : "Schnee und Eiszapfen einschalten",
+            sub: "Weihnachtsdeko auf diesem Gerät", icon: Snowflake,
+            run: () => { setzeDekoAus(deko); toast.success(deko ? "Weihnachtsdeko aus" : "Weihnachtsdeko an"); },
+          } as Item]
+        : []),
       {
         key: "act-tour", section: "Aktionen", label: "Lotti-Tour starten", sub: "Einmal durch alles, was Ratslotse kann",
         icon: Play, run: () => { close(); startGuidedTour(); },
@@ -257,7 +271,7 @@ export function CommandPalette() {
     }
 
     return [...zurSuche, ...recent, ...found, ...nav, ...actions];
-  }, [query, debounced, decisions, user, lotti, ideen, neuerRat, notizen, go, close]);
+  }, [query, debounced, decisions, user, lotti, ideen, neuerRat, notizen, weihnachtszeit, deko, go, close]);
 
   // Aktiven Eintrag im gültigen Bereich halten + sichtbar scrollen.
   useEffect(() => {

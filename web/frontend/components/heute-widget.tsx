@@ -69,7 +69,10 @@ export function HeuteWidget({ id, title, icon: Icon, size = "normal", meta, chil
       </DetailContext.Provider>
     </Card>
     {/* Dezember: Eiszapfen an der Unterkante, innen eingerückt — an den
-        runden Ecken hingen sie in der Luft. */}
-    <Eiszapfen className="inset-x-4" />
+        runden Ecken hingen sie in der Luft. 16 px darunter liegt schon die
+        nächste Kachel: Die Zapfen hängen VOR ihr (z-10) und ragen höchstens
+        5 px in ihr oberes Polster, wo kein Text steht. Kürzer passten sie in
+        die Lücke, sahen aber aus wie Wimpern. */}
+    <Eiszapfen className="inset-x-4 z-10" laengste={16} />
   </section>;
 }

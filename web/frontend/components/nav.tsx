@@ -668,7 +668,9 @@ export function MobileTopbar() {
       >
         <Search className="h-[19px] w-[19px]" />
       </button>
-      <Eiszapfen />
+      {/* Die Leiste klebt oben — beim Scrollen läuft Text unter den Zapfen
+          durch, deshalb kürzer als an einer festen Kante. */}
+      <Eiszapfen laengste={20} />
     </header>
   );
 }

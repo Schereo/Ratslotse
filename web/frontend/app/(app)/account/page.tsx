@@ -10,7 +10,9 @@ import { useAuth } from "@/lib/auth";
 import { appleIdentityToken, appleSignInAvailable } from "@/lib/apple";
 import type { User } from "@/lib/types";
 import { applyTheme, getTheme, isDarkNow, THEME_EVENT, type Theme } from "@/lib/theme";
-import { Button, Card, ConfirmDialog, Input, Label, PageHeader, PasswordInput, toast } from "@/components/ui";
+import { setzeDekoAus } from "@/lib/weihnachten";
+import { useWeihnachtsdeko, useWeihnachtszeit } from "@/components/weihnachten";
+import { Button, Card, ConfirmDialog, Input, Label, PageHeader, PasswordInput, Switch, toast } from "@/components/ui";
 import { CodeEingabe } from "@/components/code-eingabe";
 import { DeliverySettings } from "@/components/delivery-settings";
 import { BadgesCard } from "@/components/badges";
@@ -79,9 +81,24 @@ function AppearanceCard() {
               </button>
             ))}
           </div>
+          <WeihnachtsSchalter />
         </>
       )}
     </Card>
+  );
+}
+
+/** Nur im Dezember: Schnee und Eiszapfen auf diesem Gerät aus (lib/weihnachten.ts).
+ *  Lottis Mütze bleibt — sie ist ihr Outfit, keine Deko über dem Inhalt. */
+function WeihnachtsSchalter() {
+  const zeit = useWeihnachtszeit();
+  const an = useWeihnachtsdeko();
+  if (!zeit) return null;
+  return (
+    <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
+      <span className="text-sm font-medium text-foreground">Schnee und Eiszapfen</span>
+      <Switch checked={an} onCheckedChange={(v) => setzeDekoAus(!v)} aria-label="Schnee und Eiszapfen" />
+    </div>
   );
 }
 

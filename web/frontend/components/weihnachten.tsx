@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
-import { getMascotTheme } from "@/lib/mascot-theme";
+import { DEKO_EVENT, dekoAus, istWeihnachtszeit } from "@/lib/weihnachten";
+import { eiszapfenreihe, KANTE, LAENGSTE } from "@/lib/eiszapfen";
 import "./weihnachten.css";
 
 /**
@@ -10,10 +11,10 @@ import "./weihnachten.css";
  * einzelnen Flächen. Lotti trägt im selben Zeitraum ihre Weihnachtsmütze
  * (Sprite-Ordner `weihnachten`, components/lotti.tsx).
  *
- * Wann: genau dann, wenn `getMascotTheme()` Weihnachten meldet (1.–26.12.) —
- * eine Regel für Mütze, Schnee und Zapfen, sonst schneit es neben einer Lotti
- * ohne Mütze. Bestimmt wird das Datum erst im Browser (wie bei Lotti): Das
- * vorgerenderte HTML trägt das Build-Datum, nicht das des Besuchs.
+ * Wann und ob, steht in lib/weihnachten.ts: 1.–26.12., abschaltbar je Gerät
+ * (Konto → Erscheinungsbild, ⌘K). Bestimmt wird beides erst im Browser (wie
+ * bei Lotti): Das vorgerenderte HTML trägt das Build-Datum, nicht das des
+ * Besuchs, und kennt den Speicher des Browsers nicht.
  *
  * Dekoration im Sinn der Designsprache (§ 7): Sie erklärt nichts, also bleibt
  * sie leise — wenige, kleine, langsame Flocken HINTER dem Inhalt, nie über
@@ -21,32 +22,107 @@ import "./weihnachten.css";
  * stehen still und bleiben.
  */
 
-function weihnachtszeit(): boolean {
-  return getMascotTheme().holiday === "christmas";
-}
-
-function stuendlich(onChange: () => void): () => void {
-  // Über Mitternacht hinweg aktuell halten (lange Sitzungen, Kiosk-Schirme).
+function stuendlichUndSchalter(onChange: () => void): () => void {
+  // Über Mitternacht hinweg aktuell halten (lange Sitzungen, Kiosk-Schirme),
+  // und sofort, wenn jemand den Schalter umlegt — auch in einem anderen Tab.
   const id = setInterval(onChange, 60 * 60 * 1000);
-  return () => clearInterval(id);
+  window.addEventListener(DEKO_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    clearInterval(id);
+    window.removeEventListener(DEKO_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
 }
 
+/** Ist Weihnachtszeit? Unabhängig vom Schalter — für den Schalter selbst. */
 export function useWeihnachtszeit(): boolean {
-  return useSyncExternalStore(stuendlich, weihnachtszeit, () => false);
+  return useSyncExternalStore(stuendlichUndSchalter, () => istWeihnachtszeit(), () => false);
+}
+
+/** Soll Deko zu sehen sein? Weihnachtszeit UND nicht abgeschaltet. */
+export function useWeihnachtsdeko(): boolean {
+  return useSyncExternalStore(
+    stuendlichUndSchalter, () => istWeihnachtszeit() && !dekoAus(), () => false);
 }
 
 /**
  * Eiszapfen an der Unterkante des Elternelements. Das Elternelement braucht
  * `relative` und darf nicht `overflow-hidden` sein — die Zapfen hängen
  * unterhalb seiner Kante (`top-full`). Breite und Versatz über `className`.
+ *
+ * Die Reihe wird für die gemessene Breite gebaut (lib/eiszapfen.ts), mit
+ * einem Startwert je Stelle — zwei Kacheln nebeneinander tragen
+ * verschiedene Zapfen, dieselbe Kachel bei jedem Zeichnen dieselben.
  */
-export function Eiszapfen({ className }: { className?: string }) {
-  if (!useWeihnachtszeit()) return null;
+export function Eiszapfen({ className, laengste = LAENGSTE }: {
+  className?: string;
+  /** Längster Zapfen in px; kürzer, wo darunter gleich die nächste Fläche liegt. */
+  laengste?: number;
+}) {
+  const an = useWeihnachtsdeko();
+  const ref = useRef<HTMLDivElement>(null);
+  const [breite, setBreite] = useState(0);
+  // useId liefert „«r1»“ o. ä. — in url(#…) taugen nur Buchstaben und Ziffern.
+  const id = "eis" + useId().replace(/[^a-zA-Z0-9]/g, "");
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!an || !el) return;
+    const messen = () => setBreite(Math.round(el.getBoundingClientRect().width));
+    messen();
+    const beobachter = new ResizeObserver(messen);
+    beobachter.observe(el);
+    return () => beobachter.disconnect();
+  }, [an]);
+
+  const reihe = useMemo(() => (breite > 20 ? eiszapfenreihe(breite, id, laengste) : null), [breite, id, laengste]);
+  const hoehe = Math.ceil(KANTE + laengste + 2);
+
+  if (!an) return null;
   return (
     <div
+      ref={ref}
       aria-hidden
-      className={cn("eiszapfen pointer-events-none absolute inset-x-0 top-full print-hidden", className)}
-    />
+      className={cn("pointer-events-none absolute inset-x-0 top-full print-hidden", className)}
+      style={{ height: hoehe }}
+    >
+      {reihe && (
+        <svg width={breite} height={hoehe} viewBox={`0 0 ${breite} ${hoehe}`} className="block overflow-visible">
+          <defs>
+            {/* Waagerecht über jeden Zapfen: Rand, Glanz, Kern, Schattenseite — rund statt flach. */}
+            <linearGradient id={`${id}-eis`} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" className="eis-rand" />
+              <stop offset="0.3" className="eis-licht" />
+              <stop offset="0.58" className="eis-mitte" />
+              <stop offset="1" className="eis-schatten" />
+            </linearGradient>
+            <linearGradient id={`${id}-schnee`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0.35" className="eis-schnee" />
+              <stop offset="1" className="eis-schnee-schatten" />
+            </linearGradient>
+            {/* Die Spitzen werden durchscheinend. */}
+            <linearGradient id={`${id}-blende`} x1="0" y1="0" x2="0" y2={hoehe} gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor="#fff" />
+              <stop offset="0.5" stopColor="#fff" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0.5" />
+            </linearGradient>
+            <mask id={`${id}-maske`} maskUnits="userSpaceOnUse" x="0" y="0" width={breite} height={hoehe}>
+              <rect width={breite} height={hoehe} fill={`url(#${id}-blende)`} />
+            </mask>
+          </defs>
+          <g mask={`url(#${id}-maske)`}>
+            {reihe.zapfen.map((d, i) => (
+              <path key={i} d={d} fill={`url(#${id}-eis)`} className="eis-kontur" strokeWidth={0.5} strokeLinejoin="round" />
+            ))}
+            {reihe.glanz.map((d, i) => (
+              <path key={i} d={d} fill="none" stroke="#fff" strokeOpacity={0.9} strokeWidth={0.9} strokeLinecap="round" />
+            ))}
+          </g>
+          <path d={reihe.kante} fill={`url(#${id}-schnee)`} className="eis-kontur-leise" strokeWidth={0.5} />
+        </svg>
+      )}
+    </div>
   );
 }
 
@@ -101,7 +177,7 @@ function wuerfeln(breite: number, hoehe: number): Flocke[] {
 }
 
 export function Schneefall() {
-  const aktiv = useWeihnachtszeit();
+  const aktiv = useWeihnachtsdeko();
   const [flocken, setFlocken] = useState<Flocke[] | null>(null);
 
   useEffect(() => {
