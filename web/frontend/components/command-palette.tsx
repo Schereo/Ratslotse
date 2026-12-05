@@ -218,7 +218,7 @@ export function CommandPalette() {
         ? [{
             key: "act-festtage", section: "Aktionen",
             label: deko ? "Festtagsdeko ausschalten" : "Festtagsdeko einschalten",
-            sub: "Schnee, Eiszapfen, Girlande und Leuchter auf diesem Gerät", icon: Snowflake,
+            sub: "Schnee, Eiszapfen und Kugeln auf diesem Gerät", icon: Snowflake,
             run: () => { setzeDekoAus(deko); toast.success(deko ? "Festtagsdeko aus" : "Festtagsdeko an"); },
           } as Item]
         : []),

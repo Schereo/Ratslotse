@@ -42,9 +42,10 @@ export function useFesttagszeit(): boolean {
   return useSyncExternalStore(taktUndSchalter, () => istFesttagszeit(), () => false);
 }
 
-/** Der wievielte Chanukka-Abend (1–8), wenn die Deko an ist — sonst null. */
-export function useChanukkaAbend(): number | null {
-  return useSyncExternalStore(taktUndSchalter, () => (dekoAus() ? null : chanukkaAbend()), () => null);
+/** Der wievielte Chanukka-Tag (1–8) — oder null. Unabhängig vom Schalter:
+ *  Die Zeile auf „Heute“ ist eine Angabe zum Tag, keine Deko. */
+export function useChanukkaTag(): number | null {
+  return useSyncExternalStore(taktUndSchalter, () => chanukkaAbend(), () => null);
 }
 
 /** Soll Deko zu sehen sein? Weihnachtszeit UND nicht abgeschaltet. */
