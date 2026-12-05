@@ -6427,7 +6427,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                             kandidaten=qa.ASK_WORTBEITRAG_KANDIDATEN,
                             pair_max=qa.ASK_WORTBEITRAG_PAIR_MAX,
                             text_ids=qa.speech_text_ids(store, q_suche),
-                            neueste_zuerst=qa.stand_or_recency(q_suche))
+                            neueste_zuerst=qa.stand_or_recency(q_suche),
+                            alt_vor=qa.alte_reden_grenze(q_suche))
                         debatten_rows = store.wortbeitraege_by_ids([wid for wid, _ in hits_w])
                         # Fragt die Frage nach DEN Fraktionen, kommen die Reden
                         # je Fraktion dazu — dieselbe Auswahl wie im Baustein
@@ -6585,6 +6586,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                else "zusagen_ohne_debatten"] = len(extra_rows)
                 except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
                     _log.exception("Aussprache der jüngsten Beschlüsse nicht geladen")
+            # Alte Reden (vor acht Jahren) bei Fragen ohne Rückblick nach hinten
+            # und gedeckelt — über alle Kanäle (qa.alte_reden_hinten).
+            debatten_rows = qa.alte_reden_hinten(debatten_rows, qa.alte_reden_grenze(q_suche))
             # Beleg nachlesbar machen: jeder Beitrag bekommt die PDF-URL
             # seines Protokolls (Tims Wunsch 18.08.).
             qa.protokolle_verlinken(store, debatten_rows)

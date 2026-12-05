@@ -13,6 +13,7 @@ import json
 import logging
 import os
 import re
+from datetime import date
 from typing import Any
 
 from kern import glossar, llm, prompts
@@ -2085,6 +2086,55 @@ def anker_ids_fuer(store, question: str, texte: list[str] | None = None) -> list
     except Exception:  # noqa: BLE001
         ids = []
     return list(dict.fromkeys([*zeit, *titel, *ids]))
+
+
+# Alte Reden dämpfen (12/2026, Tims Entscheidung 05.12.). Die meisten Fragen
+# meinen das Heute, auch ohne „Stand“ im Satz („Wie hoch ist der Hebesatz?“,
+# „Wer ist neuer Oberbürgermeister?“) — von den 19 Gold-Fragen, die nach dem
+# Nachholen alte Reden lasen, erkannte `stand_or_recency` nur vier. Deshalb
+# zählt eine Rede, die älter als ALTE_REDEN_JAHRE ist, etwas weniger
+# (`embeddings.ALTE_REDEN_ABZUG`) — außer die Frage blickt zurück.
+ALTE_REDEN_JAHRE = 8
+_RUECKBLICK_RE = re.compile(
+    r"\b(jemals|je\s+(?:schon|einmal|zuvor)|schon\s+(?:mal|einmal|fr(?:ü|ue)her)|irgendwann|"
+    r"fr(?:ü|ue)her|damals|seit\s+wann|erstmal[sig]\w*|zum\s+ersten\s+mal|urspr(?:ü|ue)nglich|"
+    r"einst|geschichte|historisch\w*|vor\s+(?:\d+|zehn|zwanzig|drei(?:ß|ss)ig|vielen)\s+jahren)",
+    re.I)
+
+
+#: So viele alte Reden bleiben in der Liste, wenn die Frage nicht zurückblickt
+#: — doppelt so viele, wenn es zum Thema gar keine neueren gibt.
+ALTE_REDEN_MAX = 4
+
+
+def alte_reden_hinten(debatten: list[dict], grenze: str | None) -> list[dict]:
+    """Die fertige Redeliste einer Frage: neuere Reden zuerst (Reihenfolge
+    bleibt), alte (Sitzung vor ``grenze``) dahinter und höchstens
+    :data:`ALTE_REDEN_MAX`. Ohne Grenze (Rückblick) unverändert.
+
+    Das Dämpfen in der Redesuche allein reichte nicht: Im Gold-Lauf vom
+    05.12.2026 kamen die alten Reden über die Aussprache zu alten Beschlüssen
+    und die Akte — beim Bürgerbusch 42 von 63 aus einer Sitzung von 2012 —, der
+    Anteil blieb bei 249 von 1.342. Hier greift es für alle Kanäle."""
+    if not grenze:
+        return debatten
+    neu = [d for d in debatten if (d.get("session_date") or "9999") >= grenze]
+    alt = [d for d in debatten if (d.get("session_date") or "9999") < grenze]
+    return neu + alt[:ALTE_REDEN_MAX if neu else 2 * ALTE_REDEN_MAX]
+
+
+def alte_reden_grenze(question: str, heute: date | None = None) -> str | None:
+    """Ab welchem Sitzungsdatum (``YYYY-MM-DD``) eine Rede für diese Frage
+    nicht mehr „alt“ ist — davor wird sie gedämpft. ``None``, wenn die Frage
+    zurückblickt („jemals“, „früher“, „seit wann“ …) oder einen Zeitraum vor
+    der Grenze nennt: Dann zählen alte Reden voll."""
+    heute = heute or date.today()
+    grenze = f"{heute.year - ALTE_REDEN_JAHRE}-{heute:%m-%d}"
+    if _RUECKBLICK_RE.search(question or ""):
+        return None
+    if any(von < grenze for von, _ in zeitfenster(question)):
+        return None
+    return grenze
 
 
 # Titelanker (12/2026). Die typische Frage ans Archiv nennt kein Jahr: „Wurde

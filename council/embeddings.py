@@ -962,11 +962,39 @@ def _wb_matrix(store):
     return _wb_matrix_cache[1], _wb_matrix_cache[2]
 
 
+_wb_daten_cache = None
+
+#: So viel Vektor-Ähnlichkeit verliert eine alte Rede, wenn die Frage nicht
+#: zurückblickt (``qa.alte_reden_grenze``). Gute Treffer liegen bei 0,55–0,75,
+#: die Schwelle bei 0,45: Eine alte Rede, die klar besser passt, kommt weiter
+#: durch, eine gleich gute macht einer neueren Platz. Gemessen auf Prod
+#: (05.12.2026, 27 Gold-Fragen plus „jemals“-Frage, je acht Reden): alte Reden
+#: unter den gewählten bei 0 → 59 von 220, 0,06 → 35, 0,10 → 19; die
+#: Rückblick-Frage blieb bei 8 von 8, beim Bürgerbusch kamen 6 von 8 alte
+#: weiter durch — dort ist die Debatte von 2012 die passende.
+ALTE_REDEN_ABZUG = 0.10
+
+
+def _wb_daten(store, ids: list[int]):
+    """Sitzungsdatum je Zeile der Wortbeitrags-Matrix als ``YYYYMMDD``-Zahl
+    (0 = unbekannt), gleich geordnet wie ``_wb_matrix`` und wie sie gecacht."""
+    global _wb_daten_cache
+    version = store.wortbeitraege_embeddings_version()
+    if _wb_daten_cache is None or _wb_daten_cache[0] != version:
+        import numpy as np
+
+        daten = store.wortbeitraege_sitzungsdaten()
+        _wb_daten_cache = (version, np.array(
+            [int((daten.get(i) or "0").replace("-", "")[:8]) for i in ids], dtype="int32"))
+    return _wb_daten_cache[1]
+
+
 def search_wortbeitraege(store, query: str, expanded: str, top_k: int = 4,
                          min_score: float = 0.45, kandidaten: int | None = None,
                          pair_max: int | None = None,
                          text_ids: list[int] | None = None,
-                         neueste_zuerst: bool = False) -> list[tuple]:
+                         neueste_zuerst: bool = False,
+                         alt_vor: str | None = None) -> list[tuple]:
     """Beste Wortbeiträge (Debatten, Anfragen, Einwohnerfragen) zur Frage →
     ``[(contribution_id, score)]``. Wie search_presse: Vektor liefert Kandidaten, der
     Cross-Encoder bestätigt — der Debatten-Block soll nur bei echter
@@ -988,16 +1016,28 @@ def search_wortbeitraege(store, query: str, expanded: str, top_k: int = 4,
     prüfen lassen. ``pair_max`` lässt den Cross-Encoder mehr vom Text lesen als
     die 150 Zeichen der Zusatzkanäle: Pienings Begründung zum Schlossplatz (569
     Zeichen; Planungsrecht, Denkmalschutz, Veranstaltungsflächen, Alternativen
-    stehen hinten) bekam gekürzt −2,28, ganz −0,69 — der Cutoff liegt bei −1,5."""
+    stehen hinten) bekam gekürzt −2,28, ganz −0,69 — der Cutoff liegt bei −1,5.
+
+    ``alt_vor`` (``YYYY-MM-DD``): Reden aus Sitzungen davor verlieren
+    :data:`ALTE_REDEN_ABZUG` an Ähnlichkeit. Seit das Archiv 2006 beginnt,
+    konkurrieren 108.000 alte Reden mit; im Gold-Lauf vom 04.12.2026 waren 200
+    von 1.243 gelesenen Reden von vor 2018 („Wie ist der Stand beim
+    Spielplatz?“ las acht davon), und es fehlten 54 statt 42 Belege."""
     best: dict[int, float] = {}
     vektor_ok = False
     try:
         ids, mat = _wb_matrix(store)
         if ids:
             vektor_ok = True
+            alt = None
+            if alt_vor:
+                daten = _wb_daten(store, ids)
+                alt = (daten > 0) & (daten < int(alt_vor.replace("-", "")))
             texte_q = list(dict.fromkeys(t for t in (expanded, query) if (t or "").strip()))
             for qv in embed(texte_q):
                 scores = mat @ qv
+                if alt is not None:
+                    scores = scores - ALTE_REDEN_ABZUG * alt
                 for wid, s in zip(ids, scores):
                     if s >= min_score and s > best.get(wid, -1.0):
                         best[wid] = float(s)

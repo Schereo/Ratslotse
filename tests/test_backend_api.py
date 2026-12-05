@@ -1999,6 +1999,52 @@ def test_thema_entsteht_auch_ohne_abgleich(client, monkeypatch):
     assert client.get("/api/topics").json()[0]["matched"] is False
 
 
+def test_viertel_wird_nach_der_antwort_gezaehlt(client, monkeypatch):
+    """Tims Befund 05.12.2026: „Zu meinen Vierteln" drehte sich auf der Tafel
+    sekundenlang — der Cross-Encoder braucht für einen Ortsbereich warm 4–7 s,
+    und die Antwort wartete darauf. Ein Viertel kommt jetzt sofort zurück
+    (``matched: false``), gezählt wird danach. Die Zahl fehlt nicht, sie kommt
+    nur später: Die Testumgebung führt die Hintergrundaufgabe vor dem Ende
+    von ``client.post`` aus, die Liste trägt sie also schon."""
+    _register(client)
+    ids = _seed_schulbegleitung()
+    _abgleich_liefert(monkeypatch, [(d, 0.7) for d in ids])
+
+    r = client.post("/api/topics", json={
+        "name": "Eversten",
+        "description": "Neue Beschlüsse, Planungen und Maßnahmen mit Bezug zu Eversten."})
+    assert r.status_code == 201
+    assert r.json()["matched"] is False
+    assert r.json()["decision_count"] == 0
+
+    topic = client.get("/api/topics").json()[0]
+    assert topic["matched"] is True
+    assert topic["decision_count"] == len(ids)
+    # Auch nachgelagert ist der Bestand keine Neuigkeit (s. oben).
+    assert topic["unread_count"] == 0
+
+
+def test_viertel_abgleich_nach_dem_entfernen_schreibt_nichts(client, monkeypatch):
+    """Wer ein Viertel gleich wieder abwählt, hat kein Thema mehr — der
+    nachgelagerte Abgleich darf dann keine Treffer zu einer Kennung ablegen,
+    die es nicht gibt."""
+    from app.routers.topics import _erstabgleich_danach
+
+    owner_id = _register(client).json()["id"]
+    ids = _seed_schulbegleitung()
+    _abgleich_liefert(monkeypatch, [])
+    tid = client.post("/api/topics", json={"name": "Eversten", "description": "Eversten"}).json()["id"]
+    assert client.delete(f"/api/topics/{tid}").status_code == 204
+
+    _abgleich_liefert(monkeypatch, [(d, 0.7) for d in ids])
+    _erstabgleich_danach(owner_id, tid)
+    st = Store(RATSLOTSE_DB)
+    try:
+        assert st.get_topic_decision_matches(tid) == []
+    finally:
+        st.close()
+
+
 def test_geaenderte_beschreibung_rechnet_sofort_neu(client, monkeypatch):
     """Wer die Beschreibung ändert, ändert die Trefferliste. Sonst zeigte das
     Bearbeiten-Blatt beim Tippen eine Vorschau, und die Karte trug bis Sonntag

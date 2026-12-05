@@ -26,6 +26,10 @@ ausliefert, bezieht sich darauf:
   und die Karte machte daraus „Noch keine Treffer, wir melden uns, sobald der
   Rat dazu entscheidet". Bei „Schulbegleitung" (34 Beschlüsse seit 2018) war
   das keine fehlende Zahl, sondern eine falsche Aussage über den Rat.
+  **Ausnahme seit 05.12.2026:** Ein neues Viertel-Thema (Name eines
+  Ortsbereichs) rechnet erst nach der Antwort (``_erstabgleich_danach``) — die
+  Stellen, die ein Viertel merken, zeigen keine Zahl und sollen nicht auf den
+  Cross-Encoder warten.
 
 Bis zum 16.08.2026 waren es drei verschiedene Rechnungen mit drei
 verschiedenen Ergebnissen (Tim, Build 12: „40+" / „12 Beschlüsse" / 25 Treffer
@@ -38,7 +42,7 @@ import logging
 from datetime import date, timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
 
 from kern.store import Store
 from council.city_topics import bild_key
@@ -49,6 +53,7 @@ from ..antworten import (CityTopicMatch, MarkedHits, Ok, SubscriptionRemoved, Su
                          TopicSuggestions, UnreadTopicHits)
 from .. import response_cache
 from ..clients import client_kind
+from ..config import get_settings
 from ..deps import get_council_store, get_store, require_active
 from ..ratelimit import topic_describe_limiter, topic_match_limiter
 from ..schemas import SubscriptionIn, TopicDescribeIn, TopicHitOut, TopicIn, TopicOut, TopicSeenIn
@@ -166,6 +171,43 @@ def _erstabgleich(store: Store, council: CouncilStore, topic, owner_id: int) -> 
                                       kandidaten=kandidaten, als_neu=False)
     store.mark_topic_hits_seen(owner_id, topic.id)
     return len(hits), gedeckelt, True
+
+
+def _ist_ortsbereich(council: CouncilStore, name: str) -> bool:
+    """Heißt das Thema wie ein Ortsbereich? Dieselbe Regel wie in
+    ``list_topics`` (``place_id``): Name ohne Groß-/Kleinschreibung, nur
+    Ortsbereiche (``is_primary``), keine Aliase."""
+    wanted = (name or "").strip().lower()
+    return bool(wanted) and any(p.is_primary and p.name.lower() == wanted for p in council.all_places())
+
+
+def _erstabgleich_danach(owner_id: int, topic_id: int) -> None:
+    """``_erstabgleich`` nach der Antwort, für ein Viertel-Thema.
+
+    Gemessen auf dev am 05.12.2026: Der Cross-Encoder braucht für einen
+    Ortsbereich warm 4–7 s (rund 100 Paare), nach einem Neustart über 10 s.
+    So lange drehte sich „Zu meinen Vierteln“ auf der Tafel — für eine Zahl,
+    die dort niemand sieht: Die Tafel zeigt Vorhaben, keine Trefferzahl.
+
+    Eigene Verbindungen statt der aus dem Request: FastAPI schließt die
+    ``Depends``-Stores, BEVOR die Hintergrundaufgabe läuft. Ist das Thema bis
+    dahin wieder entfernt, bleibt es dabei — sonst lägen Treffer zu einem
+    Thema in der Tabelle, das es nicht gibt. Scheitert der Lauf, steht das
+    Thema auf „wird noch gezählt“, bis der Wochenlauf rechnet; dieselbe Lage
+    wie bei einem Abgleich, der im Request ausfällt.
+    """
+    settings = get_settings()
+    store = Store(settings.ratslotse_db, einmal=True)
+    council = CouncilStore(settings.council_db, einmal=True)
+    try:
+        topic = store.get_topic_for_owner(owner_id, topic_id)
+        if topic is not None:
+            _erstabgleich(store, council, topic, owner_id)
+    except Exception:  # noqa: BLE001 — nach der Antwort meldet sich niemand mehr
+        logger.warning("Nachgelagerter Abgleich für Thema %s fehlgeschlagen", topic_id, exc_info=True)
+    finally:
+        council.close()
+        store.close()
 
 
 @router.get("", response_model=list[TopicOut])
@@ -899,6 +941,7 @@ def describe_topic(
 def add_topic(
     body: TopicIn,
     request: Request,
+    background: BackgroundTasks,
     user: dict = Depends(require_active),
     store: Store = Depends(get_store),
     council: CouncilStore = Depends(get_council_store),
@@ -922,10 +965,19 @@ def add_topic(
     # schneller Folge anklickt.
     from council import city_topics
 
-    if city_topics.zu_thema(body.name, body.description) is None:
+    stadtthema = city_topics.zu_thema(body.name, body.description) is not None
+    if not stadtthema:
         topic_match_limiter.check(request)
     t = store.add_topic(user["id"], body.name, body.description)
-    count, gedeckelt, abgeglichen = _erstabgleich(store, council, t, user["id"])
+    if not stadtthema and _ist_ortsbereich(council, t.name):
+        # Ein Viertel wird auf der Tafel, im Assistenten und in der App gemerkt
+        # — keine dieser Stellen zeigt die Trefferzahl. Also nicht auf den
+        # Cross-Encoder warten (s. ``_erstabgleich_danach``); ``matched=False``
+        # heißt für jeden Client „wird noch gezählt“.
+        background.add_task(_erstabgleich_danach, user["id"], t.id)
+        count, gedeckelt, abgeglichen = 0, False, False
+    else:
+        count, gedeckelt, abgeglichen = _erstabgleich(store, council, t, user["id"])
     # Der Haken, an dem alles Weitere hängt: Ohne ein Thema (oder ein Gremium)
     # hat das Produkt keinen Anlass, sich je wieder zu melden. Deshalb ist das
     # Anlegen ein eigenes Ereignis und nicht nur eine Zeile in `topics`.

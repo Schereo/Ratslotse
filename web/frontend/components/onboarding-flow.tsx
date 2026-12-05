@@ -735,9 +735,9 @@ function StadtteilStep({ onNext }: { onNext: () => void }) {
 
   /** An/aus je Stadtteil — optimistisch und je Stadtteil für sich.
    *
-   *  Ein Stadtteil IST ein Thema, und ein neues Thema gleicht der Server sofort
-   *  gegen den Bestand ab (`_erstabgleich`): warm eine halbe Sekunde, nach
-   *  einem Neustart des Dienstes bis zu zwanzig, weil erst die Modelle laden.
+   *  Ein Stadtteil IST ein Thema, und ein neues Thema gleicht der Server gegen
+   *  den Bestand ab (`_erstabgleich`) — für einen Stadtteil seit 12/2026 erst
+   *  nach der Antwort, denn der Cross-Encoder braucht dafür warm 4–7 s.
    *  Vorher wartete die Pille genau so lange, bis sie umsprang, und ein
    *  globaler Riegel sperrte jeden weiteren Klick — wer drei Stadtteile
    *  wählen wollte, wartete dreimal (Tims Befund, 02.09.2026). Jetzt springt
