@@ -38,6 +38,14 @@ def _punkt_nummer(n: str | None) -> list[str]:
 class SitzungenMixin(StoreBasis):
     """Die Sitzungs-Abfragen — nur zum Mitvererben."""
 
+    def decision_ids_im_zeitraum(self, von: str, bis: str) -> list[int]:
+        """Beschlüsse (ohne Teilabstimmungen) aus Sitzungen zwischen ``von`` und
+        ``bis`` (je ``YYYY-MM-DD``, beide eingeschlossen) — das Fenster für die
+        Zeitanker der KI-Frage (``qa.zeit_anker_ids``)."""
+        return [r[0] for r in self._conn.execute(
+            "SELECT d.id FROM council_decisions d JOIN council_sessions cs ON cs.ksinr = d.ksinr "
+            "WHERE d.kind = 'decision' AND cs.session_date BETWEEN ? AND ?", (von, bis))]
+
     def archive_start(self) -> str | None:
         """Date of the earliest session in the archive (``YYYY-MM-DD``), or
         ``None`` on an empty database. Read from the data, not a constant: a

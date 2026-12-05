@@ -5571,7 +5571,7 @@ def _qa_retrieve(store: CouncilStore, q: str, expanded: str,
         # Akkuratheits-Paket: deterministische Signale neben der Semantik —
         # Entitäts-Anker (benannte Objekte der Frage) in den Rerank-Pool,
         # Frische-Bonus bei Sachstands-Formulierungen.
-        entity_anchors = qa.anker_ids_fuer(store, q)
+        entity_anchors = qa.anker_ids_fuer(store, q, [expanded, *(varianten or [])])
         # `hinweis_ids`: Beschlüsse eines von der Analyse GEWÄHLTEN Ortes —
         # Anker wie die Entitäten, aber kein Filter (`allowed_ids` bleibt aus).
         anchors = list(dict.fromkeys([*entity_anchors, *(place_ids or []),
