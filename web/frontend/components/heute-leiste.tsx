@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { api } from "@/lib/api";
 import { currentSession, isStadtrat, runningTimeText, timeOnDay, O1_STREAM_URL } from "@/lib/live";
 import { cn } from "@/lib/utils";
+import { Eiszapfen } from "@/components/weihnachten";
 
 type HeuteSitzung = {
   committee: string;
@@ -69,7 +70,7 @@ export function HeuteLeiste() {
   return (
     <div
       className={cn(
-        "border-b border-border",
+        "relative border-b border-border",
         live ? "bg-red-500/[0.06]" : heute ? "bg-[hsl(19_92%_55%/0.06)]" : "bg-muted/30",
       )}
       role="status"
@@ -145,6 +146,11 @@ export function HeuteLeiste() {
           </Link>
         ) : null}
       </div>
+      {/* Dezember: An der Startseite hängen die Eiszapfen HIER und nicht an der
+          Kopfleiste darüber — von dort stachen sie in diese Zeile. Darunter
+          steht der Hero mit viel Luft; z-10, weil er selbst positioniert ist
+          und sonst über die Zapfen malt. */}
+      <Eiszapfen className="z-10" />
     </div>
   );
 }

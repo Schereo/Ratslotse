@@ -76,7 +76,8 @@ export function PublicShell({ children, hinweis, onAbmelden }: {
             )}
           </div>
         </div>
-        <Eiszapfen />
+        {/* Klebt oben wie die Kopfleiste der App — kürzer (components/nav.tsx). */}
+        <Eiszapfen laengste={20} />
       </header>
 
       <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
