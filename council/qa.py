@@ -2062,14 +2062,77 @@ def rueckfrage_vorschlaege(store, frage: str, limit: int = 3) -> list[str]:
     return fragen[:limit]
 
 
-def anker_ids_fuer(store, question: str) -> list[int]:
+def anker_ids_fuer(store, question: str, texte: list[str] | None = None) -> list[int]:
     """Bequemer Einzeiler für alle Aufrufer (Router, Deep-Research, Evals):
-    erkannte Entitäten → deren Beschluss-ids, neueste zuerst. Leer bei
-    Fehlern — der Anker ist Zusatz, nie Blocker."""
+    die passendsten Beschlüsse eines in der Frage genannten Zeitraums
+    (:func:`zeit_anker_ids`, ``texte`` = Expansion und Varianten der Analyse),
+    dann die erkannten Entitäten → deren Beschluss-ids, neueste zuerst. Leer
+    bei Fehlern — der Anker ist Zusatz, nie Blocker."""
+    zeit = zeit_anker_ids(store, question, texte)
     try:
         ent = finde_entitaeten(store, question)
-        return store.decision_ids_for_entities([e["id"] for e in ent]) if ent else []
+        ids = store.decision_ids_for_entities([e["id"] for e in ent]) if ent else []
     except Exception:  # noqa: BLE001
+        ids = []
+    return list(dict.fromkeys([*zeit, *ids]))
+
+
+# Zeitanker (12/2026). Seit das Archiv 2006 beginnt, konkurrieren auf die Frage
+# „Was hat der Rat im Februar 2012 zum Gutscheinsystem für Flüchtlinge
+# beschlossen?“ 22.000 Beschlüsse mit — die Resolution vom 27.02.2012 kam nicht
+# unter die 40 Kandidaten, die Flüchtlingsbeschlüsse von 2015 schon, und die
+# Antwort behauptete, für den Monat sei nichts aufgeführt. Nennt die Frage einen
+# Monat oder ein Jahr, kommen die passendsten Beschlüsse DIESES Zeitraums in den
+# Rerank-Pool; der Cross-Encoder entscheidet wie bei allen Ankern mit.
+_MONAT_NR = {name.lower(): i + 1 for i, name in enumerate(_MONTH_NAMES)} | {"maerz": 3}
+_MONAT_JAHR_RE = re.compile(
+    r"\b(" + "|".join([*_MONAT_NR]) + r")\s+(19[5-9]\d|20\d\d)(?!\d)", re.I)
+# „seit 2018“, „vor 2010“, „bis 2030“: ein offener Zeitraum, kein Fenster.
+_OFFENES_JAHR_RE = re.compile(r"\b(?:seit|ab|nach|vor|bis)\s+(?:(?:dem|das)\s+)?(?:jahr\s+)?$", re.I)
+ZEITFENSTER_MAX = 2
+ZEIT_ANKER_JE_FENSTER = 6
+
+
+def zeitfenster(question: str) -> list[tuple[str, str]]:
+    """Die Zeiträume, die die Frage ausdrücklich nennt, als ``(von, bis)`` im
+    Format ``YYYY-MM-DD``: „im Februar 2012“ → der Monat, „2012“ → das Jahr.
+    Offene Angaben („seit 2018“) sind kein Fenster; nennt die Frage mehr als
+    zwei Zeiträume, ist sie eine Übersicht, und es gibt keins."""
+    text = question or ""
+    fenster: list[tuple[str, str]] = []
+    monat_jahre: set[int] = set()
+    for m in _MONAT_JAHR_RE.finditer(text):
+        jahr, monat = m.group(2), _MONAT_NR[m.group(1).lower()]
+        fenster.append((f"{jahr}-{monat:02d}-01", f"{jahr}-{monat:02d}-31"))
+        monat_jahre.add(m.start(2))
+    for m in _YEAR_RE.finditer(text):
+        if m.start() in monat_jahre or _OFFENES_JAHR_RE.search(text[max(0, m.start() - 25):m.start()]):
+            continue
+        fenster.append((f"{m.group(1)}-01-01", f"{m.group(1)}-12-31"))
+    fenster = list(dict.fromkeys(fenster))
+    return fenster if len(fenster) <= ZEITFENSTER_MAX else []
+
+
+def zeit_anker_ids(store, question: str, texte: list[str] | None = None) -> list[int]:
+    """Die semantisch nächsten Beschlüsse je genanntem Zeitraum
+    (:func:`zeitfenster`), höchstens :data:`ZEIT_ANKER_JE_FENSTER` je Fenster.
+    Gesucht wird mit der Frage UND ``texte`` (Expansion, Varianten), es zählt
+    der bessere Wert: Auf „Gab es 2012 eine Resolution gegen das
+    Gutscheinsystem?“ stand die Resolution mit der Frage allein auf Rang 7 des
+    Jahres, mit den Varianten auf Rang 2. Leer ohne Zeitraum und bei Fehlern."""
+    fenster = zeitfenster(question)
+    if not fenster:
+        return []
+    try:
+        from council import embeddings as emb
+        out: list[int] = []
+        for von, bis in fenster:
+            erlaubt = set(store.decision_ids_im_zeitraum(von, bis))
+            if erlaubt:
+                out += [i for i, _ in emb.search_best(store, [question, *(texte or [])],
+                                                      top_k=ZEIT_ANKER_JE_FENSTER, allowed=erlaubt)]
+        return list(dict.fromkeys(out))
+    except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
         return []
 
 
