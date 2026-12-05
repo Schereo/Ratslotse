@@ -341,8 +341,14 @@ export function Gegenbalken({ jahre, year, vergleich = null, entwurf = false }: 
             onFocus={() => setHover({ page, area: z.area })}
             onClick={() => pinnen({ page, area: z.area })}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded py-0.5 text-[11px] text-foreground/80 transition-opacity hover:text-foreground",
+              // Innenabstand mit gleich großem Gegenrand: Der Rahmen bekommt
+              // Luft, ohne dass die Legende auch nur einen Pixel wandert.
+              "-mx-1.5 inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[11px] text-foreground/80 transition-[opacity,box-shadow] hover:text-foreground",
               aktiv && aktiv !== z.area && "opacity-45",
+              // Leuchtender Rahmen in der Farbe des Segment-Rings (Tim,
+              // 05.12.2026: „damit es offensichtlicher ist").
+              wahl?.page === page && aktiv === z.area
+                && "text-foreground ring-1 ring-signal shadow-[0_0_0_3px_hsl(var(--signal)/0.16),0_0_12px_hsl(var(--signal)/0.4)]",
             )}>
             <span className="h-2 w-2 rounded-[2px]" style={{ background: `var(--hh-${page}-${Math.min(i, letzte)})` }} />
             {/* Auf dem Handy der Kurzname: Mit vollen Namen stand dort jeder
