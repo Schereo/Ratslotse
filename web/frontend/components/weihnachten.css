@@ -75,28 +75,49 @@
   .schnee { display: none; }
 }
 
-/* ── Schmuck in der Seitenleiste (components/festtagsschmuck.tsx) ──────────
-   Die Kugeln pendeln um ihren Aufhängepunkt, die Flammen flackern um ihren
-   Docht. Nur `transform`; `transform-box: view-box`, damit der in px
-   gesetzte Drehpunkt im Koordinatensystem des Bildes gilt. */
-.festschmuck-faden { stroke: hsl(208 18% 66%); }
-.dark .festschmuck-faden { stroke: hsl(208 15% 42%); }
-.festschmuck-pendel {
-  transform-box: view-box;
-  animation: festschmuck-pendeln ease-in-out infinite alternate;
+/* ── Kugeln an der Navigation (components/festtagsschmuck.tsx) ──────────────
+   Zwei Kugeln hängen in der gleitenden Markierung, rechts an ihrer Oberkante,
+   und fahren mit ihr. Sie hängen still und schwingen nur nach, wenn die
+   Markierung fährt: Der Marker wechselt dann `data-schwung` zwischen a und b,
+   und der neue Animationsname startet die Bewegung neu. Gedämpft — sie kommt
+   nach gut einer Sekunde zur Ruhe. Nur `transform`, um den Faden oben. */
+.festkugeln {
+  position: absolute;
+  top: 0;
+  right: 0.75rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
 }
-.festschmuck-flamme {
-  transform-box: view-box;
-  animation: festschmuck-flackern 1.3s ease-in-out infinite alternate;
+.festkugel {
+  display: block;
+  overflow: visible;
+  transform-origin: 50% 0;
 }
-@keyframes festschmuck-pendeln {
-  from { transform: rotate(-4deg); }
-  to { transform: rotate(4deg); }
+.festkugel-faden { stroke: hsl(208 18% 62%); }
+.dark .festkugel-faden { stroke: hsl(208 15% 50%); }
+.gleit-marker[data-schwung="a"] .festkugel { animation: festkugel-schwung-a 1.4s ease-out both; }
+.gleit-marker[data-schwung="b"] .festkugel { animation: festkugel-schwung-b 1.4s ease-out both; }
+@keyframes festkugel-schwung-a {
+  0% { transform: rotate(0); }
+  18% { transform: rotate(14deg); }
+  40% { transform: rotate(-8deg); }
+  62% { transform: rotate(4deg); }
+  82% { transform: rotate(-1.5deg); }
+  100% { transform: rotate(0); }
 }
-@keyframes festschmuck-flackern {
-  from { transform: scale(0.92, 0.88); }
-  to { transform: scale(1.04, 1.08); }
+@keyframes festkugel-schwung-b {
+  0% { transform: rotate(0); }
+  18% { transform: rotate(14deg); }
+  40% { transform: rotate(-8deg); }
+  62% { transform: rotate(4deg); }
+  82% { transform: rotate(-1.5deg); }
+  100% { transform: rotate(0); }
 }
+/* Steht am aktiven Punkt eine Zahl (Meine Themen, Admin), hingen die Kugeln
+   genau darüber — dann bleiben sie weg; die Rubrik-Linie hängt ohnehin direkt
+   darüber. */
+.gleit-gruppe:has([data-aktiv="true"] [data-abzeichen]) .festkugeln { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .festschmuck-pendel, .festschmuck-flamme { animation: none; }
+  .gleit-marker[data-schwung] .festkugel { animation: none; }
 }

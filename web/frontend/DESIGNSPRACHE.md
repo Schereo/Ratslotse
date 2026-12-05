@@ -1006,11 +1006,17 @@ unten sind der gemeinsame Nenner; die Bausteine dazu stehen in
   Regel, nach der Lotti ihre Weihnachtsmütze trägt). Schnee fällt dann
   HINTER dem Inhalt, klein, langsam und blass, und ist nur in den Lücken zu
   sehen; nie über einer Karte. Eiszapfen hängen an wenigen Kanten (Kopfleiste,
-  Kacheln auf „Heute“), still; Girlande und Kugeln stehen in der freien Fläche
-  unten in der Seitenleiste und verschwinden, wo diese Fläche fehlt. Während
-  Chanukka steht dort der Leuchter mit der Kerzenzahl des Abends
-  (`lib/chanukka.ts`) — Festtage anderer Religionen gehören mit derselben
-  Sorgfalt dazu: richtig gezählt, richtig herum, nicht als Christbaumschmuck. Bei reduzierter Bewegung schneit es nicht, und
+  Kacheln auf „Heute“), still. Kugeln hängen an der Navigation selbst — zwei in
+  der gleitenden Markierung, die nur nachschwingen, wenn sie fährt, und eine
+  feine Goldlinie neben „Persönlich“ —, gezeichnet im Strich der Menü-Icons:
+  Kontur, ein Hauch Fläche, kein Glanz. Eine frei stehende Szene mit
+  Girlande und Leuchter in der leeren Fläche der Seitenleiste war Tims Urteil
+  nach „echt hässlich … kitschig“ (12/2026): **Schmuck hängt am
+  Bedienelement, nicht daneben.** Chanukka steht als Angabe zum Tag unter der
+  Begrüßung auf „Heute“, mit einem Leuchter-Icon, das die Kerzen des Tages
+  zeigt (`lib/chanukka.ts`) — Festtage anderer Religionen gehören mit
+  derselben Sorgfalt dazu: richtig gezählt, richtig herum, nicht als
+  Christbaumschmuck. Bei reduzierter Bewegung schneit es nicht, und
   unter Konto → Erscheinungsbild (oder ⌘K) lässt sich beides je Gerät
   abschalten (`lib/weihnachten.ts`) — Deko ohne Ausschalter wäre ein Möbelstück.
   Wer eine weitere Saison-Dekoration baut, hält sich an dieselben drei Dinge:
