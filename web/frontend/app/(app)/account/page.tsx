@@ -88,8 +88,8 @@ function AppearanceCard() {
   );
 }
 
-/** Nur an Festtagen: Schnee, Eiszapfen, Girlande und Leuchter auf diesem Gerät
- *  aus (lib/weihnachten.ts). Lottis Mütze bleibt — sie ist ihr Outfit, keine
+/** Nur an Festtagen: Schnee, Eiszapfen und Kugeln auf diesem Gerät aus
+ *  (lib/weihnachten.ts). Lottis Mütze bleibt — sie ist ihr Outfit, keine
  *  Deko über dem Inhalt. */
 function WeihnachtsSchalter() {
   const zeit = useFesttagszeit();

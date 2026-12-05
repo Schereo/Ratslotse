@@ -17,7 +17,7 @@ import { LANDING_HREF } from "@/components/landing-redirect";
 import { darfAdmin, darfWerkzeuge } from "@/lib/rechte";
 import { Brand, BrandMark } from "@/components/brand";
 import { Eiszapfen } from "@/components/weihnachten";
-import { SeitenleistenSchmuck } from "@/components/festtagsschmuck";
+import { MarkerKugeln, RubrikGirlande } from "@/components/festtagsschmuck";
 import { FeedbackButton, openFeedback } from "@/components/feedback";
 import { LottiThemeSwitch } from "@/components/theme-switch";
 import { cn, pfad } from "@/lib/utils";
@@ -118,6 +118,8 @@ export function UnreadBadge({ n, label, className }: { n: number; label?: string
     <span
       key={n}
       title={label}
+      // Festtagsschmuck an der Markierung weicht einem Abzeichen aus (weihnachten.css).
+      data-abzeichen=""
       className={cn("animate-pop-in ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-signal px-1.5 text-[11px] font-bold tabular-nums text-signal-foreground", className)}
     >
       <span aria-hidden={label ? true : undefined}>{n > 99 ? "99+" : n}</span>
@@ -202,8 +204,14 @@ const MEHR_AKTIV = (pathname: string, tab: string | null) =>
 // nur in der Desktop-Sidebar — mobil läuft die Wahl über Konto →
 // „Erscheinungsbild", die Topbar bleibt schlank (Tim, 22.07.).
 
-function SectionHeader({ children }: { children: React.ReactNode }) {
-  return <p className="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{children}</p>;
+function SectionHeader({ children, schmuck = false }: { children: React.ReactNode; schmuck?: boolean }) {
+  return (
+    <p className="flex items-center px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      {children}
+      {/* Dezember: feine Goldlinie mit drei Kugeln (festtagsschmuck.tsx). */}
+      {schmuck && <RubrikGirlande />}
+    </p>
+  );
 }
 
 /** `active` heißt: Man ist in diesem Bereich. `marked` heißt: Diese Zeile
@@ -451,7 +459,8 @@ function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
 
   return (
     <div ref={gruppeRef} className="gleit-gruppe relative flex-1">
-      <GleitMarker markerRef={markerRef} radius="var(--radius)" />
+      {/* Dezember: zwei Kugeln fahren mit der Markierung (festtagsschmuck.tsx). */}
+      <GleitMarker markerRef={markerRef} radius="var(--radius)"><MarkerKugeln /></GleitMarker>
       <nav aria-label="Bereiche" className="space-y-1 px-3">
         {MAIN_ITEMS.map((l) => {
           const active = l.tab ? onCouncil && activeTab === l.tab : isActive(l.href);
@@ -486,7 +495,7 @@ function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
           <NavSection item={WERKZEUGE} active={isActive("/werkzeuge")} sub={TOOL_ITEMS} activeKey={toolKey} onNavigate={onNavigate} />
         )}
 
-        <SectionHeader>Persönlich</SectionHeader>
+        <SectionHeader schmuck>Persönlich</SectionHeader>
         <NavItem item={PERSONAL} active={isActive("/topics")} badge={unread} onNavigate={onNavigate} />
         <NavItem item={ABOS} active={isActive("/abos")} onNavigate={onNavigate} />
         <NavItem item={BOOKMARKS} active={isActive("/bookmarks")} onNavigate={onNavigate} />
@@ -647,9 +656,6 @@ export function DesktopSidebar() {
         </button>
       </div>
       <NavLinks />
-      {/* Dezember / Chanukka: Girlande und Leuchter in der freien Fläche über
-          dem Kontobereich (components/festtagsschmuck.tsx). */}
-      <SeitenleistenSchmuck />
       <UserFooter showTheme />
     </aside>
   );

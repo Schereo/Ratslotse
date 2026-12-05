@@ -1,10 +1,10 @@
 {
   "output": "ios/Resources/shared-note.html",
-  "output_sha256": "d6582fe814fb3d5e210447b28aea4c0427ab5177ceb20204477848e89ec6a1e5",
+  "output_sha256": "6e7cccbf96bb151792bb6e9d9a355e76753e8faf7d8a66587fb2700fd9c964dd",
   "inputs": {
     "web/frontend/app/globals.css": "ed2cb1984425bdc6be9549417d4b0b1ad1e6d899bdb38362db532e4d1b248d30",
     "web/frontend/components/aufklapp.tsx": "f3203435544474fdfb10dd2ece05ad31d7f53afcd114aab6b1298921559e78c2",
-    "web/frontend/components/gleit-marker.tsx": "5bc30fce84e4d23b8ef57b24267588b3aa46ce51a0f096baf794e30743d35258",
+    "web/frontend/components/gleit-marker.tsx": "dd026693b40caccb46d272e321560dcfa873d3e493135054f59efc5e1e2577a2",
     "web/frontend/components/notiz/chat-bridge.tsx": "c53fa6b093a7fe1b32eac5bd79066ef797878792ceed83c4cab89896a0a25c2d",
     "web/frontend/components/notiz/doc-ref.tsx": "f7b9cbd8b2d3235a37fc4eb7c72c05d7ca61121ffc1308d23f4677ef71718549",
     "web/frontend/components/notiz/gemeinsam-teile.tsx": "b3424e5a1c8cb873dba88f216b4acd875e65faea00a4edffa7817b494e195552",

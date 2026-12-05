@@ -99,6 +99,10 @@ export function useGleitMarker(schluessel: string, merkname?: string) {
         return;
       }
       marker.dataset.gleitet = bewegen ? "true" : "false";
+      // Schmuck an der Markierung (components/festtagsschmuck.tsx) schwingt
+      // nach, wenn sie fährt. Der Wechsel zwischen zwei Werten startet die
+      // Animation neu — dasselbe Attribut zweimal gesetzt täte es nicht.
+      if (bewegen) marker.dataset.schwung = marker.dataset.schwung === "a" ? "b" : "a";
       setzen(st);
       marker.dataset.sichtbar = "true";
       gruppe.dataset.marker = "an";
@@ -154,7 +158,7 @@ export function useGleitMarker(schluessel: string, merkname?: string) {
  *  entschiede also die Reihenfolge im gebauten Stylesheet — und die steht
  *  nirgends geschrieben. `className` bleibt für alles, was die Grundregel gar
  *  nicht anfasst (Schatten). */
-export function GleitMarker({ markerRef, radius, farbe, kurve, className }: {
+export function GleitMarker({ markerRef, radius, farbe, kurve, className, children }: {
   markerRef: React.RefObject<HTMLSpanElement | null>;
   radius: string;
   farbe?: string;
@@ -163,6 +167,8 @@ export function GleitMarker({ markerRef, radius, farbe, kurve, className }: {
    *  kleinen Zielen; über etwa 40 px wirkt Überschwingen wie Wackelpudding. */
   kurve?: string;
   className?: string;
+  /** Was mit der Fläche mitfährt — bisher nur Festtagsschmuck. */
+  children?: React.ReactNode;
 }) {
   return (
     <span
@@ -174,6 +180,8 @@ export function GleitMarker({ markerRef, radius, farbe, kurve, className }: {
         ...(farbe ? { "--gleit-farbe": farbe } : {}),
         ...(kurve ? { "--gleit-kurve": kurve } : {}),
       } as React.CSSProperties}
-    />
+    >
+      {children}
+    </span>
   );
 }
