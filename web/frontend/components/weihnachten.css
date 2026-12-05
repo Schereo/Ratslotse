@@ -74,3 +74,29 @@
 @media (prefers-reduced-motion: reduce) {
   .schnee { display: none; }
 }
+
+/* ── Schmuck in der Seitenleiste (components/festtagsschmuck.tsx) ──────────
+   Die Kugeln pendeln um ihren Aufhängepunkt, die Flammen flackern um ihren
+   Docht. Nur `transform`; `transform-box: view-box`, damit der in px
+   gesetzte Drehpunkt im Koordinatensystem des Bildes gilt. */
+.festschmuck-faden { stroke: hsl(208 18% 66%); }
+.dark .festschmuck-faden { stroke: hsl(208 15% 42%); }
+.festschmuck-pendel {
+  transform-box: view-box;
+  animation: festschmuck-pendeln ease-in-out infinite alternate;
+}
+.festschmuck-flamme {
+  transform-box: view-box;
+  animation: festschmuck-flackern 1.3s ease-in-out infinite alternate;
+}
+@keyframes festschmuck-pendeln {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+@keyframes festschmuck-flackern {
+  from { transform: scale(0.92, 0.88); }
+  to { transform: scale(1.04, 1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .festschmuck-pendel, .festschmuck-flamme { animation: none; }
+}
