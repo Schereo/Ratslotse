@@ -8,6 +8,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "@/lib/api";
 import { vertrag } from "@/lib/vertrag";
 import { Topic } from "@/lib/types";
+import { wirdNochGezaehlt } from "@/lib/themen-zaehlung";
 import {
   Button, CardListSkeleton, EmptyState, ErrorState, Input, PageHeader, Textarea, toast,
 } from "@/components/ui";
@@ -55,6 +56,9 @@ export function TopicsView() {
   const topicsQuery = useQuery({
     queryKey: ["topics"],
     queryFn: () => api.get<Topic[]>("/topics"),
+    // Ein frisch gemerktes Viertel zählt der Server nach der Antwort — bis
+    // die Zahl steht, alle drei Sekunden nachsehen (lib/themen-zaehlung.ts).
+    refetchInterval: (q) => (wirdNochGezaehlt(q.state.data) ? 3_000 : false),
   });
 
   /* Ein Blick auf die Übersicht lässt die Bubble verstummen (Tims Wunsch
