@@ -18,3 +18,14 @@ def test_rueckblick_und_alter_zeitraum_daempfen_nicht():
     assert alte_reden_grenze("Wurde im Rat jemals über das Gutscheinsystem gesprochen?", HEUTE) is None
     assert alte_reden_grenze("Gab es früher eine Straßenbahn?", HEUTE) is None
     assert alte_reden_grenze("Was hat der Rat im Februar 2012 beschlossen?", HEUTE) is None
+
+
+def test_alte_reden_kommen_nach_hinten_und_gedeckelt():
+    from council.qa import ALTE_REDEN_MAX, alte_reden_hinten
+
+    alt = [{"id": i, "session_date": "2012-03-08"} for i in range(10)]
+    neu = [{"id": 100, "session_date": "2025-06-01"}]
+    aus = alte_reden_hinten(alt + neu, "2018-12-05")
+    assert [d["id"] for d in aus] == [100, *range(ALTE_REDEN_MAX)]
+    assert len(alte_reden_hinten(alt, "2018-12-05")) == 2 * ALTE_REDEN_MAX  # nichts Neueres zum Thema
+    assert alte_reden_hinten(alt + neu, None) == alt + neu                   # Rückblick: unverändert

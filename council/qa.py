@@ -2095,6 +2095,27 @@ _RUECKBLICK_RE = re.compile(
     re.I)
 
 
+#: So viele alte Reden bleiben in der Liste, wenn die Frage nicht zurückblickt
+#: — doppelt so viele, wenn es zum Thema gar keine neueren gibt.
+ALTE_REDEN_MAX = 4
+
+
+def alte_reden_hinten(debatten: list[dict], grenze: str | None) -> list[dict]:
+    """Die fertige Redeliste einer Frage: neuere Reden zuerst (Reihenfolge
+    bleibt), alte (Sitzung vor ``grenze``) dahinter und höchstens
+    :data:`ALTE_REDEN_MAX`. Ohne Grenze (Rückblick) unverändert.
+
+    Das Dämpfen in der Redesuche allein reichte nicht: Im Gold-Lauf vom
+    05.12.2026 kamen die alten Reden über die Aussprache zu alten Beschlüssen
+    und die Akte — beim Bürgerbusch 42 von 63 aus einer Sitzung von 2012 —, der
+    Anteil blieb bei 249 von 1.342. Hier greift es für alle Kanäle."""
+    if not grenze:
+        return debatten
+    neu = [d for d in debatten if (d.get("session_date") or "9999") >= grenze]
+    alt = [d for d in debatten if (d.get("session_date") or "9999") < grenze]
+    return neu + alt[:ALTE_REDEN_MAX if neu else 2 * ALTE_REDEN_MAX]
+
+
 def alte_reden_grenze(question: str, heute: date | None = None) -> str | None:
     """Ab welchem Sitzungsdatum (``YYYY-MM-DD``) eine Rede für diese Frage
     nicht mehr „alt“ ist — davor wird sie gedämpft. ``None``, wenn die Frage
