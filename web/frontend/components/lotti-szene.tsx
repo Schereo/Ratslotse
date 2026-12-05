@@ -253,7 +253,9 @@ export default function LottiSzene({ className, onFehler }: {
     scene.add(papiere);
 
     /* ── Wetter der Jahreszeit: Schnee, Blüten, Blätter — oder die Sonne ── */
-    const wetter = wetterBauen(THREE, jahreszeit.season);
+    // Weihnachtszeit: Schnee, auch solange kalendarisch noch Herbst ist
+    // (s. lib/lotti/jahreszeit.ts).
+    const wetter = wetterBauen(THREE, jahreszeit.holiday === "christmas" ? "winter" : jahreszeit.season);
     scene.add(wetter.gruppe);
 
     /* ── Kamera: Ausschnitt aus der größten Pose ableiten (Flügel oben), damit er
