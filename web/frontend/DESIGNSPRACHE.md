@@ -1121,6 +1121,15 @@ unten sind der gemeinsame Nenner; die Bausteine dazu stehen in
   `prefers-reduced-motion` startet kein Clip von selbst (Standbild +
   Abspielknopf), und am Ende schaltet nichts weiter (`nachDemEnde` in
   `lib/neuigkeiten.ts`, in der App `ReleaseStoryPlayer`).
+- **Die Weihnachtszeit ist die eine Ausnahme vom „erklärt oder fällt weg“**
+  (`components/weihnachten.tsx`, seit 12/2026, 1.–26. Dezember — dieselbe
+  Regel, nach der Lotti ihre Weihnachtsmütze trägt). Schnee fällt dann
+  HINTER dem Inhalt, klein, langsam und blass, und ist nur in den Lücken zu
+  sehen; nie über einer Karte. Eiszapfen hängen an wenigen Kanten (Kopfleiste,
+  Kacheln auf „Heute“), still. Bei reduzierter Bewegung schneit es nicht.
+  Wer eine weitere Saison-Dekoration baut, hält sich an dieselben drei Dinge:
+  hinter dem Inhalt, ein Datum aus `lib/mascot-theme.ts`, still bei
+  reduzierter Bewegung.
 - **`prefers-reduced-motion` ist keine Kür.** Der globale Block in
   `app/globals.css` legt Dauern still; wer eine Bewegung baut, deren
   Endzustand nicht von allein steht (Sichtbarkeit per JS, gestaffelte

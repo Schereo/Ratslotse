@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "@/lib/auth";
 import { AufrufZaehler } from "@/components/aufruf-zaehler";
 import { OfflinePill } from "@/components/offline-pill";
+import { Schneefall } from "@/components/weihnachten";
 import { Toaster } from "@/components/ui";
 import { fehlerMelderAnhaengen } from "@/lib/fehler-melden";
 import { initTheme } from "@/lib/theme";
@@ -47,6 +48,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
             mit, damit der Server dafür kein Konto auflösen muss. */}
         <AufrufZaehler />
       </AuthProvider>
+      {/* 1.–26. Dezember: Schnee hinter dem Inhalt (components/weihnachten.tsx). */}
+      <Schneefall />
       {/* RL-1103: Offline-Hinweis. */}
       <OfflinePill />
       <Toaster />

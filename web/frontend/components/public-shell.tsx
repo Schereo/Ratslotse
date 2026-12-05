@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Mascot } from "@/components/mascot";
+import { Eiszapfen } from "@/components/weihnachten";
 import { Button, Card } from "@/components/ui";
 import { mitRuecksprung } from "@/lib/public-routes";
 
@@ -75,6 +76,7 @@ export function PublicShell({ children, hinweis, onAbmelden }: {
             )}
           </div>
         </div>
+        <Eiszapfen />
       </header>
 
       <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">

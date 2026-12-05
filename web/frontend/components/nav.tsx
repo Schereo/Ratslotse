@@ -16,6 +16,7 @@ import { useFeature } from "@/lib/features";
 import { LANDING_HREF } from "@/components/landing-redirect";
 import { darfAdmin, darfWerkzeuge } from "@/lib/rechte";
 import { Brand, BrandMark } from "@/components/brand";
+import { Eiszapfen } from "@/components/weihnachten";
 import { FeedbackButton, openFeedback } from "@/components/feedback";
 import { LottiThemeSwitch } from "@/components/theme-switch";
 import { cn, pfad } from "@/lib/utils";
@@ -667,6 +668,7 @@ export function MobileTopbar() {
       >
         <Search className="h-[19px] w-[19px]" />
       </button>
+      <Eiszapfen />
     </header>
   );
 }
