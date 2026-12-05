@@ -474,12 +474,26 @@ def _pair_text(d: dict, excerpts: dict[str, str],
     return f"{base} — {extra}" if extra else base
 
 
-def search(store, query: str, top_k: int = 20, min_score: float = 0.0) -> list[tuple]:
+def search(store, query: str, top_k: int = 20, min_score: float = 0.0,
+           allowed: set[int] | None = None) -> list[tuple]:
     """Semantic search over stored decision vectors → ``[(decision_id, score)]``,
-    best first, keeping only scores ≥ ``min_score``. Raises ImportError if fastembed
-    is unavailable (caller falls back)."""
+    best first, keeping only scores ≥ ``min_score``; with ``allowed`` only among
+    those decisions. Raises ImportError if fastembed is unavailable (caller falls back)."""
     qv = embed([query])[0]  # lazy-imports fastembed
-    return _search_vec(store, qv, top_k=top_k, min_score=min_score)
+    return _search_vec(store, qv, top_k=top_k, min_score=min_score, allowed=allowed)
+
+
+def search_best(store, texts: list[str], top_k: int = 20,
+                allowed: set[int] | None = None) -> list[tuple]:
+    """Like :func:`search`, over several texts at once (question, expansion,
+    variants): per decision the better score counts → ``[(decision_id, score)]``."""
+    best: dict[int, float] = {}
+    texts = list(dict.fromkeys(t for t in texts if (t or "").strip()))
+    for qv in (embed(texts) if texts else []):
+        for did, s in _search_vec(store, qv, top_k=top_k, allowed=allowed):
+            if s > best.get(did, -1.0):
+                best[did] = s
+    return sorted(best.items(), key=lambda x: -x[1])[:top_k]
 
 
 def _search_vec(store, qv, top_k: int = 20, min_score: float = 0.0,
