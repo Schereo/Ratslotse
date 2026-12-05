@@ -594,6 +594,14 @@ class WortbeitraegeMixin(StoreBasis):
         return self._conn.execute(
             "SELECT contribution_id, vector FROM council_speeches_embeddings").fetchall()
 
+    def wortbeitraege_sitzungsdaten(self) -> dict[int, str]:
+        """Sitzungsdatum je eingebettetem Wortbeitrag — damit die Suche alte
+        Reden dämpfen kann (``embeddings._wb_daten``)."""
+        return dict(self._conn.execute(
+            "SELECT e.contribution_id, s.session_date FROM council_speeches_embeddings e "
+            "JOIN council_speeches w ON w.id = e.contribution_id "
+            "JOIN council_sessions s ON s.ksinr = w.ksinr").fetchall())
+
     def wortbeitraege_embeddings_version(self) -> str:
         """Billiger Cache-Schlüssel für die In-Memory-Matrix."""
         row = self._conn.execute(
