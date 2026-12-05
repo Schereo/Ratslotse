@@ -497,7 +497,8 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
             try:
                 hits_w = emb.search_wortbeitraege(store, job.suchfrage, begriffe_alle, top_k=DEBATTEN_TOP,
                                                  kandidaten=WORTBEITRAG_KANDIDATEN,
-                                                 pair_max=WORTBEITRAG_PAIR_MAX)
+                                                 pair_max=WORTBEITRAG_PAIR_MAX,
+                                                 alt_vor=qa.alte_reden_grenze(job.suchfrage))
                 debatten_rows = store.wortbeitraege_by_ids([wid for wid, _ in hits_w])
                 # Aussprache zu den Top-Beschlüssen dazu (wie in /ask): Der
                 # Bericht zitiert die Station ohnehin — dann gehört ihre

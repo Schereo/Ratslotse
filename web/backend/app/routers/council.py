@@ -6283,7 +6283,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                             kandidaten=qa.ASK_WORTBEITRAG_KANDIDATEN,
                             pair_max=qa.ASK_WORTBEITRAG_PAIR_MAX,
                             text_ids=qa.speech_text_ids(store, q_suche),
-                            neueste_zuerst=qa.stand_or_recency(q_suche))
+                            neueste_zuerst=qa.stand_or_recency(q_suche),
+                            alt_vor=qa.alte_reden_grenze(q_suche))
                         debatten_rows = store.wortbeitraege_by_ids([wid for wid, _ in hits_w])
                         # Fragt die Frage nach DEN Fraktionen, kommen die Reden
                         # je Fraktion dazu — dieselbe Auswahl wie im Baustein
