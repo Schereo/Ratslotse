@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import { getMascotTheme } from "@/lib/mascot-theme";
 import "./weihnachten.css";
@@ -51,126 +51,94 @@ export function Eiszapfen({ className }: { className?: string }) {
 }
 
 /* ── Schnee ────────────────────────────────────────────────────────────────
- * Ein Canvas über das ganze Fenster, aber mit negativem z-index: Er liegt über
- * dem Seitengrund und unter allem anderen — Karten, Leisten und Text decken
- * ihn zu. Zu sehen ist der Schnee nur in den Lücken, also dort, wo er
+ * Eine Ebene über das ganze Fenster, aber mit negativem z-index: Sie liegt
+ * über dem Seitengrund und unter allem anderen — Karten, Leisten und Text
+ * decken sie zu. Zu sehen ist der Schnee nur in den Lücken, also dort, wo er
  * niemanden beim Lesen stört.
  *
- * Canvas statt CSS-Ebenen, weil gekachelte Flocken als Raster auffallen.
- * Gezeichnet wird ein Kreis je Flocke und Bild; bei ~100 Flocken kostet das
- * weniger als ein Layout. Der Browser hält `requestAnimationFrame` in einem
- * verborgenen Tab selbst an. */
+ * REINE CSS-ANIMATION, KEIN CANVAS. Bis zum ersten Push lief hier ein
+ * `requestAnimationFrame`-Kreis, der je Bild alle Flocken zeichnete. Das
+ * kostet auf jedem Bild den Hauptfaden — und unter einer vorgespulten
+ * Testuhr (`page.clock.runFor(46_000)`) wurden daraus Tausende Bilder am
+ * Stück: Zwei Browsertests, die mit der Uhr arbeiten, liefen in den Timeout
+ * (22-lotti-anstupser, 15-wahlabend). Jede Flocke ist jetzt ein Element mit
+ * zwei `transform`-Animationen (fallen, pendeln), die der Compositor allein
+ * abspielt; zufällig ist nur, was beim Einhängen einmal gewürfelt wird. */
 
 interface Flocke {
+  /** Waagerecht in Prozent der Fensterbreite. */
   x: number;
-  y: number;
-  /** 0 = weit hinten (klein, langsam, blass), 1 = vorn. */
-  tiefe: number;
-  phase: number;
+  groesse: number;
+  deckkraft: number;
+  /** Sekunden für einmal von oben nach unten. */
+  dauer: number;
+  /** Negativ: Die Flocke steht beim Start schon mitten im Fall. */
+  verzug: number;
   schwingen: number;
+  schwingdauer: number;
 }
 
-/** Eine Flocke je ~15.000 px², höchstens 110 — auf dem Telefon rund 20. */
+/** Eine Flocke je ~15.000 px², höchstens 90 — auf dem Telefon rund 20. */
 const DICHTE = 15000;
-const HOECHSTENS = 110;
+const HOECHSTENS = 90;
 
-function neueFlocke(breite: number, hoehe: number, irgendwo: boolean): Flocke {
-  return {
-    x: Math.random() * breite,
-    // Beim Start über die ganze Höhe verteilt, danach oben herein.
-    y: irgendwo ? Math.random() * hoehe : -6 - Math.random() * 40,
-    tiefe: Math.random(),
-    phase: Math.random() * Math.PI * 2,
-    schwingen: 0.35 + Math.random() * 0.5,
-  };
-}
-
-function reduziert(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function wuerfeln(breite: number, hoehe: number): Flocke[] {
+  const anzahl = Math.min(HOECHSTENS, Math.round((breite * hoehe) / DICHTE));
+  return Array.from({ length: anzahl }, () => {
+    /* 0 = weit hinten (klein, langsam, blass), 1 = vorn. */
+    const tiefe = Math.random();
+    const dauer = hoehe / (12 + tiefe * 30);   // 12–42 px/s
+    return {
+      x: Math.random() * 100,
+      groesse: 2 + tiefe * 4.8,
+      deckkraft: 0.45 + tiefe * 0.5,
+      dauer,
+      verzug: -Math.random() * dauer,
+      schwingen: 5 + tiefe * 12,
+      schwingdauer: 2.5 + Math.random() * 3,
+    };
+  });
 }
 
 export function Schneefall() {
   const aktiv = useWeihnachtszeit();
-  const ref = useRef<HTMLCanvasElement>(null);
-  const [ruhe, setRuhe] = useState(true);
+  const [flocken, setFlocken] = useState<Flocke[] | null>(null);
 
   useEffect(() => {
+    if (!aktiv) return;
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const pruefen = () => setRuhe(reduziert());
+    const pruefen = () =>
+      setFlocken(mq.matches ? null : wuerfeln(window.innerWidth, window.innerHeight));
     pruefen();
     mq.addEventListener("change", pruefen);
     return () => mq.removeEventListener("change", pruefen);
-  }, []);
+  }, [aktiv]);
 
-  useEffect(() => {
-    if (!aktiv || ruhe) return;
-    const canvas = ref.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-
-    let breite = 0;
-    let hoehe = 0;
-    const flocken: Flocke[] = [];
-    const vermessen = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      breite = window.innerWidth;
-      hoehe = window.innerHeight;
-      canvas.width = Math.round(breite * dpr);
-      canvas.height = Math.round(hoehe * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const ziel = Math.min(HOECHSTENS, Math.round((breite * hoehe) / DICHTE));
-      while (flocken.length < ziel) flocken.push(neueFlocke(breite, hoehe, true));
-      flocken.length = ziel;
-    };
-    vermessen();
-    window.addEventListener("resize", vermessen);
-
-    // Die Farbe hängt am Farbschema (--schnee in weihnachten.css). Ein Wechsel
-    // hell ↔ dunkel setzt die Klasse am <html>; nachgelesen wird nur dann.
-    const farbeLesen = () =>
-      `hsl(${getComputedStyle(document.documentElement).getPropertyValue("--schnee").trim() || "207 55% 68%"})`;
-    let farbe = farbeLesen();
-    const schema = new MutationObserver(() => { farbe = farbeLesen(); });
-    schema.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-
-    let zuletzt = performance.now();
-    let bild = 0;
-    const zeichnen = (jetzt: number) => {
-      // Nach einem verborgenen Tab kein Sprung über die halbe Seite.
-      const dt = Math.min(0.05, (jetzt - zuletzt) / 1000);
-      zuletzt = jetzt;
-      ctx.clearRect(0, 0, breite, hoehe);
-      ctx.fillStyle = farbe;
-      for (const f of flocken) {
-        const tempo = 12 + f.tiefe * 30;            // px/s
-        f.y += tempo * dt;
-        f.phase += f.schwingen * dt;
-        const r = 1 + f.tiefe * 2.4;
-        if (f.y - r > hoehe) Object.assign(f, neueFlocke(breite, hoehe, false));
-        const x = f.x + Math.sin(f.phase) * (5 + f.tiefe * 12);
-        ctx.globalAlpha = 0.45 + f.tiefe * 0.5;
-        ctx.beginPath();
-        ctx.arc(x, f.y, r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      bild = requestAnimationFrame(zeichnen);
-    };
-    bild = requestAnimationFrame(zeichnen);
-
-    return () => {
-      cancelAnimationFrame(bild);
-      window.removeEventListener("resize", vermessen);
-      schema.disconnect();
-      ctx.clearRect(0, 0, breite, hoehe);
-    };
-  }, [aktiv, ruhe]);
-
-  if (!aktiv || ruhe) return null;
+  if (!aktiv || !flocken) return null;
   return (
-    <canvas
-      ref={ref}
-      aria-hidden
-      className="pointer-events-none fixed inset-0 -z-10 h-full w-full print-hidden"
-    />
+    <div aria-hidden className="schnee pointer-events-none fixed inset-0 -z-10 overflow-hidden print-hidden">
+      {flocken.map((f, i) => (
+        <span
+          key={i}
+          className="schnee-flocke"
+          style={{
+            left: `${f.x}%`,
+            width: f.groesse,
+            height: f.groesse,
+            animationDuration: `${f.dauer}s`,
+            animationDelay: `${f.verzug}s`,
+          }}
+        >
+          <span
+            style={{
+              opacity: f.deckkraft,
+              "--schnee-weite": `${f.schwingen}px`,
+              animationDuration: `${f.schwingdauer}s`,
+              animationDelay: `${f.verzug}s`,
+            } as React.CSSProperties}
+          />
+        </span>
+      ))}
+    </div>
   );
 }

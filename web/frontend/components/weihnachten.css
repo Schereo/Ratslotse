@@ -22,3 +22,37 @@
    dunkel Weiß. */
 :root { --schnee: 207 55% 68%; }
 .dark { --schnee: 0 0% 100%; }
+
+/* Je Flocke zwei Animationen, beide nur `transform`: Die äußere fällt, die
+   innere pendelt. Dauer und Verzug setzt die Komponente je Flocke. */
+.schnee-flocke {
+  position: absolute;
+  top: -12px;
+  animation-name: schnee-fallen;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.schnee-flocke > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: hsl(var(--schnee));
+  animation-name: schnee-pendeln;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+@keyframes schnee-fallen {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(100vh + 24px)); }
+}
+@keyframes schnee-pendeln {
+  from { transform: translateX(calc(var(--schnee-weite) * -1)); }
+  to { transform: translateX(var(--schnee-weite)); }
+}
+/* Die Komponente hängt bei reduzierter Bewegung gar nicht erst ein; das hier
+   fängt den Wechsel der Einstellung, bevor sie es merkt. */
+@media (prefers-reduced-motion: reduce) {
+  .schnee { display: none; }
+}
