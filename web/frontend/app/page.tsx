@@ -11,7 +11,6 @@ import { LandingRedirect } from "@/components/landing-redirect";
 import { LiveStats } from "@/components/live-stats";
 import { HeuteLeiste } from "@/components/heute-leiste";
 import { LottiHero } from "@/components/lotti-hero";
-import { Eiszapfen } from "@/components/weihnachten";
 import { KommunalwahlBanner } from "@/components/kommunalwahl-banner";
 import { WahlabendBanner, WahlenFussLink } from "@/components/wahlabend-hinweis";
 import { LottiThemeSwitch } from "@/components/theme-switch";
@@ -69,7 +68,6 @@ export default function LandingPage() {
             <HeaderCTA />
           </div>
         </div>
-        <Eiszapfen />
       </header>
 
       <HeuteLeiste />
