@@ -246,6 +246,20 @@ export function Beleg({ q, h, className }: {
   );
 }
 
+/** Ein Platzhalter in der Größe eines Beleg-Chips — für die unsichtbaren
+ *  Zwillinge, die nur Höhe halten (`components/gleichhoch.tsx`). Ein echter
+ *  Chip dort verwiese auf Quellen, die die Seite für das gerade gezeigte Jahr
+ *  gar nicht angemeldet hat. Maße wie der Knopf in `Beleg`. */
+export function BelegPlatz() {
+  return (
+    <span className="relative inline-block">
+      {/* Mit Ziffer: Ein leerer inline-flex-Kasten hat seine Grundlinie an der
+          Unterkante, hochgestellt hob er die Zeile um 5 px (gemessen). */}
+      <span className="ml-0.5 inline-flex h-4 w-4 items-center justify-center align-super text-[9px] font-bold">0</span>
+    </span>
+  );
+}
+
 /** Wo das Fähnchen steht — am Fenster ausgerichtet, nicht am Absatz.
  *
  *  Drei Dinge, die ein `absolute`-Fähnchen nicht kann und die auf einem

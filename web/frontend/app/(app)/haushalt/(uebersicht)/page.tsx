@@ -27,6 +27,7 @@
 //    2025 zu teilen wäre ein stiller Fehler von rund 4 %.
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { Segmented } from "@/components/ui";
 import { Beleg, Quellenkontext, Quellenverzeichnis } from "@/components/haushalt/source";
 import type { QuellenSchluessel } from "@/lib/haushalt-quellen";
@@ -35,7 +36,7 @@ import { Wegweiser } from "@/components/haushalt/wegweiser";
 import { DATA_STATUS_URL, Datenstand } from "@/components/haushalt/datenstand";
 import { QuellenUmfang, SOURCE_STATS_URL } from "@/components/haushalt/quellen-umfang";
 import { useFetch, usePreload } from "@/lib/use-fetch";
-import { Tafel } from "@/components/haushalt/tafel";
+import { Tafel, type TafelJahr } from "@/components/haushalt/tafel";
 import { VollzugKarte } from "@/components/haushalt/vollzug";
 import { berichteUrls, type VollzugDaten } from "@/lib/haushalt-vollzug";
 import { Bereichstabelle } from "@/components/haushalt/bereichstabelle";
@@ -102,6 +103,12 @@ export default function HaushaltPage() {
       ? [...beschlossen, entwurf.year] : beschlossen),
     [beschlossen, entwurf]);
   const [year, setJahr] = useState<number | null>(null);
+  // Das Jahr, mit dem verglichen wird: das zuvor gezeigte. Kein Schalter —
+  // wer ein Jahr anklickt und dann ein zweites, sieht das erste als Schatten
+  // hinter den Balken (Tims Wunsch 04.12.2026: zwei Jahre vergleichen, „ich
+  // möchte jetzt keinen Togglebutton haben"). Ein Klick auf das Vergleichsjahr
+  // tauscht die beiden.
+  const [vergleich, setVergleich] = useState<number | null>(null);
   const [visual, setVisual] = useState<"balken" | "euro">("balken");
   const jahrLeiste = useRef<HTMLDivElement>(null);
   // Die Ausblend-Maske am verdeckten Ende (Designsprache § 6) — die Leiste
@@ -193,6 +200,26 @@ export default function HaushaltPage() {
   // solange der Abschluss fehlt oder oben der Entwurf steht. Dann führt die
   // Tafel das Ist.
   const ist = istEntwurf ? null : abschluss(data, aktJahr);
+  // ALLE Jahre für die Tafel, nicht nur das gezeigte: Ihr Kopf und die
+  // Legenden der Leisten halten die Höhe des höchsten Jahres, und die Leisten
+  // teilen einen Maßstab — so stehen sie beim Durchklicken still und lassen
+  // sich vergleichen (Tim, 04.12.2026).
+  const tafelJahre: TafelJahr[] = years.map((y) => {
+    const imEntwurf = entwurf != null && y === entwurf.year;
+    return {
+      year: y,
+      zeilen: daten.years[String(y)] ?? [],
+      // Das jüngste BESCHLOSSENE Jahr ist das laufende — auch wenn der
+      // Entwurf des nächsten schon im Umschalter steht. Bis 11/2026 stand
+      // hier `years`, und 2026 hieß im November „Für 2026 plante Oldenburg".
+      aktuell: y === beschlossen[beschlossen.length - 1],
+      entwurf: imEntwurf,
+      ist: imEntwurf ? null : abschluss(data, y),
+      // Der Entwurf kennt neue Bereichsnamen, die das Wörterbuch nicht kennt —
+      // seine eigene Liste trägt die Teilhaushalte dazu.
+      thh: imEntwurf ? Object.fromEntries(entwurf.areas.map((a) => [a.area, a.sub_budget_no])) : null,
+    };
+  });
 
   // Angemeldet wird nur, was auf DIESER Seite auch zitiert wird — sonst stünde
   // im Verzeichnis ein Beleg für nichts, und die seitenweise Nummerierung
@@ -267,12 +294,22 @@ export default function HaushaltPage() {
                 for (let y = years[0]; y <= years[years.length - 1]; y++) alle.push(y);
                 return alle.map((y) =>
                   years.includes(y) ? (
-                    <button key={y} type="button" data-year={y} onClick={() => setJahr(y)}
-                      className={
-                        "whitespace-nowrap rounded-full px-3 py-1 text-[12.5px] " + (y === aktJahr
+                    <button key={y} type="button" data-year={y}
+                      aria-pressed={y === aktJahr}
+                      onClick={() => {
+                        if (y === aktJahr) return;
+                        setVergleich(aktJahr);
+                        setJahr(y);
+                      }}
+                      className={cn(
+                        "whitespace-nowrap rounded-full px-3 py-1 text-[12.5px]",
+                        y === aktJahr
                           ? "bg-primary font-semibold text-primary-foreground"
-                          : "text-foreground/75 hover:bg-accent")
-                      }>
+                          : y === vergleich
+                            // Gestrichelt wie der Schatten, den es wirft.
+                            ? "text-foreground outline outline-1 -outline-offset-1 outline-dashed outline-foreground/50 hover:bg-accent"
+                            : "text-foreground/75 hover:bg-accent",
+                      )}>
                       {y}{entwurf?.year === y && " · Entwurf"}
                     </button>
                   ) : (
@@ -283,6 +320,14 @@ export default function HaushaltPage() {
                   ));
               })()}
             </div>
+            {vergleich != null && vergleich !== aktJahr && years.includes(vergleich) && (
+              <button type="button" onClick={() => setVergleich(null)}
+                aria-label={`Vergleich mit ${vergleich} beenden`}
+                className="inline-flex flex-none items-center gap-1 rounded-full px-2 py-1 text-[12px] text-muted-foreground hover:bg-accent hover:text-foreground">
+                Vergleich {vergleich}
+                <X className="h-3.5 w-3.5" aria-hidden />
+              </button>
+            )}
           </div>
           {luecken.length > 0 && (
             <span className="mt-1 block text-[11.5px] text-muted-foreground">
@@ -302,14 +347,8 @@ export default function HaushaltPage() {
       {/* Anzeigetafel (H2-01/H2-11/H2-12): Kernzahl, die drei Summen und das
           Kern-Visual auf einer Fläche, die in beiden Themes dunkel ist. */}
       <Tafel
-        zeilen={zeilen}
+        jahre={tafelJahre}
         year={aktJahr}
-        // Das jüngste BESCHLOSSENE Jahr ist das laufende — auch wenn der
-        // Entwurf des nächsten schon im Umschalter steht. Bis 11/2026 stand
-        // hier `years`, und 2026 hieß im November „Für 2026 plante Oldenburg".
-        aktuell={aktJahr === beschlossen[beschlossen.length - 1]}
-        entwurf={istEntwurf}
-        ist={ist}
         aktion={
           <Segmented value={visual} onChange={setVisual} options={[
             { value: "balken", label: "Balken" },
@@ -318,7 +357,7 @@ export default function HaushaltPage() {
         }
       >
         {visual === "balken"
-          ? <Gegenbalken zeilen={zeilen} year={aktJahr} entwurf={istEntwurf} />
+          ? <Gegenbalken jahre={tafelJahre} year={aktJahr} vergleich={vergleich} entwurf={istEntwurf} />
           : <Steuereuro zeilen={zeilen} year={aktJahr} />}
       </Tafel>
       {!istEntwurf && vollzugKarte}
