@@ -13,6 +13,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { Gleichhoch } from "@/components/gleichhoch";
+import { Hinweis } from "@/components/haushalt/hinweis";
 import { SegmentText } from "@/components/grafik/gegenbalken";
 import { bereichKanon } from "@/lib/haushalt-bereiche";
 import { mitVorzeichen } from "@/components/grafik/format";
@@ -322,56 +323,46 @@ export function Gegenbalken({ jahre, year, vergleich = null, entwurf = false }: 
   const oeffnen = (area: string) => router.push(`/haushalt/bereich?name=${bereichSlug(area)}`);
 
   // Legende: alles, was in der Leiste kein Label mehr trägt, steht hier als Text.
-  const legende = (rows: Reihe) => {
-    const klein = rows.filter(({ value }) => (value / skala) * 100 <= 7);
-    const gezeigt = klein.slice(0, 4);
-    const rest = klein.slice(4);
-    return { gezeigt, rest, restSumme: rest.reduce((s, r) => s + r.value, 0) };
-  };
-  // Die Legenden stehen zwischen bzw. unter den Leisten — sie halten die Höhe
-  // des Jahres mit der längsten Legende (`Gleichhoch`).
-  const legendeEin = (rows: Reihe) => {
-    const leg = legende(rows);
+  // Die Legende nennt JEDEN Bereich, der in der Leiste keinen eigenen Text
+  // trägt — bis 12/2026 die ersten vier und dann „7 weitere 14,7 Mio. €":
+  // Welche sieben das waren, erfuhr man nur, wenn man die schmalen Streifen
+  // einzeln anfuhr (Tim, 05.12.2026). Reihenfolge wie in der Leiste; jeder
+  // Eintrag hebt seinen Streifen hervor und öffnet auf Klick die Box.
+  const legende = (page: Seite, rows: Reihe) => {
+    const letzte = page === "ein" ? 6 : 9;
+    const klein = rows
+      .map((r, i) => ({ ...r, i }))
+      .filter(({ value }) => (value / skala) * 100 <= 7);
     return (
-      <>
-        <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1">
-          {leg.gezeigt.map(({ z, value }) => (
-            <span key={z.area} className="inline-flex items-center gap-1.5 text-[11px] text-foreground/80">
-              <span className="h-2 w-2 rounded-[2px]" style={{ background: `var(--hh-ein-${Math.min(rows.findIndex((e) => e.z === z), 6)})` }} />
-              {bereichKanon(z.area).name} {deMio(value)}&#8239;Mio.&nbsp;€
+      <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-0.5">
+        {klein.map(({ z, value, i }) => (
+          <button key={z.area} type="button"
+            onMouseEnter={() => setHover({ page, area: z.area })}
+            onFocus={() => setHover({ page, area: z.area })}
+            onClick={() => pinnen({ page, area: z.area })}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded py-0.5 text-[11px] text-foreground/80 transition-opacity hover:text-foreground",
+              aktiv && aktiv !== z.area && "opacity-45",
+            )}>
+            <span className="h-2 w-2 rounded-[2px]" style={{ background: `var(--hh-${page}-${Math.min(i, letzte)})` }} />
+            {/* Auf dem Handy der Kurzname: Mit vollen Namen stand dort jeder
+                Bereich in einer eigenen Zeile, elf Zeilen je Leiste. */}
+            {/* EIN Kind für Name und Betrag: Der Knopf ist ein Flex-Container,
+                und jedes weitere Kind bekäme den Abstand des Farbpunkts. */}
+            <span>
+              <span className="sm:hidden">{bereichKanon(z.area).kurz}</span>
+              <span className="hidden sm:inline">{bereichKanon(z.area).name}</span>
+              {" "}{deMio(value)}&#8239;Mio.&nbsp;€
             </span>
-          ))}
-          {leg.rest.length > 0 && (
-            <span className="text-[11px] text-muted-foreground">{leg.rest.length} weitere {deMio(leg.restSumme)}&#8239;Mio.&nbsp;€</span>
-          )}
-        </div>
-        {rows[0] && (
-          <p className="mt-1.5 max-w-[74ch] text-[11.5px] leading-relaxed text-muted-foreground">
-            Der größte Abschnitt ist keine einzelne Einnahmequelle. Im Bereich
-            „{bereichKanon(rows[0].z.area).name}“ verbucht die Stadt Steuern und allgemeine
-            Zuweisungen zentral. Die tatsächlichen Einnahmearten zeigt weiter unten der
-            Abschnitt <em>Woher kommt das Geld?</em>
-          </p>
-        )}
-      </>
-    );
-  };
-  const legendeAus = (rows: Reihe) => {
-    const leg = legende(rows);
-    return (
-      <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-1">
-        {leg.gezeigt.map(({ z, value }) => (
-          <span key={z.area} className="inline-flex items-center gap-1.5 text-[11px] text-foreground/80">
-            <span className="h-2 w-2 rounded-[2px]" style={{ background: `var(--hh-aus-${Math.min(rows.findIndex((a) => a.z === z), 9)})` }} />
-            {bereichKanon(z.area).name} {deMio(value)}&#8239;Mio.&nbsp;€
-          </span>
+          </button>
         ))}
-        {leg.rest.length > 0 && (
-          <span className="text-[11px] text-muted-foreground">{leg.rest.length} weitere {deMio(leg.restSumme)}&#8239;Mio.&nbsp;€</span>
-        )}
       </div>
     );
   };
+  // Die Legenden stehen zwischen bzw. unter den Leisten — sie halten die Höhe
+  // des Jahres mit der längsten Legende (`Gleichhoch`).
+  const legendeEin = (rows: Reihe) => legende("ein", rows);
+  const legendeAus = (rows: Reihe) => legende("aus", rows);
   // Die Breite gleitet beim Jahreswechsel: So sieht man, was größer wird.
   const gleiten = "transition-[width] duration-300 ease-out motion-reduce:transition-none";
 
@@ -400,7 +391,17 @@ export function Gegenbalken({ jahre, year, vergleich = null, entwurf = false }: 
           wirklich stammt, beantwortet die Seite „Einnahmen der Stadt"
           und das Flussbild darunter. */}
       <p className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[12.5px] font-semibold">
-        <span>Wo Einnahmen verbucht werden <span className="font-normal text-muted-foreground">— {deMio(einSumme)}&#8239;Mio.&nbsp;€</span></span>
+        <span>
+          Wo Einnahmen verbucht werden <span className="font-normal text-muted-foreground">— {deMio(einSumme)}&#8239;Mio.&nbsp;€</span>
+          {ein[0] && (
+            <Hinweis titel="Warum ein Bereich so groß ist">
+              Der größte Abschnitt ist keine einzelne Einnahmequelle. Im Bereich
+              „{bereichKanon(ein[0].z.area).name}“ verbucht die Stadt Steuern und allgemeine
+              Zuweisungen zentral. Die tatsächlichen Einnahmearten zeigt weiter unten der
+              Abschnitt <em>Woher kommt das Geld?</em>
+            </Hinweis>
+          )}
+        </span>
         <VergleichsNotiz differenz={differenz(dieses.einRoh, anderes?.einRoh ?? 0)} jahr={anderes?.year ?? year} />
       </p>
       <div className={gleiten} style={{ width: `${einEnde}%` }}>

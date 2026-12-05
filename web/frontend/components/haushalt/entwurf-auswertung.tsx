@@ -22,6 +22,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Bruecke } from "@/components/grafik/bruecke";
 import { ArtLegende, VorzeichenSaeulen } from "@/components/grafik/vorzeichen-saeulen";
+import { Hinweis } from "@/components/haushalt/hinweis";
 import { Beleg } from "@/components/haushalt/source";
 import { BetragZelle, TextZelle, ZahlenTabelle } from "@/components/haushalt/zahlen-tabelle";
 import { amount, bereichSlug, deMio, mio } from "@/lib/haushalt";
@@ -145,6 +146,13 @@ function Haushaltssicherung({ e, s }: { e: OffenerEntwurf; s: Sicherung }) {
           Ein geplantes Minus darf die Stadt aus ihrer Rücklage decken. Reicht sie
           nicht, braucht es ein Haushaltssicherungskonzept: einen Plan zum Ausgleich,
           den der Rat mit dem Haushalt beschließt und die Kommunalaufsicht prüft.
+          {s.reserve && (
+            <Hinweis titel="Welches Ergebnis hier gerechnet wird">
+              Gerechnet wird hier mit dem Jahresergebnis {e.year} von{" "}
+              {mioStand(-s.reserve.draft_deficit)}&#8239;Mio.&nbsp;€. Es enthält auch
+              außerordentliche Erträge; die Tafel oben zeigt das ordentliche Ergebnis.
+            </Hinweis>
+          )}
         </p>
       </div>
 
@@ -157,11 +165,6 @@ function Haushaltssicherung({ e, s }: { e: OffenerEntwurf; s: Sicherung }) {
                 + "zum ungedeckten Betrag"} />
           </div>
           <SchrittListe b={b} />
-          <p className={QUELLE}>
-            Gerechnet wird hier mit dem Jahresergebnis {e.year} von{" "}
-            {mioStand(-s.reserve.draft_deficit)}&#8239;Mio.&nbsp;€. Es enthält auch
-            außerordentliche Erträge; die Tafel oben zeigt das ordentliche Ergebnis.
-          </p>
         </>
       )}
 

@@ -36,6 +36,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Gleichhoch } from "@/components/gleichhoch";
+import { Hinweis } from "@/components/haushalt/hinweis";
 import { Beleg, BelegPlatz } from "@/components/haushalt/source";
 import { type Abschluss, HaushaltZeile, abschlussSatz, deMio, mio, summe } from "@/lib/haushalt";
 import type { Teilhaushalte } from "@/lib/haushalt-jahresvergleich";
@@ -244,19 +245,27 @@ function TafelKopf({ j, geist }: { j: TafelJahr; geist: boolean }) {
       </div>
 
       {/* Steht bei der Zahl, nicht in einer Fußnote: Wer „883,9 Millionen"
-          liest, hält das sonst für das ganze Budget der Stadt. */}
+          liest, hält das sonst für das ganze Budget der Stadt. Sichtbar bleibt
+          seit 12/2026 nur der Kern („ohne Investitionen"); die Erklärung
+          steht hinter dem ⓘ (Tim: Hinweise „hinter Tooltips verstecken, damit
+          sie nicht dauerhaft so viel Platz einnehmen"). */}
       <p className="mt-3.5 max-w-[86ch] text-[11.5px] leading-relaxed text-muted-foreground">
         Gezeigt wird der{" "}
         <strong className="font-semibold text-foreground/90">Ergebnishaushalt</strong>
         {beleg(entwurf ? "income_budget" : "plan")}
         {abgeschlossen && <>, tatsächlich laut Jahresabschluss{beleg("jahresabschluss")}</>}
-        : die laufenden Erträge und Aufwendungen eines Jahres,
-        einschließlich Abschreibungen. Investitionen wie Neubauten, Fahrzeuge oder
-        Grundstücke stehen im Finanzhaushalt und damit{" "}
-        <Link href="/haushalt/investitionen" className="text-primary hover:underline">
-          auf einer eigenen Seite
-        </Link>
-        . Die Zahl oben bildet deshalb nicht den gesamten Haushalt ab.
+        ,{" "}
+        {/* Das ⓘ bleibt am letzten Wort, statt allein in die nächste Zeile zu rutschen. */}
+        <span className="whitespace-nowrap">
+        ohne Investitionen.
+        <Hinweis titel="Was der Ergebnishaushalt zeigt">
+          Der Ergebnishaushalt umfasst die laufenden Erträge und Aufwendungen eines
+          Jahres, einschließlich Abschreibungen. Investitionen wie Neubauten, Fahrzeuge
+          oder Grundstücke stehen im Finanzhaushalt und damit{" "}
+          <Link href="/haushalt/investitionen" className="text-primary hover:underline">auf einer eigenen Seite</Link>.
+          Die Zahl oben bildet deshalb nicht den gesamten Haushalt ab.
+        </Hinweis>
+        </span>
       </p>
 
     </>
