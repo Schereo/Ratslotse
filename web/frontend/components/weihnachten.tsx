@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
-import { DEKO_EVENT, dekoAus, istWeihnachtszeit } from "@/lib/weihnachten";
+import { DEKO_EVENT, dekoAus, istFesttagszeit, istWeihnachtszeit } from "@/lib/weihnachten";
+import { chanukkaAbend } from "@/lib/chanukka";
 import { eiszapfenreihe, KANTE, LAENGSTE } from "@/lib/eiszapfen";
 import "./weihnachten.css";
 
@@ -22,10 +23,11 @@ import "./weihnachten.css";
  * stehen still und bleiben.
  */
 
-function stuendlichUndSchalter(onChange: () => void): () => void {
-  // Über Mitternacht hinweg aktuell halten (lange Sitzungen, Kiosk-Schirme),
-  // und sofort, wenn jemand den Schalter umlegt — auch in einem anderen Tab.
-  const id = setInterval(onChange, 60 * 60 * 1000);
+function taktUndSchalter(onChange: () => void): () => void {
+  // Aktuell halten — über Mitternacht und über 17 Uhr, wenn die nächste
+  // Chanukka-Kerze dazukommt (lange Sitzungen, Kiosk-Schirme) —, und sofort,
+  // wenn jemand den Schalter umlegt, auch in einem anderen Tab.
+  const id = setInterval(onChange, 5 * 60 * 1000);
   window.addEventListener(DEKO_EVENT, onChange);
   window.addEventListener("storage", onChange);
   return () => {
@@ -35,15 +37,20 @@ function stuendlichUndSchalter(onChange: () => void): () => void {
   };
 }
 
-/** Ist Weihnachtszeit? Unabhängig vom Schalter — für den Schalter selbst. */
-export function useWeihnachtszeit(): boolean {
-  return useSyncExternalStore(stuendlichUndSchalter, () => istWeihnachtszeit(), () => false);
+/** Gibt es gerade Festtagsdeko? Unabhängig vom Schalter — für den Schalter selbst. */
+export function useFesttagszeit(): boolean {
+  return useSyncExternalStore(taktUndSchalter, () => istFesttagszeit(), () => false);
+}
+
+/** Der wievielte Chanukka-Abend (1–8), wenn die Deko an ist — sonst null. */
+export function useChanukkaAbend(): number | null {
+  return useSyncExternalStore(taktUndSchalter, () => (dekoAus() ? null : chanukkaAbend()), () => null);
 }
 
 /** Soll Deko zu sehen sein? Weihnachtszeit UND nicht abgeschaltet. */
 export function useWeihnachtsdeko(): boolean {
   return useSyncExternalStore(
-    stuendlichUndSchalter, () => istWeihnachtszeit() && !dekoAus(), () => false);
+    taktUndSchalter, () => istWeihnachtszeit() && !dekoAus(), () => false);
 }
 
 /**

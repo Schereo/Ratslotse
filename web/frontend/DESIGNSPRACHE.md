@@ -1126,7 +1126,11 @@ unten sind der gemeinsame Nenner; die Bausteine dazu stehen in
   Regel, nach der Lotti ihre Weihnachtsmütze trägt). Schnee fällt dann
   HINTER dem Inhalt, klein, langsam und blass, und ist nur in den Lücken zu
   sehen; nie über einer Karte. Eiszapfen hängen an wenigen Kanten (Kopfleiste,
-  Kacheln auf „Heute“), still. Bei reduzierter Bewegung schneit es nicht, und
+  Kacheln auf „Heute“), still; Girlande und Kugeln stehen in der freien Fläche
+  unten in der Seitenleiste und verschwinden, wo diese Fläche fehlt. Während
+  Chanukka steht dort der Leuchter mit der Kerzenzahl des Abends
+  (`lib/chanukka.ts`) — Festtage anderer Religionen gehören mit derselben
+  Sorgfalt dazu: richtig gezählt, richtig herum, nicht als Christbaumschmuck. Bei reduzierter Bewegung schneit es nicht, und
   unter Konto → Erscheinungsbild (oder ⌘K) lässt sich beides je Gerät
   abschalten (`lib/weihnachten.ts`) — Deko ohne Ausschalter wäre ein Möbelstück.
   Wer eine weitere Saison-Dekoration baut, hält sich an dieselben drei Dinge:
