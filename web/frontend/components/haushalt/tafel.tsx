@@ -38,6 +38,7 @@ import type { ReactNode } from "react";
 import { Gleichhoch } from "@/components/gleichhoch";
 import { Beleg, BelegPlatz } from "@/components/haushalt/source";
 import { type Abschluss, HaushaltZeile, abschlussSatz, deMio, mio, summe } from "@/lib/haushalt";
+import type { Teilhaushalte } from "@/lib/haushalt-jahresvergleich";
 import { cn } from "@/lib/utils";
 import { useErklaerAnker } from "@/lib/erklaer-anker";
 
@@ -102,6 +103,10 @@ export type TafelJahr = {
   /** Was laut Jahresabschluss tatsächlich herauskam (`abschluss()` in
    *  lib/haushalt.ts) — dann führt das Ist, der Plan steht daneben. */
   ist: Abschluss | null;
+  /** Name → Teilhaushalt, wo die Quelle ihn mitbringt (der Entwurf mit
+   *  seinen neuen Namen) — der Gegenbalken ordnet darüber Bereiche im
+   *  Jahresvergleich zu (`lib/haushalt-jahresvergleich.ts`). */
+  thh?: Teilhaushalte | null;
 };
 
 export function Tafel({ jahre, year, aktion, children }: {

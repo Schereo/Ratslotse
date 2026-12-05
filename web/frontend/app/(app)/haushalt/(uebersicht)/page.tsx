@@ -215,6 +215,9 @@ export default function HaushaltPage() {
       aktuell: y === beschlossen[beschlossen.length - 1],
       entwurf: imEntwurf,
       ist: imEntwurf ? null : abschluss(data, y),
+      // Der Entwurf kennt neue Bereichsnamen, die das Wörterbuch nicht kennt —
+      // seine eigene Liste trägt die Teilhaushalte dazu.
+      thh: imEntwurf ? Object.fromEntries(entwurf.areas.map((a) => [a.area, a.sub_budget_no])) : null,
     };
   });
 
