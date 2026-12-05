@@ -17,6 +17,7 @@ import { LANDING_HREF } from "@/components/landing-redirect";
 import { darfAdmin, darfHaushalt, darfWerkzeuge } from "@/lib/rechte";
 import { Brand, BrandMark } from "@/components/brand";
 import { Eiszapfen } from "@/components/weihnachten";
+import { SeitenleistenSchmuck } from "@/components/festtagsschmuck";
 import { FeedbackButton, openFeedback } from "@/components/feedback";
 import { LottiThemeSwitch } from "@/components/theme-switch";
 import { cn, pfad } from "@/lib/utils";
@@ -645,6 +646,9 @@ export function DesktopSidebar() {
         </button>
       </div>
       <NavLinks />
+      {/* Dezember / Chanukka: Girlande und Leuchter in der freien Fläche über
+          dem Kontobereich (components/festtagsschmuck.tsx). */}
+      <SeitenleistenSchmuck />
       <UserFooter showTheme />
     </aside>
   );
