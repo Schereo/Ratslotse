@@ -480,6 +480,16 @@ class WortbeitraegeMixin(StoreBasis):
             out[w] = int(row[0]) if row else 0
         return out
 
+    def decision_ids_mit_titelwort(self, word: str, limit: int = 12) -> list[int]:
+        """Beschlüsse, deren Titel ``word`` als Wortteil trägt (wie
+        :meth:`title_frequencies`: „gutscheinsystem“ trifft „des
+        Gutscheinsystems“), neueste zuerst — für ``qa.titel_anker_ids``."""
+        return [r[0] for r in self._conn.execute(
+            "SELECT d.id FROM council_decisions d JOIN council_sessions cs ON cs.ksinr = d.ksinr "
+            "WHERE d.kind = 'decision' AND (d.title LIKE ? OR d.title LIKE ?) "
+            "ORDER BY cs.session_date DESC LIMIT ?",
+            (f"%{word}%", f"%{word[:1].upper()}{word[1:]}%", limit))]
+
     def wortbeitraege_zu_beschluessen(self, decisions: list[dict], max_gesamt: int = 6,
                                       max_je_top: int = 4,
                                       speaker: str = "") -> list[dict]:
