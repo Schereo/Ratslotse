@@ -60,6 +60,11 @@ def _process_one(scraper: CouncilScraper, ksinr: int, since: str, until: str, to
                 or session.session_date > today:
             return {"status": "skip", "ksinr": ksinr}
         text, n_pages, offsets = protocols.extract_pdf_text(doc["url"])
+        fremd = protocols.foreign_session_date(text, session.session_date)
+        if fremd:
+            # Das Protokoll einer ANDEREN Sitzung hängt im Ratsinfo an dieser.
+            return {"status": "foreign", "ksinr": ksinr, "printed": fremd,
+                    "session_date": session.session_date}
         data, usage = protocols.extract_protocol(text)
         return {"status": "ok", "ksinr": ksinr, "session": session, "doc": doc,
                 "text": text, "n_pages": n_pages, "offsets": offsets,
@@ -103,6 +108,12 @@ def process_range(
             st = r["status"]
             if st == "no_protocol" or st == "skip":
                 no_protocol += 1
+                continue
+            if st == "foreign":
+                no_protocol += 1
+                print(f"  [{i}/{len(candidates)}] {r['ksinr']}: Protokoll trägt das Datum "
+                      f"{r['printed']}, die Sitzung war am {r['session_date']} — nicht gespeichert",
+                      flush=True)
                 continue
             if st == "failed":
                 if r.get("doc"):

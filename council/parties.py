@@ -24,6 +24,12 @@ _NON_PARTY = (
     # las „Gemeinsam für Oldenburg e.V." als Ratsgruppe „Für Oldenburg" und
     # machte einen Verbandsvertreter zum Gruppenmitglied (Befund 21.08.2026).
     "e.v", "gmbh",
+    # Die Freien Wähler der Wahlperioden 2006–2016 („FW Bürger Für Oldenburg“,
+    # kurz FW-BFO) sind NICHT die Gruppe „Für Oldenburg“ von 2024. Seit das
+    # Archiv 2006 beginnt, zählten 58 Anwesenheiten und rund 150 Wortbeiträge
+    # von 2009–2013 für die heutige Gruppe (Bestandsprüfung 06.12.2026). Wie
+    # WFO und NPD bleiben sie unerkannt; „Gruppe CDU/FW-BFO“ zählt weiter zur CDU.
+    "bürger für oldenburg",
 )
 
 # Recognised factions/groups, checked top-to-bottom (most specific first).
