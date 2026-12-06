@@ -398,15 +398,21 @@ Fragen hat das Beschluss-Archiv nicht. Die Antwort steht in der
 Seit 10/2026 kennt Ratslotse sie.
 
 **Woher der Text kommt.** Aus der Lesefassung, die die Stadt im Stadtrecht unter
-Nr. 1.02 veröffentlicht: Fassung vom 19.07.2021, vom Rat am 01.11.2021 für die
-Wahlperiode 2021–2026 unverändert bestätigt (Vorlage 21/0741). Sie liegt als
+Nr. 1.02 veröffentlicht: Fassung vom 26.10.2026 (der alte Rat hat sie in seiner
+letzten Sitzung geändert, Vorlage 26/0810), vom neuen Rat am 02.11.2026 für die
+Wahlperiode 2026–2031 beschlossen (Vorlage 26/0792). Bis 12/2026 lag hier die
+Fassung vom 19.07.2021. Sie liegt als
 `council/rules_of_procedure.json` im Repo — 33 Paragrafen plus § 28a, je mit
 Abschnitt, Seite und Wortlaut —, erzeugt von
 `scripts/fetch_rules_of_procedure.py`. Nicht in der Datenbank: Der Wortlaut
 ändert sich einmal je Wahlperiode, und eine neue Fassung soll im PR als Diff zu
 sehen sein. Der Parser liest mit PyMuPDF; pypdf zerlegte Wörter („bet rägt").
-Der Text ist Wort für Wort gegen eine zweite Extraktion abgeglichen (3.777
-Wörter, kein Unterschied).
+Der Text ist Absatz für Absatz gegen eine zweite Extraktion abgeglichen (3.973
+Wörter, kein Unterschied) und gegen die Anlage, die der Rat beschlossen hat
+(Dokument 315818): wortgleich. Jede Lesefassung ist etwas anders gesetzt — die
+von 2026 brachte ein neues Aufzählungszeichen, einen Ergänzungsstrich am
+Zeilenende und einen Seitenumbruch vor einem Hauptwort mit; wer eine neue
+einspielt, liest den Diff (Ablauf im Kopf des Skripts).
 
 **Wann sie greift: an der Frage, deterministisch** (`council/rules_of_procedure.py`).
 Wie beim Glossar entscheidet ein Wortfeld, kein Sprachmodell. Der schwierige
@@ -441,7 +447,7 @@ Höchstens vier Paragrafen je Frage; „Was steht in der Geschäftsordnung?" und
 | Lotti | Dieselbe Auswahl an der Frage, Block und Regel im Erklär-Prompt (keine Weiterreichung ans Archiv dafür), der Paragraf als Beleg-Chip |
 
 **Sie gilt für eine Wahlperiode (§ 33).** `rules_of_procedure.status` kennt drei
-Zustände: `current`; `term_ended` nach dem 31.10.2026 — dann sagt die Antwort,
+Zustände: `current`; `term_ended` nach dem 31.10.2031 — dann sagt die Antwort,
 dass die Fassung für die alte Wahlperiode galt; `superseded`, sobald im Archiv
 ein jüngerer Ratsbeschluss steht, der eine Geschäftsordnung des Rates beschließt
 oder ändert. Dann kommt der Beschluss in die Kandidaten, die Antwort zitiert ihn
@@ -450,8 +456,8 @@ und sagt, dass der Wortlaut überholt sein kann — und die tägliche Datenprüf
 
 ```bash
 python scripts/fetch_rules_of_procedure.py --check     # verlinkt die Stadt eine neue Lesefassung?
-python scripts/fetch_rules_of_procedure.py --pdf neu.pdf \
-    --adopted 2026-11-xx --template 26/xxxx --term-end 2031-10-31
+python scripts/fetch_rules_of_procedure.py --url <Link aus --check> \
+    --adopted JJJJ-MM-TT --template NN/NNNN --term-end JJJJ-MM-TT
 ```
 
 ## Lotti als Assistentin: erklären statt suchen
