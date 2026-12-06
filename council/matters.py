@@ -45,6 +45,8 @@ from datetime import datetime, UTC
 from collections.abc import Callable
 from typing import Any
 
+from council.agenda_results import RESULT_SUFFIX
+
 log = logging.getLogger("council.matters")
 
 _VORLAGE = re.compile(r"\d{2}/\d{4}")
@@ -64,7 +66,21 @@ _ALLGEMEIN = {
     "information", "informationen", "anfrage", "anfragen", "mitteilung", "mitteilungen",
     "änderungsantrag", "aenderungsantrag", "ergänzungsantrag", "ergaenzungsantrag",
     "vorstellung", "planungen", "planung", "allgemeine", "angelegenheiten",
+    "beantwortung", "anregungen", "einwohnerfragen", "verschiedenes",
 }
+#: Was die Stadt bei nichtöffentlichen Punkten statt eines Titels zeigt. Als
+#: Titel genommen, war das EINE Akte mit 10.961 Tagesordnungspunkten.
+_GESPERRT = re.compile(r"^\s*gesperrte information\s*$", re.IGNORECASE)
+#: Ein Titel, der in mindestens so vielen Sitzungen steht und in mindestens
+#: diesem Anteil davon Unterpunkte unter sich hat, ist ein Sammelpunkt der
+#: Tagesordnung, kein Vorgang: „Anträge der Fraktionen, Gruppen und
+#: Ausschussmitglieder“ (629 Sitzungen, 92 % mit Unterpunkten),
+#: „Kindertagesstättenangelegenheiten“, „Kredite“, „Information über besondere
+#: Bauvorhaben“ (69 %). Gemessen am Bestand 06.12.2026; echte Vorgänge mit
+#: Unterpunkten bleiben darunter („Leitantrag Fridays for Future“ 8 Sitzungen,
+#: „Unterbringung von Asylbewerberinnen und Asylbewerbern“ 52 %).
+SAMMEL_MIN_SITZUNGEN = 12
+SAMMEL_ANTEIL = 0.6
 #: Zwei-Buchstaben-Präfix der Tagesordnung („Ö 7.5“, „N 3“) und Schmuck um die Nummer.
 _TOP_NR = re.compile(r"^\s*(?:[öÖnN]\.?\s*)?(\d+(?:\.\d+)*)")
 
@@ -89,6 +105,10 @@ def titelkern(titel: str | None) -> str:
     wenn der Titel zu allgemein ist.
     """
     t = " ".join((titel or "").split())
+    # Alte Tagesordnungen tragen das Ergebnis am Titel („… Beschluss: ungeändert
+    # beschlossen Abstimmung: Ja: 11 …“). Es gehört nicht zum Kern — sonst
+    # hat derselbe Punkt je Ergebnis einen anderen.
+    t = RESULT_SUFFIX.sub("", t)
     antrag = _ANTRAG.search(t)
     zusatz = ""
     if antrag:
@@ -135,11 +155,43 @@ def _art_von(key: str) -> str:
     return {"v": "template", "t": "motion"}.get(key[:1], "single")
 
 
+def sammelkerne(tagesordnung: list[tuple]) -> set[str]:
+    """Die Titelkerne, die Sammelpunkte der Tagesordnung sind (s.
+    :data:`SAMMEL_MIN_SITZUNGEN`): Köpfe, unter denen die eigentlichen Punkte
+    stehen. Ohne diese Regel hing an der Akte „Freies WLAN in Oldenburg“
+    (16/0428) jeder der 586 Punkte „Anträge der Fraktionen, Gruppen und
+    Ausschussmitglieder“ aus elf Jahren — EIN solcher Kopf trug einmal die
+    Vorlagennummer, und der Titel fand von da an zu ihr."""
+    nummern: dict[int, set[tuple[str, str]]] = defaultdict(set)
+    for _gid, ksinr, nr, *_ in tagesordnung:
+        if top_nummer(nr):
+            nummern[ksinr].add(((nr or "").strip()[:1].upper(), top_nummer(nr)))
+    sitzungen: dict[str, int] = defaultdict(int)
+    kopf: dict[str, int] = defaultdict(int)
+    for _gid, ksinr, nr, titel, *_ in tagesordnung:
+        kern = titelkern(titel)
+        if not kern:
+            continue
+        sitzungen[kern] += 1
+        teil, n = (nr or "").strip()[:1].upper(), top_nummer(nr)
+        if n and any(t == teil and x.startswith(n + ".") for t, x in nummern[ksinr]):
+            kopf[kern] += 1
+    return {k for k, n in sitzungen.items()
+            if n >= SAMMEL_MIN_SITZUNGEN and kopf[k] / n >= SAMMEL_ANTEIL}
+
+
 def zuordnen(store: Any, stopp: Callable[[], bool] | None = None) -> _Aufbau:
     """Rechnet die Zuordnung aus den Rohdaten — schreibt nichts."""
     a = _Aufbau()
     from council.store_sitzungen import SitzungenMixin
     formalie = SitzungenMixin._FORMALIE_RE
+    tagesordnung = store.matter_agenda_items()
+    sammel = sammelkerne(tagesordnung)
+
+    def kern_von(titel: str | None) -> str:
+        """Der Titelkern — leer auch für Sammelpunkte."""
+        kern = titelkern(titel)
+        return "" if kern in sammel else kern
 
     # 1. Vorlagen: Text, Titel, Verweise.
     kvonr_basis: dict[int, str] = {}
@@ -160,7 +212,7 @@ def zuordnen(store: Any, stopp: Callable[[], bool] | None = None) -> _Aufbau:
     kern_zu_vorlage: dict[str, set[str]] = defaultdict(set)
     for did, _ks, _nr, titel, vnr, kind, _p, _dat in beschluesse:
         basen = vorlagen_basen(vnr)
-        kern = titelkern(titel)
+        kern = kern_von(titel)
         if basen and kern and kind != "subvote":
             kern_zu_vorlage[kern].add(basen[0])
     top_key: dict[tuple[int, str], str] = {}  # (ksinr, TOP-Nummer) → Akte
@@ -168,7 +220,7 @@ def zuordnen(store: Any, stopp: Callable[[], bool] | None = None) -> _Aufbau:
         if kind == "subvote":
             continue
         basen = vorlagen_basen(vnr)
-        kern = titelkern(titel)
+        kern = kern_von(titel)
         if basen:
             key, quelle = f"v:{basen[0]}", "template_number"
             for weitere in basen[1:]:
@@ -197,18 +249,20 @@ def zuordnen(store: Any, stopp: Callable[[], bool] | None = None) -> _Aufbau:
             a.setze("deliberation", bid, f"v:{basis}", "template_number", datum)
 
     # 4. Tagesordnungspunkte (ohne Formalien).
-    for gid, ksinr, nr, titel, vnr, kvonr, datum in store.matter_agenda_items():
+    for gid, ksinr, nr, titel, vnr, kvonr, datum in tagesordnung:
         basen = vorlagen_basen(vnr) or ([kvonr_basis[kvonr]] if kvonr in kvonr_basis else [])
         if basen:
             a.setze("agenda_item", gid, f"v:{basen[0]}", "template_number", datum, titel)
             continue
-        if formalie.search(titel or ""):
+        if formalie.search(titel or "") or _GESPERRT.match(titel or ""):
             continue
         key = top_key.get((ksinr, top_nummer(nr)))
         if key:
             a.setze("agenda_item", gid, key, "top", datum, titel)
             continue
-        kern = titelkern(titel)
+        if titelkern(titel) in sammel:
+            continue  # ein Kopf der Tagesordnung, kein Vorgang
+        kern = kern_von(titel)
         if kern and len(kern_zu_vorlage.get(kern, ())) == 1:
             a.setze("agenda_item", gid, f"v:{next(iter(kern_zu_vorlage[kern]))}", "title", datum, titel)
         elif kern:
