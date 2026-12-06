@@ -1,0 +1,52 @@
+{
+ "schema": 1,
+ "benchmark": "ask-gold",
+ "label": "dez05-prod-anker",
+ "started_at": "2026-12-05T09:33:00",
+ "environment": "prod",
+ "code": null,
+ "models": {
+  "qa_analysis": "openai/gpt-5.6-luna",
+  "qa_query_expansion": "openai/gpt-5.6-luna",
+  "qa_answer": "openai/gpt-6-luna"
+ },
+ "judge": "anthropic/claude-opus-5.5",
+ "variant": null,
+ "flags": [
+  "suche-ausbau",
+  "kontext-diaet",
+  "akten-suche",
+  "akten-zeitleiste"
+ ],
+ "dataset": {
+  "path": "eval/cases_deep_gold.json",
+  "sha256": "7bc6a01b72ee",
+  "cases": 27
+ },
+ "data": null,
+ "metrics": {
+  "coverage": 0.5737,
+  "passed": 12,
+  "context_recall": 0.74,
+  "evidence_in_prompt": 148,
+  "evidence_total": 200,
+  "omitted": 49,
+  "cut_off": 7,
+  "not_found": 28,
+  "violations": 2,
+  "important": 0.6699,
+  "core": 0.821,
+  "median_s": 18.8,
+  "cases": 27
+ },
+ "cost_usd": null,
+ "duration_s": null,
+ "latency_ms": null,
+ "purpose": "+ Zeitanker (#2077) und Titelanker (#2079) für Fragen nach alten Jahren.",
+ "conclusion": "57 %, bestanden 12 — innerhalb der Streuung (Einzelfälle ±20 Pp. ohne Materialänderung). Die Anker ändern an den Gold-Fällen nichts, sie zielen auf Fragen nach alten Jahren.",
+ "comparable": true,
+ "note": "am 06.12.2026 aus der Rohdatei nachgetragen; Uhrzeit = Ende des Laufs (UTC), Schalter laut Prod-.env vom 06.12.",
+ "raw": "server:prod:data/eval_gold/ask-dez05-prod-anker.json",
+ "raw_extra": null,
+ "source": "scripts/eval_ask_gold.py"
+}

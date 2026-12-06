@@ -368,6 +368,15 @@ def laufkarte_schreiben(label: str, ergebnisse: list[dict], roh: Path, *, nur: s
             "omitted": None if ohne_richter else
             sum(1 for e in ergebnisse for u in e["ursachen"].values() if u == "weggelassen"),
             "violations": None if ohne_richter else sum(len(e["wertung"]["verstoesse"]) for e in ergebnisse),
+            # Facts lost behind the prompt cut, and only the important facts
+            # (weight >= 2) and the core facts (weight 3) — a short answer need
+            # not carry everything the report list knows (Tim, 03.12.2026).
+            "cut_off": None if ohne_richter else
+            sum(1 for e in ergebnisse for u in e["ursachen"].values() if u == "abgeschnitten"),
+            "important": None if ohne_richter or not n else
+            round(sum(e["wertung"].get("wichtig", 0) for e in ergebnisse) / n, 4),
+            "core": None if ohne_richter or not n else
+            round(sum(e["wertung"].get("kern", 0) for e in ergebnisse) / n, 4),
             "median_s": round(statistics.median(dauern), 1) if dauern else None,
             "cases": n,
         },

@@ -367,6 +367,60 @@ die Pflichtfakten mit Gewicht 2 und 3, „Kern“ nur die mit Gewicht 3.
 | `modelle-kombi` | größere Modelle, 7 Fragen | **6.2 Sol im Einzelaufruf: 47 → 58 %, Wichtiges 54 → 65 %, Kern 71 → 86 %, 491 → 248 Wörter, 32 → 21 s, 9,2 ct je Bericht**; 6.2 Sol plant + Luna schreibt: 63 %, 507 Wörter, 35 s, ~11 ct; Terra im Einzelaufruf: 50 %, 17 s, 4,5 ct |
 | `modelle-scan`, `modelle-scan-sonnet` | alle Modelle mit EU-Anbieter und ZDR, 2 Fragen | 6.2 Sol, 6.1 Sol und Sonnet 5.5 je 83 % (Wichtiges 100 %); Terra 77 %; Mistral Large 2512 67 %; Luna 64 %; Haiku 5.5 63 %; Mistral Medium 3.5 48 % |
 
+**Messbasis an allen 23 Fällen (06.12.2026, Lauf `plus-basis`, auf dev).** Je
+Fall vier Fassungen aus demselben Material, das Nachfassen eingeschaltet:
+
+| Fassung | Abdeckung | Wichtiges | Kern | bestanden | Wörter | Schreibzeit |
+|---|---:|---:|---:|---:|---:|---:|
+| GPT-6 Luna, Bericht in einem Zug, mit Nachfassen | 70 % | 78 % | 90 % | 14 | 521 | 21 s |
+| GPT-6.2 Sol, Bausteine, mit Nachfassen | 66 % | 76 % | 88 % | 13 | 277 | 6 s |
+| GPT-6.2 Sol, Bausteine, ohne Nachfassen | 61 % | 66 % | 72 % | 11 | 250 | 6 s |
+| GPT-6.2 Sol, Bericht in einem Zug, ohne Nachfassen (7 Fälle) | 62 % | 72 % | 86 % | 4 von 7 | 597 | 10 s |
+
+Der Vorsprung der Bausteine vom 03.12. (7 Fragen, 47 → 58 %) hält an 23
+Fällen nicht: gepaart −3,4 ± 3,2 Punkte gegen den Luna-Bericht. Dafür ist der
+Bericht halb so lang und in einem Drittel der Zeit geschrieben; er kostet
+9,5 ct. Das Nachfassen hilft auch Sol (Abdeckung +5,6 ± 4,4 Punkte, Kern
++15 ± 7, vier Fälle besser und keiner schlechter). Die Frage nach einer
+Ausschusssitzung steht ohne Nachfassen bei 0 %: Die erste Suche findet die
+Sitzung nicht, erst das Werkzeug `read_session`.
+
+Zwei Dinge maß die Variante `einzug` bis dahin falsch. Sie schrieb ohne
+Datenbank, `procedure` und `vote` blieben also leer. Und ihre Zeit enthielt
+den Aufruf des Richters; die „21 s“ vom 03.12. sind deshalb zu hoch.
+
+Alle 23 Berichtspaare (Luna gegen Sol aus Bausteinen) wurden zusätzlich von
+Hand gelesen, nicht blind. Sol aus Bausteinen war in 12 Fällen die bessere
+Antwort, Luna in 7, 4 gleich. Der Richter zählt Fakten und belohnt damit
+Länge. Was er nicht sieht:
+
+- **Luna** sichert sich mehrfach ab („belegt aber auch nicht, dass …“,
+  „Seit dem … hat der Rat getagt, aber nichts entschieden“) und berichtet
+  über Pressemitteilungen, die nichts zur Frage sagen.
+- **Sol aus Bausteinen** setzt `procedure` zu oft: in 8 von 23 Berichten
+  mehrere Blöcke hintereinander oder einen Block mit einer einzigen Station.
+  `vote` wählte es einmal, obwohl in vier weiteren Berichten das
+  Abstimmungsergebnis fehlt. Die übrigen Datenbausteine sind selten
+  (`figures` 3, `positions` 2, `next_steps` 2, `table` 1 in 23 Berichten);
+  meist besteht ein Bericht aus Antwort, Verlauf und Fließtext. Bei Zahlen-
+  und Verlaufsfragen ist er teils zu knapp.
+- **Beide** nennen Zusagen der Verwaltung ohne Gewicht („beantwortet die
+  Einwohnerfrage schriftlich“).
+
+Aus dem Lauf folgen drei Befunde, die nicht am Modell liegen:
+
+- Von einer Pressemitteilung sieht der Prompt die ersten 280 Zeichen
+  (`qa._presse_block`). Der Zeitplan der Cäcilienbrücke steht ab Zeichen 564,
+  der Spatenstich am Stadion ab Zeichen 281. 16 der 38 Fakten, die als
+  „weggelassen“ zählen, hängen nur an Pressemitteilungen.
+- Von zehn gezählten Verstößen sind zwei echt. Sechs gingen auf Gold-Regeln
+  zurück, die seit Oktober überholt oder zu weit gefasst waren; sie sind
+  korrigiert. Zwei sind offen (Brokhausen: Das Bebauungsplan-Register nennt
+  einen Aufstellungsbeschluss vom 31.08.2026, das Gold keinen).
+- Lokal fehlen die Embeddings. Ein Lauf vom Notebook misst die Suche über
+  Stichworte und ohne Anlagen; die Läufe vom 29.11. bis 03.12. sind deshalb
+  nur untereinander vergleichbar.
+
 Für den Modellvergleich infrage kommen nur Modelle mit EU-Anbieter und ZDR
 (`kern/llm.py::EU_ZUERST`, Probe 03.12.2026). Das sind GPT-6.x Luna, Terra und
 Sol über Azure EU, Claude Haiku und Sonnet über Bedrock EU sowie Mistral
@@ -374,8 +428,12 @@ Medium und Large über Mistral EU. Gemini 3.5 bis 3.8 und 3.1 Pro haben keinen
 solchen Anbieter. GPT-6.2 Sol und Sonnet 5.5 lehnen „ohne Denken“ ab.
 
 Messen lassen sich weitere Fassungen mit `scripts/eval_deep_gold.py
---varianten einzug:<modell>:<denkaufwand>` oder
-`planer:<modell>:<denkaufwand>:<bausteinmodell>`.
+--varianten einzug:<modell>:<denkaufwand>`,
+`planer:<modell>:<denkaufwand>:<bausteinmodell>` oder `bericht:<modell>` (der
+Bericht in einem Zug mit einem anderen Modell). Mit `--agent` schreibt ein
+angehängtes `@vorher` die Fassung aus dem Material vor dem Nachfassen, etwa
+`einzug:openai/gpt-6.2-sol@vorher`. Je Fassung hält der Lauf Schreibzeit und
+Kosten ohne den Richter fest.
 
 ## Auf der Seite eines Beschlusses oder Punkts
 

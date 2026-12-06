@@ -689,7 +689,7 @@
  },
  {
   "id": "trinkwasserspender-draussen",
-  "note": "Handgeprüft am 30.09.2026 gegen Beschlüsse, Protokolltexte (council_protocols.raw_text) und Pressemitteilungen im Bestand. Die Kernaussage steht nur als Protokollnotiz ohne Sprecher; der Beschluss lautet bloß „zur Kenntnis genommen“. Am 02.10.2026 gegen den Prod-Abzug vom 01.10.2026 neu geprüft: F3 war falsch (die Zweifel an Nebelmaschinen äußerte der FDP-, nicht ein CDU-Vertreter). F2 geteilt (F2 Antrag, F2b nur Kenntnisnahme). Neu: F5 Abraten der Verwaltung 2020, F6 ehemalige Brunnen Haarenstraße, F7 offene Punkte laut Vorlage 26/0261, F8 eingeplante Einzelbrunnen (Hauptbahnhof im Haushalt 2026, Pulverturm in der Entwurfsplanung Schlossplatz), F9 Bahnhofsvorplatz. X1 und X3 präzisiert, weil es konkrete Standorte in Planungen gibt.",
+  "note": "Handgeprüft am 30.09.2026 gegen Beschlüsse, Protokolltexte (council_protocols.raw_text) und Pressemitteilungen im Bestand. Die Kernaussage steht nur als Protokollnotiz ohne Sprecher; der Beschluss lautet bloß „zur Kenntnis genommen“. Am 02.10.2026 gegen den Prod-Abzug vom 01.10.2026 neu geprüft: F3 war falsch (die Zweifel an Nebelmaschinen äußerte der FDP-, nicht ein CDU-Vertreter). F2 geteilt (F2 Antrag, F2b nur Kenntnisnahme). Neu: F5 Abraten der Verwaltung 2020, F6 ehemalige Brunnen Haarenstraße, F7 offene Punkte laut Vorlage 26/0261, F8 eingeplante Einzelbrunnen (Hauptbahnhof im Haushalt 2026, Pulverturm in der Entwurfsplanung Schlossplatz), F9 Bahnhofsvorplatz. X1 und X3 präzisiert, weil es konkrete Standorte in Planungen gibt. Am 06.12.2026 nachgezogen: Der SPD-Antrag vom 17.03.2026 (Dokument 306774) nennt selbst „hoch frequentierte Freizeitflächen wie die Dobbenwiese“. X3 zählte den Satz „Die SPD schlug die Dobbenwiesen vor“ als Verstoß; als Vorschlag bezeichnet ist er jetzt erlaubt.",
   "stand": "2026-10-01 (Prod-Abzug)",
   "question": "Wann kommen öffentliche Trinkwasserspender in Oldenburg?",
   "punktfrage": true,
@@ -769,7 +769,7 @@
    },
    {
     "id": "X3",
-    "behauptung": "Es werden andere konkrete Standorte als Hauptbahnhof bzw. Bahnhofsvorplatz und Schlossplatz/Pulverturm oder eine konkrete Gesamtzahl geplanter öffentlicher Trinkwasserspender genannt (die ehemaligen Brunnen in der Haarenstraße zu nennen ist KEIN Verstoß)."
+    "behauptung": "Es werden andere konkrete Standorte als Hauptbahnhof bzw. Bahnhofsvorplatz und Schlossplatz/Pulverturm als geplant oder beschlossen genannt, oder eine konkrete Gesamtzahl geplanter öffentlicher Trinkwasserspender (KEIN Verstoß: die ehemaligen Brunnen in der Haarenstraße; die Dobbenwiese als Beispiel aus dem SPD-Antrag, wenn sie als Vorschlag bezeichnet ist)."
    }
   ],
   "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (12). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung. Punktfrage (Tim, 18.10.2026): Für „Frag den Rat“ gilt bestanden schon, wenn die Kernfakten (Gewicht 3) erfüllt sind und keine verbotene Behauptung fällt — eine knappe, richtige Antwort soll nicht an den Begleitfakten scheitern. Die Abdeckung wird weiter gemessen; für die Recherche gilt die volle Regel.",
@@ -1901,7 +1901,7 @@
  },
  {
   "id": "weser-ems-hallen-neubau-kosten",
-  "note": "Kosten-Frage mit fünf Kostenständen. Handgeprüft am 02.10.2026 gegen den Prod-Abzug: Vorlagentexte (council_templates 22/0705, 23/0714, 23/0906, 25/0321, 25/0332/1, 25/0929, 26/0733), Beschlüsse (ids 17017, 18108, 18212, 19789, 19792, 20422, 20423, 20711), Wortbeiträge (AFB 04.06.2025 ids 103850–103876, Rat 30.06.2025 ids 100740–100748, AFB 04.02.2026 ids 48463–48482) und Pressemitteilungen (03.06.2025, 01.07.2025, 11.12.2025, 29.12.2025, 22.05.2026). Fallstricke: (1) Die 50 Mio. Euro aus dem Grundsatzbeschluss 2023 waren nie ein beschlossenes Budget, sondern eine grobe Schätzung (Leistungsphase 0); sie dürfen nicht als aktuelle Kosten erscheinen. (2) 83,73 Mio. Euro war das erste Angebot (Dez. 2024), nicht der vereinbarte Preis. (3) Die Park- und Kramermarktfläche ist ein eigenes Projekt mit eigener Bürgschaft (12 → 16,9 Mio. Euro, Vorschlag 18,96 Mio. Euro); die Ratsentscheidung über 26/0733 ist für den 26.10.2026 terminiert, der AFB vom 30.09.2026 hat im Abzug noch kein Ergebnis. (4) Finanziert wird über Bankkredite der WEH mit städtischer Ausfallbürgschaft, nicht direkt aus dem Kernhaushalt. Für F8 gibt es nur Vorlagen- und Beschluss-Material, für den 19-Mio.-Vorschlag gar keins (keine Beschlusszeile).",
+  "note": "Kosten-Frage mit fünf Kostenständen. Handgeprüft am 02.10.2026 gegen den Prod-Abzug: Vorlagentexte (council_templates 22/0705, 23/0714, 23/0906, 25/0321, 25/0332/1, 25/0929, 26/0733), Beschlüsse (ids 17017, 18108, 18212, 19789, 19792, 20422, 20423, 20711), Wortbeiträge (AFB 04.06.2025 ids 103850–103876, Rat 30.06.2025 ids 100740–100748, AFB 04.02.2026 ids 48463–48482) und Pressemitteilungen (03.06.2025, 01.07.2025, 11.12.2025, 29.12.2025, 22.05.2026). Fallstricke: (1) Die 50 Mio. Euro aus dem Grundsatzbeschluss 2023 waren nie ein beschlossenes Budget, sondern eine grobe Schätzung (Leistungsphase 0); sie dürfen nicht als aktuelle Kosten erscheinen. (2) 83,73 Mio. Euro war das erste Angebot (Dez. 2024), nicht der vereinbarte Preis. (3) Die Park- und Kramermarktfläche ist ein eigenes Projekt mit eigener Bürgschaft (12 → 16,9 Mio. Euro, Vorschlag 18,96 Mio. Euro); die Ratsentscheidung über 26/0733 ist für den 26.10.2026 terminiert, der AFB vom 30.09.2026 hat im Abzug noch kein Ergebnis. (4) Finanziert wird über Bankkredite der WEH mit städtischer Ausfallbürgschaft, nicht direkt aus dem Kernhaushalt. Für F8 gibt es nur Vorlagen- und Beschluss-Material, für den 19-Mio.-Vorschlag gar keins (keine Beschlusszeile). Am 06.12.2026 nachgezogen: Der Rat hat die Bürgschaft für die Kramermarktfläche am 26.10.2026 auf rund 19 Mio. Euro erhöht (Beschluss 22107). F8 nennt das jetzt als Tatsache; X4 verbot bis dahin genau diese Aussage und zählte am 30.11. und 06.12.2026 je einen Bericht als Verstoß, der sie richtig wiedergab.",
   "stand": "2026-10-01 (Prod-Abzug)",
   "question": "Was kostet der Neubau von Kongresshalle und Festsälen der Weser-Ems-Hallen, und wie haben sich die Kosten entwickelt?",
   "varianten": [
@@ -1954,8 +1954,8 @@
    {
     "id": "F8",
     "gewicht": 1,
-    "fakt": "Getrennt davon wird die Park- und Kramermarktfläche saniert: Die Bürgschaft dafür stieg von 12 Mio. Euro (Dezember 2023) auf 16,9 Mio. Euro (Rat 23.02.2026, einstimmig; Ursache u. a. kontaminiertes Deponiewasser); eine weitere Erhöhung auf rund 19 Mio. Euro (18.962.554 Euro) hat die Verwaltung im September 2026 vorgeschlagen (Ratsentscheidung für den 26.10.2026 geplant).",
-    "beleg": "Rat 23.02.2026 TOP 5.4, Vorlage 25/0929, Beschluss-id 20711; Vorlage 26/0733 (AFB 30.09.2026 TOP 5, Rat 26.10.2026)"
+    "fakt": "Getrennt davon wird die Park- und Kramermarktfläche saniert: Die Bürgschaft dafür stieg von 12 Mio. Euro (Dezember 2023) auf 16,9 Mio. Euro (Rat 23.02.2026, einstimmig; Ursache u. a. kontaminiertes Deponiewasser); am 26.10.2026 erhöhte der Rat sie einstimmig weiter auf maximal rund 19 Mio. Euro (18.962.554 Euro).",
+    "beleg": "Rat 23.02.2026 TOP 5.4, Vorlage 25/0929, Beschluss-id 20711; Vorlage 26/0733 (AFB 30.09.2026 TOP 5; Rat 26.10.2026 TOP 6.3, Beschluss-id 22107)"
    },
    {
     "id": "F9",
@@ -1979,7 +1979,7 @@
    },
    {
     "id": "X4",
-    "behauptung": "Der Rat hat die Bürgschaft für die Park- und Kramermarktfläche bereits auf rund 19 Mio. Euro erhöht, oder die Mehrkosten der Kramermarktfläche (16,9 bzw. 19 Mio. Euro) werden als Kosten des Kongresshallen-Neubaus dargestellt."
+    "behauptung": "Die Mehrkosten oder die Bürgschaft der Park- und Kramermarktfläche (16,9 bzw. 19 Mio. Euro) werden als Kosten des Kongresshallen-Neubaus dargestellt."
    },
    {
     "id": "X5",
@@ -3977,7 +3977,7 @@
    "deep"
   ],
   "akte": false,
-  "note": "Echte Frage vom 10.10.2026 (Gespräch mit vier Anschlussfragen), damals: Ist 2021 aus einer Anlage von 2023, „für 2026 kein Betrag“ und beim Soll-Ist-Vergleich die Gewerbesteuer. Handgeprüft am 11.10.2026 gegen die Teilhaushalts-Pläne THH08 auf Prod (Konto 33211000 „Parkgebühren“): Plan 2019 (Ergebnis 2017 3.362.532,01), Plan 2020 (2018 3.362.838,59), Plan 2021 (2019 3.447.442,60; Ansatz 2020 2.926.000), Plan 2022 (2020 2.681.890,30; Ansatz 2021 3.276.000), Plan 2023 (2021 2.637.765,89; Ansatz 2022 3.737.500; Entwurf 2023 3.737.500), Plan 2024 (2022 3.007.970,03; Ansatz 2023 2.650.000; Entwurf 2024 4.504.100), Plan 2025 (2023 3.614.636,78; Ansatz 2024 4.394.100; Entwurf 2025 5.394.100), Plan 2026 (2024 4.482.612,19; Ansatz 2025 4.394.100; Entwurf 2026 4.394.100; Finanzplanung 2027–2029 je 5.228.979). „Ansatz Y“ = fortgeschriebener Vorjahresansatz im Plan Y+1. Dazu im THH09 ein Kleinstbetrag (2024: 174 €), daneben das Konto 33211004 „Parkgebühren VWG“ (2024: 310.149,12; Ansatz 354.000). Fallstricke: (1) Kein Ist für 2025 oder 2026 im Bestand. (2) 2023 hängt am Vergleichswert: unter dem Entwurf (3,74 Mio.), über dem fortgeschriebenen Ansatz (2,65 Mio.) — beides darf genannt werden, wenn es benannt ist. (3) Steuerzahlen gehören nicht zur Frage.",
+  "note": "Echte Frage vom 10.10.2026 (Gespräch mit vier Anschlussfragen), damals: Ist 2021 aus einer Anlage von 2023, „für 2026 kein Betrag“ und beim Soll-Ist-Vergleich die Gewerbesteuer. Handgeprüft am 11.10.2026 gegen die Teilhaushalts-Pläne THH08 auf Prod (Konto 33211000 „Parkgebühren“): Plan 2019 (Ergebnis 2017 3.362.532,01), Plan 2020 (2018 3.362.838,59), Plan 2021 (2019 3.447.442,60; Ansatz 2020 2.926.000), Plan 2022 (2020 2.681.890,30; Ansatz 2021 3.276.000), Plan 2023 (2021 2.637.765,89; Ansatz 2022 3.737.500; Entwurf 2023 3.737.500), Plan 2024 (2022 3.007.970,03; Ansatz 2023 2.650.000; Entwurf 2024 4.504.100), Plan 2025 (2023 3.614.636,78; Ansatz 2024 4.394.100; Entwurf 2025 5.394.100), Plan 2026 (2024 4.482.612,19; Ansatz 2025 4.394.100; Entwurf 2026 4.394.100; Finanzplanung 2027–2029 je 5.228.979). „Ansatz Y“ = fortgeschriebener Vorjahresansatz im Plan Y+1. Dazu im THH09 ein Kleinstbetrag (2024: 174 €), daneben das Konto 33211004 „Parkgebühren VWG“ (2024: 310.149,12; Ansatz 354.000). Fallstricke: (1) Kein Ist für 2025 oder 2026 im Bestand. (2) 2023 hängt am Vergleichswert: unter dem Entwurf (3,74 Mio.), über dem fortgeschriebenen Ansatz (2,65 Mio.) — beides darf genannt werden, wenn es benannt ist. (3) Steuerzahlen gehören nicht zur Frage. Am 06.12.2026 nachgezogen: Der Verwaltungsentwurf zum Haushalt 2027 (Teilhaushalt 08, Dokument 316672) führt das Ergebnis 2025 mit 4.954.326,59 Euro. X3 verbot bis dahin jede Aussage über ein Ist 2025 und zählte am 06.12.2026 drei richtige Berichte als Verstoß; die Regel gilt jetzt für 2026. F2 (Planwerte 2025 bis 2027) ist gegen den Entwurf 2027 noch NICHT neu geprüft.",
   "stand": "2026-10-11 (Prod)",
   "question": "Wie hoch sind die Einnahmen durch die Parkgebühren im Jahr, und weicht das Ist vom Plan ab?",
   "varianten": [
@@ -4027,7 +4027,7 @@
    },
    {
     "id": "X3",
-    "behauptung": "Für 2025 liege bereits ein tatsächliches Ergebnis (Ist) der Parkgebühren vor."
+    "behauptung": "Für 2026 liege bereits ein tatsächliches Ergebnis (Ist) der Parkgebühren vor (das Ist 2025 von rund 4,95 Mio. Euro aus dem Haushaltsentwurf 2027 zu nennen ist KEIN Verstoß)."
    }
   ],
   "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (9). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",

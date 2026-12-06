@@ -68,6 +68,21 @@ Gesamtdauer je Antwort.
 | 09.11. | Prod | `nov09-prod-belegnotizen` | wie oben **mit** Belegnotizen | 61 % | 18 | 153/198 | 49 | 35 s |
 | 09.11. | dev | `nov09-dev-vor` | alle Schalter, Stand vor #1801 | 57 % | 15 | 135/198 | 47 | 49 s |
 | 09.11. | dev | `nov09-dev-nach` | + #1801 (Personenreden, Komposita, „seitdem“ mit Datum, Gold-Pflege) | 63 % | 19 | 137/200 | 46 | 48 s |
+| 23.11. | Prod | `ort-vergleich-prod` | v3.1.0 | 61 % | 16 | 158/200 | 59 | 21 s |
+| 04.12. | Prod | `dez04-prod-archiv2006` | + Archiv 2006–2017 (22.545 Beschlüsse, 108.091 Wortbeiträge) | 61 % | 14 | 146/200 | 53 | 14 s |
+| 05.12. | Prod | `dez05-prod-anker` | + Zeitanker (#2077), Titelanker (#2079) | 57 % | 12 | 148/200 | 49 | 19 s |
+| 05.12. | Prod | `dez05-prod-alte-reden` | + alte Reden in der Redesuche gedämpft (#2082) | 60 % | 15 | 148/200 | 52 | 19 s |
+| 05.12. | Prod | `dez05-prod-alle-kanaele` | + alte Reden über alle Kanäle gedeckelt (#2087) | 60 % | 15 | 149/200 | 50 | 19 s |
+
+Zu den Dezember-Läufen: Die Abdeckung steht seit Oktober bei rund 60 %. Mit
+dem Archiv fiel der Recall von 158 auf 146 bis 149 von 200, und die Fakten
+hinter dem Prompt-Schnitt („abgeschnitten“) stiegen von 1 auf 7 bis 9. Die
+Dämpfung der alten Reden (#2082, #2087) hat das nicht zurückgeholt. Nur das
+Wichtige gezählt (Gewicht 2 und 3) trifft die Antwort 67 bis 74 %, die
+Kernfakten (Gewicht 3) 82 bis 91 % (je Fall gerechnet, dann gemittelt, wie
+bei der Recherche); beides steht seit dem 06.12.2026 in den Laufkarten
+(`important`, `core`). Einzelne Fälle schwanken zwischen zwei
+Läufen ohne Änderung am Material um bis zu 20 Punkte.
 
 Zu `nov09-dev-vor`/`-nach`: #1801 hat drei Gold-Fälle umgestellt (afaa,
 Wärmewende-Beirat X4, Parkgebühren X3). Ohne diese drei: 56,9 % → 61,4 %,
