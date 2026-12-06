@@ -215,7 +215,7 @@ function Board({ ctx }: { ctx: Ctx }) {
           {/* Full name and the way to every other session of the committee
               (council archive) — see council/sitzung/view.tsx. */}
           <p className="mt-1 text-meta text-muted-foreground">
-            {kurzname !== data.committee.trim() && <>{data.committee} · </>}
+            {kurzname !== data.committee.trim() && <><span>{data.committee}</span> · </>}
             <Link href={archivHref({ gremium: data.committee.trim() })} prefetch={false}
               className="inline-flex min-h-6 items-center text-primary hover:underline">
               Alle Sitzungen

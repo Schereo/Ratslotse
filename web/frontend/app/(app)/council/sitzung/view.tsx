@@ -132,7 +132,7 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
               committee (the council archive, 12/2026) — for guests the only
               way on besides the decisions, and the link crawlers follow. */}
           <p className="mt-1 text-meta text-muted-foreground [overflow-wrap:anywhere]">
-            {kurzname !== data.committee.trim() && <>{data.committee} · </>}
+            {kurzname !== data.committee.trim() && <><span>{data.committee}</span> · </>}
             <Link href={archivHref({ gremium: data.committee.trim() })} prefetch={false}
               className="inline-flex min-h-6 items-center text-primary hover:underline">
               Alle Sitzungen
