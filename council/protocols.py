@@ -375,6 +375,69 @@ def split_unsupported(decisions: list[dict], text: str) -> tuple[list[dict], lis
     return [d for d in decisions if id(d) not in lose_ids], lose
 
 
+#: Unter so vielen Zeichen ist ein „Protokoll“ kein Text, sondern ein Scan
+#: ohne Textebene, bei dem auch die Texterkennung nichts lieferte. Das Modell
+#: bekommt ihn nicht: Aus elf Zeichen (ein Seitenumbruch je Seite) schrieb es
+#: am 01.06.2015 einen „Antrag der BSW-Fraktion: Einführung einer Umweltzone“
+#: samt acht Anwesenden, am 30.01.2018 zwölf Verkehrsthemen in den
+#: Sozialausschuss — der Beleg-Wächter greift erst ab drei Hauptpunkten und
+#: prüft die Anwesenheit gar nicht (Bestandsprüfung 06.12.2026). Echte
+#: Protokolle sind länger: das kürzeste im Bestand hat 2.046 Zeichen.
+MIN_PROTOCOL_CHARS = 400
+
+_SESSION_DATE = re.compile(
+    r"Sitzungsdatum:\s*(?:\w+,?\s*)?(?:den\s*)?(\d{1,2})\.(\d{1,2})\.(\d{4})")
+
+
+def foreign_session_date(text: str, session_date: str) -> str | None:
+    """Das Sitzungsdatum aus dem Kopf des Protokolls (``YYYY-MM-DD``), wenn es
+    NICHT das der Sitzung ist — dann hängt im Ratsinfo das Protokoll einer
+    anderen Sitzung an dieser. ``None``, wenn es passt oder keins dasteht.
+
+    Fünf Fälle im Bestand (06.12.2026): Bahnausschuss 30.10.2013 trug das
+    Protokoll vom 27.11.2013, der Allgemeine Ausschuss am 03.02.2014 das vom
+    13.01., am 08.02.2016 das vom 21.12.2015, am 30.09.2013 das vom 12.08.,
+    der Jugendhilfeausschuss am 16.02.2022 das vom 15.12.2021. Beschlüsse,
+    Anwesenheit und Wortbeiträge standen dadurch doppelt und unter dem
+    falschen Datum."""
+    m = _SESSION_DATE.search((text or "")[:4000])
+    if not m:
+        return None
+    printed = f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}"
+    return printed if printed != session_date else None
+
+
+def _same_item(a: dict, b: dict) -> bool:
+    return (bool(a.get("item_number")) and a.get("item_number") == b.get("item_number")
+            and _norm_support(a.get("title")) == _norm_support(b.get("title")))
+
+
+def drop_repeated_items(decisions: list[dict]) -> list[dict]:
+    """Derselbe Punkt (gleiche Nummer, gleicher Titel) steht nur einmal da.
+
+    Lange Protokolle werden in Teilen gelesen; steht ein Punkt in zweien
+    (Übersicht vorn, Aussprache hinten), kam er doppelt — im Bestand 20-mal,
+    elfmal mit widersprüchlichem Ergebnis („angenommen“ und „abgelehnt“).
+    Gemessen gegen die Ergebnisse im Ratsinfo: Trägt nur einer ein Ergebnis,
+    stimmt der; tragen es beide, stimmte in allen sechs Fällen der SPÄTERE
+    (dort steht die Abstimmung). Er bleibt, an der Stelle des ersten;
+    Teilabstimmungen beider werden zusammengelegt."""
+    out: list[dict] = []
+    for d in decisions:
+        vor = next((i for i, o in enumerate(out) if _same_item(o, d)), None)
+        if vor is None:
+            out.append(d)
+            continue
+        alt = out[vor]
+        bleibt, geht = (d, alt) if d.get("outcome") else (alt, d)
+        subs = list(bleibt.get("sub_votes") or [])
+        schon = {_norm_support(s.get("description")) for s in subs}
+        subs += [s for s in geht.get("sub_votes") or []
+                 if _norm_support(s.get("description")) not in schon]
+        out[vor] = {**bleibt, "sub_votes": subs} if subs else bleibt
+    return out
+
+
 def extract_protocol(text: str, model: str = MODEL):
     """Run the LLM extraction. Returns (data_dict, usage). Lange Protokolle
     werden an TOP-Grenzen zerlegt, je Teil extrahiert und zusammengeführt —
@@ -383,6 +446,12 @@ def extract_protocol(text: str, model: str = MODEL):
     Beschlüsse ohne Beleg im Protokolltext werden nicht zurückgegeben, wenn
     sie als Block auftreten (:func:`split_unsupported`); wie viele das waren,
     steht in ``data["unsupported_dropped"]``."""
+    if len((text or "").strip()) < MIN_PROTOCOL_CHARS:
+        logger.warning("Protokoll ohne lesbaren Text (%d Zeichen) — nicht ans Modell gegeben",
+                       len((text or "").strip()))
+        return ({"protocol_nr": None, "session_start": None, "session_end": None,
+                 "decisions": [], "attendance": [], "unsupported_dropped": [], "empty_text": True},
+                SimpleNamespace(prompt_tokens=0, completion_tokens=0))
     parts = _split_protocol(text)
     if len(parts) > 1:
         logger.info("Protokoll (%d Zeichen) in %d Teile zerlegt", len(text), len(parts))
@@ -393,6 +462,7 @@ def extract_protocol(text: str, model: str = MODEL):
         tok_in += getattr(usage, "prompt_tokens", 0) or 0
         tok_out += getattr(usage, "completion_tokens", 0) or 0
     data = results[0] if len(results) == 1 else _merge_parts(results)
+    data["decisions"] = drop_repeated_items(data.get("decisions") or [])
     behalten, verworfen = split_unsupported(data.get("decisions") or [], text)
     if verworfen:
         logger.warning(

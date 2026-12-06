@@ -821,8 +821,13 @@ def test_personen_seite_kopf_loest_gruppe_auf_zeitreihe_bleibt(tmp_path):
 def test_verein_ist_keine_ratsgruppe(tmp_path):
     """„Gemeinsam für Oldenburg e.V." las als Ratsgruppe „Für Oldenburg" —
     ein Verbandsvertreter wurde so zum Gruppenmitglied (21.08.2026)."""
-    from council.parties import classify_faction
+    from council.parties import classify_faction, normalize_party
     assert classify_faction("Gemeinsam für Oldenburg e.V.")["kind"] == "unknown"
+    # Die Freien Wähler von 2006–2016 sind nicht die Gruppe von 2024.
+    assert classify_faction("FW Bürger Für Oldenburg")["kind"] == "unknown"
+    assert normalize_party("FW/Bürger Für Oldenburg") is None
+    assert normalize_party("Für Oldenburg") == "Für Oldenburg"
+    assert normalize_party("Gruppe CDU/FW-BFO") == "CDU"
     assert classify_faction("City-Management Oldenburg GmbH")["kind"] == "unknown"
     assert classify_faction("Für Oldenburg")["kind"] == "group"
 
