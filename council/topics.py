@@ -147,6 +147,7 @@ def classify_batch(decisions: list[dict], model: str = MODEL):
     messages = [{"role": "user", "content": prompt}]
     valid_ids = {d["id"] for d in decisions}
     outcomes = {d["id"]: d.get("outcome") for d in decisions}
+    titel = {d["id"]: d.get("title") for d in decisions}
     last_err: Exception = ValueError("no response")
     for _ in range(2):
         resp = llm.chat_complete(
@@ -188,8 +189,9 @@ def classify_batch(decisions: list[dict], model: str = MODEL):
             summary = (r.get("summary") or "").strip()[:200] or None
             # Ein abgelehnter Antrag, dessen Satz ihn als beschlossen darstellt,
             # ist schlimmer als gar kein Satz: Frag den Rat liest `summary`.
+            # An seine Stelle tritt der schlichte Satz aus Titel und Ergebnis.
             if not outcome_note.states_outcome(outcomes.get(rid), summary):
-                summary = None
+                summary = outcome_note.plain_summary(titel.get(rid), outcomes.get(rid))
             out[rid] = {"field": field, "tags": tags, "summary": summary}
         if out:
             return out, resp.usage

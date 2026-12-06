@@ -19,7 +19,9 @@ bei neun Enthaltungen" war ``majority``, 8426).
 Was nicht gelingt, wird GELEERT statt stehen gelassen: Eine fehlende
 Kurzfassung erzeugt der Wochenlauf neu, eine falsche bliebe für immer. Einen
 geleerten Themen-Satz greift der nächste Lauf dieses Skripts wieder auf
-(``--nur summary``) — den füllt kein Wochenlauf.
+(``--nur summary``) — den füllt kein Wochenlauf. Seit 12/2026 bleibt beim
+Themen-Satz nichts mehr leer: Nennt auch der neue Satz das Ergebnis nicht,
+steht dort Titel und Ergebnis (``outcome_note.plain_summary``).
 Beim Themen-Satz bleiben Themenfeld und Schlagworte, wie sie sind.
 
 Danach die Beschreibungen der Themen-Seiten (``council_entity_meta``): Sie
