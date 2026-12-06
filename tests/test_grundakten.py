@@ -94,9 +94,24 @@ def test_jeder_beschluss_genau_eine_akte_und_neuaufbau_ist_stabil(store):
      "einführung eines schulfachs gesundheit|antrag der fraktion bsw"),
     ("Bericht der Verwaltung", ""),
     ("Sachstandsbericht Stadionplanung", "sachstandsbericht stadionplanung"),
+    # Alte Tagesordnungen tragen das Ergebnis am Titel — es gehört nicht zum Kern.
+    ("Spielleitplanung Beschluss: ungeändert beschlossen Abstimmung: Ja: 11, Nein: 0", "spielleitplanung"),
 ])
 def test_titelkern(titel, kern):
     assert matters.titelkern(titel) == kern
+
+
+def test_kopf_der_tagesordnung_ist_ein_sammelkern_ein_vorgang_mit_unterpunkten_nicht():
+    """„Anträge der Fraktionen …“ steht in jeder Sitzung über den Anträgen; an
+    der Akte „Freies WLAN“ hingen deshalb 586 solche Köpfe (06.12.2026)."""
+    tagesordnung = []
+    for ksinr in range(1, 13):                      # zwölf Sitzungen
+        tagesordnung += [(ksinr * 10, ksinr, "Ö 7", "Anträge der Fraktionen und Ratsmitglieder", None, None, "2020-01-01"),
+                         (ksinr * 10 + 1, ksinr, "Ö 7.1", f"Radweg Nummer {ksinr} (SPD-Fraktion vom 01.02.2020)", None, None, "2020-01-01")]
+    for ksinr in range(1, 9):                       # ein Vorgang mit Unterpunkten, acht Sitzungen
+        tagesordnung += [(ksinr * 10 + 2, ksinr, "Ö 9", "Leitantrag Fridays for Future", None, None, "2020-01-01"),
+                         (ksinr * 10 + 3, ksinr, "Ö 9.1", "Workshop Bauen Ergebnisse", None, None, "2020-01-01")]
+    assert matters.sammelkerne(tagesordnung) == {"anträge der fraktionen und ratsmitglieder"}
 
 
 def test_vorlagenbasen_und_top_nummer():
