@@ -102,6 +102,42 @@ def test_extract_protocol_gibt_den_block_nicht_weiter(monkeypatch):
     assert [d["item_number"] for d in data["unsupported_dropped"]] == ["9.2", "10", "18"]
 
 
+def test_ein_scan_ohne_text_geht_nicht_ans_modell(monkeypatch):
+    """Elf Zeichen (ein Seitenumbruch je Seite) ergaben am 01.06.2015 einen
+    „Antrag der BSW-Fraktion“ samt acht Anwesenden — unter dem Block-Wächter."""
+    def darf_nicht(*a, **k):
+        raise AssertionError("das Modell wurde gerufen")
+
+    monkeypatch.setattr(protocols, "_extract_one", darf_nicht)
+    data, usage = protocols.extract_protocol("\f" * 11)
+    assert data["decisions"] == [] and data["attendance"] == [] and data["empty_text"] is True
+    assert usage.prompt_tokens == 0
+
+
+def test_protokoll_einer_anderen_sitzung_wird_erkannt():
+    kopf = "Nr. BahnA 04/13\nProtokoll über die öffentliche Sitzung\nSitzungsdatum: Mittwoch, den 27.11.2013\n"
+    assert protocols.foreign_session_date(kopf, "2013-10-30") == "2013-11-27"
+    assert protocols.foreign_session_date(kopf, "2013-11-27") is None
+    assert protocols.foreign_session_date("Protokoll ohne Datumszeile", "2013-10-30") is None
+
+
+def test_derselbe_punkt_steht_nur_einmal_da_mit_dem_ergebnis_der_abstimmung():
+    """Rat 19.03.2012, TOP 10.1: erst „angenommen“ aus der Übersicht, dann
+    „abgelehnt“ aus der Abstimmung — das Ratsinfo sagt abgelehnt."""
+    doppelt = [
+        {"item_number": "10.1", "title": "Abgeordnetenwatch", "outcome": "accepted"},
+        {"item_number": "10.2", "title": "Inklusion", "outcome": None},
+        {"item_number": "10.1", "title": "Abgeordnetenwatch", "outcome": "rejected",
+         "sub_votes": [{"description": "Änderungsantrag"}]},
+        {"item_number": "10.2", "title": "Inklusion", "outcome": "settled"},
+        {"item_number": "10.2", "title": "Etwas anderes unter derselben Nummer", "outcome": "noted"},
+    ]
+    aus = protocols.drop_repeated_items(doppelt)
+    assert [(d["item_number"], d["outcome"]) for d in aus] == [
+        ("10.1", "rejected"), ("10.2", "settled"), ("10.2", "noted")]
+    assert aus[0]["sub_votes"] == [{"description": "Änderungsantrag"}]
+
+
 def test_extract_protocol_ohne_befund_meldet_leer(monkeypatch):
     monkeypatch.setattr(protocols, "_extract_one", lambda text, model=None: (
         {"decisions": list(ECHT), "attendance": []},
