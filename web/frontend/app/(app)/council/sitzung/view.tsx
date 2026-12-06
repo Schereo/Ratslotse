@@ -13,7 +13,7 @@ import {
   AenderungenSection, AgendaRow, AttendanceSection, CalendarButton, DringlichkeitsBlock, LiveChip,
   ergebnisseJeTop, hasAgendaChildren, sessionUrl, topDomId, topKey, useTopSprung, useTopsAusLink, videoKey,
 } from "@/components/tagesordnung";
-import { sitzungHref, sitzungslisteHref } from "@/lib/routes";
+import { archivHref, sitzungHref, sitzungslisteHref } from "@/lib/routes";
 import { isLiveNow } from "@/lib/live";
 import { useFetch, type Initial } from "@/lib/use-fetch";
 import { istNichtGefunden } from "@/lib/api";
@@ -128,7 +128,16 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
           <h1 id="sitzung-titel" className="font-display text-2xl font-bold leading-tight tracking-tight text-foreground [overflow-wrap:anywhere] sm:text-3xl">
             {kurzname}
           </h1>
-          {kurzname !== data.committee.trim() && <p className="mt-1 text-meta text-muted-foreground [overflow-wrap:anywhere]">{data.committee}</p>}
+          {/* The full name, and the way to every other session of this
+              committee (the council archive, 12/2026) — for guests the only
+              way on besides the decisions, and the link crawlers follow. */}
+          <p className="mt-1 text-meta text-muted-foreground [overflow-wrap:anywhere]">
+            {kurzname !== data.committee.trim() && <>{data.committee} · </>}
+            <Link href={archivHref({ gremium: data.committee.trim() })} prefetch={false}
+              className="inline-flex min-h-6 items-center text-primary hover:underline">
+              Alle Sitzungen
+            </Link>
+          </p>
 
           <dl className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-4 border-t border-border/60 pt-4 sm:gap-6">
             <div className="min-w-0">

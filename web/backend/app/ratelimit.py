@@ -115,6 +115,13 @@ topic_match_limiter = RateLimiter(max_calls=12, window_seconds=300)
 # Schleife von Hand) die Tabelle voll. 20 in fünf Minuten reichen für einen
 # echten Fehlerfall und für eine Seite, die mehrere Fehler auf einmal wirft.
 client_error_limiter = RateLimiter(max_calls=20, window_seconds=300)
+# The public search (`/api/council/public-search`, page `/suche`): open to
+# everyone, agents included, and each call is a full-text query on the
+# machine that serves the website. An agent researching one question fires
+# ten or twenty searches; sixty in five minutes leaves room for that and none
+# for a loop. The page forwards the reader's address (X-Forwarded-For) —
+# without it every guest would share the bucket of the Next server.
+public_search_limiter = RateLimiter(max_calls=60, window_seconds=300)
 login_limiter = RateLimiter(max_calls=10, window_seconds=60)
 # Fehlgeschlagene Anmeldungen je KONTO (die Adresse aus dem Formular). Die
 # Bremse oben zählt je Netzadresse; wer von vielen Adressen aus gegen EIN

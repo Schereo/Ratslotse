@@ -28,6 +28,7 @@ export function proxy(req: NextRequest) {
 export const config = {
   matcher: [
     "/", "/council/decision", "/council/sitzung", "/council/punkt", "/council/thema",
+    "/council/archiv", "/suche",
     "/robots.txt", "/sitemap.xml", "/sitemaps/:path*", "/llms.txt",
   ],
 };

@@ -1,8 +1,8 @@
 import { themaKeys, vergleichsSlugs } from "@/lib/kommunalwahl";
 import { BackendUnavailable, fetchPublic } from "@/lib/server-fetch";
 import {
-  SITEMAP_FILES, SITEMAP_MAX_AGE, fixedPages, topicEntries, urlsetXml, xmlResponse, yearEntries, yearOfFile,
-  type SitemapTopics, type SitemapYearPages,
+  SITEMAP_FILES, SITEMAP_MAX_AGE, archiveEntries, fixedPages, topicEntries, urlsetXml, xmlResponse, yearEntries,
+  yearOfFile, type ArchiveIndex, type SitemapTopics, type SitemapYearPages,
 } from "@/lib/sitemap";
 
 type Props = { params: Promise<{ file: string }> };
@@ -13,7 +13,16 @@ export async function GET(_req: Request, { params }: Props): Promise<Response> {
   const { file } = await params;
   if (file === SITEMAP_FILES.pages) {
     const devBuild = process.env.NEXT_PUBLIC_RATSLOTSE_ENV === "dev";
-    return xmlResponse(urlsetXml(fixedPages(devBuild, themaKeys(), vergleichsSlugs())));
+    const fixed = fixedPages(devBuild, themaKeys(), vergleichsSlugs());
+    // The archive comes from the backend; without it the fixed pages still
+    // stand (a short list beats a 503 for the start page).
+    let archive: ArchiveIndex | null = null;
+    try {
+      archive = await fetchPublic<ArchiveIndex>("/council/archive", { revalidate: SITEMAP_MAX_AGE });
+    } catch (e) {
+      if (!(e instanceof BackendUnavailable)) throw e;
+    }
+    return xmlResponse(urlsetXml([...fixed, ...(archive ? archiveEntries(archive) : [])]));
   }
   const year = yearOfFile(file);
   if (file !== SITEMAP_FILES.topics && year === null) return new Response("Not found", { status: 404 });

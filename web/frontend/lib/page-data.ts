@@ -13,10 +13,10 @@
  * only ever come from the browser's own fetch.
  */
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { SESSION_COOKIE } from "./landing-redirect";
-import { BackendUnavailable, fetchPublic } from "./server-fetch";
+import { BACKEND, BackendUnavailable, fetchPublic } from "./server-fetch";
 import type { ApiAntwort } from "./vertrag";
 
 export type AppConfig = ApiAntwort<"/app-config">;
@@ -24,10 +24,13 @@ export type DecisionData = ApiAntwort<"/council/decision/{decision_id}">;
 export type SessionData = ApiAntwort<"/council/session/{ksinr}">;
 export type ItemData = ApiAntwort<"/council/session/{ksinr}/item">;
 export type TopicData = ApiAntwort<"/council/entity/{slug}">;
+export type ArchiveIndex = ApiAntwort<"/council/archive">;
+export type ArchiveSessions = ApiAntwort<"/council/archive/sessions">;
+export type PublicSearch = ApiAntwort<"/council/public-search">;
 
 /** Seconds an answer may come from the data cache. Sessions change while they
  *  run (agenda changes, live state), decisions and topics hardly ever. */
-const FRESH = { decision: 600, session: 60, topic: 600, config: 300 } as const;
+const FRESH = { decision: 600, session: 60, topic: 600, config: 300, archive: 600 } as const;
 
 /** No session cookie → certainly nobody signed in. (A cookie may still be
  *  stale; then the browser finds out and the page behaves as before.) */
@@ -67,3 +70,36 @@ export const loadAppConfig = cache(() => load<AppConfig>("/app-config", FRESH.co
 export function withoutAttendeeNames<T extends { attendance?: { name: string | null }[] | null }>(d: T): T {
   return d.attendance ? { ...d, attendance: d.attendance.map((a) => ({ ...a, name: "" })) } : d;
 }
+
+export const loadArchive = cache(() => load<ArchiveIndex>("/council/archive", FRESH.archive));
+
+export const loadArchiveSessions = cache((committee: string | null, year: number | null) => {
+  const q = new URLSearchParams();
+  if (committee) q.set("committee", committee);
+  if (year) q.set("year", String(year));
+  return load<ArchiveSessions>(`/council/archive/sessions?${q}`, FRESH.archive);
+});
+
+/** The search answer, or `"busy"` when this reader searched too often.
+ *
+ *  Not through Next's data cache: the backend brakes per reader's address,
+ *  so every search has to reach it — with the address this request came
+ *  from. Without forwarding it, all guests would share the bucket of this
+ *  server (the backend trusts X-Forwarded-For from localhost only, as it
+ *  does for the /api rewrite). */
+export const loadPublicSearch = cache(async (q: string, offset: number):
+    Promise<PublicSearch | "busy" | undefined> => {
+  const forwarded = (await headers()).get("x-forwarded-for");
+  try {
+    const res = await fetch(
+      `${BACKEND}/api/council/public-search?q=${encodeURIComponent(q)}&offset=${offset}`,
+      { cache: "no-store", signal: AbortSignal.timeout(5000),
+        headers: forwarded ? { "x-forwarded-for": forwarded } : {} },
+    );
+    if (res.status === 429) return "busy";
+    if (!res.ok) return undefined;
+    return (await res.json()) as PublicSearch;
+  } catch {
+    return undefined;
+  }
+});

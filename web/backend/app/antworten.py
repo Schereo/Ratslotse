@@ -5685,6 +5685,76 @@ class SitemapTopics(TypedDict):
     topics: list[SitemapTopic]
 
 
+class ArchiveCommittee(TypedDict):
+    name: str
+    sessions: int
+    #: ``YYYY-MM-DD`` of the first and the latest session in the holdings.
+    first_date: str
+    last_date: str
+
+
+class ArchiveYear(TypedDict):
+    year: int
+    sessions: int
+    decisions: int
+
+
+class ArchiveIndex(TypedDict):
+    """The way into the public council pages: every committee and every year
+    with sessions (council/store_sitemap.py, page `/council/archiv`)."""
+    committees: list[ArchiveCommittee]
+    years: list[ArchiveYear]
+
+
+class ArchiveSession(TypedDict):
+    ksinr: int
+    committee: str
+    session_date: str
+    #: Decisions (without separately voted amendments) and public agenda items.
+    decisions: int
+    items: int
+    has_protocol: bool
+
+
+class ArchiveSessions(TypedDict):
+    """The sessions of one committee or one year, newest first."""
+    committee: str | None
+    year: int | None
+    sessions: list[ArchiveSession]
+
+
+class PublicSearchDecision(TypedDict):
+    id: int
+    title: str | None
+    committee: str | None
+    session_date: str | None
+    outcome: str | None
+    item_number: str | None
+    template_number: str | None
+    ksinr: int | None
+    #: The short summary in plain language, else the summary — at most ~300 characters.
+    summary: str | None
+
+
+class PublicSearchTopic(TypedDict):
+    slug: str
+    name: str
+    kind: str | None
+    n: int
+
+
+class PublicSearch(TypedDict):
+    """Keyword search over the council archive without an account — the plain
+    version of the search in the app: no filters, no personal data, no model
+    call (page `/suche`)."""
+    q: str
+    total: int
+    offset: int
+    limit: int
+    decisions: list[PublicSearchDecision]
+    topics: list[PublicSearchTopic]
+
+
 class CouncilMembers(TypedDict):
     members: Any
 

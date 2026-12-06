@@ -154,3 +154,78 @@ class SitemapMixin(StoreBasis):
                         "decisions": [r["id"] for r in decisions],
                         "items": [r["item_number"].strip() for r in items]})
         return out
+
+    # ---- The council archive (public overview pages) -------------------------
+    # The pages anyone can read without an account need a way IN that is not
+    # the sitemap: a crawler and an agent follow links, and before 12/2026 a
+    # session page was only reachable from a decision or from the sitemap.
+    # `/council/archiv` lists the committees and years, each with its
+    # sessions (web/frontend/app/(app)/council/archiv).
+
+    def archive_committees(self) -> list[dict]:
+        """Every committee with sessions in the holdings: count and the span of
+        its session dates. The council first, then alphabetically."""
+        rows = self._conn.execute(
+            """SELECT committee AS name, COUNT(*) AS sessions,
+                      MIN(session_date) AS first_date, MAX(session_date) AS last_date
+               FROM council_sessions
+               WHERE TRIM(COALESCE(committee, '')) <> '' AND TRIM(COALESCE(session_date, '')) <> ''
+               GROUP BY committee
+               ORDER BY committee <> 'Rat', committee""").fetchall()
+        return [dict(r) for r in rows]
+
+    def archive_years(self) -> list[dict]:
+        """Every year with sessions: sessions and decisions, newest first."""
+        sessions = self._conn.execute(
+            """SELECT substr(session_date, 1, 4) AS year, COUNT(*) AS n
+               FROM council_sessions WHERE TRIM(COALESCE(session_date, '')) <> ''
+               GROUP BY year""").fetchall()
+        decisions = {r["year"]: r["n"] for r in self._conn.execute(
+            """SELECT substr(s.session_date, 1, 4) AS year, COUNT(*) AS n
+               FROM council_decisions d JOIN council_sessions s ON s.ksinr = d.ksinr
+               WHERE d.kind = 'decision' GROUP BY year""")}
+        out = [{"year": int(r["year"]), "sessions": r["n"], "decisions": decisions.get(r["year"], 0)}
+               for r in sessions if str(r["year"]).isdigit()]
+        return sorted(out, key=lambda y: -y["year"])
+
+    def archive_sessions(self, *, committee: str | None = None, year: int | None = None) -> list[dict]:
+        """The sessions of one committee or one year (or both), newest first,
+        each with its number of decisions and public agenda items and whether
+        the protocol is read."""
+        filters, params = ["TRIM(COALESCE(s.session_date, '')) <> ''"], []
+        if committee is not None:
+            filters.append("s.committee = ?")
+            params.append(committee)
+        if year is not None:
+            filters.append("s.session_date >= ? AND s.session_date < ?")
+            params += [f"{year:04d}-01-01", f"{year + 1:04d}-01-01"]
+        rows = self._conn.execute(
+            f"""SELECT s.ksinr AS ksinr, s.committee AS committee, s.session_date AS session_date,
+                       (SELECT COUNT(*) FROM council_decisions d
+                         WHERE d.ksinr = s.ksinr AND d.kind = 'decision') AS decisions,
+                       (SELECT COUNT(*) FROM council_agenda_items a
+                         WHERE a.ksinr = s.ksinr AND a.is_public = 1
+                           AND TRIM(COALESCE(a.item_number, '')) <> '') AS items,
+                       EXISTS (SELECT 1 FROM council_protocols p
+                                WHERE p.ksinr = s.ksinr AND p.status = 'ok') AS has_protocol
+                FROM council_sessions s
+                WHERE {" AND ".join(filters)}
+                ORDER BY s.session_date DESC, s.ksinr DESC""", params).fetchall()
+        return [{**dict(r), "has_protocol": bool(r["has_protocol"])} for r in rows]
+
+    def topics_by_name(self, query: str, *, limit: int = 6) -> list[dict]:
+        """Topic pages whose name contains every word of ``query`` — the same
+        boundary as the sitemap (at least one decision, never a person)."""
+        words = [w for w in query.lower().split() if len(w) >= 2][:5]
+        if not words:
+            return []
+        conditions = " AND ".join("LOWER(e.name) LIKE ? ESCAPE '\\'" for _ in words)
+        params = ["%" + w.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+                  for w in words]
+        rows = self._conn.execute(
+            f"""SELECT e.slug AS slug, e.name AS name, e.kind AS kind, e.n AS n
+                FROM council_entities e
+                WHERE COALESCE(e.kind, '') <> 'person' AND TRIM(e.slug) <> ''
+                  AND COALESCE(e.n, 0) > 0 AND {conditions}
+                ORDER BY e.n DESC, e.name LIMIT ?""", [*params, limit]).fetchall()
+        return [dict(r) for r in rows]

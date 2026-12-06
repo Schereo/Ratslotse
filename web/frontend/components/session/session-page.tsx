@@ -43,7 +43,7 @@ import {
   formalActTitle, groupFormalActs, outcomeCounts, priorStations, roughlyIn, sessionKicker, sessionPhase,
   splitNumber, type SessionPhase,
 } from "@/lib/session-page";
-import { decisionHref, mitlesenHref, punktHref, sitzungHref, sessionHref } from "@/lib/routes";
+import { archivHref, decisionHref, mitlesenHref, punktHref, sitzungHref, sessionHref } from "@/lib/routes";
 import { localTodayISO } from "@/lib/live";
 import { useFeature } from "@/lib/features";
 import { shortCommittee } from "@/lib/committees";
@@ -212,9 +212,15 @@ function Board({ ctx }: { ctx: Ctx }) {
             </h1>
             {phase === "live" && <LiveChip />}
           </div>
-          {kurzname !== data.committee.trim() && (
-            <p className="mt-1 text-meta text-muted-foreground">{data.committee}</p>
-          )}
+          {/* Full name and the way to every other session of the committee
+              (council archive) — see council/sitzung/view.tsx. */}
+          <p className="mt-1 text-meta text-muted-foreground">
+            {kurzname !== data.committee.trim() && <>{data.committee} · </>}
+            <Link href={archivHref({ gremium: data.committee.trim() })} prefetch={false}
+              className="inline-flex min-h-6 items-center text-primary hover:underline">
+              Alle Sitzungen
+            </Link>
+          </p>
         </div>
         <div role="group" aria-label="Aktionen zur Sitzung" className="flex flex-wrap gap-2">
           {(phase === "before" || phase === "live") && (

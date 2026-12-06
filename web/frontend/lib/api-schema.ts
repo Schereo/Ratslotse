@@ -2040,6 +2040,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Archive Index
+         * @description Every committee and every year with sessions — public.
+         */
+        get: operations["archive_index_api_council_archive_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/archive/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Archive Sessions
+         * @description The sessions of one committee or one year — public. One of the two is
+         *     required: all 2,400 sessions at once are no page.
+         */
+        get: operations["archive_sessions_api_council_archive_sessions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/ask": {
         parameters: {
             query?: never;
@@ -4700,6 +4741,27 @@ export interface paths {
          *     Fortschritt, Konten) sind hier prinzipiell nicht erreichbar.
          */
         get: operations["preview_api_council_preview__kind___key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/public-search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Search
+         * @description Keyword search without an account — decisions (newest first) and topic
+         *     pages whose name matches. Public, rate-limited per address.
+         */
+        get: operations["public_search_api_council_public_search_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9960,6 +10022,64 @@ export interface components {
             given_name: string;
             /** Identity Token */
             identity_token: string;
+        };
+        /** ArchiveCommittee */
+        ArchiveCommittee: {
+            /** First Date */
+            first_date: string;
+            /** Last Date */
+            last_date: string;
+            /** Name */
+            name: string;
+            /** Sessions */
+            sessions: number;
+        };
+        /**
+         * ArchiveIndex
+         * @description The way into the public council pages: every committee and every year
+         *     with sessions (council/store_sitemap.py, page `/council/archiv`).
+         */
+        ArchiveIndex: {
+            /** Committees */
+            committees: components["schemas"]["ArchiveCommittee"][];
+            /** Years */
+            years: components["schemas"]["ArchiveYear"][];
+        };
+        /** ArchiveSession */
+        ArchiveSession: {
+            /** Committee */
+            committee: string;
+            /** Decisions */
+            decisions: number;
+            /** Has Protocol */
+            has_protocol: boolean;
+            /** Items */
+            items: number;
+            /** Ksinr */
+            ksinr: number;
+            /** Session Date */
+            session_date: string;
+        };
+        /**
+         * ArchiveSessions
+         * @description The sessions of one committee or one year, newest first.
+         */
+        ArchiveSessions: {
+            /** Committee */
+            committee: string | null;
+            /** Sessions */
+            sessions: components["schemas"]["ArchiveSession"][];
+            /** Year */
+            year: number | null;
+        };
+        /** ArchiveYear */
+        ArchiveYear: {
+            /** Decisions */
+            decisions: number;
+            /** Sessions */
+            sessions: number;
+            /** Year */
+            year: number;
         };
         /** ArgumentFaction */
         ArgumentFaction: {
@@ -21186,6 +21306,58 @@ export interface components {
             /** Sessions */
             sessions: number;
         };
+        /**
+         * PublicSearch
+         * @description Keyword search over the council archive without an account — the plain
+         *     version of the search in the app: no filters, no personal data, no model
+         *     call (page `/suche`).
+         */
+        PublicSearch: {
+            /** Decisions */
+            decisions: components["schemas"]["PublicSearchDecision"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Q */
+            q: string;
+            /** Topics */
+            topics: components["schemas"]["PublicSearchTopic"][];
+            /** Total */
+            total: number;
+        };
+        /** PublicSearchDecision */
+        PublicSearchDecision: {
+            /** Committee */
+            committee: string | null;
+            /** Id */
+            id: number;
+            /** Item Number */
+            item_number: string | null;
+            /** Ksinr */
+            ksinr: number | null;
+            /** Outcome */
+            outcome: string | null;
+            /** Session Date */
+            session_date: string | null;
+            /** Summary */
+            summary: string | null;
+            /** Template Number */
+            template_number: string | null;
+            /** Title */
+            title: string | null;
+        };
+        /** PublicSearchTopic */
+        PublicSearchTopic: {
+            /** Kind */
+            kind: string | null;
+            /** N */
+            n: number;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+        };
         /** PushRegisterRequest */
         PushRegisterRequest: {
             /** Platform */
@@ -27595,6 +27767,58 @@ export interface operations {
             };
         };
     };
+    archive_index_api_council_archive_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArchiveIndex"];
+                };
+            };
+        };
+    };
+    archive_sessions_api_council_archive_sessions_get: {
+        parameters: {
+            query?: {
+                committee?: string;
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArchiveSessions"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     ask_api_council_ask_post: {
         parameters: {
             query?: never;
@@ -30214,6 +30438,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SharePreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_search_api_council_public_search_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSearch"];
                 };
             };
             /** @description Validation Error */
@@ -35175,4 +35431,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 3a77426fbe62b7049ec8d713427b7443335a7af5f5f3029bf8653f2eb3642a6f
+// vertrag-sha256: a19daa9baa53d13d92a64ade1b0fc984b4e2b50d7a4bdb0b4ee936112e9a6c1f

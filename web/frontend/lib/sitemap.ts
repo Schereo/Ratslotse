@@ -11,7 +11,7 @@
  * What goes in is decided by the backend (council/store_sitemap.py): only
  * pages anyone can read without an account, never person pages.
  */
-import { decisionHref, punktHref, sitzungHref, themaHref } from "./routes";
+import { archivHref, decisionHref, punktHref, sitzungHref, sucheHref, themaHref } from "./routes";
 import type { ApiAntwort } from "./vertrag";
 
 export const SITE = "https://ratslotse.de";
@@ -19,6 +19,7 @@ export const SITE = "https://ratslotse.de";
 export type SitemapIndex = ApiAntwort<"/council/sitemap">;
 export type SitemapYearPages = ApiAntwort<"/council/sitemap/{year}">;
 export type SitemapTopics = ApiAntwort<"/council/sitemap/topics">;
+export type ArchiveIndex = ApiAntwort<"/council/archive">;
 
 export type SitemapEntry = { loc: string; lastmod?: string | null };
 
@@ -58,7 +59,7 @@ export function sitemapIndexXml(entries: SitemapEntry[]): string {
 /** The fixed pages. The election comparison (`/kommunalwahl`) sits behind the
  *  environment gate — 404 on prod, so only listed in the dev build. */
 export function fixedPages(devBuild: boolean, themen: string[], listen: string[]): SitemapEntry[] {
-  const pages = ["/", "/docs", "/hilfe", "/impressum", "/datenschutz"];
+  const pages = ["/", sucheHref(), "/docs", "/hilfe", "/impressum", "/datenschutz"];
   if (devBuild) {
     pages.push("/kommunalwahl", "/kommunalwahl/naehe", "/kommunalwahl/check", "/kommunalwahl/methodik",
       ...themen.map((t) => `/kommunalwahl/thema/${t}`), ...listen.map((l) => `/kommunalwahl/liste/${l}`));
@@ -72,6 +73,17 @@ export function yearEntries(y: SitemapYearPages): SitemapEntry[] {
     ...y.sessions.map((s) => ({ loc: SITE + sitzungHref(s.ksinr), lastmod: s.lastmod })),
     ...y.decisions.map((d) => ({ loc: SITE + decisionHref(d.id), lastmod: d.lastmod })),
     ...y.items.map((i) => ({ loc: SITE + punktHref(i.ksinr, i.item_number), lastmod: i.lastmod })),
+  ];
+}
+
+/** The council archive: its index, one page per committee and one per year
+ *  — the pages that link every session (app/(app)/council/archiv). */
+export function archiveEntries(a: ArchiveIndex): SitemapEntry[] {
+  const newest = a.committees.reduce((m, c) => (c.last_date > m ? c.last_date : m), "");
+  return [
+    { loc: SITE + archivHref(), lastmod: newest || null },
+    ...a.committees.map((c) => ({ loc: SITE + archivHref({ gremium: c.name }), lastmod: c.last_date })),
+    ...a.years.map((y) => ({ loc: SITE + archivHref({ jahr: y.year }) })),
   ];
 }
 
