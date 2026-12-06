@@ -121,21 +121,39 @@ def test_protokoll_einer_anderen_sitzung_wird_erkannt():
     assert protocols.foreign_session_date("Protokoll ohne Datumszeile", "2013-10-30") is None
 
 
-def test_derselbe_punkt_steht_nur_einmal_da_mit_dem_ergebnis_der_abstimmung():
+def test_je_punktnummer_ein_beschluss_mit_dem_ergebnis_der_abstimmung():
     """Rat 19.03.2012, TOP 10.1: erst „angenommen“ aus der Übersicht, dann
-    „abgelehnt“ aus der Abstimmung — das Ratsinfo sagt abgelehnt."""
+    „abgelehnt“ aus der Abstimmung — das Ratsinfo sagt abgelehnt. Und
+    Verkehrsausschuss 16.04.2012, TOP 10.2: derselbe Punkt mit kürzerem Titel."""
     doppelt = [
-        {"item_number": "10.1", "title": "Abgeordnetenwatch", "outcome": "accepted"},
-        {"item_number": "10.2", "title": "Inklusion", "outcome": None},
-        {"item_number": "10.1", "title": "Abgeordnetenwatch", "outcome": "rejected",
+        {"item_number": "10.1", "title": "Abgeordnetenwatch", "outcome": "accepted", "vote": "majority"},
+        {"item_number": "10.2", "title": "Verkehrssituation in Krusenbusch (SPD-Fraktion vom 20.03.2012)",
+         "outcome": "noted"},
+        {"item_number": "10.1", "title": "Abgeordnetenwatch", "outcome": "rejected", "vote": "majority",
          "sub_votes": [{"description": "Änderungsantrag"}]},
-        {"item_number": "10.2", "title": "Inklusion", "outcome": "settled"},
-        {"item_number": "10.2", "title": "Etwas anderes unter derselben Nummer", "outcome": "noted"},
+        {"item_number": "10.2", "title": "Verkehrssituation in Krusenbusch", "outcome": "accepted",
+         "vote": "unanimous", "official_text": "Die Verwaltung wird beauftragt …"},
+        {"item_number": "10.3", "title": "Bericht aus einer Anlage", "outcome": "noted"},
+        {"item_number": "10.3", "title": "Derselbe Punkt, nur aus der Anlage", "outcome": None},
+        {"item_number": None, "title": "Ohne Nummer", "outcome": "noted"},
     ]
     aus = protocols.drop_repeated_items(doppelt)
-    assert [(d["item_number"], d["outcome"]) for d in aus] == [
-        ("10.1", "rejected"), ("10.2", "settled"), ("10.2", "noted")]
+    assert [(d["item_number"], d["title"], d["outcome"]) for d in aus] == [
+        ("10.1", "Abgeordnetenwatch", "rejected"),
+        ("10.2", "Verkehrssituation in Krusenbusch (SPD-Fraktion vom 20.03.2012)", "accepted"),
+        ("10.3", "Bericht aus einer Anlage", "noted"),
+        (None, "Ohne Nummer", "noted"),
+    ]
     assert aus[0]["sub_votes"] == [{"description": "Änderungsantrag"}]
+    assert aus[1]["vote"] == "unanimous"
+
+
+def test_ein_erfundener_eintrag_verdraengt_den_echten_punkt_gleicher_nummer_nicht():
+    echt = {"item_number": "10", "title": "Kulturförderung in 2026", "official_text": None, "outcome": "noted"}
+    erfunden = {"item_number": "10", "title": "Antrag der Fraktion DIE LINKE.: Kostenfreies Mittagessen",
+                "official_text": "Der Schulausschuss lehnt den Antrag ab.", "outcome": "rejected", "vote": "majority"}
+    aus = protocols.drop_repeated_items([echt, erfunden], PROTOKOLL)
+    assert [(d["title"], d["outcome"]) for d in aus] == [("Kulturförderung in 2026", "noted")]
 
 
 def test_extract_protocol_ohne_befund_meldet_leer(monkeypatch):

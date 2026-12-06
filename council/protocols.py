@@ -407,34 +407,54 @@ def foreign_session_date(text: str, session_date: str) -> str | None:
     return printed if printed != session_date else None
 
 
-def _same_item(a: dict, b: dict) -> bool:
-    return (bool(a.get("item_number")) and a.get("item_number") == b.get("item_number")
-            and _norm_support(a.get("title")) == _norm_support(b.get("title")))
+def _rank(d: dict, norm_text: str | None) -> tuple:
+    """Welcher von zwei Einträgen zum selben Punkt der echte ist: der im
+    Protokoll belegte, dann der mit Ergebnis, dann der mit Abstimmung, dann
+    der mit dem längeren Wortlaut."""
+    belegt = decision_supported(d, norm_text) if norm_text is not None else True
+    return (belegt, bool(d.get("outcome")), bool(d.get("vote")), len(d.get("official_text") or ""))
 
 
-def drop_repeated_items(decisions: list[dict]) -> list[dict]:
-    """Derselbe Punkt (gleiche Nummer, gleicher Titel) steht nur einmal da.
+def drop_repeated_items(decisions: list[dict], text: str | None = None) -> list[dict]:
+    """Je Punktnummer steht nur ein Hauptbeschluss da.
 
-    Lange Protokolle werden in Teilen gelesen; steht ein Punkt in zweien
-    (Übersicht vorn, Aussprache hinten), kam er doppelt — im Bestand 20-mal,
-    elfmal mit widersprüchlichem Ergebnis („angenommen“ und „abgelehnt“).
-    Gemessen gegen die Ergebnisse im Ratsinfo: Trägt nur einer ein Ergebnis,
-    stimmt der; tragen es beide, stimmte in allen sechs Fällen der SPÄTERE
-    (dort steht die Abstimmung). Er bleibt, an der Stelle des ersten;
-    Teilabstimmungen beider werden zusammengelegt."""
+    Lange Protokolle werden in Teilen gelesen. Steht ein Punkt in zweien —
+    vorn in der Übersicht, hinten in der Aussprache, oder noch einmal in einer
+    Anlage —, kam er doppelt: im Bestand 69-mal (06.12.2026), 20-mal mit
+    gleichem Titel, 49-mal mit verschiedenem („Verkehrssituation in Krusenbusch
+    (SPD-Fraktion vom 20.03.2012)“ ohne Abstimmung und „Verkehrssituation in
+    Krusenbusch“ einstimmig angenommen).
+
+    Gemessen gegen die Ergebnisse im Ratsinfo: Es stimmt der Eintrag mit
+    Ergebnis, Abstimmung und dem längeren Wortlaut (:func:`_rank`), bei
+    Gleichstand der spätere — dort steht die Abstimmung. Den TITEL trägt in 46
+    von 49 Fällen der erste richtig (er nennt den Antragsteller); ihn behält
+    der Punkt. Teilabstimmungen beider werden zusammengelegt. Einträge ohne
+    Punktnummer bleiben, wie sie sind.
+
+    Läuft NACH dem Beleg-Wächter und lässt mit ``text`` den belegten Eintrag
+    gewinnen: Sonst überlebte ein erfundener Beschluss unter dem Titel des
+    echten Punkts mit derselben Nummer."""
+    norm_text = _norm_support(text) if text is not None else None
     out: list[dict] = []
+    stelle: dict[str, int] = {}
     for d in decisions:
-        vor = next((i for i, o in enumerate(out) if _same_item(o, d)), None)
-        if vor is None:
+        nr = d.get("item_number")
+        if not nr or nr not in stelle:
+            if nr:
+                stelle[nr] = len(out)
             out.append(d)
             continue
-        alt = out[vor]
-        bleibt, geht = (d, alt) if d.get("outcome") else (alt, d)
+        alt = out[stelle[nr]]
+        bleibt, geht = (d, alt) if _rank(d, norm_text) >= _rank(alt, norm_text) else (alt, d)
         subs = list(bleibt.get("sub_votes") or [])
         schon = {_norm_support(s.get("description")) for s in subs}
         subs += [s for s in geht.get("sub_votes") or []
                  if _norm_support(s.get("description")) not in schon]
-        out[vor] = {**bleibt, "sub_votes": subs} if subs else bleibt
+        neu = {**bleibt, "title": alt.get("title") or d.get("title")}
+        if subs:
+            neu["sub_votes"] = subs
+        out[stelle[nr]] = neu
     return out
 
 
@@ -462,13 +482,12 @@ def extract_protocol(text: str, model: str = MODEL):
         tok_in += getattr(usage, "prompt_tokens", 0) or 0
         tok_out += getattr(usage, "completion_tokens", 0) or 0
     data = results[0] if len(results) == 1 else _merge_parts(results)
-    data["decisions"] = drop_repeated_items(data.get("decisions") or [])
     behalten, verworfen = split_unsupported(data.get("decisions") or [], text)
     if verworfen:
         logger.warning(
             "Protokoll: %d Beschlüsse ohne Beleg im Text verworfen (z. B. „%s“) — "
             "vom Modell erfunden?", len(verworfen), (verworfen[0].get("title") or "")[:80])
-        data["decisions"] = behalten
+    data["decisions"] = drop_repeated_items(behalten, text)
     data["unsupported_dropped"] = [
         {"item_number": d.get("item_number"), "title": d.get("title")} for d in verworfen]
     return data, SimpleNamespace(prompt_tokens=tok_in, completion_tokens=tok_out)
