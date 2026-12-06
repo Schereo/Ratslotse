@@ -55,7 +55,7 @@ from kern.store import Store
 
 from .. import deepresearch, response_cache
 from ..config import get_settings
-from ..antworten import (ArchiveIndex, ArchiveSessions, PublicSearch, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
+from ..antworten import (ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
                          BudgetBalanceSheet, BudgetComparison, BudgetDataState, BudgetDebt, BudgetLiquidity, BudgetLoans,
                          BudgetDispute, BudgetDocuments, BudgetExecution, BudgetGrants, GrantRow, GrantTotal, BudgetGrantsReceived, BudgetFederalComparison, BudgetDebtComparison, CityDebt, CityDebtYear, FederalCity, FederalGroup, FederalIndicator, FederalStats, FederalYear, GrantReceivedList, GrantReceivedRow, GrantReceivedTotal, GrantTemplate, BudgetSourceStats, Provenance,
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
@@ -4848,26 +4848,23 @@ def public_search(
     """Keyword search without an account — decisions (newest first) and topic
     pages whose name matches. Public, rate-limited per address."""
     q = " ".join(q.split())
-    empty: PublicSearch = {"q": q, "total": 0, "offset": offset, "limit": PUBLIC_SEARCH_LIMIT,
-                           "decisions": [], "topics": []}
     if len(q) < 2:
-        return empty
+        return {"q": q, "total": 0, "offset": offset, "limit": PUBLIC_SEARCH_LIMIT,
+                "decisions": [], "topics": []}
     public_search_limiter.check(request)
     total = store.count_decisions(q, "", "", "", "", "", "", "")
     rows = store.search_decisions(q, "", "", "", "", "", "", "", sort="date_desc",
                                   limit=PUBLIC_SEARCH_LIMIT, offset=offset)
-    return {
-        **empty,
-        "total": total,
-        "decisions": [{
-            "id": r["id"], "title": r.get("title"), "committee": r.get("committee"),
-            "session_date": r.get("session_date"), "outcome": r.get("outcome"),
-            "item_number": r.get("item_number"), "template_number": r.get("template_number"),
-            "ksinr": r.get("ksinr"),
-            "summary": _kurz(r.get("simple_summary") or r.get("summary")),
-        } for r in rows],
-        "topics": store.topics_by_name(q) if offset == 0 else [],
-    }
+    decisions: list[PublicSearchDecision] = [{
+        "id": r["id"], "title": r.get("title"), "committee": r.get("committee"),
+        "session_date": r.get("session_date"), "outcome": r.get("outcome"),
+        "item_number": r.get("item_number"), "template_number": r.get("template_number"),
+        "ksinr": r.get("ksinr"),
+        "summary": _kurz(r.get("simple_summary") or r.get("summary")),
+    } for r in rows]
+    topics = cast(list[PublicSearchTopic], store.topics_by_name(q)) if offset == 0 else []
+    return {"q": q, "total": total, "offset": offset, "limit": PUBLIC_SEARCH_LIMIT,
+            "decisions": decisions, "topics": topics}
 
 
 @router.get("/entity/{slug}")

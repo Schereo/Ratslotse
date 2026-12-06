@@ -354,6 +354,30 @@ PAGES: dict[str, PageKnowledge] = dict([
            "Wie kommen die Beschlüsse zu diesem Thema?",
        ),
     ),
+    _p("/council/archiv", "Ratsarchiv",
+       "Alle Sitzungen des Rats und seiner Ausschüsse seit 2006: nach Gremium "
+       "(je Jahr) oder nach Jahr (je Monat), zu jeder Sitzung die Zahl der "
+       "Beschlüsse und öffentlichen Punkte und ob das Protokoll vorliegt.",
+       "Sitzungen, Tagesordnungen und Protokolle stammen aus dem "
+       "Ratsinformationssystem der Stadt.",
+       "Ältere Jahrgänge sind aus den Tagesordnungen nachgetragen; nicht zu "
+       "jeder Sitzung gibt es ein gelesenes Protokoll.", nudge=False,
+       starters=(
+           "Was finde ich im Ratsarchiv?",
+           "Warum hat eine Sitzung keine Beschlüsse?",
+       ),
+    ),
+    _p("/suche", "Suche",
+       "Die Stichwortsuche ohne Konto: Beschlüsse, deren Titel oder Text das "
+       "Stichwort enthält, neueste zuerst, dazu Themen mit passendem Namen.",
+       "Gesucht wird in den Beschlüssen aus den Protokollen der Stadt.",
+       "Die Suche findet Wörter, keine Bedeutungen — wer ein anderes Wort "
+       "benutzt, findet anderes. Filter gibt es in der Suche der App.", nudge=False,
+       starters=(
+           "Wie finde ich hier einen Beschluss?",
+           "Warum finde ich nichts?",
+       ),
+    ),
     _p("/council/person", "Ratsmitglied",
        "Was eine Person im Rat gesagt und beantragt hat: Wortbeiträge aus den "
        "Protokollen, Mitgliedschaften in Gremien und die Anträge ihrer Fraktion.",
