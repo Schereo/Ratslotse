@@ -5018,6 +5018,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/sitemap/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sitemap People
+         * @description Person pages of everyone who held a council mandate (``art`` council in
+         *     the member directory). Advisory committee members — associations,
+         *     advisory boards, experts — are left out; their pages say ``noindex``.
+         */
+        get: operations["sitemap_people_api_council_sitemap_people_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/sitemap/topics": {
         parameters: {
             query?: never;
@@ -23771,6 +23793,21 @@ export interface components {
             /** Lastmod */
             lastmod: string;
         };
+        /**
+         * SitemapPeople
+         * @description Person pages of council mandates — never advisory committee members.
+         */
+        SitemapPeople: {
+            /** People */
+            people: components["schemas"]["SitemapPerson"][];
+        };
+        /** SitemapPerson */
+        SitemapPerson: {
+            /** Lastmod */
+            lastmod: string;
+            /** Slug */
+            slug: string;
+        };
         /** SitemapSession */
         SitemapSession: {
             /** Ksinr */
@@ -30796,6 +30833,26 @@ export interface operations {
             };
         };
     };
+    sitemap_people_api_council_sitemap_people_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitemapPeople"];
+                };
+            };
+        };
+    };
     sitemap_topics_api_council_sitemap_topics_get: {
         parameters: {
             query?: never;
@@ -35431,4 +35488,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: a19daa9baa53d13d92a64ade1b0fc984b4e2b50d7a4bdb0b4ee936112e9a6c1f
+// vertrag-sha256: f755d749e167fb90ffe3469e4fa9c8dfb7b04f8666fb67ceeaaf9fe545e6c112

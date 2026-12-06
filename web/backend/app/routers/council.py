@@ -55,7 +55,7 @@ from kern.store import Store
 
 from .. import deepresearch, response_cache
 from ..config import get_settings
-from ..antworten import (ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
+from ..antworten import (SitemapPeople, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
                          BudgetBalanceSheet, BudgetComparison, BudgetDataState, BudgetDebt, BudgetLiquidity, BudgetLoans,
                          BudgetDispute, BudgetDocuments, BudgetExecution, BudgetGrants, GrantRow, GrantTotal, BudgetGrantsReceived, BudgetFederalComparison, BudgetDebtComparison, CityDebt, CityDebtYear, FederalCity, FederalGroup, FederalIndicator, FederalStats, FederalYear, GrantReceivedList, GrantReceivedRow, GrantReceivedTotal, GrantTemplate, BudgetSourceStats, Provenance,
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
@@ -4663,17 +4663,30 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
     if kind == "person":
         p = store.member_detail(key)
         if not p:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, "Ratsmitglied nicht gefunden.")
+            # An office in the administration has a page too (`_person`); it
+            # fell back to the generic title until 12/2026.
+            v = store.verwaltung_detail(key)
+            if not v:
+                raise HTTPException(status.HTTP_404_NOT_FOUND, "Person nicht gefunden.")
+            card = f"{v['name']} ({v['role']})" if v.get("role") else v["name"]
+            return {
+                "title": card,
+                "page_title": f"{card} · Stadt Oldenburg | Ratslotse",
+                "description": f"{v.get('role') or 'Verwaltung'} der Stadt Oldenburg. Wortbeiträge aus den Ratsprotokollen im Ratslotse.",
+            }
         party = p.get("party")
         committees = len(p.get("committees") or [])
         card = f"{p['name']} ({party})" if party else p["name"]
+        # Until 12/2026 this said "Ratsmitglied" for advisory committee members
+        # too, and counted `sessions` — a key the profile does not have (always 0).
+        rolle = "Ratsmitglied" if p.get("kind") == "council" else "Beratendes Ausschussmitglied"
         return {
             "title": card,
-            "page_title": _page_title(card),
+            "page_title": f"{card} · {rolle} in Oldenburg | Ratslotse",
             "description": (
-                f"Ratsmitglied in Oldenburg · {p.get('sessions', 0)} Sitzungen"
+                f"{rolle} in Oldenburg · {p.get('n_sessions', 0)} Sitzungen"
                 + (f" · {committees} Gremien" if committees else "")
-                + ". Anwesenheit und Beschlüsse im Ratslotse."
+                + ". Gremien, Sitzungen und Wortbeiträge aus den Ratsprotokollen im Ratslotse."
             ),
         }
 
@@ -4755,6 +4768,15 @@ def sitemap_topics(store: CouncilStore = Depends(get_council_store)) -> SitemapT
     """Topic pages (entities with at least one decision, never people)."""
     return cast(SitemapTopics, response_cache.cached(
         "council.sitemap_topics", [store], lambda: {"topics": store.sitemap_topics()}, per_day=False))
+
+
+@router.get("/sitemap/people")
+def sitemap_people(store: CouncilStore = Depends(get_council_store)) -> SitemapPeople:
+    """Person pages of everyone who held a council mandate (``art`` council in
+    the member directory). Advisory committee members — associations,
+    advisory boards, experts — are left out; their pages say ``noindex``."""
+    return {"people": [{"slug": m["slug"], "lastmod": str(m["last"])[:10]}
+                       for m in _list_members(store) if m.get("art") == "council" and m.get("last")]}
 
 
 @router.get("/sitemap/{year}")

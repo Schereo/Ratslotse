@@ -1,8 +1,8 @@
 import { themaKeys, vergleichsSlugs } from "@/lib/kommunalwahl";
 import { BackendUnavailable, fetchPublic } from "@/lib/server-fetch";
 import {
-  SITEMAP_FILES, SITEMAP_MAX_AGE, archiveEntries, fixedPages, topicEntries, urlsetXml, xmlResponse, yearEntries,
-  yearOfFile, type ArchiveIndex, type SitemapTopics, type SitemapYearPages,
+  SITEMAP_FILES, SITEMAP_MAX_AGE, archiveEntries, fixedPages, peopleEntries, topicEntries, urlsetXml, xmlResponse,
+  yearEntries, yearOfFile, type ArchiveIndex, type SitemapPeople, type SitemapTopics, type SitemapYearPages,
 } from "@/lib/sitemap";
 
 type Props = { params: Promise<{ file: string }> };
@@ -25,8 +25,14 @@ export async function GET(_req: Request, { params }: Props): Promise<Response> {
     return xmlResponse(urlsetXml([...fixed, ...(archive ? archiveEntries(archive) : [])]));
   }
   const year = yearOfFile(file);
-  if (file !== SITEMAP_FILES.topics && year === null) return new Response("Not found", { status: 404 });
+  if (file !== SITEMAP_FILES.topics && file !== SITEMAP_FILES.people && year === null) {
+    return new Response("Not found", { status: 404 });
+  }
   try {
+    if (file === SITEMAP_FILES.people) {
+      const people = await fetchPublic<SitemapPeople>("/council/sitemap/people", { revalidate: SITEMAP_MAX_AGE });
+      return xmlResponse(urlsetXml(people ? peopleEntries(people) : []));
+    }
     if (year === null) {
       const topics = await fetchPublic<SitemapTopics>("/council/sitemap/topics", { revalidate: SITEMAP_MAX_AGE });
       return xmlResponse(urlsetXml(topics ? topicEntries(topics) : []));

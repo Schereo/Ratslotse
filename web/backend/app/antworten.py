@@ -5685,6 +5685,17 @@ class SitemapTopics(TypedDict):
     topics: list[SitemapTopic]
 
 
+class SitemapPerson(TypedDict):
+    slug: str
+    #: Date (``YYYY-MM-DD``) of the person's latest session in the holdings.
+    lastmod: str
+
+
+class SitemapPeople(TypedDict):
+    """Person pages of council mandates — never advisory committee members."""
+    people: list[SitemapPerson]
+
+
 class ArchiveCommittee(TypedDict):
     name: str
     sessions: int

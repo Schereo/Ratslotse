@@ -13,13 +13,11 @@ import { SITE } from "./sitemap";
  *
  * **Which council pages.** Exactly the ones anyone can read without an
  * account and that have content of their own: decisions, sessions, agenda
- * items, topics and the archive that links them (`lib/public-routes.ts`
+ * items, topics, people in a public function and the archive that links them (`lib/public-routes.ts`
  * lists what is open). The search without an account (`/suche`) is not under
  * `/council` and open anyway: agents fill in its address, and every result
  * page says `noindex` itself, so no search engine lists a page per query. Everything else
  * under `/council` stays closed:
- * - `/council/person` — pages about named people. Open question for Tim,
- *   until then closed.
  * - `/council/sitzung/mitlesen` — a live view of a session, the same content
  *   as the session page.
  * - the search, lists, map, plans, ideas, the new council — they need an
@@ -47,6 +45,11 @@ export const OPEN_COUNCIL_PAGES = [
   "/council/decision", "/council/sitzung", "/council/punkt", "/council/thema",
   // The archive: committees, years, sessions — the way in by links.
   "/council/archiv",
+  // People in a public function (Tim, 06.12.2026: "die größten Hebel"):
+  // council mandates and offices of the administration. Advisory committee
+  // members say `noindex` on their page and are not in the sitemap
+  // (app/(app)/council/person/page.tsx).
+  "/council/person",
 ];
 
 export const CLOSED_PATHS = [
@@ -55,7 +58,7 @@ export const CLOSED_PATHS = [
   "/abos", "/account", "/admin", "/bookmarks", "/council", "/dashboard", "/fragen", "/haushalt",
   "/karte", "/notizen", "/quiz", "/topics", "/viertel", "/werkzeuge",
   // Under /council, closed although longer than an open path above.
-  "/council/person", "/council/sitzung/mitlesen",
+  "/council/sitzung/mitlesen",
   // Accounts and personal links.
   "/login", "/register", "/forgot-password", "/reset-password", "/verify-email",
   "/notiz-einladung", "/oauth",

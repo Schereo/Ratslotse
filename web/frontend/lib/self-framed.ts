@@ -10,6 +10,8 @@ export const SELF_FRAMED_PATHS = [
   "/council/sitzung",
   "/council/punkt",
   "/council/thema",
+  // People in a public function (12/2026): council mandates and offices.
+  "/council/person",
   // The ways into the four above (12/2026): the archive of committees and
   // years, and the search without an account.
   "/council/archiv",
