@@ -7,6 +7,7 @@ import {
   BarChart3, Bookmark, CalendarDays, CornerDownLeft, Gavel, History, Home, Landmark,
   Play, Scale, Search, Settings, Sparkles, SunMoon, Tag, Tags, UserCircle, type LucideIcon,
   Lightbulb, MapPinned, MessageCircleQuestion, Euro, Bell, Trophy, Vote, LifeBuoy, MessageCircle, Wrench,
+  Snowflake,
 } from "lucide-react";
 import { api, qs } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -19,6 +20,8 @@ import { reportUiEvent } from "@/lib/ui-events";
 import { decisionHref } from "@/lib/routes";
 import { getRecentDecisions } from "@/lib/recent";
 import { applyTheme, isDarkNow } from "@/lib/theme";
+import { DEKO_EVENT, dekoAus, setzeDekoAus } from "@/lib/weihnachten";
+import { useFesttagszeit } from "@/components/weihnachten";
 import { formatDate, toast } from "@/components/ui";
 import { Mascot } from "@/components/mascot";
 import { startGuidedTour } from "@/components/tour";
@@ -56,6 +59,15 @@ export function CommandPalette() {
   const router = useRouter();
   const { user } = useAuth();
   const lotti = useFeature("lotti-assistentin");
+  const festtage = useFesttagszeit();
+  // Der Schalter selbst, unabhängig davon, welche Deko heute dran ist.
+  const [deko, setDeko] = useState(true);
+  useEffect(() => {
+    const sync = () => setDeko(!dekoAus());
+    sync();
+    window.addEventListener(DEKO_EVENT, sync);
+    return () => window.removeEventListener(DEKO_EVENT, sync);
+  }, []);
   const ideen = useFeature("ideen-anderswo");
   const neuerRat = useFeature("neuer-rat");
   const [open, setOpen] = useState(false);
@@ -199,6 +211,15 @@ export function CommandPalette() {
           toast.success(`Design: ${dark ? "Dunkel" : "Hell"}`);
         },
       },
+      // Nur an Festtagen — derselbe Schalter wie unter Konto → Erscheinungsbild.
+      ...(festtage
+        ? [{
+            key: "act-festtage", section: "Aktionen",
+            label: deko ? "Festtagsdeko ausschalten" : "Festtagsdeko einschalten",
+            sub: "Schnee, Eiszapfen und Kugeln auf diesem Gerät", icon: Snowflake,
+            run: () => { setzeDekoAus(deko); toast.success(deko ? "Festtagsdeko aus" : "Festtagsdeko an"); },
+          } as Item]
+        : []),
       {
         key: "act-tour", section: "Aktionen", label: "Lotti-Tour starten", sub: "Einmal durch alles, was Ratslotse kann",
         icon: Play, run: () => { close(); startGuidedTour(); },
@@ -216,7 +237,9 @@ export function CommandPalette() {
             icon: MessageCircleQuestion, run: () => { close(); openLotti(); },
           } as Item]
         : []),
-    ].filter((i) => match(i.label));
+      // Aktionen auch über ihre Unterzeile finden: „schnee“ findet die
+      // Festtagsdeko, „dunkel“ den Design-Wechsel.
+    ].filter((i) => match(i.label) || (!!i.sub && match(i.sub)));
 
     // V-02: Die Lupe im Kopf öffnet diese Palette, nicht die Suche — seit dem
     // Split (#455) führte von dort kein Weg mehr in die Beschluss-Suche. Bei
@@ -255,7 +278,7 @@ export function CommandPalette() {
     }
 
     return [...zurSuche, ...recent, ...found, ...nav, ...actions];
-  }, [query, debounced, decisions, user, lotti, ideen, neuerRat, go, close]);
+  }, [query, debounced, decisions, user, lotti, ideen, neuerRat, festtage, deko, go, close]);
 
   // Aktiven Eintrag im gültigen Bereich halten + sichtbar scrollen.
   useEffect(() => {

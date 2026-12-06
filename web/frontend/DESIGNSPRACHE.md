@@ -1001,6 +1001,27 @@ unten sind der gemeinsame Nenner; die Bausteine dazu stehen in
   `prefers-reduced-motion` startet kein Clip von selbst (Standbild +
   Abspielknopf), und am Ende schaltet nichts weiter (`nachDemEnde` in
   `lib/neuigkeiten.ts`, in der App `ReleaseStoryPlayer`).
+- **Die Weihnachtszeit ist die eine Ausnahme vom „erklärt oder fällt weg“**
+  (`components/weihnachten.tsx`, seit 12/2026, 1.–26. Dezember — dieselbe
+  Regel, nach der Lotti ihre Weihnachtsmütze trägt). Schnee fällt dann
+  HINTER dem Inhalt, klein, langsam und blass, und ist nur in den Lücken zu
+  sehen; nie über einer Karte. Eiszapfen hängen an wenigen Kanten (Kopfleiste,
+  Kacheln auf „Heute“), still. Kugeln hängen an der Navigation selbst — zwei in
+  der gleitenden Markierung, die nur nachschwingen, wenn sie fährt, und eine
+  feine Goldlinie neben „Persönlich“ —, gezeichnet im Strich der Menü-Icons:
+  Kontur, ein Hauch Fläche, kein Glanz. Eine frei stehende Szene mit
+  Girlande und Leuchter in der leeren Fläche der Seitenleiste war Tims Urteil
+  nach „echt hässlich … kitschig“ (12/2026): **Schmuck hängt am
+  Bedienelement, nicht daneben.** Chanukka steht als Angabe zum Tag unter der
+  Begrüßung auf „Heute“, mit einem Leuchter-Icon, das die Kerzen des Tages
+  zeigt (`lib/chanukka.ts`) — Festtage anderer Religionen gehören mit
+  derselben Sorgfalt dazu: richtig gezählt, richtig herum, nicht als
+  Christbaumschmuck. Bei reduzierter Bewegung schneit es nicht, und
+  unter Konto → Erscheinungsbild (oder ⌘K) lässt sich beides je Gerät
+  abschalten (`lib/weihnachten.ts`) — Deko ohne Ausschalter wäre ein Möbelstück.
+  Wer eine weitere Saison-Dekoration baut, hält sich an dieselben drei Dinge:
+  hinter dem Inhalt, ein Datum aus `lib/mascot-theme.ts`, still bei
+  reduzierter Bewegung.
 - **`prefers-reduced-motion` ist keine Kür.** Der globale Block in
   `app/globals.css` legt Dauern still; wer eine Bewegung baut, deren
   Endzustand nicht von allein steht (Sichtbarkeit per JS, gestaffelte

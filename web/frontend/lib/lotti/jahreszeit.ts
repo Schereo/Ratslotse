@@ -9,12 +9,17 @@
  *
  * Feiertage überschreiben in der Zeichnung das ganze Outfit (Hexenhut,
  * Weihnachtsmütze, …). In 3D ist jedes davon eigene Geometrie; übernommen
- * ist nur der rote Weihnachtsschal — an den übrigen Feiertagen trägt die
- * 3D-Lotti ihr Jahreszeiten-Outfit weiter. Bewusst so schmal gehalten:
- * lieber wenige Teile, die sitzen, als ein Kostümfundus, der klemmt.
+ * sind nur Weihnachten (Weihnachtsmütze statt Kapitänsmütze, roter Schal,
+ * seit 12/2026 wie die Sprites aus dem Lotti-Studio) — an den übrigen
+ * Feiertagen trägt die 3D-Lotti ihr Jahreszeiten-Outfit weiter. Bewusst so
+ * schmal gehalten: lieber wenige Teile, die sitzen, als ein Kostümfundus,
+ * der klemmt.
  *
- * Das Wetter richtet sich IMMER nach der Jahreszeit, auch an Feiertagen —
- * Schnee hört an Heiligabend nicht auf. Es bleibt Dekoration im Sinn der
+ * Das Wetter richtet sich nach der Jahreszeit, auch an Feiertagen — Schnee
+ * hört an Heiligabend nicht auf. Die eine Ausnahme ist die Weihnachtszeit:
+ * Kalendarisch ist bis zum 20.12. Herbst, und Laub unter einer
+ * Weihnachtsmütze passt nicht zum Schnee, der dann über der ganzen Seite
+ * fällt (components/weihnachten). Es bleibt Dekoration im Sinn der
  * Designsprache: klein, langsam, nie Vordergrund.
  */
 import type * as THREE_NS from "three";
@@ -119,7 +124,11 @@ export function lottiAnziehen(THREE: TH, lotti: THREE_NS.Group, theme: MascotThe
     part(THREE, lotti, "schal-ende", ende, wolle);
   }
 
-  if (theme.season === "winter") {
+  if (theme.holiday === "christmas") weihnachtsmuetze(THREE, muetze);
+
+  /* Unter der Fellkrempe der Weihnachtsmütze wären die Ohrenschützer ein
+     drittes Teil am Kopf — die Zeichnung trägt dann auch keine. */
+  if (theme.season === "winter" && theme.holiday !== "christmas") {
     /* Ohrenschützer: zwei Polster an den Kopfseiten, der Bügel läuft HINTER
        dem Kopf herum — über den Scheitel ginge er mitten durch die
        Kapitänsmütze, und die ist nicht verhandelbar. Hinterm Kopf getragen
@@ -195,6 +204,90 @@ export function lottiAnziehen(THREE: TH, lotti: THREE_NS.Group, theme: MascotThe
     bluete.lookAt(0.14, 0.225, 0.10);
     muetze.add(bluete);
   }
+}
+
+/** Ein Schlauch entlang einer Kurve, dessen Radius sich ändert — der Zipfel
+ *  der Weihnachtsmütze. `TubeGeometry` kann nur einen festen Radius. Wörtlich
+ *  wie `zipfel()` in studio/jahreszeiten.mjs (ratslotse-social), damit
+ *  Startseite und Sprites dieselbe Mütze tragen. */
+function zipfel(
+  THREE: TH, kurve: THREE_NS.Curve<THREE_NS.Vector3>, radius: (t: number) => number,
+  laengs = 40, rund = 40,
+): THREE_NS.BufferGeometry {
+  const rahmen = kurve.computeFrenetFrames(laengs, false);
+  const punkte: number[] = [];
+  const index: number[] = [];
+  for (let i = 0; i <= laengs; i++) {
+    const t = i / laengs;
+    const mitte = kurve.getPointAt(t);
+    const r = radius(t);
+    const n = rahmen.normals[i];
+    const b = rahmen.binormals[i];
+    for (let j = 0; j <= rund; j++) {
+      const a = (j / rund) * Math.PI * 2;
+      const c = Math.cos(a), si = Math.sin(a);
+      punkte.push(
+        mitte.x + r * (c * n.x + si * b.x),
+        mitte.y + r * (c * n.y + si * b.y),
+        mitte.z + r * (c * n.z + si * b.z),
+      );
+    }
+  }
+  for (let i = 0; i < laengs; i++) {
+    for (let j = 0; j < rund; j++) {
+      const a = i * (rund + 1) + j;
+      const b = a + rund + 1;
+      index.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(punkte, 3));
+  geo.setIndex(index);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/* Weihnachtsmütze statt Kapitänsmütze, wie in der Zeichnung (`SantaHat`).
+   Die Teile hängen an der Mütze und pendeln mit ihr nach; die
+   Kapitänsmütze wird nur AUSGEBLENDET. Mützen-Kinder rechnen in absoluten
+   Lotti-Koordinaten (s. die Blume). Maße aus der Kapitänsmütze: Bund bei
+   y 0,1855 mit Radius 0,077, Krone bis 0,232 — die Fellkrempe liegt auf dem
+   Bund, der Zipfel kippt zur Kamera-Seite (+x) nach hinten weg. */
+function weihnachtsmuetze(THREE: TH, muetze: THREE_NS.Object3D): void {
+  for (const kind of muetze.children) {
+    if (kind.name.startsWith("muetzen-")) kind.visible = false;
+  }
+  const rot = stoff(THREE, FARBE.santa, 0.78);
+  /* Beidseitig: In der engen Biegung kann die Innenseite zu sehen sein. */
+  rot.side = THREE.DoubleSide;
+  const fell = stoff(THREE, "#FFFFFF", 1.0);
+
+  const kurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.000, 0.1860, -0.002),
+    new THREE.Vector3(0.003, 0.2220, -0.005),
+    new THREE.Vector3(0.016, 0.2520, -0.012),
+    new THREE.Vector3(0.046, 0.2690, -0.020),
+    new THREE.Vector3(0.076, 0.2640, -0.026),
+    new THREE.Vector3(0.096, 0.2470, -0.028),
+    new THREE.Vector3(0.104, 0.2310, -0.026),
+  ], false, "centripetal");
+  /* Unten so weit wie der Bund, erst oberhalb des Scheitels schmaler —
+     sonst schaut zwischen Krempe und Zipfel der weiße Kopf heraus. */
+  const koerper = zipfel(THREE, kurve,
+    (t) => 0.0040 + 0.0740 * Math.pow(Math.cos(t * Math.PI / 2), 2.2));
+  koerper.scale(1, 1, 1.04);
+  part(THREE, muetze, "weihnachtsmuetze", koerper, rot);
+
+  const krempe = new THREE.TorusGeometry(0.0778, 0.0118, 18, 72);
+  krempe.rotateX(Math.PI / 2);
+  krempe.scale(1, 1.05, 1.04);
+  krempe.translate(0, 0.1860, 0);
+  part(THREE, muetze, "weihnachtsmuetze-krempe", krempe, fell);
+
+  const spitze = kurve.getPointAt(1);
+  const bommel = new THREE.SphereGeometry(0.0128, 24, 18);
+  bommel.translate(spitze.x + 0.002, spitze.y - 0.004, spitze.z * 1.04);
+  part(THREE, muetze, "weihnachtsmuetze-bommel", bommel, fell);
 }
 
 /** Winter-Küken: ein Mini-Schal, sonst nichts — wie in der Zeichnung. */

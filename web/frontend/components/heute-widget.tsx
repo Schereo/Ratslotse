@@ -3,6 +3,7 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui";
+import { Eiszapfen } from "@/components/weihnachten";
 import { cn } from "@/lib/utils";
 
 export type WidgetSize = "normal" | "wide";
@@ -51,7 +52,7 @@ export function HeuteWidget({ id, title, icon: Icon, size = "normal", meta, chil
   }, []);
 
   return <section {...props} aria-labelledby={`${id}-title`} data-heute-widget={id} data-widget-size={size} data-widget-detail={detail}
-    className={cn("min-w-0", size === "wide" && "@3xl/widgets:col-span-2", className)}>
+    className={cn("relative min-w-0", size === "wide" && "@3xl/widgets:col-span-2", className)}>
     <Card className="overflow-hidden">
       <DetailContext.Provider value={detail}>
         <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border/60 px-4 py-3">
@@ -67,5 +68,11 @@ export function HeuteWidget({ id, title, icon: Icon, size = "normal", meta, chil
         {footer && <footer className="border-t border-border/60 px-4 py-2">{footer}</footer>}
       </DetailContext.Provider>
     </Card>
+    {/* Dezember: Eiszapfen an der Unterkante, innen eingerückt — an den
+        runden Ecken hingen sie in der Luft. 16 px darunter liegt schon die
+        nächste Kachel: Die Zapfen hängen VOR ihr (z-10) und ragen höchstens
+        5 px in ihr oberes Polster, wo kein Text steht. Kürzer passten sie in
+        die Lücke, sahen aber aus wie Wimpern. */}
+    <Eiszapfen className="inset-x-4 z-10" laengste={16} />
   </section>;
 }

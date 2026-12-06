@@ -1,0 +1,123 @@
+/* ── Weihnachtszeit (`components/weihnachten.tsx`, 1.–26. Dezember) ────────
+   Eigene Datei statt app/globals.css: Die globale Datei wird auch in die
+   App-Notizen gebündelt (embed/notiz), und Schnee hat dort nichts zu suchen.
+
+   Die Farben der Eiszapfen (Form: lib/eiszapfen.ts). Vier Töne quer über
+   jeden Zapfen machen ihn rund: Rand, Glanzlicht, Kern, Schattenseite. Hell
+   brauchen sie eine Kontur, sonst verschwinden sie auf dem fast weißen
+   Seitengrund; dunkel ist die Schneekante gedämpft, reines Weiß stach
+   heraus. */
+:root {
+  --eis-rand: 205 62% 78%;
+  --eis-licht: 0 0% 100%;
+  --eis-mitte: 202 90% 94%;
+  --eis-schatten: 208 58% 60%;
+  --eis-linie: 207 48% 50%;
+  --eis-schnee: 0 0% 100%;
+  --eis-schnee-schatten: 205 55% 90%;
+}
+.dark {
+  --eis-rand: 206 40% 62%;
+  --eis-licht: 205 90% 95%;
+  --eis-mitte: 205 60% 82%;
+  --eis-schatten: 209 42% 46%;
+  --eis-linie: 207 40% 38%;
+  --eis-schnee: 205 35% 86%;
+  --eis-schnee-schatten: 207 30% 66%;
+}
+.eis-rand { stop-color: hsl(var(--eis-rand)); }
+.eis-licht { stop-color: hsl(var(--eis-licht)); }
+.eis-mitte { stop-color: hsl(var(--eis-mitte)); }
+.eis-schatten { stop-color: hsl(var(--eis-schatten)); }
+.eis-schnee { stop-color: hsl(var(--eis-schnee)); }
+.eis-schnee-schatten { stop-color: hsl(var(--eis-schnee-schatten)); }
+.eis-kontur { stroke: hsl(var(--eis-linie) / 0.6); }
+.dark .eis-kontur { stroke: hsl(var(--eis-linie) / 0.5); }
+.eis-kontur-leise { stroke: hsl(var(--eis-linie) / 0.3); }
+
+/* Farbe der Schneeflocken: hell ein kühles Blau (Weiß wäre auf dem hellen
+   Seitengrund unsichtbar, s. FARBE.schnee in lib/lotti/jahreszeit.ts),
+   dunkel Weiß. */
+:root { --schnee: 207 55% 68%; }
+.dark { --schnee: 0 0% 100%; }
+
+/* Je Flocke zwei Animationen, beide nur `transform`: Die äußere fällt, die
+   innere pendelt. Dauer und Verzug setzt die Komponente je Flocke. */
+.schnee-flocke {
+  position: absolute;
+  top: -12px;
+  animation-name: schnee-fallen;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.schnee-flocke > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: hsl(var(--schnee));
+  animation-name: schnee-pendeln;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+@keyframes schnee-fallen {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(100vh + 24px)); }
+}
+@keyframes schnee-pendeln {
+  from { transform: translateX(calc(var(--schnee-weite) * -1)); }
+  to { transform: translateX(var(--schnee-weite)); }
+}
+/* Die Komponente hängt bei reduzierter Bewegung gar nicht erst ein; das hier
+   fängt den Wechsel der Einstellung, bevor sie es merkt. */
+@media (prefers-reduced-motion: reduce) {
+  .schnee { display: none; }
+}
+
+/* ── Kugeln an der Navigation (components/festtagsschmuck.tsx) ──────────────
+   Zwei Kugeln hängen in der gleitenden Markierung, rechts an ihrer Oberkante,
+   und fahren mit ihr. Sie hängen still und schwingen nur nach, wenn die
+   Markierung fährt: Der Marker wechselt dann `data-schwung` zwischen a und b,
+   und der neue Animationsname startet die Bewegung neu. Gedämpft — sie kommt
+   nach gut einer Sekunde zur Ruhe. Nur `transform`, um den Faden oben. */
+.festkugeln {
+  position: absolute;
+  top: 0;
+  right: 0.75rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+}
+.festkugel {
+  display: block;
+  overflow: visible;
+  transform-origin: 50% 0;
+}
+.festkugel-faden { stroke: hsl(208 18% 62%); }
+.dark .festkugel-faden { stroke: hsl(208 15% 50%); }
+.gleit-marker[data-schwung="a"] .festkugel { animation: festkugel-schwung-a 1.4s ease-out both; }
+.gleit-marker[data-schwung="b"] .festkugel { animation: festkugel-schwung-b 1.4s ease-out both; }
+@keyframes festkugel-schwung-a {
+  0% { transform: rotate(0); }
+  18% { transform: rotate(14deg); }
+  40% { transform: rotate(-8deg); }
+  62% { transform: rotate(4deg); }
+  82% { transform: rotate(-1.5deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes festkugel-schwung-b {
+  0% { transform: rotate(0); }
+  18% { transform: rotate(14deg); }
+  40% { transform: rotate(-8deg); }
+  62% { transform: rotate(4deg); }
+  82% { transform: rotate(-1.5deg); }
+  100% { transform: rotate(0); }
+}
+/* Steht am aktiven Punkt eine Zahl (Meine Themen, Admin), hingen die Kugeln
+   genau darüber — dann bleiben sie weg; die Rubrik-Linie hängt ohnehin direkt
+   darüber. */
+.gleit-gruppe:has([data-aktiv="true"] [data-abzeichen]) .festkugeln { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .gleit-marker[data-schwung] .festkugel { animation: none; }
+}

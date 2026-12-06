@@ -32,6 +32,7 @@ import { useOnboarding, type StepId } from "@/components/onboarding";
 import { useCountUp } from "@/lib/use-countup";
 import { STAFFEL, staffelStil } from "@/components/staffel";
 import { cn } from "@/lib/utils";
+import { ChanukkaZeile } from "@/components/festtagsschmuck";
 
 const FRAGEN_HREF = fragenHref();
 
@@ -108,7 +109,7 @@ export default function DashboardPage() {
               Moin{user?.display_name ? `, ${user.display_name}` : ""}!
             </h1>
             {/* min-h hält die Zeile, bis das Datum clientseitig da ist. */}
-            <p className="min-h-5 text-sm text-muted-foreground">{today}</p>
+            <p className="min-h-5 text-sm text-muted-foreground">{today}{today && <ChanukkaZeile />}</p>
           </div>
         </div>
         <Button variant="signal" asChild className="w-full shrink-0 sm:w-auto" data-tour="frag-den-rat">
