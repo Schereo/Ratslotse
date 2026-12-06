@@ -1764,9 +1764,18 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
           Ab lg wird sie zur GESPRÄCHS-BÜHNE (Design 4a): ein getöntes Panel,
           in der Höhe an den Viewport gebunden — der Verlauf scrollt IM Panel,
           der Composer klebt an der Panel-Unterkante statt „irgendwo am
-          Seitenende" zu hängen (Tims Whitespace-Befund). */}
+          Seitenende" zu hängen (Tims Whitespace-Befund).
+          Die Fläche ist DECKEND: Die Tönung ist in den Seitengrund gemischt
+          (`color-mix`), nicht als 4 % Deckkraft darübergelegt. Durch die fast
+          durchsichtige Fassung fiel im Dezember der Schnee mitten durch die
+          Antwort (Tims Befund 06.12.2026) — er liegt hinter dem Inhalt, aber
+          nur eine deckende Fläche verdeckt ihn. Unterhalb von `desk` steht
+          der Verlauf ohne Panel auf dem Seitengrund; dort bekommt die Spalte
+          dessen Farbe, sobald es etwas zu lesen gibt (nicht im Druck — das
+          Papier bleibt weiß). */}
       <div className={cn("flex flex-col",
-        "desk:relative desk:h-full desk:min-h-0 desk:overflow-hidden desk:rounded-2xl desk:border desk:border-border desk:bg-primary/[0.04] dark:desk:bg-primary/[0.07]",
+        turns.length > 0 && "bg-background print:!bg-transparent",
+        "desk:relative desk:h-full desk:min-h-0 desk:overflow-hidden desk:rounded-2xl desk:border desk:border-border desk:bg-[color-mix(in_srgb,hsl(var(--primary))_4%,hsl(var(--background)))] dark:desk:bg-[color-mix(in_srgb,hsl(var(--primary))_7%,hsl(var(--background)))]",
       )}>
         {/* Desktop (5a): „Gespräche"/„Neues Gespräch" im Bühnen-Kopf. Mobil
             ersetzt die EINE Gesprächs-Zeile (9a①) die zwei Streu-Icons. */}
