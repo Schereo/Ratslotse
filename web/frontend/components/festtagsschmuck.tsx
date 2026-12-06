@@ -130,11 +130,17 @@ export function ChanukkaZeichen({ tag, className }: { tag: number; className?: s
 export function ChanukkaZeile() {
   const tag = useChanukkaTag();
   if (tag === null) return null;
+  // Zusammen bleiben nur Leuchter und Wort; davor und nach dem Komma darf
+  // die Zeile umbrechen. Als Ganzes ungebrochen schob sie „Heute“ auf 320 px
+  // um 3 px zu breit (14-layout).
   return (
-    <span className="whitespace-nowrap">
+    <>
       <span aria-hidden> · </span>
-      <ChanukkaZeichen tag={tag} className="mb-0.5 mr-1 inline-block h-3.5 w-5 align-middle" />
-      Chanukka, {tag}. Tag
-    </span>
+      <span className="whitespace-nowrap">
+        <ChanukkaZeichen tag={tag} className="mb-0.5 mr-1 inline-block h-3.5 w-5 align-middle" />
+        Chanukka,
+      </span>{" "}
+      {tag}. Tag
+    </>
   );
 }
