@@ -252,7 +252,8 @@ def pruefen(store: Any, seit: str, jetzt: datetime | None = None) -> dict:
             f"(Beschluss {go['decision_id']}) — „Frag den Rat“ antwortet noch aus der Fassung "
             f"vom {rules_of_procedure.load().version_date} und sagt das dazu. Nachziehen: "
             "<code>python scripts/fetch_rules_of_procedure.py --check</code>, dann mit "
-            "<code>--pdf … --adopted … --template … --term-end …</code> neu schreiben.")
+            "<code>--url … --adopted … --template … --term-end …</code> neu schreiben "
+            "(den Link nennt <code>--check</code>).")
 
     if GREMIEN_TABELLE.exists():
         try:
