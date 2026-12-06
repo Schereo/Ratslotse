@@ -366,7 +366,16 @@ def _zuordnen(zeile: list[Wort], mitten: list[float],
 
 
 def seiten_woerter(pdf_bytes: bytes) -> list[list[tuple]]:
-    """Je Seite die rohen Wortrahmen ``(x0, y0, x1, y1, text)``."""
+    """Je Seite die rohen Wortrahmen ``(x0, y0, x1, y1, text)``.
+
+    Was kein PDF ist, wird als :class:`VollzugFehler` gemeldet statt als
+    Absturz: Unter dem Label „Finanz- und Leistungsbericht“ liegen im Bestand
+    auch Excel-Dateien (54117 und 54567, Bericht zum 30.09.2007). ``pymupdf``
+    wirft daran ``FileDataError`` — und weil der Lauf die Anlagen der Reihe
+    nach liest, kam er am 06.12.2026 nie bis zum neuen Bericht.
+    """
+    if b"%PDF-" not in pdf_bytes[:1024]:
+        raise VollzugFehler(f"kein PDF ({_dateiart(pdf_bytes)}) — nicht gelesen.")
     try:
         import pymupdf  # noqa: PLC0415 — bewusst optional, s. Modulkopf
     except ImportError as e:  # pragma: no cover — auf Maschinen mit Paket unerreichbar
@@ -375,9 +384,26 @@ def seiten_woerter(pdf_bytes: bytes) -> list[list[tuple]]:
             "Einmalig installieren: .venv/bin/pip install pymupdf"
         ) from e
 
-    with pymupdf.open(stream=pdf_bytes, filetype="pdf") as doc:
+    try:
+        doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+    except RuntimeError as e:  # FileDataError: beschädigt oder abgeschnitten
+        raise VollzugFehler(f"PDF lässt sich nicht öffnen ({e}).") from e
+    with doc:
         return [[(w[0], w[1], w[2], w[3], w[4]) for w in page.get_text("words")]
                 for page in doc]
+
+
+def _dateiart(daten: bytes) -> str:
+    """Wofür eine Datei sich ausgibt — für die Meldung, nicht für eine Entscheidung."""
+    if not daten:
+        return "leere Datei"
+    if daten.startswith(b"\xd0\xcf\x11\xe0"):
+        return "Office-Datei, vermutlich Excel oder Word"
+    if daten.startswith(b"PK"):
+        return "Office- oder ZIP-Datei"
+    if daten.lstrip()[:1] == b"<":
+        return "HTML-Seite statt der Datei"
+    return "unbekanntes Format"
 
 
 # --------------------------------------------------------------------------
