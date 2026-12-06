@@ -7,6 +7,408 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.2.0] – 2026-12-06
+
+### Hinzugefügt
+- **Admin-Panel: Benchmarks je KI-Pipeline.** Ein neuer Bereich zeigt für jede
+  KI-Pipeline – von „Frag den Rat“ bis zur Zahl der Woche –, wie gut sie zuletzt
+  gemessen wurde, mit welchem Modell je Stufe, gegen welche Fälle und auf
+  welchem Datenstand, und ob die Messung seit einem Modellwechsel oder
+  geänderten Fällen überholt ist. Alle bisherigen Messungen, auch die Gold-Läufe
+  aus dem Messbuch, stehen dort als Läufe in einem gemeinsamen Format; Stufen
+  ohne Messung sind markiert. (#2006)
+- **Das Archiv reicht jetzt bis 2006 zurück.** Rund 1.360 Sitzungen von Rat und
+  Ausschüssen aus den Jahren 2006 bis 2017 sind dazugekommen, mit fast 12.900
+  Beschlüssen, Vorlagen, Wortbeiträgen und denselben Auswertungen wie bei
+  neueren Beschlüssen – auch in Frag den Rat. 2006 ist lückenhaft, weil das
+  Ratsinformationssystem nur für einen Teil der Sitzungen ein Protokoll führt.
+  (#2061)
+- **Sitzungen ohne Protokoll haben jetzt ihre Beschlüsse.** Wo das
+  Ratsinformationssystem kein Protokoll führt, entstehen die Beschlüsse aus den
+  Ergebnissen, die es in der Tagesordnung nennt – mit Ergebnis und, wo
+  angegeben, Stimmen, aber ohne Wortlaut. Das betrifft vor allem 2006, wo nur 28
+  von 70 Sitzungen ein Protokoll haben. (#2067)
+- **Frag den Rat und Lotti kennen das Handbuch Beteiligungen der Stadt.** Wer
+  bei einer städtischen Gesellschaft bestimmt, was ein Aufsichtsrat tut, wer ihn
+  besetzt, was die Mitglieder dafür bekommen, wer die Jahresabschlüsse prüft und
+  wann welcher Bericht vorliegen soll: Die Antworten stützen sich jetzt auf die
+  Regeln, die der Rat 2023 für die städtischen Unternehmen beschlossen hat, mit
+  Seitenangabe. Die Steckbriefe der Gesellschaften zählen Aufsichtsrat und
+  Gesellschafterversammlung getrennt und sagen dazu, aus welcher Ratsperiode die
+  genannte Besetzung stammt. (#1978)
+- **„Im laufenden Jahr“ im Steckbrief der Beteiligungen.** Unter den Zahlen
+  einer Gesellschaft stehen jetzt Plan und Hochrechnung aus den
+  Quartalsberichten, je Stichtag eine Zeile: der Plan mit seiner Art (Plan oder
+  geänderter Plan), die Hochrechnung der Geschäftsführung und der Satz, mit dem
+  der Bericht selbst sagt, ob der Wirtschaftsplan eingehalten wird. Das Ist
+  steht daneben, sobald ein Jahresabschluss das Jahr nennt. Die Werte werden
+  nicht verrechnet und nicht bewertet. (#1985)
+- **Zwei Haushaltsjahre lassen sich Bereich für Bereich vergleichen.** Wer auf
+  der Haushaltsübersicht erst ein Jahr und dann ein anderes anklickt, sieht das
+  erste als schmalen Balken direkt unter den Balken der Einnahmen und Ausgaben –
+  in derselben Reihenfolge und denselben Farben, sodass jeder Bereich unter
+  seinem Gegenstück liegt. Fährt man über einen Bereich, zeigt die Box beide
+  Jahre und die Veränderung bei Ausgaben, Erträgen und Ergebnis; hat ein Bereich
+  den Namen gewechselt, steht der alte dabei. Ein Klick auf das gestrichelte
+  Jahr tauscht die beiden, ein Klick auf das Kreuz beendet den Vergleich.
+  (#2071)
+- **Quartalsberichte der städtischen Beteiligungen als Datenschicht.** Die
+  Berichte der Geschäftsführungen an den Ausschuss für Finanzen und
+  Beteiligungen (Klinikum, Verkehr und Wasser, Bäder, Weser-Ems-Halle und
+  weitere, dazu die Eigenbetriebe) sind seit dem 4. Quartal 2018 eingelesen: je
+  Unternehmen und Stichtag der Plan mit seiner Art (ursprünglich oder geändert)
+  und die Hochrechnung, jede mit Fundstelle und Probe. Hochrechnungen eines
+  Jahres stehen nebeneinander, das Ist kommt allein aus dem Abschluss. Die
+  KI-Frage beantwortet „Hochrechnung Klinikum 2025“ jetzt aus diesen Berichten
+  statt aus dem Haushaltsvollzug der Kernverwaltung. (#1983)
+- **Wie die Stadt ihre Gesellschaften steuert.** Unter „Wer dahintersteckt“
+  steht jetzt, wer bei einer städtischen Gesellschaft bestimmt, was ein
+  Aufsichtsrat tut, wer die Stadt in den Gremien vertritt und was davon
+  öffentlich ist, jeweils mit der Seite im Handbuch Beteiligungen der Stadt.
+  Jeder Steckbrief sagt, ob die Regeln der Stadt für die Gesellschaft gelten
+  oder nur sinngemäß, und aus welcher Ratsperiode die genannte Besetzung der
+  Gremien stammt. Neun neue Fachwörter von Aufsichtsrat bis Hochrechnung sind im
+  Glossar erklärt. (#1981)
+- **Der Haushaltsentwurf steht in der Übersicht, sobald die Verwaltung ihn
+  einbringt.** Bisher endete die Haushaltsseite beim letzten beschlossenen Plan
+  – für 2027 also bei 2026, obwohl der Entwurf längst vorlag. Jetzt ist das
+  Entwurfsjahr im Umschalter wählbar und als „noch nicht beschlossen“
+  gekennzeichnet. Darunter steht, was sich gegenüber dem Vorjahr ändert: wie
+  stark das Minus wächst und woran es liegt, welche Bereiche mehr oder weniger
+  ausgeben, welche einzelnen Posten sich am stärksten bewegen und womit die
+  Verwaltung in den Folgejahren rechnet. Dazu die nächsten Beratungstermine
+  sowie Investitionen, Stellen und Gebühren des Entwurfs. Sobald der
+  beschlossene Plan vorliegt, tritt er an die Stelle des Entwurfs. (#2011)
+- **„Frag den Rat“ kennt den Haushaltsentwurf 2027 und die Haushaltssicherung.**
+  Auf Fragen wie „Wie hoch ist das Defizit im Haushalt 2027?“, „Reicht die
+  Rücklage der Stadt noch?“ oder „Muss Oldenburg in die Haushaltssicherung?“
+  antwortet die KI-Frage jetzt mit den Zahlen aus dem Entwurf der Verwaltung,
+  dem Vorbericht und dem Haushaltssicherungskonzept – immer mit dem Hinweis,
+  dass der Rat noch nicht beschlossen hat. Auch die einzelnen Sparvorschläge des
+  Konzepts sind auffindbar: Wer fragt, ob die Grundsteuer steigt oder die
+  Parkgebühren teurer werden, bekommt die passende Maßnahme mit ihrem Betrag je
+  Jahr. Nebenbei sind Geldfragen schneller geworden: Die Suche nach dem
+  passenden Haushaltskonto brauchte zuletzt mehrere Sekunden je Frage und ist
+  jetzt praktisch sofort fertig. (#2017)
+- **Die Haushaltsseite erklärt die Haushaltssicherung.** Mit dem Entwurf 2027
+  reicht die Rücklage der Stadt erstmals nicht mehr, um das geplante Minus zu
+  decken. Eine neue Karte auf der Übersicht zeigt die Rechnung dazu Schritt für
+  Schritt – von der Rücklage über das erwartete Minus 2026 und das Minus des
+  Entwurfs bis zu dem Betrag, der ungedeckt bleibt –, zitiert die Feststellung
+  der Verwaltung im Wortlaut und nennt, was das Haushaltssicherungskonzept bis
+  2030 bringen soll und welche Maßnahmen dabei am meisten ausmachen. Beide
+  Dokumente sind verlinkt. (#2020)
+- **Der Haushalt ist in der App erreichbar.** Unter „Mehr“ (auf dem iPad in der
+  Seitenleiste) führt „Haushalt“ zu den Einnahmen, Ausgaben und Schulden der
+  Stadt im Browser – ohne Anmeldung. (#2060)
+- **Der Mehrheitsrechner in der App.** Ratsmitglieder finden unter „Mehr“ (auf
+  dem iPad in der Seitenleiste) die Gruppe „Ratsarbeit“ mit Haushalt und
+  Mehrheitsrechner: Gremium wählen, Fraktionen auf „dabei“ oder „ohne“ setzen,
+  Sitzbogen, mögliche Mehrheiten und alle Gremien auf einen Blick – dieselben
+  Zahlen wie im Web, teilbar als Link. (#2062)
+- **„Meine Notizen“ in der App.** Unter „Mehr“ stehen jetzt alle eigenen und
+  gemeinsamen Notizen auf einen Blick – mit Punkt oder Beschluss, Gremium, Datum
+  und den ersten Zeilen; ein Tipp führt hin. Dazu, wie sie geschützt sind, und
+  der Export als Datei. Die Notizen öffnen sich mit Face ID und schließen sich
+  nach fünf Minuten im Hintergrund von selbst; den Knopf „Sperren“ gibt es nicht
+  mehr. Passkeys und Notfall-Code stehen unter Konto → „Zugang zu Notizen“, die
+  Passphrase nur noch auf Geräten ohne Passkeys. (#2075)
+- **Zugang zu Notizen in der App.** Unter Konto → Sicherheit → „Zugang zu
+  Notizen“ lassen sich Face ID für weitere Geräte einrichten und wieder
+  entfernen, ein Notfall-Code anlegen und sichern und – wenn nichts mehr öffnet
+  – neu anfangen. Wie im Web bleibt dabei alles auf dem Gerät verschlüsselt.
+  (#2063)
+- **Abgesetzte, vertagte und zurückgezogene Punkte stehen schon während der
+  Ratssitzung an der Tagesordnung.** Die Live-Verfolgung hört mit, wenn die
+  Sitzungsleitung die Tagesordnung feststellt oder einen Punkt später absetzt,
+  und markiert ihn als vorläufiges Ergebnis „Abgesetzt“, „Vertagt“ oder
+  „Zurückgezogen“, mit dem Wortlaut der Ansage. Bisher stand das erst Wochen
+  später im Protokoll. (#2026)
+- **„Seit deinem letzten Besuch“ lässt sich abhaken – im Web und in der App.**
+  Ein umkreistes Häkchen neben jedem Eintrag, jedem Gremium und jeder Rubrik
+  nimmt ihn aus dem Rückblick, „Alles gesehen“ unter der Liste leert ihn ganz.
+  Ändert sich eine Tagesordnung danach noch einmal, erscheint sie wieder;
+  „Wieder einblenden“ holt Weggeklicktes zurück. (#2031)
+- **Schüler*innen und Klassen auf der Themen-Seite einer Schule.** Auf den
+  Themen-Seiten der Oldenburger Schulen — etwa der IGS Flötenteich, der
+  Grundschule Wechloy oder des Herbartgymnasiums — steht jetzt, wie viele
+  Schüler*innen und Klassen die Schule im aktuellen Schuljahr hat, bei
+  Ganztagsgrundschulen auch die Kinder im Ganztag, jeweils mit Link auf die
+  Tabelle des Statistischen Jahrbuchs. (#2019)
+- **Schülerzahlen je Schule aus der amtlichen Schulstatistik.** „Frag den Rat“,
+  Lotti und der MCP-Server beantworten jetzt Zählfragen wie „Wie viele
+  Schüler\*innen hat die Grundschule Nadorst?“ oder „Wie viele Klassen hat das
+  Herbartgymnasium?“ — mit Schuljahr, Klassenzahl, Standort und Beleg aus dem
+  Statistischen Jahrbuch der Stadt (57 Schulen in sieben Schulformen, dazu die
+  Grundschulen im Ganztag). Für die Grundschulen zusammen gibt es zehn
+  Schuljahre, je Schule wächst die Reihe mit jeder neuen Ausgabe des Jahrbuchs.
+  Jede Tabelle wird vor dem Speichern nachgerechnet; was nicht aufgeht, bleibt
+  draußen. Fragen, die nur von einer Schule handeln („Was wurde zur Sanierung
+  der Grundschule X beschlossen?“), bekommen den Baustein nicht. (#2016)
+- **Spielplätze auf der Seite der Spielleitplanung.** Die 166 Spielplätze aus
+  dem Anhang der Stadt stehen als Liste unter dem Plan: mit Größe, Typ und
+  Punktzahl der Stadt, durchsuchbar und nach Bezirk und Typ filterbar. Die
+  Merkmale (Geräte, Erlebniseigenschaften, Altersgruppe, Inklusion) klappen in
+  der Zeile auf, jede mit Seite und Link zur Quelle. (#2015)
+- **Spielplatz-Bewertungen der Stadt in „Frag den Rat“, bei Lotti und im
+  MCP-Server.** Aus dem Anhang zur Spielleitplanung 2026 stehen jetzt 166
+  Spielplätze mit Größe, Geräten, Erlebniseigenschaften, Altersgruppe,
+  Inklusion, Punktzahl und Typ bereit, jede Zeile gegen mehrere Proben geprüft
+  und mit Quelle und Seite. „Wie groß ist der Spielplatz Kampstraße?“ oder
+  „Welcher Spielplatz in Kreyenbrück hat Inklusionspunkte?“ bekommt eine belegte
+  Antwort; die Punktzahlen sind die der Stadt, nicht von uns bewertet. Die
+  Quelle ist der Entwurf des Anhangs. (#2012)
+- **Ratslotse ist für Suchmaschinen und KI-Suchen auffindbar.** Beschluss-,
+  Sitzungs- und Themenseiten dürfen jetzt von Suchmaschinen und den Agenten
+  hinter KI-Suchen (etwa ChatGPT-Suche oder Perplexity) gelesen werden und
+  stehen in einer Sitemap mit einer Datei je Jahr; Crawler, die Trainingsdaten
+  sammeln, bleiben ausgesperrt, Personenseiten und alles hinter der Anmeldung
+  ebenso. Jede Detailseite nennt ihre kanonische Adresse und trägt im
+  Seitentitel Gremium, Stadt und Datum, die Beschluss-Seite verlinkt ihre
+  Sitzung, und `/llms.txt` beschreibt in wenigen Zeilen, was Ratslotse ist und
+  welche Seiten es gibt. Neue Tagesordnungen und Beschlüsse werden den
+  Suchmaschinen über IndexNow gemeldet. (#2036)
+- **„Frag den Rat“ zeigt, wie die Antwort entsteht.** Während du wartest, steht
+  jeder Schritt da, und darunter, was dabei herauskam: die Suchbegriffe, wie
+  viele Beschlüsse gefunden wurden und welche zuerst, was nachgesucht wurde, wie
+  viele Wortbeiträge, Anlagen oder Pressemitteilungen dazukamen. Sobald die
+  Antwort da ist, klappt die Liste zu einer Zeile über der Antwort zusammen.
+  Dort lässt sie sich wieder öffnen. (#2009)
+- **Die App zeigt den Suchweg von „Frag den Rat“.** Während du auf die Antwort
+  wartest, steht neben Lotti jeder Schritt mit seinem Ergebnis: die
+  Suchbegriffe, wie viele Beschlüsse gefunden wurden, was nachgesucht wurde, wie
+  viele Wortbeiträge oder Pressemitteilungen dazukamen. Über der fertigen
+  Antwort bleibt die Zeile „Suchweg“, die sich wieder aufklappen lässt. (#2018)
+- **Ratslotse ist festlich.** Vom 1. bis 26. Dezember trägt Lotti eine
+  Weihnachtsmütze, im Hintergrund fällt leise Schnee, an der Kopfleiste und den
+  Kacheln auf „Heute“ hängen Eiszapfen, und an der Navigation hängen kleine
+  Kugeln — zwei an der Markierung des aktiven Menüpunkts, die beim Wechsel
+  mitschwingen, und drei an einer feinen Goldlinie neben „Persönlich“. Während
+  Chanukka steht unter der Begrüßung auf „Heute“, der wievielte Tag es ist, mit
+  einem Leuchter, der die Kerzen des Tages zeigt. Unter Konto → Erscheinungsbild
+  (oder mit ⌘K) lässt sich die Festtagsdeko ausschalten; wer in den
+  Systemeinstellungen weniger Bewegung gewählt hat, bekommt ohnehin keinen
+  Schnee. (#2080)
+
+### Geändert
+- **„Frag den Rat“ und Lotti antworten aus der neuen Geschäftsordnung.** Der Rat
+  hat sich am 2. November 2026 für die Wahlperiode bis 2031 eine
+  Geschäftsordnung gegeben, in der Fassung vom 26. Oktober 2026. Neu darin: Eine
+  namentliche Abstimmung braucht die Unterstützung eines Viertels der anwesenden
+  Ratsmitglieder, der Rat kann mit Mehrheit eine geheime Abstimmung beschließen,
+  geladen wird per Brief oder E-Mail, und die Schwellen für Dringlichkeit und
+  Akteneinsicht folgen der neuen Größe des Rates (36 und 14 Ratsmitglieder).
+  Bisher stand unter Verfahrensfragen die Fassung von 2021 mit dem Hinweis, dass
+  sie überholt sein kann. (#2097)
+- **Neues Icon: Lotti in 3D.** Das App-Icon, das Logo oben auf jeder Seite, das
+  Zeichen im Browser-Tab, das Logo in den Mails und die Vorschaubilder beim
+  Teilen zeigen jetzt die 3D-Lotti, die es in der App schon überall gibt, statt
+  der alten flachen Zeichnung. (#1999)
+- **„Frag den Rat“ zeigt bei jedem Aufruf andere Beispielfragen.** Sie kommen
+  aus einer ausgewählten Liste von zwanzig Fragen, zu denen der Rat genug
+  Material hat, vom Stadionneubau über die Cäcilienbrücke bis zur Wärmeplanung.
+  Mit jedem Aufruf rücken die nächsten nach, bis alle einmal dran waren. Die
+  automatisch erzeugten Vorschläge wie „Was hat der Ausschuss für Allgemeine
+  Angelegenheiten am 28.09.2026 beschlossen?“ sind weg. (#1962)
+- **Frag den Rat bevorzugt bei Fragen nach dem Heute neuere Reden.** Seit das
+  Archiv bis 2006 zurückreicht, standen bei Fragen wie „Wer ist neuer
+  Oberbürgermeister?“ oft Reden von vor zehn Jahren vorn. Reden, die älter als
+  acht Jahre sind, zählen jetzt etwas weniger. Passt eine alte Rede deutlich
+  besser, kommt sie weiter durch. Blickt die Frage zurück („Wurde jemals …?“,
+  „früher“, „im Februar 2012“), zählen alte Reden voll. (#2082)
+- **Die Jahre der Haushaltsübersicht lassen sich durchklicken, ohne dass etwas
+  springt.** Die Balken mit Einnahmen und Ausgaben bleiben beim Wechsel des
+  Jahres an ihrem Platz und teilen jetzt einen gemeinsamen Maßstab: Ein Jahr mit
+  588 Millionen Euro Ausgaben ist sichtbar kürzer als eines mit 939 Millionen.
+  Vorher füllte jedes Jahr die volle Breite. (#2066)
+- **Die Haushaltsübersicht nennt jeden Bereich, auch die kleinen.** Unter den
+  Balken der Einnahmen und Ausgaben steht jetzt jeder Bereich, der im Balken
+  keine eigene Beschriftung hat, mit seinem Betrag – vorher hieß es nach vier
+  Einträgen nur „7 weitere“. Fährt man über einen Eintrag oder tippt ihn an,
+  leuchtet er auf und sein Streifen im Balken wird hervorgehoben. Längere
+  Erklärungen, etwa warum der größte Einnahmeblock keine einzelne Einnahmequelle
+  ist, stehen jetzt hinter einem kleinen ⓘ statt dauerhaft als Absatz. (#2081)
+- **Der Haushalt ist öffentlich.** Alle Seiten unter „Haushalt“ lassen sich
+  jetzt ohne Konto lesen, wie Beschlüsse und Sitzungen. Die Rolle
+  „Fachpublikum“, die nur den Haushalt freischaltete, entfällt damit. (#2059)
+- **Für abgeschlossene Jahre zeigt die Haushaltsseite oben, was tatsächlich
+  herauskam.** Liegt der Jahresabschluss vor, stehen in der Überschrift und den
+  drei Summen die tatsächlichen Einnahmen, Ausgaben und das Ergebnis, der Plan
+  klein darunter – etwa für 2025: geplant war ein Minus von 96,2 Millionen Euro,
+  am Jahresende waren es 28,5. Außerdem spricht die Seite vom laufenden Jahr
+  wieder in der Gegenwart, auch wenn der Entwurf für das nächste Jahr schon zur
+  Auswahl steht. (#2023)
+- **Ratslotse sieht, ob Suchmaschinen und KI-Dienste die Ratsseiten finden.**
+  Gezählt wird, von welcher Art Seite ein Besuch kommt (etwa Suchmaschine,
+  KI-Dienst, E-Mail oder direkt) und wie oft Crawler die offenen Ratsseiten
+  abrufen – nur als Kategorie, ohne Adresse und ohne Kennung. Crawler, die
+  Trainingsdaten sammeln, sind jetzt umfassender ausgesperrt, darunter
+  Bytespider und Amazonbot. (#2041)
+- **Lotti sieht in der App aus wie ein Chat.** Deine Fragen stehen als blaue
+  Blasen rechts, Lottis Antworten als Blasen mit ihrem Gesicht links; während
+  sie arbeitet, tippt sie sichtbar. Im leeren Fenster schlägt sie die zwei
+  Startfragen der Seite vor – dieselben wie im Web –, und eine laufende Antwort
+  lässt sich jetzt anhalten. (#2058)
+- **In der iOS-App schwebt Lottis Knopf nicht mehr über „Frag den Rat“.** Dort
+  lag er zwischen Eingabefeld und Tab-Leiste über dem Gespräch. Das Eingabefeld
+  sitzt jetzt direkt über der Leiste. Auf allen anderen Seiten bleibt der Knopf.
+  (#2055)
+- **Die Quellen erscheinen erst mit der Antwort.** Am Schreibtisch stand die
+  Belege-Spalte bisher schon, während das Sprachmodell noch an der Antwort
+  schrieb. Jetzt hält sie bis zum ersten Wort nur ihren Platz frei. (#1956)
+- **Beschlüsse, Sitzungen, Tagesordnungspunkte und Themen kommen fertig vom
+  Server.** Wer eine dieser Seiten ohne Konto öffnet — über einen geteilten
+  Link, eine Suchmaschine oder eine KI-Suche —, bekommt Titel, Ergebnis,
+  Kurzfassung, amtlichen Wortlaut und Tagesordnung gleich mit der Seite statt
+  erst nach dem Laden der App; die Ansicht selbst bleibt dieselbe. Suchmaschinen
+  und KI-Agenten lesen so den Inhalt statt eines Ladebildschirms, dazu
+  strukturierte Angaben zur Sitzung, und ein unbekannter Beschluss antwortet mit
+  einem echten „nicht gefunden“. (#2038)
+- **Die Zahl der Woche sagt in Alltagssprache, was sie bedeutet.** Ein täglicher
+  Lauf wählt aus den Beträgen der letzten sieben Tage die Zahl, die man im
+  Alltag merkt, und schreibt einen Satz dazu — etwa „So viel darf die Stadt für
+  Kunstrasenplatz und Freizeitanlage in Ofenerdiek zusagen.“ statt
+  „Außerplanmäßige Bewilligung einer Verpflichtungsermächtigung …“. Zahl,
+  Einheit und Jahr werden gegen den Beschluss geprüft, Verwaltungswörter fallen
+  durch. (#2004)
+
+### Behoben
+- **Ratslotse ist besser lesbar und bedienbar, auch mit Screenreader oder bei
+  Farbschwäche.** Kleine graue und orange Schrift hat jetzt überall genug
+  Kontrast, Links mitten im Text sind unterstrichen, kleine Knöpfe und
+  Anlagen-Links sind leichter zu treffen. Anmelde- und Wahlseiten haben eine
+  saubere Gliederung für Screenreader, und der Einrichtungs-Assistent verdeckt
+  die App dahinter auch für sie. Die Erklärung zur Barrierefreiheit nennt den
+  neuen Prüfstand. (#1938)
+- **Wer mit der Tastatur unterwegs ist, sieht immer, wo er gerade ist.** Auf
+  Telefon und Tablet verschwand das gerade gewählte Element oft unter der
+  Navigationsleiste unten. Die Vorschlagsliste der Suche blieb offen über den
+  Filtern liegen, und der „Nach oben“-Knopf konnte unsichtbar den Fokus halten.
+  Ein Beschluss ohne Titel erscheint in den Themen nicht mehr als leerer Link.
+  (#1984)
+- **Gremien der städtischen Gesellschaften vollständig.** Lief eine
+  Mitgliederliste im Beteiligungsbericht über einen Seitenwechsel, fehlte alles
+  nach dem Umbruch: Bei der Bäderbetriebsgesellschaft standen für 2024 fünf
+  statt zwölf Mitglieder der Gesellschafterversammlung, beim Bäderbetrieb fünf
+  statt elf im Betriebsausschuss, und die Gesellschafterversammlung der VWG
+  fehlte ganz. (#1979)
+- **Erfundene Beschlüsse entfernt.** An der Sitzung des Kulturausschusses vom
+  18. November 2025 standen 25 Beschlüsse, die es nie gab: Beim automatischen
+  Auslesen des Protokolls waren Punkte eines Schulausschusses dazuerfunden
+  worden, darunter eine „Schulentwicklungsplanung 2025–2035“ und abgelehnte
+  Anträge von Fraktionen. Sie sind gelöscht. Seitdem wird beim Auslesen geprüft,
+  ob ein Beschluss im Protokoll wirklich vorkommt; ein Block ohne Beleg wird
+  nicht mehr gespeichert. (#2013)
+- **Frag den Rat sagt, wenn eine Frage vor 2018 zurückreicht.** Nennt eine Frage
+  ein Jahr, aus dem Ratslotse noch keine Sitzungen hat (etwa „02/2012“), erklärt
+  die Antwort jetzt, ab wann die Unterlagen reichen, und verweist für Älteres
+  auf das Ratsinformationssystem der Stadt – statt nur nichts zu finden oder
+  spätere Beschlüsse zu nennen. (#2033)
+- **Frag den Rat findet alte Beschlüsse auch ohne Jahreszahl.** Auf „Wurde im
+  Rat jemals über das Gutscheinsystem für Flüchtlinge gesprochen?“ kommt jetzt
+  die Resolution vom Februar 2012. Ein seltenes Wort der Frage zählt auch dann,
+  wenn es im Titel nur Teil eines längeren Wortes ist, etwa „Gutscheinsystem“ in
+  „Abschaffung des Gutscheinsystems“. (#2079)
+- **Frag den Rat findet Beschlüsse aus einem genannten Monat oder Jahr.** Nennt
+  eine Frage einen Zeitraum, etwa „im Februar 2012“, kommen die passendsten
+  Beschlüsse aus genau diesem Zeitraum in die Auswahl. Bisher gingen ältere
+  Beschlüsse unter den vielen späteren zum selben Thema verloren, und die
+  Antwort behauptete dann, für den Monat sei nichts beschlossen worden. (#2077)
+- **Gescannte Protokolle werden gelesen, Protokoll-Anlagen nicht mehr mit dem
+  Protokoll verwechselt.** Protokolle ohne Textebene – vor allem des Ausschusses
+  für Allgemeine Angelegenheiten bis 2018 – liefen bisher leer durch und
+  brachten keinen einzigen Beschluss; sie gehen jetzt durch die Texterkennung.
+  Und Dateien wie „Anlage 1 zur Niederschrift“ gelten nicht mehr als Protokoll
+  der Sitzung. (#2065)
+- **Die Regeln des Handbuchs Beteiligungen kommen auch über den MCP-Server und
+  Lottis Nachschlagen an.** Bisher füllte bei Fragen zu Gesellschaften der
+  Steckbrief den Platz, und die Regel fiel weg. Jetzt kommt die Regel zuerst,
+  und daneben bleibt Platz für den Steckbrief. (#1989)
+- **Der Stellenplan 2027 kommt vollständig herein, und der Hinweis zu den
+  Haushaltsdaten sagt, was wirklich los ist.** Teil B des Stellenplans 2027
+  fehlte, weil die Stadt ihre Summenzeile dort „Insgesamt“ statt „Summe“ nennt –
+  138 Zeilen und 1.789,5 Tarifstellen blieben draußen. Der beschlossene
+  Haushaltsplan gilt nicht mehr schon im Herbst davor als überfällig (der Rat
+  beschließt ihn zwischen Dezember und Februar). Steht der Erfolgsplan einer
+  Gesellschaft nur als Bild in der Anlage, ist das kein Widerspruch mehr zum
+  Beschluss; der Wirtschaftsplan 2027 der Stadiongesellschaft wird damit
+  übernommen. Die Mail an die Betreiber nennt jetzt auch ein gescheitertes
+  Einlese-Skript samt Grund, kennzeichnet, was neu ist, und kommt nur noch, wenn
+  etwas dazugekommen ist. (#2010)
+- **Kurzfassungen langer Beschlüsse lassen den angehängten Auftrag nicht mehr
+  weg.** Die einzeilige Zusammenfassung entstand bisher nur aus dem Anfang des
+  Beschlusstexts. Was ein Änderungsantrag hinten angefügt hatte, fehlte darin,
+  und „Frag den Rat“ las den Satz als den ganzen Beschluss. So hieß es etwa, die
+  städtische Wohnungsgesellschaft sei nur geprüft worden, obwohl der Rat 2024
+  ihren Aufbau im Eigenbetrieb Gebäudewirtschaft und Hochbau beauftragt hat. Die
+  betroffenen Zusammenfassungen sind neu geschrieben. (#2003)
+- **Wörter wie „Wirtschaftsplan“ sind in Anlagen wieder lesbar.** Manche PDFs
+  der Stadt, darunter die Quartalsberichte der Beteiligungen, setzen
+  Buchstabenpaare wie „ti“, „ft“ oder „tt“ als Sonderzeichen. Im gelesenen Text
+  standen dann „städƟschen“, „WirtschaŌsplan“ oder „durchschni0liche“, die Suche
+  fand diese Wörter dort nicht, und Zitate zeigten die Sonderzeichen. Sie werden
+  jetzt beim Einlesen aufgelöst. (#1982)
+- **Frag den Rat beantwortet Überblicksfragen zu einem Ort mit dem, was dort
+  gerade läuft.** Bei „Was plant die Stadt für die Innenstadt?“ standen bisher
+  vor allem ältere Beschlüsse vorn, deren Titel den Ortsnamen tragen, etwa ein
+  Programm von 2021. Die Sanierungsgebiete von 2025 und 2026 fehlten. Jetzt
+  werden die Beschlüsse eines Orts zu Vorhaben zusammengefasst und nach
+  Bedeutung und Aktualität ausgewählt. Auch Fragen zu einer Sache an einem Ort
+  finden die passenden Beschlüsse dort zuverlässiger. (#1963)
+- **Aus unlesbaren Protokoll-Scans entstehen keine erfundenen Beschlüsse mehr.**
+  Bei drei gescannten Protokollen ohne lesbaren Text standen Beschlüsse und
+  Anwesende, die es nie gab. Ein Protokoll ohne Text wird jetzt nicht mehr
+  ausgewertet. Hängt im Ratsinformationssystem das Protokoll einer anderen
+  Sitzung an einer Sitzung, wird es abgewiesen, statt Beschlüsse und
+  Wortbeiträge doppelt unter dem falschen Datum zu zeigen. Derselbe
+  Tagesordnungspunkt steht in einer Sitzung nur noch einmal da. Die früheren
+  Freien Wähler („FW Bürger Für Oldenburg“) zählen nicht mehr zur heutigen
+  Gruppe „Für Oldenburg“. (#2093)
+- **Die Gründliche Recherche liefert wieder ihren Bericht statt einer englischen
+  Absage.** Seit dem Morgen des 30. November ersetzte der Inhaltsfilter des
+  KI-Anbieters rund die Hälfte der Berichte durch „I'm sorry, but I cannot
+  assist with that request.“ Ausgelöst hat ihn ein Schutzsatz in unserer eigenen
+  Anweisung, der Beispiele für Manipulationsversuche zitierte. Der Satz kommt
+  jetzt ohne Beispiele aus. Sollte der Filter trotzdem einmal greifen, startet
+  der Bericht neu, statt die Absage zu zeigen. (#2024)
+- **Links auf einen Tagesordnungspunkt führen wieder zum Punkt.** Wer in „Mein
+  Viertel“ oder in der Merkliste einen Punkt einer anstehenden Sitzung öffnete,
+  landete am Kopf der Tagesordnung und musste den Punkt selbst suchen. Jetzt
+  rollt die Seite zur Zeile und hebt sie kurz hervor. Ein Link auf eine ganze
+  Sitzung führt wieder an deren Kopf, und der Rahmen um die Karte verschwindet
+  danach, statt stehen zu bleiben. (#2095)
+- **Fragen zu städtischen Gesellschaften treffen die richtige Gesellschaft.**
+  Bei allgemeinen Fragen wie „Was macht ein Aufsichtsrat?“ hängten Frag den Rat,
+  Lotti und der MCP-Server bisher zwei zufällige Steckbriefe an, jetzt kommt der
+  Überblick über alle. „Wem gehört die Weser-Ems-Halle?“, „Was macht die
+  Abfallwirtschaft?“ und „Wie geht es der Gebäudewirtschaft?“ finden jetzt ihre
+  Gesellschaft, statt im Überblick oder bei der falschen zu landen. (#1990)
+- **Ein Viertel merken geht jetzt sofort.** „Zu meinen Vierteln“ auf der Karte,
+  im Einrichtungs-Assistenten und in der App wartete bisher mehrere Sekunden,
+  bis alle passenden Beschlüsse gezählt waren. Das Viertel steht jetzt sofort
+  auf deiner Liste, gezählt wird danach. Unter „Themen“ erscheint die Zahl ein
+  paar Sekunden später von selbst. (#2083)
+- **Die Erinnerung am Vorabend einer Sitzung bringt die Tagesordnung mit.** Wer
+  ein Gremium abonniert hat, bekam bisher nur Gremium, Uhrzeit und Ort. Jetzt
+  stehen dort die Punkte mit Titel und Kurzfassung, das Wichtigste vorweg, dazu
+  der Weg zur ganzen Tagesordnung samt Anlagen. Bei einem Treffer zu einem
+  eigenen Thema nennt die Erinnerung den Punkt mit Titel und Kurzfassung statt
+  nur seiner Nummer. (#2028)
+- **Sitzungen mit Protokoll zeigen keine vorläufigen Ergebnisse mehr.** Sobald
+  das Protokoll da ist, verschwinden der Hinweis „Vorläufig · aus der
+  Videoaufzeichnung“ und die gestrichelten Ergebnisse aus der Übertragung ganz.
+  Bisher blieben sie an Formalien, umnummerierten Dringlichkeitsanträgen und
+  abgesetzten Punkten stehen, weil das Protokoll dort keinen Beschluss führt.
+  (#2029)
+- **Wirtschaftspläne und Beteiligungsbericht verlieren keine Zahlen mehr
+  still.** Scheiterte der Abruf einer Wirtschaftsplan-Anlage, ersetzte die bloße
+  Kernzahl die volle Zeile – Erträge und Aufwendungen der Bäder waren weg.
+  Fehlte beim Beteiligungsbericht ein Jahrgang im Lauf, fielen dessen Werte aus
+  dem Bestand. Jetzt bleibt die vollständige Zeile stehen, jeder Bericht wird
+  gesichert und bei einem Ausfall aus der Sicherung gelesen. Der Wirtschaftsplan
+  2024 der Bäderbetriebsgesellschaft zeigt das ganze Jahresergebnis (−5,9 Mio.
+  €) statt nur des Teils, den die Stadt ausgleicht. (#1977)
+
 ## [3.1.0] – 2026-11-22
 
 ### Hinzugefügt
@@ -10517,7 +10919,8 @@ Open-Source-Go-Live von Ratslotse.
 *Dieser Changelog beginnt mit dem Open-Source-Release von Ratslotse. Die
 Entwicklungshistorie davor ist nicht Teil dieses Repositories.*
 
-[Unreleased]: https://github.com/Schereo/Ratslotse/compare/v3.1.0...main
+[Unreleased]: https://github.com/Schereo/Ratslotse/compare/v3.2.0...main
+[3.2.0]: https://github.com/Schereo/Ratslotse/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/Schereo/Ratslotse/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/Schereo/Ratslotse/compare/v2.11.0...v3.0.0
 [2.11.0]: https://github.com/Schereo/Ratslotse/compare/v2.10.0...v2.11.0
