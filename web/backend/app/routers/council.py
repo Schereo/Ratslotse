@@ -1,6 +1,7 @@
 """Ratsinformationssystem: browse and search sessions, agenda items, committees."""
 from __future__ import annotations
 
+import hmac
 import json
 import logging
 import math
@@ -20,7 +21,7 @@ from council.cities.model import display_title
 from council.cities.store import CitiesStore
 from pathlib import Path
 
-from council import live_agenda, page_images, ris
+from council import indexnow, live_agenda, page_images, ris
 from council.store import CouncilStore
 from council.topics import POLICY_FIELDS
 from council.goals import GOALS
@@ -54,7 +55,7 @@ from kern.store import Store
 
 from .. import deepresearch, response_cache
 from ..config import get_settings
-from ..antworten import (AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
+from ..antworten import (INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
                          BudgetBalanceSheet, BudgetComparison, BudgetDataState, BudgetDebt, BudgetLiquidity, BudgetLoans,
                          BudgetDispute, BudgetDocuments, BudgetExecution, BudgetGrants, GrantRow, GrantTotal, BudgetGrantsReceived, BudgetFederalComparison, BudgetDebtComparison, CityDebt, CityDebtYear, FederalCity, FederalGroup, FederalIndicator, FederalStats, FederalYear, GrantReceivedList, GrantReceivedRow, GrantReceivedTotal, GrantTemplate, BudgetSourceStats, Provenance,
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
@@ -4588,6 +4589,20 @@ def _kuerzen(text: str, grenze: int) -> str:
     return f"{schnitt or text[:grenze].rstrip()}…"
 
 
+def _page_title(lead: str, *, committee: str | None = None, date: str = "") -> str:
+    """The `<title>` of a public council page, as opposed to the preview card.
+
+    The card title is cut for messengers and says neither where nor when.
+    Search engines and the agents behind AI searches pick a hit from a result
+    list by its title, so it names the body, the city and the date as well —
+    measured 06.12.2026: "…Ausnahmegenehmigungen für Anwohner im… —
+    angenommen" carried no "Oldenburg" at all.
+    """
+    place = f"{committee} der Stadt Oldenburg" if committee else ""
+    where = ", ".join(x for x in (place, date) if x)
+    return " · ".join(x for x in (lead, where) if x) + " | Ratslotse"
+
+
 @router.get("/preview/{kind}/{key:path}")
 def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store)) -> SharePreview:
     """Titel + Kurzfassung für die Link-Vorschau — **ohne Anmeldung**.
@@ -4618,8 +4633,11 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         # der mitten im Nichts endet. Dann lieber sagen, was die Seite bietet.
         if not satz:
             satz = "Tagesordnungspunkt, Ergebnis und Zusammenhang im Ratslotse."
+        card = f"{title} — {result}" if result else title
         return {
-            "title": f"{title} — {result}" if result else title,
+            "title": card,
+            "page_title": _page_title(card, committee=d.get("committee"),
+                                      date=_preview_datum(d.get("session_date"))),
             "description": " ".join(x for x in (f"{kopf}." if kopf else "", satz) if x)[:300],
         }
 
@@ -4632,8 +4650,11 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Tagesordnungspunkt nicht gefunden.")
         from council import course as _course  # noqa: PLC0415
         titel = _kuerzen(_course.strip_result(punkt["title"]) or "Tagesordnungspunkt", 90)
+        card = f"{punkt['item_number']} · {titel}"
         return {
-            "title": f"{punkt['item_number']} · {titel}",
+            "title": card,
+            "page_title": _page_title(card, committee=punkt["committee"],
+                                      date=_preview_datum(punkt["session_date"])),
             "description": (f"{punkt['committee']} · {_preview_datum(punkt['session_date'])}. "
                             "Worum es geht, die Vorgeschichte und die Unterlagen im Ratslotse.")[:300],
         }
@@ -4644,8 +4665,10 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Ratsmitglied nicht gefunden.")
         party = p.get("party")
         committees = len(p.get("committees") or [])
+        card = f"{p['name']} ({party})" if party else p["name"]
         return {
-            "title": f"{p['name']} ({party})" if party else p["name"],
+            "title": card,
+            "page_title": _page_title(card),
             "description": (
                 f"Ratsmitglied in Oldenburg · {p.get('sessions', 0)} Sitzungen"
                 + (f" · {committees} Gremien" if committees else "")
@@ -4658,8 +4681,10 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         if not place:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Ort nicht gefunden.")
         n = store.count_decisions(district=place.id)
+        card = f"{place.name} – {places.kind_label(place.kind)}"
         return {
-            "title": f"{place.name} – {places.kind_label(place.kind)}",
+            "title": card,
+            "page_title": _page_title(card),
             "description": (
                 f"{place.description or 'Ort im Ratslotse-Ortskatalog.'} "
                 f"{n} {'Beschluss' if n == 1 else 'Beschlüsse'} mit belegtem Ortsbezug."
@@ -4672,8 +4697,10 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Thema nicht gefunden.")
         ent = e["entity"]
         n = ent.get("n") or 0
+        count = f"{n} {'Beschluss' if n == 1 else 'Beschlüsse'}"
         return {
-            "title": f"{ent['name']} — {n} {'Beschluss' if n == 1 else 'Beschlüsse'}",
+            "title": f"{ent['name']} — {count}",
+            "page_title": _page_title(f"{ent['name']} — {count} im Oldenburger Stadtrat"),
             "description": (
                 f"Was der Oldenburger Stadtrat zu „{ent['name']}“ entschieden hat — "
                 "alle Beschlüsse auf einer Seite, verständlich zusammengefasst."
@@ -4687,6 +4714,8 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         date = _preview_datum(s.get("session_date"))
         return {
             "title": f"{s['committee']} am {date}" if date else s["committee"],
+            "page_title": (f"{s['committee']} der Stadt Oldenburg" + (f" am {date}" if date else "")
+                           + " — Tagesordnung und Beschlüsse | Ratslotse"),
             "description": (
                 "Tagesordnung und Beschlüsse der Sitzung"
                 + (f" am {date}" if date else "")
@@ -4737,6 +4766,22 @@ def sitemap_year(year: int, store: CouncilStore = Depends(get_council_store)) ->
     return cast(SitemapYearPages, response_cache.cached(
         "council.sitemap_year", [store], lambda: store.sitemap_year(year, with_items=items),
         key=(year, items), maxsize=24, per_day=False))
+
+
+@router.get("/indexnow-key/{file}", response_class=KeyFileResponse, responses=INDEXNOW_KEY_FILE)
+def indexnow_key_file(file: str) -> Response:
+    """The key file IndexNow asks for — public, like the sitemap.
+
+    A search engine believes a list of changed addresses only after it has
+    read the key at `https://ratslotse.de/<key>.txt`; `next.config.mjs` passes
+    exactly that address through to here. Only the right name gets an answer,
+    so the address does not give the key away to anyone who does not know it.
+    """
+    key = indexnow.key()
+    if not key or not hmac.compare_digest(file.encode(), f"{key}.txt".encode()):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nicht gefunden.")
+    return Response(content=key, media_type="text/plain; charset=utf-8",
+                    headers={"Cache-Control": "public, max-age=3600"})
 
 
 @router.get("/entity/{slug}")

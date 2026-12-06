@@ -75,6 +75,14 @@ async function rewrites() {
       source: "/api/:path*",
       destination: `${BACKEND_URL}/api/:path*`,
     },
+    // The IndexNow key file (council/indexnow.py): search engines ask for
+    // `/<key>.txt` at the root of the site. The key is only known to the
+    // backend (`INDEXNOW_KEY`), so every name of that shape goes there; a
+    // wrong one gets its 404.
+    {
+      source: "/:file([A-Za-z0-9-]{8,128}\\.txt)",
+      destination: `${BACKEND_URL}/api/council/indexnow-key/:file`,
+    },
     // OAuth-Metadaten für den MCP-Server (web/backend/app/routers/mcp_oauth.py).
     // Ihr Ort ist von RFC 9728/8414 vorgeschrieben, außerhalb von /api — der
     // Edge-Proxy reicht aber nur /api ans Backend, also leitet Next sie durch.

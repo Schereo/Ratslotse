@@ -4373,6 +4373,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/indexnow-key/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Indexnow Key File
+         * @description The key file IndexNow asks for — public, like the sitemap.
+         *
+         *     A search engine believes a list of changed addresses only after it has
+         *     read the key at `https://ratslotse.de/<key>.txt`; `next.config.mjs` passes
+         *     exactly that address through to here. Only the right name gets an answer,
+         *     so the address does not give the key away to anyone who does not know it.
+         */
+        get: operations["indexnow_key_file_api_council_indexnow_key__file__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/members": {
         parameters: {
             query?: never;
@@ -23403,6 +23428,8 @@ export interface components {
         SharePreview: {
             /** Description */
             description: string;
+            /** Page Title */
+            page_title: string;
             /** Title */
             title: string;
         };
@@ -29753,6 +29780,44 @@ export interface operations {
             };
         };
     };
+    indexnow_key_file_api_council_indexnow_key__file__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The IndexNow key as plain text. Search engines fetch it as `/<key>.txt` on the site to check that a submission of changed addresses comes from the owner (council/indexnow.py). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description No key set, or the file name is not the key. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     members_api_council_members_get: {
         parameters: {
             query?: never;
@@ -35110,4 +35175,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 60e0983f1be3cd058b11610213877a83685a6f4ef3536be18987d85e3694a116
+// vertrag-sha256: 3a77426fbe62b7049ec8d713427b7443335a7af5f5f3029bf8653f2eb3642a6f

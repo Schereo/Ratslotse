@@ -38854,6 +38854,10 @@
             "title": "Description",
             "type": "string"
           },
+          "page_title": {
+            "title": "Page Title",
+            "type": "string"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -38861,6 +38865,7 @@
         },
         "required": [
           "description",
+          "page_title",
           "title"
         ],
         "title": "SharePreview",
@@ -49110,6 +49115,52 @@
           }
         },
         "summary": "Heute",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/indexnow-key/{file}": {
+      "get": {
+        "description": "The key file IndexNow asks for — public, like the sitemap.\n\nA search engine believes a list of changed addresses only after it has\nread the key at `https://ratslotse.de/<key>.txt`; `next.config.mjs` passes\nexactly that address through to here. Only the right name gets an answer,\nso the address does not give the key away to anyone who does not know it.",
+        "operationId": "indexnow_key_file_api_council_indexnow_key__file__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "title": "File",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The IndexNow key as plain text. Search engines fetch it as `/<key>.txt` on the site to check that a submission of changed addresses comes from the owner (council/indexnow.py)."
+          },
+          "404": {
+            "description": "No key set, or the file name is not the key."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Indexnow Key File",
         "tags": [
           "council"
         ]

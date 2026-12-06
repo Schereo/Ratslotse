@@ -23,7 +23,7 @@ from council.scraper import CouncilScraper
 from council.agenda_diff import (anlagen_schluessel, diff_html, diff_satz,
                                  diff_tagesordnung, hat_aenderungen,
                                  nur_nummern_versatz)
-from council import social_text
+from council import indexnow, social_text
 from council.committee_summary import sitzungskopf, summarize_agenda_items
 from council.ergebnisse import sitzung_href
 from council import tagesordnung_mail
@@ -561,6 +561,9 @@ def main() -> dict:
         saetze = {"geschrieben": 0}
         print(f"  ⚠️ Sitzungssätze übersprungen: {exc!r}")
 
+    # New and changed agendas go to the search engines (council/indexnow.py);
+    # never raises, an outage there only shows in the metrics.
+    gemeldet = indexnow.report(council_store)
     council_store.close()
 
     # Der 7-Uhr-Lauf ist zugleich der Wecker der Warteschlange: Was über Nacht
@@ -595,6 +598,7 @@ def main() -> dict:
         "Tragweite offen": len(offen),
         "Sitzungssätze geschrieben": saetze.get("geschrieben", 0),
         **stats,
+        **gemeldet,
     }
 
     # Offene Punkte, aber kein einziger bewertet: Das ist ein Ausfall, kein

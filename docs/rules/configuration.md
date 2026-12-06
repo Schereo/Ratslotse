@@ -23,6 +23,7 @@ ALERT_EMAIL=...                      # cron failure alerts (fallback: WEB_ADMIN_
 FASTEMBED_CACHE_PATH=~/.cache/fastembed  # persistent model cache (otherwise /tmp → gone after a reboot)
 SIGNUP_REQUIRES_APPROVAL=0            # "1" = new accounts wait for approval in the admin panel (dev)
 FEATURE_FLAGS=                        # feature flags, comma-separated (see kern/features.py); `*` = all (dev)
+INDEXNOW_KEY=                         # prod only: key for IndexNow (council/indexnow.py), e.g. `openssl rand -hex 16`; empty = nothing is reported
 APPLE_BUNDLE_ID=de.ratslotse.app     # Sign in with Apple: aud of the native app (default fits)
 APPLE_SERVICE_ID=de.ratslotse.web    # Sign in with Apple in the browser (Services ID; empty = web flow off)
 APPLE_TEAM_ID=…                       # required to revoke Apple tokens when an account is deleted
