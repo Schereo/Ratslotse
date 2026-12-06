@@ -155,7 +155,8 @@ def test_themen_satz_bekommt_ergebnis_und_verwirft_falschen_satz(monkeypatch):
     out, _usage = topics.classify_batch(decisions)
     assert "Ergebnis: ABGELEHNT (- einstimmig abgelehnt -)" in gesehen[0]
     assert gesehen[0].count("\n  Ergebnis: ") == 2  # der angenommene Punkt trägt keinen
-    assert out[5988]["summary"] is None                 # verworfen, Feld bleibt
+    # Der falsche Satz ist verworfen; an seiner Stelle stehen Titel und Ergebnis.
+    assert out[5988]["summary"].endswith(": abgelehnt.") and "steigt" not in out[5988]["summary"]
     assert out[5988]["field"] == "finanzen"
     assert "abgelehnt" in out[5914]["summary"]
     assert out[1]["summary"] == "Der Haushalt wird beschlossen."

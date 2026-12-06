@@ -135,6 +135,34 @@ def note(outcome: str | None, raw_result: str | None) -> str:
     return "\n".join(lines)
 
 
+#: Wie das Ergebnis im Rückfall-Satz heißt (:func:`plain_summary`).
+_PLAIN = {
+    "rejected": "abgelehnt",
+    "postponed": "vertagt oder verwiesen, noch nicht entschieden",
+    "no_decision": "kein Beschluss gefasst",
+    "settled": "gilt als behandelt, kein inhaltlicher Beschluss",
+}
+
+
+def plain_summary(title: str | None, outcome: str | None, max_len: int = 200) -> str | None:
+    """Der schlichte Satz, wenn das Modell das Ergebnis nicht nennt: Titel und
+    Ergebnis, sonst nichts.
+
+    Ein Satz, der einen nicht gefassten Beschluss als gefasst darstellt, wird
+    verworfen (:func:`states_outcome`). Bei Kleinstpunkten gelingt dem Modell
+    auch der zweite Versuch nicht — „Siehe TOP 5“, „zieht seinen Antrag
+    zurück“, „- abgesetzt -“: Am 06.12.2026 blieben so 108 von 21.600
+    Beschlüssen ohne Kurzfassung, 103 davon „gilt als behandelt“. Der Titel
+    mit dem Ergebnis ist dort die ganze Auskunft."""
+    kern = " ".join((title or "").split())
+    if outcome not in _PLAIN or not kern:
+        return None
+    rest = f": {_PLAIN[outcome]}."
+    if len(kern) + len(rest) > max_len:
+        kern = kern[:max_len - len(rest) - 1].rsplit(" ", 1)[0].rstrip(" ,;-–(") + "…"
+    return kern + rest
+
+
 def states_outcome(outcome: str | None, text: str | None) -> bool:
     """Nennt ``text`` das Ergebnis? Bei angenommen/zur Kenntnis immer ``True``.
 
