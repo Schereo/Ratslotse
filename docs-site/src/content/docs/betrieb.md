@@ -1160,8 +1160,20 @@ Umringe, wöchentlich) und der Video-Abruf per yt-dlp in `council/videos.py`.
 Ein neues Ziel kommt in `RATSLOTSE_PROXY_HOSTS` und ruft an der Aufrufstelle
 `proxies_for(url)` (requests) bzw. `proxy_for(url)` (Kommandozeile) auf.
 
-Fallen: Der Geräteschlüssel eines Tailscale-Geräts läuft nach 180 Tagen ab —
-in der Tailscale-Verwaltung für jedes Gerät „Disable key expiry" setzen. Das
-NAS war genau daran vier Wochen lang aus dem Netz gefallen. Die Tailscale-
-Paketoberfläche auf dem NAS ist über QuickConnect gesperrt; Neuanmelden geht
-über den Aufgabenplaner als root mit `tailscale up --reset --authkey=…`.
+Seit dem 06.12.2026 ist im Tailnet nur erlaubt, was eine Regel nennt. Prod und
+Dev tragen dafür das Tag `tag:ratslotse`, das NAS `tag:nas`, und genau eine
+Regel lässt `tag:ratslotse` an Port 1080 des NAS — sonst erreichen die Server
+im Tailnet nichts, auch einander nicht. Die Regeldatei liegt im Repo
+`server-verzeichnis` (`tailscale/regeln.hujson`) und wird von dort eingespielt;
+ein Test darin hält fest, dass der Weg zum Proxy offen bleibt. Ein weiterer
+Host in `RATSLOTSE_PROXY_HOSTS` braucht keine neue Regel. Ein anderer Port oder
+ein zweiter Dienst auf dem NAS schon — ohne Regel scheitert die Verbindung
+stumm und sieht aus wie ein ausgefallener Proxy.
+
+Fallen: Ein Gerät ohne Tag verliert nach 180 Tagen seinen Geräteschlüssel —
+das NAS war genau daran vier Wochen lang aus dem Netz gefallen. Mit Tag läuft
+der Schlüssel nicht mehr ab. Die Tailscale-Paketoberfläche auf dem NAS ist über
+QuickConnect gesperrt; Neuanmelden geht über den Aufgabenplaner als root mit
+`tailscale up --reset --authkey=… --advertise-tags=tag:nas`. Ohne
+`--advertise-tags` verliert das NAS sein Tag, und die Regel für den Proxy
+greift nicht mehr (dasselbe gilt für Prod und Dev mit `tag:server,tag:ratslotse`).
