@@ -341,6 +341,29 @@ hinter einem Schalter erscheinen nur, solange er an ist. Der MCP-Server steht
 dort bewusst nicht: Er ist kein öffentliches Angebot, der Zugang wird je
 Konto vergeben.
 
+**Der Seitentitel ist nicht der Kartentitel.** Die Link-Vorschau
+(`og:title`) bleibt kurz, weil Messenger sie abschneiden. Der `<title>` nennt
+zusätzlich Gremium, Stadt und Datum („… — angenommen · Verkehrsausschuss der
+Stadt Oldenburg, 11.05.2026 | Ratslotse“): Eine Trefferliste zeigt von der
+Seite nichts anderes, und Agenten wählen danach aus. Beide kommen aus
+`GET /api/council/preview/…` (`title`, `page_title`).
+
+**Neues geht per IndexNow an die Suchmaschinen** (`council/indexnow.py`).
+Nach `check_committees` und `check_protocols` meldet der Lauf die Adressen
+der Sitzungen, deren Tagesordnung sich geändert hat oder deren Protokoll
+gelesen wurde, samt ihrer Beschlüsse und Punkte, an `api.indexnow.org`; Bing
+und die übrigen teilnehmenden Suchmaschinen holen sie dann, statt auf den
+nächsten Abruf der Sitemap zu warten. Ein Konto braucht es dafür nicht: Der
+Schlüssel aus `INDEXNOW_KEY` antwortet unter `https://ratslotse.de/<Schlüssel>.txt`
+(`GET /api/council/indexnow-key/{file}` hinter einer Weiterleitung in
+`next.config.mjs`), und die Suchmaschine prüft diese Datei. Ohne Schlüssel
+ist alles aus, also auf dev und lokal. Der erste Lauf meldet nichts und
+merkt sich nur den Stand (`council_ingest_marks`, Schlüssel `indexnow`),
+ebenso ein Lauf mit mehr als 10.000 Adressen: Der Bestand ist Sache der
+Sitemap. Die Kennzahl „IndexNow gemeldet“ steht im Lauf unter
+*Statistik → Cron-Jobs*; ein abgelehnter Versuch (`IndexNow Status`) lässt
+den Stand stehen und wird beim nächsten Lauf wiederholt.
+
 ### Sign in with Apple
 
 `web/backend/app/routers/auth_apple.py`. Die App holt über das native

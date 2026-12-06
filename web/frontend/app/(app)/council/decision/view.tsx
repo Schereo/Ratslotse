@@ -850,7 +850,18 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-meta text-muted-foreground">
           <OutcomeDot outcome={d.outcome} />
           <span title={d.committee}>
-            {shortCommittee(d.committee)} · {formatDate(d.session_date)}
+            {/* The way to the session, as a real link: guests have no "Zurück"
+                (lib/zurueck.ts), and a crawler follows nothing but anchors —
+                until 12/2026 the page pointed to its session only in the
+                council info system. */}
+            {d.ksinr ? (
+              <Link href={sitzungHref(d.ksinr)}
+                className="inline-flex min-h-6 items-center underline decoration-muted-foreground/40 underline-offset-2 transition-colors hover:text-foreground hover:decoration-foreground">
+                {shortCommittee(d.committee)} · {formatDate(d.session_date)}
+              </Link>
+            ) : (
+              <>{shortCommittee(d.committee)} · {formatDate(d.session_date)}</>
+            )}
             {d.item_number ? ` · TOP ${d.item_number}` : ""}
           </span>
           {d.template_number && <span className="font-mono text-meta">{d.template_number}</span>}

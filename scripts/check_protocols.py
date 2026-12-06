@@ -236,6 +236,10 @@ def main(fehler: list[str] | None = None) -> dict:
                       lambda: session_summary.nachziehen(_store, stats.get("ksinrs") or [], max_usd=0.5),
                       {"geschrieben": 0})
     print(f"Sitzungssätze: {saetze}")
+    # Tell the search engines which pages are new (council/indexnow.py) —
+    # last, so the pages already show everything written above.
+    from council import indexnow
+    gemeldet = _schritt(fehler, "IndexNow", lambda: indexnow.report(_store), {})
     _store.close()
     return {
         "Protokolle geparst": stats["parsed"],
@@ -277,6 +281,7 @@ def main(fehler: list[str] | None = None) -> dict:
         "Ergebnis-Meldungen": ergebnisse,
         "Sitzungssätze geschrieben": saetze.get("geschrieben", 0),
         "LLM-Kosten $": round(cstats["cost"] + gstats["cost"], 4),
+        **gemeldet,
         TEILFEHLER_SCHLUESSEL: len(fehler),
     }
 

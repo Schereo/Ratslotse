@@ -1072,6 +1072,7 @@ sind.
 | `BACKUP_RSYNC_TARGET` | Ziel des Off-Site-Mirrors; leer = kein Mirror | nein | leer |
 | `BACKUP_RSYNC_SSH_PORT` | SSH-Port des Backup-Ziels | nein | `22` |
 | `BACKUP_ENV` | `0` nimmt die `.env` mit den Geheimnissen aus der Sicherung | nein | `1` |
+| `INDEXNOW_KEY` | Schlüssel für IndexNow (`council/indexnow.py`): 8–128 Zeichen aus Buchstaben, Ziffern und Bindestrich. Gesetzt melden `check_committees` und `check_protocols` geänderte Ratsseiten an die Suchmaschinen; nur auf Prod | nein | leer = aus |
 | `RATSLOTSE_WEGWERF_NACHZIEHEN` | `0` hält den Herzschlag davon ab, die Wegwerf-Liste wöchentlich nachzuziehen (Tests, Rechner ohne Netz) | nein | `1` |
 | `LLM_TAGESKOSTEN_ALARM_USD` | Der tägliche Überwachungsjob meldet Modellkosten des Vortags oberhalb dieses Schwellenwerts per E-Mail. `0` deaktiviert den Alarm. | nein | 5 $ |
 | `WEEKLY_STEP_MAX_SECONDS` | Höchstdauer eines Schritts im Wochenlauf; ein Schritt darüber wird beendet und zählt als Fehlschlag, der Lauf geht weiter. `0` hebt sie auf | nein | 10.800 (3 h) |

@@ -5631,6 +5631,9 @@ class SharePreview(TypedDict):
     Zweige (Beschluss, Person, Ort, Entität, Sitzung), alle mit denselben
     zwei Feldern."""
     description: str
+    #: The page's `<title>`: the card title plus body, city and date — what a
+    #: search hit list shows (`_page_title` in routers/council.py).
+    page_title: str
     title: str
 
 
@@ -7254,6 +7257,11 @@ class CalendarResponse(Response):
     """``Response`` mit festem ICS-Medientyp — nur fürs Schema."""
     media_type = "text/calendar"
 
+
+class KeyFileResponse(Response):
+    """``Response`` with a fixed plain-text media type — for the schema only."""
+    media_type = "text/plain"
+
 #: ``POST /api/council/ask`` — die KI-Frage, Token für Token.
 SSE_FRAGE: dict[int | str, dict[str, Any]] = {
     200: {
@@ -7373,6 +7381,20 @@ CALENDAR_ICS: dict[int | str, dict[str, Any]] = {
         "content": {"text/calendar": {"schema": {"type": "string"}}},
     },
     404: {"description": "Unbekannte oder erneuerte Kalender-Adresse."},
+}
+
+
+#: ``GET /api/council/indexnow-key/{file}`` — the IndexNow key file.
+INDEXNOW_KEY_FILE: dict[int | str, dict[str, Any]] = {
+    200: {
+        "description": (
+            "The IndexNow key as plain text. Search engines fetch it as "
+            "`/<key>.txt` on the site to check that a submission of changed "
+            "addresses comes from the owner (council/indexnow.py)."
+        ),
+        "content": {"text/plain": {"schema": {"type": "string"}}},
+    },
+    404: {"description": "No key set, or the file name is not the key."},
 }
 
 

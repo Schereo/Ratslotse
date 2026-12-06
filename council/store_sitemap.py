@@ -42,6 +42,23 @@ LEFT JOIN council_protocols p ON p.ksinr = s.ksinr AND p.status = 'ok'
 LEFT JOIN snap ON snap.ksinr = s.ksinr
 """
 
+# One row per session with the full time of its last change — the two events
+# behind `lastmod` above, without the fallback to `fetched_at`: that one moves
+# on every scrape and would report a session as changed day after day.
+_SESSION_CHANGES = """
+WITH snap AS (
+    SELECT ksinr, MAX(created_at) AS at FROM agenda_snapshots GROUP BY ksinr
+)
+SELECT s.ksinr AS ksinr,
+       CASE WHEN p.extracted_at IS NULL THEN snap.at
+            WHEN snap.at IS NULL THEN p.extracted_at
+            WHEN p.extracted_at > snap.at THEN p.extracted_at
+            ELSE snap.at END AS changed_at
+FROM council_sessions s
+LEFT JOIN council_protocols p ON p.ksinr = s.ksinr AND p.status = 'ok'
+LEFT JOIN snap ON snap.ksinr = s.ksinr
+"""
+
 
 class SitemapMixin(StoreBasis):
     """The sitemap queries — only for inheriting into ``CouncilStore``."""
@@ -109,3 +126,31 @@ class SitemapMixin(StoreBasis):
                 GROUP BY e.id
                 ORDER BY e.slug""").fetchall()
         return [{"slug": r["slug"], "lastmod": r["lastmod"]} for r in rows]
+
+    def sitemap_newest_change(self) -> str:
+        """Time of the newest change among all sessions (``YYYY-MM-DDTHH:MM:SS``);
+        empty without any."""
+        row = self._conn.execute(
+            f"WITH ch AS ({_SESSION_CHANGES}) SELECT MAX(changed_at) AS at FROM ch").fetchone()
+        return row["at"] or ""
+
+    def sitemap_changes(self, since: str, *, with_items: bool) -> list[dict]:
+        """Sessions whose pages changed after ``since``, oldest change first,
+        each with the pages the sitemap lists for it (council/indexnow.py)."""
+        sessions = self._conn.execute(
+            f"""WITH ch AS ({_SESSION_CHANGES})
+                SELECT ksinr, changed_at FROM ch WHERE changed_at > ?
+                ORDER BY changed_at, ksinr""", (since,)).fetchall()
+        out = []
+        for s in sessions:
+            decisions = self._conn.execute(
+                """SELECT id FROM council_decisions WHERE ksinr = ? AND kind = 'decision'
+                   ORDER BY position, id""", (s["ksinr"],)).fetchall()
+            items = self._conn.execute(
+                """SELECT item_number FROM council_agenda_items
+                   WHERE ksinr = ? AND is_public = 1 AND TRIM(item_number) <> ''
+                   ORDER BY id""", (s["ksinr"],)).fetchall() if with_items else []
+            out.append({"ksinr": s["ksinr"], "changed_at": s["changed_at"],
+                        "decisions": [r["id"] for r in decisions],
+                        "items": [r["item_number"].strip() for r in items]})
+        return out
