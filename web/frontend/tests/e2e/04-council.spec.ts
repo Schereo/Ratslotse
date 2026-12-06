@@ -124,6 +124,59 @@ test.describe("Ratsinformationssystem", () => {
     await expect(child.getByRole("button", { name: "Zur Merkliste hinzufügen" })).toBeVisible();
   });
 
+  /** Ein Link in die Sitzungsliste muss bei seinem Ziel ankommen.
+   *
+   *  MIT Bewegung, und das ist der ganze Punkt: Die Suite läuft sonst mit
+   *  `reducedMotion: "reduce"`, die Tagesordnung steht dann sofort offen, und
+   *  der Sprung trifft. Mit Bewegung fährt sie 300 ms lang auf — der Sprung
+   *  zielte in dieser Zeit auf einen Kasten ohne Höhe und blieb am Kopf der
+   *  Tagesordnung stehen (Tims Befund 06.12.2026, aus „Mein Viertel“). */
+  test.describe("Links in die Sitzungsliste (mit Bewegung)", () => {
+    test.use({ reducedMotion: "no-preference" });
+
+    const SITZUNGEN = Array.from({ length: 8 }, (_, i) => ({
+      ...MOCK_SESSION, ksinr: 40 + i, committee: i === 2 ? "Bauausschuss" : `Ausschuss ${i + 1}`, n_items: 30,
+    }));
+    const LANG = {
+      ...MOCK_DETAIL, n_items: 30,
+      agenda_items: Array.from({ length: 30 }, (_, i) => ({
+        item_number: `Ö ${i + 1}`, title: `Tagesordnungspunkt ${i + 1}`, vorlage_nr: null, kvonr: null, is_public: 1,
+      })),
+    };
+
+    test.beforeEach(async ({ page }) => {
+      await page.route("**/api/council/sessions**", (route) =>
+        route.fulfill({ json: { sessions: SITZUNGEN, count: SITZUNGEN.length, total: SITZUNGEN.length } }));
+      await page.route(/\/api\/council\/session\/\d+$/, (route) => {
+        const ksinr = Number(route.request().url().split("/").pop());
+        return route.fulfill({ json: { ...LANG, ksinr } });
+      });
+    });
+
+    test("mit Punkt: die Zeile steht im Bild und ist markiert", async ({ page }) => {
+      await page.goto("/council?tab=sessions&ksinr=42&top=%C3%96%2025");
+      const zeile = page.locator('[id="top-42-Ö_25"]');
+      await expect(zeile).toHaveClass(/ring-primary/);
+      await expect(zeile).toBeInViewport({ ratio: 1 });
+      // … und bleibt dort: Die Seite darf nach der Ankunft nicht weiterrollen.
+      await page.waitForTimeout(800);
+      await expect(zeile).toBeInViewport({ ratio: 1 });
+    });
+
+    test("ohne Punkt: der Kopf der Sitzung steht im Bild, der Ring geht wieder aus", async ({ page }) => {
+      await page.goto("/council?tab=sessions&ksinr=47");
+      const karte = page.locator("#session-47");
+      await expect(karte.getByText("Tagesordnungspunkt 1", { exact: true })).toBeInViewport();
+      await expect(karte.getByRole("button", { name: /Ausschuss 8/ }).first()).toBeInViewport();
+      await expect(karte).not.toHaveClass(/ring-primary/);
+    });
+
+    test("der Punkt fehlt in der Tagesordnung: es geht an den Kopf der Sitzung", async ({ page }) => {
+      await page.goto("/council?tab=sessions&ksinr=47&top=%C3%96%2099");
+      await expect(page.locator("#session-47").getByText("Tagesordnungspunkt 1", { exact: true })).toBeInViewport();
+    });
+  });
+
   test("ein Wechsel des Zeitraums lädt neu", async ({ page }) => {
     let callCount = 0;
     await page.route("**/api/council/sessions**", (route) => {

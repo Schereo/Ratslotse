@@ -46,7 +46,7 @@ import { BookmarkButton } from "@/components/bookmark-button";
 import { ShareButton } from "@/components/share-button";
 import {
   AenderungenSection, AgendaRow, AttendanceSection, DringlichkeitsBlock, Highlight, agendaNumber,
-  CalendarButton, DateTile, LiveChip, ergebnisseJeTop, hasAgendaChildren, itemMatches, sessionUrl, topDomId, topKey,
+  CalendarButton, DateTile, LiveChip, ergebnisseJeTop, hasAgendaChildren, itemMatches, rolleZu, sessionUrl, topDomId, topKey,
   useTopSprung, videoKey,
   useTopsAusLink,
 } from "@/components/tagesordnung";
@@ -1047,6 +1047,7 @@ function SessionsTab({ committees }: { committees: string[] }) {
   // auch wenn die Sitzung nicht im gezeigten Zeitraum steht.
   const bleiben = deepSp.get("bleiben") === "1";
   const deepLinkDone = useRef(false);
+  const landung = useRef<(() => void) | null>(null);
   const [flashKsinr, setFlashKsinr] = useState<number | null>(null);
   const [scope, setScope] = useMerker<Scope>("sitzungen:zeitraum", "upcoming");
   const listRef = useRef<HTMLDivElement>(null);
@@ -1146,28 +1147,33 @@ function SessionsTab({ committees }: { committees: string[] }) {
     // der Sprung landete dann auf einer geschlossenen Karte, und `?top=` fand
     // seine Zeile nie (im Browser reproduziert 12.08.).
     if (!expanded[targetKsinr]) void toggle(s);
-    // Bewusst setTimeout und nicht requestAnimationFrame: Beim Antippen einer
-    // Benachrichtigung wacht die App gerade erst auf. Ein Fenster, das noch
-    // nicht zeichnet, ruft keine Animationsbilder ab — der Sprung wäre still
-    // ausgefallen. Zeitgeber laufen auch dann.
-    const sprung = setTimeout(() => {
-      document.getElementById(`session-${targetKsinr}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 50);
+    // Der Sprung an den Kopf der Karte — nur ohne `?top=`: Mit Punkt rollt
+    // `useTopSprung` unten gleich zur Zeile (und zur Karte, wenn es den Punkt
+    // nicht mehr gibt); zwei Bewegungen liefen sonst gegeneinander.
+    const abbrechen = topsAusLink.length ? null : rolleZu(`session-${targetKsinr}`, { block: "start" });
     setFlashKsinr(targetKsinr);
-    const t = setTimeout(() => setFlashKsinr(null), 1600);
-    return () => { clearTimeout(sprung); clearTimeout(t); };
+    // 2,2 s statt 1,6: Gerollt wird erst, wenn die Tagesordnung aufgefahren
+    // ist — der Ring soll bei der Ankunft noch stehen.
+    const t = setTimeout(() => setFlashKsinr(null), 2200);
+    // BEWUSST kein Aufräumen als Rückgabe dieses Effekts: `toggle` oben
+    // ändert `expanded`, der Effekt läuft deshalb sofort noch einmal — und
+    // sein Aufräumen nahm bis 12/2026 Sprung und Ring-Ende gleich wieder mit.
+    // Der Link auf eine Sitzung rollte nirgendwohin, und der Ring blieb für
+    // immer stehen. Abgeräumt wird beim Verlassen (Effekt darunter).
+    landung.current = () => { abbrechen?.(); clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetKsinr, loading, sessions, expanded]);
+  useEffect(() => () => landung.current?.(), []);
 
   /* ?top=… — der Tagesordnungspunkt aus einem geteilten Link oder einer
-   *  Benachrichtigung. Der Sprung oben landet am Sitzungs*kopf*; die
+   *  Benachrichtigung. Am Sitzungs*kopf* zu landen reicht dafür nicht: Die
    *  Tagesordnung steht weiter unten in der aufgeklappten Karte, und man
-   *  musste sie selbst suchen. Sobald die Punkte geladen sind, geht es
-   *  deshalb noch einen Schritt weiter zur gemeldeten Zeile — die Mechanik
-   *  dafür teilt sich diese Ansicht mit der eigenständigen Sitzungs-Seite
+   *  musste den Punkt selbst suchen. Sobald die Punkte geladen sind, geht es
+   *  deshalb zur gemeldeten Zeile — die Mechanik dafür teilt sich diese
+   *  Ansicht mit der eigenständigen Sitzungs-Seite
    *  (components/tagesordnung.tsx). */
   const topsAusLink = useTopsAusLink(deepSp.get("top"));
-  const flashTop = useTopSprung(targetKsinr, topsAusLink, Boolean(detail[targetKsinr]));
+  const flashTop = useTopSprung(targetKsinr, topsAusLink, Boolean(detail[targetKsinr]), false, `session-${targetKsinr}`);
 
   const toggle = async (s: CouncilSession) => {
     const ksinr = s.ksinr;
