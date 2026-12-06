@@ -21,8 +21,12 @@ function personSlug(raw: string | string[] | undefined): string | undefined {
  *  (associations, advisory boards, experts) can be read here like before,
  *  but are not listed by search engines (Tim's decision on the levers,
  *  06.12.2026; the sitemap lists council mandates only). */
-function indexierbar(p: PersonData | null | undefined): boolean {
-  if (!p) return true; // only elected, no protocol yet: an elected council member
+function indexierbar(p: PersonData | null | undefined, elected: unknown): boolean {
+  // Fail closed: without an answer from the backend (`undefined`) nobody can
+  // say whether this is an advisory member — then no index.
+  if (p === undefined) return false;
+  // No profile from the protocols yet: only an elected council member counts.
+  if (p === null) return Boolean(elected);
   return p.type === "administration" || p.kind === "council";
 }
 
@@ -31,8 +35,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const slug = personSlug((await searchParams).slug);
   const meta = await vorschauMetadata("person", slug, slug ? personHref(slug) : "");
   if (!slug) return meta;
-  const person = await loadPerson(slug);
-  return indexierbar(person) ? meta : { ...meta, robots: { index: false, follow: true } };
+  const [person, elected] = await Promise.all([loadPerson(slug), loadElected(slug)]);
+  return indexierbar(person, elected) ? meta : { ...meta, robots: { index: false, follow: true } };
 }
 
 /** Für Gäste kommt das Profil fertig vom Server (components/page-frame.tsx),
@@ -47,7 +51,7 @@ export default async function Page({ searchParams }: Props) {
   const named = person ?? elected;
   return (
     <PageFrame anonymous>
-      {named && indexierbar(person) && (
+      {named && indexierbar(person, elected) && (
         <JsonLd data={personJsonLd({
           slug: named.slug, name: named.name,
           party: person?.type === "council" ? person.party : elected?.list_short ?? null,
