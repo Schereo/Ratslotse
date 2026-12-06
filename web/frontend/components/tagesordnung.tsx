@@ -466,26 +466,126 @@ export function AttendanceSection({ detail }: { detail: SessionDetail }) {
   );
 }
 
+/** Schneidet ein Vorfahr die Zeile gerade ab? Die Tagesordnung in der
+ *  Sitzungsliste fährt auf (`Aufklapp`): Ihr Kasten ist erst null Pixel hoch,
+ *  die Zeilen darin stehen aber schon im DOM. */
+function abgeschnitten(el: Element): boolean {
+  const r = el.getBoundingClientRect();
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if (o !== "hidden" && o !== "clip") continue;
+    const b = p.getBoundingClientRect();
+    if (r.top < b.top - 1 || r.bottom > b.bottom + 1) return true;
+  }
+  return false;
+}
+
+/** Steht das Ziel im Bild? Was hineinpasst, ganz; was höher ist als das
+ *  Fenster (eine aufgeklappte Sitzungskarte), mit dem Kopf in der oberen
+ *  Hälfte. */
+function angekommen(el: Element): boolean {
+  const r = el.getBoundingClientRect();
+  const h = window.innerHeight;
+  return r.top >= -4 && (r.height > h ? r.top < h / 2 : r.bottom <= h + 4);
+}
+
+/** Zu einem Element rollen, dessen Umgebung sich noch bewegt — das Ziel eines
+ *  Links in eine Sitzung. Gibt die Funktion zurück, die alles abbricht.
+ *
+ *  In den Zeilen unten stecken fünf Fallen, die hier alle schon dazu geführt
+ *  haben, dass die Seite nicht beim Ziel ankam:
+ *
+ *  1. Nachgefasst wird mit `setTimeout`, nicht mit requestAnimationFrame.
+ *     Beim Antippen einer Benachrichtigung wacht die App gerade erst auf; ein
+ *     Fenster, das noch nicht zeichnet, ruft keine Animationsbilder ab, und
+ *     die Suche liefe nie an.
+ *  2. Gerollt wird erst, wenn das Ziel STILLSTEHT: zwei Durchgänge
+ *     hintereinander an derselben Stelle, bei gleicher Seitenhöhe und von
+ *     keinem Vorfahren abgeschnitten. Die Tagesordnung fährt 300 ms lang auf.
+ *     Wer in dieser Zeit rollt, zielt auf einen Kasten ohne Höhe — der Browser
+ *     schiebt dann den Kasten in die Bildmitte statt der Zeile, und die Seite
+ *     blieb am Kopf der Tagesordnung stehen (gemessen 06.12.2026: 220 px
+ *     gerollt, die Zeile 1.500 px unter dem Bildrand). Die Browsertests sahen
+ *     das nie, weil sie ohne Bewegung laufen.
+ *  3. Das sanfte Rollen wird **einmal** angestoßen und dann in Ruhe gelassen.
+ *     Es läuft über mehrere hundert Millisekunden; wer es in jedem Durchgang
+ *     neu anstößt, setzt es immer wieder an den Anfang zurück.
+ *  4. Auf das Ergebnis ist kein Verlass, also wird nachgesehen, sobald die
+ *     Seite steht: Ist das Ziel nicht im Bild, springt es hart. Das fängt das
+ *     Fenster, das gerade nicht zeichnet (die Animation fällt dort ersatzlos
+ *     aus), genauso wie alles, was sich während des Rollens noch verschoben
+ *     hat.
+ *  5. Wer in dieser Zeit selbst scrollt, wird nicht zurückgeholt.
+ */
+export function rolleZu(id: string, { block, ersatz, beiStart }: {
+  block: "start" | "center";
+  /** Wohin, wenn es `id` nicht gibt — der Punkt wurde inzwischen gestrichen
+   *  oder umnummeriert: an den Kopf dieses Elements (die Sitzungskarte). */
+  ersatz?: string;
+  /** Das Rollen beginnt — mit der DOM-Id, die es geworden ist. */
+  beiStart?: (id: string) => void;
+}): () => void {
+  const sanft = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  let timer = 0 as unknown as ReturnType<typeof setTimeout>;
+  let versuche = 0;
+  let lage = "";
+  const horchen = (an: boolean) => {
+    for (const art of ["wheel", "touchmove"] as const) {
+      if (an) window.addEventListener(art, selbstGescrollt, { passive: true });
+      else window.removeEventListener(art, selbstGescrollt);
+    }
+  };
+  function selbstGescrollt() { clearTimeout(timer); horchen(false); }
+  const nachsehen = (el: HTMLElement, wie: "start" | "center", zuletzt: number, runden: number) => {
+    const y = window.scrollY;
+    if (Math.abs(y - zuletzt) >= 1) {
+      // Rollt noch. Nach drei Sekunden ohne Stillstand bewegt jemand die
+      // Seite selbst — dann ist nichts mehr zu richten.
+      if (runden < 20) timer = setTimeout(() => nachsehen(el, wie, y, runden + 1), 150);
+      return;
+    }
+    if (el.isConnected && !angekommen(el)) el.scrollIntoView({ behavior: "auto", block: wie });
+    horchen(false);
+  };
+  const suchen = () => {
+    let el = document.getElementById(id);
+    let wie = block;
+    if (!el && ersatz && versuche >= 6) { el = document.getElementById(ersatz); wie = "start"; }
+    // Das Ziel muss da sein UND die Seite überhaupt scrollbar: Ein Aufruf,
+    // während das Dokument noch so hoch ist wie das Fenster, verpufft.
+    if (el && document.documentElement.scrollHeight > window.innerHeight + 4) {
+      // Die Lage im DOKUMENT, nicht im Fenster — sie hängt nicht davon ab,
+      // wie weit schon gescrollt ist.
+      const oben = Math.round(el.getBoundingClientRect().top + window.scrollY);
+      const jetzt = `${el.id}|${oben}|${document.documentElement.scrollHeight}`;
+      const ruhig = jetzt === lage && !abgeschnitten(el);
+      lage = jetzt;
+      // Kommt die Seite zwei Sekunden lang nicht zur Ruhe, geht es trotzdem
+      // los; den Rest richtet das Nachsehen.
+      if (ruhig || versuche >= 20) {
+        beiStart?.(el.id);
+        const ziel = el;
+        const vorher = window.scrollY;
+        // Eine Zeile mitten ins Bild, mit dem Zusammenhang darüber und
+        // darunter — nicht an den oberen Rand geklebt.
+        ziel.scrollIntoView({ behavior: sanft ? "smooth" : "auto", block: wie });
+        horchen(true);
+        timer = setTimeout(() => nachsehen(ziel, wie, vorher, 0), sanft ? 300 : 0);
+        return;
+      }
+    }
+    if (++versuche < 40) timer = setTimeout(suchen, 100);
+  };
+  timer = setTimeout(suchen, 60);
+  return () => { clearTimeout(timer); horchen(false); };
+}
+
 /** `?top=…` — der Tagesordnungspunkt aus einem geteilten Link oder einer
  *  Benachrichtigung: hinrollen und kurz hervorheben. Gibt die DOM-Id der
  *  hervorgehobenen Zeile zurück (oder null).
  *
- *  `bereit` heißt: Die Tagesordnung ist geladen. Das allein reicht aber nicht,
- *  und in den Zeilen unten stecken drei Fallen, die hier alle schon dazu
- *  geführt haben, dass die Seite oben stehen blieb:
- *
- *  1. Nachgefasst wird mit `setTimeout`, nicht mit requestAnimationFrame.
- *     Genau im gemeldeten Fall — Antippen einer Benachrichtigung — wacht die
- *     App gerade erst auf; ein Fenster, das noch nicht zeichnet, ruft keine
- *     Animationsbilder ab, und die Suche liefe nie an.
- *  2. Das sanfte Scrollen wird **einmal** angestoßen und dann in Ruhe
- *     gelassen. Es läuft über mehrere hundert Millisekunden; wer es in jedem
- *     Durchgang neu anstößt, setzt es immer wieder an den Anfang zurück — die
- *     Seite bewegt sich dann keinen Pixel.
- *  3. Auf das sanfte Scrollen ist kein Verlass. In einem Fenster, das gerade
- *     nicht zeichnet, fällt die Animation ersatzlos aus: Der Aufruf kehrt
- *     zurück, als sei alles gut, und die Seite steht weiter oben. Deshalb wird
- *     kurz darauf nachgesehen — hat sich nichts bewegt, springt es hart.
+ *  `bereit` heißt: Die Tagesordnung ist geladen. Dass das allein nicht
+ *  reicht, steht an `rolleZu`.
  */
 export function useTopSprung(
   ksinr: number | null, tops: string[], bereit: boolean,
@@ -496,6 +596,9 @@ export function useTopSprung(
    *  gemeint war. In der Sitzungsliste bleibt es beim kurzen Aufblitzen: Dort
    *  hat man die Liste danach noch vor sich und arbeitet weiter mit ihr. */
   dauerhaft = false,
+  /** DOM-Id, zu der es geht, wenn die Tagesordnung den Punkt nicht (mehr)
+   *  führt — in der Sitzungsliste die Karte der Sitzung. */
+  ersatz?: string,
 ): string | null {
   const [flashTop, setFlashTop] = useState<string | null>(null);
   const done = useRef(false);
@@ -503,46 +606,23 @@ export function useTopSprung(
 
   useEffect(() => {
     if (!ziel || !bereit || done.current) return;
-    const sanft = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    let versuche = 0;
-    let handle = 0 as unknown as ReturnType<typeof setTimeout>;
-    let nachschau = 0 as unknown as ReturnType<typeof setTimeout>;
     let entwarnung = 0 as unknown as ReturnType<typeof setTimeout>;
-    const suchen = () => {
-      const el = document.getElementById(ziel);
-      // Die Zeile muss da sein UND die Seite überhaupt scrollbar: Ein Aufruf,
-      // während das Dokument noch so hoch ist wie das Fenster, verpufft.
-      if (el && document.documentElement.scrollHeight > window.innerHeight + 4) {
+    const abbrechen = rolleZu(ziel, {
+      block: "center", ersatz,
+      beiStart: (id) => {
         done.current = true;
+        if (id !== ziel) return;
         // Den Zielpunkt kurz markieren: Nach dem Sprung stand die Zeile zwar
         // in der Mitte, sah aber aus wie jede andere — man musste raten,
         // welche gemeint war (Tims Befund 15.08.). Länger als der Ring um die
-        // Sitzungskarte (1,6 s): Der springt ins Auge, während man noch
-        // scrollt — die Zeile findet man erst, wenn die Bewegung steht.
+        // Sitzungskarte: Der springt ins Auge, während man noch scrollt — die
+        // Zeile findet man erst, wenn die Bewegung steht.
         setFlashTop(ziel);
         if (!dauerhaft) entwarnung = setTimeout(() => setFlashTop(null), 2500);
-        const vorher = window.scrollY;
-        // `center` statt `start`: Die Zeile steht mitten im Bild, mit dem
-        // Zusammenhang darüber und darunter — nicht am oberen Rand geklebt.
-        el.scrollIntoView({ behavior: sanft ? "smooth" : "auto", block: "center" });
-        if (sanft) {
-          nachschau = setTimeout(() => {
-            const r = el.getBoundingClientRect();
-            const imBild = r.top >= 0 && r.bottom <= window.innerHeight;
-            // Nur eingreifen, wenn wirklich nichts passiert ist: Eine noch
-            // laufende Animation hat sich längst ein Stück bewegt.
-            if (!imBild && Math.abs(window.scrollY - vorher) < 4) {
-              el.scrollIntoView({ behavior: "auto", block: "center" });
-            }
-          }, 500);
-        }
-        return;
-      }
-      if (++versuche < 40) handle = setTimeout(suchen, 100);
-    };
-    handle = setTimeout(suchen, 60);
-    return () => { clearTimeout(handle); clearTimeout(nachschau); clearTimeout(entwarnung); };
-  }, [ziel, bereit, dauerhaft]);
+      },
+    });
+    return () => { abbrechen(); clearTimeout(entwarnung); };
+  }, [ziel, bereit, dauerhaft, ersatz]);
 
   return flashTop;
 }
