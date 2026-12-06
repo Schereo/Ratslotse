@@ -37,8 +37,8 @@ from scripts.grant_admin import grant_admin  # noqa: E402
 RATSLOTSE_DB = os.environ["RATSLOTSE_DB"]
 COUNCIL_DB = os.environ["COUNCIL_DB"]
 
-IN_DER_WAHLPERIODE = date(2026, 10, 3)
-NACH_DER_WAHLPERIODE = date(2026, 11, 5)
+IN_DER_WAHLPERIODE = date(2026, 12, 6)
+NACH_DER_WAHLPERIODE = date(2031, 11, 5)
 
 
 def _nummern(frage: str) -> list[str]:
@@ -71,26 +71,54 @@ def test_jeder_paragraf_hat_titel_text_abschnitt_und_seite():
 
 
 def test_stichproben_aus_dem_wortlaut():
-    """Gegen das PDF nachgelesen (03.10.2026) — die Zahlen, nach denen
-    Menschen fragen."""
+    """Gegen das PDF nachgelesen (06.12.2026, Fassung vom 26.10.2026) — die
+    Zahlen, nach denen Menschen fragen."""
     doc = rop.load()
-    assert "bis zu fünf Minuten" in doc.section("15").text
+    assert "bis zu 5 Minuten" in doc.section("15").text
     assert "Bei Stimmengleichheit ist ein Antrag abgelehnt." in doc.section("18").text
     assert "spätestens 14 Tage vor der betreffenden Sitzung" in doc.section("23").text
     assert "Die Fragestunde endet nach 60 Minuten." in doc.section("23").text
     assert "spätestens 13 Tage vor dem vorgesehenen Sitzungstermin" in doc.section("3").text
-    assert "spätestens um 23 Uhr" in doc.section("3").text
+    assert "spätestens um 23:00 Uhr" in doc.section("3").text
     assert "Die Sitzungen sind nichtöffentlich." in doc.section("25").text
     # Listenpunkte bleiben eigene Zeilen (§ 13 Abs. 1 läuft über den Seitenumbruch).
     assert "\na) Unterbrechung der Sitzung,\nb) Ausschluss" in doc.section("13").text
+    # … und § 13 ein zweites Mal, in der Fassung von 2026 zwischen e) und f).
+    assert "\ne) Vertagung,\nf) Verweisung an einen Ausschuss," in doc.section("13").text
+
+
+def test_was_die_fassung_von_2026_geaendert_hat():
+    """Die Änderungen des Rates vom 26.10.2026 (Vorlage 26/0810), vom neuen Rat
+    am 02.11.2026 bestätigt — gegen die beschlossene Anlage 315818 gelesen.
+    Steht hier wieder der alte Wortlaut, ist die Datei zurückgedreht worden."""
+    doc = rop.load()
+    # § 18: Quorum für die namentliche Abstimmung, geheime Abstimmung neu.
+    assert "von mindestens einem Viertel der anwesenden Ratsmitglieder" in doc.section("18").text
+    assert ("(4) Über einen Antrag auf geheime Abstimmung wird mit Mehrheit beschlossen"
+            in doc.section("18").text)
+    assert "dies gilt nicht bei geheimer Abstimmung" in doc.section("20").text
+    # Der Rat hat 52 Mitglieder und den Oberbürgermeister.
+    assert "(36 Ratsmitglieder)" in doc.section("11").text
+    assert "(14 Ratsmitglieder)" in doc.section("14").text
+    # Ladung ohne Telefax, Vorsitz nach Zugehörigkeit statt Lebensalter.
+    assert "in Textform durch Brief oder E-Mail" in doc.section("2").text
+    assert "das dem Rat die längste Zeit angehört" in doc.section("7").text
+    assert "von dem/der Ratsvorsitzenden zu ziehende Los" in doc.section("19").text
+    # Drei Stellen, an denen das PDF von 2026 anders gesetzt ist als das alte:
+    # Aufzählungszeichen, Ergänzungsstrich am Zeilenende, Seitenumbruch vor
+    # einem Hauptwort.
+    assert "\n– Personalangelegenheiten,\n– persönliche" in doc.section("4").text
+    assert "Sozial-, Jugend- und Wohnungshilfe" in doc.section("4").text
+    assert "dem Oberbürgermeister dem Verwaltungsausschuss die Beschlüsse" in doc.section("10").text
 
 
 def test_kopf_traegt_fassung_beschluss_und_wahlperiode():
     doc = rop.load()
-    assert doc.version_date == "2021-07-19"
-    # Vorlage 21/0741: in der konstituierenden Sitzung unverändert bestätigt.
-    assert (doc.adopted_date, doc.adopted_template) == ("2021-11-01", "21/0741")
-    assert doc.term_end == "2026-10-31"
+    assert doc.version_date == "2026-10-26"
+    # Vorlage 26/0792: in der konstituierenden Sitzung in der Fassung des
+    # alten Rates vom 26.10.2026 beschlossen (Beschluss 22085, einstimmig).
+    assert (doc.adopted_date, doc.adopted_template) == ("2026-11-02", "26/0792")
+    assert doc.term_end == "2031-10-31"
     assert doc.source_url.startswith("https://www.oldenburg.de/") and doc.source_url.endswith(".pdf")
     assert doc.page_url(doc.section("15")).endswith("#page=7")
 
@@ -119,6 +147,8 @@ def test_kopf_traegt_fassung_beschluss_und_wahlperiode():
     ("Dürfen Ratsmitglieder Akten einsehen?", {"14"}),
     ("Kann ein Ratsmitglied aus der Sitzung geworfen werden?", {"17"}),
     ("Ist die Wahl im Rat geheim?", {"19"}),
+    ("Kann im Rat geheim abgestimmt werden?", {"18"}),
+    ("Wann ist eine Abstimmung im Rat geheim?", {"18"}),
     ("Wer schreibt das Protokoll?", {"20"}),
     ("Was ist der Unterschied zwischen Fraktion und Gruppe?", {"21"}),
     ("Wer legt fest, was auf die Tagesordnung kommt?", {"3"}),
@@ -251,26 +281,27 @@ def test_jeder_paragraf_ist_erreichbar():
 
 def test_in_der_wahlperiode_gilt_sie():
     assert rop.status(IN_DER_WAHLPERIODE)["state"] == "current"
-    assert "gilt für die Wahlperiode 2021–2026" in rop.version_line(IN_DER_WAHLPERIODE)
+    assert "gilt für die Wahlperiode 2026–2031" in rop.version_line(IN_DER_WAHLPERIODE)
     block = rop.prompt_block(rop.find("Wie lange darf man reden?"), IN_DER_WAHLPERIODE)
     assert "ACHTUNG" not in block
-    assert "Fassung vom 19.07.2021" in block and "KEIN Beschluss" in block
-    assert "bis zu fünf Minuten" in block
+    assert "Fassung vom 26.10.2026" in block and "KEIN Beschluss" in block
+    assert "am 02.11.2026 für die Wahlperiode 2026–2031 beschlossen" in block
+    assert "bis zu 5 Minuten" in block
 
 
 def test_nach_der_wahlperiode_sagt_sie_es():
     assert rop.status(NACH_DER_WAHLPERIODE)["state"] == "term_ended"
     block = rop.prompt_block(rop.find("Wie lange darf man reden?"), NACH_DER_WAHLPERIODE)
-    assert "ACHTUNG" in block and "31.10.2026" in block
+    assert "ACHTUNG" in block and "31.10.2031" in block
     karte = rop.card(rop.find("Wie lange darf man reden?"), NACH_DER_WAHLPERIODE)
     assert karte["state"] == "term_ended" and "galt" in karte["version"]
 
 
 def test_ein_juengerer_beschluss_ueberholt_sie():
-    neuer = [{"id": 4711, "session_date": "2026-11-03", "title": "Geschäftsordnung …",
+    neuer = [{"id": 4711, "session_date": "2028-03-06", "title": "Geschäftsordnung …",
               "outcome": "accepted"}]
     block = rop.prompt_block(rop.find("Wie lange darf man reden?"), NACH_DER_WAHLPERIODE, neuer)
-    assert "[4711]" in block and "03.11.2026" in block
+    assert "[4711]" in block and "06.03.2028" in block
     assert rop.card(rop.find("Wie lange darf man reden?"), None, neuer)["state"] == "superseded"
 
 
@@ -288,25 +319,28 @@ class _FakeStore:
 def test_nur_beschluesse_ueber_die_geschaeftsordnung_selbst_zaehlen():
     store = _FakeStore([
         {"id": 1, "title": "Geschäftsordnungsantrag der BSW-Fraktion auf Vertagung",
-         "outcome": "rejected", "session_date": "2026-06-01"},
+         "outcome": "rejected", "session_date": "2027-06-01"},
         {"id": 2, "title": "Geschäftsordnung des Gestaltungsbeirates",
-         "outcome": "accepted", "session_date": "2026-06-27"},
+         "outcome": "accepted", "session_date": "2027-06-27"},
         {"id": 3, "title": "Geschäftsordnung für den Rat, den Verwaltungsausschuss und die "
                            "Ratsausschüsse - Beschluss", "outcome": "accepted",
-         "session_date": "2026-11-03"},
+         "session_date": "2031-11-03"},
         {"id": 4, "title": "Änderung der Geschäftsordnung des Rates (SPD-Fraktion)",
-         "outcome": "rejected", "session_date": "2026-12-01"},
+         "outcome": "rejected", "session_date": "2028-12-01"},
     ])
     assert [r["id"] for r in rop.newer_adoptions(store)] == [3]
-    assert store.gefragt == "2021-11-01"
+    assert store.gefragt == "2026-11-02"
     assert rop.newer_adoptions(_FakeStore(fehler=True)) == []
 
 
 def test_store_findet_die_geschaeftsordnungs_beschluesse_des_rates(tmp_path):
+    """Der Tag des Beschlusses, mit dem die gespeicherte Fassung beschlossen
+    wurde, zählt NICHT als jünger: Sonst meldete der Herzschlag die eben
+    eingespielte Fassung sofort wieder als überholt."""
     store = CouncilStore(tmp_path / "c.sqlite")
     with store._conn:
-        for ksinr, gremium, tag in ((1, "Rat", "2021-11-01"), (2, "Rat", "2026-11-03"),
-                                    (3, "Ausschuss für Allgemeine Angelegenheiten", "2026-10-20")):
+        for ksinr, gremium, tag in ((1, "Rat", "2026-11-02"), (2, "Rat", "2028-03-06"),
+                                    (3, "Ausschuss für Allgemeine Angelegenheiten", "2028-02-20")):
             store._conn.execute(
                 "INSERT INTO council_sessions (ksinr, committee, session_date, session_time, "
                 "location, fetched_at) VALUES (?, ?, ?, '16:00', 'Rathaus', '')",
@@ -318,10 +352,11 @@ def test_store_findet_die_geschaeftsordnungs_beschluesse_des_rates(tmp_path):
             store._conn.execute(
                 "INSERT INTO council_decisions (ksinr, position, kind, title, outcome) "
                 "VALUES (?, 0, 'decision', ?, 'accepted')", (ksinr, titel))
-    zeilen = store.rules_of_procedure_decisions(after="2021-11-01")
+    assert rop.load().adopted_date == "2026-11-02"
+    zeilen = store.rules_of_procedure_decisions(after="2026-11-02")
     assert [(z["session_date"], z["title"]) for z in zeilen] == [
-        ("2026-11-03", "Geschäftsordnung für den Rat - Beschluss")]
-    assert [r["session_date"] for r in rop.newer_adoptions(store)] == ["2026-11-03"]
+        ("2028-03-06", "Geschäftsordnung für den Rat - Beschluss")]
+    assert [r["session_date"] for r in rop.newer_adoptions(store)] == ["2028-03-06"]
     store.close()
 
 
@@ -364,7 +399,7 @@ def test_der_wortlaut_erreicht_beide_antwortwege(name, monkeypatch):
     block = rop.prompt_block(rop.find("Wie lange darf man reden?"), IN_DER_WAHLPERIODE)
     with pytest.raises(RuntimeError):
         list(getattr(qa, name)("Wie lange darf man reden?", [], rules_block=block) or [])
-    assert "bis zu fünf Minuten" in gesehen["prompt"]
+    assert "bis zu 5 Minuten" in gesehen["prompt"]
 
 
 def test_eine_regelfrage_ist_keine_unklare_frage():
@@ -395,7 +430,7 @@ def _ask(client, monkeypatch, frage: str, *, unklar: bool = False, treffer=None)
         gesehen["rules_block"] = kwargs.get("rules_block", "")
         gesehen["gross"] = kwargs.get("gross")
         gesehen["typ"] = kwargs.get("typ")
-        yield "Nach § 15 Abs. 5 der Geschäftsordnung bis zu fünf Minuten."
+        yield "Nach § 15 Abs. 5 der Geschäftsordnung bis zu 5 Minuten."
 
     monkeypatch.setattr(council_router, "_qa_retrieve",
                         lambda *a, **k: (list(treffer or []), "semantisch"))
@@ -426,7 +461,7 @@ def test_regelfrage_ohne_beschluss_wird_beantwortet(client, monkeypatch):
     karte = quellen["rules_of_procedure"]
     assert [s["label"] for s in karte["sections"]] == ["§ 15"]
     assert karte["sections"][0]["url"].endswith("#page=7")
-    assert "bis zu fünf Minuten" in karte["sections"][0]["text"]
+    assert "bis zu 5 Minuten" in karte["sections"][0]["text"]
     # Der Wortlaut IST der Beleg — kein „dünne Beleglage"-Hinweis daneben.
     assert quellen["evidence_level"] == "solide"
     done = next(e for e in gesehen["events"] if e["type"] == "done")
@@ -528,6 +563,36 @@ def test_parser_setzt_trennungen_listen_und_seitenumbrueche_zusammen():
                                      "– sie nicht wiederholen. Die Ladung erfolgt")
 
 
+def test_parser_liest_die_setzweise_der_fassung_von_2026():
+    """Vier Dinge setzt die Lesefassung vom 26.10.2026 anders als die von 2021
+    — jedes hat beim ersten Einlesen den Wortlaut beschädigt: „•" statt des
+    Wingdings-Punkts, ein Ergänzungsstrich am Zeilenende („Jugend-" / „und"),
+    ein Seitenumbruch vor einem Hauptwort (§ 10) und ein Listenbuchstabe
+    allein auf der ersten Zeile einer Seite (§ 13 „f)")."""
+    from scripts.fetch_rules_of_procedure import parse
+
+    seiten = [
+        "1.02\n\nSeite 1 von 3\n\nG e s c h ä f t s o r d n u n g\n\n"
+        "für den Rat der Stadt Oldenburg (Oldb)\nvom 26. Oktober 2026\n",
+        "1.02\n\nSeite 2 von 3\n\nI. Abschnitt:  R a t\n\n§ 4\n\nÖffentlichkeit\n\n"
+        "(1) Nichtöffentlich bei:\n\n•\nPersonalangelegenheiten,\n\n•\nAngelegenheiten\n"
+        "der\nSozial-,\nJugend-\nund\nWohnungshilfe,\n\n§ 10\n\nVorbereitung\n\n"
+        "(1) Es werden von dem Oberbürgermeister dem\n",
+        "1.02\n\nSeite 3 von 3\n\nVerwaltungsausschuss die Beschlüsse zugeleitet.\n\n"
+        "§ 13\n\nAnträge\n\n(1) Anträge auf\n\ne) Vertagung,\n",
+        "1.02\n\nSeite 4 von 3\n\n\nf)\nVerweisung an einen Ausschuss,\n\n"
+        "(2) Über diese Anträge wird abgestimmt.\n",
+    ]
+    _kopf, paragrafen = parse(seiten)
+    texte = {p["number"]: p["text"] for p in paragrafen}
+    assert texte["4"] == ("(1) Nichtöffentlich bei:\n– Personalangelegenheiten,\n"
+                          "– Angelegenheiten der Sozial-, Jugend- und Wohnungshilfe,")
+    assert texte["10"] == ("(1) Es werden von dem Oberbürgermeister dem "
+                           "Verwaltungsausschuss die Beschlüsse zugeleitet.")
+    assert texte["13"] == ("(1) Anträge auf\ne) Vertagung,\nf) Verweisung an einen Ausschuss,\n"
+                           "(2) Über diese Anträge wird abgestimmt.")
+
+
 # ---- Lotti -------------------------------------------------------------------
 
 def _lotti_prompt(frage: str, route: str = "/council/session") -> str:
@@ -566,7 +631,7 @@ def test_lotti_belegt_den_paragrafen_mit_einem_chip():
 
     belege = lotti.kontext_belege({"rules_of_procedure": rop.find("Wie lange darf man reden?")})
     assert belege == [{"label": "Geschäftsordnung des Rates, § 15 Redeordnung, Redezeit",
-                       "year": 2021, "url": rop.load().source_url + "#page=7"}]
+                       "year": 2026, "url": rop.load().source_url + "#page=7"}]
     # Ohne einzelnen Paragrafen: das PDF selbst.
     assert lotti.kontext_belege({"rules_of_procedure": rop.Selection(overview=True)})[0][
         "url"] == rop.load().source_url

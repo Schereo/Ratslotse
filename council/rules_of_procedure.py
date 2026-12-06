@@ -258,9 +258,13 @@ TRIGGERS: dict[str, _Trigger] = {
             r"|welche mehrheit (?:braucht|benoetigt|ist noetig|ist erforderlich|reicht)"
             r"|mehrheit (?:braucht|benoetigt|noetig|erforderlich|reicht)"
             r"|enthaltung\w* .{0,30}(?:zaehl|gelten|gewertet|wirken)"
-            r"|(?:zaehlen|gelten|zaehlt|gilt) .{0,20}enthaltung"),
+            r"|(?:zaehlen|gelten|zaehlt|gilt) .{0,20}enthaltung"
+            # Seit der Fassung vom 26.10.2026 regelt § 18 Abs. 4 die geheime
+            # ABSTIMMUNG; bis dahin kannte die Geschäftsordnung „geheim" nur
+            # bei Wahlen (§ 19), und der Auslöser stand dort.
+            r"|\bgeheim\w* (?:abstimm|abgestimmt)|\babstimm\w* .{0,30}\bgeheim"),
     "19": _Trigger(
-        own=r"\bgeheim\w* (?:wahl|abstimmung|gewaehlt|waehlen|abgestimmt)|\bwahlgang"
+        own=r"\bgeheim\w* (?:wahl|gewaehlt|waehlen)|\bwahlgang"
             r"|\bdurch zuruf|\bper zuruf|\blosentscheid|\blos (?:entscheidet|gezogen|ziehen)"
             r"|wie (?:wird|werden|waehlt) .{0,40}(?:im|vom|durch den) rat gewaehlt"
             r"|wie waehlt der rat|wahlen im rat"
@@ -481,7 +485,7 @@ def _datum(iso: str | None) -> str:
 
 
 def _wahlperiode(doc: RulesOfProcedure) -> str:
-    """„2021–2026" aus Beschluss und Ende der Wahlperiode."""
+    """„2026–2031" aus Beschluss und Ende der Wahlperiode."""
     von = (doc.adopted_date or doc.version_date)[:4]
     bis = (doc.term_end or "")[:4]
     return f"{von}–{bis}" if bis else von
@@ -554,7 +558,7 @@ def prompt_block(sel: Selection, today: date | None = None,
         teile.append(
             f"ACHTUNG: Diese Fassung galt für die Wahlperiode {_wahlperiode(doc)}, die am "
             f"{_datum(doc.term_end)} endete. Der neue Rat gibt sich eine eigene "
-            "Geschäftsordnung (2021 bestätigte er die bisherige unverändert); ob die "
+            "Geschäftsordnung (2021 und 2026 bestätigte er jeweils die bisherige); ob die "
             "neue abweicht, liegt nicht vor. Sag das in einem Satz.\n")
     if sel.overview:
         inhalt = " · ".join(f"{s.label} {s.title}" for s in doc.sections)

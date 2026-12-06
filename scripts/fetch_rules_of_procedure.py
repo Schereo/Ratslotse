@@ -19,11 +19,22 @@ Aufrufe::
 
     python scripts/fetch_rules_of_procedure.py            # PDF laden, Datei schreiben
     python scripts/fetch_rules_of_procedure.py --pdf x.pdf  # aus lokaler Datei
+    python scripts/fetch_rules_of_procedure.py --url https://…/1.02_JJJJMMTT.pdf \
+        --adopted JJJJ-MM-TT --template NN/NNNN --term-end JJJJ-MM-TT   # neue Fassung
     python scripts/fetch_rules_of_procedure.py --check    # nur prüfen: neue Lesefassung?
 
 ``--check`` vergleicht den Link der Stadt-Seite „Satzungen – Stadtrecht" mit
 dem gespeicherten. Die Dateinamen tragen das Datum der Fassung
-(``1.02_20210719.pdf``); eine neue Fassung heißt also anders.
+(``1.02_20261026_b.pdf``); eine neue Fassung heißt also anders.
+
+**Eine neue Fassung einspielen** (zuletzt 12/2026, Fassung vom 26.10.2026):
+mit ``--url`` und dem Link, den ``--check`` nennt — er wird geladen UND als
+Quelle gespeichert. ``--pdf`` allein lässt die gespeicherte Adresse stehen,
+die Karte verlinkte dann weiter die alte Datei. ``PDF_URL`` unten mitziehen.
+Danach den Wortlaut im Diff lesen: Jede Lesefassung setzt die Stadt etwas
+anders (2026: „•" statt Wingdings-Punkt, Seitenumbruch vor einem Hauptwort,
+„f)" allein auf der Zeile), und ``TRIGGERS`` in
+``council/rules_of_procedure.py`` hängt an den Paragrafennummern.
 """
 from __future__ import annotations
 
@@ -40,7 +51,7 @@ WURZEL = Path(__file__).resolve().parents[1]
 ZIEL = WURZEL / "council" / "rules_of_procedure.json"
 
 PDF_URL = ("https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/"
-           "22_Rechtsamt/1.02_20210719.pdf")
+           "22_Rechtsamt/1.02_20261026_b.pdf")
 LISTING_URL = ("https://www.oldenburg.de/startseite/rathaus/politik-verwaltung/"
                "stadtverwaltung/satzungen-stadtrecht.html")
 #: Unter dieser Nummer führt die Stadt die Geschäftsordnung im Stadtrecht.
@@ -53,9 +64,14 @@ _TEIL_RE = re.compile(r"^(I|II|III|IV|V)\.\s*Abschnitt:\s*(.+)$")
 _PARAGRAF_RE = re.compile(r"^§\s*(\d+[a-z]?)$")
 #: „a) Unterbrechung der Sitzung," — ein Listenpunkt, kein Satzrest, auch
 #: wenn er klein anfängt (§ 13 Abs. 1 läuft so über den Seitenumbruch).
-_AUFZAEHLUNG_RE = re.compile(r"^[a-z]\)\s")
-#: Das Aufzählungszeichen der Vorlage (Wingdings, Privatbereich).
-_PUNKT = ""
+_AUFZAEHLUNG_RE = re.compile(r"^[a-z]\)(?:\s|$)")
+#: Die Aufzählungszeichen der Vorlage: bis 2021 ein Wingdings-Punkt
+#: (Privatbereich), in der Fassung vom 26.10.2026 ein „•". Beide stehen
+#: allein auf ihrer Zeile und werden zu „–".
+_PUNKTE = ("\uf0b7", "•")
+#: Womit ein neuer Absatz, Paragraf oder Abschnitt beginnt — dort setzt ein
+#: Seitenumbruch nichts fort.
+_NEUER_ABSATZ_RE = re.compile(r"^(?:\(\d+\)|§\s*\d|(?:I|II|III|IV|V)\.\s*Abschnitt)")
 _SATZENDE = (".", ":", ";", "!", "?")
 
 
@@ -74,7 +90,10 @@ def _zeilen_fuegen(zeilen: list[str]) -> str:
     """Zeilen eines Blocks zu einem Absatz — Trennstriche am Zeilenende auflösen.
 
     „einzuberu-" + „fen" wird „einzuberufen"; „E-" + „Mail-Adresse" bleibt
-    „E-Mail-Adresse" (Großbuchstabe danach heißt: echter Bindestrich).
+    „E-Mail-Adresse" (Großbuchstabe danach heißt: echter Bindestrich); „Jugend-"
+    + „und Wohnungshilfe" bleibt „Jugend- und Wohnungshilfe" (Ergänzungsstrich
+    — die Fassung von 2026 bricht genau dort um, bis 2021 stand es auf einer
+    Zeile).
     """
     text = ""
     for zeile in zeilen:
@@ -83,8 +102,10 @@ def _zeilen_fuegen(zeilen: list[str]) -> str:
             continue
         if not text:
             text = zeile
-        elif text.endswith("-") and not text.endswith(" -") and zeile[:1].islower() \
-                and not re.match(r"(?:und|oder|bzw)\b", zeile):
+        elif text.endswith("-") and not text.endswith(" -") \
+                and re.match(r"(?:und|oder|bzw)\b", zeile):
+            text += " " + zeile
+        elif text.endswith("-") and not text.endswith(" -") and zeile[:1].islower():
             text = text[:-1] + zeile
         elif text.endswith("-") and not text.endswith(" -"):
             text += zeile
@@ -120,12 +141,17 @@ def parse(seiten: list[str]) -> tuple[dict, list[dict]]:
         roh = [z.strip() for z in seite.splitlines()]
         roh = [z for z in roh if not _KOPF_RE.match(z)]
         # Seitenumbruch mitten im Satz: kein Trenner, wenn die letzte
-        # Textzeile davor nicht endet und die nächste klein anfängt.
+        # Textzeile davor nicht endet und die nächste nichts Neues beginnt
+        # (Absatz, Paragraf, Listenpunkt). Bis 2021 hieß die Bedingung „die
+        # nächste fängt klein an" — in der Fassung von 2026 bricht § 10 Abs. 1
+        # vor „Verwaltungsausschuss" um, und der Absatz zerfiel in zwei.
         if zeilen:
             letzte = next((z for _, z in reversed(zeilen) if z), "")
             erste = next((z for z in roh if z), "")
-            if (letzte and not letzte.endswith(_SATZENDE) and erste[:1].islower()
-                    and not _AUFZAEHLUNG_RE.match(erste)):
+            if (letzte and erste and not letzte.endswith(_SATZENDE)
+                    and not _NEUER_ABSATZ_RE.match(erste)
+                    and not _AUFZAEHLUNG_RE.match(erste)
+                    and erste not in _PUNKTE and not erste.startswith("- ")):
                 while zeilen and not zeilen[-1][1]:
                     zeilen.pop()
                 while roh and not roh[0]:
@@ -177,7 +203,7 @@ def parse(seiten: list[str]) -> tuple[dict, list[dict]]:
             continue
         if not zeile:
             block_schliessen()
-        elif zeile == _PUNKT:
+        elif zeile in _PUNKTE:
             block_schliessen()
             block.append("–")
         elif _AUFZAEHLUNG_RE.match(zeile) or zeile.startswith("- "):
@@ -192,11 +218,11 @@ def parse(seiten: list[str]) -> tuple[dict, list[dict]]:
     return {"title": titel, "version_date": fassung}, paragrafen
 
 
-def lade_pdf(quelle: str | None) -> bytes:
+def lade_pdf(quelle: str | None, url: str = PDF_URL) -> bytes:
     if quelle:
         return Path(quelle).read_bytes()
     import requests
-    antwort = requests.get(PDF_URL, headers={"User-Agent": UA}, timeout=TIMEOUT)
+    antwort = requests.get(url, headers={"User-Agent": UA}, timeout=TIMEOUT)
     antwort.raise_for_status()
     return antwort.content
 
@@ -228,6 +254,8 @@ def aktueller_link() -> str | None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     ap.add_argument("--pdf", help="lokale PDF-Datei statt Download")
+    ap.add_argument("--url", help="Adresse einer neuen Lesefassung (nennt --check); "
+                                  "wird geladen und als Quelle gespeichert")
     ap.add_argument("--check", action="store_true",
                     help="nur prüfen, ob die Stadt eine neue Lesefassung verlinkt")
     ap.add_argument("--adopted", help="Datum des Ratsbeschlusses (JJJJ-MM-TT)")
@@ -245,19 +273,20 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         if link != gespeichert:
             print(f"✗ Neue Lesefassung verlinkt:\n  {link}\n  gespeichert: {gespeichert}\n"
-                  f"  → python scripts/fetch_rules_of_procedure.py --pdf <datei> "
+                  f"  → python scripts/fetch_rules_of_procedure.py --url {link} "
                   f"--adopted … --template … --term-end …")
             return 1
         print(f"✓ Die Stadt verlinkt weiter {link}")
         return 0
 
-    daten = lade_pdf(args.pdf)
+    daten = lade_pdf(args.pdf, args.url or PDF_URL)
     kopf, paragrafen = parse(seiten_aus_pdf(daten))
     adopted = alt.get("adopted") or {}
     out = {
         **kopf,
         "short_title": "Geschäftsordnung des Rates",
-        "source_url": alt.get("source_url") if args.pdf and alt.get("source_url") else PDF_URL,
+        "source_url": args.url or (
+            alt.get("source_url") if args.pdf and alt.get("source_url") else PDF_URL),
         "listing_url": LISTING_URL,
         "sha256": hashlib.sha256(daten).hexdigest(),
         "fetched": date.today().isoformat(),
