@@ -85,23 +85,91 @@ public final class AppModel {
     public func feature(_ key: String) -> Bool { features.contains(key) }
 
     /// Der entsperrte Notiz-Schlüssel dieser Sitzung (Plan
-    /// `docs/plan-notizen-app.md`). Im Speicher immer; in der Keychain nur
-    /// mit „Auf diesem Gerät merken". Abmelden räumt beides.
+    /// `docs/plan-notizen-app.md`). Im Speicher, bis die App ihn nach einer
+    /// Weile im Hintergrund von selbst vergisst; auf dem Gerät nur hinter
+    /// Face ID (`NoteKeyVault`). Abmelden räumt beides.
     public private(set) var notesKey: Data?
+    /// Liegt der Schlüssel hinter Face ID auf diesem Gerät? Dann öffnet ein
+    /// Blick die Notizen — ohne Passkey-Abfrage, ohne Passphrase.
+    public private(set) var notesOnDevice = false
+    /// An invite to a shared note waiting to be shown (`/notiz-einladung`).
+    var noteInvite: NoteInviteRequest?
+    /// After joining: open this shared note at its agenda item or decision —
+    /// the `NoteCard` there picks it up.
+    var pendingSharedNote: PendingSharedNote?
     private let noteVault = NoteKeyVault()
+    private var notesBackgroundedAt: Date?
+    /// So lange darf die App im Hintergrund liegen, bevor die Notizen wieder
+    /// zu sind — kurz genug für ein liegengelassenes iPhone, lang genug, um
+    /// zwischendurch etwas nachzuschlagen.
+    static let notesAutoLock: TimeInterval = 5 * 60
 
-    public func setNotesKey(_ dk: Data, remember: Bool) {
+    /// Offen — und auf diesem Gerät hinter Face ID gemerkt, wo es einen
+    /// Gerätecode gibt (es gibt kein Merken ohne Schutz mehr).
+    public func setNotesKey(_ dk: Data) {
         notesKey = dk
         guard let owner = user?.id else { return }
-        if remember { noteVault.save(dk, owner: owner) } else { noteVault.delete(owner: owner) }
+        notesOnDevice = noteVault.save(dk, owner: owner)
     }
 
     public func restoreNotesKey(owner: Int) {
-        if notesKey == nil { notesKey = noteVault.load(owner: owner) }
+#if DEBUG
+        // Visual QA: a notes key without typing a passphrase (`simctl`
+        // cannot type) — `RATSLOTSE_DEBUG_NOTES_KEY=<base64>`.
+        if notesKey == nil, let raw = ratsDebugValue("RATSLOTSE_DEBUG_NOTES_KEY"), let dk = Data(base64Encoded: raw) {
+            notesKey = dk
+            return
+        }
+        if ratsDebugValue("RATSLOTSE_DEBUG_NOTES_ON_DEVICE") != nil { notesOnDevice = true; return }
+#endif
+        guard notesKey == nil else { return }
+        switch noteVault.stand(owner: owner) {
+        case .legacy:
+            // Von vor 12/2026, offen gemerkt: einmal noch ohne Rückfrage
+            // öffnen und dabei hinter Face ID verlegen.
+            if let dk = noteVault.loadLegacy(owner: owner) {
+                notesKey = dk
+                notesOnDevice = noteVault.save(dk, owner: owner)
+                if !notesOnDevice { noteVault.delete(owner: owner) }
+            }
+        case .protected:
+            notesOnDevice = true
+        case .none:
+            notesOnDevice = false
+        }
     }
 
-    public func lockNotes() {
+    /// Öffnen mit Face ID, Touch ID oder Gerätecode. `false`, wenn abgebrochen
+    /// oder der Schlüssel nicht mehr da ist.
+    public func unlockNotesOnDevice() async -> Bool {
+        guard let owner = user?.id else { return false }
+        let vault = noteVault
+        let dk = await Task.detached { vault.load(owner: owner, reason: "Deine Notizen öffnen") }.value
+        guard let dk else {
+            notesOnDevice = vault.stand(owner: owner) == .protected
+            return false
+        }
+        notesKey = dk
+        return true
+    }
+
+    /// Automatisch sperren: Nach `notesAutoLock` im Hintergrund vergisst die
+    /// App den Schlüssel; auf dem Gerät bleibt er hinter Face ID liegen.
+    func notesScenePhase(active: Bool) {
+        if !active {
+            if notesBackgroundedAt == nil { notesBackgroundedAt = Date() }
+            return
+        }
+        if let since = notesBackgroundedAt, Date().timeIntervalSince(since) > Self.notesAutoLock {
+            notesKey = nil
+        }
+        notesBackgroundedAt = nil
+    }
+
+    /// Vergessen, auch auf dem Gerät — nach „Neu anfangen".
+    public func forgetNotesKey() {
         notesKey = nil
+        notesOnDevice = false
         if let owner = user?.id { noteVault.delete(owner: owner) }
     }
 
@@ -525,6 +593,8 @@ public final class AppModel {
             case .subscriptions: return "Abos"
             case .analysis: return "Auswertung"
             case .saved: return "Merkliste"
+            case .majorities: return "Mehrheitsrechner"
+            case .notes: return "Meine Notizen"
             default: break
             }
         }
@@ -705,6 +775,11 @@ public final class AppModel {
             Task { await verifyEmail(token: token) }
         case .resetPassword(let token): authPresentation = .resetPassword(token: token)
         case .web(let url): UIApplication.shared.open(url)
+        // Kein Ziel im Stapel, sondern ein Blatt über allem (`NoteInviteSheet`):
+        // Wer eingeladen wurde, landet nach dem Beitreten am Punkt oder
+        // Beschluss — dorthin führt erst das Blatt.
+        case let .noteInvite(id, address, secret):
+            noteInvite = NoteInviteRequest(inviteID: id, address: address, secret: secret)
         case .sessions:
             selectedTab = .council
             councilSection = .sessions

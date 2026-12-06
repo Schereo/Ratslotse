@@ -30,6 +30,26 @@ export const OEFFENTLICHE_PFADE = [
   "/wahlabend",
   "/wahlabend/stichwahl",
   "/wahlabend/ob",
+  // Der Haushalt (seit 12/2026, Tims Entscheidung 04.12.2026): öffentlich wie
+  // Beschlüsse und Sitzungen — die Zahlen sind Veröffentlichungen der Stadt,
+  // und die App verlinkt hierher, wo man im Browser meist nicht angemeldet
+  // ist. Die Endpunkte dahinter (`/api/council/budget…`) sind offen. Jede
+  // Seite einzeln, wie alles hier: kein Präfix-Vergleich.
+  "/haushalt",
+  "/haushalt/bereich",
+  "/haushalt/einnahmen",
+  "/haushalt/investitionen",
+  "/haushalt/konzern",
+  "/haushalt/labor",
+  "/haushalt/mitreden",
+  "/haushalt/personal",
+  "/haushalt/pflicht",
+  "/haushalt/plan-ist",
+  "/haushalt/produkte",
+  "/haushalt/pruefung",
+  "/haushalt/schulden",
+  "/haushalt/steuer",
+  "/haushalt/vergleich",
   // „Mein Viertel" (/viertel, /karte) stand hier bis 09/2026. Seit dem Umzug
   // auf die vereinte Karte liegt es hinter der Anmeldung (Tims Entscheidung
   // 07.09.2026, STADTKARTE-PLAN.md): Ein geteilter Tafel-Link führt zur

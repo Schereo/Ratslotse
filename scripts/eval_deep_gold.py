@@ -20,17 +20,21 @@ Datenbank-Kopie; nur die Ablage des Jobs geht in eine Wegwerf-DB::
     python scripts/eval_deep_gold.py --db /pfad/council.sqlite --label nachher --premium
 
 Braucht ``OPENROUTER_API_KEY`` und fastembed. Ergebnisse unter
-``eval/results/deep_gold/<label>.json``.
+``eval/results/deep_gold/<label>.json`` (lokal) bzw. ``data/eval_gold/deep-<label>.json``
+(auf einem Server — ``eval/`` räumt der Deploy weg), dazu ein Lauf für den
+Benchmark-Bereich im Admin-Panel (``kern/benchmarks.py``).
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import statistics
 import sys
 import tempfile
 import time
 import uuid
+from datetime import datetime
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -44,6 +48,8 @@ from kern import llm  # noqa: E402
 
 CASES = ROOT / "eval" / "cases_deep_gold.json"
 RESULTS = ROOT / "eval" / "results" / "deep_gold"
+#: Auf den Servern: neben den Läufen von Frag den Rat (``data/`` überlebt den Deploy).
+SERVER_RESULTS = ROOT / "data" / "eval_gold"
 # Richter: Claude Opus 5.5 (01.10.2026). Der Richter läuft nur in unseren
 # Messungen, nie für Nutzer*innen — Kosten und Datenschutz-Routing des
 # Produkts gelten hier nicht. Gemessen an 14 gespeicherten Antworten, je zwei
@@ -196,36 +202,204 @@ def _bewerten(case: dict, urteil: dict, punktregel: bool = False) -> dict:
     kern = [p["id"] for p in case["pflicht"] if p["gewicht"] >= 3]
     schwelle = 0.0 if (punktregel and case.get("punktfrage")) else 0.6
     bestanden = (abdeckung >= schwelle and all(k in erfuellt for k in kern) and not verstoesse)
-    return {"abdeckung": round(abdeckung, 2), "erfuellt": erfuellt,
+    # Nur das Wichtige (Tim, 03.12.2026: es muss nicht alles drinstehen, was es
+    # gibt — die wichtigsten Informationen schon). Gewicht ≥ 2 und Kernfakten.
+    wichtig = [p for p in case["pflicht"] if p["gewicht"] >= 2]
+    wichtig_anteil = (sum(p["gewicht"] for p in wichtig if p["id"] in erfuellt)
+                      / sum(p["gewicht"] for p in wichtig)) if wichtig else abdeckung
+    kern_anteil = (sum(1 for k in kern if k in erfuellt) / len(kern)) if kern else 1.0
+    return {"abdeckung": round(abdeckung, 2), "wichtig": round(wichtig_anteil, 2),
+            "kern": round(kern_anteil, 2), "erfuellt": erfuellt,
             "verfehlt": [p["id"] for p in case["pflicht"] if p["id"] not in erfuellt],
             "verstoesse": verstoesse, "bestanden": bestanden}
 
 
-def lauf(db: Path, label: str, premium: bool, nur: str | None) -> Path:
-    from app import deepresearch
-    from council import qa
+def _unterlagen(m: dict) -> dict:
+    """Das Material eines Jobs als Argumente für ``qa.deep_bericht_stream``/``_prompt``."""
+    return {"presse": m.get("press_releases"), "debatten": m.get("debates"),
+            "geld": m.get("money"), "planungen": m.get("planning_procedures"),
+            "anlagen": m.get("attachments"), "stand": m.get("records_state")}
 
+
+PASSAGE_MARKE = "… WEITER HINTEN IN DER VORLAGE: "
+
+
+def _bericht_ohne_nachfassen(job, m: dict, vorher: dict, db: Path) -> str:
+    """Der Bericht aus dem Material VOR dem Nachfassen — für den gepaarten Vergleich."""
+    from council import qa
+    from council.store import CouncilStore
+    kandidaten = []
+    for c in m.get("candidates", []):
+        if c["id"] not in set(vorher["decisions"]):
+            continue
+        c = dict(c)
+        if PASSAGE_MARKE in (c.get("vorlage_excerpt") or ""):
+            c["vorlage_excerpt"] = c["vorlage_excerpt"].split(PASSAGE_MARKE)[0].strip()
+        kandidaten.append(c)
+    store = CouncilStore(db)
+    try:
+        stand = qa.aktenstand(store, kandidaten)
+    finally:
+        store.close()
+    return "".join(qa.deep_bericht_stream(
+        job.suchfrage, kandidaten,
+        presse=[p for p in m.get("press_releases", []) if p["id"] in set(vorher["press"])],
+        debatten=[d for d in m.get("debates", []) if d["id"] in set(vorher["speeches"])],
+        geld=m.get("money"), planungen=m.get("planning_procedures"),
+        anlagen=m.get("attachments"), stand=stand, model=job.model))
+
+
+def lauf(db: Path, label: str, premium: bool, nur: str | None, agent: bool = False,
+         agent_model: str | None = None, report_model: str | None = None,
+         nur_material: bool = False, gepaart: bool = False, mit_befunden: bool = False,
+         varianten: str = "") -> Path:
+    from app import deepresearch
+    from council import qa, research_agent
+
+    start = datetime.now()
     cases = json.loads(CASES.read_text(encoding="utf-8"))
     cases = faelle_waehlen(cases, "deep", nur)
     ergebnisse = []
+    if nur_material:
+        # Nur die Suche messen: Welche Belegstellen liegen dem Bericht vor?
+        # Ohne Bericht und ohne Richter — deterministisch, und es kostet nur
+        # die Zerlegung (und das Nachfassen, wenn es an ist). So lässt sich an
+        # der Suche drehen, ohne je Fall sieben Cent Richter zu zahlen.
+        deepresearch._schreiben_und_abschliessen = lambda job, *a, **k: deepresearch._finish(job)
     with tempfile.TemporaryDirectory() as tmp:
         ratslotse_db = str(Path(tmp) / "ratslotse.sqlite")
         for case in cases:
             job = deepresearch.DeepJob(id=uuid.uuid4().hex, user_id=0,
                                        question=case["question"],
-                                       model=qa.deep_model_for(premium), premium=premium)
+                                       model=report_model or qa.deep_model_for(premium),
+                                       premium=premium, agent=agent, agent_model=agent_model)
             t0 = time.perf_counter()
             deepresearch._run(job, ratslotse_db, str(db))
             dauer = round(time.perf_counter() - t0, 1)
             m = job.material or {}
             bericht = _bericht_aus(job.events)
             material = _material_pruefen(case, m)
-            urteil = _judge(case, bericht)
-            wertung = _bewerten(case, urteil)
+            # Gepaart messen: dasselbe Material ohne das, was das Nachfassen
+            # dazugeholt hat. Zwei getrennte Läufe schwanken allein durch die
+            # Zerlegung um mehrere Belege.
+            vorher = ((m.get("notes") or {}).get("before") or None) if agent else None
+            material_vorher = None
+            if vorher:
+                material_vorher = _material_pruefen(case, {
+                    **m,
+                    "candidates": [c for c in m.get("candidates", []) if c["id"] in set(vorher["decisions"])],
+                    "debates": [d for d in m.get("debates", []) if d["id"] in set(vorher["speeches"])],
+                    "press_releases": [x for x in m.get("press_releases", []) if x["id"] in set(vorher["press"])],
+                })
+            bericht_vorher = urteil_vorher = wertung_vorher = None
+            bericht_befunde = wertung_befunde = None
+            weitere: dict[str, dict] = {}
+            if nur_material:
+                urteil = {}
+                wertung = {"abdeckung": 0.0, "erfuellt": [], "verfehlt": [], "verstoesse": [],
+                           "bestanden": False}
+            else:
+                urteil = _judge(case, bericht)
+                wertung = _bewerten(case, urteil)
+                if gepaart and vorher:
+                    # Der Bericht OHNE das Nachfassen aus derselben Suche: nur
+                    # was vorher im Material stand, ohne Notizen, ohne die
+                    # nachgelesenen Stellen. So misst der Lauf, was die
+                    # Schleife dem BERICHT bringt — nicht, wie zwei
+                    # Zerlegungen sich unterscheiden.
+                    bericht_vorher = _bericht_ohne_nachfassen(job, m, vorher, Path(db))
+                    urteil_vorher = _judge(case, bericht_vorher)
+                    wertung_vorher = _bewerten(case, urteil_vorher)
+                if mit_befunden and agent and m.get("notes"):
+                    # Dritte Fassung: dasselbe erweiterte Material, dazu die
+                    # BEFUNDE der Schleife im Prompt (ab Werk aus, s.
+                    # research_agent.notes_block).
+                    block = research_agent.notes_block(
+                        argparse.Namespace(findings=m["notes"]["findings"], open=m["notes"]["open"]),
+                        with_findings=True)
+                    bericht_befunde = "".join(qa.deep_bericht_stream(
+                        job.suchfrage, m["candidates"], presse=m.get("press_releases"),
+                        debatten=m.get("debates"), geld=m.get("money"),
+                        planungen=m.get("planning_procedures"), anlagen=m.get("attachments"),
+                        stand=m.get("records_state"), notizen=block, model=job.model))
+                    wertung_befunde = _bewerten(case, _judge(case, bericht_befunde))
+                # Weitere Fassungen aus DEMSELBEN Material (Schreib-Varianten):
+                #   lang              der Bericht darf 600–1.200 Wörter lang sein
+                #   pruefung          Entwurf prüfen (Berichts-Modell), einmal überarbeiten
+                #   pruefung:<modell> dasselbe mit einem anderen Prüf-Modell
+                #   planer[:m[:a]]    der Bericht aus Bausteinen (council/report_plan.py),
+                #                     wahlweise mit Modell m und Denkaufwand a
+                #   einzug[:m[:a]]    dasselbe in EINEM Aufruf (planen und schreiben)
+                for v in [x.strip() for x in varianten.split(",") if x.strip()]:
+                    block = str((m.get("notes") or {}).get("block") or "")
+                    t0 = time.perf_counter()
+                    extra_info: dict = {}
+                    if v == "lang":
+                        text = "".join(qa.deep_bericht_stream(
+                            job.suchfrage, m["candidates"], notizen=block, umfang="600-1.200",
+                            model=job.model, **_unterlagen(m)))
+                    elif v.startswith("pruefung"):
+                        auftrag = qa.deep_bericht_prompt(job.suchfrage, m["candidates"],
+                                                         notizen=block, **_unterlagen(m))
+                        pruefung = qa.deep_pruefe(auftrag, bericht,
+                                                  model=v.split(":", 1)[1] if ":" in v else job.model)
+                        text = ("".join(qa.deep_ueberarbeite_stream(auftrag, bericht, pruefung,
+                                                                    model=job.model))
+                                if (pruefung["fehlt"] or pruefung["falsch"]) else bericht)
+                        extra_info = {"pruefung": pruefung}
+                    elif v.split(":")[0] in ("planer", "einzug"):
+                        # Der Bericht aus Bausteinen (council/report_plan.py) aus
+                        # demselben Material — misst nur das Schreiben.
+                        # Form: name[:modell[:denkaufwand[:bausteinmodell]]],
+                        # z. B. einzug::none oder planer:openai/gpt-6.2-sol:low:openai/gpt-6-luna.
+                        from council import report_plan
+                        name, modell, aufwand, bausteine = (v.split(":") + ["", "", ""])[:4]
+                        res = report_plan.write(job.suchfrage, m["candidates"], notizen=block,
+                                                model=modell or job.model, effort=aufwand or None,
+                                                oneshot=name == "einzug",
+                                                block_model=bausteine or None, **_unterlagen(m))
+                        if res is None:
+                            # No report: do NOT judge the old one in its place —
+                            # that once passed a refusing model off as good (03.12.2026).
+                            weitere[v] = {"fehlgeschlagen": True,
+                                          "dauer_s": round(time.perf_counter() - t0, 1)}
+                            print(f"{case['id']} [{v}]: FEHLGESCHLAGEN — kein Bericht", flush=True)
+                            continue
+                        text = res.markdown
+                        extra_info = {"plan": res.plan, "bausteine": res.blocks,
+                                      "belege_geplant": res.planned, "belege_zitiert": res.cited,
+                                      "fehler": res.errors}
+                    else:
+                        raise SystemExit(f"Unbekannte Variante: {v}")
+                    urteil_v = _judge(case, text)
+                    w = _bewerten(case, urteil_v)
+                    weitere[v] = {"wertung": w, "urteil": urteil_v, "bericht": text,
+                                  "woerter": len(text.split()),
+                                  "dauer_s": round(time.perf_counter() - t0, 1), **extra_info}
+                    print(f"{case['id']} [{v}]: Abdeckung {w['abdeckung']:.0%} (Wichtiges {w['wichtig']:.0%}, "
+                          f"Kern {w['kern']:.0%}), verfehlt {w['verfehlt']}, "
+                          f"Verstöße {w['verstoesse']} → {'BESTANDEN' if w['bestanden'] else 'NICHT bestanden'} "
+                          f"({weitere[v]['woerter']} Wörter, +{weitere[v]['dauer_s']} s)", flush=True)
+            zeiten = {e.get("phase") or e.get("type"): e.get("elapsed") for e in job.events
+                      if e.get("type") in ("phase", "done")}
+            bericht_s = (round(zeiten["done"] - zeiten["schreiben"], 1)
+                         if zeiten.get("done") is not None and zeiten.get("schreiben") is not None
+                         else None)
             ergebnisse.append({
                 "id": case["id"], "question": case["question"], "model": job.model,
-                "dauer_s": dauer, "wertung": wertung, "material": material,
+                "dauer_s": dauer, "bericht_s": bericht_s, "wertung": wertung, "material": material,
+                "material_vorher": material_vorher,
+                "wertung_vorher": wertung_vorher, "urteil_vorher": urteil_vorher,
+                "bericht_vorher": bericht_vorher,
+                "wertung_befunde": wertung_befunde, "bericht_befunde": bericht_befunde,
+                "varianten": weitere, "woerter": len(bericht.split()),
                 "urteil": urteil, "bericht": bericht,
+                # Das Nachfassen (council/research_agent.py): was es suchte,
+                # was dazukam, was es notierte — und was der Mensch dabei las.
+                "agent": ({k: v for k, v in (m.get("notes") or {}).items() if k != "block"}
+                          if agent else None),
+                "schritte": [{k: e[k] for k in ("text", "detail", "elapsed") if k in e}
+                             for e in job.events if e.get("type") == "step"],
                 "gelesen": {
                     "beschluesse": [f"{c.get('session_date')} · {c.get('committee')} · {c.get('title')}"
                                     for c in m.get("candidates", [])],
@@ -238,17 +412,127 @@ def lauf(db: Path, label: str, premium: bool, nur: str | None) -> Path:
                 },
             })
             fehlt = [x["id"] for x in material if not x["vorhanden"]]
+            if wertung_vorher:
+                print(f"{case['id']} OHNE Nachfassen: Abdeckung {wertung_vorher['abdeckung']:.0%}, "
+                      f"verfehlt {wertung_vorher['verfehlt']}, Verstöße {wertung_vorher['verstoesse']} → "
+                      f"{'BESTANDEN' if wertung_vorher['bestanden'] else 'NICHT bestanden'}", flush=True)
+            if wertung_befunde:
+                print(f"{case['id']} MIT BEFUNDEN im Prompt: Abdeckung {wertung_befunde['abdeckung']:.0%}, "
+                      f"verfehlt {wertung_befunde['verfehlt']}, Verstöße {wertung_befunde['verstoesse']} → "
+                      f"{'BESTANDEN' if wertung_befunde['bestanden'] else 'NICHT bestanden'}", flush=True)
             print(f"{case['id']}: Abdeckung {wertung['abdeckung']:.0%}, "
                   f"verfehlt {wertung['verfehlt']}, Verstöße {wertung['verstoesse']}, "
                   f"Material fehlt {fehlt} → {'BESTANDEN' if wertung['bestanden'] else 'NICHT bestanden'}"
                   f" ({dauer}s, {job.model})", flush=True)
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    out = RESULTS / f"{label}.json"
+    from kern import benchmarks as bm
+    umgebung = bm.detect_environment()
+    # Auf einem Server nach data/: eval/ räumt der Deploy mit `rsync --delete`
+    # weg — ein Ergebnis unter eval/results/deep_gold/ überlebte dort nur bis
+    # zum nächsten Merge.
+    server = umgebung in ("dev", "prod")
+    ablage = SERVER_RESULTS if server else RESULTS
+    ablage.mkdir(parents=True, exist_ok=True)
+    out = ablage / (f"deep-{label}.json" if server else f"{label}.json")
+    kosten = round(llm.session_cost()["usd"], 3)
     out.write_text(json.dumps({"label": label, "db": str(db), "judge": JUDGE_MODEL,
-                               "kosten_usd": round(llm.session_cost()["usd"], 3),
-                               "cases": ergebnisse}, ensure_ascii=False, indent=1),
+                               "kosten_usd": kosten, "cases": ergebnisse}, ensure_ascii=False, indent=1),
                    encoding="utf-8")
     print(f"→ {out}")
+    n = len(ergebnisse)
+    da = sum(1 for e in ergebnisse for x in e["material"] if x["vorhanden"])
+    belege = sum(len(e["material"]) for e in ergebnisse)
+    da_vorher = (sum(1 for e in ergebnisse for x in (e["material_vorher"] or []) if x["vorhanden"])
+                 if agent else None)
+    print(f"GESAMT: Material {da}/{belege} im Kontext"
+          + (f" (vor dem Nachfassen {da_vorher})" if da_vorher is not None else "")
+          + ("" if nur_material else
+             f", Abdeckung {sum(e['wertung']['abdeckung'] for e in ergebnisse) / (n or 1):.0%}, "
+             f"bestanden {sum(e['wertung']['bestanden'] for e in ergebnisse)}/{n}, "
+             f"Verstöße {sum(len(e['wertung']['verstoesse']) for e in ergebnisse)}"), flush=True)
+    paare = [e for e in ergebnisse if e.get("wertung_vorher")]
+    if paare:
+        print(f"GEPAART ({len(paare)} Fälle): Abdeckung "
+              f"{sum(e['wertung_vorher']['abdeckung'] for e in paare) / len(paare):.0%} → "
+              f"{sum(e['wertung']['abdeckung'] for e in paare) / len(paare):.0%}, bestanden "
+              f"{sum(e['wertung_vorher']['bestanden'] for e in paare)} → "
+              f"{sum(e['wertung']['bestanden'] for e in paare)}, Verstöße "
+              f"{sum(len(e['wertung_vorher']['verstoesse']) for e in paare)} → "
+              f"{sum(len(e['wertung']['verstoesse']) for e in paare)}", flush=True)
+    drei = [e for e in ergebnisse if e.get("wertung_befunde")]
+    if drei:
+        print(f"MIT BEFUNDEN ({len(drei)} Fälle): Abdeckung "
+              f"{sum(e['wertung_befunde']['abdeckung'] for e in drei) / len(drei):.0%} "
+              f"(ohne Befunde {sum(e['wertung']['abdeckung'] for e in drei) / len(drei):.0%}), Verstöße "
+              f"{sum(len(e['wertung_befunde']['verstoesse']) for e in drei)}", flush=True)
+    namen = sorted({v for e in ergebnisse for v in e.get("varianten") or {}})
+    je_variante: dict[str, dict] = {}
+    for v in namen:
+        mit = [e for e in ergebnisse if "wertung" in (e["varianten"].get(v) or {})]
+        if not mit:
+            print(f"VARIANTE {v}: in keinem Fall ein Bericht", flush=True)
+            continue
+        mittel = lambda xs: round(sum(xs) / len(xs), 4)  # noqa: E731
+        je_variante[v] = {
+            "coverage": mittel([e["varianten"][v]["wertung"]["abdeckung"] for e in mit]),
+            "base": mittel([e["wertung"]["abdeckung"] for e in mit]),
+            "important": mittel([e["varianten"][v]["wertung"].get("wichtig", 0) for e in mit]),
+            "important_base": mittel([e["wertung"].get("wichtig", 0) for e in mit]),
+            "passed": sum(1 for e in mit if e["varianten"][v]["wertung"]["bestanden"]),
+            "violations": sum(len(e["varianten"][v]["wertung"]["verstoesse"]) for e in mit),
+            "words": mittel([e["varianten"][v]["woerter"] for e in mit]),
+            "seconds": mittel([e["varianten"][v]["dauer_s"] for e in mit])}
+        basis_s = [e["bericht_s"] for e in mit if e.get("bericht_s") is not None]
+        print(f"VARIANTE {v} ({len(mit)} Fälle): Abdeckung {je_variante[v]['base']:.0%} → "
+              f"{je_variante[v]['coverage']:.0%}, Wichtiges {je_variante[v]['important_base']:.0%} → "
+              f"{je_variante[v]['important']:.0%}, bestanden {je_variante[v]['passed']}, "
+              f"Verstöße {je_variante[v]['violations']}, Wörter "
+              f"{mittel([e['woerter'] for e in mit]):.0f} → {je_variante[v]['words']:.0f}, Zeit "
+              + (f"{mittel(basis_s):.0f}" if basis_s else "?") + f" → {je_variante[v]['seconds']:.0f} s",
+              flush=True)
+    code = bm.code_state() or ({"commit": os.environ["GOLD_COMMIT"][:9], "from": "workflow"}
+                               if os.environ.get("GOLD_COMMIT") else None)
+    rec = bm.new_run(
+        "deep-gold", label=label, started_at=start, environment=umgebung, code=code or {},
+        metrics={"coverage": None if nur_material or not n else
+                 round(sum(e["wertung"]["abdeckung"] for e in ergebnisse) / n, 4),
+                 "passed": None if nur_material else sum(1 for e in ergebnisse if e["wertung"]["bestanden"]),
+                 "violations": None if nur_material else
+                 sum(len(e["wertung"]["verstoesse"]) for e in ergebnisse),
+                 "context_recall": round(da / belege, 4) if belege else None,
+                 "evidence_in_prompt": da, "evidence_total": belege,
+                 **({"evidence_before_agent": da_vorher} if da_vorher is not None else {}),
+                 "median_s": round(statistics.median(e["dauer_s"] for e in ergebnisse), 1) if n else None,
+                 **({"coverage_before_agent": round(sum(e["wertung_vorher"]["abdeckung"] for e in paare)
+                                                    / len(paare), 4),
+                     "passed_before_agent": sum(1 for e in paare if e["wertung_vorher"]["bestanden"]),
+                     "violations_before_agent": sum(len(e["wertung_vorher"]["verstoesse"]) for e in paare)}
+                    if paare else {}),
+                 **({"coverage_with_findings": round(sum(e["wertung_befunde"]["abdeckung"] for e in drei)
+                                                     / len(drei), 4)} if drei else {}),
+                 **{f"coverage_{v.replace(':', '_').replace('/', '_')}": w["coverage"]
+                    for v, w in je_variante.items()},
+                 # Only the important facts (weight >= 2) — Tim, 03.12.2026.
+                 **({"important": round(sum(e["wertung"].get("wichtig", 0) for e in ergebnisse
+                                            if e.get("wertung")) / n, 4)}
+                    if n and not nur_material else {}),
+                 **{f"important_{v.replace(':', '_').replace('/', '_')}": w["important"]
+                    for v, w in je_variante.items()},
+                 "cases": n},
+        models={"deep_decomposition": qa.EXPAND_MODEL,
+                "deep_report": report_model or qa.deep_model_for(premium),
+                **({"deep_agent": agent_model or research_agent.MODEL} if agent else {})},
+        judge=None if nur_material else JUDGE_MODEL,
+        variant=" · ".join(v for v in ("Recherche Plus" if premium else "",
+                                       "mit Nachfassen" if agent else "") if v) or None,
+        sample=n if nur else None, comparable=not nur, cost_usd=kosten,
+        duration_s=round((datetime.now() - start).total_seconds()),
+        purpose=os.environ.get("GOLD_ZWECK") or None,
+        raw=(f"server:{umgebung}:" if server else "") + out.relative_to(ROOT).as_posix(),
+        note=" · ".join(t for t in ("nur die Suche gemessen (ohne Bericht und Richter)" if nur_material else "",
+                                    f"Teillauf: {nur}" if nur else "") if t) or None,
+        source="scripts/eval_deep_gold.py")
+    rec["code"] = rec["code"] or None
+    print(f"→ {bm.write_run(rec, bm.SERVER_RUNS if server else bm.REPO_RUNS)} (Lauf fürs Admin-Panel)")
     return out
 
 
@@ -258,8 +542,28 @@ def main() -> None:
     ap.add_argument("--label", required=True)
     ap.add_argument("--premium", action="store_true", help="Berichtsmodell für Recherche Plus")
     ap.add_argument("--nur", default=None, help="nur diese Fälle (ids, durch Komma)")
+    ap.add_argument("--agent", action="store_true",
+                    help="mit Nachfassen (council/research_agent.py), unabhängig vom Schalter")
+    ap.add_argument("--agent-modell", default=None, help="Modell der Schleife (sonst die Vorgabe)")
+    ap.add_argument("--bericht-modell", default=None, help="Modell des Berichts (sonst die Vorgabe)")
+    ap.add_argument("--nur-material", action="store_true",
+                    help="nur die Suche messen (Belege im Kontext), ohne Bericht und Richter")
+    ap.add_argument("--gepaart", action="store_true",
+                    help="mit --agent: zusätzlich den Bericht OHNE das Nachfassen aus derselben "
+                         "Suche schreiben und richten — der saubere Vergleich (doppelte Richterkosten)")
+    ap.add_argument("--mit-befunden", action="store_true",
+                    help="mit --agent: eine weitere Fassung mit den Befunden der Schleife im Prompt "
+                         "schreiben und richten (ab Werk gehen nur die offenen Punkte hinein)")
+    ap.add_argument("--varianten", default="",
+                    help="weitere Fassungen aus demselben Material, durch Komma: lang, pruefung, "
+                         "pruefung:<modell>, planer[:modell[:denkaufwand]], einzug[:modell[:denkaufwand]] — "
+                         "je Fassung ein Richter-Aufruf mehr. Die Prüfrunde ist "
+                         "eine Messvariante, im Betrieb nicht verdrahtet")
     args = ap.parse_args()
-    lauf(Path(args.db), args.label, args.premium, args.nur)
+    lauf(Path(args.db), args.label, args.premium, args.nur, agent=args.agent,
+         agent_model=args.agent_modell, report_model=args.bericht_modell,
+         nur_material=args.nur_material, gepaart=args.gepaart, mit_befunden=args.mit_befunden,
+         varianten=args.varianten)
 
 
 if __name__ == "__main__":

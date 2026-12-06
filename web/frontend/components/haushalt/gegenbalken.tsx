@@ -42,7 +42,7 @@ function Leiste({
   aktiv: string | null;
 }) {
   return (
-    <div className="flex h-8 gap-[1.5px] overflow-hidden rounded-md" role="list">
+    <div className="flex h-8 gap-[1.5px] overflow-hidden rounded-md">
       {zeilen.map(({ z, value }, i) => {
         const breite = (value / skala) * 100;
         const gewaehlt = aktiv === z.area;
@@ -56,7 +56,8 @@ function Leiste({
           <button
             key={z.area}
             type="button"
-            role="listitem"
+            // Breite = Betrag: ein kleiner Bereich IST schmal (a11y-ausnahmen.json).
+            data-a11y-ausnahme="target-size"
             aria-label={`${kanon.name}: ${deMio(value)} Mio. Euro`}
             onClick={() => onPin(z.area)}
             onMouseEnter={() => onHover(z.area)}
@@ -436,7 +437,7 @@ export function Gegenbalken({ jahre, year, vergleich = null, entwurf = false }: 
               style={{ left: `${einEnde}%`, right: `${100 - ausEnde}%` }}
             >
               {!schmal(dieses) && (
-                <span className="whitespace-nowrap font-mono text-[9.5px] font-bold uppercase text-signal">
+                <span className="whitespace-nowrap font-mono text-[9.5px] font-bold uppercase text-signal-ink">
                   {/* Schraffur = aus der Rücklage gedeckt; das stand nirgends
                       dabei, und der Kasten hing frei zwischen den Balken
                       (Durchsicht 02.09.2026). */}
@@ -445,7 +446,7 @@ export function Gegenbalken({ jahre, year, vergleich = null, entwurf = false }: 
               )}
             </div>
             {schmal(dieses) && (
-              <p className="absolute top-6 whitespace-nowrap font-mono text-[9.5px] font-bold uppercase text-signal"
+              <p className="absolute top-6 whitespace-nowrap font-mono text-[9.5px] font-bold uppercase text-signal-ink"
                 style={{ right: `${100 - ausEnde}%` }}>
                 {deMio(-balance)}&#8239;Mio.&nbsp;€ geplantes Minus{!entwurf && " · aus der Rücklage"}
               </p>

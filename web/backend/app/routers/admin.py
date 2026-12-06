@@ -35,7 +35,7 @@ from ..antworten import (AdminDaumenRunter, CityStats, EventStreamResponse, SSE_
                          AdminGrowth, AdminJob, AdminLimits, AdminLlmUsage, AdminPlaceCandidate,
                          AdminEreignisse, AdminKohorten, AdminLotti, AdminMcp, AdminPlaceCandidates,
                          AdminQuizStats, AdminRequestFehler, AdminSackgasse,
-                         AdminSeitenaufrufe, AdminAnmeldungen,
+                         AdminSeitenaufrufe, AdminAnmeldungen, AdminHerkunft,
                          AdminFeedbackNotified,
                          AdminMailRow, AdminMailStats, AdminMailSummary,
                          AdminUnread, AdminUserDetail, AdminUserEmails, AdminUserRow, Ok)
@@ -152,6 +152,21 @@ def stats_page_views(
     # sie gegen das Schema. `kern/` darf die Form nicht selbst kennen — es
     # importiert nichts aus `app` (tests/test_schichten.py).
     return cast("AdminSeitenaufrufe", store.seitenaufrufe(max(1, min(days, 365))))
+
+
+@router.get("/stats/traffic")
+def stats_traffic(
+    days: int = 30,
+    _admin: dict = Depends(require_admin),
+    store: Store = Depends(get_store),
+) -> AdminHerkunft:
+    """Where visits come from and which crawlers read the site.
+
+    Two halves of the question whether search engines and AI services find
+    Ratslotse: the people they send (by source) and their own requests (by
+    crawler). Categories only — see ``kern/traffic.py``.
+    """
+    return cast("AdminHerkunft", store.traffic_stats(max(1, min(days, 365))))
 
 
 @router.get("/stats/signups")

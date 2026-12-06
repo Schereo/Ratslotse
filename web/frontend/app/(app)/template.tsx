@@ -1,5 +1,9 @@
 "use client";
 
+import { useContext } from "react";
+import { PageIn } from "@/components/page-in";
+import { ShellPhaseContext } from "@/components/page-frame";
+
 /** RL-1104: sanfter Seiten-Einstieg bei jeder Navigation im eingeloggten
  *  Bereich. Ein template.tsx re-mountet pro Navigation — die CSS-Klasse läuft
  *  daher genau einmal je Seitenwechsel und ruht komplett bei
@@ -17,18 +21,13 @@
  *  Das Abräumen bleibt trotzdem: Ohne es hielte `opacity: 1` einen
  *  Stacking-Context fest, den hier niemand braucht. Bei reduzierter Bewegung
  *  feuert kein animationend — dort definiert die Klasse aber auch keine
- *  Animation, es gibt nichts zu entfernen. */
+ *  Animation, es gibt nichts zu entfernen.
+ *
+ *  Seiten, die sich selbst rahmen (components/page-frame.tsx), zeichnen ihre
+ *  Gast-Hülle UNTER diesem Template. Blendete es dort ein, flackerte bei jedem
+ *  Seitenwechsel die Kopfzeile mit; den Einstieg setzt dann der Rahmen selbst
+ *  um den Inhalt. */
 export default function AppTemplate({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      className="animate-page-in"
-      onAnimationEnd={(e) => {
-        if (e.animationName === "page-in" && e.target === e.currentTarget) {
-          e.currentTarget.classList.remove("animate-page-in");
-        }
-      }}
-    >
-      {children}
-    </div>
-  );
+  if (useContext(ShellPhaseContext) !== "app") return <>{children}</>;
+  return <PageIn>{children}</PageIn>;
 }

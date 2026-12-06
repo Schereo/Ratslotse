@@ -18,6 +18,7 @@ import { Reveal } from "@/components/reveal";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   title: "Ratslotse — Oldenburger Ratsinformationen verständlich",
   description:
     "Beschlüsse des Oldenburger Stadtrats durchsuchen, Fragen in eigenen Worten stellen, Themen auf der Karte entdecken und den Rat besser verstehen. Aus dem amtlichen Ratsinformationssystem, verständlich aufbereitet.",
@@ -167,7 +168,7 @@ export default function LandingPage() {
                     >
                       <Icon className="h-5 w-5" />
                     </span>
-                    <h3 className="mt-3 font-semibold text-foreground">{f.title}</h3>
+                    <h2 className="mt-3 font-semibold text-foreground">{f.title}</h2>
                     <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted-foreground">{f.desc}</p>
                   </div>
                 );

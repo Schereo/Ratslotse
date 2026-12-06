@@ -86,19 +86,6 @@ def test_jeder_eintrag_hat_alle_drei_texte():
         assert k.limits.strip(), f"{route}: keine Grenze"
 
 
-def test_der_haushalt_haengt_am_recht_budget():
-    """Sonst nennt eine Erklärung Seiten als Ziel, die 404 liefern."""
-    for route, k in knowledge.PAGES.items():
-        if route.startswith("/haushalt"):
-            assert k.requires == "budget", route
-
-
-def test_verwandte_seiten_ohne_recht_sind_leer():
-    hh = knowledge.fuer_route("/haushalt/schulden")
-    assert knowledge.verwandte(hh, frozenset()) == []
-    assert knowledge.verwandte(hh, {"budget"})
-
-
 def test_das_wissen_traegt_keine_zahlen():
     """Eine Zahl im Wissen veraltet still — Zahlen kommen aus den Daten.
 
@@ -474,13 +461,6 @@ def test_eine_unbrauchbare_route_wird_verworfen(route):
     assert text == "Ein Satz." and ziel is None and seite is None
 
 
-def test_eine_gesperrte_seite_wird_verworfen():
-    """Ohne `budget` führt jede Haushalts-Seite ins „nicht gefunden"."""
-    text, ziel, seite = lotti.split_next(
-        "Ein Satz.\nWEITER: seite /haushalt/schulden", frozenset())
-    assert text == "Ein Satz." and ziel is None and seite is None
-
-
 # --- 5b. Die Weiterreichung ist deterministisch -----------------------------
 
 @pytest.mark.parametrize("frage", [
@@ -607,7 +587,7 @@ def konto():
     # Fassung brachte ein Feld `permissions` mit, das der Router nie bekommt —
     # und genau deshalb fiel nicht auf, dass er es las: Der Riegel war für
     # jedes echte Konto zu, der Test grün.
-    return {"id": 7, "status": "active", "limits_unlocked": True, "roles": ["expert"]}
+    return {"id": 7, "status": "active", "limits_unlocked": True, "roles": ["user"]}
 
 
 @pytest.fixture
@@ -1103,27 +1083,13 @@ def test_ein_kaputter_konto_speicher_bricht_die_erklaerung_nicht():
     assert ctx["topics"] == []
 
 
-def test_ohne_recht_verweist_lotti_nicht_in_den_haushalt():
-    """Ein Verweis auf eine gesperrte Seite führt ins Leere — schlimmer als
-    gar kein Verweis, weil er wie ein Angebot aussieht."""
-    screen = lotti.Screen(route="/council/decision", refs={"id": 1})
-    ohne = _prompt(screen, permissions=frozenset())
-    assert "KEINEN Zugang zum Haushalts-Bereich" in ohne
-    mit = _prompt(screen, permissions=frozenset({"budget"}))
-    assert "KEINEN Zugang" not in mit
-
-
-def test_verwandte_seiten_stehen_nur_mit_recht_im_prompt():
-    """Außerhalb des Haushalts-Bereichs — dort ist die alte Liste weiter
-    zuständig; im Haushalt übernimmt der Wegweiser (s. unten)."""
+def test_im_haushalt_traegt_der_prompt_den_wegweiser_statt_der_liste():
+    """Außerhalb des Haushalts-Bereichs ist die alte Liste zuständig; im
+    Haushalt übernimmt der Wegweiser (s. unten) — seit 12/2026 für jedes
+    Konto, der Haushalt hat kein Recht mehr."""
     screen = lotti.Screen(route="/haushalt/schulden")
-    ctx_mit = lotti.screen_context(_Store(), screen, "Was ist das?",
-                                   permissions=frozenset({"budget"}))
-    ctx_ohne = lotti.screen_context(_Store(), screen, "Was ist das?",
-                                    permissions=frozenset())
-    # Mit Recht trägt der Prompt den Wegweiser, ohne Recht gar nichts.
-    assert ctx_mit["wegweiser"] and not ctx_mit["related"]
-    assert not ctx_ohne["wegweiser"] and not ctx_ohne["related"]
+    ctx = lotti.screen_context(_Store(), screen, "Was ist das?", permissions=frozenset())
+    assert ctx["wegweiser"] and not ctx["related"]
 
 
 # --- 6b. Der Wegweiser durch den Haushalt -----------------------------------
@@ -1139,10 +1105,6 @@ def test_der_wegweiser_kennt_alle_haushalts_seiten():
     assert len(seiten) == 15
     assert {"/haushalt", "/haushalt/schulden", "/haushalt/steuer"} <= routen
     assert all(knowledge.im_haushalt(r) for r in routen)
-
-
-def test_der_wegweiser_bleibt_ohne_recht_leer():
-    assert knowledge.wegweiser(knowledge.HAUSHALT, frozenset()) == []
 
 
 def test_der_wegweiser_steht_im_prompt_mit_titel_und_satz():
@@ -1218,17 +1180,12 @@ def test_ortsfragen_werden_am_wortlaut_erkannt(frage):
     assert not lotti.ortsfrage("Wie hoch sind die Schulden?")
 
 
-def test_ohne_recht_kein_wegweiser_im_prompt():
-    screen = lotti.Screen(route="/haushalt/schulden")
-    assert "WELCHE SEITE WAS BEANTWORTET" not in _prompt(screen, permissions=frozenset())
-
-
 # --- 6c. Geld außerhalb des Haushalts-Bereichs ------------------------------
 
-def test_geld_auf_dashboard_nur_mit_recht_UND_geldfrage():
+def test_geld_auf_dashboard_nur_auf_eine_geldfrage():
     """Tims Fall: „die Leute fragen, wo sie gerade sind". Auf „Heute" nach
-    dem Schuldenstand gefragt, kommt die Zahl — aber nur mit dem Recht und
-    nur auf eine Frage hin, die wirklich nach Geld fragt."""
+    dem Schuldenstand gefragt, kommt die Zahl — aber nur auf eine Frage hin,
+    die wirklich nach Geld fragt (jede Zahl im Prompt kostet)."""
     gerufen: list[str] = []
     screen = lotti.Screen(route="/dashboard")
 
@@ -1239,14 +1196,10 @@ def test_geld_auf_dashboard_nur_mit_recht_UND_geldfrage():
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(qa, "geld_kontext", _geld)
         mit = lotti.screen_context(_Store(), screen, "Wie hoch sind die Schulden der Stadt?",
-                                   permissions=frozenset({"budget"}))
-        ohne_recht = lotti.screen_context(_Store(), screen,
-                                          "Wie hoch sind die Schulden der Stadt?",
-                                          permissions=frozenset())
+                                   permissions=frozenset())
         ohne_frage = lotti.screen_context(_Store(), screen, "Was sehe ich hier?",
-                                          permissions=frozenset({"budget"}))
+                                          permissions=frozenset())
     assert mit["geld"] and mit["wegweiser"]
-    assert not ohne_recht["geld"] and not ohne_recht["wegweiser"]
     assert not ohne_frage["geld"] and not ohne_frage["wegweiser"]
     assert gerufen == ["Wie hoch sind die Schulden der Stadt?"]
 
@@ -1304,38 +1257,13 @@ def test_kein_name_und_keine_adresse_im_prompt(client, monkeypatch, konto):
 # --- 10. Die Befunde der Durchsicht vom 21.09.2026 --------------------------
 
 def test_jedes_konto_bekommt_den_haushalt_erklaert(client, konto):
-    """Seit 08.11.2026 trägt die Standardrolle `budget` (kern/roles.py) —
-    bis dahin antwortete diese Route einem regulären Konto mit 403. Der Riegel
-    im Endpunkt bleibt für ein Recht, das künftig wieder enger wird."""
+    """Der Haushalt ist seit 12/2026 öffentlich — davor antwortete diese
+    Route einem regulären Konto bis 08.11.2026 mit 403. Der Riegel im
+    Endpunkt bleibt für Seiten mit eigenem Recht (heute die Werkzeuge)."""
     konto["roles"] = ["user"]
     r = client.post("/api/council/explain", json={
         "route": "/haushalt/schulden", "question": "Was sehe ich hier?"})
     assert r.status_code == 200
-
-
-def test_mit_dem_recht_antwortet_dieselbe_seite(client, konto):
-    konto["roles"] = ["expert"]
-    r = client.post("/api/council/explain", json={
-        "route": "/haushalt/schulden", "question": "Was sehe ich hier?"})
-    assert r.status_code == 200
-
-
-def test_ein_ratsmitglied_bekommt_den_haushalt_erklaert(client, konto, modell, monkeypatch):
-    """Die Rolle, mit der es am 21.09.2026 im Browser gescheitert ist — und
-    dazu die Probe, dass der Konto-Block nicht jedem „kein Zugang" sagt."""
-    konto["roles"] = ["council_member"]
-    gesehen: dict = {}
-
-    def merke(store, screen, question, *, ctx=None, **k):
-        gesehen["ctx"] = ctx
-        return iter(["Antwort."])
-
-    monkeypatch.setattr(lotti, "explain_stream", merke)
-    r = client.post("/api/council/explain", json={
-        "route": "/haushalt/schulden", "question": "Wie lese ich die Rate-Treppe?"})
-    assert r.status_code == 200
-    assert "budget" in gesehen["ctx"]["permissions"]
-    assert "KEINEN Zugang" not in lotti._konto_block(gesehen["ctx"])
 
 
 def test_eine_freie_seite_braucht_kein_recht(client, konto):
@@ -1821,13 +1749,6 @@ def test_startfragen_zum_haushalt_fuer_jedes_konto(client, konto):
     r = client.get("/api/council/assistant/starters", params={"route": "/haushalt/schulden"})
     assert r.status_code == 200
     assert r.json()["starters"]
-
-
-def test_startfragen_mit_dem_recht(client, konto):
-    konto["roles"] = ["expert"]
-    r = client.get("/api/council/assistant/starters", params={"route": "/haushalt/schulden"})
-    assert r.status_code == 200
-    assert r.json()["starters"] == list(knowledge.PAGES["/haushalt/schulden"].starters)
 
 
 # --- 13. Zwei Zählweisen, immer beide (PR 27) -------------------------------

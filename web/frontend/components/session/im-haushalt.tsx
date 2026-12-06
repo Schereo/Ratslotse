@@ -12,8 +12,6 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { BetragZelle, TextZelle, ZahlenTabelle } from "@/components/haushalt/zahlen-tabelle";
 import { ABSCHNITT, HINWEIS, INHALT, KARTENTITEL, META } from "@/components/session/unterlagen-typo";
-import { useAuth } from "@/lib/auth";
-import { darfHaushalt } from "@/lib/rechte";
 import { anteilSatz, haushaltSeite, jahrSpalte, wert, type HaushaltBlock, type HaushaltKontext } from "@/lib/punkt-haushalt";
 import { cn } from "@/lib/utils";
 
@@ -47,12 +45,10 @@ function Reihe({ b }: { b: HaushaltBlock }) {
 }
 
 export function ImHaushalt({ kontext }: { kontext?: HaushaltKontext | null }) {
-  const { user } = useAuth();
   if (!kontext?.blocks.length) return null;
-  // Ein Weg in den Haushalts-Bereich je Karte, nicht je Reihe — und nur für
-  // Konten, die ihn öffnen dürfen: Ein Link, der an der Rechtewand endet, ist
-  // keiner.
-  const seite = darfHaushalt(user) ? kontext.blocks.map((b) => haushaltSeite(b.page)).find(Boolean) ?? null : null;
+  // Ein Weg in den Haushalts-Bereich je Karte, nicht je Reihe (seit 12/2026
+  // für alle, der Haushalt ist öffentlich).
+  const seite = kontext.blocks.map((b) => haushaltSeite(b.page)).find(Boolean) ?? null;
   return (
     <section aria-labelledby="im-haushalt" className="mt-6 rounded-2xl border border-border bg-card p-5 shadow-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

@@ -15,6 +15,8 @@ public struct SSEEvent: Codable, Sendable, Equatable {
 
     public var text: String? { fields["text"]?.string }
     public var step: String? { fields["step"]?.string }
+    /// The result line of a search-trail entry (`step` frame, see `SearchTrail`).
+    public var detail: String? { fields["detail"]?.string }
     public var conversationID: Int? { fields["conversation_id"]?.int }
     /// Die Kennung der Server-Kopie einer Antwort (done-Ereignis von `/ask`).
     /// Teilen geht nur über sie.

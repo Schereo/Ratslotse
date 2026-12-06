@@ -16,6 +16,7 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { zustandsDatei } from "./konten";
+import { fetchInBrowser } from "./helpers";
 
 
 /** Die Seiten, die ein gewöhnliches Konto erreicht. */
@@ -243,5 +244,72 @@ for (const breite of [375, 320]) {
       expect(zuviel, `Die Antwort ist bei ${breite}px ${zuviel}px zu breit. Schuldige:\n  `
         + (await ueberstehende(page)).join("\n  ")).toBeLessThanOrEqual(1);
     });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Themen-Seite einer Schule: der Block „Schüler*innen und Klassen"
+// ---------------------------------------------------------------------------
+//
+// Die Ratsdatenbank der CI hat keine Schulstatistik, der Block erschiene dort
+// nie — also mit gemockter Antwort, in den beiden Formen, die es gibt: die
+// Ganztagsgrundschule mit drei Zahlen und zwei Quellen (0503 und 0503-1) und
+// die Schule mit zwei Zahlen und einer Quelle. Die engen Stellen: der lange
+// Schulname und die Quellenzeile mit den Dateinamen.
+const STATISTIK = "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik";
+const SCHULE_GRUND = {
+  slug: "gs-ohmstede", name: "Grundschule Ohmstede", form_label: "Grundschule",
+  school_year: "2025/26", pupils: 207, classes: 11, ganztag: 175,
+  series: [{ year: 2025, pupils: 207, classes: 11 }],
+  addresses: ["Rennplatzstraße 182, 26125 Oldenburg"],
+  source: {
+    label: "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0503 (0503-2025-az.pdf)",
+    citation: null, as_of: "Schuljahr 2025/26", url: `${STATISTIK}/0503-2025-az.pdf`,
+  },
+  ganztag_source: {
+    label: "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0503-1 (0503-1-2025-az.pdf)",
+    citation: null, as_of: "Schuljahr 2025/26", url: `${STATISTIK}/0503-1-2025-az.pdf`,
+  },
+};
+const SCHULE_EINZELN = {
+  ...SCHULE_GRUND, slug: "bbs-bztg", name: "Bildungszentrum für Technik und Gestaltung",
+  form_label: "Berufsbildende Schule", pupils: 3789, classes: 204, ganztag: null,
+  source: { ...SCHULE_GRUND.source,
+    label: "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0511 (0511-2025-az.pdf)",
+    url: `${STATISTIK}/0511-2025-az.pdf` },
+  ganztag_source: null,
+};
+
+function thema(slug: string, name: string, school: unknown) {
+  return {
+    entity: { slug, name, kind: "organisation", n: 3 }, description: null, geo: null,
+    decisions: [], money: 0, parties: [], fields: [], merged_from: null,
+    field_labels: {}, related: [], school,
+  };
+}
+
+for (const breite of [375, 320]) {
+  test.describe(`Themen-Seite einer Schule (${breite}px)`, () => {
+    test.use({ viewport: { width: breite, height: 812 } });
+
+    for (const [slug, name, school, quellen] of [
+      ["grundschule-ohmstede", "Grundschule Ohmstede", SCHULE_GRUND, 2],
+      ["bildungszentrum", "Bildungszentrum für Technik und Gestaltung", SCHULE_EINZELN, 1],
+    ] as const) {
+      test(`${slug} bleibt in der Breite`, async ({ page }) => {
+        await fetchInBrowser(page);
+        await page.route(`**/api/council/entity/${slug}`, (route) =>
+          route.fulfill({ json: thema(slug, name, school) }));
+        await page.goto(`/council/thema?slug=${slug}`);
+        const block = page.getByTestId("schul-block");
+        await expect(block).toBeVisible();
+        // Keine Reihe unter dem Namen der Schule; jede Zahl mit ihrer Quelle.
+        await expect(block.locator("svg[role=img], figure")).toHaveCount(0);
+        await expect(page.getByTestId("schul-block-quelle").getByRole("link")).toHaveCount(quellen);
+        const zuviel = await ueberbreite(page);
+        expect(zuviel, `Die Seite ist bei ${breite}px ${zuviel}px zu breit. Schuldige:\n  `
+          + (await ueberstehende(page)).join("\n  ")).toBeLessThanOrEqual(1);
+      });
+    }
   });
 }

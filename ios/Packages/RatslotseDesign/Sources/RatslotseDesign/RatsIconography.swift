@@ -156,6 +156,13 @@ public enum RatsGlyph: Sendable, Equatable {
     case volume2
     case x
     case bug
+    // Die Zeichen vor den Abschnitten des Berichts aus Bausteinen.
+    case arrowDown
+    case hash
+    case listChecks
+    case route
+    case table2
+    case vote
 
     /// SF-Symbol-Name statt Asset — nur für `appleLogo` gesetzt.
     fileprivate var systemSymbolName: String? {
@@ -310,6 +317,12 @@ public enum RatsGlyph: Sendable, Equatable {
         case .volume2: "LucideVolume2"
         case .x: "LucideX"
         case .bug: "LucideBug"
+        case .arrowDown: "LucideArrowDown"
+        case .hash: "LucideHash"
+        case .listChecks: "LucideListChecks"
+        case .route: "LucideRoute"
+        case .table2: "LucideTable2"
+        case .vote: "LucideVote"
         }
     }
 }

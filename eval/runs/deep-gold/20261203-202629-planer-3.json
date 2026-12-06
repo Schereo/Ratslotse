@@ -1,0 +1,55 @@
+{
+ "schema": 1,
+ "benchmark": "deep-gold",
+ "label": "planer-3",
+ "started_at": "2026-12-03T20:26:29",
+ "environment": "local",
+ "code": {
+  "commit": "011e26fd1",
+  "branch": "feat/recherche-bausteine-schnell",
+  "dirty": true
+ },
+ "models": {
+  "deep_decomposition": "openai/gpt-5.6-luna",
+  "deep_report": "openai/gpt-6-luna"
+ },
+ "judge": "anthropic/claude-opus-5.5",
+ "variant": null,
+ "flags": null,
+ "dataset": {
+  "path": "eval/cases_deep_gold.json",
+  "sha256": "7bc6a01b72ee",
+  "cases": 27,
+  "sample": 7
+ },
+ "data": null,
+ "metrics": {
+  "coverage": 0.5714,
+  "passed": 5,
+  "violations": 0,
+  "context_recall": 0.6,
+  "evidence_in_prompt": 42,
+  "evidence_total": 70,
+  "median_s": 48.5,
+  "coverage_einzug": 0.4214,
+  "coverage_einzug__none": 0.4343,
+  "coverage_einzug_anthropic_claude-haiku-5.5_none": 0.4971,
+  "coverage_planer": 0.5514,
+  "cases": 7,
+  "important": 0.66,
+  "important_planer": 0.6486,
+  "important_einzug": 0.5357,
+  "important_einzug__none": 0.5357,
+  "important_einzug_anthropic_claude-haiku-5.5_none": 0.6129
+ },
+ "cost_usd": 1.847,
+ "duration_s": 1087,
+ "latency_ms": null,
+ "purpose": "Schneller und kürzer: Planer mit kurzen Sätzen gegen Einzelaufruf (GPT-6 Luna low/none, Haiku 5.5 none), gleiches Material, 7 Fragen.",
+ "conclusion": "Planer mit kurzen Sätzen: Abdeckung 57 % → 55 %, Wichtiges (Gewicht ≥ 2) 66 % → 65 %, Kernfakten 79 % → 86 %, bei 505 → 314 Wörtern und 32 → 35 s. Einzelaufruf ohne Planer ist schneller (GPT-6 Luna 20–25 s, Haiku 5.5 17 s), aber zu knapp (~200 Wörter): Wichtiges 54–61 %. Der Planer bleibt die Fassung; zu kurz wird er bei Zahlenfragen (Hebesatz 481 → 174 Wörter).",
+ "comparable": false,
+ "note": "Teillauf: asuk-2026-02-12-beschluesse,behrens-baumschutz,stadion-fraktionen,boellerverbot-kein-beschluss,grundsteuer-hebesatz-aktuell,weser-ems-hallen-neubau-kosten,stadion-stand",
+ "raw": "eval/results/deep_gold/planer-3.json",
+ "raw_extra": null,
+ "source": "scripts/eval_deep_gold.py"
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams, notFound } from "next/navigation";
 import { ArrowLeft, ChevronDown } from "lucide-react";
@@ -10,12 +10,13 @@ import { DetailSkeleton } from "@/components/ui";
 import { reportBadgeEvent } from "@/components/badges";
 import { DecisionLinkCard, PartyBadge, FieldBadge, formatEuro } from "@/components/decision-ui";
 import { ENTITY_KIND } from "@/components/council-entities";
-import { useFetch } from "@/lib/use-fetch";
+import { useFetch, type Initial } from "@/lib/use-fetch";
 import { istNichtGefunden } from "@/lib/api";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { themaHref } from "@/lib/routes";
 import { ShareButton } from "@/components/share-button";
 import { useZurueck } from "@/lib/zurueck";
+import { SchulBlock } from "@/components/schul-block";
 
 // Leaflet needs `window` → load the map client-only.
 const EntityMap = dynamic(() => import("@/components/entity-map").then((m) => m.EntityMap), {
@@ -77,7 +78,7 @@ function RelatedThemes({ related }: { related: RelatedEntity[] }) {
   );
 }
 
-function EntityInner() {
+function EntityInner({ initial }: { initial?: Initial<EntityDetail> }) {
   const slug = useSearchParams().get("slug");
   const { zeigen: zeigeZurueck, zurueck } = useZurueck();
   // RL-U12: Kartograf — 3 verschiedene Orte geöffnet (Server zählt distinct).
@@ -87,7 +88,7 @@ function EntityInner() {
   const { data, loading, error, refetch } = useFetch<EntityDetail>(slug ? `/council/entity/${slug}` : null,
     // Still: Die Seite zeigt den Fehler selbst (<AbrufFehler>) — der Toast
     // daneben sagte denselben Satz ein zweites Mal.
-    { quiet: true });
+    { quiet: true, initial });
 
   if (loading) return <DetailSkeleton />;
   if (!data) {
@@ -134,6 +135,8 @@ function EntityInner() {
           <EntityMap geo={data.geo} name={data.entity.name} />
         </div>
       )}
+
+      {data.school && <SchulBlock profil={data.school} />}
 
       {data.fields.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-1.5">
@@ -192,10 +195,8 @@ function ThemaBeschluesse({ decisions }: { decisions: EntityDetail["decisions"] 
   );
 }
 
-export default function EntityPage() {
-  return (
-    <Suspense fallback={<DetailSkeleton />}>
-      <EntityInner />
-    </Suspense>
-  );
+// Keine Suspense-Grenze um den Inhalt — Begründung an DecisionDetailPage
+// (council/decision/view.tsx).
+export default function EntityPage({ initial }: { initial?: Initial<EntityDetail> }) {
+  return <EntityInner initial={initial} />;
 }

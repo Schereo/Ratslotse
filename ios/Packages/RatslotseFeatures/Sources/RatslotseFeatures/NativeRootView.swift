@@ -85,6 +85,8 @@ public struct NativeRootView: View {
         .lottiHost(model: model, presence: lotti, active: showsMainTabs)
         .environment(\.ratsZoomNamespace, zoomNamespace)
         .sensoryFeedback(.success, trigger: model.actionFeedback)
+        // Notizen sperren sich von selbst (`AppModel.notesAutoLock`).
+        .onChange(of: scenePhase) { _, phase in model.notesScenePhase(active: phase == .active) }
         .task(id: "\(scenePhase)-\(model.session)") {
             guard scenePhase == .active, case .active = model.session else { return }
             while !Task.isCancelled {
@@ -115,6 +117,12 @@ public struct NativeRootView: View {
             }
         }
         .animation(.snappy, value: model.badgeCelebration?.id)
+        // Eine Einladung zu einer gemeinsamen Notiz (`/notiz-einladung`) —
+        // über allem, wie die Anmeldung: Sie führt erst danach an den Punkt.
+        .sheet(item: $model.noteInvite) { request in
+            NoteInviteSheet(model: model, request: request)
+                .ratsLargeSheet()
+        }
         .sheet(item: $model.authPresentation) { presentation in
             AuthFlowView(model: model, initial: presentation)
                 .ratsLargeSheet()
@@ -241,6 +249,8 @@ private extension AppRoute {
         case .subscriptions: "Ausschuss-Abos"
         case .saved: "Merkliste"
         case .quiz: "Oldenburg-Quiz"
+        case .majorities: "Mehrheitsrechner"
+        case .notes: "Meine Notizen"
         default: "Ratslotse"
         }
     }
@@ -453,11 +463,9 @@ private struct MainTabsView: View {
     /// unter ihm, egal wie weit man scrollte — derselbe Befund wie bei der
     /// Tab-Leiste selbst (Tim, 09.09.2026), nur eine Ebene höher.
     private var lottiClearance: CGFloat {
-        zeigtLotti && !keyboardVisible ? LottiPlacement.pageInset : 0
-    }
-
-    private var zeigtLotti: Bool {
-        model.feature("lotti-assistentin") && model.currentExplainScreen != nil
+        LottiPlacement.tabInset(for: model.currentExplainScreen,
+                                enabled: model.feature("lotti-assistentin"),
+                                keyboardVisible: keyboardVisible)
     }
 
     /// Der Rand, den jede Seite unten freihält.
@@ -622,6 +630,27 @@ private struct MainTabsView: View {
             // erst, wenn die Seite davor steht. Für die Sichtprobe der Wege
             // „Mehr → Ideen → Bewegung" ohne Simulator-Steuerung; mehrere
             // Pfade mit `|` getrennt.
+            // Eine gemeinsame Notiz gleich offen (`kind|key|noteId`) — der Weg,
+            // den auch das Beitreten über eine Einladung nimmt.
+            if let raw = ratsDebugValue("RATSLOTSE_DEBUG_SHARED_NOTE") {
+                let teile = raw.split(separator: "|").map(String.init)
+                if teile.count >= 3 {
+                    let offen = PendingSharedNote(targetKind: teile[0], targetKey: teile[1..<(teile.count - 1)].joined(separator: "|"),
+                                                  noteID: teile[teile.count - 1])
+                    Task {
+                        try? await Task.sleep(for: .seconds(2))
+                        model.pendingSharedNote = offen
+                        if let route = offen.route { model.handle(route: route) }
+                    }
+                }
+            }
+            // „Meine Notizen" gleich offen (`RATSLOTSE_DEBUG_OPEN_NOTES=1`).
+            if ratsDebugValue("RATSLOTSE_DEBUG_OPEN_NOTES") != nil {
+                Task {
+                    try? await Task.sleep(for: .seconds(2))
+                    model.navigation.append(.notes)
+                }
+            }
             if let raw = ratsDebugValue("RATSLOTSE_DEBUG_PUSH") {
                 let routes = raw.split(separator: "|").compactMap { model.router.route(forPath: String($0)) }
                 Task {
@@ -864,6 +893,7 @@ private struct RatsSidebarNavigation: View {
     let model: AppModel
     let active: MainNavigationDestination
     let select: (MainNavigationDestination) -> Void
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -895,6 +925,12 @@ private struct RatsSidebarNavigation: View {
                 ForEach(MainNavigationDestination.tabletCouncilCases) { destination in
                     sidebarButton(destination)
                 }
+                // Not a destination: the budget opens on the web, like the
+                // row in the phone's "Mehr" sheet (`MoreHubView.haushaltURL`).
+                sidebarLink("Haushalt", .euro) { openURL(MoreHubView.haushaltURL) }
+                if model.user?.can("council_tools") ?? false {
+                    sidebarRouteButton("Mehrheitsrechner", .wrench, route: .majorities)
+                }
             }
             .padding(.horizontal, 10)
 
@@ -906,6 +942,9 @@ private struct RatsSidebarNavigation: View {
             VStack(spacing: 4) {
                 ForEach(MainNavigationDestination.tabletPersonalCases) { destination in
                     sidebarButton(destination)
+                }
+                if model.feature("notizen") && model.user != nil {
+                    sidebarRouteButton("Meine Notizen", .squarePen, route: .notes)
                 }
             }
             .padding(.horizontal, 10)
@@ -941,6 +980,67 @@ private struct RatsSidebarNavigation: View {
             .padding(.bottom, 12)
         }
         .background(RatsColor.card.ignoresSafeArea())
+    }
+
+    /// A sidebar row for a page on the stack (no tab of its own) — same shape
+    /// as a destination; marked while that page is on top.
+    private func sidebarRouteButton(_ label: String, _ glyph: RatsGlyph, route: AppRoute) -> some View {
+        let on = model.navigation.last == route
+        return Button {
+            model.tabletPage = nil
+            model.navigation = [route]
+        } label: {
+            HStack(spacing: 11) {
+                RatsGlyphView(glyph: glyph, color: on ? RatsColor.primaryText : RatsColor.secondary)
+                    .frame(width: 20, height: 20)
+                    .frame(width: 34, height: 34)
+                    .background(on ? RatsColor.primary : RatsColor.stage)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                Text(label)
+                    .font(RatsFont.body(13.5, weight: on ? .semibold : .medium))
+                    .foregroundStyle(on ? RatsColor.text : RatsColor.bodyText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 8)
+            .frame(minHeight: 45)
+            .background(on ? RatsColor.primary.opacity(0.08) : Color.clear)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RatsNavigationButtonStyle())
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// A sidebar row that leaves the app — same shape as a destination, with
+    /// the arrow that says so.
+    private func sidebarLink(_ label: String, _ glyph: RatsGlyph,
+                             action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 11) {
+                RatsGlyphView(glyph: glyph, color: RatsColor.secondary)
+                    .frame(width: 20, height: 20)
+                    .frame(width: 34, height: 34)
+                    .background(RatsColor.stage)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                Text(label)
+                    .font(RatsFont.body(13.5, weight: .medium))
+                    .foregroundStyle(RatsColor.bodyText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                RatsIcon(.arrowUpRight, size: 13)
+                    .foregroundStyle(RatsColor.muted)
+            }
+            .padding(.horizontal, 8)
+            .frame(minHeight: 45)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RatsNavigationButtonStyle())
+        .accessibilityLabel(label)
+        .accessibilityHint("Öffnet die Seite im Browser.")
     }
 
     private func sidebarButton(_ destination: MainNavigationDestination) -> some View {
@@ -1129,6 +1229,8 @@ struct RouteDestinationView: View {
         case .analysis: CouncilInsightsView(model: model)
         case .saved: SavedCouncilView(model: model)
         case .admin: AdminView(model: model)
+        case .majorities: MajorityCalculatorView(model: model)
+        case .notes: NotesOverviewView(model: model)
         case .sharedAnswer(let token): SharedAnswerView(model: model, token: token)
         case .web(let url): ExternalWebView(url: url)
         default: EmptyView()

@@ -88,6 +88,13 @@ OEFFENTLICH = {
     # Konto auflösen — der Anmeldestatus kommt als Ja/Nein vom Client.
     ("post", "/api/page-views"),
 
+    # Crawler-Abrufe, gemeldet vom Next-Proxy (lib/bot-counter.ts). Der
+    # Aufrufer ist der Frontend-Server nebenan, kein Konto. Geschützt ist der
+    # Endpunkt trotzdem: Er nimmt nur Aufrufe vom eigenen Rechner OHNE
+    # `X-Forwarded-For` an (`_from_this_host`), alles über den Reverse-Proxy
+    # bekommt 403 — `tests/test_herkunft_crawler.py` hält das fest.
+    ("post", "/api/page-views/bots"),
+
     # Öffentliche Ratsinhalte: Beschluss-, Personen- und Ortsseiten sind ohne
     # Konto lesbar, weil die Arbeit des Rats öffentlich ist. Die Sitzung
     # hängt daran (die Beschluss-Seite zieht Gremium und Datum nach).
@@ -203,6 +210,15 @@ OEFFENTLICH = {
     ("get", "/api/council/preview/{kind}/{key:path}"),
     ("get", "/api/council/plan-bild/{document_id}"),
 
+    # Die Sitemap für Suchmaschinen (council/store_sitemap.py): nur Adressen
+    # von Seiten, die ohnehin jede*r ohne Konto lesen kann — Crawler haben keins.
+    ("get", "/api/council/sitemap"),
+    ("get", "/api/council/sitemap/topics"),
+    ("get", "/api/council/sitemap/{year}"),
+    # The IndexNow key file: search engines fetch it without an account, and
+    # it only answers under the name that is the key itself.
+    ("get", "/api/council/indexnow-key/{file}"),
+
     # Der Kalender-Feed: Apple Kalender, Google und Outlook rufen ihn ohne
     # Konto ab, ein Kalender-Abo kennt keine Anmeldung. Autorisiert ist er
     # über das Token in der Adresse (eigenes Geheimnis je Konto, erneuerbar);
@@ -234,6 +250,42 @@ OEFFENTLICH = {
 
     # Wahlprogramm-Quellen: Belege einer öffentlichen Vergleichsseite.
     ("get", "/api/kommunalwahl/source/{slug}"),
+
+    # Der Haushalt (seit 12/2026, Tims Entscheidung 04.12.2026): öffentlich
+    # wie Beschlüsse und Sitzungen. Haushaltsplan, Abschlüsse, Berichte und
+    # Vergleiche sind Veröffentlichungen der Stadt; jede Route liest nur
+    # Zahlen, die für alle gleich sind — nichts Kontobezogenes, kein
+    # Sprachmodell. Bis dahin hingen sie am Recht `budget`.
+    ("get", "/api/council/budget"),
+    ("get", "/api/council/budget/amendment-lists"),
+    ("get", "/api/council/budget/assets"),
+    ("get", "/api/council/budget/audit-reports"),
+    ("get", "/api/council/budget/balance-sheet"),
+    ("get", "/api/council/budget/comparison"),
+    ("get", "/api/council/budget/data-status"),
+    ("get", "/api/council/budget/debate"),
+    ("get", "/api/council/budget/debt"),
+    ("get", "/api/council/budget/debt-comparison"),
+    ("get", "/api/council/budget/documents"),
+    ("get", "/api/council/budget/draft"),
+    ("get", "/api/council/budget/execution"),
+    ("get", "/api/council/budget/federal-comparison"),
+    ("get", "/api/council/budget/grants"),
+    ("get", "/api/council/budget/grants-received"),
+    ("get", "/api/council/budget/group"),
+    ("get", "/api/council/budget/investment-programme"),
+    ("get", "/api/council/budget/investments"),
+    ("get", "/api/council/budget/journey"),
+    ("get", "/api/council/budget/liquidity"),
+    ("get", "/api/council/budget/loans"),
+    ("get", "/api/council/budget/measures"),
+    ("get", "/api/council/budget/notes"),
+    ("get", "/api/council/budget/plan/{key}"),
+    ("get", "/api/council/budget/preface-figures"),
+    ("get", "/api/council/budget/products"),
+    ("get", "/api/council/budget/shareholdings"),
+    ("get", "/api/council/budget/source-stats"),
+    ("get", "/api/council/budget/staff-plan"),
 
     # Kontaktformular — der einzige Schreibpfad ohne Konto. Er ist deshalb
     # eigens ratenbegrenzt.
@@ -275,6 +327,11 @@ def _endpunkte():
 
     aus = []
     for pfad, methoden, dependant, extra in laufen(app.routes):
+        if dependant is None or not methoden:
+            # Eine WebSocket-Route hat weder HTTP-Methoden noch ihre Prüfung
+            # als Abhängigkeit — sie steht in WEBSOCKETS und hat ihren eigenen
+            # Wächter (`test_jede_websocket_route_ist_bekannt`).
+            continue
         namen = _namen(dependant)
         for d in extra:
             call = getattr(d, "dependency", None) or getattr(d, "call", None)
@@ -341,4 +398,38 @@ def test_die_liste_der_offenen_endpunkte_ist_aktuell(endpunkte):
     assert not inzwischen, (
         "Diese Endpunkte stehen in OEFFENTLICH, verlangen aber inzwischen eine "
         "Anmeldung — bitte aus der Liste streichen:\n  " + "\n  ".join(inzwischen)
+    )
+
+
+#: WebSocket-Routen und wie sie sich anmelden. Sie fallen durch die Prüfung
+#: oben (keine HTTP-Methode, keine Abhängigkeit) — deshalb steht jede hier,
+#: und eine neue ist eine bewusste Entscheidung, keine Lücke.
+WEBSOCKETS = {
+    # Einmal-Kennung aus POST /{note_id}/ticket (require_active + Mitgliedschaft),
+    # nicht das Cookie: Das öffnete jeder fremden Seite die Tür (CSWSH).
+    "/api/shared-notes/{note_id}/live": "ticket",
+}
+
+
+def test_jede_websocket_route_ist_bekannt():
+    from fastapi.routing import APIWebSocketRoute
+
+    from app.main import app
+
+    def laufen(routen):
+        for r in routen:
+            if isinstance(r, APIWebSocketRoute):
+                yield r.path
+            elif hasattr(r, "effective_route_contexts"):
+                for ctx in r.effective_route_contexts():
+                    if isinstance(ctx.original_route, APIWebSocketRoute):
+                        yield ctx.original_route.path
+            elif hasattr(r, "routes"):
+                yield from laufen(r.routes)
+
+    gefunden = set(laufen(app.routes))
+    assert gefunden == set(WEBSOCKETS), (
+        f"WebSocket-Routen ohne Eintrag: {sorted(gefunden - set(WEBSOCKETS))}; "
+        f"Einträge ohne Route: {sorted(set(WEBSOCKETS) - gefunden)}. Jede WebSocket-Route "
+        "steht mit ihrer Anmeldung in WEBSOCKETS (tests/test_endpunkt_schutz.py)."
     )

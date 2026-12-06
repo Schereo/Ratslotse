@@ -491,6 +491,7 @@ struct AccountView: View {
     @State private var isChangingEmail = false
     @State private var isDeletingAccount = false
     @State private var isManagingPasskeys = false
+    @State private var isManagingNotes = false
     @State private var error: String?
 
     var body: some View {
@@ -687,8 +688,23 @@ struct AccountView: View {
                             }
                             .buttonStyle(RatsPlainButtonStyle())
                         }
+                        if model.feature("notizen") {
+                            Divider().overlay(RatsColor.separator)
+                            Button { isManagingNotes = true } label: {
+                                RatsSettingsRow(
+                                    "Zugang zu Notizen",
+                                    detail: "\(DeviceUnlock.name) und Notfall-Code",
+                                    symbol: .lock
+                                ) {
+                                    RatsIcon(.chevronRight, size: 16).foregroundStyle(RatsColor.muted)
+                                }
+                            }
+                            .buttonStyle(RatsPlainButtonStyle())
+                        }
                         if !user.hasPassword {
-                            if user.appleLinked || model.passkeysEnabled { Divider().overlay(RatsColor.separator) }
+                            if user.appleLinked || model.passkeysEnabled || model.feature("notizen") {
+                                Divider().overlay(RatsColor.separator)
+                            }
                             Button {
                                 Task {
                                     do {
@@ -792,6 +808,16 @@ struct AccountView: View {
                 AccountPasskeysView(model: model)
                     .ratsLargeSheet()
             }
+            .sheet(isPresented: $isManagingNotes) {
+                NotesManagementView(model: model)
+                    .ratsLargeSheet()
+            }
+#if DEBUG
+            // Visual QA: the notes card without tapping (`simctl` cannot tap).
+            .onAppear {
+                if ProcessInfo.processInfo.environment["RATSLOTSE_DEBUG_NOTES_MANAGE"] == "1" { isManagingNotes = true }
+            }
+#endif
             .sensoryFeedback(.success, trigger: displayNameSuccessPulse)
             .sensoryFeedback(.error, trigger: displayNameErrorPulse)
         }

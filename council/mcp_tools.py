@@ -10,9 +10,9 @@ Sitzungs-Werkzeuge hier wiederverwendet werden.
 
 - Sie **lesen nur**, und nur öffentliche Ratsdaten: Beschlüsse, Vorlagen,
   Sitzungen, Tagesordnungen, Gremien. Nichts Kontogebundenes (Themen,
-  Lesezeichen, Gespräche). **Den Haushalt nur mit dem Recht ``budget``**
-  (seit 21.10.2026, s. ``Tool.recht``): Konten ohne das Recht sehen die
-  Haushaltswerkzeuge gar nicht.
+  Lesezeichen, Gespräche). Den Haushalt seit 21.10.2026 — bis 12/2026 nur
+  mit dem Recht ``budget``, seither für jeden Schlüssel, weil der Haushalt
+  öffentlich ist. ``Tool.recht`` bleibt für Werkzeuge mit eigenem Recht.
 - **Kein Sprachmodell auf unserer Seite.** Das Denken macht der Agent der
   Nutzerin mit ihrem eigenen Modell; bei uns laufen SQLite und die
   Volltextsuche. Deshalb fehlen die KI-Frage und die ausführliche Recherche
@@ -692,19 +692,16 @@ def count_decisions(store, args: dict, base: str) -> str:
 
 
 # --------------------------------------------------------------------------- #
-# Haushalt — nur mit dem Recht ``budget`` (21.10.2026)
+# Haushalt (seit 21.10.2026; ohne eigenes Recht seit 12/2026)
 # --------------------------------------------------------------------------- #
 #
 # Dieselben Abfragen wie Lottis Haushaltswerkzeuge (``lw.*_daten``), hier als
 # Daten mit Beleg je Wert. Bis 10/2026 stand im Modulkopf „kein Haushalt“: Der
 # Bereich hing an ``budget`` und war der eigenen Oberfläche vorbehalten. Tims
-# Entscheidung 21.10.: Konten MIT diesem Recht (Ratsmitglieder, Fachpublikum)
-# bekommen ihn auch im Agenten; alle anderen sehen die Werkzeuge nicht einmal.
+# Entscheidung 21.10.: Konten mit diesem Recht bekommen ihn auch im Agenten.
+# Seit 12/2026 ist der Haushalt öffentlich, das Recht ist entfallen.
 # ``rechnen`` und ``seite_lesen`` fehlen bewusst: Rechnen kann der Agent
 # selbst, und die Seiten sind Oberfläche, keine Daten.
-
-BUDGET = "budget"
-
 
 class _Quellen:
     """Sammelt die Belege einer Antwort; jeder Wert verweist mit ``source``
@@ -861,6 +858,27 @@ def cash_position(store, args: dict, base: str) -> str:
     return _json(aus)
 
 
+def playgrounds(store, args: dict, base: str) -> str:
+    from council import spielplaetze as sp
+    res = sp.search(name=str(args.get("name") or "")[:120], place=str(args.get("place") or "")[:80],
+                    type=str(args.get("type") or "")[:60],
+                    min_inclusion=_int(args, "min_inclusion_points", 0, 0, 2),
+                    limit=_int(args, "limit", 40, 1, 100))
+    keep = ("code", "name", "type", "subdistrict", "area_m2", "area_points", "devices", "device_points",
+            "experiences", "experience_points", "age_points", "inclusion_points", "school_score", "score",
+            "place_share", "source_url", "page")
+    aus = {"source": res["source"], "filters": res["filters"], "total": res["total"],
+           "counts_by_type": res["counts"],
+           "note": ("Punktzahlen und Typ sind die der Stadt (Entwurf des Anhangs zur Spielleitplanung 2026). "
+                    "Die Stadt nennt nur die Nummer des statistischen Unterbezirks; place_share ist der von "
+                    "Ratslotse gemessene Flächenanteil dieses Unterbezirks im gefragten Ortsbereich. Bei "
+                    "Schulhöfen gilt score (Punktzahl gesamt) für den Typ, school_score ist der Wert davor."),
+           "playgrounds": [{k: e[k] for k in keep if k in e} for e in res["matches"]]}
+    if not res["matches"] and res["filters"]:
+        aus["hint"] = "Dazu steht in der Tabelle der Stadt kein Spielplatz."
+    return _json(aus)
+
+
 #: Die Bestände von ``budget_document`` — Schlüssel → (Beschreibung, welches
 #: Jahr ``year`` meint, Leser). Sie standen bis 10/2026 nur auf den
 #: Haushaltsseiten (``routers/council.py``): weder die KI-Frage noch
@@ -961,7 +979,7 @@ _JAHRE = {"year_from": _JAHR, "year_to": _JAHR}
 TOOLS: dict[str, Tool] = {t.name: t for t in (
     Tool("search_decisions", "Beschlüsse suchen",
          "Durchsucht die Beschlüsse des Oldenburger Stadtrats und seiner Ausschüsse "
-         "(seit Januar 2018). Volltextsuche auf DEUTSCH über Titel, Beschlusstext, "
+         "(seit 2006). Volltextsuche auf DEUTSCH über Titel, Beschlusstext, "
          "Kurzfassung und Vorlage; die besten Treffer zuerst. Ohne query: die neuesten "
          "zuerst. Filter lassen sich kombinieren. Für Details eines Treffers "
          "get_decision mit seiner id.",
@@ -1041,6 +1059,16 @@ TOOLS: dict[str, Tool] = {t.name: t for t in (
                   "policy_field": {"type": "string", "enum": list(_FELDER)},
                   "committee": {"type": "string"}}, ["year"]),
          count_decisions),
+    Tool("playgrounds", "Spielplatz-Bewertungen",
+         "Die Bewertungen der städtischen Spielplätze aus dem Anhang zur Spielleitplanung 2026: Größe, "
+         "Geräte, Erlebniseigenschaften, Altersgruppe, Inklusion, Punktzahl und Typ je Platz. Nach "
+         "Name („Kampstraße“), Ortsbereich („Kreyenbrück“), Typ („Quartiersspielplatz“) oder "
+         "Inklusionspunkten suchen; ohne Angabe nur die Zählung je Typ. Die Punktzahl ist die der "
+         "Stadt — daraus keine Rangliste bilden.",
+         _schema({"name": {"type": "string"}, "place": {"type": "string"}, "type": {"type": "string"},
+                  "min_inclusion_points": {"type": "integer", "minimum": 0, "maximum": 2},
+                  "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 40}}),
+         playgrounds),
     Tool("budget_search", "Haushalt durchsuchen",
          "Schlägt in den geprüften Haushaltsdaten der Stadt Oldenburg nach — Haushaltsplan, "
          "Jahresabschlüsse, Teilhaushalte, Produkte, Investitionen, Steuern, Schulden, "
@@ -1048,30 +1076,30 @@ TOOLS: dict[str, Tool] = {t.name: t for t in (
          "„Kindertagesbetreuung 2024“, „Gewerbesteuer Plan 2026“, „Investitionen "
          "Fliegerhorst“. Jede Zahl steht unter ihrem Jahr, Plan und Ist sind getrennt; "
          "dazu die Belege. Für Kennzahlen über viele Jahre: budget_series.",
-         _schema({"query": {"type": "string"}}, ["query"]), budget_search, recht=BUDGET),
+         _schema({"query": {"type": "string"}}, ["query"]), budget_search),
     Tool("budget_series", "Haushalts-Kennzahl über Jahre",
          "Eine Kennzahl des Stadthaushalts über mehrere Jahre, jeder Wert mit Beleg "
          "(Schulden, Steuereinnahmen, Investitionen, Personalaufwand, Ergebnis, "
          "Einwohner, Stellen, Hebesätze …). Plan- und Ist-Reihen sind getrennt benannt.",
          _schema({"series": {"type": "string", "enum": sorted(lw.REIHEN)}, **_JAHRE},
-                 ["series"]), budget_series, recht=BUDGET),
+                 ["series"]), budget_series),
     Tool("budget_product", "Haushalts-Produkt über Jahre",
          "Geplante Aufwendungen und Erträge einer Aufgabe des Haushalts (Produkt, z. B. "
          "„Kindertagesbetreuung“, „Brand- und Katastrophenschutz“) über mehrere Planjahre.",
          _schema({"product": {"type": "string"}, **_JAHRE}, ["product"]),
-         budget_product, recht=BUDGET),
+         budget_product),
     Tool("enterprise_plans", "Wirtschaftspläne der Betriebe",
          "Wirtschaftspläne städtischer Betriebe über die Jahre: Erträge, Aufwendungen, "
          "geplantes Ergebnis (negativ = Verlust). Betriebe: Abfallwirtschaftsbetrieb (awb), "
          "Bäderbetriebsgesellschaft (bbgo), Bäderbetrieb (bbo), Gebäudewirtschaft und "
          "Hochbau (egh), Hafen, Stadion, Stadionplanung.",
          _schema({"enterprise": {"type": "string"}, **_JAHRE}, ["enterprise"]),
-         enterprise_plans, recht=BUDGET),
+         enterprise_plans),
     Tool("fee_calculations", "Gebührenkalkulationen",
          "Gebührenbedarfsberechnungen über die Jahre: zu deckende Kosten und Gebührensatz. "
          "Bereiche: Straßenreinigung, Abfallsammlung, Abfallbehandlungsanlagen.",
          _schema({"area": {"type": "string"}, **_JAHRE}, ["area"]),
-         fee_calculations, recht=BUDGET),
+         fee_calculations),
     Tool("budget_document", "Haushalts-Bestand lesen",
          "Liest einen Haushaltsbestand vollständig und genau, Zeile für Zeile mit Beleg — für "
          "das, was budget_search nicht als Block bringt: "
@@ -1082,14 +1110,14 @@ TOOLS: dict[str, Tool] = {t.name: t for t in (
          _schema({"kind": {"type": "string", "enum": list(DOKUMENTE)}, "year": _JAHR,
                   "company": {"type": "string"},
                   "offset": {"type": "integer", "minimum": 0, "default": 0}}, ["kind"]),
-         budget_document, recht=BUDGET),
+         budget_document),
     Tool("cash_position", "Kassenstand",
          "Der Kassenstand (Liquidität) der Stadt je Monatsende.",
          _schema({"month_from": {"type": "string", "pattern": r"^\d{4}-\d{2}$",
                                  "description": "JJJJ-MM"},
                   "month_to": {"type": "string", "pattern": r"^\d{4}-\d{2}$",
                                "description": "JJJJ-MM"}}, ["month_from", "month_to"]),
-         cash_position, recht=BUDGET),
+         cash_position),
 )}
 
 

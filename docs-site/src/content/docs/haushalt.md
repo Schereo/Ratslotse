@@ -7,24 +7,17 @@ Der Bereich `/haushalt` erläutert Begriffe der Doppik, ordnet
 Millionenbeträge ein und zeigt Zuständigkeiten auf den drei staatlichen
 Ebenen. Er kennzeichnet amtliche, von Ratslotse berechnete und fehlende Werte.
 
-:::note[Einer Rolle vorbehalten]
-Seit 09/2026 erfordert der Bereich das Recht `budget`. Die Rollen
-*Ratsmitglied* und *Fachpublikum* sowie Admins haben dieses Recht. Ohne
-das Recht zeigt die Oberfläche eine 404-Seite und blendet die Links in
-der Seitenleiste, im „Mehr"-Menü und auf Beschlussseiten aus. Das Backend
-verlangt das Recht auf allen zwanzig `/api/council/budget…`-Routen.
-`tests/test_rollen.py` prüft diese Zugriffskontrolle.
+:::note[Öffentlich]
+Seit 12/2026 ist der Bereich öffentlich wie Beschlüsse und Sitzungen, auch
+ohne Konto (Tims Entscheidung 04.12.2026). Die dreißig
+`/api/council/budget…`-Routen stehen in der Liste der offenen Endpunkte
+(`tests/test_endpunkt_schutz.py`), die Seiten in `lib/public-routes.ts`.
 
-*Fachpublikum* ist seit 09/2026 die Rolle für alle, die die Zahlen brauchen,
-aber nicht im Rat sitzen — Verwaltung, Presse, sachkundige Bürger*innen,
-Fraktionsmitarbeit. Sie trägt `budget` und **nicht** `mandate`: derselbe
-Haushalt, aber die gewöhnlichen Benachrichtigungs-Vorgaben statt der
-vollständigen eines Mandats (siehe [Konten und
-Benachrichtigungen](/docs/app-und-konten/)).
-
-Zuvor war der Bereich durch eine Prüfung der Umgebung auf ratslotse.de
-für alle ausgeblendet. Die Rollenprüfung erlaubt den Zugriff in der
-Produktionsumgebung für die vorgesehenen Konten.
+Davor hing er am Recht `budget` — ab 09/2026 für *Ratsmitglied*, die Rolle
+*Fachpublikum* und Admins, ab 08.11.2026 über die Standardrolle für jedes
+Konto. Ganz am Anfang blendete eine Prüfung der Umgebung ihn auf
+ratslotse.de für alle aus.
+:::
 
 Auf Prod ist der Bestand seit dem 03.09.2026 eingelesen, und der Cron
 `check_finanzdaten` hält ihn dort sonntags aktuell. Auch in einer frisch eingerichteten Umgebung mit leeren Datenbanken
@@ -134,6 +127,7 @@ die es nicht zeigen:
 | `council_investments` | Investitionen des **Finanz**haushalts je Teilhaushalt, 2020–2025 (**Plan**) — Ein- und Auszahlungen, dazu die Summenzeile und der Gesamtbetrag des Finanzhaushalts als Bezugsgröße | Open-Data-Portal, Datensatz 1101, Tabellenblatt „Finanzhaushalt" | dito |
 | `council_investment_measures` | **Einzelne Vorhaben** je Teilhaushalt, 2019–2026 (**Plan**) — IPSP-Element, Bezeichnung und Gesamtinvestitionssumme; `ebene` (`massnahme` / `teilhaushalt` / `gesamt`). Ohne Jahresraten, s. u. | Investitionsprogramm (Anlage 004 des Haushaltsplans) — **Anlagen im RIS** | `scripts/ingest_finanzberichte.py` |
 | `council_budget_execution` | Haushaltsvollzug: Ansatz, Prognose zum Jahresende und Abweichung je Teilhaushalt, 2018–2026, viermal jährlich — für Ergebnis- **und** Finanzhaushalt. `plan_basis` sagt, ob die Ansatz-Spalte die Ermächtigungsübertragungen enthält (bis 2020) oder nicht (ab 2021) | Finanz- und Leistungsberichte — **Anlagen im RIS** | `scripts/ingest_haushaltsvollzug.py` |
+| `council_holding_forecasts` | Quartalsberichte der Beteiligungen: je Unternehmen, Jahr und Stichtag Plan (mit Art) und Hochrechnung, Euro auch bei TEUR-Berichten, `prior_reported` nur als Prüfwert, **nie ein Ist** — 2018–2026, 24 Berichte | Anlagen der Sammelvorlagen „Bericht zum n. Quartal … Beteiligungsunternehmen“ — **Anlagentext im RIS** | `scripts/ingest_holding_quarterly.py` |
 | `council_loan_notices`, `council_loan_items` | Kredite und Zinsen: je Unterrichtung des Rates nach der Kreditrichtlinie der Berichtszeitraum und die Zinsersparnis der Umschuldung, je Posten Art (Kreditaufnahme, Umschuldung, Prolongation, Ausleihung), Schuldner, Betrag, Zinssatz, Zinsbindung und Datum der Kreditentscheidung, 2018–2026 | Vorlagen „Unterrichtung des Rates über Kreditaufnahmen, Derivatabschlüsse und Umschuldungen“ — **Volltexte im RIS** | `scripts/ingest_kredite.py` |
 | `council_liquidity` | Liquiditätsstand: je Monatsende der Kontostand der Stadt in Euro seit 2015, jüngster Beleg je Monat, Wertzahl- und Überlappungsprobe | Grafiken „Liquiditätsstand zum Monatsende“ — **Anlagen der Monatsvorlagen im RIS** (der Ingest lädt sie selbst) | `scripts/ingest_liquiditaet.py` |
 | `council_enterprise_accounts` | Jahresabschlüsse der Eigenbetriebe: je Betrieb, Jahr und Kennzahl eine Zahl (Umsatzerlöse, Jahresergebnis, Bilanzsumme, Eigenkapital, Abschreibungen, Investitionen, Cashflow …) aus dem jüngsten Bericht, bezeugt von den Vorjahresspalten der folgenden; EGH und Hafen aus der Mehrjahresübersicht des RPA-Berichts, AWB aus dem Wirtschaftsprüfer-Bericht, Bäderbetrieb aus GuV und Bilanz | Vorlagen „Jahresabschluss und Lagebericht … für den Eigenbetrieb …“ — **Anlagen im RIS** (Prüfberichte, GuV, Bilanz) | `scripts/ingest_eigenbetriebe_abschluss.py` |
@@ -156,6 +150,10 @@ die es nicht zeigen:
 | `council_tax_plan` | Je Steuerart und Jahr der **Ansatz des Haushaltsplans** neben dem **Rechnungsergebnis**; `vorlaeufig` ist die Angabe der Quelle über sich selbst. `art` trägt dieselbe Schreibweise wie `council_taxes` — daran hängt die Prüfung der Jahresbeschriftung | Statistisches Jahrbuch, Tabelle 1103 (PDF von oldenburg.de), **alle im Archiv gesicherten Ausgaben** | `scripts/ingest_steuertabellen.py` |
 | `council_business_plans` | Eckwerte der **Wirtschaftspläne** je Eigenbetrieb und Haushaltsjahr — Erfolgsplan (Erträge, Aufwendungen, steuerliche Aufwendungen, Ergebnis), Vermögensplan und Verpflichtungsermächtigungen, dazu der Stand des Verwaltungsentwurfs. Bisher nur der Eigenbetrieb Gebäudewirtschaft und Hochbau, 2019–2026 — als einziger nennt er sie im Beschlusstext | **Die Ratsvorlage selbst** (Beschlussvorschlag), nicht eine Anlage | `scripts/ingest_wirtschaftsplaene.py` |
 | `council_tax_rates` | Die Realsteuer-Hebesätze je **Änderungsjahr** seit 1980 — Grundsteuer A, Grundsteuer B, Gewerbesteuer, dazu der `vorheriger` Satz. Neun Änderungsjahre (27 Zeilen) decken 45 Jahre — zuletzt 2025, als die Grundsteuerreform A auf 500 und B auf 539 Punkte hob | Statistisches Jahrbuch, Tabelle 1105 (auf demselben Blatt wie 1104) | dito |
+| `council_school_stats` | **Schüler\*innen und Klassen je Schule und Schuljahr** (`year` ist der Beginn: 2025 = 2025/26), bei den Berufsbildenden Schulen dazu Voll- und Teilzeit. 57 Schulen in sieben Schulformen | Statistisches Jahrbuch der Stadt, Kapitel 05, Tabellen 0503, 0505, 0507-1, 0508, 0509, 0510, 0511 (PDF von oldenburg.de) | `scripts/ingest_schulstatistik.py` |
+| `council_school_ganztag` | Die Grundschulen im Ganztag: Schüler\*innen und davon im Ganztag (17 Schulen) | Tabelle 0503-1 | dito |
+| `council_school_forms` | Je Schulform und Schuljahr Schüler\*innen und Klassen (Übersicht 0501) — bei den Grundschulen zehn Schuljahre (Tabelle 0504) | Tabellen 0501 und 0504 | dito |
+| `council_school_locations` | Anschrift und Koordinate je Schulstandort (62 Standorte, auch Außenstellen); keine Telefonnummern, keine Namen von Personen | Open-Data-Portal, Datensatz „Schulstandorte“ (dl-de/by-2.0) | dito |
 
 :::note[Zwei Tabellen zu denselben Berichten]
 `council_audit_report_sources` hält die **Fundstelle** des Schlussberichts
@@ -563,14 +561,14 @@ Anbinden einer Tabelle, ob die neuen Suchmuster die richtige Quelle
 auswählen und die Auswahl vorhandener Quellen nicht unbeabsichtigt ändern.
 :::
 
-## Der Bereich hält sich selbst aktuell
+## Aktualisierung der Haushaltsdaten
 
-Alle **dreiunddreißig** Datenschichten wurden anfangs manuell eingelesen.
+Alle **vierunddreißig** Datenschichten wurden anfangs manuell eingelesen.
 `check_finanzdaten.py` überwacht die Aktualität am Sonntag. Für **zehn**
 Schichten verarbeitet der Job bereits gespeicherte Anlagen aus dem
-Ratsinformationssystem. Bei den übrigen **dreiundzwanzig** meldet er fällige Jahrgänge
+Ratsinformationssystem. Bei den übrigen **vierundzwanzig** meldet er fällige Jahrgänge
 und nennt Quelle und Skript. Elf stammen aus externen Quellen. Die anderen
-zwölf liegen im Ratsinformationssystem und haben eigene Importskripte.
+dreizehn liegen im Ratsinformationssystem und haben eigene Importskripte.
 Der Job lädt selbst keine Dateien herunter. Maßgeblich für die Liste ist
 `finanzquellen.REIHENFOLGE`.
 
@@ -2114,13 +2112,24 @@ mit doppelter Fehlerquelle.
 Der Beteiligungsbericht liegt auf oldenburg.de außerhalb des
 Ratsinformationssystems. Damit der bestehende Job weiterhin nur
 vorhandene Anlagen verarbeitet, lädt ihn `scripts/check_beteiligungsbericht.py`
-in einem **eigenen Job** alle vier Wochen. Die Quelle erscheint einmal im Jahr.
+in einem **eigenen Job** sonntags um 6:30 Uhr. Die Quelle erscheint einmal im Jahr.
 Für den Download verwendet der Job `council/stadtdownload.py` mit den
 folgenden Prüfungen.
 
 - **Kennung im Request.** Der `User-Agent` enthält Namen, Adresse und Zweck.
 - **Bedingter Abruf.** `If-Modified-Since` und `If-None-Match` vermeiden
   bei `304` eine erneute Übertragung. Sieben Berichte umfassen zusammen 25 MB.
+  Die Kopfzeilen der letzten Fassung stehen neben ihr im Archiv
+  (`data/archiv/beteiligungsbericht/<datei>/.quelle.json`); bis 11/2026 stand
+  dieser Punkt hier, ohne dass der Job je eine Kopfzeile mitschickte.
+- **Archiv statt Lücke.** Jede geholte Fassung liegt versioniert im Archiv
+  der Quelldateien (`council/archiv.py`, Bereich `beteiligungsbericht`; das
+  Backup spiegelt es mit). Scheitert ein Download oder verschwindet ein Link,
+  liest der Job die gesicherte Fassung. Gibt es keine, hält
+  `beteiligungsbericht.einlesen` den ganzen Bestand fest
+  (`fehlende_jahrgaenge`). Vorher ersetzte ein Lauf mit zwei von drei
+  Berichten still den Bestand: Ohne den Bericht 2024 fielen alle 26 Werte für
+  2024 weg, und die Schrumpf-Schranke (80 %) merkte es nicht.
 - **Abrufabstand und Dateiprüfung.** Der Job wartet zwischen den Abrufen.
   Er akzeptiert nur Dateien bis 40 MB mit PDF als `Content-Type` und
   `%PDF` am Dateianfang. Ein CMS kann auch für Fehlerseiten `200 OK`
@@ -2295,6 +2304,105 @@ steht im Cron-Protokoll sowie auf der Seite — als **Einordnung**, nicht als
 Urteil. Springt eine Abweichung, die jahrelang null war, auf Millionen, ist das
 den Blick wert.
 :::
+
+## Quartalsberichte der Beteiligungen: das laufende Jahr
+
+Das Handbuch Beteiligungen (Seite 32) verlangt von den Geschäftsführungen
+Berichte zum 30.06., 30.09. und 31.12., in der Regel binnen drei Wochen. Die
+Verwaltung bündelt sie zu einer Sammelvorlage „Bericht zum n. Quartal JJJJ der
+städtischen Beteiligungsunternehmen und Eigenbetriebe“ im Ausschuss für
+Finanzen und Beteiligungen; der Inhalt steht allein in der Anlage, das
+Protokoll hält nur fest, dass der Bericht zur Kenntnis genommen wird. Die
+Schicht `council_holding_forecasts` (`council/holding_quarterly.py`,
+Ingest `scripts/ingest_holding_quarterly.py`) liest daraus je Unternehmen und
+Stichtag **Plan und Hochrechnung** — 24 Berichte seit dem 4. Quartal 2018,
+Klinikum, Verkehr und Wasser, Bäder, Weser-Ems-Halle, Tourismus, Technologie-
+und Gründerzentrum, Volkshochschule, Stadion und die Eigenbetriebe.
+
+**Gelesen wird aus dem gespeicherten Anlagentext, ohne PDF-Download.** Der
+Textauszug liefert die Tabelle je nach Extraktor zeilenweise oder Zelle für
+Zelle; der Leser zerlegt den Text deshalb in Wörter und sucht Kopfzeile und
+Zeilen („Kürzel plus drei oder vier Zahlen“). Einheit (Euro oder TEUR) und
+Vorzeichen der gedruckten Abweichung gelten **je Bericht** und werden
+gerechnet: Das 4. Quartal 2018 rechnet in TEUR, gerundet, mit der Abweichung
+als Plan − HR; alle späteren in Euro mit HR − Plan.
+
+Drei Stationen, **nie verrechnet und nie bewertet**:
+
+| Station | Quelle | Anmerkung |
+|---|---|---|
+| **Plan** | Tabelle und Abschnitt des Unternehmens | mit seiner Art: `original` (nicht als geändert bezeichnet) oder `adjusted`; „Plan“ in der Spaltenüberschrift meint je Unternehmen mal das eine, mal das andere |
+| **Hochrechnung** | je Stichtag eine Zeile | mehrere Hochrechnungen eines Jahres stehen nebeneinander — keine ersetzt die andere |
+| **Ist** | nur der Jahresabschluss | kommt ein bis zwei Jahre später; die Spalte „Vorjahr Ist“ des Berichts ist **nicht** das Ist (teils vorläufig, teils falsch übertragen, teils andere Basis) und wird nur als Prüfwert `prior_reported` gehalten |
+
+**Proben.** (1) Die gedruckte Abweichung ist je Zeile Hochrechnung minus Plan
+(bzw. umgekehrt, je nach Vorzeichenregel des Berichts). (2) Das Quartal im
+Titel, der Stichtag im Text und das Jahr in der Kopfzeile nennen denselben
+Zeitpunkt. (3) Der Plan steht auch im Abschnitt des Unternehmens. Was die
+erste Probe reißt, wird **nicht gespeichert** und im Lauf genannt (etwa ein
+verlorenes Minuszeichen beim Klinikum im 3. Quartal 2024, eine Hochrechnung,
+die im Seitentext anders lautet als in der Tabelle). Kleine Widersprüche —
+Klinikum 77 €, Weser-Ems-Halle 3 € — bleiben mit Konfliktmarke stehen, beide
+Werte sichtbar. Der Abgleich mit Wirtschaftsplan (`council_business_plans`)
+und Jahresabschluss ist Messzahl im Protokoll, kein Ausschlusskriterium: Der
+Bestand hält je Betrieb nur einen Plan, und eine Anpassung ersetzt den Stand.
+
+**Was die Quelle nicht hat:** das kumulierte Ist zum Stichtag, die
+Vermögens- und Investitionsplanung (beides verlangt das Handbuch, der
+öffentliche Bericht führt sie nicht), die Ad-hoc-Berichte zu Corona (anderes
+Format) und die Gesellschaften unter 50 % Anteil (GSG, GOL, TGO Besitz). Die
+VWG meldet statt des Jahresergebnisses den Gesamtzuschussbedarf
+(`basis = subsidy_need`), ihr Abschluss weist eine andere Größe aus — dort steht
+kein Ist daneben.
+
+**Fälligkeit.** Einheit ist der Bericht `(Jahr, Stichtag)`, nicht das Jahr:
+Der Bericht zum 30.06. liegt im September im Ausschuss, der zum 30.09. im
+Dezember, der zum 31.12. im Februar oder März des Folgejahres. Eine Ampel
+gegen die Drei-Wochen-Frist gibt es nicht — sie gilt gegenüber den Organen.
+
+In der KI-Frage antwortet die Facette `holding_forecasts`, sobald „Hochrechnung“
+oder „Quartalsbericht“ mit einem Unternehmen zusammentreffen; der
+Haushaltsvollzug der Kernverwaltung (`execution`) antwortet dann nicht mehr
+allein. Die API führt die Stationen unter `forecasts` in
+`/api/council/budget/shareholdings`.
+
+## Handbuch Beteiligungen: wie die Stadt ihre Gesellschaften steuert
+
+Der Beteiligungsbericht sagt, **was** eine Gesellschaft tut und erwirtschaftet.
+Wie die Stadt sie **steuert** — wer bestimmt, wer kontrolliert, was öffentlich
+ist, wer prüft, welche Berichte wann fällig sind —, steht im *Handbuch
+Beteiligungen* der Stadt: drei Richtlinien (Oldenburger Corporate Governance
+Kodex, Beteiligungsmanagement, Korruptionsvorbeugung), vom Rat am 27.11.2023
+beschlossen (Vorlage 23/0599/1), Broschüre Stand Januar 2025. Finanzzahlen
+enthält es keine.
+
+`council/shareholding_handbook.py` führt elf Regeln als **belegte
+Kurzfassungen**, jede mit ihren Seiten der Broschüre — kein Wortlaut, nichts
+aus dem Gedächtnis ergänzt. Sie erreichen die Antworten über eine eigene
+Geld-Facette (`council/geld/handbook.py`) und damit auf einen Schlag KI-Frage,
+Lotti, Lottis Werkzeuge, MCP und die ausführliche Recherche; außerhalb des
+Haushalts-Bereichs darf Lotti sie ebenfalls ziehen (`GELD_AUSSERHALB`).
+
+- **Auslöser an der Frage, deterministisch.** Fachwörter („Aufsichtsrat",
+  „Gesellschafterversammlung", „Feststellungsvermerk") ziehen allein;
+  allgemeine Wörter („öffentlich", „Vergütung", „wann") nur zusammen mit einer
+  Gesellschaft — dieselbe Erkennung wie die Facette `companies`, ohne die
+  „Beteiligung der Öffentlichkeit" am Bebauungsplan. Höchstens zwei Regeln je
+  Frage, die engere zuerst.
+- **Kein Prüfergebnis.** Der Baustein sagt dem Modell, dass es Vorgaben sind:
+  Ob eine Gesellschaft sie einhält, steht nicht darin, und niemandem wird ein
+  Verstoß unterstellt. Eine öffentliche „Ampel" über fehlende
+  Vergütungsberichte auf Websites ist deshalb bewusst nicht gebaut — dass
+  etwas auf einer Website fehlt, lässt sich nicht beweisen.
+- **Die Besetzung trägt ihre Ratsperiode.** Der Beteiligungsbericht nennt die
+  Gremien im Berichtsjahr; die städtischen Aufsichtsratssitze enden mit der Ratsperiode
+  (Handbuch S. 22). `board_term_note` rechnet die Periode aus (§ 47
+  NKomVG: fünf Jahre ab 1. November), und die Facette `companies` sagt dazu,
+  wenn sie abgelaufen ist. Am 23.11.2026 stand dort sonst die Besetzung von
+  2024 samt einem Oberbürgermeister im Vorsitz, der seit 01.11.2026 nicht mehr
+  im Amt ist. Die Gremien zählt sie seitdem einzeln: Bei der GSG stand vorher
+  „Aufsichtsorgan: 24 Mitglieder" — Aufsichtsrat (18) und
+  Gesellschafterversammlung (6) zusammengezählt.
 
 ## Städtevergleich: was sich vergleichen lässt — und was nicht
 
@@ -3879,6 +3987,79 @@ Von Hand über SSH muss er dafür nicht mehr laufen: Der Ops-Workflow
 `council_business_plans` mit. Sein Exit-Code wird dort bis ans Ende
 aufgehoben — eine gerissene Rechenprobe färbt den Lauf rot, reißt aber nicht
 den Bericht und die Archiv-Sicherung mit sich, die nach ihm kommen.
+
+## Schulstatistik: Schüler\*innen und Klassen je Schule
+
+Das Statistische Jahrbuch führt in Kapitel 05 je Schule die Schüler\*innen- und
+Klassenzahl. **Gelesen werden die Tabellen, die je Schule berichten:** 0503
+(28 Grundschulen), 0503-1 (Ganztag), 0505 (3 Integrierte Gesamtschulen), 0507-1
+(4 Oberschulen), 0508 (6 Gymnasien), 0509 (Förderschulen), 0510 (8
+nichtstädtische Schulen), 0511 (4 Berufsbildende Schulen) sowie die Übersicht
+0501 und die Reihe 0504. **Nicht gelesen** werden 0512 (Berufsfelder, je Schule
+nur Summen), 0513 (Lehrkräfte, nur je Schulart), 0502 und 0502-1 (Text, andere
+Frage) und die Hochschul-Tabellen.
+
+**Die Grenze der Quelle:** Jede Ausgabe führt je Schule nur das **aktuelle**
+Schuljahr. Die Stadt hält keine alten Ausgaben online (die Adresse trägt den
+Jahrgang), also entsteht die Reihe je Schule aus dem Archiv, das
+`scripts/archive_statistik.py` täglich füllt — wie bei den Steuertabellen. Mit
+der ersten gesicherten Ausgabe (2025/26) steht je Schule **ein** Schuljahr; jede
+weitere Ausgabe fügt eines hinzu. Die einzige echte Zeitreihe der Quelle sind
+die Grundschulen zusammen (0504, zehn Schuljahre). Eine Zügigkeit und eine
+Prognose nennt die Quelle nicht, und der Baustein behauptet keine.
+
+**Die Proben.** Was nicht aufgeht, wird nicht gespeichert; der Lauf meldet es
+und endet mit Exit 2 (der Ops-Lauf wird rot, die übrigen Ingests laufen
+trotzdem):
+
+- die Schulen einer Tabelle ergeben ihre Summenzeile (und jede „Zwischensumme a
+  bis b“), bei Schüler\*innen wie bei Klassen,
+- die Summe der Schulen einer Schulform ist deren Zeile in der Übersicht 0501,
+  die auf einem anderen Blatt steht,
+- das jüngste Schuljahr der Reihe 0504 ist die Summe der 28 Grundschulen,
+- die Ganztagstabelle nennt dieselbe Schülerzahl wie die Grundschultabelle, und
+  die Prozentspalte ist nachgerechnet,
+- Voll- plus Teilzeit ergeben bei den Berufsbildenden Schulen die Gesamtzahl,
+- **steht ein Schuljahr in zwei Ausgaben, nennen beide dieselben Zahlen** —
+  sonst wird das Schuljahr dieser Schule nicht gespeichert.
+
+**Die Namen sind kuratiert.** Die Tabellen schreiben dieselbe Schule
+verschieden („Dietrichsfeld“ und „Drietrichsfeld“, „Bürgeresch²“ mit
+Fußnote), und „Eversten“ meint je Tabelle eine andere Schule. Der Abgleich läuft
+je Schulform über die Liste `SCHULEN` in `council/schulstatistik.py`; ein Name, der dort
+fehlt (neue Schule, Umbenennung), verwirft die Tabelle und steht im Protokoll.
+Dasselbe gilt für die Standorte: Jeder der 62 Einträge des Datensatzes ist über
+eine Namensliste einer Schule zugeordnet, ein unbekannter Name wird nicht
+übernommen.
+
+**Lauf.** `scripts/ingest_schulstatistik.py` hängt im Ops-Lauf „Finanzdaten
+einlesen“ hinter den Steuertabellen. Er liest alle Ausgaben im Archiv, älteste
+zuerst, und die Live-Dateien; ohne Archiv liest er nur diese. Der
+Bestandsschutz ersetzt nichts durch ein deutlich kleineres Ergebnis.
+
+**Abfrage.** Die Facette `schools` der KI-Frage (`council/geld/schools.py`)
+antwortet auf Zähl- und Größenfragen: „Wie viele Schüler\*innen hat die
+Grundschule Nadorst?“, „Wie haben sich die Schülerzahlen der IGS Flötenteich
+entwickelt?“, „Wie viele Klassen hat das Herbartgymnasium?“. Eine Frage, die nur
+das Wort „Schule“ trägt („Was wurde zur Sanierung der Grundschule X
+beschlossen?“), löst sie nicht aus. Lotti (`haushalt_nachschlagen`) und der
+MCP-Server (`budget_search`) bekommen denselben Baustein, die Reihe der
+Grundschulen auch als `zeitreihe` / `budget_series` mit dem Schlüssel
+`grundschueler`.
+
+**Die Themen-Seite einer Schule.** `/council/entity/{slug}` trägt zusätzlich das
+Feld `school` (`CouncilStore.school_profile`): Schüler\*innen, Klassen, Ganztag,
+die Reihe der Schule, die Anschrift und die Quellen — `source` für Schüler\*innen
+und Klassen, `ganztag_source` für die Ganztagszahl aus Tabelle 0503-1. Welches Thema welche Schule meint, steht von Hand in
+`THEMEN` (`council/schulstatistik.py`) — die Themen entstehen aus den Beschlüssen
+und heißen schwankend, ein Namensabgleich hängte früher oder später die falsche
+Schule an ein Thema. Eine Schule ohne eigene Themen-Seite (etwa die
+Grundschule Nadorst, solange kein Beschluss sie nennt) bekommt den Block nicht.
+Die Seite zeigt ihn unter der Karte (`components/schul-block.tsx`): die Zahlen
+des aktuellen Schuljahrs und ihre Quellen, keine Grafik. Die Reihe aller
+Grundschulen (0504) steht bewusst nicht dort — unter dem Namen einer Schule
+läse man sie als deren Entwicklung; sie bleibt der KI-Frage und dem
+MCP-Server (`grundschueler`).
 
 ## Was bewusst fehlt
 

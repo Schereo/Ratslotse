@@ -132,7 +132,7 @@ def test_speichern_ersetzt_je_liste_und_der_endpunkt_summiert(tmp_path):
         assert len(store.get_foerdermittel()) == len(eu.vorhaben) + len(bund.vorhaben)
         assert "council_grants_received" not in store.herkunft_luecken()
 
-        antwort = haushalt_foerdermittel(_user={}, store=store)
+        antwort = haushalt_foerdermittel(store=store)
         summen = {t["group"]: t for t in antwort["totals"]}
         assert summen["eu"]["n"] == len(eu.vorhaben)
         assert summen["bund"]["amount"] == pytest.approx(sum(v.amount_granted for v in bund.vorhaben))

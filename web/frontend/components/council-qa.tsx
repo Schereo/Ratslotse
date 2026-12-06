@@ -69,6 +69,9 @@ import {
   type DeepChannel, type DeepFacette, type DeepPhase, type Planung,
 } from "@/components/deep-recherche";
 import { nextTiming, type DeepTiming } from "@/lib/recherche-zeit";
+import { folgtDemEnde } from "@/lib/recherche-schritte";
+import { BerichtBausteine } from "@/components/bericht-bausteine";
+import { abschnitteAusBausteinen, sichtbareBausteine, type BerichtBaustein } from "@/lib/bausteine";
 // Antworttext und Belege-Bausteine teilen sich Gespräch und Teilen-Seite
 // (app/g) — sonst driften die beiden Ansichten auseinander.
 import {
@@ -79,7 +82,8 @@ import {
   RulesOfProcedureBlock, type RulesOfProcedureCard,
 } from "@/components/qa-bausteine";
 import {
-  anlageNummer, anlagenBuchstaben, ANL_RE, CITE_RE, citationIds, fmtDatumKurz, zitatNummern,
+  anlageNummer, anlagenBuchstaben, ANL_RE, belegeSichtbar, CITE_RE, citationIds, fmtDatumKurz,
+  zitatNummern,
 } from "@/lib/qa-belege";
 
 // Die Schritt-Texte stehen seit 22.09.2026 in `lib/qa-schritte.ts` — Lottis
@@ -102,7 +106,7 @@ const PLAYFUL = [
 
 const OUTCOME_BADGE: Record<string, string> = {
   accepted: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
-  rejected: "bg-signal/10 text-signal",
+  rejected: "bg-signal/10 text-signal-ink",
   postponed: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
   noted: "bg-muted text-muted-foreground",
 };
@@ -166,6 +170,11 @@ type Turn = {
   deepFacettenFertig?: number;
   /** Zusatzquellen des Schritts „lesen" (Presse, Debatten, Anlagen). */
   deepChannels?: DeepChannel[];
+  /** Das Nachfassen: was die Recherche gerade sucht und was dabei herauskam. */
+  deepSchritte?: SuchwegEintrag[];
+  /** The report as blocks (Recherche Plus): drawn by `BerichtBausteine`, the
+   *  Markdown in `answer` stays the version for citations, sharing and reading aloud. */
+  bausteine?: BerichtBaustein[];
   /** Laufzeit und Restzeit-Schätzung des Servers für die Fortschrittskarte. */
   deepTiming?: DeepTiming;
   deepTeilberichtMoeglich?: boolean;
@@ -966,7 +975,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     sources?: { sources?: QaSource[]; press_releases?: PresseHinweis[]; debates?: DebattenHinweis[];
       planning_procedures?: Planung[]; attachments?: AnlagenHinweis[]; cited?: number[];
       documents_read?: number; period?: string; context?: string | null;
-      facets?: string[]; facets_done?: number } | null;
+      facets?: string[]; facets_done?: number; bausteine?: BerichtBaustein[] | null } | null;
     premium_model?: boolean;
   }): Turn => ({
     key: naechsterKey(),
@@ -982,6 +991,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     deepFacettenFertig: job.sources?.facets_done ?? 0,
     deepTeilberichtMoeglich: false,
     deepPremium: Boolean(job.premium_model),
+    bausteine: job.sources?.bausteine ?? undefined,
     documents_read: job.sources?.documents_read, period: job.sources?.period,
     planning_procedures: job.sources?.planning_procedures ?? [],
   });
@@ -1020,8 +1030,9 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     if (abStart !== undefined) deepAb.current.set(jobId, abStart);
     if ((deepAb.current.get(jobId) ?? 0) === 0) {
       // Frischer Aufbau ab Event 0: eventuell schon gezeigten Text
-      // verwerfen, der Replay liefert gleich alles erneut.
-      patchTurn(turnKey, { answer: "" });
+      // verwerfen, der Replay liefert gleich alles erneut — auch die Schritte
+      // des Nachfassens, die sich sonst verdoppelten.
+      patchTurn(turnKey, { answer: "", deepSchritte: [], bausteine: undefined });
     }
 
     const verarbeite = (msg: { type: string; [k: string]: unknown }): boolean => {
@@ -1043,6 +1054,20 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
           deepChannels: (t.deepChannels ?? []).map((c) =>
             c.name === msg.name ? { ...c, hits: (msg.hits as number) ?? 0 } : c),
         }));
+      } else if (msg.type === "blocks") {
+        patchTurn(turnKey, { bausteine: (msg.blocks as BerichtBaustein[]) ?? [] });
+      } else if (msg.type === "step") {
+        patchTurn(turnKey, (t) => ({ deepSchritte: suchwegWeiter(t.deepSchritte ?? [], msg) }));
+        // Der neueste Schritt ist die Auskunft, auf die man wartet — er darf
+        // nicht unter den Rand rutschen, während die Liste wächst.
+        if (typeof msg.text === "string") {
+          requestAnimationFrame(() => {
+            const ende = endRef.current;
+            if (ende && folgtDemEnde(ende.getBoundingClientRect().top, window.innerHeight)) {
+              ende.scrollIntoView({ behavior: "smooth", block: "end" });
+            }
+          });
+        }
       } else if (msg.type === "facets") {
         patchTurn(turnKey, {
           deepFacetten: ((msg.facets as string[]) ?? []).map((name) => ({ name })),
@@ -1484,6 +1509,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
         research?: boolean; context?: string | null; unclear?: boolean;
         answer_id?: string; deep_job_id?: string;
         documents_read?: number; period?: string; premium_model?: boolean;
+        bausteine?: BerichtBaustein[] | null;
         chart?: QaGrafik | null; timeline?: AkteZeitleisteDaten | null;
         key_facts?: KeyFacts | null;
         rules_of_procedure?: RulesOfProcedureCard | null } | null };
@@ -1514,6 +1540,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
         ...(t.sources?.research ? {
           research: true, deepStatus: "fertig" as const,
           deepPremium: Boolean(t.sources?.premium_model),
+          bausteine: t.sources?.bausteine ?? undefined,
           documents_read: t.sources?.documents_read, period: t.sources?.period,
         } : {}),
       })));
@@ -1855,7 +1882,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
             {hatVerlauf && (
               <div className="mt-4 w-full max-w-md text-left">
                 <div className="mb-1.5 flex items-baseline justify-between gap-2">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground/70">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                     Zuletzt gefragt
                   </p>
                   <button type="button"
@@ -1894,7 +1921,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
             <div className="mt-4 w-full max-w-md text-left">
             {/* Design 15a: EIN Funkel im Kicker statt eines je Zeile. */}
             <p className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-              <Sparkles className="h-3 w-3 text-signal" aria-hidden />
+              <Sparkles className="h-3 w-3 text-signal-ink" aria-hidden />
               Zum Beispiel
             </p>
             {/* Jede Zeile ist genau zwei Textzeilen hoch (min-h-[3em] bei
@@ -2148,7 +2175,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
               <div className="flex items-center gap-2 px-2 pb-2">
                 <RechercheToggle aktiv={rechercheModus} frei={deepFrei} onToggle={toggleRecherche} />
                 {rechercheModus && !deepHinweis && (
-                  <span className="text-[10.5px] text-muted-foreground/70">
+                  <span className="text-[10.5px] text-muted-foreground">
                     ~1 Min{deepFrei !== null ? ` · noch ${deepFrei} heute` : ""}
                   </span>
                 )}
@@ -2211,10 +2238,14 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
           "--rl-unten": TABLEISTE_HOEHE,
         } as React.CSSProperties}>
         <div className="flex-1 overflow-y-auto p-4">
-          {/* Die Belege stehen, sobald sie gefunden sind — nicht erst mit dem
-              ersten Wort der Antwort. Bis dahin hält jede Art ihren Platz
-              (`BelegeSkelett`), damit nichts hineinspringt (Tim 08.11.2026). */}
-          {letzter && !letzter.fehler && (letzter.answer || hatBelege(letzter)) ? (
+          {/* Die Belege erscheinen mit dem ersten Wort der Antwort, nicht
+              vorher (Tim 22.11.2026, `belegeSichtbar`). Bis dahin hält jede
+              Art ihren Platz (`BelegeSkelett`), damit nichts hineinspringt
+              (Tim 08.11.2026). Vom 08. bis 22.11. standen sie, sobald sie
+              gefunden waren — bei einer halben Minute Denkzeit des Modells
+              eine Antwort ohne Text. */}
+          {letzter && !letzter.fehler
+            && belegeSichtbar(letzter.answer, loading || deepAktiv, hatBelege(letzter)) ? (
             <>
               {/* Die Spalte zeigt immer die Belege des JÜNGSTEN Turns — beim
                   Mitlaufen steht sie damit auch neben älteren Antworten. Ein
@@ -2301,9 +2332,13 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
   // Auch der Fehler-Torso zählt als „nicht abgeschlossen": Meta-Zeile und
   // Bausteine würden ihn sonst wie einen fertigen Bericht aussehen lassen.
   const beschaeftigt = loading || deepLaeuft || deepGescheitert;
+  const bausteine = useMemo(
+    () => (turn.research ? sichtbareBausteine(turn.bausteine) : []),
+    [turn.research, turn.bausteine]);
   const abschnitte = useMemo(
-    () => (turn.research ? berichtAbschnitte(turn.answer) : []),
-    [turn.research, turn.answer]);
+    () => (!turn.research ? [] : bausteine.length > 0
+      ? abschnitteAusBausteinen(bausteine) : berichtAbschnitte(turn.answer)),
+    [turn.research, turn.answer, bausteine]);
   // Die Rückfrage („deine Frage nennt keinen Gegenstand") ist hier
   // ausgenommen: Sie hat nichts gefunden, weil sie nichts gesucht hat. „Als
   // Thema anlegen" trüge sonst „Was hast du?" als Themennamen, und die
@@ -2337,7 +2372,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
         </div>
         {/* RG-10: Modus-Zeile unter der Bubble — nach Abschluss mit Umfang. */}
         {turn.research && (
-          <span className="inline-flex items-center gap-1.5 text-[10.5px] text-muted-foreground/80">
+          <span className="inline-flex items-center gap-1.5 text-[10.5px] text-muted-foreground">
             <FlaskConical className="h-3 w-3" aria-hidden />
             Gründliche Recherche{deepFertig && turn.documents_read ? ` · ${turn.documents_read} Dokumente gelesen` : ""}
             {/* Recherche Plus: dezent, nur wenn der Bericht wirklich mit dem
@@ -2355,6 +2390,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
           facettenFertig={turn.deepFacettenFertig ?? 0}
           dokumente={turn.deepDokumente ?? null}
           channels={turn.deepChannels ?? []}
+          schritte={turn.deepSchritte ?? []}
           timing={turn.deepTiming ?? null}
           onStop={() => onDeepStop?.()}
         />
@@ -2436,6 +2472,10 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
           {!turn.research && (turn.suchweg?.length ?? 0) > 0 && (
             <SuchwegKlappe eintraege={turn.suchweg ?? []} laeuft={Boolean(loading && istLetzter)} />
           )}
+          {/* Dasselbe für die Recherche: wo sie nachgefasst hat. */}
+          {turn.research && (turn.deepSchritte?.length ?? 0) > 0 && (
+            <SuchwegKlappe eintraege={turn.deepSchritte ?? []} laeuft={false} />
+          )}
           {/* RG-10 (8b): Sprungmarken — Pflicht ab 4 Abschnitten. */}
           {turn.research && abschnitte.length >= 4 && (
             <Sprungmarken abschnitte={abschnitte} ankerPrefix={`qa-section-${turnIdx}`} />
@@ -2444,7 +2484,14 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
           {(turn.steckbriefe?.length ?? 0) > 0 && (
             <SteckbriefBaustein steckbriefe={turn.steckbriefe ?? []} />
           )}
-          {/* div statt p: die Antwort darf Listen (ul) enthalten. */}
+          {bausteine.length > 0 ? (
+            // Recherche Plus: the report as blocks, same citations and anchors.
+            <BerichtBausteine bausteine={bausteine} idToNum={idToNum} onJump={(id) => setPeekId(id)}
+              anlBuchstaben={anlBuchstaben}
+              onAnlage={(nr) => jumpZuAnlage(turnIdx, nr, istLetzter)}
+              ankerPrefix={`qa-section-${turnIdx}`} />
+          ) : (
+          /* div statt p: die Antwort darf Listen (ul) enthalten. */
           <div className="whitespace-pre-wrap text-lese text-foreground">
             {/* 5a/I-01: Der Chip öffnet erst das Peek — nicht sofort wegspringen. */}
             <AntwortText text={turn.answer} idToNum={idToNum} onJump={(id) => setPeekId(id)}
@@ -2454,6 +2501,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
               berichtKoepfe={turn.research} />
             {((loading && step === "answer") || deepLaeuft) && <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-primary align-text-bottom" />}
           </div>
+          )}
 
           {peekId != null && (() => {
             const q = turn.sources.find((s) => s.id === peekId);
@@ -2817,7 +2865,7 @@ function SheetZeile({ g, aktiv, offen, inAelter, aufklappen, onLaden, onLoeschen
             </button>
             <button type="button" onClick={() => { setMenue(false); onLoeschen(); }}
               aria-label={`„${g.title}" löschen`} title="Löschen"
-              className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-signal/10 text-signal">
+              className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-signal/10 text-signal-ink">
               <Trash2 className="h-4 w-4" aria-hidden />
             </button>
             <button type="button" onClick={() => setMenue(false)}
@@ -2953,7 +3001,7 @@ function GespraecheSheet({ gespraeche, gesamt, treffer, weitere, laedtMehr, such
             </button>
           )}
         </div>
-        <p className="shrink-0 border-t border-border/60 pt-2.5 text-[10.5px] leading-relaxed text-muted-foreground/70">
+        <p className="shrink-0 border-t border-border/60 pt-2.5 text-[10.5px] leading-relaxed text-muted-foreground">
           Gespeichert in deinem Konto — änderbar in den Einstellungen.
           <span className="desk:hidden"> Wisch nach links bleibt als Abkürzung für Umbenennen/Löschen.</span>
         </p>
@@ -2966,7 +3014,7 @@ function GespraecheSheet({ gespraeche, gesamt, treffer, weitere, laedtMehr, such
 /* ------------------- Belege-Spalte (Desktop, Design 2⑤) ------------------- */
 
 /** Ist für diesen Turn schon etwas gefunden? (Das `sources`-Ereignis kommt vor
- *  dem ersten Wort der Antwort.) */
+ *  dem ersten Wort der Antwort; gezeigt wird erst mit ihm, s. `belegeSichtbar`.) */
 function hatBelege(t: Turn): boolean {
   return t.sources.length > 0 || t.press_releases.length > 0 || (t.debates?.length ?? 0) > 0
     || (t.attachments?.length ?? 0) > 0 || !!t.rules_of_procedure;
@@ -3377,7 +3425,7 @@ function AlterStand({ stand }: { stand: NonNullable<Turn["records_state"]> }) {
     : `${stand.months} Monaten`;
   return (
     <p className="flex items-start gap-2 rounded-xl border border-border bg-card px-3.5 py-3 text-[12.5px] leading-relaxed text-muted-foreground">
-      <History className="mt-0.5 h-3.5 w-3.5 shrink-0 text-signal" aria-hidden />
+      <History className="mt-0.5 h-3.5 w-3.5 shrink-0 text-signal-ink" aria-hidden />
       <span>
         Ältere Aktenlage: Die jüngste Quelle dieser Antwort ist vom{" "}
         <strong className="font-medium text-foreground">{fmtDatum(stand.latest)}</strong>{" "}
@@ -3400,7 +3448,7 @@ function DuenneBeleglage({ onGruendlich, mitSteckbrief }: {
   return (
     <div className="rounded-xl border border-border bg-card px-3.5 py-3">
       <p className="flex items-start gap-2 text-[12.5px] leading-relaxed text-muted-foreground">
-        <SearchX className="mt-0.5 h-3.5 w-3.5 shrink-0 text-signal" aria-hidden />
+        <SearchX className="mt-0.5 h-3.5 w-3.5 shrink-0 text-signal-ink" aria-hidden />
         <span>
           {mitSteckbrief
             /* Mit Steckbrief ist die EINORDNUNG belegt, nur die Beschlusslage
@@ -3576,7 +3624,7 @@ function Baustein({ turn, idToNum, onJump }: {
         )}
         {zeitreihe.length >= 2 && termineGeld.size >= 2 ? (
           <div className="mt-2.5 flex flex-col gap-1.5">
-            <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground/70">Beträge im Zeitverlauf</p>
+            <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">Beträge im Zeitverlauf</p>
             {zeitreihe.slice(-5).map((s) => (
               <div key={s.id} className="flex items-center gap-2">
                 <span className="w-[64px] shrink-0 font-mono text-[10px] text-muted-foreground">{fmtDatumKurz(s.session_date)}</span>

@@ -63,8 +63,16 @@ Abstand aus derselben Jahreszeit früherer Jahre.
 
 Jeder Tagesordnungspunkt hat eine eigene Seite (`/council/punkt`) mit
 Kurzfassung, Vorgeschichte, Unterlagen und „Frag den Rat“ zu genau diesem
-Punkt. Die Karten der Sitzungsseite führen dorthin. Die folgenden Abschnitte
-sind die Bausteine dieser Seite. Sie haben eine gemeinsame Regel: Was ein
+Punkt. Die Karten der Sitzungsseite führen dorthin.
+
+Die Lesespalte steht in Reitern: Überblick (Kurzfassung, Dossier, Haushalt,
+Wahlprogramme, Ähnliches), Argumente, Fraktionen, Vorgeschichte, Unterlagen
+und, hinter dem Schalter `notizen`, Meine Notiz. „Frag den Rat“ bleibt in der
+Seitenspalte. So stehen Notiz und Chat nebeneinander, und die Notiz bleibt
+beim Scrollen neben einem langen Chat stehen. Nur der Notiz-Reiter wird
+gemerkt (`sessionStorage`): Wer eine Sitzung Punkt für Punkt mitschreibt,
+landet mit „Weiter“ wieder in der Notiz. Die folgenden Abschnitte sind die
+Bausteine dieser Seite. Sie haben eine gemeinsame Regel: Was ein
 Modell schreibt, wird im Code gegen die Quelle geprüft, und was sich nicht
 belegen lässt, erscheint nicht.
 
@@ -225,7 +233,7 @@ Vorlage ausdrücklich nennt:
 - den Namen eines städtischen Betriebs zusammen mit einem Finanzwort,
 - eine Steuer, die Schulden oder den Haushalt als Ganzes im Titel.
 
-Der Kasten ist für alle sichtbar, nicht nur mit dem Recht `budget`.
+Der Kasten ist für alle sichtbar, wie der ganze Haushalt seit 12/2026.
 
 ### Fachwörter aus der Vorlage
 
@@ -285,6 +293,47 @@ Wohnungen“ fand Stufe 2 bei acht von neun Listen ein „dafür“, weil jedes
 Programm günstigen Wohnraum will. Das ist keine Aussage zu dieser Maßnahme.
 Die Kosten je Cron-Lauf deckelt `PROGRAM_MAX_USD`.
 
+### Was der Haushaltsentwurf zeigt
+
+Am Punkt zum Haushaltsentwurf steht zuerst ein Abriss: wozu es einen Haushalt
+gibt (fester Text), ein Satz aus dem Vorbericht, der über allem steht —
+bisher die Haushaltssicherung, wörtlich und ohne Modell gesucht
+(`notice`) —, dann das Gesamtbild in drei bis fünf Sätzen, jeder mit
+wörtlichem Zitat, und drei, vier Eckzahlen. Darunter bis zu zehn Befunde aus
+den Grafiken des Vorberichts: je ein Titel, die eine Zahl, ein Satz, die neu
+gezeichnete Grafik und der Weg zur Seite im PDF. Säulen tragen ihre Art sichtbar (Ist
+voll, Prognose schraffiert, Plan mit Rand, Finanzplanung hell), damit ein
+Planwert für 2030 nicht wie ein Ergebnis aussieht.
+
+Drei Stufen, jede kann einen Befund kippen:
+
+1. **Lesen ohne Modell** (`council/budget_charts.py`): Jede „Grafik n-m“
+   des Vorberichts wird zu Daten. Tabellen liest PyMuPDF zellgenau; bei
+   Diagrammen gehört jeder beschriftete Wert zu der Kategorie, über der er
+   steht — die Textebene führt die Werte nicht in Jahresfolge. Diagramme ohne
+   Wertbeschriftung und Bilder bleiben Lücken.
+2. **Vorschlagen** mit dem kleinen Modell (`COUNCIL_FINDINGS_MODEL`) und
+   **prüfen im Code**: Jede Zahl in Titel, Satz, Kennzahl und Grafik steht in
+   der genannten Grafik (auch in Mio. € umgerechnet), im wörtlichen Zitat,
+   oder ist Summe bzw. Differenz von Werten derselben Grafik. Die Art jeder
+   Säule setzt der Code aus Kopf und Bildunterschrift.
+3. **Prüfen mit dem größeren Modell** (`COUNCIL_FINDINGS_VERIFY_MODEL`):
+   Trägt die Grafik die Deutung? Das Gesamtbild prüft es in einem Aufruf,
+   Satz für Satz gegen die zitierten Seiten. Im Prototyp hielten 20 von 40 Funden nicht
+   stand, fast immer wegen der Deutung, nicht der Zahl — etwa eine Teilzahl,
+   die dem ganzen Haushalt zugeschrieben wurde.
+
+Eine Zahl daraus kann die **Zahl der Woche** auf „Heute“ werden: Der Lauf
+`zahl_der_woche` (`council/week_number.py`) nimmt die geprüften Befunde,
+Eckzahlen und Sätze eines Entwurfs, der höchstens sieben Tage entfernt beraten
+wird, zu seinen Kandidaten.
+
+Gespeichert wird je Vorbericht (`budget_draft_findings`, Schlüssel ist die
+Dokumentnummer); er hängt oft an mehreren Punkten. Erzeugt werden die
+Befunde im Lauf `vorlagen_dossiers` für Vorberichte an Punkten im selben
+Fenster wie die Dossiers, gedeckelt von `FINDINGS_MAX_USD`. Für den Bestand:
+`scripts/vorlagen_dossiers.py --bestand --haushaltsentwurf [--schreiben]`.
+
 ### Frag den Rat am Punkt
 
 Auf Punkt- und Beschluss-Seite entsteht die Antwort an Ort und Stelle, mit
@@ -292,6 +341,14 @@ dem Punkt als Gegenstand, statt auf die Fragen-Seite zu springen. Die
 Vorschlagsfragen darunter schreibt ein Modell passend zu genau diesem
 Gegenstand. Beides steht unter
 [Frag den Rat](/docs/frag-den-rat/#auf-der-seite-eines-beschlusses-oder-punkts).
+
+Fragt jemand aus einem Verweis in der eigenen Notiz („Im Chat fragen“), steht
+über dem Feld ein Bezug auf eine Unterlage und Seite. Die Frage trägt dann
+`refs.document_id` und `page`; der Server schlägt den Text der Seite nach und
+gibt ihn dem Modell als feste Stelle mit (`qa.stelle_block`). Fehlt der Text
+(Scan, noch nicht geladen), sagt die Antwort das, statt ihn zu erraten. Den
+Weg in der Notiz beschreibt
+[Notizen](/docs/app-und-konten/#notizen-auf-dem-gerät-verschlüsselt).
 
 ## Mitlesen
 

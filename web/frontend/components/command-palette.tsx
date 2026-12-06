@@ -6,12 +6,12 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   BarChart3, Bookmark, CalendarDays, CornerDownLeft, Gavel, History, Home, Landmark,
   Play, Scale, Search, Settings, Sparkles, SunMoon, Tag, Tags, UserCircle, type LucideIcon,
-  Lightbulb, MapPinned, MessageCircleQuestion, Euro, Bell, Trophy, Vote, LifeBuoy, MessageCircle, Wrench,
+  Lightbulb, MapPinned, MessageCircleQuestion, Euro, Bell, Trophy, Vote, LifeBuoy, MessageCircle, Wrench, NotebookPen,
   Snowflake,
 } from "lucide-react";
 import { api, qs } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { darfAdmin, darfHaushalt, darfWerkzeuge } from "@/lib/rechte";
+import { darfAdmin, darfWerkzeuge } from "@/lib/rechte";
 import { openFeedback } from "@/components/feedback";
 import { useFeature } from "@/lib/features";
 import { openLotti } from "@/components/assistentin";
@@ -70,6 +70,7 @@ export function CommandPalette() {
   }, []);
   const ideen = useFeature("ideen-anderswo");
   const neuerRat = useFeature("neuer-rat");
+  const notizen = useFeature("notizen");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -179,15 +180,16 @@ export function CommandPalette() {
       ...(neuerRat
         ? [{ key: "nav-neuer-rat", section: "Navigation", label: "Der neue Rat", icon: Landmark, run: () => go("/council/neuer-rat") } as Item]
         : []),
-      ...(darfHaushalt(user)
-        ? [{ key: "nav-haushalt", section: "Navigation", label: "Haushalt", icon: Euro, run: () => go("/haushalt") } as Item]
-        : []),
+      { key: "nav-haushalt", section: "Navigation", label: "Haushalt", icon: Euro, run: () => go("/haushalt") } as Item,
       ...(darfWerkzeuge(user)
         ? [{ key: "nav-werkzeuge", section: "Navigation", label: "Werkzeuge · Mehrheitsrechner", icon: Wrench, run: () => go("/werkzeuge/mehrheiten") } as Item]
         : []),
       { key: "nav-meine", section: "Navigation", label: "Meine Themen", icon: Tags, run: () => go("/topics") },
       { key: "nav-abos", section: "Navigation", label: "Ausschuss-Abos", icon: Bell, run: () => go("/abos") },
       { key: "nav-merkliste", section: "Navigation", label: "Merkliste", icon: Bookmark, run: () => go("/bookmarks") },
+      ...(notizen && user
+        ? [{ key: "nav-notizen", section: "Navigation", label: "Meine Notizen", icon: NotebookPen, run: () => go("/notizen") } as Item]
+        : []),
       { key: "nav-quiz", section: "Navigation", label: "Quiz", icon: Trophy, run: () => go("/quiz") },
       { key: "nav-wahlen", section: "Navigation", label: "Wahlen", icon: Vote, run: () => go("/wahlen") },
       { key: "nav-konto", section: "Navigation", label: "Konto & Einstellungen", icon: UserCircle, run: () => go("/account") },
@@ -278,7 +280,7 @@ export function CommandPalette() {
     }
 
     return [...zurSuche, ...recent, ...found, ...nav, ...actions];
-  }, [query, debounced, decisions, user, lotti, ideen, neuerRat, festtage, deko, go, close]);
+  }, [query, debounced, decisions, user, lotti, ideen, neuerRat, notizen, festtage, deko, go, close]);
 
   // Aktiven Eintrag im gültigen Bereich halten + sichtbar scrollen.
   useEffect(() => {
@@ -346,7 +348,7 @@ export function CommandPalette() {
             )}
             {sections.map((section) => (
               <div key={section}>
-                <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+                <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {section}
                 </p>
                 {items.filter((i) => i.section === section).map((item) => {
@@ -374,7 +376,7 @@ export function CommandPalette() {
                         <span className="block truncate font-medium">{item.label}</span>
                         {item.sub && <span className="block truncate text-xs text-muted-foreground">{item.sub}</span>}
                       </span>
-                      {isActive && <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />}
+                      {isActive && <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
                     </button>
                   );
                 })}

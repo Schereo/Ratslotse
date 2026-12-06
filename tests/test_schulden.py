@@ -424,7 +424,7 @@ def test_endpunkt_liefert_reihe_abgrenzung_und_belege(tmp_path, gelesen):
     store = CouncilStore(tmp_path / "c.sqlite")
     try:
         store.save_schulden(gelesen["zeilen"], _herkunft())
-        answer = haushalt_schulden(_user=None, store=store)
+        answer = haushalt_schulden(store=store)
 
         assert answer["years"][-1] == 2025
         assert answer["series"][-1]["total"] == 336_994_000
@@ -454,7 +454,7 @@ def test_endpunkt_bleibt_ohne_bestand_ruhig(tmp_path):
 
     store = CouncilStore(tmp_path / "leer.sqlite")
     try:
-        answer = haushalt_schulden(_user=None, store=store)
+        answer = haushalt_schulden(store=store)
         assert answer["series"] == [] and answer["years"] == []
         assert answer["scope_note"]
     finally:

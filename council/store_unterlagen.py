@@ -166,6 +166,85 @@ class UnterlagenMixin(StoreBasis):
             "AND raw_text IS NOT NULL AND raw_text != '' LIMIT 1", (int(document_id),)).fetchone()
         return (r["raw_text"], r["label"], r["url"]) if r else (None, None, None)
 
+    #: So viel Seitentext geht höchstens in den Prompt — eine Seite ist selten
+    #: länger; eine Planlegende oder Tabelle soll den Rest nicht verdrängen.
+    SEITE_MAX = 6000
+
+    def document_page(self, document_id: int, page: int | None) -> dict | None:
+        """Eine Stelle in einer Unterlage, auf die eine Notiz verweist und zu
+        der jemand fragt (Tims Wunsch 23.11.2026: Notiz-Verweise, über die man
+        mit „Frag den Rat“ sprechen kann).
+
+        Vorlagen-PDF, Anlage (an der Vorlage oder am Punkt) oder Protokoll —
+        alle hängen an der getfile-Kennung. Die Seite entsteht aus den
+        gespeicherten Seitenanfängen (``council_documents.page_offsets``, bei
+        Protokollen in der eigenen Spalte). ``text`` ist ``None``, wenn es
+        keinen gibt (Scan, noch nicht geladen); ``whole`` sagt, dass die
+        Seitengrenzen fehlen und der Anfang der ganzen Unterlage drinsteht.
+        ``None`` nur, wenn die Kennung keine bekannte Unterlage ist."""
+        from council import evidence  # noqa: PLC0415
+
+        did = int(document_id)
+        text = label = url = None
+        offsets: list[int] | None = None
+        kind = "attachment"
+        prot = self._conn.execute(
+            "SELECT raw_text, page_offsets, document_url, protocol_nr FROM council_protocols "
+            "WHERE document_id = ? LIMIT 1", (did,)).fetchone()
+        if prot:
+            kind, text, url = "protocol", prot["raw_text"], prot["document_url"]
+            label = f"Protokoll {prot['protocol_nr']}" if prot["protocol_nr"] else "Protokoll"
+            offsets = json.loads(prot["page_offsets"]) if prot["page_offsets"] else None
+        else:
+            v = self._conn.execute(
+                "SELECT template_number, raw_text, document_url FROM council_templates WHERE document_id = ? "
+                "ORDER BY kvonr DESC LIMIT 1", (did,)).fetchone()
+            if v:
+                kind, text, url = "template", v["raw_text"], v["document_url"]
+                label = f"Vorlage {v['template_number']}" if v["template_number"] else "Vorlage"
+            else:
+                text, label, url = self._dokument_text(did)
+                if not label:
+                    r = self._conn.execute(
+                        "SELECT label, url FROM council_attachments WHERE document_id = ? UNION ALL "
+                        "SELECT label, url FROM council_agenda_attachments WHERE document_id = ? LIMIT 1",
+                        (did, did)).fetchone()
+                    if not r:
+                        return None
+                    label, url = r["label"], r["url"]
+            offsets = (self.document_profiles([did]).get(did) or {}).get("page_offsets")
+        if not (text or "").strip():
+            text = None
+        seiten = evidence.pages_from_offsets(text, offsets) if text else None
+        out: dict = {"document_id": did, "kind": kind, "label": label or "Unterlage", "url": url,
+                     "page": page, "n_pages": len(seiten) if seiten else None, "text": None, "whole": False}
+        if not text:
+            return out
+        if page and seiten:
+            if 1 <= page <= len(seiten):
+                out["text"] = seiten[page - 1].strip()[:self.SEITE_MAX] or None
+            return out
+        # Ohne Seite (oder ohne Seitengrenzen): der Anfang der ganzen Unterlage.
+        out["text"] = text.strip()[:self.SEITE_MAX]
+        out["whole"] = True
+        return out
+
+    def document_source(self, document_id: int) -> dict | None:
+        """Adresse und (falls bekannt) Seitenzahl einer Unterlage — für die
+        Seitenbilder (``council/page_images.py``). Nur, was in den eigenen
+        Tabellen steht: Die Vorschau holt nie eine Adresse vom Client."""
+        did = int(document_id)
+        r = self._conn.execute(
+            "SELECT document_url AS url FROM council_protocols WHERE document_id = ? UNION ALL "
+            "SELECT document_url FROM council_templates WHERE document_id = ? UNION ALL "
+            "SELECT url FROM council_attachments WHERE document_id = ? UNION ALL "
+            "SELECT url FROM council_agenda_attachments WHERE document_id = ? LIMIT 1",
+            (did, did, did, did)).fetchone()
+        if not r or not r["url"]:
+            return None
+        n = (self.document_profiles([did]).get(did) or {}).get("n_pages")
+        return {"document_id": did, "url": r["url"], "n_pages": n}
+
     def motion_material(self, document_id: int, ksinr: int, item_number: str) -> dict | None:
         """Was ``motions.extract`` braucht: Antrag, Vorlage des Punkts (mit
         Seiten), Regelwerke am Punkt (für §-Anker). ``None`` ohne Antragstext."""
@@ -448,6 +527,90 @@ class UnterlagenMixin(StoreBasis):
                 (template_number, sources_hash, prompt_version, model, verify_model, status,
                  json.dumps(payload, ensure_ascii=False) if payload is not None else None, cost_usd,
                  datetime.now(UTC).isoformat(timespec="seconds")))
+
+    # ---- Was der Haushaltsentwurf zeigt (council/budget_findings.py) -------
+
+    def budget_reports(self, since: str | None = None, until: str | None = None) -> list[dict]:
+        """Anlagen mit „Vorbericht“ im Namen — an Vorlagen und an Punkten, je
+        Dokument einmal, mit dem Titel der Vorlage bzw. des Punkts (daraus das
+        Haushaltsjahr). Mit ``since``/``until`` nur die an Punkten in diesem
+        Zeitraum (über die Vorlage auch an ihren anderen Stationen)."""
+        period = "" if since is None else " AND s.session_date BETWEEN ? AND ?"
+        params: tuple = () if since is None else (since, until or "9999-12-31")
+        rows = self._conn.execute(
+            "SELECT aa.document_id, aa.label, aa.url, a.title, a.template_number, MAX(s.session_date) AS session_date "
+            "FROM council_agenda_attachments aa JOIN council_agenda_items a "
+            "ON a.ksinr = aa.ksinr AND a.item_number = aa.item_number JOIN council_sessions s ON s.ksinr = aa.ksinr "
+            f"WHERE aa.label LIKE '%Vorbericht%' AND aa.document_id IS NOT NULL{period} GROUP BY aa.document_id "
+            "UNION ALL "
+            "SELECT ca.document_id, ca.label, ca.url, t.title, t.template_number, MAX(s.session_date) "
+            "FROM council_attachments ca JOIN council_templates t ON t.kvonr = ca.kvonr "
+            "LEFT JOIN council_agenda_items a ON a.template_number = t.template_number "
+            "LEFT JOIN council_sessions s ON s.ksinr = a.ksinr "
+            f"WHERE ca.label LIKE '%Vorbericht%' AND ca.document_id IS NOT NULL{period} GROUP BY ca.document_id "
+            "ORDER BY session_date DESC", params + params).fetchall()
+        profiles = self.document_profiles([int(r["document_id"]) for r in rows])
+        out: dict[int, dict] = {}
+        for r in rows:
+            did = int(r["document_id"])
+            out.setdefault(did, {**dict(r), "n_pages": (profiles.get(did) or {}).get("n_pages")})
+        return list(out.values())
+
+    def budget_draft_findings(self, document_id: int) -> dict | None:
+        r = self._conn.execute("SELECT * FROM budget_draft_findings WHERE document_id = ?",
+                               (int(document_id),)).fetchone()
+        if not r:
+            return None
+        d = dict(r)
+        d["payload"] = json.loads(d["payload"]) if d["payload"] else None
+        return d
+
+    def save_budget_draft_findings(self, document_id: int, sources_hash: str, *, status: str, payload: dict | None,
+                                   model: str | None, verify_model: str | None, cost_usd: float | None,
+                                   prompt_version: int) -> None:
+        with self._conn:
+            self._conn.execute(
+                "INSERT OR REPLACE INTO budget_draft_findings (document_id, sources_hash, prompt_version, model, "
+                "verify_model, status, payload, cost_usd, created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                (int(document_id), sources_hash, prompt_version, model, verify_model, status,
+                 json.dumps(payload, ensure_ascii=False) if payload is not None else None, cost_usd,
+                 datetime.now(UTC).isoformat(timespec="seconds")))
+
+    def budget_report_items(self, since: str, until: str) -> list[dict]:
+        """Punkte mit einem Vorbericht unter den Unterlagen (am Punkt oder an
+        seiner Vorlage), deren Sitzung im Zeitraum liegt — jüngste zuerst. Die
+        „Zahl der Woche“ sucht darunter einen Haushaltsentwurf mit Befunden."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT DISTINCT a.ksinr, a.item_number, s.session_date, s.committee "
+            "FROM council_agenda_items a JOIN council_sessions s ON s.ksinr = a.ksinr "
+            "WHERE s.session_date BETWEEN ? AND ? AND a.is_public = 1 AND ("
+            " EXISTS (SELECT 1 FROM council_agenda_attachments aa WHERE aa.ksinr = a.ksinr "
+            "  AND aa.item_number = a.item_number AND aa.label LIKE '%Vorbericht%')"
+            " OR EXISTS (SELECT 1 FROM council_templates t JOIN council_attachments ca ON ca.kvonr = t.kvonr "
+            "  WHERE t.template_number = a.template_number AND COALESCE(a.template_number, '') != '' "
+            "  AND ca.label LIKE '%Vorbericht%')) "
+            "ORDER BY s.session_date DESC", (since, until))]
+
+    def item_budget_findings(self, ksinr: int, item_number: str) -> dict | None:
+        """Die Befunde für die Punkt-Seite: aus dem Vorbericht unter den
+        Unterlagen des Punkts (auch an einer anderen Station seiner Vorlage)."""
+        from council.budget_findings import ABOUT, is_budget_report  # noqa: PLC0415
+
+        for d in self.item_documents(ksinr, item_number):
+            if not is_budget_report(d.get("label"), d.get("n_pages")):
+                continue
+            stored = self.budget_draft_findings(d["document_id"])
+            if not stored or stored["status"] != "ok" or not (stored["payload"] or {}).get("findings"):
+                continue
+            out = {"document_id": d["document_id"], "label": d["label"], "url": d.get("url"),
+                   "budget_year": stored["payload"].get("budget_year"), "about": ABOUT,
+                   "findings": stored["payload"]["findings"], "created_at": stored["created_at"]}
+            if stored["payload"].get("overview"):
+                out["overview"] = stored["payload"]["overview"]
+            if stored["payload"].get("notice"):
+                out["notice"] = stored["payload"]["notice"]
+            return out
+        return None
 
     def vorlagen_kommender_sitzungen(self, seit: str, bis: str) -> list[str]:
         return [r[0] for r in self._conn.execute(

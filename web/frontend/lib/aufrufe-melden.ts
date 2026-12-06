@@ -16,7 +16,11 @@
  * Summen kennt.
  *
  * **Was gemeldet wird:** der Pfad OHNE Query, der Client, ob jemand angemeldet
- * ist, und ob dies der erste Aufruf in diesem Tab war.
+ * ist, und ob dies der erste Aufruf in diesem Tab war. Beim ERSTEN Aufruf
+ * eines Tabs zusätzlich, woher er kam (seit 12/2026): der Host des Referrers
+ * — nie sein Pfad — und der Wert von `utm_source`. Der Server bildet beides
+ * auf eine Kategorie ab („Google", „ChatGPT", „direkt", `kern/traffic.py`)
+ * und speichert nur die; Host und Wert verwirft er.
  *
  * **Was NICHT gemeldet wird**, und das ist der Punkt:
  *
@@ -29,9 +33,10 @@
  * * **Kein Cookie.** Der Versand geht ausdrücklich OHNE `credentials`. Der
  *   Server löst für diese Meldung kein Konto auf — ob jemand angemeldet ist,
  *   sagt das Feld `logged_in`, und mehr als dieses Ja/Nein wird nicht daraus.
- * * **Kein Referrer, kein User-Agent, keine Verweildauer.** Der Referrer
- *   verriete die Herkunft, der User-Agent ist ein guter Teil eines
- *   Fingerabdrucks.
+ * * **Kein voller Referrer, kein User-Agent, keine Verweildauer.** Vom
+ *   Referrer geht nur der Host mit, und nur beim Einstieg; sein Pfad könnte
+ *   eine Suchanfrage oder ein Postfach verraten. Der User-Agent ist ein guter
+ *   Teil eines Fingerabdrucks.
  * * **Keine Wiedererkennung.** Die Tab-Marke liegt im `sessionStorage` und
  *   verschwindet mit dem Tab; sie ist ein Ja/Nein, keine Kennung — sie wird
  *   nie mitgeschickt.
@@ -70,6 +75,22 @@ function ersterImTab(): boolean {
  *  Mail-Besuch zwei- oder dreimal. */
 let letztesVon: string | null = null;
 
+/** Woher dieser Tab kam — nur beim ersten Aufruf, nur Host und utm-Wert. */
+function herkunft(): { ref_host?: string; utm?: string } {
+  try {
+    const out: { ref_host?: string; utm?: string } = {};
+    if (document.referrer) {
+      const host = new URL(document.referrer).hostname;
+      if (host) out.ref_host = host.slice(0, 100);
+    }
+    const utm = new URLSearchParams(window.location.search).get("utm_source");
+    if (utm) out.utm = utm.slice(0, 60);
+    return out;
+  } catch {
+    return {};
+  }
+}
+
 /** Einen Seitenaufruf melden. Wirft nie. */
 export function meldeAufruf(pfad: string, angemeldet: boolean, client = "web",
                             von = ""): void {
@@ -79,6 +100,7 @@ export function meldeAufruf(pfad: string, angemeldet: boolean, client = "web",
     letzterPfad = pfad;
     const mailHerkunft = von && von !== letztesVon ? von.slice(0, 40) : undefined;
     if (von) letztesVon = von;
+    const erster = ersterImTab();
 
     sendAndForget(apiUrl("/page-views"), {
       method: "POST",
@@ -89,9 +111,10 @@ export function meldeAufruf(pfad: string, angemeldet: boolean, client = "web",
       body: JSON.stringify({
         route: pfad.slice(0, 200),
         client,
-        first: ersterImTab(),
+        first: erster,
         logged_in: angemeldet,
         ...(mailHerkunft ? { von: mailHerkunft } : {}),
+        ...(erster ? herkunft() : {}),
       }),
     });
     // Angemeldet zusätzlich den BEREICH fürs Konto (seit 11/2026, Tims

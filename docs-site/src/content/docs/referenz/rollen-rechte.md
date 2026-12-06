@@ -15,18 +15,16 @@ Ein Konto trägt mehrere Rollen (Tabelle `web_user_roles`), jede Rolle bündelt 
 
 | Rolle | Was sie darf | Rechte |
 |---|---|---|
-| **Nutzer\*in** (`user`) | Der Standard: Ratsinhalte, eigene Themen, Benachrichtigungen, KI-Frage und der Haushalts-Bereich. Jedes Konto hat sie; im Admin-Panel wird sie nicht vergeben. | `budget` |
+| **Nutzer\*in** (`user`) | Der Standard: Ratsinhalte, eigene Themen, Benachrichtigungen, KI-Frage und der Haushalts-Bereich. Jedes Konto hat sie; im Admin-Panel wird sie nicht vergeben. | – |
 | **Recherche Plus** (`research_plus`) | Die ausführliche Recherche schreibt ihren Bericht mit einem größeren, gründlicheren Modell. Wird zusätzlich zu einer anderen Rolle vergeben; das Tageskontingent bleibt gleich. | `premium_models` |
-| **MCP-Zugang** (`mcp_access`) | Darf persönliche Schlüssel für den MCP-Server ausstellen und damit einen eigenen Agenten (Claude, ChatGPT, Cursor …) an die Ratsdaten anschließen — lesend, ohne Haushalt. Wird zusätzlich zu einer anderen Rolle vergeben. | `mcp` |
-| **Fachpublikum** (`expert`) | Zusätzlich der Haushalts-Bereich mit allen Zahlen, Belegen und Auswertungen. Benachrichtigungen bleiben die normalen — wer hier Tagesordnungen will, schaltet sie selbst ein. | `budget` |
-| **Ratsmitglied** (`council_member`) | Zusätzlich der Haushalts-Bereich mit allen Zahlen, Belegen und Auswertungen, die Werkzeuge für die Ratsarbeit (etwa der Mehrheitsrechner); Benachrichtigungen ab Werk vollständig. | `budget`, `mandate`, `council_tools` |
-| **Admin** (`admin`) | Das Admin-Panel und jedes andere Recht — Admins sehen alles. | `budget`, `mandate`, `premium_models`, `mcp`, `council_tools`, `admin` |
+| **MCP-Zugang** (`mcp_access`) | Darf persönliche Schlüssel für den MCP-Server ausstellen und damit einen eigenen Agenten (Claude, ChatGPT, Cursor …) an die Ratsdaten anschließen — lesend. Wird zusätzlich zu einer anderen Rolle vergeben. | `mcp` |
+| **Ratsmitglied** (`council_member`) | Zusätzlich die Werkzeuge für die Ratsarbeit (etwa der Mehrheitsrechner); Benachrichtigungen ab Werk vollständig. | `mandate`, `council_tools` |
+| **Admin** (`admin`) | Das Admin-Panel und jedes andere Recht — Admins sehen alles. | `mandate`, `premium_models`, `mcp`, `council_tools`, `admin` |
 
 ## Rechte
 
 | Recht | Rollen, die es tragen |
 |---|---|
-| `budget` | Nutzer\*in, Fachpublikum, Ratsmitglied, Admin |
 | `mandate` | Ratsmitglied, Admin |
 | `premium_models` | Recherche Plus, Admin |
 | `mcp` | MCP-Zugang, Admin |

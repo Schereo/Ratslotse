@@ -200,6 +200,22 @@ PROBEN: dict[str, str] = {
         "Teilhaushalt nur das Jahresergebnis. Die dreizehn Zeilen ergeben in "
         "Plan und Abweichung die gedruckte Summenzeile, und Plan plus "
         "Abweichung ergibt dort die Prognose.",
+    # Die Quartalsberichte der Beteiligungen (council/holding_quarterly.py):
+    # Plan und Hochrechnung je Unternehmen. Es gibt kein Ist zum Stichtag, an
+    # dem sich etwas prüfen ließe — geprüft wird, was der Bericht selbst
+    # zweimal sagt.
+    "holding_quarterly_deviation":
+        "Die gedruckte Abweichung ist je Zeile die Differenz aus Hochrechnung "
+        "und Plan. Welches Vorzeichen der Bericht dafür benutzt, ist gerechnet "
+        "und nicht geglaubt: Es gilt die Regel, unter der die Zeilen aufgehen. "
+        "Eine Zeile, bei der das nicht aufgeht, wird nicht übernommen.",
+    "holding_quarterly_period":
+        "Das Quartal steht im Titel der Vorlage, der Stichtag in jedem "
+        "Abschnitt des Berichts und das Jahr in der Kopfzeile der Tabelle — "
+        "alle drei nennen denselben Zeitpunkt.",
+    "holding_quarterly_plan_text":
+        "Der Plan steht zweimal im Bericht: in der Übersichtstabelle und im "
+        "Abschnitt des Unternehmens. Beide nennen denselben Betrag.",
     # Die Kernzahl aus dem Beschlusstext, bestätigt durch die Anlage
     # (council/wirtschaftsplan_kernzahl.py) — die einzige Probe des Bereichs,
     # die über ZWEI Dokumente geht.
@@ -769,6 +785,36 @@ PROBEN: dict[str, str] = {
         "eigenen, als Vorjahr in den folgenden. Wo zwei Berichte dasselbe Jahr "
         "nennen, nennen sie dieselbe Zahl (auf Tausend gerundet); der jüngste "
         "Bericht gilt, die anderen bezeugen ihn.",
+    # Die Schulstatistik des Jahrbuchs (council/schulstatistik.py): Schüler*innen
+    # und Klassen je Schule. Jede Ausgabe führt nur das aktuelle Schuljahr —
+    # die Proben halten die Tabellen untereinander und die Ausgaben gegeneinander.
+    "school_total_row":
+        "Die Zahlen der einzelnen Schulen ergeben die Summenzeile derselben "
+        "Tabelle — bei Schüler*innen wie bei Klassen, und jede Zwischensumme "
+        "ihre Zeilen.",
+    "school_share_check":
+        "Die gedruckte Prozentspalte ist nachgerechnet: der Anteil geteilt "
+        "durch die Gesamtzahl der Zeile ergibt den Prozentsatz.",
+    "school_track_split":
+        "Vollzeit und Teilzeit ergeben je Schule die Gesamtzahl der Zeile — "
+        "bei Schüler*innen und bei Klassen.",
+    "school_series_span":
+        "Die Reihe der Grundschulen ist lückenlos und reicht genau so weit, "
+        "wie die Überschrift der Tabelle es nennt.",
+    "school_series_latest":
+        "Das jüngste Schuljahr der Reihe ist die Summe der 28 Grundschulen "
+        "aus der Einzeltabelle 0503 desselben Schuljahrs — zwei Tabellen auf "
+        "verschiedenen Blättern.",
+    "school_form_total":
+        "Die Summe der Schulen einer Schulform ist die Zeile dieser Schulform "
+        "in der Übersicht (Tabelle 0501), die auf einem anderen Blatt steht.",
+    "school_ganztag_pupils":
+        "Die Schülerzahl der Ganztagstabelle (0503-1) ist die der "
+        "Grundschultabelle (0503) für dieselbe Schule im selben Schuljahr.",
+    "school_locations_match":
+        "Jeder Standort des Datensatzes ist einer Schule der Schulstatistik "
+        "zugeordnet, und zwar über eine geprüfte Namensliste. Ein Name ohne "
+        "Zuordnung wird nicht übernommen.",
 }
 
 #: Jede Tabelle, deren Zeilen eine ``herkunft_id`` tragen.
@@ -899,6 +945,15 @@ HERKUNFT_TABELLEN: tuple[str, ...] = (
     # Die Kontenebene der Teilhaushalte (council/budget_accounts.py): je
     # Plan und Teilhaushalt die Herkunft der Anlage.
     "council_budget_accounts",
+    # Die Quartalsberichte der Beteiligungen (council/holding_quarterly.py):
+    # Plan und Hochrechnung je Unternehmen und Stichtag. Neu, ohne Altbestand.
+    "council_holding_forecasts",
+    # Die Schulstatistik des Jahrbuchs (council/schulstatistik.py) und die
+    # Schulstandorte aus dem Open-Data-Portal. Neu, ohne Altbestand.
+    "council_school_stats",
+    "council_school_ganztag",
+    "council_school_forms",
+    "council_school_locations",
 )
 
 

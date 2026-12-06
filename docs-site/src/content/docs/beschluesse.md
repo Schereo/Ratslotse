@@ -18,8 +18,10 @@ der Nutzer*innen.
 - Inhalt pro Protokoll: Metadaten (Protokoll-Nr., Datum, Beginn/Ende), **Teilnehmer*innen
   mit Fraktion**, und pro TOP **Beschlusstext + Abstimmungsergebnis** (einstimmig /
   mehrheitlich bei N Gegenstimmen, welche Fraktion, angenommen/abgelehnt/vertagt).
-- **Bestand:** lückenlos **seit Januar 2018** (~100 Sitzungen/Jahr, ~820 Protokolle,
-  über 7.700 Beschlüsse). Kalendereinträge ohne veröffentlichtes Protokoll (Absagen)
+- **Bestand:** **seit 2006** (~100 Sitzungen/Jahr, rund 2.200 Protokolle, über
+  22.500 Beschlüsse). 2006–2017 kamen am 03./04.12.2026 in einem Nachlauf dazu
+  (`docs/plan-archive-backfill.md`); 2006 ist dünn, weil das Ratsinfo nur für
+  28 von 70 Sitzungen ein Protokoll führt. Kalendereinträge ohne veröffentlichtes Protokoll (Absagen)
   sind normal und werden bei jedem Lauf erneut geprüft.
 - **Vorlagen** (~5.000) tragen ihren Inhalt **nur im PDF** — die `vo0050`-Seite
   liefert bloß Metadaten (Betreff, Nr., Art). Es gibt **keine Vorlagen-Art

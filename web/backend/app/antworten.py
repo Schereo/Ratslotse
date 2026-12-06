@@ -72,6 +72,8 @@ class TodayUpdateGroup(TypedDict):
 
 class TodayUpdates(VisitWindow):
     total: int
+    #: Als gesehen weggeklickt — in ``total`` und ``counts`` nicht enthalten.
+    hidden: int
     counts: dict[str, int]
     items: list[TodayUpdate]
     groups: list[TodayUpdateGroup]
@@ -739,6 +741,14 @@ class NoteKeysState(TypedDict):
     passkeys: list[NotePasskey]
 
 
+class NoteTarget(TypedDict):
+    """Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine
+    Übersicht aller Notizen sagt, worum es jeweils geht."""
+    title: str
+    committee: str | None
+    session_date: str | None
+
+
 class NoteEntry(TypedDict):
     """Eine Notiz, wie der Server sie kennt: Ziel, IV, Geheimtext, Version."""
     target_kind: Literal["agenda_item", "decision"]
@@ -749,6 +759,9 @@ class NoteEntry(TypedDict):
     key_version: int
     version: int
     updated_at: str
+    #: Nur in der Liste aller Notizen (``GET /api/notes`` ohne Filter);
+    #: ``None``, wenn der Punkt nicht (mehr) öffentlich ist.
+    target: NotRequired[NoteTarget | None]
 
 
 class NoteList(TypedDict):
@@ -1708,6 +1721,134 @@ class AdminLlmUsage(TypedDict):
     budget_level: Literal["ok", "warn", "over"]
 
 
+class AdminBenchmarkMetric(TypedDict):
+    key: str
+    label: str
+    #: share (0–1) · count · seconds · ratio · none (Lauf zum Lesen, ohne Zahl)
+    unit: str
+    higher_is_better: bool
+
+
+class AdminBenchmarkCases(TypedDict):
+    """Eine Falldatei, wie sie HEUTE im Repo liegt (Prüfsumme, Fallzahl)."""
+    path: str
+    sha256: str | None
+    cases: int | None
+
+
+class AdminBenchmarkRunRow(TypedDict):
+    """Kurzform eines Laufs (``kern.benchmarks.run_row``)."""
+    id: str
+    benchmark: str
+    #: repo = ``eval/runs/`` · server = ``data/eval_runs/`` dieses Servers
+    origin: str
+    started_at: str
+    environment: str
+    label: str | None
+    variant: str | None
+    model: str | None
+    value: float | None
+    hard: int | None
+    cases: int | None
+    sample: int | None
+    cost_usd: float | None
+    comparable: bool
+    #: Lief mit der heutigen Besetzung (Modelle je Stufe, ohne Variante).
+    current: bool
+    has_conclusion: bool
+
+
+class AdminBenchmarkReason(TypedDict):
+    """Warum eine Messung überholt ist (``kern.benchmarks.assess``)."""
+    #: model · cases · age · variant · not_comparable
+    kind: str
+    step: NotRequired[str]
+    then: NotRequired[str]
+    now: NotRequired[str]
+    path: NotRequired[str]
+    days: NotRequired[int]
+    variant: NotRequired[str | None]
+
+
+class AdminBenchmark(TypedDict):
+    """Ein Benchmark samt Status (``kern.benchmarks.overview``)."""
+    key: str
+    pipeline: str
+    also: list[str]
+    title: str
+    measures: str
+    metric: AdminBenchmarkMetric
+    secondary: list[AdminBenchmarkMetric]
+    steps: list[str]
+    cases: list[AdminBenchmarkCases]
+    truth: str
+    judge: str | None
+    runs_on: str
+    command: str
+    noise: str | None
+    hard: str | None
+    log: str | None
+    #: ok · stale · none
+    status: Literal["ok", "stale", "none"]
+    reasons: list[AdminBenchmarkReason]
+    latest: AdminBenchmarkRunRow | None
+    previous: AdminBenchmarkRunRow | None
+    runs: list[AdminBenchmarkRunRow]
+
+
+class AdminPipelineStep(TypedDict):
+    key: str
+    label: str
+    features: list[str]
+    #: Das Modell laut Konfiguration dieses Dienstes; None = unbekannt.
+    model: str | None
+    #: False = Stufe ohne Sprachmodell (Suche, Regeln).
+    llm: bool
+    calls_30d: int
+    cost_30d: float
+    #: Wer laut ``llm_usage`` wirklich geantwortet hat, häufigstes zuerst.
+    models_30d: list[str]
+    benchmarks: list[str]
+
+
+class AdminPipeline(TypedDict):
+    key: str
+    title: str
+    summary: str
+    steps: list[AdminPipelineStep]
+    benchmarks: list[str]
+    headline: str | None
+    status: Literal["ok", "stale", "none"]
+    measured_steps: int
+
+
+class AdminBenchmarkInvalid(TypedDict):
+    id: str
+    origin: str
+    problems: list[str]
+
+
+class AdminBenchmarks(TypedDict):
+    """``GET /api/admin/benchmarks`` — Pipelines, Benchmarks, Läufe in Kurzform."""
+    pipelines: list[AdminPipeline]
+    benchmarks: list[AdminBenchmark]
+    runs_total: int
+    invalid: list[AdminBenchmarkInvalid]
+    stale_after_days: int
+    github: str
+
+
+class AdminBenchmarkRuns(TypedDict):
+    """``GET /api/admin/benchmarks/{key}`` — die Läufe vollständig, neueste zuerst.
+
+    Ein Lauf ist das Format aus ``kern/benchmarks.py::new_run`` (Schema 1) plus
+    ``id``, ``origin`` und ``current``. Bewusst ``dict[str, Any]``: Das Format
+    darf um Felder wachsen, ohne dass hier still etwas wegfällt.
+    """
+    key: str
+    runs: list[dict[str, Any]]
+
+
 class AdminSeries(TypedDict):
     total: int
     series: list[int]
@@ -2309,6 +2450,48 @@ class AdminSeitenaufrufe(TypedDict):
     series: list[AdminSeitenTag]
     pages: list[AdminSeite]
     clients: list[AdminSeitenClient]
+
+
+class AdminHerkunftQuelle(TypedDict):
+    source: str
+    label: str
+    n: int
+
+
+class AdminBotSeite(TypedDict):
+    page: str
+    label: str
+    n: int
+
+
+class AdminBot(TypedDict):
+    bot: str
+    label: str
+    #: search | ai_search | ai_user | training | preview | seo | other
+    group: str
+    group_label: str
+    n: int
+    last_day: str
+    pages: list[AdminBotSeite]
+
+
+class AdminBotTag(TypedDict):
+    day: str
+    n: int
+    #: Of these, requests by AI search and AI agents.
+    ai: int
+
+
+class AdminHerkunft(TypedDict):
+    """Where visits come from and which crawlers read the site — categories
+    only (``kern/traffic.py``); no host, no user agent, no account."""
+    days: int
+    #: Visits (first page of a tab) with a known source.
+    visits: int
+    sources: list[AdminHerkunftQuelle]
+    bot_requests: int
+    bots: list[AdminBot]
+    bot_series: list[AdminBotTag]
 
 
 class AdminEreignis(TypedDict):
@@ -3297,6 +3480,104 @@ class ProgramStance(TypedDict):
     program_url: str | None
 
 
+class BudgetFindingSeries(TypedDict):
+    name: str
+    values: list[float | None]
+
+
+class BudgetFindingStep(TypedDict):
+    label: str
+    value: float
+
+
+class BudgetFindingRow(TypedDict):
+    label: str
+    value: float
+    change: NotRequired[float | None]
+
+
+class BudgetFindingVisual(TypedDict):
+    """Wie die Seite einen Befund zeichnet. ``type``: ``columns`` (Säulen je
+    Kategorie, ``kinds`` vom Code gesetzt: actual · forecast · plan ·
+    financial_plan · null), ``bridge`` (von ``start`` über ``steps`` zu
+    ``end``) oder ``bars`` (Rangfolge)."""
+    type: str
+    unit: str
+    categories: NotRequired[list[str]]
+    kinds: NotRequired[list[str | None]]
+    series: NotRequired[list[BudgetFindingSeries]]
+    stacked: NotRequired[bool]
+    highlight: NotRequired[list[int]]
+    start: NotRequired[BudgetFindingStep]
+    steps: NotRequired[list[BudgetFindingStep]]
+    end: NotRequired[BudgetFindingStep]
+    rows: NotRequired[list[BudgetFindingRow]]
+
+
+class BudgetFindingKeyFigure(TypedDict):
+    value: float
+    unit: str
+    label: str
+
+
+class BudgetFinding(TypedDict):
+    title: str
+    text: str
+    key_figure: BudgetFindingKeyFigure
+    #: Nummer der Grafik im Vorbericht („2.1.1-1“); ``None`` bei einem Befund nur aus dem Text.
+    chart: str | None
+    #: Seite der Grafik im Vorbericht (aus dem PDF gelesen).
+    page: int | None
+    quote: str | None
+    #: Seite des Zitats — oft eine andere als die der Grafik.
+    quote_page: NotRequired[int | None]
+    visual: BudgetFindingVisual
+
+
+class DraftOverviewStatement(TypedDict):
+    text: str
+    #: Wörtlich aus dem Vorbericht.
+    quote: str
+    page: int | None
+
+
+class DraftOverviewFact(TypedDict):
+    label: str
+    value: float
+    unit: str
+    chart: str | None
+    page: int | None
+    quote: str | None
+
+
+class DraftNotice(TypedDict):
+    """Ein Satz aus dem Vorbericht, der über allem steht (bisher: die
+    Haushaltssicherung) — wörtlich, ohne Modell."""
+    text: str
+    page: int
+
+
+class DraftOverview(TypedDict):
+    """Das Gesamtbild über den Befunden: geprüfte Sätze und Eckzahlen."""
+    statements: list[DraftOverviewStatement]
+    facts: list[DraftOverviewFact]
+
+
+class ItemBudgetFindings(TypedDict):
+    """„Was der Haushaltsentwurf zeigt“ (``council/budget_findings.py``)."""
+    document_id: int
+    label: str
+    url: str | None
+    budget_year: int | None
+    #: Wozu es einen Haushalt gibt — fester Text, kein Modell.
+    about: str
+    #: Fehlt bei Befunden aus dem ersten Prompt-Stand und wenn kein Satz die Prüfung besteht.
+    overview: NotRequired[DraftOverview]
+    notice: NotRequired[DraftNotice]
+    findings: list[BudgetFinding]
+    created_at: str
+
+
 class ItemProgramStances(TypedDict):
     #: Das Anliegen des Punkts, auf das sich „dafür“ und „dagegen“ beziehen.
     concern: str | None
@@ -3405,6 +3686,9 @@ class SessionItemDetail(TypedDict):
     surroundings: NotRequired[ItemSurroundings]
     #: Nur hinter dem Schalter ``wahlprogramm-am-punkt`` und nur, wenn ein Programm etwas sagt.
     program_stances: NotRequired[ItemProgramStances]
+    #: Nur hinter dem Schalter ``haushaltsentwurf-befunde`` und nur am Punkt mit einem
+    #: Vorbericht, zu dem es geprüfte Befunde gibt.
+    budget_findings: NotRequired[ItemBudgetFindings]
 
 
 class ImportanceBreakdown(TypedDict):
@@ -3789,6 +4073,40 @@ class RelatedEntity(TypedDict):
     score: float
 
 
+class SchulJahr(TypedDict):
+    """Ein Schuljahr: ``year`` ist der Beginn (2025 = 2025/26)."""
+    year: int
+    pupils: int
+    classes: int
+
+
+class SchulQuelle(TypedDict):
+    """Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF."""
+    label: str | None
+    citation: str | None
+    as_of: str | None
+    url: str | None
+
+
+class SchulProfil(TypedDict):
+    """Schüler*innen und Klassen einer Schule (``CouncilStore.school_profile``).
+
+    ``series`` ist die Reihe der Schule — heute meist ein Schuljahr, sie wächst
+    mit den Ausgaben des Jahrbuchs. ``source`` belegt Schüler*innen und Klassen,
+    ``ganztag_source`` die Ganztagszahl (eigene Tabelle des Jahrbuchs)."""
+    slug: str
+    name: str
+    form_label: str
+    school_year: str
+    pupils: int
+    classes: int
+    ganztag: int | None
+    series: list[SchulJahr]
+    addresses: list[str]
+    source: SchulQuelle | None
+    ganztag_source: SchulQuelle | None
+
+
 class EntityDetail(TypedDict):
     """Eine Themen-Seite mit allen ihren Beschlüssen und den Aggregaten.
 
@@ -3809,6 +4127,8 @@ class EntityDetail(TypedDict):
     # legt der Router dazu
     field_labels: dict[str, str]
     related: list[RelatedEntity]
+    # Das Schulprofil, wo das Thema eine Schule der Schulstatistik ist (sonst None).
+    school: SchulProfil | None
 
 
 class Speech(TypedDict):
@@ -4344,6 +4664,23 @@ class NumberOfTheWeekAmount(TypedDict):
     window_days: int
 
 
+class NumberOfTheWeekBudget(TypedDict):
+    """Eine Zahl aus dem Haushaltsentwurf, der gerade beraten wird — nur vom
+    Lauf ``zahl_der_woche`` und nur mit dem Schalter ``haushaltsentwurf-befunde``."""
+    kind: Literal["budget_draft"]
+    #: Ohne Vorzeichen — der Satz sagt, ob es fehlt oder ausgegeben wird.
+    value: float
+    unit: str
+    #: Ein Satz in Alltagssprache, beginnt mit „So viel …“.
+    sentence: str
+    budget_year: int | None
+    ksinr: int
+    item_number: str
+    session_date: str
+    committee: str | None
+    window_days: int
+
+
 class NumberOfTheWeekCount(TypedDict):
     kind: Literal["count"]
     count: int
@@ -4354,7 +4691,7 @@ class NumberOfTheWeekCount(TypedDict):
     sentence: str | None
 
 
-NumberOfTheWeek = NumberOfTheWeekAmount | NumberOfTheWeekCount
+NumberOfTheWeek = NumberOfTheWeekBudget | NumberOfTheWeekAmount | NumberOfTheWeekCount
 
 
 class BudgetProducts(TypedDict):
@@ -4595,9 +4932,80 @@ class BudgetGroup(TypedDict):
     entity: list[Any]
 
 
+class HoldingsHandbookRule(TypedDict):
+    """Eine Regel des Handbuchs Beteiligungen als Kurzfassung für die Seite."""
+    key: str
+    title: str
+    summary: str
+    #: Seiten der Broschüre, z. B. „S. 14–16".
+    pages: str
+
+
+class HoldingsHandbook(TypedDict):
+    """Das Handbuch Beteiligungen der Stadt (``council/shareholding_handbook.py``):
+    Fundstelle samt Ratsbeschluss und die Regeln, die die Seite zeigt."""
+    title: str
+    version: str
+    adopted_date: str
+    adopted_template: str
+    adopted_decision_id: int
+    url: str
+    rules: list[HoldingsHandbookRule]
+
+
+class HoldingForecastStation(TypedDict):
+    """Ein Quartalsbericht: Plan und Hochrechnung zu einem Stichtag.
+
+    Beträge in Euro (auch wo der Bericht in TEUR rechnet, ``rounded``).
+    ``plan_kind`` sagt, welcher Plan es ist: ``original`` (nicht als geändert
+    bezeichnet) oder ``adjusted``; ``None``, wo der Bericht es nicht nennt.
+    ``plan_other`` ist der zweite Planwert des Seitentexts (VWG). Nie
+    verrechnet — die Seite stellt Plan und Hochrechnung nebeneinander."""
+    as_of: str
+    quarter: int
+    plan: float
+    plan_kind: str | None
+    forecast: float
+    plan_other: float | None
+    plan_other_kind: str | None
+    rounded: bool
+    conflict_note: str | None
+    statement: str | None
+    template_number: str
+    herkunft_id: int | None
+
+
+class HoldingForecastActual(TypedDict):
+    """Das Ist laut Abschluss. ``source``: ``annual_accounts`` oder
+    ``holdings_report`` (Beteiligungsbericht)."""
+    value: float
+    source: str
+    herkunft_id: int | None
+
+
+class HoldingForecastYear(TypedDict):
+    """Ein Unternehmen im jüngsten Jahr mit Quartalsbericht: drei getrennte
+    Stationen — Plan und Hochrechnungen (``stations``, je Stichtag eine), das
+    Ist (``actual``, nur aus dem Abschluss). ``basis`` ist ``result``
+    (Jahresergebnis) oder ``subsidy_need`` (Gesamtzuschussbedarf der VWG,
+    dort ohne ``actual`` und mit ``actual_note``)."""
+    company: str
+    year: int
+    basis: str
+    stations: list[HoldingForecastStation]
+    actual: HoldingForecastActual | None
+    actual_note: str | None
+
+
 class BudgetHoldings(TypedDict):
+    #: Plan und Hochrechnungen aus den Quartalsberichten, je Unternehmen das
+    #: jüngste Jahr (Gesellschaften und Eigenbetriebe).
+    forecasts: list[HoldingForecastYear]
     report_years: Any
     owners: Any
+    #: Je Gesellschaft zusätzlich ``board_term`` (aus welcher Ratsperiode die
+    #: Besetzung im Bericht stammt, mit ``note``, wenn sie abgelaufen ist) und
+    #: ``handbook_scope`` (gilt das Handbuch Beteiligungen, und wie — S. 10).
     companies: list[Any]
     provenance: Provenance
     years: list[Any]
@@ -4605,6 +5013,7 @@ class BudgetHoldings(TypedDict):
     group_comparison: Any
     people: list[Any]
     texts: Any
+    handbook: HoldingsHandbook
 
 
 class FinanceBudgetRow(TypedDict):
@@ -5222,7 +5631,58 @@ class SharePreview(TypedDict):
     Zweige (Beschluss, Person, Ort, Entität, Sitzung), alle mit denselben
     zwei Feldern."""
     description: str
+    #: The page's `<title>`: the card title plus body, city and date — what a
+    #: search hit list shows (`_page_title` in routers/council.py).
+    page_title: str
     title: str
+
+
+class SitemapYearSummary(TypedDict):
+    year: int
+    #: Date (``YYYY-MM-DD``) of the newest change among the year's pages.
+    lastmod: str
+    pages: int
+
+
+class SitemapIndex(TypedDict):
+    """The years of the sitemap (council/store_sitemap.py). ``items`` says
+    whether agenda item pages are listed — they are only with the flag
+    ``punkt-seite``."""
+    years: list[SitemapYearSummary]
+    items: bool
+
+
+class SitemapDecision(TypedDict):
+    id: int
+    lastmod: str
+
+
+class SitemapSession(TypedDict):
+    ksinr: int
+    lastmod: str
+
+
+class SitemapItem(TypedDict):
+    ksinr: int
+    item_number: str
+    lastmod: str
+
+
+class SitemapYearPages(TypedDict):
+    """Every public page of one year, for ``/sitemaps/council-<year>.xml``."""
+    year: int
+    decisions: list[SitemapDecision]
+    sessions: list[SitemapSession]
+    items: list[SitemapItem]
+
+
+class SitemapTopic(TypedDict):
+    slug: str
+    lastmod: str
+
+
+class SitemapTopics(TypedDict):
+    topics: list[SitemapTopic]
 
 
 class CouncilMembers(TypedDict):
@@ -6154,9 +6614,55 @@ class PlanList(TypedDict):
     rows: list[PlanListRow]
 
 
+class PlaygroundType(TypedDict):
+    type: str
+    count: int
+
+
+class PlaygroundArea(TypedDict):
+    #: Der Buchstabe der Stadt (Karte 1 der Spielleitplanung: Bezirke A bis F).
+    area: str
+    count: int
+
+
+class Playground(TypedDict):
+    """Eine Zeile der Bewertungstabelle der Stadt (Anhang 14.1). Die Punktzahl ist die der Stadt."""
+    code: str
+    name: str
+    area: str
+    type: str
+    subdistrict: int
+    #: ``False``: Spielpunkt, Ballspielfläche, Outdoorfitness — ohne Punktzahl.
+    scored: bool
+    area_m2: int | None
+    score: int | None
+    #: Nur Schulhöfe: die Punktzahl vor dem Abschlag; ``score`` gilt für den Typ.
+    school_score: int | None
+    area_points: int | None
+    devices: int | None
+    device_points: int | None
+    experiences: int | None
+    experience_points: int | None
+    age_points: int | None
+    inclusion_points: int | None
+    page: int
+    source_url: str
+
+
+class PlanPlaygrounds(TypedDict):
+    title: str
+    source_label: str
+    source_url: str
+    types: list[PlaygroundType]
+    areas: list[PlaygroundArea]
+    max_score: int
+    items: list[Playground]
+
+
 class PlanSection(TypedDict):
     """Ein Abschnitt der Planseite, für die Sprungleiste."""
-    key: Literal["content", "review", "reports", "status", "indicators", "measures", "places", "lists", "decisions"]
+    key: Literal["content", "review", "reports", "status", "indicators", "measures", "places", "lists",
+                 "playgrounds", "decisions"]
     label: str
     #: ``None``: Hier gibt es nichts zu zählen.
     count: int | None
@@ -6200,6 +6706,8 @@ class PlanDetail(PlanCard):
     #: Die Karte; ``None`` unter drei Orten.
     places: PlanPlaces | None
     lists: list[PlanList]
+    #: Nur die Spielleitplanung: die Bewertungen der Stadt je Spielplatz.
+    playgrounds: PlanPlaygrounds | None
     measures: PlanMeasures | None
     city_status: PlanCityStatus | None
     indicators: list[PlanIndicator]
@@ -6749,6 +7257,11 @@ class CalendarResponse(Response):
     """``Response`` mit festem ICS-Medientyp — nur fürs Schema."""
     media_type = "text/calendar"
 
+
+class KeyFileResponse(Response):
+    """``Response`` with a fixed plain-text media type — for the schema only."""
+    media_type = "text/plain"
+
 #: ``POST /api/council/ask`` — die KI-Frage, Token für Token.
 SSE_FRAGE: dict[int | str, dict[str, Any]] = {
     200: {
@@ -6869,6 +7382,155 @@ CALENDAR_ICS: dict[int | str, dict[str, Any]] = {
     },
     404: {"description": "Unbekannte oder erneuerte Kalender-Adresse."},
 }
+
+
+#: ``GET /api/council/indexnow-key/{file}`` — the IndexNow key file.
+INDEXNOW_KEY_FILE: dict[int | str, dict[str, Any]] = {
+    200: {
+        "description": (
+            "The IndexNow key as plain text. Search engines fetch it as "
+            "`/<key>.txt` on the site to check that a submission of changed "
+            "addresses comes from the owner (council/indexnow.py)."
+        ),
+        "content": {"text/plain": {"schema": {"type": "string"}}},
+    },
+    404: {"description": "No key set, or the file name is not the key."},
+}
+
+
+SEITENBILD_JPEG: dict[int | str, dict[str, Any]] = {
+    200: {
+        "description": (
+            "Eine Seite einer Unterlage als JPEG, für die Vorschau an einem "
+            "Notiz-Verweis. `w` ist 320, 640 oder 1280 (die Vergrößerung). Eine getfile-Kennung nennt "
+            "ein festes Dokument, die Antwort ist deshalb lange cachebar."
+        ),
+        "content": {"image/jpeg": {"schema": {"type": "string", "format": "binary"}}},
+    },
+    404: {"description": "Unbekannte Unterlage oder Seite, die es nicht gibt."},
+    413: {"description": "Die Unterlage ist für eine Vorschau zu groß."},
+    502: {"description": "Das Ratsinfo hat das PDF nicht geliefert."},
+    503: {"description": "Auf diesem Server gibt es keine Vorschau (PyMuPDF fehlt)."},
+}
+
+
+class SharedNoteMember(TypedDict):
+    """Ein Mitglied einer gemeinsamen Notiz — Anzeigename, keine Adresse."""
+    user_id: int
+    display_name: str
+    role: Literal["owner", "editor"]
+
+
+class PendingGrant(TypedDict):
+    """Hat eine Einladung per Adresse angenommen und wartet auf den
+    Notizschlüssel — den verpackt der Browser eines Mitglieds für ``public_key``,
+    aber nur, wenn er ``token`` verschlüsselt in der Notiz findet."""
+    invite_id: str
+    user_id: int
+    display_name: str
+    public_key: str
+    token: str
+
+
+class NoteGrant(TypedDict):
+    """Der Notizschlüssel, per ECDH für den öffentlichen Schlüssel des
+    Eingeladenen verpackt: kurzlebiger öffentlicher Schlüssel, IV, Geheimtext."""
+    epk: str
+    iv: str
+    ct: str
+
+
+class NoteInvitation(TypedDict):
+    """Eine Einladung per Adresse aus Sicht des eingeladenen Kontos."""
+    id: str
+    note_id: str
+    target_kind: Literal["agenda_item", "decision"]
+    target_key: str
+    target_title: str | None
+    inviter_name: str
+    created_at: str
+    expires_at: str
+    accepted: bool
+    grant: NoteGrant | None
+    already_member: bool
+
+
+class NoteIdentity(TypedDict):
+    """Das eigene Schlüsselpaar: öffentlich roh (P-256, 65 Byte), privat mit
+    dem eigenen Datenschlüssel verpackt."""
+    public_key: str
+    private_iv: str
+    private_ct: str
+    key_version: int
+
+
+class NoteIdentityState(TypedDict):
+    identity: NoteIdentity | None
+
+
+class SharedNote(TypedDict):
+    """Eine gemeinsame Notiz aus Sicht eines Mitglieds: der eigene, mit dem
+    eigenen Datenschlüssel verpackte Notizschlüssel und wer dabei ist. Den
+    Inhalt gibt es nur verschlüsselt über die Live-Verbindung."""
+    id: str
+    target_kind: Literal["agenda_item", "decision"]
+    target_key: str
+    role: Literal["owner", "editor"]
+    owner_id: int
+    key_iv: str
+    key_ct: str
+    key_version: int
+    members: list[SharedNoteMember]
+    pending: list[PendingGrant]
+    created_at: str
+    updated_at: str
+    #: Nur in der Liste aller gemeinsamen Notizen (ohne Filter).
+    target: NotRequired[NoteTarget | None]
+
+
+class SharedNoteList(TypedDict):
+    notes: list[SharedNote]
+    #: Offene Einladungen per Adresse AN dieses Konto (zum selben Ziel, wenn gefiltert).
+    invitations: list[NoteInvitation]
+
+
+class SharedNoteInvite(TypedDict):
+    """Eine Einladung. Der Link entsteht im Browser: Kennung hier, Geheimnis
+    im Anker, den der Server nie sieht."""
+    id: str
+    expires_at: str
+    created_at: str
+
+
+class SharedNoteInvites(TypedDict):
+    invites: list[SharedNoteInvite]
+
+
+class NoteInviteInfo(TypedDict):
+    """Was die Seite einer Einladung zeigt — und der verpackte Notizschlüssel,
+    den nur der Anker des Links aufschließt."""
+    invite_id: str
+    note_id: str
+    target_kind: Literal["agenda_item", "decision"]
+    target_key: str
+    target_title: str | None
+    inviter_name: str
+    iv: str
+    ciphertext: str
+    expires_at: str
+    already_member: bool
+
+
+class LiveTicket(TypedDict):
+    """Einmal-Kennung für die Live-Verbindung, eine Minute gültig."""
+    ticket: str
+    expires_in: int
+
+
+class DocumentPages(TypedDict):
+    """Wie viele Seiten eine Unterlage hat — für das Blättern in der Vorschau."""
+    document_id: int
+    n_pages: int
 
 
 PLANZEICHNUNG_JPEG: dict[int | str, dict[str, Any]] = {

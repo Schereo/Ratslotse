@@ -157,7 +157,7 @@ def main() -> int:
         "Domain in ERLAUBTE_DOMAINS in scripts/lint_adressen.py ein.\n"
         "\nWichtig: Wird so etwas erst nach dem Push bemerkt, reicht ein Revert\n"
         "NICHT — die Adresse bleibt über den alten Commit abrufbar. Dann History-\n"
-        "Rewrite und Anfrage beim GitHub-Support (siehe CLAUDE.md).",
+        "Rewrite und Anfrage beim GitHub-Support (siehe docs/rules/code-conventions.md).",
         file=sys.stderr,
     )
     return 1

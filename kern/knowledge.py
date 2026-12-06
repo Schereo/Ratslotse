@@ -502,7 +502,7 @@ PAGES: dict[str, PageKnowledge] = dict([
        "Der Einstieg in den städtischen Haushalt: was die Stadt in einem Jahr "
        "einnimmt und ausgibt, und ein Wegweiser durch zwölf Schritte, die das "
        "der Reihe nach aufschlüsseln.",
-       _HH_QUELLE, _HH_GRENZE, requires="budget", nudge=True,
+       _HH_QUELLE, _HH_GRENZE, nudge=True,
        starters=(
            "Wie groß ist der Haushalt mit den Eigenbetrieben?",
            "Wofür gibt die Stadt am meisten aus?",
@@ -511,7 +511,7 @@ PAGES: dict[str, PageKnowledge] = dict([
     _p("/haushalt/einnahmen", "Einnahmen der Stadt",
        "Die Einnahmequellen der Stadt — Steuern, Zuweisungen des Landes, "
        "Gebühren — und wie viel Einfluss der Rat auf ihre Höhe überhaupt hat.",
-       _HH_QUELLE, _HH_GRENZE, requires="budget", nudge=True,
+       _HH_QUELLE, _HH_GRENZE, nudge=True,
        starters=(
            "Wie viel Einfluss hat der Rat auf die Steuern?",
            "Wie viel Gebühren nimmt die Stadt ein?",
@@ -520,7 +520,7 @@ PAGES: dict[str, PageKnowledge] = dict([
     _p("/haushalt/pflicht", "Pflichtausgaben und Spielraum",
        "Welche Ausgaben die Stadt gesetzlich leisten muss und wo dem Rat "
        "tatsächlich eine Entscheidung bleibt.",
-       _HH_QUELLE, _HH_GRENZE, requires="budget", nudge=True,
+       _HH_QUELLE, _HH_GRENZE, nudge=True,
        starters=(
            "Was muss die Stadt gesetzlich bezahlen?",
            "Wo hat der Rat echten Entscheidungsspielraum?",
@@ -530,7 +530,7 @@ PAGES: dict[str, PageKnowledge] = dict([
        "Was einzelne Aufgaben kosten — Archiv, Feuerwehr, Schwimmbad — und "
        "welcher Auftrag dahintersteht. Oben stehen die zehn Teilhaushalte im "
        "Klartext, darunter die einzelnen Aufgaben.",
-       _HH_QUELLE, _HH_GRENZE, requires="budget", nudge=True,
+       _HH_QUELLE, _HH_GRENZE, nudge=True,
        starters=(
            "Was kostet die Feuerwehr im Jahr?",
            "Was kostet der Klimaschutz im Jahr?",
@@ -539,7 +539,7 @@ PAGES: dict[str, PageKnowledge] = dict([
     _p("/haushalt/personal", "Personal und Stellenplan",
        "Wie viele Stellen die Stadt plant, wie viele besetzt sind und wo "
        "Personal fehlt.",
-       _HH_QUELLE, _HH_GRENZE, requires="budget", nudge=True,
+       _HH_QUELLE, _HH_GRENZE, nudge=True,
        starters=(
            "Wie viele Stellen sind unbesetzt?",
            "Wie viele Stellen plant die Stadt insgesamt?",
@@ -548,7 +548,7 @@ PAGES: dict[str, PageKnowledge] = dict([
     _p("/haushalt/investitionen", "Investitionen: geplant und gebaut",
        "Welche Neubauten, Fahrzeuge und Grundstücke geplant sind — und wie viel "
        "davon tatsächlich umgesetzt wurde.",
-       _HH_QUELLE, _HH_GRENZE, requires="budget", nudge=True,
+       _HH_QUELLE, _HH_GRENZE, nudge=True,
        starters=(
            "Wie viel investiert die Stadt insgesamt?",
            "Wie viel wurde 2025 tatsächlich investiert?",
@@ -557,7 +557,7 @@ PAGES: dict[str, PageKnowledge] = dict([
     _p("/haushalt/plan-ist", "Plan und tatsächliches Ergebnis",
        "Was die Verwaltung im laufenden Jahr erwartet, und wie weit Plan und "
        "Ergebnis in den Jahresabschlüssen auseinanderliegen.",
-       _HH_QUELLE, _HH_GRENZE, requires="budget", nudge=True,
+       _HH_QUELLE, _HH_GRENZE, nudge=True,
        starters=(
            "Wie stark wich das Ergebnis 2024 vom Ansatz ab?",
            "Wie viel hat die Stadt 2024 tatsächlich ausgegeben?",
@@ -566,7 +566,7 @@ PAGES: dict[str, PageKnowledge] = dict([
     _p("/haushalt/pruefung", "Rechnungsprüfung und Kennzahlen",
        "Was das Rechnungsprüfungsamt beanstandet hat und mit welchen dreizehn "
        "Kennzahlen die Stadt ihren Jahresabschluss zusammenfasst.",
-       _HH_QUELLE, _HH_GRENZE, requires="budget", nudge=True,
+       _HH_QUELLE, _HH_GRENZE, nudge=True,
        starters=(
            "Was hat das Rechnungsprüfungsamt beanstandet?",
            "Was sagen die dreizehn Kennzahlen?",
@@ -575,7 +575,7 @@ PAGES: dict[str, PageKnowledge] = dict([
     _p("/haushalt/konzern", "Städtische Unternehmen",
        "Welche städtischen Betriebe und Gesellschaften neben dem Kernhaushalt "
        "stehen — und warum ihre Schulden nicht in derselben Zahl auftauchen.",
-       _HH_QUELLE, _HH_GRENZE, requires="budget", nudge=True,
+       _HH_QUELLE, _HH_GRENZE, nudge=True,
        starters=(
            "Welche Betriebe gehören zum Konzern?",
            "Wie hoch sind die Aufwendungen des Klinikums?",
@@ -584,7 +584,7 @@ PAGES: dict[str, PageKnowledge] = dict([
     _p("/haushalt/vergleich", "Oldenburg im Städtevergleich",
        "Wie Oldenburg bei Steuerkraft und Hebesätzen im Vergleich zu ähnlichen "
        "Städten dasteht — und warum ein Vergleich der Ausgaben Grenzen hat.",
-       _HH_QUELLE, _HH_GRENZE, requires="budget", nudge=True,
+       _HH_QUELLE, _HH_GRENZE, nudge=True,
        starters=(
            "Wie steht Oldenburg bei der Steuerkraft da?",
            "Warum hat ein Ausgabenvergleich Grenzen?",
@@ -594,7 +594,7 @@ PAGES: dict[str, PageKnowledge] = dict([
        "Wie sich der Schuldenstand seit 1995 entwickelt hat, welche "
        "Verbindlichkeiten darin stecken und was jährlich an Zinsen und Tilgung "
        "fällig wird.",
-       _HH_QUELLE, _HH_GRENZE, requires="budget", nudge=True,
+       _HH_QUELLE, _HH_GRENZE, nudge=True,
        starters=(
            "Wie viel Schulden hat Oldenburg pro Kopf?",
            "Wie hoch ist der Schuldenstand des Kernhaushalts allein?",
@@ -603,7 +603,7 @@ PAGES: dict[str, PageKnowledge] = dict([
     _p("/haushalt/mitreden", "Termine und Fraktionspositionen",
        "Wann der Haushalt beraten und beschlossen wird, welche Anträge die "
        "Fraktionen dazu gestellt haben und wie sie ausgingen.",
-       _HH_QUELLE, _HH_GRENZE, requires="budget", nudge=True,
+       _HH_QUELLE, _HH_GRENZE, nudge=True,
        starters=(
            "Welche Anträge gab es zum Haushalt?",
            "Wie gingen die Haushaltsanträge aus?",
@@ -614,7 +614,7 @@ PAGES: dict[str, PageKnowledge] = dict([
        "und sieht sofort, wie sich das Ergebnis der Stadt ändert.",
        "Gerechnet wird auf den echten Zahlen des gewählten Jahres.",
        "Die Ergebnisse sind Gedankenspiele, keine Prognose und kein Vorschlag "
-       "der Stadt.", requires="budget",
+       "der Stadt.",
        starters=(
            "Mit welchem Jahresergebnis startet das Labor?",
            "Wie hoch ist der Ansatz, mit dem das Labor rechnet?",
@@ -623,7 +623,7 @@ PAGES: dict[str, PageKnowledge] = dict([
     _p("/haushalt/bereich", "Bereichs-Steckbrief",
        "Ein einzelner Teilhaushalt im Detail: was er umfasst, was er kostet und "
        "welche Aufgaben darin stecken.",
-       _HH_QUELLE, _HH_GRENZE, requires="budget", nudge=True,
+       _HH_QUELLE, _HH_GRENZE, nudge=True,
        starters=(
            "Was kostet dieser Bereich im Jahr?",
            "Nimmt dieser Bereich auch eigene Einnahmen ein?",
@@ -633,7 +633,7 @@ PAGES: dict[str, PageKnowledge] = dict([
        "Eine einzelne Steuer- oder Einnahmeart im Detail: wer sie zahlt, wonach "
        "sie sich bemisst, wer über ihre Höhe entscheidet und wie sie sich "
        "entwickelt hat.",
-       _HH_QUELLE, _HH_GRENZE, requires="budget", nudge=True,
+       _HH_QUELLE, _HH_GRENZE, nudge=True,
        starters=(
            "Wer zahlt diese Steuer?",
            "Wer entscheidet über die Höhe dieser Steuer?",
@@ -652,6 +652,7 @@ PAGES: dict[str, PageKnowledge] = dict([
 OHNE_ERKLAERUNG: dict[str, str] = {
     "/admin": "Auf der Seite stehen fremde Konten und ihre Adressen.",
     "/account": "Auf der Seite stehen die eigene Adresse und Kontodaten.",
+    "/notizen": "Auf der Seite stehen die eigenen Notizen, die nur das Konto lesen kann.",
 }
 
 
@@ -662,7 +663,7 @@ OHNE_ERKLAERUNG: dict[str, str] = {
 #: kann. Die Wahlseiten stehen seit 10/2026 in ``PAGES``.
 OEFFENTLICH: frozenset[str] = frozenset({
     "/", "/login", "/register", "/forgot-password", "/reset-password",
-    "/verify-email", "/hilfe", "/impressum", "/datenschutz", "/oauth/freigeben",
+    "/verify-email", "/hilfe", "/impressum", "/datenschutz", "/oauth/freigeben", "/notiz-einladung",
     "/barrierefreiheit", "/changelog", "/g",
     "/kommunalwahl", "/kommunalwahl/check", "/kommunalwahl/methodik",
     "/kommunalwahl/naehe", "/kommunalwahl/liste/{slug}",
@@ -702,9 +703,9 @@ HAUSHALT = "/haushalt"
 def im_haushalt(route: str) -> bool:
     """Gehört diese Route zum Haushalts-Bereich?
 
-    Über den Pfad UND nicht über ``requires``: Das Haushalts-Labor verlangt
-    dasselbe Recht, ist aber ein Werkzeug — die Unterscheidung fällt an
-    anderer Stelle (``wegweiser`` nimmt es mit, weil man dorthin verweisen
+    Über den Pfad: Der Haushalt hat seit 12/2026 kein Recht mehr, an dem
+    man ihn erkennen könnte. Das Labor zählt mit dazu, auch wenn es ein
+    Werkzeug ist (``wegweiser`` nimmt es mit, weil man dorthin verweisen
     darf).
     """
     return route == HAUSHALT or route.startswith(HAUSHALT + "/")
@@ -743,8 +744,8 @@ def wegweiser(bereich: str, permissions: frozenset[str] | set[str]) -> list[Page
 def verwandte(wissen: PageKnowledge | None, permissions: frozenset[str] | set[str]) -> list[str]:
     """Seiten, auf die eine Erklärung verweisen darf — nur erreichbare.
 
-    Ohne das Recht ``budget`` ist jeder Verweis auf eine Haushalts-Seite ein
-    Verweis ins Nichts: Die Seite antwortet dort mit „nicht gefunden".
+    Ohne das Recht einer Seite (heute nur ``council_tools``) ist ein Verweis
+    dorthin ein Verweis ins Nichts: Die Seite antwortet mit „nicht gefunden".
     """
     if wissen is None:
         return []

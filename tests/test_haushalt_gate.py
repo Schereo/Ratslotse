@@ -1,28 +1,19 @@
-"""Wächter über das Rechte-Gate des Haushalts-Bereichs.
+"""Wächter über den Haushalts-Bereich, seit 12/2026 öffentlich.
 
-Der Bereich ist Ratsmitgliedern und Admins vorbehalten (Recht ``budget``,
-siehe ``kern/roles.py``). Bis 09/2026 hing er stattdessen an einem
-Umgebungs-Gate und war auf Prod für alle ein 404; die Rolle leistet dasselbe,
-aber richtig herum — der Bereich fährt mit nach Prod und ist dort für die
-sichtbar, für die er gebaut ist.
+Bis dahin hing er an einem Gate: bis 09/2026 an der Umgebung (auf Prod ein
+404), danach am Recht ``budget``. Seit Tims Entscheidung vom 04.12.2026 ist er
+wie Beschlüsse und Sitzungen auch ohne Konto lesbar.
 
-**Die eigentliche Sperre sitzt im Backend** und wird in ``test_rollen.py``
-geprüft: Alle zwanzig ``/api/council/budget…``-Routen verlangen das Recht.
-Was hier steht, ist die Oberfläche davor — und ein Gate ist nur so gut wie
-seine Lücken: Vergisst jemand einen Link, steht der bei allen anderen weiter
-da und führt in ein 404. Genau diese Falle gab es schon einmal bei der
-Kommunalwahl-Metadata.
+Öffentlich ist eine Seite aber nur, wenn ZWEI Stellen zusammenpassen: die
+offenen Endpunkte (``tests/test_endpunkt_schutz.py``) und die Liste
+``web/frontend/lib/public-routes.ts`` — ohne Eintrag dort leitet die App-Hülle
+einen Besuch ohne Konto zur Anmeldung um, und der Link aus der App landete
+genau dort. Diese Datei hält deshalb fest:
 
-Diese Datei prüft deshalb nicht, ob das Gate *existiert* (das sieht man),
-sondern ob es *vollständig* ist:
-
-1. Jede Seite unter app/(app)/haushalt/ liegt unter dem Layout mit dem Gate.
-2. Kein Verweis auf /haushalt außerhalb des Bereichs steht ungeschützt da.
+1. Jede Seite unter app/(app)/haushalt/ steht in der Liste — und umgekehrt.
+2. Kein Gate von früher steht noch herum.
 3. Die Geld-Bausteine der KI-Frage bleiben bei leeren Tabellen still leer —
    eine Umgebung ohne Haushalts-Ingest hat die Tabellen leer.
-
-Der dritte Punkt ist der wichtigste: Er ist der einzige Weg, auf dem ein
-leerer Haushalts-Bestand die Antworten trotzdem verschlechtern könnte.
 """
 from __future__ import annotations
 
@@ -33,103 +24,54 @@ import pytest
 
 FRONTEND = Path(__file__).resolve().parents[1] / "web" / "frontend"
 BEREICH = FRONTEND / "app" / "(app)" / "haushalt"
-#: Die Hilfsfunktion, an der das Gate hängt. Ein Name, keine Konstante mehr:
-#: Ob jemand darf, hängt am KONTO und lässt sich nicht mehr beim Bauen
-#: entscheiden.
-GATE_FUNKTION = "darfHaushalt"
 
 
-def test_die_rechte_hilfe_ist_die_einzige_quelle():
-    """`lib/rechte.ts` fragt die Rechte des Kontos — und nichts sonst.
+def _seiten() -> set[str]:
+    """Die Routen aller Seiten des Bereichs — Routengruppen wie ``(uebersicht)``
+    gehören nicht zur Adresse."""
+    aus = set()
+    for page in BEREICH.rglob("page.tsx"):
+        teile = [t for t in page.parent.relative_to(BEREICH).parts
+                 if not (t.startswith("(") and t.endswith(")"))]
+        aus.add("/".join(["/haushalt", *teile]))
+    return aus
 
-    Der Punkt der Datei ist, dass NIRGENDS ein Rollenname steht: Wer hier
-    `roles.includes("council_member")` schriebe, müsste bei jeder neuen Rolle
-    jede Prüfstelle anfassen, und die vergessene meldet sich nicht.
+
+def _oeffentlich() -> set[str]:
+    quelle = (FRONTEND / "lib" / "public-routes.ts").read_text(encoding="utf-8")
+    liste = quelle[quelle.index("OEFFENTLICHE_PFADE = ["):quelle.index("] as const")]
+    return set(re.findall(r'"(/haushalt[^"]*)"', liste))
+
+
+def test_jede_haushalts_seite_ist_ohne_konto_lesbar():
+    """Beide Richtungen, wie jeder Wächter hier.
+
+    Fehlt eine Seite in der Liste, sieht ein Besuch ohne Konto die Anmeldung
+    statt der Zahlen. Steht eine in der Liste, die es nicht gibt, ist sie ein
+    Tippfehler oder ein Rest.
     """
-    quelle = (FRONTEND / "lib" / "rechte.ts").read_text(encoding="utf-8")
-    assert f"export function {GATE_FUNKTION}" in quelle
-    assert "permissions" in quelle
-    assert "council_member" not in quelle, (
-        "lib/rechte.ts prüft gegen einen ROLLENNAMEN statt gegen ein Recht — "
-        "damit wandert die Rollenlogik ins Frontend zurück.")
+    seiten = _seiten()
+    assert len(seiten) >= 13, f"nur {len(seiten)} Seiten gefunden — Fund verschoben?"
+    liste = _oeffentlich()
+    fehlt = sorted(seiten - liste)
+    assert not fehlt, (
+        f"Diese Haushalts-Seiten fehlen in OEFFENTLICHE_PFADE "
+        f"(web/frontend/lib/public-routes.ts): {fehlt}")
+    zuviel = sorted(liste - seiten)
+    assert not zuviel, f"In OEFFENTLICHE_PFADE, aber keine Seite: {zuviel}"
 
 
-def test_kein_umgebungs_gate_mehr_am_haushalt():
-    """Das alte Gate ist weg, nicht bloß umgangen.
-
-    Bliebe `lib/haushalt-frei.ts` mit stehen, gäbe es zwei Wahrheiten
-    nebeneinander — und die nächste Seite hinge an der falschen.
-    """
-    assert not (FRONTEND / "lib" / "haushalt-frei.ts").exists(), (
-        "lib/haushalt-frei.ts lebt noch — der Haushalt hängt jetzt am Recht "
-        "'budget' (lib/rechte.ts), nicht mehr an NEXT_PUBLIC_RATSLOTSE_ENV.")
+def test_kein_gate_mehr_am_haushalt():
+    """Die alten Gates sind weg, nicht bloß umgangen — ein Rest davon sperrte
+    die nächste Seite still wieder zu."""
+    assert not (FRONTEND / "lib" / "haushalt-frei.ts").exists()
     reste = [str(p.relative_to(FRONTEND))
              for p in list((FRONTEND / "app").rglob("*.tsx"))
              + list((FRONTEND / "components").rglob("*.tsx"))
              + list((FRONTEND / "lib").rglob("*.ts"))
-             if "HAUSHALT_FREI" in p.read_text(encoding="utf-8")]
-    assert not reste, f"Reste des Umgebungs-Gates: {reste}"
-
-
-def test_layout_gated_den_ganzen_bereich():
-    """Ein Layout statt zwanzig Einzelgates — sonst fehlt beim einundzwanzigsten eins."""
-    layout = BEREICH / "layout.tsx"
-    assert layout.exists(), "app/(app)/haushalt/layout.tsx fehlt — der Bereich ist offen"
-    source = layout.read_text(encoding="utf-8")
-    assert GATE_FUNKTION in source
-    assert "notFound()" in source
-    # Und es darf nicht zuschlagen, BEVOR die Sitzung geladen ist: Sonst träfe
-    # das 404 jedes Ratsmitglied beim ersten Aufruf und bei jedem Neuladen.
-    assert "loading" in source, (
-        "Das Layout prüft die Rechte, ohne auf `loading` aus useAuth() zu "
-        "warten — dann ist beim ersten Rendern noch niemand angemeldet und "
-        "der Bereich zeigt allen ein 404.")
-
-
-def test_jede_seite_liegt_unter_dem_layout():
-    """Keine Haushalts-Seite darf am Layout vorbei erreichbar sein.
-
-    Next.js wendet ein Layout auf alles an, was unter seinem Verzeichnis liegt.
-    Der Test hält fest, dass niemand eine Seite daneben legt (etwa unter
-    app/(app)/haushalt-neu/), wo das Gate nicht greift.
-    """
-    seiten = sorted(BEREICH.rglob("page.tsx"))
-    assert len(seiten) >= 13, f"nur {len(seiten)} Seiten gefunden — Fund verschoben?"
-    for page in seiten:
-        assert (BEREICH / "layout.tsx").exists()
-        assert BEREICH in page.parents, f"{page} liegt nicht unter dem Gate"
-
-    # Keine zweite Haushalts-Route außerhalb des gegateten Verzeichnisses.
-    app = FRONTEND / "app"
-    fremde = [p for p in app.rglob("page.tsx")
-              if "haushalt" in str(p.relative_to(app)).lower()
-              and BEREICH not in p.parents]
-    assert not fremde, f"Haushalts-Seiten außerhalb des Gates: {fremde}"
-
-
-def test_kein_ungegateter_verweis_auf_den_bereich():
-    """Jeder Link auf /haushalt außerhalb des Bereichs braucht das Gate.
-
-    Geprüft wird bewusst grob (Datei enthält Link *und* Prüfung), nicht
-    zeilengenau: Ein falsch-negativer Treffer wäre schlimmer als ein
-    gelegentlicher Fehlalarm, der beim Lesen sofort auffliegt.
-    """
-    verdaechtig: list[str] = []
-    for pfad in list((FRONTEND / "app").rglob("*.tsx")) + \
-            list((FRONTEND / "components").rglob("*.tsx")):
-        if BEREICH in pfad.parents:
-            continue                      # der Bereich selbst liegt hinterm Layout
-        if (FRONTEND / "components" / "haushalt") in pfad.parents:
-            continue                      # Bausteine, die nur dort eingebunden sind
-        text = pfad.read_text(encoding="utf-8")
-        # href="/haushalt…" — echte Navigationsziele, keine API-Pfade
-        if not re.search(r'href=(?:"|\{")/haushalt', text):
-            continue
-        if GATE_FUNKTION not in text:
-            verdaechtig.append(str(pfad.relative_to(FRONTEND)))
-    assert not verdaechtig, (
-        "Verweise auf /haushalt ohne Rechte-Gate — für Konten ohne das Recht "
-        f"'budget' führen sie in ein 404: {verdaechtig}")
+             if re.search(r"HAUSHALT_FREI|darfHaushalt", p.read_text(encoding="utf-8"))]
+    assert not reste, f"Reste eines Haushalts-Gates: {reste}"
+    assert "notFound" not in (BEREICH / "layout.tsx").read_text(encoding="utf-8")
 
 
 def _alle_bausteine():

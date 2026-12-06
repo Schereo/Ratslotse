@@ -1,6 +1,7 @@
 """Ratsinformationssystem: browse and search sessions, agenda items, committees."""
 from __future__ import annotations
 
+import hmac
 import json
 import logging
 import math
@@ -18,19 +19,22 @@ from pydantic import (AliasChoices, BaseModel, Field, field_validator)
 
 from council.cities.model import display_title
 from council.cities.store import CitiesStore
-from council import live_agenda, ris
+from pathlib import Path
+
+from council import indexnow, live_agenda, page_images, ris
 from council.store import CouncilStore
 from council.topics import POLICY_FIELDS
 from council.goals import GOALS
 from council.example_questions import TOP_QUESTIONS
-from council import gesellschaft_abschluss
+from council import gesellschaft_abschluss, holding_quarterly
+from council import shareholding_handbook
 from council.parties import faction_label, order_key
 from council import budget_draft
 from council import expense_series as ausgabenreihe_mod
 from council import indicators as kennzahlen_mod
 from council import supplementary_approvals as nachbewilligungen_mod
 from council import donations as spenden_mod
-from council import steuertabellen
+from council import spielplaetze, steuertabellen
 from council import trade_tax_statistics as gewst
 from council import assistant as lotti
 from council import self_check
@@ -51,7 +55,7 @@ from kern.store import Store
 
 from .. import deepresearch, response_cache
 from ..config import get_settings
-from ..antworten import (AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
+from ..antworten import (INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
                          BudgetBalanceSheet, BudgetComparison, BudgetDataState, BudgetDebt, BudgetLiquidity, BudgetLoans,
                          BudgetDispute, BudgetDocuments, BudgetExecution, BudgetGrants, GrantRow, GrantTotal, BudgetGrantsReceived, BudgetFederalComparison, BudgetDebtComparison, CityDebt, CityDebtYear, FederalCity, FederalGroup, FederalIndicator, FederalStats, FederalYear, GrantReceivedList, GrantReceivedRow, GrantReceivedTotal, GrantTemplate, BudgetSourceStats, Provenance,
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
@@ -73,10 +77,11 @@ from ..antworten import (AnalysisData, PageQuestions, SessionItemDetail, Elected
                          EventStreamResponse, Finances, GoalDetail,
                          Goals, JpegResponse, NumberOfTheWeek, Ok,
                          PartyFilter, PartyOpinions, DebatesMore, PeopleDirectory, PersonDetail, PlaceCatalog,
-                         PlaceDetail, PLANZEICHNUNG_JPEG, PolicyFieldRecaps, PolicyFields,
+                         PlaceDetail, PLANZEICHNUNG_JPEG, SEITENBILD_JPEG, DocumentPages, PolicyFieldRecaps, PolicyFields,
                          PublicNumbers, QaExampleSession, QaExamples,
                          QaShare, QaShareToken, ResearchCurrent, ResearchSnapshot, ResearchStarted,
-                         ResearchStopped, SessionDetail, SessionList, SharePreview, Speeches,
+                         ResearchStopped, SessionDetail, SessionList, SharePreview, SitemapIndex, SitemapTopics,
+                         SitemapYearPages, Speeches,
                          SSE_ERKLAERUNG, SSE_FRAGE, SSE_RECHERCHE,
                          TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThisWeek,
                          TodayBriefing, TrendData)
@@ -85,8 +90,9 @@ from ..election import answer_context as election_answer
 from ..election import elected as elected_mod
 from .. import fehlersammler
 from ..deps import (get_cities_store, get_council_store, get_store,
-                    optional_user, require_active, require_permission)
+                    optional_user, require_active)
 from ..ratelimit import (
+    page_image_limiter,
     assistant_event_limiter,
     cities_feedback_limiter,
     assistant_limiter,
@@ -166,13 +172,11 @@ BEWEGUNGEN_HOECHSTENS = 50
 #: die Suche braucht den Namen, um die richtigen Kanten zu finden.
 from council.cities.index import EMBED_MODEL as EMBED_MODEL_FUER_SUCHE  # noqa: E402
 
-#: Der Haushalts-Bereich ist Ratsmitgliedern (und Admins) vorbehalten — 20
-#: Routen unter ``/budget…``, eine Dependency für alle. Wer eine neue anlegt,
-#: nimmt DIESE hier und nicht ``require_active``; ``tests/test_rollen.py``
-#: hält das fest und nennt den vergessenen Pfad beim Namen. Ohne den Wächter
-#: wäre eine vergessene Route offen und niemandem fiele es auf (die Regel
-#: dazu steht in ``web/backend/CLAUDE.md``).
-require_budget = require_permission("budget")
+#: Der Haushalts-Bereich (die Routen unter ``/budget…``) ist seit 12/2026
+#: öffentlich, auch ohne Konto — wie Beschlüsse und Sitzungen (Tims
+#: Entscheidung 04.12.2026). Bis dahin hing er am Recht ``budget``. Wer dort
+#: eine neue Route anlegt, liefert nur, was für alle gleich ist; der Wächter
+#: ``tests/test_endpunkt_schutz.py`` verlangt sie in seiner Liste.
 
 _log = logging.getLogger(__name__)
 
@@ -583,7 +587,9 @@ def zahl_der_woche(
     from datetime import timedelta
     today = date.today()
     gewaehlt = store.latest_week_number((today - timedelta(days=6)).isoformat())
-    if gewaehlt:
+    # Eine Karte aus dem Haushaltsentwurf nur mit dessen Schalter.
+    if gewaehlt and (gewaehlt["payload"].get("kind") != "budget_draft"
+                     or features.an("haushaltsentwurf-befunde")):
         return gewaehlt["payload"]
     for days in (7, 30):
         top = store.top_amount_since((today - timedelta(days=days)).isoformat())
@@ -617,7 +623,6 @@ def haushalt_produkte(
     office: str | None = None,
     controllability: str | None = None,
     number: str | None = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetProducts:
     """Produktebene eines Haushaltsjahres — was einzelne Aufgaben kosten,
@@ -675,7 +680,6 @@ def haushalt_produkte(
 
 @router.get("/budget/draft")
 def haushalt_entwurf(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetDraft:
     """Der Haushaltsentwurf als Jahr der Übersicht — solange es für sein
@@ -718,7 +722,6 @@ def haushalt_entwurf(
 @router.get("/budget/staff-plan")
 def haushalt_stellenplan(
     budget_year: int | None = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetStaffPlan:
     """Der Stellenplan: wie viele Stellen die Stadt vorhält und wie viele
@@ -783,7 +786,6 @@ def haushalt_stellenplan(
 @router.get("/budget/execution")
 def haushalt_vollzug(
     budget_year: int | None = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetExecution:
     """Der Haushaltsvollzug: wie das laufende Jahr gegen seinen Plan läuft.
@@ -846,7 +848,6 @@ def haushalt_vollzug(
 @router.get("/budget/audit-reports")
 def haushalt_pruefberichte(
     mark: str | None = Query(None, pattern="^(B|WB|H|K)$"),
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetAuditReports:
     """Prüfungsfeststellungen des Rechnungsprüfungsamts, alle Jahrgänge.
@@ -886,7 +887,6 @@ def haushalt_pruefberichte(
 
 @router.get("/budget/group")
 def haushalt_konzern(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetGroup:
     """Der Konzern Stadt Oldenburg — was der Kernhaushalt **nicht** zeigt.
@@ -1042,7 +1042,6 @@ def _lexikon_zuordnung(store: CouncilStore,
 
 @router.get("/budget/shareholdings")
 def haushalt_beteiligungen(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetHoldings:
     """Die städtischen Gesellschaften — was sie tun, wer sie beaufsichtigt.
@@ -1091,8 +1090,8 @@ def haushalt_beteiligungen(
 
     Gelesen werden die Berichte ab 2022; davor ist das Dokument anders
     aufgebaut und nicht maschinenlesbar (``council/beteiligungsbericht.py``)."""
-    # Für alle mit dem Recht gleich — einmal je Datenstand
-    # (app/response_cache.py), hinter `require_budget`. Ungepuffert war das die
+    # Für alle gleich — einmal je Datenstand
+    # (app/response_cache.py), für alle gleich. Ungepuffert war das die
     # letzte Antwort von /haushalt/konzern (70 ms, fast alles im Personen-Lexikon).
     return response_cache.cached("council.budget_shareholdings", [store],
                                  lambda: _beteiligungen(store))
@@ -1119,16 +1118,41 @@ def _beteiligungen(store: CouncilStore) -> BudgetHoldings:
     # auch nichts falsch zuzuordnen.
     gerissen = {p["company"] for p in personen if not p["roles_assignable"]}
     verzeichnis = _lexikon_zuordnung(store, personen)
+    mit_personen = {p["company"] for p in personen}
 
+    # Das Handbuch Beteiligungen (council/shareholding_handbook.py): Gilt es
+    # für die Gesellschaft, und aus welcher Ratsperiode stammt die Besetzung?
+    # Beides gerechnet hier, nicht in der Seite (Logik ins Backend).
+    namen = {g["name"].strip().lower() for g in gesellschaften}
+
+    def _scope(g: dict) -> dict | None:
+        eigner = [e for e in eigentuemer if e["company"] == g["company"]]
+        stadt = next((e["share_pct"] for e in eigner
+                      if re.match(r"Stadt Oldenburg\b", (e["name"] or "").strip())), None)
+        tochter = any(re.sub(r"\s*\(.*?\)\s*$", "", (e["name"] or "")).strip().lower() in namen
+                      for e in eigner)
+        return shareholding_handbook.scope(g.get("classification"), stadt, tochter)
+
+    # Plan und Hochrechnungen aus den Quartalsberichten (council/holding_quarterly.py);
+    # das Ist steht nur dann daneben, wenn ein Abschluss das Jahr nennt.
+    quartal = holding_quarterly.laufendes_jahr(store)
+    quartal_ids = {i for f in quartal
+                   for i in ([s["herkunft_id"] for s in f["stations"]]
+                             + [(f["actual"] or {}).get("herkunft_id")])
+                   if i is not None}
     ids = sorted({z["herkunft_id"]
                   for z in (*gesellschaften, *texte, *indicators, *personen,
                             *eigentuemer)
-                  if z["herkunft_id"] is not None})
+                  if z["herkunft_id"] is not None} | quartal_ids)
     return {
         "report_years": berichtsjahre,
+        "forecasts": quartal,
         "years": sorted({z["year"] for z in indicators}),
         "companies": [{**g, "roles_assignable":
-                       g["company"] not in gerissen}
+                       g["company"] not in gerissen,
+                       "board_term": (shareholding_handbook.board_term_note(g["report_year"])
+                                      if g["company"] in mit_personen else None),
+                       "handbook_scope": _scope(g)}
                       for g in gesellschaften],
         "texts": texte,
         "people": [{**p, "roles_assignable":
@@ -1138,6 +1162,7 @@ def _beteiligungen(store: CouncilStore) -> BudgetHoldings:
         "indicators": indicators,
         "group_comparison": vergleich,
         "provenance": {str(h["id"]): h for h in store.get_herkunft(ids)},
+        "handbook": shareholding_handbook.page_summary(),
     }
 
 
@@ -1145,7 +1170,6 @@ def _beteiligungen(store: CouncilStore) -> BudgetHoldings:
 def haushalt_budgetbericht(
     sub_budget: int,
     as_of: str | None = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetMeasures:
     """Was aus den Investitionen eines Teilhaushalts im Jahr wird — die
@@ -1172,7 +1196,6 @@ def haushalt_budgetbericht(
 @router.get("/budget/preface-figures")
 def haushalt_vorbericht_zahlen(
     series: Annotated[list[str], Query()],
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetPrefaceFigures:
     """Zahlen aus dem Vorbericht der Haushaltspläne (``council/vorbericht_zahlen.py``):
@@ -1194,7 +1217,6 @@ def haushalt_vorbericht_zahlen(
 @router.get("/budget/notes")
 def haushalt_vorbericht(
     sub_budget: int,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetNotes:
     """Was die Verwaltung im Vorbericht zu einem Teilhaushalt schreibt — je
@@ -1212,7 +1234,6 @@ def haushalt_vorbericht(
 def haushalt_zuschuesse(
     sub_budget: int | None = None,
     year: int | None = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetGrants:
     """Wer von der Stadt Zuschüsse bekommt — die Übersicht aus Anlage 003.
@@ -1245,7 +1266,6 @@ def haushalt_zuschuesse(
 
 @router.get("/budget/grants-received")
 def haushalt_foerdermittel(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetGrantsReceived:
     """Fördermittel von EU und Bund — je Vorhaben der Stadt oder einer ihrer
@@ -1294,7 +1314,6 @@ def haushalt_foerdermittel(
 
 @router.get("/budget/investments")
 def haushalt_investitionen(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetInvestments:
     """Was die Stadt bauen und kaufen will — die Investitionen des
@@ -1344,7 +1363,6 @@ def haushalt_investitionen(
 @router.get("/budget/investment-programme")
 def haushalt_investitionsprogramm(
     year: Annotated[str | None, Query(pattern=r"^(\d{4}|latest)$")] = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetInvestmentProgram:
     """Die einzelnen Vorhaben — die Ebene unter ``/haushalt/investitionen``.
@@ -1397,7 +1415,6 @@ def haushalt_investitionsprogramm(
 
 @router.get("/budget/data-status")
 def haushalt_datenstand(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetDataState:
     """Bis wann die Zahlen reichen — je Datenschicht ein Jahrgangs-Stand.
@@ -1429,7 +1446,6 @@ def haushalt_datenstand(
 
 @router.get("/budget/source-stats")
 def haushalt_quellenzahlen(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetSourceStats:
     """Wie viele Zahlen aus wie vielen Dokumenten der Bereich zusammenträgt —
@@ -1441,7 +1457,6 @@ def haushalt_quellenzahlen(
 
 @router.get("/budget/documents")
 def haushalt_dokumente(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetDocuments:
     """Je Quelle des Haushalts-Bereichs das **Dokument** — Jahrgang für Jahrgang.
@@ -1472,7 +1487,7 @@ def haushalt_dokumente(
     ist eine Abfrage je Quelle, keine je Zeile. Zwei Endpunkte dafür hießen
     zwei Rundreisen für einen Seitenfuß."""
     # Läuft auf jeder der 15 Haushalts-Seiten mit und ändert sich nur mit dem
-    # Ingest — einmal je Datenstand (app/response_cache.py), hinter `require_budget`.
+    # Ingest — einmal je Datenstand (app/response_cache.py).
     return response_cache.cached("council.budget_documents", [store], lambda: {
         "documents": store.haushalt_dokumente(),
         "editions": store.haushalt_jahrgaenge()})
@@ -1482,7 +1497,6 @@ def haushalt_dokumente(
 def haushalt_uebersicht(
     felder: str | None = None,
     sub_budget_item: str | None = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetOverview:
     """Datenfundament des Haushalts-Bereichs, in einem Aufruf:
@@ -1960,7 +1974,6 @@ def _spenden_jahre(vorlagen: list[dict]) -> list[dict]:
 @router.get("/budget/journey")
 def haushalt_weg(
     year: int | None = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetPath:
     """Der Weg eines Haushalts durch den Rat — wann welche Station war.
@@ -1994,7 +2007,6 @@ def haushalt_weg(
 def haushalt_streit(
     year: int | None = None,
     texts: Annotated[str | None, Query(pattern=r"^(\d{4}|latest)$")] = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetDispute:
     """Der Streit ums Geld — die Auseinandersetzung um jeden Haushaltsjahrgang.
@@ -2042,7 +2054,6 @@ _AMENDMENT_PARTS = ("rows", "totals", "cash_budget_rows", "cash_budget_totals")
 @router.get("/budget/amendment-lists")
 def haushalt_aenderungslisten(
     fields: Annotated[str | None, Query(pattern=r"^[a-z_]+(,[a-z_]+)*$")] = None,
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetAmendmentLists:
     """Der Inhalt der Änderungslisten — die Ebene unter ``/haushalt/streit``.
@@ -2221,6 +2232,13 @@ def session_item(
                 punkt["surroundings"] = umfeld
         except Exception:  # noqa: BLE001 — Zusatz, nie ein 500er der Punkt-Seite
             _log.exception("Umfeld fehlgeschlagen für %s %s", ksinr, nr)
+    if features.an("haushaltsentwurf-befunde"):
+        try:
+            befunde = store.item_budget_findings(ksinr, nr)
+            if befunde:
+                punkt["budget_findings"] = befunde
+        except Exception:  # noqa: BLE001 — Zusatz, nie ein 500er der Punkt-Seite
+            _log.exception("Haushalts-Befunde fehlgeschlagen für %s %s", ksinr, nr)
     if features.an("haushalt-am-punkt"):
         try:
             from council import punkt_haushalt  # noqa: PLC0415
@@ -4117,7 +4135,9 @@ def _deep_research_anlegen(body: DeepResearchBody, request: Request, user: dict,
     settings = get_settings()
     job = deepresearch.DeepJob(id=job_id, user_id=user["id"], question=question,
                                conversation_id=body.conversation_id, verlauf=verlauf,
-                               model=modell, premium=premium)
+                               model=modell, premium=premium,
+                               agent=features.an("recherche-agentisch"),
+                               blocks=premium and features.an("recherche-bausteine"))
     deepresearch.start_job(job, settings.ratslotse_db, settings.council_db)
     return {"job_id": job_id, "remaining": _deep_frei(ratslotse, user)}
 
@@ -4289,6 +4309,65 @@ def plan_bild(document_id: int, thumb: bool = False) -> FileResponse:
     # Ein gerendertes Blatt ändert sich nie — aggressiv cachen.
     return FileResponse(pfad, media_type="image/jpeg",
                         headers={"Cache-Control": "public, max-age=2592000, immutable"})
+
+
+# ---- Seitenbilder: Vorschau an Notiz-Verweisen (council/page_images.py) ----
+# Nur mit Konto: Notizen gibt es nur mit Konto, und offen wäre der Server ein
+# freier PDF-Renderer. Die Adresse kommt immer aus der eigenen Datenbank.
+
+def _seitenbild_quelle(store: CouncilStore, document_id: int) -> tuple[dict, Path]:
+    from ..config import get_settings
+
+    quelle = store.document_source(document_id)
+    if not quelle:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Diese Unterlage kennen wir nicht.")
+    return quelle, Path(get_settings().council_db).parent / "page-images"
+
+
+def _keine_vorschau(exc: page_images.NoPreview) -> HTTPException:
+    code, text = {
+        "no_page": (status.HTTP_404_NOT_FOUND, "Diese Seite gibt es nicht."),
+        "not_ris": (status.HTTP_404_NOT_FOUND, "Für diese Unterlage gibt es keine Vorschau."),
+        "too_large": (status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "Die Unterlage ist für eine Vorschau zu groß."),
+        "unavailable": (status.HTTP_503_SERVICE_UNAVAILABLE, "Vorschau gerade nicht verfügbar."),
+        "busy": (status.HTTP_503_SERVICE_UNAVAILABLE, "Vorschau gerade ausgelastet — gleich noch einmal."),
+    }.get(exc.reason, (status.HTTP_502_BAD_GATEWAY, "Das Ratsinfo hat die Unterlage nicht geliefert."))
+    return HTTPException(code, text)
+
+
+@router.get("/documents/{document_id}/pages")
+def document_pages(document_id: int, request: Request, user: dict = Depends(require_active),
+                   store: CouncilStore = Depends(get_council_store)) -> DocumentPages:
+    """Wie viele Seiten eine Unterlage hat — aus dem Steckbrief, sonst aus dem PDF."""
+    quelle, cache = _seitenbild_quelle(store, document_id)
+    if quelle.get("n_pages"):
+        return {"document_id": quelle["document_id"], "n_pages": int(quelle["n_pages"])}
+    page_image_limiter.check(request, subject=user["id"])
+    try:
+        n = page_images.page_count(cache, quelle["document_id"], quelle["url"])
+    except page_images.NoPreview as exc:
+        raise _keine_vorschau(exc) from exc
+    return {"document_id": quelle["document_id"], "n_pages": n}
+
+
+@router.get("/documents/{document_id}/page/{page}", response_class=JpegResponse, responses=SEITENBILD_JPEG)
+def document_page_image(document_id: int, page: int, request: Request, w: int = 640,
+                        user: dict = Depends(require_active),
+                        store: CouncilStore = Depends(get_council_store)) -> FileResponse:
+    """Eine Seite einer Unterlage als Bild — gerendert einmal, dann aus der Ablage."""
+    if w not in page_images.WIDTHS:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"w muss {page_images.WIDTHS} sein.")
+    if page < 1:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Diese Seite gibt es nicht.")
+    quelle, cache = _seitenbild_quelle(store, document_id)
+    page_image_limiter.check(request, subject=user["id"])
+    try:
+        pfad = page_images.page_image(cache, quelle["document_id"], quelle["url"], page, w)
+    except page_images.NoPreview as exc:
+        raise _keine_vorschau(exc) from exc
+    # Eine getfile-Kennung nennt ein festes Dokument: Die Seite ändert sich nie.
+    return FileResponse(pfad, media_type="image/jpeg",
+                        headers={"Cache-Control": "private, max-age=2592000, immutable"})
 
 
 # ---- Vorgänge verfolgen (Design 28a/W1) ----
@@ -4510,6 +4589,20 @@ def _kuerzen(text: str, grenze: int) -> str:
     return f"{schnitt or text[:grenze].rstrip()}…"
 
 
+def _page_title(lead: str, *, committee: str | None = None, date: str = "") -> str:
+    """The `<title>` of a public council page, as opposed to the preview card.
+
+    The card title is cut for messengers and says neither where nor when.
+    Search engines and the agents behind AI searches pick a hit from a result
+    list by its title, so it names the body, the city and the date as well —
+    measured 06.12.2026: "…Ausnahmegenehmigungen für Anwohner im… —
+    angenommen" carried no "Oldenburg" at all.
+    """
+    place = f"{committee} der Stadt Oldenburg" if committee else ""
+    where = ", ".join(x for x in (place, date) if x)
+    return " · ".join(x for x in (lead, where) if x) + " | Ratslotse"
+
+
 @router.get("/preview/{kind}/{key:path}")
 def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store)) -> SharePreview:
     """Titel + Kurzfassung für die Link-Vorschau — **ohne Anmeldung**.
@@ -4540,8 +4633,11 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         # der mitten im Nichts endet. Dann lieber sagen, was die Seite bietet.
         if not satz:
             satz = "Tagesordnungspunkt, Ergebnis und Zusammenhang im Ratslotse."
+        card = f"{title} — {result}" if result else title
         return {
-            "title": f"{title} — {result}" if result else title,
+            "title": card,
+            "page_title": _page_title(card, committee=d.get("committee"),
+                                      date=_preview_datum(d.get("session_date"))),
             "description": " ".join(x for x in (f"{kopf}." if kopf else "", satz) if x)[:300],
         }
 
@@ -4554,8 +4650,11 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Tagesordnungspunkt nicht gefunden.")
         from council import course as _course  # noqa: PLC0415
         titel = _kuerzen(_course.strip_result(punkt["title"]) or "Tagesordnungspunkt", 90)
+        card = f"{punkt['item_number']} · {titel}"
         return {
-            "title": f"{punkt['item_number']} · {titel}",
+            "title": card,
+            "page_title": _page_title(card, committee=punkt["committee"],
+                                      date=_preview_datum(punkt["session_date"])),
             "description": (f"{punkt['committee']} · {_preview_datum(punkt['session_date'])}. "
                             "Worum es geht, die Vorgeschichte und die Unterlagen im Ratslotse.")[:300],
         }
@@ -4566,8 +4665,10 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Ratsmitglied nicht gefunden.")
         party = p.get("party")
         committees = len(p.get("committees") or [])
+        card = f"{p['name']} ({party})" if party else p["name"]
         return {
-            "title": f"{p['name']} ({party})" if party else p["name"],
+            "title": card,
+            "page_title": _page_title(card),
             "description": (
                 f"Ratsmitglied in Oldenburg · {p.get('sessions', 0)} Sitzungen"
                 + (f" · {committees} Gremien" if committees else "")
@@ -4580,8 +4681,10 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         if not place:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Ort nicht gefunden.")
         n = store.count_decisions(district=place.id)
+        card = f"{place.name} – {places.kind_label(place.kind)}"
         return {
-            "title": f"{place.name} – {places.kind_label(place.kind)}",
+            "title": card,
+            "page_title": _page_title(card),
             "description": (
                 f"{place.description or 'Ort im Ratslotse-Ortskatalog.'} "
                 f"{n} {'Beschluss' if n == 1 else 'Beschlüsse'} mit belegtem Ortsbezug."
@@ -4594,8 +4697,10 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Thema nicht gefunden.")
         ent = e["entity"]
         n = ent.get("n") or 0
+        count = f"{n} {'Beschluss' if n == 1 else 'Beschlüsse'}"
         return {
-            "title": f"{ent['name']} — {n} {'Beschluss' if n == 1 else 'Beschlüsse'}",
+            "title": f"{ent['name']} — {count}",
+            "page_title": _page_title(f"{ent['name']} — {count} im Oldenburger Stadtrat"),
             "description": (
                 f"Was der Oldenburger Stadtrat zu „{ent['name']}“ entschieden hat — "
                 "alle Beschlüsse auf einer Seite, verständlich zusammengefasst."
@@ -4609,6 +4714,8 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         date = _preview_datum(s.get("session_date"))
         return {
             "title": f"{s['committee']} am {date}" if date else s["committee"],
+            "page_title": (f"{s['committee']} der Stadt Oldenburg" + (f" am {date}" if date else "")
+                           + " — Tagesordnung und Beschlüsse | Ratslotse"),
             "description": (
                 "Tagesordnung und Beschlüsse der Sitzung"
                 + (f" am {date}" if date else "")
@@ -4617,6 +4724,64 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         }
 
     raise HTTPException(status.HTTP_404_NOT_FOUND, "Unbekannte Vorschau-Art.")
+
+
+# ---- Sitemap (search engines and AI search agents) ----
+# Public on purpose, like `preview`: it lists addresses of pages that anyone
+# can read without an account, nothing else. The frontend turns it into
+# `/sitemap.xml` (web/frontend/app/sitemap.xml) and caches it for an hour;
+# here every answer is built once per data state (app/response_cache.py), so
+# a crawler fetching the sitemap a thousand times costs one query each.
+
+#: Years outside this range cannot hold sessions; they get a 404 instead of a
+#: query (and a cache entry) per invented year.
+_SITEMAP_YEARS = range(2000, 2100)
+
+
+@router.get("/sitemap")
+def sitemap_index(store: CouncilStore = Depends(get_council_store)) -> SitemapIndex:
+    """The years with public council pages, each with its page count and the
+    date of its newest change."""
+    items = features.an("punkt-seite")
+    return cast(SitemapIndex, response_cache.cached(
+        "council.sitemap", [store],
+        lambda: {"years": store.sitemap_years(with_items=items), "items": items},
+        key=items, maxsize=2, per_day=False))
+
+
+@router.get("/sitemap/topics")
+def sitemap_topics(store: CouncilStore = Depends(get_council_store)) -> SitemapTopics:
+    """Topic pages (entities with at least one decision, never people)."""
+    return cast(SitemapTopics, response_cache.cached(
+        "council.sitemap_topics", [store], lambda: {"topics": store.sitemap_topics()}, per_day=False))
+
+
+@router.get("/sitemap/{year}")
+def sitemap_year(year: int, store: CouncilStore = Depends(get_council_store)) -> SitemapYearPages:
+    """All public pages of one year (by session date): decisions, sessions
+    and — with the flag ``punkt-seite`` — public agenda items."""
+    if year not in _SITEMAP_YEARS:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kein Jahr mit Sitzungen.")
+    items = features.an("punkt-seite")
+    return cast(SitemapYearPages, response_cache.cached(
+        "council.sitemap_year", [store], lambda: store.sitemap_year(year, with_items=items),
+        key=(year, items), maxsize=24, per_day=False))
+
+
+@router.get("/indexnow-key/{file}", response_class=KeyFileResponse, responses=INDEXNOW_KEY_FILE)
+def indexnow_key_file(file: str) -> Response:
+    """The key file IndexNow asks for — public, like the sitemap.
+
+    A search engine believes a list of changed addresses only after it has
+    read the key at `https://ratslotse.de/<key>.txt`; `next.config.mjs` passes
+    exactly that address through to here. Only the right name gets an answer,
+    so the address does not give the key away to anyone who does not know it.
+    """
+    key = indexnow.key()
+    if not key or not hmac.compare_digest(file.encode(), f"{key}.txt".encode()):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nicht gefunden.")
+    return Response(content=key, media_type="text/plain; charset=utf-8",
+                    headers={"Cache-Control": "public, max-age=3600"})
 
 
 @router.get("/entity/{slug}")
@@ -4634,6 +4799,9 @@ def entity(slug: str, store: CouncilStore = Depends(get_council_store)) -> Entit
     # Verwandte Themen (council.related, vorberechnet). Nach dem kanonischen Slug
     # nachschlagen — bei einem zusammengeführten Alias hängen die Nachbarn am Kanon.
     data["related"] = store.related_entities(data["entity"]["slug"])
+    # Ist das Thema eine Schule der Schulstatistik, kommen ihre Zahlen mit
+    # (kuratierte Zuordnung `schulstatistik.THEMEN`); sonst bleibt das Feld leer.
+    data["school"] = store.school_profile(data["entity"]["slug"])
     return data
 
 
@@ -4828,6 +4996,11 @@ class ExplainRefs(BaseModel):
     # kommt — sonst wäre er unter 40 Punkten nicht eindeutig. Optional und am
     # Ende: Die ausgelieferte App schickt das Feld nicht.
     item_number: str | None = Field(default=None, max_length=20)
+    # Eine Stelle in einer Unterlage (getfile-Kennung, Seite), wenn die Frage
+    # von einem Verweis in der eigenen Notiz kommt („Im Chat fragen“). Nur die
+    # Kennung reist mit, nie der Notiztext: Der geht an kein Modell.
+    document_id: int | None = Field(default=None, ge=1)
+    page: int | None = Field(default=None, ge=1, le=5000)
 
 
 class ExplainBody(BaseModel):
@@ -5079,8 +5252,8 @@ def explain(body: ExplainBody, request: Request, user: dict = Depends(require_ac
     # Knopf erscheint auf einer gesperrten Seite gar nicht, aber der Knopf ist
     # Höflichkeit, nicht die Sperre: Ein Konto ohne `budget` konnte bis hier
     # `route=/haushalt/schulden` schicken und bekam das Seiten-Wissen samt der
-    # Haushaltszahlen aus `geld_kontext` — also genau den Inhalt, für den es
-    # das Recht braucht. Dieselbe Regel wie für die Seite selbst
+    # Haushaltszahlen (bis 12/2026, seither ist der Haushalt öffentlich; heute
+    # trifft die Regel die Werkzeuge, `council_tools`). Dieselbe Regel wie für die Seite selbst
     # (`require_permission`), nur an der Stelle, an der der Text entsteht.
     # **Rechte kommen aus den Rollen, nicht aus einem Feld `permissions`.**
     # Das Konto-Dict trägt `roles`; ein `permissions`-Schlüssel steht nur in
@@ -5757,6 +5930,13 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 if features.an("aus-den-unterlagen"):
                     punkt["dossier_lines"] = store.dossier_lines(int(refs["ksinr"]), str(refs["item_number"]))
                 bildschirm["agenda_item"] = punkt
+        # Eine Stelle in einer Unterlage (Verweis aus der Notiz): Ihr Text geht
+        # als fester Kontext mit — nachgeschlagen an der Kennung, nie vom
+        # Client geliefert.
+        if refs.get("document_id"):
+            stelle = store.document_page(int(refs["document_id"]), refs.get("page"))
+            if stelle:
+                bildschirm["document_ref"] = stelle
     # ZUSÄTZLICH, nicht statt: `ai_question` bleibt die Gesamtzahl, sonst
     # verlören alle bestehenden Auswertungen die Chip-Fragen.
     if body.from_suggestion:
@@ -5829,6 +6009,15 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     election_block = election_answer.prompt_block()
                 except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
                     _log.exception("Wahl-Baustein nicht gebaut")
+            # Spielplatz-Bewertungen der Stadt (Anhang zur Spielleitplanung): am
+            # Wortlaut erkannt, aus der eingecheckten, geprüften Tabelle
+            # (council/spielplaetze.py) — kein Beschluss kennt Größe oder Punkte.
+            spiel_block = ""
+            if not einfach:
+                try:
+                    spiel_block = spielplaetze.prompt_block(q, q_suche)
+                except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
+                    _log.exception("Spielplatz-Baustein nicht gebaut")
             # Personen-Fragetyp (10.08.26): nennt die Frage eine Ratsperson,
             # antworten wir aus DEREN Wortbeiträgen — deterministisch erkannt,
             # schlägt thema/verlauf (nicht aber partei/geld). Auch nicht bei
@@ -6529,6 +6718,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # Da antwortet der Sitzungskalender, und der „mit Vorsicht"-
                 # Hinweis stünde falsch neben der Tagesordnungs-Karte.
                 lage = "solide"
+            if spiel_block:
+                # Die Tabelle der Stadt ist ein direkter Beleg — Beschlüsse
+                # kennen weder Größe noch Punktzahl eines Spielplatzes.
+                lage = "solide"
             if election_block:
                 # Das Wahlergebnis ist ein direkter Beleg wie die
                 # Geschäftsordnung darunter — Beschlüsse kennen es noch nicht.
@@ -6635,7 +6828,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             hat_geld = bool(geld.get("facets")) and any(
                 v for k, v in geld.items() if k != "facets")
             if (not candidates and not anlagen_rows and not hat_geld and not rules_sel
-                    and not election_block and not qa.fundortfrage(q, q_suche)):
+                    and not election_block and not spiel_block
+                    and not qa.fundortfrage(q, q_suche)):
                 leer_text = "Dazu habe ich keine passenden Beschlüsse gefunden."
                 if sitzungen and ort:
                     leer_text = (f"In der gefragten Sitzung habe ich keine Beschlüsse mit "
@@ -6838,6 +7032,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Tagesordnung stand — und, bei der Frage nach dem Fundort, wo
             # Ergebnisse überhaupt stehen (Auswertung 11.10.2026).
             extra_block = qa.FUNDORT_BLOCK if qa.fundortfrage(q, q_suche) else ""
+            extra_block += spiel_block
             if not einfach and not sitzungen:
                 try:
                     extra_block += qa.seither_block(store.agenda_since_decisions(
@@ -7135,7 +7330,6 @@ VERGLEICH_BELEG_KVONR = 17170
 
 @router.get("/budget/comparison")
 def haushalt_vergleich(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetComparison:
     """Was sich zwischen Städten vergleichen lässt — und der Beleg, warum das
@@ -7221,7 +7415,6 @@ def haushalt_vergleich(
 
 @router.get("/budget/debt-comparison")
 def haushalt_schuldenvergleich(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetDebtComparison:
     """Die Schulden der acht kreisfreien Städte Niedersachsens — Kernhaushalt
@@ -7256,7 +7449,6 @@ def haushalt_schuldenvergleich(
 
 @router.get("/budget/federal-comparison")
 def haushalt_bundesvergleich(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetFederalComparison:
     """Oldenburg im Bundesvergleich (``council/bundesvergleich.py``).
@@ -7300,7 +7492,6 @@ def haushalt_bundesvergleich(
 
 @router.get("/budget/assets")
 def haushalt_gebaut(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetFixedAssets:
     """Was die Stadt wirklich investiert hat — Tabellen 1107/1107-1 des
@@ -7396,7 +7587,6 @@ def haushalt_gebaut(
 
 @router.get("/budget/balance-sheet")
 def haushalt_bilanz(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetBalanceSheet:
     """Die Bilanz der Stadt — Abschnitt 2.1 der Jahresabschlüsse.
@@ -7447,7 +7637,6 @@ def haushalt_bilanz(
 
 @router.get("/budget/liquidity")
 def haushalt_liquiditaet(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetLiquidity:
     """Der Liquiditätsstand — wie viel Geld die Stadt am Monatsende auf dem Konto hat.
@@ -7501,7 +7690,6 @@ def haushalt_liquiditaet(
 
 @router.get("/budget/loans")
 def haushalt_kredite(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetLoans:
     """Kredite und Zinsen — die Unterrichtungen des Rates nach der Kreditrichtlinie.
@@ -7584,7 +7772,6 @@ def haushalt_kredite(
 
 @router.get("/budget/debt")
 def haushalt_schulden(
-    _user: dict = Depends(require_budget),
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetDebt:
     """Der Schuldenstand der Stadt seit 1995 — Tabelle 1108 des Statistischen

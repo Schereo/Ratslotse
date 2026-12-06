@@ -37,6 +37,8 @@ from pathlib import Path
 WURZEL = Path(__file__).resolve().parents[1]
 FRAGE = WURZEL / "web" / "backend" / "app" / "routers" / "council.py"
 RECHERCHE = WURZEL / "web" / "backend" / "app" / "deepresearch.py"
+#: Der Suchweg baut seine Rahmen in Funktionen (s. ``rahmen_des_suchwegs``).
+SUCHWEG = WURZEL / "council" / "search_trail.py"
 #: Die Web-Leser des Stroms. Seit 09/2026 zwei: das Ratsgespräch und
 #: Lottis Fenster — beide parsen dieselben Rahmen, und beide können ein
 #: Feld lesen, das niemand schickt.
@@ -66,15 +68,47 @@ def _dict_schluessel(knoten: ast.Dict) -> dict[str, ast.expr]:
     }
 
 
+def rahmen_des_suchwegs() -> dict[str, dict[str, ast.expr]]:
+    """``{Funktion: Rahmen}`` — die Rahmen, die ``council/search_trail.py`` baut.
+
+    Der Suchweg (seit 11/2026) schreibt seine Rahmen nicht als Wörterbuch in
+    den Aufruf, sondern lässt sie bauen: ``_sse(trail.result("search", …))``.
+    Wer nur die Wörterbücher im Aufruf liest, kennt ``detail`` nicht — und
+    meldet es bei der App als „sendet niemand“, obwohl es gesendet wird.
+    """
+    aus: dict[str, dict[str, ast.expr]] = {}
+    for knoten in ast.parse(SUCHWEG.read_text()).body:
+        if not isinstance(knoten, ast.FunctionDef):
+            continue
+        for tiefer in ast.walk(knoten):
+            if isinstance(tiefer, ast.Return) and isinstance(tiefer.value, ast.Dict):
+                felder = _dict_schluessel(tiefer.value)
+                if "type" in felder:
+                    aus[knoten.name] = felder
+    return aus
+
+
 def rahmen_der_frage() -> dict[str, set[str]]:
-    """``{Rahmen-Typ: {Feld, …}}`` aus den ``_sse({…})``-Aufrufen."""
+    """``{Rahmen-Typ: {Feld, …}}`` aus den ``_sse(…)``-Aufrufen.
+
+    Zwei Bauformen: das Wörterbuch direkt im Aufruf (``_sse({…})``) und der
+    gebaute Rahmen des Suchwegs (``_sse(trail.start(…))``).
+    """
     aus: dict[str, set[str]] = {}
+    gebaut = rahmen_des_suchwegs()
     for knoten in ast.walk(ast.parse(FRAGE.read_text())):
         if not (isinstance(knoten, ast.Call) and isinstance(knoten.func, ast.Name)
-                and knoten.func.id == "_sse" and knoten.args
-                and isinstance(knoten.args[0], ast.Dict)):
+                and knoten.func.id == "_sse" and knoten.args):
             continue
-        felder = _dict_schluessel(knoten.args[0])
+        erstes = knoten.args[0]
+        if isinstance(erstes, ast.Dict):
+            felder = _dict_schluessel(erstes)
+        elif (isinstance(erstes, ast.Call) and isinstance(erstes.func, ast.Attribute)
+                and isinstance(erstes.func.value, ast.Name)
+                and erstes.func.value.id == "trail" and erstes.func.attr in gebaut):
+            felder = gebaut[erstes.func.attr]
+        else:
+            continue
         typ = felder.get("type")
         if isinstance(typ, ast.Constant) and isinstance(typ.value, str):
             aus.setdefault(typ.value, set()).update(set(felder) - {"type"})

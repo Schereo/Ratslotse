@@ -3796,6 +3796,62 @@
    }
   ]
  ],
+ "handbook": [
+  {
+   "rules": [
+    {
+     "key": "supervisory_board",
+     "title": "Was ein Aufsichtsrat tut",
+     "text": "Der Aufsichtsrat berät und überwacht die Geschäftsführung — ob ihre Entscheidungen ordnungsgemäß, zweckmäßig und wirtschaftlich sind. Welche Geschäfte seine vorherige Zustimmung brauchen, legt der Gesellschaftsvertrag fest; die grundlegenden Entscheidungen bleiben der Gesellschafterversammlung. Seine Mitglieder sind dem Wohl des Unternehmens verpflichtet und haften persönlich: Empfehlungen aus Rat und Ausschüssen müssen sie selbst prüfen, und sie folgen ihnen nicht, wenn sie dem Unternehmenswohl widersprechen. Er tagt mindestens zweimal im Jahr und nicht öffentlich; die Ratsmitglieder darin müssen den Rat aber über Angelegenheiten von besonderer Bedeutung frühzeitig unterrichten (§ 138 Abs. 4 NKomVG). Ohne Aufsichtsrat übernimmt die Gesellschafterversammlung seine Aufgaben.",
+     "pages": "S. 15, 18–19, 23"
+    }
+   ],
+   "beleg": {
+    "label": "Handbuch Beteiligungen der Stadt Oldenburg",
+    "citation": "Ratsbeschluss 23/0599/1 vom 27.11.2023",
+    "as_of": "Januar 2025",
+    "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/20_Controlling_und_Finanzen/Handbuch_Beteiligungen_DIN_A5_b.pdf"
+   }
+  },
+  {
+   "rules": [
+    {
+     "key": "appointment",
+     "title": "Wer die Stadt in den Gremien vertritt",
+     "text": "Die städtischen Mitglieder von Gesellschafterversammlung und Aufsichtsrat bestellt der Rat. Im Aufsichtsrat endet ihr Mandat mit Ablauf der Ratsperiode, in der Gesellschafterversammlung mit dem Ausscheiden aus dem Rat oder der Abberufung; die Nachfolge ist jeweils unverzüglich zu regeln. Sind mehrere Vertreter in einen Aufsichtsrat zu wählen, ist die Oberbürgermeisterin oder der Oberbürgermeister zu berücksichtigen, außer bei Verzicht; auf deren Vorschlag kann stattdessen eine andere Beschäftigte oder ein anderer Beschäftigter der Stadt benannt werden. In der Regel sollen nicht mehr als fünf Mandate gleichzeitig wahrgenommen werden.",
+     "pages": "S. 16–17, 22"
+    },
+    {
+     "key": "supervisory_board",
+     "title": "Was ein Aufsichtsrat tut",
+     "text": "Der Aufsichtsrat berät und überwacht die Geschäftsführung — ob ihre Entscheidungen ordnungsgemäß, zweckmäßig und wirtschaftlich sind. Welche Geschäfte seine vorherige Zustimmung brauchen, legt der Gesellschaftsvertrag fest; die grundlegenden Entscheidungen bleiben der Gesellschafterversammlung. Seine Mitglieder sind dem Wohl des Unternehmens verpflichtet und haften persönlich: Empfehlungen aus Rat und Ausschüssen müssen sie selbst prüfen, und sie folgen ihnen nicht, wenn sie dem Unternehmenswohl widersprechen. Er tagt mindestens zweimal im Jahr und nicht öffentlich; die Ratsmitglieder darin müssen den Rat aber über Angelegenheiten von besonderer Bedeutung frühzeitig unterrichten (§ 138 Abs. 4 NKomVG). Ohne Aufsichtsrat übernimmt die Gesellschafterversammlung seine Aufgaben.",
+     "pages": "S. 15, 18–19, 23"
+    }
+   ],
+   "beleg": {
+    "label": "Handbuch Beteiligungen der Stadt Oldenburg",
+    "citation": "Ratsbeschluss 23/0599/1 vom 27.11.2023",
+    "as_of": "Januar 2025",
+    "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/20_Controlling_und_Finanzen/Handbuch_Beteiligungen_DIN_A5_b.pdf"
+   }
+  },
+  {
+   "rules": [
+    {
+     "key": "reporting",
+     "title": "Welche Berichte wann fällig sind",
+     "text": "Den Wirtschaftsplan — eine Planung über fünf Jahre für Erfolg, Vermögen, Investitionen und Liquidität samt Risikoeinschätzung — beschließt das Unternehmen spätestens einen Monat vor Ende des Geschäftsjahres. Zum 30. Juni, 30. September und 31. Dezember berichtet die Geschäftsführung mit einem Soll-Ist-Vergleich (bisheriges Ist, Hochrechnung fürs Jahr, Plan, Abweichung), in der Regel spätestens drei Wochen danach an die Gremien und das Beteiligungsmanagement. Den Jahresabschluss stellt sie binnen drei Monaten auf, damit die Gesellschafterversammlung ihn binnen sechs Monaten feststellen kann. Die Zuarbeit für Beteiligungsbericht (§ 151 NKomVG) und Gesamtabschluss soll so rechtzeitig kommen, dass beide binnen sechs Monaten nach Ende des Haushaltsjahres entstehen können; der Beteiligungsbericht steht mindestens fünf Jahre auf oldenburg.de.",
+     "pages": "S. 31–32, 34–35"
+    }
+   ],
+   "beleg": {
+    "label": "Handbuch Beteiligungen der Stadt Oldenburg",
+    "citation": "Ratsbeschluss 23/0599/1 vom 27.11.2023",
+    "as_of": "Januar 2025",
+    "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/20_Controlling_und_Finanzen/Handbuch_Beteiligungen_DIN_A5_b.pdf"
+   }
+  }
+ ],
  "haushalt": [
   [
    {
@@ -4000,6 +4056,186 @@
     "year_before": 2020
    }
   ]
+ ],
+ "holding_forecasts": [
+  {
+   "companies": [
+    {
+     "company": "klinikum",
+     "name": "Klinikum Oldenburg AöR (KOL)",
+     "year": 2026,
+     "stations": [
+      {
+       "as_of": "2026-06-30",
+       "quarter": 2,
+       "plan": -21356491.0,
+       "plan_kind": "original",
+       "plan_text": -21356491.0,
+       "plan_other": null,
+       "plan_other_kind": null,
+       "forecast": -21324618.0,
+       "conflict": 0,
+       "deviation_gap": 0.0,
+       "basis": "result",
+       "statement": "Der Wirtschaftsplan wird eingehalten.",
+       "template_number": "26/0552",
+       "herkunft_id": 2054
+      },
+      {
+       "as_of": "2026-09-30",
+       "quarter": 3,
+       "plan": -21356491.0,
+       "plan_kind": "original",
+       "plan_text": -21356491.0,
+       "plan_other": null,
+       "plan_other_kind": null,
+       "forecast": -21350263.0,
+       "conflict": 0,
+       "deviation_gap": 0.0,
+       "basis": "result",
+       "statement": "Der Wirtschaftsplan wird eingehalten.",
+       "template_number": "26/0818",
+       "herkunft_id": 2055
+      }
+     ],
+     "beleg": {
+      "label": "Quartalsbericht 30.09.2026",
+      "citation": "Bericht zum 3. Quartal 2026, Vorlage 26/0818",
+      "page": null,
+      "as_of": "2026-09-30",
+      "url": "https://ratsinfo.oldenburg.de/bi/getfile.asp?id=316197&type=do"
+     }
+    }
+   ]
+  },
+  {
+   "companies": [
+    {
+     "company": "klinikum",
+     "name": "Klinikum Oldenburg AöR (KOL)",
+     "year": 2025,
+     "stations": [
+      {
+       "as_of": "2025-06-30",
+       "quarter": 2,
+       "plan": -25429193.0,
+       "plan_kind": "original",
+       "plan_text": -25429193.0,
+       "plan_other": null,
+       "plan_other_kind": null,
+       "forecast": -24344275.0,
+       "conflict": 0,
+       "deviation_gap": 0.0,
+       "basis": "result",
+       "statement": "Der Wirtschaftsplan wird eingehalten.",
+       "template_number": "25/0490",
+       "herkunft_id": 2051
+      },
+      {
+       "as_of": "2025-09-30",
+       "quarter": 3,
+       "plan": -25429193.0,
+       "plan_kind": "original",
+       "plan_text": -25429270.0,
+       "plan_other": null,
+       "plan_other_kind": null,
+       "forecast": -24238874.0,
+       "conflict": 1,
+       "deviation_gap": 0.0,
+       "basis": "result",
+       "statement": "Der Wirtschaftsplan wird eingehalten.",
+       "template_number": "25/0802",
+       "herkunft_id": 2052
+      },
+      {
+       "as_of": "2025-12-31",
+       "quarter": 4,
+       "plan": -25429193.0,
+       "plan_kind": "original",
+       "plan_text": -25429270.0,
+       "plan_other": null,
+       "plan_other_kind": null,
+       "forecast": -23865033.0,
+       "conflict": 1,
+       "deviation_gap": 0.0,
+       "basis": "result",
+       "statement": "Der Wirtschaftsplan wird eingehalten.",
+       "template_number": "26/0124",
+       "herkunft_id": 2053
+      }
+     ],
+     "beleg": {
+      "label": "Quartalsbericht 31.12.2025",
+      "citation": "Bericht zum 4. Quartal 2025, Vorlage 26/0124",
+      "page": null,
+      "as_of": "2025-12-31",
+      "url": "https://ratsinfo.oldenburg.de/bi/getfile.asp?id=304363&type=do"
+     }
+    },
+    {
+     "company": "vwg",
+     "name": "Verkehr und Wasser GmbH (VWG)",
+     "year": 2025,
+     "stations": [
+      {
+       "as_of": "2025-06-30",
+       "quarter": 2,
+       "plan": -14659040.0,
+       "plan_kind": "original",
+       "plan_text": -14659040.0,
+       "plan_other": null,
+       "plan_other_kind": null,
+       "forecast": -14659040.0,
+       "conflict": 0,
+       "deviation_gap": 0.0,
+       "basis": "subsidy_need",
+       "statement": "Der Wirtschaftsplan wird eingehalten.",
+       "template_number": "25/0490",
+       "herkunft_id": 2051
+      },
+      {
+       "as_of": "2025-09-30",
+       "quarter": 3,
+       "plan": -14659040.0,
+       "plan_kind": "original",
+       "plan_text": -14659040.0,
+       "plan_other": null,
+       "plan_other_kind": null,
+       "forecast": -14922040.0,
+       "conflict": 0,
+       "deviation_gap": 0.0,
+       "basis": "subsidy_need",
+       "statement": null,
+       "template_number": "25/0802",
+       "herkunft_id": 2052
+      },
+      {
+       "as_of": "2025-12-31",
+       "quarter": 4,
+       "plan": -14972040.0,
+       "plan_kind": "adjusted",
+       "plan_text": -14972040.0,
+       "plan_other": -14659040.0,
+       "plan_other_kind": "original",
+       "forecast": -14959040.0,
+       "conflict": 0,
+       "deviation_gap": 0.0,
+       "basis": "subsidy_need",
+       "statement": "Der Wirtschaftsplan wird eingehalten.",
+       "template_number": "26/0124",
+       "herkunft_id": 2053
+      }
+     ],
+     "beleg": {
+      "label": "Quartalsbericht 31.12.2025",
+      "citation": "Bericht zum 4. Quartal 2025, Vorlage 26/0124",
+      "page": null,
+      "as_of": "2025-12-31",
+      "url": "https://ratsinfo.oldenburg.de/bi/getfile.asp?id=304363&type=do"
+     }
+    }
+   ]
+  }
  ],
  "indicators": [
   {
@@ -6429,6 +6665,775 @@
     "Wiederholte Beanstandung": 1
    },
    "year": 2024
+  }
+ ],
+ "schools": [
+  {
+   "year": 2025,
+   "asked_year": null,
+   "years": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "mode": "schools",
+   "schools": [
+    {
+     "slug": "gs-nadorst",
+     "name": "Grundschule Nadorst",
+     "form": "primary",
+     "form_label": "Grundschule",
+     "year": 2025,
+     "asked_missing": false,
+     "pupils": 246,
+     "classes": 12,
+     "series": [
+      {
+       "year": 2025,
+       "pupils": 246,
+       "classes": 12
+      }
+     ],
+     "ganztag": 222,
+     "locations": [
+      {
+       "address": "Eßkamp 6-8, 26127 Oldenburg",
+       "site": "GS Nadorst"
+      }
+     ],
+     "location_beleg": {
+      "label": "Open Data Oldenburg: Schulstandorte",
+      "citation": "Datensatz „Schulstandorte“ (Stadt Oldenburg, Datenlizenz Deutschland – Namensnennung – Version 2.0): je Standort Name, Anschrift und Koordinate",
+      "page": null,
+      "as_of": null,
+      "url": "https://opendata.oldenburg.de/dataset/schulstandorte"
+     },
+     "beleg": {
+      "label": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0503 (0503-2025-az.pdf)",
+      "citation": "Kapitel 05 „Wissenschaft und Bildung“, Tabelle 0503 „Schülerinnen und Schüler an den Grundschulen im Schuljahr“ (Quelle laut Tabelle: Amt für Schule und Bildung, Schulstatistik)",
+      "page": null,
+      "as_of": "Schuljahr 2025/26",
+      "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik/0503-2025-az.pdf"
+     },
+     "ganztag_beleg": {
+      "label": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0503-1 (0503-1-2025-az.pdf)",
+      "citation": "Kapitel 05 „Wissenschaft und Bildung“, Tabelle 0503-1 „Schülerinnen und Schüler an den Grundschulen im Ganztagsbereich“ (Quelle laut Tabelle: Amt für Schule und Bildung, Schulstatistik)",
+      "page": null,
+      "as_of": "Schuljahr 2025/26",
+      "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik/0503-1-2025-az.pdf"
+     }
+    }
+   ],
+   "forms": [
+    {
+     "form": "primary",
+     "label": "Grundschulen",
+     "series": [
+      {
+       "year": 2016,
+       "pupils": 5518,
+       "classes": 286
+      },
+      {
+       "year": 2017,
+       "pupils": 5553,
+       "classes": 288
+      },
+      {
+       "year": 2018,
+       "pupils": 5496,
+       "classes": 284
+      },
+      {
+       "year": 2019,
+       "pupils": 5396,
+       "classes": 280
+      },
+      {
+       "year": 2020,
+       "pupils": 5467,
+       "classes": 280
+      },
+      {
+       "year": 2021,
+       "pupils": 5522,
+       "classes": 283
+      },
+      {
+       "year": 2022,
+       "pupils": 5677,
+       "classes": 286
+      },
+      {
+       "year": 2023,
+       "pupils": 5990,
+       "classes": 293
+      },
+      {
+       "year": 2024,
+       "pupils": 6054,
+       "classes": 298
+      },
+      {
+       "year": 2025,
+       "pupils": 6059,
+       "classes": 299
+      }
+     ],
+     "beleg": {
+      "label": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0501 (0501-0502-2025-az.pdf)",
+      "citation": "Kapitel 05 „Wissenschaft und Bildung“, Tabelle 0501 „Schülerinnen und Schüler an den allgemeinbildenden Schulen im Schuljahr“ (Quelle laut Tabelle: Amt für Schule und Bildung, Schulstatistik)",
+      "page": null,
+      "as_of": "Schuljahr 2025/26",
+      "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik/0501-0502-2025-az.pdf"
+     }
+    }
+   ]
+  },
+  {
+   "year": 2025,
+   "asked_year": null,
+   "years": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "mode": "schools",
+   "schools": [
+    {
+     "slug": "gym-herbart",
+     "name": "Herbartgymnasium",
+     "form": "academic",
+     "form_label": "Gymnasium",
+     "year": 2025,
+     "asked_missing": false,
+     "pupils": 1080,
+     "classes": 41,
+     "series": [
+      {
+       "year": 2025,
+       "pupils": 1080,
+       "classes": 41
+      }
+     ],
+     "ganztag": null,
+     "locations": [
+      {
+       "address": "Hauptstraße 114, 26131 Oldenburg",
+       "site": "Außenstelle Herbartgymnasium"
+      },
+      {
+       "address": "Herbartstraße 4, 26122 Oldenburg",
+       "site": "Herbartgymnasium"
+      }
+     ],
+     "location_beleg": {
+      "label": "Open Data Oldenburg: Schulstandorte",
+      "citation": "Datensatz „Schulstandorte“ (Stadt Oldenburg, Datenlizenz Deutschland – Namensnennung – Version 2.0): je Standort Name, Anschrift und Koordinate",
+      "page": null,
+      "as_of": null,
+      "url": "https://opendata.oldenburg.de/dataset/schulstandorte"
+     },
+     "beleg": {
+      "label": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0508 (0507-1-0508-2025-az.pdf)",
+      "citation": "Kapitel 05 „Wissenschaft und Bildung“, Tabelle 0508 „Schülerinnen und Schüler an den städtischen Gymnasien“ (Quelle laut Tabelle: Amt für Schule und Bildung, Schulstatistik)",
+      "page": null,
+      "as_of": "Schuljahr 2025/26",
+      "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik/0507-1-0508-2025-az.pdf"
+     },
+     "ganztag_beleg": null
+    }
+   ],
+   "forms": [
+    {
+     "form": "academic",
+     "label": "Gymnasien",
+     "series": [
+      {
+       "year": 2025,
+       "pupils": 5015,
+       "classes": 202
+      }
+     ],
+     "beleg": {
+      "label": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0501 (0501-0502-2025-az.pdf)",
+      "citation": "Kapitel 05 „Wissenschaft und Bildung“, Tabelle 0501 „Schülerinnen und Schüler an den allgemeinbildenden Schulen im Schuljahr“ (Quelle laut Tabelle: Amt für Schule und Bildung, Schulstatistik)",
+      "page": null,
+      "as_of": "Schuljahr 2025/26",
+      "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik/0501-0502-2025-az.pdf"
+     }
+    }
+   ]
+  },
+  {
+   "year": 2020,
+   "asked_year": 2020,
+   "years": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "mode": "schools",
+   "schools": [
+    {
+     "slug": "igs-floetenteich",
+     "name": "IGS Flötenteich",
+     "form": "comprehensive",
+     "form_label": "Integrierte Gesamtschule",
+     "year": 2025,
+     "asked_missing": true,
+     "pupils": 1225,
+     "classes": 47,
+     "series": [
+      {
+       "year": 2025,
+       "pupils": 1225,
+       "classes": 47
+      }
+     ],
+     "ganztag": null,
+     "locations": [
+      {
+       "address": "Hochheider Weg 169, 26125 Oldenburg",
+       "site": "IGS Flötenteich"
+      }
+     ],
+     "location_beleg": {
+      "label": "Open Data Oldenburg: Schulstandorte",
+      "citation": "Datensatz „Schulstandorte“ (Stadt Oldenburg, Datenlizenz Deutschland – Namensnennung – Version 2.0): je Standort Name, Anschrift und Koordinate",
+      "page": null,
+      "as_of": null,
+      "url": "https://opendata.oldenburg.de/dataset/schulstandorte"
+     },
+     "beleg": {
+      "label": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0505 (0504-0505-2025-az.pdf)",
+      "citation": "Kapitel 05 „Wissenschaft und Bildung“, Tabelle 0505 „Schülerinnen und Schüler an den städtischen Integrierten Gesamtschulen“ (Quelle laut Tabelle: Amt für Schule und Bildung, Schulstatistik)",
+      "page": null,
+      "as_of": "Schuljahr 2025/26",
+      "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik/0504-0505-2025-az.pdf"
+     },
+     "ganztag_beleg": null
+    }
+   ],
+   "forms": [
+    {
+     "form": "comprehensive",
+     "label": "Integrierte Gesamtschulen",
+     "series": [
+      {
+       "year": 2025,
+       "pupils": 3110,
+       "classes": 122
+      }
+     ],
+     "beleg": {
+      "label": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0501 (0501-0502-2025-az.pdf)",
+      "citation": "Kapitel 05 „Wissenschaft und Bildung“, Tabelle 0501 „Schülerinnen und Schüler an den allgemeinbildenden Schulen im Schuljahr“ (Quelle laut Tabelle: Amt für Schule und Bildung, Schulstatistik)",
+      "page": null,
+      "as_of": "Schuljahr 2025/26",
+      "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik/0501-0502-2025-az.pdf"
+     }
+    }
+   ]
+  },
+  {
+   "year": 2025,
+   "asked_year": null,
+   "years": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "mode": "forms",
+   "schools": [],
+   "forms": [
+    {
+     "form": "vocational",
+     "label": "Berufsbildende Schulen",
+     "series": [],
+     "beleg": {
+      "label": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0511 (0511-0512-2025-az.pdf)",
+      "citation": "Kapitel 05 „Wissenschaft und Bildung“, Tabelle 0511 „Schülerinnen und Schüler an den Berufsbildenden Schulen - Übersicht“ (Quelle laut Tabelle: Amt für Schule und Bildung, Schulstatistik)",
+      "page": null,
+      "as_of": "Schuljahr 2025/26",
+      "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik/0511-0512-2025-az.pdf"
+     },
+     "schools": [
+      {
+       "name": "Berufsbildende Schulen 3",
+       "pupils": 3059,
+       "classes": 162
+      },
+      {
+       "name": "Bildungszentrum für Technik und Gestaltung",
+       "pupils": 3789,
+       "classes": 204
+      },
+      {
+       "name": "Berufsbildende Schulen Haarentor",
+       "pupils": 2435,
+       "classes": 125
+      },
+      {
+       "name": "Berufsbildende Schulen Wechloy",
+       "pupils": 2923,
+       "classes": 146
+      }
+     ],
+     "schools_year": 2025,
+     "years": [
+      2025
+     ],
+     "asked_missing": false,
+     "pupils_sum": 12206,
+     "classes_sum": 637
+    }
+   ]
+  },
+  {
+   "year": 2025,
+   "asked_year": null,
+   "years": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "mode": "forms",
+   "schools": [],
+   "forms": [
+    {
+     "form": "primary",
+     "label": "Grundschulen",
+     "series": [
+      {
+       "year": 2016,
+       "pupils": 5518,
+       "classes": 286
+      },
+      {
+       "year": 2017,
+       "pupils": 5553,
+       "classes": 288
+      },
+      {
+       "year": 2018,
+       "pupils": 5496,
+       "classes": 284
+      },
+      {
+       "year": 2019,
+       "pupils": 5396,
+       "classes": 280
+      },
+      {
+       "year": 2020,
+       "pupils": 5467,
+       "classes": 280
+      },
+      {
+       "year": 2021,
+       "pupils": 5522,
+       "classes": 283
+      },
+      {
+       "year": 2022,
+       "pupils": 5677,
+       "classes": 286
+      },
+      {
+       "year": 2023,
+       "pupils": 5990,
+       "classes": 293
+      },
+      {
+       "year": 2024,
+       "pupils": 6054,
+       "classes": 298
+      },
+      {
+       "year": 2025,
+       "pupils": 6059,
+       "classes": 299
+      }
+     ],
+     "beleg": {
+      "label": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0501 (0501-0502-2025-az.pdf)",
+      "citation": "Kapitel 05 „Wissenschaft und Bildung“, Tabelle 0501 „Schülerinnen und Schüler an den allgemeinbildenden Schulen im Schuljahr“ (Quelle laut Tabelle: Amt für Schule und Bildung, Schulstatistik)",
+      "page": null,
+      "as_of": "Schuljahr 2025/26",
+      "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik/0501-0502-2025-az.pdf"
+     },
+     "schools": [
+      {
+       "name": "Grundschule Alexandersfeld",
+       "pupils": 153,
+       "classes": 8
+      },
+      {
+       "name": "Grundschule Auf der Wunderburg",
+       "pupils": 155,
+       "classes": 8
+      },
+      {
+       "name": "Grundschule Babenend",
+       "pupils": 189,
+       "classes": 9
+      },
+      {
+       "name": "Grundschule Bloherfelde",
+       "pupils": 366,
+       "classes": 17
+      },
+      {
+       "name": "Grundschule Bümmerstede",
+       "pupils": 255,
+       "classes": 12
+      },
+      {
+       "name": "Grundschule Bürgeresch",
+       "pupils": 199,
+       "classes": 9
+      },
+      {
+       "name": "Grundschule Dietrichsfeld",
+       "pupils": 299,
+       "classes": 14
+      },
+      {
+       "name": "Grundschule Donnerschwee",
+       "pupils": 215,
+       "classes": 11
+      },
+      {
+       "name": "Grundschule Drielake",
+       "pupils": 262,
+       "classes": 13
+      },
+      {
+       "name": "Grundschule Etzhorn",
+       "pupils": 161,
+       "classes": 8
+      },
+      {
+       "name": "Katholische Grundschule Eversten",
+       "pupils": 149,
+       "classes": 8
+      },
+      {
+       "name": "Grundschule Haarentor",
+       "pupils": 130,
+       "classes": 8
+      },
+      {
+       "name": "Katholische Grundschule Harlingerstraße",
+       "pupils": 168,
+       "classes": 8
+      },
+      {
+       "name": "Grundschule Heiligengeisttor",
+       "pupils": 156,
+       "classes": 8
+      },
+      {
+       "name": "Hermann-Ehlers-Schule (Grundschule)",
+       "pupils": 185,
+       "classes": 9
+      },
+      {
+       "name": "Grundschule Hogenkamp",
+       "pupils": 199,
+       "classes": 11
+      },
+      {
+       "name": "Grundschule Klingenbergstraße",
+       "pupils": 237,
+       "classes": 12
+      },
+      {
+       "name": "Grundschule Kreyenbrück",
+       "pupils": 261,
+       "classes": 13
+      },
+      {
+       "name": "Grundschule Krusenbusch",
+       "pupils": 271,
+       "classes": 12
+      },
+      {
+       "name": "Grundschule Nadorst",
+       "pupils": 246,
+       "classes": 12
+      },
+      {
+       "name": "Grundschule Ofenerdiek",
+       "pupils": 445,
+       "classes": 20
+      },
+      {
+       "name": "Grundschule Ohmstede",
+       "pupils": 207,
+       "classes": 11
+      },
+      {
+       "name": "Paul-Maar-Schule (Grundschule)",
+       "pupils": 254,
+       "classes": 13
+      },
+      {
+       "name": "Grundschule Röwekamp",
+       "pupils": 164,
+       "classes": 8
+      },
+      {
+       "name": "Grundschule Staakenweg",
+       "pupils": 360,
+       "classes": 17
+      },
+      {
+       "name": "Katholische Grundschule Unter dem Regenbogen",
+       "pupils": 164,
+       "classes": 8
+      },
+      {
+       "name": "Wallschule (Grundschule)",
+       "pupils": 145,
+       "classes": 8
+      },
+      {
+       "name": "Grundschule Wechloy",
+       "pupils": 64,
+       "classes": 4
+      }
+     ],
+     "schools_year": 2025,
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "asked_missing": false,
+     "pupils_sum": 6059,
+     "classes_sum": 299
+    }
+   ]
+  },
+  {
+   "year": 2025,
+   "asked_year": null,
+   "years": [
+    2025
+   ],
+   "mode": "overview",
+   "schools": [],
+   "forms": [
+    {
+     "form": "primary",
+     "label": "Grundschulen",
+     "series": [
+      {
+       "year": 2016,
+       "pupils": 5518,
+       "classes": 286
+      },
+      {
+       "year": 2017,
+       "pupils": 5553,
+       "classes": 288
+      },
+      {
+       "year": 2018,
+       "pupils": 5496,
+       "classes": 284
+      },
+      {
+       "year": 2019,
+       "pupils": 5396,
+       "classes": 280
+      },
+      {
+       "year": 2020,
+       "pupils": 5467,
+       "classes": 280
+      },
+      {
+       "year": 2021,
+       "pupils": 5522,
+       "classes": 283
+      },
+      {
+       "year": 2022,
+       "pupils": 5677,
+       "classes": 286
+      },
+      {
+       "year": 2023,
+       "pupils": 5990,
+       "classes": 293
+      },
+      {
+       "year": 2024,
+       "pupils": 6054,
+       "classes": 298
+      },
+      {
+       "year": 2025,
+       "pupils": 6059,
+       "classes": 299
+      }
+     ],
+     "beleg": {
+      "label": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0501 (0501-0502-2025-az.pdf)",
+      "citation": "Kapitel 05 „Wissenschaft und Bildung“, Tabelle 0501 „Schülerinnen und Schüler an den allgemeinbildenden Schulen im Schuljahr“ (Quelle laut Tabelle: Amt für Schule und Bildung, Schulstatistik)",
+      "page": null,
+      "as_of": "Schuljahr 2025/26",
+      "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik/0501-0502-2025-az.pdf"
+     }
+    },
+    {
+     "form": "comprehensive",
+     "label": "Integrierte Gesamtschulen",
+     "series": [
+      {
+       "year": 2025,
+       "pupils": 3110,
+       "classes": 122
+      }
+     ],
+     "beleg": {
+      "label": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0501 (0501-0502-2025-az.pdf)",
+      "citation": "Kapitel 05 „Wissenschaft und Bildung“, Tabelle 0501 „Schülerinnen und Schüler an den allgemeinbildenden Schulen im Schuljahr“ (Quelle laut Tabelle: Amt für Schule und Bildung, Schulstatistik)",
+      "page": null,
+      "as_of": "Schuljahr 2025/26",
+      "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik/0501-0502-2025-az.pdf"
+     }
+    },
+    {
+     "form": "lower_secondary",
+     "label": "Oberschulen",
+     "series": [
+      {
+       "year": 2025,
+       "pupils": 1918,
+       "classes": 100
+      }
+     ],
+     "beleg": {
+      "label": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0501 (0501-0502-2025-az.pdf)",
+      "citation": "Kapitel 05 „Wissenschaft und Bildung“, Tabelle 0501 „Schülerinnen und Schüler an den allgemeinbildenden Schulen im Schuljahr“ (Quelle laut Tabelle: Amt für Schule und Bildung, Schulstatistik)",
+      "page": null,
+      "as_of": "Schuljahr 2025/26",
+      "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik/0501-0502-2025-az.pdf"
+     }
+    },
+    {
+     "form": "academic",
+     "label": "Gymnasien",
+     "series": [
+      {
+       "year": 2025,
+       "pupils": 5015,
+       "classes": 202
+      }
+     ],
+     "beleg": {
+      "label": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0501 (0501-0502-2025-az.pdf)",
+      "citation": "Kapitel 05 „Wissenschaft und Bildung“, Tabelle 0501 „Schülerinnen und Schüler an den allgemeinbildenden Schulen im Schuljahr“ (Quelle laut Tabelle: Amt für Schule und Bildung, Schulstatistik)",
+      "page": null,
+      "as_of": "Schuljahr 2025/26",
+      "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik/0501-0502-2025-az.pdf"
+     }
+    },
+    {
+     "form": "special_needs",
+     "label": "Förderschulen",
+     "series": [
+      {
+       "year": 2025,
+       "pupils": 520,
+       "classes": 65
+      }
+     ],
+     "beleg": {
+      "label": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0501 (0501-0502-2025-az.pdf)",
+      "citation": "Kapitel 05 „Wissenschaft und Bildung“, Tabelle 0501 „Schülerinnen und Schüler an den allgemeinbildenden Schulen im Schuljahr“ (Quelle laut Tabelle: Amt für Schule und Bildung, Schulstatistik)",
+      "page": null,
+      "as_of": "Schuljahr 2025/26",
+      "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik/0501-0502-2025-az.pdf"
+     }
+    },
+    {
+     "form": "nonmunicipal",
+     "label": "Nichtstädtische allgemeinbildende Schulen",
+     "series": [
+      {
+       "year": 2025,
+       "pupils": 3197,
+       "classes": 151
+      }
+     ],
+     "beleg": {
+      "label": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0501 (0501-0502-2025-az.pdf)",
+      "citation": "Kapitel 05 „Wissenschaft und Bildung“, Tabelle 0501 „Schülerinnen und Schüler an den allgemeinbildenden Schulen im Schuljahr“ (Quelle laut Tabelle: Amt für Schule und Bildung, Schulstatistik)",
+      "page": null,
+      "as_of": "Schuljahr 2025/26",
+      "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik/0501-0502-2025-az.pdf"
+     }
+    }
+   ],
+   "vocational": {
+    "pupils": 12206,
+    "classes": 637,
+    "schools": 4,
+    "beleg": {
+     "label": "Statistisches Jahrbuch der Stadt Oldenburg, Tabelle 0511 (0511-0512-2025-az.pdf)",
+     "citation": "Kapitel 05 „Wissenschaft und Bildung“, Tabelle 0511 „Schülerinnen und Schüler an den Berufsbildenden Schulen - Übersicht“ (Quelle laut Tabelle: Amt für Schule und Bildung, Schulstatistik)",
+     "page": null,
+     "as_of": "Schuljahr 2025/26",
+     "url": "https://www.oldenburg.de/fileadmin/oldenburg/Benutzer/Dateien/40_Stadtplanungsamt/402_Geo_und_Daten/Statistik/0511-0512-2025-az.pdf"
+    }
+   }
   }
  ],
  "schulden": [

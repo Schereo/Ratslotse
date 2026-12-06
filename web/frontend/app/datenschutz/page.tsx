@@ -7,6 +7,7 @@ import { RIS_BASE, RIS_HOST } from "@/lib/ris";
 import { KopfKontoLink } from "@/components/kopf-konto-link";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/datenschutz" },
   title: "Datenschutzerklärung – Ratslotse",
   description: "Welche Daten Ratslotse verarbeitet, zu welchen Zwecken, an welche Empfänger — und welche Rechte du hast.",
 };
@@ -45,7 +46,7 @@ export default function DatenschutzPage() {
           <Section title="Verantwortlicher">
             <p>
               {ANSCHRIFT.name}, {ANSCHRIFT.street}, {ANSCHRIFT.city} ·{" "}
-              <a href={KONTAKT_MAILTO} className="text-primary hover:underline">{KONTAKT_EMAIL}</a>
+              <a href={KONTAKT_MAILTO} className="textlink">{KONTAKT_EMAIL}</a>
             </p>
           </Section>
 
@@ -66,7 +67,7 @@ export default function DatenschutzPage() {
               <li><strong>Gründliche Recherche:</strong> Eine Recherche läuft im Hintergrund weiter, auch wenn du die App schließt. Deshalb speichern wir Frage und Bericht mit deinem Konto, bis du sie abrufst. Ohne Einwilligung ins Speichern von Gesprächen löschen wir beides sieben Tage nach Fertigstellung; mit Einwilligung steht der Bericht als Gespräch in deinem Konto. „Alle Gespräche löschen" entfernt auch deine Recherchen.</li>
               <li><strong>Rückmeldungen zu KI-Antworten:</strong> Gibst du einer Antwort einen Daumen hoch oder runter, speichern wir die Frage, einen Auszug der Antwort, die Bewertung, den optional angegebenen Grund und — wenn du angemeldet bist — dein Konto. Beim Daumen runter ist das Häkchen „Antwort mit Quellen zur Prüfung mitschicken“ vorausgewählt: Dann speichern wir zusätzlich die vollständige Antwort und die Liste ihrer Quellen, um den Fehler nachvollziehen zu können. Nimmst du das Häkchen heraus, speichern wir sie nicht. Nimmst du den Daumen zurück (Daumen hoch), wird diese Kopie gelöscht. Alles wird mit deinem Konto gelöscht.</li>
               <li><strong>Feedback und Kontaktformular:</strong> Über den Feedback-Dialog (angemeldet) oder das Kontaktformular der Hilfe-Seite (ohne Konto) speichern wir deine Nachricht, ihre Art und deine E-Mail-Adresse und schicken sie mir per E-Mail, damit ich antworten kann. Feedback aus dem Konto wird mit dem Konto gelöscht.</li>
-              <li><strong>Nutzung je Konto:</strong> Für angemeldete Konten zählen wir je Tag, welche Funktionen wie oft genutzt wurden (etwa Frage, Recherche, Suche, Karte), wie viele Minuten das Konto aktiv war, welche Bereiche es aufgerufen hat (etwa Fragen, Beschlüsse, Karte, Haushalt) und ob über Web oder App — ohne Inhalte, ohne einzelne Seiten, ohne Uhrzeit, ohne IP-Adresse. Daraus entstehen die Übersichten in der Verwaltung, etwa wie viele Konten eine Woche aktiv waren und wie Ratslotse genutzt wird. Die Zählung wird mit deinem Konto gelöscht. Seitenaufrufe zählen wir daneben nur als Summe je Seite und Tag, ohne Konto- oder Gerätebezug.</li>
+              <li><strong>Nutzung je Konto:</strong> Für angemeldete Konten zählen wir je Tag, welche Funktionen wie oft genutzt wurden (etwa Frage, Recherche, Suche, Karte), wie viele Minuten das Konto aktiv war, welche Bereiche es aufgerufen hat (etwa Fragen, Beschlüsse, Karte, Haushalt) und ob über Web oder App — ohne Inhalte, ohne einzelne Seiten, ohne Uhrzeit, ohne IP-Adresse. Daraus entstehen die Übersichten in der Verwaltung, etwa wie viele Konten eine Woche aktiv waren und wie Ratslotse genutzt wird. Die Zählung wird mit deinem Konto gelöscht. Seitenaufrufe zählen wir daneben nur als Summe je Seite und Tag, ohne Konto- oder Gerätebezug. Beim ersten Aufruf in einem Browser-Tab zählen wir außerdem, von welcher Art Seite er kam (etwa Suchmaschine, KI-Dienst, E-Mail oder direkt); dafür wertet der Server den Namen der vorherigen Website aus und speichert nur diese Kategorie, nicht die Adresse.</li>
               <li><strong>Eigener Agent (MCP, nur mit dem Recht „MCP-Zugang“):</strong> Schließt du einen eigenen KI-Agenten an Ratslotse an, speichern wir je Werkzeugaufruf mit deinem Konto: Zeitpunkt, Werkzeug, den Namen des Agenten bzw. Schlüssels, Dauer, ob der Aufruf gelang, die Zahl der Treffer, welche Angaben gesetzt waren (ohne ihre Werte) und den Suchtext, gekürzt und ohne Kontaktdaten. Damit sehen wir, wie Agenten den Zugang nutzen und wo die Suche nichts findet. Den Suchtext löschen wir nach 90 Tagen, die übrigen Angaben nach einem Jahr, alles zusammen mit deinem Konto. Bei einer Verbindung per Anmeldung (OAuth) speichern wir außerdem Name und Rücksprungadresse des Agenten und nur Prüfsummen seiner Zugangsschlüssel.</li>
               <li><strong>Mailprotokoll:</strong> Welche Service- und Benachrichtigungs-Mails an dein Konto gingen (Anlass, Betreff, Zeitpunkt, Zustellkennung) — damit sich Fragen wie „warum kam keine Mail?" beantworten lassen. Es wird mit deinem Konto gelöscht.</li>
               <li><strong>Tippspiel zur Wahl:</strong> Spielst du mit, speichern wir den Namen, den du dafür wählst, optional eine Parteizugehörigkeit und deine Tipps. <strong>Name, Partei und Platzierung sind in der Rangliste öffentlich sichtbar</strong> — wähle also keinen Namen, der dich ungewollt erkennbar macht. Ohne Konto erkennt dich das Spiel an einem Cookie (siehe unten), in Konto-Runden an deinem Konto.</li>
@@ -76,6 +77,11 @@ export default function DatenschutzPage() {
                   steht der Absatz erst mit der Freigabe (dann fällt diese Bedingung weg). */}
               {process.env.NEXT_PUBLIC_RATSLOTSE_ENV === "dev" && (
                 <li><strong>Notizen (optional):</strong> Notizen zu Tagesordnungspunkten und Beschlüssen werden auf deinem Gerät verschlüsselt, bevor sie an uns gehen. Den Schlüssel schließt ein Passkey auf (über die WebAuthn-Erweiterung „PRF“; der Passkey selbst bleibt in deinem Schlüsselbund) oder eine eigene Notiz-Passphrase. Wir speichern nur den verschlüsselten Text, den verpackten Schlüssel und je Passkey dessen Kennung und eine Gerätebezeichnung wie „iPhone“ — die Notizen können wir nicht lesen. Sichtbar ist, zu welchem Punkt es eine Notiz gibt, wann sie geändert wurde und wie lang sie ungefähr ist. Wählst du „Auf diesem Gerät offen lassen“, liegt der Schlüssel in deinem Browser (IndexedDB), nicht exportierbar. Notizen, Schlüssel und Passkey-Einträge werden mit deinem Konto gelöscht.</li>
+              )}
+              {/* Hinter dem Schalter `notizen-teilen`: Entwurf, nur auf dev sichtbar —
+                  die Freigabe für Prod braucht Tims Abnahme (kern/features.py). */}
+              {process.env.NEXT_PUBLIC_RATSLOTSE_ENV === "dev" && (
+                <li><strong>Gemeinsame Notizen (optional):</strong> Eine gemeinsame Notiz schreiben mehrere Konten zusammen. Ihr Inhalt wird wie deine eigenen Notizen auf den Geräten der Mitglieder verschlüsselt; jede gemeinsame Notiz hat einen eigenen Schlüssel, den nur die Mitglieder haben, und wir speichern nur verschlüsselte Stände und Änderungen. Eingeladen wird per Link oder per E-Mail-Adresse eines Kontos. Beim Link wird der Teil, der den Schlüssel öffnet, von deinem Browser nicht an uns gesendet. Bei einer Einladung per Adresse speichern wir, wer wen eingeladen hat, aber nur, wenn es zu der Adresse ein Konto gibt, und nur bis zur Antwort, höchstens 14 Tage. Das eingeladene Konto bekommt dann eine E-Mail, auch wenn es seine übrigen Benachrichtigungen ausgeschaltet hat; abbestellen lässt sie sich in den Einstellungen. Für Einladungen per Adresse hat jedes Konto ein Schlüsselpaar; den öffentlichen Teil speichern wir offen, der private ist mit deinem Notizschlüssel verschlüsselt. Wir sehen, wer Mitglied welcher gemeinsamen Notiz zu welchem Punkt ist, deinen Anzeigenamen sehen die anderen Mitglieder, und wir sehen, wann und wie viel geschrieben wird. Während du in einer gemeinsamen Notiz bist, steht eine Live-Verbindung zu unserem Server; dein Name und die Position deines Cursors gehen verschlüsselt an die anderen Mitglieder. Verlässt du die Notiz oder löschst dein Konto, endet deine Mitgliedschaft; was du geschrieben hast, bleibt den anderen ohne deinen Namen erhalten. Wer eine Notiz leitet, kann sie für alle löschen.</li>
               )}
               <li><strong>Server-Logs:</strong> beim Aufruf technische Daten wie IP-Adresse, Zeitpunkt und User-Agent — zur Sicherheit und Fehleranalyse.</li>
             </ul>
@@ -163,7 +169,7 @@ export default function DatenschutzPage() {
               <li>
                 <strong>Woher:</strong> ausschließlich aus den veröffentlichten Einladungen, Vorlagen, Niederschriften
                 und Beschlüssen unter{" "}
-                <a href={RIS_BASE} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                <a href={RIS_BASE} target="_blank" rel="noopener noreferrer" className="textlink">
                   {RIS_HOST}
                 </a>
                 . Es werden keine weiteren Quellen zusammengeführt, keine Profile aus sozialen Netzwerken ergänzt und
@@ -188,7 +194,7 @@ export default function DatenschutzPage() {
               <li>
                 <strong>Widerspruch und Korrektur:</strong> Wer in diesen Daten vorkommt, kann der Verarbeitung nach
                 Art. 21 DSGVO widersprechen sowie Auskunft, Berichtigung oder Löschung verlangen — formlos an{" "}
-                <a href={KONTAKT_MAILTO} className="text-primary hover:underline">{KONTAKT_EMAIL}</a>.
+                <a href={KONTAKT_MAILTO} className="textlink">{KONTAKT_EMAIL}</a>.
                 Fehlerhafte Zuordnungen (etwa Namensverwechslungen) korrigiere ich auch ohne förmlichen Antrag; ein
                 Hinweis genügt. Bei einem Widerspruch prüfe ich im Einzelfall, ob das öffentliche Interesse an der
                 Nachvollziehbarkeit einer konkreten Entscheidung überwiegt, und teile das Ergebnis mit.
@@ -207,7 +213,7 @@ export default function DatenschutzPage() {
         </div>
 
         <footer className="mt-12 border-t border-border pt-6 text-sm text-muted-foreground">
-          <Link href="/impressum" className="text-primary hover:underline">Impressum</Link>
+          <Link href="/impressum" className="textlink">Impressum</Link>
           {" · "}
           <Link href="/" className="hover:text-foreground">Startseite</Link>
         </footer>

@@ -1005,6 +1005,7 @@ def test_haushalt_datenstand_nennt_alle_schichten(client):
                               "budget_bylaw", "budget_bylaw_published", "grants_received",
                               "wirtschaftsplan",
                               "enterprise_accounts", "company_accounts",
+                              "holding_quarterly",
                               "schulden", "loans", "liquidity",
                               "lsn_steuerkraft", "lsn_realsteuern",
                               "lsn_gewerbesteuer", "bundesvergleich", "regionalstatistik"}
@@ -1399,6 +1400,58 @@ def test_haushalt_beteiligungen_liefert_texte_kennzahlen_und_herkunft(client):
     assert not any(e["name"].startswith("Stammkapital") for e in b["owners"])
     h_eigner = b["provenance"][str(eigner[0]["herkunft_id"])]
     assert h_eigner["probe"] == "shareholding_share_check"
+
+
+def test_haushalt_beteiligungen_fuehrt_plan_und_hochrechnung_getrennt(client):
+    """Die Quartalsberichte stehen als drei getrennte Stationen in der Antwort:
+    Plan (mit seiner Art), jede Hochrechnung für sich, das Ist nur aus einem
+    Abschluss — und ohne Abschluss fehlt es, statt aus dem Bericht zu kommen."""
+    from pathlib import Path
+
+    from council import holding_quarterly as hq
+
+    _register(client)
+    text = (Path(__file__).resolve().parent / "fixtures"
+            / "quartalsbericht_26_0124.txt").read_text(encoding="utf-8")
+    bericht = hq.lies_bericht(
+        text, "Bericht zum 4. Quartal 2025 der städtischen Beteiligungsunternehmen "
+              "und Eigenbetriebe - Bericht", "26/0124", 9)
+    cs = CouncilStore(COUNCIL_DB)
+    try:
+        cs.save_holding_forecasts(bericht, hq.herkunft_fuer(
+            bericht, document_id=9, label="Quartalsbericht 31.12.2025",
+            url="https://example.org/q"))
+        cs._conn.execute(
+            "INSERT INTO council_company_accounts (company, year, indicator, value, unit, "
+            "report_year, probes, fetched_at) VALUES ('bbgo', 2025, 'jahresergebnis', "
+            "-10447445.02, 'eur', 2025, 'x', '2026-10-01')")
+        cs._conn.commit()
+    finally:
+        cs.close()
+
+    b = client.get("/api/council/budget/shareholdings").json()
+    je = {f["company"]: f for f in b["forecasts"]}
+    assert {"klinikum", "bbgo", "vwg", "awb"} <= set(je)
+    kol = je["klinikum"]
+    assert kol["year"] == 2025 and kol["basis"] == "result"
+    s = kol["stations"][0]
+    assert (s["plan"], s["forecast"], s["plan_kind"]) == (-25_429_193, -23_865_033, "original")
+    assert "-25.429.270 €" in s["conflict_note"]
+    assert s["statement"] == "Der Wirtschaftsplan wird eingehalten."
+    # Das Ist kommt nur aus einem Abschluss — für das Klinikum gibt es keinen.
+    assert kol["actual"] is None
+    bbgo = je["bbgo"]
+    assert bbgo["stations"][0]["plan_kind"] == "adjusted"
+    assert bbgo["actual"]["value"] == -10447445.02
+    assert bbgo["actual"]["source"] == "annual_accounts"
+    # Die Hochrechnung bleibt, was sie war — vom Ist unberührt.
+    assert bbgo["stations"][0]["forecast"] == -5_159_723
+    # Die VWG meldet den Zuschussbedarf; ein Abschluss-Ergebnis wäre eine andere Größe.
+    assert je["vwg"]["basis"] == "subsidy_need" and je["vwg"]["actual"] is None
+    assert je["vwg"]["actual_note"]
+    # Jede Station trägt ihre Herkunft samt Probe.
+    h = b["provenance"][str(s["herkunft_id"])]
+    assert h["probes"] and "Bericht zum 4. Quartal 2025" in h["citation"]
 
 
 def test_beteiligungen_namensvetter_bekommt_keinen_slug():
@@ -5556,6 +5609,59 @@ def test_entity_ohne_verwandte_liefert_leere_liste(client):
     store.close()
     r = client.get("/api/council/entity/solo")
     assert r.status_code == 200 and r.json()["related"] == []
+    # Kein Schulthema: das Feld ist da, aber leer.
+    assert r.json()["school"] is None
+
+
+# ---- Themen-Seite einer Schule: Schüler*innen und Klassen ----
+def _schulthemen(slugs):
+    store = CouncilStore(COUNCIL_DB)
+    store._conn.executemany(
+        "INSERT INTO council_entities(id, slug, name, kind, n) VALUES (?,?,?,?,?)",
+        [(i + 1, s, n, k, 3) for i, (s, n, k) in enumerate(slugs)])
+    store._conn.commit()
+    store.close()
+
+
+def test_entity_einer_schule_traegt_ihr_schulprofil(client, tmp_path, monkeypatch):
+    from tests import test_schulstatistik as ts
+    assert ts._lauf(tmp_path, monkeypatch, "--db", COUNCIL_DB) == 0
+    _schulthemen([("grundschule-wechloy", "Grundschule Wechloy", "organisation"),
+                  ("grundschule-ohmstede", "Grundschule Ohmstede", "organisation"),
+                  ("igs-floetenteich", "IGS Flötenteich", "organisation"),
+                  ("integrierte-gesamtschule-kreyenbrueck",
+                   "Integrierte Gesamtschule Kreyenbrück", "organisation"),
+                  ("musikschule", "Musikschule Oldenburg", "organisation")])
+    s = client.get("/api/council/entity/grundschule-wechloy").json()["school"]
+    assert (s["name"], s["school_year"], s["pupils"], s["classes"]) == (
+        "Grundschule Wechloy", "2025/26", 64, 4)
+    assert s["ganztag"] is None                       # Wechloy ist keine Ganztagsschule
+    assert s["ganztag_source"] is None
+    # Die Schule hat bisher ein Schuljahr; die Reihe aller Grundschulen gehört
+    # nicht unter ihren Namen.
+    assert len(s["series"]) == 1 and "form_series" not in s
+    assert s["addresses"] == ["Küpkersweg 16, 26129 Oldenburg"]
+    assert s["source"]["url"].endswith("/Statistik/0503-2025-az.pdf")
+    assert "Tabelle 0503" in s["source"]["label"]
+    # Eine Ganztagsschule: die Ganztagszahl belegt ihre eigene Tabelle (0503-1).
+    oh = client.get("/api/council/entity/grundschule-ohmstede").json()["school"]
+    assert oh["ganztag"] is not None
+    assert "0503-1" in oh["ganztag_source"]["label"]
+    assert oh["ganztag_source"]["url"] != oh["source"]["url"]
+    igs = client.get("/api/council/entity/igs-floetenteich").json()["school"]
+    assert igs["pupils"] == 1225 and igs["series"][-1]["pupils"] == 1225
+    # Ein zweites Thema für dieselbe Schule (anderer Name im Bestand).
+    assert client.get("/api/council/entity/integrierte-gesamtschule-kreyenbrueck"
+                      ).json()["school"]["slug"] == "igs-kreyenbrueck"
+    # Eine Musikschule ist keine Schule der Statistik.
+    assert client.get("/api/council/entity/musikschule").json()["school"] is None
+
+
+def test_themen_zuordnung_zeigt_nur_auf_schulen_der_liste():
+    from council import schulstatistik as ss
+    assert set(ss.THEMEN.values()) <= {s.slug for s in ss.SCHULEN}
+    # Kein Thema zeigt auf die Förderklassen (keine Schule, kein Thema).
+    assert "foe-sprache-buergeresch" not in ss.THEMEN.values()
 
 
 
@@ -6605,6 +6711,7 @@ def test_recherche_plus_waehlt_das_groessere_modell(client, monkeypatch):
     _deep_mocks(monkeypatch)
     monkeypatch.setattr(qa_mod, "DEEP_MODEL", "openai/gpt-6-luna")
     monkeypatch.setattr(qa_mod, "DEEP_PLUS_MODEL", "openai/gpt-6-sol")
+    monkeypatch.setenv("FEATURE_FLAGS", "")
     modelle: list[str | None] = []
 
     def _bericht(question, cands, **k):
@@ -6645,6 +6752,65 @@ def test_recherche_plus_waehlt_das_groessere_modell(client, monkeypatch):
     assert tuple(zeile) == ("openai/gpt-6-sol", 1)
     # Das Kontingent gilt für beide Modelle gleich: zwei von fünf verbraucht.
     assert client.get("/api/council/deep-research/current").json()["remaining"] == 3
+
+
+def test_recherche_plus_schreibt_den_bericht_aus_bausteinen(client, monkeypatch):
+    """Schalter `recherche-bausteine` (03.12.2026): Recherche Plus bekommt den
+    Bericht aus Bausteinen in einem Aufruf, mit dem Plus-Modell. Die gewählte
+    Form steht als Schritt in der Karte, der Text geht in den gewohnten
+    Token-Rahmen raus. Ohne Recht bleibt der Bericht in einem Zug; liefern
+    die Bausteine nichts, schreibt ihn der alte Weg."""
+    from council import qa as qa_mod
+    from council import report_plan
+
+    _deep_mocks(monkeypatch)
+    monkeypatch.setenv("FEATURE_FLAGS", "recherche-bausteine")
+    monkeypatch.setattr(qa_mod, "DEEP_PLUS_MODEL", "openai/gpt-6.2-sol")
+    aufrufe: list[dict] = []
+    alt: list[str | None] = []
+    ergebnis: dict = {"res": report_plan.Result(
+        plan={"form": "Stand mit Vorgeschichte", "warum": "w", "bausteine": []},
+        blocks=[], markdown="Der Neubau ist beschlossen [5].\n\n## Verlauf\n- **2026** — Bau [5]")}
+
+    def _write(question, cands, **k):
+        aufrufe.append(k)
+        return ergebnis["res"]
+
+    def _bericht(question, cands, **k):
+        alt.append(k.get("model"))
+        return iter(["Alter Bericht [5]."])
+
+    monkeypatch.setattr(report_plan, "write", _write)
+    monkeypatch.setattr(qa_mod, "deep_bericht_stream", _bericht)
+    frage = {"question": "Wie ist der Stand beim Stadionneubau?"}
+    _register(client, "plus@example.org")
+    store = Store(RATSLOTSE_DB)
+    try:
+        store.set_web_user_roles(store.get_web_user_by_email("plus@example.org")["id"], ["research_plus"])
+    finally:
+        store.close()
+    client.post("/api/auth/login", json={"email": "plus@example.org", "password": "password123"})
+
+    job = client.post("/api/council/deep-research", json=frage).json()["job_id"]
+    events = _deep_events(client, job)
+    assert aufrufe[0]["model"] == "openai/gpt-6.2-sol" and aufrufe[0]["oneshot"] is True
+    schritte = [e for e in events if e["type"] == "step"]
+    assert {"text": "Form des Berichts wählen"}.items() <= schritte[-2].items()
+    assert schritte[-1].get("detail") == "Stand mit Vorgeschichte"
+    text = "".join(e["text"] for e in events if e["type"] == "token")
+    assert text.startswith("Der Neubau ist beschlossen [5].") and "## Verlauf" in text
+    assert alt == []
+    assert next(e for e in events if e["type"] == "done")["cited"] == [5]
+    # Die Bausteine als Daten — live und im gespeicherten Bericht.
+    assert next(e for e in events if e["type"] == "blocks")["form"] == "Stand mit Vorgeschichte"
+    assert client.get(f"/api/council/deep-research/{job}").json()["sources"]["bausteine"] == []
+
+    # Ohne Bausteine: der alte Bericht, mit demselben Modell.
+    ergebnis["res"] = None
+    job = client.post("/api/council/deep-research", json=frage).json()["job_id"]
+    events = _deep_events(client, job)
+    assert alt == ["openai/gpt-6.2-sol"]
+    assert "".join(e["text"] for e in events if e["type"] == "token") == "Alter Bericht [5]."
 
 
 def test_recherche_plus_ohne_eigenes_modell_ist_kein_plus(client, monkeypatch):
@@ -7725,31 +7891,17 @@ def test_council_parties_liefert_kanonische_filterwerte(client):
 
 
 # ---- Rollen und Rechte ----
-def test_haushalt_ist_offen_fuer_jedes_konto_und_zu_ohne_anmeldung(client):
+def test_haushalt_ist_offen_auch_ohne_anmeldung(client):
     """Der Beweis am laufenden Server statt an der Signatur.
 
-    Seit 08.11.2026 (Tims Entscheidung) trägt die Standardrolle das Recht
-    `budget`: Jedes angemeldete Konto sieht den Haushalt, ohne Anmeldung
-    bleibt er zu. Bis dahin bekam ein reguläres Konto hier 403.
+    Seit 12/2026 (Tims Entscheidung 04.12.2026) ist der Haushalt öffentlich
+    wie Beschlüsse und Sitzungen. Bis 08.11.2026 bekam ein reguläres Konto
+    hier 403, bis 12/2026 ein Besuch ohne Anmeldung 401 — und der App-Link
+    auf /haushalt landete im Browser vor einer Anmeldung.
     """
-    assert client.get("/api/council/budget/data-status").status_code == 401
+    assert client.get("/api/council/budget/data-status").status_code == 200
+    assert client.get("/api/council/budget/plan/klimaschutz").status_code in (200, 404)
     _register(client, "buerger@example.org")
-    assert client.get("/api/council/budget/data-status").status_code == 200
-
-    store = Store(RATSLOTSE_DB)
-    try:
-        uid = store.get_web_user_by_email("buerger@example.org")["id"]
-        store.set_web_user_roles(uid, ["council_member"])
-    finally:
-        store.close()
-    assert client.get("/api/council/budget/data-status").status_code == 200
-
-    # Der Admin kommt über sein eigenes Recht hinein, ohne Ratsmandat.
-    store = Store(RATSLOTSE_DB)
-    try:
-        store.set_web_user_roles(uid, ["admin"])
-    finally:
-        store.close()
     assert client.get("/api/council/budget/data-status").status_code == 200
 
 
@@ -7759,7 +7911,7 @@ def test_konto_schickt_seine_rechte_mit(client):
     Rolle bräuchte ein App-Update im Store."""
     _register(client, "wer@example.org")
     me = client.get("/api/auth/me").json()
-    assert me["roles"] == [] and me["permissions"] == ["budget"]   # Standardrolle, s. kern/roles.py
+    assert me["roles"] == [] and me["permissions"] == []   # Standardrolle, s. kern/roles.py
     # `role` bleibt gefüllt: Die ausgelieferte App liest es als Pflichtfeld.
     assert me["role"] == "user"
 
@@ -7771,7 +7923,7 @@ def test_konto_schickt_seine_rechte_mit(client):
         store.close()
     me = client.get("/api/auth/me").json()
     assert me["roles"] == ["council_member"]
-    assert me["permissions"] == ["budget", "council_tools", "mandate"]
+    assert me["permissions"] == ["council_tools", "mandate"]
     assert me["role"] == "council_member"
 
 
@@ -7795,11 +7947,7 @@ def test_admin_verwaltet_rollen_und_sperrt_sich_nicht_selbst_aus(client):
     assert {r["key"] for r in katalog} == set(_roles.ROLES)
     assert [r["key"] for r in katalog] == list(_roles.ROLE_ORDER)
     nach_key = {r["key"]: r for r in katalog}
-    assert nach_key["council_member"]["permissions"] == ["budget", "council_tools", "mandate"]
-    # Fachpublikum: derselbe Haushalt, aber kein Mandat. Der Unterschied muss
-    # bis in den Katalog durchkommen, denn daraus baut das Panel seine Kästchen.
-    assert nach_key["expert"]["permissions"] == ["budget"]
-    assert nach_key["expert"]["assignable"] is True
+    assert nach_key["council_member"]["permissions"] == ["council_tools", "mandate"]
     assert nach_key["user"]["assignable"] is False
 
     r = client.put(f"/api/admin/users/{ziel_id}/roles", json={"roles": ["council_member"]})
@@ -8228,6 +8376,26 @@ def test_zahl_der_woche_liest_die_gewaehlte_karte(client):
     cs = CouncilStore(COUNCIL_DB)
     cs.save_week_number(heute.isoformat(), ["d21062"], "d21062", karte, "m", 0.007)
     cs.close()
+    assert client.get("/api/council/zahl-der-woche").json() == karte
+    cs = CouncilStore(COUNCIL_DB)
+    with cs._conn:
+        cs._conn.execute("DELETE FROM council_week_numbers")
+    cs.close()
+
+
+def test_zahl_der_woche_aus_dem_haushalt_nur_mit_schalter(client, monkeypatch):
+    _register(client)
+    heute = date.today()
+    karte = {"kind": "budget_draft", "value": 170.1, "unit": "Mio. €",
+             "sentence": "So viel mehr will die Stadt 2027 ausgeben, als sie einnimmt.", "budget_year": 2027,
+             "ksinr": 98, "item_number": "Ö 7", "session_date": heute.isoformat(),
+             "committee": "Ausschuss für Finanzen und Beteiligungen", "window_days": 7}
+    cs = CouncilStore(COUNCIL_DB)
+    cs.save_week_number(heute.isoformat(), ["h1s0"], "h1s0", karte, "m", 0.007)
+    cs.close()
+    monkeypatch.setenv("FEATURE_FLAGS", "")
+    assert client.get("/api/council/zahl-der-woche").json()["kind"] != "budget_draft"
+    monkeypatch.setenv("FEATURE_FLAGS", "haushaltsentwurf-befunde")
     assert client.get("/api/council/zahl-der-woche").json() == karte
     cs = CouncilStore(COUNCIL_DB)
     with cs._conn:

@@ -184,6 +184,19 @@ public struct ExplainDone: Codable, Sendable, Equatable {
     public var leadsToCouncilQuestion: Bool { next == "ratsfrage" }
 }
 
+/// The two curated starter questions for an empty Lotti chat
+/// (`GET /api/council/assistant/starters?route=`). No model call on the
+/// server — the questions live in `kern/knowledge.py`, so web and app show
+/// the same ones. A page without starters (or without the permission for
+/// it) answers with an empty list, never with an error.
+public struct AssistantStarters: Decodable, Sendable, Equatable {
+    public let starters: [String]
+
+    public init(starters: [String]) {
+        self.starters = starters
+    }
+}
+
 // MARK: - Der Bildschirm als Web-Route
 
 /// Was die App gerade zeigt, in der Sprache des Backends.
@@ -211,7 +224,9 @@ public struct ExplainScreen: Sendable, Equatable {
         switch route {
         // Dieselbe Sperre wie im Web (`kern/knowledge.OHNE_ERKLAERUNG`):
         // Dort stehen eigene Kontodaten, die nicht in einen Prompt gehören.
-        case .tab(.account), .admin, .web:
+        // Eine Einladung trägt im Anker das Geheimnis zur Notiz — nie in
+        // einen Prompt.
+        case .tab(.account), .admin, .web, .noteInvite, .notes:
             return nil
         default:
             break
@@ -323,13 +338,39 @@ public enum LottiPlacement {
         stackDepth == 0 && !keyboardVisible ? tabBarHeight : 0
     }
 
+    /// Steht der schwebende Knopf auf diesem Screen?
+    ///
+    /// Überall, wo Lotti etwas erklären kann — außer in „Frag den Rat“ (Tims
+    /// Befund 04.12.2026): Dort schwebte er zwischen Eingabefeld und
+    /// Tab-Leiste über dem Gespräch, auf der einen Seite, die selbst schon
+    /// das Fragen ist. Eine Seite, die aus dem Gespräch geschoben wird (ein
+    /// Beschluss), hat ihre eigene Route und behält ihn. Wer Lotti dort
+    /// trotzdem will, bekommt sie über einen Link (`LottiRequest`) — der
+    /// Bildschirm bleibt erklärbar, nur der Knopf und sein Anklopfen fehlen.
+    public static func showsButton(on screen: ExplainScreen?) -> Bool {
+        guard let screen else { return false }
+        return screen.route != "/fragen"
+    }
+
     /// Der Rand, den eine geschobene Seite für den Knopf frei hält — nur wo er
     /// auch steht: Lotti eingeschaltet, Tastatur zu und eine Seite, zu der es
     /// etwas zu erklären gibt (`ExplainScreen.from`; Admin und fremde
     /// Adressen nicht).
     public static func pageInset(for route: AppRoute, enabled: Bool,
                                  keyboardVisible: Bool) -> Double {
-        enabled && !keyboardVisible && ExplainScreen.from(route) != nil ? pageInset : 0
+        enabled && !keyboardVisible && showsButton(on: ExplainScreen.from(route)) ? pageInset : 0
+    }
+
+    /// Derselbe Rand für die Seite eines Tabs (über der Tab-Leiste).
+    ///
+    /// **Wo kein Knopf steht, bleibt auch kein Platz für ihn.** Nach dem
+    /// Ausblenden in „Frag den Rat“ blieb der Rand zuerst stehen: 58 pt
+    /// zwischen Eingabefeld und Tab-Leiste, durch die das Gespräch schien
+    /// (Tims Befund 04.12.2026). Knopf und Rand fragen deshalb dieselbe
+    /// Regel — `showsButton`.
+    public static func tabInset(for screen: ExplainScreen?, enabled: Bool,
+                                keyboardVisible: Bool) -> Double {
+        enabled && !keyboardVisible && showsButton(on: screen) ? pageInset : 0
     }
 }
 

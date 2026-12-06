@@ -120,3 +120,48 @@ ist und ob ein Kandidat die Folge ist, entscheidet `plan_judge.py`.
 Unabhängig vom Register rendert `scripts/render_plaene.py` sonntags neue
 Anlagen der Bauleitplanung (Planzeichnung, Lageplan) zu Bildern unter
 `data/plaene/`. Sie erscheinen an den Beschlüssen zu Bebauungsplänen.
+
+## Spielplatz-Bewertungen
+
+Zur Spielleitplanung 2026 hat die Stadt jeden öffentlichen Spielplatz nach fünf
+Merkmalen bewertet: Größe, Geräte, Erlebniseigenschaften, Altersgruppe und
+Inklusion (zusammen höchstens 18 Punkte). Aus der Punktzahl folgt der Typ:
+15–18 Stadtteil-, 12–14 Stadtviertel-, 9–11 Quartiers-, 2–8
+Nachbarschaftsspielplatz. Spielpunkte, Ballspielflächen und Outdoorfitness
+bekommen keine Punktzahl.
+
+Die Tabelle (Anhang 14.1, Anlage 306889 zu Vorlage 26/0255, 166 Zeilen) liest
+`scripts/spielplaetze.py` ohne Modell aus dem Text der Anlage nach
+`council/spielplaetze.json`. **Quelle ist der Entwurf des Anhangs**: Die
+Anlagenliste der Vorlage kennt keine andere Fassung, der Rat hat die
+Spielleitplanung am 01.06.2026 beschlossen. Jede Zeile besteht vier Proben,
+sonst wird sie nicht übernommen, sondern gemeldet:
+
+1. Die fünf Kriterien-Punkte ergeben die Punktzahl. Bei Schulhöfen stehen zwei
+   Zahlen: „Punktzahl Schulen“ ist die Summe der Kriterien, „Punktzahl gesamt“
+   der Wert daraus mit Abschlag (gemessen: 0,8 × Summe, gerundet; die Planung
+   erklärt den Faktor nicht). Der Typ folgt aus „Punktzahl gesamt“.
+2. Der Typ folgt aus der Punktzahl (Gesamttext der Planung, Kapitel 6.5).
+3. Jede Kriterien-Punktzahl folgt aus der Rohzahl daneben (Größe, Geräte,
+   Erlebniseigenschaften).
+4. Der Unterbezirk gibt es, und je Unterbezirk stimmen Zahl und Fläche der
+   Spielplätze mit der Flächenanalyse (Anhang 14.4) überein — 145 Plätze,
+   559.105 m² in 55 Unterbezirken.
+
+Die Stadt nennt für jeden Platz nur die Nummer des statistischen Unterbezirks;
+die Open Data der Stadt (ODbL) tragen dazu Umrisse, aber keine Namen. Deshalb
+rechnet das Skript je Unterbezirk den Flächenanteil in jedem Ortsbereich von
+Ratslotse. „Spielplätze in Kreyenbrück“ heißt damit: Plätze in Unterbezirken,
+von deren Fläche mindestens 30 % dort liegen — ein gemessener Anteil, keine
+Angabe der Stadt.
+
+Die Daten liegen bewusst nicht unter `council/plan_lists/`: Dieser Mechanismus
+gibt jede Datei als Tabelle auf der Plan-Seite aus und kennt nur Zellen, keine
+benannten Felder, Proben oder Ortsanteile. Wie die Stadterneuerungsgebiete
+(`council/stadterneuerung.py`) steht die Datei für sich;
+`scripts/pruefe_plaene.py` und `tests/test_spielplaetze.py` halten sie.
+
+Abgerufen wird sie von der KI-Frage (am Wortlaut erkannt, mit der Quelle im
+Baustein), von Lottis Werkzeug `spielplaetze` und vom MCP-Werkzeug
+`playgrounds`. Die Punktzahl ist die der Stadt; eine Rangliste, Noten oder
+Ampelfarben gibt es dazu nicht.

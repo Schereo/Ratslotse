@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { vorschauMetadata } from "@/lib/share-metadata";
+import { sitzungHref } from "@/lib/routes";
 import View from "./view";
 
 type Props = { searchParams: Promise<{ ksinr?: string; q?: string; tab?: string }> };
@@ -9,8 +10,10 @@ type Props = { searchParams: Promise<{ ksinr?: string; q?: string; tab?: string 
  *  und Datum, sonst bleibt es beim sprechenden Seitentitel. */
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { ksinr, tab, q: rawQuery } = await searchParams;
-  if (ksinr) {
-    return vorschauMetadata("sitzung", ksinr, `/council?tab=sessions&ksinr=${ksinr}`);
+  if (ksinr && /^\d+$/.test(ksinr)) {
+    // Kanonisch ist die offene Seite der Sitzung — die Liste hier verlangt
+    // ein Konto und ist für Suchmaschinen gesperrt (lib/robots.ts).
+    return vorschauMetadata("sitzung", ksinr, sitzungHref(Number(ksinr)));
   }
   // Seit dem Split heißt die Seite „Suche" — außer der Link zeigt auf einen
   // der Geschwister-Tabs, die weiter hier wohnen.

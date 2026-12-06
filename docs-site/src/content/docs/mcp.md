@@ -175,8 +175,9 @@ mit dem nächsten Batch erneut.
 | `list_sessions` | Sitzungen eines Gremiums, vergangen und geplant |
 | `get_agenda` | Die Tagesordnung einer Sitzung samt Ergebnissen, Vorlagennummer und den Anlagen, die nur am Punkt hängen |
 | `count_decisions` | Beschlüsse eines Jahres nach Ergebnis, Themenfeld, Gremium |
+| `playgrounds` | Spielplatz-Bewertungen der Stadt (Anhang zur Spielleitplanung 2026, Entwurf): Größe, Geräte, Erlebniseigenschaften, Altersgruppe, Inklusion, Punktzahl, Typ — nach Name, Ortsbereich, Typ oder Inklusionspunkten |
 
-Mit dem Recht `budget` kommen sieben Haushaltswerkzeuge dazu — dieselben
+Dazu kommen sieben Haushaltswerkzeuge — dieselben
 Abfragen wie Lottis Haushaltswerkzeuge (`council/lotti_werkzeuge.py`,
 `*_daten`), hier mit einem Beleg je Wert (`source` verweist in `sources`):
 
@@ -210,12 +211,11 @@ angehängte Anlagen.
 ## Grenzen
 
 - **Nur lesend.** Nichts Kontogebundenes (Themen, Lesezeichen, Gespräche).
-  **Den Haushalt nur mit dem Recht `budget`** (seit 21.10.2026, Ratsmitglieder
-  und Fachpublikum): Die sieben Haushaltswerkzeuge tragen `recht="budget"`, und
-  ein Konto ohne das Recht sieht sie weder in `tools/list` noch in der
-  Anleitung; ein Aufruf antwortet wie für ein unbekanntes Werkzeug.
-  `tests/test_mcp.py` prüft am Quelltext, dass kein Werkzeug eine
-  kontogebundene Tabelle anfasst und keines ohne Recht eine Haushaltstabelle.
+  Den Haushalt gibt es seit 21.10.2026 — bis 12/2026 nur mit dem Recht
+  `budget`, seither für jeden Schlüssel, weil der Haushalt öffentlich ist.
+  Ein Werkzeug mit eigenem Recht (`Tool.recht`) sähe ein Konto ohne das Recht
+  weder in `tools/list` noch in der Anleitung. `tests/test_mcp.py` prüft am
+  Quelltext, dass kein Werkzeug eine kontogebundene Tabelle anfasst.
 - **Kein Sprachmodell auf unserer Seite.** Das Denken macht der Agent mit
   seinem eigenen Modell; bei uns laufen SQLite und die Volltextsuche. Die
   KI-Frage und die ausführliche Recherche fehlen deshalb mit Absicht, sonst

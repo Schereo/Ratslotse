@@ -22,6 +22,7 @@ type AdminSackgasse = ApiAntwort<"/admin/stats/dead-ends">[number];
 type AdminDaumenRunter = ApiAntwort<"/admin/stats/thumbs-down">[number];
 export type AdminEreignisse = ApiAntwort<"/admin/stats/events">;
 export type AdminSeitenaufrufe = ApiAntwort<"/admin/stats/page-views">;
+type AdminHerkunft = ApiAntwort<"/admin/stats/traffic">;
 export type AdminAnmeldungen = ApiAntwort<"/admin/stats/signups">;
 type JobLauf = {
   started_at: string; finished_at: string | null; status: string;
@@ -311,6 +312,94 @@ function SeitenaufrufeSection() {
           „Beschluss-Seite" heißt also „irgendein Beschluss", nie welcher.
         </p>
       </Card>
+    </div>
+  );
+}
+
+/** Eine Zeile „Name · Balken · Zahl" wie bei den meistgesehenen Seiten. */
+function AnteilZeile({ titel, unter, n, spitze, summe }: {
+  titel: string; unter?: string; n: number; spitze: number; summe: number;
+}) {
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 @3xl:grid-cols-[minmax(0,1fr)_7rem_6.5rem]">
+      <div className="min-w-0">
+        <p className="truncate text-sm text-foreground">{titel}</p>
+        {unter && <p className="truncate font-mono text-xs text-muted-foreground">{unter}</p>}
+      </div>
+      <div className="hidden h-2.5 overflow-hidden rounded-full bg-muted @3xl:block" aria-hidden>
+        <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(2, Math.round((n / Math.max(1, spitze)) * 100))}%` }} />
+      </div>
+      <span className="whitespace-nowrap text-right text-sm tabular-nums">
+        <span className="font-semibold text-foreground">{n.toLocaleString("de-DE")}</span>
+        <span className="font-mono text-xs text-muted-foreground"> · {Math.round((n / Math.max(1, summe)) * 100)} %</span>
+      </span>
+    </div>
+  );
+}
+
+/** Woher Besuche kommen und welche Crawler lesen — beides nur als Kategorie
+ *  (`kern/traffic.py`). Die Frage dahinter: Finden Suchmaschinen und
+ *  KI-Dienste Ratslotse, und schicken sie Leute vorbei? */
+function HerkunftSection() {
+  const { data, isPending, isError, refetch, isFetching } = useQuery({
+    queryKey: ["admin", "traffic"],
+    queryFn: () => api.get<AdminHerkunft>("/admin/stats/traffic?days=30"),
+  });
+
+  if (isPending) return <div className="pt-2"><ChartSkeleton /></div>;
+  if (isError || !data) {
+    return (
+      <div className="pt-2">
+        <ErrorState title="Herkunft und Crawler konnten nicht geladen werden" onRetry={() => void refetch()} busy={isFetching} />
+      </div>
+    );
+  }
+
+  const spitzeQuelle = data.sources[0]?.n ?? 1;
+  const spitzeBot = data.bots[0]?.n ?? 1;
+
+  return (
+    <div className="@container space-y-3 pt-2">
+      <AbschnittKopf titel="Herkunft und Crawler" rechts={`${data.days} Tage · nur Kategorien`} />
+      <div className="grid grid-cols-1 items-start gap-3 @3xl:grid-cols-2">
+        <Card className="p-4">
+          <div className="flex items-baseline justify-between">
+            <StatKicker>Woher Besuche kommen</StatKicker>
+            <span className="font-mono text-xs text-muted-foreground">{data.visits.toLocaleString("de-DE")} Besuche</span>
+          </div>
+          {data.sources.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">Noch nichts gezählt.</p>
+          ) : (
+            <div className="mt-3.5 flex flex-col gap-2">
+              {data.sources.map((q) => (
+                <AnteilZeile key={q.source} titel={q.label} n={q.n} spitze={spitzeQuelle} summe={data.visits} />
+              ))}
+            </div>
+          )}
+        </Card>
+        <Card className="p-4">
+          <div className="flex items-baseline justify-between">
+            <StatKicker>Crawler und KI-Agenten</StatKicker>
+            <span className="font-mono text-xs text-muted-foreground">{data.bot_requests.toLocaleString("de-DE")} Abrufe</span>
+          </div>
+          {data.bots.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">Noch nichts gezählt.</p>
+          ) : (
+            <>
+              {data.bot_series.length > 1 && (
+                <AdminVerlauf values={data.bot_series.map((d) => d.n)} days={data.bot_series.map((d) => d.day)}
+                  label="Abrufe" extras={[{ label: "davon KI", values: data.bot_series.map((d) => d.ai) }]} />
+              )}
+              <div className="mt-3.5 flex flex-col gap-2">
+                {data.bots.map((b) => (
+                  <AnteilZeile key={b.bot} titel={b.label} n={b.n} spitze={spitzeBot} summe={data.bot_requests}
+                    unter={[b.group_label, ...b.pages.slice(0, 3).map((s) => `${s.label} ${s.n.toLocaleString("de-DE")}`)].join(" · ")} />
+                ))}
+              </div>
+            </>
+          )}
+        </Card>
+      </div>
     </div>
   );
 }
@@ -649,7 +738,7 @@ function DaumenRunterZeile({ d }: { d: AdminDaumenRunter }) {
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           <p className="text-[14px] font-semibold leading-snug text-foreground">{d.question}</p>
           {d.reason_kind && (
-            <span className="rounded-full bg-signal/10 px-2 py-0.5 text-[11px] font-medium text-signal">
+            <span className="rounded-full bg-signal/10 px-2 py-0.5 text-[11px] font-medium text-signal-ink">
               {DAUMEN_GRUND[d.reason_kind] ?? d.reason_kind}
             </span>
           )}
@@ -703,7 +792,7 @@ function DaumenRunterZeile({ d }: { d: AdminDaumenRunter }) {
 
 export function StatsTab({ view }: { view: string }) {
   if (view === "konten") return <div className="space-y-8"><KohortenSection /><AnmeldungenSection /></div>;
-  if (view === "reichweite") return <SeitenaufrufeSection />;
+  if (view === "reichweite") return <div className="space-y-8"><SeitenaufrufeSection /><HerkunftSection /></div>;
   if (view === "antworten") return <div className="space-y-6"><QualityMetrics /><EreignisSection qualityOnly /><DaumenRunterSection /><SackgassenSection /></div>;
   return <ActivityTab />;
 }

@@ -1,0 +1,63 @@
+{
+ "schema": 1,
+ "benchmark": "deep-gold",
+ "label": "modelle-scan",
+ "started_at": "2026-12-03T21:07:31",
+ "environment": "local",
+ "code": {
+  "commit": "79ad10b3b",
+  "branch": "feat/recherche-modellvergleich",
+  "dirty": true
+ },
+ "models": {
+  "deep_decomposition": "openai/gpt-5.6-luna",
+  "deep_report": "openai/gpt-6-luna"
+ },
+ "judge": "anthropic/claude-opus-5.5",
+ "variant": null,
+ "flags": null,
+ "dataset": {
+  "path": "eval/cases_deep_gold.json",
+  "sha256": "7bc6a01b72ee",
+  "cases": 27,
+  "sample": 2
+ },
+ "data": null,
+ "metrics": {
+  "coverage": 0.685,
+  "passed": 1,
+  "violations": 1,
+  "context_recall": 0.8947,
+  "evidence_in_prompt": 17,
+  "evidence_total": 19,
+  "median_s": 59.3,
+  "coverage_einzug": 0.635,
+  "coverage_einzug_anthropic_claude-haiku-5.5_none": 0.63,
+  "coverage_einzug_anthropic_claude-sonnet-5.5_none": 0.72,
+  "coverage_einzug_mistralai_mistral-large-2512": 0.67,
+  "coverage_einzug_mistralai_mistral-medium-3-5": 0.48,
+  "coverage_einzug_openai_gpt-6.1-sol_low": 0.83,
+  "coverage_einzug_openai_gpt-6.1-terra_none": 0.77,
+  "coverage_einzug_openai_gpt-6.2-sol_low": 0.83,
+  "important": 0.83,
+  "important_einzug": 0.83,
+  "important_einzug_anthropic_claude-haiku-5.5_none": 0.75,
+  "important_einzug_anthropic_claude-sonnet-5.5_none": 0.83,
+  "important_einzug_mistralai_mistral-large-2512": 0.83,
+  "important_einzug_mistralai_mistral-medium-3-5": 0.625,
+  "important_einzug_openai_gpt-6.1-sol_low": 1.0,
+  "important_einzug_openai_gpt-6.1-terra_none": 0.915,
+  "important_einzug_openai_gpt-6.2-sol_low": 1.0,
+  "cases": 2
+ },
+ "cost_usd": 1.53,
+ "duration_s": 499,
+ "latency_ms": null,
+ "purpose": "Modellvergleich EU+ZDR: Bericht aus Bausteinen in einem Aufruf je Modell, 2 Fragen.",
+ "conclusion": "Modellvergleich an 2 Fragen, Bausteine in einem Aufruf: 6.2 Sol und 6.1 Sol (wenig Denken) 83 % / Wichtiges 100 %, 20–25 s, ~9 ct; Terra ohne Denken 77 % / 92 %, 18 s, 4,5 ct; Mistral Large 2512 67 % / 83 %, 30 s, 1,9 ct; Luna 64 % / 83 %; Haiku 5.5 63 % / 75 %; Mistral Medium 3.5 48 %. Sonnet 5.5 lehnt „ohne Denken“ ab — gewertet wurde dafür versehentlich der heutige Bericht; Nachmessung in modelle-scan-sonnet.",
+ "comparable": false,
+ "note": "Teillauf: stadion-stand,grundsteuer-hebesatz-aktuell · Sonnet-Variante ungültig (Anbieter lehnte ab, gewertet wurde der heutige Bericht)",
+ "raw": "eval/results/deep_gold/modelle-scan.json",
+ "raw_extra": null,
+ "source": "scripts/eval_deep_gold.py"
+}

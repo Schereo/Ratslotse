@@ -6,7 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Home, Tags, Search, Settings, LogOut, UserCircle, ChevronRight,
   CalendarDays, BarChart3, Trophy, Sparkles, Command,
-  MoreHorizontal, MessageCircle, Bookmark, Euro, Bell, MapPinned, LifeBuoy, Wrench,
+  MoreHorizontal, MessageCircle, Bookmark, Euro, Bell, MapPinned, LifeBuoy, Wrench, NotebookPen,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
@@ -14,7 +14,7 @@ import { vertrag } from "@/lib/vertrag";
 import { useAuth } from "@/lib/auth";
 import { useFeature } from "@/lib/features";
 import { LANDING_HREF } from "@/components/landing-redirect";
-import { darfAdmin, darfHaushalt, darfWerkzeuge } from "@/lib/rechte";
+import { darfAdmin, darfWerkzeuge } from "@/lib/rechte";
 import { Brand, BrandMark } from "@/components/brand";
 import { Eiszapfen } from "@/components/weihnachten";
 import { MarkerKugeln, RubrikGirlande } from "@/components/festtagsschmuck";
@@ -151,10 +151,9 @@ const MAIN_ITEMS: (Item & { tab?: string })[] = [
 // Design-Serie „Haushalt" (H-01): eigener Bereich in der Sidebar; mobil hängt
 // er im „Mehr"-Sheet — die Tab-Bar bleibt fünfteilig (H-05).
 //
-// Steht seit dem Rollen-Umbau NEBEN der Liste statt darin: Wer ihn sehen darf,
-// hängt am Konto (Recht `budget`), und eine Modul-Konstante kennt kein Konto.
-// Ein Anker auf eine Seite, die für diese Person ein 404 ist, wäre schlechter
-// als kein Anker — genau diese Falle steht in web/frontend/CLAUDE.md.
+// Steht NEBEN der Liste statt darin, weil er als Untermenü mit Etappen
+// gerendert wird. Seit 12/2026 für alle sichtbar, auch ohne Konto (bis dahin
+// Recht `budget`).
 const HAUSHALT: Item = { href: "/haushalt", label: "Haushalt", icon: Euro };
 // Werkzeuge für die Ratsarbeit (Recht `council_tools`, Tims Wunsch
 // 22.11.2026): wie der Haushalt neben der Liste, weil es am Konto hängt.
@@ -173,6 +172,9 @@ const PERSONAL: Item = { href: "/topics", label: "Meine Themen", icon: Tags, tou
 // war neben „Meine Themen" nicht zu unterscheiden (beides sind Abos).
 const ABOS: Item = { href: "/abos", label: "Ausschuss-Abos", icon: Bell };
 const BOOKMARKS: Item = { href: "/bookmarks", label: "Merkliste", icon: Bookmark };
+// Seit 12/2026: alle Notizen an einem Ort (Schalter `notizen`) — vorher
+// standen sie nur an ihrem Punkt oder Beschluss.
+const NOTIZEN: Item = { href: "/notizen", label: "Meine Notizen", icon: NotebookPen };
 const QUIZ: Item = { href: "/quiz", label: "Quiz", icon: Trophy };
 
 // Mobile Tab-Bar (Design 9a③): fünf gleichwertige Ziele, kein FAB mehr —
@@ -196,7 +198,7 @@ const MEHR_AKTIV = (pathname: string, tab: string | null) =>
   // (Beschluss, Person, Thema), die ihr Inneres sind.
   (pathname === "/council" && tab !== "sessions")
   || (pathname.startsWith("/council/") && !pathname.startsWith("/council/sitzung"))
-  || ["/wahlen", "/wahlabend", "/karte", "/viertel", "/abos", "/bookmarks", "/quiz", "/account", "/admin", "/werkzeuge"].some((p) => pathname === p || pathname.startsWith(p + "/"));
+  || ["/wahlen", "/wahlabend", "/karte", "/viertel", "/abos", "/bookmarks", "/notizen", "/quiz", "/account", "/admin", "/werkzeuge"].some((p) => pathname === p || pathname.startsWith(p + "/"));
 
 // RL-U09: In der App-Hülle sitzt der Lotti-Himmel-Schalter (LottiThemeSwitch)
 // nur in der Desktop-Sidebar — mobil läuft die Wahl über Konto →
@@ -371,9 +373,8 @@ function NavSection({ item, active, sub, activeKey, onNavigate }: {
 /** Die Etappen des Haushalts — nachgeladen, sobald jemand den Bereich betritt.
  *
  *  Sie stehen in `wegweiser.tsx`, und der hängt an Schlangenpfad, Lesestand
- *  und siebzehn Symbolen. Die Navigation steht auf JEDER Seite; den Haushalt
- *  sehen nur Konten mit dem Recht `budget`, und auch die brauchen die Etappen
- *  erst dort. Auf den Haushaltsseiten ist der Wegweiser ohnehin geladen.
+ *  und siebzehn Symbolen. Die Navigation steht auf JEDER Seite; die Etappen
+ *  braucht man erst im Haushalt. Auf den Haushaltsseiten ist der Wegweiser ohnehin geladen.
  *
  *  Der Merkstand liegt außerhalb von React: Next baut die Leiste bei einer
  *  Navigation neu auf (s. `gleit-marker.tsx`), und ohne ihn kämen die Zeilen
@@ -420,6 +421,7 @@ function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
   const unread = useUnreadTopicHits();
   const openFeedback = useUnreadFeedback(darfAdmin(user));
   const viertel = useFeature("mein-viertel");
+  const notizen = useFeature("notizen");
   const viertelZiel = useViertelZiel(viertel && !!user);
 
   // Die Untermenüs: was sie zeigen und welche Zeile der Standort ist.
@@ -432,7 +434,7 @@ function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
   // Ein Ziel hinter einem abgeschalteten Schalter hat keine Zeile — dann
   // trägt der Hauptpunkt die Fläche.
   const analysisKey = analysisItems.some((z) => z.key === analysisSection) ? analysisSection : null;
-  const budgetOpen = darfHaushalt(user) && isActive("/haushalt");
+  const budgetOpen = isActive("/haushalt");
   const stages = useBudgetStages(budgetOpen);
   const stageKey = stages?.find((e) => e.steps.includes(pathname))?.key ?? null;
   const toolKey = TOOL_ITEMS.find((w) => isActive(w.href))?.key ?? null;
@@ -459,7 +461,7 @@ function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
     <div ref={gruppeRef} className="gleit-gruppe relative flex-1">
       {/* Dezember: zwei Kugeln fahren mit der Markierung (festtagsschmuck.tsx). */}
       <GleitMarker markerRef={markerRef} radius="var(--radius)"><MarkerKugeln /></GleitMarker>
-      <nav className="space-y-1 px-3">
+      <nav aria-label="Bereiche" className="space-y-1 px-3">
         {MAIN_ITEMS.map((l) => {
           const active = l.tab ? onCouncil && activeTab === l.tab : isActive(l.href);
           return l.tab === "analysis"
@@ -476,21 +478,19 @@ function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
             „Heute" und „Fragen".
 
             Die Überschrift hängt am Recht `council_tools`, NICHT am Haushalt:
-            Den sieht seit 08.11.2026 jedes Konto (`kern/roles.py`). Für alle
+            Den sieht seit 12/2026 jede*r, auch ohne Konto. Für alle
             ohne Mandat bliebe „Ratsarbeit" eine Überschrift über einer
             einzigen Zeile, die mit ihrer Arbeit im Rat nichts zu tun hat —
             dort steht der Haushalt wie bisher am Ende der Hauptliste, an
             derselben Stelle, nur ohne Überschrift. */}
         {darfWerkzeuge(user) && <SectionHeader>Ratsarbeit</SectionHeader>}
-        {darfHaushalt(user) && (
-          <NavSection
-            item={HAUSHALT}
-            active={isActive("/haushalt")}
-            sub={stages ?? []}
-            activeKey={stageKey}
-            onNavigate={onNavigate}
-          />
-        )}
+        <NavSection
+          item={HAUSHALT}
+          active={isActive("/haushalt")}
+          sub={stages ?? []}
+          activeKey={stageKey}
+          onNavigate={onNavigate}
+        />
         {darfWerkzeuge(user) && (
           <NavSection item={WERKZEUGE} active={isActive("/werkzeuge")} sub={TOOL_ITEMS} activeKey={toolKey} onNavigate={onNavigate} />
         )}
@@ -499,6 +499,7 @@ function NavLinksInner({ activeTab, tab, sub, onNavigate }: {
         <NavItem item={PERSONAL} active={isActive("/topics")} badge={unread} onNavigate={onNavigate} />
         <NavItem item={ABOS} active={isActive("/abos")} onNavigate={onNavigate} />
         <NavItem item={BOOKMARKS} active={isActive("/bookmarks")} onNavigate={onNavigate} />
+        {notizen && user && <NavItem item={NOTIZEN} active={isActive("/notizen")} onNavigate={onNavigate} />}
         <NavItem item={QUIZ} active={isActive("/quiz")} onNavigate={onNavigate} />
         {darfAdmin(user) && (
           <NavItem
@@ -635,7 +636,7 @@ function RechtsLinks({ zentriert = false }: { zentriert?: boolean }) {
 
 export function DesktopSidebar() {
   return (
-    <aside className="hidden w-60 shrink-0 flex-col border-r border-border bg-card desk:flex desk:sticky desk:top-0 desk:h-screen desk:self-start desk:overflow-y-auto">
+    <aside aria-label="Hauptmenü" className="hidden w-60 shrink-0 flex-col border-r border-border bg-card desk:flex desk:sticky desk:top-0 desk:h-screen desk:self-start desk:overflow-y-auto">
       {/* Design 28a/R5: Hier standen zwei „Suchen" mit derselben Lupe 40 px
           übereinander — die Ghost-Zeile (Befehlspalette) und der Navigations-
           punkt „Suchen & Fragen". Wer die Lupe nahm, landete oft im falschen
@@ -869,6 +870,7 @@ function MehrSheet({ abgang, onClose, onFertig }: { abgang: boolean; onClose: ()
   const pathname = pfad(usePathname());
   const openFeedbackUnread = useUnreadFeedback(darfAdmin(user));
   const viertel = useFeature("mein-viertel");
+  const notizen = useFeature("notizen");
   const viertelZiel = useViertelZiel(viertel && !!user);
   // Hintergrund einfrieren, solange das Sheet offen ist.
   useEffect(() => {
@@ -968,7 +970,7 @@ function MehrSheet({ abgang, onClose, onFertig }: { abgang: boolean; onClose: ()
               nur für Konten mit Mandat; sonst bleibt der Haushalt eine Zeile
               von „Entdecken". */}
           {darfWerkzeuge(user) && <MehrKicker>Ratsarbeit</MehrKicker>}
-          {darfHaushalt(user) && <MehrZeile href="/haushalt" icon={Euro} label="Haushalt" onClose={onClose} />}
+          <MehrZeile href="/haushalt" icon={Euro} label="Haushalt" onClose={onClose} />
           {darfWerkzeuge(user) && <MehrZeile href="/werkzeuge" icon={Wrench} label="Werkzeuge" onClose={onClose} />}
           <MehrKicker>Für dich</MehrKicker>
           {/* Direkt hinter „Themen" in der Tab-Leiste gedacht: Die Abos sind
@@ -976,6 +978,7 @@ function MehrSheet({ abgang, onClose, onFertig }: { abgang: boolean; onClose: ()
               28.08.2026 keinen eigenen Weg mehr auf dem Telefon. */}
           <MehrZeile href="/abos" icon={Bell} label="Ausschuss-Abos" onClose={onClose} />
           <MehrZeile href="/bookmarks" icon={Bookmark} label="Merkliste" onClose={onClose} />
+          {notizen && user && <MehrZeile href="/notizen" icon={NotebookPen} label="Meine Notizen" onClose={onClose} />}
           <MehrZeile href="/quiz" icon={Trophy} label="Quiz" onClose={onClose} />
           {darfAdmin(user) && (
             <MehrZeile href={adminHref(openFeedbackUnread, pathname)} icon={Settings} label="Admin" badge={openFeedbackUnread} badgeLabel={feedbackLabel(openFeedbackUnread)} primaerFarbe={false} onClose={onClose} />

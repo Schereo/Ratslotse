@@ -64,46 +64,11 @@ PROBEN: tuple[str, ...] = (
     # Die Wahlen aus kommunalwahl/wahlen/ — liest Dateien statt einer Tabelle
     # und fiele damit sonst durch jedes Raster, das nur Migrationen sucht.
     "/api/wahlen",
-)
-
-#: Endpunkte MIT Konto. Bewusst nur die, deren Antwort für alle gleich
-#: aussieht: Ratsinhalte, Auswertungen, Haushalt. Nichts Persönliches (Themen,
-#: Lesezeichen, Gespräche, Abzeichen) — die Probe soll die Daten einer echten
-#: Person nicht anfassen. Und nichts, was schreibt oder Geld kostet: eine
-#: Quizrunde legt eine an, die Themen-Vorschläge fragen ein Sprachmodell.
-MIT_KONTO: tuple[str, ...] = (
-    # Ratsinhalte und Auswertungen
-    "/api/council/decisions",
-    "/api/council/sessions",
-    "/api/council/committees",
-    "/api/council/fields",
-    "/api/council/parties",
-    "/api/council/districts",
-    "/api/council/places",
-    "/api/council/entities",
-    "/api/council/entities-map",
-    # „Mein Viertel": seit dem Umzug auf die Stadtkarte mit Konto (Schritt 5)
-    "/api/districts/projects",
-    "/api/council/members",
-    "/api/council/finance",
-    "/api/council/goals",
-    "/api/council/trends",
-    "/api/council/analysis",
-    "/api/council/field-recaps",
-    "/api/council/week-preview",
-    "/api/council/diese-woche",
-    "/api/council/daily-find",
-    "/api/council/zahl-der-woche",
-    "/api/council/session-break",
-    "/api/quiz/areas",
     # Haushalt: 21 Schichten, jede über eigene Tabellen. Genau die Fläche, die
     # eine Migration trifft — und die einzige, die sie nach dem Deploy anfasst.
-    # Die zwanzig Haushalts-Routen verlangen seit 09/2026 das Recht `budget`
-    # (Ratsmitglied oder Admin, siehe kern/roles.py). Hat das Probe-Konto es
-    # nicht, sind 403er hier KEIN Ausfall — dann prüft die Probe stattdessen,
-    # dass die Sperre wirklich greift. Die Begründung steht bei
-    # `rechte_pruefen`; gemessen auf dev, wo WEB_ADMIN_EMAIL auf ein Konto
-    # ohne Adminrolle zeigt und der Deploy dadurch rot wurde.
+    # Seit 12/2026 ohne Konto (bis dahin Recht `budget`, die Probe lief mit
+    # Token und musste 403 von einem Ausfall unterscheiden). Jetzt läuft sie
+    # auch auf einer Umgebung ohne .env.
     "/api/council/budget",
     "/api/council/budget/amendment-lists",
     "/api/council/budget/assets",
@@ -132,6 +97,39 @@ MIT_KONTO: tuple[str, ...] = (
     "/api/council/budget/staff-plan",
 )
 
+#: Endpunkte MIT Konto. Bewusst nur die, deren Antwort für alle gleich
+#: aussieht: Ratsinhalte und Auswertungen (der Haushalt steht seit 12/2026
+#: oben, er geht ohne Konto). Nichts Persönliches (Themen,
+#: Lesezeichen, Gespräche, Abzeichen) — die Probe soll die Daten einer echten
+#: Person nicht anfassen. Und nichts, was schreibt oder Geld kostet: eine
+#: Quizrunde legt eine an, die Themen-Vorschläge fragen ein Sprachmodell.
+MIT_KONTO: tuple[str, ...] = (
+    # Ratsinhalte und Auswertungen
+    "/api/council/decisions",
+    "/api/council/sessions",
+    "/api/council/committees",
+    "/api/council/fields",
+    "/api/council/parties",
+    "/api/council/districts",
+    "/api/council/places",
+    "/api/council/entities",
+    "/api/council/entities-map",
+    # „Mein Viertel": seit dem Umzug auf die Stadtkarte mit Konto (Schritt 5)
+    "/api/districts/projects",
+    "/api/council/members",
+    "/api/council/finance",
+    "/api/council/goals",
+    "/api/council/trends",
+    "/api/council/analysis",
+    "/api/council/field-recaps",
+    "/api/council/week-preview",
+    "/api/council/diese-woche",
+    "/api/council/daily-find",
+    "/api/council/zahl-der-woche",
+    "/api/council/session-break",
+    "/api/quiz/areas",
+)
+
 #: Der KERN: Was kaputt sein muss, damit ein Ausliefern schlimmer ist als
 #: gar nicht ausliefern.
 #:
@@ -157,14 +155,6 @@ KERN: frozenset[str] = frozenset({
     "/api/council/sessions",
     "/api/council/committees",
 })
-
-
-#: Präfix der Routen, die das Recht `budget` verlangen.
-#:
-#: Als PRÄFIX und nicht als Liste: Eine neue Haushalts-Route soll hier nicht
-#: vergessen werden können. Wozu die Unterscheidung gut ist, steht bei
-#: `rechte_pruefen` weiter unten.
-BUDGET_PREFIX = "/api/council/budget"
 
 
 #: Proben, deren Pfad einen Wert braucht, den eine frühere Probe liefert.
@@ -312,12 +302,6 @@ HINTER_SCHALTER: dict[str, str] = {
 SCHALTER_AN: set[str] = set()
 
 
-#: Die Rechte des Probe-Kontos, von ``token_bauen`` gefüllt. Modulweit und
-#: nicht als Rückgabewert, damit die Signatur von ``token_bauen`` (und damit
-#: ``tests/test_rauchprobe.py``) unverändert bleibt.
-RECHTE_DES_KONTOS: set[str] = set()
-
-
 def schalter_aus(pfad: str) -> str | None:
     """Der Schalter, hinter dem ``pfad`` steht, wenn er gerade aus ist."""
     schalter = HINTER_SCHALTER.get(pfad)
@@ -325,27 +309,16 @@ def schalter_aus(pfad: str) -> str | None:
 
 
 def erwarteter_kode(pfad: str) -> int:
-    """Welche Antwort ist für DIESEN Pfad die richtige — 200 oder 403?
+    """Welche Antwort ist für DIESEN Pfad die richtige — 200 oder 404?
 
-    Der Haushalt hängt am Recht ``budget``. Hat das Probe-Konto es, muss die
-    Route 200 liefern und ihre Antwort zum Vertrag passen. Hat es das Recht
-    NICHT, ist 403 die richtige Antwort — und die Probe prüft dann, dass die
-    Sperre wirklich greift, statt zwanzigmal einen Ausfall zu melden, der
-    keiner ist.
+    404, wenn die Route hinter einem Schalter steht, der gerade aus ist: Dann
+    prüft die Probe, DASS sie abweist, statt einen Ausfall zu melden. Ein
+    stilles Überspringen sähe grün aus und prüfte nichts.
 
-    Warum nicht einfach überspringen: Ein stilles Überspringen wäre die
-    schlechteste der drei Möglichkeiten. Es sähe grün aus und prüfte nichts —
-    genau die Sorte Fehler, an der dieses Projekt sonst hängt. So prüft jede
-    Umgebung etwas Sinnvolles: eine mit berechtigtem Konto die Daten, eine
-    ohne die Sperre.
-
-    Gemessen am 03.09.2026: Auf Prod trägt ``WEB_ADMIN_EMAIL`` die Adminrolle
-    und damit ``budget`` — 48/48 grün. Auf dev zeigt dieselbe Variable auf ein
-    Konto ohne Rolle, und der Deploy wurde durch 19 „Ausfälle" rot, die in
-    Wahrheit die korrekt greifende Sperre waren.
+    Bis 12/2026 stand hier auch 403 für den Haushalt (Recht ``budget``, ein
+    Probe-Konto ohne das Recht bekam zwanzig Sperren). Seit der Haushalt
+    öffentlich ist, läuft er mit den Proben ohne Konto.
     """
-    if pfad.startswith(BUDGET_PREFIX) and "budget" not in RECHTE_DES_KONTOS:
-        return 403
     if schalter_aus(pfad):
         return 404
     return 200
@@ -387,9 +360,8 @@ def token_bauen(wurzel: Path, konto: str | None) -> tuple[str | None, str]:
             (adresse,),
         ).fetchone()
         if zeile:
-            # Die Rechte des Probe-Kontos, aus derselben Verbindung. Ohne sie
-            # könnte die Probe einen 403 nicht von einem Ausfall unterscheiden
-            # — siehe `rechte_pruefen`.
+            # Die Rechte des Probe-Kontos, aus derselben Verbindung — nur
+            # für die Zeile im Deploy-Log.
             try:
                 rollen = [r[0] for r in verbindung.execute(
                     "SELECT role FROM web_user_roles WHERE user_id = ?", (zeile[0],))]
@@ -417,8 +389,6 @@ def token_bauen(wurzel: Path, konto: str | None) -> tuple[str | None, str]:
     from kern import roles as _roles
 
     rechte = sorted(_roles.permissions_for(rollen))
-    RECHTE_DES_KONTOS.clear()
-    RECHTE_DES_KONTOS.update(rechte)
     zusatz = f", Rechte: {', '.join(rechte)}" if rechte else ", ohne Zusatzrechte"
     return f"{kopf}.{nutz}.{zeichen}", f"Konto {zeile[0]}{zusatz}"
 
@@ -483,22 +453,17 @@ def main(argv: list[str] | None = None) -> int:
 
     def lauf(paare, mit_token=None):
         for muster, pfad in paare:
-            erwartet = erwarteter_kode(pfad) if mit_token else (404 if schalter_aus(pfad) else 200)
+            erwartet = erwarteter_kode(pfad)
             kode, daten = hole(args.basis, pfad, args.zeitlimit, mit_token)
             if erwartet != 200:
                 # Für diese Route ist die SPERRE das Erwartete. Sie wird
                 # geprüft, nicht übersprungen (Begründung in `erwarteter_kode`).
                 schalter = schalter_aus(pfad)
                 if kode == erwartet:
-                    print(f"  ✓ {pfad}  {kode} — " + (f"Schalter `{schalter}` aus" if schalter else "Sperre greift"))
-                elif schalter:
+                    print(f"  ✓ {pfad}  {kode} — Schalter `{schalter}` aus")
+                else:
                     print(f"  ✗ {pfad}  HTTP {kode}, erwartet 404 (Schalter `{schalter}` ist aus "
                           f"— die Route müsste es abweisen)")
-                    melde(muster)
-                else:
-                    print(f"  ✗ {pfad}  HTTP {kode}, erwartet {erwartet} "
-                          f"(das Probe-Konto hat das Recht nicht — die Route "
-                          f"müsste es abweisen)")
                     melde(muster)
                 continue
             if kode != 200:
@@ -559,13 +524,7 @@ def main(argv: list[str] | None = None) -> int:
         print("Nur am Rand: einzelne Kacheln, nicht die Seite. Der Deploy darf "
               "weiter, es gehört aber gemeldet.")
         return 2
-    gesperrt = sum(1 for pfad in MIT_KONTO if token and erwarteter_kode(pfad) != 200)
-    if gesperrt:
-        print(f"\n{len(antworten)} Probe(n) in Ordnung, {gesperrt} Sperre(n) geprüft "
-              f"(dem Probe-Konto fehlt das Recht `budget` — auf dieser Umgebung "
-              f"prüft die Probe deshalb, DASS der Haushalt abweist).")
-    else:
-        print(f"\n{len(antworten)} Probe(n) in Ordnung.")
+    print(f"\n{len(antworten)} Probe(n) in Ordnung.")
     return 0
 
 

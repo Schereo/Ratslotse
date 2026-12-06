@@ -10,11 +10,13 @@ import { test, expect, type Page } from "@playwright/test";
 import { zustandsDatei } from "./konten";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fetchInBrowser } from "./helpers";
 
 const PUNKT = JSON.parse(readFileSync(join(__dirname, "fixtures", "punkt-4654-11-1.json"), "utf-8"));
 const SITZUNG = JSON.parse(readFileSync(join(__dirname, "fixtures", "sitzung-kurs-4654.json"), "utf-8"));
 
 async function stubs(page: Page, features = ["sitzung-kurs", "punkt-seite"]) {
+  await fetchInBrowser(page);
   await page.route("**/api/app-config", (route) => route.fulfill({ json: { min_build: 0, features } }));
   await page.route("**/api/council/session/4654/item**", (route) => route.fulfill({ json: PUNKT }));
   await page.route("**/api/council/session/4654", (route) => route.fulfill({ json: SITZUNG }));
@@ -25,9 +27,12 @@ test.describe("Punkt-Seite", () => {
     await stubs(page);
     await page.goto("/council/punkt?ksinr=4654&top=%C3%96%2011.1");
     await expect(page.getByRole("heading", { name: "Weißenmoorstraße", level: 1 })).toBeVisible();
+    // Die Lesespalte steht in Reitern; vorn der Überblick mit der Kurzfassung.
+    await expect(page.getByRole("tab", { name: "Überblick" })).toHaveAttribute("aria-selected", "true");
     await expect(page.getByText("Das Wichtigste in Kürze")).toBeVisible();
-    await expect(page.getByRole("tab", { name: /Vorgeschichte/ })).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("tab", { name: /Vorgeschichte/ }).click();
     await expect(page.getByText(/Verkehrsausschuss · diese Sitzung/)).toBeVisible();
+    await expect(page.getByText("Das Wichtigste in Kürze")).toHaveCount(0);
     await page.getByRole("tab", { name: /Unterlagen/ }).click();
     await expect(page.getByRole("link", { name: /VCD-Antrag/ })).toHaveAttribute("target", "_blank");
     await expect(page.locator("#password")).toHaveCount(0);

@@ -27,7 +27,7 @@ Vier Regeln, auf die es ankommt:
   Wartungsmarke, schließt der Wächter, und jede Anfrage rechnet ungepuffert
   mit ihrem eigenen Store — der öffnet dann gar nicht erst.
 - **Nichts Persönliches.** Hier liegt nur, was für alle Konten gleich ist.
-  Rechteprüfungen (``require_budget`` …) bleiben Abhängigkeiten des Endpunkts
+  Rechteprüfungen (``require_permission`` …) bleiben Abhängigkeiten des Endpunkts
   und laufen damit VOR dem Zwischenspeicher. Persönliche Felder (``reported``
   einer Tafel) werden je Anfrage dazugemischt, nie gespeichert.
 - **Gespeicherte Objekte werden nie verändert.** Der Bauplan liefert die

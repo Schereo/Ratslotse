@@ -1,6 +1,38 @@
 {
   "components": {
     "schemas": {
+      "AcceptIn": {
+        "properties": {
+          "key_ct": {
+            "maxLength": 128,
+            "title": "Key Ct",
+            "type": "string"
+          },
+          "key_iv": {
+            "maxLength": 32,
+            "title": "Key Iv",
+            "type": "string"
+          },
+          "key_version": {
+            "minimum": 1.0,
+            "title": "Key Version",
+            "type": "integer"
+          },
+          "verifier": {
+            "maxLength": 64,
+            "title": "Verifier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key_iv",
+          "key_ct",
+          "key_version",
+          "verifier"
+        ],
+        "title": "AcceptIn",
+        "type": "object"
+      },
       "AccountPasskey": {
         "description": "Ein Passkey zum Anmelden, wie das Konto ihn zeigt. ``notes``: Er\nschließt auch die Notizen auf (gleiche Kennung in ``note_passkeys``).",
         "properties": {
@@ -90,6 +122,53 @@
           }
         },
         "title": "ActivityPageIn",
+        "type": "object"
+      },
+      "AddressInviteIn": {
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Email",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 32,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "token"
+        ],
+        "title": "AddressInviteIn",
+        "type": "object"
+      },
+      "AddressJoinIn": {
+        "properties": {
+          "key_ct": {
+            "maxLength": 128,
+            "title": "Key Ct",
+            "type": "string"
+          },
+          "key_iv": {
+            "maxLength": 32,
+            "title": "Key Iv",
+            "type": "string"
+          },
+          "key_version": {
+            "minimum": 1.0,
+            "title": "Key Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key_iv",
+          "key_ct",
+          "key_version"
+        ],
+        "title": "AddressJoinIn",
         "type": "object"
       },
       "AdminAbweisung": {
@@ -215,6 +294,779 @@
           "reasons"
         ],
         "title": "AdminAnmeldungen",
+        "type": "object"
+      },
+      "AdminBenchmark": {
+        "description": "Ein Benchmark samt Status (``kern.benchmarks.overview``).",
+        "properties": {
+          "also": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Also",
+            "type": "array"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBenchmarkCases"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "command": {
+            "title": "Command",
+            "type": "string"
+          },
+          "hard": {
+            "title": "Hard",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "judge": {
+            "title": "Judge",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "latest": {
+            "description": "Kurzform eines Laufs (``kern.benchmarks.run_row``).",
+            "properties": {
+              "benchmark": {
+                "title": "Benchmark",
+                "type": "string"
+              },
+              "cases": {
+                "title": "Cases",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "comparable": {
+                "title": "Comparable",
+                "type": "boolean"
+              },
+              "cost_usd": {
+                "title": "Cost Usd",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "current": {
+                "title": "Current",
+                "type": "boolean"
+              },
+              "environment": {
+                "title": "Environment",
+                "type": "string"
+              },
+              "hard": {
+                "title": "Hard",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "has_conclusion": {
+                "title": "Has Conclusion",
+                "type": "boolean"
+              },
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "label": {
+                "title": "Label",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "model": {
+                "title": "Model",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "origin": {
+                "title": "Origin",
+                "type": "string"
+              },
+              "sample": {
+                "title": "Sample",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "started_at": {
+                "title": "Started At",
+                "type": "string"
+              },
+              "value": {
+                "title": "Value",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "variant": {
+                "title": "Variant",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "benchmark",
+              "origin",
+              "started_at",
+              "environment",
+              "label",
+              "variant",
+              "model",
+              "value",
+              "hard",
+              "cases",
+              "sample",
+              "cost_usd",
+              "comparable",
+              "current",
+              "has_conclusion"
+            ],
+            "title": "AdminBenchmarkRunRow",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "log": {
+            "title": "Log",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "measures": {
+            "title": "Measures",
+            "type": "string"
+          },
+          "metric": {
+            "$ref": "#/components/schemas/AdminBenchmarkMetric"
+          },
+          "noise": {
+            "title": "Noise",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pipeline": {
+            "title": "Pipeline",
+            "type": "string"
+          },
+          "previous": {
+            "description": "Kurzform eines Laufs (``kern.benchmarks.run_row``).",
+            "properties": {
+              "benchmark": {
+                "title": "Benchmark",
+                "type": "string"
+              },
+              "cases": {
+                "title": "Cases",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "comparable": {
+                "title": "Comparable",
+                "type": "boolean"
+              },
+              "cost_usd": {
+                "title": "Cost Usd",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "current": {
+                "title": "Current",
+                "type": "boolean"
+              },
+              "environment": {
+                "title": "Environment",
+                "type": "string"
+              },
+              "hard": {
+                "title": "Hard",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "has_conclusion": {
+                "title": "Has Conclusion",
+                "type": "boolean"
+              },
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "label": {
+                "title": "Label",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "model": {
+                "title": "Model",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "origin": {
+                "title": "Origin",
+                "type": "string"
+              },
+              "sample": {
+                "title": "Sample",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "started_at": {
+                "title": "Started At",
+                "type": "string"
+              },
+              "value": {
+                "title": "Value",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "variant": {
+                "title": "Variant",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "benchmark",
+              "origin",
+              "started_at",
+              "environment",
+              "label",
+              "variant",
+              "model",
+              "value",
+              "hard",
+              "cases",
+              "sample",
+              "cost_usd",
+              "comparable",
+              "current",
+              "has_conclusion"
+            ],
+            "title": "AdminBenchmarkRunRow",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBenchmarkReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBenchmarkRunRow"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "runs_on": {
+            "title": "Runs On",
+            "type": "string"
+          },
+          "secondary": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBenchmarkMetric"
+            },
+            "title": "Secondary",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "stale",
+              "none"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "truth": {
+            "title": "Truth",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "pipeline",
+          "also",
+          "title",
+          "measures",
+          "metric",
+          "secondary",
+          "steps",
+          "cases",
+          "truth",
+          "judge",
+          "runs_on",
+          "command",
+          "noise",
+          "hard",
+          "log",
+          "status",
+          "reasons",
+          "latest",
+          "previous",
+          "runs"
+        ],
+        "title": "AdminBenchmark",
+        "type": "object"
+      },
+      "AdminBenchmarkCases": {
+        "description": "Eine Falldatei, wie sie HEUTE im Repo liegt (Prüfsumme, Fallzahl).",
+        "properties": {
+          "cases": {
+            "title": "Cases",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "cases"
+        ],
+        "title": "AdminBenchmarkCases",
+        "type": "object"
+      },
+      "AdminBenchmarkInvalid": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Problems",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "origin",
+          "problems"
+        ],
+        "title": "AdminBenchmarkInvalid",
+        "type": "object"
+      },
+      "AdminBenchmarkMetric": {
+        "properties": {
+          "higher_is_better": {
+            "title": "Higher Is Better",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "unit",
+          "higher_is_better"
+        ],
+        "title": "AdminBenchmarkMetric",
+        "type": "object"
+      },
+      "AdminBenchmarkReason": {
+        "description": "Warum eine Messung überholt ist (``kern.benchmarks.assess``).",
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "now": {
+            "title": "Now",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          },
+          "then": {
+            "title": "Then",
+            "type": "string"
+          },
+          "variant": {
+            "title": "Variant",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "AdminBenchmarkReason",
+        "type": "object"
+      },
+      "AdminBenchmarkRunRow": {
+        "description": "Kurzform eines Laufs (``kern.benchmarks.run_row``).",
+        "properties": {
+          "benchmark": {
+            "title": "Benchmark",
+            "type": "string"
+          },
+          "cases": {
+            "title": "Cases",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "comparable": {
+            "title": "Comparable",
+            "type": "boolean"
+          },
+          "cost_usd": {
+            "title": "Cost Usd",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "hard": {
+            "title": "Hard",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "has_conclusion": {
+            "title": "Has Conclusion",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "model": {
+            "title": "Model",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "sample": {
+            "title": "Sample",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "started_at": {
+            "title": "Started At",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "variant": {
+            "title": "Variant",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "benchmark",
+          "origin",
+          "started_at",
+          "environment",
+          "label",
+          "variant",
+          "model",
+          "value",
+          "hard",
+          "cases",
+          "sample",
+          "cost_usd",
+          "comparable",
+          "current",
+          "has_conclusion"
+        ],
+        "title": "AdminBenchmarkRunRow",
+        "type": "object"
+      },
+      "AdminBenchmarkRuns": {
+        "description": "``GET /api/admin/benchmarks/{key}`` — die Läufe vollständig, neueste zuerst.\n\nEin Lauf ist das Format aus ``kern/benchmarks.py::new_run`` (Schema 1) plus\n``id``, ``origin`` und ``current``. Bewusst ``dict[str, Any]``: Das Format\ndarf um Felder wachsen, ohne dass hier still etwas wegfällt.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "runs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Runs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "runs"
+        ],
+        "title": "AdminBenchmarkRuns",
+        "type": "object"
+      },
+      "AdminBenchmarks": {
+        "description": "``GET /api/admin/benchmarks`` — Pipelines, Benchmarks, Läufe in Kurzform.",
+        "properties": {
+          "benchmarks": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBenchmark"
+            },
+            "title": "Benchmarks",
+            "type": "array"
+          },
+          "github": {
+            "title": "Github",
+            "type": "string"
+          },
+          "invalid": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBenchmarkInvalid"
+            },
+            "title": "Invalid",
+            "type": "array"
+          },
+          "pipelines": {
+            "items": {
+              "$ref": "#/components/schemas/AdminPipeline"
+            },
+            "title": "Pipelines",
+            "type": "array"
+          },
+          "runs_total": {
+            "title": "Runs Total",
+            "type": "integer"
+          },
+          "stale_after_days": {
+            "title": "Stale After Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pipelines",
+          "benchmarks",
+          "runs_total",
+          "invalid",
+          "stale_after_days",
+          "github"
+        ],
+        "title": "AdminBenchmarks",
+        "type": "object"
+      },
+      "AdminBot": {
+        "properties": {
+          "bot": {
+            "title": "Bot",
+            "type": "string"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "group_label": {
+            "title": "Group Label",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "last_day": {
+            "title": "Last Day",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBotSeite"
+            },
+            "title": "Pages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "bot",
+          "label",
+          "group",
+          "group_label",
+          "n",
+          "last_day",
+          "pages"
+        ],
+        "title": "AdminBot",
+        "type": "object"
+      },
+      "AdminBotSeite": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "page": {
+            "title": "Page",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "label",
+          "n"
+        ],
+        "title": "AdminBotSeite",
+        "type": "object"
+      },
+      "AdminBotTag": {
+        "properties": {
+          "ai": {
+            "title": "Ai",
+            "type": "integer"
+          },
+          "day": {
+            "title": "Day",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "n",
+          "ai"
+        ],
+        "title": "AdminBotTag",
         "type": "object"
       },
       "AdminClientShare": {
@@ -985,6 +1837,77 @@
           "signup_clients"
         ],
         "title": "AdminGrowth",
+        "type": "object"
+      },
+      "AdminHerkunft": {
+        "description": "Where visits come from and which crawlers read the site — categories\nonly (``kern/traffic.py``); no host, no user agent, no account.",
+        "properties": {
+          "bot_requests": {
+            "title": "Bot Requests",
+            "type": "integer"
+          },
+          "bot_series": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBotTag"
+            },
+            "title": "Bot Series",
+            "type": "array"
+          },
+          "bots": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBot"
+            },
+            "title": "Bots",
+            "type": "array"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AdminHerkunftQuelle"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "visits": {
+            "title": "Visits",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "days",
+          "visits",
+          "sources",
+          "bot_requests",
+          "bots",
+          "bot_series"
+        ],
+        "title": "AdminHerkunft",
+        "type": "object"
+      },
+      "AdminHerkunftQuelle": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "label",
+          "n"
+        ],
+        "title": "AdminHerkunftQuelle",
         "type": "object"
       },
       "AdminJob": {
@@ -2537,6 +3460,133 @@
           "skipped"
         ],
         "title": "AdminNewsSent",
+        "type": "object"
+      },
+      "AdminPipeline": {
+        "properties": {
+          "benchmarks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Benchmarks",
+            "type": "array"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "measured_steps": {
+            "title": "Measured Steps",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "stale",
+              "none"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/AdminPipelineStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "summary",
+          "steps",
+          "benchmarks",
+          "headline",
+          "status",
+          "measured_steps"
+        ],
+        "title": "AdminPipeline",
+        "type": "object"
+      },
+      "AdminPipelineStep": {
+        "properties": {
+          "benchmarks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Benchmarks",
+            "type": "array"
+          },
+          "calls_30d": {
+            "title": "Calls 30D",
+            "type": "integer"
+          },
+          "cost_30d": {
+            "title": "Cost 30D",
+            "type": "number"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "llm": {
+            "title": "Llm",
+            "type": "boolean"
+          },
+          "model": {
+            "title": "Model",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "models_30d": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Models 30D",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "features",
+          "model",
+          "llm",
+          "calls_30d",
+          "cost_30d",
+          "models_30d",
+          "benchmarks"
+        ],
+        "title": "AdminPipelineStep",
         "type": "object"
       },
       "AdminPlaceCandidate": {
@@ -5705,6 +6755,49 @@
         "title": "BookmarkNotificationIn",
         "type": "object"
       },
+      "BotHitIn": {
+        "description": "Crawler requests the Next.js proxy saw, summed per user agent and path.",
+        "properties": {
+          "n": {
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "N",
+            "type": "integer"
+          },
+          "path": {
+            "maxLength": 200,
+            "title": "Path",
+            "type": "string"
+          },
+          "ua": {
+            "maxLength": 400,
+            "title": "Ua",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ua",
+          "path",
+          "n"
+        ],
+        "title": "BotHitIn",
+        "type": "object"
+      },
+      "BotHitsIn": {
+        "description": "A batch from the Next.js proxy (``web/frontend/lib/bot-counter.ts``).",
+        "properties": {
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/BotHitIn"
+            },
+            "maxItems": 500,
+            "title": "Hits",
+            "type": "array"
+          }
+        },
+        "title": "BotHitsIn",
+        "type": "object"
+      },
       "BriefingBreak": {
         "properties": {
           "label": {
@@ -7365,6 +8458,227 @@
         "title": "BudgetFederalComparison",
         "type": "object"
       },
+      "BudgetFinding": {
+        "properties": {
+          "chart": {
+            "title": "Chart",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key_figure": {
+            "$ref": "#/components/schemas/BudgetFindingKeyFigure"
+          },
+          "page": {
+            "title": "Page",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "quote": {
+            "title": "Quote",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quote_page": {
+            "title": "Quote Page",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "visual": {
+            "$ref": "#/components/schemas/BudgetFindingVisual"
+          }
+        },
+        "required": [
+          "title",
+          "text",
+          "key_figure",
+          "chart",
+          "page",
+          "quote",
+          "visual"
+        ],
+        "title": "BudgetFinding",
+        "type": "object"
+      },
+      "BudgetFindingKeyFigure": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "unit",
+          "label"
+        ],
+        "title": "BudgetFindingKeyFigure",
+        "type": "object"
+      },
+      "BudgetFindingRow": {
+        "properties": {
+          "change": {
+            "title": "Change",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "BudgetFindingRow",
+        "type": "object"
+      },
+      "BudgetFindingSeries": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "values"
+        ],
+        "title": "BudgetFindingSeries",
+        "type": "object"
+      },
+      "BudgetFindingStep": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "BudgetFindingStep",
+        "type": "object"
+      },
+      "BudgetFindingVisual": {
+        "description": "Wie die Seite einen Befund zeichnet. ``type``: ``columns`` (Säulen je\nKategorie, ``kinds`` vom Code gesetzt: actual · forecast · plan ·\nfinancial_plan · null), ``bridge`` (von ``start`` über ``steps`` zu\n``end``) oder ``bars`` (Rangfolge).",
+        "properties": {
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "end": {
+            "$ref": "#/components/schemas/BudgetFindingStep"
+          },
+          "highlight": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Highlight",
+            "type": "array"
+          },
+          "kinds": {
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetFindingRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetFindingSeries"
+            },
+            "title": "Series",
+            "type": "array"
+          },
+          "stacked": {
+            "title": "Stacked",
+            "type": "boolean"
+          },
+          "start": {
+            "$ref": "#/components/schemas/BudgetFindingStep"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetFindingStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "unit"
+        ],
+        "title": "BudgetFindingVisual",
+        "type": "object"
+      },
       "BudgetFixedAssets": {
         "properties": {
           "accounting_systems": {
@@ -7560,8 +8874,18 @@
             "title": "Companies",
             "type": "array"
           },
+          "forecasts": {
+            "items": {
+              "$ref": "#/components/schemas/HoldingForecastYear"
+            },
+            "title": "Forecasts",
+            "type": "array"
+          },
           "group_comparison": {
             "title": "Group Comparison"
+          },
+          "handbook": {
+            "$ref": "#/components/schemas/HoldingsHandbook"
           },
           "indicators": {
             "title": "Indicators"
@@ -7594,6 +8918,7 @@
           }
         },
         "required": [
+          "forecasts",
           "report_years",
           "owners",
           "companies",
@@ -7602,7 +8927,8 @@
           "indicators",
           "group_comparison",
           "people",
-          "texts"
+          "texts",
+          "handbook"
         ],
         "title": "BudgetHoldings",
         "type": "object"
@@ -12617,6 +13943,25 @@
         "title": "Districts",
         "type": "object"
       },
+      "DocumentPages": {
+        "description": "Wie viele Seiten eine Unterlage hat — für das Blättern in der Vorschau.",
+        "properties": {
+          "document_id": {
+            "title": "Document Id",
+            "type": "integer"
+          },
+          "n_pages": {
+            "title": "N Pages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "document_id",
+          "n_pages"
+        ],
+        "title": "DocumentPages",
+        "type": "object"
+      },
       "DossierGist": {
         "description": "Inhaltssatz zu einer Unterlage (belegt aus Seite 1–2).",
         "properties": {
@@ -12819,6 +14164,123 @@
           "url"
         ],
         "title": "DossierStatement",
+        "type": "object"
+      },
+      "DraftNotice": {
+        "description": "Ein Satz aus dem Vorbericht, der über allem steht (bisher: die\nHaushaltssicherung) — wörtlich, ohne Modell.",
+        "properties": {
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "page"
+        ],
+        "title": "DraftNotice",
+        "type": "object"
+      },
+      "DraftOverview": {
+        "description": "Das Gesamtbild über den Befunden: geprüfte Sätze und Eckzahlen.",
+        "properties": {
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/DraftOverviewFact"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/DraftOverviewStatement"
+            },
+            "title": "Statements",
+            "type": "array"
+          }
+        },
+        "required": [
+          "statements",
+          "facts"
+        ],
+        "title": "DraftOverview",
+        "type": "object"
+      },
+      "DraftOverviewFact": {
+        "properties": {
+          "chart": {
+            "title": "Chart",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "quote": {
+            "title": "Quote",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "value",
+          "unit",
+          "chart",
+          "page",
+          "quote"
+        ],
+        "title": "DraftOverviewFact",
+        "type": "object"
+      },
+      "DraftOverviewStatement": {
+        "properties": {
+          "page": {
+            "title": "Page",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "quote",
+          "page"
+        ],
+        "title": "DraftOverviewStatement",
         "type": "object"
       },
       "ElectedAffiliation": {
@@ -15707,6 +17169,162 @@
             },
             "title": "Related",
             "type": "array"
+          },
+          "school": {
+            "description": "Schüler*innen und Klassen einer Schule (``CouncilStore.school_profile``).\n\n``series`` ist die Reihe der Schule — heute meist ein Schuljahr, sie wächst\nmit den Ausgaben des Jahrbuchs. ``source`` belegt Schüler*innen und Klassen,\n``ganztag_source`` die Ganztagszahl (eigene Tabelle des Jahrbuchs).",
+            "properties": {
+              "addresses": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Addresses",
+                "type": "array"
+              },
+              "classes": {
+                "title": "Classes",
+                "type": "integer"
+              },
+              "form_label": {
+                "title": "Form Label",
+                "type": "string"
+              },
+              "ganztag": {
+                "title": "Ganztag",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "ganztag_source": {
+                "description": "Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.",
+                "properties": {
+                  "as_of": {
+                    "title": "As Of",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "citation": {
+                    "title": "Citation",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "label": {
+                    "title": "Label",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "title": "Url",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "label",
+                  "citation",
+                  "as_of",
+                  "url"
+                ],
+                "title": "SchulQuelle",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "pupils": {
+                "title": "Pupils",
+                "type": "integer"
+              },
+              "school_year": {
+                "title": "School Year",
+                "type": "string"
+              },
+              "series": {
+                "items": {
+                  "$ref": "#/components/schemas/SchulJahr"
+                },
+                "title": "Series",
+                "type": "array"
+              },
+              "slug": {
+                "title": "Slug",
+                "type": "string"
+              },
+              "source": {
+                "description": "Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.",
+                "properties": {
+                  "as_of": {
+                    "title": "As Of",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "citation": {
+                    "title": "Citation",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "label": {
+                    "title": "Label",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "title": "Url",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "label",
+                  "citation",
+                  "as_of",
+                  "url"
+                ],
+                "title": "SchulQuelle",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "slug",
+              "name",
+              "form_label",
+              "school_year",
+              "pupils",
+              "classes",
+              "ganztag",
+              "series",
+              "addresses",
+              "source",
+              "ganztag_source"
+            ],
+            "title": "SchulProfil",
+            "type": [
+              "object",
+              "null"
+            ]
           }
         },
         "required": [
@@ -15719,7 +17337,8 @@
           "fields",
           "merged_from",
           "field_labels",
-          "related"
+          "related",
+          "school"
         ],
         "title": "EntityDetail",
         "type": "object"
@@ -15945,6 +17564,14 @@
               "null"
             ]
           },
+          "document_id": {
+            "minimum": 1.0,
+            "title": "Document Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "item_number": {
             "maxLength": 20,
             "title": "Item Number",
@@ -15956,6 +17583,15 @@
           "ksinr": {
             "minimum": 1.0,
             "title": "Ksinr",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "page": {
+            "maximum": 5000.0,
+            "minimum": 1.0,
+            "title": "Page",
             "type": [
               "integer",
               "null"
@@ -16619,6 +18255,38 @@
           "goals"
         ],
         "title": "Goals",
+        "type": "object"
+      },
+      "GrantIn": {
+        "properties": {
+          "ct": {
+            "maxLength": 128,
+            "title": "Ct",
+            "type": "string"
+          },
+          "epk": {
+            "maxLength": 100,
+            "title": "Epk",
+            "type": "string"
+          },
+          "for_key": {
+            "maxLength": 100,
+            "title": "For Key",
+            "type": "string"
+          },
+          "iv": {
+            "maxLength": 32,
+            "title": "Iv",
+            "type": "string"
+          }
+        },
+        "required": [
+          "epk",
+          "iv",
+          "ct",
+          "for_key"
+        ],
+        "title": "GrantIn",
         "type": "object"
       },
       "GrantReceivedList": {
@@ -17359,6 +19027,267 @@
         "title": "HighestDecisionId",
         "type": "object"
       },
+      "HoldingForecastActual": {
+        "description": "Das Ist laut Abschluss. ``source``: ``annual_accounts`` oder\n``holdings_report`` (Beteiligungsbericht).",
+        "properties": {
+          "herkunft_id": {
+            "title": "Herkunft Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "source",
+          "herkunft_id"
+        ],
+        "title": "HoldingForecastActual",
+        "type": "object"
+      },
+      "HoldingForecastStation": {
+        "description": "Ein Quartalsbericht: Plan und Hochrechnung zu einem Stichtag.\n\nBeträge in Euro (auch wo der Bericht in TEUR rechnet, ``rounded``).\n``plan_kind`` sagt, welcher Plan es ist: ``original`` (nicht als geändert\nbezeichnet) oder ``adjusted``; ``None``, wo der Bericht es nicht nennt.\n``plan_other`` ist der zweite Planwert des Seitentexts (VWG). Nie\nverrechnet — die Seite stellt Plan und Hochrechnung nebeneinander.",
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": "string"
+          },
+          "conflict_note": {
+            "title": "Conflict Note",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "forecast": {
+            "title": "Forecast",
+            "type": "number"
+          },
+          "herkunft_id": {
+            "title": "Herkunft Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "plan": {
+            "title": "Plan",
+            "type": "number"
+          },
+          "plan_kind": {
+            "title": "Plan Kind",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "plan_other": {
+            "title": "Plan Other",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "plan_other_kind": {
+            "title": "Plan Other Kind",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quarter": {
+            "title": "Quarter",
+            "type": "integer"
+          },
+          "rounded": {
+            "title": "Rounded",
+            "type": "boolean"
+          },
+          "statement": {
+            "title": "Statement",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "template_number": {
+            "title": "Template Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "as_of",
+          "quarter",
+          "plan",
+          "plan_kind",
+          "forecast",
+          "plan_other",
+          "plan_other_kind",
+          "rounded",
+          "conflict_note",
+          "statement",
+          "template_number",
+          "herkunft_id"
+        ],
+        "title": "HoldingForecastStation",
+        "type": "object"
+      },
+      "HoldingForecastYear": {
+        "description": "Ein Unternehmen im jüngsten Jahr mit Quartalsbericht: drei getrennte\nStationen — Plan und Hochrechnungen (``stations``, je Stichtag eine), das\nIst (``actual``, nur aus dem Abschluss). ``basis`` ist ``result``\n(Jahresergebnis) oder ``subsidy_need`` (Gesamtzuschussbedarf der VWG,\ndort ohne ``actual`` und mit ``actual_note``).",
+        "properties": {
+          "actual": {
+            "description": "Das Ist laut Abschluss. ``source``: ``annual_accounts`` oder\n``holdings_report`` (Beteiligungsbericht).",
+            "properties": {
+              "herkunft_id": {
+                "title": "Herkunft Id",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "source": {
+                "title": "Source",
+                "type": "string"
+              },
+              "value": {
+                "title": "Value",
+                "type": "number"
+              }
+            },
+            "required": [
+              "value",
+              "source",
+              "herkunft_id"
+            ],
+            "title": "HoldingForecastActual",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "actual_note": {
+            "title": "Actual Note",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "company": {
+            "title": "Company",
+            "type": "string"
+          },
+          "stations": {
+            "items": {
+              "$ref": "#/components/schemas/HoldingForecastStation"
+            },
+            "title": "Stations",
+            "type": "array"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "company",
+          "year",
+          "basis",
+          "stations",
+          "actual",
+          "actual_note"
+        ],
+        "title": "HoldingForecastYear",
+        "type": "object"
+      },
+      "HoldingsHandbook": {
+        "description": "Das Handbuch Beteiligungen der Stadt (``council/shareholding_handbook.py``):\nFundstelle samt Ratsbeschluss und die Regeln, die die Seite zeigt.",
+        "properties": {
+          "adopted_date": {
+            "title": "Adopted Date",
+            "type": "string"
+          },
+          "adopted_decision_id": {
+            "title": "Adopted Decision Id",
+            "type": "integer"
+          },
+          "adopted_template": {
+            "title": "Adopted Template",
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/HoldingsHandbookRule"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "version",
+          "adopted_date",
+          "adopted_template",
+          "adopted_decision_id",
+          "url",
+          "rules"
+        ],
+        "title": "HoldingsHandbook",
+        "type": "object"
+      },
+      "HoldingsHandbookRule": {
+        "description": "Eine Regel des Handbuchs Beteiligungen als Kurzfassung für die Seite.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "summary",
+          "pages"
+        ],
+        "title": "HoldingsHandbookRule",
+        "type": "object"
+      },
       "Idea": {
         "description": "Eine fremde IDEE samt Urteil, ob Oldenburg sie schon hat.\n\nEine Zeile je Stadt und Idee, nicht je Vorlage: Potsdam hat das\nKonzept für bürgerschaftliches Engagement in der Denkmalpflege\ndreimal beantragt, Münster den Jugendrat zweimal. Gemessen am\n09.09.2026 waren 195 von 262 Einträgen solche Wiederholungen.\nGezeigt wird die jüngste, die übrigen stehen in ``siblings``.",
         "properties": {
@@ -17974,6 +19903,38 @@
         "title": "IdeasResponse",
         "type": "object"
       },
+      "IdentityIn": {
+        "properties": {
+          "key_version": {
+            "minimum": 1.0,
+            "title": "Key Version",
+            "type": "integer"
+          },
+          "private_ct": {
+            "maxLength": 400,
+            "title": "Private Ct",
+            "type": "string"
+          },
+          "private_iv": {
+            "maxLength": 32,
+            "title": "Private Iv",
+            "type": "string"
+          },
+          "public_key": {
+            "maxLength": 100,
+            "title": "Public Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "public_key",
+          "private_iv",
+          "private_ct",
+          "key_version"
+        ],
+        "title": "IdentityIn",
+        "type": "object"
+      },
       "ImportanceBreakdown": {
         "description": "Warum ein Beschluss als wichtig gilt (``council.importance``).\n\n``base_score`` ist die reine Heuristik, ``score`` der angezeigte Wert.\nLiegt eine LLM-Tragweite vor, mischt der Router beide 50/50 und legt\n``impact`` dazu — sonst fehlen die letzten beiden Felder.",
         "properties": {
@@ -18021,6 +19982,39 @@
           "base_score"
         ],
         "title": "ImportanceBreakdown",
+        "type": "object"
+      },
+      "InviteIn": {
+        "properties": {
+          "ciphertext": {
+            "maxLength": 128,
+            "title": "Ciphertext",
+            "type": "string"
+          },
+          "days": {
+            "default": 7,
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "iv": {
+            "maxLength": 32,
+            "title": "Iv",
+            "type": "string"
+          },
+          "verifier_hash": {
+            "maxLength": 64,
+            "title": "Verifier Hash",
+            "type": "string"
+          }
+        },
+        "required": [
+          "iv",
+          "ciphertext",
+          "verifier_hash"
+        ],
+        "title": "InviteIn",
         "type": "object"
       },
       "ItemAmendment": {
@@ -18372,6 +20366,65 @@
           "blocks"
         ],
         "title": "ItemBudgetContext",
+        "type": "object"
+      },
+      "ItemBudgetFindings": {
+        "description": "„Was der Haushaltsentwurf zeigt“ (``council/budget_findings.py``).",
+        "properties": {
+          "about": {
+            "title": "About",
+            "type": "string"
+          },
+          "budget_year": {
+            "title": "Budget Year",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "integer"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetFinding"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "notice": {
+            "$ref": "#/components/schemas/DraftNotice"
+          },
+          "overview": {
+            "$ref": "#/components/schemas/DraftOverview"
+          },
+          "url": {
+            "title": "Url",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "document_id",
+          "label",
+          "url",
+          "budget_year",
+          "about",
+          "findings",
+          "created_at"
+        ],
+        "title": "ItemBudgetFindings",
         "type": "object"
       },
       "ItemDossier": {
@@ -19152,6 +21205,25 @@
           "finished"
         ],
         "title": "LiveState",
+        "type": "object"
+      },
+      "LiveTicket": {
+        "description": "Einmal-Kennung für die Live-Verbindung, eine Minute gültig.",
+        "properties": {
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "ticket": {
+            "title": "Ticket",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket",
+          "expires_in"
+        ],
+        "title": "LiveTicket",
         "type": "object"
       },
       "LoanCoverage": {
@@ -21519,6 +23591,39 @@
             "title": "Kind",
             "type": "string"
           },
+          "target": {
+            "description": "Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine\nÜbersicht aller Notizen sagt, worum es jeweils geht.",
+            "properties": {
+              "committee": {
+                "title": "Committee",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "session_date": {
+                "title": "Session Date",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "committee",
+              "session_date"
+            ],
+            "title": "NoteTarget",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "target_key": {
             "title": "Target Key",
             "type": "string"
@@ -21553,6 +23658,100 @@
         "title": "NoteEntry",
         "type": "object"
       },
+      "NoteGrant": {
+        "description": "Der Notizschlüssel, per ECDH für den öffentlichen Schlüssel des\nEingeladenen verpackt: kurzlebiger öffentlicher Schlüssel, IV, Geheimtext.",
+        "properties": {
+          "ct": {
+            "title": "Ct",
+            "type": "string"
+          },
+          "epk": {
+            "title": "Epk",
+            "type": "string"
+          },
+          "iv": {
+            "title": "Iv",
+            "type": "string"
+          }
+        },
+        "required": [
+          "epk",
+          "iv",
+          "ct"
+        ],
+        "title": "NoteGrant",
+        "type": "object"
+      },
+      "NoteIdentity": {
+        "description": "Das eigene Schlüsselpaar: öffentlich roh (P-256, 65 Byte), privat mit\ndem eigenen Datenschlüssel verpackt.",
+        "properties": {
+          "key_version": {
+            "title": "Key Version",
+            "type": "integer"
+          },
+          "private_ct": {
+            "title": "Private Ct",
+            "type": "string"
+          },
+          "private_iv": {
+            "title": "Private Iv",
+            "type": "string"
+          },
+          "public_key": {
+            "title": "Public Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "public_key",
+          "private_iv",
+          "private_ct",
+          "key_version"
+        ],
+        "title": "NoteIdentity",
+        "type": "object"
+      },
+      "NoteIdentityState": {
+        "properties": {
+          "identity": {
+            "description": "Das eigene Schlüsselpaar: öffentlich roh (P-256, 65 Byte), privat mit\ndem eigenen Datenschlüssel verpackt.",
+            "properties": {
+              "key_version": {
+                "title": "Key Version",
+                "type": "integer"
+              },
+              "private_ct": {
+                "title": "Private Ct",
+                "type": "string"
+              },
+              "private_iv": {
+                "title": "Private Iv",
+                "type": "string"
+              },
+              "public_key": {
+                "title": "Public Key",
+                "type": "string"
+              }
+            },
+            "required": [
+              "public_key",
+              "private_iv",
+              "private_ct",
+              "key_version"
+            ],
+            "title": "NoteIdentity",
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "identity"
+        ],
+        "title": "NoteIdentityState",
+        "type": "object"
+      },
       "NoteIn": {
         "properties": {
           "ciphertext": {
@@ -21584,6 +23783,166 @@
           "version"
         ],
         "title": "NoteIn",
+        "type": "object"
+      },
+      "NoteInvitation": {
+        "description": "Eine Einladung per Adresse aus Sicht des eingeladenen Kontos.",
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "already_member": {
+            "title": "Already Member",
+            "type": "boolean"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "grant": {
+            "description": "Der Notizschlüssel, per ECDH für den öffentlichen Schlüssel des\nEingeladenen verpackt: kurzlebiger öffentlicher Schlüssel, IV, Geheimtext.",
+            "properties": {
+              "ct": {
+                "title": "Ct",
+                "type": "string"
+              },
+              "epk": {
+                "title": "Epk",
+                "type": "string"
+              },
+              "iv": {
+                "title": "Iv",
+                "type": "string"
+              }
+            },
+            "required": [
+              "epk",
+              "iv",
+              "ct"
+            ],
+            "title": "NoteGrant",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "inviter_name": {
+            "title": "Inviter Name",
+            "type": "string"
+          },
+          "note_id": {
+            "title": "Note Id",
+            "type": "string"
+          },
+          "target_key": {
+            "title": "Target Key",
+            "type": "string"
+          },
+          "target_kind": {
+            "enum": [
+              "agenda_item",
+              "decision"
+            ],
+            "title": "Target Kind",
+            "type": "string"
+          },
+          "target_title": {
+            "title": "Target Title",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "note_id",
+          "target_kind",
+          "target_key",
+          "target_title",
+          "inviter_name",
+          "created_at",
+          "expires_at",
+          "accepted",
+          "grant",
+          "already_member"
+        ],
+        "title": "NoteInvitation",
+        "type": "object"
+      },
+      "NoteInviteInfo": {
+        "description": "Was die Seite einer Einladung zeigt — und der verpackte Notizschlüssel,\nden nur der Anker des Links aufschließt.",
+        "properties": {
+          "already_member": {
+            "title": "Already Member",
+            "type": "boolean"
+          },
+          "ciphertext": {
+            "title": "Ciphertext",
+            "type": "string"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "invite_id": {
+            "title": "Invite Id",
+            "type": "string"
+          },
+          "inviter_name": {
+            "title": "Inviter Name",
+            "type": "string"
+          },
+          "iv": {
+            "title": "Iv",
+            "type": "string"
+          },
+          "note_id": {
+            "title": "Note Id",
+            "type": "string"
+          },
+          "target_key": {
+            "title": "Target Key",
+            "type": "string"
+          },
+          "target_kind": {
+            "enum": [
+              "agenda_item",
+              "decision"
+            ],
+            "title": "Target Kind",
+            "type": "string"
+          },
+          "target_title": {
+            "title": "Target Title",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "invite_id",
+          "note_id",
+          "target_kind",
+          "target_key",
+          "target_title",
+          "inviter_name",
+          "iv",
+          "ciphertext",
+          "expires_at",
+          "already_member"
+        ],
+        "title": "NoteInviteInfo",
         "type": "object"
       },
       "NoteKeys": {
@@ -21853,6 +24212,36 @@
         "title": "NotePasskey",
         "type": "object"
       },
+      "NoteTarget": {
+        "description": "Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine\nÜbersicht aller Notizen sagt, worum es jeweils geht.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "committee",
+          "session_date"
+        ],
+        "title": "NoteTarget",
+        "type": "object"
+      },
       "NotesDeleted": {
         "properties": {
           "deleted": {
@@ -22016,6 +24405,72 @@
           "window_days"
         ],
         "title": "NumberOfTheWeekAmount",
+        "type": "object"
+      },
+      "NumberOfTheWeekBudget": {
+        "description": "Eine Zahl aus dem Haushaltsentwurf, der gerade beraten wird — nur vom\nLauf ``zahl_der_woche`` und nur mit dem Schalter ``haushaltsentwurf-befunde``.",
+        "properties": {
+          "budget_year": {
+            "title": "Budget Year",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "committee": {
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": "string"
+          },
+          "kind": {
+            "const": "budget_draft",
+            "title": "Kind",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "value",
+          "unit",
+          "sentence",
+          "budget_year",
+          "ksinr",
+          "item_number",
+          "session_date",
+          "committee",
+          "window_days"
+        ],
+        "title": "NumberOfTheWeekBudget",
         "type": "object"
       },
       "NumberOfTheWeekCount": {
@@ -22601,11 +25056,27 @@
             "title": "Logged In",
             "type": "boolean"
           },
+          "ref_host": {
+            "maxLength": 100,
+            "title": "Ref Host",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "route": {
             "default": "/",
             "maxLength": 200,
             "title": "Route",
             "type": "string"
+          },
+          "utm": {
+            "maxLength": 60,
+            "title": "Utm",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "von": {
             "maxLength": 40,
@@ -22972,6 +25443,40 @@
           "credential"
         ],
         "title": "PasskeySignupRequest",
+        "type": "object"
+      },
+      "PendingGrant": {
+        "description": "Hat eine Einladung per Adresse angenommen und wartet auf den\nNotizschlüssel — den verpackt der Browser eines Mitglieds für ``public_key``,\naber nur, wenn er ``token`` verschlüsselt in der Notiz findet.",
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "invite_id": {
+            "title": "Invite Id",
+            "type": "string"
+          },
+          "public_key": {
+            "title": "Public Key",
+            "type": "string"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "invite_id",
+          "user_id",
+          "display_name",
+          "public_key",
+          "token"
+        ],
+        "title": "PendingGrant",
         "type": "object"
       },
       "PeopleDirectory": {
@@ -25801,6 +28306,61 @@
               "null"
             ]
           },
+          "playgrounds": {
+            "properties": {
+              "areas": {
+                "items": {
+                  "$ref": "#/components/schemas/PlaygroundArea"
+                },
+                "title": "Areas",
+                "type": "array"
+              },
+              "items": {
+                "items": {
+                  "$ref": "#/components/schemas/Playground"
+                },
+                "title": "Items",
+                "type": "array"
+              },
+              "max_score": {
+                "title": "Max Score",
+                "type": "integer"
+              },
+              "source_label": {
+                "title": "Source Label",
+                "type": "string"
+              },
+              "source_url": {
+                "title": "Source Url",
+                "type": "string"
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              },
+              "types": {
+                "items": {
+                  "$ref": "#/components/schemas/PlaygroundType"
+                },
+                "title": "Types",
+                "type": "array"
+              }
+            },
+            "required": [
+              "title",
+              "source_label",
+              "source_url",
+              "types",
+              "areas",
+              "max_score",
+              "items"
+            ],
+            "title": "PlanPlaygrounds",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "policy_field": {
             "title": "Policy Field",
             "type": "string"
@@ -26338,6 +28898,7 @@
           "related",
           "places",
           "lists",
+          "playgrounds",
           "measures",
           "city_status",
           "indicators",
@@ -27666,6 +30227,58 @@
         "title": "PlanPlain",
         "type": "object"
       },
+      "PlanPlaygrounds": {
+        "properties": {
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/PlaygroundArea"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Playground"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "max_score": {
+            "title": "Max Score",
+            "type": "integer"
+          },
+          "source_label": {
+            "title": "Source Label",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "types": {
+            "items": {
+              "$ref": "#/components/schemas/PlaygroundType"
+            },
+            "title": "Types",
+            "type": "array"
+          }
+        },
+        "required": [
+          "title",
+          "source_label",
+          "source_url",
+          "types",
+          "areas",
+          "max_score",
+          "items"
+        ],
+        "title": "PlanPlaygrounds",
+        "type": "object"
+      },
       "PlanQuoted": {
         "description": "Ein Satz mit der wörtlichen Stelle, die ihn belegt.",
         "properties": {
@@ -28271,6 +30884,7 @@
               "measures",
               "places",
               "lists",
+              "playgrounds",
               "decisions"
             ],
             "title": "Key",
@@ -28988,6 +31602,171 @@
           "follow_up_caveat"
         ],
         "title": "Plans",
+        "type": "object"
+      },
+      "Playground": {
+        "description": "Eine Zeile der Bewertungstabelle der Stadt (Anhang 14.1). Die Punktzahl ist die der Stadt.",
+        "properties": {
+          "age_points": {
+            "title": "Age Points",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "area": {
+            "title": "Area",
+            "type": "string"
+          },
+          "area_m2": {
+            "title": "Area M2",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "area_points": {
+            "title": "Area Points",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "device_points": {
+            "title": "Device Points",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "devices": {
+            "title": "Devices",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "experience_points": {
+            "title": "Experience Points",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "experiences": {
+            "title": "Experiences",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "inclusion_points": {
+            "title": "Inclusion Points",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "school_score": {
+            "title": "School Score",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "score": {
+            "title": "Score",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "scored": {
+            "title": "Scored",
+            "type": "boolean"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "subdistrict": {
+            "title": "Subdistrict",
+            "type": "integer"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "area",
+          "type",
+          "subdistrict",
+          "scored",
+          "area_m2",
+          "score",
+          "school_score",
+          "area_points",
+          "devices",
+          "device_points",
+          "experiences",
+          "experience_points",
+          "age_points",
+          "inclusion_points",
+          "page",
+          "source_url"
+        ],
+        "title": "Playground",
+        "type": "object"
+      },
+      "PlaygroundArea": {
+        "properties": {
+          "area": {
+            "title": "Area",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "area",
+          "count"
+        ],
+        "title": "PlaygroundArea",
+        "type": "object"
+      },
+      "PlaygroundType": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "count"
+        ],
+        "title": "PlaygroundType",
         "type": "object"
       },
       "PolicyField": {
@@ -32847,7 +35626,6 @@
               "user",
               "research_plus",
               "mcp_access",
-              "expert",
               "council_member",
               "admin"
             ],
@@ -32861,7 +35639,6 @@
           "permissions": {
             "items": {
               "enum": [
-                "budget",
                 "mandate",
                 "premium_models",
                 "mcp",
@@ -34846,6 +37623,224 @@
         "title": "RunoffStrengthGroup",
         "type": "object"
       },
+      "SchulJahr": {
+        "description": "Ein Schuljahr: ``year`` ist der Beginn (2025 = 2025/26).",
+        "properties": {
+          "classes": {
+            "title": "Classes",
+            "type": "integer"
+          },
+          "pupils": {
+            "title": "Pupils",
+            "type": "integer"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "pupils",
+          "classes"
+        ],
+        "title": "SchulJahr",
+        "type": "object"
+      },
+      "SchulProfil": {
+        "description": "Schüler*innen und Klassen einer Schule (``CouncilStore.school_profile``).\n\n``series`` ist die Reihe der Schule — heute meist ein Schuljahr, sie wächst\nmit den Ausgaben des Jahrbuchs. ``source`` belegt Schüler*innen und Klassen,\n``ganztag_source`` die Ganztagszahl (eigene Tabelle des Jahrbuchs).",
+        "properties": {
+          "addresses": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Addresses",
+            "type": "array"
+          },
+          "classes": {
+            "title": "Classes",
+            "type": "integer"
+          },
+          "form_label": {
+            "title": "Form Label",
+            "type": "string"
+          },
+          "ganztag": {
+            "title": "Ganztag",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "ganztag_source": {
+            "description": "Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.",
+            "properties": {
+              "as_of": {
+                "title": "As Of",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "citation": {
+                "title": "Citation",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "label": {
+                "title": "Label",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "title": "Url",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "label",
+              "citation",
+              "as_of",
+              "url"
+            ],
+            "title": "SchulQuelle",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pupils": {
+            "title": "Pupils",
+            "type": "integer"
+          },
+          "school_year": {
+            "title": "School Year",
+            "type": "string"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/SchulJahr"
+            },
+            "title": "Series",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "source": {
+            "description": "Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.",
+            "properties": {
+              "as_of": {
+                "title": "As Of",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "citation": {
+                "title": "Citation",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "label": {
+                "title": "Label",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "title": "Url",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "label",
+              "citation",
+              "as_of",
+              "url"
+            ],
+            "title": "SchulQuelle",
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "form_label",
+          "school_year",
+          "pupils",
+          "classes",
+          "ganztag",
+          "series",
+          "addresses",
+          "source",
+          "ganztag_source"
+        ],
+        "title": "SchulProfil",
+        "type": "object"
+      },
+      "SchulQuelle": {
+        "description": "Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.",
+        "properties": {
+          "as_of": {
+            "title": "As Of",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "citation": {
+            "title": "Citation",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "title": "Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "title": "Url",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "citation",
+          "as_of",
+          "url"
+        ],
+        "title": "SchulQuelle",
+        "type": "object"
+      },
       "ScreenContext": {
         "description": "Was die Person vor sich hatte, als sie die Ratsfrage gestellt hat.\n\n**Wozu.** Eine Frage aus Lottis Fenster trägt ihren Gegenstand oft nicht\nim Wortlaut: „Und wer hat das beantragt?\" steht neben einer Tabellenzeile,\ndie das „das\" benennt. Ohne den Bildschirm sucht das Archiv nach nichts.\n\n**Kürzer gedeckelt als bei ``/explain``** (600 statt 1.200 Zeichen): Dort\nTRÄGT der Element-Text die Antwort, hier ist er Beiwerk — die Antwort\nkommt aus den Beschlüssen, und ein langer Baustein verdrängte sie nur.",
         "properties": {
@@ -34895,6 +37890,58 @@
           "route"
         ],
         "title": "ScreenContext",
+        "type": "object"
+      },
+      "SeenIn": {
+        "description": "Was im Rückblick als gesehen gelten soll.\n\nMit ``ids`` genau diese Einträge, sonst alle des Fensters — eingeschränkt\nauf ``kind`` und ``committee``, wenn gesetzt (eine Gremiengruppe).",
+        "properties": {
+          "committee": {
+            "maxLength": 300,
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Ids",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "protocol",
+              "agenda",
+              "agenda_change"
+            ],
+            "title": "Kind",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "until": {
+            "format": "date-time",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "since",
+          "until"
+        ],
+        "title": "SeenIn",
         "type": "object"
       },
       "SessionCourse": {
@@ -35209,6 +38256,9 @@
           },
           "budget_context": {
             "$ref": "#/components/schemas/ItemBudgetContext"
+          },
+          "budget_findings": {
+            "$ref": "#/components/schemas/ItemBudgetFindings"
           },
           "committee": {
             "title": "Committee",
@@ -35804,6 +38854,10 @@
             "title": "Description",
             "type": "string"
           },
+          "page_title": {
+            "title": "Page Title",
+            "type": "string"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -35811,9 +38865,275 @@
         },
         "required": [
           "description",
+          "page_title",
           "title"
         ],
         "title": "SharePreview",
+        "type": "object"
+      },
+      "SharedNote": {
+        "description": "Eine gemeinsame Notiz aus Sicht eines Mitglieds: der eigene, mit dem\neigenen Datenschlüssel verpackte Notizschlüssel und wer dabei ist. Den\nInhalt gibt es nur verschlüsselt über die Live-Verbindung.",
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "key_ct": {
+            "title": "Key Ct",
+            "type": "string"
+          },
+          "key_iv": {
+            "title": "Key Iv",
+            "type": "string"
+          },
+          "key_version": {
+            "title": "Key Version",
+            "type": "integer"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/SharedNoteMember"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "owner_id": {
+            "title": "Owner Id",
+            "type": "integer"
+          },
+          "pending": {
+            "items": {
+              "$ref": "#/components/schemas/PendingGrant"
+            },
+            "title": "Pending",
+            "type": "array"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "editor"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "target": {
+            "description": "Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine\nÜbersicht aller Notizen sagt, worum es jeweils geht.",
+            "properties": {
+              "committee": {
+                "title": "Committee",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "session_date": {
+                "title": "Session Date",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              }
+            },
+            "required": [
+              "title",
+              "committee",
+              "session_date"
+            ],
+            "title": "NoteTarget",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "target_key": {
+            "title": "Target Key",
+            "type": "string"
+          },
+          "target_kind": {
+            "enum": [
+              "agenda_item",
+              "decision"
+            ],
+            "title": "Target Kind",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "target_kind",
+          "target_key",
+          "role",
+          "owner_id",
+          "key_iv",
+          "key_ct",
+          "key_version",
+          "members",
+          "pending",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SharedNote",
+        "type": "object"
+      },
+      "SharedNoteIn": {
+        "properties": {
+          "key_ct": {
+            "maxLength": 128,
+            "title": "Key Ct",
+            "type": "string"
+          },
+          "key_iv": {
+            "maxLength": 32,
+            "title": "Key Iv",
+            "type": "string"
+          },
+          "key_version": {
+            "minimum": 1.0,
+            "title": "Key Version",
+            "type": "integer"
+          },
+          "snapshot": {
+            "maxLength": 2097152,
+            "title": "Snapshot",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "snapshot_iv": {
+            "maxLength": 32,
+            "title": "Snapshot Iv",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_key": {
+            "maxLength": 40,
+            "title": "Target Key",
+            "type": "string"
+          },
+          "target_kind": {
+            "enum": [
+              "agenda_item",
+              "decision"
+            ],
+            "title": "Target Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target_kind",
+          "target_key",
+          "key_iv",
+          "key_ct",
+          "key_version"
+        ],
+        "title": "SharedNoteIn",
+        "type": "object"
+      },
+      "SharedNoteInvite": {
+        "description": "Eine Einladung. Der Link entsteht im Browser: Kennung hier, Geheimnis\nim Anker, den der Server nie sieht.",
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "expires_at",
+          "created_at"
+        ],
+        "title": "SharedNoteInvite",
+        "type": "object"
+      },
+      "SharedNoteInvites": {
+        "properties": {
+          "invites": {
+            "items": {
+              "$ref": "#/components/schemas/SharedNoteInvite"
+            },
+            "title": "Invites",
+            "type": "array"
+          }
+        },
+        "required": [
+          "invites"
+        ],
+        "title": "SharedNoteInvites",
+        "type": "object"
+      },
+      "SharedNoteList": {
+        "properties": {
+          "invitations": {
+            "items": {
+              "$ref": "#/components/schemas/NoteInvitation"
+            },
+            "title": "Invitations",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/SharedNote"
+            },
+            "title": "Notes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "notes",
+          "invitations"
+        ],
+        "title": "SharedNoteList",
+        "type": "object"
+      },
+      "SharedNoteMember": {
+        "description": "Ein Mitglied einer gemeinsamen Notiz — Anzeigename, keine Adresse.",
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "editor"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "user_id",
+          "display_name",
+          "role"
+        ],
+        "title": "SharedNoteMember",
         "type": "object"
       },
       "SimilarDecision": {
@@ -35891,6 +39211,182 @@
           "score"
         ],
         "title": "SimilarDecision",
+        "type": "object"
+      },
+      "SitemapDecision": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lastmod": {
+            "title": "Lastmod",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "lastmod"
+        ],
+        "title": "SitemapDecision",
+        "type": "object"
+      },
+      "SitemapIndex": {
+        "description": "The years of the sitemap (council/store_sitemap.py). ``items`` says\nwhether agenda item pages are listed — they are only with the flag\n``punkt-seite``.",
+        "properties": {
+          "items": {
+            "title": "Items",
+            "type": "boolean"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapYearSummary"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "years",
+          "items"
+        ],
+        "title": "SitemapIndex",
+        "type": "object"
+      },
+      "SitemapItem": {
+        "properties": {
+          "item_number": {
+            "title": "Item Number",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "lastmod": {
+            "title": "Lastmod",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ksinr",
+          "item_number",
+          "lastmod"
+        ],
+        "title": "SitemapItem",
+        "type": "object"
+      },
+      "SitemapSession": {
+        "properties": {
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "lastmod": {
+            "title": "Lastmod",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ksinr",
+          "lastmod"
+        ],
+        "title": "SitemapSession",
+        "type": "object"
+      },
+      "SitemapTopic": {
+        "properties": {
+          "lastmod": {
+            "title": "Lastmod",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "lastmod"
+        ],
+        "title": "SitemapTopic",
+        "type": "object"
+      },
+      "SitemapTopics": {
+        "properties": {
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapTopic"
+            },
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "topics"
+        ],
+        "title": "SitemapTopics",
+        "type": "object"
+      },
+      "SitemapYearPages": {
+        "description": "Every public page of one year, for ``/sitemaps/council-<year>.xml``.",
+        "properties": {
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapDecision"
+            },
+            "title": "Decisions",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapSession"
+            },
+            "title": "Sessions",
+            "type": "array"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "decisions",
+          "sessions",
+          "items"
+        ],
+        "title": "SitemapYearPages",
+        "type": "object"
+      },
+      "SitemapYearSummary": {
+        "properties": {
+          "lastmod": {
+            "title": "Lastmod",
+            "type": "string"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": "integer"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "lastmod",
+          "pages"
+        ],
+        "title": "SitemapYearSummary",
         "type": "object"
       },
       "SocialDecision": {
@@ -37099,6 +40595,10 @@
             "title": "Groups",
             "type": "array"
           },
+          "hidden": {
+            "title": "Hidden",
+            "type": "integer"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/TodayUpdate"
@@ -37124,6 +40624,7 @@
           "until",
           "first_visit",
           "total",
+          "hidden",
           "counts",
           "items",
           "groups"
@@ -37837,7 +41338,6 @@
           "permissions": {
             "items": {
               "enum": [
-                "budget",
                 "mandate",
                 "premium_models",
                 "mcp",
@@ -37854,7 +41354,6 @@
               "user",
               "research_plus",
               "mcp_access",
-              "expert",
               "council_member",
               "admin"
             ],
@@ -37867,7 +41366,6 @@
                 "user",
                 "research_plus",
                 "mcp_access",
-                "expert",
                 "council_member",
                 "admin"
               ],
@@ -38388,7 +41886,6 @@
               "user",
               "research_plus",
               "mcp_access",
-              "expert",
               "council_member",
               "admin"
             ],
@@ -38402,7 +41899,6 @@
                 "user",
                 "research_plus",
                 "mcp_access",
-                "expert",
                 "council_member",
                 "admin"
               ],
@@ -39442,6 +42938,71 @@
         "summary": "Bereich Gesehen",
         "tags": [
           "activity"
+        ]
+      }
+    },
+    "/api/admin/benchmarks": {
+      "get": {
+        "description": "Alle Pipelines mit ihren Stufen (Modell heute, Nutzung 30 Tage) und alle\nBenchmarks mit Status und ihren Läufen in Kurzform.",
+        "operationId": "benchmarks_overview_api_admin_benchmarks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBenchmarks"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Benchmarks Overview",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/benchmarks/{key}": {
+      "get": {
+        "description": "Die Läufe eines Benchmarks vollständig, neueste zuerst.",
+        "operationId": "benchmark_runs_api_admin_benchmarks__key__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBenchmarkRuns"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Benchmark Runs",
+        "tags": [
+          "admin"
         ]
       }
     },
@@ -40950,6 +44511,50 @@
           }
         },
         "summary": "Stats Thumbs Down",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/stats/traffic": {
+      "get": {
+        "description": "Where visits come from and which crawlers read the site.\n\nTwo halves of the question whether search engines and AI services find\nRatslotse: the people they send (by source) and their own requests (by\ncrawler). Categories only — see ``kern/traffic.py``.",
+        "operationId": "stats_traffic_api_admin_stats_traffic_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHerkunft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stats Traffic",
         "tags": [
           "admin"
         ]
@@ -43188,7 +46793,7 @@
     },
     "/api/council/budget/plan/{key}": {
       "get": {
-        "description": "Haushaltsposten, deren eigener Text den Plan nennt — nur mit dem Recht ``budget``.",
+        "description": "Haushaltsposten, deren eigener Text den Plan nennt — öffentlich wie der\nganze Haushalt (seit 12/2026; die Route liegt unter /api/council/budget).",
         "operationId": "plan_budget_api_council_budget_plan__key__get",
         "parameters": [
           {
@@ -44990,6 +48595,124 @@
         ]
       }
     },
+    "/api/council/documents/{document_id}/page/{page}": {
+      "get": {
+        "description": "Eine Seite einer Unterlage als Bild — gerendert einmal, dann aus der Ablage.",
+        "operationId": "document_page_image_api_council_documents__document_id__page__page__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "page",
+            "required": true,
+            "schema": {
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "w",
+            "required": false,
+            "schema": {
+              "default": 640,
+              "title": "W",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Eine Seite einer Unterlage als JPEG, für die Vorschau an einem Notiz-Verweis. `w` ist 320, 640 oder 1280 (die Vergrößerung). Eine getfile-Kennung nennt ein festes Dokument, die Antwort ist deshalb lange cachebar."
+          },
+          "404": {
+            "description": "Unbekannte Unterlage oder Seite, die es nicht gibt."
+          },
+          "413": {
+            "description": "Die Unterlage ist für eine Vorschau zu groß."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "description": "Das Ratsinfo hat das PDF nicht geliefert."
+          },
+          "503": {
+            "description": "Auf diesem Server gibt es keine Vorschau (PyMuPDF fehlt)."
+          }
+        },
+        "summary": "Document Page Image",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/documents/{document_id}/pages": {
+      "get": {
+        "description": "Wie viele Seiten eine Unterlage hat — aus dem Steckbrief, sonst aus dem PDF.",
+        "operationId": "document_pages_api_council_documents__document_id__pages_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentPages"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Document Pages",
+        "tags": [
+          "council"
+        ]
+      }
+    },
     "/api/council/elected": {
       "get": {
         "description": "Der gewählte Rat nach der letzten Ratswahl, bevor er in den Protokollen\nsteht: wer ab dem 1. November einen Sitz hat, mit Liste, Wahlbereich und\nPersonenstimmen.\n\nOhne Anmeldung lesbar: Es ist das bekannt gemachte Wahlergebnis, und die\nAngaben (Name, Beruf, Jahrgang) stammen aus der amtlichen Bekanntmachung\nder Wahlvorschläge.",
@@ -45392,6 +49115,52 @@
           }
         },
         "summary": "Heute",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/indexnow-key/{file}": {
+      "get": {
+        "description": "The key file IndexNow asks for — public, like the sitemap.\n\nA search engine believes a list of changed addresses only after it has\nread the key at `https://ratslotse.de/<key>.txt`; `next.config.mjs` passes\nexactly that address through to here. Only the right name gets an answer,\nso the address does not give the key away to anyone who does not know it.",
+        "operationId": "indexnow_key_file_api_council_indexnow_key__file__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "file",
+            "required": true,
+            "schema": {
+              "title": "File",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The IndexNow key as plain text. Search engines fetch it as `/<key>.txt` on the site to check that a submission of changed addresses comes from the owner (council/indexnow.py)."
+          },
+          "404": {
+            "description": "No key set, or the file name is not the key."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Indexnow Key File",
         "tags": [
           "council"
         ]
@@ -46458,6 +50227,93 @@
         ]
       }
     },
+    "/api/council/sitemap": {
+      "get": {
+        "description": "The years with public council pages, each with its page count and the\ndate of its newest change.",
+        "operationId": "sitemap_index_api_council_sitemap_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapIndex"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sitemap Index",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/sitemap/topics": {
+      "get": {
+        "description": "Topic pages (entities with at least one decision, never people).",
+        "operationId": "sitemap_topics_api_council_sitemap_topics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapTopics"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sitemap Topics",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/sitemap/{year}": {
+      "get": {
+        "description": "All public pages of one year (by session date): decisions, sessions\nand — with the flag ``punkt-seite`` — public agenda items.",
+        "operationId": "sitemap_year_api_council_sitemap__year__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "title": "Year",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapYearPages"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sitemap Year",
+        "tags": [
+          "council"
+        ]
+      }
+    },
     "/api/council/template/{kvonr}/follow": {
       "delete": {
         "operationId": "unfollow_vorlage_api_council_template__kvonr__follow_delete",
@@ -46594,6 +50450,9 @@
               "application/json": {
                 "schema": {
                   "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/NumberOfTheWeekBudget"
+                    },
                     {
                       "$ref": "#/components/schemas/NumberOfTheWeekAmount"
                     },
@@ -47071,9 +50930,278 @@
         ]
       }
     },
+    "/api/note-invites/address/{invite_id}": {
+      "get": {
+        "operationId": "address_invite_info_api_note_invites_address__invite_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invite_id",
+            "required": true,
+            "schema": {
+              "title": "Invite Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteInvitation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Address Invite Info",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/api/note-invites/address/{invite_id}/accept": {
+      "post": {
+        "description": "Annehmen. Das Konto braucht dafür ein Schlüsselpaar (``PUT /identity``),\nsonst kann niemand den Notizschlüssel für es verpacken. Wer gerade in der\nNotiz ist, bekommt Bescheid und übergibt ihn sofort.",
+        "operationId": "accept_address_invite_api_note_invites_address__invite_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invite_id",
+            "required": true,
+            "schema": {
+              "title": "Invite Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteInvitation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept Address Invite",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/api/note-invites/address/{invite_id}/decline": {
+      "post": {
+        "description": "Ablehnen. Die einladende Person erfährt es nicht eigens.",
+        "operationId": "decline_address_invite_api_note_invites_address__invite_id__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invite_id",
+            "required": true,
+            "schema": {
+              "title": "Invite Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Abgelehnt"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decline Address Invite",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/api/note-invites/address/{invite_id}/join": {
+      "post": {
+        "description": "Beitreten, sobald die Übergabe da ist: Der Browser hat den Schlüssel mit\ndem eigenen privaten Schlüssel ausgepackt und mit dem Datenschlüssel neu\nverpackt.",
+        "operationId": "join_address_invite_api_note_invites_address__invite_id__join_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invite_id",
+            "required": true,
+            "schema": {
+              "title": "Invite Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddressJoinIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedNote"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Join Address Invite",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/api/note-invites/{invite_id}": {
+      "get": {
+        "operationId": "invite_info_api_note_invites__invite_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invite_id",
+            "required": true,
+            "schema": {
+              "title": "Invite Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteInviteInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Invite Info",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/api/note-invites/{invite_id}/accept": {
+      "post": {
+        "description": "Beitreten: Der Browser hat den Schlüssel mit dem Anker ausgepackt und mit\ndem eigenen Datenschlüssel neu verpackt. Prüfen kann der Server das nicht —\nwer Unsinn schickt, sperrt nur sich selbst aus.",
+        "operationId": "accept_invite_api_note_invites__invite_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invite_id",
+            "required": true,
+            "schema": {
+              "title": "Invite Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedNote"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept Invite",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
     "/api/notes": {
       "get": {
-        "description": "Die Notizen einer Seite — ohne Filter alle (Export; entschlüsselt wird im Browser).",
+        "description": "Die Notizen einer Seite — ohne Filter alle (Übersicht und Export;\nentschlüsselt wird auf dem Gerät), dann mit dem Gegenstand in Worten.",
         "operationId": "list_notes_api_notes_get",
         "parameters": [
           {
@@ -48028,6 +52156,51 @@
           }
         },
         "summary": "Seitenaufruf",
+        "tags": [
+          "page-views"
+        ]
+      }
+    },
+    "/api/page-views/bots": {
+      "post": {
+        "description": "Crawler requests, reported by the Next.js proxy once a minute.\n\nCrawlers run no JavaScript, so the browser-side counter above never sees\nthem. The proxy forwards bot-like user agents with the path and a count;\nhere they become a category and a page kind (``kern/traffic.py``), and the\nuser agent is dropped. A user agent that matches no category is not\ncounted at all.\n\n**Only from this host.** Everyone else gets 403 — otherwise anyone could\nwrite crawler numbers. There is no account and no token: the caller is\nthe frontend server next door.",
+        "operationId": "bot_hits_api_page_views_bots_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BotHitsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Not from this host"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bot Hits",
         "tags": [
           "page-views"
         ]
@@ -49087,6 +53260,539 @@
         "summary": "Stats",
         "tags": [
           "quiz"
+        ]
+      }
+    },
+    "/api/shared-notes": {
+      "get": {
+        "operationId": "list_shared_api_shared_notes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "target_kind",
+            "required": false,
+            "schema": {
+              "enum": [
+                "agenda_item",
+                "decision"
+              ],
+              "title": "Target Kind",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "target_key",
+            "required": false,
+            "schema": {
+              "title": "Target Key",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedNoteList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Shared",
+        "tags": [
+          "notes"
+        ]
+      },
+      "post": {
+        "operationId": "create_shared_api_shared_notes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharedNoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedNote"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Shared",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/api/shared-notes/identity": {
+      "get": {
+        "operationId": "get_identity_api_shared_notes_identity_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteIdentityState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Identity",
+        "tags": [
+          "notes"
+        ]
+      },
+      "put": {
+        "description": "Das eigene Schlüsselpaar anlegen — oder ersetzen, wenn sich das alte\nnicht mehr öffnen ließ. Prüfen kann der Server die Verpackung nicht: Wer\nUnsinn schickt, kann nur selbst keine Einladung per Adresse annehmen.",
+        "operationId": "put_identity_api_shared_notes_identity_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteIdentityState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Identity",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/api/shared-notes/{note_id}": {
+      "delete": {
+        "description": "Nur die Leitung löscht die Notiz für alle; ein Mitglied verlässt sie\nüber ``DELETE /{id}/members/{eigene Kennung}``.",
+        "operationId": "delete_shared_api_shared_notes__note_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "title": "Note Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Gelöscht"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Shared",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/api/shared-notes/{note_id}/address-invites": {
+      "post": {
+        "description": "Ein bestimmtes Konto einladen. Die Antwort ist IMMER dieselbe — ob es\nzu der Adresse ein Konto gibt, erfährt niemand (auch nicht über die\nDauer: Einladung, Titel und Meldung entstehen erst nach der Antwort).",
+        "operationId": "invite_address_api_shared_notes__note_id__address_invites_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "title": "Note Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddressInviteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Invite Address",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/api/shared-notes/{note_id}/grants/{invite_id}": {
+      "post": {
+        "description": "Ein Mitglied übergibt den Notizschlüssel an ein Konto, das eine\nEinladung per Adresse angenommen hat — verpackt für dessen öffentlichen\nSchlüssel, den der Server nicht öffnen kann.",
+        "operationId": "grant_invite_api_shared_notes__note_id__grants__invite_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "title": "Note Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "invite_id",
+            "required": true,
+            "schema": {
+              "title": "Invite Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Übergeben"
+          },
+          "409": {
+            "description": "Nicht mehr offen"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Grant Invite",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/api/shared-notes/{note_id}/invites": {
+      "get": {
+        "description": "Die Leitung sieht alle offenen Einladungen, ein Mitglied nur seine eigenen.",
+        "operationId": "list_invites_api_shared_notes__note_id__invites_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "title": "Note Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedNoteInvites"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Invites",
+        "tags": [
+          "notes"
+        ]
+      },
+      "post": {
+        "description": "Jedes Mitglied darf einladen: Den Notizschlüssel kennt es ohnehin.",
+        "operationId": "create_invite_api_shared_notes__note_id__invites_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "title": "Note Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedNoteInvite"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Invite",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/api/shared-notes/{note_id}/invites/{invite_id}": {
+      "delete": {
+        "operationId": "delete_invite_api_shared_notes__note_id__invites__invite_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "title": "Note Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "invite_id",
+            "required": true,
+            "schema": {
+              "title": "Invite Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Zurückgezogen"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Invite",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/api/shared-notes/{note_id}/members/{member_id}": {
+      "delete": {
+        "description": "Selbst gehen darf jedes Mitglied; andere entfernen nur die Leitung.",
+        "operationId": "remove_member_api_shared_notes__note_id__members__member_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "title": "Note Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Entfernt"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Member",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/api/shared-notes/{note_id}/ticket": {
+      "post": {
+        "operationId": "live_ticket_api_shared_notes__note_id__ticket_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "title": "Note Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveTicket"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Live Ticket",
+        "tags": [
+          "notes"
         ]
       }
     },
@@ -50436,6 +55142,100 @@
           }
         },
         "summary": "Updates",
+        "tags": [
+          "today"
+        ]
+      }
+    },
+    "/api/today/updates/seen": {
+      "delete": {
+        "description": "Alles, was in diesem Fenster weggeklickt wurde, wieder einblenden.",
+        "operationId": "unmark_seen_api_today_updates_seen_delete",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "since",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "Since",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "Until",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayUpdates"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unmark Seen",
+        "tags": [
+          "today"
+        ]
+      },
+      "post": {
+        "description": "Einträge aus dem Rückblick wegklicken; Antwort: die neue erste Seite.\n\nWelche Einträge es gibt und wann sie eingegangen sind, liest der Server\nselbst aus dem Fenster — eine Kennung, die dort nicht vorkommt, bleibt\nfolgenlos. Der Eingang wird mitgemerkt, damit eine spätere\nTagesordnungsänderung derselben Sitzung wieder erscheint.",
+        "operationId": "mark_seen_api_today_updates_seen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayUpdates"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mark Seen",
         "tags": [
           "today"
         ]

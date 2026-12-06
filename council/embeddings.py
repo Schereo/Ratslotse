@@ -118,6 +118,49 @@ PAIR_MAX_CHARS = int(os.environ.get("COUNCIL_PAIR_MAX_CHARS", "260"))
 _RERANK_CACHE: dict[tuple, float] = {}
 _RERANK_CACHE_MAX = 4000
 
+# Batching without padding waste. Every batch is padded to its longest pair,
+# so fastembed's default (64 pairs in the order they come) pads short pairs up
+# to the longest of 64. Sorting the pairs by token length and scoring them in
+# batches of 16 removes most of that padding; the scores stay bit-identical
+# (attention masks the padding). Measured on the dev VM (Ryzen 3700X, 6 cores)
+# over the pairs of 25 gold questions, ~110 pairs each, 04.12.2026:
+#   fastembed default                 4072 ms
+#   sorted by characters, batch 16    3924 ms
+#   sorted by tokens, batch 16        3552 ms   <- this
+#   own ONNX batches, batch 16        3484 ms   (not worth bypassing fastembed)
+# Characters are a poor proxy for tokens, hence the tokenizer. int8 models
+# were measured too: 1.1x faster, but they reorder ~9 % of the top 40.
+RERANK_BATCH = 16
+
+
+def _pair_lengths(reranker, query: str, texts: list[str]) -> list[int]:
+    """Token length of each ``(query, text)`` pair, as the model will see it.
+
+    Uses the tokenizer fastembed has already loaded (``TextCrossEncoder.model.
+    tokenizer``, fastembed 0.8). If that attribute moves in a later version,
+    character length stands in — slower, never wrong."""
+    tokenizer = getattr(getattr(reranker, "model", None), "tokenizer", None)
+    if tokenizer is not None:
+        try:
+            # The tokenizer pads to the longest pair; the mask holds the real length.
+            return [sum(e.attention_mask) for e in tokenizer.encode_batch(
+                [(query, t) for t in texts])]
+        except Exception:  # noqa: BLE001 — only the order is at stake, not the scores
+            pass
+    return [len(t) for t in texts]
+
+
+def _score(query: str, texts: list[str]) -> list[float]:
+    """Cross-encoder scores for ``texts`` in their given order."""
+    reranker = _get_reranker()
+    lengths = _pair_lengths(reranker, query, texts)
+    order = sorted(range(len(texts)), key=lengths.__getitem__)
+    scores = [0.0] * len(texts)
+    for k, s in zip(order, reranker.rerank(query, [texts[k] for k in order],
+                                           batch_size=RERANK_BATCH)):
+        scores[k] = float(s)
+    return scores
+
 
 def rerank(query: str, docs: list[tuple], max_chars: int | None = None) -> list[tuple]:
     """Reorder ``(id, text)`` candidates by cross-encoder relevance to ``query``.
@@ -147,7 +190,7 @@ def rerank(query: str, docs: list[tuple], max_chars: int | None = None) -> list[
         else:
             werte[i] = treffer
     if offen:
-        scores = list(_get_reranker().rerank(query, [t for _k, _i, t in offen]))
+        scores = _score(query, [t for _k, _i, t in offen])
         for (key, i, _t), s in zip(offen, scores):
             werte[i] = float(s)
             if len(_RERANK_CACHE) >= _RERANK_CACHE_MAX:

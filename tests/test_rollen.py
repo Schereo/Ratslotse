@@ -35,66 +35,39 @@ def test_admin_traegt_jedes_recht():
     assert roles.permissions_for(["admin"]) == frozenset(roles.PERMISSIONS)
 
 
-def test_die_standardrolle_traegt_den_haushalt():
-    """Seit 08.11.2026 (Tims Entscheidung) hat jedes Konto den Haushalt — die
-    Standardrolle trägt `budget`, und sie gilt auch ohne Zeile in
-    `web_user_roles`. Bis dahin trug sie bewusst kein Recht."""
-    assert roles.permissions_for([roles.DEFAULT_ROLE]) == frozenset({"budget"})
-    assert roles.permissions_for([]) == frozenset({"budget"})
-    assert "mandate" not in roles.permissions_for([])
+def test_die_standardrolle_traegt_kein_recht():
+    """Die Standardrolle gilt auch ohne Zeile in `web_user_roles` — was sie
+    trägt, hat JEDES Konto. Vom 08.11. bis 12/2026 war das `budget`; seit der
+    Haushalt öffentlich ist, braucht ein gewöhnliches Konto kein Recht."""
+    assert roles.permissions_for([roles.DEFAULT_ROLE]) == frozenset()
+    assert roles.permissions_for([]) == frozenset()
 
 
-def test_ratsmitglied_darf_den_haushalt_und_sonst_nichts_besonderes():
+def test_ratsmitglied_traegt_mandat_und_werkzeuge():
     assert roles.permissions_for(["council_member"]) == frozenset(
-        {"budget", "mandate", "council_tools"})
+        {"mandate", "council_tools"})
     assert "admin" not in roles.permissions_for(["council_member"])
 
 
 def test_werkzeuge_nur_fuer_ratsmitglieder_und_admins():
     """Die Werkzeuge sind ein Bereich für die Ratsarbeit (Tims Wunsch
-    22.11.2026) — weder die Standardrolle noch das Fachpublikum tragen das
-    Recht. Fehlte es beim Ratsmitglied, stünde der Bereich leer da."""
+    22.11.2026) — die Standardrolle trägt das Recht nicht. Fehlte es beim
+    Ratsmitglied, stünde der Bereich leer da."""
     assert "council_tools" not in roles.permissions_for([])
-    assert "council_tools" not in roles.permissions_for(["expert"])
     assert "council_tools" in roles.permissions_for(["council_member"])
     assert "council_tools" in roles.permissions_for(["admin"])
-
-
-def test_fachpublikum_bekommt_den_haushalt_aber_kein_mandat():
-    """Der ganze Zweck der Rolle, und zugleich das, was ein Griff in die
-    falsche Zeile still kaputt macht.
-
-    Stünde hier ``mandate`` mit drin, bekäme das Fachpublikum ab Werk die
-    Tagesordnung jedes abonnierten Gremiums — und gemerkt würde es erst, wenn
-    sich jemand über die Post beschwert. Umgekehrt: fehlte ``budget``, wäre
-    die Rolle eine Rolle ohne Wirkung, und der Haushalt bliebe zu.
-    """
-    assert roles.permissions_for(["expert"]) == frozenset({"budget"})
-    assert "mandate" not in roles.permissions_for(["expert"])
-    assert "admin" not in roles.permissions_for(["expert"])
-
-
-def test_fachpublikum_ist_eine_echte_teilmenge_des_ratsmitglieds():
-    """Darauf beruht die Reihenfolge in ROLE_ORDER: Wer beide Rollen trägt,
-    soll in der Alt-Spalte als Ratsmitglied erscheinen, nicht als
-    Fachpublikum. Kippt die Teilmengen-Beziehung (weil Fachpublikum ein Recht
-    bekommt, das Ratsmitglied nicht hat), ist die Sortierung eine Lüge und
-    gehört überdacht."""
-    assert roles.ROLES["expert"].permissions < roles.ROLES["council_member"].permissions
-    assert roles.primary_role(["expert", "council_member"]) == "council_member"
 
 
 def test_recherche_plus_traegt_nur_das_modell_recht():
     """Recherche Plus ist ein ZUSATZ zu einer anderen Rolle, keine Stufe.
 
-    Trüge sie ``budget`` mit, öffnete das größere Modell nebenbei den
-    Haushalt; trüge sie gar nichts, wäre sie eine Rolle ohne Wirkung.
+    Trüge sie ein Mandat mit, bekäme das größere Modell nebenbei jede
+    Tagesordnung; trüge sie gar nichts, wäre sie eine Rolle ohne Wirkung.
     """
-    # `budget` kommt seit 11/2026 aus der Standardrolle, nicht aus dieser.
     assert roles.ROLES["research_plus"].permissions == frozenset({"premium_models"})
-    assert roles.permissions_for(["research_plus"]) == frozenset({"premium_models", "budget"})
+    assert roles.permissions_for(["research_plus"]) == frozenset({"premium_models"})
     assert roles.permissions_for(["council_member", "research_plus"]) == frozenset(
-        {"budget", "mandate", "council_tools", "premium_models"})
+        {"mandate", "council_tools", "premium_models"})
     assert roles.ROLES["research_plus"].assignable is True
 
 
@@ -102,7 +75,6 @@ def test_recherche_plus_verdraengt_in_der_alt_spalte_keine_rolle():
     """Die ausgelieferte App liest `role` — ein Ratsmitglied mit Recherche Plus
     muss dort weiter als Ratsmitglied erscheinen, ein Admin als Admin."""
     assert roles.primary_role(["research_plus", "council_member"]) == "council_member"
-    assert roles.primary_role(["research_plus", "expert"]) == "expert"
     assert roles.primary_role(["research_plus", "admin"]) == "admin"
     assert roles.ROLE_ORDER.index("research_plus") == 1
 
@@ -153,55 +125,7 @@ def test_vertrag_kennt_genau_die_rollen_und_rechte_der_registry():
     assert set(get_args(Recht)) == set(roles.PERMISSIONS)
 
 
-# ------------------------------------------------------- die Endpunkte selbst
-
-def _alle_endpunkte():
-    """Der Routen-Läufer aus dem Schwester-Wächter — bewusst geliehen statt
-    nachgebaut. Er kennt die Eigenheit, dass FastAPI eingebundene Router
-    hinter `_IncludedRouter` ablegt, und er prüft sich gegen das OpenAPI-Schema
-    selbst nach. Ein zweiter, eigener Läufer hier wäre eine zweite Gelegenheit,
-    still zu wenig zu sehen."""
-    from tests.test_endpunkt_schutz import _endpunkte
-
-    return _endpunkte()
-
-
-def _budget_endpunkte():
-    return [(m, p, n) for m, p, n in _alle_endpunkte()
-            if p.startswith("/api/council/budget")]
-
-
-def test_jede_haushalts_route_verlangt_das_haushalts_recht():
-    """DER Wächter dieses Umbaus.
-
-    Der Haushalt ist Ratsmitgliedern vorbehalten, und das hängt an einer
-    Dependency je Route. Eine vergessene Route fällt durch kein anderes Netz:
-    Sie antwortet weiter, nur eben jedem angemeldeten Konto, und kein Test
-    wird davon rot (`web/backend/CLAUDE.md`, „Schutz vergisst sich lautlos").
-    """
-    endpunkte = _budget_endpunkte()
-    assert endpunkte, ("Keine einzige /budget-Route gefunden — dann prüft dieser "
-                       "Wächter nichts mehr. `_endpunkte()` nachziehen.")
-    ohne = sorted(f"{m.upper()} {p}" for m, p, namen in endpunkte
-                  if "require_permission_budget" not in namen)
-    assert not ohne, (
-        "Diese Haushalts-Routen prüfen das Recht 'budget' nicht und sind damit "
-        "für JEDES angemeldete Konto offen:\n  " + "\n  ".join(ohne) +
-        "\n\nBeheben: `_user: dict = Depends(require_budget)` statt "
-        "`Depends(require_active)` (die Konstante steht oben in "
-        "web/backend/app/routers/council.py).")
-
-
-def test_das_haushalts_recht_haengt_an_keiner_fremden_route():
-    """Die Gegenrichtung: Eine Ausnahmeliste, die nur wächst, ist kaputt — und
-    ein Recht, das versehentlich an einer Ratsinhalts-Route hängt, sperrt
-    reguläre Nutzer*innen aus einem Bereich aus, der ihnen gehört."""
-    fremd = sorted(f"{m.upper()} {p}" for m, p, namen in _alle_endpunkte()
-                   if "require_permission_budget" in namen
-                   and not p.startswith("/api/council/budget"))
-    assert not fremd, ("Diese Routen liegen außerhalb des Haushalts, verlangen "
-                       "aber das Haushalts-Recht:\n  " + "\n  ".join(fremd))
-
+# ------------------------------------------------------- die Rechteprüfung
 
 def test_ein_tippfehler_im_rechtenamen_faellt_sofort_auf():
     """Sonst entstünde eine Dependency, die NIEMAND erfüllt — ein für alle
@@ -209,7 +133,7 @@ def test_ein_tippfehler_im_rechtenamen_faellt_sofort_auf():
     from app.deps import require_permission
 
     with pytest.raises(ValueError, match="Unbekanntes Recht"):
-        require_permission("haushalt")  # deutsch statt 'budget'
+        require_permission("werkzeuge")  # deutsch statt 'council_tools'
 
 
 # --------------------------------------------------------------- Speicherung
@@ -370,7 +294,6 @@ def test_migration_holt_eine_entzogene_rolle_nicht_zurueck(tmp_path):
         s.close()
 
 
-# Die zwei End-zu-Ende-Proben (403 für reguläre Konten, 200 fürs Ratsmitglied)
-# stehen in `test_backend_api.py`: Dort hängen die Fixtures, die je Test frische
-# Datenbanken und einen sauberen Client herstellen. Hierher kopiert wären sie
-# eine zweite, halb funktionierende Version davon.
+# Die End-zu-Ende-Probe für den Haushalt (öffentlich, auch ohne Anmeldung)
+# steht in `test_backend_api.py`: Dort hängen die Fixtures, die je Test frische
+# Datenbanken und einen sauberen Client herstellen.

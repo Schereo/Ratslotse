@@ -143,6 +143,22 @@ CREATE TABLE IF NOT EXISTS template_program_stances (
     created_at      TEXT NOT NULL
 );
 
+-- Was der Haushaltsentwurf zeigt (council/budget_findings.py): je Vorbericht
+-- (getfile-Kennung, er hängt oft an mehreren Punkten) die geprüften Befunde aus
+-- seinen Grafiken. sources_hash = gelesene Grafiken + Text + Prompt-Stand.
+-- status: ok | failed | no_charts.
+CREATE TABLE IF NOT EXISTS budget_draft_findings (
+    document_id     INTEGER PRIMARY KEY,
+    sources_hash    TEXT NOT NULL,
+    prompt_version  INTEGER NOT NULL,
+    model           TEXT,
+    verify_model    TEXT,
+    status          TEXT NOT NULL,
+    payload         TEXT,
+    cost_usd        REAL,
+    created_at      TEXT NOT NULL
+);
+
 -- Zahl der Woche (council/week_number.py, Cron zahl_der_woche): je Lauftag,
 -- an dem neu gewählt wurde, die fertige Karte für „Heute“ und die Kandidaten,
 -- unter denen gewählt wurde — ein neuer Kandidat löst die nächste Wahl aus.
@@ -1255,10 +1271,17 @@ class SchemaMixin(StoreBasis):
         # nach, bevor es merkt, dass es nichts nachzutragen gibt.
         "council_budget_execution": (None, "source_url", "ris"),
         "council_liquidity": (None, "url", "ris"),
+        # Die Schulstatistik: neu, ohne Altbestand und ohne Altspalten.
+        "council_school_stats":     (None, None, "city"),
+        "council_school_ganztag":   (None, None, "city"),
+        "council_school_forms":     (None, None, "city"),
+        "council_school_locations": (None, None, "opendata"),
         # Die Kontenebene der Teilhaushalte: neu, ohne Altbestand.
         "council_budget_accounts": (None, "url", "ris"),
     "council_enterprise_accounts": (None, None, "ris"),
         "council_company_accounts": (None, None, "ris"),
+        # Die Quartalsberichte der Beteiligungen: neu, ohne Altbestand.
+        "council_holding_forecasts": (None, None, "ris"),
         # Kredite und Zinsen: neu, ohne Altbestand — derselbe Platzhalter.
         "council_loan_notices": (None, "document_url", "ris"),
         "council_loan_items": (None, "document_url", "ris"),
@@ -4086,6 +4109,50 @@ class SchemaMixin(StoreBasis):
             "probes TEXT NOT NULL, "
             "herkunft_id INTEGER, fetched_at TEXT NOT NULL)"
         )
+        # Die Schulstatistik des Jahrbuchs (council/schulstatistik.py): je Schule
+        # und Schuljahr Schüler*innen und Klassen. `year` ist der BEGINN des
+        # Schuljahrs (2025 = 2025/26). Jede Ausgabe führt nur das aktuelle
+        # Schuljahr, die Reihe je Schule wächst deshalb erst mit den Ausgaben.
+        # `fulltime`/`parttime` nur für die Berufsbildenden Schulen (0511).
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_school_stats ("
+            "slug TEXT NOT NULL, year INTEGER NOT NULL, "
+            "name TEXT NOT NULL, form TEXT NOT NULL, "
+            "pupils INTEGER NOT NULL, classes INTEGER NOT NULL, "
+            "fulltime INTEGER, parttime INTEGER, "
+            "table_no TEXT NOT NULL, "
+            "herkunft_id INTEGER, fetched_at TEXT NOT NULL, "
+            "PRIMARY KEY (slug, year))"
+        )
+        # Die Grundschulen im Ganztag (Tabelle 0503-1): eigene Tabelle, weil sie
+        # aus einer anderen Tabelle des Jahrbuchs stammt und deshalb eine
+        # andere Herkunft trägt als Schüler- und Klassenzahl.
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_school_ganztag ("
+            "slug TEXT NOT NULL, year INTEGER NOT NULL, "
+            "pupils INTEGER NOT NULL, ganztag_pupils INTEGER NOT NULL, "
+            "herkunft_id INTEGER, fetched_at TEXT NOT NULL, "
+            "PRIMARY KEY (slug, year))"
+        )
+        # Je Schulform und Schuljahr (Übersicht 0501; Reihe der Grundschulen 0504).
+        # `foreign_pupils` gibt es nur aus 0501.
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_school_forms ("
+            "form TEXT NOT NULL, year INTEGER NOT NULL, "
+            "pupils INTEGER NOT NULL, classes INTEGER NOT NULL, "
+            "foreign_pupils INTEGER, table_no TEXT NOT NULL, "
+            "herkunft_id INTEGER, fetched_at TEXT NOT NULL, "
+            "PRIMARY KEY (form, year))"
+        )
+        # Die Schulstandorte (Open Data, dl-de/by-2.0). Mehrere Zeilen je Schule
+        # sind richtig: Außenstellen und Schulen an zwei Orten.
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_school_locations ("
+            "slug TEXT NOT NULL, site TEXT NOT NULL, "
+            "address TEXT, lat REAL NOT NULL, lon REAL NOT NULL, info_url TEXT, "
+            "herkunft_id INTEGER, fetched_at TEXT NOT NULL, "
+            "PRIMARY KEY (slug, site))"
+        )
         # Die Kontenebene der Teilhaushalte (council/budget_accounts.py): je
         # Plan, Teilhaushalt, Konto, Jahr und Spaltenart EIN Betrag — „Was
         # bringen die Parkgebühren?" fragt nach einem Sachkonto, und das stand
@@ -4145,6 +4212,46 @@ class SchemaMixin(StoreBasis):
             "probes TEXT NOT NULL, "
             "herkunft_id INTEGER, fetched_at TEXT NOT NULL, "
             "PRIMARY KEY (company, year, indicator))"
+        )
+        # Die Quartalsberichte der Beteiligungen (council/holding_quarterly.py):
+        # je Unternehmen, Jahr und Stichtag eine Zeile mit Plan und
+        # Hochrechnung — NEBENEINANDER, nie verrechnet, und nie ein Ist. Jede
+        # Hochrechnung eines Jahres bleibt als eigene Zeile stehen (Q2, Q3,
+        # Q4 und zwischenzeitliche Stände); wie sie sich zum Abschluss
+        # verhalten, wertet die Schicht nicht.
+        #
+        # Beträge in EURO, auch wo der Bericht in TEUR rechnet (`printed_unit`,
+        # `rounded_to`). `prior_reported` ist die Spalte „Vorjahr Ist“ des
+        # Berichts: ein PRÜFWERT, kein Ist (teils vorläufig, teils falsch
+        # übertragen). `plan_kind` sagt, welcher Plan es ist (ursprünglich
+        # oder geändert), `plan_text`/`plan_other` die Pläne des Seitentexts.
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_holding_forecasts ("
+            "company TEXT NOT NULL, "             # Schlüssel wie council_companies / business_plans
+            "fiscal_year INTEGER NOT NULL, "
+            "as_of TEXT NOT NULL, "               # Stichtag, ISO
+            "quarter INTEGER NOT NULL, "
+            "plan REAL NOT NULL, "
+            "plan_kind TEXT, "                    # original | adjusted | NULL
+            "plan_text REAL, "                    # Plan laut Seitentext, wenn er zur Tabelle gehört
+            "plan_other REAL, "                   # der zweite Plan des Seitentexts
+            "plan_other_kind TEXT, "
+            "forecast REAL NOT NULL, "
+            "deviation_printed REAL NOT NULL, "
+            "deviation_gap REAL NOT NULL DEFAULT 0, "  # gedruckt minus gerechnet
+            "conflict INTEGER NOT NULL DEFAULT 0, "
+            "basis TEXT NOT NULL, "               # result | subsidy_need
+            "printed_unit TEXT NOT NULL, "        # EUR | TEUR
+            "rounded_to INTEGER NOT NULL, "       # 1 | 1000
+            "sign_rule TEXT NOT NULL, "           # forecast_minus_plan | plan_minus_forecast
+            "prior_reported REAL, "
+            "statement TEXT, "                    # der Satz des Berichts zur Einhaltung des Plans
+            "template_number TEXT NOT NULL, "
+            "document_id INTEGER, "
+            "probes TEXT NOT NULL, "
+            "herkunft_id INTEGER, "
+            "fetched_at TEXT NOT NULL, "
+            "PRIMARY KEY (company, fiscal_year, as_of))"
         )
         # Kredite und Zinsen (council/loans.py): die Unterrichtungen des Rates
         # nach der Kreditrichtlinie — je Vorlage eine Zeile mit Berichts-

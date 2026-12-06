@@ -5,7 +5,7 @@ import { ErklaerBereich, Erklaert, SeitenBegriffe } from "@/components/session/b
 import { AntragKarte } from "@/components/session/aenderungsantraege";
 import { useVorschlagsfragen } from "@/lib/vorschlagsfragen";
 import { KiStern } from "@/components/ki-stern";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter, notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, ExternalLink, FileText, FileDown, GitCompareArrows, Leaf, Tag, Euro } from "lucide-react";
@@ -28,10 +28,8 @@ import { kamDirektAusSuche, suchRueckweg } from "@/lib/suchkontext";
 import { Mascot } from "@/components/mascot";
 import { Elsewhere } from "@/components/elsewhere";
 import { cn } from "@/lib/utils";
-import { useFetch } from "@/lib/use-fetch";
+import { useFetch, type Initial } from "@/lib/use-fetch";
 import { AbrufFehler } from "@/components/abruf-fehler";
-import { useAuth } from "@/lib/auth";
-import { darfHaushalt } from "@/lib/rechte";
 import { useErklaerAnker } from "@/lib/erklaer-anker";
 
 function MetaCard({ title, children }: { title: string; children: React.ReactNode }) {
@@ -173,9 +171,6 @@ function GlanceCard({
   className?: string;
 }) {
   const hasVote = d.outcome === "accepted" || d.outcome === "rejected" || !!d.vote;
-  // Für die beiden Anschlussstellen in den Haushalt weiter unten: Sie stehen
-  // nur bei Konten, die den Bereich auch öffnen dürfen.
-  const { user } = useAuth();
   return (
     <Card className={cn("p-4", className)}>
       <h2 className="font-display text-sm font-bold text-foreground">Auf einen Blick</h2>
@@ -183,7 +178,7 @@ function GlanceCard({
       <GlanceRow first label="Betrag">
         {d.amount_eur != null ? (
           <>
-            <p className="mt-0.5 font-display text-[26px] font-extrabold leading-none tracking-tight text-signal">
+            <p className="mt-0.5 font-display text-[26px] font-extrabold leading-none tracking-tight text-signal-ink">
               {formatEuro(d.amount_eur)}
             </p>
             <p className="mt-1 text-[11px] text-muted-foreground">im Beschlusstext genannt (automatisch erkannt)</p>
@@ -231,7 +226,7 @@ function GlanceCard({
           links bleibt clean. */}
       {d.deviation === "strong" && d.official_text && (
         <GlanceDisclosure
-          icon={<GitCompareArrows className="h-3.5 w-3.5 text-signal" />}
+          icon={<GitCompareArrows className="h-3.5 w-3.5 text-signal-ink" />}
           label="Vom Vorschlag abgewichen"
         >
           Der Rat hat hier nicht den Beschlussvorschlag der Verwaltung übernommen,
@@ -263,18 +258,10 @@ function GlanceCard({
           <span className="block border-l-2 border-border pl-2.5 text-foreground/85">
             „{data.template.financial_impact.trim()}“
           </span>
-          {/* Die Quellenangabe steht immer, der Weiterverweis nur bei denen,
-              die den Haushalts-Bereich überhaupt öffnen dürfen — für alle
-              anderen ist /haushalt ein 404 (lib/rechte.ts). Ohne das Gate
-              bliebe ein Satz stehen, der auf nichts zeigt. */}
           <span className="mt-1.5 block text-[11px] text-muted-foreground">
-            Aus der Vorlage, Feld „Finanzielle Auswirkungen“
-            {darfHaushalt(user) && (
-              <>
-                {" "}· wie sich das im Gesamthaushalt ausnimmt, zeigt der{" "}
-                <Link href="/haushalt" className="font-medium text-primary">Haushalt</Link>.
-              </>
-            )}
+            Aus der Vorlage, Feld „Finanzielle Auswirkungen“ · wie sich das im
+            Gesamthaushalt ausnimmt, zeigt der{" "}
+            <Link href="/haushalt" className="font-medium text-primary">Haushalt</Link>.
           </span>
         </GlanceDisclosure>
       )}
@@ -285,7 +272,7 @@ function GlanceCard({
           entweder zeigt `council_nachbewilligungen.decision_id` auf genau
           diesen Beschluss, oder seine Vorlage steht im Bürgschafts-Zeitstrahl.
           Sonst kommt sie gar nicht (`budget_link === null`). */}
-      {darfHaushalt(user) && data.budget_link && (
+      {data.budget_link && (
         <GlanceRow>
           <Link href={data.budget_link.href}
             className="group flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-xl border border-border bg-card px-3 py-2.5 transition-colors hover:border-primary/40">
@@ -449,7 +436,7 @@ function SubvoteTimeline({ d, subVotes }: { d: CouncilDecision; subVotes: Counci
               )}
               aria-hidden
             />
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-signal">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-signal-ink">
               {kind}{factions.length > 0 ? ` · ${factions.join(", ")}` : ""}
             </p>
             <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -649,7 +636,7 @@ function DecisionTags({ detail }: { detail: DecisionDetail }) {
   );
 }
 
-function DecisionDetailInner() {
+function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> }) {
   const sp = useSearchParams();
   const id = sp.get("id");
   const suche = suchRueckweg(sp.get("suche"));
@@ -660,7 +647,7 @@ function DecisionDetailInner() {
   const { data, loading, error, refetch } = useFetch<DecisionDetail>(id ? `/council/decision/${id}` : null,
     // Still: Die Seite zeigt den Fehler selbst (<AbrufFehler>) — der Toast
     // daneben sagte denselben Satz ein zweites Mal.
-    { quiet: true });
+    { quiet: true, initial });
   // Für „Zuletzt angesehen" (Dashboard) und die Command-Palette merken.
   useEffect(() => {
     const dec = data?.decision;
@@ -863,7 +850,18 @@ function DecisionDetailInner() {
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-meta text-muted-foreground">
           <OutcomeDot outcome={d.outcome} />
           <span title={d.committee}>
-            {shortCommittee(d.committee)} · {formatDate(d.session_date)}
+            {/* The way to the session, as a real link: guests have no "Zurück"
+                (lib/zurueck.ts), and a crawler follows nothing but anchors —
+                until 12/2026 the page pointed to its session only in the
+                council info system. */}
+            {d.ksinr ? (
+              <Link href={sitzungHref(d.ksinr)}
+                className="inline-flex min-h-6 items-center underline decoration-muted-foreground/40 underline-offset-2 transition-colors hover:text-foreground hover:decoration-foreground">
+                {shortCommittee(d.committee)} · {formatDate(d.session_date)}
+              </Link>
+            ) : (
+              <>{shortCommittee(d.committee)} · {formatDate(d.session_date)}</>
+            )}
             {d.item_number ? ` · TOP ${d.item_number}` : ""}
           </span>
           {d.template_number && <span className="font-mono text-meta">{d.template_number}</span>}
@@ -1084,10 +1082,10 @@ function FragZumBeschluss({ d, hatVorlage }: { d: CouncilDecision; hatVorlage: b
   );
 }
 
-export default function DecisionDetailPage() {
-  return (
-    <Suspense fallback={<DetailSkeleton />}>
-      <DecisionDetailInner />
-    </Suspense>
-  );
+/** No Suspense boundary around the content (until 12/2026 there was one for
+ *  `useSearchParams`): the route is dynamic, nothing is prerendered, and a
+ *  boundary would make React stream the content as a hidden block — for a
+ *  crawler without JavaScript the page stayed empty (lib/full-page.ts). */
+export default function DecisionDetailPage({ initial }: { initial?: Initial<DecisionDetail> }) {
+  return <DecisionDetailInner initial={initial} />;
 }

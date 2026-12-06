@@ -221,7 +221,7 @@ private struct AdminUserRow: Decodable, Sendable, Identifiable { let id: Int; le
 /// vorhandene Rollen aber auch ohne Eintrag an (`roles` oben).
 ///
 /// Reihenfolge wie `ROLE_ORDER` in `kern/roles.py`: schwächste zuerst.
-private let ADMIN_ROLLEN: [(String, String)] = [("research_plus", "Recherche Plus"), ("mcp_access", "MCP-Zugang"), ("expert", "Fachpublikum"), ("council_member", "Ratsmitglied"), ("admin", "Admin")]
+private let ADMIN_ROLLEN: [(String, String)] = [("research_plus", "Recherche Plus"), ("mcp_access", "MCP-Zugang"), ("council_member", "Ratsmitglied"), ("admin", "Admin")]
 private struct AdminUsersView: View {
     let model: AppModel; @State private var users: [AdminUserRow] = []; @State private var query = ""; @State private var error: String?
     // Name UND Adresse durchsuchen: Man erinnert sich an „Anne", nicht an ihre

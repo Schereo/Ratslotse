@@ -11,6 +11,7 @@
  */
 import { test, expect } from "@playwright/test";
 import { zustandsDatei } from "./konten";
+import { fetchInBrowser } from "./helpers";
 
 const MOCK_SESSION = {
   ksinr: 42,
@@ -256,6 +257,8 @@ test.describe("Ratsinformationssystem", () => {
  */
 test.describe("Geteilte Sitzung ohne Konto", () => {
   test.beforeEach(async ({ page }) => {
+    // Die Sitzung 42 gibt es nur gestubbt — im Browser (s. `fetchInBrowser`).
+    await fetchInBrowser(page);
     await page.route("**/api/council/session/42", (route) =>
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(MOCK_DETAIL) }),
     );

@@ -132,3 +132,11 @@ entfernt, das unveröffentlichte Android-Gerüst unter `web/frontend/android`
 im November 2026 ebenfalls. Unter iOS wird ausschließlich dieses
 SwiftUI-Projekt gebaut. Landingpage, Changelog, Doku und geteilte `/g`-Snapshots bleiben bewusst im
 Web.
+
+**Eine Ausnahme: gemeinsame Notizen.** Sie sind ein Live-Dokument (Yjs,
+TipTap, Ende-zu-Ende verschlüsselt), für das es nativ keinen Baustein gibt.
+Seit 12/2026 (Tims Entscheidung 04.12.2026) zeigt die App sie mit dem Code des
+Webs: `web/frontend/embed/notiz` wird zu `Resources/shared-note.html`
+gebündelt und in `EmbeddedNotesView` geladen — mit der Server-Adresse als
+Herkunft, ohne eigene Sitzung (jede Anfrage geht über die App und deren
+Token, `EmbeddedNotesBridge`). Die eigene Notiz bleibt nativ.

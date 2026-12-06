@@ -435,6 +435,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/benchmarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Benchmarks Overview
+         * @description Alle Pipelines mit ihren Stufen (Modell heute, Nutzung 30 Tage) und alle
+         *     Benchmarks mit Status und ihren Läufen in Kurzform.
+         */
+        get: operations["benchmarks_overview_api_admin_benchmarks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/benchmarks/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Benchmark Runs
+         * @description Die Läufe eines Benchmarks vollständig, neueste zuerst.
+         */
+        get: operations["benchmark_runs_api_admin_benchmarks__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/cities": {
         parameters: {
             query?: never;
@@ -1228,6 +1269,30 @@ export interface paths {
          *     Fragen ohne Antwort): Es geht darum, woran eine Antwort scheiterte.
          */
         get: operations["stats_thumbs_down_api_admin_stats_thumbs_down_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/stats/traffic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stats Traffic
+         * @description Where visits come from and which crawlers read the site.
+         *
+         *     Two halves of the question whether search engines and AI services find
+         *     Ratslotse: the people they send (by source) and their own requests (by
+         *     crawler). Categories only — see ``kern/traffic.py``.
+         */
+        get: operations["stats_traffic_api_admin_stats_traffic_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3134,7 +3199,8 @@ export interface paths {
         };
         /**
          * Plan Budget
-         * @description Haushaltsposten, deren eigener Text den Plan nennt — nur mit dem Recht ``budget``.
+         * @description Haushaltsposten, deren eigener Text den Plan nennt — öffentlich wie der
+         *     ganze Haushalt (seit 12/2026; die Route liegt unter /api/council/budget).
          */
         get: operations["plan_budget_api_council_budget_plan__key__get"];
         put?: never;
@@ -3987,6 +4053,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/documents/{document_id}/page/{page}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Document Page Image
+         * @description Eine Seite einer Unterlage als Bild — gerendert einmal, dann aus der Ablage.
+         */
+        get: operations["document_page_image_api_council_documents__document_id__page__page__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/documents/{document_id}/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Document Pages
+         * @description Wie viele Seiten eine Unterlage hat — aus dem Steckbrief, sonst aus dem PDF.
+         */
+        get: operations["document_pages_api_council_documents__document_id__pages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/elected": {
         parameters: {
             query?: never;
@@ -4259,6 +4365,31 @@ export interface paths {
          *     Sitzungspause. Cache 15 min — die Uhr liest der Client selbst.
          */
         get: operations["heute_api_council_heute_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/indexnow-key/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Indexnow Key File
+         * @description The key file IndexNow asks for — public, like the sitemap.
+         *
+         *     A search engine believes a list of changed addresses only after it has
+         *     read the key at `https://ratslotse.de/<key>.txt`; `next.config.mjs` passes
+         *     exactly that address through to here. Only the right name gets an answer,
+         *     so the address does not give the key away to anyone who does not know it.
+         */
+        get: operations["indexnow_key_file_api_council_indexnow_key__file__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4804,6 +4935,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/sitemap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sitemap Index
+         * @description The years with public council pages, each with its page count and the
+         *     date of its newest change.
+         */
+        get: operations["sitemap_index_api_council_sitemap_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/sitemap/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sitemap Topics
+         * @description Topic pages (entities with at least one decision, never people).
+         */
+        get: operations["sitemap_topics_api_council_sitemap_topics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/sitemap/{year}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sitemap Year
+         * @description All public pages of one year (by session date): decisions, sessions
+         *     and — with the flag ``punkt-seite`` — public agenda items.
+         */
+        get: operations["sitemap_year_api_council_sitemap__year__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/template/{kvonr}/follow": {
         parameters: {
             query?: never;
@@ -5170,6 +5363,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/note-invites/address/{invite_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Address Invite Info */
+        get: operations["address_invite_info_api_note_invites_address__invite_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/note-invites/address/{invite_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Address Invite
+         * @description Annehmen. Das Konto braucht dafür ein Schlüsselpaar (``PUT /identity``),
+         *     sonst kann niemand den Notizschlüssel für es verpacken. Wer gerade in der
+         *     Notiz ist, bekommt Bescheid und übergibt ihn sofort.
+         */
+        post: operations["accept_address_invite_api_note_invites_address__invite_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/note-invites/address/{invite_id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline Address Invite
+         * @description Ablehnen. Die einladende Person erfährt es nicht eigens.
+         */
+        post: operations["decline_address_invite_api_note_invites_address__invite_id__decline_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/note-invites/address/{invite_id}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Join Address Invite
+         * @description Beitreten, sobald die Übergabe da ist: Der Browser hat den Schlüssel mit
+         *     dem eigenen privaten Schlüssel ausgepackt und mit dem Datenschlüssel neu
+         *     verpackt.
+         */
+        post: operations["join_address_invite_api_note_invites_address__invite_id__join_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/note-invites/{invite_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Invite Info */
+        get: operations["invite_info_api_note_invites__invite_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/note-invites/{invite_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Invite
+         * @description Beitreten: Der Browser hat den Schlüssel mit dem Anker ausgepackt und mit
+         *     dem eigenen Datenschlüssel neu verpackt. Prüfen kann der Server das nicht —
+         *     wer Unsinn schickt, sperrt nur sich selbst aus.
+         */
+        post: operations["accept_invite_api_note_invites__invite_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/notes": {
         parameters: {
             query?: never;
@@ -5179,7 +5492,8 @@ export interface paths {
         };
         /**
          * List Notes
-         * @description Die Notizen einer Seite — ohne Filter alle (Export; entschlüsselt wird im Browser).
+         * @description Die Notizen einer Seite — ohne Filter alle (Übersicht und Export;
+         *     entschlüsselt wird auf dem Gerät), dann mit dem Gegenstand in Worten.
          */
         get: operations["list_notes_api_notes_get"];
         put?: never;
@@ -5523,6 +5837,36 @@ export interface paths {
          *     erzeugt eine Fehlermeldung über eine Zählung — das hilft niemandem.
          */
         post: operations["seitenaufruf_api_page_views_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/page-views/bots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bot Hits
+         * @description Crawler requests, reported by the Next.js proxy once a minute.
+         *
+         *     Crawlers run no JavaScript, so the browser-side counter above never sees
+         *     them. The proxy forwards bot-like user agents with the path and a count;
+         *     here they become a category and a page kind (``kern/traffic.py``), and the
+         *     user agent is dropped. A user agent that matches no category is not
+         *     counted at all.
+         *
+         *     **Only from this host.** Everyone else gets 403 — otherwise anyone could
+         *     write crawler numbers. There is no account and no token: the caller is
+         *     the frontend server next door.
+         */
+        post: operations["bot_hits_api_page_views_bots_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6016,6 +6360,190 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/shared-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Shared */
+        get: operations["list_shared_api_shared_notes_get"];
+        put?: never;
+        /** Create Shared */
+        post: operations["create_shared_api_shared_notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shared-notes/identity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Identity */
+        get: operations["get_identity_api_shared_notes_identity_get"];
+        /**
+         * Put Identity
+         * @description Das eigene Schlüsselpaar anlegen — oder ersetzen, wenn sich das alte
+         *     nicht mehr öffnen ließ. Prüfen kann der Server die Verpackung nicht: Wer
+         *     Unsinn schickt, kann nur selbst keine Einladung per Adresse annehmen.
+         */
+        put: operations["put_identity_api_shared_notes_identity_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shared-notes/{note_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Shared
+         * @description Nur die Leitung löscht die Notiz für alle; ein Mitglied verlässt sie
+         *     über ``DELETE /{id}/members/{eigene Kennung}``.
+         */
+        delete: operations["delete_shared_api_shared_notes__note_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shared-notes/{note_id}/address-invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invite Address
+         * @description Ein bestimmtes Konto einladen. Die Antwort ist IMMER dieselbe — ob es
+         *     zu der Adresse ein Konto gibt, erfährt niemand (auch nicht über die
+         *     Dauer: Einladung, Titel und Meldung entstehen erst nach der Antwort).
+         */
+        post: operations["invite_address_api_shared_notes__note_id__address_invites_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shared-notes/{note_id}/grants/{invite_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Grant Invite
+         * @description Ein Mitglied übergibt den Notizschlüssel an ein Konto, das eine
+         *     Einladung per Adresse angenommen hat — verpackt für dessen öffentlichen
+         *     Schlüssel, den der Server nicht öffnen kann.
+         */
+        post: operations["grant_invite_api_shared_notes__note_id__grants__invite_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shared-notes/{note_id}/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Invites
+         * @description Die Leitung sieht alle offenen Einladungen, ein Mitglied nur seine eigenen.
+         */
+        get: operations["list_invites_api_shared_notes__note_id__invites_get"];
+        put?: never;
+        /**
+         * Create Invite
+         * @description Jedes Mitglied darf einladen: Den Notizschlüssel kennt es ohnehin.
+         */
+        post: operations["create_invite_api_shared_notes__note_id__invites_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shared-notes/{note_id}/invites/{invite_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Invite */
+        delete: operations["delete_invite_api_shared_notes__note_id__invites__invite_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shared-notes/{note_id}/members/{member_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Member
+         * @description Selbst gehen darf jedes Mitglied; andere entfernen nur die Leitung.
+         */
+        delete: operations["remove_member_api_shared_notes__note_id__members__member_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/shared-notes/{note_id}/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Live Ticket */
+        post: operations["live_ticket_api_shared_notes__note_id__ticket_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/daily-find/{day}": {
         parameters: {
             query?: never;
@@ -6458,6 +6986,35 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/today/updates/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Seen
+         * @description Einträge aus dem Rückblick wegklicken; Antwort: die neue erste Seite.
+         *
+         *     Welche Einträge es gibt und wann sie eingegangen sind, liest der Server
+         *     selbst aus dem Fenster — eine Kennung, die dort nicht vorkommt, bleibt
+         *     folgenlos. Der Eingang wird mitgemerkt, damit eine spätere
+         *     Tagesordnungsänderung derselben Sitzung wieder erscheint.
+         */
+        post: operations["mark_seen_api_today_updates_seen_post"];
+        /**
+         * Unmark Seen
+         * @description Alles, was in diesem Fenster weggeklickt wurde, wieder einblenden.
+         */
+        delete: operations["unmark_seen_api_today_updates_seen_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -7289,6 +7846,17 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcceptIn */
+        AcceptIn: {
+            /** Key Ct */
+            key_ct: string;
+            /** Key Iv */
+            key_iv: string;
+            /** Key Version */
+            key_version: number;
+            /** Verifier */
+            verifier: string;
+        };
         /**
          * AccountPasskey
          * @description Ein Passkey zum Anmelden, wie das Konto ihn zeigt. ``notes``: Er
@@ -7341,6 +7909,22 @@ export interface components {
              * @default /
              */
             route: string;
+        };
+        /** AddressInviteIn */
+        AddressInviteIn: {
+            /** Email */
+            email: string;
+            /** Token */
+            token: string;
+        };
+        /** AddressJoinIn */
+        AddressJoinIn: {
+            /** Key Ct */
+            key_ct: string;
+            /** Key Iv */
+            key_iv: string;
+            /** Key Version */
+            key_version: number;
         };
         /** AdminAbweisung */
         AdminAbweisung: {
@@ -7396,6 +7980,287 @@ export interface components {
             series: components["schemas"]["AdminAnmeldeTag"][];
             /** Verified */
             verified: number;
+        };
+        /**
+         * AdminBenchmark
+         * @description Ein Benchmark samt Status (``kern.benchmarks.overview``).
+         */
+        AdminBenchmark: {
+            /** Also */
+            also: string[];
+            /** Cases */
+            cases: components["schemas"]["AdminBenchmarkCases"][];
+            /** Command */
+            command: string;
+            /** Hard */
+            hard: string | null;
+            /** Judge */
+            judge: string | null;
+            /** Key */
+            key: string;
+            /**
+             * AdminBenchmarkRunRow
+             * @description Kurzform eines Laufs (``kern.benchmarks.run_row``).
+             */
+            latest: {
+                /** Benchmark */
+                benchmark: string;
+                /** Cases */
+                cases: number | null;
+                /** Comparable */
+                comparable: boolean;
+                /** Cost Usd */
+                cost_usd: number | null;
+                /** Current */
+                current: boolean;
+                /** Environment */
+                environment: string;
+                /** Hard */
+                hard: number | null;
+                /** Has Conclusion */
+                has_conclusion: boolean;
+                /** Id */
+                id: string;
+                /** Label */
+                label: string | null;
+                /** Model */
+                model: string | null;
+                /** Origin */
+                origin: string;
+                /** Sample */
+                sample: number | null;
+                /** Started At */
+                started_at: string;
+                /** Value */
+                value: number | null;
+                /** Variant */
+                variant: string | null;
+            } | null;
+            /** Log */
+            log: string | null;
+            /** Measures */
+            measures: string;
+            metric: components["schemas"]["AdminBenchmarkMetric"];
+            /** Noise */
+            noise: string | null;
+            /** Pipeline */
+            pipeline: string;
+            /**
+             * AdminBenchmarkRunRow
+             * @description Kurzform eines Laufs (``kern.benchmarks.run_row``).
+             */
+            previous: {
+                /** Benchmark */
+                benchmark: string;
+                /** Cases */
+                cases: number | null;
+                /** Comparable */
+                comparable: boolean;
+                /** Cost Usd */
+                cost_usd: number | null;
+                /** Current */
+                current: boolean;
+                /** Environment */
+                environment: string;
+                /** Hard */
+                hard: number | null;
+                /** Has Conclusion */
+                has_conclusion: boolean;
+                /** Id */
+                id: string;
+                /** Label */
+                label: string | null;
+                /** Model */
+                model: string | null;
+                /** Origin */
+                origin: string;
+                /** Sample */
+                sample: number | null;
+                /** Started At */
+                started_at: string;
+                /** Value */
+                value: number | null;
+                /** Variant */
+                variant: string | null;
+            } | null;
+            /** Reasons */
+            reasons: components["schemas"]["AdminBenchmarkReason"][];
+            /** Runs */
+            runs: components["schemas"]["AdminBenchmarkRunRow"][];
+            /** Runs On */
+            runs_on: string;
+            /** Secondary */
+            secondary: components["schemas"]["AdminBenchmarkMetric"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "stale" | "none";
+            /** Steps */
+            steps: string[];
+            /** Title */
+            title: string;
+            /** Truth */
+            truth: string;
+        };
+        /**
+         * AdminBenchmarkCases
+         * @description Eine Falldatei, wie sie HEUTE im Repo liegt (Prüfsumme, Fallzahl).
+         */
+        AdminBenchmarkCases: {
+            /** Cases */
+            cases: number | null;
+            /** Path */
+            path: string;
+            /** Sha256 */
+            sha256: string | null;
+        };
+        /** AdminBenchmarkInvalid */
+        AdminBenchmarkInvalid: {
+            /** Id */
+            id: string;
+            /** Origin */
+            origin: string;
+            /** Problems */
+            problems: string[];
+        };
+        /** AdminBenchmarkMetric */
+        AdminBenchmarkMetric: {
+            /** Higher Is Better */
+            higher_is_better: boolean;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Unit */
+            unit: string;
+        };
+        /**
+         * AdminBenchmarkReason
+         * @description Warum eine Messung überholt ist (``kern.benchmarks.assess``).
+         */
+        AdminBenchmarkReason: {
+            /** Days */
+            days?: number;
+            /** Kind */
+            kind: string;
+            /** Now */
+            now?: string;
+            /** Path */
+            path?: string;
+            /** Step */
+            step?: string;
+            /** Then */
+            then?: string;
+            /** Variant */
+            variant?: string | null;
+        };
+        /**
+         * AdminBenchmarkRunRow
+         * @description Kurzform eines Laufs (``kern.benchmarks.run_row``).
+         */
+        AdminBenchmarkRunRow: {
+            /** Benchmark */
+            benchmark: string;
+            /** Cases */
+            cases: number | null;
+            /** Comparable */
+            comparable: boolean;
+            /** Cost Usd */
+            cost_usd: number | null;
+            /** Current */
+            current: boolean;
+            /** Environment */
+            environment: string;
+            /** Hard */
+            hard: number | null;
+            /** Has Conclusion */
+            has_conclusion: boolean;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string | null;
+            /** Model */
+            model: string | null;
+            /** Origin */
+            origin: string;
+            /** Sample */
+            sample: number | null;
+            /** Started At */
+            started_at: string;
+            /** Value */
+            value: number | null;
+            /** Variant */
+            variant: string | null;
+        };
+        /**
+         * AdminBenchmarkRuns
+         * @description ``GET /api/admin/benchmarks/{key}`` — die Läufe vollständig, neueste zuerst.
+         *
+         *     Ein Lauf ist das Format aus ``kern/benchmarks.py::new_run`` (Schema 1) plus
+         *     ``id``, ``origin`` und ``current``. Bewusst ``dict[str, Any]``: Das Format
+         *     darf um Felder wachsen, ohne dass hier still etwas wegfällt.
+         */
+        AdminBenchmarkRuns: {
+            /** Key */
+            key: string;
+            /** Runs */
+            runs: {
+                [key: string]: unknown;
+            }[];
+        };
+        /**
+         * AdminBenchmarks
+         * @description ``GET /api/admin/benchmarks`` — Pipelines, Benchmarks, Läufe in Kurzform.
+         */
+        AdminBenchmarks: {
+            /** Benchmarks */
+            benchmarks: components["schemas"]["AdminBenchmark"][];
+            /** Github */
+            github: string;
+            /** Invalid */
+            invalid: components["schemas"]["AdminBenchmarkInvalid"][];
+            /** Pipelines */
+            pipelines: components["schemas"]["AdminPipeline"][];
+            /** Runs Total */
+            runs_total: number;
+            /** Stale After Days */
+            stale_after_days: number;
+        };
+        /** AdminBot */
+        AdminBot: {
+            /** Bot */
+            bot: string;
+            /** Group */
+            group: string;
+            /** Group Label */
+            group_label: string;
+            /** Label */
+            label: string;
+            /** Last Day */
+            last_day: string;
+            /** N */
+            n: number;
+            /** Pages */
+            pages: components["schemas"]["AdminBotSeite"][];
+        };
+        /** AdminBotSeite */
+        AdminBotSeite: {
+            /** Label */
+            label: string;
+            /** N */
+            n: number;
+            /** Page */
+            page: string;
+        };
+        /** AdminBotTag */
+        AdminBotTag: {
+            /** Ai */
+            ai: number;
+            /** Day */
+            day: string;
+            /** N */
+            n: number;
         };
         /** AdminClientShare */
         AdminClientShare: {
@@ -7689,6 +8554,34 @@ export interface components {
             wau: number[];
             /** Wau Days */
             wau_days: string[];
+        };
+        /**
+         * AdminHerkunft
+         * @description Where visits come from and which crawlers read the site — categories
+         *     only (``kern/traffic.py``); no host, no user agent, no account.
+         */
+        AdminHerkunft: {
+            /** Bot Requests */
+            bot_requests: number;
+            /** Bot Series */
+            bot_series: components["schemas"]["AdminBotTag"][];
+            /** Bots */
+            bots: components["schemas"]["AdminBot"][];
+            /** Days */
+            days: number;
+            /** Sources */
+            sources: components["schemas"]["AdminHerkunftQuelle"][];
+            /** Visits */
+            visits: number;
+        };
+        /** AdminHerkunftQuelle */
+        AdminHerkunftQuelle: {
+            /** Label */
+            label: string;
+            /** N */
+            n: number;
+            /** Source */
+            source: string;
         };
         /**
          * AdminJob
@@ -8315,6 +9208,49 @@ export interface components {
             skipped: number;
             /** Version */
             version: string;
+        };
+        /** AdminPipeline */
+        AdminPipeline: {
+            /** Benchmarks */
+            benchmarks: string[];
+            /** Headline */
+            headline: string | null;
+            /** Key */
+            key: string;
+            /** Measured Steps */
+            measured_steps: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "stale" | "none";
+            /** Steps */
+            steps: components["schemas"]["AdminPipelineStep"][];
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+        };
+        /** AdminPipelineStep */
+        AdminPipelineStep: {
+            /** Benchmarks */
+            benchmarks: string[];
+            /** Calls 30D */
+            calls_30d: number;
+            /** Cost 30D */
+            cost_30d: number;
+            /** Features */
+            features: string[];
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Llm */
+            llm: boolean;
+            /** Model */
+            model: string | null;
+            /** Models 30D */
+            models_30d: string[];
         };
         /**
          * AdminPlaceCandidate
@@ -9653,6 +10589,26 @@ export interface components {
             /** Notify Result */
             notify_result: boolean;
         };
+        /**
+         * BotHitIn
+         * @description Crawler requests the Next.js proxy saw, summed per user agent and path.
+         */
+        BotHitIn: {
+            /** N */
+            n: number;
+            /** Path */
+            path: string;
+            /** Ua */
+            ua: string;
+        };
+        /**
+         * BotHitsIn
+         * @description A batch from the Next.js proxy (``web/frontend/lib/bot-counter.ts``).
+         */
+        BotHitsIn: {
+            /** Hits */
+            hits?: components["schemas"]["BotHitIn"][];
+        };
         /** BriefingBreak */
         BriefingBreak: {
             /** Label */
@@ -10286,6 +11242,84 @@ export interface components {
                 [key: string]: components["schemas"]["Herkunft"];
             };
         };
+        /** BudgetFinding */
+        BudgetFinding: {
+            /** Chart */
+            chart: string | null;
+            key_figure: components["schemas"]["BudgetFindingKeyFigure"];
+            /** Page */
+            page: number | null;
+            /** Quote */
+            quote: string | null;
+            /** Quote Page */
+            quote_page?: number | null;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+            visual: components["schemas"]["BudgetFindingVisual"];
+        };
+        /** BudgetFindingKeyFigure */
+        BudgetFindingKeyFigure: {
+            /** Label */
+            label: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number;
+        };
+        /** BudgetFindingRow */
+        BudgetFindingRow: {
+            /** Change */
+            change?: number | null;
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+        };
+        /** BudgetFindingSeries */
+        BudgetFindingSeries: {
+            /** Name */
+            name: string;
+            /** Values */
+            values: (number | null)[];
+        };
+        /** BudgetFindingStep */
+        BudgetFindingStep: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+        };
+        /**
+         * BudgetFindingVisual
+         * @description Wie die Seite einen Befund zeichnet. ``type``: ``columns`` (Säulen je
+         *     Kategorie, ``kinds`` vom Code gesetzt: actual · forecast · plan ·
+         *     financial_plan · null), ``bridge`` (von ``start`` über ``steps`` zu
+         *     ``end``) oder ``bars`` (Rangfolge).
+         */
+        BudgetFindingVisual: {
+            /** Categories */
+            categories?: string[];
+            end?: components["schemas"]["BudgetFindingStep"];
+            /** Highlight */
+            highlight?: number[];
+            /** Kinds */
+            kinds?: (string | null)[];
+            /** Rows */
+            rows?: components["schemas"]["BudgetFindingRow"][];
+            /** Series */
+            series?: components["schemas"]["BudgetFindingSeries"][];
+            /** Stacked */
+            stacked?: boolean;
+            start?: components["schemas"]["BudgetFindingStep"];
+            /** Steps */
+            steps?: components["schemas"]["BudgetFindingStep"][];
+            /** Type */
+            type: string;
+            /** Unit */
+            unit: string;
+        };
         /** BudgetFixedAssets */
         BudgetFixedAssets: {
             /** Accounting Systems */
@@ -10359,8 +11393,11 @@ export interface components {
         BudgetHoldings: {
             /** Companies */
             companies: unknown[];
+            /** Forecasts */
+            forecasts: components["schemas"]["HoldingForecastYear"][];
             /** Group Comparison */
             group_comparison: unknown;
+            handbook: components["schemas"]["HoldingsHandbook"];
             /** Indicators */
             indicators: unknown;
             /** Owners */
@@ -12477,6 +13514,16 @@ export interface components {
             districts: unknown;
         };
         /**
+         * DocumentPages
+         * @description Wie viele Seiten eine Unterlage hat — für das Blättern in der Vorschau.
+         */
+        DocumentPages: {
+            /** Document Id */
+            document_id: number;
+            /** N Pages */
+            n_pages: number;
+        };
+        /**
          * DossierGist
          * @description Inhaltssatz zu einer Unterlage (belegt aus Seite 1–2).
          */
@@ -12543,6 +13590,51 @@ export interface components {
             text: string;
             /** Url */
             url: string | null;
+        };
+        /**
+         * DraftNotice
+         * @description Ein Satz aus dem Vorbericht, der über allem steht (bisher: die
+         *     Haushaltssicherung) — wörtlich, ohne Modell.
+         */
+        DraftNotice: {
+            /** Page */
+            page: number;
+            /** Text */
+            text: string;
+        };
+        /**
+         * DraftOverview
+         * @description Das Gesamtbild über den Befunden: geprüfte Sätze und Eckzahlen.
+         */
+        DraftOverview: {
+            /** Facts */
+            facts: components["schemas"]["DraftOverviewFact"][];
+            /** Statements */
+            statements: components["schemas"]["DraftOverviewStatement"][];
+        };
+        /** DraftOverviewFact */
+        DraftOverviewFact: {
+            /** Chart */
+            chart: string | null;
+            /** Label */
+            label: string;
+            /** Page */
+            page: number | null;
+            /** Quote */
+            quote: string | null;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number;
+        };
+        /** DraftOverviewStatement */
+        DraftOverviewStatement: {
+            /** Page */
+            page: number | null;
+            /** Quote */
+            quote: string;
+            /** Text */
+            text: string;
         };
         /**
          * ElectedAffiliation
@@ -13642,6 +14734,62 @@ export interface components {
             parties: string[];
             /** Related */
             related: components["schemas"]["RelatedEntity"][];
+            /**
+             * SchulProfil
+             * @description Schüler*innen und Klassen einer Schule (``CouncilStore.school_profile``).
+             *
+             *     ``series`` ist die Reihe der Schule — heute meist ein Schuljahr, sie wächst
+             *     mit den Ausgaben des Jahrbuchs. ``source`` belegt Schüler*innen und Klassen,
+             *     ``ganztag_source`` die Ganztagszahl (eigene Tabelle des Jahrbuchs).
+             */
+            school: {
+                /** Addresses */
+                addresses: string[];
+                /** Classes */
+                classes: number;
+                /** Form Label */
+                form_label: string;
+                /** Ganztag */
+                ganztag: number | null;
+                /**
+                 * SchulQuelle
+                 * @description Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.
+                 */
+                ganztag_source: {
+                    /** As Of */
+                    as_of: string | null;
+                    /** Citation */
+                    citation: string | null;
+                    /** Label */
+                    label: string | null;
+                    /** Url */
+                    url: string | null;
+                } | null;
+                /** Name */
+                name: string;
+                /** Pupils */
+                pupils: number;
+                /** School Year */
+                school_year: string;
+                /** Series */
+                series: components["schemas"]["SchulJahr"][];
+                /** Slug */
+                slug: string;
+                /**
+                 * SchulQuelle
+                 * @description Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.
+                 */
+                source: {
+                    /** As Of */
+                    as_of: string | null;
+                    /** Citation */
+                    citation: string | null;
+                    /** Label */
+                    label: string | null;
+                    /** Url */
+                    url: string | null;
+                } | null;
+            } | null;
         };
         /** EntityFieldCount */
         EntityFieldCount: {
@@ -13774,10 +14922,14 @@ export interface components {
             area?: string | null;
             /** Decision Id */
             decision_id?: number | null;
+            /** Document Id */
+            document_id?: number | null;
             /** Item Number */
             item_number?: string | null;
             /** Ksinr */
             ksinr?: number | null;
+            /** Page */
+            page?: number | null;
             /** Place Id */
             place_id?: string | null;
             /** Slug */
@@ -14057,6 +15209,17 @@ export interface components {
         Goals: {
             /** Goals */
             goals: components["schemas"]["Goal"][];
+        };
+        /** GrantIn */
+        GrantIn: {
+            /** Ct */
+            ct: string;
+            /** Epk */
+            epk: string;
+            /** For Key */
+            for_key: string;
+            /** Iv */
+            iv: string;
         };
         /**
          * GrantReceivedList
@@ -14363,6 +15526,123 @@ export interface components {
             highest_id: number;
         };
         /**
+         * HoldingForecastActual
+         * @description Das Ist laut Abschluss. ``source``: ``annual_accounts`` oder
+         *     ``holdings_report`` (Beteiligungsbericht).
+         */
+        HoldingForecastActual: {
+            /** Herkunft Id */
+            herkunft_id: number | null;
+            /** Source */
+            source: string;
+            /** Value */
+            value: number;
+        };
+        /**
+         * HoldingForecastStation
+         * @description Ein Quartalsbericht: Plan und Hochrechnung zu einem Stichtag.
+         *
+         *     Beträge in Euro (auch wo der Bericht in TEUR rechnet, ``rounded``).
+         *     ``plan_kind`` sagt, welcher Plan es ist: ``original`` (nicht als geändert
+         *     bezeichnet) oder ``adjusted``; ``None``, wo der Bericht es nicht nennt.
+         *     ``plan_other`` ist der zweite Planwert des Seitentexts (VWG). Nie
+         *     verrechnet — die Seite stellt Plan und Hochrechnung nebeneinander.
+         */
+        HoldingForecastStation: {
+            /** As Of */
+            as_of: string;
+            /** Conflict Note */
+            conflict_note: string | null;
+            /** Forecast */
+            forecast: number;
+            /** Herkunft Id */
+            herkunft_id: number | null;
+            /** Plan */
+            plan: number;
+            /** Plan Kind */
+            plan_kind: string | null;
+            /** Plan Other */
+            plan_other: number | null;
+            /** Plan Other Kind */
+            plan_other_kind: string | null;
+            /** Quarter */
+            quarter: number;
+            /** Rounded */
+            rounded: boolean;
+            /** Statement */
+            statement: string | null;
+            /** Template Number */
+            template_number: string;
+        };
+        /**
+         * HoldingForecastYear
+         * @description Ein Unternehmen im jüngsten Jahr mit Quartalsbericht: drei getrennte
+         *     Stationen — Plan und Hochrechnungen (``stations``, je Stichtag eine), das
+         *     Ist (``actual``, nur aus dem Abschluss). ``basis`` ist ``result``
+         *     (Jahresergebnis) oder ``subsidy_need`` (Gesamtzuschussbedarf der VWG,
+         *     dort ohne ``actual`` und mit ``actual_note``).
+         */
+        HoldingForecastYear: {
+            /**
+             * HoldingForecastActual
+             * @description Das Ist laut Abschluss. ``source``: ``annual_accounts`` oder
+             *     ``holdings_report`` (Beteiligungsbericht).
+             */
+            actual: {
+                /** Herkunft Id */
+                herkunft_id: number | null;
+                /** Source */
+                source: string;
+                /** Value */
+                value: number;
+            } | null;
+            /** Actual Note */
+            actual_note: string | null;
+            /** Basis */
+            basis: string;
+            /** Company */
+            company: string;
+            /** Stations */
+            stations: components["schemas"]["HoldingForecastStation"][];
+            /** Year */
+            year: number;
+        };
+        /**
+         * HoldingsHandbook
+         * @description Das Handbuch Beteiligungen der Stadt (``council/shareholding_handbook.py``):
+         *     Fundstelle samt Ratsbeschluss und die Regeln, die die Seite zeigt.
+         */
+        HoldingsHandbook: {
+            /** Adopted Date */
+            adopted_date: string;
+            /** Adopted Decision Id */
+            adopted_decision_id: number;
+            /** Adopted Template */
+            adopted_template: string;
+            /** Rules */
+            rules: components["schemas"]["HoldingsHandbookRule"][];
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /** Version */
+            version: string;
+        };
+        /**
+         * HoldingsHandbookRule
+         * @description Eine Regel des Handbuchs Beteiligungen als Kurzfassung für die Seite.
+         */
+        HoldingsHandbookRule: {
+            /** Key */
+            key: string;
+            /** Pages */
+            pages: string;
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+        };
+        /**
          * Idea
          * @description Eine fremde IDEE samt Urteil, ob Oldenburg sie schon hat.
          *
@@ -14629,6 +15909,17 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** IdentityIn */
+        IdentityIn: {
+            /** Key Version */
+            key_version: number;
+            /** Private Ct */
+            private_ct: string;
+            /** Private Iv */
+            private_iv: string;
+            /** Public Key */
+            public_key: string;
+        };
         /**
          * ImportanceBreakdown
          * @description Warum ein Beschluss als wichtig gilt (``council.importance``).
@@ -14654,6 +15945,20 @@ export interface components {
             signals: {
                 [key: string]: number | null;
             };
+        };
+        /** InviteIn */
+        InviteIn: {
+            /** Ciphertext */
+            ciphertext: string;
+            /**
+             * Days
+             * @default 7
+             */
+            days: number;
+            /** Iv */
+            iv: string;
+            /** Verifier Hash */
+            verifier_hash: string;
         };
         /**
          * ItemAmendment
@@ -14779,6 +16084,28 @@ export interface components {
         ItemBudgetContext: {
             /** Blocks */
             blocks: components["schemas"]["BudgetContextBlock"][];
+        };
+        /**
+         * ItemBudgetFindings
+         * @description „Was der Haushaltsentwurf zeigt“ (``council/budget_findings.py``).
+         */
+        ItemBudgetFindings: {
+            /** About */
+            about: string;
+            /** Budget Year */
+            budget_year: number | null;
+            /** Created At */
+            created_at: string;
+            /** Document Id */
+            document_id: number;
+            /** Findings */
+            findings: components["schemas"]["BudgetFinding"][];
+            /** Label */
+            label: string;
+            notice?: components["schemas"]["DraftNotice"];
+            overview?: components["schemas"]["DraftOverview"];
+            /** Url */
+            url: string | null;
         };
         /**
          * ItemDossier
@@ -15057,6 +16384,16 @@ export interface components {
             speaker: string | null;
             /** Updated At */
             updated_at: string;
+        };
+        /**
+         * LiveTicket
+         * @description Einmal-Kennung für die Live-Verbindung, eine Minute gültig.
+         */
+        LiveTicket: {
+            /** Expires In */
+            expires_in: number;
+            /** Ticket */
+            ticket: string;
         };
         /** LoanCoverage */
         LoanCoverage: {
@@ -16045,6 +17382,19 @@ export interface components {
              * @enum {string}
              */
             kind: "note" | "transcript";
+            /**
+             * NoteTarget
+             * @description Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine
+             *     Übersicht aller Notizen sagt, worum es jeweils geht.
+             */
+            target?: {
+                /** Committee */
+                committee: string | null;
+                /** Session Date */
+                session_date: string | null;
+                /** Title */
+                title: string;
+            } | null;
             /** Target Key */
             target_key: string;
             /**
@@ -16057,6 +17407,52 @@ export interface components {
             /** Version */
             version: number;
         };
+        /**
+         * NoteGrant
+         * @description Der Notizschlüssel, per ECDH für den öffentlichen Schlüssel des
+         *     Eingeladenen verpackt: kurzlebiger öffentlicher Schlüssel, IV, Geheimtext.
+         */
+        NoteGrant: {
+            /** Ct */
+            ct: string;
+            /** Epk */
+            epk: string;
+            /** Iv */
+            iv: string;
+        };
+        /**
+         * NoteIdentity
+         * @description Das eigene Schlüsselpaar: öffentlich roh (P-256, 65 Byte), privat mit
+         *     dem eigenen Datenschlüssel verpackt.
+         */
+        NoteIdentity: {
+            /** Key Version */
+            key_version: number;
+            /** Private Ct */
+            private_ct: string;
+            /** Private Iv */
+            private_iv: string;
+            /** Public Key */
+            public_key: string;
+        };
+        /** NoteIdentityState */
+        NoteIdentityState: {
+            /**
+             * NoteIdentity
+             * @description Das eigene Schlüsselpaar: öffentlich roh (P-256, 65 Byte), privat mit
+             *     dem eigenen Datenschlüssel verpackt.
+             */
+            identity: {
+                /** Key Version */
+                key_version: number;
+                /** Private Ct */
+                private_ct: string;
+                /** Private Iv */
+                private_iv: string;
+                /** Public Key */
+                public_key: string;
+            } | null;
+        };
         /** NoteIn */
         NoteIn: {
             /** Ciphertext */
@@ -16067,6 +17463,78 @@ export interface components {
             key_version: number;
             /** Version */
             version: number;
+        };
+        /**
+         * NoteInvitation
+         * @description Eine Einladung per Adresse aus Sicht des eingeladenen Kontos.
+         */
+        NoteInvitation: {
+            /** Accepted */
+            accepted: boolean;
+            /** Already Member */
+            already_member: boolean;
+            /** Created At */
+            created_at: string;
+            /** Expires At */
+            expires_at: string;
+            /**
+             * NoteGrant
+             * @description Der Notizschlüssel, per ECDH für den öffentlichen Schlüssel des
+             *     Eingeladenen verpackt: kurzlebiger öffentlicher Schlüssel, IV, Geheimtext.
+             */
+            grant: {
+                /** Ct */
+                ct: string;
+                /** Epk */
+                epk: string;
+                /** Iv */
+                iv: string;
+            } | null;
+            /** Id */
+            id: string;
+            /** Inviter Name */
+            inviter_name: string;
+            /** Note Id */
+            note_id: string;
+            /** Target Key */
+            target_key: string;
+            /**
+             * Target Kind
+             * @enum {string}
+             */
+            target_kind: "agenda_item" | "decision";
+            /** Target Title */
+            target_title: string | null;
+        };
+        /**
+         * NoteInviteInfo
+         * @description Was die Seite einer Einladung zeigt — und der verpackte Notizschlüssel,
+         *     den nur der Anker des Links aufschließt.
+         */
+        NoteInviteInfo: {
+            /** Already Member */
+            already_member: boolean;
+            /** Ciphertext */
+            ciphertext: string;
+            /** Expires At */
+            expires_at: string;
+            /** Invite Id */
+            invite_id: string;
+            /** Inviter Name */
+            inviter_name: string;
+            /** Iv */
+            iv: string;
+            /** Note Id */
+            note_id: string;
+            /** Target Key */
+            target_key: string;
+            /**
+             * Target Kind
+             * @enum {string}
+             */
+            target_kind: "agenda_item" | "decision";
+            /** Target Title */
+            target_title: string | null;
         };
         /**
          * NoteKeys
@@ -16180,6 +17648,19 @@ export interface components {
             /** Wrapped Key */
             wrapped_key: string;
         };
+        /**
+         * NoteTarget
+         * @description Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine
+         *     Übersicht aller Notizen sagt, worum es jeweils geht.
+         */
+        NoteTarget: {
+            /** Committee */
+            committee: string | null;
+            /** Session Date */
+            session_date: string | null;
+            /** Title */
+            title: string;
+        };
         /** NotesDeleted */
         NotesDeleted: {
             /** Deleted */
@@ -16249,6 +17730,36 @@ export interface components {
             session_date: string | null;
             /** Title */
             title: string;
+            /** Window Days */
+            window_days: number;
+        };
+        /**
+         * NumberOfTheWeekBudget
+         * @description Eine Zahl aus dem Haushaltsentwurf, der gerade beraten wird — nur vom
+         *     Lauf ``zahl_der_woche`` und nur mit dem Schalter ``haushaltsentwurf-befunde``.
+         */
+        NumberOfTheWeekBudget: {
+            /** Budget Year */
+            budget_year: number | null;
+            /** Committee */
+            committee: string | null;
+            /** Item Number */
+            item_number: string;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "budget_draft";
+            /** Ksinr */
+            ksinr: number;
+            /** Sentence */
+            sentence: string;
+            /** Session Date */
+            session_date: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number;
             /** Window Days */
             window_days: number;
         };
@@ -16535,11 +18046,15 @@ export interface components {
              * @default false
              */
             logged_in: boolean;
+            /** Ref Host */
+            ref_host?: string | null;
             /**
              * Route
              * @default /
              */
             route: string;
+            /** Utm */
+            utm?: string | null;
             /** Von */
             von?: string | null;
         };
@@ -16685,6 +18200,24 @@ export interface components {
              * @default
              */
             label: string;
+        };
+        /**
+         * PendingGrant
+         * @description Hat eine Einladung per Adresse angenommen und wartet auf den
+         *     Notizschlüssel — den verpackt der Browser eines Mitglieds für ``public_key``,
+         *     aber nur, wenn er ``token`` verschlüsselt in der Notiz findet.
+         */
+        PendingGrant: {
+            /** Display Name */
+            display_name: string;
+            /** Invite Id */
+            invite_id: string;
+            /** Public Key */
+            public_key: string;
+            /** Token */
+            token: string;
+            /** User Id */
+            user_id: number;
         };
         /** PeopleDirectory */
         PeopleDirectory: {
@@ -17776,6 +19309,23 @@ export interface components {
                 /** Sentences */
                 sentences: string[];
             } | null;
+            /** PlanPlaygrounds */
+            playgrounds: {
+                /** Areas */
+                areas: components["schemas"]["PlaygroundArea"][];
+                /** Items */
+                items: components["schemas"]["Playground"][];
+                /** Max Score */
+                max_score: number;
+                /** Source Label */
+                source_label: string;
+                /** Source Url */
+                source_url: string;
+                /** Title */
+                title: string;
+                /** Types */
+                types: components["schemas"]["PlaygroundType"][];
+            } | null;
             /** Policy Field */
             policy_field: string;
             /** PlanNeighbour */
@@ -18446,6 +19996,23 @@ export interface components {
             /** Sentences */
             sentences: string[];
         };
+        /** PlanPlaygrounds */
+        PlanPlaygrounds: {
+            /** Areas */
+            areas: components["schemas"]["PlaygroundArea"][];
+            /** Items */
+            items: components["schemas"]["Playground"][];
+            /** Max Score */
+            max_score: number;
+            /** Source Label */
+            source_label: string;
+            /** Source Url */
+            source_url: string;
+            /** Title */
+            title: string;
+            /** Types */
+            types: components["schemas"]["PlaygroundType"][];
+        };
         /**
          * PlanQuoted
          * @description Ein Satz mit der wörtlichen Stelle, die ihn belegt.
@@ -18688,7 +20255,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "content" | "review" | "reports" | "status" | "indicators" | "measures" | "places" | "lists" | "decisions";
+            key: "content" | "review" | "reports" | "status" | "indicators" | "measures" | "places" | "lists" | "playgrounds" | "decisions";
             /** Label */
             label: string;
         };
@@ -18957,6 +20524,62 @@ export interface components {
             upcoming: components["schemas"]["PlanUpcoming"][];
             /** Views */
             views: components["schemas"]["PlanView"][];
+        };
+        /**
+         * Playground
+         * @description Eine Zeile der Bewertungstabelle der Stadt (Anhang 14.1). Die Punktzahl ist die der Stadt.
+         */
+        Playground: {
+            /** Age Points */
+            age_points: number | null;
+            /** Area */
+            area: string;
+            /** Area M2 */
+            area_m2: number | null;
+            /** Area Points */
+            area_points: number | null;
+            /** Code */
+            code: string;
+            /** Device Points */
+            device_points: number | null;
+            /** Devices */
+            devices: number | null;
+            /** Experience Points */
+            experience_points: number | null;
+            /** Experiences */
+            experiences: number | null;
+            /** Inclusion Points */
+            inclusion_points: number | null;
+            /** Name */
+            name: string;
+            /** Page */
+            page: number;
+            /** School Score */
+            school_score: number | null;
+            /** Score */
+            score: number | null;
+            /** Scored */
+            scored: boolean;
+            /** Source Url */
+            source_url: string;
+            /** Subdistrict */
+            subdistrict: number;
+            /** Type */
+            type: string;
+        };
+        /** PlaygroundArea */
+        PlaygroundArea: {
+            /** Area */
+            area: string;
+            /** Count */
+            count: number;
+        };
+        /** PlaygroundType */
+        PlaygroundType: {
+            /** Count */
+            count: number;
+            /** Type */
+            type: string;
         };
         /** PolicyField */
         PolicyField: {
@@ -20538,11 +22161,11 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "user" | "research_plus" | "mcp_access" | "expert" | "council_member" | "admin";
+            key: "user" | "research_plus" | "mcp_access" | "council_member" | "admin";
             /** Label */
             label: string;
             /** Permissions */
-            permissions: ("budget" | "mandate" | "premium_models" | "mcp" | "council_tools" | "admin")[];
+            permissions: ("mandate" | "premium_models" | "mcp" | "council_tools" | "admin")[];
         };
         /**
          * RoleUpdate
@@ -21273,6 +22896,88 @@ export interface components {
             runoff: number;
         };
         /**
+         * SchulJahr
+         * @description Ein Schuljahr: ``year`` ist der Beginn (2025 = 2025/26).
+         */
+        SchulJahr: {
+            /** Classes */
+            classes: number;
+            /** Pupils */
+            pupils: number;
+            /** Year */
+            year: number;
+        };
+        /**
+         * SchulProfil
+         * @description Schüler*innen und Klassen einer Schule (``CouncilStore.school_profile``).
+         *
+         *     ``series`` ist die Reihe der Schule — heute meist ein Schuljahr, sie wächst
+         *     mit den Ausgaben des Jahrbuchs. ``source`` belegt Schüler*innen und Klassen,
+         *     ``ganztag_source`` die Ganztagszahl (eigene Tabelle des Jahrbuchs).
+         */
+        SchulProfil: {
+            /** Addresses */
+            addresses: string[];
+            /** Classes */
+            classes: number;
+            /** Form Label */
+            form_label: string;
+            /** Ganztag */
+            ganztag: number | null;
+            /**
+             * SchulQuelle
+             * @description Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.
+             */
+            ganztag_source: {
+                /** As Of */
+                as_of: string | null;
+                /** Citation */
+                citation: string | null;
+                /** Label */
+                label: string | null;
+                /** Url */
+                url: string | null;
+            } | null;
+            /** Name */
+            name: string;
+            /** Pupils */
+            pupils: number;
+            /** School Year */
+            school_year: string;
+            /** Series */
+            series: components["schemas"]["SchulJahr"][];
+            /** Slug */
+            slug: string;
+            /**
+             * SchulQuelle
+             * @description Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.
+             */
+            source: {
+                /** As Of */
+                as_of: string | null;
+                /** Citation */
+                citation: string | null;
+                /** Label */
+                label: string | null;
+                /** Url */
+                url: string | null;
+            } | null;
+        };
+        /**
+         * SchulQuelle
+         * @description Wo die Zahlen stehen — Tabelle des Jahrbuchs, mit Adresse des PDF.
+         */
+        SchulQuelle: {
+            /** As Of */
+            as_of: string | null;
+            /** Citation */
+            citation: string | null;
+            /** Label */
+            label: string | null;
+            /** Url */
+            url: string | null;
+        };
+        /**
          * ScreenContext
          * @description Was die Person vor sich hatte, als sie die Ratsfrage gestellt hat.
          *
@@ -21314,6 +23019,34 @@ export interface components {
              * @enum {string}
              */
             surface: "lotti" | "page";
+        };
+        /**
+         * SeenIn
+         * @description Was im Rückblick als gesehen gelten soll.
+         *
+         *     Mit ``ids`` genau diese Einträge, sonst alle des Fensters — eingeschränkt
+         *     auf ``kind`` und ``committee``, wenn gesetzt (eine Gremiengruppe).
+         */
+        SeenIn: {
+            /** Committee */
+            committee?: string | null;
+            /** Ids */
+            ids?: string[] | null;
+            /**
+             * Kind
+             * @enum {string|null}
+             */
+            kind?: "protocol" | "agenda" | "agenda_change" | null;
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+            /**
+             * Until
+             * Format: date-time
+             */
+            until: string;
         };
         /**
          * SessionCourse
@@ -21451,6 +23184,7 @@ export interface components {
             amendments?: components["schemas"]["ItemAmendment"][];
             arguments?: components["schemas"]["ItemArguments"];
             budget_context?: components["schemas"]["ItemBudgetContext"];
+            budget_findings?: components["schemas"]["ItemBudgetFindings"];
             /** Committee */
             committee: string;
             /** Count */
@@ -21694,8 +23428,121 @@ export interface components {
         SharePreview: {
             /** Description */
             description: string;
+            /** Page Title */
+            page_title: string;
             /** Title */
             title: string;
+        };
+        /**
+         * SharedNote
+         * @description Eine gemeinsame Notiz aus Sicht eines Mitglieds: der eigene, mit dem
+         *     eigenen Datenschlüssel verpackte Notizschlüssel und wer dabei ist. Den
+         *     Inhalt gibt es nur verschlüsselt über die Live-Verbindung.
+         */
+        SharedNote: {
+            /** Created At */
+            created_at: string;
+            /** Id */
+            id: string;
+            /** Key Ct */
+            key_ct: string;
+            /** Key Iv */
+            key_iv: string;
+            /** Key Version */
+            key_version: number;
+            /** Members */
+            members: components["schemas"]["SharedNoteMember"][];
+            /** Owner Id */
+            owner_id: number;
+            /** Pending */
+            pending: components["schemas"]["PendingGrant"][];
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "owner" | "editor";
+            /**
+             * NoteTarget
+             * @description Wozu eine Notiz gehört, in Worten — öffentliche Ratsdaten, damit eine
+             *     Übersicht aller Notizen sagt, worum es jeweils geht.
+             */
+            target?: {
+                /** Committee */
+                committee: string | null;
+                /** Session Date */
+                session_date: string | null;
+                /** Title */
+                title: string;
+            } | null;
+            /** Target Key */
+            target_key: string;
+            /**
+             * Target Kind
+             * @enum {string}
+             */
+            target_kind: "agenda_item" | "decision";
+            /** Updated At */
+            updated_at: string;
+        };
+        /** SharedNoteIn */
+        SharedNoteIn: {
+            /** Key Ct */
+            key_ct: string;
+            /** Key Iv */
+            key_iv: string;
+            /** Key Version */
+            key_version: number;
+            /** Snapshot */
+            snapshot?: string | null;
+            /** Snapshot Iv */
+            snapshot_iv?: string | null;
+            /** Target Key */
+            target_key: string;
+            /**
+             * Target Kind
+             * @enum {string}
+             */
+            target_kind: "agenda_item" | "decision";
+        };
+        /**
+         * SharedNoteInvite
+         * @description Eine Einladung. Der Link entsteht im Browser: Kennung hier, Geheimnis
+         *     im Anker, den der Server nie sieht.
+         */
+        SharedNoteInvite: {
+            /** Created At */
+            created_at: string;
+            /** Expires At */
+            expires_at: string;
+            /** Id */
+            id: string;
+        };
+        /** SharedNoteInvites */
+        SharedNoteInvites: {
+            /** Invites */
+            invites: components["schemas"]["SharedNoteInvite"][];
+        };
+        /** SharedNoteList */
+        SharedNoteList: {
+            /** Invitations */
+            invitations: components["schemas"]["NoteInvitation"][];
+            /** Notes */
+            notes: components["schemas"]["SharedNote"][];
+        };
+        /**
+         * SharedNoteMember
+         * @description Ein Mitglied einer gemeinsamen Notiz — Anzeigename, keine Adresse.
+         */
+        SharedNoteMember: {
+            /** Display Name */
+            display_name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "owner" | "editor";
+            /** User Id */
+            user_id: number;
         };
         /**
          * SimilarDecision
@@ -21723,6 +23570,76 @@ export interface components {
             template_number: string | null;
             /** Title */
             title: string;
+        };
+        /** SitemapDecision */
+        SitemapDecision: {
+            /** Id */
+            id: number;
+            /** Lastmod */
+            lastmod: string;
+        };
+        /**
+         * SitemapIndex
+         * @description The years of the sitemap (council/store_sitemap.py). ``items`` says
+         *     whether agenda item pages are listed — they are only with the flag
+         *     ``punkt-seite``.
+         */
+        SitemapIndex: {
+            /** Items */
+            items: boolean;
+            /** Years */
+            years: components["schemas"]["SitemapYearSummary"][];
+        };
+        /** SitemapItem */
+        SitemapItem: {
+            /** Item Number */
+            item_number: string;
+            /** Ksinr */
+            ksinr: number;
+            /** Lastmod */
+            lastmod: string;
+        };
+        /** SitemapSession */
+        SitemapSession: {
+            /** Ksinr */
+            ksinr: number;
+            /** Lastmod */
+            lastmod: string;
+        };
+        /** SitemapTopic */
+        SitemapTopic: {
+            /** Lastmod */
+            lastmod: string;
+            /** Slug */
+            slug: string;
+        };
+        /** SitemapTopics */
+        SitemapTopics: {
+            /** Topics */
+            topics: components["schemas"]["SitemapTopic"][];
+        };
+        /**
+         * SitemapYearPages
+         * @description Every public page of one year, for ``/sitemaps/council-<year>.xml``.
+         */
+        SitemapYearPages: {
+            /** Decisions */
+            decisions: components["schemas"]["SitemapDecision"][];
+            /** Items */
+            items: components["schemas"]["SitemapItem"][];
+            /** Sessions */
+            sessions: components["schemas"]["SitemapSession"][];
+            /** Year */
+            year: number;
+        };
+        /** SitemapYearSummary */
+        SitemapYearSummary: {
+            /** Lastmod */
+            lastmod: string;
+            /** Pages */
+            pages: number;
+            /** Year */
+            year: number;
         };
         /**
          * SocialDecision
@@ -22206,6 +24123,8 @@ export interface components {
             first_visit: boolean;
             /** Groups */
             groups: components["schemas"]["TodayUpdateGroup"][];
+            /** Hidden */
+            hidden: number;
             /** Items */
             items: components["schemas"]["TodayUpdate"][];
             /** Since */
@@ -22533,14 +24452,14 @@ export interface components {
             /** Pending Email */
             pending_email?: string | null;
             /** Permissions */
-            permissions: ("budget" | "mandate" | "premium_models" | "mcp" | "council_tools" | "admin")[];
+            permissions: ("mandate" | "premium_models" | "mcp" | "council_tools" | "admin")[];
             /**
              * Role
              * @enum {string}
              */
-            role: "user" | "research_plus" | "mcp_access" | "expert" | "council_member" | "admin";
+            role: "user" | "research_plus" | "mcp_access" | "council_member" | "admin";
             /** Roles */
-            roles: ("user" | "research_plus" | "mcp_access" | "expert" | "council_member" | "admin")[];
+            roles: ("user" | "research_plus" | "mcp_access" | "council_member" | "admin")[];
             /** Saves Conversations */
             saves_conversations?: number | null;
             /**
@@ -22735,12 +24654,12 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "user" | "research_plus" | "mcp_access" | "expert" | "council_member" | "admin";
+            role: "user" | "research_plus" | "mcp_access" | "council_member" | "admin";
             /**
              * Roles
              * @default []
              */
-            roles: ("user" | "research_plus" | "mcp_access" | "expert" | "council_member" | "admin")[];
+            roles: ("user" | "research_plus" | "mcp_access" | "council_member" | "admin")[];
             /**
              * Status
              * @default pending
@@ -23499,6 +25418,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    benchmarks_overview_api_admin_benchmarks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBenchmarks"];
+                };
+            };
+        };
+    };
+    benchmark_runs_api_admin_benchmarks__key__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBenchmarkRuns"];
                 };
             };
             /** @description Validation Error */
@@ -24570,6 +26540,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminDaumenRunter"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stats_traffic_api_admin_stats_traffic_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHerkunft"];
                 };
             };
             /** @description Validation Error */
@@ -27345,6 +29346,99 @@ export interface operations {
             };
         };
     };
+    document_page_image_api_council_documents__document_id__page__page__get: {
+        parameters: {
+            query?: {
+                w?: number;
+            };
+            header?: never;
+            path: {
+                document_id: number;
+                page: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Eine Seite einer Unterlage als JPEG, für die Vorschau an einem Notiz-Verweis. `w` ist 320, 640 oder 1280 (die Vergrößerung). Eine getfile-Kennung nennt ein festes Dokument, die Antwort ist deshalb lange cachebar. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            /** @description Unbekannte Unterlage oder Seite, die es nicht gibt. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Die Unterlage ist für eine Vorschau zu groß. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Das Ratsinfo hat das PDF nicht geliefert. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Auf diesem Server gibt es keine Vorschau (PyMuPDF fehlt). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    document_pages_api_council_documents__document_id__pages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentPages"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     elected_council_api_council_elected_get: {
         parameters: {
             query?: never;
@@ -27682,6 +29776,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BriefingToday"] | components["schemas"]["BriefingNext"] | components["schemas"]["BriefingBreak"];
+                };
+            };
+        };
+    };
+    indexnow_key_file_api_council_indexnow_key__file__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The IndexNow key as plain text. Search engines fetch it as `/<key>.txt` on the site to check that a submission of changed addresses comes from the owner (council/indexnow.py). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description No key set, or the file name is not the key. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -28388,6 +30520,77 @@ export interface operations {
             };
         };
     };
+    sitemap_index_api_council_sitemap_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitemapIndex"];
+                };
+            };
+        };
+    };
+    sitemap_topics_api_council_sitemap_topics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitemapTopics"];
+                };
+            };
+        };
+    };
+    sitemap_year_api_council_sitemap__year__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitemapYearPages"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     follow_vorlage_api_council_template__kvonr__follow_post: {
         parameters: {
             query?: never;
@@ -28505,7 +30708,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NumberOfTheWeekAmount"] | components["schemas"]["NumberOfTheWeekCount"];
+                    "application/json": components["schemas"]["NumberOfTheWeekBudget"] | components["schemas"]["NumberOfTheWeekAmount"] | components["schemas"]["NumberOfTheWeekCount"];
                 };
             };
         };
@@ -28855,6 +31058,198 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NewsSeen"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    address_invite_info_api_note_invites_address__invite_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteInvitation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_address_invite_api_note_invites_address__invite_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteInvitation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decline_address_invite_api_note_invites_address__invite_id__decline_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Abgelehnt */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    join_address_invite_api_note_invites_address__invite_id__join_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressJoinIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedNote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    invite_info_api_note_invites__invite_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteInviteInfo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_invite_api_note_invites__invite_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedNote"];
                 };
             };
             /** @description Validation Error */
@@ -29515,6 +31910,46 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Ok"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bot_hits_api_page_views_bots_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BotHitsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Not from this host */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -30320,6 +32755,386 @@ export interface operations {
             };
         };
     };
+    list_shared_api_shared_notes_get: {
+        parameters: {
+            query?: {
+                target_kind?: "agenda_item" | "decision" | null;
+                target_key?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedNoteList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_shared_api_shared_notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SharedNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedNote"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_identity_api_shared_notes_identity_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteIdentityState"];
+                };
+            };
+        };
+    };
+    put_identity_api_shared_notes_identity_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdentityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteIdentityState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_shared_api_shared_notes__note_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Gelöscht */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    invite_address_api_shared_notes__note_id__address_invites_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressInviteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    grant_invite_api_shared_notes__note_id__grants__invite_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantIn"];
+            };
+        };
+        responses: {
+            /** @description Übergeben */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Nicht mehr offen */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_invites_api_shared_notes__note_id__invites_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedNoteInvites"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_invite_api_shared_notes__note_id__invites_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedNoteInvite"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_invite_api_shared_notes__note_id__invites__invite_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Zurückgezogen */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_member_api_shared_notes__note_id__members__member_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+                member_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Entfernt */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    live_ticket_api_shared_notes__note_id__ticket_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveTicket"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     fundstueck_api_social_daily_find__day__get: {
         parameters: {
             query?: never;
@@ -31109,6 +33924,71 @@ export interface operations {
                 until?: string | null;
                 kind?: "protocol" | "agenda" | "agenda_change" | null;
                 committee?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodayUpdates"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_seen_api_today_updates_seen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodayUpdates"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unmark_seen_api_today_updates_seen_delete: {
+        parameters: {
+            query: {
+                since: string;
+                until: string;
             };
             header?: never;
             path?: never;
@@ -32295,4 +35175,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 127647c362af6cdb6fad6adf3642665d978442f96246be1478a873a6056e9047
+// vertrag-sha256: 3a77426fbe62b7049ec8d713427b7443335a7af5f5f3029bf8653f2eb3642a6f

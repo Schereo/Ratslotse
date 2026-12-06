@@ -174,7 +174,12 @@ Repository-Secrets.
 Neben der Produktion läuft eine **eigene Dev-VM** mit eigenen Datenbanken und
 eigenen Secrets. Sie unterscheidet sich bewusst von Prod:
 
-- **Basic-Auth vor dem vhost** schränkt den öffentlichen Zugriff ein.
+- **Öffentlich erreichbar seit 10/2026.** Die Dev-Umgebung verlangt keine
+  Basic-Auth. Für die reguläre Registrierung setzt Dev
+  `SIGNUP_REQUIRES_APPROVAL=1`. Neue Konten aus diesem Registrierungsweg
+  bleiben bis zur Freischaltung im Admin-Panel gesperrt. Der Dev-Build
+  sperrt Crawling über `robots.ts`. Caddy setzt zusätzlich
+  `X-Robots-Tag: noindex`.
 - **Kein Mailversand.** Ohne Resend-Key überspringt Ratslotse die Zustellung
   ohne Fehlermeldung.
 - **Keine Cron-Jobs.** Die Dev-Umgebung dient der Vorschau und erfasst keine
@@ -229,7 +234,7 @@ prüft, ob jeder Job in der Tabelle steht.
 | `weekly_enrich.py` | sonntags `0 3 * * 0` | Nachläufe mit und ohne Modell in 23 Schritten (siehe unten). |
 | `remind_setup.py` | täglich `0 11 * * *` | Genau eine Service-Mail an Konten, die den Einrichtungs-Assistenten angefangen und seit 48 h nicht beendet haben. |
 | `abendmeldungen.py` | täglich `0 18 * * *` | Abend-Anlässe aus Design 30a: N5 Vorabend-Erinnerung täglich, N6 Wochenüberblick nur sonntags. N5 ist standardmäßig aus, N6 seit 09/2026 für neue Konten an. |
-| `check_finanzdaten.py`&nbsp;¹ | sonntags `0 6 * * 0` | Neue Haushalts-Jahrgänge aus dem Anlagenbestand einlesen (Jahresabschluss, Teilhaushalts-Pläne, Prüfberichte) und melden, wenn ein erwarteter Jahrgang ausbleibt. Lädt nichts herunter, ergänzt nur Fehlendes — siehe [Stadtfinanzen](/docs/haushalt/#der-bereich-hält-sich-selbst-aktuell). |
+| `check_finanzdaten.py`&nbsp;¹ | sonntags `0 6 * * 0` | Neue Haushalts-Jahrgänge aus dem Anlagenbestand einlesen (Jahresabschluss, Teilhaushalts-Pläne, Prüfberichte) und melden, wenn ein erwarteter Jahrgang ausbleibt. Lädt nichts herunter, ergänzt nur Fehlendes — siehe [Stadtfinanzen](/docs/haushalt/#aktualisierung-der-haushaltsdaten). |
 | `check_beteiligungsbericht.py` | sonntags `30 6 * * 0` | Lädt die Beteiligungsberichte von oldenburg.de und liest Gesellschaften, Aufsichtsorgane und Kennzahlen daraus. Der einzige Haushalts-Cron, der selbst herunterlädt. |
 | `archive_statistik.py` | täglich `0 4 * * *` | Sichert die amtlichen Statistik-Quellen versioniert unter `data/archiv/` — siehe unten. |
 | `check_vorlage_follows.py` | täglich `30 9 * * *` | Neue Beratungsstationen und nachgetragene Ergebnisse zu Vorlagen, denen jemand folgt. |
@@ -239,7 +244,7 @@ prüft, ob jeder Job in der Tabelle steht.
 | `record_council_livestream.py` | täglich `0 13 * * *` (UTC) | Schneidet die Ratssitzung live aus dem O1-Stream mit, verfolgt den laufenden TOP und liest die Ergebnisse noch am Abend; an Tagen ohne Ratssitzung ein Leerlauf. |
 | `check_presse.py` | täglich `15 5 * * *` | RSS-Abgleich der städtischen Pressemitteilungen und der laufenden Bauleitplan-Beteiligungen. |
 | `social_kartentexte.py` | täglich `45 7 * * *` | Ein erklärender Satz je inhaltlichem Tagesordnungspunkt der nächsten drei Wochen (LLM, schreibt nie zweimal dasselbe). |
-| `zahl_der_woche.py` | täglich `30 11 * * *` | Zahl der Woche für „Heute“: wählt aus Beschluss-Beträgen und Zahl der Beschlüsse eine Zahl und schreibt sie in Alltagssprache (LLM nur bei neuem Kandidaten). |
+| `zahl_der_woche.py` | täglich `30 11 * * *` | Zahl der Woche für „Heute“: wählt aus Beschluss-Beträgen, Haushaltsentwurf (mit Schalter) und Zahl der Beschlüsse eine Zahl und schreibt sie in Alltagssprache (LLM nur bei neuem Kandidaten). |
 | `render_plaene.py` | sonntags `30 4 * * 0` | Neue Bauleitplan-Anlagen (Planzeichnung, Lageplan) als Bilder für die Beschluss-Seite. |
 | `speicherfristen.py` | täglich `40 4 * * *` | Löscht Recherchen von Konten ohne Einwilligung ins Speichern sieben Tage nach ihrem letzten Stand (dieselbe Frist greift zusätzlich bei jedem Start des Backends). |
 | `check_wahltermine.py` | täglich `15 6 * * *` | Vergleicht den Terminkalender des Votemanagers mit `kommunalwahl/wahlen/` — meldet eine unbekannte Wahl und eine Wahl-Id, die endlich da ist oder kurz vor dem Wahltag noch fehlt. Legt nichts an. |
@@ -249,8 +254,8 @@ prüft, ob jeder Job in der Tabelle steht.
 ¹ **Nur auf Prod** — und das ist seit 09/2026 die richtige Seite. Der
 Haushalts-Bereich hing bis dahin an einem Umgebungs-Gate und war auf
 ratslotse.de unsichtbar; hier stand deshalb das Gegenteil („nur auf der
-Dev-VM"). Seit dem Rollen-Umbau hängt er am Recht `budget` und ist dort für
-Ratsmitglieder sichtbar (`kern/roles.py`), die Daten sind eingelesen. Auf der
+Dev-VM"). Seit 12/2026 ist er öffentlich (vorher Recht `budget`), die Daten
+sind eingelesen. Auf der
 Dev-VM gibt es beide Jobs **nicht**; dort zieht `ops-finanzdaten-ingest.yml`
 den Bestand von Hand nach.
 
@@ -889,7 +894,7 @@ Die `.env` liegt ausschließlich auf dem Server und wird vom Deploy nicht
 | `OPENROUTER_API_KEY` | Zugang zu allen LLM-Aufrufen ([ADR 0001](/docs/adr/0001-openrouter/)) | ja | — |
 | `NWZ_OPENROUTER_ROUTING` | Provider-Routing (DSGVO) an/aus; `off` ist der Notausschalter ([ADR 0002](/docs/adr/0002-dsgvo-provider-routing/)) | nein | `on` |
 | `NWZ_OPENROUTER_IGNORE` | Kommaliste ausgeschlossener Provider-Slugs | nein | `deepseek,baidu,streamlake,siliconflow,alibaba` |
-| `NWZ_OPENROUTER_ZDR` | Zero-Data-Retention verlangen — für Aufrufe mit Nutzereingaben; Features mit nur öffentlichen Daten stehen in `kern/llm.py::OHNE_NUTZEREINGABE` und laufen ohne ZDR. `0`/`false`/`off`/`no` lockert es für alle | nein | `1` |
+| `NWZ_OPENROUTER_ZDR` | ZDR-Vorgabe für Aufrufe mit ZDR-Pflicht, einschließlich des regulären EU-Routings. `0`/`false`/`off`/`no` deaktivieren die Vorgabe für alle Aufrufe. Für ausschließlich öffentliche Daten (`kern/llm.py::OHNE_NUTZEREINGABE`) gilt keine ZDR-Pflicht. | nein | `1` |
 | `NWZ_DEEPSEEK_MIN_MAX_TOKENS` | Untergrenze für `max_tokens` bei DeepSeek-Reasoning-Modellen | nein | `24000` |
 | `NWZ_GPT56_MIN_MAX_TOKENS` | Untergrenze für `max_tokens` bei den GPT-5.6-Modellen; sonst endet eine Antwort still mit `finish_reason='length'` | nein | `16000` |
 | `NWZ_GEMINI_DENK_MIN_MAX_TOKENS` | Dieselbe Untergrenze für Gemini-Modelle, die vor der Antwort denken | nein | `4000` |
@@ -911,9 +916,9 @@ Alle Variablen sind optional. Ohne Angabe gilt der Standardwert aus dem Code.
 | `COUNCIL_IMPACT_MODEL` | Tragweite-Score | `openai/gpt-6-luna` (Flex-Tarif) |
 | `COUNCIL_FUNDSTUECK_MODEL` | Story zum „Fundstück des Tages" | `deepseek/deepseek-v4-pro` |
 | `COUNCIL_RECAP_MODEL` | Themenfeld-Rückblicke | `deepseek/deepseek-v4-pro` |
-| `COUNCIL_QA_MODEL` | „Frag den Rat": Antwort, vereinfachte Antwort, Deep-Research-Bericht, Partei-Meinungen — ohne ZDR (`llm.ZDR_VERZICHT`) | `openai/gpt-6-luna` (Denkaufwand: `low` für die Antwort, sonst Vorgabe des Anbieters; `llm.WEB_DENKAUFWAND`) |
+| `COUNCIL_QA_MODEL` | Antwort und vereinfachte Antwort von „Frag den Rat", Bericht der ausführlichen Recherche und Parteipositionen. Standardmäßig EU mit ZDR. Beim aktivierten Fallback außerhalb der EU entfällt die ZDR-Vorgabe (`llm.ZDR_VERZICHT`). | `openai/gpt-6-luna` (Denkaufwand: `low` für die Antwort, sonst Vorgabe des Anbieters; `llm.WEB_DENKAUFWAND`) |
 | `COUNCIL_QA_EXPAND_MODEL` | „Frag den Rat": Frage-Analyse vor der Suche (Azure EU, mit ZDR); auch die Städte-Suchbegriffe | `openai/gpt-5.6-luna` |
-| `COUNCIL_ASSISTANT_MODEL` | Lottis Erklärungen — ohne ZDR (`llm.ZDR_VERZICHT`) | `openai/gpt-6-luna` (Denkaufwand: Vorgabe des Anbieters) |
+| `COUNCIL_ASSISTANT_MODEL` | Lottis Erklärungen. Standardmäßig EU mit ZDR. Beim aktivierten Fallback außerhalb der EU entfällt die ZDR-Vorgabe (`llm.ZDR_VERZICHT`). | `openai/gpt-6-luna` (Denkaufwand: Vorgabe des Anbieters) |
 | `COUNCIL_ASSISTANT_PRUEFER_MODEL` | Lottis Selbstprüfung: Prüfer-Modell einer anderen Familie, in der EU (`council/self_check.py`, Schalter `lotti-selbstpruefung`) | `anthropic/claude-haiku-5.5` |
 | `COUNCIL_ASSISTANT_PRUEFER_ANTEIL` | Anteil der Erklärungen, die nachträglich geprüft werden (0–1) | `0.1` |
 | `COUNCIL_DISTRICT_MODEL` | „Mein Viertel": Vorhaben aus Beschlüssen bündeln und einordnen (`council/viertel.py`) | `openai/gpt-6-luna` |
@@ -938,11 +943,14 @@ Alle Variablen sind optional. Ohne Angabe gilt der Standardwert aus dem Code.
 | `COUNCIL_TERMS_VERIFY_MODEL` | … und jede Erklärung prüfen; nur was besteht, erscheint | `openai/gpt-6-sol` |
 | `COUNCIL_PROGRAM_MODEL` | Wahlprogramme zum Punkt einordnen (`council/programm_bezug.py`) | `openai/gpt-6-luna` |
 | `COUNCIL_PROGRAM_VERIFY_MODEL` | … und jede Einordnung bestätigen | `openai/gpt-6-sol` |
+| `COUNCIL_FINDINGS_MODEL` | Befunde aus den Grafiken des Vorberichts zum Haushaltsentwurf vorschlagen (`council/budget_findings.py`) | `openai/gpt-6-luna` |
+| `COUNCIL_FINDINGS_VERIFY_MODEL` | … und jede Deutung prüfen; nur was besteht, erscheint | `openai/gpt-6-sol` |
 | `COUNCIL_WEEK_NUMBER_MODEL` | Zahl der Woche für „Heute“ wählen und in Alltagssprache schreiben (`council/week_number.py`) | `openai/gpt-6-sol` |
 | `COUNCIL_PAGE_QUESTIONS_MODEL` | Vorschlagsfragen auf Punkt- und Beschluss-Seite (`council/vorschlagsfragen.py`) | `openai/gpt-6-luna` |
 | `COUNCIL_PLAN_MODEL` | Pläne der Stadt: Stand je Maßnahme, Umsetzung oder Erwähnung (`council/plan_judge.py`) | `openai/gpt-6-luna` |
 | `COUNCIL_DEEP_MODEL` | Bericht der ausführlichen Recherche; leer heißt wie `COUNCIL_QA_MODEL` | leer |
-| `COUNCIL_DEEP_PLUS_MODEL` | derselbe Bericht für Konten mit dem Recht `premium_models` | `openai/gpt-6-sol` |
+| `COUNCIL_DEEP_PLUS_MODEL` | der Bericht für Konten mit dem Recht `premium_models` (mit Schalter `recherche-bausteine` aus Bausteinen in einem Aufruf) | `openai/gpt-6.2-sol` |
+| `COUNCIL_RESEARCH_AGENT_MODEL` | das Nachfassen der ausführlichen Recherche (`council/research_agent.py`, Schalter `recherche-agentisch`); braucht Werkzeugaufrufe und einen EU-Anbieter mit ZDR | `openai/gpt-6-luna` |
 | `COUNCIL_VIDEO_MODEL` | Abstimmungsergebnisse aus Sitzungs-Transkripten (`council/videos.py`) | `openai/gpt-5.6-luna` |
 | `COUNCIL_STT_MODEL` | Transkription der Audio-Stücke, wenn kein Streaming-Schlüssel gesetzt ist (`council/livestream.py`) | `google/gemini-3.1-flash-lite` |
 | `COUNCIL_LIVE_TRACKER_MODEL` | Live-Verfolgung: welcher Punkt läuft, wer spricht (`council/livetracker.py`) | `google/gemini-3.5-flash-lite` |
@@ -977,6 +985,7 @@ gesetzt; wer sie ändert, misst gegen das Gold-Set
 | `DOSSIER_ABRUF_MAX_USD` | Tagesdeckel für Dossiers, die beim ersten Aufruf einer Seite nachgeholt werden | `0.2` |
 | `TERMS_MAX_USD` | Kostengrenze der Fachwörter je Lauf (Schalter `begriffe-aus-vorlage`) | `0.25` |
 | `PROGRAM_MAX_USD` | Kostengrenze der Wahlprogramm-Einordnungen je Lauf (Schalter `wahlprogramm-am-punkt`) | `0.25` |
+| `FINDINGS_MAX_USD` | Kostengrenze der Befunde aus dem Vorbericht zum Haushaltsentwurf je Lauf (Schalter `haushaltsentwurf-befunde`) | `0.5` |
 
 ### Livestream und Live-Verfolgung
 
@@ -1016,7 +1025,7 @@ gesetzt; wer sie ändert, misst gegen das Gold-Set
 | `FEATURE_FLAGS` | Kommaliste der eingeschalteten [Feature-Schalter](/docs/referenz/feature-schalter/); `*` schaltet alle an (so steht es auf dev) | nein | leer |
 | `STATS_EXCLUDE_DOMAINS` | Kommaliste von Mail-Domains, deren Konten aus der Nutzungsstatistik fallen (eigene Testkonten) | nein | leer |
 | `SOCIAL_API_TOKEN` | Token für die Schnittstelle des Social-Media-Bots (`routers/social.py`); ohne Token sind die Endpunkte aus | nein | leer |
-| `SOCIAL_MEDIA_DIR` / `SOCIAL_MEDIA_BASE_URL` | Ablage der Bilder für Social Media und die öffentliche Adresse dazu | nein | `web/frontend/public/social`, `https://ratslotse.de/social` |
+| `SOCIAL_MEDIA_DIR` / `SOCIAL_MEDIA_BASE_URL` | Verzeichnis für Social-Media-Bilder und öffentliche Basis-URL. Der Upload legt das Verzeichnis bei Bedarf an. | nein | `web/frontend/public/social`, `https://ratslotse.de/social` |
 | `BACKEND_URL` | Adresse des Backends für die Server-Routen des Frontends (`app/api/council/ask/route.ts`) | nein | `http://localhost:8000` |
 | `NEXT_PUBLIC_CARTO_API_KEY` | Schlüssel der Kartenkacheln, zur **Bauzeit** des Frontends einkompiliert (`lib/basemap.ts`); ohne ihn tragen die Kacheln ein Wasserzeichen | nein | nicht gesetzt |
 | `GEO_BUNDLE_VERSION` / `LOTTI_BUNDLE_VERSION` | Versionsmarken, die der Frontend-Build an die Adressen der Geodaten und der Lotti-Grafiken hängt, damit der Browser sie lange halten darf (`lib/asset-paths.ts`) | nein | nicht gesetzt |
@@ -1063,6 +1072,7 @@ sind.
 | `BACKUP_RSYNC_TARGET` | Ziel des Off-Site-Mirrors; leer = kein Mirror | nein | leer |
 | `BACKUP_RSYNC_SSH_PORT` | SSH-Port des Backup-Ziels | nein | `22` |
 | `BACKUP_ENV` | `0` nimmt die `.env` mit den Geheimnissen aus der Sicherung | nein | `1` |
+| `INDEXNOW_KEY` | Schlüssel für IndexNow (`council/indexnow.py`): 8–128 Zeichen aus Buchstaben, Ziffern und Bindestrich. Gesetzt melden `check_committees` und `check_protocols` geänderte Ratsseiten an die Suchmaschinen; nur auf Prod | nein | leer = aus |
 | `RATSLOTSE_WEGWERF_NACHZIEHEN` | `0` hält den Herzschlag davon ab, die Wegwerf-Liste wöchentlich nachzuziehen (Tests, Rechner ohne Netz) | nein | `1` |
 | `LLM_TAGESKOSTEN_ALARM_USD` | Der tägliche Überwachungsjob meldet Modellkosten des Vortags oberhalb dieses Schwellenwerts per E-Mail. `0` deaktiviert den Alarm. | nein | 5 $ |
 | `WEEKLY_STEP_MAX_SECONDS` | Höchstdauer eines Schritts im Wochenlauf; ein Schritt darüber wird beendet und zählt als Fehlschlag, der Lauf geht weiter. `0` hebt sie auf | nein | 10.800 (3 h) |
@@ -1105,6 +1115,10 @@ Nur für Eval-Läufe und Werkzeuge von Hand; kein Dienst liest sie.
 |---|---|---|
 | `COUNCIL_GOLD_JUDGE_MODEL` | Richter-Modell der Gold-Läufe (`scripts/eval_deep_gold.py`) | `anthropic/claude-opus-5.5` |
 | `GOLD_OHNE_RICHTER` | `true` lässt den Gold-Lauf von „Frag den Rat“ ohne Richter laufen | nicht gesetzt |
+| `COUNCIL_DEEP_REVIEW_MODEL` | Modell der Prüfrunde des Recherche-Berichts — bisher nur eine Messvariante (`scripts/eval_deep_gold.py --varianten pruefung`) | das Berichts-Modell |
+| `COUNCIL_DEEP_PLAN_MODEL` | Planung und Bausteine des Recherche-Berichts aus Bausteinen (`council/report_plan.py`): überschreibt das Modell der Bausteine, auch für Recherche Plus; leer = das Modell des Berichts | leer |
+| `GOLD_ZWECK` | Warum gemessen wird — steht im Lauf und im Admin-Panel unter *Benchmarks* (`ops-gold.yml`, Eingabe `zweck`) | nicht gesetzt |
+| `GOLD_COMMIT` | Code-Stand eines Gold-Laufs, wo kein `.git` liegt (Prod); setzt `ops-gold.yml` | nicht gesetzt |
 | `COUNCIL_QUALITY_JUDGE_MODEL` | Richter der Qualitäts-Suite (`eval/quality_qa.py`) | `google/gemini-3.5-flash` |
 | `RATSLOTSE_TRANSKRIPTE` | Ordner der Referenz-Transkripte für die Transkriptions-Eval | unter `data/` |
 | `VIERTEL_POC_MODEL` | Modell des Probe-Skripts `scripts/viertel_poc.py` | `openai/gpt-5.6-luna` |

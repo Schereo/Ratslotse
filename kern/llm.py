@@ -119,7 +119,13 @@ MODEL_PARAMS: dict[str, dict[str, Any]] = {
     # der Bericht nur die 4.000 Tokens aus `qa.deep_bericht_stream`, von denen
     # das Denken zuerst zehrt.
     **{m: {"min_max_tokens": GPT56_MIN_MAX_TOKENS} for m in (
-        "openai/gpt-6-luna", "openai/gpt-6-sol")},
+        "openai/gpt-6-luna", "openai/gpt-6-sol",
+        # Same family, measured as deep-report candidates on 03.12.2026.
+        "openai/gpt-6.1-terra", "openai/gpt-6.1-sol", "openai/gpt-6.2-sol")},
+    # Deep-report candidates (03.12.2026), run without thinking: no floor needed.
+    "anthropic/claude-sonnet-5.5": {},
+    "mistralai/mistral-medium-3-5": {},
+    "mistralai/mistral-large-2512": {},
     # Claude Haiku 5.5 denkt bei schweren Prompts von selbst (adaptiv) —
     # gemessen 08.10.2026 an der KI-Frage: 1.000 Tokens Budget, alle 1.000
     # als reasoning_tokens, finish_reason `length`, kein Text. Bei einer
@@ -222,6 +228,25 @@ WEB_DENKAUFWAND: dict[tuple[str, str], str] = {
     # Nur ``qa_answer``: das Vereinfachen (``qa_simple``) schreibt eine
     # vorhandene Antwort um und denkt ohnehin kurz.
     ("openai/gpt-6-luna", "qa_answer"): "low",
+    # Das Nachfassen der Gründlichen Recherche entscheidet je Runde nur, was
+    # fehlt und welches Werkzeug es holt — mehrere Aufrufe hintereinander, die
+    # Vorgabe des Anbieters summierte sich zu Minuten.
+    ("openai/gpt-6-luna", "deep_agent"): "low",
+    # Der Bericht aus Bausteinen (council/report_plan.py): Planer und Bausteine
+    # laufen hintereinander — mit der Vorgabe des Anbieters dauerte das am
+    # 03.12.2026 55–84 s statt rund 30 s für den Bericht in einem Zug.
+    ("openai/gpt-6-luna", "deep_plan"): "low",
+    ("openai/gpt-6-luna", "deep_block"): "low",
+    ("openai/gpt-6-luna", "deep_oneshot"): "low",
+    # Recherche Plus (03.12.2026): measured with `low`; `none` is refused.
+    ("openai/gpt-6.2-sol", "deep_oneshot"): "low",
+    ("openai/gpt-5.6-luna", "deep_agent"): "low",
+    # Haiku ohne Denken: gleich gut und drei- bis viermal schneller als mit
+    # (Prüfstand 08.10.2026) — für den Fall, dass es die Schleife stellt.
+    ("anthropic/claude-haiku-5.5", "deep_agent"): "none",
+    # Die Prüfung des Entwurfs liest lang und schreibt kurz (eine Liste).
+    ("openai/gpt-6-luna", "deep_review"): "low",
+    ("anthropic/claude-haiku-5.5", "deep_review"): "none",
 }
 
 #: **Ein reiner Messschalter** wie ``TARIF_ENV``: überschreibt den Denkaufwand
@@ -332,6 +357,8 @@ OHNE_NUTZEREINGABE: frozenset[str] = frozenset({
     "template_terms", "template_terms_verify",
     # Wahlprogramme zum Tagesordnungspunkt einordnen und prüfen (council/programm_bezug.py)
     "program_stance", "program_stance_verify",
+    # Was der Haushaltsentwurf zeigt: Befunde aus den Grafiken des Vorberichts (council/budget_findings.py)
+    "budget_findings", "budget_findings_verify",
     # Pläne der Stadt: Stand und Bezüge aus Vorlagen und Berichten heraussuchen
     "plan_measure_status", "plan_link_judgement", "plan_mandate_check", "plan_key_points", "plan_reports", "plan_plain",
     # Städtevergleich: fremde Ratsdokumente
@@ -434,6 +461,14 @@ EU_ZUERST: dict[str, tuple[str, ...]] = {
     "openai/gpt-6-luna": ("azure/eu",),
     "openai/gpt-6-sol": ("azure/eu",),
     "openai/gpt-5.6-luna": ("azure/eu",),
+    # Candidates for the deep report (probed 03.12.2026: answer from the EU
+    # provider with ZDR and `only` set). Unused until a feature names them.
+    "openai/gpt-6.1-terra": ("azure/eu",),
+    "openai/gpt-6.1-sol": ("azure/eu",),
+    "openai/gpt-6.2-sol": ("azure/eu",),
+    "anthropic/claude-sonnet-5.5": ("amazon-bedrock/eu-west-1", "amazon-bedrock/eu-central-1"),
+    "mistralai/mistral-medium-3-5": ("mistral/eu",),
+    "mistralai/mistral-large-2512": ("mistral/eu",),
     "google/gemini-3.1-flash-lite": ("google-vertex/eu",),
     # Lottis Prüfer (`assistant_check`): bewusst nicht aus der Familie der
     # Antwort (OpenAI), s. council/self_check.py.

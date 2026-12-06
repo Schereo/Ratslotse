@@ -194,17 +194,18 @@ landet dort genauso wie jemand, der Adressen durchprobiert.
 
 ### Was ohne Konto sichtbar ist
 
-Vier Endpunkte antworten **ohne Anmeldung**, damit geteilte Inhalte
-direkt aufrufbar sind. Früher mussten sich Empfänger*innen eines
-Beschlusslinks registrieren, bevor sie den Beschluss lesen konnten.
+Vier Detail-Endpunkte und ein Endpunkt für die Link-Vorschau antworten
+**ohne Anmeldung**, damit geteilte Inhalte direkt aufrufbar sind. Früher
+mussten sich Empfänger*innen eines Beschlusslinks registrieren, bevor sie
+den Beschluss lesen konnten.
 
 | Endpunkt | Seite |
 |---|---|
-| `GET /api/council/decision/{id}` | Beschluss |
+| `GET /api/council/decision/{decision_id}` | Beschluss |
 | `GET /api/council/entity/{slug}` | Thema |
 | `GET /api/council/person/{slug}` | Person |
 | `GET /api/council/session/{ksinr}` | Sitzung (die Beschluss-Seite zieht Gremium + Datum daraus) |
-| `GET /api/council/preview/{art}/{key}` | nur Titel + Kurzfassung für die Link-Vorschau |
+| `GET /api/council/preview/{kind}/{key}` | nur Titel + Kurzfassung für die Link-Vorschau |
 
 Der öffentliche Zugriff betrifft die teilbaren Seiten und die
 Link-Vorschau. Ratslotse bereitet dafür Daten auf, die im amtlichen
@@ -238,6 +239,130 @@ geöffneten Tab kann `router.back()` von Ratslotse wegführen. Die
 Sitzungsübersicht als Fallback würde eine Anmeldung verlangen.
 `history.length > 1` unterscheidet diese Fälle nicht, weil es auch
 Einträge anderer Websites zählt.
+
+### Suchmaschinen und KI-Agenten
+
+Seit 12/2026 dürfen Suchmaschinen und die Agenten hinter KI-Suchen
+(OAI-SearchBot, PerplexityBot, Claude-User …) die offenen Ratsseiten lesen.
+Crawler, die Trainingsdaten sammeln, sind ausgesperrt — dieselbe Liste wie im
+Ratsinformationssystem der Stadt: GPTBot, ClaudeBot, CCBot, Google-Extended,
+Applebot-Extended, meta-externalagent, dazu seit 03.12.2026 Bytespider,
+Amazonbot, anthropic-ai, cohere-training-data-crawler, Diffbot, AI2Bot und
+PanguBot. Regeln und Begründung stehen in
+`web/frontend/lib/robots.ts`, `web/frontend/lib/robots.test.ts` prüft sie so,
+wie Google sie liest (die längste passende Regel gewinnt).
+
+| Pfad | Für Crawler |
+|---|---|
+| `/council/decision`, `/council/sitzung`, `/council/punkt`, `/council/thema` | offen |
+| `/council/person` | gesperrt — Seiten über namentlich genannte Personen |
+| `/council/sitzung/mitlesen`, alles Übrige unter `/council` | gesperrt — Live-Ansicht bzw. nur mit Konto |
+| Varianten mit `?suche=` (Beschluss) und `&top=` (Sitzung) | gesperrt — dieselbe Seite mit Rücksprung bzw. Sprungziel |
+| App-Bereiche hinter der Anmeldung, Konto-Seiten, `/tipp`, `/api/` | gesperrt |
+
+Auf dev sperrt `robots.ts` weiterhin alles.
+
+**Ob es wirkt, zeigen zwei Zähler** (Admin-Panel, *Statistik → Reichweite*,
+`GET /api/admin/stats/traffic`). Beide speichern nur Kategorien aus
+`kern/traffic.py`, keinen Host, keinen User-Agent, kein Konto:
+
+- **Herkunft der Besuche.** Beim ersten Aufruf eines Tabs schickt der Browser
+  den Host des Referrers (nie den Pfad) und den Wert von `utm_source` mit
+  (`lib/aufrufe-melden.ts`). Der Server macht daraus Google, Bing, ChatGPT,
+  Perplexity, E-Mail, direkt … und verwirft den Rest (Tabelle
+  `visit_sources`).
+- **Crawler-Abrufe.** Crawler führen kein JavaScript aus, der Zähler im
+  Browser sieht sie also nie. Der Next-Proxy sieht jeden Abruf der offenen
+  Ratsseiten, von `robots.txt`, den Sitemaps und `llms.txt`
+  (`lib/bot-counter.ts`). Er schickt bot-artige User-Agents einmal je Minute
+  summiert an `POST /api/page-views/bots`. Der Endpunkt nimmt nur Aufrufe vom
+  eigenen Rechner an (kein `X-Forwarded-For`), ordnet sie Bot und Seitenart
+  zu und verwirft den User-Agent (Tabelle `bot_hits`). Ein User-Agent ohne
+  Kategorie wird nicht gezählt.
+
+**Die Sitemap** ist ein Index (`/sitemap.xml`) mit einer Datei je Jahr der
+Sitzung (`/sitemaps/council-2025.xml`), dazu `/sitemaps/topics.xml` und
+`/sitemaps/pages.xml` für die festen Seiten. Was hineinkommt, entscheidet das
+Backend (`council/store_sitemap.py`, öffentlich über
+`GET /api/council/sitemap`, `…/sitemap/{year}` und `…/sitemap/topics`): Sitzungen,
+Beschlüsse ohne Teilabstimmungen, öffentliche Tagesordnungspunkte nur mit dem
+Schalter `punkt-seite`, Themen nie der Art `person`. `lastmod` ist ein Datum je
+Sitzung: das jüngere von Protokoll-Auslesung und Tagesordnungs-Stand. Das
+Backend rechnet jede Antwort einmal je Datenstand (`app/response_cache.py`),
+das Frontend hält sie eine Stunde. Ist das Backend nicht erreichbar, antworten
+die Sitemaps mit 503 statt mit einer verkürzten Liste.
+
+**Kanonische Adressen:** Jede Detailseite nennt ihre bereinigte Adresse
+(`alternates.canonical`, `lib/share-metadata.ts`) — auch wenn die Vorschau
+ausfällt. Varianten mit `&zeig=`, `&suche=` oder Tracking-Parametern zählen so
+nicht als eigene Seiten; die Sitzung aus der Liste (`/council?ksinr=…`) zeigt
+auf `/council/sitzung?ksinr=…`.
+
+**Inhalt vom Server.** Beschluss, Sitzung, Tagesordnungspunkt und Thema kommen
+fertig im ersten HTML: Titel, Gremium, Datum, Ergebnis, Kurzfassung und
+amtlicher Wortlaut, Tagesordnung, Vorlagennummer, Link ins Ratsinfo — dieselbe
+Ansicht wie im Browser, kein Extra-Text für Crawler. Drei Teile greifen
+ineinander:
+
+- **Die Seite holt ihre Daten selbst** (`web/frontend/lib/page-data.ts`):
+  dieselben öffentlichen Endpunkte, ohne Cookie, mit React `cache` (Metadaten
+  und Seite fragen einmal) und Next' Daten-Cache (Beschluss und Thema
+  zehn Minuten, Sitzung und Punkt eine Minute). Ein Crawler, der alle
+  Beschlüsse abläuft, kostet je Beschluss eine Backend-Abfrage pro Fenster.
+  Gäste bekommen die Antwort als Startwert (`useFetch(…, { initial })`), der
+  Browser fragt nicht nach. Die Namen in Anwesenheitslisten werden vorher
+  geleert — die Seiten zeigen nur Zahlen je Fraktion, die Antwort reist aber
+  im HTML mit. Die Schalter (`/api/app-config`) kommen mit, damit der Server
+  dasselbe rendert wie der Browser. Ein unbekannter Datensatz ist ein echter
+  404. Mit Sitzungs-Cookie bleibt alles wie vorher: kein Abruf auf dem
+  Server, der Browser holt selbst — nur seine Antwort trägt `follow`.
+- **Die Seite rahmt sich selbst**, solange niemand angemeldet ist
+  (`components/page-frame.tsx`). Das App-Layout erfährt erst im Browser, wer
+  da ist; das Sitzungs-Cookie im Layout zu lesen hätte jede Seite der App
+  dynamisch gemacht (`/dashboard`, `/fragen` … sind vorgerendert). Die vier
+  Seiten sind ohnehin dynamisch: Ohne Cookie zeichnen sie die Gast-Hülle samt
+  Inhalt, mit Cookie das Gerüst wie bisher.
+- **Gäste bekommen das Dokument in einem Stück** (`web/frontend/lib/full-page.ts`,
+  `proxy.ts`). Ein `loading.tsx` ist eine Suspense-Grenze, und React streamt
+  eine Grenze über 12,8 KB als Platzhalter plus `<div hidden>`, auch wenn der
+  Inhalt längst fertig ist. Ein Crawler ohne JavaScript sah dann das Gerüst;
+  Extraktoren wie Readability verwerfen `hidden`. Ein ganzer Seitenaufruf ohne
+  Sitzungs-Cookie geht deshalb an dasselbe Seitenmodul unter `/full-page/…`,
+  ohne Ladegrenze darüber. Entschieden wird am Cookie, nicht am User-Agent;
+  Navigation in der App und Angemeldete behalten `loading.tsx`.
+
+Dazu schlankes JSON-LD (`lib/structured-data.ts`): die Sitzung als `Event`,
+Beschluss und Punkt als `WebPage` mit `recordedAt` (der Sitzung) und
+`isBasedOn` (dem Ratsinfo), das Thema als `CollectionPage`.
+
+**`/llms.txt`** beschreibt in wenigen Zeilen, was Ratslotse ist und welche
+Adressmuster es gibt (`web/frontend/app/llms.txt/route.ts`). Zeilen zu Seiten
+hinter einem Schalter erscheinen nur, solange er an ist. Der MCP-Server steht
+dort bewusst nicht: Er ist kein öffentliches Angebot, der Zugang wird je
+Konto vergeben.
+
+**Der Seitentitel ist nicht der Kartentitel.** Die Link-Vorschau
+(`og:title`) bleibt kurz, weil Messenger sie abschneiden. Der `<title>` nennt
+zusätzlich Gremium, Stadt und Datum („… — angenommen · Verkehrsausschuss der
+Stadt Oldenburg, 11.05.2026 | Ratslotse“): Eine Trefferliste zeigt von der
+Seite nichts anderes, und Agenten wählen danach aus. Beide kommen aus
+`GET /api/council/preview/…` (`title`, `page_title`).
+
+**Neues geht per IndexNow an die Suchmaschinen** (`council/indexnow.py`).
+Nach `check_committees` und `check_protocols` meldet der Lauf die Adressen
+der Sitzungen, deren Tagesordnung sich geändert hat oder deren Protokoll
+gelesen wurde, samt ihrer Beschlüsse und Punkte, an `api.indexnow.org`; Bing
+und die übrigen teilnehmenden Suchmaschinen holen sie dann, statt auf den
+nächsten Abruf der Sitemap zu warten. Ein Konto braucht es dafür nicht: Der
+Schlüssel aus `INDEXNOW_KEY` antwortet unter `https://ratslotse.de/<Schlüssel>.txt`
+(`GET /api/council/indexnow-key/{file}` hinter einer Weiterleitung in
+`next.config.mjs`), und die Suchmaschine prüft diese Datei. Ohne Schlüssel
+ist alles aus, also auf dev und lokal. Der erste Lauf meldet nichts und
+merkt sich nur den Stand (`council_ingest_marks`, Schlüssel `indexnow`),
+ebenso ein Lauf mit mehr als 10.000 Adressen: Der Bestand ist Sache der
+Sitemap. Die Kennzahl „IndexNow gemeldet“ steht im Lauf unter
+*Statistik → Cron-Jobs*; ein abgelehnter Versuch (`IndexNow Status`) lässt
+den Stand stehen und wird beim nächsten Lauf wiederholt.
 
 ### Sign in with Apple
 
@@ -549,9 +674,7 @@ einschaltet — ein Abo ohne Sofort-Meldung ist kein Widerspruch, das Gremium
 steht in der Ratswoche und im Wochenüberblick, der jetzt ab Werk kommt. Ein
 Konto mit Ratsmandat (Recht `mandate`, Rolle *Ratsmitglied*) bekommt alle
 abonnierten Gremien sofort. Entschieden wird über das Recht
-(`kern.notify.vorgaben_fuer`), nie über den Rollennamen — weshalb die Rolle
-*Fachpublikum* (seit 09/2026) den Haushalt öffnet, ohne an diesen Vorgaben
-etwas zu ändern: Sie trägt `budget`, aber nicht `mandate`. Gemessen war das
+(`kern.notify.vorgaben_fuer`), nie über den Rollennamen. Gemessen war das
 Gegenteil im Bestand: Die Tagesordnungs-Meldungen machten 41 % aller Posten
 aus, getrieben von Konten mit im Mittel neun Abos, während der
 Wochenüberblick bei fast allen aus war.
@@ -644,9 +767,62 @@ Passkey meldet hier niemanden an (das tut die Sitzung), er ersetzt nur die
 Passphrase. Wer eine falsche Verpackung hochlädt, sperrt sich selbst aus,
 niemanden sonst.
 
+**Gezeigt wird formatiert, gespeichert als Klartext mit Markdown.** Das Feld
+ist ein Editor (TipTap, `components/notiz/note-editor.tsx`, nur geladen, wo
+eine Notiz offen ist): zwei Größen Überschrift, fett, kursiv, Aufzählung,
+nummerierte Liste und Checkliste mit Kästchen, über die Leiste, die
+üblichen Kürzel oder wie in Markdown getippt („# “, „## “, „- “, „1. “,
+„[ ] “). Gespeichert wird Text mit `# Titel`, `## Titel`, `**fett**`,
+`*kursiv*`, `- Punkt`, `1. Punkt`, `- [ ] Aufgabe`, zwei Leerzeichen je
+Ebene (`lib/note-markdown.ts`). Die Überschriften sind im Dokument `h3` und
+`h4`, weil die Karte drumherum schon ein `h2` ist. Der Grund ist das Format
+`{ text }`: Die App bearbeitet dasselbe Feld in einem schlichten Textfeld,
+Export und Notizen von vorher bleiben lesbar. **Das Format ist
+zeilenweise, nicht CommonMark:** Eine Zeile ist ein Absatz oder ein
+Listenpunkt. In CommonMark verschmölzen zwei Zeilen ohne Leerzeile zu einem
+Absatz, und eine Zeile unter einem Punkt gehörte zu ihm; eine Notiz von
+vorher änderte beim ersten Öffnen ihre Form. Fett und Kursiv liest `marked`
+(nur Hervorhebung; Code, Links und HTML bleiben Text), damit
+Verschachtelungen wie `**fett *und kursiv***` den Hin- und Rückweg
+überstehen. Der Editor kennt keine Zitate, keinen Code und keine
+Zeilenumbrüche mit Umschalt+Enter: Was keine eigene Zeile im Text hat, ginge
+auf dem Rückweg verloren.
+Dasselbe Feld trägt „Mein Mitschrieb“.
+
+**Verweise auf Unterlagen.** Über die Büroklammer in der Leiste verweist eine
+Notiz auf eine Unterlage des Punkts oder auf eine Seite davon (Vorlage,
+Anlage, Protokoll — alles mit getfile-Kennung). Im Text steht ein Link aufs
+Ratsinfo, beschriftet „Anlage 1, S. 14“, mit der Seite als Sprungmarke
+(`getfile.asp?id=…#page=14`); im Editor ein Chip
+(`components/notiz/doc-ref.tsx`). Er öffnet das PDF auf der Seite und bietet
+„Im Chat fragen“: Dann bekommt „Frag den Rat“ daneben Kennung und Seite als
+Bezug (`components/notiz/chat-bridge.tsx`) und schickt sie als
+`screen.refs.document_id` und `page` mit. Den Seitentext holt der Server
+selbst (`document_page` in `council/store_unterlagen.py`, aus den
+Seitenanfängen in `council_documents`). **Nur der Verweis reist, nie der
+Notiztext.**
+
+**Vorschau der Seite.** In der Auswahl steht die gewählte Seite als Bild
+daneben, mit ‹ › zum Blättern; über einem Chip erscheint sie beim Überfahren
+mit der Maus oder beim Fokus mit der Tastatur. Der Browser darf das PDF nicht
+selbst vom Ratsinfo laden (keine CORS-Kopfzeilen), deshalb rendert der Server:
+`GET /api/council/documents/{id}/page/{n}?w=320|640|1280` (1280 für die
+Vergrößerung) und
+`…/documents/{id}/pages` (`council/page_images.py`). Nur mit Konto, nur
+Adressen aus der eigenen Datenbank und nur vom Ratsinfo; PDF und Seitenbilder
+liegen in `data/page-images/` mit Obergrenze (400 MB PDFs, 200 MB Bilder, das
+zuletzt Benutzte bleibt). Das PDF kommt gestreamt: Über 60 MB bricht der
+Abruf ab, schon an der angekündigten Länge oder beim Lesen, und die Absage
+bleibt je Unterlage gemerkt (zu groß oder kein PDF 24 h, Abruffehler 5 min).
+Höchstens zwei Abrufe oder Renderings laufen zugleich. PyMuPDF liegt auf dev und Prod in der venv, ist aber
+bewusst nicht in `requirements.txt` (AGPL); wo es fehlt, antwortet der
+Endpunkt 503 und die Vorschau sagt „Keine Vorschau“.
+
 Zwei Geräte, eine Notiz: Jede Notiz trägt eine Version. Wer eine ältere
 schickt, bekommt 409 und den neuen Stand, und der Client fragt, statt still
-zu überschreiben. Der letzte Weg zu den Notizen lässt sich nicht löschen.
+zu überschreiben. Ein Feld speichert dafür nie zweimal zugleich, und die
+Version gilt ab dem Absenden (`use-verschluesselt.ts`): Sonst hielte es den
+eigenen Text von eben für den Stand eines anderen Geräts. Der letzte Weg zu den Notizen lässt sich nicht löschen.
 Grenzen: 16 KB je Geheimtext, 2.000 Notizen und zehn Passkeys je Konto.
 
 Was man dazu sagen muss, steht auf der Seite und nicht im Kleingedruckten:
@@ -654,7 +830,8 @@ Was man dazu sagen muss, steht auf der Seite und nicht im Kleingedruckten:
 1. Wer alle Wege zu den Notizen verliert, verliert die Notizen. Ratslotse
    kann sie nicht zurückholen.
 2. Der Server kann nicht in ihnen suchen. Suche geht nur auf dem Gerät.
-3. „Frag den Rat“ kennt sie nicht. Keine Notiz geht an ein Sprachmodell.
+3. „Frag den Rat“ kennt sie nicht. Keine Notiz geht an ein Sprachmodell; „Im Chat
+   fragen“ an einem Verweis schickt nur Kennung und Seite der Unterlage.
 4. Im Web ist das Versprechen schwächer als in der App: Den Code, der
    verschlüsselt, liefert im Browser derselbe Server, der die Daten
    speichert. Die App bringt ihren Code aus dem Store mit.
@@ -665,6 +842,115 @@ Beide Tabellen hängen am Konto und gehen mit dessen Löschung. Den
 „Mitschrieb“ beim [Mitlesen](/docs/sitzungen/#mitlesen) speichert dieselbe
 Tabelle mit einer anderen Art (`kind`). Web und App lesen dieselben
 Testvektoren (`lib/notiz-krypto.test.ts`, `tests/test_notizen.py`).
+
+### Gemeinsame Notizen
+
+Hinter dem Schalter `notizen-teilen` (braucht `notizen`) schreiben mehrere
+Konten live an einer Notiz zu einem Punkt oder Beschluss, Ende-zu-Ende
+verschlüsselt wie die eigenen. Bedient wird das im Umschalter über dem
+Notizfeld: „Nur ich“, die gemeinsamen Notizen zu diesem Ziel, „+ Gemeinsam“.
+
+| Was | Wie | Wo |
+|---|---|---|
+| Notizschlüssel | AES-256-GCM, je gemeinsamer Notiz zufällig | nur in den Browsern der Mitglieder |
+| Verpackung je Mitglied | mit dem eigenen Datenschlüssel (derselbe wie für die eigenen Notizen) | `shared_note_members` |
+| Inhalt | ein Yjs-Dokument: verschlüsselter Stand plus verschlüsselte, nummerierte Änderungen | `shared_notes.snapshot`, `shared_note_updates` |
+| Einladung | Notizschlüssel verpackt mit einem Geheimnis, das nur im Link-Anker steht | `shared_note_invites` (das Geheimnis nie) |
+| Nachweis | aus dem Geheimnis abgeleitet (HKDF, eigene Kennung), öffnet nichts | beim Server nur sein SHA-256 (`verifier_hash`) |
+| Schlüsselpaar je Konto | ECDH P-256; privat mit dem eigenen Datenschlüssel verpackt | `note_identities` (öffentlich offen) |
+| Übergabe | Notizschlüssel per ECDH (kurzlebiger Schlüssel, HKDF, AES-GCM) für den öffentlichen Schlüssel des Eingeladenen | `shared_note_address_invites.grant_*` |
+
+**Einladen per Link.** Der Link heißt `/notiz-einladung?i=<Kennung>#<Geheimnis>`.
+Kein Browser schickt den Anker an einen Server; die Seite legt ihn in den
+`localStorage` und nimmt ihn aus der Adresszeile. Dort bleibt er höchstens 48
+Stunden, gehört dem ersten Konto, das die Seite damit öffnet (ein anderes im
+selben Browser bekommt ihn nicht), und fällt mit dem Beitreten, einer
+abgelaufenen Einladung und dem Abmelden weg. `localStorage` und nicht `sessionStorage`, weil jemand ohne
+Konto sich erst registriert und die Adresse über einen Link aus der Mail
+bestätigt — der öffnet einen neuen Tab. Die Bestätigungsseite führt dann
+zurück zur Einladung (`lib/einladung-merken.ts`), bis dahin sagt die
+Einladungsseite „Bestätige noch deine E-Mail-Adresse“ und fragt beim
+Zurückkommen erneut. Nach dem Beitreten wartet der Einrichtungs-Assistent
+eines neuen Kontos bis zum nächsten Besuch: erst die Notiz. Wer
+beitritt, packt den Notizschlüssel mit dem Geheimnis aus und verpackt ihn mit
+dem eigenen Datenschlüssel neu. Es gibt kein Adressbuch und keine Suche nach
+Konten, und der Server kann sich nicht selbst einladen, weil er das Geheimnis
+nie sieht. Die Kennung allein reicht zum Beitreten nicht, denn sie steht im
+sichtbaren Teil des Links und damit womöglich in Protokollen: Beitreten
+verlangt den Nachweis, den nur das Geheimnis ergibt. Ein Link gilt sieben
+Tage und darf mehrere einladen. Jedes Mitglied kann einladen; seine eigenen
+Einladungen sieht und zieht es zurück, die Leitung alle. **Endet eine
+Mitgliedschaft** — entfernt, gegangen, Konto gelöscht —, fallen alle offenen
+Einladungen der Notiz weg: Wer geht, kennt den alten Schlüssel und womöglich
+die Links der anderen und wäre damit sonst gleich wieder drin.
+
+**Einladen per Adresse.** Daneben lässt sich ein bestimmtes Konto einladen
+(`lib/shared-note-invite.ts`, `POST /{id}/address-invites`). Die Antwort ist
+immer dieselbe, ob es zu der Adresse ein Konto gibt oder nicht; Einladung und
+Meldung entstehen erst nach der Antwort, damit auch die Dauer nichts verrät.
+Gibt es das Konto, bekommt es den Anlass `n8_note_invite` über
+`notify.einreihen` (an der Tagesgrenze vorbei, nie in der Nachtruhe, sofort
+zugestellt; per Mail auch bei ausgeschalteten Benachrichtigungen, wie „Neu bei
+Ratslotse“ über `IMMER_PER_MAIL` — abbestellbar nur über den eigenen
+Schalter, auf den die Fußzeile der Mail führt) und sieht die
+Einladung an der Notiz des Punkts sowie unter `/notiz-einladung?a=<Kennung>`.
+Annehmen braucht ein Schlüsselpaar, das der Browser beim ersten Öffnen einer
+gemeinsamen Notiz oder beim Annehmen anlegt. Danach übergibt der Browser eines
+Mitglieds, das die Notiz offen hat, den Notizschlüssel von selbst (die
+Live-Verbindung meldet `pending`); die eingeladene Person packt ihn mit ihrem
+privaten Schlüssel aus und tritt bei. Nur dieses Konto kann annehmen.
+**Übergeben wird nur an Einladungen aus der Notiz selbst:** Der einladende
+Browser legt eine Zufallskennung verschlüsselt ins Yjs-Dokument (Map
+`invites`) und schickt dieselbe mit; ein Mitglied verpackt den Schlüssel nur
+für wartende Einträge, deren Kennung es dort findet, und löscht sie danach.
+Ohne das könnte ein unehrlicher Server einen Wartenden erfinden und den
+Notizschlüssel einsammeln. Den öffentlichen Schlüssel des Eingeladenen muss
+man ihm dagegen glauben, wie bei einem Messenger ohne Code-Vergleich; einen
+Sicherheitscode zeigt die Oberfläche bewusst nicht (Tim, 24.11.2026: zu
+kompliziert). Tritt ein Konto auf irgendeinem Weg bei oder endet seine
+Mitgliedschaft, fallen Einladungen per Adresse an dieses Konto weg. Eine Einladung
+per Adresse gilt 14 Tage; geht die einladende Person, fällt sie weg.
+
+**Live.** `web/frontend/lib/shared-note-live.ts` hält das Yjs-Dokument über
+einen WebSocket (`{id}/live` neben den übrigen Pfaden der gemeinsamen Notizen; WebSockets stehen in keinem OpenAPI-Vertrag) mit den anderen im Takt: Tippen
+geht gesammelt als eine Änderung hinaus, nach einer Unterbrechung holt der
+Browser nach und schickt Unbestätigtes neu, ab 200 Änderungen fasst ein
+Mitglied sie zu einem Stand zusammen. Auch Anwesenheit (Name, Cursor) geht
+verschlüsselt. Angemeldet wird die Verbindung mit einer Einmal-Kennung aus
+`POST /{id}/ticket`, nicht mit dem Cookie (sonst könnte jede fremde Seite eine
+Verbindung im Namen der Person öffnen). Die Mitgliedschaft prüft der Server
+beim Verbinden, bei jedem Nachholen und alle 30 Sekunden; ein Rauswurf trennt
+sofort und verwirft auch noch nicht eingelöste Tickets. Der Server nummeriert, speichert und
+verteilt nur; die Räume liegen im Speicher des einen API-Prozesses. Auf Prod
+geht der WebSocket über Caddy und den Rewrite von Next; `next start` reicht
+Upgrade-Anfragen eines Rewrites wie `next dev` durch.
+
+**Rollen.** Wer anlegt, leitet: entfernt Mitglieder und löscht die Notiz für
+alle. Geht die Leitung (oder löscht ihr Konto), übernimmt das älteste
+Mitglied; ist niemand mehr da, verschwindet die Notiz samt Änderungen und
+Einladungen (`kern/store.py::_shared_notes_hand_over`). Eigene Änderungen
+verlieren beim Kontolöschen ihren Urheber, der Text bleibt den anderen.
+
+Was ausdrücklich noch fehlt:
+
+1. **Entfernen verschlüsselt nicht neu.** Wer entfernt wird, bekommt keine
+   Änderungen mehr, weil der Server sie ihm nicht liefert. Den alten
+   Notizschlüssel kennt er aber; gegen einen Server, der ihm trotzdem
+   Änderungen gäbe, hilft erst ein neuer Schlüssel für alle übrigen.
+2. **Wer den ganzen Link hat, kann beitreten**, bis er abläuft, zurückgezogen
+   ist oder eine Mitgliedschaft endet. Die Leitung sieht, wer dabei ist. Eine
+   Einladung per Adresse ist dagegen an ein Konto gebunden — dafür hängt sie
+   am öffentlichen Schlüssel, den der Server liefert (s. o.).
+3. **Der Server sieht**, wer mit wem eine gemeinsame Notiz zu welchem Punkt
+   hat, wann geschrieben wird und wie groß die Änderungen sind.
+4. **Die App** kennt gemeinsame Notizen noch nicht.
+
+Grenzen: 25 Mitglieder je Notiz, 200 gemeinsame Notizen je Konto, 5.000
+Änderungen ohne Stand, 256 KB je Änderung. Prüfungen:
+`tests/test_shared_notes.py`, `lib/shared-note-crypto.test.ts`,
+`lib/shared-note-live.test.ts` (zwei Clients und ein Relais im Speicher) und
+der Browsertest `35-gemeinsame-notizen` (zwei Konten, echtes Backend, echter
+WebSocket).
 
 ### Abzeichen
 
@@ -844,7 +1130,7 @@ selbst entstehen:
 | E-Mail-Adresse, Passwort-Hash (scrypt), Anzeigename | `web_users` |
 | Apple-Kennung (`apple_sub`) und die von Apple bestätigte Adresse — bei „E-Mail verbergen" eine Weiterleitungsadresse | `web_users` |
 | Themen und Ausschuss-Abos (frei formulierte Interessen) | `topics`, `committee_subscriptions` |
-| gesehene Treffer, Onboarding-Fortschritt, Abzeichen-Stand | `topic_hits_seen`, `web_users.onboarding`, `web_users.badges` |
+| gesehene Treffer, im Rückblick „Seit deinem letzten Besuch“ abgehakte Einträge, Onboarding-Fortschritt, Abzeichen-Stand | `topic_hits_seen`, `today_updates_seen`, `web_users.onboarding`, `web_users.badges` |
 | Quiz-Antworten (Punkte je Gebiet) | `quiz_answers` |
 | Push-Geräte-Token | `push_tokens` |
 | Aktivität für die Admin-Statistik: eine Zeile je Konto/Tag/Feature/Client mit Zähler. Features sind die genutzten Funktionen, seit 11/2026 außerdem `minutes` (Minuten mit Aktivität) und `area:<bereich>` (besuchte Bereiche aus `kern/activity_areas.py`, keine einzelnen Seiten, keine Uhrzeit) | `user_activity` |

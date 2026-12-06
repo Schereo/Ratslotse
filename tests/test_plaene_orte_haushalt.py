@@ -208,13 +208,3 @@ def test_verweise_passen_zu_den_mustern():
                 assert ref["years"] == sorted(set(ref["years"])), ref
     for (plan, table, _number), why in plan_haushalt.REJECTED.items():
         assert plan in plans.PLANS and table in CouncilStore.PLAN_BUDGET_TABLES and why.strip()
-
-
-def test_haushalts_route_liegt_unter_budget():
-    """Die Sperre hängt am Recht ``budget`` — tests/test_rollen.py verlangt es von jeder Route unter
-    /api/council/budget und verbietet es überall sonst."""
-    from tests.test_endpunkt_schutz import _endpunkte
-
-    found = {path: names for _method, path, names in _endpunkte()}
-    assert "require_permission_budget" in found["/api/council/budget/plan/{key}"]
-    assert not any(p.startswith("/api/council/plan/") and p.endswith("/budget") for p in found)

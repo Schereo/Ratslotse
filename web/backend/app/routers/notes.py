@@ -25,11 +25,13 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 
+from council.store import CouncilStore
 from kern import features
 from kern.store import Store
 
 from ..antworten import NoteEntry, NoteKeys, NoteKeysState, NoteList, NotePasskey, NotesDeleted
-from ..deps import get_store, require_active
+from ..deps import get_council_store, get_store, require_active
+from ..notiz_ziel import ziel
 from ..ratelimit import RateLimiter
 
 router = APIRouter(prefix="/api/notes", tags=["notes"])
@@ -241,14 +243,20 @@ def delete_keys(request: Request, user: dict = Depends(require_active),
 
 @router.get("")
 def list_notes(target_kind: TargetKind | None = None, target_key: str | None = None,
-               user: dict = Depends(require_active), store: Store = Depends(get_store)) -> NoteList:
-    """Die Notizen einer Seite — ohne Filter alle (Export; entschlüsselt wird im Browser)."""
+               user: dict = Depends(require_active), store: Store = Depends(get_store),
+               council: CouncilStore = Depends(get_council_store)) -> NoteList:
+    """Die Notizen einer Seite — ohne Filter alle (Übersicht und Export;
+    entschlüsselt wird auf dem Gerät), dann mit dem Gegenstand in Worten."""
     _an()
     if target_key is not None:
         if target_kind is None:
             raise HTTPException(422, "target_key braucht target_kind.")
         _ziel(target_kind, target_key)
-    return {"notes": [_note(r) for r in store.get_notes(user["id"], target_kind, target_key)]}
+    notes = [_note(r) for r in store.get_notes(user["id"], target_kind, target_key)]
+    if target_key is None:
+        for n in notes:
+            n["target"] = ziel(council, n["target_kind"], n["target_key"])
+    return {"notes": notes}
 
 
 @router.put("/{target_kind}/{target_key}/{kind}", responses={409: {"description": "Version veraltet"}})

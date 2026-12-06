@@ -429,8 +429,6 @@ public struct User: Codable, Sendable, Equatable, Identifiable {
     }
 
     public var isAdmin: Bool { can("admin") }
-    /// Der Haushalts-Bereich (im Web 20 Seiten; die App zeigt ihn noch nicht).
-    public var canSeeBudget: Bool { can("budget") }
 
     enum CodingKeys: String, CodingKey {
         case id, email, role, roles, permissions, status

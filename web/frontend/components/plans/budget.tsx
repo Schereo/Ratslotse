@@ -2,8 +2,7 @@
 
 // IM HAUSHALT: Posten, deren eigener Text den Plan beim Namen nennt
 // (council/plan_pages.py::budget_block, Verweise in council/plan_budget.json).
-// Nur für Konten mit dem Recht `budget` — die Sperre sitzt am Endpunkt, hier
-// wird nur höflich nicht gefragt (lib/rechte.ts).
+// Für alle sichtbar (seit 12/2026 ist der Haushalt öffentlich).
 //
 // Beträge so, wie sie in der Zeile stehen; gerundet wird genau hier, einmal,
 // und jeder Euro-Wert trägt sein €. Kein Gesamtbetrag: Was der Plan kostet,
@@ -12,8 +11,6 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { Kicker } from "@/components/plans/parts";
-import { useAuth } from "@/lib/auth";
-import { darfHaushalt } from "@/lib/rechte";
 import { useFetch } from "@/lib/use-fetch";
 import type { ApiAntwort } from "@/lib/vertrag";
 
@@ -31,10 +28,8 @@ export function euro(value: number): string {
 }
 
 export function Budget({ planKey }: { planKey: string }) {
-  const { user, loading } = useAuth();
-  const allowed = !loading && darfHaushalt(user);
-  const { data } = useFetch<PlanBudget>(allowed ? `/council/budget/plan/${encodeURIComponent(planKey)}` : null, { quiet: true });
-  if (!allowed || !data || data.items.length === 0) return null;
+  const { data } = useFetch<PlanBudget>(`/council/budget/plan/${encodeURIComponent(planKey)}`, { quiet: true });
+  if (!data || data.items.length === 0) return null;
   return (
     <section aria-labelledby="plan-budget" className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">

@@ -1,0 +1,51 @@
+{
+ "schema": 1,
+ "benchmark": "deep-gold",
+ "label": "schreiben-varianten-1",
+ "started_at": "2026-11-29T22:46:16",
+ "environment": "local",
+ "code": {
+  "commit": "5a47e9813",
+  "branch": "feat/recherche-agentisch",
+  "dirty": true
+ },
+ "models": {
+  "deep_decomposition": "openai/gpt-5.6-luna",
+  "deep_report": "openai/gpt-6-luna",
+  "deep_agent": "openai/gpt-6-luna"
+ },
+ "judge": "anthropic/claude-opus-5.5",
+ "variant": "mit Nachfassen",
+ "flags": null,
+ "dataset": {
+  "path": "eval/cases_deep_gold.json",
+  "sha256": "7bc6a01b72ee",
+  "cases": 27,
+  "sample": 3
+ },
+ "data": null,
+ "metrics": {
+  "coverage": 0.5633,
+  "passed": 0,
+  "violations": 1,
+  "context_recall": 0.9688,
+  "evidence_in_prompt": 31,
+  "evidence_total": 32,
+  "evidence_before_agent": 30,
+  "median_s": 46.6,
+  "coverage_lang": 0.6333,
+  "coverage_pruefung": 0.6033,
+  "coverage_pruefung_anthropic_claude-haiku-5.5": 0.6367,
+  "cases": 3
+ },
+ "cost_usd": 0.947,
+ "duration_s": 583,
+ "latency_ms": null,
+ "purpose": "Was hilft gegen das Weglassen im Bericht? Vier Fassungen aus demselben Material: wie heute, länger, mit Prüfrunde (Luna), mit Prüfrunde (Haiku).",
+ "conclusion": "Drei Fälle, gleiches Material: heute 56 %, längerer Bericht 63 %, Prüfrunde Luna 60 %, Prüfrunde Haiku 64 %, je 40–49 s mehr. Liegt innerhalb der Streuung einzelner Fälle — kein Beleg, nichts davon im Betrieb. Der eine Verstoß stammt aus einer Pressemitteilung, die jünger ist als der Gold-Stand.",
+ "comparable": false,
+ "note": "Teillauf: schlossplatz-spielplatz-stand,stadion-stand,caecilienbruecke-neubau-stand",
+ "raw": "eval/results/deep_gold/schreiben-varianten-1.json",
+ "raw_extra": null,
+ "source": "scripts/eval_deep_gold.py"
+}

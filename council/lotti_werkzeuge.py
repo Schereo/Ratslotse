@@ -71,10 +71,12 @@ def heute_lang(tag: date | None = None) -> str:
 #: „nachschlagen, nachschlagen, rechnen“; danach antwortet Lotti mit dem,
 #: was sie hat.
 MAX_RUNDEN = 3
-#: Deckel je Werkzeug-Ergebnis — so lang wie ein großer Geld-Baustein.
-BLOCK_MAX = 3000
-
-_RECHT = "budget"
+#: Deckel je Werkzeug-Ergebnis. Bis 11/2026 3.000 Zeichen — „so lang wie ein
+#: großer Geld-Baustein". Inzwischen ziehen Fragen zu Gesellschaften zwei
+#: Bausteine, die zusammengehören: die Regel aus dem Handbuch Beteiligungen
+#: (bis 2.450) und den Steckbrief der Gesellschaft (bis 2.400). Mit 3.000 kam
+#: immer nur einer durch; gilt auch für den MCP-Server (`mcp_tools`).
+BLOCK_MAX = 4500
 
 #: Schritt 4 (24.09.2026): die Werkzeuge für Sitzungen, Beratungsfolge, Zählen,
 #: Betriebe, Gebühren, Kasse und andere Haushaltsseiten. Ein Schalter, damit
@@ -153,6 +155,10 @@ REIHEN: dict[str, tuple[str, str, str]] = {
                       "€"),
     "einwohner": ("Einwohner*innen (Jahresende)",
                   "SELECT year, population, herkunft_id FROM council_einwohner", ""),
+    "grundschueler": ("Schüler*innen an allen Grundschulen zusammen (Schuljahresbeginn; "
+                      "das Jahr ist der Beginn des Schuljahrs, 2025 = 2025/26)",
+                      "SELECT year, pupils, herkunft_id FROM council_school_forms "
+                      "WHERE form = 'primary'", ""),
     "stellen_teil_a": ("Stellen Teil A — Beamtinnen und Beamte (Plan; nie mit Teil B addieren)",
                        "SELECT budget_year, positions_planned, herkunft_id FROM council_staff_plan "
                        "WHERE part = 'A' AND kind = 'total' AND label = 'Summe'", ""),
@@ -219,6 +225,12 @@ _BESCHREIBUNG = {
         "Straßenreinigung, Abfallsammlung, Abfallbehandlungsanlagen."),
     "kassenstand": (
         "Der Kassenstand (Liquidität) der Stadt je Monatsende, Monate als „JJJJ-MM“."),
+    "spielplaetze": (
+        "Die Spielplatz-Bewertungen der Stadt (Anhang zur Spielleitplanung 2026): je Spielplatz Größe, "
+        "Geräte, Erlebniseigenschaften, Altersgruppe, Inklusion, Punktzahl und Typ. Nach Name "
+        "(„Kampstraße“), Ortsbereich („Kreyenbrück“), Typ („Quartiersspielplatz“) oder "
+        "Inklusionspunkten suchen; ohne Angabe nur die Zählung je Typ. Die Punktzahl ist die der "
+        "Stadt — keine Rangliste daraus bilden."),
     "seite_lesen": (
         "Liest die Zahlen einer anderen Haushaltsseite so, wie sie dort stehen — wenn die "
         "Antwort auf einer anderen Seite steht. Seiten: /haushalt, /haushalt/einnahmen, "
@@ -236,8 +248,11 @@ SEITEN = ("/haushalt", "/haushalt/einnahmen", "/haushalt/pflicht", "/haushalt/pr
 
 
 def schemas(permissions: frozenset[str] | set[str]) -> list[dict]:
-    """Die Werkzeuge, die dieses Konto benutzen darf."""
-    haushalt = _RECHT in permissions
+    """Die Werkzeuge, die dieses Konto benutzen darf.
+
+    Die Haushaltswerkzeuge hingen bis 12/2026 am Recht ``budget``; seit der
+    Haushalt öffentlich ist, bekommt sie jedes Konto. ``permissions`` bleibt
+    für Seiten mit eigenem Recht (``seite_lesen`` → ``knowledge``)."""
     aus: list[dict] = []
 
     def fn(name: str, props: dict, pflicht: list[str]) -> None:
@@ -247,17 +262,19 @@ def schemas(permissions: frozenset[str] | set[str]) -> list[dict]:
                            "additionalProperties": False}}})
 
     jahr = {"type": "integer", "minimum": 1990, "maximum": 2035}
-    if haushalt:
-        fn("haushalt_nachschlagen", {"suchbegriffe": {"type": "string"}}, ["suchbegriffe"])
-        fn("zeitreihe", {"reihe": {"type": "string", "enum": sorted(REIHEN)},
-                         "von_jahr": jahr, "bis_jahr": jahr}, ["reihe", "von_jahr", "bis_jahr"])
-        fn("produkt_zeitreihe", {"produkt": {"type": "string"}, "von_jahr": jahr,
-                                 "bis_jahr": jahr}, ["produkt", "von_jahr", "bis_jahr"])
-        fn("rechnen", {"art": {"type": "string", "enum": list(RECHENARTEN)},
-                       "werte": {"type": "array", "items": {"type": "number"}, "minItems": 1,
-                                 "maxItems": 6},
-                       "jahr": jahr}, ["art", "werte"])
+    fn("haushalt_nachschlagen", {"suchbegriffe": {"type": "string"}}, ["suchbegriffe"])
+    fn("zeitreihe", {"reihe": {"type": "string", "enum": sorted(REIHEN)},
+                     "von_jahr": jahr, "bis_jahr": jahr}, ["reihe", "von_jahr", "bis_jahr"])
+    fn("produkt_zeitreihe", {"produkt": {"type": "string"}, "von_jahr": jahr,
+                             "bis_jahr": jahr}, ["produkt", "von_jahr", "bis_jahr"])
+    fn("rechnen", {"art": {"type": "string", "enum": list(RECHENARTEN)},
+                   "werte": {"type": "array", "items": {"type": "number"}, "minItems": 1,
+                             "maxItems": 6},
+                   "jahr": jahr}, ["art", "werte"])
     fn("ratsarchiv_suchen", {"suchbegriffe": {"type": "string"}}, ["suchbegriffe"])
+    fn("spielplaetze", {"name": {"type": "string"}, "ortsbereich": {"type": "string"},
+                        "typ": {"type": "string"},
+                        "inklusion_ab": {"type": "integer", "minimum": 0, "maximum": 2}}, [])
     if SCHRITT4:
         datum = {"type": "string", "description": "JJJJ-MM-TT"}
         # Der Zeitraum ist OPTIONAL (03.10.2026): Mit Pflichtfeldern musste
@@ -269,14 +286,13 @@ def schemas(permissions: frozenset[str] | set[str]) -> list[dict]:
         fn("beratungsfolge", {"vorlage": {"type": "string"}}, ["vorlage"])
         fn("beschluesse_zaehlen", {"jahr": jahr, "themenfeld": {"type": "string"},
                                    "gremium": {"type": "string"}}, ["jahr"])
-        if haushalt:
-            fn("betrieb_zeitreihe", {"betrieb": {"type": "string"}, "von_jahr": jahr,
-                                     "bis_jahr": jahr}, ["betrieb", "von_jahr", "bis_jahr"])
-            fn("gebuehren_zeitreihe", {"bereich": {"type": "string"}, "von_jahr": jahr,
-                                       "bis_jahr": jahr}, ["bereich", "von_jahr", "bis_jahr"])
-            monat = {"type": "string", "description": "JJJJ-MM"}
-            fn("kassenstand", {"von_monat": monat, "bis_monat": monat}, ["von_monat", "bis_monat"])
-            fn("seite_lesen", {"route": {"type": "string", "enum": list(SEITEN)}}, ["route"])
+        fn("betrieb_zeitreihe", {"betrieb": {"type": "string"}, "von_jahr": jahr,
+                                 "bis_jahr": jahr}, ["betrieb", "von_jahr", "bis_jahr"])
+        fn("gebuehren_zeitreihe", {"bereich": {"type": "string"}, "von_jahr": jahr,
+                                   "bis_jahr": jahr}, ["bereich", "von_jahr", "bis_jahr"])
+        monat = {"type": "string", "description": "JJJJ-MM"}
+        fn("kassenstand", {"von_monat": monat, "bis_monat": monat}, ["von_monat", "bis_monat"])
+        fn("seite_lesen", {"route": {"type": "string", "enum": list(SEITEN)}}, ["route"])
     return aus
 
 
@@ -375,6 +391,7 @@ _REIHEN_WOERTER: dict[str, tuple[str, ...]] = {
     "zinsaufwand_ist": ("zins",),
     "investitionen_ist": ("investi",),
     "einwohner": ("einwohner",),
+    "grundschueler": ("grundschüler", "schülerzahl"),
     "stellen_teil_a": ("stellen", "beamt"),
     "stellen_teil_b": ("stellen", "beschäftigt"),
     "hebesatz_gewerbesteuer": ("hebesatz",),
@@ -930,7 +947,20 @@ def seite_lesen(store, args: dict, permissions: frozenset[str] | set[str]) -> Er
                     f"Lotti liest die Seite „{titel}“")
 
 
+def spielplaetze(store, args: dict) -> Ergebnis:
+    from council import spielplaetze as sp
+    try:
+        inklusion = int(args.get("inklusion_ab") or 0)
+    except (TypeError, ValueError):
+        inklusion = 0
+    res = sp.search(name=str(args.get("name") or "")[:120], place=str(args.get("ortsbereich") or "")[:80],
+                    type=str(args.get("typ") or "")[:60], min_inclusion=inklusion)
+    beleg = {"label": res["source"]["label"], "year": 2026, "url": res["source"]["url"]}
+    return Ergebnis(sp.render(res), [beleg], "Lotti schlägt die Spielplatz-Bewertungen nach")
+
+
 _WERKZEUGE = {
+    "spielplaetze": spielplaetze,
     "haushalt_nachschlagen": haushalt_nachschlagen,
     "zeitreihe": zeitreihe,
     "produkt_zeitreihe": produkt_zeitreihe,

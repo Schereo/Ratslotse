@@ -106,6 +106,28 @@ FEATURES: dict[str, Feature] = {
                     "und lag zwei Wochen auf Prod an; dann ist die Akte der Normalweg.",
         docs="frag-den-rat#akten-suche",
     ),
+    "recherche-agentisch": Feature(
+        key="recherche-agentisch",
+        description="Die Gründliche Recherche fasst nach: Eine Werkzeug-Schleife hält das "
+                    "Gefundene gegen die Frage, sucht gezielt nach (weitere Stationen, "
+                    "Aussprache, Stelle in der Vorlage, Presse) und sagt im Fenster, was sie "
+                    "gerade tut (council/research_agent.py).",
+        fertig_wenn="Die Gold-Fälle der Gründlichen Recherche zeigen mit Schleife mehr "
+                    "Abdeckung als ohne (zwei Läufe je Seite, über der Streuung) und keinen "
+                    "Verstoß mehr; dann ist das Nachfassen der Normalweg.",
+        docs="frag-den-rat#nachfassen",
+    ),
+    "recherche-bausteine": Feature(
+        key="recherche-bausteine",
+        description="Konten mit „Recherche Plus“ bekommen den Bericht der Gründlichen "
+                    "Recherche aus Bausteinen: GPT-6.2 Sol wählt in einem Aufruf die Form "
+                    "(Antwort, Urteil, Kennzahlen, Zeitleiste, Positionen …) und füllt sie "
+                    "(council/report_plan.py). Alle anderen behalten den Bericht in einem Zug.",
+        fertig_wenn="Die Bausteine haben im Web eigene Komponenten und die Gold-Fälle zeigen "
+                    "für Recherche Plus keine Verschlechterung gegenüber dem Bericht in einem Zug; "
+                    "dann ist der Bausteine-Bericht der Normalweg für Recherche Plus.",
+        docs="frag-den-rat#bericht-aus-bausteinen",
+    ),
     "akten-zeitleiste": Feature(
         key="akten-zeitleiste",
         description="„Frag den Rat“ bekommt den Vorgang als datierte Zeitleiste (Block "
@@ -310,6 +332,17 @@ FEATURES: dict[str, Feature] = {
                     "dieselben Testvektoren; dann mit dem Release auf Prod an.",
         docs="app-und-konten#notizen-auf-dem-gerät-verschlüsselt",
     ),
+    "notizen-teilen": Feature(
+        key="notizen-teilen",
+        description="Gemeinsame Notizen: per Link einladen und live zusammen schreiben, Ende-zu-Ende "
+                    "verschlüsselt (eigener Notizschlüssel je Notiz, Yjs über eine Live-Verbindung). "
+                    "Braucht auch `notizen`.",
+        fertig_wenn="Datenschutzerklärung um gemeinsame Notizen ergänzt und von Tim abgenommen, auf dev "
+                    "zwei Wochen mit mindestens zwei Konten ohne Befund (einladen, gleichzeitig schreiben, "
+                    "Verbindung weg und wieder da, Mitglied entfernen), App liest gemeinsame Notizen; dann "
+                    "mit dem Release auf Prod an.",
+        docs="app-und-konten#gemeinsame-notizen",
+    ),
     "passkey-anmeldung": Feature(
         key="passkey-anmeldung",
         description="„Mit Passkey anmelden“ und „Mit Passkey registrieren“ neben Passwort und Apple; "
@@ -409,6 +442,16 @@ FEATURES: dict[str, Feature] = {
         fertig_wenn="Bestand auf dev erzeugt, 50 Einordnungen von Hand ohne falsche Zuschreibung gesichtet, "
                     "von Tim abgenommen und auf Prod angeschaltet.",
         docs="sitzungen#was-die-wahlprogramme-dazu-sagen",
+    ),
+    "haushaltsentwurf-befunde": Feature(
+        key="haushaltsentwurf-befunde",
+        description="„Was der Haushaltsentwurf zeigt“ auf der Punkt-Seite zum Haushaltsentwurf: bis zu zehn "
+                    "Befunde aus den Grafiken des Vorberichts, je mit Kennzahl und eigener Grafik — jede Zahl im "
+                    "Code gegen die Grafik geprüft, jede Deutung von einem zweiten Modell bestätigt "
+                    "(council/budget_charts.py, council/budget_findings.py).",
+        fertig_wenn="Vorbericht 2027 auf dev erzeugt, jeder Befund von Hand gegen das PDF gesichtet, "
+                    "von Tim abgenommen und auf Prod angeschaltet.",
+        docs="sitzungen#was-der-haushaltsentwurf-zeigt",
     ),
     "punkt-seite": Feature(
         key="punkt-seite",

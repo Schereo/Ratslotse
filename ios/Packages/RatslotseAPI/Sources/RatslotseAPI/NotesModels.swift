@@ -1,4 +1,5 @@
 import Foundation
+import LocalAuthentication
 import Security
 
 // Verschlüsselte Notizen (`/api/notes`, Plan `docs/plan-notizen-app.md`).
@@ -63,13 +64,28 @@ public struct NoteEntry: Codable, Sendable, Equatable {
     public let keyVersion: Int
     public let version: Int
     public let updatedAt: String
+    /// Nur in der Liste aller Notizen: wozu sie gehört, in Worten.
+    public let target: NoteTarget?
 
     enum CodingKeys: String, CodingKey {
-        case kind, iv, ciphertext, version
+        case kind, iv, ciphertext, version, target
         case targetKind = "target_kind"
         case targetKey = "target_key"
         case keyVersion = "key_version"
         case updatedAt = "updated_at"
+    }
+}
+
+/// Titel, Gremium und Datum des Punkts oder Beschlusses einer Notiz
+/// (`NoteTarget` im Vertrag) — öffentliche Ratsdaten.
+public struct NoteTarget: Codable, Sendable, Equatable {
+    public let title: String
+    public let committee: String?
+    public let sessionDate: String?
+
+    enum CodingKeys: String, CodingKey {
+        case title, committee
+        case sessionDate = "session_date"
     }
 }
 
@@ -109,6 +125,23 @@ public struct NoteKeysRewrap: Encodable, Sendable {
     }
 }
 
+/// A new emergency code (`PUT /api/notes/keys/recovery`, `RecoveryIn`): the
+/// data key wrapped with the code — the code itself never leaves the device.
+public struct NoteRecoveryUpdate: Encodable, Sendable {
+    public let key_version: Int
+    public let wrapped_recovery: String
+
+    public init(keyVersion: Int, wrappedRecovery: String) {
+        key_version = keyVersion
+        wrapped_recovery = wrappedRecovery
+    }
+}
+
+/// Starting over (`DELETE /api/notes/keys`): how many notes went with it.
+public struct NotesDeleted: Decodable, Sendable, Equatable {
+    public let deleted: Int
+}
+
 /// Das Dokument einer Notiz. Kodiert genau wie `JSON.stringify({ text })` im
 /// Web — die Schlüssel sind dieselben, die Reihenfolge spielt beim Lesen keine Rolle.
 public struct NoteDocument: Codable, Sendable, Equatable {
@@ -116,13 +149,29 @@ public struct NoteDocument: Codable, Sendable, Equatable {
     public init(text: String) { self.text = text }
 }
 
-/// Der entsperrte Datenschlüssel in der Keychain — nur auf diesem Gerät, nur
-/// bei entsperrtem Gerät, nie in iCloud oder im Backup.
+/// Der entsperrte Datenschlüssel in der Keychain — nur auf diesem Gerät, nie
+/// in iCloud oder im Backup, und seit 12/2026 **nur hinter Face ID, Touch ID
+/// oder dem Gerätecode** (`.userPresence`).
+///
+/// Warum: Bis dahin lag er offen im Schlüsselbund, sobald „Auf diesem Gerät
+/// merken" an war — wer das entsperrte iPhone in der Hand hielt, las die
+/// Notizen. Dagegen half nur der Knopf „Sperren". Tim (04.12.2026): „Das
+/// Sperren sollte automatisch passieren." Jetzt sperrt die App von selbst
+/// (`AppModel.notesWentToBackground`), und Öffnen ist ein Blick aufs Gerät.
 public struct NoteKeyVault: Sendable {
     private let service: String
 
     public init(service: String = "de.ratslotse.app.notes") {
         self.service = service
+    }
+
+    /// Was auf dem Gerät liegt — ermittelt, ohne nach Face ID zu fragen.
+    public enum Stand: Sendable, Equatable {
+        case none
+        /// Aus der Zeit vor 12/2026: offen lesbar, wird beim nächsten Öffnen
+        /// hinter Face ID verlegt.
+        case legacy
+        case protected
     }
 
     private func query(_ owner: Int) -> [String: Any] {
@@ -131,23 +180,56 @@ public struct NoteKeyVault: Sendable {
          kSecAttrAccount as String: "konto:\(owner)"]
     }
 
-    public func load(owner: Int) -> Data? {
+    private func read(_ owner: Int, context: LAContext) -> (OSStatus, Data?) {
         var q = query(owner)
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
+        q[kSecUseAuthenticationContext as String] = context
         var result: CFTypeRef?
-        guard SecItemCopyMatching(q as CFDictionary, &result) == errSecSuccess else { return nil }
-        return result as? Data
+        let status = SecItemCopyMatching(q as CFDictionary, &result)
+        return (status, result as? Data)
     }
 
-    public func save(_ dk: Data, owner: Int) {
+    public func stand(owner: Int) -> Stand {
+        let context = LAContext()
+        context.interactionNotAllowed = true
+        switch read(owner, context: context).0 {
+        case errSecSuccess: return .legacy
+        case errSecInteractionNotAllowed: return .protected
+        default: return .none
+        }
+    }
+
+    /// Nur einen alten, offen liegenden Schlüssel — ohne Rückfrage.
+    public func loadLegacy(owner: Int) -> Data? {
+        let context = LAContext()
+        context.interactionNotAllowed = true
+        let (status, data) = read(owner, context: context)
+        return status == errSecSuccess ? data : nil
+    }
+
+    /// Fragt nach Face ID, Touch ID oder dem Gerätecode. **Blockiert** bis zur
+    /// Antwort — nicht auf dem Haupt-Thread aufrufen.
+    public func load(owner: Int, reason: String) -> Data? {
+        let context = LAContext()
+        context.localizedReason = reason
+        let (status, data) = read(owner, context: context)
+        return status == errSecSuccess ? data : nil
+    }
+
+    /// `false`, wenn das Gerät keinen Code hat — dann bleibt der Schlüssel nur
+    /// bis zum nächsten automatischen Sperren im Speicher.
+    @discardableResult
+    public func save(_ dk: Data, owner: Int) -> Bool {
         let q = query(owner)
         SecItemDelete(q as CFDictionary)
+        guard let access = SecAccessControlCreateWithFlags(
+            nil, kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly, .userPresence, nil) else { return false }
         var insert = q
         insert[kSecValueData as String] = dk
-        insert[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        insert[kSecAttrAccessControl as String] = access
         insert[kSecAttrSynchronizable as String] = false
-        SecItemAdd(insert as CFDictionary, nil)
+        return SecItemAdd(insert as CFDictionary, nil) == errSecSuccess
     }
 
     /// Ohne `owner`: alle Notiz-Schlüssel dieses Geräts (Abmelden, Konto löschen).

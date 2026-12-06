@@ -107,7 +107,7 @@ extension AppModel {
         }
         switch NotesPasskeyPlan.decide(state: state, credentialId: hit.credentialId, kek: kek) {
         case .unlock(let dk):
-            setNotesKey(dk, remember: true)
+            setNotesKey(dk)
             return .unlocked
         case .remember:
             pendingNotesPasskey = remember
@@ -127,7 +127,7 @@ extension AppModel {
             throw PasskeyError.failed("Das Einrichten hat nicht geklappt.")
         }
         let state: NoteKeysState = try await api.send("/api/notes/keys", method: .put, body: NoteKeysWithPasskey(passkey: wrap))
-        setNotesKey(dk, remember: true)
+        setNotesKey(dk)
         pendingNotesPasskey = nil
         return state
     }

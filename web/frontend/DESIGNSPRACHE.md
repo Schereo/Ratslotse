@@ -57,6 +57,30 @@ löschen" bei 4,03 : 1 auf der Karte und Weiß darauf bei 4,29 : 1 — jetzt
 heller mit dunkler Schrift (4,83 / 4,98 : 1). Wer ein Token ändert, misst das
 Paar, nicht nur die Fläche.
 
+**Schrift ohne Transparenz (seit 11/2026).** Ein axe-Lauf über 30 Seiten fand
+80 Kontrastfehler, fast alle aus einer Ursache: `text-muted-foreground/70`,
+`text-primary/60`, `opacity-80` auf Text. Das Grau trägt 5,5 : 1, mit 70 %
+Deckkraft nur noch 3,2. Abstufung entsteht über Größe, Gewicht oder die Fläche
+— nie über die Deckkraft der Schrift. Für Icons und Trennzeichen bleibt sie
+erlaubt (`/40`, `/50`).
+
+**Signalfarbe als Schrift: `text-signal-ink`.** Das Orange der Flächen
+(`bg-signal`) hält Weiß darauf 4,65 : 1, als Schrift auf getönten Gründen
+(Haushaltstafel, `bg-signal/10`) aber nur 3,6. `--signal-ink` ist dieselbe
+Farbe dunkler (35 % statt 42 %), im Dunkeln gleich dem Signal. `text-signal`
+ist damit aus dem Bestand verschwunden; Flächen und Ringe bleiben `signal`.
+
+**Link im Satz: `textlink`.** Hafenblau neben grauem Fließtext unterscheidet
+sich nur im Farbton, nicht in der Helligkeit (1,0 : 1) — wer Farben schlecht
+sieht, sieht den Link nicht (WCAG 1.4.1). Ein Link mitten im Satz trägt deshalb
+`className="textlink"` (dezent unterstrichen, beim Zeigen voll). Ein Link, der
+allein steht („Alle anzeigen →", Kartenfuß), bleibt `text-primary hover:underline`.
+
+**Tippflächen ≥ 24 px (WCAG 2.5.8).** Kleine Chips und Anlagen-Links tragen
+`min-h-6`. Ausnahme sind Grafiken, deren Breite den Wert abbildet (Haushalts-
+Leisten, Schritt-Punkte) — sie stehen als bekannte Einschränkung in der
+Erklärung zur Barrierefreiheit.
+
 ### Semantik (Tints, nie Vollfarben-Flächen)
 - Erfolg/Angenommen: #dcfce7 / #15803d
 - Fehler/Abgelehnt: #fef2f2 + Rahmen #fecaca / #b91c1c
@@ -484,6 +508,89 @@ iOS-Schrift.
   und Als Nächstes mit Punkt wie im Verlauf (RG-03). Steht **unter** der
   Antwort, nicht darüber: Die Karte kommt erst mit dem Ende der Antwort, und
   darüber eingeschoben spränge der Text, den man gerade liest.
+- **Bericht aus Bausteinen** (Recherche Plus, `components/bericht-bausteine.tsx`,
+  seit 12/2026): Das Modell wählt die Form, die Komponenten folgen den Mustern
+  hier. **Kopf jedes Abschnitts:** Zeichen in einer 28-px-Kachel (Radius 8,
+  bg primary/10), Titel in Bricolage, eine Haarlinie bis zum Rand und rechts
+  die ehrliche Angabe in Mono („2023–2026“, „6 Punkte“) — man sieht die Form
+  des Berichts beim Überfliegen. **Datenbausteine stehen auf einer Karte**
+  (`bg-card`, Rahmen, Radius 12, Schatten § 4), Fließtext bleibt auf der
+  Seite.
+  - **Urteil** ist die Schlagzeile: Karte mit 40-px-Scheibe samt Zeichen
+    (Haken, Kreuz, halber Kreis, Sanduhr) und dem Wort in Bricolage 24; der
+    Ton (Semantik-Tints) steht nur in Scheibe und Wort, daneben hinter einer
+    Haarlinie der Satz — auf dem Handy darunter.
+  - **Kennzahlen:** die Zahl groß (allein 30, sonst 24, zu dritt 22), „rund“
+    davor und die Einheit dahinter kleiner und gedämpft, darüber ein
+    3-px-Strich in Primär. Eine Zahl steht allein über die volle Breite, drei
+    stehen in einer Reihe; auf dem Handy zwei Spalten, mit einem langen
+    Betrag („57.339.000 € netto“) eine.
+  - **Verlauf:** ab `sm` eine Datumsspalte links der Schiene (Tag.Monat,
+    darunter das Jahr — kräftig, wo es wechselt). **Mehr Zeit zwischen zwei
+    Stationen, mehr Schiene** (vier Stufen: unter 2, unter 8, unter 20 Monate,
+    mehr), aber nur, wenn jede Station ein volles Datum trägt. Die letzte
+    Station steht in der primary/6-Box mit „ZULETZT · vor 6 Monaten“.
+  - **Verfahrensstand** (Daten aus der Datenbank): Mono-Kicker mit Kennung,
+    rechts je Schritt ein 10-px-Kästchen (gefüllt = erledigt, Ring = aktuell,
+    gestrichelt = steht aus; die Kästchen der Maßnahmen) und „Schritt 3 von
+    5“ bzw. „nächste Beratung in 2 Wochen“. Darunter der Zeitstrahl: erledigt
+    = gefüllter Punkt auf durchgezogener Schiene, Sitzung ohne verzeichnetes
+    Ergebnis = hohler Punkt, der aktuelle Schritt in der primary/6-Box
+    („LÄUFT GERADE“ / „ALS NÄCHSTES“), was aussteht gestrichelt. Eine laufende
+    Beteiligung trägt ein Band in der Grammatik des Zeitbands: ein Ton von
+    Beginn bis Ende, heute ein 1,5-px-Strich in Signal-Orange, kein Füllstand
+    — **mit seiner Achse:** „Beginn 23.11.2026“ und „Ende 28.12.2026“ unter
+    den Enden, „heute“ über dem Strich. Ein Balken mit einem Strich darin sagt
+    für sich nichts (Tim, 04.12.2026).
+  - **Abstimmung** als Text, nie als Grafik: Ergebnis-Badge, „Mehrheitlich“
+    in Bricolage 24, die Zählungen als Chips (Gegenstimmen im Fehler-Tint),
+    darunter „IM SELBEN TAGESORDNUNGSPUNKT“ die Anträge mit dem Ergebnis in
+    einer Spalte am rechten Rand.
+  - **Tagesordnung:** Titel links, Ergebnis-Badge rechts in einer Spalte —
+    wer sie hinunterliest, kennt die Sitzung.
+  - **Positionen** als Karten in zwei Spalten: Parteipunkt, Name 700, rechts
+    der Haltungs-Chip mit Zeichen; die Haltung ist außerdem die 3 px breite
+    linke Kante der Karte (eine Linie, keine Fläche). Eine Quelle in Worten
+    steht als Mono-Fuß der Karte, eine [id] bleibt Chip im Satz.
+  - **Nächste Schritte:** der Termin als Kalenderblatt (44 × 52, Monat auf
+    primary/10, Tag in Bricolage), ohne Termin ein gestricheltes Blatt mit
+    Sanduhr; daneben der Abstand („in 4 Wochen“, im Browser gerechnet).
+  - **Tabelle:** Kopf in Mono-Versalien, erste Spalte 600 und linksbündig,
+    Zahlenspalten rechtsbündig, Zeile unter dem Zeiger hinterlegt. **Ist die
+    erste Spalte Zeit, steht zwischen zwei Zeilen ein Streifen** (Mono 11,
+    `bg-muted/40`): links der Abstand („+4 Jahre“), in jeder Zahlenspalte die
+    Veränderung („+70 Pkt.“, „±0“) in den Richtungsfarben der Zahlentabelle
+    (Plus Smaragd, Minus Signal, kein Urteil). Ungleiche Schritte — 1980,
+    1984, … 2015, 2025 — lassen einen Sprung sonst größer oder kleiner wirken,
+    als er ist. **Größter und kleinster Wert je Spalte sind markiert:** der
+    größte auf primary/10 mit Pfeil nach oben, der kleinste umrandet mit Pfeil
+    nach unten, bei Gleichstand alle. Nicht die größte Veränderung — mit
+    fehlenden Jahren ließe sie sich nicht ehrlich je Jahr angeben. Gerechnet
+    wird im Backend (`council/report_table.py`), unter der Tabelle steht in
+    einer Zeile, was die Zeichen bedeuten.
+  - **Keine Grafik ohne ihre Beschriftung.** Jedes Band, jede Markierung
+    nennt, was sie zeigt und was an ihren Enden steht — an der Grafik selbst,
+    nicht nur im Satz daneben.
+  - **iOS** (`ReportBlocksView.swift`) zeichnet dieselben Bausteine mit den
+    Bausteinen der App (`OutcomeBadge`, `RatsCountingNumber`, `RatsMotion`).
+    Was sich mit der Breite ändert, hängt dort an der Größenklasse: Auf dem
+    iPhone steht das Datum über dem Text, die Positionen untereinander und
+    das Urteil über seinem Satz; auf dem iPad gibt es die Datumsspalte, zwei
+    Spalten Positionen und drei Kennzahlen in einer Reihe. Die Anträge einer
+    Abstimmung stehen auf beiden mit Badge und Zählung unter dem Titel, weil
+    nebeneinander beides umbrach. Eine Zeile mit Beschluss ist als Ganzes
+    das Ziel (44 pt) und trägt den Pfeil immer — einen Zeiger gibt es nicht.
+  - Was die Unterlagen nicht hergeben, steht gestrichelt und kursiv (§ 4) mit
+    gestricheltem Kreis. Ein Beleg als [id] steht im Satz, nie in einer
+    eigenen Zeile. Zeilen mit Beschluss öffnen ihn: Fläche und Pfeil unter
+    dem Zeiger.
+  - **Bewegung** (§ 7) spielt erst, wenn der Baustein im Bild ist
+    (`lib/use-im-bild.ts`) — unter dem Falz spielte sie für niemanden. Die
+    Bausteine laufen gestaffelt ein, Verlauf und Verfahrensstand gehen
+    chronologisch auf (`.zeitleiste-auf`), Kennzahlen zählen hoch
+    (`useCountUp`), Scheibe, Badge, Kästchen und Kalenderblatt springen kurz
+    auf (`animate-pop-in`, alles unter 44 px). Am aktuellen Schritt läuft ein
+    Ring nach außen und ruht 60 % des Takts (`.verfahren-jetzt`).
 - **Parteien** (RG-09): Dot + Label 700 + Position 1–2 Sätze + Paraphrase kursiv
   „— Sprecher, Datum"; Badge „uneinheitlich" (Amber); Fußzeile „Paraphrasen,
   keine wörtlichen Zitate". Die Kopfzeile (Name · Haltung · Beiträge · „Dazu
@@ -552,7 +659,11 @@ iOS-Schrift.
   Fläche verdeckt"). Die Andockkante ist `TABLEISTE_HOEHE` aus
   `components/nav.tsx` — nie eine eigene Zahl.
 - **Lotti-Knopf und Lotti-Fenster**: Der Knopf schwebt unten rechts auf jeder
-  angemeldeten Seite, 56 px rund, darin der **Kopf der 3D-Lotti**
+  angemeldeten Seite — **in der iOS-App nicht in „Frag den Rat“** (Tim,
+  04.12.2026): Dort stand er zwischen Eingabefeld und Tab-Leiste über dem
+  Gespräch und störte auf der einen Seite, die selbst schon das Fragen ist
+  (`LottiPlacement.showsButton`; ohne Knopf klopft Lotti dort auch nicht an).
+  56 px rund, darin der **Kopf der 3D-Lotti**
   (`public/lotti/kopf.png`, aus der Ruhe-Pose geschnitten) auf Hafenblau,
   `shadow-lifted`, `z-50`. Das Bild ist größer als der Kreis und wird von ihm
   beschnitten wie ein Porträt; die runde Fläche kommt aus dem CSS und nicht
@@ -978,6 +1089,15 @@ unten sind der gemeinsame Nenner; die Bausteine dazu stehen in
   ein Zitat auf, fährt einmal ein Textmarker darüber: Unter dem Text liegt die
   Markierung, eine Decke in Kartenfarbe fährt per `transform` zur Seite weg.
   Kein animiertes `background-size`.
+- **Bewegung spielt im Bild, nicht beim Laden** (`lib/use-im-bild.ts`, seit
+  12/2026). Ein Baustein unter dem Falz, der beim Erscheinen der Seite schon
+  hochzählt und aufgeht, bewegt sich für niemanden — wer hinscrollt, findet
+  ihn fertig vor. Was beim Aufbau außerhalb des Fensters liegt, wartet
+  unsichtbar und läuft ein, sobald es ins Bild kommt; was schon im Bild
+  steht, spielt sofort. Nichts wartet auf ein Ereignis allein: Beobachter
+  **und** Scroll-Lauscher, weil gedrosselte WebViews Beobachter-Rückrufe
+  auslassen und der Inhalt sonst unsichtbar bliebe. Einmal erschienen,
+  bleibt es stehen — kein zweites Einlaufen beim Zurückscrollen.
 - **Gestaffelt heißt gedeckelt.** Der Versatz endet bei der sechsten Zeile
   (`components/staffel.tsx`); ohne Deckel käme die 40. Zeile einer
   Trefferliste 1,8 s nach der ersten und die Seite wirkte lahm statt lebendig.
@@ -1030,7 +1150,8 @@ unten sind der gemeinsame Nenner; die Bausteine dazu stehen in
 
 ## Admin: vom Überblick zur Untersuchung
 
-Fünf Hauptbereiche: Überblick, Nutzung, Menschen, Betrieb und Inhalte.
+Sechs Hauptbereiche: Überblick, Nutzung, Menschen, Betrieb, Inhalte und
+Benchmarks.
 Unterpunkte erscheinen nur im gewählten Bereich. Hash-Links halten die
 Auswahl bei Neuladen und Zurücknavigation, auch im statischen App-Export.
 Kennzahlen im Überblick sind Einstiege in die vollständigen Auswertungen;
@@ -1047,6 +1168,17 @@ zugrunde liegende Abfrage sie tatsächlich ausschließt.
 Verläufe verwenden den gemeinsamen Ablese-Baustein für Maus, Touch und
 Tastatur. Nullwerte bekommen keine dekorative Mindesthöhe. Betriebsprobleme
 tragen einen ausgeschriebenen Status; ein fehlender Lauf gilt als unbekannt.
+
+### Admin: Benchmarks
+
+Je KI-Pipeline eine Karte mit dem Status ihrer wichtigsten Messung
+(*Aktuell*, *Überholt*, *Ungemessen*) und deren Zahl; Pipelines ohne Messung
+stehen gesammelt darunter. Die Pipeline-Seite zeigt zuerst die Stufen (Modell
+heute, Nutzung 30 Tage, gemessen oder nicht), dann je Benchmark die jüngste
+Zahl **mit der heutigen Besetzung** samt Veränderung, den Verlauf über die
+Läufe (gefüllt = heutige Besetzung, hohl = Kandidat oder Variante) und den
+Grund, warum eine Messung überholt ist. Bedingungen und Läufe klappen an der
+Karte auf, ein Lauf in seiner Tabellenzeile — kein Dialog.
 
 ### Admin: E-Mails und Kontodetails
 

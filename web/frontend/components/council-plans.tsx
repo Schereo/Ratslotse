@@ -5,7 +5,10 @@
 //
 // DIE ERZÄHLUNG: Ein Plan ist eine Strecke in der Zeit. Jede Zeile trägt
 // deshalb ihr Zeitband auf EINER gemeinsamen Achse — vom Beginn des Bestands
-// (2018) bis zehn Jahre nach vorn, der Strich für heute läuft quer durch alle.
+// (2006) bis zehn Jahre nach vorn, der Strich für heute läuft quer durch alle.
+// Über 30 Jahre sind zu breit für einen Blick: Die Achse zoomt stufenlos (zwei
+// Finger, am Schreibtisch Plus und Minus), alle Zeilen scrollen gemeinsam
+// seitwärts (components/plans/plan-zoom.tsx).
 // Man sieht ohne ein Wort der Wertung, wie lange ein Plan gilt, wie oft im
 // Rat berichtet wurde und wo es still geworden ist: Die Lücke ist ein leeres
 // Stück Band, kein Warnzeichen.
@@ -24,6 +27,7 @@
 // Ein Tipp auf eine Zeile klappt auf, worum es im Plan geht — Zweck, zwei
 // Kernpunkte, der letzte Bericht —, der Titel führt zum Plan.
 
+import { PlanZoomProvider, ZoomButtons, ZoomLane, useZoomTicks } from "@/components/plans/plan-zoom";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, ChevronRight, CircleDashed, Info, MessageCircleQuestion } from "lucide-react";
@@ -303,9 +307,17 @@ function PlanRow({ plan, axis, showField, index, stagger, extra }: {
   stagger: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  // Jahreslinien nur, wo beim aktuellen Zoom auch eine Zahl steht — sonst ein Gitter alle paar Pixel.
+  const ticks = useZoomTicks(axis.ticks);
   // Aufklappen lohnt, wo es etwas zu zeigen gibt; sonst führt die ganze Zeile zum Plan, wie bisher.
   const expandable = !!plan.brief || !!plan.latest_report;
   const goto = (e: React.MouseEvent) => openPlan(e, e.currentTarget.closest("li")?.querySelector<HTMLElement>("[data-band-shape]") ?? null);
+  // Das Band liegt über der Tippfläche der Zeile — sonst erreichen Wischen und Zoomen den
+  // Ausschnitt nie. Ein Tipp aufs Band tut dasselbe wie einer auf die Zeile.
+  const tapRow = (e: React.MouseEvent<HTMLElement>) => {
+    const li = e.currentTarget.closest("li");
+    (li?.querySelector<HTMLElement>(":scope > button") ?? li?.querySelector<HTMLElement>("h4 a"))?.click();
+  };
   const Chevron = expandable ? ChevronDown : ChevronRight;
   const chevron = cn("mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform ease-out-strong",
     expandable ? cn("duration-weg", open && "rotate-180") : "duration-fluss group-hover:translate-x-0.5");
@@ -327,8 +339,10 @@ function PlanRow({ plan, axis, showField, index, stagger, extra }: {
             {[showField ? plan.kicker : plan.timing, extra, plan.measure_count ? `${plan.measure_count} Maßnahmen` : null].filter(Boolean).join(" · ")}
           </Kicker>
         </div>
-        <div className={cn(LANE_CELL, "@2xl:row-span-2 @5xl:row-span-1")}>
-          <TimeBand lane={plan.lane} ticks={axis.ticks} today={axis.today} fade={axis.fade} className="h-7 @2xl:h-full @2xl:min-h-11" />
+        <div className={cn(LANE_CELL, "relative z-[1] cursor-pointer @2xl:row-span-2 @5xl:row-span-1")} onClick={tapRow}>
+          <ZoomLane className="h-7 @2xl:h-full @2xl:min-h-11">
+            <TimeBand lane={plan.lane} ticks={ticks} today={axis.today} fade={axis.fade} className="h-full" />
+          </ZoomLane>
         </div>
         <div className="flex min-w-0 items-start gap-2 px-4 pb-3 pt-1.5 @2xl:col-start-1 @2xl:row-start-2 @2xl:pt-0 @5xl:col-start-3 @5xl:row-start-1 @5xl:pt-3">
           <div className="min-w-0 flex-1"><ReportState plan={plan} /></div>
@@ -346,6 +360,15 @@ function PlanRow({ plan, axis, showField, index, stagger, extra }: {
       )}
     </li>
   );
+}
+
+function ZoomedGrid({ axis }: { axis: PlanAxis }) {
+  return <AxisGrid ticks={useZoomTicks(axis.ticks)} today={axis.today} />;
+}
+
+/** Die Jahreszahlen der Kopfzeile — wie viele eine Zahl tragen, hängt am Zoom. */
+function ZoomedAxis({ axis }: { axis: PlanAxis }) {
+  return <TimeAxis ticks={useZoomTicks(axis.ticks)} today={axis.today} every />;
 }
 
 function GroupCard({ group, axis, splitByField, showField, stagger, hint, remaining = false }: {
@@ -371,8 +394,10 @@ function GroupCard({ group, axis, splitByField, showField, stagger, hint, remain
           <h3 id={`plans-${group.key}-title`} className="font-display text-[17px] font-bold leading-tight text-foreground">{group.label}</h3>
           <span className="font-mono text-meta text-muted-foreground">{group.plans.length}</span>
         </div>
-        <div className={cn(LANE_CELL, "@container/axis")}>
-          <TimeAxis ticks={axis.ticks} today={axis.today} />
+        <div className={cn(LANE_CELL, "@container/axis relative")}>
+          <ZoomLane><ZoomedAxis axis={axis} /></ZoomLane>
+          {/* Am Schreibtisch die Lupen auf der Achse; auf dem Telefon zoomen zwei Finger. */}
+          <ZoomButtons className="absolute inset-y-0 right-0 hidden desk:flex" />
         </div>
       </div>
       {hint && (
@@ -391,7 +416,7 @@ function GroupCard({ group, axis, splitByField, showField, stagger, hint, remain
                 {f.label} <span className="font-normal">· {f.plans.length}</span>
               </h4>
               <div aria-hidden className={cn(LANE_CELL, "hidden @2xl:block")}>
-                <div className="relative h-full"><AxisGrid ticks={axis.ticks} today={axis.today} /></div>
+                <ZoomLane><ZoomedGrid axis={axis} /></ZoomLane>
               </div>
             </div>
           )}
@@ -463,7 +488,9 @@ export function PlansView() {
   const ordered = chosen
     ? chosen.plans.map((key) => byKey.get(key)).filter((p): p is PlanCard => !!p && (!field || p.policy_field === field))
     : [];
+  const years = Number(data.axis.end.slice(0, 4)) - Number(data.axis.start.slice(0, 4)) + 1;
   return (
+    <PlanZoomProvider years={years} today={data.axis.today}>
     <div className="space-y-5">
       <Stage data={data} />
       <div className="space-y-1.5">
@@ -504,5 +531,6 @@ export function PlansView() {
         </section>
       )}
     </div>
+    </PlanZoomProvider>
   );
 }

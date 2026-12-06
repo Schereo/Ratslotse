@@ -33,10 +33,20 @@ import { toast } from "@/components/ui";
  *  Minuten, und was `usePreload` schon angestoßen hat, wird abgeholt statt
  *  neu gefragt. **Nur für Antworten, die für alle Berechtigten gleich sind** —
  *  nie für Persönliches (Begründung dort).
+ *
+ *  `initial` (seit 12/2026) is the answer the server already fetched for the
+ *  same path (pages that render their content on the server, see
+ *  components/page-frame.tsx). It is the first state, so the server render
+ *  and the first browser render agree, and it is NOT fetched again: the page
+ *  is complete, and Googlebot's renderer may not even call /api/ (robots.txt)
+ *  — a failed fetch would replace the content with an error. `refetch`
+ *  still fetches. Only ever for answers that are the same for everyone.
  */
+export type Initial<T> = { path: string; data: T } | null | undefined;
+
 export function useFetch<T>(
   path: string | null,
-  { quiet = false, shared = false }: { quiet?: boolean; shared?: boolean } = {},
+  { quiet = false, shared = false, initial }: { quiet?: boolean; shared?: boolean; initial?: Initial<T> } = {},
 ): { data: T | null; loading: boolean; error: unknown; refetch: () => void } {
   // Ohne QueryClientProvider (sollte es nicht geben) fällt `shared` still auf
   // den einzelnen Abruf zurück, statt die Seite zu sprengen.
@@ -44,9 +54,12 @@ export function useFetch<T>(
   const pool = shared ? client ?? null : null;
   const fromPool = (p: string | null): T | null =>
     pool && p !== null ? cachedShared<T>(pool, p) : null;
+  const seeded = initial && initial.path === path ? initial.data : null;
+  const first = (p: string | null): T | null =>
+    (initial && p !== null && initial.path === p ? initial.data : null) ?? fromPool(p);
 
-  const [data, setData] = useState<T | null>(() => fromPool(path));
-  const [loading, setLoading] = useState(() => path !== null && fromPool(path) === null);
+  const [data, setData] = useState<T | null>(() => first(path));
+  const [loading, setLoading] = useState(() => path !== null && first(path) === null);
   const [error, setError] = useState<unknown>(null);
   const [runde, setRunde] = useState(0);
   const refetch = useCallback(() => setRunde((r) => r + 1), []);
@@ -56,7 +69,7 @@ export function useFetch<T>(
   // unter der Adresse von B.
   const [letzterPfad, setLetzterPfad] = useState(path);
   if (letzterPfad !== path) {
-    const cached = fromPool(path);
+    const cached = first(path);
     setLetzterPfad(path);
     setData(cached);
     setError(null);
@@ -68,7 +81,7 @@ export function useFetch<T>(
     let active = true;
     // Geteilt und noch gültig: kein Abruf, kein Ladezustand. Nur beim
     // ersten Durchlauf — ein `refetch` will ausdrücklich frische Daten.
-    const cached = pool && runde === 0 ? cachedShared<T>(pool, path) : null;
+    const cached = runde > 0 ? null : seeded ?? (pool ? cachedShared<T>(pool, path) : null);
     if (cached !== null) {
       setData(cached);
       setError(null);
@@ -86,7 +99,7 @@ export function useFetch<T>(
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [path, quiet, runde, pool]);
+  }, [path, quiet, runde, pool, seeded]);
 
   // Wieder online: einmal nachladen, was gescheitert war — sonst blieb die
   // Seite nach dem Funkloch leer, obwohl das Netz längst zurück ist.

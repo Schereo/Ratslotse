@@ -421,6 +421,19 @@ CREATE TABLE IF NOT EXISTS topic_hits_seen (
 );
 CREATE INDEX IF NOT EXISTS idx_topic_hits_seen_owner ON topic_hits_seen(owner_id, topic_id);
 
+-- Was im Rückblick „Seit deinem letzten Besuch" als gesehen weggeklickt wurde.
+-- `item_id` ist die Kennung aus `updates_since` („protocol:123"), `arrived`
+-- der Eingang des Eintrags beim Wegklicken: Kommt zu einer Sitzung eine
+-- NEUE Tagesordnungsänderung, ist ihr Eingang jünger, und sie erscheint
+-- wieder. Zeilen vor dem aktuellen Besuchsfenster räumt das Markieren weg.
+CREATE TABLE IF NOT EXISTS today_updates_seen (
+  owner_id INTEGER NOT NULL,
+  item_id TEXT NOT NULL,
+  arrived TEXT NOT NULL,
+  seen_at TEXT NOT NULL,
+  PRIMARY KEY (owner_id, item_id)
+);
+
 -- Treffer der Tagesordnungs-Klassifikation (kommende Sitzungen ↔ eigene
 -- Themen) — Grundlage der „n TOPs zu deinen Themen"-Chips (RL-902). Die
 -- Sitzungen liegen in council.sqlite (kein DB-übergreifender Join), daher
@@ -777,6 +790,30 @@ CREATE TABLE IF NOT EXISTS mail_returns (
 );
 CREATE INDEX IF NOT EXISTS idx_mail_returns_day ON mail_returns(day);
 
+-- Where a visit came from, as a category (kern/traffic.py) — counted once per
+-- tab, on its first page. No host, no address, no account, no IP: the browser
+-- sends the referrer host, the server maps it and keeps only the category.
+CREATE TABLE IF NOT EXISTS visit_sources (
+    day    TEXT NOT NULL,
+    source TEXT NOT NULL,             -- see kern/traffic.py::SOURCES
+    route  TEXT NOT NULL,             -- landing page pattern (kern/seitenaufrufe.py)
+    count  INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, source, route)
+);
+CREATE INDEX IF NOT EXISTS idx_visit_sources_day ON visit_sources(day);
+
+-- Crawler requests per day, crawler category and page kind (kern/traffic.py).
+-- Crawlers run no JavaScript, so the page view counter never sees them; the
+-- Next.js proxy reports them. The user agent itself is not stored.
+CREATE TABLE IF NOT EXISTS bot_hits (
+    day   TEXT NOT NULL,
+    bot   TEXT NOT NULL,              -- see kern/traffic.py::BOT_CATEGORIES
+    page  TEXT NOT NULL,              -- see kern/traffic.py::BOT_PAGES
+    count INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, bot, page)
+);
+CREATE INDEX IF NOT EXISTS idx_bot_hits_day ON bot_hits(day);
+
 CREATE INDEX IF NOT EXISTS idx_user_activity_owner ON user_activity(owner_id);
 
 -- Ein Eintrag je Cron-Lauf, geschrieben von run_guarded (kern/alerts.py).
@@ -1038,6 +1075,102 @@ CREATE TABLE IF NOT EXISTS user_notes (
     updated_at  TEXT NOT NULL,
     UNIQUE(owner_id, target_kind, target_key, kind)
 );
+-- Gemeinsame Notizen (Schalter `notizen-teilen`, seit 11/2026): mehrere Konten
+-- schreiben live an einer Notiz. Ende-zu-Ende verschlüsselt wie die eigenen:
+-- Jede gemeinsame Notiz hat einen eigenen Notizschlüssel; jedes Mitglied hält
+-- ihn verpackt mit SEINEM Datenschlüssel (`shared_note_members.key_*`). Der
+-- Inhalt ist ein Yjs-Dokument: ein verschlüsselter Stand (`snapshot`) plus die
+-- verschlüsselten Änderungen danach (`shared_note_updates`, fortlaufend
+-- nummeriert). Eingeladen wird per Link: Der Notizschlüssel liegt verpackt
+-- mit einem Geheimnis, das nur im Link-Anker steht (`shared_note_invites`) —
+-- den Anker bekommt der Server nie zu sehen.
+CREATE TABLE IF NOT EXISTS shared_notes (
+    id           TEXT PRIMARY KEY,
+    owner_id     INTEGER NOT NULL,
+    target_kind  TEXT NOT NULL,
+    target_key   TEXT NOT NULL,
+    snapshot_iv  TEXT,
+    snapshot     TEXT,
+    snapshot_seq INTEGER NOT NULL DEFAULT 0,
+    next_seq     INTEGER NOT NULL DEFAULT 1,
+    created_at   TEXT NOT NULL,
+    updated_at   TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_shared_notes_target ON shared_notes(target_kind, target_key);
+CREATE TABLE IF NOT EXISTS shared_note_members (
+    note_id     TEXT NOT NULL,
+    user_id     INTEGER NOT NULL,
+    role        TEXT NOT NULL DEFAULT 'editor',
+    key_iv      TEXT NOT NULL,
+    key_ct      TEXT NOT NULL,
+    key_version INTEGER NOT NULL,
+    joined_at   TEXT NOT NULL,
+    PRIMARY KEY (note_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_shared_note_members_user ON shared_note_members(user_id);
+CREATE TABLE IF NOT EXISTS shared_note_updates (
+    note_id    TEXT NOT NULL,
+    seq        INTEGER NOT NULL,
+    author_id  INTEGER,
+    iv         TEXT NOT NULL,
+    ciphertext TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (note_id, seq)
+);
+CREATE TABLE IF NOT EXISTS shared_note_invites (
+    id         TEXT PRIMARY KEY,
+    note_id    TEXT NOT NULL,
+    owner_id   INTEGER NOT NULL,
+    iv         TEXT NOT NULL,
+    ciphertext TEXT NOT NULL,
+    -- SHA-256 eines Nachweises, den nur das Link-Geheimnis ergibt (HKDF mit
+    -- eigener Kennung): Beitreten verlangt ihn, die Kennung allein reicht nicht.
+    verifier_hash TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_shared_note_invites_note ON shared_note_invites(note_id);
+-- Schlüsselpaar je Konto für Einladungen per Adresse (seit 11/2026): Der
+-- öffentliche Teil (P-256, roh, 65 Byte) liegt offen, damit ein Mitglied den
+-- Notizschlüssel für dieses Konto verpacken kann; der private ist mit dem
+-- eigenen Datenschlüssel verpackt, wie die Notizen. „Neu anfangen" nimmt ihn mit.
+CREATE TABLE IF NOT EXISTS note_identities (
+    owner_id    INTEGER PRIMARY KEY,
+    public_key  TEXT NOT NULL,
+    private_iv  TEXT NOT NULL,
+    private_ct  TEXT NOT NULL,
+    key_version INTEGER NOT NULL,
+    created_at  TEXT NOT NULL
+);
+-- Einladungen an ein Konto (per Adresse). Eine Zeile entsteht nur, wenn es
+-- das Konto gibt; die Antwort an die einladende Person ist in beiden Fällen
+-- dieselbe. `owner_id` lädt ein, `user_id` ist eingeladen. Nach dem Annehmen
+-- verpackt der Browser eines Mitglieds den Notizschlüssel für den
+-- öffentlichen Schlüssel des Eingeladenen (ECDH, `grant_*`); der packt ihn
+-- aus, verpackt ihn mit dem eigenen Datenschlüssel und tritt bei.
+CREATE TABLE IF NOT EXISTS shared_note_address_invites (
+    id          TEXT PRIMARY KEY,
+    note_id     TEXT NOT NULL,
+    owner_id    INTEGER NOT NULL,
+    user_id     INTEGER NOT NULL,
+    created_at  TEXT NOT NULL,
+    expires_at  TEXT NOT NULL,
+    accepted_at TEXT,
+    grant_epk   TEXT,
+    grant_iv    TEXT,
+    grant_ct    TEXT,
+    granted_by  INTEGER,
+    granted_key TEXT,
+    -- Zufallskennung aus dem Browser der einladenden Person. Sie steht auch
+    -- VERSCHLÜSSELT in der Notiz selbst; ein Mitglied übergibt den Schlüssel
+    -- nur an Einladungen, deren Kennung es dort findet. So kann der Server
+    -- keine Einladung erfinden, um an den Notizschlüssel zu kommen.
+    token       TEXT NOT NULL DEFAULT ''
+);
+-- Je Notiz und Konto höchstens eine — das hält `create_address_invite`, kein
+-- UNIQUE: Die Löschprobe legt je Kontospalte eine Zeile mit denselben Werten an.
+CREATE INDEX IF NOT EXISTS idx_shared_note_address_invites_user ON shared_note_address_invites(user_id);
+CREATE INDEX IF NOT EXISTS idx_shared_note_address_invites_note ON shared_note_address_invites(note_id);
 """
 
 # Alle Tabellen, die an einem Konto hängen — Grundlage von `delete_web_user`
@@ -1073,7 +1206,7 @@ MAIL_ANLAESSE: frozenset[str] = frozenset({
     # Ratsmeldungen (kern/notify.py) — `tests/test_mail_protokoll.py` hält
     # fest, dass hier jede Sorte steht, die es dort gibt.
     "n1_tagesordnung", "n1_aenderung", "n2_thema", "n3_result",
-    "n4_vorgang", "n5_vorabend", "n6_woche", "n7_news", "bundel",
+    "n4_vorgang", "n5_vorabend", "n6_woche", "n7_news", "n8_note_invite", "bundel",
     # Dienst-Mails rund ums Konto
     "verify_email",      # Bestätigungslink nach der Registrierung
     "password_reset",    # Link zum Zurücksetzen
@@ -1112,6 +1245,7 @@ USER_OWNED_TABLES: tuple[tuple[str, str], ...] = (
     ("council_results_sent", "owner_id"),
     ("evening_notices_sent", "owner_id"),
     ("topic_hits_seen", "owner_id"),
+    ("today_updates_seen", "owner_id"),
     ("council_topic_matches", "owner_id"),
     ("council_topic_match_meta", "owner_id"),
     ("council_agenda_matches", "owner_id"),
@@ -1154,6 +1288,18 @@ USER_OWNED_TABLES: tuple[tuple[str, str], ...] = (
     ("web_passkeys", "owner_id"),
     ("webauthn_challenges", "owner_id"),
     ("user_notes", "owner_id"),
+    # Gemeinsame Notizen: Die Mitgliedschaft und die eigenen Einladungen gehen
+    # mit. Eine Notiz, die das Konto leitet, gibt `delete_web_user` VORHER an
+    # das älteste übrige Mitglied ab (oder löscht sie, wenn keins da ist) —
+    # sonst verschwände sie für alle, die noch daran schreiben.
+    ("shared_note_members", "user_id"),
+    ("shared_note_invites", "owner_id"),
+    ("shared_notes", "owner_id"),
+    # Einladungen per Adresse: die eigenen und die an das Konto; dazu das
+    # Schlüsselpaar, für das andere den Notizschlüssel verpacken.
+    ("shared_note_address_invites", "owner_id"),
+    ("shared_note_address_invites", "user_id"),
+    ("note_identities", "owner_id"),
 )
 
 
@@ -3920,6 +4066,7 @@ class Store:
             self._conn.execute(
                 "DELETE FROM prediction_standings WHERE player_id IN "
                 "(SELECT id FROM prediction_players WHERE owner_id = ?)", (user_id,))
+            self._shared_notes_hand_over(user_id)
             for table, column in USER_OWNED_TABLES:
                 self._conn.execute(f"DELETE FROM {table} WHERE {column} = ?", (user_id,))
             self._conn.execute("DELETE FROM web_users WHERE id = ?", (user_id,))
@@ -4597,6 +4744,42 @@ class Store:
             "first_visit": previous is None,
         }
 
+    def seen_updates(self, owner_id: int) -> dict[str, str]:
+        """Im Rückblick weggeklickte Einträge: Kennung → Eingang beim Wegklicken."""
+        return {r["item_id"]: r["arrived"] for r in self._conn.execute(
+            "SELECT item_id, arrived FROM today_updates_seen WHERE owner_id = ?", (owner_id,))}
+
+    def mark_updates_seen(self, owner_id: int, items: list[tuple[str, str]], before: str) -> None:
+        """Einträge des Rückblicks als gesehen markieren.
+
+        ``items`` sind Paare (Kennung, Eingang) aus ``updates_since`` — den
+        Eingang liest der Server, er kommt nie vom Client. Derselbe Eintrag mit
+        jüngerem Eingang (eine neue Tagesordnungsänderung) rückt die Marke nach.
+
+        ``before`` ist der Anfang des aktuellen Besuchsfensters. Was davor
+        eingegangen ist, zeigt der Rückblick nie wieder — die Fenster folgen
+        lückenlos aufeinander und überlappen nicht —, die Zeile ist also
+        nutzlos und fliegt raus. Die Tabelle bleibt so je Konto so klein wie
+        ein Fenster.
+        """
+        now = datetime.now(UTC).isoformat(timespec="seconds")
+        with self._conn:
+            self._conn.execute(
+                "DELETE FROM today_updates_seen WHERE owner_id = ? AND julianday(arrived) <= julianday(?)",
+                (owner_id, before))
+            self._conn.executemany(
+                "INSERT INTO today_updates_seen (owner_id, item_id, arrived, seen_at) VALUES (?, ?, ?, ?) "
+                "ON CONFLICT(owner_id, item_id) DO UPDATE SET "
+                "arrived = MAX(arrived, excluded.arrived), seen_at = excluded.seen_at",
+                [(owner_id, item_id, arrived, now) for item_id, arrived in items])
+
+    def unmark_updates_seen(self, owner_id: int, item_ids: list[str]) -> None:
+        """Weggeklickte Einträge wieder einblenden."""
+        with self._conn:
+            self._conn.executemany(
+                "DELETE FROM today_updates_seen WHERE owner_id = ? AND item_id = ?",
+                [(owner_id, item_id) for item_id in item_ids])
+
     def record_activity(self, owner_id: int, feature: str = "session",
                         client: str = "unknown", *, anzahl: int = 1,
                         warten: bool = True) -> bool:
@@ -5171,6 +5354,90 @@ class Store:
                 )
         except Exception:  # noqa: BLE001 — Zählung darf nie einen Request brechen
             pass
+
+    def count_visit_source(self, source: str, route: str) -> None:
+        """Count where a visit came from — best effort, like the page views.
+
+        The caller maps both values first (``kern.traffic.classify_source``,
+        ``kern.seitenaufrufe.normalisieren``); an unknown category is dropped
+        here rather than stored as a row of its own.
+        """
+        from datetime import date
+
+        from kern.traffic import SOURCES
+        if source not in SOURCES:
+            return
+        try:
+            with self._conn:
+                self._conn.execute(
+                    "INSERT INTO visit_sources (day, source, route, count) VALUES (?, ?, ?, 1) "
+                    "ON CONFLICT(day, source, route) DO UPDATE SET count = count + 1",
+                    (date.today().isoformat(), source, route))
+        except Exception:  # noqa: BLE001 — counting must never break a request
+            pass
+
+    def count_bot_hits(self, hits: list[tuple[str, str, int]]) -> int:
+        """Add ``(bot, page, n)`` rows for today; returns how many requests were
+        counted. Unknown categories are dropped (see ``kern.traffic``)."""
+        from datetime import date
+
+        from kern.traffic import BOT_CATEGORIES, BOT_PAGES
+        day = date.today().isoformat()
+        rows = [(day, bot, page, n) for bot, page, n in hits
+                if bot in BOT_CATEGORIES and page in BOT_PAGES and n > 0]
+        if not rows:
+            return 0
+        with self._conn:
+            self._conn.executemany(
+                "INSERT INTO bot_hits (day, bot, page, count) VALUES (?, ?, ?, ?) "
+                "ON CONFLICT(day, bot, page) DO UPDATE SET count = count + excluded.count",
+                rows)
+        return sum(r[3] for r in rows)
+
+    def traffic_stats(self, days: int = 30) -> dict:
+        """Sources of visits and crawler requests over the last ``days`` days,
+        with the labels from ``kern.traffic`` — the admin panel shows them as
+        they come."""
+        from datetime import date
+
+        from kern.traffic import BOT_CATEGORIES, BOT_GROUPS, BOT_PAGES, SOURCES
+        days = max(1, days)
+        since = (date.today() - timedelta(days=days - 1)).isoformat()
+        sources = [{"source": r["source"], "label": SOURCES.get(r["source"], r["source"]), "n": r["n"]}
+                   for r in self._conn.execute(
+                       "SELECT source, SUM(count) n FROM visit_sources WHERE day >= ? "
+                       "GROUP BY source ORDER BY n DESC", (since,)).fetchall()]
+        pages_by_bot: dict[str, list[dict]] = {}
+        for r in self._conn.execute(
+                "SELECT bot, page, SUM(count) n FROM bot_hits WHERE day >= ? "
+                "GROUP BY bot, page ORDER BY n DESC", (since,)).fetchall():
+            pages_by_bot.setdefault(r["bot"], []).append(
+                {"page": r["page"], "label": BOT_PAGES.get(r["page"], r["page"]), "n": r["n"]})
+        bots = []
+        for r in self._conn.execute(
+                "SELECT bot, SUM(count) n, MAX(day) last_day FROM bot_hits WHERE day >= ? "
+                "GROUP BY bot ORDER BY n DESC", (since,)).fetchall():
+            label, group = BOT_CATEGORIES.get(r["bot"], (r["bot"], "other"))
+            bots.append({"bot": r["bot"], "label": label, "group": group,
+                         "group_label": BOT_GROUPS.get(group, group), "n": r["n"],
+                         "last_day": r["last_day"], "pages": pages_by_bot.get(r["bot"], [])})
+        ai = {c for c, (_, g) in BOT_CATEGORIES.items() if g in ("ai_search", "ai_user")}
+        series: dict[str, dict] = {}
+        for r in self._conn.execute(
+                "SELECT day, bot, SUM(count) n FROM bot_hits WHERE day >= ? "
+                "GROUP BY day, bot ORDER BY day", (since,)).fetchall():
+            row = series.setdefault(r["day"], {"day": r["day"], "n": 0, "ai": 0})
+            row["n"] += r["n"]
+            if r["bot"] in ai:
+                row["ai"] += r["n"]
+        return {
+            "days": days,
+            "visits": sum(s["n"] for s in sources),
+            "sources": sources,
+            "bot_requests": sum(b["n"] for b in bots),
+            "bots": bots,
+            "bot_series": list(series.values()),
+        }
 
     def record_signup_rejection(self, reason: str) -> None:
         """Eine abgewiesene Registrierung zählen (best-effort, nie load-bearing).
@@ -6946,6 +7213,9 @@ class Store:
             n = self._conn.execute("DELETE FROM user_notes WHERE owner_id = ?", (owner_id,)).rowcount
             self._conn.execute("DELETE FROM note_keys WHERE owner_id = ?", (owner_id,))
             self._conn.execute("DELETE FROM note_passkeys WHERE owner_id = ?", (owner_id,))
+            # Der private Schlüssel lag mit dem alten Datenschlüssel verpackt —
+            # ohne ihn ist er wertlos, und ein neuer entsteht beim nächsten Öffnen.
+            self._conn.execute("DELETE FROM note_identities WHERE owner_id = ?", (owner_id,))
         return n
 
     def get_notes(self, owner_id: int, target_kind: str | None = None, target_key: str | None = None) -> list[dict]:
@@ -6995,6 +7265,353 @@ class Store:
             return self._conn.execute(
                 "DELETE FROM user_notes WHERE owner_id = ? AND target_kind = ? AND target_key = ? AND kind = ?",
                 (owner_id, target_kind, target_key, kind)).rowcount == 1
+
+    # ---- Gemeinsame Notizen (Schalter `notizen-teilen`) -------------------
+    # Der Server hält nur Blobs: verpackte Notizschlüssel, verschlüsselte
+    # Yjs-Stände und -Änderungen. Wer was darf, prüft der Router; hier stehen
+    # die Abfragen und die Reihenfolge der Änderungen (`next_seq`).
+
+    #: Grenzen gegen ein Skript, das Tabellen füllt — und gegen eine Notiz,
+    #: deren Änderungsliste nie zu einem Stand zusammengefasst wird.
+    SHARED_MAX_MEMBERS = 25
+    SHARED_MAX_NOTES = 200
+    SHARED_MAX_UPDATES = 5000
+
+    def _shared_notes_hand_over(self, user_id: int) -> None:
+        """Vor dem Löschen eines Kontos (in dessen Transaktion): Notizen, die es
+        leitet, gehen an das älteste übrige Mitglied; ohne Mitglied verschwinden
+        sie samt Änderungen und Einladungen. Eigene Änderungen verlieren ihren
+        Urheber — sie sind Teil des gemeinsamen Texts, nicht des Kontos."""
+        for (note_id,) in self._conn.execute(
+                "SELECT id FROM shared_notes WHERE owner_id = ?", (user_id,)).fetchall():
+            nach = self._conn.execute(
+                "SELECT user_id FROM shared_note_members WHERE note_id = ? AND user_id != ? "
+                "ORDER BY joined_at, user_id LIMIT 1", (note_id, user_id)).fetchone()
+            if nach:
+                self._conn.execute("UPDATE shared_notes SET owner_id = ? WHERE id = ?", (nach[0], note_id))
+                self._conn.execute("UPDATE shared_note_members SET role = 'owner' WHERE note_id = ? AND user_id = ?",
+                                   (note_id, nach[0]))
+            else:
+                self._delete_shared_note_rows(note_id)
+        self._conn.execute("UPDATE shared_note_updates SET author_id = NULL WHERE author_id = ?", (user_id,))
+
+    def _delete_shared_note_rows(self, note_id: str) -> None:
+        for table, column in (("shared_note_updates", "note_id"), ("shared_note_invites", "note_id"),
+                              ("shared_note_address_invites", "note_id"),
+                              ("shared_note_members", "note_id"), ("shared_notes", "id")):
+            self._conn.execute(f"DELETE FROM {table} WHERE {column} = ?", (note_id,))
+
+    def create_shared_note(self, owner_id: int, target_kind: str, target_key: str, *, key_iv: str, key_ct: str,
+                           key_version: int, snapshot_iv: str | None = None, snapshot: str | None = None) -> str | None:
+        """Neue gemeinsame Notiz, das Konto als erstes Mitglied. ``None`` über
+        der Grenze."""
+        if self._conn.execute("SELECT COUNT(*) FROM shared_note_members WHERE user_id = ?",
+                              (owner_id,)).fetchone()[0] >= self.SHARED_MAX_NOTES:
+            return None
+        note_id = secrets.token_hex(16)
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        with self._conn:
+            self._conn.execute(
+                "INSERT INTO shared_notes (id, owner_id, target_kind, target_key, snapshot_iv, snapshot, "
+                "created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (note_id, owner_id, target_kind, target_key, snapshot_iv, snapshot, now, now))
+            self._conn.execute(
+                "INSERT INTO shared_note_members (note_id, user_id, role, key_iv, key_ct, key_version, joined_at) "
+                "VALUES (?, ?, 'owner', ?, ?, ?, ?)", (note_id, owner_id, key_iv, key_ct, key_version, now))
+        return note_id
+
+    def get_shared_note(self, note_id: str) -> dict | None:
+        r = self._conn.execute("SELECT * FROM shared_notes WHERE id = ?", (note_id,)).fetchone()
+        return dict(r) if r else None
+
+    def shared_note_member(self, note_id: str, user_id: int) -> dict | None:
+        r = self._conn.execute("SELECT * FROM shared_note_members WHERE note_id = ? AND user_id = ?",
+                               (note_id, user_id)).fetchone()
+        return dict(r) if r else None
+
+    def shared_note_members(self, note_id: str) -> list[dict]:
+        return [dict(r) for r in self._conn.execute(
+            "SELECT m.user_id, m.role, m.joined_at, COALESCE(NULLIF(u.display_name, ''), 'Mitglied') AS display_name "
+            "FROM shared_note_members m LEFT JOIN web_users u ON u.id = m.user_id "
+            "WHERE m.note_id = ? ORDER BY m.joined_at, m.user_id", (note_id,))]
+
+    def shared_notes_for(self, user_id: int, target_kind: str | None = None,
+                         target_key: str | None = None) -> list[dict]:
+        """Die gemeinsamen Notizen, in denen das Konto Mitglied ist — mit dem
+        eigenen verpackten Notizschlüssel und den Mitgliedern."""
+        sql = ("SELECT n.id, n.owner_id, n.target_kind, n.target_key, n.created_at, n.updated_at, "
+               "m.role, m.key_iv, m.key_ct, m.key_version FROM shared_notes n "
+               "JOIN shared_note_members m ON m.note_id = n.id AND m.user_id = ?")
+        args: list[object] = [user_id]
+        if target_kind:
+            sql += " WHERE n.target_kind = ?"
+            args.append(target_kind)
+            if target_key:
+                sql += " AND n.target_key = ?"
+                args.append(target_key)
+        out = [dict(r) for r in self._conn.execute(sql + " ORDER BY n.updated_at DESC", args)]
+        for n in out:
+            n["members"] = self.shared_note_members(n["id"])
+        return out
+
+    def add_shared_note_update(self, note_id: str, author_id: int, iv: str, ciphertext: str) -> int | None:
+        """Eine verschlüsselte Änderung anhängen; liefert ihre Nummer. ``None``,
+        wenn die Liste voll ist — dann muss erst ein Stand her."""
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        with self._conn:
+            r = self._conn.execute("SELECT next_seq, snapshot_seq FROM shared_notes WHERE id = ?",
+                                   (note_id,)).fetchone()
+            if not r or r["next_seq"] - 1 - r["snapshot_seq"] >= self.SHARED_MAX_UPDATES:
+                return None
+            seq = int(r["next_seq"])
+            self._conn.execute(
+                "INSERT INTO shared_note_updates (note_id, seq, author_id, iv, ciphertext, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?)", (note_id, seq, author_id, iv, ciphertext, now))
+            self._conn.execute("UPDATE shared_notes SET next_seq = ?, updated_at = ? WHERE id = ?",
+                               (seq + 1, now, note_id))
+        return seq
+
+    def shared_note_state(self, note_id: str, since: int = 0) -> dict:
+        """Was ein Client braucht, der bis ``since`` alles hat: den Stand (wenn
+        er hinter ihm liegt) und die Änderungen danach."""
+        n = self.get_shared_note(note_id)
+        if not n:
+            return {"snapshot": None, "updates": [], "next_seq": 1}
+        snap = None
+        ab = since
+        # `since == 0`: Wer neu kommt, braucht auch einen Stand vom Anlegen (Nummer 0).
+        if n["snapshot"] and (since < n["snapshot_seq"] or since == 0):
+            snap = {"seq": n["snapshot_seq"], "iv": n["snapshot_iv"], "ct": n["snapshot"]}
+            ab = n["snapshot_seq"]
+        updates = [{"seq": r["seq"], "iv": r["iv"], "ct": r["ciphertext"]} for r in self._conn.execute(
+            "SELECT seq, iv, ciphertext FROM shared_note_updates WHERE note_id = ? AND seq > ? ORDER BY seq",
+            (note_id, ab))]
+        return {"snapshot": snap, "updates": updates, "next_seq": n["next_seq"]}
+
+    def save_shared_note_snapshot(self, note_id: str, upto: int, iv: str, ciphertext: str) -> bool:
+        """Ein Stand, der alle Änderungen bis ``upto`` enthält, ersetzt sie.
+        Nur vorwärts: Ein älterer Stand als der gespeicherte zählt nicht."""
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        with self._conn:
+            r = self._conn.execute("SELECT next_seq, snapshot_seq FROM shared_notes WHERE id = ?",
+                                   (note_id,)).fetchone()
+            if not r or not (r["snapshot_seq"] < upto < r["next_seq"]):
+                return False
+            self._conn.execute("UPDATE shared_notes SET snapshot_iv = ?, snapshot = ?, snapshot_seq = ?, "
+                               "updated_at = ? WHERE id = ?", (iv, ciphertext, upto, now, note_id))
+            self._conn.execute("DELETE FROM shared_note_updates WHERE note_id = ? AND seq <= ?", (note_id, upto))
+        return True
+
+    def create_shared_note_invite(self, note_id: str, owner_id: int, iv: str, ciphertext: str,
+                                  expires_at: str, verifier_hash: str) -> str:
+        invite_id = secrets.token_urlsafe(16)
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        with self._conn:
+            # Abgelaufene räumen sich beim Anlegen einer neuen mit weg.
+            self._conn.execute("DELETE FROM shared_note_invites WHERE expires_at < ?", (now,))
+            self._conn.execute(
+                "INSERT INTO shared_note_invites (id, note_id, owner_id, iv, ciphertext, verifier_hash, expires_at, "
+                "created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (invite_id, note_id, owner_id, iv, ciphertext, verifier_hash, expires_at, now))
+        return invite_id
+
+    def get_shared_note_invite(self, invite_id: str) -> dict | None:
+        """Eine gültige Einladung — abgelaufene gibt es nicht."""
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        r = self._conn.execute(
+            "SELECT i.*, COALESCE(NULLIF(u.display_name, ''), 'Jemand') AS inviter_name FROM shared_note_invites i "
+            "LEFT JOIN web_users u ON u.id = i.owner_id WHERE i.id = ? AND i.expires_at >= ?",
+            (invite_id, now)).fetchone()
+        return dict(r) if r else None
+
+    def shared_note_invites(self, note_id: str, owner_id: int | None = None) -> list[dict]:
+        """Offene Einladungen — mit ``owner_id`` nur die dieses Kontos."""
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        sql = "SELECT id, owner_id, expires_at, created_at FROM shared_note_invites WHERE note_id = ? AND expires_at >= ?"
+        args: list[object] = [note_id, now]
+        if owner_id is not None:
+            sql += " AND owner_id = ?"
+            args.append(owner_id)
+        return [dict(r) for r in self._conn.execute(sql + " ORDER BY created_at DESC", args)]
+
+    def delete_shared_note_invite(self, note_id: str, invite_id: str, owner_id: int | None = None) -> bool:
+        """Zurückziehen — mit ``owner_id`` nur eine eigene."""
+        sql = "DELETE FROM shared_note_invites WHERE id = ? AND note_id = ?"
+        args: list[object] = [invite_id, note_id]
+        if owner_id is not None:
+            sql += " AND owner_id = ?"
+            args.append(owner_id)
+        with self._conn:
+            return self._conn.execute(sql, args).rowcount == 1
+
+    def join_shared_note(self, note_id: str, user_id: int, *, key_iv: str, key_ct: str, key_version: int) -> str:
+        """Beitreten oder den eigenen Schlüssel erneuern. ``ok``, ``full``."""
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        with self._conn:
+            schon = self._conn.execute("SELECT role FROM shared_note_members WHERE note_id = ? AND user_id = ?",
+                                       (note_id, user_id)).fetchone()
+            if schon:
+                self._conn.execute("UPDATE shared_note_members SET key_iv = ?, key_ct = ?, key_version = ? "
+                                   "WHERE note_id = ? AND user_id = ?",
+                                   (key_iv, key_ct, key_version, note_id, user_id))
+                return "ok"
+            if self._conn.execute("SELECT COUNT(*) FROM shared_note_members WHERE note_id = ?",
+                                  (note_id,)).fetchone()[0] >= self.SHARED_MAX_MEMBERS:
+                return "full"
+            self._conn.execute(
+                "INSERT INTO shared_note_members (note_id, user_id, role, key_iv, key_ct, key_version, joined_at) "
+                "VALUES (?, ?, 'editor', ?, ?, ?, ?)", (note_id, user_id, key_iv, key_ct, key_version, now))
+            # Dabei, gleich auf welchem Weg: Eine offene Einladung per Adresse
+            # an dieses Konto bliebe sonst liegen — und brächte es nach einem
+            # Entfernen wieder herein.
+            self._conn.execute("DELETE FROM shared_note_address_invites WHERE note_id = ? AND user_id = ?",
+                               (note_id, user_id))
+        return "ok"
+
+    def leave_shared_note(self, note_id: str, user_id: int) -> None:
+        """Ein Mitglied geht (oder wird entfernt). Geht die Leitung, übernimmt
+        das älteste übrige Mitglied; ist niemand mehr da, verschwindet die Notiz."""
+        with self._conn:
+            n = self._conn.execute("SELECT owner_id FROM shared_notes WHERE id = ?", (note_id,)).fetchone()
+            if not n:
+                return
+            self._conn.execute("DELETE FROM shared_note_members WHERE note_id = ? AND user_id = ?", (note_id, user_id))
+            # ALLE offenen Einladungen fallen weg, nicht nur die eigenen: Wer
+            # geht, kennt die Links der anderen womöglich — und den alten
+            # Notizschlüssel. Mit einem Link wäre er sonst gleich wieder drin.
+            self._conn.execute("DELETE FROM shared_note_invites WHERE note_id = ?", (note_id,))
+            # Einladungen per Adresse gelten nur dem genannten Konto — die der
+            # anderen bleiben stehen; die des Gehenden fallen weg, und die AN
+            # ihn auch (sonst käme ein Entfernter über sie zurück).
+            self._conn.execute("DELETE FROM shared_note_address_invites WHERE note_id = ? AND (owner_id = ? "
+                               "OR user_id = ?)", (note_id, user_id, user_id))
+            if n["owner_id"] != user_id:
+                return
+            nach = self._conn.execute("SELECT user_id FROM shared_note_members WHERE note_id = ? "
+                                      "ORDER BY joined_at, user_id LIMIT 1", (note_id,)).fetchone()
+            if nach:
+                self._conn.execute("UPDATE shared_notes SET owner_id = ? WHERE id = ?", (nach[0], note_id))
+                self._conn.execute("UPDATE shared_note_members SET role = 'owner' WHERE note_id = ? AND user_id = ?",
+                                   (note_id, nach[0]))
+            else:
+                self._delete_shared_note_rows(note_id)
+
+    def delete_shared_note(self, note_id: str) -> None:
+        with self._conn:
+            self._delete_shared_note_rows(note_id)
+
+    # ---- Einladungen per Adresse --------------------------------------------
+
+    def get_note_identity(self, owner_id: int) -> dict | None:
+        r = self._conn.execute("SELECT * FROM note_identities WHERE owner_id = ?", (owner_id,)).fetchone()
+        return dict(r) if r else None
+
+    def set_note_identity(self, owner_id: int, *, public_key: str, private_iv: str, private_ct: str,
+                          key_version: int) -> None:
+        """Anlegen oder ersetzen (etwa wenn sich der alte nicht mehr öffnen ließ).
+        Offene Übergaben an den alten Schlüssel taugen dann nichts mehr — sie
+        werden zurückgesetzt und neu verpackt."""
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        with self._conn:
+            alt = self._conn.execute("SELECT public_key FROM note_identities WHERE owner_id = ?",
+                                     (owner_id,)).fetchone()
+            self._conn.execute(
+                "INSERT INTO note_identities (owner_id, public_key, private_iv, private_ct, key_version, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(owner_id) DO UPDATE SET public_key = excluded.public_key, "
+                "private_iv = excluded.private_iv, private_ct = excluded.private_ct, "
+                "key_version = excluded.key_version, created_at = excluded.created_at",
+                (owner_id, public_key, private_iv, private_ct, key_version, now))
+            if alt and alt[0] != public_key:
+                self._conn.execute(
+                    "UPDATE shared_note_address_invites SET grant_epk = NULL, grant_iv = NULL, grant_ct = NULL, "
+                    "granted_by = NULL, granted_key = NULL WHERE user_id = ?", (owner_id,))
+
+    _ADRESSE_SPALTEN = (
+        "a.id, a.note_id, a.owner_id, a.user_id, a.created_at, a.expires_at, a.accepted_at, a.grant_epk, "
+        "a.grant_iv, a.grant_ct, a.granted_key, n.target_kind, n.target_key, "
+        "COALESCE(NULLIF(u.display_name, ''), 'Jemand') AS inviter_name "
+        "FROM shared_note_address_invites a JOIN shared_notes n ON n.id = a.note_id "
+        "LEFT JOIN web_users u ON u.id = a.owner_id")
+
+    def create_address_invite(self, note_id: str, owner_id: int, user_id: int, expires_at: str,
+                              token: str) -> tuple[str, bool]:
+        """(Kennung, neu?) — eine zweite Einladung an dasselbe Konto verlängert
+        nur die erste (mit der neuen Kennung aus dem Browser), sie schickt
+        keine zweite Meldung."""
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        with self._conn:
+            self._conn.execute("DELETE FROM shared_note_address_invites WHERE expires_at < ?", (now,))
+            alt = self._conn.execute("SELECT id FROM shared_note_address_invites WHERE note_id = ? AND user_id = ?",
+                                     (note_id, user_id)).fetchone()
+            if alt:
+                self._conn.execute("UPDATE shared_note_address_invites SET expires_at = ?, token = ? WHERE id = ?",
+                                   (expires_at, token, alt[0]))
+                return alt[0], False
+            invite_id = secrets.token_urlsafe(16)
+            self._conn.execute(
+                "INSERT INTO shared_note_address_invites (id, note_id, owner_id, user_id, created_at, expires_at, "
+                "token) VALUES (?, ?, ?, ?, ?, ?, ?)", (invite_id, note_id, owner_id, user_id, now, expires_at, token))
+        return invite_id, True
+
+    def get_address_invite(self, invite_id: str) -> dict | None:
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        r = self._conn.execute(f"SELECT {self._ADRESSE_SPALTEN} WHERE a.id = ? AND a.expires_at >= ?",
+                               (invite_id, now)).fetchone()
+        return dict(r) if r else None
+
+    def address_invites_for(self, user_id: int, target_kind: str | None = None,
+                            target_key: str | None = None) -> list[dict]:
+        """Offene Einladungen AN dieses Konto."""
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        sql = f"SELECT {self._ADRESSE_SPALTEN} WHERE a.user_id = ? AND a.expires_at >= ?"
+        args: list[object] = [user_id, now]
+        if target_kind:
+            sql += " AND n.target_kind = ?"
+            args.append(target_kind)
+            if target_key:
+                sql += " AND n.target_key = ?"
+                args.append(target_key)
+        return [dict(r) for r in self._conn.execute(sql + " ORDER BY a.created_at DESC", args)]
+
+    def pending_grants(self, note_id: str) -> list[dict]:
+        """Angenommen, aber noch ohne Schlüssel — und das Konto hat ein
+        Schlüsselpaar, für das sich verpacken lässt."""
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        return [dict(r) for r in self._conn.execute(
+            "SELECT a.id AS invite_id, a.user_id, a.token, i.public_key, "
+            "COALESCE(NULLIF(u.display_name, ''), 'Jemand') AS display_name "
+            "FROM shared_note_address_invites a JOIN note_identities i ON i.owner_id = a.user_id "
+            "LEFT JOIN web_users u ON u.id = a.user_id "
+            "WHERE a.note_id = ? AND a.accepted_at IS NOT NULL AND a.grant_ct IS NULL AND a.expires_at >= ? "
+            "ORDER BY a.accepted_at", (note_id, now))]
+
+    def accept_address_invite(self, invite_id: str, user_id: int) -> bool:
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        with self._conn:
+            return self._conn.execute(
+                "UPDATE shared_note_address_invites SET accepted_at = COALESCE(accepted_at, ?) "
+                "WHERE id = ? AND user_id = ? AND expires_at >= ?", (now, invite_id, user_id, now)).rowcount == 1
+
+    def grant_address_invite(self, invite_id: str, note_id: str, granted_by: int, *, epk: str, iv: str, ct: str,
+                             for_key: str) -> bool:
+        """Die Übergabe ablegen — nur für eine angenommene Einladung, deren
+        Konto noch genau den Schlüssel hat, für den verpackt wurde."""
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        with self._conn:
+            return self._conn.execute(
+                "UPDATE shared_note_address_invites SET grant_epk = ?, grant_iv = ?, grant_ct = ?, granted_by = ?, "
+                "granted_key = ? WHERE id = ? AND note_id = ? AND accepted_at IS NOT NULL AND grant_ct IS NULL "
+                "AND expires_at >= ? AND (SELECT public_key FROM note_identities WHERE owner_id = user_id) = ?",
+                (epk, iv, ct, granted_by, for_key, invite_id, note_id, now, for_key)).rowcount == 1
+
+    def delete_address_invite(self, invite_id: str, *, user_id: int | None = None) -> bool:
+        sql = "DELETE FROM shared_note_address_invites WHERE id = ?"
+        args: list[object] = [invite_id]
+        if user_id is not None:
+            sql += " AND user_id = ?"
+            args.append(user_id)
+        with self._conn:
+            return self._conn.execute(sql, args).rowcount == 1
 
     # ---- persönliche Merkliste --------------------------------------------
 

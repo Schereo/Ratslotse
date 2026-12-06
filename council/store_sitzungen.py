@@ -1362,15 +1362,21 @@ class SitzungenMixin(StoreBasis):
         echte = [r for r in roh if not self._FORMALIE_RE.search(r["title"] or "")]
         return echte[:limit] if limit is not None else echte
 
-    def updates_since(self, since: str, until: str, offset: int = 0, limit: int = 3,
+    def updates_since(self, since: str, until: str, offset: int = 0, limit: int | None = 3,
                       kind: str | None = None, committee: str | None = None,
-                      today: str | None = None) -> dict:
+                      today: str | None = None, seen: dict[str, str] | None = None) -> dict:
         """Öffentliche Ergänzungen nach Eingang, niemals nach Sitzungstag.
 
         Ein Protokoll erscheint einmal, Wiederverarbeitung zählt nicht erneut.
         Tagesordnungen stammen aus unveränderlichen Snapshots/Änderungen, nicht
         aus fetched_at (das jeder Abruf überschreibt). Änderungen derselben
         Sitzung bündeln wir; eine gerade erst neue Agenda zählt nicht doppelt.
+
+        ``seen`` sind die als gesehen weggeklickten Einträge des Kontos
+        (Kennung → Eingang beim Wegklicken, aus ``Store.seen_updates``). Sie
+        fallen heraus, solange ihr Eingang nicht jünger ist; ``hidden`` zählt
+        sie. Gefiltert wird hier und nicht im SQL, weil die Marken in der
+        Konten-Datenbank liegen. ``limit=None`` liefert alle Einträge.
         """
         from zoneinfo import ZoneInfo
 
@@ -1409,6 +1415,15 @@ class SitzungenMixin(StoreBasis):
         """
         rows = self._conn.execute(query, {"since": since, "until": until, "today": today,
                                          "kind": kind, "committee": committee}).fetchall()
+        marks = seen or {}
+
+        def was_seen(row) -> bool:
+            mark = marks.get(f"{row['kind']}:{row['ksinr']}")
+            return mark is not None and row["arrived"] <= mark
+
+        shown = [row for row in rows if not was_seen(row)]
+        hidden = len(rows) - len(shown)
+        rows = shown
         counts: dict[str, int] = {}
         groups: dict[tuple[str, str], dict] = {}
         for row in rows:
@@ -1424,8 +1439,10 @@ class SitzungenMixin(StoreBasis):
             group["count"] += 1
             group["first_session_date"] = min(group["first_session_date"], row["session_date"])
             group["last_session_date"] = max(group["last_session_date"], row["session_date"])
-        return {"counts": counts, "groups": list(groups.values()), "total": sum(counts.values()), "items": [
-            {**dict(row), "id": f"{row['kind']}:{row['ksinr']}"} for row in rows[offset:offset + limit]]}
+        page = rows[offset:] if limit is None else rows[offset:offset + limit]
+        return {"counts": counts, "groups": list(groups.values()), "total": sum(counts.values()),
+                "hidden": hidden, "items": [
+                    {**dict(row), "id": f"{row['kind']}:{row['ksinr']}"} for row in page]}
 
     def save_agenda_snapshot(self, ksinr: int, agenda_hash: str, items: list[dict]) -> None:
         """Öffentliche Tagesordnungspunkte zu diesem Hash einfrieren — die

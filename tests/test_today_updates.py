@@ -274,3 +274,89 @@ def test_four_months_bundle_protocols_by_committee_and_page_only_selected_group(
         [i['session_date'] for i in first['items'] + page['items']], reverse=True)
     end = council.updates_since(*window, kind='protocol', committee='Gremium 0', offset=50)
     assert end['items'] == [] and end['groups'] == first['groups']
+
+
+def test_seen_entries_drop_out_until_something_newer_arrives(stores):
+    """Weggeklickt heißt: weg, bis zur selben Sitzung etwas Neues eingeht.
+
+    Ein Protokoll geht genau einmal ein; eine Tagesordnungsänderung kann eine
+    zweite bekommen — die darf nicht still mit verschwinden."""
+    _, council, _ = stores
+    seed_updates(council)
+    window = ('2026-09-01T00:00:00Z', '2026-09-05T00:00:00Z')
+    full = council.updates_since(*window, limit=None)
+    assert full['hidden'] == 0 and len(full['items']) == 3
+    arrived = {item['id']: item['arrived'] for item in full['items']}
+    seen = {'protocol:1': arrived['protocol:1'], 'agenda_change:3': arrived['agenda_change:3']}
+    rest = council.updates_since(*window, seen=seen)
+    assert rest['total'] == 1 and rest['hidden'] == 2
+    assert rest['counts'] == {'agenda': 1}
+    assert [g['committee'] for g in rest['groups']] == ['Sozialausschuss']
+    # Die Änderung vom 01.10. ist jünger als die Marke: Sie erscheint wieder.
+    later = council.updates_since('2026-09-05T00:00:00Z', '2026-10-05T00:00:00Z', seen=seen)
+    assert [i['id'] for i in later['items']] == ['agenda_change:3'] and later['hidden'] == 0
+
+
+def test_api_marks_single_entries_groups_and_everything_as_seen(stores):
+    users, council, uid = stores
+    seed_updates(council)
+    users.record_visit(uid, datetime(2026, 9, 1, tzinfo=UTC))
+    users.record_visit(uid, datetime(2026, 9, 5, tzinfo=UTC))
+    window = users.visit_window(uid)
+    span = {'since': window['since'], 'until': window['until']}
+    app.dependency_overrides[get_store] = lambda: users
+    app.dependency_overrides[get_council_store] = lambda: council
+    try:
+        client = TestClient(app)
+        assert client.post('/api/today/updates/seen', json=span).status_code == 401
+        assert client.delete('/api/today/updates/seen', params=span).status_code == 401
+        client.headers['Authorization'] = 'Bearer ' + create_access_token(uid)
+
+        # Ein Eintrag — eine fremde Kennung bleibt folgenlos.
+        result = client.post('/api/today/updates/seen', json={**span, 'ids': ['protocol:1', 'protocol:999']}).json()
+        assert result['total'] == 2 and result['hidden'] == 1
+        assert 'protocol' not in result['counts']
+        assert users.seen_updates(uid) == {'protocol:1': '2026-09-04T09:00:00'}
+        # Die Folgeseiten und die Gruppen lassen ihn ebenfalls weg.
+        assert client.get('/api/today/updates', params={**span, 'kind': 'protocol',
+                          'committee': 'Jugendhilfeausschuss'}).json()['total'] == 0
+        assert client.get('/api/today/updates').json()['total'] == 2
+
+        # Eine Gremiengruppe.
+        result = client.post('/api/today/updates/seen', json={
+            **span, 'kind': 'agenda_change', 'committee': 'Finanzausschuss'}).json()
+        assert result['counts'] == {'agenda': 1} and result['hidden'] == 2
+
+        # Alles — ein Fenster ohne Einträge, aber mit der Zahl des Weggeklickten.
+        result = client.post('/api/today/updates/seen', json=span).json()
+        assert result['total'] == 0 and result['hidden'] == 3 and result['groups'] == []
+        assert client.get('/api/today/updates').json()['total'] == 0
+
+        # Wieder einblenden holt alles zurück.
+        result = client.delete('/api/today/updates/seen', params=span).json()
+        assert result['total'] == 3 and result['hidden'] == 0
+        assert users.seen_updates(uid) == {}
+
+        assert client.post('/api/today/updates/seen', json={'since': span['since']}).status_code == 422
+        assert client.post('/api/today/updates/seen', json={**span, 'kind': 'invalid'}).status_code == 422
+        assert client.post('/api/today/updates/seen', json={
+            'since': span['until'], 'until': span['since']}).status_code == 422
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_seen_marks_are_per_account_and_cleared_once_the_window_moves_on(stores):
+    users, council, uid = stores
+    seed_updates(council)
+    other = users.create_web_user('nachbarin@example.org', 'unused', status='active', email_verified=True)
+    users.mark_updates_seen(uid, [('protocol:1', '2026-09-04T09:00:00')], before='2026-09-01T00:00:00Z')
+    assert users.seen_updates(other) == {}
+    # Eine jüngere Marke desselben Eintrags rückt nach, eine ältere nicht.
+    users.mark_updates_seen(uid, [('agenda_change:3', '2026-09-03T12:00:00')], before='2026-09-01T00:00:00Z')
+    users.mark_updates_seen(uid, [('agenda_change:3', '2026-10-01T12:00:00')], before='2026-09-01T00:00:00Z')
+    users.mark_updates_seen(uid, [('agenda_change:3', '2026-09-03T12:00:00')], before='2026-09-01T00:00:00Z')
+    assert users.seen_updates(uid)['agenda_change:3'] == '2026-10-01T12:00:00'
+    # Das nächste Fenster beginnt am 05.09.: Die Marke vom 04.09. kann nichts
+    # mehr verdecken und fliegt beim nächsten Markieren raus.
+    users.mark_updates_seen(uid, [], before='2026-09-05T00:00:00Z')
+    assert users.seen_updates(uid) == {'agenda_change:3': '2026-10-01T12:00:00'}

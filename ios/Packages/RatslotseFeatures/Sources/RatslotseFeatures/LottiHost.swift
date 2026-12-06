@@ -58,6 +58,13 @@ struct LottiHost: ViewModifier {
         return model.currentExplainScreen
     }
 
+    /// Der Bildschirm, auf dem der Knopf steht und angeklopft wird — überall,
+    /// wo Lotti etwas erklären kann, außer in „Frag den Rat“
+    /// (`LottiPlacement.showsButton`).
+    private var buttonScreen: ExplainScreen? {
+        LottiPlacement.showsButton(on: screen) ? screen : nil
+    }
+
     private var bottomClearance: CGFloat {
         LottiPlacement.bottomClearance(
             stackDepth: model.navigation.count,
@@ -70,7 +77,7 @@ struct LottiHost: ViewModifier {
             // Der schwebende Knopf liegt ÜBER allem, auch über der
             // Tab-Leiste — wie im Web.
             .overlay(alignment: .bottomTrailing) {
-                if let screen, !presence.keyboardVisible {
+                if let screen = buttonScreen, !presence.keyboardVisible {
                     LottiFloatingButton(open: { open(screen) }, bottomClearance: bottomClearance)
                         .transition(.scale.combined(with: .opacity))
                 }
@@ -79,7 +86,7 @@ struct LottiHost: ViewModifier {
             // und **das zählt nicht als Ablehnung**: Wer nicht hinsieht, hat
             // nicht Nein gesagt.
             .overlay(alignment: .bottomTrailing) {
-                if presence.nudgeVisible, let screen {
+                if presence.nudgeVisible, let screen = buttonScreen {
                     LottiNudgeBubble(
                         accept: {
                             let stand = AssistantNudge.afterAccept(NudgeStore().state,
@@ -179,7 +186,8 @@ struct LottiHost: ViewModifier {
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(5))
             presence.clock.tick(visible: scenePhase == .active)
-            guard !presence.nudgeVisible, let screen, presence.sitzung == nil else { continue }
+            // Ohne Knopf keine Blase: Sie hinge über einer leeren Stelle.
+            guard !presence.nudgeVisible, let screen = buttonScreen, presence.sitzung == nil else { continue }
             let store = NudgeStore()
             let kontext = NudgeContext(
                 screenAllowed: screen.allowsNudge,

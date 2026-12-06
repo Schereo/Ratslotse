@@ -26,6 +26,9 @@ struct MoreHubView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.openURL) private var openURL
+    /// The budget section on the web — the one address the phone's "Mehr"
+    /// sheet and the iPad sidebar both open.
+    static let haushaltURL = URL(string: "https://ratslotse.de/haushalt")!
     @State private var showsFeedback = ProcessInfo.processInfo.environment["RATSLOTSE_DEBUG_FEEDBACK"] == "1"
 
     var body: some View {
@@ -58,7 +61,11 @@ struct MoreHubView: View {
                     profileCard
                     if horizontalSizeClass == .regular {
                         HStack(alignment: .top, spacing: 18) {
-                            councilGroup.frame(maxWidth: .infinity, alignment: .top)
+                            VStack(spacing: 20) {
+                                councilGroup
+                                if hasTools { toolsGroup }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .top)
                             personalGroup.frame(maxWidth: .infinity, alignment: .top)
                         }
                         HStack(alignment: .top, spacing: 18) {
@@ -71,6 +78,7 @@ struct MoreHubView: View {
                         }
                     } else {
                         councilGroup
+                        if hasTools { toolsGroup }
                         personalGroup
                         ratslotseGroup
                         logoutButton
@@ -128,7 +136,7 @@ struct MoreHubView: View {
                 },
             ] : []) + [
                 .link("Analyse", "Trends, Parteien, Personen, Finanzen und Ziele", .analysis, .analysis),
-            ] + (model.feature("ideen-anderswo") ? [
+            ] + (hasTools ? [] : [budgetRow]) + (model.feature("ideen-anderswo") ? [
                 // Hinter der Analyse, wie im Web: Beide stellen dieselbe Frage
                 // aus verschiedenen Richtungen.
                 .link("Ideen aus anderen Städten", "Was andere Räte beantragt oder beschlossen haben",
@@ -147,6 +155,32 @@ struct MoreHubView: View {
         )
     }
 
+    /// The budget stays on the web (Tim, 04.12.2026: "einfach verlinken") —
+    /// twenty pages of charts the app would only copy. Since 12/2026 it needs
+    /// no account, so the browser opens it without asking anyone to sign in.
+    private var budgetRow: MoreRow {
+        .action("Haushalt", "Einnahmen, Ausgaben und Schulden der Stadt", .euro) {
+            openURL(MoreHubView.haushaltURL)
+        }
+    }
+
+    /// Council members get budget and tools side by side, as on the web
+    /// (group „Ratsarbeit", 11/2026); everyone else finds the budget under
+    /// „Im Rat".
+    private var hasTools: Bool { model.user?.can("council_tools") ?? false }
+
+    private var toolsGroup: some View {
+        destinationGroup(
+            title: "Ratsarbeit",
+            subtitle: "Zahlen und Werkzeuge für die Arbeit im Rat",
+            rows: [
+                budgetRow,
+                .link("Mehrheitsrechner", "Mit wem es im Rat und in den Ausschüssen reicht",
+                      .wrench, .majorities),
+            ]
+        )
+    }
+
     private var personalGroup: some View {
         destinationGroup(
             title: "Für dich",
@@ -154,6 +188,9 @@ struct MoreHubView: View {
             rows: [
                 .link("Ausschuss-Abos", "Neue und geänderte Tagesordnungen", .subscriptions, .subscriptions),
                 .link("Merkliste", "Beschlüsse und Vorgänge wiederfinden", .saved, .saved),
+            ] + (model.feature("notizen") && model.user != nil ? [
+                .link("Meine Notizen", "Alles, was du dir notiert hast", .squarePen, .notes),
+            ] : []) + [
                 .link("Oldenburg-Quiz", "Dein Wissen über Stadt und Rat", .quiz, .quiz(area: nil)),
             ]
         )
