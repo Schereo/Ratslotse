@@ -37,6 +37,25 @@ async function keineUeberbreite(page: Page) {
   expect(befund.ueberbreite, befund.elemente.join("\n")).toBeLessThanOrEqual(1);
 }
 
+/** Liegt zwischen dem Element und dem Seitengrund eine DECKENDE Fläche?
+ * Der Dezember-Schnee (components/weihnachten.tsx) liegt hinter dem Inhalt,
+ * verdeckt wird er aber nur von einer deckenden Fläche. Die Gesprächs-Bühne
+ * war bis 12/2026 zu 4 % getönt und sonst durchsichtig, unterhalb von `desk`
+ * stand die Antwort ganz ohne Fläche da — die Flocken fielen durch den Text. */
+async function hasOpaqueSurface(locator: Locator) {
+  return locator.evaluate((element) => {
+    // „rgb(…)“ und „color(srgb …)“ ohne Alpha sind deckend.
+    const alpha = (color: string) => {
+      const m = color.match(/^rgba\(.*,\s*([\d.]+)\)$/) ?? color.match(/\/\s*([\d.]+)\)$/);
+      return m ? Number(m[1]) : 1;
+    };
+    for (let el = element.parentElement; el && el !== document.body; el = el.parentElement) {
+      if (alpha(getComputedStyle(el).backgroundColor) >= 1) return true;
+    }
+    return false;
+  });
+}
+
 for (const variante of [
   { name: "Desktop hell", width: 1280, dark: false, schrift: 1 },
   { name: "Handy dunkel", width: 390, dark: true, schrift: 1 },
@@ -104,6 +123,9 @@ for (const variante of [
       await page.keyboard.press("Enter");
       const quelle = page.locator('[id^="qa-"]').getByText(TITEL, { exact: true }).filter({ visible: true }).first();
       await expect(quelle).toBeVisible();
+      const antwort = page.getByText("Für das Projekt wurde eine Verpflichtungsermächtigung", { exact: false })
+        .filter({ visible: true }).first();
+      expect(await hasOpaqueSurface(antwort), "Die Antwort steht auf keiner deckenden Fläche").toBe(true);
       await page.addStyleTag({ content: `html { font-size: ${variante.schrift * 100}% !important; }` });
       await vollstaendig(quelle);
       // 14 px seit 11/2026 (Tim: die zitierten Quellen waren „extrem fett“ und
