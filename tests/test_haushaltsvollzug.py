@@ -655,3 +655,26 @@ def test_der_jahrgang_kommt_in_den_datenstand(tmp_path):
             finanzquellen.QUELLEN["budget_execution"].nachschub)
     finally:
         store.close()
+
+
+# --------------------------------------------------------------------------
+# Was kein PDF ist
+# --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("daten, art", [
+    # Anlage 54117, „Finanz- und Leistungsbericht zum 30.09.2007“: eine
+    # Excel-Datei (OLE2), so beginnt sie wirklich.
+    (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\x00" * 64, "Office-Datei"),
+    (b"<!DOCTYPE html><html><body>Sitzungsdienst</body></html>", "HTML-Seite"),
+    (b"", "leere Datei"),
+])
+def test_eine_datei_die_kein_pdf_ist_reisst_den_lauf_nicht_ab(daten, art):
+    """Am 06.12.2026 stürzte ``ingest_haushaltsvollzug`` an der vierten Anlage
+    ab: Mit dem Archiv 2006–2017 kamen zwei Excel-Dateien unter demselben
+    Label in den Bestand, ``pymupdf`` warf ``FileDataError``, und das Skript
+    fängt nur ``VollzugFehler`` und ``OSError`` — der neue Bericht wurde nie
+    erreicht. Die Prüfung liegt VOR dem Import, sie braucht ``pymupdf`` nicht."""
+    from council.budget_execution import lies_vollzugsbericht
+
+    with pytest.raises(VollzugFehler, match=art):
+        lies_vollzugsbericht(daten)
