@@ -27,6 +27,7 @@ Teilhaushalten und Summenzeile nicht führt, fällt still durch. Deshalb ist
 from __future__ import annotations
 
 import argparse
+import http.client
 import os
 import sys
 import time
@@ -117,7 +118,7 @@ def main() -> dict:
             except VollzugFehler as fehler:
                 risse.append(f"{r['document_id']} ({r['label'][:50]}): {fehler}")
                 continue
-            except OSError as fehler:
+            except (OSError, http.client.HTTPException) as fehler:
                 risse.append(f"{r['document_id']} ({r['label'][:50]}): "
                              f"Download fehlgeschlagen — {fehler}")
                 continue

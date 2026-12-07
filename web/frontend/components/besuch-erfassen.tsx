@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import type { ApiAntwort } from "@/lib/vertrag";
 
 type Rueckblick = ApiAntwort<"/today/updates">;
@@ -24,8 +24,14 @@ export function BesuchErfassen({ userId }: { userId: number }) {
     const key = ["today-updates", userId];
     let cancelled = false;
     let lastWindow: string | undefined;
+    let timer = 0;
+    const stop = () => {
+      cancelled = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", record);
+    };
     const record = async () => {
-      if (document.visibilityState !== "visible") return;
+      if (cancelled || document.visibilityState !== "visible") return;
       if (qc.isFetching({ queryKey: key, exact: true }) > 0) return;
       try {
         const visit = await api.post<ApiAntwort<"/today/visit", "post">>("/today/visit", {});
@@ -38,16 +44,21 @@ export function BesuchErfassen({ userId }: { userId: number }) {
             await qc.invalidateQueries({ queryKey: key });
           }
         }
-      } catch { /* Der Rückblick bietet seinen eigenen Wiederholen-Knopf. */ }
+      } catch (err) {
+        // Eine abgelaufene Sitzung darf nicht alle 5 Minuten weiter 401er
+        // schicken — Timer und Listener sauber beenden.
+        if (err instanceof ApiError && err.status === 401) {
+          stop();
+        }
+        /* Sonst bietet der Rückblick seinen eigenen Wiederholen-Knopf. */
+      }
     };
     const first = window.setTimeout(record, 0);
     document.addEventListener("visibilitychange", record);
-    const timer = window.setInterval(record, 5 * 60_000);
+    timer = window.setInterval(record, 5 * 60_000);
     return () => {
-      cancelled = true;
       clearTimeout(first);
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", record);
+      stop();
     };
   }, [userId, qc]);
   return null;
