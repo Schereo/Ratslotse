@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronRight, Users } from "lucide-react";
+import { ChevronLeft, ChevronRight, Rss, Users } from "lucide-react";
 import {
   KICKER, SitzungsGruppe, SuchFeld, TITEL, heuteBerlin, zahl, type ArchivSitzung,
 } from "@/components/archiv";
@@ -9,6 +9,7 @@ import { PageFrame } from "@/components/page-frame";
 import { JsonLd } from "@/components/server-page";
 import { Card } from "@/components/ui/card";
 import { shortCommittee } from "@/lib/committees";
+import { feedHref, feedTitle } from "@/lib/feed";
 import { isAnonymous, loadArchive, loadArchiveSessions, type ArchiveIndex } from "@/lib/page-data";
 import { archivHref, ratsmitgliederHref } from "@/lib/routes";
 import { archiveJsonLd } from "@/lib/structured-data";
@@ -46,18 +47,21 @@ function titelFuer(gremium: string | null, jahr: number | null): string {
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { gremium, jahr } = auswahl(await searchParams);
   const url = archivHref({ gremium, jahr });
+  // The feed of the committee shown, else the one of all committees — so a
+  // feed reader given this page finds it (`<link rel="alternate">`).
+  const types = { "application/atom+xml": [{ url: feedHref(gremium), title: feedTitle(gremium) }] };
   if (!gremium && !jahr) {
     return {
       title: "Ratsarchiv: Rat und Ausschüsse der Stadt Oldenburg | Ratslotse",
       description: "Alle Sitzungen des Oldenburger Stadtrats und seiner Ausschüsse seit 2006 — nach Gremium und Jahr, mit Tagesordnung, Beschlüssen und Protokoll.",
-      alternates: { canonical: url },
+      alternates: { canonical: url, types },
     };
   }
   const wer = gremium ? `${gremium} der Stadt Oldenburg` : "Rat und Ausschüsse der Stadt Oldenburg";
   return {
     title: `${wer}: Sitzungen${jahr ? ` ${jahr}` : ""} | Ratslotse`,
     description: `Alle Sitzungen${jahr ? ` ${jahr}` : ""} — ${wer}, mit Tagesordnung, Beschlüssen und Protokoll.`,
-    alternates: { canonical: url },
+    alternates: { canonical: url, types },
   };
 }
 
@@ -108,7 +112,12 @@ function Uebersicht({ index }: { index: ArchiveIndex | undefined }) {
     <div className="mx-auto max-w-4xl">
       <p className={KICKER}>Ratsarchiv</p>
       <h1 className={`mt-1.5 ${TITEL}`}>Rat und Ausschüsse der Stadt Oldenburg</h1>
-      {index && <p className="mt-2 text-meta text-muted-foreground">{zahl(sitzungen)} Sitzungen seit {erstes}</p>}
+      {index && (
+        <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground">
+          <span>{zahl(sitzungen)} Sitzungen seit {erstes}</span>
+          <FeedLink gremium={null} />
+        </p>
+      )}
       <SuchFeld className="mt-5" />
       {!index ? <Ausfall /> : (
         <>
@@ -207,10 +216,13 @@ function Liste({ gremium, jahr, index, sitzungen }: {
         )}
       </nav>
       <h1 className={`mt-1.5 ${TITEL}`}>{titelFuer(gremium, jahr)}</h1>
-      <p className="mt-2 text-meta text-muted-foreground">
-        {sitzungen ? `${zahl(sitzungen.length)} ${sitzungen.length === 1 ? "Sitzung" : "Sitzungen"}` : ""}
-        {gremiumInfo && !jahr ? ` · ${jahreText(gremiumInfo.first_date, gremiumInfo.last_date)}` : ""}
-        {jahr && !gremium ? " · Rat und alle Ausschüsse" : ""}
+      <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground">
+        <span>
+          {sitzungen ? `${zahl(sitzungen.length)} ${sitzungen.length === 1 ? "Sitzung" : "Sitzungen"}` : ""}
+          {gremiumInfo && !jahr ? ` · ${jahreText(gremiumInfo.first_date, gremiumInfo.last_date)}` : ""}
+          {jahr && !gremium ? " · Rat und alle Ausschüsse" : ""}
+        </span>
+        {gremium && <FeedLink gremium={gremium} />}
       </p>
 
       {jahr && (neuer || aelter) && (
@@ -253,4 +265,16 @@ function Liste({ gremium, jahr, index, sitzungen }: {
 function jahreText(von: string, bis: string): string {
   const laeuft = bis.slice(0, 4) >= String(Number(heuteBerlin().slice(0, 4)) - 1);
   return laeuft && von.slice(0, 4) !== bis.slice(0, 4) ? `seit ${von.slice(0, 4)}` : jahre(von, bis);
+}
+
+/** The feed of new decisions — all committees or this one (lib/feed.ts). A
+ *  plain link: a feed reader takes the address, a browser shows the XML. */
+function FeedLink({ gremium }: { gremium: string | null }) {
+  return (
+    <a href={feedHref(gremium)} type="application/atom+xml"
+      className="inline-flex min-h-6 items-center gap-1 underline decoration-muted-foreground/40 underline-offset-2 hover:text-foreground">
+      <Rss aria-hidden className="h-3.5 w-3.5" />
+      {gremium ? "Beschlüsse als Feed" : "Neue Beschlüsse als Feed"}
+    </a>
+  );
 }

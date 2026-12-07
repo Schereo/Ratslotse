@@ -213,6 +213,32 @@ class SitemapMixin(StoreBasis):
                 ORDER BY s.session_date DESC, s.ksinr DESC""", params).fetchall()
         return [{**dict(r), "has_protocol": bool(r["has_protocol"])} for r in rows]
 
+    def decision_feed(self, *, committee: str | None = None, limit: int = 50) -> list[dict]:
+        """The newest decisions for the feed (`/feed.xml`), by session date.
+
+        Not by the time a session last changed: re-reading old protocols
+        (the 2006–2017 backfill, 12/2026) touched hundreds of sessions at
+        once, and a feed ordered by change put decisions from 2006 on top.
+        ``changed_at`` is still returned — it is an entry's `updated`, the
+        moment its page last changed (protocol read or agenda changed),
+        else the session date."""
+        where, params = ["d.kind = 'decision'"], []
+        if committee is not None:
+            where.append("s.committee = ?")
+            params.append(committee)
+        rows = self._conn.execute(
+            f"""WITH ch AS ({_SESSION_CHANGES})
+                SELECT d.id AS id, d.title AS title, d.outcome AS outcome, d.summary AS summary,
+                       s.ksinr AS ksinr, s.committee AS committee, s.session_date AS session_date,
+                       COALESCE(ch.changed_at, s.session_date) AS changed_at
+                FROM council_decisions d
+                JOIN council_sessions s ON s.ksinr = d.ksinr
+                LEFT JOIN ch ON ch.ksinr = d.ksinr
+                WHERE {" AND ".join(where)} AND TRIM(COALESCE(s.session_date, '')) <> ''
+                ORDER BY s.session_date DESC, s.ksinr DESC, d.position, d.id
+                LIMIT ?""", [*params, limit]).fetchall()
+        return [dict(r) for r in rows]
+
     def topics_by_name(self, query: str, *, limit: int = 6) -> list[dict]:
         """Topic pages whose name contains every word of ``query`` — the same
         boundary as the sitemap (at least one decision, never a person)."""

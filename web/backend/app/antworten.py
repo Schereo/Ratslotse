@@ -5717,6 +5717,28 @@ class ArchiveIndex(TypedDict):
     years: list[ArchiveYear]
 
 
+class FeedDecision(TypedDict):
+    """One decision in the feed (`/feed.xml`)."""
+    id: int
+    title: str
+    outcome: str | None
+    #: "angenommen", "abgelehnt", … — ``None`` for an outcome without a label.
+    outcome_label: str | None
+    summary: str | None
+    ksinr: int
+    committee: str
+    session_date: str
+    #: When its page last changed (protocol read, agenda changed) as
+    #: ``YYYY-MM-DDTHH:MM:SS`` in UTC, else the session date.
+    changed_at: str
+
+
+class DecisionFeed(TypedDict):
+    """The newest decisions, all committees or one (council/store_sitemap.py)."""
+    committee: str | None
+    entries: list[FeedDecision]
+
+
 class ArchiveSession(TypedDict):
     ksinr: int
     committee: str

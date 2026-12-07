@@ -361,6 +361,14 @@ in die er ein Stichwort einsetzen konnte.
   (`GET /api/council/member-directory`). Beratende Ausschussmitglieder fehlen
   dort wie in der Sitemap. Das Archiv verlinkt es, `people.xml` nennt es
   zuerst.
+- `/feed.xml` ist ein Atom-Feed der 50 neuesten Beschlüsse (nach
+  Sitzungsdatum, je mit Ergebnis und Kurzfassung), `?gremium=…` der eines
+  Gremiums (`GET /api/council/feed`, `council/store_sitemap.py`; ein
+  unbekanntes Gremium ist 404). Nicht nach Änderungszeit sortiert: Das
+  Nachlesen alter Protokolle hätte sonst Beschlüsse von 2006 nach oben
+  gespült. `updated` eines Eintrags ist die letzte Änderung seiner Seite.
+  Die Archivseiten verlinken den Feed sichtbar und per
+  `<link rel="alternate">`, `llms.txt` nennt ihn.
 - `/suche?q=…` sucht über die Beschlüsse, neueste zuerst, 20 je Seite
   (`&seite=2`), dazu Themen, deren Name passt (`GET
   /api/council/public-search`). Eine Frage wird vorher zu ihren
