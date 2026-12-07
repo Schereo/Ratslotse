@@ -109,20 +109,25 @@ function Einstieg() {
 }
 
 function Treffer({ ergebnis, seite, angemeldet }: { ergebnis: PublicSearch; seite: number; angemeldet: boolean }) {
-  const { q, total, limit, decisions, topics } = ergebnis;
+  const { q, searched, total, limit, decisions, topics } = ergebnis;
   const von = (seite - 1) * limit + 1;
   const bis = von + decisions.length - 1;
   const seiten = Math.ceil(total / limit);
   if (total === 0 && topics.length === 0) {
     return (
       <div className="mt-6">
-        <EmptyState mascot="confused" title={`Keine Beschlüsse zu „${q}“.`}
+        <EmptyState mascot="confused" title={`Keine Beschlüsse zu „${searched}“.`}
           hint="Ein anderes oder kürzeres Stichwort hilft oft weiter." />
       </div>
     );
   }
   return (
     <div className="mt-6">
+      {/* The backend drops question words, the council and the city from a
+          question; say what was searched so nobody wonders about the hits. */}
+      {searched !== q && (
+        <p className="mb-4 text-meta text-muted-foreground">Gesucht nach „{searched}“</p>
+      )}
       {topics.length > 0 && (
         <section aria-labelledby="themen">
           <h2 id="themen" className="text-meta font-medium text-muted-foreground">Themen</h2>

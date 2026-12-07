@@ -12,7 +12,7 @@
  * (we do not know about cancellations), no `Legislation` for things that were
  * merely noted.
  */
-import { archivHref, decisionHref, personHref, punktHref, sitzungHref, themaHref } from "./routes";
+import { archivHref, decisionHref, personHref, punktHref, ratsmitgliederHref, sitzungHref, themaHref } from "./routes";
 import { SITE } from "./sitemap";
 
 type Json = Record<string, unknown>;
@@ -148,6 +148,32 @@ export function archiveJsonLd(name: string, url: string, trail: { name: string; 
       "@type": "BreadcrumbList",
       itemListElement: [{ name: "Ratsarchiv", url: archivHref() }, ...trail].map((t, i) => ({
         "@type": "ListItem", position: i + 1, name: t.name, item: SITE + t.url,
+      })),
+    },
+  };
+}
+
+/** The member directory: a `CollectionPage` whose main entity lists the
+ *  current council — name, page and list, nothing more. */
+export function memberDirectoryJsonLd(name: string, members: { slug: string; name: string; party: string | null }[]): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name,
+    url: SITE + ratsmitgliederHref,
+    inLanguage: "de",
+    isPartOf: WEBSITE,
+    about: { "@type": "GovernmentOrganization", name: "Rat der Stadt Oldenburg" },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: members.length,
+      itemListElement: members.map((m, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        item: {
+          "@type": "Person", name: m.name, url: SITE + personHref(m.slug),
+          ...(m.party ? { affiliation: { "@type": "Organization", name: m.party } } : {}),
+        },
       })),
     },
   };

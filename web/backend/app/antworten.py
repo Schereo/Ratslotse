@@ -5717,6 +5717,28 @@ class ArchiveIndex(TypedDict):
     years: list[ArchiveYear]
 
 
+class FeedDecision(TypedDict):
+    """One decision in the feed (`/feed.xml`)."""
+    id: int
+    title: str
+    outcome: str | None
+    #: "angenommen", "abgelehnt", … — ``None`` for an outcome without a label.
+    outcome_label: str | None
+    summary: str | None
+    ksinr: int
+    committee: str
+    session_date: str
+    #: When its page last changed (protocol read, agenda changed) as
+    #: ``YYYY-MM-DDTHH:MM:SS`` in UTC, else the session date.
+    changed_at: str
+
+
+class DecisionFeed(TypedDict):
+    """The newest decisions, all committees or one (council/store_sitemap.py)."""
+    committee: str | None
+    entries: list[FeedDecision]
+
+
 class ArchiveSession(TypedDict):
     ksinr: int
     committee: str
@@ -5759,6 +5781,9 @@ class PublicSearch(TypedDict):
     version of the search in the app: no filters, no personal data, no model
     call (page `/suche`)."""
     q: str
+    #: What was searched for: the keywords of `q` once question words, the
+    #: council and the city are dropped (`keywords_of_question`).
+    searched: str
     total: int
     offset: int
     limit: int
@@ -5768,6 +5793,46 @@ class PublicSearch(TypedDict):
 
 class CouncilMembers(TypedDict):
     members: Any
+
+
+class DirectoryPerson(TypedDict):
+    """A council member in the public directory (`/council/member-directory`)."""
+    slug: str
+    name: str
+    #: The current council: the list from the election; earlier members: the
+    #: group per the latest attendance list. ``None`` when nothing names one.
+    party: str | None
+    #: Constituency (Wahlbereich) — only for the elected current council.
+    area: str | None
+    #: Years with a seat per the attendance lists ("2006–2021"); ``None`` for
+    #: the elected council, which counts from the start of its term.
+    years: str | None
+    #: The list colour from the election (light and dark), for the elected
+    #: council only.
+    color: str | None
+    color_dark: str | None
+
+
+class DirectoryOfficial(TypedDict):
+    """Someone in the administration with an office named in the protocols."""
+    slug: str
+    name: str
+    role: str
+    #: Still named in the attendance lists of the last months.
+    active: bool
+    years: str | None
+
+
+class MemberDirectory(TypedDict):
+    """Who sits in the council, who sat in it since 2006 and the
+    administration with an office — people in a public function only (page
+    `/council/person` without a slug)."""
+    #: ``YYYY-MM-DD`` the elected council took office; ``None`` when the
+    #: current council is taken from the attendance lists of the last year.
+    term_start: str | None
+    current: list[DirectoryPerson]
+    former: list[DirectoryPerson]
+    administration: list[DirectoryOfficial]
 
 
 class ElectedMember(TypedDict):

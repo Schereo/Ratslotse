@@ -12,7 +12,9 @@
  * pages anyone can read without an account; of the person pages only those
  * of council mandates (`/council/sitemap/people`).
  */
-import { archivHref, decisionHref, personHref, punktHref, sitzungHref, sucheHref, themaHref } from "./routes";
+import {
+  archivHref, decisionHref, personHref, punktHref, ratsmitgliederHref, sitzungHref, sucheHref, themaHref,
+} from "./routes";
 import { bereichSeiten } from "./haushalt-bereich-urls";
 import { HAUSHALT_SEITEN } from "./haushalt-ssr";
 import type { ApiAntwort } from "./vertrag";
@@ -94,8 +96,14 @@ export function archiveEntries(a: ArchiveIndex): SitemapEntry[] {
   ];
 }
 
+/** The directory (`/council/person` without a slug), then one page per
+ *  council mandate. */
 export function peopleEntries(p: SitemapPeople): SitemapEntry[] {
-  return p.people.map((x) => ({ loc: SITE + personHref(x.slug), lastmod: x.lastmod }));
+  const newest = p.people.reduce((m, x) => (x.lastmod > m ? x.lastmod : m), "");
+  return [
+    { loc: SITE + ratsmitgliederHref, lastmod: newest || null },
+    ...p.people.map((x) => ({ loc: SITE + personHref(x.slug), lastmod: x.lastmod })),
+  ];
 }
 
 export function topicEntries(t: SitemapTopics): SitemapEntry[] {

@@ -4272,6 +4272,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Decision Feed
+         * @description The 50 newest decisions — public, for the Atom feed `/feed.xml`. With
+         *     ``committee`` only that committee's; an unknown committee is a 404, not
+         *     an empty feed a reader would keep polling.
+         */
+        get: operations["decision_feed_api_council_feed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/field-recaps": {
         parameters: {
             query?: never;
@@ -4431,6 +4453,32 @@ export interface paths {
          *     so the address does not give the key away to anyone who does not know it.
          */
         get: operations["indexnow_key_file_api_council_indexnow_key__file__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/member-directory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Member Directory
+         * @description Who sits in the council, who sat in it, and the administration with an
+         *     office — the public directory (page `/council/person` without a slug).
+         *
+         *     Only people in a public function: advisory committee members
+         *     (associations, advisory boards, experts) stay out, like in the sitemap.
+         *     The app's directory with attendance and filters (`/members`) stays behind
+         *     the sign-in.
+         */
+        get: operations["member_directory_api_council_member_directory_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -12798,6 +12846,16 @@ export interface components {
             slug: string;
         };
         /**
+         * DecisionFeed
+         * @description The newest decisions, all committees or one (council/store_sitemap.py).
+         */
+        DecisionFeed: {
+            /** Committee */
+            committee: string | null;
+            /** Entries */
+            entries: components["schemas"]["FeedDecision"][];
+        };
+        /**
          * DecisionFollow
          * @description Folgt DIESES Konto dem Vorgang schon? Fehlt ohne Anmeldung ganz.
          */
@@ -13118,6 +13176,42 @@ export interface components {
         DeliveryUpdate: {
             /** Delivery Channel */
             delivery_channel: string;
+        };
+        /**
+         * DirectoryOfficial
+         * @description Someone in the administration with an office named in the protocols.
+         */
+        DirectoryOfficial: {
+            /** Active */
+            active: boolean;
+            /** Name */
+            name: string;
+            /** Role */
+            role: string;
+            /** Slug */
+            slug: string;
+            /** Years */
+            years: string | null;
+        };
+        /**
+         * DirectoryPerson
+         * @description A council member in the public directory (`/council/member-directory`).
+         */
+        DirectoryPerson: {
+            /** Area */
+            area: string | null;
+            /** Color */
+            color: string | null;
+            /** Color Dark */
+            color_dark: string | null;
+            /** Name */
+            name: string;
+            /** Party */
+            party: string | null;
+            /** Slug */
+            slug: string;
+            /** Years */
+            years: string | null;
         };
         /** Discovery */
         Discovery: {
@@ -15172,6 +15266,30 @@ export interface components {
             stats: components["schemas"]["FederalStats"];
             /** Year */
             year: number;
+        };
+        /**
+         * FeedDecision
+         * @description One decision in the feed (`/feed.xml`).
+         */
+        FeedDecision: {
+            /** Changed At */
+            changed_at: string;
+            /** Committee */
+            committee: string;
+            /** Id */
+            id: number;
+            /** Ksinr */
+            ksinr: number;
+            /** Outcome */
+            outcome: string | null;
+            /** Outcome Label */
+            outcome_label: string | null;
+            /** Session Date */
+            session_date: string;
+            /** Summary */
+            summary: string | null;
+            /** Title */
+            title: string;
         };
         /**
          * FeedbackAck
@@ -17246,6 +17364,22 @@ export interface components {
             day: string;
             /** Urls */
             urls: string[];
+        };
+        /**
+         * MemberDirectory
+         * @description Who sits in the council, who sat in it since 2006 and the
+         *     administration with an office — people in a public function only (page
+         *     `/council/person` without a slug).
+         */
+        MemberDirectory: {
+            /** Administration */
+            administration: components["schemas"]["DirectoryOfficial"][];
+            /** Current */
+            current: components["schemas"]["DirectoryPerson"][];
+            /** Former */
+            former: components["schemas"]["DirectoryPerson"][];
+            /** Term Start */
+            term_start: string | null;
         };
         /**
          * MoneyByField
@@ -21343,6 +21477,8 @@ export interface components {
             offset: number;
             /** Q */
             q: string;
+            /** Searched */
+            searched: string;
             /** Topics */
             topics: components["schemas"]["PublicSearchTopic"][];
             /** Total */
@@ -29890,6 +30026,37 @@ export interface operations {
             };
         };
     };
+    decision_feed_api_council_feed_get: {
+        parameters: {
+            query?: {
+                committee?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionFeed"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     field_recaps_api_council_field_recaps_get: {
         parameters: {
             query?: never;
@@ -30075,6 +30242,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    member_directory_api_council_member_directory_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberDirectory"];
                 };
             };
         };
@@ -35488,4 +35675,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: f755d749e167fb90ffe3469e4fa9c8dfb7b04f8666fb67ceeaaf9fe545e6c112
+// vertrag-sha256: 987af84844afa5f9893f97f7105a6de22d07c989c2782b58ac6d8fa8c862778f

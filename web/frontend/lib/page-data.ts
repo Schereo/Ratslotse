@@ -28,6 +28,7 @@ export type PersonData = ApiAntwort<"/council/person/{slug}">;
 export type ElectedData = ApiAntwort<"/council/elected/{slug}">;
 export type ArchiveIndex = ApiAntwort<"/council/archive">;
 export type ArchiveSessions = ApiAntwort<"/council/archive/sessions">;
+export type MemberDirectory = ApiAntwort<"/council/member-directory">;
 export type PublicSearch = ApiAntwort<"/council/public-search">;
 
 /** Seconds an answer may come from the data cache. Sessions change while they
@@ -81,6 +82,11 @@ export function withoutAttendeeNames<T extends { attendance?: { name: string | n
 }
 
 export const loadArchive = cache(() => load<ArchiveIndex>("/council/archive", FRESH.archive));
+
+/** People in a public function: council and administration (page
+ *  `/council/person` without a slug). */
+export const loadMemberDirectory = cache(() =>
+  load<MemberDirectory>("/council/member-directory", FRESH.archive));
 
 export const loadArchiveSessions = cache((committee: string | null, year: number | null) => {
   const q = new URLSearchParams();

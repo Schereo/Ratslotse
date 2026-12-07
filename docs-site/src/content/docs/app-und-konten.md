@@ -204,6 +204,7 @@ den Beschluss lesen konnten.
 | `GET /api/council/decision/{decision_id}` | Beschluss |
 | `GET /api/council/entity/{slug}` | Thema |
 | `GET /api/council/person/{slug}` | Person |
+| `GET /api/council/member-directory` | Ratsmitglieder (Personen-Seite ohne `slug`) |
 | `GET /api/council/session/{ksinr}` | Sitzung (die Beschluss-Seite zieht Gremium + Datum daraus) |
 | `GET /api/council/preview/{kind}/{key}` | nur Titel + Kurzfassung für die Link-Vorschau |
 
@@ -353,9 +354,29 @@ in die er ein Stichwort einsetzen konnte.
   `council/store_sitemap.py`). Jede Sitzungsseite verlinkt ihr Gremium dort,
   die Fußzeile der Gast-Hülle und der Startseite verlinkt Archiv und Suche.
   Die Archivseiten stehen in `pages.xml` der Sitemap.
+- `/council/person` ohne `slug` ist das Verzeichnis der Ratsmitglieder: der
+  gewählte Rat nach Liste mit Wahlbereich (ab Beginn der Wahlperiode aus den
+  Wahldaten, vorher aus den Anwesenheitslisten des letzten Jahres), die
+  Stadtverwaltung mit Amt und alle früheren Ratsmitglieder seit 2006
+  (`GET /api/council/member-directory`). Beratende Ausschussmitglieder fehlen
+  dort wie in der Sitemap. Das Archiv verlinkt es, `people.xml` nennt es
+  zuerst.
+- `/feed.xml` ist ein Atom-Feed der 50 neuesten Beschlüsse (nach
+  Sitzungsdatum, je mit Ergebnis und Kurzfassung), `?gremium=…` der eines
+  Gremiums (`GET /api/council/feed`, `council/store_sitemap.py`; ein
+  unbekanntes Gremium ist 404). Nicht nach Änderungszeit sortiert: Das
+  Nachlesen alter Protokolle hätte sonst Beschlüsse von 2006 nach oben
+  gespült. `updated` eines Eintrags ist die letzte Änderung seiner Seite.
+  Die Archivseiten verlinken den Feed sichtbar und per
+  `<link rel="alternate">`, `llms.txt` nennt ihn.
 - `/suche?q=…` sucht über die Beschlüsse, neueste zuerst, 20 je Seite
   (`&seite=2`), dazu Themen, deren Name passt (`GET
-  /api/council/public-search`). Bewusst schlicht: keine Filter, kein Modell —
+  /api/council/public-search`). Eine Frage wird vorher zu ihren
+  Stichwörtern: Fragewörter, Hilfsverben, „Rat“, „Oldenburg“ und Wörter wie
+  „beschlossen“ fallen weg (`keywords_of_question` in
+  `council/decision_search.py`, `searched` in der Antwort) — am 07.12.2026
+  fand „Was hat der Rat zum Stadion beschlossen“ einen Beschluss, „Stadion“
+  189. Bewusst schlicht: keine Filter, kein Modell —
   die Suche der App bleibt hinter der Anmeldung. Gebremst je Netzadresse
   (60 in fünf Minuten); die Seite reicht dafür `X-Forwarded-For` an das
   Backend weiter, sonst teilten sich alle Gäste den Eimer des Next-Servers.

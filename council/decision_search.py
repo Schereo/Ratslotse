@@ -191,3 +191,43 @@ def count_rows(conn, where: str, params: list) -> int:
         params,
     ).fetchone()
     return row[0] if row else 0
+
+
+# ---- Questions instead of keywords (the public search, `/suche`) ----------
+# Agents and people type whole questions into the search: „Was hat der Rat zum
+# Stadion beschlossen" found ONE decision on 07.12.2026, „Stadion" 189 —
+# every word of the question had to stand in the text, „hat" and „beschlossen"
+# included. These words say nothing about WHICH decision is meant: question
+# words, auxiliary verbs, the council itself, the city (everything here is
+# Oldenburg) and the verbs of deciding. Only for the public search; the search
+# of the app takes what it is given.
+_FRAGE_WOERTER = frozenset(fold(w) for w in (
+    "was wer wen wem wessen wie wann wo woher wohin warum wieso weshalb welche welcher welches "
+    "welchen gibt gab es hat haben hatte hatten habe ist sind war waren wird werden wurde "
+    "wurden worden sein kann können konnte soll sollen sollte will wollen darf "
+    "mir mich ich wir uns sie ihr man etwas alles schon noch bisher zuletzt aktuell derzeit "
+    "eigentlich bitte denn dazu darüber davon dafür dagegen hier dort so "
+    "rat rats stadtrat stadtrats ratsmitglieder ausschuss ausschüsse stadt oldenburg "
+    "oldenburger oldenburgs beschlossen beschließen beschlossene beschluss beschlüsse "
+    "entschieden entscheiden entscheidung entscheidungen abgestimmt abstimmung "
+    "gesagt sagen gemacht machen geplant planen vor gegen gestimmt stimmen stimmte zugestimmt".split()))
+# The fillers of the relaxed search count too (`der`, `zum`, `über` …).
+_FRAGE_WOERTER = _FRAGE_WOERTER | _STOPWORDS
+
+
+def keywords_of_question(query: str) -> str:
+    """The words of a question that say what it is about: „Was hat der Rat zum
+    Stadion beschlossen?" → „Stadion". Quoted phrases and pieces with a digit
+    stay untouched (`"Bahnhof Süd"`, `26/0459`, `N-777`). If nothing is left —
+    the question consisted of question words only — the input stays as it is.
+    """
+    phrases = _PHRASE.findall(query)
+    kept: list[str] = [f'"{p}"' for p in phrases]
+    for chunk in _PHRASE.sub(" ", query).split():
+        if any(ch.isdigit() for ch in chunk):
+            kept.append(chunk)
+            continue
+        word = _EDGE.sub("", chunk)
+        if word and fold(word) not in _FRAGE_WOERTER:
+            kept.append(word)
+    return " ".join(kept) if kept else " ".join(query.split())

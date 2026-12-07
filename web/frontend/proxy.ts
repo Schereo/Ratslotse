@@ -29,6 +29,9 @@ export const config = {
   matcher: [
     "/", "/council/decision", "/council/sitzung", "/council/punkt", "/council/thema",
     "/council/archiv", "/suche", "/council/person",
+    // Only for the crawler count — the budget pages frame themselves without
+    // a twin (components/haushalt/server-seite.tsx).
+    "/haushalt", "/haushalt/:path*",
     "/robots.txt", "/sitemap.xml", "/sitemaps/:path*", "/llms.txt",
   ],
 };

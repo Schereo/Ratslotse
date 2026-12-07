@@ -11925,6 +11925,31 @@
         "title": "DecisionEntity",
         "type": "object"
       },
+      "DecisionFeed": {
+        "description": "The newest decisions, all committees or one (council/store_sitemap.py).",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/FeedDecision"
+            },
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "committee",
+          "entries"
+        ],
+        "title": "DecisionFeed",
+        "type": "object"
+      },
       "DecisionFollow": {
         "description": "Folgt DIESES Konto dem Vorgang schon? Fehlt ohne Anmeldung ganz.",
         "properties": {
@@ -12732,6 +12757,102 @@
           "delivery_channel"
         ],
         "title": "DeliveryUpdate",
+        "type": "object"
+      },
+      "DirectoryOfficial": {
+        "description": "Someone in the administration with an office named in the protocols.",
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "years": {
+            "title": "Years",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "role",
+          "active",
+          "years"
+        ],
+        "title": "DirectoryOfficial",
+        "type": "object"
+      },
+      "DirectoryPerson": {
+        "description": "A council member in the public directory (`/council/member-directory`).",
+        "properties": {
+          "area": {
+            "title": "Area",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "color": {
+            "title": "Color",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "color_dark": {
+            "title": "Color Dark",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "party": {
+            "title": "Party",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "years": {
+            "title": "Years",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "party",
+          "area",
+          "years",
+          "color",
+          "color_dark"
+        ],
+        "title": "DirectoryPerson",
         "type": "object"
       },
       "Discovery": {
@@ -18008,6 +18129,69 @@
         "title": "FederalYear",
         "type": "object"
       },
+      "FeedDecision": {
+        "description": "One decision in the feed (`/feed.xml`).",
+        "properties": {
+          "changed_at": {
+            "title": "Changed At",
+            "type": "string"
+          },
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outcome_label": {
+            "title": "Outcome Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "outcome",
+          "outcome_label",
+          "summary",
+          "ksinr",
+          "committee",
+          "session_date",
+          "changed_at"
+        ],
+        "title": "FeedDecision",
+        "type": "object"
+      },
       "FeedbackAck": {
         "description": "Die Bestätigung einer Rückmeldung — mehr braucht die Karte nicht.",
         "properties": {
@@ -23121,6 +23305,47 @@
           "urls"
         ],
         "title": "MediaUpload",
+        "type": "object"
+      },
+      "MemberDirectory": {
+        "description": "Who sits in the council, who sat in it since 2006 and the\nadministration with an office — people in a public function only (page\n`/council/person` without a slug).",
+        "properties": {
+          "administration": {
+            "items": {
+              "$ref": "#/components/schemas/DirectoryOfficial"
+            },
+            "title": "Administration",
+            "type": "array"
+          },
+          "current": {
+            "items": {
+              "$ref": "#/components/schemas/DirectoryPerson"
+            },
+            "title": "Current",
+            "type": "array"
+          },
+          "former": {
+            "items": {
+              "$ref": "#/components/schemas/DirectoryPerson"
+            },
+            "title": "Former",
+            "type": "array"
+          },
+          "term_start": {
+            "title": "Term Start",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "term_start",
+          "current",
+          "former",
+          "administration"
+        ],
+        "title": "MemberDirectory",
         "type": "object"
       },
       "MoneyByField": {
@@ -33529,6 +33754,10 @@
             "title": "Q",
             "type": "string"
           },
+          "searched": {
+            "title": "Searched",
+            "type": "string"
+          },
           "topics": {
             "items": {
               "$ref": "#/components/schemas/PublicSearchTopic"
@@ -33543,6 +33772,7 @@
         },
         "required": [
           "q",
+          "searched",
           "total",
           "offset",
           "limit",
@@ -49351,6 +49581,51 @@
         ]
       }
     },
+    "/api/council/feed": {
+      "get": {
+        "description": "The 50 newest decisions — public, for the Atom feed `/feed.xml`. With\n``committee`` only that committee's; an unknown committee is a 404, not\nan empty feed a reader would keep polling.",
+        "operationId": "decision_feed_api_council_feed_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "committee",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Committee",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionFeed"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decision Feed",
+        "tags": [
+          "council"
+        ]
+      }
+    },
     "/api/council/field-recaps": {
       "get": {
         "description": "Auto-generated plain-language recaps per policy field (\"Was bewegte den Rat im Bereich X?\").",
@@ -49577,6 +49852,28 @@
           }
         },
         "summary": "Indexnow Key File",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/member-directory": {
+      "get": {
+        "description": "Who sits in the council, who sat in it, and the administration with an\noffice — the public directory (page `/council/person` without a slug).\n\nOnly people in a public function: advisory committee members\n(associations, advisory boards, experts) stay out, like in the sitemap.\nThe app's directory with attendance and filters (`/members`) stays behind\nthe sign-in.",
+        "operationId": "member_directory_api_council_member_directory_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberDirectory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Member Directory",
         "tags": [
           "council"
         ]
