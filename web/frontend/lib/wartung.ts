@@ -179,11 +179,14 @@ export const WARTUNGSSEITE = `<!doctype html>
 <script type="module" src="/lotti/lotti-figur.js"></script>
 <script>
   (function () {
+    // Eigenständige Seite: Den API-Wrapper (lib/api.ts) gibt es hier nicht,
+    // und mehr als „antwortet die API?" braucht sie nicht.
+    var gesund = "/api/health";
     var stand = document.getElementById("stand");
     var runde = 0;
     function weiter() { runde++; setTimeout(pruefen, Math.min(5000 + runde * 1000, 15000)); }
     function pruefen() {
-      fetch("/api/health", { cache: "no-store" }).then(function (r) {
+      fetch(gesund, { cache: "no-store" }).then(function (r) {
         if (!r.ok) return weiter();
         stand.textContent = "Wieder da – die Seite lädt neu …";
         location.reload();
