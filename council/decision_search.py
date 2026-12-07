@@ -25,6 +25,8 @@ import re
 import sqlite3
 from collections.abc import Callable
 
+from kern.dbfehler import tabelle_fehlt
+
 # Wörter, unter denen ein Gegenstand in den Unterlagen anders heißt als im
 # Sprachgebrauch. Jede Gruppe gilt in beide Richtungen; Schreibung wie nach
 # fold() (klein, ss statt ß).
@@ -312,14 +314,16 @@ def suggest_typo_correction(conn, query: str) -> str | None:
     key = id(conn)
     try:
         n_ent = conn.execute("SELECT COUNT(*) FROM council_entities").fetchone()[0]
-    except sqlite3.OperationalError:
+    except sqlite3.OperationalError as fehler:
+        if not tabelle_fehlt(fehler):
+            raise
         return None
     cached = _VOCAB_CACHE.get(key)
     if cached is None or cached[0] != n_ent:
         vocab_map: dict[str, str] = {}
         for sql in (
             "SELECT name FROM council_entities WHERE name IS NOT NULL",
-            "SELECT name FROM places WHERE name IS NOT NULL",
+            "SELECT name FROM council_locations WHERE name IS NOT NULL",
         ):
             try:
                 for (name,) in conn.execute(sql).fetchall():
@@ -327,8 +331,9 @@ def suggest_typo_correction(conn, query: str) -> str | None:
                         ft = fold(tok)
                         if len(ft) >= 6 and ft.isalpha():
                             vocab_map.setdefault(ft, tok)
-            except sqlite3.OperationalError:
-                pass
+            except sqlite3.OperationalError as fehler:
+                if not tabelle_fehlt(fehler):
+                    raise
         if len(_VOCAB_CACHE) > 8:
             _VOCAB_CACHE.clear()
         _VOCAB_CACHE[key] = (n_ent, vocab_map)
@@ -347,7 +352,9 @@ def _fts_ids(conn, match: str, limit: int = 200) -> list[int]:
             (match, limit),
         ).fetchall()
         return [int(r[0]) for r in rows]
-    except sqlite3.OperationalError:
+    except sqlite3.OperationalError as fehler:
+        if not tabelle_fehlt(fehler) and "fts5" not in str(fehler).lower():
+            raise
         return []
 
 
