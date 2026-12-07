@@ -16,6 +16,14 @@ MARKER_NAME = ".release-maintenance"
 BYPASS_ENV = "RATSLOTSE_RELEASE_MAINTENANCE"
 
 
+class WartungAktiv(RuntimeError):
+    """Die Release-Wartung sperrt die Datenbank. Kein Fehler, sondern ein
+    Zustand von ein, zwei Minuten: Die API antwortet darauf mit 503 und
+    ``wartung: true`` (web/backend/app/main.py), das Frontend zeigt die
+    Wartungsseite (web/frontend/lib/wartung.ts). Bleibt ein RuntimeError, damit
+    bestehende Aufrufer, die ihn fangen, unverändert weiterlaufen."""
+
+
 def marker_for_database(path: str | Path) -> Path | None:
     """Return the sibling maintenance marker, except for in-memory stores."""
     if str(path) == ":memory:":
@@ -31,6 +39,6 @@ def require_database_available(path: str | Path) -> None:
         and marker.exists()
         and os.environ.get(BYPASS_ENV) != "1"
     ):
-        raise RuntimeError(
+        raise WartungAktiv(
             f"Release-Wartung aktiv ({marker}); Datenbankzugriff bleibt gesperrt"
         )
