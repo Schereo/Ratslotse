@@ -111,7 +111,14 @@ export function TermineAbschnitt({ onBestand }: {
   const { data: dokumente } = useFetch<DokumenteAntwort>(DOCUMENTS_URL, { shared: true });
   const [gewaehlt, setGewaehlt] = useState<number | null>(null);
   // Einmal gemerkt statt je Render neu: `heute` ist Anker des Strahls.
-  const heute = useMemo(() => new Date(), []);
+  // Der Tag in Berlin, mittags UTC — nicht `new Date()`: Seit 12/2026 rendert
+  // die Seite für Gäste auf dem Server, und Millisekunden später im Browser
+  // stand der Heute-Strich ein paar Tausendstel Pixel daneben (Hydration-
+  // Fehler). So ist es auf Server (UTC) und Browser derselbe Wert.
+  const heute = useMemo(() => {
+    const tag = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
+    return new Date(`${tag}T12:00:00Z`);
+  }, []);
 
   useEffect(() => {
     if (!onBestand || loading) return;

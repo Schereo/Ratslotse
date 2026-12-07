@@ -138,6 +138,18 @@ The export is gone; these rules stay:
   page of that kind needs all three; `lib/full-page.test.ts` holds the list.
   Check with `curl` against `next start`, not `next dev` — dev streams
   differently.
+- **The budget pages render on the server too, differently** (12/2026).
+  Their data sits in dozens of components, not in one view, so the server
+  loads the first wave of addresses of each page (`lib/haushalt-ssr.ts`,
+  measured by recording a guest's first load) and puts them into the query
+  cache as `[SSR_SEED, path]`; `useFetch` and `usePreload` take them from
+  there (`components/haushalt/server-seite.tsx`). No twin is needed — no
+  `loading.tsx` sits above them — but no Suspense either, and nothing that
+  differs between server and browser during render: `new Date()` with
+  milliseconds put the "today" line of the budget timeline a few thousandths
+  of a pixel off and broke hydration. If a page changes an address, the list
+  goes stale silently: that component then fetches in the browser again and
+  is missing for crawlers only — re-record after larger changes.
 
 ## Shared notes also run in the app
 

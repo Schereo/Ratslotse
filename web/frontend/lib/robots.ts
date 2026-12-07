@@ -55,7 +55,9 @@ export const OPEN_COUNCIL_PAGES = [
 export const CLOSED_PATHS = [
   "/api/",
   // The app behind the login (app/(app)/…) — a crawler sees the way to /login.
-  "/abos", "/account", "/admin", "/bookmarks", "/council", "/dashboard", "/fragen", "/haushalt",
+  // `/haushalt` is open since 12/2026: public since 04.12., and its pages
+  // render on the server for guests (components/haushalt/server-seite.tsx).
+  "/abos", "/account", "/admin", "/bookmarks", "/council", "/dashboard", "/fragen",
   "/karte", "/notizen", "/quiz", "/topics", "/viertel", "/werkzeuge",
   // Under /council, closed although longer than an open path above.
   "/council/sitzung/mitlesen",
