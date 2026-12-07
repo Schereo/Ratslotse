@@ -15,6 +15,7 @@ import {
 import { TopicSheet, type Described } from "@/components/topic-sheet";
 import { ThemenKarte } from "@/components/themen-karte";
 import { FollowedVorgaenge } from "@/components/followed-vorgaenge";
+import { MeldungenNachfrage } from "@/components/meldungen-nachfrage";
 
 const HEADER_DESC = "Ratslotse prüft neue Sitzungen auf diese Themen und meldet dir Treffer.";
 
@@ -213,6 +214,10 @@ export function TopicsView() {
           </Button>
         }
       />
+
+      {/* Der Kopf verspricht „… und meldet dir Treffer" — steht der Zustellweg
+          auf „aus", stimmt das nicht. Die Zeile erscheint nur dann. */}
+      <MeldungenNachfrage className="mt-4" />
 
       {formOffen && (
         <div className="mt-4 rounded-2xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">

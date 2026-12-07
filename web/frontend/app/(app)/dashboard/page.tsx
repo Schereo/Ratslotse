@@ -24,6 +24,7 @@ import { NaechsteSitzungKarte } from "@/components/naechste-sitzung-karte";
 import { HinweisSlot } from "@/components/note-slot";
 import { WahlabendHinweis } from "@/components/wahlabend-hinweis";
 import { ReleaseNewsCard } from "@/components/release-news-card";
+import { MeldungenNachfrage } from "@/components/meldungen-nachfrage";
 import { formatEuro } from "@/components/decision-ui";
 import { fragenHref, decisionHref, punktHref } from "@/lib/routes";
 import { deZahl } from "@/components/grafik/format";
@@ -130,6 +131,10 @@ export default function DashboardPage() {
           // Am Wahlabend das Dringendste — nur um den Wahltag (`election.prominent`).
           { key: "wahlabend", label: "Wahlabend", node: <WahlabendHinweis /> },
           { key: "live", label: "Sitzung läuft", node: <LiveBanner /> },
+          // Themen oder Abos, aber keine Meldungen: die eine Frage, an der
+          // hängt, ob jemand je wieder von uns hört. Vor allem, was wochenlang
+          // steht (Pause, Erste Schritte) — sie geht mit einer Antwort weg.
+          { key: "meldungen", label: "Benachrichtigungen", node: <MeldungenNachfrage /> },
           // „Neu bei Ratslotse": nach dem, was gerade passiert (Sitzung,
           // Wahlabend), aber vor Pause und Erste Schritte. Die beiden stehen
           // wochenlang da; die Karte kommt viermal im Jahr und geht, sobald sie
