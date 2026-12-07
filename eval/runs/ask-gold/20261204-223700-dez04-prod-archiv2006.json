@@ -1,0 +1,52 @@
+{
+ "schema": 1,
+ "benchmark": "ask-gold",
+ "label": "dez04-prod-archiv2006",
+ "started_at": "2026-12-04T22:37:00",
+ "environment": "prod",
+ "code": null,
+ "models": {
+  "qa_analysis": "openai/gpt-5.6-luna",
+  "qa_query_expansion": "openai/gpt-5.6-luna",
+  "qa_answer": "openai/gpt-6-luna"
+ },
+ "judge": "anthropic/claude-opus-5.5",
+ "variant": null,
+ "flags": [
+  "suche-ausbau",
+  "kontext-diaet",
+  "akten-suche",
+  "akten-zeitleiste"
+ ],
+ "dataset": {
+  "path": "eval/cases_deep_gold.json",
+  "sha256": "7bc6a01b72ee",
+  "cases": 27
+ },
+ "data": null,
+ "metrics": {
+  "coverage": 0.6089,
+  "passed": 14,
+  "context_recall": 0.73,
+  "evidence_in_prompt": 146,
+  "evidence_total": 200,
+  "omitted": 53,
+  "cut_off": 7,
+  "not_found": 28,
+  "violations": 2,
+  "important": 0.7411,
+  "core": 0.9136,
+  "median_s": 13.9,
+  "cases": 27
+ },
+ "cost_usd": null,
+ "duration_s": null,
+ "latency_ms": null,
+ "purpose": "Nach dem Nachholen des Archivs 2006–2017 auf Prod (22.545 Beschlüsse, 108.091 Wortbeiträge): hält die Antwort?",
+ "conclusion": "Abdeckung unverändert 61 %, aber bestanden 16 → 14, Recall 158 → 146 von 200, hinter dem Prompt-Schnitt 1 → 7 Fakten: Die alten Reden verdrängen Material.",
+ "comparable": true,
+ "note": "am 06.12.2026 aus der Rohdatei nachgetragen; Uhrzeit = Ende des Laufs (UTC), Schalter laut Prod-.env vom 06.12.",
+ "raw": "server:prod:data/eval_gold/ask-dez04-prod-archiv2006.json",
+ "raw_extra": null,
+ "source": "scripts/eval_ask_gold.py"
+}

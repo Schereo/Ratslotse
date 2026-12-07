@@ -1,0 +1,52 @@
+{
+ "schema": 1,
+ "benchmark": "ask-gold",
+ "label": "ort-vergleich-prod",
+ "started_at": "2026-11-23T11:25:00",
+ "environment": "prod",
+ "code": null,
+ "models": {
+  "qa_analysis": "openai/gpt-5.6-luna",
+  "qa_query_expansion": "openai/gpt-5.6-luna",
+  "qa_answer": "openai/gpt-6-luna"
+ },
+ "judge": "anthropic/claude-opus-5.5",
+ "variant": null,
+ "flags": [
+  "suche-ausbau",
+  "kontext-diaet",
+  "akten-suche",
+  "akten-zeitleiste"
+ ],
+ "dataset": {
+  "path": "eval/cases_deep_gold.json",
+  "sha256": "7bc6a01b72ee",
+  "cases": 27
+ },
+ "data": null,
+ "metrics": {
+  "coverage": 0.6067,
+  "passed": 16,
+  "context_recall": 0.79,
+  "evidence_in_prompt": 158,
+  "evidence_total": 200,
+  "omitted": 59,
+  "cut_off": 1,
+  "not_found": 19,
+  "violations": 0,
+  "important": 0.7277,
+  "core": 0.858,
+  "median_s": 21.0,
+  "cases": 27
+ },
+ "cost_usd": null,
+ "duration_s": null,
+ "latency_ms": null,
+ "purpose": null,
+ "conclusion": "Stand Prod v3.1.0: 61 % wie am 09.11. (62 %), Recall 158/200 — der höchste der Reihe.",
+ "comparable": true,
+ "note": "am 06.12.2026 aus der Rohdatei nachgetragen; Uhrzeit = Ende des Laufs (UTC), Schalter laut Prod-.env vom 06.12.",
+ "raw": "server:prod:data/eval_gold/ask-ort-vergleich-prod.json",
+ "raw_extra": null,
+ "source": "scripts/eval_ask_gold.py"
+}

@@ -215,9 +215,16 @@ OEFFENTLICH = {
     ("get", "/api/council/sitemap"),
     ("get", "/api/council/sitemap/topics"),
     ("get", "/api/council/sitemap/{year}"),
+    ("get", "/api/council/sitemap/people"),
     # The IndexNow key file: search engines fetch it without an account, and
     # it only answers under the name that is the key itself.
     ("get", "/api/council/indexnow-key/{file}"),
+    # The council archive and the public search (page /council/archiv and
+    # /suche): ways into the public council pages for guests, search engines
+    # and agents. Nothing personal; the search is rate-limited per address.
+    ("get", "/api/council/archive"),
+    ("get", "/api/council/archive/sessions"),
+    ("get", "/api/council/public-search"),
 
     # Der Kalender-Feed: Apple Kalender, Google und Outlook rufen ihn ohne
     # Konto ab, ein Kalender-Abo kennt keine Anmeldung. Autorisiert ist er

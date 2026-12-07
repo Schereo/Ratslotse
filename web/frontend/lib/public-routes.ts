@@ -23,6 +23,12 @@ export const OEFFENTLICHE_PFADE = [
   "/council/sitzung/mitlesen",
   "/council/thema",
   "/council/person",
+  // Die Wege dorthin (12/2026): das Ratsarchiv (Gremien → Sitzungen) und die
+  // Stichwortsuche ohne Konto. Die Suche der App mit ihren Filtern bleibt
+  // hinter der Anmeldung (`/api/council/decisions`); öffentlich ist nur
+  // `/api/council/public-search`.
+  "/council/archiv",
+  "/suche",
   // Die Wahlen (seit 10/2026 in der App-Hülle, vorher eigene Vollbild-Seiten):
   // öffentliche Zahlen, ohne Konto lesbar wie vorher. Die Endpunkte dahinter
   // sind offen (`/api/wahlen`, `/api/wahlabend…`).

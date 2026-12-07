@@ -12,7 +12,7 @@
  * (we do not know about cancellations), no `Legislation` for things that were
  * merely noted.
  */
-import { decisionHref, punktHref, sitzungHref, themaHref } from "./routes";
+import { archivHref, decisionHref, personHref, punktHref, sitzungHref, themaHref } from "./routes";
 import { SITE } from "./sitemap";
 
 type Json = Record<string, unknown>;
@@ -114,6 +114,57 @@ export function topicJsonLd(e: { entity: { slug: string; name: string } }): Json
     url: SITE + themaHref(e.entity.slug),
     inLanguage: "de",
     isPartOf: WEBSITE,
+  };
+}
+
+/** The site with its search: `potentialAction` is how schema.org says "fill
+ *  in a word here" — the address template an agent needs to search without
+ *  reading a form. On the start page and the search page. */
+export function websiteJsonLd(): Json {
+  return {
+    "@context": "https://schema.org",
+    ...WEBSITE,
+    inLanguage: "de",
+    description: "Beschlüsse, Sitzungen, Tagesordnungen und Protokolle des Rats der Stadt Oldenburg und seiner Ausschüsse, seit 2006.",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: `${SITE}/suche?q={search_term_string}` },
+      "query-input": "required name=search_term_string",
+    },
+  };
+}
+
+/** A page of the council archive: a `CollectionPage` with its place in the
+ *  archive as a breadcrumb trail. */
+export function archiveJsonLd(name: string, url: string, trail: { name: string; url: string }[]): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name,
+    url: SITE + url,
+    inLanguage: "de",
+    isPartOf: WEBSITE,
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: [{ name: "Ratsarchiv", url: archivHref() }, ...trail].map((t, i) => ({
+        "@type": "ListItem", position: i + 1, name: t.name, item: SITE + t.url,
+      })),
+    },
+  };
+}
+
+/** A person in a public function: a council member (`memberOf` the council,
+ *  `affiliation` the party or group) or an office in the administration
+ *  (`jobTitle`). Nothing beyond what the page shows. */
+export function personJsonLd(p: { slug: string; name: string; party?: string | null; role?: string | null }): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: p.name,
+    url: SITE + personHref(p.slug),
+    ...(p.role ? { jobTitle: p.role, worksFor: { "@type": "GovernmentOrganization", name: "Stadt Oldenburg" } }
+      : { memberOf: { "@type": "GovernmentOrganization", name: "Rat der Stadt Oldenburg" } }),
+    ...(p.party ? { affiliation: { "@type": "Organization", name: p.party } } : {}),
   };
 }
 

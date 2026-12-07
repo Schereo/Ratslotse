@@ -254,8 +254,8 @@ wie Google sie liest (die längste passende Regel gewinnt).
 
 | Pfad | Für Crawler |
 |---|---|
-| `/council/decision`, `/council/sitzung`, `/council/punkt`, `/council/thema` | offen |
-| `/council/person` | gesperrt — Seiten über namentlich genannte Personen |
+| `/council/decision`, `/council/sitzung`, `/council/punkt`, `/council/thema`, `/council/archiv`, `/suche` | offen (Suchergebnisse mit `noindex, follow`) |
+| `/council/person` | offen seit 12/2026 — Ratsmandate und Ämter der Verwaltung; Seiten beratender Ausschussmitglieder tragen `noindex`, die Sitemap (`people.xml`) nennt nur Ratsmandate. Kontaktdaten aus dem Ratsinfo stehen dort ohnehin nicht |
 | `/council/sitzung/mitlesen`, alles Übrige unter `/council` | gesperrt — Live-Ansicht bzw. nur mit Konto |
 | Varianten mit `?suche=` (Beschluss) und `&top=` (Sitzung) | gesperrt — dieselbe Seite mit Rücksprung bzw. Sprungziel |
 | App-Bereiche hinter der Anmeldung, Konto-Seiten, `/tipp`, `/api/` | gesperrt |
@@ -340,6 +340,30 @@ Adressmuster es gibt (`web/frontend/app/llms.txt/route.ts`). Zeilen zu Seiten
 hinter einem Schalter erscheinen nur, solange er an ist. Der MCP-Server steht
 dort bewusst nicht: Er ist kein öffentliches Angebot, der Zugang wird je
 Konto vergeben.
+
+**Die Wege hinein: Ratsarchiv und Suche ohne Konto** (seit 12/2026). Vorher
+erreichte man eine Sitzungsseite nur über einen ihrer Beschlüsse oder die
+Sitemap, und die Suche verlangte ein Konto — ein Agent hatte keine Adresse,
+in die er ein Stichwort einsetzen konnte.
+
+- `/council/archiv` listet alle Gremien und Jahre, `?gremium=…` die
+  Sitzungen eines Gremiums nach Jahren, `?jahr=…` die eines Jahres nach
+  Monaten (`GET /api/council/archive` und `…/archive/sessions`, aus
+  `council/store_sitemap.py`). Jede Sitzungsseite verlinkt ihr Gremium dort,
+  die Fußzeile der Gast-Hülle und der Startseite verlinkt Archiv und Suche.
+  Die Archivseiten stehen in `pages.xml` der Sitemap.
+- `/suche?q=…` sucht über die Beschlüsse, neueste zuerst, 20 je Seite
+  (`&seite=2`), dazu Themen, deren Name passt (`GET
+  /api/council/public-search`). Bewusst schlicht: keine Filter, kein Modell —
+  die Suche der App bleibt hinter der Anmeldung. Gebremst je Netzadresse
+  (60 in fünf Minuten); die Seite reicht dafür `X-Forwarded-For` an das
+  Backend weiter, sonst teilten sich alle Gäste den Eimer des Next-Servers.
+  Ergebnisseiten tragen `noindex, follow`. Die Adressvorlage steht in
+  `llms.txt` und als `SearchAction` im JSON-LD der Startseite.
+
+Beide Seiten rendern auf dem Server wie die vier Ratsseiten
+(`SELF_FRAMED_PATHS`, Zwilling unter `/full-page/…`, Eintrag im Matcher von
+`proxy.ts`).
 
 **Der Seitentitel ist nicht der Kartentitel.** Die Link-Vorschau
 (`og:title`) bleibt kurz, weil Messenger sie abschneiden. Der `<title>` nennt

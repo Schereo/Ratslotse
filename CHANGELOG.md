@@ -7,6 +7,44 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.3.0] – 2026-12-07
+
+### Hinzugefügt
+- **Ratsarchiv und Stichwortsuche ohne Konto.** Unter
+  `ratslotse.de/council/archiv` stehen alle Gremien und Jahre seit 2006 mit
+  ihren Sitzungen, unter `ratslotse.de/suche` lassen sich die Beschlüsse nach
+  Stichwort durchsuchen, neueste zuerst, dazu passende Themen. Jede
+  Sitzungsseite führt zu allen Sitzungen ihres Gremiums, und die Fußzeile jeder
+  öffentlichen Seite zu Archiv und Suche — so finden auch Suchmaschinen und die
+  Agenten hinter KI-Suchen jede Ratsseite. Die Suche mit Filtern und „Frag den
+  Rat“ bleiben Teil des Kontos. (#2103)
+
+### Geändert
+- **Seiten von Ratsmitgliedern sind für Suchmaschinen und KI-Suchen
+  auffindbar.** Fraktion, Gremien, Sitzungen und Wortbeiträge einer Person mit
+  Ratsmandat oder einem Amt in der Verwaltung kommen jetzt fertig vom Server und
+  stehen in der Sitemap. Seiten beratender Ausschussmitglieder — Verbände,
+  Beiräte, Fachleute — bleiben lesbar, werden aber nicht in Suchmaschinen
+  aufgenommen. Der Seitentitel nennt die Rolle, und die Beschreibung zählt die
+  Sitzungen wieder richtig (bisher stand dort immer „0 Sitzungen“). (#2104)
+
+### Behoben
+- **Auch kleine Punkte ohne Beschluss haben jetzt eine Kurzfassung.** Bei
+  Punkten, die als behandelt gelten, vertagt oder zurückgezogen wurden, blieb
+  die Kurzfassung manchmal leer. Dort steht jetzt mindestens der Titel mit dem
+  Ergebnis, etwa „…: gilt als behandelt, kein inhaltlicher Beschluss.“ (#2101)
+- **Akten bündeln keine Sammelpunkte der Tagesordnung mehr.** An der Akte
+  „Freies WLAN in Oldenburg“ hingen 586 Punkte „Anträge der Fraktionen, Gruppen
+  und Ausschussmitglieder“ aus elf Jahren. Solche Köpfe der Tagesordnung bilden
+  jetzt keine Akte mehr, ebenso wenig nichtöffentliche Punkte ohne Titel.
+  Außerdem steht je Tagesordnungspunkt nur noch ein Beschluss da: Bisher kam ein
+  Punkt manchmal doppelt aus dem Protokoll, einmal ohne und einmal mit
+  Abstimmung. (#2100)
+- **Der Schnee fällt nicht mehr durch die Antwort von „Frag den Rat“.** Die
+  Gesprächsfläche war fast durchsichtig, die Flocken schienen deshalb mitten im
+  Text durch. Sie ist jetzt deckend — der Schnee bleibt dahinter, am
+  Schreibtisch wie auf dem Telefon. (#2094)
+
 ## [3.2.0] – 2026-12-06
 
 ### Hinzugefügt
@@ -10919,7 +10957,8 @@ Open-Source-Go-Live von Ratslotse.
 *Dieser Changelog beginnt mit dem Open-Source-Release von Ratslotse. Die
 Entwicklungshistorie davor ist nicht Teil dieses Repositories.*
 
-[Unreleased]: https://github.com/Schereo/Ratslotse/compare/v3.2.0...main
+[Unreleased]: https://github.com/Schereo/Ratslotse/compare/v3.3.0...main
+[3.3.0]: https://github.com/Schereo/Ratslotse/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/Schereo/Ratslotse/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/Schereo/Ratslotse/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/Schereo/Ratslotse/compare/v2.11.0...v3.0.0

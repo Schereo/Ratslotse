@@ -224,8 +224,9 @@ def _unterlagen(m: dict) -> dict:
 PASSAGE_MARKE = "… WEITER HINTEN IN DER VORLAGE: "
 
 
-def _bericht_ohne_nachfassen(job, m: dict, vorher: dict, db: Path) -> str:
-    """Der Bericht aus dem Material VOR dem Nachfassen — für den gepaarten Vergleich."""
+def _material_vorher(m: dict, vorher: dict, db: Path) -> dict:
+    """The material as it stood BEFORE the follow-up loop: without what the
+    loop added, without the passages it read, without its notes."""
     from council import qa
     from council.store import CouncilStore
     kandidaten = []
@@ -241,12 +242,17 @@ def _bericht_ohne_nachfassen(job, m: dict, vorher: dict, db: Path) -> str:
         stand = qa.aktenstand(store, kandidaten)
     finally:
         store.close()
-    return "".join(qa.deep_bericht_stream(
-        job.suchfrage, kandidaten,
-        presse=[p for p in m.get("press_releases", []) if p["id"] in set(vorher["press"])],
-        debatten=[d for d in m.get("debates", []) if d["id"] in set(vorher["speeches"])],
-        geld=m.get("money"), planungen=m.get("planning_procedures"),
-        anlagen=m.get("attachments"), stand=stand, model=job.model))
+    return {**m, "candidates": kandidaten, "records_state": stand, "notes": None,
+            "press_releases": [p for p in m.get("press_releases", []) if p["id"] in set(vorher["press"])],
+            "debates": [d for d in m.get("debates", []) if d["id"] in set(vorher["speeches"])]}
+
+
+def _bericht_ohne_nachfassen(job, m: dict, vorher: dict, db: Path) -> str:
+    """Der Bericht aus dem Material VOR dem Nachfassen — für den gepaarten Vergleich."""
+    from council import qa
+    mv = _material_vorher(m, vorher, db)
+    return "".join(qa.deep_bericht_stream(job.suchfrage, mv["candidates"], model=job.model,
+                                          **_unterlagen(mv)))
 
 
 def lauf(db: Path, label: str, premium: bool, nur: str | None, agent: bool = False,
@@ -330,11 +336,30 @@ def lauf(db: Path, label: str, premium: bool, nur: str | None, agent: bool = Fal
                 #   planer[:m[:a]]    der Bericht aus Bausteinen (council/report_plan.py),
                 #                     wahlweise mit Modell m und Denkaufwand a
                 #   einzug[:m[:a]]    dasselbe in EINEM Aufruf (planen und schreiben)
-                for v in [x.strip() for x in varianten.split(",") if x.strip()]:
+                #   bericht:<modell>  the usual report with another model
+                # A trailing "@vorher" (with --agent) writes the variant from
+                # the material BEFORE the follow-up loop, e.g.
+                # einzug:openai/gpt-6.2-sol@vorher — what Recherche Plus
+                # writes while the switch `recherche-agentisch` is off.
+                m_alles = m
+                for v_roh in [x.strip() for x in varianten.split(",") if x.strip()]:
+                    v, _, stand_v = v_roh.partition("@")
+                    if stand_v not in ("", "vorher"):
+                        raise SystemExit(f"Unbekannte Variante: {v_roh}")
+                    if stand_v and not vorher:
+                        print(f"{case['id']} [{v_roh}]: ohne Nachfassen kein „vorher“ — übersprungen",
+                              flush=True)
+                        continue
+                    m = _material_vorher(m_alles, vorher, Path(db)) if stand_v else m_alles
                     block = str((m.get("notes") or {}).get("block") or "")
                     t0 = time.perf_counter()
+                    k0 = llm.session_cost()["usd"]
                     extra_info: dict = {}
-                    if v == "lang":
+                    if v.split(":")[0] == "bericht":
+                        text = "".join(qa.deep_bericht_stream(
+                            job.suchfrage, m["candidates"], notizen=block,
+                            model=v.split(":", 1)[1] if ":" in v else job.model, **_unterlagen(m)))
+                    elif v == "lang":
                         text = "".join(qa.deep_bericht_stream(
                             job.suchfrage, m["candidates"], notizen=block, umfang="600-1.200",
                             model=job.model, **_unterlagen(m)))
@@ -354,32 +379,47 @@ def lauf(db: Path, label: str, premium: bool, nur: str | None, agent: bool = Fal
                         # z. B. einzug::none oder planer:openai/gpt-6.2-sol:low:openai/gpt-6-luna.
                         from council import report_plan
                         name, modell, aufwand, bausteine = (v.split(":") + ["", "", ""])[:4]
-                        res = report_plan.write(job.suchfrage, m["candidates"], notizen=block,
-                                                model=modell or job.model, effort=aufwand or None,
-                                                oneshot=name == "einzug",
-                                                block_model=bausteine or None, **_unterlagen(m))
+                        # With the council store, as the job does it: the
+                        # blocks `procedure` and `vote` fill from the database.
+                        # Without it they stay empty — until 06.12.2026 this
+                        # variant measured the report without them.
+                        from council.store import CouncilStore
+                        lager = CouncilStore(Path(db))
+                        try:
+                            res = report_plan.write(job.suchfrage, m["candidates"], notizen=block,
+                                                    model=modell or job.model, effort=aufwand or None,
+                                                    oneshot=name == "einzug",
+                                                    block_model=bausteine or None,
+                                                    conn=lager._conn,  # noqa: SLF001
+                                                    **_unterlagen(m))
+                        finally:
+                            lager.close()
                         if res is None:
                             # No report: do NOT judge the old one in its place —
                             # that once passed a refusing model off as good (03.12.2026).
-                            weitere[v] = {"fehlgeschlagen": True,
-                                          "dauer_s": round(time.perf_counter() - t0, 1)}
-                            print(f"{case['id']} [{v}]: FEHLGESCHLAGEN — kein Bericht", flush=True)
+                            weitere[v_roh] = {"fehlgeschlagen": True,
+                                              "dauer_s": round(time.perf_counter() - t0, 1)}
+                            print(f"{case['id']} [{v_roh}]: FEHLGESCHLAGEN — kein Bericht", flush=True)
                             continue
                         text = res.markdown
                         extra_info = {"plan": res.plan, "bausteine": res.blocks,
                                       "belege_geplant": res.planned, "belege_zitiert": res.cited,
                                       "fehler": res.errors}
                     else:
-                        raise SystemExit(f"Unbekannte Variante: {v}")
+                        raise SystemExit(f"Unbekannte Variante: {v_roh}")
+                    # Cost and time of writing alone, before the judge runs.
+                    kosten_v = round(llm.session_cost()["usd"] - k0, 4)
+                    dauer_v = round(time.perf_counter() - t0, 1)
                     urteil_v = _judge(case, text)
                     w = _bewerten(case, urteil_v)
-                    weitere[v] = {"wertung": w, "urteil": urteil_v, "bericht": text,
-                                  "woerter": len(text.split()),
-                                  "dauer_s": round(time.perf_counter() - t0, 1), **extra_info}
-                    print(f"{case['id']} [{v}]: Abdeckung {w['abdeckung']:.0%} (Wichtiges {w['wichtig']:.0%}, "
+                    weitere[v_roh] = {"wertung": w, "urteil": urteil_v, "bericht": text,
+                                      "woerter": len(text.split()), "dauer_s": dauer_v,
+                                      "kosten_usd": kosten_v, **extra_info}
+                    print(f"{case['id']} [{v_roh}]: Abdeckung {w['abdeckung']:.0%} (Wichtiges {w['wichtig']:.0%}, "
                           f"Kern {w['kern']:.0%}), verfehlt {w['verfehlt']}, "
                           f"Verstöße {w['verstoesse']} → {'BESTANDEN' if w['bestanden'] else 'NICHT bestanden'} "
-                          f"({weitere[v]['woerter']} Wörter, +{weitere[v]['dauer_s']} s)", flush=True)
+                          f"({weitere[v_roh]['woerter']} Wörter, +{weitere[v_roh]['dauer_s']} s)", flush=True)
+                m = m_alles
             zeiten = {e.get("phase") or e.get("type"): e.get("elapsed") for e in job.events
                       if e.get("type") in ("phase", "done")}
             bericht_s = (round(zeiten["done"] - zeiten["schreiben"], 1)
@@ -509,13 +549,13 @@ def lauf(db: Path, label: str, premium: bool, nur: str | None, agent: bool = Fal
                     if paare else {}),
                  **({"coverage_with_findings": round(sum(e["wertung_befunde"]["abdeckung"] for e in drei)
                                                      / len(drei), 4)} if drei else {}),
-                 **{f"coverage_{v.replace(':', '_').replace('/', '_')}": w["coverage"]
+                 **{f"coverage_{v.replace(':', '_').replace('/', '_').replace('@', '_')}": w["coverage"]
                     for v, w in je_variante.items()},
                  # Only the important facts (weight >= 2) — Tim, 03.12.2026.
                  **({"important": round(sum(e["wertung"].get("wichtig", 0) for e in ergebnisse
                                             if e.get("wertung")) / n, 4)}
                     if n and not nur_material else {}),
-                 **{f"important_{v.replace(':', '_').replace('/', '_')}": w["important"]
+                 **{f"important_{v.replace(':', '_').replace('/', '_').replace('@', '_')}": w["important"]
                     for v, w in je_variante.items()},
                  "cases": n},
         models={"deep_decomposition": qa.EXPAND_MODEL,

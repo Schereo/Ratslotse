@@ -5252,6 +5252,153 @@
         "title": "AppleLoginRequest",
         "type": "object"
       },
+      "ArchiveCommittee": {
+        "properties": {
+          "first_date": {
+            "title": "First Date",
+            "type": "string"
+          },
+          "last_date": {
+            "title": "Last Date",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "sessions",
+          "first_date",
+          "last_date"
+        ],
+        "title": "ArchiveCommittee",
+        "type": "object"
+      },
+      "ArchiveIndex": {
+        "description": "The way into the public council pages: every committee and every year\nwith sessions (council/store_sitemap.py, page `/council/archiv`).",
+        "properties": {
+          "committees": {
+            "items": {
+              "$ref": "#/components/schemas/ArchiveCommittee"
+            },
+            "title": "Committees",
+            "type": "array"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/ArchiveYear"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "committees",
+          "years"
+        ],
+        "title": "ArchiveIndex",
+        "type": "object"
+      },
+      "ArchiveSession": {
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "decisions": {
+            "title": "Decisions",
+            "type": "integer"
+          },
+          "has_protocol": {
+            "title": "Has Protocol",
+            "type": "boolean"
+          },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ksinr",
+          "committee",
+          "session_date",
+          "decisions",
+          "items",
+          "has_protocol"
+        ],
+        "title": "ArchiveSession",
+        "type": "object"
+      },
+      "ArchiveSessions": {
+        "description": "The sessions of one committee or one year, newest first.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/ArchiveSession"
+            },
+            "title": "Sessions",
+            "type": "array"
+          },
+          "year": {
+            "title": "Year",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "committee",
+          "year",
+          "sessions"
+        ],
+        "title": "ArchiveSessions",
+        "type": "object"
+      },
+      "ArchiveYear": {
+        "properties": {
+          "decisions": {
+            "title": "Decisions",
+            "type": "integer"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "sessions",
+          "decisions"
+        ],
+        "title": "ArchiveYear",
+        "type": "object"
+      },
       "ArgumentFaction": {
         "properties": {
           "party": {
@@ -33360,6 +33507,159 @@
         "title": "PublicNumbers",
         "type": "object"
       },
+      "PublicSearch": {
+        "description": "Keyword search over the council archive without an account — the plain\nversion of the search in the app: no filters, no personal data, no model\ncall (page `/suche`).",
+        "properties": {
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/PublicSearchDecision"
+            },
+            "title": "Decisions",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "q": {
+            "title": "Q",
+            "type": "string"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/PublicSearchTopic"
+            },
+            "title": "Topics",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "q",
+          "total",
+          "offset",
+          "limit",
+          "decisions",
+          "topics"
+        ],
+        "title": "PublicSearch",
+        "type": "object"
+      },
+      "PublicSearchDecision": {
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "title": "Summary",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "template_number": {
+            "title": "Template Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "committee",
+          "session_date",
+          "outcome",
+          "item_number",
+          "template_number",
+          "ksinr",
+          "summary"
+        ],
+        "title": "PublicSearchDecision",
+        "type": "object"
+      },
+      "PublicSearchTopic": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "kind",
+          "n"
+        ],
+        "title": "PublicSearchTopic",
+        "type": "object"
+      },
       "PushRegisterRequest": {
         "properties": {
           "platform": {
@@ -39274,6 +39574,41 @@
           "lastmod"
         ],
         "title": "SitemapItem",
+        "type": "object"
+      },
+      "SitemapPeople": {
+        "description": "Person pages of council mandates — never advisory committee members.",
+        "properties": {
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapPerson"
+            },
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "required": [
+          "people"
+        ],
+        "title": "SitemapPeople",
+        "type": "object"
+      },
+      "SitemapPerson": {
+        "properties": {
+          "lastmod": {
+            "title": "Lastmod",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "lastmod"
+        ],
+        "title": "SitemapPerson",
         "type": "object"
       },
       "SitemapSession": {
@@ -45855,6 +46190,87 @@
         ]
       }
     },
+    "/api/council/archive": {
+      "get": {
+        "description": "Every committee and every year with sessions — public.",
+        "operationId": "archive_index_api_council_archive_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveIndex"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Archive Index",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/archive/sessions": {
+      "get": {
+        "description": "The sessions of one committee or one year — public. One of the two is\nrequired: all 2,400 sessions at once are no page.",
+        "operationId": "archive_sessions_api_council_archive_sessions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "committee",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Committee",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "maximum": 2099,
+              "minimum": 2000,
+              "title": "Year",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveSessions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Archive Sessions",
+        "tags": [
+          "council"
+        ]
+      }
+    },
     "/api/council/ask": {
       "post": {
         "description": "Answer a free-text question from the decisions, streamed as Server-Sent Events:\nprogress steps → the ranked source decisions (the moment retrieval+rerank finish)\n→ the answer token-by-token → a final event with the cited ids. Streaming makes\nthe wait feel far shorter (sources show in ~2 s) and degrades gracefully if a\nproxy buffers it (the client then renders the same final state at once).",
@@ -49779,6 +50195,63 @@
         ]
       }
     },
+    "/api/council/public-search": {
+      "get": {
+        "description": "Keyword search without an account — decisions (newest first) and topic\npages whose name matches. Public, rate-limited per address.",
+        "operationId": "public_search_api_council_public_search_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 2000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSearch"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Search",
+        "tags": [
+          "council"
+        ]
+      }
+    },
     "/api/council/public-stats": {
       "get": {
         "description": "Aggregate headline counts for the public landing page — no auth, no content.",
@@ -50244,6 +50717,28 @@
           }
         },
         "summary": "Sitemap Index",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/sitemap/people": {
+      "get": {
+        "description": "Person pages of everyone who held a council mandate (``art`` council in\nthe member directory). Advisory committee members — associations,\nadvisory boards, experts — are left out; their pages say ``noindex``.",
+        "operationId": "sitemap_people_api_council_sitemap_people_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapPeople"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sitemap People",
         "tags": [
           "council"
         ]

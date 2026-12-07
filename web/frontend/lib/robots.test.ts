@@ -5,7 +5,7 @@ import { urlsetXml } from "./sitemap";
 
 // Privacy guard: which council pages a search engine may read is decided by
 // the interplay of Allow and Disallow, not by a single line. One `Allow:
-// /council` too many and the person pages are open. So the rules are
+// /council` too many and the live view and the app's search are open. So the rules are
 // evaluated the way Google and Bing do it (RFC 9309: the longest matching
 // path wins, Allow wins a tie), not compared as text.
 
@@ -42,10 +42,13 @@ describe("robots — search engines", () => {
     "/council/sitzung?ksinr=4481",
     punktHref(4481, "Ö 6"),
     "/council/thema?slug=fliegerhorst",
+    "/council/archiv", "/council/archiv?gremium=Verkehrsausschuss", "/council/archiv?jahr=2019",
+    "/suche", "/suche?q=Radweg",
+    // Open since 12/2026 — advisory members carry `noindex` on the page itself.
+    "/council/person?slug=jane-doe",
   ])("reads %s", (url) => expect(allowed(r, url)).toBe(true));
 
   it.each([
-    "/council/person?slug=jane-doe",
     "/council/sitzung/mitlesen?ksinr=4481",
     "/council?tab=sessions&ksinr=4481",
     "/council/ort?id=bloherfelde",

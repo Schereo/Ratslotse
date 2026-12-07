@@ -7,6 +7,7 @@ import { Mascot } from "@/components/mascot";
 import { Eiszapfen } from "@/components/weihnachten";
 import { Button, Card } from "@/components/ui";
 import { mitRuecksprung } from "@/lib/public-routes";
+import { archivHref, sucheHref } from "@/lib/routes";
 
 /** Die Hülle für alle, die ohne Konto hier gelandet sind — praktisch immer über
  *  einen geteilten Link.
@@ -88,6 +89,13 @@ export function PublicShell({ children, hinweis, onAbmelden }: {
         </div>
 
         <footer className="border-t border-border bg-background/85 py-4 text-center text-xs text-muted-foreground">
+          {/* The two ways into the council pages without an account (12/2026).
+              Every guest page carries them, so from any decision a reader —
+              or a crawler, which only follows links — reaches every other. */}
+          <Link href={archivHref()} className="hover:text-foreground">Ratsarchiv</Link>
+          {" · "}
+          <Link href={sucheHref()} className="hover:text-foreground">Suche</Link>
+          {" · "}
           <Link href="/hilfe" className="hover:text-foreground">Hilfe</Link>
           {" · "}
           <Link href="/impressum" className="hover:text-foreground">Impressum</Link>

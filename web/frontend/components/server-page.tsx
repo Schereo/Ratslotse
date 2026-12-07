@@ -11,10 +11,19 @@ import { jsonLdText } from "@/lib/structured-data";
  *  answers on the server exactly as in the browser — otherwise the server
  *  would render every flagged part switched off (the item page as "find this
  *  item in the agenda") and the browser would swap it after hydration. */
-export function WithAppConfig({ config, children }: { config: AppConfig | null | undefined; children: React.ReactNode }) {
+export function WithAppConfig({ config, seed = [], children }: {
+  config: AppConfig | null | undefined;
+  /** Further answers the view asks for through react-query, already known on
+   *  the server — `[queryKey, data]`. Without them the view would render its
+   *  skeleton on the server while it waits (the person page: the elected
+   *  council, `useGewaehlt`). */
+  seed?: [readonly unknown[], unknown][];
+  children: React.ReactNode;
+}) {
   if (!config) return <>{children}</>;
   const client = new QueryClient();
   client.setQueryData(APP_CONFIG_KEY, config);
+  for (const [key, data] of seed) client.setQueryData(key, data);
   return <HydrationBoundary state={dehydrate(client)}>{children}</HydrationBoundary>;
 }
 
