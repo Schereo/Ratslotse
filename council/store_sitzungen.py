@@ -2725,6 +2725,51 @@ class SitzungenMixin(StoreBasis):
         return {(r[0] or "").strip().lower()
                 for r in self._conn.execute("SELECT name FROM committees") if r[0]}
 
+    def aktuelle_vorlagen_ohne_beschluss(self, *, days_back: int = 75,
+                                         days_ahead: int = 120) -> list[dict]:
+        """Öffentliche Vorlagen aktueller und kommender Sitzungen, zu denen
+        noch kein ausgewerteter Beschluss für diese Station vorliegt — die
+        „Zwischenzone“ zwischen Tagesordnung und Protokoll (gemessen ~1–2
+        Monate Verzug).
+
+        Liefert je Vorlage eine Station (neueste Sitzung zuerst), samt
+        ``template_number``, ``kvonr``, ``title``, ``committee``,
+        ``session_date``, ``ksinr``, ``item_number`` und ``kind``. Volltexte
+        lädt der Aufrufer anschließend gezielt per ``vorlage_texts_for``."""
+        rows = self._conn.execute(
+            """SELECT a.template_number,
+                      COALESCE(v.kvonr, a.kvonr) AS kvonr,
+                      COALESCE(NULLIF(trim(v.title), ''), a.title) AS title,
+                      cs.committee, cs.session_date, cs.ksinr,
+                      a.item_number, v.kind
+               FROM council_agenda_items a
+               JOIN council_sessions cs ON cs.ksinr = a.ksinr
+               JOIN council_templates v ON v.template_number = a.template_number
+               WHERE a.is_public = 1
+                 AND v.status = 'ok'
+                 AND trim(COALESCE(v.raw_text, '')) != ''
+                 AND cs.session_date >= date('now', ?)
+                 AND cs.session_date <= date('now', ?)
+                 AND NOT EXISTS (
+                     SELECT 1 FROM council_decisions d
+                     JOIN council_sessions cs2 ON cs2.ksinr = d.ksinr
+                     WHERE d.kind = 'decision'
+                       AND d.template_number = a.template_number
+                       AND cs2.session_date >= cs.session_date
+                 )
+               ORDER BY cs.session_date DESC, a.id""",
+            (f"-{int(days_back)} days", f"+{int(days_ahead)} days"),
+        ).fetchall()
+        out: list[dict] = []
+        gesehen: set[str] = set()
+        for r in rows:
+            nr = (r["template_number"] or "").strip()
+            if not nr or nr in gesehen:
+                continue
+            gesehen.add(nr)
+            out.append(dict(r))
+        return out
+
     def juengste_sitzungen_mit_beschluessen(self, limit: int = 2,
                                             mindest_tops: int = 1) -> list[dict]:
         """Die jüngsten vergangenen Sitzungen, zu denen Beschlüsse extrahiert

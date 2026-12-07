@@ -3008,9 +3008,9 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
     # ---- Vorlagen-Chunk-Embeddings (semantische Suche im Sachverhalt) ----
 
     def vorlagen_missing_embeddings(self) -> list[dict]:
-        """Vorlagen (mit Text, an ≥1 Beschluss hängend), deren Chunk-Vektoren
-        fehlen oder deren Text sich seit dem letzten Embedding geändert hat.
-        Der Abgleich läuft über den SHA-256 des Volltexts (text_hash)."""
+        """Vorlagen mit Text (auch aktuelle ohne ausgewerteten Beschluss),
+        deren Chunk-Vektoren fehlen oder deren Text sich seit dem letzten
+        Embedding geändert hat (SHA-256-Abgleich über text_hash)."""
         import hashlib
 
         stored = dict(self._conn.execute(
@@ -3018,9 +3018,7 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         ).fetchall())
         rows = self._conn.execute(
             "SELECT v.template_number, MAX(v.raw_text) AS raw_text FROM council_templates v "
-            "WHERE v.status = 'ok' AND v.template_number IN "
-            "  (SELECT DISTINCT template_number FROM council_decisions "
-            "   WHERE kind = 'decision' AND template_number IS NOT NULL AND template_number != '') "
+            "WHERE v.status = 'ok' AND v.template_number IS NOT NULL AND v.template_number != '' "
             "GROUP BY v.template_number"
         ).fetchall()
         out = []

@@ -4107,7 +4107,9 @@ def _deep_research_anlegen(body: DeepResearchBody, request: Request, user: dict,
            or qa.ort_aus_id(analyse.get("ort_id"), store))
     sitzungen = [] if person else (qa.finde_sitzungen(store, q_suche)
                                    or qa.finde_sitzungen(store, question))
-    if qa.rueckfrage_noetig(analyse, person=person, ort=ort, sitzungen=sitzungen):
+    direkte = qa.direkte_vorlagen(store, question, q_suche)
+    if qa.rueckfrage_noetig(analyse, person=person, ort=ort, sitzungen=sitzungen,
+                            vorlagen=direkte):
         ratslotse.record_activity(user["id"], "ai_question_unclear", client_kind(request))
         try:
             vorschlaege = qa.rueckfrage_vorschlaege(store, question)
@@ -6281,9 +6283,11 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Haushalts-Bausteine und Antwort-Modell kosten zusammen ein
             # Vielfaches des einen Analyse-Calls, der das Urteil ohnehin schon
             # mitgebracht hat.
+            direkte = [] if einfach else qa.direkte_vorlagen(store, q, q_suche)
             if qa.rueckfrage_noetig(analyse, einfach=einfach, person=person,
                                     ort=ort, sitzungen=sitzungen,
-                                    procedure=bool(rules_sel), seite=bool(seite)):
+                                    procedure=bool(rules_sel), seite=bool(seite),
+                                    vorlagen=direkte):
                 yield _sse({"type": "token", "text": qa.RUECKFRAGE_TEXT})
                 try:
                     vorschlaege = qa.rueckfrage_vorschlaege(store, q)
@@ -6464,6 +6468,24 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Ortsfilter umgehen.
             if allowed_place_ids is not None:
                 candidates = [c for c in candidates if c["id"] in allowed_place_ids]
+            # Explizit genannte Vorlagennummern („22/0730/1“, „22/0257“) immer
+            # direkt nach vorn in die Kandidaten — genau diese Vorlage hat die
+            # Person verlangt.
+            direkte_ids: list[int] = [i for d in direkte for i in d.get("decision_ids") or []]
+            if direkte_ids:
+                have = {c["id"] for c in candidates}
+                nachgeladen = store.get_decisions_by_ids(
+                    [i for i in dict.fromkeys(direkte_ids) if i not in have])
+                by_id = {c["id"]: c for c in candidates + nachgeladen}
+                vorn = []
+                for did in dict.fromkeys(direkte_ids):
+                    if did in by_id:
+                        row = by_id[did]
+                        row["score"] = max(float(row.get("score") or 0.0), 1.0)
+                        vorn.append(row)
+                vorn_set = {c["id"] for c in vorn}
+                candidates = vorn + [c for c in candidates if c["id"] not in vorn_set]
+            direkte_ohne_beschluss = [d for d in direkte if not d.get("decision_ids")]
             # Der Gegenstand der Seite reist mit — NACH dem Ortsfilter, denn er
             # ist kein nachgeladener Fund, sondern das, was die Person
             # nachweislich vor sich hat. Ihn hier zu streichen, hieße genau den
@@ -6872,12 +6894,26 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                   if p["kvonr"] not in gesehen]
                 except Exception:  # noqa: BLE001 — Ausblick ist Zusatz, nie Blocker
                     pass
+            # Aktuelle Vorlagen aus laufenden/kommenden Sitzungen (Zwischenzone
+            # zwischen Tagesordnung und Protokoll — Termine, Wirtschaftspläne,
+            # Haushaltsentwürfe, Ausschuss-Berichte ohne Beschluss).
+            aktuelle_vorlagen: list[dict] = []
+            if not einfach:
+                try:
+                    aktuelle_vorlagen = qa.finde_aktuelle_vorlagen(
+                        store, q, expanded, sitzungen=sitzungen, direkte=direkte)
+                    if not aktuelle_vorlagen and q_suche != q:
+                        aktuelle_vorlagen = qa.finde_aktuelle_vorlagen(
+                            store, q_suche, expanded, sitzungen=sitzungen, direkte=direkte)
+                except Exception:  # noqa: BLE001 — Zwischenzone ist Zusatz, nie Blocker
+                    aktuelle_vorlagen = []
             # Zukunftsfrage ohne Zukunft: Fragt jemand, was NOCH KOMMT, und
             # liefern beide Ausblick-Wege nichts, füllt das Modell die Lücke
             # sonst mit alten Beschlüssen im Futur — am 21.09.2026 mit einem
             # Bebauungsplan von 2018 („ist geplant"). Deterministisch am
             # Fragewortlaut, nicht am Bedarf des Analysemodells.
-            zukunft_leer = qa.zukunftsfrage(q_suche) and not planungen
+            zukunft_leer = (qa.zukunftsfrage(q_suche)
+                            and not planungen and not aktuelle_vorlagen)
             # A question about a time before the archive (02/2012 while the
             # sessions start in 2018) gets said so, not just "nothing found".
             try:
@@ -6926,6 +6962,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # Prompt-Regel stünden sonst neben einer Antwort, die aus dem
                 # Wortlaut kommt — „Wie lange darf man reden?" hat nie gute
                 # Beschluss-Treffer.
+                lage = "solide"
+            if direkte or aktuelle_vorlagen:
+                # Direkt per Vorlagennummer aufgelöste oder aktuelle Vorlagen
+                # aus laufenden/kommenden Sitzungen sind unmittelbare Primärbelege.
                 lage = "solide"
             zeiten["retrieve_ms"] = round((time.perf_counter() - t0) * 1000)
             # Haushalts-Kontext: welche der zehn Geld-Quellen diese Frage
@@ -7023,6 +7063,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 v for k, v in geld.items() if k != "facets")
             if (not candidates and not anlagen_rows and not hat_geld and not rules_sel
                     and not election_block and not spiel_block
+                    and not direkte_ohne_beschluss and not aktuelle_vorlagen
                     and not qa.fundortfrage(q, q_suche)):
                 leer_text = "Dazu habe ich keine passenden Beschlüsse gefunden."
                 if sitzungen and ort:
@@ -7189,7 +7230,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                             c["subvotes"] = teile[c["id"]]
                 except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
                     _log.exception("Teilabstimmungen nicht geladen")
-            if documents_enabled and not einfach:
+            direkte_nrs = {d.get("template_number") for d in direkte if d.get("template_number")}
+            if (documents_enabled or direkte_nrs) and not einfach:
                 try:  # Vorlagen-Auszüge (Sachverhalt) beilegen — best-effort
                     texts = store.vorlage_texts_for([c.get("template_number") or "" for c in ctx])
                     # Bei einer engen Zahl-Frage („Wie viele Bäume?") die Sätze
@@ -7197,13 +7239,18 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     # Zahl steht selten am Anfang der Vorlage (qa.fundstelle).
                     zahl = eng and qa.zahlfrage(q_suche)
                     for c in ctx:
-                        t = texts.get((c.get("template_number") or "").strip())
+                        nr = (c.get("template_number") or "").strip()
+                        t = texts.get(nr)
                         if t:
-                            # Auf dem GEPUTZTEN Text (ohne Kopfzeilen und
-                            # Anlagenliste, `chars=None` = vollständig).
-                            stelle = (qa.fundstelle(vorlagen_mod.excerpt(t, None), q_suche, expanded)
-                                      if zahl else "")
-                            c["vorlage_excerpt"] = stelle or vorlagen_mod.excerpt(t, 350)
+                            if nr in direkte_nrs:
+                                c["vorlage_excerpt"] = vorlagen_mod.excerpt(
+                                    t, qa.DIREKTE_VORLAGE_ZEICHEN)
+                            elif documents_enabled:
+                                # Auf dem GEPUTZTEN Text (ohne Kopfzeilen und
+                                # Anlagenliste, `chars=None` = vollständig).
+                                stelle = (qa.fundstelle(vorlagen_mod.excerpt(t, None), q_suche, expanded)
+                                          if zahl else "")
+                                c["vorlage_excerpt"] = stelle or vorlagen_mod.excerpt(t, 350)
                 except Exception:  # noqa: BLE001
                     pass
             # Bei einer Geldfrage die „Finanziellen Auswirkungen“ der Vorlage
@@ -7227,6 +7274,16 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Ergebnisse überhaupt stehen (Auswertung 11.10.2026).
             extra_block = qa.FUNDORT_BLOCK if qa.fundortfrage(q, q_suche) else ""
             extra_block += spiel_block
+            if direkte_ohne_beschluss:
+                extra_block += qa.aktuelle_vorlagen_block(direkte_ohne_beschluss, direkt=True)
+            if aktuelle_vorlagen:
+                extra_block += qa.aktuelle_vorlagen_block(aktuelle_vorlagen)
+            if planungen and not einfach:
+                schon_nr = ({v.get("template_number") for v in aktuelle_vorlagen}
+                            | {v.get("template_number") for v in direkte_ohne_beschluss})
+                rest_planungen = [p for p in planungen
+                                  if p.get("template_number") not in schon_nr]
+                extra_block += qa._planungen_block(rest_planungen)
             if not einfach and not sitzungen:
                 try:
                     extra_block += qa.seither_block(store.agenda_since_decisions(
@@ -7480,8 +7537,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                            zeitleiste=zeitleiste_daten,
                                            eckdaten=eckdaten,
                                            rules=rules_card)
-            if not qa.antwort_belegt(answer_text, cited, geld=geld,
-                                     weitere=bool(rules_sel or sitzungen or election_block)):
+            if not qa.antwort_belegt(
+                    answer_text, cited, geld=geld,
+                    weitere=bool(rules_sel or sitzungen or election_block
+                                 or direkte_ohne_beschluss or aktuelle_vorlagen)):
                 ratslotse.record_activity(user["id"], "ai_answer_empty", client_kind(request))
             yield _sse({"type": "done", "cited": cited, "timings": zeiten,
                         # Korrigiert den Wert aus dem sources-Ereignis: dort
