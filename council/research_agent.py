@@ -407,19 +407,41 @@ class Tools:
                 + " · ".join(_one_line(p.get("title"), 60) for p in rows[:2]))
 
     def read_session(self, session: str = "", **_: Any) -> tuple[str, str]:
-        from council import qa
+        from council import qa, vorlagen as vorlagen_mod
         sitzungen = qa.finde_sitzungen(self.store, session)[:2]
         if not sitzungen:
             return (f"Keine Sitzung gefunden zu „{session}“. Nenne Gremium und Datum.",
                     "keine Sitzung gefunden")
-        teile, neu_gesamt = [], 0
+        teile, neu_gesamt, to_gesamt = [], 0, 0
         for sitzung in sitzungen:
             rows = self.store.get_decisions_by_ids(list(sitzung.get("decision_ids") or []))
             neu = _add(self.pool, "session", rows, self.pool.candidates)
             neu_gesamt += len(neu)
             kopf = f"{sitzung.get('committee')} am {_de(sitzung.get('session_date'))}"
             if not rows:
-                teile.append(f"{kopf}: noch keine Beschlüsse (kein Protokoll).")
+                ksinr = sitzung.get("ksinr")
+                agenda = [a for a in (self.store.agenda_items(ksinr) if ksinr else [])
+                          if a.get("is_public", 1)]
+                to_gesamt += len(agenda)
+                if agenda:
+                    nrs = [a.get("template_number") or "" for a in agenda if a.get("template_number")]
+                    texte = self.store.vorlage_texts_for(nrs) if nrs else {}
+                    zeilen = []
+                    for a in agenda[:25]:
+                        nr = (a.get("template_number") or "").strip()
+                        zeile = (f"- TOP {a.get('item_number') or '?'}: "
+                                 f"{_one_line(a.get('title'), 120)}"
+                                 + (f" (Vorlage {nr})" if nr else ""))
+                        raw = texte.get(nr) or ""
+                        if raw:
+                            zeile += f" — {_one_line(vorlagen_mod.excerpt(raw, 500), 380)}"
+                        zeilen.append(zeile)
+                    teile.append(
+                        f"{kopf}: noch keine Beschlüsse (Protokoll steht aus), "
+                        f"aber {len(agenda)} öffentliche Tagesordnungspunkte:\n"
+                        + "\n".join(zeilen))
+                else:
+                    teile.append(f"{kopf}: noch keine Beschlüsse (kein Protokoll).")
             else:
                 teile.append(f"{kopf} — {len(rows)} Beschlüsse, {len(neu)} neu in der Liste:\n"
                              + "\n".join(decision_line(d) for d in neu))
@@ -428,10 +450,13 @@ class Tools:
         teile.append("Für die wichtigen Punkte fehlt jetzt noch die Aussprache (`read_debate`) "
                      "und, wo ein Ausschuss nur empfohlen hat, was danach geschah (`follow_matter`).")
         erste = sitzungen[0]
+        detail = (
+            _plural(neu_gesamt, "Beschluss", "Beschlüsse") + " dazu" if neu_gesamt
+            else _plural(to_gesamt, "Tagesordnungspunkt", "Tagesordnungspunkte") + " (ohne Protokoll)"
+            if to_gesamt else "alles schon in der Liste"
+        )
         return ("\n\n".join(teile),
-                f"{erste.get('committee')} am {_de(erste.get('session_date'))}: "
-                + (_plural(neu_gesamt, "Beschluss", "Beschlüsse") + " dazu" if neu_gesamt
-                   else "alles schon in der Liste"))
+                f"{erste.get('committee')} am {_de(erste.get('session_date'))}: {detail}")
 
     def follow_matter(self, decision_id: Any = None, **_: Any) -> tuple[str, str]:
         from council import akte_suche, qa

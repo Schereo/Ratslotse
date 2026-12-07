@@ -1284,6 +1284,37 @@ def embed_wortbeitraege_missing(store) -> int:
     return n
 
 
+def embed_vorlagen_missing(store, batch: int = 256, *, progress: bool = False) -> int:
+    """Chunk-Vektoren für alle noch nicht (oder mit altem Text) eingebetteten
+    Vorlagen berechnen — einschließlich aktueller Vorlagen ohne Beschluss.
+    Hash-idempotent; gerufen täglich von check_protocols.py (best-effort) und
+    als Wochen-Backstop von embed_decisions.py."""
+    todo = store.vorlagen_missing_embeddings()
+    if not todo:
+        return 0
+    if progress:
+        print(f"Embedding Vorlagen-Chunks für {len(todo)} Vorlagen…", flush=True)
+    n_chunks = 0
+    for start in range(0, len(todo), batch):
+        block = todo[start:start + batch]
+        chunk_lists = [vorlage_chunks(v["raw_text"]) for v in block]
+        flat = [c for chunks in chunk_lists for c in chunks]
+        if not flat:
+            continue
+        cvecs = embed(flat)
+        pos = 0
+        for v, chunks in zip(block, chunk_lists):
+            if not chunks:
+                continue
+            rows_v = [(chunks[j], cvecs[pos + j].tobytes()) for j in range(len(chunks))]
+            pos += len(chunks)
+            store.replace_vorlage_embeddings(v["template_number"], v["text_hash"], rows_v)
+            n_chunks += len(chunks)
+        if progress:
+            print(f"  {min(start + batch, len(todo))}/{len(todo)}", flush=True)
+    return n_chunks
+
+
 def search_vorlagen(store, qv, top_k: int = 12, min_score: float = 0.35) -> list[tuple]:
     """Beste Vorlagen zu einem Query-Vektor → ``[(template_number, score, chunk_text)]``,
     je Vorlage zählt ihr bester Chunk (dessen Text wandert in das Rerank-Paar).

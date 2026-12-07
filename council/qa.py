@@ -1940,7 +1940,8 @@ RUECKFRAGE_MINDEST_TOPS = 5
 
 def rueckfrage_noetig(analyse: dict, *, einfach: bool = False,
                       person=None, ort=None, sitzungen=None,
-                      procedure: bool = False, seite: bool = False) -> bool:
+                      procedure: bool = False, seite: bool = False,
+                      vorlagen=None) -> bool:
     """Wird auf diese Frage zurückgefragt, statt sie zu beantworten?
 
     Die Regel steht hier und nicht in den Endpunkten, weil sie ZWEI Wege
@@ -1949,12 +1950,13 @@ def rueckfrage_noetig(analyse: dict, *, einfach: bool = False,
     Beide Wege würden ja weiter antworten, nur eben verschieden.
 
     Was das Urteil des Modells ÜBERSTIMMT, ist der wichtigere Teil. Wer eine
-    Ratsperson, einen Katalogort oder eine konkrete Sitzung nennt, hat einen
-    Gegenstand genannt — Punkt; das sind deterministische Stammdaten-Treffer,
-    kein Sprachmodell-Urteil. Eine beantwortbare Frage abzuweisen ist der
-    teurere der beiden Fehler. ``einfach`` ist aus demselben Grund dabei: Der
-    Knopf „Einfacher erklären" schickt einen Wunsch, keine Frage — der sieht
-    gegenstandslos aus und meint die vorige Antwort.
+    Ratsperson, einen Katalogort, eine konkrete Sitzung oder eine
+    Vorlagennummer nennt, hat einen Gegenstand genannt — Punkt; das sind
+    deterministische Stammdaten-Treffer, kein Sprachmodell-Urteil. Eine
+    beantwortbare Frage abzuweisen ist der teurere der beiden Fehler.
+    ``einfach`` ist aus demselben Grund dabei: Der Knopf „Einfacher erklären"
+    schickt einen Wunsch, keine Frage — der sieht gegenstandslos aus und meint
+    die vorige Antwort.
 
     ``procedure``: Die Frage meint eine Regel der Geschäftsordnung
     (:func:`council.rules_of_procedure.find`) — „Wie lange darf man reden?"
@@ -1962,9 +1964,12 @@ def rueckfrage_noetig(analyse: dict, *, einfach: bool = False,
 
     ``seite``: Die Frage kam von einer Seite mit Gegenstand (Beschluss,
     Tagesordnungspunkt, :func:`seiten_gegenstand`) — „das“ meint ihn.
+
+    ``vorlagen``: Die Frage nennt eine existierende Vorlagennummer (z. B.
+    ``22/0257``, ``22/0730/1``).
     """
     return (bool(analyse.get("unklar")) and not einfach
-            and not (person or ort or sitzungen or procedure or seite))
+            and not (person or ort or sitzungen or procedure or seite or vorlagen))
 
 #: „Stadt Oldenburg (Oldb)" — der amtliche Zusatz steht in jedem zweiten Titel
 #: und trägt in einer Frage an Ratslotse null Information.
@@ -2394,6 +2399,10 @@ _MONATE = {"januar": 1, "februar": 2, "maerz": 3, "april": 4, "mai": 5,
 
 # Numerische Daten stehen im ROHEN Fragetext — die Faltung wirft Punkte weg.
 _DATUM_NUM_RE = re.compile(r"\b(\d{1,2})\.\s?(\d{1,2})\.(\d{4}|\d{2})?(?!\d)")
+# Umgangssprachlich ohne Schlusspunkt („vom 3.12“, „am 17.6“) — NUR nach einer
+# Datums-Präposition, damit Beträge wie „3.5 Millionen“ ausgeschlossen bleiben.
+_DATUM_NUM_KURZ_RE = re.compile(
+    r"\b(?:am|vom|zum|den)\s+(\d{1,2})\.\s?(\d{1,2})\b(?![.\d])", re.IGNORECASE)
 _DATUM_WORT_RE = re.compile(
     r"\b(\d{1,2})\.?\s+(januar|februar|m[aä]rz|april|mai|juni|juli|august|"
     r"september|oktober|november|dezember)(?:\s+(\d{4}))?\b", re.IGNORECASE)
@@ -2440,6 +2449,12 @@ def _datum_in_frage(question: str) -> tuple[str | None, str | None]:
                 year += 2000
             return f"{year:04d}-{monat:02d}-{tag:02d}", None
         return None, f"-{monat:02d}-{tag:02d}"
+    for m in _DATUM_NUM_KURZ_RE.finditer(question):
+        if _ZEITRAUM_PREP_RE.search(question[:m.start()]):
+            continue
+        tag, monat = int(m.group(1)), int(m.group(2))
+        if 1 <= tag <= 31 and 1 <= monat <= 12:
+            return None, f"-{monat:02d}-{tag:02d}"
     for m in _RELATIV_RE.finditer(question):
         if _ZEITRAUM_PREP_RE.search(question[:m.start()]):
             continue  # „bis heute", „seit gestern", „ab morgen" sind Spannen
@@ -2459,15 +2474,45 @@ _GREMIUM_ALIASE = {
     "bauausschuss": "stadtplanung und bauen",
     "planungsausschuss": "stadtplanung und bauen",
     "stadtplanungsausschuss": "stadtplanung und bauen",
+    "ausschuss fuer stadtplanung": "stadtplanung und bauen",
+    "asb": "stadtplanung und bauen",
     "umweltausschuss": "stadtgruen umwelt und klima",
     "klimaausschuss": "stadtgruen umwelt und klima",
+    "stadtgruenausschuss": "stadtgruen umwelt und klima",
+    "ausschuss fuer stadtgruen": "stadtgruen umwelt und klima",
+    "ausschuss fuer umwelt": "stadtgruen umwelt und klima",
+    "asuk": "stadtgruen umwelt und klima",
     "finanzausschuss": "finanzen und beteiligungen",
+    "ausschuss fuer finanzen": "finanzen und beteiligungen",
+    "afb": "finanzen und beteiligungen",
     "wirtschaftsausschuss": "wirtschaftsfoerderung",
+    "wirtschaftsfoerderungsausschuss": "wirtschaftsfoerderung",
     "digitalisierungsausschuss": "wirtschaftsfoerderung",
+    "ausschuss fuer wirtschaftsfoerderung": "wirtschaftsfoerderung",
+    "afwi": "wirtschaftsfoerderung",
+    "awifoe": "wirtschaftsfoerderung",
+    "wifoea": "wirtschaftsfoerderung",
     "integrationsausschuss": "integration und migration",
     "migrationsausschuss": "integration und migration",
+    "ausschuss fuer integration": "integration und migration",
+    "afium": "integration und migration",
+    "aim": "integration und migration",
     "abfallausschuss": "abfallwirtschaftsbetrieb",
+    "abfallwirtschaftsbetrieb": "abfallwirtschaftsbetrieb",
+    "awb": "abfallwirtschaftsbetrieb",
     "hochbauausschuss": "gebaeudewirtschaft",
+    "gebaeudewirtschaftsausschuss": "gebaeudewirtschaft",
+    "eigenbetrieb gebaeudewirtschaft": "gebaeudewirtschaft",
+    "egh": "gebaeudewirtschaft",
+    "gesundheitsausschuss": "gesundheit und soziales",
+    "ausschuss fuer gesundheit": "gesundheit und soziales",
+    "afgus": "gesundheit und soziales",
+    "jha": "jugendhilfeausschuss",
+    "kua": "kulturausschuss",
+    "scha": "schulausschuss",
+    "soza": "sozialausschuss",
+    "verka": "verkehrsausschuss",
+    "va": "verwaltungsausschuss",
     "bahnausschuss": "bahnangelegenheiten",
     # „Was ist gestern beim allgemeinen Ausschuss rausgekommen?" (29.09.2026)
     # fand den „Ausschuss für Allgemeine Angelegenheiten" nicht — der amtliche
@@ -2476,6 +2521,8 @@ _GREMIUM_ALIASE = {
     "allgemeinen ausschuss": "allgemeine angelegenheiten",
     "allgemeiner ausschuss": "allgemeine angelegenheiten",
     "allgemeine ausschuss": "allgemeine angelegenheiten",
+    "afaa": "allgemeine angelegenheiten",
+    "aaa": "allgemeine angelegenheiten",
 }
 
 
@@ -2487,31 +2534,44 @@ def _gremium_genannt(name_f: str, frage_f: str) -> bool:
     return re.search(muster, frage_f) is not None
 
 
-def _gremium_in_frage(store, question: str) -> str | None:
-    """Gefaltetes Namens-Fragment des gefragten Gremiums, ``"rat"`` fürs
-    Plenum, None ohne Gremium. Vollnamen kommen aus dem Bestand (sie ändern
-    sich über die Jahre), Kurzformen („Bauausschuss") aus der Alias-Tabelle.
-    „Rat"/„Stadtrat" allein ist bewusst NUR ein Gremium-Signal — den Ausschlag
-    gibt erst das Datum bzw. die Sitzungs-Phrase (finde_sitzungen)."""
+def gremien_in_frage(store, question: str) -> list[str]:
+    """Alle gefalteten Namens-Fragmente der in der Frage genannten Gremien
+    (Vollnamen aus dem Bestand + Kurzformen/Kürzel wie AFB, EGH, AFWI, ASB),
+    ohne Doppelte."""
     frage_f = f" {_falte(question)} "
-    beste: str | None = None
+    gefunden: list[str] = []
+
+    def _hinzu(frag: str) -> None:
+        if any(frag == g or frag in g or g in frag for g in gefunden):
+            return
+        gefunden.append(frag)
+
     try:
         namen = store.get_all_committee_names()
     except Exception:  # noqa: BLE001
         namen = []
-    for name in namen:
+    # Längste Vollnamen zuerst, damit ein voller Ausschussname vor einem
+    # Teilnamen steht.
+    for name in sorted(namen, key=lambda n: -len(_falte(n))):
         name_f = _falte(name)
-        if name_f != "rat" and len(name_f) > len(beste or "") \
-                and _gremium_genannt(name_f, frage_f):
-            beste = name_f
-    if beste:
-        return beste
+        if name_f and name_f != "rat" and _gremium_genannt(name_f, frage_f):
+            _hinzu(name_f)
     for kurz, fragment in _GREMIUM_ALIASE.items():
         if _gremium_genannt(kurz, frage_f):
-            return fragment
-    if re.search(r" (stadt)?rat(s|es|ssitzung|sversammlung)? ", frage_f):
-        return "rat"
-    return None
+            _hinzu(fragment)
+    if not gefunden and re.search(r" (stadt)?rat(s|es|ssitzung|sversammlung)? ", frage_f):
+        gefunden.append("rat")
+    return gefunden
+
+
+def _gremium_in_frage(store, question: str) -> str | None:
+    """Gefaltetes Namens-Fragment des gefragten Gremiums, ``"rat"`` fürs
+    Plenum, None ohne Gremium. Vollnamen kommen aus dem Bestand (sie ändern
+    sich über die Jahre), Kurzformen („Bauausschuss", „AWB", „EGH") aus der
+    Alias-Tabelle. „Rat"/„Stadtrat" allein ist bewusst NUR ein Gremium-Signal —
+    den Ausschlag gibt erst das Datum bzw. die Sitzungs-Phrase (finde_sitzungen)."""
+    gremien = gremien_in_frage(store, question)
+    return gremien[0] if gremien else None
 
 
 def _gremium_passt(fragment: str, committee: str | None) -> bool:
@@ -2530,6 +2590,15 @@ _SITZUNG_ANLASS_RE = re.compile(
     r"ergebnis\w*|(?:he)?rausgekommen|besprochen|passiert|gelaufen)\b")
 _SITZUNG_ZURUECK_RE = re.compile(
     r"\b(letzt\w*|juengst\w*|vergangen\w*|vorig\w*)\s+(rats)?sitzung\b|\bzuletzt\b")
+#: Kurzform ohne das Wort „Sitzung“ („Wann war der letzte AWB?“, „Wann ist der
+#: nächste EGH?“). Greift NUR ohne Thema (``sitzungsfrage_ohne_thema``) und
+#: schließt Zeiträume („letztes Jahr“, „nächsten Monat“) ausdrücklich aus.
+_SITZUNG_ZURUECK_KURZ_RE = re.compile(
+    r"\b(letzt\w*|juengst\w*|vergangen\w*|vorig\w*)\b"
+    r"(?!\s+(?:jahr\w*|monat\w*|woche\w*|quartal\w*|wahlperiode\w*))")
+_SITZUNG_VORAUS_KURZ_RE = re.compile(
+    r"\b(naechst\w*|kommend\w*)\b"
+    r"(?!\s+(?:jahr\w*|monat\w*|woche\w*|quartal\w*|wahlperiode\w*))")
 #: Nur die ausdrückliche Sitzungs-Phrase („letzte Ratssitzung") — ohne das
 #: nackte „zuletzt". Der Unterschied entscheidet, ob eine Frage die SITZUNG
 #: meint oder ein THEMA, siehe `sitzungsfrage_ohne_thema`.
@@ -2541,6 +2610,7 @@ _SITZUNG_LETZTE_RE = re.compile(
 #: ist der Gegenstand der Frage — und dann ist es keine Sitzungsfrage mehr.
 _SITZUNG_FUELLWOERTER = frozenset({
     "zuletzt", "letzte", "letzten", "letzter", "juengst", "juengste", "juengsten",
+    "naechste", "naechsten", "naechster", "kommende", "kommenden", "kommender",
     "sitzung", "sitzungen", "ratssitzung", "ratssitzungen", "plenum", "gremium",
     "beschluesse", "beschluss", "entschieden", "entscheidung", "entscheidungen",
     "tagesordnung", "ergebnis", "ergebnisse", "abgestimmt", "beraten", "getagt",
@@ -2710,7 +2780,10 @@ def _finde_sitzungen(store, question: str) -> list[dict]:
             tag = str(rows[0]["session_date"])[:10]
             rows = store.sessions_on(tag) or [
                 r for r in alle if str(r.get("session_date") or "")[:10] == tag]
-    elif committee and _SITZUNG_ZURUECK_RE.search(frage_f):
+    elif committee and (
+            _SITZUNG_ZURUECK_RE.search(frage_f)
+            or (_SITZUNG_ZURUECK_KURZ_RE.search(frage_f)
+                and sitzungsfrage_ohne_thema(question, committee))):
         # „zuletzt zum Radverkehr" ist eine Themenfrage mit Zeitbezug, keine
         # Sitzungsfrage — siehe `sitzungsfrage_ohne_thema`. Nur die
         # ausdrückliche Sitzungs-Phrase darf ein Thema mitführen.
@@ -2728,7 +2801,10 @@ def _finde_sitzungen(store, question: str) -> list[dict]:
                         and store.decision_ids_der_sitzung(r["ksinr"]):
                     rows.append(r)
                     break
-    elif committee and _SITZUNG_VORAUS_RE.search(frage_f):
+    elif committee and (
+            _SITZUNG_VORAUS_RE.search(frage_f)
+            or (_SITZUNG_VORAUS_KURZ_RE.search(frage_f)
+                and sitzungsfrage_ohne_thema(question, committee))):
         rows = [r for r in store.upcoming_sessions(limit=40)
                 if _gremium_passt(committee, r.get("committee"))][:1]
     out: list[dict] = []
@@ -2825,6 +2901,329 @@ def seither_block(stationen: list[dict] | None) -> str:
     return ("\nSEIT DEM JÜNGSTEN BESCHLUSS (aus den Tagesordnungen — spätere Stationen der Vorlagen "
             "oben, zu denen es noch keinen ausgewerteten Beschluss gibt). Geht es um den Stand, "
             "gehören sie in die Antwort, mit Datum; NIE mit [id]:\n" + "\n".join(zeilen) + "\n")
+
+
+# ---- Direkte Vorlagen-Suche & Zwischenzone (aktuelle Vorlagen ohne Protokoll) ---
+
+#: Oldenburger Vorlagennummern wie „22/0257", „22/0730/1" oder „26/0916".
+#: Validiert wird immer gegen die Datenbank, sodass Monatsangaben wie „10/2026"
+#: nicht versehentlich greifen.
+_VORLAGE_NR_RE = re.compile(r"(?<![/\d])(\d{2}/\d{4}(?:/\d+)?)(?![/\d])")
+
+#: Zeichen-Budget für Auszüge direkt gefragter oder aktueller Vorlagen.
+DIREKTE_VORLAGE_ZEICHEN = 3200
+AKTUELLE_VORLAGE_ZEICHEN_WENIGE = 2200
+AKTUELLE_VORLAGE_ZEICHEN_MEHRERE = 1400
+
+#: Generische Wörter, die in der Zwischenzone keinen Titel-Treffer begründen
+#: dürfen (Stoppliste von `kommende_beratungen` plus Frage- und Verfahrensworte).
+_AKTUELL_STOPP = frozenset({
+    "stand", "sachstand", "aktuell", "aktuelle", "aktuellen", "aktueller",
+    "beschluss", "beschlusse", "beschluesse", "beschlossen", "entschieden",
+    "stadt", "oldenburg", "oldenburger", "planung", "planungen", "bericht",
+    "berichte", "vorlage", "vorlagen", "thema", "themen", "strasse", "strassen",
+    "sitzung", "sitzungen", "ausschuss", "ausschusses", "ausschuesse",
+    "ausschuessen", "gremium", "gremien", "rat", "stadtrat", "verwaltung",
+    "antrag", "antraege", "anfrage", "anfragen", "mitteilung", "mitteilungen",
+    "tagesordnung", "protokoll", "entwurf", "jahre", "jahr", "jahren",
+    "daten", "datum", "suche", "suchen", "nenne", "zeige", "fasse", "zusammen",
+    "letzte", "letzten", "letzter", "naechste", "naechsten", "naechster",
+    "kommende", "kommenden", "zukuenftige", "zukuenftigen", "jeweiligen",
+    "jeweilige", "heraus", "einmal", "bitte", "welche", "welcher", "welches",
+    "welchen", "wurde", "wurden", "wird", "werden", "gibt", "stehen", "steht",
+    "sitzt", "sitzen", "haben", "hatte", "sind", "sein", "seine", "seiner",
+    "diese", "dieser", "dieses", "diesen", "ueber", "unter", "durch", "gegen",
+    "nach", "fuer", "beim", "nicht", "noch", "auch", "schon", "mehr", "alles",
+    "etwas", "festlegen", "festgelegt", "gmbh", "eigenbetrieb", "betriebsausschuss",
+    "allgemeine", "angelegenheiten", "beteiligungen", "digitalisierung",
+    "internationale", "zusammenarbeit", "hochbau",
+})
+
+
+def vorlagennummern_in_frage(*fragen: str) -> list[str]:
+    """Eindeutige Vorlagennummern (``YY/NNNN`` oder ``YY/NNNN/R``) aus den
+    übergebenen Fragetexten, in Fundreihenfolge."""
+    out: list[str] = []
+    gesehen: set[str] = set()
+    for text in fragen:
+        for nr in _VORLAGE_NR_RE.findall(text or ""):
+            if nr not in gesehen:
+                gesehen.add(nr)
+                out.append(nr)
+    return out
+
+
+def direkte_vorlagen(store, *fragen: str) -> list[dict]:
+    """Explizit genannte Vorlagennummern gegen ``council_templates`` und
+    ``council_decisions`` auflösen. Nur real existierende Nummern überleben —
+    Monatsangaben wie ``10/2026`` fallen sauber heraus."""
+    nrs = vorlagennummern_in_frage(*fragen)
+    if not nrs:
+        return []
+    try:
+        by_nr = store.decision_ids_for_vorlagen(nrs)
+    except Exception:  # noqa: BLE001
+        by_nr = {}
+    out: list[dict] = []
+    for nr in nrs[:6]:
+        try:
+            vor = store.get_vorlage_by_nr(nr)
+        except Exception:  # noqa: BLE001
+            vor = None
+        dids = list(by_nr.get(nr) or [])
+        if not dids and vor and vor.get("template_number") and vor["template_number"] != nr:
+            try:
+                dids = list(store.decision_ids_for_vorlagen([vor["template_number"]]).get(
+                    vor["template_number"], []))
+            except Exception:  # noqa: BLE001
+                dids = []
+        if not vor and not dids:
+            continue
+        out.append({
+            "template_number": (vor.get("template_number") if vor else nr) or nr,
+            "requested_number": nr,
+            "kvonr": vor.get("kvonr") if vor else None,
+            "title": (vor.get("title") or "") if vor else "",
+            "kind": (vor.get("kind") or "") if vor else "",
+            "raw_text": (vor.get("raw_text") or "") if vor and vor.get("status") == "ok" else "",
+            "decision_ids": dids,
+        })
+    return out
+
+
+def _wortstamm_kurz(wort: str) -> str:
+    """Einfache Endungs-Kürzung für den deutschen Titel-Abgleich in der
+    Zwischenzone (``beratendes`` → ``beratend``, ``mitglieder`` → ``mitglied``)."""
+    for endung in ("ungen", "ender", "endes", "ende", "ern", "ung", "end", "er", "en", "es", "e", "s", "n"):
+        if len(wort) - len(endung) >= 5 and wort.endswith(endung):
+            return wort[:-len(endung)]
+    return wort
+
+
+def _wort_trifft_titel(w: str, titel_worte: list[str]) -> bool:
+    """Prüft, ob Suchwort ``w`` (gefaltet) ein Wort im Vorlagentitel trifft —
+    inkl. deutscher Komposita (``termine`` in ``sitzungstermine``,
+    ``haushalt`` in ``haushaltsentwurf``)."""
+    stamm = _wortstamm_kurz(w)
+    for tw in titel_worte:
+        if not tw or tw in _AKTUELL_STOPP:
+            continue
+        if len(w) == 4:
+            if tw == w or tw.startswith(w):
+                return True
+        else:
+            if w in tw or stamm in tw:
+                return True
+            if len(tw) >= 6 and tw in w:
+                return True
+    return False
+
+
+def _frage_woerter_aktuell(text: str, gremien_woerter: set[str]) -> tuple[set[str], set[str]]:
+    """Inhaltliche Suchwörter und 4-stellige Jahreszahlen (2025–2030) aus einer
+    Frage, bereinigt um Stoppwörter, Gremiumsnamen und Gremien-Kürzel."""
+    worte: set[str] = set()
+    jahre: set[str] = set()
+    for tok in re.split(r"[^a-z0-9]+", _falte(text or "")):
+        if not tok:
+            continue
+        if re.fullmatch(r"20[2-3]\d", tok):
+            jahre.add(tok)
+            continue
+        if len(tok) < 4 or tok.isdigit():
+            continue
+        if tok in _AKTUELL_STOPP or tok in _GREMIUM_ALIASE or tok in gremien_woerter:
+            continue
+        worte.add(tok)
+    return worte, jahre
+
+
+def finde_aktuelle_vorlagen(store, question: str, expanded: str = "", *,
+                            sitzungen: list[dict] | None = None,
+                            direkte: list[dict] | None = None,
+                            limit: int = 6) -> list[dict]:
+    """Passende Vorlagen aus der „Zwischenzone“ (aktuelle und kommende
+    Sitzungen, zu denen noch kein ausgewertetes Protokoll vorliegt).
+
+    Schließt die 4–8-Wochen-Lücke zwischen Tagesordnung und Protokoll:
+    Sitzungstermine fürs Folgejahr, Wirtschaftspläne, Haushaltsentwürfe und
+    aktuelle Ausschuss-Berichte stehen längst in ``council_templates``,
+    erscheinen aber noch nicht in ``council_decisions``."""
+    from datetime import date as _date
+
+    try:
+        kandidaten = store.aktuelle_vorlagen_ohne_beschluss()
+    except Exception:  # noqa: BLE001
+        return []
+    if not kandidaten:
+        return []
+
+    # Rein historische Jahresfragen (z. B. „Was wurde 2019 beschlossen?") nicht
+    # mit aktuellen 2026/2027-Vorlagen vermischen.
+    alle_jahre = {int(j) for j in re.findall(r"\b(19\d{2}|20\d{2})\b", question or "")}
+    heute_jahr = _date.today().year
+    if alle_jahre and max(alle_jahre) < heute_jahr - 1:
+        return []
+
+    gremien = gremien_in_frage(store, question)
+    # Gremiumswörter aus den Suchbegriffen nehmen, damit „Ausschuss für
+    # Wirtschaftsförderung“ allein nicht jede beliebige AFWI-Vorlage trifft.
+    gremien_woerter = {t for g in gremien for t in g.split() if len(t) >= 4}
+    for s in sitzungen or []:
+        for t in _falte(s.get("committee") or "").split():
+            if len(t) >= 4:
+                gremien_woerter.add(t)
+
+    q_worte, q_jahre = _frage_woerter_aktuell(question, gremien_woerter)
+    e_worte, e_jahre = _frage_woerter_aktuell(expanded, gremien_woerter)
+    e_worte -= q_worte
+    jahre = q_jahre | e_jahre
+    if not q_worte and not e_worte:
+        return []
+
+    schon_direkt = {d.get("template_number") for d in (direkte or []) if d.get("template_number")}
+    session_ksinrs = {s.get("ksinr") for s in (sitzungen or []) if s.get("ksinr")}
+
+    bewertet: list[tuple[tuple, dict]] = []
+    for r in kandidaten:
+        nr = (r.get("template_number") or "").strip()
+        if not nr or nr in schon_direkt:
+            continue
+        titel_f = _falte(r.get("title") or "")
+        titel_worte = [t for t in re.split(r"[^a-z0-9]+", titel_f) if t]
+        q_hits = sum(1 for w in q_worte if _wort_trifft_titel(w, titel_worte))
+        e_hits = sum(1 for w in e_worte if _wort_trifft_titel(w, titel_worte))
+        jahr_hits = sum(1 for j in jahre if j in titel_worte)
+        in_session = r.get("ksinr") in session_ksinrs
+        gremium_idx = next(
+            (idx for idx, g in enumerate(gremien) if _gremium_passt(g, r.get("committee"))),
+            -1,
+        )
+        gremium_match = gremium_idx >= 0
+
+        # Präzisions-Tor: Mindestens ein echtes Inhaltswort muss im Titel
+        # treffen. Ohne Gremiums- oder Sitzungsanker reicht ein bloßer
+        # Expansions-Treffer nicht — das schützt vor Rauschen.
+        if q_hits == 0 and e_hits == 0:
+            continue
+        if not in_session and not gremium_match:
+            if q_hits == 0:
+                continue
+            if q_hits == 1 and jahr_hits == 0 and e_hits == 0:
+                # Ein einzelnes kurzes Wort ohne Jahres- oder Zusatztreffer
+                # darf nur greifen, wenn es hinreichend spezifisch (≥ 6 Zeichen) ist.
+                if not any(len(w) >= 6 and _wort_trifft_titel(w, titel_worte) for w in q_worte):
+                    continue
+
+        score = (
+            (30 if in_session else 0)
+            + (18 if gremium_match else 0)
+            + q_hits * 12
+            + e_hits * 4
+            + jahr_hits * 5
+        )
+        # Bei Punktgleichstand gewinnt die knappere, passgenauere Vorlage
+        # („Haushalt 2027 - Verwaltungsentwurf" vor zwölf einzelnen
+        # Teilhaushalten).
+        dichte = round((q_hits + jahr_hits + e_hits) / max(1, len(titel_worte)), 3)
+        bewertet.append(((score, q_hits, jahr_hits, dichte, str(r.get("session_date") or "")),
+                         {**r, "_gremium_idx": gremium_idx, "_in_session": in_session}))
+
+    if not bewertet:
+        return []
+
+    # Hat die Frage eine konkrete Sitzung aufgelöst und dort mindestens eine
+    # Vorlage getroffen, bleiben wir in dieser Sitzung (z. B. EGH am 3.12.).
+    if session_ksinrs and any(item["_in_session"] for _k, item in bewertet):
+        bewertet = [(k, item) for k, item in bewertet if item["_in_session"]]
+    # Hat die Frage bestimmte Gremien genannt (z. B. AFB, EGH, AFWI, ASB) und
+    # dort getroffen, füllen keine ungenannten Ausschüsse die Plätze.
+    elif gremien and any(item["_gremium_idx"] >= 0 for _k, item in bewertet):
+        bewertet = [(k, item) for k, item in bewertet if item["_gremium_idx"] >= 0]
+
+    bewertet.sort(key=lambda t: t[0], reverse=True)
+
+    # Bei mehreren genannten Gremien (AFB, EGH, AFWI, ASB) zuerst je Gremium
+    # den besten Treffer ziehen, damit alle genannten Ausschüsse vorkommen.
+    auswahl: list[dict] = []
+    gesehen_nr: set[str] = set()
+    if len(gremien) > 1:
+        je_gremium: dict[int, dict] = {}
+        for _k, item in bewertet:
+            gi = item["_gremium_idx"]
+            if gi >= 0 and gi not in je_gremium:
+                je_gremium[gi] = item
+        for gi in sorted(je_gremium):
+            it = je_gremium[gi]
+            if len(auswahl) < limit and it["template_number"] not in gesehen_nr:
+                gesehen_nr.add(it["template_number"])
+                auswahl.append(it)
+    for _k, item in bewertet:
+        if len(auswahl) >= limit:
+            break
+        if item["template_number"] not in gesehen_nr:
+            gesehen_nr.add(item["template_number"])
+            auswahl.append(item)
+
+    from council import vorlagen as vorlagen_mod
+    texte = store.vorlage_texts_for([a["template_number"] for a in auswahl])
+    budget = AKTUELLE_VORLAGE_ZEICHEN_WENIGE if len(auswahl) <= 2 else AKTUELLE_VORLAGE_ZEICHEN_MEHRERE
+    out: list[dict] = []
+    for a in auswahl:
+        nr = a["template_number"]
+        raw = texte.get(nr) or ""
+        out.append({
+            "template_number": nr,
+            "kvonr": a.get("kvonr"),
+            "title": a.get("title") or "",
+            "committee": a.get("committee") or "",
+            "session_date": a.get("session_date") or "",
+            "ksinr": a.get("ksinr"),
+            "item_number": a.get("item_number") or "",
+            "kind": a.get("kind") or "",
+            "excerpt": vorlagen_mod.excerpt(raw, budget) if raw else "",
+        })
+    return out
+
+
+def aktuelle_vorlagen_block(vorlagen: list[dict] | None, *, direkt: bool = False) -> str:
+    """Kontext-Absatz für aktuelle Vorlagen (noch ohne ausgewertetes Protokoll)
+    oder direkt per Vorlagennummer gefragte Vorlagen ohne Beschluss."""
+    if not vorlagen:
+        return ""
+    from council import vorlagen as vorlagen_mod
+
+    zeilen: list[str] = []
+    for v in vorlagen[:8]:
+        nr = v.get("template_number") or "?"
+        titel = " ".join(str(v.get("title") or "").split())[:180]
+        kopf_teile = [f"Vorlage {nr}"]
+        if v.get("committee"):
+            kopf_teile.append(str(v["committee"]))
+        if v.get("session_date"):
+            kopf_teile.append(f"Sitzung am {_datum_de(v['session_date'])}")
+        if v.get("item_number"):
+            kopf_teile.append(f"TOP {v['item_number']}")
+        auszug = v.get("excerpt") or ""
+        if not auszug and v.get("raw_text"):
+            auszug = vorlagen_mod.excerpt(v["raw_text"], DIREKTE_VORLAGE_ZEICHEN)
+        block = f"- {' · '.join(kopf_teile)}: „{titel}“"
+        if auszug:
+            block += f"\n  Inhalt der Vorlage: {auszug}"
+        zeilen.append(block)
+    if direkt:
+        return ("\nDIREKT GEFRAGTE VORLAGE(N) (aus den Ratsvorlagen — noch ohne ausgewerteten "
+                "Beschluss im Protokollarchiv; beantworte die Frage direkt daraus und nenne die "
+                "Vorlagennummer wie „Laut Vorlage 26/0916 …“, NIE eine erfundene [id]):\n"
+                + "\n".join(zeilen) + "\n")
+    return ("\nAKTUELLE VORLAGEN AUS LAUFENDEN UND KOMMENDEN SITZUNGEN (bereits im "
+            "Ratsinformationssystem veröffentlicht, Protokoll/Beschluss folgt erst Wochen nach "
+            "der Sitzung). Das sind vollwertige Primärquellen für aktuelle Termine, "
+            "Wirtschaftspläne, Haushaltsentwürfe und Ausschuss-Berichte — beantworte die Frage "
+            "direkt daraus, nenne Vorlagennummer, Gremium und Sitzungsdatum (z. B. „Laut Vorlage "
+            "26/0916 für den Ausschuss für Finanzen und Beteiligungen am 02.12.2026 …“) und "
+            "vermerke kurz, dass noch kein Protokoll vorliegt; NIE eine erfundene [id]:\n"
+            + "\n".join(zeilen) + "\n")
 
 
 #: „Wo finde ich Ergebnisse der Ausschusssitzung?" (29.09.2026) — eine Frage
@@ -3072,7 +3471,8 @@ def _build_context(candidates: list[dict]) -> str:
         # Datum deutsch: das Modell übernimmt Formate aus dem Kontext wörtlich,
         # ein ISO-Datum landet sonst als „am 2026-06-01" in der Antwort.
         date = _datum_de(c["session_date"]) if c.get("session_date") else None
-        meta = " · ".join(p for p in (c.get("committee"), date, c.get("outcome")) if p)
+        vorlage = f"Vorlage {c['template_number']}" if c.get("template_number") else None
+        meta = " · ".join(p for p in (c.get("committee"), date, vorlage, c.get("outcome")) if p)
         body = (c.get("summary") or c.get("official_text") or "").strip()[:450]
         # Abgelehnt/vertagt: `official_text` ist nur der Vorschlag, und ältere
         # `summary`-Sätze beschreiben ihn als beschlossen (23.09.2026: 5988
@@ -3282,7 +3682,8 @@ def deep_bericht_stream(question: str, candidates: list[dict],
                         geld: dict | None = None,
                         stand: dict | None = None,
                         notizen: str = "",
-                        umfang: str = ""):
+                        umfang: str = "",
+                        aktuelle_vorlagen: list[dict] | None = None):
     """Der lange Deep-Research-Bericht als Token-Stream (Task 34).
 
     ``notizen`` ist der Block aus dem Nachfassen (``research_agent.notes_block``):
@@ -3310,7 +3711,8 @@ def deep_bericht_stream(question: str, candidates: list[dict],
     prompt = deep_bericht_prompt(question, candidates, presse=presse, staedte=staedte,
                                  debatten=debatten, haushalt=haushalt, planungen=planungen,
                                  anlagen=anlagen, taxes=taxes, tax_capacity=tax_capacity,
-                                 geld=geld, stand=stand, notizen=notizen, umfang=umfang)
+                                 geld=geld, stand=stand, notizen=notizen, umfang=umfang,
+                                 aktuelle_vorlagen=aktuelle_vorlagen)
     # Der Denkaufwand je Modell UND Feature, wie bei Lotti und der Antwort
     # (`llm.WEB_DENKAUFWAND`) — bis 23.09.2026 stand hier nur DeepSeeks
     # Aus-Schalter, der Bericht lief also immer mit der Vorgabe des Anbieters.
@@ -3332,7 +3734,8 @@ def deep_bericht_prompt(question: str, candidates: list[dict],
                         geld: dict | None = None,
                         stand: dict | None = None,
                         notizen: str = "",
-                        umfang: str = "") -> str:
+                        umfang: str = "",
+                        aktuelle_vorlagen: list[dict] | None = None) -> str:
     """Der Prompt des Berichts — Auftrag, Unterlagen, Frage. Eigene Funktion,
     weil die Prüfung des Entwurfs (:func:`deep_pruefe`) dieselben Unterlagen
     braucht wie der Bericht."""
@@ -3343,7 +3746,8 @@ def deep_bericht_prompt(question: str, candidates: list[dict],
                                             haushalt=haushalt, planungen=planungen,
                                             anlagen=anlagen, taxes=taxes,
                                             tax_capacity=tax_capacity, geld=geld,
-                                            stand=stand, notizen=notizen))
+                                            stand=stand, notizen=notizen,
+                                            aktuelle_vorlagen=aktuelle_vorlagen))
 
 
 def deep_unterlagen(question: str, candidates: list[dict],
@@ -3357,7 +3761,8 @@ def deep_unterlagen(question: str, candidates: list[dict],
                     tax_capacity: dict | None = None,
                     geld: dict | None = None,
                     stand: dict | None = None,
-                    notizen: str = "") -> dict[str, str]:
+                    notizen: str = "",
+                    aktuelle_vorlagen: list[dict] | None = None) -> dict[str, str]:
     """Die Unterlagen des Berichts als Prompt-Teile ``context``, ``zusatz``,
     ``planungen`` — dieselben für den Bericht in einem Zug und für den
     Bericht aus Bausteinen (``council/report_plan.py``)."""
@@ -3366,6 +3771,7 @@ def deep_unterlagen(question: str, candidates: list[dict],
     # kurze Antwort — die Fachwörter darin tragen also ohnehin ihre Erklärung
     # als Tooltip. Ohne diesen Block hätte nur der Prompt sie nicht gehabt.
     zusatz = (_glossar_block(begriffe_fuer(question))
+              + _fremd(aktuelle_vorlagen_block(aktuelle_vorlagen))
               + _fremd(_debatten_block(debatten, text_max=DEEP_DEBATTE_TEXT_MAX,
                                        answer_max=DEEP_DEBATTE_ANTWORT_MAX))
               + _fremd(_presse_block(presse))
