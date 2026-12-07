@@ -33529,6 +33529,10 @@
             "title": "Q",
             "type": "string"
           },
+          "searched": {
+            "title": "Searched",
+            "type": "string"
+          },
           "topics": {
             "items": {
               "$ref": "#/components/schemas/PublicSearchTopic"
@@ -33543,6 +33547,7 @@
         },
         "required": [
           "q",
+          "searched",
           "total",
           "offset",
           "limit",

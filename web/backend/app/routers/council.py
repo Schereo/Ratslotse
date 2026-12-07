@@ -22,6 +22,7 @@ from council.cities.store import CitiesStore
 from pathlib import Path
 
 from council import indexnow, live_agenda, page_images, ris
+from council.decision_search import keywords_of_question
 from council.store import CouncilStore
 from council.topics import POLICY_FIELDS
 from council.goals import GOALS
@@ -4871,11 +4872,13 @@ def public_search(
     pages whose name matches. Public, rate-limited per address."""
     q = " ".join(q.split())
     if len(q) < 2:
-        return {"q": q, "total": 0, "offset": offset, "limit": PUBLIC_SEARCH_LIMIT,
+        return {"q": q, "searched": q, "total": 0, "offset": offset, "limit": PUBLIC_SEARCH_LIMIT,
                 "decisions": [], "topics": []}
     public_search_limiter.check(request)
-    total = store.count_decisions(q, "", "", "", "", "", "", "")
-    rows = store.search_decisions(q, "", "", "", "", "", "", "", sort="date_desc",
+    # A question becomes its keywords (council/decision_search.py).
+    searched = keywords_of_question(q)
+    total = store.count_decisions(searched, "", "", "", "", "", "", "")
+    rows = store.search_decisions(searched, "", "", "", "", "", "", "", sort="date_desc",
                                   limit=PUBLIC_SEARCH_LIMIT, offset=offset)
     decisions: list[PublicSearchDecision] = [{
         "id": r["id"], "title": r.get("title"), "committee": r.get("committee"),
@@ -4884,8 +4887,8 @@ def public_search(
         "ksinr": r.get("ksinr"),
         "summary": _kurz(r.get("simple_summary") or r.get("summary")),
     } for r in rows]
-    topics = cast(list[PublicSearchTopic], store.topics_by_name(q)) if offset == 0 else []
-    return {"q": q, "total": total, "offset": offset, "limit": PUBLIC_SEARCH_LIMIT,
+    topics = cast(list[PublicSearchTopic], store.topics_by_name(searched)) if offset == 0 else []
+    return {"q": q, "searched": searched, "total": total, "offset": offset, "limit": PUBLIC_SEARCH_LIMIT,
             "decisions": decisions, "topics": topics}
 
 

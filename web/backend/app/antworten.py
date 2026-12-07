@@ -5759,6 +5759,9 @@ class PublicSearch(TypedDict):
     version of the search in the app: no filters, no personal data, no model
     call (page `/suche`)."""
     q: str
+    #: What was searched for: the keywords of `q` once question words, the
+    #: council and the city are dropped (`keywords_of_question`).
+    searched: str
     total: int
     offset: int
     limit: int
