@@ -6,6 +6,7 @@ import logging
 import secrets
 import sqlite3
 from datetime import datetime, timedelta
+from typing import cast
 
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, status
@@ -197,7 +198,9 @@ def delivery_ask(
     gewählt hätte — die Regel steht in ``Store.delivery_ask``. Beantwortet wird
     die Frage über ``PUT /account/delivery`` (``email`` oder ``off``).
     """
-    return store.delivery_ask(user["id"])
+    # `cast` wie bei den Admin-Zahlen: Der Store baut ein `dict`, die Form hält
+    # `DeliveryAsk` in `antworten.py` fest — `kern/` kennt `app` nicht.
+    return cast("DeliveryAsk", store.delivery_ask(user["id"]))
 
 
 @router.get("/notifications")
