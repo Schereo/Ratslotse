@@ -4299,6 +4299,23 @@ class Store:
                 "WHERE status = 'laeuft'", (now,))
             return cur.rowcount
 
+    def deep_jobs_als_fehler(self, job_ids: list[str]) -> int:
+        """Beim Backend-Stopp: nur die GENANNTEN Jobs, und nur solange sie
+        laufen, als Fehler markieren — die eigenen des stoppenden Prozesses.
+
+        Bei Blau/Grün (deploy/blaugruen/README.md) läuft der nächste Prozess
+        schon, wenn dieser stoppt; ein pauschales „alles, was läuft" träfe
+        dessen frisch gestartete Recherchen."""
+        if not job_ids:
+            return 0
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        ph = ",".join("?" * len(job_ids))
+        with self._conn:
+            cur = self._conn.execute(
+                "UPDATE deep_research_jobs SET status = 'fehler', updated = ? "
+                f"WHERE status = 'laeuft' AND id IN ({ph})", (now, *job_ids))
+            return cur.rowcount
+
     def deep_jobs_inhalt_loeschen(self, user_id: int) -> int:
         """„Alle Gespräche löschen" erfasst auch die Recherchen des Kontos.
 

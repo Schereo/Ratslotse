@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import logging
+import os
+import urllib.error
+import urllib.request
 import warnings
 from contextlib import asynccontextmanager
 
@@ -122,9 +125,15 @@ def _deep_jobs_aufraeumen() -> None:
 
         store = Store(get_settings().ratslotse_db)
         try:
-            n = store.deep_jobs_verwaiste_beenden()
-            if n:
-                logger.warning("%d verwaiste Recherche-Jobs als Fehler markiert", n)
+            if _andere_farbe_laeuft():
+                # Blau/Grün: Die laufenden Jobs gehören der Farbe, die gerade
+                # noch ausliefert — ihre Threads leben. Sie markiert sie beim
+                # eigenen Stopp selbst (_eigene_recherchen_beenden).
+                logger.info("Andere Farbe läuft noch — ihre Recherchen bleiben unberührt")
+            else:
+                n = store.deep_jobs_verwaiste_beenden()
+                if n:
+                    logger.warning("%d verwaiste Recherche-Jobs als Fehler markiert", n)
             # Speicherfrist der Recherchen ohne Einwilligung — täglich macht
             # das scripts/speicherfristen.py, hier zusätzlich bei jedem Start,
             # damit die Frist auch ohne eingerichtete crontab-Zeile greift.
@@ -137,6 +146,47 @@ def _deep_jobs_aufraeumen() -> None:
         pass
 
 
+def _andere_farbe_laeuft() -> bool:
+    """Blau/Grün (deploy/blaugruen/README.md): Antwortet die API der anderen
+    Farbe? Dann startet dieser Prozess gerade NEBEN ihr (Deploy), und ihre
+    Recherchen laufen noch. Ohne Farbe (lokal, Tests) gibt es keine andere."""
+    andere = os.environ.get("RATSLOTSE_ANDERE_API")
+    if not andere:
+        return False
+    try:
+        with urllib.request.urlopen(f"{andere}/api/health", timeout=2):
+            return True
+    except urllib.error.HTTPError:
+        return True  # antwortet, nur nicht mit 200 — sie läuft
+    except Exception:  # noqa: BLE001 — keine Antwort heißt: läuft nicht
+        return False
+
+
+def _eigene_recherchen_beenden() -> None:
+    """Beim Stoppen: die Recherchen DIESES Prozesses ehrlich als Fehler
+    markieren; ihre Threads sterben gleich mit ihm. Bisher genügte dafür der
+    nächste Start (_deep_jobs_aufraeumen). Bei Blau/Grün läuft der nächste
+    Prozess aber schon und lässt fremde Jobs in Ruhe — ohne diesen Schritt
+    blieben sie für immer auf „läuft"."""
+    from . import deepresearch
+
+    ids = deepresearch.laufende_ids()
+    if not ids:
+        return
+    try:
+        from kern.store import Store
+
+        store = Store(get_settings().ratslotse_db)
+        try:
+            n = store.deep_jobs_als_fehler(ids)
+        finally:
+            store.close()
+        if n:
+            logger.warning("%d laufende Recherche-Jobs beim Stoppen als Fehler markiert", n)
+    except Exception:  # noqa: BLE001 — z. B. hinter der Wartungsbarriere; dann räumt der nächste Start
+        pass
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):  # noqa: ANN001
     _startup_checks()
@@ -144,6 +194,7 @@ async def lifespan(app: FastAPI):  # noqa: ANN001
     _deep_jobs_aufraeumen()
     _warm_models()
     yield
+    _eigene_recherchen_beenden()
 
 
 settings = get_settings()

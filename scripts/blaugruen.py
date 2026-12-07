@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+"""Blau/Grün: neuen Stand neben dem laufenden starten, prüfen, umschalten.
+
+**Wozu.** Bis 12/2026 startete jeder Deploy API und Frontend neu, und die
+Seite war in dieser Zeit weg. Auf Prod dauerte das rund 40 Sekunden, bei bis
+zu acht Deploys am Tag. Jetzt laufen beide Dienste in zwei Farben (blau, grün)
+mit eigenen Ports. Eine nginx-Weiche auf der VM hält die bekannten Adressen
+(:3000 für den Edge, 127.0.0.1:8000 für alles Lokale) und zeigt auf genau eine
+Farbe. Ein Deploy startet die ANDERE Farbe mit dem neuen Stand, prüft sie,
+stellt die Weiche um und stoppt die alte Farbe erst danach.
+
+**Was ein Deploy NICHT abdeckt.** Den Code tauscht der Deploy schon vorher auf
+der Platte aus (git reset bzw. rsync). Die alte Farbe läuft also bis zum
+Umschalten auf Dateien, die nicht mehr ihre sind. Das war mit dem Neustart
+vorher genauso. Migrationen laufen, sobald die neue Farbe die Datenbank
+öffnet, also schon während die alte noch ausliefert. Auf dev ist das
+vertretbar, Prod braucht dafür die Wartungsbarriere (deploy.yml).
+
+Einrichtung der VM, Rückbau und Hintergrund: deploy/blaugruen/README.md.
+
+Aufrufe auf dem Server, im App-Verzeichnis::
+
+    python3 scripts/blaugruen.py status
+    python3 scripts/blaugruen.py deploy --build web/frontend/.next-build
+    python3 scripts/blaugruen.py neustart   # aktive Farbe neu starten (mit Ausfall)
+
+Rückgabe von ``deploy``:
+  0  umgeschaltet, alles grün
+  2  umgeschaltet, nur Rand-Proben der Rauchprobe rot (wie rauchprobe.py)
+  1  NICHT umgeschaltet oder zurückgeschaltet: Die alte Farbe liefert weiter aus.
+
+Nur Standardbibliothek: Das Skript läuft auch mit dem System-Python.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FRONTEND = ROOT / "web" / "frontend"
+KONFIG = Path("/etc/ratslotse")
+WEICHE = Path("/etc/nginx/ratslotse/aktiv.conf")
+UMSCHALTEN = "/usr/local/sbin/ratslotse-umschalten"
+SYSTEMCTL = "/bin/systemctl"
+FARBEN = ("blau", "gruen")
+#: Die Weiche auf diesem Rechner, so wie Frontend-Rewrites und Skripte sie ansprechen.
+WEICHE_API = "http://127.0.0.1:8000"
+WEICHE_WEB = "http://127.0.0.1:3000"
+#: So lange darf eine Farbe zum Hochfahren brauchen. Die API lädt beim Start
+#: Modelle und Datenbanken (gemessen auf dev: 10 bis 40 s).
+API_START_S = 180
+WEB_START_S = 60
+#: Nach dem Umschalten bekommen laufende Anfragen so lange Zeit, auf der alten
+#: Farbe fertig zu werden, bevor sie stoppt. Ströme (Lotti) brechen danach ab,
+#: und der Client verbindet sich neu, jetzt mit der neuen Farbe.
+AUSLAUF_S = 10
+
+
+class Abbruch(RuntimeError):
+    """Der Deploy hört auf; die Meldung sagt, in welchem Zustand."""
+
+
+@dataclass(frozen=True)
+class Farbe:
+    name: str
+    api_port: int
+    web_port: int
+    next_dir: str
+
+    @property
+    def api(self) -> str:
+        return f"http://127.0.0.1:{self.api_port}"
+
+    @property
+    def web(self) -> str:
+        return f"http://127.0.0.1:{self.web_port}"
+
+    @property
+    def einheiten(self) -> tuple[str, str]:
+        """API zuerst: Das Frontend fragt beim Start schon die API."""
+        return (f"nwz-web-api@{self.name}", f"nwz-web-frontend@{self.name}")
+
+
+def farbe(name: str) -> Farbe:
+    """Ports und Build-Verzeichnis aus /etc/ratslotse/<farbe>.env (einrichten.sh)."""
+    werte: dict[str, str] = {}
+    for zeile in (KONFIG / f"{name}.env").read_text().splitlines():
+        if "=" in zeile and not zeile.lstrip().startswith("#"):
+            k, v = zeile.split("=", 1)
+            werte[k.strip()] = v.strip()
+    return Farbe(name, int(werte["API_PORT"]), int(werte["WEB_PORT"]),
+                 werte["RATSLOTSE_NEXT_DIR"])
+
+
+def aktive_farbe() -> str:
+    if not WEICHE.is_symlink():
+        raise Abbruch(f"{WEICHE} fehlt: Die VM ist nicht für Blau/Grün eingerichtet "
+                      "(deploy/blaugruen/einrichten.sh).")
+    m = re.fullmatch(r"upstream-(blau|gruen)\.conf", os.readlink(WEICHE))
+    if not m:
+        raise Abbruch(f"{WEICHE} zeigt auf {os.readlink(WEICHE)!r}, erwartet upstream-blau/gruen.conf.")
+    return m.group(1)
+
+
+def andere(name: str) -> str:
+    return FARBEN[1 - FARBEN.index(name)]
+
+
+# --- Dienste und HTTP --------------------------------------------------------
+
+def sudo(*befehl: str) -> None:
+    """Genau die Befehle, die /etc/sudoers.d/ratslotse-blaugruen freigibt."""
+    subprocess.run(["sudo", "-n", *befehl], check=True)
+
+
+def dienste(aktion: str, f: Farbe) -> None:
+    einheiten = f.einheiten if aktion != "stop" else tuple(reversed(f.einheiten))
+    for e in einheiten:
+        sudo(SYSTEMCTL, aktion, e)
+
+
+def zustand(einheit: str) -> tuple[str, int]:
+    """ActiveState und NRestarts. Das geht ohne sudo."""
+    aus = subprocess.run([SYSTEMCTL, "show", "-p", "ActiveState", "-p", "NRestarts", einheit],
+                         capture_output=True, text=True, check=False).stdout
+    werte: dict[str, str] = {}
+    for z in aus.splitlines():
+        k, _, v = z.partition("=")
+        werte[k] = v
+    return werte.get("ActiveState", "?"), int(werte.get("NRestarts") or 0)
+
+
+def abruf(url: str, zeitlimit: float = 5) -> tuple[int, dict[str, str], bytes]:
+    """Status, Kopfzeilen, Inhalt. Status 0 heißt: keine Antwort."""
+    try:
+        with urllib.request.urlopen(url, timeout=zeitlimit) as r:
+            return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, {k.lower(): v for k, v in e.headers.items()}, b""
+    except (urllib.error.URLError, OSError):
+        return 0, {}, b""
+
+
+def warte_auf(url: str, sekunden: int, einheit: str | None = None) -> bool:
+    """Bis ``url`` mit 2xx antwortet. Stürzt die Einheit ab (systemd startet
+    sie neu, NRestarts > 0), wird nicht bis zum Ende gewartet."""
+    ende = time.monotonic() + sekunden
+    while time.monotonic() < ende:
+        if 200 <= abruf(url, 3)[0] < 300:
+            return True
+        if einheit:
+            state, neustarts = zustand(einheit)
+            if state == "failed" or neustarts > 0:
+                return False
+        time.sleep(1)
+    return False
+
+
+def zeige_status(einheit: str) -> None:
+    """Letzte Zeilen des Journals, damit der Actions-Lauf den Grund zeigt."""
+    subprocess.run(["sudo", "-n", SYSTEMCTL, "status", einheit], check=False)
+
+
+def rauchprobe(basis: str) -> int:
+    return subprocess.run([sys.executable, str(ROOT / "scripts" / "rauchprobe.py"),
+                           "--basis", basis], check=False).returncode
+
+
+def frontend_ok(basis: str) -> bool:
+    """Startseite 200, und ein darin verlinktes Skript ist auch da. Das fängt
+    ein Frontend, das aus dem falschen Build-Verzeichnis ausliefert."""
+    status, _, inhalt = abruf(basis + "/", 15)
+    if status != 200:
+        return False
+    m = re.search(rb'/_next/static/[^"\'\s<>]+\.js', inhalt)
+    return m is None or abruf(basis + m.group(0).decode(), 10)[0] == 200
+
+
+def umschalten(name: str) -> bool:
+    """ratslotse-umschalten lehnt ab, wenn die Farbe nicht antwortet."""
+    try:
+        sudo(UMSCHALTEN, name)
+        return True
+    except subprocess.CalledProcessError:
+        return False
+
+
+def weiche_zeigt_auf(name: str, sekunden: int = 15) -> bool:
+    """Der Reload ist ein Signal; neue nginx-Worker brauchen einen Moment."""
+    ende = time.monotonic() + sekunden
+    while time.monotonic() < ende:
+        status, kopf, _ = abruf(WEICHE_API + "/api/health", 3)
+        if status == 200 and kopf.get("x-ratslotse-farbe") == name:
+            return True
+        time.sleep(0.5)
+    return False
+
+
+# --- Befehle ------------------------------------------------------------------
+
+def deploy(build: Path | None) -> int:
+    alt = farbe(aktive_farbe())
+    neu = farbe(andere(alt.name))
+    print(f"Blau/Grün: {alt.name} liefert aus, {neu.name} bekommt den neuen Stand.")
+
+    # Reste eines abgebrochenen Laufs: Die neue Farbe muss leer anfangen.
+    dienste("stop", neu)
+    ziel = FRONTEND / neu.next_dir
+    if build is not None:
+        if not build.is_dir():
+            raise Abbruch(f"Build {build} fehlt.")
+        shutil.rmtree(ziel, ignore_errors=True)
+        build.rename(ziel)
+    elif not ziel.is_dir():
+        raise Abbruch(f"Weder --build noch {ziel}.")
+
+    def neu_verwerfen(grund: str) -> int:
+        print(f"FEHLER: {grund}")
+        for e in neu.einheiten:
+            zeige_status(e)
+        dienste("stop", neu)
+        print(f"Nicht umgeschaltet: {alt.name} liefert weiter aus.")
+        return 1
+
+    def zurueck(grund: str) -> int:
+        if not umschalten(alt.name):
+            # Beide Farben in Frage: neu ist rot, alt nimmt die Weiche nicht.
+            # Dann bleibt neu stehen. Eine rote Farbe ist besser als keine.
+            print(f"FEHLER: {grund}\nUND die Weiche nimmt {alt.name} nicht zurück. "
+                  f"{neu.name} bleibt aktiv, bitte von Hand prüfen (blaugruen.py status).")
+            return 1
+        return neu_verwerfen(f"{grund}; zurückgeschaltet auf {alt.name}.")
+
+    dienste("start", neu)
+    api_einheit, web_einheit = neu.einheiten
+    if not warte_auf(neu.api + "/api/health", API_START_S, api_einheit):
+        return neu_verwerfen(f"Die API ({neu.name}, :{neu.api_port}) kam nicht hoch.")
+    print(f"API {neu.name} antwortet.")
+
+    # Erst die Probe gegen die neue Farbe: Bis hierher hat niemand sie gesehen.
+    # 1 = Kern rot → nicht umschalten; 2 = nur Rand-Proben → umschalten, melden.
+    rc = rauchprobe(neu.api)
+    if rc not in (0, 2):
+        return neu_verwerfen(f"Rauchprobe gegen {neu.name} rot (Rückgabe {rc}).")
+    rand_rot = rc == 2
+
+    if not warte_auf(neu.web + "/", WEB_START_S, web_einheit) or not frontend_ok(neu.web):
+        return neu_verwerfen(f"Das Frontend ({neu.name}, :{neu.web_port}) liefert nicht richtig aus.")
+    print(f"Frontend {neu.name} antwortet.")
+
+    if not umschalten(neu.name):
+        return neu_verwerfen("ratslotse-umschalten hat abgelehnt (Meldung oben).")
+    if not weiche_zeigt_auf(neu.name):
+        return zurueck("Die Weiche zeigt nach dem Umschalten nicht auf die neue Farbe")
+
+    # Dieselbe Probe noch einmal, jetzt durch die Weiche, also so, wie Frontend
+    # und Skripte die API erreichen. Ist der Kern hier rot, geht die Weiche
+    # zurück. Die alte Farbe läuft ja noch.
+    rc = rauchprobe(WEICHE_API)
+    if rc not in (0, 2):
+        return zurueck(f"Rauchprobe durch die Weiche rot (Rückgabe {rc})")
+    rand_rot = rand_rot or rc == 2
+    if not frontend_ok(WEICHE_WEB):
+        return zurueck("Frontend durch die Weiche nicht in Ordnung")
+
+    print(f"Umgeschaltet auf {neu.name}. {alt.name} läuft {AUSLAUF_S} s aus.")
+    time.sleep(AUSLAUF_S)
+    dienste("stop", alt)
+    shutil.rmtree(FRONTEND / alt.next_dir, ignore_errors=True)
+    print(f"Fertig: {neu.name} liefert aus, {alt.name} gestoppt.")
+    return 2 if rand_rot else 0
+
+
+def neustart() -> int:
+    """Die aktive Farbe neu starten, z. B. nach dem Tausch einer Datenbank
+    (ops-dev-mirror.yml). Mit Ausfall wie früher. Ohne Build gibt es für die
+    andere Farbe nichts zu starten."""
+    f = farbe(aktive_farbe())
+    dienste("restart", f)
+    if not warte_auf(WEICHE_API + "/api/health", API_START_S, f.einheiten[0]):
+        for e in f.einheiten:
+            zeige_status(e)
+        print(f"FEHLER: {f.name} antwortet nach dem Neustart nicht.")
+        return 1
+    print(f"{f.name} neu gestartet, antwortet.")
+    return 0
+
+
+def status() -> int:
+    aktiv = aktive_farbe()
+    print(f"Weiche: {aktiv}")
+    for name in FARBEN:
+        f = farbe(name)
+        zeile = [f"{name:6}" + (" (aktiv)" if name == aktiv else "        ")]
+        for e in f.einheiten:
+            zeile.append(f"{e}: {zustand(e)[0]}")
+        zeile.append(f"api :{f.api_port} → {abruf(f.api + '/api/health', 3)[0] or '—'}")
+        zeile.append(f"web :{f.web_port} → {abruf(f.web + '/', 10)[0] or '—'}")
+        print("  ".join(zeile))
+    status_api, kopf, _ = abruf(WEICHE_API + "/api/health", 3)
+    print(f"Weiche :8000 → {status_api or '—'} ({kopf.get('x-ratslotse-farbe', '?')}), "
+          f":3000 → {abruf(WEICHE_WEB + '/', 10)[0] or '—'}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    sub = p.add_subparsers(dest="befehl", required=True)
+    d = sub.add_parser("deploy", help="neue Farbe starten, prüfen, umschalten, alte stoppen")
+    d.add_argument("--build", type=Path,
+                   help="fertiger Next-Build (wird zum Verzeichnis der neuen Farbe verschoben)")
+    sub.add_parser("neustart", help="aktive Farbe neu starten")
+    sub.add_parser("status", help="Weiche und beide Farben anzeigen")
+    args = p.parse_args(argv)
+    try:
+        if args.befehl == "deploy":
+            build = args.build if args.build is None or args.build.is_absolute() else ROOT / args.build
+            return deploy(build)
+        if args.befehl == "neustart":
+            return neustart()
+        return status()
+    except Abbruch as e:
+        print(f"FEHLER: {e}")
+        return 1
+    except subprocess.CalledProcessError as e:
+        print(f"FEHLER: {' '.join(map(str, e.cmd))} scheiterte (Rückgabe {e.returncode}).")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
