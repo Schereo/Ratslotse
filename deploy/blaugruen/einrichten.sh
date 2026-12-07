@@ -106,7 +106,7 @@ tmp=$(mktemp)
   echo "# Blau/Grün (deploy/blaugruen/README.md). Erzeugt von einrichten.sh."
   for f in blau gruen; do
     echo "$nutzer ALL=(root) NOPASSWD: /usr/local/sbin/ratslotse-umschalten $f"
-    for a in start stop restart status; do
+    for a in start stop restart status reset-failed; do
       for d in nwz-web-api nwz-web-frontend; do
         echo "$nutzer ALL=(root) NOPASSWD: /bin/systemctl $a $d@$f"
       done

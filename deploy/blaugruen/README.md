@@ -54,7 +54,7 @@ Skripte    ──▶ :8000 ┘   (aktiv.conf)   └─▶ nwz-web-frontend@gruen
 | `durchreichen.conf` | `/etc/nginx/ratslotse/` – reicht Anfragen unverändert durch (X-Forwarded-For, Ströme, keine Größengrenze) |
 | `nwz-web-api@.service`, `nwz-web-frontend@.service` | `/etc/systemd/system/` (Instanz = Farbe) |
 | `ratslotse-umschalten` | `/usr/local/sbin/` – das einzige, was die Weiche umstellt (root) |
-| – | `/etc/sudoers.d/ratslotse-blaugruen` – start/stop/restart/status je Farbe und `ratslotse-umschalten blau/gruen`, sonst nichts |
+| – | `/etc/sudoers.d/ratslotse-blaugruen` – start/stop/restart/status/reset-failed je Farbe und `ratslotse-umschalten blau/gruen`, sonst nichts |
 
 ## Einrichten
 

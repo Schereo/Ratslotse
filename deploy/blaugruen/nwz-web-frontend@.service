@@ -12,7 +12,18 @@ WorkingDirectory=/home/<user>/app/web/frontend
 Environment=NODE_ENV=production
 # WEB_PORT, BACKEND_URL (die API derselben Farbe), RATSLOTSE_NEXT_DIR.
 EnvironmentFile=/etc/ratslotse/%i.env
-ExecStart=/usr/bin/npm run start -- --hostname 127.0.0.1 --port ${WEB_PORT}
+# `next` direkt, nicht über `npm run start`. So ist next der Hauptprozess,
+# bekommt das SIGTERM selbst, und sein Exit-Code zählt. Unter npm starb npm
+# sofort, und next-server wartete weiter auf offene Verbindungen, bis systemd
+# nach 90 s hart beendete (07.12.2026 beim Umzug auf dev).
+ExecStart=/home/<user>/app/web/frontend/node_modules/.bin/next start --hostname 127.0.0.1 --port ${WEB_PORT}
+# next beendet sich auf SIGTERM mit 143, sobald alle Verbindungen zu sind.
+SuccessExitStatus=143
+# Ein Strom (Lotti, Recherche) hält diese Verbindung beliebig lange offen.
+# Die Farbe liefert dann schon nicht mehr aus (Weiche umgestellt, 10 s
+# Auslauf), also wird nach 20 s hart beendet. Der Client verbindet sich neu,
+# jetzt mit der neuen Farbe. Den Timeout-Zustand räumt scripts/blaugruen.py auf.
+TimeoutStopSec=20
 Restart=on-failure
 RestartSec=3
 

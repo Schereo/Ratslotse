@@ -275,6 +275,11 @@ def deploy(build: Path | None) -> int:
     print(f"Umgeschaltet auf {neu.name}. {alt.name} läuft {AUSLAUF_S} s aus.")
     time.sleep(AUSLAUF_S)
     dienste("stop", alt)
+    # Hielt ein Strom das Frontend über TimeoutStopSec offen, hat systemd hart
+    # beendet und die Unit steht auf „failed". Das ist hier gewollt und soll
+    # nicht als Störung in `systemctl --failed` stehen.
+    for e in alt.einheiten:
+        subprocess.run(["sudo", "-n", SYSTEMCTL, "reset-failed", e], check=False)
     shutil.rmtree(FRONTEND / alt.next_dir, ignore_errors=True)
     print(f"Fertig: {neu.name} liefert aus, {alt.name} gestoppt.")
     return 2 if rand_rot else 0
