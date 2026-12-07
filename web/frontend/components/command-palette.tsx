@@ -18,6 +18,9 @@ import { openLotti } from "@/components/assistentin";
 import { useDebounce } from "@/lib/use-debounce";
 import { reportUiEvent } from "@/lib/ui-events";
 import { decisionHref } from "@/lib/routes";
+import { frageLink } from "@/components/frage-chips";
+import { chipMerken } from "@/lib/chip-frage";
+import { isQuestion } from "@/lib/frage-erkennung";
 import { getRecentDecisions } from "@/lib/recent";
 import { applyTheme, isDarkNow } from "@/lib/theme";
 import { DEKO_EVENT, dekoAus, setzeDekoAus } from "@/lib/weihnachten";
@@ -267,6 +270,19 @@ export function CommandPalette() {
       sub: `${d.committee} · ${formatDate(d.session_date)}`, icon: Scale,
       run: () => go(decisionHref(d.id)),
     }));
+    const askRat: Item[] = debounced.length >= 3
+      ? [{
+          key: "act-ask-rat",
+          section: "Frag den Rat",
+          label: `„${debounced}“ an „Frag den Rat“ stellen`,
+          sub: "Antwort direkt aus Beschlüssen, Vorlagen und Protokollen",
+          icon: Sparkles,
+          run: () => {
+            chipMerken(debounced);
+            go(frageLink(debounced));
+          },
+        }]
+      : [];
     if (debounced.length >= 3) {
       found.push({
         // Ohne Treffer ist das die Rettungsleine: Die Palette sucht nur in
@@ -279,7 +295,10 @@ export function CommandPalette() {
       });
     }
 
-    return [...zurSuche, ...recent, ...found, ...nav, ...actions];
+    if (isQuestion(debounced)) {
+      return [...zurSuche, ...askRat, ...found, ...nav, ...actions];
+    }
+    return [...zurSuche, ...recent, ...found, ...askRat, ...nav, ...actions];
   }, [query, debounced, decisions, user, lotti, ideen, neuerRat, notizen, festtage, deko, go, close]);
 
   // Aktiven Eintrag im gültigen Bereich halten + sichtbar scrollen.

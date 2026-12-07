@@ -34,7 +34,9 @@ import { reportBadgeEvent } from "@/components/badges";
 import { ChipPopover, DateRangeChip } from "@/components/filter-chips";
 import { SitzungspauseBanner } from "@/components/sitzungspause-banner";
 import { AnalyseReiter, ANALYSE_FRAGEN, analysisSub } from "@/components/analyse-reiter";
-import { FrageChips } from "@/components/frage-chips";
+import { FrageChips, frageLink } from "@/components/frage-chips";
+import { chipMerken } from "@/lib/chip-frage";
+import { highlightQueryFor, isQuestion } from "@/lib/frage-erkennung";
 import { useFeature } from "@/lib/features";
 import { ChartSkeleton, TableSkeleton } from "@/components/ui/skeleton";
 import { cn, relativerTag, wochentagKurz } from "@/lib/utils";
@@ -489,6 +491,8 @@ function DecisionsTab({ committees }: { committees: string[] }) {
     ? (decisions.some((d) => d.id === gewaehlt) ? gewaehlt : decisions[0].id)
     : null;
   const [total, setTotal] = useState(0);
+  const [otherCategoryTotal, setOtherCategoryTotal] = useState(0);
+  const [correctedQuery, setCorrectedQuery] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   // Kam die Liste nicht an? Dann ist „Keine Beschlüsse gefunden" eine Lüge —
   // bis 10/2026 sah ein Ausfall genau wie eine erfolglose Suche aus.
@@ -566,7 +570,12 @@ function DecisionsTab({ committees }: { committees: string[] }) {
     if (!bereit || q !== debouncedQ) return;
     let verworfen = false;
     setLadeFehler(null);
-    api.get<{ total: number; decisions: CouncilDecision[] }>(
+    api.get<{
+      total: number;
+      decisions: CouncilDecision[];
+      other_category_total?: number;
+      corrected_query?: string | null;
+    }>(
       `/council/decisions${qs({
         q: debouncedQ, committee, category: mode === "all" ? "" : mode, sort, field, party,
         district, location, outcome: mode === "vote" ? outcome : "",
@@ -577,6 +586,8 @@ function DecisionsTab({ committees }: { committees: string[] }) {
       if (verworfen) return;
       setDecisions(data.decisions);
       setTotal(data.total);
+      setOtherCategoryTotal(data.other_category_total ?? 0);
+      setCorrectedQuery(data.corrected_query ?? null);
       setGeladenFuer(suchadresse);
     }).catch((err) => {
       if (verworfen) return;
@@ -841,13 +852,36 @@ function DecisionsTab({ committees }: { committees: string[] }) {
         )}
       </div>
 
-      {/* Die Stichwortsuche ist tot — 18 Suchvorgänge in zwei Wochen, alle
-          von einem gesperrten Konto (Auswertung 20.09.2026) —, die Liste
-          wird trotzdem angeklickt. Wer hier ein Stichwort eingibt, bekommt
-          es als Frage angeboten; ohne Stichwort die Frage nach dem Neuesten. */}
-      <FrageChips className="mt-4" fragen={query.trim()
-        ? [`Was wurde zu „${query.trim()}“ entschieden?`, `Was hat der Rat zuletzt zu ${query.trim()} beschlossen?`]
-        : ["Was hat der Rat zuletzt beschlossen?", "Welche Beschlüsse betreffen Familien in Oldenburg?"]} />
+      {/* Ganze Fragen direkt an „Frag den Rat“ durchreichen statt sie ungelenk
+          in „Was wurde zu ‚…‘ entschieden?“ einzupacken (Nutzungsanalyse 12/2026). */}
+      {isQuestion(query) ? (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/[0.04] px-4 py-3">
+          <div className="flex min-w-0 items-start gap-2.5">
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-signal-ink" aria-hidden />
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-foreground">
+                Klingt nach einer Frage — „Frag den Rat“ antwortet direkt mit Quellen.
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                „{query}“
+              </p>
+            </div>
+          </div>
+          <Link
+            href={frageLink(query)}
+            prefetch={false}
+            onClick={() => chipMerken(query)}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-signal px-3.5 text-sm font-medium text-signal-foreground transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <Sparkles className="h-4 w-4" aria-hidden />
+            Frag den Rat
+          </Link>
+        </div>
+      ) : (
+        <FrageChips className="mt-4" fragen={query.trim()
+          ? [`Was wurde zu „${query.trim()}“ entschieden?`, `Was hat der Rat zuletzt zu ${query.trim()} beschlossen?`]
+          : ["Was hat der Rat zuletzt beschlossen?", "Welche Beschlüsse betreffen Familien in Oldenburg?"]} />
+      )}
 
       {party && (
         <div className="mt-4 flex items-center gap-2 text-sm">
@@ -880,15 +914,35 @@ function DecisionsTab({ committees }: { committees: string[] }) {
           <EmptyState
             mascot="search"
             title={`Keine ${isReport ? "Berichte" : "Beschlüsse"} gefunden`}
-            hint="Probiere andere Suchbegriffe oder Filter. Oder frag den Rat — dort werden auch ähnlich formulierte Beschlüsse gefunden."
+            hint={
+              otherCategoryTotal > 0 && query
+                ? `In ${isReport ? "den Beschlüssen" : "Berichten & Mitteilungen"} gibt es ${otherCategoryTotal} ${otherCategoryTotal === 1 ? (isReport ? "Treffer" : "Bericht") : (isReport ? "Treffer" : "Berichte")} zu „${query}“. Oder frag den Rat direkt.`
+                : "Probiere andere Suchbegriffe oder Filter. Oder frag den Rat — dort werden auch ähnlich formulierte Beschlüsse gefunden."
+            }
             action={
-              <Button
-                variant="signal"
-                size="sm"
-                onClick={() => router.push(fragenHref(query ? { q: query } : undefined))}
-              >
-                <Sparkles /> Frag den Rat
-              </Button>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {otherCategoryTotal > 0 && query && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setUrlParams({ cat: "all", outcome: "" })}
+                  >
+                    {isReport
+                      ? `${otherCategoryTotal} ${otherCategoryTotal === 1 ? "Beschluss" : "Beschlüsse"} anzeigen`
+                      : `Auch ${otherCategoryTotal} ${otherCategoryTotal === 1 ? "Bericht" : "Berichte"} anzeigen`}
+                  </Button>
+                )}
+                <Button
+                  variant="signal"
+                  size="sm"
+                  onClick={() => {
+                    if (query) chipMerken(query);
+                    router.push(query ? frageLink(query) : fragenHref());
+                  }}
+                >
+                  <Sparkles /> Frag den Rat
+                </Button>
+              </div>
             }
           />
         ) : (
@@ -912,8 +966,24 @@ function DecisionsTab({ committees }: { committees: string[] }) {
             <div className="flex flex-wrap items-center gap-2">
               <p key={`${total}|${query}|${outcome}|${field}|${committee}|${district}`} className="animate-fade-up text-sm font-medium text-muted-foreground">
                 {totalLabel} {noun}
-                {query && <> zu <strong className="font-semibold text-foreground">{query}</strong></>}
+                {query && <> zu <strong className="font-semibold text-foreground">{correctedQuery || query}</strong></>}
               </p>
+              {correctedQuery && query && (
+                <span className="text-xs text-muted-foreground">
+                  (statt „{query}“)
+                </span>
+              )}
+              {otherCategoryTotal > 0 && query && mode !== "all" && (
+                <button
+                  type="button"
+                  onClick={() => setUrlParams({ cat: "all", outcome: "" })}
+                  className="inline-flex min-h-6 items-center gap-1 rounded-full border border-primary/30 bg-primary/[0.05] px-2.5 py-0.5 text-xs font-medium text-primary transition-colors hover:bg-primary/[0.1]"
+                >
+                  {mode === "vote"
+                    ? `+ ${otherCategoryTotal} ${otherCategoryTotal === 1 ? "Bericht" : "Berichte"} anzeigen`
+                    : `+ ${otherCategoryTotal} ${otherCategoryTotal === 1 ? "Beschluss" : "Beschlüsse"} anzeigen`}
+                </button>
+              )}
               {/* Design 28a/S4: sichtbar und abwählbar — sonst wüsste niemand,
                   warum die Liste kürzer ist als sonst. */}
               {topicId && (
@@ -933,7 +1003,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
               <Pagination compact page={page} totalPages={totalPages}
                 onChange={(p) => changePage(p, false)} className="ml-auto" />
             </div>
-            {decisions.map((d, i) => <DecisionCard key={d.id} d={d} query={query} rang={i} suchadresse={suchadresse}
+            {decisions.map((d, i) => <DecisionCard key={d.id} d={d} query={highlightQueryFor(query, correctedQuery)} rang={i} suchadresse={suchadresse}
               onVorschau={vorschauId != null ? setGewaehlt : undefined} gewaehlt={d.id === vorschauId} />)}
             <Pagination page={page} totalPages={totalPages} onChange={changePage} className="pt-2" />
           </div>

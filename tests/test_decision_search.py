@@ -170,3 +170,31 @@ def test_eine_frage_wird_zu_ihren_stichwoertern(tmp_path):
     assert keywords_of_question('Wer stimmte für "Bahnhof Süd" und 26/0459?') == '"Bahnhof Süd" 26/0459?'
     # Nur Fragewörter: dann sucht die Eingabe selbst, statt nach nichts.
     assert keywords_of_question("Was wurde beschlossen") == "Was wurde beschlossen"
+
+
+def test_synonyme_frage_fts_und_tippfehler_rueckfall(tmp_path):
+    """Regressions-Wächter Paket 2: Synonyme (Bplan/Kita-Gebühren/DaZ),
+    Frage-Rückfall, FTS5-Präfix (*) für Beugungen und Tippfehler-Korrektur."""
+    store = _store(tmp_path, [
+        ("Bebauungsplan 851 (Schützenweg)", "Beschluss", None, None),
+        ("Regelung der Elternbeiträge für Kindertagesstätten", "Beschluss", None, None),
+        ("Programm Sprachförderung an Schulen", "Beschluss", None, None),
+        ("Ratsresolution zur Abschaffung des Gutscheinsystems", "Beschluss", None, None),
+        ("Weiteres Vorgehen Fliegerhorst", "Beschluss", None, None),
+    ])
+    store._conn.execute(
+        "INSERT INTO council_entities (slug, name, kind) VALUES ('fliegerhorst', 'Fliegerhorst', 'ort')"
+    )
+    store._conn.commit()
+    store.rebuild_fts()
+
+    assert len(_titles(store, "Schützenweg Bplan")) == 1
+    assert len(_titles(store, "Kita gebühren")) == 1
+    assert len(_titles(store, "deutsch als zweitsprache")) == 1
+    assert len(_titles(store, "Gibt es eine Resolution gegen gutscheine")) == 1
+    assert len(_titles(store, "Flierghorst")) == 1
+
+    # FTS5-Präfix: „Gutscheinsystem“ trifft „Gutscheinsystems“.
+    fts_ids = [r[0] for r in store.search_decisions_fts("Gutscheinsystem", limit=10)]
+    assert len(fts_ids) >= 1
+    store.close()

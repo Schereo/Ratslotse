@@ -11971,12 +11971,23 @@
       },
       "DecisionList": {
         "properties": {
+          "corrected_query": {
+            "title": "Corrected Query",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "decisions": {
             "items": {
               "$ref": "#/components/schemas/DecisionRow"
             },
             "title": "Decisions",
             "type": "array"
+          },
+          "other_category_total": {
+            "title": "Other Category Total",
+            "type": "integer"
           },
           "total": {
             "title": "Total",
