@@ -135,7 +135,7 @@ export function CommandPalette() {
     setSearching(true);
     api
       .get<{ total: number; decisions: CouncilDecision[] }>(
-        `/council/decisions${qs({ q: debounced, limit: 5, offset: 0 })}`,
+        `/council/decisions${qs({ q: debounced, limit: 5, offset: 0, preview: "true" })}`,
       )
       .then((d) => {
         if (!cancelled) setDecisions(d.decisions.filter((x) => x.kind !== "subvote"));

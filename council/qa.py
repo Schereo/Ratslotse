@@ -6282,6 +6282,12 @@ def geld_belegt(geld: dict | None) -> bool:
 
 
 _ANLAGE_MARKER = re.compile(r"\[A\d+\]")
+_GELD_ZAHL_RE = re.compile(r"\d[\d.,]*\s*(?:mio\.?|mrd\.?|€|euro)\b", re.I)
+_LEER_ANTWORT_RE = re.compile(
+    r"^\s*(?:dazu\s+(?:habe\s+ich|liegen|gibt\s+es|geben\s+die\s+unterlagen)\s+kein|"
+    r"in\s+den\s+(?:vorliegenden\s+)?unterlagen\s+(?:finde\s+ich|gibt\s+es|stehen)\s+kein)",
+    re.I,
+)
 
 
 def antwort_belegt(answer: str, cited: list, *, geld: dict | None = None,
@@ -6293,9 +6299,19 @@ def antwort_belegt(answer: str, cited: list, *, geld: dict | None = None,
     Parkgebühren vom 10.10.2026 zählten deshalb als Sackgasse — dabei zitierten
     sie eine Haushaltsanlage ([A4]) bzw. kamen aus der Kontenebene.
     ``weitere``: ein Baustein, der selbst Beleg ist (Geschäftsordnung,
-    Sitzungskalender, Wahlergebnis)."""
-    return bool(cited) or bool(_ANLAGE_MARKER.search(answer or "")) \
-        or geld_belegt(geld) or weitere
+    Sitzungskalender, Wahlergebnis).
+
+    Gesamthaushalts-Summen (``haushalt``/``ansatz``) belegen für sich genommen
+    keine leere Antwort („…“ / „Dazu geben die Unterlagen nichts her.“), tragen
+    aber eine echte Haushalts-Überblicksantwort („Wie sieht der neue Haushalt
+    aus?“), sobald die Antwort konkrete Euro-/Millionen-Zahlen nennt."""
+    text = answer or ""
+    if bool(cited) or bool(_ANLAGE_MARKER.search(text)) or geld_belegt(geld) or weitere:
+        return True
+    if geld and (geld.get("haushalt") or geld.get("ansatz")):
+        if _GELD_ZAHL_RE.search(text) and not _LEER_ANTWORT_RE.search(text):
+            return True
+    return False
 
 
 def geld_block(geld: dict | None, max_chars: int | None = None) -> str:

@@ -2505,6 +2505,26 @@ class AdminHerkunft(TypedDict):
     bot_series: list[AdminBotTag]
 
 
+class AdminRolloutArea(TypedDict):
+    """Freischaltungsstand eines Produktbereichs auf dieser Instanz."""
+    key: str
+    label: str
+    flag: str | None
+    state: Literal["live", "dev_only", "internal"]
+    state_label: str
+    note: str
+
+
+class AdminRolloutStatus(TypedDict):
+    """Welcher Stand (Prod/Dev) läuft — damit 0 Nutzung unveröffentlichter
+    Bereiche (Notizen, Passkeys, iOS-App) im Admin-Panel klar erklärbar ist."""
+    stage: Literal["prod", "dev"]
+    active_flags_count: int
+    total_flags_count: int
+    ios_release: Literal["internal", "public"]
+    areas: list[AdminRolloutArea]
+
+
 class AdminEreignis(TypedDict):
     key: str
     label: str
@@ -2514,6 +2534,10 @@ class AdminEreignis(TypedDict):
     users: int
     #: Dieselbe Spanne davor.
     previous: int
+    #: Zugehöriger Feature-Schalter, falls diese Handlung hinter einem liegt.
+    feature_flag: NotRequired[str | None]
+    #: Ist dieser Schalter auf dieser Instanz aktiv?
+    feature_active: NotRequired[bool]
 
 
 class AdminEreignisse(TypedDict):
@@ -2525,6 +2549,8 @@ class AdminEreignisse(TypedDict):
     empty_share: float | None
     previous_chip_share: float | None
     previous_empty_share: float | None
+    #: Freischaltungsstand unveröffentlichter/schaltergesteuerter Bereiche.
+    rollout: NotRequired[AdminRolloutStatus]
 
 
 class AdminLottiTrichter(TypedDict):

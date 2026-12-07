@@ -43,10 +43,11 @@ const GROWTH_RANGES: [string, string][] = [["30d", "30 Tage"], ["90d", "90 Tage"
  *  Bei der Nutzung zählen KONTEN, nicht Zugriffe: Ein einzelnes vielbenutztes
  *  Gerät soll nicht wie eine Plattform mit vielen Leuten aussehen.
  */
-export function ClientCard({ clients, both, signup }: {
+export function ClientCard({ clients, both, signup, iosRelease }: {
   clients: AdminGrowth["clients"];
   both: number;
   signup: AdminGrowth["signup_clients"];
+  iosRelease?: "internal" | "public";
 }) {
   // `unknown` fliegt raus: ungemessen ist keine Plattform. Es steht statt-
   // dessen als Fußnote unter dem Anmeldeweg, damit die Summe erklärbar bleibt.
@@ -70,6 +71,11 @@ export function ClientCard({ clients, both, signup }: {
           <p className="mt-2.5 text-sm text-muted-foreground">
             Jedes Konto zählt einmal, unter dem Weg, den es am häufigsten
             nimmt. {both === 1 ? "Ein Konto nutzt" : `${both} Konten nutzen`} beides.
+          </p>
+        )}
+        {iosRelease === "internal" && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            Die iOS-App ist noch nicht im App Store veröffentlicht (nur intern / TestFlight).
           </p>
         )}
       </Card>
@@ -581,8 +587,15 @@ function EreignisSection({ qualityOnly = false }: { qualityOnly?: boolean }) {
         <label className="mb-4 flex flex-wrap items-center gap-2 text-sm">Sortieren nach<select value={sort} onChange={(e) => setSort(e.target.value)} className="min-h-11 min-w-0 max-w-full rounded-lg border border-border bg-card px-3"><option value="users">Anzahl der Konten</option><option value="n">Anzahl der Aktionen</option></select></label>
         <div role="list" aria-label="Genutzte Funktionen" className="flex flex-col gap-2">
           {zeilen.map((e) => (
-            <div role="listitem" key={e.key} className="grid grid-cols-1 items-center gap-x-3 gap-y-1 border-b border-border py-2 last:border-0 @3xl:grid-cols-[13rem_minmax(0,1fr)_13rem]">
-              <span className={cn("text-sm", e.n === 0 ? "text-muted-foreground" : "text-foreground")}>{e.label}</span>
+            <div role="listitem" key={e.key} className="grid grid-cols-1 items-center gap-x-3 gap-y-1 border-b border-border py-2 last:border-0 @3xl:grid-cols-[15rem_minmax(0,1fr)_13rem]">
+              <span className={cn("flex flex-wrap items-center gap-1.5 text-sm", e.n === 0 ? "text-muted-foreground" : "text-foreground")}>
+                <span>{e.label}</span>
+                {e.feature_active === false && (
+                  <span className="inline-flex min-h-6 items-center rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                    aus · nur Dev
+                  </span>
+                )}
+              </span>
               <div className="hidden h-2.5 overflow-hidden rounded-full bg-muted @3xl:block" aria-hidden>
                 <div className={cn("h-full rounded-full", e.n === 0 ? "bg-transparent" : "bg-primary")} style={{ width: `${Math.min(100, Math.round(((sort === "users" ? e.users : e.n) / spitze) * 100))}%` }} />
               </div>
@@ -606,7 +619,55 @@ function EreignisSection({ qualityOnly = false }: { qualityOnly?: boolean }) {
           zeigt die Veränderung gegenüber den {data.days} Tagen davor.
         </p>
       </Card>}
+      {!qualityOnly && data.rollout && <RolloutCard rollout={data.rollout} />}
     </div>
+  );
+}
+
+/** Freischaltungsstand unveröffentlichter oder schaltergesteuerter Bereiche.
+ *  Macht direkt neben den Nutzungszahlen sichtbar, warum z. B. Notizen,
+ *  Passkeys oder die iOS-App auf Prod (noch) bei 0 liegen. */
+function RolloutCard({ rollout }: { rollout: NonNullable<AdminEreignisse["rollout"]> }) {
+  const unveroeffentlicht = rollout.areas.filter((a) => a.state !== "live").length;
+  return (
+    <Card className="p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <StatKicker>Freischaltungsstand</StatKicker>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Bereiche mit Status „nur Dev“ oder „intern“ sind noch nicht allgemein veröffentlicht — eine 0 in den Zahlen ist dort erwartet.
+          </p>
+        </div>
+        <span className="font-mono text-xs text-muted-foreground">
+          {rollout.stage === "dev" ? "Dev-Stand" : "Prod-Stand"} · {rollout.active_flags_count}/{rollout.total_flags_count} Schalter aktiv
+          {unveroeffentlicht > 0 ? ` · ${unveroeffentlicht} unveröffentlicht` : ""}
+        </span>
+      </div>
+      <div role="list" aria-label="Freischaltungsstand nach Bereich" className="mt-3 divide-y divide-border">
+        {rollout.areas.map((a) => (
+          <div role="listitem" key={a.key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 first:pt-1 last:pb-0">
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-foreground">{a.label}</p>
+              <p className="text-xs text-muted-foreground">{a.note}</p>
+            </div>
+            <span className={cn(
+              "inline-flex min-h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium",
+              a.state === "live"
+                ? "bg-primary/10 text-primary"
+                : a.state === "internal"
+                  ? "bg-signal/10 text-signal-ink"
+                  : "border border-border bg-muted text-muted-foreground",
+            )}>
+              <span className={cn(
+                "h-1.5 w-1.5 rounded-full",
+                a.state === "live" ? "bg-primary" : a.state === "internal" ? "bg-signal" : "bg-muted-foreground",
+              )} aria-hidden />
+              {a.state_label}
+            </span>
+          </div>
+        ))}
+      </div>
+    </Card>
   );
 }
 
@@ -816,13 +877,17 @@ function ActivityTab() {
     queryFn: () => api.get<AdminGrowth>(`/admin/stats/growth?range=${range}`),
     placeholderData: (previous) => previous,
   });
+  const eventsQuery = useQuery({
+    queryKey: ["admin", "events"],
+    queryFn: () => api.get<AdminEreignisse>("/admin/stats/events?days=30"),
+  });
   if (isPending) return <ChartSkeleton />;
   if (isError || !data) return <ErrorState title="Die Nutzungsdaten konnten nicht geladen werden" onRetry={() => void refetch()} busy={isFetching} />;
   return <div className="space-y-6">
     <AbschnittKopf titel="Wie regelmäßig wird Ratslotse genutzt?">Aktive Konten, genutzte Funktionen und die Entwicklung des Bestands.</AbschnittKopf>
     <WeeklyActivity data={data} />
     <EreignisSection />
-    <ClientCard clients={data.clients} both={data.clients_both} signup={data.signup_clients} />
+    <ClientCard clients={data.clients} both={data.clients_both} signup={data.signup_clients} iosRelease={eventsQuery.data?.rollout?.ios_release} />
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-display text-lg font-bold">Wie wächst der Bestand?</h3>

@@ -1484,6 +1484,17 @@
       },
       "AdminEreignis": {
         "properties": {
+          "feature_active": {
+            "title": "Feature Active",
+            "type": "boolean"
+          },
+          "feature_flag": {
+            "title": "Feature Flag",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "key": {
             "title": "Key",
             "type": "string"
@@ -1555,6 +1566,9 @@
               "number",
               "null"
             ]
+          },
+          "rollout": {
+            "$ref": "#/components/schemas/AdminRolloutStatus"
           }
         },
         "required": [
@@ -4023,6 +4037,98 @@
           "daily"
         ],
         "title": "AdminRequestFehler",
+        "type": "object"
+      },
+      "AdminRolloutArea": {
+        "description": "Freischaltungsstand eines Produktbereichs auf dieser Instanz.",
+        "properties": {
+          "flag": {
+            "title": "Flag",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "live",
+              "dev_only",
+              "internal"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "state_label": {
+            "title": "State Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "flag",
+          "state",
+          "state_label",
+          "note"
+        ],
+        "title": "AdminRolloutArea",
+        "type": "object"
+      },
+      "AdminRolloutStatus": {
+        "description": "Welcher Stand (Prod/Dev) läuft — damit 0 Nutzung unveröffentlichter\nBereiche (Notizen, Passkeys, iOS-App) im Admin-Panel klar erklärbar ist.",
+        "properties": {
+          "active_flags_count": {
+            "title": "Active Flags Count",
+            "type": "integer"
+          },
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/AdminRolloutArea"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "ios_release": {
+            "enum": [
+              "internal",
+              "public"
+            ],
+            "title": "Ios Release",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "prod",
+              "dev"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "total_flags_count": {
+            "title": "Total Flags Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stage",
+          "active_flags_count",
+          "total_flags_count",
+          "ios_release",
+          "areas"
+        ],
+        "title": "AdminRolloutStatus",
         "type": "object"
       },
       "AdminSackgasse": {
@@ -44877,7 +44983,7 @@
     },
     "/api/admin/stats/events": {
       "get": {
-        "description": "Welche Handlungen wie oft vorkamen — und die beiden Anteile dahinter.\n\n„Fragen aus einem Vorschlag\" und „Antworten ohne Quelle\" sind die zwei\nZahlen, die vorher gar nicht bzw. nur an den gespeicherten Gesprächen\nmessbar waren.",
+        "description": "Welche Handlungen wie oft vorkamen — und die beiden Anteile dahinter.\n\n„Fragen aus einem Vorschlag\" und „Antworten ohne Quelle\" sind die zwei\nZahlen, die vorher gar nicht bzw. nur an den gespeicherten Gesprächen\nmessbar waren. Zusätzlich hängt der Freischaltungsstand an (Dev/Prod,\nNotizen, Passkeys, iOS-App), damit 0 Nutzung abgeschalteter Funktionen\nnicht als Desinteresse fehlgedeutet wird.",
         "operationId": "stats_events_api_admin_stats_events_get",
         "parameters": [
           {
@@ -48928,6 +49034,16 @@
               "title": "Offset",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Preview",
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -51028,6 +51144,16 @@
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Preview",
+              "type": "boolean"
             }
           }
         ],

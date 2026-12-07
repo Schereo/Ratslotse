@@ -501,3 +501,105 @@ def aktive(roh: str | None = None) -> list[str]:
 def an(key: str, roh: str | None = None) -> bool:
     """Ist dieser Schalter an? Für den Gebrauch im Backend."""
     return key in aktive(roh)
+
+
+#: Umgebungsvariable für den Veröffentlichungsstand der nativen iOS-App:
+#: ``internal`` (Vorgabe, solange nur TestFlight / intern genutzt) oder
+#: ``public`` (im App Store veröffentlicht).
+APP_RELEASE_ENV = "APP_RELEASE_STATUS"
+
+#: Welche Ereignisse aus ``Store.EREIGNISSE`` an einem Feature-Schalter hängen.
+#: Damit zeigen Admin-Statistik und Logs bei „0 Aktionen“, ob eine Funktion
+#: nicht genutzt wird oder auf dieser Instanz schlicht abgeschaltet ist.
+EREIGNIS_SCHALTER: dict[str, str] = {
+    "assistant_explain": "lotti-assistentin",
+    "assistant_deterministic": "lotti-assistentin",
+    "assistant_open": "lotti-assistentin",
+    "assistant_to_ask": "lotti-assistentin",
+    "assistant_to_ask_auto": "lotti-assistentin",
+    "assistant_nudge_shown": "lotti-anstupser",
+    "assistant_nudge_accepted": "lotti-anstupser",
+    "assistant_nudge_dismissed": "lotti-anstupser",
+}
+
+#: Bereiche, deren Freischaltungsstand in Logs und Admin-Statistik explizit
+#: ausgewiesen wird — damit 0 Nutzung für unveröffentlichte oder nur auf Dev
+#: aktive Funktionen nicht als Desinteresse fehlgedeutet wird.
+_ROLLOUT_BEREICHE: tuple[tuple[str, str, str | None, str, str], ...] = (
+    ("notizen", "Verschlüsselte Notizen", "notizen",
+     "Auf dieser Instanz aktiv (Ende-zu-Ende verschlüsselt, inkl. Teilen auf Dev).",
+     "Noch nicht auf Prod freigeschaltet — derzeit nur auf Dev / intern aktiv."),
+    ("passkeys", "Passkeys (Anmelden & Entsperren)", "passkey-anmeldung",
+     "Auf dieser Instanz aktiv.",
+     "Noch nicht auf Prod freigeschaltet — derzeit nur auf Dev / intern aktiv."),
+    ("ios_app", "iOS-App", None,
+     "Im App Store veröffentlicht.",
+     "Noch nicht im App Store veröffentlicht — Zugriffe stammen nur aus internen Tests / TestFlight."),
+    ("mitschrieb", "Mein Mitschrieb", "mitschrieb",
+     "Auf dieser Instanz aktiv.",
+     "Noch nicht auf Prod freigeschaltet — derzeit nur auf Dev / intern aktiv."),
+    ("lotti", "Lotti-Assistentin", "lotti-assistentin",
+     "Auf dieser Instanz aktiv.",
+     "Schalter lotti-assistentin ist auf dieser Instanz aus."),
+    ("mcp", "MCP-Server (eigene Agenten)", "mcp-server",
+     "Auf dieser Instanz aktiv (Zugang über Rolle „MCP-Zugang“).",
+     "Schalter mcp-server ist auf dieser Instanz aus."),
+)
+
+
+def rollout_status(roh: str | None = None, app_release: str | None = None) -> dict:
+    """Freischaltungsstand der Instanz für Logs und Admin-Statistik.
+
+    Unterscheidet Dev (``FEATURE_FLAGS=*``) von Prod und weist bei jedem
+    Schlüsselbereich aus, ob er live, nur auf Dev oder noch intern/unveröffentlicht
+    ist (Notizen, Passkeys, iOS-App, Mitschrieb …).
+    """
+    wert = os.environ.get("FEATURE_FLAGS", "") if roh is None else roh
+    tokens = {t.strip() for t in wert.split(",") if t.strip()}
+    stage = "dev" if "*" in tokens else "prod"
+    akt = set(aktive(wert))
+    ios_raw = (os.environ.get(APP_RELEASE_ENV, "internal") if app_release is None else app_release)
+    ios_public = (ios_raw or "").strip().lower() == "public"
+
+    areas: list[dict] = []
+    for key, label, flag, note_live, note_off in _ROLLOUT_BEREICHE:
+        if key == "ios_app":
+            state = "live" if ios_public else "internal"
+            state_label = "im App Store" if ios_public else "intern · TestFlight"
+            note = note_live if ios_public else note_off
+        else:
+            is_on = flag in akt if flag else False
+            if is_on:
+                state = "live"
+                state_label = "auf Dev aktiv" if stage == "dev" else "freigeschaltet"
+                note = note_live
+            else:
+                state = "dev_only"
+                state_label = "nur Dev · auf Prod aus"
+                note = note_off
+        areas.append({
+            "key": key,
+            "label": label,
+            "flag": flag,
+            "state": state,
+            "state_label": state_label,
+            "note": note,
+        })
+
+    return {
+        "stage": stage,
+        "active_flags_count": len(akt),
+        "total_flags_count": len(FEATURES),
+        "ios_release": "public" if ios_public else "internal",
+        "areas": areas,
+    }
+
+
+def rollout_log_line(roh: str | None = None, app_release: str | None = None) -> str:
+    """Einzeilige, maschinenlesbare Zusammenfassung für Server- und Cron-Logs."""
+    st = rollout_status(roh=roh, app_release=app_release)
+    teile = " ".join(f"{a['key']}={a['state']}" for a in st["areas"])
+    return (
+        f"feature_rollout stage={st['stage']} "
+        f"active={st['active_flags_count']}/{st['total_flags_count']} {teile}"
+    )
