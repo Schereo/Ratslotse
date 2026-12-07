@@ -30,7 +30,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: anthropics/claude-code-action@4fa93a88de49bbef68b10eb15aabedf28ca0e1ed # v1.0.271
+      - uses: anthropics/claude-code-action@8691f69327002595490e21392d8cf8d0308763df # v1.0.294
         id: review
         # Beratender Bot, kein Qualitäts-Gate: Scheitert der Review (z. B.
         # leeres API-Guthaben, 21.07.2026), soll der PR nicht rot werden —
