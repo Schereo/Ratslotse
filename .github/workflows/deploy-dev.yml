@@ -121,8 +121,8 @@ jobs:
             # gab. Vom Build bis zum Neustart — gemessen rund eine Minute —
             # kam jede Seite ungestaltet, das App-Icon in 1024 px darauf.
             # Jetzt entsteht der Build in `.next-build` (next.config.mjs,
-            # NEXT_DIST_DIR) und rückt erst unmittelbar vor dem Neustart an
-            # die Stelle von `.next` (unten, „Umschalten").
+            # NEXT_DIST_DIR) und wird unten zum Verzeichnis der neuen Farbe
+            # (`.next-blau`/`.next-gruen`, „Blau/Grün").
             #
             # OHNE WEBPACK-CACHE: Das `rm -rf` lässt jeden Build leer
             # beginnen. Der persistente Cache unter `<distDir>/cache/webpack`
@@ -159,113 +159,36 @@ jobs:
             rm -rf .next-build/cache/webpack
             cd ~/app
             # Ist der Build in sich stimmig — jede Datei da, jede Schriftklasse
-            # im verlinkten CSS? Scheitert das, bleibt `.next` unberührt und
-            # dev auf dem alten, heilen Stand.
+            # im verlinkten CSS? Scheitert das, bleibt die laufende Farbe
+            # unberührt und dev auf dem alten, heilen Stand.
             .venv/bin/python scripts/pruefe_build_chunks.py web/frontend/.next-build
-            # VORPROBE — der neue Stand auf einem Ersatzport, BEVOR der
-            # laufende Dienst angefasst wird. Scheitert sie, bleibt dev auf dem
-            # alten Stand stehen, statt den kaputten auszuliefern.
+            # BLAU/GRÜN (seit 12/2026, deploy/blaugruen/README.md): Der neue
+            # Stand startet als ZWEITE Farbe neben der laufenden, auf eigenen
+            # Ports und mit eigenem Build-Verzeichnis. scripts/blaugruen.py
+            # prüft sie (Rauchprobe gegen ihre API, Startseite samt Skript),
+            # stellt die nginx-Weiche um (:3000 und 127.0.0.1:8000) und stoppt
+            # die alte Farbe erst danach. Bis dahin hat sie ausgeliefert, ohne
+            # dass jemand sie angefasst hat. Vorher machte das hier eine
+            # Vorprobe auf Port 8010 und danach `systemctl restart`, und
+            # zwischen Stopp und Start war dev weg.
             #
-            # Gestartet wie die echte Unit (`deploy/nwz-web-api.service`), nur
-            # auf einem anderen Port: dasselbe Arbeitsverzeichnis, dasselbe
-            # venv, dieselbe `.env` (die liest `app/config.py` selbst).
+            # Was gleich bleibt: Die neue Farbe öffnet die Datenbanken und
+            # MIGRIERT sie, während die alte noch ausliefert. Scheitert eine
+            # Probe danach, steht dev mit altem Code auf migrierten Daten.
+            # Auf dev ist das vertretbar: eigene Datenbanken, keine Crons,
+            # Wegwerf-Stand.
             #
-            # WAS SIE NICHT AUFFÄNGT: Der Probelauf öffnet die Datenbanken und
-            # MIGRIERT sie damit. Scheitert die Probe danach, steht dev mit
-            # altem Code auf migrierten Daten. Auf dev ist das vertretbar —
-            # eigene Datenbanken, keine Crons, Wegwerf-Stand. Auf Prod hängt
-            # dieselbe Probe deshalb hinter der Wartungsbarriere (deploy.yml).
-            vorprobe_port=8010
-            # Hält den Port schon jemand, bindet der eigene Dienst NICHT — und
-            # die Gesundheitsprüfung antwortet trotzdem, nämlich aus dem
-            # fremden Prozess. Die Probe liefe dann gegen den falschen Stand.
-            if curl -sf -o /dev/null --max-time 2 \
-               "http://127.0.0.1:$vorprobe_port/api/health"; then
-              echo "FEHLER: Auf Port $vorprobe_port antwortet schon jemand."
-              exit 1
-            fi
-            cd ~/app
-            ( cd web/backend && exec ../../.venv/bin/uvicorn app.main:app \
-                --host 127.0.0.1 --port "$vorprobe_port" --log-level warning ) &
-            vorprobe_pid=$!
-            trap 'kill "$vorprobe_pid" 2>/dev/null || true' EXIT
-            vorprobe_bereit=
-            for i in $(seq 1 40); do
-              sleep 1
-              if curl -sf -o /dev/null "http://127.0.0.1:$vorprobe_port/api/health"; then
-                vorprobe_bereit=1
-                break
-              fi
-              kill -0 "$vorprobe_pid" 2>/dev/null || break
-            done
-            if [ -z "$vorprobe_bereit" ]; then
-              echo "FEHLER: Der neue Stand kam auf dem Ersatzport nicht hoch."
-              exit 1
-            fi
-            # Wie in deploy.yml: 1 = KERN rot → abbrechen; 2 = nur Rand-Proben
-            # (einzelne Kacheln) → weiter, der Lauf meldet es am Ende. Bis
-            # 08.10.2026 brach hier JEDE 2 ab — vor dem Neustart, dev blieb
-            # zwei Tage auf altem Stand.
+            # Rückgabe: 0 umgeschaltet; 2 umgeschaltet, nur Rand-Proben rot;
+            # sonst nicht umgeschaltet, die alte Farbe liefert weiter aus.
             set +e
-            python3 ~/app/scripts/rauchprobe.py --basis "http://127.0.0.1:$vorprobe_port"
-            probe_rc=$?
+            .venv/bin/python scripts/blaugruen.py deploy --build web/frontend/.next-build
+            bg_rc=$?
             set -e
             rand_rot=0
-            if [ "$probe_rc" = "2" ]; then
+            if [ "$bg_rc" = "2" ]; then
               rand_rot=1
-              echo "WARNUNG: Rand-Proben rot. Der Deploy läuft weiter."
-            elif [ "$probe_rc" != "0" ]; then
-              exit "$probe_rc"
-            fi
-            kill "$vorprobe_pid" 2>/dev/null || true
-            wait "$vorprobe_pid" 2>/dev/null || true
-            trap - EXIT
-
-            # UMSCHALTEN, unmittelbar vor dem Neustart: zwei Umbenennungen auf
-            # derselben Platte, Mikrosekunden auseinander, dann stoppt systemd
-            # den alten Prozess. Bis hierher hat er aus einem `.next`
-            # ausgeliefert, das niemand angefasst hat. Ein Rest von einem
-            # abgebrochenen Lauf (`.next-alt`) wird VOR dem Umschalten
-            # weggeräumt, das Löschen des alten Builds erst NACH dem Neustart
-            # — beides kostet Sekunden, die nicht zwischen die zwei Schritte
-            # gehören.
-            rm -rf web/frontend/.next-alt
-            if [ -d web/frontend/.next ]; then mv web/frontend/.next web/frontend/.next-alt; fi
-            mv web/frontend/.next-build web/frontend/.next
-            sudo systemctl restart nwz-web-api nwz-web-frontend
-            rm -rf web/frontend/.next-alt
-            # Auf den Dienst WARTEN statt drei Sekunden zu raten: Am 20.09.2026
-            # lief die Rauchprobe drei Sekunden nach dem Neustart gegen einen
-            # Dienst, der noch nicht lauschte — 47 × „Connection refused", der
-            # Deploy rot, der Code in Ordnung. Dieselbe Schleife wie bei der
-            # Vorprobe oben; bis zu 60 s, denn der Dienst lädt beim Start
-            # Modelle und Datenbanken.
-            api_bereit=
-            for i in $(seq 1 60); do
-              sleep 1
-              if curl -sf -o /dev/null http://127.0.0.1:8000/api/health; then
-                api_bereit=1
-                break
-              fi
-            done
-            if [ -z "$api_bereit" ]; then
-              echo "FEHLER: nwz-web-api antwortet 60 s nach dem Neustart nicht."
-              sudo systemctl status nwz-web-api --no-pager | tail -20 || true
-              exit 1
-            fi
-            echo "API OK nach $i s"
-            curl -sf -o /dev/null http://127.0.0.1:3000 && echo "Frontend OK"
-            # Dieselbe Probe noch einmal, jetzt gegen den ECHTEN Dienst: Die
-            # Vorprobe oben hat den Code geprüft, diese hier die Unit — eine
-            # falsche EnvironmentFile, ein fehlendes venv, ein belegter Port.
-            set +e
-            python3 ~/app/scripts/rauchprobe.py --basis http://127.0.0.1:8000
-            probe_rc=$?
-            set -e
-            if [ "$probe_rc" = "2" ]; then
-              rand_rot=1
-            elif [ "$probe_rc" != "0" ]; then
-              exit "$probe_rc"
+            elif [ "$bg_rc" != "0" ]; then
+              exit "$bg_rc"
             fi
             # Grundakten und Akten (docs/plan-akte.md): Auf Prod baut sie
             # check_protocols.py jede Nacht, auf dev laufen keine Crons —

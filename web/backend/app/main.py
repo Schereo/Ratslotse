@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import logging
+import os
+import urllib.error
+import urllib.request
 import warnings
 from contextlib import asynccontextmanager
 
@@ -15,6 +18,8 @@ from starlette.concurrency import run_in_threadpool
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from pathlib import Path
+
+from kern.maintenance import WartungAktiv
 
 from .antworten import Health
 from .config import get_settings
@@ -122,9 +127,15 @@ def _deep_jobs_aufraeumen() -> None:
 
         store = Store(get_settings().ratslotse_db)
         try:
-            n = store.deep_jobs_verwaiste_beenden()
-            if n:
-                logger.warning("%d verwaiste Recherche-Jobs als Fehler markiert", n)
+            if _andere_farbe_laeuft():
+                # Blau/Grün: Die laufenden Jobs gehören der Farbe, die gerade
+                # noch ausliefert — ihre Threads leben. Sie markiert sie beim
+                # eigenen Stopp selbst (_eigene_recherchen_beenden).
+                logger.info("Andere Farbe läuft noch — ihre Recherchen bleiben unberührt")
+            else:
+                n = store.deep_jobs_verwaiste_beenden()
+                if n:
+                    logger.warning("%d verwaiste Recherche-Jobs als Fehler markiert", n)
             # Speicherfrist der Recherchen ohne Einwilligung — täglich macht
             # das scripts/speicherfristen.py, hier zusätzlich bei jedem Start,
             # damit die Frist auch ohne eingerichtete crontab-Zeile greift.
@@ -137,6 +148,47 @@ def _deep_jobs_aufraeumen() -> None:
         pass
 
 
+def _andere_farbe_laeuft() -> bool:
+    """Blau/Grün (deploy/blaugruen/README.md): Antwortet die API der anderen
+    Farbe? Dann startet dieser Prozess gerade NEBEN ihr (Deploy), und ihre
+    Recherchen laufen noch. Ohne Farbe (lokal, Tests) gibt es keine andere."""
+    andere = os.environ.get("RATSLOTSE_ANDERE_API")
+    if not andere:
+        return False
+    try:
+        with urllib.request.urlopen(f"{andere}/api/health", timeout=2):
+            return True
+    except urllib.error.HTTPError:
+        return True  # antwortet, nur nicht mit 200 — sie läuft
+    except Exception:  # noqa: BLE001 — keine Antwort heißt: läuft nicht
+        return False
+
+
+def _eigene_recherchen_beenden() -> None:
+    """Beim Stoppen: die Recherchen DIESES Prozesses ehrlich als Fehler
+    markieren; ihre Threads sterben gleich mit ihm. Bisher genügte dafür der
+    nächste Start (_deep_jobs_aufraeumen). Bei Blau/Grün läuft der nächste
+    Prozess aber schon und lässt fremde Jobs in Ruhe — ohne diesen Schritt
+    blieben sie für immer auf „läuft"."""
+    from . import deepresearch
+
+    ids = deepresearch.laufende_ids()
+    if not ids:
+        return
+    try:
+        from kern.store import Store
+
+        store = Store(get_settings().ratslotse_db)
+        try:
+            n = store.deep_jobs_als_fehler(ids)
+        finally:
+            store.close()
+        if n:
+            logger.warning("%d laufende Recherche-Jobs beim Stoppen als Fehler markiert", n)
+    except Exception:  # noqa: BLE001 — z. B. hinter der Wartungsbarriere; dann räumt der nächste Start
+        pass
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):  # noqa: ANN001
     _startup_checks()
@@ -144,6 +196,7 @@ async def lifespan(app: FastAPI):  # noqa: ANN001
     _deep_jobs_aufraeumen()
     _warm_models()
     yield
+    _eigene_recherchen_beenden()
 
 
 settings = get_settings()
@@ -279,6 +332,26 @@ async def unbehandelter_fehler(request: Request, exc: Exception) -> JSONResponse
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={"detail": "Da ist etwas schiefgegangen. Wir wissen davon."},
         background=hintergrund,
+    )
+
+
+@app.exception_handler(WartungAktiv)
+async def wartung_aktiv(request: Request, exc: WartungAktiv) -> JSONResponse:
+    """Während der Release-Wartung (kern/maintenance.py) ein 503, kein 500.
+
+    Die Marke steht bei einem Prod-Deploy rund zwei Minuten: vom Übertragen des
+    Codes über den Build bis nach der Migration. Bis 12/2026 lief jeder
+    Datenbankzugriff in dieser Zeit in den allgemeinen 500er-Handler oben:
+    „Da ist etwas schiefgegangen" für jeden Nutzer und ein Versuch des
+    Fehlersammlers, in eine gesperrte Datenbank zu schreiben. Jetzt sagt die
+    Antwort, was los ist. ``wartung: true`` erkennt das Frontend (lib/api.ts)
+    und zeigt die Wartungsseite. ``Retry-After`` gilt für alle anderen Clients.
+    """
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={"detail": "Ratslotse wird gerade gewartet. In ein, zwei Minuten geht es weiter.",
+                 "wartung": True},
+        headers={"Retry-After": "30", "Cache-Control": "no-store"},
     )
 
 

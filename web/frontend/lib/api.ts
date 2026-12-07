@@ -106,6 +106,26 @@ function mitAbbruch(laufend: Promise<Response>, signal: AbortSignal): Promise<Re
   });
 }
 
+/** Release-Wartung (lib/wartung.ts): Die API sagt sie mit 503 und `wartung:
+ *  true` an. Eine schon offene Seite lädt dann neu und bekommt vom Proxy die
+ *  Wartungsseite, die sich nach dem Ende selbst zurücklädt. Statt dass jede
+ *  Kachel einzeln „gerade nicht erreichbar" meldet. Ein getippter Text wird
+ *  vorher gesichert, wie beim Ablauf der Sitzung. Höchstens einmal je Minute,
+ *  falls Seite und API die Marke je verschieden sähen. Sonst lüde die Seite
+ *  im Kreis. */
+function zurWartungsseite(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const zuletzt = Number(sessionStorage.getItem("wartung-neu-geladen") || 0);
+    if (Date.now() - zuletzt < 60_000) return;
+    sessionStorage.setItem("wartung-neu-geladen", String(Date.now()));
+    entwurfSichern(window.location.pathname + window.location.search);
+  } catch {
+    return;
+  }
+  window.location.reload();
+}
+
 async function request<T>(path: string, options: RequestInit & { grenzeMs?: number } = {}): Promise<T> {
   const { grenzeMs = ANFRAGE_GRENZE_MS, ...rest } = options;
   const grenze = mitGrenze(rest.signal, grenzeMs);
@@ -156,6 +176,7 @@ async function request<T>(path: string, options: RequestInit & { grenzeMs?: numb
     try {
       const body = await res.json();
       json = true;
+      if (res.status === 503 && body?.wartung === true) zurWartungsseite();
       if (typeof body?.detail === "string") {
         detail = body.detail;
       } else if (Array.isArray(body?.detail)) {

@@ -984,6 +984,17 @@ class UnreadTopicHits(TypedDict):
     total: int
 
 
+class DeliveryAsk(TypedDict):
+    """Ob die App nachfragen soll, ob Meldungen per E-Mail kommen dürfen
+    (``Store.delivery_ask``) — und womit sie die Frage begründen kann."""
+    ask: bool
+    topics: int
+    committees: int
+    #: Treffer seit dem letzten Blick auf die Themen-Übersicht; 0, wenn nicht
+    #: gefragt wird.
+    missed: int
+
+
 class MarkedHits(TypedDict):
     marked: int
 

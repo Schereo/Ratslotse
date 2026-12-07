@@ -15,6 +15,7 @@ import { TopicSheet, type Described } from "@/components/topic-sheet";
 import { merkeEinladung } from "@/lib/tour-einladung";
 import { StadtteilKarteGrund } from "@/components/stadtteil-karte-grund";
 import { useVollbildMelden } from "@/lib/vollbild";
+import { reportUiEvent } from "@/lib/ui-events";
 import { useScrollRestUnten } from "@/lib/use-scroll-rand";
 import { meldeChips, stadtthemaBild, stadtthemaChip } from "@/lib/onboarding-chips";
 import {
@@ -351,7 +352,13 @@ export function OnboardingFlow() {
                 ))}
               </div>
               <Kicker className="hidden flex-1 lg:flex">Schritt {step} von {SCHRITTE}</Kicker>
-              <button type="button" onClick={() => go(step >= SCHRITTE ? "done" : ((step + 1) as Step))}
+              <button type="button" onClick={() => {
+                  // Am letzten Schritt ist „Überspringen" ein Nein zur E-Mail —
+                  // gezählt wie der Link in der Fußleiste, sonst fehlte es in
+                  // der Messung (`setup_mail_*`, lib/ui-events.ts).
+                  if (step === SCHRITTE && user?.delivery_channel === "off") reportUiEvent("setup_mail_no");
+                  go(step >= SCHRITTE ? "done" : ((step + 1) as Step));
+                }}
                 className="shrink-0 py-1 text-[13px] text-muted-foreground transition-colors hover:text-foreground">
                 Überspringen
               </button>
@@ -1458,6 +1465,20 @@ function TopicZeile({ topic, istStadtteil, onEdit, onRemove }: {
 
 /* ---------------------------------------------------- Schritt 4: E-Mail --- */
 
+/** Wie viele eigene Themen und Ausschüsse der Schritt höchstens aufzählt. Mehr
+ *  wäre eine Liste zum Lesen; hier soll man nur wiedererkennen, was man eben
+ *  gewählt hat. Der Rest steht als Zahl dahinter. */
+const AUSWAHL_MAX = 6;
+
+/** „3 Themen und 2 Ausschüssen" — für den Satz neben Lotti. */
+function auswahlInWorten(themen: number, ausschuesse: number): string {
+  const teile = [
+    themen > 0 ? `${themen} ${themen === 1 ? "Thema" : "Themen"}` : "",
+    ausschuesse > 0 ? `${ausschuesse} ${ausschuesse === 1 ? "Ausschuss" : "Ausschüssen"}` : "",
+  ].filter(Boolean);
+  return teile.join(" und ");
+}
+
 /** Im Browser gibt es keine Push-Erlaubnis — das Backend kennt nur APNs und
  *  FCM (`kern/push.py`), Web-Push (VAPID) existiert nicht. Der Schritt stellt
  *  deshalb dieselbe Frage über den Kanal, der im Browser wirklich zustellt.
@@ -1468,19 +1489,60 @@ function TopicZeile({ topic, istStadtteil, onEdit, onRemove }: {
  *  sich aus aufrufen müsste, um zu erfahren, dass es etwas zu erfahren gäbe.
  *  Genau dafür sind Themen und Abos in den Schritten davor angelegt worden.
  *
+ *  **Warum der Schritt seit 12/2026 die eigene Auswahl zeigt.** Seit ein
+ *  Browser-Konto ohne Zustellweg startet (03.09.2026), blieben 19 von 31
+ *  neuen Konten bei „aus" — auch solche, die eben neun Themen und vier
+ *  Ausschüsse gewählt hatten (gemessen 07.12.2026). Zwei Ursachen im Schritt
+ *  selbst:
+ *
+ *  - Die Schritte davor enden auf „… · Weiter". Hier stand das Wort nur noch
+ *    am ABLEHNEN („Ohne Benachrichtigungen weiter"); wer wie bisher nach
+ *    „Weiter" sucht, sagt Nein, ohne es zu merken. Der Hauptknopf führt
+ *    deshalb weiter, und das Nein heißt Nein.
+ *  - Gezeigt wurde eine Beispiel-Mail zu einem fremden Thema. Jetzt steht da,
+ *    was man gerade selbst gewählt hat — die Frage ist dann nicht „willst du
+ *    E-Mails?", sondern „soll das, was du eben ausgesucht hast, bei dir
+ *    ankommen?". Ohne eigene Auswahl bleibt das Beispiel.
+ *
  *  Geworben wird mit dem, was zutrifft, nicht mit Dringlichkeit: was konkret
  *  käme, und wie wenig es ist. Die Mengen stehen als Zahl da (aus
  *  `kern/notify.py`: höchstens zwei am Tag, zwischen 21 und 7 Uhr nichts) —
  *  „nur wenige E-Mails" wäre genau die Sorte Beteuerung, der niemand glaubt.
+ *
+ *  Gezählt wird gezeigt / ja / nein (`setup_mail_*`), aber nur, solange es
+ *  etwas zu entscheiden gibt — ein Konto, bei dem die E-Mail schon an ist,
+ *  bestätigt hier nur.
  */
 function MailStep({ onDone }: { onDone: () => void }) {
   const { user, refresh } = useAuth();
   const [busy, setBusy] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
-  // Bei der Registrierung wird „email" gesetzt — der Normalfall ist also, dass
-  // der Kanal bereits an ist. Dann ist dies eine Bestätigung, kein Schalter:
-  // Ein Knopf, der etwas einschaltet, das längst an ist, macht ratlos.
+  // Ein Konto aus der App bringt „email" schon mit — dann ist dies eine
+  // Bestätigung, kein Schalter: Ein Knopf, der etwas einschaltet, das längst
+  // an ist, macht ratlos.
   const an = user?.delivery_channel === "email" || user?.delivery_channel === "both";
+
+  // Dieselben Schlüssel wie in den Schritten davor: Die Antworten liegen schon
+  // im Cache, der Schritt steht ohne Ladezustand da.
+  const themen = useQuery({ queryKey: ["topics"], queryFn: () => api.get<TopicRow[]>("/topics") });
+  const abos = useQuery({
+    queryKey: ["subscriptions"],
+    queryFn: () => api.get<{ subscriptions: string[] }>("/subscriptions"),
+  });
+  const themenNamen = (themen.data ?? []).map((t) => t.name);
+  const ausschuesse = abos.data?.subscriptions ?? [];
+  const auswahl = [
+    ...themenNamen.map((name) => ({ name, kind: "topic" as const })),
+    ...ausschuesse.map((name) => ({ name: shortCommittee(name), kind: "committee" as const })),
+  ];
+  const hatAuswahl = auswahl.length > 0;
+
+  const gemeldet = useRef(false);
+  useEffect(() => {
+    if (an || gemeldet.current || !user) return;
+    gemeldet.current = true;
+    reportUiEvent("setup_mail_shown");
+  }, [an, user]);
 
   const einschalten = async () => {
     if (an) { onDone(); return; }
@@ -1491,6 +1553,7 @@ function MailStep({ onDone }: { onDone: () => void }) {
       // dazu — sonst nähme dieser Schritt einen Kanal weg, statt einen zu geben.
       await api.put("/account/delivery",
         { delivery_channel: user?.delivery_channel === "push" ? "both" : "email" });
+      reportUiEvent("setup_mail_yes");
       await refresh();
       onDone();
     } catch {
@@ -1499,10 +1562,17 @@ function MailStep({ onDone }: { onDone: () => void }) {
     }
   };
 
+  const ablehnen = () => {
+    if (!an) reportUiEvent("setup_mail_no");
+    onDone();
+  };
+
   return (
     <StepShell
       title="Soll Lotti sich melden?"
-      lead="Sonst merkst du nicht, wenn dein Thema auf einer Tagesordnung landet."
+      lead={hatAuswahl
+        ? `Bei ${auswahlInWorten(themenNamen.length, ausschuesse.length)} merkst du sonst nicht, wenn etwas auf einer Tagesordnung landet.`
+        : "Sonst merkst du nicht, wenn dein Thema auf einer Tagesordnung landet."}
       pose="wave"
       // Am Desktop nebeneinander in der Fußleiste, der Knopf rechts außen; am
       // Telefon untereinander, der Knopf oben. `flex-row-reverse`, damit der
@@ -1510,45 +1580,72 @@ function MailStep({ onDone }: { onDone: () => void }) {
       // folgt der Wichtigkeit, nicht der Bildschirmposition.
       footer={
         <div className="flex w-full flex-col gap-2 lg:w-auto lg:flex-row-reverse lg:items-center lg:gap-5">
-          {/* Der Knopf sagt, WOZU man ja sagt. „Ja, so ist es richtig"
-              bestätigte nur, dass irgendein Schalter steht (Tim, 01.09.2026). */}
+          {/* „· Weiter" wie in den Schritten davor: Der Knopf, der weiterführt,
+              ist der Hauptknopf — und er sagt, WOZU man dabei ja sagt. */}
           <Button className="w-full lg:w-auto lg:min-w-56" onClick={einschalten} disabled={busy}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" />
                   : an ? "Ja, ich möchte Benachrichtigungen erhalten"
-                       : "E-Mail-Benachrichtigungen einschalten"}
+                       : "Ja, per E-Mail · Weiter"}
           </Button>
-          {/* Ein Nein muss möglich bleiben — aber es steht als stiller Text da,
-              nicht als gleichwertiger zweiter Knopf. */}
-          <button type="button" onClick={onDone}
+          {/* Ein Nein muss möglich bleiben — als stiller Text, nicht als
+              gleichwertiger zweiter Knopf. Und es heißt Nein: „Ohne
+              Benachrichtigungen weiter" las sich wie der Weg nach vorn. */}
+          <button type="button" onClick={ablehnen}
             className="py-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
-            {an ? "Später entscheiden" : "Ohne Benachrichtigungen weiter"}
+            {an ? "Später entscheiden" : "Nein, keine Meldungen"}
           </button>
         </div>
       }
     >
-      {/* Was konkret käme — als das, was es ist: eine Mail. */}
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
-        <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-3.5 py-2">
-          <Mail className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
-            So sieht das aus
-          </span>
+      {hatAuswahl ? (
+        /* Was man eben gewählt hat — darum geht es bei der Frage. */
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-3.5 py-2">
+            <Mail className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+              Darüber schreibt dir Lotti
+            </span>
+          </div>
+          <ul className="flex flex-wrap gap-1.5 p-3.5">
+            {auswahl.slice(0, AUSWAHL_MAX).map((a) => (
+              <li key={`${a.kind}:${a.name}`}
+                className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-2.5 py-1 text-[13px] font-medium text-foreground">
+                {a.kind === "committee" && <Landmark className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />}
+                <span className="min-w-0 break-words">{a.name}</span>
+              </li>
+            ))}
+            {auswahl.length > AUSWAHL_MAX && (
+              <li className="inline-flex items-center px-1.5 py-1 text-[13px] text-muted-foreground">
+                und {auswahl.length - AUSWAHL_MAX} weitere
+              </li>
+            )}
+          </ul>
         </div>
-        <div className="flex items-start gap-3 p-3.5">
-          <Mascot pose="point" decorative className="h-10 w-10 shrink-0" />
-          <div className="min-w-0">
-            <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
-              Neu zu deinen Themen
-            </p>
-            <p className="mt-1 text-sm font-medium text-foreground">
-              Cäcilienbrücke: Rat fordert schnelleren Neubau
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Verkehrsausschuss · morgen 17:00 — mit dem Beschlusstext und der Vorlage.
-            </p>
+      ) : (
+        /* Ohne eigene Auswahl: was konkret käme — als das, was es ist, eine Mail. */
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-3.5 py-2">
+            <Mail className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+              So sieht das aus
+            </span>
+          </div>
+          <div className="flex items-start gap-3 p-3.5">
+            <Mascot pose="point" decorative className="h-10 w-10 shrink-0" />
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+                Neu zu deinen Themen
+              </p>
+              <p className="mt-1 text-sm font-medium text-foreground">
+                Cäcilienbrücke: Rat fordert schnelleren Neubau
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Verkehrsausschuss · morgen 17:00 — mit dem Beschlusstext und der Vorlage.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Drei Anlässe, je ein Bild und ein paar Wörter. Bis 11/2026 stand
           unter jedem ein Erklärsatz und darunter ein Kasten zu Höchstzahl,
@@ -1576,10 +1673,13 @@ function MailStep({ onDone }: { onDone: () => void }) {
         <span>Höchstens zwei am Tag, nachts keine · abbestellen mit einem Klick</span>
       </p>
 
-      {an && (
-        <p className="mt-2 flex items-center gap-2 text-xs text-primary">
-          <Check className="h-3.5 w-3.5 shrink-0" />
-          <span className="min-w-0 break-words">Per E-Mail an {user?.email} — schon eingeschaltet.</span>
+      {/* Wohin es ginge — die eigene Adresse, damit „E-Mail" nichts Unbestimmtes ist. */}
+      {user?.email && (
+        <p className={cn("mt-2 flex items-center gap-2 text-xs", an ? "text-primary" : "text-muted-foreground")}>
+          {an ? <Check className="h-3.5 w-3.5 shrink-0" /> : <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden />}
+          <span className="min-w-0 break-words">
+            {an ? `Per E-Mail an ${user.email} — schon eingeschaltet.` : `An ${user.email}`}
+          </span>
         </p>
       )}
       {fehler && (

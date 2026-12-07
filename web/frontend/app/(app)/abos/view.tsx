@@ -11,6 +11,7 @@ import { Button, CardListSkeleton, ErrorState, PageHeader, formatDate, toast } f
 import { wochentagKurz } from "@/lib/utils";
 import { committeeExplains, committeeRank, shortCommittee } from "@/lib/committees";
 import { CommitteePicture } from "@/components/committee-picture";
+import { MeldungenNachfrage } from "@/components/meldungen-nachfrage";
 
 /** Der Termin in zwei Längen — oder gar nicht.
  *
@@ -378,6 +379,10 @@ export function AbosView() {
   return (
     <div className="@container">
       <PageHeader title="Ausschuss-Abos" description={HEADER_DESC} />
+
+      {/* Abos ohne Zustellweg: Die Zahl darunter verspricht Meldungen, die
+          nie ankämen. Die Zeile erscheint nur in diesem Fall. */}
+      <MeldungenNachfrage className="mt-3" />
 
       {anzahlAbos > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-[14px] border border-primary/20 bg-primary/[0.04] px-4 py-3">

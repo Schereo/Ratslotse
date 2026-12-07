@@ -85,8 +85,15 @@ jobs:
       - name: Dienste auf dev neu starten und prüfen
         if: ${{ !inputs.trocken }}
         run: |
-          # Exakt der Befehl aus deploy-dev.yml — nur der steht in den sudoers.
-          ssh dev 'sudo systemctl restart nwz-web-api nwz-web-frontend'
+          # Seit 12/2026 läuft dev in zwei Farben hinter einer nginx-Weiche
+          # (deploy/blaugruen/README.md); neu gestartet wird die aktive. Die
+          # alten Units sind dort maskiert. Der zweite Zweig gilt nur, solange
+          # eine VM noch nicht umgestellt ist.
+          ssh dev 'if [ -e /etc/nginx/ratslotse/aktiv.conf ]; then
+                     cd ~/app && python3 scripts/blaugruen.py neustart
+                   else
+                     sudo systemctl restart nwz-web-api nwz-web-frontend
+                   fi'
           # Der Store migriert beim ersten Öffnen (dev ist im Code oft weiter
           # als Prod); die Rauchprobe fasst die Datenbank wirklich an.
           # Rückgabe 2 heißt „nur Rand-Proben rot“ — wie im dev-Deploy eine

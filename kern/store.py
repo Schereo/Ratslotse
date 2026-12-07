@@ -207,6 +207,11 @@ CREATE TABLE IF NOT EXISTS web_users (
     status           TEXT NOT NULL DEFAULT 'pending',
     telegram_chat_id INTEGER,
     delivery_channel TEXT NOT NULL DEFAULT 'email',
+    -- Wann dieses Konto den Zustellweg SELBST gewählt hat (Konto-Seite, Ja im
+    -- Assistenten, Antwort auf die Nachfrage). NULL = nie entschieden: Ein
+    -- Browser-Konto startet seit 09/2026 mit „off“, und das heißt dann „noch
+    -- nicht gefragt“ oder „im Assistenten weitergeklickt“ — nicht „abbestellt“.
+    delivery_decided_at TEXT,
     token_version    INTEGER NOT NULL DEFAULT 0,
     email_verified   INTEGER NOT NULL DEFAULT 0,
     apple_sub        TEXT,                       -- Sign in with Apple: stabile Apple-User-ID (RL-1002)
@@ -2140,6 +2145,14 @@ class Store:
                     if spalte not in wu_cols:
                         self._conn.execute(
                             f"ALTER TABLE web_users ADD COLUMN {spalte} {typ}")
+                # Ob der Zustellweg eine eigene Entscheidung ist (s. SCHEMA).
+                # Bestandskonten bleiben NULL: Wer mit „off“ dasteht, wurde
+                # entweder nie gefragt oder hat es selbst abgeschaltet — das
+                # lässt sich nachträglich nicht unterscheiden, und eine
+                # einzige Nachfrage ist der kleinere Fehler.
+                if "delivery_decided_at" not in wu_cols:
+                    self._conn.execute(
+                        "ALTER TABLE web_users ADD COLUMN delivery_decided_at TEXT")
                 # Womit das Konto angelegt wurde (Admin: „App oder Web?").
                 # Bestandskonten bleiben NULL — sie sind vor der Messung
                 # entstanden, und ein geratenes „web" wäre eine Behauptung.
@@ -2757,6 +2770,59 @@ class Store:
             self._conn.execute(
                 "UPDATE web_users SET delivery_channel = ? WHERE id = ?", (channel, owner_id)
             )
+
+    def mark_delivery_decided(self, owner_id: int) -> None:
+        """Der Zustellweg ist ab jetzt eine eigene Entscheidung dieses Kontos.
+
+        Getrennt von ``set_delivery_channel``, weil die Registrierung denselben
+        Schreibweg nimmt, um „off“ VORZUBELEGEN — das ist gerade keine
+        Entscheidung (s. ``routers/auth.py``).
+        """
+        with self._conn:
+            self._conn.execute(
+                "UPDATE web_users SET delivery_decided_at = ? WHERE id = ?",
+                (datetime.utcnow().isoformat(timespec="seconds"), owner_id))
+
+    #: So lange nach der Einrichtung bleibt die Nachfrage still. Wer im
+    #: Assistenten gerade ohne Meldungen weitergegangen ist, soll auf „Heute“
+    #: nicht dieselbe Frage noch einmal vorfinden.
+    DELIVERY_ASK_RUHE_H = 24
+
+    def delivery_ask(self, owner_id: int) -> dict:
+        """Soll die App nachfragen, ob Meldungen per E-Mail kommen dürfen?
+
+        Am 07.12.2026 stand bei 13 von 40 Konten mit Themen oder Abos der
+        Zustellweg auf „off“, darunter drei Ratsmitglieder — sie hatten
+        eingerichtet, worüber sie Bescheid wissen wollen, und bekamen nie eine
+        Meldung. Die Regel steht hier, damit Web und App dieselbe Antwort
+        bekommen (wie ``get_setup``):
+
+        * Zustellweg „off“ **und** nie selbst entschieden,
+        * es gibt etwas, woran eine Meldung hinge (Thema oder Abo),
+        * der Assistent läuft nicht gerade — er fragt selbst —,
+        * und seine letzte Frage ist mindestens einen Tag her.
+
+        ``missed`` sind die Treffer seit dem letzten Blick auf die
+        Themen-Übersicht: das, was eine Meldung angekündigt hätte.
+        """
+        row = self._conn.execute(
+            "SELECT delivery_channel, delivery_decided_at, setup_step, setup_done_at, created_at "
+            "FROM web_users WHERE id = ?", (owner_id,)).fetchone()
+        topics = self._conn.execute(
+            "SELECT COUNT(*) FROM topics WHERE owner_id = ?", (owner_id,)).fetchone()[0]
+        committees = self._conn.execute(
+            "SELECT COUNT(*) FROM committee_subscriptions WHERE owner_id = ?",
+            (owner_id,)).fetchone()[0]
+        ask = False
+        if row and row["delivery_channel"] == "off" and not row["delivery_decided_at"] \
+                and (topics or committees):
+            laeuft = (row["setup_step"] or 0) >= 1 and not row["setup_done_at"]
+            seit = row["setup_done_at"] or row["created_at"] or ""
+            grenze = (datetime.utcnow() - timedelta(hours=self.DELIVERY_ASK_RUHE_H)
+                      ).isoformat(timespec="seconds")
+            ask = not laeuft and seit[:19] <= grenze
+        return {"ask": ask, "topics": topics, "committees": committees,
+                "missed": self.neue_treffer_seit_uebersicht(owner_id) if ask else 0}
 
     def is_owner_active(self, owner_id: int) -> bool:
         """Darf dieses Konto Post bekommen? Nur ``status = 'active'`` — ein
@@ -4299,6 +4365,23 @@ class Store:
                 "WHERE status = 'laeuft'", (now,))
             return cur.rowcount
 
+    def deep_jobs_als_fehler(self, job_ids: list[str]) -> int:
+        """Beim Backend-Stopp: nur die GENANNTEN Jobs, und nur solange sie
+        laufen, als Fehler markieren — die eigenen des stoppenden Prozesses.
+
+        Bei Blau/Grün (deploy/blaugruen/README.md) läuft der nächste Prozess
+        schon, wenn dieser stoppt; ein pauschales „alles, was läuft" träfe
+        dessen frisch gestartete Recherchen."""
+        if not job_ids:
+            return 0
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        ph = ",".join("?" * len(job_ids))
+        with self._conn:
+            cur = self._conn.execute(
+                "UPDATE deep_research_jobs SET status = 'fehler', updated = ? "
+                f"WHERE status = 'laeuft' AND id IN ({ph})", (now, *job_ids))
+            return cur.rowcount
+
     def deep_jobs_inhalt_loeschen(self, user_id: int) -> int:
         """„Alle Gespräche löschen" erfasst auch die Recherchen des Kontos.
 
@@ -5633,6 +5716,15 @@ class Store:
         ("analysis", "Auswertungen geöffnet"),
         ("map", "Karte geöffnet"),
         ("topic_created", "Themen angelegt"),
+        # Seit 12/2026: der letzte Schritt des Assistenten und die Nachfrage
+        # in der App. Bis dahin ließ sich nicht sagen, ob jemand die Frage
+        # nach E-Mails abgelehnt, übersprungen oder nie gesehen hat.
+        ("setup_mail_shown", "Einrichtung: nach E-Mail gefragt"),
+        ("setup_mail_yes", "Einrichtung: E-Mail eingeschaltet"),
+        ("setup_mail_no", "Einrichtung: ohne Meldungen weiter"),
+        ("mail_ask_shown", "Nachfrage E-Mail: gezeigt"),
+        ("mail_ask_yes", "Nachfrage E-Mail: eingeschaltet"),
+        ("mail_ask_no", "Nachfrage E-Mail: abgelehnt"),
         ("bookmark", "Lesezeichen gesetzt"),
         ("template_follow", "Vorgängen gefolgt"),
         # Seit 11/2026 (Tims Frage 22.11.: „die wird von keinem genutzt"). Zwei

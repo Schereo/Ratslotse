@@ -171,6 +171,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/account/delivery-ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Delivery Ask
+         * @description Soll die App fragen, ob Meldungen per E-Mail kommen dürfen?
+         *
+         *     Nur für das eigene Konto. ``ask`` ist wahr, solange jemand Themen oder
+         *     Abos hat, der Zustellweg aber auf ``off`` steht, ohne dass er das je selbst
+         *     gewählt hätte — die Regel steht in ``Store.delivery_ask``. Beantwortet wird
+         *     die Frage über ``PUT /account/delivery`` (``email`` oder ``off``).
+         */
+        get: operations["delivery_ask_api_account_delivery_ask_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/account/display-name": {
         parameters: {
             query?: never;
@@ -13176,6 +13201,21 @@ export interface components {
             /** Top */
             top: string | null;
         };
+        /**
+         * DeliveryAsk
+         * @description Ob die App nachfragen soll, ob Meldungen per E-Mail kommen dürfen
+         *     (``Store.delivery_ask``) — und womit sie die Frage begründen kann.
+         */
+        DeliveryAsk: {
+            /** Ask */
+            ask: boolean;
+            /** Committees */
+            committees: number;
+            /** Missed */
+            missed: number;
+            /** Topics */
+            topics: number;
+        };
         /** DeliveryUpdate */
         DeliveryUpdate: {
             /** Delivery Channel */
@@ -25341,6 +25381,26 @@ export interface operations {
             };
         };
     };
+    delivery_ask_api_account_delivery_ask_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryAsk"];
+                };
+            };
+        };
+    };
     set_display_name_api_account_display_name_post: {
         parameters: {
             query?: never;
@@ -35679,4 +35739,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: aab74603c17ca5d0ce008ca1630515b97ac3a27c5d149102b4d5ce95350a7f5a
+// vertrag-sha256: d71404de1e27586bbb9f60e7fb86830ea34b7c80236d0d805f1db51de757bebe

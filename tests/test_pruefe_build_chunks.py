@@ -218,12 +218,16 @@ def test_ein_stimmiger_build_meldet_exit_0(tmp_path):
 
 # --- Bauen neben dem laufenden Server --------------------------------------
 
-#: Workflow → die Zeile, die das Frontend neu startet (wörtlich, s. sudoers).
+#: Workflow → die Zeile, die den geprüften Build in Betrieb nimmt. Prod tauscht
+#: ihn gegen ``.next`` und startet neu; dev übergibt ihn seit 12/2026 an
+#: Blau/Grün (deploy/blaugruen/README.md), das ihn der neuen Farbe gibt.
 DEPLOYS = {
-    "deploy.yml": "sudo /bin/systemctl restart nwz-web-frontend",
-    "deploy-dev.yml": "sudo systemctl restart nwz-web-api nwz-web-frontend",
+    "deploy.yml": "mv web/frontend/.next-build web/frontend/.next",
+    "deploy-dev.yml": ".venv/bin/python scripts/blaugruen.py deploy --build web/frontend/.next-build",
 }
-UMSCHALTEN = "mv web/frontend/.next-build web/frontend/.next"
+UMSCHALTEN = DEPLOYS["deploy.yml"]
+#: Die Zeile, mit der Prod das Frontend neu startet (wörtlich, s. sudoers).
+NEUSTART_PROD = "sudo /bin/systemctl restart nwz-web-frontend"
 
 
 def _befehle(name: str) -> list[str]:
@@ -302,26 +306,32 @@ def test_das_wegraeumen_der_alten_typen_hat_noch_einen_grund():
     )
 
 
-@pytest.mark.parametrize("name", DEPLOYS)
-def test_der_waechter_prueft_den_neuen_build_vor_dem_umschalten(name):
+@pytest.mark.parametrize("name,umschalten", DEPLOYS.items())
+def test_der_waechter_prueft_den_neuen_build_vor_dem_umschalten(name, umschalten):
     b = _befehle(name)
     build, _ = _frontend_build(b)
     waechter = _zeile(b, "scripts/pruefe_build_chunks.py web/frontend/.next-build")
-    umschalten = _zeile(b, UMSCHALTEN)
-    assert build < waechter < umschalten
+    assert build < waechter < _zeile(b, umschalten, genau=True)
 
 
-@pytest.mark.parametrize("name,neustart", DEPLOYS.items())
-def test_umgeschaltet_wird_unmittelbar_vor_dem_neustart(name, neustart):
-    """Zwischen Umschalten und Neustart liefert der alte Prozess aus dem NEUEN
-    Verzeichnis aus. Das darf nur so lange dauern wie ein Zeilenwechsel:
+def test_umgeschaltet_wird_unmittelbar_vor_dem_neustart():
+    """Prod: Zwischen Umschalten und Neustart liefert der alte Prozess aus dem
+    NEUEN Verzeichnis aus. Das darf nur so lange dauern wie ein Zeilenwechsel:
     kein Befehl dazwischen, und das Wegräumen des alten Builds danach."""
-    b = _befehle(name)
+    b = _befehle("deploy.yml")
     umschalten = _zeile(b, UMSCHALTEN)
-    assert b[umschalten + 1] == neustart
+    assert b[umschalten + 1] == NEUSTART_PROD
     assert b[umschalten - 1] == "if [ -d web/frontend/.next ]; then mv web/frontend/.next web/frontend/.next-alt; fi"
     assert b[umschalten - 2] == "rm -rf web/frontend/.next-alt"
     assert b[umschalten + 2] == "rm -rf web/frontend/.next-alt"
+
+
+def test_dev_startet_nichts_mehr_neu():
+    """Seit Blau/Grün (12/2026) startet der dev-Deploy keinen Dienst neu: Die
+    neue Farbe kommt neben der alten hoch, und die Weiche schaltet um. Ein
+    `systemctl restart` hier hieße wieder Ausfall, und die alten Units sind
+    auf der VM maskiert."""
+    assert not [z for z in _befehle("deploy-dev.yml") if "systemctl restart" in z]
 
 
 def test_prod_prueft_vor_dem_api_stopp_und_schaltet_nach_der_migration_um():
