@@ -39576,6 +39576,41 @@
         "title": "SitemapItem",
         "type": "object"
       },
+      "SitemapPeople": {
+        "description": "Person pages of council mandates — never advisory committee members.",
+        "properties": {
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/SitemapPerson"
+            },
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "required": [
+          "people"
+        ],
+        "title": "SitemapPeople",
+        "type": "object"
+      },
+      "SitemapPerson": {
+        "properties": {
+          "lastmod": {
+            "title": "Lastmod",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "lastmod"
+        ],
+        "title": "SitemapPerson",
+        "type": "object"
+      },
       "SitemapSession": {
         "properties": {
           "ksinr": {
@@ -50682,6 +50717,28 @@
           }
         },
         "summary": "Sitemap Index",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/sitemap/people": {
+      "get": {
+        "description": "Person pages of everyone who held a council mandate (``art`` council in\nthe member directory). Advisory committee members — associations,\nadvisory boards, experts — are left out; their pages say ``noindex``.",
+        "operationId": "sitemap_people_api_council_sitemap_people_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapPeople"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sitemap People",
         "tags": [
           "council"
         ]

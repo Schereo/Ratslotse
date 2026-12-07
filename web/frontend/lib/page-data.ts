@@ -24,6 +24,8 @@ export type DecisionData = ApiAntwort<"/council/decision/{decision_id}">;
 export type SessionData = ApiAntwort<"/council/session/{ksinr}">;
 export type ItemData = ApiAntwort<"/council/session/{ksinr}/item">;
 export type TopicData = ApiAntwort<"/council/entity/{slug}">;
+export type PersonData = ApiAntwort<"/council/person/{slug}">;
+export type ElectedData = ApiAntwort<"/council/elected/{slug}">;
 export type ArchiveIndex = ApiAntwort<"/council/archive">;
 export type ArchiveSessions = ApiAntwort<"/council/archive/sessions">;
 export type PublicSearch = ApiAntwort<"/council/public-search">;
@@ -61,6 +63,13 @@ export const loadTopic = cache((slug: string) =>
 
 /** The flags, so the server renders what the browser will render
  *  (`useFeature` reads them from the same query). */
+export const loadPerson = cache((slug: string) =>
+  load<PersonData>(`/council/person/${encodeURIComponent(slug)}`, FRESH.topic));
+
+/** A person of the elected council (`null` = not elected, the usual case). */
+export const loadElected = cache((slug: string) =>
+  load<ElectedData>(`/council/elected/${encodeURIComponent(slug)}`, FRESH.topic));
+
 export const loadAppConfig = cache(() => load<AppConfig>("/app-config", FRESH.config));
 
 /** The names in an attendance list, blanked. The pages show only counts per

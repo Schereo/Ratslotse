@@ -55,6 +55,8 @@ export async function GET(): Promise<Response> {
       ? [`- Tagesordnungspunkt: ${SITE}/council/punkt?ksinr=<Sitzungsnummer>&top=<Punkt, z. B. Ö 6>`]
       : []),
     `- Thema (Ort, Projekt, Organisation): ${SITE}/council/thema?slug=<Kennung>`,
+    `- Ratsmitglied oder Amt der Verwaltung: ${SITE}/council/person?slug=<Kennung> (Fraktion, Gremien,`,
+    "  Sitzungen, Wortbeiträge aus den Protokollen)",
     `- Alle Adressen: ${SITE}/sitemap.xml (eine Datei je Jahr)`,
     "",
     "Die Suche mit Filtern, Fragen an das Archiv und persönliche Bereiche verlangen ein Konto und sind",

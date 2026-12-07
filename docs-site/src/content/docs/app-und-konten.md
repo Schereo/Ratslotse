@@ -254,8 +254,8 @@ wie Google sie liest (die längste passende Regel gewinnt).
 
 | Pfad | Für Crawler |
 |---|---|
-| `/council/decision`, `/council/sitzung`, `/council/punkt`, `/council/thema` | offen |
-| `/council/person` | gesperrt — Seiten über namentlich genannte Personen |
+| `/council/decision`, `/council/sitzung`, `/council/punkt`, `/council/thema`, `/council/archiv`, `/suche` | offen (Suchergebnisse mit `noindex, follow`) |
+| `/council/person` | offen seit 12/2026 — Ratsmandate und Ämter der Verwaltung; Seiten beratender Ausschussmitglieder tragen `noindex`, die Sitemap (`people.xml`) nennt nur Ratsmandate. Kontaktdaten aus dem Ratsinfo stehen dort ohnehin nicht |
 | `/council/sitzung/mitlesen`, alles Übrige unter `/council` | gesperrt — Live-Ansicht bzw. nur mit Konto |
 | Varianten mit `?suche=` (Beschluss) und `&top=` (Sitzung) | gesperrt — dieselbe Seite mit Rücksprung bzw. Sprungziel |
 | App-Bereiche hinter der Anmeldung, Konto-Seiten, `/tipp`, `/api/` | gesperrt |

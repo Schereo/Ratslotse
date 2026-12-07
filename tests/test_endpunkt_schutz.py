@@ -215,6 +215,7 @@ OEFFENTLICH = {
     ("get", "/api/council/sitemap"),
     ("get", "/api/council/sitemap/topics"),
     ("get", "/api/council/sitemap/{year}"),
+    ("get", "/api/council/sitemap/people"),
     # The IndexNow key file: search engines fetch it without an account, and
     # it only answers under the name that is the key itself.
     ("get", "/api/council/indexnow-key/{file}"),

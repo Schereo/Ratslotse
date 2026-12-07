@@ -12,7 +12,7 @@
  * (we do not know about cancellations), no `Legislation` for things that were
  * merely noted.
  */
-import { archivHref, decisionHref, punktHref, sitzungHref, themaHref } from "./routes";
+import { archivHref, decisionHref, personHref, punktHref, sitzungHref, themaHref } from "./routes";
 import { SITE } from "./sitemap";
 
 type Json = Record<string, unknown>;
@@ -150,6 +150,21 @@ export function archiveJsonLd(name: string, url: string, trail: { name: string; 
         "@type": "ListItem", position: i + 1, name: t.name, item: SITE + t.url,
       })),
     },
+  };
+}
+
+/** A person in a public function: a council member (`memberOf` the council,
+ *  `affiliation` the party or group) or an office in the administration
+ *  (`jobTitle`). Nothing beyond what the page shows. */
+export function personJsonLd(p: { slug: string; name: string; party?: string | null; role?: string | null }): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: p.name,
+    url: SITE + personHref(p.slug),
+    ...(p.role ? { jobTitle: p.role, worksFor: { "@type": "GovernmentOrganization", name: "Stadt Oldenburg" } }
+      : { memberOf: { "@type": "GovernmentOrganization", name: "Rat der Stadt Oldenburg" } }),
+    ...(p.party ? { affiliation: { "@type": "Organization", name: p.party } } : {}),
   };
 }
 

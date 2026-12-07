@@ -1,15 +1,15 @@
 "use client";
 
 
-import { Suspense, useEffect, useState } from "react";
-import { useSearchParams, notFound } from "next/navigation";
+import { useEffect, useState } from "react";
+import { notFound } from "next/navigation";
 import { ArrowLeft, Gavel, Info, ExternalLink, ChevronDown, Users } from "lucide-react";
 import { MemberDetail, PersonProfil, VerwaltungDetail } from "@/lib/types";
 import { Card, DetailSkeleton, formatDate } from "@/components/ui";
 import { PartyBadge, partyBrand, AffiliationBadge } from "@/components/decision-ui";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { apiUrl, istNichtGefunden } from "@/lib/api";
-import { useFetch } from "@/lib/use-fetch";
+import { useFetch, type Initial } from "@/lib/use-fetch";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { cn } from "@/lib/utils";
 import { shortCommittee } from "@/lib/committees";
@@ -156,12 +156,11 @@ function cnEllipsis(chair: boolean) {
   return `min-w-0 text-[13px] sm:truncate ${chair ? "font-semibold text-foreground" : "text-foreground"}`;
 }
 
-function PersonInner() {
-  const slug = useSearchParams().get("slug");
+function PersonInner({ slug, initial }: { slug: string | null; initial?: Initial<PersonProfil> | null }) {
   const { data, loading, error, refetch } = useFetch<PersonProfil>(slug ? `/council/person/${slug}` : null,
     // Still: Die Seite zeigt den Fehler selbst (<AbrufFehler>) — der Toast
     // daneben sagte denselben Satz ein zweites Mal.
-    { quiet: true });
+    { quiet: true, initial: initial ?? undefined });
 
   // Eine Person kann in den Anwesenheitslisten unter zwei Namensformen stehen;
   // das Backend liefert für beide dasselbe Profil und nennt in `slug` die
@@ -593,10 +592,10 @@ function Wortbeitraege({ slug, erste, gesamt, committees }: {
   );
 }
 
-export default function PersonPage() {
-  return (
-    <Suspense fallback={<DetailSkeleton />}>
-      <PersonInner />
-    </Suspense>
-  );
+/** The slug comes from the page (the server reads the address), not from
+ *  `useSearchParams`: that hook needs a Suspense boundary, and a boundary
+ *  this size reaches a crawler as a hidden block (components/page-frame.tsx).
+ *  `initial` is the profile the server already has, for guests. */
+export default function PersonPage({ slug, initial }: { slug: string | null; initial?: Initial<PersonProfil> | null }) {
+  return <PersonInner key={slug ?? ""} slug={slug} initial={initial} />;
 }

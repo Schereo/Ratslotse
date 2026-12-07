@@ -26,6 +26,7 @@ export async function GET(): Promise<Response> {
   return xmlResponse(sitemapIndexXml([
     { loc: `${SITE}/sitemaps/${SITEMAP_FILES.pages}` },
     { loc: `${SITE}/sitemaps/${SITEMAP_FILES.topics}`, lastmod: newest },
+    { loc: `${SITE}/sitemaps/${SITEMAP_FILES.people}`, lastmod: newest },
     ...years.map((y) => ({ loc: `${SITE}/sitemaps/${SITEMAP_FILES.year(y.year)}`, lastmod: y.lastmod })),
   ]));
 }

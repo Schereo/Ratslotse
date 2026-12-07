@@ -9,9 +9,10 @@
  * 2019 rarely moves.
  *
  * What goes in is decided by the backend (council/store_sitemap.py): only
- * pages anyone can read without an account, never person pages.
+ * pages anyone can read without an account; of the person pages only those
+ * of council mandates (`/council/sitemap/people`).
  */
-import { archivHref, decisionHref, punktHref, sitzungHref, sucheHref, themaHref } from "./routes";
+import { archivHref, decisionHref, personHref, punktHref, sitzungHref, sucheHref, themaHref } from "./routes";
 import type { ApiAntwort } from "./vertrag";
 
 export const SITE = "https://ratslotse.de";
@@ -20,6 +21,7 @@ export type SitemapIndex = ApiAntwort<"/council/sitemap">;
 export type SitemapYearPages = ApiAntwort<"/council/sitemap/{year}">;
 export type SitemapTopics = ApiAntwort<"/council/sitemap/topics">;
 export type ArchiveIndex = ApiAntwort<"/council/archive">;
+export type SitemapPeople = ApiAntwort<"/council/sitemap/people">;
 
 export type SitemapEntry = { loc: string; lastmod?: string | null };
 
@@ -87,6 +89,10 @@ export function archiveEntries(a: ArchiveIndex): SitemapEntry[] {
   ];
 }
 
+export function peopleEntries(p: SitemapPeople): SitemapEntry[] {
+  return p.people.map((x) => ({ loc: SITE + personHref(x.slug), lastmod: x.lastmod }));
+}
+
 export function topicEntries(t: SitemapTopics): SitemapEntry[] {
   return t.topics.map((x) => ({ loc: SITE + themaHref(x.slug), lastmod: x.lastmod }));
 }
@@ -95,6 +101,7 @@ export function topicEntries(t: SitemapTopics): SitemapEntry[] {
 export const SITEMAP_FILES = {
   pages: "pages.xml",
   topics: "topics.xml",
+  people: "people.xml",
   year: (y: number) => `council-${y}.xml`,
 } as const;
 
