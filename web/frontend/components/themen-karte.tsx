@@ -201,9 +201,8 @@ export function ThemenKarte({
 
       {gesamt > 0 && (
         <div className="mt-2.5 border-t border-border/60 pt-3">
-          {/* `cat=all` ist Pflicht, nicht Geschmack: Die Suchseite steht sonst
-              auf „nur Beschlüsse" und wirft alle Berichte aus der Liste, die
-              diese Zahl mitzählt (Tims Befund, Build 12: Karte „40+", Liste 25). */}
+          {/* `cat=all` ausdrücklich mitgeben, damit die Trefferliste immer
+              beides (Beschlüsse & Berichte) zeigt, passend zur gezählten Menge. */}
           {/* Die Trefferliste zu öffnen gilt weiter als gesehen (RL-903) —
               fire-and-forget, der Seitenwechsel wartet nicht auf den Server. */}
           <Link

@@ -231,9 +231,10 @@ def test_alle_ansehen_schaltet_die_kategorie_auf_alle():
 
 def test_trefferliste_faellt_bei_einem_thema_auf_alle_zurueck():
     """Auch ohne ?cat= in der URL (getippt, geteilt, aus einem alten Link):
-    Steht ein Thema im Filter, zeigt die Liste dessen ganze Menge."""
+    Die Suche zeigt standardmäßig Beschlüsse und Berichte, sodass weder bei
+    einem Thema noch in der freien Suche Berichte still abgeschnitten werden."""
     view = _lies("app/(app)/council/view.tsx")
-    assert "topicId ? \"all\" : \"vote\"" in view
+    assert 'catParam === "vote" || catParam === "report" ? catParam : "all"' in view
 
 
 def test_trefferliste_kennt_den_deckel():
