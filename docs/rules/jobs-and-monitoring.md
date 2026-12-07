@@ -118,3 +118,36 @@ application bug, and you search at the wrong end.
 dies with it. It notices that ONE job is silent, not that all are. That would
 need a check from outside the machine; it does not belong in the repo but on
 a second machine.
+
+## Does a feature work? Every feature gets a measurement
+
+Built fast, checked rarely: the question about e-mail notifications in the
+setup assistant ran for three months before a hand analysis showed that 19 of
+31 new accounts said no or clicked past it. Tim's rule since 07.12.2026: **every
+feature we build gets a measurement of whether it makes sense.**
+
+- **The registry** is [`kern/wirkung.py`](../../kern/wirkung.py). An entry
+  names the question the feature should answer ("do accounts with topics get
+  notifications?", not "is it used?"), a target with a threshold, a review
+  date, and the numbers: funnels of events from `Store.EREIGNISSE` (counted
+  per account, internal accounts excluded) and, where the effect is not in a
+  funnel, a result query in `Store.WIRKUNG_ERGEBNISSE`.
+- **Where you see it:** Admin → Nutzung → **Wirkung**
+  (`GET /api/admin/stats/wirkung`). Every share stands next to its base and
+  the same span before; no base is "–", never 0 %.
+- **Who looks:** the heartbeat mails the numbers on the review date and
+  weekly afterwards until the entry is decided. Decided means: it works
+  (entry out), it needs a change (new review date, the decision in
+  `geprueft`), or it does not work (feature out, entry out).
+- **A number that only exists today** (a state, not an event) gets its
+  history from the heartbeat: it returns the value, and `job_runs` keeps it
+  day by day (`stumme_konten` is the first one).
+- **Enforced at the changelog:** every fragment of `hinzugefuegt` or
+  `geaendert` names `wirkung: <key>` or `wirkung: keine — <reason>`.
+  `changelog_schnitt.py --pruefen` (pruefe.py, pre-push) rejects one without;
+  fragments older than the rule are listed in `changelog.d/_ohne_wirkung.txt`,
+  which the release cut shortens by itself.
+
+The recipe is in [`RECIPES.md`](../../RECIPES.md) under "Measuring whether a
+feature works".
+

@@ -1328,6 +1328,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/stats/wirkung": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stats Wirkung
+         * @description Bringt ein Feature, wofür es gebaut wurde? Jede Messung aus
+         *     ``kern/wirkung.py`` mit Frage, Ziel, Prüfdatum, Trichter und Ergebnis —
+         *     ohne Betreiber- und Testkonten.
+         */
+        get: operations["stats_wirkung_api_admin_stats_wirkung_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/users": {
         parameters: {
             query?: never;
@@ -9861,6 +9883,91 @@ export interface components {
             day: string;
             /** Minutes */
             minutes: number | null;
+        };
+        /** AdminWirkung */
+        AdminWirkung: {
+            /** Days */
+            days: number;
+            /** Excluded */
+            excluded: number;
+            /** Measurements */
+            measurements: components["schemas"]["AdminWirkungMessung"][];
+        };
+        /**
+         * AdminWirkungKennzahl
+         * @description Eine Ergebniszahl: Wert, Vergleich, Zähler und Nenner. ``value`` ist
+         *     null, wenn es keine Grundlage gibt — nie 0 %.
+         */
+        AdminWirkungKennzahl: {
+            /** Base */
+            base: number[] | null;
+            /** Hint */
+            hint: string;
+            /** Is Share */
+            is_share: boolean;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Lower Is Better */
+            lower_is_better: boolean;
+            /** Previous */
+            previous: number | null;
+            /** Value */
+            value: number | null;
+        };
+        /**
+         * AdminWirkungMessung
+         * @description Eine laufende Messung aus ``kern/wirkung.py`` samt ihrer Zahlen.
+         */
+        AdminWirkungMessung: {
+            /** Due */
+            due: boolean;
+            /** Funnels */
+            funnels: components["schemas"]["AdminWirkungTrichter"][];
+            /** Key */
+            key: string;
+            /** Live Since */
+            live_since: string | null;
+            /** Question */
+            question: string;
+            /** Results */
+            results: components["schemas"]["AdminWirkungKennzahl"][];
+            /** Review On */
+            review_on: string;
+            /** Reviews */
+            reviews: string[];
+            /** Target */
+            target: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * AdminWirkungSchritt
+         * @description Ein Schritt eines Trichters, in Konten gezählt.
+         */
+        AdminWirkungSchritt: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** N */
+            n: number;
+            /** Previous Share */
+            previous_share: number | null;
+            /** Previous Users */
+            previous_users: number;
+            /** Share */
+            share: number | null;
+            /** Users */
+            users: number;
+        };
+        /** AdminWirkungTrichter */
+        AdminWirkungTrichter: {
+            /** Steps */
+            steps: components["schemas"]["AdminWirkungSchritt"][];
+            /** Title */
+            title: string;
         };
         /**
          * Affiliation
@@ -27044,6 +27151,37 @@ export interface operations {
             };
         };
     };
+    stats_wirkung_api_admin_stats_wirkung_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminWirkung"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_users_api_admin_users_get: {
         parameters: {
             query?: never;
@@ -35792,4 +35930,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 74428fd0accab18d97d2f1c19b5395a75ae9b5342a2cfebed2ef338eac2730f0
+// vertrag-sha256: d757bf6a8746c186d57beae51ad4c6ee3cbaf18b0fe0851ffeb7c3ebfab6bf70

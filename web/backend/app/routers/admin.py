@@ -33,7 +33,7 @@ from ..config import get_settings
 from ..antworten import (AdminDaumenRunter, CityStats, EventStreamResponse, SSE_LIVE_PROBE,
                          AdminAliasDeleted, AdminAliasList, AdminFeedbackList, AdminFeedbackRead,
                          AdminGrowth, AdminJob, AdminLimits, AdminLlmUsage, AdminPlaceCandidate,
-                         AdminEreignisse, AdminKohorten, AdminLotti, AdminMcp, AdminPlaceCandidates,
+                         AdminEreignisse, AdminKohorten, AdminLotti, AdminMcp, AdminPlaceCandidates, AdminWirkung,
                          AdminQuizStats, AdminRequestFehler, AdminSackgasse,
                          AdminSeitenaufrufe, AdminAnmeldungen, AdminHerkunft,
                          AdminFeedbackNotified,
@@ -216,6 +216,19 @@ def stats_events(
     data["rollout"] = schalter.rollout_status()
     # `cast`: Der Store baut ein `dict`, die Form hält `antworten.py` fest.
     return cast("AdminEreignisse", data)
+
+
+@router.get("/stats/wirkung")
+def stats_wirkung(
+    days: int = 30,
+    _admin: dict = Depends(require_admin),
+    store: Store = Depends(get_store),
+) -> AdminWirkung:
+    """Bringt ein Feature, wofür es gebaut wurde? Jede Messung aus
+    ``kern/wirkung.py`` mit Frage, Ziel, Prüfdatum, Trichter und Ergebnis —
+    ohne Betreiber- und Testkonten."""
+    domains = [d for d in (get_settings().stats_exclude_domains or "").split(",") if d.strip()]
+    return cast("AdminWirkung", store.wirkung(max(1, min(days, 365)), ausschluss_domains=domains))
 
 
 @router.get("/stats/assistant")
