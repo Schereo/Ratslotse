@@ -7,6 +7,23 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.5.0] – 2026-12-07
+
+### Hinzugefügt
+- **Neue Beschlüsse als Feed.** Wer einen Feedreader nutzt, kann die neuesten
+  Beschlüsse aus Rat und Ausschüssen abonnieren — alle oder nur die eines
+  Gremiums. Der Link steht im Ratsarchiv. (#2113)
+- **Ratsmitglieder auf einen Blick, auch ohne Konto.** Unter „Ratsmitglieder“ im
+  Ratsarchiv steht der Rat seit dem 1. November 2026 nach Liste und Wahlbereich,
+  dazu die Stadtverwaltung mit Amt und alle früheren Ratsmitglieder seit 2006 —
+  jede Person mit ihrer Seite. (#2112)
+
+### Geändert
+- **Die Suche ohne Konto versteht auch Fragen.** Wer „Was hat der Rat zum
+  Stadion beschlossen?“ eintippt, findet jetzt alle Beschlüsse zum Stadion statt
+  nur eines einzigen: Fragewörter, „Rat“, „Oldenburg“ und Wörter wie
+  „beschlossen“ fallen weg, und die Seite sagt, wonach gesucht wurde. (#2111)
+
 ## [3.4.0] – 2026-12-07
 
 ### Geändert
@@ -10967,7 +10984,8 @@ Open-Source-Go-Live von Ratslotse.
 *Dieser Changelog beginnt mit dem Open-Source-Release von Ratslotse. Die
 Entwicklungshistorie davor ist nicht Teil dieses Repositories.*
 
-[Unreleased]: https://github.com/Schereo/Ratslotse/compare/v3.4.0...main
+[Unreleased]: https://github.com/Schereo/Ratslotse/compare/v3.5.0...main
+[3.5.0]: https://github.com/Schereo/Ratslotse/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/Schereo/Ratslotse/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/Schereo/Ratslotse/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/Schereo/Ratslotse/compare/v3.1.0...v3.2.0
