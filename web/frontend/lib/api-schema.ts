@@ -1170,7 +1170,9 @@ export interface paths {
          *
          *     „Fragen aus einem Vorschlag" und „Antworten ohne Quelle" sind die zwei
          *     Zahlen, die vorher gar nicht bzw. nur an den gespeicherten Gesprächen
-         *     messbar waren.
+         *     messbar waren. Zusätzlich hängt der Freischaltungsstand an (Dev/Prod,
+         *     Notizen, Passkeys, iOS-App), damit 0 Nutzung abgeschalteter Funktionen
+         *     nicht als Desinteresse fehlgedeutet wird.
          */
         get: operations["stats_events_api_admin_stats_events_get"];
         put?: never;
@@ -8582,6 +8584,10 @@ export interface components {
         };
         /** AdminEreignis */
         AdminEreignis: {
+            /** Feature Active */
+            feature_active?: boolean;
+            /** Feature Flag */
+            feature_flag?: string | null;
             /** Key */
             key: string;
             /** Label */
@@ -8607,6 +8613,7 @@ export interface components {
             previous_chip_share: number | null;
             /** Previous Empty Share */
             previous_empty_share: number | null;
+            rollout?: components["schemas"]["AdminRolloutStatus"];
         };
         /** AdminFeedbackList */
         AdminFeedbackList: {
@@ -9561,6 +9568,50 @@ export interface components {
             route: string;
             /** Trace */
             trace: string | null;
+        };
+        /**
+         * AdminRolloutArea
+         * @description Freischaltungsstand eines Produktbereichs auf dieser Instanz.
+         */
+        AdminRolloutArea: {
+            /** Flag */
+            flag: string | null;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "live" | "dev_only" | "internal";
+            /** State Label */
+            state_label: string;
+        };
+        /**
+         * AdminRolloutStatus
+         * @description Welcher Stand (Prod/Dev) läuft — damit 0 Nutzung unveröffentlichter
+         *     Bereiche (Notizen, Passkeys, iOS-App) im Admin-Panel klar erklärbar ist.
+         */
+        AdminRolloutStatus: {
+            /** Active Flags Count */
+            active_flags_count: number;
+            /** Areas */
+            areas: components["schemas"]["AdminRolloutArea"][];
+            /**
+             * Ios Release
+             * @enum {string}
+             */
+            ios_release: "internal" | "public";
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "prod" | "dev";
+            /** Total Flags Count */
+            total_flags_count: number;
         };
         /**
          * AdminSackgasse
@@ -35735,4 +35786,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 292c6312bf7553b7831fa5b304a3820c7212b1813bd6dfbf4a833386333a6dc0
+// vertrag-sha256: 6f4d5fdf26262bdbca09388ea61483e6c3f4361a24e7915a6c98827339b00b3b

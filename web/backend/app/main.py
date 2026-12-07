@@ -194,6 +194,8 @@ async def lifespan(app: FastAPI):  # noqa: ANN001
     _startup_checks()
     _warn_if_admin_bootstrap_pending()
     _deep_jobs_aufraeumen()
+    from kern import features as schalter
+    logging.getLogger("uvicorn.error").info("%s", schalter.rollout_log_line())
     _warm_models()
     yield
     _eigene_recherchen_beenden()

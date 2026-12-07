@@ -201,10 +201,21 @@ def stats_events(
 
     „Fragen aus einem Vorschlag" und „Antworten ohne Quelle" sind die zwei
     Zahlen, die vorher gar nicht bzw. nur an den gespeicherten Gesprächen
-    messbar waren.
+    messbar waren. Zusätzlich hängt der Freischaltungsstand an (Dev/Prod,
+    Notizen, Passkeys, iOS-App), damit 0 Nutzung abgeschalteter Funktionen
+    nicht als Desinteresse fehlgedeutet wird.
     """
+    from kern import features as schalter
+
+    data = store.ereignisse(max(1, min(days, 365)))
+    akt = set(schalter.aktive())
+    for row in data["events"]:
+        flag = schalter.EREIGNIS_SCHALTER.get(row["key"])
+        row["feature_flag"] = flag
+        row["feature_active"] = (flag in akt) if flag else True
+    data["rollout"] = schalter.rollout_status()
     # `cast`: Der Store baut ein `dict`, die Form hält `antworten.py` fest.
-    return cast("AdminEreignisse", store.ereignisse(max(1, min(days, 365))))
+    return cast("AdminEreignisse", data)
 
 
 @router.get("/stats/assistant")

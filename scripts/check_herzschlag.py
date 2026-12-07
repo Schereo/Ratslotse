@@ -477,6 +477,10 @@ def main() -> dict:
             fusszeile="Täglicher Herzschlag. Ein Job, der gar nicht startet, "
                       "stürzt auch nicht ab — deshalb diese Prüfung.")
 
+    from kern import features as schalter
+    rollout = schalter.rollout_status()
+    print(schalter.rollout_log_line(), flush=True)
+
     return {
         "jobs_geprueft": len([j for j in JOBS if j["key"] != "check_herzschlag"]),
         "jobs_stumm": len(stumm),
@@ -490,6 +494,9 @@ def main() -> dict:
         "llm_kosten_gestern_usd": kosten["usd"],
         "pruefer_urteile_gestern": pruefer["model"],
         "pruefer_unknown_gestern": pruefer["unknown"],
+        "stage": rollout["stage"],
+        "schalter_aktiv": rollout["active_flags_count"],
+        "bereiche_unveroeffentlicht": sum(1 for a in rollout["areas"] if a["state"] != "live"),
         **{f"daten_{k}": v for k, v in pruefung["kennzahlen"].items()},
         **ris_stand["kennzahlen"],
         "gemeldet": len(meldungen),
