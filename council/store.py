@@ -15,7 +15,7 @@ from council.kontaktdaten import maskieren
 from kern.dbfehler import tabelle_fehlt
 from kern.maintenance import require_database_available
 from kern.einrichtung import einmal_einrichten
-from council.decision_search import count_rows, has_relaxed_fallback, text_filter
+from council.decision_search import resolve_search_where, text_filter
 from council.store_helfer import _dedup_keys, _int_or_none
 from council.store_fundstuecke import FundstueckeMixin
 from council.store_bplan import BplanMixin
@@ -791,31 +791,25 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
             "interest": "d.interest IS NULL, d.interest DESC, cs.session_date DESC",
         }.get(sort, "cs.session_date DESC, d.position")
         party_ids = self.decision_ids_for_party(party) if party else None
-        def where_for(relaxed: bool):
-            return self._decision_where(query, committee, outcome, faction,
+
+        def where_for(q_text: str, relaxed: bool):
+            return self._decision_where(q_text, committee, outcome, faction,
                                         date_from, date_to, kind, category, field, party_ids,
                                         include_subvotes=include_subvotes, only_ids=only_ids,
                                         district=district, location_slug=location_slug,
                                         relaxed=relaxed)
 
-        def fetch(where: str, params: list):
-            return self._conn.execute(
-                f"""SELECT d.*, cs.committee, cs.session_date, p.document_url AS protocol_url
-                    FROM council_decisions d
-                    JOIN council_sessions cs ON cs.ksinr = d.ksinr
-                    LEFT JOIN council_protocols p ON p.ksinr = d.ksinr
-                    {where}
-                    ORDER BY {order}
-                    LIMIT ? OFFSET ?""",
-                [*params, limit, offset],
-            ).fetchall()
-
-        where, params = where_for(False)
-        rows = fetch(where, params)
-        # Leer kann auch heißen „hinter der letzten Seite“ — der Rückfall nur,
-        # wenn die strenge Suche GAR nichts findet (wie in count_decisions).
-        if not rows and has_relaxed_fallback(query) and count_rows(self._conn, where, params) == 0:
-            rows = fetch(*where_for(True))
+        where, params, _total, _corrected = resolve_search_where(self._conn, where_for, query)
+        rows = self._conn.execute(
+            f"""SELECT d.*, cs.committee, cs.session_date, p.document_url AS protocol_url
+                FROM council_decisions d
+                JOIN council_sessions cs ON cs.ksinr = d.ksinr
+                LEFT JOIN council_protocols p ON p.ksinr = d.ksinr
+                {where}
+                ORDER BY {order}
+                LIMIT ? OFFSET ?""",
+            [*params, limit, offset],
+        ).fetchall()
         return [self._decision_row(r) for r in rows]
 
     def backfill_importance(self, only_missing: bool = False) -> int:
@@ -855,18 +849,15 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         only_ids: list[int] | None = None, district: str = "", location_slug: str = "",
     ) -> int:
         party_ids = self.decision_ids_for_party(party) if party else None
-        n = 0
-        for relaxed in (False, True):
-            if relaxed and not has_relaxed_fallback(query):
-                break
-            where, params = self._decision_where(query, committee, outcome, faction,
-                                                 date_from, date_to, kind, category, field,
-                                                 party_ids, include_subvotes=include_subvotes,
-                                                 only_ids=only_ids, district=district,
-                                                 location_slug=location_slug, relaxed=relaxed)
-            n = count_rows(self._conn, where, params)
-            if n:
-                break
+
+        def where_for(q_text: str, relaxed: bool):
+            return self._decision_where(q_text, committee, outcome, faction,
+                                        date_from, date_to, kind, category, field, party_ids,
+                                        include_subvotes=include_subvotes, only_ids=only_ids,
+                                        district=district, location_slug=location_slug,
+                                        relaxed=relaxed)
+
+        _w, _p, n, _corrected = resolve_search_where(self._conn, where_for, query)
         return n
 
 
@@ -2354,7 +2345,9 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         terms = [t for t in re.findall(r"[0-9a-zäöü]+", query.lower().replace("ß", "ss")) if len(t) >= 3][:12]
         if not terms:
             return []
-        match = " OR ".join(terms)
+        # Präfix-Suche (*) ab 5 Zeichen fängt deutsche Beugungen und Komposita
+        # („Gutscheinsystem“ → „Gutscheinsystems“, „Wertgutschein“ → „Wertgutscheinsystems“).
+        match = " OR ".join(f"{t}*" if len(t) >= 5 else t for t in terms)
         try:
             rows = self._conn.execute(
                 "SELECT rowid, rank, snippet(council_decisions_fts, 0, '', '', ' … ', 16) "

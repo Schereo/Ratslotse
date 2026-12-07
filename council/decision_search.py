@@ -18,9 +18,14 @@ Relevanz, hier das Datum.
 """
 from __future__ import annotations
 
+import difflib
 import itertools
 import math
 import re
+import sqlite3
+from collections.abc import Callable
+
+from kern.dbfehler import tabelle_fehlt
 
 # Wörter, unter denen ein Gegenstand in den Unterlagen anders heißt als im
 # Sprachgebrauch. Jede Gruppe gilt in beide Richtungen; Schreibung wie nach
@@ -32,6 +37,24 @@ SYNONYM_GROUPS: tuple[frozenset[str], ...] = (
     # heißt sie „Fliegerhorststraße“. Ohne die Gruppe endete die Suche nach
     # dem gängigen Namen 2024.
     frozenset({"fliegerhorststrasse", "entlastungsstrasse"}),
+    # Echte Null-Treffer-Suchbegriffe aus der Nutzungsanalyse (12/2026):
+    # Bürger suchen umgangssprachlich, die Stadt nutzt amtliche Begriffe.
+    frozenset({"bplan", "b-plan", "bebauungsplan"}),
+    frozenset({"nachtbürgermeister", "nachtbürgermeisterin", "nachtkultur"}),
+    frozenset({"beerdigung", "bestattung", "friedhof", "friedhöfe", "krematorium"}),
+    frozenset({"zweitsprache", "sprachförderung", "sprachbildung"}),
+    frozenset({"gutschein", "wertgutschein", "bezahlkarte"}),
+    frozenset({"ehnernviertel", "ehnernstrasse"}),
+    frozenset({"kita", "kindertagesstätte", "kindertagesbetreuung", "kindertagespflege"}),
+    frozenset({"gebühr", "gebühren", "elternbeitrag", "elternbeiträge"}),
+    frozenset({"finanzausschuss", "finanzen und beteiligungen"}),
+)
+
+# Mehrwort-Ausdrücke, die in den Ratsunterlagen unter einem anderen Fachwort
+# stehen. Werden VOR der Wortzerlegung durch ihre Gruppe ersetzt, damit z. B.
+# „deutsch als zweitsprache“ nicht am fehlenden Einzelwort „deutsch“ scheitert.
+PHRASE_SYNONYMS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("deutsch als zweitsprache", ("deutsch als zweitsprache", "sprachförderung", "sprachbildung")),
 )
 
 _PHRASE = re.compile(r'"([^"]+)"')
@@ -86,9 +109,15 @@ def search_terms(query: str, relaxed: bool = False) -> list[tuple[str, ...]]:
     if relaxed:
         query = _AGENDA_NUMBER.sub("", query)
     raw: list[str] = [fold(p).strip() for p in _PHRASE.findall(query)]
+    rest = _PHRASE.sub(" ", query)
+    phrase_groups: list[tuple[str, ...]] = []
+    rest_folded = fold(rest)
+    for phrase, alts in PHRASE_SYNONYMS:
+        if phrase in rest_folded:
+            rest_folded = rest_folded.replace(phrase, " ")
+            phrase_groups.append(alts)
     words: list[str] = []
-    for chunk in _PHRASE.sub(" ", query).split():
-        chunk = fold(chunk)
+    for chunk in rest_folded.split():
         if any(ch.isdigit() for ch in chunk):
             literal = _EDGE.sub("", chunk)
             if literal:
@@ -96,12 +125,12 @@ def search_terms(query: str, relaxed: bool = False) -> list[tuple[str, ...]]:
         else:
             words += _WORD.findall(chunk)
     longer = [w for w in words if len(w) > 1]
-    words = longer if (longer or raw) else words
+    words = longer if (longer or raw or phrase_groups) else words
     if relaxed:
         content = [w for w in words if w not in _STOPWORDS]
         words = [_stem(w) for w in (content or words)]
     raw += words
-    terms: list[tuple[str, ...]] = []
+    terms: list[tuple[str, ...]] = list(phrase_groups)
     for term in raw:
         if not term:
             continue
@@ -203,16 +232,35 @@ def count_rows(conn, where: str, params: list) -> int:
 # of the app takes what it is given.
 _FRAGE_WOERTER = frozenset(fold(w) for w in (
     "was wer wen wem wessen wie wann wo woher wohin warum wieso weshalb welche welcher welches "
-    "welchen gibt gab es hat haben hatte hatten habe ist sind war waren wird werden wurde "
+    "welchen gibt gab es hat haben hatte hatten habe hast habt du ist sind war waren wird werden wurde "
     "wurden worden sein kann können konnte soll sollen sollte will wollen darf "
     "mir mich ich wir uns sie ihr man etwas alles schon noch bisher zuletzt aktuell derzeit "
-    "eigentlich bitte denn dazu darüber davon dafür dagegen hier dort so "
+    "eigentlich bitte denn dazu darüber davon dafür dagegen hier dort so mal einfach nochmal "
+    "passiert passiertes neue neuen neues neuer alten alte altes ehemaligen ehemalige "
     "rat rats stadtrat stadtrats ratsmitglieder ausschuss ausschüsse stadt oldenburg "
     "oldenburger oldenburgs beschlossen beschließen beschlossene beschluss beschlüsse "
     "entschieden entscheiden entscheidung entscheidungen abgestimmt abstimmung "
     "gesagt sagen gemacht machen geplant planen vor gegen gestimmt stimmen stimmte zugestimmt".split()))
 # The fillers of the relaxed search count too (`der`, `zum`, `über` …).
 _FRAGE_WOERTER = _FRAGE_WOERTER | _STOPWORDS
+
+_QUESTION_START = re.compile(
+    r"^\s*(?:was|wer|wen|wem|wie|wann|wo|woher|wohin|warum|wieso|weshalb|welch\w*|"
+    r"gibt\s+es|gab\s+es|hast\s+du|habt\s+ihr|hat\s+(?:der|die|das)|"
+    r"kann|können|darf|wurde|wurden|wird|werden|ist\s+|sind\s+)\b",
+    re.IGNORECASE,
+)
+
+
+def is_question(query: str) -> bool:
+    """Sieht die Eingabe wie eine ganze Frage aus (Fragezeichen oder
+    Frageanfang mit mindestens drei Wörtern)?"""
+    q = " ".join((query or "").split())
+    if not q:
+        return False
+    if q.endswith("?"):
+        return len(q.split()) >= 2
+    return len(q.split()) >= 3 and bool(_QUESTION_START.match(q))
 
 
 def keywords_of_question(query: str) -> str:
@@ -231,3 +279,140 @@ def keywords_of_question(query: str) -> str:
         if word and fold(word) not in _FRAGE_WOERTER:
             kept.append(word)
     return " ".join(kept) if kept else " ".join(query.split())
+
+
+def fts_and_match(query: str) -> str | None:
+    """Strenge UND-FTS5-Anfrage als Null-Treffer-Rückfall für den
+    Vorlagen-Volltext (z. B. ``edeka lager`` → EDEKA-Lagerhallen in der
+    Vorlage). Bleibt leer bei Anführungszeichen (exakter Wortlaut) oder wenn
+    keine tragfähigen Wörter übrig bleiben."""
+    if not query or '"' in query:
+        return None
+    base = keywords_of_question(query) if is_question(query) else query
+    words = [w for w in re.findall(r"[0-9a-zäöü]+", fold(base))
+             if len(w) >= 3 and w not in _STOPWORDS and not w.isdigit()]
+    words = list(dict.fromkeys(words))[:6]
+    if not words:
+        return None
+    parts = [f"{_stem(w)}*" if len(w) >= 5 else w for w in words]
+    return " AND ".join(parts)
+
+
+_VOCAB_CACHE: dict[int, tuple[int, dict[str, str]]] = {}
+
+
+def suggest_typo_correction(conn, query: str) -> str | None:
+    """Bei exakt einem längeren Wort ohne Treffer (z. B. ``Flierghorst`` →
+    ``Fliegerhorst``) gegen das bekannte Oldenburger Entitäten- und
+    Ortsvokabular prüfen. Läuft nur als letzter Null-Treffer-Rückfall."""
+    q = " ".join((query or "").split())
+    if not q or " " in q or '"' in q or any(ch.isdigit() for ch in q):
+        return None
+    word = fold(_EDGE.sub("", q))
+    if len(word) < 6 or not word.isalpha():
+        return None
+    key = id(conn)
+    try:
+        n_ent = conn.execute("SELECT COUNT(*) FROM council_entities").fetchone()[0]
+    except sqlite3.OperationalError as fehler:
+        if not tabelle_fehlt(fehler):
+            raise
+        return None
+    cached = _VOCAB_CACHE.get(key)
+    if cached is None or cached[0] != n_ent:
+        vocab_map: dict[str, str] = {}
+        for sql in (
+            "SELECT name FROM council_entities WHERE name IS NOT NULL",
+            "SELECT name FROM council_locations WHERE name IS NOT NULL",
+        ):
+            try:
+                for (name,) in conn.execute(sql).fetchall():
+                    for tok in _WORD.findall(name or ""):
+                        ft = fold(tok)
+                        if len(ft) >= 6 and ft.isalpha():
+                            vocab_map.setdefault(ft, tok)
+            except sqlite3.OperationalError as fehler:
+                if not tabelle_fehlt(fehler):
+                    raise
+        if len(_VOCAB_CACHE) > 8:
+            _VOCAB_CACHE.clear()
+        _VOCAB_CACHE[key] = (n_ent, vocab_map)
+    vocab_map = _VOCAB_CACHE[key][1]
+    if not vocab_map or word in vocab_map:
+        return None
+    matches = difflib.get_close_matches(word, list(vocab_map.keys()), n=1, cutoff=0.82)
+    return vocab_map[matches[0]] if matches else None
+
+
+def _fts_ids(conn, match: str, limit: int = 200) -> list[int]:
+    try:
+        rows = conn.execute(
+            "SELECT rowid FROM council_decisions_fts WHERE council_decisions_fts MATCH ? "
+            "ORDER BY rank LIMIT ?",
+            (match, limit),
+        ).fetchall()
+        return [int(r[0]) for r in rows]
+    except sqlite3.OperationalError as fehler:
+        if not tabelle_fehlt(fehler) and "fts5" not in str(fehler).lower():
+            raise
+        return []
+
+
+def resolve_search_where(
+    conn,
+    where_for: Callable[[str, bool], tuple[str, list]],
+    query: str,
+) -> tuple[str, list, int, str | None]:
+    """Gemeinsame Kaskade für ``search_decisions`` und ``count_decisions``,
+    damit Trefferzahl und Trefferliste niemals auseinanderlaufen:
+
+    1. Strenge LIKE-Suche (inkl. Synonyme & Mehrwort-Synonyme).
+    2. Bei 0 Treffern: Fragewörter streichen (falls Frage) bzw. entspannte
+       LIKE-Suche (3/4 der Begriffe, ohne Füllwörter, mit Stammkürzung).
+    3. Bei 0 Treffern: strenge UND-FTS5-Suche im Vorlagen-Volltext.
+    4. Bei 0 Treffern und einem einzelnen Wort ≥ 6 Zeichen: Tippfehler-Rückfall
+       gegen bekannte Oldenburger Entitäten/Orte.
+    """
+    where0, params0 = where_for(query, False)
+    n = count_rows(conn, where0, params0)
+    if n or not (query or "").strip():
+        return where0, params0, n, None
+
+    # Schritt 2: Frage → Stichwörter, sonst entspannte Suche.
+    if is_question(query):
+        kw = keywords_of_question(query)
+        if kw and kw != query:
+            for relaxed in (False, True):
+                w, p = where_for(kw, relaxed)
+                n = count_rows(conn, w, p)
+                if n:
+                    return w, p, n, None
+    if has_relaxed_fallback(query):
+        w, p = where_for(query, True)
+        n = count_rows(conn, w, p)
+        if n:
+            return w, p, n, None
+
+    # Schritt 3: Strenge UND-FTS5-Suche über den Vorlagen-Volltext.
+    match = fts_and_match(query)
+    if match:
+        ids = _fts_ids(conn, match)
+        if ids:
+            base_w, base_p = where_for("", False)
+            ph = ",".join("?" * len(ids))
+            fts_w = f"{base_w} AND d.id IN ({ph})" if base_w else f"WHERE d.id IN ({ph})"
+            fts_p = [*base_p, *ids]
+            n = count_rows(conn, fts_w, fts_p)
+            if n:
+                return fts_w, fts_p, n, None
+
+    # Schritt 4: Einzelwort-Tippfehler („Flierghorst“ → „fliegerhorst“).
+    corrected = suggest_typo_correction(conn, query)
+    if corrected:
+        for relaxed in (False, True):
+            w, p = where_for(corrected, relaxed)
+            n = count_rows(conn, w, p)
+            if n:
+                return w, p, n, corrected
+
+    return where0, params0, 0, None

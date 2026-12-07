@@ -2405,7 +2405,28 @@ def decisions(
         s = summaries.get((r.get("ksinr"), r.get("item_number")))
         if s:
             r["subvote_summary"] = s
-    return {"total": total, "decisions": rows}
+    out: DecisionList = {"total": total, "decisions": rows}
+    if q.strip() and category in ("vote", "report"):
+        other_cat = "report" if category == "vote" else "vote"
+        other_total = store.count_decisions(
+            q, committee, "", faction, date_from, date_to, kind, other_cat, field, party,
+            include_subvotes=include_subvotes, only_ids=only_ids, district=district,
+            location_slug=location,
+        )
+        if other_total:
+            out["other_category_total"] = other_total
+    if total and q.strip() and " " not in q.strip():
+        from council import decision_search as ds_mod
+        party_ids = store.decision_ids_for_party(party) if party else None
+        strict_w, strict_p = store._decision_where(  # noqa: SLF001
+            q, committee, outcome, faction, date_from, date_to, kind, category, field,
+            party_ids, include_subvotes=include_subvotes, only_ids=only_ids,
+            district=district, location_slug=location, relaxed=False)
+        if ds_mod.count_rows(store._conn, strict_w, strict_p) == 0:  # noqa: SLF001
+            corr = ds_mod.suggest_typo_correction(store._conn, q)  # noqa: SLF001
+            if corr:
+                out["corrected_query"] = corr
+    return out
 
 
 def _eigene_rueckmeldungen(cities: CitiesStore, user: dict | None) -> dict[str, str]:

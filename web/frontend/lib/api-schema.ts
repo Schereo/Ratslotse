@@ -12892,8 +12892,12 @@ export interface components {
         };
         /** DecisionList */
         DecisionList: {
+            /** Corrected Query */
+            corrected_query?: string | null;
             /** Decisions */
             decisions: components["schemas"]["DecisionRow"][];
+            /** Other Category Total */
+            other_category_total?: number;
             /** Total */
             total: number;
         };
@@ -35735,4 +35739,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 292c6312bf7553b7831fa5b304a3820c7212b1813bd6dfbf4a833386333a6dc0
+// vertrag-sha256: d71404de1e27586bbb9f60e7fb86830ea34b7c80236d0d805f1db51de757bebe
