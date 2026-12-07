@@ -8,8 +8,8 @@
 
 On the server:
 
-- `backup_db.py` — daily, with an optional off-site mirror via
-  `BACKUP_RSYNC_TARGET`.
+- `backup_db.py` — daily, with encrypted off-site backups via
+  `BACKUP_RESTIC_REPO` (or optional legacy rsync mirror via `BACKUP_RSYNC_TARGET`).
 - `check_committees.py`, `check_council.py`.
 - `check_protocols.py` — protocols → decision classification. It also loads
   full template texts (facts and reasoning for decision pages, the AI question
