@@ -618,8 +618,20 @@ Alle Konto-Daten liegen in `ratslotse.sqlite` (siehe
 
 ### Zustellkanal
 
-`web_users.delivery_channel` ∈ `email` | `push` | `both` | `off` (neue Konten
-starten auf `email`).
+`web_users.delivery_channel` ∈ `email` | `push` | `both` | `off`. Ein Konto aus
+der App startet auf `email`, ein Browser-Konto seit 09/2026 auf `off`: Der
+Einrichtungs-Assistent fragt im letzten Schritt, ob Meldungen per E-Mail kommen
+sollen, und belegt die Antwort nicht vor.
+
+`web_users.delivery_decided_at` hält fest, wann das Konto den Kanal **selbst**
+gewählt hat (`PUT /api/account/delivery`). `NULL` bei `off` heißt deshalb „nie
+entschieden“, nicht „abbestellt“. Solche Konten mit Themen oder Abos fragt die
+Web-App frühestens einen Tag nach der Einrichtung einmal nach — auf „Heute“,
+bei den Themen und bei den Abos (`GET /api/account/delivery-ask`, Regel in
+`Store.delivery_ask`). Ja schaltet `email` ein, Nein schreibt `off` als
+Entscheidung fest; danach bleibt die Frage aus. Wie oft gefragt, zugesagt und
+abgelehnt wird, zählen `setup_mail_*` (Assistent) und `mail_ask_*` (Nachfrage)
+in `user_activity`.
 
 `off` heißt: gar keine Benachrichtigungen. Kein eigenes Feld, weil es dieselbe
 Frage beantwortet wie die anderen drei — wohin? — nur mit „nirgendwohin". Die
@@ -627,12 +639,14 @@ Prüfung sitzt in `kern.notify.gewuenscht()`, also **vor** der Warteschlange:
 Bei `off` wird nichts eingereiht, sonst zählten unzustellbare Meldungen gegen
 die Tagesgrenze und kämen beim Wiedereinschalten als Nachlieferung an.
 Zusätzlich verwirft `PUT /api/account/delivery` beim Umschalten auf `off`, was
-noch offen in der Warteschlange liegt, und `setups_to_remind()` überspringt
-diese Konten — auch die freundlich gemeinte Einrichtungs-Erinnerung schweigt.
+noch offen in der Warteschlange liegt. Die einmalige Erinnerung an eine
+liegengebliebene Einrichtung (`setups_to_remind()`) geht trotzdem raus: Sie
+ist eine Service-Mail zum eigenen Konto, keine Ratsmeldung.
 
 | Endpunkt | Zweck |
 |---|---|
-| `PUT /api/account/delivery` | Kanal setzen; `email`/`both` scheitern, wenn keine echte Adresse hinterlegt ist; `off` räumt zusätzlich die Warteschlange |
+| `PUT /api/account/delivery` | Kanal setzen und als eigene Entscheidung vermerken; `email`/`both` scheitern, wenn keine echte Adresse hinterlegt ist; `off` räumt zusätzlich die Warteschlange |
+| `GET /api/account/delivery-ask` | Ob die App nachfragen soll (`ask`), dazu die Zahl der Themen, Abos und neuen Treffer |
 | `POST /api/account/test-notification` | Test über alle aktiven Kanäle, exakt über den Cron-Versandpfad `kern.delivery.deliver_message`; gibt die tatsächlich bedienten Kanäle zurück |
 
 - **E-Mail** über **Resend** (`kern/email.py`). Ohne `RESEND_API_KEY` wird der

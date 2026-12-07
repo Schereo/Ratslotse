@@ -12745,6 +12745,35 @@
         "title": "DeliberationStop",
         "type": "object"
       },
+      "DeliveryAsk": {
+        "description": "Ob die App nachfragen soll, ob Meldungen per E-Mail kommen dürfen\n(``Store.delivery_ask``) — und womit sie die Frage begründen kann.",
+        "properties": {
+          "ask": {
+            "title": "Ask",
+            "type": "boolean"
+          },
+          "committees": {
+            "title": "Committees",
+            "type": "integer"
+          },
+          "missed": {
+            "title": "Missed",
+            "type": "integer"
+          },
+          "topics": {
+            "title": "Topics",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ask",
+          "topics",
+          "committees",
+          "missed"
+        ],
+        "title": "DeliveryAsk",
+        "type": "object"
+      },
       "DeliveryUpdate": {
         "properties": {
           "delivery_channel": {
@@ -42986,6 +43015,28 @@
           }
         },
         "summary": "Set Delivery",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/account/delivery-ask": {
+      "get": {
+        "description": "Soll die App fragen, ob Meldungen per E-Mail kommen dürfen?\n\nNur für das eigene Konto. ``ask`` ist wahr, solange jemand Themen oder\nAbos hat, der Zustellweg aber auf ``off`` steht, ohne dass er das je selbst\ngewählt hätte — die Regel steht in ``Store.delivery_ask``. Beantwortet wird\ndie Frage über ``PUT /account/delivery`` (``email`` oder ``off``).",
+        "operationId": "delivery_ask_api_account_delivery_ask_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryAsk"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delivery Ask",
         "tags": [
           "account"
         ]

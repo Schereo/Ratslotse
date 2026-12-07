@@ -17,7 +17,9 @@
 import { apiUrl } from "./api";
 import { sendAndForget } from "./send-and-forget";
 
-export type UiEvent = "palette_desktop" | "palette_mobile";
+export type UiEvent = "palette_desktop" | "palette_mobile"
+  | "setup_mail_shown" | "setup_mail_yes" | "setup_mail_no"
+  | "mail_ask_shown" | "mail_ask_yes" | "mail_ask_no";
 
 export function reportUiEvent(kind: UiEvent): void {
   sendAndForget(apiUrl("/activity/event"), {

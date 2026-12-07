@@ -18,7 +18,7 @@ from council.cities.store import CitiesStore
 from council.store import CouncilStore
 
 from ..config import get_settings
-from ..antworten import NotifySettings, Ok, TestDelivery
+from ..antworten import DeliveryAsk, NotifySettings, Ok, TestDelivery
 from ..deps import (
     get_cities_store, get_council_store, get_current_user, get_store, ist_admin, require_active,
     require_volle_anmeldung,
@@ -177,9 +177,27 @@ def set_delivery(
         if email.startswith("tg-") and email.endswith("@local"):
             raise HTTPException(status.HTTP_400_BAD_REQUEST, "Keine E-Mail-Adresse hinterlegt.")
     store.set_delivery_channel(user["id"], channel)
+    # Wer hier ankommt, hat gewählt — auch „off". Die Nachfrage in der App
+    # (`GET /account/delivery-ask`) ist damit für dieses Konto erledigt.
+    store.mark_delivery_decided(user["id"])
     if channel == "off":
         store.drop_pending_notifications(user["id"])
     return _to_out(store.get_web_user_by_id(user["id"]))
+
+
+@router.get("/delivery-ask")
+def delivery_ask(
+    user: dict = Depends(require_active),
+    store: Store = Depends(get_store),
+) -> DeliveryAsk:
+    """Soll die App fragen, ob Meldungen per E-Mail kommen dürfen?
+
+    Nur für das eigene Konto. ``ask`` ist wahr, solange jemand Themen oder
+    Abos hat, der Zustellweg aber auf ``off`` steht, ohne dass er das je selbst
+    gewählt hätte — die Regel steht in ``Store.delivery_ask``. Beantwortet wird
+    die Frage über ``PUT /account/delivery`` (``email`` oder ``off``).
+    """
+    return store.delivery_ask(user["id"])
 
 
 @router.get("/notifications")
