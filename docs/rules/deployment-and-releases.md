@@ -39,6 +39,16 @@ builds the docs, rsyncs the code to the server (via SSH ProxyJump, target
 hosts as GitHub secrets) and restarts the systemd services. `.env`, `data/`
 and `.venv/` are not overwritten.
 
+**During the maintenance barrier users see a maintenance page** (since
+12/2026). The barrier marker `data/.release-maintenance` stands from before the
+rsync to after the migration — measured about two minutes per deploy — and
+blocks every database open. The frontend proxy checks the same file and answers
+every page with a 503 page "Ratslotse wird gerade gewartet" that reloads itself
+once `/api/health` is back ([`web/frontend/lib/wartung.ts`](../../web/frontend/lib/wartung.ts)).
+The API answers 503 with `wartung: true` (`web/backend/app/main.py`), and an
+already open page reloads into the maintenance page (`lib/api.ts`). `/api` is
+deliberately not in the proxy matcher: Next buffers every request body there.
+
 **A smoke test runs after the restart.** `scripts/rauchprobe.py` calls the
 endpoints that need no account on the freshly started service and checks
 every response against `api/openapi.json` — required fields present, types

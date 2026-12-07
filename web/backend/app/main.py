@@ -19,6 +19,8 @@ from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from pathlib import Path
 
+from kern.maintenance import WartungAktiv
+
 from .antworten import Health
 from .config import get_settings
 from .schemas import AppConfigOut, AppElectionOut
@@ -330,6 +332,26 @@ async def unbehandelter_fehler(request: Request, exc: Exception) -> JSONResponse
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={"detail": "Da ist etwas schiefgegangen. Wir wissen davon."},
         background=hintergrund,
+    )
+
+
+@app.exception_handler(WartungAktiv)
+async def wartung_aktiv(request: Request, exc: WartungAktiv) -> JSONResponse:
+    """Während der Release-Wartung (kern/maintenance.py) ein 503, kein 500.
+
+    Die Marke steht bei einem Prod-Deploy rund zwei Minuten: vom Übertragen des
+    Codes über den Build bis nach der Migration. Bis 12/2026 lief jeder
+    Datenbankzugriff in dieser Zeit in den allgemeinen 500er-Handler oben:
+    „Da ist etwas schiefgegangen" für jeden Nutzer und ein Versuch des
+    Fehlersammlers, in eine gesperrte Datenbank zu schreiben. Jetzt sagt die
+    Antwort, was los ist. ``wartung: true`` erkennt das Frontend (lib/api.ts)
+    und zeigt die Wartungsseite. ``Retry-After`` gilt für alle anderen Clients.
+    """
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={"detail": "Ratslotse wird gerade gewartet. In ein, zwei Minuten geht es weiter.",
+                 "wartung": True},
+        headers={"Retry-After": "30", "Cache-Control": "no-store"},
     )
 
 
