@@ -4,7 +4,7 @@ Anlass (21.10.2026): Ein Nutzer suchte „PAK Belastung“ und bekam nichts, obw
 der Ratsbeschluss vom 31.08.2026 „Untersuchung einer festgestellten
 PAK-Belastung …“ heißt — die Liste verlangte die Eingabe wörtlich.
 """
-from council.decision_search import search_terms, spellings, text_filter
+from council.decision_search import keywords_of_question, search_terms, spellings, text_filter
 from council.store import CouncilStore
 
 
@@ -153,3 +153,20 @@ def test_relaxed_terms():
     # Das Synonym hält auch am gekürzten Wort.
     assert search_terms("Fliegerhorststraße", relaxed=True)[0][1:] == (
         "entlastungsstrasse", "fliegerhorststrasse")
+
+
+def test_eine_frage_wird_zu_ihren_stichwoertern(tmp_path):
+    """Die öffentliche Suche (`/suche`) bekommt von Agenten ganze Fragen. Am
+    07.12.2026 fand „Was hat der Rat zum Stadion beschlossen“ einen Beschluss,
+    „Stadion“ 189 — jedes Fragewort musste im Text stehen."""
+    store = _store(tmp_path, [
+        ("Stadionneubau Maastrichter Straße", "Der Rat beschließt den Bau.", "", "26/0001"),
+        ("Radweg Nadorster Straße", "Der Radweg wird gebaut.", "", "26/0002"),
+    ])
+    frage = keywords_of_question("Was hat der Rat zum Stadion beschlossen?")
+    assert frage == "Stadion"
+    assert _titles(store, frage) == ["Stadionneubau Maastrichter Straße"]
+    # Was ein Beschluss eindeutig benennt, bleibt stehen.
+    assert keywords_of_question('Wer stimmte für "Bahnhof Süd" und 26/0459?') == '"Bahnhof Süd" 26/0459?'
+    # Nur Fragewörter: dann sucht die Eingabe selbst, statt nach nichts.
+    assert keywords_of_question("Was wurde beschlossen") == "Was wurde beschlossen"

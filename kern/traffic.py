@@ -229,6 +229,10 @@ BOT_PAGES: dict[str, str] = {
     "session": "Sitzung",
     "item": "Tagesordnungspunkt",
     "topic": "Thema",
+    "person": "Person",
+    "archive": "Ratsarchiv",
+    "search": "Suche",
+    "budget": "Haushalt",
     "start": "Startseite",
     "sitemap": "Sitemap",
     "robots": "robots.txt",
@@ -239,6 +243,7 @@ BOT_PAGES: dict[str, str] = {
 _BOT_PATHS: dict[str, str] = {
     "/council/decision": "decision", "/council/sitzung": "session",
     "/council/punkt": "item", "/council/thema": "topic", "/": "start",
+    "/council/person": "person", "/council/archiv": "archive", "/suche": "search",
     "/robots.txt": "robots", "/sitemap.xml": "sitemap", "/llms.txt": "llms",
 }
 
@@ -252,4 +257,6 @@ def bot_page(path: str | None) -> str:
         return _BOT_PATHS[p]
     if p.startswith("/sitemaps/"):
         return "sitemap"
+    if p == "/haushalt" or p.startswith("/haushalt/"):
+        return "budget"
     return "other"

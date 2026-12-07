@@ -21343,6 +21343,8 @@ export interface components {
             offset: number;
             /** Q */
             q: string;
+            /** Searched */
+            searched: string;
             /** Topics */
             topics: components["schemas"]["PublicSearchTopic"][];
             /** Total */
@@ -35488,4 +35490,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: f755d749e167fb90ffe3469e4fa9c8dfb7b04f8666fb67ceeaaf9fe545e6c112
+// vertrag-sha256: 000ed2e9eccc37d9a7bf30d92f7363b02a584af87c8cd3fdccdd5cc631fcc84f

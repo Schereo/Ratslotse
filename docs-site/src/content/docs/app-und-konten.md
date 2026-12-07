@@ -355,7 +355,12 @@ in die er ein Stichwort einsetzen konnte.
   Die Archivseiten stehen in `pages.xml` der Sitemap.
 - `/suche?q=…` sucht über die Beschlüsse, neueste zuerst, 20 je Seite
   (`&seite=2`), dazu Themen, deren Name passt (`GET
-  /api/council/public-search`). Bewusst schlicht: keine Filter, kein Modell —
+  /api/council/public-search`). Eine Frage wird vorher zu ihren
+  Stichwörtern: Fragewörter, Hilfsverben, „Rat“, „Oldenburg“ und Wörter wie
+  „beschlossen“ fallen weg (`keywords_of_question` in
+  `council/decision_search.py`, `searched` in der Antwort) — am 07.12.2026
+  fand „Was hat der Rat zum Stadion beschlossen“ einen Beschluss, „Stadion“
+  189. Bewusst schlicht: keine Filter, kein Modell —
   die Suche der App bleibt hinter der Anmeldung. Gebremst je Netzadresse
   (60 in fünf Minuten); die Seite reicht dafür `X-Forwarded-For` an das
   Backend weiter, sonst teilten sich alle Gäste den Eimer des Next-Servers.
