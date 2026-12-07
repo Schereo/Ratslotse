@@ -16,6 +16,8 @@ export const fragenHref = (opts?: { q?: string; share?: string }) => {
   return qs ? `/fragen?${qs}` : "/fragen";
 };
 export const personHref = (slug: string) => `/council/person?slug=${encodeURIComponent(slug)}`;
+/** The directory of council members and the administration — the person page without a slug. */
+export const ratsmitgliederHref = "/council/person";
 export const themaHref = (slug: string) => `/council/thema?slug=${encodeURIComponent(slug)}`;
 export const ortHref = (id: string) => `/council/ort?id=${encodeURIComponent(id)}`;
 /** Ein Plan der Stadt (Schalter `plaene`); Schlüssel aus `council/plans.py`. */

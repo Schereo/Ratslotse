@@ -56,7 +56,7 @@ from kern.store import Store
 
 from .. import deepresearch, response_cache
 from ..config import get_settings
-from ..antworten import (SitemapPeople, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
+from ..antworten import (SitemapPeople, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
                          BudgetBalanceSheet, BudgetComparison, BudgetDataState, BudgetDebt, BudgetLiquidity, BudgetLoans,
                          BudgetDispute, BudgetDocuments, BudgetExecution, BudgetGrants, GrantRow, GrantTotal, BudgetGrantsReceived, BudgetFederalComparison, BudgetDebtComparison, CityDebt, CityDebtYear, FederalCity, FederalGroup, FederalIndicator, FederalStats, FederalYear, GrantReceivedList, GrantReceivedRow, GrantReceivedTotal, GrantTemplate, BudgetSourceStats, Provenance,
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
@@ -4925,6 +4925,68 @@ def members(_user: dict = Depends(require_active),
 def _list_members(store: CouncilStore) -> list[dict]:
     """``list_members()`` einmal je Datenstand. Geteilt: nicht verändern."""
     return response_cache.cached("council.list_members", [store], store.list_members)
+
+
+@router.get("/member-directory")
+def member_directory(response: Response,
+                     store: CouncilStore = Depends(get_council_store)) -> MemberDirectory:
+    """Who sits in the council, who sat in it, and the administration with an
+    office — the public directory (page `/council/person` without a slug).
+
+    Only people in a public function: advisory committee members
+    (associations, advisory boards, experts) stay out, like in the sitemap.
+    The app's directory with attendance and filters (`/members`) stays behind
+    the sign-in."""
+    response.headers["Cache-Control"] = "public, max-age=21600"
+    return response_cache.cached("council.member_directory", [store],
+                                 lambda: _member_directory(store))
+
+
+def _years(first: object, last: object) -> str | None:
+    a, b = str(first or "")[:4], str(last or "")[:4]
+    if not a or not b:
+        return None
+    return a if a == b else f"{a}–{b}"
+
+
+def _member_directory(store: CouncilStore) -> MemberDirectory:
+    members = [m for m in _list_members(store) if m.get("art") == "council"]
+    elected = _elected(store)
+    today = date.today().isoformat()
+    term_start = elected["term_start"] if elected and elected["term_start"] <= today else None
+    current: list[DirectoryPerson]
+    if term_start and elected:
+        # The elected council is the current one from the start of its term:
+        # list and constituency from the election, even before a protocol
+        # names someone.
+        current = [{"slug": e["slug"], "name": e["name"], "party": e["list_short"],
+                    "area": e["area_name"], "years": None,
+                    "color": e["color"], "color_dark": e["color_dark"]}
+                   for e in elected["members"]]
+        former_until = term_start
+    else:
+        # Without an election in force: whoever attended within a year.
+        former_until = (date.today() - timedelta(days=365)).isoformat()
+        current = [{"slug": m["slug"], "name": m["name"], "party": m.get("party"),
+                    "area": None, "years": _years(m.get("first"), m.get("last")),
+                    "color": None, "color_dark": None}
+                   for m in members if str(m.get("last") or "") >= former_until]
+    # Re-elected and not yet in a protocol of the new term: current, not
+    # former — the election names some people differently than the
+    # attendance lists, hence the canonical slug.
+    kanon = dict(store.personen_kanon())
+    seated = {kanon.get(c["slug"], c["slug"]) for c in current}
+    former: list[DirectoryPerson] = [
+        {"slug": m["slug"], "name": m["name"], "party": m.get("party"), "area": None,
+         "years": _years(m.get("first"), m.get("last")), "color": None, "color_dark": None}
+        for m in members if m.get("last") and str(m["last"]) < former_until
+        and kanon.get(m["slug"], m["slug"]) not in seated]
+    administration: list[DirectoryOfficial] = [
+        {"slug": p["slug"], "name": p["name"], "role": p["role"], "active": bool(p.get("aktiv")),
+         "years": _years(p.get("von"), p.get("bis"))}
+        for p in _personen_lexikon(store) if p.get("art") == "city" and p.get("role")]
+    return {"term_start": term_start, "current": current, "former": former,
+            "administration": administration}
 
 
 def _elected(store: CouncilStore) -> ElectedCouncil | None:

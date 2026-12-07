@@ -12734,6 +12734,102 @@
         "title": "DeliveryUpdate",
         "type": "object"
       },
+      "DirectoryOfficial": {
+        "description": "Someone in the administration with an office named in the protocols.",
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "years": {
+            "title": "Years",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "role",
+          "active",
+          "years"
+        ],
+        "title": "DirectoryOfficial",
+        "type": "object"
+      },
+      "DirectoryPerson": {
+        "description": "A council member in the public directory (`/council/member-directory`).",
+        "properties": {
+          "area": {
+            "title": "Area",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "color": {
+            "title": "Color",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "color_dark": {
+            "title": "Color Dark",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "party": {
+            "title": "Party",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "years": {
+            "title": "Years",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "party",
+          "area",
+          "years",
+          "color",
+          "color_dark"
+        ],
+        "title": "DirectoryPerson",
+        "type": "object"
+      },
       "Discovery": {
         "properties": {
           "committee": {
@@ -23121,6 +23217,47 @@
           "urls"
         ],
         "title": "MediaUpload",
+        "type": "object"
+      },
+      "MemberDirectory": {
+        "description": "Who sits in the council, who sat in it since 2006 and the\nadministration with an office — people in a public function only (page\n`/council/person` without a slug).",
+        "properties": {
+          "administration": {
+            "items": {
+              "$ref": "#/components/schemas/DirectoryOfficial"
+            },
+            "title": "Administration",
+            "type": "array"
+          },
+          "current": {
+            "items": {
+              "$ref": "#/components/schemas/DirectoryPerson"
+            },
+            "title": "Current",
+            "type": "array"
+          },
+          "former": {
+            "items": {
+              "$ref": "#/components/schemas/DirectoryPerson"
+            },
+            "title": "Former",
+            "type": "array"
+          },
+          "term_start": {
+            "title": "Term Start",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "term_start",
+          "current",
+          "former",
+          "administration"
+        ],
+        "title": "MemberDirectory",
         "type": "object"
       },
       "MoneyByField": {
@@ -49582,6 +49719,28 @@
           }
         },
         "summary": "Indexnow Key File",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/member-directory": {
+      "get": {
+        "description": "Who sits in the council, who sat in it, and the administration with an\noffice — the public directory (page `/council/person` without a slug).\n\nOnly people in a public function: advisory committee members\n(associations, advisory boards, experts) stay out, like in the sitemap.\nThe app's directory with attendance and filters (`/members`) stays behind\nthe sign-in.",
+        "operationId": "member_directory_api_council_member_directory_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberDirectory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Member Directory",
         "tags": [
           "council"
         ]

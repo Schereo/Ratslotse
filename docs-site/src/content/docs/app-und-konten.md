@@ -204,6 +204,7 @@ den Beschluss lesen konnten.
 | `GET /api/council/decision/{decision_id}` | Beschluss |
 | `GET /api/council/entity/{slug}` | Thema |
 | `GET /api/council/person/{slug}` | Person |
+| `GET /api/council/member-directory` | Ratsmitglieder (Personen-Seite ohne `slug`) |
 | `GET /api/council/session/{ksinr}` | Sitzung (die Beschluss-Seite zieht Gremium + Datum daraus) |
 | `GET /api/council/preview/{kind}/{key}` | nur Titel + Kurzfassung für die Link-Vorschau |
 
@@ -353,6 +354,13 @@ in die er ein Stichwort einsetzen konnte.
   `council/store_sitemap.py`). Jede Sitzungsseite verlinkt ihr Gremium dort,
   die Fußzeile der Gast-Hülle und der Startseite verlinkt Archiv und Suche.
   Die Archivseiten stehen in `pages.xml` der Sitemap.
+- `/council/person` ohne `slug` ist das Verzeichnis der Ratsmitglieder: der
+  gewählte Rat nach Liste mit Wahlbereich (ab Beginn der Wahlperiode aus den
+  Wahldaten, vorher aus den Anwesenheitslisten des letzten Jahres), die
+  Stadtverwaltung mit Amt und alle früheren Ratsmitglieder seit 2006
+  (`GET /api/council/member-directory`). Beratende Ausschussmitglieder fehlen
+  dort wie in der Sitemap. Das Archiv verlinkt es, `people.xml` nennt es
+  zuerst.
 - `/suche?q=…` sucht über die Beschlüsse, neueste zuerst, 20 je Seite
   (`&seite=2`), dazu Themen, deren Name passt (`GET
   /api/council/public-search`). Eine Frage wird vorher zu ihren

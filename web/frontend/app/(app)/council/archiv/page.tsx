@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Users } from "lucide-react";
 import {
   KICKER, SitzungsGruppe, SuchFeld, TITEL, heuteBerlin, zahl, type ArchivSitzung,
 } from "@/components/archiv";
@@ -10,7 +10,7 @@ import { JsonLd } from "@/components/server-page";
 import { Card } from "@/components/ui/card";
 import { shortCommittee } from "@/lib/committees";
 import { isAnonymous, loadArchive, loadArchiveSessions, type ArchiveIndex } from "@/lib/page-data";
-import { archivHref } from "@/lib/routes";
+import { archivHref, ratsmitgliederHref } from "@/lib/routes";
 import { archiveJsonLd } from "@/lib/structured-data";
 
 /**
@@ -112,6 +112,15 @@ function Uebersicht({ index }: { index: ArchiveIndex | undefined }) {
       <SuchFeld className="mt-5" />
       {!index ? <Ausfall /> : (
         <>
+          <Link href={ratsmitgliederHref} prefetch={false}
+            className="group mt-6 flex min-h-11 items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:border-primary/50 hover:bg-muted">
+            <Users aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-quelle font-medium text-foreground">Ratsmitglieder</span>
+              <span className="mt-0.5 block text-meta text-muted-foreground">Wer im Rat sitzt, die Stadtverwaltung und alle früheren Mitglieder</span>
+            </span>
+            <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+          </Link>
           <GremienListe titel="Gremien" id="gremien" gremien={aktiv} />
           {frueher.length > 0 && <GremienListe titel="Frühere Gremien" id="fruehere" gremien={frueher} />}
           <section aria-labelledby="jahre" className="mt-8">
