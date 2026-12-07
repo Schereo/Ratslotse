@@ -5467,6 +5467,12 @@ class BudgetAmendmentLists(TypedDict):
 class DecisionList(TypedDict):
     decisions: list[DecisionRow]
     total: int
+    # Treffer in der jeweils anderen Kategorie (z. B. Berichte bei Filter
+    # „Beschlüsse“), damit die Oberfläche direkt umschalten anbieten kann.
+    other_category_total: NotRequired[int]
+    # Falls nur ein Tippfehler-Rückfall („Flierghorst“ → „Fliegerhorst“)
+    # Treffer fand — transparent für den Hinweis über der Liste.
+    corrected_query: NotRequired[str | None]
 
 
 class PartyOpinions(TypedDict):
