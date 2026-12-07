@@ -34,6 +34,7 @@ Nur Standardbibliothek: Das Skript läuft auch mit dem System-Python.
 from __future__ import annotations
 
 import argparse
+import io
 import os
 import re
 import shutil
@@ -318,6 +319,11 @@ def status() -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Zeile für Zeile ausgeben: Im Actions-Log liefen die eigenen Meldungen
+    # sonst gepuffert erst am Ende ein, hinter der Ausgabe der Rauchprobe
+    # (07.12.2026). Dann sieht man nicht, an welchem Schritt ein Lauf hängt.
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(line_buffering=True)
     p = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     sub = p.add_subparsers(dest="befehl", required=True)
     d = sub.add_parser("deploy", help="neue Farbe starten, prüfen, umschalten, alte stoppen")

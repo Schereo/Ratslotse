@@ -45,6 +45,14 @@ Skripte    ──▶ :8000 ┘   (aktiv.conf)   └─▶ nwz-web-frontend@gruen
   noch antwortet (`RATSLOTSE_ANDERE_API`). Die alte markiert ihre eigenen beim
   Stoppen als Fehler. Der Client bietet dann „Fortsetzen“ an.
 
+## Speicher
+
+Während des Wechsels laufen beide Farben, also zwei APIs. Auf dev braucht eine
+API rund 2,1 GB (Modelle und Suchmatrizen), die VM hat 3,8 GB und 4 GB Swap.
+Für die rund 30 s Überlappung wird ausgelagert. Das war mit der Vorprobe
+vorher genauso. Für Prod vorher messen: Zwei APIs plus Crons müssen in den
+Arbeitsspeicher der VM passen.
+
 ## Dateien
 
 | Datei | Wohin (`einrichten.sh`) |
