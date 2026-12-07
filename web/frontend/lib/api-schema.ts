@@ -4272,6 +4272,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Decision Feed
+         * @description The 50 newest decisions — public, for the Atom feed `/feed.xml`. With
+         *     ``committee`` only that committee's; an unknown committee is a 404, not
+         *     an empty feed a reader would keep polling.
+         */
+        get: operations["decision_feed_api_council_feed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/field-recaps": {
         parameters: {
             query?: never;
@@ -12824,6 +12846,16 @@ export interface components {
             slug: string;
         };
         /**
+         * DecisionFeed
+         * @description The newest decisions, all committees or one (council/store_sitemap.py).
+         */
+        DecisionFeed: {
+            /** Committee */
+            committee: string | null;
+            /** Entries */
+            entries: components["schemas"]["FeedDecision"][];
+        };
+        /**
          * DecisionFollow
          * @description Folgt DIESES Konto dem Vorgang schon? Fehlt ohne Anmeldung ganz.
          */
@@ -15234,6 +15266,30 @@ export interface components {
             stats: components["schemas"]["FederalStats"];
             /** Year */
             year: number;
+        };
+        /**
+         * FeedDecision
+         * @description One decision in the feed (`/feed.xml`).
+         */
+        FeedDecision: {
+            /** Changed At */
+            changed_at: string;
+            /** Committee */
+            committee: string;
+            /** Id */
+            id: number;
+            /** Ksinr */
+            ksinr: number;
+            /** Outcome */
+            outcome: string | null;
+            /** Outcome Label */
+            outcome_label: string | null;
+            /** Session Date */
+            session_date: string;
+            /** Summary */
+            summary: string | null;
+            /** Title */
+            title: string;
         };
         /**
          * FeedbackAck
@@ -29970,6 +30026,37 @@ export interface operations {
             };
         };
     };
+    decision_feed_api_council_feed_get: {
+        parameters: {
+            query?: {
+                committee?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionFeed"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     field_recaps_api_council_field_recaps_get: {
         parameters: {
             query?: never;
@@ -35588,4 +35675,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: c9655b21d0a478de288f014dca69bdfb9feeb523a379a91b763b185d2a635467
+// vertrag-sha256: 987af84844afa5f9893f97f7105a6de22d07c989c2782b58ac6d8fa8c862778f

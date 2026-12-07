@@ -229,6 +229,9 @@ OEFFENTLICH = {
     # without a slug): council members and the administration with an
     # office, no advisory committee members.
     ("get", "/api/council/member-directory"),
+    # The feed of new decisions (`/feed.xml`): what the sitemap lists anyway,
+    # newest first.
+    ("get", "/api/council/feed"),
 
     # Der Kalender-Feed: Apple Kalender, Google und Outlook rufen ihn ohne
     # Konto ab, ein Kalender-Abo kennt keine Anmeldung. Autorisiert ist er

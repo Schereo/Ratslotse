@@ -56,7 +56,7 @@ from kern.store import Store
 
 from .. import deepresearch, response_cache
 from ..config import get_settings
-from ..antworten import (SitemapPeople, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
+from ..antworten import (SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
                          BudgetBalanceSheet, BudgetComparison, BudgetDataState, BudgetDebt, BudgetLiquidity, BudgetLoans,
                          BudgetDispute, BudgetDocuments, BudgetExecution, BudgetGrants, GrantRow, GrantTotal, BudgetGrantsReceived, BudgetFederalComparison, BudgetDebtComparison, CityDebt, CityDebtYear, FederalCity, FederalGroup, FederalIndicator, FederalStats, FederalYear, GrantReceivedList, GrantReceivedRow, GrantReceivedTotal, GrantTemplate, BudgetSourceStats, Provenance,
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
@@ -4826,6 +4826,30 @@ def archive_index(store: CouncilStore = Depends(get_council_store)) -> ArchiveIn
         "council.archive", [store],
         lambda: {"committees": store.archive_committees(), "years": store.archive_years()},
         per_day=False))
+
+
+@router.get("/feed")
+def decision_feed(
+    committee: str = Query("", max_length=200),
+    store: CouncilStore = Depends(get_council_store),
+) -> DecisionFeed:
+    """The 50 newest decisions — public, for the Atom feed `/feed.xml`. With
+    ``committee`` only that committee's; an unknown committee is a 404, not
+    an empty feed a reader would keep polling."""
+    name = committee.strip() or None
+
+    def build() -> DecisionFeed:
+        if name is not None and name not in {c["name"] for c in store.archive_committees()}:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Gremium nicht gefunden.")
+        entries: list[FeedDecision] = [
+            {"id": r["id"], "title": r["title"] or "", "outcome": r["outcome"],
+             "outcome_label": _PREVIEW_OUTCOME.get(r["outcome"] or ""), "summary": r["summary"],
+             "ksinr": r["ksinr"], "committee": r["committee"] or "", "session_date": r["session_date"],
+             "changed_at": r["changed_at"]}
+            for r in store.decision_feed(committee=name, limit=50)]
+        return {"committee": name, "entries": entries}
+    return response_cache.cached("council.decision_feed", [store], build,
+                                 key=(name,), maxsize=128, per_day=False)
 
 
 @router.get("/archive/sessions")

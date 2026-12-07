@@ -49,6 +49,7 @@ export async function GET(): Promise<Response> {
     `- [Stichwortsuche](${SITE}/suche?q=Radweg): alle Beschlüsse zu einem Stichwort, neueste zuerst — Adresse ${SITE}/suche?q=<Stichwort>, deutsche Stichwörter, 20 Treffer je Seite, weiter mit &seite=2`,
     `- [Ratsarchiv](${SITE}/council/archiv): alle Gremien und Jahre mit ihren Sitzungen — ein Gremium unter ?gremium=<Name>, ein Jahr unter ?jahr=<Jahr>`,
     `- [Rat der Stadt Oldenburg](${SITE}/council/archiv?gremium=Rat): alle Sitzungen des Rats seit 2006`,
+    `- [Neue Beschlüsse als Atom-Feed](${SITE}/feed.xml): die 50 neuesten Beschlüsse mit Ergebnis und Kurzfassung; je Gremium ${SITE}/feed.xml?gremium=<Name, wie im Ratsarchiv>`,
     `- [Sitemap](${SITE}/sitemap.xml): alle Adressen, eine Datei je Jahr`,
     "",
     "## Einzelne Seiten",
