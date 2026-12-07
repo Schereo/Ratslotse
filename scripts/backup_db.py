@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Tägliche Sicherung — sieben Tages- und vier Wochenstände je Datenbank
 (der Städte-Speicher nur zwei Tagesstände, s. ``ROTATION_JE_STAMM``),
-geprüft abgelegt, optional per rsync gespiegelt.
+geprüft abgelegt, optional clientseitig verschlüsselt per ``restic`` (oder per
+``rsync``) off-site gespiegelt.
 
 Gesichert wird ALLES, was der Server nicht aus dem Repo wiederherstellen kann:
 
@@ -12,9 +13,8 @@ Gesichert wird ALLES, was der Server nicht aus dem Repo wiederherstellen kann:
   den PDFs neu erzeugen, aber das ist ein Stapellauf über 600 Anlagen.
 * die **.env** mit den Geheimnissen (abschaltbar über ``BACKUP_ENV=0``). Ohne
   sie ist nach einem Serververlust jede Sitzung ungültig und jeder Schlüssel
-  neu zu beschaffen. Die Kopie bekommt 0600 und liegt im selben Verzeichnis
-  wie die Datenbanken — wer den Off-Site-Spiegel nutzt, sollte wissen, dass
-  die Geheimnisse mitwandern.
+  neu zu beschaffen. Die Kopie bekommt 0600 und liegt unter ``data/backups/``;
+  mit ``restic`` landet sie clientseitig verschlüsselt im Off-Site-Repository.
 * die **crontab** — sie steht nur auf dem Server, nicht im Repo.
 * **einzelne Dateien und Ordner**, die keine Datenbank sind und sich nicht
   oder nur mühsam neu erzeugen lassen: die Verläufe der Wahlabende, die
@@ -32,18 +32,23 @@ sich aus deren RIS neu holen lassen.
 Cron (als Nutzer tim auf dem App-Server):
   0 3 * * * /home/<user>/app/.venv/bin/python /home/<user>/app/scripts/backup_db.py
 
-Off-Site-Mirror (optional, .env):
+Off-Site-Backup mit restic (empfohlen, .env):
+  BACKUP_RESTIC_REPO=sftp:storagebox:restic
+  BACKUP_RESTIC_PASSWORD_FILE=~/.config/ratslotse/restic-password
+
+Off-Site-Mirror per rsync (älterer Weg, .env):
   BACKUP_RSYNC_TARGET=user@host:pfad/   # z. B. die Edge-VM — bei Serververlust
   BACKUP_RSYNC_SSH_PORT=22              # bleibt der ganze Bestand erhalten
 """
 from __future__ import annotations
 
 import os
+import re
 import shutil
+import socket
 import sqlite3
 import subprocess
 import sys
-import re
 from datetime import date, datetime
 from pathlib import Path
 
@@ -237,24 +242,166 @@ def backup_db(src: Path) -> int:
     return len(behalten)
 
 
+RESTIC_TAG = "ratslotse"
+RESTIC_AUFBEWAHRUNG = ("--keep-daily", "7", "--keep-weekly", "4", "--keep-monthly", "12")
+RESTIC_PRUEF_ANTEIL = "5%"
+
+
+def _restic_bin() -> str:
+    """Pfad zur restic-Binary (``~/.local/bin/restic`` fehlt dem Cron-PATH)."""
+    konfiguriert = os.environ.get("BACKUP_RESTIC_BIN")
+    if konfiguriert:
+        return konfiguriert
+    im_pfad = shutil.which("restic")
+    if im_pfad:
+        return im_pfad
+    lokal = Path.home() / ".local" / "bin" / "restic"
+    if lokal.is_file():
+        return str(lokal)
+    return "restic"
+
+
+def _aktuelle_datenbanken_verlinken() -> Path | None:
+    """Jüngsten geprüften Stand je Datenbank als ``aktuell/<stamm>.sqlite`` verlinken.
+
+    Für ``restic`` zählt ein fester Dateiname pro Datenbank, damit das Backup
+    Blöcke über Tage hinweg dedupliziert und beim Wiederherstellen immer
+    derselbe Pfad bereitsteht — während die lokale Rotation datierte Dateien
+    behält.
+    """
+    stand = BACKUP_DIR / "aktuell"
+    stand.mkdir(parents=True, exist_ok=True)
+    staemme = {
+        p.stem
+        for p in DATA.glob("*.sqlite")
+        if "." not in p.stem
+    }
+    for alt in stand.glob("*.sqlite"):
+        if alt.stem not in staemme:
+            alt.unlink()
+    verlinkt = 0
+    for stamm in sorted(staemme):
+        datiert = [
+            (d, p.name, p)
+            for p in BACKUP_DIR.glob(f"{stamm}_*.sqlite")
+            if (d := sicherungsdatum(p, stamm))
+        ]
+        ziel = stand / f"{stamm}.sqlite"
+        if not datiert:
+            ziel.unlink(missing_ok=True)
+            continue
+        datiert.sort(key=lambda eintrag: (eintrag[0], eintrag[1]))
+        quelle = datiert[-1][2]
+        ziel.unlink(missing_ok=True)
+        try:
+            os.link(quelle, ziel)
+        except OSError:
+            shutil.copy2(quelle, ziel)
+        verlinkt += 1
+    return stand if verlinkt else None
+
+
+def _restic_quellen() -> list[Path]:
+    """Bestehende Backup-Quellen in fester Reihenfolge einsammeln."""
+    quellen: list[Path] = []
+    stand = _aktuelle_datenbanken_verlinken()
+    if stand is not None:
+        quellen.append(stand)
+    if os.environ.get("BACKUP_ENV", "1") != "0":
+        env_kopie = BACKUP_DIR / "env.backup"
+        if env_kopie.is_file():
+            quellen.append(env_kopie)
+    crontab_kopie = BACKUP_DIR / "crontab.backup"
+    if crontab_kopie.is_file():
+        quellen.append(crontab_kopie)
+    einzeln = BACKUP_DIR / "einzeldateien"
+    if einzeln.is_dir():
+        quellen.append(einzeln)
+    for ordner in GESPIEGELTE_ORDNER:
+        pfad = BACKUP_DIR / ordner
+        if pfad.is_dir():
+            quellen.append(pfad)
+    if not quellen:
+        raise RuntimeError("keine Backup-Quellen für restic gefunden")
+    return quellen
+
+
+def restic_sync(*, prueftag: bool | None = None) -> str | None:
+    """Verschlüsseltes Off-Site-Backup per ``restic`` nach ``BACKUP_RESTIC_REPO``."""
+    repo = os.environ.get("BACKUP_RESTIC_REPO")
+    if not repo:
+        return None
+    pw_file = os.environ.get("BACKUP_RESTIC_PASSWORD_FILE")
+    if not pw_file:
+        raise RuntimeError("BACKUP_RESTIC_PASSWORD_FILE fehlt für restic")
+    pw_path = Path(pw_file).expanduser()
+    if not pw_path.is_file():
+        raise RuntimeError(f"BACKUP_RESTIC_PASSWORD_FILE nicht gefunden: {pw_path}")
+
+    host = os.environ.get("BACKUP_RESTIC_HOST") or socket.gethostname()
+    quellen = _restic_quellen()
+
+    env = os.environ.copy()
+    env["RESTIC_REPOSITORY"] = repo
+    env["RESTIC_PASSWORD_FILE"] = str(pw_path)
+    env.setdefault("RESTIC_CACHE_DIR", str(Path.home() / ".cache" / "restic"))
+
+    basis = [_restic_bin()]
+    if repo.startswith("sftp:"):
+        basis.extend([
+            "-o", "sftp.args=-o BatchMode=yes -o ConnectTimeout=15",
+            "-o", "sftp.connections=4",
+        ])
+
+    subprocess.run(
+        [
+            *basis, "backup", "--quiet",
+            "--host", host, "--tag", RESTIC_TAG,
+            "--group-by", "host,tags", "--exclude-caches",
+            *(str(p) for p in quellen),
+        ],
+        env=env,
+        check=True,
+        timeout=60 * 60,
+    )
+    subprocess.run(
+        [
+            *basis, "forget", "--quiet",
+            "--host", host, "--tag", RESTIC_TAG,
+            "--group-by", "host,tags",
+            *RESTIC_AUFBEWAHRUNG, "--prune",
+        ],
+        env=env,
+        check=True,
+        timeout=30 * 60,
+    )
+    ist_sonntag = (date.today().isoweekday() == 7) if prueftag is None else prueftag
+    if ist_sonntag:
+        subprocess.run(
+            [*basis, "check", "--quiet", f"--read-data-subset={RESTIC_PRUEF_ANTEIL}"],
+            env=env,
+            check=True,
+            timeout=30 * 60,
+        )
+    print(f"✓  Off-Site-Backup (restic) → {repo}")
+    return repo
+
+
 def offsite_sync() -> None:
-    """Mirror the backup directory to BACKUP_RSYNC_TARGET (if configured).
+    """Off-Site-Sicherung anstoßen: bevorzugt per ``restic``, optional rsync.
 
-    `--delete` hält das Ziel als exakten Spiegel der lokalen Rotation — es ist
-    damit eine Kopie gegen Serververlust, aber kein Archiv: Was hier gelöscht
-    wird, ist beim nächsten Lauf auch dort weg.
+    Ist ``BACKUP_RESTIC_REPO`` gesetzt, überträgt ``restic_sync()`` den
+    aktuellen Bestand clientseitig verschlüsselt ins restic-Repository (mit
+    eigener Aufbewahrung 7 täglich / 4 wöchentlich / 12 monatlich statt einem
+    bloßen Spiegel).
+
+    Ist ``BACKUP_RSYNC_TARGET`` gesetzt, spiegelt ``rsync -az --fuzzy
+    --delete-after`` das Backup-Verzeichnis zusätzlich oder als älterer Weg.
     BatchMode verhindert Passwort-Prompts im Cron; ein Fehler wirft und landet
-    damit im run_guarded-Alert.
-
-    **``--fuzzy`` und ``--delete-after`` (10/2026).** Jeder Tagesstand hat
-    einen neuen Namen; rsync fand im Ziel also nie eine Vorlage für seinen
-    Delta-Abgleich und schob jede Nacht jede Datei ganz über die Leitung —
-    beim Städte-Speicher 2,4 GB. ``--fuzzy`` nimmt die ähnlich benannte
-    Vorgänger-Datei im Ziel als Vorlage; die Seiten einer SQLite-Datei ändern
-    sich von Tag zu Tag nur zum kleinen Teil. ``--delete-after`` gehört
-    zwingend dazu: Mit dem gewöhnlichen ``--delete`` wäre die Vorlage (der
-    eben aus der Rotation gefallene Stand) schon gelöscht, bevor rsync sie
-    braucht. Zwischendateien (``.*.tmp``) wandern nie mit."""
+    damit im ``run_guarded``-Alarm.
+    """
+    if os.environ.get("BACKUP_RESTIC_REPO"):
+        restic_sync()
     target = os.environ.get("BACKUP_RSYNC_TARGET")
     if not target:
         return
@@ -447,6 +594,16 @@ def main() -> dict:
     einzeln = einzeldateien_sichern()
     gespiegelt = dateien_spiegeln()
     offsite_sync()
+    restic_an = bool(os.environ.get("BACKUP_RESTIC_REPO"))
+    rsync_an = bool(os.environ.get("BACKUP_RSYNC_TARGET"))
+    if restic_an and rsync_an:
+        offsite_status = "restic + rsync"
+    elif restic_an:
+        offsite_status = "restic"
+    elif rsync_an:
+        offsite_status = "ja"
+    else:
+        offsite_status = "nein"
     return {
         **stats,
         "Planzeichnungen": gespiegelt.get("Planzeichnungen", 0),
@@ -456,7 +613,7 @@ def main() -> dict:
         "Einzeldateien": einzeln,
         ".env gesichert": "ja" if env_dabei else "nein",
         "crontab gesichert": "ja" if crontab_dabei else "nein",
-        "Off-Site-Mirror": "ja" if os.environ.get("BACKUP_RSYNC_TARGET") else "nein",
+        "Off-Site-Mirror": offsite_status,
     }
 
 

@@ -34,6 +34,8 @@ def test_backup_nimmt_jede_datenbank_planzeichnungen_und_env(tmp_path, monkeypat
     monkeypatch.setattr(b, "DATA", data)
     monkeypatch.setattr(b, "BACKUP_DIR", data / "backups")
     monkeypatch.delenv("BACKUP_RSYNC_TARGET", raising=False)
+    monkeypatch.delenv("BACKUP_RESTIC_REPO", raising=False)
+    monkeypatch.delenv("BACKUP_RESTIC_PASSWORD_FILE", raising=False)
 
     indicators = b.main()
     assert indicators["Datenbanken gesichert"] == 3
@@ -66,6 +68,8 @@ def test_env_sicherung_laesst_sich_abschalten(tmp_path, monkeypatch):
     monkeypatch.setattr(b, "BACKUP_DIR", data / "backups")
     monkeypatch.setenv("BACKUP_ENV", "0")
     monkeypatch.delenv("BACKUP_RSYNC_TARGET", raising=False)
+    monkeypatch.delenv("BACKUP_RESTIC_REPO", raising=False)
+    monkeypatch.delenv("BACKUP_RESTIC_PASSWORD_FILE", raising=False)
 
     assert b.main()[".env gesichert"] == "nein"
     assert not (data / "backups" / "env.backup").exists()
@@ -96,6 +100,8 @@ def _setup(tmp_path, monkeypatch):
     monkeypatch.setattr(b, "DATA", data)
     monkeypatch.setattr(b, "BACKUP_DIR", data / "backups")
     monkeypatch.delenv("BACKUP_RSYNC_TARGET", raising=False)
+    monkeypatch.delenv("BACKUP_RESTIC_REPO", raising=False)
+    monkeypatch.delenv("BACKUP_RESTIC_PASSWORD_FILE", raising=False)
     return b, data
 
 
@@ -165,6 +171,8 @@ def _umgebung(tmp_path, monkeypatch):
     monkeypatch.setattr(b, "BACKUP_DIR", data / "backups")
     monkeypatch.setattr(b, "CRONTAB_BEFEHL", ["false"])
     monkeypatch.delenv("BACKUP_RSYNC_TARGET", raising=False)
+    monkeypatch.delenv("BACKUP_RESTIC_REPO", raising=False)
+    monkeypatch.delenv("BACKUP_RESTIC_PASSWORD_FILE", raising=False)
     return b, data
 
 
@@ -246,3 +254,133 @@ def test_kopien_tragen_keinen_wal_und_die_rotation_raeumt_begleiter(tmp_path, mo
     conn.close()
     assert not (backups / "council_2020-01-01.sqlite").exists()
     assert not list(backups.glob("*.sqlite-*"))
+
+
+def test_restic_sync_verlinkt_aktuell_und_ruft_backup_und_forget(tmp_path, monkeypatch):
+    b, data = _umgebung(tmp_path, monkeypatch)
+    _db(data / "council.sqlite", zeilen=2)
+    _db(data / "ratslotse.sqlite", zeilen=1)
+    (data / "plaene").mkdir()
+    (data / "plaene" / "1.jpg").write_bytes(b"bild")
+    (data / "wahlabend-verlauf-2026.json").write_text("{}")
+    (tmp_path / ".env").write_text("SECRET=123\n")
+    script = tmp_path / "crontab"
+    script.write_text("#!/bin/sh\necho '0 3 * * * backup_db.py'\n")
+    script.chmod(0o755)
+    monkeypatch.setattr(b, "CRONTAB_BEFEHL", [str(script)])
+
+    pw_file = tmp_path / "restic-password"
+    pw_file.write_text("geheimes-passwort\n")
+    monkeypatch.setenv("BACKUP_RESTIC_REPO", "sftp:storagebox:restic")
+    monkeypatch.setenv("BACKUP_RESTIC_PASSWORD_FILE", str(pw_file))
+    monkeypatch.setenv("BACKUP_RESTIC_HOST", "test-host")
+    monkeypatch.setenv("BACKUP_RESTIC_BIN", "/opt/bin/restic")
+
+    # Zusätzlicher älterer Stand + nicht-datierte Handkopie in backups/ dürfen aktuell/ nicht verdrängen.
+    b.backup_databases()
+    b.backup_env()
+    b.crontab_sichern()
+    b.einzeldateien_sichern()
+    b.dateien_spiegeln()
+    _db(data / "backups" / "council_2020-01-01.sqlite", zeilen=9)
+    _db(data / "backups" / "council_handkopie.sqlite", zeilen=9)
+
+    aufrufe = []
+
+    def fake_run(cmd, *, env=None, check=None, timeout=None):
+        aufrufe.append((cmd, env))
+
+        class _Ergebnis:
+            returncode = 0
+
+        return _Ergebnis()
+
+    monkeypatch.setattr(b.subprocess, "run", fake_run)
+    ziel = b.restic_sync(prueftag=False)
+
+    assert ziel == "sftp:storagebox:restic"
+    aktuell = data / "backups" / "aktuell"
+    assert sorted(p.name for p in aktuell.iterdir()) == ["council.sqlite", "ratslotse.sqlite"]
+    conn = sqlite3.connect(aktuell / "council.sqlite")
+    assert conn.execute("SELECT count(*) FROM t").fetchone()[0] == 2
+    conn.close()
+
+    assert len(aufrufe) == 2
+    backup_cmd, backup_env = aufrufe[0]
+    forget_cmd, _ = aufrufe[1]
+    assert backup_cmd[:7] == [
+        "/opt/bin/restic",
+        "-o", "sftp.args=-o BatchMode=yes -o ConnectTimeout=15",
+        "-o", "sftp.connections=4",
+        "backup", "--quiet",
+    ]
+    assert "--host" in backup_cmd and "test-host" in backup_cmd
+    assert "--tag" in backup_cmd and "ratslotse" in backup_cmd
+    assert str(aktuell) in backup_cmd
+    assert str(data / "backups" / "env.backup") in backup_cmd
+    assert str(data / "backups" / "crontab.backup") in backup_cmd
+    assert str(data / "backups" / "einzeldateien") in backup_cmd
+    assert str(data / "backups" / "plaene") in backup_cmd
+    assert backup_env["RESTIC_REPOSITORY"] == "sftp:storagebox:restic"
+    assert backup_env["RESTIC_PASSWORD_FILE"] == str(pw_file)
+
+    assert "forget" in forget_cmd and "--prune" in forget_cmd
+    assert "--keep-daily" in forget_cmd and "--keep-weekly" in forget_cmd and "--keep-monthly" in forget_cmd
+
+
+def test_restic_sync_prueft_sonntags_stichprobe(tmp_path, monkeypatch):
+    b, data = _umgebung(tmp_path, monkeypatch)
+    _db(data / "ratslotse.sqlite")
+    b.backup_databases()
+
+    pw_file = tmp_path / "restic-password"
+    pw_file.write_text("pw\n")
+    monkeypatch.setenv("BACKUP_RESTIC_REPO", str(tmp_path / "repo"))
+    monkeypatch.setenv("BACKUP_RESTIC_PASSWORD_FILE", str(pw_file))
+    monkeypatch.setenv("BACKUP_RESTIC_BIN", "restic")
+
+    aufrufe = []
+    monkeypatch.setattr(b.subprocess, "run", lambda cmd, **kw: aufrufe.append(cmd))
+    b.restic_sync(prueftag=True)
+
+    assert len(aufrufe) == 3
+    assert aufrufe[0][:2] == ["restic", "backup"]
+    assert "check" in aufrufe[2] and "--read-data-subset=5%" in aufrufe[2]
+
+
+def test_restic_sync_bricht_ohne_passwortdatei_ab(tmp_path, monkeypatch):
+    b, _data = _umgebung(tmp_path, monkeypatch)
+    monkeypatch.setenv("BACKUP_RESTIC_REPO", "sftp:storagebox:restic")
+    with pytest.raises(RuntimeError, match="BACKUP_RESTIC_PASSWORD_FILE fehlt"):
+        b.restic_sync()
+
+    monkeypatch.setenv("BACKUP_RESTIC_PASSWORD_FILE", str(tmp_path / "fehlt"))
+    with pytest.raises(RuntimeError, match="nicht gefunden"):
+        b.restic_sync()
+
+
+def test_restic_sync_laesst_env_bei_backup_env_0_weg(tmp_path, monkeypatch):
+    b, data = _umgebung(tmp_path, monkeypatch)
+    _db(data / "ratslotse.sqlite")
+    b.backup_databases()
+    (data / "backups" / "env.backup").write_text("SECRET=alt\n")
+
+    pw_file = tmp_path / "restic-password"
+    pw_file.write_text("pw\n")
+    monkeypatch.setenv("BACKUP_ENV", "0")
+    monkeypatch.setenv("BACKUP_RESTIC_REPO", str(tmp_path / "repo"))
+    monkeypatch.setenv("BACKUP_RESTIC_PASSWORD_FILE", str(pw_file))
+    monkeypatch.setenv("BACKUP_RESTIC_BIN", "restic")
+
+    aufrufe = []
+    monkeypatch.setattr(b.subprocess, "run", lambda cmd, **kw: aufrufe.append(cmd))
+    b.restic_sync(prueftag=False)
+
+    assert str(data / "backups" / "env.backup") not in aufrufe[0]
+
+
+def test_deploy_workflow_schaltet_restic_im_predeploy_ab():
+    workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/deploy.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "BACKUP_ENV=0 BACKUP_RSYNC_TARGET= BACKUP_RESTIC_REPO=" in workflow

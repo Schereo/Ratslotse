@@ -29,8 +29,10 @@ APPLE_SERVICE_ID=de.ratslotse.web    # Sign in with Apple in the browser (Servic
 APPLE_TEAM_ID=…                       # required to revoke Apple tokens when an account is deleted
 APPLE_KEY_ID=…                        # key ID of the Sign in with Apple key
 APPLE_PRIVATE_KEY='-----BEGIN PRIVATE KEY-----\\n…'  # .p8 content, never check in
-BACKUP_RSYNC_TARGET=user@host:pfad/  # optional: off-site mirror of the DB backups
-BACKUP_RSYNC_SSH_PORT=22             # SSH port of the backup target
+BACKUP_RESTIC_REPO=sftp:storagebox:restic  # optional: encrypted restic off-site repository
+BACKUP_RESTIC_PASSWORD_FILE=~/.config/ratslotse/restic-password  # 0600 password file for restic
+BACKUP_RSYNC_TARGET=user@host:pfad/  # optional (legacy): unencrypted rsync mirror of DB backups
+BACKUP_RSYNC_SSH_PORT=22             # SSH port of the legacy rsync backup target
 # Council LLM (optional, defaults apply)
 COUNCIL_PROTOCOL_MODEL=deepseek/deepseek-v4-pro
 COUNCIL_TOPIC_MODEL=deepseek/deepseek-v4-pro
