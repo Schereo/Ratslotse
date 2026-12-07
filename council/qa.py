@@ -13,10 +13,12 @@ import json
 import logging
 import os
 import re
+import sqlite3
 from datetime import date
 from typing import Any
 
 from kern import glossar, llm, prompts
+from kern.dbfehler import tabelle_fehlt
 from kern.foreign_text import defuse
 from council import ernte
 from council.applicants import applicants_named
@@ -1271,6 +1273,102 @@ def latest_real_decision(candidates: list[dict]) -> dict | None:
                  if c.get("outcome") in ("accepted", "rejected")), None)
 
 
+_LATEST_TOPIC_STOP = frozenset({
+    "rat", "stadtrat", "stadt", "oldenburg", "gremium", "ausschuss", "sitzung",
+    "beschluss", "beschluesse", "beschlossen", "entschieden", "entscheidung",
+    "zuletzt", "neueste", "neuesten", "neuester", "aktuelle", "aktuellen", "aktuell",
+    "thema", "vorlage", "vorlagen", "antrag", "antraege", "bericht", "berichte",
+    "protokoll", "wurde", "wurden", "wird", "werden", "haben", "hat", "gibt",
+    "welche", "welcher", "welches", "wann", "warum", "wieso", "wofuer", "ueber",
+    "etwas", "dazu", "beim", "nach", "mehr", "schon", "noch", "alles", "neue",
+    "neuen", "neuer", "letzte", "letzten", "letzter", "letztes",
+})
+
+_LATEST_TOPIC_SYNONYME: tuple[tuple[str, ...], ...] = (
+    ("nachtbuergermeister", "nachtkultur"),
+    ("beerdigung", "bestattung", "friedhof", "krematorium"),
+    ("bplan", "bebauungsplan"),
+    ("ehnernviertel", "ehnernstrasse"),
+    ("gutschein", "wertgutschein", "bezahlkarte"),
+    ("kita", "kindertagesstaette", "kindertagesbetreuung"),
+)
+
+
+def latest_topic_context(
+    ctx: list[dict],
+    question: str,
+    expanded: str = "",
+) -> tuple[list[dict], dict | None]:
+    """Chronologische Ordnung für Themenfragen mit „zuletzt“ — aber NUR über
+    thematisch wirklich passende Treffer.
+
+    Ohne diesen Schutz zog ``sorted(ctx, key=session_date, reverse=True)``
+    schwache, themenfremde Nachzügler aus der jüngsten Ratssitzung (z. B.
+    Gremienbesetzung vom 02.11.2026) auf Platz 0 vor echte, etwas ältere
+    Themenbeschlüsse (z. B. „Projekt Nachtkultur“ vom 29.09.2025).
+    """
+    if not ctx:
+        return [], None
+
+    # Themen-Stichwörter aus Frage, Expansion und Synonymgruppen sammeln.
+    from council import decision_search as _ds
+
+    raw_tokens = re.findall(r"[A-Za-zÄÖÜäöüß]{4,}", f"{question or ''} {expanded or ''}")
+    stems: set[str] = set()
+    syn_groups = tuple(getattr(_ds, "SYNONYM_GROUPS", ())) + _LATEST_TOPIC_SYNONYME
+    for tok in raw_tokens:
+        f = _falte(tok)
+        if len(f) < 4 or f in _LATEST_TOPIC_STOP:
+            continue
+        stems.add(f)
+        if len(f) >= 6:
+            stems.add(_wortstamm_kurz(f))
+        for grp in syn_groups:
+            fg = tuple(_falte(g) for g in grp)
+            if any(f == g or (len(g) >= 5 and (f in g or g in f)) for g in fg):
+                for g in fg:
+                    if len(g) >= 4:
+                        stems.add(g)
+                        if len(g) >= 6:
+                            stems.add(_wortstamm_kurz(g))
+
+    def _hat_themenbezug(c: dict) -> bool:
+        if not stems:
+            return False
+        text = _falte(f"{c.get('title') or ''} {(c.get('summary') or '')[:400]}")
+        return any(s in text for s in stems)
+
+    scores = [float(c["score"]) for c in ctx if c.get("score") is not None]
+    if scores:
+        top_score = max(scores)
+        min_score = max(0.45, round(top_score * 0.55, 3))
+        stark: list[dict] = []
+        for c in ctx:
+            sc = float(c.get("score") or 0.0)
+            if top_score >= 0.45:
+                if sc >= min_score or (sc >= 0.35 and _hat_themenbezug(c)):
+                    stark.append(c)
+            else:
+                if sc >= 0.25 and _hat_themenbezug(c):
+                    stark.append(c)
+    else:
+        stark = [c for c in ctx if _hat_themenbezug(c)]
+
+    if not stark:
+        # Kein einziger Treffer trägt den Themenbezug verlässlich — dann darf
+        # auch KEIN themenfremder neuer Beschluss als „zuletzt beschlossen“
+        # nach vorn rücken.
+        return list(ctx), None
+
+    stark_ids = {c["id"] for c in stark}
+    rest = [c for c in ctx if c["id"] not in stark_ids]
+    stark_sorted = sorted(stark, key=lambda c: str(c.get("session_date") or ""), reverse=True)
+    latest_real = latest_real_decision(stark_sorted)
+    if latest_real:
+        stark_sorted = [latest_real] + [c for c in stark_sorted if c["id"] != latest_real["id"]]
+    return stark_sorted + rest, latest_real
+
+
 def latest_place_answer(candidates: list[dict], ort_name: str | None = None) -> str:
     """Kurze, deterministische Antwort auf „zuletzt beschlossen“.
 
@@ -2080,17 +2178,19 @@ def anker_ids_fuer(store, question: str, texte: list[str] | None = None) -> list
     die passendsten Beschlüsse eines in der Frage genannten Zeitraums
     (:func:`zeit_anker_ids`, ``texte`` = Expansion und Varianten der Analyse),
     die Beschlüsse mit einem seltenen Fragewort im Titel
-    (:func:`titel_anker_ids`), dann die erkannten Entitäten → deren
+    (:func:`titel_anker_ids`), seltene Eigennamen aus Vorlagen-Volltexten
+    (:func:`vorlagen_anker_ids`), dann die erkannten Entitäten → deren
     Beschluss-ids, neueste zuerst. Leer bei Fehlern — der Anker ist Zusatz,
     nie Blocker."""
     zeit = zeit_anker_ids(store, question, texte)
     titel = titel_anker_ids(store, question)
+    vorlagen = vorlagen_anker_ids(store, question)
     try:
         ent = finde_entitaeten(store, question)
         ids = store.decision_ids_for_entities([e["id"] for e in ent]) if ent else []
     except Exception:  # noqa: BLE001
         ids = []
-    return list(dict.fromkeys([*zeit, *titel, *ids]))
+    return list(dict.fromkeys([*zeit, *titel, *vorlagen, *ids]))
 
 
 # Alte Reden dämpfen (12/2026, Tims Entscheidung 05.12.). Die meisten Fragen
@@ -2176,6 +2276,85 @@ def titel_anker_ids(store, question: str) -> list[int]:
         out: list[int] = []
         for w in rare:
             out += store.decision_ids_mit_titelwort(w, limit=TITEL_ANKER_MAX)
+        return list(dict.fromkeys(out))[:TITEL_ANKER_MAX]
+    except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
+        return []
+
+
+#: Generische Rats- und Fragewörter, die groß geschrieben vorkommen, aber nie
+#: als seltener Eigenname in Vorlagen-Volltexten nachgeschlagen werden sollen.
+_EIGENNAME_STOPP = frozenset({
+    "oldenburg", "stadt", "stadtrat", "ratssitzung", "sitzung", "sitzungen",
+    "ausschuss", "ausschuesse", "gremium", "gremien", "beschluss", "beschluesse",
+    "vorlage", "vorlagen", "antrag", "antraege", "anfrage", "anfragen",
+    "bericht", "berichte", "protokoll", "protokolle", "tagesordnung",
+    "tagesordnungen", "verwaltung", "fraktion", "fraktionen", "gruppe", "gruppen",
+    "haushalt", "haushaltsplan", "ergebnis", "ergebnisse", "entscheidung",
+    "entscheidungen", "ratslotse", "niedersachsen", "deutschland", "gemeinde",
+    "thema", "themen", "frage", "fragen", "welche", "welcher", "welches",
+    "warum", "wieso", "wofuer", "gibt", "wurde", "wurden", "haben", "kann",
+    "koennen", "soll", "sollen", "muss", "muessen", "heute", "morgen", "gestern",
+    "januar", "februar", "maerz", "april", "august", "september", "oktober",
+    "november", "dezember", "montag", "dienstag", "mittwoch", "donnerstag",
+    "freitag", "samstag", "sonntag", "buergerbuero", "buergeramt", "personalausweis",
+    "reisepass", "fuehrerschein",
+})
+_EIGENNAME_RE = re.compile(r"\b[A-ZÄÖÜ][a-zäöüß]{5,}\b")
+
+
+def _seltene_eigennamen(question: str) -> list[str]:
+    """Kandidaten für seltene Eigennamen (Firmen-, Büro-, Personennamen) in
+    einer Frage — z. B. ``Schwerdhelm`` in ``Schütter, Schwerdhelm & Wolters``.
+    Wörter mitten im Satz zuerst, weil sie im Deutschen ein starkes Signal sind."""
+    text = question or ""
+    mitte: list[str] = []
+    anfang: list[str] = []
+    gesehen: set[str] = set()
+    for m in _EIGENNAME_RE.finditer(text):
+        wort = m.group(0)
+        f = _falte(wort)
+        if f in _EIGENNAME_STOPP or f in _STOP or f in gesehen:
+            continue
+        gesehen.add(f)
+        davor = text[:m.start()].rstrip()
+        if davor and davor[-1] not in ".?!:\n":
+            mitte.append(wort)
+        else:
+            anfang.append(wort)
+    return (mitte + anfang)[:6]
+
+
+def vorlagen_anker_ids(store, question: str) -> list[int]:
+    """Beschlüsse, deren Vorlagen-Volltext einen SELTENEN Eigennamen der Frage
+    trägt, der in KEINEM Beschlusstitel vorkommt (z. B. ein Gutachterbüro wie
+    ``Schwerdhelm``). Läuft über FTS5 in ~2 ms und akzeptiert nur wirklich
+    seltene Treffer (≤ 15 Beschlüsse)."""
+    namen = _seltene_eigennamen(question)
+    if not namen:
+        return []
+    try:
+        lower = [n.lower() for n in namen]
+        freq = store.title_frequencies(lower)
+        absent = [n for n in namen if freq.get(n.lower(), 0) == 0]
+        if not absent:
+            return []
+        out: list[int] = []
+        for wort in absent[:4]:
+            term = re.sub(r"[^A-Za-zÄÖÜäöüß]", "", wort).lower()
+            if len(term) < 6:
+                continue
+            try:
+                rows = store._conn.execute(  # noqa: SLF001
+                    "SELECT rowid FROM council_decisions_fts "
+                    "WHERE council_decisions_fts MATCH ? ORDER BY rank LIMIT 16",
+                    (f'"{term}"',),
+                ).fetchall()
+            except sqlite3.OperationalError as fehler:
+                if not tabelle_fehlt(fehler) and "fts5" not in str(fehler).lower():
+                    raise
+                continue
+            if 0 < len(rows) <= 15:
+                out.extend(int(r[0]) for r in rows[:TITEL_ANKER_MAX])
         return list(dict.fromkeys(out))[:TITEL_ANKER_MAX]
     except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
         return []
@@ -2826,6 +3005,35 @@ def _finde_sitzungen(store, question: str) -> list[dict]:
                             "title": a.get("title"),
                             "summary": a.get("social_text") or a.get("summary")}
                            for a in agenda]
+            # Vorläufige Ergebnisse aus der Ratsübertragung (`council_video_results`):
+            # liegen oft schon Stunden nach einer Ratssitzung vor, Wochen vor
+            # dem offiziellen Protokoll.
+            if s["ksinr"] and not s["kuenftig"]:
+                try:
+                    vids = store.get_video_results(s["ksinr"])
+                except sqlite3.OperationalError as fehler:
+                    if not tabelle_fehlt(fehler):
+                        raise
+                    vids = []
+                except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
+                    vids = []
+                if vids:
+                    def _norm_nr(raw: str | None) -> str:
+                        return re.sub(r"^[ÖNöna-zA-Z]+\s*", "", (raw or "").strip()).rstrip(".")
+                    ag_titel = {_norm_nr(a.get("item_number")): (a.get("title") or "").strip()
+                                for a in agenda if a.get("item_number")}
+                    s["video_results"] = [
+                        {
+                            "item_number": v.get("item_number"),
+                            "title": ag_titel.get(_norm_nr(v.get("item_number")), ""),
+                            "outcome": v.get("outcome"),
+                            "vote": v.get("vote"),
+                            "no_votes": v.get("no_votes"),
+                            "abstentions": v.get("abstentions"),
+                            "quote": (v.get("quote") or "").strip()[:180],
+                        }
+                        for v in vids
+                    ]
         out.append(s)
     return out
 
@@ -2833,15 +3041,37 @@ def _finde_sitzungen(store, question: str) -> list[dict]:
 #: Tagesordnungen großer Rats-Sitzungen haben >40 TOPs — mehr Zeilen braucht
 #: der Block nicht, um die Frage nach dem Anstehenden zu beantworten.
 _SITZUNG_AGENDA_MAX = 40
+_VIDEO_OUTCOME_DE = {
+    "accepted": "angenommen", "rejected": "abgelehnt", "postponed": "vertagt",
+    "noted": "zur Kenntnis genommen", "removed": "abgesetzt", "withdrawn": "zurückgezogen",
+}
+_VIDEO_VOTE_DE = {"unanimous": "einstimmig", "majority": "mehrheitlich"}
+
+
+def _video_ergebnis_zeile(v: dict) -> str:
+    nr = v.get("item_number") or "?"
+    titel = " ".join((v.get("title") or "").split())[:140]
+    erg = _VIDEO_OUTCOME_DE.get(v.get("outcome") or "", v.get("outcome") or "offen")
+    details = [erg]
+    if v.get("vote"):
+        details.append(_VIDEO_VOTE_DE.get(v["vote"], str(v["vote"])))
+    if v.get("no_votes") is not None:
+        details.append(f"{v['no_votes']} Gegenstimmen")
+    if v.get("abstentions") is not None:
+        details.append(f"{v['abstentions']} Enthaltungen")
+    kopf = f"  · TOP {nr}: {titel}" if titel else f"  · TOP {nr}"
+    return f"{kopf} — vorläufig: {', '.join(details)}"
 
 
 def _sitzungen_block(sitzungen: list[dict] | None) -> str:
     """Kontext-Absatz zur aufgelösten Sitzung (Sitzungs-Fragetyp): Termin, Ort
-    und — solange kein Protokoll ausgewertet ist — die Tagesordnung. KEINE
-    Beschlüsse: nie mit [id] zitieren, sondern „Laut Sitzungskalender …"."""
+    und — solange kein Protokoll ausgewertet ist — Tagesordnung und ggf.
+    vorläufige Ergebnisse aus der Ratsübertragung. KEINE Protokoll-Beschlüsse:
+    nie mit [id] zitieren."""
     if not sitzungen:
         return ""
     zeilen = []
+    hat_video = False
     for s in sitzungen:
         kopf = (f"- {s.get('committee') or 'Sitzung'} am "
                 f"{_datum_de(s['session_date']) if s.get('session_date') else '?'}")
@@ -2850,11 +3080,19 @@ def _sitzungen_block(sitzungen: list[dict] | None) -> str:
         if s.get("location"):
             kopf += f" ({s['location']})"
         n = len(s.get("decision_ids") or [])
+        vids = s.get("video_results") or []
         if n:
             kopf += (f": Alle {n} Tagesordnungspunkte samt Ergebnis stehen oben "
                      "im Kontext, in der Reihenfolge der Sitzung.")
         elif s.get("kuenftig"):
             kopf += ": Diese Sitzung steht noch BEVOR — Beschlüsse gibt es noch nicht."
+        elif vids:
+            hat_video = True
+            kopf += (f": Das offizielle Protokoll liegt noch nicht vor (die Stadt "
+                     f"veröffentlicht Niederschriften meist einige Wochen nach der Sitzung), "
+                     f"aber aus der Video-Übertragung der Sitzung liegen bereits "
+                     f"{len(vids)} VORLÄUFIGE Abstimmungsergebnisse vor. Kennzeichne sie "
+                     f"ausdrücklich als vorläufig aus der Ratsübertragung (ohne [id]).")
         else:
             # Der Verzug ist der NORMALFALL, kein Datenloch: Die Stadt
             # veröffentlicht Protokolle erst Wochen nach dem Termin (gemessen
@@ -2867,17 +3105,27 @@ def _sitzungen_block(sitzungen: list[dict] | None) -> str:
                      "dem Termin. Erkläre in der Antwort ausdrücklich, dass "
                      "das der normale Ablauf und kein Fehler ist.")
         zeilen.append(kopf)
+        if vids:
+            zeilen.append("  Vorläufige Ergebnisse aus der Ratsübertragung (noch kein Protokoll):")
+            for v in vids[:_SITZUNG_AGENDA_MAX]:
+                zeilen.append(_video_ergebnis_zeile(v))
         for a in (s.get("agenda") or [])[:_SITZUNG_AGENDA_MAX]:
             row = f"  · TOP {a.get('item_number') or '?'}: {(a.get('title') or '')[:160]}"
             if a.get("summary"):
                 row += f" — {' '.join(a['summary'].split())[:200]}"
             zeilen.append(row)
+    hinweis = (
+        "Nenne die vorläufigen Video-Ergebnisse ausdrücklich als vorläufig laut "
+        "Ratsübertragung (offizielles Protokoll steht noch aus) und erfinde NIE "
+        "eine [id]. Beschlüsse ANDERER Sitzungen aus dem Kontext sind nicht die Antwort.\n"
+        if hat_video else
+        "Liegen zur gefragten Sitzung noch keine Beschlüsse vor, sage das "
+        "ehrlich als Erstes — Beschlüsse ANDERER Sitzungen aus dem Kontext "
+        "sind dann NICHT die Antwort.\n"
+    )
     return ("\nZUR GEFRAGTEN SITZUNG (aus dem Sitzungskalender — Termin und "
             "Tagesordnung als „Laut Sitzungskalender …“ nennen, NIE mit [id]):\n"
-            + "\n".join(zeilen) + "\n"
-            "Liegen zur gefragten Sitzung noch keine Beschlüsse vor, sage das "
-            "ehrlich als Erstes — Beschlüsse ANDERER Sitzungen aus dem Kontext "
-            "sind dann NICHT die Antwort.\n")
+            + "\n".join(zeilen) + "\n" + hinweis)
 
 
 def seither_block(stationen: list[dict] | None) -> str:
@@ -2989,6 +3237,63 @@ def direkte_vorlagen(store, *fragen: str) -> list[dict]:
             "decision_ids": dids,
         })
     return out
+
+
+def seltene_vorlagen_fuer(store, question: str, *, limit: int = 4) -> list[dict]:
+    """Sucht Vorlagen-Volltexte nach seltenen Eigennamen, die in KEINEM
+    Beschlusstitel vorkommen (z. B. Gutachterbüro „Schwerdhelm“ in 09/0127,
+    09/0203, 09/0507). So finden sowohl verknüpfte Beschlüsse als auch
+    unbeschlossene historische Vorlagen ihren Weg in die Antwort."""
+    namen = _seltene_eigennamen(question)
+    if not namen:
+        return []
+    try:
+        freq = store.title_frequencies([n.lower() for n in namen])
+    except Exception:  # noqa: BLE001
+        return []
+    absent = [n for n in namen if freq.get(n.lower(), 0) == 0]
+    if not absent:
+        return []
+    gesehen: set[str] = set()
+    hits: list[dict] = []
+    for wort in absent[:3]:
+        like = f"%{wort}%"
+        try:
+            rows = store._conn.execute(  # noqa: SLF001
+                """SELECT kvonr, template_number, title, kind, raw_text, status
+                   FROM council_templates
+                   WHERE status = 'ok' AND raw_text LIKE ?
+                   ORDER BY kvonr DESC
+                   LIMIT ?""",
+                (like, limit + 1),
+            ).fetchall()
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
+            return []
+        if not rows or len(rows) > 12:
+            continue
+        nrs = [r["template_number"] for r in rows if r["template_number"]]
+        try:
+            by_nr = store.decision_ids_for_vorlagen(nrs) if nrs else {}
+        except Exception:  # noqa: BLE001
+            by_nr = {}
+        for r in rows:
+            nr = (r["template_number"] or "").strip()
+            if not nr or nr in gesehen:
+                continue
+            gesehen.add(nr)
+            hits.append({
+                "template_number": nr,
+                "kvonr": r["kvonr"],
+                "title": r["title"] or "",
+                "kind": r["kind"] or "",
+                "raw_text": r["raw_text"] or "",
+                "decision_ids": list(by_nr.get(nr) or []),
+            })
+            if len(hits) >= limit:
+                return hits
+    return hits
 
 
 def _wortstamm_kurz(wort: str) -> str:
@@ -3249,6 +3554,70 @@ FUNDORT_BLOCK = (
     "Niederschriften in der Regel einige Wochen bis ein, zwei Monate nach der Sitzung; bis "
     "dahin gibt es nur die Tagesordnung. Nenne das, und keine Beschlüsse als „Fundort“.\n")
 
+#: Reine Bürgerservice-Fragen (Personalausweis beantragen, Wohnsitz ummelden …)
+#: zielen auf das Bürgerbüro / Dienstleistungsportal der Stadt, nicht auf
+#: politische Ratsbeschlüsse. Fragt jemand ausdrücklich nach einem Beschluss
+#: oder dem Rat („Was wurde im Rat zum Bürgerbüro beschlossen?“), greift der
+#: Hinweis bewusst NICHT.
+_BUERGERSERVICE_RE = re.compile(
+    r"\b(?:"
+    r"(?:personalausweis|reisepass|kinderreisepass|fuehrungszeugnis|meldebescheinigung|"
+    r"fuehrerschein|elterngeld|wohngeld)\b[^.?!]{0,40}\b(?:beantrag|verlaenger|abhol|umschreib|bekomm|brauch|termin|wo |wie )|"
+    r"(?:beantrag|verlaenger|umschreib)\w*[^.?!]{0,40}\b(?:personalausweis|reisepass|kinderreisepass|"
+    r"fuehrungszeugnis|meldebescheinigung|fuehrerschein|elterngeld|wohngeld)|"
+    r"(?:wohnsitz|wohnung|adresse|mich|auto|kfz|hund)\b[^.?!]{0,30}\b(?:ummeld|anmeld|abmeld)|"
+    r"\bummelden\b|\bkfz-?zulassung\b|"
+    r"termin\b[^.?!]{0,30}\b(?:buergerbuero|buergeramt|zulassungsstelle|standesamt)"
+    r")",
+    re.I,
+)
+_BUERGERSERVICE_RAT_RE = re.compile(
+    r"\b(?:beschluss|beschluesse|beschlossen|stadtrat|im rat|antrag|fraktion|ausschuss|"
+    r"sitzung|vorlage|haushalt|debatte|abstimmung)\b",
+    re.I,
+)
+_RATSLOTSE_META_RE = re.compile(
+    r"\bratslots\w*\b[^.?!]{0,60}\b(?:kost|teuer|finanz|bezahl|geld|euro|betreib|betreiber|"
+    r"entwickel|steckt dahinter|macht|offiziell|stadt oldenburg|woher|daten|funktioniert|"
+    r"kostenlos|gratis|wer )\b|"
+    r"\b(?:wie viel kostet|was kostet|wer betreibt|wer macht|wer steckt hinter|woher kommen die daten)\b"
+    r"[^.?!]{0,40}\bratslots\w*\b",
+    re.I,
+)
+
+BUERGERSERVICE_BLOCK = (
+    "\nAUSSERHALB DES RATSARCHIVS (Bürgerservice-Anliegen): Diese Frage betrifft eine persönliche "
+    "Behördenleistung (z. B. Personalausweis, Ummeldung, Termin im Bürgerbüro), keinen "
+    "Stadtratsbeschluss. Ratslotse wertet öffentliche Ratsunterlagen aus und ersetzt nicht "
+    "das Serviceportal der Stadt. Verweise die Person direkt und freundlich an das Bürgerbüro "
+    "bzw. das Dienstleistungsportal der Stadt Oldenburg (https://www.oldenburg.de bzw. "
+    "https://serviceportal.oldenburg.de) für aktuelle Voraussetzungen, Unterlagen und "
+    "Terminbuchung. Zitiere KEINE themenfremden Ratsbeschlüsse als Anleitung.\n"
+)
+
+RATSLOTSE_META_BLOCK = (
+    "\nZU RATSLOTSE SELBST (Meta-Frage, kein Ratsbeschluss): Ratslotse ist ein unabhängiges, "
+    "privates Informationsprojekt für Oldenburg — kein offizielles Angebot der Stadt Oldenburg "
+    "und kein städtischer Haushaltsposten. Die Nutzung von Ratslotse ist kostenlos; die Daten "
+    "stammen aus den öffentlichen Quellen der Stadt (insbesondere dem Ratsinformationssystem "
+    "ratsinfo.oldenburg.de). Erkläre das klar und direkt, und verwechsle Ratslotse NICHT mit "
+    "städtischen IT- oder E-Government-Beschlüssen aus dem Archiv.\n"
+)
+
+
+def ausserhalb_block(*fragen: str) -> str:
+    """Ehrlicher Einordnungs-Block für Fragen außerhalb des Ratsarchivs
+    (persönlicher Bürgerservice oder Meta-Fragen zu Ratslotse selbst)."""
+    for f in fragen:
+        gefaltet = _falte(f or "")
+        if not gefaltet:
+            continue
+        if _RATSLOTSE_META_RE.search(gefaltet):
+            return RATSLOTSE_META_BLOCK
+        if _BUERGERSERVICE_RE.search(gefaltet) and not _BUERGERSERVICE_RAT_RE.search(gefaltet):
+            return BUERGERSERVICE_BLOCK
+    return ""
+
 
 def sitzungs_leer_text(sitzungen: list[dict]) -> str:
     """Ehrliche Antwort ohne LLM, wenn die gefragte Sitzung aufgelöst ist, aber
@@ -3257,6 +3626,18 @@ def sitzungs_leer_text(sitzungen: list[dict]) -> str:
     s = sitzungen[0]
     name = s.get("committee") or "Das Gremium"
     date = _datum_de(s["session_date"]) if s.get("session_date") else "unbekanntem Datum"
+    vids = s.get("video_results") or []
+    if vids:
+        beispiele = [
+            f"TOP {v.get('item_number')}: „{(v.get('title') or '').strip()}“ "
+            f"({_VIDEO_OUTCOME_DE.get(v.get('outcome') or '', v.get('outcome') or 'offen')})"
+            if (v.get("title") or "").strip()
+            else f"TOP {v.get('item_number')} ({_VIDEO_OUTCOME_DE.get(v.get('outcome') or '', v.get('outcome') or 'offen')})"
+            for v in vids[:3]
+        ]
+        return (f"{name} hat am {date} getagt. Das offizielle Protokoll liegt noch nicht vor, "
+                f"aber aus der Ratsübertragung gibt es bereits {len(vids)} vorläufige "
+                f"Abstimmungsergebnisse (u. a. {'; '.join(beispiele)}).")
     roh = [a for a in (s.get("agenda") or []) if (a.get("title") or "").strip()]
     try:
         # Der Anriss nennt INHALTE, keine Formalien (Beschlussfähigkeit,
@@ -6495,6 +6876,9 @@ def mit_gegenstand_zuerst(candidates: list[dict], gegenstand: dict | None) -> li
     return [gegenstand] + [c for c in candidates if c.get("id") != gegenstand["id"]]
 
 
+_LATEST_AUTO: Any = object()
+
+
 def _answer_messages(question: str, candidates: list[dict], typ: str = "topic",
                      model: str = MODEL, presse: list[dict] | None = None,
                      verlauf: list[dict] | None = None,
@@ -6534,7 +6918,11 @@ def _answer_messages(question: str, candidates: list[dict], typ: str = "topic",
                      # Ortsüberblick (s. ``place_overview_question``) — per NAME.
                      overview: bool = False,
                      # Fertige Regel aus ``archive_rule`` — per NAME, ANS ENDE.
-                     archive: str = "") -> tuple[list[dict], dict]:
+                     archive: str = "",
+                     # Deterministisch geprüfter jüngster Themenbeschluss — per
+                     # NAME, ANS ENDE. ``None`` unterdrückt die Behauptung, wenn
+                     # kein thematisch passender Beschluss vorliegt.
+                     latest_override: Any = _LATEST_AUTO) -> tuple[list[dict], dict]:
     vtext = _verlauf_zeilen(verlauf_ohne_dieselbe_frage(verlauf, question))
     gespraech = (f"Dies ist eine Anschlussfrage in einem Gespräch. Bisher:\n{vtext}\n"
                  f"{ANSCHLUSS_REGEL}\n\n"
@@ -6563,23 +6951,35 @@ def _answer_messages(question: str, candidates: list[dict], typ: str = "topic",
         if overview:
             ortsregel += PLACE_OVERVIEW_RULE
     if latest_intent(question):
-        latest = latest_real_decision(candidates)
-        anker = ""
-        if latest:
-            anker = (
-                f" Der ERSTE Kontext-Eintrag [{latest['id']}] vom "
-                f"{latest.get('session_date') or 'unbekannten Datum'} ist die "
-                f"deterministisch ermittelte neueste echte Entscheidung "
-                f"(Ergebnis: {latest.get('outcome') or 'unbekannt'})."
+        if latest_override is _LATEST_AUTO:
+            latest = latest_real_decision(candidates)
+        else:
+            latest = latest_override
+        if latest_override is None:
+            ortsregel += (
+                "\nCHRONOLOGIE: Die Frage verlangt ausdrücklich das Neueste zum Thema. "
+                "Unter den thematisch passenden Einträgen liegt kein angenommener oder "
+                "abgelehnter Beschluss vor (höchstens Berichte/Kenntnisnahmen). Nenne "
+                "den jüngsten thematisch passenden Vorgang ehrlich und stelle KEINEN "
+                "themenfremden neueren Beschluss als Antwort dar."
             )
-        ortsregel += (
-            "\nCHRONOLOGIE: Die Frage verlangt ausdrücklich das Neueste. Die "
-            "neueste echte Entscheidung steht im Kontext absichtlich an erster "
-            "Stelle; die übrigen Vorgänge folgen neueste zuerst. Beginne den ERSTEN "
-            "Satz zwingend mit dieser Entscheidung und ihrem Datum. Unterscheide "
-            "angenommene/abgelehnte Beschlüsse klar von bloßen Berichten oder "
-            f"Kenntnisnahmen.{anker}"
-        )
+        else:
+            anker = ""
+            if latest:
+                anker = (
+                    f" Der ERSTE Kontext-Eintrag [{latest['id']}] vom "
+                    f"{latest.get('session_date') or 'unbekannten Datum'} ist die "
+                    f"deterministisch ermittelte neueste echte Entscheidung "
+                    f"(Ergebnis: {latest.get('outcome') or 'unbekannt'})."
+                )
+            ortsregel += (
+                "\nCHRONOLOGIE: Die Frage verlangt ausdrücklich das Neueste. Die "
+                "neueste echte Entscheidung steht im Kontext absichtlich an erster "
+                "Stelle; die übrigen Vorgänge folgen neueste zuerst. Beginne den ERSTEN "
+                "Satz zwingend mit dieser Entscheidung und ihrem Datum. Unterscheide "
+                "angenommene/abgelehnte Beschlüsse klar von bloßen Berichten oder "
+                f"Kenntnisnahmen.{anker}"
+            )
     # Plan „Akte“, Phase 4 (Schalter `akten-zeitleiste`): Was zum Vorgang
     # gehört, steht EINMAL — als Zeitleiste im Block „AKTE“, nicht zusätzlich in
     # den Blöcken für Beschlüsse, Debatten und Presse.
@@ -6796,7 +7196,8 @@ def answer_question(question: str, candidates: list[dict], model: str = MODEL, t
                     zukunft_leer: bool = False, stand: dict | None = None,
                   screen: dict | None = None, akte: dict | None = None,
                   rules_block: str = "", election_block: str = "",
-                  extra_block: str = "", overview: bool = False, archive: str = ""):
+                  extra_block: str = "", overview: bool = False, archive: str = "",
+                  latest_override: Any = _LATEST_AUTO):
     """Synthesise an answer from retrieved candidates. Returns ``(answer, cited_ids)``."""
     messages, extra = _answer_messages(question, candidates, typ, model, presse, verlauf,
                                        haushalt, debatten, anlagen, gross, steckbriefe, duenn, eng,
@@ -6811,7 +7212,7 @@ def answer_question(question: str, candidates: list[dict], model: str = MODEL, t
                                        rules_block=rules_block,
                                        election_block=election_block,
                                        extra_block=extra_block, overview=overview,
-                                       archive=archive)
+                                       archive=archive, latest_override=latest_override)
     resp = llm.chat_complete(model=model, _feature="qa_answer", temperature=0.2,
                              max_tokens=_answer_tokens(typ, gross, eng), timeout=ANTWORT_FRIST_S,
                              messages=messages, **extra)
@@ -6831,7 +7232,8 @@ def answer_stream(question: str, candidates: list[dict], model: str = MODEL, typ
                   zukunft_leer: bool = False, stand: dict | None = None,
                   screen: dict | None = None, akte: dict | None = None,
                   rules_block: str = "", election_block: str = "",
-                  extra_block: str = "", overview: bool = False, archive: str = ""):
+                  extra_block: str = "", overview: bool = False, archive: str = "",
+                  latest_override: Any = _LATEST_AUTO):
     """Stream the answer text deltas (same prompt/context as answer_question) so the
     UI can render the answer as it is written. Citation resolution is the caller's
     job once the full text is assembled (see resolve_citations)."""
@@ -6848,7 +7250,7 @@ def answer_stream(question: str, candidates: list[dict], model: str = MODEL, typ
                                        rules_block=rules_block,
                                        election_block=election_block,
                                        extra_block=extra_block, overview=overview,
-                                       archive=archive)
+                                       archive=archive, latest_override=latest_override)
     yield from llm.chat_stream(model=model, _feature="qa_answer", temperature=0.2,
                                max_tokens=_answer_tokens(typ, gross, eng), timeout=ANTWORT_FRIST_S,
                                messages=messages, **extra)

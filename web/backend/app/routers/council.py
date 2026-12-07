@@ -6486,6 +6486,27 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 vorn_set = {c["id"] for c in vorn}
                 candidates = vorn + [c for c in candidates if c["id"] not in vorn_set]
             direkte_ohne_beschluss = [d for d in direkte if not d.get("decision_ids")]
+            # Seltene Eigennamen aus Vorlagen-Volltexten (z. B. Gutachterbüros
+            # wie „Schwerdhelm“, die in keinem Beschlusstitel vorkommen):
+            # verknüpfte Beschlüsse und unbeschlossene Vorlagen nachziehen.
+            if (not direkte and not einfach and typ != "session"
+                    and not latest_place and not overview and allowed_place_ids is None):
+                seltene_vorl = qa.seltene_vorlagen_fuer(store, q_suche)
+                if seltene_vorl:
+                    seltene_ids = [i for d in seltene_vorl for i in d.get("decision_ids") or []]
+                    if seltene_ids:
+                        have = {c["id"] for c in candidates}
+                        nachgeladen = store.get_decisions_by_ids(
+                            [i for i in dict.fromkeys(seltene_ids) if i not in have])
+                        for row in nachgeladen:
+                            row["score"] = max(float(row.get("score") or 0.0), 0.72)
+                        candidates = nachgeladen + candidates
+                    schon_nr = {d.get("template_number") for d in direkte_ohne_beschluss}
+                    direkte_ohne_beschluss += [
+                        d for d in seltene_vorl
+                        if not d.get("decision_ids") and d.get("template_number") not in schon_nr
+                    ]
+                    direkte = direkte + [d for d in seltene_vorl if d.get("decision_ids")]
             # Der Gegenstand der Seite reist mit — NACH dem Ortsfilter, denn er
             # ist kein nachgeladener Fund, sondern das, was die Person
             # nachweislich vor sich hat. Ihn hier zu streichen, hieße genau den
@@ -7061,10 +7082,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # hier „keine Beschlüsse gefunden“, obwohl der Kontext die Zahl hatte.
             hat_geld = bool(geld.get("facets")) and any(
                 v for k, v in geld.items() if k != "facets")
+            ausserhalb_hinweis = qa.ausserhalb_block(q, q_suche)
+            hat_video_ergebnisse = any(s.get("video_results") for s in sitzungen)
             if (not candidates and not anlagen_rows and not hat_geld and not rules_sel
                     and not election_block and not spiel_block
                     and not direkte_ohne_beschluss and not aktuelle_vorlagen
-                    and not qa.fundortfrage(q, q_suche)):
+                    and not hat_video_ergebnisse
+                    and not qa.fundortfrage(q, q_suche)
+                    and not ausserhalb_hinweis):
                 leer_text = "Dazu habe ich keine passenden Beschlüsse gefunden."
                 if sitzungen and ort:
                     leer_text = (f"In der gefragten Sitzung habe ich keine Beschlüsse mit "
@@ -7140,10 +7165,15 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # nachdem die Frage nicht mehr als Sitzungsfrage läuft).
             latest_topic = (typ in ("topic", "history") and not einfach
                             and (qa.latest_intent(q_suche) or qa.latest_intent(q)))
+            latest_topic_override: object = qa._LATEST_AUTO  # noqa: SLF001
             if latest_topic:
-                ctx = sorted(ctx, key=lambda c: str(c.get("session_date") or ""),
-                             reverse=True)
-            if latest_place or latest_topic:
+                # Nur thematisch wirklich tragende Treffer dürfen chronologisch
+                # nach vorn und als „neueste echte Entscheidung“ gesetzt werden
+                # (verhindert, dass ein themenfremder Beschluss aus der letzten
+                # Ratssitzung vor echte, ältere Themenbeschlüsse springt).
+                ctx, latest_real = qa.latest_topic_context(ctx, q_suche, expanded)
+                latest_topic_override = latest_real
+            elif latest_place:
                 # Das Quellenband bleibt streng chronologisch. Für das Modell
                 # steht die jüngste echte Entscheidung zusätzlich ganz vorn:
                 # Die bloße Prompt-Regel reichte in der Produktionsprobe nicht
@@ -7273,6 +7303,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Tagesordnung stand — und, bei der Frage nach dem Fundort, wo
             # Ergebnisse überhaupt stehen (Auswertung 11.10.2026).
             extra_block = qa.FUNDORT_BLOCK if qa.fundortfrage(q, q_suche) else ""
+            extra_block += ausserhalb_hinweis
             extra_block += spiel_block
             if direkte_ohne_beschluss:
                 extra_block += qa.aktuelle_vorlagen_block(direkte_ohne_beschluss, direkt=True)
@@ -7392,7 +7423,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           rules_block=rules_block,
                                           election_block=election_block,
                                           extra_block=extra_block,
-                                          overview=overview, archive=archive_prompt))
+                                          overview=overview, archive=archive_prompt,
+                                          latest_override=latest_topic_override))
             try:
                 for delta in strom:
                     if not buf and delta:
@@ -7434,7 +7466,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                                  rules_block=rules_block,
                                           election_block=election_block,
                                           extra_block=extra_block,
-                                          overview=overview, archive=archive_prompt))
+                                          overview=overview, archive=archive_prompt,
+                                          latest_override=latest_topic_override))
                     buf = ans
                     yield _sse({"type": "replace", "text": qa.split_followups(ans)[0]})
                     sent = len(ans)
@@ -7540,7 +7573,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             if not qa.antwort_belegt(
                     answer_text, cited, geld=geld,
                     weitere=bool(rules_sel or sitzungen or election_block
-                                 or direkte_ohne_beschluss or aktuelle_vorlagen)):
+                                 or direkte_ohne_beschluss or aktuelle_vorlagen
+                                 or spiel_block or ausserhalb_hinweis
+                                 or qa.fundortfrage(q, q_suche))):
                 ratslotse.record_activity(user["id"], "ai_answer_empty", client_kind(request))
             yield _sse({"type": "done", "cited": cited, "timings": zeiten,
                         # Korrigiert den Wert aus dem sources-Ereignis: dort

@@ -165,6 +165,7 @@ mit dem nächsten Batch erneut.
 
 | Werkzeug | Was es liefert |
 |---|---|
+| `whats_new` | Neuigkeiten seit einem Datum: Sitzungen (samt vorläufiger Video-Ergebnisse ohne Protokoll), neue öffentliche Vorlagen auf Tagesordnungen und ausgewertete Beschlüsse |
 | `search_decisions` | Volltextsuche (deutsch, BM25) über Beschlüsse, filterbar nach Gremium, Ergebnis, Themenfeld, Zeitraum; blättert mit `offset` |
 | `get_decision` | Ein Beschluss vollständig: Text, Abstimmung, Antragsteller, Kurzfassung, einfache Sprache, Änderungsanträge, Links |
 | `get_template` | Eine Vorlage mit Beschlussvorschlag, Finanz- und Klimaauswirkungen, Volltext in Stücken zu 12.000 Zeichen und der Liste ihrer Anlagen |
