@@ -564,7 +564,6 @@ def main() -> dict:
     # New and changed agendas go to the search engines (council/indexnow.py);
     # never raises, an outage there only shows in the metrics.
     gemeldet = indexnow.report(council_store)
-    council_store.close()
 
     # Der 7-Uhr-Lauf ist zugleich der Wecker der Warteschlange: Was über Nacht
     # anfiel (Nachtruhe 21–7), geht jetzt raus.
@@ -573,7 +572,9 @@ def main() -> dict:
     ratslotse_store.close()
 
     # Texte der Punkt-Anlagen nachladen und einordnen (Änderungsanträge hängen
-    # am Punkt, nicht an der Vorlage; council/punkt_texte.py).
+    # am Punkt, nicht an der Vorlage; council/punkt_texte.py). Läuft VOR dem
+    # Schließen von ``council_store`` — sonst scheiterten beide Aufrufe still
+    # mit „Cannot operate on a closed database“.
     try:
         from council import punkt_texte
         ptexte = punkt_texte.nachladen(council_store)
@@ -586,6 +587,8 @@ def main() -> dict:
     except Exception as exc:  # noqa: BLE001 — Zusatz, nie Blocker des Laufs
         ptexte = {"geladen": 0, "antraege": 0, "antraege_gelesen": 0}
         print(f"Punkt-Anlagen übersprungen: {exc!r}")
+    finally:
+        council_store.close()
     print(f"Done — {notifications_sent} Meldung(en) eingereiht, {zugestellt} zugestellt.")
     indicators = {
         "Gremien": len(committees),
