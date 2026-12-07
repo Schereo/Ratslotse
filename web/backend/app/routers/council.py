@@ -55,7 +55,7 @@ from kern.store import Store
 
 from .. import deepresearch, response_cache
 from ..config import get_settings
-from ..antworten import (INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
+from ..antworten import (ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
                          BudgetBalanceSheet, BudgetComparison, BudgetDataState, BudgetDebt, BudgetLiquidity, BudgetLoans,
                          BudgetDispute, BudgetDocuments, BudgetExecution, BudgetGrants, GrantRow, GrantTotal, BudgetGrantsReceived, BudgetFederalComparison, BudgetDebtComparison, CityDebt, CityDebtYear, FederalCity, FederalGroup, FederalIndicator, FederalStats, FederalYear, GrantReceivedList, GrantReceivedRow, GrantReceivedTotal, GrantTemplate, BudgetSourceStats, Provenance,
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
@@ -92,6 +92,7 @@ from .. import fehlersammler
 from ..deps import (get_cities_store, get_council_store, get_store,
                     optional_user, require_active)
 from ..ratelimit import (
+    public_search_limiter,
     page_image_limiter,
     assistant_event_limiter,
     cities_feedback_limiter,
@@ -4782,6 +4783,88 @@ def indexnow_key_file(file: str) -> Response:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Nicht gefunden.")
     return Response(content=key, media_type="text/plain; charset=utf-8",
                     headers={"Cache-Control": "public, max-age=3600"})
+
+
+# ---- The council archive and the public search (no account) ----
+# The ways INTO the public council pages: before 12/2026 a session page was
+# reachable only from a decision or the sitemap, and the search needed an
+# account. An agent asked "what did Oldenburg decide about X" had nothing to
+# fill in. Both stay deliberately plain — the search in the app with its
+# filters, topics and the AI question stays behind the sign-in.
+
+#: Results per page of the public search.
+PUBLIC_SEARCH_LIMIT = 20
+
+
+@router.get("/archive")
+def archive_index(store: CouncilStore = Depends(get_council_store)) -> ArchiveIndex:
+    """Every committee and every year with sessions — public."""
+    return cast(ArchiveIndex, response_cache.cached(
+        "council.archive", [store],
+        lambda: {"committees": store.archive_committees(), "years": store.archive_years()},
+        per_day=False))
+
+
+@router.get("/archive/sessions")
+def archive_sessions(
+    committee: str = Query("", max_length=200),
+    year: int | None = Query(None, ge=2000, le=2099),
+    store: CouncilStore = Depends(get_council_store),
+) -> ArchiveSessions:
+    """The sessions of one committee or one year — public. One of the two is
+    required: all 2,400 sessions at once are no page."""
+    name = committee.strip() or None
+    if name is None and year is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Gremium oder Jahr angeben.")
+
+    def build() -> dict:
+        rows = store.archive_sessions(committee=name, year=year)
+        if not rows:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Keine Sitzungen gefunden.")
+        return {"committee": name, "year": year, "sessions": rows}
+    return cast(ArchiveSessions, response_cache.cached(
+        "council.archive_sessions", [store], build, key=(name, year), maxsize=128, per_day=False))
+
+
+def _kurz(text: str | None, grenze: int = 300) -> str | None:
+    """A summary for a result line: whole sentences up to ``grenze``."""
+    text = " ".join((text or "").split())
+    if not text:
+        return None
+    if len(text) <= grenze:
+        return text
+    cut = text[:grenze]
+    end = cut.rfind(". ")
+    return cut[:end + 1] if end > grenze // 3 else _kuerzen(text, grenze)
+
+
+@router.get("/public-search")
+def public_search(
+    request: Request,
+    q: str = Query("", max_length=200),
+    offset: int = Query(0, ge=0, le=2000),
+    store: CouncilStore = Depends(get_council_store),
+) -> PublicSearch:
+    """Keyword search without an account — decisions (newest first) and topic
+    pages whose name matches. Public, rate-limited per address."""
+    q = " ".join(q.split())
+    if len(q) < 2:
+        return {"q": q, "total": 0, "offset": offset, "limit": PUBLIC_SEARCH_LIMIT,
+                "decisions": [], "topics": []}
+    public_search_limiter.check(request)
+    total = store.count_decisions(q, "", "", "", "", "", "", "")
+    rows = store.search_decisions(q, "", "", "", "", "", "", "", sort="date_desc",
+                                  limit=PUBLIC_SEARCH_LIMIT, offset=offset)
+    decisions: list[PublicSearchDecision] = [{
+        "id": r["id"], "title": r.get("title"), "committee": r.get("committee"),
+        "session_date": r.get("session_date"), "outcome": r.get("outcome"),
+        "item_number": r.get("item_number"), "template_number": r.get("template_number"),
+        "ksinr": r.get("ksinr"),
+        "summary": _kurz(r.get("simple_summary") or r.get("summary")),
+    } for r in rows]
+    topics = cast(list[PublicSearchTopic], store.topics_by_name(q)) if offset == 0 else []
+    return {"q": q, "total": total, "offset": offset, "limit": PUBLIC_SEARCH_LIMIT,
+            "decisions": decisions, "topics": topics}
 
 
 @router.get("/entity/{slug}")

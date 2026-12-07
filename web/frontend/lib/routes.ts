@@ -68,6 +68,21 @@ export const sitzungslisteHref = (ksinr: number) => `${sessionHref(ksinr)}&bleib
  *  Plan Sitzungsseite § 3.15): `top` im selben Format wie beim geteilten Punkt. */
 /** Mitlesen einer Sitzung (Schalter `mitlesen`). */
 export const mitlesenHref = (ksinr: number) => `/council/sitzung/mitlesen?ksinr=${ksinr}`;
+/** The council archive (page `/council/archiv`): without arguments the index of
+ *  all committees and years, otherwise the sessions of one committee or year. */
+export const archivHref = (opts: { gremium?: string | null; jahr?: number | null } = {}) => {
+  const q = new URLSearchParams();
+  if (opts.gremium) q.set("gremium", opts.gremium);
+  if (opts.jahr) q.set("jahr", String(opts.jahr));
+  const s = q.toString();
+  return s ? `/council/archiv?${s}` : "/council/archiv";
+};
+/** The search without an account (page `/suche`); `seite` counts from 1. */
+export const sucheHref = (q?: string | null, seite?: number) => {
+  const term = (q ?? "").trim();
+  if (!term) return "/suche";
+  return `/suche?q=${encodeURIComponent(term)}${seite && seite > 1 ? `&seite=${seite}` : ""}`;
+};
 export const punktHref = (ksinr: number, itemNumber: string) =>
   `/council/punkt?ksinr=${ksinr}&top=${encodeURIComponent(itemNumber.trim())}`;
 export const sitzungHref = (ksinr: number, tops?: string[]) => {

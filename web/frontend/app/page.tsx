@@ -16,6 +16,9 @@ import { WahlabendBanner, WahlenFussLink } from "@/components/wahlabend-hinweis"
 import { LottiThemeSwitch } from "@/components/theme-switch";
 import { Reveal } from "@/components/reveal";
 import { cn } from "@/lib/utils";
+import { JsonLd } from "@/components/server-page";
+import { archivHref, sucheHref } from "@/lib/routes";
+import { websiteJsonLd } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -203,6 +206,8 @@ export default function LandingPage() {
         </section>
       </main>
 
+      {/* Die Seite und ihre Suche als WebSite mit SearchAction (lib/structured-data.ts). */}
+      <JsonLd data={websiteJsonLd()} />
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-muted-foreground">
           <span className="max-w-md text-balance">
@@ -211,6 +216,10 @@ export default function LandingPage() {
           {/* Fußzeile ohne Vorladen: selten geklickt, und allein /changelog
               brachte beim Herunterscrollen 78 KB mit. */}
           <div className="flex flex-wrap gap-4">
+            {/* Ratsarchiv und Suche ohne Konto (12/2026): der Weg, auf dem
+                Suchmaschinen und Agenten von hier aus alle Ratsseiten finden. */}
+            <Link href={archivHref()} prefetch={false} className="hover:text-foreground">Ratsarchiv</Link>
+            <Link href={sucheHref()} prefetch={false} className="hover:text-foreground">Suche</Link>
             <WahlenFussLink className="hover:text-foreground" />
             <Link href="/hilfe" prefetch={false} className="hover:text-foreground">Hilfe &amp; Kontakt</Link>
             <a href="/docs" className="hover:text-foreground">Technik-Doku</a>

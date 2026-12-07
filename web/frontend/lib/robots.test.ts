@@ -42,6 +42,8 @@ describe("robots — search engines", () => {
     "/council/sitzung?ksinr=4481",
     punktHref(4481, "Ö 6"),
     "/council/thema?slug=fliegerhorst",
+    "/council/archiv", "/council/archiv?gremium=Verkehrsausschuss", "/council/archiv?jahr=2019",
+    "/suche", "/suche?q=Radweg",
   ])("reads %s", (url) => expect(allowed(r, url)).toBe(true));
 
   it.each([
