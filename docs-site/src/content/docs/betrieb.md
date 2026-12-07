@@ -723,16 +723,21 @@ spätere Öffnen `-wal`/`-shm` daneben liegen (am 23.11.2026 waren es 218).
   `council_pre_…` alphabetisch hinter `council_2026-…` steht, warfen zwei
   Handkopien vom August zwei Tagesstände hinaus (am 03.09.2026 lagen deshalb nur
   fünf Tagesstände von `council` vor, aber sieben von `nwz`).
-- **Off-Site-Mirror (optional):** Ist `BACKUP_RSYNC_TARGET` gesetzt, wird das
-  Backup-Verzeichnis anschließend per `rsync -az --fuzzy --delete-after`
-  gespiegelt; das Ziel ist damit ein exaktes Abbild der lokalen Rotation.
-  `--fuzzy` nimmt den Vortagesstand im Ziel als Vorlage für den
-  Delta-Abgleich — ohne ihn ging jeder neu benannte Stand ganz über die
-  Leitung, beim Städte-Speicher 2,4 GB je Nacht. Eine Kopie gegen
-  Serververlust, aber kein Archiv: Was lokal gelöscht wird, ist beim nächsten
-  Lauf auch dort weg. Der SSH-Port kommt aus
-  `BACKUP_RSYNC_SSH_PORT` (Default `22`), `BatchMode=yes` verhindert
-  Passwort-Prompts im Cron. Fehler werfen und landen damit im Alarmweg.
+- **Off-Site-Backup mit `restic` (clientseitig verschlüsselt):** Ist
+  `BACKUP_RESTIC_REPO` (z. B. `sftp:storagebox:restic`) samt
+  `BACKUP_RESTIC_PASSWORD_FILE` gesetzt, sichert `restic_sync()` den aktuellen
+  Bestand verschlüsselt ins Repository — einschließlich `env.backup` und
+  `crontab.backup`. Dafür verlinkt `_aktuelle_datenbanken_verlinken()` je aktive
+  Datenbank den jüngsten geprüften Stand nach `data/backups/aktuell/`, sodass
+  `restic` über stabile Pfade dedupliziert. Aufbewahrung im Repository: 7 Tage,
+  4 Wochen, 12 Monate (`forget --prune`), sonntags zusätzlich eine
+  Datenstichprobe (`restic check --read-data-subset=5%`). Zum Wiederherstellen
+  wird neben dem SSH-Zugang das Repository-Passwort aus 1Password benötigt.
+- **Off-Site-Mirror per `rsync` (optional, älterer Weg):** Ist
+  `BACKUP_RSYNC_TARGET` gesetzt, wird das Backup-Verzeichnis per
+  `rsync -az --fuzzy --delete-after` gespiegelt (`BACKUP_RSYNC_SSH_PORT`, Default
+  `22`). `BatchMode=yes` verhindert Passwort-Prompts im Cron. Fehler werfen und
+  landen damit im Alarmweg.
 - **Fehlt jede Datenbank**, wirft der Lauf bewusst eine Exception — ein
   stillschweigend leeres Backup gibt es nicht.
 
@@ -1069,8 +1074,12 @@ sind.
 
 | Variable | Wofür | Pflicht | Default |
 |---|---|---|---|
-| `BACKUP_RSYNC_TARGET` | Ziel des Off-Site-Mirrors; leer = kein Mirror | nein | leer |
-| `BACKUP_RSYNC_SSH_PORT` | SSH-Port des Backup-Ziels | nein | `22` |
+| `BACKUP_RESTIC_REPO` | Repository für das clientseitig verschlüsselte Off-Site-Backup (z. B. `sftp:storagebox:restic`); leer = aus | nein | leer |
+| `BACKUP_RESTIC_PASSWORD_FILE` | Pfad zur Passwortdatei (`0600`, z. B. `~/.config/ratslotse/restic-password`) | wenn `BACKUP_RESTIC_REPO` gesetzt | leer |
+| `BACKUP_RESTIC_HOST` | Hostname im `restic`-Snapshot | nein | System-Hostname |
+| `BACKUP_RESTIC_BIN` | Pfad zur `restic`-Binary, falls sie nicht im `PATH` oder unter `~/.local/bin/restic` liegt | nein | automatisch (`restic` / `~/.local/bin/restic`) |
+| `BACKUP_RSYNC_TARGET` | Älterer rsync-Off-Site-Mirror; leer = kein Mirror | nein | leer |
+| `BACKUP_RSYNC_SSH_PORT` | SSH-Port des rsync-Backup-Ziels | nein | `22` |
 | `BACKUP_ENV` | `0` nimmt die `.env` mit den Geheimnissen aus der Sicherung | nein | `1` |
 | `INDEXNOW_KEY` | Schlüssel für IndexNow (`council/indexnow.py`): 8–128 Zeichen aus Buchstaben, Ziffern und Bindestrich. Gesetzt melden `check_committees` und `check_protocols` geänderte Ratsseiten an die Suchmaschinen; nur auf Prod | nein | leer = aus |
 | `RATSLOTSE_WEGWERF_NACHZIEHEN` | `0` hält den Herzschlag davon ab, die Wegwerf-Liste wöchentlich nachzuziehen (Tests, Rechner ohne Netz) | nein | `1` |

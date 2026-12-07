@@ -121,8 +121,8 @@ jobs:
       # Migrationsgrenze. Hier läuft absichtlich der bisher installierte,
       # bereits geprüfte backup_db.py; der direkte main()-Aufruf umgeht nur den
       # job_runs-Nachtrag, der sonst selbst den Account-Store öffnen würde.
-      # BACKUP_ENV=0 kopiert keine Secrets, BACKUP_RSYNC_TARGET= hält den
-      # Release unabhängig vom Off-Site-Ziel.
+      # BACKUP_ENV=0 kopiert keine Secrets, BACKUP_RSYNC_TARGET= und
+      # BACKUP_RESTIC_REPO= halten den Release unabhängig vom Off-Site-Ziel.
       - name: Create and verify pre-transfer rollback baseline
         run: |
           ssh target '
@@ -131,7 +131,7 @@ jobs:
             mkdir -p data/backups
             marker=data/backups/.predeploy-start
             touch "$marker"
-            BACKUP_ENV=0 BACKUP_RSYNC_TARGET= \
+            BACKUP_ENV=0 BACKUP_RSYNC_TARGET= BACKUP_RESTIC_REPO= \
               .venv/bin/python -c "from scripts.backup_db import main; main()"
             .venv/bin/python - --root . --newer-than "$marker"
             rm -f "$marker"
