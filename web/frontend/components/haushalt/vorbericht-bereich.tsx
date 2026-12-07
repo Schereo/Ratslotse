@@ -49,7 +49,8 @@ function Wortlaut({ titel, a }: { titel: string; a: Abschnitt }) {
   );
 }
 
-export const notesUrl = (subBudget: number) => `/council/budget/notes?sub_budget=${subBudget}`;
+import { notesUrl } from "@/lib/haushalt-bereich-urls";
+export { notesUrl };
 
 export function VorberichtBereich({ subBudget }: { subBudget: number }) {
   const { data } = useFetch<Antwort>(notesUrl(subBudget), { shared: true });

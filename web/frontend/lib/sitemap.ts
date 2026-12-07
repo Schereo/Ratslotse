@@ -13,6 +13,8 @@
  * of council mandates (`/council/sitemap/people`).
  */
 import { archivHref, decisionHref, personHref, punktHref, sitzungHref, sucheHref, themaHref } from "./routes";
+import { bereichSeiten } from "./haushalt-bereich-urls";
+import { HAUSHALT_SEITEN } from "./haushalt-ssr";
 import type { ApiAntwort } from "./vertrag";
 
 export const SITE = "https://ratslotse.de";
@@ -61,7 +63,10 @@ export function sitemapIndexXml(entries: SitemapEntry[]): string {
 /** The fixed pages. The election comparison (`/kommunalwahl`) sits behind the
  *  environment gate — 404 on prod, so only listed in the dev build. */
 export function fixedPages(devBuild: boolean, themen: string[], listen: string[]): SitemapEntry[] {
-  const pages = ["/", sucheHref(), "/docs", "/hilfe", "/impressum", "/datenschutz"];
+  // The budget pages, and per area its own page instead of the bare
+  // /haushalt/bereich (which shows nearly nothing without `?name=`).
+  const haushalt = [...HAUSHALT_SEITEN.filter((p) => p !== "/haushalt/bereich"), ...bereichSeiten()];
+  const pages = ["/", sucheHref(), ...haushalt, "/docs", "/hilfe", "/impressum", "/datenschutz"];
   if (devBuild) {
     pages.push("/kommunalwahl", "/kommunalwahl/naehe", "/kommunalwahl/check", "/kommunalwahl/methodik",
       ...themen.map((t) => `/kommunalwahl/thema/${t}`), ...listen.map((l) => `/kommunalwahl/liste/${l}`));

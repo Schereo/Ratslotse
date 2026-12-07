@@ -20,9 +20,9 @@ export function WithAppConfig({ config, seed = [], children }: {
   seed?: [readonly unknown[], unknown][];
   children: React.ReactNode;
 }) {
-  if (!config) return <>{children}</>;
+  if (!config && !seed.length) return <>{children}</>;
   const client = new QueryClient();
-  client.setQueryData(APP_CONFIG_KEY, config);
+  if (config) client.setQueryData(APP_CONFIG_KEY, config);
   for (const [key, data] of seed) client.setQueryData(key, data);
   return <HydrationBoundary state={dehydrate(client)}>{children}</HydrationBoundary>;
 }

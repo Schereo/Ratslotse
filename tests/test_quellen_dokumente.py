@@ -184,7 +184,9 @@ def _erreichbare_chips(pfad: Path, gesehen: set[Path] | None = None) -> set[str]
 
 def _seiten_mit_quellen() -> list[tuple[str, list[str], set[str]]]:
     aus = []
-    for pfad in sorted(SEITEN.rglob("page.tsx")):
+    # Der Quelltext einer Haushaltsseite steht seit 12/2026 in `view.tsx`
+    # (`page.tsx` ist die Server-Hülle, components/haushalt/server-seite.tsx).
+    for pfad in sorted(SEITEN.rglob("view.tsx")):
         text = pfad.read_text(encoding="utf-8")
         treffer = _ANGEMELDET.search(text)
         if not treffer:
