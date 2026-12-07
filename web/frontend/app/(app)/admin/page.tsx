@@ -24,6 +24,7 @@ import { MailDashboard } from "@/components/admin/mail";
 import { AdminOverview } from "@/components/admin/overview";
 import { StatsTab, OperationsTab } from "@/components/admin/statistics";
 import { LottiTab } from "@/components/admin/lotti";
+import { WirkungTab } from "@/components/admin/wirkung";
 import { McpTab } from "@/components/admin/mcp";
 import { ViertelMeldungenTab } from "@/components/admin/viertel-meldungen";
 import { BenchmarksTab } from "@/components/admin/benchmarks";
@@ -46,6 +47,7 @@ export default function AdminPage() {
       <div className="mt-6 min-w-0">
         {tab === "stats" && <AdminOverview />}
         {(["aktivitaet", "konten", "reichweite", "antworten"] as string[]).includes(tab) && <StatsTab view={tab} />}
+        {tab === "wirkung" && <WirkungTab />}
         {tab === "lotti" && <LottiTab />}
         {tab === "mcp" && <McpTab />}
         {tab === "jobs" && <OperationsTab />}

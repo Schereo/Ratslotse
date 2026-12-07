@@ -59,6 +59,7 @@ Cron (als Nutzer tim auf dem App-Server):
 """
 from __future__ import annotations
 
+import os
 import shutil
 import sys
 from datetime import date
@@ -368,6 +369,46 @@ def wegwerf_liste(heute: date | None = None) -> dict:
     return aus
 
 
+def wirkung_faellig(store, heute: date | None = None) -> list[str]:
+    """Messungen aus ``kern/wirkung.py``, deren Prüfung heute dran ist — mit den
+    Zahlen, damit sich aus der Mail entscheiden lässt.
+
+    Am Prüftag und danach im Wochentakt (``wirkung.erinnern``), bis der Eintrag
+    entschieden ist. Ein Feature ohne diesen Anstoß wird gebaut und vergessen;
+    genau daraus ist die Messung entstanden (Tim, 07.12.2026).
+    """
+    from kern import wirkung
+
+    heute = heute or date.today()
+    dran = [m for m in wirkung.MESSUNGEN.values() if wirkung.erinnern(m, heute)]
+    if not dran:
+        return []
+    domains = [d for d in os.environ.get("STATS_EXCLUDE_DOMAINS", "").split(",") if d.strip()]
+    zahlen = {m["key"]: m for m in store.wirkung(30, ausschluss_domains=domains, heute=heute)["measurements"]}
+
+    def prozent(wert) -> str:
+        return "–" if wert is None else f"{round(wert * 100)} %"
+
+    meldungen = []
+    for m in dran:
+        z = zahlen.get(m.key, {})
+        zeilen = [f"<b>Wirkung prüfen: {m.titel}</b> (fällig seit {m.pruefen_am})",
+                  f"Frage: {m.frage}", f"Ziel: {m.ziel}", "Letzte 30 Tage:"]
+        for t in z.get("funnels", []):
+            erster, *rest = t["steps"]
+            teile = ", ".join(f"{s['label']}: {s['users']} ({prozent(s['share'])})" for s in rest)
+            zeilen.append(f"• {t['title']}: {erster['users']} Konten gefragt — {teile}")
+        for k in z.get("results", []):
+            basis = f" ({k['base'][0]} von {k['base'][1]})" if k.get("base") else ""
+            wert = prozent(k["value"]) if k["is_share"] else k["value"]
+            zeilen.append(f"• {k['label']}: {wert}{basis}")
+        zeilen.append("Entscheiden und in <code>kern/wirkung.py</code> festhalten: "
+                      "Eintrag raus (wirkt), neues Prüfdatum (ändern) oder Feature zurückbauen. "
+                      "Im Admin-Panel unter <i>Nutzung → Wirkung</i>.")
+        meldungen.append("\n".join(zeilen))
+    return meldungen
+
+
 def main() -> dict:
     from kern.alerts import notify_admin
     from kern.store import Store
@@ -379,6 +420,11 @@ def main() -> dict:
         konten = anmeldungen(store)
         seit = letzter_lauf(store)
         pruefer = pruefer_gestern(store)
+        # Für die Wirkungsmessung der Frage nach E-Mail-Meldungen: der tägliche
+        # Stand landet über die Rückgabe in `job_runs` — das ist ihr Verlauf.
+        stumme_konten, mit_anlass = store.stumme_konten(
+            [d for d in os.environ.get("STATS_EXCLUDE_DOMAINS", "").split(",") if d.strip()])
+        wirkung_dran = wirkung_faellig(store)
     finally:
         store.close()
     pruefung = daten(seit)
@@ -454,6 +500,8 @@ def main() -> dict:
         meldungen.append("Die Datenprüfung hat etwas gefunden:\n"
                          + "\n".join(f"• {b}" for b in pruefung["befunde"]))
 
+    meldungen.extend(wirkung_dran)
+
     if meldungen:
         if ris_stand["befunde"]:
             betreff = "Ratslotse – Ratsinfo liefert nicht"
@@ -469,6 +517,8 @@ def main() -> dict:
             betreff = "Ratslotse – Datenprüfung"
         elif wegwerf["befund"]:
             betreff = "Ratslotse – Wegwerf-Liste veraltet"
+        elif wirkung_dran and len(wirkung_dran) == len(meldungen):
+            betreff = "Ratslotse – Wirkung eines Features prüfen"
         else:
             betreff = "Ratslotse – Platz wird knapp"
         notify_admin(
@@ -497,6 +547,9 @@ def main() -> dict:
         "stage": rollout["stage"],
         "schalter_aktiv": rollout["active_flags_count"],
         "bereiche_unveroeffentlicht": sum(1 for a in rollout["areas"] if a["state"] != "live"),
+        "stumme_konten": stumme_konten,
+        "konten_mit_anlass": mit_anlass,
+        "wirkung_faellig": len(wirkung_dran),
         **{f"daten_{k}": v for k, v in pruefung["kennzahlen"].items()},
         **ris_stand["kennzahlen"],
         "gemeldet": len(meldungen),

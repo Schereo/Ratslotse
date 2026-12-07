@@ -2553,6 +2553,58 @@ class AdminEreignisse(TypedDict):
     rollout: NotRequired[AdminRolloutStatus]
 
 
+class AdminWirkungSchritt(TypedDict):
+    """Ein Schritt eines Trichters, in Konten gezählt."""
+    key: str
+    label: str
+    n: int
+    users: int
+    #: Anteil am ersten Schritt (Konten); beim ersten Schritt selbst null.
+    share: float | None
+    previous_users: int
+    previous_share: float | None
+
+
+class AdminWirkungTrichter(TypedDict):
+    title: str
+    steps: list[AdminWirkungSchritt]
+
+
+class AdminWirkungKennzahl(TypedDict):
+    """Eine Ergebniszahl: Wert, Vergleich, Zähler und Nenner. ``value`` ist
+    null, wenn es keine Grundlage gibt — nie 0 %."""
+    key: str
+    label: str
+    hint: str
+    value: float | None
+    previous: float | None
+    base: list[int] | None
+    is_share: bool
+    lower_is_better: bool
+
+
+class AdminWirkungMessung(TypedDict):
+    """Eine laufende Messung aus ``kern/wirkung.py`` samt ihrer Zahlen."""
+    key: str
+    title: str
+    question: str
+    target: str
+    review_on: str
+    due: bool
+    #: Erster Tag, an dem eines der Trichter-Ereignisse gezählt wurde.
+    live_since: str | None
+    reviews: list[str]
+    funnels: list[AdminWirkungTrichter]
+    results: list[AdminWirkungKennzahl]
+
+
+class AdminWirkung(TypedDict):
+    days: int
+    #: Wie viele Betreiber- und Testkonten herausgerechnet sind.
+    excluded: int
+    measurements: list[AdminWirkungMessung]
+
+
 class AdminLottiTrichter(TypedDict):
     """Von „war da" bis „speichert" — die vier Stufen der Annahme."""
     active: int

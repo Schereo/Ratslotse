@@ -25,6 +25,18 @@ nach (der Squash-Commit, der die Datei angelegt hat, trägt sie im Titel).
 Erlaubte Kategorien: ``hinzugefuegt``, ``geaendert``, ``behoben`` (die
 Schreibweisen mit Umlaut werden ebenfalls gelesen).
 
+**Wirkung** (seit 07.12.2026, Tims Vorgabe: jedes Feature bekommt eine
+Messung, ob es sinnvoll ist). Ein Fragment der Kategorien ``hinzugefuegt``
+und ``geaendert`` nennt, woran wir merken, ob es wirkt::
+
+    wirkung: zustellweg-frage          # ein Schlüssel aus kern/wirkung.py
+    wirkung: keine — reine Textkorrektur, nichts zu messen
+
+``--pruefen`` (und damit ``pruefe.py`` und der pre-push-Hook) weist ein
+Fragment ohne diese Zeile ab, ebenso einen unbekannten Schlüssel. Ausgenommen
+sind nur die Fragmente, die es vor der Regel schon gab
+(``changelog.d/_ohne_wirkung.txt``).
+
 **Keine Überschrift im Fragment.** Der Text wird zu *einem* Listenpunkt
 zusammengezogen; ein ``### …`` darin landet mitten im Satz. Genau so steht #816
 im Changelog: „- ### Kurzfassungen: … Die Tragweite-Gründe …". Mehrere Absätze
@@ -92,6 +104,34 @@ REIHENFOLGE = ["Hinzugefügt", "Geändert", "Behoben"]
 FRONTMATTER = re.compile(r"\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*\r?\n(.*)\Z", re.S)
 SCHLUESSEL = re.compile(r"^[ \t]*([A-Za-zäöüß_]+)[ \t]*:[ \t]*(.*?)[ \t]*$")
 PR_NUMMER = re.compile(r"\(#(\d+)\)")
+
+#: Kategorien, deren Fragment eine ``wirkung:``-Zeile braucht. Eine
+#: Fehlerbehebung hat ihr Ziel, wenn der Fehler weg ist.
+WIRKUNG_PFLICHT = frozenset({"hinzugefuegt", "geaendert"})
+#: Ein begründetes Nein: „keine — …“, „keine: …“ oder „keine, …“ mit Grund.
+WIRKUNG_KEINE = re.compile(r"^keine\s*[—–:,-]\s*(\S.{8,})$", re.I)
+#: Fragmente, die es vor der Wirkungs-Regel schon gab (07.12.2026), eins je
+#: Zeile. Eine Datei statt einer Konstante, weil der Schnitt die ausgelieferten
+#: Namen dort selbst streicht — die Liste wird so von allein kürzer.
+OHNE_WIRKUNG_DATEI = "_ohne_wirkung.txt"
+
+
+def ohne_wirkung_alt(verzeichnis: Path) -> list[str]:
+    """Die Namen aus ``OHNE_WIRKUNG_DATEI`` (Kommentare und Leerzeilen weg)."""
+    pfad = verzeichnis / OHNE_WIRKUNG_DATEI
+    if not pfad.exists():
+        return []
+    return [z.strip() for z in pfad.read_text(encoding="utf-8").splitlines()
+            if z.strip() and not z.lstrip().startswith("#")]
+
+
+def ohne_wirkung_streichen(verzeichnis: Path, namen: set[str]) -> None:
+    """Ausgelieferte Fragmente aus der Altbestandsliste nehmen."""
+    pfad = verzeichnis / OHNE_WIRKUNG_DATEI
+    if not pfad.exists() or not namen:
+        return
+    zeilen = pfad.read_text(encoding="utf-8").splitlines(keepends=True)
+    pfad.write_text("".join(z for z in zeilen if z.strip() not in namen), encoding="utf-8")
 # Ein Fragment ist EIN Listenpunkt — eine Überschrift darin gibt es nicht.
 # #816 hat sich eine geschrieben; der Schnitt zog sie mit in den Punkt, und im
 # Changelog stand seitdem „- ### Kurzfassungen: … Die Tragweite-Gründe …".
@@ -119,6 +159,9 @@ class Fragment:
     #: Zurückhaltung hätte der öffentliche Changelog Lotti, Mein Viertel und
     #: Ideen aus anderen Städten beschrieben, die dort aus waren.
     schalter: tuple[str, ...] = ()
+    #: Woran wir merken, ob es wirkt: ein Schlüssel aus ``kern/wirkung.py``
+    #: oder ``keine — <Grund>``. Leer bei Fehlerbehebungen und Altbestand.
+    wirkung: str = ""
 
     @property
     def heading(self) -> str:
@@ -182,6 +225,19 @@ def lies_fragment(pfad: Path) -> Fragment:
                 f"{pfad.name}: schalter {', '.join(unbekannt)} gibt es nicht in kern/features.py "
                 "— ein Tippfehler hielte das Fragment für immer zurück.")
 
+    wirkung = werte.get("wirkung", "").strip()
+    if wirkung and not WIRKUNG_KEINE.match(wirkung):
+        if wirkung.lower().startswith("keine"):
+            raise FragmentFehler(
+                f"{pfad.name}: 'wirkung: {wirkung}' — ein Nein braucht einen Grund, "
+                "etwa 'wirkung: keine — reine Textkorrektur'.")
+        from kern.wirkung import MESSUNGEN  # noqa: PLC0415
+
+        if wirkung not in MESSUNGEN:
+            raise FragmentFehler(
+                f"{pfad.name}: wirkung '{wirkung}' gibt es nicht in kern/wirkung.py "
+                f"(vorhanden: {', '.join(sorted(MESSUNGEN)) or '—'}).")
+
     erste = next((z for z in rumpf.splitlines() if z.strip()), "")
     if UEBERSCHRIFT.match(erste):
         raise FragmentFehler(
@@ -195,7 +251,19 @@ def lies_fragment(pfad: Path) -> Fragment:
     if not text:
         raise FragmentFehler(f"{pfad.name}: kein Text unter dem Frontmatter")
 
-    return Fragment(pfad=pfad, category=category, text=text, schalter=schalter)
+    return Fragment(pfad=pfad, category=category, text=text, schalter=schalter,
+                    wirkung=wirkung)
+
+
+def ohne_wirkung(fragmente: list[Fragment], alt: list[str] | None = None) -> list[str]:
+    """Fragmente, die sagen müssten, woran wir merken, ob sie wirken — und es
+    nicht tun (s. Modulkopf, „Wirkung“). ``alt``: der Altbestand; ohne Angabe
+    die Liste im Verzeichnis der Fragmente."""
+    if alt is None:
+        alt = ohne_wirkung_alt(fragmente[0].pfad.parent) if fragmente else []
+    return sorted(f.pfad.name for f in fragmente
+                  if f.category in WIRKUNG_PFLICHT and not f.wirkung
+                  and f.pfad.name not in alt)
 
 
 def sammle_fragmente(verzeichnis: Path) -> list[Fragment]:
@@ -420,6 +488,7 @@ def schnitt(version: str, tag_iso: str | None = None, wurzel: Path = WURZEL,
     pfad.write_text(text, encoding="utf-8")
     for fragment in fragmente:
         fragment.pfad.unlink()
+    ohne_wirkung_streichen(wurzel / "changelog.d", {f.pfad.name for f in fragmente})
     for datei in app_version_setzen(version, wurzel):
         print(f"  App-Version nachgezogen: {datei} → {version}")
     return Ergebnis(text=text, fragmente=fragmente, ohne_nummer=ohne_nummer,
@@ -687,6 +756,12 @@ def main() -> int:
             fragmente = sammle_fragmente(WURZEL / "changelog.d")
         except FragmentFehler as fehler:
             print(f"FEHLER: {fehler}", file=sys.stderr)
+            return 1
+        if fehlend := ohne_wirkung(fragmente):
+            print("FEHLER: Diese Fragmente sagen nicht, woran wir merken, ob es wirkt:\n  "
+                  + "\n  ".join(fehlend)
+                  + "\nEine Zeile 'wirkung: <key>' (kern/wirkung.py, Rezept in RECIPES.md) "
+                  "oder 'wirkung: keine — <Grund>' ins Frontmatter.", file=sys.stderr)
             return 1
         print(f"{len(fragmente)} Fragment(e) in Ordnung.")
         return 0

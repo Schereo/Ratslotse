@@ -4743,6 +4743,235 @@
         "title": "AdminVisitDay",
         "type": "object"
       },
+      "AdminWirkung": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "excluded": {
+            "title": "Excluded",
+            "type": "integer"
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/AdminWirkungMessung"
+            },
+            "title": "Measurements",
+            "type": "array"
+          }
+        },
+        "required": [
+          "days",
+          "excluded",
+          "measurements"
+        ],
+        "title": "AdminWirkung",
+        "type": "object"
+      },
+      "AdminWirkungKennzahl": {
+        "description": "Eine Ergebniszahl: Wert, Vergleich, Zähler und Nenner. ``value`` ist\nnull, wenn es keine Grundlage gibt — nie 0 %.",
+        "properties": {
+          "base": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Base",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "hint": {
+            "title": "Hint",
+            "type": "string"
+          },
+          "is_share": {
+            "title": "Is Share",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lower_is_better": {
+            "title": "Lower Is Better",
+            "type": "boolean"
+          },
+          "previous": {
+            "title": "Previous",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "value": {
+            "title": "Value",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "hint",
+          "value",
+          "previous",
+          "base",
+          "is_share",
+          "lower_is_better"
+        ],
+        "title": "AdminWirkungKennzahl",
+        "type": "object"
+      },
+      "AdminWirkungMessung": {
+        "description": "Eine laufende Messung aus ``kern/wirkung.py`` samt ihrer Zahlen.",
+        "properties": {
+          "due": {
+            "title": "Due",
+            "type": "boolean"
+          },
+          "funnels": {
+            "items": {
+              "$ref": "#/components/schemas/AdminWirkungTrichter"
+            },
+            "title": "Funnels",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "live_since": {
+            "title": "Live Since",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/AdminWirkungKennzahl"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "review_on": {
+            "title": "Review On",
+            "type": "string"
+          },
+          "reviews": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reviews",
+            "type": "array"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "question",
+          "target",
+          "review_on",
+          "due",
+          "live_since",
+          "reviews",
+          "funnels",
+          "results"
+        ],
+        "title": "AdminWirkungMessung",
+        "type": "object"
+      },
+      "AdminWirkungSchritt": {
+        "description": "Ein Schritt eines Trichters, in Konten gezählt.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "previous_share": {
+            "title": "Previous Share",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "previous_users": {
+            "title": "Previous Users",
+            "type": "integer"
+          },
+          "share": {
+            "title": "Share",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "users": {
+            "title": "Users",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "n",
+          "users",
+          "share",
+          "previous_users",
+          "previous_share"
+        ],
+        "title": "AdminWirkungSchritt",
+        "type": "object"
+      },
+      "AdminWirkungTrichter": {
+        "properties": {
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/AdminWirkungSchritt"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "steps"
+        ],
+        "title": "AdminWirkungTrichter",
+        "type": "object"
+      },
       "Affiliation": {
         "description": "Die aktuelle Zugehörigkeit eines Mitglieds.\n\nGenau drei Schlüssel, nicht die sechs der Zeitreihe daneben: Der Kopf der\nSeite nennt die AUFGELÖSTE Zugehörigkeit („FDP/Volt\" → FDP), die Zeitreihe\ndarunter bleibt quellentreu und erzählt, was die Protokolle damals\nschrieben.",
         "properties": {
@@ -45288,6 +45517,50 @@
           }
         },
         "summary": "Stats Traffic",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/stats/wirkung": {
+      "get": {
+        "description": "Bringt ein Feature, wofür es gebaut wurde? Jede Messung aus\n``kern/wirkung.py`` mit Frage, Ziel, Prüfdatum, Trichter und Ergebnis —\nohne Betreiber- und Testkonten.",
+        "operationId": "stats_wirkung_api_admin_stats_wirkung_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminWirkung"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stats Wirkung",
         "tags": [
           "admin"
         ]

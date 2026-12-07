@@ -37,6 +37,8 @@ from scripts.changelog_schnitt import (  # noqa: E402
     abschnitt,
     kernsaetze,
     lies_fragment,
+    ohne_wirkung,
+    ohne_wirkung_alt,
     pr_nummer,
     release,
     release_text,
@@ -394,3 +396,31 @@ def test_die_changelog_seite_haelt_schalter_fragmente_zurueck():
               / "page.tsx").read_text()
     assert "schalter" in quelle and 'NEXT_PUBLIC_RATSLOTSE_ENV !== "dev"' in quelle
 
+
+
+def test_neues_fragment_muss_seine_wirkung_nennen(tmp_path):
+    """Seit 07.12.2026: Ein neues Feature sagt, woran wir merken, ob es wirkt —
+    eine Fehlerbehebung nicht, und der Altbestand ist ausgenommen."""
+    def fragment(name: str, kopf: str) -> None:
+        (tmp_path / name).write_text(f"---\n{kopf}\n---\n\n**Satz.** Text.\n", encoding="utf-8")
+
+    fragment("neu.md", "kategorie: hinzugefuegt")
+    fragment("alt.md", "kategorie: hinzugefuegt")
+    fragment("fix.md", "kategorie: behoben")
+    fragment("begruendet.md", "kategorie: geaendert\nwirkung: keine — reine Textkorrektur")
+    (tmp_path / "_ohne_wirkung.txt").write_text("# Kopf\nalt.md\n", encoding="utf-8")
+    assert ohne_wirkung(sammle_fragmente(tmp_path)) == ["neu.md"]
+
+
+def test_altbestand_ohne_wirkung_wird_nur_kuerzer():
+    """Beide Richtungen der Ausnahmeliste: Jeder Name dort ist noch ein offenes
+    Fragment ohne Wirkung — sonst gehört er raus (der Schnitt streicht
+    ausgelieferte Namen selbst; ein Name, den er nicht kennt, ist ein Tippfehler
+    oder ein nachgetragener Ausweg)."""
+    verzeichnis = WURZEL / "changelog.d"
+    offen = {f.pfad.name: f for f in sammle_fragmente(verzeichnis)}
+    ueberfluessig = [n for n in ohne_wirkung_alt(verzeichnis)
+                     if n not in offen or offen[n].wirkung]
+    assert not ueberfluessig, (
+        "Diese Namen aus changelog.d/_ohne_wirkung.txt brauchen die Ausnahme nicht "
+        f"(mehr) — die Zeilen löschen: {ueberfluessig}")

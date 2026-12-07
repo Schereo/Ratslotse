@@ -187,10 +187,18 @@ entry in the usual style (German, starting with a bold core sentence),
 ```markdown
 ---
 kategorie: hinzugefuegt
+wirkung: zustellweg-frage
 ---
 
 **Kernsatz fett.** Dann der Fließtext.
 ```
+
+**`wirkung:` is required for `hinzugefuegt` and `geaendert`** (since
+07.12.2026): a key from `kern/wirkung.py`, or `keine — <reason>` when there is
+really nothing to measure. `--pruefen` rejects a fragment without it; fragments
+from before the rule are listed in `changelog.d/_ohne_wirkung.txt`, and the
+cut removes the names it ships. Why and how:
+[jobs-and-monitoring](jobs-and-monitoring.md#does-a-feature-work-every-feature-gets-a-measurement).
 
 **A feature behind a flag** carries `schalter: <key>[, …]` in the
 frontmatter. The cut leaves such a fragment in place until a version releases

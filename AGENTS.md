@@ -92,7 +92,8 @@ Details and reasons:
 - **Changelog:** every user-relevant PR adds `changelog.d/<slug>.md` —
   frontmatter `kategorie: hinzugefuegt | geaendert | behoben`, then a German
   entry starting with a bold core sentence, **no heading, no PR number**.
-  Behind a flag, add `schalter: <key>`.
+  Behind a flag, add `schalter: <key>`; a new or changed feature adds
+  `wirkung: <key>` (see below).
   → [deployment-and-releases](docs/rules/deployment-and-releases.md#changelog)
 - **No real email addresses in the repo**, not even as an example — use
   `example.org`. The repo is public; after a push only a history rewrite
@@ -116,6 +117,12 @@ Details and reasons:
   interval in `kern/jobs.py`. Long loops pass `stopp` through and write in
   batches. → [jobs-and-monitoring](docs/rules/jobs-and-monitoring.md),
   [`scripts/AGENTS.md`](scripts/AGENTS.md)
+- **Every feature says how we know it works:** an entry in `kern/wirkung.py`
+  (question, target, review date, counters) and `wirkung: <key>` in its
+  changelog fragment — or `wirkung: keine — <reason>`. Admin → Nutzung →
+  Wirkung shows it; the heartbeat mails the numbers on the review date.
+  → [jobs-and-monitoring](docs/rules/jobs-and-monitoring.md#does-a-feature-work-every-feature-gets-a-measurement),
+  [`RECIPES.md`](RECIPES.md)
 - **Prompts** are code in `kern/prompts.py`, not database content.
 - **Council info addresses** only via `council/ris.py` (`ris.page_url`,
   `ris.get`, …) or `web/frontend/lib/ris.ts`; **map tiles** only via

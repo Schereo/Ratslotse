@@ -5899,6 +5899,186 @@ class Store:
             "previous_empty_share": anteil(davor, "ai_answer_empty", "ai_question"),
         }
 
+    # ---- Wirkung: bringt ein Feature, wofür es gebaut wurde? (kern/wirkung.py)
+
+    #: Ratsmeldungen im Mail-Protokoll — das, was eine Zusage zur E-Mail
+    #: auslöst. Nicht dabei: Ankündigungen (n7), Einladungen, Konto-Mails.
+    _RATSMELDUNGEN = ("n1_tagesordnung", "n1_aenderung", "n2_thema", "n3_result",
+                      "n4_vorgang", "n5_vorabend", "n6_woche", "bundel")
+
+    def _ereignis_konten(self, feature: str, von: str, bis: str | None,
+                         raus: set[int]) -> tuple[int, int]:
+        """(Anzahl, Konten) eines Ereignisses von ``von`` bis vor ``bis``,
+        ohne die ausgeschlossenen Konten."""
+        sql = ("SELECT owner_id, SUM(count) n FROM user_activity "
+               "WHERE feature = ? AND day >= ?")
+        params: list = [feature, von]
+        if bis:
+            sql += " AND day < ?"
+            params.append(bis)
+        zeilen = [r for r in self._conn.execute(sql + " GROUP BY owner_id", params)
+                  if r["owner_id"] not in raus]
+        return sum(r["n"] or 0 for r in zeilen), len(zeilen)
+
+    def stumme_konten(self, ausschluss_domains: Iterable[str] = ()) -> tuple[int, int]:
+        """(stumm, mit Anlass): aktive Konten mit Thema oder Abo, und wie viele
+        davon keinen Zustellweg haben — also nie eine Meldung bekommen.
+
+        Der Herzschlag schreibt beide Zahlen täglich in ``job_runs``; daraus
+        kommt der Vergleichswert in der Wirkungsmessung (``zustellweg-frage``).
+        """
+        raus = self._stats_ausschluss(ausschluss_domains)
+        zeilen = [r for r in self._conn.execute(
+            "SELECT u.id, u.delivery_channel FROM web_users u WHERE u.status = 'active' "
+            "AND (EXISTS (SELECT 1 FROM topics t WHERE t.owner_id = u.id) "
+            "  OR EXISTS (SELECT 1 FROM committee_subscriptions s WHERE s.owner_id = u.id))")
+            if r["id"] not in raus]
+        return sum(1 for r in zeilen if r["delivery_channel"] == "off"), len(zeilen)
+
+    def _herzschlag_wert(self, schluessel: str, am: date) -> float | None:
+        """Eine Kennzahl, wie sie der Herzschlag an einem Tag festgehalten hat
+        (sein jüngster erfolgreicher Lauf bis zu diesem Tag, höchstens drei
+        Tage davor). ``None``, wenn es sie damals noch nicht gab."""
+        row = self._conn.execute(
+            "SELECT stats FROM job_runs WHERE job = 'check_herzschlag' AND status = 'ok' "
+            "AND started_at >= ? AND started_at < ? ORDER BY started_at DESC LIMIT 1",
+            ((am - timedelta(days=3)).isoformat(), (am + timedelta(days=1)).isoformat()),
+        ).fetchone()
+        if not row:
+            return None
+        try:
+            wert = json.loads(row["stats"] or "{}").get(schluessel)
+        except (ValueError, TypeError):
+            return None
+        return float(wert) if isinstance(wert, (int, float)) else None
+
+    def _ergebnis_stumme_konten(self, tage: int, raus: set[int], heute: date,
+                                ausschluss_domains: Iterable[str]) -> list[dict]:
+        """Die Wirkung der Frage nach E-Mail-Meldungen, in drei Zahlen:
+        wie viele Konten mit Themen oder Abos stumm sind (Bestand), wie viele
+        NEUE Browser-Konten Meldungen bekommen (Kohorte gegen die Spanne davor),
+        und ob bei denen, die Ja gesagt haben, etwas ankommt."""
+        stumm, mit_anlass = self.stumme_konten(ausschluss_domains)
+        damals = heute - timedelta(days=tage)
+        stumm_vorher = self._herzschlag_wert("stumme_konten", damals)
+        anlass_vorher = self._herzschlag_wert("konten_mit_anlass", damals)
+        anteil_vorher = (stumm_vorher / anlass_vorher
+                         if stumm_vorher is not None and anlass_vorher else None)
+
+        seit = (heute - timedelta(days=tage - 1)).isoformat()
+        vor_seit = (heute - timedelta(days=2 * tage - 1)).isoformat()
+        neue = [r for r in self._conn.execute(
+            "SELECT u.id, u.delivery_channel, substr(u.created_at, 1, 10) tag FROM web_users u "
+            "WHERE u.status = 'active' AND u.signup_client = 'web' AND u.created_at >= ? "
+            "AND (EXISTS (SELECT 1 FROM topics t WHERE t.owner_id = u.id) "
+            "  OR EXISTS (SELECT 1 FROM committee_subscriptions s WHERE s.owner_id = u.id))",
+            (vor_seit,)) if r["id"] not in raus]
+        jetzt = [r for r in neue if r["tag"] >= seit]
+        davor = [r for r in neue if r["tag"] < seit]
+        mit_jetzt = sum(1 for r in jetzt if r["delivery_channel"] != "off")
+        mit_davor = sum(1 for r in davor if r["delivery_channel"] != "off")
+
+        zusagen: dict[int, str] = {}
+        for r in self._conn.execute(
+                "SELECT owner_id, MIN(day) tag FROM user_activity WHERE day >= ? "
+                "AND feature IN ('setup_mail_yes', 'mail_ask_yes') GROUP BY owner_id", (seit,)):
+            if r["owner_id"] not in raus:
+                zusagen[r["owner_id"]] = r["tag"]
+        anlaesse = ",".join("?" * len(self._RATSMELDUNGEN))
+        erreicht = wieder = 0
+        for owner, tag in zusagen.items():
+            naechster = (date.fromisoformat(tag) + timedelta(days=1)).isoformat()
+            if self._conn.execute(
+                    f"SELECT 1 FROM email_log WHERE owner_id = ? AND ok = 1 AND sent_at >= ? "
+                    f"AND anlass IN ({anlaesse}) LIMIT 1",
+                    (owner, tag, *self._RATSMELDUNGEN)).fetchone():
+                erreicht += 1
+            if self._conn.execute(
+                    "SELECT 1 FROM user_activity WHERE owner_id = ? AND feature = 'session' "
+                    "AND day >= ? LIMIT 1", (owner, naechster)).fetchone():
+                wieder += 1
+
+        def anteil(n: int, von: int) -> float | None:
+            return round(n / von, 3) if von else None
+
+        return [
+            {"key": "stumm", "label": "Stumme Konten",
+             "hint": "Konten mit Themen oder Abos, die keine Meldung bekommen — heute.",
+             "value": anteil(stumm, mit_anlass), "previous": anteil_vorher,
+             "base": [stumm, mit_anlass], "is_share": True, "lower_is_better": True},
+            {"key": "neue_mit_meldungen", "label": "Neue Konten mit Meldungen",
+             "hint": f"Browser-Konten der letzten {tage} Tage mit Themen oder Abos.",
+             "value": anteil(mit_jetzt, len(jetzt)),
+             # Zwei, drei Konten davor sind kein Vergleich, sondern Rauschen.
+             "previous": anteil(mit_davor, len(davor)) if len(davor) >= 5 else None,
+             "base": [mit_jetzt, len(jetzt)], "is_share": True, "lower_is_better": False},
+            {"key": "zusagen_erreicht", "label": "Zusagen mit Ratsmeldung",
+             "hint": "Wer Ja gesagt hat und seitdem mindestens eine Meldung bekam.",
+             "value": anteil(erreicht, len(zusagen)), "previous": None,
+             "base": [erreicht, len(zusagen)], "is_share": True, "lower_is_better": False},
+            {"key": "zusagen_wieder", "label": "Zusagen, später wieder da",
+             "hint": "An einem späteren Tag angemeldet — ein Zusammentreffen, kein Beleg für die Mail.",
+             "value": anteil(wieder, len(zusagen)), "previous": None,
+             "base": [wieder, len(zusagen)], "is_share": True, "lower_is_better": False},
+        ]
+
+    #: Ergebnis-Abfragen, auf die ``kern/wirkung.py`` mit ``ergebnis=`` zeigt.
+    #: ``tests/test_wirkung.py`` hält beide Seiten gegeneinander.
+    WIRKUNG_ERGEBNISSE = {
+        "stumme_konten": _ergebnis_stumme_konten,
+    }
+
+    def wirkung(self, tage: int = 30, ausschluss_domains: Iterable[str] = (),
+                heute: date | None = None) -> dict:
+        """Jede laufende Messung aus ``kern/wirkung.py`` mit ihren Zahlen.
+
+        Ohne Betreiber- und Testkonten (``_stats_ausschluss``): Wer ein Feature
+        baut, klickt es auch durch — und wäre sonst seine eigene beste Kundin.
+        Ein Trichter zählt Konten, nicht Klicks; jeder Schritt steht als Anteil
+        des ersten da, für diese und für die Spanne davor.
+        """
+        from kern import wirkung as w
+
+        heute = heute or today_utc()
+        tage = max(1, tage)
+        seit = (heute - timedelta(days=tage - 1)).isoformat()
+        vor_seit = (heute - timedelta(days=2 * tage - 1)).isoformat()
+        domains = list(ausschluss_domains)
+        raus = self._stats_ausschluss(domains)
+        labels = dict(self.EREIGNISSE)
+
+        def anteil(n: int, von: int) -> float | None:
+            return round(n / von, 3) if von else None
+
+        messungen = []
+        for m in w.MESSUNGEN.values():
+            trichter = []
+            for t in m.trichter:
+                zahlen = [(key, self._ereignis_konten(key, seit, None, raus),
+                           self._ereignis_konten(key, vor_seit, seit, raus)) for key in t.schritte]
+                basis_jetzt, basis_davor = zahlen[0][1][1], zahlen[0][2][1]
+                trichter.append({"title": t.titel, "steps": [
+                    {"key": key, "label": labels.get(key, key), "n": jetzt[0], "users": jetzt[1],
+                     "share": anteil(jetzt[1], basis_jetzt) if i else None,
+                     "previous_users": davor[1],
+                     "previous_share": anteil(davor[1], basis_davor) if i else None}
+                    for i, (key, jetzt, davor) in enumerate(zahlen)]})
+            alle = [key for t in m.trichter for key in t.schritte]
+            erster = None
+            if alle:
+                erster = self._conn.execute(
+                    f"SELECT MIN(day) FROM user_activity WHERE feature IN ({','.join('?' * len(alle))})",
+                    alle).fetchone()[0]
+            kennzahlen = (self.WIRKUNG_ERGEBNISSE[m.ergebnis](self, tage, raus, heute, domains)
+                          if m.ergebnis else [])
+            messungen.append({
+                "key": m.key, "title": m.titel, "question": m.frage, "target": m.ziel,
+                "review_on": m.pruefen_am, "due": w.faellig(m, heute),
+                "live_since": erster, "reviews": list(m.geprueft),
+                "funnels": trichter, "results": kennzahlen,
+            })
+        return {"days": tage, "excluded": len(raus), "measurements": messungen}
+
     def sackgassen(self, tage: int = 30, limit: int = 40) -> list[dict]:
         """Fragen, deren Antwort keine einzige Quelle nennen konnte.
 

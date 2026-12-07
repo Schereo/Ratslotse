@@ -1,0 +1,106 @@
+"""Bringt ein Feature, wofür es gebaut wurde? — die eine Stelle, an der das steht.
+
+**Wozu.** Gebaut wird schnell, nachgesehen wird selten. Bis 12/2026 hatte
+kaum ein Feature eine Zahl, an der man ablesen konnte, ob es wirkt: Die Frage
+nach E-Mail-Meldungen im Einrichtungs-Assistenten stand drei Monate lang da,
+und erst eine Analyse von Hand zeigte, dass 19 von 31 neuen Konten Nein sagten
+oder vorbeiklickten. Tims Vorgabe vom 07.12.2026: Jedes Feature, das wir
+bauen, bekommt eine Messung, ob es sinnvoll ist.
+
+**Was ein Eintrag festhält.** Die Frage, die das Feature beantworten soll
+(nicht „wird es benutzt?", sondern „hilft es?"), ein Ziel, an dem man das
+abliest, und ein Datum, an dem jemand hinsieht und entscheidet. Dazu die
+Zahlen: ein Trichter aus Ereignissen (``Store.EREIGNISSE``, gezählt in
+``user_activity``) und, wo die Wirkung nicht im Trichter steht, ein
+Ergebnis — eine eigene Abfrage in ``Store.wirkung_ergebnis``.
+
+**Wie es angezeigt und gemeldet wird.** Das Admin-Panel zeigt jede Messung
+unter *Nutzung → Wirkung* (``GET /api/admin/stats/wirkung``). Am
+``pruefen_am``-Tag und danach jede Woche bringt der tägliche Herzschlag
+(``scripts/check_herzschlag.py``) die Zahlen per Mail, bis der Eintrag
+entschieden ist.
+
+**Nach der Prüfung** bleibt der Eintrag nicht einfach stehen — wie ein
+Feature-Schalter ist er eine Schuld mit Ablaufdatum:
+
+- *Wirkt:* Eintrag raus, die Zähler dürfen bleiben.
+- *Wirkt noch nicht genug:* Feature ändern, ``pruefen_am`` neu setzen und in
+  ``geprueft`` festhalten, was entschieden wurde.
+- *Wirkt nicht:* Feature zurückbauen, Eintrag raus.
+
+**Wie man einen Eintrag anlegt:** ``RECIPES.md`` → „Measuring whether a
+feature works". Jedes Changelog-Fragment der Kategorien ``hinzugefuegt`` und
+``geaendert`` nennt seine Messung (``wirkung: <key>``) oder sagt, warum es
+keine gibt (``wirkung: keine — <Grund>``); ``tests/test_wirkung.py`` hält das.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date
+
+
+@dataclass(frozen=True)
+class Trichter:
+    """Ein Weg in Schritten: das erste Ereignis ist der Nenner („gezeigt“),
+    jedes weitere wird als Anteil davon gelesen — gezählt in Konten, nicht in
+    Klicks, sonst zählte ein Mensch, der zweimal schaut, doppelt."""
+    titel: str
+    schritte: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Messung:
+    key: str
+    #: Kurzer Name des Features, wie im Admin-Panel.
+    titel: str
+    #: Die Frage, die das Feature beantworten soll — ein Satz.
+    frage: str
+    #: Woran man abliest, dass es wirkt. Eine Zahl mit Schwelle, kein
+    #: „wird gut angenommen".
+    ziel: str
+    #: Wann jemand hinsieht und entscheidet (ISO-Datum).
+    pruefen_am: str
+    #: Wege aus Ereignissen in ``Store.EREIGNISSE``. Leer, wenn die Wirkung
+    #: nur im Ergebnis steht.
+    trichter: tuple[Trichter, ...] = ()
+    #: Name einer Ergebnis-Abfrage in ``Store.WIRKUNG_ERGEBNISSE`` — die Zahl,
+    #: an der das Ziel hängt, wenn sie nicht im Trichter steht.
+    ergebnis: str = ""
+    #: Was bei früheren Prüfungen entschieden wurde (Datum: Satz).
+    geprueft: tuple[str, ...] = ()
+
+
+#: Alle laufenden Messungen. Eine Messung, die hier nicht steht, gibt es nicht:
+#: ``wirkung:`` in einem Changelog-Fragment muss einen dieser Schlüssel nennen.
+MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
+    Messung(
+        key="zustellweg-frage",
+        titel="Frage nach E-Mail-Meldungen",
+        frage=("Bekommen Konten, die Themen oder Abos angelegt haben, auch "
+               "Meldungen — statt stumm zu bleiben?"),
+        ziel=("Im Assistenten sagt mehr als die Hälfte Ja (vorher 12 von 31 neuen "
+              "Browser-Konten); der Anteil stummer Konten mit Themen oder Abos "
+              "sinkt unter 10 % (am 07.12.2026: 13 von 40)."),
+        pruefen_am="2027-01-18",
+        trichter=(
+            Trichter("Im Einrichtungs-Assistenten",
+                     ("setup_mail_shown", "setup_mail_yes", "setup_mail_no")),
+            Trichter("Nachfrage in der App",
+                     ("mail_ask_shown", "mail_ask_yes", "mail_ask_no")),
+        ),
+        ergebnis="stumme_konten",
+    ),
+)}
+
+
+def faellig(messung: Messung, heute: date | None = None) -> bool:
+    """Ist die Prüfung dran (am Tag selbst oder danach)?"""
+    return (heute or date.today()) >= date.fromisoformat(messung.pruefen_am)
+
+
+def erinnern(messung: Messung, heute: date | None = None) -> bool:
+    """Soll der Herzschlag heute daran erinnern? Am Prüftag und danach im
+    Wochentakt — täglich wäre Lärm, einmal würde überlesen."""
+    heute = heute or date.today()
+    tage = (heute - date.fromisoformat(messung.pruefen_am)).days
+    return tage >= 0 and tage % 7 == 0
