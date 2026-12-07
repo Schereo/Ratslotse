@@ -5773,6 +5773,46 @@ class CouncilMembers(TypedDict):
     members: Any
 
 
+class DirectoryPerson(TypedDict):
+    """A council member in the public directory (`/council/member-directory`)."""
+    slug: str
+    name: str
+    #: The current council: the list from the election; earlier members: the
+    #: group per the latest attendance list. ``None`` when nothing names one.
+    party: str | None
+    #: Constituency (Wahlbereich) — only for the elected current council.
+    area: str | None
+    #: Years with a seat per the attendance lists ("2006–2021"); ``None`` for
+    #: the elected council, which counts from the start of its term.
+    years: str | None
+    #: The list colour from the election (light and dark), for the elected
+    #: council only.
+    color: str | None
+    color_dark: str | None
+
+
+class DirectoryOfficial(TypedDict):
+    """Someone in the administration with an office named in the protocols."""
+    slug: str
+    name: str
+    role: str
+    #: Still named in the attendance lists of the last months.
+    active: bool
+    years: str | None
+
+
+class MemberDirectory(TypedDict):
+    """Who sits in the council, who sat in it since 2006 and the
+    administration with an office — people in a public function only (page
+    `/council/person` without a slug)."""
+    #: ``YYYY-MM-DD`` the elected council took office; ``None`` when the
+    #: current council is taken from the attendance lists of the last year.
+    term_start: str | None
+    current: list[DirectoryPerson]
+    former: list[DirectoryPerson]
+    administration: list[DirectoryOfficial]
+
+
 class ElectedMember(TypedDict):
     """Eine Person mit Sitz im gewählten Rat (``app.election.elected``).
 

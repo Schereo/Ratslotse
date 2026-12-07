@@ -4439,6 +4439,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/member-directory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Member Directory
+         * @description Who sits in the council, who sat in it, and the administration with an
+         *     office — the public directory (page `/council/person` without a slug).
+         *
+         *     Only people in a public function: advisory committee members
+         *     (associations, advisory boards, experts) stay out, like in the sitemap.
+         *     The app's directory with attendance and filters (`/members`) stays behind
+         *     the sign-in.
+         */
+        get: operations["member_directory_api_council_member_directory_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/members": {
         parameters: {
             query?: never;
@@ -13119,6 +13145,42 @@ export interface components {
             /** Delivery Channel */
             delivery_channel: string;
         };
+        /**
+         * DirectoryOfficial
+         * @description Someone in the administration with an office named in the protocols.
+         */
+        DirectoryOfficial: {
+            /** Active */
+            active: boolean;
+            /** Name */
+            name: string;
+            /** Role */
+            role: string;
+            /** Slug */
+            slug: string;
+            /** Years */
+            years: string | null;
+        };
+        /**
+         * DirectoryPerson
+         * @description A council member in the public directory (`/council/member-directory`).
+         */
+        DirectoryPerson: {
+            /** Area */
+            area: string | null;
+            /** Color */
+            color: string | null;
+            /** Color Dark */
+            color_dark: string | null;
+            /** Name */
+            name: string;
+            /** Party */
+            party: string | null;
+            /** Slug */
+            slug: string;
+            /** Years */
+            years: string | null;
+        };
         /** Discovery */
         Discovery: {
             /** Committee */
@@ -17246,6 +17308,22 @@ export interface components {
             day: string;
             /** Urls */
             urls: string[];
+        };
+        /**
+         * MemberDirectory
+         * @description Who sits in the council, who sat in it since 2006 and the
+         *     administration with an office — people in a public function only (page
+         *     `/council/person` without a slug).
+         */
+        MemberDirectory: {
+            /** Administration */
+            administration: components["schemas"]["DirectoryOfficial"][];
+            /** Current */
+            current: components["schemas"]["DirectoryPerson"][];
+            /** Former */
+            former: components["schemas"]["DirectoryPerson"][];
+            /** Term Start */
+            term_start: string | null;
         };
         /**
          * MoneyByField
@@ -30081,6 +30159,26 @@ export interface operations {
             };
         };
     };
+    member_directory_api_council_member_directory_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberDirectory"];
+                };
+            };
+        };
+    };
     members_api_council_members_get: {
         parameters: {
             query?: never;
@@ -35490,4 +35588,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 000ed2e9eccc37d9a7bf30d92f7363b02a584af87c8cd3fdccdd5cc631fcc84f
+// vertrag-sha256: c9655b21d0a478de288f014dca69bdfb9feeb523a379a91b763b185d2a635467

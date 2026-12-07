@@ -59,7 +59,7 @@ export async function GET(): Promise<Response> {
       ? [`- [Tagesordnungspunkte](${SITE}/council/archiv): je Punkt ${SITE}/council/punkt?ksinr=<Sitzungsnummer>&top=<Punkt, z. B. Ö 6>`]
       : []),
     `- [Themen](${SITE}/sitemaps/topics.xml): je Thema ${SITE}/council/thema?slug=<Kennung> — alle Beschlüsse zu einem Ort, Projekt oder einer Organisation`,
-    `- [Ratsmitglieder](${SITE}/sitemaps/people.xml): je Person ${SITE}/council/person?slug=<Kennung> — Fraktion, Gremien, Sitzungen, Wortbeiträge aus den Protokollen`,
+    `- [Ratsmitglieder](${SITE}/council/person): der Rat nach Liste und Wahlbereich, die Stadtverwaltung mit Amt und alle früheren Ratsmitglieder seit 2006; je Person ${SITE}/council/person?slug=<Kennung> — Fraktion, Gremien, Sitzungen, Wortbeiträge aus den Protokollen`,
     "",
     "## Haushalt der Stadt",
     "",
