@@ -7110,6 +7110,15 @@ def test_deep_research_stop_teilbericht_und_verwaiste(client, monkeypatch):
         waise2 = store.deep_job_anlegen(uid, "Kitas?")
         assert store.deep_jobs_verwaiste_beenden() == 1
         assert store.deep_job_get(waise2, uid)["status"] == "fehler"
+
+        # Beim Stopp (Blau/Grün): nur die eigenen, laufenden Jobs — der
+        # frisch gestartete der anderen Farbe läuft weiter.
+        eigener = store.deep_job_anlegen(uid, "Bäder?")
+        fremder = store.deep_job_anlegen(uid, "Busse?")
+        assert store.deep_jobs_als_fehler([eigener, waise2]) == 1
+        assert store.deep_job_get(eigener, uid)["status"] == "fehler"
+        assert store.deep_job_get(fremder, uid)["status"] == "laeuft"
+        assert store.deep_jobs_als_fehler([]) == 0
     finally:
         deepresearch._registry.clear()
         store.close()

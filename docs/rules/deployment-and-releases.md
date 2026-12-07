@@ -151,8 +151,14 @@ LLM key) and **no indexing**: `robots.ts` blocks everything in the dev build,
 and Caddy additionally sends `X-Robots-Tag: noindex`. **Every push to the
 `dev` branch** deploys there (`.github/workflows/deploy-dev.yml`, without a
 test gate — the tests run on every PR). The dev VM pulls via `git fetch` +
-`reset --hard`, builds the frontend and the backend dependencies and restarts
-its services. Prod stays completely untouched. **No force push to `dev`** —
+`reset --hard`, builds the frontend and the backend dependencies and switches
+over **blue/green** (since 12/2026, [`deploy/blaugruen/README.md`](../../deploy/blaugruen/README.md)):
+the new state starts as the second colour next to the running one, is
+smoke-tested, an nginx switch on the VM flips `:3000` and `127.0.0.1:8000` over,
+and only then does the old colour stop — no gap between stop and start any
+more. The units are `nwz-web-api@blau|gruen` / `nwz-web-frontend@blau|gruen`;
+`python3 scripts/blaugruen.py status` shows which one is live. Prod stays
+completely untouched (still the restart behind the maintenance barrier). **No force push to `dev`** —
 since the switch the branch carries shared history.
 
 **There is no second instance any more.** From 09 to 11/2026 the same VM ran

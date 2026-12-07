@@ -259,6 +259,12 @@ def material_vollstaendig(job: DeepJob) -> bool:
     return job.facetten_gesamt > 0 and job.facetten_fertig >= job.facetten_gesamt
 
 
+def laufende_ids() -> list[str]:
+    """IDs der Recherchen, deren Thread in DIESEM Prozess noch läuft."""
+    with _reg_lock:
+        return [k for k, j in _registry.items() if not j.done]
+
+
 def registry_aufraeumen(max_fertige: int = 50) -> None:
     """Fertige Jobs irgendwann aus dem Speicher werfen — die Wahrheit liegt
     ohnehin in der DB; hier geht es nur um den Replay laufender Sitzungen."""
