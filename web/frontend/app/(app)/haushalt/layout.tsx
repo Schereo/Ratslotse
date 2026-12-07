@@ -1,10 +1,7 @@
-"use client";
+import type { Metadata } from "next";
+import { HaushaltHuelle } from "@/components/haushalt/bereich-huelle";
 
-import { usePreload } from "@/lib/use-fetch";
-import { FortschrittMerker } from "@/components/haushalt/fortschritt-merker";
-import { DOCUMENTS_URL } from "@/components/haushalt/source";
-
-// Das Layout des Haushalts-Bereichs — die zwanzig Seiten unter /haushalt.
+// Das Layout des Haushalts-Bereichs — die Seiten unter /haushalt.
 //
 // Bis 12/2026 stand hier ein Rechte-Gate (Recht `budget`, davor bis 09/2026
 // ein Umgebungs-Gate für dev). Seit Tims Entscheidung vom 04.12.2026 ist der
@@ -15,19 +12,15 @@ import { DOCUMENTS_URL } from "@/components/haushalt/source";
 // Der Bereich lebt INNERHALB von app/(app)/ und erbt damit dessen Layout
 // (Navigation, Auth) — anders als die Kommunalwahl, die bewusst außerhalb
 // liegt. Hier steht deshalb nur, was alle Seiten des Bereichs teilen.
-export default function HaushaltLayout({ children }: { children: React.ReactNode }) {
-  // Das Belegverzeichnis braucht jede Seite des Bereichs (`Quellenkontext`),
-  // gerendert wird es aber erst nach ihren Hauptdaten — der Abruf kam deshalb
-  // als eigene zweite Welle und war auf zehn Seiten die letzte Antwort. Hier
-  // startet er zusammen mit den Hauptdaten und gilt danach für alle Schritte.
-  usePreload([DOCUMENTS_URL]);
+//
+// Seit 12/2026 ein Server-Layout: Es gibt jeder Seite des Bereichs denselben
+// Titelzusatz. Ohne ihn hieß ein Suchtreffer „Schulden der Stadt" — welcher
+// Stadt, sagte er nicht. Was im Browser geteilt wird, steht in
+// components/haushalt/bereich-huelle.tsx.
+export const metadata: Metadata = {
+  title: { template: "%s · Haushalt der Stadt Oldenburg | Ratslotse", default: "Haushalt der Stadt Oldenburg | Ratslotse" },
+};
 
-  return (
-    <>
-      {/* Merkt sich besuchte Unterseiten für den Wegweiser-Lesestand — im
-          Layout, damit es einmal für alle Seiten gilt. */}
-      <FortschrittMerker />
-      {children}
-    </>
-  );
+export default function HaushaltLayout({ children }: { children: React.ReactNode }) {
+  return <HaushaltHuelle>{children}</HaushaltHuelle>;
 }

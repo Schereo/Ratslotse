@@ -2,6 +2,7 @@ import { useCallback, useContext, useEffect, useState } from "react";
 import { QueryClientContext } from "@tanstack/react-query";
 import { api, ApiError } from "@/lib/api";
 import { cachedShared, fetchShared, preloadShared } from "@/lib/shared-fetch";
+import { SSR_SEED } from "@/lib/ssr-seed";
 import { toast } from "@/components/ui";
 
 /** GET `path` on mount (and whenever it changes). Returns `{ data, loading,
@@ -54,9 +55,14 @@ export function useFetch<T>(
   const pool = shared ? client ?? null : null;
   const fromPool = (p: string | null): T | null =>
     pool && p !== null ? cachedShared<T>(pool, p) : null;
-  const seeded = initial && initial.path === path ? initial.data : null;
+  // Answers the server fetched for this page (`lib/ssr-seed.ts`, set by
+  // components/haushalt/server-seite.tsx): the same role as `initial`, for
+  // pages whose fetches sit in many components instead of one view.
+  const fromSeed = (p: string | null): T | null =>
+    client && p !== null ? (client.getQueryData<T>([SSR_SEED, p]) ?? null) : null;
+  const seeded = (initial && initial.path === path ? initial.data : null) ?? fromSeed(path);
   const first = (p: string | null): T | null =>
-    (initial && p !== null && initial.path === p ? initial.data : null) ?? fromPool(p);
+    (initial && p !== null && initial.path === p ? initial.data : null) ?? fromSeed(p) ?? fromPool(p);
 
   const [data, setData] = useState<T | null>(() => first(path));
   const [loading, setLoading] = useState(() => path !== null && first(path) === null);
@@ -127,6 +133,7 @@ export function usePreload(paths: readonly (string | null | false | undefined)[]
   const key = paths.filter((p): p is string => !!p).join("\n");
   useEffect(() => {
     if (!client || !key) return;
-    for (const p of key.split("\n")) preloadShared(client, p);
+    // What the server already handed over (`[SSR_SEED, path]`) is not asked again.
+    for (const p of key.split("\n")) if (client.getQueryData([SSR_SEED, p]) === undefined) preloadShared(client, p);
   }, [client, key]);
 }

@@ -46,6 +46,8 @@ describe("robots — search engines", () => {
     "/suche", "/suche?q=Radweg",
     // Open since 12/2026 — advisory members carry `noindex` on the page itself.
     "/council/person?slug=jane-doe",
+    // Open since 12/2026 — the budget pages render on the server for guests.
+    "/haushalt", "/haushalt/schulden", "/haushalt/bereich?name=kultur",
   ])("reads %s", (url) => expect(allowed(r, url)).toBe(true));
 
   it.each([

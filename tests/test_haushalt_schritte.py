@@ -36,7 +36,10 @@ DOKU = (Path(__file__).resolve().parents[1]
         / "docs-site" / "src" / "content" / "docs" / "haushalt.md")
 #: In einer Routengruppe, damit die Übersicht ein eigenes Server-Layout samt
 #: Seitentitel bekommt — das Layout des Bereichs ist das (Client-)Rechte-Gate.
-UEBERSICHT = BEREICH / "(uebersicht)" / "page.tsx"
+#: Seit 12/2026 steht der Quelltext einer Haushaltsseite in ``view.tsx``;
+#: ``page.tsx`` ist nur noch die Server-Hülle, die ihre Daten vorlädt
+#: (components/haushalt/server-seite.tsx).
+UEBERSICHT = BEREICH / "(uebersicht)" / "view.tsx"
 
 #: Der Kicker, den die Seiten schreiben: „Stadtfinanzen Oldenburg · Schritt 9".
 #: Bewusst eng: Ein Kommentar, der beiläufig „Schritt 1" erwähnt (etwa über
@@ -91,7 +94,7 @@ def test_keine_seite_schreibt_ihre_nummer_selbst():
     Quelltext ist ab jetzt der Fehler, nicht die abweichende Zahl darin.
     """
     schreiber = []
-    for page in sorted(BEREICH.rglob("page.tsx")):
+    for page in sorted(BEREICH.rglob("view.tsx")):
         treffer = KICKER.search(page.read_text(encoding="utf-8"))
         if treffer:
             schreiber.append(f"{page.parent.name}: „Schritt {treffer.group(1)}“")
@@ -109,7 +112,7 @@ def test_der_kicker_wird_auch_benutzt():
     """Die Gegenprobe: Der Test oben ist trivial erfüllt, wenn gar keine Seite
     mehr einen Kicker trägt. Also zählen wir, wie viele ihn RECHNEN."""
     nutzer = sum(
-        1 for page in BEREICH.rglob("page.tsx")
+        1 for page in BEREICH.rglob("view.tsx")
         if "<SchrittKicker" in page.read_text(encoding="utf-8"))
     assert nutzer >= 6, (
         f"nur {nutzer} Seiten benutzen <SchrittKicker> — vorher schrieben acht "
@@ -221,7 +224,7 @@ def test_jeder_schritt_heisst_ueberall_gleich():
     abweichungen = []
     for route, t in titel.items():
         ordner = BEREICH / route
-        page = (ordner / "page.tsx").read_text(encoding="utf-8")
+        page = (ordner / "view.tsx").read_text(encoding="utf-8")
         h1 = re.search(r"<h1[^>]*>\s*([^<{]+?)\s*</h1>", page)
         if not h1 or h1.group(1) != t:
             abweichungen.append(f"{route}: Überschrift „{h1.group(1) if h1 else '—'}“, Wegweiser „{t}“")

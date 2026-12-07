@@ -28,7 +28,8 @@ const euro = (v: number | null | undefined) => (v == null ? "—" : `${deZahl(v,
 const datum = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
 
 /** Ohne Stichtag: der jüngste Bericht — die Adresse, die die Seite vorlädt. */
-export const measuresUrl = (subBudget: number) => `/council/budget/measures?sub_budget=${subBudget}`;
+import { measuresUrl } from "@/lib/haushalt-bereich-urls";
+export { measuresUrl };
 
 export function BudgetberichtBereich({ subBudget }: { subBudget: number }) {
   const [asOf, setAsOf] = useState<string | null>(null);
