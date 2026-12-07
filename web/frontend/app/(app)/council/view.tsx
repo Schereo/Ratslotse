@@ -543,18 +543,13 @@ function DecisionsTab({ committees }: { committees: string[] }) {
   // Date range also lives in the URL so the Themenfeld-Rückblicke can deep-link here.
   const dateFrom = sp.get("date_from") ?? "";
   const dateTo = sp.get("date_to") ?? "";
-  // Beschlüsse (votes) / Berichte (reports) / Alle (both) — in the URL so the
-  // Themenfeld-Rückblicke can deep-link to the combined "Alle" view.
+  // Beschlüsse & Berichte (all) / nur Beschlüsse (vote) / nur Berichte (report).
+  // Ohne ?cat= zeigt die Suche beides — so gehen Mitteilungen und Berichte
+  // (z. B. Sachstandsberichte) nicht still unter, und auch Themen-Trefferlisten
+  // behalten ihre volle Menge ohne Sonderregel.
   const catParam = sp.get("cat");
-  /* Ohne ?cat= gilt „nur Beschlüsse" — außer die Liste gehört zu einem eigenen
-     Thema. Dessen Trefferliste enthält beides, und die Voreinstellung schnitt
-     davon still die Berichte weg: Die Karte sagte „40+", die Liste zeigte 25
-     (Tim, Build 12). Ein Thema bringt seine Menge selbst mit; sie zu filtern,
-     ist eine Entscheidung des Nutzers, keine Voreinstellung. */
-  const mode: "vote" | "report" | "all" =
-    catParam === "report" || catParam === "all" ? catParam
-      : catParam === "vote" ? "vote"
-        : topicId ? "all" : "vote";
+  const mode: "all" | "vote" | "report" =
+    catParam === "vote" || catParam === "report" ? catParam : "all";
 
   useEffect(() => {
     api.get<{ fields: PolicyField[] }>("/council/fields").then((d) => setFields(d.fields)).catch(() => {});
@@ -578,7 +573,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
     }>(
       `/council/decisions${qs({
         q: debouncedQ, committee, category: mode === "all" ? "" : mode, sort, field, party,
-        district, location, outcome: mode === "vote" ? outcome : "",
+        district, location, outcome: mode !== "report" ? outcome : "",
         date_from: dateFrom, date_to: dateTo, include_subvotes: showSubvotes ? "1" : "",
         topic: topicId, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE,
       })}`,
@@ -647,12 +642,24 @@ function DecisionsTab({ committees }: { committees: string[] }) {
   const districtValue = districts.find((item) => item.place_id === district || item.name === district)?.place_id ?? district;
 
   // Zeitraum zählt als EIN Filter; Sortierung ist eine Einstellung, kein Filter.
-  const activeFilterCount = [outcome, field, committee, district, location, dateFrom || dateTo].filter(Boolean).length;
+  const activeFilterCount = [mode !== "all" ? mode : "", outcome, field, committee, district, location, dateFrom || dateTo].filter(Boolean).length;
 
   // Ein JSX-Baum, zwei Einbauorte: Desktop inline in der Karte, mobil im Bottom-Sheet.
   const refineFilters = (
     <div className="space-y-3">
-      {mode === "vote" && (
+      <FilterField label="Art">
+        <Segmented
+          className="overflow-x-auto"
+          value={mode}
+          onChange={(m) => setUrlParams({ cat: m === "all" ? "" : m, outcome: m === "report" ? "" : outcome })}
+          options={[
+            { value: "all", label: "Alle" },
+            { value: "vote", label: "Beschlüsse" },
+            { value: "report", label: "Berichte" },
+          ]}
+        />
+      </FilterField>
+      {mode !== "report" && (
         <FilterField label="Ergebnis">
           <Segmented
             className="overflow-x-auto"
@@ -738,21 +745,20 @@ function DecisionsTab({ committees }: { committees: string[] }) {
       </div>
 
       <div className="mt-3 hidden flex-wrap items-center gap-2 md:flex">
-        {/* „Beschlüsse" räumt den cat-Parameter sonst weg, weil es die
-            Voreinstellung ist — unter einem Thema ist die Voreinstellung aber
-            „alle", und die Auswahl spränge sofort dorthin zurück. Dort wird
-            „vote" deshalb ausgeschrieben; überall sonst bleibt die URL kurz. */}
+        {/* Standard ist „Beschlüsse & Berichte" (kein cat-Parameter in der URL);
+            wer auf nur Beschlüsse oder nur Berichte eingrenzt, setzt ?cat=vote
+            bzw. ?cat=report, und der Chip färbt sich als aktiver Filter. */}
         <ChipPopover
-          label="Beschlüsse"
+          label="Art"
           clearable={false}
-          defaultValue="vote"
+          defaultValue="all"
           value={mode}
           options={[
-            { value: "vote", label: "Beschlüsse" },
-            { value: "report", label: "Berichte" },
-            { value: "all", label: "Alle Vorgänge" },
+            { value: "all", label: "Beschlüsse & Berichte" },
+            { value: "vote", label: "Nur Beschlüsse" },
+            { value: "report", label: "Nur Berichte" },
           ]}
-          onChange={(m) => setUrlParams({ cat: m === "vote" && !topicId ? "" : m, outcome: "" })}
+          onChange={(m) => setUrlParams({ cat: m === "all" ? "" : m, outcome: m === "report" ? "" : outcome })}
         />
         {fields.length > 0 && (
           <ChipPopover
@@ -784,7 +790,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
           options={committees.map((c) => ({ value: c, label: shortCommittee(c), sub: hasShortCommittee(c) ? c : undefined }))}
           onChange={(v) => { setCommittee(v); }}
         />
-        {mode === "vote" && (
+        {mode !== "report" && (
           <ChipPopover
             label="Ergebnis"
             value={outcome}
@@ -826,6 +832,12 @@ function DecisionsTab({ committees }: { committees: string[] }) {
         </Sheet>
         {activeFilterCount > 0 && (
           <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {mode !== "all" && (
+              <FilterChip
+                label={mode === "vote" ? "Nur Beschlüsse" : "Nur Berichte"}
+                onClear={() => setUrlParams({ cat: "", outcome: mode === "report" ? "" : outcome })}
+              />
+            )}
             {outcome && (
               <FilterChip
                 label={`Ergebnis: ${OUTCOME_CHIPS.find((o) => o.value === outcome)?.label ?? outcome}`}
@@ -913,7 +925,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
         ) : decisions.length === 0 ? (
           <EmptyState
             mascot="search"
-            title={`Keine ${isReport ? "Berichte" : "Beschlüsse"} gefunden`}
+            title={mode === "all" ? "Keine Beschlüsse oder Berichte gefunden" : isReport ? "Keine Berichte gefunden" : "Keine Beschlüsse gefunden"}
             hint={
               otherCategoryTotal > 0 && query
                 ? `In ${isReport ? "den Beschlüssen" : "Berichten & Mitteilungen"} gibt es ${otherCategoryTotal} ${otherCategoryTotal === 1 ? (isReport ? "Treffer" : "Bericht") : (isReport ? "Treffer" : "Berichte")} zu „${query}“. Oder frag den Rat direkt.`
@@ -925,7 +937,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
                   <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() => setUrlParams({ cat: "all", outcome: "" })}
+                    onClick={() => setUrlParams({ cat: "", outcome: "" })}
                   >
                     {isReport
                       ? `${otherCategoryTotal} ${otherCategoryTotal === 1 ? "Beschluss" : "Beschlüsse"} anzeigen`
@@ -958,7 +970,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
                 unsichtbare Zeile, die die Änderung ansagt. */}
             <p className="sr-only" role="status" aria-live="polite">
               {loading
-                ? "Beschlüsse werden geladen"
+                ? "Vorgänge werden geladen"
                 : `${totalLabel} ${noun} gefunden${query ? ` zu ${query}` : ""}`
                   + (totalPages > 1 ? `, Seite ${page} von ${totalPages}` : "")}
             </p>
@@ -976,7 +988,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
               {otherCategoryTotal > 0 && query && mode !== "all" && (
                 <button
                   type="button"
-                  onClick={() => setUrlParams({ cat: "all", outcome: "" })}
+                  onClick={() => setUrlParams({ cat: "", outcome: "" })}
                   className="inline-flex min-h-6 items-center gap-1 rounded-full border border-primary/30 bg-primary/[0.05] px-2.5 py-0.5 text-xs font-medium text-primary transition-colors hover:bg-primary/[0.1]"
                 >
                   {mode === "vote"
@@ -1733,7 +1745,7 @@ function FragenBruecke() {
 // Navigation between these views now lives in the left sidebar (Ratsinfo section),
 // so the page only needs a per-view title/description instead of an in-page tab bar.
 const TAB_META: Record<Tab, { title: string; description: string }> = {
-  decisions: { title: "Suche", description: "Beschlüsse des Stadtrats durchsuchen — nach Stichwort, Ausschuss, Ergebnis und Zeitraum." },
+  decisions: { title: "Suche", description: "Beschlüsse und Berichte des Stadtrats durchsuchen — nach Stichwort, Ausschuss, Ergebnis und Zeitraum." },
   sessions: { title: "Sitzungen", description: "Sitzungen und Tagesordnungen von Rat und Ausschüssen." },
   // Bis 10/2026 „Themen" — genau wie „Meine Themen" (Tab-Leiste: „Themen"),
   // aber etwas anderes: Hier stehen die Orte, Projekte und Organisationen,

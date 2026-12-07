@@ -218,11 +218,12 @@ export default function DashboardPage() {
                   : "Noch keine neuen Beschlüsse — die Protokolle erscheinen meist ein bis drei Wochen nach einer Sitzung."}
               </p>
               {/* Design 28a/S5: Die auffälligste Zahl des Screens war in dieser
-                  Variante der einzige Inhalt ohne Ziel. Die Suche kennt
-                  date_from längst — es fehlte nur der Link dorthin. */}
+                  Variante der einzige Inhalt ohne Ziel. `cat=vote` ist hier
+                  ausdrücklich gesetzt, weil die Karte nur Beschlüsse zählt,
+                  während die Suche standardmäßig Beschlüsse und Berichte zeigt. */}
               {zahl.count > 0 && (
                 <Link
-                  href={`/council?tab=decisions&date_from=${zahl.date_from ?? lastWeekIso(zahl.window_days)}`}
+                  href={`/council?tab=decisions&cat=vote&date_from=${zahl.date_from ?? lastWeekIso(zahl.window_days)}`}
                   className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
                 >
                   Diese {zahl.count} ansehen <ArrowRight className="h-3.5 w-3.5" />

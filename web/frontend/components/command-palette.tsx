@@ -169,7 +169,7 @@ export function CommandPalette() {
       // Dieselben Namen wie Seitenleiste und Tab-Leiste (bis 10/2026 hieß
       // „Heute" hier „Übersicht" und die Suche „Beschlüsse").
       { key: "nav-dash", section: "Navigation", label: "Heute", icon: Home, run: () => go("/dashboard") },
-      { key: "nav-besch", section: "Navigation", label: "Suche — Beschlüsse", icon: Gavel, run: () => go("/council?tab=decisions") },
+      { key: "nav-besch", section: "Navigation", label: "Suche — Beschlüsse & Berichte", icon: Gavel, run: () => go("/council?tab=decisions") },
       { key: "nav-sitz", section: "Navigation", label: "Sitzungen", icon: CalendarDays, run: () => go("/council?tab=sessions") },
       { key: "nav-themen", section: "Navigation", label: "Orte, Projekte & Organisationen", icon: Tag, run: () => go("/council?tab=themen") },
       { key: "nav-karte", section: "Navigation", label: "Mein Viertel — Stadtkarte", icon: MapPinned, run: () => go("/karte") },
