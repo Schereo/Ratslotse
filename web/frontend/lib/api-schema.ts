@@ -29556,6 +29556,7 @@ export interface operations {
                 topic?: number | null;
                 limit?: number;
                 offset?: number;
+                preview?: boolean;
             };
             header?: never;
             path?: never;
@@ -31084,6 +31085,7 @@ export interface operations {
                 scope?: string;
                 limit?: number;
                 offset?: number;
+                preview?: boolean;
             };
             header?: never;
             path?: never;
@@ -35786,4 +35788,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 6f4d5fdf26262bdbca09388ea61483e6c3f4361a24e7915a6c98827339b00b3b
+// vertrag-sha256: aa3064f4d4b86fba499ac877c8d12ae433beddc397703c3384fc7efe19b7498d

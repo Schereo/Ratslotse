@@ -364,6 +364,7 @@ def sessions(
     scope: str = Query("all", pattern="^(all|upcoming|recent)$"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
+    preview: bool = Query(False),
     user: dict = Depends(require_active),
     store: CouncilStore = Depends(get_council_store),
     ratslotse: Store = Depends(get_store),
@@ -2332,7 +2333,7 @@ def _agenda_aenderungen(store: CouncilStore, ksinr: int) -> list[dict]:
 
 
 _SEARCH_RECENT_LOCK = threading.Lock()
-_SEARCH_RECENT: dict[int, tuple[str, float]] = {}
+_SEARCH_RECENT: dict[tuple[str, int], tuple[str, float]] = {}
 _SEARCH_DEDUPE_WINDOW_S = 15.0
 
 
@@ -2341,35 +2342,36 @@ def _record_search_activity(
     user_id: int,
     query: str,
     *,
-    limit: int,
-    offset: int,
+    offset: int = 0,
+    preview: bool = False,
     client: str = "web",
 ) -> None:
     """Zählt echte Suchabsichten statt Live-Tipp-Vorschauen oder Blättern.
 
-    - Befehls-Palette (⌘K) schickt Live-Vorschauen mit ``limit <= 5``.
+    - Befehls-Palette (⌘K) markiert Live-Vorschauen mit ``preview=True``.
     - Blättern (``offset > 0``) ist dieselbe Suche.
     - Schnelle Tipp-Präfixe („Flie“ → „Flieger“ → „Fliegerhorst“) oder
       identische Abfragen desselben Kontos binnen 15 s zählen genau einmal.
     """
     norm = " ".join((query or "").split()).lower()
-    if not norm or limit <= 5 or offset > 0:
+    if not norm or preview or offset > 0:
         return
     now = time.monotonic()
+    key = (str(getattr(ratslotse, "path", "")), user_id)
     with _SEARCH_RECENT_LOCK:
-        prev = _SEARCH_RECENT.get(user_id)
+        prev = _SEARCH_RECENT.get(key)
         if prev is not None:
             prev_q, prev_t = prev
             if (now - prev_t) < _SEARCH_DEDUPE_WINDOW_S and (
                 norm == prev_q or norm.startswith(prev_q) or prev_q.startswith(norm)
             ):
-                _SEARCH_RECENT[user_id] = (norm, now)
+                _SEARCH_RECENT[key] = (norm, now)
                 return
         if len(_SEARCH_RECENT) > 512:
             cutoff = now - _SEARCH_DEDUPE_WINDOW_S
             for k in [uid for uid, (_q, ts) in _SEARCH_RECENT.items() if ts < cutoff]:
                 _SEARCH_RECENT.pop(k, None)
-        _SEARCH_RECENT[user_id] = (norm, now)
+        _SEARCH_RECENT[key] = (norm, now)
     ratslotse.record_activity(user_id, "search", client)
 
 
@@ -2399,6 +2401,7 @@ def decisions(
     topic: int | None = Query(None, ge=1),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
+    preview: bool = Query(False),
     user: dict = Depends(require_active),
     store: CouncilStore = Depends(get_council_store),
     ratslotse: Store = Depends(get_store),
@@ -2413,10 +2416,10 @@ def decisions(
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Unbekannter Beschlussort.")
     # Design 20a: die Beschluss-Suche zählt fürs Admin-Panel (Block
     # `features.suche`). Gezählt wird eine echte Suchabsicht — keine ⌘K-Vorschau
-    # (`limit <= 5`), kein Blättern (`offset > 0`) und keine Tipp-Präfix-Kette.
+    # (`preview=True`), kein Blättern (`offset > 0`) und keine Tipp-Präfix-Kette.
     if q.strip():
         _record_search_activity(
-            ratslotse, user["id"], q, limit=limit, offset=offset,
+            ratslotse, user["id"], q, offset=offset, preview=preview,
             client=client_kind(request),
         )
     only_ids: list[int] | None = None

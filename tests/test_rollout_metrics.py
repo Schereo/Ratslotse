@@ -61,12 +61,12 @@ def test_search_activity_dedupe_ignoriert_palette_praefixe_und_blaettern(tmp_pat
     try:
         council_router._SEARCH_RECENT.clear()  # noqa: SLF001
         for q in ("Flie", "Flieger", "Fliegerhorst"):
-            council_router._record_search_activity(store, 42, q, limit=5, offset=0, client="web")
+            council_router._record_search_activity(store, 42, q, offset=0, preview=True, client="web")
         for q in ("Flie", "Flieger", "Fliegerhorst"):
-            council_router._record_search_activity(store, 42, q, limit=50, offset=0, client="web")
-        council_router._record_search_activity(store, 42, "Fliegerhorst", limit=50, offset=50, client="web")
+            council_router._record_search_activity(store, 42, q, offset=0, preview=False, client="web")
+        council_router._record_search_activity(store, 42, "Fliegerhorst", offset=50, preview=False, client="web")
         # Ein anderes Suchthema desselben Kontos zählt aber neu:
-        council_router._record_search_activity(store, 42, "Stadion", limit=50, offset=0, client="web")
+        council_router._record_search_activity(store, 42, "Stadion", offset=0, preview=False, client="web")
         cnt = store._conn.execute(  # noqa: SLF001
             "SELECT COALESCE(SUM(count), 0) FROM user_activity WHERE owner_id = 42 AND feature = 'search'"
         ).fetchone()[0]
