@@ -7,6 +7,16 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.4.0] – 2026-12-07
+
+### Geändert
+- **Der Haushalt ist für Suchmaschinen und KI-Suchen lesbar.** Die Übersicht und
+  alle Haushaltsseiten kommen jetzt mit ihren Zahlen fertig vom Server, statt
+  erst im Browser zu laden — auch jeder der dreizehn Bereiche hat eine eigene
+  Seite in der Sitemap. Die Seitentitel nennen jetzt die Stadt („Schulden der
+  Stadt · Haushalt der Stadt Oldenburg“), eine Bereichsseite ihren Bereich. Wer
+  ohne Konto liest, sieht die Seite sofort vollständig. (#2107)
+
 ## [3.3.0] – 2026-12-07
 
 ### Hinzugefügt
@@ -10957,7 +10967,8 @@ Open-Source-Go-Live von Ratslotse.
 *Dieser Changelog beginnt mit dem Open-Source-Release von Ratslotse. Die
 Entwicklungshistorie davor ist nicht Teil dieses Repositories.*
 
-[Unreleased]: https://github.com/Schereo/Ratslotse/compare/v3.3.0...main
+[Unreleased]: https://github.com/Schereo/Ratslotse/compare/v3.4.0...main
+[3.4.0]: https://github.com/Schereo/Ratslotse/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/Schereo/Ratslotse/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/Schereo/Ratslotse/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/Schereo/Ratslotse/compare/v3.0.0...v3.1.0
