@@ -124,7 +124,34 @@ def _read_crontab() -> str:
     return result.stdout
 
 
-def verify_systemd_permissions() -> None:
+#: Die Weiche von Blau/Grün (deploy/blaugruen/README.md). Gibt es sie,
+#: steuert der Deploy die Units der Farben, nicht mehr die alten.
+WEICHE = Path("/etc/nginx/ratslotse/aktiv.conf")
+
+
+def sudo_commands(weiche: Path = WEICHE) -> list[tuple[str, ...]]:
+    """Was der Deploy ohne Passwort dürfen muss, je nach Aufbau der VM.
+
+    Mit Weiche: Start, Stopp und Neustart beider Units beider Farben
+    (scripts/blaugruen.py, der Cutover hinter der Barriere) und das
+    Umschalten. Die Freigaben legt deploy/blaugruen/einrichten.sh an.
+    """
+    if not weiche.is_symlink():
+        return [
+            ("/bin/systemctl", "stop", "nwz-web-api"),
+            ("/bin/systemctl", "start", "nwz-web-api"),
+            ("/bin/systemctl", "restart", "nwz-web-frontend"),
+        ]
+    commands: list[tuple[str, ...]] = []
+    for farbe in ("blau", "gruen"):
+        for unit in ("nwz-web-api", "nwz-web-frontend"):
+            for action in ("start", "stop", "restart"):
+                commands.append(("/bin/systemctl", action, f"{unit}@{farbe}"))
+        commands.append(("/usr/local/sbin/ratslotse-umschalten", farbe))
+    return commands
+
+
+def verify_systemd_permissions(weiche: Path = WEICHE) -> None:
     """Require the effective matching policy to disable authentication.
 
     ``sudo -n -l COMMAND`` alone is insufficient: with sudoers' default
@@ -133,15 +160,11 @@ def verify_systemd_permissions() -> None:
     sudo 1.9.15, ``-ll COMMAND`` includes the effective matching rule and its
     ``!authenticate`` option. Older/abridged output is rejected fail-closed.
     """
-    commands = (
-        ("stop", "nwz-web-api"),
-        ("start", "nwz-web-api"),
-        ("restart", "nwz-web-frontend"),
-    )
-    for action, unit in commands:
+    for command in sudo_commands(weiche):
+        shown = " ".join(command)
         try:
             result = subprocess.run(
-                ["sudo", "-n", "-ll", "/bin/systemctl", action, unit],
+                ["sudo", "-n", "-ll", *command],
                 capture_output=True,
                 text=True,
                 timeout=10,
@@ -151,7 +174,7 @@ def verify_systemd_permissions() -> None:
             raise PreflightError("sudoers-Rechte konnten nicht geprüft werden") from error
         if result.returncode != 0:
             raise PreflightError(
-                f"Passwordless sudo fehlt: /bin/systemctl {action} {unit}"
+                f"Passwordless sudo fehlt: {shown}"
             )
         option_lines = [
             line.split(":", 1)[1]
@@ -166,7 +189,7 @@ def verify_systemd_permissions() -> None:
         if "!authenticate" not in options:
             raise PreflightError(
                 "Explizites NOPASSWD ist in der effektiven sudo-Regel nicht "
-                f"nachweisbar: /bin/systemctl {action} {unit} "
+                f"nachweisbar: {shown} "
                 "(sudo >= 1.9.15 mit verbose policy listing erforderlich)"
             )
 

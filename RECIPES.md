@@ -204,7 +204,8 @@ The things people forget:
    runbook **after** the deploy. What is written there is written nowhere else.
 3. **Flags on prod.** Whatever should become visible with this release goes
    into `FEATURE_FLAGS` of the prod `.env` (comma-separated, see
-   `kern/features.py`) — then `sudo systemctl restart nwz-web-api`: the list is
+   `kern/features.py`) — then `cd ~/app && python3 scripts/blaugruen.py neustart`
+   (restarts the live colour, `deploy/blaugruen/README.md`): the list is
    read at startup, not per request. Without a restart the flag stays off
    although it is in the file. `curl -s https://ratslotse.de/api/app-config`
    shows what is really on.

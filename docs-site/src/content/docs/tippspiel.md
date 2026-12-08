@@ -302,7 +302,8 @@ FEATURE_FLAGS=wahlabend,tippspiel
 ```
 
 in der `.env` setzen (Sicherung als `.env.bak-<datum>`, wie am 07.09.2026),
-dann `sudo systemctl restart nwz-web-api`. `curl -s
+dann `cd ~/app && python3 scripts/blaugruen.py neustart` (startet die aktive
+Farbe neu). `curl -s
 https://ratslotse.de/api/app-config` muss danach beide Namen nennen.
 `/tipp/live` auf dem Beamer öffnen, Theme wählen, QR-Ansicht steht.
 

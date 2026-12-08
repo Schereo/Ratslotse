@@ -36,8 +36,19 @@ instead of the broken view).
 (`.github/workflows/deploy.yml`, trigger `pull_request: types:[closed]` +
 `merged == true`) — a direct push to `main` does **not** deploy. The action
 builds the docs, rsyncs the code to the server (via SSH ProxyJump, target
-hosts as GitHub secrets) and restarts the systemd services. `.env`, `data/`
+hosts as GitHub secrets) and puts the new state into service. `.env`, `data/`
 and `.venv/` are not overwritten.
+
+**Two ways since 12/2026** ([`deploy/blaugruen/README.md`](../../deploy/blaugruen/README.md)):
+if no file with schema or migrations changed since the deployed commit
+(`data/.ausgeliefert`, decided by `scripts/deploy_weg.py` before barrier and
+rsync), the deploy goes **blue/green without downtime**, as on dev. Otherwise,
+or when in doubt, it runs behind the **maintenance barrier** as before, on the
+units of the active colour. Measured over 20.11.–08.12.2026, 44 of 60 deploys
+would have gone without downtime. The units are `nwz-web-api@blau|gruen` /
+`nwz-web-frontend@blau|gruen`; `python3 scripts/blaugruen.py status` shows
+which one is live. After changing `.env` (feature flags, `APP_MIN_BUILD`):
+`python3 scripts/blaugruen.py neustart`.
 
 **During the maintenance barrier users see a maintenance page** (since
 12/2026). The barrier marker `data/.release-maintenance` stands from before the
@@ -167,8 +178,8 @@ the new state starts as the second colour next to the running one, is
 smoke-tested, an nginx switch on the VM flips `:3000` and `127.0.0.1:8000` over,
 and only then does the old colour stop — no gap between stop and start any
 more. The units are `nwz-web-api@blau|gruen` / `nwz-web-frontend@blau|gruen`;
-`python3 scripts/blaugruen.py status` shows which one is live. Prod stays
-completely untouched (still the restart behind the maintenance barrier). **No force push to `dev`** —
+`python3 scripts/blaugruen.py status` shows which one is live. Prod takes the
+same path when no schema file changed (see above). **No force push to `dev`** —
 since the switch the branch carries shared history.
 
 **There is no second instance any more.** From 09 to 11/2026 the same VM ran

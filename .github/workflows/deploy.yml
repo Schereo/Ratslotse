@@ -1,6 +1,16 @@
 # Der Prod-Deploy: Nur ein gemergter Pull Request nach `main` löst ihn aus.
 # Erst läuft die Testsuite, dann baut der Lauf die Doku, überträgt den Code,
-# startet die Dienste neu und prüft sie mit der Rauchprobe.
+# bringt den neuen Stand in Betrieb und prüft ihn mit der Rauchprobe.
+#
+# ZWEI WEGE seit 12/2026 (deploy/blaugruen/README.md):
+#   blaugruen  Kein Schema geändert: Die andere Farbe startet neben der
+#              laufenden, wird geprüft, die Weiche schaltet um. Kein Ausfall.
+#   wartung    Schema geändert (oder unklar): Wartungsbarriere, API aus,
+#              Snapshot, Migration, Vorprobe, Neustart. Rund zwei Minuten
+#              Wartungsseite, wie bis 12/2026 bei jedem Deploy.
+# Welcher Weg, entscheidet „Deploy-Weg wählen“ (scripts/deploy_weg.py) vor
+# Barriere und rsync. Ohne Weiche auf der VM (nicht eingerichtet oder
+# zurückgebaut) heißt der Weg `alt`: der Barriere-Weg mit den alten Units.
 name: Deploy to VPS
 
 on:
@@ -19,6 +29,11 @@ on:
   # Review und Release. Beide Jobs prüfen deshalb `github.ref`; ein Start von
   # einem anderen Zweig endet als übersprungen statt als Deploy.
   workflow_dispatch:
+    inputs:
+      wartung:
+        description: "Mit Wartungsbarriere deployen, auch wenn sich kein Schema geändert hat"
+        type: boolean
+        default: false
 
 # Deploys müssen sich strikt abwechseln. Zwei kurz hintereinander gemergte PRs
 # starteten sonst zwei Läufe, die gleichzeitig `npm ci` auf demselben Server
@@ -163,6 +178,35 @@ jobs:
               --require-no-cron --wait-for-cron 600
           ' < scripts/verify_release_runtime.py
 
+      # WELCHER WEG. Vor Barriere und rsync: Danach liefe ein neu gestarteter
+      # Cron schon mit dem neuen Code und migrierte, was anstünde.
+      #
+      # `blaugruen` nur, wenn die VM eine Weiche hat UND sich seit dem
+      # ausgelieferten Commit (data/.ausgeliefert, schreibt dieser Workflow am
+      # Ende) keine Datei mit Schema oder Migrationen geändert hat
+      # (scripts/deploy_weg.py). Im Zweifel `wartung`. Scheitert schon die
+      # Frage an den Server, bricht der Schritt ab, vor der Barriere, also
+      # folgenlos.
+      - name: Deploy-Weg wählen
+        id: weg
+        run: |
+          vm=$(ssh target 'if [ -L /etc/nginx/ratslotse/aktiv.conf ]; then echo blaugruen; else echo alt; fi')
+          case "$vm" in
+            alt) weg=alt; echo "Die VM hat keine Weiche: Barriere-Weg mit den alten Units." ;;
+            blaugruen)
+              weg=wartung
+              basis=$(ssh target 'cat ~/app/data/.ausgeliefert 2>/dev/null || true')
+              if [ "${{ inputs.wartung }}" = "true" ]; then
+                echo "Von Hand verlangt: mit Wartungsbarriere."
+              elif python3 scripts/deploy_weg.py --basis "$basis" --ziel "$GITHUB_SHA"; then
+                weg=blaugruen
+              fi
+              ;;
+            *) echo "Unerwartete Antwort vom Server: $vm"; exit 1 ;;
+          esac
+          echo "Weg: $weg"
+          echo "weg=$weg" >> "$GITHUB_OUTPUT"
+
       # Der Marker liegt in data/ (vom rsync ausgeschlossen) und muss VOR dem
       # ersten neuen Python-Modul existieren. Der laufende alte API-Prozess
       # darf bis zum fertigen Build weiterarbeiten; ein während rsync neu
@@ -172,6 +216,7 @@ jobs:
       # manueller Recovery-Fall, kein Anlass zum Überschreiben.
       - name: Enter release maintenance barrier
         id: cutover
+        if: steps.weg.outputs.weg != 'blaugruen'
         run: |
           ssh target '
             set -eu
@@ -215,9 +260,12 @@ jobs:
             --exclude 'web/frontend/.next/'
             --exclude 'web/frontend/.next-dev/'
             # Der Build neben dem laufenden Server und der Rest eines
-            # abgebrochenen Umschaltens (s. „Restart services and rebuild web").
+            # abgebrochenen Umschaltens (s. „Cutover hinter der Wartungsbarriere").
             --exclude 'web/frontend/.next-build/'
             --exclude 'web/frontend/.next-alt/'
+            # Die Builds der beiden Farben (Blau/Grün, scripts/blaugruen.py).
+            --exclude 'web/frontend/.next-blau/'
+            --exclude 'web/frontend/.next-gruen/'
             # Dasselbe für die Module (scripts/install_frontend_modules.py):
             # der neue Baum vor dem Tausch und der alte danach. Beide räumt
             # das Skript selbst; rsync soll an ihnen nicht scheitern.
@@ -242,6 +290,8 @@ jobs:
             --filter 'P /web/frontend/.next-dev/'
             --filter 'P /web/frontend/.next-build/'
             --filter 'P /web/frontend/.next-alt/'
+            --filter 'P /web/frontend/.next-blau/'
+            --filter 'P /web/frontend/.next-gruen/'
             --filter 'P /web/frontend-modules-staging/'
             --filter 'P /web/frontend/node_modules-old-*/'
             --filter 'P /web/frontend/public/docs/'
@@ -269,7 +319,7 @@ jobs:
             -e "ssh" \
             docs-site/dist/ target:~/app/web/frontend/public/docs/
 
-      - name: Restart services and rebuild web
+      - name: Build web next to the running server
         uses: ./.github/actions/ssh
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -284,7 +334,8 @@ jobs:
           script: |
             set -e
             cd ~/app
-            # Backend deps (idempotent) + frontend build, then restart web services.
+            # Backend deps (idempotent) + frontend build. In Betrieb geht der
+            # Build erst in einem der beiden Schritte danach (je nach Weg).
             .venv/bin/pip install -q -r requirements.txt -r web/backend/requirements.txt \
               -c constraints.txt
             # MODULE NEBEN DEM LAUFENDEN SERVER: Bis 11/2026 stand hier
@@ -305,8 +356,9 @@ jobs:
             # Frontends — gemessen rund eine Minute je Deploy — kam
             # ratslotse.de ungestaltet. Jetzt entsteht der Build in
             # `.next-build` (next.config.mjs, NEXT_DIST_DIR) und rückt erst
-            # unmittelbar vor `restart nwz-web-frontend` an die Stelle von
-            # `.next` („Umschalten" unten). Bricht der Lauf vorher ab, läuft
+            # unmittelbar vor dem Neustart des Frontends an die Stelle von
+            # `.next` („Umschalten" im Cutover). Mit Blau/Grün bekommt ihn die
+            # neue Farbe als `.next-blau` bzw. `.next-gruen`. Bricht der Lauf vorher ab, läuft
             # das Frontend auf dem alten, heilen Build weiter.
             #
             # OHNE WEBPACK-CACHE: Das `rm -rf` lässt jeden Build leer
@@ -342,6 +394,70 @@ jobs:
             # (frontend-restart) schaltet ihn nur mit dieser Marke ein.
             touch web/frontend/.next-build/.geprueft
 
+      # OHNE AUSFALL: Die andere Farbe startet mit dem neuen Build, wird
+      # gegen ihre eigene API geprüft (Rauchprobe, Startseite samt Skript),
+      # dann stellt die Weiche um, und dieselbe Probe läuft noch einmal durch
+      # die Weiche. Ist sie rot, geht die Weiche zurück. Die alte Farbe stoppt
+      # erst danach. Rückgabe 1 heißt: nicht umgeschaltet, die alte Farbe
+      # liefert weiter aus. Der Alarm unten bleibt dann still, weil Prod
+      # nicht betroffen ist (scripts/alarm.py misst Weiche und Farbe).
+      - name: Umschalten ohne Ausfall (Blau/Grün)
+        if: steps.weg.outputs.weg == 'blaugruen'
+        uses: ./.github/actions/ssh
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.VPS_SSH_PORT }}
+          proxy_host: ${{ secrets.VPS_PROXY_HOST }}
+          proxy_username: ${{ secrets.VPS_PROXY_USER }}
+          proxy_key: ${{ secrets.SSH_PRIVATE_KEY }}
+          known_hosts: ${{ secrets.VPS_KNOWN_HOSTS }}
+          proxy_port: ${{ secrets.VPS_SSH_PORT }}
+          script: |
+            set -e
+            cd ~/app
+            set +e
+            .venv/bin/python scripts/blaugruen.py deploy --build web/frontend/.next-build
+            bg_rc=$?
+            set -e
+            rand_rot=0
+            if [ "$bg_rc" = "2" ]; then
+              rand_rot=1
+            elif [ "$bg_rc" != "0" ]; then
+              exit "$bg_rc"
+            fi
+            # Der Stand, gegen den der nächste Deploy seinen Weg wählt.
+            printf '%s\n' "${{ github.sha }}" > data/.ausgeliefert
+            if [ "$rand_rot" = "1" ]; then
+              .venv/bin/python scripts/alarm.py --root . \
+                --betreff "Ratslotse – Deploy durch, aber etwas ist kaputt" \
+                --text "Der Deploy von ${{ github.sha }} ist durchgelaufen (Blau/Grün, ohne Ausfall) und die Seite laeuft. Einzelne Endpunkte ausserhalb des Kerns haben die Rauchprobe aber nicht bestanden.
+
+            Welche, steht im Lauf: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+                || echo "Alarm-Mail fehlgeschlagen (der Deploy bleibt gruen)."
+            fi
+
+      # HINTER DER WARTUNGSBARRIERE: der Weg für Schema-Änderungen und für
+      # eine VM ohne Weiche. Welche Units, sagt `blaugruen.py einheiten`: die
+      # der aktiven Farbe oder die alten. Sonst ist der Ablauf derselbe wie
+      # vor Blau/Grün; die Farbe wechselt hier nicht.
+      - name: Cutover hinter der Wartungsbarriere
+        if: steps.weg.outputs.weg != 'blaugruen'
+        uses: ./.github/actions/ssh
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.VPS_SSH_PORT }}
+          proxy_host: ${{ secrets.VPS_PROXY_HOST }}
+          proxy_username: ${{ secrets.VPS_PROXY_USER }}
+          proxy_key: ${{ secrets.SSH_PRIVATE_KEY }}
+          known_hosts: ${{ secrets.VPS_KNOWN_HOSTS }}
+          proxy_port: ${{ secrets.VPS_SSH_PORT }}
+          script: |
+            set -e
+            cd ~/app
             # Ab hier darf kein alter Prozess mehr schreiben: Neue Store-
             # Instanzen respektieren den Marker, der API-Dienst wird gestoppt,
             # und der Prozess-Scan fängt noch laufende Cron-/Ops-Prozesse ab,
@@ -353,10 +469,15 @@ jobs:
               echo "BLOCKIERT: $wartung fehlt oder gehört nicht zu diesem Commit."
               exit 1
             fi
+            # Die Units, die gerade ausliefern: nwz-web-api@blau usw. oder ohne
+            # Weiche die alten. Dazu das Build-Verzeichnis des Frontends.
+            einheiten=$(.venv/bin/python scripts/blaugruen.py einheiten)
+            eval "$einheiten"
+            echo "Cutover: $api_unit, $web_unit, Build in web/frontend/$next_dir"
             cutover_aktiv=1
             vorprobe_pid=""
             trap 'if [ -n "$vorprobe_pid" ]; then kill "$vorprobe_pid" 2>/dev/null || true; fi; if [ "$cutover_aktiv" = 1 ]; then echo "BLOCKIERT: Wartungsbarriere bleibt aktiv; API wird nicht automatisch gestartet."; fi' EXIT
-            sudo /bin/systemctl stop nwz-web-api
+            sudo /bin/systemctl stop "$api_unit"
             .venv/bin/python scripts/verify_release_runtime.py \
               --root . --minimum-app-build 19 --require-quiescent \
               --quiescent-timeout 120
@@ -379,7 +500,8 @@ jobs:
             # Wartungsbarriere ist noch oben — ein Fehler lässt beides so und
             # bricht ab, genau wie jeder andere Fehler in diesem Abschnitt.
             #
-            # Gestartet wird wie die echte Unit (`deploy/nwz-web-api.service`),
+            # Gestartet wird wie die echte Unit (`deploy/nwz-web-api.service`,
+            # mit Blau/Grün `deploy/blaugruen/nwz-web-api@.service`),
             # nur auf einem Ersatzport: dasselbe Arbeitsverzeichnis, dasselbe
             # venv, dieselbe `.env` (die liest `app/config.py` selbst).
             vorprobe_port=8010
@@ -455,22 +577,22 @@ jobs:
             rm -f "$wartung"
             cutover_aktiv=0
             trap - EXIT
-            sudo /bin/systemctl start nwz-web-api
+            sudo /bin/systemctl start "$api_unit"
             # UMSCHALTEN, unmittelbar vor dem Neustart des Frontends: zwei
             # Umbenennungen auf derselben Platte, dann stoppt systemd den
             # alten Prozess. Ein Rest eines abgebrochenen Laufs wird davor
             # weggeräumt, der alte Build danach — beides kostet Sekunden, die
-            # nicht zwischen Umschalten und Neustart gehören. Die sudo-Zeilen
-            # bleiben wörtlich dieselben (sudoers erlaubt genau diese).
+            # nicht zwischen Umschalten und Neustart gehören. sudoers erlaubt
+            # genau diese Aufrufe, je Unit einzeln.
             rm -rf web/frontend/.next-alt
-            if [ -d web/frontend/.next ]; then mv web/frontend/.next web/frontend/.next-alt; fi
-            mv web/frontend/.next-build web/frontend/.next
-            sudo /bin/systemctl restart nwz-web-frontend
+            if [ -d "web/frontend/$next_dir" ]; then mv "web/frontend/$next_dir" web/frontend/.next-alt; fi
+            mv web/frontend/.next-build "web/frontend/$next_dir"
+            sudo /bin/systemctl restart "$web_unit"
             rm -rf web/frontend/.next-alt
 
             # Erst wenn beide Dienste wirklich antworten, gilt der Deploy als
             # geglückt. Ohne diese Prüfung meldete der Lauf „success", während
-            # ratslotse.de längst 502 lieferte (nwz-web-frontend hing in einer
+            # ratslotse.de längst 502 lieferte (das Frontend hing in einer
             # Neustart-Schleife, `next: not found`) — der Ausfall fiel erst
             # dadurch auf, dass sich jemand nicht anmelden konnte.
             for i in $(seq 1 30); do
@@ -484,8 +606,8 @@ jobs:
             done
             if [ -z "$bereit" ]; then
               echo "FEHLER: Dienste antworten 60s nach dem Neustart nicht."
-              systemctl is-active nwz-web-api nwz-web-frontend || true
-              journalctl -u nwz-web-frontend -n 30 --no-pager || true
+              systemctl is-active "$api_unit" "$web_unit" || true
+              journalctl -u "$web_unit" -n 30 --no-pager || true
               exit 1
             fi
 
@@ -510,6 +632,8 @@ jobs:
             elif [ "$probe_rc" != "0" ]; then
               exit "$probe_rc"
             fi
+            # Der Stand, gegen den der nächste Deploy seinen Weg wählt.
+            printf '%s\n' "${{ github.sha }}" > data/.ausgeliefert
 
             # Der Deploy ist durch, die Seite läuft — aber etwas ist kaputt.
             # Ohne diese Mail bliebe es bei einer Zeile im Actions-Protokoll,

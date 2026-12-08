@@ -14,12 +14,17 @@ name: Ops – Wartungsbarriere & Generalprobe (Prod)
 # nachweislich abgebrochenen Deploy (Actions-Lauf rot, Marker steht). Läuft
 # ein Deploy, wartet der Job dank derselben concurrency-Gruppe, bis er fertig
 # ist. Danach: `gh workflow run deploy.yml --ref main`.
+#
+# Blau/Grün (seit 12/2026, deploy/blaugruen/README.md): Die Units heißen dann
+# nwz-web-api@blau usw., das Build-Verzeichnis .next-blau. Welche gerade
+# ausliefern, sagt `scripts/blaugruen.py einheiten`; ohne Weiche sind es die
+# alten Namen. Die Aktionen wirken immer auf die aktive Farbe.
 
 on:
   workflow_dispatch:
     inputs:
       aktion:
-        description: "status = nur anzeigen · aufheben = Barriere entfernen (nur nach abgebrochenem Deploy) · api-start = Barriere weg + nwz-web-api starten (nach abgebrochenem Cutover) · frontend-restart = nwz-web-frontend neu starten (schaltet einen geprüften, liegengebliebenen neuen Build ein) · probe = Generalprobe der Streaming-Transkription (60 s O1-Stream)"
+        description: "status = nur anzeigen · aufheben = Barriere entfernen (nur nach abgebrochenem Deploy) · api-start = Barriere weg + API der aktiven Farbe starten (nach abgebrochenem Cutover) · frontend-restart = Frontend der aktiven Farbe neu starten (schaltet einen geprüften, liegengebliebenen neuen Build ein) · probe = Generalprobe der Streaming-Transkription (60 s O1-Stream)"
         type: choice
         options: [status, aufheben, api-start, frontend-restart, probe]
         default: status
@@ -63,7 +68,9 @@ jobs:
               echo "keine"
             fi
             echo "== Stand auf der Platte"; grep -m1 "^## \[" CHANGELOG.md
-            echo "== Dienste"; systemctl is-active nwz-web-api nwz-web-frontend | tr "\n" " "; echo
+            eval "$(.venv/bin/python scripts/blaugruen.py einheiten)"
+            echo "== Dienste"; systemctl is-active "$api_unit" "$web_unit" | tr "\n" " "; echo
+            if [ -n "$farbe" ]; then echo "== Blau/Grün"; .venv/bin/python scripts/blaugruen.py status; fi
             echo "== API"; curl -s -o /dev/null -w "health %{http_code}\n" --max-time 5 http://127.0.0.1:8000/api/health
             echo "== node_modules (rsync-Befund 06.09.)"
             stat -c "%F %U %a" web/frontend/node_modules 2>&1
@@ -102,7 +109,8 @@ jobs:
           ssh target '
             set -u
             cd ~/app
-            sudo -n /bin/systemctl start nwz-web-api
+            eval "$(.venv/bin/python scripts/blaugruen.py einheiten)"
+            sudo -n /bin/systemctl start "$api_unit"
             for i in $(seq 1 90); do
               sleep 2
               if curl -sf -o /dev/null --max-time 3 http://127.0.0.1:8000/api/health; then
@@ -111,8 +119,8 @@ jobs:
               fi
             done
             echo "FEHLER: API antwortet nach 180 s nicht — Dienstprotokoll:"
-            sudo -n /bin/systemctl status nwz-web-api --no-pager -l 2>&1 | tail -40 || true
-            journalctl -u nwz-web-api -n 60 --no-pager 2>&1 | tail -60 || true
+            sudo -n /bin/systemctl status "$api_unit" --no-pager -l 2>&1 | tail -40 || true
+            journalctl -u "$api_unit" -n 60 --no-pager 2>&1 | tail -60 || true
             exit 1
           '
 
@@ -131,17 +139,18 @@ jobs:
           ssh target '
             set -u
             cd ~/app
+            eval "$(.venv/bin/python scripts/blaugruen.py einheiten)"
             if [ -f web/frontend/.next-build/.geprueft ]; then
               if .venv/bin/python scripts/pruefe_build_chunks.py web/frontend/.next-build; then
                 echo "Schalte den geprüften neuen Build ein."
                 rm -rf web/frontend/.next-alt
-                if [ -d web/frontend/.next ]; then mv web/frontend/.next web/frontend/.next-alt; fi
-                mv web/frontend/.next-build web/frontend/.next
+                if [ -d "web/frontend/$next_dir" ]; then mv "web/frontend/$next_dir" web/frontend/.next-alt; fi
+                mv web/frontend/.next-build "web/frontend/$next_dir"
               else
                 echo "Neuer Build unstimmig — das Frontend bleibt auf dem alten."
               fi
             fi
-            sudo -n /bin/systemctl restart nwz-web-frontend
+            sudo -n /bin/systemctl restart "$web_unit"
             rm -rf web/frontend/.next-alt
             for i in $(seq 1 45); do
               sleep 2
@@ -153,7 +162,7 @@ jobs:
               fi
             done
             echo "FEHLER: Frontend antwortet nach 90 s nicht"
-            sudo -n /bin/systemctl status nwz-web-frontend --no-pager -l 2>&1 | tail -30 || true
+            sudo -n /bin/systemctl status "$web_unit" --no-pager -l 2>&1 | tail -30 || true
             exit 1
           '
 

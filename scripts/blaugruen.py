@@ -14,7 +14,8 @@ der Platte aus (git reset bzw. rsync). Die alte Farbe läuft also bis zum
 Umschalten auf Dateien, die nicht mehr ihre sind. Das war mit dem Neustart
 vorher genauso. Migrationen laufen, sobald die neue Farbe die Datenbank
 öffnet, also schon während die alte noch ausliefert. Auf dev ist das
-vertretbar, Prod braucht dafür die Wartungsbarriere (deploy.yml).
+vertretbar. Prod nimmt diesen Weg deshalb nur, wenn sich keine Schema-Datei
+geändert hat (scripts/deploy_weg.py), sonst die Wartungsbarriere (deploy.yml).
 
 Einrichtung der VM, Rückbau und Hintergrund: deploy/blaugruen/README.md.
 
@@ -23,6 +24,12 @@ Aufrufe auf dem Server, im App-Verzeichnis::
     python3 scripts/blaugruen.py status
     python3 scripts/blaugruen.py deploy --build web/frontend/.next-build
     python3 scripts/blaugruen.py neustart   # aktive Farbe neu starten (mit Ausfall)
+    eval "$(python3 scripts/blaugruen.py einheiten)"   # $api_unit, $web_unit, $next_dir
+
+``einheiten`` nennt die Units und das Build-Verzeichnis, die gerade
+ausliefern, als Shell-Zuweisungen. Ohne Weiche (VM nicht eingerichtet oder
+zurückgebaut) sind das die alten Namen. So kommen der Prod-Deploy hinter der
+Wartungsbarriere und ops-wartungsbarriere.yml mit beiden Aufbauten zurecht.
 
 Rückgabe von ``deploy``:
   0  umgeschaltet, alles grün
@@ -112,6 +119,16 @@ def aktive_farbe() -> str:
     return m.group(1)
 
 
+def einheiten() -> dict[str, str]:
+    """Was gerade ausliefert: die Units der aktiven Farbe, ohne Weiche die alten."""
+    if not WEICHE.is_symlink():
+        return {"farbe": "", "api_unit": "nwz-web-api", "web_unit": "nwz-web-frontend",
+                "next_dir": ".next"}
+    f = farbe(aktive_farbe())
+    return {"farbe": f.name, "api_unit": f.einheiten[0], "web_unit": f.einheiten[1],
+            "next_dir": f.next_dir}
+
+
 def andere(name: str) -> str:
     return FARBEN[1 - FARBEN.index(name)]
 
@@ -124,8 +141,8 @@ def sudo(*befehl: str) -> None:
 
 
 def dienste(aktion: str, f: Farbe) -> None:
-    einheiten = f.einheiten if aktion != "stop" else tuple(reversed(f.einheiten))
-    for e in einheiten:
+    reihe = f.einheiten if aktion != "stop" else tuple(reversed(f.einheiten))
+    for e in reihe:
         sudo(SYSTEMCTL, aktion, e)
 
 
@@ -331,6 +348,7 @@ def main(argv: list[str] | None = None) -> int:
                    help="fertiger Next-Build (wird zum Verzeichnis der neuen Farbe verschoben)")
     sub.add_parser("neustart", help="aktive Farbe neu starten")
     sub.add_parser("status", help="Weiche und beide Farben anzeigen")
+    sub.add_parser("einheiten", help="aktive Units und Build-Verzeichnis als Shell-Zuweisungen")
     args = p.parse_args(argv)
     try:
         if args.befehl == "deploy":
@@ -338,6 +356,10 @@ def main(argv: list[str] | None = None) -> int:
             return deploy(build)
         if args.befehl == "neustart":
             return neustart()
+        if args.befehl == "einheiten":
+            for k, v in einheiten().items():
+                print(f"{k}={v}")
+            return 0
         return status()
     except Abbruch as e:
         print(f"FEHLER: {e}")

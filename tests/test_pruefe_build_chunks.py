@@ -219,15 +219,18 @@ def test_ein_stimmiger_build_meldet_exit_0(tmp_path):
 # --- Bauen neben dem laufenden Server --------------------------------------
 
 #: Workflow → die Zeile, die den geprüften Build in Betrieb nimmt. Prod tauscht
-#: ihn gegen ``.next`` und startet neu; dev übergibt ihn seit 12/2026 an
-#: Blau/Grün (deploy/blaugruen/README.md), das ihn der neuen Farbe gibt.
+#: ihn hinter der Wartungsbarriere gegen das Build-Verzeichnis der aktiven
+#: Units und startet neu; dev übergibt ihn seit 12/2026 an Blau/Grün
+#: (deploy/blaugruen/README.md), das ihn der neuen Farbe gibt. Prod tut das
+#: ebenfalls, wenn sich kein Schema geändert hat (BLAUGRUEN).
+BLAUGRUEN = ".venv/bin/python scripts/blaugruen.py deploy --build web/frontend/.next-build"
 DEPLOYS = {
-    "deploy.yml": "mv web/frontend/.next-build web/frontend/.next",
-    "deploy-dev.yml": ".venv/bin/python scripts/blaugruen.py deploy --build web/frontend/.next-build",
+    "deploy.yml": 'mv web/frontend/.next-build "web/frontend/$next_dir"',
+    "deploy-dev.yml": BLAUGRUEN,
 }
 UMSCHALTEN = DEPLOYS["deploy.yml"]
-#: Die Zeile, mit der Prod das Frontend neu startet (wörtlich, s. sudoers).
-NEUSTART_PROD = "sudo /bin/systemctl restart nwz-web-frontend"
+#: Die Zeile, mit der Prod das Frontend neu startet (sudoers: je Unit einzeln).
+NEUSTART_PROD = 'sudo /bin/systemctl restart "$web_unit"'
 
 
 def _befehle(name: str) -> list[str]:
@@ -321,7 +324,8 @@ def test_umgeschaltet_wird_unmittelbar_vor_dem_neustart():
     b = _befehle("deploy.yml")
     umschalten = _zeile(b, UMSCHALTEN)
     assert b[umschalten + 1] == NEUSTART_PROD
-    assert b[umschalten - 1] == "if [ -d web/frontend/.next ]; then mv web/frontend/.next web/frontend/.next-alt; fi"
+    assert b[umschalten - 1] == ('if [ -d "web/frontend/$next_dir" ]; then '
+                                 'mv "web/frontend/$next_dir" web/frontend/.next-alt; fi')
     assert b[umschalten - 2] == "rm -rf web/frontend/.next-alt"
     assert b[umschalten + 2] == "rm -rf web/frontend/.next-alt"
 
@@ -342,11 +346,13 @@ def test_prod_prueft_vor_dem_api_stopp_und_schaltet_nach_der_migration_um():
     b = _befehle("deploy.yml")
     build, _ = _frontend_build(b)
     waechter = _zeile(b, "pruefe_build_chunks.py")
-    stopp = _zeile(b, "systemctl stop nwz-web-api")
+    stopp = _zeile(b, 'systemctl stop "$api_unit"')
     migration = _zeile(b, "scripts/prepare_release_databases.py")
     umschalten = _zeile(b, UMSCHALTEN)
     assert build < waechter < stopp < migration < umschalten
     assert b[waechter + 1] == "touch web/frontend/.next-build/.geprueft"
+    # Der Weg ohne Ausfall bekommt denselben geprüften Build.
+    assert waechter < _zeile(b, BLAUGRUEN, genau=True)
 
 
 def test_der_rsync_laesst_die_build_verzeichnisse_in_ruhe():
@@ -363,7 +369,7 @@ def test_frontend_restart_schaltet_nur_einen_geprueften_build_ein():
     marke = _zeile(b, "if [ -f web/frontend/.next-build/.geprueft ]; then")
     waechter = _zeile(b, "scripts/pruefe_build_chunks.py web/frontend/.next-build")
     umschalten = _zeile(b, UMSCHALTEN)
-    neustart = _zeile(b, "sudo -n /bin/systemctl restart nwz-web-frontend")
+    neustart = _zeile(b, 'sudo -n /bin/systemctl restart "$web_unit"')
     assert marke < waechter < umschalten < neustart
 
 
