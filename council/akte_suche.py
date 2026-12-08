@@ -121,6 +121,123 @@ def _naechste(store: Any, frage: str, beitraege: list[dict]) -> list[dict]:
         return beitraege[:BEITRAEGE]
 
 
+# --------------------------------------------------------------------------- #
+# Breite Übersichts- und Pluralfragen („Welche Bauprojekte …?“)
+# --------------------------------------------------------------------------- #
+#
+# ``material()`` klebt an den ersten fünf Suchtreffern die Akte eines Vorgangs
+# fest. Bei breiten Plural-/Übersichtsfragen („Welche Bauprojekte sind demnächst
+# geplant?“ → 5 verschiedene B-Pläne) zieht das einen zufälligen Vorgang (z. B.
+# Lindenhofsgarten) als „AKTE DES VORGANGS“ samt Zeitleiste, Eckdaten und
+# „Zuletzt:“-Satz in den Vordergrund — alle übrigen Treffer verschwinden.
+# ``material()`` selbst bleibt ungefiltert, weil ``research_agent.follow_matter``
+# es gezielt für EINE ``decision_id`` aufruft.
+
+_UMLAUT_SAMMLUNG = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
+
+_PLURAL_KAT = (
+    r"(?:"
+    r"[a-z-]*projekten?"
+    r"|[a-z-]*vorhaben"
+    r"|[a-z-]*massnahmen"
+    r"|(?:[a-z-]*(?:bau|wohn|gewerbe|sanierungs|entwicklungs|industrie|misch|quartiers))gebieten?"
+    r"|[a-z-]*bebauungsplaenen?"
+    r"|[a-z-]*schulen|kitas|kindertagesstaetten|kindergaerten"
+    r"|[a-z-]*strassen|[a-z-]*(?:rad|fuss|geh|schul)wegen?|[a-z-]*bruecken"
+    r"|kreuzungen|buslinien|haltestellen"
+    r"|(?:[a-z-]*(?:spiel|sport|bolz|park))plaetzen?"
+    r"|[a-z-]*sporthallen|turnhallen|(?:[a-z-]*(?:schwimm|hallen|frei))?baedern?"
+    r"|sanierungen|neubauten|umbauten|baustellen|gebaeuden?|quartieren?"
+    r"|grundstuecken?|gruenflaechen|parks"
+    r"|[a-z-]*programmen?|investitionen|foerderungen"
+    r"|eigenbetrieben?|betrieben?|stadtteilen?"
+    r")"
+)
+
+_STOPP_MOD = (
+    r"sind|ist|werden|wird|wurden|wurde|hat|haben|hatte|hatten|gibt|gab|stehen|steht|"
+    r"plant|planen|soll|sollen|kann|koennen|muss|muessen|will|wollen|waren|war|"
+    r"bekommt|bekommen|baut|bauen|leitet|leiten|sitzt|sitzen|gehoert|gehoeren|betreffen|"
+    r"in|im|an|am|auf|aus|bei|beim|fuer|gegen|mit|nach|ueber|um|unter|von|vom|vor|wegen|zu|zum|zur"
+)
+_MOD = rf"(?:(?!\b(?:{_STOPP_MOD})\b)[a-z0-9-]+\s+){{0,3}}"
+
+_SAMMLUNG_RE: re.Pattern[str] = re.compile(
+    rf"(?:"
+    rf"\bwelchen?\s+{_MOD}{_PLURAL_KAT}\b"
+    rf"|^(?:(?:und|aber|doch|also)\s+)?was\s+fuer\s+{_MOD}{_PLURAL_KAT}\b"
+    rf"|\bwas\s+sind\s+(?:die|aktuelle[rn]?|geplante[rn]?|neue[rn]?|wichtige[rn]?|wichtigsten|"
+    rf"groessten|laufende[rn]?|kommende[rn]?|anstehende[rn]?|staedtische[rn]?)\s+{_MOD}{_PLURAL_KAT}\b"
+    rf"|\b(?:uebersicht|ueberblick|liste)\b[^.?!]{{0,35}}\b{_PLURAL_KAT}\b"
+    rf"|^\s*(?:(?:zeig\w*|nenn\w*|gib\w*|liste\w*)\s+(?:mir\s+|uns\s+)?)?alle\s+{_MOD}{_PLURAL_KAT}\b"
+    rf")"
+)
+
+# Frage nennt ausdrücklich EIN bestimmtes Vorhaben, Bauwerk oder Konzept
+# („Welche Maßnahmen stehen im Mobilitätsplan?“). Nur zusammengesetzte
+# Plan-Namen, kein offenes `\w*plan\b` („im Zeitplan“ bliebe sonst hängen).
+_EINZEL_ANKER_RE: re.Pattern[str] = re.compile(
+    r"\b(?:im|in\s+dem|in\s+der|des|der|die|das|zum|zur|beim|am|an\s+der|"
+    r"wegen\s+der|wegen\s+des|laut|fuer\s+den|fuer\s+die|fuer\s+das)\s+"
+    r"(?:(?:neue[nsrm]?|alte[nsrm]?|geplante[nsrm]?|aktuelle[nsrm]?|"
+    r"oldenburger|staedtische[nsrm]?|ehemalige[nsrm]?)\s+){0,2}"
+    r"(?:"
+    r"(?:mobilitaets|waerme|laermaktions|nahverkehrs|bebauungs|flaechennutzungs|"
+    r"entwicklungs|klimaschutz|master|rahmen|verkehrs|aktions|wirtschafts|"
+    r"umsetzungs|sanierungs)plan"
+    r"|[a-z-]*konzept|[a-z-]*satzung|[a-z-]*strategie"
+    r"|vorlage|beschluss|bericht|gutachten|vertrag"
+    r"|[a-z-]*stadion[a-z-]*|[a-z-]*bruecke|[a-z-]*schule|kita|kindertagesstaette"
+    r"|[a-z-]*halle|klinikum|krankenhaus|[a-z-]*platz|[a-z-]*strasse"
+    r"|gelaende|kaserne[a-z-]*|fleiwa|[a-z-]*markt|hafen[a-z-]*|bahnhof"
+    r"|rathaus|theater|museum|schloss|(?:schwimm|hallen|frei)bad"
+    r")\b"
+)
+
+_STADTWEIT_AKTION = frozenset("""
+    gebaut saniert geplant plant planen ansteht anstehen steht stehen
+    neues passiert passieren entsteht entstehen
+""".split())
+_STADTWEIT_FUELLER = _STADTWEIT_AKTION | frozenset("""
+    was wird werden ist sind in im fuer die der das den stadt oldenburg oldenburger
+    aktuell aktuelle aktuellen derzeit momentan gerade demnaechst bald kuenftig
+    zukuenftig zukunft alles so noch jetzt neu neue neuen gemacht getan gibt es
+    eigentlich denn mal und oder jahr jahren naechsten kommenden naechste kommende
+    naechstes kommendes an
+""".split())
+
+
+def _falte_frage(text: str) -> str:
+    s = (text or "").lower().translate(_UMLAUT_SAMMLUNG)
+    return re.sub(r"[^a-z0-9-]+", " ", s).strip()
+
+
+def sammlungsfrage(frage: str) -> bool:
+    """Fragt die Frage breit nach mehreren Projekten/Objekten (Plural-/Übersicht),
+    ohne auf einen einzelnen benannten Vorgang zu zielen?
+
+    Solche Fragen („Welche Bauprojekte sind demnächst geplant?“ oder „Welche
+    Schulen werden saniert oder neu gebaut?“) dürfen nicht durch ``akten-suche``
+    / ``akten-zeitleiste`` auf die Akte eines einzelnen Suchtreffers verengt
+    werden. Gegenbeispiele wie „Welche Maßnahmen stehen im Mobilitätsplan?“
+    oder „Welche Fraktionen haben gegen die Stadion-Vergabe gestimmt?“ bleiben
+    ausdrücklich ``False``.
+    """
+    f = _falte_frage(frage)
+    if not f:
+        return False
+    toks = f.split()
+    if (toks[0] == "was"
+            and any(t in _STADTWEIT_AKTION for t in toks)
+            and all(t in _STADTWEIT_FUELLER or (t.isdigit() and len(t) == 4) for t in toks)):
+        return True
+    if not _SAMMLUNG_RE.search(f):
+        return False
+    if _EINZEL_ANKER_RE.search(f):
+        return False
+    return True
+
+
 def material(store: Any, frage: str, candidates: list[dict]) -> dict:
     """Was die Akte zu den besten Treffern beisteuert.
 

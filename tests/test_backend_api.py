@@ -8352,6 +8352,46 @@ def test_ask_aussprache_der_juengsten_station_aus_der_akte(client, monkeypatch):
     assert any("KLAK" in t for t in texte), texte
 
 
+def test_ask_keine_akte_oder_zeitleiste_bei_sammlungsfrage(client, monkeypatch):
+    """Breite Plural-/Übersichtsfragen dürfen nicht über Akte und Zeitleiste
+    auf einen einzelnen Vorgang verengt werden."""
+    from app.routers import council as council_router
+    from council import akte_suche
+    from council import qa as qa_mod
+
+    monkeypatch.setenv("FEATURE_FLAGS", "akten-suche,akten-zeitleiste")
+    _register(client)
+    treffer = [
+        {"id": 8101, "title": "Neubau Grundschule Am Fliegerhorst", "summary": "s",
+         "session_date": "2026-06-01", "committee": "Rat", "outcome": "accepted",
+         "ksinr": 9101, "score": 0.91},
+        {"id": 8102, "title": "Sanierung Cäcilienbrücke - Vergabe", "summary": "s",
+         "session_date": "2026-05-15", "committee": "Rat", "outcome": "accepted",
+         "ksinr": 9102, "score": 0.89},
+    ]
+    monkeypatch.setattr(council_router, "_qa_retrieve", lambda *a, **k: (list(treffer), "semantisch"))
+    monkeypatch.setattr(qa_mod, "expand_query", lambda q, **k: q)
+    monkeypatch.setattr(
+        akte_suche, "material",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("material darf bei Sammlungsfrage nicht laufen")),
+    )
+    gesehen: dict = {}
+
+    def fake_stream(*args, **kwargs):
+        gesehen["akte"] = kwargs.get("akte")
+        yield "Geplant sind unter anderem zwei Bauvorhaben [8101] [8102]."
+
+    monkeypatch.setattr(qa_mod, "answer_stream", fake_stream)
+    with client.stream("POST", "/api/council/ask",
+                       json={"question": "Welche Bauprojekte sind demnächst geplant?"}) as r:
+        assert r.status_code == 200
+        events = [json.loads(line[6:]) for line in r.iter_lines() if line.startswith("data: ")]
+
+    done = next(e for e in events if e.get("type") == "done")
+    assert gesehen["akte"] is None
+    assert done["timeline"] is None
+
+
 def test_zahl_der_woche_zaehlt_wie_die_liste(client):
     """„159 Beschlüsse in den letzten 90 Tagen“ führte auf eine Liste mit 91
     (Tims Befund 09.11.2026): Die Karte zählte auch Änderungsanträge und

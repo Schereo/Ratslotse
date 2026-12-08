@@ -559,16 +559,17 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
             if features.an("akten-suche") and candidates:
                 try:
                     from council import akte_suche
-                    akte = akte_suche.material(store, job.suchfrage, candidates)
-                    have = {c["id"] for c in candidates}
-                    candidates += [d for d in akte["decisions"]
-                                   if d["id"] not in have][:akte_suche.BESCHLUESSE]
-                    have = {d["id"] for d in debatten_rows}
-                    neu = [w for w in akte["speeches"] if w["id"] not in have]
-                    qa.parteien_aufloesen(store, neu)
-                    debatten_rows += neu
-                    have = {p["id"] for p in presse_rows}
-                    presse_rows += [p for p in akte["press"] if p["id"] not in have]
+                    if direkte or not akte_suche.sammlungsfrage(job.suchfrage):
+                        akte = akte_suche.material(store, job.suchfrage, candidates)
+                        have = {c["id"] for c in candidates}
+                        candidates += [d for d in akte["decisions"]
+                                       if d["id"] not in have][:akte_suche.BESCHLUESSE]
+                        have = {d["id"] for d in debatten_rows}
+                        neu = [w for w in akte["speeches"] if w["id"] not in have]
+                        qa.parteien_aufloesen(store, neu)
+                        debatten_rows += neu
+                        have = {p["id"] for p in presse_rows}
+                        presse_rows += [p for p in akte["press"] if p["id"] not in have]
                 except Exception:  # noqa: BLE001 — die Akte ist Zusatz, nie Blocker
                     _log.exception("Akte nicht geladen")
             # Alte Reden bei Fragen ohne Rückblick nach hinten und gedeckelt (wie /ask).
