@@ -347,6 +347,24 @@ def strip_applicant(title: str | None) -> str:
     return (t[:m.start()] + t[m.end():]).strip() if m else t.strip()
 
 
+def motion_stem(title: str | None) -> str | None:
+    """A motion without a template, up to its sender and date — the part that
+    stays the same in every session it is on.
+
+    „Einführung Bezahlkarte (CDU-Fraktion vom 09.04.2024) - Beschlussantrag
+    Beschluss: zurückgestellt/abgesetzt" → „Einführung Bezahlkarte
+    (CDU-Fraktion vom 09.04.2024)". The committee's agenda says „- Beschluss",
+    the council's „- Beschlussantrag", the protocol's decision row nothing at
+    all; the stem is the same in all three. Without a dated sender the title
+    is not unique (``None``) — the same rule as ``postponed_counts``.
+    """
+    t = " ".join(strip_result(title).split())
+    m = _applicant_match(t)
+    if not m or not m.group("date") or not MOTION_SENDER_RE.search(m.group("who")):
+        return None
+    return t[:m.end()] if t[:m.start()].strip() else None
+
+
 def parse_number(item_number: str | None) -> tuple[str, tuple[int, ...]] | None:
     m = NUMBER_RE.match(item_number or "")
     if not m:

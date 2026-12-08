@@ -474,6 +474,21 @@ def test_antrag_ohne_vorlage_nur_mit_datum():
     assert course.postponed_counts(jetzt, frueher, set()) == {"Ö 5": 0, "Ö 6": 1}
 
 
+def test_ein_antrag_ein_stamm_in_jeder_sitzung():
+    """Der Weg eines Antrags ohne Vorlage hängt am Stamm: Ausschuss, Rat und
+    Protokoll schreiben denselben Antrag verschieden (echte Titel, 2024)."""
+    stamm = "Einführung Bezahlkarte (CDU-Fraktion vom 09.04.2024)"
+    for titel in ("Einführung Bezahlkarte (CDU-Fraktion vom 09.04.2024) - Beschluss "
+                  "Beschluss: zurückgestellt/abgesetzt",
+                  "Einführung Bezahlkarte (CDU-Fraktion vom 09.04.2024) - Beschlussantrag",
+                  "Einführung  Bezahlkarte (CDU-Fraktion vom 09.04.2024)"):
+        assert course.motion_stem(titel) == stamm
+    # Ein Datum allein macht keinen Antrag, ein Absender ohne Datum ist nicht eindeutig.
+    assert course.motion_stem("Genehmigung des Protokolls Nr. 03/24 (öffentlicher Teil) vom 09.04.2024") is None
+    assert course.motion_stem("Sachstand (Bericht vom 03.05.2026)") is None
+    assert course.motion_stem("Radweg X (SPD-Fraktion)") is None
+
+
 # ---- Vertrag -------------------------------------------------------------
 
 def test_form_ist_die_des_vertrags(store):

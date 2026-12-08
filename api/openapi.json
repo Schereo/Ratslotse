@@ -12199,7 +12199,9 @@
             "$ref": "#/components/schemas/ItemDossier"
           },
           "template_journey": {
-            "items": {},
+            "items": {
+              "$ref": "#/components/schemas/JourneyStop"
+            },
             "title": "Template Journey",
             "type": "array"
           },
@@ -12989,6 +12991,13 @@
             "title": "Date",
             "type": [
               "string",
+              "null"
+            ]
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
               "null"
             ]
           },
@@ -21497,6 +21506,52 @@
           "seconds"
         ],
         "title": "ItemVideo",
+        "type": "object"
+      },
+      "JourneyStop": {
+        "description": "A session on the path of a template (``vorlage_journey``) or of a\nmotion without one (``motion_journey``), oldest first.\n\nMeasured on the holdings (08.12.2026): no session without date or\ncommittee, no agenda item without a number. ``item_number`` is ``None``\nonly where a motion's decision has no agenda row of the same title.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "result": {
+            "title": "Result",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ksinr",
+          "committee",
+          "session_date",
+          "item_number"
+        ],
+        "title": "JourneyStop",
         "type": "object"
       },
       "LimitsUpdate": {

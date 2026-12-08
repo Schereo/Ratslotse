@@ -6273,11 +6273,11 @@ def test_link_vorschau_ist_oeffentlich_und_beschreibt_den_beschluss(client):
     data = res.json()
     assert data["title"] == "Radwegeausbau Nadorster Straße — angenommen"
     assert "Verkehrsausschuss" in data["description"]
-    assert "05.03.2026" in data["description"]
+    assert "5. März 2026" in data["description"]
 
     # Sitzung: Gremium + Datum statt „Ratslotse".
     s = client.get("/api/council/preview/sitzung/4242").json()
-    assert s["title"] == "Verkehrsausschuss am 05.03.2026"
+    assert s["title"] == "Verkehrsausschuss am 5. März 2026"
 
 
 def test_link_vorschau_kennt_keine_personenbezogenen_daten(client):

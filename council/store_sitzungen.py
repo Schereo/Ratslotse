@@ -1672,6 +1672,116 @@ class SitzungenMixin(StoreBasis):
             item["dringlich"] = ist_dringlichkeitsantrag(item["item_number"])
         return out
 
+    def session_topics(self, ksinr: int) -> list[str]:
+        """What a session dealt with: the short titles of its public items,
+        without formalities, rubrics and the committee sections of the
+        council's agenda — the important decisions first, the rest in agenda
+        order.
+
+        For the description of the session page in search hits. Until 12/2026
+        every session said the same sentence there („Tagesordnung und
+        Beschlüsse … verständlich aufbereitet"); a search for „Bezahlkarte"
+        found nothing in it to recognise the session by, while the page of
+        another site listed the agenda.
+        """
+        from council import course  # noqa: PLC0415
+        from council.impact import formalakt_deckel  # noqa: PLC0415
+
+        gewicht: dict[str, int] = {}
+        for d in self._conn.execute(
+                "SELECT item_number, importance FROM council_decisions "
+                "WHERE ksinr = ? AND kind = 'decision'", (int(ksinr),)):
+            for n in _punkt_nummer(d["item_number"]):
+                gewicht.setdefault(n, d["importance"] or 0)
+        punkte: list[tuple[tuple[int, int, int], str]] = []
+        gesehen: set[str] = set()
+        for i, r in enumerate(self._conn.execute(
+                "SELECT item_number, title FROM council_agenda_items "
+                "WHERE ksinr = ? AND is_public = 1 ORDER BY id", (int(ksinr),))):
+            titel = course.strip_result(r["title"])
+            if (not titel or course.FRAME_RE.search(titel) or course.SECTION_RE.match(titel)
+                    or course.MOTIONS_RE.match(titel)):
+                continue
+            kurz = self._titel_zerlegen(course.strip_applicant(titel))[1] or titel
+            kurz = course.DRINGLICH_PREFIX_RE.sub("", kurz).strip() or kurz
+            if kurz.casefold() in gesehen:
+                continue
+            gesehen.add(kurz.casefold())
+            w = gewicht.get((_punkt_nummer(r["item_number"]) or [""])[0], 0)
+            # Street dedications last: they make a long-standing state
+            # official and changed nothing for anyone (``formalakt_deckel``).
+            rang = (0, -w, i) if w >= self.WICHTIG_MINDEST else (
+                (2, 0, i) if formalakt_deckel(titel) is not None else (1, 0, i))
+            punkte.append((rang, kurz))
+        return [kurz for _rang, kurz in sorted(punkte)]
+
+    def template_decision_ids(self, template_number: str, ksinrs: list[int]) -> dict[int, int]:
+        """The decision a template got in each of these sessions (ksinr → id).
+
+        Only within the sessions of its own path: the council info system
+        reuses template numbers, the path's sessions pin the right one.
+        """
+        if not ksinrs:
+            return {}
+        ph = ",".join("?" * len(ksinrs))
+        return {r[0]: r[1] for r in self._conn.execute(
+            f"SELECT ksinr, MIN(id) FROM council_decisions WHERE template_number = ? "
+            f"AND kind = 'decision' AND ksinr IN ({ph}) GROUP BY ksinr",
+            [template_number, *ksinrs])}
+
+    def motion_journey(self, title: str | None) -> list[dict]:
+        """The path of a motion WITHOUT a template through the committees,
+        oldest first: one stop per session, with its decision where the
+        protocol has one.
+
+        A template has its deliberation path from the council info system; a
+        motion has nothing that ties its sessions together but its title with
+        sender and date (``course.motion_stem``). Until 12/2026 the decision
+        page of the CDU motion on the payment card (postponed in committee
+        twice, taken off the council's agenda once) showed none of the other
+        two sessions. Empty without a dated sender.
+        """
+        from council import course  # noqa: PLC0415
+
+        stem = course.motion_stem(title)
+        datum = course.DATED_RE.search(stem or "")
+        if not stem or not datum:
+            return []
+        muster = f"%{datum.group(0)}%"
+        beschluesse: dict[int, dict] = {}
+        for d in self._conn.execute(
+                "SELECT id, ksinr, title, outcome FROM council_decisions "
+                "WHERE kind = 'decision' AND title LIKE ? ORDER BY id", (muster,)):
+            if course.motion_stem(d["title"]) == stem:
+                beschluesse.setdefault(d["ksinr"], dict(d))
+        stopps: dict[int, dict] = {}
+        for r in self._conn.execute(
+                "SELECT a.ksinr, a.item_number, a.title, s.committee, s.session_date "
+                "FROM council_agenda_items a JOIN council_sessions s ON s.ksinr = a.ksinr "
+                "WHERE a.is_public = 1 AND a.title LIKE ? ORDER BY a.id", (muster,)):
+            if r["ksinr"] in stopps or course.motion_stem(r["title"]) != stem:
+                continue
+            d = beschluesse.get(r["ksinr"])
+            stopps[r["ksinr"]] = {
+                "ksinr": r["ksinr"], "committee": r["committee"], "session_date": r["session_date"],
+                "item_number": r["item_number"], "decision_id": d["id"] if d else None,
+                "outcome": (d or {}).get("outcome") or course.outcome_from_title(r["title"]),
+            }
+        # A decision whose session has no agenda row with this title (older
+        # protocols name it differently) still belongs on the path.
+        fehlend = [k for k in beschluesse if k not in stopps]
+        if fehlend:
+            ph = ",".join("?" * len(fehlend))
+            for s in self._conn.execute(
+                    f"SELECT ksinr, committee, session_date FROM council_sessions WHERE ksinr IN ({ph})",
+                    fehlend):
+                d = beschluesse[s["ksinr"]]
+                stopps[s["ksinr"]] = {
+                    "ksinr": s["ksinr"], "committee": s["committee"], "session_date": s["session_date"],
+                    "item_number": None, "decision_id": d["id"], "outcome": d["outcome"],
+                }
+        return sorted(stopps.values(), key=lambda s: (s["session_date"] or "", s["ksinr"]))
+
     #: Höchstens so viele Punkte heißen auf der Sitzungsseite „wichtig" (Tims
     #: Entscheidung 10.11.2026; die Sitzungsliste zeigt zwei).
     KURS_WICHTIG_MAX = 3
