@@ -134,6 +134,10 @@ BOT_GROUPS: dict[str, str] = {
     "training": "Trainings-Crawler",
     "preview": "Link-Vorschau",
     "seo": "SEO-Werkzeug",
+    # Seit 12/2026: Wer den Atom-Feed (`/feed.xml`) abonniert hat, dessen
+    # Reader holt ihn regelmäßig ab — die einzige Spur eines Abos, denn der
+    # Feed kennt kein Konto (Wirkungsmessung `beschluesse-feed`).
+    "feed": "Feedreader",
     "other": "anderer Bot",
 }
 
@@ -167,6 +171,21 @@ BOTS: tuple[tuple[str, str, str, str], ...] = (
     ("diffbot", "diffbot", "Diffbot", "training"),
     ("ai2bot", "ai2bot", "AI2Bot", "training"),
     ("pangubot", "pangubot", "PanguBot", "training"),
+    # feed readers fetching /feed.xml for someone who subscribed
+    ("feedly", "feedly", "Feedly", "feed"),
+    ("inoreader", "inoreader", "Inoreader", "feed"),
+    ("newsblur", "feed_other", "anderer Feedreader", "feed"),
+    ("feedbin", "feed_other", "anderer Feedreader", "feed"),
+    ("miniflux", "feed_other", "anderer Feedreader", "feed"),
+    ("freshrss", "feed_other", "anderer Feedreader", "feed"),
+    ("tiny tiny rss", "feed_other", "anderer Feedreader", "feed"),
+    ("netnewswire", "feed_other", "anderer Feedreader", "feed"),
+    ("theoldreader", "feed_other", "anderer Feedreader", "feed"),
+    ("bazqux", "feed_other", "anderer Feedreader", "feed"),
+    ("feedfetcher", "feed_other", "anderer Feedreader", "feed"),
+    ("simplepie", "feed_other", "anderer Feedreader", "feed"),
+    ("rss reader", "feed_other", "anderer Feedreader", "feed"),
+    ("feed reader", "feed_other", "anderer Feedreader", "feed"),
     # search engines
     ("googlebot", "googlebot", "Googlebot", "search"),
     ("google-inspectiontool", "googlebot", "Googlebot", "search"),
@@ -237,6 +256,7 @@ BOT_PAGES: dict[str, str] = {
     "sitemap": "Sitemap",
     "robots": "robots.txt",
     "llms": "llms.txt",
+    "feed": "Atom-Feed",
     "other": "andere Seite",
 }
 
@@ -245,6 +265,7 @@ _BOT_PATHS: dict[str, str] = {
     "/council/punkt": "item", "/council/thema": "topic", "/": "start",
     "/council/person": "person", "/council/archiv": "archive", "/suche": "search",
     "/robots.txt": "robots", "/sitemap.xml": "sitemap", "/llms.txt": "llms",
+    "/feed.xml": "feed",
 }
 
 

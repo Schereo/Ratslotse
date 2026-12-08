@@ -18,6 +18,9 @@ import { openLotti } from "@/components/assistentin";
 import { useDebounce } from "@/lib/use-debounce";
 import { reportUiEvent } from "@/lib/ui-events";
 import { decisionHref } from "@/lib/routes";
+import { frageLink } from "@/components/frage-chips";
+import { chipMerken } from "@/lib/chip-frage";
+import { isQuestion } from "@/lib/frage-erkennung";
 import { getRecentDecisions } from "@/lib/recent";
 import { applyTheme, isDarkNow } from "@/lib/theme";
 import { DEKO_EVENT, dekoAus, setzeDekoAus } from "@/lib/weihnachten";
@@ -78,6 +81,16 @@ export function CommandPalette() {
   const [searching, setSearching] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const debounced = useDebounce(query.trim(), 250);
+  // Wirkungsmessung `suche-frage-uebergabe`: einmal je Öffnen zählen, dass
+  // „… an ‚Frag den Rat‘ stellen“ als Frage erkannt oben stand — der Nenner
+  // zu `search_question_taken` unten.
+  const frageGemeldet = useRef(false);
+  useEffect(() => {
+    if (!open) { frageGemeldet.current = false; return; }
+    if (frageGemeldet.current || debounced.length < 3 || !isQuestion(debounced)) return;
+    frageGemeldet.current = true;
+    reportUiEvent("search_question_shown");
+  }, [open, debounced]);
 
   // Der Stand für die Zählung unten. Sie liest ihn aus einer Ref statt im
   // Updater von `setOpen`: Den ruft React im Entwicklungsmodus doppelt auf,
@@ -132,7 +145,7 @@ export function CommandPalette() {
     setSearching(true);
     api
       .get<{ total: number; decisions: CouncilDecision[] }>(
-        `/council/decisions${qs({ q: debounced, limit: 5, offset: 0 })}`,
+        `/council/decisions${qs({ q: debounced, limit: 5, offset: 0, preview: "true" })}`,
       )
       .then((d) => {
         if (!cancelled) setDecisions(d.decisions.filter((x) => x.kind !== "subvote"));
@@ -166,7 +179,7 @@ export function CommandPalette() {
       // Dieselben Namen wie Seitenleiste und Tab-Leiste (bis 10/2026 hieß
       // „Heute" hier „Übersicht" und die Suche „Beschlüsse").
       { key: "nav-dash", section: "Navigation", label: "Heute", icon: Home, run: () => go("/dashboard") },
-      { key: "nav-besch", section: "Navigation", label: "Suche — Beschlüsse", icon: Gavel, run: () => go("/council?tab=decisions") },
+      { key: "nav-besch", section: "Navigation", label: "Suche — Beschlüsse & Berichte", icon: Gavel, run: () => go("/council?tab=decisions") },
       { key: "nav-sitz", section: "Navigation", label: "Sitzungen", icon: CalendarDays, run: () => go("/council?tab=sessions") },
       { key: "nav-themen", section: "Navigation", label: "Orte, Projekte & Organisationen", icon: Tag, run: () => go("/council?tab=themen") },
       { key: "nav-karte", section: "Navigation", label: "Mein Viertel — Stadtkarte", icon: MapPinned, run: () => go("/karte") },
@@ -267,6 +280,22 @@ export function CommandPalette() {
       sub: `${d.committee} · ${formatDate(d.session_date)}`, icon: Scale,
       run: () => go(decisionHref(d.id)),
     }));
+    const askRat: Item[] = debounced.length >= 3
+      ? [{
+          key: "act-ask-rat",
+          section: "Frag den Rat",
+          label: `„${debounced}“ an „Frag den Rat“ stellen`,
+          sub: "Antwort direkt aus Beschlüssen, Vorlagen und Protokollen",
+          icon: Sparkles,
+          run: () => {
+            chipMerken(debounced);
+            // Als Übergabe zählt es nur, wenn die Palette die Eingabe als Frage
+            // erkannt und den Eintrag nach oben gestellt hat.
+            if (isQuestion(debounced)) reportUiEvent("search_question_taken");
+            go(frageLink(debounced));
+          },
+        }]
+      : [];
     if (debounced.length >= 3) {
       found.push({
         // Ohne Treffer ist das die Rettungsleine: Die Palette sucht nur in
@@ -279,7 +308,10 @@ export function CommandPalette() {
       });
     }
 
-    return [...zurSuche, ...recent, ...found, ...nav, ...actions];
+    if (isQuestion(debounced)) {
+      return [...zurSuche, ...askRat, ...found, ...nav, ...actions];
+    }
+    return [...zurSuche, ...recent, ...found, ...askRat, ...nav, ...actions];
   }, [query, debounced, decisions, user, lotti, ideen, neuerRat, notizen, festtage, deko, go, close]);
 
   // Aktiven Eintrag im gültigen Bereich halten + sichtbar scrollen.

@@ -30,3 +30,11 @@ def test_geld_belegt():
     assert qa.geld_belegt({"facets": ["schulden"], "schulden": {"year": 2025}})
     assert not qa.geld_belegt({})
     assert not qa.geld_belegt(None)
+
+
+def test_haushaltsueberblick_mit_eurozeichen_zaehlt_als_belegt():
+    """„628.100 €“ ist ein Betrag — die erste Fassung der Regel verlangte eine
+    Wortgrenze NACH dem Eurozeichen und traf damit nur „Mio.“/„Euro“."""
+    geld = {"haushalt": [{"produkt": "Stadion"}]}
+    assert qa.antwort_belegt("Für das Stadion sind 628.100 € angesetzt.", [], geld=geld)
+    assert not qa.antwort_belegt("Dazu geben die Unterlagen nichts her.", [], geld=geld)

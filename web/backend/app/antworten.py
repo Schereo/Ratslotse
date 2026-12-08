@@ -984,6 +984,17 @@ class UnreadTopicHits(TypedDict):
     total: int
 
 
+class DeliveryAsk(TypedDict):
+    """Ob die App nachfragen soll, ob Meldungen per E-Mail kommen dürfen
+    (``Store.delivery_ask``) — und womit sie die Frage begründen kann."""
+    ask: bool
+    topics: int
+    committees: int
+    #: Treffer seit dem letzten Blick auf die Themen-Übersicht; 0, wenn nicht
+    #: gefragt wird.
+    missed: int
+
+
 class MarkedHits(TypedDict):
     marked: int
 
@@ -2494,6 +2505,26 @@ class AdminHerkunft(TypedDict):
     bot_series: list[AdminBotTag]
 
 
+class AdminRolloutArea(TypedDict):
+    """Freischaltungsstand eines Produktbereichs auf dieser Instanz."""
+    key: str
+    label: str
+    flag: str | None
+    state: Literal["live", "dev_only", "internal"]
+    state_label: str
+    note: str
+
+
+class AdminRolloutStatus(TypedDict):
+    """Welcher Stand (Prod/Dev) läuft — damit 0 Nutzung unveröffentlichter
+    Bereiche (Notizen, Passkeys, iOS-App) im Admin-Panel klar erklärbar ist."""
+    stage: Literal["prod", "dev"]
+    active_flags_count: int
+    total_flags_count: int
+    ios_release: Literal["internal", "public"]
+    areas: list[AdminRolloutArea]
+
+
 class AdminEreignis(TypedDict):
     key: str
     label: str
@@ -2503,6 +2534,10 @@ class AdminEreignis(TypedDict):
     users: int
     #: Dieselbe Spanne davor.
     previous: int
+    #: Zugehöriger Feature-Schalter, falls diese Handlung hinter einem liegt.
+    feature_flag: NotRequired[str | None]
+    #: Ist dieser Schalter auf dieser Instanz aktiv?
+    feature_active: NotRequired[bool]
 
 
 class AdminEreignisse(TypedDict):
@@ -2514,6 +2549,60 @@ class AdminEreignisse(TypedDict):
     empty_share: float | None
     previous_chip_share: float | None
     previous_empty_share: float | None
+    #: Freischaltungsstand unveröffentlichter/schaltergesteuerter Bereiche.
+    rollout: NotRequired[AdminRolloutStatus]
+
+
+class AdminWirkungSchritt(TypedDict):
+    """Ein Schritt eines Trichters, in Konten gezählt."""
+    key: str
+    label: str
+    n: int
+    users: int
+    #: Anteil am ersten Schritt (Konten); beim ersten Schritt selbst null.
+    share: float | None
+    previous_users: int
+    previous_share: float | None
+
+
+class AdminWirkungTrichter(TypedDict):
+    title: str
+    steps: list[AdminWirkungSchritt]
+
+
+class AdminWirkungKennzahl(TypedDict):
+    """Eine Ergebniszahl: Wert, Vergleich, Zähler und Nenner. ``value`` ist
+    null, wenn es keine Grundlage gibt — nie 0 %."""
+    key: str
+    label: str
+    hint: str
+    value: float | None
+    previous: float | None
+    base: list[int] | None
+    is_share: bool
+    lower_is_better: bool
+
+
+class AdminWirkungMessung(TypedDict):
+    """Eine laufende Messung aus ``kern/wirkung.py`` samt ihrer Zahlen."""
+    key: str
+    title: str
+    question: str
+    target: str
+    review_on: str
+    due: bool
+    #: Erster Tag, an dem eines der Trichter-Ereignisse gezählt wurde.
+    live_since: str | None
+    reviews: list[str]
+    funnels: list[AdminWirkungTrichter]
+    results: list[AdminWirkungKennzahl]
+
+
+class AdminWirkung(TypedDict):
+    days: int
+    #: Wie viele Betreiber- und Testkonten herausgerechnet sind.
+    excluded: int
+    measurements: list[AdminWirkungMessung]
 
 
 class AdminLottiTrichter(TypedDict):
@@ -3820,6 +3909,26 @@ class DeliberationStation(DeliberationStop):
     wäre dort ein 500er (gemessen, nicht vermutet).
     """
     future: bool
+    #: The decision of this station, for the link (12/2026); ``None`` where the
+    #: protocol has none (taken off the agenda, not yet held).
+    decision_id: NotRequired[int | None]
+
+
+class JourneyStop(TypedDict):
+    """A session on the path of a template (``vorlage_journey``) or of a
+    motion without one (``motion_journey``), oldest first.
+
+    Measured on the holdings (08.12.2026): no session without date or
+    committee, no agenda item without a number. ``item_number`` is ``None``
+    only where a motion's decision has no agenda row of the same title.
+    """
+    ksinr: int
+    committee: str
+    session_date: str
+    item_number: str | None
+    decision_id: NotRequired[int | None]
+    #: Only on a motion's path: „vertagt", „angenommen" … (``_PREVIEW_OUTCOME``).
+    result: NotRequired[str | None]
 
 
 class DecisionDetail(TypedDict):
@@ -3837,7 +3946,7 @@ class DecisionDetail(TypedDict):
     present_parties: list[str]
     ratsinfo_url: str | None
     sub_votes: list[DecisionRow]
-    template_journey: list[Any]
+    template_journey: list[JourneyStop]
     similar: list[SimilarDecision]
     entities: list[DecisionEntity]
     participation: DecisionParticipation | None
@@ -5430,6 +5539,12 @@ class BudgetAmendmentLists(TypedDict):
 class DecisionList(TypedDict):
     decisions: list[DecisionRow]
     total: int
+    # Treffer in der jeweils anderen Kategorie (z. B. Berichte bei Filter
+    # „Beschlüsse“), damit die Oberfläche direkt umschalten anbieten kann.
+    other_category_total: NotRequired[int]
+    # Falls nur ein Tippfehler-Rückfall („Flierghorst“ → „Fliegerhorst“)
+    # Treffer fand — transparent für den Hinweis über der Liste.
+    corrected_query: NotRequired[str | None]
 
 
 class PartyOpinions(TypedDict):

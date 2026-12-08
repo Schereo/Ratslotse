@@ -239,7 +239,7 @@ test.describe("Ratsinformationssystem", () => {
 
     await page.goto("/council?tab=decisions");
     await page.getByRole("button", { name: "Ortsbezug" }).click();
-    await page.getByRole("button", { name: "Kreyenbrück (1)" }).click();
+    await page.getByRole("button", { name: "Kreyenbrück (2)" }).click();
 
     await expect.poll(() => requestedDistrict).toBe("kreyenbrueck");
     await expect(page).toHaveURL(/district=kreyenbrueck/);

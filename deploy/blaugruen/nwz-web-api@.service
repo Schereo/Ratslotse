@@ -1,0 +1,23 @@
+# API einer Farbe (Blau/Grün, deploy/blaugruen/README.md). Instanz = Farbe:
+# nwz-web-api@blau, nwz-web-api@gruen. einrichten.sh setzt <user> ein.
+[Unit]
+Description=Ratslotse API (Farbe %i)
+After=network.target
+
+[Service]
+Type=simple
+User=<user>
+WorkingDirectory=/home/<user>/app/web/backend
+EnvironmentFile=/home/<user>/app/.env
+# Nach der .env, damit die Farbe gewinnt.
+EnvironmentFile=/etc/ratslotse/%i.env
+# Beim Stoppen höchstens 15 s auf offene Verbindungen warten: Ein Strom
+# (Lotti, Recherche) hielte den Stopp sonst bis zum SIGKILL nach 90 s auf.
+# Danach läuft noch das Aufräumen im lifespan (eigene Recherchen → Fehler).
+ExecStart=/home/<user>/app/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port ${API_PORT} --timeout-graceful-shutdown 15
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=45
+
+[Install]
+WantedBy=multi-user.target

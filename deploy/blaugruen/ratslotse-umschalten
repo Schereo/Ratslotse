@@ -1,0 +1,54 @@
+#!/bin/bash
+# Stellt die Blau/Grün-Weiche um (deploy/blaugruen/README.md).
+#
+#   ratslotse-umschalten blau|gruen
+#
+# Läuft als root. Der Deploy-Nutzer darf es per sudo aufrufen, aber nur mit
+# genau diesen beiden Argumenten (/etc/sudoers.d/ratslotse-blaugruen). Die
+# Weiche selbst (nginx-Konfiguration, Symlink) bleibt root vorbehalten.
+#
+# 1. Die Farbe muss antworten (API /api/health, Frontend /). Auf eine stehende
+#    Farbe wird nie umgeschaltet.
+# 2. Der Symlink /etc/nginx/ratslotse/aktiv.conf wird getauscht, atomar per
+#    rename.
+# 3. nginx -t, dann reload. Ist der Test rot, kommt der alte Symlink zurück.
+#    Ein reload lässt laufende Anfragen auf der alten Farbe zu Ende laufen.
+# 4. Ab jetzt startet die neue Farbe beim Booten, die alte nicht mehr.
+set -euo pipefail
+
+case "${1:-}" in
+  blau)  neu=blau;  alt=gruen ;;
+  gruen) neu=gruen; alt=blau ;;
+  *) echo "Aufruf: ratslotse-umschalten blau|gruen" >&2; exit 2 ;;
+esac
+
+weiche=/etc/nginx/ratslotse
+wert() { sed -n "s/^$1=//p" "/etc/ratslotse/$neu.env" | tail -1; }
+api_port=$(wert API_PORT)
+web_port=$(wert WEB_PORT)
+
+if ! curl -sf -o /dev/null --max-time 5 "http://127.0.0.1:$api_port/api/health"; then
+  echo "ABGELEHNT: Die API der Farbe $neu (Port $api_port) antwortet nicht." >&2
+  exit 1
+fi
+if ! curl -sf -o /dev/null --max-time 15 "http://127.0.0.1:$web_port/"; then
+  echo "ABGELEHNT: Das Frontend der Farbe $neu (Port $web_port) antwortet nicht." >&2
+  exit 1
+fi
+
+setze() {
+  ln -sfn "$1" "$weiche/aktiv.conf.neu"
+  mv -Tf "$weiche/aktiv.conf.neu" "$weiche/aktiv.conf"
+}
+
+vorher=$(readlink "$weiche/aktiv.conf" || true)
+setze "upstream-$neu.conf"
+if ! nginx -t -q; then
+  if [ -n "$vorher" ]; then setze "$vorher"; fi
+  echo "FEHLER: nginx -t ist rot, die Weiche steht wieder wie vorher." >&2
+  exit 1
+fi
+systemctl reload nginx
+systemctl enable -q "nwz-web-api@$neu" "nwz-web-frontend@$neu"
+systemctl disable -q "nwz-web-api@$alt" "nwz-web-frontend@$alt"
+echo "Weiche steht auf $neu."

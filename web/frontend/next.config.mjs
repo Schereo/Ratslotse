@@ -252,9 +252,16 @@ const DEV_PHASE = "phase-development-server";
 // wenn die Variable versehentlich in seiner Umgebung stünde.
 const BUILD_PHASE = "phase-production-build";
 
+// BLAU/GRÜN (deploy/blaugruen/README.md): Auf dem Server laufen zwei Farben
+// nebeneinander, jede mit ihrem eigenen Build (`.next-blau`, `.next-gruen`),
+// den ihre Unit über RATSLOTSE_NEXT_DIR nennt. Eine EIGENE Variable statt
+// NEXT_DIST_DIR — die gilt mit Absicht nur beim Build (s. o.).
+const SERVER_PHASE = "phase-production-server";
+
 function distDir(phase) {
   if (phase === DEV_PHASE) return ".next-dev";
   if (phase === BUILD_PHASE && process.env.NEXT_DIST_DIR) return process.env.NEXT_DIST_DIR;
+  if (phase === SERVER_PHASE && process.env.RATSLOTSE_NEXT_DIR) return process.env.RATSLOTSE_NEXT_DIR;
   return null;
 }
 

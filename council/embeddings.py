@@ -252,9 +252,14 @@ def hybrid_search(store, query: str, expanded: str, top_k: int = 25, pool: int =
     vor_chunk: dict[int, str] = {}  # decision_id → Fundstellen-Chunk der Vorlage
     if not klassisch:
         try:
-            vor = search_vorlagen(store, qv, top_k=VORLAGE_POOL)
+            # Seit 12/2026 sind auch Vorlagen OHNE Beschluss eingebettet (für die
+            # Zwischenzone). Dieser Kanal liefert aber Beschlüsse; eine Vorlage
+            # ohne Beschluss belegte hier einen der zwölf Plätze und brachte
+            # nichts. Deshalb weiter suchen und nur die mit Beschluss behalten.
+            vor = search_vorlagen(store, qv, top_k=VORLAGE_POOL * 4)
             if vor:
                 by_nr = store.decision_ids_for_vorlagen([nr for nr, _, _ in vor])
+                vor = [v for v in vor if by_nr.get(v[0])][:VORLAGE_POOL]
                 for nr, _, chunk in vor:
                     for did in by_nr.get(nr, [])[:VORLAGE_STATIONS]:
                         vor_ids.append(did)
@@ -1282,6 +1287,37 @@ def embed_wortbeitraege_missing(store) -> int:
             store.replace_wortbeitrag_embedding(w["id"], h, vec.tobytes())
             n += 1
     return n
+
+
+def embed_vorlagen_missing(store, batch: int = 256, *, progress: bool = False) -> int:
+    """Chunk-Vektoren für alle noch nicht (oder mit altem Text) eingebetteten
+    Vorlagen berechnen — einschließlich aktueller Vorlagen ohne Beschluss.
+    Hash-idempotent; gerufen täglich von check_protocols.py (best-effort) und
+    als Wochen-Backstop von embed_decisions.py."""
+    todo = store.vorlagen_missing_embeddings()
+    if not todo:
+        return 0
+    if progress:
+        print(f"Embedding Vorlagen-Chunks für {len(todo)} Vorlagen…", flush=True)
+    n_chunks = 0
+    for start in range(0, len(todo), batch):
+        block = todo[start:start + batch]
+        chunk_lists = [vorlage_chunks(v["raw_text"]) for v in block]
+        flat = [c for chunks in chunk_lists for c in chunks]
+        if not flat:
+            continue
+        cvecs = embed(flat)
+        pos = 0
+        for v, chunks in zip(block, chunk_lists):
+            if not chunks:
+                continue
+            rows_v = [(chunks[j], cvecs[pos + j].tobytes()) for j in range(len(chunks))]
+            pos += len(chunks)
+            store.replace_vorlage_embeddings(v["template_number"], v["text_hash"], rows_v)
+            n_chunks += len(chunks)
+        if progress:
+            print(f"  {min(start + batch, len(todo))}/{len(todo)}", flush=True)
+    return n_chunks
 
 
 def search_vorlagen(store, qv, top_k: int = 12, min_score: float = 0.35) -> list[tuple]:

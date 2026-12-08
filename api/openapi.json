@@ -1484,6 +1484,17 @@
       },
       "AdminEreignis": {
         "properties": {
+          "feature_active": {
+            "title": "Feature Active",
+            "type": "boolean"
+          },
+          "feature_flag": {
+            "title": "Feature Flag",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "key": {
             "title": "Key",
             "type": "string"
@@ -1555,6 +1566,9 @@
               "number",
               "null"
             ]
+          },
+          "rollout": {
+            "$ref": "#/components/schemas/AdminRolloutStatus"
           }
         },
         "required": [
@@ -4025,6 +4039,98 @@
         "title": "AdminRequestFehler",
         "type": "object"
       },
+      "AdminRolloutArea": {
+        "description": "Freischaltungsstand eines Produktbereichs auf dieser Instanz.",
+        "properties": {
+          "flag": {
+            "title": "Flag",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "live",
+              "dev_only",
+              "internal"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "state_label": {
+            "title": "State Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "flag",
+          "state",
+          "state_label",
+          "note"
+        ],
+        "title": "AdminRolloutArea",
+        "type": "object"
+      },
+      "AdminRolloutStatus": {
+        "description": "Welcher Stand (Prod/Dev) läuft — damit 0 Nutzung unveröffentlichter\nBereiche (Notizen, Passkeys, iOS-App) im Admin-Panel klar erklärbar ist.",
+        "properties": {
+          "active_flags_count": {
+            "title": "Active Flags Count",
+            "type": "integer"
+          },
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/AdminRolloutArea"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "ios_release": {
+            "enum": [
+              "internal",
+              "public"
+            ],
+            "title": "Ios Release",
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "prod",
+              "dev"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "total_flags_count": {
+            "title": "Total Flags Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stage",
+          "active_flags_count",
+          "total_flags_count",
+          "ios_release",
+          "areas"
+        ],
+        "title": "AdminRolloutStatus",
+        "type": "object"
+      },
       "AdminSackgasse": {
         "description": "Eine Frage, die keine Quelle gefunden hat.\n\nOhne Konto und ohne Gesprächs-id: Für „woran ist es gescheitert?\" ist\nbeides ohne Belang, und eine Liste mit Kennung neben der Frage wäre ein\nLeseprotokoll.",
         "properties": {
@@ -4635,6 +4741,235 @@
           "areas"
         ],
         "title": "AdminVisitDay",
+        "type": "object"
+      },
+      "AdminWirkung": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "excluded": {
+            "title": "Excluded",
+            "type": "integer"
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/AdminWirkungMessung"
+            },
+            "title": "Measurements",
+            "type": "array"
+          }
+        },
+        "required": [
+          "days",
+          "excluded",
+          "measurements"
+        ],
+        "title": "AdminWirkung",
+        "type": "object"
+      },
+      "AdminWirkungKennzahl": {
+        "description": "Eine Ergebniszahl: Wert, Vergleich, Zähler und Nenner. ``value`` ist\nnull, wenn es keine Grundlage gibt — nie 0 %.",
+        "properties": {
+          "base": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Base",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "hint": {
+            "title": "Hint",
+            "type": "string"
+          },
+          "is_share": {
+            "title": "Is Share",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lower_is_better": {
+            "title": "Lower Is Better",
+            "type": "boolean"
+          },
+          "previous": {
+            "title": "Previous",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "value": {
+            "title": "Value",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "hint",
+          "value",
+          "previous",
+          "base",
+          "is_share",
+          "lower_is_better"
+        ],
+        "title": "AdminWirkungKennzahl",
+        "type": "object"
+      },
+      "AdminWirkungMessung": {
+        "description": "Eine laufende Messung aus ``kern/wirkung.py`` samt ihrer Zahlen.",
+        "properties": {
+          "due": {
+            "title": "Due",
+            "type": "boolean"
+          },
+          "funnels": {
+            "items": {
+              "$ref": "#/components/schemas/AdminWirkungTrichter"
+            },
+            "title": "Funnels",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "live_since": {
+            "title": "Live Since",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/AdminWirkungKennzahl"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "review_on": {
+            "title": "Review On",
+            "type": "string"
+          },
+          "reviews": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reviews",
+            "type": "array"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "question",
+          "target",
+          "review_on",
+          "due",
+          "live_since",
+          "reviews",
+          "funnels",
+          "results"
+        ],
+        "title": "AdminWirkungMessung",
+        "type": "object"
+      },
+      "AdminWirkungSchritt": {
+        "description": "Ein Schritt eines Trichters, in Konten gezählt.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "previous_share": {
+            "title": "Previous Share",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "previous_users": {
+            "title": "Previous Users",
+            "type": "integer"
+          },
+          "share": {
+            "title": "Share",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "users": {
+            "title": "Users",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "n",
+          "users",
+          "share",
+          "previous_users",
+          "previous_share"
+        ],
+        "title": "AdminWirkungSchritt",
+        "type": "object"
+      },
+      "AdminWirkungTrichter": {
+        "properties": {
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/AdminWirkungSchritt"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "steps"
+        ],
+        "title": "AdminWirkungTrichter",
         "type": "object"
       },
       "Affiliation": {
@@ -11864,7 +12199,9 @@
             "$ref": "#/components/schemas/ItemDossier"
           },
           "template_journey": {
-            "items": {},
+            "items": {
+              "$ref": "#/components/schemas/JourneyStop"
+            },
             "title": "Template Journey",
             "type": "array"
           },
@@ -11971,12 +12308,23 @@
       },
       "DecisionList": {
         "properties": {
+          "corrected_query": {
+            "title": "Corrected Query",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "decisions": {
             "items": {
               "$ref": "#/components/schemas/DecisionRow"
             },
             "title": "Decisions",
             "type": "array"
+          },
+          "other_category_total": {
+            "title": "Other Category Total",
+            "type": "integer"
           },
           "total": {
             "title": "Total",
@@ -12646,6 +12994,13 @@
               "null"
             ]
           },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "future": {
             "title": "Future",
             "type": "boolean"
@@ -12743,6 +13098,35 @@
           "ksinr"
         ],
         "title": "DeliberationStop",
+        "type": "object"
+      },
+      "DeliveryAsk": {
+        "description": "Ob die App nachfragen soll, ob Meldungen per E-Mail kommen dürfen\n(``Store.delivery_ask``) — und womit sie die Frage begründen kann.",
+        "properties": {
+          "ask": {
+            "title": "Ask",
+            "type": "boolean"
+          },
+          "committees": {
+            "title": "Committees",
+            "type": "integer"
+          },
+          "missed": {
+            "title": "Missed",
+            "type": "integer"
+          },
+          "topics": {
+            "title": "Topics",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ask",
+          "topics",
+          "committees",
+          "missed"
+        ],
+        "title": "DeliveryAsk",
         "type": "object"
       },
       "DeliveryUpdate": {
@@ -21122,6 +21506,52 @@
           "seconds"
         ],
         "title": "ItemVideo",
+        "type": "object"
+      },
+      "JourneyStop": {
+        "description": "A session on the path of a template (``vorlage_journey``) or of a\nmotion without one (``motion_journey``), oldest first.\n\nMeasured on the holdings (08.12.2026): no session without date or\ncommittee, no agenda item without a number. ``item_number`` is ``None``\nonly where a motion's decision has no agenda row of the same title.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "result": {
+            "title": "Result",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ksinr",
+          "committee",
+          "session_date",
+          "item_number"
+        ],
+        "title": "JourneyStop",
         "type": "object"
       },
       "LimitsUpdate": {
@@ -42991,6 +43421,28 @@
         ]
       }
     },
+    "/api/account/delivery-ask": {
+      "get": {
+        "description": "Soll die App fragen, ob Meldungen per E-Mail kommen dürfen?\n\nNur für das eigene Konto. ``ask`` ist wahr, solange jemand Themen oder\nAbos hat, der Zustellweg aber auf ``off`` steht, ohne dass er das je selbst\ngewählt hätte — die Regel steht in ``Store.delivery_ask``. Beantwortet wird\ndie Frage über ``PUT /account/delivery`` (``email`` oder ``off``).",
+        "operationId": "delivery_ask_api_account_delivery_ask_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryAsk"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delivery Ask",
+        "tags": [
+          "account"
+        ]
+      }
+    },
     "/api/account/display-name": {
       "post": {
         "description": "Anzeigename setzen/ändern — auch für Apple-Konten und Alt-Bestand,\ndie bei der Registrierung keinen angeben konnten.\n\nLeeren geht nicht mehr: Seit der Name bei der Registrierung Pflicht ist,\nwäre dieser Endpunkt sonst die Hintertür, durch die ein Konto wieder ohne\nNamen dasteht — und die Anrede in Mails und Übersicht fiele still auf\n„Moin!\" zurück.",
@@ -44815,7 +45267,7 @@
     },
     "/api/admin/stats/events": {
       "get": {
-        "description": "Welche Handlungen wie oft vorkamen — und die beiden Anteile dahinter.\n\n„Fragen aus einem Vorschlag\" und „Antworten ohne Quelle\" sind die zwei\nZahlen, die vorher gar nicht bzw. nur an den gespeicherten Gesprächen\nmessbar waren.",
+        "description": "Welche Handlungen wie oft vorkamen — und die beiden Anteile dahinter.\n\n„Fragen aus einem Vorschlag\" und „Antworten ohne Quelle\" sind die zwei\nZahlen, die vorher gar nicht bzw. nur an den gespeicherten Gesprächen\nmessbar waren. Zusätzlich hängt der Freischaltungsstand an (Dev/Prod,\nNotizen, Passkeys, iOS-App), damit 0 Nutzung abgeschalteter Funktionen\nnicht als Desinteresse fehlgedeutet wird.",
         "operationId": "stats_events_api_admin_stats_events_get",
         "parameters": [
           {
@@ -45120,6 +45572,50 @@
           }
         },
         "summary": "Stats Traffic",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/stats/wirkung": {
+      "get": {
+        "description": "Bringt ein Feature, wofür es gebaut wurde? Jede Messung aus\n``kern/wirkung.py`` mit Frage, Ziel, Prüfdatum, Trichter und Ergebnis —\nohne Betreiber- und Testkonten.",
+        "operationId": "stats_wirkung_api_admin_stats_wirkung_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminWirkung"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stats Wirkung",
         "tags": [
           "admin"
         ]
@@ -48865,6 +49361,16 @@
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Preview",
+              "type": "boolean"
             }
           }
         ],

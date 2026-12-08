@@ -6,6 +6,7 @@ import json
 import logging
 import math
 import re
+import threading
 import time
 import unicodedata
 from collections import Counter, defaultdict
@@ -2330,8 +2331,52 @@ def _agenda_aenderungen(store: CouncilStore, ksinr: int) -> list[dict]:
     return out
 
 
+_SEARCH_RECENT_LOCK = threading.Lock()
+_SEARCH_RECENT: dict[tuple[str, int], tuple[str, float]] = {}
+_SEARCH_DEDUPE_WINDOW_S = 15.0
+
+
+def _record_search_activity(
+    ratslotse: Store,
+    user_id: int,
+    query: str,
+    *,
+    offset: int = 0,
+    preview: bool = False,
+    client: str = "web",
+) -> None:
+    """Zählt echte Suchabsichten statt Live-Tipp-Vorschauen oder Blättern.
+
+    - Befehls-Palette (⌘K) markiert Live-Vorschauen mit ``preview=True``.
+    - Blättern (``offset > 0``) ist dieselbe Suche.
+    - Schnelle Tipp-Präfixe („Flie“ → „Flieger“ → „Fliegerhorst“) oder
+      identische Abfragen desselben Kontos binnen 15 s zählen genau einmal.
+    """
+    norm = " ".join((query or "").split()).lower()
+    if not norm or preview or offset > 0:
+        return
+    now = time.monotonic()
+    key = (str(getattr(ratslotse, "path", "")), user_id)
+    with _SEARCH_RECENT_LOCK:
+        prev = _SEARCH_RECENT.get(key)
+        if prev is not None:
+            prev_q, prev_t = prev
+            if (now - prev_t) < _SEARCH_DEDUPE_WINDOW_S and (
+                norm == prev_q or norm.startswith(prev_q) or prev_q.startswith(norm)
+            ):
+                _SEARCH_RECENT[key] = (norm, now)
+                return
+        if len(_SEARCH_RECENT) > 512:
+            cutoff = now - _SEARCH_DEDUPE_WINDOW_S
+            for k in [uid for uid, (_q, ts) in _SEARCH_RECENT.items() if ts < cutoff]:
+                _SEARCH_RECENT.pop(k, None)
+        _SEARCH_RECENT[key] = (norm, now)
+    ratslotse.record_activity(user_id, "search", client)
+
+
 @router.get("/decisions")
 def decisions(
+    request: Request,
     q: str = "",
     committee: str = "",
     outcome: str = Query("", pattern="^(|accepted|rejected|postponed|noted|no_decision|settled)$"),
@@ -2355,6 +2400,7 @@ def decisions(
     topic: int | None = Query(None, ge=1),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
+    preview: bool = Query(False),
     user: dict = Depends(require_active),
     store: CouncilStore = Depends(get_council_store),
     ratslotse: Store = Depends(get_store),
@@ -2368,13 +2414,13 @@ def decisions(
     if location and not location_row:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Unbekannter Beschlussort.")
     # Design 20a: die Beschluss-Suche zählt fürs Admin-Panel (Block
-    # `features.suche`). Gezählt wird eine ABSICHT, kein Seitenaufruf —
-    # dieselbe Liste lädt auch, wer den Tab nur öffnet und blättert, und das
-    # ist Stöbern, keine Suche. Deshalb der Suchbegriff als Bedingung: Wer
-    # ausschließlich filtert, fällt bewusst nicht in den Zähler, sonst gäbe
-    # schon der Wechsel auf „Abstimmungen“ einen Treffer.
+    # `features.suche`). Gezählt wird eine echte Suchabsicht — keine ⌘K-Vorschau
+    # (`preview=True`), kein Blättern (`offset > 0`) und keine Tipp-Präfix-Kette.
     if q.strip():
-        ratslotse.record_activity(user["id"], "search")
+        _record_search_activity(
+            ratslotse, user["id"], q, offset=offset, preview=preview,
+            client=client_kind(request),
+        )
     only_ids: list[int] | None = None
     if topic is not None:
         # Nur eigene Themen — sonst ließe sich über eine fremde id deren
@@ -2405,7 +2451,28 @@ def decisions(
         s = summaries.get((r.get("ksinr"), r.get("item_number")))
         if s:
             r["subvote_summary"] = s
-    return {"total": total, "decisions": rows}
+    out: DecisionList = {"total": total, "decisions": rows}
+    if q.strip() and category in ("vote", "report"):
+        other_cat = "report" if category == "vote" else "vote"
+        other_total = store.count_decisions(
+            q, committee, "", faction, date_from, date_to, kind, other_cat, field, party,
+            include_subvotes=include_subvotes, only_ids=only_ids, district=district,
+            location_slug=location,
+        )
+        if other_total:
+            out["other_category_total"] = other_total
+    if total and q.strip() and " " not in q.strip():
+        from council import decision_search as ds_mod
+        party_ids = store.decision_ids_for_party(party) if party else None
+        strict_w, strict_p = store._decision_where(  # noqa: SLF001
+            q, committee, outcome, faction, date_from, date_to, kind, category, field,
+            party_ids, include_subvotes=include_subvotes, only_ids=only_ids,
+            district=district, location_slug=location, relaxed=False)
+        if ds_mod.count_rows(store._conn, strict_w, strict_p) == 0:  # noqa: SLF001
+            corr = ds_mod.suggest_typo_correction(store._conn, q)  # noqa: SLF001
+            if corr:
+                out["corrected_query"] = corr
+    return out
 
 
 def _eigene_rueckmeldungen(cities: CitiesStore, user: dict | None) -> dict[str, str]:
@@ -3366,6 +3433,23 @@ def decision_detail(
             # Verfolgen-Knopf über `data.follow &&` aus, ohne etwas zu wissen.
             if user:
                 out["follow"] = {"kvonr": kv, "following": ratslotse.is_following_vorlage(user["id"], kv)}
+    elif d.get("kind") == "decision":
+        # A motion without a template: its other sessions by title, sender and
+        # date — before 12/2026 the page did not show them at all.
+        out["template_journey"] = [
+            {**{k: v for k, v in s.items() if k != "outcome"},
+             "result": _PREVIEW_OUTCOME.get(s["outcome"] or "")}
+            for s in store.motion_journey(d.get("title"))]
+    # Each station of the path links to its decision there — the other
+    # sessions were plain text, for readers and for crawlers alike.
+    if d.get("template_number"):
+        ksinrs = {s["ksinr"] for s in out["template_journey"]} | {
+            b["ksinr"] for b in out.get("deliberation_path", []) if b.get("ksinr")}
+        ids = store.template_decision_ids(d["template_number"], sorted(ksinrs))
+        for s in out["template_journey"]:
+            s["decision_id"] = ids.get(s["ksinr"])
+        for b in out.get("deliberation_path", []):
+            b["decision_id"] = ids.get(b["ksinr"]) if b.get("ksinr") else None
     # Fachwörter am Wort — wie auf der Punkt-Seite (council/seitenbegriffe.py).
     try:
         from council import seitenbegriffe  # noqa: PLC0415
@@ -4107,7 +4191,9 @@ def _deep_research_anlegen(body: DeepResearchBody, request: Request, user: dict,
            or qa.ort_aus_id(analyse.get("ort_id"), store))
     sitzungen = [] if person else (qa.finde_sitzungen(store, q_suche)
                                    or qa.finde_sitzungen(store, question))
-    if qa.rueckfrage_noetig(analyse, person=person, ort=ort, sitzungen=sitzungen):
+    direkte = qa.direkte_vorlagen(store, question, q_suche)
+    if qa.rueckfrage_noetig(analyse, person=person, ort=ort, sitzungen=sitzungen,
+                            vorlagen=direkte):
         ratslotse.record_activity(user["id"], "ai_question_unclear", client_kind(request))
         try:
             vorschlaege = qa.rueckfrage_vorschlaege(store, question)
@@ -4576,6 +4662,46 @@ def _preview_datum(iso: str | None) -> str:
     return f"{teile[2]}.{teile[1]}.{teile[0]}" if len(teile) == 3 else ""
 
 
+_MONATE = ("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August",
+           "September", "Oktober", "November", "Dezember")
+
+
+def _datum_lang(iso: str | None) -> str:
+    """„2024-06-17" → „17. Juni 2024"; leer bleibt leer.
+
+    For titles and descriptions in search hits: people and AI searches write
+    a date out („Ratssitzung 17. Juni 2024"), and another Oldenburg site that
+    ChatGPT cited instead of us (12/2026) titles its pages that way. The
+    preview card for messengers keeps the short form.
+    """
+    teile = str(iso or "")[:10].split("-")
+    if len(teile) != 3 or not all(x.isdigit() for x in teile) or not 1 <= int(teile[1]) <= 12:
+        return ""
+    return f"{int(teile[2])}. {_MONATE[int(teile[1]) - 1]} {teile[0]}"
+
+
+#: The head of the description already names the city.
+_STADT_IM_TITEL_RE = re.compile(r"\s*(?:der Stadt Oldenburg\s*)?\(Oldb\)")
+
+
+def _themen_satz(kopf: str, themen: list[str], grenze: int = 300) -> str:
+    """„Rat der Stadt Oldenburg am 17. Juni 2024: A; B; C und 30 weitere
+    Punkte." — as many topics as fit, each cut to a readable length."""
+    kurz = [_kuerzen(_STADT_IM_TITEL_RE.sub("", t).strip(), 60) for t in themen]
+    gezeigt: list[str] = []
+    for t in kurz:
+        rest = len(kurz) - len(gezeigt) - 1
+        schluss = len(f" und {rest} weitere Punkte.") if rest else 1
+        if gezeigt and len(f"{kopf}: " + "; ".join([*gezeigt, t])) + schluss > grenze:
+            break
+        gezeigt.append(t)
+    rest = len(kurz) - len(gezeigt)
+    satz = f"{kopf}: " + "; ".join(gezeigt)
+    if rest:
+        satz += f" und {rest} {'weiterer Punkt' if rest == 1 else 'weitere Punkte'}"
+    return satz + "."
+
+
 def _kuerzen(text: str, grenze: int) -> str:
     """Auf Wortgrenze kürzen, mit Auslassungszeichen.
 
@@ -4626,7 +4752,7 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Beschluss nicht gefunden.")
         title = (d.get("title") or "Beschluss des Oldenburger Stadtrats").strip()
         result = _PREVIEW_OUTCOME.get(d.get("outcome") or "")
-        kopf = " · ".join(x for x in (d.get("committee"), _preview_datum(d.get("session_date"))) if x)
+        kopf = " · ".join(x for x in (d.get("committee"), _datum_lang(d.get("session_date"))) if x)
         satz = (d.get("simple_summary") or d.get("summary") or d.get("official_text") or "").strip()
         # Erst kürzen, dann das Ergebnis anhängen: Es ist die wertvollste
         # Information der Karte und darf nie dem Rotstift zum Opfer fallen.
@@ -4639,7 +4765,7 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         return {
             "title": card,
             "page_title": _page_title(card, committee=d.get("committee"),
-                                      date=_preview_datum(d.get("session_date"))),
+                                      date=_datum_lang(d.get("session_date"))),
             "description": " ".join(x for x in (f"{kopf}." if kopf else "", satz) if x)[:300],
         }
 
@@ -4656,8 +4782,8 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         return {
             "title": card,
             "page_title": _page_title(card, committee=punkt["committee"],
-                                      date=_preview_datum(punkt["session_date"])),
-            "description": (f"{punkt['committee']} · {_preview_datum(punkt['session_date'])}. "
+                                      date=_datum_lang(punkt["session_date"])),
+            "description": (f"{punkt['committee']} · {_datum_lang(punkt['session_date'])}. "
                             "Worum es geht, die Vorgeschichte und die Unterlagen im Ratslotse.")[:300],
         }
 
@@ -4726,16 +4852,18 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         s = store.get_session(int(key)) if key.isdigit() else None
         if not s:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Sitzung nicht gefunden.")
-        date = _preview_datum(s.get("session_date"))
+        date = _datum_lang(s.get("session_date"))
+        kopf = f"{s['committee']} der Stadt Oldenburg" + (f" am {date}" if date else "")
+        themen = store.session_topics(int(key))
         return {
             "title": f"{s['committee']} am {date}" if date else s["committee"],
-            "page_title": (f"{s['committee']} der Stadt Oldenburg" + (f" am {date}" if date else "")
-                           + " — Tagesordnung und Beschlüsse | Ratslotse"),
-            "description": (
+            "page_title": f"{kopf} — Tagesordnung und Beschlüsse | Ratslotse",
+            # The topics, not a sentence that fits every session: a search hit
+            # for „Bezahlkarte" has to find something to recognise it by.
+            "description": (_themen_satz(kopf, themen) if themen else (
                 "Tagesordnung und Beschlüsse der Sitzung"
                 + (f" am {date}" if date else "")
-                + f" ({s['committee']}) — im Ratslotse verständlich aufbereitet."
-            ),
+                + f" ({s['committee']}) — im Ratslotse verständlich aufbereitet.")),
         }
 
     raise HTTPException(status.HTTP_404_NOT_FOUND, "Unbekannte Vorschau-Art.")
@@ -6281,9 +6409,11 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Haushalts-Bausteine und Antwort-Modell kosten zusammen ein
             # Vielfaches des einen Analyse-Calls, der das Urteil ohnehin schon
             # mitgebracht hat.
+            direkte = [] if einfach else qa.direkte_vorlagen(store, q, q_suche)
             if qa.rueckfrage_noetig(analyse, einfach=einfach, person=person,
                                     ort=ort, sitzungen=sitzungen,
-                                    procedure=bool(rules_sel), seite=bool(seite)):
+                                    procedure=bool(rules_sel), seite=bool(seite),
+                                    vorlagen=direkte):
                 yield _sse({"type": "token", "text": qa.RUECKFRAGE_TEXT})
                 try:
                     vorschlaege = qa.rueckfrage_vorschlaege(store, q)
@@ -6464,6 +6594,45 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Ortsfilter umgehen.
             if allowed_place_ids is not None:
                 candidates = [c for c in candidates if c["id"] in allowed_place_ids]
+            # Explizit genannte Vorlagennummern („22/0730/1“, „22/0257“) immer
+            # direkt nach vorn in die Kandidaten — genau diese Vorlage hat die
+            # Person verlangt.
+            direkte_ids: list[int] = [i for d in direkte for i in d.get("decision_ids") or []]
+            if direkte_ids:
+                have = {c["id"] for c in candidates}
+                nachgeladen = store.get_decisions_by_ids(
+                    [i for i in dict.fromkeys(direkte_ids) if i not in have])
+                by_id = {c["id"]: c for c in candidates + nachgeladen}
+                vorn = []
+                for did in dict.fromkeys(direkte_ids):
+                    if did in by_id:
+                        row = by_id[did]
+                        row["score"] = max(float(row.get("score") or 0.0), 1.0)
+                        vorn.append(row)
+                vorn_set = {c["id"] for c in vorn}
+                candidates = vorn + [c for c in candidates if c["id"] not in vorn_set]
+            direkte_ohne_beschluss = [d for d in direkte if not d.get("decision_ids")]
+            # Seltene Eigennamen aus Vorlagen-Volltexten (z. B. Gutachterbüros
+            # wie „Schwerdhelm“, die in keinem Beschlusstitel vorkommen):
+            # verknüpfte Beschlüsse und unbeschlossene Vorlagen nachziehen.
+            if (not direkte and not einfach and typ != "session"
+                    and not latest_place and not overview and allowed_place_ids is None):
+                seltene_vorl = qa.seltene_vorlagen_fuer(store, q_suche)
+                if seltene_vorl:
+                    seltene_ids = [i for d in seltene_vorl for i in d.get("decision_ids") or []]
+                    if seltene_ids:
+                        have = {c["id"] for c in candidates}
+                        nachgeladen = store.get_decisions_by_ids(
+                            [i for i in dict.fromkeys(seltene_ids) if i not in have])
+                        for row in nachgeladen:
+                            row["score"] = max(float(row.get("score") or 0.0), 0.72)
+                        candidates = nachgeladen + candidates
+                    schon_nr = {d.get("template_number") for d in direkte_ohne_beschluss}
+                    direkte_ohne_beschluss += [
+                        d for d in seltene_vorl
+                        if not d.get("decision_ids") and d.get("template_number") not in schon_nr
+                    ]
+                    direkte = direkte + [d for d in seltene_vorl if d.get("decision_ids")]
             # Der Gegenstand der Seite reist mit — NACH dem Ortsfilter, denn er
             # ist kein nachgeladener Fund, sondern das, was die Person
             # nachweislich vor sich hat. Ihn hier zu streichen, hieße genau den
@@ -6872,12 +7041,26 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                   if p["kvonr"] not in gesehen]
                 except Exception:  # noqa: BLE001 — Ausblick ist Zusatz, nie Blocker
                     pass
+            # Aktuelle Vorlagen aus laufenden/kommenden Sitzungen (Zwischenzone
+            # zwischen Tagesordnung und Protokoll — Termine, Wirtschaftspläne,
+            # Haushaltsentwürfe, Ausschuss-Berichte ohne Beschluss).
+            aktuelle_vorlagen: list[dict] = []
+            if not einfach:
+                try:
+                    aktuelle_vorlagen = qa.finde_aktuelle_vorlagen(
+                        store, q, expanded, sitzungen=sitzungen, direkte=direkte)
+                    if not aktuelle_vorlagen and q_suche != q:
+                        aktuelle_vorlagen = qa.finde_aktuelle_vorlagen(
+                            store, q_suche, expanded, sitzungen=sitzungen, direkte=direkte)
+                except Exception:  # noqa: BLE001 — Zwischenzone ist Zusatz, nie Blocker
+                    aktuelle_vorlagen = []
             # Zukunftsfrage ohne Zukunft: Fragt jemand, was NOCH KOMMT, und
             # liefern beide Ausblick-Wege nichts, füllt das Modell die Lücke
             # sonst mit alten Beschlüssen im Futur — am 21.09.2026 mit einem
             # Bebauungsplan von 2018 („ist geplant"). Deterministisch am
             # Fragewortlaut, nicht am Bedarf des Analysemodells.
-            zukunft_leer = qa.zukunftsfrage(q_suche) and not planungen
+            zukunft_leer = (qa.zukunftsfrage(q_suche)
+                            and not planungen and not aktuelle_vorlagen)
             # A question about a time before the archive (02/2012 while the
             # sessions start in 2018) gets said so, not just "nothing found".
             try:
@@ -6926,6 +7109,12 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # Prompt-Regel stünden sonst neben einer Antwort, die aus dem
                 # Wortlaut kommt — „Wie lange darf man reden?" hat nie gute
                 # Beschluss-Treffer.
+                lage = "solide"
+            if direkte or any(v.get("anchored") for v in aktuelle_vorlagen):
+                # Direkt per Vorlagennummer aufgelöste Vorlagen und aktuelle
+                # Vorlagen der genannten Sitzung oder des genannten Gremiums sind
+                # unmittelbare Primärbelege. Ein bloßer Titeltreffer ist es nicht:
+                # Er setzte bis 12/2026 bei fast jeder zweiten Frage „solide“.
                 lage = "solide"
             zeiten["retrieve_ms"] = round((time.perf_counter() - t0) * 1000)
             # Haushalts-Kontext: welche der zehn Geld-Quellen diese Frage
@@ -7021,9 +7210,18 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # hier „keine Beschlüsse gefunden“, obwohl der Kontext die Zahl hatte.
             hat_geld = bool(geld.get("facets")) and any(
                 v for k, v in geld.items() if k != "facets")
+            ausserhalb_hinweis = qa.ausserhalb_block(q, q_suche)
+            if qa.ist_selbstauskunft(ausserhalb_hinweis):
+                # Wirkungsmessung `selbstauskunft`: Springt sie bei vielen
+                # Fragen an, greift sie auch bei Ratsfragen — das wäre fatal.
+                ratslotse.record_activity(user["id"], "ai_self_question", client_kind(request))
+            hat_video_ergebnisse = any(s.get("video_results") for s in sitzungen)
             if (not candidates and not anlagen_rows and not hat_geld and not rules_sel
                     and not election_block and not spiel_block
-                    and not qa.fundortfrage(q, q_suche)):
+                    and not direkte_ohne_beschluss and not aktuelle_vorlagen
+                    and not hat_video_ergebnisse
+                    and not qa.fundortfrage(q, q_suche)
+                    and not ausserhalb_hinweis):
                 leer_text = "Dazu habe ich keine passenden Beschlüsse gefunden."
                 if sitzungen and ort:
                     leer_text = (f"In der gefragten Sitzung habe ich keine Beschlüsse mit "
@@ -7099,10 +7297,15 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # nachdem die Frage nicht mehr als Sitzungsfrage läuft).
             latest_topic = (typ in ("topic", "history") and not einfach
                             and (qa.latest_intent(q_suche) or qa.latest_intent(q)))
+            latest_topic_override: object = qa._LATEST_AUTO  # noqa: SLF001
             if latest_topic:
-                ctx = sorted(ctx, key=lambda c: str(c.get("session_date") or ""),
-                             reverse=True)
-            if latest_place or latest_topic:
+                # Nur thematisch wirklich tragende Treffer dürfen chronologisch
+                # nach vorn und als „neueste echte Entscheidung“ gesetzt werden
+                # (verhindert, dass ein themenfremder Beschluss aus der letzten
+                # Ratssitzung vor echte, ältere Themenbeschlüsse springt).
+                ctx, latest_real = qa.latest_topic_context(ctx, q_suche, expanded)
+                latest_topic_override = latest_real
+            elif latest_place:
                 # Das Quellenband bleibt streng chronologisch. Für das Modell
                 # steht die jüngste echte Entscheidung zusätzlich ganz vorn:
                 # Die bloße Prompt-Regel reichte in der Produktionsprobe nicht
@@ -7189,7 +7392,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                             c["subvotes"] = teile[c["id"]]
                 except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
                     _log.exception("Teilabstimmungen nicht geladen")
-            if documents_enabled and not einfach:
+            direkte_nrs = {d.get("template_number") for d in direkte if d.get("template_number")}
+            if (documents_enabled or direkte_nrs) and not einfach:
                 try:  # Vorlagen-Auszüge (Sachverhalt) beilegen — best-effort
                     texts = store.vorlage_texts_for([c.get("template_number") or "" for c in ctx])
                     # Bei einer engen Zahl-Frage („Wie viele Bäume?") die Sätze
@@ -7197,13 +7401,18 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     # Zahl steht selten am Anfang der Vorlage (qa.fundstelle).
                     zahl = eng and qa.zahlfrage(q_suche)
                     for c in ctx:
-                        t = texts.get((c.get("template_number") or "").strip())
+                        nr = (c.get("template_number") or "").strip()
+                        t = texts.get(nr)
                         if t:
-                            # Auf dem GEPUTZTEN Text (ohne Kopfzeilen und
-                            # Anlagenliste, `chars=None` = vollständig).
-                            stelle = (qa.fundstelle(vorlagen_mod.excerpt(t, None), q_suche, expanded)
-                                      if zahl else "")
-                            c["vorlage_excerpt"] = stelle or vorlagen_mod.excerpt(t, 350)
+                            if nr in direkte_nrs:
+                                c["vorlage_excerpt"] = vorlagen_mod.excerpt(
+                                    t, qa.DIREKTE_VORLAGE_ZEICHEN)
+                            elif documents_enabled:
+                                # Auf dem GEPUTZTEN Text (ohne Kopfzeilen und
+                                # Anlagenliste, `chars=None` = vollständig).
+                                stelle = (qa.fundstelle(vorlagen_mod.excerpt(t, None), q_suche, expanded)
+                                          if zahl else "")
+                                c["vorlage_excerpt"] = stelle or vorlagen_mod.excerpt(t, 350)
                 except Exception:  # noqa: BLE001
                     pass
             # Bei einer Geldfrage die „Finanziellen Auswirkungen“ der Vorlage
@@ -7226,7 +7435,18 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Tagesordnung stand — und, bei der Frage nach dem Fundort, wo
             # Ergebnisse überhaupt stehen (Auswertung 11.10.2026).
             extra_block = qa.FUNDORT_BLOCK if qa.fundortfrage(q, q_suche) else ""
+            extra_block += ausserhalb_hinweis
             extra_block += spiel_block
+            if direkte_ohne_beschluss:
+                extra_block += qa.aktuelle_vorlagen_block(direkte_ohne_beschluss, direkt=True)
+            if aktuelle_vorlagen:
+                extra_block += qa.aktuelle_vorlagen_block(aktuelle_vorlagen)
+            if planungen and not einfach:
+                schon_nr = ({v.get("template_number") for v in aktuelle_vorlagen}
+                            | {v.get("template_number") for v in direkte_ohne_beschluss})
+                rest_planungen = [p for p in planungen
+                                  if p.get("template_number") not in schon_nr]
+                extra_block += qa._planungen_block(rest_planungen)
             if not einfach and not sitzungen:
                 try:
                     extra_block += qa.seither_block(store.agenda_since_decisions(
@@ -7335,7 +7555,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           rules_block=rules_block,
                                           election_block=election_block,
                                           extra_block=extra_block,
-                                          overview=overview, archive=archive_prompt))
+                                          overview=overview, archive=archive_prompt,
+                                          latest_override=latest_topic_override))
             try:
                 for delta in strom:
                     if not buf and delta:
@@ -7377,7 +7598,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                                  rules_block=rules_block,
                                           election_block=election_block,
                                           extra_block=extra_block,
-                                          overview=overview, archive=archive_prompt))
+                                          overview=overview, archive=archive_prompt,
+                                          latest_override=latest_topic_override))
                     buf = ans
                     yield _sse({"type": "replace", "text": qa.split_followups(ans)[0]})
                     sent = len(ans)
@@ -7480,8 +7702,12 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                            zeitleiste=zeitleiste_daten,
                                            eckdaten=eckdaten,
                                            rules=rules_card)
-            if not qa.antwort_belegt(answer_text, cited, geld=geld,
-                                     weitere=bool(rules_sel or sitzungen or election_block)):
+            if not qa.antwort_belegt(
+                    answer_text, cited, geld=geld,
+                    weitere=bool(rules_sel or sitzungen or election_block
+                                 or direkte_ohne_beschluss or aktuelle_vorlagen
+                                 or spiel_block or ausserhalb_hinweis
+                                 or qa.fundortfrage(q, q_suche))):
                 ratslotse.record_activity(user["id"], "ai_answer_empty", client_kind(request))
             yield _sse({"type": "done", "cited": cited, "timings": zeiten,
                         # Korrigiert den Wert aus dem sources-Ereignis: dort

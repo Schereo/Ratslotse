@@ -157,6 +157,21 @@ def main(fehler: list[str] | None = None) -> dict:
     # Ohne PDF oder ausgetauscht: über die Punkt-Anlage „Vorlage" nachlesen.
     pstats = _schritt(fehler, "Vorlagen (aus dem Punkt)", lambda: aus_punkt_nachziehen(COUNCIL_DB))
     print(f"Vorlagen aus dem Punkt: {pstats['gelesen']} von {pstats['kandidaten']} gelesen.")
+    # Frisch geladene Vorlagen direkt einbetten (best-effort wie check_presse:
+    # ohne fastembed übernimmt der Wochenlauf embed_decisions.py).
+    if vstats["fetched"] or pstats["gelesen"]:
+        try:
+            from council import embeddings as _emb
+            from council.store import CouncilStore as _EmbStore
+            _es = _EmbStore(COUNCIL_DB)
+            try:
+                vchunks = _emb.embed_vorlagen_missing(_es)
+            finally:
+                _es.close()
+            if vchunks:
+                print(f"Vorlagen-Embeddings: {vchunks} Chunks neu.")
+        except Exception:  # noqa: BLE001 — fastembed fehlt → Wochenlauf holt nach
+            pass
     # Anlagen: catch-up for never-scanned Vorlagen + re-scan of recent agendas —
     # Änderungsanträge landen oft erst Tage nach der Vorlage auf der Seite.
     astats2 = _schritt(fehler, "Anlagen", lambda: fetch_anlagen_missing(COUNCIL_DB, limit=300))

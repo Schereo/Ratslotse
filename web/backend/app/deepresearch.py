@@ -259,6 +259,12 @@ def material_vollstaendig(job: DeepJob) -> bool:
     return job.facetten_gesamt > 0 and job.facetten_fertig >= job.facetten_gesamt
 
 
+def laufende_ids() -> list[str]:
+    """IDs der Recherchen, deren Thread in DIESEM Prozess noch läuft."""
+    with _reg_lock:
+        return [k for k, j in _registry.items() if not j.done]
+
+
 def registry_aufraeumen(max_fertige: int = 50) -> None:
     """Fertige Jobs irgendwann aus dem Speicher werfen — die Wahrheit liegt
     ohnehin in der DB; hier geht es nur um den Replay laufender Sitzungen."""
@@ -482,6 +488,16 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
 
         geordnet = sorted(beste.items(), key=lambda kv: -kv[1])[:MAX_KANDIDATEN]
         candidates = store.get_decisions_by_ids([did for did, _ in geordnet])
+        direkte = qa.direkte_vorlagen(store, job.suchfrage, job.question)
+        direkte_ids = [i for d in direkte for i in d.get("decision_ids") or []]
+        if direkte_ids:
+            have = {c["id"] for c in candidates}
+            nachgeladen = store.get_decisions_by_ids(
+                [i for i in dict.fromkeys(direkte_ids) if i not in have])
+            by_id = {c["id"]: c for c in candidates + nachgeladen}
+            vorn = [by_id[did] for did in dict.fromkeys(direkte_ids) if did in by_id]
+            vorn_set = {c["id"] for c in vorn}
+            candidates = vorn + [c for c in candidates if c["id"] not in vorn_set]
         qa.markiere_veraltete(store, candidates)
         score = dict(geordnet)
         for c in candidates:
@@ -611,8 +627,22 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
         try:
             planungen = store.geplante_beratungen_fuer(
                 [k for c in candidates[:20] if (k := c.get("kvonr"))])
+            gesehen_p = {p["kvonr"] for p in planungen}
+            planungen += [p for p in store.kommende_beratungen([str(w) for w in begriffe_alle.split()])
+                          if p["kvonr"] not in gesehen_p]
         except Exception:  # noqa: BLE001
             planungen = []
+        sitzungen = qa.finde_sitzungen(store, job.suchfrage) or qa.finde_sitzungen(store, job.question)
+        aktuelle_vorlagen: list[dict] = [d for d in direkte if not d.get("decision_ids")]
+        try:
+            aktuelle_vorlagen += qa.finde_aktuelle_vorlagen(
+                store, job.question, begriffe_alle, sitzungen=sitzungen, direkte=direkte)
+            if len(aktuelle_vorlagen) == sum(1 for d in direkte if not d.get("decision_ids")) \
+                    and job.suchfrage != job.question:
+                aktuelle_vorlagen += qa.finde_aktuelle_vorlagen(
+                    store, job.suchfrage, begriffe_alle, sitzungen=sitzungen, direkte=direkte)
+        except Exception:  # noqa: BLE001
+            pass
         # Der Haushalts-Kontext kommt aus derselben Stelle wie bei /ask
         # (`qa.geld_kontext`, seit 17.08. vierzehn Quellen). Vorher hingen
         # hier drei fest verdrahtete Aufrufe — der lange Bericht kannte damit
@@ -634,11 +664,12 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
                         for c in candidates if c.get("session_date")})
         zeitraum = f"{years[0]}–{years[-1]}" if len(years) > 1 else (years[0] if years else "")
         gelesen = (len(candidates) + len(debatten_rows) + len(presse_rows)
-                   + len(anlagen_rows))
+                   + len(anlagen_rows) + len(aktuelle_vorlagen))
 
         job.material = {
             "candidates": candidates, "press_releases": presse_rows, "debates": debatten_rows,
             "money": geld, "planning_procedures": planungen, "attachments": anlagen_rows,
+            "aktuelle_vorlagen": aktuelle_vorlagen,
             "facet_names": [f["name"] for f in facetten],
             "facets_done": job.facetten_fertig, "documents_read": gelesen,
             "period": zeitraum, "context": job.suchfrage,
@@ -675,7 +706,7 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
                     "planning_procedures": m["planning_procedures"], "documents_read": gelesen,
                     "period": zeitraum})
 
-        if not candidates:
+        if not candidates and not aktuelle_vorlagen:
             # Ehrlich beenden statt einen leeren „Bericht" zu erfinden. Der
             # Job zählt trotzdem als gelaufen (er hat gesucht) — aber der
             # Text sagt klar, dass nichts da ist.
@@ -750,7 +781,8 @@ def _bausteine_schreiben(job: DeepJob, ratslotse_db: str, council_db: str, m: di
                                 presse=m.get("press_releases"), debatten=m.get("debates"),
                                 geld=m.get("money"), planungen=m.get("planning_procedures"),
                                 anlagen=m.get("attachments"), stand=m.get("records_state"),
-                                notizen=(m.get("notes") or {}).get("block", ""))
+                                notizen=(m.get("notes") or {}).get("block", ""),
+                                aktuelle_vorlagen=m.get("aktuelle_vorlagen"))
     except Exception:  # noqa: BLE001 — the old report takes over
         _log.warning("deep %s: report from blocks failed", job.id, exc_info=True)
         res = None
@@ -814,6 +846,7 @@ def _schreiben_und_abschliessen(job: DeepJob, ratslotse_db: str, council_db: str
                                                     anlagen=m.get("attachments"),
                                                     stand=m.get("records_state"),
                                                     notizen=(m.get("notes") or {}).get("block", ""),
+                                                    aktuelle_vorlagen=m.get("aktuelle_vorlagen"),
                                                     model=job.model):
                     if job.stop.is_set():
                         break

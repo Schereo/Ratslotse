@@ -171,6 +171,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/account/delivery-ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Delivery Ask
+         * @description Soll die App fragen, ob Meldungen per E-Mail kommen dürfen?
+         *
+         *     Nur für das eigene Konto. ``ask`` ist wahr, solange jemand Themen oder
+         *     Abos hat, der Zustellweg aber auf ``off`` steht, ohne dass er das je selbst
+         *     gewählt hätte — die Regel steht in ``Store.delivery_ask``. Beantwortet wird
+         *     die Frage über ``PUT /account/delivery`` (``email`` oder ``off``).
+         */
+        get: operations["delivery_ask_api_account_delivery_ask_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/account/display-name": {
         parameters: {
             query?: never;
@@ -1145,7 +1170,9 @@ export interface paths {
          *
          *     „Fragen aus einem Vorschlag" und „Antworten ohne Quelle" sind die zwei
          *     Zahlen, die vorher gar nicht bzw. nur an den gespeicherten Gesprächen
-         *     messbar waren.
+         *     messbar waren. Zusätzlich hängt der Freischaltungsstand an (Dev/Prod,
+         *     Notizen, Passkeys, iOS-App), damit 0 Nutzung abgeschalteter Funktionen
+         *     nicht als Desinteresse fehlgedeutet wird.
          */
         get: operations["stats_events_api_admin_stats_events_get"];
         put?: never;
@@ -1293,6 +1320,28 @@ export interface paths {
          *     crawler). Categories only — see ``kern/traffic.py``.
          */
         get: operations["stats_traffic_api_admin_stats_traffic_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/stats/wirkung": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stats Wirkung
+         * @description Bringt ein Feature, wofür es gebaut wurde? Jede Messung aus
+         *     ``kern/wirkung.py`` mit Frage, Ziel, Prüfdatum, Trichter und Ergebnis —
+         *     ohne Betreiber- und Testkonten.
+         */
+        get: operations["stats_wirkung_api_admin_stats_wirkung_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8557,6 +8606,10 @@ export interface components {
         };
         /** AdminEreignis */
         AdminEreignis: {
+            /** Feature Active */
+            feature_active?: boolean;
+            /** Feature Flag */
+            feature_flag?: string | null;
             /** Key */
             key: string;
             /** Label */
@@ -8582,6 +8635,7 @@ export interface components {
             previous_chip_share: number | null;
             /** Previous Empty Share */
             previous_empty_share: number | null;
+            rollout?: components["schemas"]["AdminRolloutStatus"];
         };
         /** AdminFeedbackList */
         AdminFeedbackList: {
@@ -9538,6 +9592,50 @@ export interface components {
             trace: string | null;
         };
         /**
+         * AdminRolloutArea
+         * @description Freischaltungsstand eines Produktbereichs auf dieser Instanz.
+         */
+        AdminRolloutArea: {
+            /** Flag */
+            flag: string | null;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Note */
+            note: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "live" | "dev_only" | "internal";
+            /** State Label */
+            state_label: string;
+        };
+        /**
+         * AdminRolloutStatus
+         * @description Welcher Stand (Prod/Dev) läuft — damit 0 Nutzung unveröffentlichter
+         *     Bereiche (Notizen, Passkeys, iOS-App) im Admin-Panel klar erklärbar ist.
+         */
+        AdminRolloutStatus: {
+            /** Active Flags Count */
+            active_flags_count: number;
+            /** Areas */
+            areas: components["schemas"]["AdminRolloutArea"][];
+            /**
+             * Ios Release
+             * @enum {string}
+             */
+            ios_release: "internal" | "public";
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "prod" | "dev";
+            /** Total Flags Count */
+            total_flags_count: number;
+        };
+        /**
          * AdminSackgasse
          * @description Eine Frage, die keine Quelle gefunden hat.
          *
@@ -9785,6 +9883,91 @@ export interface components {
             day: string;
             /** Minutes */
             minutes: number | null;
+        };
+        /** AdminWirkung */
+        AdminWirkung: {
+            /** Days */
+            days: number;
+            /** Excluded */
+            excluded: number;
+            /** Measurements */
+            measurements: components["schemas"]["AdminWirkungMessung"][];
+        };
+        /**
+         * AdminWirkungKennzahl
+         * @description Eine Ergebniszahl: Wert, Vergleich, Zähler und Nenner. ``value`` ist
+         *     null, wenn es keine Grundlage gibt — nie 0 %.
+         */
+        AdminWirkungKennzahl: {
+            /** Base */
+            base: number[] | null;
+            /** Hint */
+            hint: string;
+            /** Is Share */
+            is_share: boolean;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Lower Is Better */
+            lower_is_better: boolean;
+            /** Previous */
+            previous: number | null;
+            /** Value */
+            value: number | null;
+        };
+        /**
+         * AdminWirkungMessung
+         * @description Eine laufende Messung aus ``kern/wirkung.py`` samt ihrer Zahlen.
+         */
+        AdminWirkungMessung: {
+            /** Due */
+            due: boolean;
+            /** Funnels */
+            funnels: components["schemas"]["AdminWirkungTrichter"][];
+            /** Key */
+            key: string;
+            /** Live Since */
+            live_since: string | null;
+            /** Question */
+            question: string;
+            /** Results */
+            results: components["schemas"]["AdminWirkungKennzahl"][];
+            /** Review On */
+            review_on: string;
+            /** Reviews */
+            reviews: string[];
+            /** Target */
+            target: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * AdminWirkungSchritt
+         * @description Ein Schritt eines Trichters, in Konten gezählt.
+         */
+        AdminWirkungSchritt: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** N */
+            n: number;
+            /** Previous Share */
+            previous_share: number | null;
+            /** Previous Users */
+            previous_users: number;
+            /** Share */
+            share: number | null;
+            /** Users */
+            users: number;
+        };
+        /** AdminWirkungTrichter */
+        AdminWirkungTrichter: {
+            /** Steps */
+            steps: components["schemas"]["AdminWirkungSchritt"][];
+            /** Title */
+            title: string;
         };
         /**
          * Affiliation
@@ -12827,7 +13010,7 @@ export interface components {
             template?: components["schemas"]["DecisionTemplate"];
             template_dossier?: components["schemas"]["ItemDossier"];
             /** Template Journey */
-            template_journey: unknown[];
+            template_journey: components["schemas"]["JourneyStop"][];
             /** Template Url */
             template_url?: string | null;
             /** Terms */
@@ -12867,8 +13050,12 @@ export interface components {
         };
         /** DecisionList */
         DecisionList: {
+            /** Corrected Query */
+            corrected_query?: string | null;
             /** Decisions */
             decisions: components["schemas"]["DecisionRow"][];
+            /** Other Category Total */
+            other_category_total?: number;
             /** Total */
             total: number;
         };
@@ -13143,6 +13330,8 @@ export interface components {
             committee: string;
             /** Date */
             date: string | null;
+            /** Decision Id */
+            decision_id?: number | null;
             /** Future */
             future: boolean;
             /** Is Public */
@@ -13171,6 +13360,21 @@ export interface components {
             result: string | null;
             /** Top */
             top: string | null;
+        };
+        /**
+         * DeliveryAsk
+         * @description Ob die App nachfragen soll, ob Meldungen per E-Mail kommen dürfen
+         *     (``Store.delivery_ask``) — und womit sie die Frage begründen kann.
+         */
+        DeliveryAsk: {
+            /** Ask */
+            ask: boolean;
+            /** Committees */
+            committees: number;
+            /** Missed */
+            missed: number;
+            /** Topics */
+            topics: number;
         };
         /** DeliveryUpdate */
         DeliveryUpdate: {
@@ -16490,6 +16694,29 @@ export interface components {
             seconds: number | null;
             /** Video Id */
             video_id: string;
+        };
+        /**
+         * JourneyStop
+         * @description A session on the path of a template (``vorlage_journey``) or of a
+         *     motion without one (``motion_journey``), oldest first.
+         *
+         *     Measured on the holdings (08.12.2026): no session without date or
+         *     committee, no agenda item without a number. ``item_number`` is ``None``
+         *     only where a motion's decision has no agenda row of the same title.
+         */
+        JourneyStop: {
+            /** Committee */
+            committee: string;
+            /** Decision Id */
+            decision_id?: number | null;
+            /** Item Number */
+            item_number: string | null;
+            /** Ksinr */
+            ksinr: number;
+            /** Result */
+            result?: string | null;
+            /** Session Date */
+            session_date: string;
         };
         /**
          * LimitsUpdate
@@ -25337,6 +25564,26 @@ export interface operations {
             };
         };
     };
+    delivery_ask_api_account_delivery_ask_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryAsk"];
+                };
+            };
+        };
+    };
     set_display_name_api_account_display_name_post: {
         parameters: {
             query?: never;
@@ -26916,6 +27163,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminHerkunft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stats_wirkung_api_admin_stats_wirkung_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminWirkung"];
                 };
             };
             /** @description Validation Error */
@@ -29445,6 +29723,7 @@ export interface operations {
                 topic?: number | null;
                 limit?: number;
                 offset?: number;
+                preview?: boolean;
             };
             header?: never;
             path?: never;
@@ -35675,4 +35954,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 987af84844afa5f9893f97f7105a6de22d07c989c2782b58ac6d8fa8c862778f
+// vertrag-sha256: 6a0423890fa08ddfe51b875c45abcb4fe928f30fbb834b3a1a3dcf0f281c7f7f

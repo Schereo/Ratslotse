@@ -155,6 +155,39 @@ not exist.
 
 ---
 
+## Measuring whether a feature works
+
+Every feature says how we will know it helps (Tim, 07.12.2026). Before the PR:
+
+1. **The question and the target.** Not "is it used?" but what it should
+   change, with a threshold and the number before: "more than half say yes
+   (before: 12 of 31)".
+2. **Count what happens.** A UI action without its own endpoint: a name in
+   `UI_EVENTS` (`web/backend/app/routers/feedback.py`) and
+   `web/frontend/lib/ui-events.ts`, reported with `reportUiEvent("…")`. Server side:
+   `store.record_activity(uid, "…")`. Every name also goes into
+   `Store.EREIGNISSE` with a label. Count what was **shown** too — without the
+   denominator, the yeses say nothing.
+3. **The entry** in [`kern/wirkung.py`](kern/wirkung.py): `frage`, `ziel`,
+   `pruefen_am` (four to six weeks after it reaches prod), `trichter`, and
+   for an effect outside the funnel an `ergebnis` with its query in
+   `Store.WIRKUNG_ERGEBNISSE`. A page needs no query: `seiten=("/route",)`
+   counts its views, `crawler_seiten=("kind",)` its machine fetches. A state that only exists today (a share of
+   accounts) gets its history by returning it from the heartbeat.
+4. **The changelog fragment** gets `wirkung: <key>` — or
+   `wirkung: keine — <reason>` for what really cannot be measured (a copy fix,
+   a legal text).
+5. **Look at it:** Admin → Nutzung → Wirkung, locally against
+   `scripts/saat_konten.py`.
+
+**What catches you:** `changelog_schnitt.py --pruefen` (a fragment without
+`wirkung:`, an unknown key, a "keine" without a reason), `test_wirkung.py` (a
+funnel event that is not in `EREIGNISSE`, an `ergebnis` without a query),
+`test_ereignisse.py` (an event nobody writes, or one the UI reports that the
+server rejects).
+
+---
+
 ## Cutting a release
 
 The only process that is done by hand and **not** squashed. It is described in

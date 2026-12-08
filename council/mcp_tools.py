@@ -33,11 +33,13 @@ from __future__ import annotations
 import json
 import logging
 import re
+import sqlite3
 import threading
 import time
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date, timedelta
 from typing import Any
 
 from council import anlagentext, ris
@@ -46,6 +48,7 @@ from council import vorlagen
 from council.haushaltsdebatte import saeubern, top_abschnitt
 from council.kontaktdaten import maskieren
 from kern import foreign_text
+from kern.dbfehler import tabelle_fehlt
 
 logger = logging.getLogger("council.mcp_tools")
 
@@ -59,6 +62,8 @@ VOLLTEXT_STUECK = 12_000
 _ERGEBNIS = {"accepted": "angenommen", "rejected": "abgelehnt", "postponed": "vertagt",
              "noted": "zur Kenntnis genommen", "no_decision": "kein Beschluss",
              "settled": "erledigt"}
+_VIDEO_ERGEBNIS = {**_ERGEBNIS, "removed": "abgesetzt", "withdrawn": "zurückgezogen"}
+_VOTE_WORT = {"unanimous": "einstimmig", "majority": "mehrheitlich"}
 
 _FELDER = ("bauen_wohnen", "bildung", "finanzen", "klima_umwelt", "kultur_sport",
            "migration_integration", "sicherheit_ordnung", "soziales_gesundheit", "verkehr",
@@ -270,9 +275,200 @@ def search_decisions(store, args: dict, base: str) -> str:
         aus["total"] = gesamt
     aus["next_offset"] = offset + len(zeilen) if len(zeilen) == limit else None
     if not zeilen:
-        aus["hint"] = ("Keine Treffer. Die Suche ist eine Volltextsuche auf Deutsch: andere "
-                       "Stichwörter versuchen, Filter lockern, oder list_committees für den "
-                       "genauen Gremiennamen.")
+        if filter_["date_from"] or filter_["date_to"]:
+            aus["hint"] = (
+                "Keine ausgewerteten Beschlüsse in diesem Zeitraum. Die Stadt veröffentlicht "
+                "Protokolle meist erst einige Wochen nach einer Sitzung — nutze whats_new mit "
+                "since für neue Sitzungen, Tagesordnungen, Vorlagen und vorläufige "
+                "Video-Ergebnisse, oder lockere den Zeitraum."
+            )
+        else:
+            aus["hint"] = ("Keine Treffer. Die Suche ist eine Volltextsuche auf Deutsch: andere "
+                           "Stichwörter versuchen, Filter lockern, oder list_committees für den "
+                           "genauen Gremiennamen.")
+    return _json(aus)
+
+
+def _norm_top_nr(raw: str | None) -> str:
+    return re.sub(r"^[ÖNöna-zA-Z]+\s*", "", (raw or "").strip()).rstrip(".")
+
+
+def whats_new(store, args: dict, base: str) -> str:
+    """Was seit einem Datum im Rat und in den Ausschüssen neu ist: Sitzungen,
+    Tagesordnungen, Vorlagen, vorläufige Video-Ergebnisse und ausgewertete
+    Beschlüsse — schließt die Protokoll-Lücke für tägliche/wöchentliche Briefings."""
+    since = _datum(args, "since") or (date.today() - timedelta(days=14)).isoformat()
+    committee = str(args.get("committee") or "").strip()[:120]
+    limit = _int(args, "limit", 25, 1, 50)
+    comm_like = f"%{committee.lower()}%" if committee else ""
+
+    if comm_like:
+        sess_rows = store._conn.execute(  # noqa: SLF001
+            """SELECT s.ksinr, s.committee, s.session_date, s.session_time, s.location,
+                      (SELECT COUNT(*) FROM council_decisions d WHERE d.ksinr = s.ksinr) AS n_decisions,
+                      (SELECT COUNT(*) FROM council_agenda_items a
+                       WHERE a.ksinr = s.ksinr AND a.is_public = 1) AS n_public_items
+               FROM council_sessions s
+               WHERE s.session_date >= ? AND LOWER(s.committee) LIKE ?
+               ORDER BY s.session_date DESC, s.ksinr DESC
+               LIMIT ?""",
+            (since, comm_like, limit),
+        ).fetchall()
+    else:
+        sess_rows = store._conn.execute(  # noqa: SLF001
+            """SELECT s.ksinr, s.committee, s.session_date, s.session_time, s.location,
+                      (SELECT COUNT(*) FROM council_decisions d WHERE d.ksinr = s.ksinr) AS n_decisions,
+                      (SELECT COUNT(*) FROM council_agenda_items a
+                       WHERE a.ksinr = s.ksinr AND a.is_public = 1) AS n_public_items
+               FROM council_sessions s
+               WHERE s.session_date >= ?
+               ORDER BY s.session_date DESC, s.ksinr DESC
+               LIMIT ?""",
+            (since, limit),
+        ).fetchall()
+
+    sessions: list[dict[str, Any]] = []
+    for r in sess_rows:
+        ksinr = int(r["ksinr"])
+        n_dec = int(r["n_decisions"] or 0)
+        entry: dict[str, Any] = {
+            "ksinr": ksinr,
+            "committee": r["committee"],
+            "date": r["session_date"],
+            "time": r["session_time"],
+            "location": _sauber(r["location"]) or None,
+            "decisions_count": n_dec,
+            "public_items_count": int(r["n_public_items"] or 0),
+            "url": f"{base}/council/sitzung?ksinr={ksinr}",
+            "session_url": ris.session_url(ksinr),
+        }
+        if n_dec == 0:
+            try:
+                vids = store.get_video_results(ksinr)
+            except sqlite3.OperationalError as fehler:
+                if not tabelle_fehlt(fehler):
+                    raise
+                vids = []
+            if vids:
+                ag_titles: dict[str, str] = {}
+                for a in store._conn.execute(  # noqa: SLF001
+                    "SELECT item_number, title FROM council_agenda_items "
+                    "WHERE ksinr = ? AND is_public = 1",
+                    (ksinr,),
+                ).fetchall():
+                    key = _norm_top_nr(a["item_number"])
+                    if key and a["title"]:
+                        ag_titles[key] = _sauber(a["title"], 200)
+                entry["video_results"] = [
+                    {
+                        "item_number": v["item_number"],
+                        "title": ag_titles.get(_norm_top_nr(v["item_number"])) or None,
+                        "outcome": _VIDEO_ERGEBNIS.get(v.get("outcome") or "", v.get("outcome")),
+                        "vote": _VOTE_WORT.get(v.get("vote") or "", v.get("vote")),
+                        "no_votes": v.get("no_votes"),
+                        "abstentions": v.get("abstentions"),
+                        "provisional": True,
+                        "quote": _sauber(v.get("quote"), 220) or None,
+                    }
+                    for v in vids
+                ]
+        sessions.append(entry)
+
+    # Das Gremium ist ein Namensstück („Verkehr“, „Finanzen“) wie bei Sitzungen
+    # und Vorlagen oben. `search_decisions` vergleicht den Namen dagegen exakt —
+    # mit „Verkehr“ kamen deshalb Sitzungen, aber nie ein Beschluss zurück.
+    if comm_like:
+        namen = [r[0] for r in store._conn.execute(  # noqa: SLF001
+            "SELECT DISTINCT committee FROM council_sessions "
+            "WHERE session_date >= ? AND LOWER(committee) LIKE ?", (since, comm_like))]
+        gefunden = [d for name in namen
+                    for d in store.search_decisions(date_from=since, committee=name, limit=limit)]
+        gefunden.sort(key=lambda d: (d.get("session_date") or "", d.get("id") or 0), reverse=True)
+    else:
+        gefunden = store.search_decisions(date_from=since, limit=limit)
+    decisions = [_beschluss_kurz(d, base) for d in gefunden[:limit]]
+
+    if comm_like:
+        tmpl_rows = store._conn.execute(  # noqa: SLF001
+            """SELECT a.template_number,
+                      COALESCE(t.title, a.title) AS title,
+                      t.kind, t.office, t.proposed_decision,
+                      COALESCE(t.kvonr, a.kvonr) AS kvonr,
+                      t.document_url,
+                      MAX(s.session_date) AS session_date,
+                      s.committee, s.ksinr,
+                      EXISTS (
+                          SELECT 1 FROM council_decisions d
+                          WHERE d.template_number = a.template_number
+                      ) AS has_decision
+               FROM council_agenda_items a
+               JOIN council_sessions s ON s.ksinr = a.ksinr
+               LEFT JOIN council_templates t ON t.template_number = a.template_number
+               WHERE s.session_date >= ? AND LOWER(s.committee) LIKE ?
+                 AND a.is_public = 1
+                 AND a.template_number IS NOT NULL AND TRIM(a.template_number) <> ''
+               GROUP BY a.template_number
+               ORDER BY session_date DESC, a.template_number DESC
+               LIMIT ?""",
+            (since, comm_like, limit),
+        ).fetchall()
+    else:
+        tmpl_rows = store._conn.execute(  # noqa: SLF001
+            """SELECT a.template_number,
+                      COALESCE(t.title, a.title) AS title,
+                      t.kind, t.office, t.proposed_decision,
+                      COALESCE(t.kvonr, a.kvonr) AS kvonr,
+                      t.document_url,
+                      MAX(s.session_date) AS session_date,
+                      s.committee, s.ksinr,
+                      EXISTS (
+                          SELECT 1 FROM council_decisions d
+                          WHERE d.template_number = a.template_number
+                      ) AS has_decision
+               FROM council_agenda_items a
+               JOIN council_sessions s ON s.ksinr = a.ksinr
+               LEFT JOIN council_templates t ON t.template_number = a.template_number
+               WHERE s.session_date >= ?
+                 AND a.is_public = 1
+                 AND a.template_number IS NOT NULL AND TRIM(a.template_number) <> ''
+               GROUP BY a.template_number
+               ORDER BY session_date DESC, a.template_number DESC
+               LIMIT ?""",
+            (since, limit),
+        ).fetchall()
+
+    templates: list[dict[str, Any]] = []
+    for r in tmpl_rows:
+        kvonr = r["kvonr"]
+        templates.append({
+            "template_number": r["template_number"],
+            "title": _sauber(r["title"], 240),
+            "kind": r["kind"],
+            "office": _sauber(r["office"]) or None,
+            "session_date": r["session_date"],
+            "committee": r["committee"],
+            "ksinr": int(r["ksinr"]),
+            "has_decision": bool(r["has_decision"]),
+            "proposed_decision": _sauber(r["proposed_decision"], 300) or None,
+            "url": ris.template_url(int(kvonr)) if kvonr else r["document_url"],
+        })
+
+    aus: dict[str, Any] = {
+        "since": since,
+        "sessions": sessions,
+        "decisions": decisions,
+        "templates": templates,
+        "total": len(sessions) + len(decisions) + len(templates),
+    }
+    if committee:
+        aus["committee"] = committee
+    if not decisions and (sessions or templates):
+        aus["note"] = (
+            "Für diesen Zeitraum liegen noch keine ausgewerteten Protokoll-Beschlüsse vor "
+            "(die Stadt veröffentlicht Niederschriften meist erst einige Wochen nach der Sitzung). "
+            "Sitzungen (mit get_agenda und ggf. vorläufigen video_results aus der Übertragung) "
+            "sowie neue Vorlagen (mit get_template) sind aber bereits verfügbar."
+        )
     return _json(aus)
 
 
@@ -977,6 +1173,17 @@ _JAHRE = {"year_from": _JAHR, "year_to": _JAHR}
 
 
 TOOLS: dict[str, Tool] = {t.name: t for t in (
+    Tool("whats_new", "Neuigkeiten seit Datum",
+         "Was seit einem Datum neu im Oldenburger Rat und seinen Ausschüssen ist: Sitzungen "
+         "(samt vorläufiger Abstimmungsergebnisse aus der Ratsübertragung, solange das Protokoll "
+         "noch aussteht), neue öffentliche Vorlagen auf Tagesordnungen und ausgewertete "
+         "Beschlüsse. Ideal für regelmäßige Briefings und aktuelle Rückblicke; ohne since die "
+         "letzten 14 Tage.",
+         _schema({
+             "since": _DATUM,
+             "committee": {"type": "string", "description": "Optionales Namensstück eines Gremiums, z. B. „Rat“ oder „Finanzen“"},
+             "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 25},
+         }), whats_new),
     Tool("search_decisions", "Beschlüsse suchen",
          "Durchsucht die Beschlüsse des Oldenburger Stadtrats und seiner Ausschüsse "
          "(seit 2006). Volltextsuche auf DEUTSCH über Titel, Beschlusstext, "

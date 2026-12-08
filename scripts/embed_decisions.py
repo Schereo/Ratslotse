@@ -75,28 +75,10 @@ def process(db: Path, top_k: int = 6, threshold: float = 0.45, batch: int = 256)
     store.save_embeddings([(ids[i], vecs[i].tobytes()) for i in range(n)])
 
     # Vorlagen-Chunk-Index für die Hybrid-Suche: Sachverhalt/Begründung je
-    # Vorlage in ~4 Fenstern embedden. Hash-idempotent — nach dem ersten
-    # Volllauf embeddet jeder weitere nur neue/geänderte Vorlagen.
-    todo = store.vorlagen_missing_embeddings()
-    n_chunks = 0
-    if todo:
-        print(f"Embedding Vorlagen-Chunks für {len(todo)} Vorlagen…", flush=True)
-        for start in range(0, len(todo), batch):
-            block = todo[start:start + batch]
-            chunk_lists = [embeddings.vorlage_chunks(v["raw_text"]) for v in block]
-            flat = [c for chunks in chunk_lists for c in chunks]
-            if not flat:
-                continue
-            cvecs = embeddings.embed(flat)
-            pos = 0
-            for v, chunks in zip(block, chunk_lists):
-                if not chunks:
-                    continue
-                rows_v = [(chunks[j], cvecs[pos + j].tobytes()) for j in range(len(chunks))]
-                pos += len(chunks)
-                store.replace_vorlage_embeddings(v["template_number"], v["text_hash"], rows_v)
-                n_chunks += len(chunks)
-            print(f"  {min(start + batch, len(todo))}/{len(todo)}", flush=True)
+    # Vorlage in ~4 Fenstern embedden (auch aktuelle Vorlagen ohne Beschluss).
+    # Hash-idempotent — nach dem ersten Volllauf embeddet jeder weitere nur
+    # neue/geänderte Vorlagen.
+    n_chunks = embeddings.embed_vorlagen_missing(store, batch=batch, progress=True)
 
     # Presse-Chunks als Wochen-Backstop (der tägliche check_presse embeddet
     # Neues sofort; hier wird nachgeholt, was dort ohne fastembed liegen blieb).

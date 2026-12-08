@@ -216,12 +216,8 @@ export interface AgendaAenderungZeile {
 
 export type AgendaAenderung = S["AgendaChange"];
 
-export interface VorlageStop {
-  ksinr: number;
-  committee: string;
-  session_date: string;
-  item_number: string;
-}
+/** Eine Sitzung auf dem Weg einer Vorlage oder eines Antrags ohne Vorlage. */
+export type VorlageStop = S["JourneyStop"];
 
 export interface SimilarDecision {
   id: number; title: string | null; summary: string | null;

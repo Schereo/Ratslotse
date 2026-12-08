@@ -24,6 +24,7 @@ import { NaechsteSitzungKarte } from "@/components/naechste-sitzung-karte";
 import { HinweisSlot } from "@/components/note-slot";
 import { WahlabendHinweis } from "@/components/wahlabend-hinweis";
 import { ReleaseNewsCard } from "@/components/release-news-card";
+import { MeldungenNachfrage } from "@/components/meldungen-nachfrage";
 import { formatEuro } from "@/components/decision-ui";
 import { fragenHref, decisionHref, punktHref } from "@/lib/routes";
 import { deZahl } from "@/components/grafik/format";
@@ -130,6 +131,10 @@ export default function DashboardPage() {
           // Am Wahlabend das Dringendste — nur um den Wahltag (`election.prominent`).
           { key: "wahlabend", label: "Wahlabend", node: <WahlabendHinweis /> },
           { key: "live", label: "Sitzung läuft", node: <LiveBanner /> },
+          // Themen oder Abos, aber keine Meldungen: die eine Frage, an der
+          // hängt, ob jemand je wieder von uns hört. Vor allem, was wochenlang
+          // steht (Pause, Erste Schritte) — sie geht mit einer Antwort weg.
+          { key: "meldungen", label: "Benachrichtigungen", node: <MeldungenNachfrage /> },
           // „Neu bei Ratslotse": nach dem, was gerade passiert (Sitzung,
           // Wahlabend), aber vor Pause und Erste Schritte. Die beiden stehen
           // wochenlang da; die Karte kommt viermal im Jahr und geht, sobald sie
@@ -213,11 +218,12 @@ export default function DashboardPage() {
                   : "Noch keine neuen Beschlüsse — die Protokolle erscheinen meist ein bis drei Wochen nach einer Sitzung."}
               </p>
               {/* Design 28a/S5: Die auffälligste Zahl des Screens war in dieser
-                  Variante der einzige Inhalt ohne Ziel. Die Suche kennt
-                  date_from längst — es fehlte nur der Link dorthin. */}
+                  Variante der einzige Inhalt ohne Ziel. `cat=vote` ist hier
+                  ausdrücklich gesetzt, weil die Karte nur Beschlüsse zählt,
+                  während die Suche standardmäßig Beschlüsse und Berichte zeigt. */}
               {zahl.count > 0 && (
                 <Link
-                  href={`/council?tab=decisions&date_from=${zahl.date_from ?? lastWeekIso(zahl.window_days)}`}
+                  href={`/council?tab=decisions&cat=vote&date_from=${zahl.date_from ?? lastWeekIso(zahl.window_days)}`}
                   className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
                 >
                   Diese {zahl.count} ansehen <ArrowRight className="h-3.5 w-3.5" />

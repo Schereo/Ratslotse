@@ -351,6 +351,19 @@ def bereich_gesehen(payload: ActivityPageIn, request: Request,
 UI_EVENTS: dict[str, str] = {
     "palette_desktop": "command_palette_desktop",
     "palette_mobile": "command_palette_mobile",
+    # Die Frage nach E-Mails: im Assistenten (letzter Schritt) und als
+    # Nachfrage in der App. „Gezeigt" gehört dazu — ohne den Nenner sagt
+    # die Zahl der Zusagen nichts.
+    "setup_mail_shown": "setup_mail_shown",
+    "setup_mail_yes": "setup_mail_yes",
+    "setup_mail_no": "setup_mail_no",
+    "mail_ask_shown": "mail_ask_shown",
+    "mail_ask_yes": "mail_ask_yes",
+    "mail_ask_no": "mail_ask_no",
+    # Der Hinweis „Klingt nach einer Frage“ in Suche und Befehlspalette
+    # (Wirkungsmessung `suche-frage-uebergabe`).
+    "search_question_shown": "search_question_shown",
+    "search_question_taken": "search_question_taken",
 }
 
 
