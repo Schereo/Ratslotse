@@ -3974,10 +3974,10 @@ class DecisionDetail(TypedDict):
 class QaShare(TypedDict):
     """Ein geteilter Antwort-Schnappschuss (``Store.qa_share_get``).
 
-    Festes Literal, deshalb vollständig und ohne ``NotRequired``: Vor dem
-    Bausteine-Nachtrag geteilte Antworten haben keine ``extras``, der Store
-    setzt die vier Listen dann auf leer, ``chart`` und
-    ``rules_of_procedure`` auf ``None``.
+    Festes Literal, deshalb vollständig und ohne ``NotRequired``: Ältere
+    Snapshots haben weniger ``extras``, der Store setzt fehlende Listen auf
+    leer und fehlende Karten auf ``None``. Seit 12/2026 trägt der Snapshot die
+    ganze Antwort — alles, was im Gespräch unter ihr steht.
     """
     question: str
     answer: str
@@ -3991,6 +3991,30 @@ class QaShare(TypedDict):
     #: Die Karte „Aus der Geschäftsordnung" (``council.rules_of_procedure.card``),
     #: wie sie beim Teilen unter der Antwort stand.
     rules_of_procedure: dict[str, Any] | None
+    #: Die übrigen Treffer (im Gespräch „N weitere" unter den zitierten).
+    more_sources: list[dict[str, Any]]
+    #: Fragetyp (``history``, ``money``, ``party`` …) — trägt den Fragetyp-Baustein.
+    qtype: str | None
+    #: Beleglage (``duenn`` → der Hinweis „nur wenige passende Beschlüsse").
+    evidence_level: str | None
+    #: „Wie es weitergeht": künftige Beratungsstationen.
+    planning_procedures: list[dict[str, Any]]
+    #: Der Tagesordnungs-Baustein des Sitzungs-Fragetyps.
+    sessions: list[dict[str, Any]]
+    #: Alter der zitierten Belege („Ältere Aktenlage").
+    records_state: dict[str, Any] | None
+    #: Der Verlauf des Vorgangs (``akte_suche.zeitleiste_anzeige``).
+    timeline: dict[str, Any] | None
+    #: Die Eckdaten (``akte_suche.key_facts``).
+    key_facts: dict[str, Any] | None
+    #: „Worum es geht": Steckbriefe der genannten Orte und Einrichtungen.
+    steckbriefe: list[dict[str, Any]]
+    #: Ein geteilter Recherche-Bericht? Dann trägt ``bausteine`` ihn.
+    research: bool
+    bausteine: list[dict[str, Any]]
+    #: Je Markdown-Tabelle der Antwort ihre Lesehilfen, beim Lesen aus dem
+    #: Text gerechnet (``council.report_table.analyse_answer``).
+    table_analysis: list[dict[str, Any] | None] | None
 
 
 class ResearchSnapshot(TypedDict):

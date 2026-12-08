@@ -803,20 +803,6 @@ function AntwortTabelleBlock({ zeilen, zelle, hilfen }: {
   );
 }
 
-/**
- * Antworttext der geteilten Seite (app/g): Die Nummerierung folgt der
- * gespeicherten Quellen-Reihenfolge — die steht im Snapshot bereits in
- * Zitat-Reihenfolge. Eigene Komponente, damit die Server-Seite nur ein
- * schlichtes id-Array über die Grenze reichen muss und keine Map.
- */
-export function GeteilterAntwortText({ text, quellenIds, attachments }: {
-  text: string; quellenIds: number[]; attachments?: AnlagenHinweis[];
-}) {
-  const idToNum = new Map(quellenIds.map((id, i) => [id, i + 1] as const));
-  return <AntwortText text={text} idToNum={idToNum}
-    anlBuchstaben={anlagenBuchstaben(text, attachments)} />;
-}
-
 /* ------------------------ Belege-Bausteine -------------------------- */
 
 /** Ein Kasten der Belege-Spalte: Beschlüsse, Wortbeiträge, Anlagen,

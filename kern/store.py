@@ -4248,7 +4248,22 @@ class Store:
                 "chart": extras.get("chart"),
                 # Die Karte „Aus der Geschäftsordnung" — ebenso erst später
                 # dazugekommen; ältere Snapshots zeigen sie nicht.
-                "rules_of_procedure": extras.get("rules_of_procedure")}
+                "rules_of_procedure": extras.get("rules_of_procedure"),
+                # Seit 12/2026 die ganze Antwort (``_antwort_festhalten``):
+                # übrige Treffer, Fragetyp und was unter der Antwort steht.
+                # Ältere Snapshots haben nichts davon — leer bzw. None.
+                "more_sources": extras.get("more_sources") or [],
+                "qtype": extras.get("qtype"),
+                "evidence_level": extras.get("evidence_level"),
+                "planning_procedures": extras.get("planning_procedures") or [],
+                "sessions": extras.get("sessions") or [],
+                "records_state": extras.get("records_state"),
+                "timeline": extras.get("timeline"),
+                "key_facts": extras.get("key_facts"),
+                "steckbriefe": extras.get("steckbriefe") or [],
+                # Ein geteilter Recherche-Bericht: seine Bausteine.
+                "research": bool(extras.get("research")),
+                "bausteine": extras.get("bausteine") or []}
 
     def qa_share_owner_id(self, token: str) -> int | None:
         """Interne Zuordnung für Moderation; nie Teil der öffentlichen API."""

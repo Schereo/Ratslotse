@@ -34487,7 +34487,7 @@
         "type": "object"
       },
       "QaShare": {
-        "description": "Ein geteilter Antwort-Schnappschuss (``Store.qa_share_get``).\n\nFestes Literal, deshalb vollständig und ohne ``NotRequired``: Vor dem\nBausteine-Nachtrag geteilte Antworten haben keine ``extras``, der Store\nsetzt die vier Listen dann auf leer, ``chart`` und\n``rules_of_procedure`` auf ``None``.",
+        "description": "Ein geteilter Antwort-Schnappschuss (``Store.qa_share_get``).\n\nFestes Literal, deshalb vollständig und ohne ``NotRequired``: Ältere\nSnapshots haben weniger ``extras``, der Store setzt fehlende Listen auf\nleer und fehlende Karten auf ``None``. Seit 12/2026 trägt der Snapshot die\nganze Antwort — alles, was im Gespräch unter ihr steht.",
         "properties": {
           "answer": {
             "title": "Answer",
@@ -34499,6 +34499,14 @@
               "type": "object"
             },
             "title": "Attachments",
+            "type": "array"
+          },
+          "bausteine": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Bausteine",
             "type": "array"
           },
           "chart": {
@@ -34521,12 +34529,43 @@
             "title": "Debates",
             "type": "array"
           },
+          "evidence_level": {
+            "title": "Evidence Level",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key_facts": {
+            "additionalProperties": true,
+            "title": "Key Facts",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "more_sources": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "More Sources",
+            "type": "array"
+          },
           "parties": {
             "items": {
               "additionalProperties": true,
               "type": "object"
             },
             "title": "Parties",
+            "type": "array"
+          },
+          "planning_procedures": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Planning Procedures",
             "type": "array"
           },
           "press_releases": {
@@ -34537,9 +34576,28 @@
             "title": "Press Releases",
             "type": "array"
           },
+          "qtype": {
+            "title": "Qtype",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "question": {
             "title": "Question",
             "type": "string"
+          },
+          "records_state": {
+            "additionalProperties": true,
+            "title": "Records State",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "research": {
+            "title": "Research",
+            "type": "boolean"
           },
           "rules_of_procedure": {
             "additionalProperties": true,
@@ -34549,6 +34607,14 @@
               "null"
             ]
           },
+          "sessions": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Sessions",
+            "type": "array"
+          },
           "sources": {
             "items": {
               "additionalProperties": true,
@@ -34556,6 +34622,36 @@
             },
             "title": "Sources",
             "type": "array"
+          },
+          "steckbriefe": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Steckbriefe",
+            "type": "array"
+          },
+          "table_analysis": {
+            "items": {
+              "additionalProperties": true,
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "title": "Table Analysis",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "timeline": {
+            "additionalProperties": true,
+            "title": "Timeline",
+            "type": [
+              "object",
+              "null"
+            ]
           }
         },
         "required": [
@@ -34568,7 +34664,19 @@
           "attachments",
           "parties",
           "chart",
-          "rules_of_procedure"
+          "rules_of_procedure",
+          "more_sources",
+          "qtype",
+          "evidence_level",
+          "planning_procedures",
+          "sessions",
+          "records_state",
+          "timeline",
+          "key_facts",
+          "steckbriefe",
+          "research",
+          "bausteine",
+          "table_analysis"
         ],
         "title": "QaShare",
         "type": "object"
