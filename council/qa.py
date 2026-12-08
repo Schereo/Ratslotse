@@ -3667,7 +3667,7 @@ _RATSLOTSE_META_RE = re.compile("|".join((
 )))
 
 
-def _ratslotse_meta_block() -> str:
+def _ratslotse_selbstauskunft() -> str:
     """Die Selbstauskunft — nur mit Aussagen, die Ratslotse selbst
     veröffentlicht (Impressum, Startseite), und mit Name und Adresse des
     Betreibers aus ``kern/kontakt.py`` (Tims Wunsch, 08.12.2026)."""
@@ -3714,7 +3714,7 @@ def ausserhalb_block(*fragen: str) -> str:
         if not gefaltet:
             continue
         if _RATSLOTSE_META_RE.search(gefaltet):
-            return _ratslotse_meta_block()
+            return _ratslotse_selbstauskunft()
         if _BUERGERSERVICE_RE.search(gefaltet) and not _BUERGERSERVICE_RAT_RE.search(gefaltet):
             return BUERGERSERVICE_BLOCK
     return ""
