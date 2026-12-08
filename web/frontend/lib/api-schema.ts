@@ -13010,7 +13010,7 @@ export interface components {
             template?: components["schemas"]["DecisionTemplate"];
             template_dossier?: components["schemas"]["ItemDossier"];
             /** Template Journey */
-            template_journey: unknown[];
+            template_journey: components["schemas"]["JourneyStop"][];
             /** Template Url */
             template_url?: string | null;
             /** Terms */
@@ -13330,6 +13330,8 @@ export interface components {
             committee: string;
             /** Date */
             date: string | null;
+            /** Decision Id */
+            decision_id?: number | null;
             /** Future */
             future: boolean;
             /** Is Public */
@@ -16692,6 +16694,29 @@ export interface components {
             seconds: number | null;
             /** Video Id */
             video_id: string;
+        };
+        /**
+         * JourneyStop
+         * @description A session on the path of a template (``vorlage_journey``) or of a
+         *     motion without one (``motion_journey``), oldest first.
+         *
+         *     Measured on the holdings (08.12.2026): no session without date or
+         *     committee, no agenda item without a number. ``item_number`` is ``None``
+         *     only where a motion's decision has no agenda row of the same title.
+         */
+        JourneyStop: {
+            /** Committee */
+            committee: string;
+            /** Decision Id */
+            decision_id?: number | null;
+            /** Item Number */
+            item_number: string | null;
+            /** Ksinr */
+            ksinr: number;
+            /** Result */
+            result?: string | null;
+            /** Session Date */
+            session_date: string;
         };
         /**
          * LimitsUpdate
@@ -35929,4 +35954,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 65198de9055f7bf02fe557fc2a9603ef123b000ade686077570436989395bc25
+// vertrag-sha256: 6a0423890fa08ddfe51b875c45abcb4fe928f30fbb834b3a1a3dcf0f281c7f7f

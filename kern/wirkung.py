@@ -132,6 +132,20 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         pruefen_am="2027-02-01",
         crawler_seiten=("feed",),
     ),
+    Messung(
+        key="suchtreffer-ratsseiten",
+        titel="Sitzungen und Beschlüsse in Suchtreffern",
+        frage=("Kommen Menschen ohne Konto über Suchmaschinen und KI-Suchen auf "
+               "Beschluss- und Sitzungsseiten — seit die Sitzung ihre Themen nennt "
+               "und jede Beratung zur nächsten verlinkt?"),
+        ziel=("Mindestens 100 Aufrufe ohne Konto in 30 Tagen auf Beschluss- und "
+              "Sitzungsseiten zusammen. Vorher (08.11.–08.12.2026): je 12. Misst "
+              "die Auffindbarkeit insgesamt, nicht nur diesen Schritt; die Klicks "
+              "aus der Google-Suche zeigt die Search Console unter „Leistung“."),
+        pruefen_am="2027-01-18",
+        seiten=("/council/decision", "/council/sitzung"),
+        crawler_seiten=("decision", "session"),
+    ),
 )}
 
 

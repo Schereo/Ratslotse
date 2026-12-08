@@ -3909,6 +3909,26 @@ class DeliberationStation(DeliberationStop):
     wäre dort ein 500er (gemessen, nicht vermutet).
     """
     future: bool
+    #: The decision of this station, for the link (12/2026); ``None`` where the
+    #: protocol has none (taken off the agenda, not yet held).
+    decision_id: NotRequired[int | None]
+
+
+class JourneyStop(TypedDict):
+    """A session on the path of a template (``vorlage_journey``) or of a
+    motion without one (``motion_journey``), oldest first.
+
+    Measured on the holdings (08.12.2026): no session without date or
+    committee, no agenda item without a number. ``item_number`` is ``None``
+    only where a motion's decision has no agenda row of the same title.
+    """
+    ksinr: int
+    committee: str
+    session_date: str
+    item_number: str | None
+    decision_id: NotRequired[int | None]
+    #: Only on a motion's path: „vertagt", „angenommen" … (``_PREVIEW_OUTCOME``).
+    result: NotRequired[str | None]
 
 
 class DecisionDetail(TypedDict):
@@ -3926,7 +3946,7 @@ class DecisionDetail(TypedDict):
     present_parties: list[str]
     ratsinfo_url: str | None
     sub_votes: list[DecisionRow]
-    template_journey: list[Any]
+    template_journey: list[JourneyStop]
     similar: list[SimilarDecision]
     entities: list[DecisionEntity]
     participation: DecisionParticipation | None

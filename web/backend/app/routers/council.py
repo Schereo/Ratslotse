@@ -3433,6 +3433,23 @@ def decision_detail(
             # Verfolgen-Knopf über `data.follow &&` aus, ohne etwas zu wissen.
             if user:
                 out["follow"] = {"kvonr": kv, "following": ratslotse.is_following_vorlage(user["id"], kv)}
+    elif d.get("kind") == "decision":
+        # A motion without a template: its other sessions by title, sender and
+        # date — before 12/2026 the page did not show them at all.
+        out["template_journey"] = [
+            {**{k: v for k, v in s.items() if k != "outcome"},
+             "result": _PREVIEW_OUTCOME.get(s["outcome"] or "")}
+            for s in store.motion_journey(d.get("title"))]
+    # Each station of the path links to its decision there — the other
+    # sessions were plain text, for readers and for crawlers alike.
+    if d.get("template_number"):
+        ksinrs = {s["ksinr"] for s in out["template_journey"]} | {
+            b["ksinr"] for b in out.get("deliberation_path", []) if b.get("ksinr")}
+        ids = store.template_decision_ids(d["template_number"], sorted(ksinrs))
+        for s in out["template_journey"]:
+            s["decision_id"] = ids.get(s["ksinr"])
+        for b in out.get("deliberation_path", []):
+            b["decision_id"] = ids.get(b["ksinr"]) if b.get("ksinr") else None
     # Fachwörter am Wort — wie auf der Punkt-Seite (council/seitenbegriffe.py).
     try:
         from council import seitenbegriffe  # noqa: PLC0415
@@ -4645,6 +4662,46 @@ def _preview_datum(iso: str | None) -> str:
     return f"{teile[2]}.{teile[1]}.{teile[0]}" if len(teile) == 3 else ""
 
 
+_MONATE = ("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August",
+           "September", "Oktober", "November", "Dezember")
+
+
+def _datum_lang(iso: str | None) -> str:
+    """„2024-06-17" → „17. Juni 2024"; leer bleibt leer.
+
+    For titles and descriptions in search hits: people and AI searches write
+    a date out („Ratssitzung 17. Juni 2024"), and another Oldenburg site that
+    ChatGPT cited instead of us (12/2026) titles its pages that way. The
+    preview card for messengers keeps the short form.
+    """
+    teile = str(iso or "")[:10].split("-")
+    if len(teile) != 3 or not all(x.isdigit() for x in teile) or not 1 <= int(teile[1]) <= 12:
+        return ""
+    return f"{int(teile[2])}. {_MONATE[int(teile[1]) - 1]} {teile[0]}"
+
+
+#: The head of the description already names the city.
+_STADT_IM_TITEL_RE = re.compile(r"\s*(?:der Stadt Oldenburg\s*)?\(Oldb\)")
+
+
+def _themen_satz(kopf: str, themen: list[str], grenze: int = 300) -> str:
+    """„Rat der Stadt Oldenburg am 17. Juni 2024: A; B; C und 30 weitere
+    Punkte." — as many topics as fit, each cut to a readable length."""
+    kurz = [_kuerzen(_STADT_IM_TITEL_RE.sub("", t).strip(), 60) for t in themen]
+    gezeigt: list[str] = []
+    for t in kurz:
+        rest = len(kurz) - len(gezeigt) - 1
+        schluss = len(f" und {rest} weitere Punkte.") if rest else 1
+        if gezeigt and len(f"{kopf}: " + "; ".join([*gezeigt, t])) + schluss > grenze:
+            break
+        gezeigt.append(t)
+    rest = len(kurz) - len(gezeigt)
+    satz = f"{kopf}: " + "; ".join(gezeigt)
+    if rest:
+        satz += f" und {rest} {'weiterer Punkt' if rest == 1 else 'weitere Punkte'}"
+    return satz + "."
+
+
 def _kuerzen(text: str, grenze: int) -> str:
     """Auf Wortgrenze kürzen, mit Auslassungszeichen.
 
@@ -4695,7 +4752,7 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Beschluss nicht gefunden.")
         title = (d.get("title") or "Beschluss des Oldenburger Stadtrats").strip()
         result = _PREVIEW_OUTCOME.get(d.get("outcome") or "")
-        kopf = " · ".join(x for x in (d.get("committee"), _preview_datum(d.get("session_date"))) if x)
+        kopf = " · ".join(x for x in (d.get("committee"), _datum_lang(d.get("session_date"))) if x)
         satz = (d.get("simple_summary") or d.get("summary") or d.get("official_text") or "").strip()
         # Erst kürzen, dann das Ergebnis anhängen: Es ist die wertvollste
         # Information der Karte und darf nie dem Rotstift zum Opfer fallen.
@@ -4708,7 +4765,7 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         return {
             "title": card,
             "page_title": _page_title(card, committee=d.get("committee"),
-                                      date=_preview_datum(d.get("session_date"))),
+                                      date=_datum_lang(d.get("session_date"))),
             "description": " ".join(x for x in (f"{kopf}." if kopf else "", satz) if x)[:300],
         }
 
@@ -4725,8 +4782,8 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         return {
             "title": card,
             "page_title": _page_title(card, committee=punkt["committee"],
-                                      date=_preview_datum(punkt["session_date"])),
-            "description": (f"{punkt['committee']} · {_preview_datum(punkt['session_date'])}. "
+                                      date=_datum_lang(punkt["session_date"])),
+            "description": (f"{punkt['committee']} · {_datum_lang(punkt['session_date'])}. "
                             "Worum es geht, die Vorgeschichte und die Unterlagen im Ratslotse.")[:300],
         }
 
@@ -4795,16 +4852,18 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         s = store.get_session(int(key)) if key.isdigit() else None
         if not s:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Sitzung nicht gefunden.")
-        date = _preview_datum(s.get("session_date"))
+        date = _datum_lang(s.get("session_date"))
+        kopf = f"{s['committee']} der Stadt Oldenburg" + (f" am {date}" if date else "")
+        themen = store.session_topics(int(key))
         return {
             "title": f"{s['committee']} am {date}" if date else s["committee"],
-            "page_title": (f"{s['committee']} der Stadt Oldenburg" + (f" am {date}" if date else "")
-                           + " — Tagesordnung und Beschlüsse | Ratslotse"),
-            "description": (
+            "page_title": f"{kopf} — Tagesordnung und Beschlüsse | Ratslotse",
+            # The topics, not a sentence that fits every session: a search hit
+            # for „Bezahlkarte" has to find something to recognise it by.
+            "description": (_themen_satz(kopf, themen) if themen else (
                 "Tagesordnung und Beschlüsse der Sitzung"
                 + (f" am {date}" if date else "")
-                + f" ({s['committee']}) — im Ratslotse verständlich aufbereitet."
-            ),
+                + f" ({s['committee']}) — im Ratslotse verständlich aufbereitet.")),
         }
 
     raise HTTPException(status.HTTP_404_NOT_FOUND, "Unbekannte Vorschau-Art.")

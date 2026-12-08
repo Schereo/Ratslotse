@@ -41,6 +41,26 @@ function MetaCard({ title, children }: { title: string; children: React.ReactNod
   );
 }
 
+/** Eine Station auf dem Weg der Vorlage oder des Antrags: ein Link zu ihrem
+ *  Beschluss, ohne Beschluss (abgesetzt, ohne Protokoll) zur Sitzung. Bis
+ *  12/2026 waren die anderen Stationen bloßer Text — weder Leser noch
+ *  Suchmaschinen kamen von einer Beratung zur nächsten. */
+function Station({ current, decisionId, ksinr, committee }: {
+  current: boolean; decisionId?: number | null; ksinr?: number | null; committee: string;
+}) {
+  const name = shortCommittee(committee);
+  const href = current ? null : decisionId ? decisionHref(decisionId) : ksinr ? sitzungHref(ksinr) : null;
+  if (!href) {
+    return <span className={cn("text-[13px] text-foreground", current && "font-medium")} title={committee}>{name}</span>;
+  }
+  return (
+    <Link href={href} prefetch={false} title={committee}
+      className="text-[13px] text-foreground underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-foreground">
+      {name}
+    </Link>
+  );
+}
+
 /** Vorlagenart lesbar machen: Das RIS führt die alten Arten als
  *  „Beschlussvorlage (bis 31.12.2022)" — die Gültigkeits-Klammer ist ein
  *  Katalog-Detail und hat in einem erklärenden Satz nichts verloren. */
@@ -709,7 +729,7 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
   const wegDerVorlage = (
     <>
       {(data.deliberation_path && data.deliberation_path.length > 0) || data.template_journey.length > 1 ? (
-        <MetaCard title={`Weg der Vorlage ${d.template_number ?? ""}`.trim()}>
+        <MetaCard title={d.template_number ? `Weg der Vorlage ${d.template_number}` : "Weg des Antrags"}>
           {/* Offizielle Beratungsfolge aus dem Ratsinfo: Ergebnis je Station,
               geplante künftige Beratungen inklusive; sonst der aus unseren
               eigenen Sitzungen rekonstruierte Weg. */}
@@ -724,10 +744,8 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
                         current ? "bg-primary" : b.future ? "border border-primary/60 bg-background" : "bg-border",
                       )} />
                       <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                        <span className={cn("text-[13px]", current ? "font-medium text-foreground" : "text-foreground")}
-                          title={b.committee}>
-                          {shortCommittee(b.committee)}
-                        </span>
+                        <Station current={current} decisionId={b.decision_id} ksinr={b.future ? null : b.ksinr}
+                          committee={b.committee} />
                         <span className="text-[11px] text-muted-foreground">
                           {b.date ? formatDate(b.date) : "Termin offen"}
                           {b.is_public === 0 && " · nichtöffentlich"}
@@ -750,10 +768,16 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
                         "absolute -left-[19px] top-1.5 h-2 w-2 rounded-full",
                         current ? "bg-primary" : "bg-border",
                       )} />
-                      <span className={cn("text-[13px]", current && "font-medium text-foreground")} title={stop.committee}>
-                        {shortCommittee(stop.committee)}
-                      </span>
-                      <span className="text-[11px] text-muted-foreground"> · {formatDate(stop.session_date)}{current ? " (hier)" : ""}</span>
+                      <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                        <Station current={current} decisionId={stop.decision_id} ksinr={stop.ksinr}
+                          committee={stop.committee} />
+                        <span className="text-[11px] text-muted-foreground">
+                          {formatDate(stop.session_date)}{current && " · hier"}
+                        </span>
+                        {stop.result && (
+                          <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{stop.result}</span>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
