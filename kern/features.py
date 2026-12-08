@@ -472,6 +472,18 @@ FEATURES: dict[str, Feature] = {
                     "fliegt die alte Seite samt Schalter raus.",
         docs="sitzungen#kurs-der-sitzung",
     ),
+    "antwort-tabellen": Feature(
+        key="antwort-tabellen",
+        description="„Frag den Rat“ darf im Web eine Tabelle schreiben, wenn es mindestens "
+                    "drei gleichartige Einträge mit je zwei Angaben nebeneinanderstellt "
+                    "(Termine, Beträge nach Jahren); die Antwort zeigt sie als Tabelle "
+                    "(qa.TABELLEN_REGEL, lib/antwort-tabelle.ts). Die iOS-App bekommt weiter "
+                    "keine — sie zeichnet noch keine.",
+        fertig_wenn="Tim hat auf dev Antworten mit Tabelle gesehen und entschieden; die "
+                    "iOS-App zeichnet Tabellen, oder der Server schreibt sie für die App weiter "
+                    "nicht. Dann ist die Regel der Normalweg.",
+        docs="frag-den-rat#tabellen-in-der-antwort",
+    ),
 }
 
 
@@ -520,6 +532,7 @@ EREIGNIS_SCHALTER: dict[str, str] = {
     "assistant_nudge_shown": "lotti-anstupser",
     "assistant_nudge_accepted": "lotti-anstupser",
     "assistant_nudge_dismissed": "lotti-anstupser",
+    "ai_answer_table": "antwort-tabellen",
 }
 
 #: Bereiche, deren Freischaltungsstand in Logs und Admin-Statistik explizit

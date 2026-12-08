@@ -6227,6 +6227,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
         if ratslotse.aktivitaet_heute(user["id"], qa.KONTINGENT_MERKMAL) >= qa.TAGES_KONTINGENT:
             raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, qa.KONTINGENT_TEXT)
     ratslotse.record_activity(user["id"], "ai_question")  # Admin-Statistik (20a)
+    # Tabellen in der Antwort (Schalter ``antwort-tabellen``): nur im Web —
+    # die iOS-App zeichnet keine und zeigte sonst rohe Striche.
+    tabellen = features.an("antwort-tabellen") and client_kind(request) == "web"
     # Kam die Frage aus Lottis Fenster? Eigener Zähler — „wie oft führt eine
     # Erklärung ins Archiv?" ist die Frage, an der hängt, ob der zweite
     # Antwortweg etwas bringt.
@@ -7563,7 +7566,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           election_block=election_block,
                                           extra_block=extra_block,
                                           overview=overview, archive=archive_prompt,
-                                          latest_override=latest_topic_override))
+                                          latest_override=latest_topic_override,
+                                          tabellen=tabellen))
             try:
                 for delta in strom:
                     if not buf and delta:
@@ -7606,7 +7610,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           election_block=election_block,
                                           extra_block=extra_block,
                                           overview=overview, archive=archive_prompt,
-                                          latest_override=latest_topic_override))
+                                          latest_override=latest_topic_override,
+                                          tabellen=tabellen))
                     buf = ans
                     yield _sse({"type": "replace", "text": qa.split_followups(ans)[0]})
                     sent = len(ans)
@@ -7716,6 +7721,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                  or spiel_block or ausserhalb_hinweis
                                  or qa.fundortfrage(q, q_suche))):
                 ratslotse.record_activity(user["id"], "ai_answer_empty", client_kind(request))
+            if tabellen and qa.hat_tabelle(answer_text):
+                ratslotse.record_activity(user["id"], "ai_answer_table", client_kind(request))
             yield _sse({"type": "done", "cited": cited, "timings": zeiten,
                         # Korrigiert den Wert aus dem sources-Ereignis: dort
                         # über alle Kandidaten gerechnet, hier über die

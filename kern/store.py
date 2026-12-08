@@ -5695,6 +5695,9 @@ class Store:
         ("ai_answer_empty", "Antworten ohne Quelle"),
         ("ai_question_unclear", "Rückfragen statt Antwort"),
         ("ai_self_question", "Fragen an Ratslotse selbst (Selbstauskunft)"),
+        # Schalter ``antwort-tabellen``: Wie oft schreibt das Modell eine
+        # Tabelle, wenn es darf? Gezählt, wenn die fertige Antwort eine hat.
+        ("ai_answer_table", "Antworten mit Tabelle"),
         ("assistant_explain", "Lotti: erklärt"),
         ("assistant_deterministic", "Lotti: ohne Modell beantwortet"),
         ("assistant_open", "Lotti: Fenster geöffnet"),

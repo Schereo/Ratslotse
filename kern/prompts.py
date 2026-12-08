@@ -2393,7 +2393,7 @@ DEFAULTS: dict[str, dict[str, str]] = {
     },
     "qa_answer": {
         "title": "Frag den Rat – Antwort",
-        "description": "Formuliert die Antwort ausschließlich aus den gefundenen Beschlüssen, mit [id]-Zitaten. Platzhalter: {gespraech}, {heute}, {extra_regeln}, {question}, {context}, {presse}.",
+        "description": "Formuliert die Antwort ausschließlich aus den gefundenen Beschlüssen, mit [id]-Zitaten. Platzhalter: {gespraech}, {heute}, {extra_regeln}, {tabellen_aus}, {tabellen_regel}, {question}, {context}, {presse}.",
         "template": (
             "{gespraech}"
             + HEUTE_REGEL + DATEN_REGEL +
@@ -2457,7 +2457,7 @@ DEFAULTS: dict[str, dict[str, str]] = {
             "Sparsames Markdown ist erlaubt, um den Blick zu lenken: **fett** nur für die "
             "zentralen Vorhaben/Namen (höchstens eine Handvoll), Spiegelstrich-Listen "
             "(„- “) nur, wenn wirklich mehrere gleichrangige Punkte aufgezählt werden. "
-            "KEINE Überschriften, keine Tabellen, nichts kursiv.\n\n"
+            "KEINE Überschriften, {tabellen_aus}nichts kursiv.{tabellen_regel}\n\n"
             "Hänge danach GENAU EINE letzte Zeile an, die so beginnt:\n"
             'FOLGEFRAGEN: ["…", "…", "…"]\n'
             "Darin 3 kurze Anschlussfragen (je max. 70 Zeichen), die sich aus den oben "

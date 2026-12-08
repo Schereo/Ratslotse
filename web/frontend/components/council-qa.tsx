@@ -32,6 +32,7 @@ import type { QaOrtPin } from "@/components/qa-orte-karte";
 // 5a/I-10: Leaflet kennt kein SSR — die Mini-Karte kommt nur im Browser.
 const QaOrteKarte = dynamic(() => import("@/components/qa-orte-karte"), { ssr: false });
 import { limitArt } from "@/lib/frage-limit";
+import { tabellenAlsSaetze } from "@/lib/antwort-tabelle";
 import { QaSource } from "@/lib/types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { chipEinloesen } from "@/lib/chip-frage";
@@ -250,7 +251,7 @@ function VorlesenKnopf({ text }: { text: string }) {
   const toggle = () => {
     const synth = window.speechSynthesis;
     if (liest) { synth.cancel(); setLiest(false); return; }
-    const klartext = text.replace(CITE_RE, "").replace(ANL_RE, "")
+    const klartext = tabellenAlsSaetze(text).replace(CITE_RE, "").replace(ANL_RE, "")
       .replace(/\*\*([^*]+)\*\*/g, "$1");
     const u = new SpeechSynthesisUtterance(klartext);
     u.lang = "de-DE";

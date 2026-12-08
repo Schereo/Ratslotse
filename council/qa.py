@@ -6786,6 +6786,42 @@ DUENN_REGEL = (
     "Antwort — lieber kurz und ehrlich als lang und geraten."
 )
 
+#: Tabellen in der Antwort (Schalter ``antwort-tabellen``, Tims Versuch
+#: 08.12.2026). Ohne Schalter — und für die iOS-App, die keine Tabellen
+#: zeichnet — bleibt es beim Verbot; der Prompt ist dann zeichengleich mit dem
+#: von vorher (``tabellen_aus`` setzt das alte „keine Tabellen, “ ein). Die Schwelle (drei Zeilen, zwei Angaben) hält die Tabelle von
+#: Antworten fern, die als Satz besser lesbar sind; die Spaltengrenze von der
+#: schmalen Chat-Spalte auf dem Telefon.
+TABELLEN_AUS = "keine Tabellen, "
+TABELLEN_REGEL = (
+    "TABELLE: Stellst du mindestens drei gleichartige Einträge mit je mindestens "
+    "zwei Angaben nebeneinander — Werte nach Jahren, Termine mit Gremium oder "
+    "Uhrzeit, Abstimmungen nach Fraktion, Beträge nach Posten —, dann schreibe sie "
+    "als Markdown-Tabelle statt als Aufzählung im Satz, z. B.:\n"
+    "| Jahr | Wert |\n|---|---|\n| <Jahr> | <Wert> [id] |\n| <Jahr> | <Wert> [id] |\n"
+    "Höchstens EINE Tabelle, mit Kopfzeile und höchstens vier Spalten, kurze Zellen "
+    "ohne ganze Sätze; das id-Zitat steht in der Zeile, die es belegt. Davor ein Satz, "
+    "der die Frage beantwortet. Alles andere bleibt Fließtext oder Liste."
+)
+
+#: Hängt an der GROSS_REGEL, wenn Tabellen erlaubt sind. Ohne diesen Satz
+#: folgte das Modell bei großen Themen der Gliederung („Kurz gesagt“ +
+#: Zwischenüberschriften) und schrieb die Reihe als Satz — gemessen am
+#: Hebesatz der Grundsteuer B über den Strom: 4 von 7 Antworten mit Tabelle,
+#: mit dem Satz 4 von 4 (08.12.2026).
+GROSS_TABELLEN_HINWEIS = (
+    " Reihen gleichartiger Angaben (Werte nach Jahren, Termine, Abstimmungen nach "
+    "Fraktion) stehen auch in der gegliederten Antwort als Tabelle, nicht als Satz."
+)
+
+#: Eine Markdown-Tabelle: Zeile mit Pipes, darunter die Trennzeile ``|---|``.
+_TABELLE_RE = re.compile(r"^[ \t]*\|.*\|[ \t]*\n[ \t]*\|?[ \t]*:?-{3,}", re.M)
+
+
+def hat_tabelle(text: str) -> bool:
+    """Steht in der Antwort eine Markdown-Tabelle? (Zähler ``ai_answer_table``)"""
+    return bool(_TABELLE_RE.search(text or ""))
+
 #: Wie die Antwort den Wortlaut der Geschäftsordnung benutzt
 #: (:mod:`council.rules_of_procedure`) — angehängt NUR, wenn die Frage
 #: Paragrafen gezogen hat; ohne sie ist der Prompt zeichengleich mit dem von
@@ -7116,7 +7152,9 @@ def _answer_messages(question: str, candidates: list[dict], typ: str = "topic",
                      # Deterministisch geprüfter jüngster Themenbeschluss — per
                      # NAME, ANS ENDE. ``None`` unterdrückt die Behauptung, wenn
                      # kein thematisch passender Beschluss vorliegt.
-                     latest_override: Any = _LATEST_AUTO) -> tuple[list[dict], dict]:
+                     latest_override: Any = _LATEST_AUTO,
+                     # Schalter ``antwort-tabellen`` und Web-Client — per NAME.
+                     tabellen: bool = False) -> tuple[list[dict], dict]:
     vtext = _verlauf_zeilen(verlauf_ohne_dieselbe_frage(verlauf, question))
     gespraech = (f"Dies ist eine Anschlussfrage in einem Gespräch. Bisher:\n{vtext}\n"
                  f"{ANSCHLUSS_REGEL}\n\n"
@@ -7204,7 +7242,8 @@ def _answer_messages(question: str, candidates: list[dict], typ: str = "topic",
                             # im Prompt und brauchen ihre Regeln.
                             extra_regeln=(ENG_REGEL if eng else EXTRA_REGELN.get(typ, ""))
                             + ortsregel
-                            + ("" if eng else (GROSS_REGEL if gross else ""))
+                            + ("" if eng else (GROSS_REGEL + (GROSS_TABELLEN_HINWEIS if tabellen else "")
+                                               if gross else ""))
                             + (DUENN_REGEL if duenn else "")
                             + (ZUKUNFT_LEER_REGEL if zukunft_leer else "")
                             + geld_regeln(geld, eng)
@@ -7233,7 +7272,9 @@ def _answer_messages(question: str, candidates: list[dict], typ: str = "topic",
                             + _fremd(_debatten_block(debatten, eng, text_max=ASK_DEBATTE_TEXT_MAX,
                                                      answer_max=ASK_DEBATTE_ANTWORT_MAX))
                             + _fremd(_anlagen_block(anlagen)),
-                            gespraech=gespraech)
+                            gespraech=gespraech,
+                            tabellen_aus="" if tabellen else TABELLEN_AUS,
+                            tabellen_regel=" " + TABELLEN_REGEL if tabellen else "")
     # reasoning-Schalter am TATSÄCHLICH genutzten Modell festmachen — vorher
     # hing er an der Modul-Konstante und lief bei model=-Overrides ins Leere.
     # Seit P4a der Denkaufwand je Modell aus llm.WEB_DENKAUFWAND.
@@ -7391,7 +7432,7 @@ def answer_question(question: str, candidates: list[dict], model: str = MODEL, t
                   screen: dict | None = None, akte: dict | None = None,
                   rules_block: str = "", election_block: str = "",
                   extra_block: str = "", overview: bool = False, archive: str = "",
-                  latest_override: Any = _LATEST_AUTO):
+                  latest_override: Any = _LATEST_AUTO, tabellen: bool = False):
     """Synthesise an answer from retrieved candidates. Returns ``(answer, cited_ids)``."""
     messages, extra = _answer_messages(question, candidates, typ, model, presse, verlauf,
                                        haushalt, debatten, anlagen, gross, steckbriefe, duenn, eng,
@@ -7406,7 +7447,8 @@ def answer_question(question: str, candidates: list[dict], model: str = MODEL, t
                                        rules_block=rules_block,
                                        election_block=election_block,
                                        extra_block=extra_block, overview=overview,
-                                       archive=archive, latest_override=latest_override)
+                                       archive=archive, latest_override=latest_override,
+                                       tabellen=tabellen)
     resp = llm.chat_complete(model=model, _feature="qa_answer", temperature=0.2,
                              max_tokens=_answer_tokens(typ, gross, eng), timeout=ANTWORT_FRIST_S,
                              messages=messages, **extra)
@@ -7427,7 +7469,7 @@ def answer_stream(question: str, candidates: list[dict], model: str = MODEL, typ
                   screen: dict | None = None, akte: dict | None = None,
                   rules_block: str = "", election_block: str = "",
                   extra_block: str = "", overview: bool = False, archive: str = "",
-                  latest_override: Any = _LATEST_AUTO):
+                  latest_override: Any = _LATEST_AUTO, tabellen: bool = False):
     """Stream the answer text deltas (same prompt/context as answer_question) so the
     UI can render the answer as it is written. Citation resolution is the caller's
     job once the full text is assembled (see resolve_citations)."""
@@ -7444,7 +7486,8 @@ def answer_stream(question: str, candidates: list[dict], model: str = MODEL, typ
                                        rules_block=rules_block,
                                        election_block=election_block,
                                        extra_block=extra_block, overview=overview,
-                                       archive=archive, latest_override=latest_override)
+                                       archive=archive, latest_override=latest_override,
+                                       tabellen=tabellen)
     yield from llm.chat_stream(model=model, _feature="qa_answer", temperature=0.2,
                                max_tokens=_answer_tokens(typ, gross, eng), timeout=ANTWORT_FRIST_S,
                                messages=messages, **extra)
