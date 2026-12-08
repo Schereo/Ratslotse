@@ -3185,7 +3185,38 @@ _AKTUELL_STOPP = frozenset({
     "etwas", "festlegen", "festgelegt", "gmbh", "eigenbetrieb", "betriebsausschuss",
     "allgemeine", "angelegenheiten", "beteiligungen", "digitalisierung",
     "internationale", "zusammenarbeit", "hochbau",
+    # Verfahrens- und Allerweltswörter, die in vielen Vorlagentiteln stehen und
+    # allein keine inhaltliche Nähe begründen (gemessen 07.12.2026 an den
+    # Eval-Fragen: „Neubau der Cäcilienbrücke“ traf „Stadionneubau“, „über die
+    # Flötenteichschule beraten“ traf „Beratende Mitglieder im Sportausschuss“,
+    # „Fraktionen … gestimmt“ traf jeden Fraktionsantrag).
+    "neubau", "neubaus", "fraktion", "fraktionen", "beraten", "beratung",
+    "beratungen", "beratend", "beratende", "beratenden", "abstimmung",
+    "abstimmungen", "abgestimmt", "gestimmt", "ergebnis", "ergebnisse",
+    "diskussion", "entwickelt", "entwicklung", "kosten", "kostet",
 })
+
+#: Ohne Sitzungs- oder Gremiumsanker greift die Zwischenzone nur, wenn die
+#: Frage erkennbar nach Aktuellem fragt. Sonst traf sie fast jede Themenfrage
+#: („Was sagte die SPD zum Stadionneubau?“ → Wirtschaftsplan 2027) und setzte
+#: die Beleglage auf „solide“ (82 von 170 Eval-Fragen, 07.12.2026).
+_AKTUELL_SIGNAL_RE = re.compile(
+    r"\b(?:aktuell\w*|derzeit\w*|momentan\w*|gerade|jetzt|neueste\w*|"
+    r"(?:sach)?stand|kommend\w*|n(?:ae|ä)chste\w*|demn(?:ae|ä)chst|bald|"
+    r"(?:zu)?k(?:ue|ü)nftig\w*|geplant\w*|plant|vorgesehen\w*|entwurf\w*|"
+    r"\w+entwurf\w*|tagesordnung\w*|vorlage\w*)\b", re.I)
+
+
+def _aktuell_gefragt(question: str, jahre: set[str]) -> bool:
+    """Fragt jemand nach Aktuellem oder Kommendem — per Signalwort, per
+    Zukunftsfrage oder mit dem laufenden bzw. einem kommenden Jahr?"""
+    from datetime import date as _date
+
+    # Das laufende oder das nächste Jahr — nicht jedes künftige: „Mobilitätsplan
+    # 2030“ ist ein Name, keine Frage nach Aktuellem.
+    if any(_date.today().year <= int(j) <= _date.today().year + 1 for j in jahre):
+        return True
+    return bool(_AKTUELL_SIGNAL_RE.search(question or "")) or zukunftsfrage(question or "")
 
 
 def vorlagennummern_in_frage(*fragen: str) -> list[str]:
@@ -3319,7 +3350,10 @@ def _wort_trifft_titel(w: str, titel_worte: list[str]) -> bool:
         else:
             if w in tw or stamm in tw:
                 return True
-            if len(tw) >= 6 and tw in w:
+            # Ein Titelwort im Suchwort zählt nur als Anfang des Kompositums
+            # („haushalt“ in „haushaltsentwurf“), nicht irgendwo darin:
+            # „schule“ in „floetenteichschule“ traf jede Schul-Vorlage.
+            if len(tw) >= 6 and w.startswith(tw):
                 return True
     return False
 
@@ -3338,6 +3372,11 @@ def _frage_woerter_aktuell(text: str, gremien_woerter: set[str]) -> tuple[set[st
         if len(tok) < 4 or tok.isdigit():
             continue
         if tok in _AKTUELL_STOPP or tok in _GREMIUM_ALIASE or tok in gremien_woerter:
+            continue
+        # Auch die gebeugte Form des Gremiums ist kein Inhaltswort: „des
+        # Verkehrsausschusses“ traf sonst jede Vorlage mit „Verkehrsausschuss“
+        # im Titel, egal wonach gefragt war.
+        if any(len(g) >= 6 and tok.startswith(g) for g in gremien_woerter):
             continue
         worte.add(tok)
     return worte, jahre
@@ -3388,6 +3427,7 @@ def finde_aktuelle_vorlagen(store, question: str, expanded: str = "", *,
 
     schon_direkt = {d.get("template_number") for d in (direkte or []) if d.get("template_number")}
     session_ksinrs = {s.get("ksinr") for s in (sitzungen or []) if s.get("ksinr")}
+    aktuell_gefragt = _aktuell_gefragt(question, q_jahre)
 
     bewertet: list[tuple[tuple, dict]] = []
     for r in kandidaten:
@@ -3412,7 +3452,7 @@ def finde_aktuelle_vorlagen(store, question: str, expanded: str = "", *,
         if q_hits == 0 and e_hits == 0:
             continue
         if not in_session and not gremium_match:
-            if q_hits == 0:
+            if q_hits == 0 or not aktuell_gefragt:
                 continue
             if q_hits == 1 and jahr_hits == 0 and e_hits == 0:
                 # Ein einzelnes kurzes Wort ohne Jahres- oder Zusatztreffer
@@ -3487,6 +3527,9 @@ def finde_aktuelle_vorlagen(store, question: str, expanded: str = "", *,
             "item_number": a.get("item_number") or "",
             "kind": a.get("kind") or "",
             "excerpt": vorlagen_mod.excerpt(raw, budget) if raw else "",
+            # Über die genannte Sitzung oder das genannte Gremium gefunden —
+            # nur dann trägt der Treffer die Beleglage „solide“.
+            "anchored": bool(a.get("_in_session") or a.get("_gremium_idx", -1) >= 0),
         })
     return out
 
@@ -3524,8 +3567,9 @@ def aktuelle_vorlagen_block(vorlagen: list[dict] | None, *, direkt: bool = False
     return ("\nAKTUELLE VORLAGEN AUS LAUFENDEN UND KOMMENDEN SITZUNGEN (bereits im "
             "Ratsinformationssystem veröffentlicht, Protokoll/Beschluss folgt erst Wochen nach "
             "der Sitzung). Das sind vollwertige Primärquellen für aktuelle Termine, "
-            "Wirtschaftspläne, Haushaltsentwürfe und Ausschuss-Berichte — beantworte die Frage "
-            "direkt daraus, nenne Vorlagennummer, Gremium und Sitzungsdatum (z. B. „Laut Vorlage "
+            "Wirtschaftspläne, Haushaltsentwürfe und Ausschuss-Berichte. Nutze nur die, die "
+            "die Frage wirklich betreffen, und übergehe die anderen stillschweigend; für eine "
+            "genutzte nenne Vorlagennummer, Gremium und Sitzungsdatum (z. B. „Laut Vorlage "
             "26/0916 für den Ausschuss für Finanzen und Beteiligungen am 02.12.2026 …“) und "
             "vermerke kurz, dass noch kein Protokoll vorliegt; NIE eine erfundene [id]:\n"
             + "\n".join(zeilen) + "\n")
@@ -6282,7 +6326,10 @@ def geld_belegt(geld: dict | None) -> bool:
 
 
 _ANLAGE_MARKER = re.compile(r"\[A\d+\]")
-_GELD_ZAHL_RE = re.compile(r"\d[\d.,]*\s*(?:mio\.?|mrd\.?|€|euro)\b", re.I)
+#: Ein Betrag in der Antwort: „628.100 €“, „812,4 Mio. €“, „2 Mrd. Euro“. Das
+#: Eurozeichen steht außerhalb der Wortgrenze — `€\b` traf nie, weil nach „€“
+#: ein Leerzeichen oder das Satzende folgt (beides kein Wortzeichen).
+_GELD_ZAHL_RE = re.compile(r"\d[\d.,]*\s*(?:(?:mio|mrd|euro)\b|€)", re.I)
 _LEER_ANTWORT_RE = re.compile(
     r"^\s*(?:dazu\s+(?:habe\s+ich|liegen|gibt\s+es|geben\s+die\s+unterlagen)\s+kein|"
     r"in\s+den\s+(?:vorliegenden\s+)?unterlagen\s+(?:finde\s+ich|gibt\s+es|stehen)\s+kein)",

@@ -252,9 +252,14 @@ def hybrid_search(store, query: str, expanded: str, top_k: int = 25, pool: int =
     vor_chunk: dict[int, str] = {}  # decision_id → Fundstellen-Chunk der Vorlage
     if not klassisch:
         try:
-            vor = search_vorlagen(store, qv, top_k=VORLAGE_POOL)
+            # Seit 12/2026 sind auch Vorlagen OHNE Beschluss eingebettet (für die
+            # Zwischenzone). Dieser Kanal liefert aber Beschlüsse; eine Vorlage
+            # ohne Beschluss belegte hier einen der zwölf Plätze und brachte
+            # nichts. Deshalb weiter suchen und nur die mit Beschluss behalten.
+            vor = search_vorlagen(store, qv, top_k=VORLAGE_POOL * 4)
             if vor:
                 by_nr = store.decision_ids_for_vorlagen([nr for nr, _, _ in vor])
+                vor = [v for v in vor if by_nr.get(v[0])][:VORLAGE_POOL]
                 for nr, _, chunk in vor:
                     for did in by_nr.get(nr, [])[:VORLAGE_STATIONS]:
                         vor_ids.append(did)

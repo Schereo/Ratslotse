@@ -51418,16 +51418,6 @@
               "title": "Offset",
               "type": "integer"
             }
-          },
-          {
-            "in": "query",
-            "name": "preview",
-            "required": false,
-            "schema": {
-              "default": false,
-              "title": "Preview",
-              "type": "boolean"
-            }
           }
         ],
         "responses": {
