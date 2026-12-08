@@ -408,3 +408,52 @@ def test_recherche_nur_bei_langem_vorgang():
     assert akte_suche.research_offer({"count": 5, "span": "1 Jahr", "stations": []}) is None
     assert akte_suche.research_offer({"count": 21, "span": "3 Jahre, 2 Monate", "stations": []}) \
         == {"stations": 21, "span": "3 Jahre, 2 Monate"}
+
+
+@pytest.mark.parametrize("frage", [
+    "Welche Bauprojekte sind demnächst geplant?",
+    "welche Digital Projekte sind für 2027 & 2028 geplant?",
+    "Welche Schulen werden saniert oder neu gebaut?",
+    "Welche neuen Baugebiete hat der Rat beschlossen?",
+    "Welche Fahrradstraßen wurden in Oldenburg beschlossen?",
+    "Welche Radwege werden in Osternburg gebaut?",
+    "An welchen Schulen wird gebaut?",
+    "Was für Bauprojekte sind geplant?",
+    "Was sind die wichtigsten Bauprojekte in Oldenburg?",
+    "Gibt es eine Übersicht über geplante Bauprojekte?",
+    "was wird gebaut",
+])
+def test_sammlungsfrage_erkennt_breite_plural_und_uebersichten(frage):
+    assert akte_suche.sammlungsfrage(frage) is True
+
+
+@pytest.mark.parametrize("frage", [
+    "Welche Maßnahmen stehen im Mobilitätsplan?",
+    "Welche Maßnahmen sieht der Wärmeplan vor?",
+    "Welche Straßen werden wegen der Cäcilienbrücke gesperrt?",
+    "Welche Sanierungen sind an der Grundschule Wechloy geplant?",
+    "Welche Bauprojekte gehören zum Stadionneubau?",
+    "Welche Fraktionen haben im Juni 2026 gegen die Stadion-Vergabe gestimmt?",
+    "Welche Firma baut das neue Stadion?",
+    "Welche Sporthalle bekommt die neue Grundschule auf dem Fliegerhorst?",
+    "Welche Beschlüsse gibt es zum Stadion?",
+    "Welche Kosten muss die Abfallgebühr 2026 decken?",
+    "wird was für schulen gemacht",
+    "Was sind Eigenbetriebe?",
+    "Was steht hier?",
+    "Was wird gerade beim Oldenburger Hafenbecken gebaut? Saniert?",
+    "Wann kommen öffentliche Trinkwasserspender in Oldenburg?",
+    "Wie hoch sind die Schulden, wenn man alle Beteiligungen mitzählt?",
+])
+def test_sammlungsfrage_haelt_einzelvorgaenge_und_akteure_frei(frage):
+    assert akte_suche.sammlungsfrage(frage) is False
+
+
+def test_deep_gold_fragen_bleiben_fuer_akten_offen():
+    import json
+    from pathlib import Path
+
+    pfad = Path(__file__).resolve().parents[1] / "eval" / "cases_deep_gold.json"
+    cases = json.loads(pfad.read_text(encoding="utf-8"))
+    fragen = [f for c in cases for f in (c["question"], *(c.get("varianten") or []))]
+    assert [f for f in fragen if akte_suche.sammlungsfrage(f)] == []
