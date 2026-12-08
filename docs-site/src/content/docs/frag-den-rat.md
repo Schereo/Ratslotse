@@ -157,12 +157,22 @@ Schalter `antwort-tabellen`. Ohne ihn verbietet der Antwort-Prompt Tabellen.
 Mit ihm darf das Modell eine Markdown-Tabelle schreiben, wenn es mindestens
 drei gleichartige Einträge mit je zwei Angaben nebeneinanderstellt, etwa
 Termine oder Beträge nach Jahren (`qa.TABELLEN_REGEL`): höchstens eine,
-höchstens vier Spalten, das Zitat in der Zeile, die es belegt. Das gilt nur
-für Fragen aus dem Web (`X-Client` fehlt); die iOS-App zeichnet noch keine
-Tabellen. Im Web zeichnet `AntwortText` sie wie den Tabellen-Baustein der
-Recherche, das Vorlesen macht aus jeder Zeile einen Satz
-(`lib/antwort-tabelle.ts`). Der Zähler `ai_answer_table` sagt, wie oft eine
-Antwort eine Tabelle hatte.
+höchstens vier Spalten, das Zitat in der Zeile, die es belegt, eine
+Zahlenspalte ohne „rund“ und mit einer Einheit. Das gilt für Fragen aus dem
+Web (`X-Client` fehlt) und aus App-Ständen, die `tables: true` mitschicken;
+ältere App-Stände bekommen weiter Fließtext.
+
+Der Server liest die Tabelle nach der Antwort aus dem Text und rechnet ihre
+Lesehilfen wie beim Tabellen-Baustein der Recherche
+(`report_table.analyse_answer`): ist die erste Spalte Zeit, Abstand und
+Veränderung zwischen zwei Zeilen, dazu kleinster und größter Wert je Spalte.
+Sie kommen als `table_analysis` im `done`-Ereignis, eine je Tabelle in
+Lesereihenfolge, und stehen auch im gespeicherten Gespräch. Web
+(`AntwortText`, `lib/antwort-tabelle.ts`) und App (`CitedAnswerText`,
+`questionAnswerTable`) schneiden die Tabellen genauso wie der Server und
+prüfen Zeilen- und Spaltenzahl, bevor sie eine Lesehilfe zeichnen. Das
+Vorlesen im Web macht aus jeder Zeile einen Satz. Der Zähler
+`ai_answer_table` sagt, wie oft eine Antwort eine Tabelle hatte.
 
 ## Die Akte
 

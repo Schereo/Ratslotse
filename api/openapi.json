@@ -5985,6 +5985,11 @@
               "object",
               "null"
             ]
+          },
+          "tables": {
+            "default": false,
+            "title": "Tables",
+            "type": "boolean"
           }
         },
         "required": [
@@ -47020,7 +47025,7 @@
                 }
               }
             },
-            "description": "Server-Sent Events (`text/event-stream`). Jeder Rahmen ist eine `data:`-Zeile mit einem JSON-Objekt, das ein Feld `type` trägt:\n\n- `step` — Fortschritt, `step` ist `expand`, `search` oder `answer`\n- `sources` — die gefundenen Beschlüsse samt `mode` und `qtype`, sobald Retrieval und Rerank fertig sind\n- `token` — ein Stück Antworttext (`text`)\n- `replace` — ersetzt den bisher gesendeten Text vollständig\n- `suggestions` — Anschlussfragen (`questions`)\n- `abbruch` — die Antwort wurde abgebrochen\n- `done` — Schluss-Ereignis mit `cited`, `timings` und `conversation_id`\n- `error` — die Frage ist fehlgeschlagen (`message`)\n\nEin Verbindungsabriss ist folgenlos: Der Client kann die Frage neu stellen."
+            "description": "Server-Sent Events (`text/event-stream`). Jeder Rahmen ist eine `data:`-Zeile mit einem JSON-Objekt, das ein Feld `type` trägt:\n\n- `step` — Fortschritt, `step` ist `expand`, `search` oder `answer`\n- `sources` — die gefundenen Beschlüsse samt `mode` und `qtype`, sobald Retrieval und Rerank fertig sind\n- `token` — ein Stück Antworttext (`text`)\n- `replace` — ersetzt den bisher gesendeten Text vollständig\n- `suggestions` — Anschlussfragen (`questions`)\n- `abbruch` — die Antwort wurde abgebrochen\n- `done` — Schluss-Ereignis mit `cited`, `timings`, `conversation_id` und `table_analysis` (je Markdown-Tabelle der Antwort ihre Lesehilfen, `council/report_table.py`)\n- `error` — die Frage ist fehlgeschlagen (`message`)\n\nEin Verbindungsabriss ist folgenlos: Der Client kann die Frage neu stellen."
           },
           "422": {
             "content": {

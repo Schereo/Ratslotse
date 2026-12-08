@@ -891,9 +891,14 @@ private func reportPartyColor(_ name: String) -> Color {
 /// otherwise make a jump look bigger or smaller than it is. Lowest and highest
 /// value of a column are marked. All of it is worked out by the server
 /// (`council/report_table.py`) and explained in one line below the table.
-private struct ReportTableBlock: View {
+///
+/// Also draws the Markdown table of a quick answer (`CitedAnswerText`): there
+/// `richCell` gives each cell its citations and bold, and there is no context.
+struct ReportTableBlock: View {
     let table: ReportTable
-    let context: ReportContext
+    let context: ReportContext?
+    /// A cell as rich text (row, column) — `nil` draws the plain value.
+    var richCell: ((Int, Int) -> AttributedString)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -911,7 +916,7 @@ private struct ReportTableBlock: View {
             .reportCard(padding: 0)
             if table.hasMarks || table.hasStrips { legend }
             let source = ReportText.plain(table.source)
-            if !source.isEmpty {
+            if !source.isEmpty, let context {
                 ReportProse(
                     text: ReportText.isCitation(table.source) ? ReportText.withSource("Quelle:", table.source) : "Quelle: \(source)",
                     context: context, font: RatsFont.metadata(), color: RatsColor.muted, lineSpacing: 2
@@ -986,12 +991,13 @@ private struct ReportTableBlock: View {
     private func valueCell(_ text: String, row i: Int, column j: Int) -> some View {
         let isHighest = table.analysis[j]?.highest.contains(i) ?? false
         let isLowest = table.analysis[j]?.lowest.contains(i) ?? false
+        let content = richCell?(i, j) ?? AttributedString(text)
         if isHighest || isLowest {
-            ReportTableMark(text: text, highest: isHighest)
+            ReportTableMark(text: content, highest: isHighest)
                 // Back in line with the unmarked cells above and below.
                 .padding(.trailing, -5)
         } else {
-            Text(text)
+            Text(content)
                 .font(RatsFont.body(14, weight: j == 0 ? .semibold : .regular))
                 .foregroundStyle(RatsColor.text)
                 .monospacedDigit()
@@ -1003,8 +1009,8 @@ private struct ReportTableBlock: View {
         VStack(alignment: .leading, spacing: 5) {
             if table.hasMarks {
                 HStack(spacing: 8) {
-                    ReportTableMark(text: "größter", highest: true, small: true)
-                    ReportTableMark(text: "kleinster", highest: false, small: true)
+                    ReportTableMark(text: AttributedString("größter"), highest: true, small: true)
+                    ReportTableMark(text: AttributedString("kleinster"), highest: false, small: true)
                     Text("Wert der Spalte")
                 }
             }
@@ -1020,7 +1026,7 @@ private struct ReportTableBlock: View {
 
 /// The highest value of a column on a primary tint with an arrow up, the lowest outlined with an arrow down.
 private struct ReportTableMark: View {
-    let text: String
+    let text: AttributedString
     let highest: Bool
     var small = false
 
@@ -1037,7 +1043,7 @@ private struct ReportTableMark: View {
         .overlay(RoundedRectangle(cornerRadius: 6).stroke(highest ? .clear : RatsColor.border, lineWidth: 1))
         .clipShape(RoundedRectangle(cornerRadius: 6))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(small ? text : "\(highest ? "größter" : "kleinster") Wert: \(text)")
+        .accessibilityLabel(small ? String(text.characters) : "\(highest ? "größter" : "kleinster") Wert: \(String(text.characters))")
     }
 }
 

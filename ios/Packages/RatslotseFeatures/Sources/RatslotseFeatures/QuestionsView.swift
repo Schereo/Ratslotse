@@ -712,6 +712,11 @@ struct QuestionsView: View {
                     case "done":
                         turns[index].status = nil
                         turns[index].answerID = event.answerID
+                        // The reading aids of the answer's tables come after
+                        // the text (`report_table.analyse_answer`).
+                        if let analysis = event.fields["table_analysis"], analysis.array != nil {
+                            turns[index].evidence["table_analysis"] = analysis
+                        }
                         if let conversationID = event.conversationID {
                             model.setActiveConversationID(conversationID)
                         }
@@ -3980,12 +3985,49 @@ private func questionPersonBadgeColor(_ person: QuestionPerson) -> Color {
 }
 
 /// Eine Zeilengruppe der Antwort: „## "-Kopf, tiefere Raute als Unterkopf,
-/// „- "-Liste oder Fließtext.
+/// „- "-Liste, „|"-Tabelle oder Fließtext.
 enum AnswerBlock {
     case heading(String)
     case subheading(String)
     case list([String])
+    case table([String])
     case paragraph(String)
+}
+
+/// A Markdown table of the answer (flag `antwort-tabellen`): head and rows,
+/// every row as wide as the head. Cut exactly like the web
+/// (`lib/antwort-tabelle.ts`) and the server (`report_table.markdown_tables`)
+/// — the i-th table takes the i-th analysis. Streaming-safe: a half-written
+/// separator counts from its first dash, a short row is padded.
+func questionAnswerTable(_ lines: [String]) -> (head: [String], rows: [[String]])? {
+    func isSeparator(_ line: String) -> Bool {
+        line.contains("-") && line.range(of: #"^[|:\-\s]+$"#, options: .regularExpression) != nil
+    }
+    func cells(_ line: String) -> [String] {
+        var t = Substring(line.trimmingCharacters(in: .whitespaces))
+        if t.hasPrefix("|") { t = t.dropFirst() }
+        if t.hasSuffix("|") { t = t.dropLast() }
+        return t.split(separator: "|", omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+    }
+    let real = lines.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    guard let first = real.first, !isSeparator(first) else { return nil }
+    let head = cells(first)
+    let rows = real.dropFirst().filter { !isSeparator($0) }.map { line -> [String] in
+        let row = cells(line)
+        return row.count >= head.count
+            ? Array(row.prefix(head.count))
+            : row + Array(repeating: "", count: head.count - row.count)
+    }
+    return (head, rows)
+}
+
+/// A table cell as the reader sees its value — without citation and person
+/// links and bold; what the number columns and the server's analysis read.
+func questionTablePlain(_ cell: String) -> String {
+    cell.replacingOccurrences(of: #"\s*\[[^\]]*\]\(ratslotse://[^)]*\)"#, with: "", options: .regularExpression)
+        .replacingOccurrences(of: "**", with: "")
+        .trimmingCharacters(in: .whitespaces)
 }
 
 /// „## " → 2, „### " → 3 … — nur MIT Leerzeichen dahinter, damit ein
@@ -4034,8 +4076,22 @@ func questionAnswerBlocks(_ text: String) -> [AnswerBlock] {
         list = []
     }
 
+    var table: [String] = []
+    func flushTable() {
+        if !table.isEmpty { blocks.append(.table(table)) }
+        table = []
+    }
+
     for rawLine in text.components(separatedBy: "\n") {
         let line = rawLine.trimmingCharacters(in: .whitespaces)
+        // Every line starting with „|" belongs to the same table.
+        if line.hasPrefix("|") {
+            flushParagraph()
+            flushList()
+            table.append(line)
+            continue
+        }
+        flushTable()
         if line.isEmpty {
             flushParagraph()
             flushList()
@@ -4058,6 +4114,7 @@ func questionAnswerBlocks(_ text: String) -> [AnswerBlock] {
     }
     flushParagraph()
     flushList()
+    flushTable()
     return blocks
 }
 
@@ -4073,9 +4130,12 @@ struct CitedAnswerText: View {
     var attachmentLetters: [Int: String]?
 
     var body: some View {
+        let blocks = self.blocks
+        let tableOrdinals = Self.tableOrdinals(blocks)
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
-                blockView(block).padding(.top, index == 0 ? 0 : topPadding(block))
+                blockView(block, tableOrdinal: tableOrdinals[index])
+                    .padding(.top, index == 0 ? 0 : topPadding(block))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -4107,9 +4167,41 @@ struct CitedAnswerText: View {
         questionAnswerBlocks(questionPersonBadgeMarkdown(text: citationMarkdown, people: people))
     }
 
+    private func tableAnalysis(_ ordinal: Int?) -> JSONValue? {
+        guard let ordinal, let all = evidence["table_analysis"]?.array, all.indices.contains(ordinal) else { return nil }
+        return all[ordinal]
+    }
+
+    /// Block index → which table of the answer it is (0, 1, …).
+    private static func tableOrdinals(_ blocks: [AnswerBlock]) -> [Int: Int] {
+        var out: [Int: Int] = [:]
+        for (index, block) in blocks.enumerated() {
+            if case .table = block { out[index] = out.count }
+        }
+        return out
+    }
+
     @ViewBuilder
-    private func blockView(_ block: AnswerBlock) -> some View {
+    private func blockView(_ block: AnswerBlock, tableOrdinal: Int?) -> some View {
         switch block {
+        case .table(let lines):
+            if let parsed = questionAnswerTable(lines) {
+                let plainRows = parsed.rows.map { $0.map(questionTablePlain) }
+                let data: [String: JSONValue] = [
+                    "spalten": .array(parsed.head.map { .string(questionTablePlain($0)) }),
+                    "zeilen": .array(plainRows.map { .array($0.map { .string($0) }) }),
+                    // The server's reading aids for this table — dropped by
+                    // `ReportTable` while the rows are still arriving.
+                    "auswertung": tableAnalysis(tableOrdinal) ?? .null,
+                ]
+                ReportTableBlock(table: ReportTable(data: data), context: nil) { i, j in
+                    styled(parsed.rows[i][j])
+                }
+                .lineSpacing(2)
+                // As wide as its columns need: two columns across an iPad
+                // left a hole between year and value.
+                .frame(maxWidth: CGFloat(parsed.head.count) * 170 + 60, alignment: .leading)
+            }
         case .heading(let line):
             Text(styled(line)).font(RatsFont.reading(weight: .bold))
         case .subheading(let line):
@@ -4137,6 +4229,7 @@ struct CitedAnswerText: View {
         switch block {
         case .heading: return 16
         case .subheading: return 12
+        case .table: return 10
         case .list, .paragraph: return 7
         }
     }

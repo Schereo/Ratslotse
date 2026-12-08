@@ -27,7 +27,9 @@ from decimal import Decimal
 from typing import Any
 
 #: A cell that is a number with an optional unit: „539 %“, „1.250.000 €“, „−3,7 Mio. €“, „20“.
-_NUMBER = re.compile(r"^([+−–-]?)\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?\s*(\D.*)?$")
+#: The unit starts with a letter or a sign — „12.01.2027“, „2024/25“ or
+#: „18:00“ are no number „12“ with the unit „.01.2027“.
+_NUMBER = re.compile(r"^([+−–-]?)\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?\s*([%€$°²³A-Za-zÄÖÜäöüß].*)?$")
 _YEAR = re.compile(r"^(19|20)\d{2}$")
 _DATE = re.compile(r"^(\d{1,2})\.(\d{1,2})\.(\d{4})$")
 #: So few rows have no lowest and highest worth marking.
@@ -174,3 +176,83 @@ def enrich(blocks: list[dict]) -> list[dict]:
         if auswertung:
             daten["auswertung"] = auswertung
     return blocks
+
+
+# --- Tables in the quick answer („Frag den Rat“, flag ``antwort-tabellen``) ---
+#
+# There the model writes a Markdown table into the answer text instead of a
+# table block. Web (``lib/antwort-tabelle.ts``) and app
+# (``QuestionsView.swift``, ``questionAnswerTable``) cut it the same way as
+# this code, so the i-th analysis belongs to the i-th table they draw; both
+# still check row and column counts and drop an analysis that does not fit.
+
+#: A citation in the answer text: „[123]“, „[123, 456]“, „[A2]“.
+_CITATION = re.compile(r"\s*\[(?:A\d{1,2}|\d[^\]\n]{0,160})\]")
+_SEPARATOR = re.compile(r"[|:\-\s]+")
+
+
+def _md_cells(line: str) -> list[str]:
+    t = line.strip()
+    if t.startswith("|"):
+        t = t[1:]
+    if t.endswith("|"):
+        t = t[:-1]
+    return [c.strip() for c in t.split("|")]
+
+
+def _md_separator(line: str) -> bool:
+    t = line.strip()
+    return "-" in t and _SEPARATOR.fullmatch(t) is not None
+
+
+def _md_table(lines: list[str]) -> dict | None:
+    """One block of table lines → ``{"spalten", "zeilen"}``, every row as wide as the head."""
+    real = [z.strip() for z in lines if z.strip()]
+    if not real or _md_separator(real[0]):
+        return None
+    head = _md_cells(real[0])
+    width = len(head)
+    rows = []
+    for z in real[1:]:
+        if _md_separator(z):
+            continue
+        r = _md_cells(z)
+        rows.append(r[:width] if len(r) >= width else r + [""] * (width - len(r)))
+    return {"spalten": head, "zeilen": rows}
+
+
+def markdown_tables(text: str) -> list[dict | None]:
+    """The Markdown tables of an answer in reading order. A table is a run of
+    lines starting with „|“ inside one paragraph block; ``None`` stands for a
+    run that is no table (it starts with its separator line)."""
+    out: list[dict | None] = []
+    for block in re.split(r"\n{2,}", text or ""):
+        run: list[str] = []
+        for line in block.split("\n") + [""]:
+            if line.strip().startswith("|"):
+                run.append(line)
+            elif run:
+                out.append(_md_table(run))
+                run = []
+    return out
+
+
+def _plain(cell: str) -> str:
+    """A cell as the reader sees its value: without citations and bold."""
+    return _CITATION.sub("", cell).replace("**", "").strip()
+
+
+def analyse_answer(text: str) -> list[dict | None] | None:
+    """The reading aids of every Markdown table in an answer, in reading order
+    (``None`` for a table without any) — ``None`` if no table has one."""
+    out: list[dict | None] = []
+    for table in markdown_tables(text):
+        result = None
+        if table:
+            try:
+                result = analyse({"spalten": [_plain(c) for c in table["spalten"]],
+                                  "zeilen": [[_plain(c) for c in r] for r in table["zeilen"]]})
+            except (ArithmeticError, ValueError):
+                result = None
+        out.append(result)
+    return out if any(out) else None

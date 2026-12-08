@@ -22,7 +22,7 @@ from council.cities.model import display_title
 from council.cities.store import CitiesStore
 from pathlib import Path
 
-from council import indexnow, live_agenda, page_images, ris
+from council import indexnow, live_agenda, page_images, report_table, ris
 from council.decision_search import keywords_of_question
 from council.store import CouncilStore
 from council.topics import POLICY_FIELDS
@@ -5907,6 +5907,11 @@ class AskBody(BaseModel):
     # ANS ENDE, optional und nullbar: Die ausgelieferte iOS-App schickt das
     # Feld nicht, und ein Pflichtfeld hier bräche sie (ios/CLAUDE.md).
     screen: ScreenContext | None = None
+    # Zeichnet der Client Markdown-Tabellen (Schalter ``antwort-tabellen``)?
+    # Das Web immer; die App sagt es selbst, ab dem Stand, der sie zeichnet —
+    # ausgelieferte Stände schicken das Feld nicht und bekämen sonst rohe
+    # Striche.
+    tables: bool = False
 
 
 # Q&A sizing: show up to QA_TOP_K reranked decisions as sources, feed the most
@@ -6123,7 +6128,8 @@ def _turn_speichern(ratslotse: Store, user: dict, body: AskBody, q_suche: str,
                     unclear: bool = False,
                     zeitleiste: dict | None = None,
                     eckdaten: dict | None = None,
-                    rules: dict | None = None) -> int | None:
+                    rules: dict | None = None,
+                    tabellen: list | None = None) -> int | None:
     """„Meine Gespräche" (6a): Turn ins laufende Gespräch hängen (oder eines
     eröffnen) — nur mit ausdrücklicher Einwilligung, nie als Blocker.
 
@@ -6192,6 +6198,8 @@ def _turn_speichern(ratslotse: Store, user: dict, body: AskBody, q_suche: str,
              **({"key_facts": eckdaten} if eckdaten else {}),
              # Und die Karte „Aus der Geschäftsordnung", aus demselben Grund.
              **({"rules_of_procedure": rules} if rules else {}),
+             # Und die Lesehilfen der Tabellen (report_table.analyse_answer).
+             **({"table_analysis": tabellen} if tabellen else {}),
              # Und die Marke der Rückfrage: Ohne sie sähe der Turn beim
              # Wiederöffnen aus wie eine Antwort ohne Treffer.
              **({"unclear": True} if unclear else {})}, ensure_ascii=False)
@@ -6227,9 +6235,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
         if ratslotse.aktivitaet_heute(user["id"], qa.KONTINGENT_MERKMAL) >= qa.TAGES_KONTINGENT:
             raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, qa.KONTINGENT_TEXT)
     ratslotse.record_activity(user["id"], "ai_question")  # Admin-Statistik (20a)
-    # Tabellen in der Antwort (Schalter ``antwort-tabellen``): nur im Web —
-    # die iOS-App zeichnet keine und zeigte sonst rohe Striche.
-    tabellen = features.an("antwort-tabellen") and client_kind(request) == "web"
+    # Tabellen in der Antwort (Schalter ``antwort-tabellen``): im Web und in
+    # App-Ständen, die sie zeichnen (``AskBody.tables``).
+    tabellen = features.an("antwort-tabellen") and (client_kind(request) == "web" or body.tables)
     # Kam die Frage aus Lottis Fenster? Eigener Zähler — „wie oft führt eine
     # Erklärung ins Archiv?" ist die Frage, an der hängt, ob der zweite
     # Antwortweg etwas bringt.
@@ -7696,6 +7704,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                   + zeiten.get("antwort_ms", 0))
             _log.info("qa_timings mode=%s typ=%s %s", mode, typ,
                       " ".join(f"{k}={v}" for k, v in sorted(zeiten.items())))
+            # Abstand, Veränderung, kleinster und größter Wert je Tabelle —
+            # einmal hier gerechnet, Web und App zeichnen sie nur.
+            tabellen_hilfen = (report_table.analyse_answer(answer_text)
+                               if qa.hat_tabelle(answer_text) else None)
             answer_id = _antwort_festhalten(ratslotse, user, body.question, answer_text,
                                             candidates, cited, presse_rows=presse_rows,
                                             debatten_rows=debatten_rows,
@@ -7713,7 +7725,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                            stand=stand_zitiert,
                                            zeitleiste=zeitleiste_daten,
                                            eckdaten=eckdaten,
-                                           rules=rules_card)
+                                           rules=rules_card,
+                                           tabellen=tabellen_hilfen)
             if not qa.antwort_belegt(
                     answer_text, cited, geld=geld,
                     weitere=bool(rules_sel or sitzungen or election_block
@@ -7734,6 +7747,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                         "timeline": zeitleiste_daten,
                         # Die Eckdaten dazu (akte_suche.key_facts).
                         "key_facts": eckdaten,
+                        # Je Tabelle der Antwort ihre Lesehilfen, in
+                        # Lesereihenfolge (report_table.analyse_answer).
+                        "table_analysis": tabellen_hilfen,
                         # Ein langer Vorgang: die Gründliche Recherche anbieten.
                         "research_offer": recherche_angebot,
                         # Die Kennung der Server-Kopie dieser Antwort — Teilen

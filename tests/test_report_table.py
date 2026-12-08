@@ -59,3 +59,26 @@ def test_enrich_replaces_whatever_the_model_wrote_into_the_field():
     report_table.enrich(blocks)
     assert blocks[0]["daten"]["auswertung"]["abstand"][1] == "+4 Jahre"
     assert "auswertung" not in blocks[1]["daten"]
+
+
+def test_a_date_or_school_year_column_is_no_number_column():
+    # „12.01.2027“ was read as 12 with the unit „.01.2027“ — and the dates got min/max marks.
+    termine = {"spalten": ["Gremium", "Datum", "Schuljahr"],
+               "zeilen": [["Rat", "12.01.2027", "2024/25"], ["AFB", "14.01.2027", "2025/26"],
+                          ["SpA", "20.01.2027", "2026/27"]]}
+    assert report_table.analyse(termine) is None
+
+
+def test_the_answer_tables_are_cut_like_web_and_app_cut_them():
+    """Web and app take the i-th analysis for the i-th table they draw."""
+    text = ("Satz davor.\n\n| Jahr | Hebesatz |\n|---|---|\n| 1980 | 300 % [12] |\n"
+            "| 2025 | **539 %** [12, 14] |\n| 2015 | 445 % |\n\n"
+            "| Gremium | Was |\n|---|---|\n| Rat | Haushalt |\n\n"
+            "Satz.\n| Jahr | Betrag |\n|---|---|\n| 2023 | 5 € |\n| 2024 | 7 € |\n| 2025 | 6 € |")
+    a = report_table.analyse_answer(text)
+    assert len(a) == 3
+    # Unsorted years: no strip, but the marks — read past citation and bold.
+    assert a[0]["abstand"] == [None, None, None] and a[0]["spalten"][1]["max"] == [1]
+    assert a[1] is None
+    assert [d and d["text"] for d in a[2]["spalten"][1]["delta"]] == [None, "+2 €", "−1 €"]
+    assert report_table.analyse_answer("Kein | Tisch.") is None

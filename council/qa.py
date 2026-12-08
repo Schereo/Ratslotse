@@ -6792,6 +6792,10 @@ DUENN_REGEL = (
 #: von vorher (``tabellen_aus`` setzt das alte „keine Tabellen, “ ein). Die Schwelle (drei Zeilen, zwei Angaben) hält die Tabelle von
 #: Antworten fern, die als Satz besser lesbar sind; die Spaltengrenze von der
 #: schmalen Chat-Spalte auf dem Telefon.
+#: Die Zahlenspalte ohne „rund“ und mit einer Einheit: nur dann rechnet
+#: ``report_table.analyse_answer`` Veränderung, kleinsten und größten Wert —
+#: „rund 154,9 Millionen Euro“ ist keine Zahl (gemessen 08.12.2026 an der
+#: Gewerbesteuer nach Jahren).
 TABELLEN_AUS = "keine Tabellen, "
 TABELLEN_REGEL = (
     "TABELLE: Stellst du mindestens drei gleichartige Einträge mit je mindestens "
@@ -6800,7 +6804,9 @@ TABELLEN_REGEL = (
     "als Markdown-Tabelle statt als Aufzählung im Satz, z. B.:\n"
     "| Jahr | Wert |\n|---|---|\n| <Jahr> | <Wert> [id] |\n| <Jahr> | <Wert> [id] |\n"
     "Höchstens EINE Tabelle, mit Kopfzeile und höchstens vier Spalten, kurze Zellen "
-    "ohne ganze Sätze; das id-Zitat steht in der Zeile, die es belegt. Davor ein Satz, "
+    "ohne ganze Sätze; eine Zahlenspalte trägt in jeder Zeile nur die Zahl mit "
+    "derselben Einheit, ohne „rund“ oder „ca.“ (das steht im Satz davor). Das "
+    "id-Zitat steht in der Zeile, die es belegt. Davor ein Satz, "
     "der die Frage beantwortet. Alles andere bleibt Fließtext oder Liste."
 )
 
