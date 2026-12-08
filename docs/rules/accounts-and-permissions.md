@@ -15,7 +15,7 @@ or locked does not win its rights back this way). Without `RESEND_API_KEY`
 there is no confirmation link — then run once on the server after
 registering: `.venv/bin/python scripts/grant_admin.py <address>` (it only
 promotes an **existing** account). Both cases appear as a WARNING in the log
-(`nwz-web-api`).
+(`journalctl -u 'nwz-web-api@*'`).
 
 ## Roles and permissions
 

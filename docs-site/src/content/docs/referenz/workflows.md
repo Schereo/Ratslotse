@@ -15,7 +15,7 @@ Alles, was GitHub Actions für dieses Repo tut: Prüfungen je Pull Request, die 
 |---|---|---|
 | **Claude (@claude im PR)** (`claude.yml`) | Kommentar, Kommentar an einer Zeile, Review | Code-Review auf Zuruf: Wer in einem Pull Request `@claude` schreibt — als Kommentar, als Review oder als Kommentar an einer Zeile —, bekommt eine Antwort von Claude. |
 | **Deploy to Dev** (`deploy-dev.yml`) | Push auf `dev`, von Hand | Dev-Deploy: Jeder Push auf den Branch `dev` deployt auf die Dev-VM (dev.ratslotse.de). |
-| **Deploy to VPS** (`deploy.yml`) | Pull Request auf `main` (beim Schließen), von Hand | Der Prod-Deploy: Nur ein gemergter Pull Request nach `main` löst ihn aus. Erst läuft die Testsuite, dann baut der Lauf die Doku, überträgt den Code, startet die Dienste neu und prüft sie mit der Rauchprobe. |
+| **Deploy to VPS** (`deploy.yml`) | Pull Request auf `main` (beim Schließen), von Hand | Der Prod-Deploy: Nur ein gemergter Pull Request nach `main` löst ihn aus. Erst läuft die Testsuite, dann baut der Lauf die Doku, überträgt den Code, bringt den neuen Stand in Betrieb und prüft ihn mit der Rauchprobe. |
 | **Docs-Review (KI)** (`docs-review.yml`) | Pull Request | Prüft bei jedem PR, ob Code-Änderungen die Dokumentation veralten lassen, und postet Vorschläge als PR-Kommentar. |
 | **Docs** (`docs.yml`) | Push auf `main`, Pull Request | Baut die Starlight-Doku (docs-site/) bei jedem PR und Push auf main. |
 | **Browsertests** (`e2e.yml`) | Pull Request, Push auf `main` | Die Browser-Suite prüft, was keine andere Prüfung sieht: dass die Seiten im Browser wirklich erscheinen und die Wege durch sie funktionieren — Anmelden, Themen anlegen und löschen, eine Tagesordnung aufklappen, eine Frage stellen, eine Antwort bewerten. |

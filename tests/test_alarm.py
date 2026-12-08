@@ -118,6 +118,23 @@ def test_betroffen_ist_laut_wenn_ein_dienst_tot_ist(tmp_path):
     assert "nwz-web-api" in grund
 
 
+def test_mit_weiche_zaehlen_nginx_und_die_aktive_farbe(tmp_path, monkeypatch):
+    """Blau/Grün: Die alten Units sind maskiert und stünden immer auf
+    „inactive“. Jeder Abbruch hieße sonst „Prod betroffen“."""
+    weiche = tmp_path / "aktiv.conf"
+    weiche.symlink_to("upstream-gruen.conf")
+    monkeypatch.setattr(alarm, "WEICHE", weiche)
+    assert alarm.dienste() == ("nginx", "nwz-web-api@gruen", "nwz-web-frontend@gruen")
+    (tmp_path / "data").mkdir()
+    zustaende = {"nginx": "active", "nwz-web-api@gruen": "active",
+                 "nwz-web-frontend@gruen": "active"}
+    with patch.object(alarm, "_dienst", side_effect=lambda u: zustaende.get(u, "inactive")):
+        assert alarm.betroffen(tmp_path)[0] is False
+        zustaende["nginx"] = "failed"
+        laut, grund = alarm.betroffen(tmp_path)
+    assert laut is True and "nginx" in grund
+
+
 def test_betroffen_ist_laut_sobald_der_cutover_lief(tmp_path):
     """Ab der gesetzten Barriere lief der neue Stand bereits. Dass die Messung
     danach unauffällig aussieht, heißt nicht, dass nichts passiert ist."""
@@ -202,12 +219,17 @@ def test_deploy_bricht_nur_am_kern_ab():
     weiter und meldet."""
     schritte = _workflow("deploy.yml")["jobs"]["deploy"]["steps"]
     neustart = next(s for s in schritte
-                    if s.get("name") == "Restart services and rebuild web")
+                    if s.get("name") == "Cutover hinter der Wartungsbarriere")
     lauf = str(neustart["with"]["script"])
     assert "probe_rc" in lauf, "der Rückgabewert wird ausgewertet"
     assert 'probe_rc" = "2"' in lauf, "der Rand-Fall wird eigens behandelt"
     assert "rand_rot" in lauf
     assert "scripts/alarm.py" in lauf, "ein durchgelassener Randbefund MUSS melden"
+    # Blau/Grün: dieselbe Unterscheidung, die Rückgabe kommt aus blaugruen.py.
+    blaugruen = next(s for s in schritte
+                     if s.get("name") == "Umschalten ohne Ausfall (Blau/Grün)")
+    lauf = str(blaugruen["with"]["script"])
+    assert 'bg_rc" = "2"' in lauf and "rand_rot" in lauf and "scripts/alarm.py" in lauf
 
 
 def test_erreichbarkeit_meldet_zuerst_ueber_den_server():

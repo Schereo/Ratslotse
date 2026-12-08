@@ -106,6 +106,13 @@ Weitere Einstellungen stehen in `backend/app/config.py` und in der
    Dateitransfer über die ausführliche Policy-Ausgabe von `sudo -n -ll`
    (benötigt sudo 1.9.15 oder neuer) und verlangt dort ausdrücklich
    `!authenticate`; weiter gefasste Service-Rechte sind nicht erforderlich.
+8. **Blau/Grün einrichten** (als root, nach dem ersten Deploy):
+   `bash deploy/blaugruen/einrichten.sh /home/tim/app`
+   ([deploy/blaugruen/README.md](../deploy/blaugruen/README.md)). Danach laufen
+   die Units je Farbe hinter einer nginx-Weiche; das Skript legt deren
+   sudo-Freigaben selbst an, und der Preflight prüft dann diese.
 
 Danach übernimmt die GitHub Action (`deploy.yml`) bei jedem Merge auf `main`
-automatisch: rsync, Backend-Deps, `npm ci && npm run build`, Service-Restart.
+automatisch: rsync, Backend-Deps, `npm ci && npm run build`, dann Umschalten
+ohne Ausfall (Blau/Grün) oder, bei Schema-Änderungen, der Neustart hinter der
+Wartungsbarriere.

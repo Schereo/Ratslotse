@@ -1,9 +1,9 @@
 # Blau/Grün: Deploy ohne Ausfall
 
-Seit 12/2026 läuft Ratslotse auf dev in **zwei Farben**. Prod folgt, sobald
-sich das auf dev bewährt hat (siehe unten, „Prod“). Bis dahin startete jeder
-Deploy die Dienste neu, und die Seite war in dieser Zeit weg. Auf Prod waren
-das rund 40 Sekunden je Deploy (am 06.12.2026 acht Deploys).
+Seit 12/2026 läuft Ratslotse in **zwei Farben**, erst auf dev (07.12.), dann
+auf Prod (siehe unten, „Prod“). Bis dahin startete jeder Deploy die Dienste
+neu, und die Seite war in dieser Zeit weg. Auf Prod waren das rund zwei
+Minuten je Deploy hinter der Wartungsbarriere (am 06.12.2026 acht Deploys).
 
 ```
 Edge-Caddy ──▶ :3000 ┐                  ┌─▶ nwz-web-frontend@blau  127.0.0.1:3001 ─▶ API blau  :8001
@@ -34,7 +34,8 @@ Skripte    ──▶ :8000 ┘   (aktiv.conf)   └─▶ nwz-web-frontend@gruen
 - **Migrationen.** Die neue Farbe öffnet die Datenbanken und migriert sie,
   während die alte noch ausliefert. Die alte läuft dann kurz mit altem Code
   auf neuem Schema. Auf dev ist das in Ordnung. Auf Prod darf ein Deploy mit
-  anstehender Migration weiter nur hinter der Wartungsbarriere laufen.
+  anstehender Migration weiter nur hinter der Wartungsbarriere laufen
+  (siehe „Prod“).
 - **Code auf der Platte.** Der Deploy tauscht Python-Code und `node_modules`
   vor dem Start der neuen Farbe aus. Die alte läuft also bis zum Umschalten auf
   Dateien, die nicht mehr ihre sind. Das war mit dem Neustart vorher genauso,
@@ -81,9 +82,11 @@ in `/etc/ratslotse/alt/`. Ein Befehl von früher (`systemctl restart
 nwz-web-api`) scheitert damit laut, statt der Weiche die Ports wegzunehmen.
 Ein zweiter Lauf frischt nur die Konfiguration auf.
 
-**Die Reihenfolge zählt:** zuerst die VM einrichten, dann den Workflow
-mergen, der `blaugruen.py` aufruft. Umgekehrt scheitert der Deploy mit
-„nicht für Blau/Grün eingerichtet“, und die alten Dienste laufen weiter.
+**Die Reihenfolge zählt auf dev:** zuerst die VM einrichten, dann den
+Workflow mergen, der `blaugruen.py` aufruft. Umgekehrt scheitert der Deploy
+mit „nicht für Blau/Grün eingerichtet“, und die alten Dienste laufen weiter.
+`deploy.yml` (Prod) kommt mit beidem zurecht: Ohne Weiche nimmt es den alten
+Weg. Dort also erst mergen, dann einrichten.
 
 ## Im Betrieb
 
@@ -108,15 +111,35 @@ wieder den alten Weg gehen (`git revert` des Commits mit `blaugruen.py`).
 
 ## Prod
 
-Noch nicht umgestellt. Dafür fehlt:
+`deploy.yml` wählt vor Barriere und rsync einen von drei Wegen (Schritt
+„Deploy-Weg wählen“):
 
-1. In `deploy.yml` zwei Wege: Gibt es **keine anstehende Migration**, läuft
-   der Deploy über Blau/Grün ohne Ausfall. Mit Migration bleibt es bei der
-   Wartungsbarriere wie heute. Dafür braucht es eine Prüfung „Migrationen
-   ausstehend?“, die nichts verändert. `prepare_release_databases.py` wendet
-   sie bisher nur an.
-2. `rsync --delete` im Prod-Deploy muss `.next-blau/` und `.next-gruen/`
-   schützen, genauso wie heute `.next/`.
-3. Alles, was auf Prod die Units beim Namen nennt, braucht die Farbe:
-   `ops-wartungsbarriere.yml`, `scripts/verify_release_runtime.py`
-   (sudo-Prüfung), `scripts/alarm.py --zustand`, die Runbooks im docs-site.
+| Weg | Wann | Ablauf |
+|---|---|---|
+| `blaugruen` | Weiche da, keine Schema-Datei geändert | wie dev: andere Farbe starten, prüfen, umschalten. Kein Ausfall. |
+| `wartung` | Weiche da, Schema geändert oder unklar | Wartungsbarriere, API der aktiven Farbe aus, Snapshot, Migration, Vorprobe, Neustart derselben Farbe. Rund zwei Minuten Wartungsseite. |
+| `alt` | keine Weiche (vor dem Einrichten, nach dem Rückbau) | derselbe Barriere-Weg mit `nwz-web-api`/`nwz-web-frontend` |
+
+**Ob sich das Schema ändert**, entscheidet `scripts/deploy_weg.py`. Die
+Migrationen sind keine nummerierte Liste, sondern Schritte, die bei jedem
+Öffnen der Datenbank nachsehen. Deshalb vergleicht das Skript den
+ausgelieferten Commit (`data/.ausgeliefert`, schreibt der Deploy am Ende) mit
+dem neuen: Ändert sich eine Datei, die vorher oder nachher DDL oder
+Migrationsschritte enthält, geht es hinter die Barriere (ohne `tests/` und
+`scripts/`). Das ist grob: Vom 20.11. bis 08.12.2026 hätte es 16 von 60
+Deploys hinter die Barriere geschickt, 44 wären ohne Ausfall gelaufen. Fehlt
+`data/.ausgeliefert` oder kennt GitHub den Commit nicht, gilt die Barriere.
+Von Hand erzwingen: „Run workflow“ mit dem Haken „Mit Wartungsbarriere“.
+
+Was die Units beim Namen nennt, fragt `python3 scripts/blaugruen.py
+einheiten` (die aktive Farbe, ohne Weiche die alten Namen): der Cutover in
+`deploy.yml`, `ops-wartungsbarriere.yml`. `scripts/alarm.py` und die
+sudo-Prüfung in `scripts/verify_release_runtime.py` lesen die Weiche selbst,
+weil sie über stdin laufen.
+
+**Speicher auf Prod** (gemessen 08.12.2026): 7,8 GB, die API belegt rund
+2,8 GB. Zwei APIs passen für die Überlappung nebeneinander.
+
+**Einen Schalter in der `.env` ändern** (Feature-Flags, `APP_MIN_BUILD`):
+Die `.env` wird beim Start gelesen. `python3 scripts/blaugruen.py neustart`
+startet die aktive Farbe neu, mit kurzem Ausfall.
