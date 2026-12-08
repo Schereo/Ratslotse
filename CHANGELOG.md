@@ -7,6 +7,21 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.7.0] – 2026-12-08
+
+### Geändert
+- **Updates ohne Wartungspause.** Ein neuer Stand startet auf ratslotse.de jetzt
+  neben dem laufenden und übernimmt erst, wenn er geprüft ist. Die Wartungsseite
+  erscheint nur noch bei Updates, die die Datenbank umbauen. (#2137)
+
+### Behoben
+- **Antworten aus aktuellen Vorlagen haben wieder eine Quelle.** Beantwortet
+  „Frag den Rat“ eine Frage aus einer Vorlage, zu der noch kein Protokoll
+  vorliegt (etwa die Sitzungstermine 2027 eines Ausschusses), steht jetzt eine
+  Fußnote im Text und die Vorlage mit Link zum Ratsinformationssystem bei den
+  Belegen. Fragen mit Ausschuss-Kürzeln wie „AFB“ werden dabei zuverlässiger aus
+  der richtigen Vorlage beantwortet. (#2135)
+
 ## [3.6.0] – 2026-12-08
 
 ### Hinzugefügt
@@ -11066,7 +11081,8 @@ Open-Source-Go-Live von Ratslotse.
 *Dieser Changelog beginnt mit dem Open-Source-Release von Ratslotse. Die
 Entwicklungshistorie davor ist nicht Teil dieses Repositories.*
 
-[Unreleased]: https://github.com/Schereo/Ratslotse/compare/v3.6.0...main
+[Unreleased]: https://github.com/Schereo/Ratslotse/compare/v3.7.0...main
+[3.7.0]: https://github.com/Schereo/Ratslotse/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/Schereo/Ratslotse/compare/v3.5.0...v3.6.0
 [3.5.0]: https://github.com/Schereo/Ratslotse/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/Schereo/Ratslotse/compare/v3.3.0...v3.4.0
