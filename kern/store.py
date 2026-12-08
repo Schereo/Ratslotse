@@ -5725,6 +5725,8 @@ class Store:
         ("mail_ask_shown", "Nachfrage E-Mail: gezeigt"),
         ("mail_ask_yes", "Nachfrage E-Mail: eingeschaltet"),
         ("mail_ask_no", "Nachfrage E-Mail: abgelehnt"),
+        ("search_question_shown", "Suche: Frage-Hinweis gezeigt"),
+        ("search_question_taken", "Suche: an „Frag den Rat“ übergeben"),
         ("bookmark", "Lesezeichen gesetzt"),
         ("template_follow", "Vorgängen gefolgt"),
         # Seit 11/2026 (Tims Frage 22.11.: „die wird von keinem genutzt"). Zwei
@@ -6022,6 +6024,62 @@ class Store:
              "base": [wieder, len(zusagen)], "is_share": True, "lower_is_better": False},
         ]
 
+    def _wirkung_seiten(self, routen: tuple[str, ...], seit: str, vor_seit: str) -> list[dict]:
+        """Aufrufe einer Seite ohne und mit Konto (``page_views``), je gegen die
+        Spanne davor. Anonym und aggregiert wie die Tabelle selbst."""
+        out: list[dict] = []
+        def summe(route: str, von: str, bis: str | None, angemeldet: int) -> int:
+            sql = ("SELECT COALESCE(SUM(count), 0) FROM page_views "
+                   "WHERE route = ? AND logged_in = ? AND day >= ?")
+            params: list = [route, angemeldet, von]
+            if bis:
+                sql += " AND day < ?"
+                params.append(bis)
+            return int(self._conn.execute(sql, params).fetchone()[0] or 0)
+
+        for route in routen:
+            for angemeldet, label in ((0, "ohne Konto"), (1, "mit Konto")):
+                out.append({
+                    "key": f"seite:{route}:{angemeldet}", "label": f"Aufrufe {label}",
+                    "hint": f"Seitenaufrufe von {route} (gemeldet aus dem Browser).",
+                    "value": summe(route, seit, None, angemeldet),
+                    "previous": summe(route, vor_seit, seit, angemeldet),
+                    "base": None, "is_share": False, "lower_is_better": False})
+        return out
+
+    def _wirkung_crawler(self, seiten: tuple[str, ...], seit: str, vor_seit: str,
+                         tage: int) -> list[dict]:
+        """Abrufe einer Seitenart durch Crawler und Feedreader (``bot_hits``):
+        die Menge gegen die Spanne davor und an wie vielen Tagen überhaupt —
+        regelmäßige Abrufe sind das Zeichen eines Abos oder eines Index."""
+        from kern.traffic import BOT_CATEGORIES, BOT_PAGES
+
+        out: list[dict] = []
+        for seite in seiten:
+            jetzt = self._conn.execute(
+                "SELECT bot, SUM(count) n, COUNT(DISTINCT day) t FROM bot_hits "
+                "WHERE page = ? AND day >= ? GROUP BY bot ORDER BY n DESC", (seite, seit)).fetchall()
+            davor = self._conn.execute(
+                "SELECT COALESCE(SUM(count), 0) FROM bot_hits WHERE page = ? AND day >= ? AND day < ?",
+                (seite, vor_seit, seit)).fetchone()[0] or 0
+            tage_mit = self._conn.execute(
+                "SELECT COUNT(DISTINCT day) FROM bot_hits WHERE page = ? AND day >= ?",
+                (seite, seit)).fetchone()[0] or 0
+            wer = ", ".join(f"{BOT_CATEGORIES.get(r['bot'], (r['bot'], ''))[0]} {r['n']}"
+                            for r in jetzt[:3])
+            name = BOT_PAGES.get(seite, seite)
+            out.append({
+                "key": f"crawler:{seite}", "label": f"Maschinelle Abrufe: {name}",
+                "hint": f"Am meisten: {wer}." if wer else "Noch kein Abruf gezählt.",
+                "value": sum(int(r["n"] or 0) for r in jetzt), "previous": int(davor),
+                "base": None, "is_share": False, "lower_is_better": False})
+            out.append({
+                "key": f"crawler-tage:{seite}", "label": f"Tage mit Abruf: {name}",
+                "hint": f"An wie vielen der letzten {tage} Tage abgerufen wurde.",
+                "value": round(tage_mit / tage, 3) if tage else None, "previous": None,
+                "base": [int(tage_mit), int(tage)], "is_share": True, "lower_is_better": False})
+        return out
+
     #: Ergebnis-Abfragen, auf die ``kern/wirkung.py`` mit ``ergebnis=`` zeigt.
     #: ``tests/test_wirkung.py`` hält beide Seiten gegeneinander.
     WIRKUNG_ERGEBNISSE = {
@@ -6071,6 +6129,8 @@ class Store:
                     alle).fetchone()[0]
             kennzahlen = (self.WIRKUNG_ERGEBNISSE[m.ergebnis](self, tage, raus, heute, domains)
                           if m.ergebnis else [])
+            kennzahlen += self._wirkung_seiten(m.seiten, seit, vor_seit)
+            kennzahlen += self._wirkung_crawler(m.crawler_seiten, seit, vor_seit, tage)
             messungen.append({
                 "key": m.key, "title": m.titel, "question": m.frage, "target": m.ziel,
                 "review_on": m.pruefen_am, "due": w.faellig(m, heute),

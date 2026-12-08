@@ -9,8 +9,9 @@ from __future__ import annotations
 
 from datetime import date
 
-from kern import wirkung
+from kern import seitenaufrufe, wirkung
 from kern.store import Store
+from kern.traffic import BOT_PAGES
 
 
 def test_das_register_zeigt_nur_auf_was_es_gibt():
@@ -21,7 +22,11 @@ def test_das_register_zeigt_nur_auf_was_es_gibt():
             fehlt = [k for k in t.schritte if k not in bekannt]
             assert not fehlt, f"{m.key}: {fehlt} stehen nicht in Store.EREIGNISSE"
             assert len(t.schritte) >= 2, f"{m.key}: ein Trichter braucht Nenner und Schritt"
-        assert m.trichter or m.ergebnis, f"{m.key}: misst nichts"
+        assert m.trichter or m.ergebnis or m.seiten or m.crawler_seiten, f"{m.key}: misst nichts"
+        fremd = [r for r in m.seiten if r not in seitenaufrufe.ROUTEN]
+        assert not fremd, f"{m.key}: {fremd} stehen nicht in kern/seitenaufrufe.py — sie zählen nie"
+        fremd = [c for c in m.crawler_seiten if c not in BOT_PAGES]
+        assert not fremd, f"{m.key}: {fremd} sind keine Seitenart in kern/traffic.BOT_PAGES"
         if m.ergebnis:
             assert m.ergebnis in Store.WIRKUNG_ERGEBNISSE, f"{m.key}: Ergebnis {m.ergebnis!r} fehlt"
     benutzt = {m.ergebnis for m in wirkung.MESSUNGEN.values() if m.ergebnis}

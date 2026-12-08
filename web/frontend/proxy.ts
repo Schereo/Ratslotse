@@ -36,7 +36,7 @@ export const CRAWLER_PFADE = [
   "/", "/council/decision", "/council/sitzung", "/council/punkt", "/council/thema",
   "/council/archiv", "/suche", "/council/person",
   "/haushalt", "/haushalt/:path*",
-  "/robots.txt", "/sitemap.xml", "/sitemaps/:path*", "/llms.txt",
+  "/robots.txt", "/sitemap.xml", "/sitemaps/:path*", "/llms.txt", "/feed.xml",
 ];
 
 export function zaehltCrawler(pfad: string): boolean {
@@ -58,6 +58,6 @@ export const config = {
     // Only for the crawler count — the budget pages frame themselves without
     // a twin (components/haushalt/server-seite.tsx).
     "/haushalt", "/haushalt/:path*",
-    "/robots.txt", "/sitemap.xml", "/sitemaps/:path*", "/llms.txt",
+    "/robots.txt", "/sitemap.xml", "/sitemaps/:path*", "/llms.txt", "/feed.xml",
   ],
 };

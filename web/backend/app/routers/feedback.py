@@ -360,6 +360,10 @@ UI_EVENTS: dict[str, str] = {
     "mail_ask_shown": "mail_ask_shown",
     "mail_ask_yes": "mail_ask_yes",
     "mail_ask_no": "mail_ask_no",
+    # Der Hinweis „Klingt nach einer Frage“ in Suche und Befehlspalette
+    # (Wirkungsmessung `suche-frage-uebergabe`).
+    "search_question_shown": "search_question_shown",
+    "search_question_taken": "search_question_taken",
 }
 
 

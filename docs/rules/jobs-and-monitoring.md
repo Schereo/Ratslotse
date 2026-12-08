@@ -131,7 +131,11 @@ feature we build gets a measurement of whether it makes sense.**
   notifications?", not "is it used?"), a target with a threshold, a review
   date, and the numbers: funnels of events from `Store.EREIGNISSE` (counted
   per account, internal accounts excluded) and, where the effect is not in a
-  funnel, a result query in `Store.WIRKUNG_ERGEBNISSE`.
+  funnel, a result query in `Store.WIRKUNG_ERGEBNISSE`. A feature that is a
+  page names it in `seiten` (views with and without an account from
+  `page_views`); one that machines read names its page kind in
+  `crawler_seiten` (fetches and days with a fetch from `bot_hits` — feed
+  readers count there as the group `feed` since 12/2026).
 - **Where you see it:** Admin → Nutzung → **Wirkung**
   (`GET /api/admin/stats/wirkung`). Every share stands next to its base and
   the same span before; no base is "–", never 0 %.
