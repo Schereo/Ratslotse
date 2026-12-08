@@ -3620,14 +3620,73 @@ _BUERGERSERVICE_RAT_RE = re.compile(
     r"sitzung|vorlage|haushalt|debatte|abstimmung)\b",
     re.I,
 )
-_RATSLOTSE_META_RE = re.compile(
-    r"\bratslots\w*\b[^.?!]{0,60}\b(?:kost|teuer|finanz|bezahl|geld|euro|betreib|betreiber|"
-    r"entwickel|steckt dahinter|macht|offiziell|stadt oldenburg|woher|daten|funktioniert|"
-    r"kostenlos|gratis|wer )\b|"
-    r"\b(?:wie viel kostet|was kostet|wer betreibt|wer macht|wer steckt hinter|woher kommen die daten)\b"
-    r"[^.?!]{0,40}\bratslots\w*\b",
-    re.I,
-)
+#: Fragen an Ratslotse selbst — wer dahinter steht, was es kostet, ob es von
+#: der Stadt kommt, wie man den Betreiber erreicht. Jedes Muster bindet die
+#: Absicht an Ratslotse oder an „du/dich/dein“: Ein Kosten- oder Betreiberwort
+#: allein ist fast immer eine Ratsfrage („Was kostet das Stadion?“, „Wer
+#: betreibt das Hallenbad?“), und dann wäre die Selbstauskunft fatal.
+#: Gemessen gegen die Fälle in ``tests/test_qa_selbstauskunft.py`` und die
+#: 170 Eval-Fragen (08.12.2026). Auf gefaltetem Text (``_falte``).
+_RL = r"(?:der |das |den |dem )?ratslotse\w*"
+_RATSLOTSE_META_RE = re.compile("|".join((
+    # Kosten und Finanzierung
+    rf"\b(?:was|wie ?viel) (?:kostet|kosten|kostest) (?:{_RL}|du|dich)\b",
+    rf"\b(?:was|wie ?viel) (?:hat|haben) (?:{_RL}|dich)\b.{{0,30}}\bgekostet\b",
+    r"\bwie ?viel (?:hat|haben) (?:deine?\w* |die )?(?:entstehung|entwicklung|programmierung|herstellung)\w*"
+    r"(?: (?:von|des) " + _RL + r")? gekostet\b",
+    rf"\b(?:{_RL}|deine?\w*) (?:entstehung|entwicklung|betrieb)\w* (?:kostet|gekostet|kosten)\b",
+    rf"\b(?:ist|bist) (?:{_RL}|du) (?:kostenlos|gratis|umsonst|kostenpflichtig)\b",
+    rf"\b(?:wer|was) (?:bezahlt|finanziert|bezahlen|finanzieren) (?:{_RL}|dich)\b",
+    rf"\bkostet (?:{_RL}|die nutzung von {_RL}) (?:etwas|was|geld)\b",
+    # Wer dahinter steht
+    rf"\bwer (?:steckt|steht) hinter (?:{_RL}|dir)\b",
+    rf"\bwer (?:betreibt|macht|entwickelt|programmiert|baut|pflegt|finanziert) (?:{_RL}|dich)\b",
+    rf"\bwer (?:hat|haben) (?:{_RL}|dich) (?:gebaut|entwickelt|programmiert|gemacht|erstellt|erfunden|gegruendet)\b",
+    r"\bwer bist du\b",
+    rf"\bwas (?:ist|bist) (?:{_RL}|du)\b(?: eigentlich| genau)?$",
+    rf"\bwem gehoer(?:t|st) (?:{_RL}|du)\b",
+    rf"\b(?:betreiber|macher|entwickler|eigentuemer|urheber|gruender)\w* (?:von|des|der) {_RL}",
+    r"\bdeine?n? (?:betreiber|macher|entwickler|eigentuemer|erfinder|gruender)\w*\b",
+    # Von der Stadt?
+    rf"\b(?:ist|bist) (?:{_RL}|du) (?:ein |eine )?(?:offiziell|amtlich|staedtisch)\w*",
+    rf"\b(?:ist|bist|kommt|kommst) (?:{_RL}|du) (?:von|im auftrag) der stadt\b",
+    rf"\b(?:gehoert|gehoerst) (?:{_RL}|du) (?:zur|der) (?:stadt|verwaltung)\b",
+    rf"\b(?:betreibt|macht|bezahlt|finanziert) (?:die stadt|der rat|die verwaltung) (?:{_RL}|dich)\b",
+    # Kontakt
+    rf"\b(?:wie|wo) (?:kann ich|koennen wir|erreiche ich|erreicht man|kontaktiere ich|melde ich mich bei) "
+    rf"(?:{_RL}|dich|die macher von {_RL}|den betreiber von {_RL})",
+    rf"\b(?:kontakt\w*|e ?mail(?: ?adresse)?|mail ?adresse|adresse|ansprechpartner\w*) (?:zu|zum|von|fuer|bei) (?:{_RL}|dir|euch)\b",
+    rf"\bimpressum (?:von|des) {_RL}",
+    # Daten und Datenschutz bei Ratslotse
+    r"\bwoher (?:hast|bekommst|nimmst|holst) du (?:die |deine )?(?:daten|infos|informationen)\b",
+    rf"\bwoher (?:hat|bekommt|nimmt|holt) {_RL} (?:die |seine )?(?:daten|infos|informationen)\b",
+    r"\bwoher (?:kommen|stammen) deine (?:daten|infos|informationen)\b",
+    rf"\b(?:was macht|was passiert bei) (?:{_RL}|du) mit (?:meinen|unseren) (?:daten|fragen|angaben)\b",
+    rf"\b(?:speichert|speicherst) (?:{_RL}|du) (?:meine|unsere) (?:daten|fragen)\b",
+    rf"\bdatenschutz (?:bei|von) (?:{_RL}|dir)\b",
+)))
+
+
+def _ratslotse_meta_block() -> str:
+    """Die Selbstauskunft — nur mit Aussagen, die Ratslotse selbst
+    veröffentlicht (Impressum, Startseite), und mit Name und Adresse des
+    Betreibers aus ``kern/kontakt.py`` (Tims Wunsch, 08.12.2026)."""
+    from kern.kontakt import BETREIBER_NAME, KONTAKT_EMAIL
+    return (
+        "\nZU RATSLOTSE SELBST (die Frage richtet sich an Ratslotse, nicht an die "
+        "Ratsunterlagen): Ratslotse ist ein privates Bürgerprojekt von "
+        f"{BETREIBER_NAME} aus Oldenburg und kein amtliches Angebot der Stadt Oldenburg. Es "
+        "besteht keine Verbindung zur Stadtverwaltung, zum Stadtrat, zu einer Fraktion oder "
+        "Partei; niemand von dort betreibt, beauftragt oder prüft Ratslotse. Ein Konto ist "
+        "kostenlos. Ratslotse bereitet öffentliche Unterlagen der Stadt auf, vor allem aus dem "
+        "Ratsinformationssystem (ratsinfo.oldenburg.de); verbindlich sind die amtlichen "
+        f"Originale. Erreichbar ist {BETREIBER_NAME} unter {KONTAKT_EMAIL}, das Impressum steht "
+        "unter ratslotse.de/impressum, die Datenschutzerklärung unter ratslotse.de/datenschutz. "
+        "Zu Entwicklungs- oder Betriebskosten gibt es keine veröffentlichten Zahlen: Nenne "
+        "keine Zahl und keine Ratsbeschlüsse als Kosten von Ratslotse. Antworte kurz und "
+        "direkt aus diesem Absatz.\n"
+    )
+
 
 BUERGERSERVICE_BLOCK = (
     "\nAUSSERHALB DES RATSARCHIVS (Bürgerservice-Anliegen): Diese Frage betrifft eine persönliche "
@@ -3639,14 +3698,12 @@ BUERGERSERVICE_BLOCK = (
     "Terminbuchung. Zitiere KEINE themenfremden Ratsbeschlüsse als Anleitung.\n"
 )
 
-RATSLOTSE_META_BLOCK = (
-    "\nZU RATSLOTSE SELBST (Meta-Frage, kein Ratsbeschluss): Ratslotse ist ein unabhängiges, "
-    "privates Informationsprojekt für Oldenburg — kein offizielles Angebot der Stadt Oldenburg "
-    "und kein städtischer Haushaltsposten. Die Nutzung von Ratslotse ist kostenlos; die Daten "
-    "stammen aus den öffentlichen Quellen der Stadt (insbesondere dem Ratsinformationssystem "
-    "ratsinfo.oldenburg.de). Erkläre das klar und direkt, und verwechsle Ratslotse NICHT mit "
-    "städtischen IT- oder E-Government-Beschlüssen aus dem Archiv.\n"
-)
+
+
+def ist_selbstauskunft(block: str) -> bool:
+    """Ist dieser Block aus ``ausserhalb_block`` die Selbstauskunft (und nicht
+    der Bürgerservice-Hinweis)?"""
+    return "ZU RATSLOTSE SELBST" in (block or "")
 
 
 def ausserhalb_block(*fragen: str) -> str:
@@ -3657,7 +3714,7 @@ def ausserhalb_block(*fragen: str) -> str:
         if not gefaltet:
             continue
         if _RATSLOTSE_META_RE.search(gefaltet):
-            return RATSLOTSE_META_BLOCK
+            return _ratslotse_meta_block()
         if _BUERGERSERVICE_RE.search(gefaltet) and not _BUERGERSERVICE_RAT_RE.search(gefaltet):
             return BUERGERSERVICE_BLOCK
     return ""

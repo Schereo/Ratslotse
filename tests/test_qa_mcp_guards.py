@@ -133,6 +133,5 @@ def test_latest_topic_context_schuetzt_gegen_themenfremde_neuzugaenge():
 def test_ausserhalb_block_buergerservice_und_meta():
     assert "oldenburg.de" in qa.ausserhalb_block("Wie kann ich einen Personalausweis beantragen?")
     assert "oldenburg.de" in qa.ausserhalb_block("Wo kann ich mich in Oldenburg ummelden?")
-    assert "unabhängiges" in qa.ausserhalb_block("Wie viel kostet der Ratslotse?")
     assert qa.ausserhalb_block("Was wurde im Rat zum Bürgerbüro beschlossen?") == ""
     assert qa.ausserhalb_block("Wie viel kostet das neue Stadion?") == ""

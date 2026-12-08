@@ -42,6 +42,17 @@ def test_beide_kopien_nennen_dieselbe_adresse():
         f"{WEB.relative_to(WURZEL)} und {IOS.relative_to(WURZEL)}.")
 
 
+def test_das_backend_nennt_dieselbe_adresse_und_denselben_namen():
+    """Die dritte Kopie: „Frag den Rat“ nennt Betreiber und Adresse, wenn
+    jemand nach Ratslotse selbst fragt (``kern/kontakt.py``, 12/2026)."""
+    from kern.kontakt import BETREIBER_NAME, KONTAKT_EMAIL
+
+    name = re.search(r'name:\s*"([^"]+)"', WEB.read_text(encoding="utf-8"))
+    assert name, f"ANSCHRIFT.name nicht gefunden in {WEB}"
+    assert (KONTAKT_EMAIL, BETREIBER_NAME) == (_web_adresse(), name.group(1)), (
+        "kern/kontakt.py weicht von web/frontend/lib/kontakt.ts ab — beide ändern.")
+
+
 def test_das_frontend_tippt_die_adresse_nirgends_mehr_ab():
     """Sechs wörtliche Kopien waren der Ausgangszustand. Eine neue wäre ein
     Rückschritt — auch eine „nur schnell hier"."""

@@ -7211,6 +7211,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             hat_geld = bool(geld.get("facets")) and any(
                 v for k, v in geld.items() if k != "facets")
             ausserhalb_hinweis = qa.ausserhalb_block(q, q_suche)
+            if qa.ist_selbstauskunft(ausserhalb_hinweis):
+                # Wirkungsmessung `selbstauskunft`: Springt sie bei vielen
+                # Fragen an, greift sie auch bei Ratsfragen — das wäre fatal.
+                ratslotse.record_activity(user["id"], "ai_self_question", client_kind(request))
             hat_video_ergebnisse = any(s.get("video_results") for s in sitzungen)
             if (not candidates and not anlagen_rows and not hat_geld and not rules_sel
                     and not election_block and not spiel_block
