@@ -6039,9 +6039,12 @@ class Store:
             return int(self._conn.execute(sql, params).fetchone()[0] or 0)
 
         for route in routen:
+            # Bei mehreren Seiten sagt der Name, welche gemeint ist — sonst
+            # standen zwei Karten „Aufrufe ohne Konto“ nebeneinander.
+            wo = f" · {route}" if len(routen) > 1 else ""
             for angemeldet, label in ((0, "ohne Konto"), (1, "mit Konto")):
                 out.append({
-                    "key": f"seite:{route}:{angemeldet}", "label": f"Aufrufe {label}",
+                    "key": f"seite:{route}:{angemeldet}", "label": f"Aufrufe {label}{wo}",
                     "hint": f"Seitenaufrufe von {route} (gemeldet aus dem Browser).",
                     "value": summe(route, seit, None, angemeldet),
                     "previous": summe(route, vor_seit, seit, angemeldet),
@@ -6122,7 +6125,12 @@ class Store:
                      "previous_users": davor[1],
                      "previous_share": anteil(davor[1], basis_davor) if i else None}
                     for i, (key, jetzt, davor) in enumerate(zahlen)]})
-            alle = [key for t in m.trichter for key in t.schritte]
+            # „Gemessen seit“: der erste Tag eines Ereignisses, das das Feature
+            # selbst erzeugt. Der Nenner eines Trichters ist oft ein älteres
+            # Ereignis („Fragen gestellt“ seit 07/2026) und sagte nichts darüber,
+            # wann die Messung begann.
+            alle = ([key for t in m.trichter for key in t.schritte[1:]]
+                    or [key for t in m.trichter for key in t.schritte])
             erster = None
             if alle:
                 erster = self._conn.execute(
