@@ -138,3 +138,18 @@ def test_zwischenzone_greift_nicht_bei_jeder_themenfrage(tmp_path):
         assert not qa._wort_trifft_titel("floetenteichschule", ["schule"])
     finally:
         store.close()
+
+
+def test_vorlagen_ohne_beschluss_bekommen_marker_und_karte(tmp_path):
+    """Marker im Kontext und Karte in den Belegen müssen dieselbe Nummer
+    tragen — das Frontend ordnet „[A3]“ über die Nummer der Karte zu. Ohne
+    Marker stand „Laut Vorlage 26/0916“ ohne Fußnote da (Tim, 08.12.2026)."""
+    store = _store_zwischenzone(tmp_path)
+    try:
+        zone = qa.finde_aktuelle_vorlagen(store, "Sitzungstermine 2027 des AFB")
+        belege = qa.vorlagen_als_belege([], zone, start=2)  # zwei Anlagen davor
+        assert [(b["nr"], b["template_number"]) for b in belege] == [(3, "26/0916")]
+        assert belege[0]["url"] and "100" in belege[0]["url"]  # kvonr der Vorlage
+        assert "[A3] Vorlage 26/0916" in qa.aktuelle_vorlagen_block(zone)
+    finally:
+        store.close()

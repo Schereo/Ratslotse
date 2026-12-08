@@ -7168,12 +7168,19 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             rules_block = rules_of_procedure.prompt_block(rules_sel, newer=rules_newer)
             # 5a/I-06: die kondensierte Frage mitschicken — der Kontext-Chip im
             # Frontend zeigt, worauf sich Anschlussfragen beziehen.
+            # Vorlagen ohne Beschluss bekommen Marker und Karte wie die Anlagen
+            # (qa.vorlagen_als_belege) — sonst stand „Laut Vorlage 26/0916“ ohne
+            # Fußnote und ohne Link in der Antwort. Der Prompt-Block der Anlagen
+            # bleibt bei den Anlagen; die Vorlagen stehen in ihrem eigenen Block.
+            belege_anlagen = anlagen_rows + qa.vorlagen_als_belege(
+                direkte_ohne_beschluss, aktuelle_vorlagen,
+                start=max([int(a.get("nr") or 0) for a in anlagen_rows] + [len(anlagen_rows)]))
             yield _sse({"type": "sources", "mode": mode, "qtype": typ,
                         "question": q_suche,
                         "sources": [_qa_source(c) for c in candidates],
                         "press_releases": _presse_kompakt(presse_rows),
                         "debates": _debatten_kompakt(debatten_rows),
-                        "attachments": _anlagen_kompakt(anlagen_rows),
+                        "attachments": _anlagen_kompakt(belege_anlagen),
                         "planning_procedures": planungen,
                         # Tagesordnungs-Baustein: die aufgelösten Sitzungen des
                         # Sitzungs-Fragetyps — deterministisch, nie vom Modell.
@@ -7687,14 +7694,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             answer_id = _antwort_festhalten(ratslotse, user, body.question, answer_text,
                                             candidates, cited, presse_rows=presse_rows,
                                             debatten_rows=debatten_rows,
-                                            anlagen_rows=anlagen_rows, grafik=grafik,
+                                            anlagen_rows=belege_anlagen, grafik=grafik,
                                             rules=rules_card)
             conversation_id = _turn_speichern(ratslotse, user, body, q_suche, answer_text,
                                            candidates, cited,
                                            answer_id=answer_id,
                                            presse_rows=presse_rows,
                                            debatten_rows=debatten_rows,
-                                           anlagen_rows=anlagen_rows,
+                                           anlagen_rows=belege_anlagen,
                                            planungen=planungen,
                                            grafik=grafik,
                                            sitzungen=sitzungen,
