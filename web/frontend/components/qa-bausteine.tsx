@@ -30,6 +30,8 @@ import {
   CITE_EXACT_RE, CITE_SOURCE, citationIds, datenEindeutschen, fmtDatumKurz,
 } from "@/lib/qa-belege";
 import { markiereBegriffe } from "@/components/glossary-text";
+import { istTabellenZeile, leseTabelle } from "@/lib/antwort-tabelle";
+import { zahlenSpalten } from "@/lib/bausteine";
 import {
   hasNameSignal, namensWoerterDavor, parteiAusListenpunkt, parteienPassen, parteiKuerzel, perPartei, personBadgeLabel, perVollname,
 } from "@/lib/person-badge";
@@ -644,7 +646,7 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
       {bloecke.map((block, bi) => {
         // Drei Zeilenarten: „## "-Zwischenüberschrift (Task 32, lange
         // Antworten zu großen Themen), „- "-Listenzeile, Fließtext.
-        const gruppen: { art: "kopf" | "unterkopf" | "liste" | "text"; zeilen: string[] }[] = [];
+        const gruppen: { art: "kopf" | "unterkopf" | "liste" | "tabelle" | "text"; zeilen: string[] }[] = [];
         for (const z of block.split("\n")) {
           // Listen: „- " laut Prompt, „* " (auch verschachtelt) liefern die
           // Modelle im langen Recherche-Bericht trotzdem gelegentlich.
@@ -652,11 +654,14 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
           // OHNE Anker: Die Sprungmarken zählen nur „## "-Köpfe, ein
           // mitgezählter Unterkopf verschöbe alle Chips (Tims Befund: die
           // Rauten standen als Rohtext in der Antwort).
-          const art = z.trim().startsWith("## ") ? "kopf" as const
+          // Tabellen (Schalter `antwort-tabellen`): jede Zeile, die mit „|“
+          // beginnt, gehört zum selben Tabellen-Block (lib/antwort-tabelle.ts).
+          const art = istTabellenZeile(z) ? "tabelle" as const
+            : z.trim().startsWith("## ") ? "kopf" as const
             : /^#{1,6}\s+/.test(z.trim()) ? "unterkopf" as const
             : /^[-*]\s+/.test(z.trim()) ? "liste" as const : "text" as const;
           const g = gruppen[gruppen.length - 1];
-          if (g && g.art === art && art === "liste") g.zeilen.push(z);
+          if (g && g.art === art && (art === "liste" || art === "tabelle")) g.zeilen.push(z);
           else if (g && g.art === art && art === "text") g.zeilen.push(z);
           else gruppen.push({ art, zeilen: [z] });
         }
@@ -680,6 +685,9 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
                       : "mt-2.5 text-lese font-semibold tracking-tight")}>
                   {inline(g.zeilen[0].trim().replace(/^#{1,6}\s+/, ""), `${bi}-${gi}`)}
                 </span>
+              ) : g.art === "tabelle" ? (
+                <AntwortTabelleBlock key={gi} zeilen={g.zeilen}
+                  zelle={(t, k) => inline(t, `${bi}-${gi}-${k}`)} />
               ) : g.art === "liste" ? (
                 <ul key={gi} className="my-1.5 space-y-1 pl-1">
                   {g.zeilen.filter((z) => z.trim()).map((z, zi) => (
@@ -702,6 +710,52 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
         );
       })}
     </>
+  );
+}
+
+/**
+ * Eine Tabelle in der Antwort — dieselbe Optik wie der Tabellen-Baustein der
+ * Recherche (components/bericht-bausteine.tsx), aber die Zellen laufen durch
+ * den Antwort-Renderer: Belegchips, Fettdruck, Personen und Fachwörter wie im
+ * Fließtext. Zahlenspalten rechtsbündig, die erste Spalte benennt die Zeile.
+ * Breiter als die Spalte? Dann scrollt die Tabelle, nicht die Seite.
+ */
+function AntwortTabelleBlock({ zeilen, zelle }: {
+  zeilen: string[];
+  zelle: (text: string, key: string) => React.ReactNode;
+}) {
+  const t = leseTabelle(zeilen);
+  if (!t) return null;
+  const ohneBelege = (w: string) => w.replace(new RegExp(String.raw`\s*(${CITE_SOURCE}|${ANL_SOURCE})`, "g"), "").trim();
+  const rechts = zahlenSpalten(t.kopf.length, t.zeilen.map((r) => r.map(ohneBelege)))
+    .map((r, j) => r && j > 0);
+  return (
+    // So breit wie ihr Inhalt (mindestens 22 rem), nicht wie die Spalte: Zwei
+    // Spalten über 1000 px ließen ein Loch zwischen Jahr und Wert. Auf dem
+    // Telefon volle Breite.
+    <span className="my-2.5 block max-w-full overflow-x-auto whitespace-normal rounded-xl border border-border/70 bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:w-fit sm:min-w-[22rem]">
+      <table className="w-full border-collapse text-sm">
+        <thead>
+          <tr className="bg-muted/40">{t.kopf.map((k, j) => (
+            <th key={j} scope="col" className={cn("border-b border-border px-2 py-2 font-mono text-[10px] font-semibold uppercase text-muted-foreground sm:px-3 sm:text-[11px] sm:tracking-wider",
+              rechts[j] ? "text-right" : "text-left")}>{zelle(k, `k${j}`)}</th>
+          ))}</tr>
+        </thead>
+        <tbody>
+          {t.zeilen.map((r, i) => (
+            <tr key={i} className="border-b border-border/60 transition-colors duration-tipp last:border-0 hover:bg-muted/40">
+              {r.map((w, j) => (
+                <td key={j} className={cn("px-2 py-2 align-top text-foreground sm:px-3",
+                  j === 0 && "font-semibold",
+                  rechts[j] && "whitespace-nowrap text-right tabular-nums")}>
+                  {zelle(w, `${i}-${j}`)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </span>
   );
 }
 

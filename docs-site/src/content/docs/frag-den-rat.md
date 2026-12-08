@@ -151,6 +151,19 @@ Wortbeiträge, 50 bis 98 je Frage. Mit ihm höchstens 24, und die Aussprache zu
 den Beschlüssen im Prompt zuerst (`qa.debatten_diaet`). Gemessen wird am
 Gold-Set, wie oft etwas „im Prompt, aber weggelassen“ war.
 
+### Tabellen in der Antwort
+
+Schalter `antwort-tabellen`. Ohne ihn verbietet der Antwort-Prompt Tabellen.
+Mit ihm darf das Modell eine Markdown-Tabelle schreiben, wenn es mindestens
+drei gleichartige Einträge mit je zwei Angaben nebeneinanderstellt, etwa
+Termine oder Beträge nach Jahren (`qa.TABELLEN_REGEL`): höchstens eine,
+höchstens vier Spalten, das Zitat in der Zeile, die es belegt. Das gilt nur
+für Fragen aus dem Web (`X-Client` fehlt); die iOS-App zeichnet noch keine
+Tabellen. Im Web zeichnet `AntwortText` sie wie den Tabellen-Baustein der
+Recherche, das Vorlesen macht aus jeder Zeile einen Satz
+(`lib/antwort-tabelle.ts`). Der Zähler `ai_answer_table` sagt, wie oft eine
+Antwort eine Tabelle hatte.
+
 ## Die Akte
 
 Eine Frage betrifft fast immer einen Vorgang über Jahre: Antrag, Vorberatung,
