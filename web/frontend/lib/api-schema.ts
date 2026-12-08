@@ -31227,7 +31227,6 @@ export interface operations {
                 scope?: string;
                 limit?: number;
                 offset?: number;
-                preview?: boolean;
             };
             header?: never;
             path?: never;
@@ -35930,4 +35929,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: d757bf6a8746c186d57beae51ad4c6ee3cbaf18b0fe0851ffeb7c3ebfab6bf70
+// vertrag-sha256: 65198de9055f7bf02fe557fc2a9603ef123b000ade686077570436989395bc25

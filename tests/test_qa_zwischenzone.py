@@ -114,3 +114,27 @@ def test_committee_abbreviations_and_short_dates(tmp_path):
         assert qa.finde_sitzungen(store, "Was hat der AWB im letzten Jahr zu Sperrmüll beschlossen?") == []
     finally:
         store.close()
+
+
+def test_zwischenzone_greift_nicht_bei_jeder_themenfrage(tmp_path):
+    """Ohne Sitzungs- oder Gremiumsanker nur bei einer Frage nach Aktuellem —
+    sonst traf die Zwischenzone 82 von 170 Eval-Fragen und setzte jedes Mal
+    „solide“ (07.12.2026). Und ein Titelwort zählt nur als Anfang eines
+    Kompositums: „schule“ steckt in „Flötenteichschule“, ist aber kein Treffer."""
+    store = _store_zwischenzone(tmp_path)
+    try:
+        # Historische Themenfrage ohne Aktualitätssignal: keine Zwischenzone.
+        assert qa.finde_aktuelle_vorlagen(store, "Was sagte die SPD zu den Sitzungsterminen?") == []
+        # Dieselbe Sache als Frage nach Aktuellem: Treffer, aber ohne Anker.
+        aktuell = qa.finde_aktuelle_vorlagen(store, "Welche Sitzungstermine sind geplant?")
+        assert {v["template_number"] for v in aktuell} == {"26/0916", "26/0874"}
+        assert not any(v["anchored"] for v in aktuell)
+        # Mit genanntem Gremium: verankert, trägt also die Beleglage.
+        afb = qa.finde_aktuelle_vorlagen(store, "Sitzungstermine 2027 des AFB")
+        assert [v["template_number"] for v in afb] == ["26/0916"]
+        assert afb[0]["anchored"] is True
+        # Kompositum: nur der Anfang zählt.
+        assert qa._wort_trifft_titel("haushaltsentwurf", ["haushalt"])
+        assert not qa._wort_trifft_titel("floetenteichschule", ["schule"])
+    finally:
+        store.close()

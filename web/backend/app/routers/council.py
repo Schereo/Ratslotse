@@ -364,7 +364,6 @@ def sessions(
     scope: str = Query("all", pattern="^(all|upcoming|recent)$"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
-    preview: bool = Query(False),
     user: dict = Depends(require_active),
     store: CouncilStore = Depends(get_council_store),
     ratslotse: Store = Depends(get_store),
@@ -7052,9 +7051,11 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # Wortlaut kommt — „Wie lange darf man reden?" hat nie gute
                 # Beschluss-Treffer.
                 lage = "solide"
-            if direkte or aktuelle_vorlagen:
-                # Direkt per Vorlagennummer aufgelöste oder aktuelle Vorlagen
-                # aus laufenden/kommenden Sitzungen sind unmittelbare Primärbelege.
+            if direkte or any(v.get("anchored") for v in aktuelle_vorlagen):
+                # Direkt per Vorlagennummer aufgelöste Vorlagen und aktuelle
+                # Vorlagen der genannten Sitzung oder des genannten Gremiums sind
+                # unmittelbare Primärbelege. Ein bloßer Titeltreffer ist es nicht:
+                # Er setzte bis 12/2026 bei fast jeder zweiten Frage „solide“.
                 lage = "solide"
             zeiten["retrieve_ms"] = round((time.perf_counter() - t0) * 1000)
             # Haushalts-Kontext: welche der zehn Geld-Quellen diese Frage

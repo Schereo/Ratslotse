@@ -374,10 +374,19 @@ def whats_new(store, args: dict, base: str) -> str:
                 ]
         sessions.append(entry)
 
-    decisions = [
-        _beschluss_kurz(d, base)
-        for d in store.search_decisions(date_from=since, committee=committee, limit=limit)
-    ]
+    # Das Gremium ist ein Namensstück („Verkehr“, „Finanzen“) wie bei Sitzungen
+    # und Vorlagen oben. `search_decisions` vergleicht den Namen dagegen exakt —
+    # mit „Verkehr“ kamen deshalb Sitzungen, aber nie ein Beschluss zurück.
+    if comm_like:
+        namen = [r[0] for r in store._conn.execute(  # noqa: SLF001
+            "SELECT DISTINCT committee FROM council_sessions "
+            "WHERE session_date >= ? AND LOWER(committee) LIKE ?", (since, comm_like))]
+        gefunden = [d for name in namen
+                    for d in store.search_decisions(date_from=since, committee=name, limit=limit)]
+        gefunden.sort(key=lambda d: (d.get("session_date") or "", d.get("id") or 0), reverse=True)
+    else:
+        gefunden = store.search_decisions(date_from=since, limit=limit)
+    decisions = [_beschluss_kurz(d, base) for d in gefunden[:limit]]
 
     if comm_like:
         tmpl_rows = store._conn.execute(  # noqa: SLF001
