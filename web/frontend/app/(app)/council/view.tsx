@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Search, ExternalLink, ArrowRight, ChevronDown, ChevronRight, Scale, SlidersHorizontal, Users, Sparkles, Split, X, Flame, History, CalendarPlus, Paperclip, MapPin } from "lucide-react";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { api, qs, ApiError } from "@/lib/api";
+import { reportUiEvent } from "@/lib/ui-events";
 import { fragenHref, decisionHref, ortHref, punktHref, sitzungHref } from "@/lib/routes";
 import { ownPageItems, type SessionCourse } from "@/lib/course";
 import { STAFFEL, staffelStil } from "@/components/staffel";
@@ -621,6 +622,16 @@ function DecisionsTab({ committees }: { committees: string[] }) {
   };
 
   const query = q.trim();
+  // Wirkungsmessung `suche-frage-uebergabe` (kern/wirkung.py): Einmal je
+  // Seitenaufruf zählen, dass der Frage-Hinweis stand — gemessen wird in
+  // Konten, ein Tippen mehr zählt also nicht doppelt.
+  const frageGemeldet = useRef(false);
+  const frageHinweis = isQuestion(query);
+  useEffect(() => {
+    if (!frageHinweis || frageGemeldet.current) return;
+    frageGemeldet.current = true;
+    reportUiEvent("search_question_shown");
+  }, [frageHinweis]);
   const totalPages = Math.ceil(total / PAGE_SIZE);
   const isReport = mode === "report";
   const einer = total === 1 && !topicCapped;
@@ -866,7 +877,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
 
       {/* Ganze Fragen direkt an „Frag den Rat“ durchreichen statt sie ungelenk
           in „Was wurde zu ‚…‘ entschieden?“ einzupacken (Nutzungsanalyse 12/2026). */}
-      {isQuestion(query) ? (
+      {frageHinweis ? (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/[0.04] px-4 py-3">
           <div className="flex min-w-0 items-start gap-2.5">
             <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-signal-ink" aria-hidden />
@@ -882,7 +893,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
           <Link
             href={frageLink(query)}
             prefetch={false}
-            onClick={() => chipMerken(query)}
+            onClick={() => { chipMerken(query); reportUiEvent("search_question_taken"); }}
             className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-signal px-3.5 text-sm font-medium text-signal-foreground transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <Sparkles className="h-4 w-4" aria-hidden />

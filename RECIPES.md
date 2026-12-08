@@ -171,7 +171,8 @@ Every feature says how we will know it helps (Tim, 07.12.2026). Before the PR:
 3. **The entry** in [`kern/wirkung.py`](kern/wirkung.py): `frage`, `ziel`,
    `pruefen_am` (four to six weeks after it reaches prod), `trichter`, and
    for an effect outside the funnel an `ergebnis` with its query in
-   `Store.WIRKUNG_ERGEBNISSE`. A state that only exists today (a share of
+   `Store.WIRKUNG_ERGEBNISSE`. A page needs no query: `seiten=("/route",)`
+   counts its views, `crawler_seiten=("kind",)` its machine fetches. A state that only exists today (a share of
    accounts) gets its history by returning it from the heartbeat.
 4. **The changelog fragment** gets `wirkung: <key>` — or
    `wirkung: keine — <reason>` for what really cannot be measured (a copy fix,

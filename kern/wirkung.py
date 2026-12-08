@@ -66,6 +66,12 @@ class Messung:
     #: Name einer Ergebnis-Abfrage in ``Store.WIRKUNG_ERGEBNISSE`` — die Zahl,
     #: an der das Ziel hängt, wenn sie nicht im Trichter steht.
     ergebnis: str = ""
+    #: Seiten aus der Positivliste ``kern/seitenaufrufe.py``: Aufrufe mit und
+    #: ohne Konto gegen die Spanne davor. Für Features, die eine Seite sind.
+    seiten: tuple[str, ...] = ()
+    #: Seitenarten aus ``kern/traffic.BOT_PAGES``: Abrufe durch Crawler und
+    #: Feedreader, samt der Tage mit Abruf. Für alles, was Maschinen lesen.
+    crawler_seiten: tuple[str, ...] = ()
     #: Was bei früheren Prüfungen entschieden wurde (Datum: Satz).
     geprueft: tuple[str, ...] = ()
 
@@ -89,6 +95,42 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
                      ("mail_ask_shown", "mail_ask_yes", "mail_ask_no")),
         ),
         ergebnis="stumme_konten",
+    ),
+    # Nachgetragen am 08.12.2026 für Features, die vor der Regel gebaut wurden.
+    # Die Ziele sind Vorschläge von Claude; Tim bestätigt oder ändert sie.
+    Messung(
+        key="suche-frage-uebergabe",
+        titel="Frage-Hinweis in der Suche (#2119)",
+        frage=("Geht, wer eine ganze Frage in die Beschluss-Suche oder die "
+               "Befehlspalette tippt, zu „Frag den Rat“ weiter?"),
+        ziel=("Mindestens ein Drittel der Konten, die den Hinweis sehen, übernimmt "
+              "ihn. Vorher: In der Analyse vom 07.12.2026 tippten vier Konten "
+              "ganze Fragen in die Suche und bekamen null Treffer."),
+        pruefen_am="2027-02-01",
+        trichter=(
+            Trichter("Suche und Befehlspalette",
+                     ("search_question_shown", "search_question_taken")),
+        ),
+    ),
+    Messung(
+        key="ratsmitglieder-verzeichnis",
+        titel="Ratsmitglieder-Verzeichnis ohne Konto (#2112)",
+        frage=("Finden Menschen ohne Konto und Suchmaschinen die Seiten der "
+               "Ratsmitglieder?"),
+        ziel=("Mindestens 30 Aufrufe ohne Konto in 30 Tagen, und Suchmaschinen "
+              "holen die Personenseiten ab. Vorher: nur mit Konto erreichbar."),
+        pruefen_am="2027-01-18",
+        seiten=("/council/person",),
+        crawler_seiten=("person",),
+    ),
+    Messung(
+        key="beschluesse-feed",
+        titel="Atom-Feed neuer Beschlüsse (#2113)",
+        frage="Wird der Feed abonniert und regelmäßig abgerufen?",
+        ziel=("Feedreader rufen ihn an mindestens 20 von 30 Tagen ab. Gezählt wird "
+              "erst seit 12/2026; vorher sah niemand, ob er gelesen wird."),
+        pruefen_am="2027-02-01",
+        crawler_seiten=("feed",),
     ),
 )}
 

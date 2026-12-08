@@ -81,6 +81,16 @@ export function CommandPalette() {
   const [searching, setSearching] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const debounced = useDebounce(query.trim(), 250);
+  // Wirkungsmessung `suche-frage-uebergabe`: einmal je Öffnen zählen, dass
+  // „… an ‚Frag den Rat‘ stellen“ als Frage erkannt oben stand — der Nenner
+  // zu `search_question_taken` unten.
+  const frageGemeldet = useRef(false);
+  useEffect(() => {
+    if (!open) { frageGemeldet.current = false; return; }
+    if (frageGemeldet.current || debounced.length < 3 || !isQuestion(debounced)) return;
+    frageGemeldet.current = true;
+    reportUiEvent("search_question_shown");
+  }, [open, debounced]);
 
   // Der Stand für die Zählung unten. Sie liest ihn aus einer Ref statt im
   // Updater von `setOpen`: Den ruft React im Entwicklungsmodus doppelt auf,
@@ -279,6 +289,9 @@ export function CommandPalette() {
           icon: Sparkles,
           run: () => {
             chipMerken(debounced);
+            // Als Übergabe zählt es nur, wenn die Palette die Eingabe als Frage
+            // erkannt und den Eintrag nach oben gestellt hat.
+            if (isQuestion(debounced)) reportUiEvent("search_question_taken");
             go(frageLink(debounced));
           },
         }]
