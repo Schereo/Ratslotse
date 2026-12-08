@@ -4182,6 +4182,41 @@ def test_antwort_festhalten_nimmt_die_karte_mit(client):
     assert rec["extras"]["rules_of_procedure"] == {"title": "Geschäftsordnung"}
 
 
+def test_qa_share_ist_die_ganze_antwort(client):
+    """Was im Gespräch unter der Antwort steht, steht auch in der geteilten
+    (Tim, 08.12.2026: „die ganze antwort sollte geteilt werden"). Bis dahin
+    fehlten Eckdaten, Verlauf, Ausblick, Tagesordnung, „Ältere Aktenlage",
+    Steckbriefe, Fragetyp, Karte und die Lesehilfen der Tabellen."""
+    from app.routers import council as router_modul
+
+    _register(client)
+    beilagen = {"qtype": "money", "evidence_level": "duenn",
+                "key_facts": {"vote": "einstimmig"}, "timeline": {"count": 3},
+                "records_state": {"level": "old", "months": 60, "latest": "2020-01-01"},
+                "steckbriefe": [{"name": "GSG", "slug": "gsg", "beschreibung": "Wohnungsbau."}],
+                "planning_procedures": [{"title": "Bauausschuss"}], "sessions": [{"id": 1}]}
+    text = ("Der Rat stimmte zu [5].\n\n| Jahr | Betrag |\n|---|---|\n"
+            "| 2023 | 5 € |\n| 2024 | 7 € |\n| 2025 | 6 € |")
+    store = Store(RATSLOTSE_DB)
+    try:
+        user = store.get_web_user_by_email("admin@test.de")
+        kennung = router_modul._antwort_festhalten(
+            store, user, "Was kostet das Stadion?", text,
+            [{"id": 5, "title": "Stadion", "lat": 53.1, "lon": 8.2, "amount_eur": 1000.0},
+             {"id": 6, "title": "Nicht zitiert"}], [5], beilagen=beilagen)
+    finally:
+        store.close()
+    token = client.post("/api/council/qa-share", json={"answer_id": kennung}).json()["token"]
+    client.cookies.clear()
+    body = client.get(f"/api/council/qa-share/{token}").json()
+    for key, wert in beilagen.items():
+        assert body[key] == wert, key
+    # Ort und Betrag tragen Karte und Geld-Baustein; die übrigen Treffer „N weitere".
+    assert (body["sources"][0]["lat"], body["sources"][0]["amount_eur"]) == (53.1, 1000.0)
+    assert [q["id"] for q in body["more_sources"]] == [6]
+    assert body["table_analysis"][0]["spalten"][1]["max"] == [1]
+
+
 def test_qa_share_public_report_and_admin_removal(client):
     _register(client)
     made = client.post("/api/council/qa-share", json={"answer_id": _gelieferte_antwort()})

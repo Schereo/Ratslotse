@@ -358,8 +358,8 @@ Ergebnis-Badges, die Positionen als Karten mit Parteipunkt und Haltung und
 die nächsten Schritte mit Kalenderblatt. Die Bewegung eines Bausteins
 beginnt erst, wenn er im Bild ist (`lib/use-im-bild.ts`). Sie bekommt die Daten als Stromrahmen `blocks` und, für einen wieder
 geöffneten Bericht, unter `sources.bausteine`. Belegnummern und Sprungmarken
-stammen weiter aus der Markdown-Fassung, die auch die Mail und die
-Teilen-Seite zeigen. Die iOS-App zeichnet die Bausteine genauso
+stammen weiter aus der Markdown-Fassung, die auch die Mail zeigt; die
+Teilen-Seite zeichnet die Bausteine wie das Gespräch. Die iOS-App zeichnet die Bausteine genauso
 (`ios/Packages/RatslotseFeatures/Sources/RatslotseFeatures/ReportBlocksView.swift`,
 Lesen der Daten in
 `ios/Packages/RatslotseAPI/Sources/RatslotseAPI/ReportBlocks.swift`); die Regeln zum Lesen sind dort ein zweites
@@ -478,6 +478,27 @@ beantworten lassen (`council/vorschlagsfragen.py`,
 und dann gespeichert (`page_questions`), neu nur bei geänderten Unterlagen.
 Ein Aufruf kostet rund 0,0005 $. Die feste erste Frage „Worum geht es dabei in
 einfachen Worten?“ bleibt.
+
+## Geteilte Antworten
+
+Geteilt wird die ganze Antwort, nicht nur ihr Text (Tim, 08.12.2026). Nach dem
+Streamen hält `_antwort_festhalten` die Server-Kopie fest: die zitierten
+Beschlüsse in derselben Form wie im Gespräch (`_qa_source`, mit Betrag,
+Fraktionen und Ort), die übrigen Treffer (`more_sources`), Debatten, Presse,
+Anlagen, Grafik, Geschäftsordnung und alles aus `ANTWORT_BEILAGEN`: Fragetyp,
+Beleglage, Ausblick, Tagesordnung, Alter der Belege, Verlauf, Eckdaten und
+Steckbriefe. Die Parteien kommen nach, sobald der Parteien-Baustein lädt. Ein
+geteilter Recherche-Bericht nimmt seine Bausteine mit. Die Lesehilfen der
+Tabellen rechnet `GET /qa-share/{token}` beim Lesen aus dem Text, deshalb
+zeigen auch früher geteilte Antworten sie.
+
+Die Seite `/g` (`components/geteilte-antwort.tsx`) zeichnet das mit denselben
+Bausteinen wie das Gespräch, in derselben Reihenfolge; was beide brauchen,
+liegt in `components/antwort-beilagen.tsx`. In der App zeichnet
+`SharedAnswerView` die geteilte Antwort mit denselben Bausteinen wie eine
+gestellte. Was es nur im Gespräch gibt, bleibt dort: Suchweg, das Angebot
+einer Gründlichen Recherche, Anschlussfragen. Ältere geteilte Antworten haben
+weniger Felder; die Seite zeigt dann, was da ist.
 
 ## Modelle und Datenschutz
 

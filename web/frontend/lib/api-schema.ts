@@ -21817,16 +21817,20 @@ export interface components {
          * QaShare
          * @description Ein geteilter Antwort-Schnappschuss (``Store.qa_share_get``).
          *
-         *     Festes Literal, deshalb vollständig und ohne ``NotRequired``: Vor dem
-         *     Bausteine-Nachtrag geteilte Antworten haben keine ``extras``, der Store
-         *     setzt die vier Listen dann auf leer, ``chart`` und
-         *     ``rules_of_procedure`` auf ``None``.
+         *     Festes Literal, deshalb vollständig und ohne ``NotRequired``: Ältere
+         *     Snapshots haben weniger ``extras``, der Store setzt fehlende Listen auf
+         *     leer und fehlende Karten auf ``None``. Seit 12/2026 trägt der Snapshot die
+         *     ganze Antwort — alles, was im Gespräch unter ihr steht.
          */
         QaShare: {
             /** Answer */
             answer: string;
             /** Attachments */
             attachments: {
+                [key: string]: unknown;
+            }[];
+            /** Bausteine */
+            bausteine: {
                 [key: string]: unknown;
             }[];
             /** Chart */
@@ -21839,24 +21843,62 @@ export interface components {
             debates: {
                 [key: string]: unknown;
             }[];
+            /** Evidence Level */
+            evidence_level: string | null;
+            /** Key Facts */
+            key_facts: {
+                [key: string]: unknown;
+            } | null;
+            /** More Sources */
+            more_sources: {
+                [key: string]: unknown;
+            }[];
             /** Parties */
             parties: {
+                [key: string]: unknown;
+            }[];
+            /** Planning Procedures */
+            planning_procedures: {
                 [key: string]: unknown;
             }[];
             /** Press Releases */
             press_releases: {
                 [key: string]: unknown;
             }[];
+            /** Qtype */
+            qtype: string | null;
             /** Question */
             question: string;
+            /** Records State */
+            records_state: {
+                [key: string]: unknown;
+            } | null;
+            /** Research */
+            research: boolean;
             /** Rules Of Procedure */
             rules_of_procedure: {
                 [key: string]: unknown;
             } | null;
+            /** Sessions */
+            sessions: {
+                [key: string]: unknown;
+            }[];
             /** Sources */
             sources: {
                 [key: string]: unknown;
             }[];
+            /** Steckbriefe */
+            steckbriefe: {
+                [key: string]: unknown;
+            }[];
+            /** Table Analysis */
+            table_analysis: ({
+                [key: string]: unknown;
+            } | null)[] | null;
+            /** Timeline */
+            timeline: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * QaShareBody
@@ -35959,4 +36001,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: da7f2286dfecda448aede45bc380ab58509b07dc42527531b5ff6f8b02888d33
+// vertrag-sha256: 8475318bbffee51ab6705cd3ec2920b4c4b3ffa99b2519c259907608a4225dd1

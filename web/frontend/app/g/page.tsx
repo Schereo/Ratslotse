@@ -13,34 +13,13 @@ import { cache } from "react";
 import { Sparkles } from "lucide-react";
 import { BrandMark } from "@/components/brand";
 import { ShareAktionen } from "@/components/share-aktionen";
-import {
-  AnlagenBlock, DebattenBlock, GeteilterAntwortText, ParteienListe, PresseBlock,
-  RulesOfProcedureBlock,
-  type AnlagenHinweis, type DebattenHinweis, type ParteiMeinung, type PresseHinweis,
-  type RulesOfProcedureCard,
-} from "@/components/qa-bausteine";
-import { anlagenBuchstaben } from "@/lib/qa-belege";
-import { cn } from "@/lib/utils";
+import { GeteilteAntwort, type GeteilteAntwortDaten } from "@/components/geteilte-antwort";
 import { Mascot } from "@/components/mascot";
 
 export const dynamic = "force-dynamic";
 
-type ShareQuelle = {
-  id: number; title: string;
-  session_date: string | null; committee: string | null; outcome: string | null;
-};
-type Share = {
-  question: string; answer: string; sources: ShareQuelle[]; created: string;
-  /** Bausteine neben den Beschlüssen — vor dem Nachtrag geteilte Antworten
-   *  haben sie nicht, dann bleiben die Listen leer. */
-  debates?: DebattenHinweis[]; press_releases?: PresseHinweis[];
-  attachments?: AnlagenHinweis[]; parties?: ParteiMeinung[];
-  /** Die Karte „Aus der Geschäftsordnung" — `null` ohne Verfahrensfrage und
-   *  bei allen vor ihrem Nachtrag geteilten Antworten. */
-  rules_of_procedure?: RulesOfProcedureCard | null;
-};
+type Share = GeteilteAntwortDaten;
 
-// Server-seitig direkt ans Backend (gleiche env wie der /api-Rewrite).
 const BACKEND = process.env.BACKEND_URL || "http://localhost:8000";
 
 // `cache`: Metadaten und Seite fragen dasselbe Token ab — einmal je Aufruf
@@ -142,57 +121,8 @@ export default async function GeteiltPage({ searchParams }: PageProps) {
           <div className="mt-8 ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md border border-primary/20 bg-primary/5 px-4 py-2.5 text-[15px]">
             {share.question}
           </div>
-          <div className="mt-4 whitespace-pre-wrap text-lese text-foreground">
-            <GeteilterAntwortText text={share.answer} quellenIds={share.sources.map((q) => q.id)}
-              attachments={share.attachments} />
-          </div>
-          {/* RG-09: Die verdichteten Fraktions-Positionen gehören zur Antwort —
-              im Gespräch stehen sie direkt unter dem Text, hier genauso. */}
-          {(share.parties?.length ?? 0) >= 2 && (
-            <div className="mt-4">
-              <ParteienListe parties={share.parties ?? []} />
-            </div>
-          )}
-          {/* Für eine Verfahrensfrage IST die Geschäftsordnung der Beleg —
-              wie im Gespräch vor den Beschlüssen, die nur Beispiele sind. */}
-          {share.rules_of_procedure && (
-            <div className="mt-6">
-              <RulesOfProcedureBlock card={share.rules_of_procedure} />
-            </div>
-          )}
-          {share.sources.length > 0 && (
-            <div className={cn(share.rules_of_procedure ? "mt-3.5" : "mt-6", "rounded-xl border border-border bg-card p-4")}>
-              <p className="font-mono text-meta uppercase tracking-[0.08em] text-muted-foreground">
-                Zitierte Beschlüsse
-              </p>
-              <ol className="mt-2 space-y-1.5">
-                {share.sources.map((q, i) => (
-                  <li key={q.id} id={`source-${i + 1}`} className="flex items-baseline gap-2 py-1 text-quelle">
-                    <span className="inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded bg-primary/10 px-1 text-meta font-bold text-primary">{i + 1}</span>
-                    <span className="min-w-0 flex-1">
-                      <Link href={`/council/decision?id=${q.id}`} className="block break-words font-semibold hover:underline">{q.title}</Link>
-                      <span className="mt-1 block font-mono text-meta text-muted-foreground">
-                        {[fmtDatum(q.session_date), q.committee].filter(Boolean).join(" · ")}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
-          {/* Dieselben Belege-Bausteine wie im Gespräch (Reihenfolge dort:
-              Debatten, Anlagen, Presse) — Externes gestrichelt gerahmt. */}
-          {((share.debates?.length ?? 0) > 0 || (share.attachments?.length ?? 0) > 0
-            || (share.press_releases?.length ?? 0) > 0) && (
-            <div className="mt-3.5 flex flex-col gap-3.5">
-              {(share.debates?.length ?? 0) > 0 && <DebattenBlock debates={share.debates ?? []} />}
-              {(share.attachments?.length ?? 0) > 0 && (
-                <AnlagenBlock attachments={share.attachments ?? []} ankerPrefix="anlage"
-                  buchstaben={anlagenBuchstaben(share.answer, share.attachments)} />
-              )}
-              {(share.press_releases?.length ?? 0) > 0 && <PresseBlock press_releases={share.press_releases ?? []} />}
-            </div>
-          )}
+          {/* Die ganze Antwort, wie sie im Gespräch stand (Tim, 08.12.2026). */}
+          <GeteilteAntwort share={share} />
           <ShareAktionen token={t ?? ""} />
           <p className="mt-4 text-hinweis text-muted-foreground">
             Automatische Antwort von „Frag den Rat" auf ratslotse.de, geteilt am {fmtDatum(share.created)} —

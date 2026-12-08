@@ -642,8 +642,10 @@ struct QuestionsView: View {
             turns = [QuestionTurn(
                 question: snapshot.question,
                 answer: snapshot.answer,
-                sources: snapshot.sources,
-                evidence: snapshot.evidenceFields
+                sources: snapshot.allSources,
+                evidence: snapshot.evidenceFields,
+                research: snapshot.blocks.isEmpty ? nil : ResearchState(status: "fertig"),
+                blocks: snapshot.blocks
             )]
             model.questionShareToken = nil
         } catch {
@@ -2530,6 +2532,11 @@ private struct PartyOpinionsResponse: Codable, Sendable {
     }
 }
 
+/// A shared answer (`GET /api/council/qa-share/{token}`). Since 12/2026 it
+/// carries the whole answer — everything the conversation shows under it
+/// (Tim, 08.12.2026). The fields beyond the typed ones go into `extra` and
+/// from there into `evidenceFields`, so the shared answer is drawn by the same
+/// building blocks as a live one; older shares simply lack them.
 struct SharedAnswerSnapshot: Decodable, Sendable {
     let question: String
     let answer: String
@@ -2540,6 +2547,10 @@ struct SharedAnswerSnapshot: Decodable, Sendable {
     let attachments: [JSONValue]
     let parties: [PartyOpinion]
     let chart: JSONValue?
+    /// The other fields: `qtype`, `evidence_level`, `sessions`,
+    /// `planning_procedures`, `steckbriefe`, `rules_of_procedure`,
+    /// `table_analysis`, `bausteine`, `more_sources` …
+    let extra: [String: JSONValue]
 
     enum CodingKeys: String, CodingKey {
         case question, answer, sources
@@ -2562,10 +2573,22 @@ struct SharedAnswerSnapshot: Decodable, Sendable {
         attachments = try values.decodeIfPresent([JSONValue].self, forKey: .attachments) ?? []
         parties = try values.decodeIfPresent([PartyOpinion].self, forKey: .parties) ?? []
         chart = try values.decodeIfPresent(JSONValue.self, forKey: .chart)
+        let typed: Set<String> = ["question", "answer", "sources", "created", "debates",
+                                  "press_releases", "attachments", "parties", "chart"]
+        extra = ((try? JSONValue(from: decoder))?.object ?? [:])
+            .filter { !typed.contains($0.key) && $0.value != .null }
     }
 
+    /// The cited sources and, after them, the other hits („N weitere").
+    var allSources: [DecisionSummary] {
+        sources + (extra["more_sources"]?.array ?? []).compactMap { try? $0.decoded(DecisionSummary.self) }
+    }
+
+    /// A shared research report: its blocks (Recherche Plus).
+    var blocks: [ReportBlock] { ReportBlock.visible(from: extra["bausteine"]) }
+
     var evidenceFields: [String: JSONValue] {
-        var fields: [String: JSONValue] = [:]
+        var fields: [String: JSONValue] = extra
         if !debates.isEmpty { fields["debates"] = .array(debates) }
         if !press.isEmpty { fields["press_releases"] = .array(press) }
         if !attachments.isEmpty { fields["attachments"] = .array(attachments) }
@@ -2748,26 +2771,46 @@ struct SharedAnswerView: View {
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(RatsColor.primary.opacity(0.18)))
             .clipShape(RoundedRectangle(cornerRadius: 14))
 
-        CitedAnswerText(
-            text: snapshot.answer,
-            model: model,
-            sources: snapshot.sources,
-            evidence: snapshot.evidenceFields,
-            people: people
-        )
-        .font(RatsFont.reading())
-        .foregroundStyle(RatsColor.bodyText)
-        .lineSpacing(6)
+        // The same order as a live answer (`QuestionTurnView`).
+        if !snapshot.blocks.isEmpty {
+            ReportBlocksView(
+                blocks: snapshot.blocks,
+                context: ReportContext(answer: snapshot.answer, model: model, sources: snapshot.allSources,
+                                       evidence: snapshot.evidenceFields, people: people)
+            )
+        } else {
+            CitedAnswerText(
+                text: snapshot.answer,
+                model: model,
+                sources: snapshot.allSources,
+                evidence: snapshot.evidenceFields,
+                people: people
+            )
+            .font(RatsFont.reading())
+            .foregroundStyle(RatsColor.bodyText)
+            .lineSpacing(6)
+        }
+
+        QuestionTypeInsight(turn: turn(from: snapshot), model: model)
+
+        if let rules = turn(from: snapshot).rulesOfProcedure {
+            RulesOfProcedureCardView(card: rules)
+        }
+
+        if !snapshot.allSources.isEmpty {
+            QuestionSourcesCard(turn: turn(from: snapshot), model: model)
+        }
 
         if snapshot.parties.count >= 2 {
             SharedPartyOpinionsCard(parties: snapshot.parties)
         }
 
-        if !snapshot.sources.isEmpty {
-            QuestionSourcesCard(turn: turn(from: snapshot), model: model)
-        }
-
         CouncilEvidenceBlocks(fields: snapshot.evidenceFields, model: model)
+
+        let pins = questionMapPins(for: QuestionCitationIndex(text: snapshot.answer, sources: snapshot.allSources).citedSources)
+        if !pins.isEmpty {
+            QuestionEvidenceMap(pins: pins, collapsible: true)
+        }
 
         HStack(spacing: 10) {
             ownQuestionButton
@@ -2863,8 +2906,9 @@ struct SharedAnswerView: View {
         QuestionTurn(
             question: snapshot.question,
             answer: snapshot.answer,
-            sources: snapshot.sources,
-            evidence: snapshot.evidenceFields
+            sources: snapshot.allSources,
+            evidence: snapshot.evidenceFields,
+            blocks: snapshot.blocks
         )
     }
 

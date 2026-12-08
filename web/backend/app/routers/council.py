@@ -3997,7 +3997,14 @@ def qa_share_anlegen(
                    if c.get("id") in zitiert][:40]
         extras = {"debates": (quellen.get("debates") or [])[:20],
                   "press_releases": _links_pruefen(quellen.get("press_releases") or [])[:10],
-                  "attachments": _links_pruefen(quellen.get("attachments") or [])[:10]}
+                  "attachments": _links_pruefen(quellen.get("attachments") or [])[:10],
+                  # Der Bericht als Bausteine (Recherche Plus) — ohne sie stand
+                  # in der geteilten Fassung nur seine Markdown-Fassung.
+                  "bausteine": quellen.get("bausteine") or [],
+                  "planning_procedures": quellen.get("planning_procedures") or [],
+                  "more_sources": [_share_quelle(c) for c in (quellen.get("sources") or [])
+                                   if c.get("id") not in zitiert][:30],
+                  "research": True}
     else:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -4032,6 +4039,10 @@ def qa_share_lesen(token: str, ratslotse: Store = Depends(get_store)) -> QaShare
     share = ratslotse.qa_share_get(token)
     if not share:
         raise HTTPException(status_code=404, detail="Nicht gefunden.")
+    # Die Lesehilfen der Tabellen aus dem Text — beim Lesen gerechnet, damit
+    # auch Antworten sie zeigen, die vor ihnen geteilt wurden.
+    share["table_analysis"] = (report_table.analyse_answer(share["answer"])
+                               if qa.hat_tabelle(share["answer"]) else None)
     return ris.current_in(share)  # geteilt vor dem Umzug des Ratsinfos
 
 
@@ -6071,10 +6082,19 @@ def _anlagen_kompakt(rows: list[dict]) -> list[dict]:
 
 
 def _share_quelle(c: dict) -> dict:
-    """Die Form eines Beschlusses in einer geteilten Antwort."""
-    return {"id": c["id"], "title": (c.get("title") or "")[:300],
-            "session_date": c.get("session_date"), "committee": c.get("committee"),
-            "outcome": c.get("outcome")}
+    """Die Form eines Beschlusses in einer geteilten Antwort — dieselbe wie im
+    Gespräch (``_qa_source``): Betrag, Fraktionen und Ort tragen die Bausteine
+    unter der Antwort (Geld, Parteien, Karte). Bis 12/2026 nur Titel, Datum,
+    Gremium und Ergebnis — die geteilte Antwort zeigte deshalb weniger als die
+    im Gespräch."""
+    return {**_qa_source(c), "title": (c.get("title") or "")[:300]}
+
+
+#: Was unter einer Antwort steht, außer Belegen und Grafik — eine Liste, damit
+#: Gespräch und geteilte Antwort dieselben Felder festhalten. ``qtype`` trägt
+#: den Fragetyp-Baustein (Verlauf, Geld, Partei).
+ANTWORT_BEILAGEN = ("qtype", "evidence_level", "planning_procedures", "sessions",
+                    "records_state", "timeline", "key_facts", "steckbriefe")
 
 
 def _antwort_festhalten(ratslotse: Store, user: dict, frage: str, answer_text: str,
@@ -6083,8 +6103,17 @@ def _antwort_festhalten(ratslotse: Store, user: dict, frage: str, answer_text: s
                         debatten_rows: list[dict] | None = None,
                         anlagen_rows: list[dict] | None = None,
                         grafik: dict | None = None,
-                        rules: dict | None = None) -> str | None:
+                        rules: dict | None = None,
+                        beilagen: dict | None = None) -> str | None:
     """Die Antwort so festhalten, wie der Server sie geliefert hat.
+
+    **Die ganze Antwort, nicht nur ihr Text** (Tim, 08.12.2026: „die ganze
+    Antwort sollte geteilt werden"): neben Beschlüssen, Debatten, Presse,
+    Anlagen, Grafik und Geschäftsordnung auch ``beilagen`` — Fragetyp,
+    Ausblick, Tagesordnung, Alter der Belege, Verlauf, Eckdaten und
+    Steckbriefe (``ANTWORT_BEILAGEN``) — und die übrigen Treffer
+    (``more_sources``). Die Lesehilfen der Tabellen rechnet das Lesen der
+    geteilten Antwort aus dem Text (``qa_share_lesen``).
 
     Geteilt wird ab 10/2026 nur noch diese Kopie (``qa_share_anlegen``). Bis
     dahin schickte der Client Antwort, Zitate und Parteipositionen selbst — und
@@ -6096,10 +6125,15 @@ def _antwort_festhalten(ratslotse: Store, user: dict, frage: str, answer_text: s
         return None
     try:
         nach_id = {c["id"]: c for c in candidates}
+        zitiert = set(cited)
         return ratslotse.qa_answer_record_save(
             int(user["id"]), frage.strip(), answer_text,
             [_share_quelle(nach_id[i]) for i in cited if i in nach_id][:40],
-            {"debates": _debatten_kompakt(debatten_rows or [])[:20],
+            {**{k: v for k, v in (beilagen or {}).items() if k in ANTWORT_BEILAGEN and v},
+             # Die übrigen Treffer — im Gespräch „N weitere" unter den zitierten.
+             "more_sources": [_share_quelle(c) for c in candidates
+                              if c["id"] not in zitiert][:30],
+             "debates": _debatten_kompakt(debatten_rows or [])[:20],
              "press_releases": _links_pruefen(_presse_kompakt(presse_rows or []))[:10],
              "attachments": _links_pruefen(_anlagen_kompakt(anlagen_rows or []))[:10],
              "chart": _grafik_pruefen(grafik),
@@ -6129,7 +6163,8 @@ def _turn_speichern(ratslotse: Store, user: dict, body: AskBody, q_suche: str,
                     zeitleiste: dict | None = None,
                     eckdaten: dict | None = None,
                     rules: dict | None = None,
-                    tabellen: list | None = None) -> int | None:
+                    tabellen: list | None = None,
+                    beilagen: dict | None = None) -> int | None:
     """„Meine Gespräche" (6a): Turn ins laufende Gespräch hängen (oder eines
     eröffnen) — nur mit ausdrücklicher Einwilligung, nie als Blocker.
 
@@ -6200,6 +6235,11 @@ def _turn_speichern(ratslotse: Store, user: dict, body: AskBody, q_suche: str,
              **({"rules_of_procedure": rules} if rules else {}),
              # Und die Lesehilfen der Tabellen (report_table.analyse_answer).
              **({"table_analysis": tabellen} if tabellen else {}),
+             # Und Fragetyp und Steckbriefe: Ohne sie öffnete ein Gespräch
+             # ohne den Fragetyp-Baustein und ohne „Worum es geht".
+             **({"qtype": beilagen["qtype"]} if beilagen and beilagen.get("qtype") else {}),
+             **({"steckbriefe": beilagen["steckbriefe"]}
+                if beilagen and beilagen.get("steckbriefe") else {}),
              # Und die Marke der Rückfrage: Ohne sie sähe der Turn beim
              # Wiederöffnen aus wie eine Antwort ohne Treffer.
              **({"unclear": True} if unclear else {})}, ensure_ascii=False)
@@ -7183,6 +7223,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # (qa.vorlagen_als_belege) — sonst stand „Laut Vorlage 26/0916“ ohne
             # Fußnote und ohne Link in der Antwort. Der Prompt-Block der Anlagen
             # bleibt bei den Anlagen; die Vorlagen stehen in ihrem eigenen Block.
+            # Der Hintergrund geht IMMER in die Antwort; als eigene Karte
+            # erscheint er nur, wenn die Antwort ihn nicht ohnehin wiederholt
+            # (Definitionsfragen, Tims Befund). `slug` nur als Schlüssel der
+            # Karte — ein Eintrag ohne eigenen slug (Katalogort) darf die
+            # Antwort nicht kosten, deshalb mit Rückfallwert.
+            steckbrief_karte = ([{"name": s["name"], "slug": s.get("slug") or s["name"],
+                                  "beschreibung": s["description"]} for s in steckbriefe]
+                                if qa.steckbrief_karte_zeigen(q_suche) else [])
             belege_anlagen = anlagen_rows + qa.vorlagen_als_belege(
                 direkte_ohne_beschluss, aktuelle_vorlagen,
                 start=max([int(a.get("nr") or 0) for a in anlagen_rows] + [len(anlagen_rows)]))
@@ -7210,17 +7258,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                         # oder eben nicht.
                         "geldquellen": geld.get("facets") or [],
                         "chart": grafik,
-                        # Der Hintergrund geht IMMER in die Antwort; als eigene
-                        # Karte erscheint er nur, wenn die Antwort ihn nicht
-                        # ohnehin wiederholt (Definitionsfragen, Tims Befund).
-                        # `slug` nur als Schlüssel der Karte — ein Eintrag
-                        # ohne eigenen slug (Katalogort) darf die Antwort
-                        # nicht kosten, deshalb mit Rückfallwert.
-                        "steckbriefe": [{"name": s["name"],
-                                         "slug": s.get("slug") or s["name"],
-                                         "beschreibung": s["description"]}
-                                        for s in steckbriefe]
-                        if qa.steckbrief_karte_zeigen(q_suche) else []})
+                        "steckbriefe": steckbrief_karte})
             yield _sse(trail.start("answer", "Antwort schreiben"))
             # Eine Haushaltsfrage ohne passenden Beschluss ist KEIN Leerlauf: Die
             # Geld-Bausteine tragen die Antwort („Was kostet eine Restmülltonne?“
@@ -7708,11 +7746,17 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # einmal hier gerechnet, Web und App zeichnen sie nur.
             tabellen_hilfen = (report_table.analyse_answer(answer_text)
                                if qa.hat_tabelle(answer_text) else None)
+            # Was unter der Antwort steht — Gespräch und geteilte Antwort
+            # halten dasselbe fest (ANTWORT_BEILAGEN).
+            beilagen = {"qtype": typ, "evidence_level": lage, "planning_procedures": planungen,
+                        "sessions": _sitzungen_kompakt(sitzungen or []),
+                        "records_state": stand_zitiert, "timeline": zeitleiste_daten,
+                        "key_facts": eckdaten, "steckbriefe": steckbrief_karte}
             answer_id = _antwort_festhalten(ratslotse, user, body.question, answer_text,
                                             candidates, cited, presse_rows=presse_rows,
                                             debatten_rows=debatten_rows,
                                             anlagen_rows=belege_anlagen, grafik=grafik,
-                                            rules=rules_card)
+                                            rules=rules_card, beilagen=beilagen)
             conversation_id = _turn_speichern(ratslotse, user, body, q_suche, answer_text,
                                            candidates, cited,
                                            answer_id=answer_id,
@@ -7726,7 +7770,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                            zeitleiste=zeitleiste_daten,
                                            eckdaten=eckdaten,
                                            rules=rules_card,
-                                           tabellen=tabellen_hilfen)
+                                           tabellen=tabellen_hilfen,
+                                           beilagen=beilagen)
             if not qa.antwort_belegt(
                     answer_text, cited, geld=geld,
                     weitere=bool(rules_sel or sitzungen or election_block
