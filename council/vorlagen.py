@@ -214,6 +214,15 @@ def _build_anlage_rows(anlagen: list[dict], skip_document_ids: frozenset = froze
     return rows
 
 
+#: So lange darf eine Vorlagenseite (``vo0050``) brauchen. Die übrigen Seiten
+#: kommen mit den 20 s aus ``ris.get``; eine Vorlage mit vielen Anlagen nicht:
+#: Jahres- und Leistungsberichte der Fachdienste (2007–2017, rund 300 KB HTML)
+#: brauchten am 08.12.2026 gemessen 24–28 s. Mit 20 s scheiterten zehn davon
+#: jeden Tag — je Seite drei Abrufe (``ris.get`` wiederholt zweimal), in zwei
+#: Schritten von ``check_protocols``: rund 60 vergebliche schwere Abrufe am Tag.
+VORLAGE_TIMEOUT = 60
+
+
 def fetch_vorlage(kvonr: int) -> dict | None:
     """Full ingestion for one Vorlage: metadata from vo0050, text from the main
     PDF, plus the Anlagen rows (motions with text, the rest link-only) under
@@ -223,7 +232,7 @@ def fetch_vorlage(kvonr: int) -> dict | None:
     layer — scanned) or ``no_pdf`` (no public document). ``None`` for an invalid
     kvonr. Network errors on the MAIN document propagate — the caller decides
     between retry and mark-failed."""
-    r = ris.get(_session, "vo0050", __kvonr=kvonr)
+    r = ris.get(_session, "vo0050", timeout=VORLAGE_TIMEOUT, __kvonr=kvonr)
     meta = parse_vorlage_page(r.text)
     if meta is None:
         return None
@@ -243,7 +252,7 @@ def fetch_anlagen(kvonr: int, skip_document_ids: frozenset = frozenset()) -> lis
     the daily re-scan of recent sessions — Änderungsanträge often appear on the
     page days after the Vorlage itself). Does NOT touch the main Vorlage PDF.
     ``None`` for an invalid kvonr; network errors on the page propagate."""
-    r = ris.get(_session, "vo0050", __kvonr=kvonr)
+    r = ris.get(_session, "vo0050", timeout=VORLAGE_TIMEOUT, __kvonr=kvonr)
     meta = parse_vorlage_page(r.text)
     if meta is None:
         return None
