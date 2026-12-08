@@ -10456,6 +10456,11 @@ export interface components {
                  */
                 surface: "lotti" | "page";
             } | null;
+            /**
+             * Tables
+             * @default false
+             */
+            tables: boolean;
         };
         /**
          * AskTurn
@@ -28292,7 +28297,7 @@ export interface operations {
              *     - `replace` — ersetzt den bisher gesendeten Text vollständig
              *     - `suggestions` — Anschlussfragen (`questions`)
              *     - `abbruch` — die Antwort wurde abgebrochen
-             *     - `done` — Schluss-Ereignis mit `cited`, `timings` und `conversation_id`
+             *     - `done` — Schluss-Ereignis mit `cited`, `timings`, `conversation_id` und `table_analysis` (je Markdown-Tabelle der Antwort ihre Lesehilfen, `council/report_table.py`)
              *     - `error` — die Frage ist fehlgeschlagen (`message`)
              *
              *     Ein Verbindungsabriss ist folgenlos: Der Client kann die Frage neu stellen.
@@ -35954,4 +35959,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 6a0423890fa08ddfe51b875c45abcb4fe928f30fbb834b3a1a3dcf0f281c7f7f
+// vertrag-sha256: da7f2286dfecda448aede45bc380ab58509b07dc42527531b5ff6f8b02888d33

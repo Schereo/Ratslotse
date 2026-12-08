@@ -211,6 +211,8 @@ type Turn = {
   suchweg?: SuchwegEintrag[];
   /** Die Eckdaten dazu: Abstimmung, Betrag, Stand, nächster Termin. */
   key_facts?: KeyFacts | null;
+  /** Je Tabelle der Antwort ihre Lesehilfen (report_table.analyse_answer). */
+  table_analysis?: unknown[] | null;
   /** Ein langer Vorgang — die Gründliche Recherche anbieten (Backend entscheidet). */
   research_offer?: ResearchOfferData | null;
   /** Die Paragrafen der Geschäftsordnung, aus denen eine Verfahrensfrage
@@ -888,6 +890,9 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
                         ...(msg.key_facts !== undefined
                           ? { key_facts: (msg.key_facts as KeyFacts | null) ?? null }
                           : {}),
+                        ...(Array.isArray(msg.table_analysis)
+                          ? { table_analysis: msg.table_analysis as unknown[] }
+                          : {}),
                         ...(msg.research_offer !== undefined
                           ? { research_offer: (msg.research_offer as ResearchOfferData | null) ?? null }
                           : {}),
@@ -1512,7 +1517,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
         documents_read?: number; period?: string; premium_model?: boolean;
         bausteine?: BerichtBaustein[] | null;
         chart?: QaGrafik | null; timeline?: AkteZeitleisteDaten | null;
-        key_facts?: KeyFacts | null;
+        key_facts?: KeyFacts | null; table_analysis?: unknown[] | null;
         rules_of_procedure?: RulesOfProcedureCard | null } | null };
       setTurns((g.turns as DbTurn[]).map((t) => ({
         key: naechsterKey(),
@@ -1526,6 +1531,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
         chart: t.sources?.chart ?? null,
         timeline: t.sources?.timeline ?? null,
         key_facts: t.sources?.key_facts ?? null,
+        table_analysis: t.sources?.table_analysis ?? null,
         rules_of_procedure: t.sources?.rules_of_procedure ?? null,
         records_state: t.sources?.records_state ?? null,
         cited: t.sources?.cited ?? [],
@@ -2508,7 +2514,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
               anlBuchstaben={anlBuchstaben}
               onAnlage={(nr) => jumpZuAnlage(turnIdx, nr, istLetzter)}
               ankerPrefix={turn.research ? `qa-section-${turnIdx}` : undefined}
-              berichtKoepfe={turn.research} />
+              berichtKoepfe={turn.research} tabellenHilfen={turn.table_analysis} />
             {((loading && step === "answer") || deepLaeuft) && <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-primary align-text-bottom" />}
           </div>
           )}

@@ -30,8 +30,9 @@ import {
   CITE_EXACT_RE, CITE_SOURCE, citationIds, datenEindeutschen, fmtDatumKurz,
 } from "@/lib/qa-belege";
 import { markiereBegriffe } from "@/components/glossary-text";
+import { Marke, RICHTUNG, TabellenLegende } from "@/components/tabellen-lesehilfen";
 import { istTabellenZeile, leseTabelle } from "@/lib/antwort-tabelle";
-import { zahlenSpalten } from "@/lib/bausteine";
+import { tabellenAuswertung, zahlenSpalten } from "@/lib/bausteine";
 import {
   hasNameSignal, namensWoerterDavor, parteiAusListenpunkt, parteienPassen, parteiKuerzel, perPartei, personBadgeLabel, perVollname,
 } from "@/lib/person-badge";
@@ -460,7 +461,7 @@ export type ParteiMeinung = {
  * Seite gibt es kein Peek — dort verlinkt `quelleHref` auf die Quellenliste.
  */
 export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
-  anlBuchstaben, onAnlage, anlageHref, ankerPrefix, berichtKoepfe, personen }: {
+  anlBuchstaben, onAnlage, anlageHref, ankerPrefix, berichtKoepfe, personen, tabellenHilfen }: {
   text: string; idToNum: Map<number, number>;
   onJump?: (id: number) => void;
   quelleHref?: (nummer: number) => string;
@@ -475,6 +476,9 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
   /** Personen-Lexikon für Zugehörigkeits-Badges hinter Namen (Tims Wunsch
    *  12.08.) — ohne Angabe lädt die Komponente es selbst (Modul-Cache). */
   personen?: PersonEintrag[];
+  /** Je Markdown-Tabelle ihre Lesehilfen vom Server, in Lesereihenfolge
+   *  (`table_analysis`, council/report_table.analyse_answer). */
+  tabellenHilfen?: unknown[] | null;
 }) {
   const lexikon = usePersonenLexikon();
   const personenEff = personen ?? lexikon;
@@ -580,6 +584,9 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
   // Laufender Kopf-Index über ALLE Blöcke — muss mit berichtAbschnitte()
   // deckungsgleich zählen, sonst springen die Chips daneben.
   let kopfIndex = -1;
+  // Laufender Tabellen-Index: die i-te Tabelle bekommt die i-ten Lesehilfen —
+  // der Server schneidet die Tabellen genauso (report_table.markdown_tables).
+  let tabellenIndex = -1;
   const inline = (chunk: string, keyBase: string) => {
     const parts = chunk.split(BELEG_SPLIT_RE);
     return parts.map((part, i) => {
@@ -687,6 +694,7 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
                 </span>
               ) : g.art === "tabelle" ? (
                 <AntwortTabelleBlock key={gi} zeilen={g.zeilen}
+                  hilfen={tabellenHilfen?.[++tabellenIndex]}
                   zelle={(t, k) => inline(t, `${bi}-${gi}-${k}`)} />
               ) : g.art === "liste" ? (
                 <ul key={gi} className="my-1.5 space-y-1 pl-1">
@@ -719,42 +727,78 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
  * den Antwort-Renderer: Belegchips, Fettdruck, Personen und Fachwörter wie im
  * Fließtext. Zahlenspalten rechtsbündig, die erste Spalte benennt die Zeile.
  * Breiter als die Spalte? Dann scrollt die Tabelle, nicht die Seite.
+ *
+ * Mit den Lesehilfen des Servers (`hilfen`, report_table.analyse_answer):
+ * ist die erste Spalte Zeit, steht zwischen zwei Zeilen ein Streifen mit
+ * Abstand und Veränderung; kleinster und größter Wert je Spalte sind
+ * markiert. Während die Antwort noch schreibt, gibt es sie nicht — die
+ * Zeilenzahl passt dann nicht, und die Tabelle steht ohne.
  */
-function AntwortTabelleBlock({ zeilen, zelle }: {
+function AntwortTabelleBlock({ zeilen, zelle, hilfen }: {
   zeilen: string[];
   zelle: (text: string, key: string) => React.ReactNode;
+  hilfen?: unknown;
 }) {
   const t = leseTabelle(zeilen);
   if (!t) return null;
   const ohneBelege = (w: string) => w.replace(new RegExp(String.raw`\s*(${CITE_SOURCE}|${ANL_SOURCE})`, "g"), "").trim();
   const rechts = zahlenSpalten(t.kopf.length, t.zeilen.map((r) => r.map(ohneBelege)))
     .map((r, j) => r && j > 0);
+  const a = hilfen ? tabellenAuswertung({ auswertung: hilfen }, t.zeilen.length, t.kopf.length) : null;
   return (
-    // So breit wie ihr Inhalt (mindestens 22 rem), nicht wie die Spalte: Zwei
-    // Spalten über 1000 px ließen ein Loch zwischen Jahr und Wert. Auf dem
-    // Telefon volle Breite.
-    <span className="my-2.5 block max-w-full overflow-x-auto whitespace-normal rounded-xl border border-border/70 bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:w-fit sm:min-w-[22rem]">
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr className="bg-muted/40">{t.kopf.map((k, j) => (
-            <th key={j} scope="col" className={cn("border-b border-border px-2 py-2 font-mono text-[10px] font-semibold uppercase text-muted-foreground sm:px-3 sm:text-[11px] sm:tracking-wider",
-              rechts[j] ? "text-right" : "text-left")}>{zelle(k, `k${j}`)}</th>
-          ))}</tr>
-        </thead>
-        <tbody>
-          {t.zeilen.map((r, i) => (
-            <tr key={i} className="border-b border-border/60 transition-colors duration-tipp last:border-0 hover:bg-muted/40">
-              {r.map((w, j) => (
-                <td key={j} className={cn("px-2 py-2 align-top text-foreground sm:px-3",
-                  j === 0 && "font-semibold",
-                  rechts[j] && "whitespace-nowrap text-right tabular-nums")}>
-                  {zelle(w, `${i}-${j}`)}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    // So breit wie ihr Inhalt, nicht wie die Spalte: Zwei Spalten über
+    // 1000 px ließen ein Loch zwischen Jahr und Wert. Auf dem Telefon volle
+    // Breite.
+    <span className="my-3 block max-w-full whitespace-normal sm:w-fit">
+      <span className="block overflow-x-auto rounded-xl border border-border/70 bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:min-w-[24rem]">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr className="bg-muted/40">{t.kopf.map((k, j) => (
+              <th key={j} scope="col" className={cn("border-b border-border px-2 py-2 font-mono text-[10px] font-semibold uppercase text-muted-foreground sm:px-4 sm:py-2.5 sm:text-[11px] sm:tracking-wider",
+                rechts[j] ? "text-right" : "text-left")}>{zelle(k, `k${j}`)}</th>
+            ))}</tr>
+          </thead>
+          <tbody>
+            {t.zeilen.map((r, i) => {
+              const zwischen = Boolean(a && (a.abstand[i] || a.spalten.some((s) => s?.delta[i])));
+              return (
+                <Fragment key={i}>
+                  {zwischen && a && (
+                    // Zwischen zwei Zeilen: der Abstand in der Zeit und die Veränderung jedes Werts.
+                    <tr className="border-y border-border/50 bg-muted/40 font-mono text-[11px]">
+                      {t.kopf.map((_, j) => {
+                        const delta = a.spalten[j]?.delta[i];
+                        return (
+                          <td key={j} className={cn("whitespace-nowrap px-2 py-[3px] tabular-nums sm:px-4", rechts[j] && "text-right",
+                            j === 0 ? "text-muted-foreground" : delta ? RICHTUNG[delta.richtung] : "")}>
+                            {j === 0 ? a.abstand[i] : delta?.text}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  )}
+                  <tr className={cn("transition-colors duration-tipp hover:bg-muted/40",
+                    !a?.zwischen && "border-b border-border/60 last:border-0")}>
+                    {r.map((w, j) => {
+                      const marke = a?.spalten[j]?.max.has(i) ? "max" : a?.spalten[j]?.min.has(i) ? "min" : null;
+                      return (
+                        <td key={j} className={cn("px-2 py-2 align-top text-foreground sm:px-4 sm:py-2.5",
+                          j === 0 && "font-semibold",
+                          rechts[j] && "whitespace-nowrap text-right tabular-nums")}>
+                          {marke ? <Marke art={marke}>{zelle(w, `${i}-${j}`)}</Marke> : zelle(w, `${i}-${j}`)}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </span>
+      {/* w-0 + min-w-full: Die Legende bricht in der Breite der Tabelle um,
+          statt sie mit ihrer langen Zeile über die ganze Spalte zu ziehen. */}
+      {a && <TabellenLegende a={a} className="mt-2 sm:w-0 sm:min-w-full" />}
     </span>
   );
 }

@@ -474,14 +474,15 @@ FEATURES: dict[str, Feature] = {
     ),
     "antwort-tabellen": Feature(
         key="antwort-tabellen",
-        description="„Frag den Rat“ darf im Web eine Tabelle schreiben, wenn es mindestens "
+        description="„Frag den Rat“ darf eine Tabelle schreiben, wenn es mindestens "
                     "drei gleichartige Einträge mit je zwei Angaben nebeneinanderstellt "
-                    "(Termine, Beträge nach Jahren); die Antwort zeigt sie als Tabelle "
-                    "(qa.TABELLEN_REGEL, lib/antwort-tabelle.ts). Die iOS-App bekommt weiter "
-                    "keine — sie zeichnet noch keine.",
-        fertig_wenn="Tim hat auf dev Antworten mit Tabelle gesehen und entschieden; die "
-                    "iOS-App zeichnet Tabellen, oder der Server schreibt sie für die App weiter "
-                    "nicht. Dann ist die Regel der Normalweg.",
+                    "(Termine, Beträge nach Jahren); Web und App zeichnen sie wie die Tabelle "
+                    "der Recherche, mit Abstand, Veränderung, kleinstem und größtem Wert "
+                    "(qa.TABELLEN_REGEL, report_table.analyse_answer). Die App bekommt sie "
+                    "erst ab dem Stand, der `tables` mitschickt.",
+        fertig_wenn="Tim hat auf dev Antworten mit Tabelle in Web und App gesehen und "
+                    "entschieden, und der App-Stand, der `tables` schickt, ist ausgeliefert. "
+                    "Dann ist die Regel der Normalweg.",
         docs="frag-den-rat#tabellen-in-der-antwort",
     ),
 }

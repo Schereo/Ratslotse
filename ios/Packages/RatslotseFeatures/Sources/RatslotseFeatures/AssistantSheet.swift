@@ -648,6 +648,15 @@ struct LottiAnswerText: View {
                     absatz(s)
                 case .paragraph(let s):
                     absatz(s)
+                case .table(let zeilen):
+                    // Lotti schreibt keine Tabellen (nur „Frag den Rat“ mit
+                    // `tables`); käme doch eine, steht jede Zeile als Satz da
+                    // („Jahr: 2025, Wert: 539 %“) statt roher Striche.
+                    if let tabelle = questionAnswerTable(zeilen) {
+                        ForEach(Array(tabelle.rows.enumerated()), id: \.offset) { _, zeile in
+                            absatz(zip(tabelle.head, zeile).map { "\($0): \($1)" }.joined(separator: ", "))
+                        }
+                    }
                 case .list(let zeilen):
                     VStack(alignment: .leading, spacing: RatsSpacing.xs) {
                         ForEach(Array(zeilen.enumerated()), id: \.offset) { _, zeile in

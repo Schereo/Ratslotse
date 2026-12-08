@@ -567,7 +567,10 @@ iOS-Schrift.
     nach unten, bei Gleichstand alle. Nicht die größte Veränderung — mit
     fehlenden Jahren ließe sie sich nicht ehrlich je Jahr angeben. Gerechnet
     wird im Backend (`council/report_table.py`), unter der Tabelle steht in
-    einer Zeile, was die Zeichen bedeuten.
+    einer Zeile, was die Zeichen bedeuten. **Dieselbe Tabelle steht in der
+    schnellen Antwort** (Schalter `antwort-tabellen`), dort so breit wie ihr
+    Inhalt — die Legende bricht in der Breite der Tabelle um, statt sie über
+    die Spalte zu ziehen; auf dem iPad höchstens 170 pt je Spalte.
   - **Keine Grafik ohne ihre Beschriftung.** Jedes Band, jede Markierung
     nennt, was sie zeigt und was an ihren Enden steht — an der Grafik selbst,
     nicht nur im Satz daneben.

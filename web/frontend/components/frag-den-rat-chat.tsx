@@ -37,6 +37,8 @@ type Runde = {
   answer: string;
   sources: QaSource[];
   followups: string[];
+  /** Je Tabelle der Antwort ihre Lesehilfen (report_table.analyse_answer). */
+  tabellenHilfen?: unknown[] | null;
   schritt: AskSchritt | null;
   fehler?: "netz" | "server" | "limit" | "tag";
   fehlerText?: string;
@@ -160,7 +162,8 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter }
         else if (msg.type === "suggestions") patchLetzte(() => ({ followups: ((msg.questions as string[]) ?? []).slice(0, 3) }));
         else if (msg.type === "done") {
           fertig = true;
-          patchLetzte(() => ({ schritt: null }));
+          patchLetzte(() => ({ schritt: null,
+            ...(Array.isArray(msg.table_analysis) ? { tabellenHilfen: msg.table_analysis as unknown[] } : {}) }));
           if (msg.conversation_id != null) setGespraechId(msg.conversation_id as number);
           else if ("conversation_id" in msg) setGespraechId(null);
         } else if (msg.type === "error") {
@@ -289,7 +292,7 @@ function RundeAnsicht({ r, nochmal }: { r: Runde; nochmal: () => void }) {
       </p>
       <div className="mt-2 text-[14.5px] leading-relaxed text-foreground">
         {r.answer ? (
-          <AntwortText text={r.answer} idToNum={idToNum} quelleHref={(n) => {
+          <AntwortText text={r.answer} idToNum={idToNum} tabellenHilfen={r.tabellenHilfen} quelleHref={(n) => {
             const id = [...idToNum.entries()].find(([, nr]) => nr === n)?.[0];
             return id != null ? decisionHref(id) : "#";
           }} />
