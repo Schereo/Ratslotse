@@ -6926,10 +6926,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # kein Vorgang, und die Akte baute sich aus den Treffern davor —
             # bei „Wie lange darf man reden?" aus irgendeinem
             # „Geschäftsordnungsantrag auf Vertagung".
-            # Und nicht beim Ortsüberblick: Die Akte vertieft EINEN Vorgang, der
-            # Überblick braucht die Breite über viele.
+            # Und nicht beim Ortsüberblick oder einer breiten Plural-/Übersichtsfrage
+            # („Welche Bauprojekte sind demnächst geplant?"): Die Akte vertieft
+            # EINEN Vorgang, der Überblick braucht die Breite über viele. Mit
+            # expliziter Vorlagennummer (`direkte`) bleibt die Akte an; geprüft
+            # an `q_suche`, damit aufgelöste Anschlussfragen ihren Anker behalten.
+            sammlung = not direkte and akte_suche.sammlungsfrage(q_suche)
             if (features.an("akten-suche") and not einfach and typ != "session" and not person
-                    and not rules_sel and not overview and candidates):
+                    and not rules_sel and not overview and not sammlung and candidates):
                 yield _sse(trail.start("search", "Den Vorgang zusammenstellen"))
                 try:
                     akte = akte_suche.material(store, q_suche, candidates)
@@ -7160,7 +7164,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Die Grafik entsteht erst NACH der Antwort, aus den zitierten
             # Beschlüssen (s. unten bei „Zuletzt“).
             zeitleiste_an = bool(akte and features.an("akten-zeitleiste") and not einfach
-                                 and not latest_place and not vorher_ids)
+                                 and not latest_place and not vorher_ids and not sammlung)
             zeitleiste_daten: dict | None = None
             eckdaten: dict | None = None
             recherche_angebot: dict | None = None
