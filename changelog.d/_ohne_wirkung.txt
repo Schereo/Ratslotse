@@ -86,8 +86,3 @@ unterlagen-inhaltssaetze.md
 vorschlagsfragen.md
 wahlprogramm-am-punkt.md
 zahl-der-woche-haushaltsentwurf.md
-zwischenzone-vorlagen-lookup.md
-mcp-whats-new-qa-guards.md
-wartungsseite.md
-suche-fts-frage-handoff.md
-admin-freischaltungsstand-metriken.md

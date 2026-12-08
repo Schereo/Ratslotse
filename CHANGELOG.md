@@ -7,6 +7,88 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.6.0] – 2026-12-08
+
+### Hinzugefügt
+- **Vorläufige Ergebnisse für protokolllose Ratssitzungen und präzisere „Frag
+  den Rat“-Antworten.** „Frag den Rat“ nutzt vorläufige
+  Übertragungs-Ergebnisse der jüngsten Ratssitzung, findet seltene Eigennamen
+  wie Gutachterbüros in Vorlagen-Volltexten, schützt „zuletzt“-Fragen vor
+  themenfremden neueren Beschlüssen und ordnet Bürgerservice- sowie Meta-Fragen
+  ehrlich ein. (#2123)
+- **Während eines Updates zeigt Ratslotse eine Wartungsseite.** Statt leerer
+  Seiten und Fehlermeldungen steht dann „Ratslotse wird gerade gewartet“, und
+  die Seite lädt sich von selbst neu, sobald alles wieder läuft. Wer gerade
+  schreibt, behält seinen Text. (#2120)
+
+### Geändert
+- **Freischaltungsstand unveröffentlichter Funktionen in Admin-Statistik und
+  Logs sichtbar, sauberere Such- und Quellen-Metriken.** Das Admin-Panel
+  (*Nutzung → Aktivität*), der Server-Startlog und der tägliche Herzschlag
+  weisen nun klar aus, welche Bereiche nur auf Dev oder noch intern laufen
+  (Notizen, Passkeys, iOS-App, Mitschrieb, abgeschaltete Feature-Schalter).
+  Zudem zählt die Such-Statistik keine ⌘K-Vorschauen, Blätter-Klicks oder
+  Tipp-Präfixe doppelt, und belegte Haushalts-Überblicksantworten mit konkreten
+  Euro-Zahlen gelten nicht mehr fälschlich als „Antwort ohne Quelle“. (#2125)
+- **Die Frage nach E-Mail-Benachrichtigungen ist klarer.** Der letzte Schritt
+  der Einrichtung zeigt jetzt die Themen und Ausschüsse, die du gerade gewählt
+  hast, und der Knopf, der weiterführt, schaltet die Meldungen ein. Wer Themen
+  oder Abos hat, aber keine Benachrichtigungen bekommt, wird auf „Heute“, bei
+  den Themen und bei den Abos einmal gefragt, ob Lotti per E-Mail Bescheid sagen
+  soll. Ein Nein gilt, danach fragt niemand mehr. (#2118)
+- **„Frag den Rat“ sagt, wer hinter Ratslotse steht.** Wer nach Ratslotse selbst
+  fragt („Wer steckt hinter Ratslotse?“, „Was hat deine Entstehung gekostet?“),
+  bekommt eine kurze Antwort mit Betreiber, Kontaktadresse und Impressum statt
+  einer Antwort aus den Ratsunterlagen. Bei Fragen zum Rat bleibt alles wie
+  bisher. (#2130)
+- **Die Suche zeigt ab sofort standardmäßig Beschlüsse und Berichte.** Bisher
+  waren Mitteilungen und Sachstandsberichte in der Voreinstellung ausgeblendet
+  und erst nach einem Filterwechsel sichtbar. Über den Filter „Art“ lässt sich
+  die Liste weiterhin auf nur Beschlüsse oder nur Berichte eingrenzen — jetzt
+  auch mobil im Filtermenü. (#2127)
+- **Die Beschluss-Suche und die Befehlspalette (`⌘K`) finden jetzt deutlich mehr
+  Treffer — auch bei Alltagssprache, Fragen und kleinen Tippfehlern.**
+  Umgangsformen wie *Kita gebühren*, *Bplan*, *Deutsch als Zweitsprache*,
+  *Beerdigung*, *Ehnernviertel* oder *Nachtbürgermeister* werden automatisch auf
+  die amtlichen Begriffe abgebildet; bei Null-Treffern durchsucht der Rückfall
+  zusätzlich den Vorlagen-Volltext und fängt einzelne Tippfehler ab. Ganze
+  Fragen in der Suchleiste oder in `⌘K` bieten direkt den 1-Klick-Übergang zu
+  „Frag den Rat“, und wenn Berichte hinter dem Filter „Beschlüsse“ liegen,
+  lassen sie sich direkt daneben einblenden. Auch die Volltextsuche (inkl. MCP)
+  trifft jetzt deutsche Wortbeugungen wie *Gutscheinsystem* →
+  *Gutscheinsystems*. (#2119)
+- **Sitzungen und Beschlüsse sind in Suchmaschinen leichter zu erkennen.** Der
+  Suchtreffer einer Sitzung nennt jetzt ihre wichtigsten Themen statt eines
+  immer gleichen Satzes, und das Datum steht ausgeschrieben („Rat am 17. Juni
+  2024“). Auf der Beschlussseite führt jede andere Beratung derselben Vorlage
+  per Link zu ihrem Beschluss. Auch ein Antrag ohne Vorlage zeigt jetzt seinen
+  Weg durch Ausschüsse und Rat, etwa der zur Bezahlkarte: zweimal vertagt im
+  Ausschuss, einmal im Rat abgesetzt. (#2131)
+- **„Frag den Rat“ und die Gründliche Recherche finden jetzt auch aktuelle
+  Vorlagen, noch bevor das Protokoll erscheint.** Sitzungstermine fürs nächste
+  Jahr, Wirtschaftspläne, Haushaltsentwürfe und frische Ausschuss-Berichte
+  fließen direkt aus den Tagesordnungen und Vorlagen in die Antwort ein; neu
+  geladene Vorlagen werden zudem am selben Tag eingebettet. Wer eine
+  Vorlagennummer wie `22/0730/1` oder `22/0257` nennt, landet ohne Umweg bei
+  genau dieser Vorlage, und gängige Ausschuss-Kürzel wie AFB, EGH, AFWI, ASB
+  oder AWB werden jetzt zuverlässig erkannt. (#2116)
+
+### Behoben
+- **Zuverlässigere Parteien-Positionen, sauberes Ende bei abgelaufener Sitzung
+  und repariertes Nachladen der Punkt-Anlagen.** Der Baustein „Das sagen die
+  Parteien“ läuft nun über eine eigene Next.js-Route ohne
+  30-Sekunden-Proxy-Abbruch, der Besuchs-Ping stoppt bei abgelaufener Sitzung
+  (`401`) statt weiterzulaufen, der Gremien-Cron lässt die Datenbank beim
+  Nachladen von Punkt-Anlagen und Anträgen offen, und der
+  Haushaltsvollzug-Ingest fängt abgebrochene HTTP-Downloads ab. (#2124)
+- **„Frag den Rat“ zieht aktuelle Vorlagen nur noch heran, wenn sie zur Frage
+  passen.** Seit dem Ausbau um Vorlagen laufender Sitzungen kamen sie bei fast
+  jeder zweiten Frage in die Antwort, auch wenn sie nur ein Wort mit der Frage
+  teilten (etwa „Neubau“ bei einer Frage zur Cäcilienbrücke), und die Antwort
+  galt dann als gut belegt. Jetzt kommen sie bei Fragen nach Aktuellem und bei
+  genannter Sitzung oder genanntem Gremium dazu, und nur dann zählen sie als
+  Beleg. (#2128)
+
 ## [3.5.0] – 2026-12-07
 
 ### Hinzugefügt
@@ -10984,7 +11066,8 @@ Open-Source-Go-Live von Ratslotse.
 *Dieser Changelog beginnt mit dem Open-Source-Release von Ratslotse. Die
 Entwicklungshistorie davor ist nicht Teil dieses Repositories.*
 
-[Unreleased]: https://github.com/Schereo/Ratslotse/compare/v3.5.0...main
+[Unreleased]: https://github.com/Schereo/Ratslotse/compare/v3.6.0...main
+[3.6.0]: https://github.com/Schereo/Ratslotse/compare/v3.5.0...v3.6.0
 [3.5.0]: https://github.com/Schereo/Ratslotse/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/Schereo/Ratslotse/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/Schereo/Ratslotse/compare/v3.2.0...v3.3.0
