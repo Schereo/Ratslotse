@@ -43,13 +43,33 @@ deswegen still stehen bleibt.
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 
-#: Die beiden Units, ohne die ratslotse.de nicht antwortet.
+#: Die beiden Units, ohne die ratslotse.de nicht antwortet (ohne Blau/Grün).
 DIENSTE = ("nwz-web-api", "nwz-web-frontend")
+#: Die Weiche von Blau/Grün (deploy/blaugruen/README.md). Zeigt sie auf eine
+#: Farbe, antwortet die Seite über nginx und die Units DIESER Farbe. Die
+#: alten Units sind dann maskiert und hießen immer „inactive“.
+WEICHE = Path("/etc/nginx/ratslotse/aktiv.conf")
+
+
+def dienste(weiche: Path | None = None) -> tuple[str, ...]:
+    """Die Units, die gerade ausliefern müssen. Das Skript kommt über stdin,
+    es kann scripts/blaugruen.py also nicht importieren und liest die Weiche
+    selbst."""
+    weiche = weiche or WEICHE
+    if not weiche.is_symlink():
+        return DIENSTE
+    ziel = os.readlink(weiche)
+    farbe = ziel.removeprefix("upstream-").removesuffix(".conf")
+    if farbe not in ("blau", "gruen"):
+        # Eine Weiche, die auf nichts Bekanntes zeigt, ist selbst der Befund.
+        return ("nginx", f"Weiche zeigt auf {ziel!r}")
+    return ("nginx", f"nwz-web-api@{farbe}", f"nwz-web-frontend@{farbe}")
 
 
 def _dienst(name: str) -> str:
@@ -81,7 +101,7 @@ def zustand(root: Path) -> str:
                       "Solange sie liegt, ist die Seite für Angemeldete unten.")
     else:
         zeilen.append("Die Wartungsbarriere liegt nicht — der Datenzugriff ist frei.")
-    for unit in DIENSTE:
+    for unit in dienste():
         zeilen.append(f"{unit}: <code>{_dienst(unit)}</code>")
     log = root / "data" / "vorprobe.log"
     if log.exists():
@@ -119,7 +139,7 @@ def betroffen(root: Path, cutover_begonnen: bool = False) -> tuple[bool, str]:
     if barriere.exists():
         return True, ("Die Wartungsbarriere liegt — die Seite ist für Angemeldete "
                       "unten.")
-    tot = [unit for unit in DIENSTE if _dienst(unit) != "active"]
+    tot = [unit for unit in dienste() if _dienst(unit) != "active"]
     if tot:
         return True, "Nicht aktiv: " + ", ".join(tot)
     if cutover_begonnen:

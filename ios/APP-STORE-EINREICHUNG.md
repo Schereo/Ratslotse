@@ -290,7 +290,8 @@ in App Store Connect steht er unter TestFlight auf „Bereit zum Testen".
 1. Status „Zur Verkaufsfreigabe bereit" → **Diese Version freigeben**.
    Die App ist danach innerhalb weniger Stunden im Store.
 2. Auf dem Server `APP_MIN_BUILD` in der `.env` auf die eingereichte
-   Build-Nummer setzen und `nwz-web-api` neu starten. Ältere
+   Build-Nummer setzen und die API neu starten (`python3
+   scripts/blaugruen.py neustart` in `~/app`). Ältere
    TestFlight-Builds zeigen dann den Aktualisierungs-Schirm.
 3. In App Store Connect → Ratslotse → **App-Store-Version** die Option
    „Automatische Updates" prüfen; App-Store-Kund*innen bekommen Updates

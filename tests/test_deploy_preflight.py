@@ -321,6 +321,30 @@ def test_runtime_preflight_rejects_allowed_but_passworded_systemd_rule(monkeypat
         verify_systemd_permissions()
 
 
+def test_runtime_preflight_prueft_mit_weiche_die_farben(tmp_path, monkeypatch):
+    """Blau/Grün (deploy/blaugruen/README.md): Die alten Units sind maskiert,
+    gebraucht werden die Freigaben der Farben und das Umschalten."""
+    weiche = tmp_path / "aktiv.conf"
+    weiche.symlink_to("upstream-blau.conf")
+    befehle = verify_release_runtime.sudo_commands(weiche)
+    assert ("/bin/systemctl", "stop", "nwz-web-api@blau") in befehle
+    assert ("/bin/systemctl", "restart", "nwz-web-frontend@gruen") in befehle
+    assert ("/usr/local/sbin/ratslotse-umschalten", "gruen") in befehle
+    assert not [b for b in befehle if b[-1] in ("nwz-web-api", "nwz-web-frontend")]
+
+    gefragt = []
+
+    def run(args, **kwargs):
+        gefragt.append(args)
+        ok = args[-1] != "nwz-web-api@gruen"
+        return subprocess.CompletedProcess(args, 0 if ok else 1, "    Options: !authenticate\n", "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(RuntimePreflightError, match="sudo fehlt: /bin/systemctl start nwz-web-api@gruen"):
+        verify_systemd_permissions(weiche)
+    assert gefragt[0] == ["sudo", "-n", "-ll", "/bin/systemctl", "start", "nwz-web-api@blau"]
+
+
 def test_process_scan_finds_old_repo_python_process(tmp_path):
     root = tmp_path / "app"
     root.mkdir()
@@ -374,7 +398,7 @@ def test_workflow_checks_for_running_crons_before_the_barrier():
     workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/deploy.yml").read_text()
     pruefung = workflow.index("--require-no-cron")
     assert pruefung < workflow.index("name: Enter release maintenance barrier")
-    assert pruefung < workflow.index("systemctl stop nwz-web-api")
+    assert pruefung < workflow.index('systemctl stop "$api_unit"')
 
 
 def test_cron_guard_wartet_kurz_bevor_er_abbricht(tmp_path, monkeypatch):
@@ -622,12 +646,12 @@ def test_workflow_guards_final_backup_and_migrations_at_cutover():
     )
     assert workflow.index("set -o noclobber") < workflow.index(
         "Deploy via rsync"
-    ) < workflow.index("sudo /bin/systemctl stop nwz-web-api") < workflow.index(
+    ) < workflow.index('sudo /bin/systemctl stop "$api_unit"') < workflow.index(
         "--require-quiescent"
     )
     assert workflow.index('snapshot_label="deploy_') < workflow.index(
         "scripts/prepare_release_databases.py"
     ) < workflow.index("--snapshot-label") < workflow.index('rm -f "$wartung"')
     assert workflow.index('rm -f "$wartung"') < workflow.index(
-        "sudo /bin/systemctl start nwz-web-api"
-    ) < workflow.index("sudo /bin/systemctl restart nwz-web-frontend")
+        'sudo /bin/systemctl start "$api_unit"'
+    ) < workflow.index('sudo /bin/systemctl restart "$web_unit"')

@@ -525,8 +525,8 @@ Reihenfolge, die am Wahlabend trägt — jede Zeile ist ohne Deploy machbar:
    Eintrag in `notes`. Dann die Generalprobe
    `/wahlabend?probe=2021&counted=60&liste=volt` und das Bild
    `/api/wahlabend/bild.png?probe=2021&counted=60` ansehen.
-2. **Sonntag vor 18 Uhr auf Prod:** Schalter setzen, `systemctl restart
-   nwz-web-api`, danach `curl -s https://ratslotse.de/api/wahlabend | head -c 400`
+2. **Sonntag vor 18 Uhr auf Prod:** Schalter setzen, `python3
+   scripts/blaugruen.py neustart` (in `~/app`), danach `curl -s https://ratslotse.de/api/wahlabend | head -c 400`
    — `"phase": "before"`, `"ok": true`. Die Seite zeigt „Noch nichts
    ausgezählt“, Landing und Heute tragen die Einstiege (von selbst, ab sieben
    Tagen vor dem Wahlschluss).
@@ -539,7 +539,7 @@ Reihenfolge, die am Wahlabend trägt — jede Zeile ist ohne Deploy machbar:
 4. **Wenn der Votemanager wegbleibt:** Die Seite zeigt den letzten Stand mit
    Vermerk; `source.error` nennt die Datei. Ändert die Stadt Pfade, hilft
    `WAHLABEND_VOTEMANAGER_URL` (Basis bis vor `/daten/…`). Läuft nichts mehr,
-   `journalctl -u nwz-web-api -n 200` — jede ausgefallene Stufe steht dort mit
+   `journalctl -u 'nwz-web-api@*' -n 200` — jede ausgefallene Stufe steht dort mit
    Traceback, im Fehler-Panel des Admin-Bereichs ebenfalls.
 5. **Nach dem amtlichen Endergebnis:** Schalter raus, Einstiege verschwinden,
    `/wahlabend` zeigt den Hinweis; `data/wahlabend-verlauf.json` bleibt als

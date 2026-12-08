@@ -103,7 +103,7 @@ file is missing and the old one exists, the WAL is checkpointed and the file
 renamed. The step is idempotent and may stay until every environment has
 started once.
 
-One place still carries the old name: **the systemd units** `nwz-web-api` /
-`nwz-web-frontend` — renaming them needs root on the server and a follow-up in
-`deploy.yml`. (The link to the NWZonline search on decision and agenda item
+One place still carries the old name: **the systemd units** `nwz-web-api@…` /
+`nwz-web-frontend@…` (one per colour since blue/green, `deploy/blaugruen/`) —
+renaming them needs root on both VMs and a follow-up in the workflows. (The link to the NWZonline search on decision and agenda item
 pages has been gone since 11/2026; it mostly led nowhere.)
