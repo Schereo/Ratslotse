@@ -3513,6 +3513,12 @@ def finde_aktuelle_vorlagen(store, question: str, expanded: str = "", *,
     from council import vorlagen as vorlagen_mod
     texte = store.vorlage_texts_for([a["template_number"] for a in auswahl])
     budget = AKTUELLE_VORLAGE_ZEICHEN_WENIGE if len(auswahl) <= 2 else AKTUELLE_VORLAGE_ZEICHEN_MEHRERE
+    # Welches Kürzel der Frage zu welchem Gremium gehört („AFB“ → Ausschuss für
+    # Finanzen und Beteiligungen). Ohne diese Zeile las das Modell am 08.12.2026
+    # zwei von drei Malen „keine Termine des AFB“ aus der AFB-Vorlage heraus.
+    frage_f = f" {_falte(question)} "
+    kuerzel = [(kurz, frag) for kurz, frag in _GREMIUM_ALIASE.items()
+               if len(kurz) <= 6 and _gremium_genannt(kurz, frage_f)]
     out: list[dict] = []
     for a in auswahl:
         nr = a["template_number"]
@@ -3530,24 +3536,76 @@ def finde_aktuelle_vorlagen(store, question: str, expanded: str = "", *,
             # Über die genannte Sitzung oder das genannte Gremium gefunden —
             # nur dann trägt der Treffer die Beleglage „solide“.
             "anchored": bool(a.get("_in_session") or a.get("_gremium_idx", -1) >= 0),
+            "kuerzel": next((k.upper() for k, frag in kuerzel
+                             if _gremium_passt(frag, a.get("committee"))), ""),
         })
     return out
 
 
+def vorlagen_als_belege(*listen: list[dict] | None, start: int = 0) -> list[dict]:
+    """Vorlagen ohne Beschluss (direkt genannt oder aus der Zwischenzone) als
+    Belege mit Marker — dieselbe Form wie die Anlagen (``[A<n>]``).
+
+    Bis 12/2026 standen sie nur als Text im Kontext: Die Antwort nannte
+    „Laut Vorlage 26/0916 …“, aber es gab keine Fußnote und keine Karte mit
+    Link (Tims Befund 08.12.2026 bei den Sitzungsterminen 2027). Ein Beschluss
+    fehlt ihnen, also passt der ``[id]``-Weg nicht; der Anlagen-Weg hat
+    Nummer, Karte und Link schon — in Web, App und geteilter Antwort.
+
+    Setzt ``nr`` an jeder Vorlage (``aktuelle_vorlagen_block`` schreibt den
+    Marker davor) und gibt die Einträge für die Belege-Spalte zurück; die
+    Nummern laufen hinter den Anlagen (``start``) weiter.
+    """
+    from council import ris
+
+    belege: list[dict] = []
+    gesehen: set[str] = set()
+    for vorlagen in listen:
+        for v in vorlagen or []:
+            nr_vorlage = v.get("template_number") or ""
+            if not nr_vorlage or nr_vorlage in gesehen:
+                continue
+            gesehen.add(nr_vorlage)
+            nr = start + len(belege) + 1
+            v["nr"] = nr
+            wo = " · ".join(x for x in (
+                str(v.get("committee") or ""),
+                f"Sitzung am {_datum_de(v['session_date'])}" if v.get("session_date") else "",
+            ) if x)
+            kvonr = v.get("kvonr")
+            belege.append({
+                "nr": nr,
+                "label": " ".join(str(v.get("title") or f"Vorlage {nr_vorlage}").split())[:200],
+                "url": ris.template_url(int(kvonr)) if kvonr else None,
+                "template_number": nr_vorlage,
+                "template_title": None,
+                "citation": (wo + " — noch ohne Protokoll") if wo else "Vorlage, noch ohne Beschluss",
+            })
+    return belege
+
+
 def aktuelle_vorlagen_block(vorlagen: list[dict] | None, *, direkt: bool = False) -> str:
     """Kontext-Absatz für aktuelle Vorlagen (noch ohne ausgewertetes Protokoll)
-    oder direkt per Vorlagennummer gefragte Vorlagen ohne Beschluss."""
+    oder direkt per Vorlagennummer gefragte Vorlagen ohne Beschluss.
+
+    Zwei Gruppen: Vorlagen der genannten Sitzung oder des genannten Gremiums
+    (``anchored``) beantworten die Frage — dort steht „antworte daraus“. Die
+    übrigen kamen über ein Titelwort und dürfen übergangen werden. Eine
+    einzige weiche Anweisung für alle (#2128) ließ das Modell auch die
+    passende AFB-Vorlage übergehen (08.12.2026, zwei von drei Antworten)."""
     if not vorlagen:
         return ""
     from council import vorlagen as vorlagen_mod
 
-    zeilen: list[str] = []
-    for v in vorlagen[:8]:
+    def zeile(v: dict) -> str:
         nr = v.get("template_number") or "?"
         titel = " ".join(str(v.get("title") or "").split())[:180]
-        kopf_teile = [f"Vorlage {nr}"]
+        kopf_teile = [f"[A{v['nr']}] Vorlage {nr}" if v.get("nr") else f"Vorlage {nr}"]
         if v.get("committee"):
-            kopf_teile.append(str(v["committee"]))
+            gremium = str(v["committee"])
+            if v.get("kuerzel"):
+                gremium += f" (= „{v['kuerzel']}“ in der Frage)"
+            kopf_teile.append(gremium)
         if v.get("session_date"):
             kopf_teile.append(f"Sitzung am {_datum_de(v['session_date'])}")
         if v.get("item_number"):
@@ -3558,22 +3616,38 @@ def aktuelle_vorlagen_block(vorlagen: list[dict] | None, *, direkt: bool = False
         block = f"- {' · '.join(kopf_teile)}: „{titel}“"
         if auszug:
             block += f"\n  Inhalt der Vorlage: {auszug}"
-        zeilen.append(block)
+        return block
+
     if direkt:
         return ("\nDIREKT GEFRAGTE VORLAGE(N) (aus den Ratsvorlagen — noch ohne ausgewerteten "
-                "Beschluss im Protokollarchiv; beantworte die Frage direkt daraus und nenne die "
-                "Vorlagennummer wie „Laut Vorlage 26/0916 …“, NIE eine erfundene [id]):\n"
-                + "\n".join(zeilen) + "\n")
-    return ("\nAKTUELLE VORLAGEN AUS LAUFENDEN UND KOMMENDEN SITZUNGEN (bereits im "
+                "Beschluss im Protokollarchiv; beantworte die Frage direkt daraus, nenne die "
+                "Vorlagennummer wie „Laut Vorlage 26/0916 …“ und belege mit dem Marker davor "
+                "([A1], [A2] …), NIE mit einer [id]):\n"
+                + "\n".join(zeile(v) for v in vorlagen[:8]) + "\n")
+    verankert = [v for v in vorlagen[:8] if v.get("anchored")]
+    weitere = [v for v in vorlagen[:8] if not v.get("anchored")]
+    teile = []
+    if verankert:
+        teile.append(
+            "\nVORLAGEN DES GENANNTEN GREMIUMS BZW. DER GENANNTEN SITZUNG (bereits im "
+            "Ratsinformationssystem veröffentlicht, Protokoll folgt erst Wochen nach der Sitzung). "
+            "Sie beantworten die Frage: antworte direkt daraus, nenne Vorlagennummer, Gremium "
+            "und Sitzungsdatum (z. B. „Laut Vorlage 26/0916 für den Ausschuss für Finanzen und "
+            "Beteiligungen am 02.12.2026 …“), belege mit dem Marker davor ([A1], [A2] …) und "
+            "vermerke kurz, dass noch kein Protokoll vorliegt; NIE mit einer [id]:\n"
+            + "\n".join(zeile(v) for v in verankert) + "\n")
+    if weitere:
+        teile.append(
+            "\nAKTUELLE VORLAGEN AUS LAUFENDEN UND KOMMENDEN SITZUNGEN (bereits im "
             "Ratsinformationssystem veröffentlicht, Protokoll/Beschluss folgt erst Wochen nach "
             "der Sitzung). Das sind vollwertige Primärquellen für aktuelle Termine, "
             "Wirtschaftspläne, Haushaltsentwürfe und Ausschuss-Berichte. Nutze nur die, die "
             "die Frage wirklich betreffen, und übergehe die anderen stillschweigend; für eine "
-            "genutzte nenne Vorlagennummer, Gremium und Sitzungsdatum (z. B. „Laut Vorlage "
-            "26/0916 für den Ausschuss für Finanzen und Beteiligungen am 02.12.2026 …“) und "
-            "vermerke kurz, dass noch kein Protokoll vorliegt; NIE eine erfundene [id]:\n"
-            + "\n".join(zeilen) + "\n")
-
+            "genutzte nenne Vorlagennummer, Gremium und Sitzungsdatum, belege sie mit dem "
+            "Marker davor ([A1], [A2] …) und vermerke kurz, dass noch kein Protokoll vorliegt; "
+            "NIE mit einer [id]:\n"
+            + "\n".join(zeile(v) for v in weitere) + "\n")
+    return "".join(teile)
 
 #: „Wo finde ich Ergebnisse der Ausschusssitzung?" (29.09.2026) — eine Frage
 #: an Ratslotse selbst, keine an die Beschlüsse. Die Antwort verwies auf einen
