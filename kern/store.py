@@ -5694,6 +5694,7 @@ class Store:
         ("ai_question_chip", "davon aus einem Vorschlag"),
         ("ai_answer_empty", "Antworten ohne Quelle"),
         ("ai_question_unclear", "Rückfragen statt Antwort"),
+        ("ai_self_question", "Fragen an Ratslotse selbst (Selbstauskunft)"),
         ("assistant_explain", "Lotti: erklärt"),
         ("assistant_deterministic", "Lotti: ohne Modell beantwortet"),
         ("assistant_open", "Lotti: Fenster geöffnet"),

@@ -96,8 +96,8 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
         ergebnis="stumme_konten",
     ),
-    # Nachgetragen am 08.12.2026 für Features, die vor der Regel gebaut wurden.
-    # Die Ziele sind Vorschläge von Claude; Tim bestätigt oder ändert sie.
+    # Nachgetragen am 08.12.2026 für Features, die vor der Regel gebaut wurden;
+    # die Ziele hat Tim am selben Tag bestätigt.
     Messung(
         key="suche-frage-uebergabe",
         titel="Frage-Hinweis in der Suche (#2119)",
@@ -145,6 +145,19 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         pruefen_am="2027-01-18",
         seiten=("/council/decision", "/council/sitzung"),
         crawler_seiten=("decision", "session"),
+    ),
+    Messung(
+        key="selbstauskunft",
+        titel="Selbstauskunft in „Frag den Rat“",
+        frage=("Bekommt, wer nach Ratslotse selbst fragt, Betreiber und Kontakt — "
+               "und springt das nur bei solchen Fragen an?"),
+        ziel=("Höchstens 5 % der fragenden Konten bekommen die Selbstauskunft; mehr "
+              "hieße, sie greift auch bei Ratsfragen. Die Treffsicherheit hält "
+              "tests/test_qa_selbstauskunft.py (24 Selbst-, 20 Ratsfragen, 170 Eval-Fragen)."),
+        pruefen_am="2027-02-01",
+        trichter=(
+            Trichter("Fragende Konten", ("ai_question", "ai_self_question")),
+        ),
     ),
 )}
 
