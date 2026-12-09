@@ -283,6 +283,40 @@ def test_pruefung_verwirft_nur_widerlegte_kandidaten(monkeypatch):
     assert behalten == ["Ö 5", "Ö 7"]
 
 
+def test_sammelpunkt_bleibt_nicht_allein_stehen(monkeypatch):
+    """Tims Befund 09.12.2026: Gemeldet wurde „Ö 19 Anträge der Fraktionen …“
+    zum Thema „Entlastungsstraße Fliegerhorst“.
+
+    Stufe 1 schlug den Oberpunkt mit seinem Unterpunkt vor, die Prüfung am
+    Vorlagentext verwarf den Unterpunkt (Altlasten, nicht die Straße) — und der
+    Oberpunkt ohne eigenen Text blieb als einziger Treffer übrig.
+    """
+    from council import watcher
+    from council.scraper import AgendaItem, CouncilSession
+
+    session = CouncilSession(
+        ksinr=4669, committee="ASUK", session_date="2026-12-17", session_time="17:00",
+        location="", agenda_items=[
+            AgendaItem(item_number="Ö 19", title="Anträge der Fraktionen, Gruppen, Rats- und Ausschussmitglieder"),
+            AgendaItem(item_number="Ö 19.1", title="Ehemaliger Fliegerhorst – Verfahren zur Bearbeitung der "
+                       "Altlasten- und Umweltfragen", template_number="26/0969"),
+        ])
+
+    class _Store:
+        def vorlage_texts_for(self, nrs):
+            return {"26/0969": "Anlass: Antrag zum Schießstand und zur PAK-Belastung der Bäken …"}
+
+    antworten = iter([
+        _Antwort('{"matches": [{"topic_index": 1, "items": ['
+                 '{"number": "Ö 19", "title": "Anträge der Fraktionen"},'
+                 '{"number": "Ö 19.1", "title": "Ehemaliger Fliegerhorst"}]}]}'),
+        _Antwort('{"hits": []}'),
+    ])
+    monkeypatch.setattr(watcher.llm, "chat_complete", lambda **kw: next(antworten))
+    topics = [{"id": 12, "name": "Entlastungsstraße Fliegerhorst", "description": "Die Straße durch den Heidbrook"}]
+    assert watcher._classify_agenda(session, topics, store=_Store()) == {}
+
+
 def test_pruefung_greift_auch_ohne_vorlage(monkeypatch):
     """DER Fehler hinter Tims Befund 15.08.: „Ö 7 Aktueller Planungsstand
     Spielplatz Eversten Holz" trug die Marke „dein Thema · Wohnheim Tegelbusch".
