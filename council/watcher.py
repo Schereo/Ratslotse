@@ -143,7 +143,7 @@ def _classify_agenda(session: CouncilSession, topics: list[dict],
         roh = m.get("items")
         if roh is None:
             roh = [{"number": n} for n in m.get("item_numbers", [])]
-        nums = _verifiziere_items(session, roh)
+        nums = _ohne_sammelpunkte(session, _verifiziere_items(session, roh))
         if 0 <= idx < len(topics) and nums:
             vorschlaege.append((idx, nums))
 
@@ -159,6 +159,51 @@ def _classify_agenda(session: CouncilSession, topics: list[dict],
         if nums:
             result[idx] = nums
     return result
+
+
+def _unterpunkte(session: CouncilSession) -> dict[str, list[str]]:
+    """Oberpunkt → seine öffentlichen Unterpunkte ohne eigene Unterpunkte.
+
+    „Ö 19" hat „Ö 19.1" und „Ö 19.2"; „Ö 190" gehört nicht dazu (der Punkt
+    nach der Nummer trennt).
+    """
+    nummern = [i.item_number for i in session.agenda_items if i.is_public]
+    hat_kinder = {n for n in nummern if any(m.startswith(n + ".") for m in nummern)}
+    return {n: [m for m in nummern if m.startswith(n + ".") and m not in hat_kinder]
+            for n in hat_kinder}
+
+
+def _ohne_sammelpunkte(session: CouncilSession, nums: list[str]) -> list[str]:
+    """Ein Oberpunkt mit Unterpunkten ist nie selbst der Treffer.
+
+    Tims Befund 09.12.2026: „Entlastungsstraße Fliegerhorst kommt auf den
+    Tisch" — gemeldet wurde nur „Ö 19 Anträge der Fraktionen, Gruppen, Rats-
+    und Ausschussmitglieder". Das Modell hatte nach der alten Regel „Ö 19"
+    neben „Ö 19.1" (Altlasten am Fliegerhorst) vorgeschlagen, die Prüfung am
+    Vorlagentext verwarf „Ö 19.1" zu Recht — und der Oberpunkt, der keinen
+    eigenen Text hat, blieb ungeprüft stehen. Im Benchmark (20 Sitzungen,
+    ``eval/run_themen_echt.py``) waren 9 von 10 falschen Meldungen genau so
+    entstanden.
+
+    Deshalb: Ist ein Unterpunkt mit gewählt, fällt der Oberpunkt weg. Steht
+    der Oberpunkt allein, tritt er an die Stelle seiner Unterpunkte — die
+    prüft dann die zweite Stufe einzeln.
+    """
+    kinder = _unterpunkte(session)
+    if not kinder:
+        return nums
+    gewaehlt = set(nums)
+    aus: list[str] = []
+    for n in nums:
+        if n not in kinder:
+            ziel = [n]
+        elif gewaehlt.intersection(kinder[n]):
+            ziel = []
+        else:
+            ziel = kinder[n]
+        aus += [z for z in ziel if z not in aus]
+    reihe = {i.item_number: pos for pos, i in enumerate(session.agenda_items)}
+    return sorted(aus, key=lambda n: reihe.get(n, 0))
 
 
 def _kurzfassungen(store, session: CouncilSession) -> dict[str, str]:
@@ -377,6 +422,20 @@ def _melden(ratslotse_store, owner: dict, art: str, title: str, html: str, url: 
     notify.einreihen(ratslotse_store, owner["owner_id"], art, title, html, url)
 
 
+#: Stand der Zuordnungs-Logik. Klassifiziert wird nur, wenn sich die
+#: Tagesordnung seit dem letzten Lauf geändert hat — eine bessere Logik käme
+#: bei schon zugeordneten Sitzungen sonst nie an, und falsche Treffer blieben
+#: bis zur Sitzung stehen (Chip in der App, Vorabend-Mail). Steigt der Stand,
+#: ordnet der nächste Lauf jede kommende Sitzung einmal neu zu; gemeldet wird
+#: trotzdem nur einmal je Thema und Sitzung (``alert_already_sent``).
+#: 2 = 09.12.2026, Sammelpunkte sind nie selbst ein Treffer.
+ZUORDNUNG_STAND = 2
+
+
+def _zuordnungs_stand(agenda_hash: str) -> str:
+    return f"{agenda_hash}:z{ZUORDNUNG_STAND}"
+
+
 def _agenda_hash(agenda_items) -> str:
     """Stabiler Fingerabdruck der Tagesordnung — ändert sich, sobald ein TOP
     hinzukommt, wegfällt oder umformuliert wird."""
@@ -461,14 +520,14 @@ def run_watcher(
         if not session.is_future or not session.agenda_items:
             continue
 
-        agenda_hash = _agenda_hash(session.agenda_items)
+        stand = _zuordnungs_stand(_agenda_hash(session.agenda_items))
 
         for owner in owners:
             # Je Nutzer*in klassifizieren — aber nur, wenn sich die
             # Tagesordnung seit ihrer letzten Klassifikation geändert hat.
             if ratslotse_store is not None:
                 known = ratslotse_store.agenda_classified_hash(owner["owner_id"], ksinr)
-                if known == agenda_hash:
+                if known == stand:
                     continue
 
             topics = [
@@ -522,7 +581,7 @@ def run_watcher(
 
                 if ratslotse_store is not None:
                     ratslotse_store.replace_agenda_matches(
-                        owner["owner_id"], ksinr, agenda_hash,
+                        owner["owner_id"], ksinr, stand,
                         {topics[idx]["id"]: nums for idx, nums in matches.items()},
                     )
 
