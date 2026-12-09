@@ -8,12 +8,16 @@ Meldung „Entlastungsstraße Fliegerhorst kommt auf den Tisch“: Gemeldet wurd
 Sammelpunkt „Anträge der Fraktionen …“. Darunter stand nur ein Antrag zu den
 Altlasten am Fliegerhorst — derselbe Ort, ein ganz anderes Vorhaben.
 
-**Privat.** Themen sind Eingaben der Nutzer*innen. Sie liegen nur unter
+**Privat.** Themen sind Eingaben der Nutzer*innen. Gearbeitet wird unter
 ``~/.cache/ratslotse/themen_echt/`` (außerhalb des Repos, nur für das eigene
-Konto lesbar) — nie im Repo. Ein Lauf unter ``eval/runs/`` trägt nur Kennzahlen.
+Konto lesbar), die Ablage ist auf Prod unter ``data/eval_gold/themen_echt/``.
+Dort liegen die Themen ohnehin, und der Ordner fährt im nächtlichen Backup mit
+(``backup_db.GESPIEGELTE_ORDNER``). Nie im Repo; ein Lauf unter
+``eval/runs/`` trägt nur Kennzahlen.
 
 Ablauf::
 
+    python eval/run_themen_echt.py holen               # Urteile und alte Läufe von Prod holen (zuerst!)
     python eval/run_themen_echt.py ziehen              # Themen + gespeicherte Treffer von Prod, nur lesend
     python eval/run_themen_echt.py stichprobe          # Sitzungen festlegen (einmal)
     python eval/run_themen_echt.py messen --breit      # Pipeline laufen lassen (+ breiter Vorschlagslauf)
@@ -22,6 +26,7 @@ Ablauf::
     python eval/run_themen_echt.py hand                # Hand-Urteile aus hand/<ksinr>.tsv übernehmen
     python eval/run_themen_echt.py bericht             # Kennzahlen, Fehlalarme, Verpasstes des letzten Laufs
     python eval/run_themen_echt.py karte --lauf <teil> --zweck "…" --fazit "…"   # Kennzahlen nach eval/runs/
+    python eval/run_themen_echt.py sichern             # Urteile und Läufe nach Prod zurücklegen
 
 Wer eine Variante misst, ruft danach ``richten`` und sieht die neuen
 Vorurteile durch, bevor er die Zahl liest: Neue Vorschläge sind zunächst
@@ -168,6 +173,36 @@ def cmd_ziehen(args) -> None:
     _schreib(BESTAND, daten)
     print(f"✓ {len(daten['topics'])} Themen, {len(daten['matches'])} Treffer, "
           f"{len(daten['classified'])} Klassifikationen → {BESTAND}")
+
+
+#: Die Ablage auf Prod — ``data/`` überlebt den Deploy und fährt im Backup mit.
+ABLAGE = "app/data/eval_gold/themen_echt/"
+
+
+def _abgleich(quelle: str, ziel: str) -> None:
+    """rsync ohne ``--delete`` und mit ``--update``: Es geht nie etwas verloren,
+    und eine neuere Datei auf der Gegenseite wird nicht überschrieben."""
+    aus = subprocess.run(["rsync", "-a", "--update", "--itemize-changes", quelle, ziel],
+                         capture_output=True, text=True, timeout=300)
+    if aus.returncode:
+        sys.exit(f"rsync fehlgeschlagen:\n{aus.stderr}")
+    neu = [z.split(" ", 1)[1] for z in aus.stdout.splitlines() if z.startswith((">f", "<f"))]
+    print(f"✓ {len(neu)} Dateien übertragen" + (": " + ", ".join(neu[:8]) if neu else ""))
+
+
+def cmd_sichern(args) -> None:
+    """Urteile, Hand-Dateien und Rohergebnisse auf Prod ablegen."""
+    subprocess.run(["ssh", "-o", "ConnectTimeout=20", args.host,
+                    f"mkdir -p ~/{ABLAGE} && chmod 700 ~/{ABLAGE}"], check=True, timeout=60)
+    _abgleich(f"{PRIVAT}/", f"{args.host}:{ABLAGE}")
+
+
+def cmd_holen(args) -> None:
+    """Die Ablage von Prod holen — vor jeder neuen Messung, damit alte Urteile
+    und Läufe nicht doppelt entstehen."""
+    PRIVAT.mkdir(parents=True, exist_ok=True)
+    os.chmod(PRIVAT, 0o700)
+    _abgleich(f"{args.host}:{ABLAGE}", f"{PRIVAT}/")
 
 
 def _council() -> sqlite3.Connection:
@@ -926,6 +961,10 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("ziehen")
     p.add_argument("--host", default="tk-nwz")
+    p = sub.add_parser("sichern")
+    p.add_argument("--host", default="tk-nwz")
+    p = sub.add_parser("holen")
+    p.add_argument("--host", default="tk-nwz")
     p = sub.add_parser("stichprobe")
     p.add_argument("--anzahl", type=int, default=20)
     p.add_argument("--immer", type=int, nargs="*", help="Sitzungen, die immer dabei sind (ksinr)")
@@ -954,7 +993,7 @@ def main() -> None:
     args = ap.parse_args()
     {"ziehen": cmd_ziehen, "stichprobe": cmd_stichprobe, "messen": cmd_messen,
      "richten": cmd_richten, "pruefliste": cmd_pruefliste, "hand": cmd_hand,
-     "karte": cmd_karte,
+     "karte": cmd_karte, "sichern": cmd_sichern, "holen": cmd_holen,
      "urteile": cmd_urteile, "bericht": cmd_bericht}[args.cmd](args)
 
 
