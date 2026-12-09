@@ -1,0 +1,55 @@
+{
+ "schema": 1,
+ "benchmark": "themen-echt",
+ "label": "betrieb",
+ "started_at": "2026-12-09T20:41:12",
+ "environment": "local",
+ "code": {
+  "commit": "8db711638",
+  "branch": "main",
+  "dirty": false
+ },
+ "models": {
+  "council_watcher": "openai/gpt-5.6-luna"
+ },
+ "judge": "anthropic/claude-haiku-5.5",
+ "variant": "betrieb",
+ "flags": null,
+ "dataset": {
+  "path": null,
+  "sha256": null,
+  "cases": null,
+  "sample": 20
+ },
+ "data": "Prod-Themen vom 2026-12-09 (96 verschiedene), 20 Sitzungen seit 2026-08-10, 3000 Urteile (hand, regel, richter)",
+ "metrics": {
+  "meldungen": 87,
+  "meldungen_berechtigt": 77,
+  "meldungen_falsch": 10,
+  "meldungen_ungeprueft": 0,
+  "meldungen_noetig": 79,
+  "meldungen_verpasst": 13,
+  "praezision_meldungen": 0.8851,
+  "recall_meldungen": 0.8354,
+  "f1_meldungen": 0.8595,
+  "paare": 169,
+  "paare_ungeprueft": 0,
+  "paare_fehlalarm": 35,
+  "anteil_fehlalarm_paare": 0.2071,
+  "kern_recall": 0.8,
+  "rand_recall": 0.1711,
+  "sammelpunkte_gemeldet": 33,
+  "quality": 0.8595,
+  "hard_findings": 10
+ },
+ "cost_usd": 0.4044,
+ "duration_s": 153.6,
+ "latency_ms": null,
+ "purpose": "Wie genau trifft der Themen-Wächter die echten Themen? Anlass: Die Meldung zu „Entlastungsstraße Fliegerhorst“ nannte nur den Sammelpunkt „Anträge der Fraktionen“.",
+ "conclusion": "Präzision 88,5 %, aber 9 von 10 falschen Meldungen nennen nur einen Sammelpunkt: Die Prüfung am Text verwirft den Unterpunkt, der Oberpunkt bleibt. Recall 83,5 %; die größte Lücke sind Stadtteil-Themen, deren TOP nur eine Straße nennt.",
+ "comparable": true,
+ "note": "Rohergebnis privat (Nutzerthemen): ~/.cache/ratslotse/themen_echt/laeufe/20261209-204112-betrieb.json",
+ "raw": null,
+ "raw_extra": null,
+ "source": "eval/run_themen_echt.py"
+}

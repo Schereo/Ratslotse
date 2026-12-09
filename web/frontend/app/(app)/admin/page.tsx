@@ -106,6 +106,8 @@ const FEATURE_LABELS: Record<string, string> = {
   eval_cities_effort: "Prüfstand: Was kostet die Idee?",
   eval_cities_transfer: "Prüfstand: Einordnung fremder Vorlagen",
   eval_cities_fit: "Prüfstand: Hat Oldenburg das schon?",
+  eval_themen_breit: "Prüfstand Themen: breite Vorschläge",
+  eval_themen_richter: "Prüfstand Themen: Vorurteil je Paar",
   attachment_ocr: "Anlagen-Texterkennung",
   committee_summary: "Ausschuss-Zusammenfassung",
   session_summary: "Sitzungssatz (Lotti)",

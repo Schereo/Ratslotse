@@ -1,0 +1,55 @@
+{
+ "schema": 1,
+ "benchmark": "themen-echt",
+ "label": "orte-pruefregeln",
+ "started_at": "2026-12-09T21:08:31",
+ "environment": "local",
+ "code": {
+  "commit": "d0c117f8c",
+  "branch": "feat/themen-benchmark-echt",
+  "dirty": true
+ },
+ "models": {
+  "council_watcher": "openai/gpt-5.6-luna"
+ },
+ "judge": "anthropic/claude-haiku-5.5",
+ "variant": "orte-pruefregeln",
+ "flags": null,
+ "dataset": {
+  "path": null,
+  "sha256": null,
+  "cases": null,
+  "sample": 20
+ },
+ "data": "Prod-Themen vom 2026-12-09 (96 verschiedene), 20 Sitzungen seit 2026-08-10, 3000 Urteile (hand, regel, richter)",
+ "metrics": {
+  "meldungen": 85,
+  "meldungen_berechtigt": 84,
+  "meldungen_falsch": 1,
+  "meldungen_ungeprueft": 0,
+  "meldungen_noetig": 79,
+  "meldungen_verpasst": 8,
+  "praezision_meldungen": 0.9882,
+  "recall_meldungen": 0.8987,
+  "f1_meldungen": 0.9413,
+  "paare": 157,
+  "paare_ungeprueft": 0,
+  "paare_fehlalarm": 1,
+  "anteil_fehlalarm_paare": 0.0064,
+  "kern_recall": 0.8815,
+  "rand_recall": 0.2434,
+  "sammelpunkte_gemeldet": 0,
+  "quality": 0.9413,
+  "hard_findings": 1
+ },
+ "cost_usd": 0.2181,
+ "duration_s": 109.6,
+ "latency_ms": null,
+ "purpose": "Holen Ortsangaben je TOP und klarere Prüfregeln (Ort als Ganzes oder bestimmtes Vorhaben, Beispiele nicht abschließend) verpasste Meldungen zurück?",
+ "conclusion": "Ja: Recall 84,8/83,5 % → 89,9/92,4 % (je zwei Läufe), Präzision bleibt 98,8 %.",
+ "comparable": true,
+ "note": "Rohergebnis privat (Nutzerthemen): ~/.cache/ratslotse/themen_echt/laeufe/20261209-210831-orte-pruefregeln.json",
+ "raw": null,
+ "raw_extra": null,
+ "source": "eval/run_themen_echt.py"
+}

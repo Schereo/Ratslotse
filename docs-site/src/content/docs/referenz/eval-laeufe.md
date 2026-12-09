@@ -46,6 +46,7 @@ Jeder Lauf misst einen Schritt gegen feste Fälle, damit eine Änderung an Promp
 | `eval/run_speeches_protokolle.py` | Wortbeiträge an GANZEN Niederschriften: Wer fehlt, wem wird was zugeschrieben? |
 | `eval/run_spezialleser.py` | Messlauf: Spezialleser gegen eval/spezialleser_gold.json (Plan Vorlagen, Schritt 17). |
 | `eval/run_stt.py` | Transkription des Sitzungs-Mitschnitts — die Suite, der das Audio fehlt. |
+| `eval/run_themen_echt.py` | Themen-Zuordnung an ECHTEN Themen und echten Tagesordnungen messen. |
 | `eval/run_video.py` | Video-Ergebnisse: Liest das Modell die Abstimmungen richtig aus dem Transkript? |
 | `eval/run_watcher.py` | Evaluate the council watcher's agenda→topic matching (_classify_agenda). |
 | `eval/run_zuordnung.py` | Zuordnung Antrag ↔ Teilabstimmung ohne Modell (Plan Vorlagen § 7.3): bis zu 30 Anträge an Punkten mit Teilabstimmungen; jede getroffene Zuordnung wird zur Handprüfung ausgegeben (Label gegen Titel), dazu die Trefferquote. |
@@ -55,4 +56,4 @@ Jeder Lauf misst einen Schritt gegen feste Fälle, damit eine Änderung an Promp
 | `scripts/eval_deep_gold.py` | Gold-Fälle für die Gründliche Recherche: Faktenliste statt A/B-Gefühl. |
 | `scripts/eval_impact.py` | Golden-Set-Prüfung für den Tragweite-Score (RL-U16). |
 
-41 Läufe.
+42 Läufe.
