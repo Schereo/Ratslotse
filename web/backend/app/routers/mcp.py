@@ -40,6 +40,7 @@ from fastapi.responses import JSONResponse, Response
 from council import kontaktdaten, mcp_tools
 from council.store import CouncilStore
 from kern import features
+from kern.maintenance import WartungAktiv
 from kern import roles as rollen
 from kern.store import Store
 
@@ -106,11 +107,19 @@ ANLEITUNG_HAUSHALT = (
     "Zahlen — nie vermischen; jeder Wert verweist mit source auf seinen Beleg in sources."
 )
 
-#: Bremse je Konto. Ein Agent fragt in Schleifen — 120 in der Minute reichen
-#: für jede Recherche, die ein Mensch begleitet, und halten eine
-#: Endlosschleife auf, bevor sie den Dienst für alle verlangsamt.
-_minute = RateLimiter(120, 60)
-_tag = RateLimiter(3000, 24 * 3600)
+#: Bremse je Konto, gezählt nur für Werkzeugaufrufe (``tools/call``). Ein
+#: Agent fragt in Schleifen — 180 in der Minute sind das Neunfache der
+#: gemessenen Spitze (19/min, 01.12.2026) und halten eine Endlosschleife auf,
+#: bevor sie den Dienst für alle verlangsamt. Bis 12/2026 zählte jeder POST
+#: mit 120/min: ChatGPT öffnet je Aufruf eine neue Sitzung (``initialize``,
+#: ``notifications/initialized``, ``tools/list``), und am 07.12. wurden so 42
+#: Anfragen abgewiesen bei nur 19 Werkzeugaufrufen.
+_minute = RateLimiter(180, 60)
+_tag = RateLimiter(5000, 24 * 3600)
+#: Protokoll-Verkehr (``initialize``, ``tools/list``, ``ping``,
+#: Benachrichtigungen) kostet nichts, bekommt aber eine eigene, großzügige
+#: Bremse — gegen einen Client, der in einer Schleife neu verbindet.
+_protokoll = RateLimiter(600, 60)
 
 #: Aufrufe zählen, aber höchstens einmal je Minute je Schlüssel schreiben —
 #: dieselbe Drosselung wie der Sitzungs-Zähler (``app.deps``): Ein Commit je
@@ -454,6 +463,8 @@ def _bearbeiten(nachricht: Any, council: CouncilStore, tasks: BackgroundTasks,
             vermerken("tool_error", None)
             return _ergebnis(mid, {"content": [{"type": "text", "text": str(e)}],
                                    "isError": True})
+        except WartungAktiv:
+            raise  # 503 mit Retry-After (main.py) — die Release-Wartung ist kein Fehler
         except Exception as e:  # noqa: BLE001 — landet in der Fehlerliste, nicht beim Agenten
             _log.exception("MCP-Werkzeug %s", name)
             vermerken("internal", None)
@@ -465,6 +476,42 @@ def _bearbeiten(nachricht: Any, council: CouncilStore, tasks: BackgroundTasks,
                                                 "text": "Interner Fehler bei Ratslotse."}],
                                    "isError": True})
     return _fehler(mid, -32601, f"Methode nicht unterstützt: {methode}")
+
+
+def _werkzeugaufrufe(nachricht: Any) -> list[dict]:
+    """Die ``tools/call``-Anfragen einer Nachricht oder eines Stapels."""
+    teile = nachricht if isinstance(nachricht, list) else [nachricht]
+    return [n for n in teile
+            if isinstance(n, dict) and n.get("method") == "tools/call" and "id" in n]
+
+
+def _bremsen(request: Request, nachricht: Any, herkunft: dict,
+             tasks: BackgroundTasks) -> JSONResponse | None:
+    """Die Bremsen je Konto; ``None`` heißt: weiter.
+
+    Werkzeugaufrufe zählen gegen ``_minute`` und ``_tag``, alles andere nur
+    gegen ``_protokoll``. Ein abgewiesener Werkzeugaufruf steht mit
+    ``outcome = 'rate_limited'`` in ``mcp_calls`` — sonst sähe das
+    Admin-Panel die Abweisungen nie. Die Antwort wird zurückgegeben statt
+    geworfen, damit die Schreib-Aufgabe in ``tasks`` noch läuft.
+    """
+    aufrufe = _werkzeugaufrufe(nachricht)
+    try:
+        if not aufrufe:
+            _protokoll.check(request, subject=herkunft["owner_id"])
+        for _ in aufrufe:
+            _minute.check(request, subject=herkunft["owner_id"])
+            _tag.check(request, subject=herkunft["owner_id"])
+    except HTTPException as e:
+        for aufruf in aufrufe:
+            roh = aufruf.get("params")
+            params: dict = roh if isinstance(roh, dict) else {}
+            _vermerken(tasks, aufruf_zeile(herkunft, str(params.get("name"))[:80],
+                                           params.get("arguments"), "rate_limited", None, 0.0))
+        # FastAPI hängt ``tasks`` an eine zurückgegebene Antwort ohne eigene an.
+        return JSONResponse(status_code=e.status_code, content={"detail": e.detail},
+                            headers=e.headers)
+    return None
 
 
 @router.post("/api/mcp", responses={202: {"description": "Benachrichtigung angenommen"}})
@@ -491,11 +538,12 @@ def mcp(
     if isinstance(konto, JSONResponse):
         return konto  # type: ignore[return-value]
     stelle, user, agent = konto
-    _minute.check(request, subject=user["id"])
-    _tag.check(request, subject=user["id"])
-    _zaehlen(store, stelle)
     herkunft = {"owner_id": user["id"], "client": agent,
                 "source": ("key:" if stelle[0] == "t" else "oauth:") + str(stelle[1])}
+    abgewiesen = _bremsen(request, nachricht, herkunft, tasks)
+    if abgewiesen is not None:
+        return abgewiesen  # type: ignore[return-value]
+    _zaehlen(store, stelle)
     rechte = frozenset(rollen.permissions_for(user.get("roles")))
     if isinstance(nachricht, list):
         # Stapel (Protokoll 2025-03-26). Neuere Fassungen schicken keine mehr.
