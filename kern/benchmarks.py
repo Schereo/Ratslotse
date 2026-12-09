@@ -494,6 +494,19 @@ BENCHMARKS: tuple[Benchmark, ...] = (
         command=_p("watcher"), hard="Fehlalarme: jemand würde grundlos benachrichtigt",
     ),
     Benchmark(
+        key="themen-echt", pipeline="notify", title="Themen-Wächter an echten Themen",
+        measures="Ob die Meldungen zu den Themen, die Leute wirklich angelegt haben, stimmen — "
+                 "und welche Meldungen fehlen. Echte Sitzungen, alle Themen von Prod.",
+        metric=_q("F1 Meldungen"),
+        secondary=(Metric("praezision_meldungen", "Präzision"), Metric("recall_meldungen", "Recall"), _hard()),
+        steps=("council_watcher",),
+        truth="Urteil je Paar Thema ↔ TOP (Kern/Rand/daneben): Haiku 5.5 urteilt vor, jedes Pipeline-Paar "
+              "und jedes Richter-Ja von Hand geprüft. Privat unter ~/.cache/ratslotse/themen_echt/",
+        judge="anthropic/claude-haiku-5.5", command="python eval/run_themen_echt.py messen",
+        noise="zwei Läufe 09.12.2026: Recall ±1,3 bis ±2,5 Pp, Präzision ±0,1 Pp",
+        hard="Meldungen, deren Punkte alle daneben liegen",
+    ),
+    Benchmark(
         key="ausschuss", pipeline="notify", title="Routine-Filter der Ausschuss-Mail",
         measures="Ob eine Tagesordnung echten Inhalt hat oder nur Routine — beide Fehler kosten.",
         metric=_q("Trefferquote"), secondary=(_hard(),), steps=("committee_summary",),
