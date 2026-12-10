@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ratslotse — Status</title>
-<meta name="description" content="Läuft ratslotse.de? Die Antwort kommt von einem Rechner außerhalb des Servers.">
+<meta name="description" content="Läuft ratslotse.de, so wie Besucher und Suchmaschinen es sehen? Die Antwort kommt von einem Rechner außerhalb des Servers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -132,6 +132,22 @@ h3{font-family:"Bricolage Grotesque",Inter,sans-serif; font-weight:600;
             color:var(--text); background:var(--buehne); border-radius:4px; padding:1px 6px}
 .liste span{color:var(--sekundaer)}
 .hinweis{color:var(--sekundaer); font-size:13px; margin:10px 0 0}
+/* Bereiche: je Zeile ein Punkt, der Name und darunter, was geprüft wird —
+   oder, wenn etwas nicht stimmt, genau das. */
+.bereiche{list-style:none; margin:0; padding:0}
+.bereiche li{display:grid; grid-template-columns:auto 1fr; column-gap:12px;
+             padding:10px 0; border-top:1px solid var(--trenner)}
+.bereiche li:first-child{border-top:0; padding-top:2px}
+.bereiche .punkt{width:9px; height:9px; margin-top:7px;
+                 box-shadow:0 0 0 3px color-mix(in srgb,var(--muted) 18%,transparent)}
+.bereiche .punkt.gut{box-shadow:0 0 0 3px color-mix(in srgb,var(--gut) 18%,transparent)}
+.bereiche .punkt.schlecht{box-shadow:0 0 0 3px color-mix(in srgb,var(--schlecht) 18%,transparent)}
+.punkt.warn{background:var(--warn); box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 18%,transparent)}
+.bereiche b{font-weight:600; font-size:14px}
+.bereiche .was{color:var(--sekundaer); font-size:13px; line-height:1.5}
+.bereiche .befund{font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:12px;
+                  color:var(--schlecht); overflow-wrap:anywhere; line-height:1.55; margin-top:2px}
+.bereiche .befund.warn{color:var(--warn)}
 footer{margin-top:22px; color:var(--muted); font-size:12.5px; text-align:center}
 a{color:var(--primaer); text-decoration:none; font-weight:500}
 a:hover{text-decoration:underline}
@@ -167,14 +183,10 @@ a:hover{text-decoration:underline}
 
   <div class="karte">
     <h3>Was geprüft wird</h3>
-    <ul class="liste">
-      <li><code>/</code> <span>die Startseite, also der Reverse-Proxy und das Frontend</span></li>
-      <li><code>/api/health</code> <span>das Backend. Genau dieser Endpunkt antwortet 503, solange eine Release-Wartung läuft</span></li>
-      <li><code>/api/app-config</code> <span>was die App vor allem anderen abfragt</span></li>
-    </ul>
-    <p class="hinweis">Alle zehn Minuten von einem GitHub-Runner aus, also von außerhalb
-      des Servers. Erst wenn dreimal hintereinander im Abstand von zwanzig Sekunden nichts
-      zurückkommt, gilt das als Störung. Ein einzelner Aussetzer ist Netz, kein Ausfall.</p>
+    <ul class="bereiche" id="bereiche"></ul>
+    <p class="hinweis">Alle zehn Minuten von einem GitHub-Runner aus, ohne Konto, so wie
+      Besucher und Suchmaschinen die Seiten abrufen. Erst wenn dreimal hintereinander im
+      Abstand von zwanzig Sekunden etwas nicht stimmt, gilt das als Störung.</p>
   </div>
 
   <footer>
@@ -187,6 +199,17 @@ a:hover{text-decoration:underline}
 const REPO = "Schereo/Ratslotse";
 const WORKFLOW = "ops-erreichbarkeit.yml";
 const ANZAHL = 60;
+// Was je Bereich geprüft wird (scripts/ops_erreichbarkeit.py). Der Zustand
+// kommt aus der Anmerkung des neuesten Laufs; fehlt sie, bleiben die Punkte grau.
+const BEREICHE = [
+  ["start", "Startseite", "ratslotse.de"],
+  ["api", "Backend und App", "/api/health, /api/app-config"],
+  ["ratsseiten", "Ratsseiten ohne Konto", "Beschluss, Sitzung, Thema, Archiv, Ratsmitglieder, Suche"],
+  ["haushalt", "Haushalt", "/haushalt"],
+  ["suchmaschinen", "Für Suchmaschinen", "robots.txt, Sitemap, llms.txt, Feed"],
+];
+const ANMERKUNG = "ratslotse-status";
+let bereicheLauf = null;
 
 const el = (id) => document.getElementById(id);
 const zeit = (iso) => new Date(iso).toLocaleString("de-DE",
@@ -227,10 +250,13 @@ async function laden() {
 
   const neueste = laeufe[0];
   const gut = neueste.conclusion === "success";
+  // „Seit": der erste rote Lauf der jetzigen Störung, nicht der neueste.
+  const bisGut = laeufe.findIndex(r => r.conclusion === "success");
+  const beginn = laeufe[(bisGut === -1 ? laeufe.length : bisGut) - 1] || neueste;
   setze(
     gut ? "Alles läuft" : "Störung",
-    (gut ? "Zuletzt geprüft " : "Seit ") + zeit(neueste.updated_at)
-      + (gut ? "" : " nicht erreichbar."),
+    gut ? "Zuletzt geprüft " + zeit(neueste.updated_at)
+        : "Seit " + zeit(beginn.updated_at) + ". Was genau, steht unten.",
     gut ? "gut" : "schlecht"
   );
 
@@ -249,13 +275,70 @@ async function laden() {
     // `aria-label` statt `title`: Der native Tooltip käme sonst mit Verzögerung
     // ZUSÄTZLICH zur Ableseleiste. Vorgelesen wird es weiterhin.
     b.setAttribute("aria-label", zeitLang(r.updated_at) + ", "
-      + (gut ? "erreichbar" : "nicht erreichbar"));
+      + (gut ? "in Ordnung" : "gestört"));
     b.dataset.wann = zeitLang(r.updated_at);
     b.dataset.gut = gut ? "1" : "";
     streifen.appendChild(b);
   });
   el("von").textContent = zeit(laeufe[laeufe.length - 1].updated_at);
   el("bis").textContent = zeit(neueste.updated_at);
+
+  // Je Bereich nur einmal pro Lauf nachfragen: zwei Aufrufe, und die
+  // öffentliche API erlaubt 60 pro Stunde.
+  if (bereicheLauf !== neueste.id) {
+    bereicheLauf = neueste.id;
+    zeigeBereiche(await bereicheVon(neueste), gut);
+  }
+}
+
+async function bereicheVon(lauf) {
+  try {
+    const api = (u) => fetch(u, {headers: {Accept: "application/vnd.github+json"}})
+      .then(a => { if (!a.ok) throw new Error("HTTP " + a.status); return a.json(); });
+    const jobs = await api(lauf.jobs_url);
+    const job = (jobs.jobs || [])[0];
+    if (!job) return null;
+    const notizen = await api(job.check_run_url + "/annotations");
+    const n = notizen.find(x => x.title === ANMERKUNG);
+    return n ? JSON.parse(n.message).bereiche : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// `laufGut`: Ein grüner Lauf mit rotem Bereich fiel in einen Deploy
+// (scripts/ops_deploy_window.py) — das ist keine Störung, aber auch nicht grün.
+function zeigeBereiche(daten, laufGut) {
+  const liste = el("bereiche");
+  liste.innerHTML = "";
+  const nach = Object.fromEntries((daten || []).map(b => [b.key, b]));
+  for (const [key, name, was] of BEREICHE) {
+    const b = nach[key];
+    const art = !b ? "" : b.ok ? "gut" : laufGut ? "warn" : "schlecht";
+    const li = document.createElement("li");
+    const punkt = document.createElement("span");
+    punkt.className = "punkt" + (art ? " " + art : "");
+    const text = document.createElement("div");
+    const titel = document.createElement("b");
+    titel.textContent = name;
+    const zeile = document.createElement("div");
+    zeile.className = "was";
+    zeile.textContent = was;
+    text.append(titel, zeile);
+    if (b && !b.ok) {
+      if (laufGut) {
+        zeile.textContent = "Während eines Deploys gemessen.";
+      }
+      for (const f of b.befunde || []) {
+        const d = document.createElement("div");
+        d.className = "befund" + (laufGut ? " warn" : "");
+        d.textContent = f;
+        text.append(d);
+      }
+    }
+    li.append(punkt, text);
+    liste.append(li);
+  }
 }
 
 // Ablesen. Über Delegation am Streifen, damit es jedes Neuladen der Daten
@@ -271,7 +354,7 @@ function ablesen(balken) {
   el("ablesung-wann").textContent = balken.dataset.wann;
   const urteil = el("ablesung-urteil");
   const gut = !!balken.dataset.gut;
-  urteil.textContent = gut ? "erreichbar" : "nicht erreichbar";
+  urteil.textContent = gut ? "in Ordnung" : "gestört";
   urteil.className = "urteil " + (gut ? "gut" : "schlecht");
   fuss.classList.add("liest");
 }
@@ -301,8 +384,11 @@ streifenEl.addEventListener("pointerdown", zeigen);
 streifenEl.addEventListener("pointerup", loslassen);
 streifenEl.addEventListener("pointercancel", loslassen);
 
+zeigeBereiche(null, true);
 laden();
-setInterval(laden, 60000);
+// Alle zwei Minuten: Der Anpinger läuft ohnehin nur alle zehn, und so bleibt
+// Luft im Limit von 60 Aufrufen pro Stunde für die Bereiche.
+setInterval(laden, 120000);
 </script>
 </body>
 </html>
