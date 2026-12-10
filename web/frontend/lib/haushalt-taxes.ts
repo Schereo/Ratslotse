@@ -516,6 +516,31 @@ export function steuerartNachSlug(slug: string): SteuerArt | undefined {
   return STEUERARTEN.find((s) => s.slug === slug);
 }
 
+/** Die Einnahmeart zu `?art=…` — auch wenn im Query nicht der Slug steht.
+ *
+ *  Derselbe Grund wie beim Bereichs-Steckbrief: Wer den Link weitergibt oder
+ *  tippt, schreibt den Titel („Gebühren und Beiträge") statt des Slugs. Der
+ *  Vergleich läuft über eine Fassung ohne Trenn- und Sonderzeichen, auf BEIDEN
+ *  Seiten dieselbe — geraten wird nichts, nur verschieden geschrieben. */
+export function steuerartFinden(eingang: string): SteuerArt | undefined {
+  const treffer = steuerartNachSlug(eingang);
+  if (treffer) return treffer;
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const gesucht = norm(eingang);
+  if (!gesucht) return undefined;
+  return STEUERARTEN.find((a) => norm(a.slug) === gesucht || norm(a.title) === gesucht);
+}
+
+/** Ohne `?art=` zeigt der Steckbrief diese Steuer (haushalt/steuer/view.tsx). */
+export const STEUERART_VORGABE = "gewerbesteuer";
+
+/** Die eine Adresse eines Steckbriefs — für Sitemap und Canonical. Die
+ *  Vorgabe-Steuer steht ohne `?art=`, sonst wären es zwei Adressen für
+ *  dieselbe Seite. */
+export function steuerHref(art: SteuerArt): string {
+  return art.slug === STEUERART_VORGABE ? "/haushalt/steuer" : `/haushalt/steuer?art=${art.slug}`;
+}
+
 export const SPIELRAUM_LABEL: Record<Spielraum, string> = {
   frei: "frei gestaltbar",
   begrenzt: "begrenzt",

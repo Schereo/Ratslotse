@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Investitionen: geplant und gebaut",
   description: "Investitionen und Bauvorhaben der Stadt Oldenburg.",
+  alternates: { canonical: "/haushalt/investitionen" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

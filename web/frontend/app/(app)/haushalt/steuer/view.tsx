@@ -19,7 +19,7 @@ import { useFetch, usePreload } from "@/lib/use-fetch";
 import { HaushaltAuswahl, haushaltUrl, deMio } from "@/lib/haushalt";
 import type { QuellenSchluessel } from "@/lib/haushalt-quellen";
 import {
-  STEUERARTEN, SPIELRAUM_LABEL, type SteuerArt, steuerartNachSlug,
+  STEUERARTEN, STEUERART_VORGABE, SPIELRAUM_LABEL, type SteuerArt, steuerartFinden, steuerartNachSlug,
 } from "@/lib/haushalt-taxes";
 import { Beleg, Quellenkontext, Quellenverzeichnis } from "@/components/haushalt/source";
 import { VorberichtZahlen, prefaceFiguresUrl } from "@/components/haushalt/vorbericht-zahlen";
@@ -46,21 +46,6 @@ import { Gesetz } from "@/components/haushalt/gesetz";
 import { GlossaryText } from "@/components/glossary-text";
 import { cn } from "@/lib/utils";
 
-/** Die Einnahmeart zu `?art=…` — auch wenn im Query nicht der Slug steht.
- *
- *  Derselbe Grund wie beim Bereichs-Steckbrief: Wer den Link weitergibt oder
- *  tippt, schreibt den Titel („Gebühren und Beiträge") statt des Slugs. Der
- *  Vergleich läuft über eine Fassung ohne Trenn- und Sonderzeichen, auf BEIDEN
- *  Seiten dieselbe — geraten wird nichts, nur verschieden geschrieben. */
-function steuerartFinden(eingang: string): SteuerArt | undefined {
-  const treffer = steuerartNachSlug(eingang);
-  if (treffer) return treffer;
-  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
-  const gesucht = norm(eingang);
-  if (!gesucht) return undefined;
-  return STEUERARTEN.find((a) => norm(a.slug) === gesucht || norm(a.title) === gesucht);
-}
-
 /** Ein von Hand gepflegter Befund zu **einem** Haushaltsjahr: Die Verwaltung
  *  schlug höhere Hebesätze vor, der Rat lehnte ab.
  *
@@ -82,7 +67,7 @@ const HEBESATZ_ABGELEHNT = {
 };
 
 function SteuerInner() {
-  const slug = useSearchParams().get("art") ?? "gewerbesteuer";
+  const slug = useSearchParams().get("art") ?? STEUERART_VORGABE;
   const { data, loading } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(
     haushaltUrl(FELDER, NON_TAX_ITEMS));
   // Die Satzung kommt in einem EIGENEN Aufruf (wie auf /haushalt/schulden):

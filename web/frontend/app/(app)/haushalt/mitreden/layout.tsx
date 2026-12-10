@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Termine und Fraktionspositionen",
   description: "Der Weg des Haushalts durch die Gremien — und der Streit ums Geld.",
+  alternates: { canonical: "/haushalt/mitreden" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

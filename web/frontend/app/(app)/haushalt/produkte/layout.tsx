@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Kosten einzelner Aufgaben",
   description: "Die Leistungen der Stadt mit ihren Kosten — und was die Namen der Bereiche heißen.",
+  alternates: { canonical: "/haushalt/produkte" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

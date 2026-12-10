@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   // Übersicht · Haushalt der Stadt Oldenburg".
   title: { absolute: "Haushalt der Stadt Oldenburg — Übersicht | Ratslotse" },
   description: "Wofür Oldenburg sein Geld ausgibt und woher es kommt — aus Haushaltsplan und Jahresabschluss.",
+  alternates: { canonical: "/haushalt" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

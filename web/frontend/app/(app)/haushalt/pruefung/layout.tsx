@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Rechnungsprüfung und Kennzahlen",
   description: "Die Feststellungen des Rechnungsprüfungsamts zu den Jahresabschlüssen.",
+  alternates: { canonical: "/haushalt/pruefung" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

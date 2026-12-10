@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Städtische Unternehmen",
   description: "Die Stadt mit ihren Eigenbetrieben und Gesellschaften.",
+  alternates: { canonical: "/haushalt/konzern" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Personal und Stellenplan",
   description: "Stellen und Personalkosten der Stadt Oldenburg.",
+  alternates: { canonical: "/haushalt/personal" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
