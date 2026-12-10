@@ -166,14 +166,18 @@ def _classify_agenda(session: CouncilSession, topics: list[dict],
 
 _ANGEFUEHRT = re.compile(r'[„"“]([^„"“”]+)[“"”]')
 
-#: Straßenbenennungen melden wir zu keinem Thema (Tims Entscheidung
-#: 10.12.2026: „die sind echt nicht wichtig"). Sie stehen in fast jedem
-#: Verkehrsausschuss und trafen über ihren Ort jedes Stadtteil-Thema in der
-#: Nähe. Bewusst eng: Umbenennungen bleiben (die der Mohrstraße war eine
-#: politische Debatte), ebenso die Benennung von Ausschüssen und Mitgliedern.
+#: Straßenbenennungen und Widmungen melden wir zu keinem Thema (Tims
+#: Entscheidung 10.12.2026: „die sind echt nicht wichtig"). Sie stehen in
+#: fast jedem Verkehrsausschuss und trafen über ihren Ort jedes
+#: Stadtteil-Thema in der Nähe; eine Widmung ist nur die Formalie, mit der
+#: eine fertige Straße öffentlich wird. Bewusst eng: Umbenennungen bleiben
+#: (die der Mohrstraße war eine politische Debatte), ebenso Umwidmungen
+#: („Umwidmung der Gaststraße zur Fußgängerzone"), Widmungsänderungen,
+#: Entwidmungen und die Benennung von Ausschüssen und Mitgliedern.
 _STRASSENBENENNUNG = re.compile(
     r"^\s*(Stra(ß|ss)enbenennung"
-    r"|Benennung\s+(einer|von|eines|zweier)\s+(neuen\s+)?(Stra(ß|ss)en?\b|Platzes|Wege?s?\b))",
+    r"|Benennung\s+(einer|von|eines|zweier)\s+(neuen\s+)?(Stra(ß|ss)en?\b|Platzes|Wege?s?\b)"
+    r"|Widmung(en)?\b)",
     re.IGNORECASE)
 
 
@@ -506,7 +510,8 @@ def _melden(ratslotse_store, owner: dict, art: str, title: str, html: str, url: 
 #: 2 = 09.12.2026, Sammelpunkte sind nie selbst ein Treffer.
 #: 3 = 09.12.2026, Ortsangaben je TOP und Prüfregeln Ort/Vorhaben.
 #: 4 = 10.12.2026, Straßenbenennungen nie, Ortsnamen in Anführungszeichen.
-ZUORDNUNG_STAND = 4
+#: 5 = 10.12.2026, Widmungen nie.
+ZUORDNUNG_STAND = 5
 
 
 def _zuordnungs_stand(agenda_hash: str) -> str:
