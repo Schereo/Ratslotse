@@ -584,8 +584,12 @@ class _Kontext:
 
 
 def _regel(z: dict) -> tuple[int, str] | None:
+    from council.watcher import _STRASSENBENENNUNG
+
     if z["sammelpunkt"]:
         return 0, "Sammelpunkt — gemeldet werden die Unterpunkte"
+    if _STRASSENBENENNUNG.match(z["titel"]):
+        return 0, "Straßenbenennung/Widmung — wird nie gemeldet (Tims Entscheidung 10.12.2026)"
     if _ROUTINE.match(z["titel"]) or _ROUTINE.match(z["ueber"] or "-"):
         return 0, "Routine"
     return None

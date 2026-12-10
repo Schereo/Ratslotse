@@ -318,9 +318,10 @@ def test_sammelpunkt_bleibt_nicht_allein_stehen(monkeypatch):
 
 
 def test_strassenbenennung_ist_nie_ein_themen_treffer(monkeypatch):
-    """Tims Entscheidung 10.12.2026: Straßenbenennungen melden wir zu keinem
-    Thema. Über ihren Ort trafen sie jedes Stadtteil-Thema in der Nähe.
-    Umbenennungen und die Benennung von Ausschussmitgliedern bleiben."""
+    """Tims Entscheidung 10.12.2026: Straßenbenennungen und Widmungen melden
+    wir zu keinem Thema. Über ihren Ort trafen sie jedes Stadtteil-Thema in
+    der Nähe. Umbenennungen, Umwidmungen und die Benennung von
+    Ausschussmitgliedern bleiben."""
     from council import watcher
     from council.scraper import AgendaItem, CouncilSession
 
@@ -331,12 +332,15 @@ def test_strassenbenennung_ist_nie_ein_themen_treffer(monkeypatch):
             AgendaItem(item_number="Ö 11", title="Benennung von Straßen im Baugebiet Eversten-West"),
             AgendaItem(item_number="Ö 12", title="Umbenennung der Mohrstraße in Hermann-Mohr-Straße"),
             AgendaItem(item_number="Ö 13", title="Benennung beratender Mitglieder für den Verkehrsausschuss"),
+            AgendaItem(item_number="Ö 14", title='Widmung der Straße "Nordseestraße" - Beschluss'),
+            AgendaItem(item_number="Ö 15", title="Sofortige Umwidmung der Gast- und Burgstraße zur Fußgängerzone"),
         ])
     antwort = _Antwort('{"matches": [{"topic_index": 1, "items": ['
-                       '{"number": "Ö 10"}, {"number": "Ö 11"}, {"number": "Ö 12"}, {"number": "Ö 13"}]}]}')
+                       '{"number": "Ö 10"}, {"number": "Ö 11"}, {"number": "Ö 12"}, {"number": "Ö 13"},'
+                       '{"number": "Ö 14"}, {"number": "Ö 15"}]}]}')
     monkeypatch.setattr(watcher.llm, "chat_complete", lambda **kw: antwort)
     topics = [{"id": 1, "name": "Fliegerhorst", "description": "Alles zum Fliegerhorst"}]
-    assert watcher._classify_agenda(session, topics) == {0: ["Ö 12", "Ö 13"]}
+    assert watcher._classify_agenda(session, topics) == {0: ["Ö 12", "Ö 13", "Ö 15"]}
 
 
 def test_pruefung_greift_auch_ohne_vorlage(monkeypatch):
