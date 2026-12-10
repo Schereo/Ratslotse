@@ -301,6 +301,13 @@ const nextConfig = {
   // `next/image` for a handful of our own small PNG icons, which lose nothing
   // by being served as they are.
   images: { unoptimized: true },
+  // proxy.ts gets the address Next itself listens on in `req.url`, unchanged.
+  // Without it Next writes `localhost` for `127.0.0.1` there, but compares a
+  // rewrite with `127.0.0.1` (`next start --hostname 127.0.0.1`,
+  // deploy/blaugruen): every rewrite to a twin counted as external and failed
+  // — 500 for all guests on the council pages, 08.–10.12.2026. lib/full-page.ts;
+  // scripts/blaugruen.py checks such a page before every switch.
+  skipProxyUrlNormalize: true,
   experimental: {
     // Der Client-Router hält Seiten-Segmente dynamischer Routen wieder 30 s
     // vor, wie unter Next 14. Seit Next 15 ist die Vorgabe 0: Jeder Klick auf
