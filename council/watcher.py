@@ -145,7 +145,8 @@ def _classify_agenda(session: CouncilSession, topics: list[dict],
         roh = m.get("items")
         if roh is None:
             roh = [{"number": n} for n in m.get("item_numbers", [])]
-        nums = _ohne_sammelpunkte(session, _verifiziere_items(session, roh))
+        nums = _ohne_strassenbenennungen(
+            session, _ohne_sammelpunkte(session, _verifiziere_items(session, roh)))
         if 0 <= idx < len(topics) and nums:
             vorschlaege.append((idx, nums))
 
@@ -161,6 +162,24 @@ def _classify_agenda(session: CouncilSession, topics: list[dict],
         if nums:
             result[idx] = nums
     return result
+
+
+_ANGEFUEHRT = re.compile(r'[„"“]([^„"“”]+)[“"”]')
+
+#: Straßenbenennungen melden wir zu keinem Thema (Tims Entscheidung
+#: 10.12.2026: „die sind echt nicht wichtig"). Sie stehen in fast jedem
+#: Verkehrsausschuss und trafen über ihren Ort jedes Stadtteil-Thema in der
+#: Nähe. Bewusst eng: Umbenennungen bleiben (die der Mohrstraße war eine
+#: politische Debatte), ebenso die Benennung von Ausschüssen und Mitgliedern.
+_STRASSENBENENNUNG = re.compile(
+    r"^\s*(Stra(ß|ss)enbenennung"
+    r"|Benennung\s+(einer|von|eines|zweier)\s+(neuen\s+)?(Stra(ß|ss)en?\b|Platzes|Wege?s?\b))",
+    re.IGNORECASE)
+
+
+def _ohne_strassenbenennungen(session: CouncilSession, nums: list[str]) -> list[str]:
+    titel = {i.item_number: i.title for i in session.agenda_items}
+    return [n for n in nums if not _STRASSENBENENNUNG.match(titel.get(n, ""))]
 
 
 def _ortsangaben(store, session: CouncilSession) -> dict[str, list[str]]:
@@ -188,6 +207,12 @@ def _ortsangaben(store, session: CouncilSession) -> dict[str, list[str]]:
                 je_punkt[item.item_number] = [
                     (location_slug(o["name"]), o["name"] if o["kind"] == "district" else "")
                     for o in extract_explicit_locations(item.title, source="title")]
+                # Namen in Anführungszeichen („Alexanderheide“, "Alte Fleiwa"):
+                # Die Ortserkennung findet nur Straßen- und Katalognamen, der
+                # Ortsbestand kennt mehr. Ein unbekannter Name kostet nichts.
+                je_punkt[item.item_number] += [
+                    (location_slug(name), "") for name in _ANGEFUEHRT.findall(item.title)
+                    if 3 <= len(name) <= 60]
         bereiche = store.location_main_districts(
             sorted({slug for orte in je_punkt.values() for slug, _ in orte if slug}))
     except Exception:  # noqa: BLE001 — Anreicherung ist Kür, nie Blocker
@@ -480,7 +505,8 @@ def _melden(ratslotse_store, owner: dict, art: str, title: str, html: str, url: 
 #: trotzdem nur einmal je Thema und Sitzung (``alert_already_sent``).
 #: 2 = 09.12.2026, Sammelpunkte sind nie selbst ein Treffer.
 #: 3 = 09.12.2026, Ortsangaben je TOP und Prüfregeln Ort/Vorhaben.
-ZUORDNUNG_STAND = 3
+#: 4 = 10.12.2026, Straßenbenennungen nie, Ortsnamen in Anführungszeichen.
+ZUORDNUNG_STAND = 4
 
 
 def _zuordnungs_stand(agenda_hash: str) -> str:

@@ -317,6 +317,28 @@ def test_sammelpunkt_bleibt_nicht_allein_stehen(monkeypatch):
     assert watcher._classify_agenda(session, topics, store=_Store()) == {}
 
 
+def test_strassenbenennung_ist_nie_ein_themen_treffer(monkeypatch):
+    """Tims Entscheidung 10.12.2026: Straßenbenennungen melden wir zu keinem
+    Thema. Über ihren Ort trafen sie jedes Stadtteil-Thema in der Nähe.
+    Umbenennungen und die Benennung von Ausschussmitgliedern bleiben."""
+    from council import watcher
+    from council.scraper import AgendaItem, CouncilSession
+
+    session = CouncilSession(
+        ksinr=4655, committee="Verkehrsausschuss", session_date="2026-12-14", session_time="17:00",
+        location="", agenda_items=[
+            AgendaItem(item_number="Ö 10", title='Straßenbenennung "Alexanderheide" - Beschluss'),
+            AgendaItem(item_number="Ö 11", title="Benennung von Straßen im Baugebiet Eversten-West"),
+            AgendaItem(item_number="Ö 12", title="Umbenennung der Mohrstraße in Hermann-Mohr-Straße"),
+            AgendaItem(item_number="Ö 13", title="Benennung beratender Mitglieder für den Verkehrsausschuss"),
+        ])
+    antwort = _Antwort('{"matches": [{"topic_index": 1, "items": ['
+                       '{"number": "Ö 10"}, {"number": "Ö 11"}, {"number": "Ö 12"}, {"number": "Ö 13"}]}]}')
+    monkeypatch.setattr(watcher.llm, "chat_complete", lambda **kw: antwort)
+    topics = [{"id": 1, "name": "Fliegerhorst", "description": "Alles zum Fliegerhorst"}]
+    assert watcher._classify_agenda(session, topics) == {0: ["Ö 12", "Ö 13"]}
+
+
 def test_pruefung_greift_auch_ohne_vorlage(monkeypatch):
     """DER Fehler hinter Tims Befund 15.08.: „Ö 7 Aktueller Planungsstand
     Spielplatz Eversten Holz" trug die Marke „dein Thema · Wohnheim Tegelbusch".
