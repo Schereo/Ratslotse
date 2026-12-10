@@ -197,7 +197,7 @@ def test_deploy_alarmiert_wenn_er_abbricht():
     assert "steps.cutover.outputs.begonnen" in lauf
 
 
-def test_erreichbarkeit_prueft_von_aussen_und_regelmaessig():
+def test_erreichbarkeit_prueft_von_aussen_und_regelmaessig(monkeypatch):
     """Die Prüfung, die `check_herzschlag.py` in seinem Docstring als fehlend
     beschreibt: von außerhalb der Maschine, nach einem Takt, ohne Cron."""
     wf = _workflow("ops-erreichbarkeit.yml")
@@ -207,9 +207,16 @@ def test_erreichbarkeit_prueft_von_aussen_und_regelmaessig():
     assert ausloeser["schedule"][0]["cron"]
     schritte = wf["jobs"]["probe"]["steps"]
     probe = " ".join(str(s.get("run", "")) for s in schritte)
-    assert "/api/health" in probe, "genau der Endpunkt, den die Barriere auf 503 zieht"
+    assert "scripts/ops_erreichbarkeit.py" in probe
+    from scripts import ops_erreichbarkeit as oe
+    monkeypatch.setattr(oe, "abruf", lambda _url: (0, ""))
+    pfade = {p.pfad.split("?")[0] for b in oe.bereiche("http://nirgends") for p in b.proben}
+    assert "/api/health" in pfade, "genau der Endpunkt, den die Barriere auf 503 zieht"
+    # Ein Gast-Aufruf einer Ratsseite geht eine andere Strecke als die
+    # Startseite; nur diese war vom 08. bis 10.12.2026 kaputt.
+    assert "/council/decision" in pfade
     # Mehrfach prüfen, bevor Alarm geschlagen wird: ein Aussetzer ist Netz.
-    assert "for versuch in" in probe
+    assert oe.VERSUCHE >= 2
 
 
 def test_deploy_bricht_nur_am_kern_ab():

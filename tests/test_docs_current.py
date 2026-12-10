@@ -507,6 +507,7 @@ _ENV_TOKEN = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")
 #: Variablen, die der Code liest und die bewusst nicht in der Doku stehen.
 ENV_NOT_DOCUMENTED: dict[str, str] = {
     "GITHUB_OUTPUT": "setzt GitHub Actions selbst",
+    "GITHUB_STEP_SUMMARY": "setzt GitHub Actions selbst (Zusammenfassung eines Laufs)",
     "XDG_CACHE_HOME": "Standard des Betriebssystems für den Cache-Ordner",
     "NODE_ENV": "setzt Next selbst",
     "TELEGRAM_CHAT_ID": "nur die Migration alter Datenbanken aus der Zeit des Telegram-Bots liest sie",
