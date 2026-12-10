@@ -28,6 +28,58 @@ Docstrings der Dateien: [Referenz: Eval-Läufe](/docs/referenz/eval-laeufe/).
 erwartet`, `FP = zu viel`, `FN = verpasst`, aggregiert über alle Fälle. So werden
 Über- *und* Unter-Matching gleichzeitig gemessen.
 
+## Themen-Wächter an echten Themen
+
+`watcher` prüft fünf ausgedachte Sitzungen. Ob die Themen, die Leute wirklich
+angelegt haben, die richtigen Tagesordnungspunkte bekommen, misst
+`eval/run_themen_echt.py`. Gemessen wird an allen Themen von Prod und einer
+festen Stichprobe echter Sitzungen (20 Sitzungen aus 18 Gremien seit dem
+10.08.2026), die Pipeline läuft dabei genau wie im Betrieb (beide Stufen).
+
+**Privat.** Themen sind Nutzereingaben. Sie, die Urteile und die Rohergebnisse
+liegen nie im Repo. Gearbeitet wird lokal unter `~/.cache/ratslotse/themen_echt/`.
+Die Ablage ist auf Prod unter `data/eval_gold/themen_echt/`, wo die Themen
+ohnehin liegen. Der Ordner fährt im nächtlichen Backup mit. Unter
+`eval/runs/themen-echt/` stehen nur Kennzahlen.
+
+**Urteile je Paar (Thema, Sitzung, TOP).** 2 = Kern (wer das Thema angelegt
+hat, will davon hören), 1 = Rand (vertretbar, aber nicht nötig), 0 = daneben.
+Rand zählt weder als Fehlalarm noch als verpasst.
+
+**Woher die Urteile kommen.** Geurteilt wird, was irgendein System vorschlägt
+(Pooling):
+
+- die im Betrieb gespeicherten Treffer
+- jede gemessene Variante, Stufe 1 und Ergebnis
+- ein breiter Vorschlagslauf mit einem anderen Modell
+- Stadtteil-Themen, deren TOP einen Ort in diesem Stadtteil nennt
+
+Routine und Sammelpunkte bekommen per Regel eine 0. Den Rest urteilt Haiku 5.5
+vor. Von Hand geprüft werden jedes Pipeline-Paar, jedes Richter-Ja und eine
+Stichprobe der Richter-Neins. Was niemand vorschlägt, gilt als daneben.
+
+**Kennzahlen** auf Ebene der Meldungen, also dessen, was ankommt:
+
+- **Präzision:** Anteil der Meldungen mit mindestens einem Kern- oder Rand-Punkt.
+- **Recall:** Anteil der Paare (Thema, Sitzung) mit einem Kern-Punkt, zu denen
+  eine Meldung einen Kern-Punkt nennt.
+
+Daneben stehen Fehlalarm-Paare, Kern- und Rand-Recall und gemeldete
+Sammelpunkte.
+
+```bash
+python eval/run_themen_echt.py holen                      # Urteile und alte Läufe von Prod — zuerst
+python eval/run_themen_echt.py messen --variante <name>   # ≈ 0,2 $ für 20 Sitzungen
+python eval/run_themen_echt.py richten                    # neue Paare vorurteilen (≈ 0,01 $)
+python eval/run_themen_echt.py pruefliste && …            # von Hand durchsehen, dann: hand
+python eval/run_themen_echt.py bericht                    # Zahlen, Fehlalarme, Verpasstes
+python eval/run_themen_echt.py sichern                    # zurück nach Prod
+```
+
+Stand 09.12.2026: Präzision 88,5 % → 98,8 % (Sammelpunkte), Recall 83,5 % →
+89,9–92,4 % (Ortsangaben und Prüfregeln). Die Streuung zwischen zwei Läufen
+liegt bei 1–2,5 Pp. im Recall.
+
 ## Benchmarks im Admin-Panel
 
 Jede Messung erscheint im Admin-Panel unter *Benchmarks*, gegliedert nach

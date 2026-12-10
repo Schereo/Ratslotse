@@ -405,6 +405,20 @@ class OrteMixin(StoreBasis):
             out.setdefault(r["location_slug"], set()).add((r["district"] or "").casefold())
         return out
 
+    def location_main_districts(self, slugs: list[str]) -> dict[str, str]:
+        """Der überwiegende Ortsbereich je Ort (``council_locations.district``).
+
+        Die enge Lesart neben :meth:`location_districts`: für Themen, die nicht
+        jede lange Straße in fünf Stadtteile ziehen sollen.
+        """
+        slugs = [s for s in slugs if s]
+        if not slugs:
+            return {}
+        platz = ",".join("?" * len(slugs))
+        return {r["slug"]: r["district"] for r in self._conn.execute(
+            f"SELECT slug, district FROM council_locations WHERE slug IN ({platz}) "
+            f"AND district IS NOT NULL AND district != ''", slugs).fetchall()}
+
     def street_locations_to_refine(self, limit: int | None = None) -> list[dict]:
         """Straßen ohne vollständige Geometrie — Einzelsegment oder gar keine.
 

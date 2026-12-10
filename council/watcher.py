@@ -71,8 +71,10 @@ def _classify_agenda(session: CouncilSession, topics: list[dict],
     if not session.agenda_items or not topics:
         return {}
 
+    orte = _ortsangaben(store, session)
     items_text = "\n".join(
         f"{i.item_number}: {i.title}" + (f" [{i.template_number}]" if i.template_number else "")
+        + (f" (Ort: {', '.join(orte[i.item_number])})" if orte.get(i.item_number) else "")
         for i in session.agenda_items
         if i.is_public
     )
@@ -143,7 +145,8 @@ def _classify_agenda(session: CouncilSession, topics: list[dict],
         roh = m.get("items")
         if roh is None:
             roh = [{"number": n} for n in m.get("item_numbers", [])]
-        nums = _ohne_sammelpunkte(session, _verifiziere_items(session, roh))
+        nums = _ohne_strassenbenennungen(
+            session, _ohne_sammelpunkte(session, _verifiziere_items(session, roh)))
         if 0 <= idx < len(topics) and nums:
             vorschlaege.append((idx, nums))
 
@@ -155,10 +158,75 @@ def _classify_agenda(session: CouncilSession, topics: list[dict],
     result: dict[int, list[str]] = {}
     for idx, nums in vorschlaege:
         if auszuege or kurzfassungen:
-            nums = _pruefe_am_text(session, topics[idx], nums, auszuege, kurzfassungen)
+            nums = _pruefe_am_text(session, topics[idx], nums, auszuege, kurzfassungen, orte=orte)
         if nums:
             result[idx] = nums
     return result
+
+
+_ANGEFUEHRT = re.compile(r'[„"“]([^„"“”]+)[“"”]')
+
+#: Straßenbenennungen melden wir zu keinem Thema (Tims Entscheidung
+#: 10.12.2026: „die sind echt nicht wichtig"). Sie stehen in fast jedem
+#: Verkehrsausschuss und trafen über ihren Ort jedes Stadtteil-Thema in der
+#: Nähe. Bewusst eng: Umbenennungen bleiben (die der Mohrstraße war eine
+#: politische Debatte), ebenso die Benennung von Ausschüssen und Mitgliedern.
+_STRASSENBENENNUNG = re.compile(
+    r"^\s*(Stra(ß|ss)enbenennung"
+    r"|Benennung\s+(einer|von|eines|zweier)\s+(neuen\s+)?(Stra(ß|ss)en?\b|Platzes|Wege?s?\b))",
+    re.IGNORECASE)
+
+
+def _ohne_strassenbenennungen(session: CouncilSession, nums: list[str]) -> list[str]:
+    titel = {i.item_number: i.title for i in session.agenda_items}
+    return [n for n in nums if not _STRASSENBENENNUNG.match(titel.get(n, ""))]
+
+
+def _ortsangaben(store, session: CouncilSession) -> dict[str, list[str]]:
+    """item_number → Stadtteile der Orte, die der Titel nennt.
+
+    „Widmung der Straße Sylter Ring" sagt einem Sprachmodell nicht, dass das
+    in Eversten liegt; die Ortsdaten des Bestands wissen es. Im Benchmark vom
+    09.12.2026 (``eval/run_themen_echt.py``) war das die größte Gruppe
+    verpasster Meldungen: Stadtteil-Themen, deren TOP nur eine Straße nennt.
+
+    Dieselbe Ortserkennung wie für Beschlüsse, ohne Modell. Ein Stadtteil je
+    Ort — der überwiegende (``council_locations.district``), nicht jeder, den
+    eine lange Straße berührt; sonst schleppte die Alexanderstraße fünf
+    Stadtteile in jedes Thema. Best-effort: ohne Ortsdaten gibt es keine
+    Angabe, nie einen Fehler.
+    """
+    if store is None:
+        return {}
+    try:
+        from .locations import extract_explicit_locations, location_slug
+
+        je_punkt: dict[str, list[tuple[str, str]]] = {}
+        for item in session.agenda_items:
+            if item.is_public:
+                je_punkt[item.item_number] = [
+                    (location_slug(o["name"]), o["name"] if o["kind"] == "district" else "")
+                    for o in extract_explicit_locations(item.title, source="title")]
+                # Namen in Anführungszeichen („Alexanderheide“, "Alte Fleiwa"):
+                # Die Ortserkennung findet nur Straßen- und Katalognamen, der
+                # Ortsbestand kennt mehr. Ein unbekannter Name kostet nichts.
+                je_punkt[item.item_number] += [
+                    (location_slug(name), "") for name in _ANGEFUEHRT.findall(item.title)
+                    if 3 <= len(name) <= 60]
+        bereiche = store.location_main_districts(
+            sorted({slug for orte in je_punkt.values() for slug, _ in orte if slug}))
+    except Exception:  # noqa: BLE001 — Anreicherung ist Kür, nie Blocker
+        return {}
+    aus: dict[str, list[str]] = {}
+    for nr, orte in je_punkt.items():
+        namen: list[str] = []
+        for slug, stadtteil in orte:
+            for name in (stadtteil, bereiche.get(slug, "")):
+                if name and name not in namen:
+                    namen.append(name)
+        if namen:
+            aus[nr] = namen
+    return aus
 
 
 def _unterpunkte(session: CouncilSession) -> dict[str, list[str]]:
@@ -238,7 +306,8 @@ def _kurzfassungen(store, session: CouncilSession) -> dict[str, str]:
 
 
 def _pruefe_am_text(session: CouncilSession, topic: dict, nums: list[str],
-                    auszuege: dict[str, str], kurzfassungen: dict[str, str]) -> list[str]:
+                    auszuege: dict[str, str], kurzfassungen: dict[str, str],
+                    orte: dict[str, list[str]] | None = None) -> list[str]:
     """Zweite Stufe: Kandidaten am Inhalt gegenprüfen, nicht nur am Titel.
 
     Beleg je Kandidat ist der Vorlagentext — und wo es keinen gibt, die
@@ -271,7 +340,13 @@ def _pruefe_am_text(session: CouncilSession, topic: dict, nums: list[str],
     for n in nums:
         item = per_nr.get(n)
         label, text = belege[n]
-        zeilen.append(f"{n}: {item.title if item else n}\n    {label or 'Vorlage'}: {text or '—'}")
+        kopf = f"{n}: {item.title if item else n}"
+        oben = per_nr.get(n.rsplit(".", 1)[0]) if "." in n else None
+        if oben is not None:
+            kopf += f"\n    (unter: {oben.title})"
+        if (orte or {}).get(n):
+            kopf += f"\n    Ort: {', '.join((orte or {})[n])}"
+        zeilen.append(f"{kopf}\n    {label or 'Vorlage'}: {text or '—'}")
     try:
         answer = llm.chat_complete(
             model=MODEL, response_format={"type": "json_object"}, temperature=0,
@@ -429,7 +504,9 @@ def _melden(ratslotse_store, owner: dict, art: str, title: str, html: str, url: 
 #: ordnet der nächste Lauf jede kommende Sitzung einmal neu zu; gemeldet wird
 #: trotzdem nur einmal je Thema und Sitzung (``alert_already_sent``).
 #: 2 = 09.12.2026, Sammelpunkte sind nie selbst ein Treffer.
-ZUORDNUNG_STAND = 2
+#: 3 = 09.12.2026, Ortsangaben je TOP und Prüfregeln Ort/Vorhaben.
+#: 4 = 10.12.2026, Straßenbenennungen nie, Ortsnamen in Anführungszeichen.
+ZUORDNUNG_STAND = 4
 
 
 def _zuordnungs_stand(agenda_hash: str) -> str:

@@ -1,0 +1,55 @@
+{
+ "schema": 1,
+ "benchmark": "themen-echt",
+ "label": "orte-pruefregeln-final",
+ "started_at": "2026-12-09T21:18:25",
+ "environment": "local",
+ "code": {
+  "commit": "3ca4140ba",
+  "branch": "feat/themen-benchmark-echt",
+  "dirty": true
+ },
+ "models": {
+  "council_watcher": "openai/gpt-5.6-luna"
+ },
+ "judge": "anthropic/claude-haiku-5.5",
+ "variant": "orte-pruefregeln-final",
+ "flags": null,
+ "dataset": {
+  "path": null,
+  "sha256": null,
+  "cases": null,
+  "sample": 20
+ },
+ "data": "Prod-Themen vom 2026-12-09 (96 verschiedene), 20 Sitzungen seit 2026-08-10, 3000 Urteile (hand, regel, richter)",
+ "metrics": {
+  "meldungen": 85,
+  "meldungen_berechtigt": 84,
+  "meldungen_falsch": 1,
+  "meldungen_ungeprueft": 0,
+  "meldungen_noetig": 79,
+  "meldungen_verpasst": 7,
+  "praezision_meldungen": 0.9882,
+  "recall_meldungen": 0.9114,
+  "f1_meldungen": 0.9482,
+  "paare": 157,
+  "paare_ungeprueft": 0,
+  "paare_fehlalarm": 1,
+  "anteil_fehlalarm_paare": 0.0064,
+  "kern_recall": 0.8815,
+  "rand_recall": 0.2434,
+  "sammelpunkte_gemeldet": 0,
+  "quality": 0.9482,
+  "hard_findings": 1
+ },
+ "cost_usd": 0.1397,
+ "duration_s": 107.5,
+ "latency_ms": null,
+ "purpose": "Dritter Lauf mit dem endgültigen Prüf-Prompt (Beispiel im Prompt ausgetauscht).",
+ "conclusion": "Recall 91,1 %, Präzision 98,8 % — im Band der beiden Läufe davor (89,9/92,4 %).",
+ "comparable": true,
+ "note": "Rohergebnis privat (Nutzerthemen): ~/.cache/ratslotse/themen_echt/laeufe/20261209-211826-orte-pruefregeln-final.json",
+ "raw": null,
+ "raw_extra": null,
+ "source": "eval/run_themen_echt.py"
+}
