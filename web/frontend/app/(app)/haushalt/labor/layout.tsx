@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Haushalt selbst durchrechnen",
   description: "Selbst ausprobieren: Was ändert sich, wenn die Stadt anders plant?",
+  alternates: { canonical: "/haushalt/labor" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

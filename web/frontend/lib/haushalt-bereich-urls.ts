@@ -33,9 +33,15 @@ export function bereichAusSlug(slug: string): Bereich | null {
     || b.aliase.some((a) => bereichSlug(a) === wanted)) ?? null;
 }
 
+/** The one address of an area page — sitemap and canonical alike, so that
+ *  an alias or a typed title (`?name=Schulen`) points at the same page. */
+export function bereichHref(b: Bereich): string {
+  return `/haushalt/bereich?name=${encodeURIComponent(bereichSlug(b.name))}`;
+}
+
 /** The address of every area page — for the sitemap. */
 export function bereichSeiten(): string[] {
-  return BEREICHE.map((b) => `/haushalt/bereich?name=${encodeURIComponent(bereichSlug(b.name))}`);
+  return BEREICHE.map(bereichHref);
 }
 
 /** The area-specific addresses of `/haushalt/bereich?name=<slug>`. */

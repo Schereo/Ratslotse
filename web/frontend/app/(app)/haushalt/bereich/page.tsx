@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { HaushaltSeite } from "@/components/haushalt/server-seite";
-import { bereichAusSlug, bereichUrls } from "@/lib/haushalt-bereich-urls";
+import { bereichAusSlug, bereichHref, bereichUrls } from "@/lib/haushalt-bereich-urls";
 import View from "./view";
 
 type Props = { searchParams: Promise<{ name?: string | string[] }> };
@@ -14,8 +14,14 @@ async function bereichName(searchParams: Props["searchParams"]): Promise<string>
  *  hit list nothing. The template of haushalt/layout.tsx adds the city. */
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const b = bereichAusSlug(await bereichName(searchParams));
+  // Not known here (the view may still find it in its data): no canonical
+  // rather than a wrong one.
   if (!b) return {};
-  return { title: b.name, description: `${b.klartext} Plan und Ist aus dem Haushalt der Stadt Oldenburg.` };
+  return {
+    title: b.name,
+    description: `${b.klartext} Plan und Ist aus dem Haushalt der Stadt Oldenburg.`,
+    alternates: { canonical: bereichHref(b) },
+  };
 }
 
 /** For guests the page comes from the server with its data
