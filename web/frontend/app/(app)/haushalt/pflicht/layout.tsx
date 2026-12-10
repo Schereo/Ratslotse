@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Pflichtausgaben und Spielraum",
   description: "Welche Ausgaben der Stadt gesetzlich vorgeschrieben sind und wo der Rat frei entscheidet.",
+  alternates: { canonical: "/haushalt/pflicht" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

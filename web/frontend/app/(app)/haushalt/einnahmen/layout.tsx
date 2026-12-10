@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Einnahmen der Stadt",
   description: "Steuern, Zuweisungen und Gebühren: die Einnahmen der Stadt Oldenburg.",
+  alternates: { canonical: "/haushalt/einnahmen" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

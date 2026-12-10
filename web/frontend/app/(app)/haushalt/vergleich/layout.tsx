@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Oldenburg im Städtevergleich",
   description: "Oldenburgs Finanzen im Vergleich mit anderen Städten.",
+  alternates: { canonical: "/haushalt/vergleich" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

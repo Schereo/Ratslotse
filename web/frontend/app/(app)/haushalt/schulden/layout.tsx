@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Schulden der Stadt",
   description: "Kredite, Tilgung und Schuldenstand der Stadt Oldenburg.",
+  alternates: { canonical: "/haushalt/schulden" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

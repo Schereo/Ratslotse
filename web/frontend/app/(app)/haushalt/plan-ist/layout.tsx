@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Plan und tatsächliches Ergebnis",
   description: "Haushaltsplan gegen Jahresabschluss: was geplant war und was daraus wurde.",
+  alternates: { canonical: "/haushalt/plan-ist" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

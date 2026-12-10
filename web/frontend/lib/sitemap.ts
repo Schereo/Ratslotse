@@ -16,6 +16,7 @@ import {
   archivHref, decisionHref, personHref, punktHref, ratsmitgliederHref, sitzungHref, sucheHref, themaHref,
 } from "./routes";
 import { bereichSeiten } from "./haushalt-bereich-urls";
+import { STEUERARTEN, steuerHref } from "./haushalt-taxes";
 import { HAUSHALT_SEITEN } from "./haushalt-ssr";
 import type { ApiAntwort } from "./vertrag";
 
@@ -66,8 +67,10 @@ export function sitemapIndexXml(entries: SitemapEntry[]): string {
  *  environment gate — 404 on prod, so only listed in the dev build. */
 export function fixedPages(devBuild: boolean, themen: string[], listen: string[]): SitemapEntry[] {
   // The budget pages, and per area its own page instead of the bare
-  // /haushalt/bereich (which shows nearly nothing without `?name=`).
-  const haushalt = [...HAUSHALT_SEITEN.filter((p) => p !== "/haushalt/bereich"), ...bereichSeiten()];
+  // /haushalt/bereich (which shows nearly nothing without `?name=`). Per tax
+  // too: /haushalt/steuer is the trade tax, the others hang on `?art=`.
+  const steuern = STEUERARTEN.map(steuerHref).filter((p) => p !== "/haushalt/steuer");
+  const haushalt = [...HAUSHALT_SEITEN.filter((p) => p !== "/haushalt/bereich"), ...bereichSeiten(), ...steuern];
   const pages = ["/", sucheHref(), ...haushalt, "/docs", "/hilfe", "/impressum", "/datenschutz"];
   if (devBuild) {
     pages.push("/kommunalwahl", "/kommunalwahl/naehe", "/kommunalwahl/check", "/kommunalwahl/methodik",
