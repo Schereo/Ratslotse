@@ -1,4 +1,5 @@
-# Prüft von AUSSERHALB der Maschine, ob ratslotse.de antwortet.
+# Prüft von AUSSERHALB der Maschine, ob ratslotse.de antwortet — so, wie
+# Besucher und Suchmaschinen es sehen (scripts/ops_erreichbarkeit.py).
 #
 # Die Lücke, die das schließt, stand bis heute als Absatz in
 # `scripts/check_herzschlag.py`: „Stirbt der Cron-Dienst als GANZES, stirbt
@@ -57,37 +58,12 @@ jobs:
       # die Frage, ob gerade deployt wird.
       - name: Prod anpingen
         id: probe
-        run: |
-          set -u
-          BASIS="https://ratslotse.de"
-          # Diese drei fasst der Reverse-Proxy, das Frontend und das Backend
-          # an — zusammen sagen sie, welche Schicht steht. /api/health ist die
-          # wichtigste: Sie ist genau der Endpunkt, den die Wartungsbarriere
-          # auf 503 zieht.
-          PFADE="/ /api/health /api/app-config"
-          # Dreimal, mit Pause. Ein einzelner Aussetzer ist Netz, kein
-          # Ausfall — und ein falscher Alarm um drei Uhr nachts kostet mehr
-          # Vertrauen, als er wert ist.
-          for versuch in 1 2 3; do
-            KAPUTT=""
-            for p in $PFADE; do
-              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$BASIS$p" || echo 000)
-              echo "Versuch $versuch: $p -> $code"
-              case "$code" in
-                2*|3*) ;;
-                *) KAPUTT="$KAPUTT $p:$code" ;;
-              esac
-            done
-            if [ -z "$KAPUTT" ]; then
-              echo "Alles erreichbar (Versuch $versuch)."
-              echo "ok=1" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            [ "$versuch" -lt 3 ] && sleep 20
-          done
-          echo "ok=0" >> "$GITHUB_OUTPUT"
-          echo "befund=$KAPUTT" >> "$GITHUB_OUTPUT"
-          echo "NICHT ERREICHBAR:$KAPUTT"
+        # Jede Seitenart, wie ein Gast oder Googlebot sie abruft, mit dem,
+        # was im Dokument stehen muss (scripts/ops_erreichbarkeit.py). Bis
+        # 12/2026 standen hier nur `/`, `/api/health` und `/api/app-config` —
+        # und blieben zwei Tage grün, während jede Ratsseite Gästen 500 gab.
+        # Dreimal mit Pause; wiederholt wird nur, was scheiterte.
+        run: python3 -I scripts/ops_erreichbarkeit.py
 
       # Ab hier nur noch, wenn etwas nicht antwortet. Der SSH-Zugang wird
       # einmal eingerichtet und von den Schritten darunter mitbenutzt: erst
@@ -176,9 +152,9 @@ jobs:
         run: |
           set -e
           ssh -o ConnectTimeout=20 target 'cd ~/app && .venv/bin/python - --root . \
-            --betreff "Ratslotse – ratslotse.de ist nicht erreichbar" \
+            --betreff "Ratslotse – Störung von außen gesehen" \
             --zustand \
-            --text "Der Anpinger von ausserhalb erreicht ratslotse.de nicht. Betroffen:${{ steps.probe.outputs.befund }}
+            --text "Der Anpinger von ausserhalb sieht ratslotse.de nicht so, wie Besucher es sehen sollten. Betroffen:${{ steps.probe.outputs.befund }}
 
           Dreimal im Abstand von 20 Sekunden geprueft, alle drei Male erfolglos.
           Eine laufende Wartungsbarriere war es nicht: ${{ steps.fenster.outputs.reason }}
