@@ -45,7 +45,15 @@ function isPageLoad(req: NextRequest): boolean {
 export function fullPageRewrite(req: NextRequest): NextResponse | null {
   const twin = TWINS[req.nextUrl.pathname];
   if (!twin || req.method !== "GET" || req.cookies.has(SESSION_COOKIE) || !isPageLoad(req)) return null;
-  const url = req.nextUrl.clone();
+  // From `req.url`, not `req.nextUrl.clone()`. Next writes `localhost` for
+  // `127.0.0.1` in `nextUrl`, but compares the rewrite with its own address
+  // (`next start --hostname 127.0.0.1`, deploy/blaugruen). Different origin →
+  // Next takes the rewrite for an external one and fetches
+  // `https://localhost:3002/…` itself, over TLS because the edge sends
+  // `X-Forwarded-Proto: https`. That gave every guest a 500 on every council
+  // page from 08.12. to 10.12.2026, Googlebot included. `req.url` keeps the
+  // raw address only with `skipProxyUrlNormalize` (next.config.mjs).
+  const url = new URL(req.url);
   url.pathname = twin;
   return NextResponse.rewrite(url);
 }
