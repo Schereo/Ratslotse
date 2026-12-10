@@ -157,10 +157,12 @@ def zustand(einheit: str) -> tuple[str, int]:
     return werte.get("ActiveState", "?"), int(werte.get("NRestarts") or 0)
 
 
-def abruf(url: str, zeitlimit: float = 5) -> tuple[int, dict[str, str], bytes]:
+def abruf(url: str, zeitlimit: float = 5,
+          kopf: dict[str, str] | None = None) -> tuple[int, dict[str, str], bytes]:
     """Status, Kopfzeilen, Inhalt. Status 0 heißt: keine Antwort."""
     try:
-        with urllib.request.urlopen(url, timeout=zeitlimit) as r:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=kopf or {}),
+                                    timeout=zeitlimit) as r:
             return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
     except urllib.error.HTTPError as e:
         return e.code, {k.lower(): v for k, v in e.headers.items()}, b""
@@ -193,14 +195,30 @@ def rauchprobe(basis: str) -> int:
                            "--basis", basis], check=False).returncode
 
 
+#: Eine öffentliche Ratsseite, wie der Edge sie für einen Gast schickt: ohne
+#: Cookie, ohne Sec-Fetch-Dest, mit ``X-Forwarded-Proto: https``. Damit geht sie
+#: durch die Umschreibung auf den Zwilling (web/frontend/lib/full-page.ts).
+#: Genau die lieferte vom 08. bis 10.12.2026 jedem Gast 500, während die
+#: Startseite 200 sagte: Ohne die Kopfzeile ging der Aufruf hier durch.
+GAST_SEITE = "/council/archiv"
+EDGE_KOPF = {"X-Forwarded-Proto": "https", "User-Agent": "ratslotse-blaugruen"}
+
+
 def frontend_ok(basis: str) -> bool:
     """Startseite 200, und ein darin verlinktes Skript ist auch da. Das fängt
-    ein Frontend, das aus dem falschen Build-Verzeichnis ausliefert."""
+    ein Frontend, das aus dem falschen Build-Verzeichnis ausliefert. Dazu eine
+    Ratsseite als Gast, so wie Google sie abruft."""
     status, _, inhalt = abruf(basis + "/", 15)
     if status != 200:
         return False
     m = re.search(rb'/_next/static/[^"\'\s<>]+\.js', inhalt)
-    return m is None or abruf(basis + m.group(0).decode(), 10)[0] == 200
+    if m is not None and abruf(basis + m.group(0).decode(), 10)[0] != 200:
+        return False
+    gast = abruf(basis + GAST_SEITE, 20, EDGE_KOPF)[0]
+    if gast != 200:
+        print(f"{GAST_SEITE} als Gast über https: {gast or 'keine Antwort'}")
+        return False
+    return True
 
 
 def umschalten(name: str) -> bool:
