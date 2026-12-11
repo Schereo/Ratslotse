@@ -49,6 +49,14 @@ def test_ratsmitglied_traegt_mandat_und_werkzeuge():
     assert "admin" not in roles.permissions_for(["council_member"])
 
 
+def test_fraktionsmitarbeit_darf_dasselbe_wie_ein_ratsmitglied():
+    """Tims Wunsch 11.12.2026: gleiche Werkzeuge und Rechte, anderer Name.
+    Bekäme das Ratsmitglied später ein Recht dazu, soll das hier auffallen —
+    dann ist zu entscheiden, ob die Fraktionsmitarbeit es auch bekommt."""
+    assert roles.permissions_for(["council_staff"]) == roles.permissions_for(["council_member"])
+    assert roles.primary_role(["council_staff", "council_member"]) == "council_member"
+
+
 def test_werkzeuge_nur_fuer_ratsmitglieder_und_admins():
     """Die Werkzeuge sind ein Bereich für die Ratsarbeit (Tims Wunsch
     22.11.2026) — die Standardrolle trägt das Recht nicht. Fehlte es beim

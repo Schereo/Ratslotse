@@ -110,6 +110,17 @@ ROLES: dict[str, Role] = {
         # Ein Zusatz wie „Recherche Plus“: genau dieses eine Recht.
         permissions=frozenset({"mcp"}),
     ),
+    "council_staff": Role(
+        key="council_staff",
+        label="Fraktionsmitarbeit",
+        description="Dieselben Werkzeuge und Benachrichtigungen wie ein Ratsmitglied, "
+                    "etwa für Mitarbeitende einer Fraktion — ohne als Ratsmitglied zu gelten.",
+        # Tims Wunsch 11.12.2026: „das Gleiche wie die Ratsmitgliederrolle,
+        # aber nicht Ratsmitglied heißen". Darum dieselben Rechte unter
+        # eigenem Namen — die Rechteprüfung sieht keinen Unterschied, nur
+        # Panel, App und die Alt-Spalte `web_users.role` zeigen ihn.
+        permissions=frozenset({"mandate", "council_tools"}),
+    ),
     "council_member": Role(
         key="council_member",
         label="Ratsmitglied",
@@ -137,7 +148,12 @@ ROLES: dict[str, Role] = {
 #: neben jeder anderen Rolle vergeben wird, und soll in der Alt-Spalte nie
 #: eine davon verdrängen — ein Ratsmitglied mit Recherche Plus erscheint dort
 #: als Ratsmitglied, ein Admin als Admin. Dasselbe gilt für *MCP-Zugang*.
-ROLE_ORDER: tuple[str, ...] = ("user", "research_plus", "mcp_access", "council_member", "admin")
+#:
+#: *Fraktionsmitarbeit* steht vor *Ratsmitglied*: Gleiche Rechte, aber wer
+#: beides trägt (etwa nach einem Nachrücken ins Mandat), erscheint als
+#: Ratsmitglied.
+ROLE_ORDER: tuple[str, ...] = ("user", "research_plus", "mcp_access", "council_staff",
+                               "council_member", "admin")
 
 
 def known_roles(roles) -> list[str]:

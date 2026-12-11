@@ -37,7 +37,9 @@ with it):
   model from `COUNCIL_DEEP_PLUS_MODEL` (default GPT-6 Sol);
 - `mcp` — keys for the MCP server;
 - `council_tools` — the *Werkzeuge* section under `/werkzeuge` (since
-  11/2026, held by the council member role; the committee seats for the
+  11/2026, held by the council member role and, since 12/2026, by
+  *Fraktionsmitarbeit* — the same permissions under a name that does not
+  claim a council seat; the committee seats for the
   majority calculator come from `council/committee_seats.py` in the weekly
   run);
 - `admin`.

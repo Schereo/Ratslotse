@@ -22765,7 +22765,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "user" | "research_plus" | "mcp_access" | "council_member" | "admin";
+            key: "user" | "research_plus" | "mcp_access" | "council_staff" | "council_member" | "admin";
             /** Label */
             label: string;
             /** Permissions */
@@ -25076,9 +25076,9 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "user" | "research_plus" | "mcp_access" | "council_member" | "admin";
+            role: "user" | "research_plus" | "mcp_access" | "council_staff" | "council_member" | "admin";
             /** Roles */
-            roles: ("user" | "research_plus" | "mcp_access" | "council_member" | "admin")[];
+            roles: ("user" | "research_plus" | "mcp_access" | "council_staff" | "council_member" | "admin")[];
             /** Saves Conversations */
             saves_conversations?: number | null;
             /**
@@ -25273,12 +25273,12 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "user" | "research_plus" | "mcp_access" | "council_member" | "admin";
+            role: "user" | "research_plus" | "mcp_access" | "council_staff" | "council_member" | "admin";
             /**
              * Roles
              * @default []
              */
-            roles: ("user" | "research_plus" | "mcp_access" | "council_member" | "admin")[];
+            roles: ("user" | "research_plus" | "mcp_access" | "council_staff" | "council_member" | "admin")[];
             /**
              * Status
              * @default pending
@@ -36001,4 +36001,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 8475318bbffee51ab6705cd3ec2920b4c4b3ffa99b2519c259907608a4225dd1
+// vertrag-sha256: 6e232cbb45c93629728e15e9bc3a4c1218541ea6f3443b31b54f520f9eb78bd3
