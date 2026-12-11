@@ -6101,10 +6101,10 @@ def _seed_vorlage(kvonr: int = 4711, template_number: str = "26/0396",
         council._conn.execute(
             "INSERT OR REPLACE INTO council_templates(kvonr, template_number, title, fetched_at) "
             "VALUES (?,?,?,'2026-01-01')", (kvonr, template_number, "Stadionneubau Maastrichter Straße"))
-        for date, committee, result in (stations or []):
+        for datum, committee, result in (stations or []):
             council._conn.execute(
                 "INSERT INTO council_deliberations(kvonr, date, committee, result, fetched_at) "
-                "VALUES (?,?,?,?,'2026-01-01')", (kvonr, date, committee, result))
+                "VALUES (?,?,?,?,'2026-01-01')", (kvonr, datum, committee, result))
     council.close()
 
 

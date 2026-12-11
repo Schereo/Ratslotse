@@ -36586,6 +36586,7 @@
               "user",
               "research_plus",
               "mcp_access",
+              "council_staff",
               "council_member",
               "admin"
             ],
@@ -42349,6 +42350,7 @@
               "user",
               "research_plus",
               "mcp_access",
+              "council_staff",
               "council_member",
               "admin"
             ],
@@ -42361,6 +42363,7 @@
                 "user",
                 "research_plus",
                 "mcp_access",
+                "council_staff",
                 "council_member",
                 "admin"
               ],
@@ -42881,6 +42884,7 @@
               "user",
               "research_plus",
               "mcp_access",
+              "council_staff",
               "council_member",
               "admin"
             ],
@@ -42894,6 +42898,7 @@
                 "user",
                 "research_plus",
                 "mcp_access",
+                "council_staff",
                 "council_member",
                 "admin"
               ],
