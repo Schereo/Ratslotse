@@ -662,3 +662,57 @@ def test_haushaltswerkzeuge_fuer_jeden_schluessel(client):
     r = _rpc(mit, "tools/call", {"name": "cash_position",
                                  "arguments": {"month_from": "2025", "month_to": "2025-03"}})
     assert r.json()["result"]["isError"] is True
+
+
+# ---- Bremsen und Wartung -----------------------------------------------------
+
+def test_nur_werkzeugaufrufe_zaehlen_gegen_die_bremse(client, monkeypatch):
+    """ChatGPT öffnet je Aufruf eine neue Sitzung (07.12.2026: 42 Abweisungen
+    bei 19 Werkzeugaufrufen). Protokoll-Verkehr darf das Werkzeug-Kontingent
+    nicht aufbrauchen; ein abgewiesener Werkzeugaufruf steht als
+    ``rate_limited`` in ``mcp_calls``."""
+    monkeypatch.delenv("DISABLE_RATE_LIMIT", raising=False)
+    monkeypatch.setattr(mcp_router, "_minute", mcp_router.RateLimiter(2, 60))
+    monkeypatch.setattr(mcp_router, "_protokoll", mcp_router.RateLimiter(600, 60))
+    _konto(client)
+    token = _schluessel(client)
+    for _ in range(5):
+        assert _rpc(token, "initialize", {"protocolVersion": "2025-06-18"}).status_code == 200
+        assert _rpc(token, "notifications/initialized", mid=None).status_code == 202
+        assert _rpc(token, "tools/list").status_code == 200
+    aufruf = {"name": "list_committees", "arguments": {}}
+    assert _rpc(token, "tools/call", aufruf).status_code == 200
+    assert _rpc(token, "tools/call", aufruf).status_code == 200
+    r = _rpc(token, "tools/call", aufruf)
+    assert r.status_code == 429 and r.headers["retry-after"] == "60"
+
+    mcp_router.aufrufe_schreiben()
+    store = Store(RATSLOTSE_DB)
+    try:
+        ergebnisse = [z[0] for z in store._conn.execute(
+            "SELECT outcome FROM mcp_calls ORDER BY id")]
+    finally:
+        store.close()
+    assert ergebnisse == ["ok", "ok", "rate_limited"]
+
+
+def test_wartung_im_werkzeug_ist_503_und_kein_fehler(client, monkeypatch):
+    """Sperrt die Release-Wartung die Datenbank mitten im Werkzeugaufruf,
+    bekommt der Agent 503 mit Retry-After (und versucht es erneut) — kein
+    ``isError`` und kein Eintrag in ``request_errors``."""
+    from kern.maintenance import WartungAktiv
+
+    _konto(client)
+    token = _schluessel(client)
+
+    def gesperrt(*_a, **_k):
+        raise WartungAktiv("Release-Wartung aktiv (test)")
+
+    monkeypatch.setattr(mcp_tools, "ausfuehren", gesperrt)
+    r = _rpc(token, "tools/call", {"name": "list_committees", "arguments": {}})
+    assert r.status_code == 503 and r.headers["retry-after"] == "30"
+    store = Store(RATSLOTSE_DB)
+    try:
+        assert store._conn.execute("SELECT COUNT(*) FROM request_errors").fetchone()[0] == 0
+    finally:
+        store.close()

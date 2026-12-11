@@ -1,4 +1,9 @@
-"""Simple in-memory fixed-window rate limiter — no external deps."""
+"""Simple in-memory sliding-window rate limiter — no external deps.
+
+Every call keeps its own timestamp; a bucket counts the calls of the last
+``window_seconds``. There is no fixed window that resets at a boundary.
+The buckets live in process memory, so two processes (blue/green cutover)
+count separately for a moment."""
 from __future__ import annotations
 
 import ipaddress
@@ -63,7 +68,7 @@ class RateLimiter:
             self._calls[key] = [t for t in self._calls[key] if now - t < self.window] + [now]
 
     def check(self, request: Request, *, subject: str | int | None = None) -> None:
-        """Count a request in a fixed-window bucket.
+        """Count a request in a sliding-window bucket.
 
         Authenticated, expensive endpoints can pass a stable account id as
         ``subject``. Anonymous endpoints deliberately keep using the network
