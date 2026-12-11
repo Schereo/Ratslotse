@@ -2213,8 +2213,8 @@ def lies_teilhaushalte(store: CouncilStore, p: Protokoll,
                     versorgt[(year, sub_budget_no)] = (_produkt_signatur(stueck), r)
                     neue_einheiten.add((year, sub_budget_no))
                     je_jahr[year] = je_jahr.get(year, 0) + len(stueck)
-                    for field in STECKBRIEF:
-                        mit_feld[field] += sum(1 for x in stueck if x.get(field))
+                    for feld in STECKBRIEF:
+                        mit_feld[feld] += sum(1 for x in stueck if x.get(feld))
     for year in sorted(je_jahr):
         p.sagen(f"  {year}: {je_jahr[year]} Produkt-Zeilen")
     if dubletten:
@@ -2239,13 +2239,13 @@ def lies_teilhaushalte(store: CouncilStore, p: Protokoll,
         "SELECT COUNT(*) FROM council_products").fetchone()[0]
     p.sagen(f"  Steckbrief-Abdeckung ({gesamt} Produkte in der Tabelle):")
     abdeckung: dict[str, int] = {}
-    for field in STECKBRIEF:
+    for feld in STECKBRIEF:
         n = store._conn.execute(  # noqa: SLF001
-            f"SELECT COUNT(*) FROM council_products WHERE {field} IS NOT NULL "
-            f"AND {field} != ''").fetchone()[0]
-        abdeckung[field] = n
+            f"SELECT COUNT(*) FROM council_products WHERE {feld} IS NOT NULL "
+            f"AND {feld} != ''").fetchone()[0]
+        abdeckung[feld] = n
         anteil = f"{n / gesamt * 100:.1f} %" if gesamt else "–"
-        p.sagen(f"    {field:20s} {n:>5}  ({anteil})")
+        p.sagen(f"    {feld:20s} {n:>5}  ({anteil})")
     return {"neue_jahrgaenge": sorted(je_jahr),
             "neue_einheiten": sorted(neue_einheiten), "dokumente": len(rows),
             "ohne_treffer": ohne, "bestand_geschuetzt": geschuetzt,
