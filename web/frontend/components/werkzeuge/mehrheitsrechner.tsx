@@ -152,7 +152,7 @@ export function Mehrheitsrechner() {
             label="Auswahl teilen"
             path={query ? `${pathname}?${query}` : pathname}
             title="Mehrheitsrechner"
-            hinweis="Der Link öffnet den Rechner mit dieser Auswahl — für Konten mit der Rolle Ratsmitglied."
+            hinweis="Der Link öffnet den Rechner mit dieser Auswahl — für Konten mit Zugang zu den Werkzeugen."
           />
         </div>
       </div>
