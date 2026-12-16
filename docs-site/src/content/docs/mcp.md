@@ -223,7 +223,14 @@ angehängte Anlagen.
   bezahlten wir fremde Schleifen.
 - **Fremdtext wird entschärft.** Texte aus dem Ratsarchiv laufen durch
   denselben Anweisungsfilter wie bei Lotti (`kern/foreign_text.py`).
-- **Bremse je Konto:** 120 Aufrufe in der Minute, 3.000 am Tag.
+- **Bremse je Konto:** 300 Werkzeugaufrufe in der Minute, 10.000 am Tag.
+  Gezählt wird `tools/call`, nicht jede HTTP-Anfrage: ChatGPT verbindet sich
+  vor jedem Aufruf neu und schickt so rund vier Anfragen je Aufruf. Ist die
+  Bremse voll, kommt ein Werkzeugfehler mit Wartezeit statt HTTP 429 — einen
+  429 liest ein Agent als Sperre und gibt auf. Darüber liegt nur gegen
+  Endlosschleifen eine Grenze für alle Anfragen (1.200 je Minute, 40.000 am
+  Tag), die mit 429 antwortet. In der Auswertung stehen gebremste Aufrufe
+  als `rate_limited`.
 
 ## Protokoll
 

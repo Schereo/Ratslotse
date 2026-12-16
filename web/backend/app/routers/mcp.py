@@ -106,11 +106,33 @@ ANLEITUNG_HAUSHALT = (
     "Zahlen — nie vermischen; jeder Wert verweist mit source auf seinen Beleg in sources."
 )
 
-#: Bremse je Konto. Ein Agent fragt in Schleifen — 120 in der Minute reichen
-#: für jede Recherche, die ein Mensch begleitet, und halten eine
-#: Endlosschleife auf, bevor sie den Dienst für alle verlangsamt.
-_minute = RateLimiter(120, 60)
-_tag = RateLimiter(3000, 24 * 3600)
+#: Bremsen je Konto, zwei Stufen. Gezählt werden die Werkzeugaufrufe: Nur sie
+#: tragen Last, und die liegt bei wenigen Millisekunden. ChatGPT verbindet sich
+#: vor JEDEM Aufruf neu (``initialize``, ``notifications/initialized``,
+#: ``tools/list``, dann ``tools/call``) — je HTTP-Anfrage gezählt, war eine
+#: Recherche über alle Ausschüsse (31 Aufrufe in 11 s, 127 Anfragen) am
+#: 16.12.2026 schon über der alten Grenze von 120 Anfragen je Minute.
+#: Ist die Werkzeug-Bremse voll, antwortet der Server mit einem Werkzeugfehler
+#: samt Wartezeit statt mit HTTP 429: Den liest ein Agent als „gesperrt“ und
+#: gibt auf, einen Text mit Wartezeit befolgt er.
+_werkzeug_minute = RateLimiter(300, 60)
+_werkzeug_tag = RateLimiter(10_000, 24 * 3600)
+#: Alle HTTP-Anfragen zusammen, großzügig: hält nur eine Endlosschleife auf,
+#: bevor sie den Dienst für alle verlangsamt.
+_minute = RateLimiter(1200, 60)
+_tag = RateLimiter(40_000, 24 * 3600)
+
+
+def _werkzeug_gebremst(konto_id: int) -> str | None:
+    """Zählt einen Werkzeugaufruf des Kontos — oder sagt, wie lange der Agent
+    warten soll, wenn eine der beiden Werkzeug-Bremsen voll ist."""
+    for bremse, warten in ((_werkzeug_minute, "eine Minute"), (_werkzeug_tag, "bis morgen")):
+        if bremse.ist_voll(subject=konto_id):
+            return (f"Gerade kommen sehr viele Abfragen von diesem Konto. Bitte {warten} "
+                    "warten und den Aufruf dann wiederholen — der Zugang ist nicht gesperrt.")
+    _werkzeug_minute.zaehlen(subject=konto_id)
+    _werkzeug_tag.zaehlen(subject=konto_id)
+    return None
 
 #: Aufrufe zählen, aber höchstens einmal je Minute je Schlüssel schreiben —
 #: dieselbe Drosselung wie der Sitzungs-Zähler (``app.deps``): Ein Commit je
@@ -439,6 +461,11 @@ def _bearbeiten(nachricht: Any, council: CouncilStore, tasks: BackgroundTasks,
             return _fehler(mid, -32602, f"Unbekanntes Werkzeug: {name}")
         beginn = time.monotonic()
         argumente = params.get("arguments")
+        if herkunft is not None and (gebremst := _werkzeug_gebremst(herkunft["owner_id"])):
+            _vermerken(tasks, aufruf_zeile(herkunft, str(name), argumente, "rate_limited",
+                                           None, 0.0))
+            return _ergebnis(mid, {"content": [{"type": "text", "text": gebremst}],
+                                   "isError": True})
 
         def vermerken(ergebnis: str, text: str | None) -> None:
             if herkunft is not None:
