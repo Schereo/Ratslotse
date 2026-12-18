@@ -4742,6 +4742,19 @@ def _page_title(lead: str, *, committee: str | None = None, date: str = "") -> s
     return " · ".join(x for x in (lead, where) if x) + " | Ratslotse"
 
 
+def _decision_search_title(title: str, result: str | None, date: str) -> str:
+    """Keep the official subject ahead of attribution and procedural detail.
+
+    A linked street can be incidental. Never replace the subject with the
+    first entity (ordered by popularity) or a broad policy category.
+    """
+    subject = re.sub(r"\s*\([^()]*\bvom \d{1,2}\.\d{1,2}\.\d{4}\)\s*$", "", title) or title
+    lead = _kuerzen(" ".join(subject.split()), 65)
+    location = "" if "oldenburg" in lead.casefold() else "Oldenburg"
+    context = ", ".join(part for part in (location, date) if part)
+    return " · ".join(part for part in (lead, result, context) if part) + " | Ratslotse"
+
+
 @router.get("/preview/{kind}/{key:path}")
 def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store)) -> SharePreview:
     """Titel + Kurzfassung für die Link-Vorschau — **ohne Anmeldung**.
@@ -4763,7 +4776,7 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Beschluss nicht gefunden.")
         title = (d.get("title") or "Beschluss des Oldenburger Stadtrats").strip()
         result = _PREVIEW_OUTCOME.get(d.get("outcome") or "")
-        kopf = " · ".join(x for x in (d.get("committee"), _datum_lang(d.get("session_date"))) if x)
+        search_title = _decision_search_title(title, result, _preview_datum(d.get("session_date")))
         satz = (d.get("simple_summary") or d.get("summary") or d.get("official_text") or "").strip()
         # Erst kürzen, dann das Ergebnis anhängen: Es ist die wertvollste
         # Information der Karte und darf nie dem Rotstift zum Opfer fallen.
@@ -4773,11 +4786,18 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         if not satz:
             satz = "Tagesordnungspunkt, Ergebnis und Zusammenhang im Ratslotse."
         card = f"{title} — {result}" if result else title
+        datum = _datum_lang(d.get("session_date"))
+        ort = d.get("committee") or "Stadt Oldenburg"
+        if "oldenburg" not in ort.casefold():
+            ort += " der Stadt Oldenburg"
+        wann = f"{ort} am {datum}" if datum else ort
+        # The outcome is stated only as the council info system records it —
+        # no outcome, no claim.
+        kopf_lang = f"{wann} – {result}." if result else f"{wann}."
         return {
             "title": card,
-            "page_title": _page_title(card, committee=d.get("committee"),
-                                      date=_datum_lang(d.get("session_date"))),
-            "description": " ".join(x for x in (f"{kopf}." if kopf else "", satz) if x)[:300],
+            "page_title": search_title,
+            "description": _kuerzen(f"{kopf_lang} {satz}", 220),
         }
 
     if kind == "punkt":

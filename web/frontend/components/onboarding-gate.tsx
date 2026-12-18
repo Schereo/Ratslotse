@@ -65,12 +65,15 @@ export function OnboardingGate() {
     // der Assistent geladen ist und die Marke selbst übernimmt. Er findet sie
     // dann gesetzt und gibt sie frei, genau wie vorher in einem Stück.
     const dran = setup.data?.pending === true;
-    const wartet = !loading && nutzbar && imBereich && (!setup.data || dran);
+    // Let a new account finish its prefilled topic first. The setup stays
+    // pending and can resume when the reader leaves the topics page.
+    const topicDraft = pathname === "/topics" && !!new URLSearchParams(window.location.search).get("neu");
+    const wartet = !loading && nutzbar && imBereich && !topicDraft && (!setup.data || dran);
     const vorher = isFlowDeciding();
     setFlowDeciding(wartet);
     if (vorher && !wartet) window.dispatchEvent(new Event(ONBOARDING_DONE_EVENT));
     if (wartet && dran) setGeholt(true);
-  }, [geholt, loading, nutzbar, imBereich, setup.data]);
+  }, [geholt, loading, nutzbar, imBereich, pathname, setup.data]);
   // Verlässt man das App-Layout, bevor er geholt war: nichts hängen lassen.
   useEffect(() => () => { if (!geholtRef.current) setFlowDeciding(false); }, []);
 
