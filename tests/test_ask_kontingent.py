@@ -142,6 +142,7 @@ def test_bausteine_zaehlen_je_konto_nicht_je_adresse(client, monkeypatch):
     monkeypatch.setattr(emb, "search_wortbeitraege_je_fraktion", lambda *a, **k: [])
     monkeypatch.setattr(emb, "search_wortbeitraege", lambda *a, **k: [])
     for limiter, pfad in ((partei_meinungen_limiter, "/api/council/party-meinungen"),
+                          (partei_meinungen_limiter, "/api/council/party-meinungen/stream"),
                           (debatten_limiter, "/api/council/debates")):
         limiter._calls.clear()
         try:

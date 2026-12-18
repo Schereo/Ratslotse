@@ -14,6 +14,7 @@ import logging
 import os
 import re
 import sqlite3
+from collections.abc import Iterable, Iterator
 from datetime import date
 from typing import Any
 
@@ -4473,11 +4474,80 @@ def _json_array_notfalls_gerettet(content: str) -> list | None:
     return data if isinstance(data, list) and data else None
 
 
-def partei_meinungen(question: str, rows: list[dict], model: str = MODEL) -> list[dict] | None:
-    """Baustein „Das sagen die Parteien" (Task 30): verdichtet Wortbeiträge je
-    Fraktion zu Position + Kernaussage (+ „uneinheitlich"-Flag). None, wenn die
-    Datenlage zu dünn ist (< 2 Fraktionen oder < 4 Beiträge) — der Baustein
-    soll nur bei echten Debatten erscheinen."""
+def _iter_json_array_objects(
+    chunks: Iterable[str],
+    *,
+    raw_out: list[str] | None = None,
+) -> Iterator[dict[str, Any]]:
+    """Yield each top-level JSON object from a streamed ``[{…}, {…}]`` array
+    the moment its closing brace arrives.
+
+    Handles arbitrary chunk boundaries, markdown code fences or preamble text
+    before ``[``, nested objects (``kernaussage``), escaped quotes and braces
+    inside strings, and truncated tails at ``max_tokens``.
+    """
+    in_array = False
+    in_str = False
+    escape = False
+    depth = 0
+    obj_chars: list[str] | None = None
+
+    for chunk in chunks:
+        if not chunk:
+            continue
+        if raw_out is not None:
+            raw_out.append(chunk)
+        for ch in chunk:
+            if not in_array:
+                if ch == "[":
+                    in_array = True
+                continue
+            if in_str:
+                if obj_chars is not None:
+                    obj_chars.append(ch)
+                if escape:
+                    escape = False
+                elif ch == "\\":
+                    escape = True
+                elif ch == '"':
+                    in_str = False
+                continue
+            if ch == '"':
+                in_str = True
+                if obj_chars is not None:
+                    obj_chars.append(ch)
+            elif ch == "{":
+                depth += 1
+                if depth == 1:
+                    obj_chars = ["{"]
+                elif obj_chars is not None:
+                    obj_chars.append(ch)
+            elif ch == "}":
+                if depth > 0:
+                    if obj_chars is not None:
+                        obj_chars.append(ch)
+                    depth -= 1
+                    if depth == 0 and obj_chars is not None:
+                        raw_obj = "".join(obj_chars)
+                        obj_chars = None
+                        try:
+                            parsed = json.loads(raw_obj)
+                        except (json.JSONDecodeError, TypeError):
+                            parsed = None
+                        if isinstance(parsed, dict):
+                            yield parsed
+            elif ch == "]" and depth == 0:
+                in_array = False
+            elif obj_chars is not None:
+                obj_chars.append(ch)
+
+
+def partei_meinungen_gruppen(rows: list[dict]) -> dict[str, list[dict]]:
+    """Group speeches by canonical faction/group label, chronological and capped.
+
+    Sorted by speech count descending (then label) so the prompt — and live
+    streaming — naturally matches RG-09 order without jumping at the end.
+    """
     gruppen: dict[str, list[dict]] = {}
     for r in rows:
         # Kanonisch gruppieren, wo es eine Ratspartei ist: Die Protokolle
@@ -4496,26 +4566,81 @@ def partei_meinungen(question: str, rows: list[dict], model: str = MODEL) -> lis
     # („Institut für Partizipatives Gestalten", „Beratendes Mitglied"). Echte
     # Ratsfraktionen bleiben auch mit einem Beitrag drin — bei ihnen ist die
     # Zeile eine Aussage über den Rat, nicht Beifang.
-    gruppen = {label: v for label, v in gruppen.items()
-               if len(v) >= 2 or ratspartei_label(label)}
-    if len(gruppen) < 2 or sum(len(v) for v in gruppen.values()) < 4:
-        return None
+    gefiltert = {
+        label: sorted(v, key=lambda b: b.get("session_date") or "")[-MAX_BEITRAEGE_JE_PARTEI:]
+        for label, v in gruppen.items()
+        if len(v) >= 2 or ratspartei_label(label)
+    }
+    return dict(sorted(gefiltert.items(), key=lambda kv: (-len(kv[1]), kv[0])))
+
+
+def _partei_meinungen_prompt(question: str, gruppen: dict[str, list[dict]]) -> str:
     teile = []
-    for label in gruppen:
+    for label, beitraege in gruppen.items():
         # Chronologisch (älteste zuerst): so kann die Verdichtung eine
         # Entwicklung benennen („anfangs skeptisch, zuletzt dafür") statt den
         # relevantesten Einzelbeitrag nachzuerzählen (Tims Befund 10.08.).
-        # Der Deckel schneidet VORNE ab — nach Datum sortiert bleiben also die
-        # jüngsten stehen, und die Chronologie im Prompt bleibt intakt.
-        gruppen[label] = sorted(gruppen[label],
-                                key=lambda b: b.get("session_date") or "")[-MAX_BEITRAEGE_JE_PARTEI:]
         zeilen = "\n".join(
             f"  - {b.get('speaker') or '?'} am {_datum_de(b.get('session_date'))}: "
             f"{(b.get('text') or '').strip()[:300]}"
-            for b in gruppen[label])
-        teile.append(f"{label} ({len(gruppen[label])} Beiträge):\n{zeilen}")
-    prompt = prompts.render("party_opinions", question=question.strip()[:300],
-                            contributions=_fremd("\n".join(teile)))
+            for b in beitraege)
+        teile.append(f"{label} ({len(beitraege)} Beiträge):\n{zeilen}")
+    return prompts.render("party_opinions", question=question.strip()[:300],
+                          contributions=_fremd("\n".join(teile)))
+
+
+def _partei_meinung_pruefen(
+    e: object,
+    gruppen: dict[str, list[dict]],
+    gesehen: set[str],
+) -> dict[str, Any] | None:
+    """Validate and enrich one raw party-opinion dict from the LLM."""
+    if not isinstance(e, dict):
+        return None
+    party = e.get("party")
+    if not isinstance(party, str) or party not in gruppen or party in gesehen:
+        return None  # Halluzinations-Guard & Deduplizierung
+    position = str(e.get("position") or "").strip()[:400]
+    if not position:
+        return None
+    kern = e.get("kernaussage") if isinstance(e.get("kernaussage"), dict) else None
+    if kern and not _kernaussage_belegt(kern, gruppen[party]):
+        kern = None  # erfundenes oder fremd zugeschriebenes Zitat: weglassen
+    haltung = str(e.get("stance") or "").strip().lower()
+    gesehen.add(party)
+    return {
+        "party": party,
+        "stance": haltung if haltung in ("dafür", "dagegen", "offen", "gewandelt") else "offen",
+        "position": position,
+        "unanimous": bool(e.get("unanimous", True)),
+        "note": (str(e.get("note")) or "").strip()[:200] or None if e.get("note") else None,
+        "kernaussage": {
+            "text": str(kern.get("text") or "").strip()[:300],
+            "speaker": str(kern.get("speaker") or "").strip()[:80] or None,
+            "date": str(kern.get("date") or "").strip()[:10] or None,
+        } if kern and kern.get("text") else None,
+        "contributions": len(gruppen[party]),
+        # Aufklappbare Zeile (Tims Wunsch): die verdichteten Beiträge im
+        # Wortlaut — dieselben, die auch das LLM gesehen hat.
+        "beitraege_liste": [{
+            "speaker": b.get("speaker"),
+            "date": _datum_de(b.get("session_date")),
+            "art": b.get("kind"),
+            "committee": b.get("committee"),
+            "text": (b.get("text") or "").strip()[:2000],
+        } for b in gruppen[party]],
+    }
+
+
+def partei_meinungen(question: str, rows: list[dict], model: str = MODEL) -> list[dict] | None:
+    """Baustein „Das sagen die Parteien" (Task 30): verdichtet Wortbeiträge je
+    Fraktion zu Position + Kernaussage (+ „uneinheitlich"-Flag). None, wenn die
+    Datenlage zu dünn ist (< 2 Fraktionen oder < 4 Beiträge) — der Baustein
+    soll nur bei echten Debatten erscheinen."""
+    gruppen = partei_meinungen_gruppen(rows)
+    if len(gruppen) < 2 or sum(len(v) for v in gruppen.values()) < 4:
+        return None
+    prompt = _partei_meinungen_prompt(question, gruppen)
     extra = {"extra_body": {"reasoning": {"enabled": False}}} if "deepseek" in model else {}
     # 2000 Token reichten nicht mehr: Mit dem Beschluss-Anker stehen bis zu 15
     # Fraktionen und Verbände im Prompt, die Antwort lief mitten in der AfD-
@@ -4531,37 +4656,43 @@ def partei_meinungen(question: str, rows: list[dict], model: str = MODEL) -> lis
     data = _json_array_notfalls_gerettet(content)
     if data is None:
         return None
-    out = []
-    for e in data:
-        if not isinstance(e, dict) or e.get("party") not in gruppen:
-            continue  # Halluzinations-Guard: nur Fraktionen aus dem Input
-        kern = e.get("kernaussage") if isinstance(e.get("kernaussage"), dict) else None
-        if kern and not _kernaussage_belegt(kern, gruppen[e["party"]]):
-            kern = None  # erfundenes oder fremd zugeschriebenes Zitat: weglassen
-        haltung = str(e.get("stance") or "").strip().lower()
-        out.append({
-            "party": e["party"],
-            "stance": haltung if haltung in ("dafür", "dagegen", "offen", "gewandelt") else "offen",
-            "position": str(e.get("position") or "").strip()[:400],
-            "unanimous": bool(e.get("unanimous", True)),
-            "note": (str(e.get("note")) or "").strip()[:200] or None if e.get("note") else None,
-            "kernaussage": {
-                "text": str(kern.get("text") or "").strip()[:300],
-                "speaker": str(kern.get("speaker") or "").strip()[:80] or None,
-                "date": str(kern.get("date") or "").strip()[:10] or None,
-            } if kern and kern.get("text") else None,
-            "contributions": len(gruppen[e["party"]]),
-            # Aufklappbare Zeile (Tims Wunsch): die verdichteten Beiträge im
-            # Wortlaut — dieselben, die auch das LLM gesehen hat.
-            "beitraege_liste": [{
-                "speaker": b.get("speaker"),
-                "date": _datum_de(b.get("session_date")),
-                "art": b.get("kind"),
-                "committee": b.get("committee"),
-                "text": (b.get("text") or "").strip()[:2000],
-            } for b in gruppen[e["party"]]],
-        })
-    return [e for e in out if e["position"]] or None
+    gesehen: set[str] = set()
+    out = [item for e in data if (item := _partei_meinung_pruefen(e, gruppen, gesehen)) is not None]
+    return out or None
+
+
+def partei_meinungen_stream(
+    question: str,
+    rows: list[dict],
+    model: str = MODEL,
+    *,
+    gruppen: dict[str, list[dict]] | None = None,
+) -> Iterator[dict[str, Any]]:
+    """Streaming twin of :func:`partei_meinungen`: yields each validated
+    faction opinion the moment its JSON object completes in the model stream."""
+    gruppen = gruppen if gruppen is not None else partei_meinungen_gruppen(rows)
+    if len(gruppen) < 2 or sum(len(v) for v in gruppen.values()) < 4:
+        return
+    prompt = _partei_meinungen_prompt(question, gruppen)
+    extra = {"extra_body": {"reasoning": {"enabled": False}}} if "deepseek" in model else {}
+    raw: list[str] = []
+    gesehen: set[str] = set()
+    chunks = llm.chat_stream(
+        model=model, _feature="party_opinions",
+        temperature=0, max_tokens=6000, timeout=ANTWORT_FRIST_S,
+        messages=[{"role": "user", "content": prompt}], **extra,
+    )
+    for obj in _iter_json_array_objects(chunks, raw_out=raw):
+        item = _partei_meinung_pruefen(obj, gruppen, gesehen)
+        if item is not None:
+            yield item
+    if not gesehen and raw:
+        data = _json_array_notfalls_gerettet(_strip_fences("".join(raw)))
+        if data:
+            for e in data:
+                item = _partei_meinung_pruefen(e, gruppen, gesehen)
+                if item is not None:
+                    yield item
 
 
 def _inhaltswoerter(text: str) -> set[str]:

@@ -34,6 +34,7 @@ OFFEN: set[tuple[str, str]] = set()
 KEIN_JSON = {
     ("post", "/api/council/ask"),
     ("post", "/api/council/explain"),
+    ("post", "/api/council/party-meinungen/stream"),
     ("get", "/api/council/deep-research/{job_id}/events"),
     ("get", "/api/council/plan-bild/{document_id}"),
     ("get", "/api/council/documents/{document_id}/page/{page}"),
@@ -50,6 +51,7 @@ KEIN_JSON = {
 KEIN_JSON_MEDIENTYP = {
     ("post", "/api/council/ask"): "text/event-stream",
     ("post", "/api/council/explain"): "text/event-stream",
+    ("post", "/api/council/party-meinungen/stream"): "text/event-stream",
     ("get", "/api/council/deep-research/{job_id}/events"): "text/event-stream",
     ("get", "/api/council/plan-bild/{document_id}"): "image/jpeg",
     ("get", "/api/council/documents/{document_id}/page/{page}"): "image/jpeg",

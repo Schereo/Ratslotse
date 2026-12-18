@@ -49,21 +49,28 @@ export function SuchwegListe({ eintraege, laeuft }: {
   );
 }
 
-/** Die zugeklappte Zeile über der Antwort. */
-export function SuchwegKlappe({ eintraege, laeuft }: {
+/** Die zugeklappte Zeile über der Antwort — oder mit `inKarte` leise im Fuß einer Karte. */
+export function SuchwegKlappe({ eintraege, laeuft, inKarte = false }: {
   eintraege: SuchwegEintrag[]; laeuft: boolean;
+  /** Auf einer weißen Karte braucht der aufgeklappte Kasten eine getönte
+   *  Innenfläche (`bg-muted/40`), sonst verschwimmt Karte in Karte. */
+  inKarte?: boolean;
 }) {
   const [offen, setOffen] = useState(false);
   if (!eintraege.length) return null;
   return (
     <div className="min-w-0">
       <button type="button" onClick={() => setOffen((o) => !o)} aria-expanded={offen}
-        className="inline-flex items-center gap-1 rounded text-xs text-muted-foreground transition-colors hover:text-foreground">
+        className="inline-flex min-h-6 items-center gap-1 rounded text-xs text-muted-foreground transition-colors hover:text-foreground">
         Suchweg · {eintraege.length} {eintraege.length === 1 ? "Schritt" : "Schritte"}
         <ChevronDown className={cn("h-3 w-3 transition-transform", offen && "rotate-180")} aria-hidden />
       </button>
       {offen && (
-        <div className="mt-2 rounded-xl border border-border bg-card/60 px-3.5 py-3">
+        <div className={cn(
+          inKarte
+            ? "mt-1.5 rounded-lg border border-border/80 bg-muted/40 px-3 py-2.5"
+            : "mt-2 rounded-xl border border-border bg-card/60 px-3.5 py-3",
+        )}>
           <SuchwegListe eintraege={eintraege} laeuft={laeuft} />
         </div>
       )}

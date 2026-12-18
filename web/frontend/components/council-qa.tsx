@@ -3265,7 +3265,7 @@ function TeilenKnopf({ turn }: { turn: Turn }) {
  *  war nach jedem Remount weg — der Baustein kam also selbst bei einem
  *  Cache-Treffer unvollständig zurück (Tims Befund 21.08.2026). */
 export const parteiMeinungenCache = new Map<string, {
-  parties: ParteiMeinung[]; ohneBeitraege: string[];
+  parties: ParteiMeinung[]; ohneBeitraege: string[]; suchweg: SuchwegEintrag[];
 }>();
 
 /** Lädt die verdichteten Fraktions-Positionen nach und übergibt sie an
@@ -3275,10 +3275,14 @@ function ParteienBaustein({ question, beschlussIds, answerId, onFrageStellen }: 
   question: string; beschlussIds: number[]; answerId?: string | null;
   onFrageStellen?: (text: string) => void;
 }) {
-  const [parties, setParteien] = useState<ParteiMeinung[] | null>(
-    () => parteiMeinungenCache.get(question)?.parties ?? null);
+  const [parties, setParteien] = useState<ParteiMeinung[]>(
+    () => parteiMeinungenCache.get(question)?.parties ?? []);
   const [ohneBeitraege, setOhneBeitraege] = useState<string[]>(
     () => parteiMeinungenCache.get(question)?.ohneBeitraege ?? []);
+  const [suchweg, setSuchweg] = useState<SuchwegEintrag[]>(
+    () => parteiMeinungenCache.get(question)?.suchweg ?? []);
+  const [laedt, setLaedt] = useState<boolean>(
+    () => !parteiMeinungenCache.has(question));
   // Als Zeichenkette in die Abhängigkeit: Das Array ist bei jedem Render neu,
   // die Belege sind es nicht — sonst liefe der Effekt endlos.
   const idsKey = beschlussIds.join(",");
@@ -3287,38 +3291,112 @@ function ParteienBaustein({ question, beschlussIds, answerId, onFrageStellen }: 
     if (gemerkt) {
       setParteien(gemerkt.parties);
       setOhneBeitraege(gemerkt.ohneBeitraege);
+      setSuchweg(gemerkt.suchweg);
+      setLaedt(false);
       return;
     }
     let aktiv = true;
-    fetch(apiUrl("/council/party-meinungen"), {
-      method: "POST", credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      // Die belegten Beschlüsse mitgeben: Über sie holt der Endpoint die
-      // Aussprache, die ZU diesen Stationen gehört — die Ähnlichkeitssuche
-      // allein fand je Fraktion oft nur einen Beitrag (Tims Befund 21.08.).
-      // Mit der Kennung der Antwort wandert der Block in deren Server-Kopie —
-      // nur so kommt er mit in einen geteilten Link.
-      body: JSON.stringify({ question, decision_ids: idsKey ? idsKey.split(",").map(Number) : [],
-        ...(answerId ? { answer_id: answerId } : {}) }),
-    })
-      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-      .then((b) => {
-        // RG-09: Reihenfolge nach Redeanteil, nicht alphabetisch.
-        const sortiert = ((b.parties as ParteiMeinung[]) ?? [])
-          .slice().sort((a, z) => z.contributions - a.contributions);
-        const ohne = (b.without_speeches as string[]) ?? [];
-        parteiMeinungenCache.set(question, { parties: sortiert, ohneBeitraege: ohne });
-        if (aktiv) {
-          setParteien(sortiert);
-          setOhneBeitraege(ohne);
+    const ctrl = new AbortController();
+    setParteien([]);
+    setOhneBeitraege([]);
+    setSuchweg([]);
+    setLaedt(true);
+
+    // Die belegten Beschlüsse mitgeben: Über sie holt der Endpoint die
+    // Aussprache, die ZU diesen Stationen gehört — die Ähnlichkeitssuche
+    // allein fand je Fraktion oft nur einen Beitrag (Tims Befund 21.08.).
+    // Mit der Kennung der Antwort wandert der Block in deren Server-Kopie —
+    // nur so kommt er mit in einen geteilten Link.
+    const payload = JSON.stringify({
+      question,
+      decision_ids: idsKey ? idsKey.split(",").map(Number) : [],
+      ...(answerId ? { answer_id: answerId } : {}),
+    });
+
+    const anwenden = (roh: ParteiMeinung[], ohne: string[], pfad: SuchwegEintrag[], speichern: boolean) => {
+      // RG-09: Reihenfolge nach Redeanteil, nicht alphabetisch.
+      const sortiert = roh.slice().sort((a, z) => z.contributions - a.contributions);
+      if (speichern) parteiMeinungenCache.set(question, { parties: sortiert, ohneBeitraege: ohne, suchweg: pfad });
+      if (aktiv) {
+        setParteien(sortiert);
+        setOhneBeitraege(ohne);
+        setSuchweg(pfad);
+        setLaedt(false);
+      }
+    };
+
+    (async () => {
+      let res = await fetch(apiUrl("/council/party-meinungen/stream"), {
+        method: "POST", credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+        signal: ctrl.signal,
+      });
+      // Rückfall auf den JSON-Endpunkt, falls ein älterer Server den Strom noch nicht kennt.
+      if (res.status === 404 || res.status === 405) {
+        res = await fetch(apiUrl("/council/party-meinungen"), {
+          method: "POST", credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: payload,
+          signal: ctrl.signal,
+        });
+      }
+      if (!res.ok) throw new Error(String(res.status));
+      const typ = res.headers.get("content-type") ?? "";
+      if (typ.includes("text/event-stream") && res.body) {
+        let gesammelt: ParteiMeinung[] = [];
+        let pfad: SuchwegEintrag[] = [];
+        let fertig = false;
+        await leseSseStrom(res.body, (msg) => {
+          if (!aktiv) return;
+          if (msg.type === "step") {
+            pfad = suchwegWeiter(pfad, msg);
+            setSuchweg(pfad);
+          } else if (msg.type === "party" && msg.party && typeof msg.party === "object") {
+            const eintrag = msg.party as ParteiMeinung;
+            if (!gesammelt.some((x) => x.party === eintrag.party)) {
+              gesammelt = [...gesammelt, eintrag];
+              setParteien(gesammelt);
+            }
+          } else if (msg.type === "done") {
+            fertig = true;
+            const roh = Array.isArray(msg.parties) ? (msg.parties as ParteiMeinung[]) : gesammelt;
+            const ohne = Array.isArray(msg.without_speeches) ? (msg.without_speeches as string[]) : [];
+            anwenden(roh, ohne, pfad, true);
+          }
+        });
+        if (!fertig && aktiv) {
+          // Gerissener Strom: mindestens zwei schon gestreamte Positionen behalten
+          // (ohne Cache), sonst Baustein still ausblenden.
+          anwenden(gesammelt.length >= 2 ? gesammelt : [], [], pfad, false);
         }
-      })
+      } else {
+        const b = await res.json();
+        anwenden((b.parties as ParteiMeinung[]) ?? [], (b.without_speeches as string[]) ?? [], [], true);
+      }
+    })().catch(() => {
       // Fehler NICHT cachen: ein transienter 4xx/5xx soll den Baustein nur
       // für diesen Moment verstecken, nicht bis zum nächsten Voll-Reload.
-      .catch(() => { if (aktiv) setParteien([]); });
-    return () => { aktiv = false; };
+      if (aktiv) {
+        setParteien([]);
+        setLaedt(false);
+      }
+    });
+
+    return () => {
+      aktiv = false;
+      ctrl.abort();
+    };
   }, [question, idsKey, answerId]);
 
-  if (parties !== null && parties.length < 2) return null; // dünne Lage: gar nicht
-  return <ParteienListe parties={parties} ohneBeitraege={ohneBeitraege} onFrageStellen={onFrageStellen} />;
+  if (!laedt && parties.length < 2) return null; // dünne Lage: gar nicht
+  return (
+    <ParteienListe
+      parties={parties}
+      ohneBeitraege={ohneBeitraege}
+      suchweg={suchweg}
+      laedt={laedt}
+      onFrageStellen={onFrageStellen}
+    />
+  );
 }

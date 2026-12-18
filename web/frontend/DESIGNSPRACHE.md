@@ -600,6 +600,16 @@ iOS-Schrift.
   fragen") **bricht um**, jedes Stück bleibt für sich ganz; „Dazu fragen"
   steht am rechten Rand seiner Zeile. Mit Maus sitzt es oben rechts in
   freigehaltenem Raum, damit der Hover-Knopf keine leere Zeile belegt.
+  **Ladezustand und Live-Stream (seit 12/2026):** Statt blinder Skelett-Balken
+  zeigt die Karte beim Laden den echten Suchweg (`SuchwegListe` /
+  `SearchTrailList`: Protokolle durchsuchen, Aussprache zu den belegten
+  Beschlüssen laden, Positionen je Fraktion zusammenfassen). Jede fertige
+  Fraktion läuft direkt nach dem Ende ihres Objekts über der gestrichelten
+  Suchweg-Zeile ein (Reihenfolge nach Beitragszahl, damit am Schluss nichts
+  springt). Sobald alle da sind, klappt der Suchweg an derselben Stelle im
+  Kartenfuß zur leisen Zeile „Suchweg · N Schritte ⌄“ zusammen (`inKarte` /
+  `inCard`: aufgeklappt auf `bg-muted/40` bzw. `RatsColor.stage`, damit Karte
+  nicht in Karte verschwimmt). Geteilte Snapshots tragen keinen Suchweg.
 - **Presse-Block** (RG-06): max 3 Zeilen, gestrichelt, External-Link-Icon,
   nie Fußnoten-Ziel.
 - **Neuigkeiten-Karte** (`components/release-news-card.tsx`, seit 3.0.0; Tims
