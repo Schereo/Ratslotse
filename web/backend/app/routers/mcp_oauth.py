@@ -34,10 +34,12 @@ auf dem iPad geht denselben Weg. Die persönlichen Schlüssel (``rlmcp_…``,
   abgewiesen.
 - **Ein Code einmal.** Ein zweiter Einlöseversuch widerruft die Freigabe;
   ebenso ein schon abgelöstes Erneuerungs-Token.
-- **Bremsen** an Registrierung, Token-Endpunkt und Freigabe — der
-  Token-Endpunkt zählt zusätzlich Fehlversuche je Netzadresse.
-- **CIMD-Abruf ohne SSRF.** Nur https, nur öffentliche Adressen, keine
-  Weiterleitung, drei Sekunden, zehn Kilobyte.
+- **Bremsen** an Registrierung, Token-Endpunkt, Freigabe und CIMD-Abruf —
+  der Token-Endpunkt zählt zusätzlich Fehlversuche je Netzadresse; CIMD-Abrufe
+  sind je Netzadresse und in der Gesamtparallelität gedeckelt.
+- **CIMD-Abruf ohne SSRF und ohne Tröpfel-Hänger.** Nur https, nur
+  öffentliche Adressen, keine Weiterleitung, feste Gesamtfrist von drei
+  Sekunden, zehn Kilobyte roh wie entpackt (inkl. gzip/deflate).
 
 Opake Tokens statt JWT: Ein Widerruf wirkt sofort, und es ist dasselbe Muster
 wie bei den persönlichen Schlüsseln (nur der SHA-256 liegt in der Datenbank).
@@ -53,11 +55,15 @@ import logging
 import re
 import secrets
 import socket
+import ssl
+import threading
 import time
+import zlib
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal, cast
 from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 
+import httpcore
 import httpx
 from fastapi import APIRouter, Body, Depends, Form, HTTPException, Request, status
 from fastapi.responses import JSONResponse
@@ -109,6 +115,12 @@ _token_fehler = RateLimiter(20, 600)
 #: Freigaben je Konto: 30 in der Stunde reichen für jedes Herumprobieren.
 _freigeben = RateLimiter(30, 3600)
 _widerrufen = RateLimiter(60, 60)
+#: CIMD-Steckbrief-Abrufe: je Netzadresse höchstens 10 in zehn Minuten, und
+#: serverweit höchstens vier gleichzeitig — sonst blockieren langsame fremde
+#: Server die Arbeitsthreads und blähen den Zwischenspeicher auf.
+_cimd_abruf_bremse = RateLimiter(10, 600)
+CIMD_MAX_GLEICHZEITIG = 4
+_cimd_slots = threading.BoundedSemaphore(CIMD_MAX_GLEICHZEITIG)
 
 _PKCE = re.compile(r"^[A-Za-z0-9\-._~]{43,128}$")
 #: Eigenes Schema einer App auf dem Gerät (RFC 8252, 7.1), etwa
@@ -241,6 +253,13 @@ def cimd_adresse_ok(client_id: str) -> bool:
             and not t.fragment and "@" not in t.netloc and t.port in (None, 443))
 
 
+def _ip_oeffentlich(adresse: str) -> bool:
+    try:
+        return ipaddress.ip_address(adresse.split("%")[0]).is_global
+    except ValueError:
+        return False
+
+
 def _oeffentlich(host: str) -> bool:
     """Löst der Name nur auf öffentliche Adressen auf? Sonst könnte jeder,
     der sich als Client ausgibt, unseren Server Anfragen ins eigene Netz
@@ -249,61 +268,243 @@ def _oeffentlich(host: str) -> bool:
         adressen = {i[4][0] for i in socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)}
     except OSError:
         return False
-    if not adressen:
-        return False
-    for a in adressen:
+    return bool(adressen) and all(_ip_oeffentlich(str(a)) for a in adressen)
+
+
+class _FristStream(httpcore.NetworkStream):
+    """Hält eine gemeinsame Gesamtfrist über TLS, Schreiben und alle Reads ein."""
+
+    def __init__(self, inner: httpcore.NetworkStream, frist: float) -> None:
+        self._inner = inner
+        self._frist = frist
+
+    def _rest(self, timeout: float | None, fehler: type[httpcore.TimeoutException]) -> float:
+        rest = self._frist - time.monotonic()
+        if rest <= 0:
+            raise fehler("CIMD deadline exceeded")
+        return rest if timeout is None else min(timeout, rest)
+
+    def read(self, max_bytes: int, timeout: float | None = None) -> bytes:
+        return self._inner.read(max_bytes, timeout=self._rest(timeout, httpcore.ReadTimeout))
+
+    def write(self, buffer: bytes, timeout: float | None = None) -> None:
+        self._inner.write(buffer, timeout=self._rest(timeout, httpcore.WriteTimeout))
+
+    def close(self) -> None:
+        self._inner.close()
+
+    def start_tls(
+        self,
+        ssl_context: ssl.SSLContext,
+        server_hostname: str | None = None,
+        timeout: float | None = None,
+    ) -> httpcore.NetworkStream:
+        tls = self._inner.start_tls(
+            ssl_context,
+            server_hostname=server_hostname,
+            timeout=self._rest(timeout, httpcore.ConnectTimeout),
+        )
+        return _FristStream(tls, self._frist)
+
+    def get_extra_info(self, info: str) -> Any:
+        return self._inner.get_extra_info(info)
+
+
+class _FristBackend(httpcore.SyncBackend):
+    """Verbindet nur zu öffentlichen Zielen und kürzt jeden Versuch auf die
+    verbleibende Gesamtfrist — auch bei mehreren A/AAAA-Einträgen."""
+
+    def __init__(self, frist: float) -> None:
+        self._frist = frist
+
+    def connect_tcp(
+        self,
+        host: str,
+        port: int,
+        timeout: float | None = None,
+        local_address: str | None = None,
+        socket_options: Any = None,
+    ) -> httpcore.NetworkStream:
+        if self._frist - time.monotonic() <= 0:
+            raise httpcore.ConnectTimeout("CIMD deadline exceeded")
         try:
-            if not ipaddress.ip_address(str(a).split("%")[0]).is_global:
-                return False
-        except ValueError:
-            return False
-    return True
+            infos = socket.getaddrinfo(host, port, 0, socket.SOCK_STREAM)
+        except OSError as exc:
+            raise httpcore.ConnectError(str(exc)) from exc
+        ziele = list(dict.fromkeys(str(i[4][0]) for i in infos))
+        if not ziele or not all(_ip_oeffentlich(ip) for ip in ziele):
+            raise httpcore.ConnectError("Target address is not public")
+        letzter: Exception | None = None
+        for ip in ziele:
+            rest = self._frist - time.monotonic()
+            if rest <= 0:
+                raise httpcore.ConnectTimeout("CIMD deadline exceeded")
+            eff = rest if timeout is None else min(timeout, rest)
+            try:
+                stream = super().connect_tcp(
+                    ip, port, timeout=eff, local_address=local_address,
+                    socket_options=socket_options,
+                )
+                return _FristStream(stream, self._frist)
+            except (httpcore.ConnectError, httpcore.ConnectTimeout) as exc:
+                letzter = exc
+        if isinstance(letzter, httpcore.TimeoutException):
+            raise letzter
+        raise httpcore.ConnectError(str(letzter or "Connection failed"))
+
+
+class _FristTransport(httpx.HTTPTransport):
+    def __init__(self, frist: float) -> None:
+        self._pool = httpcore.ConnectionPool(
+            ssl_context=httpx.create_ssl_context(verify=True, trust_env=False),
+            max_connections=1,
+            max_keepalive_connections=0,
+            http1=True,
+            http2=False,
+            retries=0,
+            network_backend=_FristBackend(frist),
+        )
+
+
+def _cimd_entpacken(kodierung_kopf: str) -> tuple[Any, str] | str:
+    """Entpacker für ``Content-Encoding`` — oder Fehlertext."""
+    teile = [e.strip().lower() for e in kodierung_kopf.split(",") if e.strip()]
+    if not teile or teile == ["identity"]:
+        return None, "identity"
+    if len(teile) != 1:
+        return "Client-Steckbrief nutzt eine nicht unterstützte Komprimierung."
+    art = teile[0]
+    if art in ("gzip", "x-gzip"):
+        return zlib.decompressobj(zlib.MAX_WBITS | 32), art
+    if art == "deflate":
+        return zlib.decompressobj(zlib.MAX_WBITS), art
+    return "Client-Steckbrief nutzt eine nicht unterstützte Komprimierung."
 
 
 def cimd_abrufen(url: str) -> bytes | str:
     """Den Steckbrief holen — die Bytes, oder der Grund, warum nicht.
 
     Eigene Funktion, damit die Tests sie ersetzen können, ohne ins Netz zu
-    gehen. Die Gegenstelle wird nach dem Verbinden noch einmal geprüft: Ein
-    Name, der zwischen Prüfung und Abruf auf eine interne Adresse umspringt,
-    bekommt so wenigstens keine Antwort mehr gelesen.
+    gehen. Die Gegenstelle wird vor und nach dem Verbinden geprüft: Ein Name,
+    der zwischen Prüfung und Abruf auf eine interne Adresse umspringt, bekommt
+    so keine Antwort gelesen. Eine gemeinsame Gesamtfrist deckelt Verbindung,
+    TLS, Kopfzeilen und Körper; sowohl die empfangenen Rohbytes als auch die
+    entpackten Bytes (gzip/deflate) sind auf ``CIMD_MAX_BYTES`` begrenzt.
     """
+    frist = time.monotonic() + CIMD_TIMEOUT_S
     host = urlsplit(url).hostname or ""
     if not _oeffentlich(host):
         return "Die Adresse des Client-Steckbriefs ist nicht öffentlich erreichbar."
+    if time.monotonic() >= frist:
+        return "Client-Steckbrief nicht abrufbar."
     try:
-        with httpx.Client(timeout=CIMD_TIMEOUT_S, follow_redirects=False) as c, \
-                c.stream("GET", url, headers={"Accept": "application/json"}) as r:
+        with httpx.Client(
+            transport=_FristTransport(frist),
+            timeout=CIMD_TIMEOUT_S,
+            follow_redirects=False,
+            trust_env=False,
+        ) as c, c.stream(
+            "GET",
+            url,
+            headers={"Accept": "application/json", "Accept-Encoding": "gzip, deflate"},
+        ) as r:
             strom = r.extensions.get("network_stream")
             gegenstelle = strom.get_extra_info("server_addr") if strom is not None else None
-            if gegenstelle:
-                try:
-                    if not ipaddress.ip_address(str(gegenstelle[0])).is_global:
-                        return "Die Adresse des Client-Steckbriefs ist nicht öffentlich erreichbar."
-                except ValueError:
-                    pass
+            if gegenstelle and not _ip_oeffentlich(str(gegenstelle[0])):
+                return "Die Adresse des Client-Steckbriefs ist nicht öffentlich erreichbar."
             if r.status_code != 200:
                 return f"Client-Steckbrief nicht abrufbar (HTTP {r.status_code})."
-            daten = b""
-            for stueck in r.iter_bytes():
-                daten += stueck
+            laenge = r.headers.get("content-length")
+            if laenge is not None:
+                try:
+                    if int(laenge.strip()) > CIMD_MAX_BYTES:
+                        return "Client-Steckbrief ist zu groß."
+                except ValueError:
+                    pass
+            entpacker_info = _cimd_entpacken(r.headers.get("content-encoding", ""))
+            if isinstance(entpacker_info, str):
+                return entpacker_info
+            dekomp, kodierung = entpacker_info
+            roh_gesamt = 0
+            daten = bytearray()
+            deflate_roh_probiert = False
+            for stueck in r.iter_raw(chunk_size=4096):
+                if time.monotonic() >= frist:
+                    return "Client-Steckbrief nicht abrufbar."
+                if not stueck:
+                    continue
+                roh_gesamt += len(stueck)
+                if roh_gesamt > CIMD_MAX_BYTES:
+                    return "Client-Steckbrief ist zu groß."
+                if dekomp is None:
+                    daten.extend(stueck)
+                    if len(daten) > CIMD_MAX_BYTES:
+                        return "Client-Steckbrief ist zu groß."
+                    continue
+                try:
+                    while stueck:
+                        rest_bytes = CIMD_MAX_BYTES - len(daten) + 1
+                        aus = dekomp.decompress(stueck, rest_bytes)
+                        daten.extend(aus)
+                        if len(daten) > CIMD_MAX_BYTES or dekomp.unconsumed_tail:
+                            return "Client-Steckbrief ist zu groß."
+                        if dekomp.eof and dekomp.unused_data and kodierung in ("gzip", "x-gzip"):
+                            stueck = dekomp.unused_data
+                            dekomp = zlib.decompressobj(zlib.MAX_WBITS | 32)
+                        else:
+                            break
+                except zlib.error:
+                    if kodierung == "deflate" and not deflate_roh_probiert and roh_gesamt == len(stueck):
+                        deflate_roh_probiert = True
+                        dekomp = zlib.decompressobj(-zlib.MAX_WBITS)
+                        try:
+                            rest_bytes = CIMD_MAX_BYTES - len(daten) + 1
+                            aus = dekomp.decompress(stueck, rest_bytes)
+                            daten.extend(aus)
+                            if len(daten) > CIMD_MAX_BYTES or dekomp.unconsumed_tail:
+                                return "Client-Steckbrief ist zu groß."
+                            continue
+                        except zlib.error:
+                            return "Client-Steckbrief konnte nicht entpackt werden."
+                    return "Client-Steckbrief konnte nicht entpackt werden."
+            if dekomp is not None:
+                try:
+                    rest = dekomp.flush()
+                except zlib.error:
+                    return "Client-Steckbrief konnte nicht entpackt werden."
+                daten.extend(rest)
                 if len(daten) > CIMD_MAX_BYTES:
                     return "Client-Steckbrief ist zu groß."
-            return daten
+                if not dekomp.eof:
+                    return "Client-Steckbrief konnte nicht entpackt werden."
+            return bytes(daten)
     except httpx.HTTPError:
         return "Client-Steckbrief nicht abrufbar."
 
 
-def _cimd_client(store: Store, client_id: str) -> dict | str:
+def _cimd_client(store: Store, client_id: str, *, request: Request | None = None) -> dict | str:
     zeile = store.get_mcp_oauth_client(client_id)
-    if zeile and zeile.get("fetched"):
+    if zeile and zeile.get("kind") == "cimd" and zeile.get("fetched"):
         try:
             frisch = _jetzt() - datetime.fromisoformat(zeile["fetched"]) < CIMD_TTL
         except ValueError:
             frisch = False
         if frisch:
             return zeile
-    roh = cimd_abrufen(client_id)
+    if request is not None:
+        _cimd_abruf_bremse.check(request)
+    if not _cimd_slots.acquire(blocking=False):
+        if zeile is not None and zeile.get("kind") == "cimd":
+            return zeile
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "Zu viele gleichzeitige Client-Abrufe. Bitte warte einen Moment.",
+            headers={"Retry-After": "5"},
+        )
+    try:
+        roh = cimd_abrufen(client_id)
+    finally:
+        _cimd_slots.release()
     if isinstance(roh, str):
         return roh
     try:
@@ -316,18 +517,18 @@ def _cimd_client(store: Store, client_id: str) -> dict | str:
     if isinstance(uris, str):
         return uris
     name = _name(doc.get("client_name"), urlsplit(client_id).hostname or "Agent")
-    store.save_mcp_oauth_client(client_id, "cimd", name, uris, fetched=True)
+    store.save_mcp_oauth_client(client_id, "cimd", name, uris, fetched=True, cimd_ttl=CIMD_TTL)
     return {"client_id": client_id, "kind": "cimd", "client_name": name, "redirect_uris": uris}
 
 
-def client_holen(store: Store, client_id: str) -> dict | str:
+def client_holen(store: Store, client_id: str, *, request: Request | None = None) -> dict | str:
     """Der Client zu einer client_id — oder warum es ihn nicht gibt."""
     if not client_id:
         return "client_id fehlt."
     if client_id.startswith("https://"):
         if not cimd_adresse_ok(client_id):
             return "Unzulässige client_id."
-        return _cimd_client(store, client_id)
+        return _cimd_client(store, client_id, request=request)
     zeile = store.get_mcp_oauth_client(client_id)
     if not zeile or zeile["kind"] != "dcr":
         return "Unbekannter Client. Bitte die Verbindung im Agenten neu anlegen."
@@ -408,7 +609,7 @@ def register(
     Freigabe durch ein Konto mit dem Recht ``mcp``."""
     _feature_an()
     _registrieren.check(request)
-    store.purge_mcp_oauth()
+    store.purge_mcp_oauth(cimd_ttl=CIMD_TTL)
     if store.count_mcp_oauth_clients_since(_jetzt() - timedelta(hours=1)) >= REGISTRIERUNGEN_JE_STUNDE:
         return _oauth_fehler("temporarily_unavailable",  # type: ignore[return-value]
                              "Gerade zu viele Registrierungen. Später noch einmal.", 429)
@@ -472,14 +673,19 @@ class _Geprueft(BaseModel):
     state: str | None
 
 
-def _pruefen(p: AuthorizeParams, store: Store) -> tuple[_Geprueft | None, str | None, str | None]:
+def _pruefen(
+    p: AuthorizeParams,
+    store: Store,
+    *,
+    request: Request | None = None,
+) -> tuple[_Geprueft | None, str | None, str | None]:
     """``(geprüft, fehler, absage_url)``.
 
     Solange Client und Rücksprungadresse nicht feststehen, gibt es keine
     ``absage_url``: Dann wird nicht weitergeleitet, sondern nur der Fehler
     gezeigt (OAuth 2.1, 4.1.2.1). Danach geht jeder Fehler als
     ``error=…`` an den Agenten zurück."""
-    client = client_holen(store, p.client_id or "")
+    client = client_holen(store, p.client_id or "", request=request)
     if isinstance(client, str):
         return None, client, None
     uris: list[str] = client["redirect_uris"]
@@ -525,7 +731,7 @@ def authorize_check(
     es zurück? Öffentlich, weil die Seite auch ohne Anmeldung erklären muss,
     warum es erst zur Anmeldung geht. Verrät nichts über ein Konto."""
     _feature_an()
-    geprueft, fehler, absage = _pruefen(p, store)
+    geprueft, fehler, absage = _pruefen(p, store, request=request)
     leer: OAuthAuthorizeCheck = {
         "status": "error", "message": fehler, "client_name": None, "client_id_host": None,
         "redirect_host": None, "redirect_kind": None, "cancel_url": absage,
@@ -574,7 +780,7 @@ def authorize_decide(
     ``frame-ancestors 'none'``)."""
     _feature_an()
     _freigeben.check(request, subject=user["id"])
-    geprueft, fehler, absage = _pruefen(entscheidung, store)
+    geprueft, fehler, absage = _pruefen(entscheidung, store, request=request)
     if geprueft is None:
         if absage:
             return {"redirect": absage}
@@ -738,7 +944,7 @@ def list_grants(
 ) -> McpGrantList:
     """Die Agenten, die dieses Konto per OAuth verbunden hat."""
     _feature_an()
-    store.purge_mcp_oauth()
+    store.purge_mcp_oauth(cimd_ttl=CIMD_TTL)
     grants = cast(list[McpGrant], store.list_mcp_oauth_grants(user["id"]))
     return {"grants": grants, "max": store.MCP_GRANTS_MAX}
 

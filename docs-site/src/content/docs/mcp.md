@@ -122,8 +122,11 @@ Die Grenzen:
 - **Bremsen:** Registrierung 10 je Stunde und Adresse, insgesamt 200 je
   Stunde. Token-Endpunkt 60 je Minute, und nach 20 Fehlversuchen in zehn
   Minuten ist für diese Adresse Pause. Freigaben 30 je Stunde und Konto.
+  CIMD-Steckbrief-Abrufe 10 je zehn Minuten und Adresse sowie höchstens vier
+  gleichzeitig über alle Anfragen.
 - **Steckbrief-Abruf ohne Umweg ins eigene Netz:** nur https, nur öffentliche
-  Adressen, keine Weiterleitung, drei Sekunden, zehn Kilobyte, einen Tag
+  Adressen, keine Weiterleitung, feste Gesamtfrist von drei Sekunden, zehn
+  Kilobyte roh wie entpackt (inklusive gzip/deflate), einen Tag
   zwischengespeichert.
 - **Trennen:** Die Einstellungen listen die verbundenen Agenten (höchstens
   zehn); jeder lässt sich einzeln trennen. „Überall abmelden“ und ein neues
@@ -131,9 +134,9 @@ Die Grenzen:
   Konto gelöscht, gehen sie mit (`USER_OWNED_TABLES`).
 
 Gespeichert werden nur die SHA-256 von Code und Tokens. Die Tokens sind
-opak, keine JWT, damit ein Widerruf sofort wirkt. Per DCR angelegte
-Clients, die nach einem Tag niemand freigegeben hat, räumt der Server
-wieder ab.
+opak, keine JWT, damit ein Widerruf sofort wirkt. Ungenutzte DCR- und
+CIMD-Clients ohne Freigabe räumt der Server nach einem Tag wieder ab; im
+CIMD-Zwischenspeicher hält er höchstens 500 ungenutzte Einträge vor.
 
 ## Auswertung
 
