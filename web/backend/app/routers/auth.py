@@ -23,9 +23,10 @@ from ..config import get_settings
 from ..mailprotokoll import protokolliere
 from ..antworten import Ok
 from ..deps import get_current_user, get_store, kein_fremder_aufruf
-from ..ratelimit import (forgot_password_limiter, login_fail_limiter, login_limiter,
-                         register_duplicate_limiter, register_limiter, register_notice_limiter,
-                         verify_code_limiter, verify_email_limiter)
+from ..ratelimit import (email_code_issue_target_limiter, forgot_password_limiter,
+                         login_fail_limiter, login_limiter, register_duplicate_limiter,
+                         register_limiter, register_notice_limiter, verify_code_ip_limiter,
+                         verify_code_limiter, verify_code_target_limiter, verify_email_limiter)
 from ..schemas import (
     NAME_FEHLT,
     NAME_UNZULAESSIG,
@@ -393,6 +394,7 @@ def konto_anlegen(request: Request, background: BackgroundTasks, store: Store, e
         token_hash = hashlib.sha256(raw.encode()).hexdigest()
         expires = (datetime.utcnow() + timedelta(hours=_VERIFY_TTL_HOURS)).isoformat(timespec="seconds")
         code = _neuer_code()
+        email_code_issue_target_limiter.zaehlen(subject=email)
         store.create_email_verification(user_id, token_hash, expires,
                                         code_hash=_code_hash(user_id, code))
         background.add_task(_send_verification_email, email, raw, display_name, user_id, code)
@@ -580,7 +582,7 @@ def _send_duplicate_notice(email: str, owner_id: int) -> None:
 
 
 def _send_reset_email(email: str, raw_token: str, display_name: str | None = None,
-                      owner_id: int | None = None) -> None:
+                      owner_id: int | None = None, *, email_verified: bool = True) -> None:
     """Background task: email a one-hour password-reset link (best-effort)."""
     settings = get_settings()
     if not settings.resend_api_key:
@@ -593,7 +595,10 @@ def _send_reset_email(email: str, raw_token: str, display_name: str | None = Non
         "Über den Knopf vergibst du ein neues — der Link ist <b>1 Stunde</b> gültig:</p>"
         + knopf(link, "Neues Passwort setzen"),
         anlass="password_reset",
-        greeting_name=display_name,
+        # An unbestätigte Adressen nie mit dem selbst gewählten Namen grüßen:
+        # Den Namen hat eingetragen, wer das Konto angelegt hat — womöglich ein
+        # Fremder (F27).
+        greeting_name=display_name if email_verified else None,
         held="passwort",
         kicker="Dein Konto",
         title="Passwort zurücksetzen",
@@ -636,8 +641,10 @@ def forgot_password(
         token_hash = hashlib.sha256(raw.encode()).hexdigest()
         expires = (datetime.utcnow() + timedelta(hours=1)).isoformat(timespec="seconds")
         store.create_password_reset(int(user["id"]), token_hash, expires)
-        background.add_task(_send_reset_email, email, raw, user.get("display_name"),
-                            int(user["id"]))
+        bestaetigt = bool(user.get("email_verified"))
+        background.add_task(_send_reset_email, email, raw,
+                            user.get("display_name") if bestaetigt else None,
+                            int(user["id"]), email_verified=bestaetigt)
     return {"ok": True}
 
 
@@ -837,6 +844,40 @@ def _send_email_change_notice(alte_adresse: str, neue_adresse: str,
         protokolliere(owner_id, "email_change_info", subject, ok=False)
 
 
+def _send_email_change_conflict_notice(email: str, owner_id: int) -> None:
+    """Background task: Hinweis an eine bereits registrierte Adresse, auf die
+    ein anderes Konto wechseln wollte (F14). Ohne Namen und ohne Hinweis auf
+    das auslösende Konto — nur die Information, dass nichts passiert ist."""
+    settings = get_settings()
+    if not settings.resend_api_key:
+        return
+    subject = "Ratslotse – Adresswechsel mit deiner Adresse versucht"
+    body = render_html_email(
+        subject,
+        "<p style='margin:0'>Gerade hat jemand versucht, die E-Mail-Adresse eines "
+        "anderen Ratslotse-Kontos auf diese Adresse zu ändern. Zu dieser Adresse "
+        "gibt es aber schon ein Konto, deshalb ist nichts passiert.</p>",
+        anlass="email_change_info",
+        greeting_name=None,
+        held="passwort",
+        kicker="Dein Konto",
+        title="Adresswechsel versucht",
+        fusszeile="Du musst nichts tun — dein Konto bleibt unverändert.",
+    )
+    text = (
+        "Gerade hat jemand versucht, die E-Mail-Adresse eines anderen Ratslotse-Kontos "
+        "auf diese Adresse zu ändern. Es gibt schon ein Konto dazu, deshalb ist nichts passiert.\n\n"
+        "Du musst nichts tun — dein Konto bleibt unverändert.\n"
+    )
+    try:
+        mid = send_email(email, subject, body, text=text,
+                         api_key=settings.resend_api_key, sender=settings.email_from)
+        protokolliere(owner_id, "email_change_info", subject, message_id=mid)
+    except Exception:  # noqa: BLE001 — ein Hinweis, kein Muss
+        logger.exception("email-change-conflict notice failed for %s", email)
+        protokolliere(owner_id, "email_change_info", subject, ok=False)
+
+
 def _send_email_changed_notice(alte_adresse: str, neue_adresse: str,
                                display_name: str | None = None,
                                owner_id: int | None = None) -> None:
@@ -977,7 +1018,8 @@ def _bestaetigung_abschliessen(request: Request, background: BackgroundTasks, st
                 "Wechsel mit einer anderen Adresse erneut an.") from None
         if alte_adresse and not alte_adresse.endswith("@local"):
             background.add_task(_send_email_changed_notice, alte_adresse, neue_adresse,
-                                (vorher or {}).get("display_name"), user_id)
+                                None if war_unbestaetigt else (vorher or {}).get("display_name"),
+                                user_id)
     else:
         store.set_email_verified(user_id, True)
 
@@ -1019,19 +1061,40 @@ def verify_code(
     Token, der Link aus derselben Mail ist danach verbraucht.
     """
     verify_code_limiter.check(request, subject=user["id"])
+    verify_code_ip_limiter.check(request)
+    now = datetime.utcnow().isoformat(timespec="seconds")
+    wechsel = store.pending_email_change(int(user["id"]), now)
+    if wechsel and not user.get("email_verified"):
+        # Unbestätigte Konten können einen Adresswechsel nur über den Link
+        # abschließen, nie per 6-stelligem Code (F8/F33).
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Für einen Adresswechsel vor der Erstbestätigung nutze bitte den Link in der E-Mail.",
+        )
+    ziel = (wechsel or str(user.get("email", ""))).lower().strip()
+    if ziel and verify_code_target_limiter.ist_voll(subject=ziel):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Zu viele Fehlversuche für diese E-Mail-Adresse. Bitte warte etwas "
+            "oder nutze den Bestätigungslink aus der E-Mail.",
+            headers={"Retry-After": str(verify_code_target_limiter.window)},
+        )
     code = "".join(z for z in body.code if z.isdigit())
     if len(code) != 6:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Der Code hat sechs Ziffern.")
-    now = datetime.utcnow().isoformat(timespec="seconds")
     ergebnis = store.consume_email_code(int(user["id"]), _code_hash(int(user["id"]), code),
                                         now, CODE_VERSUCHE)
     if ergebnis == "keiner":
         raise HTTPException(status.HTTP_400_BAD_REQUEST,
                             "Es gibt keinen offenen Code — fordere eine neue E-Mail an.")
     if ergebnis == "gesperrt":
+        if ziel:
+            verify_code_target_limiter.zaehlen(subject=ziel)
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
                             "Zu viele Fehlversuche — fordere eine neue E-Mail an.")
     if ergebnis == "falsch":
+        if ziel:
+            verify_code_target_limiter.zaehlen(subject=ziel)
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Der Code stimmt nicht.")
     assert isinstance(ergebnis, dict)
     return _bestaetigung_abschliessen(request, background, store, ergebnis, user)
@@ -1059,27 +1122,46 @@ def resend_verification(
     wechsel = store.pending_email_change(int(user["id"]), now)
     if not wechsel and user.get("email_verified"):
         return {"ok": True}  # already verified, kein Wechsel offen — no-op
-    email = wechsel or str(user["email"])
+    email = (wechsel or str(user["email"])).lower().strip()
     if not settings.resend_api_key or email.endswith("@local"):
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
                             "E-Mail-Versand ist nicht konfiguriert.")
+    email_code_issue_target_limiter.check(request, subject=email)
     if is_disposable(email):
         # Dieselbe Antwort wie sonst, nur ohne Mail — s. kern/disposable_email.py.
         # Ohne neuen Token und ohne Protokollzeile: Es geht ja nichts raus.
         logger.info("Erneut senden an Wegwerf-Domain %s (Konto %s) — keine Mail",
                     domain_of(email), user["id"])
         return {"ok": True}
+    expires = (datetime.utcnow() + timedelta(hours=_VERIFY_TTL_HOURS)).isoformat(timespec="seconds")
+    unbestaetigt = not user.get("email_verified")
+    if wechsel and (store.get_web_user_by_email(email)
+                    or store.has_other_pending_email_change(email, int(user["id"]), now)):
+        # Adresse ist bereits vergeben oder von einem anderen Wechsel belegt:
+        # Schein-Token erneuern ohne Mail und ohne einlösbaren Code, damit die
+        # Antwort und das anschließende verify-code-Verhalten nichts verraten (F8/F14).
+        store.create_email_verification(
+            int(user["id"]),
+            f"gesperrt:{secrets.token_hex(24)}",
+            expires,
+            new_email=wechsel,
+            code_hash=None if unbestaetigt else f"unbestaetigbar:{secrets.token_hex(16)}",
+        )
+        return {"ok": True}
     raw = secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(raw.encode()).hexdigest()
-    expires = (datetime.utcnow() + timedelta(hours=_VERIFY_TTL_HOURS)).isoformat(timespec="seconds")
-    code = _neuer_code()
-    store.create_email_verification(int(user["id"]), token_hash, expires, new_email=wechsel,
-                                    code_hash=_code_hash(int(user["id"]), code))
+    # Unbestätigte Konten bekommen bei einem Adresswechsel nur den Link,
+    # keinen 6-stelligen Code (F8/F33).
+    code = None if (wechsel and unbestaetigt) else _neuer_code()
+    store.create_email_verification(
+        int(user["id"]), token_hash, expires, new_email=wechsel,
+        code_hash=None if code is None else _code_hash(int(user["id"]), code),
+    )
     # Am Aufruf verzweigen statt die Funktion in eine Variable zu wählen: Die
     # beiden Versender haben verschiedene Parameternamen, eine gemeinsame
     # Variable wäre ein Union-Typ, den `add_task` nicht mehr prüfen kann.
     if wechsel:
-        background.add_task(_send_email_change_link, email, raw, user.get("display_name"),
+        background.add_task(_send_email_change_link, email, raw, None,
                             int(user["id"]), code)
     else:
         background.add_task(_send_verification_email, email, raw, user.get("display_name"),

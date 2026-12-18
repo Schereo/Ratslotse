@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from typing import TYPE_CHECKING, Literal
 from pydantic import BaseModel, EmailStr, Field
@@ -13,21 +14,35 @@ from kern import roles as rollen
 #: Konto-Seite dieselbe Regel durchsetzen und dieselben Worte benutzen sollen.
 NAME_FEHLT = "Bitte trage deinen Namen ein."
 
-#: Antwort auf einen Namen, der wie eine Adresse aussieht.
-NAME_UNZULAESSIG = "Bitte trage einen Namen ein — ohne Web- oder E-Mail-Adresse."
+#: Antwort auf einen Namen, der wie eine Adresse oder Telefonnummer aussieht.
+NAME_UNZULAESSIG = "Bitte trage einen Namen ein — ohne Web-, E-Mail-Adresse oder Telefonnummer."
 
-# Was in einem Namen nichts zu suchen hat: Adressen. Der Anzeigename steht
-# als Anrede in Mails von noreply@ratslotse.de — „Moin Konto gesperrt, sofort
-# hier: https://…" war damit ein Phishing-Text in einer echten, signierten
-# Ratslotse-Mail (zweite Prüfung 10/2026, F15). Punkte, Bindestriche und
-# Apostrophe bleiben erlaubt („Dr. Anna-Lena O'Brien").
+# Was in einem Namen nichts zu suchen hat: Adressen, Domains, Telefonnummern
+# und Steuerzeichen. Der Anzeigename steht als Anrede in Mails von
+# noreply@ratslotse.de — „Moin Konto gesperrt, sofort hier: https://…" oder
+# „Moin Support 0441 555 0199" war damit ein Phishing-Text in einer echten,
+# signierten Ratslotse-Mail (Prüfungen 10/2026 F15 & F27).
+#
+# Punkte mit anschließendem Leerzeichen oder am Ende (Titel/Initialen wie
+# „Dr. Max Müller", „Prof. Dr. Anna-Lena O'Connor", „Jörg M.", „St. Martin"),
+# Bindestriche und Apostrophe bleiben erlaubt; jede Domain-ähnliche Folge
+# `.tld` (ohne Leerzeichen nach dem Punkt) und Ziffernfolgen wie
+# Telefonnummern werden abgewiesen.
 _NAME_MIT_ADRESSE = re.compile(
-    r"[/\\@<>]|://|www\.|\w\.(?:de|com|org|net|io|info|eu|app|me|ly|xyz|ru|cn|to|co)\b",
-    re.IGNORECASE)
+    r"[/\\@<>:]|www\.|\.(?:xn--[a-z0-9]+|[^\W\d_]{2,})|\+\s*\d",
+    re.IGNORECASE,
+)
 
 
 def name_zulaessig(name: str) -> bool:
-    return not _NAME_MIT_ADRESSE.search(name)
+    if any(unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp") for c in name):
+        return False
+    norm = unicodedata.normalize("NFKC", name)
+    if _NAME_MIT_ADRESSE.search(norm):
+        return False
+    if sum(c.isdigit() for c in norm) >= 4:
+        return False
+    return True
 
 
 # ---- auth ----
