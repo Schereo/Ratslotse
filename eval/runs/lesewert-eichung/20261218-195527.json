@@ -1,0 +1,44 @@
+{
+ "schema": 1,
+ "benchmark": "lesewert-eichung",
+ "label": null,
+ "started_at": "2026-12-18T19:55:27",
+ "environment": "local",
+ "code": {
+  "commit": "add8229bb",
+  "branch": "lesewert-richter",
+  "dirty": true
+ },
+ "models": {},
+ "judge": "anthropic/claude-haiku-5.5",
+ "variant": null,
+ "flags": null,
+ "dataset": {
+  "path": "eval/hand_ratings/plus-basis.json",
+  "sha256": "e042d55e1767",
+  "cases": 23
+ },
+ "data": null,
+ "metrics": {
+  "pair_agreement": 0.7778,
+  "pairs": 18,
+  "spearman": 0.712,
+  "pair_agreement_form": 0.7778,
+  "spearman_form": 0.671,
+  "pair_agreement_content": 0.7778,
+  "pair_agreement_holdout": 0.875,
+  "pair_agreement_coverage": 0.4444,
+  "spearman_coverage": 0.044,
+  "texts": 46
+ },
+ "cost_usd": 0.108058,
+ "duration_s": 111.6,
+ "latency_ms": null,
+ "purpose": "Taugt ein Richter mit Rubrik (Antwort zuerst, Auswahl, Klarheit, Länge, Form) als Zielgröße — sieht er dieselbe Antwort vorn wie ein Leser?",
+ "conclusion": "Ja, als Zielgröße brauchbar: Der Lesewert sieht in 14 von 18 von Hand entschiedenen Paaren denselben Bericht vorn wie der Leser (zurückgehaltene Hälfte 7 von 8), die Abdeckung in 8 von 18. Form allein 14 von 18. Ein zweiter Richter-Lauf über dieselben 46 Texte ordnet fast gleich (Rang 0,96, Lesewert im Mittel ±0,04). Schwach: »Auswahl« trägt allein kein Signal, »Länge« trennt die Systeme, aber nicht die Berichte eines Systems. Grenze: ein Leser, nicht blind, und selbst ein Claude-Modell.",
+ "comparable": true,
+ "note": null,
+ "raw": "eval/results/lesewert/eichung-20261218-195527-claude-haiku-5.5.json",
+ "raw_extra": null,
+ "source": "eval/lesewert.py"
+}
