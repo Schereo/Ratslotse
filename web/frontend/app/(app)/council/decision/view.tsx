@@ -31,6 +31,44 @@ import { cn } from "@/lib/utils";
 import { useFetch, type Initial } from "@/lib/use-fetch";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { useErklaerAnker } from "@/lib/erklaer-anker";
+import { useAuth } from "@/lib/auth";
+import { mitRuecksprung } from "@/lib/public-routes";
+
+/** Prefer a topic named in the official title. Entity order alone reflects
+ *  popularity across the archive, not relevance to this decision. */
+function ThemaFolgenGast({ detail }: { detail: DecisionDetail }) {
+  const { user, loading, authFehler } = useAuth();
+  if (loading || user || authFehler) return null;
+  const { title, policy_tags } = detail.decision;
+  const subject = title?.toLocaleLowerCase("de") ?? "";
+  const names = [...detail.entities.map((e) => e.name), ...policy_tags]
+    .map((name) => name.trim()).filter((name) => name.length >= 2 && name.length <= 80);
+  const position = (name: string) => subject.indexOf(name.toLocaleLowerCase("de"));
+  const thema = names.filter((name) => position(name) >= 0)
+    .sort((a, b) => position(a) - position(b) || b.length - a.length)[0] ?? names[0];
+  if (!thema) return null;
+  const ziel = `/topics?neu=${encodeURIComponent(thema)}`;
+  return (
+    <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 print:hidden">
+      <p className="break-words text-sm font-semibold text-foreground">
+        Bleib bei „{thema}“ auf dem Laufenden
+      </p>
+      <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">
+        Lass dich benachrichtigen, wenn das Thema wieder auf der Tagesordnung steht.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Link href={mitRuecksprung("/register", ziel)} prefetch={false}
+          className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 sm:min-h-9">
+          Thema kostenlos verfolgen
+        </Link>
+        <Link href={mitRuecksprung("/login", ziel)} prefetch={false}
+          className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-sm font-medium transition-colors hover:bg-muted sm:min-h-9">
+          Anmelden
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 function MetaCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -909,7 +947,10 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
         <div className="min-w-0 space-y-3">
           {d.simple_summary && <SimpleSummaryHero text={d.simple_summary} />}
 
+          {d.simple_summary && d.kind !== "subvote" && <ThemaFolgenGast detail={data} />}
+
           {d.official_text && <OfficialTextCard text={d.official_text} />}
+          {!d.simple_summary && d.kind !== "subvote" && <ThemaFolgenGast detail={data} />}
 
           {/* P1: Die Planzeichnung aus der Vorlage — ein B-Plan-Beschluss lebt
               vom Bild. Thumb inline, Klick öffnet das volle Blatt. */}
