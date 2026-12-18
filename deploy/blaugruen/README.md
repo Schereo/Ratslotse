@@ -60,7 +60,7 @@ Arbeitsspeicher der VM passen.
 |---|---|
 | `blau.env`, `gruen.env` | `/etc/ratslotse/` – Ports, Build-Verzeichnis; daraus entstehen `upstream-*.conf` |
 | `nginx-ratslotse.conf` | `/etc/nginx/sites-available/ratslotse` |
-| `durchreichen.conf` | `/etc/nginx/ratslotse/` – reicht Anfragen unverändert durch (X-Forwarded-For, Ströme, keine Größengrenze) |
+| `durchreichen.conf` | `/etc/nginx/ratslotse/` – reicht Anfragen unverändert durch (X-Forwarded-For, Ströme; `client_max_body_size` steht in `nginx-ratslotse.conf`) |
 | `nwz-web-api@.service`, `nwz-web-frontend@.service` | `/etc/systemd/system/` (Instanz = Farbe) |
 | `ratslotse-umschalten` | `/usr/local/sbin/` – das einzige, was die Weiche umstellt (root) |
 | – | `/etc/sudoers.d/ratslotse-blaugruen` – start/stop/restart/status/reset-failed je Farbe und `ratslotse-umschalten blau/gruen`, sonst nichts |
