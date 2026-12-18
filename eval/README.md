@@ -130,6 +130,51 @@ erfolgloser. Der Prüfstand oben vergleicht nur Modelle und kennt diese Läufe
 nicht. Anlass: Die Belegnotizen galten nach dem Oktober als Gewinn, im
 November brachten sie nichts, und der Grund war nur aus Commits zu rekonstruieren.
 
+### Lesewert: wie gut sich eine Antwort liest (12/2026)
+
+Die Abdeckung der Gold-Läufe zählt Pflichtfakten und belohnt damit Länge. An
+den 23 Berichtspaaren von `plus-basis` (GPT-6 Luna gegen GPT-6.2 Sol aus
+Bausteinen) sah sie nur in 8 von 18 von Hand entschiedenen Paaren denselben
+Bericht vorn wie ein Leser; der Leser zog in 14 Fällen den kürzeren vor. Die
+Abdeckung bleibt deshalb Diagnose für die Suche. **Zielgröße für die Antwort
+ist der Lesewert** (`eval/lesewert.py`), Kernfakten und Verstöße bleiben
+Sperren aus dem Fakten-Richter.
+
+Der Richter (Claude Haiku 5.5) vergibt keine Noten. Er hält fest, was er
+sieht, und `lesewert.grade` rechnet daraus fünf Noten von 1 bis 5 — dort
+stehen alle Stellschrauben:
+
+| Kriterium | Beobachtung des Richters | Note |
+|---|---|---|
+| `answer_first` | beantwortet der erste Absatz die Frage: konkret, teilweise, ausweichend | 5 / 3 / 1 |
+| `selection` | Anteil der Abschnitte, die Beiwerk sind | 5 bei keinem, je Stufe (20, 40, 60 %) eine Note weniger |
+| `clarity` | Zahl der Absicherungssätze („geht aus den Unterlagen nicht hervor“) | 5 bis einer, dann 2 / 4 / 6 |
+| `length` | Wörter gegen das Budget (`WORD_BUDGET`: Punktfrage 150, Stand und Verlauf 300) | 5 im Budget, 1 ab dem Doppelten |
+| `form` | Kernaussage oben für sich; der Kern im passenden Element (Tabelle, Zeitleiste, Liste, Kennzahl); keine Textblöcke; keine leere Form | 1 + bis zu 4 Punkte |
+
+`form` ist Tims Zielangabe vom 18.12.2026: Antworten sollen gegliedert sein
+wie eine gut gebaute Chat-Antwort, mit Hervorhebungen und dem passenden
+Element je Inhalt. Der Lesewert ist das Mittel der fünf Noten auf 0–1.
+
+```bash
+python eval/lesewert.py eichen                  # Richter gegen die Handnoten, ≈ 12 ct
+python eval/lesewert.py eichen --teil holdout   # nur die zurückgehaltene Hälfte
+python eval/lesewert.py nachwerten eval/results/deep_gold/plus-basis-b1.json   # vorhandene Berichte, ohne neue Antworten
+```
+
+- **Eichmenge:** `eval/hand_ratings/plus-basis.json` — je Text eine Handnote
+  für den Inhalt und eine für die Form (ein Leser, nicht blind: die Form
+  verrät das Modell). Die Texte bleiben in den Rohergebnissen.
+- **Zwei Hälften:** `lesewert.part_of` teilt die Fälle fest in `tune` und
+  `holdout`. Prompt und Stellschrauben wurden nur an `tune` gesetzt; wer sie
+  ändert, liest `holdout` einmal am Ende.
+- **Stand der Eichung** steht im Admin-Panel unter *Benchmarks → Gründliche
+  Recherche → Lesewert-Richter gegen Handnoten* (`eval/runs/lesewert-eichung/`).
+- **Was noch nicht trägt:** `selection` hängt bisher nicht an der Handnote,
+  und `length` trennt die beiden Systeme, aber nicht die Berichte eines
+  Systems untereinander. Die Gold-Läufe schreiben den Lesewert noch nicht
+  selbst in ihre Laufkarte.
+
 ### Fakten-Eval: Kontextfehler und Modellfehler getrennt (09/2026)
 
 `run_fakten.py` stellt jede Frage über den ECHTEN Weg — ein eigenes Backend,

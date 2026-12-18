@@ -462,6 +462,28 @@ BENCHMARKS: tuple[Benchmark, ...] = (
         command="gh workflow run ops-gold.yml -f umgebung=prod -f weg=deep -f label=<name>",
     ),
     Benchmark(
+        key="lesewert-eichung", pipeline="deep", title="Lesewert-Richter gegen Handnoten",
+        measures="Ob der Lesewert-Richter von zwei Berichten zur selben Frage denselben vorn sieht wie "
+                 "ein Leser — die Abdeckung der Gold-Läufe tut das nur per Münzwurf.",
+        metric=Metric("pair_agreement", "Paare wie von Hand"),
+        secondary=(Metric("pair_agreement_holdout", "Paare, zurückgehaltene Hälfte"),
+                   Metric("pair_agreement_coverage", "Paare nach Abdeckung"),
+                   Metric("spearman", "Rang zur Handnote", "ratio"),
+                   Metric("spearman_coverage", "Rang der Abdeckung", "ratio"),
+                   Metric("pair_agreement_form", "Form: Paare wie von Hand"),
+                   Metric("spearman_form", "Form: Rang zur Handnote", "ratio"),
+                   Metric("pairs", "entschiedene Paare", "count")),
+        steps=("deep_report",), cases=("eval/hand_ratings/plus-basis.json",),
+        truth="Handnoten 1–5 für Inhalt und Form, je Frage zwei Berichte (GPT-6 Luna, GPT-6.2 Sol aus "
+              "Bausteinen); ein Leser, nicht blind",
+        judge="anthropic/claude-haiku-5.5",
+        command="python eval/lesewert.py eichen",
+        noise="23 Paare, davon 18 von Hand entschieden: ein Paar sind 5,6 Pp. Zwei Richter-Läufe über "
+              "dieselben 46 Texte (18.12.2026): Rang 0,96, Lesewert je Text im Mittel ±0,04, höchstens "
+              "±0,15. Stellschrauben nur an der "
+              "Hälfte `tune` drehen und `holdout` einmal am Ende lesen (eval/lesewert.py::part_of).",
+    ),
+    Benchmark(
         key="fakten-deep", pipeline="deep", title="Fakten: Bericht",
         measures="Ob der Goldfakt im Prompt des Berichts stand und im Bericht steht.",
         metric=_q("ok"), secondary=(*_FAKTEN_KZ, _hard()), steps=("deep_report",),
