@@ -54,8 +54,8 @@ export default function LoginPage() {
   }, []);
 
   // Ein Anmeldelink in `?weiter=` oder direkt als `?ml=` (lib/zugangslink.ts):
-  // Token sofort aus der Adresszeile räumen, unverbindlich prüfen und erst
-  // nach einem ausdrücklichen Klick im Bestätigungsdialog einlösen (F20).
+  // Token sofort aus der Adresszeile räumen, unverbindlich prüfen und über den
+  // Bestätigungsdialog mit kurzem Countdown + Abbruch einlösen (F20).
   useEffect(() => {
     if (loading || zugangGeprueft.current) return;
     zugangGeprueft.current = true;

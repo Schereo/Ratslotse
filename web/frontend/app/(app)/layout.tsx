@@ -85,7 +85,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   // Anmeldelink aus einer Mail (lib/zugangslink.ts): Token sofort aus der
   // Adresszeile räumen, beim Server unverbindlich prüfen (`/api/auth/magic/preview`)
-  // und erst nach einem ausdrücklichen Klick auf „Anmelden“ einlösen (F20).
+  // und im Bestätigungsdialog mit kurzem Countdown + Abbruch einlösen (F20).
   // `null` = noch nicht nachgesehen, `true` = Prüfung oder Dialog offen.
   const [zugangOffen, setZugangOffen] = useState<boolean | null>(null);
   const [zugangDialog, setZugangDialog] = useState<{

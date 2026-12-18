@@ -131,7 +131,7 @@ test.describe("Auth", () => {
     await page.screenshot({ path: "test-results/screenshots/01-after-logout.png", fullPage: true });
   });
 
-  test("Anmeldelink aus Mail meldet nie automatisch an, sondern erst nach Bestätigung", async ({ page }) => {
+  test("Anmeldelink aus Mail zeigt Bestätigungsdialog mit Countdown, Abbruch und automatischem Login", async ({ page }) => {
     const email = `mareike-${Date.now()}@example.org`;
     const reg = await page.request.post("/api/auth/register", {
       data: { email, password: ADMIN_PASSWORD, display_name: "Mareike Lotsen" },
@@ -151,31 +151,47 @@ test.describe("Auth", () => {
       }
     });
 
-    // 1. Auf geschützter App-Seite: kein automatisches Einlösen, ml sofort weg, Dialog erscheint.
+    // 1. Auf geschützter App-Seite: ml sofort weg, minimalistischer Dialog mit
+    //    Countdown erscheint, noch kein Einlösen.
     await page.goto(`/topics?ml=${encodeURIComponent(token)}`);
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible({ timeout: 10_000 });
-    await expect(dialog).toContainText("Als Mareike Lotsen anmelden?");
+    await expect(dialog.getByRole("heading", { name: "Als Mareike Lotsen anmelden?" })).toBeVisible();
     await expect(dialog).toContainText(emailMasked);
+    await expect(dialog.getByRole("button", { name: /^Anmelden \(\d s\)$/ })).toBeVisible();
     expect(page.url()).not.toContain("ml=");
     expect(magicEinloesenAufrufe).toBe(0);
 
-    // Abbrechen: weiter abgemeldet, auf /login ohne Token.
+    // Abbrechen stoppt den Countdown: weiter abgemeldet, auf /login ohne Token.
     await dialog.getByRole("button", { name: "Abbrechen" }).click();
     await page.waitForURL(/\/login/, { timeout: 10_000 });
+    await expect(dialog).toBeHidden();
     expect(page.url()).not.toContain("ml=");
     expect(magicEinloesenAufrufe).toBe(0);
     expect((await page.request.get("/api/auth/me")).status()).toBe(401);
 
-    // 2. Auf /login?weiter=…ml=…: ebenfalls erst nach Klick anmelden.
+    // 2. Auf /login?weiter=…ml=…: Sofort-Klick auf „Anmelden (… s)“ meldet direkt an.
     await page.goto(`/login?weiter=${encodeURIComponent(`/topics?ml=${token}`)}`);
     await expect(dialog).toBeVisible({ timeout: 10_000 });
     expect(page.url()).not.toContain("ml=");
     expect(magicEinloesenAufrufe).toBe(0);
 
-    await dialog.getByRole("button", { name: "Anmelden", exact: true }).click();
+    await dialog.getByRole("button", { name: /^Anmelden/ }).click();
     await page.waitForURL(/\/topics/, { timeout: 15_000 });
     expect(magicEinloesenAufrufe).toBe(1);
+    expect((await page.request.get("/api/auth/me")).status()).toBe(200);
+
+    // 3. Erneut abgemeldet auf /topics?ml=…: Nach Ablauf des sichtbaren Countdowns
+    //    meldet der Dialog automatisch an.
+    await page.request.post("/api/auth/logout");
+    await page.context().clearCookies();
+
+    await page.goto(`/topics?ml=${encodeURIComponent(token)}`);
+    await expect(dialog).toBeVisible({ timeout: 10_000 });
+    await expect(dialog.getByRole("button", { name: /^Anmelden \(\d s\)$/ })).toBeVisible();
+    await expect.poll(() => magicEinloesenAufrufe, { timeout: 10_000 }).toBe(2);
+    await expect(dialog).toBeHidden({ timeout: 10_000 });
+    expect(page.url()).toMatch(/\/topics/);
     expect((await page.request.get("/api/auth/me")).status()).toBe(200);
   });
 });
