@@ -227,3 +227,21 @@ def test_suchtext(roh, erwartet):
 
 def test_suchtext_wird_gekuerzt():
     assert len(mcp_router._suchtext("Radweg " * 100)) == mcp_router.QUERY_LAENGE
+
+
+def test_suchtext_kuerzt_vor_dem_maskieren_und_bleibt_schnell():
+    import time
+
+    for eingabe in (
+        "a-" + "\n" * 100_000 + "!",
+        "a." * 50_000 + "!",
+        "Lindenallee 23" + " " * 100_000 + "!",
+    ):
+        t0 = time.monotonic()
+        aus = mcp_router._suchtext(eingabe)
+        assert time.monotonic() - t0 < 0.5
+        assert len(aus) <= mcp_router.QUERY_LAENGE
+
+    # Keine abgeschnittene Teil-Adresse am Rand des Vorlaufs durchrutschen lassen.
+    rand = "Radweg" + " " * (mcp_router._SUCHTEXT_VORLAUF - 12) + "max@example.org"
+    assert "max@" not in mcp_router._suchtext(rand)

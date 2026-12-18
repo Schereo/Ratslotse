@@ -51,12 +51,14 @@ PLATZHALTER = "[Kontaktdaten entfernt]"
 #: `\s*` und nicht `\s?`: Eine IBAN bricht im Textextrakt gern mitten
 #: in der Ziffernfolge um, und dann steht dort ein Zeilenumbruch samt
 #: Einrückung — mehr als ein Leerzeichen.
-_IBAN = re.compile(r"\bDE\s*\d{2}(?:\s*\d{4}){4}\s*\d{2}\b")
+_IBAN = re.compile(r"\bDE\s*+\d{2}(?:\s*+\d{4}){4}\s*+\d{2}\b")
 
 #: BIC gleich mit — sie steht neben jeder IBAN und ist ohne sie wertlos.
 _BIC = re.compile(r"\b[A-Z]{4}DE[A-Z0-9]{2}(?:[A-Z0-9]{3})?\b")
 
-_MAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.[A-Za-z]{2,}\b")
+# Possessive Quantoren und begrenzte Domain-Ebenen verhindern quadratisches
+# Backtracking auf langen Ketten wie „a.a.a…“ ohne „@“.
+_MAIL = re.compile(r"(?<![\w.+-])[\w.+-]++@(?:[\w-]++\.){1,6}[A-Za-z]{2,24}+\b")
 
 #: Telefon und Fax — NUR mit Schlüsselwort davor.
 #:
@@ -65,7 +67,7 @@ _MAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.[A-Za-z]{2,}\b")
 #: — Kostenträger- und Produktnummern. 3.093 angebliche Telefonnummern in den
 #: Vorlagen waren nach der Prüfung 7 echte.
 _TELEFON = re.compile(
-    r"(?:Tel\.?|Telefon|Fon|Fax|Telefax|Mobil|Handy)[\s.:]*"
+    r"(?:Tel\.?|Telefon|Fon|Fax|Telefax|Mobil|Handy)[\s.:]*+"
     r"(?:\+49|\(?0)[\d\s()/-]{6,20}\d", re.IGNORECASE)
 
 #: Eine Anschrift — und zwar NUR als Ganzes oder als eigene Zeile.
@@ -77,21 +79,23 @@ _TELEFON = re.compile(
 #: Leerraum durchging. Beides hat der eigene Test gefunden, nicht der Betrieb.
 #:
 #: Zwei Formen bleiben, beide mit Kontext statt bloßem Muster.
-_ORT = r"[A-ZÄÖÜ][a-zäöüß]+(?:[ -][A-ZÄÖÜ][a-zäöüß]+)?"
-_STRASSE = (r"[A-ZÄÖÜ][\wäöüß.-]*(?:stra[ßs]e|str\.|allee|weg|platz|ring|damm|"
+_ORT = r"[A-ZÄÖÜ][a-zäöüß]++(?:[ -][A-ZÄÖÜ][a-zäöüß]++)?"
+_STRASSE = (r"(?<![\wäöüß.-])[A-ZÄÖÜ][\wäöüß.-]{0,60}(?:stra[ßs]e|str\.|allee|weg|platz|ring|damm|"
             r"gasse|ufer|chaussee|tredde)")
 
 #: (1) Die ganze Anschrift am Stück: Straße, Hausnummer, Postleitzahl, Ort.
 #:     Das ist der Briefkopf, und er ist eindeutig — „Sanierung Butjadinger
 #:     Straße 61" hat keine Postleitzahl dahinter und bleibt stehen.
+#:     Keine benachbarten, sich überlappenden `\s*`-Blöcke — sonst droht auf
+#:     langen Leerzeichenfolgen kubisches Backtracking.
 _ANSCHRIFT = re.compile(
-    _STRASSE + r"\s*\d{1,4}\s*[a-zA-Z]?\s*[,·|]?\s*\d{5}\s+" + _ORT,
+    _STRASSE + r"\s*+\d{1,4}(?:\s*+(?:[a-zA-Z](?:\s*+[,·|])?|[,·|]))?\s*+\d{5}\s++" + _ORT,
     re.IGNORECASE)
 
 #: (2) Postleitzahl und Ort ALLEIN auf einer Zeile — die zweite Zeile jedes
 #:     Briefkopfs und jedes Anschriftenfelds. Ein Produktschlüssel steht nie
 #:     allein auf einer Zeile; er trägt immer seine Bezeichnung neben sich.
-_PLZ_ZEILE = re.compile(r"^[ \t]*\d{5}\s+" + _ORT + r"[ \t]*$", re.MULTILINE)
+_PLZ_ZEILE = re.compile(r"^[ \t]*+\d{5}\s++" + _ORT + r"[ \t]*+$", re.MULTILINE)
 
 #: Was **gar nicht erst gespeichert** wird (Tims Entscheidung 20.08.2026:
 #: „IBANs und Adresse kannst du auch komplett rausnehmen").
@@ -126,7 +130,9 @@ NUR_INDEX = (_MAIL, _TELEFON)
 #:
 #: Die Reihenfolge war verkehrt herum: Maskiert werden muss die Fassung, die
 #: der Index später SIEHT — also die zusammengezogene.
-_TRENNSTRICH = re.compile(r"(?<=[A-Za-z0-9])-\s*\n\s*(?=[A-Za-z0-9])")
+# `[^\S\n]*+` statt `\s*` vor `\n`: kein Überlappen mit `\n\s*+`, also kein
+# quadratisches Backtracking auf langen Umbruchfolgen.
+_TRENNSTRICH = re.compile(r"(?<=[A-Za-z0-9])-[^\S\n]*+\n\s*+(?=[A-Za-z0-9])")
 
 _MUSTER = HART + NUR_INDEX
 

@@ -62,8 +62,8 @@ class RateLimiter:
                 self._cleanup(now)
             self._calls[key] = [t for t in self._calls[key] if now - t < self.window] + [now]
 
-    def check(self, request: Request, *, subject: str | int | None = None) -> None:
-        """Count a request in a fixed-window bucket.
+    def check(self, request: Request, *, subject: str | int | None = None, count: int = 1) -> None:
+        """Count a request (or ``count`` items in a batch) in a fixed-window bucket.
 
         Authenticated, expensive endpoints can pass a stable account id as
         ``subject``. Anonymous endpoints deliberately keep using the network
@@ -72,19 +72,20 @@ class RateLimiter:
         """
         if os.environ.get("DISABLE_RATE_LIMIT") == "1":
             return
+        n = max(1, count)
         key = f"account:{subject}" if subject is not None else f"ip:{self._key(request)}"
         now = time.monotonic()
         with self._lock:
             if now - self._last_cleanup > _CLEANUP_INTERVAL:
                 self._cleanup(now)
             calls = [t for t in self._calls[key] if now - t < self.window]
-            if len(calls) >= self.max_calls:
+            if len(calls) + n > self.max_calls:
                 raise HTTPException(
                     status.HTTP_429_TOO_MANY_REQUESTS,
                     "Zu viele Anfragen. Bitte warte einen Moment.",
                     headers={"Retry-After": str(self.window)},
                 )
-            calls.append(now)
+            calls.extend([now] * n)
             self._calls[key] = calls
 
 

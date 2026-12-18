@@ -229,8 +229,13 @@ angehängte Anlagen.
   Bremse voll, kommt ein Werkzeugfehler mit Wartezeit statt HTTP 429 — einen
   429 liest ein Agent als Sperre und gibt auf. Darüber liegt nur gegen
   Endlosschleifen eine Grenze für alle Anfragen (1.200 je Minute, 40.000 am
-  Tag), die mit 429 antwortet. In der Auswertung stehen gebremste Aufrufe
-  als `rate_limited`.
+  Tag), die mit 429 antwortet. JSON-RPC-Stapel (Protokoll `2025-03-26`) sind
+  auf höchstens 20 Nachrichten begrenzt; jede Nachricht im Stapel zählt gegen
+  die Anfragebremse und jeder `tools/call` darin gegen die Werkzeugbremse.
+  In der Auswertung stehen gebremste Aufrufe als `rate_limited`.
+- **Begrenzte Argumente:** Bei `tools/call` weist der Server übergroße
+  Argumente (mehr als 20 Argumente, einzelne Texte über 1.000 Zeichen oder
+  mehr als 4.096 Zeichen insgesamt) mit JSON-RPC `-32602` ab.
 
 ## Protokoll
 
@@ -262,10 +267,13 @@ gelesen (`text: "available"`); was der Backfill noch nicht geholt hat
 den Bestand — der zweite Abruf und die KI-Frage haben ihn dann ohne Download.
 Ob ein PDF als gelesen gilt oder als Scan, entscheidet dieselbe Regel wie im
 Backfill (`council/anlagentext.py`); ein Scan wird als `empty` festgehalten
-und nicht bei jedem Abruf neu geladen. Gedeckelt ist das **über alle Agenten
-zusammen**: mindestens eine Sekunde zwischen zwei Downloads, höchstens 120 je
-Stunde. Das Ratsinformationssystem ist die Quelle des ganzen Bestands, eine
-Sperre dort träfe den Ingest.
+und nicht bei jedem Abruf neu geladen. Gedeckelt ist das **über alle Agenten zusammen** und **je Konto**: mindestens
+eine Sekunde zwischen zwei Downloads, höchstens 120 je Stunde insgesamt und
+höchstens 30 je Stunde und Konto, damit ein Konto nicht die ganze Stunde für
+andere aufbraucht. Gleichzeitig laufen höchstens drei Downloads insgesamt und
+einer je Konto; weitere parallele Abrufe brechen sofort mit einem
+Wartehinweis ab statt Threads anzustauen. Das Ratsinformationssystem ist die
+Quelle des ganzen Bestands, eine Sperre dort träfe den Ingest.
 
 **Anlagen am Tagesordnungspunkt.** Dringlichkeits- und Änderungsanträge,
 Konzepte zu Fraktionsanträgen und Einwohnerfragen hängen im
