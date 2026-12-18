@@ -1,22 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { MailWarning } from "lucide-react";
+import { ApiError } from "@/lib/api";
 import { entwurfZiel } from "@/lib/draft";
 import { useWeiterSuffix, zielNachAnmeldung } from "@/lib/public-routes";
-import { zugangAus } from "@/lib/zugangslink";
+import { pruefeZugangslink, zugangAusLoginSuche } from "@/lib/zugangslink";
 import { useAuth } from "@/lib/auth";
 import { Button, Input, PasswordInput } from "@/components/ui";
 import { AuthShell } from "@/components/auth-shell";
 import { AppleSignInButton } from "@/components/apple-sign-in-button";
 import { OderTrenner, PasskeyKnopf, passkeyMeldung, usePasskeyAnmeldung } from "@/components/passkey-knopf";
+import { ZugangslinkDialog } from "@/components/zugangslink-dialog";
 // Aus lib/, nicht aus dem Assistenten: Für eine Konstante kam sonst sein
 // ganzes Modul (gut 90 KB Quelltext) auf die Anmeldeseite.
 import { ONBOARDING_NEEDS_LOGIN_EVENT } from "@/lib/onboarding-state";
 
 export default function LoginPage() {
-  const { login, loginPerLink, loginWithPasskey } = useAuth();
+  const { user, loading, login, loginPerLink, loginWithPasskey } = useAuth();
   const mitPasskey = usePasskeyAnmeldung();
   const [passkeyBusy, setPasskeyBusy] = useState(false);
   const router = useRouter();
@@ -24,6 +27,16 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [linkHinweis, setLinkHinweis] = useState("");
+  const [zugangDialog, setZugangDialog] = useState<{
+    token: string;
+    ziel: string;
+    displayName: string | null;
+    emailMasked: string | null;
+  } | null>(null);
+  const [zugangBusy, setZugangBusy] = useState(false);
+  const [zugangFehler, setZugangFehler] = useState("");
+  const zugangGeprueft = useRef(false);
   // Seit 26a führt der Willkommens-Auftakt hierher — wer von dort kommt, ist
   // gerade zum ersten Mal da und wäre mit „Willkommen zurück" falsch begrüßt.
   const weiter = useWeiterSuffix();
@@ -40,18 +53,59 @@ export default function LoginPage() {
     return () => window.removeEventListener(ONBOARDING_NEEDS_LOGIN_EVENT, check);
   }, []);
 
-  // Ein Anmeldelink im Rücksprungziel (lib/zugangslink.ts) — der Normalfall
-  // löst die Hülle schon vor der Umleitung ein. Kommt doch einer bis hierher,
-  // wird er ebenso still eingelöst; gilt er nicht, bleibt das Formular ohne
-  // Fehlermeldung, und `weiter=` führt ohne Token zum selben Ziel.
+  // Ein Anmeldelink in `?weiter=` oder direkt als `?ml=` (lib/zugangslink.ts):
+  // Token sofort aus der Adresszeile räumen, unverbindlich prüfen und erst
+  // nach einem ausdrücklichen Klick im Bestätigungsdialog einlösen (F20).
   useEffect(() => {
-    const zugang = zugangAus(new URLSearchParams(window.location.search).get("weiter"));
-    if (!zugang) return;
-    loginPerLink(zugang.token).then(
-      () => router.replace(zugang.ziel),
-      () => window.history.replaceState(null, "", `/login?weiter=${encodeURIComponent(zugang.ziel)}`));
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- einmal beim Ankommen
-  }, []);
+    if (loading || zugangGeprueft.current) return;
+    zugangGeprueft.current = true;
+    const gefunden = zugangAusLoginSuche(window.location.search);
+    if (!gefunden) return;
+    window.history.replaceState(window.history.state, "", gefunden.sauberLoginUrl);
+    // Wer bereits angemeldet ist, wechselt nicht still das Konto.
+    if (user) return;
+    pruefeZugangslink(gefunden.token).then(
+      (vorschau) => {
+        if (vorschau.valid) {
+          setZugangDialog({
+            token: gefunden.token,
+            ziel: gefunden.ziel,
+            displayName: vorschau.display_name,
+            emailMasked: vorschau.email_masked,
+          });
+        } else {
+          setLinkHinweis("Dieser Anmeldelink ist abgelaufen oder gilt nicht mehr. Melde dich einfach wie gewohnt an.");
+        }
+      },
+      (err) => {
+        if (!(err instanceof ApiError && err.status === 404)) {
+          setLinkHinweis("Der Anmeldelink konnte gerade nicht geprüft werden. Melde dich bitte wie gewohnt an.");
+        }
+      },
+    );
+  }, [loading, user]);
+
+  const zugangBestaetigen = async () => {
+    if (!zugangDialog) return;
+    setZugangBusy(true);
+    setZugangFehler("");
+    try {
+      await loginPerLink(zugangDialog.token);
+      const ziel = zugangDialog.ziel;
+      setZugangDialog(null);
+      router.replace(ziel);
+    } catch (err) {
+      setZugangFehler(err instanceof ApiError ? err.message : "Anmeldung über den Link fehlgeschlagen.");
+    } finally {
+      setZugangBusy(false);
+    }
+  };
+
+  const zugangAbbrechen = () => {
+    if (zugangBusy) return;
+    setZugangDialog(null);
+    setZugangFehler("");
+  };
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,7 +139,8 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthShell title="Moin!" pose="wave">
+    <>
+      <AuthShell title="Moin!" pose="wave">
         <p className="mt-3 text-sm text-muted-foreground">
           {firstRun
             ? "Erstelle nur noch dein Konto, dann richten wir Ratslotse gemeinsam ein."
@@ -101,6 +156,12 @@ export default function LoginPage() {
             Noch kein Konto?{" "}
             <Link href={`/register${weiter}`} className="font-medium textlink">Kostenlos registrieren</Link>
           </p>
+        )}
+        {linkHinweis && (
+          <div role="status" className="mt-4 flex items-start gap-2.5 rounded-xl border border-border bg-muted/60 px-3.5 py-3 text-sm text-foreground">
+            <MailWarning className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            <p className="min-w-0 leading-relaxed">{linkHinweis}</p>
+          </div>
         )}
         <div className="mt-6">
           {/* RL-1001: Apple steht immer an erster Stelle (nur in der App sichtbar). */}
@@ -159,6 +220,18 @@ export default function LoginPage() {
             Karte auf dem Hintergrund und gelten dort für alle Auth-Seiten
             (siehe AuthShell) — auf der Anmeldung, die in der App der erste
             Bildschirm überhaupt ist, genauso sichtbar wie vorher. */}
-    </AuthShell>
+      </AuthShell>
+      {zugangDialog && (
+        <ZugangslinkDialog
+          open
+          displayName={zugangDialog.displayName}
+          emailMasked={zugangDialog.emailMasked}
+          busy={zugangBusy}
+          fehler={zugangFehler}
+          onBestaetigen={() => void zugangBestaetigen()}
+          onAbbrechen={zugangAbbrechen}
+        />
+      )}
+    </>
   );
 }

@@ -1,8 +1,22 @@
 /**
  * Auth flow: register → login → me endpoint → logout.
  */
+import { createHmac } from "node:crypto";
 import { test, expect } from "@playwright/test";
 import { loginAdmin, ADMIN_EMAIL, ADMIN_PASSWORD } from "./helpers";
+
+function baueMagicToken(userId: number, secret = "e2e-test-secret"): string {
+  const b64 = (obj: object) => Buffer.from(JSON.stringify(obj)).toString("base64url");
+  const kopf = b64({ alg: "HS256", typ: "JWT" });
+  const nutzlast = b64({
+    sub: String(userId),
+    exp: Math.floor(Date.now() / 1000) + 3600,
+    ver: 0,
+    zweck: "magic",
+  });
+  const sig = createHmac("sha256", secret).update(`${kopf}.${nutzlast}`).digest("base64url");
+  return `${kopf}.${nutzlast}.${sig}`;
+}
 
 test.describe("Auth", () => {
   // EIGENE, JEDES MAL NEUE ADRESSE — nicht ADMIN_EMAIL. Seit 09/2026 legt
@@ -115,5 +129,53 @@ test.describe("Auth", () => {
     await page.getByRole("button", { name: "Abmelden" }).click();
     await page.waitForURL("/login");
     await page.screenshot({ path: "test-results/screenshots/01-after-logout.png", fullPage: true });
+  });
+
+  test("Anmeldelink aus Mail meldet nie automatisch an, sondern erst nach Bestätigung", async ({ page }) => {
+    const email = `mareike-${Date.now()}@example.org`;
+    const reg = await page.request.post("/api/auth/register", {
+      data: { email, password: ADMIN_PASSWORD, display_name: "Mareike Lotsen" },
+    });
+    expect(reg.status()).toBe(201);
+    const created = (await reg.json()) as { id: number };
+    await page.request.post("/api/onboarding/setup", { data: { step: 3, done: true } });
+    await page.request.post("/api/auth/logout");
+    await page.context().clearCookies();
+
+    const token = baueMagicToken(created.id);
+    const emailMasked = `${email[0]}***${email.split("@")[0].slice(-1)}@example.org`;
+    let magicEinloesenAufrufe = 0;
+    page.on("request", (req) => {
+      if (req.method() === "POST" && new URL(req.url()).pathname === "/api/auth/magic") {
+        magicEinloesenAufrufe += 1;
+      }
+    });
+
+    // 1. Auf geschützter App-Seite: kein automatisches Einlösen, ml sofort weg, Dialog erscheint.
+    await page.goto(`/topics?ml=${encodeURIComponent(token)}`);
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible({ timeout: 10_000 });
+    await expect(dialog).toContainText("Als Mareike Lotsen anmelden?");
+    await expect(dialog).toContainText(emailMasked);
+    expect(page.url()).not.toContain("ml=");
+    expect(magicEinloesenAufrufe).toBe(0);
+
+    // Abbrechen: weiter abgemeldet, auf /login ohne Token.
+    await dialog.getByRole("button", { name: "Abbrechen" }).click();
+    await page.waitForURL(/\/login/, { timeout: 10_000 });
+    expect(page.url()).not.toContain("ml=");
+    expect(magicEinloesenAufrufe).toBe(0);
+    expect((await page.request.get("/api/auth/me")).status()).toBe(401);
+
+    // 2. Auf /login?weiter=…ml=…: ebenfalls erst nach Klick anmelden.
+    await page.goto(`/login?weiter=${encodeURIComponent(`/topics?ml=${token}`)}`);
+    await expect(dialog).toBeVisible({ timeout: 10_000 });
+    expect(page.url()).not.toContain("ml=");
+    expect(magicEinloesenAufrufe).toBe(0);
+
+    await dialog.getByRole("button", { name: "Anmelden", exact: true }).click();
+    await page.waitForURL(/\/topics/, { timeout: 15_000 });
+    expect(magicEinloesenAufrufe).toBe(1);
+    expect((await page.request.get("/api/auth/me")).status()).toBe(200);
   });
 });

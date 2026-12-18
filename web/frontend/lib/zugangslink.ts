@@ -2,16 +2,21 @@
  * Anmeldelinks aus Mails (`kern/zugangslink.py`): `?ml=<token>` an einem
  * Link der Release-Ankündigung.
  *
- * Wer nicht angemeldet ist, landet über die Hülle auf `/login?weiter=…`, und
- * das Token steckt im Ziel. Die Anmeldeseite bietet dann EINEN Knopf an, der
- * es einlöst — bewusst kein automatischer Aufruf: Mail-Scanner öffnen Links
- * vorab und führen dabei auch Skripte aus. Gilt das Token nicht mehr, bleibt
- * das gewöhnliche Formular, und nach der Anmeldung geht es zum selben Ziel.
+ * Wer nicht angemeldet ist, räumt das Token sofort aus der Adresszeile,
+ * prüft es unverbindlich per `POST /api/auth/magic/preview` und zeigt einen
+ * Bestätigungsdialog mit Namen und maskierter Adresse des Zielkontos. Erst
+ * der Klick auf „Anmelden“ löst das Token über `POST /api/auth/magic` ein —
+ * kein automatischer Aufruf beim Laden (Schutz vor Login-CSRF / Konto-
+ * Fixierung sowie vor Mail-Scannern). Gilt das Token nicht mehr, bleibt der
+ * normale Weg über das Anmeldeformular zum selben Ziel.
  */
 import { useEffect } from "react";
 import { sicheresZiel } from "./public-routes";
+import { vertrag, type ApiAntwort } from "./vertrag";
 
 export const ZUGANG_PARAM = "ml";
+
+export type MagicLinkVorschau = ApiAntwort<"/auth/magic/preview", "post">;
 
 /** Aus einem Rücksprungziel das Token und das Ziel ohne Token. */
 export function zugangAus(weiter: string | null | undefined): { token: string; ziel: string } | null {
@@ -24,6 +29,47 @@ export function zugangAus(weiter: string | null | undefined): { token: string; z
   return { token, ziel: `${url.pathname}${url.search}${url.hash}` };
 }
 
+/**
+ * Sucht auf `/login` nach einem Anmeldelink — entweder im `weiter=`-Ziel
+ * (`/login?weiter=/karte%3Fml%3D…`) oder direkt in der Adresse (`/login?ml=…`).
+ * Liefert neben Token und Ziel auch die gesäuberte `/login`-Adresse ohne Token.
+ */
+export function zugangAusLoginSuche(
+  search: string,
+): { token: string; ziel: string; sauberLoginUrl: string } | null {
+  const params = new URLSearchParams(search);
+  const ausWeiter = zugangAus(params.get("weiter"));
+  if (ausWeiter) {
+    params.delete(ZUGANG_PARAM);
+    if (ausWeiter.ziel === "/dashboard") {
+      params.delete("weiter");
+    } else {
+      params.set("weiter", ausWeiter.ziel);
+    }
+    const qs = params.toString();
+    return {
+      token: ausWeiter.token,
+      ziel: ausWeiter.ziel,
+      sauberLoginUrl: qs ? `/login?${qs}` : "/login",
+    };
+  }
+  const direkt = params.get(ZUGANG_PARAM);
+  if (!direkt || direkt.length < 20 || direkt.length > 800) return null;
+  params.delete(ZUGANG_PARAM);
+  const ziel = sicheresZiel(params.get("weiter")) ?? "/dashboard";
+  const qs = params.toString();
+  return {
+    token: direkt,
+    ziel,
+    sauberLoginUrl: qs ? `/login?${qs}` : "/login",
+  };
+}
+
+/** Prüft das Token beim Server ohne Sitzung anzulegen (für die Bestätigung). */
+export function pruefeZugangslink(token: string): Promise<MagicLinkVorschau> {
+  return vertrag.post("/auth/magic/preview", { token });
+}
+
 /** Eine Adresse ohne das Token — für die Adresszeile und für `weiter=`. */
 export function ohneZugang(pfadMitQuery: string): string {
   const url = new URL(pfadMitQuery, "https://ratslotse.invalid");
@@ -34,12 +80,7 @@ export function ohneZugang(pfadMitQuery: string): string {
 
 /** Wer schon angemeldet ist und einen Link aus der Mail öffnet, braucht das
  *  Token nicht — es verschwindet still aus der Adresszeile (und damit aus
- *  Lesezeichen, geteilten Links und dem Verlauf).
- *
- *  NUR mit `angemeldet`: Für alle anderen muss das Token in der Adresse
- *  stehen bleiben, bis die Hülle daraus `/login?weiter=…` baut — sonst kommt
- *  die Anmeldeseite ohne Token an und bietet keinen Knopf (so gemessen beim
- *  ersten Probelauf). */
+ *  Lesezeichen, geteilten Links und dem Verlauf), ohne das Konto zu wechseln. */
 export function useZugangAusAdresseRaeumen(angemeldet: boolean): void {
   useEffect(() => {
     if (!angemeldet) return;

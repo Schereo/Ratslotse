@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Clock, MailWarning } from "lucide-react";
@@ -31,7 +31,8 @@ import { SETUP_QUERY_KEY, holeSetupStand } from "@/lib/onboarding-setup";
 import { KONTAKT_EMAIL, KONTAKT_MAILTO } from "@/lib/kontakt";
 import { istOeffentlich, mitRuecksprung } from "@/lib/public-routes";
 import { framesItself } from "@/lib/self-framed";
-import { useZugangAusAdresseRaeumen, zugangAus } from "@/lib/zugangslink";
+import { pruefeZugangslink, useZugangAusAdresseRaeumen, zugangAus } from "@/lib/zugangslink";
+import { ZugangslinkDialog } from "@/components/zugangslink-dialog";
 import { abmeldenAbholen, abmeldenMerken } from "@/lib/abmelden";
 import { breiteFuer, huellenKlasse } from "@/lib/vollbreit";
 import type { User } from "@/lib/types";
@@ -82,23 +83,85 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     enabled: gated,
   });
 
-  // Anmeldelink aus einer Mail (lib/zugangslink.ts): einmal einlösen, BEVOR
-  // zur Anmeldung umgeleitet wird — wer aus der Mail kommt, steht direkt auf
-  // der Seite (Tims Vorgabe 09.11.2026). `null` = noch nicht nachgesehen.
-  // Gilt der Link nicht mehr, fliegt nur das Token aus der Adresse, und es
-  // geht still weiter wie ohne Link: Anmeldung mit Rücksprung, keine
-  // Fehlermeldung (gezählt wird serverseitig, s. `/api/auth/magic`).
+  // Anmeldelink aus einer Mail (lib/zugangslink.ts): Token sofort aus der
+  // Adresszeile räumen, beim Server unverbindlich prüfen (`/api/auth/magic/preview`)
+  // und erst nach einem ausdrücklichen Klick auf „Anmelden“ einlösen (F20).
+  // `null` = noch nicht nachgesehen, `true` = Prüfung oder Dialog offen.
   const [zugangOffen, setZugangOffen] = useState<boolean | null>(null);
+  const [zugangDialog, setZugangDialog] = useState<{
+    token: string;
+    displayName: string | null;
+    emailMasked: string | null;
+  } | null>(null);
+  const [zugangBusy, setZugangBusy] = useState(false);
+  const [zugangFehler, setZugangFehler] = useState("");
+  const zugangGeprueft = useRef(false);
+
   useEffect(() => {
-    if (loading) return;
+    if (loading || zugangGeprueft.current) return;
+    zugangGeprueft.current = true;
     const zugang = user ? null : zugangAus(
       window.location.pathname + window.location.search + window.location.hash);
     if (!zugang) { setZugangOffen(false); return; }
+    // Token sofort aus der Adresszeile entfernen, damit Kopieren, Neuladen
+    // oder der Browser-Verlauf es nicht weitertragen.
+    window.history.replaceState(window.history.state, "", zugang.ziel);
     setZugangOffen(true);
-    const ohneToken = () => window.history.replaceState(window.history.state, "", zugang.ziel);
-    loginPerLink(zugang.token).then(ohneToken, ohneToken).finally(() => setZugangOffen(false));
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- genau einmal nach dem ersten Auth-Stand
-  }, [loading]);
+    pruefeZugangslink(zugang.token).then(
+      (vorschau) => {
+        if (vorschau.valid) {
+          setZugangDialog({
+            token: zugang.token,
+            displayName: vorschau.display_name,
+            emailMasked: vorschau.email_masked,
+          });
+        } else {
+          toast("Dieser Anmeldelink ist abgelaufen oder gilt nicht mehr.");
+          setZugangOffen(false);
+        }
+      },
+      (err) => {
+        if (!(err instanceof ApiError && err.status === 404)) {
+          toast("Der Anmeldelink konnte gerade nicht geprüft werden.");
+        }
+        setZugangOffen(false);
+      },
+    );
+  }, [loading, user]);
+
+  const zugangBestaetigen = async () => {
+    if (!zugangDialog) return;
+    setZugangBusy(true);
+    setZugangFehler("");
+    try {
+      await loginPerLink(zugangDialog.token);
+      setZugangDialog(null);
+      setZugangOffen(false);
+    } catch (err) {
+      setZugangFehler(err instanceof ApiError ? err.message : "Anmeldung über den Link fehlgeschlagen.");
+    } finally {
+      setZugangBusy(false);
+    }
+  };
+
+  const zugangAbbrechen = () => {
+    if (zugangBusy) return;
+    setZugangDialog(null);
+    setZugangFehler("");
+    setZugangOffen(false);
+  };
+
+  const zugangslinkModal = zugangDialog ? (
+    <ZugangslinkDialog
+      open
+      displayName={zugangDialog.displayName}
+      emailMasked={zugangDialog.emailMasked}
+      busy={zugangBusy}
+      fehler={zugangFehler}
+      onBestaetigen={() => void zugangBestaetigen()}
+      onAbbrechen={zugangAbbrechen}
+    />
+  ) : null;
 
   useEffect(() => {
     // `authFehler`: Der Server kam nicht an — das ist kein Abmelden. Der
@@ -157,13 +220,25 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   // the cookie (components/page-frame.tsx). The same element in both phases,
   // so nothing remounts when the check comes back without an account.
   if (!user && framesItself(pathname)) {
-    return <ShellPhaseContext.Provider value={loading ? "loading" : "guest"}>{children}</ShellPhaseContext.Provider>;
+    return (
+      <>
+        <ShellPhaseContext.Provider value={loading ? "loading" : "guest"}>{children}</ShellPhaseContext.Provider>
+        {zugangslinkModal}
+      </>
+    );
   }
 
   // Ohne Konto auf einer geteilten Detailseite: lesen lassen, statt zur
   // Anmeldung zu schicken. Die App-Hülle passt hier nicht — ihre Navigation
   // führt ausschließlich zu Seiten, die ein Konto verlangen.
-  if (!loading && !user && oeffentlich) return <PublicShell>{children}</PublicShell>;
+  if (!loading && !user && oeffentlich) {
+    return (
+      <>
+        <PublicShell>{children}</PublicShell>
+        {zugangslinkModal}
+      </>
+    );
+  }
 
   if (!loading && !user && authFehler) return <NichtErreichbar onRetry={refresh} />;
 
@@ -171,7 +246,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   // Marke verschwand ausgerechnet in der Sekunde, die zählt, und jeder App-Start
   // begann mit etwas, das aussah wie eine hängende Seite. Jetzt steht die Hülle
   // sofort (Logo, Navigations-Silhouette), nur der Inhalt füllt sich nach.
-  if (loading || !user) return <ShellSkeleton />;
+  if (loading || !user) {
+    return (
+      <>
+        <ShellSkeleton />
+        {zugangslinkModal}
+      </>
+    );
+  }
 
   return (
     // `--rl-unten` steht HIER und nicht nur auf <main>: CSS-Variablen vererben
