@@ -67,7 +67,8 @@ export function OnboardingGate() {
     const dran = setup.data?.pending === true;
     // Let a new account finish its prefilled topic first. The setup stays
     // pending and can resume when the reader leaves the topics page.
-    const topicDraft = pathname === "/topics" && !!new URLSearchParams(window.location.search).get("neu");
+    const sp = new URLSearchParams(window.location.search);
+    const topicDraft = pathname === "/topics" && !!sp.get("neu");
     const wartet = !loading && nutzbar && imBereich && !topicDraft && (!setup.data || dran);
     const vorher = isFlowDeciding();
     setFlowDeciding(wartet);
