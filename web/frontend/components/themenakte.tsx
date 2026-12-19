@@ -200,25 +200,30 @@ export function ThemenakteKopf({ akte }: { akte: Themenakte }) {
 function AnstehenderPunkt({ p }: { p: Punkt }) {
   const klein = [p.antragsteller, p.art].filter(Boolean).join(" · ");
   return (
-    <li className="py-3.5 first:pt-0 last:pb-0">
-      <p className="break-words text-quelle font-medium leading-snug text-foreground">{p.title}</p>
-      {klein && <p className="mt-0.5 text-meta text-muted-foreground">{klein}</p>}
-      {/* The way through the day: one stop per session, in order. */}
-      <ol className="mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-2">
+    <li className="grid gap-x-10 gap-y-2.5 px-4 py-4 sm:px-5 @4xl/thema:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] @4xl/thema:items-start">
+      <div className="min-w-0">
+        <p className="break-words text-quelle font-medium leading-snug text-foreground">{p.title}</p>
+        {klein && <p className="mt-1 text-meta text-muted-foreground">{klein}</p>}
+      </div>
+      {/* The way through the day: one line per session on a small rail, the
+          times in one column — across all points of the day. */}
+      <ol className="min-w-0">
         {p.stationen.map((s, i) => {
           const inhalt = (
             <>
-              {s.time && <span className="font-semibold tabular-nums text-foreground">{s.time}</span>}
-              <span className="min-w-0 text-foreground">{s.committee}</span>
+              <span className="w-11 shrink-0 font-semibold tabular-nums text-foreground">{s.time}</span>
+              <span className="min-w-0 flex-1 text-foreground group-hover/station:text-primary">{s.committee}</span>
               <span className="shrink-0 font-mono text-meta text-muted-foreground">TOP {s.top}</span>
+              {s.href && <ArrowRight className="h-3.5 w-3.5 shrink-0 translate-y-0.5 text-muted-foreground group-hover/station:text-primary" aria-hidden />}
             </>
           );
-          const cls = "inline-flex min-h-9 max-w-full items-center gap-2 rounded-lg border border-primary/20 bg-card px-2.5 py-1 text-sm leading-snug";
+          const cls = "group/station flex min-h-9 items-baseline gap-2.5 py-1.5 text-sm leading-snug";
           return (
-            <li key={s.ksinr} className="flex min-w-0 items-center gap-1.5">
-              {i > 0 && <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden />}
+            <li key={s.ksinr} className="relative pl-5">
+              {i < p.stationen.length - 1 && <span aria-hidden className="absolute -bottom-3 left-[3px] top-5 w-px bg-primary/35" />}
+              <span aria-hidden className="absolute left-0 top-[13px] h-[7px] w-[7px] rounded-full bg-primary" />
               {s.href
-                ? <Link href={s.href} prefetch={false} className={cn(cls, "transition-colors hover:border-primary/50 hover:bg-primary/5")}>{inhalt}</Link>
+                ? <Link href={s.href} prefetch={false} className={cls}>{inhalt}</Link>
                 : <span className={cls}>{inhalt}</span>}
             </li>
           );
@@ -228,29 +233,32 @@ function AnstehenderPunkt({ p }: { p: Punkt }) {
   );
 }
 
-/** What is about to be discussed: one block per day, each point once with
- *  the sessions that take it up — a motion that passes a committee at 16:00
- *  and the council at 18:00 is one point with two stops. */
+/** What is about to be discussed: one card per day — the date across its
+ *  head, below it each point once, with the sessions that take it up beside
+ *  it. A motion that passes a committee at 16:00 and the council at 18:00 is
+ *  one point with two stops. */
 export function ThemenakteAnstehend({ akte }: { akte: Themenakte }) {
   // `?? []` here and below: the server keeps an answer for ten minutes
   // (lib/page-data.ts), so right after a deploy one may still lack the field.
   const tage = (akte.anstehend ?? []).filter((t) => (t.punkte ?? []).length > 0);
   if (tage.length === 0) return null;
   return (
-    <section id="steht-an" aria-label="Steht an"
-      className="scroll-mt-20 divide-y divide-primary/15 rounded-2xl border border-primary/25 bg-primary/5 px-4 sm:px-5">
+    <section id="steht-an" aria-label="Steht an" className="scroll-mt-20 space-y-3">
       {tage.map((t) => (
-        <div key={t.date} className="grid gap-x-8 gap-y-4 py-4 sm:py-5 @4xl/thema:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
-          <div className="flex items-start gap-3.5">
+        <div key={t.date} className="overflow-hidden rounded-2xl border border-primary/25 bg-card shadow-sm">
+          <div className="flex items-center gap-3.5 border-b border-primary/15 bg-primary/5 px-4 py-3 sm:px-5">
             <DateTile iso={t.date} />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="font-mono text-meta font-medium uppercase tracking-[0.07em] text-primary">
                 Steht an · {t.when_label}
               </p>
               <p className="mt-0.5 font-display text-[17px] font-semibold leading-snug text-foreground">{t.date_label}</p>
             </div>
+            <p className="hidden shrink-0 font-mono text-meta text-muted-foreground @2xl/thema:block">
+              {t.punkte.length} {t.punkte.length === 1 ? "Punkt" : "Punkte"}
+            </p>
           </div>
-          <ul className="min-w-0 divide-y divide-primary/15">
+          <ul className="divide-y divide-border">
             {t.punkte.map((p) => <AnstehenderPunkt key={p.matter_key || p.title} p={p} />)}
           </ul>
         </div>

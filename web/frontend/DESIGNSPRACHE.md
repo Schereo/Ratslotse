@@ -531,12 +531,17 @@ iOS-Schrift.
     bis zum Rand, rechts die ehrliche Angabe in Mono („4 von 6 Schritten“,
     „Rat · 01.06.2026“, „15 Stationen“). Ohne den Kopf hingen Leiste, Text und
     Karten im luftleeren Raum (Tim, 19.12.2026).
-  - **Steht an** (Rahmen primary/25, Fläche primary/5): ein Block **je Tag**
-    mit Datumskachel, Mono-Kicker in Primär und dem Datum in Bricolage; jeder
-    Punkt **einmal**, Antragsteller und „Bericht“/„Beschluss“ als kleine Zeile
-    statt im Titel, darunter sein Weg durch den Tag als Chips mit Pfeil
-    („16:00 Ausschuss … TOP 13.1 → 18:00 Rat TOP 15.5“). Derselbe Antrag in
-    zwei Gremien ist ein Punkt, nicht zweimal derselbe Titel.
+  - **Steht an:** eine Karte **je Tag** (Rahmen primary/25, `bg-card`). Der
+    Kopf über die ganze Breite auf primary/5: Datumskachel, Mono-Kicker in
+    Primär, das Datum in Bricolage, rechts „2 Punkte“ in Mono. Darunter jeder
+    Punkt **einmal** als Zeile: links Titel, Antragsteller und
+    „Bericht“/„Beschluss“ klein darunter; rechts (ab `@4xl`, sonst darunter)
+    sein Weg durch den Tag als kleine Schiene — je Sitzung eine verlinkte Zeile
+    „16:00 Ausschuss … TOP 13.1 →“, die Uhrzeiten über alle Punkte in einer
+    Spalte. Derselbe Antrag in zwei Gremien ist ein Punkt, nicht zweimal
+    derselbe Titel. Die erste Fassung (ganze Fläche getönt, Datum in eigener
+    Spalte, Sitzungen als Pillen mit Pfeil) ließ links ein Loch und brach die
+    Pillen um (Tim, 19.12.2026).
   - **Wo das Projekt steht:** die großen Schritte als Leiste auf einer Karte —
     ab `@2xl` waagerecht, darunter senkrecht. Erreicht: gefüllter Punkt,
     durchgezogene Linie, Datum in Mono, Name, Abstimmung **als Text**; der
