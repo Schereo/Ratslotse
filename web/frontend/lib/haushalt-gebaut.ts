@@ -8,6 +8,7 @@
 // die Daten als Erstes, und alles Weitere rechnet innerhalb einer Reihe.
 
 import type { Herkunft } from "@/lib/herkunft";
+import { zahlDe } from "./zahlformat";
 
 export type { Herkunft };
 
@@ -205,6 +206,5 @@ export function artenDerReihe(r: Reihe | null): { field: string; title: string }
 /** Deutsche Anzeige eines Euro-Betrags in Millionen, eine Nachkommastelle. */
 export function deMioEuro(v: number | null | undefined): string {
   if (v == null || !Number.isFinite(v)) return "—";
-  return (v / 1e6).toLocaleString("de-DE",
-    { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return zahlDe(v / 1e6, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }

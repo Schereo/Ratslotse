@@ -703,6 +703,16 @@ class HaushaltMixin(StoreBasis):
         except sqlite3.OperationalError:
             return []
 
+    def investitionsmassnahmen_anzahl(self) -> int:
+        """How many measures the programme lists over all years — the number
+        a page names without loading every year's rows."""
+        try:
+            return self._conn.execute(
+                "SELECT COUNT(*) FROM council_investment_measures "
+                "WHERE level = 'measure'").fetchone()[0]
+        except sqlite3.OperationalError:
+            return 0
+
     def get_investitionsmassnahmen(self, year: int | None = None,
                                    sub_budget_no: int | None = None,
                                    level: str | None = None) -> list[dict]:

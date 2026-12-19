@@ -181,7 +181,7 @@ function bereichAusParam(zeilen: HaushaltZeile[], eingang: string): HaushaltZeil
 
 function BereichInner() {
   const slug = useSearchParams().get("name") ?? "";
-  const { data, loading } = useFetch<Daten>(haushaltUrl(FELDER));
+  const { data, loading } = useFetch<Daten>(haushaltUrl(FELDER, TEILHAUSHALT_POSTEN));
   // Vorbericht, Budgetbericht und Produkte montieren erst mit den
   // Hauptdaten — ihre Abrufe laufen über die feste Tabelle gleich mit.
   usePreload(bereichUrls(slug));
@@ -788,6 +788,9 @@ function BereichInner() {
  *  Feldliste und Typ kommen aus derselben Zeile: Ein Zugriff auf ein
  *  nicht angefordertes Feld ist ein Fehler beim Bauen, kein leerer Block. */
 const FELDER = ["years", "income_statement", "product_years", "variance_reasons"] as const;
+/** Of the area level: the kinds of income (1–11, `EigeneErtraege`) and the
+ *  totals of income and expenses (12, 20) — not the other twenty items. */
+const TEILHAUSHALT_POSTEN = "1,2,3,4,5,6,7,8,9,10,11,12,20";
 
 /** Der Ausschnitt, den diese Seite holt. */
 type Daten = HaushaltAuswahl<typeof FELDER[number]>;

@@ -48,7 +48,7 @@ import { Zeitreihe } from "@/components/haushalt/zeitreihe";
 import { EntwurfAuswertung } from "@/components/haushalt/entwurf-auswertung";
 import { ENTWURF_URL, entwurfZeilen, offenerEntwurf, type Entwurf } from "@/lib/haushalt-entwurf";
 import { NahtSaeulen, type NahtJahr } from "@/components/grafik/naht-saeulen";
-import { useScrollRand } from "@/lib/use-scroll-rand";
+import { ScrollZeile } from "@/components/ui/scroll-zeile";
 import { cn } from "@/lib/utils";
 import {
   AUSGABEN_QUELLE_LABEL, HaushaltAuswahl, haushaltUrl, abschluss,
@@ -110,10 +110,9 @@ export default function HaushaltPage() {
   // tauscht die beiden.
   const [vergleich, setVergleich] = useState<number | null>(null);
   const [visual, setVisual] = useState<"balken" | "euro">("balken");
+  // Die Leiste blendet am verdeckten Ende aus (`ScrollZeile`, Designsprache
+  // § 6) — sie stand auf dem Telefon 73 px über den Rand, hart angeschnitten.
   const jahrLeiste = useRef<HTMLDivElement>(null);
-  // Die Ausblend-Maske am verdeckten Ende (Designsprache § 6) — die Leiste
-  // stand auf dem Telefon 73 px über den Rand, hart angeschnitten.
-  const jahrMaske = useScrollRand(jahrLeiste);
 
   const aktJahr = year ?? years[years.length - 1] ?? null;
   const istEntwurf = entwurf != null && aktJahr === entwurf.year;
@@ -293,8 +292,7 @@ export default function HaushaltPage() {
               eine Zeile (Tim, 16.08.). Umbrechen zerrisse die Pill-Gruppe,
               deshalb dieselbe Fade-Scrollzeile wie bei den Chips im
               Ratsgespräch — Scrollbalken ausgeblendet. */}
-          <div ref={jahrLeiste}
-            className={cn("scrollbar-none -mx-1 mt-1.5 flex items-center gap-1 overflow-x-auto px-1 py-0.5", jahrMaske)}>
+          <ScrollZeile ref={jahrLeiste} className="-mx-1 mt-1.5 flex items-center gap-1 px-1 py-0.5">
             <div className="flex flex-none items-center gap-1 rounded-full border border-border bg-card p-1">
               {(() => {
                 const alle: number[] = [];
@@ -335,7 +333,7 @@ export default function HaushaltPage() {
                 <X className="h-3.5 w-3.5" aria-hidden />
               </button>
             )}
-          </div>
+          </ScrollZeile>
           {luecken.length > 0 && (
             <span className="mt-1 block text-[11.5px] text-muted-foreground">
               Für {luecken.join(", ")} liegen keine auswertbaren Daten vor. In der Zeitreihe

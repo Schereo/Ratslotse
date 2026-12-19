@@ -15,6 +15,7 @@
 //     keinen Schuldner, und wir raten keinen.
 
 import type { Herkunft } from "@/lib/herkunft";
+import { zahlDe } from "./zahlformat";
 
 export type KreditArt = "loan" | "refinancing" | "prolongation" | "disbursement" | "lending" | "other";
 
@@ -88,7 +89,7 @@ export function deZeitraum(von: string, bis: string): string {
 /** „3,46 %" — Prozent mit Dezimalkomma, zwei Stellen wie im Dokument. */
 export function deProzent(v: number | null): string {
   if (v == null) return "–";
-  return `${v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`;
+  return `${zahlDe(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`;
 }
 
 /** Die jüngsten Kreditaufnahmen mit Zinssatz — die Zeile „zu welchem Zins?". */

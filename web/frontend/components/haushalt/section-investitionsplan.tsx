@@ -56,11 +56,10 @@ import { useFetch } from "@/lib/use-fetch";
 import { amount, deMio, mio } from "@/lib/haushalt";
 import {
   InvestitionenDaten, InvestitionsZeile, finanzhaushaltJahr,
-  gesamtJahr, herkunftVon, investitionsAnteil, netto, series, teilhaushalte,
+  gesamtJahr, herkunftVon, investitionsAnteil, netto, series, startJahr, teilhaushalte,
 } from "@/lib/haushalt-investitionen";
-import {
-  ProgrammDaten, count, passenderJahrgang,
-} from "@/lib/haushalt-investitionsprogramm";
+import { ProgrammDaten, count } from "@/lib/haushalt-investitionsprogramm";
+import { useProgramm } from "@/lib/use-programm";
 import { Beleg } from "@/components/haushalt/source";
 import { INVESTMENTS_URL } from "@/components/haushalt/finanzhaushalt-plan";
 import { Fundstelle } from "@/components/haushalt/fundstelle";
@@ -146,16 +145,14 @@ function Rang({ row, skala, aufVorhaben, vorhandene }: {
   );
 }
 
-export const PROGRAMM_URL = "/council/budget/investment-programme";
-
 /** The measure holdings of the investment programme — the stage in the head
- *  counts the same measures as this section's lists, from the same answer
- *  (H5-02). Over all years, so the number does not hang on the year switch.
+ *  counts the same measures as this section's lists (H5-02). Over all years
+ *  (`measure_count`), so the number does not hang on the year switch.
  *  A pure function, so the stage is in the server HTML too. */
 export function planBestand(programm: ProgrammDaten | null): { vorhaben: number; von: number; bis: number } | null {
-  if (!programm?.measures.length || !programm.years.length) return null;
+  if (!programm?.measure_count || !programm.years.length) return null;
   return {
-    vorhaben: programm.measures.length,
+    vorhaben: programm.measure_count,
     von: Math.min(...programm.years),
     bis: Math.max(...programm.years),
   };
@@ -163,14 +160,13 @@ export function planBestand(programm: ProgrammDaten | null): { vorhaben: number;
 
 export function InvestitionsplanAbschnitt() {
   const { data, loading } = useFetch<InvestitionenDaten>(INVESTMENTS_URL, { shared: true });
+  const years = useMemo(() => [...(data?.years ?? [])].sort((a, b) => a - b), [data]);
+  const [year, setJahr] = useState<number | null>(null);
+  const aktJahr = year ?? startJahr(data);
   // Die Vorhaben kommen aus einer anderen Quelle (Haushaltsplan statt
   // Open-Data-Portal) und reichen weiter zurück. Eigener Abruf, eigene
   // Jahresliste — zusammengelegt wäre einer von beiden immer beschnitten.
-  const { data: programm, loading: programmLaedt } = useFetch<ProgrammDaten>(
-    PROGRAMM_URL, { shared: true });
-  const years = useMemo(() => [...(data?.years ?? [])].sort((a, b) => a - b), [data]);
-  const [year, setJahr] = useState<number | null>(null);
-  const aktJahr = year ?? (years.length ? years[years.length - 1] : null);
+  const { daten: programm, year: programmJahr } = useProgramm(aktJahr);
 
   // Welcher Bereich in den Vorhaben offen ist, steht in der URL: Ein Link auf
   // ein einzelnes Vorhaben soll teilbar sein, und der Zurück-Knopf des
@@ -187,7 +183,6 @@ export function InvestitionsplanAbschnitt() {
     router.replace(s ? `/haushalt/investitionen?${s}` : "/haushalt/investitionen",
                    { scroll: false });
   };
-  const programmJahr = passenderJahrgang(programm?.years ?? [], aktJahr);
 
   const zeilen = useMemo(
     () => (aktJahr != null ? teilhaushalte(data, aktJahr) : []),

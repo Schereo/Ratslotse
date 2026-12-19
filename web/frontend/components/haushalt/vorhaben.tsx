@@ -59,6 +59,7 @@ import { rampenText } from "@/components/grafik/kachelflaeche";
 import { Treemap, type TreemapKnoten } from "@/components/grafik/treemap";
 import { Beleg } from "@/components/haushalt/source";
 import { useErklaerAnker } from "@/lib/erklaer-anker";
+import { useProgramm } from "@/lib/use-programm";
 
 /** Eine Zeile der Vorhaben-Liste.
  *
@@ -156,12 +157,17 @@ export function Vorhaben({
 
   const years = useMemo(
     () => [...(daten?.years ?? [])].sort((a, b) => a - b), [daten]);
-  const effJahr = jahrWahl != null && years.includes(jahrWahl) ? jahrWahl : year;
+  const wunschJahr = jahrWahl != null && years.includes(jahrWahl) ? jahrWahl : year;
+  // One slice per year (lib/use-programm.ts); the page's year is the same
+  // shared answer as `daten`. While another year loads, the last one stays.
+  const eigen = useProgramm(wunschJahr);
+  const jahrDaten = eigen.daten ?? daten;
+  const effJahr = eigen.year ?? year;
 
-  const bereiche = useMemo(() => teilhaushalte(daten, effJahr), [daten, effJahr]);
-  const treffer = useMemo(() => suche(daten, effJahr, wort), [daten, effJahr, wort]);
-  const gesamt = gesamtJahr(daten, effJahr);
-  const alleAnzahl = daten?.measures.length ?? 0;
+  const bereiche = useMemo(() => teilhaushalte(jahrDaten, effJahr), [jahrDaten, effJahr]);
+  const treffer = useMemo(() => suche(jahrDaten, effJahr, wort), [jahrDaten, effJahr, wort]);
+  const gesamt = gesamtJahr(jahrDaten, effJahr);
+  const alleAnzahl = daten?.measure_count ?? 0;
 
   const nameVon = useMemo(() => {
     const zu = new Map<number, string>();
@@ -174,10 +180,10 @@ export function Vorhaben({
   // trägt die Übersicht, die Liste kommt erst mit einer Wahl oder der Suche.
   const aktiv = gewaehlt;
   const liste = useMemo(
-    () => (aktiv != null ? vorhaben(daten, effJahr, aktiv) : []),
-    [daten, effJahr, aktiv]);
-  const summe = aktiv != null ? teilhaushaltSumme(daten, effJahr, aktiv) : null;
-  const h = herkunftVon(daten, gesamt?.herkunft_id);
+    () => (aktiv != null ? vorhaben(jahrDaten, effJahr, aktiv) : []),
+    [jahrDaten, effJahr, aktiv]);
+  const summe = aktiv != null ? teilhaushaltSumme(jahrDaten, effJahr, aktiv) : null;
+  const h = herkunftVon(jahrDaten, gesamt?.herkunft_id);
 
   const suchend = wort.trim().length >= 2;
 
@@ -185,10 +191,10 @@ export function Vorhaben({
   // Bereichs), Schlüssel je Vorhaben, Gruppe = Teilhaushalt.
   const knoten: TreemapKnoten[] = useMemo(() => {
     const source = aktiv != null
-      ? vorhaben(daten, effJahr, aktiv)
-      : (daten?.measures ?? []).filter((z) => z.year === effJahr);
+      ? vorhaben(jahrDaten, effJahr, aktiv)
+      : (jahrDaten?.measures ?? []).filter((z) => z.year === effJahr);
     const zuName = (nr: number) => {
-      const b = (daten?.sub_budgets ?? []).find(
+      const b = (jahrDaten?.sub_budgets ?? []).find(
         (t) => t.year === effJahr && t.sub_budget_no === nr);
       return b?.label ?? `Teilhaushalt ${nr}`;
     };
@@ -199,7 +205,7 @@ export function Vorhaben({
       gruppe: zuName(z.sub_budget_no),
       zusatz: aktiv == null ? zuName(z.sub_budget_no) : undefined,
     }));
-  }, [daten, effJahr, aktiv]);
+  }, [jahrDaten, effJahr, aktiv]);
   const suchtreffer = useMemo(
     () => (suchend ? new Set(treffer.map((z) => `${z.sub_budget_no}-${z.code}`)) : undefined),
     [suchend, treffer]);
@@ -278,7 +284,7 @@ export function Vorhaben({
           <label className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
             Jahrgang
             <select
-              value={effJahr}
+              value={wunschJahr}
               onChange={(e) => setJahrWahl(Number(e.target.value))}
               className="rounded-lg border border-border bg-background px-2 py-1.5 text-[12px] text-foreground"
             >
@@ -298,7 +304,7 @@ export function Vorhaben({
             <option value="">alle Teilhaushalte</option>
             {bereiche.map((b) => (
               <option key={b.sub_budget_no} value={b.sub_budget_no}>
-                {b.label} ({count(daten, effJahr, b.sub_budget_no)})
+                {b.label} ({count(jahrDaten, effJahr, b.sub_budget_no)})
               </option>
             ))}
           </select>
