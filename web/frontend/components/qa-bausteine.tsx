@@ -453,6 +453,10 @@ export type ParteiMeinung = {
 
 /* --------------------------- Antworttext ---------------------------- */
 
+/** The small numbered chip that marks a source at a statement — in the
+ *  answers of „Frag den Rat“ and in the reading chapters of a topic page. */
+export const ZITAT_CHIP = "mx-0.5 inline-flex h-4 min-w-4 -translate-y-[3px] items-center justify-center rounded bg-primary/10 px-1 align-baseline text-[10px] font-semibold leading-none text-primary no-underline transition-colors hover:bg-primary/20";
+
 /**
  * Antworttext mit Fußnoten und SPARSAMEM Markdown: "[id]" → nummerierte Chips;
  * "**fett**" → <strong>; "*kursiv*" → <em> (lib/kursiv.ts); "- "-Zeilen → echte Liste; "## " → Zwischen-
@@ -621,7 +625,7 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
           <span key={`${keyBase}-${i}`} className="whitespace-nowrap">
             {ids.map((id) => {
               const nummer = idToNum.get(id)!;
-              const chipClass = "mx-0.5 inline-flex h-4 min-w-4 -translate-y-[3px] items-center justify-center rounded bg-primary/10 px-1 align-baseline text-[10px] font-semibold leading-none text-primary no-underline transition-colors hover:bg-primary/20";
+              const chipClass = ZITAT_CHIP;
               return onJump ? (
                 <button key={id} type="button" onClick={() => onJump(id)}
                   title="Zur zitierten Quelle springen" aria-label={`Quelle ${nummer} anzeigen`}

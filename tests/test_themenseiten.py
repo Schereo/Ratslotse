@@ -353,12 +353,12 @@ def test_upcoming_only_public_points_and_stand_not_in_future(tmp_path, monkeypat
         ]
         assert view["stand"] == "2026-08-12"
 
-        # Figures only with a public decision behind them — and of the three
-        # amounts only the one whose decision this fixture holds.
-        assert [(k["value"], [t["label"] for t in k["teile"]][:1], len(k["teile"]))
-                for k in view["kennzahlen"]] == [
-            ("10.604", ["Sitzplätze"], 5),
-            ("57,339", ["Pauschalpreis"], 1),
+        # Figures only with a public decision behind them: of the cost figure
+        # the two parts whose decision this fixture holds (loan and grant have
+        # their own), and no yearly deficits without the business plan.
+        assert [(k["value"], [t["label"] for t in k["teile"]]) for k in view["kennzahlen"]] == [
+            ("10.604", ["Sitzplätze", "Stehplätze", "Business-Seats", "Logenplätze", "Rollstuhlplätze"]),
+            ("59,7", ["Pauschalpreis der Baufirma", "Baunebenkosten"]),
         ]
         # The state line follows the steps: last reached, first open. The
         # approval from Brussels is no council decision — reached by its date.
@@ -368,10 +368,54 @@ def test_upcoming_only_public_points_and_stand_not_in_future(tmp_path, monkeypat
             ("Bauvertrag", "2026-06-01"), ("EU-Beihilfe genehmigt", "2026-08-12"),
         ]
         # A fact stands only with its source: the rows whose decision this
-        # fixture lacks (company, plot) are left out, not shown bare.
+        # fixture lacks (company, tenant, plot) are left out, not shown bare.
         assert [(f["label"], f["quelle"]["label"]) for f in view["steckbrief"]] == [
             ("Ort", "Rat · 15.04.2024"), ("Baufirma", "Stadt Oldenburg · 05.06.2026"),
-            ("Baunebenkosten", "Rat · 01.06.2026"), ("Ausbau", "Rat · 15.04.2024"),
+            ("Ausbau", "Rat · 15.04.2024"),
         ]
+        # Chapters: sources are numbered in the order the text first cites
+        # them, and only those that are public here — the guarantee, the plot
+        # transfer and the business plan are not in this fixture.
+        kosten = next(k for k in view["kapitel"] if k["key"] == "kosten")
+        assert [(q["nr"], q["label"]) for q in kosten["quellen"]] == [
+            (1, "26/0396 · Rat · 01.06.2026"), (2, "Stadt Oldenburg · 08.05.2026"),
+            (3, "26/0944 · Ausschuss für Finanzen · 02.12.2026"), (4, "Stadt Oldenburg · 12.08.2026"),
+        ]
+        zitiert = {z["nr"] for t in kosten["teile"] for x in (*t["stuecke"], *t["zeilen"]) for z in x["quellen"]}
+        assert zitiert == {1, 2, 3, 4}
+        # No marker reaches the page as text.
+        assert not [t["text"] for k in view["kapitel"] for t in k["teile"] if "[[" in (t["text"] or "")]
     finally:
         store.close()
+
+
+def test_chapters_name_a_source_for_every_statement():
+    """Guard for "no statement without its source": in every curated chapter
+    each paragraph ends on a marker, each marker names a source of its
+    chapter, a page only for an attachment, and no source stands unused."""
+    fehler: list[str] = []
+    for dossier in themenakten.THEMENAKTEN.values():
+        for ch in dossier.chapters:
+            quellen = {src.ref: src for src in ch.sources}
+            if len(quellen) != len(ch.sources):
+                fehler.append(f"{dossier.key}/{ch.key}: two sources share a ref")
+            benutzt: set[str] = set()
+            for part in ch.parts:
+                marken = [m.group(1) for m in themenakten.CITATION_MARKER.finditer(part.text)]
+                marken += [c for _a, _b, c in part.rows]
+                if part.text and not part.text.rstrip().endswith("]]"):
+                    fehler.append(f"{dossier.key}/{ch.key}/{part.title!r}: the last sentence names no source")
+                if "[[" in themenakten.CITATION_MARKER.sub("", part.text):
+                    fehler.append(f"{dossier.key}/{ch.key}/{part.title!r}: a marker the pattern does not read")
+                for marke in marken:
+                    for roh in marke.split(","):
+                        ref, _, seite = roh.strip().partition(":")
+                        if ref not in quellen:
+                            fehler.append(f"{dossier.key}/{ch.key}/{part.title!r}: [[{ref}]] is no source of the chapter")
+                            continue
+                        benutzt.add(ref)
+                        if seite and not (seite.isdigit() and quellen[ref].document_id):
+                            fehler.append(f"{dossier.key}/{ch.key}/{part.title!r}: [[{roh.strip()}]] names a page, "
+                                          "but the source is no attachment (document_id)")
+            fehler += [f"{dossier.key}/{ch.key}: source {ref!r} is cited nowhere" for ref in quellen if ref not in benutzt]
+    assert not fehler, "Chapter sources in council/themenakten.py:\n" + "\n".join(fehler)

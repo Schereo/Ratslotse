@@ -18,7 +18,7 @@ import {
 import { OutcomeDot } from "@/components/decision-ui";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
 import { KiStern } from "@/components/ki-stern";
-import { parteiDot } from "@/components/qa-bausteine";
+import { parteiDot, ZITAT_CHIP } from "@/components/qa-bausteine";
 import { DateTile } from "@/components/tagesordnung";
 import { apiUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -37,6 +37,7 @@ type Kennzahl = Themenakte["kennzahlen"][number];
 type Stimme = Themenakte["stimmen"][number];
 type Fakt = Themenakte["steckbrief"][number];
 type Kapitel = Themenakte["kapitel"][number];
+type Zitat = Kapitel["teile"][number]["zeilen"][number]["quellen"][number];
 type Teilthema = Themenakte["teilthemen"][number];
 type Eintrag = Teilthema["eintraege"][number];
 
@@ -324,36 +325,64 @@ export function ThemenaktePhasen({ akte }: { akte: Themenakte }) {
  *  each part, so the order carries the reading, not the hue. */
 const ANTEIL_TON = ["bg-primary", "bg-primary/65", "bg-primary/45", "bg-primary/30", "bg-primary/20"];
 
-function KennzahlKarte({ k }: { k: Kennzahl }) {
-  const max = Math.max(...k.teile.map((t) => t.value), 0);
+/** One stacked bar with its legend: the parts add up to the whole. */
+function AnteilBalken({ teile }: { teile: Kennzahl["teile"] }) {
+  const ton = (i: number) => ANTEIL_TON[Math.min(i, ANTEIL_TON.length - 1)];
   return (
-    <li className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
+    <>
+      <div aria-hidden className="flex h-3 gap-0.5 overflow-hidden rounded-full">
+        {teile.map((t, i) => (
+          <span key={t.label} style={{ flexGrow: t.value }} className={cn("min-w-[3px] basis-0", ton(i))} />
+        ))}
+      </div>
+      <ul className="mt-3 space-y-1.5 text-sm">
+        {teile.map((t, i) => {
+          const zeile = (
+            <>
+              <span aria-hidden className={cn("h-2.5 w-2.5 shrink-0 translate-y-[5px] rounded-[3px]", ton(i))} />
+              <span className="min-w-0 flex-1 text-foreground group-hover/teil:text-primary">{t.label}</span>
+              <span className="shrink-0 font-medium tabular-nums text-foreground">{t.value_label}</span>
+            </>
+          );
+          return (
+            <li key={t.label}>
+              {t.href
+                ? <Link href={t.href} prefetch={false} className="group/teil flex items-start gap-2">{zeile}</Link>
+                : <span className="flex items-start gap-2">{zeile}</span>}
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+function KennzahlKarte({ k, className }: { k: Kennzahl; className?: string }) {
+  const max = Math.max(...k.teile.map((t) => t.value), 0);
+  // Parts under one group name make up a bar of their own ("Was es kostet" /
+  // "Wie es bezahlt wird"); without groups all parts are one bar.
+  const gruppen: { name: string | null; teile: Kennzahl["teile"] }[] = [];
+  for (const t of k.teile) {
+    const name = t.gruppe ?? null;
+    const g = gruppen.find((x) => x.name === name);
+    if (g) g.teile.push(t); else gruppen.push({ name, teile: [t] });
+  }
+  return (
+    <li className={cn("flex min-w-0 flex-col rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5", className)}>
       <p className="flex flex-wrap items-baseline gap-x-2 font-display font-bold tracking-tight">
         <span className="text-[32px] leading-none tabular-nums text-foreground">{k.value}</span>
         <span className="text-base font-semibold text-muted-foreground">{k.unit}</span>
       </p>
       <p className="mt-1.5 text-sm leading-snug text-foreground">{k.label}</p>
-      {k.art === "shares" && k.teile.length > 0 && (
-        <>
-          <div aria-hidden className="mt-4 flex h-3 gap-0.5 overflow-hidden rounded-full">
-            {k.teile.map((t, i) => (
-              <span key={t.label} style={{ flexGrow: t.value }} className={cn("min-w-[3px] basis-0", ANTEIL_TON[Math.min(i, ANTEIL_TON.length - 1)])} />
-            ))}
-          </div>
-          <ul className="mt-3 space-y-1.5 text-sm">
-            {k.teile.map((t, i) => (
-              <li key={t.label} className="flex items-center gap-2">
-                <span aria-hidden className={cn("h-2.5 w-2.5 shrink-0 rounded-[3px]", ANTEIL_TON[Math.min(i, ANTEIL_TON.length - 1)])} />
-                <span className="min-w-0 flex-1 text-foreground">{t.label}</span>
-                <span className="font-medium tabular-nums text-foreground">{t.value_label}</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      {k.art === "shares" && gruppen.map((g) => (
+        <div key={g.name ?? ""} className="mt-4">
+          {g.name && <p className="mb-2 font-mono text-meta uppercase tracking-[0.07em] text-muted-foreground">{g.name}</p>}
+          <AnteilBalken teile={g.teile} />
+        </div>
+      ))}
       {k.art === "bars" && k.teile.length > 0 && (
         <ul className="mt-4 space-y-3 text-sm">
-          {k.teile.map((t, i) => {
+          {k.teile.map((t) => {
             const zeile = (
               <span className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0 text-foreground group-hover/teil:text-primary">{t.label}</span>
@@ -364,7 +393,7 @@ function KennzahlKarte({ k }: { k: Kennzahl }) {
               <li key={t.label}>
                 {t.href ? <Link href={t.href} prefetch={false} className="group/teil block">{zeile}</Link> : zeile}
                 <span aria-hidden className="mt-1 block h-2 overflow-hidden rounded-full bg-muted">
-                  <span className={cn("block h-full rounded-full", i === 0 ? "bg-primary" : "bg-primary/45")}
+                  <span className="block h-full rounded-full bg-primary"
                     style={{ width: `${max > 0 ? Math.max((t.value / max) * 100, 1) : 0}%` }} />
                 </span>
               </li>
@@ -372,7 +401,8 @@ function KennzahlKarte({ k }: { k: Kennzahl }) {
           })}
         </ul>
       )}
-      <p className="mt-4 flex flex-wrap gap-x-3 gap-y-1">
+      {k.hinweis && <p className="mt-4 text-hinweis text-muted-foreground">{k.hinweis}</p>}
+      <p className="mt-auto flex flex-wrap gap-x-3 gap-y-1 pt-4">
         {k.quellen.map((q) => <QuelleLink key={q.href} label={q.label} href={q.href} />)}
       </p>
     </li>
@@ -380,15 +410,21 @@ function KennzahlKarte({ k }: { k: Kennzahl }) {
 }
 
 /** The figures of the project as small graphics — each with the decision or
- *  attachment that states it. Curated in council/themenakten.py. */
+ *  attachment that states it. Curated in council/themenakten.py. Amounts
+ *  have their home here; the texts around name them in words. */
 export function ThemenakteZahlen({ akte }: { akte: Themenakte }) {
   const kennzahlen = akte.kennzahlen ?? [];
   if (kennzahlen.length === 0) return null;
+  const n = kennzahlen.length;
   return (
     <section aria-labelledby="themenakte-zahlen">
       <AbschnittKopf id="themenakte-zahlen" icon={BarChart3}>In Zahlen</AbschnittKopf>
-      <ul className={cn("mt-3 grid gap-3", kennzahlen.length > 1 && "@3xl/thema:grid-cols-2")}>
-        {kennzahlen.map((k) => <KennzahlKarte key={k.label} k={k} />)}
+      <ul className={cn("mt-3 grid gap-3", n > 1 && "@3xl/thema:grid-cols-2", n === 3 && "@5xl/thema:grid-cols-3")}>
+        {kennzahlen.map((k, i) => (
+          // Three cards in two columns: the last one takes the full row.
+          <KennzahlKarte key={k.label} k={k}
+            className={n === 3 && i === 2 ? "@3xl/thema:col-span-2 @5xl/thema:col-span-1" : undefined} />
+        ))}
       </ul>
     </section>
   );
@@ -453,6 +489,13 @@ export function ThemenakteWorum({ akte }: { akte: Themenakte }) {
                 <div key={b.title} className="min-w-0 border-t border-border pt-3">
                   <h3 className="font-display text-[15px] font-semibold text-foreground">{b.title}</h3>
                   <p className="mt-1 text-hinweis text-foreground">{b.text}</p>
+                  {b.kapitel && (
+                    <a href={`#kapitel-${b.kapitel.key}`}
+                      className="mt-1.5 inline-flex min-h-6 items-center gap-1 text-sm font-medium text-primary hover:underline">
+                      Mehr<span className="sr-only">: {b.kapitel.title}</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                    </a>
+                  )}
                 </div>
               ))}
             </div>
@@ -493,7 +536,28 @@ export function ThemenakteStimmen({ akte }: { akte: Themenakte }) {
   );
 }
 
+/** The numbered chips behind a statement — the look of „Frag den Rat“.
+ *  Each leads straight to its source: our page of the decision, the page of
+ *  the report in the Ratsinfo, or the city's press release. */
+function Zitate({ zitate, quellen }: { zitate: Zitat[]; quellen: Kapitel["quellen"] }) {
+  if (zitate.length === 0) return null;
+  return (
+    <span className="whitespace-nowrap">
+      {zitate.map((z) => {
+        const q = quellen.find((x) => x.nr === z.nr);
+        const name = `Quelle ${z.nr}${q ? `: ${q.title ?? q.label}` : ""}${z.seite ? `, Seite ${z.seite}` : ""}`;
+        return z.href.startsWith("http")
+          ? <a key={`${z.nr}-${z.seite ?? 0}`} href={z.href} target="_blank" rel="noopener noreferrer" title={name} aria-label={name} className={ZITAT_CHIP}>{z.nr}</a>
+          : <Link key={`${z.nr}-${z.seite ?? 0}`} href={z.href} prefetch={false} title={name} aria-label={name} className={ZITAT_CHIP}>{z.nr}</Link>;
+      })}
+    </span>
+  );
+}
+
 function KapitelZeile({ k, nr, offen, umschalten }: { k: Kapitel; nr: number; offen: boolean; umschalten: () => void }) {
+  // The list of sources starts folded: the chips at the statements already
+  // lead to each source; the list is for whoever wants to see them together.
+  const [quellenOffen, setQuellenOffen] = useState(false);
   return (
     <li id={`kapitel-${k.key}`} className="scroll-mt-20">
       <h3>
@@ -517,28 +581,84 @@ function KapitelZeile({ k, nr, offen, umschalten }: { k: Kapitel; nr: number; of
         {/* Columns, not a grid: parts differ in length, and a grid would
             leave a hole next to every short one. */}
         <div className={cn("gap-x-10", k.teile.length > 1 && "@4xl/thema:columns-2")}>
-          {k.teile.map((t, i) => (
-            <div key={t.title ?? i} className="mb-5 min-w-0 break-inside-avoid last:mb-0">
-              {t.title && <h4 className="font-display text-[15px] font-semibold text-foreground">{t.title}</h4>}
-              {t.text && <p className={cn("max-w-[68ch] text-hinweis text-foreground", t.title && "mt-1")}>{t.text}</p>}
-              {t.zeilen.length > 0 && (
-                <dl className="mt-3 divide-y divide-border rounded-xl border border-border bg-background/60">
-                  {t.zeilen.map((z) => (
-                    <div key={z.label} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-0.5 px-3.5 py-2">
-                      <dt className="min-w-0 text-sm text-foreground">{z.label}</dt>
-                      <dd className="text-sm font-semibold tabular-nums text-foreground">{z.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </div>
-          ))}
+          {k.teile.map((t, i) => {
+            // A table from one source names it once, below — not on every row.
+            const zeilenZitate = t.zeilen.flatMap((z) => z.quellen ?? [])
+              .filter((z, j, alle) => alle.findIndex((x) => x.nr === z.nr && x.seite === z.seite) === j);
+            const stuecke = t.stuecke ?? (t.text ? [{ text: t.text, quellen: [] }] : []);
+            return (
+              <div key={t.title ?? i} className="mb-5 min-w-0 break-inside-avoid last:mb-0">
+                {t.title && <h4 className="font-display text-[15px] font-semibold text-foreground">{t.title}</h4>}
+                {stuecke.length > 0 && (
+                  <p className={cn("max-w-[68ch] text-hinweis text-foreground", t.title && "mt-1")}>
+                    {stuecke.map((st, j) => {
+                      // The chips stay with the last word: a number alone at
+                      // the start of a line would belong to nothing.
+                      const schnitt = st.quellen.length > 0 ? st.text.lastIndexOf(" ") + 1 : st.text.length;
+                      return (
+                        <span key={j}>
+                          {j > 0 && " "}{st.text.slice(0, schnitt)}
+                          {schnitt < st.text.length && (
+                            <span className="whitespace-nowrap">{st.text.slice(schnitt)}<Zitate zitate={st.quellen} quellen={k.quellen} /></span>
+                          )}
+                        </span>
+                      );
+                    })}
+                  </p>
+                )}
+                {t.zeilen.length > 0 && (
+                  <>
+                    <dl className="mt-3 divide-y divide-border rounded-xl border border-border bg-background/60">
+                      {t.zeilen.map((z) => (
+                        <div key={z.label} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-0.5 px-3.5 py-2">
+                          <dt className="min-w-0 text-sm text-foreground">{z.label}</dt>
+                          <dd className="text-sm font-semibold tabular-nums text-foreground">{z.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    {zeilenZitate.length > 0 && (
+                      <p className="mt-1.5 font-mono text-meta text-muted-foreground">
+                        Quelle <Zitate zitate={zeilenZitate} quellen={k.quellen} />
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
+            );
+          })}
         </div>
         {k.quellen.length > 0 && (
-          <ul className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-border pt-3">
-            <li className="font-mono text-meta uppercase tracking-[0.07em] text-muted-foreground">Quellen</li>
-            {k.quellen.map((q) => <li key={q.href} className="min-w-0"><QuelleLink label={q.label} href={q.href} /></li>)}
-          </ul>
+          <div className="mt-5 border-t border-border pt-1.5">
+            <button type="button" onClick={() => setQuellenOffen((o) => !o)} aria-expanded={quellenOffen}
+              aria-controls={`kapitel-${k.key}-quellen`}
+              className="group/q -ml-1.5 inline-flex min-h-9 items-center gap-1.5 rounded-md px-1.5 font-mono text-meta uppercase tracking-[0.07em] text-muted-foreground outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">
+              {k.quellen.length} Quellen
+              <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", quellenOffen && "rotate-180")} aria-hidden />
+            </button>
+            <ol id={`kapitel-${k.key}-quellen`} className={cn("mt-1 gap-x-8 gap-y-1.5 @3xl/thema:grid-cols-2", quellenOffen ? "grid" : "hidden")}>
+              {k.quellen.map((q, i) => {
+                const inhalt = (
+                  <>
+                    <span className="mt-px w-4 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted-foreground">{q.nr ?? i + 1}</span>
+                    <span className="min-w-0 flex-1">
+                      {q.title && <span className="line-clamp-2 text-sm leading-snug text-foreground group-hover/quelle:text-primary">{q.title}</span>}
+                      <span className="block font-mono text-meta text-muted-foreground">
+                        {q.label}<ArrowUpRight className="ml-0.5 inline h-3 w-3 -translate-y-px" aria-hidden />
+                      </span>
+                    </span>
+                  </>
+                );
+                const cls = "group/quelle flex min-h-6 items-start gap-2 rounded-md py-0.5";
+                return (
+                  <li key={q.href} className="min-w-0">
+                    {q.href.startsWith("http")
+                      ? <a href={q.href} target="_blank" rel="noopener noreferrer" className={cls}>{inhalt}</a>
+                      : <Link href={q.href} prefetch={false} className={cls}>{inhalt}</Link>}
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         )}
       </div>
     </li>
@@ -552,10 +672,16 @@ function KapitelZeile({ k, nr, offen, umschalten }: { k: Kapitel; nr: number; of
 export function ThemenakteKapitel({ akte }: { akte: Themenakte }) {
   const kapitel = akte.kapitel ?? [];
   const [offen, setOffen] = useState<ReadonlySet<string>>(() => new Set(kapitel.slice(0, 1).map((k) => k.key)));
-  // A link to „#kapitel-kosten“ opens that chapter.
+  // A link to „#kapitel-kosten“ opens that chapter — on arrival and when a
+  // block of „Worum es geht“ points down to it.
   useEffect(() => {
-    const key = window.location.hash.replace(/^#kapitel-/, "");
-    if (key && kapitel.some((k) => k.key === key)) setOffen((alt) => new Set(alt).add(key));
+    const oeffnen = () => {
+      const key = window.location.hash.replace(/^#kapitel-/, "");
+      if (key && kapitel.some((k) => k.key === key)) setOffen((alt) => new Set(alt).add(key));
+    };
+    oeffnen();
+    window.addEventListener("hashchange", oeffnen);
+    return () => window.removeEventListener("hashchange", oeffnen);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   if (kapitel.length === 0) return null;
@@ -594,7 +720,7 @@ export function ThemenakteFrage({ akte }: { akte: Themenakte }) {
         <p className="text-sm text-muted-foreground">zu diesem Thema</p>
       </div>
       <FragDenRatChat seite={{ route: "/council/thema", refs: { slug: akte.page_slug } }}
-        vorschlaege={akte.beispielfragen} platzhalter="Deine Frage zum Thema …"
+        vorschlaege={akte.beispielfragen} platzhalter="Deine Frage zum Thema …" rollen
         fallbackHref={(q) => `${fragenHref({ q })}&chip=1`} />
     </section>
   );

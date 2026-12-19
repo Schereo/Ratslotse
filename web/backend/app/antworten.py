@@ -4613,23 +4613,28 @@ class ThemenakteQuelle(TypedDict):
 
 
 class ThemenakteKennzahlTeil(TypedDict):
-    """One part of a figure — a share of the whole or a bar on the same scale."""
+    """One part of a figure — a share of the whole or a bar on the same scale.
+    Parts of a ``shares`` figure with the same ``gruppe`` make up one bar of
+    their own; each group adds up to the figure's value."""
     label: str
     value: float
     value_label: str
     href: str | None
+    gruppe: str | None
 
 
 class ThemenakteKennzahl(TypedDict):
     """One curated figure with its parts and the decisions that state them.
     ``art``: ``shares`` (parts add up to the value) or ``bars`` (amounts on
-    one scale)."""
+    one scale). ``hinweis``: what the number leaves out, or the assumptions
+    of the plan it comes from."""
     value: str
     unit: str
     label: str
     art: Literal["shares", "bars"]
     teile: list[ThemenakteKennzahlTeil]
     quellen: list[ThemenakteQuelle]
+    hinweis: str | None
 
 
 class ThemenaktePhase(TypedDict):
@@ -4647,10 +4652,18 @@ class ThemenaktePhase(TypedDict):
     href: str | None
 
 
+class ThemenakteKapitelVerweis(TypedDict):
+    """The reading chapter that goes deeper into a block (anchor ``#kapitel-<key>``)."""
+    key: str
+    title: str
+
+
 class ThemenakteAbschnitt(TypedDict):
-    """One short block of "Worum es geht": a small heading and its text."""
+    """One short block of "Worum es geht": a small heading and its text, and
+    the chapter that carries the detail and the sources."""
     title: str
     text: str
+    kapitel: ThemenakteKapitelVerweis | None
 
 
 class ThemenakteFakt(TypedDict):
@@ -4661,28 +4674,55 @@ class ThemenakteFakt(TypedDict):
     quelle: ThemenakteQuelle
 
 
+class ThemenakteZitat(TypedDict):
+    """One source marker at a statement: the number of the source in the
+    chapter's list and where it leads — for an attachment the page that
+    carries the statement (``seite``)."""
+    nr: int
+    seite: int | None
+    href: str
+
+
 class ThemenakteKapitelZeile(TypedDict):
-    """One label–value row inside a chapter part."""
+    """One label–value row inside a chapter part, with its sources."""
     label: str
     value: str
+    quellen: list[ThemenakteZitat]
+
+
+class ThemenakteKapitelStueck(TypedDict):
+    """A run of sentences of a chapter paragraph and the sources that state it."""
+    text: str
+    quellen: list[ThemenakteZitat]
 
 
 class ThemenakteKapitelTeil(TypedDict):
     """One part of a reading chapter: small heading, paragraph, rows — each
-    optional."""
+    optional. ``stuecke`` is the paragraph cut at its source markers;
+    ``text`` is the same paragraph without them."""
     title: str | None
     text: str | None
+    stuecke: list[ThemenakteKapitelStueck]
     zeilen: list[ThemenakteKapitelZeile]
+
+
+class ThemenakteKapitelQuelle(TypedDict):
+    """One numbered source of a chapter: a decision or agenda point of ours,
+    an attachment in the Ratsinfo, or an official page."""
+    nr: int
+    label: str
+    title: str | None
+    href: str
 
 
 class ThemenakteKapitel(TypedDict):
     """One chapter of "Tiefer einlesen": the question a reader brings and the
-    curated answer, with the public sources it was written from."""
+    curated answer, each statement with the numbers of its public sources."""
     key: str
     title: str
     frage: str
     teile: list[ThemenakteKapitelTeil]
-    quellen: list[ThemenakteQuelle]
+    quellen: list[ThemenakteKapitelQuelle]
 
 
 class ThemenakteStimme(TypedDict):

@@ -25433,9 +25433,20 @@ export interface components {
         };
         /**
          * ThemenakteAbschnitt
-         * @description One short block of "Worum es geht": a small heading and its text.
+         * @description One short block of "Worum es geht": a small heading and its text, and
+         *     the chapter that carries the detail and the sources.
          */
         ThemenakteAbschnitt: {
+            /**
+             * ThemenakteKapitelVerweis
+             * @description The reading chapter that goes deeper into a block (anchor ``#kapitel-<key>``).
+             */
+            kapitel: {
+                /** Key */
+                key: string;
+                /** Title */
+                title: string;
+            } | null;
             /** Text */
             text: string;
             /** Title */
@@ -25580,7 +25591,7 @@ export interface components {
         /**
          * ThemenakteKapitel
          * @description One chapter of "Tiefer einlesen": the question a reader brings and the
-         *     curated answer, with the public sources it was written from.
+         *     curated answer, each statement with the numbers of its public sources.
          */
         ThemenakteKapitel: {
             /** Frage */
@@ -25588,18 +25599,46 @@ export interface components {
             /** Key */
             key: string;
             /** Quellen */
-            quellen: components["schemas"]["ThemenakteQuelle"][];
+            quellen: components["schemas"]["ThemenakteKapitelQuelle"][];
             /** Teile */
             teile: components["schemas"]["ThemenakteKapitelTeil"][];
             /** Title */
             title: string;
         };
         /**
+         * ThemenakteKapitelQuelle
+         * @description One numbered source of a chapter: a decision or agenda point of ours,
+         *     an attachment in the Ratsinfo, or an official page.
+         */
+        ThemenakteKapitelQuelle: {
+            /** Href */
+            href: string;
+            /** Label */
+            label: string;
+            /** Nr */
+            nr: number;
+            /** Title */
+            title: string | null;
+        };
+        /**
+         * ThemenakteKapitelStueck
+         * @description A run of sentences of a chapter paragraph and the sources that state it.
+         */
+        ThemenakteKapitelStueck: {
+            /** Quellen */
+            quellen: components["schemas"]["ThemenakteZitat"][];
+            /** Text */
+            text: string;
+        };
+        /**
          * ThemenakteKapitelTeil
          * @description One part of a reading chapter: small heading, paragraph, rows — each
-         *     optional.
+         *     optional. ``stuecke`` is the paragraph cut at its source markers;
+         *     ``text`` is the same paragraph without them.
          */
         ThemenakteKapitelTeil: {
+            /** Stuecke */
+            stuecke: components["schemas"]["ThemenakteKapitelStueck"][];
             /** Text */
             text: string | null;
             /** Title */
@@ -25608,12 +25647,24 @@ export interface components {
             zeilen: components["schemas"]["ThemenakteKapitelZeile"][];
         };
         /**
+         * ThemenakteKapitelVerweis
+         * @description The reading chapter that goes deeper into a block (anchor ``#kapitel-<key>``).
+         */
+        ThemenakteKapitelVerweis: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+        };
+        /**
          * ThemenakteKapitelZeile
-         * @description One label–value row inside a chapter part.
+         * @description One label–value row inside a chapter part, with its sources.
          */
         ThemenakteKapitelZeile: {
             /** Label */
             label: string;
+            /** Quellen */
+            quellen: components["schemas"]["ThemenakteZitat"][];
             /** Value */
             value: string;
         };
@@ -25621,7 +25672,8 @@ export interface components {
          * ThemenakteKennzahl
          * @description One curated figure with its parts and the decisions that state them.
          *     ``art``: ``shares`` (parts add up to the value) or ``bars`` (amounts on
-         *     one scale).
+         *     one scale). ``hinweis``: what the number leaves out, or the assumptions
+         *     of the plan it comes from.
          */
         ThemenakteKennzahl: {
             /**
@@ -25629,6 +25681,8 @@ export interface components {
              * @enum {string}
              */
             art: "shares" | "bars";
+            /** Hinweis */
+            hinweis: string | null;
             /** Label */
             label: string;
             /** Quellen */
@@ -25643,8 +25697,12 @@ export interface components {
         /**
          * ThemenakteKennzahlTeil
          * @description One part of a figure — a share of the whole or a bar on the same scale.
+         *     Parts of a ``shares`` figure with the same ``gruppe`` make up one bar of
+         *     their own; each group adds up to the figure's value.
          */
         ThemenakteKennzahlTeil: {
+            /** Gruppe */
+            gruppe: string | null;
             /** Href */
             href: string | null;
             /** Label */
@@ -25812,6 +25870,20 @@ export interface components {
             pressemitteilungen: number;
             /** Wortbeitraege */
             wortbeitraege: number;
+        };
+        /**
+         * ThemenakteZitat
+         * @description One source marker at a statement: the number of the source in the
+         *     chapter's list and where it leads — for an attachment the page that
+         *     carries the statement (``seite``).
+         */
+        ThemenakteZitat: {
+            /** Href */
+            href: string;
+            /** Nr */
+            nr: number;
+            /** Seite */
+            seite: number | null;
         };
         /** ThisWeekFound */
         ThisWeekFound: {
@@ -37557,4 +37629,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 26e07f0d5f9b562677b6e3a2b3a0061949e0c78f30c5ff4ce6a4eb8fb23669bf
+// vertrag-sha256: 96418b1480564ea0e454592fa26940cac2b6000cdc3d52c79a3c5c4fbe41d85a
