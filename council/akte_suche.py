@@ -238,7 +238,8 @@ def sammlungsfrage(frage: str) -> bool:
     return True
 
 
-def material(store: Any, frage: str, candidates: list[dict]) -> dict:
+def material(store: Any, frage: str, candidates: list[dict], *,
+             use_curated: bool | None = None) -> dict:
     """Was die Akte zu den besten Treffern beisteuert.
 
     ``{"decisions": [...], "speeches": [...], "press": [...], "akte": {...}}``;
@@ -246,18 +247,57 @@ def material(store: Any, frage: str, candidates: list[dict]) -> dict:
     steht), Wortbeiträge und Presse fertig ausgewählt. Leer, wenn es keine
     Grundakten gibt (Tabellen fehlen, Aufbau lief noch nicht) — dann bleibt
     alles beim heutigen Weg.
+
+    Mit aktivem Schalter ``themenakten`` (oder ``use_curated=True``) greift bei
+    Treffern auf eine kuratierte Themenakte (``council/themenakten.py``) deren
+    klar abgegrenzter Quellenumfang samt gezielter Teilthemen- und
+    Meilenstein-Auswahl; alle übrigen Fragen laufen unverändert über
+    ``matters.akte_von``.
     """
     from council import matters
+    from kern import features
 
     leer: dict = {"decisions": [], "speeches": [], "press": [], "announced": [], "akte": {}}
     einstieg = [c["id"] for c in candidates[:EINSTIEG] if c.get("id")]
     if not einstieg:
         return leer
+    curated_on = features.an("themenakten") if use_curated is None else use_curated
+    allow_compute = bool(use_curated is True)
+    if curated_on:
+        try:
+            from council import themenakten
+
+            treffer = themenakten.match_dossier(
+                store, frage, einstieg, for_kern=False, allow_compute=allow_compute,
+            )
+            if treffer is not None:
+                scope, subtopics = treffer
+                return themenakten.select_material(
+                    store, scope, frage, subtopics, einstieg,
+                    max_decisions=BESCHLUESSE,
+                    max_speeches=BEITRAEGE,
+                    max_admin_speeches=VERWALTUNG,
+                    max_press=PRESSE,
+                    max_announced=ANGEKUENDIGT,
+                )
+        except Exception as exc:  # noqa: BLE001 — Rückfall auf Standard-Akte
+            log.info("Kuratierte Themenakte nicht verfügbar: %s", exc)
     try:
         akte = matters.akte_von(store, einstieg)
     except Exception as exc:  # noqa: BLE001 — ohne Grundakten der heutige Weg
         log.info("Akte nicht verfügbar: %s", exc)
         return leer
+    foreign_press: set[int] = set()
+    if curated_on:
+        try:
+            from council import themenakten
+
+            start_mids = store.matters_of_decisions(einstieg)
+            akte, foreign_press = themenakten.shield_fallback_akte(
+                store, akte, start_mids, question=frage, allow_compute=allow_compute,
+            )
+        except Exception as exc:  # noqa: BLE001 — Abschirmung ist Zusatz, nie Blocker
+            log.info("Themenakten-Abschirmung nicht verfügbar: %s", exc)
     ids: dict[str, list[int]] = {}
     for art, iid in akte["items"]:
         ids.setdefault(art, []).append(iid)
@@ -287,6 +327,8 @@ def material(store: Any, frage: str, candidates: list[dict]) -> dict:
     # nicht verdrängen (``PRESSE_TITEL``).
     from council import qa
     titel = store.presse_by_ids(qa.press_title_ids(store, frage))
+    if foreign_press:
+        titel = [p for p in titel if p["id"] not in foreign_press]
     titel.sort(key=lambda p: str(p.get("date") or ""), reverse=True)
     schon = {p["id"] for p in presse[:PRESSE]}
     presse = presse[:PRESSE] + [p for p in titel if p["id"] not in schon][:PRESSE_TITEL]
@@ -372,15 +414,24 @@ def zeitleiste(beschluesse: list[dict], beitraege: list[dict], presse: list[dict
                        f"- {_datum(w.get('session_date'))} · {w.get('committee') or ''} · "
                        f"{_beitrag_art(w)} von {wer}: {text}"))
     for pm in presse:
+        auszug = (pm.get("auszug_kuratiert") or "").strip() or (pm.get("auszug") or "").strip()[:400]
         zeilen.append((str(pm.get("date") or ""), 2,
                        f"- {_datum(pm.get('date'))} · Pressemitteilung der Stadt: "
-                       f"{pm.get('title') or ''} — {(pm.get('auszug') or '').strip()[:400]}"))
+                       f"{pm.get('title') or ''} — {auszug}"))
     for st in angekuendigt:
         art = f" ({st['result']})" if st.get("result") else ""
-        zeilen.append((str(st.get("date") or ""), 3,
-                       f"- {_datum(st.get('date'))} · {st.get('committee') or ''} · "
-                       f"ANGEKÜNDIGT{art}: {st.get('title') or st.get('template_number') or ''} — "
-                       f"steht auf der Tagesordnung, ein Ergebnis ist noch nicht protokolliert"))
+        nr = f" ({st['template_number']})" if st.get("template_number") and st.get("excerpt") else ""
+        if st.get("past_unprotocolled"):
+            zeile = (f"- {_datum(st.get('date'))} · {st.get('committee') or ''} · "
+                     f"BERATUNG{art}: {st.get('title') or st.get('template_number') or ''}{nr} — "
+                     f"Beratungstermin ohne vorliegendes Protokoll")
+        else:
+            zeile = (f"- {_datum(st.get('date'))} · {st.get('committee') or ''} · "
+                     f"ANGEKÜNDIGT{art}: {st.get('title') or st.get('template_number') or ''}{nr} — "
+                     f"steht auf der Tagesordnung, ein Ergebnis ist noch nicht protokolliert")
+        if st.get("excerpt"):
+            zeile += f"\n  Inhalt (Auszug): {st['excerpt']}"
+        zeilen.append((str(st.get("date") or ""), 3, zeile))
     if not zeilen:
         return ""
     zeilen.sort(key=lambda z: (z[0][:10], z[1]))
@@ -567,7 +618,11 @@ def zeitleiste_anzeige(beschluesse: list[dict], presse: list[dict],
                         "title": " ".join(str(st.get("title") or st.get("template_number")
                                               or "").split()),
                         "committee": st.get("committee"),
-                        "detail": "steht auf der Tagesordnung, noch kein Ergebnis",
+                        "detail": (
+                            "Beratungstermin, noch kein Protokoll"
+                            if st.get("past_unprotocolled")
+                            else "steht auf der Tagesordnung, noch kein Ergebnis"
+                        ),
                         "decision_id": None, "url": None})
     roh.sort(key=lambda s: (s["date"], {"decision": 0, "press": 1, "announced": 2}[s["kind"]]))
     if len(roh) < 2:
@@ -674,7 +729,8 @@ def gehoert_zum_vorgang(titel: str, sachwoerter: set[str], orte: set[str]) -> bo
     return any(_verwandt(w, s) for w in _sachwoerter(titel, orte) for s in sachwoerter)
 
 
-def kern(store: Any, zitiert: list[int], frage: str) -> dict:
+def kern(store: Any, zitiert: list[int], frage: str, *,
+         use_curated: bool | None = None) -> dict:
     """Die Akte der zitierten Beschlüsse: ``{"decisions", "press", "announced"}``.
 
     Die Grundakten der zitierten Beschlüsse gehören ganz dazu. Was nur über
@@ -685,14 +741,41 @@ def kern(store: Any, zitiert: list[int], frage: str) -> dict:
     Leer, wenn nichts zitiert ist.
     """
     from council import matters
+    from kern import features
 
     leer: dict = {"decisions": [], "press": [], "announced": []}
     haupt = store.hauptbeschluesse(list(dict.fromkeys(zitiert)))
     if not haupt:
         return leer
+    curated_on = features.an("themenakten") if use_curated is None else use_curated
+    allow_compute = bool(use_curated is True)
+    if curated_on:
+        try:
+            from council import themenakten
+
+            treffer = themenakten.match_dossier(
+                store, frage, haupt, for_kern=True, allow_compute=allow_compute,
+            )
+            if treffer is not None:
+                scope, subtopics = treffer
+                return themenakten.select_kern(
+                    store, scope, haupt, frage, subtopics,
+                    max_press=PRESSE, max_announced=ANGEKUENDIGT,
+                )
+        except Exception as exc:  # noqa: BLE001 — Rückfall auf Standard-Kern
+            log.info("Kuratierte Kern-Akte nicht verfügbar: %s", exc)
     try:
         akte = matters.akte_von(store, haupt)
         start = store.matters_of_decisions(haupt)
+        if curated_on:
+            try:
+                from council import themenakten
+
+                akte = themenakten.exclude_foreign_dossier_items(
+                    store, akte, start, question=frage, allow_compute=allow_compute,
+                )
+            except Exception as exc:  # noqa: BLE001
+                log.info("Themenakten-Abschirmung im Kern nicht verfügbar: %s", exc)
         eigen = {(ART_ROH.get(t, t), i) for t, i in store.items_of_matters(sorted(start))}
     except Exception as exc:  # noqa: BLE001 — ohne Grundakten nichts anhängen
         log.info("Kern-Akte nicht verfügbar: %s", exc)
@@ -841,12 +924,22 @@ def key_facts(cited: list[dict], decisions: list[dict], press: list[dict],
         title = str(d.get("title") or "").lower()
         return any(w in title and w not in q for w in _ROUTINE)
 
-    order = [d for d in {d["id"]: d for d in cited}.values() if relevant(d.get("title"))]
+    curated_dec_ids = {d["id"] for d in decisions if d.get("_curated")}
+    order = [
+        d for d in {d["id"]: d for d in cited}.values()
+        if d["id"] in curated_dec_ids or relevant(d.get("title"))
+    ]
     if any(not routine(d) for d in order):
         order = [d for d in order if not routine(d)]
-    decisions = [d for d in decisions if relevant(d.get("title")) and not routine(d)]
-    press = [p for p in press if relevant(p.get("title"))]
-    announced = [a for a in announced if relevant(a.get("title") or a.get("template_number"))]
+    decisions = [
+        d for d in decisions
+        if (d.get("_curated") or relevant(d.get("title"))) and not routine(d)
+    ]
+    press = [p for p in press if p.get("_curated") or relevant(p.get("title"))]
+    announced = [
+        a for a in announced
+        if a.get("_curated") or relevant(a.get("title") or a.get("template_number"))
+    ]
     voted = [(n, d) for n, d in enumerate(order)
              if d.get("outcome") in DECISIVE and _tag(d.get("session_date"))]
     if not voted:

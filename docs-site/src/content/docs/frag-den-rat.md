@@ -231,6 +231,39 @@ Termin.
 Verstöße meldet der tägliche Überwachungsjob
 ([Herzschlag](/docs/betrieb/#der-herzschlag)).
 
+### Kuratierte Themenakten
+
+Schalter `themenakten` (auf Prod standardmäßig aus; wirkt zusammen mit
+`akten-suche`, für Zeitleiste, „Zuletzt“ und Eckdaten zusätzlich mit
+`akten-zeitleiste`). Für große, über mehrere Jahre und Projektbezeichnungen
+laufende Vorgänge — als erster Pilot der Stadionneubau an der Maastrichter
+Straße — ergänzt `council/themenakten.py` die automatische Verknüpfung um eine
+dauerhaft gepflegte, überprüfbare Konfiguration im Code.
+
+- **Quellenumfang und Aktualisierung:** Regeln über Projekt-Entitäten und
+  Titelmuster werden bei jedem Neuaufbau der Grundakten
+  (`council/matters.py::build`) automatisch neu berechnet und in
+  `council_curated_dossier_matters` sowie `council_curated_dossier_items`
+  gespeichert. Dauerhafte manuelle Ein- und Ausschlüsse über stabile
+  Grundakten-Schlüssel und Presse-IDs überleben jeden Neuaufbau. Im
+  Web-Request-Pfad wird bei fehlender Materialisierung nicht blockierend neu
+  berechnet, sondern sauber auf die normale Akte zurückgefallen.
+- **Teilthemen und harte Abgrenzung:** Jede Quelle wird einem Teilthema
+  zugeordnet (etwa Bauleitplanung/Verkehr, Finanzierung/EU-Beihilfe,
+  Bürgerbegehren, Gesellschaften, Sachstandsberichte). Namensvettern und
+  Nachbarvorhaben (wie LzO, Straßenumbenennungen oder das Marschwegstadion)
+  werden sowohl im Bestand als auch auf Frageebene und im Standard-Rückfall
+  hart ausgeschlossen; enge Aktivierungsregeln verhindern Fehlgriffe bei
+  anderen Themen (z. B. Bürgerbegehren Baumschutzsatzung, allgemeines
+  EU-Beihilferecht).
+- **Gezielte Auswahl bei großen Akten:** Statt den Kontext mit monatlichen
+  Sachstandsberichten oder Jahresabschlüssen zu füllen, wählt
+  `council/akte_suche.py` bei aktiver Themenakte gezielt nach gefragtem
+  Teilthema, zentralen Meilensteinen, jüngsten nicht-routinemäßigen Stationen,
+  Beiträgen nach dem letzten Ratsbeschluss (z. B. Einwohnerfragen) und
+  fragebezogenen Auszügen langer offener Vorlagen und Pressemitteilungen aus.
+  Alle übrigen Fragen nutzen unverändert die normale Akten-Suche.
+
 ## Ausführliche Recherche
 
 Für Fragen, die mehrere Seiten brauchen, gibt es den Bericht

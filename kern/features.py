@@ -106,6 +106,21 @@ FEATURES: dict[str, Feature] = {
                     "und lag zwei Wochen auf Prod an; dann ist die Akte der Normalweg.",
         docs="frag-den-rat#akten-suche",
     ),
+    "themenakten": Feature(
+        key="themenakten",
+        description="Kuratierte Themenakten für große Mehrjahres-Vorgänge in „Frag den Rat“ "
+                    "(Pilot: Stadionneubau Maastrichter Straße): fest definierter, mit den "
+                    "Grundakten aktualisierter Quellenumfang über mehrere Projektbezeichnungen, "
+                    "Teilthemen, harte Abgrenzung gegen Namensvettern und gezielte Auswahl "
+                    "wichtiger Stationen (council/themenakten.py). Wirkt zusammen mit "
+                    "`akten-suche` (Zeitleiste, „Zuletzt“ und Eckdaten zusätzlich mit "
+                    "`akten-zeitleiste`).",
+        fertig_wenn="Abgleich gegen unabhängige Stadion-Referenzfälle und Gold-Lauf zeigt "
+                    "höhere Vollständigkeit ohne Fehlgriffe (LzO, Straßenumbenennungen, "
+                    "Marschwegstadion) und ohne Rückschritt bei übrigen Fragen; dann auf "
+                    "Prod freischalten und später Schalter entfernen.",
+        docs="frag-den-rat#kuratierte-themenakten",
+    ),
     "recherche-agentisch": Feature(
         key="recherche-agentisch",
         description="Die Gründliche Recherche fasst nach: Eine Werkzeug-Schleife hält das "

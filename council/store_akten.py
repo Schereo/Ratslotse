@@ -166,13 +166,13 @@ class AktenMixin(StoreBasis):
             f"({','.join('?' * len(slugs))})", slugs)]
 
     def deliberations_by_ids(self, ids: list[int]) -> list[dict]:
-        """Stationen der Beratungsfolge samt Vorlage: id, date, committee,
+        """Stationen der Beratungsfolge samt Vorlage: id, kvonr, date, committee,
         result (die BeratungsART — Vorberatung/Entscheidung/Kenntnisnahme, kein
         Ergebnis), template_number, title."""
         if not ids:
             return []
         return [dict(r) for r in self._conn.execute(
-            f"SELECT d.id, d.date, d.committee, d.result, t.template_number, t.title "
+            f"SELECT d.id, d.kvonr, d.date, d.committee, d.result, t.template_number, t.title "
             f"FROM council_deliberations d LEFT JOIN council_templates t ON t.kvonr = d.kvonr "
             f"WHERE d.id IN ({','.join('?' * len(ids))})", ids)]
 
@@ -266,3 +266,179 @@ class AktenMixin(StoreBasis):
             "JOIN council_matters m ON m.id = CASE WHEN e.matter_a = ? THEN e.matter_b "
             "ELSE e.matter_a END WHERE e.matter_a = ? OR e.matter_b = ?",
             (matter_id, matter_id, matter_id))]
+
+    # --- Kuratierte Themenakten (council/themenakten.py) --------------------
+
+    def all_matters_meta(self) -> list[dict]:
+        """Alle Grundakten mit Metadaten: id, key, kind, title, first_date, last_date."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT id, key, kind, title, first_date, last_date FROM council_matters "
+            "ORDER BY id")]
+
+    def matter_entity_slugs_all(self) -> dict[int, set[str]]:
+        """``{matter_id: {slug, ...}}`` aus ``council_entity_matters``."""
+        out: dict[int, set[str]] = {}
+        for mid, slug in self._conn.execute(
+                "SELECT matter_id, slug FROM council_entity_matters"):
+            out.setdefault(mid, set()).add(slug)
+        return out
+
+    def matter_template_titles(self) -> dict[int, list[str]]:
+        """``{matter_id: [Vorlagen-Titel, ...]}`` für alle Grundakten mit Vorlagen."""
+        out: dict[int, list[str]] = {}
+        for mid, title in self._conn.execute(
+                "SELECT i.matter_id, t.title FROM council_matter_items i "
+                "JOIN council_templates t ON t.kvonr = i.item_id "
+                "WHERE i.item_type = 'template' AND t.title IS NOT NULL"):
+            out.setdefault(mid, []).append(title)
+        return out
+
+    def speech_matter_map(self) -> dict[int, int]:
+        """``{speech_id: matter_id}`` aller einer Grundakte zugeordneten Wortbeiträge."""
+        return {sid: mid for sid, mid in self._conn.execute(
+            "SELECT item_id, matter_id FROM council_matter_items "
+            "WHERE item_type = 'speech'")}
+
+    def replace_curated_dossiers(
+        self,
+        matters: list[tuple[str, int, str, str, str]],
+        items: list[tuple[str, str, int, str, str, str]],
+    ) -> None:
+        """Beide Tabellen der kuratierten Themenakten atomar ersetzen."""
+        with self._conn:
+            self._conn.execute("DELETE FROM council_curated_dossier_matters")
+            self._conn.executemany(
+                "INSERT OR IGNORE INTO council_curated_dossier_matters "
+                "(dossier_key, matter_id, subtopic, source, reason) VALUES (?, ?, ?, ?, ?)",
+                matters,
+            )
+            self._conn.execute("DELETE FROM council_curated_dossier_items")
+            self._conn.executemany(
+                "INSERT OR IGNORE INTO council_curated_dossier_items "
+                "(dossier_key, item_type, item_id, subtopic, source, reason) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                items,
+            )
+
+    def curated_dossier_matters(self, dossier_key: str) -> list[dict]:
+        """Materialisierte Grundakten einer kuratierten Themenakte."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT m.matter_id, cm.key, cm.kind, cm.title, cm.first_date, cm.last_date, "
+            "m.subtopic, m.source, m.reason "
+            "FROM council_curated_dossier_matters m "
+            "JOIN council_matters cm ON cm.id = m.matter_id "
+            "WHERE m.dossier_key = ? ORDER BY cm.first_date, m.matter_id",
+            (dossier_key,),
+        )]
+
+    def curated_dossier_items(self, dossier_key: str) -> list[dict]:
+        """Materialisierte Zusatz-Einträge (Presse, Erwähnungen, Einzel-Overrides)."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT item_type, item_id, subtopic, source, reason "
+            "FROM council_curated_dossier_items "
+            "WHERE dossier_key = ? ORDER BY item_type, item_id",
+            (dossier_key,),
+        )]
+
+    def curated_dossiers_of_matters(self, matter_ids: list[int]) -> dict[str, set[int]]:
+        """``{dossier_key: {matter_id, ...}}`` für die übergebenen Grundakten."""
+        if not matter_ids:
+            return {}
+        out: dict[str, set[int]] = {}
+        for dkey, mid in self._conn.execute(
+                f"SELECT dossier_key, matter_id FROM council_curated_dossier_matters "
+                f"WHERE matter_id IN ({','.join('?' * len(matter_ids))})",
+                matter_ids):
+            out.setdefault(dkey, set()).add(mid)
+        return out
+
+    def items_of_matters_with_mid(self, matter_ids: list[int]) -> list[tuple[int, str, int]]:
+        """``(matter_id, item_type, item_id)`` aller Zeilen dieser Grundakten."""
+        if not matter_ids:
+            return []
+        return [tuple(r) for r in self._conn.execute(
+            f"SELECT matter_id, item_type, item_id FROM council_matter_items "
+            f"WHERE matter_id IN ({','.join('?' * len(matter_ids))})",
+            matter_ids)]
+
+    def has_curated_dossiers(self) -> bool:
+        """True, wenn mindestens eine kuratierte Themenakte materialisiert ist."""
+        try:
+            return self._conn.execute(
+                "SELECT 1 FROM council_curated_dossier_matters LIMIT 1"
+            ).fetchone() is not None
+        except Exception:  # noqa: BLE001 — Tabelle fehlt evtl. im älteren Snapshot
+            return False
+
+    def curated_dossier_press_ids(self, dossier_keys: list[str] | None = None) -> set[int]:
+        """Presse-IDs aus ``council_curated_dossier_items`` (optional gefiltert nach Schlüsseln)."""
+        try:
+            if dossier_keys is None:
+                rows = self._conn.execute(
+                    "SELECT item_id FROM council_curated_dossier_items WHERE item_type = 'press'"
+                )
+            elif not dossier_keys:
+                return set()
+            else:
+                rows = self._conn.execute(
+                    f"SELECT item_id FROM council_curated_dossier_items "
+                    f"WHERE item_type = 'press' AND dossier_key IN ({','.join('?' * len(dossier_keys))})",
+                    dossier_keys,
+                )
+            return {int(r[0]) for r in rows}
+        except Exception:  # noqa: BLE001
+            return set()
+
+    def speech_texts_filtered(
+        self,
+        like_terms: tuple[str, ...] | list[str] = (),
+        *,
+        include_ids: set[int] | frozenset[int] | list[int] | tuple[int, ...] = (),
+        min_year: int | None = None,
+    ) -> list[tuple[int, str, str, str, str]]:
+        """Vorgefilterte Wortbeiträge ``(id, session_date, kind, text, answer)``.
+
+        Grenzt in SQLite per ``LIKE``-Vorfilter und Mindestjahr ein, statt alle
+        >100.000 Wortbeiträge für Regex-Prüfungen nach Python zu ziehen.
+        """
+        clauses: list[str] = []
+        params: list[object] = []
+        if like_terms:
+            or_parts = []
+            for term in like_terms:
+                pat = f"%{term.lower()}%"
+                or_parts.append("(lower(w.text) LIKE ? OR lower(COALESCE(w.answer, '')) LIKE ?)")
+                params.extend([pat, pat])
+            if include_ids:
+                ids_list = sorted(int(i) for i in include_ids)
+                or_parts.append(f"w.id IN ({','.join('?' * len(ids_list))})")
+                params.extend(ids_list)
+            clauses.append("(" + " OR ".join(or_parts) + ")")
+        if min_year is not None:
+            if include_ids:
+                ids_list = sorted(int(i) for i in include_ids)
+                clauses.append(
+                    f"(s.session_date >= ? OR w.id IN ({','.join('?' * len(ids_list))}))"
+                )
+                params.append(f"{int(min_year):04d}-01-01")
+                params.extend(ids_list)
+            else:
+                clauses.append("s.session_date >= ?")
+                params.append(f"{int(min_year):04d}-01-01")
+        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        sql = (
+            "SELECT w.id, COALESCE(s.session_date, ''), COALESCE(w.kind, ''), "
+            "COALESCE(w.text, ''), COALESCE(w.answer, '') "
+            "FROM council_speeches w "
+            "LEFT JOIN council_sessions s ON s.ksinr = w.ksinr "
+            f"{where}"
+        )
+        return [
+            (int(r[0]), str(r[1]), str(r[2]), str(r[3]), str(r[4]))
+            for r in self._conn.execute(sql, params)
+        ]
+
+    def matters_built_at(self) -> str:
+        """Zeitstempel des letzten Grundakten-Aufbaus (leer, wenn noch nie gebaut)."""
+        r = self._conn.execute("SELECT max(built_at) FROM council_matters").fetchone()
+        return str(r[0] or "") if r else ""

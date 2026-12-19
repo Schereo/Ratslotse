@@ -7117,6 +7117,22 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 yield _sse(trail.start("search", "Den Vorgang zusammenstellen"))
                 try:
                     akte = akte_suche.material(store, q_suche, candidates)
+                    if akte.get("curated"):
+                        # Vorab geladene Suchkanäle (v. a. `press_title_ids`:
+                        # Stadionsingen, DFB-Pokal Marschwegstadion) gegen die
+                        # harten Ausschlüsse der aktiven Themenakte bereinigen.
+                        from council import themenakten as _themenakten
+
+                        d_key = str((akte.get("akte") or {}).get("curated_dossier") or "")
+                        presse_rows, candidates, debatten_rows = _themenakten.filter_foreign_context(
+                            d_key, q_suche,
+                            press=presse_rows,
+                            decisions=candidates,
+                            speeches=debatten_rows,
+                            keep_decision_ids=set(akte.get("all_decision_ids") or ()),
+                            keep_press_ids={int(p["id"]) for p in akte["press"]},
+                            keep_speech_ids={int(w["id"]) for w in akte["speeches"]},
+                        )
                     have = {c["id"] for c in candidates}
                     # OHNE Ortsfilter: Die Akte hängt an einem Einstieg, der
                     # ihn schon bestanden hat. Ein zweites Mal gefiltert, warf
@@ -7132,6 +7148,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     neu = [w for w in akte["speeches"] if w["id"] not in schon]
                     qa.parteien_aufloesen(store, neu)
                     debatten_rows += neu
+                    kurat_auszug = {
+                        p["id"]: p["auszug_kuratiert"]
+                        for p in akte["press"] if p.get("auszug_kuratiert")
+                    }
+                    if kurat_auszug:
+                        for p in presse_rows:
+                            if p["id"] in kurat_auszug:
+                                p["auszug_kuratiert"] = kurat_auszug[p["id"]]
                     schon = {p["id"] for p in presse_rows}
                     presse_rows += [p for p in akte["press"] if p["id"] not in schon]
                     zeiten["akte"] = akte["akte"]
@@ -7179,8 +7203,12 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
                     _log.exception("Aussprache der jüngsten Beschlüsse nicht geladen")
             # Alte Reden (vor acht Jahren) bei Fragen ohne Rückblick nach hinten
-            # und gedeckelt — über alle Kanäle (qa.alte_reden_hinten).
-            debatten_rows = qa.alte_reden_hinten(debatten_rows, qa.alte_reden_grenze(q_suche))
+            # und gedeckelt — über alle Kanäle (qa.alte_reden_hinten). Wenn eine
+            # kuratierte Themenakte ausdrücklich das Teilthema „vorgeschichte“
+            # gewählt hat, bleiben ihre ausgewählten historischen Reden erhalten.
+            if not (akte and akte.get("curated")
+                    and "vorgeschichte" in ((akte.get("akte") or {}).get("subtopics") or ())):
+                debatten_rows = qa.alte_reden_hinten(debatten_rows, qa.alte_reden_grenze(q_suche))
             # Beleg nachlesbar machen: jeder Beitrag bekommt die PDF-URL
             # seines Protokolls (Tims Wunsch 18.08.).
             qa.protokolle_verlinken(store, debatten_rows)
@@ -7238,6 +7266,37 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                             store, q_suche, expanded, sitzungen=sitzungen, direkte=direkte)
                 except Exception:  # noqa: BLE001 — Zwischenzone ist Zusatz, nie Blocker
                     aktuelle_vorlagen = []
+                if akte and akte.get("curated"):
+                    # Offene, noch unprotokollierte Vorlagen der kuratierten
+                    # Themenakte (mit fragebezogenem Auszug) ergänzen oder
+                    # entschlacken gekürzte Anfangs-Auszüge in `aktuelle_vorlagen`.
+                    by_nr = {
+                        str(v.get("template_number") or "").strip(): v
+                        for v in aktuelle_vorlagen if v.get("template_number")
+                    }
+                    for st in akte.get("announced") or []:
+                        nr = str(st.get("template_number") or "").strip()
+                        auszug = st.get("excerpt") or ""
+                        if not nr or not auszug:
+                            continue
+                        if nr in by_nr:
+                            existing = str(by_nr[nr].get("excerpt") or "")
+                            if len(auszug) > len(existing):
+                                by_nr[nr]["excerpt"] = auszug
+                        else:
+                            eintrag = {
+                                "kvonr": st.get("kvonr"),
+                                "template_number": nr,
+                                "title": st.get("title") or "",
+                                "session_date": st.get("date") or "",
+                                "committee": st.get("committee") or "",
+                                "item_number": None,
+                                "excerpt": auszug,
+                                "anchored": False,
+                                "kuerzel": "",
+                            }
+                            aktuelle_vorlagen.append(eintrag)
+                            by_nr[nr] = eintrag
             # Zukunftsfrage ohne Zukunft: Fragt jemand, was NOCH KOMMT, und
             # liefern beide Ausblick-Wege nichts, füllt das Modell die Lücke
             # sonst mit alten Beschlüssen im Futur — am 21.09.2026 mit einem
@@ -7477,6 +7536,25 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # nach dem Voll-Merge der Sitzung immer hoch.
                 gross = len(sitzung_ids) >= 12 and not einfach
             ctx = candidates[:QA_ANSWER_N]
+            if akte and akte.get("curated") and not vorher_ids:
+                # Kuratierte Kernbeschlüsse VOR `latest_topic_context` in `ctx`
+                # einbringen, damit die neueste echte Entscheidung der Akte
+                # (und nicht ein älterer Suchtreffer) gewinnt. Bei aktiver
+                # Zeitleiste zudem nicht-ausgewählte Routine-/Vorberatungs-
+                # Beschlüsse derselben Akte aus `ctx` entfernen, damit sie
+                # nicht fragmentiert oberhalb von `AKTE DES VORGANGS` stehen.
+                curated_sel_ids = {d["id"] for d in akte["decisions"][:akte_suche.BESCHLUESSE]}
+                if zeitleiste_an:
+                    all_dos_ids = set(akte.get("all_decision_ids") or ())
+                    drop_ids = all_dos_ids - curated_sel_ids
+                    if drop_ids:
+                        ctx = [c for c in ctx if c["id"] not in drop_ids]
+                im_ctx = {c["id"] for c in ctx}
+                cand_by_id = {c["id"]: c for c in candidates}
+                for d in akte["decisions"][:akte_suche.BESCHLUESSE]:
+                    if d["id"] not in im_ctx:
+                        ctx.append(cand_by_id.get(d["id"], d))
+                        im_ctx.add(d["id"])
             # Themenfrage mit „zuletzt" („Was hat der Rat zuletzt zum
             # Radverkehr beschlossen?"): Die Relevanz wählt die Kandidaten,
             # das Datum ordnet sie. Ohne diese Sortierung behauptete die
@@ -7547,7 +7625,12 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # viele Vorlagen. Bei „Bürgschaften für das Klinikum“ fielen die
             # Eigenkapitalstärkungen 2022–2024 unter die Schwelle, obwohl sie
             # zum Vorgang gehören (Gold 18.10.2026).
-            if (suche_ausbau and not vorher_ids and not einfach and not latest_place
+            # Greift eine kuratierte Themenakte, liefert sie den Vorgang schon
+            # sauber abgegrenzt — die generische Entitäts-Ergänzung würde sonst
+            # über breite Orts-Entitäten (z. B. Maastrichter Straße) sachfremde
+            # Beschlüsse zurück in `ctx` ziehen.
+            if (suche_ausbau and not (akte and akte.get("curated"))
+                    and not vorher_ids and not einfach and not latest_place
                     and typ not in ("session", "person")
                     and (typ in ("history", "money") or qa.stand_or_recency(q_suche))):
                 haupt = [e["id"] for e in qa.finde_entitaeten(store, q_suche, max_n=2)]
@@ -7699,11 +7782,28 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Zeitleiste in den Prompt (council/akte_suche.py::zeitleiste).
             akte_prompt: dict | None = None
             if zeitleiste_an and akte:
+                # Vorlagen, deren Auszug bereits über `AKTUELLE VORLAGEN` oder
+                # `DIREKT GEFRAGTE VORLAGE(N)` im Prompt steht, in der Akten-
+                # Zeitleiste nur als knappe Station aufführen (kein doppelter
+                # 3-4-KB-Volltextauszug im selben Prompt).
+                vorlagen_mit_auszug = {
+                    str(v.get("template_number") or "").strip()
+                    for v in (*aktuelle_vorlagen, *direkte_ohne_beschluss)
+                    if v.get("template_number") and (v.get("excerpt") or v.get("raw_text"))
+                }
+                prompt_announced = [
+                    (
+                        {k: v for k, v in st.items() if k != "excerpt"}
+                        if str(st.get("template_number") or "").strip() in vorlagen_mit_auszug
+                        else st
+                    )
+                    for st in (akte.get("announced") or [])
+                ]
                 akte_prompt = {
                     "decision_ids": {d["id"] for d in akte["decisions"]},
                     "speech_ids": {w["id"] for w in akte["speeches"]},
                     "press_ids": {p["id"] for p in akte["press"]},
-                    "announced": akte.get("announced") or [],
+                    "announced": prompt_announced,
                 }
             # Kontext-Diät (Schalter `kontext-diaet`): weniger Wortbeiträge in
             # den Prompt, die zur Sache zuerst (`qa.debatten_diaet`). Die Liste

@@ -100,6 +100,12 @@ sudo systemctl status nwz-web-api@blau  # Journal einer Farbe
 
 `neustart` ist für den Tausch einer Datenbank gedacht (`ops-dev-mirror.yml`).
 Er hat einen kurzen Ausfall, weil es für die andere Farbe keinen Build gibt.
+Auf **dev** (`APP_BASE_URL` auf `dev.ratslotse.de` oder `FEATURE_FLAGS=*` in
+`.env`) zieht `neustart` vor dem Dienst-Neustart die kuratierten Themenakten
+über `scripts/build_matters.py --nur-themenakten` (~2–3 s, ohne LLM, mit
+Datei-Sperre) nach — so greift die Materialisierung auch vor einem Release,
+wenn der zeitgesteuerte Spiegel noch `scripts/dev_mirror.py` aus `main` nutzt.
+Auf **Prod** fasst `neustart` die Datenbank ausdrücklich nicht an.
 
 ## Rückbau
 

@@ -517,9 +517,13 @@ def build(store: Any, stopp: Callable[[], bool] | None = None) -> dict:
     for art, _ in a.zuordnung:
         je_art[art] += 1
     entitaeten = entitaeten_verknuepfen(store)
+    from council import themenakten
+
+    kuratiert = themenakten.build(store, stopp=stopp)
     stats = {"akten": len(keys), "eintraege": len(a.zuordnung), "je_art": dict(je_art),
              "kanten": len(a.kanten), "entitaet_akte": entitaeten["entitaet_akte"],
              "erwaehnungen": entitaeten["erwaehnungen"],
+             "themenakten": kuratiert,
              "sekunden": round(time.perf_counter() - t0, 1)}
     log.info("Grundakten: %s", stats)
     return stats
