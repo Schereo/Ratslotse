@@ -169,7 +169,7 @@ jobs:
             exit 1
           fi
           [ -n "$SHA256" ] || { echo "Keine Prüfsumme aus dem Build-Job." >&2; exit 1; }
-          (cd "$PAKET" && echo "$SHA256  frontend-build.tgz" | sha256sum -c -)
+          (cd "$PAKET" && echo "$SHA256  frontend-build.tgz" | sha256sum --strict -c -)
           # Die SSH-Action nimmt Pfade relativ zum Arbeitsverzeichnis.
           mv "$PAKET/frontend-build.tgz" frontend-build.tgz
 
