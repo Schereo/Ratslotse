@@ -1063,7 +1063,8 @@ def verify_code(
     verify_code_limiter.check(request, subject=user["id"])
     verify_code_ip_limiter.check(request)
     now = datetime.utcnow().isoformat(timespec="seconds")
-    wechsel = store.pending_email_change(int(user["id"]), now)
+    info = store.pending_email_code_info(int(user["id"]), now)
+    wechsel = info["new_email"] if info else None
     if wechsel and not user.get("email_verified"):
         # Unbestätigte Konten können einen Adresswechsel nur über den Link
         # abschließen, nie per 6-stelligem Code (F8/F33).
@@ -1072,7 +1073,17 @@ def verify_code(
             "Für einen Adresswechsel vor der Erstbestätigung nutze bitte den Link in der E-Mail.",
         )
     ziel = (wechsel or str(user.get("email", ""))).lower().strip()
-    if ziel and verify_code_target_limiter.ist_voll(subject=ziel):
+    # Echte Codes teilen sich das Zieladressen-Limit (`ziel`), damit paralleles
+    # Raten über Konten hinweg bei 10 Versuchen/h stoppt (F8). Schein-Zeilen
+    # (`unbestaetigbar:%`) zählen getrennt unter `decoy:{ziel}`: so können
+    # fremde Schein-Versuche die echte Besitzerin nie aussperren, während ein
+    # Angreifer dennoch dasselbe Limit-Verhalten sieht (kein F14-Orakel).
+    ziel_schluessel = (
+        ziel if (ziel and info and info["hat_echten_code"])
+        else f"decoy:{ziel}" if (ziel and info and info["schein"])
+        else None
+    )
+    if ziel_schluessel and verify_code_target_limiter.ist_voll(subject=ziel_schluessel):
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS,
             "Zu viele Fehlversuche für diese E-Mail-Adresse. Bitte warte etwas "
@@ -1088,13 +1099,13 @@ def verify_code(
         raise HTTPException(status.HTTP_400_BAD_REQUEST,
                             "Es gibt keinen offenen Code — fordere eine neue E-Mail an.")
     if ergebnis == "gesperrt":
-        if ziel:
-            verify_code_target_limiter.zaehlen(subject=ziel)
+        if ziel_schluessel:
+            verify_code_target_limiter.zaehlen(subject=ziel_schluessel)
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
                             "Zu viele Fehlversuche — fordere eine neue E-Mail an.")
     if ergebnis == "falsch":
-        if ziel:
-            verify_code_target_limiter.zaehlen(subject=ziel)
+        if ziel_schluessel:
+            verify_code_target_limiter.zaehlen(subject=ziel_schluessel)
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Der Code stimmt nicht.")
     assert isinstance(ergebnis, dict)
     return _bestaetigung_abschliessen(request, background, store, ergebnis, user)
@@ -1126,7 +1137,6 @@ def resend_verification(
     if not settings.resend_api_key or email.endswith("@local"):
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
                             "E-Mail-Versand ist nicht konfiguriert.")
-    email_code_issue_target_limiter.check(request, subject=email)
     if is_disposable(email):
         # Dieselbe Antwort wie sonst, nur ohne Mail — s. kern/disposable_email.py.
         # Ohne neuen Token und ohne Protokollzeile: Es geht ja nichts raus.
@@ -1137,6 +1147,8 @@ def resend_verification(
     unbestaetigt = not user.get("email_verified")
     if wechsel and (store.get_web_user_by_email(email)
                     or store.has_other_pending_email_change(email, int(user["id"]), now)):
+        if not unbestaetigt:
+            email_code_issue_target_limiter.check(request, subject=f"decoy:{email}")
         # Adresse ist bereits vergeben oder von einem anderen Wechsel belegt:
         # Schein-Token erneuern ohne Mail und ohne einlösbaren Code, damit die
         # Antwort und das anschließende verify-code-Verhalten nichts verraten (F8/F14).
@@ -1153,6 +1165,9 @@ def resend_verification(
     # Unbestätigte Konten bekommen bei einem Adresswechsel nur den Link,
     # keinen 6-stelligen Code (F8/F33).
     code = None if (wechsel and unbestaetigt) else _neuer_code()
+    if code is not None:
+        # Nur echte 6-stellige Codes zählen gegen das Zieladressen-Limit (F8).
+        email_code_issue_target_limiter.check(request, subject=email)
     store.create_email_verification(
         int(user["id"]), token_hash, expires, new_email=wechsel,
         code_hash=None if code is None else _code_hash(int(user["id"]), code),

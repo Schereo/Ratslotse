@@ -24,22 +24,70 @@ NAME_UNZULAESSIG = "Bitte trage einen Namen ein — ohne Web-, E-Mail-Adresse od
 # signierten Ratslotse-Mail (Prüfungen 10/2026 F15 & F27).
 #
 # Punkte mit anschließendem Leerzeichen oder am Ende (Titel/Initialen wie
-# „Dr. Max Müller", „Prof. Dr. Anna-Lena O'Connor", „Jörg M.", „St. Martin"),
-# Bindestriche und Apostrophe bleiben erlaubt; jede Domain-ähnliche Folge
-# `.tld` (ohne Leerzeichen nach dem Punkt) und Ziffernfolgen wie
+# „Dr. Max Müller", „Prof. Dr. Anna-Lena O'Connor", „Jörg M.", „St. Martin")
+# sowie bekannte Titel-/Initial-Abkürzungen ohne Leerzeichen vor einem
+# großgeschriebenen Nachnamen („Dr.Müller", „Prof.Schmidt", „St.Pauli",
+# „Hans J.Meier") bleiben erlaubt; Domain-ähnliche Folgen (auch mit
+# IDNA-Punkten `。`, `．`, `｡` oder Punycode `xn--…`) und Ziffernfolgen wie
 # Telefonnummern werden abgewiesen.
-_NAME_MIT_ADRESSE = re.compile(
-    r"[/\\@<>:]|www\.|\.(?:xn--[a-z0-9]+|[^\W\d_]{2,})|\+\s*\d",
-    re.IGNORECASE,
-)
+#
+# ZWNJ (U+200C, z. B. persische Namen) und ZWJ (U+200D, Emoji-Sequenzen)
+# bleiben aus der Cf-Sperre ausgenommen; Bidi-Steuerzeichen (U+202E,
+# U+2066–U+2069, U+200E/F, Soft Hyphen usw.) bleiben gesperrt.
+_ERLAUBTE_FORMATZEICHEN = frozenset({"\u200c", "\u200d"})
+_NAME_VERBOTEN = re.compile(r"[/\\@<>:]|www[.。．｡]|\+\s*\d", re.IGNORECASE)
+_NAME_PUNKT_LABEL = re.compile(r"([.。．｡])(xn--[a-z0-9]+|[^\W\d_]{2,})", re.IGNORECASE)
+_ABKUERZUNG_TITEL = frozenset({"Dr", "Prof", "St"})
+# Häufige gTLDs mit >= 4 Buchstaben, die auch nach Titel/Initial nicht als
+# Nachname durchgehen sollen (2- und 3-Buchstaben-TLDs sind bereits über die
+# Mindestlänge von 4 Zeichen nach dem Punkt ausgeschlossen).
+_HAEUFIGE_TLDS = frozenset({
+    "bank", "berlin", "blog", "care", "chat", "click", "cloud", "club",
+    "cologne", "deal", "deals", "digital", "email", "free", "game", "games",
+    "group", "hamburg", "help", "info", "koeln", "life", "link", "live",
+    "loan", "mail", "media", "mobi", "money", "name", "news", "online",
+    "page", "plus", "press", "ruhr", "shop", "site", "store", "support",
+    "team", "tech", "today", "wiki", "work", "world", "zone",
+})
+
+
+def _ist_abkuerzungspunkt(norm: str, punkt_pos: int, nach: str) -> bool:
+    if nach.lower().startswith("xn--"):
+        return False
+    start = punkt_pos
+    while start > 0 and norm[start - 1].isalpha():
+        start -= 1
+    vor = norm[start:punkt_pos]
+    if start > 0 and norm[start - 1] not in (" ", "\t", "-", "."):
+        return False
+    if vor == "Prof" and nach == "Dr":
+        ende = punkt_pos + 1 + len(nach)
+        return ende == len(norm) or norm[ende] in (".", " ")
+    ist_titel = vor in _ABKUERZUNG_TITEL
+    ist_initial = len(vor) == 1 and vor.isupper()
+    if not (ist_titel or ist_initial):
+        return False
+    if len(nach) < 4:
+        return False
+    if not (nach[0].isupper() and any(c.islower() for c in nach[1:])):
+        return False
+    return nach.lower() not in _HAEUFIGE_TLDS
 
 
 def name_zulaessig(name: str) -> bool:
-    if any(unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp") for c in name):
+    if any(
+        unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp")
+        and c not in _ERLAUBTE_FORMATZEICHEN
+        for c in name
+    ):
         return False
-    norm = unicodedata.normalize("NFKC", name)
-    if _NAME_MIT_ADRESSE.search(norm):
+    norm = unicodedata.normalize("NFKC", name).replace("\u200c", "").replace("\u200d", "")
+    if _NAME_VERBOTEN.search(norm):
         return False
+    for treffer in _NAME_PUNKT_LABEL.finditer(norm):
+        punkt, nach = treffer.group(1), treffer.group(2)
+        if punkt != "." or not _ist_abkuerzungspunkt(norm, treffer.start(), nach):
+            return False
     if sum(c.isdigit() for c in norm) >= 4:
         return False
     return True

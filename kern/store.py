@@ -4064,22 +4064,51 @@ class Store:
             return {"user_id": user_id, "new_email": row["new_email"]}
 
     def has_other_pending_email_change(self, new_email: str, exclude_user_id: int, now: str) -> bool:
-        """Läuft für ``new_email`` bereits ein echter, noch offener Adresswechsel
-        auf einem ANDEREN Konto?
+        """Läuft für ``new_email`` bereits ein echter, code-gesicherter
+        Adresswechsel auf einem ANDEREN Konto?
 
-        Schein-Zeilen (``token_hash LIKE 'gesperrt:%'``, für bereits vergebene
-        oder schon belegte Zieladressen) zählen nicht mit, damit ein fremder
-        Versuch keinen echten Wechsel blockiert.
+        Schein-Zeilen (``token_hash LIKE 'gesperrt:%'``,
+        ``code_hash LIKE 'unbestaetigbar:%'``) und reine Link-Wechsel
+        unbestätigter Konten (``code_hash IS NULL``) zählen nicht mit:
+        Link-Wechsel tragen keinen ratbaren 6-stelligen Code (ein Wettlauf
+        beim Einlösen wird ohnehin über ``IntegrityError`` abgefangen), und
+        ein unbestätigtes Wegwerf-Konto darf kein bestätigtes Konto still
+        blockieren.
         """
         ziel = new_email.lower().strip()
         row = self._conn.execute(
             "SELECT 1 FROM email_verification_tokens "
             "WHERE new_email = ? AND user_id != ? AND used = 0 AND expires_at > ? "
             "  AND token_hash NOT LIKE 'gesperrt:%' "
+            "  AND code_hash IS NOT NULL AND code_hash NOT LIKE 'unbestaetigbar:%' "
             "LIMIT 1",
             (ziel, exclude_user_id, now),
         ).fetchone()
         return row is not None
+
+    def pending_email_code_info(self, user_id: int, now: str) -> dict | None:
+        """Aktiver Bestätigungs-Token eines Kontos: ``{"new_email", "hat_echten_code", "schein"}``.
+
+        Unterscheidet echte prüfbare Codes von Schein-Zeilen
+        (``code_hash LIKE 'unbestaetigbar:%'``) und reinen Link-Tokens
+        (``code_hash IS NULL``), damit Schein-Versuche fremder Konten nicht
+        das Zieladressen-Limit der echten Besitzerin füllen.
+        """
+        row = self._conn.execute(
+            "SELECT new_email, code_hash FROM email_verification_tokens "
+            "WHERE user_id = ? AND used = 0 AND expires_at > ? "
+            "LIMIT 1",
+            (user_id, now),
+        ).fetchone()
+        if not row:
+            return None
+        code_hash = row["code_hash"]
+        schein = bool(code_hash and str(code_hash).startswith("unbestaetigbar:"))
+        return {
+            "new_email": row["new_email"],
+            "hat_echten_code": code_hash is not None and not schein,
+            "schein": schein,
+        }
 
     def peek_email_verification(self, token_hash: str, now: str) -> dict | None:
         """Wie ``consume_email_verification``, aber ohne den Token zu verbrennen.

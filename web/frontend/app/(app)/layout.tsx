@@ -276,6 +276,9 @@ function VerifyNotice({ email }: { email: string }) {
   const [passwort, setPasswort] = useState("");
   // Wohin der Link zuletzt ging: die neue Adresse, sobald ein Wechsel schwebt.
   const zieladresse = user?.pending_email ?? email;
+  // Unbestätigte Adresswechsel laufen nur über den Bestätigungslink (ohne
+  // 6-stelligen Code) — das Code-Feld bleibt dann ausgeblendet.
+  const nurLink = Boolean(user?.pending_email && !user.email_verified);
   const ohnePasswort = user?.has_password === false && !user?.apple_linked;
 
   const resend = async () => {
@@ -322,10 +325,19 @@ function VerifyNotice({ email }: { email: string }) {
       </div>
       <h1 className="mt-4 text-xl font-bold text-foreground">Bitte bestätige deine E-Mail</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Wir haben dir einen Link und einen Code an <span className="font-medium">{zieladresse}</span> geschickt.
-        Klick den Link oder gib den Code hier ein. Schau auch im Spam-Ordner nach.
+        {nurLink ? (
+          <>
+            Wir haben dir einen Bestätigungslink an <span className="font-medium">{zieladresse}</span> geschickt.
+            Klick den Link in der E-Mail. Schau auch im Spam-Ordner nach.
+          </>
+        ) : (
+          <>
+            Wir haben dir einen Link und einen Code an <span className="font-medium">{zieladresse}</span> geschickt.
+            Klick den Link oder gib den Code hier ein. Schau auch im Spam-Ordner nach.
+          </>
+        )}
       </p>
-      <CodeEingabe onBestaetigt={refresh} className="mx-auto mt-5" />
+      {!nurLink && <CodeEingabe onBestaetigt={refresh} className="mx-auto mt-5" />}
       {/* Der Screen wartet sichtbar mit: Sobald der Link im anderen Tab (oder
           auf dem Handy) geklickt ist, springt es hier von selbst weiter — ohne
           diesen Hinweis sieht die Seite aus, als wäre sie zu Ende. */}

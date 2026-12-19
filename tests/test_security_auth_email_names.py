@@ -194,11 +194,60 @@ def test_f8_zweites_konto_bekommt_keinen_echten_wechsel_auf_belegtes_ziel():
     assert r_ok.json()["email"] == "ziel@example.org"
 
 
+def test_f8_unbestaetigter_link_wechsel_blockiert_bestaetigtes_konto_nicht():
+    """Ein unbestätigtes Wegwerf-Konto mit offenem Link-only-Wechsel auf X darf
+    ein bestätigtes Konto nicht in den Schein-Pfad drängen; ein zweites
+    bestätigtes Konto mit aktivem Code-Wechsel auf X blockiert dagegen weiter."""
+    postfach: list[tuple[str, str, str]] = []
+    unbestaetigt = _konto("wegwerf-vorlauf@example.org", mail=True, postfach=postfach)
+    bestaetigt_1 = _konto("echt1@example.org")
+    bestaetigt_2 = _konto("echt2@example.org")
+    postfach.clear()
+
+    # 1. Unbestätigtes Konto stößt Link-only-Wechsel auf ziel@example.org an.
+    v, s1, s2 = _mit_mailversand(postfach)
+    with v, s1, s2:
+        r_u = unbestaetigt.post("/api/account/change-email",
+                                json={"new_email": "ziel@example.org", "current_password": PASSWORT})
+    assert r_u.status_code == 200
+    postfach.clear()
+
+    # 2. Bestätigtes Konto 1 darf trotzdem einen echten, code-gesicherten
+    #    Wechsel auf ziel@example.org starten und den Code einlösen.
+    v, s1, s2 = _mit_mailversand(postfach)
+    with v, s1, s2:
+        r_b1 = bestaetigt_1.post("/api/account/change-email",
+                                 json={"new_email": "ziel@example.org", "current_password": PASSWORT})
+    assert r_b1.status_code == 200
+    mails_b1 = [t for to, _, t in postfach if to == "ziel@example.org"]
+    assert len(mails_b1) == 1
+    code_match = re.search(r"Code[^0-9]*(\d{6})", mails_b1[0])
+    assert code_match is not None
+    echter_code = code_match.group(1)
+    postfach.clear()
+
+    # 3. Bestätigtes Konto 2 wird durch den echten Code-Wechsel von Konto 1
+    #    weiterhin in den Schein-Pfad geschickt (keine Mail an ziel@example.org).
+    v, s1, s2 = _mit_mailversand(postfach)
+    with v, s1, s2:
+        r_b2 = bestaetigt_2.post("/api/account/change-email",
+                                 json={"new_email": "ziel@example.org", "current_password": PASSWORT})
+    assert r_b2.status_code == 200
+    assert [to for to, _, _ in postfach if to == "ziel@example.org"] == []
+
+    # Konto 1 kann seinen echten Code einlösen.
+    r_ok = bestaetigt_1.post("/api/auth/verify-code", json={"code": echter_code})
+    assert r_ok.status_code == 200
+    assert r_ok.json()["email"] == "ziel@example.org"
+
+
 def test_f8_verify_code_begrenzt_fehlversuche_pro_zieladresse_ueber_konten(monkeypatch):
-    """Mehrere Konten (selbst über verschiedene IPs) laufen beim Raten auf
-    dieselbe Zieladresse gegen das gemeinsame Zieladressen-Limit."""
+    """Mehrere Konten mit echten Codes gegen dieselbe Zieladresse laufen gegen
+    das gemeinsame Zieladressen-Limit; fremde Schein-Versuche füllen das Limit
+    der echten Besitzerin dagegen nicht."""
     c1 = _konto("a1@example.org")
     c2 = _konto("a2@example.org")
+    schein = _konto("schein@example.org")
     monkeypatch.delenv("DISABLE_RATE_LIMIT", raising=False)
     monkeypatch.setattr(ratelimit.verify_code_ip_limiter, "max_calls", 10_000)
     monkeypatch.setattr(ratelimit.verify_code_limiter, "max_calls", 10_000)
@@ -207,38 +256,69 @@ def test_f8_verify_code_begrenzt_fehlversuche_pro_zieladresse_ueber_konten(monke
     postfach: list[tuple[str, str, str]] = []
     v, s1, s2 = _mit_mailversand(postfach)
     with v, s1, s2:
+        # c1 startet echten Wechsel, schein bekommt Schein-Zeile auf dieselbe Adresse.
         assert c1.post("/api/account/change-email",
                        json={"new_email": "opfer@example.org", "current_password": PASSWORT}).status_code == 200
+        assert schein.post("/api/account/change-email",
+                           json={"new_email": "opfer@example.org", "current_password": PASSWORT}).status_code == 200
+
+        # Schein-Konto rät wiederholt (bis an sein eigenes Decoy-Limit) — darf
+        # c1s echtes Zieladressen-Limit NICHT füllen.
+        for i in range(4):
+            assert schein.post("/api/auth/verify-code", json={"code": f"20000{i}"}).status_code == 400
+        assert schein.post("/api/auth/verify-code", json={"code": "200009"}).status_code == 429
+        assert schein.post("/api/auth/resend-verification").status_code == 200
+        assert schein.post("/api/auth/verify-code", json={"code": "200010"}).status_code == 400
+        assert schein.post("/api/auth/verify-code", json={"code": "200011"}).status_code == 429
+
+        # c1 hat noch volle 4 Fehlversuche (nicht durch schein ausgesperrt).
+        for i in range(4):
+            assert c1.post("/api/auth/verify-code", json={"code": f"00000{i}"}).status_code == 400
+
+        # c1 bricht ab, c2 übernimmt einen echten Code für opfer@example.org:
+        # beide teilen sich das echte Zieladressen-Limit (4 + 2 = 6 -> 7. gibt 429).
+        assert c1.delete("/api/account/change-email").status_code == 200
         assert c2.post("/api/account/change-email",
                        json={"new_email": "opfer@example.org", "current_password": PASSWORT}).status_code == 200
-
-    # 4 Fehlversuche über Konto 1, 2 Fehlversuche über Konto 2 -> 6 erreicht.
-    for i in range(4):
-        assert c1.post("/api/auth/verify-code", json={"code": f"00000{i}"}).status_code == 400
-    for i in range(2):
-        assert c2.post("/api/auth/verify-code", json={"code": f"10000{i}"}).status_code == 400
-    # 7. Versuch gegen dieselbe Zieladresse wird sofort mit 429 abgewiesen.
-    assert c2.post("/api/auth/verify-code", json={"code": "999999"}).status_code == 429
+        for i in range(2):
+            assert c2.post("/api/auth/verify-code", json={"code": f"10000{i}"}).status_code == 400
+        assert c2.post("/api/auth/verify-code", json={"code": "999999"}).status_code == 429
 
 
 def test_f8_verify_code_und_change_email_sind_pro_ip_und_zieladresse_gebremst(monkeypatch):
-    """Per-IP-Limit auf verify-code und per-Zieladresse-Limit auf Code-Ausgabe."""
+    """Per-IP-Limit auf verify-code, per-Zieladresse-Limit auf echte Code-Ausgabe
+    und Schutz vor Starvation durch unbestätigte Link-only- oder Schein-Aufrufe."""
     konten = [_konto(f"u{i}@example.org") for i in range(4)]
+    unbestaetigt_1 = _konto("unb1@example.org", mail=True)
+    unbestaetigt_2 = _konto("unb2@example.org", mail=True)
     monkeypatch.delenv("DISABLE_RATE_LIMIT", raising=False)
     monkeypatch.setattr(auth_mod, "verify_code_ip_limiter",
                         ratelimit.RateLimiter(max_calls=3, window_seconds=900))
     monkeypatch.setattr(ratelimit.email_code_issue_target_limiter, "max_calls", 3)
+    monkeypatch.setattr(ratelimit.change_email_ip_limiter, "max_calls", 100)
+    monkeypatch.setattr(ratelimit.verify_email_limiter, "max_calls", 100)
 
-    # 1. Per-Zieladresse-Ausgabelimit über verschiedene Konten hinweg:
     postfach: list[tuple[str, str, str]] = []
     v, s1, s2 = _mit_mailversand(postfach)
     with v, s1, s2:
-        codes = [
-            c.post("/api/account/change-email",
-                   json={"new_email": "selbes-ziel@example.org", "current_password": PASSWORT}).status_code
-            for c in konten
-        ]
-    assert codes == [200, 200, 200, 429]
+        # 0. Unbestätigte Link-only-Wechsel und deren Resends verbrauchen das
+        #    Code-Ausgabelimit für selbes-ziel@example.org NICHT.
+        for u in (unbestaetigt_1, unbestaetigt_2):
+            assert u.post("/api/account/change-email",
+                          json={"new_email": "selbes-ziel@example.org",
+                                "current_password": PASSWORT}).status_code == 200
+            assert u.post("/api/auth/resend-verification").status_code == 200
+
+        # 1. Per-Zieladresse-Ausgabelimit für echte Codes über wechselnde Konten:
+        codes = []
+        for idx, c in enumerate(konten):
+            res = c.post("/api/account/change-email",
+                         json={"new_email": "selbes-ziel@example.org",
+                               "current_password": PASSWORT})
+            codes.append(res.status_code)
+            if res.status_code == 200 and idx < 3:
+                assert c.delete("/api/account/change-email").status_code == 200
+        assert codes == [200, 200, 200, 429]
 
     # 2. Per-IP-Limit auf verify-code über verschiedene Konten hinweg:
     verify_statuses = [
@@ -246,6 +326,39 @@ def test_f8_verify_code_und_change_email_sind_pro_ip_und_zieladresse_gebremst(mo
         for i in range(4)
     ]
     assert verify_statuses[-1] == 429
+
+
+def test_f8_f14_schein_anfragen_fuellen_code_limit_der_echten_besitzerin_nicht(monkeypatch):
+    """Bestätigte Drittkonten auf eine bereits registrierte Adresse landen im
+    getrennten Decoy-Eimer: die echte Besitzerin kann ihren eigenen Code weiter
+    erneut anfordern, während der Angreifer trotzdem nach 3 Versuchen 429 sieht."""
+    postfach: list[tuple[str, str, str]] = []
+    monkeypatch.delenv("DISABLE_RATE_LIMIT", raising=False)
+    monkeypatch.setattr(ratelimit.register_limiter, "max_calls", 100)
+    monkeypatch.setattr(ratelimit.change_email_limiter, "max_calls", 100)
+    monkeypatch.setattr(ratelimit.change_email_ip_limiter, "max_calls", 100)
+    monkeypatch.setattr(ratelimit.verify_email_limiter, "max_calls", 100)
+    monkeypatch.setattr(ratelimit.email_code_issue_target_limiter, "max_calls", 3)
+    besitzerin = _konto("besitzerin@example.org", mail=True, postfach=postfach)
+    angreifer = _konto("angreifer-decoy@example.org")
+
+    v, s1, s2 = _mit_mailversand(postfach)
+    with v, s1, s2:
+        # Angreifer stößt 3 Schein-Wechsel an -> 4. Versuch bekommt 429 (kein F14-Leak).
+        for _ in range(3):
+            assert angreifer.post(
+                "/api/account/change-email",
+                json={"new_email": "besitzerin@example.org", "current_password": PASSWORT},
+            ).status_code == 200
+        assert angreifer.post(
+            "/api/account/change-email",
+            json={"new_email": "besitzerin@example.org", "current_password": PASSWORT},
+        ).status_code == 429
+
+        # Echte Besitzerin kann ihren Code trotzdem erneut anfordern (Signup = 1/3 -> 2/3, 3/3).
+        assert besitzerin.post("/api/auth/resend-verification").status_code == 200
+        assert besitzerin.post("/api/auth/resend-verification").status_code == 200
+        assert besitzerin.post("/api/auth/resend-verification").status_code == 429
 
 
 def test_f8_f33_consume_email_code_zaehlt_atomar_unter_parallelitaet():
@@ -429,6 +542,15 @@ def test_f27_passwort_reset_gruesst_unbestaetigte_adresse_nicht_mit_namen():
     "Anna\nKonto gesperrt",
     "Konto gesperrt: bitte klicken",
     "evil\uff0edev",
+    "evil\u3002com",
+    "evil\uff61com",
+    "A.De",
+    "Example.Com",
+    "evil\u202emoc.com",
+    "evil.\u200ccom",
+    "Dr.Com",
+    "Dr.Shop",
+    "Dr.Müller.de",
 ])
 def test_f27_name_zulaessig_weist_domains_telefonnummern_und_steuerzeichen_ab(name):
     assert not name_zulaessig(name)
@@ -444,6 +566,13 @@ def test_f27_name_zulaessig_weist_domains_telefonnummern_und_steuerzeichen_ab(na
     "Jörg M.",
     "St. Martin",
     "J.R. Ewing",
+    "محمد\u200cرضا",
+    "Anna 👩\u200d💻",
+    "Dr.Müller",
+    "Prof.Schmidt",
+    "Prof.Dr.Müller",
+    "St.Pauli Fan",
+    "Hans J.Meier",
 ])
 def test_f27_name_zulaessig_erlaubt_echte_namen(name):
     assert name_zulaessig(name)
