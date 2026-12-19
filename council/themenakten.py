@@ -197,14 +197,42 @@ class KeyFigure:
 @dataclass(frozen=True)
 class Phase:
     """One step on the "where the project stands" track. Reached when the
-    decision of ``matter_key`` is public and accepted; a phase without a key
-    is still open. ``status`` is the wording for the state line of the page:
-    the last reached and the first open phase that carry one make it up."""
+    decision of ``matter_key`` is public and accepted — or, for a step that
+    happens outside the council (an approval from Brussels), on ``date`` with
+    the official page that reports it as ``source_url``. Anything else is
+    still open; ``plan`` says when it is expected ("geplant 01.07.2027").
+    ``status`` is the wording for the state line of the page: the last
+    reached and the first open phase that carry one make it up."""
 
     label: str
     matter_key: str = ""
     status: str = ""
     note: str = ""
+    date: str = ""
+    source_url: str = ""
+    plan: str = ""
+
+
+@dataclass(frozen=True)
+class TextBlock:
+    """One short block of "Worum es geht": a small heading and a few
+    sentences. Only what stays true between sessions."""
+
+    title: str
+    text: str
+
+
+@dataclass(frozen=True)
+class Fact:
+    """One row of the fact sheet: who, where, how large. Stated by the
+    decision of ``matter_key`` (shown only while that one is public) or by an
+    official page (``source_url`` with ``source_label``)."""
+
+    label: str
+    value: str
+    matter_key: str = ""
+    source_url: str = ""
+    source_label: str = ""
 
 
 @dataclass(frozen=True)
@@ -258,6 +286,11 @@ class Themenakte:
     #: One sentence under the title: what it is and where. Nothing that can
     #: change between sessions — the state line comes from ``phases``.
     public_lead: str = ""
+    #: "Worum es geht" in short blocks with a small heading each; they follow
+    #: the opening paragraph(s) of ``public_summary``.
+    public_blocks: tuple[TextBlock, ...] = ()
+    #: The fact sheet next to it — nothing the figures or the track already say.
+    facts: tuple[Fact, ...] = ()
     #: Curated key figures, each tied to the decision that states it.
     key_figures: tuple[KeyFigure, ...] = ()
     #: The big steps of the project, in order; open ones last.
@@ -348,6 +381,16 @@ class DossierScope:
 
 STADION_KEY = "stadion-maastrichter-strasse"
 
+#: Press releases of the city that state what no council decision does.
+_STADION_PRESSE_VERTRAG = (
+    "https://www.oldenburg.de/metanavigation/presse/pressemitteilung/news/"
+    "vertrag-fuer-bau-des-neuen-stadions-unter-dach-und-fach.html"
+)
+_STADION_PRESSE_EU = (
+    "https://www.oldenburg.de/metanavigation/presse/pressemitteilung/news/"
+    "stadion-neubau-eu-und-kommunalaufsicht-geben-endgueltig-gruenes-licht.html"
+)
+
 STADION_THEMENAKTE = Themenakte(
     key=STADION_KEY,
     page_slug=STADION_KEY,
@@ -366,16 +409,46 @@ STADION_THEMENAKTE = Themenakte(
     ),
     public_lead="Ein Fußballstadion für gut 10.000 Menschen, direkt neben den Weser-Ems-Hallen.",
     public_summary=(
-        "An der Maastrichter Straße soll ein neues Fußballstadion mit gut 10.000 Plätzen "
-        "entstehen, ausbaubar auf bis zu 15.000. Bauen und betreiben soll es die "
-        "städtische Stadion Oldenburg GmbH & Co. KG. Der Rat hat den Neubau im April 2024 "
-        "beschlossen und im Juni 2026 dem Bauvertrag zugestimmt, jeweils mit Mehrheit "
-        "gegen 18 Stimmen.",
-        "Der Bauvertrag steht unter einer Bedingung: Er entfällt, wenn das "
-        "Beihilfeverfahren bei der EU-Kommission negativ ausgeht oder die "
-        "Kommunalaufsicht widerspricht. In den Beratungen geht es vor allem um Kosten "
-        "und Haftung der Stadt, den Bebauungsplan 831 mit dem Verkehr rund um das "
-        "Stadion und ein Bürgerbegehren.",
+        "An der Maastrichter Straße, neben den Weser-Ems-Hallen, soll ein neues "
+        "Fußballstadion entstehen. Der Rat hat den Neubau 2024 beschlossen und 2026 "
+        "dem Bauvertrag zugestimmt.",
+    ),
+    public_blocks=(
+        TextBlock(
+            "Was gebaut wird",
+            "Ein Stadion mit 10.604 Plätzen, gut die Hälfte davon Sitzplätze. Der "
+            "Grundsatzbeschluss sieht eine Ausbaureserve auf bis zu 15.000 Plätze vor.",
+        ),
+        TextBlock(
+            "Wer baut und betreibt",
+            "Bauherrin und spätere Betreiberin ist die Stadion Oldenburg GmbH & Co. KG, "
+            "eine Gesellschaft der Stadt. Sie hat im Juni 2026 die Baugesellschaft "
+            "Walter Hellmich mbH als Totalunternehmer beauftragt, zum Pauschalpreis.",
+        ),
+        TextBlock(
+            "Wer zahlt",
+            "Die Stadt gibt der Gesellschaft bis zu 15 Mio. € als Eigenkapitalzuschuss "
+            "und bürgt in voller Höhe für ihre Darlehen. Die EU-Kommission hat diese "
+            "Finanzierung im August 2026 genehmigt, die Kommunalaufsicht hat die "
+            "Bürgschaft nicht beanstandet.",
+        ),
+        TextBlock(
+            "Worüber gestritten wird",
+            "In den Beratungen geht es vor allem um Kosten und Haftung der Stadt und um "
+            "den Verkehr rund um das Stadion. Beide Grundsatzentscheidungen fielen mit "
+            "Mehrheit gegen 18 Stimmen. Ein Bürgerbegehren zu den Kosten hat der "
+            "Verwaltungsausschuss im Mai 2026 für unzulässig erklärt.",
+        ),
+    ),
+    facts=(
+        Fact("Ort", "Maastrichter Straße", "v:24/0158"),
+        Fact("Bauherrin", "Stadion Oldenburg GmbH & Co. KG; die Stadt ist Kommanditistin",
+             "v:24/0283"),
+        Fact("Baufirma", "Baugesellschaft Walter Hellmich mbH, Totalunternehmer",
+             source_url=_STADION_PRESSE_VERTRAG, source_label="Stadt Oldenburg · 05.06.2026"),
+        Fact("Grundstück", "rund 68.000 m², davon rund 42.000 m² von der Stadt", "v:26/0398"),
+        Fact("Baunebenkosten", "2,36 Mio. € netto, zusätzlich zum Pauschalpreis", "v:26/0396"),
+        Fact("Ausbau", "Reserve für bis zu 15.000 Plätze", "v:24/0158"),
     ),
     key_figures=(
         # The split is printed on the first picture of the attachment
@@ -404,11 +477,15 @@ STADION_THEMENAKTE = Themenakte(
     ),
     phases=(
         Phase("Neubau beschlossen", "v:24/0158", status="Neubau beschlossen"),
-        Phase("Zuschuss bis 15 Mio. €", "v:24/0511"),
         Phase("Bebauungsplan 831", "v:26/0172", status="Bebauungsplan beschlossen"),
         Phase("Bauvertrag", "v:26/0396", status="Bauvertrag beschlossen"),
-        Phase("EU-Beihilfe", status="EU-Beihilfeverfahren offen", note="Bedingung des Bauvertrags"),
-        Phase("Bau"),
+        # Not a council decision: the Commission approved the public financing
+        # on 12.08.2026, the supervisory authority had no objection (16.07.).
+        Phase("EU-Beihilfe genehmigt", status="EU-Beihilfe genehmigt",
+              note="Kommunalaufsicht ohne Beanstandung",
+              date="2026-08-12", source_url=_STADION_PRESSE_EU),
+        Phase("Baubeginn", status="Baubeginn geplant für Juli 2027", plan="geplant 01.07.2027"),
+        Phase("Fertigstellung", plan="Ende 2028 / Anfang 2029"),
     ),
     # Attachment "Visualisierungen Stadionneubau" to 26/0396. Page 1 is the
     # aerial view with the seat numbers printed on it; page 5 is the same
@@ -3034,16 +3111,22 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     phasen: list[dict[str, Any]] = []
     for ph in dossier.phases:
         lead = _lead_of(ph.matter_key) if ph.matter_key else None
-        erreicht = lead is not None and lead.get("outcome") == "accepted"
-        iso = str(lead.get("session_date") or "")[:10] if erreicht and lead else ""
+        beschlossen = lead is not None and lead.get("outcome") == "accepted"
+        # A step outside the council is reached on its curated date.
+        extern = not ph.matter_key and bool(ph.date) and ph.date <= today_d.isoformat()
+        erreicht = beschlossen or extern
+        iso = (str(lead.get("session_date") or "")[:10] if beschlossen and lead
+               else ph.date if extern else "")
         phasen.append({
             "label": ph.label,
             "erreicht": erreicht,
             "aktuell": False,
             "date": iso or None,
-            "date_label": _kurz(iso) or None,
-            "detail": (akte_suche._stimmen_text(lead) if erreicht and lead else None) or ph.note or None,
-            "href": f"/council/decision?id={int(lead['id'])}" if erreicht and lead else None,
+            # An open step says when it is expected, if anyone has said so.
+            "date_label": _kurz(iso) or (ph.plan if not erreicht else "") or None,
+            "detail": (akte_suche._stimmen_text(lead) if beschlossen and lead else None) or ph.note or None,
+            "href": (f"/council/decision?id={int(lead['id'])}" if beschlossen and lead
+                     else ph.source_url if extern and ph.source_url else None),
             "_status": ph.status,
         })
     letzte = max((i for i, ph in enumerate(phasen) if ph["erreicht"]), default=None)
@@ -3055,6 +3138,21 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     ]
     for ph in phasen:
         del ph["_status"]
+
+    # The fact sheet: a row stands only with its source — the public decision
+    # of its base file, or the official page it names.
+    steckbrief: list[dict[str, Any]] = []
+    for fact in dossier.facts:
+        if fact.matter_key:
+            lead = _lead_of(fact.matter_key)
+            if lead is None:
+                continue
+            quelle = _source(lead)
+        elif fact.source_url:
+            quelle = {"label": fact.source_label or "Quelle", "href": fact.source_url}
+        else:
+            continue
+        steckbrief.append({"label": fact.label, "value": fact.value, "quelle": quelle})
 
     # Voices: the first speech of each curated speaker at that point of the
     # minutes. The text is the automatic summary of the minutes, shortened to
@@ -3110,6 +3208,8 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         "bilder": bilder,
         "bildnachweis": bildnachweis,
         "kurzfassung": list(dossier.public_summary),
+        "abschnitte": [{"title": b.title, "text": b.text} for b in dossier.public_blocks],
+        "steckbrief": steckbrief,
         "anstehend": anstehend,
         "phasen": phasen,
         "kennzahlen": kennzahlen,

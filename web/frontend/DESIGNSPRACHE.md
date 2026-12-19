@@ -524,27 +524,43 @@ iOS-Schrift.
     große Bild (kein Dialog). Schmal stehen Satz und Zeichen unter dem Bild.
     Lädt kein Bild, steht der schlichte Kopf (Kicker, Titel, Satz).
   - **Zwei Zeichen am Titel:** „Steht an · in 2 Tagen ↓“ (gefüllt, springt zur
-    Karte) und der Stand als Pille mit Punkt („Bauvertrag beschlossen ·
-    EU-Beihilfeverfahren offen“) — gerechnet aus den Phasen, nie von Hand.
+    Karte) und der Stand als Pille mit Punkt („EU-Beihilfe genehmigt ·
+    Baubeginn geplant für Juli 2027“) — gerechnet aus den Phasen, nie von Hand.
+  - **Jeder Abschnitt steht unter demselben Kopf** (Muster „Bericht aus
+    Bausteinen“): Zeichen in einer 28-px-Kachel, Titel in Bricolage, Haarlinie
+    bis zum Rand, rechts die ehrliche Angabe in Mono („4 von 6 Schritten“,
+    „Rat · 01.06.2026“, „15 Stationen“). Ohne den Kopf hingen Leiste, Text und
+    Karten im luftleeren Raum (Tim, 19.12.2026).
   - **Steht an** (Rahmen primary/25, Fläche primary/5): ein Block **je Tag**
     mit Datumskachel, Mono-Kicker in Primär und dem Datum in Bricolage; jeder
     Punkt **einmal**, Antragsteller und „Bericht“/„Beschluss“ als kleine Zeile
     statt im Titel, darunter sein Weg durch den Tag als Chips mit Pfeil
     („16:00 Ausschuss … TOP 13.1 → 18:00 Rat TOP 15.5“). Derselbe Antrag in
     zwei Gremien ist ein Punkt, nicht zweimal derselbe Titel.
-  - **Wo das Projekt steht:** die großen Beschlüsse als Leiste — ab `@2xl`
-    waagerecht, darunter senkrecht. Erreicht: gefüllter Punkt, durchgezogene
-    Linie, Datum in Mono, Name, Abstimmung **als Text**; der letzte erreichte
-    trägt den Hof. Offen: gestrichelt, „offen“ statt Datum.
+  - **Wo das Projekt steht:** die großen Schritte als Leiste auf einer Karte —
+    ab `@2xl` waagerecht, darunter senkrecht. Erreicht: gefüllter Punkt,
+    durchgezogene Linie, Datum in Mono, Name, Abstimmung **als Text**; der
+    letzte erreichte trägt den Hof. Ein Schritt außerhalb des Rats (Genehmigung
+    aus Brüssel) ist mit seinem Datum erreicht und verlinkt die amtliche
+    Mitteilung. Offen: gestrichelt, statt des Datums der angekündigte Termin
+    („geplant 01.07.2027“) oder „offen“.
+  - **Worum es geht:** ein Einstiegssatz (19 px, medium), darunter kurze
+    Blöcke mit kleiner Überschrift in Bricolage 15 über einer Haarlinie („Was
+    gebaut wird“, „Wer zahlt“) — zwei Spalten, wo Platz ist. Daneben ab `@4xl`
+    der **Steckbrief** als Karte: Begriff in Mono-Versalien, Wert, darunter die
+    Quelle in Mono (Beschluss oder amtliche Mitteilung) — keine Zeile ohne
+    Quelle, nichts, was Leiste oder Zahlen schon sagen. Steht er unter dem
+    Text, laufen seine Zeilen zweispaltig.
   - **In Zahlen:** je Kennzahl eine Karte — Zahl 32 in Bricolage, Einheit
     gedämpft, ein Satz. Anteile als ein gestapelter Balken in fünf Stufen des
     Primärtons mit Legende (Name links, Zahl rechts); Beträge als Balken auf
     einer Skala, der erste voll, die übrigen primary/45. Darunter in Mono die
     Quelle — keine Zahl ohne Beschluss oder Anlage.
-  - **Worum es geht** (zwei Absätze in Lesegröße) neben **Stimmen aus dem
-    Rat**: Karten mit Name, Partei-Punkt und Fraktion, dem Wortbeitrag aus dem
-    Protokoll und der Sitzung in Mono. Es sind automatische Zusammenfassungen,
-    also **ohne Anführungszeichen**, mit KI-Stern an der Überschrift.
+  - **Stimmen aus dem Rat:** Karten mit Name, Partei-Punkt und Fraktion und
+    dem Wortbeitrag aus dem Protokoll, ab `@5xl` vier nebeneinander. Kommen
+    alle aus einer Sitzung, steht sie einmal im Kopf statt auf jeder Karte. Es
+    sind automatische Zusammenfassungen, also **ohne Anführungszeichen**, mit
+    KI-Stern an der Überschrift.
   - **Frag den Rat** (Rahmen primary/25) und **Die wichtigsten Stationen**
     (Zeitstrahl RG-03, vier offen): ab `@5xl` nebeneinander, Stationen links.
     Im Dokument steht mit Konto die Frage zuerst, für Gäste und Crawler die

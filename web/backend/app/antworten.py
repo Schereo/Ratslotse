@@ -4634,7 +4634,10 @@ class ThemenakteKennzahl(TypedDict):
 
 class ThemenaktePhase(TypedDict):
     """One step on the track "where the project stands". ``erreicht``: its
-    decision is public and accepted; ``aktuell``: the last reached one."""
+    decision is public and accepted, or — outside the council — its date has
+    come; ``aktuell``: the last reached one. ``date_label`` of an open step
+    is when it is expected, if known. ``href`` is a page of ours or, for a
+    step outside the council, the official page that reports it."""
     label: str
     erreicht: bool
     aktuell: bool
@@ -4642,6 +4645,20 @@ class ThemenaktePhase(TypedDict):
     date_label: str | None
     detail: str | None
     href: str | None
+
+
+class ThemenakteAbschnitt(TypedDict):
+    """One short block of "Worum es geht": a small heading and its text."""
+    title: str
+    text: str
+
+
+class ThemenakteFakt(TypedDict):
+    """One row of the fact sheet with the decision or official page that
+    states it."""
+    label: str
+    value: str
+    quelle: ThemenakteQuelle
 
 
 class ThemenakteStimme(TypedDict):
@@ -4709,6 +4726,8 @@ class ThemenakteDetail(TypedDict):
     bilder: list[ThemenakteBild]
     bildnachweis: ThemenakteBildnachweis | None
     kurzfassung: list[str]
+    abschnitte: list[ThemenakteAbschnitt]
+    steckbrief: list[ThemenakteFakt]
     anstehend: list[ThemenakteAnstehend]
     phasen: list[ThemenaktePhase]
     kennzahlen: list[ThemenakteKennzahl]
