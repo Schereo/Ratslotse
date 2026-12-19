@@ -527,6 +527,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/benchmarks/{key}/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Benchmark Cases
+         * @description The single cases of one run — answers, per-case value, how it was judged.
+         *
+         *     Read from the run's raw result (``kern/benchmark_faelle.py``); the path
+         *     comes from the run record in the repo, never from the request.
+         */
+        get: operations["benchmark_cases_api_admin_benchmarks__key__cases_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/cities": {
         parameters: {
             query?: never;
@@ -8522,6 +8545,45 @@ export interface components {
             path: string;
             /** Sha256 */
             sha256: string | null;
+        };
+        /**
+         * AdminBenchmarkFaelle
+         * @description ``GET /api/admin/benchmarks/{key}/cases?run=…`` — the cases of one run.
+         *
+         *     ``available`` is false when the raw result is missing, lies on another
+         *     server or holds no per-case records; ``reason`` says which.
+         */
+        AdminBenchmarkFaelle: {
+            /** Available */
+            available: boolean;
+            /** Cases */
+            cases: components["schemas"]["AdminBenchmarkFall"][];
+            /** Reason */
+            reason: string | null;
+            /** Run */
+            run: string;
+        };
+        /**
+         * AdminBenchmarkFall
+         * @description One case of a run, normalised by ``kern/benchmark_faelle.py``.
+         */
+        AdminBenchmarkFall: {
+            /** Chars */
+            chars: number | null;
+            /** Detail */
+            detail: string | null;
+            /** Hard */
+            hard: boolean;
+            /** Id */
+            id: string;
+            /** Ms */
+            ms: number | null;
+            /** Score */
+            score: number | null;
+            /** Text */
+            text: string | null;
+            /** Title */
+            title: string | null;
         };
         /** AdminBenchmarkInvalid */
         AdminBenchmarkInvalid: {
@@ -27058,6 +27120,40 @@ export interface operations {
             };
         };
     };
+    benchmark_cases_api_admin_benchmarks__key__cases_get: {
+        parameters: {
+            query: {
+                run: string;
+                origin?: string;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBenchmarkFaelle"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     cities_stats_api_admin_cities_get: {
         parameters: {
             query?: never;
@@ -37183,4 +37279,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 39cd57908fe52870c77514f3f446ee9d3932c32f8be82b06bf4480f655673a52
+// vertrag-sha256: bc702eff1dce3599f58ebefd9dada9576679fb82676839e281b8635495978ce1

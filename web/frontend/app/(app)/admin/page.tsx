@@ -67,7 +67,7 @@ export default function AdminPage() {
         {tab === "themen" && <EntityAliasTab />}
         {tab === "live" && <LiveProbeTab />}
         {tab === "news" && <NewsTab />}
-        {(tab === "pipelines" || tab === "laeufe") && <BenchmarksTab view={tab} route={route} />}
+        {(tab === "pipelines" || tab === "laeufe" || tab === "vergleich") && <BenchmarksTab view={tab} route={route} />}
       </div>
     </div>
   );

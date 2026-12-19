@@ -13,12 +13,13 @@ from __future__ import annotations
 import importlib
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 
+from kern import benchmark_faelle
 from kern import benchmarks as bm
 from kern import usage
 
-from ..antworten import AdminBenchmarkRuns, AdminBenchmarks
+from ..antworten import AdminBenchmarkFaelle, AdminBenchmarkRuns, AdminBenchmarks
 from ..deps import require_admin
 
 router = APIRouter(prefix="/api/admin/benchmarks", tags=["admin"])
@@ -68,3 +69,18 @@ def benchmark_runs(key: str, _admin: dict = Depends(require_admin)) -> AdminBenc
     runs = [r for r in all_runs() if r.get("benchmark") == key and not r.get("problems")]
     runs.sort(key=lambda r: r["started_at"], reverse=True)
     return {"key": key, "runs": [{**r, "current": bm.is_current(r, b, jetzt)} for r in runs]}
+
+
+@router.get("/{key}/cases")
+def benchmark_cases(key: str, run: str = Query(..., max_length=300), origin: str = "repo",
+                    _admin: dict = Depends(require_admin)) -> AdminBenchmarkFaelle:
+    """The single cases of one run — answers, per-case value, how it was judged.
+
+    Read from the run's raw result (``kern/benchmark_faelle.py``); the path
+    comes from the run record in the repo, never from the request.
+    """
+    lauf = next((r for r in all_runs() if r.get("benchmark") == key and r.get("id") == run
+                 and r.get("origin") == origin and not r.get("problems")), None)
+    if lauf is None:
+        raise HTTPException(404, "Unbekannter Lauf")
+    return {"run": run, **benchmark_faelle.faelle(lauf)}  # type: ignore[typeddict-item]

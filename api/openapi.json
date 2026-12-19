@@ -706,6 +706,108 @@
         "title": "AdminBenchmarkCases",
         "type": "object"
       },
+      "AdminBenchmarkFaelle": {
+        "description": "``GET /api/admin/benchmarks/{key}/cases?run=…`` — the cases of one run.\n\n``available`` is false when the raw result is missing, lies on another\nserver or holds no per-case records; ``reason`` says which.",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBenchmarkFall"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "run": {
+            "title": "Run",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run",
+          "available",
+          "reason",
+          "cases"
+        ],
+        "title": "AdminBenchmarkFaelle",
+        "type": "object"
+      },
+      "AdminBenchmarkFall": {
+        "description": "One case of a run, normalised by ``kern/benchmark_faelle.py``.",
+        "properties": {
+          "chars": {
+            "title": "Chars",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "detail": {
+            "title": "Detail",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hard": {
+            "title": "Hard",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ms": {
+            "title": "Ms",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "score": {
+            "title": "Score",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "text": {
+            "title": "Text",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "score",
+          "hard",
+          "ms",
+          "chars",
+          "text",
+          "detail"
+        ],
+        "title": "AdminBenchmarkFall",
+        "type": "object"
+      },
       "AdminBenchmarkInvalid": {
         "properties": {
           "id": {
@@ -45936,6 +46038,69 @@
           }
         },
         "summary": "Benchmark Runs",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/benchmarks/{key}/cases": {
+      "get": {
+        "description": "The single cases of one run — answers, per-case value, how it was judged.\n\nRead from the run's raw result (``kern/benchmark_faelle.py``); the path\ncomes from the run record in the repo, never from the request.",
+        "operationId": "benchmark_cases_api_admin_benchmarks__key__cases_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "run",
+            "required": true,
+            "schema": {
+              "maxLength": 300,
+              "title": "Run",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "origin",
+            "required": false,
+            "schema": {
+              "default": "repo",
+              "title": "Origin",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBenchmarkFaelle"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Benchmark Cases",
         "tags": [
           "admin"
         ]
