@@ -25502,6 +25502,10 @@ export interface components {
             } | null;
             /** Description */
             description: string;
+            /** Kapitel */
+            kapitel: components["schemas"]["ThemenakteKapitel"][];
+            /** Kapitel Stand Label */
+            kapitel_stand_label: string | null;
             /** Kennzahlen */
             kennzahlen: components["schemas"]["ThemenakteKennzahl"][];
             /** Key */
@@ -25570,6 +25574,46 @@ export interface components {
             /** Label */
             label: string;
             quelle: components["schemas"]["ThemenakteQuelle"];
+            /** Value */
+            value: string;
+        };
+        /**
+         * ThemenakteKapitel
+         * @description One chapter of "Tiefer einlesen": the question a reader brings and the
+         *     curated answer, with the public sources it was written from.
+         */
+        ThemenakteKapitel: {
+            /** Frage */
+            frage: string;
+            /** Key */
+            key: string;
+            /** Quellen */
+            quellen: components["schemas"]["ThemenakteQuelle"][];
+            /** Teile */
+            teile: components["schemas"]["ThemenakteKapitelTeil"][];
+            /** Title */
+            title: string;
+        };
+        /**
+         * ThemenakteKapitelTeil
+         * @description One part of a reading chapter: small heading, paragraph, rows — each
+         *     optional.
+         */
+        ThemenakteKapitelTeil: {
+            /** Text */
+            text: string | null;
+            /** Title */
+            title: string | null;
+            /** Zeilen */
+            zeilen: components["schemas"]["ThemenakteKapitelZeile"][];
+        };
+        /**
+         * ThemenakteKapitelZeile
+         * @description One label–value row inside a chapter part.
+         */
+        ThemenakteKapitelZeile: {
+            /** Label */
+            label: string;
             /** Value */
             value: string;
         };
@@ -37513,4 +37557,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 657d03e0b6a712369446a79d719aec93c7b1854ab4a644ab4d5b54ef62769508
+// vertrag-sha256: 26e07f0d5f9b562677b6e3a2b3a0061949e0c78f30c5ff4ce6a4eb8fb23669bf

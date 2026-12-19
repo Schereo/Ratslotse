@@ -223,6 +223,41 @@ class TextBlock:
 
 
 @dataclass(frozen=True)
+class ChapterPart:
+    """One part of a reading chapter: an optional small heading, a paragraph
+    and/or a few label–value rows."""
+
+    title: str = ""
+    text: str = ""
+    rows: tuple[tuple[str, str], ...] = ()
+
+
+@dataclass(frozen=True)
+class ChapterSource:
+    """Where a chapter has its statements from: a base file of the dossier
+    (the page links its decision or agenda point) or an official page
+    (``url`` with ``label``)."""
+
+    matter_key: str = ""
+    url: str = ""
+    label: str = ""
+
+
+@dataclass(frozen=True)
+class Chapter:
+    """One chapter of "Tiefer einlesen": a title, the question a reader
+    brings, and the answer in parts. Written by hand from the documents named
+    in ``sources`` — every sentence must be found there. ``key`` is the
+    anchor on the page."""
+
+    key: str
+    title: str
+    question: str
+    parts: tuple[ChapterPart, ...]
+    sources: tuple[ChapterSource, ...] = ()
+
+
+@dataclass(frozen=True)
 class Fact:
     """One row of the fact sheet: who, where, how large. Stated by the
     decision of ``matter_key`` (shown only while that one is public) or by an
@@ -291,6 +326,11 @@ class Themenakte:
     public_blocks: tuple[TextBlock, ...] = ()
     #: The fact sheet next to it — nothing the figures or the track already say.
     facts: tuple[Fact, ...] = ()
+    #: Reading chapters below the overview — the depth the blocks cannot give.
+    chapters: tuple[Chapter, ...] = ()
+    #: ISO date on which the chapters were last held against the documents;
+    #: the page shows it, because plans and figures in them move on.
+    chapters_checked: str = ""
     #: Curated key figures, each tied to the decision that states it.
     key_figures: tuple[KeyFigure, ...] = ()
     #: The big steps of the project, in order; open ones last.
@@ -390,6 +430,178 @@ _STADION_PRESSE_EU = (
     "https://www.oldenburg.de/metanavigation/presse/pressemitteilung/news/"
     "stadion-neubau-eu-und-kommunalaufsicht-geben-endgueltig-gruenes-licht.html"
 )
+_STADION_PRESSE_ENTWURF = (
+    "https://www.oldenburg.de/metanavigation/presse/pressemitteilung/news/"
+    "neue-hoelle-des-nordens-so-soll-der-stadion-neubau-aussehen.html"
+)
+_STADION_PRESSE_BEGEHREN = (
+    "https://www.oldenburg.de/metanavigation/presse/pressemitteilung/news/"
+    "angezeigtes-buergerbegehren-zum-stadion-neubau-ist-unzulaessig.html"
+)
+
+#: "Tiefer einlesen" for the Stadion. Held against the documents on
+#: 19.12.2026: the templates named as sources, the traffic report (attachment
+#: 304717 to 26/0200) and the noise report of 18.02.2026 (attachment 304876
+#: to 26/0172). Left out on purpose: the "ceiling of 55.44 Mio. €" (it only
+#: stands in a group's question, 26/0944) and the planned deficits from 2029
+#: on (only as a picture in the business plan).
+_STADION_KAPITEL = (
+    Chapter(
+        key="kosten",
+        title="Kosten und Risiko der Stadt",
+        question="Was kostet das Stadion, und wofür steht die Stadt ein?",
+        parts=(
+            ChapterPart(text=(
+                "Die Stadiongesellschaft hat den Bau zum Pauschalpreis von 57,339 Mio. € "
+                "netto vergeben. Dazu kommen voraussichtlich 2,36 Mio. € Baunebenkosten für "
+                "Entwässerung, städtebaulichen Vertrag und Baugenehmigungen. Was die "
+                "Inbetriebnahme ab 2028 kostet, ist noch nicht beziffert. Die Sanierung der "
+                "Altlasten auf dem Grundstück bezahlt die Stadt getrennt davon, aus einer "
+                "Rückstellung von 8,7 Mio. € und aus Fördermitteln. 2024 war die Stadt von "
+                "Gesamtkosten von rund 50,4 Mio. € ausgegangen."
+            )),
+            ChapterPart("Wann der Preis steigen kann", (
+                "Steigt der Baupreisindex um mehr als 3 % im Jahr, trägt die Gesellschaft "
+                "die Steigerung darüber für 70 % des Pauschalpreises. Nachträge sind "
+                "außerdem möglich, wenn Risiken eintreten, die vorher nicht erkennbar waren, "
+                "etwa im Boden."
+            )),
+            ChapterPart("Wofür die Stadt einsteht", (
+                "Die Stadt gibt bis zu 15 Mio. € als Eigenkapitalzuschuss. Für die Darlehen "
+                "der Gesellschaft über 44,699 Mio. € übernimmt sie Ausfallbürgschaften in "
+                "voller Höhe: Kann die Gesellschaft nicht zahlen, zahlt die Stadt. Mit einer "
+                "Patronatserklärung würde sie sich zusätzlich verpflichten, die Gesellschaft "
+                "so auszustatten, dass sie die Darlehen bedienen kann. Zinssatz und Laufzeit "
+                "stehen noch nicht fest."
+            )),
+            ChapterPart("Der laufende Betrieb", (
+                "Die Gesellschaft plant mit Fehlbeträgen, die die Stadt ausgleicht. Den "
+                "Wirtschaftsplan genehmigt der Rat; eine Bürgschaft über den beschlossenen "
+                "Rahmen hinaus müsste er eigens beschließen. Die EU-Kommission hat "
+                "Betriebsbeihilfen bis längstens 2039 genehmigt."
+            ), rows=(
+                ("Geplanter Fehlbetrag 2027", "991.500 €"),
+                ("Betriebsbeihilfe 2029, Spielbetrieb in der 4. Liga", "3,53 Mio. €"),
+                ("Betriebsbeihilfe 2039, Spielbetrieb in der 4. Liga", "3,07 Mio. €"),
+                ("Genehmigte Investitionsbeihilfe, mit 10 % Puffer und Grundstück", "75,49 Mio. €"),
+            )),
+        ),
+        sources=(
+            ChapterSource("v:26/0396"), ChapterSource("v:26/0374"), ChapterSource("v:24/0511"),
+            ChapterSource("v:26/0944"), ChapterSource("v:26/0901"),
+        ),
+    ),
+    Chapter(
+        key="betrieb",
+        title="Betreiberin, VfB und Marschwegstadion",
+        question="Wer betreibt das Stadion, wer spielt dort, und warum wird nicht am Marschweg ausgebaut?",
+        parts=(
+            ChapterPart("Die Gesellschaft", (
+                "Bauherrin und Betreiberin ist die 2024 gegründete Stadion Oldenburg GmbH & "
+                "Co. KG. Die Stadt ist Kommanditistin, also Gesellschafterin mit begrenzter "
+                "Haftung; die Geschäfte führt die städtische Stadion Oldenburg "
+                "Beteiligungs-GmbH. Über die Gesellschaft entscheidet ein Gremium aus dem "
+                "Oberbürgermeister und elf Ratsmitgliedern. Für den Betrieb sind sieben "
+                "Stellen geplant. Der Rat strebt an, die Gesellschaft später mit der "
+                "Weser-Ems Hallen GmbH & Co. KG zu verschmelzen."
+            )),
+            ChapterPart("Der VfB und andere Nutzungen", (
+                "Hauptmieterin soll die VfB Oldenburg Fußball GmbH werden. Mit ihr ist eine "
+                "Einigung über Nutzungsumfang, Laufzeit und Entgelte erzielt; die Inhalte "
+                "sind vertraulich. Der VfB hat angeboten, die Miete um rund 3,5 % zu "
+                "erhöhen, die Gesellschaft hat das angenommen. Neben dem Fußball plant sie "
+                "rund 100 Veranstaltungen."
+            )),
+            ChapterPart("Warum nicht am Marschweg", (
+                "Das 1951 eröffnete Marschwegstadion lässt sich nach Einschätzung der "
+                "Verwaltung nicht zu einer drittligatauglichen Spielstätte ausbauen: wegen "
+                "eingeschränkter Anstoßzeiten zum Lärmschutz, der Schutzansprüche der "
+                "umliegenden Wohnbebauung und fehlender Parkplätze. Die Baugenehmigung lässt "
+                "an Werktagen keinen Spielbeginn nach 18:30 Uhr zu."
+            )),
+        ),
+        sources=(
+            ChapterSource("v:24/0158"), ChapterSource("v:24/0283"), ChapterSource("v:26/0042"),
+            ChapterSource("v:26/0360"), ChapterSource("v:26/0944"), ChapterSource("v:26/0396"),
+            ChapterSource("v:22/0214"),
+        ),
+    ),
+    Chapter(
+        key="standort",
+        title="Standort, Bebauungsplan 831, Verkehr und Lärm",
+        question="Was regelt der Bebauungsplan, und was sagen die Gutachten zu Verkehr und Lärm?",
+        parts=(
+            ChapterPart(text=(
+                "Das Plangebiet südöstlich der Weser-Ems-Hallen ist rund 8,47 Hektar groß. "
+                "Der Rat hat den Bebauungsplan 831 und die Änderung 82 des "
+                "Flächennutzungsplans am 13.04.2026 beschlossen, jeweils gegen 18 Stimmen; "
+                "seit dem 04.06.2026 ist der Plan rechtskräftig. Zum Entwurf gingen 1.050 "
+                "Stellungnahmen ein."
+            )),
+            ChapterPart("Verkehr und Parken", (
+                "Das Verkehrsgutachten rechnet bei 10.000 Plätzen mit 1.029 Autos je "
+                "ausverkauftem Spiel, bei 15.000 Plätzen mit 1.529. Finden mehrere "
+                "Veranstaltungen gleichzeitig statt, erreichen die Kreuzungen bei zusammen "
+                "23.000 Besuchern die Grenze ihrer Leistungsfähigkeit. Der Entwurf sieht am "
+                "Stadion 347 Parkplätze und 1.665 Fahrradstellplätze vor. Das Gutachten "
+                "empfiehlt, die Route über die Kreuzung Straßburger Straße/Maastrichter "
+                "Straße in den ersten 30 Minuten nach Veranstaltungsende zu sperren, weil "
+                "dann sehr viele Menschen zu Fuß und mit dem Rad unterwegs sind."
+            )),
+            ChapterPart("Lärm", (
+                "Tagsüber bleiben die Geräuschspitzen nach dem Schallgutachten vom "
+                "18.02.2026 an allen untersuchten Orten deutlich unter dem Zulässigen. In "
+                "der Nacht, ab 22 Uhr, überschreitet ein Torschrei den zulässigen "
+                "Spitzenpegel, auch bei 10.000 Zuschauern. Der Ligabetrieb in 3. Liga und "
+                "Regionalliga braucht nach dem Gutachten keine Spiele bis in die Nacht; es "
+                "ginge um einzelne Spiele, etwa im DFB-Pokal."
+            )),
+        ),
+        sources=(
+            ChapterSource("v:26/0172"), ChapterSource("v:26/0200"),
+            ChapterSource(url=_STADION_PRESSE_ENTWURF, label="Stadt Oldenburg · 08.05.2026"),
+            ChapterSource(url=_STADION_PRESSE_VERTRAG, label="Stadt Oldenburg · 05.06.2026"),
+        ),
+    ),
+    Chapter(
+        key="beteiligung",
+        title="Bürgerbegehren, Befragung und Klage",
+        question="Wurden die Einwohnerinnen und Einwohner gefragt, und was wurde aus Bürgerbegehren und Klage?",
+        parts=(
+            ChapterPart("Einwohnerbefragung", (
+                "Zweimal hat der Rat eine Einwohnerbefragung zum Stadion abgelehnt: im "
+                "Februar 2024 eine Befragung parallel zur Europawahl, im Februar 2026 eine "
+                "Befragung zur Finanzierung, verbunden mit einem Sperrvermerk für die Mittel "
+                "(27 Gegenstimmen). 2024 beschloss er, alle Sitzungen zum Stadion live zu "
+                "übertragen und eine öffentliche Informationsveranstaltung abzuhalten. Die "
+                "Verwaltung hatte die Kosten einer Befragung mit Briefwahl auf rund "
+                "185.000 € geschätzt."
+            )),
+            ChapterPart("Bürgerbegehren", (
+                "Am 01.04.2026 wurde ein Bürgerbegehren angezeigt. Die Frage lautete, ob "
+                "Stadt oder Stadiongesellschaft höchstens 50 % der Kosten für Bau und "
+                "Betrieb übernehmen sollen. Der Verwaltungsausschuss erklärte es am "
+                "11.05.2026 für unzulässig: Die Frage lasse sich nicht eindeutig mit Ja oder "
+                "Nein beantworten, weil offen bleibe, wer gemeint ist und worauf sich die "
+                "50 % beziehen."
+            )),
+            ChapterPart("Klage gegen den Bebauungsplan", (
+                "Seit Oktober 2026 ist beim Niedersächsischen Oberverwaltungsgericht ein "
+                "Normenkontrollantrag gegen den Bebauungsplan 831 anhängig, also der Antrag, "
+                "den Plan gerichtlich zu überprüfen. Nach Angaben der Verwaltung hält er das "
+                "Projekt nicht automatisch auf; eine Unterbrechung könnte zu Verzögerungen "
+                "und höheren Kosten führen."
+            )),
+        ),
+        sources=(
+            ChapterSource("v:24/0144"),
+            ChapterSource("t:einwohnerbefragung zur finanzierung des stadions sowie vorbehalt der mittelbewilligung"),
+            ChapterSource("v:26/0399"),
+            ChapterSource(url=_STADION_PRESSE_BEGEHREN, label="Stadt Oldenburg · 11.05.2026"),
+            ChapterSource("v:26/0944"),
+        ),
+    ),
+)
 
 STADION_THEMENAKTE = Themenakte(
     key=STADION_KEY,
@@ -450,6 +662,8 @@ STADION_THEMENAKTE = Themenakte(
         Fact("Baunebenkosten", "2,36 Mio. € netto, zusätzlich zum Pauschalpreis", "v:26/0396"),
         Fact("Ausbau", "Reserve für bis zu 15.000 Plätze", "v:24/0158"),
     ),
+    chapters=_STADION_KAPITEL,
+    chapters_checked="2026-12-19",
     key_figures=(
         # The split is printed on the first picture of the attachment
         # "Visualisierungen Stadionneubau" (document 309093) to 26/0396.
@@ -3154,6 +3368,41 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
             continue
         steckbrief.append({"label": fact.label, "value": fact.value, "quelle": quelle})
 
+    # Reading chapters: text as curated; of the sources those that are public
+    # here — the decision of a base file, or its point on a public agenda.
+    def _matter_source(matter_key: str) -> dict[str, str] | None:
+        mid = key_to_mid.get(matter_key)
+        if mid is None:
+            return None
+        if decs_by_mid.get(mid):
+            lead = _primary_decision(decs_by_mid[mid])
+            iso = str(lead.get("session_date") or "")[:10]
+            teile = (lead.get("template_number") or "", lead.get("committee") or "", _kurz(iso))
+            return {"label": " · ".join(x for x in teile if x),
+                    "href": f"/council/decision?id={int(lead['id'])}"}
+        op = open_entries.get(mid)
+        href = _punkt_href(op.get("ksinr"), op.get("item_number")) if op else None
+        if not op or not href:
+            return None
+        teile = (op.get("template_number") or "", op.get("committee") or "", _kurz(str(op.get("date") or "")[:10]))
+        return {"label": " · ".join(x for x in teile if x), "href": href}
+
+    kapitel: list[dict[str, Any]] = []
+    for ch in dossier.chapters:
+        quellen = []
+        for src in ch.sources:
+            q = (_matter_source(src.matter_key) if src.matter_key
+                 else {"label": src.label or "Quelle", "href": src.url} if src.url else None)
+            if q is not None and all(q["href"] != x["href"] for x in quellen):
+                quellen.append(q)
+        kapitel.append({
+            "key": ch.key, "title": ch.title, "frage": ch.question,
+            "teile": [{"title": part.title or None, "text": part.text or None,
+                       "zeilen": [{"label": a, "value": b} for a, b in part.rows]}
+                      for part in ch.parts],
+            "quellen": quellen,
+        })
+
     # Voices: the first speech of each curated speaker at that point of the
     # minutes. The text is the automatic summary of the minutes, shortened to
     # whole sentences — a paraphrase, never set in quotation marks.
@@ -3210,6 +3459,8 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         "kurzfassung": list(dossier.public_summary),
         "abschnitte": [{"title": b.title, "text": b.text} for b in dossier.public_blocks],
         "steckbrief": steckbrief,
+        "kapitel": kapitel,
+        "kapitel_stand_label": _kurz(dossier.chapters_checked) or None,
         "anstehend": anstehend,
         "phasen": phasen,
         "kennzahlen": kennzahlen,

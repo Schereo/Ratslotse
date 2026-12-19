@@ -13,7 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BarChart3, BookOpen, ChevronDown, ExternalLink, Flag, FolderOpen,
-  MessagesSquare, Route, type LucideIcon,
+  Library, MessagesSquare, Route, type LucideIcon,
 } from "lucide-react";
 import { OutcomeDot } from "@/components/decision-ui";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
@@ -36,6 +36,7 @@ type Phase = Themenakte["phasen"][number];
 type Kennzahl = Themenakte["kennzahlen"][number];
 type Stimme = Themenakte["stimmen"][number];
 type Fakt = Themenakte["steckbrief"][number];
+type Kapitel = Themenakte["kapitel"][number];
 type Teilthema = Themenakte["teilthemen"][number];
 type Eintrag = Teilthema["eintraege"][number];
 
@@ -73,8 +74,10 @@ function AbschnittKopf({ id, icon: Icon, angabe, children }: {
 /** A source in mono with the arrow: ours as a link, an official page of the
  *  city in a new tab. */
 function QuelleLink({ label, href }: { label: string; href: string }) {
-  const cls = "inline-flex items-baseline gap-0.5 font-mono text-meta text-muted-foreground hover:text-primary hover:underline";
-  const pfeil = <ArrowUpRight className="h-3 w-3 shrink-0 translate-y-0.5" aria-hidden />;
+  // Inline, not flex: a long label ("26/0944 · Ausschuss für …") wraps and
+  // the arrow stays at the end of its last line.
+  const cls = "font-mono text-meta text-muted-foreground hover:text-primary hover:underline";
+  const pfeil = <ArrowUpRight className="ml-0.5 inline h-3 w-3 -translate-y-px" aria-hidden />;
   return href.startsWith("http")
     ? <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>{label}{pfeil}</a>
     : <Link href={href} prefetch={false} className={cls}>{label}{pfeil}</Link>;
@@ -482,6 +485,92 @@ export function ThemenakteStimmen({ akte }: { akte: Themenakte }) {
   );
 }
 
+function KapitelZeile({ k, nr, offen, umschalten }: { k: Kapitel; nr: number; offen: boolean; umschalten: () => void }) {
+  return (
+    <li id={`kapitel-${k.key}`} className="scroll-mt-20">
+      <h3>
+        <button type="button" onClick={umschalten} aria-expanded={offen} aria-controls={`kapitel-${k.key}-text`}
+          className="group/kapitel flex min-h-11 w-full items-start gap-3 px-4 py-3.5 text-left outline-none transition-colors hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary sm:gap-4 sm:px-5">
+          <span aria-hidden className={cn("mt-0.5 font-mono text-meta tabular-nums", offen ? "text-primary" : "text-muted-foreground")}>
+            {String(nr).padStart(2, "0")}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className={cn("block font-display text-[17px] font-semibold leading-snug", offen ? "text-primary" : "text-foreground group-hover/kapitel:text-primary")}>
+              {k.title}
+            </span>
+            <span className="mt-0.5 block text-sm font-normal leading-snug text-muted-foreground">{k.frage}</span>
+          </span>
+          <ChevronDown className={cn("mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform", offen && "rotate-180 text-primary")} aria-hidden />
+        </button>
+      </h3>
+      {/* Closed chapters stay in the document: a crawler reads them, and
+          the browser's page search opens nothing it cannot see. */}
+      <div id={`kapitel-${k.key}-text`} hidden={!offen} className="px-4 pb-5 sm:pl-[3.25rem] sm:pr-5">
+        {/* Columns, not a grid: parts differ in length, and a grid would
+            leave a hole next to every short one. */}
+        <div className={cn("gap-x-10", k.teile.length > 1 && "@4xl/thema:columns-2")}>
+          {k.teile.map((t, i) => (
+            <div key={t.title ?? i} className="mb-5 min-w-0 break-inside-avoid last:mb-0">
+              {t.title && <h4 className="font-display text-[15px] font-semibold text-foreground">{t.title}</h4>}
+              {t.text && <p className={cn("max-w-[68ch] text-hinweis text-foreground", t.title && "mt-1")}>{t.text}</p>}
+              {t.zeilen.length > 0 && (
+                <dl className="mt-3 divide-y divide-border rounded-xl border border-border bg-background/60">
+                  {t.zeilen.map((z) => (
+                    <div key={z.label} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-0.5 px-3.5 py-2">
+                      <dt className="min-w-0 text-sm text-foreground">{z.label}</dt>
+                      <dd className="text-sm font-semibold tabular-nums text-foreground">{z.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+          ))}
+        </div>
+        {k.quellen.length > 0 && (
+          <ul className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-border pt-3">
+            <li className="font-mono text-meta uppercase tracking-[0.07em] text-muted-foreground">Quellen</li>
+            {k.quellen.map((q) => <li key={q.href} className="min-w-0"><QuelleLink label={q.label} href={q.href} /></li>)}
+          </ul>
+        )}
+      </div>
+    </li>
+  );
+}
+
+/** The depth below the overview: a few chapters, each with the question a
+ *  reader brings. Title and question are always visible, the text unfolds in
+ *  place; the first chapter stands open. Written by hand from the documents
+ *  named below each chapter (council/themenakten.py) — nothing generated. */
+export function ThemenakteKapitel({ akte }: { akte: Themenakte }) {
+  const kapitel = akte.kapitel ?? [];
+  const [offen, setOffen] = useState<ReadonlySet<string>>(() => new Set(kapitel.slice(0, 1).map((k) => k.key)));
+  // A link to „#kapitel-kosten“ opens that chapter.
+  useEffect(() => {
+    const key = window.location.hash.replace(/^#kapitel-/, "");
+    if (key && kapitel.some((k) => k.key === key)) setOffen((alt) => new Set(alt).add(key));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  if (kapitel.length === 0) return null;
+  const umschalten = (key: string) => setOffen((alt) => {
+    const neu = new Set(alt);
+    if (!neu.delete(key)) neu.add(key);
+    return neu;
+  });
+  return (
+    <section aria-labelledby="themenakte-kapitel">
+      <AbschnittKopf id="themenakte-kapitel" icon={Library}
+        angabe={akte.kapitel_stand_label ? `Stand ${akte.kapitel_stand_label}` : undefined}>
+        Tiefer einlesen
+      </AbschnittKopf>
+      <ol className="mt-3 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        {kapitel.map((k, i) => (
+          <KapitelZeile key={k.key} k={k} nr={i + 1} offen={offen.has(k.key)} umschalten={() => umschalten(k.key)} />
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 /** „Frag den Rat“ on the topic page. The page travels along as
  *  `screen.refs.slug`; the server pins the whole dossier to the question
  *  (web/backend … `ask`), so „Was kostet der Bau?“ needs no project name. */
@@ -714,8 +803,8 @@ export function ThemenakteVerweis({ akte, className }: { akte: ThemenakteLink; c
  *  queries), so it reads the same with and without the sidebar.
  *
  *  Order: the picture with title and state, what is coming up, where the
- *  project stands, what it is (with the fact sheet), its figures and who
- *  says what. Every section stands under the same head. Signed in,
+ *  project stands, what it is (with the fact sheet), its figures, who
+ *  says what, and the chapters for reading deeper. Every section stands under the same head. Signed in,
  *  „Frag den Rat“ stands before the stations — the whole dossier answers the
  *  question; for guests and crawlers the stations come first. The server
  *  renders exactly that order (`gast`), so nothing moves once the account is
@@ -739,6 +828,7 @@ export function ThemenakteSeite({ akte, gast, kopfzeile, children }: {
         <ThemenakteWorum akte={akte} />
         <ThemenakteZahlen akte={akte} />
         <ThemenakteStimmen akte={akte} />
+        <ThemenakteKapitel akte={akte} />
         <div className="grid gap-x-10 gap-y-10 @5xl/thema:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] @5xl/thema:items-start">
           {frageZuerst ? <>{frage}{stationen}</> : <>{stationen}{frage}</>}
         </div>

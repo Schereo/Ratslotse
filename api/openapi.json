@@ -42908,6 +42908,20 @@
             "title": "Description",
             "type": "string"
           },
+          "kapitel": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteKapitel"
+            },
+            "title": "Kapitel",
+            "type": "array"
+          },
+          "kapitel_stand_label": {
+            "title": "Kapitel Stand Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "kennzahlen": {
             "items": {
               "$ref": "#/components/schemas/ThemenakteKennzahl"
@@ -43015,6 +43029,8 @@
           "kurzfassung",
           "abschnitte",
           "steckbrief",
+          "kapitel",
+          "kapitel_stand_label",
           "anstehend",
           "phasen",
           "kennzahlen",
@@ -43133,6 +43149,98 @@
           "quelle"
         ],
         "title": "ThemenakteFakt",
+        "type": "object"
+      },
+      "ThemenakteKapitel": {
+        "description": "One chapter of \"Tiefer einlesen\": the question a reader brings and the\ncurated answer, with the public sources it was written from.",
+        "properties": {
+          "frage": {
+            "title": "Frage",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "quellen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteQuelle"
+            },
+            "title": "Quellen",
+            "type": "array"
+          },
+          "teile": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteKapitelTeil"
+            },
+            "title": "Teile",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "frage",
+          "teile",
+          "quellen"
+        ],
+        "title": "ThemenakteKapitel",
+        "type": "object"
+      },
+      "ThemenakteKapitelTeil": {
+        "description": "One part of a reading chapter: small heading, paragraph, rows — each\noptional.",
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zeilen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteKapitelZeile"
+            },
+            "title": "Zeilen",
+            "type": "array"
+          }
+        },
+        "required": [
+          "title",
+          "text",
+          "zeilen"
+        ],
+        "title": "ThemenakteKapitelTeil",
+        "type": "object"
+      },
+      "ThemenakteKapitelZeile": {
+        "description": "One label–value row inside a chapter part.",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "ThemenakteKapitelZeile",
         "type": "object"
       },
       "ThemenakteKennzahl": {
