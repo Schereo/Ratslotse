@@ -300,16 +300,17 @@ obvious way out, killing the other process, hits another session's work. Ask
 pulls the snapshot from `~/.cache/ratslotse`; in CI there is none. A test that
 points at a specific decision is therefore blind there — either it mocks its
 data (`page.route`) or it checks a promise that holds in both cases ("the page
-offers a game OR says there is none right now"). **Run once against empty
-before pushing:**
+offers a game OR says there is none right now"). **Run your new specs once
+against empty before pushing:**
 
 ```bash
-mkdir -p /tmp/leer && XDG_CACHE_HOME=/tmp/leer npx playwright test
+mkdir -p /tmp/leer && XDG_CACHE_HOME=/tmp/leer npx playwright test tests/e2e/<your-spec>
 ```
 
 That is exactly how the only test that was green only with data was found.
 
-**Covered (as of 09/2026):**
+**The main paths and where they are covered** (a selection; every spec is in
+`tests/e2e/`):
 
 | File | What it covers |
 |---|---|
@@ -320,7 +321,7 @@ That is exactly how the only test that was green only with data was found.
 | `05-topics` | Own topics |
 | `06-visual-pages` | Screenshots of all main pages, mobile and desktop |
 | `07-qa-feedback` | Thumbs on the AI answer |
-| `08-haushalt` | The permission gate and all 15 budget pages |
+| `08-haushalt` | All 15 budget pages, with and without an account (public since 12/2026) |
 | `09-konto` | Display name, password, appearance, deletion, sign-out |
 | `10-merkliste-abos` | Watch list (groups, search, removal) and committee subscriptions |
 | `11-quiz-admin` | Quiz and the admin boundary (three accounts, three permission sets) |
