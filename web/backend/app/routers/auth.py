@@ -12,7 +12,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request,
 from fastapi.responses import JSONResponse
 from starlette.background import BackgroundTask
 
-from kern import roles as kern_roles
+from kern import features, roles as kern_roles
 from kern.disposable_email import domain_of, is_disposable
 from kern.store import Store
 from kern.digest_email import knopf, render_html_email
@@ -21,7 +21,7 @@ from kern.email import send_email
 from ..clients import client_kind, is_app_client
 from ..config import get_settings
 from ..mailprotokoll import protokolliere
-from ..antworten import Ok
+from ..antworten import MagicLinkPreview, Ok
 from ..deps import get_current_user, get_store, kein_fremder_aufruf
 from ..ratelimit import (email_code_issue_target_limiter, forgot_password_limiter,
                          login_fail_limiter, login_limiter, register_duplicate_limiter,
@@ -465,6 +465,56 @@ def login(
     return _to_out(user, _app_access_token(request, user))
 
 
+def _magic_pruefen(store: Store, token: str) -> tuple[dict | None, str | None]:
+    """Prüft ein Anmeldelink-Token ohne Sitzung anzulegen.
+
+    Liefert ``(user, None)`` bei gültigem Link, sonst ``(None, grund)``.
+    """
+    decoded = decode_magic_token(token)
+    uid = int(decoded[0]) if decoded and decoded[0].isdigit() else None
+    user = store.get_web_user_by_id(uid) if uid is not None else None
+    grund = (magic_grund(token) if not decoded
+             else "kein_konto" if not user
+             else "widerrufen" if decoded[1] != user.get("token_version", 0)
+             else "gesperrt" if user.get("status") != "active" else None)
+    if grund or not user:
+        return None, grund or "kein_konto"
+    return user, None
+
+
+def _zugangslinks_an() -> None:
+    if not features.an("zugangslinks"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nicht gefunden.")
+
+
+@router.post("/magic/preview", dependencies=[Depends(kein_fremder_aufruf)])
+def magic_vorschau(
+    request: Request,
+    body: MagicLinkRequest,
+    store: Store = Depends(get_store),
+) -> MagicLinkPreview:
+    """Einen Anmeldelink prüfen, ohne anzumelden — für den Bestätigungsdialog.
+
+    Ein automatisch eingelöster Link aus der Adresse ließe sich für
+    Login-CSRF nutzen (F20): Wer ein eigenes Token verschickt, meldete die
+    Empfängerin still in ein fremdes Konto an. Die Oberfläche fragt deshalb
+    zuerst hier nach dem Zielkonto (POST statt GET, damit kein Token im
+    Access-Log oder Referer landet) und ruft ``POST /api/auth/magic`` erst nach
+    einem Klick auf „Anmelden“ auf.
+    """
+    _zugangslinks_an()
+    login_limiter.check(request)
+    if _is_app_client(request):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Anmeldelinks gelten nur im Browser.")
+    user, grund = _magic_pruefen(store, body.token)
+    if grund or not user:
+        _link_fehler_merken(store, grund or "kein_konto")
+        return {"valid": False, "display_name": None, "email": None}
+    name = (user.get("display_name") or "").strip() or None
+    email = str(user.get("email") or "").strip() or None
+    return {"valid": True, "display_name": name, "email": email}
+
+
 @router.post("/magic", response_model=UserOut, dependencies=[Depends(kein_fremder_aufruf)])
 def magic_einloesen(
     request: Request,
@@ -472,30 +522,26 @@ def magic_einloesen(
     response: Response,
     store: Store = Depends(get_store),
 ) -> UserOut:
-    """Einen Anmeldelink aus einer Mail einlösen.
+    """Einen Anmeldelink aus einer Mail einlösen — erst nach Bestätigung.
 
-    Die Seite ruft das beim Ankommen von selbst auf (Tims Vorgabe 09.11.2026:
-    direkt angemeldet, kein Zwischenschritt). Ein POST statt des Links selbst
-    bleibt es trotzdem: Ein GET, der anmeldet, liefe in jedem Vorschau-Abruf
-    mit. Die Sitzung trägt ``via: magic`` und darf nichts, was das Konto
-    übernimmt (``deps.require_volle_anmeldung``).
+    Die Oberfläche ruft diesen Endpunkt erst nach einem ausdrücklichen Klick
+    auf „Anmelden“ im Bestätigungsdialog auf (vorher prüft ``/magic/preview``
+    das Zielkonto, ohne anzumelden). Ein POST statt GET verhindert zugleich,
+    dass Link-Vorschauen oder Mail-Scanner Sitzungen auslösen. Die Sitzung
+    trägt ``via: magic`` und darf nichts, was das Konto übernimmt
+    (``deps.require_volle_anmeldung``).
 
-    Abgelaufen, widerrufen (``token_version``) oder gesperrt: 401 — die Seite
-    zeigt dann ohne Fehlermeldung die normale Anmeldung mit Rücksprung. Bei uns
+    Abgelaufen, widerrufen (``token_version``) oder gesperrt: 401. Bei uns
     landet der Fall im Fehlersammler (``_link_fehler_merken``), gruppiert nach
     Grund, ohne Token und ohne Konto: Häufen sich abgelaufene Links, sind zehn
     Tage zu kurz; häufen sich ungültige, stimmt etwas am Bau der Links nicht.
     """
+    _zugangslinks_an()
     login_limiter.check(request)
     if _is_app_client(request):
         # Die App meldet sich per Bearer an und kennt keine Mail-Links.
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Anmeldelinks gelten nur im Browser.")
-    decoded = decode_magic_token(body.token)
-    user = store.get_web_user_by_id(int(decoded[0])) if decoded else None
-    grund = (magic_grund(body.token) if not decoded
-             else "kein_konto" if not user
-             else "widerrufen" if decoded[1] != user.get("token_version", 0)
-             else "gesperrt" if user.get("status") != "active" else None)
+    user, grund = _magic_pruefen(store, body.token)
     if grund or not user:
         _link_fehler_merken(store, grund or "kein_konto")
         raise HTTPException(status.HTTP_401_UNAUTHORIZED,

@@ -497,19 +497,27 @@ dem Release auf Prod liegt, steht auch die App hinter dem Schalter.
 
 Hinter dem Schalter `zugangslinks` tragen die Links der Release-Ankündigung
 („Neu bei Ratslotse“) einen Anmeldelink je Empfänger*in: `?ml=<token>`
-(`kern/zugangslink.py`). Wer nicht angemeldet ist, wird von der Hülle direkt
-angemeldet (`POST /api/auth/magic`) und steht auf der Seite, ohne
-Zwischenschritt. Gilt der Link nicht mehr, verschwindet nur das Token aus der
-Adresse, und es geht ohne Fehlermeldung zur normalen Anmeldung mit
-`weiter=` — gezählt wird der Fall je Grund im Fehlersammler (Admin →
-*Fehler*, „AnmeldelinkNichtEingeloest“), ohne Token und ohne Konto.
+(`kern/zugangslink.py`). Wer nicht angemeldet ist, räumt das Token sofort aus
+der Adresszeile, prüft es unverbindlich per `POST /api/auth/magic/preview` und
+sieht einen knappen Bestätigungsdialog mit Namen und E-Mail-Adresse
+des Zielkontos. Ein Klick auf „Anmelden“ meldet sofort an; sonst läuft ein
+4-Sekunden-Countdown (nur bei sichtbarem Tab) ab und löst das Token dann ein
+(`POST /api/auth/magic`). „Abbrechen“ stoppt den Countdown und lässt die Person
+abgemeldet (bewusste UX-Entscheidung, Tim 12/2026: eigene Mail-Links bleiben
+reibungslos, fremde Konten fallen sofort auf). Wer bereits angemeldet ist,
+behält seine Sitzung (das Token wird nur still aus der Adresse entfernt). Gilt
+der Link nicht mehr, erscheint ein ruhiger Hinweis und es geht über die normale
+Anmeldung mit `weiter=` weiter — gezählt wird der Fall je Grund im
+Fehlersammler (Admin → *Fehler*, „AnmeldelinkNichtEingeloest“), ohne Token und
+ohne Konto.
 
 | Regel | Warum |
 |---|---|
 | zehn Tage gültig, danach das normale Formular mit `weiter=` | ein alter Link führt weiter zum Ziel, nur eben über die Anmeldung |
 | an `token_version` gebunden | Abmelden überall, Passwortwechsel und Sperre machen jeden offenen Link wertlos |
 | Zweck `magic`, nie eine Sitzung | `decode_access_token` weist jedes Token mit Zweck ab — sonst wäre der Link ein zehn Tage gültiger Generalschlüssel |
-| eingelöst per POST aus der Seite, nicht durch den Aufruf selbst | ein GET, der anmeldet, liefe in jeder Link-Vorschau mit; ein Scanner, der die Seite samt Skript ausführt, verbraucht das Token nicht (es gilt mehrfach) und bekommt nur die eingeschränkte Sitzung |
+| Vorschau per POST, Einlösen erst nach Bestätigung oder sichtbarem 4-s-Countdown | verhindert stilles Login-CSRF (ein fremder Link zeigt das Zielkonto mit Abbruchmöglichkeit, im Hintergrund-Tab passiert nichts) und verhindert, dass Link-Vorschauen oder Mail-Scanner Sitzungen auslösen; das Token taucht nie im GET-Pfad der API auf |
+| hinter dem Schalter `zugangslinks` auch am Backend | ohne aktiven Schalter antworten Vorschau und Einlösen mit 404 |
 | Sitzung `via: magic`, auch über die Verlängerung | Passwort, Adresse, Konto löschen, MCP-Schlüssel, OAuth-Freigabe und das Admin-Panel verlangen die echte Anmeldung (`deps.require_volle_anmeldung`) |
 | nur im Browser | die App meldet sich per Bearer an und kennt keine Mail-Links (400) |
 
