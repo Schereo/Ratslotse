@@ -86,10 +86,14 @@ BETTER, WORSE, OPEN = "besser", "schlechter", "offen"
 ACCEPT, REJECT, UNREADABLE = "annehmen", "verwerfen", "nicht lesbar"
 
 
-def parts(path: Path = CASES) -> dict[str, str]:
-    """Case id → part. A case without ``teil`` belongs to the optimisation part."""
+def parts(path: Path | None = None) -> dict[str, str]:
+    """Case id → part. A case without ``teil`` belongs to the optimisation part.
+
+    Without a path: the core set and the wide set (``cases_gold_breit.json``)."""
+    paths = [path] if path else [p for p in (CASES, CASES.with_name("cases_gold_breit.json"))
+                                 if p.exists()]
     return {c["id"]: c.get("teil", OPTIMISATION)
-            for c in json.loads(path.read_text(encoding="utf-8"))}
+            for p in paths for c in json.loads(p.read_text(encoding="utf-8"))}
 
 
 def load(path: Path) -> list[dict[str, Any]]:

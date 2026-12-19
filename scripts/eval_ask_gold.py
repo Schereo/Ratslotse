@@ -225,7 +225,7 @@ def material_form(quellen: dict, debatten: list[dict] | None = None,
 
 
 def lauf(basis: str, label: str, nur: str | None, konto: str | None,
-         frei_machen: bool = False, ohne_richter: bool = False) -> Path:
+         frei_machen: bool = False, ohne_richter: bool = False, satz: str = "kern") -> Path:
     from scripts import eval_deep_gold as gold
 
     rauchprobe = importlib.import_module("rauchprobe")
@@ -234,8 +234,7 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
         raise SystemExit(f"Kein Token: {info}")
     frei = befreien(basis, token, info) if frei_machen else False
     start = datetime.now()
-    cases = json.loads(CASES.read_text(encoding="utf-8"))
-    cases = gold.faelle_waehlen(cases, "ask", nur)
+    cases = gold.faelle_waehlen(gold.faelle_laden(satz), "ask", nur)
     ergebnisse = []
     gestellt: list[float] = []
     for case in cases:
@@ -327,20 +326,21 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
     out = ZIEL / f"ask-{label}.json"
     # ``kosten_usd``: what this run booked itself — the judge. The answers are
     # written by the service and counted there; ``eval/schleife.py`` adds them.
-    out.write_text(json.dumps({"label": label, "judge": gold.JUDGE_MODEL,
+    out.write_text(json.dumps({"label": label, "judge": gold.JUDGE_MODEL, "satz": satz,
                                "kosten_usd": round(float(llm.session_cost()["usd"] or 0.0), 4),
                                "cases": ergebnisse},
                               ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"→ {out}")
     karte = laufkarte_schreiben(label, ergebnisse, out, nur=nur, ohne_richter=ohne_richter,
                                 judge=gold.JUDGE_MODEL, richter_usd=llm.session_cost()["usd"],
-                                start=start)
+                                start=start, satz=satz)
     print(f"→ {karte} (Lauf für den Benchmark-Bereich im Admin-Panel)")
     return out
 
 
 def laufkarte_schreiben(label: str, ergebnisse: list[dict], roh: Path, *, nur: str | None,
-                        ohne_richter: bool, judge: str, richter_usd: float, start: datetime) -> Path:
+                        ohne_richter: bool, judge: str, richter_usd: float, start: datetime,
+                        satz: str = "kern") -> Path:
     """Den Lauf im Format von ``kern/benchmarks.py`` ablegen — auf dem Server unter
     ``data/eval_runs/ask-gold/`` (``data/`` überlebt den Deploy, ``eval/`` nicht).
 
@@ -387,7 +387,9 @@ def laufkarte_schreiben(label: str, ergebnisse: list[dict], roh: Path, *, nur: s
         models={"qa_analysis": qa.EXPAND_MODEL, "qa_query_expansion": qa.EXPAND_MODEL,
                 "qa_nachrecherche": qa.EXPAND_MODEL, "qa_answer": qa.MODEL},
         judge=None if ohne_richter else judge, flags=features.aktive(),
-        sample=n if nur else None, comparable=not nur,
+        # Only a full run over the core set belongs to the series of the
+        # log; the wide set is another yardstick.
+        sample=n if nur else None, comparable=not nur and satz == "kern",
         cost_usd=None if ohne_richter else richter_usd,
         duration_s=round((datetime.now() - start).total_seconds()),
         purpose=os.environ.get("GOLD_ZWECK") or None,
@@ -395,6 +397,7 @@ def laufkarte_schreiben(label: str, ergebnisse: list[dict], roh: Path, *, nur: s
         note=" · ".join(t for t in (
             "nur Suche gemessen (ohne Richter)" if ohne_richter else None,
             f"Teillauf: {nur}" if nur else None,
+            f"Satz: {satz}" if satz != "kern" else None,
             "Kosten = Richter; die Antworten zählen im Betrieb (llm_usage)" if not ohne_richter else None,
         ) if t) or None,
         source="scripts/eval_ask_gold.py")
@@ -413,9 +416,12 @@ def main() -> None:
                          "auch über GOLD_OHNE_RICHTER=true")
     ap.add_argument("--befreien", action="store_true",
                     help="Messkonto von den Rate-Limitern befreien (Admin-Endpunkt)")
+    ap.add_argument("--satz", choices=("kern", "breit", "alle"), default="kern",
+                    help="kern: die handgebauten Fälle (Vorgabe); breit: die aus Dokumenten "
+                         "entworfenen (eval/build_gold_breit.py); alle: beide")
     a = ap.parse_args()
     ohne = a.ohne_richter or os.environ.get("GOLD_OHNE_RICHTER", "").lower() == "true"
-    lauf(a.basis, a.label, a.nur, a.konto, frei_machen=a.befreien, ohne_richter=ohne)
+    lauf(a.basis, a.label, a.nur, a.konto, frei_machen=a.befreien, ohne_richter=ohne, satz=a.satz)
 
 
 if __name__ == "__main__":

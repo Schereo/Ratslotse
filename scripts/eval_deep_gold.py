@@ -47,6 +47,10 @@ load_dotenv(ROOT / ".env")
 from kern import llm  # noqa: E402
 
 CASES = ROOT / "eval" / "cases_deep_gold.json"
+#: Der breite Satz: aus Dokumenten entworfen und dreifach geprüft
+#: (``eval/build_gold_breit.py``), nur für „Frag den Rat“.
+CASES_BREIT = ROOT / "eval" / "cases_gold_breit.json"
+SAETZE = ("kern", "breit", "alle")
 RESULTS = ROOT / "eval" / "results" / "deep_gold"
 #: Auf den Servern: neben den Läufen von Frag den Rat (``data/`` überlebt den Deploy).
 SERVER_RESULTS = ROOT / "data" / "eval_gold"
@@ -98,6 +102,14 @@ def _bericht_aus(events: list[dict]) -> str:
         elif e.get("type") == "token":
             buf += e.get("text") or ""
     return buf
+
+
+def faelle_laden(satz: str = "kern") -> list[dict]:
+    """``kern``: die handgebauten Fälle — der Satz, an dem das Messbuch hängt.
+    ``breit``: die aus Dokumenten entworfenen. ``alle``: beide."""
+    kern = json.loads(CASES.read_text(encoding="utf-8"))
+    breit = json.loads(CASES_BREIT.read_text(encoding="utf-8")) if CASES_BREIT.exists() else []
+    return {"kern": kern, "breit": breit, "alle": kern + breit}[satz]
 
 
 def faelle_waehlen(alle: list[dict], weg: str, nur: str | None) -> list[dict]:
