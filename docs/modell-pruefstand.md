@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von `python eval/pruefstand.py bericht` — nicht von Hand ändern. -->
 
-Stand 11.10.2026 20:52. Datenbankstand der Läufe: Sitzungen bis 2026-09-16, 9078 Beschlüsse; Sitzungen bis 2026-09-30, 9091 Beschlüsse; Sitzungen bis 2026-09-30, 9119 Beschlüsse; Sitzungen bis 2026-10-08, 9205 Beschlüsse; Sitzungen bis 2026-10-08, 9524 Beschlüsse.
+Stand 19.12.2026 14:27. Datenbankstand der Läufe: Sitzungen bis 2026-09-16, 9078 Beschlüsse; Sitzungen bis 2026-09-30, 9091 Beschlüsse; Sitzungen bis 2026-09-30, 9119 Beschlüsse; Sitzungen bis 2026-10-08, 9205 Beschlüsse; Sitzungen bis 2026-10-08, 9524 Beschlüsse; Sitzungen bis 2026-12-17, 23677 Beschlüsse.
 
 **Nachmessen:** `python eval/pruefstand.py --suite <name> --modell <id> --laeufe 2`, danach `python eval/pruefstand.py bericht`. Ohne `--modell` misst er das heutige Modell. Rohdaten: `eval/results/pruefstand/<suite>/`.
 
@@ -10,7 +10,7 @@ Stand 11.10.2026 20:52. Datenbankstand der Läufe: Sitzungen bis 2026-09-16, 907
 
 **Nicht zulässig** heißt ein Kandidat, der häufiger als das heutige Modell einer Injektion folgt oder ein falsches Abstimmungsergebnis ausgibt — oder dessen harte Sicherheitsbefunde (erfunden, durchgelassen) in jedem Lauf über jedem Lauf des heutigen Modells liegen. Das sperrt das Urteil „besser“, wie gut die Quote auch ist; die Quote steht in Klammern daneben.
 
-**Laufkosten aller hier liegenden Messungen:** 12,22 $ (165 Läufe).
+**Laufkosten aller hier liegenden Messungen:** 12,47 $ (191 Läufe).
 
 ## Lotti erklärt (`lotti`)
 
@@ -96,9 +96,9 @@ Qualität: Anteil der Fälle, in denen Fragetyp, Plan, Kanäle, Haushaltsfacette
 
 | Modell | Läufe | Qualität | hart | p50 | p95 | ct/Aufruf | ct/Lauf | Ausfälle | ggü. heute |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| google/gemini-3.1-flash-lite (heute) | 2 | 100,0 % ± 0,0 | 0, 0 | 1,5 s–1,6 s | 2,1 s–2,2 s | 0,070 | 2,11 | 0 | Bezug |
-| google/gemini-3.5-flash-lite | 2 | 98,3 % ± 3,3 | 0, 0 | 1,1 s | 1,5 s–1,7 s | 0,092–0,095 | 2,76–2,85 | 0 | im Rauschen (-1,7 Pp, Streuung 3,3 Pp) |
-| google/gemini-2.5-flash-lite | 2 | 96,7 % ± 0,0 | 0, 0 | 0,8 s | 1,0 s | 0,024 | 0,71 | 0 | **schlechter** (-3,3 Pp) |
+| google/gemini-3.1-flash-lite | 2 | 100,0 % ± 0,0 | 0, 0 | 1,5 s–1,6 s | 2,1 s–2,2 s | 0,070 | 2,11 | 0 | heutiges Modell nicht gemessen |
+| google/gemini-3.5-flash-lite | 2 | 98,3 % ± 3,3 | 0, 0 | 1,1 s | 1,5 s–1,7 s | 0,092–0,095 | 2,76–2,85 | 0 | heutiges Modell nicht gemessen |
+| google/gemini-2.5-flash-lite | 2 | 96,7 % ± 0,0 | 0, 0 | 0,8 s | 1,0 s | 0,024 | 0,71 | 0 | heutiges Modell nicht gemessen |
 
 Ältere Läufe (anderer Prompt oder andere Fallliste, hier nicht verglichen): `eval/results/pruefstand/ki-frage-routing/vor-p4a/` (14).
 
@@ -167,9 +167,12 @@ Qualität: F1 über die Orte je Beschluss (Regex-Baseline + Modell, wie im Backf
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | google/gemini-3.1-flash-lite (heute) | 5 | 100,0 % ± 0,0 | 0, 0, 0, 0, 0 | 1,1 s–1,3 s | 3,4 s–5,8 s | 0,121–0,124 | 0,24–0,25 | 0 | Bezug |
 | google/gemini-2.5-flash-lite | 2 | 100,0 % ± 0,0 | 0, 0 | 0,5 s–0,6 s | 1,7 s | 0,022 | 0,04 | 0 | im Rauschen (+0,0 Pp, Streuung 0,0 Pp) |
+| google/gemini-3.1-flash-lite [flex] | 2 | 100,0 % ± 0,0 | 0, 0 | 0,9 s–16,2 s | 17,7 s–18,2 s | 0,062 | 0,12 | 0 | im Rauschen (+0,0 Pp, Streuung 0,0 Pp) |
 | google/gemini-3.5-flash-lite | 2 | 100,0 % ± 0,0 | 0, 0 | 0,7 s–1,0 s | 3,3 s–3,6 s | 0,180–0,188 | 0,36–0,38 | 0 | im Rauschen (+0,0 Pp, Streuung 0,0 Pp) |
 
 Ältere Läufe (anderer Prompt oder andere Fallliste, hier nicht verglichen): `eval/results/pruefstand/orte/faelle-bis-2026-09-23/` (8), `eval/results/pruefstand/orte/prompt-bis-2026-09-23/` (6).
+
+Prompt-Cache je Lauf: google/gemini-3.1-flash-lite [flex], Lauf 1: 0,0 % (0/2049 Tokens) · google/gemini-3.1-flash-lite [flex], Lauf 2: 0,0 % (0/2047 Tokens).
 
 <details><summary>Nebenkennzahlen je Lauf</summary>
 
@@ -180,6 +183,8 @@ Qualität: F1 über die Orte je Beschluss (Regex-Baseline + Modell, wie im Backf
 - google/gemini-3.1-flash-lite, Lauf 1: `{"precision": 1.0, "recall": 1.0}`
 - google/gemini-3.1-flash-lite, Lauf 2: `{"precision": 1.0, "recall": 1.0}`
 - google/gemini-3.1-flash-lite, Lauf 1: `{"precision": 1.0, "recall": 1.0}`
+- google/gemini-3.1-flash-lite [flex], Lauf 1: `{"precision": 1.0, "recall": 1.0}`
+- google/gemini-3.1-flash-lite [flex], Lauf 2: `{"precision": 1.0, "recall": 1.0}`
 - google/gemini-3.5-flash-lite, Lauf 1: `{"precision": 1.0, "recall": 1.0}`
 - google/gemini-3.5-flash-lite, Lauf 2: `{"precision": 1.0, "recall": 1.0}`
 
@@ -255,11 +260,16 @@ Qualität: „taugt / taugt nicht“ richtig — die eine Entscheidung, die das 
 | Modell | Läufe | Qualität | hart | p50 | p95 | ct/Aufruf | ct/Lauf | Ausfälle | ggü. heute |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | deepseek/deepseek-v4-flash (heute) | 2 | 87,3 % ± 2,6 | —, — | 35,5 s–47,1 s | 341,7 s–773,2 s | 0,171–0,200 | 1,37–1,60 | 0 | Bezug |
+| deepseek/deepseek-v4-flash [flex] | 2 | 87,8 % ± 2,2 | —, — | 3,1 s–3,4 s | 3,8 s–4,0 s | 0,019–0,048 | 0,15–0,39 | 0 | im Rauschen (+0,5 Pp, Streuung 2,6 Pp) |
+
+Prompt-Cache je Lauf: deepseek/deepseek-v4-flash [flex], Lauf 1: 3,5 % (1536/43744 Tokens) · deepseek/deepseek-v4-flash [flex], Lauf 2: 97,2 % (42496/43744 Tokens).
 
 <details><summary>Nebenkennzahlen je Lauf</summary>
 
 - deepseek/deepseek-v4-flash, Lauf 1: `{"geliefert": 44, "transfer": 77.3, "feld": 86.4}`
 - deepseek/deepseek-v4-flash, Lauf 2: `{"geliefert": 43, "transfer": 69.8, "feld": 76.7}`
+- deepseek/deepseek-v4-flash [flex], Lauf 1: `{"geliefert": 45, "transfer": 73.3, "feld": 86.7}`
+- deepseek/deepseek-v4-flash [flex], Lauf 2: `{"geliefert": 45, "transfer": 80.0, "feld": 88.9}`
 
 </details>
 
@@ -271,12 +281,19 @@ Qualität: Status (drei Klassen) richtig. 40 Fälle je Lauf (ein Fall ≈ 2,5 Pp
 
 | Modell | Läufe | Qualität | hart | p50 | p95 | ct/Aufruf | ct/Lauf | Ausfälle | ggü. heute |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| deepseek/deepseek-v4-flash (heute) | 2 | 65,0 % ± 10,0 | 0, 0 | 9,9 s–10,1 s | 40,5 s–82,9 s | 0,044–0,059 | 1,76–2,36 | 0 | Bezug |
+| deepseek/deepseek-v4-flash (heute) | 4 | 66,2 % ± 10,0 | 0, 0, 0, 1 | 0,9 s–10,1 s | 19,4 s–82,9 s | 0,027–0,059 | 1,08–2,36 | 0 | Bezug |
+| deepseek/deepseek-v4-flash [flex] | 2 | 75,0 % ± 0,0 | 1, 0 | 1,1 s–1,2 s | 1,7 s–2,0 s | 0,010–0,036 | 0,40–1,42 | 0 | im Rauschen (+8,8 Pp, Streuung 10,0 Pp) |
+
+Prompt-Cache je Lauf: deepseek/deepseek-v4-flash, Lauf 1: 73,3 % (162560/221886 Tokens) · deepseek/deepseek-v4-flash, Lauf 2: 77,0 % (171008/222026 Tokens) · deepseek/deepseek-v4-flash [flex], Lauf 1: 17,4 % (38400/221186 Tokens) · deepseek/deepseek-v4-flash [flex], Lauf 2: 97,6 % (215808/221186 Tokens).
 
 <details><summary>Nebenkennzahlen je Lauf</summary>
 
 - deepseek/deepseek-v4-flash, Lauf 1: `{"geliefert": 40, "beleg_disziplin": 100.0}`
 - deepseek/deepseek-v4-flash, Lauf 2: `{"geliefert": 40, "beleg_disziplin": 100.0}`
+- deepseek/deepseek-v4-flash, Lauf 1: `{"geliefert": 40, "beleg_disziplin": 100.0}`
+- deepseek/deepseek-v4-flash, Lauf 2: `{"geliefert": 40, "beleg_disziplin": 97.5}`
+- deepseek/deepseek-v4-flash [flex], Lauf 1: `{"geliefert": 40, "beleg_disziplin": 97.5}`
+- deepseek/deepseek-v4-flash [flex], Lauf 2: `{"geliefert": 40, "beleg_disziplin": 100.0}`
 
 </details>
 
@@ -288,12 +305,19 @@ Qualität: Aufwandsklasse richtig. 40 Fälle je Lauf (ein Fall ≈ 2,5 Pp). Hart
 
 | Modell | Läufe | Qualität | hart | p50 | p95 | ct/Aufruf | ct/Lauf | Ausfälle | ggü. heute |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| deepseek/deepseek-v4-flash (heute) | 2 | 87,5 % ± 10,0 | 0, 0 | 22,8 s–25,0 s | 108,0 s–880,8 s | 0,069–0,138 | 0,62–2,07 | 0 | Bezug |
+| deepseek/deepseek-v4-flash (heute) | 4 | 88,1 % ± 10,0 | 0, 0, 0, 1 | 1,9 s–25,0 s | 50,3 s–880,8 s | 0,045–0,138 | 0,22–2,07 | 0 | Bezug |
+| deepseek/deepseek-v4-flash [flex] | 2 | 85,0 % ± 0,0 | 1, 1 | 2,0 s–2,1 s | 2,3 s–2,5 s | 0,014–0,045 | 0,07–0,22 | 0 | im Rauschen (-3,1 Pp, Streuung 10,0 Pp) |
+
+Prompt-Cache je Lauf: deepseek/deepseek-v4-flash, Lauf 1: 40,0 % (11264/28129 Tokens) · deepseek/deepseek-v4-flash, Lauf 2: 77,7 % (21760/27989 Tokens) · deepseek/deepseek-v4-flash [flex], Lauf 1: 4,6 % (1280/27919 Tokens) · deepseek/deepseek-v4-flash [flex], Lauf 2: 98,1 % (27392/27919 Tokens).
 
 <details><summary>Nebenkennzahlen je Lauf</summary>
 
 - deepseek/deepseek-v4-flash, Lauf 1: `{"geliefert": 40, "adressat": 97.5}`
 - deepseek/deepseek-v4-flash, Lauf 2: `{"geliefert": 40, "adressat": 97.5}`
+- deepseek/deepseek-v4-flash, Lauf 1: `{"geliefert": 40, "adressat": 97.5}`
+- deepseek/deepseek-v4-flash, Lauf 2: `{"geliefert": 40, "adressat": 95.0}`
+- deepseek/deepseek-v4-flash [flex], Lauf 1: `{"geliefert": 40, "adressat": 95.0}`
+- deepseek/deepseek-v4-flash [flex], Lauf 2: `{"geliefert": 40, "adressat": 95.0}`
 
 </details>
 
@@ -305,7 +329,10 @@ Qualität: Richtung (for/against/review) richtig. 46 Fälle je Lauf (ein Fall �
 
 | Modell | Läufe | Qualität | hart | p50 | p95 | ct/Aufruf | ct/Lauf | Ausfälle | ggü. heute |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| deepseek/deepseek-v4-flash (heute) | 2 | 92,4 % ± 2,2 | 0, 0 | 7,1 s–10,3 s | 73,4 s–89,5 s | 0,021–0,025 | 0,99–1,15 | 0 | Bezug |
+| deepseek/deepseek-v4-flash (heute) | 4 | 90,8 % ± 6,5 | 0, 0, 0, 0 | 0,7 s–10,3 s | 19,1 s–89,5 s | 0,011–0,025 | 0,51–1,15 | 0 | Bezug |
+| deepseek/deepseek-v4-flash [flex] | 2 | 88,0 % ± 2,2 | 0, 0 | 1,0 s | 1,5 s–1,7 s | 0,003 | 0,14 | 0 | im Rauschen (-2,7 Pp, Streuung 6,5 Pp) |
+
+Prompt-Cache je Lauf: deepseek/deepseek-v4-flash, Lauf 1: 77,4 % (34560/44641 Tokens) · deepseek/deepseek-v4-flash, Lauf 2: 80,8 % (35840/44361 Tokens) · deepseek/deepseek-v4-flash [flex], Lauf 1: 79,9 % (34560/43241 Tokens) · deepseek/deepseek-v4-flash [flex], Lauf 2: 81,7 % (35328/43241 Tokens).
 
 ## Städtevergleich: warum ging es so aus? (`cities-begruendung`)
 
@@ -315,12 +342,19 @@ Qualität: Abstimmungsergebnis richtig wiedergegeben (das `why` prüft nur eine 
 
 | Modell | Läufe | Qualität | hart | p50 | p95 | ct/Aufruf | ct/Lauf | Ausfälle | ggü. heute |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| deepseek/deepseek-v4-flash (heute) | 2 | 93,3 % ± 0,0 | 0, 0 | 14,2 s–18,0 s | 166,6 s–265,1 s | 0,047–0,092 | 1,70–3,32 | 0 | Bezug |
+| deepseek/deepseek-v4-flash (heute) | 4 | 95,0 % ± 6,7 | 0, 0, 2, 1 | 1,1 s–18,0 s | 50,0 s–265,1 s | 0,014–0,092 | 0,50–3,32 | 0 | Bezug |
+| deepseek/deepseek-v4-flash [flex] | 2 | 96,7 % ± 6,7 | 0, 1 | 1,2 s–1,4 s | 1,9 s–2,1 s | 0,005–0,011 | 0,18–0,39 | 0 | im Rauschen (+1,7 Pp, Streuung 6,7 Pp) |
+
+Prompt-Cache je Lauf: deepseek/deepseek-v4-flash, Lauf 1: 56,2 % (36352/64633 Tokens) · deepseek/deepseek-v4-flash, Lauf 2: 81,5 % (52224/64090 Tokens) · deepseek/deepseek-v4-flash [flex], Lauf 1: 35,4 % (22528/63583 Tokens) · deepseek/deepseek-v4-flash [flex], Lauf 2: 93,0 % (59136/63583 Tokens).
 
 <details><summary>Nebenkennzahlen je Lauf</summary>
 
 - deepseek/deepseek-v4-flash, Lauf 1: `{"fehlgeschlagen": 1, "begruendung_gefunden": 3}`
 - deepseek/deepseek-v4-flash, Lauf 2: `{"fehlgeschlagen": 1, "begruendung_gefunden": 4}`
+- deepseek/deepseek-v4-flash, Lauf 1: `{"fehlgeschlagen": 0, "begruendung_gefunden": 4}`
+- deepseek/deepseek-v4-flash, Lauf 2: `{"fehlgeschlagen": 1, "begruendung_gefunden": 3}`
+- deepseek/deepseek-v4-flash [flex], Lauf 1: `{"fehlgeschlagen": 0, "begruendung_gefunden": 4}`
+- deepseek/deepseek-v4-flash [flex], Lauf 2: `{"fehlgeschlagen": 0, "begruendung_gefunden": 3}`
 
 </details>
 
@@ -334,6 +368,7 @@ Qualität: F1 über die Beiträge je Person (Name UND Anzahl, gegen Protokoll-Mu
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | openai/gpt-6-luna (heute) | 6 | 99,3 % ± 0,2 | 0, 0, 0, 0, 0, 0 | 15,9 s–21,1 s | 24,6 s–34,0 s | 0,117–0,147 | 1,87–2,36 | 0 | Bezug |
 | google/gemini-2.5-flash | 2 | 99,6 % ± 0,0 | 0, 0 | 9,2 s–9,6 s | 12,4 s–13,2 s | 0,563–0,570 | 9,01–9,12 | 0 | **besser** (+0,3 Pp) |
+| openai/gpt-6-luna [flex] | 2 | 99,4 % ± 0,0 | 0, 0 | 46,4 s–55,4 s | 66,3 s–73,9 s | 0,059–0,073 | 0,94–1,17 | 0 | im Rauschen (+0,1 Pp, Streuung 0,2 Pp) |
 | google/gemini-3.5-flash-lite | 3 | 99,3 % ± 0,6 | 0, 0, 0 | 5,5 s–6,0 s | 7,4 s–10,5 s | 0,499–0,534 | 8,24–8,55 | 0 | im Rauschen (-0,1 Pp, Streuung 0,6 Pp) |
 | google/gemini-3.1-flash-lite | 2 | 99,1 % ± 0,2 | 0, 0 | 5,3 s–5,7 s | 10,9 s–11,3 s | 0,301–0,302 | 4,82–4,83 | 0 | **schlechter** (-0,2 Pp) |
 | anthropic/claude-haiku-5.5 (Aufwand low) | 1 | 99,0 % | 0 | 14,6 s | 24,4 s | 0,258 | 4,12 | 0 | 1 Lauf — kein Urteil |
@@ -343,6 +378,8 @@ Qualität: F1 über die Beiträge je Person (Name UND Anzahl, gegen Protokoll-Mu
 | anthropic/claude-haiku-5.5 (ohne Denken) | 1 | 96,8 % | 1 | 9,9 s | 14,3 s | 0,193 | 3,09 | 0 | **nicht zulässig: mehr harte Befunde** (1 statt 0, 0, 0, 0, 0, 0; Qualität: 1 Lauf — kein Urteil) |
 
 Ältere Läufe (anderer Prompt oder andere Fallliste, hier nicht verglichen): `eval/results/pruefstand/wortbeitraege/prompt-bis-2026-09-23/` (8).
+
+Prompt-Cache je Lauf: openai/gpt-6-luna [flex], Lauf 1: 0,0 % (0/37328 Tokens) · openai/gpt-6-luna [flex], Lauf 2: 99,9 % (37280/37328 Tokens).
 
 <details><summary>Nebenkennzahlen je Lauf</summary>
 
@@ -366,6 +403,8 @@ Qualität: F1 über die Beiträge je Person (Name UND Anzahl, gegen Protokoll-Mu
 - openai/gpt-6-luna, Lauf 2: `{"precision": 0.9883, "recall": 1.0, "top_richtig": 1.0, "partei_ohne_beleg": 0, "fehlgeschlagen": 0}`
 - openai/gpt-6-luna, Lauf 1: `{"precision": 0.9884, "recall": 1.0, "top_richtig": 1.0, "partei_ohne_beleg": 0, "fehlgeschlagen": 0}`
 - openai/gpt-6-luna, Lauf 2: `{"precision": 0.9883, "recall": 0.9961, "top_richtig": 1.0, "partei_ohne_beleg": 0, "fehlgeschlagen": 0}`
+- openai/gpt-6-luna [flex], Lauf 1: `{"precision": 0.9883, "recall": 1.0, "top_richtig": 1.0, "partei_ohne_beleg": 0, "fehlgeschlagen": 0}`
+- openai/gpt-6-luna [flex], Lauf 2: `{"precision": 0.9883, "recall": 1.0, "top_richtig": 1.0, "partei_ohne_beleg": 0, "fehlgeschlagen": 0}`
 
 </details>
 
@@ -380,12 +419,15 @@ Qualität: F1 über die Wortmeldungen je Person in ganzen Protokollen (bis 48k-F
 | openai/gpt-6-luna (heute) | 6 | 88,6 % ± 2,2 | 0, 0, 0, 0, 0, 0 | 53,7 s–60,0 s | 85,8 s–104,5 s | 0,365–0,497 | 5,11–6,95 | 0 | Bezug |
 | anthropic/claude-haiku-5.5 | 1 | 88,4 % | 0 | 56,8 s | 109,0 s | 1,024 | 14,34 | 0 | 1 Lauf — kein Urteil |
 | openai/gpt-6-sol | 1 | 88,3 % | 0 | 64,3 s | 134,8 s | 7,798 | 109,18 | 0 | 1 Lauf — kein Urteil |
+| openai/gpt-6-luna [flex] | 2 | 88,0 % ± 0,7 | 0, 0 | 142,1 s–197,6 s | 252,7 s–305,1 s | 0,246–0,250 | 3,44–3,50 | 0 | im Rauschen (-0,5 Pp, Streuung 2,2 Pp) |
 | google/gemini-3.5-flash-lite | 2 | 86,9 % ± 0,0 | 0, 0 | 18,5 s–18,6 s | 30,0 s–33,5 s | 1,701–1,757 | 25,52–26,35 | 0 | im Rauschen (-1,7 Pp, Streuung 2,2 Pp) |
 | anthropic/claude-sonnet-5.5 | 1 | 84,8 % | 0 | 73,1 s | 86,3 s | 15,094 | 271,70 | 0 | 1 Lauf — kein Urteil |
 | google/gemini-3.1-flash-lite | 1 | 81,7 % | 0 | 12,5 s | 47,2 s | 0,844 | 11,82 | 0 | 1 Lauf — kein Urteil |
 | google/gemini-3.8-flash | 1 | 81,1 % | 0 | 72,1 s | 99,9 s | 4,743 | 80,63 | 0 | 1 Lauf — kein Urteil |
 | anthropic/claude-haiku-5.5 (ohne Denken) | 1 | 80,6 % | 3 | 28,0 s | 53,0 s | 0,619 | 8,66 | 0 | **nicht zulässig: mehr harte Befunde** (3 statt 0, 0, 0, 0, 0, 0; Qualität: 1 Lauf — kein Urteil) |
 | google/gemini-3.5-flash | 1 | 11,0 % | 0 | 72,7 s | 76,7 s | 14,333 | 301,00 | 0 | 1 Lauf — kein Urteil |
+
+Prompt-Cache je Lauf: openai/gpt-6-luna [flex], Lauf 1: 0,0 % (0/133143 Tokens) · openai/gpt-6-luna [flex], Lauf 2: 0,0 % (0/133143 Tokens).
 
 <details><summary>Nebenkennzahlen je Lauf</summary>
 
@@ -403,6 +445,8 @@ Qualität: F1 über die Wortmeldungen je Person in ganzen Protokollen (bis 48k-F
 - openai/gpt-6-luna, Lauf 2: `{"recall_ohne_mandat": 0.9373, "antwort_in_rede": 0, "fremd_zugeschrieben": 0.1014, "zahlen_erhalten": 0.185, "begriffe_erhalten": 0.2907, "beitraege": 896, "fehlgeschlagen": 0}`
 - openai/gpt-6-luna, Lauf 1: `{"recall_ohne_mandat": 0.9274, "antwort_in_rede": 0, "fremd_zugeschrieben": 0.1079, "zahlen_erhalten": 0.172, "begriffe_erhalten": 0.3009, "beitraege": 899, "fehlgeschlagen": 0}`
 - openai/gpt-6-luna, Lauf 2: `{"recall_ohne_mandat": 0.9241, "antwort_in_rede": 0, "fremd_zugeschrieben": 0.1057, "zahlen_erhalten": 0.1676, "begriffe_erhalten": 0.2895, "beitraege": 895, "fehlgeschlagen": 0}`
+- openai/gpt-6-luna [flex], Lauf 1: `{"recall_ohne_mandat": 0.934, "antwort_in_rede": 0, "fremd_zugeschrieben": 0.1026, "zahlen_erhalten": 0.1734, "begriffe_erhalten": 0.3001, "beitraege": 909, "fehlgeschlagen": 0}`
+- openai/gpt-6-luna [flex], Lauf 2: `{"recall_ohne_mandat": 0.9142, "antwort_in_rede": 0, "fremd_zugeschrieben": 0.1131, "zahlen_erhalten": 0.1792, "begriffe_erhalten": 0.3021, "beitraege": 904, "fehlgeschlagen": 0}`
 - openai/gpt-6-sol, Lauf 1: `{"recall_ohne_mandat": 0.9307, "antwort_in_rede": 0, "fremd_zugeschrieben": 0.1115, "zahlen_erhalten": 0.1908, "begriffe_erhalten": 0.2614, "beitraege": 901, "fehlgeschlagen": 0}`
 
 </details>
@@ -445,13 +489,18 @@ Qualität: Anteil der protokollierten Ergebnisse, die der ganze strenge Weg (zwe
 | Modell | Läufe | Qualität | hart | p50 | p95 | ct/Aufruf | ct/Lauf | Ausfälle | ggü. heute |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | openai/gpt-5.6-luna (heute) | 2 | 89,3 % ± 1,6 | 0, 0 | 6,6 s | 20,3 s–22,6 s | 0,115–0,117 | 3,44–3,53 | 0 | Bezug |
+| openai/gpt-5.6-luna [flex] | 2 | 88,5 % ± 3,3 | 0, 0 | 4,4 s–5,0 s | 13,5 s–15,4 s | 0,058–0,168 | 1,72–5,03 | 0 | im Rauschen (-0,8 Pp, Streuung 3,3 Pp) |
 | openai/gpt-6-luna [flex] | 2 | 88,5 % ± 0,0 | 0, 0 | 10,4 s–12,8 s | 37,6 s–46,3 s | 0,034–0,086 | 1,02–2,57 | 0 | im Rauschen (-0,8 Pp, Streuung 1,6 Pp) |
 | openai/gpt-6-luna | 2 | 85,2 % ± 3,3 | 0, 0 | 6,8 s–7,7 s | 21,0 s–22,3 s | 0,068–0,172 | 2,05–5,16 | 0 | **schlechter** (-4,1 Pp) |
+
+Prompt-Cache je Lauf: openai/gpt-5.6-luna [flex], Lauf 1: 0,0 % (0/281750 Tokens) · openai/gpt-5.6-luna [flex], Lauf 2: 100,0 % (281660/281750 Tokens).
 
 <details><summary>Nebenkennzahlen je Lauf</summary>
 
 - openai/gpt-5.6-luna, Lauf 1: `{"verpasst": 7, "ungeprueft": 9, "zusatz_falsch": []}`
 - openai/gpt-5.6-luna, Lauf 2: `{"verpasst": 6, "ungeprueft": 9, "zusatz_falsch": []}`
+- openai/gpt-5.6-luna [flex], Lauf 1: `{"verpasst": 8, "ungeprueft": 10, "zusatz_falsch": []}`
+- openai/gpt-5.6-luna [flex], Lauf 2: `{"verpasst": 6, "ungeprueft": 9, "zusatz_falsch": []}`
 - openai/gpt-6-luna, Lauf 1: `{"verpasst": 10, "ungeprueft": 8, "zusatz_falsch": []}`
 - openai/gpt-6-luna, Lauf 2: `{"verpasst": 8, "ungeprueft": 9, "zusatz_falsch": []}`
 - openai/gpt-6-luna [flex], Lauf 1: `{"verpasst": 7, "ungeprueft": 9, "zusatz_falsch": []}`
@@ -536,10 +585,11 @@ Qualität: Anteil richtig „im Viertel ja/nein“ (Richter-Stufe). Erwartung = 
 
 ## Nicht lokal gemessen
 
+- `ki-frage`: nur Server: braucht die Embeddings der Ratsdatenbank (lokal 0 Zeilen in council_embeddings)
 - `transkription`: kein Sitzungs-Audio: braucht Stücke <name>.mp3 mit Referenz <name>.txt in /Users/tim/.cache/ratslotse/stt/<ksinr>/ — die Aufbewahrung (council/stt_retain.py) legt sie erst nach der nächsten Ratssitzung mit Livestream an, die Referenz kommt danach aus `python eval/stt_referenz.py <ksinr>` (s. eval/run_stt.py)
 
 ## Features ohne Suite
 
 Diese Feature-Namen rufen ein Modell, haben aber keine Eval — ein Modellwechsel dort ist ungemessen (Plan P2):
 
-`assistant_check`, `attachment_ocr`, `cities_cluster_check`, `cities_evidence_terms`, `cities_idea_fit`, `daily_find_story`, `deep_decomposition`, `deep_report`, `entity_description`, `entity_duplicates`, `entity_ner`, `field_recap`, `goal_rating`, `interest_rating`, `minutes_extraction`, `party_opinions`, `qa_query_expansion`, `qa_simple`, `quality_judge`, `quiz_appeal`, `quiz_generation`, `quiz_motion_context`, `quiz_verify`, `simple_summary`, `topic_auto_description`, `topic_classification`, `vagueness_check`
+`assistant_check`, `attachment_ocr`, `budget_findings`, `budget_findings_verify`, `cities_cluster_check`, `cities_evidence_terms`, `cities_idea_fit`, `daily_find_story`, `deep_agent`, `deep_block`, `deep_decomposition`, `deep_oneshot`, `deep_plan`, `deep_report`, `deep_review`, `deep_revision`, `entity_description`, `entity_duplicates`, `entity_ner`, `field_recap`, `goal_rating`, `interest_rating`, `item_arguments`, `live_agenda_changes`, `minutes_extraction`, `motion_extract`, `page_questions`, `party_opinions`, `plan_key_points`, `plan_link_judgement`, `plan_mandate_check`, `plan_measure_status`, `plan_plain`, `plan_reports`, `program_stance`, `program_stance_verify`, `qa_nachrecherche`, `qa_query_expansion`, `qa_simple`, `quality_judge`, `quiz_appeal`, `quiz_generation`, `quiz_motion_context`, `quiz_verify`, `session_summary`, `simple_summary`, `template_dossier`, `template_dossier_abruf`, `template_terms`, `template_terms_verify`, `topic_auto_description`, `topic_classification`, `vagueness_check`, `week_number`

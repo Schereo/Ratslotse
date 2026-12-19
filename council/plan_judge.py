@@ -42,8 +42,15 @@ def squash(text: str) -> str:
 
 
 def cost_usd(response, model: str) -> float:
-    """Kosten eines Aufrufs aus den gezählten Tokens und der Preisliste (``kern.usage.PRICES``)."""
+    """Kosten eines Aufrufs: echte OpenRouter-Kosten (``usage.cost``), sonst
+    Schätzung aus der Preisliste (``kern.usage.PRICES``)."""
     counted = getattr(response, "usage", None)
+    raw = getattr(counted, "cost", None)
+    if raw is not None:
+        try:
+            return float(raw)
+        except (TypeError, ValueError):
+            pass
     price_in, price_out = usage.PRICES.get(model, (0.0, 0.0))
     return ((getattr(counted, "prompt_tokens", 0) or 0) * price_in
             + (getattr(counted, "completion_tokens", 0) or 0) * price_out) / 1_000_000
@@ -59,18 +66,10 @@ def _json(response) -> dict:
     return data if isinstance(data, dict) else {}
 
 
-_STATUS_PROMPT = """Du liest einen Sachstandsbericht der Stadtverwaltung Oldenburg zu einem Plan und suchst \
+_STATUS_SYSTEM = """Du liest einen Sachstandsbericht der Stadtverwaltung Oldenburg zu einem Plan und suchst \
 heraus, was er über einzelne Maßnahmen des Plans sagt.
 
-Maßnahmen (Kennung: Titel):
-{measures}
-
-Bericht:
-<<<
-{report}
->>>
-
-Antworte nur mit JSON: {{"results": [{{"code": "…", "quote": "…", "status_words": "…", "status": "…"}}]}}
+Antworte nur mit JSON: {"results": [{"code": "…", "quote": "…", "status_words": "…", "status": "…"}]}
 
 Regeln:
 1. Nimm eine Maßnahme nur auf, wenn der Bericht ausdrücklich etwas über GENAU diese Maßnahme sagt — \
@@ -90,10 +89,14 @@ def measure_status(measures: list[dict], report: str, model: str = MODEL) -> tup
     """Stand je Maßnahme aus einem Fließtext-Bericht. Genau ein Modellaufruf; zurück kommt nur,
     was :func:`verified` übersteht, dazu die Kosten des Aufrufs in US-Dollar."""
     text = squash(report)
-    prompt = _STATUS_PROMPT.format(measures="\n".join(f"{m['code']}: {m['title']}" for m in measures), report=text)
+    user = ("Maßnahmen (Kennung: Titel):\n"
+            + "\n".join(f"{m['code']}: {m['title']}" for m in measures)
+            + f"\n\nBericht:\n<<<\n{text}\n>>>")
     response = llm.chat_complete(model=model, _feature="plan_measure_status", temperature=0,
                                  response_format={"type": "json_object"}, max_tokens=6000,
-                                 messages=[{"role": "user", "content": prompt}])
+                                 messages=[{"role": "system", "content": _STATUS_SYSTEM},
+                                           {"role": "user", "content": user}],
+                                 _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(model))
     return verified(_json(response).get("results") or [], text, {m["code"] for m in measures}), cost_usd(response, model)
 
 
@@ -145,13 +148,11 @@ def passages(text: str, pattern: str, width: int = 350, limit: int = 2) -> list[
     return [text[max(0, a - width): b + width] for a, b in chosen[:limit]]
 
 
-_LINK_PROMPT = """Du prüfst, in welcher Beziehung Vorlagen des Oldenburger Rats zu einem Plan der Stadt stehen.
+_LINK_SYSTEM = """Du prüfst, in welcher Beziehung Vorlagen des Oldenburger Rats zu einem Plan der Stadt stehen.
 
-Plan: {title}
+Zu jeder Vorlage stehen in der Nachricht ihr Titel und die Textstellen, die den Plan nennen.
 
-Zu jeder Vorlage stehen unten ihr Titel und die Textstellen, die den Plan nennen.
-
-Antworte nur mit JSON: {{"results": [{{"id": 1, "relation": "…", "quote": "…"}}]}}
+Antworte nur mit JSON: {"results": [{"id": 1, "relation": "…", "quote": "…"}]}
 
 relation ist genau eines von:
 - "implements": Die Vorlage selbst setzt etwas aus dem Plan um oder dient ausdrücklich seiner Umsetzung — ein Förderprogramm, eine Satzung, ein Bau- oder Planungsbeschluss, Personal oder Geld dafür — und der Text SAGT das („dient der Umsetzung“, „setzt … um“, „Ziel ist …“).
@@ -162,10 +163,7 @@ relation ist genau eines von:
 Im Zweifel "mentions": Eine Nennung ist keine Umsetzung. Wendungen wie „im Sinne von“, „trägt bei zu“, \
 „unterstützt die Ziele“, „wie im Plan beschrieben“ oder „passt zu den Fokusthemen“ sind "mentions" — \
 "implements" verlangt, dass die Vorlage eine KONKRETE Maßnahme oder Festlegung des Plans ausführt.
-quote: nur bei "implements" — der wörtliche Satz oder Satzteil aus der Textstelle (höchstens 300 Zeichen), der die Umsetzung belegt. Sonst "".
-
-Vorlagen:
-{items}"""
+quote: nur bei "implements" — der wörtliche Satz oder Satzteil aus der Textstelle (höchstens 300 Zeichen), der die Umsetzung belegt. Sonst ""."""
 
 
 def judge_links(plan_key: str, candidates: list[dict], model: str = MODEL) -> tuple[list[dict], float]:
@@ -185,9 +183,12 @@ def judge_links(plan_key: str, candidates: list[dict], model: str = MODEL) -> tu
         items = "\n\n".join(
             f"[{i}] {c['title']}\n" + "\n".join(f"   … {p} …" for p in c["passages"])
             for i, c in enumerate(batch, start=1))
+        user = f"Plan: {plan.title}\n\nVorlagen:\n{items}"
         response = llm.chat_complete(model=model, _feature="plan_link_judgement", temperature=0,
                                      response_format={"type": "json_object"}, max_tokens=4000,
-                                     messages=[{"role": "user", "content": _LINK_PROMPT.format(title=plan.title, items=items)}])
+                                     messages=[{"role": "system", "content": _LINK_SYSTEM},
+                                               {"role": "user", "content": user}],
+                                     _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(model))
         spent += cost_usd(response, model)
         by_id = {r.get("id"): r for r in _json(response).get("results") or [] if isinstance(r, dict)}
         for i, c in enumerate(batch, start=1):
@@ -213,19 +214,16 @@ def checked_relation(answer: dict, passages: list[str], name: re.Pattern) -> tup
 
 MANDATE_TYPES = ("report_back", "execute")
 
-_MANDATE_PROMPT = """Der Oldenburger Rat hat die Verwaltung in den Beschlüssen unten beauftragt. Ordne jeden Auftrag ein.
+_MANDATE_SYSTEM = """Der Oldenburger Rat hat die Verwaltung in den vorgelegten Beschlüssen beauftragt. Ordne jeden Auftrag ein.
 
-Antworte nur mit JSON: {{"results": [{{"id": 1, "type": "…", "subject": ["…", "…"]}}]}}
+Antworte nur mit JSON: {"results": [{"id": 1, "type": "…", "subject": ["…", "…"]}]}
 
 type ist genau eines von:
 - "report_back": Die Verwaltung soll dem Rat oder einem Ausschuss etwas VORLEGEN — einen Bericht, ein Prüfergebnis, ein Konzept, eine Richtlinie, einen Zeitplan, Beschlussvorschläge. Im Rat ist also eine Folge zu erwarten.
 - "execute": Die Verwaltung soll etwas TUN — einen Antrag stellen, einen Vertrag schließen, bauen, umbenennen, etwas sicherstellen oder weiterführen. Darauf muss im Rat nichts folgen.
 Im Zweifel "execute".
 
-subject: drei bis fünf Suchwörter für eine spätere Folge im Rat — Eigennamen, Orte und die Sache selbst („Park-and-Ride“, „Haarenesch“, „Wärmeversorgungsleitlinie“), je ein Wort oder fester Begriff, so wie er in einem Titel stünde. Keine allgemeinen Wörter wie „Konzept“, „Verwaltung“, „Stadt“.
-
-Beschlüsse:
-{items}"""
+subject: drei bis fünf Suchwörter für eine spätere Folge im Rat — Eigennamen, Orte und die Sache selbst („Park-and-Ride“, „Haarenesch“, „Wärmeversorgungsleitlinie“), je ein Wort oder fester Begriff, so wie er in einem Titel stünde. Keine allgemeinen Wörter wie „Konzept“, „Verwaltung“, „Stadt“."""
 
 
 def classify_mandates(mandates: list[dict], model: str = MODEL) -> tuple[list[dict], float]:
@@ -237,7 +235,9 @@ def classify_mandates(mandates: list[dict], model: str = MODEL) -> tuple[list[di
         items = "\n\n".join(f"[{i}] {m['title']}\n   „{m['quote']}“" for i, m in enumerate(batch, start=1))
         response = llm.chat_complete(model=model, _feature="plan_mandate_check", temperature=0,
                                      response_format={"type": "json_object"}, max_tokens=4000,
-                                     messages=[{"role": "user", "content": _MANDATE_PROMPT.format(items=items)}])
+                                     messages=[{"role": "system", "content": _MANDATE_SYSTEM},
+                                               {"role": "user", "content": f"Beschlüsse:\n{items}"}],
+                                     _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(model))
         spent += cost_usd(response, model)
         by_id = {r.get("id"): r for r in _json(response).get("results") or [] if isinstance(r, dict)}
         for i, m in enumerate(batch, start=1):
@@ -249,19 +249,12 @@ def classify_mandates(mandates: list[dict], model: str = MODEL) -> tuple[list[di
     return out, spent
 
 
-_FOLLOW_PROMPT = """Der Oldenburger Rat hat die Verwaltung beauftragt:
+_FOLLOW_SYSTEM = """Du prüfst, ob einer der vorgelegten späteren Tagesordnungspunkte aus Rat und Ausschüssen \
+die FOLGE eines Ratsauftrags ist — also der Bericht, das Prüfergebnis, das Konzept oder die Vorlage, die der Auftrag verlangt, oder eine spätere Beratung genau dieser Sache.
 
-Beschluss vom {since}: {title}
-„{quote}“
+Antworte nur mit JSON: {"follow_up": <Nummer oder null>, "reason": "…"}
 
-Unten stehen spätere Tagesordnungspunkte aus Rat und Ausschüssen. Ist einer davon die FOLGE dieses Auftrags — also der Bericht, das Prüfergebnis, das Konzept oder die Vorlage, die der Auftrag verlangt, oder eine spätere Beratung genau dieser Sache?
-
-Antworte nur mit JSON: {{"follow_up": <Nummer oder null>, "reason": "…"}}
-
-Sei großzügig mit „ja“: Wenn ein späterer Punkt dieselbe Sache behandelt, ist der Auftrag nicht ohne Folge geblieben — auch wenn der Titel anders lautet. Nur wenn KEINER der Punkte die Sache betrifft, null.
-
-Spätere Tagesordnungspunkte:
-{items}"""
+Sei großzügig mit „ja“: Wenn ein späterer Punkt dieselbe Sache behandelt, ist der Auftrag nicht ohne Folge geblieben — auch wenn der Titel anders lautet. Nur wenn KEINER der Punkte die Sache betrifft, null."""
 
 
 def find_follow_up(mandate: dict, candidates: list[dict], model: str = MODEL) -> tuple[int | None, float]:
@@ -269,10 +262,14 @@ def find_follow_up(mandate: dict, candidates: list[dict], model: str = MODEL) ->
     if not candidates:
         return None, 0.0
     items = "\n".join(f"[{i}] {c['date']} · {c['committee'] or '—'} · {c['title']}" for i, c in enumerate(candidates, start=1))
+    user = (f"Beschluss vom {mandate['since']}: {mandate['title']}\n"
+            f"„{mandate['quote']}“\n\n"
+            f"Spätere Tagesordnungspunkte:\n{items}")
     response = llm.chat_complete(model=model, _feature="plan_mandate_check", temperature=0,
                                  response_format={"type": "json_object"}, max_tokens=600,
-                                 messages=[{"role": "user", "content": _FOLLOW_PROMPT.format(
-                                     since=mandate["since"], title=mandate["title"], quote=mandate["quote"], items=items)}])
+                                 messages=[{"role": "system", "content": _FOLLOW_SYSTEM},
+                                           {"role": "user", "content": user}],
+                                 _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(model))
     answer = _json(response).get("follow_up")
     index = answer - 1 if isinstance(answer, int) and 1 <= answer <= len(candidates) else None
     return index, cost_usd(response, model)
@@ -303,17 +300,12 @@ def numbers(text: str) -> set[str]:
     return {_plain_number(n) for n in _NUMBER.findall(text or "")}
 
 
-_KEY_POINTS_PROMPT = """Du liest einen Plan der Stadt Oldenburg und die Beschlüsse dazu. Schreibe für \
+_KEY_POINTS_SYSTEM = f"""Du liest einen Plan der Stadt Oldenburg und die Beschlüsse dazu. Schreibe für \
 Bürgerinnen und Bürger auf, was im Plan steht — so, dass man ihn in 20 Sekunden versteht, ohne die \
 Dokumente zu lesen.
 
-Plan: {title}
-{mode}
-
-Quellen, älteste zuerst. Jede beginnt mit ihrer Kennung in eckigen Klammern; Anlagen sind nach Seiten \
+Quellen sind älteste zuerst aufgeführt. Jede beginnt mit ihrer Kennung in eckigen Klammern; Anlagen sind nach Seiten \
 geteilt („— Seite 5 —“).
-
-{sources}
 
 Antworte nur mit JSON:
 {{"purposes": [{{"text": "…", "source": "…", "page": null, "quote": "…"}}],
@@ -321,7 +313,7 @@ Antworte nur mit JSON:
 
 Regeln:
 1. purposes: ZWEI Fassungen desselben Satzes mit verschiedenen Belegen, die bessere zuerst. Je EIN vollständiger Satz, höchstens 180 Zeichen, wozu es den Plan gibt und für wen oder was er gilt. Beginne mit dem Gattungswort („Der Plan …“, „Das Konzept …“, „Die Strategie …“), nicht mit dem vollen Namen.
-2. points: fünf bis {candidates} Kernpunkte — was der Plan FESTLEGT: Ziele, Standards, Zahlen, Zuständigkeiten, \
+2. points: fünf bis {POINT_CANDIDATES} Kernpunkte — was der Plan FESTLEGT: Ziele, Standards, Zahlen, Zuständigkeiten, \
 Fristen. Je Punkt ein Satz, höchstens 170 Zeichen, konkret und in einfachen Worten, mit den Begriffen \
 des Zitats. Die wichtigsten zuerst. Kein Punkt doppelt, kein Zitat zweimal, kein Punkt wiederholt den Zweck. Ein Kernpunkt sagt etwas Greifbares: WAS gilt, \
 WIE VIEL, FÜR WEN oder BIS WANN. Einzelne Maßnahmen nur, wenn der Plan sie selbst als Schwerpunkt oder \
@@ -372,11 +364,12 @@ def render_sources(sources: list[dict]) -> str:
 def key_points(title: str, mode: str, sources: list[dict], model: str = MODEL) -> tuple[dict, float]:
     """Zweck und Kernpunkte eines Plans. Genau ein Modellaufruf; zurück kommt, was
     :func:`verified_key_points` übersteht — Vorschläge, mehr als gebraucht —, dazu die Kosten in US-Dollar."""
-    prompt = _KEY_POINTS_PROMPT.format(title=title, mode=_MODE_NOTES[mode], sources=render_sources(sources),
-                                       candidates=POINT_CANDIDATES)
+    user = f"Plan: {title}\n{_MODE_NOTES[mode]}\n\n{render_sources(sources)}"
     response = llm.chat_complete(model=model, _feature="plan_key_points", temperature=0,
                                  response_format={"type": "json_object"}, max_tokens=4000,
-                                 messages=[{"role": "user", "content": prompt}])
+                                 messages=[{"role": "system", "content": _KEY_POINTS_SYSTEM},
+                                           {"role": "user", "content": user}],
+                                 _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(model))
     return verified_key_points(_json(response), sources), cost_usd(response, model)
 
 
@@ -431,12 +424,9 @@ def verified_key_points(answer: dict, sources: list[dict]) -> dict:
     return {"purposes": purposes, "points": points, "dropped": dropped}
 
 
-_SUPPORT_PROMPT = """Unten stehen Sätze über einen Plan der Stadt Oldenburg, jeder mit dem Zitat, das ihn \
-belegen soll. Prüfe jeden Satz NUR gegen sein Zitat.
+_SUPPORT_SYSTEM = """Du prüfst Sätze über einen Plan der Stadt Oldenburg, jeden NUR gegen das zugehörige Zitat.
 
-{pairs}
-
-Antworte nur mit JSON: {{"results": [{{"n": 1, "supported": true, "missing": ""}}]}}
+Antworte nur mit JSON: {"results": [{"n": 1, "supported": true, "missing": ""}]}
 
 Dass es um einen Plan der Stadt Oldenburg geht, ist gegeben: Rahmenwörter wie „Der Plan“, „Das Konzept“, \
 „Der Entwurf sieht vor“, „laut Plan“, „die Stadt“ oder „in Oldenburg“ müssen NICHT im Zitat stehen und \
@@ -457,7 +447,9 @@ def unsupported(statements: list[dict], model: str = MODEL, feature: str = "plan
     pairs = "\n\n".join(f"{n}. Satz: {st['text']}\n   Zitat: „{st['quote']}“" for n, st in enumerate(statements, 1))
     response = llm.chat_complete(model=model, _feature=feature, temperature=0,
                                  response_format={"type": "json_object"}, max_tokens=1500,
-                                 messages=[{"role": "user", "content": _SUPPORT_PROMPT.format(pairs=pairs)}])
+                                 messages=[{"role": "system", "content": _SUPPORT_SYSTEM},
+                                           {"role": "user", "content": pairs}],
+                                 _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(model))
     out: dict[int, str] = {}
     for r in _json(response).get("results") or []:
         if isinstance(r, dict) and isinstance(r.get("n"), int) and r.get("supported") is False:
@@ -537,11 +529,7 @@ NEWS_MAX = 3
 #: Berichte einer Reihe heißen fast gleich („… 2/2026 - Bericht“, „… 3/2026 - Bericht“).
 SERIES_OVERLAP = 0.6
 
-_REPORT_PROMPT = """Du liest einen Bericht der Verwaltung an den Rat der Stadt Oldenburg. Er gehört zum Plan \
-„{plan}“.
-
-Titel des Berichts: {title}
-Im Rat: {date}
+_REPORT_SYSTEM = f"""Du liest einen Bericht der Verwaltung an den Rat der Stadt Oldenburg zu einem Plan.
 
 Schreibe für Bürgerinnen und Bürger in EINEM Satz auf, was die Verwaltung in diesem Bericht zum Plan \
 meldet — das Konkreteste, was drinsteht: was erreicht ist, eine Zahl, was als Nächstes kommt.
@@ -552,15 +540,12 @@ das den Satz ALLEIN trägt: Wer nur das Zitat liest, findet darin alles, was der
 2. Jede Zahl, jedes Datum und jeder Eigenname des Satzes steht im Zitat.
 3. Der Satz gibt wieder, was im Bericht steht — keine Wertung, kein Lob („erfolgreich“, „gut“), keine \
 Folgerung. Was der Bericht nur plant oder vorschlägt, heißt im Satz „geplant“, „soll“ oder „ist vorgesehen“.
-4. Höchstens {limit} Zeichen, ein vollständiger Satz in einfachen Wörtern. Fang mit der Sache an, nicht \
+4. Höchstens {REPORT_TEXT_MAX} Zeichen, ein vollständiger Satz in einfachen Wörtern. Fang mit der Sache an, nicht \
 mit „Der Bericht“, „Die Verwaltung berichtet“ oder „Laut Bericht“ — das steht auf der Seite schon dabei.
 5. Das Zitat ist wörtlich und zusammenhängend aus dem Bericht kopiert, höchstens 400 Zeichen, nichts \
 ausgelassen, nichts umgestellt.
 6. Steht im Bericht nichts Konkretes zum Plan (nur Verfahren, nur ein Verweis auf eine Anlage): \
 candidates bleibt leer.
-
-Der Bericht:
-{text}
 
 Antworte nur mit JSON: {{"candidates": [{{"text": "...", "quote": "..."}}]}}"""
 
@@ -573,10 +558,12 @@ def report_sentence(plan_title: str, title: str, date: str, text: str,
                     model: str = MODEL) -> tuple[list[dict], list[str], float]:
     """Ein Satz zu einem Bericht. Ein Modellaufruf; zurück kommen die Vorschläge, die die Prüfung ohne
     Modell überstehen (der bessere zuerst), was fiel und warum, und die Kosten."""
-    prompt = _REPORT_PROMPT.format(plan=plan_title, title=title, date=date, limit=REPORT_TEXT_MAX, text=text)
+    user = f"Plan: „{plan_title}“\nTitel des Berichts: {title}\nIm Rat: {date}\n\nDer Bericht:\n{text}"
     response = llm.chat_complete(model=model, _feature="plan_reports", temperature=0,
                                  response_format={"type": "json_object"}, max_tokens=900,
-                                 messages=[{"role": "user", "content": prompt}])
+                                 messages=[{"role": "system", "content": _REPORT_SYSTEM},
+                                           {"role": "user", "content": user}],
+                                 _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(model))
     kept, dropped = checked_statements((_json(response).get("candidates") or [])[:3], text, REPORT_TEXT_MAX)
     return kept, dropped, cost_usd(response, model)
 
@@ -606,14 +593,14 @@ def checked_statements(raw: list, text: str, limit: int, absent_from: str | None
     return kept, dropped
 
 
-_NEWS_PROMPT = """Du vergleichst zwei Berichte der Verwaltung an den Rat der Stadt Oldenburg zum Plan \
-„{plan}“: den vorigen (ALT, im Rat {old_date}) und den jüngsten (NEU, im Rat {new_date}).
+_NEWS_SYSTEM = f"""Du vergleichst zwei Berichte der Verwaltung an den Rat der Stadt Oldenburg zu einem Plan: \
+den vorigen (ALT) und den jüngsten (NEU).
 
-Nenne bis zu {limit} Dinge, die im jüngsten Bericht NEU sind: ein Stand, der sich geändert hat, eine neue \
+Nenne bis zu {NEWS_MAX} Dinge, die im jüngsten Bericht NEU sind: ein Stand, der sich geändert hat, eine neue \
 Zahl, ein Schritt, der im vorigen Bericht noch nicht stand.
 
 Regeln:
-1. Je ein Satz (höchstens {chars} Zeichen, einfache Wörter) und das wörtliche Zitat aus NEU, das den Satz \
+1. Je ein Satz (höchstens {REPORT_TEXT_MAX} Zeichen, einfache Wörter) und das wörtliche Zitat aus NEU, das den Satz \
 ALLEIN trägt.
 2. Jede Zahl, jedes Datum und jeder Eigenname des Satzes steht im Zitat. Nenne nur den neuen Stand, \
 keinen Vergleich mit früher („statt 25“), wenn die frühere Zahl nicht im selben Zitat steht.
@@ -623,23 +610,20 @@ neuer Zahl zählt als neu.
 5. Das Zitat ist wörtlich und zusammenhängend aus NEU kopiert, höchstens 400 Zeichen.
 6. Ist nichts wirklich neu: changes bleibt leer. Lieber ein belegter Punkt als drei dünne.
 
-ALT:
-{old}
-
-NEU:
-{new}
-
 Antworte nur mit JSON: {{"changes": [{{"text": "...", "quote": "..."}}]}}"""
 
 
 def report_news(plan_title: str, old: dict, new: dict, model: str = MODEL) -> tuple[list[dict], list[str], float]:
     """Was im jüngsten Bericht neu ist. ``old``/``new``: ``{"date", "text"}``. Zurück: bis zu
     ``NEWS_MAX`` Sätze, deren Zitat im neuen Bericht steht und im vorigen nicht."""
-    prompt = _NEWS_PROMPT.format(plan=plan_title, old_date=old["date"], new_date=new["date"], limit=NEWS_MAX,
-                                 chars=REPORT_TEXT_MAX, old=old["text"], new=new["text"])
+    user = (f"Plan: „{plan_title}“\n\n"
+            f"ALT (im Rat {old['date']}):\n{old['text']}\n\n"
+            f"NEU (im Rat {new['date']}):\n{new['text']}")
     response = llm.chat_complete(model=model, _feature="plan_reports", temperature=0,
                                  response_format={"type": "json_object"}, max_tokens=1400,
-                                 messages=[{"role": "user", "content": prompt}])
+                                 messages=[{"role": "system", "content": _NEWS_SYSTEM},
+                                           {"role": "user", "content": user}],
+                                 _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(model))
     kept, dropped = checked_statements((_json(response).get("changes") or [])[:NEWS_MAX + 2], new["text"],
                                        REPORT_TEXT_MAX, absent_from=old["text"])
     return kept, dropped, cost_usd(response, model)
@@ -674,18 +658,24 @@ QUESTION_ASK = 90
 #: Fällt der erste Entwurf durch, bekommt das Modell die Gründe und einen zweiten Versuch.
 PLAIN_ATTEMPTS = 2
 
-_PLAIN_PROMPT = """Du bist Lotti, die Erklärerin von Ratslotse. Erkläre einen Plan der Stadt Oldenburg in \
+#: Die Fragen laufen ins Ratsarchiv (Beschlüsse, Vorlagen, Berichte). Eine Frage, die dort ins Leere
+#: läuft, wäre schlimmer als keine (components/frage-chips.tsx) — deshalb hängt jede an einem Kernpunkt
+#: oder am Stand, und nach Geld fragt nur, wer einen Betrag vor sich hat.
+_QUESTION_RULES = f"""- Die erste fragt nach dem Stand: was zuletzt zum Plan berichtet oder beschlossen wurde.
+- Die zweite und dritte fragen je nach EINEM konkreten Kernpunkt — so, dass die Antwort in den \
+Beschlüssen, Vorlagen und Berichten der Stadt stehen kann. Zwei verschiedene Kernpunkte.
+- Keine Frage nach Kosten oder Geld, außer ein Kernpunkt nennt selbst einen Betrag.
+- Jede Frage wird OHNE Zusammenhang gestellt: Sie nennt den Plan oder sein Thema beim Namen und \
+„Oldenburg“, wo es sonst unklar wäre.
+- Höchstens {QUESTION_ASK} Zeichen, endet mit „?“, Alltagssprache. Keine Unterstellung („Warum scheitert …“), \
+keine Zahl, die nicht in den Kernpunkten steht."""
+
+_PLAIN_SYSTEM = f"""Du bist Lotti, die Erklärerin von Ratslotse. Erkläre einen Plan der Stadt Oldenburg in \
 klarer Alltagssprache — für Erwachsene ohne Verwaltungswissen. Keine Leichte Sprache: nicht kindlich, nicht \
 belehrend.
 
-Plan: {title}
-{mode}
-
-Das ist alles, was du über den Plan weißt (belegte Kernpunkte):
-{points}
-
-Aufgabe 1 — plain: genau {sentences} KURZE Sätze, die zusammen sagen, worum es im Plan geht und was er \
-konkret vorsieht. Jeder Satz höchstens {chars} Zeichen: ein Hauptsatz, höchstens ein Nebensatz, keine \
+Aufgabe 1 — plain: genau {PLAIN_SENTENCES} KURZE Sätze, die zusammen sagen, worum es im Plan geht und was er \
+konkret vorsieht. Jeder Satz höchstens {PLAIN_ASK} Zeichen: ein Hauptsatz, höchstens ein Nebensatz, keine \
 Aufzählung mit mehr als drei Gliedern. Lieber weniger sagen als einen langen Satz bauen.
 - Benutze NUR, was in den Kernpunkten steht. Keine Zahl, kein Datum, kein Ort, kein Akteur und keine \
 Folge, die dort nicht steht.
@@ -694,33 +684,15 @@ Folge, die dort nicht steht.
 „Photovoltaik“ bleibt Photovoltaik und wird nicht „Solaranlagen“, „Krippe“ wird nicht „Kita“.
 - Keine Wertung, keine Meinung, kein „wichtig“.
 
-Aufgabe 2 — questions: genau {questions} Fragen, die jemand dem Ratsarchiv zu diesem Plan stellen könnte.
-{question_rules}
+Aufgabe 2 — questions: genau {QUESTION_COUNT} Fragen, die jemand dem Ratsarchiv zu diesem Plan stellen könnte.
+{_QUESTION_RULES}
 
 Antworte nur mit JSON: {{"plain": ["...", "...", "..."], "questions": ["...", "...", "..."]}}"""
 
-#: Die Fragen laufen ins Ratsarchiv (Beschlüsse, Vorlagen, Berichte). Eine Frage, die dort ins Leere
-#: läuft, wäre schlimmer als keine (components/frage-chips.tsx) — deshalb hängt jede an einem Kernpunkt
-#: oder am Stand, und nach Geld fragt nur, wer einen Betrag vor sich hat.
-_QUESTION_RULES = """- Die erste fragt nach dem Stand: was zuletzt zum Plan berichtet oder beschlossen wurde.
-- Die zweite und dritte fragen je nach EINEM konkreten Kernpunkt — so, dass die Antwort in den \
-Beschlüssen, Vorlagen und Berichten der Stadt stehen kann. Zwei verschiedene Kernpunkte.
-- Keine Frage nach Kosten oder Geld, außer ein Kernpunkt nennt selbst einen Betrag.
-- Jede Frage wird OHNE Zusammenhang gestellt: Sie nennt den Plan oder sein Thema beim Namen und \
-„Oldenburg“, wo es sonst unklar wäre.
-- Höchstens {qchars} Zeichen, endet mit „?“, Alltagssprache. Keine Unterstellung („Warum scheitert …“), \
-keine Zahl, die nicht in den Kernpunkten steht."""
-
-_QUESTIONS_PROMPT = """Zu einem Plan der Stadt Oldenburg sollen drei Fragen vorgeschlagen werden, die \
+_QUESTIONS_SYSTEM = f"""Zu einem Plan der Stadt Oldenburg sollen genau {QUESTION_COUNT} Fragen vorgeschlagen werden, die \
 Bürgerinnen und Bürger dem Ratsarchiv stellen können.
 
-Plan: {title}
-
-Belegte Kernpunkte des Plans:
-{points}
-
-Schreibe genau {questions} Fragen.
-{question_rules}
+{_QUESTION_RULES}
 
 Antworte nur mit JSON: {{"questions": ["...", "...", "..."]}}"""
 
@@ -766,14 +738,15 @@ def plain_text(title: str, mode: str, lines: list[str], model: str = MODEL) -> t
     """Die einfache Fassung und drei Fragen. Zwei Modellaufrufe (entwerfen, gegenlesen); zurück kommt
     ``{"plain", "questions"}`` oder ``None`` mit den Gründen, dazu die Kosten."""
     listed = "\n".join(f"- {line}" for line in lines)
-    prompt = _PLAIN_PROMPT.format(title=title, mode=_PLAIN_MODES[mode], points=listed, sentences=PLAIN_SENTENCES,
-                                  chars=PLAIN_ASK, questions=QUESTION_COUNT,
-                                  question_rules=_QUESTION_RULES.format(qchars=QUESTION_ASK))
-    messages = [{"role": "user", "content": prompt}]
+    user = (f"Plan: {title}\n{_PLAIN_MODES[mode]}\n\n"
+            f"Das ist alles, was du über den Plan weißt (belegte Kernpunkte):\n{listed}")
+    messages = [{"role": "system", "content": _PLAIN_SYSTEM},
+                {"role": "user", "content": user}]
     cost, problems = 0.0, ["kein Versuch"]
     for _attempt in range(PLAIN_ATTEMPTS):
         response = llm.chat_complete(model=model, _feature="plan_plain", temperature=0,
-                                     response_format={"type": "json_object"}, max_tokens=900, messages=messages)
+                                     response_format={"type": "json_object"}, max_tokens=900, messages=messages,
+                                     _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(model))
         answer = _json(response)
         cost += cost_usd(response, model)
         sentences = [squash(s) for s in answer.get("plain") or [] if isinstance(s, str)]
@@ -797,13 +770,15 @@ def plain_text(title: str, mode: str, lines: list[str], model: str = MODEL) -> t
 def plan_questions(title: str, plain: list[str], lines: list[str], model: str = MODEL) -> tuple[list[str] | None, list[str], float]:
     """Nur die drei Fragen neu (die einfache Fassung bleibt, wie sie ist). Ein Modellaufruf, bei einem
     Fehlversuch ein zweiter mit den Gründen."""
-    prompt = _QUESTIONS_PROMPT.format(title=title, points="\n".join(f"- {line}" for line in lines),
-                                      questions=QUESTION_COUNT, question_rules=_QUESTION_RULES.format(qchars=QUESTION_ASK))
-    messages = [{"role": "user", "content": prompt}]
+    listed = "\n".join(f"- {line}" for line in lines)
+    user = f"Plan: {title}\n\nBelegte Kernpunkte des Plans:\n{listed}"
+    messages = [{"role": "system", "content": _QUESTIONS_SYSTEM},
+                {"role": "user", "content": user}]
     cost, problems = 0.0, ["kein Versuch"]
     for _attempt in range(PLAIN_ATTEMPTS):
         response = llm.chat_complete(model=model, _feature="plan_plain", temperature=0,
-                                     response_format={"type": "json_object"}, max_tokens=500, messages=messages)
+                                     response_format={"type": "json_object"}, max_tokens=500, messages=messages,
+                                     _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(model))
         answer = _json(response)
         cost += cost_usd(response, model)
         questions = [squash(q) for q in answer.get("questions") or [] if isinstance(q, str)]

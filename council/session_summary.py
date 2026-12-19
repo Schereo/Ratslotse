@@ -74,7 +74,7 @@ def generate(stoff: str) -> str | None:
         messages=[{"role": "system", "content": prompts.render("session_summary_system")},
                   {"role": "user", "content": stoff}],
         model=MODEL, _feature="session_summary", response_format={"type": "json_object"},
-        _geduld=True, _ersatz=llm.ersatz_fuer(MODEL),
+        _geduld=True, _ersatz=llm.ersatz_fuer(MODEL), _tarif="flex",
     )
     try:
         satz = (json.loads(resp.choices[0].message.content or "{}").get("satz") or "").strip()

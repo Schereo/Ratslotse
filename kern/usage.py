@@ -133,13 +133,16 @@ def seit(feature: str, marke: str) -> dict:
     misst, was man von Hand eingetragen hat.
     """
     leer = {"calls": 0, "cost_usd": 0.0, "ohne_kosten": 0,
-            "prompt_tokens": 0, "completion_tokens": 0, "models": []}
+            "prompt_tokens": 0, "completion_tokens": 0,
+            "cached_tokens": 0, "mit_cache_angabe": 0, "models": []}
     try:
         conn = _connect()
         rows = conn.execute(
             "SELECT model, COUNT(*) calls, COALESCE(SUM(cost_usd),0) cost, "
             "SUM(CASE WHEN cost_usd IS NULL THEN 1 ELSE 0 END) ohne, "
-            "COALESCE(SUM(prompt_tokens),0) pin, COALESCE(SUM(completion_tokens),0) pout "
+            "COALESCE(SUM(prompt_tokens),0) pin, COALESCE(SUM(completion_tokens),0) pout, "
+            "COALESCE(SUM(cached_tokens),0) pcached, "
+            "SUM(CASE WHEN cached_tokens IS NOT NULL THEN 1 ELSE 0 END) mit_cache "
             "FROM llm_usage WHERE feature = ? AND ts >= ? GROUP BY model",
             (feature, marke)).fetchall()
         conn.close()
@@ -153,6 +156,8 @@ def seit(feature: str, marke: str) -> dict:
         aus["ohne_kosten"] += r["ohne"]
         aus["prompt_tokens"] += r["pin"]
         aus["completion_tokens"] += r["pout"]
+        aus["cached_tokens"] += r["pcached"]
+        aus["mit_cache_angabe"] += r["mit_cache"]
         if r["model"]:
             modelle.append(r["model"])
     aus["models"] = sorted(modelle)

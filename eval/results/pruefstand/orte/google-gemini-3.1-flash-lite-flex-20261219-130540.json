@@ -1,0 +1,56 @@
+{
+ "suite": "orte",
+ "titel": "Ortszuordnung",
+ "kennzahl": "F1 über die Orte je Beschluss (Regex-Baseline + Modell, wie im Backfill)",
+ "modell": "google/gemini-3.1-flash-lite",
+ "variante": null,
+ "tarif": "flex",
+ "lauf": 1,
+ "zeitstempel": "2026-12-19T13:05:40",
+ "db_stand": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "qualitaet": 1.0,
+ "harte_befunde": 0,
+ "warnung": null,
+ "faelle": 20,
+ "p50_ms": 949,
+ "p95_ms": 18236,
+ "aufrufe": 2,
+ "prompt_tokens": 2049,
+ "cached_tokens": 0,
+ "cache_quote": 0.0,
+ "kosten_usd": 0.001239,
+ "ohne_kostenwert": 0,
+ "ct_je_aufruf": 0.062,
+ "ct_je_lauf": 0.1239,
+ "kosten_gesamt_usd": 0.001239,
+ "ausfaelle": 0,
+ "nicht_zulaessig": false,
+ "abbruch": null,
+ "modelle_laut_tabelle": [
+  "google/gemini-3.1-flash-lite"
+ ],
+ "ersatz": [],
+ "dauer_s": 19.2,
+ "nebenkennzahlen": {
+  "precision": 1.0,
+  "recall": 1.0
+ },
+ "fehler_beispiele": [],
+ "roh": {
+  "cases": 20,
+  "tp": 15,
+  "fp": 0,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "misses": []
+ },
+ "flex": {
+  "anfragen": 2,
+  "abgewiesen": 0,
+  "service_tier": {
+   "flex": 2
+  }
+ }
+}

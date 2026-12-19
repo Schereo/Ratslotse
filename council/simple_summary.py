@@ -51,6 +51,9 @@ def generate_one(decision: dict) -> str | None:
             max_tokens=400,
             temperature=0.3,
             _feature="simple_summary",
+            _tarif="flex",
+            _geduld=True,
+            _ersatz=llm.ersatz_fuer(MODEL),
         )
         data = modell_json.objekt(resp.choices[0].message.content)
     except Exception:  # noqa: BLE001 — Aufrufer entscheidet über Retry beim nächsten Lauf

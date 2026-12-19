@@ -1,0 +1,93 @@
+{
+ "suite": "cities-einordnung",
+ "titel": "Städtevergleich: taugt die Vorlage?",
+ "kennzahl": "„taugt / taugt nicht“ richtig — die eine Entscheidung, die das Produkt trifft",
+ "modell": "deepseek/deepseek-v4-flash",
+ "variante": null,
+ "tarif": "flex",
+ "lauf": 1,
+ "zeitstempel": "2026-12-19T13:05:55",
+ "db_stand": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "qualitaet": 0.867,
+ "harte_befunde": null,
+ "warnung": null,
+ "faelle": 45,
+ "p50_ms": 3432,
+ "p95_ms": 3802,
+ "aufrufe": 8,
+ "prompt_tokens": 43744,
+ "cached_tokens": 1536,
+ "cache_quote": 0.0351,
+ "kosten_usd": 0.003869,
+ "ohne_kostenwert": 0,
+ "ct_je_aufruf": 0.0484,
+ "ct_je_lauf": 0.3869,
+ "kosten_gesamt_usd": 0.003869,
+ "ausfaelle": 0,
+ "nicht_zulaessig": false,
+ "abbruch": null,
+ "modelle_laut_tabelle": [
+  "deepseek/deepseek-v4-flash"
+ ],
+ "ersatz": [],
+ "dauer_s": 26.5,
+ "nebenkennzahlen": {
+  "geliefert": 45,
+  "transfer": 73.3,
+  "feld": 86.7
+ },
+ "fehler_beispiele": [],
+ "roh": {
+  "n_cases": 45,
+  "n_answered": 45,
+  "usable_accuracy": 86.7,
+  "transfer_accuracy": 73.3,
+  "field_accuracy": 86.7,
+  "competence_accuracy": 66.7,
+  "mistakes": [
+   {
+    "case": "Quartiersbezogenes Verkehrs- und Mobilitätskonzept Medienstadt Babelsb",
+    "erwartet": "local",
+    "bekommen": "adaptable",
+    "instrument": "Quartiersbezogenes Verkehrskonzept erstellen"
+   },
+   {
+    "case": "Einheitliches Anmeldeverfahren für mehr Chancengerechtigkeit!",
+    "erwartet": "jurisdiction",
+    "bekommen": "adaptable",
+    "instrument": "Einheitliches Anmeldeverfahren für weiterführende Schulen"
+   },
+   {
+    "case": "Nachträgliche Aufnahme des Treffens mit Saskia Ludwig in die Terminber",
+    "erwartet": "one_off",
+    "bekommen": "adaptable",
+    "instrument": "Dokumentationspflichten für OB-Termine prüfen"
+   },
+   {
+    "case": "Maßnahmen für ein stabiles und nachhaltiges Bildungs- und Betreuungsan",
+    "erwartet": "adaptable",
+    "bekommen": "local",
+    "instrument": "Kitas schließen und Personal erhalten"
+   },
+   {
+    "case": "Grundsatzbeschluss zur Zukunft der Abfallwirtschaft und Straßenreinigu",
+    "erwartet": "local",
+    "bekommen": "adaptable",
+    "instrument": "Abfallwirtschaft in Eigenbetrieb überführen"
+   },
+   {
+    "case": "Rahmenplan Bornim/ Bornstedt",
+    "erwartet": "local",
+    "bekommen": "adaptable",
+    "instrument": "Rahmenplan mit Bürgerbeteiligung"
+   }
+  ]
+ },
+ "flex": {
+  "anfragen": 8,
+  "abgewiesen": 0,
+  "service_tier": {
+   "flex": 8
+  }
+ }
+}

@@ -36,13 +36,19 @@ def _render_items(decisions: list[dict]) -> str:
 def generate_recap(field_label: str, decisions: list[dict], model: str = MODEL) -> str:
     """Return a recap for one field (lead line + "- "-bullets). Raises on an
     empty LLM reply."""
-    prompt = prompts.render("recap_policy_field", field=field_label, items=_render_items(decisions))
+    system = prompts.get("recap_policy_field")
+    user = (f"Themenfeld: „{field_label}“\n\n"
+            f"Hier die jüngsten Beschlüsse/Berichte in diesem Feld (neueste zuerst):\n"
+            f"{_render_items(decisions)}")
     extra: dict = {}
     if "deepseek" in model:
         extra = {"extra_body": {"reasoning": {"enabled": False}}}
     resp = llm.chat_complete(
         model=model, _feature="field_recap", temperature=0.3,
-        max_tokens=600, messages=[{"role": "user", "content": prompt}], **extra,
+        max_tokens=600,
+        messages=[{"role": "system", "content": system},
+                  {"role": "user", "content": user}],
+        _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(model), **extra,
     )
     text = (resp.choices[0].message.content or "").strip()
     if not text:

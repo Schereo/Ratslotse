@@ -203,7 +203,8 @@ def run(main: CitiesStore, ann: Annotator, body_id: str | None = None,
                 # Ohne Frist hing am 03.10.2026 ein einzelner Aufruf über zehn
                 # Minuten und hielt den ganzen Lauf fest — dieselbe Lehre wie
                 # bei `fit`, `idea_fit` und `reason`.
-                extra_body=extra, timeout=LLM_TIMEOUT_S, _feature=ann.feature)
+                extra_body=extra, timeout=LLM_TIMEOUT_S, _feature=ann.feature,
+                _tarif="flex", _ersatz=llm.ersatz_fuer(ann.model))
         except Exception as e:  # noqa: BLE001 — ein Batch, nicht der Lauf
             return [], sorted(erwartet), f"{type(e).__name__}: {str(e)[:120]}"
 

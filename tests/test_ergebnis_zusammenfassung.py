@@ -141,7 +141,9 @@ def test_themen_satz_bekommt_ergebnis_und_verwirft_falschen_satz(monkeypatch):
     ]}
 
     def fake(**kw):
-        gesehen.append(kw["messages"][0]["content"])
+        assert kw["messages"][0]["role"] == "system"
+        assert kw["messages"][1]["role"] == "user"
+        gesehen.append(kw["messages"][1]["content"])
         return _fake_resp(json.dumps(antwort, ensure_ascii=False))
 
     monkeypatch.setattr(topics.llm, "chat_complete", fake)

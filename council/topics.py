@@ -78,10 +78,7 @@ Regeln:
   Haushaltsplan, Jahresrechnung, Bilanz, Gesamtabschluss — gehören IMMER zu
   "finanzen", auch wenn sie eine Fach-Einrichtung betreffen: „Wirtschaftsplan des
   Abfallwirtschaftsbetriebs" → finanzen (nicht klima_umwelt); „Jahresabschluss der
-  Volkshochschule" → finanzen (nicht bildung).
-
-EINTRÄGE:
-{items}"""
+  Volkshochschule" → finanzen (nicht bildung)."""
 
 
 def _strip_fences(content: str) -> str:
@@ -140,11 +137,13 @@ def classify_batch(decisions: list[dict], model: str = MODEL):
     raises if it still yields nothing usable so the caller can mark/skip the batch.
     """
     fields = "\n".join(f"- {k}: {v[1]}" for k, v in POLICY_FIELDS.items())
-    prompt = _PROMPT.format(fields=fields, items=_render_items(decisions))
+    system = _PROMPT.format(fields=fields)
+    user = f"EINTRÄGE:\n{_render_items(decisions)}"
     extra: dict = {}
     if "deepseek" in model:
         extra = {"extra_body": {"reasoning": {"enabled": False}}}
-    messages = [{"role": "user", "content": prompt}]
+    messages = [{"role": "system", "content": system},
+                {"role": "user", "content": user}]
     valid_ids = {d["id"] for d in decisions}
     outcomes = {d["id"]: d.get("outcome") for d in decisions}
     titel = {d["id"]: d.get("title") for d in decisions}
@@ -152,7 +151,8 @@ def classify_batch(decisions: list[dict], model: str = MODEL):
     for _ in range(2):
         resp = llm.chat_complete(
             model=model, _feature="topic_classification", temperature=0, response_format={"type": "json_object"},
-            max_tokens=4000, messages=messages, **extra,
+            max_tokens=4000, messages=messages,
+            _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(model), **extra,
         )
         content = _strip_fences(resp.choices[0].message.content or "")
         if not content:

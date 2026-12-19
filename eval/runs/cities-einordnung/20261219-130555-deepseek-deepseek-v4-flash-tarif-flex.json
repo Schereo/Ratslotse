@@ -1,0 +1,46 @@
+{
+ "schema": 1,
+ "benchmark": "cities-einordnung",
+ "label": null,
+ "started_at": "2026-12-19T13:05:55",
+ "environment": "local",
+ "code": {
+  "commit": "047047121",
+  "branch": "cron-llm-flex-cache",
+  "dirty": false
+ },
+ "models": {
+  "cities_classify": "deepseek/deepseek-v4-flash"
+ },
+ "judge": null,
+ "variant": "Tarif flex",
+ "flags": null,
+ "dataset": {
+  "path": "eval/cases_cities_transfer.json",
+  "sha256": "933a758c9c65",
+  "cases": 45
+ },
+ "data": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "metrics": {
+  "quality": 0.867,
+  "hard_findings": null,
+  "cases": 45,
+  "geliefert": 45,
+  "transfer": 73.3,
+  "feld": 86.7,
+  "cache_quote": 0.0351
+ },
+ "cost_usd": 0.003869,
+ "duration_s": 26.5,
+ "latency_ms": {
+  "p50": 3432,
+  "p95": 3802
+ },
+ "purpose": "Cron-Flex + Prompt-Cache-Umstellung",
+ "conclusion": null,
+ "comparable": true,
+ "note": "Lauf 1",
+ "raw": "eval/results/pruefstand/cities-einordnung/deepseek-deepseek-v4-flash-flex-20261219-130555.json",
+ "raw_extra": null,
+ "source": "eval/pruefstand.py"
+}
