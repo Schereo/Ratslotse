@@ -167,7 +167,7 @@ export function ThemenakteMeilensteine({ akte }: { akte: Themenakte }) {
 }
 
 function EintragZeile({ e }: { e: Eintrag }) {
-  const extern = e.art === "presse";
+  const extern = e.art === "press";
   const inhalt = (
     <>
       {/* Narrow: the date is a line above the title; from `sm` its own column. */}
@@ -196,9 +196,9 @@ function EintragZeile({ e }: { e: Eintrag }) {
 
 function TeilthemaKarte({ t }: { t: Teilthema }) {
   const anzahl = (art: Eintrag["art"]) => t.eintraege.filter((e) => e.art === art).length;
-  const beschluesse = anzahl("beschluss");
-  const vorlagen = anzahl("vorlage");
-  const presse = anzahl("presse");
+  const beschluesse = anzahl("decision");
+  const vorlagen = anzahl("template");
+  const presse = anzahl("press");
   const teile = [
     beschluesse > 0 && `${zahl(beschluesse)} ${beschluesse === 1 ? "Beschluss" : "Beschlüsse"}`,
     vorlagen > 0 && `${zahl(vorlagen)} ${vorlagen === 1 ? "Vorlage" : "Vorlagen"} ohne Protokoll`,

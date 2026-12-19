@@ -7176,8 +7176,11 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     and (candidates or active_dossier)):
                 yield _sse(trail.start("search", "Den Vorgang zusammenstellen"))
                 try:
+                    # The keyword only travels when a topic page pinned its
+                    # dossier — every other question calls exactly as before.
                     akte = akte_suche.material(
-                        store, q_suche, candidates, dossier_key=active_dossier,
+                        store, q_suche, candidates,
+                        **({"dossier_key": active_dossier} if active_dossier else {}),
                     )
                     if akte.get("curated"):
                         # Vorab geladene Suchkanäle (v. a. `press_title_ids`:
@@ -7984,7 +7987,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     _, zitiert_jetzt = qa.resolve_citations(
                         answer_text, {c["id"] for c in candidates})
                     kern = akte_suche.kern(
-                        store, zitiert_jetzt, q_suche, dossier_key=active_dossier,
+                        store, zitiert_jetzt, q_suche,
+                        **({"dossier_key": active_dossier} if active_dossier else {}),
                     )
                     # Nennt die Antwort die jüngste Station nicht, hängt der
                     # Server sie an — deterministisch, ohne zweiten Modellaufruf.

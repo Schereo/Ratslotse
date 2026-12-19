@@ -170,13 +170,13 @@ def test_endpoint_visibility_outcomes_and_linking(tmp_path, monkeypatch):
         # must never leak into milestones or subtopic entries.
         all_entries = [e for st in data["teilthemen"] for e in st["eintraege"]]
         all_entry_ids = {(e["art"], e["id"]) for e in all_entries}
-        assert ("vorlage", 20) not in all_entry_ids
-        assert ("beschluss", 29999) not in all_entry_ids
-        assert ("vorlage", 19) in all_entry_ids
-        assert ("presse", 3112) in all_entry_ids
+        assert ("template", 20) not in all_entry_ids
+        assert ("decision", 29999) not in all_entry_ids
+        assert ("template", 19) in all_entry_ids
+        assert ("press", 3112) in all_entry_ids
 
         # Accepted vs rejected decisions are clearly distinguished by outcome.
-        by_dec_id = {e["id"]: e for e in all_entries if e["art"] == "beschluss"}
+        by_dec_id = {e["id"]: e for e in all_entries if e["art"] == "decision"}
         assert by_dec_id[20947]["outcome"] == "accepted"
         assert by_dec_id[20987]["outcome"] == "rejected"
         assert by_dec_id[20947]["outcome_label"] != by_dec_id[20987]["outcome_label"]

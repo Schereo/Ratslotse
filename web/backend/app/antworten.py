@@ -4351,7 +4351,7 @@ class ThemenakteMeilenstein(TypedDict):
 
 class ThemenakteEintrag(TypedDict):
     """One public entry inside a dossier subtopic (decision, open template, or press release)."""
-    art: Literal["beschluss", "vorlage", "presse"]
+    art: Literal["decision", "template", "press"]
     id: int
     title: str
     date: str | None

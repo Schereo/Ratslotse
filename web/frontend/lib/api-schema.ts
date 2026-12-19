@@ -24895,7 +24895,7 @@ export interface components {
              * Art
              * @enum {string}
              */
-            art: "beschluss" | "vorlage" | "presse";
+            art: "decision" | "template" | "press";
             /** Committee */
             committee: string | null;
             /** Date */
@@ -36498,4 +36498,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 568d8b2e9cf8c7b659c1a8c0a2d26219e573addd6d67f522305c7f004b20ebce
+// vertrag-sha256: 818adb91cdd9a0926efe2d850461c99862bbe1aa9c9fb0268905200ecdbf0b4d

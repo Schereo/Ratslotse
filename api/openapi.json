@@ -41851,9 +41851,9 @@
         "properties": {
           "art": {
             "enum": [
-              "beschluss",
-              "vorlage",
-              "presse"
+              "decision",
+              "template",
+              "press"
             ],
             "title": "Art",
             "type": "string"

@@ -2652,7 +2652,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         iso = str(d.get("session_date") or "")[:10] or None
         outcome = str(d["outcome"]) if d.get("outcome") else None
         entries_by_sub[sub].append({
-            "art": "beschluss",
+            "art": "decision",
             "id": did,
             "title": _clean_text(d.get("title")),
             "date": iso,
@@ -2668,7 +2668,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         sub = str(scope.matters[mid]["subtopic"])
         iso = op.get("date") or None
         entries_by_sub[sub].append({
-            "art": "vorlage",
+            "art": "template",
             "id": int(op["kvonr"]),
             "title": _clean_text(op.get("title")),
             "date": iso,
@@ -2686,7 +2686,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         sub = str(meta["subtopic"]) if meta else classify_subtopic(dossier, str(p.get("title") or ""))
         iso = str(p.get("date") or "")[:10] or None
         entries_by_sub[sub].append({
-            "art": "presse",
+            "art": "press",
             "id": pid,
             "title": _clean_text(p.get("title")),
             "date": iso,
