@@ -309,7 +309,7 @@ class SessionRow(TypedDict):
 class DecisionRow(TypedDict):
     """Ein Beschluss aus ``CouncilStore._decision_row``.
 
-    Die Felder sind die 27 Spalten von ``council_decisions`` plus das, was die
+    Die Felder sind die Spalten von ``council_decisions`` plus das, was die
     Abfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und
     was der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche
     Spalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre
@@ -340,6 +340,8 @@ class DecisionRow(TypedDict):
     policy_field: NotRequired[str | None]
     policy_tags: NotRequired[list[str]]
     summary: NotRequired[str | None]
+    seo_title: NotRequired[str | None]
+    seo_description: NotRequired[str | None]
     amount_eur: NotRequired[float | None]
     importance: NotRequired[int | None]
     simple_summary: NotRequired[str | None]

@@ -10830,7 +10830,7 @@ export interface components {
              * DecisionRow
              * @description Ein Beschluss aus ``CouncilStore._decision_row``.
              *
-             *     Die Felder sind die 27 Spalten von ``council_decisions`` plus das, was die
+             *     Die Felder sind die Spalten von ``council_decisions`` plus das, was die
              *     Abfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und
              *     was der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche
              *     Spalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre
@@ -10903,6 +10903,10 @@ export interface components {
                 protocol_url?: string | null;
                 /** Raw Result */
                 raw_result?: string | null;
+                /** Seo Description */
+                seo_description?: string | null;
+                /** Seo Title */
+                seo_title?: string | null;
                 /** Session Date */
                 session_date?: string | null;
                 /** Simple Summary */
@@ -13178,7 +13182,7 @@ export interface components {
          * DecisionRow
          * @description Ein Beschluss aus ``CouncilStore._decision_row``.
          *
-         *     Die Felder sind die 27 Spalten von ``council_decisions`` plus das, was die
+         *     Die Felder sind die Spalten von ``council_decisions`` plus das, was die
          *     Abfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und
          *     was der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche
          *     Spalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre
@@ -13251,6 +13255,10 @@ export interface components {
             protocol_url?: string | null;
             /** Raw Result */
             raw_result?: string | null;
+            /** Seo Description */
+            seo_description?: string | null;
+            /** Seo Title */
+            seo_title?: string | null;
             /** Session Date */
             session_date?: string | null;
             /** Simple Summary */
@@ -36078,4 +36086,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 4aa1702706ada698d8e2ec4cbb4c32d29cc25fbdf8624f20c7239da2d4552d54
+// vertrag-sha256: e595c070746ee52b7397cc4e6d98c583c9c6b09d73566a991ef032497312ae90

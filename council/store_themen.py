@@ -15,6 +15,7 @@ import json
 import re
 
 from council import importance as _importance
+from council.kontaktdaten import maskieren
 from council.parties import order_key
 from council.store_helfer import _dedup_keys
 from council.store_basis import StoreBasis
@@ -49,6 +50,77 @@ class ThemenMixin(StoreBasis):
     # der Folge, dass die drei Geld-Ansichten filterten, das Geld-Signal des
     # Wichtig-Werts aber nicht.
     _NON_SPENDING_TITLES = _importance.NON_SPENDING_TITLES
+
+    def get_unclassified_decisions(self, limit: int | None = None) -> list[dict]:
+        """Decisions without a policy field yet — for the classification backfill/cron.
+        Returns id + the fields the classifier needs (title, official_text, committee,
+        and outcome/raw_result — official_text of a rejected item is only the proposal)."""
+        return self._classification_rows("d.policy_field IS NULL", (), limit)
+
+    def missing_search_metadata(self, ids: list[int]) -> list[dict]:
+        """Only explicit archive selections. Never reclassify the whole archive."""
+        if not ids:
+            return []
+        marks = ",".join("?" for _ in ids)
+        return self._classification_rows(
+            f"d.id IN ({marks}) AND d.kind = 'decision' AND d.policy_field IS NOT NULL "
+            "AND (d.seo_title IS NULL OR d.seo_description IS NULL)", tuple(ids), None)
+
+    def _classification_rows(self, where: str, args: tuple, limit: int | None) -> list[dict]:
+        from council.vorlagen import excerpt
+
+        sql = ("SELECT d.id, d.title, d.official_text, d.outcome, d.raw_result, d.kind, "
+               "d.template_number, d.kvonr, cs.committee, cs.session_date "
+               "FROM council_decisions d JOIN council_sessions cs ON cs.ksinr = d.ksinr "
+               f"WHERE {where} ORDER BY d.id")
+        if limit:
+            sql += f" LIMIT {int(limit)}"
+        rows = [dict(r) for r in self._conn.execute(sql, args)]
+        # A report's official text often only records that it was noted.
+        # Use the same public source as the decision page, never a different
+        # revision, and never supplement a vote with the original proposal.
+        for row in rows:
+            if row["kind"] != "decision" or row["outcome"] != "noted" or not row["template_number"]:
+                continue
+            doc = self.get_vorlage_by_nr(row["template_number"])
+            if not doc or doc["template_number"] != row["template_number"]:
+                continue
+            if row["kvonr"] and row["kvonr"] != doc["kvonr"]:
+                continue
+            row["report_text"] = maskieren(excerpt(doc.get("raw_text") or "", 1600))
+        return rows
+
+    def save_search_metadata(self, results: dict) -> int:
+        """Archive pass: leave existing classifications and complete pairs alone."""
+        rows = [(r["seo_title"], r["seo_description"], did) for did, r in results.items()
+                if r.get("seo_title") and r.get("seo_description")]
+        with self._conn:
+            return self._conn.executemany(
+                "UPDATE council_decisions SET seo_title = ?, seo_description = ? WHERE id = ? "
+                "AND (seo_title IS NULL OR seo_description IS NULL)", rows).rowcount
+
+    def set_classifications(self, results: dict) -> int:
+        """Write classification and optional search metadata atomically."""
+        rows = [
+            (r["field"], json.dumps(r.get("tags") or [], ensure_ascii=False), r.get("summary"),
+             r.get("seo_title"), r.get("seo_description"), did)
+            for did, r in results.items()
+        ]
+        with self._conn:
+            self._conn.executemany(
+                "UPDATE council_decisions SET policy_field = ?, policy_tags = ?, summary = ?, "
+                "seo_title = ?, seo_description = ? WHERE id = ?",
+                rows,
+            )
+        return len(rows)
+
+    def reset_classifications(self) -> None:
+        """Clear all topic classifications — for a full re-classify (e.g. taxonomy change)."""
+        with self._conn:
+            self._conn.execute(
+                "UPDATE council_decisions SET policy_field = NULL, policy_tags = NULL, summary = NULL, "
+                "seo_title = NULL, seo_description = NULL"
+            )
 
     def decisions_for_entities(self) -> list[dict]:
         """Main decisions (id, title, official_text) for the entity-extraction backfill."""
