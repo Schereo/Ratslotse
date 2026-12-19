@@ -156,6 +156,18 @@ WRONG = (
 )
 
 
+# And for what a follow-up asks: five of the first twenty asked where the
+# money came from, two asked "what else was decided" (no single answer).
+FOLLOW = (
+    "nach den Kosten oder einem Betrag",
+    "nach der Abstimmung (wie, mit wie vielen Gegenstimmen)",
+    "nach dem Zeitpunkt, einer Frist oder ab wann es gilt",
+    "nach einer Bedingung, einem Vorbehalt oder einer Ausnahme",
+    "nach dem Wer (wer hat es beantragt, wer ist Träger, wer zahlt)",
+    "nach dem nächsten Schritt, den der Beschluss vorsieht",
+)
+
+
 def drawn(options: tuple[str, ...], root: str, salt: str = "") -> str:
     return options[int(hashlib.sha256((salt + root).encode()).hexdigest(), 16) % len(options)]
 
@@ -171,7 +183,7 @@ Je Quelle höchstens ein Fakt: der Kern des Beschlusses, so dass man die Sache e
 Kernfakten (Gewicht 3): je Jahr die entscheidende Zahl oder Festlegung — mindestens zwei Kernfakten aus zwei verschiedenen Quellen. Rechne nichts aus, was nicht dasteht.""",
     "folge": """Die Quellen gehören zu einem Vorgang. Im Gespräch wurde schon gefragt: »{hint}«
 Schreibe zuerst "vorantwort": die kurze Antwort auf diese erste Frage, zwei bis drei Sätze, nur aus den Quellen, höchstens 450 Zeichen.
-Dann "frage": eine FOLGEFRAGE, wie sie im Gespräch fällt. Sie nennt die Sache NICHT noch einmal und ist nur mit der Frage davor verständlich (»Und was kostet das?«, »Wer zahlt das?«, »Wie wurde abgestimmt?«, »Ab wann gilt das?«, »Und wer hat das beantragt?«). Sie fragt nach etwas, das in der Vorantwort NICHT steht.
+Dann "frage": eine FOLGEFRAGE, wie sie im Gespräch fällt. Sie nennt die Sache NICHT noch einmal und ist nur mit der Frage davor verständlich (»Und was kostet das?«, »Wer zahlt das?«, »Wie wurde abgestimmt?«, »Ab wann gilt das?«, »Und wer hat das beantragt?«). Sie fragt nach etwas, das in der Vorantwort NICHT steht — hier: {kind}. Geben die Quellen das nicht her, frag nach etwas anderem Bestimmtem. Keine Sammelfrage (»Was wurde sonst noch beschlossen?«): Die Folgefrage hat genau eine Antwort.
 Die Fakten beantworten die Folgefrage. Genau EIN Kernfakt (Gewicht 3).""",
     "irrtum": """Die Quellen gehören zu einem Vorgang. Schreibe eine Frage, die von EINER FALSCHEN ANNAHME ausgeht, wie sie jemand hat, der die Sache nur vom Hörensagen kennt — hier: {hint}. Geben die Quellen das nicht her, nimm eine andere falsche Annahme. Die Annahme muss nach den Quellen eindeutig falsch sein und plausibel klingen. Genau eine falsche Annahme; alles andere an der Frage stimmt, damit die Sache erkennbar bleibt. Auch die Variante geht von dieser Annahme aus.
 Kernfakt (Gewicht 3): die Richtigstellung — was nach den Quellen wirklich gilt, als Aussage über die Sache (nicht »die Frage irrt«). Genau einer. Dazu ein bis drei Fakten mit Gewicht 2, die eine gute Antwort außerdem nennt.
@@ -400,11 +412,16 @@ def bundles(db: Path, art: str) -> list[dict]:
         for s in every:
             head = _head(s["title"])
             found = year.search(head)
-            if (found and s["committee"] == "Rat" and s["outcome"] == "accepted"
-                    and len(s["text"]) >= 200 and re.search(r"\d{3}", s["text"])):
+            if (found and s["outcome"] == "accepted"
+                    and len(s["text"]) >= 120 and re.search(r"\d{3}", s["text"])):
                 name = re.sub(r"\s+", " ", year.sub("", head)).strip()
                 known = series[name].get(found.group(0))
-                if not known or known["session_date"] < s["session_date"]:
+                # The council's decision of a year wins; a committee's stands
+                # in where the council's text carries no figure.
+                council = s["committee"] == "Rat"
+                held = bool(known) and known["committee"] == "Rat"
+                if (not known or (council and not held)
+                        or (council == held and known["session_date"] < s["session_date"])):
                     series[name][found.group(0)] = s
         for name, per_year in series.items():
             group = [per_year[y] for y in sorted(per_year)][-3:]
@@ -541,7 +558,8 @@ def build(matter: dict, draft_model: str, check_model: str, draft: dict | None =
     else:
         prompt = HARD_PROMPT.format(
             aufgabe=TASK[art].format(hint=drawn(WRONG, matter["root"], "irrtum") if art == "irrtum"
-                                     else matter.get("hint", "")), quellen=quellen,
+                                     else matter.get("hint", ""),
+                                     kind=drawn(FOLLOW, matter["root"], "folge")), quellen=quellen,
             stil="" if art == "folge" else STYLE.format(schreibweise=drawn(WRITING, matter["root"])),
             eindeutig=" — zusammen mit der ersten Frage" if art == "folge" else "",
             anzahl="2 bis 4" if art == "irrtum" else "3 bis 6",
