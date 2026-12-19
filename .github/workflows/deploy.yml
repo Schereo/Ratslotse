@@ -175,6 +175,9 @@ jobs:
           NEXT_PUBLIC_CARTO_API_KEY="$CARTO_API_KEY" npm run build
           # Gebraucht hat ihn nur der Build; ausgeliefert wäre er Ballast.
           rm -rf .next-build/cache/webpack
+          # `.br`/`.gz` next to every script: nginx serves them from disk
+          # (deploy/blaugruen/README.md, "Kompression").
+          node scripts/vorkomprimieren.mjs .next-build/static
           # Für welchen Commit er gebaut ist; die VM prüft das nach dem Auspacken.
           printf '%s\n' "$GITHUB_SHA" > .next-build/.commit
           tar -czf "$GITHUB_WORKSPACE/frontend-build.tgz" -C .next-build .
@@ -727,6 +730,10 @@ jobs:
             kill "$vorprobe_pid" 2>/dev/null || true
             wait "$vorprobe_pid" 2>/dev/null || true
             vorprobe_pid=""
+            # nginx serves /_next/static/ from /srv (blaugruen.py deploy does
+            # the same). Here, not between switch and restart: copying takes
+            # a second or two. Never fatal, nginx asks Next for a missing file.
+            .venv/bin/python scripts/blaugruen.py statisch --build web/frontend/.next-build --build "web/frontend/$next_dir" || true
 
             rm -f "$wartung"
             cutover_aktiv=0

@@ -25,6 +25,7 @@ Aufrufe auf dem Server, im App-Verzeichnis::
     python3 scripts/blaugruen.py deploy --build web/frontend/.next-build
     python3 scripts/blaugruen.py neustart   # aktive Farbe neu starten (mit Ausfall)
     eval "$(python3 scripts/blaugruen.py einheiten)"   # $api_unit, $web_unit, $next_dir
+    python3 scripts/blaugruen.py statisch --build web/frontend/.next-build --build web/frontend/.next-blau
 
 ``einheiten`` nennt die Units und das Build-Verzeichnis, die gerade
 ausliefern, als Shell-Zuweisungen. Ohne Weiche (VM nicht eingerichtet oder
@@ -75,6 +76,14 @@ AUSLAUF_S = 10
 #: Maximale Laufzeit für das Nachziehen der kuratierten Themenakten vor einem
 #: Dev-Neustart (Normalfall ~2–3 s; schützt gegen hängenden Neustart).
 THEMENAKTEN_TIMEOUT_S = 120
+#: Where nginx serves /_next/static/ from (deploy/blaugruen/README.md,
+#: "Kompression"). Outside the home directory on purpose: /home/<user> is 750,
+#: and nginx (www-data) must not see the rest of it. einrichten.sh creates it.
+STATISCH = Path(os.environ.get("RATSLOTSE_STATISCH", "/srv/ratslotse/statisch"))
+#: A file that belonged to no deployed build for this long is deleted. Chunk
+#: names carry their content hash, so builds share the directory, and a tab
+#: opened before a deploy still finds the scripts of its own build.
+STATISCH_TAGE = 14
 
 
 class Abbruch(RuntimeError):
@@ -135,6 +144,68 @@ def einheiten() -> dict[str, str]:
 
 def andere(name: str) -> str:
     return FARBEN[1 - FARBEN.index(name)]
+
+
+# --- Static files for nginx --------------------------------------------------
+
+
+def statisch_ablegen(builds: list[Path], ziel: Path = STATISCH,
+                     tage: float = STATISCH_TAGE) -> dict[str, int]:
+    """Copy ``<build>/static`` of every given build to ``ziel/_next/static``.
+
+    nginx serves the files from there, with the ``.br``/``.gz`` variants the
+    runner wrote (web/frontend/scripts/vorkomprimieren.mjs). Every copied file
+    gets a fresh mtime; whatever no build touched for ``tage`` days goes. Pass
+    the new build AND the one serving now: an open tab keeps loading the
+    scripts of the build it came with.
+
+    Without ``ziel`` (VM not set up for it) nothing happens; nginx then finds
+    no file and asks Next, as before.
+    """
+    if not ziel.is_dir():
+        print(f"Statische Dateien: {ziel} fehlt, nginx fragt weiter Next (einrichten.sh).")
+        return {"kopiert": 0, "geloescht": 0}
+    basis = ziel / "_next" / "static"
+    jetzt = time.time()
+    kopiert = 0
+    for build in builds:
+        quelle = build / "static"
+        if not quelle.is_dir():
+            continue
+        for datei in quelle.rglob("*"):
+            if not datei.is_file():
+                continue
+            nach = basis / datei.relative_to(quelle)
+            nach.parent.mkdir(parents=True, exist_ok=True)
+            # Copy under a temporary name and rename: nginx never sees half a file.
+            tmp = nach.with_name(f".{nach.name}.tmp")
+            shutil.copyfile(datei, tmp)
+            os.chmod(tmp, 0o644)
+            os.replace(tmp, nach)
+            os.utime(nach, (jetzt, jetzt))
+            kopiert += 1
+    grenze = jetzt - tage * 86400
+    geloescht = 0
+    if basis.is_dir():
+        for datei in basis.rglob("*"):
+            if datei.is_file() and datei.stat().st_mtime < grenze:
+                datei.unlink()
+                geloescht += 1
+        # Empty directories of old builds (`static/<build id>/`), deepest first.
+        for ordner in sorted((p for p in basis.rglob("*") if p.is_dir()),
+                             key=lambda p: len(p.parts), reverse=True):
+            if not any(ordner.iterdir()):
+                ordner.rmdir()
+    print(f"Statische Dateien: {kopiert} nach {basis} kopiert, {geloescht} alte gelöscht.")
+    return {"kopiert": kopiert, "geloescht": geloescht}
+
+
+def statisch_sicher(builds: list[Path]) -> None:
+    """``statisch_ablegen`` for the deploy: a failure costs compression, never the deploy."""
+    try:
+        statisch_ablegen(builds)
+    except OSError as e:
+        print(f"WARNUNG: Statische Dateien nicht abgelegt ({e}); nginx fragt Next.")
 
 
 # --- Dienste und HTTP --------------------------------------------------------
@@ -262,6 +333,7 @@ def deploy(build: Path | None, auslauf_s: float = AUSLAUF_S) -> int:
         build.rename(ziel)
     elif not ziel.is_dir():
         raise Abbruch(f"Weder --build noch {ziel}.")
+    statisch_sicher([ziel, FRONTEND / alt.next_dir])
 
     def neu_verwerfen(grund: str) -> int:
         print(f"FEHLER: {grund}")
@@ -464,6 +536,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("neustart", help="aktive Farbe neu starten")
     sub.add_parser("status", help="Weiche und beide Farben anzeigen")
     sub.add_parser("einheiten", help="aktive Units und Build-Verzeichnis als Shell-Zuweisungen")
+    st = sub.add_parser("statisch", help="statische Dateien der Builds für nginx ablegen")
+    st.add_argument("--build", type=Path, action="append", required=True,
+                    help="Build-Verzeichnis (mehrfach: neuer und laufender Build)")
     args = p.parse_args(argv)
     try:
         if args.befehl == "deploy":
@@ -471,6 +546,9 @@ def main(argv: list[str] | None = None) -> int:
             return deploy(build, auslauf_s=args.auslauf)
         if args.befehl == "neustart":
             return neustart()
+        if args.befehl == "statisch":
+            statisch_sicher([b if b.is_absolute() else ROOT / b for b in args.build])
+            return 0
         if args.befehl == "einheiten":
             for k, v in einheiten().items():
                 print(f"{k}={v}")
