@@ -706,6 +706,22 @@ def _dossier_link(dossier: Themenakte) -> dict[str, str]:
     }
 
 
+def dossier_for_page(store: Any, slug: str) -> Themenakte | None:
+    """Return the curated dossier if ``slug`` is its ``page_slug`` AND it is
+    materialized in the database, else ``None``.
+
+    Reads only the materialized dossier tables; never recomputes on request.
+    Neighbouring entities in ``entity_slugs`` return ``None`` here — they only
+    link to the topic page via :func:`dossier_link_for_entity`.
+    """
+    dossier = get_dossier_by_page_slug(slug)
+    if dossier is None:
+        return None
+    if hasattr(store, "has_curated_dossier") and store.has_curated_dossier(dossier.key):
+        return dossier
+    return None
+
+
 def dossier_link_for_entity(store: Any, canonical_slug: str) -> dict[str, str] | None:
     """Return linking metadata if ``canonical_slug`` belongs to a materialized
     curated dossier (either as its ``page_slug`` or in ``entity_slugs``).
