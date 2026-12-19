@@ -4028,30 +4028,87 @@ class Store:
         Grund: ``"keiner"`` (kein offener Code), ``"falsch"`` oder
         ``"gesperrt"`` — nach ``max_versuche`` Fehlversuchen gilt der Code
         nicht mehr, sonst ließen sich sechs Ziffern durchprobieren.
+
+        Zähler-Prüfung und Erhöhung laufen in einem einzigen atomaren UPDATE
+        innerhalb der Transaktion: Parallele Requests können sich so nicht an
+        der Obergrenze vorbeischleichen (F8/F33).
+        """
+        with self._conn:
+            row = self._conn.execute(
+                "UPDATE email_verification_tokens "
+                "SET code_attempts = code_attempts + 1 "
+                "WHERE user_id = ? AND used = 0 AND expires_at > ? "
+                "  AND code_hash IS NOT NULL AND code_attempts < ? "
+                "RETURNING token_hash, code_hash, code_attempts, new_email",
+                (user_id, now, max_versuche),
+            ).fetchone()
+            if not row:
+                gesperrt = self._conn.execute(
+                    "SELECT 1 FROM email_verification_tokens "
+                    "WHERE user_id = ? AND used = 0 AND expires_at > ? "
+                    "  AND code_hash IS NOT NULL AND code_attempts >= ?",
+                    (user_id, now, max_versuche),
+                ).fetchone()
+                return "gesperrt" if gesperrt else "keiner"
+
+            if not hmac.compare_digest(str(row["code_hash"]), code_hash):
+                return "gesperrt" if int(row["code_attempts"]) >= max_versuche else "falsch"
+
+            cur = self._conn.execute(
+                "UPDATE email_verification_tokens SET used = 1 "
+                "WHERE token_hash = ? AND used = 0",
+                (row["token_hash"],),
+            )
+            if cur.rowcount != 1:
+                return "keiner"
+            return {"user_id": user_id, "new_email": row["new_email"]}
+
+    def has_other_pending_email_change(self, new_email: str, exclude_user_id: int, now: str) -> bool:
+        """Läuft für ``new_email`` bereits ein echter, code-gesicherter
+        Adresswechsel auf einem ANDEREN Konto?
+
+        Schein-Zeilen (``token_hash LIKE 'gesperrt:%'``,
+        ``code_hash LIKE 'unbestaetigbar:%'``) und reine Link-Wechsel
+        unbestätigter Konten (``code_hash IS NULL``) zählen nicht mit:
+        Link-Wechsel tragen keinen ratbaren 6-stelligen Code (ein Wettlauf
+        beim Einlösen wird ohnehin über ``IntegrityError`` abgefangen), und
+        ein unbestätigtes Wegwerf-Konto darf kein bestätigtes Konto still
+        blockieren.
+        """
+        ziel = new_email.lower().strip()
+        row = self._conn.execute(
+            "SELECT 1 FROM email_verification_tokens "
+            "WHERE new_email = ? AND user_id != ? AND used = 0 AND expires_at > ? "
+            "  AND token_hash NOT LIKE 'gesperrt:%' "
+            "  AND code_hash IS NOT NULL AND code_hash NOT LIKE 'unbestaetigbar:%' "
+            "LIMIT 1",
+            (ziel, exclude_user_id, now),
+        ).fetchone()
+        return row is not None
+
+    def pending_email_code_info(self, user_id: int, now: str) -> dict | None:
+        """Aktiver Bestätigungs-Token eines Kontos: ``{"new_email", "hat_echten_code", "schein"}``.
+
+        Unterscheidet echte prüfbare Codes von Schein-Zeilen
+        (``code_hash LIKE 'unbestaetigbar:%'``) und reinen Link-Tokens
+        (``code_hash IS NULL``), damit Schein-Versuche fremder Konten nicht
+        das Zieladressen-Limit der echten Besitzerin füllen.
         """
         row = self._conn.execute(
-            "SELECT token_hash, code_hash, code_attempts, new_email "
-            "FROM email_verification_tokens WHERE user_id = ? AND used = 0 "
-            "AND expires_at > ? AND code_hash IS NOT NULL",
+            "SELECT new_email, code_hash FROM email_verification_tokens "
+            "WHERE user_id = ? AND used = 0 AND expires_at > ? "
+            "LIMIT 1",
             (user_id, now),
         ).fetchone()
         if not row:
-            return "keiner"
-        if row["code_attempts"] >= max_versuche:
-            return "gesperrt"
-        if not hmac.compare_digest(str(row["code_hash"]), code_hash):
-            with self._conn:
-                self._conn.execute(
-                    "UPDATE email_verification_tokens SET code_attempts = code_attempts + 1 "
-                    "WHERE token_hash = ?", (row["token_hash"],))
-            return "gesperrt" if row["code_attempts"] + 1 >= max_versuche else "falsch"
-        with self._conn:
-            cur = self._conn.execute(
-                "UPDATE email_verification_tokens SET used = 1 "
-                "WHERE token_hash = ? AND used = 0", (row["token_hash"],))
-        if cur.rowcount != 1:
-            return "keiner"
-        return {"user_id": user_id, "new_email": row["new_email"]}
+            return None
+        code_hash = row["code_hash"]
+        schein = bool(code_hash and str(code_hash).startswith("unbestaetigbar:"))
+        return {
+            "new_email": row["new_email"],
+            "hat_echten_code": code_hash is not None and not schein,
+            "schein": schein,
+        }
 
     def peek_email_verification(self, token_hash: str, now: str) -> dict | None:
         """Wie ``consume_email_verification``, aber ohne den Token zu verbrennen.

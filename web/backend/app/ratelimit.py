@@ -140,17 +140,22 @@ register_duplicate_limiter = RateLimiter(max_calls=3, window_seconds=3600)
 register_notice_limiter = RateLimiter(max_calls=1, window_seconds=3600)
 forgot_password_limiter = RateLimiter(max_calls=5, window_seconds=900)
 verify_email_limiter = RateLimiter(max_calls=5, window_seconds=900)
-# Bestätigungscode eintippen: pro Konto. Die Sperre nach fünf Fehlversuchen je
-# Code sitzt im Store; das hier bremst zusätzlich das Durchprobieren über
-# viele frisch angeforderte Codes.
+# Bestätigungscode eintippen: pro Konto, pro IP und pro Zieladresse. Die
+# Sperre nach fünf Fehlversuchen je Code sitzt atomar im Store; die drei
+# Bremsen verhindern, dass viele Wegwerf-Konten parallel gegen dieselbe
+# fremde Adresse raten (F8/F33).
 verify_code_limiter = RateLimiter(max_calls=10, window_seconds=900)
-# Adresswechsel: angemeldet, verschickt aber zwei Mails je Aufruf — eine davon
-# an eine FREMDE, frei gewählte Adresse. Ohne Bremse wäre das ein Versandweg
-# für Belästigung auf unsere Kosten (Resend-Kontingent, unsere Absenderdomain).
-# Deshalb pro KONTO gezählt, nicht pro IP: Ein Konto ist die Einheit, an der
-# der Missbrauch hängt, und Mobilfunkanbieter bündeln viele Geräte hinter einer
-# Adresse. Fünf in einer Viertelstunde deckt jeden ehrlichen Tippfehler.
+verify_code_ip_limiter = RateLimiter(max_calls=15, window_seconds=900)
+verify_code_target_limiter = RateLimiter(max_calls=10, window_seconds=3600)
+# Adresswechsel: angemeldet, verschickt aber Mails an eine frei gewählte
+# Adresse. Pro KONTO (5/15 min), pro IP (10/h) und pro Zieladresse über alle
+# Konten hinweg (3/h, geteilt mit erneut-senden) gebremst (F8/F14).
 change_email_limiter = RateLimiter(max_calls=5, window_seconds=900)
+change_email_ip_limiter = RateLimiter(max_calls=10, window_seconds=3600)
+email_code_issue_target_limiter = RateLimiter(max_calls=3, window_seconds=3600)
+# Hinweis an eine bereits registrierte Adresse bei fremdem Adresswechsel:
+# höchstens einmal je Stunde (wie register_notice_limiter, F14).
+change_email_notice_limiter = RateLimiter(max_calls=1, window_seconds=3600)
 # Jede Prüfung des AKTUELLEN Passworts aus einer laufenden Sitzung heraus
 # (Passwort ändern, Adresse ändern, Konto löschen). Das Passwort ist die
 # Schwelle, die eine gestohlene Sitzung NICHT überspringen soll — ohne Bremse
