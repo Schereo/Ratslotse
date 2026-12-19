@@ -107,12 +107,14 @@ test.describe("Auth", () => {
       return { typen, fertig: () => page.off("request", mit) };
     };
 
-    // Ohne Konto, auf einer öffentlichen Seite (401 ist dort die Antwort).
+    // Ohne Konto, auf einer öffentlichen Seite: gar nicht. Ohne Sitzungs-Cookie
+    // kann die Antwort nur 401 sein; das Merk-Cookie des Proxys sagt es dem
+    // Skript im Kopf (lib/gast-merker.ts), und die Konsole bleibt leer.
     let z = zaehlen();
     await page.goto("/impressum");
     await page.waitForLoadState("networkidle");
     z.fertig();
-    expect(z.typen, "anonym").toHaveLength(1);
+    expect(z.typen, "anonym").toHaveLength(0);
 
     // Angemeldet, in der App-Hülle.
     await loginAdmin(page);

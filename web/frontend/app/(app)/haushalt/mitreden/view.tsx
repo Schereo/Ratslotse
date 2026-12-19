@@ -39,8 +39,12 @@ import { SchrittPfad } from "@/components/haushalt/schritt-pfad";
 import { Seitenbuehne, SeitenbuehneLaedt, ZaehlZahl } from "@/components/haushalt/seitenbuehne";
 import { deDatum } from "@/lib/haushalt-jahr";
 import { cn } from "@/lib/utils";
-import { TermineAbschnitt } from "@/components/haushalt/section-termine";
-import { StreitAbschnitt } from "@/components/haushalt/section-streit";
+import { TermineAbschnitt, termineBestand, WEG_URL } from "@/components/haushalt/section-termine";
+import { StreitAbschnitt, streitBestand, streitUrl } from "@/components/haushalt/section-streit";
+import { useSearchParams } from "next/navigation";
+import { useFetch } from "@/lib/use-fetch";
+import type { WegDaten } from "@/lib/haushalt-jahr";
+import type { StreitDaten } from "@/lib/haushalt-streit";
 
 /** Termine und Streit belegen sich mit dem Ratsinformationssystem; seit die
  *  Änderungslisten gelesen werden, kommt deren Dokumentquelle dazu — der
@@ -62,22 +66,31 @@ const MARKEN = [
 ];
 
 function MitredenInner() {
-  // Die Werte der Bühne kommen aus den Abschnitten selbst (`onBestand`) —
-  // derselbe Ratskalender wie der Zeitstrahl, dieselbe Streit-Quelle wie die
-  // Quellenzeile. Kein zweiter Abruf, keine zweite Wahrheit.
-  // `undefined` = lädt, `null`/leer = entschieden nichts.
-  const [termine, setTermine] = useState<{
-    naechster: { date: string; committee: string } | null;
-    phasen: { title: string; date: string | null; erledigt: boolean; aktuell: boolean }[];
-    year: number;
-  } | null | undefined>(undefined);
-  const [streit, setStreit] = useState<{ contributions: number; von: number; bis: number } | null | undefined>(undefined);
   // Der Tag in Berlin, mittags UTC: auf Server und im Browser derselbe Wert
   // (die Seite rendert für Gäste auf dem Server, s. section-termine.tsx).
   const heute = useMemo(() => {
     const tag = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
     return new Date(`${tag}T12:00:00Z`);
   }, []);
+  // Die Werte der Bühne: derselbe Ratskalender wie der Zeitstrahl, dieselbe
+  // Streit-Quelle wie die Quellenzeile — geteilte Abrufe, mit den Funktionen
+  // der Abschnitte gerechnet, damit die Bühne schon im Server-HTML steht.
+  // `undefined` = lädt, `null`/leer = entschieden nichts.
+  const weg = useFetch<WegDaten>(WEG_URL, { shared: true });
+  const termine = useMemo(
+    () => (weg.loading ? undefined : termineBestand(weg.data, heute)),
+    [weg.loading, weg.data, heute]);
+  const gewaehltesJahr = Number(useSearchParams().get("year")) || null;
+  const debatte = useFetch<StreitDaten>(streitUrl(gewaehltesJahr), { shared: true });
+  const streitJetzt = debatte.loading ? undefined : streitBestand(debatte.data);
+  // Beim Jahrgangswechsel lädt der Wortlaut neu; gezählt wird über alle
+  // Jahrgänge, die Zahl bleibt also dieselbe — sie bleibt stehen, statt dass
+  // die Bühne kurz auf den Platzhalter fällt.
+  const [streitVorher, setStreitVorher] = useState(streitJetzt);
+  if (streitJetzt !== undefined && JSON.stringify(streitJetzt) !== JSON.stringify(streitVorher)) {
+    setStreitVorher(streitJetzt);
+  }
+  const streit = streitJetzt ?? streitVorher;
   return (
     <Quellenkontext keys={QUELLEN}>
       <div className="flex flex-col gap-4">
@@ -207,11 +220,11 @@ function MitredenInner() {
             Überschrift sonst zu, wenn jemand mit einem `#anker` von außen
             kommt — dann läuft unser eigener Sprung-Rechner gar nicht. */}
         <section id="termine" className={ANKER_KLASSE}>
-          <TermineAbschnitt onBestand={setTermine} />
+          <TermineAbschnitt />
         </section>
 
         <section id="streit" className={`${ANKER_KLASSE} border-t border-border pt-4`}>
-          <StreitAbschnitt onBestand={setStreit} />
+          <StreitAbschnitt />
         </section>
 
         {/* Die Anschlussstelle zum Labor — bewusst eine Karte statt nur des

@@ -649,21 +649,37 @@ function SteckbriefTeil({ aktiv, year, alleJahre, aufSchliessen }: {
   );
 }
 
-export function ProdukteAbschnitt({ onBestand }: {
-  /** Meldet den ungefilterten Bestand des angezeigten Jahres nach oben — die
-   *  Seitenbühne im Kopf zeigt dieselbe Zahl wie der Satz dieses Abschnitts,
-   *  aus derselben Antwort (H5-02: „gemessen aus denselben Loadern wie der
-   *  Fließtext"). Aus den Facetten, nicht aus `treffer`: Die Facetten zählen
-   *  das ganze Jahr, egal welcher Filter gerade gesetzt ist. */
-  onBestand?: (b: {
-    count: number;
-    year: number;
-    /** Die drei größten Aufgaben nach Zuschussbedarf — fürs Minibild der
-     *  Bühne, mit echten Namen statt einer abstrakten Baum-Skizze
-     *  (Tim, 26.08.). `value` ist der Zuschussbedarf in Euro. */
-    beispiele: { name: string; value: number }[];
-  } | null) => void;
-} = {}) {
+/** The unfiltered list of the latest year — the backend picks the year
+ *  itself, so the address is fixed and the server can load it in advance
+ *  (`HAUSHALT_SEEDS`). The care-duty page asks for the same address. */
+export const PRODUKTE_URL = "/council/budget/products";
+
+/** The unfiltered holdings of the shown year — the stage in the head shows
+ *  the same number as this section's sentence, from the same answer (H5-02:
+ *  "measured from the same loaders as the running text"). A pure function,
+ *  so the stage is in the server HTML too (see `konzernBestand`).
+ *
+ *  `beispiele` are the three largest tasks by net subsidy — for the stage's
+ *  mini picture, with real names instead of an abstract tree sketch (Tim,
+ *  26.08.). `value` is the net subsidy in euros. */
+export function produkteBestand(data: ProdukteAntwort | null): {
+  count: number;
+  year: number;
+  beispiele: { name: string; value: number }[];
+} | null {
+  if (!data?.products.length || data.year == null) return null;
+  // Net subsidy only (net > 0), descending. Until 09/2026 this sorted by
+  // AMOUNT — then "Rechnungswesen" (+405.8 m € surplus, the taxes come in
+  // there) stood on top as the "largest subsidy".
+  const beispiele = data.products
+    .filter((pr) => netto(pr) > 0)
+    .sort((a, b) => netto(b) - netto(a))
+    .slice(0, 3)
+    .map((pr) => ({ name: pr.product_name, value: netto(pr) }));
+  return { count: data.products.length, year: data.year, beispiele };
+}
+
+export function ProdukteAbschnitt() {
   const router = useRouter();
   const params = useSearchParams();
   const nr = params.get("nr") ?? "";
@@ -691,6 +707,9 @@ export function ProdukteAbschnitt({ onBestand }: {
 
   const abfrage = useMemo(() => {
     if (!year) return null;
+    // Unfiltered: the fixed address the server already loaded (same year —
+    // the backend takes the latest with a product level, like `year` here).
+    if (!entprellt.trim() && !office && !spielraum && !nr) return PRODUKTE_URL;
     const p = new URLSearchParams({ year: String(year) });
     if (entprellt.trim()) p.set("q", entprellt.trim());
     if (office) p.set("office", office);
@@ -699,7 +718,7 @@ export function ProdukteAbschnitt({ onBestand }: {
     return `/council/budget/products?${p}`;
   }, [year, entprellt, office, spielraum, nr]);
 
-  const { data, loading } = useFetch<ProdukteAntwort>(abfrage);
+  const { data, loading } = useFetch<ProdukteAntwort>(abfrage, { shared: abfrage === PRODUKTE_URL });
   // EIN Zähler für Hero, Einleitung, Amt-Filter und Trefferzeile: die
   // ungefilterte Liste. Die Amts-Facetten zählten nur Produkte MIT Amt (70),
   // die Liste zeigte 77 — die sieben nicht rechtsfähigen Stiftungen haben
@@ -708,28 +727,6 @@ export function ProdukteAbschnitt({ onBestand }: {
   useEffect(() => {
     if (data && !entprellt.trim() && !office && !spielraum) setGesamtUngefiltert(data.products.length);
   }, [data, entprellt, office, spielraum]);
-
-  useEffect(() => {
-    if (!onBestand) return;
-    // `null` = entschieden nichts (kein Jahr, keine Produkte) — die Bühne
-    // entfällt dann, statt ewig zu laden.
-    if (!uebersicht.loading && year == null) { onBestand(null); return; }
-    if (loading || !data || !year) return;
-    // Nur der UNGEFILTERTE Stand wird gemeldet: Die Bühne beschreibt die
-    // Seite, nicht die gerade getippte Suche — beim Filtern bleibt der
-    // zuletzt gemeldete Bestand stehen.
-    if (entprellt.trim() || office || spielraum) return;
-    const count = data.products.length;
-    // Nur Zuschussbedarf (netto > 0), absteigend. Bis 09/2026 wurde nach dem
-    // BETRAG sortiert — dann stand „Rechnungswesen" (+405,8 Mio. € Überschuss,
-    // dort laufen die Steuern ein) als „größter Zuschussbedarf" ganz oben.
-    const beispiele = data.products
-      .filter((pr) => netto(pr) > 0)
-      .sort((a, b) => netto(b) - netto(a))
-      .slice(0, 3)
-      .map((pr) => ({ name: pr.product_name, value: netto(pr) }));
-    onBestand(count > 0 ? { count, year, beispiele } : null);
-  }, [onBestand, uebersicht.loading, loading, data, year, entprellt, office, spielraum]);
 
   // Leerzustand mit „Ähnlich klingen" (H4-04): Erst wenn die gefilterte
   // Suche wirklich leer ist, wird einmal die ungefilterte Liste geholt und

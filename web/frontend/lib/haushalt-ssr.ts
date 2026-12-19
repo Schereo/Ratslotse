@@ -89,6 +89,7 @@ export const HAUSHALT_SEEDS: Record<string, readonly string[]> = {
   "/haushalt/produkte": [
     "/council/budget?felder=years,product_years,taxes,tax_capacity",
     "/council/budget?felder=product_years",
+    "/council/budget/products",
     DOKUMENTE,
   ],
   "/haushalt/pruefung": [

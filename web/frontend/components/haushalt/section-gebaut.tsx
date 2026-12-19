@@ -44,7 +44,7 @@
 // Investitionstätigkeit" fällt — was das ist, sagt die Quelle nicht, und wir
 // erfinden es nicht dazu.
 
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
 import { useFetch } from "@/lib/use-fetch";
@@ -207,13 +207,39 @@ function AnlagenBlock({ daten }: { daten: GebautDaten | null }) {
   );
 }
 
-export function GebautAbschnitt({ onBestand }: {
-  /** Meldet die Jahrgänge des Gebaut-Bilds nach oben — die Seitenbühne im
-   *  Kopf nennt dieselbe Zahl wie die NahtSäulen, aus derselben Antwort
-   *  (H5-02). `luecken` sind die Jahre, die als Lücke im Bild stehen. */
-  onBestand?: (b: { jahrgaenge: number; luecken: number[] } | null) => void;
-} = {}) {
-  const { data, loading } = useFetch<GebautDaten>("/council/budget/assets");
+export const ANLAGEN_URL = "/council/budget/assets";
+
+/** The one series of the picture: all years of both rule sets ascending,
+ *  gaps as data in between (GB-00 contract). Values in million €. */
+function nahtJahreAus(alle: ReturnType<typeof reihen>): NahtJahr[] {
+  const js: NahtJahr[] = [];
+  for (const r of alle) {
+    for (const z of r.years) {
+      js.push({
+        year: z.year,
+        teile: z.arten.map((a) => ({ art: a.title, value: a.amount / 1e6 })),
+      });
+    }
+    for (const l of r.fehlend) js.push({ year: l.year, fehlt: lueckeGrund(l) });
+  }
+  return js.sort((a, b) => a.year - b.year);
+}
+
+/** The years of the "built" picture — the stage in the head names the same
+ *  number as the seam columns, from the same answer (H5-02). `luecken` are
+ *  the years that stand as a gap in the picture. A pure function, so the
+ *  stage is in the server HTML too. */
+export function gebautBestand(data: GebautDaten | null): { jahrgaenge: number; luecken: number[] } | null {
+  const nahtJahre = nahtJahreAus(reihen(data));
+  if (!nahtJahre.length) return null;
+  return {
+    jahrgaenge: nahtJahre.filter((j) => !("fehlt" in j && j.fehlt)).length,
+    luecken: nahtJahre.filter((j) => "fehlt" in j && j.fehlt).map((j) => j.year),
+  };
+}
+
+export function GebautAbschnitt() {
+  const { data, loading } = useFetch<GebautDaten>(ANLAGEN_URL, { shared: true });
 
   const alle = useMemo(() => reihen(data ?? null), [data]);
   const juengste = useMemo(() => juengsteReihe(data ?? null), [data]);
@@ -221,30 +247,7 @@ export function GebautAbschnitt({ onBestand }: {
     () => alle.filter((r) => r.key !== juengste?.key),
     [alle, juengste]);
 
-  // Die eine Reihe des Bildes: alle Jahre beider Regelwerke aufsteigend,
-  // Lücken als Daten dazwischen (GB-00-Vertrag). Werte in Mio. €.
-  const nahtJahre = useMemo<NahtJahr[]>(() => {
-    const js: NahtJahr[] = [];
-    for (const r of alle) {
-      for (const z of r.years) {
-        js.push({
-          year: z.year,
-          teile: z.arten.map((a) => ({ art: a.title, value: a.amount / 1e6 })),
-        });
-      }
-      for (const l of r.fehlend) js.push({ year: l.year, fehlt: lueckeGrund(l) });
-    }
-    return js.sort((a, b) => a.year - b.year);
-  }, [alle]);
-
-  useEffect(() => {
-    if (!onBestand || loading) return;
-    if (!nahtJahre.length) { onBestand(null); return; }
-    onBestand({
-      jahrgaenge: nahtJahre.filter((j) => !("fehlt" in j && j.fehlt)).length,
-      luecken: nahtJahre.filter((j) => "fehlt" in j && j.fehlt).map((j) => j.year),
-    });
-  }, [onBestand, loading, nahtJahre]);
+  const nahtJahre = useMemo<NahtJahr[]>(() => nahtJahreAus(alle), [alle]);
 
   // Die Naht liegt zwischen dem letzten Jahr der älteren und dem ersten der
   // jüngeren Reihe — gerechnet aus den Daten, nicht hart codiert.

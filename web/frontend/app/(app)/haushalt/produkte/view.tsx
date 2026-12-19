@@ -12,7 +12,6 @@
 // Steckbrief eines einzelnen Teilhaushalts. Er hat bewusst keinen Schritt im
 // Wegweiser — man kommt dorthin aus der Liste, nicht der Reihe nach.
 
-import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { QuellenSchluessel } from "@/lib/haushalt-quellen";
@@ -22,7 +21,9 @@ import { SchrittKicker, SchrittWeiter } from "@/components/haushalt/schritt-weit
 import { SchrittPfad } from "@/components/haushalt/schritt-pfad";
 import { Seitenbuehne, SeitenbuehneLaedt, ZaehlZahl } from "@/components/haushalt/seitenbuehne";
 import { BereicheAbschnitt } from "@/components/haushalt/section-bereiche";
-import { ProdukteAbschnitt } from "@/components/haushalt/section-produkte";
+import { PRODUKTE_URL, ProdukteAbschnitt, produkteBestand } from "@/components/haushalt/section-produkte";
+import { useFetch } from "@/lib/use-fetch";
+import type { ProdukteAntwort } from "@/lib/haushalt";
 
 /** Ausgeschrieben, nicht zusammengesetzt: `tests/test_quellen_dokumente.py`
  *  liest die Literale dieser Liste. Vereinigung beider Abschnitte, in
@@ -47,14 +48,12 @@ const MARKEN = [
 ];
 
 function ProdukteSeiteInner() {
-  // Die eine Zahl der Bühne kommt aus dem Produkte-Abschnitt selbst
-  // (`onBestand`) — dieselbe Antwort, die unten den Satz „Hier stehen N
-  // davon …" trägt. Kein zweiter Abruf, keine zweite Wahrheit.
-  // `undefined` = lädt (Platzhalter hält die Höhe), `null` = entschieden
-  // nichts (keine Bühne), sonst die Werte.
-  const [balance, setBestand] = useState<{
-    count: number; year: number; beispiele: { name: string; value: number }[];
-  } | null | undefined>(undefined);
+  // Die eine Zahl der Bühne: dieselbe Antwort, die unten den Satz „Hier
+  // stehen N davon …" trägt, mit der Funktion des Abschnitts gerechnet —
+  // geteilter Abruf, schon im Server-HTML. `undefined` = lädt (Platzhalter
+  // hält die Höhe), `null` = entschieden nichts (keine Bühne).
+  const produkte = useFetch<ProdukteAntwort>(PRODUKTE_URL, { shared: true });
+  const balance = produkte.loading ? undefined : produkteBestand(produkte.data);
   return (
     // KEIN gemeinsames `year`: Die Bereichs-Übersicht zeigt den jüngsten
     // Ansatz, die Produktebene den jüngsten Jahrgang MIT Produktdaten — und
@@ -126,7 +125,7 @@ function ProdukteSeiteInner() {
         </section>
 
         <section id="produkte" className={`${ANKER_KLASSE} border-t border-border pt-4`}>
-          <ProdukteAbschnitt onBestand={setBestand} />
+          <ProdukteAbschnitt />
         </section>
 
         <SchrittWeiter href="/haushalt/produkte" />
