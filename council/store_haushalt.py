@@ -707,11 +707,14 @@ class HaushaltMixin(StoreBasis):
         """How many measures the programme lists over all years — the number
         a page names without loading every year's rows."""
         try:
-            return self._conn.execute(
+            zeile = self._conn.execute(
                 "SELECT COUNT(*) FROM council_investment_measures "
-                "WHERE level = 'measure'").fetchone()[0]
-        except sqlite3.OperationalError:
+                "WHERE level = 'measure'").fetchone()
+        except sqlite3.OperationalError as fehler:
+            if not tabelle_fehlt(fehler):
+                raise
             return 0
+        return int(zeile[0]) if zeile else 0
 
     def get_investitionsmassnahmen(self, year: int | None = None,
                                    sub_budget_no: int | None = None,

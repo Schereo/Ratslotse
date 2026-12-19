@@ -2972,8 +2972,8 @@ export interface paths {
          *     zwei Rundreisen für einen Seitenfuß.
          *
          *     ``keys`` (kommagetrennt) schneidet auf die Quellen einer Seite: Jede zitiert
-         *     zwei bis vierzehn der rund dreißig, die ganze Liste sind 470 KB — für
-         *     Gäste steckt sie im HTML jeder Haushaltsseite
+         *     zwei bis vierzehn der rund dreißig, die ganze Liste sind 470 KB, und für
+         *     Gäste lädt jede Haushaltsseite sie beim ersten Aufruf mit
          *     (``web/frontend/lib/haushalt-ssr.ts``). ``editions`` bleibt vollständig,
          *     sie ist klein. Ein unbekannter Schlüssel fehlt einfach, wie oben.
          */
@@ -37305,4 +37305,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 0438ca38de91fa1ec1be03bb993cca02bc61b9dd84f97e7aa8da072e20591d15
+// vertrag-sha256: 3a8db875705f981c86687f5c30756978eaba244e9cb14b70bb5455d1e5d724bb

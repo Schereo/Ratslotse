@@ -1495,20 +1495,22 @@ def haushalt_dokumente(
     zwei Rundreisen für einen Seitenfuß.
 
     ``keys`` (kommagetrennt) schneidet auf die Quellen einer Seite: Jede zitiert
-    zwei bis vierzehn der rund dreißig, die ganze Liste sind 470 KB — für
-    Gäste steckt sie im HTML jeder Haushaltsseite
+    zwei bis vierzehn der rund dreißig, die ganze Liste sind 470 KB, und für
+    Gäste lädt jede Haushaltsseite sie beim ersten Aufruf mit
     (``web/frontend/lib/haushalt-ssr.ts``). ``editions`` bleibt vollständig,
     sie ist klein. Ein unbekannter Schlüssel fehlt einfach, wie oben."""
     # Läuft auf jeder der 15 Haushalts-Seiten mit und ändert sich nur mit dem
     # Ingest — einmal je Datenstand (app/response_cache.py).
-    alles = response_cache.cached("council.budget_documents", [store], lambda: {
-        "documents": store.haushalt_dokumente(),
-        "editions": store.haushalt_jahrgaenge()})
+    alles = response_cache.cached("council.budget_documents", [store], lambda: BudgetDocuments(
+        documents=store.haushalt_dokumente(),
+        editions=store.haushalt_jahrgaenge()))
     if keys is None:
         return alles
     gewuenscht = set(keys.split(","))
-    return {"documents": {k: v for k, v in alles["documents"].items() if k in gewuenscht},
-            "editions": alles["editions"]}
+    dokumente: dict[str, object] = alles["documents"]
+    return BudgetDocuments(
+        documents={k: v for k, v in dokumente.items() if k in gewuenscht},
+        editions=alles["editions"])
 
 
 @router.get("/budget")
