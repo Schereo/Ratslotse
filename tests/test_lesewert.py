@@ -92,3 +92,13 @@ def test_writers_are_compared_over_their_common_questions():
     # Same writer twice (before and after a follow-up search) is no writer comparison.
     again = [{**t, "system": "a2"} for t in worse]
     assert lesewert.writer_order(better + [{**t, "writer": "a"} for t in again], "rating", "reading_value") == (0, 0)
+
+
+def test_the_overall_impression_counts_half_and_cannot_lift_the_cap():
+    good: dict[str, float] = dict.fromkeys(lesewert.CRITERIA, 5.0)
+    assert lesewert.reading_value(good) == 1.0
+    assert lesewert.reading_value(good, impression=6) == 0.8
+    # "Nothing documented" is honest, and the impression likes honest.
+    empty = {**good, "answer_first": 1.0}
+    assert lesewert.reading_value(empty, impression=9) == lesewert.NO_ANSWER_CAP
+    assert lesewert.reading_value(good, broken=True, impression=9) == lesewert.NO_ANSWER_CAP
