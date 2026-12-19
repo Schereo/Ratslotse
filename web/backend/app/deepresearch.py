@@ -556,24 +556,57 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
             # aus der Akte des Vorgangs wie in /ask — neueste Beschlüsse,
             # passende Wortbeiträge samt jüngster Aussagen der Verwaltung,
             # neueste Pressemitteilungen (council/akte_suche.py).
+            akte: dict | None = None
             if features.an("akten-suche") and candidates:
                 try:
                     from council import akte_suche
                     if direkte or not akte_suche.sammlungsfrage(job.suchfrage):
                         akte = akte_suche.material(store, job.suchfrage, candidates)
+                        if akte.get("curated"):
+                            from council import themenakten as _themenakten
+
+                            d_key = str((akte.get("akte") or {}).get("curated_dossier") or "")
+                            presse_rows, candidates, debatten_rows = _themenakten.filter_foreign_context(
+                                d_key, job.suchfrage,
+                                press=presse_rows,
+                                decisions=candidates,
+                                speeches=debatten_rows,
+                                keep_decision_ids=set(akte.get("all_decision_ids") or ()),
+                                keep_press_ids={int(p["id"]) for p in akte["press"]},
+                                keep_speech_ids={int(w["id"]) for w in akte["speeches"]},
+                            )
                         have = {c["id"] for c in candidates}
                         candidates += [d for d in akte["decisions"]
                                        if d["id"] not in have][:akte_suche.BESCHLUESSE]
+                        if akte.get("curated"):
+                            # Kuratierte Kernbeschlüsse nach vorn sichern, damit
+                            # sie in der Recherche nicht hinter dem Kandidaten-Deckel liegen.
+                            cur_ids = {d["id"] for d in akte["decisions"][:akte_suche.BESCHLUESSE]}
+                            by_id = {c["id"]: c for c in candidates}
+                            promoted = [by_id[d["id"]] for d in akte["decisions"][:akte_suche.BESCHLUESSE]
+                                        if d["id"] in by_id]
+                            rest = [c for c in candidates if c["id"] not in cur_ids]
+                            candidates = promoted + rest
                         have = {d["id"] for d in debatten_rows}
                         neu = [w for w in akte["speeches"] if w["id"] not in have]
                         qa.parteien_aufloesen(store, neu)
                         debatten_rows += neu
+                        kurat_auszug = {
+                            p["id"]: p["auszug_kuratiert"]
+                            for p in akte["press"] if p.get("auszug_kuratiert")
+                        }
+                        if kurat_auszug:
+                            for p in presse_rows:
+                                if p["id"] in kurat_auszug:
+                                    p["auszug_kuratiert"] = kurat_auszug[p["id"]]
                         have = {p["id"] for p in presse_rows}
                         presse_rows += [p for p in akte["press"] if p["id"] not in have]
                 except Exception:  # noqa: BLE001 — die Akte ist Zusatz, nie Blocker
                     _log.exception("Akte nicht geladen")
             # Alte Reden bei Fragen ohne Rückblick nach hinten und gedeckelt (wie /ask).
-            debatten_rows = qa.alte_reden_hinten(debatten_rows, qa.alte_reden_grenze(job.suchfrage))
+            if not (akte and akte.get("curated")
+                    and "vorgeschichte" in ((akte.get("akte") or {}).get("subtopics") or ())):
+                debatten_rows = qa.alte_reden_hinten(debatten_rows, qa.alte_reden_grenze(job.suchfrage))
             # Beleg nachlesbar machen: PDF-URL des Protokolls je Beitrag
             # (deckungsgleich mit /ask, damit beide Wege gleich rendern).
             qa.protokolle_verlinken(store, debatten_rows)

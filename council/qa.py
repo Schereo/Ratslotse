@@ -2204,7 +2204,7 @@ ALTE_REDEN_JAHRE = 8
 _RUECKBLICK_RE = re.compile(
     r"\b(jemals|je\s+(?:schon|einmal|zuvor)|schon\s+(?:mal|einmal|fr(?:ü|ue)her)|irgendwann|"
     r"fr(?:ü|ue)her|damals|seit\s+wann|erstmal[sig]\w*|zum\s+ersten\s+mal|urspr(?:ü|ue)nglich|"
-    r"einst|geschichte|historisch\w*|vor\s+(?:\d+|zehn|zwanzig|drei(?:ß|ss)ig|vielen)\s+jahren)",
+    r"einst|geschichte|vorgeschichte|historie|historisch\w*|vor\s+(?:\d+|zehn|zwanzig|drei(?:ß|ss)ig|vielen)\s+jahren)",
     re.I)
 
 
@@ -7333,22 +7333,39 @@ def _answer_messages(question: str, candidates: list[dict], typ: str = "topic",
                 "themenfremden neueren Beschluss als Antwort dar."
             )
         else:
+            in_akte = bool(akte and latest and latest["id"] in set(akte.get("decision_ids") or ()))
             anker = ""
             if latest:
-                anker = (
-                    f" Der ERSTE Kontext-Eintrag [{latest['id']}] vom "
-                    f"{latest.get('session_date') or 'unbekannten Datum'} ist die "
-                    f"deterministisch ermittelte neueste echte Entscheidung "
-                    f"(Ergebnis: {latest.get('outcome') or 'unbekannt'})."
+                if in_akte:
+                    anker = (
+                        f" Der Beschluss [{latest['id']}] vom "
+                        f"{latest.get('session_date') or 'unbekannten Datum'} in der "
+                        f"AKTE DES VORGANGS ist die deterministisch ermittelte neueste "
+                        f"echte Entscheidung (Ergebnis: {latest.get('outcome') or 'unbekannt'})."
+                    )
+                else:
+                    anker = (
+                        f" Der ERSTE Kontext-Eintrag [{latest['id']}] vom "
+                        f"{latest.get('session_date') or 'unbekannten Datum'} ist die "
+                        f"deterministisch ermittelte neueste echte Entscheidung "
+                        f"(Ergebnis: {latest.get('outcome') or 'unbekannt'})."
+                    )
+            if in_akte:
+                ortsregel += (
+                    "\nCHRONOLOGIE: Die Frage verlangt ausdrücklich das Neueste. "
+                    "Beginne den ERSTEN Satz zwingend mit der neuesten echten Entscheidung "
+                    "und ihrem Datum. Unterscheide angenommene/abgelehnte Beschlüsse klar "
+                    f"von bloßen Berichten oder Kenntnisnahmen.{anker}"
                 )
-            ortsregel += (
-                "\nCHRONOLOGIE: Die Frage verlangt ausdrücklich das Neueste. Die "
-                "neueste echte Entscheidung steht im Kontext absichtlich an erster "
-                "Stelle; die übrigen Vorgänge folgen neueste zuerst. Beginne den ERSTEN "
-                "Satz zwingend mit dieser Entscheidung und ihrem Datum. Unterscheide "
-                "angenommene/abgelehnte Beschlüsse klar von bloßen Berichten oder "
-                f"Kenntnisnahmen.{anker}"
-            )
+            else:
+                ortsregel += (
+                    "\nCHRONOLOGIE: Die Frage verlangt ausdrücklich das Neueste. Die "
+                    "neueste echte Entscheidung steht im Kontext absichtlich an erster "
+                    "Stelle; die übrigen Vorgänge folgen neueste zuerst. Beginne den ERSTEN "
+                    "Satz zwingend mit dieser Entscheidung und ihrem Datum. Unterscheide "
+                    "angenommene/abgelehnte Beschlüsse klar von bloßen Berichten oder "
+                    f"Kenntnisnahmen.{anker}"
+                )
     # Plan „Akte“, Phase 4 (Schalter `akten-zeitleiste`): Was zum Vorgang
     # gehört, steht EINMAL — als Zeitleiste im Block „AKTE“, nicht zusätzlich in
     # den Blöcken für Beschlüsse, Debatten und Presse.
