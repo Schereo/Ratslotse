@@ -62,7 +62,13 @@ def sammeln(exc: BaseException, methode: str, route: str | None,
     """
     try:
         from kern import fehler as fehlerhilfe
+        from kern.maintenance import WartungAktiv
         from kern.store import Store
+
+        # Die Release-Wartung ist ein Zustand, kein Fehler — und die Datenbank,
+        # in die der Eintrag ginge, ist in dieser Zeit ohnehin gesperrt.
+        if isinstance(exc, WartungAktiv):
+            return None
 
         # Ohne getroffene Route ist der Pfad das, was der Aufrufer geschickt
         # hat — fremde Eingabe. Er gehört weder in die Mail noch in den
