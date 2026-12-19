@@ -161,13 +161,14 @@ def _ein_fenster(text: str, model: str) -> list[dict]:
         # Reasoning frisst dort das Output-Budget und liefert null content.
         # (Bei Gemini gemessen wirkungslos — Flag dort bewusst weggelassen.)
         extra = {"extra_body": {"reasoning": {"enabled": False}}}
-    messages = [{"role": "user",
-                 "content": prompts.render("speeches_extract", text=text)}]
+    messages = [{"role": "system", "content": prompts.render("speeches_extract")},
+                {"role": "user", "content": f"PROTOKOLL-AUSSCHNITT:\n{text}"}]
     last_err: Exception = ValueError("no response")
     for versuch in range(2):
         resp = llm.chat_complete(
             model=model, _feature="speeches", temperature=0,
-            _allow_empty_response=True,
+            _allow_empty_response=True, _tarif="flex", _geduld=True,
+            _ersatz=llm.ersatz_fuer(model, lange_ausgabe=True),
             max_tokens=16000, messages=messages, **extra,
         )
         # Dieser Batch-Pfad behält zwei lokale Versuche: Das Protokoll bleibt

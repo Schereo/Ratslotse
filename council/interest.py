@@ -54,6 +54,9 @@ def rate_batch(decisions: list[dict]) -> list[tuple[int, int, str]]:
             max_tokens=2000,
             temperature=0.2,
             _feature="interest_rating",
+            _tarif="flex",
+            _geduld=True,
+            _ersatz=llm.ersatz_fuer(MODEL),
         )
         data = modell_json.objekt(resp.choices[0].message.content)
     except Exception:  # noqa: BLE001 — nächster Lauf versucht es erneut

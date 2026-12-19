@@ -203,3 +203,21 @@ def test_summary_zeigt_kosten_je_modell(usage_db):
     assert [(m["model"], m["calls"]) for m in f["by_model"]] == [
         ("openai/gpt-6-sol", 2), ("openai/gpt-6-luna", 1)]
     assert f["by_model"][0]["cost"] == pytest.approx(0.112)
+
+
+def test_seit_summiert_cached_tokens(usage_db):
+    """Prompt-Cache-Anteil fuer den Modell-Pruefstand: NULL-Zeilen zaehlen
+    nicht als Cache-Angabe, echte Werte werden summiert."""
+    marke = usage.jetzt_utc()
+    usage.record("impact_rating", "openai/gpt-6-luna", 1000, 100, cost_usd=0.001, cached_tokens=600)
+    usage.record("impact_rating", "openai/gpt-6-luna", 500, 50, cost_usd=0.001, cached_tokens=None)
+    k = usage.seit("impact_rating", marke)
+    assert k["prompt_tokens"] == 1500
+    assert k["cached_tokens"] == 600
+    assert k["mit_cache_angabe"] == 1
+
+    marke2 = usage.jetzt_utc()
+    usage.record("entity_ner", "deepseek/deepseek-v4-pro", 400, 40, cost_usd=0.001, cached_tokens=None)
+    k2 = usage.seit("entity_ner", marke2)
+    assert k2["cached_tokens"] == 0
+    assert k2["mit_cache_angabe"] == 0

@@ -526,7 +526,7 @@ def run(main: CitiesStore, rats: CouncilStore, ann: Annotator,
     t0 = time.time()
 
     def eine_stimme(p: dict, belege: list[Evidence], klasse: dict,
-                    korb: list[float] | None = None):
+                    korb: list[float] | None = None, user_text: str | None = None):
         """Ein Aufruf ans Modell — gibt die geprüfte Nutzlast oder ``None``.
 
         ``korb`` sammelt die Kosten DIESES Aufrufs. Er gehört dem Aufrufer,
@@ -534,19 +534,22 @@ def run(main: CitiesStore, rats: CouncilStore, ann: Annotator,
         alle Arbeiter, und eine Differenz darauf schreibt einer Vorlage zu,
         was in derselben Zeitspanne alle anderen verbraucht haben.
         """
+        if user_text is None:
+            user_text = prompts.render(
+                ann.prompt_user,
+                paper=paper_text(p, klasse, texte_je.get(p["id"]),
+                                 ann, aufwand.get(p["id"])),
+                cluster=cluster_je.get(p["id"], ""),
+                evidence=evidence_text(belege))
         try:
             extra = {}
             antwort = llm.chat_complete(
                 model=ann.model, response_format={"type": "json_object"},
                 messages=[{"role": "system", "content": system},
-                          {"role": "user", "content": prompts.render(
-                              ann.prompt_user,
-                              paper=paper_text(p, klasse, texte_je.get(p["id"]),
-                                               ann, aufwand.get(p["id"])),
-                              cluster=cluster_je.get(p["id"], ""),
-                              evidence=evidence_text(belege))}],
+                          {"role": "user", "content": user_text}],
                 temperature=ann.temperature, **ann.token_args(),
-                extra_body=extra, timeout=LLM_TIMEOUT_S, _feature=ann.feature)
+                extra_body=extra, timeout=LLM_TIMEOUT_S, _feature=ann.feature,
+                _tarif="flex", _ersatz=llm.ersatz_fuer(ann.model))
         except Exception as e:  # noqa: BLE001 — eine Vorlage, nicht der Lauf
             with sperre:
                 stand["errors"] += 1
@@ -616,8 +619,14 @@ def run(main: CitiesStore, rats: CouncilStore, ann: Annotator,
         # die Summe über alle Urteile ergab $1.611 für einen Lauf, der
         # $15,57 gekostet hat. Der Lauf-Gesamtwert war immer richtig — nur
         # die Zahl an der einzelnen Vorlage war es nie.
+        user_text = prompts.render(
+            ann.prompt_user,
+            paper=paper_text(p, klasse, texte_je.get(p["id"]),
+                             ann, aufwand.get(p["id"])),
+            cluster=cluster_je.get(p["id"], ""),
+            evidence=evidence_text(belege))
         korb: list[float] = []
-        stimmen = [x for x in (eine_stimme(p, belege, klasse, korb)
+        stimmen = [x for x in (eine_stimme(p, belege, klasse, korb, user_text=user_text)
                                for _ in range(VOTES))
                    if x is not None]
         kosten = sum(korb)
