@@ -23,6 +23,11 @@ visit there looked like "signed in and did nothing". A new page pattern now
 goes into ``AREAS`` or, deliberately, into ``NO_AREA`` —
 ``tests/test_activity_areas.py`` holds the two lists against
 ``seitenaufrufe.ROUTEN``.
+
+**The iOS app reports the same patterns** (since 12/2026, before that it sent
+nothing and an app-only account showed minutes without an area): each screen
+maps to the web path of its page (``AppRouter.activityPath`` in
+``ios/Packages/RatslotseAPI``), so no second list exists here.
 """
 from __future__ import annotations
 
