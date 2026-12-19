@@ -163,8 +163,8 @@ is public.
 
 Its own environment next to prod, with its own databases and secrets (no mail
 sending, no crons). Since 12/2026 it is a system container (Incus) on the prod
-VM with its own network address and a fixed memory limit (5 GB plus the VM's
-swap); "dev VM" in these docs means that container. **No basic auth since 17.10.2026** — it got in the way of MCP
+VM with its own network address and fixed limits (7 GB of memory, 2 GB of
+the VM's swap); "dev VM" in these docs means that container. **No basic auth since 17.10.2026** — it got in the way of MCP
 access (basic auth and bearer tokens both want the `Authorization` header),
 and sign-in happens via an account anyway. Two things keep dev closed since
 then: `SIGNUP_REQUIRES_APPROVAL=1` in `.env` (new accounts start as
