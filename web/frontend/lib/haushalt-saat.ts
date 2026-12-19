@@ -74,14 +74,46 @@ function lager(): Lager {
  *  renders only the RSC payload — its entry is never picked up and expires. */
 const WARTEN_MS = 15_000;
 
+/** More entries than renders in flight ever need. The oldest goes first; under
+ *  a flood of navigations the store stays bounded instead of holding 15 s of
+ *  answers. */
+const LAGER_MAX = 256;
+
+/** The addresses pages rendered lately: `/haushalt-daten` answers only these.
+ *  Without the list the route took any budget address with any query — 16
+ *  backend requests per call, each a new entry in Next's data cache, and none
+ *  counted against the caller's request limit (the backend sees this server,
+ *  not the browser). */
+const ANGEKUENDIGT = Symbol.for("ratslotse.haushalt-saat.pfade");
+const ANGEKUENDIGT_MAX = 4096;
+
+function angekuendigt(): Map<string, number> {
+  const g = globalThis as unknown as Record<symbol, Map<string, number> | undefined>;
+  return (g[ANGEKUENDIGT] ??= new Map());
+}
+
 /** Keeps the answers for the SSR render of this request; returns the key. */
 export function saatAblegen(daten: Saat): string {
   const l = lager();
   const jetzt = Date.now();
   for (const [k, v] of l) if (v.bis < jetzt) l.delete(k);
+  while (l.size >= LAGER_MAX) l.delete(l.keys().next().value!);
   const id = crypto.randomUUID();
   l.set(id, { daten, bis: jetzt + WARTEN_MS });
+  const a = angekuendigt();
+  for (const pfad of Object.keys(daten)) {
+    a.delete(pfad); // re-insert: the Map's order is the eviction order
+    a.set(pfad, jetzt + SAAT_FRISCH * 1000);
+  }
+  while (a.size > ANGEKUENDIGT_MAX) a.delete(a.keys().next().value!);
   return id;
+}
+
+/** Whether a page of this process rendered with `pfad` within the last
+ *  `SAAT_FRISCH` seconds. After a deploy the other colour knows none yet —
+ *  the browser then loads those answers itself, as without a seed. */
+export function saatAngekuendigt(pfad: string): boolean {
+  return (angekuendigt().get(pfad) ?? 0) > Date.now();
 }
 
 /** The answers of this request on the server; `undefined` in the browser.

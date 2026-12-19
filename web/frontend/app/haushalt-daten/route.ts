@@ -8,13 +8,16 @@
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { BackendUnavailable, fetchPublic } from "@/lib/server-fetch";
-import { SAAT_FRISCH, SAAT_MAX, saatPfadErlaubt } from "@/lib/haushalt-saat";
+import { SAAT_FRISCH, SAAT_MAX, saatAngekuendigt, saatPfadErlaubt } from "@/lib/haushalt-saat";
 
 export async function GET(req: NextRequest) {
-  const pfade = req.nextUrl.searchParams.getAll("p");
-  if (!pfade.length || pfade.length > SAAT_MAX || !pfade.every(saatPfadErlaubt)) {
+  const verlangt = req.nextUrl.searchParams.getAll("p");
+  if (!verlangt.length || verlangt.length > SAAT_MAX || !verlangt.every(saatPfadErlaubt)) {
     return NextResponse.json({ detail: "Nur Adressen des Haushalts." }, { status: 400 });
   }
+  // Only what a page of this process rendered with lately (saatAngekuendigt);
+  // the rest the browser loads itself.
+  const pfade = [...new Set(verlangt)].filter(saatAngekuendigt);
   const antworten = await Promise.all(pfade.map(async (p) => {
     try {
       return [p, await fetchPublic<unknown>(p, { revalidate: SAAT_FRISCH, timeoutMs: 5000 })] as const;
@@ -24,11 +27,13 @@ export async function GET(req: NextRequest) {
       throw e;
     }
   }));
-  return NextResponse.json(Object.fromEntries(antworten.filter(([, d]) => d !== null)), {
+  const da = antworten.filter(([, d]) => d !== null);
+  return NextResponse.json(Object.fromEntries(da), {
     headers: {
       // A minute is enough for a reload; longer, and a browser could hydrate
       // a page rendered after a document run with the answers from before it.
-      "Cache-Control": "public, max-age=60",
+      // Not at all when something is missing: the next load may have it.
+      "Cache-Control": da.length === new Set(verlangt).size ? "public, max-age=60" : "no-store",
       "X-Robots-Tag": "noindex",
     },
   });

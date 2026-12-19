@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { VORSCHAUBILD } from "@/lib/share-metadata";
 
 // Seit 10/2026 IN der App-Hülle: Über „Analyse“ → „Wahlen“ kam man auf eine
 // Seite ohne Seitenleiste und eigenem Kopf und glaubte sich nicht mehr in
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
     "Alle Wahlen in Oldenburg auf einen Blick: die nächste mit Countdown, die gelaufenen mit ihrem Ergebnis — aus den Open-Data-Zahlen der Stadt.",
   openGraph: {
     type: "website",
+    images: [VORSCHAUBILD],
     locale: "de_DE",
     siteName: "Ratslotse",
     title: "Wahlen in Oldenburg",

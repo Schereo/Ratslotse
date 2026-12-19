@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { VORSCHAUBILD } from "@/lib/share-metadata";
 
 // Der erste Wahlgang der OB-Wahl als eigene Seite. Bis 10/2026 stand er in
 // der Übersicht /wahlen als einzige gelaufene Wahl ohne Link (Tims Befund
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
     "Ergebnis des ersten Wahlgangs der Oldenburger Oberbürgermeisterwahl vom 13. September 2026: alle Kandidaturen mit Stimmen und Anteil.",
   openGraph: {
     type: "website",
+    images: [VORSCHAUBILD],
     locale: "de_DE",
     siteName: "Ratslotse",
     title: "OB-Wahl 2026 in Oldenburg: Ergebnis des ersten Wahlgangs",

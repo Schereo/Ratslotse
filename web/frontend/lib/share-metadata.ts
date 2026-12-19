@@ -74,8 +74,10 @@ export async function vorschauMetadata(
 /** The site's card picture (app/opengraph-image.png), named again here: a
  *  page that sets its own `openGraph` replaces the root layout's whole object,
  *  and with it the picture the file convention puts there — until 12/2026
- *  every shared decision, session, topic and person went out without one. */
-const VORSCHAUBILD = {
+ *  every shared decision, session, topic and person went out without one.
+ *  Every page with an `openGraph` of its own names it, unless it has a picture
+ *  of its own. */
+export const VORSCHAUBILD = {
   url: "/opengraph-image.png", width: 1200, height: 630,
   alt: "Ratslotse — Lotti, die Lotsenmöwe, mit Küken: Beschlüsse des Oldenburger Stadtrats, durchsuchbar, verständlich und mit KI-Antworten.",
 };

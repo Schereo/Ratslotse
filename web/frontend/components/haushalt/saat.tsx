@@ -20,13 +20,20 @@ import { saatAbholen, saatUrl } from "@/lib/haushalt-saat";
 type Saat = Record<string, unknown>;
 
 /** One request per address and page view — `use` needs the same promise on
- *  every render, and a second mount must not load again. */
+ *  every render, and a second mount must not load again. Kept for the life of
+ *  the tab, a failed one too: a render after the seeds left the query cache
+ *  must not suspend the page for a new request. */
 const laufend = new Map<string, Promise<Saat>>();
+
+/** The page waits for the answers before it hydrates. Longer than this (a
+ *  stalled connection), and it hydrates without them — the components then
+ *  fetch on their own. */
+const WARTEN_MS = 8_000;
 
 function laden(url: string): Promise<Saat> {
   let p = laufend.get(url);
   if (!p) {
-    p = fetch(url)
+    p = fetch(url, { signal: AbortSignal.timeout(WARTEN_MS) })
       .then((r) => (r.ok ? (r.json() as Promise<Saat>) : {}))
       .catch(() => ({}));
     laufend.set(url, p);
