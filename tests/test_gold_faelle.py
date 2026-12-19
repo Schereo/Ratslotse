@@ -19,9 +19,20 @@ def _faelle():
     return json.loads(FAELLE.read_text(encoding="utf-8"))
 
 
+BREIT = FAELLE.with_name("cases_gold_breit.json")
+
+
+def _breit():
+    return json.loads(BREIT.read_text(encoding="utf-8")) if BREIT.exists() else []
+
+
 def test_gold_faelle_sind_wohlgeformt():
     faelle = _faelle()
     assert len(faelle) >= 7
+    _wohlgeformt(faelle + _breit())
+
+
+def _wohlgeformt(faelle):
     ids = [f["id"] for f in faelle]
     assert len(ids) == len(set(ids))
     for f in faelle:
@@ -53,6 +64,22 @@ def test_holdout_ist_ein_drittel_und_gemischt():
     assert 0.25 <= len(holdout) / len(faelle) <= 0.4
     echte = [f for f in holdout if f.get("herkunft") == "nutzerfrage"]
     assert echte and len(echte) < len(holdout)
+
+
+def test_breiter_satz_bleibt_vom_kern_getrennt():
+    """Die aus Dokumenten entworfenen Fälle (eval/build_gold_breit.py) sind ein
+    anderer Maßstab als die handgebauten: eigene Datei, eigene Herkunft, jeder
+    Fakt mit dem Zitat, an dem er geprüft wurde — und ihr eigener Holdout."""
+    breit = _breit()
+    if not breit:
+        pytest.skip("kein breiter Satz")
+    assert not [f["id"] for f in _faelle() if f.get("herkunft") == "dokument"]
+    for f in breit:
+        assert f["herkunft"] == "dokument" and f["wege"] == ["ask"], f["id"]
+        assert all(p.get("zitat", "").strip() for p in f["pflicht"]), f["id"]
+    # Der Holdout hängt an der id (sha256), damit ein Fall nie die Seite
+    # wechselt, wenn der Satz wächst — der Anteil schwankt deshalb um ein Drittel.
+    assert 0.2 <= sum(1 for f in breit if f.get("teil") == "holdout") / len(breit) <= 0.45
 
 
 def test_ask_runner_liest_die_debatten_im_web_vertrag():

@@ -160,6 +160,7 @@ def messen(args: argparse.Namespace) -> int:
                   "--konto", KONTO, "--befreien", "--label", args.label]
         if args.ohne_richter:
             befehl.append("--ohne-richter")
+        befehl += ["--satz", args.satz]
     else:
         befehl = [sys.executable, "scripts/eval_deep_gold.py", "--db", str(RAT), "--label", args.label]
     if args.nur:
@@ -204,6 +205,8 @@ def main() -> int:
                        help="Faktenrichter: über die API (Vorgabe, kostet je Fall) oder "
                             "über die Antigravity-CLI auf dem Abo")
         if weg == "ask":
+            p.add_argument("--satz", choices=("kern", "breit", "alle"), default="kern",
+                           help="kern: handgebaut (Vorgabe); breit: aus Dokumenten; alle: beide")
             p.add_argument("--ohne-richter", action="store_true",
                            help="nur die Suche messen (Kontext-Recall)")
         p.set_defaults(fn=messen, weg=weg)

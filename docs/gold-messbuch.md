@@ -30,6 +30,13 @@ gh workflow run ops-gold.yml -f umgebung=dev  -f weg=ask -f label=<name> --ref d
   Antworten selbst (≈ 0,1 $); mit 36 sind es hochgerechnet ≈ 1,5 $.
   `-f ohne_richter=true` misst nur den Kontext-Recall und kostet nur die
   Antworten.
+- **Der breite Satz** (`--satz breit`, `eval/cases_gold_breit.json`, seit
+  19.12.2026): 113 Fälle aus Beschlüssen seit 2022, aus den Dokumenten
+  entworfen und dreifach geprüft (`eval/build_gold_breit.py`), 27 im Holdout.
+  Er ist ein eigener Maßstab: Die Reihe dieses Messbuchs hängt an den 36
+  handgebauten Fällen (`--satz kern`, Vorgabe); Läufe über den breiten Satz
+  stehen unten in einem eigenen Abschnitt und in der Laufkarte als nicht
+  vergleichbar.
 - **Echte Fragen:** 15 Fälle tragen `"herkunft": "nutzerfrage"`, neun davon
   seit 19.12.2026 (s. „Fälle aus echten Fragen“ unten). Läufe vor und nach
   diesem Tag vergleicht man nur an den gemeinsamen 27 Fällen; die
@@ -180,6 +187,46 @@ Termin- und Faktenfragen die Aussprache ganz ab, und damit auch den neuen
 Block. #1811 holt in diesem Fall die Zusagen der Verwaltung trotzdem; beim
 Trinkwasserspender steht der fehlende Beleg seitdem im Kontext. Bahnübergang
 und Heidbrook fehlt weiter Material in der Suche, nicht in den Zusagen.
+
+## Der breite Satz (19.12.2026)
+
+36 Fälle sind zu wenig, um daran zu optimieren (Tim, 19.12.2026). Der breite
+Satz stellt 113 weitere Fragen, je eine zu einem Vorgang, verteilt auf elf
+Politikfelder und die Jahre 2022 bis 2026, die meisten zu Ratsbeschlüssen, der
+Rest zu Beschlüssen der Ausschüsse. Frage, Fakten und falsche Behauptungen
+entwirft ein Modell aus den Beschlusstexten; ein Fall bleibt nur, wenn jedes
+Zitat in seiner Quelle steht, jede Zahl in den Quellen und ein zweites Modell
+jeden Fakt bestätigt. Von 115 gezogenen Vorgängen wurden 114 ein Fall, 42
+davon von Hand gelesen; einer kam danach wieder heraus, weil er eine
+Privatperson beim Namen nennt (ein Vermächtnis) — solche Vorgänge zieht der
+Baukasten nicht mehr. Ein breiter Fall besteht nach der Punktregel: Kernfakt
+erfüllt, nichts Verbotenes.
+
+| Datum | Ort | Label | Richter | Abdeckung | bestanden | Verstöße | Kontext-Recall |
+|---|---|---|---|---:|---:|---:|---:|
+| 19.12. | lokal | `dez19-breit-basis` | Opus über das Abo | 66 % | 101/114 | 0 | 152/163 |
+
+Gemessen wurden noch alle 114; ohne den entfernten Fall sind es 100 von 113,
+Abdeckung 66 %, Kontext-Recall 151/162. Die Antworten kosteten rund 0,35 $,
+der Richter nichts. Der Satz ist für die
+Pipeline leicht — er ist die Sperre gegen eine Änderung, die gewöhnliche
+Beschlussfragen verschlechtert, und der größere Holdout. Die 13 Durchfaller,
+von Hand gelesen:
+
+- **Fünfmal dieselbe Ursache:** Der richtige Beschluss ist gefunden und
+  zitiert, aber die Antwort sagt, er nenne die gefragte Einzelheit nicht —
+  die Kita-Standorte, die Gruppen, die Straßen mit Tempo 30, die Namen der
+  Reisenden —, obwohl sie im Beschlusstext steht (`dok-23-0445`, `-24-0293`,
+  `-24-0446`, `-24-0838`, `-25-0868`).
+- **Fünfmal die Suche:** Zu Themen mit vielen Beschlüssen (Stadion, Kitas)
+  findet sie den gefragten nicht oder einen anderen (`dok-23-0258`,
+  `-24-0144`, `-24-0438`, `-26-0266`, `-24-0382`). Bei `dok-24-0382` behauptet
+  die Antwort, der Rat habe 2024 keinen Wirtschaftsplan der Stadiongesellschaft
+  beschlossen; er tat es am 17.06.2024.
+- **Dreimal der Fall selbst:** eine Frage, die auf zwei Beschlüsse desselben
+  Jahres passte (`dok-22-0154`, jetzt mit Monat), eine Buchungseinzelheit als
+  zweiter Kernfakt (`dok-24-0344`, jetzt Gewicht 2), ein sehr eng gefasster
+  Kernfakt (`dok-22-0606`, belassen).
 
 ## Zeit bis zum ersten Wort (Prod, 09.11.2026)
 

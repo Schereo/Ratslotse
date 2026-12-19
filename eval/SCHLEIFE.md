@@ -10,15 +10,49 @@ allowed to do:
 
 - **It never judges its own change by eye.** Only `gold_urteil.py` says
   "annehmen", and only above the run-to-run noise.
-- **It never sees the holdout.** Twelve of the 36 gold cases carry
-  `"teil": "holdout"`. Changes are derived from the other 24;
-  `gold_urteil.py fehlfaelle` prints no holdout case.
+- **It never sees the holdout.** Twelve of the 36 core cases and 27 of the
+  113 wide cases carry `"teil": "holdout"`. Changes are derived from the
+  other 110; `gold_urteil.py fehlfaelle` prints no holdout case.
 - **It never spends past its budget.** Tim approves a sum per loop;
   `schleife.py darf` refuses the measurement that would exceed it.
 - **It never merges unread.** An accepted change becomes a pull request
   against `dev`, with the answers of the changed cases read by hand
   (`docs/gold-messbuch.md`, "Benchmarks auch von Hand lesen"). Production
   only gets it with the release Tim cuts.
+
+## The two sets
+
+| Set | File | Cases (holdout) | Built how | Measures |
+|---|---|---:|---|---|
+| core (`--satz kern`) | `eval/cases_deep_gold.json` | 36 (12) | by hand, 15 from real questions | the hard cases: several documents, vague wording, traps that production fell into |
+| wide (`--satz breit`) | `eval/cases_gold_breit.json` | 113 (27) | drafted from documents, checked three times (`eval/build_gold_breit.py`) | width: does the search find the matter across eleven policy fields, does the answer carry the decision |
+
+36 cases are too few to tune on: a loop reaches 100 % on 24 cases by learning
+those 24 (Tim, 19.12.2026). The wide set is what keeps a change honest — a
+rule that helps three core cases and breaks the answer to ordinary decision
+questions shows up there.
+
+A wide case is one matter (a template with its decisions since 2022, drawn by
+the interest score, spread over the policy fields). A model on the
+subscription drafts the question, the facts and one or two false claims from
+the decision texts; the draft stays only if every fact's verbatim quote
+stands in its source, every date and number of the fact stands in the
+sources, and a second model confirms each fact, each false claim and the
+question. Of 115 matters 114 became a case; one was taken out by hand because
+it names a private person (a bequest). The questions are plainer than
+real ones ("Was hat der Stadtrat 2023 zum Jobticket beschlossen?") — that is
+their job, and the reason the core set stays.
+
+A wide case passes on its core fact (point rule): the drafts list every
+detail of the decision text, and a short correct answer must not fail for
+leaving out which budget line covers an extra payment.
+
+The log (`docs/gold-messbuch.md`) keeps its series on the core set. A run of
+the wide set or of both is marked as not comparable with it.
+
+To grow the wide set: `python eval/build_gold_breit.py ziehen --n <more>`,
+`entwerfen`, read them (`zeigen`), `schreiben`. Matters that already have a
+case are skipped; the holdout hangs on the case id, so no case changes sides.
 
 ## What counts as better
 
@@ -32,8 +66,9 @@ In this order (`gold_urteil.py`, module docstring):
 "Clearly" is two standard errors of the paired difference per case. Single
 cases swing by up to 30 points between two runs of the same code (the same
 question gave 62 %, 38 % and 100 % on 19.12.2026), so **every side is
-measured twice**. With 24 cases and two runs per side the loop can read gains
-of roughly 7 to 10 points in coverage, not less.
+measured twice**. With the 24 core cases alone and two runs per side the loop
+can read gains of roughly 7 to 10 points in coverage, not less; with the wide
+set added (110 cases in the optimisation part) about half of that.
 
 Reading value (`eval/lesewert.py`) is the measure for *how* an answer reads —
 answer first, structure, length. Coverage alone rewards length.
@@ -48,7 +83,7 @@ python scripts/lokale_daten.py hol --voll      # once, ~1.5 GB, without user tab
 python scripts/lokale_daten.py setz --voll     # into data/ of THIS worktree
 python scripts/saat_konten.py                  # made-up accounts for the token
 python scripts/messstand.py stand              # ready?
-python scripts/messstand.py ask  --label <name> [--nur id,id] [--ohne-richter]   # Frag den Rat
+python scripts/messstand.py ask  --label <name> [--satz kern|breit|alle] [--nur id,id] [--ohne-richter]
 python scripts/messstand.py deep --label <name> [--nur id,id]                    # Recherche
 ```
 
