@@ -98,7 +98,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
 
     name: Browsertests (${{ matrix.shard }}/${{ strategy.job-total }})
 
@@ -153,6 +153,8 @@ jobs:
         with:
           path: web/frontend/.next
           key: e2e-next-${{ runner.os }}-node22-${{ hashFiles('web/frontend/app/**', 'web/frontend/components/**', 'web/frontend/lib/**', 'web/frontend/public/**', 'web/frontend/proxy.ts', 'web/frontend/next.config.mjs', 'web/frontend/package-lock.json', 'web/frontend/tailwind.config.ts', 'web/frontend/tsconfig.json', 'web/frontend/patches/**') }}
+          restore-keys: |
+            e2e-next-${{ runner.os }}-node22-
 
       # Das venv liegt im Repo-Wurzelverzeichnis — genau dort sucht
       # `tests/start-backend.sh` es zuerst.
@@ -186,17 +188,21 @@ jobs:
         env:
           BACKEND_URL: http://127.0.0.1:8001
           NEXT_SKIP_TYPECHECK: "1"
-        run: npm run build
+        run: |
+          if [ -d .next ]; then
+            find .next -mindepth 1 -maxdepth 1 ! -name cache -exec rm -rf {} +
+          fi
+          npm run build
 
       # Welche Dateien dieser Läufer fährt, sagt `tests/shard-specs.mjs` über
-      # `tests/run-e2e-shard.mjs` (3 parallele Slots je Runner auf vorgebautem
+      # `tests/run-e2e-shard.mjs` (2 parallele Slots je Runner auf vorgebautem
       # `next start`). Ein leerer Lauf bricht dort ab.
       - name: Browsertests
         working-directory: web/frontend
         env:
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ strategy.job-total }}
-          SLOTS: "3"
+          SLOTS: "2"
         run: node tests/run-e2e-shard.mjs "$SHARD" "$SHARDS" "$SLOTS"
 
       # Bei Rot: die HTML-Berichte mit Screenshot, Video und Trace aller Slots.

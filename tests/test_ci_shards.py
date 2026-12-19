@@ -16,9 +16,11 @@ Drei Stellen können das auslösen, und jede hat hier ihren Test:
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -40,7 +42,7 @@ def _test_files() -> list[str]:
     return sorted(f"tests/{p.name}" for p in (ROOT / "tests").glob("test_*.py"))
 
 
-@pytest.mark.parametrize("total", [1, 2, 3, 5])
+@pytest.mark.parametrize("total", [1, 2, 3, 5, 8])
 def test_jede_testdatei_laeuft_in_genau_einem_teil(total):
     files = _test_files()
     by_shard = {i: [f for f in files if shard_of(f, total) == i] for i in range(1, total + 1)}
@@ -50,9 +52,36 @@ def test_jede_testdatei_laeuft_in_genau_einem_teil(total):
 def test_die_zuordnung_ist_in_jedem_prozess_dieselbe():
     """Jeder xdist-Arbeiter schneidet für sich. Mit Pythons ``hash()`` — je
     Prozess gesalzen — liefen Tests doppelt oder gar nicht, und zwar bei jedem
-    Lauf andere. Die festen Werte hier ändern sich nur, wenn jemand die
-    Prüfsumme austauscht."""
-    assert [shard_of("tests/test_health.py", n) for n in (2, 3, 8)] == [2, 1, 4]
+    Lauf andere. Zwei frische Prozesse mit anderem ``PYTHONHASHSEED`` müssen
+    denselben Teil liefern."""
+    code = (
+        "import json; from tests.ci_shards import shard_of; "
+        "print(json.dumps([shard_of('tests/test_health.py', n) for n in (2, 3, 8)]))"
+    )
+    results = [
+        json.loads(subprocess.run(
+            [sys.executable, "-c", code],
+            cwd=ROOT, env={**os.environ, "PYTHONHASHSEED": seed},
+            capture_output=True, text=True, check=True,
+        ).stdout)
+        for seed in ("1", "42")
+    ]
+    assert results[0] == results[1]
+
+
+def test_python_teile_sind_ausgewogen():
+    """Mit LPT-Verteilung nach ``tests/pytest-durations.json`` darf kein
+    Python-Teil deutlich schwerer sein als der Schnitt."""
+    weights = json.loads((ROOT / "tests" / "pytest-durations.json").read_text(encoding="utf-8"))["seconds"]
+    known = sorted(weights.values())
+    fallback = known[len(known) // 2]
+    total = len(_matrix_shards("test.yml"))
+    loads = [0.0] * total
+    for f in _test_files():
+        loads[shard_of(f, total) - 1] += weights.get(f, fallback)
+    mean = sum(loads) / len(loads)
+    assert max(loads) <= 1.25 * mean, (
+        f"Der längste Python-Teil trägt {max(loads):.1f} s bei einem Schnitt von {mean:.1f} s ({loads}).")
 
 
 def test_zwei_teile_sind_ungefaehr_gleich_gross():
@@ -165,7 +194,7 @@ def _spec_files() -> list[str]:
 
 
 @needs_node
-@pytest.mark.parametrize("total", [1, 4, 8, 12])
+@pytest.mark.parametrize("total", [1, 4, 8, 12, 16])
 def test_jede_spec_datei_laeuft_in_genau_einem_teil(total):
     planned = [f for part in _plan(total) for f in part]
     assert sorted(planned) == _spec_files()

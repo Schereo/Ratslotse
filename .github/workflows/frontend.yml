@@ -79,7 +79,7 @@ jobs:
           p_tsc=$!
           npx vitest run >"$tmp/vitest.log" 2>&1 &
           p_vitest=$!
-          npx eslint . --cache --cache-location .eslintcache >"$tmp/eslint.log" 2>&1 &
+          npx eslint . --cache --cache-location .eslintcache --cache-strategy content >"$tmp/eslint.log" 2>&1 &
           p_eslint=$!
           node --experimental-strip-types scripts/pruefe-skala.mjs >"$tmp/skala.log" 2>&1 &
           p_skala=$!

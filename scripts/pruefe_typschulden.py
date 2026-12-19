@@ -41,6 +41,7 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -72,7 +73,8 @@ def _bereich(rel: str) -> str:
 def zaehlen(python: str) -> tuple[dict[str, int], dict[str, list[str]]]:
     r = subprocess.run(
         [python, "-m", "pyright", "--pythonpath", python,
-         "--project", str(RATSCHE), "--outputjson"],
+         "--project", str(RATSCHE), "--threads", str(min(4, os.cpu_count() or 1)),
+         "--outputjson"],
         cwd=WURZEL, capture_output=True, text=True)
     if not r.stdout.strip():
         raise SystemExit(f"pyright lieferte nichts:\n{r.stderr[:400]}")

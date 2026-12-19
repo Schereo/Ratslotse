@@ -164,7 +164,10 @@ async function main() {
 
   const slotConfigs = [];
   for (let k = 0; k < slots; k++) {
-    const subShard = (shard - 1) * slots + k + 1;
+    // Schlangenverteilung: paart schwerere mit leichteren Teil-Shards je Runner.
+    const subShard = k % 2 === 0
+      ? k * shards + shard
+      : (k + 1) * shards - shard + 1;
     const { files } = plan[subShard - 1];
     slotConfigs.push({ slotIndex: k, subShard, totalSubShards, specs: files, basePort, baseApiPort });
   }
