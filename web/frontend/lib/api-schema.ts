@@ -25524,6 +25524,8 @@ export interface components {
         ThemenakteBild: {
             /** Alt */
             alt: string;
+            /** Hell */
+            hell: boolean;
             /** Nr */
             nr: number;
         };
@@ -37758,4 +37760,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 6de34b4e78f1eef6dc5f3f2d216b3018425720f7d0be65af2c5c27c9cb7fd5d7
+// vertrag-sha256: f2ec0102d2690ef201740b73a85d8ac7b99446a3d5de1f24528d186f01ce89e9

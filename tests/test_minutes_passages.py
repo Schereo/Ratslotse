@@ -82,3 +82,20 @@ def test_nothing_from_neighbouring_points_or_the_result():
     assert "Vorher" not in text and "Anders" not in text and "Nachher" not in text
     assert "wird angenommen" not in text
     assert mp.point_section(MINUTES, "9") == ""
+
+
+def test_an_unnamed_administration_paragraph_ends_the_passage():
+    # The stored minutes name staff only as "Die Verwaltung": its paragraph
+    # must not hang under the council member who spoke before.
+    section = (
+        "Ratsherr Erster hebt hervor, dass der Verkauf nötig sei.\n\n"
+        "Die Verwaltung habe das stets bestätigt, so der Ratsherr.\n\n"
+        "Die Verwaltung schließt sich den Ausführungen von Ratsherrn Erster an.\n\n"
+        "Ergänzend führt er aus, dass ein Plan kein Vertragsteil sein dürfe.\n\n"
+        "Ratsfrau Zweite widerspricht.\n"
+    )
+    assert mp.passages(section) == [
+        "Ratsherr Erster hebt hervor, dass der Verkauf nötig sei.\n\n"
+        "Die Verwaltung habe das stets bestätigt, so der Ratsherr.",
+        "Ratsfrau Zweite widerspricht.",
+    ]

@@ -25,6 +25,15 @@ _ADDRESS = re.compile(
     r"|Erste[r]?\s+Stadtr[aä]t(?:in)?|Stadtr[aä]t(?:in)?|Stadtbaur[aä]t(?:in)?"
     r"|Beigeordnete[r]?|Herr|Frau)\s+\S")
 
+#: The stored minutes name staff of the administration only as "Die
+#: Verwaltung". A paragraph that opens like that in the indicative ("Die
+#: Verwaltung schließt sich … an") is a speech of its own and ends the
+#: passage before it. In the subjunctive ("Die Verwaltung habe versäumt …")
+#: it is still the council member speaking about the administration.
+_ADMINISTRATION = re.compile(
+    r"Die\s+Verwaltung\s+(?!(?:habe|hätte|sei|wäre|solle|sollte|müsse|müsste|werde|würde"
+    r"|könne|könnte|möge|dürfe|wolle)\b)\S")
+
 #: The resolution text closes the point; what follows is not debate, even
 #: where it starts like a speaker ("Herr Oberbürgermeister wird beauftragt").
 _RESOLUTION = re.compile(r"Beschluss(?:vorschlag)?\s*:")
@@ -96,8 +105,8 @@ def point_section(raw_text: str, top: str) -> str:
 def passages(section: str) -> list[str]:
     """The speakers' passages of one section, in the order of the minutes.
     A passage starts at a paragraph that opens with a form of address and runs
-    until the next one — across a page break — or until a vote; the resolution
-    text ends the section."""
+    until the next one — across a page break — or until a vote or a paragraph
+    of the unnamed administration; the resolution text ends the section."""
     text = _PAGE_MARK.sub("\n", section or "")
     blocks = [_join_lines(b) for b in re.split(r"\n[ \t]*\n", text)]
     found: list[str] = []
@@ -113,6 +122,12 @@ def passages(section: str) -> list[str]:
             if current is not None:
                 found.append(current)
             current = block
+        elif _ADMINISTRATION.match(block):
+            # Nobody's name stands on it: it ends the passage before it and
+            # is itself left out, with the paragraphs that continue it.
+            if current is not None:
+                found.append(current)
+            current = None
         elif current is not None:
             # A page break cuts a paragraph in two; a new paragraph of the
             # same speaker follows after a full stop.

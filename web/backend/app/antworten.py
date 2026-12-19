@@ -4773,6 +4773,9 @@ class ThemenakteBild(TypedDict):
     """One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``."""
     nr: int
     alt: str
+    #: A light picture (a map, a drawing on white): the title on it needs a
+    #: darker ground than on a photo.
+    hell: bool
 
 
 class ThemenakteBildnachweis(TypedDict):
