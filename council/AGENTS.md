@@ -125,33 +125,37 @@ trailing word boundary. Only set the boundary at the end, and never open up
 
 ## Where a new query belongs
 
-Until 09/2026 `council/store.py` held **15,744 lines in one class** with 506
-methods. The budget was the first corner to move out:
+`CouncilStore` is split into corners, one mixin module each. A new query goes
+into the corner whose data it reads:
 
-| File | Methods | Contents |
-|---|---|---|
-| `council/store.py` | 161 | **Core**: decisions, templates, attachments, provenance, search, embeddings |
-| `council/store_schema.py` | 15 | `SCHEMA`, migration and their vocabularies |
-| `council/store_sitzungen.py` | 48 | Dates, agendas, committees, weekly preview |
-| `council/store_haushalt.py` | 136 | Budget pages, read AND write side |
-| `council/store_personen.py` | 31 | Council members, administration, name forms, attendance |
-| `council/store_themen.py` | 31 | Entities, aliases, profiles, relations |
-| `council/store_orte.py` | 33 | Catalogue, geocoding, districts, map points |
-| `council/store_wortbeitraege.py` | 21 | Speeches and videos |
-| `council/store_akten.py` | 19 | Base files and files (phase 1+2): raw data for assembly (`council/matters.py`), entities and mentions, queries |
-| `council/store_pruefung.py` | 6 | The standing data checks (rules in `council/datenpruefung.py`, called by the heartbeat) |
-| `council/store_quiz.py` | 13 | The quiz queries |
-| `council/store_rueckmeldungen.py` | 2 | Thumbs and reasons for the AI question, released answers for the admin panel |
-| `council/store_presse.py` | 10 | Press releases and consultations |
-| `council/store_fundstuecke.py` | 10 | Finds, reviews, social text |
-| `council/geld/*.py` | 24 | One facet of the AI question each |
-| `council/store_helfer.py` | — | The few functions several corners need |
-| `council/store_basis.py` | — | What every mixin of `CouncilStore` expects |
+| File | Contents |
+|---|---|
+| `council/store.py` | **Core**: decisions, templates, attachments, provenance, search, embeddings |
+| `council/store_schema.py` | `SCHEMA`, migration and their vocabularies |
+| `council/store_sitzungen.py` | Dates, agendas, committees, weekly preview |
+| `council/store_haushalt.py` | Budget pages, read AND write side |
+| `council/store_personen.py` | Council members, administration, name forms, attendance |
+| `council/store_themen.py` | Entities, aliases, profiles, relations |
+| `council/store_orte.py` | Catalogue, geocoding, districts, map points |
+| `council/store_wortbeitraege.py` | Speeches and videos |
+| `council/store_akten.py` | Base files and files (phase 1+2): raw data for assembly (`council/matters.py`), entities and mentions, queries |
+| `council/store_pruefung.py` | The standing data checks (rules in `council/datenpruefung.py`, called by the heartbeat) |
+| `council/store_quiz.py` | The quiz queries |
+| `council/store_rueckmeldungen.py` | Thumbs and reasons for the AI question, released answers for the admin panel |
+| `council/store_presse.py` | Press releases and consultations |
+| `council/store_fundstuecke.py` | Finds, reviews, social text |
+| `council/store_unterlagen.py` | Document profiles and the documents of an item across all stations |
+| `council/store_viertel.py` | "Mein Viertel": projects per district, read AND write side |
+| `council/store_plaene.py` | The city's plans: raw data for the assignment and the page queries (register in `council/plans.py`) |
+| `council/store_bplan.py` | Outlines of development plans (`council_bplan_outlines`), read AND write side |
+| `council/store_schulen.py` | School statistics: write side (read in `council/geld/schools.py`) |
+| `council/store_sitemap.py` | Which public council pages exist per year, and when they changed |
+| `council/geld/*.py` | One facet of the AI question each |
+| `council/store_helfer.py` | The few functions several corners need |
+| `council/store_basis.py` | What every mixin of `CouncilStore` expects |
 
 All of them end up in the same `CouncilStore` via mixins; nothing changes at
 the call sites: `store.get_haushalt(...)` keeps its name everywhere.
-`store.py` thus shrank from 15,744 to 4,343 lines and from 506 to 161 methods
-of its own.
 
 `store_helfer.py` exists because a mixin in its own file cannot import
 anything from `store.py` — that would be a cycle. Whatever several corners
