@@ -408,7 +408,8 @@ def zeitleiste(beschluesse: list[dict], beitraege: list[dict], presse: list[dict
 
     zeilen: list[tuple[str, int, str]] = []
     for c in beschluesse:
-        zeilen.append((str(c.get("session_date") or ""), 0, "- " + qa._build_context([c])))
+        zeilen.append((str(c.get("session_date") or ""), 0,
+                       "- " + qa._build_context([c], qa.WORTLAUT_AKTE)))
     for w in beitraege:
         wer = w.get("speaker") or "?"
         if w.get("party"):
