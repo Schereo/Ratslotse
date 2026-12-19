@@ -267,6 +267,12 @@ function distDir(phase) {
 
 const nextConfig = {
   reactStrictMode: true,
+  // On the servers nginx compresses (deploy/blaugruen/kompression.conf):
+  // Brotli where the browser accepts it, scripts precompressed at quality 11.
+  // Next only knows gzip, and nginx passes a gzipped answer on unchanged.
+  // Read when `next start` starts (blau.env/gruen.env); locally and in CI
+  // Next keeps compressing.
+  compress: process.env.RATSLOTSE_KOMPRESSION !== "nginx",
   // Don't advertise the framework in the X-Powered-By header.
   poweredByHeader: false,
   // `next dev` legt seit Next 16.2 von sich aus eine `AGENTS.md` neben die

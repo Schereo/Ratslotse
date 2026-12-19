@@ -68,6 +68,9 @@ Frontend-Build, früher die größte Spitze, macht seit 12/2026 der Runner.
 | `durchreichen.conf` | `/etc/nginx/ratslotse/` – reicht Anfragen unverändert durch (X-Forwarded-For, Ströme; `client_max_body_size` steht in `nginx-ratslotse.conf`) |
 | `nwz-web-api@.service`, `nwz-web-frontend@.service` | `/etc/systemd/system/` (Instanz = Farbe) |
 | `ratslotse-umschalten` | `/usr/local/sbin/` – das einzige, was die Weiche umstellt (root) |
+| `kompression.conf` | `/etc/nginx/ratslotse/` – Brotli/gzip for `:3000` (see "Kompression") |
+| – | `/srv/ratslotse/statisch/` – the builds' static files for nginx, owned by the deploy user |
+| – | packages `libnginx-mod-http-brotli-filter`, `libnginx-mod-http-brotli-static` |
 | – | `/etc/sudoers.d/ratslotse-blaugruen` – start/stop/restart/status/reset-failed je Farbe und `ratslotse-umschalten blau/gruen`, sonst nichts |
 
 ## Einrichten
@@ -92,6 +95,41 @@ Workflow mergen, der `blaugruen.py` aufruft. Umgekehrt scheitert der Deploy
 mit „nicht für Blau/Grün eingerichtet“, und die alten Dienste laufen weiter.
 `deploy.yml` (Prod) kommt mit beidem zurecht: Ohne Weiche nimmt es den alten
 Weg. Dort also erst mergen, dann einrichten.
+
+## Kompression
+
+Since 12/2026 nginx compresses, not Next. Next only knows gzip; nginx sends
+Brotli to every browser that accepts it (97 % of them, caniuse) and gzip to
+the rest. Measured on the scripts and stylesheets of `/haushalt`: gzip 612 KB,
+Brotli at quality 5 on the fly 555 KB (−9 %), Brotli at quality 11 503 KB
+(−18 %). Quality 11 takes about 5 s per MB, so it happens once per build:
+
+1. **Runner:** `web/frontend/scripts/vorkomprimieren.mjs` writes a `.br`
+   (quality 11) and a `.gz` (level 9) next to every script and stylesheet in
+   `.next-build/static` (deploy-dev.yml, deploy.yml).
+2. **VM:** `scripts/blaugruen.py` copies `static/` of the new build and of the
+   one serving now to `/srv/ratslotse/statisch/_next/static/` before the new
+   colour starts. The names carry a content hash, so builds share the folder;
+   a file no build touched for 14 days is deleted. A tab opened before a
+   deploy thus still finds its scripts. Outside `/home` on purpose: the home
+   directory is 750, and nginx must not see the rest of it.
+3. **nginx:** `location ^~ /_next/static/` serves from there with
+   `brotli_static`/`gzip_static` and the headers Next would send
+   (`Cache-Control … immutable`, `nosniff`, HSTS). A missing file goes to Next.
+   Everything else Next renders, `kompression.conf` packs on the fly
+   (quality 5). `127.0.0.1:8000` stays uncompressed.
+4. **Next** sends plain on the servers: `RATSLOTSE_KOMPRESSION=nginx` in
+   `blau.env`/`gruen.env` switches `compress` off in `next.config.mjs`.
+   Locally and in CI Next keeps gzipping.
+
+**Streams stay uncompressed.** A compressing filter holds small pieces back
+until a block is full; Lotti's answer would arrive in lumps (FS-11). No
+`text/event-stream` in `kompression.conf`; `tests/test_nginx_kompression.py`
+holds that.
+
+**Order is harmless.** Until `einrichten.sh` has run, `/srv/ratslotse/statisch`
+and the variable are missing, and everything works as before (Next gzips,
+nginx passes it on). Code from before this change ignores the variable.
 
 ## Im Betrieb
 

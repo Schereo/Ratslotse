@@ -1076,6 +1076,8 @@ gesetzt; wer sie ändert, misst gegen das Gold-Set
 | `RATSLOTSE_NEXT_DIR` | Blau/Grün: Build-Verzeichnis, aus dem `next start` einer Farbe ausliefert (`.next-blau`/`.next-gruen`). Setzt `/etc/ratslotse/<farbe>.env` (`deploy/blaugruen/`) | nein | `.next` |
 | `NEXT_SKIP_TYPECHECK` | `1`: überspringt die Typprüfung im `next build` (für E2E- und Dev-Builds, da `frontend.yml` parallel `tsc --noEmit` fährt; Prod setzt den Schalter nie) | nein | nicht gesetzt |
 | `RATSLOTSE_ANDERE_API` | Blau/Grün: Adresse der API der anderen Farbe. Antwortet sie beim Start, lässt die API laufende Recherchen in Ruhe (sie gehören der anderen). Setzt `/etc/ratslotse/<farbe>.env` | nein | nicht gesetzt |
+| `RATSLOTSE_KOMPRESSION` | Blau/Grün: `nginx` schaltet die gzip-Kompression von `next start` ab; nginx packt dann mit Brotli oder gzip (`deploy/blaugruen/kompression.conf`). Setzt `/etc/ratslotse/<farbe>.env` | nein | nicht gesetzt (Next komprimiert) |
+| `RATSLOTSE_STATISCH` | Blau/Grün: Ordner, aus dem nginx `/_next/static/` ausliefert; `scripts/blaugruen.py` legt die Dateien jedes Builds dort ab | nein | `/srv/ratslotse/statisch` |
 | `NEXT_PUBLIC_CARTO_API_KEY` | Schlüssel der Kartenkacheln, zur **Bauzeit** des Frontends einkompiliert (`lib/basemap.ts`); ohne ihn tragen die Kacheln ein Wasserzeichen | nein | nicht gesetzt |
 | `GEO_BUNDLE_VERSION` / `LOTTI_BUNDLE_VERSION` | Versionsmarken, die der Frontend-Build an die Adressen der Geodaten und der Lotti-Grafiken hängt, damit der Browser sie lange halten darf (`lib/asset-paths.ts`) | nein | nicht gesetzt |
 
