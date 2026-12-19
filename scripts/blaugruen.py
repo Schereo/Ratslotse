@@ -177,12 +177,13 @@ def statisch_ablegen(builds: list[Path], ziel: Path = STATISCH,
                 continue
             nach = basis / datei.relative_to(quelle)
             nach.parent.mkdir(parents=True, exist_ok=True)
-            # Copy under a temporary name and rename: nginx never sees half a file.
-            tmp = nach.with_name(f".{nach.name}.tmp")
+            # Copy under a temporary name and rename: nginx never sees half a
+            # file, and the pruning below never sees it with an old mtime.
+            tmp = nach.with_name(f".{nach.name}.{os.getpid()}.tmp")
             shutil.copyfile(datei, tmp)
             os.chmod(tmp, 0o644)
+            os.utime(tmp, (jetzt, jetzt))
             os.replace(tmp, nach)
-            os.utime(nach, (jetzt, jetzt))
             kopiert += 1
     grenze = jetzt - tage * 86400
     geloescht = 0
@@ -192,10 +193,15 @@ def statisch_ablegen(builds: list[Path], ziel: Path = STATISCH,
                 datei.unlink()
                 geloescht += 1
         # Empty directories of old builds (`static/<build id>/`), deepest first.
+        # The others readable for nginx whatever the deploy's umask was.
         for ordner in sorted((p for p in basis.rglob("*") if p.is_dir()),
                              key=lambda p: len(p.parts), reverse=True):
             if not any(ordner.iterdir()):
                 ordner.rmdir()
+            else:
+                os.chmod(ordner, 0o755)
+        for ordner in (basis, basis.parent):
+            os.chmod(ordner, 0o755)
     print(f"Statische Dateien: {kopiert} nach {basis} kopiert, {geloescht} alte gelöscht.")
     return {"kopiert": kopiert, "geloescht": geloescht}
 
