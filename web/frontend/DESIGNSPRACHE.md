@@ -561,6 +561,17 @@ iOS-Schrift.
     alle aus einer Sitzung, steht sie einmal im Kopf statt auf jeder Karte. Es
     sind automatische Zusammenfassungen, also **ohne Anführungszeichen**, mit
     KI-Stern an der Überschrift.
+  - **Tiefer einlesen:** die Tiefe unter dem Überblick als Kapitel in einer
+    Karte, durch Haarlinien getrennt. Je Kapitel immer sichtbar: Nummer in Mono
+    („01“), Titel in Bricolage 17 und die **Frage, die ein Leser mitbringt**,
+    gedämpft darunter. Der Text klappt an Ort und Stelle auf (kein Dialog), das
+    erste Kapitel steht offen, `#kapitel-<key>` öffnet seins. Offen: Teile mit
+    kleiner Überschrift, ab `@4xl` in zwei Textspalten (Spalten, kein Raster —
+    sonst steht neben jedem kurzen Teil ein Loch), Zahlen als Zeilen Begriff
+    links, Wert rechts; darunter hinter einer Haarlinie die **Quellen** in
+    Mono. Rechts im Abschnittskopf „Stand TT.MM.JJJJ“: der Tag, an dem die
+    Texte zuletzt gegen die Unterlagen gehalten wurden. Geschlossene Kapitel
+    bleiben im Dokument.
   - **Frag den Rat** (Rahmen primary/25) und **Die wichtigsten Stationen**
     (Zeitstrahl RG-03, vier offen): ab `@5xl` nebeneinander, Stationen links.
     Im Dokument steht mit Konto die Frage zuerst, für Gäste und Crawler die

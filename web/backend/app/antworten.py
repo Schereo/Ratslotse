@@ -4661,6 +4661,30 @@ class ThemenakteFakt(TypedDict):
     quelle: ThemenakteQuelle
 
 
+class ThemenakteKapitelZeile(TypedDict):
+    """One label–value row inside a chapter part."""
+    label: str
+    value: str
+
+
+class ThemenakteKapitelTeil(TypedDict):
+    """One part of a reading chapter: small heading, paragraph, rows — each
+    optional."""
+    title: str | None
+    text: str | None
+    zeilen: list[ThemenakteKapitelZeile]
+
+
+class ThemenakteKapitel(TypedDict):
+    """One chapter of "Tiefer einlesen": the question a reader brings and the
+    curated answer, with the public sources it was written from."""
+    key: str
+    title: str
+    frage: str
+    teile: list[ThemenakteKapitelTeil]
+    quellen: list[ThemenakteQuelle]
+
+
 class ThemenakteStimme(TypedDict):
     """One speech from the minutes, as the automatic summary of the minutes
     (a paraphrase, not a quotation)."""
@@ -4728,6 +4752,9 @@ class ThemenakteDetail(TypedDict):
     kurzfassung: list[str]
     abschnitte: list[ThemenakteAbschnitt]
     steckbrief: list[ThemenakteFakt]
+    kapitel: list[ThemenakteKapitel]
+    #: "19.12.2026": when the chapters were last held against the documents.
+    kapitel_stand_label: str | None
     anstehend: list[ThemenakteAnstehend]
     phasen: list[ThemenaktePhase]
     kennzahlen: list[ThemenakteKennzahl]
