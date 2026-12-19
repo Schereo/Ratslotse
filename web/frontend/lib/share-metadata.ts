@@ -63,10 +63,22 @@ export async function vorschauMetadata(
     title: v.page_title ?? v.title,
     description: v.page_description ?? v.description,
     alternates: { canonical: pfad },
-    openGraph: { title: v.title, description: v.description, url: pfad, type: "article" },
-    twitter: { card: "summary_large_image", title: v.title, description: v.description },
+    openGraph: {
+      title: v.title, description: v.description, url: pfad, type: "article",
+      siteName: "Ratslotse", locale: "de_DE", images: [VORSCHAUBILD],
+    },
+    twitter: { card: "summary_large_image", title: v.title, description: v.description, images: [VORSCHAUBILD] },
   };
 }
+
+/** The site's card picture (app/opengraph-image.png), named again here: a
+ *  page that sets its own `openGraph` replaces the root layout's whole object,
+ *  and with it the picture the file convention puts there — until 12/2026
+ *  every shared decision, session, topic and person went out without one. */
+const VORSCHAUBILD = {
+  url: "/opengraph-image.png", width: 1200, height: 630,
+  alt: "Ratslotse — Lotti, die Lotsenmöwe, mit Küken: Beschlüsse des Oldenburger Stadtrats, durchsuchbar, verständlich und mit KI-Antworten.",
+};
 
 /* ── Wahl-Seiten ────────────────────────────────────────────────────────── */
 

@@ -346,7 +346,10 @@ Dazu schlankes JSON-LD (`lib/structured-data.ts`): die Sitzung als `Event`
 (nur auf der Sitzungsseite, mit den Feldern, die Googles Event-Prüfung
 erwartet), Beschluss und Punkt als `WebPage` mit `recordedAt` (ein Verweis
 per `@id` auf die Sitzung) und `isBasedOn` (dem Ratsinfo), das Thema als
-`CollectionPage`.
+`CollectionPage`. Sitzung, Beschluss und Punkt tragen ihren Weg durchs Archiv
+als `BreadcrumbList` (Ratsarchiv › Gremium › Jahr › Sitzung). Eine Sitzung
+ohne Ort, die man besuchen kann (Videokonferenz, Umlaufverfahren), ist eine
+`WebPage`, kein `Event`.
 
 **`/llms.txt`** beschreibt in wenigen Zeilen, was Ratslotse ist und welche
 Adressmuster es gibt (`web/frontend/app/llms.txt/route.ts`). Zeilen zu Seiten
