@@ -1247,6 +1247,18 @@ Mails nachgeladen. Der heutige Benachrichtigungskanal löscht keine Historie.
 Aktivität am Versandtag ist als zeitliches Zusammentreffen beschriftet, ohne
 eine Wirkung der einzelnen Mail zu behaupten.
 
+### Admin: Listen zum Abarbeiten
+
+Was geprüft oder durchgesehen wird (Ortskandidaten, zusammengeführte Themen),
+steht als **Liste mit einer Zeile je Eintrag**, nicht als Karte je Eintrag. Die
+Zeile trägt, was die Entscheidung bestimmt; **genau eine Zeile ist geöffnet**
+und zeigt Belege und Entscheidungswege. Stehen mehrere Wege zur Wahl, schaltet
+ein Umschalter zwischen ihnen um — sichtbar ist nur das Formular des gewählten
+Wegs. Nach dem Speichern öffnet sich die nächste Zeile. Eine Rückfrage steht
+an der Zeile selbst, nie in einem Dialog. Zähler stehen klein in der Kopfzeile
+über der Überschrift, nicht als Kacheln. Lange Listen zeigen die ersten Einträge
+und „Alle N anzeigen“; ein Suchfeld filtert nach Namen.
+
 ## 8. Anti-Patterns
 
 Keine Lotti-Sprechblase außerhalb der Anstupser-Grenzen (§ 5) und des
