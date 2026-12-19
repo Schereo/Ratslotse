@@ -1259,6 +1259,13 @@ an der Zeile selbst, nie in einem Dialog. Zähler stehen klein in der Kopfzeile
 über der Überschrift, nicht als Kacheln. Lange Listen zeigen die ersten Einträge
 und „Alle N anzeigen“; ein Suchfeld filtert nach Namen.
 
+Die **Cron-Jobs** folgen derselben Bauform: je Job eine Zeile mit
+ausgeschriebenem Zustand, letztem Lauf, Dauer und den letzten Läufen als
+Streifen (ein Strich je Lauf, rot = fehlgeschlagen). Auffällige Jobs stehen
+oben. Was der Job tut, seine Kennzahlen und seine Schritte stehen in der
+geöffneten Zeile; Schritte mit Befund sind dort bereits aufgeklappt. Der
+Stand des Ratsinfo-Imports ist eine Zeile darüber, keine Karte mit Kennzahlen.
+
 ## 8. Anti-Patterns
 
 Keine Lotti-Sprechblase außerhalb der Anstupser-Grenzen (§ 5) und des
