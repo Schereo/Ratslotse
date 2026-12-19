@@ -2958,8 +2958,11 @@ def test_quiz_rating_and_admin_flag(client):
     flagged = client.get("/api/admin/quiz/flagged").json()["flagged"]
     entry = next(f for f in flagged if f["question_id"] == qid)
     assert entry["bad"] == 1 and entry["comments"] == "unklar"  # optionaler Grund kommt durch
+    assert client.get("/api/admin/quiz/stats").json()["reported"] == 1
     # ausmustern → fliegt aus den Runden UND aus der Bewertungs-Liste
     client.post(f"/api/admin/quiz/{qid}/retire")
+    # … and no longer counts as reported, although its rating stays.
+    assert client.get("/api/admin/quiz/stats").json()["reported"] == 0
     assert client.get("/api/quiz/round?areas=district:Osternburg&n=10").json()["questions"] == []
     flagged_after = client.get("/api/admin/quiz/flagged").json()["flagged"]
     assert all(f["question_id"] != qid for f in flagged_after)

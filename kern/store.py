@@ -3339,16 +3339,15 @@ class Store:
 
     def quiz_admin_kennzahlen(self) -> dict:
         """Admin-Quiz-Kennzahlen (Design 21a): ⌀ Trefferquote über alle
-        gespielten Antworten (%) und Anzahl aktuell gemeldeter Fragen (≥ 1×
-        „schlecht“)."""
+        gespielten Antworten (%).
+
+        Reported questions are counted in the admin router instead: whether a
+        question is still active is only known in the council store, and a
+        retired question must not stay "reported" forever."""
         row = self._conn.execute(
             "SELECT COUNT(*) n, COALESCE(AVG(correct), 0) acc FROM quiz_answers"
         ).fetchone()
-        gemeldet = self._conn.execute(
-            "SELECT COUNT(*) FROM (SELECT question_id FROM quiz_ratings "
-            "GROUP BY question_id HAVING SUM(verdict='schlecht') >= 1)"
-        ).fetchone()[0]
-        return {"antworten": row["n"], "avg_accuracy": round(row["acc"] * 100), "gemeldet": gemeldet}
+        return {"antworten": row["n"], "avg_accuracy": round(row["acc"] * 100)}
 
     # ---- Quiz: eigene Fragen (RL-U14, privat je Konto) ----
 

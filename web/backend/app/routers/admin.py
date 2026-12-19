@@ -138,7 +138,7 @@ def ueberblick(
         "feedback": store.count_unread_feedback(),
         "errors_open": store.request_fehler_offen(),
         "place_candidates": len(council.location_candidates("pending", limit=500, min_decisions=3)),
-        "quiz_reported": int(store.quiz_admin_kennzahlen().get("gemeldet") or 0),
+        "quiz_reported": _gemeldete_quizfragen(store, council),
     }
     return cast("AdminUeberblick", bau.baue(
         wochen, usage.cost_timeseries(len(wochen["week_ends"]) * 7),
@@ -328,6 +328,16 @@ def stats_thumbs_down(
     return cast("list[AdminDaumenRunter]", council.daumen_runter(max(1, min(days, 365))))
 
 
+def _gemeldete_quizfragen(store: Store, council: CouncilStore) -> int:
+    """Questions rated "schlecht" at least once that are still active.
+
+    Ratings live in ratslotse.sqlite and stay after a question is retired; the
+    question itself lives in council.sqlite. Counting the ratings alone kept a
+    retired question "reported" forever (prod, 12/2026)."""
+    ids = [f["question_id"] for f in store.quiz_flagged_questions(min_bad=1)]
+    return len(council.quiz_questions_by_ids(ids))
+
+
 @router.get("/quiz/stats")
 def quiz_stats(
     _admin: dict = Depends(require_admin),
@@ -347,7 +357,7 @@ def quiz_stats(
     return {
         "questions_active": total["fragen"],
         "avg_accuracy": k["avg_accuracy"],
-        "reported": k["gemeldet"],
+        "reported": _gemeldete_quizfragen(store, council),
         "weak_categories": gebiete,
     }
 
