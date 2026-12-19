@@ -4981,6 +4981,21 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         e = store.entity_detail(key)
         if not e:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Thema nicht gefunden.")
+        if features.an("themenseiten"):
+            from council import themenakten as _themenakten
+            dossier = _themenakten.dossier_for_page(store, key)
+            if dossier is not None:
+                title = dossier.title
+                page_lead = (
+                    title
+                    if "oldenburg" in title.casefold()
+                    else f"{title} · Oldenburger Stadtrat"
+                )
+                return {
+                    "title": title,
+                    "page_title": _page_title(page_lead),
+                    "description": dossier.public_description or dossier.description,
+                }
         ent = e["entity"]
         n = ent.get("n") or 0
         count = f"{n} {'Beschluss' if n == 1 else 'Beschlüsse'}"
