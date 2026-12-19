@@ -33,14 +33,136 @@ permissions:
   contents: read
 
 jobs:
+  # ZWEI JOBS, MIT ABSICHT. Der Build führt fremden Code aus: die
+  # Install-Skripte von rund 600 npm-Paketen und alles, was `next build`
+  # lädt. Liefe er im selben Job wie die SSH-Action, könnte ein manipuliertes
+  # Paket .github/actions/ssh/run.sh im Arbeitsverzeichnis umschreiben, und
+  # der nächste Schritt reichte ihm den Deploy-Schlüssel. Deshalb baut
+  # `build` ohne Deploy-Secrets, und `deploy` holt sich nur das fertige Paket.
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      sha256: ${{ steps.bauen.outputs.sha256 }}
+    steps:
+      # Der ganze Stand, nicht nur .github/actions: Der Frontend-Build unten
+      # liest auch außerhalb von web/frontend (CHANGELOG.md und changelog.d/
+      # für /changelog, kommunalwahl/ für die Wahlseiten).
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/frontend/package-lock.json
+
+      # HIER BAUEN, NICHT AUF DER VM (seit 12/2026). `next build` brauchte auf
+      # der Dev-VM in der Spitze rund 6 GB, mehr als alles andere dort; der
+      # Server teilt sich seinen Arbeitsspeicher mit anderen Maschinen. Der
+      # Runner hat genug davon, und die VM packt nur noch aus.
+      #
+      # Gleich gebaut wie vorher: Der Build fragt keine API und keine
+      # Datenbank. Gegenprobe am 19.12.2026: Alle 67 vorgerenderten Seiten
+      # eines Builds ohne erreichbare API trugen denselben Text wie der Build
+      # auf der VM. Eine `.env` liest er nicht (web/frontend hat auf der VM
+      # keine); was er braucht, steht hier.
+      #
+      # AM SELBEN PFAD WIE AUF DER VM: Der Build schreibt den Projektpfad in
+      # `required-server-files.json`. Gebaut wird deshalb unter
+      # /home/<VPS_USER>/app, wo die Units ihn erwarten
+      # (deploy/blaugruen/nwz-web-frontend@.service).
+      - name: Frontend bauen
+        id: bauen
+        env:
+          VPS_USER: ${{ secrets.VPS_USER }}
+          # Key für die Kartenkacheln (lib/basemap.ts), zur Build-Zeit
+          # einkompiliert. Fehlt das Secret, baut der Build trotzdem durch —
+          # die Karten tragen dann nur wieder das „API KEY REQUIRED"-Wasserzeichen.
+          CARTO_API_KEY: ${{ secrets.CARTO_API_KEY }}
+        run: |
+          set -euo pipefail
+          app="/home/$VPS_USER/app"
+          sudo mkdir -p "$app"
+          sudo chown "$(id -u):$(id -g)" "$app"
+          rsync -a --exclude .git ./ "$app/"
+          cd "$app/web/frontend"
+          # `npm ci` hier im Runner; auf der VM erneuert
+          # scripts/install_frontend_modules.py die Module aus derselben Lockfile.
+          npm ci --no-audit --no-fund
+          # Umgebungs-Gate: Features, die nur auf dev.ratslotse.de sichtbar
+          # sein sollen, prüfen NEXT_PUBLIC_RATSLOTSE_ENV === "dev". Der
+          # Prod-Build (deploy.yml) setzt die Variable nicht — dort werden
+          # solche Seiten zu 404. Zur Build-Zeit einkompiliert (NEXT_PUBLIC_).
+          #
+          # Ins Verzeichnis `.next-build`, wie früher auf der VM: Unter dem
+          # Namen übernimmt ihn scripts/blaugruen.py (s. u.).
+          NEXT_DIST_DIR=.next-build \
+          NEXT_PUBLIC_RATSLOTSE_ENV=dev \
+          NEXT_PUBLIC_CARTO_API_KEY="$CARTO_API_KEY" \
+          npm run build
+          # Gebraucht hat ihn nur der Build; ausgeliefert wäre er Ballast.
+          rm -rf .next-build/cache/webpack
+          cd "$app"
+          # Ist der Build in sich stimmig — jede Datei da, jede Schriftklasse
+          # im verlinkten CSS? Scheitert das, erreicht der Lauf die VM gar
+          # nicht, und dev bleibt auf dem alten, heilen Stand.
+          python3 scripts/pruefe_build_chunks.py web/frontend/.next-build
+          # Für welchen Commit er gebaut ist; die VM prüft das nach dem Auspacken.
+          printf '%s\n' "$GITHUB_SHA" > web/frontend/.next-build/.commit
+          tar -czf "$GITHUB_WORKSPACE/frontend-build.tgz" -C web/frontend/.next-build .
+          du -h "$GITHUB_WORKSPACE/frontend-build.tgz"
+          # Die Prüfsumme geht als Job-Ausgabe an `deploy`: Das Paket, das dort
+          # ankommt, ist das, das hier entstanden ist.
+          echo "sha256=$(sha256sum "$GITHUB_WORKSPACE/frontend-build.tgz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: frontend-build
+          path: frontend-build.tgz
+          # Schon gepackt; ein Tag reicht, der Deploy holt es Minuten später.
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
   deploy:
+    needs: build
     runs-on: ubuntu-latest
     steps:
-      # Für die SSH-Action aus .github/actions/ssh.
+      # ERST DAS PAKET, DANN DER CHECKOUT, und das Paket in ein eigenes
+      # Verzeichnis. Ein Artefakt kann beliebige Pfade enthalten; ins
+      # Arbeitsverzeichnis entpackt, könnte es .github/actions/ssh/run.sh
+      # ersetzen. Die Prüfsumme hilft dagegen nicht, die schreibt derselbe
+      # Build-Job. Sie sichert nur die Übergabe zwischen den Jobs.
+      - uses: actions/download-artifact@v8
+        with:
+          name: frontend-build
+          path: ${{ runner.temp }}/paket
+
+      # Nur die eigenen Actions, frisch nach dem Download. Nichts aus dem
+      # Build-Job läuft hier als Code.
       - uses: actions/checkout@v7
         with:
           sparse-checkout: .github/actions
           persist-credentials: false
+
+      - name: Paket prüfen
+        env:
+          SHA256: ${{ needs.build.outputs.sha256 }}
+          PAKET: ${{ runner.temp }}/paket
+        run: |
+          set -euo pipefail
+          # Genau eine gewöhnliche Datei, kein Link, nichts daneben.
+          inhalt=$(find "$PAKET" -mindepth 1 -printf '%y %P\n')
+          if [ "$inhalt" != "f frontend-build.tgz" ]; then
+            echo "Unerwarteter Inhalt im Artefakt:" >&2
+            printf '%s\n' "$inhalt" >&2
+            exit 1
+          fi
+          [ -n "$SHA256" ] || { echo "Keine Prüfsumme aus dem Build-Job." >&2; exit 1; }
+          (cd "$PAKET" && echo "$SHA256  frontend-build.tgz" | sha256sum --strict -c -)
+          # Die SSH-Action nimmt Pfade relativ zum Arbeitsverzeichnis.
+          mv "$PAKET/frontend-build.tgz" frontend-build.tgz
 
       - name: Deploy auf die Dev-VM
         uses: ./.github/actions/ssh
@@ -58,14 +180,20 @@ jobs:
           proxy_key: ${{ secrets.SSH_PRIVATE_KEY }}
           known_hosts: ${{ secrets.VPS_KNOWN_HOSTS }}
           proxy_port: ${{ secrets.VPS_SSH_PORT }}
-          # npm ci + next build auf 2 Kernen kann dauern.
-          command_timeout: 30m
+          # Der fertige Build geht vor dem Skript hinüber, nach
+          # ~/.ratslotse-deploy/frontend-build.tgz.
+          source: frontend-build.tgz
+          target: .ratslotse-deploy
+          # Ohne Build bleiben pip, ein `npm ci` bei geänderter Lockfile und
+          # der Wechsel der Farbe.
+          command_timeout: 20m
           # Der Abruf-Token wandert als UMGEBUNGSVARIABLE hinüber, nicht als
           # Argument: Argumente stehen in der Prozessliste der VM, die
           # Umgebung eines Prozesses nicht.
           envs: GH_ABRUF_TOKEN
           script: |
             set -e
+            build_paket=~/.ratslotse-deploy/frontend-build.tgz
             cd ~/app
             # ANGEMELDET abrufen. Am 02.09.2026 scheiterten sieben
             # Dev-Deploys mit „could not read Username for 'https://github.com'"
@@ -111,57 +239,23 @@ jobs:
             # am 12.11.2026 kam so 15 s nach Deploy-Beginn ein 500er („Cannot
             # find module 'next/dist/compiled/cookie'“). Das Skript lässt den
             # Baum stehen, wenn sich die Lockfile nicht geändert hat, und baut
-            # ihn sonst daneben und tauscht ihn per Umbenennung ein.
+            # ihn sonst daneben und tauscht ihn per Umbenennung ein. Der Build
+            # aus dem Runner braucht dieselben Module: Er ist aus derselben
+            # Lockfile entstanden.
             .venv/bin/python scripts/install_frontend_modules.py web/frontend
-            cd web/frontend
-            # NEBEN DEM LAUFENDEN SERVER BAUEN. Bis 11/2026 schrieb der Build
-            # direkt in `.next`, aus dem der alte `next start` weiter
-            # auslieferte: `next build` leert das Verzeichnis als Erstes, das
-            # alte HTML zeigte also auf CSS und Skripte, die es nicht mehr
-            # gab. Vom Build bis zum Neustart — gemessen rund eine Minute —
-            # kam jede Seite ungestaltet, das App-Icon in 1024 px darauf.
-            # Jetzt entsteht der Build in `.next-build` (next.config.mjs,
-            # NEXT_DIST_DIR) und wird unten zum Verzeichnis der neuen Farbe
-            # (`.next-blau`/`.next-gruen`, „Blau/Grün").
-            #
-            # OHNE WEBPACK-CACHE: Das `rm -rf` lässt jeden Build leer
-            # beginnen. Der persistente Cache unter `<distDir>/cache/webpack`
-            # hat zweimal einen in sich verdrehten Build geliefert (15.09.2026
-            # auf Prod ein fehlender Chunk, 08.11.2026 hier veraltete
-            # Schriftklassen im CSS, Cache 1,7 GB) und spart auf dieser VM
-            # 10 bis 25 Sekunden. Seit der Build neben dem laufenden Dienst
-            # stattfindet, wartet auf diese Sekunden niemand mehr.
-            rm -rf .next-build
-            # OHNE DIE TYPEN DES LAUFENDEN BUILDS. `next build` schreibt nach
-            # `<distDir>/types` eine Prüfdatei je Route, und die tsconfig
-            # schließt `.next/types` ein — der Build nach `.next-build` prüft
-            # also auch die Typen des Builds, der gerade ausliefert. Passen
-            # die nicht zum neuen Stand, scheitert er an Dateien, die nicht
-            # seine sind: am 22.11.2026 hier mit „Cannot find module
-            # 'next/types.js'" (Next-14-Stand neben einem Next-16-Build),
-            # nachgestellt auch mit einer bloß gelöschten Route. `next start`
-            # braucht das Verzeichnis nicht.
-            rm -rf .next/types .next/dev/types
-            # Umgebungs-Gate: Features, die nur auf dev.ratslotse.de sichtbar
-            # sein sollen, prüfen NEXT_PUBLIC_RATSLOTSE_ENV === "dev". Der
-            # Prod-Build (deploy.yml) setzt die Variable nicht — dort werden
-            # solche Seiten zu 404. Zur Build-Zeit einkompiliert (NEXT_PUBLIC_).
-            #
-            # CARTO_API_KEY: Key für die Kartenkacheln (lib/basemap.ts). Fehlt
-            # das Secret, baut der Build trotzdem durch — die Karten tragen dann
-            # nur wieder das „API KEY REQUIRED"-Wasserzeichen von CARTO.
-            NEXT_DIST_DIR=.next-build \
-            NEXT_PUBLIC_RATSLOTSE_ENV=dev \
-            NEXT_PUBLIC_CARTO_API_KEY="${{ secrets.CARTO_API_KEY }}" \
-            npm run build
-            # Gebraucht hat ihn nur der Build; er liegt sonst als 450 MB Ballast
-            # im ausgelieferten Verzeichnis.
-            rm -rf .next-build/cache/webpack
-            cd ~/app
-            # Ist der Build in sich stimmig — jede Datei da, jede Schriftklasse
-            # im verlinkten CSS? Scheitert das, bleibt die laufende Farbe
-            # unberührt und dev auf dem alten, heilen Stand.
-            .venv/bin/python scripts/pruefe_build_chunks.py web/frontend/.next-build
+            # DEN BUILD AUS DEM RUNNER AUSPACKEN, unter dem Namen, unter dem
+            # ihn früher `next build` hier hinterließ. Das Verzeichnis der
+            # laufenden Farbe (`.next-blau`/`.next-gruen`) bleibt unberührt.
+            rm -rf web/frontend/.next-build
+            mkdir web/frontend/.next-build
+            tar -xzf "$build_paket" -C web/frontend/.next-build
+            rm -f "$build_paket"
+            # Gehört der Build zu dem Stand, auf dem die VM jetzt steht? Sonst
+            # liefe Code des einen Commits mit Seiten des anderen.
+            if [ "$(cat web/frontend/.next-build/.commit)" != "${{ github.sha }}" ]; then
+              echo "FEHLER: Der Build gehört nicht zu ${{ github.sha }}." >&2
+              exit 1
+            fi
             # BLAU/GRÜN (seit 12/2026, deploy/blaugruen/README.md): Der neue
             # Stand startet als ZWEITE Farbe neben der laufenden, auf eigenen
             # Ports und mit eigenem Build-Verzeichnis. scripts/blaugruen.py
