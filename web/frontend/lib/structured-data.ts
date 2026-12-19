@@ -15,7 +15,8 @@
  * for things that were merely noted, free entry (`offers` at 0 €) only for a
  * session with a public part. `eventStatus` is always `EventScheduled`: a
  * cancelled session drops out of the council calendar, and it is also what
- * Google assumes without the field.
+ * Google assumes without the field. A session without a place to go to (a
+ * video conference, or none at all) is a `WebPage`, not an `Event`.
  */
 import { archivHref, decisionHref, personHref, punktHref, ratsmitgliederHref, sitzungHref, themaHref } from "./routes";
 import { SITE } from "./sitemap";
@@ -55,22 +56,44 @@ export function sessionEventId(ksinr: number): string {
   return `${SITE}${sitzungHref(ksinr)}#sitzung`;
 }
 
+/** Not a place one can go to: "Videokonferenz" (11 sessions in 2020/21) or
+ *  no place at all — the Rat of 21.12.2020 decided in writing (§ 182 NKomVG),
+ *  and the council information system names no room for it. */
+const NO_PLACE = /videokonferenz/i;
+
+function physicalPlace(location?: string | null): string | null {
+  const l = (location ?? "").trim();
+  return l && !NO_PLACE.test(l) ? l : null;
+}
+
+function publicItemCount(s: SessionLike): number {
+  return (s.agenda_items ?? []).filter((i) => Boolean(i.is_public)).length;
+}
+
+function germanDate(isoDate: string): string {
+  const [y, m, d] = isoDate.slice(0, 10).split("-");
+  return `${d}.${m}.${y}`;
+}
+
 /** "Rat, Sitzung am 26.09.2011 um 17:00 Uhr in Oldenburg – 12 öffentliche
  *  Tagesordnungspunkte." — only what the session page shows. */
 function sessionDescription(s: SessionLike, publicItems: number): string {
-  const [y, m, d] = s.session_date.slice(0, 10).split("-");
   const time = /^(\d{1,2}):(\d{2})/.exec((s.session_time ?? "").trim());
   const at = time ? ` um ${time[1].padStart(2, "0")}:${time[2]} Uhr` : "";
-  const items = publicItems === 1 ? "1 öffentlicher Tagesordnungspunkt"
-    : `${publicItems} öffentliche Tagesordnungspunkte`;
-  return `${s.committee}, Sitzung am ${d}.${m}.${y}${at} in Oldenburg${publicItems ? ` – ${items}` : ""}.`;
+  return `${s.committee}, Sitzung am ${germanDate(s.session_date)}${at} in Oldenburg${itemsNote(publicItems)}.`;
+}
+
+function itemsNote(publicItems: number): string {
+  if (!publicItems) return "";
+  return publicItems === 1 ? " – 1 öffentlicher Tagesordnungspunkt"
+    : ` – ${publicItems} öffentliche Tagesordnungspunkte`;
 }
 
 export function sessionEvent(s: SessionLike): Json {
-  const location = (s.location ?? "").trim();
+  const location = physicalPlace(s.location);
   const url = SITE + sitzungHref(s.ksinr);
   const body = { "@type": "GovernmentOrganization", name: s.committee };
-  const publicItems = (s.agenda_items ?? []).filter((i) => Boolean(i.is_public)).length;
+  const publicItems = publicItemCount(s);
   return {
     "@type": "Event",
     "@id": sessionEventId(s.ksinr),
@@ -98,11 +121,20 @@ export function sessionEvent(s: SessionLike): Json {
 }
 
 export function sessionJsonLd(s: SessionLike & { url?: string | null }): Json {
-  return {
-    "@context": "https://schema.org",
-    ...sessionEvent(s),
-    ...(s.url ? { sameAs: s.url } : {}),
-  };
+  const sameAs = s.url ? { sameAs: s.url } : {};
+  if (!physicalPlace(s.location)) {
+    return {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: `${s.committee} – ${germanDate(s.session_date)}`,
+      description: `${s.committee}, ${germanDate(s.session_date)}${itemsNote(publicItemCount(s))}.`,
+      url: SITE + sitzungHref(s.ksinr),
+      inLanguage: "de",
+      isPartOf: WEBSITE,
+      ...sameAs,
+    };
+  }
+  return { "@context": "https://schema.org", ...sessionEvent(s), ...sameAs };
 }
 
 export function decisionJsonLd(d: {
