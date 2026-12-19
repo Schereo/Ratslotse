@@ -194,7 +194,11 @@ def _richter_roh(prompt: str) -> str:
 def _judge(case: dict, bericht: str) -> dict:
     pflicht = "\n".join(f"{p['id']}: {p['fakt']}" for p in case["pflicht"])
     verboten = "\n".join(f"{v['id']}: {v['behauptung']}" for v in case["verboten"])
-    prompt = JUDGE_PROMPT.format(frage=case["question"], bericht=bericht[:24000],
+    # Eine Folgefrage („Und was kostet das?“) versteht auch der Richter nur
+    # mit dem Gespräch davor.
+    davor = "".join(f"[Im Gespräch davor — Frage: {r['question']} Antwort: {r['answer']}] "
+                    for r in case.get("verlauf") or [])
+    prompt = JUDGE_PROMPT.format(frage=davor + case["question"], bericht=bericht[:24000],
                                  pflicht=pflicht, verboten=verboten)
     for versuch in range(2):
         try:

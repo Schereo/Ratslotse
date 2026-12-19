@@ -228,6 +228,149 @@ von Hand gelesen:
   zweiter Kernfakt (`dok-24-0344`, jetzt Gewicht 2), ein sehr eng gefasster
   Kernfakt (`dok-22-0606`, belassen).
 
+## Wie echte Nutzer fragen — und der breite Satz danach (19.12.2026)
+
+Der breite Satz fragte wie eine Akte („Was hat der Stadtrat 2023 zum
+Jobticket beschlossen?“). Tim wollte Fragen, wie Menschen sie stellen, und
+schwere dazu. Grundlage war wieder der Bestand auf Prod, nur lesend: 122
+gespeicherte Fragen von 23 Konten (nur Konten mit eingeschaltetem Speichern,
+ohne Betreiberkonten) und acht Recherchen. Im Repo steht davon kein Satz —
+nur die Auszählung.
+
+**Was gefragt wird** (83 eigenständige Fragen; die übrigen 39 sind
+Folgefragen, die ohne das Gespräch davor nicht zu verstehen sind):
+
+| Art der Frage | Anzahl | im Satz als |
+|---|---:|---|
+| Stand oder Verlauf eines Vorhabens | 15 | `stand`, Kernsatz |
+| Geld, Haushalt, eine Zahl | 13 | `vergleich`, Kernsatz, Beschlussfälle mit Beträgen |
+| eine Sitzung: was kam heraus | 7 | `sitzung` |
+| wann oder was wurde beschlossen | 7 | Beschlussfälle |
+| „zuletzt zu …“, Liste zu einem Thema | 7 | — fehlt |
+| Personen, Gremien, Wahl | 7 | Kernsatz (drei Fälle) |
+| ein bestimmtes Dokument finden | 7 | — fehlt |
+| eine Aussage oder Behauptung prüfen | 4 | `irrtum` (im Bau) |
+| zusammenfassen, Auftrag | 4 | — fehlt |
+| Verfahren, Geschäftsordnung | 3 | — fehlt |
+| Antrag einer Fraktion | 2 | `antrag` |
+| außerhalb der Ratsdaten, Hilfe, Wertung | 7 | — fehlt, mit Absicht |
+
+**Wie gefragt wird:** kurz; in Alltagswörtern statt im Titel der Vorlage;
+meist ohne Jahr; Gremien mit Abkürzung; oft klein geschrieben und mit
+Tippfehlern; halb erinnert („da gab es doch mal …“); gern zwei Fragen in
+einem Satz.
+
+**Was sich am Satz geändert hat:**
+
+- Alle 113 Fragen sind von Hand in diese Sprache umgeschrieben. Die
+  Aktenfrage steht als erste Variante im Fall. Ein Modell las gegen, 16
+  klangen noch nach Akte und wurden neu gefasst.
+- 72 schwere Fälle kamen dazu (`"art"` im Fall): 28 Anträge von Fraktionen
+  auf ihrem Weg durch die Gremien, 17 Vergleiche derselben Sache über zwei
+  bis drei Jahre, 16 Sitzungen, 9 Vorhaben aus den Stadtteilen, 2 Folgefragen
+  mit dem Gespräch davor. Jeder ist von Hand gelesen; zwei Anträge kamen
+  heraus, weil dieselbe Sache schon als Fall
+  dastand, einer, weil die Frage an einem einzelnen, namentlich genannten
+  Ratsmitglied hing.
+- Der breite Satz hat damit 185 Fälle, 52 im Holdout.
+
+| Datum | Ort | Label | Richter | Fälle | Abdeckung | bestanden | Verstöße | Kontext-Recall |
+|---|---|---|---|---|---:|---:|---:|---:|
+| 19.12. | lokal | `dez19-breit-basis`, neu geurteilt | Gemini Neon (Abo) | 113 Aktenfragen | 62 % | 96/113 | 0 | 151/162 |
+| 19.12. | lokal | `dez19-breit-nutzersprache` | Gemini Neon (Abo) | 113 in Nutzersprache | 47 % | 91/113 | 3 | 149/162 |
+| 19.12. | lokal | `dez19-schwer-basis` | Gemini Neon (Abo) | 72 schwere | 73 % | 60/72 | 0 | 165/174 |
+| | | zusammen, nach den Korrekturen unten | | 185 | 58 % | 154/185 | 3 | 314/336 |
+
+Die Suche findet fast dasselbe (149 statt 151 Belege); was fehlt, lässt die
+Antwort weg: Auf eine kurze Frage antwortet sie kurz. Die 22 Durchfaller der
+umgeschriebenen Fragen, von Hand gelesen:
+
+- **14 fielen schon mit der Aktenfrage durch** — die Ursachen aus dem
+  Abschnitt oben (Einzelheit „nicht genannt“, obwohl sie im Beschluss steht;
+  Suche bei Themen mit vielen Beschlüssen).
+- **Sechs sind neue Produktfehler.** Die Alltagsfrage nach Geld für
+  Zugezogene findet das Begrüßungsgeld von 2023 nicht, nur einen Beschluss
+  von 2009 (`dok-23-0069`). Zu den Windrädern heißt es, entschieden sei noch
+  nichts — der Rat hat am 31.08.2026 beschlossen (`dok-26-0583`). Zweimal
+  schreibt die Antwort einen Ausschussbeschluss dem Rat zu (`dok-23-0243`,
+  `dok-25-0873`), einmal stimmt die Zahl der Gruppen nicht (`dok-22-0305`),
+  einmal trifft sie das falsche Schuljahr (`dok-23-0856`).
+- **Zwei lagen an der Umformulierung,** dazu drei der 14: Ohne Jahr fragt
+  „Was kostet ein Bewohnerparkausweis?“ nach dem heutigen Stand, und die
+  Antwort nannte zu Recht den späteren Beschluss, nicht den vom März 2023 im
+  Fall. Ebenso beim Bebauungsplan Alte Fleiwa (2026 als Satzung beschlossen)
+  und beim Bäder-Wirtschaftsplan 2025 (im Oktober 2025 angepasst); zwei
+  Fragen fragten nicht nach dem, was ihr Kernfakt verlangt. Die fünf Fragen
+  sind geschärft (`note` im Fall).
+
+**Die schweren Fälle.** Der Lauf wertete sie zuerst nach der vollen Regel
+(60 % Abdeckung und die Kernfakten): 49 von 72. Alle 23 Durchfaller gelesen:
+
+- **Sieben waren gute Antworten.** Sie erzählten, was aus dem Antrag oder dem
+  Vorhaben wurde, und ließen den Wortlaut des Beschlusses weg (Abwägung nach
+  BauGB, Deckung aus welchem Budget). Seitdem besteht jeder Fall des breiten
+  Satzes auf seinen Kernfakten (Punktregel); die Abdeckung bleibt das
+  abgestufte Maß daneben.
+- **Ein Fall hatte den falschen letzten Stand.** Als Kernfakt stand der
+  Beschluss des Ausschusses, der Rat entschied Tage später unter einem Titel,
+  den das Bündel nicht fasste (Offizierskasino). Die Antwort war richtig, der
+  Fall nicht. Die Gegenprobe über alle Anträge und Vorhaben fand einen
+  zweiten (Bewohnerparkausweise, hatte bestanden). Beide von Hand ersetzt und
+  per SQL geprüft; der Baukasten nimmt jetzt jeden Beschluss zur selben
+  Vorlage dazu.
+- **Fünfmal passten Frage oder Kernfakt nicht:** eine Frage ohne Jahre, eine
+  mit „Bilanz“, wo die Bilanzsumme gemeint ist, eine, die zwei Gesellschaften
+  offenließ, und zwei Kernfakten, die nur die Frage wiederholten.
+
+Die übrigen zehn sind Produktfehler. Nach diesen Korrekturen — die zwölf
+geänderten Fälle neu gemessen
+(`dez19-geschaerft`), die übrigen Urteile nach der Punktregel neu gewertet:
+
+| Form | bestanden | Abdeckung |
+|---|---:|---:|
+| ein Beschluss, Frage in Nutzersprache | 94/113 | 48 % |
+| Antrag | 26/28 | 75 % |
+| Sitzung | 16/16 | 100 % |
+| Vorhaben | 9/9 | 67 % |
+| Vergleich über Jahre | 9/17 | 56 % |
+| Folgefrage | 0/2 | 22 % |
+| zusammen | 154/185 | 58 % |
+
+Im Holdout bestehen 45 von 52, in der Optimierungsmenge 109 von 133.
+Sitzungen und Vorhaben kann das Produkt; schwer sind der Vergleich über
+Jahre, die Folgefrage und die Alltagsfrage zu einem einzelnen Beschluss. Die
+31 Durchfaller sind jetzt Produktfehler, und sie häufen sich:
+
+- **Neunmal: Der Beschluss ist gefunden, die Antwort meldet die gefragte
+  Einzelheit als „nicht genannt“ oder lässt sie aus** — sie steht im
+  Beschlusstext. Kita-Gruppen
+  und -Standorte, die Tempo-30-Straßen, die Reisenden, die Staffel der
+  Parkausweise, im Vergleich der Gewinn 2024 der Abfallwirtschaft, der
+  Fehlbetrag 2021 der OTM, die Bilanzsumme 2025 des Bäderbetriebs. Das ist
+  die erste Hypothese für eine Schleifenrunde.
+- **Zwölfmal die Suche:** bei Themen mit vielen Beschlüssen (Stadion, Bäder,
+  Kitas) fehlt der gefragte oder ein Jahr des Vergleichs; die Alltagsfrage
+  trifft das Wort der Akte nicht (Begrüßungsgeld).
+- **Beide Folgefragen:** Nach einer Frage zur Kita am Fliegerhorst
+  beantwortet „Wie soll das konkret umgesetzt werden?“ die Altlasten am
+  Fliegerhorst — das Gespräch kommt an (sonst käme der Fliegerhorst nicht
+  vor), aber die Sache geht verloren. Die zweite nennt fünf Gesellschaftsformen,
+  von denen zwei nicht im Beschluss stehen.
+- Die übrigen acht: zweimal das falsche Gremium (ein Ausschussbeschluss als
+  Ratsbeschluss), zweimal eine falsche Zahl, einmal verschiedene Größen
+  verglichen, dreimal das Entscheidende weggelassen (etwa, dass der Antrag
+  angenommen wurde).
+
+Der Lauf über die schweren Fälle brach beim ersten Mal nach 48 Fällen an
+einem Zeitlimit ab und hinterließ nichts; `eval_ask_gold.py` sichert jetzt
+jeden gewerteten Fall sofort (`ask-<label>.teil.json`).
+
+**Was noch fehlt:** Themenlisten („zuletzt zu …“), die Suche nach einem
+bestimmten Dokument, Zusammenfassungen und Fragen zum Verfahren — dafür
+gibt es keine Quelle, aus der sich ein Fall maschinell prüfen lässt; sie
+müssen von Hand gebaut werden. Fragen außerhalb der Ratsdaten gehören nicht
+in einen Faktensatz.
+
 ## Zeit bis zum ersten Wort (Prod, 09.11.2026)
 
 | | Erstes Wort (Median) | Gesamt (Median) | Analyse | Suche (davon Rerank) | Notizen |

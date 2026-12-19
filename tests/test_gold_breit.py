@@ -48,3 +48,21 @@ def test_zahlen_gelten_nur_als_ganze_zahl():
     pool = breit.norm(breit.render(STATION, 1))
     assert breit.unsupported_figures("Es sind 1.100 € und 10 Gruppen.", pool) == ["1.100", "10"]
     assert breit.unsupported_figures("Datum 27.2.2023, Betrag 100 €, Vorlage 23/0069.", pool) == []
+
+
+def test_schwerer_fall_behaelt_wenige_kernfakten():
+    """Jeder Kernfakt allein lässt einen Fall durchfallen. Ein Verlauf behält
+    den Stand nach dem jüngsten Beschluss, ein Vergleich einen Fakt je Jahr —
+    der Entwurf setzte im Pilot drei bis vier Kernfakten je Fall."""
+    def fakten(*quellen):
+        return [{"gewicht": 3, "quelle": q} for q in quellen]
+
+    verlauf = fakten(2, 4, 4)
+    breit.limit_core(verlauf, "stand")
+    assert [f["gewicht"] for f in verlauf] == [2, 3, 2]
+    vergleich = fakten(1, 1, 2)
+    breit.limit_core(vergleich, "vergleich")
+    assert [f["gewicht"] for f in vergleich] == [3, 2, 3]
+    einzel = fakten(1, 1, 1)
+    breit.limit_core(einzel, "beschluss")
+    assert [f["gewicht"] for f in einzel] == [3, 3, 3]

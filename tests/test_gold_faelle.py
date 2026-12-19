@@ -43,6 +43,11 @@ def _wohlgeformt(faelle):
         assert f["verboten"], f"{f['id']}: keine verbotene Behauptung"
         assert set(f.get("wege", ["ask", "deep"])) <= {"ask", "deep"} and f.get("wege", [1]), f["id"]
         assert f.get("teil", "optimierung") in ("optimierung", "holdout"), f["id"]
+        # Das Gespräch vor einer Folgefrage geht so an /api/council/ask — die
+        # Grenzen sind die von AskTurn, ein längerer Eintrag wäre dort ein 422.
+        for runde in f.get("verlauf", []):
+            assert 0 < len(runde["question"]) <= 300 and 0 < len(runde["answer"]) <= 600, f["id"]
+        assert len(f.get("verlauf", [])) <= 4, f["id"]
         for m in f.get("material", []):
             assert set(m["fuer"]) <= fakten, f"{f['id']}/{m['id']}: zeigt auf unbekannte Fakten"
             assert m["art"] in ("beschluss", "debatte", "presse", "vorlage", "beratung",
@@ -74,8 +79,18 @@ def test_breiter_satz_bleibt_vom_kern_getrennt():
     if not breit:
         pytest.skip("kein breiter Satz")
     assert not [f["id"] for f in _faelle() if f.get("herkunft") == "dokument"]
+    from eval.build_gold_breit import PRIVATE
     for f in breit:
         assert f["herkunft"] == "dokument" and f["wege"] == ["ask"], f["id"]
+        # Vermächtnisse und Spenden nennen Privatpersonen mit Namen und
+        # Adresse; das Repo ist öffentlich. Ein solcher Fall stand am
+        # 19.12.2026 kurz auf einem Zweig und kam beim nächsten `schreiben`
+        # aus dem Arbeitsordner zurück.
+        assert not PRIVATE.search(json.dumps(f, ensure_ascii=False)), (
+            f"{f['id']}: Vorgang mit Privatperson — Fall aus eval/cases_gold_breit.json nehmen")
+        assert f.get("art", "beschluss") in ("beschluss", "stand", "antrag", "sitzung",
+                                             "vergleich", "folge", "irrtum"), f["id"]
+        assert bool(f.get("verlauf")) == (f.get("art") == "folge"), f["id"]
         assert all(p.get("zitat", "").strip() for p in f["pflicht"]), f["id"]
     # Der Holdout hängt an der id (sha256), damit ein Fall nie die Seite
     # wechselt, wenn der Satz wächst — der Anteil schwankt deshalb um ein Drittel.
