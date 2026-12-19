@@ -1,6 +1,7 @@
 # Der Prod-Deploy: Nur ein gemergter Pull Request nach `main` löst ihn aus.
-# Erst läuft die Testsuite, dann baut der Lauf die Doku, überträgt den Code,
-# bringt den neuen Stand in Betrieb und prüft ihn mit der Rauchprobe.
+# Testsuite und Build (Frontend und Doku, im Runner) laufen nebeneinander;
+# erst wenn beide grün sind, überträgt der Lauf Code und Build, bringt den
+# neuen Stand in Betrieb und prüft ihn mit der Rauchprobe.
 #
 # ZWEI WEGE seit 12/2026 (deploy/blaugruen/README.md):
 #   blaugruen  Kein Schema geändert: Die andere Farbe startet neben der
@@ -83,25 +84,133 @@ jobs:
       - name: Run tests
         run: python -m pytest tests/ -q -n auto
 
-  deploy:
-    needs: test
+  # DER BUILD IM RUNNER, OHNE DEPLOY-SECRETS (seit 12/2026, wie dev).
+  #
+  # Im Runner, weil `next build` auf der Prod-VM in der Spitze rund 6 GB
+  # brauchte, neben der laufenden API. Die VM packt nur noch aus.
+  #
+  # In einem EIGENEN Job, weil der Build fremden Code ausführt: die
+  # Install-Skripte von rund 600 npm-Paketen für das Frontend und weiteren für
+  # die Doku. Im Deploy-Job liefe der vor der SSH-Konfiguration und könnte die
+  # Actions oder Skripte umschreiben, die danach den Deploy-Schlüssel bekommen.
+  # Bis 12/2026 lief der Doku-Build genau so dort.
+  build:
     if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
+    outputs:
+      sha256_web: ${{ steps.web.outputs.sha256 }}
+      sha256_docs: ${{ steps.docs.outputs.sha256 }}
     steps:
+      # Der ganze Stand: Der Frontend-Build liest auch außerhalb von
+      # web/frontend (CHANGELOG.md und changelog.d/ für /changelog,
+      # kommunalwahl/ für die Wahlseiten).
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - name: Build docs site
-        uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: docs-site/package-lock.json
+          cache-dependency-path: |
+            web/frontend/package-lock.json
+            docs-site/package-lock.json
 
-      - name: npm ci + build (docs-site)
+      - name: Doku bauen (docs-site)
+        id: docs
         working-directory: docs-site
         run: |
+          set -euo pipefail
           npm ci
           npm run build
+          tar -czf "$GITHUB_WORKSPACE/docs-dist.tgz" -C dist .
+          echo "sha256=$(sha256sum "$GITHUB_WORKSPACE/docs-dist.tgz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      # Gleich gebaut wie früher auf der VM: Der Build fragt keine API und
+      # keine Datenbank (Gegenprobe 19.12.2026: alle 67 vorgerenderten Seiten
+      # ohne erreichbare API mit demselben Text wie der Build auf der VM), und
+      # web/frontend hat auf der VM keine `.env`.
+      #
+      # AM SELBEN PFAD WIE AUF DER VM: Der Build schreibt den Projektpfad in
+      # `required-server-files.json`. Gebaut wird deshalb unter
+      # /home/<VPS_USER>/app, wo die Units ihn erwarten
+      # (deploy/blaugruen/nwz-web-frontend@.service).
+      - name: Frontend bauen
+        id: web
+        env:
+          VPS_USER: ${{ secrets.VPS_USER }}
+          # Key für die Kartenkacheln, zur Build-Zeit ins Client-Bundle
+          # einkompiliert (NEXT_PUBLIC_, s. lib/basemap.ts). Fehlt das Secret,
+          # baut der Build trotzdem durch — die Karten tragen dann nur wieder
+          # CARTOs „API KEY REQUIRED"-Wasserzeichen.
+          CARTO_API_KEY: ${{ secrets.CARTO_API_KEY }}
+        run: |
+          set -euo pipefail
+          app="/home/$VPS_USER/app"
+          sudo mkdir -p "$app"
+          sudo chown "$(id -u):$(id -g)" "$app"
+          rsync -a --exclude .git --exclude docs-site/node_modules --exclude docs-site/dist ./ "$app/"
+          cd "$app/web/frontend"
+          npm ci --no-audit --no-fund
+          # Ins Verzeichnis `.next-build`, wie früher auf der VM: Unter dem
+          # Namen übernehmen ihn Blau/Grün und der Cutover.
+          NEXT_DIST_DIR=.next-build \
+          NEXT_PUBLIC_CARTO_API_KEY="$CARTO_API_KEY" npm run build
+          # Gebraucht hat ihn nur der Build; ausgeliefert wäre er Ballast.
+          rm -rf .next-build/cache/webpack
+          # Für welchen Commit er gebaut ist; die VM prüft das nach dem Auspacken.
+          printf '%s\n' "$GITHUB_SHA" > .next-build/.commit
+          tar -czf "$GITHUB_WORKSPACE/frontend-build.tgz" -C .next-build .
+          du -h "$GITHUB_WORKSPACE/frontend-build.tgz"
+          echo "sha256=$(sha256sum "$GITHUB_WORKSPACE/frontend-build.tgz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: deploy-pakete
+          path: |
+            frontend-build.tgz
+            docs-dist.tgz
+          # Schon gepackt; ein Tag reicht, der Deploy holt sie Minuten später.
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    needs: [test, build]
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      # ERST DIE PAKETE, DANN DER CHECKOUT, und die Pakete in ein eigenes
+      # Verzeichnis. Ein Artefakt kann beliebige Pfade enthalten; ins
+      # Arbeitsverzeichnis entpackt, könnte es die Actions oder Skripte
+      # ersetzen, die gleich den Deploy-Schlüssel bekommen. Die Prüfsummen
+      # helfen dagegen nicht, die schreibt derselbe Build-Job; sie sichern nur
+      # die Übergabe zwischen den Jobs.
+      - uses: actions/download-artifact@v8
+        with:
+          name: deploy-pakete
+          path: ${{ runner.temp }}/pakete
+
+      - uses: actions/checkout@v7
+
+      - name: Pakete prüfen
+        env:
+          SHA256_WEB: ${{ needs.build.outputs.sha256_web }}
+          SHA256_DOCS: ${{ needs.build.outputs.sha256_docs }}
+          PAKETE: ${{ runner.temp }}/pakete
+        run: |
+          set -euo pipefail
+          # Genau die zwei gewöhnlichen Dateien, kein Link, nichts daneben.
+          inhalt=$(find "$PAKETE" -mindepth 1 -printf '%y %P\n' | sort)
+          if [ "$inhalt" != "$(printf 'f docs-dist.tgz\nf frontend-build.tgz')" ]; then
+            echo "Unerwarteter Inhalt im Artefakt:" >&2
+            printf '%s\n' "$inhalt" >&2
+            exit 1
+          fi
+          [ -n "$SHA256_WEB" ] && [ -n "$SHA256_DOCS" ] ||
+            { echo "Keine Prüfsummen aus dem Build-Job." >&2; exit 1; }
+          cd "$PAKETE"
+          printf '%s  frontend-build.tgz\n%s  docs-dist.tgz\n' "$SHA256_WEB" "$SHA256_DOCS" | sha256sum --strict -c -
 
       - name: Configure deployment SSH
         uses: ./.github/actions/ssh-config
@@ -312,14 +421,15 @@ jobs:
             exit "$rc"
           fi
 
-          # Statische Doku nach public/docs des Frontends — Next.js liefert sie
-          # unter ratslotse.de/docs aus (Rewrites in next.config.mjs), die Edge
-          # braucht dafür keine Konfiguration. Eigenes Verzeichnis -> --delete ok.
-          rsync -az --delete \
-            -e "ssh" \
-            docs-site/dist/ target:~/app/web/frontend/public/docs/
+          # Die Pakete aus dem Build-Job (Frontend und Doku). Ausgepackt werden
+          # sie auf der VM, im nächsten Schritt — nicht hier im Runner, der den
+          # Deploy-Schlüssel hält.
+          ssh target 'mkdir -p ~/.ratslotse-deploy'
+          rsync -az -e "ssh" \
+            "$RUNNER_TEMP/pakete/frontend-build.tgz" "$RUNNER_TEMP/pakete/docs-dist.tgz" \
+            target:.ratslotse-deploy/
 
-      - name: Build web next to the running server
+      - name: Web vorbereiten (Build aus dem Runner)
         uses: ./.github/actions/ssh
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -334,8 +444,10 @@ jobs:
           script: |
             set -e
             cd ~/app
-            # Backend deps (idempotent) + frontend build. In Betrieb geht der
-            # Build erst in einem der beiden Schritte danach (je nach Weg).
+            paket_web=~/.ratslotse-deploy/frontend-build.tgz
+            paket_docs=~/.ratslotse-deploy/docs-dist.tgz
+            # Backend deps (idempotent). In Betrieb geht der Build erst in einem
+            # der beiden Schritte danach (je nach Weg).
             .venv/bin/pip install -q -r requirements.txt -r web/backend/requirements.txt \
               -c constraints.txt
             # MODULE NEBEN DEM LAUFENDEN SERVER: Bis 11/2026 stand hier
@@ -345,42 +457,32 @@ jobs:
             # module“). Das Skript lässt den Baum stehen, wenn sich die
             # Lockfile nicht geändert hat, und baut ihn sonst daneben und
             # tauscht ihn per Umbenennung ein. Scheitert `npm ci`, bleibt der
-            # alte Baum stehen — hier noch vor dem API-Stopp.
+            # alte Baum stehen — hier noch vor dem API-Stopp. Der Build aus dem
+            # Runner braucht dieselben Module: Er ist aus derselben Lockfile.
             .venv/bin/python scripts/install_frontend_modules.py web/frontend
-            cd web/frontend
-            # NEBEN DEM LAUFENDEN SERVER BAUEN. Bis 11/2026 schrieb der Build
-            # direkt in `.next`: `next build` leert das Verzeichnis als
-            # Erstes, und der alte `next start` lieferte weiter HTML aus, das
-            # auf CSS und Skripte zeigte, die es nicht mehr gab. Vom Build
-            # über API-Stopp, Migration und Vorprobe bis zum Neustart des
-            # Frontends — gemessen rund eine Minute je Deploy — kam
-            # ratslotse.de ungestaltet. Jetzt entsteht der Build in
-            # `.next-build` (next.config.mjs, NEXT_DIST_DIR) und rückt erst
-            # unmittelbar vor dem Neustart des Frontends an die Stelle von
-            # `.next` („Umschalten" im Cutover). Mit Blau/Grün bekommt ihn die
-            # neue Farbe als `.next-blau` bzw. `.next-gruen`. Bricht der Lauf vorher ab, läuft
-            # das Frontend auf dem alten, heilen Build weiter.
-            #
-            # OHNE WEBPACK-CACHE: Das `rm -rf` lässt jeden Build leer
-            # beginnen. Der persistente Cache hat zweimal einen in sich
-            # verdrehten Build geliefert (15.09.2026 hier, 08.11.2026 auf dev)
-            # und spart Sekunden, auf die seit dem Bau daneben niemand wartet.
-            rm -rf .next-build
-            # OHNE DIE TYPEN DES LAUFENDEN BUILDS: Die tsconfig schließt
-            # `.next/types` ein, der Build nach `.next-build` prüfte sie also
-            # mit und scheiterte an Dateien, die nicht seine sind, sobald sie
-            # nicht zum neuen Stand passen (22.11.2026 auf dev, s.
-            # deploy-dev.yml). `next start` braucht das Verzeichnis nicht.
-            rm -rf .next/types .next/dev/types
-            # CARTO_API_KEY: Key für die Kartenkacheln, zur Build-Zeit ins
-            # Client-Bundle einkompiliert (NEXT_PUBLIC_, s. lib/basemap.ts).
-            # Fehlt das Secret, baut der Build trotzdem durch — die Karten
-            # tragen dann nur wieder CARTOs „API KEY REQUIRED"-Wasserzeichen.
-            NEXT_DIST_DIR=.next-build \
-            NEXT_PUBLIC_CARTO_API_KEY="${{ secrets.CARTO_API_KEY }}" npm run build
-            # Gebraucht hat ihn nur der Build (rund 450 MB).
-            rm -rf .next-build/cache/webpack
-            cd ~/app
+            # Statische Doku nach public/docs des Frontends — Next.js liefert sie
+            # unter ratslotse.de/docs aus (Rewrites in next.config.mjs), die Edge
+            # braucht dafür keine Konfiguration. Daneben auspacken, dann tauschen.
+            rm -rf web/frontend/public/docs-neu web/frontend/public/docs-alt
+            mkdir web/frontend/public/docs-neu
+            tar -xzf "$paket_docs" -C web/frontend/public/docs-neu
+            if [ -d web/frontend/public/docs ]; then mv web/frontend/public/docs web/frontend/public/docs-alt; fi
+            mv web/frontend/public/docs-neu web/frontend/public/docs
+            rm -rf web/frontend/public/docs-alt "$paket_docs"
+            # DER BUILD AUS DEM RUNNER, unter dem Namen, unter dem ihn früher
+            # `next build` hier hinterließ (`.next-build`, „neben dem laufenden
+            # Server“): Das Verzeichnis, aus dem ausgeliefert wird, bleibt
+            # unberührt, bis Blau/Grün oder der Cutover umschaltet.
+            rm -rf web/frontend/.next-build
+            mkdir web/frontend/.next-build
+            tar -xzf "$paket_web" -C web/frontend/.next-build
+            rm -f "$paket_web"
+            # Gehört der Build zu dem Stand, den der rsync eben gebracht hat?
+            # Sonst liefe Code des einen Commits mit Seiten des anderen.
+            if [ "$(cat web/frontend/.next-build/.commit)" != "${{ github.sha }}" ]; then
+              echo "FEHLER: Der Build gehört nicht zu ${{ github.sha }}." >&2
+              exit 1
+            fi
             # Ist der Build in sich stimmig? Am 15.09.2026 (v2.6.1) verlangte
             # die vorgerenderte /wahlabend ein Skript, das der Build nicht
             # geschrieben hatte — der Name kam aus dem alten Webpack-Cache,

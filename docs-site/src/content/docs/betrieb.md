@@ -111,38 +111,53 @@ Die wichtigsten Workflows in `.github/workflows/`:
 
 Der **Produktionsdeploy** läuft in `deploy.yml` in der folgenden Reihenfolge.
 
-1. Der Deploy-Job startet nur, wenn der Testjob erfolgreich war.
-2. `docs-site` mit Node 22 bauen (`npm ci && npm run build`).
+1. Nebeneinander: der Testjob und der Job `build`. `build` baut im Runner die
+   Doku (`docs-site`, `npm ci && npm run build`) und das Frontend
+   (`NEXT_DIST_DIR=.next-build npm run build`) und lädt beide als Pakete
+   hoch. Er sieht keine Deploy-Secrets: Der Build führt fremden Code aus
+   (npm-Install-Skripte), und im selben Job wie der Deploy-Schlüssel könnte
+   der die Actions umschreiben, die den Schlüssel bekommen.
+2. Der Deploy-Job startet nur, wenn beide erfolgreich waren. Er lädt die
+   Pakete in ein eigenes Verzeichnis, checkt erst danach aus und prüft die
+   Pakete gegen die Prüfsummen aus `build`.
 3. `rsync -az --delete` des Repos auf die App-VM. Ausgespart bleiben `.env`,
    `data/`, `.venv/`, `.git/`, `web/frontend/node_modules/`,
-   `web/frontend/.next/` (samt `.next-build/` und `.next-alt/`, s. Schritt 5),
+   `web/frontend/.next/` (samt `.next-build/` und `.next-alt/`, s. unten),
    `web/frontend/public/docs/`, `docs-site/node_modules/` und `docs-site/dist/`. Die Ausschlussliste schützt Datenbanken und Secrets beim Deploy.
-4. Zweiter rsync: das gebaute `docs-site/dist/` in das `public/docs/`-Verzeichnis
-   des Frontends. Next.js liefert die Doku damit unter `/docs` aus; die Edge
-   braucht dafür keine eigene Konfiguration.
-5. Per SSH auf der App-VM: Backend-Abhängigkeiten nachinstallieren (idempotent),
-   `npm ci` + `next build` im Frontend, dann Neustart der Services für
-   Backend-API und Frontend.
+   Die beiden Pakete gehen nach `~/.ratslotse-deploy/`.
+4. Per SSH auf der App-VM: Backend-Abhängigkeiten nachinstallieren
+   (idempotent), Module über `scripts/install_frontend_modules.py`, die Doku
+   nach `web/frontend/public/docs/` auspacken (Next.js liefert sie unter
+   `/docs` aus; die Edge braucht dafür keine eigene Konfiguration), den
+   Frontend-Build nach `web/frontend/.next-build`. Gehört der Build nicht zum
+   Commit, bricht der Schritt ab.
+5. Umschalten: Blau/Grün oder Cutover hinter der Wartungsbarriere (s. unten).
 
-**Das Frontend wird neben dem laufenden Server gebaut** (seit 11/2026).
-Der Dev-Deploy baut seit 12/2026 gar nicht mehr auf der VM, sondern im
-Runner (siehe [Dev-Umgebung](#dev-umgebung)); die Schritte hier gelten für
-Prod. `next build` leert zuerst sein Ausgabeverzeichnis.
-Bei einem Build direkt in `.next` fehlten dem laufenden `next start`
-vorübergehend CSS und Skripte. Bis zum Neustart wurden die Seiten rund
-eine Minute lang ohne Gestaltung ausgeliefert. Der Deploy verwendet
-deshalb ein separates Build-Verzeichnis.
+**Das Frontend wird im Runner gebaut** (seit 12/2026, in beiden Deploys).
+`next build` brauchte auf den VMs in der Spitze rund 6 GB, neben der
+laufenden API. Gebaut wird im Runner unter `/home/<VPS_USER>/app`, demselben
+Pfad wie auf der VM, weil der Build den Projektpfad in
+`required-server-files.json` festhält. Der Build fragt weder API noch
+Datenbank: Am 19.12.2026 trugen alle 67 vorgerenderten Seiten eines Builds
+ohne erreichbare API denselben Text wie der Build auf der VM.
 
-1. `rm -rf .next-build`, dann `NEXT_DIST_DIR=.next-build npm run build`
-   (`next.config.mjs` nimmt die Variable nur in der Build-Phase). Jeder Build
-   beginnt leer, **ohne Webpack-Cache**: Der Cache führte zweimal zu inkonsistenten
-   Build-Ergebnissen und spart auf der Dev-VM nur 10–25 Sekunden.
-2. `scripts/pruefe_build_chunks.py web/frontend/.next-build` prüft, ob
-   alle verlinkten Dateien existieren und ob das verlinkte CSS jede
-   next/font-Klasse des Elements `<html>` definiert. Schlägt die
-   Prüfung fehl, bleibt `.next` unverändert.
+Auf der VM liegt er in einem eigenen Verzeichnis neben dem laufenden Server.
+Bis 11/2026 entstand er direkt in `.next`, und `next build` leert zuerst sein
+Ausgabeverzeichnis: Dem laufenden `next start` fehlten vorübergehend CSS und
+Skripte, und die Seiten kamen rund eine Minute lang ohne Gestaltung.
+
+1. Der Runner baut nach `.next-build` (`next.config.mjs` nimmt
+   `NEXT_DIST_DIR` nur in der Build-Phase), jeder Build beginnt leer, **ohne
+   Webpack-Cache**: Der Cache führte zweimal zu inkonsistenten
+   Build-Ergebnissen.
+2. Die VM packt ihn nach `web/frontend/.next-build` aus. Dann prüft
+   `scripts/pruefe_build_chunks.py web/frontend/.next-build`, ob alle
+   verlinkten Dateien existieren und ob das verlinkte CSS jede
+   next/font-Klasse des Elements `<html>` definiert (auf dev schon im
+   Runner). Schlägt die Prüfung fehl, bleibt der laufende Build unverändert.
 3. Unmittelbar vor dem Neustart des Frontends: `.next` → `.next-alt`,
    `.next-build` → `.next`, `systemctl restart`, dann `.next-alt` löschen.
+   Mit Blau/Grün bekommt ihn stattdessen die neue Farbe.
 
 In der Produktionsumgebung folgt Schritt 3 auf Migration und Vorprobe.
 Bricht der Deploy vorher ab, läuft das Frontend mit dem bisherigen Build
