@@ -195,11 +195,12 @@ def _pruefe(night) -> None:
 
 # ------------------------------------------------------------------ Zufallslauf
 
-def test_compose_haelt_zweitausend_zufaellige_staende_aus():
+@pytest.mark.parametrize("block", range(4))
+def test_compose_haelt_zweitausend_zufaellige_staende_aus(block: int):
     """Der eigentliche Zufallslauf. ``margins=False``, weil die Abstände je
     Kandidat*in eine Binärsuche über die ganze Zuteilung sind — für die Masse
     zu teuer; sie bekommen ihre eigene, kleinere Stichprobe."""
-    for seed in range(2000):
+    for seed in range(block * 500, (block + 1) * 500):
         snap = _zufallsstand(random.Random(seed))
         try:
             night = service.compose(REG, REF, snap, "live", margins=False)
@@ -211,13 +212,14 @@ def test_compose_haelt_zweitausend_zufaellige_staende_aus():
             raise AssertionError(f"seed={seed}: {exc}") from exc
 
 
-def test_die_abstaende_halten_die_zufallsfaelle_auch_aus():
+@pytest.mark.parametrize("block", range(4))
+def test_die_abstaende_halten_die_zufallsfaelle_auch_aus(block: int):
     """Dieselben Stände mit Abständen — kleinere Stichprobe, kleinere
     Suchgrenzen (die Grenze sagt nur, ab wann etwas „außer Reichweite" ist)."""
     grenze_partei, grenze_person = service.CAP_PARTY, service.CAP_CANDIDATE
     service.CAP_PARTY = service.CAP_CANDIDATE = 400
     try:
-        for seed in range(3000, 3060):
+        for seed in range(3000 + block * 15, 3000 + (block + 1) * 15):
             snap = _zufallsstand(random.Random(seed))
             night = service.compose(REG, REF, snap, "live")
             _pruefe(night)
