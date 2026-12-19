@@ -19,7 +19,7 @@ const GROUPS = [
     hidden: [["aktivitaet", "nutzung"]] },
   { label: "Qualität", icon: Gauge,
     views: [["qualitaet", "Übersicht"], ["antworten", "Antworten"], ["feedback", "Rückmeldungen"], ["wirkung", "Messungen"], ["pipelines", "Benchmarks"]],
-    hidden: [["lotti", "qualitaet"], ["laeufe", "pipelines"]] },
+    hidden: [["lotti", "qualitaet"], ["laeufe", "pipelines"], ["vergleich", "pipelines"]] },
   { label: "Inhalte", icon: BookOpen,
     views: [["inhalte", "Übersicht"], ["orte", "Ortskandidaten"], ["quiz", "Quiz"], ["viertel", "Mein Viertel"], ["themen", "Zusammengeführte Themen"], ["news", "Neuigkeiten"]],
     hidden: [] },

@@ -167,6 +167,11 @@ test.describe("Admin-Panel — die Grenze", () => {
       await expect(gold.getByText(/^gh workflow run ops-gold\.yml/)).toBeVisible();
       await gold.locator("tbody button[aria-expanded]").first().click();
       await expect(gold.getByText(/eval\/runs\/ask-gold\//)).toBeVisible();
+      // Answers per case come from the checked-in raw results, so CI reads them too.
+      await page.locator("#b-ki-frage-antwort").getByRole("link", { name: /^Antworten je Fall/ }).click();
+      await expect(page.getByRole("heading", { level: 2, name: "Antwort bei festem Kontext" })).toBeVisible();
+      await expect(page.getByRole("list", { name: "Fälle" }).getByRole("listitem").first()).toBeVisible({ timeout: 15_000 });
+      await page.getByRole("link", { name: "Frag den Rat", exact: true }).click();
       await page.getByRole("link", { name: "Alle Pipelines" }).click();
       await page.getByRole("link", { name: /^[\d.]+ Läufe$/ }).click();
       await expect(page.getByRole("heading", { name: "Alle Läufe" })).toBeVisible();

@@ -1882,6 +1882,30 @@ class AdminBenchmarkRuns(TypedDict):
     runs: list[dict[str, Any]]
 
 
+class AdminBenchmarkFall(TypedDict):
+    """One case of a run, normalised by ``kern/benchmark_faelle.py``."""
+    id: str
+    title: str | None
+    score: float | None
+    hard: bool
+    ms: int | None
+    chars: int | None
+    text: str | None
+    detail: str | None
+
+
+class AdminBenchmarkFaelle(TypedDict):
+    """``GET /api/admin/benchmarks/{key}/cases?run=…`` — the cases of one run.
+
+    ``available`` is false when the raw result is missing, lies on another
+    server or holds no per-case records; ``reason`` says which.
+    """
+    run: str
+    available: bool
+    reason: str | None
+    cases: list[AdminBenchmarkFall]
+
+
 class AdminSeries(TypedDict):
     total: int
     series: list[int]
