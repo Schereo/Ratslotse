@@ -172,49 +172,63 @@ test.describe("Admin-Panel — die Grenze", () => {
       await expect(page.getByRole("heading", { name: "Alle Läufe" })).toBeVisible();
     });
 
-    test("Nutzer*innen nach letzter Nutzung und aktiven Tagen sortieren und inaktive Konten filtern", async ({ page }) => {
+    test("Kontenliste nach Nutzung im Zeitraum sortieren und nach Gruppen filtern", async ({ page }) => {
       const basis = await (await page.request.get("/api/admin/users")).json() as ApiAntwort<"/admin/users">;
       expect(basis.length).toBeGreaterThanOrEqual(4);
       const day = (ago: number) => new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10);
       const users: ApiAntwort<"/admin/users"> = [
-        { ...basis[0], display_name: "Test Anna", last_seen: day(0), active_days_30: 7, active_days_total: 8, status: "active", created_at: "2026-09-04T12:00:00Z" },
-        { ...basis[1], display_name: "Test Bea", last_seen: day(7), active_days_30: 2, active_days_total: 20, status: "active", created_at: "2026-09-03T12:00:00Z" },
-        { ...basis[2], display_name: "Test Cem", last_seen: day(40), active_days_30: 0, active_days_total: 4, status: "disabled", created_at: "2026-09-02T12:00:00Z" },
-        { ...basis[3], display_name: "Test Dana", last_seen: null, active_days_30: 0, active_days_total: 0, status: "pending", created_at: "2026-09-01T12:00:00Z" },
+        { ...basis[0], display_name: "Test Anna", last_seen: day(0), active_days_total: 8, status: "active", created_at: "2026-09-04T12:00:00Z" },
+        { ...basis[1], display_name: "Test Bea", last_seen: day(7), active_days_total: 20, status: "active", created_at: "2026-09-03T12:00:00Z" },
+        { ...basis[2], display_name: "Test Cem", last_seen: day(40), active_days_total: 4, status: "disabled", created_at: "2026-09-02T12:00:00Z" },
+        { ...basis[3], display_name: "Test Dana", last_seen: null, active_days_total: 0, status: "pending", created_at: "2026-09-01T12:00:00Z" },
       ];
+      const leer = { minutes: 0, questions: 0, research: 0, search: 0, topics: 0, lotti: 0, agent: 0, delivered: 0, areas: [], mandate: false };
+      const matrix: ApiAntwort<"/admin/accounts/activity"> = {
+        days: 30, start: day(29), end: day(0),
+        accounts: [
+          { ...leer, id: users[0].id, active: [23, 25, 26, 27, 28, 29], minutes: 12, questions: 3, areas: ["Frag den Rat", "Sitzungen"] },
+          { ...leer, id: users[1].id, active: [22], minutes: 40, mandate: true, areas: ["Haushalt"] },
+          { ...leer, id: users[2].id, active: [] },
+          { ...leer, id: users[3].id, active: [] },
+        ],
+      };
       await page.route("**/api/admin/users", (route) => route.fulfill({ json: users }));
+      await page.route("**/api/admin/accounts/activity?*", (route) => route.fulfill({ json: matrix }));
       await page.goto("/admin#users");
-      const list = page.getByRole("region", { name: "Nutzer*innenliste" });
+      const list = page.getByRole("region", { name: "Kontenliste" });
       const links = list.getByRole("link");
       await expect(links).toHaveCount(4);
-      await page.getByLabel("Nutzer*innen sortieren").selectOption("recent");
-      await expect(links.first()).toContainText("Test Anna");
-      await page.getByLabel("Nutzer*innen sortieren").selectOption("inactive");
+      await expect(list.getByRole("img", { name: "aktiv an 6 von 30 Tagen" })).toBeVisible();
+      const sort = page.getByLabel("Konten sortieren");
+      await sort.selectOption("inactive");
       await expect(links.first()).toContainText("Test Dana");
-      await page.getByLabel("Nutzer*innen sortieren").selectOption("active_30");
+      await sort.selectOption("active_30");
       await expect(links.first()).toContainText("Test Anna");
-      await page.getByLabel("Nutzer*innen sortieren").selectOption("active_total");
+      await sort.selectOption("minutes");
       await expect(links.first()).toContainText("Test Bea");
-      await expect(links.first()).toContainText("20 Tage insgesamt");
-      await page.getByLabel("Aktivität filtern").selectOption("inactive_30");
+      await sort.selectOption("recent");
+      await expect(links.first()).toContainText("Test Anna");
+      await page.getByRole("button", { name: "Inaktiv 2", exact: true }).click();
       await expect(links).toHaveCount(2);
-      await expect(list).toContainText("Test Cem");
-      await expect(list).toContainText("Test Dana");
       await page.getByLabel("Gesperrte ausblenden").check();
       await expect(links).toHaveCount(1);
       await expect(links.first()).toContainText("Test Dana");
-      await expect(page.getByRole("status")).toHaveText("1 von 4 Nutzer*innen");
-      await page.getByLabel("Aktivität filtern").selectOption("never");
+      await expect(page.getByRole("status")).toHaveText("1 von 4 Konten");
+      await page.getByRole("button", { name: "Rat und Fraktionen 1", exact: true }).click();
       await expect(links).toHaveCount(1);
-      await page.getByLabel("Aktivität filtern").selectOption("all");
+      await expect(links.first()).toContainText("Test Bea");
+      await page.getByRole("button", { name: "Alle 4", exact: true }).click();
       await page.getByRole("textbox", { name: "Konten durchsuchen" }).fill("Anna");
       await expect(links).toHaveCount(1);
-      await expect(links.first()).toContainText("Test Anna");
       await page.setViewportSize({ width: 320, height: 850 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
       await page.setViewportSize({ width: 390, height: 850 });
       await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
+      await links.first().click();
+      await expect(page).toHaveURL(new RegExp(`#users\\?user=${users[0].id}`));
+      await page.getByRole("link", { name: "Zur Kontenliste", exact: true }).click();
+      await expect(list).toBeVisible();
     });
 
     test("Aktionszahlen und Veränderungen sind getrennt und nach Bedeutung gefärbt", async ({ page }) => {

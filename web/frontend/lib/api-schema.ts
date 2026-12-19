@@ -465,6 +465,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/accounts/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Konten Matrix
+         * @description What every account did in the last ``days`` days — the columns of the
+         *     account list. Joined with ``GET /admin/users`` by ``id`` in the panel.
+         */
+        get: operations["konten_matrix_api_admin_accounts_activity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/benchmarks": {
         parameters: {
             query?: never;
@@ -9213,6 +9234,50 @@ export interface components {
             n: number;
             /** Window Days */
             window_days: number | null;
+        };
+        /**
+         * AdminKontenMatrix
+         * @description ``GET /api/admin/accounts/activity``: every account over ``days`` days.
+         */
+        AdminKontenMatrix: {
+            /** Accounts */
+            accounts: components["schemas"]["AdminKontoAktivitaet"][];
+            /** Days */
+            days: number;
+            /** End */
+            end: string;
+            /** Start */
+            start: string;
+        };
+        /**
+         * AdminKontoAktivitaet
+         * @description One row of the account matrix (``Store.admin_konten_matrix``).
+         */
+        AdminKontoAktivitaet: {
+            /** Active */
+            active: number[];
+            /** Agent */
+            agent: number;
+            /** Areas */
+            areas: string[];
+            /** Delivered */
+            delivered: number;
+            /** Id */
+            id: number;
+            /** Lotti */
+            lotti: number;
+            /** Mandate */
+            mandate: boolean;
+            /** Minutes */
+            minutes: number;
+            /** Questions */
+            questions: number;
+            /** Research */
+            research: number;
+            /** Search */
+            search: number;
+            /** Topics */
+            topics: number;
         };
         /** AdminLimits */
         AdminLimits: {
@@ -26911,6 +26976,37 @@ export interface operations {
             };
         };
     };
+    konten_matrix_api_admin_accounts_activity_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminKontenMatrix"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     benchmarks_overview_api_admin_benchmarks_get: {
         parameters: {
             query?: never;
@@ -37087,4 +37183,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 905a99abdc425a763ffd98178aecd6b9792ba9d81f782687bb052fa5354c64a5
+// vertrag-sha256: 39cd57908fe52870c77514f3f446ee9d3932c32f8be82b06bf4480f655673a52

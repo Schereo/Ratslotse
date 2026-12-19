@@ -6583,6 +6583,75 @@ class Store:
                  "signup_client": r["signup_client"],
                  "clients": nutzung.get(r["id"], {})} for r in rows]
 
+    #: Columns of the account matrix: response key → ``user_activity.feature``.
+    _MATRIX_FUNKTIONEN = {"questions": "ai_question", "research": "research", "search": "search",
+                          "topics": "topic_created", "lotti": "assistant_explain"}
+
+    def admin_konten_matrix(self, tage: int = 30) -> dict:
+        """What every account did in the last ``tage`` days — one row each,
+        for the account list of the admin area (since 12/2026).
+
+        Tim's finding (19.12.2026): the list is the admin page used most, and
+        it did not show how and with what an account was active. So per
+        account: the active days as offsets from ``start`` (for the strip),
+        active minutes, the counted functions, agent calls (``mcp_calls``),
+        delivered notifications (``notification_queue.sent_at``) and the
+        areas visited, most frequent first. ``mandate`` marks accounts with
+        the permission of the same name (``kern/roles.py``), not a role name.
+        """
+        from datetime import date
+
+        from kern import activity_areas, roles as rollen
+
+        tage = max(1, tage)
+        ende = date.today()
+        start = ende - timedelta(days=tage - 1)
+        seit = start.isoformat()
+        bereichsname = {key: label for key, label, _ in activity_areas.AREAS}
+
+        aktiv: dict[int, set[int]] = {}
+        zaehler: dict[int, dict[str, int]] = {}
+        bereiche: dict[int, dict[str, int]] = {}
+        for r in self._conn.execute(
+                "SELECT owner_id, day, feature, SUM(count) c FROM user_activity "
+                "WHERE day >= ? GROUP BY owner_id, day, feature", (seit,)):
+            uid = r["owner_id"]
+            aktiv.setdefault(uid, set()).add((date.fromisoformat(r["day"]) - start).days)
+            f = r["feature"]
+            if f.startswith(activity_areas.PREFIX):
+                key = f[len(activity_areas.PREFIX):]
+                if key in bereichsname:
+                    tage_je = bereiche.setdefault(uid, {})
+                    tage_je[key] = tage_je.get(key, 0) + 1
+            else:
+                z = zaehler.setdefault(uid, {})
+                z[f] = z.get(f, 0) + int(r["c"] or 0)
+        agent = {r[0]: int(r[1]) for r in self._conn.execute(
+            "SELECT owner_id, COUNT(*) FROM mcp_calls WHERE ts >= ? GROUP BY owner_id", (seit,))}
+        zugestellt = {r[0]: int(r[1]) for r in self._conn.execute(
+            "SELECT owner_id, COUNT(*) FROM notification_queue WHERE sent_at >= ? "
+            "GROUP BY owner_id", (seit,))}
+        rollen_je_konto = self.web_user_roles_map()
+
+        zeilen = []
+        for r in self._conn.execute("SELECT id, role FROM web_users ORDER BY id"):
+            uid = r["id"]
+            z = zaehler.get(uid, {})
+            reihenfolge = list(bereichsname)
+            zeilen.append({
+                "id": uid,
+                "active": sorted(aktiv.get(uid, ())),
+                "minutes": z.get("minutes", 0),
+                **{key: z.get(feature, 0) for key, feature in self._MATRIX_FUNKTIONEN.items()},
+                "agent": agent.get(uid, 0),
+                "delivered": zugestellt.get(uid, 0),
+                "areas": [bereichsname[k] for k, _ in sorted(
+                    bereiche.get(uid, {}).items(), key=lambda p: (-p[1], reihenfolge.index(p[0])))],
+                "mandate": "mandate" in rollen.permissions_for(
+                    rollen_je_konto.get(uid) or [r["role"]]),
+            })
+        return {"days": tage, "start": seit, "end": ende.isoformat(), "accounts": zeilen}
+
     #: Funktionen je Tag im Admin-Panel: API-Name → Feature in ``user_activity``.
     #: Dieselben Namen wie ``features`` im Nutzer-Detail, damit das Panel eine
     #: Beschriftung für beide hat.

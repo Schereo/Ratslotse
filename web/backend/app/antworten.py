@@ -3132,6 +3132,35 @@ class AdminUserRow(TypedDict):
     clients: dict[str, int]
 
 
+class AdminKontoAktivitaet(TypedDict):
+    """One row of the account matrix (``Store.admin_konten_matrix``)."""
+    id: int
+    #: Active days as offsets from ``start`` (0 = first day of the window).
+    active: list[int]
+    minutes: int
+    questions: int
+    research: int
+    search: int
+    topics: int
+    lotti: int
+    #: Tool calls through the agent connection (MCP).
+    agent: int
+    #: Notifications delivered (mail or push).
+    delivered: int
+    #: Areas visited, most active days first (labels from ``kern/activity_areas.py``).
+    areas: list[str]
+    #: The account carries the permission ``mandate``.
+    mandate: bool
+
+
+class AdminKontenMatrix(TypedDict):
+    """``GET /api/admin/accounts/activity``: every account over ``days`` days."""
+    days: int
+    start: str
+    end: str
+    accounts: list[AdminKontoAktivitaet]
+
+
 class AdminLimits(TypedDict):
     deep_limit: int | None
     limits_unlocked: bool

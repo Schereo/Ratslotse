@@ -38,7 +38,7 @@ from ..antworten import (AdminDaumenRunter, CityStats, EventStreamResponse, SSE_
                          AdminSeitenaufrufe, AdminAnmeldungen, AdminHerkunft,
                          AdminFeedbackNotified,
                          AdminMailRow, AdminMailStats, AdminMailSummary,
-                         AdminBetrieb, AdminFehlerAbgelegt, AdminInhalte, AdminNutzung, AdminQualitaet,
+                         AdminBetrieb, AdminFehlerAbgelegt, AdminInhalte, AdminKontenMatrix, AdminNutzung, AdminQualitaet,
                          AdminUeberblick, AdminUnread, AdminUserDetail, AdminUserEmails, AdminUserRow, Ok)
 from ..deps import get_cities_store, get_council_store, get_store, kein_fremder_aufruf, require_admin
 from ..mailprotokoll import protokolliere
@@ -799,6 +799,17 @@ def list_users(_admin: dict = Depends(require_admin), store: Store = Depends(get
     KI-Frage-Zahl + letzter Aktivitätstag je Konto."""
     return [{**row, "disposable_email": is_disposable(row["email"])}
             for row in store.admin_user_rows()]
+
+
+@router.get("/accounts/activity")
+def konten_matrix(
+    days: int = 30,
+    _admin: dict = Depends(require_admin),
+    store: Store = Depends(get_store),
+) -> AdminKontenMatrix:
+    """What every account did in the last ``days`` days — the columns of the
+    account list. Joined with ``GET /admin/users`` by ``id`` in the panel."""
+    return cast("AdminKontenMatrix", store.admin_konten_matrix(max(1, min(days, 90))))
 
 
 @router.get("/users/{user_id}")
