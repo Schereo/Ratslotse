@@ -257,6 +257,16 @@ def seitenaufruf(payload: PageViewIn, request: Request,
             store.count_visit_source(
                 traffic.classify_source(payload.ref_host, payload.utm, from_mail=bool(payload.von)),
                 route)
+        # Did the visit go on? The first page counts a visit, the second page
+        # of the same tab counts it as continued (``visit_depth``). The admin
+        # overview shows visits of exactly one page with no referrer next to
+        # the guest count — people with a bookmark and unrecognised programs
+        # look alike there, so the number is shown, not removed.
+        if payload.entry and payload.first:
+            store.count_visit_depth(payload.entry, angemeldet=bool(payload.logged_in))
+        elif payload.entry and payload.second:
+            store.count_visit_depth(payload.entry, angemeldet=bool(payload.entry_logged_in),
+                                    second=True)
         # Kam der Aufruf aus einer Mail, wird er ZUSÄTZLICH gezählt — in einer
         # eigenen Tabelle, wieder ohne Konto. Erst diese Zahl neben der oberen
         # beantwortet, ob die Mails jemanden zurückholen oder ob die Leute

@@ -922,6 +922,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ueberblick
+         * @description What stands out, what is waiting, and the week against the weeks
+         *     before — the start page of the admin area (``app/ueberblick.py``).
+         *
+         *     Operator and test accounts are left out of every account figure. Nothing
+         *     here names an account.
+         */
+        get: operations["ueberblick_api_admin_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/place-candidates": {
         parameters: {
             query?: never;
@@ -9764,6 +9788,82 @@ export interface components {
             series: number[];
             /** Total */
             total: number;
+        };
+        /**
+         * AdminUeberblick
+         * @description The admin overview (``app/ueberblick.py``): findings, open items, the
+         *     week against the weeks before, and the checks that found nothing.
+         */
+        AdminUeberblick: {
+            /** Findings */
+            findings: components["schemas"]["AdminUeberblickBefund"][];
+            /** Guest Visits */
+            guest_visits: number;
+            /** Open Items */
+            open_items: components["schemas"]["AdminUeberblickOffen"][];
+            /** Quiet */
+            quiet: string[];
+            /** Rows */
+            rows: components["schemas"]["AdminUeberblickZeile"][];
+            /** Single Page Direct */
+            single_page_direct: number | null;
+            /** Week Ends */
+            week_ends: string[];
+        };
+        /**
+         * AdminUeberblickBefund
+         * @description Something a rule flagged. ``view`` is the admin view that shows it.
+         */
+        AdminUeberblickBefund: {
+            /** Detail */
+            detail: string;
+            /** Key */
+            key: string;
+            /** Route */
+            route: string | null;
+            /** Route Count */
+            route_count: number | null;
+            /** Title */
+            title: string;
+            /** Value */
+            value: string;
+            /** View */
+            view: string;
+        };
+        /** AdminUeberblickOffen */
+        AdminUeberblickOffen: {
+            /** Count */
+            count: number;
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** View */
+            view: string;
+        };
+        /**
+         * AdminUeberblickZeile
+         * @description One figure of the weekly comparison.
+         */
+        AdminUeberblickZeile: {
+            /** Change */
+            change: number;
+            /** Current */
+            current: number;
+            /** Good */
+            good: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Mean4 */
+            mean4: number;
+            /** Previous */
+            previous: number;
+            /** Unit */
+            unit: string;
+            /** Values */
+            values: number[];
         };
         /** AdminUnread */
         AdminUnread: {
@@ -18632,6 +18732,13 @@ export interface components {
              * @default web
              */
             client: string;
+            /** Entry */
+            entry?: string | null;
+            /**
+             * Entry Logged In
+             * @default false
+             */
+            entry_logged_in: boolean;
             /**
              * First
              * @default false
@@ -18649,6 +18756,11 @@ export interface components {
              * @default /
              */
             route: string;
+            /**
+             * Second
+             * @default false
+             */
+            second: boolean;
             /** Utm */
             utm?: string | null;
             /** Von */
@@ -26747,6 +26859,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ueberblick_api_admin_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUeberblick"];
                 };
             };
         };
@@ -36161,4 +36293,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 34c648d40a9f8bc0b9bb4e797b1a7ec441af8002d8bbdab88d2a76dd1fa0de03
+// vertrag-sha256: ff92592b0cac144545e05959f72b34868bf5071b32f3d49c06d8d056e3a01e14

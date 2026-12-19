@@ -176,7 +176,7 @@ const SEITEN_NAMEN: Record<string, string> = {
   "/topics": "Meine Themen", "/abos": "Abos", "/bookmarks": "Merkliste", "/quiz": "Quiz", "/quiz/stats": "Quiz-Statistik",
   "/account": "Konto", "/admin": "Admin", "/haushalt": "Haushalt", "/andere": "Sonstiges",
 };
-function seitenName(route: string): string {
+export function seitenName(route: string): string {
   if (SEITEN_NAMEN[route]) return SEITEN_NAMEN[route];
   if (route.startsWith("/haushalt/")) return "Haushalt · " + route.slice("/haushalt/".length);
   if (route.startsWith("/kommunalwahl/")) return "Kommunalwahl · " + route.slice("/kommunalwahl/".length).replace("/{slug}", "");
