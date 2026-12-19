@@ -402,5 +402,12 @@ def ui_event(payload: ActivityEventIn, request: Request,
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY,
                             f"Unbekanntes Ereignis: {payload.kind!r}")
     ui_event_limiter.check(request, subject=user["id"])
-    store.record_activity(user["id"], feature, client_kind(request), warten=False)
+    # The write waits for the write lock (19.12.2026). Until then it gave up at
+    # once, like the session counter — but that one carries its count over to
+    # the next request, and an event happens once. The setup assistant stores
+    # its step and reports "asked about e-mail" in the same instant; on prod 4
+    # of 44 accepted events between 09.12. and 18.12.2026 were never stored,
+    # and the funnel showed four accounts saying yes to a question that only
+    # three had seen. Reproduced locally: 19 of 250 lost, each answered 200.
+    store.record_activity(user["id"], feature, client_kind(request))
     return {"ok": True}

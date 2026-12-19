@@ -123,6 +123,40 @@ def test_die_befehlspalette_wird_je_konto_gezaehlt(client):
     assert (zeilen["command_palette_mobile"]["n"], zeilen["command_palette_mobile"]["users"]) == (1, 1)
 
 
+def test_an_accepted_ui_event_is_stored_when_another_write_is_in_progress(client):
+    """The event counter waits for the write lock instead of giving up at once.
+
+    Found on 19.12.2026 in the measurement "Frage nach E-Mail-Meldungen": the
+    setup assistant stores its step and reports ``setup_mail_shown`` in the
+    same instant. The event write gave up at once, the answer was still 200,
+    and the funnel showed four accounts saying yes to a question only three
+    had seen — the denominator of every funnel is such an event.
+    """
+    import sqlite3
+    import threading
+
+    _register(client)
+    client.post("/api/auth/login", json={"email": "admin@test.de", "password": "password123"})
+    admin = client.get("/api/auth/me").json()
+
+    other = sqlite3.connect(RATSLOTSE_DB, isolation_level=None, check_same_thread=False)
+    other.execute("BEGIN IMMEDIATE")          # another request holds the write lock …
+    release = threading.Timer(0.3, lambda: other.execute("ROLLBACK"))   # … for a moment
+    release.start()
+    try:
+        assert client.post("/api/activity/event", json={"kind": "setup_mail_shown"}).json() == {"ok": True}
+    finally:
+        release.join()
+        other.close()
+
+    store = Store(RATSLOTSE_DB)
+    stored = store._conn.execute(
+        "SELECT COALESCE(SUM(count), 0) FROM user_activity WHERE owner_id = ? "
+        "AND feature = 'setup_mail_shown'", (admin["id"],)).fetchone()[0]
+    store.close()
+    assert stored == 1
+
+
 def test_native_app_config_contract(client):
     """Die Antwort, die JEDE Oberfläche vor allem anderen abfragt.
 
