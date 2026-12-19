@@ -509,26 +509,54 @@ iOS-Schrift.
   Antwort, nicht darüber: Die Karte kommt erst mit dem Ende der Antwort, und
   darüber eingeschoben spränge der Text, den man gerade liest.
 - **Themenseite einer kuratierten Themenakte** (`components/themenakte.tsx`,
-  Schalter `themenseiten`, seit 12/2026): Kopf nur Mono-Kicker „THEMA · STAND …“
-  und Titel. **Zuerst, was ansteht:** Steht ein Punkt der Akte auf der
-  Tagesordnung einer kommenden Sitzung, beginnt die Seite mit dieser Karte
-  (Rahmen primary/25, Fläche primary/5): Datumskachel, Mono-Kicker in Primär
-  „STEHT AN · IN 2 TAGEN“, Wochentag und Datum in Bricolage, Gremium · Uhrzeit,
-  darunter je Punkt eine Zeile (TOP-Nummer in Mono, Titel, Pfeil). Dann **„Worum
-  es geht“**: zwei kurze Absätze in Lesegröße und die Eckdaten als Kacheln nach
-  dem Kennzahlen-Muster (3-px-Strich, Zahl 24 in Bricolage, Einheit gedämpft,
-  ein Satz, darunter in Mono der Beschluss, der die Zahl nennt — keine Zahl ohne
-  Quelle); zwei Spalten auf dem Handy, vier ab `lg`. Eine Seite nur aus
-  Bausteinen ohne Text las sich leer (Tim, 19.12.2026). Mit Konto folgt „Frag
-  den Rat“ (Rahmen primary/25), für Gäste und Crawler steht es nach den
-  Stationen — die Reihenfolge rendert der Server, nichts springt. Die Stationen
-  folgen dem Zeitstrahl (RG-03), die Jahreszahl steht auf der Schiene, die
-  Kurzfassung ist die Zeile, der amtliche Titel steht klein darunter; sechs
-  offen, die früheren bleiben im Dokument. „Alle Unterlagen“ trägt die Mengen
-  der Akte als kleine Zeile und je Teilthema eine aufklappbare Karte, Ergebnis
-  als Punkt + Wort, Pressemitteilungen mit gestricheltem Rand. Aufbau, Texte
-  und Zahlen kommen fertig vom Server (kuratiert in `council/themenakten.py`);
-  keine Summen, keine erzeugten Zusammenfassungen.
+  Schalter `themenseiten`, seit 12/2026). Eine Spalte in Hüllenbreite (höchstens
+  1480 px); was nebeneinander steht, entscheidet jeder Abschnitt über die Breite
+  der Seite selbst (`@container/thema`), nicht über das Fenster — mit und ohne
+  Seitenleiste dasselbe Bild. Eine Seite nur aus Bausteinen ohne Text und Bild
+  las sich leer und zugleich erschlagend (Tim, 19.12.2026). Von oben:
+  - **Titelbild** aus den Unterlagen (Radius 18): Mono-Kicker „THEMA · STAND …“,
+    Titel in Bricolage extrabold (26 / 32 / 44) und ein Satz stehen **auf** dem
+    Bild, dessen unteres Drittel dafür abgedunkelt ist (Nachtblau, Verlauf bis
+    65 % der Höhe) — der Kontrast hängt nicht am Rendering. Der **Bildnachweis
+    steht im Bild**, oben rechts auf Nachtblau 62 %, 11 px, als Link auf den
+    Beschluss, an dem die Anlage hängt. Weitere Ansichten als kleine Bilder:
+    ab `@5xl` rechts gestapelt, darunter als Viererreihe; ein Tipp tauscht das
+    große Bild (kein Dialog). Schmal stehen Satz und Zeichen unter dem Bild.
+    Lädt kein Bild, steht der schlichte Kopf (Kicker, Titel, Satz).
+  - **Zwei Zeichen am Titel:** „Steht an · in 2 Tagen ↓“ (gefüllt, springt zur
+    Karte) und der Stand als Pille mit Punkt („Bauvertrag beschlossen ·
+    EU-Beihilfeverfahren offen“) — gerechnet aus den Phasen, nie von Hand.
+  - **Steht an** (Rahmen primary/25, Fläche primary/5): ein Block **je Tag**
+    mit Datumskachel, Mono-Kicker in Primär und dem Datum in Bricolage; jeder
+    Punkt **einmal**, Antragsteller und „Bericht“/„Beschluss“ als kleine Zeile
+    statt im Titel, darunter sein Weg durch den Tag als Chips mit Pfeil
+    („16:00 Ausschuss … TOP 13.1 → 18:00 Rat TOP 15.5“). Derselbe Antrag in
+    zwei Gremien ist ein Punkt, nicht zweimal derselbe Titel.
+  - **Wo das Projekt steht:** die großen Beschlüsse als Leiste — ab `@2xl`
+    waagerecht, darunter senkrecht. Erreicht: gefüllter Punkt, durchgezogene
+    Linie, Datum in Mono, Name, Abstimmung **als Text**; der letzte erreichte
+    trägt den Hof. Offen: gestrichelt, „offen“ statt Datum.
+  - **In Zahlen:** je Kennzahl eine Karte — Zahl 32 in Bricolage, Einheit
+    gedämpft, ein Satz. Anteile als ein gestapelter Balken in fünf Stufen des
+    Primärtons mit Legende (Name links, Zahl rechts); Beträge als Balken auf
+    einer Skala, der erste voll, die übrigen primary/45. Darunter in Mono die
+    Quelle — keine Zahl ohne Beschluss oder Anlage.
+  - **Worum es geht** (zwei Absätze in Lesegröße) neben **Stimmen aus dem
+    Rat**: Karten mit Name, Partei-Punkt und Fraktion, dem Wortbeitrag aus dem
+    Protokoll und der Sitzung in Mono. Es sind automatische Zusammenfassungen,
+    also **ohne Anführungszeichen**, mit KI-Stern an der Überschrift.
+  - **Frag den Rat** (Rahmen primary/25) und **Die wichtigsten Stationen**
+    (Zeitstrahl RG-03, vier offen): ab `@5xl` nebeneinander, Stationen links.
+    Im Dokument steht mit Konto die Frage zuerst, für Gäste und Crawler die
+    Stationen — die Reihenfolge rendert der Server, nichts springt.
+  - **Alle Unterlagen** als Fächer: je Teilthema eine Kachel (Name, Zahl 24 in
+    Bricolage, Wortbeiträge klein), zwei Spalten, ab `@3xl` vier. Das offene
+    Fach (Rahmen primary) klappt **unter** den Kacheln über die ganze Breite
+    auf; alle Zeilen stehen ohnehin im Dokument. Ergebnis als Punkt + Wort,
+    Pressemitteilungen mit gestricheltem Rand.
+
+  Aufbau, Texte, Zahlen, Bilder und Stimmen kommen fertig vom Server (kuratiert
+  in `council/themenakten.py`); keine Summen, keine erzeugten Zusammenfassungen.
 - **Bericht aus Bausteinen** (Recherche Plus, `components/bericht-bausteine.tsx`,
   seit 12/2026): Das Modell wählt die Form, die Komponenten folgen den Mustern
   hier. **Kopf jedes Abschnitts:** Zeichen in einer 28-px-Kachel (Radius 8,

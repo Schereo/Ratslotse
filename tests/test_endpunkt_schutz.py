@@ -113,6 +113,10 @@ OEFFENTLICH = {
     # the same guest accessibility as entity pages (public council records,
     # gated behind flag `themenseiten`, 404 when off or unmaterialized).
     ("get", "/api/council/themenakte/{key}"),
+    # The pictures of that page: a handful of pages of public Ratsinfo
+    # attachments, named by curation (`themenakten.images`) — no client ever
+    # names a document, so this is no open PDF renderer.
+    ("get", "/api/council/themenakte/{key}/bild/{nr}"),
     ("get", "/api/council/person/{slug}"),
     ("get", "/api/council/person/{slug}/speeches"),
     ("get", "/api/council/people-directory"),

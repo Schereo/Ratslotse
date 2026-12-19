@@ -79,7 +79,7 @@ from ..antworten import (SitemapPeople, DecisionFeed, FeedDecision, MemberDirect
                          EventStreamResponse, Finances, GoalDetail,
                          Goals, JpegResponse, NumberOfTheWeek, Ok,
                          PartyFilter, PartyOpinions, DebatesMore, PeopleDirectory, PersonDetail, PlaceCatalog,
-                         PlaceDetail, PLANZEICHNUNG_JPEG, SEITENBILD_JPEG, DocumentPages, PolicyFieldRecaps, PolicyFields,
+                         PlaceDetail, PLANZEICHNUNG_JPEG, SEITENBILD_JPEG, THEMENBILD_JPEG, DocumentPages, PolicyFieldRecaps, PolicyFields,
                          PublicNumbers, QaExampleSession, QaExamples,
                          QaShare, QaShareToken, ResearchCurrent, ResearchSnapshot, ResearchStarted,
                          ResearchStopped, SessionDetail, SessionList, SharePreview, SitemapIndex, SitemapTopics,
@@ -5270,7 +5270,51 @@ def themenakte(key: str, store: CouncilStore = Depends(get_council_store)) -> Th
     scope = _themenakten.load_dossier(store, dossier.key, allow_compute=False)
     if scope is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
-    return cast(ThemenakteDetail, _themenakten.public_dossier_view(store, scope))
+    data = _themenakten.public_dossier_view(store, scope)
+    # Without the renderer there is no picture to show; the page then starts
+    # with its plain title instead of an empty frame.
+    if not page_images.available():
+        data["bilder"], data["bildnachweis"] = [], None
+    return cast(ThemenakteDetail, data)
+
+
+#: Widths of a topic picture: 640 for a phone and the small views, 1280 for
+#: the title picture.
+_THEMENBILD_WIDTHS = (640, 1280)
+
+
+@router.get("/themenakte/{key}/bild/{nr}", response_class=JpegResponse, responses=THEMENBILD_JPEG)
+def themenakte_bild(key: str, nr: int, w: int = 1280,
+                    store: CouncilStore = Depends(get_council_store)) -> FileResponse:
+    """A curated picture of a topic page: one page of a public Ratsinfo
+    attachment, rendered once and kept (``council/page_images.py``).
+
+    Public like the page itself. No client names a document: ``nr`` counts
+    the pictures curated in ``council/themenakten.py``, so this renders a
+    handful of fixed pages and nothing else. They live in a folder of their
+    own, outside the ceiling of the note previews.
+    """
+    if not features.an("themenseiten"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kein Bild zu diesem Thema.")
+    if w not in _THEMENBILD_WIDTHS:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"w muss {_THEMENBILD_WIDTHS} sein.")
+    from council import themenakten as _themenakten
+    from ..config import get_settings
+
+    dossier = _themenakten.get_dossier(key) or _themenakten.get_dossier_by_page_slug(key)
+    if dossier is None or not 1 <= nr <= len(dossier.images):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kein Bild zu diesem Thema.")
+    bild = dossier.images[nr - 1]
+    quelle = store.document_source(bild.document_id)
+    if not quelle:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kein Bild zu diesem Thema.")
+    cache = Path(get_settings().council_db).parent / "themenbilder"
+    try:
+        pfad = page_images.page_image(cache, quelle["document_id"], quelle["url"], bild.page, w)
+    except page_images.NoPreview as exc:
+        raise _keine_vorschau(exc) from exc
+    return FileResponse(pfad, media_type="image/jpeg",
+                        headers={"Cache-Control": "public, max-age=2592000, immutable"})
 
 
 @router.get("/members")
