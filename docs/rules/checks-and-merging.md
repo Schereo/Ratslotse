@@ -137,6 +137,24 @@ the case that already means `.githooks` and misses it.
 `python3 scripts/hooks_einrichten.py --pruefen` tells you where a working
 directory stands.
 
+## What Claude Code refuses
+
+`.claude/settings.json` carries a short list of deny rules. They hold in every
+permission mode, including sessions that skip all prompts, and they are kept
+short on purpose: only what cannot be taken back or would loosen a gate.
+
+| Rule | Why |
+|---|---|
+| `git clean`, `git restore` | Both discard files that no commit holds. Neither was used in 60 days of sessions (counted 19.12.2026), so the rule costs nothing. Unstage with `git reset -- <file>`. |
+| `gh pr merge … --squash` | Merging goes through `scripts/merge_wenn_gruen.py`, which waits for CI and binds the merge to the checked commit. By hand it happened 13 times in those 60 days anyway. The script itself and the release (`--merge`) are not affected. |
+| Edits to `scripts/pruefe.py`, `scripts/merge_wenn_gruen.py`, `.githooks/`, `.github/workflows/test.yml` | A session must not loosen the gate it has to pass. |
+
+The rules match the text of a command, so they are a guard against slips,
+not a wall: `sh -c 'git clean -fd'` gets through. **To change one of the four
+gate files,** remove its line from `.claude/settings.json` in the same pull
+request and say so in the PR text; the review looks for exactly that
+([`REVIEW.md`](../../REVIEW.md)).
+
 ## The layers
 
 **The layers only point downwards**, and since 09/2026
