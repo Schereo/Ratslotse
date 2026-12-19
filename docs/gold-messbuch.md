@@ -249,7 +249,7 @@ Folgefragen, die ohne das Gespräch davor nicht zu verstehen sind):
 | „zuletzt zu …“, Liste zu einem Thema | 7 | — fehlt |
 | Personen, Gremien, Wahl | 7 | Kernsatz (drei Fälle) |
 | ein bestimmtes Dokument finden | 7 | — fehlt |
-| eine Aussage oder Behauptung prüfen | 4 | `irrtum` (im Bau) |
+| eine Aussage oder Behauptung prüfen | 4 | `irrtum` |
 | zusammenfassen, Auftrag | 4 | — fehlt |
 | Verfahren, Geschäftsordnung | 3 | — fehlt |
 | Antrag einer Fraktion | 2 | `antrag` |
@@ -364,6 +364,79 @@ Jahre, die Folgefrage und die Alltagsfrage zu einem einzelnen Beschluss. Die
 Der Lauf über die schweren Fälle brach beim ersten Mal nach 48 Fällen an
 einem Zeitlimit ab und hinterließ nichts; `eval_ask_gold.py` sichert jetzt
 jeden gewerteten Fall sofort (`ask-<label>.teil.json`).
+
+**Zweite Lieferung: Nachfragen, falsche Annahmen, mehr Vergleiche
+(19.12.2026).** Zwei Folgefragen und kein Fall mit einer falschen Annahme
+waren zu wenig für das, was Nutzer tun: 39 der 122 gespeicherten Fragen sind
+Folgefragen, vier prüfen eine Behauptung. 80 Fälle kamen dazu:
+
+- **42 Folgefragen** (`folge`). Die erste Frage und ihre Antwort stehen im
+  Fall (`verlauf`), die Folgefrage nennt die Sache nicht mehr („Und woher
+  kommt das Geld dafür?“, „Wie wurde darüber abgestimmt?“, „Und ab wann gilt
+  das?“). Wonach sie fragt, wird je Fall gezogen (Betrag, Abstimmung,
+  Zeitpunkt, Bedingung, Wer, nächster Schritt) — sich selbst überlassen
+  fragte das Entwurfsmodell in fünf von zwanzig Fällen nach der Deckung.
+- **32 Fragen mit einer falschen Annahme** (`irrtum`): „Warum hat der Rat …
+  abgelehnt?“, wenn er zugestimmt hat; eine falsche Zahl, ein falsches
+  Gremium, ein falsches Jahr, ein falscher Inhalt. Kernfakt ist die
+  Richtigstellung, die Annahme selbst die verbotene Behauptung.
+- **6 Vergleiche.** Die Reihe nimmt jetzt den Ausschussbeschluss, wo der
+  Ratsbeschluss keine Zahl trägt (Jahresabschlüsse der Gesellschaften).
+
+Jeder Entwurf ist von Hand gelesen. Sechs kamen vor der Messung heraus
+(zwei Sammelfragen ohne die eine Antwort, ein überholter Beschluss, eine
+Vorantwort ohne Auskunft, eine dritte Frage zur selben Förderung, ein
+Vergleich von Sitzungsterminen), zwei danach: Die autofreie Sommerstraße am
+Schloßplatz hat der Rat im November 2022 unter einer anderen Vorlage
+aufgegeben (die Antwort wusste es, der Fall nicht), und zum Bürgerhaus
+Ofenerdiek gab es keine Folgefrage mit genau einer Antwort. Zwei Fälle sind
+geschärft (`note` im Fall): „Wer sitzt in der Gesellschafterversammlung?“
+fragt nach Personen, der Kernfakt nennt die Gesellschafter; ein Kernfakt
+trug Richtigstellung und Kaufpreis zugleich. Der breite Satz hat damit 265
+Fälle, 73 im Holdout.
+
+| Datum | Ort | Label | Richter | Fälle | Abdeckung | bestanden | Verstöße | Kontext-Recall |
+|---|---|---|---|---|---:|---:|---:|---:|
+| 19.12. | lokal | `dez19-zweite-lieferung` | Gemini Neon (Abo) | 82 neue schwere | 44 % | 56/82 | 0 | 100/116 |
+| | | alle 265, nach den Korrekturen | | 265 | 54 % | 212/265 | 3 | 413/450 |
+
+| Form | bestanden | Abdeckung |
+|---|---:|---:|
+| ein Beschluss, Frage in Nutzersprache | 94/113 | 48 % |
+| Antrag | 26/28 | 75 % |
+| Sitzung | 16/16 | 100 % |
+| Vorhaben | 9/9 | 67 % |
+| Vergleich über Jahre | 11/23 | 51 % |
+| Folgefrage | 30/44 | 36 % |
+| falsche Annahme | 26/32 | 56 % |
+| zusammen | 212/265 | 54 % |
+
+Im Holdout bestehen 57 von 73, in der Optimierungsmenge 155 von 192. Die 22
+Durchfaller der neuen Fälle, von Hand gelesen — alle Produktfehler:
+
+- **Folgefragen (12).** Fünfmal fragt die Folgefrage nach der Abstimmung,
+  und die Antwort meldet, ein Ergebnis stehe nicht dabei — am Beschluss steht
+  „einstimmig“. Viermal fehlt eine Einzelheit aus dem Beschlusstext oder ist
+  falsch (die Deckung, der nächste Schritt, der Zeitpunkt). Dreimal geht die
+  Sache verloren: Nach den 604.000 Euro für die Stadionplanung beantwortet
+  „Und woher kommt das Geld?“ die Finanzierung des ganzen Stadions; nach der
+  Kita Falklandstraße nennt die Antwort den Träger einer anderen Kita.
+- **Falsche Annahme (6).** Wo die Antwort den Beschluss findet, stellt sie
+  richtig; keine der 32 wiederholt die Annahme. Viermal findet sie ihn nicht
+  und meldet Fehlanzeige statt Richtigstellung („Warum der Rat den
+  Bebauungsplan abgelehnt hat, lässt sich nicht beantworten“ — er hat ihn
+  einstimmig beschlossen). Zweimal bleibt das falsche Gremium der Frage
+  unwidersprochen stehen.
+- **Vergleiche (4).** Einmal die Zahlen der falschen Gesellschaft (Weser-Ems
+  Halle Beteiligungs-GmbH statt Stadion Beteiligungs-GmbH, ohne Hinweis),
+  einmal Wirtschaftspläne statt Jahresabschlüsse, einmal eine andere Größe
+  aus demselben Beschluss, einmal nichts gefunden.
+
+Mit den neun Fällen von oben ist „die Einzelheit steht am Beschluss, die
+Antwort meldet sie als nicht genannt“ jetzt 18-mal belegt, am häufigsten beim
+Abstimmungsergebnis. Die Antworten der 85 Messungen kosteten 0,35 $ auf dem
+lokalen Schlüssel, der Richter über das Abo nichts; ein Durchlauf des ganzen
+breiten Satzes liegt bei etwa 1,10 $.
 
 **Was noch fehlt:** Themenlisten („zuletzt zu …“), die Suche nach einem
 bestimmten Dokument, Zusammenfassungen und Fragen zum Verfahren — dafür

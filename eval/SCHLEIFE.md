@@ -10,9 +10,9 @@ allowed to do:
 
 - **It never judges its own change by eye.** Only `gold_urteil.py` says
   "annehmen", and only above the run-to-run noise.
-- **It never sees the holdout.** Twelve of the 36 core cases and 52 of the
-  185 wide cases carry `"teil": "holdout"`. Changes are derived from the
-  other 157; `gold_urteil.py fehlfaelle` prints no holdout case.
+- **It never sees the holdout.** Twelve of the 36 core cases and 73 of the
+  265 wide cases carry `"teil": "holdout"`. Changes are derived from the
+  other 216; `gold_urteil.py fehlfaelle` prints no holdout case.
 - **It never spends past its budget.** Tim approves a sum per loop;
   `schleife.py darf` refuses the measurement that would exceed it.
 - **It never merges unread.** An accepted change becomes a pull request
@@ -25,7 +25,7 @@ allowed to do:
 | Set | File | Cases (holdout) | Built how | Measures |
 |---|---|---:|---|---|
 | core (`--satz kern`) | `eval/cases_deep_gold.json` | 36 (12) | by hand, 15 from real questions | the hard cases: several documents, vague wording, traps that production fell into |
-| wide (`--satz breit`) | `eval/cases_gold_breit.json` | 185 (52) | drafted from documents, checked three times (`eval/build_gold_breit.py`); questions worded the way users ask | width — 113 cases on one decision each, across eleven policy fields — and 72 hard cases: a motion's way through the committees, a project's state, a whole meeting, a comparison over years, a follow-up in a conversation |
+| wide (`--satz breit`) | `eval/cases_gold_breit.json` | 265 (73) | drafted from documents, checked three times (`eval/build_gold_breit.py`); questions worded the way users ask | width — 113 cases on one decision each, across eleven policy fields — and 152 hard cases: a motion's way through the committees, a project's state, a whole meeting, a comparison over years, a follow-up in a conversation, a question resting on a false assumption |
 
 36 cases are too few to tune on: a loop reaches 100 % on 24 cases by learning
 those 24 (Tim, 19.12.2026). The wide set is what keeps a change honest — a
@@ -62,8 +62,11 @@ shapes real questions have and one decision per question does not:
 | `folge` | one matter, plus the turn before (`verlauf`) | a follow-up that does not name the matter | the one answer |
 | `irrtum` | one matter | a question resting on one false assumption | the correction; repeating the assumption is the forbidden claim |
 
-`irrtum` cases are drafted and wait for their second reading; the file holds
-none yet.
+What a follow-up asks for and which assumption is false are drawn per case
+(`FOLLOW`, `WRONG` in the builder): left to itself the drafting model asks
+"woher kam das Geld?" and assumes "abgelehnt" almost every time. The turn
+before a follow-up is part of the case (`verlauf`), so the case measures the
+second answer, not the first.
 
 Every wide case passes on its core facts (point rule): the drafts list every
 detail of the decision text, and a short correct answer must not fail for
@@ -110,7 +113,7 @@ cases swing by up to 30 points between two runs of the same code (the same
 question gave 62 %, 38 % and 100 % on 19.12.2026), so **every side is
 measured twice**. With the 24 core cases alone and two runs per side the loop
 can read gains of roughly 7 to 10 points in coverage, not less; with the wide
-set added (157 cases in the optimisation part) less than half of that.
+set added (216 cases in the optimisation part) less than half of that.
 
 Reading value (`eval/lesewert.py`) is the measure for *how* an answer reads —
 answer first, structure, length. Coverage alone rewards length.
@@ -190,7 +193,7 @@ the weekly quota is used up — as a different instrument: **never compare a
 run of one judge with a run of the other**, the result file names its judge.
 
 **The wide set is judged by Gemini Neon** (`--richter
-abo:gemini-4-neon-medium`). All 221 cases, twice per side, are 884 verdicts —
+abo:gemini-4-neon-medium`). All 301 cases, twice per side, are 1,204 verdicts —
 more than the Opus quota of a week, and the five-hour window of the Claude
 pool ran dry on 19.12.2026 in the middle of building cases. Measured on the
 113 baseline answers of the wide set: Opus passes 101, Neon medium 96 and, in
