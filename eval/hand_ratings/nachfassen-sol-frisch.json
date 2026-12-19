@@ -1,0 +1,30 @@
+{
+ "about": "Wie nachfassen-sol, vier weitere Fragen desselben Laufs (plus-basis): derselbe Schreiber (GPT-6.2 Sol aus Bausteinen), ohne und mit Nachfassen der Suche. Die vier Texte „nachher“ stehen auch in plus-basis (dort am 18.12. nicht blind gewertet, Teil tune); neu sind die vier „vorher“ und der Vergleich.",
+ "read_by": "Claude (Fable 5.2), 19.12.2026 — blind, nachdem Prompt und Stellschrauben des Richters feststanden: je Frage die Texte in zufälliger Reihenfolge unter Buchstaben, der Schlüssel lag bis nach der Wertung verdeckt",
+ "criteria": {
+  "rating": "1–5 overall: does the first paragraph answer the question; selection instead of completeness; nothing misleading; length and readability (Tim, 06.12.2026)",
+  "form": "1–5: structure, emphasis and the fitting element for each kind of content — table, timeline, list, highlighted figure; no wall of text, no form without content (Tim, 18.12.2026)"
+ },
+ "blind": true,
+ "part": "holdout",
+ "raw": [
+  "eval/results/deep_gold/plus-basis-probe.json",
+  "eval/results/deep_gold/plus-basis-a.json",
+  "eval/results/deep_gold/plus-basis-b1.json",
+  "eval/results/deep_gold/plus-basis-b2.json"
+ ],
+ "variants": {
+  "vorher": "einzug:openai/gpt-6.2-sol@vorher",
+  "nachher": "einzug:openai/gpt-6.2-sol"
+ },
+ "writers": {
+  "vorher": "sol",
+  "nachher": "sol"
+ },
+ "cases": [
+  {"id": "bahnuebergang-am-stadtrand-verlauf", "question": "Was ist aus den Plänen für den Bahnübergang Am Stadtrand in Ofenerdiek geworden?", "nachher": {"rating": 4.0, "form": 4.0}, "vorher": {"rating": 4.5, "form": 4.0}, "why": "fast gleich gebaut; vorher nennt den Baubeginn im Einstieg, nachher erst in einem Ein-Punkt-Abschnitt"},
+  {"id": "weser-ems-hallen-neubau-kosten", "question": "Was kostet der Neubau von Kongresshalle und Festsälen der Weser-Ems-Hallen, und wie haben sich die Kosten entwickelt?", "nachher": {"rating": 4.5, "form": 4.0}, "vorher": {"rating": 4.0, "form": 4.0}, "why": "nachher nennt die frühe Schätzung 48–50 Mio. in der Liste, vorher umschreibt sie ('deutlich über der frühen Schätzung')"},
+  {"id": "mobilitaetsplan-beschluss", "question": "Wie wurde über den Mobilitätsplan Oldenburg 2030 entschieden?", "nachher": {"rating": 4.0, "form": 4.5}, "vorher": {"rating": 4.0, "form": 4.5}, "why": "gleichwertig: nachher sagt oben 'beschloss', vorher nennt dafür, was zuerst umgesetzt wird"},
+  {"id": "parkgebuehren-mehreinnahmen", "question": "Wie hoch wären die prognostizierten Mehreinnahmen durch die letzte Parkgebührenerhöhung?", "nachher": {"rating": 4.5, "form": 4.0}, "vorher": {"rating": 3.0, "form": 4.0}, "why": "vorher führt mit 200.000 € aus einer späteren Schätzung und nennt die Prognose von 1,1 Mio. gar nicht; nachher hat Prognose mit Bedingung und die späteren Schätzungen"}
+ ]
+}

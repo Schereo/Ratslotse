@@ -463,25 +463,41 @@ BENCHMARKS: tuple[Benchmark, ...] = (
     ),
     Benchmark(
         key="lesewert-eichung", pipeline="deep", title="Lesewert-Richter gegen Handnoten",
-        measures="Ob der Lesewert-Richter von zwei Berichten zur selben Frage denselben vorn sieht wie "
-                 "ein Leser — die Abdeckung der Gold-Läufe tut das nur per Münzwurf.",
-        metric=Metric("pair_agreement", "Paare wie von Hand"),
-        secondary=(Metric("pair_agreement_holdout", "Paare, zurückgehaltene Hälfte"),
-                   Metric("pair_agreement_coverage", "Paare nach Abdeckung"),
-                   Metric("spearman", "Rang zur Handnote", "ratio"),
-                   Metric("spearman_coverage", "Rang der Abdeckung", "ratio"),
-                   Metric("pair_agreement_form", "Form: Paare wie von Hand"),
-                   Metric("spearman_form", "Form: Rang zur Handnote", "ratio"),
-                   Metric("pairs", "entschiedene Paare", "count")),
-        steps=("deep_report",), cases=("eval/hand_ratings/plus-basis.json",),
-        truth="Handnoten 1–5 für Inhalt und Form, je Frage zwei Berichte (GPT-6 Luna, GPT-6.2 Sol aus "
-              "Bausteinen); ein Leser, nicht blind",
+        measures="Ob der Lesewert-Richter von zwei Antworten zur selben Frage dieselbe vorn sieht wie "
+                 "ein Leser, und von zwei Schreibern im selben Lauf denselben. Die Abdeckung der "
+                 "Gold-Läufe tut das nicht; „der kürzere Text gewinnt“ ist die Messlatte, die er "
+                 "schlagen muss.",
+        metric=Metric("pair_agreement_clear", "Klare Paare wie von Hand"),
+        secondary=(Metric("pair_agreement_clear_holdout", "Klare Paare, nur blind nachgelesene Texte"),
+                   Metric("pair_agreement_clear_shorter", "Klare Paare: kürzer gewinnt"),
+                   Metric("pair_agreement_clear_coverage", "Klare Paare nach Abdeckung"),
+                   Metric("writer_order", "Schreiber im selben Lauf wie von Hand"),
+                   Metric("writer_order_holdout", "Schreiber, nur blind nachgelesene Texte"),
+                   Metric("no_answers_caught", "Echte Fehlanzeigen gedeckelt"),
+                   Metric("probes_caught", "Gebaute leere Antworten erkannt"),
+                   Metric("overall", "Zusammenhang mit der Handnote", "ratio"),
+                   Metric("overall_shorter", "Zusammenhang: Kürze", "ratio"),
+                   Metric("within_writer", "Zusammenhang innerhalb eines Schreibers", "ratio"),
+                   Metric("within_writer_holdout", "… nur blind nachgelesene Texte", "ratio"),
+                   Metric("form_within_writer", "Form: Zusammenhang innerhalb eines Schreibers", "ratio"),
+                   Metric("pairs_clear", "klare Paare", "count"),
+                   Metric("writer_pairs", "Schreiber-Vergleiche", "count"),
+                   Metric("texts", "Texte", "count")),
+        steps=("deep_report",),
+        cases=("eval/hand_ratings/plus-basis.json", "eval/hand_ratings/nachfassen-luna.json",
+               "eval/hand_ratings/nachfassen-sol.json", "eval/hand_ratings/modelle-kombi.json",
+               "eval/hand_ratings/nachfassen-luna-frisch.json", "eval/hand_ratings/nachfassen-sol-frisch.json",
+               "eval/hand_ratings/planer-1.json", "eval/hand_ratings/planer-3.json"),
+        truth="Handnoten 1–5 für Inhalt und Form zu 187 Texten aus acht Gold-Läufen; ein Leser (ein "
+              "Claude-Modell), bis auf die 46 Texte von plus-basis blind gelesen. 94 Texte (`tune`) haben Prompt und "
+              "Stellschrauben gesehen, 93 (`holdout`) wurden erst danach gelesen.",
         judge="anthropic/claude-haiku-5.5",
         command="python eval/lesewert.py eichen",
-        noise="23 Paare, davon 18 von Hand entschieden: ein Paar sind 5,6 Pp. Zwei Richter-Läufe über "
-              "dieselben 46 Texte (18.12.2026): Rang 0,96, Lesewert je Text im Mittel ±0,04, höchstens "
-              "±0,15. Stellschrauben nur an der "
-              "Hälfte `tune` drehen und `holdout` einmal am Ende lesen (eval/lesewert.py::part_of).",
+        noise="Zwei Richter-Läufe über dieselben Texte: Lesewert je Text im Mittel ±0,04, höchstens "
+              "±0,15. Der Leser selbst, zweimal über dieselben 12 Texte: Rang 0,68, Note im Mittel "
+              "±0,33. Ein klares Paar von 77 sind 1,3 Pp., ein Schreiber-Vergleich von 14 sind 7 Pp. "
+              "Wer Prompt oder Stellschrauben ändert, schlägt die `holdout`-Dateien zu `tune` und "
+              "liest neue Texte blind.",
     ),
     Benchmark(
         key="fakten-deep", pipeline="deep", title="Fakten: Bericht",

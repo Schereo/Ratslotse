@@ -20,6 +20,8 @@
  },
  "data": null,
  "metrics": {
+  "pair_agreement_clear": 1.0,
+  "pairs_clear": 12,
   "pair_agreement": 0.7778,
   "pairs": 18,
   "spearman": 0.712,
@@ -36,8 +38,8 @@
  "latency_ms": null,
  "purpose": "Taugt ein Richter mit Rubrik (Antwort zuerst, Auswahl, Klarheit, Länge, Form) als Zielgröße — sieht er dieselbe Antwort vorn wie ein Leser?",
  "conclusion": "Ja, als Zielgröße brauchbar: Der Lesewert sieht in 14 von 18 von Hand entschiedenen Paaren denselben Bericht vorn wie der Leser (zurückgehaltene Hälfte 7 von 8), die Abdeckung in 8 von 18. Form allein 14 von 18. Ein zweiter Richter-Lauf über dieselben 46 Texte ordnet fast gleich (Rang 0,96, Lesewert im Mittel ±0,04). Schwach: »Auswahl« trägt allein kein Signal, »Länge« trennt die Systeme, aber nicht die Berichte eines Systems. Grenze: ein Leser, nicht blind, und selbst ein Claude-Modell.",
- "comparable": true,
- "note": null,
+ "comparable": false,
+ "note": "Nachtrag 19.12.2026: Die 14 von 18 Paaren entsprechen der festen Regel »Sol gewinnt immer« — Luna und Sol unterscheiden sich in fast jedem Paar gleich, die Zahl misst also das System, nicht den Text. Leere Antworten (Absage, »nichts dokumentiert«) bekamen bei diesem Stand 0,47 bis 1,00. Seit dem Umbau am 19.12. (Deckel für Fehlanzeigen, Länge in festen Stufen) andere Kennzahlen und acht Handnoten-Dateien; nicht mit späteren Läufen vergleichbar. Die Kennzahl »klare Paare« (12 von 12) ist am 19.12. aus dem Rohergebnis dieses Laufs nachgerechnet; auch sie entspricht »Sol gewinnt immer«.",
  "raw": "eval/results/lesewert/eichung-20261218-195527-claude-haiku-5.5.json",
  "raw_extra": null,
  "source": "eval/lesewert.py"
