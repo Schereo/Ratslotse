@@ -3,14 +3,19 @@
  * purpose: what the page says anyway, in a form search engines and AI agents
  * read without guessing.
  *
- * - a session is an `Event` (date, time, place, the committee that meets);
+ * - a session is an `Event` (date, time, place, the committee that meets),
+ *   on the session page only — Google checks every `Event` it finds against
+ *   its event rich result;
  * - a decision or an agenda item is a `WebPage` that was `recordedAt` that
- *   event and `isBasedOn` the entry in the council information system;
+ *   event — a reference by `@id`, not a second, thinner copy of it — and
+ *   `isBasedOn` the entry in the council information system;
  * - a topic is a `CollectionPage` (all decisions about one thing).
  *
- * No invented types and no claims the data does not make: no event status
- * (we do not know about cancellations), no `Legislation` for things that were
- * merely noted.
+ * No invented types and no claims the data does not make: no `Legislation`
+ * for things that were merely noted, free entry (`offers` at 0 €) only for a
+ * session with a public part. `eventStatus` is always `EventScheduled`: a
+ * cancelled session drops out of the council calendar, and it is also what
+ * Google assumes without the field.
  */
 import { archivHref, decisionHref, personHref, punktHref, ratsmitgliederHref, sitzungHref, themaHref } from "./routes";
 import { SITE } from "./sitemap";
@@ -42,22 +47,53 @@ export function startDate(date: string, time?: string | null): string {
 type SessionLike = {
   ksinr: number; committee: string; session_date: string;
   session_time?: string | null; location?: string | null;
+  agenda_items?: { is_public?: number | boolean | null }[] | null;
 };
+
+/** The id the session's `Event` goes by, so other pages can point at it. */
+export function sessionEventId(ksinr: number): string {
+  return `${SITE}${sitzungHref(ksinr)}#sitzung`;
+}
+
+/** "Rat, Sitzung am 26.09.2011 um 17:00 Uhr in Oldenburg – 12 öffentliche
+ *  Tagesordnungspunkte." — only what the session page shows. */
+function sessionDescription(s: SessionLike, publicItems: number): string {
+  const [y, m, d] = s.session_date.slice(0, 10).split("-");
+  const time = /^(\d{1,2}):(\d{2})/.exec((s.session_time ?? "").trim());
+  const at = time ? ` um ${time[1].padStart(2, "0")}:${time[2]} Uhr` : "";
+  const items = publicItems === 1 ? "1 öffentlicher Tagesordnungspunkt"
+    : `${publicItems} öffentliche Tagesordnungspunkte`;
+  return `${s.committee}, Sitzung am ${d}.${m}.${y}${at} in Oldenburg${publicItems ? ` – ${items}` : ""}.`;
+}
 
 export function sessionEvent(s: SessionLike): Json {
   const location = (s.location ?? "").trim();
+  const url = SITE + sitzungHref(s.ksinr);
+  const body = { "@type": "GovernmentOrganization", name: s.committee };
+  const publicItems = (s.agenda_items ?? []).filter((i) => Boolean(i.is_public)).length;
   return {
     "@type": "Event",
+    "@id": sessionEventId(s.ksinr),
     name: `${s.committee} – Sitzung`,
+    description: sessionDescription(s, publicItems),
     startDate: startDate(s.session_date, s.session_time),
+    eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     location: {
       "@type": "Place",
       ...(location ? { name: location } : {}),
       address: { "@type": "PostalAddress", addressLocality: "Oldenburg (Oldb)", addressCountry: "DE" },
     },
-    organizer: { "@type": "GovernmentOrganization", name: s.committee },
-    url: SITE + sitzungHref(s.ksinr),
+    organizer: body,
+    performer: body,
+    ...(publicItems ? {
+      isAccessibleForFree: true,
+      offers: {
+        "@type": "Offer", price: 0, priceCurrency: "EUR",
+        availability: "https://schema.org/InStock", url,
+      },
+    } : {}),
+    url,
   };
 }
 
@@ -70,13 +106,10 @@ export function sessionJsonLd(s: SessionLike & { url?: string | null }): Json {
 }
 
 export function decisionJsonLd(d: {
-  decision: { id: number; title?: string | null; ksinr?: number | null; committee?: string | null;
-    session_date?: string | null; template_number?: string | null };
+  decision: { id: number; title?: string | null; ksinr?: number | null; template_number?: string | null };
   ratsinfo_url?: string | null;
 }): Json {
   const x = d.decision;
-  const session = x.ksinr && x.committee && x.session_date
-    ? sessionEvent({ ksinr: x.ksinr, committee: x.committee, session_date: x.session_date }) : null;
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -86,12 +119,12 @@ export function decisionJsonLd(d: {
     isPartOf: WEBSITE,
     ...(d.ratsinfo_url ? { isBasedOn: d.ratsinfo_url } : {}),
     ...(x.template_number ? { identifier: x.template_number } : {}),
-    ...(session ? { recordedAt: session } : {}),
+    ...(x.ksinr ? { recordedAt: { "@id": sessionEventId(x.ksinr) } } : {}),
   };
 }
 
 export function itemJsonLd(p: {
-  ksinr: number; committee: string; session_date: string; session_time?: string | null;
+  ksinr: number;
   item: { item_number: string; title: string; template_number?: string | null };
 }, title: string): Json {
   return {
@@ -102,7 +135,7 @@ export function itemJsonLd(p: {
     inLanguage: "de",
     isPartOf: WEBSITE,
     ...(p.item.template_number ? { identifier: p.item.template_number } : {}),
-    recordedAt: sessionEvent(p),
+    recordedAt: { "@id": sessionEventId(p.ksinr) },
   };
 }
 

@@ -342,9 +342,11 @@ ineinander:
   ohne Ladegrenze darüber. Entschieden wird am Cookie, nicht am User-Agent;
   Navigation in der App und Angemeldete behalten `loading.tsx`.
 
-Dazu schlankes JSON-LD (`lib/structured-data.ts`): die Sitzung als `Event`,
-Beschluss und Punkt als `WebPage` mit `recordedAt` (der Sitzung) und
-`isBasedOn` (dem Ratsinfo), das Thema als `CollectionPage`.
+Dazu schlankes JSON-LD (`lib/structured-data.ts`): die Sitzung als `Event`
+(nur auf der Sitzungsseite, mit den Feldern, die Googles Event-Prüfung
+erwartet), Beschluss und Punkt als `WebPage` mit `recordedAt` (ein Verweis
+per `@id` auf die Sitzung) und `isBasedOn` (dem Ratsinfo), das Thema als
+`CollectionPage`.
 
 **`/llms.txt`** beschreibt in wenigen Zeilen, was Ratslotse ist und welche
 Adressmuster es gibt (`web/frontend/app/llms.txt/route.ts`). Zeilen zu Seiten
