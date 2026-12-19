@@ -1247,6 +1247,31 @@ Mails nachgeladen. Der heutige Benachrichtigungskanal löscht keine Historie.
 Aktivität am Versandtag ist als zeitliches Zusammentreffen beschriftet, ohne
 eine Wirkung der einzelnen Mail zu behaupten.
 
+### Admin: Listen zum Abarbeiten
+
+Was geprüft oder durchgesehen wird (Ortskandidaten, zusammengeführte Themen),
+steht als **Liste mit einer Zeile je Eintrag**, nicht als Karte je Eintrag. Die
+Zeile trägt, was die Entscheidung bestimmt; **genau eine Zeile ist geöffnet**
+und zeigt Belege und Entscheidungswege. Stehen mehrere Wege zur Wahl, schaltet
+ein Umschalter zwischen ihnen um — sichtbar ist nur das Formular des gewählten
+Wegs. Nach dem Speichern öffnet sich die nächste Zeile. Eine Rückfrage steht
+an der Zeile selbst, nie in einem Dialog. Zähler stehen klein in der Kopfzeile
+über der Überschrift, nicht als Kacheln. Lange Listen zeigen die ersten Einträge
+und „Alle N anzeigen“; ein Suchfeld filtert nach Namen.
+
+Die **Cron-Jobs** folgen derselben Bauform: je Job eine Zeile mit
+ausgeschriebenem Zustand, letztem Lauf, Dauer und den letzten Läufen als
+Streifen (ein Strich je Lauf, rot = fehlgeschlagen). Auffällige Jobs stehen
+oben. Was der Job tut, seine Kennzahlen und seine Schritte stehen in der
+geöffneten Zeile; Schritte mit Befund sind dort bereits aufgeklappt. Der
+Stand des Ratsinfo-Imports ist eine Zeile darüber, keine Karte mit Kennzahlen.
+
+Die **Messungen** stehen ebenso als Liste: je Messung eine Zeile mit ihrer
+Leitzahl (das erste Ergebnis, sonst der letzte Schritt des ersten Trichters;
+die Reihenfolge kommt aus `kern/wirkung.py`), der Veränderung zum Zeitraum
+davor, dem Prüfdatum und dem Zählbeginn. Fällige Messungen stehen oben. Ziel,
+Trichter und alle Kennzahlen stehen in der geöffneten Zeile.
+
 ## 8. Anti-Patterns
 
 Keine Lotti-Sprechblase außerhalb der Anstupser-Grenzen (§ 5) und des
