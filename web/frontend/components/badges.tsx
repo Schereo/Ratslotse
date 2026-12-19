@@ -88,8 +88,8 @@ function clearNewIds() {
 }
 
 /** Report a badge event (fire-and-forget) — errors never disrupt the caller.
- *  Requires an active signed-in session (POST /badges/event returns 401 for
- *  guests, which triggers the global session-expired toast in lib/api.ts).
+ *  Requires a signed-in session (POST /badges/event returns 401 for guests,
+ *  which triggers the global session-expired toast in lib/api.ts).
  *  Callers on public routes must gate on settled auth (`useAuth()`). */
 export function reportBadgeEvent(type: "frage" | "sitzung" | "tour" | "analyse" | "map_place", key?: string) {
   api

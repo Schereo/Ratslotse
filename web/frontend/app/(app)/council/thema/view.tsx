@@ -12,7 +12,6 @@ import { DecisionLinkCard, PartyBadge, FieldBadge, formatEuro } from "@/componen
 import { ENTITY_KIND } from "@/components/council-entities";
 import { useFetch, type Initial } from "@/lib/use-fetch";
 import { useAuth } from "@/lib/auth";
-import { darfAdmin } from "@/lib/rechte";
 import { istNichtGefunden } from "@/lib/api";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { themaHref } from "@/lib/routes";
@@ -84,15 +83,13 @@ function EntityInner({ initial }: { initial?: Initial<EntityDetail> }) {
   const slug = useSearchParams().get("slug");
   const { user, loading: authLoading } = useAuth();
   const { zeigen: zeigeZurueck, zurueck } = useZurueck();
-  const canReportBadge = !authLoading && !!user && (
-    (user.email_verified && user.status === "active")
-    || (darfAdmin(user) && user.status !== "disabled")
-  );
+  const canReportBadge = !authLoading && !!user;
   // RL-U12: Kartograf — 3 distinct places opened (counted server-side).
-  // Only report for settled, active accounts: Thema pages are public, and
-  // POST /badges/event returns 401 for guests (triggering the session-expired
-  // toast in lib/api.ts) and 403 for unverified/disabled accounts. Waiting for
-  // authLoading ensures signed-in users still earn the badge on direct loads.
+  // Only report once auth has settled and a user is signed in: Thema pages
+  // are public, and POST /badges/event returns 401 for guests (triggering the
+  // session-expired toast in lib/api.ts). A 403 for unverified/disabled
+  // accounts triggers no toast and is swallowed by reportBadgeEvent. Waiting
+  // for authLoading ensures signed-in users still earn the badge on direct loads.
   useEffect(() => {
     if (slug && canReportBadge) reportBadgeEvent("map_place", slug);
   }, [slug, canReportBadge]);
