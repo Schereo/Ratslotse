@@ -17,6 +17,11 @@ import { themaHref } from "@/lib/routes";
 import { ShareButton } from "@/components/share-button";
 import { useZurueck } from "@/lib/zurueck";
 import { SchulBlock } from "@/components/schul-block";
+import { useAuth } from "@/lib/auth";
+import {
+  ThemenakteFrage, ThemenakteKopf, ThemenakteMeilensteine, ThemenakteTeilthemen, ThemenakteVerweis,
+  type Themenakte,
+} from "@/components/themenakte";
 
 // Leaflet needs `window` → load the map client-only.
 const EntityMap = dynamic(() => import("@/components/entity-map").then((m) => m.EntityMap), {
@@ -78,7 +83,40 @@ function RelatedThemes({ related }: { related: RelatedEntity[] }) {
   );
 }
 
-function EntityInner({ initial }: { initial?: Initial<EntityDetail> }) {
+/** The page of a curated dossier (flag `themenseiten`). Signed in, „Frag den
+ *  Rat“ leads — the question is what people come for, and the whole dossier
+ *  answers it. For guests and crawlers the stations come first; the server
+ *  renders exactly that order (`initialDossier` only exists for guests), so
+ *  nothing moves once the account is known. */
+function ThemenakteSeite({ data, akte, gast, kopfzeile }: {
+  data: EntityDetail; akte: Themenakte; gast: boolean; kopfzeile: React.ReactNode;
+}) {
+  const { user, loading } = useAuth();
+  const frageZuerst = !gast && (loading || Boolean(user));
+  const frage = <ThemenakteFrage akte={akte} />;
+  return (
+    <div className="mx-auto max-w-3xl weit:max-w-[1480px]">
+      {kopfzeile}
+      <ThemenakteKopf akte={akte} />
+      <div className="mt-7 weit:grid weit:grid-cols-[minmax(0,1fr)_minmax(0,560px)] weit:items-start weit:gap-x-10">
+        <div className="min-w-0 space-y-8">
+          {frageZuerst && frage}
+          <ThemenakteMeilensteine akte={akte} />
+          {!frageZuerst && frage}
+        </div>
+        <div className="mt-8 min-w-0 space-y-8 weit:mt-0">
+          <ThemenakteTeilthemen akte={akte} />
+          {data.geo && <EntityMap geo={data.geo} name={akte.title} />}
+          <RelatedThemes related={data.related ?? []} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function EntityInner({ initial, initialDossier }: {
+  initial?: Initial<EntityDetail>; initialDossier?: Initial<Themenakte>;
+}) {
   const slug = useSearchParams().get("slug");
   const { zeigen: zeigeZurueck, zurueck } = useZurueck();
   // RL-U12: Kartograf — 3 verschiedene Orte geöffnet (Server zählt distinct).
@@ -89,25 +127,37 @@ function EntityInner({ initial }: { initial?: Initial<EntityDetail> }) {
     // Still: Die Seite zeigt den Fehler selbst (<AbrufFehler>) — der Toast
     // daneben sagte denselben Satz ein zweites Mal.
     { quiet: true, initial });
+  // The curated dossier, if this entity is its page — the link comes with the
+  // entity, so a topic without one asks nothing.
+  const link = data?.themenakte && data.themenakte.page_slug === slug ? data.themenakte : null;
+  const dossier = useFetch<Themenakte>(link ? `/council/themenakte/${link.key}` : null,
+    { quiet: true, initial: initialDossier });
 
-  if (loading) return <DetailSkeleton />;
+  if (loading || (link && dossier.loading)) return <DetailSkeleton />;
   if (!data) {
     if (error && !istNichtGefunden(error)) return <AbrufFehler error={error} onRetry={refetch} was="Dieses Thema" />;
     notFound();
   }
   const k = ENTITY_KIND[data.entity.kind] ?? ENTITY_KIND.project;
+  const kopfzeile = (
+    <div className="print-hidden flex items-center justify-between gap-3">
+      {zeigeZurueck ? (
+        <button onClick={() => zurueck("/council?tab=themen")} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" /> Zurück
+        </button>
+      ) : (
+        <span />
+      )}
+      <ShareButton path={themaHref(data.entity.slug)} title={`${data.entity.name} — Ratslotse`} />
+    </div>
+  );
+  // If the dossier did not load, the plain topic page below still stands.
+  if (link && dossier.data) {
+    return <ThemenakteSeite data={data} akte={dossier.data} gast={Boolean(initialDossier)} kopfzeile={kopfzeile} />;
+  }
   return (
     <div className="mx-auto max-w-3xl weit:max-w-[1480px]">
-      <div className="print-hidden flex items-center justify-between gap-3">
-        {zeigeZurueck ? (
-          <button onClick={() => zurueck("/council?tab=themen")} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="h-4 w-4" /> Zurück
-          </button>
-        ) : (
-          <span />
-        )}
-        <ShareButton path={themaHref(data.entity.slug)} title={`${data.entity.name} — Ratslotse`} />
-      </div>
+      {kopfzeile}
 
       <div className="mt-3 flex items-center gap-2.5">
         <k.Icon className="h-6 w-6 shrink-0 text-muted-foreground" />
@@ -117,6 +167,7 @@ function EntityInner({ initial }: { initial?: Initial<EntityDetail> }) {
         {k.label} · {data.decisions.length} {data.decisions.length === 1 ? "Beschluss" : "Beschlüsse"}
         {data.money > 0 && <> · <span className="font-medium text-emerald-700 dark:text-emerald-400">{formatEuro(data.money)}</span> erkannt</>}
       </p>
+      {data.themenakte && data.themenakte.page_slug !== slug && <ThemenakteVerweis akte={data.themenakte} className="mt-4" />}
 
       {/* Ab `weit` zwei Spalten (docs/plan-breite-schirme.md, PR 6): links
           das, was den Gegenstand beschreibt; rechts die Beschlussliste, die
@@ -197,6 +248,8 @@ function ThemaBeschluesse({ decisions }: { decisions: EntityDetail["decisions"] 
 
 // Keine Suspense-Grenze um den Inhalt — Begründung an DecisionDetailPage
 // (council/decision/view.tsx).
-export default function EntityPage({ initial }: { initial?: Initial<EntityDetail> }) {
-  return <EntityInner initial={initial} />;
+export default function EntityPage({ initial, initialDossier }: {
+  initial?: Initial<EntityDetail>; initialDossier?: Initial<Themenakte>;
+}) {
+  return <EntityInner initial={initial} initialDossier={initialDossier} />;
 }

@@ -142,6 +142,9 @@ class Subtopic:
 
     key: str
     label: str
+    #: Short heading for the public topic page; ``label`` stays the precise
+    #: wording for prompts and audits.
+    short_label: str = ""
     #: Regex-Muster auf Grundakten-/Presse-Titel zur Einordnung.
     matter_patterns: tuple[str, ...] = ()
     #: Regex-Muster auf Nutzerfragen: fragt die Frage nach diesem Teilthema?
@@ -173,6 +176,9 @@ class Themenakte:
     #: Canonical entity slug that renders this dossier's topic page under
     #: ``/council/thema?slug=<page_slug>``. Falls back to ``key`` if empty.
     page_slug: str = ""
+    #: One sober sentence for the public topic page. ``description`` is the
+    #: curator's scope note (it names the exclusions) and only goes to prompts.
+    public_description: str = ""
     #: Curated short example questions for "Frag den Rat" on the topic page.
     beispielfragen: tuple[str, ...] = ()
 
@@ -263,6 +269,10 @@ STADION_THEMENAKTE = Themenakte(
         "Hart abgegrenzt gegen LzO, Straßenumbenennungen, Marschwegstadion und "
         "andere Vorhaben an der Maastrichter Straße."
     ),
+    public_description=(
+        "Neubau des Fußballstadions an der Maastrichter Straße: Grundsatzbeschluss, "
+        "Bebauungsplan, Vergabe, Finanzierung und Bürgerbegehren."
+    ),
     beispielfragen=(
         "Wie ist der aktuelle Stand beim Stadionneubau?",
         "Was kostet das neue Stadion und wie hoch ist die Bürgschaft?",
@@ -287,6 +297,7 @@ STADION_THEMENAKTE = Themenakte(
         Subtopic(
             key="sachstandsberichte",
             label="Laufende Sachstandsberichte Stadionplanung",
+            short_label="Sachstandsberichte",
             matter_patterns=(
                 r"sachstandsbericht\s+stadionplanung",
             ),
@@ -298,6 +309,7 @@ STADION_THEMENAKTE = Themenakte(
         Subtopic(
             key="bauleitplanung_verkehr",
             label="Bauleitplanung (B-Plan 831, FNP 82), Grundstücke & Verkehr",
+            short_label="Bebauungsplan und Verkehr",
             matter_patterns=(
                 r"bebauungsplan\s*(?:nr\.?\s*)?831\b",
                 r"änderung\s*(?:nr\.?\s*)?82\s+des\s+flächennutzungsplan",
@@ -317,6 +329,7 @@ STADION_THEMENAKTE = Themenakte(
         Subtopic(
             key="finanzierung_beihilfe",
             label="Finanzierung, Kosten, Bürgschaft & EU-Beihilferecht",
+            short_label="Kosten und Finanzierung",
             matter_patterns=(
                 r"ausfallbürgschaft|bürgschaft",
                 r"notifizierung|prä-?notifizierung|eu-?beihilfe|beihilferahmen|eu\s+und\s+kommunalaufsicht",
@@ -334,6 +347,7 @@ STADION_THEMENAKTE = Themenakte(
         Subtopic(
             key="gesellschaft_haushalt",
             label="Gesellschaften, Wirtschaftspläne & Jahresabschlüsse",
+            short_label="Gesellschaften",
             matter_patterns=(
                 r"gründung\s+der\s+stadion",
                 r"gesellschafterversammlung",
@@ -350,6 +364,7 @@ STADION_THEMENAKTE = Themenakte(
         Subtopic(
             key="beteiligung_buergerbegehren",
             label="Bürgerbeteiligung, Einwohnerbefragung & Bürgerbegehren",
+            short_label="Bürgerbeteiligung",
             matter_patterns=(
                 r"bürgerbegehren|einwohnerbefragung|bürger\*?innen|informationsveranstaltung",
                 r"aula\s+der\s+cäcilienschule",
@@ -364,6 +379,7 @@ STADION_THEMENAKTE = Themenakte(
         Subtopic(
             key="klima_umfeld",
             label="Klima, Altlasten/Baufeld & Stadionbereisung",
+            short_label="Klima und Baufeld",
             matter_patterns=(
                 r"klimaneutrale|stadionbereisung|tipps\s+der\s+anderen|klärschlamm",
             ),
@@ -376,6 +392,7 @@ STADION_THEMENAKTE = Themenakte(
         Subtopic(
             key="grundsatz_vergabe",
             label="Grundsatzbeschluss, Totalunternehmer & Bau",
+            short_label="Grundsatz und Bau",
             matter_patterns=(
                 r"totalunternehmer",
                 r"hellmich",
@@ -404,6 +421,7 @@ STADION_THEMENAKTE = Themenakte(
         Subtopic(
             key="vorgeschichte",
             label="Frühere Machbarkeitsstudien & Standortprüfung (2014–2018)",
+            short_label="Vorgeschichte 2014–2018",
             matter_patterns=(
                 r"machbarkeitsstudie|albert\s+speer|veränderungssperre|stadionstandort",
                 r"ende\s+des\s+einsatzes\s+öffentlicher\s+mittel",
@@ -475,8 +493,10 @@ STADION_THEMENAKTE = Themenakte(
         "v:26/0173",  # FNP Änderung 82 Feststellungsbeschluss (04/2026)
         "v:26/0200",  # Verkehrsgutachten Stadion B-Plan 831 (03/2026)
         "v:26/0399",  # Bürgerbegehren Vorabentscheidung (05/2026)
-        "v:26/0374",  # Ausfallbürgschaft 44,7 Mio. € (06/2026)
+        # Same day (01.06.2026): this order is the order on the topic page —
+        # the award first, then what follows from it.
         "v:26/0396",  # Stadionneubau Totalunternehmer 57,339 Mio. € — ID 20947 (06/2026)
+        "v:26/0374",  # Ausfallbürgschaft 44,7 Mio. € (06/2026)
         "v:26/0398",  # Grundstücksübertragungen Stadionbau (06/2026)
         "v:26/0944",  # Gesamtkosten, EU-Beihilferahmen & Haushaltsbelastung (12/2026)
     ),
@@ -2612,7 +2632,11 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
                 "template_number": op.get("template_number") or None,
                 "href": _punkt_href(op.get("ksinr"), op.get("item_number")),
             })
-    meilensteine.sort(key=lambda ms: (ms["date"] or "", ms["decision_id"] or 0), reverse=True)
+    # Newest first; on the same day the curated order of ``key_matter_keys``
+    # decides (the main decision before what follows from it).
+    rang = {k: i for i, k in enumerate(dossier.key_matter_keys)}
+    meilensteine.sort(key=lambda ms: rang.get(ms["matter_key"], len(rang)))
+    meilensteine.sort(key=lambda ms: ms["date"] or "", reverse=True)
 
     # Full uncapped entries per subtopic (decisions, public open templates, press releases).
     entries_by_sub: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -2681,7 +2705,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         items.sort(key=lambda e: (e["date"] or "", e["id"]), reverse=True)
         teilthemen.append({
             "key": st.key,
-            "label": st.label,
+            "label": st.short_label or st.label,
             "is_routine": st.is_routine,
             "wortbeitraege_anzahl": int(speech_counts.get(st.key, 0)),
             "eintraege": items,
@@ -2695,7 +2719,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         "key": dossier.key,
         "page_slug": dossier_page_slug(dossier),
         "title": dossier.title,
-        "description": dossier.description,
+        "description": dossier.public_description or dossier.description,
         "stand": stand,
         "stand_label": ergebnisse.datum_lang(stand) if stand else None,
         "zaehler": {

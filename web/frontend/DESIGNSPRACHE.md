@@ -508,6 +508,17 @@ iOS-Schrift.
   und Als Nächstes mit Punkt wie im Verlauf (RG-03). Steht **unter** der
   Antwort, nicht darüber: Die Karte kommt erst mit dem Ende der Antwort, und
   darüber eingeschoben spränge der Text, den man gerade liest.
+- **Themenseite einer kuratierten Themenakte** (`components/themenakte.tsx`,
+  Schalter `themenseiten`, seit 12/2026): Kopf mit Mono-Kicker „THEMA · STAND …“,
+  Titel, einem Satz und den drei Mengen der Akte als Bricolage-Zahlen. Mit Konto
+  steht „Frag den Rat“ direkt darunter (Rahmen primary/25), für Gäste und
+  Crawler nach den Stationen — die Reihenfolge rendert der Server, nichts
+  springt. Die Stationen folgen dem Zeitstrahl (RG-03), die Jahreszahl steht
+  auf der Schiene, die Kurzfassung ist die Zeile, der amtliche Titel steht
+  klein darunter; sechs offen, die früheren bleiben im Dokument. „Alle
+  Unterlagen“ je Teilthema als aufklappbare Karte, Ergebnis als Punkt + Wort,
+  Pressemitteilungen mit gestricheltem Rand. Aufbau und Texte kommen fertig
+  vom Server; keine Summen, keine erzeugten Zusammenfassungen.
 - **Bericht aus Bausteinen** (Recherche Plus, `components/bericht-bausteine.tsx`,
   seit 12/2026): Das Modell wählt die Form, die Komponenten folgen den Mustern
   hier. **Kopf jedes Abschnitts:** Zeichen in einer 28-px-Kachel (Radius 8,
