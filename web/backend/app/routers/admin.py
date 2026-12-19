@@ -38,6 +38,7 @@ from ..antworten import (AdminDaumenRunter, CityStats, EventStreamResponse, SSE_
                          AdminSeitenaufrufe, AdminAnmeldungen, AdminHerkunft,
                          AdminFeedbackNotified,
                          AdminMailRow, AdminMailStats, AdminMailSummary,
+                         AdminBetrieb, AdminFehlerAbgelegt, AdminInhalte, AdminNutzung, AdminQualitaet,
                          AdminUeberblick, AdminUnread, AdminUserDetail, AdminUserEmails, AdminUserRow, Ok)
 from ..deps import get_cities_store, get_council_store, get_store, kein_fremder_aufruf, require_admin
 from ..mailprotokoll import protokolliere
@@ -144,6 +145,95 @@ def ueberblick(
         wochen, usage.cost_timeseries(len(wochen["week_ends"]) * 7),
         usage.dashboard(budget_monthly=get_settings().llm_budget_monthly),
         cast("list[dict]", jobs(admin, store)), offen))
+
+
+def _ausschluss_domains() -> list[str]:
+    return [d for d in (get_settings().stats_exclude_domains or "").split(",") if d.strip()]
+
+
+@router.get("/usage")
+def bereich_nutzung(
+    days: int = 30,
+    _admin: dict = Depends(require_admin),
+    store: Store = Depends(get_store),
+) -> AdminNutzung:
+    """The start page of the usage area (``app/bereiche.py::nutzung``):
+    accounts per week, the steps of new accounts, activity by group,
+    functions, mail reasons and reach. No account is named."""
+    from .. import bereiche
+
+    tage = max(1, min(days, 365))
+    domains = _ausschluss_domains()
+    return cast("AdminNutzung", bereiche.nutzung(
+        store.admin_wochen(8, domains), store.admin_kohorten(8, domains),
+        store.admin_konten_nutzung(tage, domains), store.mail_statistik(tage),
+        store.traffic_stats(tage)))
+
+
+@router.get("/quality")
+def bereich_qualitaet(
+    days: int = 30,
+    _admin: dict = Depends(require_admin),
+    store: Store = Depends(get_store),
+) -> AdminQualitaet:
+    """The start page of the quality area (``app/bereiche.py::qualitaet``)."""
+    from kern import benchmarks as bm, usage
+
+    from .. import bereiche
+    from .benchmarks import all_runs, current_models
+
+    tage = max(1, min(days, 365))
+    domains = _ausschluss_domains()
+    letzte = store.list_feedback(limit=1)
+    return cast("AdminQualitaet", bereiche.qualitaet(
+        store.admin_konten_nutzung(tage, domains),
+        bm.overview(all_runs(), current_models=current_models(), usage=usage.per_feature(30)),
+        store.sackgassen(tage, limit=1000),
+        store.wirkung(tage, ausschluss_domains=domains),
+        store.lotti_auswertung(tage, council_db=get_settings().council_db),
+        store.mcp_auswertung(tage),
+        store.count_unread_feedback(),
+        letzte[0]["created_at"] if letzte else None))
+
+
+@router.get("/content")
+def bereich_inhalte(
+    _admin: dict = Depends(require_admin),
+    store: Store = Depends(get_store),
+    council: CouncilStore = Depends(get_council_store),
+) -> AdminInhalte:
+    """The start page of the content area: open reviews and holdings.
+    The place candidates count the same way as on the overview."""
+    return {
+        "place_candidates": len(council.location_candidates("pending", limit=500, min_decisions=3)),
+        "quiz_reported": _gemeldete_quizfragen(store, council),
+        "quiz_active": council.quiz_stats_total()["fragen"],
+        "district_reports_open": sum(
+            1 for g in council.district_report_groups("all") if g["verdict"] is None),
+        "aliases": len(council.list_entity_aliases()),
+    }
+
+
+@router.get("/operations")
+def bereich_betrieb(
+    admin: dict = Depends(require_admin),
+    store: Store = Depends(get_store),
+) -> AdminBetrieb:
+    """The start page of the operations area (``app/bereiche.py::betrieb``):
+    the operations rules of the overview, costs per day, open error kinds
+    and crawlers."""
+    from kern import usage
+
+    from .. import bereiche, ueberblick as bau
+
+    jetzt = datetime.utcnow()
+    befunde, ruhig = bau.betrieb_befunde(
+        store.admin_wochen(1, _ausschluss_domains()),
+        usage.dashboard(budget_monthly=get_settings().llm_budget_monthly),
+        cast("list[dict]", jobs(admin, store)), datetime.now().date())
+    return cast("AdminBetrieb", bereiche.betrieb(
+        befunde, ruhig, usage.cost_timeseries(14),
+        store.request_fehler(limit=200, nur_offen=True), store.traffic_stats(30), jetzt))
 
 
 @router.get("/stats/cohorts")
@@ -412,6 +502,22 @@ def request_fehler_offen(
 ) -> AdminUnread:
     """Für das Abzeichen am Reiter — dieselbe Bauform wie beim Feedback."""
     return {"total": store.request_fehler_offen()}
+
+
+@router.post("/errors/resolve-older")
+def request_fehler_ablegen(
+    _admin: dict = Depends(require_admin),
+    store: Store = Depends(get_store),
+) -> AdminFehlerAbgelegt:
+    """Check off every open error kind without an occurrence for
+    ``bereiche.FEHLER_ALT_TAGE`` days — the group on the operations page.
+    One that occurs again is open again."""
+    from datetime import timedelta
+
+    from .. import bereiche
+
+    grenze = datetime.utcnow() - timedelta(days=bereiche.FEHLER_ALT_TAGE)
+    return {"resolved": store.request_fehler_ablegen(grenze.isoformat(timespec="seconds"))}
 
 
 @router.post("/errors/{fehler_id}/resolve")

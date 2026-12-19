@@ -323,7 +323,7 @@ def ratsinfo() -> dict:
                 f"<b>{len(fehlend)} Sitzung(en) stehen im Ratsinformationssystem, aber nicht "
                 f"im Bestand</b>: {'; '.join(fehlend)}. Der Abruf läuft, speichert sie aber "
                 "nicht — <code>check_council</code> im Admin-Panel unter "
-                "<i>Statistik → Cron-Jobs</i> ansehen.")
+                "<i>Betrieb → Cron-Jobs</i> ansehen.")
         return {"kennzahlen": k, "befunde": befunde}
     except Exception as exc:  # noqa: BLE001 — eine Meldung, kein Absturz
         logging.getLogger(__name__).exception("Ratsinfo-Prüfung gescheitert")

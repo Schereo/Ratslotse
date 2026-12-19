@@ -529,6 +529,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bereich Inhalte
+         * @description The start page of the content area: open reviews and holdings.
+         *     The place candidates count the same way as on the overview.
+         */
+        get: operations["bereich_inhalte_api_admin_content_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/district-reports": {
         parameters: {
             query?: never;
@@ -656,6 +677,28 @@ export interface paths {
         get: operations["request_fehler_offen_api_admin_errors_open_count_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/errors/resolve-older": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Fehler Ablegen
+         * @description Check off every open error kind without an occurrence for
+         *     ``bereiche.FEHLER_ALT_TAGE`` days — the group on the operations page.
+         *     One that occurs again is open again.
+         */
+        post: operations["request_fehler_ablegen_api_admin_errors_resolve_older_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -922,6 +965,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bereich Betrieb
+         * @description The start page of the operations area (``app/bereiche.py::betrieb``):
+         *     the operations rules of the overview, costs per day, open error kinds
+         *     and crawlers.
+         */
+        get: operations["bereich_betrieb_api_admin_operations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/overview": {
         parameters: {
             query?: never;
@@ -999,6 +1064,26 @@ export interface paths {
          * @description Gemeldeten Share entfernen; das öffentliche GET liefert danach 404.
          */
         delete: operations["delete_reported_qa_share_api_admin_qa_shares__token__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/quality": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bereich Qualitaet
+         * @description The start page of the quality area (``app/bereiche.py::qualitaet``).
+         */
+        get: operations["bereich_qualitaet_api_admin_quality_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1371,6 +1456,28 @@ export interface paths {
          *     ohne Betreiber- und Testkonten.
          */
         get: operations["stats_wirkung_api_admin_stats_wirkung_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bereich Nutzung
+         * @description The start page of the usage area (``app/bereiche.py::nutzung``):
+         *     accounts per week, the steps of new accounts, activity by group,
+         *     functions, mail reasons and reach. No account is named.
+         */
+        get: operations["bereich_nutzung_api_admin_usage_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8507,6 +8614,63 @@ export interface components {
             /** Stale After Days */
             stale_after_days: number;
         };
+        /**
+         * AdminBetrieb
+         * @description ``GET /api/admin/operations`` (``app/bereiche.py::betrieb``).
+         */
+        AdminBetrieb: {
+            /** Costs */
+            costs: components["schemas"]["AdminBetriebKosten"][];
+            /** Crawler Requests */
+            crawler_requests: number;
+            /** Crawlers */
+            crawlers: components["schemas"]["AdminBetriebCrawler"][];
+            /** Errors Older */
+            errors_older: number;
+            /** Errors Older Days */
+            errors_older_days: number;
+            /** Errors Older Since */
+            errors_older_since: string | null;
+            /** Errors Open */
+            errors_open: number;
+            /** Errors Recent */
+            errors_recent: components["schemas"]["AdminBetriebFehler"][];
+            /** Findings */
+            findings: components["schemas"]["AdminUeberblickBefund"][];
+            /** Generated At */
+            generated_at: string;
+            /** Quiet */
+            quiet: string[];
+        };
+        /** AdminBetriebCrawler */
+        AdminBetriebCrawler: {
+            /** Label */
+            label: string;
+            /** N */
+            n: number;
+        };
+        /** AdminBetriebFehler */
+        AdminBetriebFehler: {
+            /** Count */
+            count: number;
+            /** Exc Type */
+            exc_type: string;
+            /** Id */
+            id: number;
+            /** Last Seen */
+            last_seen: string;
+            /** Route */
+            route: string;
+            /** Source */
+            source: string;
+        };
+        /** AdminBetriebKosten */
+        AdminBetriebKosten: {
+            /** Cost */
+            cost: number;
+            /** Date */
+            date: string;
+        };
         /** AdminBot */
         AdminBot: {
             /** Bot */
@@ -8794,6 +8958,11 @@ export interface components {
             /** Read At */
             read_at: string | null;
         };
+        /** AdminFehlerAbgelegt */
+        AdminFehlerAbgelegt: {
+            /** Resolved */
+            resolved: number;
+        };
         /** AdminFehlerTag */
         AdminFehlerTag: {
             /** N */
@@ -8867,6 +9036,22 @@ export interface components {
             n: number;
             /** Source */
             source: string;
+        };
+        /**
+         * AdminInhalte
+         * @description ``GET /api/admin/content``: what waits for review, and the holdings.
+         */
+        AdminInhalte: {
+            /** Aliases */
+            aliases: number;
+            /** District Reports Open */
+            district_reports_open: number;
+            /** Place Candidates */
+            place_candidates: number;
+            /** Quiz Active */
+            quiz_active: number;
+            /** Quiz Reported */
+            quiz_reported: number;
         };
         /**
          * AdminJob
@@ -9494,6 +9679,128 @@ export interface components {
             /** Version */
             version: string;
         };
+        /**
+         * AdminNutzung
+         * @description ``GET /api/admin/usage`` (``app/bereiche.py::nutzung``). Account figures
+         *     without operator and test accounts; page views and visits carry no
+         *     account. Everything but the weekly series and the steps of new accounts
+         *     covers ``days``.
+         */
+        AdminNutzung: {
+            /** Accounts */
+            accounts: number;
+            /** Active Per Week */
+            active_per_week: number[];
+            /** Ai Services */
+            ai_services: components["schemas"]["AdminNutzungKiDienst"][];
+            /** Cohort Weeks */
+            cohort_weeks: number;
+            /** Days */
+            days: number;
+            /** Functions */
+            functions: components["schemas"]["AdminNutzungFunktion"][];
+            /** Groups */
+            groups: components["schemas"]["AdminNutzungGruppe"][];
+            levels: components["schemas"]["AdminNutzungStufen"];
+            /** Mail Reasons */
+            mail_reasons: components["schemas"]["AdminNutzungAnlass"][];
+            /** Mails */
+            mails: number;
+            /** Mails Failed */
+            mails_failed: number;
+            /** New Accounts */
+            new_accounts: number;
+            /** Page Views */
+            page_views: number;
+            /** Pages */
+            pages: components["schemas"]["AdminNutzungSeite"][];
+            /** Regular From Days */
+            regular_from_days: number;
+            /** Sources */
+            sources: components["schemas"]["AdminZaehler"][];
+            /** Steps */
+            steps: components["schemas"]["AdminNutzungSchritt"][];
+            /** Visits */
+            visits: number;
+            /** Week Ends */
+            week_ends: string[];
+        };
+        /** AdminNutzungAnlass */
+        AdminNutzungAnlass: {
+            /** Accounts */
+            accounts: number;
+            /** Mails */
+            mails: number;
+            /** Reason */
+            reason: string;
+        };
+        /** AdminNutzungFunktion */
+        AdminNutzungFunktion: {
+            /** Accounts */
+            accounts: number;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
+        /**
+         * AdminNutzungGruppe
+         * @description ``mandate``: accounts with the permission ``mandate``; ``citizens``: all others.
+         */
+        AdminNutzungGruppe: {
+            /** Accounts */
+            accounts: number;
+            /** Active */
+            active: number;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Regular */
+            regular: number;
+        };
+        /** AdminNutzungKiDienst */
+        AdminNutzungKiDienst: {
+            /** Fetches */
+            fetches: number;
+            /** Label */
+            label: string;
+            /** Visits */
+            visits: number;
+        };
+        /**
+         * AdminNutzungSchritt
+         * @description A step of new accounts: ``n`` of the ``eligible`` accounts that were
+         *     old enough to reach it.
+         */
+        AdminNutzungSchritt: {
+            /** Eligible */
+            eligible: number;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** N */
+            n: number;
+        };
+        /** AdminNutzungSeite */
+        AdminNutzungSeite: {
+            /** Guest Views */
+            guest_views: number;
+            /** Route */
+            route: string;
+            /** Views */
+            views: number;
+        };
+        /** AdminNutzungStufen */
+        AdminNutzungStufen: {
+            /** Inactive */
+            inactive: number;
+            /** Occasional */
+            occasional: number;
+            /** Regular */
+            regular: number;
+        };
         /** AdminPipeline */
         AdminPipeline: {
             /** Benchmarks */
@@ -9635,6 +9942,90 @@ export interface components {
             candidates: components["schemas"]["AdminPlaceCandidate"][];
             /** Status */
             status: string;
+        };
+        /**
+         * AdminQualitaet
+         * @description ``GET /api/admin/quality`` (``app/bereiche.py::qualitaet``).
+         */
+        AdminQualitaet: {
+            /** Accounts Asking */
+            accounts_asking: number;
+            /** Accounts Without Source */
+            accounts_without_source: number;
+            /** Agent Empty Queries */
+            agent_empty_queries: string[];
+            /** Agent Empty Searches */
+            agent_empty_searches: number;
+            /** Agent Searches */
+            agent_searches: number;
+            /** Answers Without Source */
+            answers_without_source: number;
+            /** Days */
+            days: number;
+            /** Dead Ends */
+            dead_ends: number;
+            /** Dead Ends Latest */
+            dead_ends_latest: components["schemas"]["AdminQualitaetSackgasse"][];
+            /** Feedback Last */
+            feedback_last: string | null;
+            /** Feedback Unread */
+            feedback_unread: number;
+            /** Lotti Nudge Accepted */
+            lotti_nudge_accepted: number;
+            /** Lotti Nudge Shown */
+            lotti_nudge_shown: number;
+            /** Lotti Questions */
+            lotti_questions: number;
+            /** Measurements */
+            measurements: components["schemas"]["AdminQualitaetMessung"][];
+            /** Pipelines */
+            pipelines: number;
+            /** Pipelines Current */
+            pipelines_current: number;
+            /** Pipelines Stale */
+            pipelines_stale: number;
+            /** Pipelines Unmeasured */
+            pipelines_unmeasured: number;
+            /** Questions */
+            questions: number;
+            /** Stale Pipelines */
+            stale_pipelines: components["schemas"]["AdminQualitaetPipeline"][];
+        };
+        /**
+         * AdminQualitaetMessung
+         * @description A measurement from ``kern/wirkung.py`` with its first result.
+         */
+        AdminQualitaetMessung: {
+            /** Base */
+            base: number[] | null;
+            /** Due */
+            due: boolean;
+            /** Is Share */
+            is_share: boolean;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string | null;
+            /** Review On */
+            review_on: string | null;
+            /** Title */
+            title: string;
+            /** Value */
+            value: number | null;
+        };
+        /** AdminQualitaetPipeline */
+        AdminQualitaetPipeline: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+        };
+        /** AdminQualitaetSackgasse */
+        AdminQualitaetSackgasse: {
+            /** Created */
+            created: string;
+            /** Question */
+            question: string;
         };
         /** AdminQuizArea */
         AdminQuizArea: {
@@ -10157,6 +10548,18 @@ export interface components {
             steps: components["schemas"]["AdminWirkungSchritt"][];
             /** Title */
             title: string;
+        };
+        /**
+         * AdminZaehler
+         * @description A labelled count — a source group, a function, a crawler.
+         */
+        AdminZaehler: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** N */
+            n: number;
         };
         /**
          * Affiliation
@@ -26515,6 +26918,26 @@ export interface operations {
             };
         };
     };
+    bereich_inhalte_api_admin_content_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminInhalte"];
+                };
+            };
+        };
+    };
     district_reports_api_admin_district_reports_get: {
         parameters: {
             query?: {
@@ -26713,6 +27136,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminUnread"];
+                };
+            };
+        };
+    };
+    request_fehler_ablegen_api_admin_errors_resolve_older_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFehlerAbgelegt"];
                 };
             };
         };
@@ -27037,6 +27480,26 @@ export interface operations {
             };
         };
     };
+    bereich_betrieb_api_admin_operations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBetrieb"];
+                };
+            };
+        };
+    };
     ueberblick_api_admin_overview_get: {
         parameters: {
             query?: never;
@@ -27173,6 +27636,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bereich_qualitaet_api_admin_quality_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQualitaet"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -27635,6 +28129,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminWirkung"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bereich_nutzung_api_admin_usage_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminNutzung"];
                 };
             };
             /** @description Validation Error */
@@ -36498,4 +37023,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 818adb91cdd9a0926efe2d850461c99862bbe1aa9c9fb0268905200ecdbf0b4d
+// vertrag-sha256: 433285e813d7e9adf0979ccca6eac2e1c2d7bc56a49a2858061c17c17d1fb0f7

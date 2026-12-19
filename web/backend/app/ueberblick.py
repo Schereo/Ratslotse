@@ -54,6 +54,55 @@ def _job_auffaellig(job: dict) -> bool:
         s.get("status") in ("warn", "error") for s in job.get("steps") or [])
 
 
+def _befund(key: str, value: str, title: str, detail: str, view: str, **mehr: object) -> dict:
+    return {"key": key, "value": value, "title": title, "detail": detail,
+            "view": view, "route": None, "route_count": None, **mehr}
+
+
+def betrieb_befunde(wochen: dict, llm: dict, jobs: list[dict],
+                    heute: date) -> tuple[list[dict], list[str]]:
+    """The operations rules — budget, cron jobs, mail delivery, new error
+    kinds: what they flagged, and the names of those that found nothing.
+
+    Shared by the overview and the operations page, so both say the same.
+    """
+    befunde: list[dict] = []
+    ruhig: list[str] = []
+
+    def befund(key: str, value: str, title: str, detail: str, view: str) -> None:
+        befunde.append(_befund(key, value, title, detail, view))
+
+    prozent = int(llm.get("budget_pct") or 0)
+    if prozent >= BUDGET_AB_PROZENT:
+        befund("llm_budget", f"{prozent} %", "Modellkosten im Monatsbudget",
+               f"{_zahl(llm['cost_month'], 2)} $ von {_zahl(llm['budget_monthly'], 0)} $ im "
+               f"{_MONATE[heute.month - 1]} · Prognose {_zahl(llm['projected_month'], 2)} $", "llm")
+    else:
+        ruhig.append("Modellkosten")
+
+    auffaellig = [j for j in jobs if _job_auffaellig(j)]
+    if auffaellig:
+        namen = ", ".join(str(j.get("label") or j.get("key")) for j in auffaellig[:3])
+        befund("jobs", str(len(auffaellig)), "Cron-Jobs mit Auffälligkeiten",
+               namen + (f" und {len(auffaellig) - 3} weitere" if len(auffaellig) > 3 else ""), "jobs")
+    else:
+        ruhig.append("Cron-Jobs")
+
+    if wochen["mails_failed"]:
+        befund("mails_failed", str(wochen["mails_failed"]), "Fehlgeschlagene E-Mails",
+               "Versandversuche mit Fehler in den letzten 7 Tagen", "emails")
+    else:
+        ruhig.append("E-Mail-Versand")
+
+    if wochen["new_error_kinds"]:
+        befund("errors_new", str(wochen["new_error_kinds"]), "Neue Fehlerarten",
+               "Erstmals in den letzten 7 Tagen aufgetreten, noch offen", "fehler")
+    else:
+        ruhig.append("Fehlerarten")
+
+    return befunde, ruhig
+
+
 def baue(wochen: dict, kosten_je_tag: list[dict], llm: dict, jobs: list[dict],
          offen: dict[str, int], heute: date | None = None) -> dict:
     """Put the overview together from numbers the router collected.
@@ -87,49 +136,17 @@ def baue(wochen: dict, kosten_je_tag: list[dict], llm: dict, jobs: list[dict],
             "mean4": sum(davor) / len(davor) if davor else 0.0,
         })
 
-    befunde: list[dict] = []
-    ruhig: list[str] = []
-
-    def befund(key: str, value: str, title: str, detail: str, view: str, **mehr: object) -> None:
-        befunde.append({"key": key, "value": value, "title": title, "detail": detail,
-                        "view": view, "route": None, "route_count": None, **mehr})
-
-    prozent = int(llm.get("budget_pct") or 0)
-    if prozent >= BUDGET_AB_PROZENT:
-        befund("llm_budget", f"{prozent} %", "Modellkosten im Monatsbudget",
-               f"{_zahl(llm['cost_month'], 2)} $ von {_zahl(llm['budget_monthly'], 0)} $ im "
-               f"{_MONATE[heute.month - 1]} · Prognose {_zahl(llm['projected_month'], 2)} $", "llm")
-    else:
-        ruhig.append("Modellkosten")
-
-    auffaellig = [j for j in jobs if _job_auffaellig(j)]
-    if auffaellig:
-        namen = ", ".join(str(j.get("label") or j.get("key")) for j in auffaellig[:3])
-        befund("jobs", str(len(auffaellig)), "Cron-Jobs mit Auffälligkeiten",
-               namen + (f" und {len(auffaellig) - 3} weitere" if len(auffaellig) > 3 else ""), "jobs")
-    else:
-        ruhig.append("Cron-Jobs")
-
-    if wochen["mails_failed"]:
-        befund("mails_failed", str(wochen["mails_failed"]), "Fehlgeschlagene E-Mails",
-               "Versandversuche mit Fehler in den letzten 7 Tagen", "emails")
-    else:
-        ruhig.append("E-Mail-Versand")
-
-    if wochen["new_error_kinds"]:
-        befund("errors_new", str(wochen["new_error_kinds"]), "Neue Fehlerarten",
-               "Erstmals in den letzten 7 Tagen aufgetreten, noch offen", "fehler")
-    else:
-        ruhig.append("Fehlerarten")
+    befunde, ruhig = betrieb_befunde(wochen, llm, jobs, heute)
 
     spruenge = sorted(wochen["direct_spikes"], key=lambda s: -s["count"])
     if spruenge:
         s = spruenge[0]
         weitere = [_tag(x["day"]) for x in spruenge[1:]]
-        befund("direct_spike", _zahl(s["count"]), f"Besuche ohne Verweis am {_tag(s['day'])}",
-               f"Üblich sind {_zahl(s['usual'])} am Tag"
-               + (f" · ebenso am {', '.join(weitere)}" if weitere else ""),
-               "reichweite", route=s["route"], route_count=s["route_count"])
+        befunde.append(_befund(
+            "direct_spike", _zahl(s["count"]), f"Besuche ohne Verweis am {_tag(s['day'])}",
+            f"Üblich sind {_zahl(s['usual'])} am Tag"
+            + (f" · ebenso am {', '.join(weitere)}" if weitere else ""),
+            "reichweite", route=s["route"], route_count=s["route_count"]))
     else:
         ruhig.append("Besuche ohne Verweis")
 

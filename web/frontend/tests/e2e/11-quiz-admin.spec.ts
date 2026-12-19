@@ -136,17 +136,22 @@ test.describe("Admin-Panel — die Grenze", () => {
     test("Bereiche bleiben über Direktlinks, Neuladen und Zurück erreichbar", async ({ page }) => {
       await page.goto("/admin#konten");
       await expect(page.getByRole("heading", { name: "Wer kommt wieder?" })).toBeVisible();
-      await expect(page.getByRole("navigation", { name: "Admin-Bereiche" }).getByRole("link")).toHaveCount(6);
-      await page.getByRole("link", { name: "Menschen", exact: true }).click();
-      await expect(page.getByRole("link", { name: "Nutzer*innen", exact: true })).toHaveAttribute("aria-current", "page");
+      await expect(page.getByRole("navigation", { name: "Admin-Bereiche" }).getByRole("link")).toHaveCount(5);
+      const detail = page.getByRole("navigation", { name: "Nutzung im Detail" });
+      await detail.getByRole("link", { name: "Konten", exact: true }).click();
+      await expect(detail.getByRole("link", { name: "Konten", exact: true })).toHaveAttribute("aria-current", "page");
       await page.reload();
-      await expect(page.getByRole("link", { name: "Nutzer*innen", exact: true })).toHaveAttribute("aria-current", "page");
+      await expect(detail.getByRole("link", { name: "Konten", exact: true })).toHaveAttribute("aria-current", "page");
       await page.goBack();
       await expect(page.getByRole("heading", { name: "Wer kommt wieder?" })).toBeVisible();
+      // Each area opens on its overview page; the detail tabs follow.
       await page.getByRole("link", { name: "Betrieb", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Betrieb", level: 2 })).toBeVisible();
+      await page.getByRole("link", { name: "Cron-Jobs", exact: true }).click();
       await expect(page.getByRole("heading", { name: "Cron-Jobs", exact: true })).toBeVisible();
-      await page.getByRole("link", { name: "Inhalte", exact: true }).click();
-      await expect(page.getByRole("link", { name: "Themen-Dubletten", exact: true })).toBeVisible();
+      await page.getByRole("link", { name: /^Inhalte/ }).click();
+      await expect(page.getByRole("heading", { name: "Inhalte", level: 2 })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Zusammengeführte Themen", exact: true })).toBeVisible();
     });
 
     test("Benchmarks: von der Pipeline zum einzelnen Lauf", async ({ page }) => {
@@ -162,7 +167,8 @@ test.describe("Admin-Panel — die Grenze", () => {
       await expect(gold.getByText(/^gh workflow run ops-gold\.yml/)).toBeVisible();
       await gold.locator("tbody button[aria-expanded]").first().click();
       await expect(gold.getByText(/eval\/runs\/ask-gold\//)).toBeVisible();
-      await page.getByRole("link", { name: "Alle Läufe", exact: true }).click();
+      await page.getByRole("link", { name: "Alle Pipelines" }).click();
+      await page.getByRole("link", { name: /^[\d.]+ Läufe$/ }).click();
       await expect(page.getByRole("heading", { name: "Alle Läufe" })).toBeVisible();
     });
 

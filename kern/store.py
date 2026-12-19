@@ -4866,6 +4866,17 @@ class Store:
                 (jetzt, fehler_id))
         return cur.rowcount > 0
 
+    def request_fehler_ablegen(self, zuletzt_vor: str) -> int:
+        """Check off every open error kind last seen before ``zuletzt_vor``
+        (ISO, UTC) — the "file the old ones" action on the operations page.
+        A kind that occurs again is open again (``merke_request_fehler``)."""
+        jetzt = datetime.utcnow().isoformat(timespec="seconds")
+        with self._conn:
+            cur = self._conn.execute(
+                "UPDATE request_errors SET resolved_at = ? "
+                "WHERE resolved_at IS NULL AND last_seen < ?", (jetzt, zuletzt_vor))
+        return cur.rowcount
+
     def job_runs(self, job: str | None = None, limit: int = 200) -> list[dict]:
         """Cron-Läufe, neueste zuerst; `stats` bereits als dict."""
         import json
@@ -5241,6 +5252,96 @@ class Store:
             "new_error_kinds": eins(
                 "SELECT COUNT(*) FROM request_errors WHERE resolved_at IS NULL AND first_seen >= ?",
                 woche_ab),
+        }
+
+    #: The features the usage page lists per account, in display order.
+    #: Keys are ``user_activity.feature`` values (``EREIGNISSE``).
+    NUTZUNG_FUNKTIONEN: tuple[tuple[str, str], ...] = (
+        ("ai_question", "Frag den Rat"),
+        ("topic_created", "Angelegte Themen"),
+        ("search", "Suche"),
+        ("research", "Gründliche Recherche"),
+        ("analysis", "Auswertungen"),
+        ("map", "Karte"),
+        ("assistant_explain", "Lotti"),
+    )
+
+    #: From this many active days in the window on, an account counts as
+    #: regular; below it as occasional.
+    REGELMAESSIG_AB_TAGEN = 4
+
+    def admin_konten_nutzung(self, tage: int = 30, ausschluss_domains: Iterable[str] = ()) -> dict:
+        """Accounts by activity, functions by accounts, and the most viewed pages.
+
+        For the usage page of the admin area. Operator and test accounts are
+        left out (``_stats_ausschluss``); page views have no account and are
+        counted as they are. An account is active on a day with at least one
+        row in ``user_activity``; "regular" means ``REGELMAESSIG_AB_TAGEN``
+        active days or more. The group "Rat und Fraktionen" is every account
+        with the permission ``mandate`` (``kern/roles.py``), not a role name.
+        """
+        from datetime import date, timedelta
+
+        from kern import roles as rollen
+
+        raus = self._stats_ausschluss(ausschluss_domains)
+        seit = (date.today() - timedelta(days=max(1, tage) - 1)).isoformat()
+        rollen_je_konto = self.web_user_roles_map()
+        konten = [r for r in self._conn.execute("SELECT id, role FROM web_users").fetchall()
+                  if r["id"] not in raus]
+        tage_je_konto = {r[0]: int(r[1]) for r in self._conn.execute(
+            "SELECT owner_id, COUNT(DISTINCT day) FROM user_activity WHERE day >= ? "
+            "GROUP BY owner_id", (seit,))}
+
+        def mandat(r: sqlite3.Row) -> bool:
+            ihre = rollen_je_konto.get(r["id"]) or [r["role"]]
+            return "mandate" in rollen.permissions_for(ihre)
+
+        gruppen = {"mandate": {"key": "mandate", "label": "Rat und Fraktionen",
+                               "accounts": 0, "active": 0, "regular": 0},
+                   "citizens": {"key": "citizens", "label": "Bürger*innen",
+                                "accounts": 0, "active": 0, "regular": 0}}
+        stufen = {"regular": 0, "occasional": 0, "inactive": 0}
+        for r in konten:
+            n = tage_je_konto.get(r["id"], 0)
+            stufe = ("regular" if n >= self.REGELMAESSIG_AB_TAGEN
+                     else "occasional" if n else "inactive")
+            stufen[stufe] += 1
+            g = gruppen["mandate" if mandat(r) else "citizens"]
+            g["accounts"] += 1
+            g["active"] += 1 if n else 0
+            g["regular"] += 1 if stufe == "regular" else 0
+
+        ph = ",".join(str(int(i)) for i in sorted(raus)) or "0"
+        je_funktion = {r[0]: int(r[1]) for r in self._conn.execute(
+            f"SELECT feature, COUNT(DISTINCT owner_id) FROM user_activity "
+            f"WHERE day >= ? AND owner_id NOT IN ({ph}) GROUP BY feature", (seit,))}
+        funktionen = sorted(
+            ({"key": k, "label": label, "accounts": je_funktion.get(k, 0)}
+             for k, label in self.NUTZUNG_FUNKTIONEN),
+            key=lambda f: -f["accounts"])
+
+        seiten = [{"route": r[0], "views": int(r[1]), "guest_views": int(r[2])}
+                  for r in self._conn.execute(
+                      "SELECT route, SUM(count) n, SUM(CASE WHEN logged_in = 0 THEN count ELSE 0 END) "
+                      "FROM page_views WHERE day >= ? GROUP BY route ORDER BY n DESC LIMIT 6",
+                      (seit,))]
+        fragen, fragende = self._ereignis_konten("ai_question", seit, None, raus)
+        ohne_quelle, ohne_quelle_konten = self._ereignis_konten("ai_answer_empty", seit, None, raus)
+        return {
+            "days": tage,
+            "accounts": len(konten),
+            "levels": stufen,
+            "regular_from_days": self.REGELMAESSIG_AB_TAGEN,
+            "groups": list(gruppen.values()),
+            "functions": funktionen,
+            "pages": seiten,
+            "page_views": int(self._conn.execute(
+                "SELECT COALESCE(SUM(count), 0) FROM page_views WHERE day >= ?", (seit,)).fetchone()[0]),
+            "questions": fragen,
+            "accounts_asking": fragende,
+            "answers_without_source": ohne_quelle,
+            "accounts_without_source": ohne_quelle_konten,
         }
 
     def admin_kohorten(self, wochen: int = 8, ausschluss_domains: Iterable[str] = ()) -> dict:

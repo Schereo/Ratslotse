@@ -2897,6 +2897,187 @@ class AdminUeberblick(TypedDict):
     quiet: list[str]
 
 
+class AdminZaehler(TypedDict):
+    """A labelled count — a source group, a function, a crawler."""
+    key: str
+    label: str
+    n: int
+
+
+class AdminNutzungSchritt(TypedDict):
+    """A step of new accounts: ``n`` of the ``eligible`` accounts that were
+    old enough to reach it."""
+    key: str
+    label: str
+    n: int
+    eligible: int
+
+
+class AdminNutzungStufen(TypedDict):
+    regular: int
+    occasional: int
+    inactive: int
+
+
+class AdminNutzungGruppe(TypedDict):
+    """``mandate``: accounts with the permission ``mandate``; ``citizens``: all others."""
+    key: str
+    label: str
+    accounts: int
+    active: int
+    regular: int
+
+
+class AdminNutzungFunktion(TypedDict):
+    key: str
+    label: str
+    accounts: int
+
+
+class AdminNutzungAnlass(TypedDict):
+    #: Key as in ``mail_log.anlass``; the frontend names it (``anlassLabel``).
+    reason: str
+    mails: int
+    accounts: int
+
+
+class AdminNutzungKiDienst(TypedDict):
+    label: str
+    #: Visits that came through a link in the service's answer.
+    visits: int
+    #: Requests of the service's agent fetching on behalf of one person.
+    fetches: int
+
+
+class AdminNutzungSeite(TypedDict):
+    route: str
+    views: int
+    guest_views: int
+
+
+class AdminNutzung(TypedDict):
+    """``GET /api/admin/usage`` (``app/bereiche.py::nutzung``). Account figures
+    without operator and test accounts; page views and visits carry no
+    account. Everything but the weekly series and the steps of new accounts
+    covers ``days``."""
+    days: int
+    accounts: int
+    week_ends: list[str]
+    active_per_week: list[int]
+    cohort_weeks: int
+    new_accounts: int
+    steps: list[AdminNutzungSchritt]
+    levels: AdminNutzungStufen
+    regular_from_days: int
+    groups: list[AdminNutzungGruppe]
+    functions: list[AdminNutzungFunktion]
+    mails: int
+    mails_failed: int
+    mail_reasons: list[AdminNutzungAnlass]
+    visits: int
+    page_views: int
+    sources: list[AdminZaehler]
+    ai_services: list[AdminNutzungKiDienst]
+    pages: list[AdminNutzungSeite]
+
+
+class AdminQualitaetPipeline(TypedDict):
+    key: str
+    title: str
+
+
+class AdminQualitaetSackgasse(TypedDict):
+    question: str
+    created: str
+
+
+class AdminQualitaetMessung(TypedDict):
+    """A measurement from ``kern/wirkung.py`` with its first result."""
+    key: str
+    title: str
+    review_on: str | None
+    due: bool
+    label: str | None
+    value: float | None
+    #: Numerator and denominator of a share.
+    base: list[int] | None
+    is_share: bool
+
+
+class AdminQualitaet(TypedDict):
+    """``GET /api/admin/quality`` (``app/bereiche.py::qualitaet``)."""
+    days: int
+    questions: int
+    accounts_asking: int
+    answers_without_source: int
+    accounts_without_source: int
+    pipelines: int
+    pipelines_current: int
+    pipelines_stale: int
+    pipelines_unmeasured: int
+    stale_pipelines: list[AdminQualitaetPipeline]
+    dead_ends: int
+    dead_ends_latest: list[AdminQualitaetSackgasse]
+    measurements: list[AdminQualitaetMessung]
+    lotti_questions: int
+    lotti_nudge_shown: int
+    lotti_nudge_accepted: int
+    agent_searches: int
+    agent_empty_searches: int
+    agent_empty_queries: list[str]
+    feedback_unread: int
+    feedback_last: str | None
+
+
+class AdminInhalte(TypedDict):
+    """``GET /api/admin/content``: what waits for review, and the holdings."""
+    place_candidates: int
+    quiz_reported: int
+    quiz_active: int
+    district_reports_open: int
+    aliases: int
+
+
+class AdminBetriebKosten(TypedDict):
+    date: str
+    cost: float
+
+
+class AdminBetriebFehler(TypedDict):
+    id: int
+    exc_type: str
+    #: ``server`` or ``browser``.
+    source: str
+    route: str
+    count: int
+    last_seen: str
+
+
+class AdminBetriebCrawler(TypedDict):
+    label: str
+    n: int
+
+
+class AdminBetrieb(TypedDict):
+    """``GET /api/admin/operations`` (``app/bereiche.py::betrieb``)."""
+    generated_at: str
+    findings: list[AdminUeberblickBefund]
+    quiet: list[str]
+    costs: list[AdminBetriebKosten]
+    errors_open: int
+    errors_recent: list[AdminBetriebFehler]
+    #: Open error kinds without an occurrence for ``errors_older_days``.
+    errors_older: int
+    errors_older_since: str | None
+    errors_older_days: int
+    crawler_requests: int
+    crawlers: list[AdminBetriebCrawler]
+
+
+class AdminFehlerAbgelegt(TypedDict):
+    resolved: int
+
+
 class AdminFeedbackRead(TypedDict):
     ok: bool
     unread: int
