@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { api } from "@/lib/api";
 import type { ApiAntwort } from "@/lib/vertrag";
-import { Card, CardListSkeleton, ChartSkeleton, ErrorState, TableSkeleton, formatDate } from "@/components/ui";
+import { Card, CardListSkeleton, ChartSkeleton, ErrorState, formatDate } from "@/components/ui";
 import { StatKicker } from "@/components/admin-charts";
 import { AdminVerlauf } from "@/components/grafik/admin-verlauf";
 import { Mascot } from "@/components/mascot";
@@ -24,12 +24,6 @@ export type AdminEreignisse = ApiAntwort<"/admin/stats/events">;
 export type AdminSeitenaufrufe = ApiAntwort<"/admin/stats/page-views">;
 type AdminHerkunft = ApiAntwort<"/admin/stats/traffic">;
 export type AdminAnmeldungen = ApiAntwort<"/admin/stats/signups">;
-type JobLauf = {
-  started_at: string; finished_at: string | null; status: string;
-  duration_s: number | null; stats: Record<string, number | string> | null;
-  error: string | null;
-};
-export type AdminJob = Omit<ApiAntwort<"/admin/jobs">[number], "last"> & { last: JobLauf | null };
 
 const GROWTH_RANGES: [string, string][] = [["30d", "30 Tage"], ["90d", "90 Tage"], ["12m", "12 Monate"], ["all", "Maximal"]];
 
@@ -148,18 +142,6 @@ function GrowthCard({ kicker, total, delta, series, days }: { kicker: string; to
 
 /** Scraper-Ampel: Läufe um 8 und 14 Uhr, also sind bis zu ~18 h Abstand normal.
  *  Grün bis 26 h, danach ist mindestens ein Lauf ausgefallen. */
-function fetchTone(hours: number | null): string {
-  if (hours == null) return "bg-muted-foreground/40";
-  if (hours < 26) return "bg-green-500";
-  return hours < 72 ? "bg-amber-500" : "bg-red-500";
-}
-
-function fetchAge(hours: number): string {
-  if (hours < 1) return "wenigen Minuten";
-  if (hours < 48) return `${Math.round(hours)} h`;
-  return `${Math.round(hours / 24)} Tagen`;
-}
-
 /** Lesbare Namen für die Seitenmuster — der Pfad bleibt als Zweitzeile stehen,
  *  weil er die Wahrheit ist; der Name ist die Übersetzung. Die vier Reiter der
  *  Ratsinfo-Seite tragen ihren Bereich, sonst sähen sie aus wie vier Seiten. */
@@ -913,197 +895,4 @@ export function WeeklyActivity({ data }: { data: AdminGrowth }) {
     </AbschnittKopf>
     <AdminVerlauf values={data.wau} days={data.wau_days} label="aktive Konten" weekly />
   </Card>;
-}
-
-export function OperationsTab() {
-  const { data, isPending, isError, refetch, isFetching } = useQuery({
-    queryKey: ["admin", "growth", "90d"], queryFn: () => api.get<AdminGrowth>("/admin/stats/growth?range=90d"),
-  });
-  const c = data?.council;
-  return <div className="space-y-6">
-    <AbschnittKopf titel="Kommen die Daten an?">Import, Hintergrundaufgaben und der letzte bekannte Stand.</AbschnittKopf>
-    {isPending ? <ChartSkeleton /> : isError || !c ? <ErrorState title="Der Importstatus konnte nicht geladen werden" onRetry={() => void refetch()} busy={isFetching} /> : <Card className="p-5">
-      <h3 className="font-display text-lg font-bold">Ratsinfo-Import</h3>
-      <dl className="mt-4 grid gap-4 sm:grid-cols-3">
-        {([["Sitzungen", c.sessions], ["Tagesordnungspunkte", c.agenda_items], ["Beschlüsse mit KI-Feldern", c.decisions_with_ki]] as const).map(([label, value]) => <div key={label}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-1 font-display text-2xl font-bold tabular-nums">{value.toLocaleString("de-DE")}</dd></div>)}
-      </dl>
-      <div className="mt-5 flex items-start gap-2 border-t border-border pt-4 text-sm">
-        <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", fetchTone(c.hours_since_fetch))} />
-        <div><p>{c.last_fetch ? `Letzter Scraper-Lauf: ${formatDate(c.last_fetch.slice(0, 10))}` : "Noch kein Lauf"}{c.hours_since_fetch != null && ` · vor ${fetchAge(c.hours_since_fetch)}`}</p>
-          <p className="mt-1 text-muted-foreground">{c.last_session_import ? `Neueste Tagesordnung: ${formatDate(c.last_session_import.slice(0, 10))}` : "Noch keine Tagesordnung"}{c.next_session && ` · nächste Sitzung ${formatDate(c.next_session)}`}</p>
-        </div>
-      </div>
-    </Card>}
-    <JobsSection />
-  </div>;
-}
-
-const JOB_STATE: Record<AdminJob["state"], { dot: string; label: string }> = {
-  ok: { dot: "bg-green-500", label: "läuft" },
-  stale: { dot: "bg-amber-500", label: "überfällig" },
-  error: { dot: "bg-red-500", label: "fehlgeschlagen" },
-  unknown: { dot: "bg-muted-foreground/40", label: "noch kein Lauf erfasst" },
-  // Absichtlich abgeschaltet — sein Schweigen ist der gewollte Zustand und
-  // darf nicht wie ein Ausfall aussehen (kern/jobs.py, Feld `pausiert`).
-  pausiert: { dot: "bg-muted-foreground/40", label: "pausiert" },
-};
-
-/** Cron-Übersicht: was läuft wann, wie lange, und was kam dabei heraus. */
-export function jobAuffaellig(job: AdminJob) {
-  return job.state === "error" || job.state === "stale" || job.steps.some((s) => s.status === "warn" || s.status === "error");
-}
-
-export function JobsSection() {
-  const [filter, setFilter] = useState("all");
-  const { data, isPending, isError, refetch, isFetching } = useQuery({
-    queryKey: ["admin", "jobs"],
-    queryFn: () => api.get<AdminJob[]>("/admin/jobs"),   // verfeinertes `last`, s. o.
-  });
-
-  // Vorher: `return null` — die Cron-Übersicht verschwand bei einem Ladefehler
-  // spurlos, ausgerechnet die Ansicht, die stille Ausfälle sichtbar machen soll.
-  if (isPending) return <div className="pt-2"><TableSkeleton rows={5} cols={4} /></div>;
-  if (isError || !data) {
-    return (
-      <div className="pt-2">
-        <ErrorState title="Die Cron-Übersicht konnte nicht geladen werden"
-          onRetry={() => void refetch()} busy={isFetching} />
-      </div>
-    );
-  }
-
-  const auffaellig = data.filter(jobAuffaellig);
-  const ohneLauf = data.filter((j) => j.state === "unknown");
-  const order = { error: 0, stale: 1, unknown: 2, ok: 3, pausiert: 4 };
-  const prioritaet = (job: AdminJob) => job.state === "ok" && jobAuffaellig(job) ? 1.5 : order[job.state];
-  const sichtbar = [...(filter === "issues" ? auffaellig : filter === "unknown" ? ohneLauf : data)].sort((a, b) => prioritaet(a) - prioritaet(b));
-  return (
-    <div className="@container space-y-3 pt-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h3 className="font-display text-lg font-bold text-foreground">Cron-Jobs</h3>
-        <span className="text-sm text-muted-foreground">Erfassung ab dem jeweils nächsten Lauf</span>
-      </div>
-      <div role="group" aria-label="Cron-Jobs filtern" className="flex flex-wrap gap-2">
-        {([["all", `Alle (${data.length})`], ["issues", `Auffällig (${auffaellig.length})`], ["unknown", `Ohne Lauf (${ohneLauf.length})`]] as const).map(([value, label]) => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)} className={cn("min-h-11 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary", filter === value ? "bg-primary/10 font-semibold text-primary" : "bg-muted text-muted-foreground hover:text-foreground")}>{label}</button>)}
-      </div>
-      {sichtbar.length === 0 && <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">{filter === "issues" ? "Keine fehlgeschlagenen, überfälligen oder mit Warnungen beendeten Jobs." : "Keine Jobs in dieser Auswahl."}</p>}
-      <div className="grid grid-cols-1 items-start gap-3 @3xl:grid-cols-2">
-        {sichtbar.map((job) => {
-          const tone = job.state === "ok" && jobAuffaellig(job) ? { dot: "bg-amber-500", label: "Mit Warnungen" } : JOB_STATE[job.state];
-          const stats = job.last?.stats ?? null;
-          return (
-            <Card key={job.key} className="p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className={cn("h-2 w-2 shrink-0 rounded-full", tone.dot)} />
-                    <p className="text-sm font-semibold text-foreground">{job.label}</p>
-                  </div>
-                  <p className="mt-1 pl-4 text-sm text-muted-foreground">{tone.label} · {job.schedule}</p>
-                </div>
-                <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">
-                  {job.age_h != null ? `vor ${fetchAge(job.age_h)}` : tone.label}
-                  {job.last?.duration_s != null && ` · ${formatDuration(job.last.duration_s)}`}
-                </span>
-              </div>
-
-              {job.state === "error" && job.last?.error && (
-                <p className="mt-2.5 rounded-lg bg-destructive/10 px-2.5 py-1.5 text-xs text-destructive">
-                  {job.last.error}
-                </p>
-              )}
-
-              {stats && Object.keys(stats).length > 0 ? (
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {Object.entries(stats).map(([label, value]) => (
-                    <span key={label} className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-sm text-muted-foreground">
-                      {label}
-                      <strong className="font-semibold tabular-nums text-foreground">
-                        {typeof value === "number" ? value.toLocaleString("de-DE") : value}
-                      </strong>
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p className="mt-2.5 text-xs text-muted-foreground">{job.description}</p>
-              )}
-
-              <JobSchritte steps={job.steps} />
-
-              {job.history.length > 1 && (
-                <div className="mt-3 flex items-end gap-1" aria-hidden>
-                  {job.history.map((h, i) => (
-                    <span
-                      key={i}
-                      title={`${formatDate(h.started_at.slice(0, 10))} · ${h.status}`}
-                      className={cn("h-1.5 flex-1 rounded-full", h.status === "ok" ? "bg-primary/45" : "bg-destructive/60")}
-                    />
-                  ))}
-                </div>
-              )}
-            </Card>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-/** Die Unterschritte eines Sammel-Jobs, aufklappbar unter seiner Karte.
- *
- *  **Wozu.** `weekly_enrich` läuft sonntags 18 Schritte durch und stand im
- *  Panel als EINE Kachel mit „Schritte gesamt 18 · davon fehlgeschlagen 0".
- *  Welcher Schritt zwei Stunden brauchte und welcher stumm nichts tat, wusste
- *  nur das Log auf dem Server — obwohl der Lauf es die ganze Zeit mitschrieb.
- *  16 der 18 Schritte rufen kein `run_guarded` und haben deshalb auch keine
- *  eigene Kachel, unter der man nachsehen könnte.
- *
- *  Natives `<details>`: Tastatur und Screenreader können das ohne Zutun, und
- *  eine Liste, die nur beim Nachsehen aufgeht, kostet zugeklappt nichts. */
-function JobSchritte({ steps }: { steps: AdminJob["steps"] }) {
-  if (!steps.length) return null;
-  const fehler = steps.filter((s) => s.status === "error").length;
-  const wackelig = steps.filter((s) => s.status === "warn").length;
-  // Der längste Schritt setzt den Maßstab der Balken. Sie sind der eigentliche
-  // Gewinn dieser Liste: Wo die Zeit hingeht, sieht man in einer Spalte
-  // Sekundenzahlen erst beim Durchlesen, im Balken sofort.
-  const laengster = Math.max(...steps.map((s) => s.duration_s ?? 0), 1);
-  return (
-    <details className="group mt-2.5">
-      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-        <ChevronDown className="h-3.5 w-3.5 shrink-0 transition-transform duration-fluss ease-out-strong group-open:rotate-180" />
-        {steps.length} Schritte
-        {fehler > 0 && <span className="font-semibold text-destructive">· {fehler} fehlgeschlagen</span>}
-        {wackelig > 0 && <span className="font-semibold text-amber-700 dark:text-amber-400">· {wackelig} {wackelig === 1 ? "Warnung" : "Warnungen"}</span>}
-        {fehler === 0 && wackelig === 0 && <span>· alle durchgelaufen</span>}
-      </summary>
-      <ul className="mt-1.5 space-y-px border-l-2 border-border pl-2.5">
-        {steps.map((s, i) => (
-          <li key={`${s.script}-${i}`} className="flex items-center gap-2 py-0.5">
-            <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full",
-              s.status === "ok" ? "bg-green-500" : s.status === "warn" ? "bg-amber-500" : "bg-red-500")}
-              title={s.status === "warn" ? "Fehlgeschlagen, aber noch nicht oft genug in Folge für einen Alarm" : undefined} />
-            <span className="min-w-0 flex-1 text-sm text-foreground">{s.name}{s.status === "warn" && <span className="block text-xs text-amber-700 dark:text-amber-400">Fehlgeschlagen, vorerst toleriert</span>}</span>
-            <span aria-hidden className="hidden h-1 w-16 shrink-0 overflow-hidden rounded-full bg-border sm:block">
-              <span className="block h-full rounded-full bg-primary/45"
-                style={{ width: `${Math.round(((s.duration_s ?? 0) / laengster) * 100)}%` }} />
-            </span>
-            {/* Feste Breite, rechtsbündig: Ohne sie schiebt die unterschiedlich
-                breite Zeitangabe („8 s" vs. „31 min") den Balken davor hin und
-                her — und eine Balkenspalte, die nicht fluchtet, taugt nicht
-                zum Vergleichen, wozu sie allein da ist. */}
-            <span className="w-12 shrink-0 text-right tabular-nums text-xs text-muted-foreground">
-              {s.duration_s != null ? formatDuration(s.duration_s) : "—"}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </details>
-  );
-}
-
-function formatDuration(seconds: number): string {
-  if (seconds < 60) return `${Math.round(seconds)} s`;
-  if (seconds < 3600) return `${Math.round(seconds / 60)} min`;
-  return `${(seconds / 3600).toFixed(1)} h`;
 }

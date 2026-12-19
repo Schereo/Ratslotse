@@ -320,11 +320,14 @@ test.describe("Admin-Panel — die Grenze", () => {
       ];
       await page.route("**/api/admin/jobs", (route) => route.fulfill({ json: jobs }));
       await page.goto("/admin#jobs");
-      await page.getByRole("button", { name: "Auffällig (1)", exact: true }).click();
-      await expect(page.getByText("Bestandsanreicherung", { exact: true })).toBeVisible();
-      await expect(page.getByText("Sicherung", { exact: true })).toHaveCount(0);
-      await expect(page.getByText("Mit Warnungen · wöchentlich", { exact: true })).toBeVisible();
-      await page.getByText("2 Schritte", { exact: false }).click();
+      await page.getByRole("button", { name: "Auffällig 1", exact: true }).click();
+      const liste = page.getByRole("list", { name: "Cron-Jobs" });
+      await expect(liste.getByText("Bestandsanreicherung", { exact: true })).toBeVisible();
+      await expect(liste.getByText("Sicherung", { exact: true })).toHaveCount(0);
+      await expect(liste.getByText("Mit Warnungen", { exact: true }).locator("visible=true")).toHaveCount(1);
+      // The steps of a run with a tolerated failure stand open in the job's line.
+      await liste.getByRole("button", { name: /Bestandsanreicherung/ }).click();
+      await expect(page.getByText("2 Schritte", { exact: false })).toBeVisible();
       await expect(page.getByText("Fehlgeschlagen, vorerst toleriert", { exact: true })).toBeVisible();
       await expect(page.getByText("alle durchgelaufen", { exact: false })).toHaveCount(0);
     });
