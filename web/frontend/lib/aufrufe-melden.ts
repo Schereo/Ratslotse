@@ -41,6 +41,15 @@
  *   verschwindet mit dem Tab; sie ist ein Ja/Nein, keine Kennung — sie wird
  *   nie mitgeschickt.
  *
+ * **Automated browsers are not counted** (since 12/2026). A browser driven by
+ * a program says so itself (`navigator.webdriver`); such a visit is no reader.
+ * On 16. and 19.12.2026 visits of exactly one page with no referrer jumped
+ * from about 20 to 86 and 154 a day and made the guest count look like
+ * interest. What does not identify itself stays in the count — the admin
+ * overview shows visits of one page with no referrer as a share of their
+ * own, which is why the second page of a tab is reported once, together with
+ * how the tab started (`entry`: `direct` or `other`, kept in the tab marker).
+ *
  * Der Server prüft den Pfad zusätzlich gegen eine Positivliste
  * (`kern/seitenaufrufe.py`); alles Unbekannte fällt in eine Sammelzeile.
  *
@@ -57,15 +66,33 @@ const TAB_MARKE = "ratslotse.aufruf-gesehen";
  *  Query-Wechseln neu, und ein Filterklick ist kein neuer Seitenaufruf. */
 let letzterPfad: string | null = null;
 
-function ersterImTab(): boolean {
+type Einstieg = { entry: "direct" | "other"; angemeldet: boolean };
+
+/** Where this page view stands in its tab: the first one, the second
+ *  (different) page, or anything later.
+ *
+ *  The marker holds how the tab started — `d`/`o` for direct or other, `1`/`0`
+ *  for signed in, then the first path — until the second page is reported;
+ *  after that it is just "2". A marker written before 12/2026 ("1") counts as
+ *  reported. Only the yes/no values ever leave the browser. */
+function standImTab(pfad: string, angemeldet: boolean, direkt: boolean):
+    { erster: boolean; einstieg?: Einstieg; zweite?: Einstieg } {
   try {
-    if (window.sessionStorage.getItem(TAB_MARKE)) return false;
-    window.sessionStorage.setItem(TAB_MARKE, "1");
-    return true;
+    const marke = window.sessionStorage.getItem(TAB_MARKE);
+    if (!marke) {
+      window.sessionStorage.setItem(TAB_MARKE, `${direkt ? "d" : "o"}${angemeldet ? 1 : 0}|${pfad}`);
+      return { erster: true, einstieg: { entry: direkt ? "direct" : "other", angemeldet } };
+    }
+    const m = /^([do])([01])\|(.*)$/.exec(marke);
+    if (m && m[3] !== pfad) {
+      window.sessionStorage.setItem(TAB_MARKE, "2");
+      return { erster: false, zweite: { entry: m[1] === "d" ? "direct" : "other", angemeldet: m[2] === "1" } };
+    }
+    return { erster: false };
   } catch {
     // Privates Fenster, blockierter Speicher: dann zählt der Aufruf, aber
     // nicht als Besuch. Lieber eine Zahl zu wenig als ein geworfener Fehler.
-    return false;
+    return { erster: false };
   }
 }
 
@@ -96,11 +123,14 @@ export function meldeAufruf(pfad: string, angemeldet: boolean, client = "web",
                             von = ""): void {
   try {
     if (typeof window === "undefined") return;
+    // A browser driven by a program is no visit — see the note at the top.
+    if (typeof navigator !== "undefined" && navigator.webdriver) return;
     if (pfad === letzterPfad) return;
     letzterPfad = pfad;
     const mailHerkunft = von && von !== letztesVon ? von.slice(0, 40) : undefined;
     if (von) letztesVon = von;
-    const erster = ersterImTab();
+    const her = herkunft();
+    const { erster, einstieg, zweite } = standImTab(pfad, angemeldet, !her.ref_host && !her.utm && !von);
 
     sendAndForget(apiUrl("/page-views"), {
       method: "POST",
@@ -114,7 +144,9 @@ export function meldeAufruf(pfad: string, angemeldet: boolean, client = "web",
         first: erster,
         logged_in: angemeldet,
         ...(mailHerkunft ? { von: mailHerkunft } : {}),
-        ...(erster ? herkunft() : {}),
+        ...(erster ? her : {}),
+        ...(einstieg ? { entry: einstieg.entry } : {}),
+        ...(zweite ? { second: true, entry: zweite.entry, entry_logged_in: zweite.angemeldet } : {}),
       }),
     });
     // Angemeldet zusätzlich den BEREICH fürs Konto (seit 11/2026, Tims

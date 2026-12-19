@@ -2832,6 +2832,60 @@ class AdminUnread(TypedDict):
     total: int
 
 
+class AdminUeberblickZeile(TypedDict):
+    """One figure of the weekly comparison."""
+    key: str
+    label: str
+    #: ``count`` or ``usd``.
+    unit: str
+    #: Which direction is good: ``up``, ``down`` or ``none``.
+    good: str
+    #: One value per week, oldest first; the last one is this week.
+    values: list[float]
+    current: float
+    previous: float
+    #: ``current − previous`` — absolute, because a percentage of 2 → 4 new
+    #: accounts would read "+100 %".
+    change: float
+    #: Mean of the four weeks before this one.
+    mean4: float
+
+
+class AdminUeberblickBefund(TypedDict):
+    """Something a rule flagged. ``view`` is the admin view that shows it."""
+    key: str
+    value: str
+    title: str
+    detail: str
+    view: str
+    #: Only for a jump in visits: the page pattern most of them landed on.
+    route: str | None
+    route_count: int | None
+
+
+class AdminUeberblickOffen(TypedDict):
+    key: str
+    count: int
+    title: str
+    view: str
+
+
+class AdminUeberblick(TypedDict):
+    """The admin overview (``app/ueberblick.py``): findings, open items, the
+    week against the weeks before, and the checks that found nothing."""
+    #: Last day of each seven-day window, oldest first; the last is today.
+    week_ends: list[str]
+    rows: list[AdminUeberblickZeile]
+    #: Visits without an account in the last seven days (first page of a tab).
+    guest_visits: int
+    #: … of those with exactly one page and no referrer. ``None`` until the
+    #: first day this is counted (``visit_depth``).
+    single_page_direct: int | None
+    findings: list[AdminUeberblickBefund]
+    open_items: list[AdminUeberblickOffen]
+    quiet: list[str]
+
+
 class AdminFeedbackRead(TypedDict):
     ok: bool
     unread: int

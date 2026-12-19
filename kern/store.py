@@ -807,6 +807,22 @@ CREATE TABLE IF NOT EXISTS visit_sources (
 );
 CREATE INDEX IF NOT EXISTS idx_visit_sources_day ON visit_sources(day);
 
+-- Did a visit go on to a second page? Counted per day, without an account:
+-- `visits` is the first page of a tab, `continued` the tabs that then opened
+-- a different page. `entry` is 'direct' (no referrer, no campaign tag, no
+-- mail link) or 'other'. A visit of exactly one page with no referrer is
+-- what a person with a bookmark and an unrecognised program both look like —
+-- the admin overview shows that share next to the guest count instead of
+-- removing it (Tim's decision, 19.12.2026).
+CREATE TABLE IF NOT EXISTS visit_depth (
+    day       TEXT NOT NULL,
+    entry     TEXT NOT NULL,              -- 'direct' | 'other'
+    logged_in INTEGER NOT NULL DEFAULT 0, -- at the first page of the tab
+    visits    INTEGER NOT NULL DEFAULT 0,
+    continued INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, entry, logged_in)
+);
+
 -- Crawler requests per day, crawler category and page kind (kern/traffic.py).
 -- Crawlers run no JavaScript, so the page view counter never sees them; the
 -- Next.js proxy reports them. The user agent itself is not stored.
@@ -5112,6 +5128,96 @@ class Store:
                 raus.add(uid)
         return raus
 
+    def admin_wochen(self, wochen: int = 8, ausschluss_domains: Iterable[str] = ()) -> dict:
+        """Week-over-week numbers for the admin overview.
+
+        ``wochen`` rolling windows of seven days; the newest ends today, so
+        "this week" is the last seven days and every window before it is
+        directly comparable. Operator and test accounts are left out of every
+        number that belongs to an account (``_stats_ausschluss``); page views
+        have no account and are counted as they are.
+
+        Returns the window ends, one series per figure (oldest first) and what
+        the overview says about guests: how many visits had exactly one page
+        and no referrer (``visit_depth``, ``None`` before the first counted
+        day) and the days on which visits without a referrer jumped.
+        """
+        from datetime import date, timedelta
+        from statistics import median
+
+        raus = self._stats_ausschluss(ausschluss_domains)
+        ph = ",".join(str(int(i)) for i in sorted(raus)) or "0"
+        heute = date.today()
+
+        def eins(sql: str, *p: object) -> int:
+            r = self._conn.execute(sql, p).fetchone()
+            return int(r[0] or 0)
+
+        enden: list[str] = []
+        reihen: dict[str, list[int]] = {k: [] for k in (
+            "active_accounts", "new_accounts", "guest_views", "questions",
+            "answers_without_source", "mails")}
+        for i in range(wochen - 1, -1, -1):
+            ende = heute - timedelta(days=7 * i)
+            a, b = (ende - timedelta(days=6)).isoformat(), ende.isoformat()
+            b1 = (ende + timedelta(days=1)).isoformat()
+            enden.append(b)
+
+            def akt(feature: str, spalte: str = "SUM(count)", a: str = a, b: str = b) -> int:
+                return eins(f"SELECT {spalte} FROM user_activity WHERE feature = ? "
+                            f"AND day BETWEEN ? AND ? AND owner_id NOT IN ({ph})", feature, a, b)
+
+            reihen["active_accounts"].append(akt("session", "COUNT(DISTINCT owner_id)"))
+            reihen["new_accounts"].append(eins(
+                f"SELECT COUNT(*) FROM web_users WHERE created_at >= ? AND created_at < ? "
+                f"AND id NOT IN ({ph})", a, b1))
+            reihen["guest_views"].append(eins(
+                "SELECT SUM(count) FROM page_views WHERE logged_in = 0 AND day BETWEEN ? AND ?", a, b))
+            reihen["questions"].append(akt("ai_question"))
+            reihen["answers_without_source"].append(akt("ai_answer_empty"))
+            reihen["mails"].append(eins(
+                "SELECT COUNT(*) FROM email_log WHERE ok = 1 AND sent_at >= ? AND sent_at < ?", a, b1))
+
+        woche_ab = (heute - timedelta(days=6)).isoformat()
+        tiefe = self._conn.execute(
+            "SELECT COALESCE(SUM(visits), 0), COALESCE(SUM(continued), 0), COUNT(*) FROM visit_depth "
+            "WHERE entry = 'direct' AND logged_in = 0 AND day >= ?", (woche_ab,)).fetchone()
+        einseitig = max(0, int(tiefe[0]) - int(tiefe[1])) if tiefe[2] else None
+
+        # A day jumps when its visits without a referrer are at least three
+        # times the median of the fourteen days before it — and at least 50,
+        # so that 2 → 7 on a quiet weekend is no finding.
+        ab = (heute - timedelta(days=21)).isoformat()
+        je_tag = {r[0]: int(r[1]) for r in self._conn.execute(
+            "SELECT day, SUM(count) FROM visit_sources WHERE source = 'direct' AND day >= ? "
+            "GROUP BY day", (ab,))}
+        spruenge: list[dict] = []
+        for i in range(6, -1, -1):
+            tag = heute - timedelta(days=i)
+            n = je_tag.get(tag.isoformat(), 0)
+            ueblich = int(median(
+                je_tag.get((tag - timedelta(days=j)).isoformat(), 0) for j in range(1, 15)))
+            if n >= 50 and n >= 3 * max(ueblich, 1):
+                oben = self._conn.execute(
+                    "SELECT route, SUM(count) n FROM visit_sources WHERE source = 'direct' "
+                    "AND day = ? GROUP BY route ORDER BY n DESC LIMIT 1", (tag.isoformat(),)).fetchone()
+                spruenge.append({"day": tag.isoformat(), "count": n, "usual": ueblich,
+                                 "route": oben[0] if oben else None,
+                                 "route_count": int(oben[1]) if oben else None})
+        return {
+            "week_ends": enden,
+            "series": reihen,
+            "guest_visits": eins(
+                "SELECT SUM(sessions) FROM page_views WHERE logged_in = 0 AND day >= ?", woche_ab),
+            "single_page_direct": einseitig,
+            "direct_spikes": spruenge,
+            "mails_failed": eins(
+                "SELECT COUNT(*) FROM email_log WHERE ok = 0 AND sent_at >= ?", woche_ab),
+            "new_error_kinds": eins(
+                "SELECT COUNT(*) FROM request_errors WHERE resolved_at IS NULL AND first_seen >= ?",
+                woche_ab),
+        }
+
     def admin_kohorten(self, wochen: int = 8, ausschluss_domains: Iterable[str] = ()) -> dict:
         """Der Trichter je Registrierungswoche — und die vier Kennzahlen.
 
@@ -5513,6 +5619,25 @@ class Store:
                     "INSERT INTO visit_sources (day, source, route, count) VALUES (?, ?, ?, 1) "
                     "ON CONFLICT(day, source, route) DO UPDATE SET count = count + 1",
                     (date.today().isoformat(), source, route))
+        except Exception:  # noqa: BLE001 — counting must never break a request
+            pass
+
+    def count_visit_depth(self, entry: str, angemeldet: bool = False,
+                          second: bool = False) -> None:
+        """Count the first page of a tab, or that the tab went on to a second
+        one — best effort, like the page views. ``entry`` comes from the
+        browser and is checked here: anything but the two known kinds is
+        dropped."""
+        from datetime import date
+        if entry not in ("direct", "other"):
+            return
+        spalte = "continued" if second else "visits"
+        try:
+            with self._conn:
+                self._conn.execute(
+                    f"INSERT INTO visit_depth (day, entry, logged_in, {spalte}) VALUES (?, ?, ?, 1) "
+                    f"ON CONFLICT(day, entry, logged_in) DO UPDATE SET {spalte} = {spalte} + 1",
+                    (date.today().isoformat(), entry, 1 if angemeldet else 0))
         except Exception:  # noqa: BLE001 — counting must never break a request
             pass
 
