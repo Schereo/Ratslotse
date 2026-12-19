@@ -2313,8 +2313,22 @@
       },
       "AdminJobRun": {
         "properties": {
+          "cpu_s": {
+            "title": "Cpu S",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "duration_s": {
             "title": "Duration S",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "max_rss_mb": {
+            "title": "Max Rss Mb",
             "type": [
               "number",
               "null"
@@ -5271,6 +5285,1537 @@
           "days"
         ],
         "title": "AdminSeries",
+        "type": "object"
+      },
+      "AdminSystem": {
+        "description": "``GET /api/admin/system`` — Live-Zustand plus gespeicherte Ressourcen-Zeitreihe.",
+        "properties": {
+          "cpu_peaks": {
+            "items": {
+              "$ref": "#/components/schemas/AdminSystemPeak"
+            },
+            "title": "Cpu Peaks",
+            "type": "array"
+          },
+          "cron_resources": {
+            "items": {
+              "$ref": "#/components/schemas/AdminSystemCronResource"
+            },
+            "title": "Cron Resources",
+            "type": "array"
+          },
+          "hours": {
+            "title": "Hours",
+            "type": "integer"
+          },
+          "live": {
+            "$ref": "#/components/schemas/AdminSystemLive"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/AdminSystemPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "ram_peaks": {
+            "items": {
+              "$ref": "#/components/schemas/AdminSystemPeak"
+            },
+            "title": "Ram Peaks",
+            "type": "array"
+          },
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/AdminSystemRoute"
+            },
+            "title": "Routes",
+            "type": "array"
+          },
+          "slow_requests": {
+            "items": {
+              "$ref": "#/components/schemas/AdminSystemSlowRequest"
+            },
+            "title": "Slow Requests",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/AdminSystemSummary"
+          }
+        },
+        "required": [
+          "hours",
+          "live",
+          "summary",
+          "points",
+          "ram_peaks",
+          "cpu_peaks",
+          "routes",
+          "slow_requests",
+          "cron_resources"
+        ],
+        "title": "AdminSystem",
+        "type": "object"
+      },
+      "AdminSystemApiInternals": {
+        "properties": {
+          "allocated_blocks": {
+            "title": "Allocated Blocks",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "caches": {
+            "items": {
+              "$ref": "#/components/schemas/AdminSystemCacheBucket"
+            },
+            "title": "Caches",
+            "type": "array"
+          },
+          "caches_entries": {
+            "title": "Caches Entries",
+            "type": "integer"
+          },
+          "colour": {
+            "title": "Colour",
+            "type": "string"
+          },
+          "deep_jobs_running": {
+            "title": "Deep Jobs Running",
+            "type": "integer"
+          },
+          "emb_ids_mb": {
+            "title": "Emb Ids Mb",
+            "type": "number"
+          },
+          "emb_texts_mb": {
+            "title": "Emb Texts Mb",
+            "type": "number"
+          },
+          "emb_vectors_mb": {
+            "title": "Emb Vectors Mb",
+            "type": "number"
+          },
+          "embed_model_loaded": {
+            "title": "Embed Model Loaded",
+            "type": "boolean"
+          },
+          "embed_model_name": {
+            "title": "Embed Model Name",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gc_counts": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Gc Counts",
+            "type": "array"
+          },
+          "inflight_current": {
+            "title": "Inflight Current",
+            "type": "integer"
+          },
+          "matrices": {
+            "items": {
+              "$ref": "#/components/schemas/AdminSystemMatrix"
+            },
+            "title": "Matrices",
+            "type": "array"
+          },
+          "rerank_model_loaded": {
+            "title": "Rerank Model Loaded",
+            "type": "boolean"
+          },
+          "rerank_model_name": {
+            "title": "Rerank Model Name",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "response_cache_watchers": {
+            "title": "Response Cache Watchers",
+            "type": "integer"
+          },
+          "sse_current": {
+            "title": "Sse Current",
+            "type": "integer"
+          },
+          "unaccounted_native_mb": {
+            "title": "Unaccounted Native Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "uptime_s": {
+            "title": "Uptime S",
+            "type": "number"
+          }
+        },
+        "required": [
+          "colour",
+          "uptime_s",
+          "embed_model_loaded",
+          "embed_model_name",
+          "rerank_model_loaded",
+          "rerank_model_name",
+          "emb_vectors_mb",
+          "emb_texts_mb",
+          "emb_ids_mb",
+          "unaccounted_native_mb",
+          "matrices",
+          "caches",
+          "caches_entries",
+          "response_cache_watchers",
+          "deep_jobs_running",
+          "inflight_current",
+          "sse_current",
+          "gc_counts",
+          "allocated_blocks"
+        ],
+        "title": "AdminSystemApiInternals",
+        "type": "object"
+      },
+      "AdminSystemCacheBucket": {
+        "properties": {
+          "entries": {
+            "title": "Entries",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "entries"
+        ],
+        "title": "AdminSystemCacheBucket",
+        "type": "object"
+      },
+      "AdminSystemCgroup": {
+        "properties": {
+          "cpu_throttled_pct": {
+            "title": "Cpu Throttled Pct",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mem_current_mb": {
+            "title": "Mem Current Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mem_max_mb": {
+            "title": "Mem Max Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mem_peak_mb": {
+            "title": "Mem Peak Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "swap_current_mb": {
+            "title": "Swap Current Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "swap_max_mb": {
+            "title": "Swap Max Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "mem_current_mb",
+          "mem_max_mb",
+          "mem_peak_mb",
+          "swap_current_mb",
+          "swap_max_mb",
+          "cpu_throttled_pct"
+        ],
+        "title": "AdminSystemCgroup",
+        "type": "object"
+      },
+      "AdminSystemCpu": {
+        "properties": {
+          "cpu_pct": {
+            "title": "Cpu Pct",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cpu_sys_pct": {
+            "title": "Cpu Sys Pct",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cpu_user_pct": {
+            "title": "Cpu User Pct",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "iowait_pct": {
+            "title": "Iowait Pct",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "steal_pct": {
+            "title": "Steal Pct",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "cpu_pct",
+          "cpu_user_pct",
+          "cpu_sys_pct",
+          "iowait_pct",
+          "steal_pct"
+        ],
+        "title": "AdminSystemCpu",
+        "type": "object"
+      },
+      "AdminSystemCronResource": {
+        "properties": {
+          "avg_cpu_s": {
+            "title": "Avg Cpu S",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "avg_duration_s": {
+            "title": "Avg Duration S",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "errors": {
+            "title": "Errors",
+            "type": "integer"
+          },
+          "job": {
+            "title": "Job",
+            "type": "string"
+          },
+          "last_started_at": {
+            "title": "Last Started At",
+            "type": "string"
+          },
+          "max_cpu_s": {
+            "title": "Max Cpu S",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "max_duration_s": {
+            "title": "Max Duration S",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "max_rss_mb": {
+            "title": "Max Rss Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "job",
+          "runs",
+          "errors",
+          "avg_duration_s",
+          "max_duration_s",
+          "avg_cpu_s",
+          "max_cpu_s",
+          "max_rss_mb",
+          "last_started_at"
+        ],
+        "title": "AdminSystemCronResource",
+        "type": "object"
+      },
+      "AdminSystemDbFile": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "shm_mb": {
+            "title": "Shm Mb",
+            "type": "number"
+          },
+          "size_mb": {
+            "title": "Size Mb",
+            "type": "number"
+          },
+          "wal_mb": {
+            "title": "Wal Mb",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "size_mb",
+          "wal_mb",
+          "shm_mb"
+        ],
+        "title": "AdminSystemDbFile",
+        "type": "object"
+      },
+      "AdminSystemDisk": {
+        "properties": {
+          "disk_free_pct": {
+            "title": "Disk Free Pct",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "disk_total_gb": {
+            "title": "Disk Total Gb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "disk_used_gb": {
+            "title": "Disk Used Gb",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "disk_total_gb",
+          "disk_used_gb",
+          "disk_free_pct"
+        ],
+        "title": "AdminSystemDisk",
+        "type": "object"
+      },
+      "AdminSystemLive": {
+        "properties": {
+          "api_internals": {
+            "$ref": "#/components/schemas/AdminSystemApiInternals"
+          },
+          "cgroup": {
+            "$ref": "#/components/schemas/AdminSystemCgroup"
+          },
+          "cpu": {
+            "$ref": "#/components/schemas/AdminSystemCpu"
+          },
+          "cpu_count": {
+            "title": "Cpu Count",
+            "type": "integer"
+          },
+          "databases": {
+            "items": {
+              "$ref": "#/components/schemas/AdminSystemDbFile"
+            },
+            "title": "Databases",
+            "type": "array"
+          },
+          "disk": {
+            "$ref": "#/components/schemas/AdminSystemDisk"
+          },
+          "host": {
+            "title": "Host",
+            "type": "string"
+          },
+          "load_15m": {
+            "title": "Load 15M",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "load_1m": {
+            "title": "Load 1M",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "load_5m": {
+            "title": "Load 5M",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mem": {
+            "$ref": "#/components/schemas/AdminSystemMem"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "processes": {
+            "$ref": "#/components/schemas/AdminSystemProcesses"
+          },
+          "psi": {
+            "$ref": "#/components/schemas/AdminSystemPsi"
+          },
+          "self": {
+            "$ref": "#/components/schemas/AdminSystemSelf"
+          },
+          "ts": {
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ts",
+          "host",
+          "platform",
+          "cpu_count",
+          "load_1m",
+          "load_5m",
+          "load_15m",
+          "mem",
+          "cgroup",
+          "cpu",
+          "psi",
+          "disk",
+          "databases",
+          "self",
+          "processes",
+          "api_internals"
+        ],
+        "title": "AdminSystemLive",
+        "type": "object"
+      },
+      "AdminSystemMatrix": {
+        "properties": {
+          "ids_mb": {
+            "title": "Ids Mb",
+            "type": "number"
+          },
+          "loaded": {
+            "title": "Loaded",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "texts_mb": {
+            "title": "Texts Mb",
+            "type": "number"
+          },
+          "vectors_mb": {
+            "title": "Vectors Mb",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "loaded",
+          "rows",
+          "vectors_mb",
+          "texts_mb",
+          "ids_mb"
+        ],
+        "title": "AdminSystemMatrix",
+        "type": "object"
+      },
+      "AdminSystemMem": {
+        "properties": {
+          "mem_available_mb": {
+            "title": "Mem Available Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mem_buffers_mb": {
+            "title": "Mem Buffers Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mem_cached_mb": {
+            "title": "Mem Cached Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mem_total_mb": {
+            "title": "Mem Total Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mem_used_mb": {
+            "title": "Mem Used Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "swap_total_mb": {
+            "title": "Swap Total Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "swap_used_mb": {
+            "title": "Swap Used Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "mem_total_mb",
+          "mem_available_mb",
+          "mem_used_mb",
+          "mem_cached_mb",
+          "mem_buffers_mb",
+          "swap_total_mb",
+          "swap_used_mb"
+        ],
+        "title": "AdminSystemMem",
+        "type": "object"
+      },
+      "AdminSystemPeak": {
+        "properties": {
+          "active_crons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Active Crons",
+            "type": "array"
+          },
+          "api_count": {
+            "title": "Api Count",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "cgroup_mem_mb": {
+            "title": "Cgroup Mem Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cpu_pct": {
+            "title": "Cpu Pct",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "inflight_peak": {
+            "title": "Inflight Peak",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "load_1m": {
+            "title": "Load 1M",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mem_used_mb": {
+            "title": "Mem Used Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "swap_used_mb": {
+            "title": "Swap Used Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "top_process": {
+            "title": "Top Process",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ts": {
+            "title": "Ts",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "ts",
+          "value",
+          "mem_used_mb",
+          "cgroup_mem_mb",
+          "swap_used_mb",
+          "cpu_pct",
+          "load_1m",
+          "api_count",
+          "inflight_peak",
+          "active_crons",
+          "top_process"
+        ],
+        "title": "AdminSystemPeak",
+        "type": "object"
+      },
+      "AdminSystemPoint": {
+        "properties": {
+          "active_crons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Active Crons",
+            "type": "array"
+          },
+          "api_count": {
+            "title": "Api Count",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "api_pss_mb": {
+            "title": "Api Pss Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "api_rss_mb": {
+            "title": "Api Rss Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cgroup_mem_max_mb": {
+            "title": "Cgroup Mem Max Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cgroup_mem_mb": {
+            "title": "Cgroup Mem Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cpu_pct": {
+            "title": "Cpu Pct",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cron_count": {
+            "title": "Cron Count",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "cron_rss_mb": {
+            "title": "Cron Rss Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "emb_texts_mb": {
+            "title": "Emb Texts Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "emb_vectors_mb": {
+            "title": "Emb Vectors Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "frontend_rss_mb": {
+            "title": "Frontend Rss Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "inflight_peak": {
+            "title": "Inflight Peak",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "io_read_mb": {
+            "title": "Io Read Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "io_write_mb": {
+            "title": "Io Write Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "iowait_pct": {
+            "title": "Iowait Pct",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "load_1m": {
+            "title": "Load 1M",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mem_total_mb": {
+            "title": "Mem Total Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mem_used_mb": {
+            "title": "Mem Used Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "psi_cpu_some": {
+            "title": "Psi Cpu Some",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "psi_io_some": {
+            "title": "Psi Io Some",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "psi_mem_full": {
+            "title": "Psi Mem Full",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "psi_mem_some": {
+            "title": "Psi Mem Some",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "req_count": {
+            "title": "Req Count",
+            "type": "integer"
+          },
+          "req_p95_ms": {
+            "title": "Req P95 Ms",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "self_private_dirty_mb": {
+            "title": "Self Private Dirty Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "self_pss_mb": {
+            "title": "Self Pss Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "self_rss_mb": {
+            "title": "Self Rss Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "self_swap_mb": {
+            "title": "Self Swap Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sse_peak": {
+            "title": "Sse Peak",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "steal_pct": {
+            "title": "Steal Pct",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "swap_used_mb": {
+            "title": "Swap Used Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "ts": {
+            "title": "Ts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ts",
+          "mem_used_mb",
+          "mem_total_mb",
+          "swap_used_mb",
+          "cgroup_mem_mb",
+          "cgroup_mem_max_mb",
+          "cpu_pct",
+          "iowait_pct",
+          "steal_pct",
+          "load_1m",
+          "psi_mem_some",
+          "psi_mem_full",
+          "psi_cpu_some",
+          "psi_io_some",
+          "api_rss_mb",
+          "api_pss_mb",
+          "api_count",
+          "frontend_rss_mb",
+          "cron_rss_mb",
+          "cron_count",
+          "active_crons",
+          "self_rss_mb",
+          "self_pss_mb",
+          "self_private_dirty_mb",
+          "self_swap_mb",
+          "emb_vectors_mb",
+          "emb_texts_mb",
+          "inflight_peak",
+          "sse_peak",
+          "req_count",
+          "req_p95_ms",
+          "io_read_mb",
+          "io_write_mb"
+        ],
+        "title": "AdminSystemPoint",
+        "type": "object"
+      },
+      "AdminSystemProcess": {
+        "properties": {
+          "cpu_pct": {
+            "title": "Cpu Pct",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pid": {
+            "title": "Pid",
+            "type": "integer"
+          },
+          "pss_mb": {
+            "title": "Pss Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "rss_mb": {
+            "title": "Rss Mb",
+            "type": "number"
+          },
+          "swap_mb": {
+            "title": "Swap Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "threads": {
+            "title": "Threads",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pid",
+          "group",
+          "label",
+          "rss_mb",
+          "pss_mb",
+          "swap_mb",
+          "cpu_pct",
+          "threads"
+        ],
+        "title": "AdminSystemProcess",
+        "type": "object"
+      },
+      "AdminSystemProcesses": {
+        "properties": {
+          "active_crons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Active Crons",
+            "type": "array"
+          },
+          "api_count": {
+            "title": "Api Count",
+            "type": "integer"
+          },
+          "api_pss_mb": {
+            "title": "Api Pss Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "api_rss_mb": {
+            "title": "Api Rss Mb",
+            "type": "number"
+          },
+          "cron_count": {
+            "title": "Cron Count",
+            "type": "integer"
+          },
+          "cron_rss_mb": {
+            "title": "Cron Rss Mb",
+            "type": "number"
+          },
+          "frontend_count": {
+            "title": "Frontend Count",
+            "type": "integer"
+          },
+          "frontend_rss_mb": {
+            "title": "Frontend Rss Mb",
+            "type": "number"
+          },
+          "other_rss_mb": {
+            "title": "Other Rss Mb",
+            "type": "number"
+          },
+          "proxy_rss_mb": {
+            "title": "Proxy Rss Mb",
+            "type": "number"
+          },
+          "top_processes": {
+            "items": {
+              "$ref": "#/components/schemas/AdminSystemProcess"
+            },
+            "title": "Top Processes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "api_rss_mb",
+          "api_pss_mb",
+          "api_count",
+          "frontend_rss_mb",
+          "frontend_count",
+          "cron_rss_mb",
+          "cron_count",
+          "proxy_rss_mb",
+          "other_rss_mb",
+          "active_crons",
+          "top_processes"
+        ],
+        "title": "AdminSystemProcesses",
+        "type": "object"
+      },
+      "AdminSystemPsi": {
+        "properties": {
+          "cpu": {
+            "$ref": "#/components/schemas/AdminSystemPsiMetric"
+          },
+          "io": {
+            "$ref": "#/components/schemas/AdminSystemPsiMetric"
+          },
+          "memory": {
+            "$ref": "#/components/schemas/AdminSystemPsiMetric"
+          }
+        },
+        "required": [
+          "memory",
+          "cpu",
+          "io"
+        ],
+        "title": "AdminSystemPsi",
+        "type": "object"
+      },
+      "AdminSystemPsiMetric": {
+        "properties": {
+          "full_avg10": {
+            "title": "Full Avg10",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "full_avg60": {
+            "title": "Full Avg60",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "some_avg10": {
+            "title": "Some Avg10",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "some_avg60": {
+            "title": "Some Avg60",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "some_avg10",
+          "some_avg60",
+          "full_avg10",
+          "full_avg60"
+        ],
+        "title": "AdminSystemPsiMetric",
+        "type": "object"
+      },
+      "AdminSystemRoute": {
+        "properties": {
+          "avg_bytes_out": {
+            "title": "Avg Bytes Out",
+            "type": "integer"
+          },
+          "avg_cpu_ms": {
+            "title": "Avg Cpu Ms",
+            "type": "number"
+          },
+          "avg_ms": {
+            "title": "Avg Ms",
+            "type": "number"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "max_ms": {
+            "title": "Max Ms",
+            "type": "number"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "p50_ms": {
+            "title": "P50 Ms",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "p95_ms": {
+            "title": "P95 Ms",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "status_2xx": {
+            "title": "Status 2Xx",
+            "type": "integer"
+          },
+          "status_4xx": {
+            "title": "Status 4Xx",
+            "type": "integer"
+          },
+          "status_5xx": {
+            "title": "Status 5Xx",
+            "type": "integer"
+          },
+          "sum_ms": {
+            "title": "Sum Ms",
+            "type": "number"
+          }
+        },
+        "required": [
+          "method",
+          "route",
+          "count",
+          "status_2xx",
+          "status_4xx",
+          "status_5xx",
+          "avg_ms",
+          "p50_ms",
+          "p95_ms",
+          "max_ms",
+          "sum_ms",
+          "avg_cpu_ms",
+          "avg_bytes_out"
+        ],
+        "title": "AdminSystemRoute",
+        "type": "object"
+      },
+      "AdminSystemSelf": {
+        "properties": {
+          "io_read_mb": {
+            "title": "Io Read Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "io_write_mb": {
+            "title": "Io Write Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "self_hwm_mb": {
+            "title": "Self Hwm Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "self_open_fds": {
+            "title": "Self Open Fds",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "self_private_dirty_mb": {
+            "title": "Self Private Dirty Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "self_pss_mb": {
+            "title": "Self Pss Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "self_rss_mb": {
+            "title": "Self Rss Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "self_swap_mb": {
+            "title": "Self Swap Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "self_threads": {
+            "title": "Self Threads",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "self_rss_mb",
+          "self_pss_mb",
+          "self_private_dirty_mb",
+          "self_swap_mb",
+          "self_hwm_mb",
+          "self_open_fds",
+          "self_threads",
+          "io_read_mb",
+          "io_write_mb"
+        ],
+        "title": "AdminSystemSelf",
+        "type": "object"
+      },
+      "AdminSystemSlowRequest": {
+        "properties": {
+          "cpu_ms": {
+            "title": "Cpu Ms",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "number"
+          },
+          "is_stream": {
+            "title": "Is Stream",
+            "type": "boolean"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "rss_delta_mb": {
+            "title": "Rss Delta Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "rss_mb": {
+            "title": "Rss Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          },
+          "ts": {
+            "title": "Ts",
+            "type": "string"
+          },
+          "ttfb_ms": {
+            "title": "Ttfb Ms",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ts",
+          "method",
+          "route",
+          "status",
+          "duration_ms",
+          "ttfb_ms",
+          "cpu_ms",
+          "rss_mb",
+          "rss_delta_mb",
+          "is_stream"
+        ],
+        "title": "AdminSystemSlowRequest",
+        "type": "object"
+      },
+      "AdminSystemSummary": {
+        "properties": {
+          "avg_cpu_pct": {
+            "title": "Avg Cpu Pct",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "max_api_count": {
+            "title": "Max Api Count",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "peak_api_rss_mb": {
+            "title": "Peak Api Rss Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "peak_cgroup_mem_mb": {
+            "title": "Peak Cgroup Mem Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "peak_cpu_pct": {
+            "title": "Peak Cpu Pct",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "peak_cron_rss_mb": {
+            "title": "Peak Cron Rss Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "peak_frontend_rss_mb": {
+            "title": "Peak Frontend Rss Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "peak_load_1m": {
+            "title": "Peak Load 1M",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "peak_mem_used_mb": {
+            "title": "Peak Mem Used Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "peak_psi_io_some": {
+            "title": "Peak Psi Io Some",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "peak_psi_mem_full": {
+            "title": "Peak Psi Mem Full",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "peak_swap_used_mb": {
+            "title": "Peak Swap Used Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sample_count": {
+            "title": "Sample Count",
+            "type": "integer"
+          },
+          "total_requests": {
+            "title": "Total Requests",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sample_count",
+          "peak_mem_used_mb",
+          "peak_swap_used_mb",
+          "peak_cgroup_mem_mb",
+          "peak_api_rss_mb",
+          "peak_frontend_rss_mb",
+          "peak_cron_rss_mb",
+          "peak_cpu_pct",
+          "avg_cpu_pct",
+          "peak_load_1m",
+          "peak_psi_mem_full",
+          "peak_psi_io_some",
+          "max_api_count",
+          "total_requests"
+        ],
+        "title": "AdminSystemSummary",
         "type": "object"
       },
       "AdminUeberblick": {
@@ -47831,6 +49376,52 @@
           }
         },
         "summary": "Stats Wirkung",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/system": {
+      "get": {
+        "description": "Live-Snapshot plus gespeicherte Ressourcen-Zeitreihe, Spitzen, Routen-Latenzen und Cron-Verbrauch.",
+        "operationId": "system_metrics_api_admin_system_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "hours",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 336,
+              "minimum": 1,
+              "title": "Hours",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSystem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "System Metrics",
         "tags": [
           "admin"
         ]

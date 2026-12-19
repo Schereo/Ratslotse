@@ -39,6 +39,7 @@ from ..antworten import (AdminDaumenRunter, CityStats, EventStreamResponse, SSE_
                          AdminFeedbackNotified,
                          AdminMailRow, AdminMailStats, AdminMailSummary,
                          AdminBetrieb, AdminFehlerAbgelegt, AdminInhalte, AdminKontenMatrix, AdminNutzung, AdminQualitaet,
+                         AdminSystem,
                          AdminUeberblick, AdminUnread, AdminUserDetail, AdminUserEmails, AdminUserRow, Ok)
 from ..deps import get_cities_store, get_council_store, get_store, kein_fremder_aufruf, require_admin
 from ..mailprotokoll import protokolliere
@@ -583,11 +584,34 @@ def jobs(_admin: dict = Depends(require_admin), store: Store = Depends(get_store
             "steps": steps,
             # Älteste zuerst, damit der Verlauf links→rechts in der Zeit läuft.
             "history": [
-                {"started_at": h["started_at"], "status": h["status"], "duration_s": h["duration_s"]}
+                {
+                    "started_at": h["started_at"],
+                    "status": h["status"],
+                    "duration_s": h["duration_s"],
+                    "max_rss_mb": h.get("max_rss_mb"),
+                    "cpu_s": h.get("cpu_s"),
+                }
                 for h in reversed(history[:12])
             ],
         })
     return out
+
+
+@router.get("/system")
+def system_metrics(
+    hours: int = Query(24, ge=1, le=336),
+    _admin: dict = Depends(require_admin),
+    store: Store = Depends(get_store),
+) -> AdminSystem:
+    """Live-Snapshot plus gespeicherte Ressourcen-Zeitreihe, Spitzen, Routen-Latenzen und Cron-Verbrauch."""
+    from pathlib import Path
+
+    from .. import system_monitor
+
+    data_dir = Path(get_settings().ratslotse_db).parent
+    live = system_monitor.live_snapshot(data_dir)
+    hist = store.admin_system_series(hours=hours)
+    return cast("AdminSystem", {**hist, "live": live})
 
 
 @router.get("/llm-usage")

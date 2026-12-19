@@ -1508,6 +1508,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/system": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * System Metrics
+         * @description Live-Snapshot plus gespeicherte Ressourcen-Zeitreihe, Spitzen, Routen-Latenzen und Cron-Verbrauch.
+         */
+        get: operations["system_metrics_api_admin_system_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/usage": {
         parameters: {
             query?: never;
@@ -9170,8 +9190,12 @@ export interface components {
         };
         /** AdminJobRun */
         AdminJobRun: {
+            /** Cpu S */
+            cpu_s?: number | null;
             /** Duration S */
             duration_s: number | null;
+            /** Max Rss Mb */
+            max_rss_mb?: number | null;
             /** Started At */
             started_at: string;
             /** Status */
@@ -10330,6 +10354,465 @@ export interface components {
             series: number[];
             /** Total */
             total: number;
+        };
+        /**
+         * AdminSystem
+         * @description ``GET /api/admin/system`` — Live-Zustand plus gespeicherte Ressourcen-Zeitreihe.
+         */
+        AdminSystem: {
+            /** Cpu Peaks */
+            cpu_peaks: components["schemas"]["AdminSystemPeak"][];
+            /** Cron Resources */
+            cron_resources: components["schemas"]["AdminSystemCronResource"][];
+            /** Hours */
+            hours: number;
+            live: components["schemas"]["AdminSystemLive"];
+            /** Points */
+            points: components["schemas"]["AdminSystemPoint"][];
+            /** Ram Peaks */
+            ram_peaks: components["schemas"]["AdminSystemPeak"][];
+            /** Routes */
+            routes: components["schemas"]["AdminSystemRoute"][];
+            /** Slow Requests */
+            slow_requests: components["schemas"]["AdminSystemSlowRequest"][];
+            summary: components["schemas"]["AdminSystemSummary"];
+        };
+        /** AdminSystemApiInternals */
+        AdminSystemApiInternals: {
+            /** Allocated Blocks */
+            allocated_blocks: number | null;
+            /** Caches */
+            caches: components["schemas"]["AdminSystemCacheBucket"][];
+            /** Caches Entries */
+            caches_entries: number;
+            /** Colour */
+            colour: string;
+            /** Deep Jobs Running */
+            deep_jobs_running: number;
+            /** Emb Ids Mb */
+            emb_ids_mb: number;
+            /** Emb Texts Mb */
+            emb_texts_mb: number;
+            /** Emb Vectors Mb */
+            emb_vectors_mb: number;
+            /** Embed Model Loaded */
+            embed_model_loaded: boolean;
+            /** Embed Model Name */
+            embed_model_name: string | null;
+            /** Gc Counts */
+            gc_counts: number[];
+            /** Inflight Current */
+            inflight_current: number;
+            /** Matrices */
+            matrices: components["schemas"]["AdminSystemMatrix"][];
+            /** Rerank Model Loaded */
+            rerank_model_loaded: boolean;
+            /** Rerank Model Name */
+            rerank_model_name: string | null;
+            /** Response Cache Watchers */
+            response_cache_watchers: number;
+            /** Sse Current */
+            sse_current: number;
+            /** Unaccounted Native Mb */
+            unaccounted_native_mb: number | null;
+            /** Uptime S */
+            uptime_s: number;
+        };
+        /** AdminSystemCacheBucket */
+        AdminSystemCacheBucket: {
+            /** Entries */
+            entries: number;
+            /** Name */
+            name: string;
+        };
+        /** AdminSystemCgroup */
+        AdminSystemCgroup: {
+            /** Cpu Throttled Pct */
+            cpu_throttled_pct: number | null;
+            /** Mem Current Mb */
+            mem_current_mb: number | null;
+            /** Mem Max Mb */
+            mem_max_mb: number | null;
+            /** Mem Peak Mb */
+            mem_peak_mb: number | null;
+            /** Swap Current Mb */
+            swap_current_mb: number | null;
+            /** Swap Max Mb */
+            swap_max_mb: number | null;
+        };
+        /** AdminSystemCpu */
+        AdminSystemCpu: {
+            /** Cpu Pct */
+            cpu_pct: number | null;
+            /** Cpu Sys Pct */
+            cpu_sys_pct: number | null;
+            /** Cpu User Pct */
+            cpu_user_pct: number | null;
+            /** Iowait Pct */
+            iowait_pct: number | null;
+            /** Steal Pct */
+            steal_pct: number | null;
+        };
+        /** AdminSystemCronResource */
+        AdminSystemCronResource: {
+            /** Avg Cpu S */
+            avg_cpu_s: number | null;
+            /** Avg Duration S */
+            avg_duration_s: number | null;
+            /** Errors */
+            errors: number;
+            /** Job */
+            job: string;
+            /** Last Started At */
+            last_started_at: string;
+            /** Max Cpu S */
+            max_cpu_s: number | null;
+            /** Max Duration S */
+            max_duration_s: number | null;
+            /** Max Rss Mb */
+            max_rss_mb: number | null;
+            /** Runs */
+            runs: number;
+        };
+        /** AdminSystemDbFile */
+        AdminSystemDbFile: {
+            /** Name */
+            name: string;
+            /** Shm Mb */
+            shm_mb: number;
+            /** Size Mb */
+            size_mb: number;
+            /** Wal Mb */
+            wal_mb: number;
+        };
+        /** AdminSystemDisk */
+        AdminSystemDisk: {
+            /** Disk Free Pct */
+            disk_free_pct: number | null;
+            /** Disk Total Gb */
+            disk_total_gb: number | null;
+            /** Disk Used Gb */
+            disk_used_gb: number | null;
+        };
+        /** AdminSystemLive */
+        AdminSystemLive: {
+            api_internals: components["schemas"]["AdminSystemApiInternals"];
+            cgroup: components["schemas"]["AdminSystemCgroup"];
+            cpu: components["schemas"]["AdminSystemCpu"];
+            /** Cpu Count */
+            cpu_count: number;
+            /** Databases */
+            databases: components["schemas"]["AdminSystemDbFile"][];
+            disk: components["schemas"]["AdminSystemDisk"];
+            /** Host */
+            host: string;
+            /** Load 15M */
+            load_15m: number | null;
+            /** Load 1M */
+            load_1m: number | null;
+            /** Load 5M */
+            load_5m: number | null;
+            mem: components["schemas"]["AdminSystemMem"];
+            /** Platform */
+            platform: string;
+            processes: components["schemas"]["AdminSystemProcesses"];
+            psi: components["schemas"]["AdminSystemPsi"];
+            self: components["schemas"]["AdminSystemSelf"];
+            /** Ts */
+            ts: string;
+        };
+        /** AdminSystemMatrix */
+        AdminSystemMatrix: {
+            /** Ids Mb */
+            ids_mb: number;
+            /** Loaded */
+            loaded: boolean;
+            /** Name */
+            name: string;
+            /** Rows */
+            rows: number;
+            /** Texts Mb */
+            texts_mb: number;
+            /** Vectors Mb */
+            vectors_mb: number;
+        };
+        /** AdminSystemMem */
+        AdminSystemMem: {
+            /** Mem Available Mb */
+            mem_available_mb: number | null;
+            /** Mem Buffers Mb */
+            mem_buffers_mb: number | null;
+            /** Mem Cached Mb */
+            mem_cached_mb: number | null;
+            /** Mem Total Mb */
+            mem_total_mb: number | null;
+            /** Mem Used Mb */
+            mem_used_mb: number | null;
+            /** Swap Total Mb */
+            swap_total_mb: number | null;
+            /** Swap Used Mb */
+            swap_used_mb: number | null;
+        };
+        /** AdminSystemPeak */
+        AdminSystemPeak: {
+            /** Active Crons */
+            active_crons: string[];
+            /** Api Count */
+            api_count: number | null;
+            /** Cgroup Mem Mb */
+            cgroup_mem_mb: number | null;
+            /** Cpu Pct */
+            cpu_pct: number | null;
+            /** Inflight Peak */
+            inflight_peak: number | null;
+            /** Kind */
+            kind: string;
+            /** Load 1M */
+            load_1m: number | null;
+            /** Mem Used Mb */
+            mem_used_mb: number | null;
+            /** Swap Used Mb */
+            swap_used_mb: number | null;
+            /** Top Process */
+            top_process: string | null;
+            /** Ts */
+            ts: string;
+            /** Value */
+            value: number;
+        };
+        /** AdminSystemPoint */
+        AdminSystemPoint: {
+            /** Active Crons */
+            active_crons: string[];
+            /** Api Count */
+            api_count: number | null;
+            /** Api Pss Mb */
+            api_pss_mb: number | null;
+            /** Api Rss Mb */
+            api_rss_mb: number | null;
+            /** Cgroup Mem Max Mb */
+            cgroup_mem_max_mb: number | null;
+            /** Cgroup Mem Mb */
+            cgroup_mem_mb: number | null;
+            /** Cpu Pct */
+            cpu_pct: number | null;
+            /** Cron Count */
+            cron_count: number | null;
+            /** Cron Rss Mb */
+            cron_rss_mb: number | null;
+            /** Emb Texts Mb */
+            emb_texts_mb: number | null;
+            /** Emb Vectors Mb */
+            emb_vectors_mb: number | null;
+            /** Frontend Rss Mb */
+            frontend_rss_mb: number | null;
+            /** Inflight Peak */
+            inflight_peak: number | null;
+            /** Io Read Mb */
+            io_read_mb: number | null;
+            /** Io Write Mb */
+            io_write_mb: number | null;
+            /** Iowait Pct */
+            iowait_pct: number | null;
+            /** Load 1M */
+            load_1m: number | null;
+            /** Mem Total Mb */
+            mem_total_mb: number | null;
+            /** Mem Used Mb */
+            mem_used_mb: number | null;
+            /** Psi Cpu Some */
+            psi_cpu_some: number | null;
+            /** Psi Io Some */
+            psi_io_some: number | null;
+            /** Psi Mem Full */
+            psi_mem_full: number | null;
+            /** Psi Mem Some */
+            psi_mem_some: number | null;
+            /** Req Count */
+            req_count: number;
+            /** Req P95 Ms */
+            req_p95_ms: number | null;
+            /** Self Private Dirty Mb */
+            self_private_dirty_mb: number | null;
+            /** Self Pss Mb */
+            self_pss_mb: number | null;
+            /** Self Rss Mb */
+            self_rss_mb: number | null;
+            /** Self Swap Mb */
+            self_swap_mb: number | null;
+            /** Sse Peak */
+            sse_peak: number | null;
+            /** Steal Pct */
+            steal_pct: number | null;
+            /** Swap Used Mb */
+            swap_used_mb: number | null;
+            /** Ts */
+            ts: string;
+        };
+        /** AdminSystemProcess */
+        AdminSystemProcess: {
+            /** Cpu Pct */
+            cpu_pct: number | null;
+            /** Group */
+            group: string;
+            /** Label */
+            label: string;
+            /** Pid */
+            pid: number;
+            /** Pss Mb */
+            pss_mb: number | null;
+            /** Rss Mb */
+            rss_mb: number;
+            /** Swap Mb */
+            swap_mb: number | null;
+            /** Threads */
+            threads: number;
+        };
+        /** AdminSystemProcesses */
+        AdminSystemProcesses: {
+            /** Active Crons */
+            active_crons: string[];
+            /** Api Count */
+            api_count: number;
+            /** Api Pss Mb */
+            api_pss_mb: number | null;
+            /** Api Rss Mb */
+            api_rss_mb: number;
+            /** Cron Count */
+            cron_count: number;
+            /** Cron Rss Mb */
+            cron_rss_mb: number;
+            /** Frontend Count */
+            frontend_count: number;
+            /** Frontend Rss Mb */
+            frontend_rss_mb: number;
+            /** Other Rss Mb */
+            other_rss_mb: number;
+            /** Proxy Rss Mb */
+            proxy_rss_mb: number;
+            /** Top Processes */
+            top_processes: components["schemas"]["AdminSystemProcess"][];
+        };
+        /** AdminSystemPsi */
+        AdminSystemPsi: {
+            cpu: components["schemas"]["AdminSystemPsiMetric"];
+            io: components["schemas"]["AdminSystemPsiMetric"];
+            memory: components["schemas"]["AdminSystemPsiMetric"];
+        };
+        /** AdminSystemPsiMetric */
+        AdminSystemPsiMetric: {
+            /** Full Avg10 */
+            full_avg10: number | null;
+            /** Full Avg60 */
+            full_avg60: number | null;
+            /** Some Avg10 */
+            some_avg10: number | null;
+            /** Some Avg60 */
+            some_avg60: number | null;
+        };
+        /** AdminSystemRoute */
+        AdminSystemRoute: {
+            /** Avg Bytes Out */
+            avg_bytes_out: number;
+            /** Avg Cpu Ms */
+            avg_cpu_ms: number;
+            /** Avg Ms */
+            avg_ms: number;
+            /** Count */
+            count: number;
+            /** Max Ms */
+            max_ms: number;
+            /** Method */
+            method: string;
+            /** P50 Ms */
+            p50_ms: number | null;
+            /** P95 Ms */
+            p95_ms: number | null;
+            /** Route */
+            route: string;
+            /** Status 2Xx */
+            status_2xx: number;
+            /** Status 4Xx */
+            status_4xx: number;
+            /** Status 5Xx */
+            status_5xx: number;
+            /** Sum Ms */
+            sum_ms: number;
+        };
+        /** AdminSystemSelf */
+        AdminSystemSelf: {
+            /** Io Read Mb */
+            io_read_mb: number | null;
+            /** Io Write Mb */
+            io_write_mb: number | null;
+            /** Self Hwm Mb */
+            self_hwm_mb: number | null;
+            /** Self Open Fds */
+            self_open_fds: number | null;
+            /** Self Private Dirty Mb */
+            self_private_dirty_mb: number | null;
+            /** Self Pss Mb */
+            self_pss_mb: number | null;
+            /** Self Rss Mb */
+            self_rss_mb: number | null;
+            /** Self Swap Mb */
+            self_swap_mb: number | null;
+            /** Self Threads */
+            self_threads: number | null;
+        };
+        /** AdminSystemSlowRequest */
+        AdminSystemSlowRequest: {
+            /** Cpu Ms */
+            cpu_ms: number | null;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Is Stream */
+            is_stream: boolean;
+            /** Method */
+            method: string;
+            /** Route */
+            route: string;
+            /** Rss Delta Mb */
+            rss_delta_mb: number | null;
+            /** Rss Mb */
+            rss_mb: number | null;
+            /** Status */
+            status: number;
+            /** Ts */
+            ts: string;
+            /** Ttfb Ms */
+            ttfb_ms: number | null;
+        };
+        /** AdminSystemSummary */
+        AdminSystemSummary: {
+            /** Avg Cpu Pct */
+            avg_cpu_pct: number | null;
+            /** Max Api Count */
+            max_api_count: number | null;
+            /** Peak Api Rss Mb */
+            peak_api_rss_mb: number | null;
+            /** Peak Cgroup Mem Mb */
+            peak_cgroup_mem_mb: number | null;
+            /** Peak Cpu Pct */
+            peak_cpu_pct: number | null;
+            /** Peak Cron Rss Mb */
+            peak_cron_rss_mb: number | null;
+            /** Peak Frontend Rss Mb */
+            peak_frontend_rss_mb: number | null;
+            /** Peak Load 1M */
+            peak_load_1m: number | null;
+            /** Peak Mem Used Mb */
+            peak_mem_used_mb: number | null;
+            /** Peak Psi Io Some */
+            peak_psi_io_some: number | null;
+            /** Peak Psi Mem Full */
+            peak_psi_mem_full: number | null;
+            /** Peak Swap Used Mb */
+            peak_swap_used_mb: number | null;
+            /** Sample Count */
+            sample_count: number;
+            /** Total Requests */
+            total_requests: number;
         };
         /**
          * AdminUeberblick
@@ -28398,6 +28881,37 @@ export interface operations {
             };
         };
     };
+    system_metrics_api_admin_system_get: {
+        parameters: {
+            query?: {
+                hours?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSystem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     bereich_nutzung_api_admin_usage_get: {
         parameters: {
             query?: {
@@ -37279,4 +37793,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: bc702eff1dce3599f58ebefd9dada9576679fb82676839e281b8635495978ce1
+// vertrag-sha256: dad34e89b85b31d2f5c2bede1a430155d41af098d209f0bf54b9867942d9c7d1
