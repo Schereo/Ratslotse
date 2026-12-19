@@ -271,8 +271,9 @@ COMPONENTS: dict[str, Component] = {c.key: c for c in (
               "ist — nicht für eine Vorlage, deren Termine schon `procedure` zeigt.",
               '{"punkte": [{"datum": "TT.MM.JJJJ oder leer", "text": "was ansteht", "beleg": "[id] oder Quelle"}]}',
               _md_steps, budget="höchstens 4 Punkte, je ein kurzer Satz"),
-    Component("gap", "Was die Unterlagen zu einem naheliegenden Aspekt der Frage NICHT hergeben.",
-              '{"text": "ein bis zwei Sätze, was fehlt"}', _md_text, budget="ein Satz"),
+    Component("gap", "Was du zu einem naheliegenden Aspekt der Frage NICHT gefunden hast.",
+              '{"text": "ein Satz in der Ich-Form: „… habe ich nicht gefunden“"}', _md_text,
+              budget="ein Satz"),
 )}
 
 #: Was zuerst stehen darf: die Antwort auf die Frage.
