@@ -309,7 +309,7 @@ class SessionRow(TypedDict):
 class DecisionRow(TypedDict):
     """Ein Beschluss aus ``CouncilStore._decision_row``.
 
-    Die Felder sind die 27 Spalten von ``council_decisions`` plus das, was die
+    Die Felder sind die Spalten von ``council_decisions`` plus das, was die
     Abfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und
     was der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche
     Spalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre
@@ -340,6 +340,8 @@ class DecisionRow(TypedDict):
     policy_field: NotRequired[str | None]
     policy_tags: NotRequired[list[str]]
     summary: NotRequired[str | None]
+    seo_title: NotRequired[str | None]
+    seo_description: NotRequired[str | None]
     amount_eur: NotRequired[float | None]
     importance: NotRequired[int | None]
     simple_summary: NotRequired[str | None]
@@ -683,6 +685,17 @@ class BookmarkList(TypedDict):
 # --------------------------------------------------------------------------
 # Verschlüsselte Notizen (docs/plan-notizen-verschluesselt.md)
 # --------------------------------------------------------------------------
+
+
+class MagicLinkPreview(TypedDict):
+    """Vorschau auf einen Anmeldelink aus einer Mail (``POST /api/auth/magic/preview``).
+
+    Prüft ein signiertes Token ohne eine Sitzung anzulegen und liefert Namen
+    und E-Mail-Adresse für den Bestätigungsdialog.
+    """
+    valid: bool
+    display_name: str | None
+    email: str | None
 
 
 class PasskeyOptions(TypedDict):
@@ -2828,6 +2841,60 @@ class AdminFeedbackList(TypedDict):
 
 class AdminUnread(TypedDict):
     total: int
+
+
+class AdminUeberblickZeile(TypedDict):
+    """One figure of the weekly comparison."""
+    key: str
+    label: str
+    #: ``count`` or ``usd``.
+    unit: str
+    #: Which direction is good: ``up``, ``down`` or ``none``.
+    good: str
+    #: One value per week, oldest first; the last one is this week.
+    values: list[float]
+    current: float
+    previous: float
+    #: ``current − previous`` — absolute, because a percentage of 2 → 4 new
+    #: accounts would read "+100 %".
+    change: float
+    #: Mean of the four weeks before this one.
+    mean4: float
+
+
+class AdminUeberblickBefund(TypedDict):
+    """Something a rule flagged. ``view`` is the admin view that shows it."""
+    key: str
+    value: str
+    title: str
+    detail: str
+    view: str
+    #: Only for a jump in visits: the page pattern most of them landed on.
+    route: str | None
+    route_count: int | None
+
+
+class AdminUeberblickOffen(TypedDict):
+    key: str
+    count: int
+    title: str
+    view: str
+
+
+class AdminUeberblick(TypedDict):
+    """The admin overview (``app/ueberblick.py``): findings, open items, the
+    week against the weeks before, and the checks that found nothing."""
+    #: Last day of each seven-day window, oldest first; the last is today.
+    week_ends: list[str]
+    rows: list[AdminUeberblickZeile]
+    #: Visits without an account in the last seven days (first page of a tab).
+    guest_visits: int
+    #: … of those with exactly one page and no referrer. ``None`` until the
+    #: first day this is counted (``visit_depth``).
+    single_page_direct: int | None
+    findings: list[AdminUeberblickBefund]
+    open_items: list[AdminUeberblickOffen]
+    quiet: list[str]
 
 
 class AdminFeedbackRead(TypedDict):
@@ -5775,12 +5842,10 @@ class PeopleDirectory(TypedDict):
 
 
 class SharePreview(TypedDict):
-    """Titel und Beschreibung für die Vorschau-Karte beim Teilen — fünf
-    Zweige (Beschluss, Person, Ort, Entität, Sitzung), alle mit denselben
-    zwei Feldern."""
+    """Public link preview with a separate search title and optional search description."""
     description: str
-    #: The page's `<title>`: the card title plus body, city and date — what a
-    #: search hit list shows (`_page_title` in routers/council.py).
+    #: Search metadata may differ from messenger previews.
+    page_description: NotRequired[str]
     page_title: str
     title: str
 

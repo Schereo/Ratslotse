@@ -57,6 +57,10 @@ OEFFENTLICH = {
     ("post", "/api/auth/login"),
     # Anmeldelink aus einer Mail (kern/zugangslink.py): Der Zweck IST die
     # Anmeldung ohne Sitzung; das signierte Token ersetzt das Passwort.
+    # `/magic/preview` zeigt vor der Bestätigung das Zielkonto (Name +
+    # maskierte Adresse), legt keine Sitzung an und ist wie `/magic` gebremst
+    # und gegen Fremdaufrufe geschützt.
+    ("post", "/api/auth/magic/preview"),
     ("post", "/api/auth/magic"),
     ("post", "/api/auth/logout"),
     ("post", "/api/auth/apple"),

@@ -106,11 +106,39 @@ ANLEITUNG_HAUSHALT = (
     "Zahlen — nie vermischen; jeder Wert verweist mit source auf seinen Beleg in sources."
 )
 
-#: Bremse je Konto. Ein Agent fragt in Schleifen — 120 in der Minute reichen
-#: für jede Recherche, die ein Mensch begleitet, und halten eine
-#: Endlosschleife auf, bevor sie den Dienst für alle verlangsamt.
-_minute = RateLimiter(120, 60)
-_tag = RateLimiter(3000, 24 * 3600)
+#: Bremsen je Konto, zwei Stufen. Gezählt werden die Werkzeugaufrufe: Nur sie
+#: tragen Last, und die liegt bei wenigen Millisekunden. ChatGPT verbindet sich
+#: vor JEDEM Aufruf neu (``initialize``, ``notifications/initialized``,
+#: ``tools/list``, dann ``tools/call``) — je HTTP-Anfrage gezählt, war eine
+#: Recherche über alle Ausschüsse (31 Aufrufe in 11 s, 127 Anfragen) am
+#: 16.12.2026 schon über der alten Grenze von 120 Anfragen je Minute.
+#: Ist die Werkzeug-Bremse voll, antwortet der Server mit einem Werkzeugfehler
+#: samt Wartezeit statt mit HTTP 429: Den liest ein Agent als „gesperrt“ und
+#: gibt auf, einen Text mit Wartezeit befolgt er.
+_werkzeug_minute = RateLimiter(300, 60)
+_werkzeug_tag = RateLimiter(10_000, 24 * 3600)
+_werkzeug_sperre = threading.Lock()
+#: Alle HTTP-Anfragen zusammen, großzügig: hält nur eine Endlosschleife auf,
+#: bevor sie den Dienst für alle verlangsamt.
+_minute = RateLimiter(1200, 60)
+_tag = RateLimiter(40_000, 24 * 3600)
+#: Höchstens so viele Nachrichten in einem JSON-RPC-Stapel (Protokoll 2025-03-26).
+#: Jedes Element zählt gegen die Kontobremse, jeder ``tools/call`` gegen die
+#: Werkzeugbremse.
+STAPEL_MAX = 20
+
+
+def _werkzeug_gebremst(konto_id: int) -> str | None:
+    """Zählt einen Werkzeugaufruf des Kontos — oder sagt, wie lange der Agent
+    warten soll, wenn eine der beiden Werkzeug-Bremsen voll ist."""
+    with _werkzeug_sperre:
+        for bremse, warten in ((_werkzeug_minute, "eine Minute"), (_werkzeug_tag, "bis morgen")):
+            if bremse.ist_voll(subject=konto_id):
+                return (f"Gerade kommen sehr viele Abfragen von diesem Konto. Bitte {warten} "
+                        "warten und den Aufruf dann wiederholen — der Zugang ist nicht gesperrt.")
+        _werkzeug_minute.zaehlen(subject=konto_id)
+        _werkzeug_tag.zaehlen(subject=konto_id)
+        return None
 
 #: Aufrufe zählen, aber höchstens einmal je Minute je Schlüssel schreiben —
 #: dieselbe Drosselung wie der Sitzungs-Zähler (``app.deps``): Ein Commit je
@@ -256,10 +284,10 @@ def _konto(request: Request, store: Store) -> tuple[Zaehlstelle, dict, str] | JS
     return stelle, user, agent
 
 
-def _zaehlen(store: Store, stelle: Zaehlstelle) -> None:
+def _zaehlen(store: Store, stelle: Zaehlstelle, anzahl: int = 1) -> None:
     jetzt = time.monotonic()
     with _zaehl_sperre:
-        n = _zaehl_offen.pop(stelle, 0) + 1
+        n = _zaehl_offen.pop(stelle, 0) + max(1, anzahl)
         if jetzt - _zaehl_zuletzt.get(stelle, -_ZAEHL_TAKT_S) < _ZAEHL_TAKT_S:
             _zaehl_offen[stelle] = n
             return
@@ -273,7 +301,7 @@ def _zaehlen(store: Store, stelle: Zaehlstelle) -> None:
 
 
 def zaehler_vergessen() -> None:
-    """Für Tests: Drosselung und Aufruf-Puffer zurücksetzen."""
+    """Für Tests: Drosselung, Bremsen und Aufruf-Puffer zurücksetzen."""
     global _puffer_geschrieben
     with _zaehl_sperre:
         _zaehl_offen.clear()
@@ -281,6 +309,9 @@ def zaehler_vergessen() -> None:
     with _puffer_sperre:
         _puffer.clear()
         _puffer_geschrieben = 0.0
+    for bremse in (_werkzeug_minute, _werkzeug_tag, _minute, _tag):
+        with bremse._lock:  # noqa: SLF001
+            bremse._calls.clear()  # noqa: SLF001
 
 
 # --------------------------------------------------------------------------- #
@@ -306,6 +337,9 @@ _aufgeraeumt = 0.0
 #: war nicht zu sagen, ob eine Suche leer blieb, weil es nichts gibt, oder
 #: weil der Agent `date_from` zu eng gesetzt hatte (Nutzungscheck 18.12.2026).
 QUERY_LAENGE = 200
+#: Vor dem Maskieren kürzen, damit die Muster nie über unbegrenzte Fremdtexte
+#: laufen; das Doppelte lässt Spielraum für Kontaktdaten am Rand von 200 Zeichen.
+_SUCHTEXT_VORLAUF = QUERY_LAENGE * 2
 #: Die Werte eines Aufrufs zusammen, als JSON — ein Agent, der eine lange
 #: Liste schickt, soll die Tabelle nicht aufblähen.
 WERTE_LAENGE = 1000
@@ -313,11 +347,71 @@ WERTE_LAENGE = 1000
 #: mindestens sechs weitere Ziffern. `kontaktdaten.maskieren` erkennt Nummern
 #: nur mit Anrede, weil es für Protokolltexte voller Drucksachennummern gebaut
 #: ist; ein Suchtext ist kurz, und eine Nummer darin hat keinen anderen Sinn.
-_TELEFON = re.compile(r"(?:\+49[\s/-]?|\b0)\d{2,5}[\s/-]?\d(?:[\s/-]?\d){4,}")
+_TELEFON = re.compile(r"(?:\+49[\s/-]?|\b0)\d{2,5}[\s/-]?\d(?:[\s/-]?\d){4,15}")
+
+#: Schutzgrenzen für ``tools/call``-Argumente: Alle Werkzeuge erwarten nur kurze
+#: Stichwörter, Namen, Daten und Zahlen.
+ARGUMENT_ANZAHL_MAX = 20
+ARGUMENT_TEXT_MAX = 1_000
+ARGUMENTE_GESAMT_MAX = 4_096
+
+
+def _argumente_pruefen(argumente: Any) -> str | None:
+    """Prüft Typ, Größe und Tiefe von ``params.arguments``. Liefert einen
+    Fehlertext für JSON-RPC -32602 oder ``None``."""
+    if argumente is None:
+        return None
+    if not isinstance(argumente, dict):
+        return "arguments muss ein Objekt sein."
+    if len(argumente) > ARGUMENT_ANZAHL_MAX:
+        return f"Höchstens {ARGUMENT_ANZAHL_MAX} Argumente je Aufruf."
+    gesamt = 0
+
+    def pruefen(wert: Any, tiefe: int) -> str | None:
+        nonlocal gesamt
+        if tiefe > 4:
+            return "Argumente sind zu tief verschachtelt."
+        if isinstance(wert, str):
+            if len(wert) > ARGUMENT_TEXT_MAX:
+                return f"Ein Argument darf höchstens {ARGUMENT_TEXT_MAX} Zeichen lang sein."
+            gesamt += len(wert)
+        elif isinstance(wert, (int, float, bool)) or wert is None:
+            gesamt += 16
+        elif isinstance(wert, dict):
+            if len(wert) > ARGUMENT_ANZAHL_MAX:
+                return f"Höchstens {ARGUMENT_ANZAHL_MAX} Einträge je Argument-Objekt."
+            for k, v in wert.items():
+                if not isinstance(k, str) or len(k) > 100:
+                    return "Argumentname zu lang."
+                gesamt += len(k)
+                if (fehler := pruefen(v, tiefe + 1)) is not None:
+                    return fehler
+        elif isinstance(wert, list):
+            if len(wert) > ARGUMENT_ANZAHL_MAX:
+                return f"Höchstens {ARGUMENT_ANZAHL_MAX} Einträge je Argument-Liste."
+            for eintrag in wert:
+                if (fehler := pruefen(eintrag, tiefe + 1)) is not None:
+                    return fehler
+        else:
+            return "Ungültiger Argumenttyp."
+        if gesamt > ARGUMENTE_GESAMT_MAX:
+            return f"Argumente insgesamt höchstens {ARGUMENTE_GESAMT_MAX} Zeichen."
+        return None
+
+    return pruefen(argumente, 0)
 
 
 def _suchtext(roh: str) -> str:
-    return " ".join(_TELEFON.sub(kontaktdaten.PLATZHALTER, kontaktdaten.maskieren(roh)).split())[:QUERY_LAENGE]
+    gestutzt = roh.strip()
+    if len(gestutzt) > _SUCHTEXT_VORLAUF:
+        stueck = gestutzt[:_SUCHTEXT_VORLAUF]
+        # Kein mitten im Wort (z. B. einer E-Mail) abgeschnittenes Ende stehen lassen.
+        if not gestutzt[_SUCHTEXT_VORLAUF].isspace() and any(c.isspace() for c in stueck):
+            stueck = stueck.rsplit(None, 1)[0]
+    else:
+        stueck = gestutzt
+    maskiert = _TELEFON.sub(kontaktdaten.PLATZHALTER, kontaktdaten.maskieren(stueck))
+    return " ".join(maskiert.split())[:QUERY_LAENGE]
 
 
 def _wert(roh: Any) -> Any:
@@ -467,16 +561,27 @@ def _bearbeiten(nachricht: Any, council: CouncilStore, tasks: BackgroundTasks,
         name = params.get("name")
         if name not in {t.name for t in mcp_tools.erlaubt(rechte)}:
             return _fehler(mid, -32602, f"Unbekanntes Werkzeug: {name}")
-        beginn = time.monotonic()
         argumente = params.get("arguments")
+        if (arg_fehler := _argumente_pruefen(argumente)) is not None:
+            if herkunft is not None:
+                _vermerken(tasks, aufruf_zeile(herkunft, str(name), None, "invalid_args",
+                                               None, 0.0))
+            return _fehler(mid, -32602, arg_fehler)
+        beginn = time.monotonic()
+        if herkunft is not None and (gebremst := _werkzeug_gebremst(herkunft["owner_id"])):
+            _vermerken(tasks, aufruf_zeile(herkunft, str(name), argumente, "rate_limited",
+                                           None, 0.0))
+            return _ergebnis(mid, {"content": [{"type": "text", "text": gebremst}],
+                                   "isError": True})
 
         def vermerken(ergebnis: str, text: str | None) -> None:
             if herkunft is not None:
                 _vermerken(tasks, aufruf_zeile(herkunft, str(name), argumente, ergebnis, text,
                                                time.monotonic() - beginn))
         try:
+            konto_id = int(herkunft["owner_id"]) if herkunft is not None else None
             text = mcp_tools.ausfuehren(council, name, argumente, get_settings().app_base_url,
-                                        rechte)
+                                        rechte, konto_id=konto_id)
             vermerken("ok", text)
             return _ergebnis(mid, {"content": [{"type": "text", "text": text}],
                                    "isError": False})
@@ -521,19 +626,40 @@ def mcp(
     if isinstance(konto, JSONResponse):
         return konto  # type: ignore[return-value]
     stelle, user, agent = konto
-    _minute.check(request, subject=user["id"])
-    _tag.check(request, subject=user["id"])
-    _zaehlen(store, stelle)
-    herkunft = {"owner_id": user["id"], "client": agent,
-                "source": ("key:" if stelle[0] == "t" else "oauth:") + str(stelle[1])}
-    rechte = frozenset(rollen.permissions_for(user.get("roles")))
     if isinstance(nachricht, list):
+        if not nachricht:
+            _minute.check(request, subject=user["id"])
+            _tag.check(request, subject=user["id"])
+            _zaehlen(store, stelle)
+            return JSONResponse(
+                _fehler(None, -32600, "Leerer Stapel ist keine gültige JSON-RPC-Nachricht.")
+            )  # type: ignore[return-value]
+        if len(nachricht) > STAPEL_MAX:
+            _minute.check(request, subject=user["id"])
+            _tag.check(request, subject=user["id"])
+            _zaehlen(store, stelle)
+            return JSONResponse(
+                _fehler(None, -32600, f"Höchstens {STAPEL_MAX} Nachrichten je Stapel.")
+            )  # type: ignore[return-value]
+        anzahl = len(nachricht)
+        _minute.check(request, subject=user["id"], count=anzahl)
+        _tag.check(request, subject=user["id"], count=anzahl)
+        _zaehlen(store, stelle, anzahl)
+        herkunft = {"owner_id": user["id"], "client": agent,
+                    "source": ("key:" if stelle[0] == "t" else "oauth:") + str(stelle[1])}
+        rechte = frozenset(rollen.permissions_for(user.get("roles")))
         # Stapel (Protokoll 2025-03-26). Neuere Fassungen schicken keine mehr.
         antworten = [a for a in (_bearbeiten(n, council, tasks, herkunft, rechte)
                                  for n in nachricht) if a is not None]
         if not antworten:
             return Response(status_code=202)  # type: ignore[return-value]
         return JSONResponse(antworten)  # type: ignore[return-value]
+    _minute.check(request, subject=user["id"])
+    _tag.check(request, subject=user["id"])
+    _zaehlen(store, stelle)
+    herkunft = {"owner_id": user["id"], "client": agent,
+                "source": ("key:" if stelle[0] == "t" else "oauth:") + str(stelle[1])}
+    rechte = frozenset(rollen.permissions_for(user.get("roles")))
     antwort = _bearbeiten(nachricht, council, tasks, herkunft, rechte)
     if antwort is None:
         return Response(status_code=202)  # type: ignore[return-value]

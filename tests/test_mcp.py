@@ -661,3 +661,182 @@ def test_haushaltswerkzeuge_fuer_jeden_schluessel(client):
     r = _rpc(mit, "tools/call", {"name": "cash_position",
                                  "arguments": {"month_from": "2025", "month_to": "2025-03"}})
     assert r.json()["result"]["isError"] is True
+
+
+# ---- Sicherheitsgrenzen: Stapel, Argumente, Nachlade-Fairness ---------------
+
+
+def test_stapel_groesse_und_bremse_je_element(client, monkeypatch):
+    """Ein JSON-RPC-Stapel ist gedeckelt, und jedes Element darin zählt gegen
+    die Anfrage- und Werkzeugbremsen — kein Umgehen per Batch."""
+    _konto(client)
+    token = _schluessel(client)
+    kopf = {"Authorization": f"Bearer {token}"}
+    api = TestClient(app)
+
+    # Leerer Stapel und Stapel über STAPEL_MAX werden als ungültig abgewiesen.
+    assert api.post("/api/mcp", json=[], headers=kopf).json()["error"]["code"] == -32600
+    zu_gross = [{"jsonrpc": "2.0", "id": i, "method": "ping", "params": {}}
+                for i in range(mcp_router.STAPEL_MAX + 1)]
+    r = api.post("/api/mcp", json=zu_gross, headers=kopf)
+    assert r.status_code == 200 and r.json()["error"]["code"] == -32600
+
+    # Kleiner Stapel funktioniert normal.
+    klein = [{"jsonrpc": "2.0", "id": 1, "method": "ping", "params": {}},
+             {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+              "params": {"name": "list_committees", "arguments": {}}}]
+    ok = api.post("/api/mcp", json=klein, headers=kopf)
+    assert ok.status_code == 200
+    assert [e["id"] for e in ok.json()] == [1, 2]
+    assert ok.json()[1]["result"]["isError"] is False
+
+    # Werkzeugbremse zählt JEDEN tools/call im Stapel (mit Wartezeit statt 429).
+    monkeypatch.setenv("DISABLE_RATE_LIMIT", "0")
+    mcp_router.zaehler_vergessen()
+    monkeypatch.setattr(mcp_router._werkzeug_minute, "max_calls", 2)
+    monkeypatch.setattr(mcp_router._minute, "max_calls", 10)
+    stapel = [{"jsonrpc": "2.0", "id": i, "method": "tools/call",
+               "params": {"name": "list_committees", "arguments": {}}}
+              for i in range(1, 5)]
+    res = api.post("/api/mcp", json=stapel, headers=kopf)
+    assert res.status_code == 200
+    antworten = res.json()
+    assert [a["result"]["isError"] for a in antworten] == [False, False, True, True]
+    assert "eine Minute" in antworten[2]["result"]["content"][0]["text"]
+
+    # Anfragebremse zählt JEDES Element im Stapel (4 + 7 > 10 -> 429).
+    pings = [{"jsonrpc": "2.0", "id": i, "method": "ping", "params": {}} for i in range(7)]
+    assert api.post("/api/mcp", json=pings, headers=kopf).status_code == 429
+
+
+def test_ueberlange_werkzeug_argumente_werden_abgewiesen(client):
+    _konto(client)
+    token = _schluessel(client)
+
+    zu_lang = _rpc(token, "tools/call", {
+        "name": "search_decisions",
+        "arguments": {"query": "a" * (mcp_router.ARGUMENT_TEXT_MAX + 1)},
+    }).json()
+    assert zu_lang["error"]["code"] == -32602
+
+    zu_viele = _rpc(token, "tools/call", {
+        "name": "search_decisions",
+        "arguments": {f"k{i}": "x" for i in range(mcp_router.ARGUMENT_ANZAHL_MAX + 1)},
+    }).json()
+    assert zu_viele["error"]["code"] == -32602
+
+    zu_gross_gesamt = _rpc(token, "tools/call", {
+        "name": "search_decisions",
+        "arguments": {f"k{i}": "x" * 900 for i in range(6)},
+    }).json()
+    assert zu_gross_gesamt["error"]["code"] == -32602
+
+    # Eine normale, längere Suche bleibt erlaubt.
+    ok = _rpc(token, "tools/call", {
+        "name": "search_decisions",
+        "arguments": {"query": "Radweg Ammerländer Heerstraße " * 8},
+    }).json()
+    assert ok["result"]["isError"] is False
+
+
+def test_nachladen_kontingent_trennt_konten(client, monkeypatch):
+    """Ein Konto, das sein Nachlade-Kontingent erschöpft, darf anderen Konten
+    nicht die Stunde für Anlagen auf Zuruf aufbrauchen."""
+    c1 = TestClient(app)
+    _konto(c1, email="eins@example.org")
+    t1 = _schluessel(c1)
+    c2 = TestClient(app)
+    _konto(c2, email="zwei@example.org")
+    t2 = _schluessel(c2)
+
+    cs = CouncilStore(COUNCIL_DB)
+    cs._conn.execute("INSERT INTO council_templates (kvonr, template_number, title, "
+                     "fetched_at) VALUES (29999, '26/0629', 'Test', datetime('now'))")
+    cs._conn.executemany(
+        "INSERT INTO council_attachments (document_id, kvonr, label, url, raw_text, "
+        "n_pages, status, fetched_at) VALUES (?, 29999, ?, ?, NULL, NULL, 'listed', datetime('now'))",
+        [(601, "A1", "https://buergerinfo.oldenburg.de/getfile.php?id=601"),
+         (602, "A2", "https://buergerinfo.oldenburg.de/getfile.php?id=602"),
+         (603, "A3", "https://buergerinfo.oldenburg.de/getfile.php?id=603")])
+    cs._conn.commit()
+    cs.close()
+
+    monkeypatch.setattr(mcp_tools, "LADE_JE_KONTO_STUNDE", 1)
+    monkeypatch.setattr(mcp_tools, "LADE_JE_STUNDE", 10)
+    monkeypatch.setattr(mcp_tools.vorlagen, "_pdf_text",
+                        lambda url, extraktor=None: ("Anlagentext mit Inhalt. " * 10, 2))
+
+    # Konto 1 verbraucht sein Stundenkontingent (1), der zweite Versuch wird abgewiesen.
+    assert _rufe(t1, "get_attachment", attachment_id=601)["loaded_now"] is True
+    abgewiesen = _rpc(t1, "tools/call", {"name": "get_attachment",
+                                         "arguments": {"attachment_id": 602}}).json()["result"]
+    assert abgewiesen["isError"] is True and "später" in abgewiesen["content"][0]["text"]
+
+    # Konto 2 kann trotzdem sofort nachladen.
+    assert _rufe(t2, "get_attachment", attachment_id=603)["loaded_now"] is True
+
+
+def test_paralleles_nachladen_bricht_sofort_ab_statt_threads_zu_stauen(client, monkeypatch):
+    """Parallele get_attachment-Aufrufe stauen sich nicht unter einer
+    Schlafsperre an, sondern brechen oberhalb der Parallelitätsgrenze sofort ab."""
+    import threading
+
+    c1 = TestClient(app)
+    _konto(c1, email="eins@example.org")
+    t1 = _schluessel(c1)
+    c2 = TestClient(app)
+    _konto(c2, email="zwei@example.org")
+    t2 = _schluessel(c2)
+
+    cs = CouncilStore(COUNCIL_DB)
+    cs._conn.execute("INSERT INTO council_templates (kvonr, template_number, title, "
+                     "fetched_at) VALUES (29999, '26/0629', 'Test', datetime('now'))")
+    cs._conn.executemany(
+        "INSERT INTO council_attachments (document_id, kvonr, label, url, raw_text, "
+        "n_pages, status, fetched_at) VALUES (?, 29999, ?, ?, NULL, NULL, 'listed', datetime('now'))",
+        [(701, "A1", "https://buergerinfo.oldenburg.de/getfile.php?id=701"),
+         (702, "A2", "https://buergerinfo.oldenburg.de/getfile.php?id=702"),
+         (703, "A3", "https://buergerinfo.oldenburg.de/getfile.php?id=703")])
+    cs._conn.commit()
+    cs.close()
+
+    gestartet = threading.Event()
+    freigeben = threading.Event()
+    aufrufe: list[str] = []
+
+    def langsames_pdf(url, extraktor=None):
+        aufrufe.append(url)
+        if "id=701" in url:
+            gestartet.set()
+            assert freigeben.wait(timeout=5), "Download-Thread nicht freigegeben"
+        return ("Text aus dem PDF. " * 10, 1)
+
+    monkeypatch.setattr(mcp_tools.vorlagen, "_pdf_text", langsames_pdf)
+    monkeypatch.setattr(mcp_tools, "LADE_GLEICHZEITIG_KONTO_MAX", 1)
+    monkeypatch.setattr(mcp_tools, "LADE_GLEICHZEITIG_MAX", 2)
+
+    ergebnis_thread: list[dict] = []
+
+    def worker():
+        ergebnis_thread.append(_rpc(t1, "tools/call", {
+            "name": "get_attachment", "arguments": {"attachment_id": 701}}).json()["result"])
+
+    th = threading.Thread(target=worker)
+    th.start()
+    try:
+        assert gestartet.wait(timeout=5)
+        # Zweiter paralleler Abruf desselben Kontos bricht sofort ab (kein Blockieren, kein Download).
+        parallel = _rpc(t1, "tools/call", {
+            "name": "get_attachment", "arguments": {"attachment_id": 702}}).json()["result"]
+        assert parallel["isError"] is True and "warten" in parallel["content"][0]["text"]
+        assert all("id=702" not in u for u in aufrufe)
+        # Ein anderes Konto hat seinen eigenen Platz und kommt sofort durch.
+        anderes = _rufe(t2, "get_attachment", attachment_id=703)
+        assert anderes["loaded_now"] is True
+    finally:
+        freigeben.set()
+        th.join(timeout=5)
+
+    assert ergebnis_thread and ergebnis_thread[0]["isError"] is False
+    # Nach Abschluss ist der Platz wieder frei; Anlage 702 lässt sich jetzt laden.
+    assert _rufe(t1, "get_attachment", attachment_id=702)["loaded_now"] is True

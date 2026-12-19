@@ -39,7 +39,7 @@ def test_migrates_pre_classification_db(tmp_path):
     store = CouncilStore(db)  # used to raise "no such column: policy_field"
 
     cols = {r[1] for r in store._conn.execute("PRAGMA table_info(council_decisions)").fetchall()}
-    assert {"policy_field", "policy_tags", "summary", "importance"} <= cols
+    assert {"policy_field", "policy_tags", "summary", "importance", "seo_title", "seo_description"} <= cols
     idx = {r[1] for r in store._conn.execute("PRAGMA index_list(council_decisions)").fetchall()}
     assert "idx_decisions_field" in idx
     # The existing row survived and is simply unclassified.
@@ -66,6 +66,22 @@ def test_classification_roundtrip_and_filter(tmp_path):
     store.reset_classifications()
     assert len(store.get_unclassified_decisions()) == 1
     assert store.policy_field_stats() == []
+
+
+def test_archive_search_metadata_preserves_classification_and_official_text(tmp_path):
+    store = CouncilStore(_old_db(tmp_path / "old.sqlite"))
+    store.set_classifications({1: {"field": "verkehr", "tags": ["Radweg"], "summary": "Ausbau."}})
+    before = store.get_decision(1)
+    assert [row["id"] for row in store.missing_search_metadata([1])] == [1]
+    result = {"seo_title": "Radweg in Oldenburg", "seo_description": "Der Rat stimmt dem Ausbau zu."}
+    assert store.save_search_metadata({1: result}) == 1
+    assert store.get_decision(1) == {**before, **result}
+    assert store.missing_search_metadata([1]) == []
+    assert store.save_search_metadata({1: dict(result, seo_title="Anderer Titel")}) == 0
+    store.reset_classifications()
+    assert store.get_decision(1)["seo_title"] is None
+    assert store.get_decision(1)["seo_description"] is None
+    store.close()
 
 
 def test_party_analysis(tmp_path):

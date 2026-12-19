@@ -81,13 +81,15 @@ jobs:
       - name: Run tests
         run: python -m pytest tests/ -q -n auto --shard ${{ matrix.shard }}/${{ strategy.job-total }}
 
-  build:
+  deploy:
+    needs: test
     if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
+      - name: Build docs site
+        uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -98,94 +100,14 @@ jobs:
           path: docs-site/node_modules
           key: docs-nm-${{ runner.os }}-node22-${{ hashFiles('docs-site/package-lock.json') }}
 
-      - name: Cache frontend node_modules
-        id: fe-nm-cache
-        uses: actions/cache@v6
-        with:
-          path: web/frontend/node_modules
-          key: frontend-nm-${{ runner.os }}-node22-${{ hashFiles('web/frontend/package-lock.json', 'web/frontend/patches/**') }}
-
-      - name: Install docs-site dependencies
+      - name: npm ci (docs-site)
         if: steps.docs-nm-cache.outputs.cache-hit != 'true'
         working-directory: docs-site
         run: npm ci --no-audit --no-fund
 
-      - name: Install frontend dependencies
-        if: steps.fe-nm-cache.outputs.cache-hit != 'true'
-        working-directory: web/frontend
-        run: npm ci --no-audit --no-fund
-
-      - name: Build docs-site und frontend (parallel, mit Typprüfung)
-        run: |
-          tmp="$(mktemp -d)"
-          trap 'rm -rf "$tmp"' EXIT
-          rc=0
-          (cd docs-site && npm run build) >"$tmp/docs.log" 2>&1 &
-          p_docs=$!
-          (
-            cd web/frontend
-            rm -rf .next-build
-            rm -rf .next/types .next/dev/types
-            NEXT_DIST_DIR=.next-build \
-            NEXT_PUBLIC_CARTO_API_KEY="${{ secrets.CARTO_API_KEY }}" \
-            npm run build
-            rm -rf .next-build/cache/webpack
-          ) >"$tmp/web.log" 2>&1 &
-          p_web=$!
-          for entry in "docs:$p_docs" "web:$p_web"; do
-            name="${entry%%:*}"
-            pid="${entry##*:}"
-            if ! wait "$pid"; then
-              echo "::group::$name (FEHLER)"
-              cat "$tmp/$name.log"
-              echo "::endgroup::"
-              rc=1
-            else
-              echo "::group::$name (OK)"
-              cat "$tmp/$name.log"
-              echo "::endgroup::"
-            fi
-          done
-          exit "$rc"
-
-      - name: Build prüfen und Artefakte packen
-        run: |
-          python3 scripts/pruefe_build_chunks.py web/frontend/.next-build
-          touch web/frontend/.next-build/.geprueft
-          tar -cf "$RUNNER_TEMP/docs-site-dist.tar" -C docs-site dist
-          tar -cf "$RUNNER_TEMP/frontend-next-build.tar" -C web/frontend .next-build
-
-      - name: Upload docs-site artefact
-        uses: actions/upload-artifact@v7
-        with:
-          name: docs-site-dist
-          path: ${{ runner.temp }}/docs-site-dist.tar
-          retention-days: 1
-
-      - name: Upload frontend artefact
-        uses: actions/upload-artifact@v7
-        with:
-          name: frontend-next-build
-          path: ${{ runner.temp }}/frontend-next-build.tar
-          retention-days: 1
-
-  deploy:
-    needs: [test, build]
-    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || github.event.pull_request.merged == true
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Download build artefacts
-        uses: actions/download-artifact@v7
-        with:
-          path: ${{ runner.temp }}/artefacts
-
-      - name: Unpack build artefacts
-        run: |
-          tar -xf "$RUNNER_TEMP/artefacts/docs-site-dist/docs-site-dist.tar" -C docs-site
-          tar -xf "$RUNNER_TEMP/artefacts/frontend-next-build/frontend-next-build.tar" -C web/frontend
-          test -f web/frontend/.next-build/.geprueft
+      - name: build (docs-site)
+        working-directory: docs-site
+        run: npm run build
 
       - name: Configure deployment SSH
         uses: ./.github/actions/ssh-config
@@ -432,12 +354,6 @@ jobs:
             -e "ssh" \
             docs-site/dist/ target:~/app/web/frontend/public/docs/
 
-          # Vorgebauter Next-Build (parallel zu den Tests auf dem Runner gebaut
-          # und per pruefe_build_chunks.py geprüft). Eigenes Verzeichnis -> --delete ok.
-          rsync -az --delete \
-            -e "ssh" \
-            web/frontend/.next-build/ target:~/app/web/frontend/.next-build/
-
       - name: Build web next to the running server
         uses: ./.github/actions/ssh
         with:
@@ -453,13 +369,65 @@ jobs:
           script: |
             set -e
             cd ~/app
-            # Backend deps (idempotent) + Frontend-Module.
-            # Der Build selbst lief bereits parallel zu den Tests im build-Job
-            # und wurde dort per pruefe_build_chunks.py geprüft.
+            # Backend deps (idempotent) + frontend build. In Betrieb geht der
+            # Build erst in einem der beiden Schritte danach (je nach Weg).
             .venv/bin/pip install -q -r requirements.txt -r web/backend/requirements.txt \
               -c constraints.txt
+            # MODULE NEBEN DEM LAUFENDEN SERVER: Bis 11/2026 stand hier
+            # `npm ci` direkt in web/frontend — das leert node_modules als
+            # Erstes, während `next start` noch ausliefert und Module erst bei
+            # Bedarf nachlädt (12.11.2026 auf dev: 500er, „Cannot find
+            # module“). Das Skript lässt den Baum stehen, wenn sich die
+            # Lockfile nicht geändert hat, und baut ihn sonst daneben und
+            # tauscht ihn per Umbenennung ein. Scheitert `npm ci`, bleibt der
+            # alte Baum stehen — hier noch vor dem API-Stopp.
             .venv/bin/python scripts/install_frontend_modules.py web/frontend
-            test -f web/frontend/.next-build/.geprueft
+            cd web/frontend
+            # NEBEN DEM LAUFENDEN SERVER BAUEN. Bis 11/2026 schrieb der Build
+            # direkt in `.next`: `next build` leert das Verzeichnis als
+            # Erstes, und der alte `next start` lieferte weiter HTML aus, das
+            # auf CSS und Skripte zeigte, die es nicht mehr gab. Vom Build
+            # über API-Stopp, Migration und Vorprobe bis zum Neustart des
+            # Frontends — gemessen rund eine Minute je Deploy — kam
+            # ratslotse.de ungestaltet. Jetzt entsteht der Build in
+            # `.next-build` (next.config.mjs, NEXT_DIST_DIR) und rückt erst
+            # unmittelbar vor dem Neustart des Frontends an die Stelle von
+            # `.next` („Umschalten" im Cutover). Mit Blau/Grün bekommt ihn die
+            # neue Farbe als `.next-blau` bzw. `.next-gruen`. Bricht der Lauf vorher ab, läuft
+            # das Frontend auf dem alten, heilen Build weiter.
+            #
+            # OHNE WEBPACK-CACHE: Das `rm -rf` lässt jeden Build leer
+            # beginnen. Der persistente Cache hat zweimal einen in sich
+            # verdrehten Build geliefert (15.09.2026 hier, 08.11.2026 auf dev)
+            # und spart Sekunden, auf die seit dem Bau daneben niemand wartet.
+            rm -rf .next-build
+            # OHNE DIE TYPEN DES LAUFENDEN BUILDS: Die tsconfig schließt
+            # `.next/types` ein, der Build nach `.next-build` prüfte sie also
+            # mit und scheiterte an Dateien, die nicht seine sind, sobald sie
+            # nicht zum neuen Stand passen (22.11.2026 auf dev, s.
+            # deploy-dev.yml). `next start` braucht das Verzeichnis nicht.
+            rm -rf .next/types .next/dev/types
+            # CARTO_API_KEY: Key für die Kartenkacheln, zur Build-Zeit ins
+            # Client-Bundle einkompiliert (NEXT_PUBLIC_, s. lib/basemap.ts).
+            # Fehlt das Secret, baut der Build trotzdem durch — die Karten
+            # tragen dann nur wieder CARTOs „API KEY REQUIRED"-Wasserzeichen.
+            NEXT_DIST_DIR=.next-build \
+            NEXT_PUBLIC_CARTO_API_KEY="${{ secrets.CARTO_API_KEY }}" npm run build
+            # Gebraucht hat ihn nur der Build (rund 450 MB).
+            rm -rf .next-build/cache/webpack
+            cd ~/app
+            # Ist der Build in sich stimmig? Am 15.09.2026 (v2.6.1) verlangte
+            # die vorgerenderte /wahlabend ein Skript, das der Build nicht
+            # geschrieben hatte — der Name kam aus dem alten Webpack-Cache,
+            # die Seite blieb weiß, Deploy und Rauchprobe waren grün. Seit
+            # 11/2026 prüft er auch die Schriftklassen gegen das verlinkte CSS
+            # (08.11.2026 auf dev: alles in Times). Hier, VOR dem API-Stopp,
+            # bricht so ein Build folgenlos ab.
+            .venv/bin/python scripts/pruefe_build_chunks.py web/frontend/.next-build
+            # Fertig und geprüft. Bricht der Cutover unten ab, liegt dieser Build
+            # ungenutzt neben dem alten; ops-wartungsbarriere.yml
+            # (frontend-restart) schaltet ihn nur mit dieser Marke ein.
+            touch web/frontend/.next-build/.geprueft
 
       # OHNE AUSFALL: Die andere Farbe startet mit dem neuen Build, wird
       # gegen ihre eigene API geprüft (Rauchprobe, Startseite samt Skript),

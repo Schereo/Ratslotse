@@ -24,13 +24,15 @@ from ..deps import (
     get_cities_store, get_council_store, get_current_user, get_store, ist_admin, require_active,
     require_volle_anmeldung,
 )
-from ..ratelimit import change_email_limiter, reauth_limiter
+from ..ratelimit import (change_email_ip_limiter, change_email_limiter,
+                         change_email_notice_limiter, email_code_issue_target_limiter,
+                         reauth_limiter)
 from ..schemas import (NAME_FEHLT, NAME_UNZULAESSIG, ChangeEmailRequest, ChangePasswordRequest,
                        DeleteAccountRequest, DeliveryUpdate, NotifyPrefsIn, PasskeyAssertion, UserOut,
                        name_zulaessig)
 from ..security import hash_password, verify_password
 from .auth import (_VERIFY_TTL_HOURS, _app_access_token, _code_hash, _neuer_code,
-                   _send_email_change_link,
+                   _send_email_change_conflict_notice, _send_email_change_link,
                    _send_email_change_notice, _set_auth_cookie, _to_out)
 
 logger = logging.getLogger("ratslotse.web.account")
@@ -288,6 +290,7 @@ def change_email(
     selbst zurückholen.
     """
     change_email_limiter.check(request, subject=user["id"])
+    change_email_ip_limiter.check(request)
     # Unbestätigt darf wechseln (der Tippfehler bei der Registrierung),
     # abgeschaltet nicht. Seit die beiden Wartezustände getrennte Werte haben,
     # steht das hier als das, was es ist — vorher war es ein Umkehrschluss
@@ -317,48 +320,86 @@ def change_email(
         # Validierungsregel hängen soll — er kostet nichts und beschreibt die
         # Absicht an der Stelle, an der sie gilt.
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Diese Adresse ist nicht zulässig.")
-    if store.get_web_user_by_email(neu):
-        raise HTTPException(status.HTTP_409_CONFLICT, "E-Mail ist bereits registriert.")
 
+    now = datetime.utcnow().isoformat(timespec="seconds")
     # Eine Wegwerf-Adresse wird nicht abgewiesen, sondern bekommt den Link
     # nie (dieselbe Regel wie bei der Registrierung, s.
     # kern/disposable_email.py) — sonst wäre der Wechsel der Umweg darum
     # herum: erst mit echter Adresse anmelden, dann umziehen. Der Wechsel
     # schwebt also, bis er verfällt; „Erneut senden" schickt ebenso nichts.
     wegwerf = is_disposable(neu)
+    # Bereits vergebene Adresse oder laufender Wechsel eines anderen Kontos:
+    # kein 409, das die Existenz verriete (F14), und kein zweiter echter
+    # Wechsel auf dieselbe Zieladresse (F8).
+    vorhanden = store.get_web_user_by_email(neu)
+    anderer_wechsel = store.has_other_pending_email_change(neu, int(user["id"]), now)
     settings = get_settings()
-    if not settings.resend_api_key and not wegwerf:
+    if not settings.resend_api_key and not wegwerf and not vorhanden and not anderer_wechsel:
         # Ohne Mail-Versand gibt es keinen Bestätigungslink — dieselbe Regel
         # wie bei der Registrierung (dort: `verified = not can_send_email`).
         # Sonst ließe sich der Wechsel auf dev, auf feature und in den
         # Browsertests überhaupt nicht ausprobieren.
         try:
             store.update_email(user["id"], neu)
+            return _to_out(_frisch(store, user["id"]), _app_access_token(request, user))
         except sqlite3.IntegrityError:
-            raise HTTPException(status.HTTP_409_CONFLICT,
-                                "E-Mail ist bereits registriert.") from None
-        return _to_out(_frisch(store, user["id"]), _app_access_token(request, user))
+            vorhanden = store.get_web_user_by_email(neu) or {"id": 0}
 
-    raw = secrets.token_urlsafe(32)
-    token_hash = hashlib.sha256(raw.encode()).hexdigest()
     expires = (datetime.utcnow() + timedelta(hours=_VERIFY_TTL_HOURS)).isoformat(timespec="seconds")
-    code = _neuer_code()
-    # Für eine Wegwerf-Adresse gibt es keinen Code: Die Zeile hält nur den
-    # schwebenden Wechsel fest (Anzeige, „Verwerfen"), einlösen lässt sie sich
-    # nicht — `consume_email_code` sucht nur Zeilen mit Code. Sonst bliebe ein
-    # sechsstelliger Code liegen, der zwar nie verschickt, aber ratbar wäre.
-    store.create_email_verification(
-        int(user["id"]), token_hash, expires, new_email=neu,
-        code_hash=None if wegwerf else _code_hash(int(user["id"]), code))
-    if wegwerf:
-        logger.info("Adresswechsel auf Wegwerf-Domain %s (Konto %s) — kein Link",
-                    domain_of(neu), user["id"])
+    unbestaetigt = not user.get("email_verified")
+    if vorhanden or anderer_wechsel:
+        if not unbestaetigt and not wegwerf and settings.resend_api_key:
+            # Schein-Wechsel bestätigter Konten zählen getrennt vom echten
+            # Zieladressen-Eimer: fremde Schein-Anfragen können so weder die
+            # echte Besitzerin aussperren noch über ein fehlendes 429 die
+            # Existenz der Adresse verraten (F8/F14).
+            email_code_issue_target_limiter.check(request, subject=f"decoy:{neu}")
+        # Schein-Zeile (`gesperrt:…`): `/auth/me` zeigt `pending_email=neu`,
+        # aber weder Link noch Code sind einlösbar, und andere Konten werden
+        # nicht blockiert. Bei einer bereits registrierten Adresse erfährt die
+        # Besitzerin davon höchstens einmal je Stunde.
+        store.create_email_verification(
+            int(user["id"]),
+            f"gesperrt:{secrets.token_hex(24)}",
+            expires,
+            new_email=neu,
+            code_hash=None if (wegwerf or unbestaetigt) else f"unbestaetigbar:{secrets.token_hex(16)}",
+        )
+        if (vorhanden and vorhanden.get("id") and not wegwerf
+                and settings.resend_api_key and not neu.endswith("@local")
+                and not change_email_notice_limiter.ist_voll(subject=neu)):
+            change_email_notice_limiter.zaehlen(subject=neu)
+            background.add_task(_send_email_change_conflict_notice, neu, int(vorhanden["id"]))
     else:
-        background.add_task(_send_email_change_link, neu, raw, user.get("display_name"),
-                            int(user["id"]), code)
+        raw = secrets.token_urlsafe(32)
+        token_hash = hashlib.sha256(raw.encode()).hexdigest()
+        # Für Wegwerf-Adressen und unbestätigte Konten gibt es keinen
+        # 6-stelligen Code: Wegwerf-Adressen bleiben unbestätigbar, und
+        # unbestätigte Konten schließen einen Adresswechsel nur über den
+        # 256-Bit-Link ab (F8/F33).
+        code = None if (wegwerf or unbestaetigt) else _neuer_code()
+        if code is not None:
+            # Nur echte 6-stellige Codes zählen gegen das Zieladressen-Limit
+            # (3/h über alle Konten, F8). Unbestätigte Link-only-Wechsel sind
+            # bereits über Konto- und IP-Limit gebremst und können das Limit
+            # einer fremden Zieladresse nicht füllen.
+            email_code_issue_target_limiter.check(request, subject=neu)
+        store.create_email_verification(
+            int(user["id"]), token_hash, expires, new_email=neu,
+            code_hash=None if code is None else _code_hash(int(user["id"]), code),
+        )
+        if wegwerf:
+            logger.info("Adresswechsel auf Wegwerf-Domain %s (Konto %s) — kein Link",
+                        domain_of(neu), user["id"])
+        else:
+            background.add_task(_send_email_change_link, neu, raw, None,
+                                int(user["id"]), code)
     if alt and not alt.endswith("@local"):
-        background.add_task(_send_email_change_notice, alt, neu, user.get("display_name"),
-                            int(user["id"]))
+        background.add_task(
+            _send_email_change_notice, alt, neu,
+            user.get("display_name") if user.get("email_verified") else None,
+            int(user["id"]),
+        )
     return _to_out(user, _app_access_token(request, user), pending_email=neu)
 
 

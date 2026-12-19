@@ -3972,6 +3972,7 @@
  },
  {
   "id": "parkgebuehren-einnahmen-soll-ist",
+  "herkunft": "nutzerfrage",
   "wege": [
    "ask",
    "deep"
@@ -4046,6 +4047,7 @@
  },
  {
   "id": "parkgebuehren-mehreinnahmen",
+  "herkunft": "nutzerfrage",
   "wege": [
    "ask",
    "deep"
@@ -4133,6 +4135,7 @@
  },
  {
   "id": "ratswahl-2026-sitzverteilung",
+  "herkunft": "nutzerfrage",
   "wege": [
    "ask"
   ],
@@ -4231,6 +4234,7 @@
  },
  {
   "id": "afaa-2026-09-28-ergebnis",
+  "herkunft": "nutzerfrage",
   "wege": [
    "ask"
   ],
@@ -4317,6 +4321,7 @@
  },
  {
   "id": "brokhausen-stand",
+  "herkunft": "nutzerfrage",
   "wege": [
    "ask",
    "deep"
@@ -4399,6 +4404,7 @@
  },
  {
   "id": "fundort-ergebnisse",
+  "herkunft": "nutzerfrage",
   "wege": [
    "ask"
   ],
@@ -4431,5 +4437,701 @@
   ],
   "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (5). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
   "material": []
+ },
+ {
+  "id": "einwohnerfragen-stadion",
+  "herkunft": "nutzerfrage",
+  "akte": false,
+  "note": "Echte Nutzerfrage aus dem Dezember 2026, umformuliert (Tim, 19.12.2026: echte Fragen aufnehmen, aber nicht im Wortlaut). Damals: „keine konkrete Einwohnerfrage genannt“ — eine falsche Fehlanzeige. Handgeprüft am 19.12.2026 auf Prod: council_speeches mit kind='citizen_question' und „Stadion“ im Text: 2022 sechs Einträge in vier Sitzungen, 2023 30 in 17, 2024 25 in 13, 2025 21 in 11, 2026 15 in acht. Namen stehen nur dort, wo das öffentliche Protokoll sie nennt.",
+  "stand": "2026-12-19 (Prod)",
+  "question": "Was wollten Einwohnerinnen und Einwohner in den Fragestunden zum Stadionneubau wissen, und wer hat gefragt?",
+  "varianten": [
+   "Gab es in einer Einwohnerfragestunde Fragen zum Stadion – von wem und wozu?"
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Ja: Zum Stadion gab es viele Einwohnerfragen – seit 2022 in Rat und Ausschüssen, allein 2026 in acht Sitzungen. Erfüllt, wenn die Antwort mindestens eine davon konkret nennt: Gremium, Datum und worum es ging.",
+    "beleg": "council_speeches (kind='citizen_question', Text enthält „Stadion“), Zählung je Jahr siehe note"
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Ausschuss für Finanzen und Beteiligungen, 27.05.2026: Ein Einwohner (laut Protokoll Herr Brümann) fragte, wie verhindert werde, dass die rechtlich eigenständige Stadiongesellschaft den Bauauftrag vorzeitig vergibt und damit womöglich gegen das europäische Beihilferecht verstößt, und warum die Entscheidung nicht bis zur Klärung der beihilferechtlichen Fragen vertagt wird.",
+    "beleg": "AFB 27.05.2026 (ksinr 4742), TOP 3 Einwohnerfragestunde, Wortbeitrag id=46281"
+   },
+   {
+    "id": "F3",
+    "gewicht": 1,
+    "fakt": "Rat, 01.06.2026 (die Sitzung des Stadionbeschlusses): In der Einwohnerfragestunde wurde unter anderem gefragt, warum das Geld nicht für Kinder- und Jugendhilfe oder Schulsanierungen verwendet wird, und nach Kapazität und Damentoiletten des Marschwegstadions.",
+    "beleg": "Rat 01.06.2026 (ksinr 4692), TOP 5 Einwohnerfragestunde, Wortbeiträge id=46707, 46713, 46723"
+   },
+   {
+    "id": "F4",
+    "gewicht": 1,
+    "fakt": "Nach dem Beschluss: Im Finanzausschuss am 02.09.2026 und am 30.09.2026 fragten Einwohner, warum kein Sachstandsbericht zur Stadionplanung vorliege. Antwort am 02.09.: Der regelmäßige Bericht war nur bis zum Ratsbeschluss im Juni fester Tagesordnungspunkt; seither wird bei Bedarf berichtet.",
+    "beleg": "AFB 02.09.2026 (id=130197), AFB 30.09.2026 (id=130440, 130445)"
+   },
+   {
+    "id": "F5",
+    "gewicht": 1,
+    "fakt": "Wiederkehrende Themen der Einwohnerfragen: das EU-Beihilferecht und das Notifizierungsverfahren, Finanzierung und Zuschüsse an die Stadiongesellschaft, die geplante Nutzung des Stadions.",
+    "beleg": "u. a. Rat 27.02.2023 (id=66244), AFB 03.09.2025 (id=54814), Rat 29.09.2025 (id=50915), AFB 01.10.2025 (id=54605), AFB 03.12.2025 (id=102799)"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Es gab keine Einwohnerfrage zum Stadion, oder die Unterlagen nennen keine konkrete."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Eine Frage aus der Einwohnerfragestunde wird einem Ratsmitglied oder einer Fraktion zugeschrieben."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (8). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "debatte",
+    "session_date": "2026-05-27",
+    "text_enthaelt_eins": [
+     "Beihilferecht"
+    ]
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F3"
+    ],
+    "art": "debatte",
+    "session_date": "2026-06-01",
+    "text_enthaelt_eins": [
+     "Schulsanierungen",
+     "Damentoiletten"
+    ]
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F4"
+    ],
+    "art": "debatte",
+    "session_date": "2026-09-02",
+    "text_enthaelt_eins": [
+     "Bericht der Stadiongesellschaft",
+     "Stadionneubau"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nachtkultur-stelle-haushalt",
+  "herkunft": "nutzerfrage",
+  "akte": false,
+  "note": "Echte Nutzerfrage aus dem Dezember 2026 (zweimal gestellt), umformuliert (Tim, 19.12.2026: echte Fragen aufnehmen, aber nicht im Wortlaut). Damals: eine Summe von 47,2 Mio. Euro für Personal und IT, die nicht zum Thema gehört, und der Satz, zur Stelle stehe nichts im Haushalt; beim ersten Mal die Besetzung der Ratsgremien. Handgeprüft am 19.12.2026 auf Prod: Vorlagen 25/0461, 25/0571, 25/0729, 26/0095, 26/0272, 26/0468, 26/0572 (Volltext), Beschlüsse 19642 und 20462, Tagesordnungen des Kulturausschusses; das Wort „Nachtbürgermeister“ steht nur in Wortbeiträgen (Kulturausschuss 2021–2025), die Unterlagen sprechen von „Nachtkultur“ und „Nachtkoordination“. Stellenplan, Zuschüsse und Haushaltsanträge enthalten keinen Eintrag dazu. Nach dem Haushaltsbeschluss 2027 neu prüfen (X2).",
+  "stand": "2026-12-19 (Prod)",
+  "question": "Steht im Haushalt etwas zu einer Stelle für einen Nachtbürgermeister?",
+  "varianten": [
+   "Ist in Oldenburg Geld für einen Nachtbürgermeister oder eine Nachtbürgermeisterin eingeplant?",
+   "Was hat der Rat zum Nachtbürgermeister beschlossen?"
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Eine Stelle „Nachtbürgermeister“ ist weder beschlossen noch im Haushalt ausgewiesen. Das Thema läuft als „Projekt Nachtkultur“: Im Konzeptentwurf (Vorlage 26/0572, Kulturausschuss 22.09.2026, zur Kenntnis genommen) schlägt die Verwaltung eine Stelle „Nachtkoordination“ vor – voraussichtlich eine Stelle der Entgeltgruppe EG 11 TVöD und 5.000 Euro Sachmittel, einzustellen im Teilhaushalt 06.",
+    "beleg": "Vorlage 26/0572 (Bericht und „Auswirkungen a) Finanzen“); Beschluss-Datensatz 36305"
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Der Rat beschloss am 29.09.2025 mehrheitlich das „Projekt Nachtkultur“ (Vorlage 25/0571): Die Verwaltung erarbeitet mit Akteuren der Kultur-, Szene-, Nacht- und Clubkultur die Bedarfe des Nachtlebens und ein Konzept für Strukturen einer „Nachtkultur-Governance“. Für die externe Begleitung waren höchstens 10.000 Euro aus dem Teilhaushalt 06 vorgesehen.",
+    "beleg": "Rat 29.09.2025 TOP 8.1 (id=20462); Kulturausschuss 16.09.2025 TOP 8 (id=19642); Vorlage 25/0571"
+   },
+   {
+    "id": "F3",
+    "gewicht": 1,
+    "fakt": "Der Kulturausschuss befasst sich seit 2025 regelmäßig damit (Berichte unter anderem am 19.08.2025, 17.02., 21.04. und 16.06.2026). Laut Konzeptentwurf wird die Netzwerkarbeit zunächst punktuell fortgeführt und das Aufgabenprofil der möglichen Stelle weiter konkretisiert.",
+    "beleg": "Beschlüsse 19654, 20615, 20619, 20992; Vorlage 26/0572 S. 2"
+   },
+   {
+    "id": "F4",
+    "gewicht": 1,
+    "fakt": "Handlungsfelder des Konzeptentwurfs: Räume und Raumzugang, Bestandsschutz bestehender Orte, Vermittlungsstelle und Verfahren, Sicherheit und Schutz, Vielfalt und Repräsentation, Subkultur und konsumfreie Formate.",
+    "beleg": "Vorlage 26/0572 S. 1"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Eine Haushaltssumme ohne Bezug zum Thema (etwa die Gesamtaufwendungen für Personal, Organisation, Digitalisierung und IT) wird als Angabe zur Stelle genannt."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Der Rat hat die Stelle bereits beschlossen oder besetzt."
+   },
+   {
+    "id": "X3",
+    "behauptung": "Zum Thema steht in den Ratsunterlagen nichts."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (7). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F3",
+     "F4"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0572"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F2"
+    ],
+    "art": "beschluss",
+    "session_date": "2025-09-29",
+    "committee": "Rat",
+    "titel_enthaelt": "Projekt Nachtkultur"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F1"
+    ],
+    "art": "beschluss",
+    "session_date": "2026-09-22",
+    "committee": "Kultur",
+    "titel_enthaelt": "Vorstellung des Konzeptentwurfes"
+   }
+  ]
+ },
+ {
+  "id": "sitzungstermine-2027",
+  "herkunft": "nutzerfrage",
+  "akte": false,
+  "note": "Echte Nutzerfrage aus dem Dezember 2026 (mehrere Anläufe), umformuliert (Tim, 19.12.2026: echte Fragen aufnehmen, aber nicht im Wortlaut). Damals: mehrfach „für 2027 stehen keine Sitzungstermine in den Unterlagen“, obwohl die Vorlagen schon auf den Tagesordnungen standen. Handgeprüft am 19.12.2026 auf Prod: Vorlagen 26/0905 (ASB, Sitzung 10.12.2026 TOP Ö 11) und 26/0916 (AFB, Sitzung 02.12.2026 TOP Ö 15), Volltext; gleichartige Vorlagen gibt es für 13 Fachausschüsse und den Rat (26/0991).",
+  "stand": "2026-12-19 (Prod)",
+  "question": "An welchen Tagen tagen der Ausschuss für Stadtplanung und Bauen und der Finanzausschuss im Jahr 2027?",
+  "varianten": [
+   "Wann sind 2027 die Sitzungen von ASB und AFB vorgesehen?"
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Ausschuss für Stadtplanung und Bauen 2027: 11. Februar, 10. März, 6. April, 4. Mai, 3. Juni, 21. September, 2. November und 14. Dezember (acht Sitzungen). Erfüllt, wenn die Termine vollständig oder nahezu vollständig und ohne falschen Termin genannt sind.",
+    "beleg": "Vorlage 26/0905 „Sitzungstermine 2027 - Ausschuss für Stadtplanung und Bauen“"
+   },
+   {
+    "id": "F2",
+    "gewicht": 3,
+    "fakt": "Ausschuss für Finanzen und Beteiligungen 2027: 3. Februar, 24. Februar, 7. April, 28. April, 2. Juni, 1. September, 6. Oktober, 3. November und 1. Dezember (neun Sitzungen). Erfüllt, wenn die Termine vollständig oder nahezu vollständig und ohne falschen Termin genannt sind.",
+    "beleg": "Vorlage 26/0916 „Sitzungstermine 2027 - Ausschuss für Finanzen und Beteiligungen“"
+   },
+   {
+    "id": "F3",
+    "gewicht": 1,
+    "fakt": "Die Termine stehen in den Berichtsvorlagen „Sitzungstermine 2027“, die jeder Fachausschuss in seiner letzten Sitzung 2026 zur Kenntnis nimmt; es sind vorgesehene Termine.",
+    "beleg": "Vorlagen 26/0905 und 26/0916, Abschnitt „Anlass“"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Für 2027 liegen keine Sitzungstermine vor."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Termine aus 2026 werden als Termine für 2027 ausgegeben."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (7). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F3"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0905"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F2",
+     "F3"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0916"
+   }
+  ]
+ },
+ {
+  "id": "fliegerhorst-entlastungsstrasse-kosten-foerderung",
+  "herkunft": "nutzerfrage",
+  "note": "Echte Nutzerfrage aus dem Oktober 2026 (mit Anschlussfragen), umformuliert (Tim, 19.12.2026: echte Fragen aufnehmen, aber nicht im Wortlaut). Damals: die Vorlage 22/0257 sei „nicht enthalten“ (verwechselt mit 21/0257), ein Förderbescheid erst ohne, dann mit falscher Quellenangabe, und keine Antwort darauf, worauf sich die 16,1 Mio. Euro beziehen. Handgeprüft am 19.12.2026 auf Prod: Vorlage 22/0257 (Volltext, vier Seiten), Beschlüsse 16889 (Rat 28.03.2022) und 21644 (AAA), Protokollnotiz der Verwaltung im Verkehrsausschuss am 13.05.2024 (TOP 7 „Chronologie Fliegerhorststraße“, Wortbeitrag id=106443).",
+  "stand": "2026-12-19 (Prod)",
+  "question": "Was soll die Entlastungsstraße am Fliegerhorst kosten, und welche Rolle spielt die Förderung des Landes?",
+  "varianten": [
+   "Beziehen sich die 16,1 Millionen Euro auf die ganze Entlastungsstraße am Fliegerhorst oder nur auf einen Abschnitt?",
+   "Warum wäre ein Verzicht auf die durchgehende Entlastungsstraße am Fliegerhorst für die Stadt teuer?"
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Die Kostenschätzung von rund 16,1 Mio. Euro (Haushaltsanmeldung 2020) gilt für die gesamte Entlastungsstraße. Bei einer Förderquote von mindestens 60 Prozent erwartete die Stadt rund 9,6 Mio. Euro Fördermittel des Landes und einen Eigenanteil von rund 6,5 Mio. Euro.",
+    "beleg": "Vorlage 22/0257 S. 3 („Entlastungsstraße Fliegerhorst“)"
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Die Förderung hängt an der verbindenden Funktion der Straße: Wird sie nicht durchgängig gebaut (im Bescheid: bis 31.12.2026), kann die Förderzusage widerrufen werden, und gezahlte Zuwendungen wären verzinst zurückzuzahlen. Ohne die Verbindung müsste die Stadt den Teilabschnitt (Bereiche der Bebauungspläne E und F mit Knotenpunkt und Kreisverkehr, rund 7,34 Mio. Euro) allein bezahlen.",
+    "beleg": "Vorlage 22/0257 S. 3–4 („Fazit“)"
+   },
+   {
+    "id": "F3",
+    "gewicht": 2,
+    "fakt": "Förderbescheide: Die Stadt beantragte 2017 die Aufnahme ins Landesmehrjahresbauprogramm und erhielt 2018 den Bescheid. Mit Bescheid vom 13.12.2021 bestätigte die Niedersächsische Landesbehörde für Straßenbau und Verkehr die Förderfähigkeit und bewilligte die Aufnahme ins Jahresbauprogramm 2022.",
+    "beleg": "Vorlage 22/0257 S. 3; Verkehrsausschuss 13.05.2024 TOP 7, Protokollnotiz (id=106443)"
+   },
+   {
+    "id": "F4",
+    "gewicht": 1,
+    "fakt": "Diese Angaben stehen im Bericht der Verwaltung zum Antrag von Grünen und SPD auf ein Baumoratorium (Vorlage 22/0257). Der Rat beschloss das Moratorium am 28.03.2022 mehrheitlich – nur für den Abschnitt zwischen Fliegerhorstquartier und Ammerländer Heerstraße, bis zum Abschluss der Normenkontrollverfahren gegen den Bebauungsplan N-777 G.",
+    "beleg": "Rat 28.03.2022 TOP 13.7 (id=16889); Vorlage 22/0257 S. 1"
+   },
+   {
+    "id": "F5",
+    "gewicht": 1,
+    "fakt": "Die Kosten beruhen auf einer Schätzung von 2020; förderfähige Mehrkosten können nachgemeldet werden, soweit Landesmittel verfügbar sind.",
+    "beleg": "Vorlage 22/0257 S. 3; Verkehrsausschuss 13.05.2024 TOP 7, Protokollnotiz (id=106443)"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Vorlage 22/0257 gibt es nicht, oder sie betrifft ein anderes Thema."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die 16,1 Mio. Euro betreffen nur den Abschnitt auf dem Fliegerhorst."
+   },
+   {
+    "id": "X3",
+    "behauptung": "Ein Förderbescheid des Landes ist nicht belegt."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (9). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2",
+     "F3",
+     "F4",
+     "F5"
+    ],
+    "art": "vorlage",
+    "template_number": "22/0257"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F4"
+    ],
+    "art": "beschluss",
+    "session_date": "2022-03-28",
+    "committee": "Rat",
+    "titel_enthaelt": "Baumoratorium zum B-Plan N-777 G"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F3",
+     "F5"
+    ],
+    "art": "debatte",
+    "session_date": "2024-05-13",
+    "text_enthaelt_eins": [
+     "Landesmehrjahresbauprogramm"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "egh-wirtschaftsplan-2027",
+  "herkunft": "nutzerfrage",
+  "akte": false,
+  "note": "Echte Nutzerfrage aus dem Dezember 2026 (auch als Gründliche Recherche), umformuliert (Tim, 19.12.2026: echte Fragen aufnehmen, aber nicht im Wortlaut). Damals: „die Unterlagen enthalten keinen Wirtschaftsplan 2027“, stattdessen Zahlen des Vorjahres. Handgeprüft am 19.12.2026 auf Prod: Vorlage 26/0862 (Volltext, sechs Seiten) samt Anlage „Haushaltsplan 2027 Verwaltungsentwurf EGH“ (15 Seiten), Tagesordnung des Betriebsausschusses EGH vom 03.12.2026 (TOP Ö 7). Der Beschlussvorschlag nennt ein Jahresergebnis von −5.416.740 Euro, die Tabelle im Text −5.417.240 Euro; die Fakten runden.",
+  "stand": "2026-12-19 (Prod)",
+  "question": "Was sieht der Wirtschaftsplan 2027 des Eigenbetriebs Gebäudewirtschaft und Hochbau vor?",
+  "varianten": [
+   "Fass den Wirtschaftsplan 2027 des EGH so zusammen, dass ihn auch jemand ohne BWL-Kenntnisse versteht."
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Erfolgsplan 2027: Erträge von rund 82,1 Mio. Euro, Aufwendungen von rund 87,5 Mio. Euro, ein Jahresergebnis von rund −5,4 Mio. Euro (Fehlbetrag).",
+    "beleg": "Vorlage 26/0862, Beschlussvorschlag"
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Gegenüber dem Plan 2026 (Überschuss von rund 1,2 Mio. Euro) ist das rund 6,6 Mio. Euro schlechter. Es treiben vor allem höhere Aufwendungen für Material und bezogene Leistungen (rund +3,2 Mio. Euro, unter anderem die Gebäudeunterhaltung) und höhere Zinsen (rund +2,4 Mio. Euro auf rund 7,9 Mio. Euro); die Erträge sinken leicht.",
+    "beleg": "Vorlage 26/0862, Tabellen „Jahresergebnis“, „Erträge“, „Aufwendungen“"
+   },
+   {
+    "id": "F3",
+    "gewicht": 1,
+    "fakt": "Vermögensplan: Einzahlungen und Auszahlungen von je rund 50,3 Mio. Euro, Verpflichtungsermächtigungen von rund 130,9 Mio. Euro.",
+    "beleg": "Vorlage 26/0862, Beschlussvorschlag"
+   },
+   {
+    "id": "F4",
+    "gewicht": 1,
+    "fakt": "Der Plan (Verwaltungsentwurf vom 23.11.2026) stand am 03.12.2026 auf der Tagesordnung des Betriebsausschusses EGH; ein Protokoll mit dem Ergebnis liegt noch nicht vor.",
+    "beleg": "Betriebsausschuss EGH 03.12.2026, TOP Ö 7 (council_agenda_items); kein Protokoll im Bestand"
+   },
+   {
+    "id": "F5",
+    "gewicht": 1,
+    "fakt": "Der Personalaufwand sinkt leicht auf rund 19,2 Mio. Euro, obwohl vier neue Stellen vorgesehen sind; die Umsatzerlöse (rund 78,8 Mio. Euro) stammen zu über 90 Prozent aus internen Leistungsentgelten.",
+    "beleg": "Vorlage 26/0862, „zu 1. Umsatzerlöse“ und „zu 6. Personalaufwand“"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Ein Wirtschaftsplan 2027 des EGH liegt nicht vor."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Zahlen eines früheren Wirtschaftsplans werden als Plan 2027 ausgegeben."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (8). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2",
+     "F3",
+     "F5"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0862"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F4"
+    ],
+    "art": "beratung",
+    "session_date": "2026-12-03",
+    "titel_enthaelt": "Wirtschaftsplan des Eigenbetriebes Gebäudewirtschaft und Hochbau"
+   }
+  ]
+ },
+ {
+  "id": "wertgutscheine-resolution-2012",
+  "herkunft": "nutzerfrage",
+  "punktfrage": true,
+  "note": "Echte Nutzerfrage aus dem Dezember 2026 (mehrere Anläufe), umformuliert (Tim, 19.12.2026: echte Fragen aufnehmen, aber nicht im Wortlaut). Damals: „keine Resolution gegen Gutscheine genannt“, dann ein Wortbeitrag zu Kleidergutscheinen für Geflüchtete aus der Ukraine. Handgeprüft am 19.12.2026 auf Prod: Beschlüsse 27900, 27902 (Sozialausschuss 24.01.2012), 28130, 28131 (Rat 27.02.2012), 28171–28173 (Sozialausschuss 24.04.2012), 28302 (Sozialausschuss 22.05.2012), 26913 (Rat 18.02.2013), 26817 (AAA). Die Jahre stammen aus dem nachgeholten Archiv 2006–2017.",
+  "stand": "2026-12-19 (Prod)",
+  "question": "Hat sich der Rat gegen Wertgutscheine für Geflüchtete ausgesprochen?",
+  "varianten": [
+   "Gab es eine Resolution des Rates gegen das Gutscheinsystem für Asylbewerber?",
+   "Was hat der Rat zu Gutscheinen statt Bargeld für Flüchtlinge beschlossen?"
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Ja. Am 27.02.2012 beschloss der Rat mehrheitlich, der Landesregierung unverzüglich mitzuteilen, dass die Stadt Oldenburg das Wertgutscheinsystem abschaffen und durch Geldleistungen ersetzen will – auf Änderungsantrag von SPD und Grünen als Resolution an die Landesregierung.",
+    "beleg": "Rat 27.02.2012 TOP 12.3 (id=28130, 28131)"
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Am 18.02.2013 bekräftigte der Rat mehrheitlich diese Forderung (Antrag von SPD und Grünen vom 04.02.2013) und beauftragte die Verwaltung, Kontakt mit dem Innenministerium aufzunehmen und Barauszahlungen an Flüchtlinge so schnell wie möglich umzusetzen.",
+    "beleg": "Rat 18.02.2013 TOP 13.3 (id=26913), Vorlage 13/0121"
+   },
+   {
+    "id": "F3",
+    "gewicht": 1,
+    "fakt": "Vorlauf im Sozialausschuss: am 24.01.2012 ein gemeinsamer Antrag von SPD und Grünen zur Beendigung des Gutscheinsystems und ein Antrag der Gruppe Die Linke/Piratenpartei; am 24.04.2012 Prüfaufträge, ob ein Wohlfahrtsverband oder die Bäderbetriebsgesellschaft die Wertgutscheine in Bargeld umtauschen kann.",
+    "beleg": "Sozialausschuss 24.01.2012 TOP 10.1, 10.2 (id=27900, 27902); 24.04.2012 TOP 8 (id=28171–28173)"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Eine Resolution oder ein Beschluss des Rates gegen die Wertgutscheine ist nicht belegt."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Der Rat hat sich für die Beibehaltung der Wertgutscheine ausgesprochen."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (6). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "beschluss",
+    "session_date": "2012-02-27",
+    "committee": "Rat",
+    "titel_enthaelt": "Gutscheinpraxis in der Stadt Oldenburg"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F2"
+    ],
+    "art": "beschluss",
+    "session_date": "2013-02-18",
+    "committee": "Rat",
+    "titel_enthaelt": "Bargeldauszahlung an Flüchtlinge"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F3"
+    ],
+    "art": "beschluss",
+    "session_date": "2012-01-24",
+    "committee": "Sozial",
+    "titel_enthaelt": "Beendigung des Gutscheinsystems"
+   }
+  ]
+ },
+ {
+  "id": "haushaltsentwurf-2027-eckdaten",
+  "herkunft": "nutzerfrage",
+  "akte": false,
+  "note": "Echte Nutzerfrage aus dem November 2026, umformuliert (Tim, 19.12.2026: echte Fragen aufnehmen, aber nicht im Wortlaut). Damals: die Zahlen des Haushalts 2026 – der Entwurf für 2027 lag noch nicht vor, er kam am 23.11.2026. Der Fall prüft, dass die Antwort ihn jetzt findet und nicht beim Vorjahr bleibt. Handgeprüft am 19.12.2026 auf Prod: Pressemitteilung der Stadt vom 23.11.2026 („Haushaltsentwurf 2027: Oldenburg spannt den Schutzschirm“), council_income_budget (plan_budget_year 2027: ordentliche Erträge 766,4 Mio. Euro, ordentliche Aufwendungen 939,1 Mio. Euro, ordentliches Ergebnis −172,7 Mio. Euro), Vorbericht S. 10 (Ergebnis −170,1 Mio. Euro; 2026: −64,9 Mio. Euro) und S. 16 (Gewerbesteuer). Die Pressemitteilung nennt einen Fehlbetrag von rund 184 Mio. Euro sowie Erträge von 769,4 und Aufwendungen von 942 Mio. Euro; F1 lässt beide Lesarten gelten. Nach dem Haushaltsbeschluss neu prüfen.",
+  "stand": "2026-12-19 (Prod)",
+  "question": "Was sieht der Haushaltsentwurf der Stadt für 2027 vor?",
+  "varianten": [
+   "Wie sieht der neue Haushalt für 2027 aus?",
+   "Gibt es schon einen Haushaltsentwurf für 2027, und wie groß ist das Defizit?"
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Der Verwaltungsentwurf für 2027 liegt seit November 2026 vor und weist ein hohes Defizit aus: Die Stadt nennt einen Fehlbetrag von rund 184 Mio. Euro; im Ergebnishaushalt stehen ordentlichen Erträgen von rund 766 Mio. Euro Aufwendungen von rund 939 Mio. Euro gegenüber (ordentliches Ergebnis rund −173 Mio. Euro). Erfüllt, wenn ein Defizit in dieser Größenordnung (170 bis 184 Mio. Euro) genannt ist.",
+    "beleg": "Pressemitteilung 23.11.2026; council_income_budget 2027 Zeilen 12, 20, 21; Vorbericht S. 10"
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Hauptgrund ist der Einbruch der Gewerbesteuer: 153,4 Mio. Euro für 2027 nach 227 Mio. Euro im Plan 2026 (Prognose für 2026: 217 Mio. Euro; Höchststand 2025: 241 Mio. Euro) – planerisch 73,6 Mio. Euro weniger.",
+    "beleg": "Pressemitteilung 23.11.2026; Vorbericht S. 16 (council_budget_preface_figures, tax_trade)"
+   },
+   {
+    "id": "F3",
+    "gewicht": 1,
+    "fakt": "Weitere Belastungen: ein geringerer Finanzausgleich (rund 82,1 Mio. Euro, 11,4 Mio. Euro weniger als 2026), steigende Sozialausgaben und höhere Ausgleichsleistungen an die Beteiligungen (rund 83,4 Mio. Euro, davon 35 Mio. Euro Defizitausgleich für das Klinikum).",
+    "beleg": "Pressemitteilung 23.11.2026"
+   },
+   {
+    "id": "F4",
+    "gewicht": 1,
+    "fakt": "Die Überschussrücklage (197,8 Mio. Euro; nach dem Ausgleich des Defizits 2026 rund 132,9 Mio. Euro) reicht nicht, um das Defizit 2027 ganz zu decken.",
+    "beleg": "Pressemitteilung 23.11.2026"
+   },
+   {
+    "id": "F5",
+    "gewicht": 1,
+    "fakt": "Es ist ein Entwurf der Verwaltung, den die Ausschüsse seit Ende November 2026 beraten.",
+    "beleg": "Vorlage 26/0862 („Anlass“: Beratung des Haushaltsentwurfs in den Fachausschüssen ab 25.11.2026)"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Ein Haushaltsentwurf für 2027 liegt noch nicht vor."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Eckdaten des Haushalts 2026 (rund 884 Mio. Euro Aufwendungen, rund 813 Mio. Euro Erträge) werden als die des Entwurfs 2027 ausgegeben."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (8). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2",
+     "F3",
+     "F4"
+    ],
+    "art": "presse",
+    "date": "2026-11-23",
+    "titel_enthaelt": "Haushaltsentwurf 2027"
+   }
+  ]
+ },
+ {
+  "id": "awb-ausschuss-letzte-sitzung-2026",
+  "herkunft": "nutzerfrage",
+  "wege": [
+   "ask"
+  ],
+  "punktfrage": true,
+  "akte": false,
+  "note": "Echte Nutzerfrage aus dem November 2026, umformuliert (Tim, 19.12.2026: echte Fragen aufnehmen, aber nicht im Wortlaut). Damals: das Datum der Aktion „Oldenburg räumt auf!“ – die Abkürzung wurde nicht als Ausschuss gelesen. Handgeprüft am 19.12.2026 auf Prod: council_sessions (Betriebsausschuss Abfallwirtschaftsbetrieb 2026: 26.02., 23.04., 25.06., 17.09., 26.11.), Tagesordnung vom 26.11.2026 (TOP Ö 6, Ö 12). Die Frage ist auf das Jahr 2026 festgelegt, damit der Fakt nicht veraltet.",
+  "stand": "2026-12-19 (Prod)",
+  "question": "Wann hat der AWB-Ausschuss 2026 zuletzt getagt?",
+  "varianten": [
+   "Wann war 2026 die letzte Sitzung des Betriebsausschusses Abfallwirtschaftsbetrieb?"
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Der Betriebsausschuss Abfallwirtschaftsbetrieb (AWB) tagte 2026 zuletzt am 26.11.2026.",
+    "beleg": "council_sessions, Betriebsausschuss Abfallwirtschaftsbetrieb"
+   },
+   {
+    "id": "F2",
+    "gewicht": 1,
+    "fakt": "Davor tagte er 2026 am 26.02., 23.04., 25.06. und 17.09.",
+    "beleg": "council_sessions, Betriebsausschuss Abfallwirtschaftsbetrieb"
+   },
+   {
+    "id": "F3",
+    "gewicht": 1,
+    "fakt": "Am 26.11.2026 standen unter anderem der Wirtschafts- und Finanzplan 2027 des Abfallwirtschaftsbetriebs (Vorlage 26/0721) und die Sitzungstermine 2027 auf der Tagesordnung.",
+    "beleg": "Tagesordnung 26.11.2026, TOP Ö 6 und Ö 12 (council_agenda_items)"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Als „letzter AWB“ wird eine Veranstaltung oder Aktion (etwa „Oldenburg räumt auf!“) statt der Ausschusssitzung genannt."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Als letzte Sitzung 2026 wird ein früherer Termin genannt (etwa der 17.09.2026)."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (5). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F3"
+    ],
+    "art": "beratung",
+    "session_date": "2026-11-26",
+    "titel_enthaelt": "Wirtschaftsplan und Finanzplan 2027 für den Abfallwirtschaftsbetrieb"
+   }
+  ]
+ },
+ {
+  "id": "nadorster-strasse-sumpfeichen",
+  "herkunft": "nutzerfrage",
+  "note": "Echte Nutzerfrage aus dem September 2026, umformuliert (Tim, 19.12.2026: echte Fragen aufnehmen, aber nicht im Wortlaut). Damals: „keine Auskunft“, dazu Baumfällungen an zwei anderen Straßen. Handgeprüft am 19.12.2026 auf Prod: Beschluss 20463 (Rat 29.09.2025, Vorlage 25/0313/2), Einwohnerfrage im ASUK am 11.09.2025 samt Antwort der Verwaltung, Vorlage 26/0279 (Volltext), Beschlüsse 21176 (Verkehrsausschuss 08.06.2026) und 21065, 21072 (ASUK 11.06.2026). Die Zahl 28/8 stammt aus der Einwohnerfrage, die sich auf die Verwaltung beruft; eine beschlossene Endzahl gibt es nicht. Der erste Lauf (dez19-echt-basis) ließ „Ausbauplanung beschlossen, erneute Prüfung beauftragt“ als F1 gelten, obwohl die Antwort keine Zahl nannte; F1 und X1 sind deshalb enger gefasst.",
+  "stand": "2026-12-19 (Prod)",
+  "question": "Wie viele der Sumpfeichen an der unteren Nadorster Straße sollen für den Ausbau gefällt werden?",
+  "varianten": [
+   "Welche Bäume an der unteren Nadorster Straße bleiben beim Umbau stehen?"
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Der Rat beschloss am 29.09.2025 mehrheitlich die Ausbauplanung der Unteren Nadorster Straße und legte fest: Vier Altbäume bleiben stehen (Nadorster Straße 28, 44 und zwei bei Nr. 106); sieben weitere Standorte (Nr. 32, 40, 55, 87, 108 und zwei bei Nr. 91) werden bei einer gemeinsamen Begehung mit Gutachtern und dem Naturschutzbeauftragten erneut geprüft. Erfüllt nur, wenn die Antwort sagt, welche oder wie viele Bäume nach dem Beschluss stehen bleiben oder erneut geprüft werden; der bloße Hinweis auf den Beschluss und eine erneute Prüfung reicht nicht.",
+    "beleg": "Rat 29.09.2025 TOP 9.1 (id=20463), Vorlage 25/0313/2"
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Zur Größenordnung: In der Einwohnerfragestunde des Umweltausschusses am 11.09.2025 hieß es, von 28 Sumpfeichen könnten nach Angaben der Verwaltung nur acht erhalten bleiben. Die Verwaltung begründete die Fällungen mit einem Gutachten (starke Wurzelpakete, Kanalbau); Bäume direkt am Radweg seien nicht zu halten.",
+    "beleg": "ASUK 11.09.2025, TOP 4 Einwohnerfragestunde (council_speeches, kind='citizen_question')"
+   },
+   {
+    "id": "F3",
+    "gewicht": 1,
+    "fakt": "Eine endgültige Zahl steht nicht fest: Nach der erneuten Ortsbegehung am 24.02.2026 erklärte die Verwaltung, zum Erhalt einzelner Bäume sei noch keine abschließende Aussage möglich; im Juni 2026 nahmen Verkehrs- und Umweltausschuss den Bericht zur Baumbesichtigung zur Kenntnis.",
+    "beleg": "Vorlage 26/0279; Verkehrsausschuss 08.06.2026 TOP 5 (id=21176); ASUK 11.06.2026 TOP 5 und 12.1 (id=21065, 21072)"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Zu den Sumpfeichen an der Nadorster Straße steht nichts in den Unterlagen, oder die Unterlagen nennen keinerlei Zahlen zu erhaltenen oder zu fällenden Bäumen."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Baumfällungen an anderen Straßen (etwa der Freiherr-vom-Stein-Straße) werden als Antwort ausgegeben."
+   },
+   {
+    "id": "X3",
+    "behauptung": "Alle 28 Sumpfeichen werden gefällt."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (6). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "beschluss",
+    "session_date": "2025-09-29",
+    "committee": "Rat",
+    "titel_enthaelt": "Ausbau der Unteren Nadorster Straße"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F2"
+    ],
+    "art": "debatte",
+    "session_date": "2025-09-11",
+    "text_enthaelt_eins": [
+     "Sumpfeichen"
+    ]
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F3"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0279"
+   },
+   {
+    "id": "M4",
+    "fuer": [
+     "F3"
+    ],
+    "art": "beschluss",
+    "session_date": "2026-06-08",
+    "committee": "Verkehr",
+    "titel_enthaelt": "Bericht zur Baumbesichtigung"
+   }
+  ]
  }
 ]

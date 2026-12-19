@@ -171,9 +171,11 @@ without mail sending they would otherwise be active immediately, on the dev
 LLM key) and **no indexing**: `robots.ts` blocks everything in the dev build,
 and Caddy additionally sends `X-Robots-Tag: noindex`. **Every push to the
 `dev` branch** deploys there (`.github/workflows/deploy-dev.yml`, without a
-test gate — the tests run on every PR). The dev VM pulls via `git fetch` +
-`reset --hard`, builds the frontend and the backend dependencies and switches
-over **blue/green** (since 12/2026, [`deploy/blaugruen/README.md`](../../deploy/blaugruen/README.md)):
+test gate — the tests run on every PR). The runner builds the frontend (since
+12/2026 — `next build` needed about 6 GB on the VM) and copies it over; the
+dev VM pulls via `git fetch` + `reset --hard`, installs the backend
+dependencies, unpacks the build after checking it belongs to that commit and
+switches over **blue/green** (since 12/2026, [`deploy/blaugruen/README.md`](../../deploy/blaugruen/README.md)):
 the new state starts as the second colour next to the running one, is
 smoke-tested, an nginx switch on the VM flips `:3000` and `127.0.0.1:8000` over,
 and only then does the old colour stop — no gap between stop and start any

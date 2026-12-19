@@ -9,14 +9,21 @@ ohne Recht, abgemeldetes Konto, getrennte Verbindung.
 from __future__ import annotations
 
 import base64
+import gzip
 import hashlib
 import json
 import os
+import socket
 import sys
+import threading
+import time
+import zlib
 from datetime import timedelta
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+import httpcore
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "web" / "backend"))
@@ -28,6 +35,8 @@ from app.routers import mcp_oauth  # noqa: E402
 from council.scraper import AgendaItem, CouncilSession  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
 from kern.store import USER_OWNED_TABLES, Store  # noqa: E402
+
+_ECHTES_CIMD_ABRUFEN = mcp_oauth.cimd_abrufen
 
 RATSLOTSE_DB = os.environ["RATSLOTSE_DB"]
 COUNCIL_DB = os.environ["COUNCIL_DB"]
@@ -529,6 +538,362 @@ def test_cimd_adressen(cid):
 def test_cimd_holt_nichts_aus_dem_eigenen_netz():
     for host in ("127.0.0.1", "10.10.10.14", "100.118.52.13", "169.254.169.254", "::1", "localhost"):
         assert not mcp_oauth._oeffentlich(host), host
+
+
+def _lokaler_cimd_server(handler_cls):
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler_cls)
+    t = threading.Thread(target=server.serve_forever, daemon=True)
+    t.start()
+    return server, t
+
+
+def test_cimd_dns_frist_und_einmalige_aufloesung(monkeypatch):
+    """Langsames DNS wird an CIMD_TIMEOUT_S abgebrochen; normale Abrufe lösen
+    genau einmal auf und behalten Host-Kopf sowie TLS-SNI."""
+    # 1) Trödelnder Nameserver darf den Abruf nicht über CIMD_TIMEOUT_S ziehen.
+    freigeben = threading.Event()
+    langsame_aufrufe: list[tuple[str, int]] = []
+
+    def langsames_dns(host, port, *args, **kwargs):
+        langsame_aufrufe.append((str(host), int(port)))
+        freigeben.wait(timeout=2.0)
+        return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("93.184.216.34", int(port)))]
+
+    monkeypatch.setattr(mcp_oauth.socket, "getaddrinfo", langsames_dns)
+    monkeypatch.setattr(mcp_oauth, "CIMD_TIMEOUT_S", 0.15)
+    try:
+        start = time.monotonic()
+        ergebnis = _ECHTES_CIMD_ABRUFEN("https://slow-dns.example.org/client.json")
+        dauer = time.monotonic() - start
+        assert ergebnis == "Client-Steckbrief nicht abrufbar."
+        assert dauer < 0.7
+        assert langsame_aufrufe == [("slow-dns.example.org", 443)]
+    finally:
+        freigeben.set()
+
+    # 2) Gemischte öffentliche + private Antwort wird nach einem Lookup abgewiesen.
+    gemischt_aufrufe: list[str] = []
+
+    def gemischtes_dns(host, port, *args, **kwargs):
+        gemischt_aufrufe.append(str(host))
+        return [
+            (socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("93.184.216.34", int(port))),
+            (socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("127.0.0.1", int(port))),
+        ]
+
+    monkeypatch.setattr(mcp_oauth.socket, "getaddrinfo", gemischtes_dns)
+    monkeypatch.setattr(mcp_oauth, "CIMD_TIMEOUT_S", 2.0)
+    assert _ECHTES_CIMD_ABRUFEN("https://rebinding.example.org/client.json") == (
+        "Die Adresse des Client-Steckbriefs ist nicht öffentlich erreichbar."
+    )
+    assert gemischt_aufrufe == ["rebinding.example.org"]
+
+    # 3) Normaler Abruf ruft getaddrinfo genau einmal auf und behält Host-Kopf & TLS-SNI.
+    gueltig = json.dumps({"client_id": CIMD, "client_name": "ChatGPT",
+                          "redirect_uris": [REDIRECT]}).encode()
+    gesehene_hosts: list[str] = []
+
+    class _HostHandler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            gesehene_hosts.append(self.headers.get("Host", ""))
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(gueltig)))
+            self.end_headers()
+            self.wfile.write(gueltig)
+
+        def log_message(self, format, *args):
+            pass
+
+    server, thread = _lokaler_cimd_server(_HostHandler)
+    try:
+        dns_aufrufe: list[tuple[str, int]] = []
+
+        def einmal_dns(host, port, *args, **kwargs):
+            dns_aufrufe.append((str(host), int(port)))
+            return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("127.0.0.1", int(port)))]
+
+        monkeypatch.setattr(mcp_oauth.socket, "getaddrinfo", einmal_dns)
+        monkeypatch.setattr(mcp_oauth, "_ip_oeffentlich", lambda _ip: True)
+
+        assert _ECHTES_CIMD_ABRUFEN(f"http://agent.example.org:{server.server_port}/client.json") == gueltig
+        assert dns_aufrufe == [("agent.example.org", server.server_port)]
+        assert gesehene_hosts == [f"agent.example.org:{server.server_port}"]
+
+        # Auch bei https wird genau einmal aufgelöst und TLS-SNI bekommt den Hostnamen, nicht die IP.
+        dns_aufrufe.clear()
+        sni_hosts: list[str | None] = []
+
+        def fake_start_tls(self, ssl_context, server_hostname=None, timeout=None):
+            sni_hosts.append(server_hostname)
+            self.close()
+            raise httpcore.ConnectError("stop-after-sni-check")
+
+        monkeypatch.setattr(mcp_oauth._FristStream, "start_tls", fake_start_tls)
+        assert _ECHTES_CIMD_ABRUFEN(f"https://agent.example.org:{server.server_port}/client.json") == (
+            "Client-Steckbrief nicht abrufbar."
+        )
+        assert dns_aufrufe == [("agent.example.org", server.server_port)]
+        assert sni_hosts == ["agent.example.org"]
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+def test_cimd_gesamtfrist_bricht_langsame_antwort_ab(monkeypatch):
+    """Ein tröpfelnder Server darf keinen Arbeitsthread über CIMD_TIMEOUT_S halten."""
+    stop = threading.Event()
+
+    class _TroepfelHandler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", "200")
+            self.end_headers()
+            try:
+                for _ in range(200):
+                    if stop.is_set():
+                        return
+                    self.wfile.write(b" ")
+                    self.wfile.flush()
+                    stop.wait(0.05)
+            except OSError:
+                return
+
+        def log_message(self, format, *args):
+            pass
+
+    server, thread = _lokaler_cimd_server(_TroepfelHandler)
+    try:
+        monkeypatch.setattr(mcp_oauth, "_ip_oeffentlich", lambda _ip: True)
+        monkeypatch.setattr(mcp_oauth, "CIMD_TIMEOUT_S", 0.25)
+        start = time.monotonic()
+        ergebnis = _ECHTES_CIMD_ABRUFEN(f"http://127.0.0.1:{server.server_port}/client.json")
+        dauer = time.monotonic() - start
+        assert ergebnis == "Client-Steckbrief nicht abrufbar."
+        # Ohne Gesamtfrist liefe 200 * 0.05s = 10s, weil jeder Read unter 0.25s bleibt.
+        assert dauer < 1.5
+    finally:
+        stop.set()
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+def test_cimd_gzip_akzeptiert_aber_bombe_und_uebergroesse_abgewiesen(monkeypatch):
+    """Gültiges gzip/deflate-JSON geht durch; zu große Rohdaten und Gzip-Bomben nicht."""
+    gueltig = json.dumps({"client_id": CIMD, "client_name": "ChatGPT",
+                          "redirect_uris": [REDIRECT]}).encode()
+    bombe = gzip.compress(b"\x00" * 500_000)
+    assert len(bombe) < mcp_oauth.CIMD_MAX_BYTES  # klein auf der Leitung, riesig entpackt
+
+    # Gültiges gzip mit riesigem Kommentar-Header (> CIMD_MAX_BYTES roh, aber winzig entpackt):
+    # beweist, dass auch die empfangenen Rohbytes gedeckelt sind.
+    gz_normal = gzip.compress(gueltig)
+    # RFC 1952: Flag 0x10 (FCOMMENT) setzen und Null-terminierten Kommentar nach dem 10-Byte-Header einfügen.
+    gz_roh_zu_gross = (
+        gz_normal[:3] + bytes([gz_normal[3] | 0x10]) + gz_normal[4:10]
+        + (b"A" * (mcp_oauth.CIMD_MAX_BYTES + 500)) + b"\x00"
+        + gz_normal[10:]
+    )
+    assert gzip.decompress(gz_roh_zu_gross) == gueltig
+
+    roh_deflate_c = zlib.compressobj(wbits=-zlib.MAX_WBITS)
+    roh_deflate = roh_deflate_c.compress(gueltig) + roh_deflate_c.flush()
+
+    routen: dict[str, tuple[str | None, bytes]] = {
+        "/gzip": ("gzip", gz_normal),
+        "/deflate-zlib": ("deflate", zlib.compress(gueltig)),
+        "/deflate-raw": ("deflate", roh_deflate),
+        "/bombe": ("gzip", bombe),
+        "/roh-zu-gross": (None, b"x" * (mcp_oauth.CIMD_MAX_BYTES + 1)),
+        "/gzip-roh-zu-gross": ("gzip", gz_roh_zu_gross),
+        "/unbekannt": ("br", gueltig),
+    }
+
+    class _KompHandler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            kodierung, koerper = routen[self.path]
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            if kodierung:
+                self.send_header("Content-Encoding", kodierung)
+            # Chunked / ohne Content-Length erzwingt die Streaming-Prüfung.
+            self.send_header("Transfer-Encoding", "chunked")
+            self.end_headers()
+            try:
+                for i in range(0, len(koerper), 2048):
+                    teil = koerper[i:i + 2048]
+                    self.wfile.write(f"{len(teil):x}\r\n".encode() + teil + b"\r\n")
+                self.wfile.write(b"0\r\n\r\n")
+            except OSError:
+                return
+
+        def log_message(self, format, *args):
+            pass
+
+    server, thread = _lokaler_cimd_server(_KompHandler)
+    try:
+        monkeypatch.setattr(mcp_oauth, "_ip_oeffentlich", lambda _ip: True)
+        basis = f"http://127.0.0.1:{server.server_port}"
+        assert _ECHTES_CIMD_ABRUFEN(f"{basis}/gzip") == gueltig
+        assert _ECHTES_CIMD_ABRUFEN(f"{basis}/deflate-zlib") == gueltig
+        assert _ECHTES_CIMD_ABRUFEN(f"{basis}/deflate-raw") == gueltig
+        assert _ECHTES_CIMD_ABRUFEN(f"{basis}/bombe") == "Client-Steckbrief ist zu groß."
+        assert _ECHTES_CIMD_ABRUFEN(f"{basis}/roh-zu-gross") == "Client-Steckbrief ist zu groß."
+        assert _ECHTES_CIMD_ABRUFEN(f"{basis}/gzip-roh-zu-gross") == "Client-Steckbrief ist zu groß."
+        assert _ECHTES_CIMD_ABRUFEN(f"{basis}/unbekannt") == (
+            "Client-Steckbrief nutzt eine nicht unterstützte Komprimierung."
+        )
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+def test_cimd_bremse_je_adresse_und_parallelitaet(monkeypatch):
+    """CIMD-Abrufe sind je Netzadresse gebremst und serverweit in der Parallelität gedeckelt."""
+    monkeypatch.delenv("DISABLE_RATE_LIMIT", raising=False)
+    monkeypatch.setattr(mcp_oauth, "_cimd_abruf_bremse", mcp_oauth.RateLimiter(2, 600))
+    aufrufe: list[str] = []
+
+    def abrufen(url: str) -> bytes:
+        aufrufe.append(url)
+        return json.dumps({"client_id": url, "client_name": "Agent",
+                           "redirect_uris": [REDIRECT]}).encode()
+
+    monkeypatch.setattr(mcp_oauth, "cimd_abrufen", abrufen)
+    c = TestClient(app)
+
+    u1 = "https://agent1.example.org/client.json"
+    u2 = "https://agent2.example.org/client.json"
+    u3 = "https://agent3.example.org/client.json"
+
+    assert c.get("/api/oauth/authorize", params=_anfrage(u1)).status_code == 200
+    # Bereits im Cache: verbraucht die Abruf-Bremse nicht.
+    assert c.get("/api/oauth/authorize", params=_anfrage(u1)).status_code == 200
+    assert c.get("/api/oauth/authorize", params=_anfrage(u2)).status_code == 200
+    assert len(aufrufe) == 2
+
+    # Dritter ungekachter Abruf von derselben Adresse → 429 ohne Abruf.
+    r429 = c.get("/api/oauth/authorize", params=_anfrage(u3))
+    assert r429.status_code == 429
+    assert len(aufrufe) == 2
+
+    # Parallelitätsdeckel: ein laufender Abruf füllt den einzigen Slot.
+    monkeypatch.setattr(mcp_oauth, "_cimd_abruf_bremse", mcp_oauth.RateLimiter(10, 600))
+    monkeypatch.setattr(mcp_oauth, "_cimd_slots", threading.BoundedSemaphore(1))
+    gestartet = threading.Event()
+    weiter = threading.Event()
+
+    def blockierend(url: str) -> bytes:
+        aufrufe.append(url)
+        gestartet.set()
+        weiter.wait(timeout=5)
+        return json.dumps({"client_id": url, "client_name": "Langsam",
+                           "redirect_uris": [REDIRECT]}).encode()
+
+    monkeypatch.setattr(mcp_oauth, "cimd_abrufen", blockierend)
+
+    # u1 veraltet markieren, um den Stale-Cache-Fallback bei Volllast zu prüfen.
+    store = Store(RATSLOTSE_DB)
+    store._conn.execute("UPDATE mcp_oauth_clients SET fetched = '2020-01-01T00:00:00+00:00' "
+                        "WHERE client_id = ?", (u1,))
+    store._conn.commit()
+    store.close()
+
+    hintergrund_status: list[int] = []
+
+    def lauf_langsam():
+        r = TestClient(app).get("/api/oauth/authorize", params=_anfrage(u3))
+        hintergrund_status.append(r.status_code)
+
+    t = threading.Thread(target=lauf_langsam)
+    t.start()
+    try:
+        assert gestartet.wait(timeout=2)
+        # Ungekachter Client schlägt bei vollem Slot sofort mit 503 fehl.
+        u4 = "https://agent4.example.org/client.json"
+        assert c.get("/api/oauth/authorize", params=_anfrage(u4)).status_code == 503
+        # Veralteter bekannter Client bekommt bei vollem Slot den Cache statt 503.
+        alt = c.get("/api/oauth/authorize", params=_anfrage(u1))
+        assert alt.status_code == 200 and alt.json()["status"] == "login"
+    finally:
+        weiter.set()
+        t.join(timeout=2)
+
+    assert hintergrund_status == [200]
+    # Nach Abschluss ist der Slot wieder frei.
+    assert c.get("/api/oauth/authorize",
+                 params=_anfrage("https://agent5.example.org/client.json")).status_code == 200
+
+
+def test_cimd_cache_hart_gedeckelt_und_aufgeraeumt_auch_bei_refresh(client, monkeypatch):
+    """Ungenutzte CIMD-Zeilen laufen ab und bleiben auch bei Refresh-Schleifen hart gedeckelt."""
+    monkeypatch.setattr(Store, "MCP_CIMD_CACHE_MAX", 3)
+
+    def abrufen(url: str) -> bytes:
+        return json.dumps({"client_id": url, "client_name": "Agent",
+                           "redirect_uris": [REDIRECT]}).encode()
+
+    monkeypatch.setattr(mcp_oauth, "cimd_abrufen", abrufen)
+    _konto(client)
+
+    # Ein freigegebener CIMD-Client darf weder verdrängt noch abgeräumt werden.
+    verbunden = "https://verbunden.example.org/client.json"
+    _tauschen(_code(client, verbunden), verbunden)
+
+    # Fünf ungenutzte CIMD-Clients anonym abrufen → höchstens 3 ungenutzte bleiben.
+    anon = TestClient(app)
+    for i in range(5):
+        cid = f"https://unbekannt-{i}.example.org/client.json"
+        assert anon.get("/api/oauth/authorize", params=_anfrage(cid)).status_code == 200
+
+    store = Store(RATSLOTSE_DB)
+    try:
+        ungenutzt = [
+            r[0] for r in store._conn.execute(
+                "SELECT client_id FROM mcp_oauth_clients WHERE kind = 'cimd' "
+                "AND client_id NOT IN (SELECT client_id FROM mcp_oauth_grants)"
+            )
+        ]
+        assert len(ungenutzt) == 3
+        assert store.get_mcp_oauth_client(verbunden) is not None
+
+        # Refresh-Angriff: bestehende Zeilen altern lassen, auffrischen und neue anlegen —
+        # die Gesamtzahl der ungenutzten CIMD-Zeilen darf trotzdem nie über 3 steigen.
+        store._conn.execute("UPDATE mcp_oauth_clients SET fetched = '2020-01-01T00:00:00+00:00'")
+        store._conn.commit()
+    finally:
+        store.close()
+
+    for cid in ungenutzt:
+        assert anon.get("/api/oauth/authorize", params=_anfrage(cid)).status_code == 200
+    for i in range(5, 9):
+        cid = f"https://unbekannt-{i}.example.org/client.json"
+        assert anon.get("/api/oauth/authorize", params=_anfrage(cid)).status_code == 200
+
+    store = Store(RATSLOTSE_DB)
+    try:
+        anzahl = store._conn.execute(
+            "SELECT COUNT(*) FROM mcp_oauth_clients WHERE kind = 'cimd' "
+            "AND client_id NOT IN (SELECT client_id FROM mcp_oauth_grants)"
+        ).fetchone()[0]
+        assert anzahl == 3
+        assert store.get_mcp_oauth_client(verbunden) is not None
+
+        # Nach Ablauf von CIMD_TTL räumt purge_mcp_oauth alle ungenutzten CIMD-Zeilen ab,
+        # lässt den freigegebenen Client aber stehen.
+        store._conn.execute("UPDATE mcp_oauth_clients SET fetched = '2020-01-01T00:00:00+00:00'")
+        store._conn.commit()
+        store.purge_mcp_oauth()
+        rest = [r[0] for r in store._conn.execute(
+            "SELECT client_id FROM mcp_oauth_clients WHERE kind = 'cimd'"
+        )]
+        assert rest == [verbunden]
+    finally:
+        store.close()
 
 
 # ---- Konto löschen ----------------------------------------------------------

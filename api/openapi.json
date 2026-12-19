@@ -4324,6 +4324,203 @@
         "title": "AdminSeries",
         "type": "object"
       },
+      "AdminUeberblick": {
+        "description": "The admin overview (``app/ueberblick.py``): findings, open items, the\nweek against the weeks before, and the checks that found nothing.",
+        "properties": {
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/AdminUeberblickBefund"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "guest_visits": {
+            "title": "Guest Visits",
+            "type": "integer"
+          },
+          "open_items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminUeberblickOffen"
+            },
+            "title": "Open Items",
+            "type": "array"
+          },
+          "quiet": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Quiet",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/AdminUeberblickZeile"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "single_page_direct": {
+            "title": "Single Page Direct",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "week_ends": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Week Ends",
+            "type": "array"
+          }
+        },
+        "required": [
+          "week_ends",
+          "rows",
+          "guest_visits",
+          "single_page_direct",
+          "findings",
+          "open_items",
+          "quiet"
+        ],
+        "title": "AdminUeberblick",
+        "type": "object"
+      },
+      "AdminUeberblickBefund": {
+        "description": "Something a rule flagged. ``view`` is the admin view that shows it.",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "route": {
+            "title": "Route",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "route_count": {
+            "title": "Route Count",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          },
+          "view": {
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "title",
+          "detail",
+          "view",
+          "route",
+          "route_count"
+        ],
+        "title": "AdminUeberblickBefund",
+        "type": "object"
+      },
+      "AdminUeberblickOffen": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "view": {
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "count",
+          "title",
+          "view"
+        ],
+        "title": "AdminUeberblickOffen",
+        "type": "object"
+      },
+      "AdminUeberblickZeile": {
+        "description": "One figure of the weekly comparison.",
+        "properties": {
+          "change": {
+            "title": "Change",
+            "type": "number"
+          },
+          "current": {
+            "title": "Current",
+            "type": "number"
+          },
+          "good": {
+            "title": "Good",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "mean4": {
+            "title": "Mean4",
+            "type": "number"
+          },
+          "previous": {
+            "title": "Previous",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "unit",
+          "good",
+          "values",
+          "current",
+          "previous",
+          "change",
+          "mean4"
+        ],
+        "title": "AdminUeberblickZeile",
+        "type": "object"
+      },
       "AdminUnread": {
         "properties": {
           "total": {
@@ -6774,7 +6971,7 @@
             "type": "string"
           },
           "decision": {
-            "description": "Ein Beschluss aus ``CouncilStore._decision_row``.\n\nDie Felder sind die 27 Spalten von ``council_decisions`` plus das, was die\nAbfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und\nwas der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche\nSpalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre\nhier ein 500, sobald ein Aufrufer schmaler selektiert.\n\n``factions``/``policy_tags`` kommen als JSON-Spalte und werden geparst,\n``parties`` rechnet der Store aus den Fraktionen aus. ``factions`` am\nHauptbeschluss (``kind='decision'``) trägt seit 10/2026 NICHT mehr die\nFraktionen der Änderungsanträge, die als eigene Teilabstimmung\n(``kind='subvote'``) desselben TOPs erfasst sind.",
+            "description": "Ein Beschluss aus ``CouncilStore._decision_row``.\n\nDie Felder sind die Spalten von ``council_decisions`` plus das, was die\nAbfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und\nwas der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche\nSpalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre\nhier ein 500, sobald ein Aufrufer schmaler selektiert.\n\n``factions``/``policy_tags`` kommen als JSON-Spalte und werden geparst,\n``parties`` rechnet der Store aus den Fraktionen aus. ``factions`` am\nHauptbeschluss (``kind='decision'``) trägt seit 10/2026 NICHT mehr die\nFraktionen der Änderungsanträge, die als eigene Teilabstimmung\n(``kind='subvote'``) desselben TOPs erfasst sind.",
             "properties": {
               "abstentions": {
                 "title": "Abstentions",
@@ -6970,6 +7167,20 @@
               },
               "raw_result": {
                 "title": "Raw Result",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "seo_description": {
+                "title": "Seo Description",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "seo_title": {
+                "title": "Seo Title",
                 "type": [
                   "string",
                   "null"
@@ -12558,7 +12769,7 @@
         "type": "object"
       },
       "DecisionRow": {
-        "description": "Ein Beschluss aus ``CouncilStore._decision_row``.\n\nDie Felder sind die 27 Spalten von ``council_decisions`` plus das, was die\nAbfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und\nwas der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche\nSpalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre\nhier ein 500, sobald ein Aufrufer schmaler selektiert.\n\n``factions``/``policy_tags`` kommen als JSON-Spalte und werden geparst,\n``parties`` rechnet der Store aus den Fraktionen aus. ``factions`` am\nHauptbeschluss (``kind='decision'``) trägt seit 10/2026 NICHT mehr die\nFraktionen der Änderungsanträge, die als eigene Teilabstimmung\n(``kind='subvote'``) desselben TOPs erfasst sind.",
+        "description": "Ein Beschluss aus ``CouncilStore._decision_row``.\n\nDie Felder sind die Spalten von ``council_decisions`` plus das, was die\nAbfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und\nwas der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche\nSpalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre\nhier ein 500, sobald ein Aufrufer schmaler selektiert.\n\n``factions``/``policy_tags`` kommen als JSON-Spalte und werden geparst,\n``parties`` rechnet der Store aus den Fraktionen aus. ``factions`` am\nHauptbeschluss (``kind='decision'``) trägt seit 10/2026 NICHT mehr die\nFraktionen der Änderungsanträge, die als eigene Teilabstimmung\n(``kind='subvote'``) desselben TOPs erfasst sind.",
         "properties": {
           "abstentions": {
             "title": "Abstentions",
@@ -12754,6 +12965,20 @@
           },
           "raw_result": {
             "title": "Raw Result",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seo_description": {
+            "title": "Seo Description",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seo_title": {
+            "title": "Seo Title",
             "type": [
               "string",
               "null"
@@ -22379,6 +22604,36 @@
         "title": "LoginRequest",
         "type": "object"
       },
+      "MagicLinkPreview": {
+        "description": "Vorschau auf einen Anmeldelink aus einer Mail (``POST /api/auth/magic/preview``).\n\nPrüft ein signiertes Token ohne eine Sitzung anzulegen und liefert Namen\nund E-Mail-Adresse für den Bestätigungsdialog.",
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "title": "Email",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "display_name",
+          "email"
+        ],
+        "title": "MagicLinkPreview",
+        "type": "object"
+      },
       "MagicLinkRequest": {
         "description": "Ein Anmeldelink aus einer Mail (``security.create_magic_token``).",
         "properties": {
@@ -25888,6 +26143,19 @@
             "title": "Client",
             "type": "string"
           },
+          "entry": {
+            "maxLength": 10,
+            "title": "Entry",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entry_logged_in": {
+            "default": false,
+            "title": "Entry Logged In",
+            "type": "boolean"
+          },
           "first": {
             "default": false,
             "title": "First",
@@ -25911,6 +26179,11 @@
             "maxLength": 200,
             "title": "Route",
             "type": "string"
+          },
+          "second": {
+            "default": false,
+            "title": "Second",
+            "type": "boolean"
           },
           "utm": {
             "maxLength": 60,
@@ -39957,10 +40230,14 @@
         "type": "object"
       },
       "SharePreview": {
-        "description": "Titel und Beschreibung für die Vorschau-Karte beim Teilen — fünf\nZweige (Beschluss, Person, Ort, Entität, Sitzung), alle mit denselben\nzwei Feldern.",
+        "description": "Public link preview with a separate search title and optional search description.",
         "properties": {
           "description": {
             "title": "Description",
+            "type": "string"
+          },
+          "page_description": {
+            "title": "Page Description",
             "type": "string"
           },
           "page_title": {
@@ -44927,6 +45204,28 @@
         ]
       }
     },
+    "/api/admin/overview": {
+      "get": {
+        "description": "What stands out, what is waiting, and the week against the weeks\nbefore — the start page of the admin area (``app/ueberblick.py``).\n\nOperator and test accounts are left out of every account figure. Nothing\nhere names an account.",
+        "operationId": "ueberblick_api_admin_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUeberblick"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Ueberblick",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/admin/place-candidates": {
       "get": {
         "description": "Automatisch gefundene, noch nicht statisch katalogisierte Orte prüfen.",
@@ -46299,7 +46598,7 @@
     },
     "/api/auth/magic": {
       "post": {
-        "description": "Einen Anmeldelink aus einer Mail einlösen.\n\nDie Seite ruft das beim Ankommen von selbst auf (Tims Vorgabe 09.11.2026:\ndirekt angemeldet, kein Zwischenschritt). Ein POST statt des Links selbst\nbleibt es trotzdem: Ein GET, der anmeldet, liefe in jedem Vorschau-Abruf\nmit. Die Sitzung trägt ``via: magic`` und darf nichts, was das Konto\nübernimmt (``deps.require_volle_anmeldung``).\n\nAbgelaufen, widerrufen (``token_version``) oder gesperrt: 401 — die Seite\nzeigt dann ohne Fehlermeldung die normale Anmeldung mit Rücksprung. Bei uns\nlandet der Fall im Fehlersammler (``_link_fehler_merken``), gruppiert nach\nGrund, ohne Token und ohne Konto: Häufen sich abgelaufene Links, sind zehn\nTage zu kurz; häufen sich ungültige, stimmt etwas am Bau der Links nicht.",
+        "description": "Einen Anmeldelink aus einer Mail einlösen — erst nach Bestätigung.\n\nDie Oberfläche ruft diesen Endpunkt erst nach einem ausdrücklichen Klick\nauf „Anmelden“ im Bestätigungsdialog auf (vorher prüft ``/magic/preview``\ndas Zielkonto, ohne anzumelden). Ein POST statt GET verhindert zugleich,\ndass Link-Vorschauen oder Mail-Scanner Sitzungen auslösen. Die Sitzung\nträgt ``via: magic`` und darf nichts, was das Konto übernimmt\n(``deps.require_volle_anmeldung``).\n\nAbgelaufen, widerrufen (``token_version``) oder gesperrt: 401. Bei uns\nlandet der Fall im Fehlersammler (``_link_fehler_merken``), gruppiert nach\nGrund, ohne Token und ohne Konto: Häufen sich abgelaufene Links, sind zehn\nTage zu kurz; häufen sich ungültige, stimmt etwas am Bau der Links nicht.",
         "operationId": "magic_einloesen_api_auth_magic_post",
         "requestBody": {
           "content": {
@@ -46334,6 +46633,48 @@
           }
         },
         "summary": "Magic Einloesen",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/magic/preview": {
+      "post": {
+        "description": "Einen Anmeldelink prüfen, ohne anzumelden — für den Bestätigungsdialog.\n\nEin automatisch eingelöster Link aus der Adresse ließe sich für\nLogin-CSRF nutzen (F20): Wer ein eigenes Token verschickt, meldete die\nEmpfängerin still in ein fremdes Konto an. Die Oberfläche fragt deshalb\nzuerst hier nach dem Zielkonto (POST statt GET, damit kein Token im\nAccess-Log oder Referer landet) und ruft ``POST /api/auth/magic`` erst nach\neinem Klick auf „Anmelden“ auf.",
+        "operationId": "magic_vorschau_api_auth_magic_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MagicLinkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MagicLinkPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Magic Vorschau",
         "tags": [
           "auth"
         ]
@@ -51143,7 +51484,7 @@
     },
     "/api/council/preview/{kind}/{key}": {
       "get": {
-        "description": "Titel + Kurzfassung für die Link-Vorschau — **ohne Anmeldung**.\n\nTeilen ist die Kernhandlung der App, aber bislang zeigte jeder geteilte Link\ndenselben Werbetext: In einer Elterngruppe landeten fünf Beschlüsse als fünf\nidentische Kacheln. Die Vorschau baut `generateMetadata` im Frontend aus\ndiesen zwei Feldern.\n\nBewusst öffentlich und bewusst schmal: Zurückgegeben wird genau die Zeile,\ndie Messenger und Suchmaschinen ohnehin anzeigen — Titel, Ergebnis, Gremium,\nDatum. Alles davon steht so im amtlichen Ratsinformationssystem; es entsteht\nkeine neue Öffentlichkeit, nur eine lesbare. Persönliche Daten (Themen,\nFortschritt, Konten) sind hier prinzipiell nicht erreichbar.",
+        "description": "Titel + Kurzfassung für die Link-Vorschau — **ohne Anmeldung**.\n\nTeilen ist die Kernhandlung der App, aber bislang zeigte jeder geteilte Link\ndenselben Werbetext: In einer Elterngruppe landeten fünf Beschlüsse als fünf\nidentische Kacheln. Die Vorschau baut `generateMetadata` im Frontend aus\nden Kartendaten und, falls vorhanden, den separaten Suchtexten.\nGrundlage sind ausschließlich öffentliche Ratsinformationen. Persönliche\nDaten aus Nutzerkonten sind hier nicht erreichbar.",
         "operationId": "preview_api_council_preview__kind___key__get",
         "parameters": [
           {

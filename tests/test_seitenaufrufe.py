@@ -178,3 +178,18 @@ def test_modul_nennt_die_ausgelassenen_felder():
     quelle = (WURZEL / "kern" / "seitenaufrufe.py").read_text(encoding="utf-8")
     for wort in ("Query", "Referrer", "User-Agent", "Kennung"):
         assert wort in quelle, wort
+
+
+def test_zweite_seite_zaehlt_in_der_zeile_des_einstiegs(tmp_path):
+    """A visit that went on is counted where it started — and nothing but the
+    two known entry kinds is stored."""
+    store = Store(tmp_path / "s.sqlite")
+    for _ in range(3):
+        store.count_visit_depth("direct")
+    store.count_visit_depth("direct", second=True)
+    store.count_visit_depth("other", angemeldet=True)
+    store.count_visit_depth("https://example.org/irgendwas")
+    zeilen = store._conn.execute(
+        "SELECT entry, logged_in, visits, continued FROM visit_depth ORDER BY entry").fetchall()
+    assert [tuple(z) for z in zeilen] == [("direct", 0, 3, 1), ("other", 1, 1, 0)]
+    store.close()

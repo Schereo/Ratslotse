@@ -33,7 +33,7 @@ from ..clients import client_kind, is_app_client
 from ..config import get_settings
 from ..deps import get_store
 from ..ratelimit import login_limiter
-from ..schemas import UserOut
+from ..schemas import UserOut, name_zulaessig
 from ..security import decode_rs256_token, hash_password
 from .auth import _app_access_token, _promote_configured_admin, _set_auth_cookie, _to_out
 
@@ -203,6 +203,11 @@ def apple_login(
     # fälschbar und würde fremde Konten verknüpfbar machen.
     email = str(claims.get("email") or "").lower().strip()
     apple_name = " ".join(p for p in (body.given_name.strip(), body.family_name.strip()) if p)[:60]
+    if apple_name and not name_zulaessig(apple_name):
+        # Ungeprüfte Client-Eingabe — unzulässige Namen (Links, Domains,
+        # Telefonnummern) verwerfen, damit sie nicht in Einladungsmails landen (F21).
+        logger.info("Apple-Anzeigename verworfen (unzulässig)")
+        apple_name = ""
 
     user = store.get_web_user_by_apple_sub(sub)
     if user is None and email:

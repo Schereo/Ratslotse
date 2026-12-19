@@ -463,22 +463,30 @@ BENCHMARKS: tuple[Benchmark, ...] = (
     ),
     Benchmark(
         key="lesewert-eichung", pipeline="deep", title="Lesewert-Richter gegen Handnoten",
-        measures="Ob der Lesewert-Richter von zwei Antworten zur selben Frage dieselbe vorn sieht wie "
+        measures="Ob der Lesewert-Richter (Rubrik und freier Gesamteindruck, je zur Hälfte) von zwei "
+                 "Antworten zur selben Frage dieselbe vorn sieht wie "
                  "ein Leser, und von zwei Schreibern im selben Lauf denselben. Die Abdeckung der "
                  "Gold-Läufe tut das nicht; „der kürzere Text gewinnt“ ist die Messlatte, die er "
                  "schlagen muss.",
         metric=Metric("pair_agreement_clear", "Klare Paare wie von Hand"),
         secondary=(Metric("pair_agreement_clear_holdout", "Klare Paare, nur blind nachgelesene Texte"),
+                   Metric("pair_agreement_clear_rubric", "Klare Paare: Rubrik allein"),
+                   Metric("pair_agreement_clear_impression", "Klare Paare: Eindruck allein"),
                    Metric("pair_agreement_clear_shorter", "Klare Paare: kürzer gewinnt"),
                    Metric("pair_agreement_clear_coverage", "Klare Paare nach Abdeckung"),
                    Metric("writer_order", "Schreiber im selben Lauf wie von Hand"),
                    Metric("writer_order_holdout", "Schreiber, nur blind nachgelesene Texte"),
+                   Metric("writer_order_rubric", "Schreiber: Rubrik allein"),
+                   Metric("writer_order_impression", "Schreiber: Eindruck allein"),
                    Metric("no_answers_caught", "Echte Fehlanzeigen gedeckelt"),
                    Metric("probes_caught", "Gebaute leere Antworten erkannt"),
                    Metric("overall", "Zusammenhang mit der Handnote", "ratio"),
+                   Metric("overall_holdout", "… nur blind nachgelesene Texte", "ratio"),
+                   Metric("overall_rubric", "Zusammenhang: Rubrik allein", "ratio"),
+                   Metric("overall_impression", "Zusammenhang: Eindruck allein", "ratio"),
                    Metric("overall_shorter", "Zusammenhang: Kürze", "ratio"),
                    Metric("within_writer", "Zusammenhang innerhalb eines Schreibers", "ratio"),
-                   Metric("within_writer_holdout", "… nur blind nachgelesene Texte", "ratio"),
+                   Metric("within_writer_holdout", "… innerhalb eines Schreibers, nur blind nachgelesene", "ratio"),
                    Metric("form_within_writer", "Form: Zusammenhang innerhalb eines Schreibers", "ratio"),
                    Metric("pairs_clear", "klare Paare", "count"),
                    Metric("writer_pairs", "Schreiber-Vergleiche", "count"),
@@ -493,8 +501,9 @@ BENCHMARKS: tuple[Benchmark, ...] = (
               "Stellschrauben gesehen, 93 (`holdout`) wurden erst danach gelesen.",
         judge="anthropic/claude-haiku-5.5",
         command="python eval/lesewert.py eichen",
-        noise="Zwei Richter-Läufe über dieselben Texte: Lesewert je Text im Mittel ±0,04, höchstens "
-              "±0,15. Der Leser selbst, zweimal über dieselben 12 Texte: Rang 0,68, Note im Mittel "
+        noise="Zwei Richter-Läufe über dieselben Texte: Rubrik je Text im Mittel ±0,04, höchstens "
+              "±0,15; der Eindruck gibt 26 von 40 Texten dieselbe Note, im Mittel ±0,35 von zehn Punkten. "
+              "Der Leser selbst, zweimal über dieselben 12 Texte: Rang 0,68, Note im Mittel "
               "±0,33. Ein klares Paar von 77 sind 1,3 Pp., ein Schreiber-Vergleich von 14 sind 7 Pp. "
               "Wer Prompt oder Stellschrauben ändert, schlägt die `holdout`-Dateien zu `tune` und "
               "liest neue Texte blind.",

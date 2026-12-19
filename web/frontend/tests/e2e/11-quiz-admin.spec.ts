@@ -281,7 +281,9 @@ test.describe("Admin-Panel — die Grenze", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
     });
 
-    test("tolerierte Cron-Fehler bleiben im Überblick und im Auffällig-Filter sichtbar", async ({ page }) => {
+    // The overview half of this promise is held by tests/test_admin_ueberblick.py
+    // (a tolerated step failure is a finding); the browser checks the filter.
+    test("tolerierte Cron-Fehler bleiben im Auffällig-Filter sichtbar", async ({ page }) => {
       const basis = { description: "Testlauf", schedule: "wöchentlich", state: "ok" as const, age_h: 1,
         last: { started_at: "2026-09-17T12:00:00Z", duration_s: 10, stats: {} }, history: [] };
       const jobs: ApiAntwort<"/admin/jobs"> = [
@@ -292,9 +294,7 @@ test.describe("Admin-Panel — die Grenze", () => {
         { ...basis, key: "backup", label: "Sicherung", steps: [] },
       ];
       await page.route("**/api/admin/jobs", (route) => route.fulfill({ json: jobs }));
-      await page.goto("/admin");
-      await expect(page.getByRole("link", { name: /^1 Cron-Jobs mit Auffälligkeiten/ })).toBeVisible();
-      await page.getByRole("link", { name: /^1 Cron-Jobs mit Auffälligkeiten/ }).click();
+      await page.goto("/admin#jobs");
       await page.getByRole("button", { name: "Auffällig (1)", exact: true }).click();
       await expect(page.getByText("Bestandsanreicherung", { exact: true })).toBeVisible();
       await expect(page.getByText("Sicherung", { exact: true })).toHaveCount(0);
@@ -372,7 +372,7 @@ test.describe("Admin-Panel — die Grenze", () => {
         const data = await response.json();
         await route.fulfill({ json: { ...data, wau: [0, 7, 2], wau_days: ["2026-09-03", "2026-09-10", "2026-09-17"] } });
       });
-      await page.goto("/admin");
+      await page.goto("/admin#aktivitaet");
       const chart = page.getByRole("group", { name: "aktive Konten im Zeitverlauf", exact: true });
       await chart.locator('[tabindex="0"]').focus();
       await page.keyboard.press("Home");

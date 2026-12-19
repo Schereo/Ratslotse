@@ -2264,37 +2264,6 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
             "n_mit_beschluss": n_mit_beschluss,
         }
 
-    def get_unclassified_decisions(self, limit: int | None = None) -> list[dict]:
-        """Decisions without a policy field yet — for the classification backfill/cron.
-        Returns id + the fields the classifier needs (title, official_text, committee,
-        and outcome/raw_result — official_text of a rejected item is only the proposal)."""
-        sql = ("SELECT d.id, d.title, d.official_text, d.outcome, d.raw_result, cs.committee "
-               "FROM council_decisions d JOIN council_sessions cs ON cs.ksinr = d.ksinr "
-               "WHERE d.policy_field IS NULL ORDER BY d.id")
-        if limit:
-            sql += f" LIMIT {int(limit)}"
-        return [dict(r) for r in self._conn.execute(sql).fetchall()]
-
-    def set_classifications(self, results: dict) -> int:
-        """Bulk-write classification results: id -> {field, tags, summary}."""
-        rows = [
-            (r["field"], json.dumps(r.get("tags") or [], ensure_ascii=False), r.get("summary"), did)
-            for did, r in results.items()
-        ]
-        with self._conn:
-            self._conn.executemany(
-                "UPDATE council_decisions SET policy_field = ?, policy_tags = ?, summary = ? WHERE id = ?",
-                rows,
-            )
-        return len(rows)
-
-    def reset_classifications(self) -> None:
-        """Clear all topic classifications — for a full re-classify (e.g. taxonomy change)."""
-        with self._conn:
-            self._conn.execute(
-                "UPDATE council_decisions SET policy_field = NULL, policy_tags = NULL, summary = NULL"
-            )
-
     def rebuild_fts(self) -> int:
         """(Re)build the full-text index from all main decisions (title + official_text +
         summary + the first chunk of the Vorlage text + the first chunk of attached

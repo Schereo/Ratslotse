@@ -922,6 +922,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ueberblick
+         * @description What stands out, what is waiting, and the week against the weeks
+         *     before — the start page of the admin area (``app/ueberblick.py``).
+         *
+         *     Operator and test accounts are left out of every account figure. Nothing
+         *     here names an account.
+         */
+        get: operations["ueberblick_api_admin_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/place-candidates": {
         parameters: {
             query?: never;
@@ -1618,21 +1642,48 @@ export interface paths {
         put?: never;
         /**
          * Magic Einloesen
-         * @description Einen Anmeldelink aus einer Mail einlösen.
+         * @description Einen Anmeldelink aus einer Mail einlösen — erst nach Bestätigung.
          *
-         *     Die Seite ruft das beim Ankommen von selbst auf (Tims Vorgabe 09.11.2026:
-         *     direkt angemeldet, kein Zwischenschritt). Ein POST statt des Links selbst
-         *     bleibt es trotzdem: Ein GET, der anmeldet, liefe in jedem Vorschau-Abruf
-         *     mit. Die Sitzung trägt ``via: magic`` und darf nichts, was das Konto
-         *     übernimmt (``deps.require_volle_anmeldung``).
+         *     Die Oberfläche ruft diesen Endpunkt erst nach einem ausdrücklichen Klick
+         *     auf „Anmelden“ im Bestätigungsdialog auf (vorher prüft ``/magic/preview``
+         *     das Zielkonto, ohne anzumelden). Ein POST statt GET verhindert zugleich,
+         *     dass Link-Vorschauen oder Mail-Scanner Sitzungen auslösen. Die Sitzung
+         *     trägt ``via: magic`` und darf nichts, was das Konto übernimmt
+         *     (``deps.require_volle_anmeldung``).
          *
-         *     Abgelaufen, widerrufen (``token_version``) oder gesperrt: 401 — die Seite
-         *     zeigt dann ohne Fehlermeldung die normale Anmeldung mit Rücksprung. Bei uns
+         *     Abgelaufen, widerrufen (``token_version``) oder gesperrt: 401. Bei uns
          *     landet der Fall im Fehlersammler (``_link_fehler_merken``), gruppiert nach
          *     Grund, ohne Token und ohne Konto: Häufen sich abgelaufene Links, sind zehn
          *     Tage zu kurz; häufen sich ungültige, stimmt etwas am Bau der Links nicht.
          */
         post: operations["magic_einloesen_api_auth_magic_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/magic/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Magic Vorschau
+         * @description Einen Anmeldelink prüfen, ohne anzumelden — für den Bestätigungsdialog.
+         *
+         *     Ein automatisch eingelöster Link aus der Adresse ließe sich für
+         *     Login-CSRF nutzen (F20): Wer ein eigenes Token verschickt, meldete die
+         *     Empfängerin still in ein fremdes Konto an. Die Oberfläche fragt deshalb
+         *     zuerst hier nach dem Zielkonto (POST statt GET, damit kein Token im
+         *     Access-Log oder Referer landet) und ruft ``POST /api/auth/magic`` erst nach
+         *     einem Klick auf „Anmelden“ auf.
+         */
+        post: operations["magic_vorschau_api_auth_magic_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4855,13 +4906,9 @@ export interface paths {
          *     Teilen ist die Kernhandlung der App, aber bislang zeigte jeder geteilte Link
          *     denselben Werbetext: In einer Elterngruppe landeten fünf Beschlüsse als fünf
          *     identische Kacheln. Die Vorschau baut `generateMetadata` im Frontend aus
-         *     diesen zwei Feldern.
-         *
-         *     Bewusst öffentlich und bewusst schmal: Zurückgegeben wird genau die Zeile,
-         *     die Messenger und Suchmaschinen ohnehin anzeigen — Titel, Ergebnis, Gremium,
-         *     Datum. Alles davon steht so im amtlichen Ratsinformationssystem; es entsteht
-         *     keine neue Öffentlichkeit, nur eine lesbare. Persönliche Daten (Themen,
-         *     Fortschritt, Konten) sind hier prinzipiell nicht erreichbar.
+         *     den Kartendaten und, falls vorhanden, den separaten Suchtexten.
+         *     Grundlage sind ausschließlich öffentliche Ratsinformationen. Persönliche
+         *     Daten aus Nutzerkonten sind hier nicht erreichbar.
          */
         get: operations["preview_api_council_preview__kind___key__get"];
         put?: never;
@@ -9742,6 +9789,82 @@ export interface components {
             /** Total */
             total: number;
         };
+        /**
+         * AdminUeberblick
+         * @description The admin overview (``app/ueberblick.py``): findings, open items, the
+         *     week against the weeks before, and the checks that found nothing.
+         */
+        AdminUeberblick: {
+            /** Findings */
+            findings: components["schemas"]["AdminUeberblickBefund"][];
+            /** Guest Visits */
+            guest_visits: number;
+            /** Open Items */
+            open_items: components["schemas"]["AdminUeberblickOffen"][];
+            /** Quiet */
+            quiet: string[];
+            /** Rows */
+            rows: components["schemas"]["AdminUeberblickZeile"][];
+            /** Single Page Direct */
+            single_page_direct: number | null;
+            /** Week Ends */
+            week_ends: string[];
+        };
+        /**
+         * AdminUeberblickBefund
+         * @description Something a rule flagged. ``view`` is the admin view that shows it.
+         */
+        AdminUeberblickBefund: {
+            /** Detail */
+            detail: string;
+            /** Key */
+            key: string;
+            /** Route */
+            route: string | null;
+            /** Route Count */
+            route_count: number | null;
+            /** Title */
+            title: string;
+            /** Value */
+            value: string;
+            /** View */
+            view: string;
+        };
+        /** AdminUeberblickOffen */
+        AdminUeberblickOffen: {
+            /** Count */
+            count: number;
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** View */
+            view: string;
+        };
+        /**
+         * AdminUeberblickZeile
+         * @description One figure of the weekly comparison.
+         */
+        AdminUeberblickZeile: {
+            /** Change */
+            change: number;
+            /** Current */
+            current: number;
+            /** Good */
+            good: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Mean4 */
+            mean4: number;
+            /** Previous */
+            previous: number;
+            /** Unit */
+            unit: string;
+            /** Values */
+            values: number[];
+        };
         /** AdminUnread */
         AdminUnread: {
             /** Total */
@@ -10834,7 +10957,7 @@ export interface components {
              * DecisionRow
              * @description Ein Beschluss aus ``CouncilStore._decision_row``.
              *
-             *     Die Felder sind die 27 Spalten von ``council_decisions`` plus das, was die
+             *     Die Felder sind die Spalten von ``council_decisions`` plus das, was die
              *     Abfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und
              *     was der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche
              *     Spalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre
@@ -10907,6 +11030,10 @@ export interface components {
                 protocol_url?: string | null;
                 /** Raw Result */
                 raw_result?: string | null;
+                /** Seo Description */
+                seo_description?: string | null;
+                /** Seo Title */
+                seo_title?: string | null;
                 /** Session Date */
                 session_date?: string | null;
                 /** Simple Summary */
@@ -13182,7 +13309,7 @@ export interface components {
          * DecisionRow
          * @description Ein Beschluss aus ``CouncilStore._decision_row``.
          *
-         *     Die Felder sind die 27 Spalten von ``council_decisions`` plus das, was die
+         *     Die Felder sind die Spalten von ``council_decisions`` plus das, was die
          *     Abfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und
          *     was der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche
          *     Spalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre
@@ -13255,6 +13382,10 @@ export interface components {
             protocol_url?: string | null;
             /** Raw Result */
             raw_result?: string | null;
+            /** Seo Description */
+            seo_description?: string | null;
+            /** Seo Title */
+            seo_title?: string | null;
             /** Session Date */
             session_date?: string | null;
             /** Simple Summary */
@@ -17058,6 +17189,21 @@ export interface components {
             password: string;
         };
         /**
+         * MagicLinkPreview
+         * @description Vorschau auf einen Anmeldelink aus einer Mail (``POST /api/auth/magic/preview``).
+         *
+         *     Prüft ein signiertes Token ohne eine Sitzung anzulegen und liefert Namen
+         *     und E-Mail-Adresse für den Bestätigungsdialog.
+         */
+        MagicLinkPreview: {
+            /** Display Name */
+            display_name: string | null;
+            /** Email */
+            email: string | null;
+            /** Valid */
+            valid: boolean;
+        };
+        /**
          * MagicLinkRequest
          * @description Ein Anmeldelink aus einer Mail (``security.create_magic_token``).
          */
@@ -18586,6 +18732,13 @@ export interface components {
              * @default web
              */
             client: string;
+            /** Entry */
+            entry?: string | null;
+            /**
+             * Entry Logged In
+             * @default false
+             */
+            entry_logged_in: boolean;
             /**
              * First
              * @default false
@@ -18603,6 +18756,11 @@ export interface components {
              * @default /
              */
             route: string;
+            /**
+             * Second
+             * @default false
+             */
+            second: boolean;
             /** Utm */
             utm?: string | null;
             /** Von */
@@ -24067,13 +24225,13 @@ export interface components {
         };
         /**
          * SharePreview
-         * @description Titel und Beschreibung für die Vorschau-Karte beim Teilen — fünf
-         *     Zweige (Beschluss, Person, Ort, Entität, Sitzung), alle mit denselben
-         *     zwei Feldern.
+         * @description Public link preview with a separate search title and optional search description.
          */
         SharePreview: {
             /** Description */
             description: string;
+            /** Page Description */
+            page_description?: string;
             /** Page Title */
             page_title: string;
             /** Title */
@@ -26705,6 +26863,26 @@ export interface operations {
             };
         };
     };
+    ueberblick_api_admin_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUeberblick"];
+                };
+            };
+        };
+    };
     place_candidates_api_admin_place_candidates_get: {
         parameters: {
             query?: {
@@ -27681,6 +27859,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    magic_vorschau_api_auth_magic_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MagicLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MagicLinkPreview"];
                 };
             };
             /** @description Validation Error */
@@ -36082,4 +36293,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: ab4c420617e57a8250c2a1efa3f8b6ca6aabb7381e8e01b52bcde9d17567b3d3
+// vertrag-sha256: ff92592b0cac144545e05959f72b34868bf5071b32f3d49c06d8d056e3a01e14

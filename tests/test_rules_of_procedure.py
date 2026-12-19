@@ -134,6 +134,7 @@ def test_kopf_traegt_fassung_beschluss_und_wahlperiode():
     ("Wie funktioniert die Einwohnerfragestunde?", {"23"}),
     ("Bis wann muss ich meine Frage für die Einwohnerfragestunde einreichen?", {"23"}),
     ("Kann ich als Bürger in der Ratssitzung eine Frage stellen?", {"23"}),
+    ("Wie muss eine Einwohnerfrage gestellt werden?", {"23"}),
     ("Darf ich bei einer Ratssitzung zuhören?", {"4"}),
     ("Warum werden manche Themen nichtöffentlich beraten?", {"4"}),
     ("Wann ist ein Ratsmitglied befangen?", {"6"}),
@@ -173,6 +174,8 @@ def test_verfahrensfragen_ziehen_ihren_paragrafen(frage, erwartet):
     "Was ist mit dem vertagten Antrag zum Stadion?",
     "Muss der Bebauungsplan nochmal in den Ausschuss kommen?",
     "Wann ist die Anhörung zum Bebauungsplan 831?",
+    "Welche Einwohnerfragen wurden zum Stadion gestellt?",
+    "Gab es in der Einwohnerfragestunde Fragen zum Klimaschutz, und von wem?",
     # Andere Parlamente und andere Geschäftsordnungen.
     "Wie lange darf man im Bundestag reden?",
     "Was steht in der Geschäftsordnung des Gestaltungsbeirates?",

@@ -25,9 +25,16 @@ gh workflow run ops-gold.yml -f umgebung=prod -f weg=ask -f label=<name> -f zwec
 gh workflow run ops-gold.yml -f umgebung=dev  -f weg=ask -f label=<name> --ref dev  # dev
 ```
 
-- **27 Fälle** aus `eval/cases_deep_gold.json`, Richter Claude Opus 5.5, ≈ 1,1 $
-  je Lauf (Richter) plus die Antworten selbst (≈ 0,1 $). `-f ohne_richter=true`
-  misst nur den Kontext-Recall und kostet nur die Antworten.
+- **36 Fälle** aus `eval/cases_deep_gold.json` (bis 18.12.2026: 27), Richter
+  Claude Opus 5.5. Mit 27 Fällen kostete ein Lauf ≈ 1,1 $ (Richter) plus die
+  Antworten selbst (≈ 0,1 $); mit 36 sind es hochgerechnet ≈ 1,5 $.
+  `-f ohne_richter=true` misst nur den Kontext-Recall und kostet nur die
+  Antworten.
+- **Echte Fragen:** 15 Fälle tragen `"herkunft": "nutzerfrage"`, neun davon
+  seit 19.12.2026 (s. „Fälle aus echten Fragen“ unten). Läufe vor und nach
+  diesem Tag vergleicht man nur an den gemeinsamen 27 Fällen; die
+  Ergebnisdatei führt jeden Fall einzeln. Die neuen allein:
+  `-f nur=<id>,<id>,…`.
 - **Streuung:** derselbe Code ergab 51 % und 45 % (17.10.2026), einzelne Fälle
   schwanken um bis zu ±30 Pp. Eine Änderung unter ~5 Pp ist aus einem Lauf je
   Seite nicht zu lesen; dafür braucht es zwei.
@@ -53,7 +60,7 @@ die Zeit bis zum ersten Token beim Client und die `timings` aus dem
 
 ## Läufe
 
-Abdeckung = Mittel über 27 Fälle. Recall = Belege im Prompt / Belege gesamt.
+Abdeckung = Mittel über die Fälle des Laufs (bis 18.12.2026: 27). Recall = Belege im Prompt / Belege gesamt.
 „wegg.“ = verfehlte Fakten, deren Material im Prompt stand. Dauer = Median der
 Gesamtdauer je Antwort.
 
@@ -106,6 +113,15 @@ oben vergleichen: Die Auswahl sind gerade die schwachen Fälle.
 | 09.11. | dev | `nov09-dev-nach-1811` | + Zusagen auch bei Termin- und Faktenfragen (#1811) | trinkwasserspender-draussen | 33 % |
 | | | | | bahnuebergang-am-stadtrand-verlauf | 40 % |
 | | | | | heidbrook-zusagen | 33 % |
+| 19.12. | dev | `dez19-echt-basis` | Grundlinie der neun Fälle aus echten Fragen (#2173) | einwohnerfragen-stadion | 62 % |
+| | | | | nachtkultur-stelle-haushalt | 0 % |
+| | | | | sitzungstermine-2027 | 100 % |
+| | | | | fliegerhorst-entlastungsstrasse-kosten-foerderung | 0 % (X3) |
+| | | | | egh-wirtschaftsplan-2027 | 75 % |
+| | | | | wertgutscheine-resolution-2012 | 33 % (X1) |
+| | | | | haushaltsentwurf-2027-eckdaten | 75 % |
+| | | | | awb-ausschuss-letzte-sitzung-2026 | 60 % |
+| | | | | nadorster-strasse-sumpfeichen | 67 % → von Hand 0 % |
 
 #1803 griff bei den drei oberen Fällen nicht: Der Forschungsplan schaltete bei
 Termin- und Faktenfragen die Aussprache ganz ab, und damit auch den neuen
@@ -167,3 +183,71 @@ misst ihn nach der Regel oben.
 Ein Schalter, der zwei Dinge auf einmal ändert, lässt sich nicht bewerten.
 Jede Änderung bekommt ihre eigene Messung, auch wenn sie im selben PR landet.
 Und wechselt das Modell unter einem Schritt, gilt seine alte Messung nicht mehr.
+
+## Fälle aus echten Fragen (19.12.2026)
+
+Bis dahin stammten sechs Fälle aus echten Fragen, die übrigen waren am
+Schreibtisch gebaut. Am 19.12.2026 kamen neun dazu, bei denen „Frag den Rat“
+auf Prod sichtbar danebenlag. Grundlage waren die gespeicherten Unterhaltungen
+seit September (105 Fragen und sieben Recherchen), nur von Konten, die das
+Speichern eingeschaltet haben, und ohne Betreiberkonten.
+
+Regeln für solche Fälle:
+
+- **Umformuliert, nie im Wortlaut.** Die Frage im Fall trifft das Anliegen,
+  nicht den Satz. Der ursprüngliche Wortlaut steht nirgends im Repo, auch
+  nicht in `note`.
+- **Nichts Persönliches.** Fragen zu einzelnen Personen, Firmen oder mit
+  Angaben über die fragende Person bleiben draußen. Namen stehen in einem
+  Fakt nur, wo das öffentliche Protokoll sie nennt und die Frage ohne sie
+  nicht zu beantworten ist.
+- **Nur was sich aus dem Bestand belegen lässt.** Jeder Pflichtfakt ist per
+  SQL auf Prod geprüft; `note` sagt, was damals schiefging und was geprüft
+  wurde. Fragen, deren richtige Antwort „dazu gibt es nichts“ ist, taugen
+  nicht.
+- **Kein Verfallsdatum im Kernfakt.** „Zuletzt“ und „aktuell“ bekommen ein
+  Jahr, sonst veraltet der Fall mit der nächsten Sitzung. Wo der Stand sich
+  absehbar ändert (Haushaltsbeschluss 2027), steht das in `note`.
+
+Die neun Fälle und was sie messen:
+
+| Fall | Fehlerbild in der echten Antwort |
+|---|---|
+| `einwohnerfragen-stadion` | falsche Fehlanzeige: Einwohnerfragen kommen nicht in die Antwort |
+| `nachtkultur-stelle-haushalt` | fachfremde Summe statt Hinweis auf Beschluss und Konzept; anderes Wort in den Unterlagen („Nachtkultur“) |
+| `sitzungstermine-2027` | falsche Fehlanzeige: Vorlage steht nur auf der Tagesordnung, noch ohne Protokoll |
+| `egh-wirtschaftsplan-2027` | falsche Fehlanzeige, Zahlen des Vorjahres |
+| `haushaltsentwurf-2027-eckdaten` | Zeitbezug: „neuer Haushalt“ mit den Zahlen des laufenden Jahres beantwortet (der Entwurf lag damals noch nicht vor; der Fall prüft, dass er jetzt gefunden wird) |
+| `fliegerhorst-entlastungsstrasse-kosten-foerderung` | genannte Vorlage „nicht enthalten“, Bezug einer Summe offen |
+| `wertgutscheine-resolution-2012` | falsche Fehlanzeige im Archiv 2006–2017 |
+| `awb-ausschuss-letzte-sitzung-2026` | Abkürzung eines Gremiums als Veranstaltung gelesen |
+| `nadorster-strasse-sumpfeichen` | falsche Fehlanzeige, Treffer aus anderen Straßen |
+
+**Grundlinie (`dez19-echt-basis`, dev, 19.12.2026):** Abdeckung 52 %, nach
+dem Richter sechs von neun bestanden, zwei Verstöße, Kontext-Recall 10/22,
+Richter 0,24 $. Von Hand gelesen sind es fünf von neun: Bei den Sumpfeichen
+ließ der Richter „Ausbauplanung beschlossen, erneute Prüfung beauftragt“ als
+Kernfakt gelten, obwohl die Antwort schrieb, die Akte nenne keine Zahl. F1 und
+X1 dieses Falls sind seitdem enger gefasst; dieselbe Antwort fällt damit durch
+(Richter erneut befragt, ein Aufruf).
+
+- **Besteht:** Einwohnerfragen zum Stadion (nennt Fragen aus 2022 bis 2026 mit
+  Namen; die vom 27.05.2026 fehlt im Kontext), Sitzungstermine 2027,
+  Wirtschaftsplan EGH, Haushaltsentwurf 2027, AWB.
+- **Fällt durch:** Nachtkultur (weiter die 47,2 Mio. € für Personal und IT;
+  Beschluss und Konzept nicht im Prompt), Entlastungsstraße (nennt die
+  Schätzung von 2018 mit 14,8 Mio. €, die Zahlen aus 22/0257 fehlen, obwohl
+  der Beschluss dazu im Prompt stand), Wertgutscheine („Nein.“ und im selben
+  Satz die Bekräftigung der Forderung nach Bargeld; die Resolution von 2012
+  nicht gefunden), Sumpfeichen.
+- **Zur Stadion-Frage:** Sie zog bis #2173 § 23 der Geschäftsordnung. Auf dev
+  nennt auch die Frage im ursprünglichen Wortlaut jetzt die Einwohnerfragen.
+  Einen Lauf davor mit demselben Bestand gibt es nicht; der Zusammenhang ist
+  naheliegend, aber nicht gepaart gemessen.
+- **Material der Sitzungstermine:** stand im ersten Lauf als `beratung` und
+  galt deshalb als fehlend. Die Antwort bekommt die beiden Vorlagen als
+  Unterlagen ([A1], [A2]); der Beleg steht jetzt als `vorlage`.
+
+Drei davon (Fliegerhorst, Wertgutscheine, Nadorster Straße) sind Vorgänge und
+zählen deshalb auch in `eval/run_akten.py` mit; dessen Fallzahl steigt von 18
+auf 21.

@@ -233,13 +233,19 @@ def test_die_eigene_adresse_ist_kein_wechsel(client):
         assert r.status_code == 400, f"{variante!r} hätte abgewiesen werden müssen"
 
 
-def test_vergebene_adresse_wird_abgewiesen(client):
+def test_vergebene_adresse_wird_nicht_verraten_und_nicht_uebernommen(client):
+    """F14: Ein Adresswechsel auf eine bereits registrierte Adresse antwortet
+    mit 200 und derselben Form wie bei einer freien Adresse — verrät die
+    Existenz also nicht und übernimmt die Adresse nicht."""
     _registrieren(client, "fremd@example.org")
     client.post("/api/auth/logout")
     _registrieren(client)
     r = client.post("/api/account/change-email",
                     json={"new_email": "fremd@example.org", "current_password": PASSWORT})
-    assert r.status_code == 409
+    assert r.status_code == 200
+    assert r.json()["email"] == ALT
+    assert r.json()["pending_email"] == "fremd@example.org"
+    assert client.get("/api/auth/me").json()["email"] == ALT
 
 
 def test_local_adressen_sind_nicht_zulaessig(client):
@@ -419,8 +425,9 @@ def test_der_wechsel_ist_pro_konto_gebremst(client, monkeypatch):
     """Der Aufruf verschickt eine Mail an eine FREMDE, frei gewählte Adresse —
     ungebremst wäre das ein Versandweg für Belästigung auf unsere Kosten."""
     monkeypatch.delenv("DISABLE_RATE_LIMIT", raising=False)
-    from app.ratelimit import change_email_limiter
+    from app.ratelimit import change_email_ip_limiter, change_email_limiter
     change_email_limiter._calls.clear()
+    change_email_ip_limiter._calls.clear()
     _registrieren(client)
     codes = [
         client.post("/api/account/change-email",
@@ -428,6 +435,7 @@ def test_der_wechsel_ist_pro_konto_gebremst(client, monkeypatch):
         for i in range(6)
     ]
     change_email_limiter._calls.clear()
+    change_email_ip_limiter._calls.clear()
     assert codes[-1] == 429, codes
 
 

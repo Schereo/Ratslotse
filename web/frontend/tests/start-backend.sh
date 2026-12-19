@@ -26,7 +26,7 @@ export DISABLE_RATE_LIMIT="1"
 # Anmeldung und Registrierung zeigen dann den Passkey-Knopf vor dem Formular.
 # Gemeinsame Notizen laufen gegen das echte Backend samt Live-Verbindung
 # (35-gemeinsame-notizen) und brauchen dafür auch `notizen`.
-export FEATURE_FLAGS="passkey-anmeldung,notizen,notizen-teilen"
+export FEATURE_FLAGS="passkey-anmeldung,notizen,notizen-teilen,zugangslinks"
 export TELEGRAM_BOT_USERNAME="testbot"
 # Never inherit a developer's real mail configuration into throwaway browser
 # tests. Without delivery configured, test accounts are active immediately.

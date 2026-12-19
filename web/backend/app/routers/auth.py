@@ -12,7 +12,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request,
 from fastapi.responses import JSONResponse
 from starlette.background import BackgroundTask
 
-from kern import roles as kern_roles
+from kern import features, roles as kern_roles
 from kern.disposable_email import domain_of, is_disposable
 from kern.store import Store
 from kern.digest_email import knopf, render_html_email
@@ -21,11 +21,12 @@ from kern.email import send_email
 from ..clients import client_kind, is_app_client
 from ..config import get_settings
 from ..mailprotokoll import protokolliere
-from ..antworten import Ok
+from ..antworten import MagicLinkPreview, Ok
 from ..deps import get_current_user, get_store, kein_fremder_aufruf
-from ..ratelimit import (forgot_password_limiter, login_fail_limiter, login_limiter,
-                         register_duplicate_limiter, register_limiter, register_notice_limiter,
-                         verify_code_limiter, verify_email_limiter)
+from ..ratelimit import (email_code_issue_target_limiter, forgot_password_limiter,
+                         login_fail_limiter, login_limiter, register_duplicate_limiter,
+                         register_limiter, register_notice_limiter, verify_code_ip_limiter,
+                         verify_code_limiter, verify_code_target_limiter, verify_email_limiter)
 from ..schemas import (
     NAME_FEHLT,
     NAME_UNZULAESSIG,
@@ -393,6 +394,7 @@ def konto_anlegen(request: Request, background: BackgroundTasks, store: Store, e
         token_hash = hashlib.sha256(raw.encode()).hexdigest()
         expires = (datetime.utcnow() + timedelta(hours=_VERIFY_TTL_HOURS)).isoformat(timespec="seconds")
         code = _neuer_code()
+        email_code_issue_target_limiter.zaehlen(subject=email)
         store.create_email_verification(user_id, token_hash, expires,
                                         code_hash=_code_hash(user_id, code))
         background.add_task(_send_verification_email, email, raw, display_name, user_id, code)
@@ -463,6 +465,56 @@ def login(
     return _to_out(user, _app_access_token(request, user))
 
 
+def _magic_pruefen(store: Store, token: str) -> tuple[dict | None, str | None]:
+    """Prüft ein Anmeldelink-Token ohne Sitzung anzulegen.
+
+    Liefert ``(user, None)`` bei gültigem Link, sonst ``(None, grund)``.
+    """
+    decoded = decode_magic_token(token)
+    uid = int(decoded[0]) if decoded and decoded[0].isdigit() else None
+    user = store.get_web_user_by_id(uid) if uid is not None else None
+    grund = (magic_grund(token) if not decoded
+             else "kein_konto" if not user
+             else "widerrufen" if decoded[1] != user.get("token_version", 0)
+             else "gesperrt" if user.get("status") != "active" else None)
+    if grund or not user:
+        return None, grund or "kein_konto"
+    return user, None
+
+
+def _zugangslinks_an() -> None:
+    if not features.an("zugangslinks"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nicht gefunden.")
+
+
+@router.post("/magic/preview", dependencies=[Depends(kein_fremder_aufruf)])
+def magic_vorschau(
+    request: Request,
+    body: MagicLinkRequest,
+    store: Store = Depends(get_store),
+) -> MagicLinkPreview:
+    """Einen Anmeldelink prüfen, ohne anzumelden — für den Bestätigungsdialog.
+
+    Ein automatisch eingelöster Link aus der Adresse ließe sich für
+    Login-CSRF nutzen (F20): Wer ein eigenes Token verschickt, meldete die
+    Empfängerin still in ein fremdes Konto an. Die Oberfläche fragt deshalb
+    zuerst hier nach dem Zielkonto (POST statt GET, damit kein Token im
+    Access-Log oder Referer landet) und ruft ``POST /api/auth/magic`` erst nach
+    einem Klick auf „Anmelden“ auf.
+    """
+    _zugangslinks_an()
+    login_limiter.check(request)
+    if _is_app_client(request):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Anmeldelinks gelten nur im Browser.")
+    user, grund = _magic_pruefen(store, body.token)
+    if grund or not user:
+        _link_fehler_merken(store, grund or "kein_konto")
+        return {"valid": False, "display_name": None, "email": None}
+    name = (user.get("display_name") or "").strip() or None
+    email = str(user.get("email") or "").strip() or None
+    return {"valid": True, "display_name": name, "email": email}
+
+
 @router.post("/magic", response_model=UserOut, dependencies=[Depends(kein_fremder_aufruf)])
 def magic_einloesen(
     request: Request,
@@ -470,30 +522,26 @@ def magic_einloesen(
     response: Response,
     store: Store = Depends(get_store),
 ) -> UserOut:
-    """Einen Anmeldelink aus einer Mail einlösen.
+    """Einen Anmeldelink aus einer Mail einlösen — erst nach Bestätigung.
 
-    Die Seite ruft das beim Ankommen von selbst auf (Tims Vorgabe 09.11.2026:
-    direkt angemeldet, kein Zwischenschritt). Ein POST statt des Links selbst
-    bleibt es trotzdem: Ein GET, der anmeldet, liefe in jedem Vorschau-Abruf
-    mit. Die Sitzung trägt ``via: magic`` und darf nichts, was das Konto
-    übernimmt (``deps.require_volle_anmeldung``).
+    Die Oberfläche ruft diesen Endpunkt erst nach einem ausdrücklichen Klick
+    auf „Anmelden“ im Bestätigungsdialog auf (vorher prüft ``/magic/preview``
+    das Zielkonto, ohne anzumelden). Ein POST statt GET verhindert zugleich,
+    dass Link-Vorschauen oder Mail-Scanner Sitzungen auslösen. Die Sitzung
+    trägt ``via: magic`` und darf nichts, was das Konto übernimmt
+    (``deps.require_volle_anmeldung``).
 
-    Abgelaufen, widerrufen (``token_version``) oder gesperrt: 401 — die Seite
-    zeigt dann ohne Fehlermeldung die normale Anmeldung mit Rücksprung. Bei uns
+    Abgelaufen, widerrufen (``token_version``) oder gesperrt: 401. Bei uns
     landet der Fall im Fehlersammler (``_link_fehler_merken``), gruppiert nach
     Grund, ohne Token und ohne Konto: Häufen sich abgelaufene Links, sind zehn
     Tage zu kurz; häufen sich ungültige, stimmt etwas am Bau der Links nicht.
     """
+    _zugangslinks_an()
     login_limiter.check(request)
     if _is_app_client(request):
         # Die App meldet sich per Bearer an und kennt keine Mail-Links.
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Anmeldelinks gelten nur im Browser.")
-    decoded = decode_magic_token(body.token)
-    user = store.get_web_user_by_id(int(decoded[0])) if decoded else None
-    grund = (magic_grund(body.token) if not decoded
-             else "kein_konto" if not user
-             else "widerrufen" if decoded[1] != user.get("token_version", 0)
-             else "gesperrt" if user.get("status") != "active" else None)
+    user, grund = _magic_pruefen(store, body.token)
     if grund or not user:
         _link_fehler_merken(store, grund or "kein_konto")
         raise HTTPException(status.HTTP_401_UNAUTHORIZED,
@@ -580,7 +628,7 @@ def _send_duplicate_notice(email: str, owner_id: int) -> None:
 
 
 def _send_reset_email(email: str, raw_token: str, display_name: str | None = None,
-                      owner_id: int | None = None) -> None:
+                      owner_id: int | None = None, *, email_verified: bool = True) -> None:
     """Background task: email a one-hour password-reset link (best-effort)."""
     settings = get_settings()
     if not settings.resend_api_key:
@@ -593,7 +641,10 @@ def _send_reset_email(email: str, raw_token: str, display_name: str | None = Non
         "Über den Knopf vergibst du ein neues — der Link ist <b>1 Stunde</b> gültig:</p>"
         + knopf(link, "Neues Passwort setzen"),
         anlass="password_reset",
-        greeting_name=display_name,
+        # An unbestätigte Adressen nie mit dem selbst gewählten Namen grüßen:
+        # Den Namen hat eingetragen, wer das Konto angelegt hat — womöglich ein
+        # Fremder (F27).
+        greeting_name=display_name if email_verified else None,
         held="passwort",
         kicker="Dein Konto",
         title="Passwort zurücksetzen",
@@ -636,8 +687,10 @@ def forgot_password(
         token_hash = hashlib.sha256(raw.encode()).hexdigest()
         expires = (datetime.utcnow() + timedelta(hours=1)).isoformat(timespec="seconds")
         store.create_password_reset(int(user["id"]), token_hash, expires)
-        background.add_task(_send_reset_email, email, raw, user.get("display_name"),
-                            int(user["id"]))
+        bestaetigt = bool(user.get("email_verified"))
+        background.add_task(_send_reset_email, email, raw,
+                            user.get("display_name") if bestaetigt else None,
+                            int(user["id"]), email_verified=bestaetigt)
     return {"ok": True}
 
 
@@ -837,6 +890,40 @@ def _send_email_change_notice(alte_adresse: str, neue_adresse: str,
         protokolliere(owner_id, "email_change_info", subject, ok=False)
 
 
+def _send_email_change_conflict_notice(email: str, owner_id: int) -> None:
+    """Background task: Hinweis an eine bereits registrierte Adresse, auf die
+    ein anderes Konto wechseln wollte (F14). Ohne Namen und ohne Hinweis auf
+    das auslösende Konto — nur die Information, dass nichts passiert ist."""
+    settings = get_settings()
+    if not settings.resend_api_key:
+        return
+    subject = "Ratslotse – Adresswechsel mit deiner Adresse versucht"
+    body = render_html_email(
+        subject,
+        "<p style='margin:0'>Gerade hat jemand versucht, die E-Mail-Adresse eines "
+        "anderen Ratslotse-Kontos auf diese Adresse zu ändern. Zu dieser Adresse "
+        "gibt es aber schon ein Konto, deshalb ist nichts passiert.</p>",
+        anlass="email_change_info",
+        greeting_name=None,
+        held="passwort",
+        kicker="Dein Konto",
+        title="Adresswechsel versucht",
+        fusszeile="Du musst nichts tun — dein Konto bleibt unverändert.",
+    )
+    text = (
+        "Gerade hat jemand versucht, die E-Mail-Adresse eines anderen Ratslotse-Kontos "
+        "auf diese Adresse zu ändern. Es gibt schon ein Konto dazu, deshalb ist nichts passiert.\n\n"
+        "Du musst nichts tun — dein Konto bleibt unverändert.\n"
+    )
+    try:
+        mid = send_email(email, subject, body, text=text,
+                         api_key=settings.resend_api_key, sender=settings.email_from)
+        protokolliere(owner_id, "email_change_info", subject, message_id=mid)
+    except Exception:  # noqa: BLE001 — ein Hinweis, kein Muss
+        logger.exception("email-change-conflict notice failed for %s", email)
+        protokolliere(owner_id, "email_change_info", subject, ok=False)
+
+
 def _send_email_changed_notice(alte_adresse: str, neue_adresse: str,
                                display_name: str | None = None,
                                owner_id: int | None = None) -> None:
@@ -977,7 +1064,8 @@ def _bestaetigung_abschliessen(request: Request, background: BackgroundTasks, st
                 "Wechsel mit einer anderen Adresse erneut an.") from None
         if alte_adresse and not alte_adresse.endswith("@local"):
             background.add_task(_send_email_changed_notice, alte_adresse, neue_adresse,
-                                (vorher or {}).get("display_name"), user_id)
+                                None if war_unbestaetigt else (vorher or {}).get("display_name"),
+                                user_id)
     else:
         store.set_email_verified(user_id, True)
 
@@ -1019,19 +1107,51 @@ def verify_code(
     Token, der Link aus derselben Mail ist danach verbraucht.
     """
     verify_code_limiter.check(request, subject=user["id"])
+    verify_code_ip_limiter.check(request)
+    now = datetime.utcnow().isoformat(timespec="seconds")
+    info = store.pending_email_code_info(int(user["id"]), now)
+    wechsel = info["new_email"] if info else None
+    if wechsel and not user.get("email_verified"):
+        # Unbestätigte Konten können einen Adresswechsel nur über den Link
+        # abschließen, nie per 6-stelligem Code (F8/F33).
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Für einen Adresswechsel vor der Erstbestätigung nutze bitte den Link in der E-Mail.",
+        )
+    ziel = (wechsel or str(user.get("email", ""))).lower().strip()
+    # Echte Codes teilen sich das Zieladressen-Limit (`ziel`), damit paralleles
+    # Raten über Konten hinweg bei 10 Versuchen/h stoppt (F8). Schein-Zeilen
+    # (`unbestaetigbar:%`) zählen getrennt unter `decoy:{ziel}`: so können
+    # fremde Schein-Versuche die echte Besitzerin nie aussperren, während ein
+    # Angreifer dennoch dasselbe Limit-Verhalten sieht (kein F14-Orakel).
+    ziel_schluessel = (
+        ziel if (ziel and info and info["hat_echten_code"])
+        else f"decoy:{ziel}" if (ziel and info and info["schein"])
+        else None
+    )
+    if ziel_schluessel and verify_code_target_limiter.ist_voll(subject=ziel_schluessel):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Zu viele Fehlversuche für diese E-Mail-Adresse. Bitte warte etwas "
+            "oder nutze den Bestätigungslink aus der E-Mail.",
+            headers={"Retry-After": str(verify_code_target_limiter.window)},
+        )
     code = "".join(z for z in body.code if z.isdigit())
     if len(code) != 6:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Der Code hat sechs Ziffern.")
-    now = datetime.utcnow().isoformat(timespec="seconds")
     ergebnis = store.consume_email_code(int(user["id"]), _code_hash(int(user["id"]), code),
                                         now, CODE_VERSUCHE)
     if ergebnis == "keiner":
         raise HTTPException(status.HTTP_400_BAD_REQUEST,
                             "Es gibt keinen offenen Code — fordere eine neue E-Mail an.")
     if ergebnis == "gesperrt":
+        if ziel_schluessel:
+            verify_code_target_limiter.zaehlen(subject=ziel_schluessel)
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
                             "Zu viele Fehlversuche — fordere eine neue E-Mail an.")
     if ergebnis == "falsch":
+        if ziel_schluessel:
+            verify_code_target_limiter.zaehlen(subject=ziel_schluessel)
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Der Code stimmt nicht.")
     assert isinstance(ergebnis, dict)
     return _bestaetigung_abschliessen(request, background, store, ergebnis, user)
@@ -1059,7 +1179,7 @@ def resend_verification(
     wechsel = store.pending_email_change(int(user["id"]), now)
     if not wechsel and user.get("email_verified"):
         return {"ok": True}  # already verified, kein Wechsel offen — no-op
-    email = wechsel or str(user["email"])
+    email = (wechsel or str(user["email"])).lower().strip()
     if not settings.resend_api_key or email.endswith("@local"):
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
                             "E-Mail-Versand ist nicht konfiguriert.")
@@ -1069,17 +1189,40 @@ def resend_verification(
         logger.info("Erneut senden an Wegwerf-Domain %s (Konto %s) — keine Mail",
                     domain_of(email), user["id"])
         return {"ok": True}
+    expires = (datetime.utcnow() + timedelta(hours=_VERIFY_TTL_HOURS)).isoformat(timespec="seconds")
+    unbestaetigt = not user.get("email_verified")
+    if wechsel and (store.get_web_user_by_email(email)
+                    or store.has_other_pending_email_change(email, int(user["id"]), now)):
+        if not unbestaetigt:
+            email_code_issue_target_limiter.check(request, subject=f"decoy:{email}")
+        # Adresse ist bereits vergeben oder von einem anderen Wechsel belegt:
+        # Schein-Token erneuern ohne Mail und ohne einlösbaren Code, damit die
+        # Antwort und das anschließende verify-code-Verhalten nichts verraten (F8/F14).
+        store.create_email_verification(
+            int(user["id"]),
+            f"gesperrt:{secrets.token_hex(24)}",
+            expires,
+            new_email=wechsel,
+            code_hash=None if unbestaetigt else f"unbestaetigbar:{secrets.token_hex(16)}",
+        )
+        return {"ok": True}
     raw = secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(raw.encode()).hexdigest()
-    expires = (datetime.utcnow() + timedelta(hours=_VERIFY_TTL_HOURS)).isoformat(timespec="seconds")
-    code = _neuer_code()
-    store.create_email_verification(int(user["id"]), token_hash, expires, new_email=wechsel,
-                                    code_hash=_code_hash(int(user["id"]), code))
+    # Unbestätigte Konten bekommen bei einem Adresswechsel nur den Link,
+    # keinen 6-stelligen Code (F8/F33).
+    code = None if (wechsel and unbestaetigt) else _neuer_code()
+    if code is not None:
+        # Nur echte 6-stellige Codes zählen gegen das Zieladressen-Limit (F8).
+        email_code_issue_target_limiter.check(request, subject=email)
+    store.create_email_verification(
+        int(user["id"]), token_hash, expires, new_email=wechsel,
+        code_hash=None if code is None else _code_hash(int(user["id"]), code),
+    )
     # Am Aufruf verzweigen statt die Funktion in eine Variable zu wählen: Die
     # beiden Versender haben verschiedene Parameternamen, eine gemeinsame
     # Variable wäre ein Union-Typ, den `add_task` nicht mehr prüfen kann.
     if wechsel:
-        background.add_task(_send_email_change_link, email, raw, user.get("display_name"),
+        background.add_task(_send_email_change_link, email, raw, None,
                             int(user["id"]), code)
     else:
         background.add_task(_send_verification_email, email, raw, user.get("display_name"),
