@@ -75,17 +75,14 @@ GOALS: dict[str, dict] = {
 
 STANCES = ("advances", "hinders", "neutral")
 
-_PROMPT = """Du bewertest, ob Beschlüsse des Oldenburger Stadtrats ein übergeordnetes Ziel betreffen und ob sie es voranbringen.
-
-ZIEL: {label}
-{description}
+_SYSTEM = """Du bewertest, ob Beschlüsse des Oldenburger Stadtrats ein übergeordnetes Ziel betreffen und ob sie es voranbringen.
 
 Für JEDEN Beschluss liefere:
 - "relevant": true NUR wenn der Beschluss das Ziel konkret betrifft, sonst false
 - "stance": wenn relevant — "advances" (bringt das Ziel voran), "hinders" (wirkt entgegen) oder "neutral" (betrifft es, aber neutral/gemischt); sonst "neutral"
 - "reason": max. ein kurzer Satz (deutsch)
 
-Antworte mit NUR JSON: {{"results": [{{"id": <id>, "relevant": <true|false>, "stance": "<advances|hinders|neutral>", "reason": "..."}}]}}
+Antworte mit NUR JSON: {"results": [{"id": <id>, "relevant": <true|false>, "stance": "<advances|hinders|neutral>", "reason": "..."}]}
 Regeln:
 - jede vorgelegte id genau einmal mit exakt dieser id; im Zweifel relevant=false.
 - Der Ausgang steht in [eckigen Klammern]. Beschlüsse, die nur ZUR KENNTNIS genommen
@@ -93,10 +90,7 @@ Regeln:
   NICHT voran → "neutral" — AUSSER der Text dokumentiert konkret bereits umgesetzten
   oder beschlossenen Fortschritt. Reine Sachstands-/Prüfberichte, Absichts­erklärungen
   und Resolutionen sind "neutral". "advances" nur bei einem tatsächlich gefassten,
-  zielfördernden Beschluss ([accepted]).
-
-BESCHLÜSSE:
-{items}"""
+  zielfördernden Beschluss ([accepted])."""
 
 
 def _render(decisions: list[dict]) -> str:
@@ -113,14 +107,16 @@ def assess_batch(goal_key: str, decisions: list[dict], model: str = MODEL):
     """One LLM call rating a batch of candidates for a goal.
     Returns ``(results_by_id, usage)`` with id -> {relevant, stance, grund}."""
     goal = GOALS[goal_key]
-    prompt = _PROMPT.format(label=goal["label"], description=goal["description"], items=_render(decisions))
+    user = f"ZIEL: {goal['label']}\n{goal['description']}\n\nBESCHLÜSSE:\n{_render(decisions)}"
     extra = {"extra_body": {"reasoning": {"enabled": False}}} if "deepseek" in model else {}
-    messages = [{"role": "user", "content": prompt}]
+    messages = [{"role": "system", "content": _SYSTEM},
+                {"role": "user", "content": user}]
     valid = {d["id"] for d in decisions}
     last_err: Exception = ValueError("no response")
     for _ in range(2):
         resp = llm.chat_complete(model=model, _feature="goal_rating", temperature=0, response_format={"type": "json_object"},
-                                 max_tokens=4000, messages=messages, **extra)
+                                 max_tokens=4000, messages=messages, _tarif="flex", _geduld=True,
+                                 _ersatz=llm.ersatz_fuer(model), **extra)
         content = _strip_fences(resp.choices[0].message.content or "")
         if not content:
             last_err = ValueError("empty LLM response")

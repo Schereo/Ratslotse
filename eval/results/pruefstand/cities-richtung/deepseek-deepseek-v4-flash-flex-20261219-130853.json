@@ -1,0 +1,93 @@
+{
+ "suite": "cities-richtung",
+ "titel": "Städtevergleich: wollte der Rat die Idee?",
+ "kennzahl": "Richtung (for/against/review) richtig",
+ "modell": "deepseek/deepseek-v4-flash",
+ "variante": null,
+ "tarif": "flex",
+ "lauf": 2,
+ "zeitstempel": "2026-12-19T13:08:53",
+ "db_stand": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "qualitaet": 0.8696,
+ "harte_befunde": 0,
+ "warnung": null,
+ "faelle": 46,
+ "p50_ms": 1021,
+ "p95_ms": 1545,
+ "aufrufe": 46,
+ "prompt_tokens": 43241,
+ "cached_tokens": 35328,
+ "cache_quote": 0.817,
+ "kosten_usd": 0.001357,
+ "ohne_kostenwert": 0,
+ "ct_je_aufruf": 0.0029,
+ "ct_je_lauf": 0.1357,
+ "kosten_gesamt_usd": 0.001357,
+ "ausfaelle": 0,
+ "nicht_zulaessig": false,
+ "abbruch": null,
+ "modelle_laut_tabelle": [
+  "deepseek/deepseek-v4-flash"
+ ],
+ "ersatz": [],
+ "dauer_s": 49.3,
+ "nebenkennzahlen": {},
+ "fehler_beispiele": [],
+ "roh": {
+  "quote": 0.8695652173913043,
+  "treffer": 40,
+  "gesamt": 46,
+  "verwechslung": {
+   "for→review": 1,
+   "review→for": 5
+  },
+  "daneben": [
+   {
+    "instrument": "Fahrradstaffel Ordnungsamt einsetzen",
+    "erwartet": "for",
+    "bekommen": "review",
+    "why": "Die Fahrradstaffel soll kommen."
+   },
+   {
+    "instrument": "Verkehrsberuhigte Bereiche prüfen",
+    "erwartet": "review",
+    "bekommen": "for",
+    "why": "Prüfauftrag; ob der Bereich kommt, bleibt offen."
+   },
+   {
+    "instrument": "Verkehrsberuhigten Bereich prüfen",
+    "erwartet": "review",
+    "bekommen": "for",
+    "why": "Ebenfalls ein Prüfauftrag."
+   },
+   {
+    "instrument": "Anfrage zur Digitalpakt-Umsetzung",
+    "erwartet": "review",
+    "bekommen": "for",
+    "why": "Eine Anfrage beschafft Wissen über den Stand."
+   },
+   {
+    "instrument": "Schulwegsicherung prüfen",
+    "erwartet": "review",
+    "bekommen": "for",
+    "why": "Prüfauftrag zur Schulwegsicherung."
+   },
+   {
+    "instrument": "Schulwegsicherung an ÖPNV-Haltestellen prüfen",
+    "erwartet": "review",
+    "bekommen": "for",
+    "why": "Ebenfalls ein Prüfauftrag, enger gefasst."
+   }
+  ],
+  "cost_usd": 0.0013565231999999993,
+  "stop_quote": 1.0,
+  "stop_gesamt": 6
+ },
+ "flex": {
+  "anfragen": 46,
+  "abgewiesen": 0,
+  "service_tier": {
+   "flex": 46
+  }
+ }
+}

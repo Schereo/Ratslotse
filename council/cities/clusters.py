@@ -468,7 +468,7 @@ def stance_all(main: CitiesStore, model: str = EMBED_MODEL,
                               paper=text[:ann.input_chars * 4])}],
                 temperature=ann.temperature, **ann.token_args(),
                 extra_body={}, timeout=LLM_TIMEOUT_S,
-                _feature=ann.feature)
+                _feature=ann.feature, _tarif="flex", _ersatz=llm.ersatz_fuer(ann.model))
         except Exception as e:  # noqa: BLE001 — eine Vorlage, nicht der Lauf
             with sperre:
                 stand["errors"] += 1
@@ -650,7 +650,7 @@ def check_clusters(main: CitiesStore, model: str = EMBED_MODEL,
                           ann.prompt_user, items=zeilen)}],
             temperature=ann.temperature, **ann.token_args(),
             extra_body={}, timeout=LLM_TIMEOUT_S,
-            _feature=ann.feature)
+            _feature=ann.feature, _tarif="flex", _ersatz=llm.ersatz_fuer(ann.model))
         # Erst abrechnen, dann lesen (s. `annotate.call_cost`) — hier gleich
         # an Ort und Stelle, weil eine unlesbare Antwort unten wirft und ihr
         # Betrag sonst nie beim Aufrufer ankäme.

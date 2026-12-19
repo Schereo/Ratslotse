@@ -1,0 +1,86 @@
+{
+ "suite": "cities-richtung",
+ "titel": "Städtevergleich: wollte der Rat die Idee?",
+ "kennzahl": "Richtung (for/against/review) richtig",
+ "modell": "deepseek/deepseek-v4-flash",
+ "variante": null,
+ "tarif": "flex",
+ "lauf": 1,
+ "zeitstempel": "2026-12-19T13:08:02",
+ "db_stand": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "qualitaet": 0.8913,
+ "harte_befunde": 0,
+ "warnung": null,
+ "faelle": 46,
+ "p50_ms": 1042,
+ "p95_ms": 1698,
+ "aufrufe": 46,
+ "prompt_tokens": 43241,
+ "cached_tokens": 34560,
+ "cache_quote": 0.7992,
+ "kosten_usd": 0.0014,
+ "ohne_kostenwert": 0,
+ "ct_je_aufruf": 0.003,
+ "ct_je_lauf": 0.14,
+ "kosten_gesamt_usd": 0.0014,
+ "ausfaelle": 0,
+ "nicht_zulaessig": false,
+ "abbruch": null,
+ "modelle_laut_tabelle": [
+  "deepseek/deepseek-v4-flash"
+ ],
+ "ersatz": [],
+ "dauer_s": 50.0,
+ "nebenkennzahlen": {},
+ "fehler_beispiele": [],
+ "roh": {
+  "quote": 0.8913043478260869,
+  "treffer": 41,
+  "gesamt": 46,
+  "verwechslung": {
+   "review→for": 5
+  },
+  "daneben": [
+   {
+    "instrument": "Verkehrsberuhigte Bereiche prüfen",
+    "erwartet": "review",
+    "bekommen": "for",
+    "why": "Prüfauftrag; ob der Bereich kommt, bleibt offen."
+   },
+   {
+    "instrument": "Verkehrsberuhigten Bereich prüfen",
+    "erwartet": "review",
+    "bekommen": "for",
+    "why": "Ebenfalls ein Prüfauftrag."
+   },
+   {
+    "instrument": "Anfrage zur Digitalpakt-Umsetzung",
+    "erwartet": "review",
+    "bekommen": "for",
+    "why": "Eine Anfrage beschafft Wissen über den Stand."
+   },
+   {
+    "instrument": "Schulwegsicherung prüfen",
+    "erwartet": "review",
+    "bekommen": "for",
+    "why": "Prüfauftrag zur Schulwegsicherung."
+   },
+   {
+    "instrument": "Schulwegsicherung an ÖPNV-Haltestellen prüfen",
+    "erwartet": "review",
+    "bekommen": "for",
+    "why": "Ebenfalls ein Prüfauftrag, enger gefasst."
+   }
+  ],
+  "cost_usd": 0.0013998959999999996,
+  "stop_quote": 1.0,
+  "stop_gesamt": 6
+ },
+ "flex": {
+  "anfragen": 46,
+  "abgewiesen": 0,
+  "service_tier": {
+   "flex": 46
+  }
+ }
+}

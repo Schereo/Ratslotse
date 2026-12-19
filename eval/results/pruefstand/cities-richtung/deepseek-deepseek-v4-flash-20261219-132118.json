@@ -1,0 +1,86 @@
+{
+ "suite": "cities-richtung",
+ "titel": "Städtevergleich: wollte der Rat die Idee?",
+ "kennzahl": "Richtung (for/against/review) richtig",
+ "modell": "deepseek/deepseek-v4-flash",
+ "variante": null,
+ "tarif": null,
+ "lauf": 2,
+ "zeitstempel": "2026-12-19T13:21:18",
+ "db_stand": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "qualitaet": 0.8696,
+ "harte_befunde": 0,
+ "warnung": null,
+ "faelle": 46,
+ "p50_ms": 687,
+ "p95_ms": 25065,
+ "aufrufe": 46,
+ "prompt_tokens": 44361,
+ "cached_tokens": 35840,
+ "cache_quote": 0.8079,
+ "kosten_usd": 0.005946,
+ "ohne_kostenwert": 0,
+ "ct_je_aufruf": 0.0129,
+ "ct_je_lauf": 0.5946,
+ "kosten_gesamt_usd": 0.005946,
+ "ausfaelle": 0,
+ "nicht_zulaessig": false,
+ "abbruch": null,
+ "modelle_laut_tabelle": [
+  "deepseek/deepseek-v4-flash"
+ ],
+ "ersatz": [],
+ "dauer_s": 235.5,
+ "nebenkennzahlen": {},
+ "fehler_beispiele": [],
+ "roh": {
+  "quote": 0.8695652173913043,
+  "treffer": 40,
+  "gesamt": 46,
+  "verwechslung": {
+   "for→review": 2,
+   "review→for": 4
+  },
+  "daneben": [
+   {
+    "instrument": "Zuschussprogramm für Klimaschutzprojekte der Stadtgesellschaft",
+    "erwartet": "for",
+    "bekommen": "review",
+    "why": "Die Gruppe will den Fonds; diese Vorlage ist er."
+   },
+   {
+    "instrument": "Verkehrsberuhigte Bereiche prüfen",
+    "erwartet": "review",
+    "bekommen": "for",
+    "why": "Prüfauftrag; ob der Bereich kommt, bleibt offen."
+   },
+   {
+    "instrument": "Verkehrsberuhigten Bereich prüfen",
+    "erwartet": "review",
+    "bekommen": "for",
+    "why": "Ebenfalls ein Prüfauftrag."
+   },
+   {
+    "instrument": "Anfrage zur Digitalpakt-Umsetzung",
+    "erwartet": "review",
+    "bekommen": "for",
+    "why": "Eine Anfrage beschafft Wissen über den Stand."
+   },
+   {
+    "instrument": "Maßnahmenplan Klimaneutralität 2035 erstellen",
+    "erwartet": "for",
+    "bekommen": "review",
+    "why": "Der Maßnahmenplan soll erstellt werden."
+   },
+   {
+    "instrument": "Schulwegsicherung an ÖPNV-Haltestellen prüfen",
+    "erwartet": "review",
+    "bekommen": "for",
+    "why": "Ebenfalls ein Prüfauftrag, enger gefasst."
+   }
+  ],
+  "cost_usd": 0.005946004999999999,
+  "stop_quote": 1.0,
+  "stop_gesamt": 6
+ }
+}

@@ -279,17 +279,20 @@ class Richter:
             evidence=fit.evidence_text(belege) or "(keine)")
 
     def stimme(self, g: dict, mitglieder: list[dict], belege: list[Evidence],
-               korb: list[float]) -> IdeaVerdict | None:
+               korb: list[float], user_text: str | None = None) -> IdeaVerdict | None:
         """Ein Aufruf — die geprüfte Nutzlast oder ``None``."""
         ann = self.ann
+        if user_text is None:
+            user_text = self.nutzer_text(g, mitglieder, belege)
         try:
             antwort = llm.chat_complete(
                 model=ann.model, response_format={"type": "json_object"},
                 messages=[{"role": "system", "content": self.system},
-                          {"role": "user", "content": self.nutzer_text(g, mitglieder, belege)}],
+                          {"role": "user", "content": user_text}],
                 temperature=ann.temperature, **ann.token_args(),
                 extra_body={},
-                timeout=TIMEOUT_S, _feature=ann.feature)
+                timeout=TIMEOUT_S, _feature=ann.feature,
+                _tarif="flex", _ersatz=llm.ersatz_fuer(ann.model))
         except Exception as e:  # noqa: BLE001 — eine Idee, nicht der Lauf
             self._zaehle("errors")
             logger.info("idea_fit gescheitert (%s): %s: %s", g.get("cluster_id"),
@@ -326,8 +329,9 @@ class Richter:
     def urteil(self, g: dict, mitglieder: list[dict],
                belege: list[Evidence]) -> tuple[IdeaVerdict | None, float]:
         """``(urteil, kosten)`` — ``None``, wenn keine Mehrheit hält."""
+        user_text = self.nutzer_text(g, mitglieder, belege)
         korb: list[float] = []
-        stimmen = [s for s in (self.stimme(g, mitglieder, belege, korb)
+        stimmen = [s for s in (self.stimme(g, mitglieder, belege, korb, user_text=user_text)
                                for _ in range(fit.VOTES)) if s is not None]
         kosten = sum(korb)
         self._zaehle("cost_usd", kosten)

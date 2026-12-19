@@ -1098,7 +1098,7 @@ def messen(suite: Suite, *, lauf: int = 1, modell: str | None = None, tarif: str
     erg = ergebnis(suite, roh, punkte.aufrufe, marke, lauf=lauf, modell=effektiv,
                    tarif=tarif, ohne_denken=ohne_denken, abbruch=abbruch,
                    dauer_s=round(dauer, 1), aufwand=aufwand)
-    if tarif:
+    if tarif or punkte.flex["anfragen"]:
         erg["flex"] = punkte.flex
     return erg
 
@@ -1118,6 +1118,9 @@ def ergebnis(suite: Suite, roh: dict, aufrufe: list[dict], marke: str, *, lauf: 
     calls = sum(k["calls"] for k in kosten.values())
     usd = sum(k["cost_usd"] for k in kosten.values())
     ohne = sum(k["ohne_kosten"] for k in kosten.values())
+    pin = sum(k["prompt_tokens"] for k in kosten.values())
+    cached = sum(k["cached_tokens"] for k in kosten.values())
+    mit_cache = sum(k["mit_cache_angabe"] for k in kosten.values())
     modelle = sorted({m for k in kosten.values() for m in k["models"]})
     # Alles, was der Lauf sonst noch kostete (Lottis Ratsweg-Fall ruft die
     # KI-Frage mit ihrem eigenen Modell) — für die Laufkosten, nicht für den
@@ -1151,6 +1154,9 @@ def ergebnis(suite: Suite, roh: dict, aufrufe: list[dict], marke: str, *, lauf: 
         "p50_ms": _quantil(ok_ms, 0.50),
         "p95_ms": _quantil(ok_ms, 0.95),
         "aufrufe": calls,
+        "prompt_tokens": pin,
+        "cached_tokens": cached if mit_cache else None,
+        "cache_quote": round(cached / pin, 4) if (mit_cache and pin) else None,
         "kosten_usd": round(usd, 6),
         "ohne_kostenwert": ohne,
         "ct_je_aufruf": round(usd / mit * 100, 4) if mit else None,
@@ -1216,6 +1222,8 @@ def laufkarte_felder(erg: dict, archiv: str | None = None) -> dict[str, Any]:
                                "cases": erg.get("faelle"),
                                **{k: v for k, v in neben.items()
                                   if isinstance(v, (int, float)) and not isinstance(v, bool)}}
+    if erg.get("cache_quote") is not None:
+        metrics["cache_quote"] = erg["cache_quote"]
     if suite.name == "ki-frage":
         retrieval = neben.get("retrieval") or {}
         metrics.update({"retrieval_hit_rate": retrieval.get("hit_rate"), "mrr": retrieval.get("mrr")})
@@ -1295,6 +1303,9 @@ def zeile(erg: dict) -> str:
         teile.append(f"{erg['ausfaelle']} Ausfälle")
     if erg["ersatz"]:
         teile.append(f"ACHTUNG Ersatz: {', '.join(erg['ersatz'])}")
+    if erg.get("cache_quote") is not None:
+        teile.append(f"Cache {erg['cache_quote']:.1%} "
+                     f"({erg.get('cached_tokens') or 0}/{erg.get('prompt_tokens') or 0} Tokens)")
     if erg.get("flex"):
         f = erg["flex"]
         teile.append(f"Flex {f['anfragen'] - f['abgewiesen']}/{f['anfragen']} angenommen "
@@ -1668,6 +1679,13 @@ def bericht(ergebnisse: list[dict], *, heute: dict[str, str] | None = None,
                            "(Messung vom 22.09.2026 mit `eval/run_assistant.py --save`), gegen die "
                            "heutige Fallliste nachgeprüft; Latenz dort je Fall statt je Aufruf, "
                            "Ausfälle nicht erfasst."]
+        cache_zeilen = [
+            f"{g.name}, Lauf {e['lauf']}: {_de(e['cache_quote'] * 100)} % "
+            f"({e.get('cached_tokens') or 0}/{e.get('prompt_tokens') or 0} Tokens)"
+            for g in gs for e in g.laeufe if e.get("cache_quote") is not None
+        ]
+        if cache_zeilen:
+            zeilen += ["", "Prompt-Cache je Lauf: " + " · ".join(cache_zeilen) + "."]
         neben = [(g.name, e["lauf"], e.get("nebenkennzahlen")) for g in gs for e in g.laeufe
                  if e.get("nebenkennzahlen")]
         if neben:

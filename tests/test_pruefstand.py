@@ -162,6 +162,34 @@ def test_flex_im_lauf_wird_gezaehlt(monkeypatch, eigene_kostendatei):
     assert erg["tarif"] == "flex" and erg["aufrufe"] == 2
 
 
+def test_cache_quote_und_automatisches_flex_tracking(monkeypatch, eigene_kostendatei):
+    """Auch ohne --tarif erfasst der Pruefstand fest verdrahtete Flex-Aufrufe
+    sowie prompt_tokens/cached_tokens/cache_quote in Ergebnis und Ausgabezeile."""
+    monkeypatch.delenv(ps.TARIF_ENV, raising=False)
+    details = SimpleNamespace(cached_tokens=80)
+    antwort = SimpleNamespace(
+        choices=[SimpleNamespace(message=SimpleNamespace(content="{}"))],
+        usage=SimpleNamespace(prompt_tokens=100, completion_tokens=10, cost=0.001,
+                              prompt_tokens_details=details),
+        service_tier="flex",
+    )
+    monkeypatch.setattr(llm, "_create", lambda **kw: antwort)
+
+    def laufen():
+        llm.chat_complete(model="test/modell", messages=[], _feature="impact_rating", _tarif="flex")
+        return {"richtig": 1, "n": 1, "hart": 0}
+
+    erg = ps.messen(_attrappen_suite(laufen), modell="test/modell", tarif=None)
+    assert erg["flex"]["anfragen"] == 1
+    assert erg["flex"]["service_tier"] == {"flex": 1}
+    assert erg["prompt_tokens"] == 100
+    assert erg["cached_tokens"] == 80
+    assert erg["cache_quote"] == pytest.approx(0.8)
+    assert "Cache 80.0% (80/100 Tokens)" in ps.zeile(erg)
+    felder = ps.laufkarte_felder({**erg, "suite": "tragweite"})
+    assert felder["metrics"]["cache_quote"] == pytest.approx(0.8)
+
+
 # --------------------------------------------------------------------------- #
 # Messen mit Attrappe
 # --------------------------------------------------------------------------- #

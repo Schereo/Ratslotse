@@ -224,7 +224,7 @@ def choose(cands: list[dict]) -> tuple[dict | None, str | None, float]:
             model=MODEL, response_format={"type": "json_object"}, max_tokens=3_000,
             messages=[{"role": "system", "content": prompts.get("week_number_system")},
                       {"role": "user", "content": "KANDIDATEN:\n" + json.dumps(view, ensure_ascii=False)}],
-            _feature="week_number", _geduld=True)
+            _feature="week_number", _tarif="flex", _geduld=True)
         cost += cost_usd(resp, MODEL)
         raw = _json(resp)
         result, reason = check(raw, cands)

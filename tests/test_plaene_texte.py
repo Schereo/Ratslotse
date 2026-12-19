@@ -132,9 +132,12 @@ def test_auftrag_ans_modell_nennt_bericht_und_regeln(monkeypatch):
     monkeypatch.setattr(plan_judge, "cost_usd", lambda response, model: 0.0)
     kept, dropped, _cost = plan_judge.report_sentence("Klimaschutzplan", "Aktivitäten 3/2026", "08.10.2026", NEW)
     assert [k["text"] for k in kept] == ["22 Maßnahmen sind realisiert."] and len(dropped) == 1
-    prompt = seen["messages"][0]["content"]
-    assert seen["_feature"] == "plan_reports" and NEW in prompt and "Aktivitäten 3/2026" in prompt
-    assert "keine Wertung" in prompt and "ALLEIN" in prompt
+    assert seen["messages"][0]["role"] == "system"
+    assert seen["messages"][1]["role"] == "user"
+    system_prompt = seen["messages"][0]["content"]
+    user_prompt = seen["messages"][1]["content"]
+    assert seen["_feature"] == "plan_reports" and NEW in user_prompt and "Aktivitäten 3/2026" in user_prompt
+    assert "keine Wertung" in system_prompt and "ALLEIN" in system_prompt
 
 
 # ── Die eingecheckten Dateien ──────────────────────────────────────────────

@@ -1,0 +1,48 @@
+{
+ "schema": 1,
+ "benchmark": "wortbeitraege",
+ "label": null,
+ "started_at": "2026-12-19T13:31:21",
+ "environment": "local",
+ "code": {
+  "commit": "047047121",
+  "branch": "cron-llm-flex-cache",
+  "dirty": false
+ },
+ "models": {
+  "speeches": "openai/gpt-6-luna"
+ },
+ "judge": null,
+ "variant": "Tarif flex",
+ "flags": null,
+ "dataset": {
+  "path": "eval/cases_speeches.json",
+  "sha256": "7da98dc9254d",
+  "cases": 16
+ },
+ "data": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "metrics": {
+  "quality": 0.9941,
+  "hard_findings": 0,
+  "cases": 16,
+  "precision": 0.9883,
+  "recall": 1.0,
+  "top_richtig": 1.0,
+  "partei_ohne_beleg": 0,
+  "fehlgeschlagen": 0,
+  "cache_quote": 0.9987
+ },
+ "cost_usd": 0.009364,
+ "duration_s": 855.8,
+ "latency_ms": {
+  "p50": 55410,
+  "p95": 73929
+ },
+ "purpose": "Cron-Flex + Prompt-Cache-Umstellung",
+ "conclusion": null,
+ "comparable": true,
+ "note": "Lauf 2",
+ "raw": "eval/results/pruefstand/wortbeitraege/openai-gpt-6-luna-flex-20261219-133121.json",
+ "raw_extra": null,
+ "source": "eval/pruefstand.py"
+}

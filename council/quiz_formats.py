@@ -130,14 +130,9 @@ _GIVES_AWAY = re.compile(
 #: Beschlusstexte, die nur das Ergebnis tragen („Der Antrag wird abgelehnt.").
 _ONLY_OUTCOME = re.compile(r"^\s*(der|dem) antrag\b.{0,60}$", re.IGNORECASE | re.S)
 
-_MOTION_PROMPT = """Du beschreibst einen Antrag im Oldenburger Stadtrat für ein Quiz. Wer spielt, soll danach raten, wie entschieden wurde — verrate das NICHT.
+_MOTION_SYSTEM = """Du beschreibst einen Antrag im Oldenburger Stadtrat für ein Quiz. Wer spielt, soll danach raten, wie entschieden wurde — verrate das NICHT.
 
-Schreibe EINEN Satz (höchstens 30 Wörter), was der Antrag verlangt oder erreichen will: sachlich, konkret, ohne Wertung. Beginne mit „Der Antrag“ oder „Die Antragsteller“. Nenne kein Ergebnis, keine Abstimmung und nicht, wie Verwaltung oder andere Fraktionen reagiert haben. Lassen die Unterlagen nicht erkennen, was beantragt wurde, antworte nur mit: NICHTS
-
-Antrag: {title} ({proposer})
-
-Unterlagen:
-{context}"""
+Schreibe EINEN Satz (höchstens 30 Wörter), was der Antrag verlangt oder erreichen will: sachlich, konkret, ohne Wertung. Beginne mit „Der Antrag“ oder „Die Antragsteller“. Nenne kein Ergebnis, keine Abstimmung und nicht, wie Verwaltung oder andere Fraktionen reagiert haben. Lassen die Unterlagen nicht erkennen, was beantragt wurde, antworte nur mit: NICHTS"""
 
 
 def motion_context(store, decision_id: int, proposer: str) -> str:
@@ -167,8 +162,13 @@ def describe_motion(title: str, proposer: str, context: str) -> str | None:
     try:
         resp = llm.chat_complete(
             model=MOTION_MODEL, _feature="quiz_motion_context", temperature=0, max_tokens=120,
-            timeout=120, messages=[{"role": "user", "content": _MOTION_PROMPT.format(
-                title=title, proposer=proposer, context=context)}])
+            timeout=120,
+            messages=[
+                {"role": "system", "content": _MOTION_SYSTEM},
+                {"role": "user", "content": f"Antrag: {title} ({proposer})\n\nUnterlagen:\n{context}"},
+            ],
+            _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(MOTION_MODEL),
+        )
         text = (resp.choices[0].message.content or "").strip().strip('"„“')
     except Exception:  # noqa: BLE001 — ohne Beschreibung keine Frage, kein Abbruch
         return None
