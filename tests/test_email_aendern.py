@@ -41,9 +41,8 @@ PASSWORT = "password123"
 
 @pytest.fixture(autouse=True)
 def fresh_dbs():
-    for base in (RATSLOTSE_DB, COUNCIL_DB):
-        for suffix in ("", "-wal", "-shm"):
-            Path(base + suffix).unlink(missing_ok=True)
+    from tests.conftest import frische_datenbanken
+    frische_datenbanken(RATSLOTSE_DB, COUNCIL_DB)
     yield
 
 

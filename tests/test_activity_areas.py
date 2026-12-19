@@ -22,6 +22,18 @@ def test_jeder_bereich_besteht_aus_bekannten_seiten():
             assert r in seitenaufrufe.ROUTEN or (basis == "/council" and "?tab=" in r), r
 
 
+def test_every_page_has_an_area_or_is_deliberately_without():
+    """A page pattern in neither list is counted for nobody: on 19.12.2026,
+    59 of 153 active account days on prod had no area, because agenda items,
+    live reading, notes and tools were missing here. A new page goes into
+    ``AREAS`` or — with a reason — into ``NO_AREA``."""
+    mit = {r for _k, _l, routen in activity_areas.AREAS for r in routen}
+    assert not mit & activity_areas.NO_AREA
+    offen = seitenaufrufe.ROUTEN - mit - activity_areas.NO_AREA
+    assert not offen, sorted(offen)
+    assert activity_areas.NO_AREA <= seitenaufrufe.ROUTEN
+
+
 def test_eine_seite_gehoert_zu_hoechstens_einem_bereich():
     alle = [r for _k, _l, routen in activity_areas.AREAS for r in routen]
     assert len(alle) == len(set(alle))
@@ -32,6 +44,8 @@ def test_die_query_faellt_weg_und_unbekanntes_zaehlt_nicht():
     assert activity_areas.area_for("/council?tab=sessions") == "sessions"
     assert activity_areas.area_for("/haushalt/schulden") == "budget"
     assert activity_areas.area_for("/fragen?q=geheim") == "questions"
+    assert activity_areas.area_for("/council/punkt?ksinr=4712&top=7") == "items"
+    assert activity_areas.area_for("/notizen") == "notes"
     # Öffentliche und unbekannte Seiten gehören zu keinem Bereich.
     assert activity_areas.area_for("/impressum") is None
     assert activity_areas.area_for("/irgendwas/erfunden") is None

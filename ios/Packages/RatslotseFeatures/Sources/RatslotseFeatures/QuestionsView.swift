@@ -642,8 +642,10 @@ struct QuestionsView: View {
             turns = [QuestionTurn(
                 question: snapshot.question,
                 answer: snapshot.answer,
-                sources: snapshot.sources,
-                evidence: snapshot.evidenceFields
+                sources: snapshot.allSources,
+                evidence: snapshot.evidenceFields,
+                research: snapshot.blocks.isEmpty ? nil : ResearchState(status: "fertig"),
+                blocks: snapshot.blocks
             )]
             model.questionShareToken = nil
         } catch {
@@ -712,6 +714,11 @@ struct QuestionsView: View {
                     case "done":
                         turns[index].status = nil
                         turns[index].answerID = event.answerID
+                        // The reading aids of the answer's tables come after
+                        // the text (`report_table.analyse_answer`).
+                        if let analysis = event.fields["table_analysis"], analysis.array != nil {
+                            turns[index].evidence["table_analysis"] = analysis
+                        }
                         if let conversationID = event.conversationID {
                             model.setActiveConversationID(conversationID)
                         }
@@ -2525,6 +2532,11 @@ private struct PartyOpinionsResponse: Codable, Sendable {
     }
 }
 
+/// A shared answer (`GET /api/council/qa-share/{token}`). Since 12/2026 it
+/// carries the whole answer — everything the conversation shows under it
+/// (Tim, 08.12.2026). The fields beyond the typed ones go into `extra` and
+/// from there into `evidenceFields`, so the shared answer is drawn by the same
+/// building blocks as a live one; older shares simply lack them.
 struct SharedAnswerSnapshot: Decodable, Sendable {
     let question: String
     let answer: String
@@ -2535,6 +2547,10 @@ struct SharedAnswerSnapshot: Decodable, Sendable {
     let attachments: [JSONValue]
     let parties: [PartyOpinion]
     let chart: JSONValue?
+    /// The other fields: `qtype`, `evidence_level`, `sessions`,
+    /// `planning_procedures`, `steckbriefe`, `rules_of_procedure`,
+    /// `table_analysis`, `bausteine`, `more_sources` …
+    let extra: [String: JSONValue]
 
     enum CodingKeys: String, CodingKey {
         case question, answer, sources
@@ -2557,10 +2573,22 @@ struct SharedAnswerSnapshot: Decodable, Sendable {
         attachments = try values.decodeIfPresent([JSONValue].self, forKey: .attachments) ?? []
         parties = try values.decodeIfPresent([PartyOpinion].self, forKey: .parties) ?? []
         chart = try values.decodeIfPresent(JSONValue.self, forKey: .chart)
+        let typed: Set<String> = ["question", "answer", "sources", "created", "debates",
+                                  "press_releases", "attachments", "parties", "chart"]
+        extra = ((try? JSONValue(from: decoder))?.object ?? [:])
+            .filter { !typed.contains($0.key) && $0.value != .null }
     }
 
+    /// The cited sources and, after them, the other hits („N weitere").
+    var allSources: [DecisionSummary] {
+        sources + (extra["more_sources"]?.array ?? []).compactMap { try? $0.decoded(DecisionSummary.self) }
+    }
+
+    /// A shared research report: its blocks (Recherche Plus).
+    var blocks: [ReportBlock] { ReportBlock.visible(from: extra["bausteine"]) }
+
     var evidenceFields: [String: JSONValue] {
-        var fields: [String: JSONValue] = [:]
+        var fields: [String: JSONValue] = extra
         if !debates.isEmpty { fields["debates"] = .array(debates) }
         if !press.isEmpty { fields["press_releases"] = .array(press) }
         if !attachments.isEmpty { fields["attachments"] = .array(attachments) }
@@ -2577,7 +2605,10 @@ struct SharedAnswerReportPayload: Codable, Sendable, Equatable {
 private struct PartyOpinionsView: View {
     let turn: QuestionTurn
     let model: AppModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var response: PartyOpinionsResponse?
+    @State private var streamedParties: [PartyOpinion] = []
+    @State private var trail: [SearchTrailEntry] = []
     @State private var isLoading = false
     @State private var error: String?
     /// Offen, sobald es etwas zu lesen gibt. Im Web stehen die verdichteten
@@ -2591,32 +2622,49 @@ private struct PartyOpinionsView: View {
         Group {
             if error != nil {
                 EmptyView()
-            } else if let renderedResponse, renderedResponse.parties.count < 2 {
+            } else if !isStreamingLive, displayedParties.count < 2 {
                 EmptyView()
             } else {
                 DisclosureGroup(isExpanded: $isExpanded) {
                     VStack(alignment: .leading, spacing: 12) {
-                        if let response = renderedResponse {
-                            ForEach(response.parties) { opinion in
+                        if !displayedParties.isEmpty {
+                            ForEach(displayedParties) { opinion in
                                 PartyOpinionDetails(opinion: opinion)
-                                if opinion.id != response.parties.last?.id {
+                                    .transition(reduceMotion
+                                        ? .identity
+                                        : .opacity.combined(with: .move(edge: .bottom)))
+                                if opinion.id != displayedParties.last?.id {
                                     Divider().overlay(RatsColor.separator)
                                 }
                             }
-                            if !response.withoutContributions.isEmpty {
-                                Text("Ohne zuordenbaren Beitrag: \(response.withoutContributions.joined(separator: ", "))")
-                                    .font(RatsFont.body(11)).foregroundStyle(RatsColor.muted)
+                        }
+
+                        if isStreamingLive {
+                            if !displayedParties.isEmpty {
+                                Divider().overlay(RatsColor.separator)
+                            }
+                            if !trail.isEmpty {
+                                SearchTrailList(entries: trail, isRunning: true)
+                            } else {
+                                RatsInlineLoadingState(
+                                    message: "Wortbeiträge nach Fraktionen durchsuchen …",
+                                    animation: .thinking
+                                )
                             }
                         } else {
-                            RatsInlineLoadingState(
-                                message: "Debatten werden automatisch ausgewertet …",
-                                animation: .thinking
-                            )
+                            if !trail.isEmpty {
+                                Divider().overlay(RatsColor.separator)
+                                SearchTrailDisclosure(entries: trail, isRunning: false, inCard: true)
+                            }
+                            if !displayedWithout.isEmpty {
+                                Text("Ohne zuordenbaren Beitrag: \(displayedWithout.joined(separator: ", "))")
+                                    .font(RatsFont.body(11)).foregroundStyle(RatsColor.muted)
+                            }
                         }
                     }
                     .padding(.top, 10)
                 } label: {
-                    MonoKicker("Fraktionen", trailing: renderedResponse.map { "\($0.parties.count)" })
+                    MonoKicker("Fraktionen", trailing: trailingLabel)
                 }
                 .padding(14)
                 .background(RatsColor.card)
@@ -2645,26 +2693,95 @@ private struct PartyOpinionsView: View {
             : citedIDs
         guard snapshotParties.count < 2, response == nil, !isLoading else { return }
         error = nil
+        streamedParties = []
+        trail = []
         isLoading = true
         defer { isLoading = false }
+        let body = Body(
+            question: String(turn.question.prefix(300)),
+            decision_ids: decisionIDs,
+            answer_id: turn.answerID
+        )
         do {
-            response = try await model.api.send(
-                "/api/council/party-meinungen",
-                body: Body(question: String(turn.question.prefix(300)), decision_ids: decisionIDs,
-                           answer_id: turn.answerID)
+            let request = try await model.api.makeStreamingRequest(
+                "/api/council/party-meinungen/stream",
+                body: body
             )
-        } catch { self.error = error.localizedDescription }
+            var finished = false
+            for try await event in model.sse.events(for: request) {
+                guard !Task.isCancelled else { return }
+                switch event.type {
+                case "step":
+                    trail = SearchTrail.advanced(trail, by: event)
+                case "party":
+                    if let party = try? event.fields["party"]?.decoded(PartyOpinion.self),
+                       !streamedParties.contains(where: { $0.party == party.party }) {
+                        withAnimation(reduceMotion ? nil : RatsMotion.stage) {
+                            streamedParties.append(party)
+                        }
+                    }
+                case "done":
+                    finished = true
+                    let decoded = event.fields["parties"]?.array?.compactMap {
+                        try? $0.decoded(PartyOpinion.self)
+                    } ?? streamedParties
+                    let sorted = decoded.sorted { ($0.contributions ?? 0) > ($1.contributions ?? 0) }
+                    let without = event.fields["without_speeches"]?.array?.compactMap(\.string) ?? []
+                    withAnimation(reduceMotion ? nil : RatsMotion.flow) {
+                        response = PartyOpinionsResponse(parties: sorted, withoutContributions: without)
+                    }
+                default:
+                    break
+                }
+            }
+            if !finished, !Task.isCancelled {
+                let salvaged = streamedParties.count >= 2
+                    ? streamedParties.sorted { ($0.contributions ?? 0) > ($1.contributions ?? 0) }
+                    : []
+                response = PartyOpinionsResponse(parties: salvaged, withoutContributions: [])
+            }
+        } catch is CancellationError {
+            return
+        } catch let apiError as APIError where apiError.statusCode == 404 || apiError.statusCode == 405 {
+            // Älterer Server ohne Stream-Endpunkt: Rückfall auf JSON.
+            do {
+                response = try await model.api.send("/api/council/party-meinungen", body: body)
+            } catch {
+                self.error = error.localizedDescription
+            }
+        } catch {
+            if streamedParties.count >= 2 {
+                let sorted = streamedParties.sorted { ($0.contributions ?? 0) > ($1.contributions ?? 0) }
+                response = PartyOpinionsResponse(parties: sorted, withoutContributions: [])
+            } else {
+                self.error = error.localizedDescription
+            }
+        }
     }
 
     private var snapshotParties: [PartyOpinion] {
         (turn.evidence["parties"]?.array ?? []).compactMap { try? $0.decoded(PartyOpinion.self) }
     }
 
-    private var renderedResponse: PartyOpinionsResponse? {
-        if snapshotParties.count >= 2 {
-            return PartyOpinionsResponse(parties: snapshotParties, withoutContributions: [])
+    private var isStreamingLive: Bool {
+        snapshotParties.count < 2 && response == nil && error == nil
+    }
+
+    private var displayedParties: [PartyOpinion] {
+        if snapshotParties.count >= 2 { return snapshotParties }
+        if let response { return response.parties }
+        return streamedParties
+    }
+
+    private var displayedWithout: [String] {
+        snapshotParties.count >= 2 ? [] : (response?.withoutContributions ?? [])
+    }
+
+    private var trailingLabel: String? {
+        if !isStreamingLive {
+            return displayedParties.isEmpty ? nil : "\(displayedParties.count)"
         }
-        return response
+        return streamedParties.isEmpty ? "lädt …" : "\(streamedParties.count) · weitere folgen …"
     }
 }
 
@@ -2743,26 +2860,46 @@ struct SharedAnswerView: View {
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(RatsColor.primary.opacity(0.18)))
             .clipShape(RoundedRectangle(cornerRadius: 14))
 
-        CitedAnswerText(
-            text: snapshot.answer,
-            model: model,
-            sources: snapshot.sources,
-            evidence: snapshot.evidenceFields,
-            people: people
-        )
-        .font(RatsFont.reading())
-        .foregroundStyle(RatsColor.bodyText)
-        .lineSpacing(6)
+        // The same order as a live answer (`QuestionTurnView`).
+        if !snapshot.blocks.isEmpty {
+            ReportBlocksView(
+                blocks: snapshot.blocks,
+                context: ReportContext(answer: snapshot.answer, model: model, sources: snapshot.allSources,
+                                       evidence: snapshot.evidenceFields, people: people)
+            )
+        } else {
+            CitedAnswerText(
+                text: snapshot.answer,
+                model: model,
+                sources: snapshot.allSources,
+                evidence: snapshot.evidenceFields,
+                people: people
+            )
+            .font(RatsFont.reading())
+            .foregroundStyle(RatsColor.bodyText)
+            .lineSpacing(6)
+        }
+
+        QuestionTypeInsight(turn: turn(from: snapshot), model: model)
+
+        if let rules = turn(from: snapshot).rulesOfProcedure {
+            RulesOfProcedureCardView(card: rules)
+        }
+
+        if !snapshot.allSources.isEmpty {
+            QuestionSourcesCard(turn: turn(from: snapshot), model: model)
+        }
 
         if snapshot.parties.count >= 2 {
             SharedPartyOpinionsCard(parties: snapshot.parties)
         }
 
-        if !snapshot.sources.isEmpty {
-            QuestionSourcesCard(turn: turn(from: snapshot), model: model)
-        }
-
         CouncilEvidenceBlocks(fields: snapshot.evidenceFields, model: model)
+
+        let pins = questionMapPins(for: QuestionCitationIndex(text: snapshot.answer, sources: snapshot.allSources).citedSources)
+        if !pins.isEmpty {
+            QuestionEvidenceMap(pins: pins, collapsible: true)
+        }
 
         HStack(spacing: 10) {
             ownQuestionButton
@@ -2858,8 +2995,9 @@ struct SharedAnswerView: View {
         QuestionTurn(
             question: snapshot.question,
             answer: snapshot.answer,
-            sources: snapshot.sources,
-            evidence: snapshot.evidenceFields
+            sources: snapshot.allSources,
+            evidence: snapshot.evidenceFields,
+            blocks: snapshot.blocks
         )
     }
 
@@ -3980,12 +4118,49 @@ private func questionPersonBadgeColor(_ person: QuestionPerson) -> Color {
 }
 
 /// Eine Zeilengruppe der Antwort: „## "-Kopf, tiefere Raute als Unterkopf,
-/// „- "-Liste oder Fließtext.
+/// „- "-Liste, „|"-Tabelle oder Fließtext.
 enum AnswerBlock {
     case heading(String)
     case subheading(String)
     case list([String])
+    case table([String])
     case paragraph(String)
+}
+
+/// A Markdown table of the answer (flag `antwort-tabellen`): head and rows,
+/// every row as wide as the head. Cut exactly like the web
+/// (`lib/antwort-tabelle.ts`) and the server (`report_table.markdown_tables`)
+/// — the i-th table takes the i-th analysis. Streaming-safe: a half-written
+/// separator counts from its first dash, a short row is padded.
+func questionAnswerTable(_ lines: [String]) -> (head: [String], rows: [[String]])? {
+    func isSeparator(_ line: String) -> Bool {
+        line.contains("-") && line.range(of: #"^[|:\-\s]+$"#, options: .regularExpression) != nil
+    }
+    func cells(_ line: String) -> [String] {
+        var t = Substring(line.trimmingCharacters(in: .whitespaces))
+        if t.hasPrefix("|") { t = t.dropFirst() }
+        if t.hasSuffix("|") { t = t.dropLast() }
+        return t.split(separator: "|", omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+    }
+    let real = lines.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    guard let first = real.first, !isSeparator(first) else { return nil }
+    let head = cells(first)
+    let rows = real.dropFirst().filter { !isSeparator($0) }.map { line -> [String] in
+        let row = cells(line)
+        return row.count >= head.count
+            ? Array(row.prefix(head.count))
+            : row + Array(repeating: "", count: head.count - row.count)
+    }
+    return (head, rows)
+}
+
+/// A table cell as the reader sees its value — without citation and person
+/// links and bold; what the number columns and the server's analysis read.
+func questionTablePlain(_ cell: String) -> String {
+    cell.replacingOccurrences(of: #"\s*\[[^\]]*\]\(ratslotse://[^)]*\)"#, with: "", options: .regularExpression)
+        .replacingOccurrences(of: "**", with: "")
+        .trimmingCharacters(in: .whitespaces)
 }
 
 /// „## " → 2, „### " → 3 … — nur MIT Leerzeichen dahinter, damit ein
@@ -4034,8 +4209,22 @@ func questionAnswerBlocks(_ text: String) -> [AnswerBlock] {
         list = []
     }
 
+    var table: [String] = []
+    func flushTable() {
+        if !table.isEmpty { blocks.append(.table(table)) }
+        table = []
+    }
+
     for rawLine in text.components(separatedBy: "\n") {
         let line = rawLine.trimmingCharacters(in: .whitespaces)
+        // Every line starting with „|" belongs to the same table.
+        if line.hasPrefix("|") {
+            flushParagraph()
+            flushList()
+            table.append(line)
+            continue
+        }
+        flushTable()
         if line.isEmpty {
             flushParagraph()
             flushList()
@@ -4058,6 +4247,7 @@ func questionAnswerBlocks(_ text: String) -> [AnswerBlock] {
     }
     flushParagraph()
     flushList()
+    flushTable()
     return blocks
 }
 
@@ -4073,9 +4263,12 @@ struct CitedAnswerText: View {
     var attachmentLetters: [Int: String]?
 
     var body: some View {
+        let blocks = self.blocks
+        let tableOrdinals = Self.tableOrdinals(blocks)
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
-                blockView(block).padding(.top, index == 0 ? 0 : topPadding(block))
+                blockView(block, tableOrdinal: tableOrdinals[index])
+                    .padding(.top, index == 0 ? 0 : topPadding(block))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -4107,9 +4300,41 @@ struct CitedAnswerText: View {
         questionAnswerBlocks(questionPersonBadgeMarkdown(text: citationMarkdown, people: people))
     }
 
+    private func tableAnalysis(_ ordinal: Int?) -> JSONValue? {
+        guard let ordinal, let all = evidence["table_analysis"]?.array, all.indices.contains(ordinal) else { return nil }
+        return all[ordinal]
+    }
+
+    /// Block index → which table of the answer it is (0, 1, …).
+    private static func tableOrdinals(_ blocks: [AnswerBlock]) -> [Int: Int] {
+        var out: [Int: Int] = [:]
+        for (index, block) in blocks.enumerated() {
+            if case .table = block { out[index] = out.count }
+        }
+        return out
+    }
+
     @ViewBuilder
-    private func blockView(_ block: AnswerBlock) -> some View {
+    private func blockView(_ block: AnswerBlock, tableOrdinal: Int?) -> some View {
         switch block {
+        case .table(let lines):
+            if let parsed = questionAnswerTable(lines) {
+                let plainRows = parsed.rows.map { $0.map(questionTablePlain) }
+                let data: [String: JSONValue] = [
+                    "spalten": .array(parsed.head.map { .string(questionTablePlain($0)) }),
+                    "zeilen": .array(plainRows.map { .array($0.map { .string($0) }) }),
+                    // The server's reading aids for this table — dropped by
+                    // `ReportTable` while the rows are still arriving.
+                    "auswertung": tableAnalysis(tableOrdinal) ?? .null,
+                ]
+                ReportTableBlock(table: ReportTable(data: data), context: nil) { i, j in
+                    styled(parsed.rows[i][j])
+                }
+                .lineSpacing(2)
+                // As wide as its columns need: two columns across an iPad
+                // left a hole between year and value.
+                .frame(maxWidth: CGFloat(parsed.head.count) * 170 + 60, alignment: .leading)
+            }
         case .heading(let line):
             Text(styled(line)).font(RatsFont.reading(weight: .bold))
         case .subheading(let line):
@@ -4137,6 +4362,7 @@ struct CitedAnswerText: View {
         switch block {
         case .heading: return 16
         case .subheading: return 12
+        case .table: return 10
         case .list, .paragraph: return 7
         }
     }

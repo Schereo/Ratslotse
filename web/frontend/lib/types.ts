@@ -270,6 +270,8 @@ export type RelatedEntity = S["RelatedEntity"];
 export type SchulProfil = S["SchulProfil"];
 
 export interface EntityDetail {
+  /** The curated topic page this entity belongs to (flag `themenseiten`). */
+  themenakte?: { key: string; title: string; page_slug: string } | null;
   entity: Entity;
   description: string | null;
   geo: EntityGeo | null;
@@ -366,6 +368,8 @@ export type Beratung = S["DeliberationStation"];
 export type ImportanceBreakdown = S["ImportanceBreakdown"];
 
 export interface DecisionDetail {
+  /** The curated topic page this decision belongs to (flag `themenseiten`). */
+  themenakte?: { key: string; title: string; page_slug: string } | null;
   /** Fachwörter, die die Seite am Wort erklärt (`council/seitenbegriffe.py`). */
   terms?: import("@/lib/seitenbegriffe").SeitenBegriff[];
   /** „Aus der Vorlage" (Schalter `aus-den-unterlagen`). */

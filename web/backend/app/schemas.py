@@ -823,6 +823,11 @@ class ActivityPageIn(BaseModel):
     """
     #: Pfad wie beim Seitenaufruf; die Query fällt serverseitig weg.
     route: str = Field(default="/", max_length=200)
+    #: Set when the account arrived through a link in one of our mails: the
+    #: reason from ``?von=…`` (``kern/mail_links.py``). Counted per account and
+    #: day as ``mail:<anlass>`` since 12/2026 — the kind of mail, never the
+    #: single mail or link. Checked against ``MAIL_ANLAESSE`` on the server.
+    von: str | None = Field(default=None, max_length=40)
 
 
 class ActivityEventIn(BaseModel):

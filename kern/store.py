@@ -327,8 +327,9 @@ CREATE TABLE IF NOT EXISTS mcp_tokens (
 CREATE INDEX IF NOT EXISTS idx_mcp_tokens_owner ON mcp_tokens(owner_id);
 
 -- Jeder Werkzeugaufruf über den MCP-Server, für die Auswertung im Admin-Panel
--- (Statistik → Agenten). Mit Konto (Tims Entscheidung 18.10.2026) und dem
--- Suchtext — gekürzt, Kontaktdaten maskiert, nach 90 Tagen geleert. Beides
+-- (Statistik → Agenten). Mit Konto (Tims Entscheidung 18.10.2026), dem
+-- Suchtext und den Argumentwerten (Tims Wunsch 19.12.2026) — gekürzt,
+-- Kontaktdaten maskiert, nach 90 Tagen geleert. Das
 -- steht auf der Freigabe-Seite und in der Einstellungskarte, bevor jemand
 -- verbindet. `source` ist `key:<id>` (persönlicher Schlüssel) bzw.
 -- `oauth:<id>` (Freigabe): Daran hängen die Abfolgen einer Verbindung.
@@ -343,7 +344,10 @@ CREATE TABLE IF NOT EXISTS mcp_calls (
     duration_ms  INTEGER NOT NULL,
     args         TEXT NOT NULL,
     query        TEXT,
-    result_count INTEGER
+    result_count INTEGER,
+    -- Die Werte der gesetzten Argumente als JSON-Objekt, Texte wie der
+    -- Suchtext gekürzt und maskiert; nach 90 Tagen geleert wie er.
+    arg_values   TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_mcp_calls_ts ON mcp_calls(ts);
 CREATE INDEX IF NOT EXISTS idx_mcp_calls_owner ON mcp_calls(owner_id);
@@ -671,7 +675,10 @@ CREATE TABLE IF NOT EXISTS user_activity (
     -- (deps.py) und trägt `last_seen` und die WAU; die übrigen sind die
     -- Funktionen, die das Admin-Panel je Konto zeigt. Neue Werte
     -- englisch. `quiz` steht nicht dabei: Das zählt beantwortete Fragen
-    -- aus `quiz_answers`, nicht Aufrufe.
+    -- aus `quiz_answers`, nicht Aufrufe. Two prefixed families sit next to
+    -- them: `area:<bereich>` (kern/activity_areas.py) and, since 12/2026,
+    -- `mail:<anlass>` — the account came through a link in a mail of that
+    -- kind (kern/mail_links.py).
     feature  TEXT NOT NULL,           -- session | ai_question | research | search | analysis | map
     -- Womit zugegriffen wurde: web | ios | android | app | unknown. `app` ist
     -- der Altwert der Capacitor-Hülle, die sich nicht genauer ausweist;
@@ -2214,6 +2221,10 @@ class Store:
         if fb_cols and "notified_at" not in fb_cols:
             with self._conn:
                 self._conn.execute("ALTER TABLE feedback ADD COLUMN notified_at TEXT")
+        mcp_cols = self._table_cols("mcp_calls")
+        if mcp_cols and "arg_values" not in mcp_cols:
+            with self._conn:
+                self._conn.execute("ALTER TABLE mcp_calls ADD COLUMN arg_values TEXT")
         self._kontostand_disabled_nachziehen()
         # Die Rollen ziehen aus der Spalte in die Tabelle um (09/2026).
         # `web_user_roles` legt das SCHEMA selbst an (CREATE TABLE IF NOT
@@ -4320,7 +4331,22 @@ class Store:
                 "chart": extras.get("chart"),
                 # Die Karte „Aus der Geschäftsordnung" — ebenso erst später
                 # dazugekommen; ältere Snapshots zeigen sie nicht.
-                "rules_of_procedure": extras.get("rules_of_procedure")}
+                "rules_of_procedure": extras.get("rules_of_procedure"),
+                # Seit 12/2026 die ganze Antwort (``_antwort_festhalten``):
+                # übrige Treffer, Fragetyp und was unter der Antwort steht.
+                # Ältere Snapshots haben nichts davon — leer bzw. None.
+                "more_sources": extras.get("more_sources") or [],
+                "qtype": extras.get("qtype"),
+                "evidence_level": extras.get("evidence_level"),
+                "planning_procedures": extras.get("planning_procedures") or [],
+                "sessions": extras.get("sessions") or [],
+                "records_state": extras.get("records_state"),
+                "timeline": extras.get("timeline"),
+                "key_facts": extras.get("key_facts"),
+                "steckbriefe": extras.get("steckbriefe") or [],
+                # Ein geteilter Recherche-Bericht: seine Bausteine.
+                "research": bool(extras.get("research")),
+                "bausteine": extras.get("bausteine") or []}
 
     def qa_share_owner_id(self, token: str) -> int | None:
         """Interne Zuordnung für Moderation; nie Teil der öffentlichen API."""
@@ -4840,6 +4866,17 @@ class Store:
                 (jetzt, fehler_id))
         return cur.rowcount > 0
 
+    def request_fehler_ablegen(self, zuletzt_vor: str) -> int:
+        """Check off every open error kind last seen before ``zuletzt_vor``
+        (ISO, UTC) — the "file the old ones" action on the operations page.
+        A kind that occurs again is open again (``merke_request_fehler``)."""
+        jetzt = datetime.utcnow().isoformat(timespec="seconds")
+        with self._conn:
+            cur = self._conn.execute(
+                "UPDATE request_errors SET resolved_at = ? "
+                "WHERE resolved_at IS NULL AND last_seen < ?", (jetzt, zuletzt_vor))
+        return cur.rowcount
+
     def job_runs(self, job: str | None = None, limit: int = 200) -> list[dict]:
         """Cron-Läufe, neueste zuerst; `stats` bereits als dict."""
         import json
@@ -5215,6 +5252,96 @@ class Store:
             "new_error_kinds": eins(
                 "SELECT COUNT(*) FROM request_errors WHERE resolved_at IS NULL AND first_seen >= ?",
                 woche_ab),
+        }
+
+    #: The features the usage page lists per account, in display order.
+    #: Keys are ``user_activity.feature`` values (``EREIGNISSE``).
+    NUTZUNG_FUNKTIONEN: tuple[tuple[str, str], ...] = (
+        ("ai_question", "Frag den Rat"),
+        ("topic_created", "Angelegte Themen"),
+        ("search", "Suche"),
+        ("research", "Gründliche Recherche"),
+        ("analysis", "Auswertungen"),
+        ("map", "Karte"),
+        ("assistant_explain", "Lotti"),
+    )
+
+    #: From this many active days in the window on, an account counts as
+    #: regular; below it as occasional.
+    REGELMAESSIG_AB_TAGEN = 4
+
+    def admin_konten_nutzung(self, tage: int = 30, ausschluss_domains: Iterable[str] = ()) -> dict:
+        """Accounts by activity, functions by accounts, and the most viewed pages.
+
+        For the usage page of the admin area. Operator and test accounts are
+        left out (``_stats_ausschluss``); page views have no account and are
+        counted as they are. An account is active on a day with at least one
+        row in ``user_activity``; "regular" means ``REGELMAESSIG_AB_TAGEN``
+        active days or more. The group "Rat und Fraktionen" is every account
+        with the permission ``mandate`` (``kern/roles.py``), not a role name.
+        """
+        from datetime import date, timedelta
+
+        from kern import roles as rollen
+
+        raus = self._stats_ausschluss(ausschluss_domains)
+        seit = (date.today() - timedelta(days=max(1, tage) - 1)).isoformat()
+        rollen_je_konto = self.web_user_roles_map()
+        konten = [r for r in self._conn.execute("SELECT id, role FROM web_users").fetchall()
+                  if r["id"] not in raus]
+        tage_je_konto = {r[0]: int(r[1]) for r in self._conn.execute(
+            "SELECT owner_id, COUNT(DISTINCT day) FROM user_activity WHERE day >= ? "
+            "GROUP BY owner_id", (seit,))}
+
+        def mandat(r: sqlite3.Row) -> bool:
+            ihre = rollen_je_konto.get(r["id"]) or [r["role"]]
+            return "mandate" in rollen.permissions_for(ihre)
+
+        gruppen = {"mandate": {"key": "mandate", "label": "Rat und Fraktionen",
+                               "accounts": 0, "active": 0, "regular": 0},
+                   "citizens": {"key": "citizens", "label": "Bürger*innen",
+                                "accounts": 0, "active": 0, "regular": 0}}
+        stufen = {"regular": 0, "occasional": 0, "inactive": 0}
+        for r in konten:
+            n = tage_je_konto.get(r["id"], 0)
+            stufe = ("regular" if n >= self.REGELMAESSIG_AB_TAGEN
+                     else "occasional" if n else "inactive")
+            stufen[stufe] += 1
+            g = gruppen["mandate" if mandat(r) else "citizens"]
+            g["accounts"] += 1
+            g["active"] += 1 if n else 0
+            g["regular"] += 1 if stufe == "regular" else 0
+
+        ph = ",".join(str(int(i)) for i in sorted(raus)) or "0"
+        je_funktion = {r[0]: int(r[1]) for r in self._conn.execute(
+            f"SELECT feature, COUNT(DISTINCT owner_id) FROM user_activity "
+            f"WHERE day >= ? AND owner_id NOT IN ({ph}) GROUP BY feature", (seit,))}
+        funktionen = sorted(
+            ({"key": k, "label": label, "accounts": je_funktion.get(k, 0)}
+             for k, label in self.NUTZUNG_FUNKTIONEN),
+            key=lambda f: -f["accounts"])
+
+        seiten = [{"route": r[0], "views": int(r[1]), "guest_views": int(r[2])}
+                  for r in self._conn.execute(
+                      "SELECT route, SUM(count) n, SUM(CASE WHEN logged_in = 0 THEN count ELSE 0 END) "
+                      "FROM page_views WHERE day >= ? GROUP BY route ORDER BY n DESC LIMIT 6",
+                      (seit,))]
+        fragen, fragende = self._ereignis_konten("ai_question", seit, None, raus)
+        ohne_quelle, ohne_quelle_konten = self._ereignis_konten("ai_answer_empty", seit, None, raus)
+        return {
+            "days": tage,
+            "accounts": len(konten),
+            "levels": stufen,
+            "regular_from_days": self.REGELMAESSIG_AB_TAGEN,
+            "groups": list(gruppen.values()),
+            "functions": funktionen,
+            "pages": seiten,
+            "page_views": int(self._conn.execute(
+                "SELECT COALESCE(SUM(count), 0) FROM page_views WHERE day >= ?", (seit,)).fetchone()[0]),
+            "questions": fragen,
+            "accounts_asking": fragende,
+            "answers_without_source": ohne_quelle,
+            "accounts_without_source": ohne_quelle_konten,
         }
 
     def admin_kohorten(self, wochen: int = 8, ausschluss_domains: Iterable[str] = ()) -> dict:
@@ -5869,13 +5996,21 @@ class Store:
         # Seit 11/2026: höchstens eins je Minute (``app.deps._sitzung_zaehlen``)
         # — die Dauer eines Besuchs, die „Zugriffe" nicht sagen. Daneben stehen
         # Bereiche als ``area:<bereich>`` (``kern/activity_areas.py``); sie
-        # sind keine Ereignisse, sondern Orte, und fehlen hier deshalb.
+        # sind keine Ereignisse, sondern Orte, und fehlen hier deshalb. The
+        # same holds for ``mail:<anlass>`` (``kern/mail_links.py``): where an
+        # account came from, shown per day in the account detail.
         ("minutes", "Minuten mit Aktivität"),
         ("ai_question", "Fragen gestellt"),
         ("ai_question_chip", "davon aus einem Vorschlag"),
         ("ai_answer_empty", "Antworten ohne Quelle"),
         ("ai_question_unclear", "Rückfragen statt Antwort"),
         ("ai_self_question", "Fragen an Ratslotse selbst (Selbstauskunft)"),
+        # Schalter ``antwort-tabellen``: Wie oft schreibt das Modell eine
+        # Tabelle, wenn es darf? Gezählt, wenn die fertige Antwort eine hat.
+        ("ai_answer_table", "Antworten mit Tabelle"),
+        # Schalter ``themenseiten``: Fragen an „Frag den Rat“, die direkt von
+        # einer kuratierten Themenseite gestellt wurden (mit festem Aktenkontext).
+        ("themenakte_question", "Fragen von einer Themenseite"),
         ("assistant_explain", "Lotti: erklärt"),
         ("assistant_deterministic", "Lotti: ohne Modell beantwortet"),
         ("assistant_open", "Lotti: Fenster geöffnet"),
@@ -6448,6 +6583,75 @@ class Store:
                  "signup_client": r["signup_client"],
                  "clients": nutzung.get(r["id"], {})} for r in rows]
 
+    #: Columns of the account matrix: response key → ``user_activity.feature``.
+    _MATRIX_FUNKTIONEN = {"questions": "ai_question", "research": "research", "search": "search",
+                          "topics": "topic_created", "lotti": "assistant_explain"}
+
+    def admin_konten_matrix(self, tage: int = 30) -> dict:
+        """What every account did in the last ``tage`` days — one row each,
+        for the account list of the admin area (since 12/2026).
+
+        Tim's finding (19.12.2026): the list is the admin page used most, and
+        it did not show how and with what an account was active. So per
+        account: the active days as offsets from ``start`` (for the strip),
+        active minutes, the counted functions, agent calls (``mcp_calls``),
+        delivered notifications (``notification_queue.sent_at``) and the
+        areas visited, most frequent first. ``mandate`` marks accounts with
+        the permission of the same name (``kern/roles.py``), not a role name.
+        """
+        from datetime import date
+
+        from kern import activity_areas, roles as rollen
+
+        tage = max(1, tage)
+        ende = date.today()
+        start = ende - timedelta(days=tage - 1)
+        seit = start.isoformat()
+        bereichsname = {key: label for key, label, _ in activity_areas.AREAS}
+
+        aktiv: dict[int, set[int]] = {}
+        zaehler: dict[int, dict[str, int]] = {}
+        bereiche: dict[int, dict[str, int]] = {}
+        for r in self._conn.execute(
+                "SELECT owner_id, day, feature, SUM(count) c FROM user_activity "
+                "WHERE day >= ? GROUP BY owner_id, day, feature", (seit,)):
+            uid = r["owner_id"]
+            aktiv.setdefault(uid, set()).add((date.fromisoformat(r["day"]) - start).days)
+            f = r["feature"]
+            if f.startswith(activity_areas.PREFIX):
+                key = f[len(activity_areas.PREFIX):]
+                if key in bereichsname:
+                    tage_je = bereiche.setdefault(uid, {})
+                    tage_je[key] = tage_je.get(key, 0) + 1
+            else:
+                z = zaehler.setdefault(uid, {})
+                z[f] = z.get(f, 0) + int(r["c"] or 0)
+        agent = {r[0]: int(r[1]) for r in self._conn.execute(
+            "SELECT owner_id, COUNT(*) FROM mcp_calls WHERE ts >= ? GROUP BY owner_id", (seit,))}
+        zugestellt = {r[0]: int(r[1]) for r in self._conn.execute(
+            "SELECT owner_id, COUNT(*) FROM notification_queue WHERE sent_at >= ? "
+            "GROUP BY owner_id", (seit,))}
+        rollen_je_konto = self.web_user_roles_map()
+
+        zeilen = []
+        for r in self._conn.execute("SELECT id, role FROM web_users ORDER BY id"):
+            uid = r["id"]
+            z = zaehler.get(uid, {})
+            reihenfolge = list(bereichsname)
+            zeilen.append({
+                "id": uid,
+                "active": sorted(aktiv.get(uid, ())),
+                "minutes": z.get("minutes", 0),
+                **{key: z.get(feature, 0) for key, feature in self._MATRIX_FUNKTIONEN.items()},
+                "agent": agent.get(uid, 0),
+                "delivered": zugestellt.get(uid, 0),
+                "areas": [bereichsname[k] for k, _ in sorted(
+                    bereiche.get(uid, {}).items(), key=lambda p: (-p[1], reihenfolge.index(p[0])))],
+                "mandate": "mandate" in rollen.permissions_for(
+                    rollen_je_konto.get(uid) or [r["role"]]),
+            })
+        return {"days": tage, "start": seit, "end": ende.isoformat(), "accounts": zeilen}
+
     #: Funktionen je Tag im Admin-Panel: API-Name → Feature in ``user_activity``.
     #: Dieselben Namen wie ``features`` im Nutzer-Detail, damit das Panel eine
     #: Beschriftung für beide hat.
@@ -6461,8 +6665,9 @@ class Store:
         Bis 11/2026 zeigte das Panel nur die Summe aller Zähler je Tag — im
         Wesentlichen die Zahl der API-Anfragen, aus der sich weder Dauer noch
         Tun lesen ließ. ``minutes`` ist ``None`` für Tage vor der Minuten-
-        zählung (an ihnen gibt es nur ``session``)."""
-        from kern import activity_areas
+        zählung (an ihnen gibt es nur ``session``). ``mail`` lists the kinds
+        of mail the account came through that day (since 12/2026)."""
+        from kern import activity_areas, mail_links
 
         tage: dict[str, dict[str, int]] = {}
         for r in self._conn.execute(
@@ -6480,8 +6685,10 @@ class Store:
             if quiz.get(tag):
                 aktionen.append({"key": "quiz", "count": quiz[tag]})
             bereiche = {k[len(activity_areas.PREFIX):] for k in f if k.startswith(activity_areas.PREFIX)}
+            mail = [{"anlass": k[len(mail_links.ACTIVITY_PREFIX):], "count": f[k]}
+                    for k in sorted(f) if k.startswith(mail_links.ACTIVITY_PREFIX)]
             aus.append({"day": tag, "minutes": f.get("minutes"),
-                        "actions": aktionen, "areas": activity_areas.ordered(bereiche)})
+                        "actions": aktionen, "areas": activity_areas.ordered(bereiche), "mail": mail})
         return aus
 
     def admin_user_detail(self, uid: int) -> dict | None:
@@ -7160,9 +7367,10 @@ class Store:
             with self._conn:
                 self._conn.executemany(
                     "INSERT INTO mcp_calls (ts, owner_id, source, client, tool, outcome, "
-                    "duration_ms, args, query, result_count) VALUES (:ts, :owner_id, :source, "
-                    ":client, :tool, :outcome, :duration_ms, :args, :query, :result_count)",
-                    zeilen)
+                    "duration_ms, args, arg_values, query, result_count) VALUES (:ts, :owner_id, "
+                    ":source, :client, :tool, :outcome, :duration_ms, :args, :arg_values, :query, "
+                    ":result_count)",
+                    [{"arg_values": None, **z} for z in zeilen])
             return True
         except sqlite3.Error:
             return False
@@ -7170,11 +7378,13 @@ class Store:
             self._conn.execute("PRAGMA busy_timeout=5000")
 
     def purge_mcp_calls(self, jetzt: datetime | None = None) -> None:
-        """Suchtexte nach 90 Tagen leeren, Zeilen nach einem Jahr löschen."""
+        """Suchtexte und Argumentwerte nach 90 Tagen leeren, Zeilen nach einem
+        Jahr löschen."""
         jetzt = jetzt or datetime.now(UTC)
         with self._conn:
             self._conn.execute(
-                "UPDATE mcp_calls SET query = NULL WHERE query IS NOT NULL AND ts < ?",
+                "UPDATE mcp_calls SET query = NULL, arg_values = NULL "
+                "WHERE (query IS NOT NULL OR arg_values IS NOT NULL) AND ts < ?",
                 (self._iso(jetzt - timedelta(days=self.MCP_QUERY_TAGE)),))
             self._conn.execute("DELETE FROM mcp_calls WHERE ts < ?",
                                (self._iso(jetzt - timedelta(days=self.MCP_CALL_TAGE)),))

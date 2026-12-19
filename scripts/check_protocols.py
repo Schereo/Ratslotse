@@ -109,6 +109,16 @@ def main(fehler: list[str] | None = None) -> dict:
     stats = _schritt(fehler, "Protokolle", lambda: process_range(COUNCIL_DB, since=since))
     print(f"Done — {stats['parsed']} newly parsed, {stats['no_protocol']} still without "
           f"protocol, {stats['failed']} failed.")
+    # Ingest Vorlagen texts for new agenda items (network + pypdf only, no LLM).
+    # Newest first + capped, so a normal day fetches a handful; the historic bulk
+    # is scripts/backfill_vorlagen.py without limit. Run before classification
+    # so reports have a source beyond the bare acknowledgement in the minutes.
+    vstats = _schritt(fehler, "Vorlagen", lambda: fetch_vorlagen(COUNCIL_DB, limit=300))
+    print(f"Vorlagen: {vstats['fetched']} ingested, {vstats['no_pdf']} without PDF/text, "
+          f"{vstats['failed']} failed.")
+    # Ohne PDF oder ausgetauscht: über die Punkt-Anlage „Vorlage" nachlesen.
+    pstats = _schritt(fehler, "Vorlagen (aus dem Punkt)", lambda: aus_punkt_nachziehen(COUNCIL_DB))
+    print(f"Vorlagen aus dem Punkt: {pstats['gelesen']} von {pstats['kandidaten']} gelesen.")
     # Classify any decisions still without a policy field — including the ones just
     # parsed above. Idempotent, so it doubles as the daily classification catch-up.
     cstats = _schritt(fehler, "Klassifikation", lambda: classify_decisions(COUNCIL_DB))
@@ -147,16 +157,6 @@ def main(fehler: list[str] | None = None) -> dict:
     except Exception as exc:  # noqa: BLE001 — Zusatzkanal, nie Blocker des Nachtlaufs
         wstats = {"contributions": 0, "protokolle": 0, "kosten_usd": 0}
         print(f"Wortbeiträge übersprungen: {exc}")
-    # Ingest Vorlagen texts for new agenda items (network + pypdf only, no LLM).
-    # Newest first + capped, so a normal day fetches a handful; the historic bulk
-    # is scripts/backfill_vorlagen.py without limit. Runs before the FTS rebuild
-    # so fresh Sachverhalt wording is searchable the same day.
-    vstats = _schritt(fehler, "Vorlagen", lambda: fetch_vorlagen(COUNCIL_DB, limit=300))
-    print(f"Vorlagen: {vstats['fetched']} ingested, {vstats['no_pdf']} without PDF/text, "
-          f"{vstats['failed']} failed.")
-    # Ohne PDF oder ausgetauscht: über die Punkt-Anlage „Vorlage" nachlesen.
-    pstats = _schritt(fehler, "Vorlagen (aus dem Punkt)", lambda: aus_punkt_nachziehen(COUNCIL_DB))
-    print(f"Vorlagen aus dem Punkt: {pstats['gelesen']} von {pstats['kandidaten']} gelesen.")
     # Frisch geladene Vorlagen direkt einbetten (best-effort wie check_presse:
     # ohne fastembed übernimmt der Wochenlauf embed_decisions.py).
     if vstats["fetched"] or pstats["gelesen"]:

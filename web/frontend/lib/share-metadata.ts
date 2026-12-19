@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ApiAntwort } from "@/lib/vertrag";
 
 /** Link-Vorschau für geteilte Detailseiten (Design 29a, P1).
  *
@@ -36,7 +37,7 @@ async function holeVorschau(art: VorschauArt, key: string) {
       signal: AbortSignal.timeout(VORSCHAU_GRENZE_MS),
     });
     if (!res.ok) return null;
-    return (await res.json()) as { title: string; page_title?: string; description: string };
+    return (await res.json()) as ApiAntwort<"/council/preview/{kind}/{key}">;
   } catch {
     // Backend nicht erreichbar: lieber die allgemeine Vorschau als ein
     // kaputter Seitenaufruf — die Metadaten sind nie den Fehler wert.
@@ -58,16 +59,26 @@ export async function vorschauMetadata(
   const v = await holeVorschau(art, key);
   if (!v) return { alternates: { canonical: pfad } };
   return {
-    // Two titles on purpose: the card (Open Graph) stays short for messengers,
-    // the `<title>` also names body, city and date — a search hit list shows
-    // nothing else of the page (`_page_title` in the backend).
+    // Keep the search copy separate from the official messenger card.
     title: v.page_title ?? v.title,
-    description: v.description,
+    description: v.page_description ?? v.description,
     alternates: { canonical: pfad },
-    openGraph: { title: v.title, description: v.description, url: pfad, type: "article" },
-    twitter: { card: "summary_large_image", title: v.title, description: v.description },
+    openGraph: {
+      title: v.title, description: v.description, url: pfad, type: "article",
+      siteName: "Ratslotse", locale: "de_DE", images: [VORSCHAUBILD],
+    },
+    twitter: { card: "summary_large_image", title: v.title, description: v.description, images: [VORSCHAUBILD] },
   };
 }
+
+/** The site's card picture (app/opengraph-image.png), named again here: a
+ *  page that sets its own `openGraph` replaces the root layout's whole object,
+ *  and with it the picture the file convention puts there — until 12/2026
+ *  every shared decision, session, topic and person went out without one. */
+const VORSCHAUBILD = {
+  url: "/opengraph-image.png", width: 1200, height: 630,
+  alt: "Ratslotse — Lotti, die Lotsenmöwe, mit Küken: Beschlüsse des Oldenburger Stadtrats, durchsuchbar, verständlich und mit KI-Antworten.",
+};
 
 /* ── Wahl-Seiten ────────────────────────────────────────────────────────── */
 

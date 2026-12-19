@@ -325,7 +325,11 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
           f"Richter-Kosten ${llm.session_cost()['usd']:.3f}", flush=True)
     ZIEL.mkdir(parents=True, exist_ok=True)
     out = ZIEL / f"ask-{label}.json"
-    out.write_text(json.dumps({"label": label, "judge": gold.JUDGE_MODEL, "cases": ergebnisse},
+    # ``kosten_usd``: what this run booked itself — the judge. The answers are
+    # written by the service and counted there; ``eval/schleife.py`` adds them.
+    out.write_text(json.dumps({"label": label, "judge": gold.JUDGE_MODEL,
+                               "kosten_usd": round(float(llm.session_cost()["usd"] or 0.0), 4),
+                               "cases": ergebnisse},
                               ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"→ {out}")
     karte = laufkarte_schreiben(label, ergebnisse, out, nur=nur, ohne_richter=ohne_richter,

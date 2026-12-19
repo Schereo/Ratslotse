@@ -130,6 +130,156 @@ erfolgloser. Der Prüfstand oben vergleicht nur Modelle und kennt diese Läufe
 nicht. Anlass: Die Belegnotizen galten nach dem Oktober als Gewinn, im
 November brachten sie nichts, und der Grund war nur aus Commits zu rekonstruieren.
 
+### Verbesserungsschleife: ändern, messen, annehmen oder verwerfen (12/2026)
+
+Der Ablauf steht in **[`SCHLEIFE.md`](SCHLEIFE.md)**. Die Bausteine:
+
+- `scripts/messstand.py ask|deep` — Gold-Läufe gegen den Code DIESES
+  Worktrees, auf dem vollen lokalen Abzug (`lokale_daten.py hol --voll`), mit
+  allen Schaltern wie auf dev. Ein Kandidat lässt sich so vor dem Merge
+  messen, neben der Basis.
+- `eval/gold_urteil.py vergleich --basis … --kandidat …` — das Urteil:
+  *annehmen*, *verwerfen* oder *nicht lesbar*. Gepaart je Fall, zwei
+  Standardfehler als Schwelle; Verstöße dürfen nicht steigen; der Holdout
+  darf nicht schlechter werden. `--lesewert` nimmt den Lesewert dazu.
+- `eval/gold_urteil.py fehlfaelle …` — die Fehlfälle der
+  Optimierungsmenge. Die zwölf Fälle mit `"teil": "holdout"` zeigt es nie.
+- `eval/schleife.py start|darf|runde|stand` — Budget und Protokoll einer
+  Schleife (`eval/schleifen/<name>.json`).
+
+- `scripts/messstand.py ask --label … --richter abo` — der Faktenrichter über
+  die Antigravity-CLI auf dem Abo statt je Aufruf über die API
+  (`scripts/abo_richter.py`; geeicht am 19.12.2026: Claude Opus 5.5 urteilt
+  in 106 von 108 Fakten wie der bezahlte Richter, Gemini Neon in 100).
+
+`scripts/gold_vergleich.py --vorher … --nachher …` (10/2026) bleibt die Ansicht
+je Fall mit Spannweiten und Ursachen; das Urteil fällt `gold_urteil.py`.
+
+### Lesewert: wie gut sich eine Antwort liest (12/2026)
+
+Die Abdeckung der Gold-Läufe zählt Pflichtfakten und belohnt damit Länge: Von
+zwei Antworten zur selben Frage, die ein Leser klar unterscheidet, sieht sie
+nur in 27 % der Fälle dieselbe vorn. Sie bleibt deshalb Diagnose für die Suche.
+**Zielgröße für die Schreibweise ist der Lesewert** (`eval/lesewert.py`).
+
+**Zwei Messgeräte, zwei Aufgaben.** Der Lesewert sieht, wie etwas geschrieben
+ist — nicht, ob es stimmt und ob die Suche den Beschluss gefunden hat. Das
+sagt der Fakten-Richter (Kernfakten, Verstöße). Immer beide lesen.
+
+Der Richter (Claude Haiku 5.5) vergibt keine Noten. Er hält fest, was er
+sieht, und `lesewert.grade` rechnet daraus fünf Noten von 1 bis 5 — dort
+stehen alle Stellschrauben:
+
+| Kriterium | Beobachtung des Richters | Note |
+|---|---|---|
+| `answer_first` | beantwortet der erste Absatz die Frage: konkret, teilweise, Fehlanzeige, ausweichend | 5 / 3 / 1 / 1 |
+| `selection` | Anteil der Abschnitte, die Beiwerk sind | 5 bei keinem, je Stufe (20, 40, 60 %) eine Note weniger |
+| `clarity` | Zahl der Absicherungssätze („geht aus den Unterlagen nicht hervor“) | 5 bis einer, dann 2 / 4 / 6 |
+| `length` | Wörter in festen Stufen (`WORD_STEPS`) | 5 bis 250, dann 350 / 450 / 550 |
+| `form` | Kernaussage oben für sich; der Kern im passenden Element (Tabelle, Zeitleiste, Liste, Kennzahl); keine Textblöcke; keine leere Form | 1 + bis zu 4 Punkte |
+
+`form` ist Tims Zielangabe vom 18.12.2026: Antworten sollen gegliedert sein
+wie eine gut gebaute Chat-Antwort, mit Hervorhebungen und dem passenden
+Element je Inhalt.
+
+**Dazu der freie Gesamteindruck** (Tims Vorschlag, 19.12.2026): Eine zweite
+Frage an dasselbe Modell, ganz ohne Kriterien — „wie gut findest du die
+Antwort?“, Note 1 bis 10 (`IMPRESSION_PROMPT`). Allein ist das der schlechtere
+Richter: Fast jeder Text bekommt 6 bis 8, die Länge ist ihm gleich, und eine
+ehrliche Fehlanzeige bekommt 3 bis 6. Neben der Rubrik sieht er aber, was sie
+nicht benennen kann — einen langen, aufgeräumten Bericht gegen einen langen,
+zerfaserten.
+
+**Der Lesewert ist das Mittel aus beidem auf 0–1** (Rubrik und Eindruck je
+zur Hälfte) — **höchstens 0,25** (`NO_ANSWER_CAP`), wenn der Text die Frage
+nicht beantwortet (Absage, „nichts dokumentiert“, andere Frage) oder mitten im
+Satz abbricht. Ohne den Deckel bekam „Dazu liegt nichts vor.“ 0,59 bis 0,72:
+kurz, aufgeräumt, leer.
+
+```bash
+python eval/lesewert.py eichen                  # Richter gegen alle Handnoten; aus dem Zwischenspeicher ≈ 0 ct, frisch ≈ 60 ct
+python eval/lesewert.py eichen --teil holdout   # nur blind gelesene Sätze, die noch keine Stellschraube gesehen haben (derzeit keiner)
+python eval/lesewert.py eichen --frisch         # Zwischenspeicher übergehen: misst das Rauschen des Richters
+python eval/lesewert.py nachwerten eval/results/deep_gold/plus-basis-b1.json   # vorhandene Berichte, ohne neue Antworten (≈ 0,3 ct je Text)
+```
+
+**So liest man ihn**
+
+- **Als Mittel über einen Lauf, nicht als Urteil über einen Text.** Zwei
+  Schreiber (Modell, Prompt, Bauweise) über dieselben Fragen vergleichen, ab
+  sieben Fragen, besser 23. Zwei Läufe über dieselben Texte weichen je Text im
+  Mittel um höchstens 0,04 ab (Rubrik 0,04, Eindruck 0,35 von zehn Punkten); im
+  Mittel über n Texte also um etwa 0,04/√n. Ein Unterschied unter 0,05 zwischen zwei einzelnen Texten sagt nichts.
+- **Immer mit Wortzahl und Fakten-Richter.** Ein selbstbewusster Einzeiler mit
+  erfundenem Datum liest sich tadellos.
+
+**Stand der Eichung (19.12.2026)** — 187 Texte aus acht Gold-Läufen in
+`eval/hand_ratings/`, je Text eine Handnote für Inhalt und Form. Über alle 187:
+
+| Frage | Lesewert | Rubrik allein | Eindruck allein | zum Vergleich |
+|---|---|---|---|---|
+| Zwei Schreiber im selben Lauf: denselben vorn wie der Leser? | 12 von 14 | 11 von 14 | 7 von 14 | — |
+| Zwei Texte zur selben Frage, vom Leser klar unterschieden (≥ 1 Note) | 61 von 77 | 66 von 77 | 37 von 77 | „der kürzere gewinnt“ 67 von 77, Abdeckung 27 % |
+| Zusammenhang mit der Handnote über alle Texte | 0,75 | 0,65 | 0,48 | Kürze 0,36 |
+| … innerhalb eines Schreibers | 0,74 | | | Kürze −0,03 |
+| Gebaute leere Antworten (Absage, „nichts da“, andere Frage, abgebrochen) | 12 von 12 gedeckelt | | | vor dem Deckel 0,47 bis 1,00 |
+| Echte Fehlanzeigen aus den Läufen | 6 von 6 gedeckelt | | | bis 19.12.2026 vormittags 3 von 6 |
+
+**Strengere Fehlanzeige (19.12.2026).** Bis dahin galt „Kein Beschluss
+dokumentiert; angekündigt war eine Sitzung“ als Teilantwort (0,46 bis 0,58).
+Jetzt bleibt eine fehlende Antwort eine Fehlanzeige, auch wenn daneben etwas
+steht, das die Frage nicht beantwortet; „dazu habe ich nichts gefunden“ zählt
+dazu (so schreibt „Frag den Rat“ seit demselben Tag). Zusammenhang mit der
+Handnote 0,72 → 0,75, innerhalb eines Schreibers 0,67 → 0,74. Der Preis: Drei
+Texte, die antworten (Handnote 2,5 bis 3,0), sind jetzt ebenfalls gedeckelt.
+
+**Zwei Läufe über dieselben Texte unterscheiden sich um einen
+Schreiber-Vergleich und zwei bis drei Paare.** Gemessen am selben Tag: Die
+alten Urteile mit den neuen Deckeln ergeben 13 von 14 und 64 von 77, der neu
+befragte Richter 12 von 14 und 61 von 77. Ein Unterschied dieser Größe zwischen
+zwei Läufen sagt nichts.
+
+**Kein blind gelesener Satz für diese Fassung.** Bis zur strengeren
+Fehlanzeige waren 93 der Texte (`holdout`) erst nach dem Einfrieren blind
+gelesen; dort stand der Lesewert bei 12 von 13 Schreiber-Vergleichen, 48 von 58
+klaren Paaren und 0,77 (Lauf `20261219-101349`). Die neue Regel ist an sechs
+Texten aus einem dieser Sätze entworfen, deshalb zählen alle als `tune`. Der
+Prompt wurde einmal geschrieben und nach dem Lauf nicht nachgestellt. Der
+nächste blinde Satz kommt aus Texten, die der Richter noch nicht gesehen hat.
+
+Die laufenden Zahlen stehen im Admin-Panel unter *Benchmarks → Gründliche
+Recherche → Lesewert-Richter gegen Handnoten* (`eval/runs/lesewert-eichung/`).
+
+**Was er nicht sieht**
+
+- **Die Grenze zwischen Teilantwort und Fehlanzeige.** „Ein Termin ist nicht
+  belegt; beantragt hat es die SPD“ ist seit der strengeren Regel gedeckelt,
+  obwohl der Leser dafür eine 3 gab. Der Eindruck hilft hier nicht: Er findet
+  Fehlanzeigen ehrlich.
+- **Sachlich Falsches.** Das bleibt Sache des Fakten-Richters.
+- **„Kürzer gewinnt“ ist bei Paaren genauso gut.** In diesen Läufen schrieben
+  die besseren Schreiber kürzer. Der Lesewert ist trotzdem die bessere Zahl:
+  Er folgt der Handnote über alle Texte, belohnt den leeren Einzeiler nicht
+  und sagt, woran es liegt (fünf Noten und ein Satz Begründung statt einer
+  Wortzahl).
+- **Der Eindruck dämpft die Länge.** Ihm ist ein 500-Wörter-Bericht so lieb
+  wie ein 250-Wörter-Bericht; der Abstand zwischen kurzen und langen
+  Schreibern halbiert sich dadurch (Luna gegen Sol: 0,16 statt 0,32), bleibt
+  aber deutlich über dem Rauschen.
+- **`selection` trägt nichts:** Der Richter findet bei jedem Schreiber rund
+  ein Fünftel Beiwerk.
+- **Ein Leser, ein Claude-Modell** — und die Schreiber sind trotz Blindlesen
+  an ihrer Form zu erkennen. Für kurze Antworten aus „Frag den Rat“ ist die
+  Längenskala nicht geprüft.
+
+**Wer Prompt oder Stellschrauben ändert,** dreht nur an `tune`, schlägt die
+`holdout`-Dateien danach zu `tune` und liest neue Texte blind. Geprüft und
+verworfen (19.12.2026, an `tune` entschieden): ein Kriterium streichen,
+`selection` nach Wörtern wichten, Textwände per Code zählen, statt des Mittels
+die schwächste Note, die zwei schwächsten oder das geometrische Mittel — nichts
+davon stimmte öfter mit der Handnote überein. Die Gold-Läufe schreiben den
+Lesewert noch nicht selbst in ihre Laufkarte.
+
 ### Fakten-Eval: Kontextfehler und Modellfehler getrennt (09/2026)
 
 `run_fakten.py` stellt jede Frage über den ECHTEN Weg — ein eigenes Backend,

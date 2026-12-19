@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import shutil
 import subprocess
 import sys
@@ -156,7 +157,8 @@ PRUEFUNGEN: list[Pruefung] = [
     # Ursache. Ein Lauf, der immer rot ist, wird abgeschaltet und prüft dann
     # gar nichts. Stufe 1 ist `kern/` und der Backend-Kern; beide sind grün.
     Pruefung("typen-py", "Python-Typen (pyright, Stufe 1)", schnell=True,
-             befehl=[PY, "-m", "pyright", "--pythonpath", PY],
+             befehl=[PY, "-m", "pyright", "--pythonpath", PY,
+                     "--threads", str(min(4, os.cpu_count() or 1))],
              braucht=_modul_fehlt("pyright", DEV_INSTALL)),
     # Der Rest des Bestands steht außerhalb des harten Gates — ohne diese
     # Prüfung wäre er ganz ungeprüft. Sie zählt die Befunde je Bereich; die
@@ -211,7 +213,9 @@ PRUEFUNGEN: list[Pruefung] = [
     Pruefung("tsc", "TypeScript des Frontends übersetzen", cwd=FRONTEND,
              befehl=["npx", "tsc", "--noEmit"], braucht=_node_fehlt),
     Pruefung("lint", "ESLint des Frontends (Hook-Regeln)", cwd=FRONTEND,
-             befehl=["npm", "run", "lint"], braucht=_node_fehlt),
+             befehl=["npx", "eslint", ".", "--cache", "--cache-location", ".eslintcache",
+                     "--cache-strategy", "content"],
+             braucht=_node_fehlt),
     Pruefung("skala", "Skalen des Grafik-Baukastens nachrechnen", cwd=FRONTEND,
              befehl=["node", "--experimental-strip-types", "scripts/pruefe-skala.mjs"],
              braucht=_node_fehlt),
@@ -266,6 +270,11 @@ def main() -> int:
                   f"Bekannt: {', '.join(pr.name for pr in PRUEFUNGEN)}", file=sys.stderr)
             return 2
         auswahl = [pr for pr in auswahl if pr.name in gewuenscht]
+    namen_auswahl = {pr.name for pr in auswahl}
+    if "typen-py" in namen_auswahl and "typen-schuld" in namen_auswahl:
+        # `typen-schuld` prüft `pyrightconfig.ratsche.json` und deckt Stufe 1
+        # (`kern`, `web/backend/app`, `council/cities`) im selben Lauf mit ab.
+        auswahl = [pr for pr in auswahl if pr.name != "typen-py"]
 
     gescheitert: list[tuple[str, str]] = []
     uebersprungen: list[tuple[str, str]] = []

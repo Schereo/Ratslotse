@@ -22,7 +22,7 @@ from council.cities.model import display_title
 from council.cities.store import CitiesStore
 from pathlib import Path
 
-from council import indexnow, live_agenda, page_images, ris
+from council import indexnow, live_agenda, page_images, report_table, ris
 from council.decision_search import keywords_of_question
 from council.store import CouncilStore
 from council.topics import POLICY_FIELDS
@@ -84,9 +84,9 @@ from ..antworten import (SitemapPeople, DecisionFeed, FeedDecision, MemberDirect
                          QaShare, QaShareToken, ResearchCurrent, ResearchSnapshot, ResearchStarted,
                          ResearchStopped, SessionDetail, SessionList, SharePreview, SitemapIndex, SitemapTopics,
                          SitemapYearPages, Speeches,
-                         SSE_ERKLAERUNG, SSE_FRAGE, SSE_RECHERCHE,
-                         TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThisWeek,
-                         TodayBriefing, TrendData)
+                         SSE_ERKLAERUNG, SSE_FRAGE, SSE_PARTEIEN, SSE_RECHERCHE,
+                         TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThemenakteDetail,
+                         ThisWeek, TodayBriefing, TrendData)
 from ..clients import client_kind
 from ..election import answer_context as election_answer
 from ..election import elected as elected_mod
@@ -3461,6 +3461,11 @@ def decision_detail(
             out["terms"] = begriffe
     except Exception:  # noqa: BLE001 — Zusatz, nie ein 500er der Beschluss-Seite
         _log.exception("Begriffe fehlgeschlagen für Beschluss %s", decision_id)
+    if features.an("themenseiten"):
+        from council import themenakten as _themenakten
+        out["themenakte"] = _themenakten.dossier_link_for_decision(store, decision_id)
+    else:
+        out["themenakte"] = None
     return out
 
 
@@ -3676,6 +3681,52 @@ class PartyOpinionsBody(BaseModel):
     decision_ids: list[int] = Field(default_factory=list, max_length=20)
 
 
+def _partei_meinungen_cache_key(question: str, alle_ids: list[int]) -> str:
+    """Cache key over sorted speech IDs + normalized question (v4, see F16)."""
+    import hashlib
+
+    frage_norm = " ".join(re.findall(r"\w+", question.lower()))
+    return "v4:" + hashlib.sha1(  # Cache-Schlüssel, keine Sicherheitsfunktion
+        (",".join(str(wid) for wid in alle_ids) + "|" + frage_norm).encode(),
+        usedforsecurity=False).hexdigest()
+
+
+def _partei_meinungen_ohne(store: CouncilStore, meinungen: list[dict] | None) -> list[str]:
+    """Vollständigkeits-Ehrlichkeit (Tims Direktive 10.08.): aktive Fraktionen
+    ohne passende Wortbeiträge zum Thema. FDP/Volt zählt als Einzel-Parteien."""
+    if not meinungen:
+        return []
+    vertreten = {qa.ratspartei_label(e["party"]) or qa._fraktions_label(e["party"])
+                 for e in meinungen}
+    aktive: list[str] = []
+    for x in store.aktive_fraktionen():
+        label = qa.ratspartei_label(x)
+        if label in ("FDP/Volt", "FDP", "Volt"):
+            aktive += ["FDP", "Volt"]
+        elif label:
+            aktive.append(label)
+    gesehen_aktiv: set[str] = set()
+    aktive = [f for f in aktive if not (f in gesehen_aktiv or gesehen_aktiv.add(f))]
+    return [f for f in aktive if f not in vertreten]
+
+
+def _partei_meinungen_speichern(
+    ratslotse: Store,
+    answer_id: str | None,
+    user_id: int,
+    meinungen: list[dict] | None,
+) -> None:
+    if not (answer_id and meinungen):
+        return
+    try:
+        ratslotse.qa_answer_record_set_parties(answer_id, user_id, [
+            {k: p.get(k) for k in ("party", "stance", "position", "unanimous", "note",
+                                   "kernaussage", "contributions")}
+            for p in meinungen][:12])
+    except Exception:  # noqa: BLE001 — Teilen ist Zusatz, nie Blocker
+        _log.exception("Parteien-Baustein ließ sich nicht festhalten")
+
+
 @router.post("/party-meinungen")
 def partei_meinungen_endpoint(
     body: PartyOpinionsBody,
@@ -3694,21 +3745,12 @@ def partei_meinungen_endpoint(
         # Je Konto, wie bei /ask — der Baustein kostet einen Modellaufruf.
         partei_meinungen_limiter.check(request, subject=user["id"])
     try:
-        import hashlib
-
         from council import embeddings as emb
         # Fraktions-bewusst sammeln (je Fraktion bis 5 Beiträge) — das globale
         # Top-24 bestand zur Hälfte aus Verwaltungs-Beiträgen ohne Fraktion,
         # die „Parteimeinung" war real eine Einzel-Paraphrase (Befund 10.08.).
         hits = emb.search_wortbeitraege_je_fraktion(store, body.question, body.question)
         # ZWEITER KANAL: die Aussprache, die zu den belegten Beschlüssen GEHÖRT.
-        # Der Vektor-Kanal sucht nach Ähnlichkeit zur Frage und findet damit
-        # das Wortfeld — nicht zwingend die Debatte zur Sache. Auf „Was ist die
-        # Baumschutzsatzung …?" zeigte die Quellenspalte (die diesen Kanal
-        # schon hatte) neun CDU- und zehn SPD-Beiträge, während der Baustein
-        # daneben „keine passenden Wortbeiträge von CDU" behauptete (Tims
-        # Befund 21.08.2026). Zugehörigkeit ist hier das bessere Signal als
-        # Ähnlichkeit — deshalb OHNE Torwächter: Die Station ist ja belegt.
         anker: list[dict] = []
         if body.decision_ids:
             try:
@@ -3717,23 +3759,8 @@ def partei_meinungen_endpoint(
                     max_gesamt=60, max_je_top=12)
             except Exception:  # noqa: BLE001 — Anker ist Zusatz, nie Blocker
                 anker = []
-        # Cache über den Hash der Beitrags-IDs: verschieden formulierte Fragen
-        # zum selben Thema (Stadion!) sammeln dieselben Beiträge ein → Treffer
-        # ohne LLM-Call; ein neuer Beitrag ändert den Hash → Nachverdichtung.
-        # „v3": seit dem Beschluss-Anker — die alten Einträge kennen nur den
-        # Vektor-Kanal und sollen nicht 14 Tage weiterleben.
-        #
-        # „v4" (10/2026): Die Frage gehört mit in den Schlüssel, normalisiert.
-        # Sie steht im Prompt, und der Zwischenspeicher wird mit anderen
-        # geteilt — ohne sie im Schlüssel bekam jede spätere Nutzerin mit
-        # derselben Beitragsmenge die Antwort auf eine Frage, die ein anderer
-        # gestellt (und mit Anweisungen gespickt) hatte. Wortgleiche Fragen,
-        # allen voran die Vorschlags-Chips, treffen weiter (F16).
         alle_ids = sorted({wid for wid, _ in hits} | {r["id"] for r in anker})
-        frage_norm = " ".join(re.findall(r"\w+", body.question.lower()))
-        key = "v4:" + hashlib.sha1(  # Cache-Schlüssel, keine Sicherheitsfunktion
-            (",".join(str(wid) for wid in alle_ids) + "|" + frage_norm).encode(),
-            usedforsecurity=False).hexdigest()
+        key = _partei_meinungen_cache_key(body.question, alle_ids)
         meinungen = store.partei_meinungen_cache_get(key) if alle_ids else None
         if meinungen is None and alle_ids:
             vektor = store.wortbeitraege_by_ids([wid for wid, _ in hits])
@@ -3746,48 +3773,135 @@ def partei_meinungen_endpoint(
             meinungen = qa.partei_meinungen(body.question, rows)
             if meinungen:
                 store.partei_meinungen_cache_set(key, body.question, meinungen)
-        # Vollständigkeits-Ehrlichkeit (Tims Direktive 10.08.): Fraktionen, die
-        # im Rat aktiv sind, aber ohne passende Wortbeiträge zum Thema — der
-        # Baustein sagt das, statt sie stillschweigend wegzulassen. Die
-        # FDP/Volt-Gruppe zählt dabei als ihre beiden Einzel-Parteien.
-        ohne: list[str] = []
-        if meinungen:
-            # Beide Seiten durch dieselbe Kanonisierung: Die Anwesenheits-
-            # Labels führen auch Verbände, Rollen und kaputte Einzel-Label als
-            # „Partei" („ADFC", „Elternvertreter", „BSW Für RH Dr. Onken") —
-            # in der Ehrlichkeits-Zeile stehen nur echte Ratsparteien (Tims
-            # TestFlight-Feedback 11.08.), und „CDU-Fraktion" dedupliziert
-            # gegen „CDU" statt daneben zu erscheinen.
-            vertreten = {qa.ratspartei_label(e["party"]) or qa._fraktions_label(e["party"])
-                         for e in meinungen}
-            aktive: list[str] = []
-            for x in store.aktive_fraktionen():
-                label = qa.ratspartei_label(x)
-                # FDP und Volt sitzen diese Ratsperiode als EINE Gruppe: taucht
-                # eine der beiden (oder das Gruppen-Label) auf, sind beide
-                # aktiv — die Protokolle labeln uneinheitlich mal Gruppe, mal
-                # Einzelpartei, und Volt fiele sonst still aus der
-                # Ehrlichkeits-Zeile.
-                if label in ("FDP/Volt", "FDP", "Volt"):
-                    aktive += ["FDP", "Volt"]
-                elif label:
-                    aktive.append(label)
-            gesehen_aktiv: set[str] = set()
-            aktive = [f for f in aktive if not (f in gesehen_aktiv or gesehen_aktiv.add(f))]
-            ohne = [f for f in aktive if f not in vertreten]
+        ohne = _partei_meinungen_ohne(store, meinungen)
     except Exception:  # noqa: BLE001 — Zusatzbaustein, nie 500 im Gespräch
         _log.exception("partei_meinungen fehlgeschlagen")
         meinungen = None
         ohne = []
-    if body.answer_id and meinungen:
-        try:
-            ratslotse.qa_answer_record_set_parties(body.answer_id, int(user["id"]), [
-                {k: p.get(k) for k in ("party", "stance", "position", "unanimous", "note",
-                                       "kernaussage", "contributions")}
-                for p in meinungen][:12])
-        except Exception:  # noqa: BLE001 — Teilen ist Zusatz, nie Blocker
-            _log.exception("Parteien-Baustein ließ sich nicht festhalten")
+    _partei_meinungen_speichern(ratslotse, body.answer_id, int(user["id"]), meinungen)
     return {"parties": meinungen or [], "without_speeches": ohne}
+
+
+@router.post("/party-meinungen/stream", response_class=EventStreamResponse, responses=SSE_PARTEIEN)
+def partei_meinungen_stream_endpoint(
+    body: PartyOpinionsBody,
+    request: Request,
+    user: dict = Depends(require_active),
+    store: CouncilStore = Depends(get_council_store),
+    ratslotse: Store = Depends(get_store),
+):
+    """Streaming-Zwilling von ``POST /party-meinungen``: meldet jeden Schritt
+    des Suchwegs und liefert jede fertige Fraktions-Position sofort live aus."""
+    if not user.get("limits_unlocked"):
+        partei_meinungen_limiter.check(request, subject=user["id"])
+    user_id = int(user["id"])
+
+    def gen():
+        gesammelt: list[dict] = []
+        meinungen: list[dict] = []
+        ohne: list[str] = []
+        try:
+            from council import embeddings as emb
+
+            yield _sse(trail.start("search", "Wortbeiträge nach Fraktionen durchsuchen"))
+            hits = emb.search_wortbeitraege_je_fraktion(store, body.question, body.question)
+            hit_ids = {wid for wid, _ in hits}
+            yield _sse(trail.result(
+                "search",
+                f"{trail.count(len(hits), 'Wortbeitrag', 'Wortbeiträge')} gefunden"
+                if hits else "Keine passenden Wortbeiträge gefunden",
+            ))
+
+            anker: list[dict] = []
+            if body.decision_ids:
+                yield _sse(trail.start("anchor", "Aussprache zu den belegten Beschlüssen laden"))
+                try:
+                    anker = store.wortbeitraege_zu_beschluessen(
+                        store.get_decisions_by_ids(body.decision_ids[:10]),
+                        max_gesamt=60, max_je_top=12)
+                except Exception:  # noqa: BLE001 — Anker ist Zusatz, nie Blocker
+                    anker = []
+                neu_anker = [r for r in anker if r["id"] not in hit_ids]
+                beschluss_n = len({r.get("zu_beschluss") for r in neu_anker if r.get("zu_beschluss")})
+                yield _sse(trail.result(
+                    "anchor",
+                    trail.anchor_speeches_detail(len(neu_anker), beschluss_n, had_prior=bool(hits)),
+                ))
+
+            alle_ids = sorted(hit_ids | {r["id"] for r in anker})
+            if not alle_ids:
+                yield _sse({"type": "done", "parties": [], "without_speeches": []})
+                return
+
+            key = _partei_meinungen_cache_key(body.question, alle_ids)
+            gecacht = store.partei_meinungen_cache_get(key)
+            if gecacht is not None:
+                meinungen = sorted(
+                    gecacht,
+                    key=lambda p: (-(int(p.get("contributions") or 0)), str(p.get("party") or "")),
+                )
+                nur_fraktionen = all(qa.ratspartei_label(p.get("party")) is not None for p in meinungen)
+                yield _sse(trail.start("summarize", "Gespeicherte Positionen laden"))
+                yield _sse(trail.result(
+                    "summarize",
+                    trail.parties_detail(meinungen, only_factions=nur_fraktionen),
+                ))
+            else:
+                vektor = store.wortbeitraege_by_ids([wid for wid, _ in hits])
+                schon = {r["id"] for r in vektor}
+                rows = vektor + [r for r in anker if r["id"] not in schon]
+                qa.parteien_aufloesen(store, rows)
+                gruppen = qa.partei_meinungen_gruppen(rows)
+                if len(gruppen) < 2 or sum(len(v) for v in gruppen.values()) < 4:
+                    yield _sse({"type": "done", "parties": [], "without_speeches": []})
+                    return
+
+                nur_fraktionen = all(qa.ratspartei_label(lbl) is not None for lbl in gruppen)
+                yield _sse(trail.start("summarize", "Positionen je Fraktion zusammenfassen"))
+                yield _sse(trail.result(
+                    "summarize",
+                    trail.party_groups_detail(gruppen, only_factions=nur_fraktionen),
+                ))
+                for eintrag in qa.partei_meinungen_stream(body.question, rows, gruppen=gruppen):
+                    gesammelt.append(eintrag)
+                    yield _sse({"type": "party", "party": eintrag})
+                    yield _sse(trail.result(
+                        "summarize",
+                        trail.party_progress_detail(gesammelt, len(gruppen),
+                                                    only_factions=nur_fraktionen),
+                    ))
+                meinungen = sorted(
+                    gesammelt,
+                    key=lambda p: (-(int(p.get("contributions") or 0)), str(p.get("party") or "")),
+                )
+                ergebnis_nur_fraktionen = all(
+                    qa.ratspartei_label(p.get("party")) is not None for p in meinungen
+                )
+                yield _sse(trail.result(
+                    "summarize",
+                    trail.parties_detail(meinungen, only_factions=ergebnis_nur_fraktionen),
+                ))
+                if meinungen:
+                    store.partei_meinungen_cache_set(key, body.question, meinungen)
+
+            ohne = _partei_meinungen_ohne(store, meinungen)
+            _partei_meinungen_speichern(ratslotse, body.answer_id, user_id, meinungen)
+        except Exception:  # noqa: BLE001 — Zusatzbaustein, nie 500 im Gespräch
+            _log.exception("partei_meinungen_stream fehlgeschlagen")
+            # Bereits vollständig gestreamte Positionen retten (ohne Cache),
+            # solange mindestens zwei Fraktionen vorliegen.
+            meinungen = sorted(
+                gesammelt,
+                key=lambda p: (-(int(p.get("contributions") or 0)), str(p.get("party") or "")),
+            ) if len(gesammelt) >= 2 else []
+            ohne = _partei_meinungen_ohne(store, meinungen) if meinungen else []
+            _partei_meinungen_speichern(ratslotse, body.answer_id, user_id, meinungen)
+        yield _sse({"type": "done", "parties": meinungen, "without_speeches": ohne})
+
+    return EventStreamResponse(
+        gen(),
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 def _stadt_link(v: str | None) -> str | None:
@@ -3997,7 +4111,14 @@ def qa_share_anlegen(
                    if c.get("id") in zitiert][:40]
         extras = {"debates": (quellen.get("debates") or [])[:20],
                   "press_releases": _links_pruefen(quellen.get("press_releases") or [])[:10],
-                  "attachments": _links_pruefen(quellen.get("attachments") or [])[:10]}
+                  "attachments": _links_pruefen(quellen.get("attachments") or [])[:10],
+                  # Der Bericht als Bausteine (Recherche Plus) — ohne sie stand
+                  # in der geteilten Fassung nur seine Markdown-Fassung.
+                  "bausteine": quellen.get("bausteine") or [],
+                  "planning_procedures": quellen.get("planning_procedures") or [],
+                  "more_sources": [_share_quelle(c) for c in (quellen.get("sources") or [])
+                                   if c.get("id") not in zitiert][:30],
+                  "research": True}
     else:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -4032,6 +4153,10 @@ def qa_share_lesen(token: str, ratslotse: Store = Depends(get_store)) -> QaShare
     share = ratslotse.qa_share_get(token)
     if not share:
         raise HTTPException(status_code=404, detail="Nicht gefunden.")
+    # Die Lesehilfen der Tabellen aus dem Text — beim Lesen gerechnet, damit
+    # auch Antworten sie zeigen, die vor ihnen geteilt wurden.
+    share["table_analysis"] = (report_table.analyse_answer(share["answer"])
+                               if qa.hat_tabelle(share["answer"]) else None)
     return ris.current_in(share)  # geteilt vor dem Umzug des Ratsinfos
 
 
@@ -4731,6 +4856,19 @@ def _page_title(lead: str, *, committee: str | None = None, date: str = "") -> s
     return " · ".join(x for x in (lead, where) if x) + " | Ratslotse"
 
 
+def _decision_search_title(title: str, result: str | None, date: str) -> str:
+    """Keep the official subject ahead of attribution and procedural detail.
+
+    A linked street can be incidental. Never replace the subject with the
+    first entity (ordered by popularity) or a broad policy category.
+    """
+    subject = re.sub(r"\s*\([^()]*\bvom \d{1,2}\.\d{1,2}\.\d{4}\)\s*$", "", title) or title
+    lead = _kuerzen(" ".join(subject.split()), 65)
+    location = "" if "oldenburg" in lead.casefold() else "Oldenburg"
+    context = ", ".join(part for part in (location, date) if part)
+    return " · ".join(part for part in (lead, result, context) if part) + " | Ratslotse"
+
+
 @router.get("/preview/{kind}/{key:path}")
 def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store)) -> SharePreview:
     """Titel + Kurzfassung für die Link-Vorschau — **ohne Anmeldung**.
@@ -4738,13 +4876,9 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
     Teilen ist die Kernhandlung der App, aber bislang zeigte jeder geteilte Link
     denselben Werbetext: In einer Elterngruppe landeten fünf Beschlüsse als fünf
     identische Kacheln. Die Vorschau baut `generateMetadata` im Frontend aus
-    diesen zwei Feldern.
-
-    Bewusst öffentlich und bewusst schmal: Zurückgegeben wird genau die Zeile,
-    die Messenger und Suchmaschinen ohnehin anzeigen — Titel, Ergebnis, Gremium,
-    Datum. Alles davon steht so im amtlichen Ratsinformationssystem; es entsteht
-    keine neue Öffentlichkeit, nur eine lesbare. Persönliche Daten (Themen,
-    Fortschritt, Konten) sind hier prinzipiell nicht erreichbar.
+    den Kartendaten und, falls vorhanden, den separaten Suchtexten.
+    Grundlage sind ausschließlich öffentliche Ratsinformationen. Persönliche
+    Daten aus Nutzerkonten sind hier nicht erreichbar.
     """
     if kind == "decision":
         d = store.get_decision(int(key)) if key.isdigit() else None
@@ -4752,7 +4886,7 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Beschluss nicht gefunden.")
         title = (d.get("title") or "Beschluss des Oldenburger Stadtrats").strip()
         result = _PREVIEW_OUTCOME.get(d.get("outcome") or "")
-        kopf = " · ".join(x for x in (d.get("committee"), _datum_lang(d.get("session_date"))) if x)
+        search_title = _decision_search_title(title, result, _preview_datum(d.get("session_date")))
         satz = (d.get("simple_summary") or d.get("summary") or d.get("official_text") or "").strip()
         # Erst kürzen, dann das Ergebnis anhängen: Es ist die wertvollste
         # Information der Karte und darf nie dem Rotstift zum Opfer fallen.
@@ -4762,12 +4896,23 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         if not satz:
             satz = "Tagesordnungspunkt, Ergebnis und Zusammenhang im Ratslotse."
         card = f"{title} — {result}" if result else title
-        return {
+        datum = _datum_lang(d.get("session_date"))
+        ort = d.get("committee") or "Stadt Oldenburg"
+        if "oldenburg" not in ort.casefold():
+            ort += " der Stadt Oldenburg"
+        wann = f"{ort} am {datum}" if datum else ort
+        # The outcome is stated only as the council info system records it —
+        # no outcome, no claim.
+        kopf_lang = f"{wann} – {result}." if result else f"{wann}."
+        preview_data: SharePreview = {
             "title": card,
-            "page_title": _page_title(card, committee=d.get("committee"),
-                                      date=_datum_lang(d.get("session_date"))),
-            "description": " ".join(x for x in (f"{kopf}." if kopf else "", satz) if x)[:300],
+            "page_title": search_title,
+            "description": _kuerzen(f"{kopf_lang} {satz}", 220),
         }
+        if d.get("seo_title") and d.get("seo_description"):
+            preview_data["page_title"] = d["seo_title"]
+            preview_data["page_description"] = d["seo_description"]
+        return preview_data
 
     if kind == "punkt":
         # Schlüssel „ksinr|Nummer" — ein Punkt ist nur in seiner Sitzung eindeutig.
@@ -4836,6 +4981,21 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         e = store.entity_detail(key)
         if not e:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Thema nicht gefunden.")
+        if features.an("themenseiten"):
+            from council import themenakten as _themenakten
+            dossier = _themenakten.dossier_for_page(store, key)
+            if dossier is not None:
+                title = dossier.title
+                page_lead = (
+                    title
+                    if "oldenburg" in title.casefold()
+                    else f"{title} · Oldenburger Stadtrat"
+                )
+                return {
+                    "title": title,
+                    "page_title": _page_title(page_lead),
+                    "description": dossier.public_description or dossier.description,
+                }
         ent = e["entity"]
         n = ent.get("n") or 0
         count = f"{n} {'Beschluss' if n == 1 else 'Beschlüsse'}"
@@ -5062,7 +5222,33 @@ def entity(slug: str, store: CouncilStore = Depends(get_council_store)) -> Entit
     # Ist das Thema eine Schule der Schulstatistik, kommen ihre Zahlen mit
     # (kuratierte Zuordnung `schulstatistik.THEMEN`); sonst bleibt das Feld leer.
     data["school"] = store.school_profile(data["entity"]["slug"])
+    if features.an("themenseiten"):
+        from council import themenakten as _themenakten
+        data["themenakte"] = _themenakten.dossier_link_for_entity(store, data["entity"]["slug"])
+    else:
+        data["themenakte"] = None
     return data
+
+
+@router.get("/themenakte/{key}")
+def themenakte(key: str, store: CouncilStore = Depends(get_council_store)) -> ThemenakteDetail:
+    """Public curated topic-page payload for a materialized dossier (flag
+    ``themenseiten``). Same guest accessibility as ``/entity/{slug}``.
+
+    Returns 404 when the flag is off, the key is unknown, or the dossier has
+    not been materialized in the database (never recomputes on request).
+    """
+    if not features.an("themenseiten"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    from council import themenakten as _themenakten
+
+    dossier = _themenakten.get_dossier(key) or _themenakten.get_dossier_by_page_slug(key)
+    if dossier is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    scope = _themenakten.load_dossier(store, dossier.key, allow_compute=False)
+    if scope is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    return cast(ThemenakteDetail, _themenakten.public_dossier_view(store, scope))
 
 
 @router.get("/members")
@@ -5907,6 +6093,11 @@ class AskBody(BaseModel):
     # ANS ENDE, optional und nullbar: Die ausgelieferte iOS-App schickt das
     # Feld nicht, und ein Pflichtfeld hier bräche sie (ios/CLAUDE.md).
     screen: ScreenContext | None = None
+    # Zeichnet der Client Markdown-Tabellen (Schalter ``antwort-tabellen``)?
+    # Das Web immer; die App sagt es selbst, ab dem Stand, der sie zeichnet —
+    # ausgelieferte Stände schicken das Feld nicht und bekämen sonst rohe
+    # Striche.
+    tables: bool = False
 
 
 # Q&A sizing: show up to QA_TOP_K reranked decisions as sources, feed the most
@@ -6066,10 +6257,19 @@ def _anlagen_kompakt(rows: list[dict]) -> list[dict]:
 
 
 def _share_quelle(c: dict) -> dict:
-    """Die Form eines Beschlusses in einer geteilten Antwort."""
-    return {"id": c["id"], "title": (c.get("title") or "")[:300],
-            "session_date": c.get("session_date"), "committee": c.get("committee"),
-            "outcome": c.get("outcome")}
+    """Die Form eines Beschlusses in einer geteilten Antwort — dieselbe wie im
+    Gespräch (``_qa_source``): Betrag, Fraktionen und Ort tragen die Bausteine
+    unter der Antwort (Geld, Parteien, Karte). Bis 12/2026 nur Titel, Datum,
+    Gremium und Ergebnis — die geteilte Antwort zeigte deshalb weniger als die
+    im Gespräch."""
+    return {**_qa_source(c), "title": (c.get("title") or "")[:300]}
+
+
+#: Was unter einer Antwort steht, außer Belegen und Grafik — eine Liste, damit
+#: Gespräch und geteilte Antwort dieselben Felder festhalten. ``qtype`` trägt
+#: den Fragetyp-Baustein (Verlauf, Geld, Partei).
+ANTWORT_BEILAGEN = ("qtype", "evidence_level", "planning_procedures", "sessions",
+                    "records_state", "timeline", "key_facts", "steckbriefe")
 
 
 def _antwort_festhalten(ratslotse: Store, user: dict, frage: str, answer_text: str,
@@ -6078,8 +6278,17 @@ def _antwort_festhalten(ratslotse: Store, user: dict, frage: str, answer_text: s
                         debatten_rows: list[dict] | None = None,
                         anlagen_rows: list[dict] | None = None,
                         grafik: dict | None = None,
-                        rules: dict | None = None) -> str | None:
+                        rules: dict | None = None,
+                        beilagen: dict | None = None) -> str | None:
     """Die Antwort so festhalten, wie der Server sie geliefert hat.
+
+    **Die ganze Antwort, nicht nur ihr Text** (Tim, 08.12.2026: „die ganze
+    Antwort sollte geteilt werden"): neben Beschlüssen, Debatten, Presse,
+    Anlagen, Grafik und Geschäftsordnung auch ``beilagen`` — Fragetyp,
+    Ausblick, Tagesordnung, Alter der Belege, Verlauf, Eckdaten und
+    Steckbriefe (``ANTWORT_BEILAGEN``) — und die übrigen Treffer
+    (``more_sources``). Die Lesehilfen der Tabellen rechnet das Lesen der
+    geteilten Antwort aus dem Text (``qa_share_lesen``).
 
     Geteilt wird ab 10/2026 nur noch diese Kopie (``qa_share_anlegen``). Bis
     dahin schickte der Client Antwort, Zitate und Parteipositionen selbst — und
@@ -6091,10 +6300,15 @@ def _antwort_festhalten(ratslotse: Store, user: dict, frage: str, answer_text: s
         return None
     try:
         nach_id = {c["id"]: c for c in candidates}
+        zitiert = set(cited)
         return ratslotse.qa_answer_record_save(
             int(user["id"]), frage.strip(), answer_text,
             [_share_quelle(nach_id[i]) for i in cited if i in nach_id][:40],
-            {"debates": _debatten_kompakt(debatten_rows or [])[:20],
+            {**{k: v for k, v in (beilagen or {}).items() if k in ANTWORT_BEILAGEN and v},
+             # Die übrigen Treffer — im Gespräch „N weitere" unter den zitierten.
+             "more_sources": [_share_quelle(c) for c in candidates
+                              if c["id"] not in zitiert][:30],
+             "debates": _debatten_kompakt(debatten_rows or [])[:20],
              "press_releases": _links_pruefen(_presse_kompakt(presse_rows or []))[:10],
              "attachments": _links_pruefen(_anlagen_kompakt(anlagen_rows or []))[:10],
              "chart": _grafik_pruefen(grafik),
@@ -6123,7 +6337,9 @@ def _turn_speichern(ratslotse: Store, user: dict, body: AskBody, q_suche: str,
                     unclear: bool = False,
                     zeitleiste: dict | None = None,
                     eckdaten: dict | None = None,
-                    rules: dict | None = None) -> int | None:
+                    rules: dict | None = None,
+                    tabellen: list | None = None,
+                    beilagen: dict | None = None) -> int | None:
     """„Meine Gespräche" (6a): Turn ins laufende Gespräch hängen (oder eines
     eröffnen) — nur mit ausdrücklicher Einwilligung, nie als Blocker.
 
@@ -6192,6 +6408,13 @@ def _turn_speichern(ratslotse: Store, user: dict, body: AskBody, q_suche: str,
              **({"key_facts": eckdaten} if eckdaten else {}),
              # Und die Karte „Aus der Geschäftsordnung", aus demselben Grund.
              **({"rules_of_procedure": rules} if rules else {}),
+             # Und die Lesehilfen der Tabellen (report_table.analyse_answer).
+             **({"table_analysis": tabellen} if tabellen else {}),
+             # Und Fragetyp und Steckbriefe: Ohne sie öffnete ein Gespräch
+             # ohne den Fragetyp-Baustein und ohne „Worum es geht".
+             **({"qtype": beilagen["qtype"]} if beilagen and beilagen.get("qtype") else {}),
+             **({"steckbriefe": beilagen["steckbriefe"]}
+                if beilagen and beilagen.get("steckbriefe") else {}),
              # Und die Marke der Rückfrage: Ohne sie sähe der Turn beim
              # Wiederöffnen aus wie eine Antwort ohne Treffer.
              **({"unclear": True} if unclear else {})}, ensure_ascii=False)
@@ -6227,10 +6450,17 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
         if ratslotse.aktivitaet_heute(user["id"], qa.KONTINGENT_MERKMAL) >= qa.TAGES_KONTINGENT:
             raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, qa.KONTINGENT_TEXT)
     ratslotse.record_activity(user["id"], "ai_question")  # Admin-Statistik (20a)
+    # Tabellen in der Antwort (Schalter ``antwort-tabellen``): im Web und in
+    # App-Ständen, die sie zeichnen (``AskBody.tables``).
+    tabellen = features.an("antwort-tabellen") and (client_kind(request) == "web" or body.tables)
     # Kam die Frage aus Lottis Fenster? Eigener Zähler — „wie oft führt eine
     # Erklärung ins Archiv?" ist die Frage, an der hängt, ob der zweite
     # Antwortweg etwas bringt.
+    q = body.question.strip()
+    if len(q) < 4:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bitte eine etwas längere Frage stellen.")
     bildschirm = body.screen.model_dump() if body.screen else None
+    pinned_dossier: str | None = None
     if bildschirm:
         # Derselbe Riegel wie bei `/explain`: Die Überschrift der Seite kann
         # den Anzeigenamen tragen („Moin, <Name>!" auf `/dashboard`), und von
@@ -6259,13 +6489,27 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             stelle = store.document_page(int(refs["document_id"]), refs.get("page"))
             if stelle:
                 bildschirm["document_ref"] = stelle
+        # Curated topic page (`/council/thema?slug=<page_slug>`, flag
+        # `themenseiten`): pin the materialized dossier as fixed Lotti context
+        # (unless the question matches `is_excluded_query`). Requires existing
+        # `themenakten` and `akten-suche` flags to stay enabled as well.
+        if (features.an("themenseiten")
+                and features.an("themenakten")
+                and features.an("akten-suche")
+                and str(bildschirm.get("route") or "").rstrip("/") == "/council/thema"
+                and refs.get("slug")):
+            from council import themenakten as _themenakten
+            _dossier = _themenakten.get_dossier_by_page_slug(str(refs["slug"]))
+            if _dossier is not None and not _themenakten.is_excluded_query(_dossier, q):
+                _scope = _themenakten.load_dossier(store, _dossier.key, allow_compute=False)
+                if _scope is not None:
+                    pinned_dossier = _dossier.key
+                    bildschirm["themenakte"] = _themenakten.screen_summary(store, _scope)
+                    ratslotse.record_activity(user["id"], "themenakte_question", client_kind(request))
     # ZUSÄTZLICH, nicht statt: `ai_question` bleibt die Gesamtzahl, sonst
     # verlören alle bestehenden Auswertungen die Chip-Fragen.
     if body.from_suggestion:
         ratslotse.record_activity(user["id"], "ai_question_chip", client_kind(request))
-    q = body.question.strip()
-    if len(q) < 4:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bitte eine etwas längere Frage stellen.")
 
     def gen():
         try:
@@ -6316,6 +6560,16 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Frage — „Und was kostet das?" sucht sonst nach nichts.
             q_suche = analyse["question"]
             zeiten["expand_ms"] = round((time.perf_counter() - t0) * 1000)
+            # Re-check excluded queries against the resolved search question
+            # (e.g. a follow-up that pivots to Marschwegstadion or LzO).
+            active_dossier = pinned_dossier
+            if active_dossier:
+                from council import themenakten as _themenakten
+                _pd = _themenakten.get_dossier(active_dossier)
+                if _pd is not None and _themenakten.is_excluded_query(_pd, q_suche):
+                    active_dossier = None
+                    if bildschirm:
+                        bildschirm.pop("themenakte", None)
             # Verfahrensfragen („Wie lange darf ein Ratsmitglied reden?") an
             # der Geschäftsordnung — deterministisch am Wortlaut, roh UND
             # kondensiert (council/rules_of_procedure.py). Nicht beim
@@ -6933,10 +7187,32 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # an `q_suche`, damit aufgelöste Anschlussfragen ihren Anker behalten.
             sammlung = not direkte and akte_suche.sammlungsfrage(q_suche)
             if (features.an("akten-suche") and not einfach and typ != "session" and not person
-                    and not rules_sel and not overview and not sammlung and candidates):
+                    and not rules_sel and not overview and not sammlung
+                    and (candidates or active_dossier)):
                 yield _sse(trail.start("search", "Den Vorgang zusammenstellen"))
                 try:
-                    akte = akte_suche.material(store, q_suche, candidates)
+                    # The keyword only travels when a topic page pinned its
+                    # dossier — every other question calls exactly as before.
+                    akte = akte_suche.material(
+                        store, q_suche, candidates,
+                        **({"dossier_key": active_dossier} if active_dossier else {}),
+                    )
+                    if akte.get("curated"):
+                        # Vorab geladene Suchkanäle (v. a. `press_title_ids`:
+                        # Stadionsingen, DFB-Pokal Marschwegstadion) gegen die
+                        # harten Ausschlüsse der aktiven Themenakte bereinigen.
+                        from council import themenakten as _themenakten
+
+                        d_key = str((akte.get("akte") or {}).get("curated_dossier") or "")
+                        presse_rows, candidates, debatten_rows = _themenakten.filter_foreign_context(
+                            d_key, q_suche,
+                            press=presse_rows,
+                            decisions=candidates,
+                            speeches=debatten_rows,
+                            keep_decision_ids=set(akte.get("all_decision_ids") or ()),
+                            keep_press_ids={int(p["id"]) for p in akte["press"]},
+                            keep_speech_ids={int(w["id"]) for w in akte["speeches"]},
+                        )
                     have = {c["id"] for c in candidates}
                     # OHNE Ortsfilter: Die Akte hängt an einem Einstieg, der
                     # ihn schon bestanden hat. Ein zweites Mal gefiltert, warf
@@ -6952,6 +7228,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     neu = [w for w in akte["speeches"] if w["id"] not in schon]
                     qa.parteien_aufloesen(store, neu)
                     debatten_rows += neu
+                    kurat_auszug = {
+                        p["id"]: p["auszug_kuratiert"]
+                        for p in akte["press"] if p.get("auszug_kuratiert")
+                    }
+                    if kurat_auszug:
+                        for p in presse_rows:
+                            if p["id"] in kurat_auszug:
+                                p["auszug_kuratiert"] = kurat_auszug[p["id"]]
                     schon = {p["id"] for p in presse_rows}
                     presse_rows += [p for p in akte["press"] if p["id"] not in schon]
                     zeiten["akte"] = akte["akte"]
@@ -6999,8 +7283,12 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 except Exception:  # noqa: BLE001 — Zusatz, nie Blocker
                     _log.exception("Aussprache der jüngsten Beschlüsse nicht geladen")
             # Alte Reden (vor acht Jahren) bei Fragen ohne Rückblick nach hinten
-            # und gedeckelt — über alle Kanäle (qa.alte_reden_hinten).
-            debatten_rows = qa.alte_reden_hinten(debatten_rows, qa.alte_reden_grenze(q_suche))
+            # und gedeckelt — über alle Kanäle (qa.alte_reden_hinten). Wenn eine
+            # kuratierte Themenakte ausdrücklich das Teilthema „vorgeschichte“
+            # gewählt hat, bleiben ihre ausgewählten historischen Reden erhalten.
+            if not (akte and akte.get("curated")
+                    and "vorgeschichte" in ((akte.get("akte") or {}).get("subtopics") or ())):
+                debatten_rows = qa.alte_reden_hinten(debatten_rows, qa.alte_reden_grenze(q_suche))
             # Beleg nachlesbar machen: jeder Beitrag bekommt die PDF-URL
             # seines Protokolls (Tims Wunsch 18.08.).
             qa.protokolle_verlinken(store, debatten_rows)
@@ -7058,6 +7346,37 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                             store, q_suche, expanded, sitzungen=sitzungen, direkte=direkte)
                 except Exception:  # noqa: BLE001 — Zwischenzone ist Zusatz, nie Blocker
                     aktuelle_vorlagen = []
+                if akte and akte.get("curated"):
+                    # Offene, noch unprotokollierte Vorlagen der kuratierten
+                    # Themenakte (mit fragebezogenem Auszug) ergänzen oder
+                    # entschlacken gekürzte Anfangs-Auszüge in `aktuelle_vorlagen`.
+                    by_nr = {
+                        str(v.get("template_number") or "").strip(): v
+                        for v in aktuelle_vorlagen if v.get("template_number")
+                    }
+                    for st in akte.get("announced") or []:
+                        nr = str(st.get("template_number") or "").strip()
+                        auszug = st.get("excerpt") or ""
+                        if not nr or not auszug:
+                            continue
+                        if nr in by_nr:
+                            existing = str(by_nr[nr].get("excerpt") or "")
+                            if len(auszug) > len(existing):
+                                by_nr[nr]["excerpt"] = auszug
+                        else:
+                            eintrag = {
+                                "kvonr": st.get("kvonr"),
+                                "template_number": nr,
+                                "title": st.get("title") or "",
+                                "session_date": st.get("date") or "",
+                                "committee": st.get("committee") or "",
+                                "item_number": None,
+                                "excerpt": auszug,
+                                "anchored": False,
+                                "kuerzel": "",
+                            }
+                            aktuelle_vorlagen.append(eintrag)
+                            by_nr[nr] = eintrag
             # Zukunftsfrage ohne Zukunft: Fragt jemand, was NOCH KOMMT, und
             # liefern beide Ausblick-Wege nichts, füllt das Modell die Lücke
             # sonst mit alten Beschlüssen im Futur — am 21.09.2026 mit einem
@@ -7113,6 +7432,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # Prompt-Regel stünden sonst neben einer Antwort, die aus dem
                 # Wortlaut kommt — „Wie lange darf man reden?" hat nie gute
                 # Beschluss-Treffer.
+                lage = "solide"
+            if active_dossier and akte and akte.get("curated"):
+                # Pinned topic-page dossier is a direct curated source.
                 lage = "solide"
             if direkte or any(v.get("anchored") for v in aktuelle_vorlagen):
                 # Direkt per Vorlagennummer aufgelöste Vorlagen und aktuelle
@@ -7176,6 +7498,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # (qa.vorlagen_als_belege) — sonst stand „Laut Vorlage 26/0916“ ohne
             # Fußnote und ohne Link in der Antwort. Der Prompt-Block der Anlagen
             # bleibt bei den Anlagen; die Vorlagen stehen in ihrem eigenen Block.
+            # Der Hintergrund geht IMMER in die Antwort; als eigene Karte
+            # erscheint er nur, wenn die Antwort ihn nicht ohnehin wiederholt
+            # (Definitionsfragen, Tims Befund). `slug` nur als Schlüssel der
+            # Karte — ein Eintrag ohne eigenen slug (Katalogort) darf die
+            # Antwort nicht kosten, deshalb mit Rückfallwert.
+            steckbrief_karte = ([{"name": s["name"], "slug": s.get("slug") or s["name"],
+                                  "beschreibung": s["description"]} for s in steckbriefe]
+                                if qa.steckbrief_karte_zeigen(q_suche) else [])
             belege_anlagen = anlagen_rows + qa.vorlagen_als_belege(
                 direkte_ohne_beschluss, aktuelle_vorlagen,
                 start=max([int(a.get("nr") or 0) for a in anlagen_rows] + [len(anlagen_rows)]))
@@ -7203,17 +7533,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                         # oder eben nicht.
                         "geldquellen": geld.get("facets") or [],
                         "chart": grafik,
-                        # Der Hintergrund geht IMMER in die Antwort; als eigene
-                        # Karte erscheint er nur, wenn die Antwort ihn nicht
-                        # ohnehin wiederholt (Definitionsfragen, Tims Befund).
-                        # `slug` nur als Schlüssel der Karte — ein Eintrag
-                        # ohne eigenen slug (Katalogort) darf die Antwort
-                        # nicht kosten, deshalb mit Rückfallwert.
-                        "steckbriefe": [{"name": s["name"],
-                                         "slug": s.get("slug") or s["name"],
-                                         "beschreibung": s["description"]}
-                                        for s in steckbriefe]
-                        if qa.steckbrief_karte_zeigen(q_suche) else []})
+                        "steckbriefe": steckbrief_karte})
             yield _sse(trail.start("answer", "Antwort schreiben"))
             # Eine Haushaltsfrage ohne passenden Beschluss ist KEIN Leerlauf: Die
             # Geld-Bausteine tragen die Antwort („Was kostet eine Restmülltonne?“
@@ -7299,6 +7619,34 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # nach dem Voll-Merge der Sitzung immer hoch.
                 gross = len(sitzung_ids) >= 12 and not einfach
             ctx = candidates[:QA_ANSWER_N]
+            if akte and akte.get("curated") and not vorher_ids:
+                # Kuratierte Kernbeschlüsse VOR `latest_topic_context` in `ctx`
+                # einbringen, damit die neueste echte Entscheidung der Akte
+                # (und nicht ein älterer Suchtreffer) gewinnt. Bei aktiver
+                # Zeitleiste zudem nicht-ausgewählte Routine-/Vorberatungs-
+                # Beschlüsse derselben Akte aus `ctx` entfernen, damit sie
+                # nicht fragmentiert oberhalb von `AKTE DES VORGANGS` stehen.
+                curated_sel_ids = {d["id"] for d in akte["decisions"][:akte_suche.BESCHLUESSE]}
+                if zeitleiste_an:
+                    all_dos_ids = set(akte.get("all_decision_ids") or ())
+                    drop_ids = all_dos_ids - curated_sel_ids
+                    if drop_ids:
+                        ctx = [c for c in ctx if c["id"] not in drop_ids]
+                im_ctx = {c["id"] for c in ctx}
+                cand_by_id = {c["id"]: c for c in candidates}
+                curated_items = [cand_by_id.get(d["id"], d)
+                                 for d in akte["decisions"][:akte_suche.BESCHLUESSE]]
+                if active_dossier:
+                    # On a curated topic page, place the dossier's decisions
+                    # first so neutral queries ("Was kostet der Bau?") are not
+                    # drowned out by unrelated FTS hits.
+                    curated_ids = {d["id"] for d in curated_items}
+                    ctx = curated_items + [c for c in ctx if c["id"] not in curated_ids]
+                else:
+                    for d in curated_items:
+                        if d["id"] not in im_ctx:
+                            ctx.append(d)
+                            im_ctx.add(d["id"])
             # Themenfrage mit „zuletzt" („Was hat der Rat zuletzt zum
             # Radverkehr beschlossen?"): Die Relevanz wählt die Kandidaten,
             # das Datum ordnet sie. Ohne diese Sortierung behauptete die
@@ -7369,7 +7717,12 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # viele Vorlagen. Bei „Bürgschaften für das Klinikum“ fielen die
             # Eigenkapitalstärkungen 2022–2024 unter die Schwelle, obwohl sie
             # zum Vorgang gehören (Gold 18.10.2026).
-            if (suche_ausbau and not vorher_ids and not einfach and not latest_place
+            # Greift eine kuratierte Themenakte, liefert sie den Vorgang schon
+            # sauber abgegrenzt — die generische Entitäts-Ergänzung würde sonst
+            # über breite Orts-Entitäten (z. B. Maastrichter Straße) sachfremde
+            # Beschlüsse zurück in `ctx` ziehen.
+            if (suche_ausbau and not (akte and akte.get("curated"))
+                    and not vorher_ids and not einfach and not latest_place
                     and typ not in ("session", "person")
                     and (typ in ("history", "money") or qa.stand_or_recency(q_suche))):
                 haupt = [e["id"] for e in qa.finde_entitaeten(store, q_suche, max_n=2)]
@@ -7521,11 +7874,28 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Zeitleiste in den Prompt (council/akte_suche.py::zeitleiste).
             akte_prompt: dict | None = None
             if zeitleiste_an and akte:
+                # Vorlagen, deren Auszug bereits über `AKTUELLE VORLAGEN` oder
+                # `DIREKT GEFRAGTE VORLAGE(N)` im Prompt steht, in der Akten-
+                # Zeitleiste nur als knappe Station aufführen (kein doppelter
+                # 3-4-KB-Volltextauszug im selben Prompt).
+                vorlagen_mit_auszug = {
+                    str(v.get("template_number") or "").strip()
+                    for v in (*aktuelle_vorlagen, *direkte_ohne_beschluss)
+                    if v.get("template_number") and (v.get("excerpt") or v.get("raw_text"))
+                }
+                prompt_announced = [
+                    (
+                        {k: v for k, v in st.items() if k != "excerpt"}
+                        if str(st.get("template_number") or "").strip() in vorlagen_mit_auszug
+                        else st
+                    )
+                    for st in (akte.get("announced") or [])
+                ]
                 akte_prompt = {
                     "decision_ids": {d["id"] for d in akte["decisions"]},
                     "speech_ids": {w["id"] for w in akte["speeches"]},
                     "press_ids": {p["id"] for p in akte["press"]},
-                    "announced": akte.get("announced") or [],
+                    "announced": prompt_announced,
                 }
             # Kontext-Diät (Schalter `kontext-diaet`): weniger Wortbeiträge in
             # den Prompt, die zur Sache zuerst (`qa.debatten_diaet`). Die Liste
@@ -7567,7 +7937,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           election_block=election_block,
                                           extra_block=extra_block,
                                           overview=overview, archive=archive_prompt,
-                                          latest_override=latest_topic_override))
+                                          latest_override=latest_topic_override,
+                                          tabellen=tabellen))
             try:
                 for delta in strom:
                     if not buf and delta:
@@ -7610,7 +7981,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           election_block=election_block,
                                           extra_block=extra_block,
                                           overview=overview, archive=archive_prompt,
-                                          latest_override=latest_topic_override))
+                                          latest_override=latest_topic_override,
+                                          tabellen=tabellen))
                     buf = ans
                     yield _sse({"type": "replace", "text": qa.split_followups(ans)[0]})
                     sent = len(ans)
@@ -7629,7 +8001,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 try:
                     _, zitiert_jetzt = qa.resolve_citations(
                         answer_text, {c["id"] for c in candidates})
-                    kern = akte_suche.kern(store, zitiert_jetzt, q_suche)
+                    kern = akte_suche.kern(
+                        store, zitiert_jetzt, q_suche,
+                        **({"dossier_key": active_dossier} if active_dossier else {}),
+                    )
                     # Nennt die Antwort die jüngste Station nicht, hängt der
                     # Server sie an — deterministisch, ohne zweiten Modellaufruf.
                     # Ein Beschluss nur, wenn das Modell ihn gesehen hat (sonst
@@ -7695,11 +8070,21 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                   + zeiten.get("antwort_ms", 0))
             _log.info("qa_timings mode=%s typ=%s %s", mode, typ,
                       " ".join(f"{k}={v}" for k, v in sorted(zeiten.items())))
+            # Abstand, Veränderung, kleinster und größter Wert je Tabelle —
+            # einmal hier gerechnet, Web und App zeichnen sie nur.
+            tabellen_hilfen = (report_table.analyse_answer(answer_text)
+                               if qa.hat_tabelle(answer_text) else None)
+            # Was unter der Antwort steht — Gespräch und geteilte Antwort
+            # halten dasselbe fest (ANTWORT_BEILAGEN).
+            beilagen = {"qtype": typ, "evidence_level": lage, "planning_procedures": planungen,
+                        "sessions": _sitzungen_kompakt(sitzungen or []),
+                        "records_state": stand_zitiert, "timeline": zeitleiste_daten,
+                        "key_facts": eckdaten, "steckbriefe": steckbrief_karte}
             answer_id = _antwort_festhalten(ratslotse, user, body.question, answer_text,
                                             candidates, cited, presse_rows=presse_rows,
                                             debatten_rows=debatten_rows,
                                             anlagen_rows=belege_anlagen, grafik=grafik,
-                                            rules=rules_card)
+                                            rules=rules_card, beilagen=beilagen)
             conversation_id = _turn_speichern(ratslotse, user, body, q_suche, answer_text,
                                            candidates, cited,
                                            answer_id=answer_id,
@@ -7712,7 +8097,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                            stand=stand_zitiert,
                                            zeitleiste=zeitleiste_daten,
                                            eckdaten=eckdaten,
-                                           rules=rules_card)
+                                           rules=rules_card,
+                                           tabellen=tabellen_hilfen,
+                                           beilagen=beilagen)
             if not qa.antwort_belegt(
                     answer_text, cited, geld=geld,
                     weitere=bool(rules_sel or sitzungen or election_block
@@ -7720,6 +8107,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                  or spiel_block or ausserhalb_hinweis
                                  or qa.fundortfrage(q, q_suche))):
                 ratslotse.record_activity(user["id"], "ai_answer_empty", client_kind(request))
+            if tabellen and qa.hat_tabelle(answer_text):
+                ratslotse.record_activity(user["id"], "ai_answer_table", client_kind(request))
             yield _sse({"type": "done", "cited": cited, "timings": zeiten,
                         # Korrigiert den Wert aus dem sources-Ereignis: dort
                         # über alle Kandidaten gerechnet, hier über die
@@ -7731,6 +8120,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                         "timeline": zeitleiste_daten,
                         # Die Eckdaten dazu (akte_suche.key_facts).
                         "key_facts": eckdaten,
+                        # Je Tabelle der Antwort ihre Lesehilfen, in
+                        # Lesereihenfolge (report_table.analyse_answer).
+                        "table_analysis": tabellen_hilfen,
                         # Ein langer Vorgang: die Gründliche Recherche anbieten.
                         "research_offer": recherche_angebot,
                         # Die Kennung der Server-Kopie dieser Antwort — Teilen

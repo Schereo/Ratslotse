@@ -19,6 +19,7 @@ liest die Aufrufe aus dem Syntaxbaum.
 from __future__ import annotations
 
 import ast
+import functools
 import sys
 from pathlib import Path
 
@@ -49,6 +50,7 @@ def _ist_herkunft(knoten: ast.Call) -> bool:
     return "url" in schluessel and bool(schluessel & {"kind", "art"})
 
 
+@functools.cache
 def _aufrufe() -> list[tuple[Path, ast.Call]]:
     aus = []
     for wurzel in QUELLEN:

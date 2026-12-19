@@ -106,20 +106,21 @@ function Lueckenkopf({ daten, year }: { daten: KonzernDaten; year: number }) {
   );
 }
 
-export function KonzernAbschnitt({ onBestand }: {
-  /** Meldet den jüngsten Kernhaushalt-Anteil nach oben — die Seitenbühne im
-   *  Kopf zeigt denselben Anteilsbalken wie dieser Abschnitt, aus derselben
-   *  Antwort (H5-02). Erträge, wie im Vergleichsbalken unten. */
-  onBestand?: (b: { anteil: number; year: number } | null) => void;
-} = {}) {
-  const { data, loading } = useFetch<KonzernDaten>("/council/budget/group");
+export const KONZERN_URL = "/council/budget/group";
 
-  useEffect(() => {
-    if (!onBestand || loading) return;
-    const year = data ? juengstesVergleichsjahr(data) : null;
-    const a = data && year != null ? kernAnteil(data, year) : null;
-    onBestand(year != null && a ? { anteil: a.anteil, year } : null);
-  }, [onBestand, loading, data]);
+/** The latest core-budget share — the page's stage shows the same share bar
+ *  as this section, from the same answer (H5-02). Revenues, as in the
+ *  comparison bar below. A pure function, so the stage renders on the server
+ *  too: as a value reported up from an effect it only arrived in the
+ *  browser, and the page jumped by the height of the stage (CLS, 12/2026). */
+export function konzernBestand(data: KonzernDaten | null): { anteil: number; year: number } | null {
+  const year = data ? juengstesVergleichsjahr(data) : null;
+  const a = data && year != null ? kernAnteil(data, year) : null;
+  return year != null && a ? { anteil: a.anteil, year } : null;
+}
+
+export function KonzernAbschnitt() {
+  const { data, loading } = useFetch<KonzernDaten>(KONZERN_URL, { shared: true });
   const [art, setArt] = useState<LueckeArt>("revenues");
   const [year, setJahr] = useState<number | null>(null);
 

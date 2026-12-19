@@ -22,18 +22,20 @@ import {
   type Benchmark, type BenchmarkUebersicht, type LaufZeile, type Pipeline,
 } from "@/lib/benchmarks";
 import { Veraenderung } from "./primitives";
+import { LaufVergleich, vergleichLink } from "./benchmark-vergleich";
 
 type LaufVoll = ApiAntwort<"/admin/benchmarks/{key}">["runs"][number];
 
 /** Der Benchmark-Bereich: je KI-Pipeline, wie gut sie gerade ist, und jede
  *  Messung mit ihren Bedingungen. Bewertet wird im Backend
  *  (`kern/benchmarks.py`), hier nur gezeigt. */
-export function BenchmarksTab({ view, route }: { view: "pipelines" | "laeufe"; route: string }) {
+export function BenchmarksTab({ view, route }: { view: "pipelines" | "laeufe" | "vergleich"; route: string }) {
   const q = useQuery({ queryKey: ["admin", "benchmarks"], queryFn: () => api.get<BenchmarkUebersicht>("/admin/benchmarks") });
   const params = new URLSearchParams(route);
   if (q.isPending) return <CardListSkeleton rows={4} />;
   if (q.isError || !q.data) return <ErrorState title="Die Benchmarks konnten nicht geladen werden" onRetry={() => void q.refetch()} busy={q.isFetching} />;
   if (view === "laeufe") return <AlleLaeufe data={q.data} />;
+  if (view === "vergleich") return <LaufVergleich key={route} data={q.data} route={route} />;
   const p = q.data.pipelines.find((x) => x.key === params.get("p"));
   return p ? <PipelineDetail data={q.data} pipeline={p} offen={params.get("b")} /> : <PipelineUebersicht data={q.data} />;
 }
@@ -85,7 +87,8 @@ function PipelineUebersicht({ data }: { data: BenchmarkUebersicht }) {
   return (
     <div className="@container space-y-5">
       <Kopf kicker="KI-PIPELINES" titel="Wie gut sind sie gerade?"
-        rechts={`${data.pipelines.length} Pipelines · ${data.benchmarks.length} Benchmarks · ${data.runs_total.toLocaleString("de-DE")} Läufe`} />
+        rechts={<>{data.pipelines.length} Pipelines · {data.benchmarks.length} Benchmarks ·{" "}
+          <a href="#laeufe" className="text-primary hover:underline">{data.runs_total.toLocaleString("de-DE")} Läufe</a></>} />
       {data.invalid.length > 0 && <UngueltigeLaeufe data={data} />}
       <div className="grid gap-3 @2xl:grid-cols-2">
         {gemessen.map((p) => <PipelineKarte key={p.key} p={p} b={p.headline ? benchmarks.get(p.headline) : undefined} />)}
@@ -228,11 +231,15 @@ function BenchmarkKarte({ b, p, data, stufe, offen }: {
       {b.reasons.length > 0 && (
         <p className="mt-3 text-sm text-amber-800 dark:text-amber-300">{b.reasons.map((g) => grundText(g, stufe)).join(" · ")}</p>
       )}
-      <button type="button" aria-expanded={auf} onClick={() => setAuf(!auf)}
-        className="mt-3 flex min-h-11 items-center gap-2 text-sm font-medium text-primary">
-        <ChevronDown className={cn("h-4 w-4 transition-transform", auf && "rotate-180")} aria-hidden />
-        Bedingungen{b.runs.length ? ` und ${b.runs.length} ${b.runs.length === 1 ? "Lauf" : "Läufe"}` : ""}
-      </button>
+      <div className="mt-3 flex flex-wrap items-center gap-x-6">
+        <button type="button" aria-expanded={auf} onClick={() => setAuf(!auf)}
+          className="flex min-h-11 items-center gap-2 text-sm font-medium text-primary">
+          <ChevronDown className={cn("h-4 w-4 transition-transform", auf && "rotate-180")} aria-hidden />
+          Bedingungen{b.runs.length ? ` und ${b.runs.length} ${b.runs.length === 1 ? "Lauf" : "Läufe"}` : ""}
+        </button>
+        {b.runs.length > 0 && <a href={vergleichLink(b.key)} className="flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+          Antworten je Fall{b.runs.length > 1 ? " und Vergleich" : ""}<ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></a>}
+      </div>
       {auf && <>
         <Bedingungen b={b} stufe={stufe} />
         {b.runs.length > 0 && <LaufTabelle zeilen={[...b.runs].reverse()} data={data} />}
@@ -554,6 +561,8 @@ function LaufDetails({ zeile, b, data }: { zeile: LaufZeile; b: Benchmark; data:
         </details>
       )}
       {text("note") && <p className="flex gap-1.5 text-xs text-muted-foreground"><Info className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />{text("note")}</p>}
+      <a href={vergleichLink(b.key, zeile)} className="inline-flex min-h-8 items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+        Antworten dieses Laufs<ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></a>
       <p className="flex gap-1.5 break-all border-t border-border pt-2 font-mono text-[11px] text-muted-foreground">
         <FileJson className="h-3.5 w-3.5 shrink-0" aria-hidden />
         <span>

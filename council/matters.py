@@ -335,6 +335,8 @@ _SAMMELAKTE = re.compile(r"(?i)^\s*(haushalt|stellenplan)")
 
 _NICHT_DAVOR = r"(?<![0-9A-Za-zÄÖÜäöüß])"
 _NICHT_DAHINTER = r"(?![0-9A-Za-zÄÖÜäöüß])"
+_WORT_RE = re.compile(r"[0-9a-zäöüß]+")
+_WORT_START_RE = re.compile(r"[0-9a-zäöüß]")
 
 
 def _namensmuster(namen: list[str]) -> re.Pattern[str]:
@@ -348,6 +350,58 @@ def _namensmuster(namen: list[str]) -> re.Pattern[str]:
     teile = [re.escape(n) + (_NICHT_DAHINTER if (" " in n or "-" in n) else "")
              for n in sorted(namen, key=len, reverse=True)]
     return re.compile(_NICHT_DAVOR + "(" + "|".join(teile) + ")", re.IGNORECASE)
+
+
+def _erstelle_sucher(zu: dict[str, set[str]]) -> Callable[[str], set[str]]:
+    """Schneller O(Textlänge)-Matcher mit derselben gierigen, nicht-überlappenden
+    Semantik wie ``_namensmuster``: Präfix-5-Index statt eines Riesen-Regex.
+
+    Fällt auf ``_namensmuster`` zurück, falls ein Name kürzer als 5 Zeichen ist
+    oder nicht mit ``[0-9a-zäöüß]`` beginnt (oder sich die Zeichenlänge beim
+    ``lower()`` ändert).
+    """
+    if not zu:
+        return lambda _text: set()
+
+    buckets: dict[str, list[tuple[str, int, bool, set[str]]]] = defaultdict(list)
+    for name_low, slugs in zu.items():
+        if (len(name_low) < NAME_MIN
+                or _WORT_START_RE.match(name_low) is None
+                or any(len(ch.lower()) != 1 for ch in name_low)):
+            muster = _namensmuster(list(zu))
+            return lambda text: {s for m in muster.findall(text) for s in zu[m.lower()]}
+        buckets[name_low[:5]].append((name_low, len(name_low), (" " in name_low or "-" in name_low), slugs))
+
+    for eintraege in buckets.values():
+        eintraege.sort(key=lambda e: e[1], reverse=True)
+
+    wort_re = _WORT_RE
+    wort_char = _WORT_START_RE
+
+    def finden(text: str) -> set[str]:
+        low = text.lower()
+        n_text = len(low)
+        treffer: set[str] = set()
+        cursor = 0
+        for m in wort_re.finditer(low):
+            pos = m.start()
+            if pos < cursor:
+                continue
+            kandidaten = buckets.get(low[pos:pos + 5])
+            if not kandidaten:
+                continue
+            for name, nlen, braucht_ende, slugs in kandidaten:
+                if not low.startswith(name, pos):
+                    continue
+                ende = pos + nlen
+                if braucht_ende and ende < n_text and wort_char.match(low, ende) is not None:
+                    continue
+                treffer.update(slugs)
+                cursor = ende
+                break
+        return treffer
+
+    return finden
 
 
 def entitaeten_verknuepfen(store: Any) -> dict:
@@ -367,18 +421,18 @@ def entitaeten_verknuepfen(store: Any) -> dict:
             zu[n.lower()].add(slug)
     erwaehnungen: list[tuple] = []
     if zu:
-        muster = _namensmuster(list(zu))
+        finde_slugs = _erstelle_sucher(zu)
         beitraege: dict[str, int] = defaultdict(int)
         for wid, text in store.speech_texts():
-            for slug in {s for m in muster.findall(text) for s in zu[m.lower()]}:
+            for slug in finde_slugs(text):
                 erwaehnungen.append((slug, "speech", wid))
                 beitraege[slug] += 1
         # Pressemitteilungen: Orte und Straßen nur im TITEL. Im Text sind sie
         # fast immer Veranstaltungsort („Am Dienstag tagt der Sozialausschuss
         # … Industriestraße 1d“, Kurse „im Alter Postweg“) — Stichprobe B7.
         for pid, titel, anfang in store.press_leads(PRESSE_ANFANG):
-            im_titel = {s for m in muster.findall(titel) for s in zu[m.lower()]}
-            im_text = {s for m in muster.findall(anfang) for s in zu[m.lower()]} - orte
+            im_titel = finde_slugs(titel)
+            im_text = finde_slugs(anfang) - orte
             for slug in im_titel | im_text:
                 erwaehnungen.append((slug, "press", pid))
         einwort = {s for s, v in namen.items() if all(" " not in n and "-" not in n for n in v)}
@@ -397,7 +451,7 @@ def entitaeten_verknuepfen(store: Any) -> dict:
         for mid, vorlage, aktentitel in store.open_matter_template_titles():
             if _SAMMELAKTE.search(aktentitel or ""):
                 continue
-            for slug in {s for m in muster.findall(vorlage or "") for s in zu[m.lower()]}:
+            for slug in finde_slugs(vorlage or ""):
                 paare.add((slug, mid))
     paare = sorted(paare)
     store.replace_entity_akten(paare, erwaehnungen)
@@ -463,9 +517,13 @@ def build(store: Any, stopp: Callable[[], bool] | None = None) -> dict:
     for art, _ in a.zuordnung:
         je_art[art] += 1
     entitaeten = entitaeten_verknuepfen(store)
+    from council import themenakten
+
+    kuratiert = themenakten.build(store, stopp=stopp)
     stats = {"akten": len(keys), "eintraege": len(a.zuordnung), "je_art": dict(je_art),
              "kanten": len(a.kanten), "entitaet_akte": entitaeten["entitaet_akte"],
              "erwaehnungen": entitaeten["erwaehnungen"],
+             "themenakten": kuratiert,
              "sekunden": round(time.perf_counter() - t0, 1)}
     log.info("Grundakten: %s", stats)
     return stats

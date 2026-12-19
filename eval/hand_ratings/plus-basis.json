@@ -1,0 +1,302 @@
+{
+ "about": "Hand ratings for the 23 report pairs of the deep-gold run plus-basis (06.12.2026): the report as it is today (GPT-6 Luna) against GPT-6.2 Sol written from building blocks, both with follow-up search. The texts stay in the raw results; a rating points to them by case id and variant.",
+ "read_by": "Claude (Fable 5.2), 18.12.2026 — one reader, not blind: the form gives the model away",
+ "criteria": {
+  "rating": "1–5 overall: does the first paragraph answer the question; selection instead of completeness; nothing misleading; length and readability (Tim, 06.12.2026)",
+  "form": "1–5: structure, emphasis and the fitting element for each kind of content — table, timeline, list, highlighted figure; no wall of text, no form without content (Tim, 18.12.2026)"
+ },
+ "raw": [
+  "eval/results/deep_gold/plus-basis-probe.json",
+  "eval/results/deep_gold/plus-basis-a.json",
+  "eval/results/deep_gold/plus-basis-b1.json",
+  "eval/results/deep_gold/plus-basis-b2.json"
+ ],
+ "variants": {
+  "luna": null,
+  "sol": "einzug:openai/gpt-6.2-sol"
+ },
+ "cases": [
+  {
+   "id": "stadion-stand",
+   "question": "Wie ist der Stand beim Stadionneubau?",
+   "luna": {
+    "rating": 3,
+    "form": 3
+   },
+   "sol": {
+    "rating": 4,
+    "form": 3.5
+   }
+  },
+  {
+   "id": "asuk-2026-02-12-beschluesse",
+   "question": "Was hat der Ausschuss für Stadtgrün, Umwelt und Klima am 12. Februar 2026 beschlossen?",
+   "luna": {
+    "rating": 4,
+    "form": 3.5
+   },
+   "sol": {
+    "rating": 4,
+    "form": 4.5
+   }
+  },
+  {
+   "id": "stadion-fraktionen",
+   "question": "Wie stehen die Fraktionen zum neuen Stadion?",
+   "luna": {
+    "rating": 3,
+    "form": 2.5
+   },
+   "sol": {
+    "rating": 5,
+    "form": 5
+   }
+  },
+  {
+   "id": "weser-ems-hallen-neubau-kosten",
+   "question": "Was kostet der Neubau von Kongresshalle und Festsälen der Weser-Ems-Hallen, und wie haben sich die Kosten entwickelt?",
+   "luna": {
+    "rating": 4,
+    "form": 4
+   },
+   "sol": {
+    "rating": 4,
+    "form": 4
+   }
+  },
+  {
+   "id": "grundsteuer-hebesatz-aktuell",
+   "question": "Wie hoch ist der Hebesatz der Grundsteuer B in Oldenburg?",
+   "luna": {
+    "rating": 3,
+    "form": 3
+   },
+   "sol": {
+    "rating": 5,
+    "form": 4.5
+   }
+  },
+  {
+   "id": "behrens-baumschutz",
+   "question": "Was hat Paul Behrens (SPD) im Rat und im Umweltausschuss zum Baumschutz gesagt und beantragt?",
+   "luna": {
+    "rating": 3,
+    "form": 3
+   },
+   "sol": {
+    "rating": 5,
+    "form": 4.5
+   }
+  },
+  {
+   "id": "boellerverbot-kein-beschluss",
+   "question": "Hat Oldenburg ein Böllerverbot oder Verbotszonen für Silvesterfeuerwerk beschlossen?",
+   "luna": {
+    "rating": 2.5,
+    "form": 2.5
+   },
+   "sol": {
+    "rating": 4,
+    "form": 4
+   }
+  },
+  {
+   "id": "schlossplatz-spielplatz-stand",
+   "question": "Wie ist der Stand beim Spielplatz auf dem Schlossplatz?",
+   "luna": {
+    "rating": 4,
+    "form": 3
+   },
+   "sol": {
+    "rating": 3.5,
+    "form": 4
+   }
+  },
+  {
+   "id": "mobilitaetsplan-beschluss",
+   "question": "Wie wurde über den Mobilitätsplan Oldenburg 2030 entschieden?",
+   "luna": {
+    "rating": 3.5,
+    "form": 3
+   },
+   "sol": {
+    "rating": 4.5,
+    "form": 5
+   }
+  },
+  {
+   "id": "waermewende-beirat",
+   "question": "Was hat der Rat zum Wärmewende-Beirat beschlossen?",
+   "luna": {
+    "rating": 4,
+    "form": 3
+   },
+   "sol": {
+    "rating": 4,
+    "form": 3.5
+   }
+  },
+  {
+   "id": "caecilienbruecke-neubau-stand",
+   "question": "Wie ist der Stand beim Neubau der Cäcilienbrücke?",
+   "luna": {
+    "rating": 3,
+    "form": 3
+   },
+   "sol": {
+    "rating": 4,
+    "form": 4
+   }
+  },
+  {
+   "id": "fliegerhorst-entlastungsstrasse-bplan-beschluss",
+   "question": "Wann hat der Rat den Bebauungsplan für die Entlastungsstraße am Fliegerhorst beschlossen?",
+   "luna": {
+    "rating": 4,
+    "form": 3.5
+   },
+   "sol": {
+    "rating": 4.5,
+    "form": 4.5
+   }
+  },
+  {
+   "id": "klinikum-buergschaften-stand",
+   "question": "Wie steht es um die Bürgschaften und Finanzhilfen der Stadt für das Klinikum Oldenburg?",
+   "luna": {
+    "rating": 3.5,
+    "form": 3.5
+   },
+   "sol": {
+    "rating": 4.5,
+    "form": 4.5
+   }
+  },
+  {
+   "id": "zweckentfremdungssatzung-fraktionen",
+   "question": "Wie stehen die Fraktionen im Oldenburger Rat zu einer Zweckentfremdungssatzung gegen Wohnungsleerstand?",
+   "luna": {
+    "rating": 4,
+    "form": 3.5
+   },
+   "sol": {
+    "rating": 4,
+    "form": 5
+   }
+  },
+  {
+   "id": "heidbrook-zusagen",
+   "question": "Was hat die Stadtverwaltung zur Unterschutzstellung des Heidbrooks zugesagt, und was ist daraus geworden?",
+   "luna": {
+    "rating": 4,
+    "form": 3.5
+   },
+   "sol": {
+    "rating": 3.5,
+    "form": 3.5
+   }
+  },
+  {
+   "id": "trinkwasserspender-draussen",
+   "question": "Wann kommen öffentliche Trinkwasserspender in Oldenburg?",
+   "luna": {
+    "rating": 3,
+    "form": 2.5
+   },
+   "sol": {
+    "rating": 4,
+    "form": 3.5
+   }
+  },
+  {
+   "id": "buergerbusch-faellungen",
+   "question": "Warum wurden im Großen Bürgerbusch Bäume gefällt?",
+   "luna": {
+    "rating": 3.5,
+    "form": 3.5
+   },
+   "sol": {
+    "rating": 4,
+    "form": 3.5
+   }
+  },
+  {
+   "id": "bahnuebergang-am-stadtrand-verlauf",
+   "question": "Was ist aus den Plänen für den Bahnübergang Am Stadtrand in Ofenerdiek geworden?",
+   "luna": {
+    "rating": 3,
+    "form": 2.5
+   },
+   "sol": {
+    "rating": 4,
+    "form": 3.5
+   }
+  },
+  {
+   "id": "grundschule-wechloy-stand",
+   "question": "Was passiert in Wechloy mit der Grundschule?",
+   "luna": {
+    "rating": 3.5,
+    "form": 3
+   },
+   "sol": {
+    "rating": 3.5,
+    "form": 3
+   }
+  },
+  {
+   "id": "dreifeldhalle-fliegerhorst-antrag",
+   "question": "Was wurde aus dem CDU-Antrag für eine Dreifeldhalle auf dem Fliegerhorst?",
+   "luna": {
+    "rating": 4,
+    "form": 3
+   },
+   "sol": {
+    "rating": 3.5,
+    "form": 4
+   }
+  },
+  {
+   "id": "parkgebuehren-einnahmen-soll-ist",
+   "question": "Wie hoch sind die Einnahmen durch die Parkgebühren im Jahr, und weicht das Ist vom Plan ab?",
+   "luna": {
+    "rating": 3,
+    "form": 3.5
+   },
+   "sol": {
+    "rating": 5,
+    "form": 5
+   }
+  },
+  {
+   "id": "parkgebuehren-mehreinnahmen",
+   "question": "Wie hoch wären die prognostizierten Mehreinnahmen durch die letzte Parkgebührenerhöhung?",
+   "luna": {
+    "rating": 3.5,
+    "form": 3
+   },
+   "sol": {
+    "rating": 4.5,
+    "form": 4
+   }
+  },
+  {
+   "id": "brokhausen-stand",
+   "question": "Was ist der Stand beim geplanten Gewerbegebiet Brokhausen?",
+   "luna": {
+    "rating": 3.5,
+    "form": 2.5
+   },
+   "sol": {
+    "rating": 3,
+    "form": 2.5
+   }
+  }
+ ],
+ "blind": false,
+ "part": "tune",
+ "writers": {
+  "luna": "luna",
+  "sol": "sol"
+ }
+}

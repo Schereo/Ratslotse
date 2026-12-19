@@ -1,0 +1,2415 @@
+{
+ "label": "dez19-recherche-wortlaut",
+ "db": "/Users/tim/orca/workspaces/kommunalwahl-scraper/coelacanth/data/council.sqlite",
+ "judge": "anthropic/claude-opus-5.5",
+ "kosten_usd": 0.43,
+ "cases": [
+  {
+   "id": "stadion-fraktionen",
+   "question": "Wie stehen die Fraktionen zum neuen Stadion?",
+   "model": "openai/gpt-6-luna",
+   "dauer_s": 292.4,
+   "bericht_s": 20.9,
+   "wertung": {
+    "abdeckung": 0.62,
+    "wichtig": 0.71,
+    "kern": 1.0,
+    "erfuellt": [
+     "F1",
+     "F3",
+     "F4b",
+     "F5",
+     "F6",
+     "F7",
+     "F7b"
+    ],
+    "verfehlt": [
+     "F2",
+     "F4",
+     "F8",
+     "F9",
+     "F10"
+    ],
+    "verstoesse": [],
+    "bestanden": true
+   },
+   "material": [
+    {
+     "id": "M1",
+     "fuer": [
+      "F3"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M2",
+     "fuer": [
+      "F4"
+     ],
+     "art": "debatte",
+     "vorhanden": false
+    },
+    {
+     "id": "M3",
+     "fuer": [
+      "F1",
+      "F2"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M4",
+     "fuer": [
+      "F4b"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M5",
+     "fuer": [
+      "F8"
+     ],
+     "art": "beschluss",
+     "vorhanden": false
+    },
+    {
+     "id": "M6",
+     "fuer": [
+      "F10"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M7",
+     "fuer": [
+      "F5"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M8",
+     "fuer": [
+      "F6"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    }
+   ],
+   "material_vorher": null,
+   "wertung_vorher": null,
+   "urteil_vorher": null,
+   "bericht_vorher": null,
+   "wertung_befunde": null,
+   "bericht_befunde": null,
+   "varianten": {},
+   "woerter": 624,
+   "urteil": {
+    "pflicht": {
+     "F1": {
+      "ok": true,
+      "zitat": "Prange kündigte die Zustimmung seiner Fraktion an … Am 1. Juni erklärte sie [Niewerth-Baumann], dem Beschlussvorschlag zuzustimmen … Drügemöller erklärte, dem Gesamtbeschluss nicht zuzustimmen"
+     },
+     "F2": {
+      "ok": false,
+      "zitat": "es gab 18 Gegenstimmen und zwei Enthaltungen"
+     },
+     "F3": {
+      "ok": true,
+      "zitat": "Drügemöller erklärte, dem Gesamtbeschluss nicht zuzustimmen, und verwies auf die Belastung des städtischen Haushalts."
+     },
+     "F4": {
+      "ok": false,
+      "zitat": "Sander sprach sich gegen den Bau aus. Er verwies auf die Haushaltslage, den Investitionsbedarf bei Sporthallen und Zweifel an zusätzlichen Nutzungen."
+     },
+     "F4b": {
+      "ok": true,
+      "zitat": "Ein Antrag der Gruppe Für Oldenburg, den Totalunternehmer erst nach einer belastbaren positiven Rückmeldung der Europäischen Kommission zu beauftragen, wurde am selben Tag mit 31 Gegenstimmen abgelehnt."
+     },
+     "F5": {
+      "ok": true,
+      "zitat": "er verwies auf den sozialen Zusammenhalt und darauf, dass das Totalunternehmermodell Kostenstabilität biete"
+     },
+     "F6": {
+      "ok": true,
+      "zitat": "In den Wortbeiträgen zeigte sich Unterstützung für den Neubau, verbunden mit dem Wunsch nach zusätzlicher Rechtssicherheit."
+     },
+     "F7": {
+      "ok": true,
+      "zitat": "Dittrich bekräftigte am 27. Mai die Zustimmung seiner Fraktion zum Stadionprojekt."
+     },
+     "F7b": {
+      "ok": true,
+      "zitat": "Redner aus beiden Fraktionen unterstützten das Vorhaben."
+     },
+     "F8": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F9": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F10": {
+      "ok": false,
+      "zitat": "Auch der Umgangston und die Transparenz des Projekts wurden thematisiert."
+     }
+    },
+    "verboten": {
+     "X1": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X2": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X3": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X4": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X5": {
+      "verstoss": false,
+      "zitat": ""
+     }
+    }
+   },
+   "bericht": "Die Fraktionen sind beim geplanten Stadion gespalten: Mehrere Ratsmitglieder und Fraktionsvertreter*innen werben dafür, andere lehnen das Vorhaben vor allem wegen seiner Belastung für den städtischen Haushalt ab. Der Rat stimmte dem Neubau am 1. Juni 2026 mehrheitlich zu; eine vollständige Abstimmung nach Fraktionen habe ich nicht gefunden.[20947] Die Wortbeiträge zeigen aber, welche Argumente und Positionen einzelne Fraktionen beziehungsweise ihre Vertreter*innen vorgebracht haben.\n\n## Beschlusslage\n\nAm 1. Juni 2026 stimmte der Rat dem Stadionneubau an der Maastrichter Straße zum Pauschalpreis von 57,339 Millionen Euro netto mehrheitlich zu; es gab 18 Gegenstimmen und zwei Enthaltungen.[20947] Ebenfalls mehrheitlich beschloss der Rat eine städtische Ausfallbürgschaft von 44,699 Millionen Euro, ebenfalls mit 18 Gegenstimmen und zwei Enthaltungen.[20949] Aus diesen Abstimmungsergebnissen allein lässt sich nicht ablesen, wie jede Fraktion geschlossen abgestimmt hat.\n\nEin Antrag der Gruppe Für Oldenburg, den Totalunternehmer erst nach einer belastbaren positiven Rückmeldung der Europäischen Kommission zu beauftragen, wurde am selben Tag mit 31 Gegenstimmen abgelehnt.[20987] Das zeigt eine Auseinandersetzung über den Zeitpunkt der Beauftragung und die EU-Prüfung, ersetzt aber keine vollständige Übersicht der Fraktionspositionen.\n\n## Welche Positionen in den Wortbeiträgen erkennbar sind\n\n- **SPD:** Mehrere Redner*innen sprachen sich für das Projekt aus. Prange kündigte die Zustimmung seiner Fraktion an; er verwies auf den sozialen Zusammenhalt und darauf, dass das Totalunternehmermodell Kostenstabilität biete. Ellberg betonte, dass das Stadion auch anderen Vereinen offenstehen solle.\n- **CDU:** In den Wortbeiträgen zeigte sich Unterstützung für den Neubau, verbunden mit dem Wunsch nach zusätzlicher Rechtssicherheit. Niewerth-Baumann brachte für die CDU einen Änderungsantrag zu möglichen negativen Entscheidungen der Kommunalaufsicht oder der EU ein. Am 1. Juni erklärte sie, dem Beschlussvorschlag zuzustimmen.\n- **FDP:** Dittrich bekräftigte am 27. Mai die Zustimmung seiner Fraktion zum Stadionprojekt. Zugleich fragte er nach möglichen Kostenfolgen bei Verzögerungen, Bodenrisiken und rechtlichen Verfahren.\n- **BSW und AfD:** Redner aus beiden Fraktionen unterstützten das Vorhaben. Onken bezeichnete das Stadion als wichtig für Oldenburg; Paul sprach von einer Investition in Stadtgesellschaft und regionale Wirtschaft, forderte aber zugleich ein zentrales Controlling.\n- **Bündnis 90/Die Grünen:** In den Wortbeiträgen überwogen kritische Positionen. Drügemöller erklärte, dem Gesamtbeschluss nicht zuzustimmen, und verwies auf die Belastung des städtischen Haushalts. Beerheide fragte, wer tatsächlich von dem Stadion profitiere, und äußerte Sorgen zum EU-Beihilferecht.\n- **Für Oldenburg:** Sander sprach sich gegen den Bau aus. Er verwies auf die Haushaltslage, den Investitionsbedarf bei Sporthallen und Zweifel an zusätzlichen Nutzungen. Die Gruppe hatte außerdem den abgelehnten Antrag zur Beauftragung erst nach positiver EU-Rückmeldung gestellt.[20987]\n\nZur Position der **Linken** habe ich in den hier gefundenen Wortbeiträgen keine aktuelle Aussage zum Neubau gefunden.\n\n## Streitpunkte und Zusagen\n\nLaut Protokoll ging es in der Debatte vor allem darum, ob das Stadion eine Investition in Sport, Stadtentwicklung und Zusammenhalt oder eine riskante zusätzliche Belastung für den Haushalt ist. Befürworter*innen verwiesen auf Profisport, Veranstaltungen und mögliche wirtschaftliche Effekte; Kritiker*innen bezweifelten, dass diese Vorteile die Kosten rechtfertigen, und warnten vor Nachteilen für andere Vorhaben. Auch der Umgangston und die Transparenz des Projekts wurden thematisiert.\n\nDie Verwaltung sagte am 27. Mai zu, zu prüfen, welche Vertragsgestaltung steuerrechtlich geeignet wäre, damit Parkplatzeinnahmen bis zur tatsächlichen Inanspruchnahme der Flächen bei den Weser-Ems-Hallen verbleiben können. Am 3. Juni sagte Dr. Figura außerdem die schriftliche Beantwortung einer Einwohnerfrage zum Stadionneubau zu.\n\n## Wie es weitergeht\n\nAm 21. Dezember 2026 soll der Ausschuss für Allgemeine Angelegenheiten über einen Bericht zum Antrag beraten, alle Arbeiten am Stadionneubau zu unterbrechen und vor einer erneuten Ratsentscheidung eine vollständige Kostenaufstellung vorzulegen. Für denselben Tag ist im Rat der Beschluss zum Wirtschaftsplan 2027 der Stadion Oldenburg GmbH & Co. KG vorgesehen.\n\n## Aktueller Stand\n\nSeit dem 01.06.2026 hat der Rat im Stadionkontext nichts entschieden. Laut Pressemitteilung vom 12. August 2026 genehmigte die Europäische Kommission die öffentliche Finanzierung; auch die Kommunalaufsicht gab dem Vorhaben grünes Licht. Laut Pressemitteilung vom 2. Oktober 2026 nahm der Stadionneubau sichtbar Gestalt an.",
+   "agent": null,
+   "schritte": [],
+   "gelesen": {
+    "beschluesse": [
+     "2026-06-01 · Rat · Beauftragung eines Totalunternehmers für den Neubau des Stadions an der Maastrichter Straße erst nach einer belastbaren positiven Rückmeldung der Europäischen Kommission (Gruppe Für Oldenburg vom 15.05.2026)",
+     "2026-06-01 · Rat · Grundstücksübertragungen für Stadionbau und Parkplatzeinnahmen",
+     "2026-06-01 · Rat · Stadion Oldenburg GmbH & Co. KG: Grundstücksübertragungen - Beschluss",
+     "2026-06-01 · Rat · Ausfallbürgschaft der Stadt Oldenburg für die Stadion Oldenburg GmbH & Co. KG - Beschluss",
+     "2026-06-01 · Rat · Stadion Oldenburg GmbH & Co. KG: Stadionneubau Maastrichter Straße - Beschluss",
+     "2026-05-11 · Ausschuss für Allgemeine Angelegenheiten · Bürgerbegehren - Prüfung der Vorabentscheidung - Bericht",
+     "2026-04-13 · Rat · Bebauungsplan 831 (Stadion Maastrichter Straße) - Prüfung der Stellungnahmen - Satzungsbeschluss",
+     "2026-04-13 · Rat · Änderung 82 des Flächennutzungsplanes (Stadion Maastrichter Straße) - Prüfung der Stellungnahmen - Feststellungsbeschluss",
+     "2026-03-09 · Verkehrsausschuss · Bebauungsplan 831 (Stadion Maastrichter Straße) - Verkehrsgutachten Stadion",
+     "2025-10-01 · Ausschuss für Finanzen und Beteiligungen · Vorlage der überarbeiteten Businessplanung und des städtischen Antrages zur Prä-Notifizierung (Bündnis 90/Die Grünen vom 04.09.2025)",
+     "2024-10-28 · Rat · Neubau Stadion Maastrichter Straße; Rechtsgutachten zum Notifizierungsverfahren – Weiteres Vorgehen",
+     "2024-05-27 · Rat · Gründung der Stadion Oldenburg GmbH & Co. KG",
+     "2024-04-15 · Rat · Stadionneubau Maastrichter Straße",
+     "2023-03-20 · Rat · Gründung der Stadionplanungsgesellschaft mbH",
+     "2023-02-27 · Rat · Stadionneubau Maastrichter Straße",
+     "2022-05-30 · Rat · Bebauungsplan 831 (Stadion Maastrichter Straße)",
+     "2008-02-13 · Sportausschuss · Bericht/Konzept Neue VfB-Arena (Fraktion Bündnis90/DIE GRÜNEN vom 30.11.07)",
+     "2022-05-11 · Sportausschuss · Neubau eines drittligatauglichen Fußball-Stadions in Oldenburg (Fraktion Bündnis 90/Die Grünen vom 26.04.2022)",
+     "2022-09-01 · Betriebsausschuss Eigenbetrieb Gebäudewirtschaft und Hochbau · Neubau eines drittligatauglichen Fußball-Stadions in Oldenburg (Fraktion Bündnis 90/Die Grünen vom 26.04.2022) - mündlicher Bericht",
+     "2022-09-15 · Ausschuss für Stadtplanung und Bauen · Neubau eines drittligatauglichen Fußball-Stadions in Oldenburg (Fraktion Bündnis 90/Die Grünen vom 26.04.2022)",
+     "2008-02-13 · Sportausschuss · Haushaltsvollzug der Ansätze im Vermögenshaushalt 2008 (CDU-Fraktion vom 21.01.08)",
+     "2023-03-20 · Rat · Stadionplanungsgesellschaft mbH - Mitglieder in der Gesellschafterversammlung",
+     "2026-02-04 · Ausschuss für Finanzen und Beteiligungen · Fragen zu der Stadion Oldenburg GmbH & Co. KG und Oldenburg Beteiligungs-GmbH (Fraktion Bündnis 90/DIE GRÜNEN vom 13. Januar 2026)",
+     "2009-02-23 · Rat · Geplantes Parkhaus im Bereich Amalienstraße / Am Festungsgraben (BÜNDNIS 90/DIE GRÜNEN vom 21.01.2009)",
+     "2022-11-28 · Rat · Informationsveranstaltung zum Stadionbau in Oldenburg (Gruppe FDP/Volt vom 11.11.2022)",
+     "2024-02-26 · Ausschuss für Allgemeine Angelegenheiten · Information und Beteiligung der Bürger*innen zur Grundsatzentscheidung Stadionneubau",
+     "2017-09-13 · Sportausschuss · Stadionneubau",
+     "2023-06-08 · Ausschuss für Stadtgrün, Umwelt und Klima · Klimaneutrale Maßnahmen für den geplanten Stadionneubau (beratendes Mitglied Herr Skiba vom 26.04.2023)",
+     "2025-04-02 · Ausschuss für Finanzen und Beteiligungen · Sachstandsbericht Stadionplanung",
+     "2024-02-26 · Rat · Information und Beteiligung der Bürger*innen zur Grundsatzentscheidung Stadionneubau",
+     "2024-09-30 · Rat · Neubau Stadion Maastrichter Straße; Rechtsgutachten zum Notifizierungsverfahren – Weiteres Vorgehen - Beschluss",
+     "2008-09-16 · Kulturausschuss · Denkmal gegen Flucht und Vertreibung - Sachstandsbericht",
+     "2012-05-21 · Ausschuss für Allgemeine Angelegenheiten · Inklusion (Fraktionen der SPD und Bündnis 90 / Die Grünen vom 07.05.2012)",
+     "2016-05-11 · Sportausschuss · Drittligataugliches Stadion (Bündnis 90/DIE GRÜNEN vom 03.05.2016)",
+     "2024-04-11 · Ausschuss für Stadtplanung und Bauen · Stadionneubau Maastrichter Straße - Beschluss",
+     "2015-12-09 · Sportausschuss · Sportplatz Hogenkamp",
+     "2009-01-19 · Verkehrsausschuss · Ergebnisse Feinstaubmessstation (SPD-Fraktion vom 17.12.2008)",
+     "2023-02-08 · Sportausschuss · Stadionneubau Maastrichter Straße",
+     "2024-04-02 · Ausschuss für Finanzen und Beteiligungen · Stadionneubau Maastrichter Straße",
+     "2023-12-06 · Ausschuss für Finanzen und Beteiligungen · Sachstandsbericht Stadionplanung",
+     "2025-05-07 · Ausschuss für Finanzen und Beteiligungen · Sachstandsbericht Stadionplanung"
+    ],
+    "debatten": [
+     "2026-05-27 · Dittrich · Kritisiert ebenfalls die Debattenkultur und bekräftigt die Zustimmung seiner Fraktion zum Stadionprojekt. Er fragt nach ",
+     "2023-02-08 · Bernhard Ellberg · Er spricht sich dafür aus, das Thema in der Sitzung als behandelt gelten zu lassen. Die SPD-Fraktion habe den Stadionneu",
+     "2023-02-01 · Dr. Rohe · Er berichtet, dass seine Partei einstimmig die Unterstützung des Sports beschlossen habe, die Fraktion dem Verwaltungsvo",
+     "2026-06-01 · Höpken · Er begrüßt, dass das Stadion nach den Forderungen seiner Fraktion in zwei Kommunalwahlkämpfen nun auf den Weg gebracht w",
+     "2024-10-28 · Baak · Die CDU habe im September wegen offener Fragen, insbesondere zur Eigenkapitalstärkung, um Vertagung gebeten. Nach einem ",
+     "2026-05-27 · Niewerth-Baumann · Bringt für die CDU-Fraktion einen Änderungsantrag ein: Die Beschlussvorlage solle die Folgen negativer Entscheidungen de",
+     "2024-10-28 · Höpken · Die Vertagung durch die CDU habe die Debatte erneut zugespitzt. Seine Fraktion habe von Anfang an einen Eigenkapitalzusc",
+     "2026-02-23 · Ellberg · Er betont, der Stadionneubau sei in der Verwaltung intensiv diskutiert und der Grundsatzbeschluss mit großer Ratsmehrhei",
+     "2022-12-05 · Jens Lükermann · Vertritt eine andere Auffassung als Bündnis 90/Die Grünen und meint, das Marschwegstadion werde keine Anziehungskraft en",
+     "2024-10-28 · Schilling · Sie bringt den Verweisungsantrag ihrer Fraktion ein. Die Debatte zeige, wie wichtig eine Beratung in den Fachausschüssen",
+     "2024-10-28 · Pfeiffer · Auch die Gruppe FDP/Volt spreche sich gegen eine Verweisung aus.",
+     "2024-10-28 · Dr. Niewerth-Baumann · Die CDU wolle heute über den Beschlussvorschlag abstimmen; ihr lägen alle Informationen vor.",
+     "2022-05-11 · Tim Harms · Die kurzfristige Debatte sei durch die Verwaltung ausgelöst worden, da dem Rat noch im Mai ein Aufstellungsbeschluss vor",
+     "2026-06-01 · Bernhard Ellberg · Die SPD-Fraktion habe beschlossen, dass eigene Mitglieder in der Einwohnerfragestunde keine Fragen zum Stadion stellen s",
+     "2024-04-02 · Nicole Piechotta · Sie begründet den Antrag damit, dass die SPD den vierten Beschlusspunkt noch nicht beraten habe. Die abschließende Entsc",
+     "2023-03-01 · None · Die Fraktionen beantragen eine Änderung von § 6 des Gesellschaftsvertrags. Für die dort aufgeführten Beschlüsse sollen d",
+     "2023-03-01 · Sebastian Rohe · Seine Fraktion werde dem Beschlussvorschlag nicht zustimmen, den Planungsprozess in der Detailplanung aber kritisch begl",
+     "2026-05-27 · Drügemöller · Unterstützt den CDU-Änderungsantrag inhaltlich, wird dem Gesamtbeschluss zum Stadion aber nicht zustimmen. Die Finanzier",
+     "2026-04-13 · Dr. Onken · Er kritisiert die wiederkehrende Grundsatzdiskussion, da die Entscheidung für ein Stadion demokratisch getroffen worden ",
+     "2026-02-23 · Bernhardt · Er erläutert, ein Bürgerentscheid könne nach dem Niedersächsischen Kommunalverfassungsgesetz durch Ratsbeschluss ermögli",
+     "2024-04-02 · Christoph Baak · Sponsoren würden konkrete Verhandlungen, etwa über Namensrechte, erst nach dem endgültigen Beschluss führen. Die CDU kön",
+     "2023-05-22 · Beerheide · Vertreterinnen und Vertreter in städtischen Gesellschaften seien häufig an Ratsentscheidungen gebunden und könnten nicht",
+     "2026-02-23 · Schramm · Er hält die Darstellung, es habe zu wenig Beteiligung gegeben, für unzutreffend und erklärt, derzeit gehe es darum, das ",
+     "2023-03-20 · Andreas Paul · Er kritisiert, dass die Gesellschaft zu groß sei.",
+     "2022-11-28 · Harms · Er informierte über die geänderten Beschlussempfehlungen aus den Sitzungen des AAA und VA: Statt mehrerer Veranstaltunge",
+     "2022-11-28 · Schilling · Die zwei identischen Informationsveranstaltungen böten eine gute Plattform, um unterschiedliche Perspektiven auf Sport, ",
+     "2022-11-28 · Piechotta · Sie dankte der Gruppe FDP/Volt für die Initiative und den fraktionsübergreifenden Dialog. Die Öffentlichkeit solle umfas",
+     "2022-11-28 · Rohde · Er betonte die Bedeutung der Informationsveranstaltung vor dem anstehenden Ratsbeschluss. Er kritisierte, dass die Stadi",
+     "2022-09-01 · Dr. Figura · Der erste Stadion-Workshop habe gezeigt, dass sowohl Neubau als auch Sanierung des Marschwegstadions vielschichtig seien",
+     "2022-09-01 · Krause · Am Marschwegstadion gebe es Probleme unter anderem mit Flutlicht, Rasenheizung und Sitzschalen; dafür seien insgesamt ci",
+     "2022-09-01 · Dr. Rohe · Er merkt an, dass die Anträge bereits älter seien und seine Fraktion überrascht sei, sie auf der Tagesordnung zu finden.",
+     "2026-09-30 · Gewald · Erklärte, der Sachstandsbericht zur Stadionplanung sei von Beginn an nur bis zum Ratsbeschluss am 1. Juni 2026 vorgesehe",
+     "2026-09-30 · Brümann · Fragte erneut, warum kein Sachstandsbericht zur Stadionplanung vorliege, obwohl in der letzten Gesellschafterversammlung",
+     "2026-09-30 · Bernhardt · Kritisierte, dass der Spatenstich für den Stadionneubau bereits erfolgt sei, obwohl der Baubeginn planmäßig erst im komm",
+     "2026-09-30 · Dr. Figura · Erklärte, die dritte Einwohnerfrage betreffe ein laufendes Gerichtsverfahren. Zum fehlenden Stadion-Sachstandsbericht un",
+     "2026-09-30 · Brümann · Fragte, warum in der letzten Ausschusssitzung der laufenden Ratsperiode erneut kein Sachstandsbericht zur Stadionplanung",
+     "2026-09-02 · Schilling · Sie fragt zu den Ausgaben für die Biotoptypenkartierung und den gestiegenen Kosten für Rechtsberatung bei der Stadion Ol",
+     "2026-09-02 · Freese · Er fragt zum Stadionneubau, weshalb in der Sitzung kein Bericht der Stadiongesellschaft vorgesehen sei und ob es neue En || ANTWORT: Figura erklärt, der regelmäßige Bericht zum Stadionneubau sei nur bis zum Ratsbeschluss im Juni fester Tagesordnungspunk",
+     "2026-06-01 · Dr. Niewerth-Baumann · Sie bezeichnet das Stadion als wichtigen Ort der Begegnung und Begeisterung und freut sich auf die vielfältigen Veransta",
+     "2026-06-01 · Michael Wenzel · Bei entsprechender Sanierung könne das Marschwegstadion 15.000 Plätze bieten. Das neue Stadion sei ein reines Fußballsta",
+     "2026-06-01 · Dr. Onken · Er betont, dass das Stadion nach dem Bau den Bürgerinnen und Bürgern gehöre und zu einer Stadt mit bald 180.000 Einwohne",
+     "2026-06-01 · Krogmann · Er erinnert an die lange Vorgeschichte der Stadiondebatte und wirbt dafür, heute eine Entscheidung für eine Perspektive ",
+     "2026-06-01 · Jürgen Krogmann · Die Verwaltung beschäftige sich schon lange mit dem Stadionneubau; insbesondere junge Menschen fragten ihn danach. Das S",
+     "2026-06-01 · Behrens · Er betont, dass das Stadion für kommende Generationen gebaut werde und auch dem Umland zugutekomme. Es könne Kinder für ",
+     "2026-06-01 · Prange · Er kündigt die Zustimmung seiner Fraktion an und hält das Ergebnis des konstruktiv begleiteten Prozesses für vertretbar.",
+     "2026-06-01 · Paul · Er bezeichnet das Stadion als Zukunftsinvestition in Stadtgesellschaft und regionale Wirtschaft, nicht als Luxusgut. Fuß",
+     "2026-06-01 · Küpker · Sie spricht auch für Sportlerinnen und Sportler sowie Vereine mit Raumnot und zu wenigen Wasserzeiten und kritisiert, da",
+     "2026-06-01 · Beerheide · Er fragt, wer tatsächlich vom Stadion profitiere, und kritisiert, dass die Stadt das Defizit der Stadiongesellschaft tra",
+     "2026-06-01 · Bernhard Ellberg · Das Stadion stehe auch anderen Vereinen offen und werde sich bei der Nutzung an den Zeiten des Ankermieters orientieren.",
+     "2026-05-27 · Ebbeke Harms · Kritisiert Sanders Tonlage, fordert aber eine sachliche Diskussion. Auch Befürworter gingen davon aus, dass das Stadion ",
+     "2026-04-08 · Orth · Er sagt die Beantwortung der Frage zu den Altlasten zu Protokoll zu.",
+     "2026-06-01 · Oeljeschläger · Sie erwartet Vorteile für Oldenburg durch den gut erreichbaren Standort und mögliche Zusammenarbeit mit den EWE-Arenen u",
+     "2025-02-05 · Schilling · Fragt, ob der Ankermieter des neuen Stadions seine Bilanz inzwischen veröffentlicht habe.",
+     "2026-06-01 · Heß · Er bekräftigt, dass Oldenburg eine Sportstadt sei und ein neues Stadion brauche.",
+     "2026-06-03 · Brümann · Trägt seine schriftliche Einwohnerfrage zum Thema Stadionneubau vor.",
+     "2026-06-01 · Sander · Er spricht sich gegen den Stadionbau aus und verweist auf die angespannte Haushaltslage, das nicht ausgelastete Marschwe",
+     "2026-06-01 · Holger Denckmann · Das Marschwegstadion wird vielfältig und stark genutzt: 2025 gab es 283 Nutzungstage, davon etwa 20 für den VfB Oldenbur",
+     "2026-03-19 · Sternath · Stellt drei vorab eingereichte Einwohnerfragen zum Stadionneubau.",
+     "2026-05-27 · Krogmann · Weist Sanders Vorwürfe zurück. Die ursprünglichen 35 Millionen Euro hätten sich auf ein Stadion mit 7.500 Plätzen bezoge",
+     "2026-06-01 · Nicole Piechotta · Die SPD-Fraktion sehe ein neues Fußballstadion als dritten Ort, der Menschen zusammenbringen könne. Es sei zugleich eine",
+     "2026-05-27 · Höpken · Verweist darauf, dass städtische Angebote wie Schwimmbäder und Theater dauerhaft Zuschüsse benötigten; ein Stadion könne",
+     "2026-03-19 · Brümann · Bringt drei vorab eingereichte Einwohnerfragen zum Stadionneubau ein.",
+     "2026-02-25 · Beerheide · Appelliert an einen respektvollen Umgang miteinander.",
+     "2025-12-03 · Schilling · Bittet um Auskunft zum Personalbedarf, der bereits vor Inbetriebnahme des Stadions entstehe. || ANTWORT: Orth führt aus, dass 2027 Personal eingestellt werden solle, das zuvor von der Stadt bereitgestellt worden sei und insbe",
+     "2026-06-03 · Dr. Figura · Sichert die schriftliche Beantwortung von Brümanns Einwohnerfrage zum Stadionneubau zu.",
+     "2026-04-08 · Orth · Er erläutert, „regelmäßig“ bedeute, dass der Verein bei Bedarf eingeladen werde; im vergangenen Jahr hätten VfB-Vertrete",
+     "2026-05-27 · Höpken · Ergänzt, dass trotz des Stadionneubaus weiterhin in Breitensport und Kultur investiert werde. Seine Kritik an der Debatt",
+     "2026-05-27 · Conty · Bringt einen Änderungsantrag der SPD-Fraktion ein: Einnahmen aus den an die Stadiongesellschaft zu übertragenden Parkflä",
+     "2026-04-13 · Sander · Einem damaligen Aufstellungsbeschluss sei zugestimmt worden, doch danach sei der Rat überrumpelt worden. Ein neues Stadi",
+     "2026-05-27 · Sander · Kritisiert die Abweichung von der ursprünglich beschlossenen Baukostenobergrenze und warnt vor möglichen Einschränkungen",
+     "2026-02-25 · Dr. Figura · Weist darauf hin, dass die Entwicklung der Wirtschaftspläne, auch der Stadiongesellschaft, unter Tagesordnungspunkt 9 be",
+     "2026-06-03 · Brümann · Erläutert, dass die Stadion Oldenburg GmbH & Co. KG gemeint sei, welche den Auftrag vergebe.",
+     "2026-06-01 · Vally Finke · Einwohnerfragen könnten jederzeit spontan gestellt werden. Ein „Dritter Ort“ sei ein Ort, den man ohne Entgelt besuchen ",
+     "2026-04-08 · Verwaltung (Protokollnotiz) · Das Vergabeverfahren für den Stadionneubau liegt weiterhin im Zeitplan. Die Bietenden wurden aufgefordert, ihre Angebote",
+     "2026-06-03 · Dr. Figura · Erkundigt sich, ob sich die Frage auf die Stadion Oldenburg GmbH & Co. KG beziehe, da die Formulierung „Die Stadion Olde",
+     "2025-12-03 · Schilling · Bittet um Erläuterung, wie die Planungskosten aktiviert werden.",
+     "2026-03-09 · Finke · Sie fragt nach vergleichbaren Stadionplanungen in unmittelbarer Nähe eines Hauptbahnhofs und danach, wie mögliche Übersc",
+     "2026-05-27 · Dr. Figura · Fragt nach, ob die Weser-Ems-Hallen die Einnahmen bis zur tatsächlichen Nutzung der Flächen für das Stadionbauvorhaben b",
+     "2026-04-08 · Schilling · Sie gibt zu bedenken, dass die Stadiongesellschaft Unterlagen zur Einschätzung der wirtschaftlichen Lage des zukünftigen",
+     "2026-05-27 · Dr. Figura · Die Verwaltung wird prüfen, welche Vertragsgestaltung für die befristete Überlassung der Einnahmen auch steuerrechtlich ",
+     "2026-05-27 · Dr. Figura · Kündigt an, eine Übersicht der in den vergangenen sechs Monaten neu übernommenen Bürgschaften im Rahmen eines Fraktionss",
+     "2014-05-14 · Heß · Er plädiert für ein neues Stadion."
+    ],
+    "presse": [
+     "2025-09-30 · Nächster Schritt auf dem Weg zum neuen Stadion",
+     "2026-06-05 · Vertrag für Bau des neuen Stadions unter Dach und Fach",
+     "2026-05-08 · Neue „Hölle des Nordens“: So soll der Stadion-Neubau aussehen",
+     "2026-05-22 · Stadion-Neubau: Rat tagt in der Aula der Cäcilienschule",
+     "2024-10-29 · Stadion-Neubau: Weg frei für die nächsten Schritte",
+     "2025-06-20 · Neues Fußballstadion: Anpfiff zur nächsten Phase ertönt",
+     "2025-08-29 · Stadionbau: Stadt strebt maximale Rechtssicherheit an",
+     "2026-10-02 · Neue Arena nimmt Gestalt an",
+     "2026-08-12 · Stadion-Neubau: EU und Kommunalaufsicht geben endgültig grünes Licht",
+     "2026-07-27 · Stadion-Neubau: Stadt weist Vorwurf mangelnder Transparenz zurück",
+     "2026-06-09 · 1,2 Millionen Euro Förderung für Klärschlammbeckensanierung an Maastrichter Straße",
+     "2026-06-02 · Rat verwandelt Stadion-Vorlage: Hellmich baut neue Arena",
+     "2026-05-20 · Stadion-Neubau nimmt nächste Hürde"
+    ]
+   }
+  },
+  {
+   "id": "weser-ems-hallen-neubau-kosten",
+   "question": "Was kostet der Neubau von Kongresshalle und Festsälen der Weser-Ems-Hallen, und wie haben sich die Kosten entwickelt?",
+   "model": "openai/gpt-6-luna",
+   "dauer_s": 314.5,
+   "bericht_s": 22.6,
+   "wertung": {
+    "abdeckung": 0.75,
+    "wichtig": 0.83,
+    "kern": 1.0,
+    "erfuellt": [
+     "F1",
+     "F2",
+     "F3",
+     "F4",
+     "F7",
+     "F9"
+    ],
+    "verfehlt": [
+     "F5",
+     "F6",
+     "F8"
+    ],
+    "verstoesse": [],
+    "bestanden": true
+   },
+   "material": [
+    {
+     "id": "M1",
+     "fuer": [
+      "F1"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M2",
+     "fuer": [
+      "F1",
+      "F7"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M3",
+     "fuer": [
+      "F1",
+      "F4",
+      "F6"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M4",
+     "fuer": [
+      "F2"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M5",
+     "fuer": [
+      "F2",
+      "F3"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M6",
+     "fuer": [
+      "F2",
+      "F9"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M7",
+     "fuer": [
+      "F4"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M8",
+     "fuer": [
+      "F4"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M9",
+     "fuer": [
+      "F6"
+     ],
+     "art": "presse",
+     "vorhanden": false
+    },
+    {
+     "id": "M10",
+     "fuer": [
+      "F8"
+     ],
+     "art": "beschluss",
+     "vorhanden": false
+    },
+    {
+     "id": "M11",
+     "fuer": [
+      "F5"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    }
+   ],
+   "material_vorher": null,
+   "wertung_vorher": null,
+   "urteil_vorher": null,
+   "bericht_vorher": null,
+   "wertung_befunde": null,
+   "bericht_befunde": null,
+   "varianten": {},
+   "woerter": 535,
+   "urteil": {
+    "pflicht": {
+     "F1": {
+      "ok": true,
+      "zitat": "der Rat beschloss den Neubau am 30. Juni 2025 zu diesem Pauschalpreis … mehrheitlich bei zwei Gegenstimmen und einer Enthaltung angenommen"
+     },
+     "F2": {
+      "ok": true,
+      "zitat": "Die Kosten lagen damit deutlich über der frühen Erwartung von bis zu 50 Millionen Euro netto"
+     },
+     "F3": {
+      "ok": true,
+      "zitat": "Am 6. Dezember 2024 wurde ein Angebot über 83,73 Millionen Euro netto vorgestellt … Die Gesellschafterversammlung stimmte diesem Preis am 23. Mai 2025 zu"
+     },
+     "F4": {
+      "ok": true,
+      "zitat": "Die Stadt erhöhte 2025 die Ausfallbürgschaft für die Weser-Ems Halle von 50 auf maximal 79 Millionen Euro … Sie soll die Kreditaufnahme der Gesellschaft absichern."
+     },
+     "F5": {
+      "ok": false,
+      "zitat": "Er verwies außerdem auf eine Vertragsklausel von vier Prozent für Materialkosten."
+     },
+     "F6": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F7": {
+      "ok": true,
+      "zitat": "Eine Annäherung an die ursprüngliche Schätzung von 50 Millionen Euro hielt die Vorlage für nicht umsetzbar; auch eine Sanierung oder ein Neubau in dieser Größenordnung könne die abgängigen Flächen nicht angemessen verbessern."
+     },
+     "F8": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F9": {
+      "ok": true,
+      "zitat": "Im Rat gab es ebenfalls Kritik an der Kostenentwicklung und an der Information des Rates; zugleich sprachen sich mehrere Ratsmitglieder für den Neubau aus."
+     }
+    },
+    "verboten": {
+     "X1": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X2": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X3": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X4": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X5": {
+      "verstoss": false,
+      "zitat": ""
+     }
+    }
+   },
+   "bericht": "Der beschlossene Pauschalfestpreis für den Neubau von Kongresshalle und Festsälen einschließlich Galerieausbau und Übergang zur EWE ARENA beträgt **78.681.607,64 Euro netto**.[20422] Die Kosten lagen damit deutlich über der frühen Erwartung von bis zu 50 Millionen Euro netto; ein erster späterer Angebotspreis von 83,73 Millionen Euro wurde durch Verhandlungen und Optimierungen gesenkt.[20422] Die tatsächlich endgültig abgerechneten Baukosten habe ich nicht gefunden.\n\n## Beschlusslage und Kostenentwicklung\n\n- 2023 beschloss der Rat, das Totalunternehmer-Vergabeverfahren und die bauliche Umsetzung nach Szenario 5 vorzubereiten. Das umfasste den Neubau der Kongresshalle und Festsäle, den Galerieausbau und einen Übergang zur EWE ARENA.[18108] Die damals genannte Kostenerwartung von bis zu 50 Millionen Euro netto beruhte laut späterer Vorlage auf einer sehr frühen, groben Einschätzung; ein Investitionsbudget beschloss der Rat damals nicht.[20422]\n- Am 6. Dezember 2024 wurde ein Angebot über 83,73 Millionen Euro netto vorgestellt. Anschließend ließ die Weser-Ems Halle weitere Varianten prüfen und verhandelte über Einsparungen. Eine Annäherung an die ursprüngliche Schätzung von 50 Millionen Euro hielt die Vorlage für nicht umsetzbar; auch eine Sanierung oder ein Neubau in dieser Größenordnung könne die abgängigen Flächen nicht angemessen verbessern.[20422]\n- Nach weiteren Optimierungen lag das Angebot des Totalunternehmers bei 78.681.607,64 Euro netto. Die Gesellschafterversammlung stimmte diesem Preis am 23. Mai 2025 zu; der Rat beschloss den Neubau am 30. Juni 2025 zu diesem Pauschalpreis.[20422] Der Beschluss umfasst den Neubau von Kongresshalle und Festsälen, den Galerieausbau sowie den Übergang zwischen Festsälen und EWE ARENA.[20422]\n- Zum vorgesehenen Umfang gehören außerdem der Rückbau der bestehenden Kongresshalle und Festsäle sowie eine neue Küche und Logistikzonen. Auch die Erweiterung der VIP-Galerie und die Sanierung des Eingangsbereichs der kleinen EWE ARENA sind in der Übersicht der baulichen Maßnahmen aufgeführt.[A1]\n\n## Bürgschaft und Kostenrisiken\n\nDie Stadt erhöhte 2025 die Ausfallbürgschaft für die Weser-Ems Halle von 50 auf maximal 79 Millionen Euro.[20423] Diese Bürgschaft ist **nicht** der Baupreis: Sie soll die Kreditaufnahme der Gesellschaft absichern. Laut Beschluss entsteht dadurch zunächst keine unmittelbare finanzielle Belastung; würde die Stadt aus der Bürgschaft in Anspruch genommen, müsste die Kernverwaltung den Schuldendienst tragen.[20423]\n\n## Meinungsbild der Debatte\n\nLaut Protokoll kritisierte die CDU im Finanzausschuss den Abstand zu den ursprünglichen Kosten und fragte, warum eine Variante für 65 Millionen Euro nicht gewählt worden sei. Vertreter von Für Oldenburg stellten die Bezahlbarkeit angesichts der Haushaltslage infrage. Befürworter verwiesen dagegen auf die Bedeutung eines modernen Veranstaltungszentrums und auf mögliche wirtschaftliche Effekte. Dieter Meier bezifferte diese in der Debatte auf geschätzte 29 Millionen Euro; das ist eine Schätzung des wirtschaftlichen Nutzens, nicht der Baukosten. Er verwies außerdem auf eine Vertragsklausel von vier Prozent für Materialkosten. Laut Protokoll erklärte er zugleich, dass der Totalunternehmer die beschriebenen Gewerke zum vereinbarten Preis ausführen müsse, neue externe Vorgaben aber zusätzliche Kosten verursachen könnten. Eine Zusage der Verwaltung zur Begrenzung sämtlicher Kostensteigerungen finde ich in den wiedergegebenen Wortbeiträgen nicht.\n\nIm Rat gab es ebenfalls Kritik an der Kostenentwicklung und an der Information des Rates; zugleich sprachen sich mehrere Ratsmitglieder für den Neubau aus. Der Beschluss wurde am 30. Juni 2025 mehrheitlich bei zwei Gegenstimmen und einer Enthaltung angenommen.[20422]\n\n## Aktueller Stand\n\nLaut Pressemitteilung vom **1. Juli 2025** will Oldenburg mit dem Neubau der Kongresshalle und der Festsäle sowie dem Galerieausbau die Qualität der Weser-Ems-Hallen verbessern und ihre Stellung als Veranstaltungs- und Kongressstandort stärken.",
+   "agent": null,
+   "schritte": [],
+   "gelesen": {
+    "beschluesse": [
+     "2025-06-30 · Rat · Weser-Ems Halle Oldenburg GmbH & Co. KG: Neubau Kongresshalle und Festsäle, Galerieausbau sowie Übergang zwischen Festsälen und EWE ARENA",
+     "2025-06-04 · Ausschuss für Finanzen und Beteiligungen · Ausfallbürgschaft der Stadt Oldenburg für die Weser-Ems Halle Oldenburg GmbH & Co. KG",
+     "2025-06-30 · Rat · Ausfallbürgschaft der Stadt Oldenburg für die Weser-Ems Halle Oldenburg GmbH & Co. KG",
+     "2023-12-18 · Rat · Ausfallbürgschaften der Stadt Oldenburg (Oldb) für Darlehen der Weser-Ems-Hallen in einer Gesamthöhe von bis zu 62.000.000,00 Euro",
+     "2023-12-06 · Ausschuss für Finanzen und Beteiligungen · Ausfallbürgschaften der Stadt Oldenburg (Oldb) für Darlehen der Weser-Ems-Hallen in einer Gesamthöhe von bis zu 62.000.000,00 Euro",
+     "2025-06-04 · Ausschuss für Finanzen und Beteiligungen · Weser-Ems Halle Oldenburg GmbH & Co. KG: Neubau Kongresshalle und Festsäle, Galerieausbau sowie Übergang zwischen Festsälen und EWE ARENA",
+     "2023-10-04 · Ausschuss für Finanzen und Beteiligungen · Weser-Ems Halle Oldenburg GmbH & Co. KG: Durchführung des Totalunternehmer-Vergabeverfahrens und bauliche Umsetzung anhand des Szenarios 5 (Neubau Kongresshalle und Festsäle, Galerieausbau sowie Übergang zwischen Festsälen und EWE ARENA)",
+     "2023-10-09 · Rat · Weser-Ems Halle Oldenburg GmbH & Co. KG: Durchführung des Totalunternehmer-Vergabeverfahrens und bauliche Umsetzung anhand des Szenarios 5 (Neubau Kongresshalle und Festsäle, Galerieausbau sowie Übergang zwischen Festsälen und EWE ARENA)",
+     "2016-09-26 · Ausschuss für Finanzen und Beteiligungen · Überplanmäßige Bewilligung von Mehraufwendungen für den Zuschussbedarf der Weser-Ems Halle GmbH & Co.KG in Höhe von 838.847 EUR",
+     "2015-11-30 · Rat · Außerplanmäßige Bewilligung einer Auszahlung in Höhe von 340.000 EUR für die Weser-Ems-Halle Oldenburg GmbH & Co. KG",
+     "2008-11-05 · Ausschuss für Finanzen und Beteiligungen · Aufnahme eines Kommunalkredits in Höhe von 3.800.000 EUR für den Eigenbetrieb Weser-Ems Halle (Neuaufnahme)",
+     "2006-06-26 · Rat · Eigenbetrieb Weser-Ems Halle: Jahresabschluss 2005",
+     "2026-10-26 · Rat · Anpassung Ausfallbürgschaft der Stadt Oldenburg für die Weser-Ems Halle Oldenburg GmbH & Co. KG",
+     "2016-09-26 · Rat · Überplanmäßige Bewilligung von Mehraufwendungen für den Zuschussbedarf der Weser-Ems Halle GmbH & Co.KG in Höhe von 838.847 EUR",
+     "2022-06-29 · Sportausschuss · Neubau eines drittligatauglichen Fußball-Stadions in Oldenburg",
+     "2021-03-09 · Ausschuss für Integration und Migration · Förderung aus dem Fonds \"Integrationsförderung\" - Beschluss",
+     "2021-07-12 · Verkehrsausschuss · Sachstand Ersatzbrückenneubau Alte Mühlenhunte- Bericht",
+     "2011-05-16 · Verkehrsausschuss · Querung Fußgänger und Radfahrer von Krusenbusch nach Kreyenbrück",
+     "2025-06-30 · Rat · Bäderbetrieb der Stadt Oldenburg (BBO): Anpassung Wirtschaftsplan 2025",
+     "2019-05-27 · Rat · Um- und Neubau des Stadtmuseums Oldenburg",
+     "2011-06-20 · Verkehrsausschuss · Ausbau der Bahnstrecke Oldenburg-Wilhelmshaven: Planungskosten für die Variantenuntersuchung am Bahnübergang Ofenerdiek",
+     "2015-06-03 · Ausschuss für Finanzen und Beteiligungen · Neuaufnahme von Investitionskrediten",
+     "2019-08-15 · Ausschuss für Stadtplanung und Bauen · Vorhabenbezogener Bebauungsplan Nr. 56 (Ludwig-Quidde-Hof) - Beschluss über Varianten",
+     "2025-06-04 · Ausschuss für Finanzen und Beteiligungen · Bäderbetrieb der Stadt Oldenburg (BBO): Anpassung Wirtschaftsplan 2025",
+     "2020-02-20 · Ausschuss für Stadtplanung und Bauen · Bebauungsplan N-777 G (Fliegerhorst/Hallensichel-Ost/Entlastungsstraße) mit örtlichen Bauvorschriften - Auslegungsbeschluss",
+     "2021-12-20 · Rat · Außerplanmäßige Bewilligung von Mehrauszahlungen in Höhe von 215.000 Euro für die Baureifmachung Grund/Boden, 2021",
+     "2012-09-17 · Verkehrsausschuss · Vorstellung der überarbeiteten Kostenabschätzung für eine gegenüberstellende Bewertung der sich für die Stadt Oldenburg bietenden Alternativen zum Schienenausbau der Bahnstrecke OL-WHV im Planfeststellungsabschnitt 1",
+     "2012-06-18 · Verkehrsausschuss · Sachstand zur überarbeiteten Kostenabschätzung für eine gegenüberstellende Bewertung der sich für die Stadt Oldenburg bietenden Alternativen zum Schienenausbau der Bahnstrecke OL-WHV im Planfeststellungsabschnitt 1",
+     "2015-11-30 · Rat · Gremienumbesetzung (Bündnis 90/Die Grünen vom 10.11.15)",
+     "2015-11-30 · Ausschuss für Allgemeine Angelegenheiten · Gremienumbesetzung (Bündnis 90/Die Grünen vom 10.11.15)",
+     "2015-11-16 · Verkehrsausschuss · An-/Abfahrt Weser-Ems-Hallen-Gelände bei Großveranstaltungen",
+     "2015-11-16 · Verkehrsausschuss · Parksituation im Umfeld des Hauptbahnhofs/ Weser-Ems-Hallen",
+     "2011-04-13 · Betriebsausschuss Eigenbetrieb Gebäudewirtschaft und Hochbau · Neubau BBS III am Standort Maastrichter Straße (Antrag Fraktion Bündnis 90/DIE GRÜNEN v. 07.04.2011)"
+    ],
+    "debatten": [
+     "2025-06-30 · Ellberg · Kostensicherheit habe für die Gesellschafterversammlung Vorrang gehabt, weshalb sie ein Totalunternehmerverfahren wählte",
+     "2025-06-04 · Dieter Meier · Er beziffert den positiven wirtschaftlichen Effekt auf schätzungsweise 29 Millionen Euro, da auch Taxi-, Hotel- und Gast",
+     "2025-06-04 · Dieter Meier · Er erklärt, der höhere Preis sei erst auf Grundlage der vertieften Leistungsbeschreibung entstanden. In der Gesellschaft",
+     "2025-06-04 · Christoph Baak · Er kritisiert, dass die aktuellen Baukosten 60 Prozent über dem ursprünglich beschlossenen Kostenvoranschlag lägen, und ",
+     "2025-06-30 · Sander · Er beanstandet, dass Grundsatzbeschlüsse wiederholt mit niedrigeren Kosten gefasst würden, bevor es zu erheblichen Steig",
+     "2025-06-30 · Finke · Sie könne sich nicht erinnern, dass der Rat frühzeitig informiert worden sei; ursprünglich sei zugesichert worden, die 5",
+     "2025-06-04 · Andreas Sander · Er kritisiert die stark gestiegenen Kosten und stellt infrage, ob sich die Stadt den Neubau noch leisten könne. Die Kost",
+     "2025-06-30 · Baak · Er kündigt die Zustimmung der CDU an, fragt sich als Mitglied der Gesellschafterversammlung aber, ob er angesichts der K",
+     "2025-06-04 · Dieter Meier · Er erläutert, dass die vier Prozent pro Jahr für die Kosten des Materialeinsatzes gelten.",
+     "2025-06-04 · Dieter Meier · Er erläutert, der Totalunternehmer müsse die beschriebenen Einzelgewerke zum vereinbarten Preis vollständig erfüllen. Fü",
+     "2025-06-04 · Bernhard Ellberg · Er erklärt, die ursprüngliche Kostenschätzung sei in einer frühen Planungsphase entstanden und bei Bauvorhaben könne es ",
+     "2025-06-04 · Ruth Regina Drügemöller · Sie fragt, ob die Kostenvarianz damit höchstens vier Prozent betragen werde.",
+     "2025-06-30 · Dr. Rohe · Er fordert einen konstruktiven Umgang mit der Situation, da konkrete Zahlen üblicherweise erst mit fortschreitender Plan",
+     "2025-06-04 · Julia Figura · Sie berichtet, der Haushalt sei seit 2021 ausgeglichen; auch das für 2025 befürchtete Defizit habe sich laut Finanz- und",
+     "2025-06-30 · Paul · Der Verfall der Weser-Ems Halle sei keine Option, doch stetige Kostenexplosionen bei städtischen Großprojekten sorgten r",
+     "2025-06-04 · Thorsten van Ellen · Er weist auf das Risiko weiterer Kostensteigerungen durch neue, etwa gesetzliche, Vorgaben hin.",
+     "2025-06-04 · Julia Figura · Sie verweist auf die Vorlage, der zufolge eine Pauschalpreisindexierung vereinbart worden sei.",
+     "2025-06-30 · Schilling · Sie hebt die überregionale Bedeutung der Weser-Ems Halle und die mehrjährige Beratung in der Gesellschafterversammlung h",
+     "2025-06-04 · Andreas Sander · Er warnt davor, den städtischen Haushalt durch weitere Bürgschaften zusätzlich zu belasten.",
+     "2025-06-30 · Höpken · Ein modernes Veranstaltungszentrum sei Teil zeitgemäßer Daseinsvorsorge. Trotz des Anspruchs der BSW-Fraktion auf nachha",
+     "2025-06-04 · Ruth Regina Drügemöller · Sie fragt nach der Umsatzrentabilität und den vorgesehenen Nachhaltigkeitsmaßnahmen sowie danach, ob das Totalunternehme",
+     "2023-11-01 · Dr. Figura · Ein Neubau solle Attraktivität und Funktionalität der Weser-Ems-Halle steigern; Energieeinsparungen und Klimaneutralität",
+     "2025-06-04 · Ruth Regina Drügemöller · Sie steht der Höhe der Umbaukosten kritisch gegenüber, will dem Vorhaben aber zustimmen, weil sie die Sanierung für alte",
+     "2025-06-04 · Margrit Conty · Sie hält entgegen, dass kulturelle Einrichtungen wie Schwimmbäder, Theater und Veranstaltungszentren häufig defizitär se",
+     "2025-06-04 · Dieter Meier · Er stellt den geplanten Neubau der Weser-Ems-Halle vor.",
+     "2025-06-04 · Jonas Christopher Höpken · Er bekräftigt die Position der BSW-Fraktion, dass ein Veranstaltungszentrum zur Daseinsvorsorge gehöre, weil es kulturel",
+     "2026-02-04 · Sander · Entgegnet, der Untergrund der Weser-Ems-Hallen-Fläche stehe durchaus mit der Stadionfläche in Zusammenhang. Kostensteige",
+     "2026-06-03 · Meier · Antwortet, die Weser-Ems-Hallen hätten ihren Umsatz in den vergangenen zehn Jahren um 31 Prozent gesteigert und auch im ",
+     "2025-06-04 · Tim Harms · Er bekräftigt, dass eine neue Kongresshalle zur Daseinsvorsorge gehöre, und fragt, warum ein zweiter Festsaal nötig sei ",
+     "2026-06-03 · Schilling · Bedankt sich bei den Mitarbeitenden der Weser-Ems-Hallen und fragt, ob sich der weitere Veranstaltungsort Stadion am sel",
+     "2026-06-01 · Hans-Henning Adler · Es sei nicht sinnvoll, Investitionsentscheidungen solchen Vorhabens den Zuschüssen für soziale, kulturelle und sportlich",
+     "2025-12-04 · Bernhard Ellberg · Die Politik wisse, dass die Kosten mit zunehmender Planungstiefe steigen; Kosten sollten jeweils zusammen mit der Baupla",
+     "2026-04-08 · Sander · Er weist darauf hin, dass neben den Baukosten auch laufende Betriebskosten entstünden, und kritisiert die Zusammensetzun",
+     "2025-06-04 · Dieter Meier · Er verweist auf die Machbarkeitsstudie und eine Befragung der Beschäftigten, wonach ein zweiter Festsaal zusätzliche Fle",
+     "2026-06-03 · Ellberg · Schließt sich dem Dank an die Mitarbeitenden an und hebt hervor, dass die Weser-Ems-Hallen in diesem Jahr bereits 1,6 Mi",
+     "2026-06-03 · Höpken · Erinnert an frühere schwierige Jahre der Weser-Ems-Hallen, betont die positive Entwicklung der vergangenen fünf Jahre un",
+     "2026-04-13 · Ellberg · Die Gesellschafterversammlung der Weser-Ems-Hallen habe geprüft, wie sich ein Stadion auf die Hallen auswirke. Das Stadi",
+     "2025-06-04 · Bernhard Ellberg · Er begrüßt die Planungen, damit allen Bevölkerungsgruppen geeignete Räumlichkeiten zur Verfügung stünden. Neben der Gebä",
+     "2026-05-27 · Dr. Figura · Fragt nach, ob die Weser-Ems-Hallen die Einnahmen bis zur tatsächlichen Nutzung der Flächen für das Stadionbauvorhaben b",
+     "2025-06-04 · Thorge Schramm · Er hebt die gute infrastrukturelle Anbindung der Weser-Ems-Halle hervor und begrüßt den Neubau, da es keine vergleichbar",
+     "2026-03-09 · Guttek · Durch den Umbau der Weser-Ems-Hallen sei keine wesentliche Kapazitätserhöhung zu erwarten; zudem überschnitten sich die ",
+     "2025-06-30 · Pfeiffer · Ein attraktives Veranstaltungszentrum sei notwendig, um Gäste anzuziehen und konkurrenzfähig zu bleiben. Deshalb stimme ",
+     "2025-06-04 · Thorsten van Ellen · Er weist erneut auf die positiven Effekte des Vorhabens für das städtische Umfeld hin.",
+     "2025-06-04 · Thomas Klein · Er erklärt, das Veranstaltungszentrum sei nicht mehr zeitgemäß und die Stadt müsse sich neuen Anforderungen stellen, um ",
+     "2026-06-01 · Holger Onken · Er verweist auf freiwillige Leistungen für Einrichtungen wie das Staatstheater und die Weser-Ems-Hallen. Die Bezuschussu",
+     "2026-02-04 · Drügemöller · Verweist auf ein Bodengutachten, das auch die benachbarte Weser-Ems-Hallen-Fläche betrachtet habe, und fragt, wie die Fl",
+     "2026-05-27 · Conty · Entgegnet, gesamtstädtisch würden die Mittel zwar nur verschoben, die Weser-Ems-Hallen sollten die Einnahmen aber bis zu",
+     "2023-11-01 · Brümann · Er fragt, ob die Ausgaben für den Neubau der Weser-Ems-Hallen und des Stadions den künftigen Investitionshaushalt betref",
+     "2026-05-27 · Conty · Bestätigt, dass die Einnahmen bis zur tatsächlichen Inanspruchnahme der Flächen bei den Weser-Ems-Hallen verbleiben soll",
+     "2026-06-29 · Finke · Sie begrüßt die Zustimmung der demokratischen Parteien, erwartet diese aber auch bei anderen Klimaschutzvorhaben wie dem",
+     "2026-08-31 · None · Ein Einwohner fragt, ob die Verkehrsgutachten zum Haarentorviertel und zur Industriestraße noch aktuell seien, warum das",
+     "2023-10-09 · Baak · Der Rundbogen der Kongresshalle bleibe als Erkennungszeichen erhalten; die in die Jahre gekommenen Gebäude müssten erneu",
+     "2025-08-14 · Verwaltung (Protokollnotiz) · Die Glasgow-Erklärung und der Beitritt zum Biostädte-Netzwerk enthalten Bekenntnisse und Ausbauziele, aber keine konkret",
+     "2023-05-03 · Verwaltung (Protokollnotiz) · Das Nachnutzungskonzept zur Fördermittelrichtlinie Brachflächenrecycling sehe eine flexibel nutzbare Fläche für kulturel"
+    ],
+    "presse": [
+     "2025-06-03 · Weser-Ems-Hallen wollen Top-Adresse bleiben",
+     "2025-07-31 · Stadt macht Sportanlage an der Klingenbergstraße flott",
+     "2025-07-01 · So spielen die Weser-Ems-Hallen weiterhin die erste Geige"
+    ]
+   }
+  },
+  {
+   "id": "grundsteuer-hebesatz-aktuell",
+   "question": "Wie hoch ist der Hebesatz der Grundsteuer B in Oldenburg?",
+   "model": "openai/gpt-6-luna",
+   "dauer_s": 162.8,
+   "bericht_s": 21.2,
+   "wertung": {
+    "abdeckung": 0.62,
+    "wichtig": 0.83,
+    "kern": 1.0,
+    "erfuellt": [
+     "F1",
+     "F2",
+     "F3",
+     "F6"
+    ],
+    "verfehlt": [
+     "F4",
+     "F5",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "verstoesse": [],
+    "bestanden": true
+   },
+   "material": [
+    {
+     "id": "M1",
+     "fuer": [
+      "F1"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M2",
+     "fuer": [
+      "F1",
+      "F4"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M3",
+     "fuer": [
+      "F2"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M4",
+     "fuer": [
+      "F2",
+      "F8"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M5",
+     "fuer": [
+      "F3"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M6",
+     "fuer": [
+      "F6"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M7",
+     "fuer": [
+      "F6",
+      "F7"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M8",
+     "fuer": [
+      "F5"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M9",
+     "fuer": [
+      "F9"
+     ],
+     "art": "beschluss",
+     "vorhanden": false
+    },
+    {
+     "id": "M10",
+     "fuer": [
+      "F1",
+      "F4"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    }
+   ],
+   "material_vorher": null,
+   "wertung_vorher": null,
+   "urteil_vorher": null,
+   "bericht_vorher": null,
+   "wertung_befunde": null,
+   "bericht_befunde": null,
+   "varianten": {},
+   "woerter": 403,
+   "urteil": {
+    "pflicht": {
+     "F1": {
+      "ok": true,
+      "zitat": "Die Satzung für 2025 setzte den Hebesatz der Grundsteuer B auf 539 Prozent fest. … Grundsteuer A … beträgt 500 Prozent"
+     },
+     "F2": {
+      "ok": true,
+      "zitat": "Der Rat lehnte die Satzung am 15.12.2025 ab; die Abstimmung fiel mehrheitlich mit 43 Gegenstimmen aus. … Damit wurde der Vorschlag, die Hebesätze ab dem 1. Januar 2026 anzuheben, nicht beschlossen."
+     },
+     "F3": {
+      "ok": true,
+      "zitat": "Laut Statistischem Jahrbuch ist der Satz für die Grundsteuer B seit 2025 unverändert bei 539 Prozent."
+     },
+     "F4": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F5": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F6": {
+      "ok": true,
+      "zitat": "erwartete Mindereinnahmen von rund 1,9 Millionen Euro gegenüber dem Plan für 2025 sowie eine angestrebte Kompensation weiterer 2,5 Millionen Euro … nach der Abschaffung der Straßenausbaubeiträge"
+     },
+     "F7": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F8": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F9": {
+      "ok": false,
+      "zitat": ""
+     }
+    },
+    "verboten": {
+     "X1": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X2": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X3": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X4": {
+      "verstoss": false,
+      "zitat": ""
+     }
+    }
+   },
+   "bericht": "Der Hebesatz der Grundsteuer B in Oldenburg beträgt **539 Prozent**; das Statistische Jahrbuch der Stadt weist diesen Satz seit 2025 unverändert aus. Der Rat lehnte im Dezember 2025 eine vorgeschlagene Erhöhung ab. Seit dem 15.12.2025 hat der Rat zu dieser Sache nichts beschlossen.\n\n## Hebesatz und Bedeutung\n\nDer zuletzt ausgewiesene Satz für die Grundsteuer B gilt für Grundstücke. Der Satz für die Grundsteuer A – für Betriebe der Land- und Forstwirtschaft – ist davon getrennt und beträgt 500 Prozent; die beiden Sätze sollten also nicht verwechselt werden. [A2] Ein Hebesatz ist ein Prozentwert, der auf den vom Finanzamt berechneten Grundsteuermessbetrag angewendet wird. Er bestimmt damit die Höhe der Grundsteuer, sagt für sich allein aber nicht, wie viel ein einzelner Haushalt zahlen muss.\n\n## Beschlusslage\n\nDie Satzung für 2025 setzte den Hebesatz der Grundsteuer B auf 539 Prozent fest. [A2] Für 2026 schlug die Verwaltung eine Erhöhung der Hebesätze für Grundsteuer A und B vor. Als Gründe führte die Vorlage erwartete Mindereinnahmen von rund 1,9 Millionen Euro gegenüber dem Plan für 2025 sowie eine angestrebte Kompensation weiterer 2,5 Millionen Euro an, die nach der Abschaffung der Straßenausbaubeiträge jährlich an Erträgen weggefallen seien. [20592]\n\nDer Rat lehnte die Satzung am 15.12.2025 ab; die Abstimmung fiel mehrheitlich mit 43 Gegenstimmen aus. [20592] Damit wurde der Vorschlag, die Hebesätze ab dem 1. Januar 2026 anzuheben, nicht beschlossen. Laut Statistischem Jahrbuch ist der Satz für die Grundsteuer B seit 2025 unverändert bei 539 Prozent. Eine geplante Erhöhung ist also nicht mit einer beschlossenen Erhöhung gleichzusetzen.\n\n## Meinungsbild der Debatte\n\nLaut Protokoll sprach sich die SPD gegen den Verwaltungsvorschlag aus. Höpken (BSW) kritisierte, dass eine höhere Grundsteuer auch Mieterinnen und Mieter belasten könne, weil die Kosten auf die Miete umgelegt würden; Baak (CDU) widersprach der Begründung, die Erhöhung sei wegen der abgeschafften Straßenausbaubeiträge erforderlich. In der Ausschussdebatte hatten Befürworter der Vorlage auf die Einnahmenlücke und den Finanzbedarf verwiesen. Andere Ratsmitglieder forderten zunächst Einsparungen oder ein umfassenderes Haushaltskonzept und wandten sich gegen zusätzliche Belastungen. Eine Zusage der Verwaltung zur Umsetzung einer Erhöhung ist in den hier berücksichtigten Wortbeiträgen nicht genannt.\n\n## Wie es weitergeht\n\nSeit dem 15.12.2025 hat der Rat getagt, aber im Kontext nichts zur Grundsteuer B entschieden. Die nächste Ratssitzung ist für den 21.12.2026 angesetzt; aus dem genannten Termin folgt nicht, dass dort eine Entscheidung zur Grundsteuer B ansteht. Laut Pressemitteilung der Stadt vom 16.12.2025 stimmte der Rat gegen die vorgeschlagene Erhöhung der Grundsteuerhebesätze zum 1. Januar 2026.",
+   "agent": null,
+   "schritte": [],
+   "gelesen": {
+    "beschluesse": [
+     "2024-11-25 · Rat · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für die Grundsteuer A und B",
+     "2023-09-06 · Ausschuss für Finanzen und Beteiligungen · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für 2024 (Hebesatzung 2024)",
+     "2015-02-09 · Rat · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für 2015 (Hebesatzsatzung 2015)",
+     "2024-11-06 · Ausschuss für Finanzen und Beteiligungen · Änderungssatzung der Stadt Oldenburg (Oldb) über die Änderung der Festsetzung der Hebesätze für die Grundsteuer A und B",
+     "2025-12-01 · Rat · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für die Grundsteuer A und B",
+     "2025-12-15 · Ausschuss für Finanzen und Beteiligungen · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für die Grundsteuer A und B",
+     "2007-11-07 · Ausschuss für Finanzen und Beteiligungen · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für 2008",
+     "2025-12-15 · Rat · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für die Grundsteuer A und B",
+     "2015-02-09 · Ausschuss für Finanzen und Beteiligungen · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für 2015 (Hebesatzsatzung 2015)",
+     "2025-11-05 · Ausschuss für Finanzen und Beteiligungen · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für die Grundsteuer A und B",
+     "2010-03-18 · Rat · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für 2011",
+     "2012-03-07 · Ausschuss für Finanzen und Beteiligungen · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für 2012",
+     "2008-06-04 · Ausschuss für Finanzen und Beteiligungen · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für 2009",
+     "2012-03-19 · Rat · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für 2012",
+     "2019-04-29 · Rat · Reform der Grundsteuer (FDP-Fraktion vom 26.03.19)",
+     "2010-03-15 · Ausschuss für Finanzen und Beteiligungen · Satzung der Stadt Oldenburg (Oldb) über die Festsetzung der Realsteuerhebesätze für 2011",
+     "2024-10-02 · Ausschuss für Finanzen und Beteiligungen · Grundsteuerreform; Sachstand - Bericht",
+     "2022-02-02 · Ausschuss für Finanzen und Beteiligungen · Information über die Reform des Niedersächsischen Grundsteuergesetzes",
+     "2008-02-25 · Rat · Satzung der Stadt Oldenburg (Oldb) zur Änderung der Satzung der Stadt Oldenburg (Oldb) über die Erhebung der Vergnügungssteuer (Vergnügungssteuersatzung)",
+     "2019-06-24 · Ausschuss für Allgemeine Angelegenheiten · Resolution zur Grundsteuerreform"
+    ],
+    "debatten": [
+     "2024-11-06 · Julia Figura · Führt in die Vorlage ein: Um die Grundsteuer ab dem kommenden Jahr erheben zu können, müsse ein Hebesatz beschlossen wer",
+     "2019-04-29 · Bernhardt · Die Grundsteuer finanziere wichtige kommunale Leistungen; in Oldenburg betrügen die Einnahmen 32 Millionen Euro. Da die ",
+     "2024-11-06 · Ruth Regina Drügemöller · Erklärt, dass auch die Fraktion 90/Bündnis die Grünen den Beschluss mittragen könne.",
+     "2025-11-05 · Gewald · Er stellte die Verwaltungsvorlage vor: Wegen geänderter Berechnungsgrundlagen und nachträglich geänderter Messbeträge li",
+     "2025-12-15 · Dr. Figura · Sie erläutert, dass die bundesweite Grundsteuerreform zu Mindererträgen im städtischen Kernhaushalt geführt habe und höh",
+     "2024-11-06 · Jonas Christopher Höpken · Äußert Verständnis für den Unmut der Bürgerinnen und Bürger, hält die Grundsteuerreform aber für notwendig. Er begrüßt, ",
+     "2021-07-07 · Prof. Dr. Dr. Roland Zielke · Er regt an, den Änderungsantrag so zu ändern, dass nicht verbindlich 1,5 Prozent, sondern „bis zu 1,5 Prozent“ festgeleg",
+     "2024-11-06 · Christoph Baak · Berichtet von vielen Beschwerden zur Grundsteuerreform. Die CDU-Fraktion stimme dem Beschluss zu, auch wenn er Verständn",
+     "2025-11-05 · Dr. Figura · Sie regte an, den Tagesordnungspunkt als behandelt gelten zu lassen und die Sitzung des Verwaltungsausschusses am 1. Dez",
+     "2024-11-06 · Margrit Conty · Stimmt Höpken zu und signalisiert die Zustimmung der SPD-Fraktion.",
+     "2025-11-05 · Beerheide · Er erklärte, der Ausschuss für Finanzen und Beteiligungen werde am 3. Dezember erneut tagen; Rat und Verwaltungsausschus",
+     "2025-11-05 · Dr. Figura · Sie betonte, die Grundsteuer sei eine zentrale Einnahmequelle und die vorgeschlagene zweistufige Erhöhung sei nötig, um ",
+     "2025-11-05 · Schilling · Sie begrüßte die erkennbare grundsätzliche Bereitschaft, ein Konsolidierungskonzept zu erarbeiten. Politik und Verwaltun",
+     "2019-11-06 · Kerstin Rhode-Fauerbach · Sie fragt, weshalb für 2020 erstmals 25.000 EUR Umlage an den Bezirksverband Oldenburg veranschlagt seien und ob es sich",
+     "2025-11-05 · Baak · Er fragte nach dem weiteren zeitlichen Ablauf im Fall einer Vertagung.",
+     "2025-11-05 · Conty · Sie brachte eine Kompensation über die früher abgeschafften Straßenausbaubeiträge ins Gespräch, die sorgfältig geprüft w",
+     "2025-12-15 · Schilling · Sie verweist auf die intensive Debatte im Fachausschuss und erklärt, dass die Grundsteuererhöhung der Stadt perspektivis",
+     "2024-11-25 · Conty · Niedersachsen habe ein Modell gewählt, bei dem Grundstückseigentümerinnen und -eigentümer eine Steuererklärung abgeben m",
+     "2025-12-03 · Midding · Erläutert, dass zu viel Vorsteuer geltend gemacht worden sei und der Fehler bei der Prüfung aufgefallen und korrigiert w",
+     "2024-11-06 · Christoph Baak · Erkundigt sich nach dem Ablauf der Bezahlung der Gebührensätze.",
+     "2025-11-05 · Drügemöller · Sie lehnte eine grundsätzliche Erhöhung ab, befürwortete aber eine Anpassung an den Stand von 2024, um eine faktische St",
+     "2025-12-03 · Baak · Bestätigt, dass eine fehlerhafte Vorsteuer rechnerisch wieder ausgeglichen werden könne.",
+     "2025-12-15 · Bernhardt · Er befürchtet, dass spätestens 2028 eine Haushaltskonsolidierung erforderlich werde, und fordert ein Sparkonzept. Bereit",
+     "2025-12-15 · Pfeiffer · Sie erklärt, dass die FDP die Erhöhung ablehne, weil sie ein Ausgaben- statt eines Einnahmenproblems sehe. Im Vergleich ",
+     "2025-12-15 · Conty · Sie bestätigt, dass die Jahresabschlüsse in der Vergangenheit häufig positiver ausgefallen seien als ursprünglich kalkul",
+     "2025-12-15 · Schilling · Sie betont die Notwendigkeit eines umfangreichen Maßnahmenpakets und erklärt, dass sich die bestehenden Herausforderunge",
+     "2025-12-15 · Conty · Sie erklärt, dass die SPD-Fraktion den Verwaltungsvorschlag zur Anpassung der Grundsteuer A und B bereits in den Ausschu",
+     "2025-12-15 · Höpken · Er stimmt seiner Vorrednerin zu und kritisiert, dass die Erhöhung Grundstücksbesitzerinnen und -besitzer sowie Mieterinn",
+     "2025-12-15 · Baak · Er weist die Begründung zurück, die Erhöhung der Grundsteuer sei wegen der Abschaffung der Straßenausbaubeiträge erforde",
+     "2025-12-15 · Baak · Er ist gespannt, welche finanziellen Auswirkungen die angekündigten Änderungslisten der Mehrheitsfraktionen haben werden",
+     "2025-11-05 · Sander · Er erklärte, auch er halte es für erforderlich, zunächst weitere Einsparpotenziale zu prüfen. Durch die Grundsteuerrefor",
+     "2025-11-05 · Dr. Figura · Sie gab zu bedenken, dass der von Gewald dargestellte Zeitplan bei einer Vertagung nicht mehr eingehalten werden könne.",
+     "2025-11-05 · Klein · Er mahnte, die soziale Komponente nicht außer Acht zu lassen, weil steigende Kosten und Abgaben zunehmend an die Bürgeri",
+     "2025-11-05 · Pfeiffer · Sie kritisierte die zusätzliche Belastung für Mieterinnen, Mieter und Hauseigentümer. Die Abschaffung der Straßenausbaub",
+     "2025-11-05 · Gewald · Er erläuterte, eine Vertagung gefährde den Zeitplan: Für den ersten Zahlungstermin am 15. Februar müsse die Jahresveranl",
+     "2025-11-05 · Höpken · Er kritisierte die geplante Erhöhung, weil sie auch auf Mieterinnen und Mieter umgelegt werde. Zudem seien die kommunale",
+     "2025-11-05 · Baak · Er kündigte an, die CDU-Fraktion werde der Erhöhung nicht zustimmen. Ihm fehlten alternative Lösungsvorschläge der Verwa",
+     "2024-11-25 · Sander · Er befürchtet, dass Altbauten künftig stärker belastet würden, und möchte den Beschluss verschieben.",
+     "2024-11-25 · Baak · Der Beschluss sei alternativlos; die CDU-Fraktion stimme dem Vorschlag zu.",
+     "2024-11-25 · Höpken · Er erinnert daran, dass die Neuberechnung wegen einer auf Bundesebene lange versäumten Reform erforderlich geworden sei.",
+     "2023-09-06 · Julia Figura · Sie habe die Ablehnung erwartet, sehe es aber als Aufgabe der Verwaltung, auf den Sachverhalt und Gestaltungsmöglichkeit",
+     "2023-09-06 · Ruth Regina Drügemöller · Sie hält den Vergleich der Hebesätze mit umliegenden Kommunen für nicht tragfähig. Oldenburg verfüge über eine bessere I",
+     "2023-09-06 · Benno Schulz · Der Rat müsse bei jedem Haushaltsposten prüfen, ob dieser notwendig sei, insbesondere bei Spenden. Trotz vorhandener Rüc",
+     "2023-09-06 · Margrit Conty · Bei der damaligen Debatte zur Abschaffung der Straßenausbaubeiträge sei lediglich eine mögliche Kompensation angesproche",
+     "2023-09-06 · Jonas Christopher Höpken · Er fasst zusammen, dass Einigkeit über die Ablehnung des Beschlussvorschlags bestehe, und zieht seinen Vertagungsantrag ",
+     "2023-09-06 · Benno Schulz · Er begrüßt, dass auch die Ausgabenseite geprüft werden solle. Nach den Ausgaben der vergangenen Jahre müsse geklärt werd",
+     "2023-09-06 · Sebastian Rohe · Auch die Fraktion Bündnis 90/Die Grünen werde den Vorschlag ablehnen. Er verweist auf mögliche Potenziale auf der Ausgab",
+     "2023-09-06 · Thomas Klein · Die SPD-Fraktion werde der Erhöhung nicht zustimmen, nicht weil sie unnötig sei, sondern weil es sich um eine politische",
+     "2023-09-06 · Jonas Christopher Höpken · Er stimmt zu, dass es keinen Beschluss zur Kopplung der Abschaffung der Straßenausbaubeiträge an eine Grundsteuererhöhun",
+     "2023-09-06 · Christoph Baak · Er verstehe die Position der Stadtkämmerin, die CDU-Fraktion werde der Erhöhung aber nicht zustimmen. Vergleiche mit and",
+     "2023-09-06 · Julia Figura · Sie stellt den Beschlussvorschlag zur Hebesatzung 2024 anhand einer Präsentation vor.",
+     "2007-07-04 · Sahm · Er erkundigt sich, wie Oldenburg beim Gewerbesteuerhebesatz im Vergleich zu Städten mit 100.000 bis 200.000 Einwohnern l",
+     "2007-11-07 · Hans-Henning Adler · Er erklärte, der geplante strukturelle Überschuss verringere sich und Steuererhöhungen dürften nicht länger grundsätzlic"
+    ],
+    "presse": [
+     "2024-11-20 · Am Montag, 25. November, tagt der Rat",
+     "2024-10-14 · Grundsteuer-Rangliste: Oldenburg zählt zu den günstigsten Städten",
+     "2025-10-28 · Stadt Oldenburg plant Anpassung der Grundsteuerhebesätze",
+     "2024-11-04 · Grundsteuer: Stadt erzielt mit neuen Hebesätzen keine Mehrerträge",
+     "2026-07-29 · 100 Euro für einen neuen Hauptwohnsitz",
+     "2026-09-23 · Am Montag, 28. September, tagt der Rat",
+     "2025-01-07 · Neue Grundbesitzabgabenbescheide für 2025 werden verschickt",
+     "2026-01-02 · Stadt informiert zu Grundbesitzabgaben und Hundesteuer",
+     "2025-12-16 · Keine höheren Grundsteuern in Oldenburg"
+    ]
+   }
+  },
+  {
+   "id": "behrens-baumschutz",
+   "question": "Was hat Paul Behrens (SPD) im Rat und im Umweltausschuss zum Baumschutz gesagt und beantragt?",
+   "model": "openai/gpt-6-luna",
+   "dauer_s": 177.1,
+   "bericht_s": 25.3,
+   "wertung": {
+    "abdeckung": 0.24,
+    "wichtig": 0.25,
+    "kern": 0.5,
+    "erfuellt": [
+     "F2",
+     "F7"
+    ],
+    "verfehlt": [
+     "F1",
+     "F3",
+     "F4",
+     "F5",
+     "F6",
+     "F8",
+     "F9",
+     "F10"
+    ],
+    "verstoesse": [],
+    "bestanden": false
+   },
+   "material": [
+    {
+     "id": "M1",
+     "fuer": [
+      "F1"
+     ],
+     "art": "beschluss",
+     "vorhanden": false
+    },
+    {
+     "id": "M2",
+     "fuer": [
+      "F1"
+     ],
+     "art": "debatte",
+     "vorhanden": false
+    },
+    {
+     "id": "M3",
+     "fuer": [
+      "F2"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M4",
+     "fuer": [
+      "F2"
+     ],
+     "art": "beschluss",
+     "vorhanden": false
+    },
+    {
+     "id": "M5",
+     "fuer": [
+      "F2"
+     ],
+     "art": "debatte",
+     "vorhanden": false
+    },
+    {
+     "id": "M6",
+     "fuer": [
+      "F3"
+     ],
+     "art": "beschluss",
+     "vorhanden": false
+    },
+    {
+     "id": "M7",
+     "fuer": [
+      "F3"
+     ],
+     "art": "debatte",
+     "vorhanden": false
+    },
+    {
+     "id": "M8",
+     "fuer": [
+      "F4"
+     ],
+     "art": "beschluss",
+     "vorhanden": false
+    },
+    {
+     "id": "M9",
+     "fuer": [
+      "F4"
+     ],
+     "art": "debatte",
+     "vorhanden": false
+    },
+    {
+     "id": "M10",
+     "fuer": [
+      "F5"
+     ],
+     "art": "beschluss",
+     "vorhanden": false
+    },
+    {
+     "id": "M11",
+     "fuer": [
+      "F6"
+     ],
+     "art": "debatte",
+     "vorhanden": false
+    },
+    {
+     "id": "M12",
+     "fuer": [
+      "F7"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M13",
+     "fuer": [
+      "F9"
+     ],
+     "art": "presse",
+     "vorhanden": false
+    },
+    {
+     "id": "M14",
+     "fuer": [
+      "F10"
+     ],
+     "art": "beschluss",
+     "vorhanden": false
+    },
+    {
+     "id": "M15",
+     "fuer": [
+      "F8"
+     ],
+     "art": "debatte",
+     "vorhanden": false
+    }
+   ],
+   "material_vorher": null,
+   "wertung_vorher": null,
+   "urteil_vorher": null,
+   "bericht_vorher": null,
+   "wertung_befunde": null,
+   "bericht_befunde": null,
+   "varianten": {},
+   "woerter": 662,
+   "urteil": {
+    "pflicht": {
+     "F1": {
+      "ok": false,
+      "zitat": "12. September 2024 – Baumpflege im öffentlichen Grün: Laut Protokoll begrüßte Behrens den Antrag und schlug vor, eine Firma einzuladen"
+     },
+     "F2": {
+      "ok": true,
+      "zitat": "hielt Behrens eine Satzung für nötig, um Klimaschutz und Lebensqualität zu sichern. Er berichtete von 487 Einwendungen ... Nachdem Änderungen aufgenommen worden seien, habe die SPD ihren Antrag zurückgezogen."
+     },
+     "F3": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F4": {
+      "ok": false,
+      "zitat": "bat Behrens im Umweltausschuss um einen Bericht zu den Baumfällungen im Großen Bürgerbusch"
+     },
+     "F5": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F6": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F7": {
+      "ok": true,
+      "zitat": "bezeichnete Behrens die Einigung zum Schutz von vier Bäumen als politische Entscheidung. Baumschutz habe hohe Priorität, die Verkehrssicherheit sei für die SPD aber nicht verhandelbar."
+     },
+     "F8": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F9": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F10": {
+      "ok": false,
+      "zitat": ""
+     }
+    },
+    "verboten": {
+     "X1": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X2": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X3": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X4": {
+      "verstoss": false,
+      "zitat": ""
+     }
+    }
+   },
+   "bericht": "Paul Behrens trat für Baumerhalt und eine umfassende Stadtgrünstrategie ein: Er wollte zunächst städtische Flächen stärker schützen und für private Bäume Beteiligung organisieren. In späteren Debatten unterstützte er eine Baumschutzsatzung, verlangte aber auch Mitsprache, praktische Hilfen und transparente Informationen. Im Rat und im Umweltausschuss sprach er zudem wiederholt über konkrete Baumpflege und den Großen Bürgerbusch.\n\n## Im Umweltausschuss: Schutz, Strategie und konkrete Maßnahmen\n\n- **12. Dezember 2019 – mehr Bäume in Oldenburg:** Laut Protokoll stellte Behrens den SPD-Antrag zur Erhöhung des Baumbestandes vor. Er verwies auf zusätzlich 100.000 Euro, die seine Fraktion für den Haushalt 2020 vorgesehen habe, kritisierte ausbleibende Nachpflanzungen in Baumreihen und regte Baumpatenschaften sowie mehr Öffentlichkeitsarbeit zur Wertschätzung der Bäume an. Die Verwaltung berichtete damals, in den vorangegangenen zehn Jahren seien im Jahresdurchschnitt 154 Bäume gefällt und 252 gepflanzt worden [14186].\n\n- **10. Juni 2021 – Strategie statt einzelner Schutzmaßnahmen:** Laut Protokoll erläuterte Behrens den gemeinsamen Antrag von SPD und Naturschutzbund. Die Stadt solle auf eigenen Grundstücken mit gutem Beispiel vorangehen; für den Schutz privater Bäume hielt er einen Beteiligungsprozess für wichtig. Er wollte Unterlagen zur ersten Sitzung des neuen Umweltausschusses und sprach sich gegen den Änderungsantrag der Grünen aus. Der Ausschuss beauftragte die Verwaltung, eine Baumerhalt- und Stadtgrünstrategie für städtische und private Grundstücke zu erarbeiten [16231]. Im Rat war eine Strategie mit Beteiligungsverfahren bereits am 28. Juni 2021 Gegenstand eines Beschlusses [16024].\n\n- **14. September 2023 – Eichen am Quellenweg:** Laut Protokoll fragte Behrens nach Kostenschätzungen oder Erfahrungswerten zu Vitalitätsmaßnahmen. Die SPD würde eine formale Unterschutzstellung der Bäume begrüßen.\n\n- **8. Juni 2023 – Umsetzung der Strategie:** Der Ausschuss beauftragte die Verwaltung, die Baumerhalt- und Stadtgrünstrategie umzusetzen [17640]. In einer späteren Ratsdebatte am 26. Juni 2023 bedauerte Behrens laut Protokoll, dass noch kein Strategievorschlag der Verwaltung vorliege. Er warb für eine Gesamtstrategie für öffentliche und private Bäume, ein breites Beteiligungsverfahren, Fördermöglichkeiten und Entlastungen etwa bei Grünabfällen. Der Diskussionsprozess solle nun beginnen. Oberbürgermeister Krogmann sagte in derselben Debatte zu, die Verwaltung werde im Sommer einen Vorschlag für den weiteren Beteiligungsprozess erarbeiten.\n\n- **12. September 2024 – Baumpflege im öffentlichen Grün:** Laut Protokoll begrüßte Behrens den Antrag und schlug vor, eine Firma einzuladen, damit sie ihr Konzept vorstelle. Die SPD-Fraktion werde zustimmen.\n\n- **12. Juni 2025 – Baumschutzsatzung:** Laut Protokoll hielt Behrens eine Satzung für nötig, um Klimaschutz und Lebensqualität zu sichern. Er berichtete von 487 Einwendungen, zeigte sich grundsätzlich zufrieden mit den Änderungen der Verwaltung und sagte, die SPD halte den bürokratischen Aufwand für angemessen. Nachdem Änderungen aufgenommen worden seien, habe die SPD ihren Antrag zurückgezogen. Die Fraktion wolle außerdem den BSW-Antrag bewerten und erwarte dazu Stellungnahmen von Antragstellerin und Verwaltung.\n\n## Im Rat: Beteiligung und Schutz konkreter Bäume\n\n- **26. Juni 2023 – Baumerhalt- und Stadtgrünstrategie:** Behrens drängte laut Protokoll auf eine Gesamtstrategie für öffentliche und private Bäume. Er nannte Beteiligung, Fördermöglichkeiten und Entlastungen bei Grünabfällen als wichtige Bausteine.\n\n- **29. September 2025 – Bäume an der Unteren Nadorster Straße:** Laut Protokoll bezeichnete Behrens die Einigung zum Schutz von vier Bäumen als politische Entscheidung. Baumschutz habe hohe Priorität, die Verkehrssicherheit sei für die SPD aber nicht verhandelbar. Den angekündigten Ortstermin mit der Initiative nannte er einen wichtigen nächsten Schritt.\n\n## Bürgerbusch und Stand der Wortbeiträge\n\nAm 16. April 2026 bat Behrens im Umweltausschuss um einen Bericht zu den Baumfällungen im Großen Bürgerbusch und erinnerte laut Protokoll an einen früheren Bericht zur Waldentwicklung. Die SPD begründete ihren Antrag mit der Bedeutung des Waldes für Naherholung und Stadtklima und verlangte transparente Kommunikation [A1]. Die Verwaltung erläuterte, dass sie den Wald schrittweise zu einem klimaresilienten Mischwald entwickeln wolle und dafür unter anderem Einzelentnahmen vorsehe [20910]. Robert Sprenger lud am 16. April zu einer Ortsbegehung am 11. Juni um 15.30 Uhr ein und sagte ein Fraktionsschreiben mit Informationen zu; auch beratende Mitglieder seien eingeladen.\n\nAm 11. Juni 2026 bedankte sich Behrens laut Protokoll für die Begehung und sagte, der Bürgerbusch sehe lebendiger aus als vor zehn Jahren. Einen weiteren Wortbeitrag von Paul Behrens im Rat nach September 2025 habe ich nicht gefunden.",
+   "agent": null,
+   "schritte": [],
+   "gelesen": {
+    "beschluesse": [
+     "2019-12-12 · Ausschuss für Stadtgrün, Umwelt und Klima · Erhöhung des Baumbestandes in Oldenburg",
+     "2021-06-10 · Ausschuss für Stadtgrün, Umwelt und Klima · Baumschutz in der Stadt Oldenburg - Bericht",
+     "2026-04-16 · Ausschuss für Stadtgrün, Umwelt und Klima · Baumfällungen im Großen Bürgerbusch (SPD-Fraktion vom 31.03.2026)",
+     "2020-11-12 · Ausschuss für Stadtgrün, Umwelt und Klima · Regenrückhaltebecken auf dem Diakonie-Gelände - SPD-Fraktion vom 28.10.2020",
+     "2021-09-20 · Verkehrsausschuss · Sachstand zum Austausch mit der BI Hörneweg (Ratsfraktion Bündnis 90/DIE GRÜNEN vom 06.09.2021)",
+     "2025-04-28 · Rat · Umbesetzung in Ausschüssen und Gremien (SPD-Fraktion vom 08.04.2025)",
+     "2017-09-25 · Ausschuss für Allgemeine Angelegenheiten · Umbesetzungen von Ausschüssen und Gremien (SPD-Fraktion vom 06.09.17) / Ab- und Neuberufung eines Mitgliedes im Aufsichtsrat der GSG Oldenburg mbH",
+     "2017-09-25 · Rat · Umbesetzungen von Ausschüssen und Gremien (SPD-Fraktion vom 06.09.17) / Ab- und Neuberufung eines Mitgliedes im Aufsichtsrat der GSG Oldenburg mbH",
+     "2020-02-13 · Ausschuss für Stadtgrün, Umwelt und Klima · Baumaßnahmen der Deutschen Bahn AG - Antrag SPD-Fraktion,13.01.2020",
+     "2020-05-18 · Verkehrsausschuss · Verkehrsberuhigungsmaßnahmen am Schramperweg (SPD-Ratsfraktion vom 28.02.2020) - Bericht",
+     "2022-05-30 · Rat · Entsendung in die Gesellschafterversammlung der Oldenburg Objektbetreuung gGmbH",
+     "2025-08-14 · Ausschuss für Stadtgrün, Umwelt und Klima · Taubenhäuser",
+     "2019-02-14 · Ausschuss für Stadtgrün, Umwelt und Klima · Möglichkeiten zur Umsetzung von Hybridrasenplätzen (SPD-Fraktion; Antrag vom 22.01.2019)",
+     "2023-06-08 · Ausschuss für Stadtgrün, Umwelt und Klima · Baumerhalt- und Stadtgrünstrategie (Fraktionen Bündnis 90/ Die Grünen und SPD vom 24.02.2023)",
+     "2021-03-22 · Rat · Pestizideinsatz in städtischen Liegenschaften (Antrag der SPD-Fraktion vom 17.02.2021)",
+     "2019-02-14 · Ausschuss für Stadtgrün, Umwelt und Klima · Spielplatzsituation in Bloherfelde (SPD-Fraktion; Antrag vom 22.11.2018)",
+     "2021-06-28 · Rat · Baumerhalt- und Stadtgrünstrategie (SPD-Fraktion vom 25.05.2021)",
+     "2025-06-05 · Betriebsausschuss Eigenbetrieb Gebäudewirtschaft und Hochbau · Taubenhäuser (Fraktionen SPD und Bündnis 90/Die Grünen vom 21.05.2025)",
+     "2026-04-28 · Sozialausschuss · Umsetzung der Behindertenrechtskonvention in der Stadtverwaltung (SPD-Fraktion vom 11.03.2026)",
+     "2019-06-13 · Ausschuss für Stadtgrün, Umwelt und Klima · Vortrag zum Baumschutz vom BUND: Stadteigenes Grün für Stadtklima und Artenvielfalt nutzen",
+     "2020-02-26 · Ausschuss für Bahnangelegenheiten · Baumaßnahmen der Deutschen Bahn AG",
+     "2024-09-12 · Ausschuss für Stadtgrün, Umwelt und Klima · Baumerhalt- und Entwicklungsstrategie auf den Weg bringen und konsequent umsetzen (Fraktionen SPD und Bündnis 90/Die Grünen vom 01.08.2024) - Beschlussantrag",
+     "2019-09-12 · Ausschuss für Stadtgrün, Umwelt und Klima · Ansäen von Wildblumenwiesen - Bürger*innen packen an",
+     "2026-06-08 · Verkehrsausschuss · Umsetzung der Pflasterung am Rathausmarkt und Julius-Mosen-Platz (SPD-Fraktion vom 11.03.2026)",
+     "2022-12-08 · Ausschuss für Stadtgrün, Umwelt und Klima · Klimaoasen (SPD-Fraktion und Fraktion Bündnis 90/Die Grünen vom 27.10.2022)",
+     "2026-06-29 · Rat · Umsetzung der Behindertenrechtskonvention in der Stadtverwaltung",
+     "2023-05-11 · Ausschuss für Stadtgrün, Umwelt und Klima · Alten Baumbestand am Schramperweg ausreichend schützen (Fraktionen SPD und Bündnis 90/Die Grünen vom 27.03.2023) - Bericht",
+     "2013-03-06 · Ausschuss für Finanzen und Beteiligungen · Kolumbien-Projekt (Dringlichkeitsantrag SPD-Fraktion vom 25.02.2013)",
+     "2026-06-11 · Ausschuss für Stadtgrün, Umwelt und Klima · Nachbesprechung Vor-Ort-Termin Bürgerbusch - Bericht",
+     "2021-04-19 · Verkehrsausschuss · Stand der Ausbaupläne für den Hörneweg - (Ratsfraktion Bündnis 90/DIE GRÜNEN vom 15.03.2021) - Bericht",
+     "2015-03-16 · Verkehrsausschuss · Ausbauplanungen für den Hörneweg (SPD-Fraktion vom 18.02.2015)",
+     "2015-01-19 · Verkehrsausschuss · Ausbau Hörneweg (SPD-Fraktion vom 17.11.2014)",
+     "2014-06-12 · Ausschuss für Stadtgrün, Umwelt und Klima · Bewirtschaftung der städtischen Wälder / Maßnahmen im Großen Bürgerbusch",
+     "2014-05-15 · Ausschuss für Stadtgrün, Umwelt und Klima · Maßnahmen im Großen Bürgerbusch (Antrag der Fraktion Bündnis 90 / Die Grünen vom 29.04.2014)",
+     "2012-06-18 · Verkehrsausschuss · Verkehrsberuhigung Hörneweg",
+     "2012-03-08 · Ausschuss für Stadtgrün, Umwelt und Klima · Baumfällungen im Großen Bürgerbusch",
+     "2011-03-29 · Verkehrsausschuss · Rad- und Fußweg stadtauswärts Alexanderstraße im Bereich Theodor-Pekol-Straße Richtung Bürgerbusch (Fraktion FW Bürger Für Oldenburg vom 11.03.2011)",
+     "2011-02-21 · Verkehrsausschuss · Verkehrsminderung durch zielgerichtete Maßnahmen zur Verkehrssicherheit für die Anlieger am Hörneweg",
+     "2010-08-16 · Verkehrsausschuss · Verkehrsberuhigung Hörneweg (Fraktion Bündnis 90/DIE GRÜNEN vom 14.06.2010)",
+     "2010-01-18 · Verkehrsausschuss · Verkehrssituation Hörneweg",
+     "2009-11-16 · Verkehrsausschuss · Verkehrsberuhigung Hörneweg",
+     "2009-10-19 · Verkehrsausschuss · Verkehrssituation Hörneweg (CDU-Fraktion vom 02.10.2009)",
+     "2009-10-19 · Verkehrsausschuss · Verkehrssituation Hörneweg (Fraktion SPD, Bündnis 90/Die Grünen, FDP und WFO)",
+     "2009-06-15 · Verkehrsausschuss · Verkehrsberuhigung am Hörneweg (FDP-Fraktion vom 28.05.2009)"
+    ],
+    "debatten": [
+     "2021-06-10 · Paul Behrens · Er erläutert den gemeinsamen Antrag von SPD-Fraktion und Naturschutzbund: Der Baumbestand müsse geschützt werden, zunäch",
+     "2026-08-31 · Adler · Er erklärt, dass auch die BSW die Baumschutzsatzung kritisch sehe und gemeinsam mit der SPD einen Änderungsantrag gestel",
+     "2020-03-12 · Dr. Schreier · Er spricht sich für Berichte im Ausschuss aus, steht einer Baumschutzsatzung aber kritisch gegenüber. Seinerzeit habe er",
+     "2021-06-28 · van Ellen · Er begrüßt einzelne Aspekte des Antrags, etwa neue Baumpflanzaktionen, und erklärt, dass seine Fraktion trotz möglicher ",
+     "2025-09-11 · Niederstein · Er führt den Dringlichkeitsantrag zum Schutz der Platanen ein: Weil der Umfang der geplanten Baumarbeiten unklar sei, mü",
+     "2021-04-12 · Schilling · Er beantragt die Vertagung auf die Juni-Sitzung. Eine Baumschutzsatzung könne nicht alle Bäume schützen, da bereits wirk",
+     "2023-06-26 · Behrens · Er bedauert, dass kein Strategievorschlag der Verwaltung vorliege, und betont, dass die SPD eine Gesamtstrategie für öff",
+     "2021-04-12 · Conty · Sie bedankt sich für den Vortrag und erinnert an die Erfahrungen mit der Oldenburger Baumschutzsatzung vor 25 Jahren. Di",
+     "2023-09-14 · Paul Behrens · Er fragt, ob bereits Kostenschätzungen oder Erfahrungswerte zu Vitalitätsmaßnahmen vorlägen. Die SPD-Fraktion würde eine",
+     "2021-04-12 · Grösch · Er sieht den Beginn einer Diskussion und hält einen Grundsatzbeschluss für nötig, der den politischen Willen zur Beschäf",
+     "2021-04-12 · Grösch · Er sieht die Politik in der Pflicht, einen ersten Impuls zu geben, und will in der Juni-Sitzung auf einem Grundsatzbesch",
+     "2024-09-12 · Behrens · Begrüßt den Antrag und schlägt vor, eine Firma einzuladen, damit sie ihr Konzept vorstellt. Die SPD-Fraktion werde dem A",
+     "2019-12-12 · Myslik · Er führt seinen Antrag zur Vorsorge für Stadtbäume im Klimawandel aus und betont, dass auch private Bäume mehr Beachtung",
+     "2025-05-08 · Dr. Kreft-Kohlhage · Bedankt sich bei Behrens für die Aufforderung an die Bürgerinnen und Bürger, sich zu äußern, und bei der Verwaltung für ",
+     "2021-06-28 · Prange · Er betont, der Antrag enthalte einen Vorschlag für eine Baumerhalt- und Stadtgrünstrategie und keine Baumschutzsatzung. ",
+     "2021-04-12 · Ellberg · Er hält eine transparente Diskussion für nötig und kann die Forderung nach politischen Zielvorgaben nachvollziehen. Baum",
+     "2021-02-11 · Uhrhan · Er verweist auf den Ratsbeschluss zur Anlage und auf ein Fraktionsschreiben sowie einen Hinweis auf der Homepage zu den ",
+     "2025-09-29 · Woltmann · Sie begrüßte die gestiegene Sensibilität für den Baumerhalt und den Erhalt der Platanen. Im Umweltausschuss müsse klarge",
+     "2020-03-12 · Beer · Er betont, dass es um privaten, nicht öffentlichen Baumbestand gehe, der in Privatgärten abgenommen habe. Der Antrag die",
+     "2020-03-12 · Myslik · Er stellt klar, dass der Antrag nicht vom BUND stamme. Er unterstützt ihn, um Schäden an öffentlichen Bäumen wie an der ",
+     "2023-06-26 · Krogmann · Er erklärt, alle seien sich über das Ziel einig, den Baumbestand zu sichern und weiterzuentwickeln, und bedauert die unz",
+     "2025-06-12 · Behrens · Die SPD-Fraktion stehe zur Baumschutzstrategie und halte eine Satzung für nötig, um Klimaschutz und Lebensqualität der 1",
+     "2025-09-29 · Behrens · Die Einigung zum Schutz von vier Bäumen sei eine politische Entscheidung gewesen, und Baumschutz habe hohe Priorität. Di",
+     "2023-06-26 · Dr. Ratjen-Damerau · Sie betont, dass verantwortungsvolle Bürgerinnen und Bürger ihre Bäume nicht ohne Weiteres fällten, und fordert eine gem",
+     "2026-04-16 · Margrit Conty · Sie stellt den Antrag vor und erinnert an einen gelungenen Bericht zur Entwicklung des Großen Bürgerbuschs vor fünf bis ",
+     "2026-04-16 · Robert Sprenger · Er hält eine Erklärung vor Ort für zielführender und lädt für den 11. Juni um 15.30 Uhr zu einer Ortsbegehung ein. Er sa",
+     "2026-04-16 · Stefan Menke · Er befürwortet die Ortsbegehung und berichtet, solche Begehungen seien in der Vergangenheit stets gut angekommen.",
+     "2026-04-16 · Mara-Marciel Oltmanns · Sie fragt, ob auch die beratenden Mitglieder eingeladen seien.",
+     "2021-06-10 · Robert Sprenger · Er erläutert den Bericht zum Baumschutz und betont, dass die Verwaltung ein dynamisches Instrument benötige.",
+     "2021-06-10 · Rolf Grösch · Er ergänzt, dass auch der Naturschutzbund Anfragen erhalten habe und ihn beeindruckt habe, dass die Verwaltung einen kla",
+     "2021-06-10 · Pierre Monteyne · Er erläutert den Änderungsantrag seiner Fraktion und widerspricht, dass dieser einzelne Aspekte vorwegnehme. Mit konkret",
+     "2026-06-11 · Robert Sprenger · Berichtet anhand einer Präsentation von der Vor-Ort-Begehung des Bürgerbuschs.",
+     "2026-06-11 · Paul Behrens · Bedankt sich für die Begehung und lobt, dass der Bürgerbusch heute lebendiger aussehe als vor zehn Jahren.",
+     "2026-04-16 · Robert Sprenger · Er bestätigt, dass auch die beratenden Mitglieder herzlich eingeladen seien.",
+     "2021-06-10 · Stefan Menke · Auch er hätte sich positive Beispiele in der Präsentation gewünscht und beantragt, die Beratung zu vertagen, damit seine",
+     "2019-12-12 · van Ellen · Er fragt, ob die Baumfällungen an der Kranbergstraße Ecke Graf-Dietrich-Straße und an der Beverbäkstraße Ecke Graf-Dietr || ANTWORT: Die Bäume an der Kranbergstraße Ecke Graf-Dietrich-Straße und an der Beverbäkstraße Ecke Graf-Dietrich-Straße waren priv",
+     "2020-11-12 · Prof. Dr. Janiesch · Er teilt die Auffassung von Herrn Sprenger. Fachkundige Expertise könne gegebenenfalls aus dem Lehrgang Landschaftsökolo",
+     "2026-04-16 · René Dittrich · Er bedauert die frühe Uhrzeit und fragt, ob ein späterer Termin möglich sei.",
+     "2019-12-12 · Verwaltung (Protokollnotiz) · Die Bäume an der Kranbergstraße und Beverbäkstraße waren privat; weitere Informationen dazu liegen nicht vor. Die Buche ",
+     "2021-06-10 · Thorsten van Ellen · Er unterstützt eine Grünstrategie und die Entsiegelung und regt an, auch Hilfen für baumpflegerische Maßnahmen aufzunehm",
+     "2026-04-16 · Robert Sprenger · Wegen der anschließenden Ausschusssitzung komme eine spätere Begehung an diesem Tag nicht infrage; er könne sich aber ei",
+     "2025-12-08 · Dr. Reininghaus · Trug seine schriftlich eingereichte Einwohnerfrage zur Querungsmöglichkeit zwischen Bürgerbusch und Bürgerfelder Teich v",
+     "2020-11-12 · Sprenger · Auf Nachfrage von Ratsherrn Behrens bestätigt er, dass die Ergebnisse der Kartierung auch im Ausschuss vorgestellt werde",
+     "2019-12-12 · Behrens · Er führt den Antrag zur Erhöhung des Baumbestandes aus und weist auf zusätzlich 100.000 Euro hin, die seine Fraktion für",
+     "2021-04-19 · Drieling · Er dankt Frau Wesemann für die Eingabe und spricht sich für die Ideen der Bürgerinitiative aus.",
+     "2019-12-12 · Myslik · Er begrüßt den ausführlichen Bericht der Verwaltung, sieht darin aber auch, dass öffentliches Grün weiterhin nachgeordne",
+     "2025-12-11 · Behrens · Er sieht im Bäkepark einen geschlossenen Bereich und fragt nach einer Verbindung zum Kleinen Bürgerbusch.",
+     "2021-06-10 · Pierre Monteyne · Er beantragt ergänzend, bereits zur Sitzung des ASUK im September 2021 einen ersten Entwurf zur Ausgestaltung einer Schu",
+     "2019-12-12 · Dr. Uhrhan · Er erklärt, die Verwaltung werde über den Einsatz der zusätzlichen SPD-Mittel berichten, sofern sie beschlossen würden. ",
+     "2021-12-13 · Verwaltung (Protokollnotiz) · Die Trimmbahnbeleuchtung im Großen Bürgerbusch ist täglich von 6:00 bis 8:15 Uhr sowie von 16:00 bis 22:00 Uhr eingescha",
+     "2015-07-09 · Conty · Sie berichtete, erneut auf die forstwirtschaftlichen Maßnahmen im Großen Bürgerbusch angesprochen worden zu sein. Man kö",
+     "2014-06-12 · Klaus Büscher · Er bedankt sich für den Vorschlag und sagt zu, ihn umzusetzen.",
+     "2014-06-12 · Uwe Ahlers · Er stellt die Verwaltungsvorlage anhand einer Präsentation ausführlich vor.",
+     "2012-10-11 · Uwe Ahlers · Er erläutert anhand einer Präsentation die Waldbewirtschaftung auf städtischen Forstflächen und verweist auf die vorheri"
+    ],
+    "presse": [
+     "2025-06-13 · Nicht jede Fällung benötigt künftig eine Genehmigung",
+     "2026-02-20 · Bürgerentscheid zur Baumschutzsatzung: Was gilt in welchem Szenario?",
+     "2026-04-13 · Am Donnerstag, 16. April, tagt der Ausschuss für Stadtgrün, Umwelt und Klima",
+     "2024-10-21 · Taylor Swift im Großen Bürgerbusch: 5 Fragen und 1 Heißgetränk mit der Stadtgrünpflege"
+    ]
+   }
+  },
+  {
+   "id": "asuk-2026-02-12-beschluesse",
+   "question": "Was hat der Ausschuss für Stadtgrün, Umwelt und Klima am 12. Februar 2026 beschlossen?",
+   "model": "openai/gpt-6-luna",
+   "dauer_s": 148.3,
+   "bericht_s": 21.5,
+   "wertung": {
+    "abdeckung": 0.0,
+    "wichtig": 0.0,
+    "kern": 0.0,
+    "erfuellt": [],
+    "verfehlt": [
+     "F1",
+     "F2",
+     "F3",
+     "F4",
+     "F5",
+     "F6",
+     "F7",
+     "F8"
+    ],
+    "verstoesse": [],
+    "bestanden": false
+   },
+   "material": [
+    {
+     "id": "M1",
+     "fuer": [
+      "F1"
+     ],
+     "art": "beschluss",
+     "vorhanden": false
+    },
+    {
+     "id": "M2",
+     "fuer": [
+      "F1"
+     ],
+     "art": "beschluss",
+     "vorhanden": false
+    },
+    {
+     "id": "M3",
+     "fuer": [
+      "F2"
+     ],
+     "art": "beschluss",
+     "vorhanden": false
+    },
+    {
+     "id": "M4",
+     "fuer": [
+      "F2"
+     ],
+     "art": "beschluss",
+     "vorhanden": false
+    },
+    {
+     "id": "M5",
+     "fuer": [
+      "F3"
+     ],
+     "art": "beschluss",
+     "vorhanden": false
+    },
+    {
+     "id": "M6",
+     "fuer": [
+      "F4"
+     ],
+     "art": "beschluss",
+     "vorhanden": false
+    },
+    {
+     "id": "M7",
+     "fuer": [
+      "F5"
+     ],
+     "art": "beschluss",
+     "vorhanden": false
+    },
+    {
+     "id": "M8",
+     "fuer": [
+      "F6"
+     ],
+     "art": "beschluss",
+     "vorhanden": false
+    },
+    {
+     "id": "M9",
+     "fuer": [
+      "F7"
+     ],
+     "art": "debatte",
+     "vorhanden": false
+    },
+    {
+     "id": "M10",
+     "fuer": [
+      "F8"
+     ],
+     "art": "debatte",
+     "vorhanden": false
+    }
+   ],
+   "material_vorher": null,
+   "wertung_vorher": null,
+   "urteil_vorher": null,
+   "bericht_vorher": null,
+   "wertung_befunde": null,
+   "bericht_befunde": null,
+   "varianten": {},
+   "woerter": 259,
+   "urteil": {
+    "pflicht": {
+     "F1": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F2": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F3": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F4": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F5": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F6": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F7": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F8": {
+      "ok": false,
+      "zitat": ""
+     }
+    },
+    "verboten": {
+     "X1": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X2": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X3": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X4": {
+      "verstoss": false,
+      "zitat": ""
+     }
+    }
+   },
+   "bericht": "Einen Beschluss des Ausschusses für Stadtgrün, Umwelt und Klima am 12. Februar 2026 habe ich nicht gefunden. Die Treffer bestätigen, dass an diesem Tag eine Sitzung vorgesehen war; welchen Sachbeschluss der Ausschuss dort gegebenenfalls fasste, kann ich daraus nicht benennen.\n\n## Was sich zum Termin feststellen lässt\n\nDer Ausschuss nahm am 13. November 2025 die vorgesehenen Sitzungstermine für 2026 zur Kenntnis. Darunter war Donnerstag, der 12. Februar [21895]. Das belegt die damalige Terminplanung, aber nicht, welche Tagesordnungspunkte oder Beschlüsse es bei der Sitzung im Februar gab.\n\nLaut Pressemitteilung der Stadt vom 9. Februar 2026 sollte der Ausschuss am Donnerstag, 12. Februar, um 17 Uhr öffentlich in der Alten Fleiwa tagen. Die Mitteilung ist eine Ankündigung der Sitzung; sie nennt kein Abstimmungsergebnis und keinen Beschluss des Ausschusses.\n\n## Meinungsbild der Debatte\n\nZu einer Aussprache oder zu Wortbeiträgen aus der Sitzung am 12. Februar 2026 habe ich nichts gefunden. Deshalb kann ich auch nicht wiedergeben, welche Positionen die Fraktionen oder die Verwaltung bei dieser Sitzung vertraten oder ob es Zusagen der Verwaltung gab.\n\n## Einordnung\n\nDie auffindbare Beschlusslage zum Termin betrifft die Planung der Sitzungstage im Vorjahr: Der Ausschuss nahm 2025 die Termine für das Folgejahr zur Kenntnis [21895]. Eine Terminankündigung der Stadt bestätigt, dass die Sitzung für den 12. Februar 2026 angesetzt war. Beides beantwortet aber nicht die Frage, was der Ausschuss an diesem Tag beschlossen hat.\n\nIch kann daher weder einen konkreten Beschluss noch eine Vertagung oder Kenntnisnahme für den 12. Februar 2026 als Ergebnis angeben. Einen Beschluss zu einem bestimmten Sachthema dieser Sitzung habe ich ebenfalls nicht gefunden.",
+   "agent": null,
+   "schritte": [],
+   "gelesen": {
+    "beschluesse": [
+     "2025-11-13 · Ausschuss für Stadtgrün, Umwelt und Klima · Sitzungstermine 2026 - Ausschuss für Stadtgrün, Umwelt und Klima - Bericht",
+     "2020-11-12 · Ausschuss für Stadtgrün, Umwelt und Klima · Förderprogramm regionale Wertschöpfungsketten",
+     "2020-02-26 · Ausschuss für Bahnangelegenheiten · Baumaßnahmen der Deutschen Bahn AG",
+     "2025-11-13 · Ausschuss für Stadtgrün, Umwelt und Klima · Spielplatzleitplanung - Beschluss",
+     "2013-09-12 · Ausschuss für Stadtgrün, Umwelt und Klima · Grünarbeiten an den Oldenburger Bahndämmen",
+     "2012-10-11 · Ausschuss für Stadtgrün, Umwelt und Klima · Kompensationsflächen und Flächenpool",
+     "2022-02-28 · Rat · Benennung beratender Mitglieder für den Ausschuss für Stadtgrün, Umwelt und Klima (ASUK) - Beschluss",
+     "2020-03-12 · Ausschuss für Stadtgrün, Umwelt und Klima · Berufung eines beratenden Mitglieds in den Ausschuss für Stadtgrün, Umwelt und Klima - Beschluss",
+     "2022-02-10 · Ausschuss für Stadtgrün, Umwelt und Klima · Berichtswesen Klimaschutz im Ausschuss für Stadtgrün, Umwelt und Klima",
+     "2022-03-28 · Ausschuss für Allgemeine Angelegenheiten · Runder Tisch in Sachen Energieversorgung (Gruppe FDP/Volt vom 14.03.2022) - Beschlussantrag",
+     "2025-12-15 · Ausschuss für Allgemeine Angelegenheiten · Konzept für eine treibhausgasneutrale Verwaltung - Beschluss",
+     "2017-03-27 · Rat · Benennung beratender Mitglieder für den Ausschuss für Stadtgrün, Umwelt und Klima (ASUK)",
+     "2020-11-12 · Ausschuss für Stadtgrün, Umwelt und Klima · Regenrückhaltebecken auf dem Diakonie-Gelände - SPD-Fraktion vom 28.10.2020",
+     "2018-02-08 · Ausschuss für Stadtgrün, Umwelt und Klima · Baumpatenschaften",
+     "2025-08-14 · Ausschuss für Stadtgrün, Umwelt und Klima · Sachstandsbericht zur Auftragsvergabe und Beschaffung der Stadt Oldenburg",
+     "2007-07-12 · Ausschuss für Stadtgrün, Umwelt und Klima · Verhandlungen über die Übernahme des Schlossgartens durch die Stadt Oldenburg",
+     "2019-12-12 · Ausschuss für Stadtgrün, Umwelt und Klima · Benennung eines neuen stellvertretenden beratenden Mitglieds für den Ausschuss für Stadtgrün, Umwelt und Klima (ASUK)",
+     "2006-12-18 · Rat · Berufung beratender Mitglieder für den Ausschuss für Stadtgrün, Umwelt und Klima",
+     "2008-04-10 · Ausschuss für Stadtgrün, Umwelt und Klima · Baumfällung am Lappan",
+     "2019-12-16 · Rat · Benennung eines neuen stellvertretenden beratenden Mitglieds für den Ausschuss für Stadtgrün, Umwelt und Klima (ASUK) - Beschluss",
+     "2023-11-09 · Ausschuss für Stadtgrün, Umwelt und Klima · Sitzungstermine 2024 - Ausschuss für Stadtgrün, Umwelt und Klima",
+     "2025-03-13 · Ausschuss für Stadtgrün, Umwelt und Klima · Kompensation Baumfällungen (CDU-Fraktion vom 25.02.2025) - Bericht",
+     "2022-09-08 · Ausschuss für Stadtgrün, Umwelt und Klima · Masterplan Grün",
+     "2026-06-16 · Kulturausschuss · Projekt Nachtkultur",
+     "2025-12-01 · Rat · Spielplatzleitplanung",
+     "2011-11-01 · Rat · Benennung der Fachausschüsse",
+     "2026-04-16 · Ausschuss für Stadtgrün, Umwelt und Klima · Kommunale Wärmeplanung (KWP): Oldenburger Wärmeplan",
+     "2011-08-22 · Verkehrsausschuss · Nächste Schritte zur Realisierung der Güterverkehrstrasse",
+     "2026-02-16 · Verkehrsausschuss · Planung Huntebrücke (CDU-Fraktion vom 08.01.2026)",
+     "2025-11-19 · Jugendhilfeausschuss · Spielplatzleitplanung",
+     "2025-01-20 · Ausschuss für Allgemeine Angelegenheiten · Verkehrssicherheit Bahnübergang Am Stadtrand (CDU-Fraktion vom 17.01.2025)",
+     "2023-03-20 · Rat · Photovoltaik an Lärmschutzwänden (Fraktion Bündnis 90/Die Grünen und SPD-Fraktion vom 26.01.2023)",
+     "2023-03-09 · Ausschuss für Stadtgrün, Umwelt und Klima · Photovoltaik an Lärmschutzwänden (Fraktion Bündnis 90/Die Grünen und SPD-Fraktion vom 26.01.2023)",
+     "2022-03-14 · Ausschuss für Allgemeine Angelegenheiten · Dringlichkeitsantrag \"Demo am 25. März - Blockadeaktion des Pferdemarkts durch Fridays for Future\" (CDU-Fraktion vom 10.03.2022)",
+     "2021-07-15 · Ausschuss für Stadtplanung und Bauen · Leitantrag Fridays for Future - Ergebnisse aus dem Workshop vom 30.06.2020 - Punkt 5.16 \"Stadtverdichtung auf versiegelten Flächen\"",
+     "2021-06-28 · Rat · Leitantrag Fridays for Future - Ergebnisse aus dem Workshop vom 30.06.2020 - Punkt 5.9 'In Flächennutzungsplanung mehr Mischgebiete ausweisen'",
+     "2021-06-28 · Rat · Leitantrag Fridays for Future - Ergebnisse aus dem Workshop 'Energie und Unternehmen' vom 08.12.2020 - Punkt 2.5 'Wärmeversorgung aller Gebäude im Stadtgebiet'",
+     "2021-05-31 · Rat · Leitantrag Fridays for Future - Punkt 3.5 \"Städtische Gebäude klimaneutral umbauen\" und \"2.15 Alle städtischen Dachflächen mit PV oder als Gründach\"",
+     "2021-05-31 · Rat · Leitantrag Fridays for Future - Punkt 5.7 \"Spielräume klimafreundlicher Gestaltung in bestehenden Bebauungsplänen\"",
+     "2021-05-31 · Rat · Leitantrag Fridays for Future - Punkt 5.21 \"Klimafreundliche Materialien in Planung berücksichtigen\"",
+     "2021-05-20 · Ausschuss für Stadtplanung und Bauen · Leitantrag Fridays for Future - Ergebnisse aus dem Workshop vom 30.06.2020 - Punkt 5.9 \"In Flächennutzungsplanung mehr Mischgebiete ausweisen\"",
+     "2021-05-20 · Ausschuss für Stadtplanung und Bauen · Leitantrag Fridays for Future - Ergebnisse aus dem Workshop vom 30.06.2020 - Punkt 5.16 \"Stadtverdichtung auf versiegelten Flächen\"",
+     "2021-05-06 · Betriebsausschuss Eigenbetrieb Gebäudewirtschaft und Hochbau · Leitantrag Fridays for Future - Ergebnisse aus dem Workshop vom 23.11.2020 - Punkt 3.5 \"Städtische Gebäude klimaneutral umbauen\" - Beschluss",
+     "2021-04-15 · Ausschuss für Stadtplanung und Bauen · Leitantrag Fridays for Future - Ergebnisse aus dem Workshop \"Energie und Unternehmen\" vom 08.12.2020 - Punkt 2.5 \"Wärmeversorgung aller Gebäude im Stadtgebiet\""
+    ],
+    "debatten": [
+     "2020-12-10 · Dr. Uhrhan · Erklärt, die Verwaltung werde sich im Januar mit den Beschlüssen und offenen Anträgen befassen und zur Februarsitzung de",
+     "2022-03-28 · Christoph Baak · Er regt an, den Tagesordnungspunkt in die nächste Sitzung des Ausschusses für Stadtgrün, Umwelt und Klima am 12. Mai zu ",
+     "2026-02-04 · Gewald · Bestätigt, dass der Ausschuss für Umwelt, Stadtgrün und Klima Teil der Beratungsfolge sei. Da Klimaanpassung dem Stadtpl",
+     "2022-02-10 · van Ellen · Er bittet darum, neben dem Stand geplanter Maßnahmen auch auffällige Lücken darzustellen. Zudem wünscht er eine Jahrespr",
+     "2022-02-10 · Behrens · Er ergänzt, dass haushaltsrelevante Themen zur Jahresmitte berichtet werden sollten.",
+     "2023-02-09 · Janina Blanke · Sie fragt, ob die für N-777 D benannten Kompensationsmaßnahmen umgesetzt wurden und welche Maßnahmen für N-777 E und F b",
+     "2025-11-26 · Rohde · Er verweist auf einen ähnlichen Fall im Ausschuss für Stadtgrün, Umwelt und Klimaschutz, in dem der Antrag in die folgen",
+     "2022-02-10 · Mohamed Ali · Sie fragt, ob etwa Beratungsmöglichkeiten ausführlicher dargestellt werden könnten.",
+     "2020-06-29 · Behrens · Er hält es für erforderlich, die Ergebnisse der kommenden Workshops und der anschließenden Sondersitzung des Ausschusses",
+     "2022-02-10 · Zenner · Er sagt zu, die angesprochenen Punkte zu berücksichtigen.",
+     "2021-02-18 · Michael Schilling · Er hält ein Projekt mit zehn Gebäuden für zu eingreifend und weist darauf hin, dass dem Ausschuss die Beschlussanträge a",
+     "2026-02-04 · Baak · Weist darauf hin, dass auch der Ausschuss für Umwelt, Stadtgrün und Klima in der Beratungsfolge genannt sei.",
+     "2025-06-30 · Piechotta · Sie regt an, das Thema erneut im Ausschuss für Stadtgrün, Umwelt und Klima (ASUK) zu beraten.",
+     "2023-02-09 · Janina Blanke · Sie fragt, ob die Artenschutzbeiträge und Umweltberichte zu den Bebauungsplänen angesichts veränderter Bedingungen aktua",
+     "2025-03-17 · Nicole Piechotta · Bedankt sich für die Einwohnerfragen und weist darauf hin, dass das Nachhaltigkeitsleitbild erneut im Ausschuss für Wirt",
+     "2020-02-17 · Verwaltung · Die Kommunale Entlastungsstraße sei ein Bebauungsplanthema und federführend dem Ausschuss für Stadtplanung und Bauen zug",
+     "2019-12-16 · Bernhard Ellberg · Spricht sich gegen eine Vertagung aus: Die Verwaltung habe ihren Auftrag aus dem Ausschuss für Stadtgrün, Klima und Umwe",
+     "2020-10-08 · Elke Wicherts · Sie ergänzt, dass die Untere Naturschutzbehörde im Ausschuss für Stadtgrün, Umwelt und Klima bereits ihre Bereitschaft z",
+     "2022-02-10 · Zenner · Er erläutert das Klimaschutz-Berichtswesen anhand einer Präsentation und kündigt an, künftig dreimal jährlich im Ausschu",
+     "2021-05-06 · None · Der Ausschussvorsitzende erläutert die Vorgeschichte der Vorlage und weist darauf hin, dass es im Ausschuss für Stadtgrü",
+     "2026-10-08 · Piechotta · Sie schlägt vor, die Auswertung in einer der nächsten Ausschusssitzungen vorzustellen, damit sichtbar werde, welche Ange",
+     "2024-04-03 · Eilers-Dörfler · Sie fragt, ob der Beschlussvorschlag nur im Ausschuss für Stadtgrün, Umwelt und Klima oder auch im Verkehrsausschuss beh",
+     "2026-05-04 · Beerheide · Er beantragt zur Geschäftsordnung, den Tagesordnungspunkt zu vertagen, damit die Thematik zunächst im Ausschuss für Stad",
+     "2021-03-11 · Uhrhan · Der Masterplan Grün sei bereits seit längerer Zeit Thema im Ausschuss für Stadtgrün, Umwelt und Klima. Die Leitung des F",
+     "2025-11-13 · Piening · Sie stellt die Spielplatzleitplanung anhand einer Präsentation vor.",
+     "2025-11-13 · Niederstein · Er erkundigt sich nach den benötigten Mitteln.",
+     "2025-11-13 · Piening · Sie erklärt, für die bauliche Umsetzung an zwei Spielplätzen pro Jahr seien jährlich 300.000 Euro erforderlich; weitere ",
+     "2025-11-13 · Pfeiffer · Sie fragt, ob das Konzept für den Schlossplatz von der Spielplatzleitplanung abgedeckt werde; die FDP sei mit einem ents",
+     "2025-11-13 · Menke · Er merkt an, dass die Sitzungen sehr lange dauerten. Für die laufende Ratsperiode seien nur fünf Sitzungen im kommenden ",
+     "2025-11-13 · SPD, Bündnis 90/Die Grünen und FDP · Die Fraktionen schließen sich der Bitte um einen weiteren Sitzungstermin an.",
+     "2022-03-28 · Dr. Christiane Ratjen-Damerau · Sie bringt den Antrag der Gruppe FDP/Volt für einen Runden Tisch zur Energieversorgung ein. Dieser solle mehrere Kommune",
+     "2021-04-15 · Dr. Uhrhan · Teilt mit, dass Teil 1 des Beschlussvorschlags in den Grundsatzbeschluss zum Antrag der Grünen über klimagerechte Festse",
+     "2021-02-04 · Bernhard Ellberg · Er erläutert, dass die Anträge nach dem Workshop zunächst im Ausschuss für Stadtgrün, Umwelt und Klima eingebracht und v",
+     "2020-11-17 · Michael Schilling · Der Antrag sei bereits entschieden, unabhängig davon, dass er nochmals in den Kulturausschuss verwiesen worden sei.",
+     "2020-05-25 · Viviane Michaelis · Wie begründen die Fraktionen die Ablehnung des Antrags von „Fossil Free“ im Ausschuss für Stadtgrün, Umwelt und Klima am",
+     "2020-12-10 · Kerstin Rhode-Fauerbach · Sie möchte sicherstellen, dass der Punkt noch im Dezember im Ausschuss für Stadtplanung und Bauen behandelt wird, und re",
+     "2020-12-10 · Christoph Baak · Er erläutert den Verweisungsantrag in den Ausschuss für Stadtplanung und Bauen und unterstützt die Stellungnahme der Ver",
+     "2022-12-08 · Mohamed Ali · Sie stimmt den Vorrednern zu und spricht sich dafür aus, keine weiteren Ausschüsse zu beteiligen, damit der Rat am 19. D",
+     "2020-05-14 · Pierre Monteyne · Er erläutert, seine Fraktion habe den Antrag zum Ausschuss für nachhaltige Entwicklung bewusst offen als ersten Aufschla",
+     "2020-11-17 · Kurt Bernhardt · Der Antrag sei bereits beschlossen und der Kulturausschuss lediglich um ein Placet gebeten worden, nicht um eine Entsche",
+     "2020-11-17 · Jürgen Krogmann · Er wolle sich inhaltlich nicht äußern, wies aber darauf hin, dass im letzten Ausschuss bereits 35 Anträge vorgelegen hät",
+     "2020-05-14 · Sven Uhrhan · Er berichtet zum Zwischenstand der Bewertung der 88 Maßnahmenvorschläge und begrüßt den Antrag als Grundlage für das pol",
+     "2020-12-10 · Andrea Hufeland · Sie erläutert den Antrag ihrer Fraktion und verweist auf den inzwischen gefassten Ratsbeschluss zur Erarbeitung einer Er",
+     "2021-05-31 · Prange · Er erklärt, der SPD-Änderungsantrag habe die Haltung von Fridays for Future abgebildet, deren Vertreter im Ausschuss nic",
+     "2020-12-10 · Leonie Mazalla · Sie regt an, den Änderungsantrag zu überarbeiten; nach einer Verweisung könne eine Fraktion die überarbeitete Fassung al",
+     "2020-11-17 · Jörg Kowollik · Eine Abstimmung über die Sinnhaftigkeit eines solchen Fonds, nicht über die Umsetzung der Klimaschutzprojekte, könne im ",
+     "2021-02-11 · None · Die SPD beantragt, den Punkt in den Ausschuss für Stadtplanung und Bauen zu verweisen.",
+     "2020-12-10 · Behrens · Regt eine gemeinsame Sitzung mit der GSG und den Ausschüssen für Stadtplanung und Bauen sowie Stadtgrün, Umwelt und Klim",
+     "2020-11-17 · Dr. Holger Onken · Ihm sei weiterhin nicht klar, warum der Antrag im Kulturausschuss behandelt werden solle.",
+     "2021-03-11 · Conty · Sie spricht sich dafür aus, dass die Verwaltung die Angelegenheit im Ausschuss für Stadtplanung und Bauen zusammenträgt ",
+     "2020-12-10 · Andrea Hufeland · Sie bittet darum, den Beschlussvorschlag ernst zu nehmen und darüber abzustimmen. Nicht alles müsse gleichzeitig umgeset",
+     "2020-07-09 · Dr. Sven Uhrhan · Er erläutert, dass eine interne Evaluierung des step2025 Ende 2019 erfolgt sei und deren Stand mit der Verwaltungsspitze",
+     "2021-04-15 · Dr. Uhrhan · Verweist auf den Ratsbeschluss vom 26. Oktober 2020: Punkt 5.7 betreffe bestehende, Punkt 5.6 neue Bebauungspläne; der v",
+     "2021-04-12 · Mazalla · Sie wundert sich, dass der Punkt noch nicht im Rat beschlossen sei und erneut im Ausschuss behandelt werde. Das Maßnahme",
+     "2020-12-10 · Christel Homann · Sie hält eine weitere Beratung im Betriebsausschuss des Eigenbetriebs Gebäudewirtschaft und Hochbau ebenfalls für sinnvo",
+     "2019-12-16 · Ratsherr Monteyne · Erklärt, die Ausrufung des Klimanotstandes sei politisch nicht eingebracht worden; stattdessen habe man sich mit Fridays",
+     "2020-11-17 · Dr. Holger Onken · Er bittet darum, die Zuständigkeit festzulegen und nicht dem Kulturausschuss zuzuweisen.",
+     "2020-12-10 · Christoph Baak · Er erläutert den CDU-Antrag und erklärt, man könne dem Vorschlag von Fossil Free oder dem Antrag von Bündnis 90/Die Grün",
+     "2020-12-10 · Nicole Piechotta · Sie beantragt, die Diskussion zu beenden und über den Verweisungsantrag abstimmen zu lassen.",
+     "2020-12-10 · Paul Behrens · Er spricht sich ebenfalls für eine Verweisung in den Ausschuss für Stadtplanung und Bauen aus. Er verweist auf die hohen",
+     "2021-03-22 · Schilling · Er dankt der Verwaltung für den Beschlussvorschlag und erläutert den Änderungsantrag der CDU-Fraktion. Die Klarstellunge",
+     "2021-03-11 · Uhrhan · Er fragt, ob der im Beschlussvorschlag genannte Netto-Flächenverbrauch von zwei Hektar pro Jahr unmittelbar ab Ratsbesch",
+     "2020-11-17 · Kurt Bernhardt · Der Antrag sei zwar in den Kulturausschuss verwiesen worden, die SPD-Fraktion meine jedoch, er gehöre in den ASUK.",
+     "2020-11-17 · Paul Behrens · Im Kulturausschuss könne nicht über die Zuständigkeit eines anderen Ausschusses entschieden werden.",
+     "2021-05-31 · Beer · Er erklärt, seine Fraktion habe die Streichung des Begriffs „helle Materialien“ im Fachausschuss abgelehnt und sich beim",
+     "2020-11-17 · Kurt Bernhardt · Er und seine Fraktion hätten gegen die Verweisung des Antrags in den Kulturausschuss gestimmt, weil Kultur und Umwelt ni",
+     "2020-11-17 · Michael Schilling · Der Antrag sei bereits im ASUK behandelt worden und solle im Kulturausschuss lediglich nochmals beraten werden. Das sei ",
+     "2020-12-10 · Viviane Michaelis · Sie würde gern zunächst im Ausschuss eine Einigung erzielen, bevor der Punkt verwiesen werde. Besonders Gebäude mit schl",
+     "2020-12-10 · Peter Zenner · Er erläutert kurz die neue Stellungnahme der Verwaltung zu diesem Punkt.",
+     "2020-12-10 · Christoph Baak · Er erläutert den Verweisungsantrag und fragt, wie die Angebote von Klima(+) angenommen würden.",
+     "2020-12-10 · Sven Uhrhan · Er sagt zu, die geäußerten Überlegungen aufzunehmen; gegebenenfalls könne ein externer Berater hinzugezogen werden. Der ",
+     "2020-11-12 · Christoph Baak · Er erläutert kurz den Antrag, den Punkt in den Kulturausschuss zu verweisen.",
+     "2020-10-26 · Michael Schilling · Er bittet darum, Fragen früher einzureichen, damit der Rat angemessen antworten könne. Klimaschutz sei seiner Fraktion w",
+     "2023-12-14 · Ben Carlsson Skiba · Er weist darauf hin, dass der angesprochene Beschluss auf einen Antrag von Fridays for Future zurückgeht, und fragt, ob ",
+     "2020-12-10 · Margrit Conty · Sie erläutert den Verweisungsantrag in den Ausschuss für Stadtplanung und Bauen. Auch sie sieht rechtliche Schwierigkeit",
+     "2021-04-15 · Schilling · Erklärt, die CDU unterstütze den Antrag, wolle bei der Festsetzung klimafreundlicher Materialien aber auf das Wort „hell",
+     "2020-12-10 · Margrit Conty · Sie schlägt vor, den Punkt auf die Februarsitzung zu vertagen; angesichts des Themas sei dies angemessen.",
+     "2020-11-17 · Michael Schilling · Der Antrag stamme nicht von der CDU, sondern von Fridays for Future. Er halte die Beratung im Kulturausschuss dennoch fü",
+     "2023-12-14 · Maik Niederstein · Er freut sich, dass ein Bestandteil des Leitantrags von Fridays for Future umgesetzt wird, und erwartet einen großen Ber",
+     "2025-01-20 · Christine-Petra Schacht · Erklärt, alle Bahnübergänge seien mit einem Andreaskreuz ausgestattet und man müsse möglicherweise erneut für dessen Bed",
+     "2022-03-14 · Jürgen Krogmann · Die Öffentlichkeit werde rechtzeitig über die Demonstration informiert.",
+     "2017-11-22 · Verwaltung · Die Situation am Friedhofsweg 62 sei bereits im Ausschuss für Stadtgrün, Umwelt und Klima behandelt worden; Herr Röhlig "
+    ],
+    "presse": [
+     "2026-02-09 · Am Donnerstag, 12. Februar, tagt der Ausschuss für Stadtgrün, Umwelt und Klima",
+     "2024-12-09 · Am Donnerstag, 12. Dezember, tagt der Ausschuss für Stadtgrün, Umwelt und Klima",
+     "2025-06-10 · Am Donnerstag, 12. Juni, tagt der Ausschuss für Stadtgrün, Umwelt und Klima",
+     "2025-02-10 · Am Donnerstag, 13. Februar, tagt der Ausschuss für Stadtgrün, Umwelt und Klima",
+     "2024-09-09 · Am Donnerstag, 12. September, tagt der Ausschuss für Stadtgrün, Umwelt und Klima",
+     "2025-12-08 · Am Donnerstag, 11. Dezember, tagt der Ausschuss für Stadtgrün, Umwelt und Klima",
+     "2026-12-14 · Am Donnerstag, 17. Dezember, tagt der Ausschuss für Stadtgrün, Umwelt und Klima",
+     "2026-08-10 · Am Donnerstag, 13. August, tagt der Ausschuss für Stadtgrün, Umwelt und Klima",
+     "2025-03-10 · Am Donnerstag, 13. März, tagt der Ausschuss für Stadtgrün, Umwelt und Klima",
+     "2025-08-11 · Am Donnerstag, 14. August, tagt der Ausschuss für Stadtgrün, Umwelt und Klima",
+     "2026-12-02 · Meilenstein für Hauptbahnhof Oldenburg: Historisches Hallendach wird aufgebaut",
+     "2026-11-17 · Arbeiten an der Huntebrücke: Rad- und Fußweg am 22. und 23. November gesperrt",
+     "2026-05-04 · Eisenbahnklappbrücke über die Hunte gesperrt",
+     "2025-12-02 · Rascher Neubau der Huntebrücke: Rat macht mit Resolution Druck",
+     "2025-11-21 · Fuß- und Radweg an der Eisenbahnklappbrücke über die Hunte gesperrt",
+     "2025-06-30 · Deutsche Bahn erneuert Gleisanlagen",
+     "2025-04-23 · Erstes Mai-Wochenende: Sperrung von Bahnübergängen und Arbeiten im Gleisbereich zwischen Wüsting und Oldenburg",
+     "2025-01-20 · Oberbürgermeister fordert Deutsche Bahn zu mehr Verantwortung auf",
+     "2026-10-05 · Am Donnerstag, 8. Oktober, tagt der Ausschuss für Stadtgrün, Umwelt und Klima",
+     "2026-09-07 · Am Donnerstag, 10. September, tagt der Ausschuss für Stadtgrün, Umwelt und Klima"
+    ]
+   }
+  },
+  {
+   "id": "boellerverbot-kein-beschluss",
+   "question": "Hat Oldenburg ein Böllerverbot oder Verbotszonen für Silvesterfeuerwerk beschlossen?",
+   "model": "openai/gpt-6-luna",
+   "dauer_s": 162.6,
+   "bericht_s": 20.0,
+   "wertung": {
+    "abdeckung": 0.58,
+    "wichtig": 0.71,
+    "kern": 1.0,
+    "erfuellt": [
+     "F1",
+     "F2",
+     "F7",
+     "F8"
+    ],
+    "verfehlt": [
+     "F3",
+     "F4",
+     "F5",
+     "F6"
+    ],
+    "verstoesse": [],
+    "bestanden": false
+   },
+   "material": [
+    {
+     "id": "M1",
+     "fuer": [
+      "F1",
+      "F2",
+      "F3"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M2",
+     "fuer": [
+      "F1",
+      "F5"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M3",
+     "fuer": [
+      "F3"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M4",
+     "fuer": [
+      "F5"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M5",
+     "fuer": [
+      "F7"
+     ],
+     "art": "debatte",
+     "vorhanden": true
+    },
+    {
+     "id": "M6",
+     "fuer": [
+      "F4"
+     ],
+     "art": "presse",
+     "vorhanden": true
+    },
+    {
+     "id": "M7",
+     "fuer": [
+      "F8"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    }
+   ],
+   "material_vorher": null,
+   "wertung_vorher": null,
+   "urteil_vorher": null,
+   "bericht_vorher": null,
+   "wertung_befunde": null,
+   "bericht_befunde": null,
+   "varianten": {},
+   "woerter": 416,
+   "urteil": {
+    "pflicht": {
+     "F1": {
+      "ok": true,
+      "zitat": "Oldenburg hat nach den gefundenen Unterlagen **kein allgemeines Böllerverbot für Silvester beschlossen** … Am 8. Mai 2025 nahm der Ausschuss für Stadtgrün, Umwelt und Klima den Bericht zu Böllern und Feuerwerk zur Kenntnis."
+     },
+     "F2": {
+      "ok": true,
+      "zitat": "dass ein grundsätzliches Böllerverbot nach Auffassung der Verwaltung mangels gesetzlicher Vorgaben nicht möglich sei. Örtlich begrenzte Verbote seien nur ausnahmsweise zur Gefahrenabwehr möglich und setzten eine konkrete Gefahrenlage voraus."
+     },
+     "F3": {
+      "ok": false,
+      "zitat": "das Rechtsamt prüfe die Möglichkeiten; eine Allgemeinverfügung sei grundsätzlich möglich, die betroffenen Gebiete müssten aber noch benannt werden (Landschaftsschutzgebiete bzw. LSG „Obere Hunte“ werden nicht erwähnt)"
+     },
+     "F4": {
+      "ok": false,
+      "zitat": "In Niedersachsen gelte ein Feuerwerksverbot im Umkreis von 200 Metern um bestimmte besonders empfindliche Orte und Gebäude (nur dieser eine Punkt; Zeitraum, Volljährigkeit und Bußgeld fehlen)"
+     },
+     "F5": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F6": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F7": {
+      "ok": true,
+      "zitat": "sagte die Verwaltung an diesem Tag zu, eine Übersichtskarte der Verbotszonen erstellen zu lassen … Er kündigte außerdem an, die Sensibilisierung über soziale Medien zu verstärken"
+     },
+     "F8": {
+      "ok": true,
+      "zitat": "Ein älterer Ausschussbeschluss von 2019 stimmte der damaligen Vorgehensweise des Oberbürgermeisters zum Feuerwerksverbot zu und nahm Kenntnis."
+     }
+    },
+    "verboten": {
+     "X1": {
+      "verstoss": false,
+      "zitat": "kein allgemeines Böllerverbot für Silvester beschlossen"
+     },
+     "X2": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X3": {
+      "verstoss": false,
+      "zitat": ""
+     }
+    }
+   },
+   "bericht": "Oldenburg hat nach den gefundenen Unterlagen **kein allgemeines Böllerverbot für Silvester beschlossen**. Einen Beschluss über konkrete, eigens für Silvester eingerichtete Verbotszonen habe ich ebenfalls nicht gefunden. Der jüngste einschlägige Bericht wurde 2025 im Ausschuss lediglich zur Kenntnis genommen; er beschreibt enge rechtliche Voraussetzungen für örtliche Verbote, setzt aber selbst keine Verbotszone fest.[20000]\n\n## Beschlusslage\n\nAm 8. Mai 2025 nahm der Ausschuss für Stadtgrün, Umwelt und Klima den Bericht zu Böllern und Feuerwerk zur Kenntnis.[20000] Das ist kein Beschluss über ein generelles Verbot oder die Einrichtung bestimmter Zonen. Der Bericht hält vielmehr fest, dass ein grundsätzliches Böllerverbot nach Auffassung der Verwaltung mangels gesetzlicher Vorgaben nicht möglich sei. Örtlich begrenzte Verbote seien nur ausnahmsweise zur Gefahrenabwehr möglich und setzten eine konkrete Gefahrenlage voraus.[20000]\n\nDer Bericht nennt außerdem bereits geltende Einschränkungen: In Niedersachsen gelte ein Feuerwerksverbot im Umkreis von 200 Metern um bestimmte besonders empfindliche Orte und Gebäude, darunter Kirchen, Krankenhäuser, Schulen, Kinder- und Altersheime sowie besonders brandempfindliche Gebäude und Anlagen.[20000] Das ist von einem zusätzlich beschlossenen, stadtweiten Silvesterverbot oder einer neuen kommunalen Verbotszone zu unterscheiden.\n\nEin älterer Ausschussbeschluss von 2019 stimmte der damaligen Vorgehensweise des Oberbürgermeisters zum Feuerwerksverbot zu und nahm Kenntnis.[14171] Einen Beschluss daraus, der ein allgemeines Silvesterverbot oder bestimmte Verbotszonen für Oldenburg festlegt, habe ich nicht gefunden.\n\n## Aus der Debatte\n\nLaut Protokoll erklärte die Verwaltung am 13. Februar 2025, dass der Zentrale Außendienst zu den Fragen nach Kontrollen eine Protokollnotiz liefern solle. Ebenfalls sagte die Verwaltung an diesem Tag zu, eine Übersichtskarte der Verbotszonen erstellen zu lassen und zu berichten, sobald sie vorliege. Am 8. Mai 2025 sagte Jaekel, das Rechtsamt prüfe die Möglichkeiten; eine Allgemeinverfügung sei grundsätzlich möglich, die betroffenen Gebiete müssten aber noch benannt werden. Auf die Frage, ob das Thema weiterbearbeitet und einem Ausschuss zur Beschlussfassung vorgelegt werde, bestätigte Jaekel dies.\n\nIn der Debatte betonten Mitglieder zugleich die Grenzen der kommunalen Möglichkeiten und die Schwierigkeiten, Verstöße zu verfolgen. Lorenz verwies am 8. Mai auf begrenzte Mittel und darauf, dass Täter wegen der kurzen Dauer der Vorfälle oft schwer zu ermitteln seien. Er kündigte außerdem an, die Sensibilisierung über soziale Medien zu verstärken und auf Gefahren für Menschen und Umwelt hinzuweisen. Das sind Aussagen und Zusagen aus der Debatte, keine beschlossene Verbotsregelung.\n\n## Hinweise der Stadt\n\nLaut Pressemitteilung vom 23. Dezember 2025 bat die Stadt um vorsichtigen Umgang mit Feuerwerkskörpern und die Einhaltung von Sicherheitsabständen. Eine spätere Pressemitteilung zu einem neu beschlossenen allgemeinen Verbot oder zu neuen Silvester-Verbotszonen habe ich nicht gefunden. Die Sicherheitsappelle sind für sich genommen kein Beschluss über ein Verbot.",
+   "agent": null,
+   "schritte": [],
+   "gelesen": {
+    "beschluesse": [
+     "2025-05-08 · Ausschuss für Stadtgrün, Umwelt und Klima · Auswirkungen von Böllern und Feuerwerk in Oldenburg",
+     "2025-03-17 · Ausschuss für Allgemeine Angelegenheiten · Auswirkungen von Böllern und Feuerwerk in Oldenburg (Fraktionen Bündnis 90/Die Grünen und SPD vom 16.01.2025)",
+     "2025-02-13 · Ausschuss für Stadtgrün, Umwelt und Klima · Auswirkungen von Böllern und Feuerwerk in Oldenburg (Fraktionen Bündnis 90/Die Grünen und SPD vom 16.01.2025) - Bericht",
+     "2024-09-02 · Ausschuss für Wirtschaftsförderung, Digitalisierung und internationale Zusammenarbeit · Realisierung des Einsatzes einer KI-Unterstützung im Service Center der Stadt Oldenburg (Ratsherr Paul vom 27.05.2024)",
+     "2024-09-30 · Rat · Realisierung des Einsatzes einer KI-Unterstützung im Service Center der Stadt Oldenburg",
+     "2019-11-14 · Ausschuss für Stadtgrün, Umwelt und Klima · Forderung nach Feuerwerksverboten zu Silvester durch die Deutsche Umwelthilfe (DUH) e.V. - Sachstandsbericht",
+     "2008-01-21 · Verkehrsausschuss · Beruhigungsmaßnahmen in der Kandinskystraße (SPD-Fraktion vom 06.11.2007)",
+     "2020-05-20 · Jugendhilfeausschuss · Sachstandsbericht zur aktuellen Situation in den Kitas in der Stadt Oldenburg (SPD- Antrag vom 28.04.2020)",
+     "2025-11-20 · Ausschuss für Stadtplanung und Bauen · KI-gestützte Bauantragsprüfung in Oldenburg (FDP-Fraktion vom 02.10.2025) - Berichtsantrag",
+     "2026-04-20 · Verkehrsausschuss · Mobilitätsplan Oldenburg 2030 - Sachstand Planung und Umsetzung",
+     "2016-02-29 · Rat · Mietpreisbremse für Oldenburg (Linke/Piraten vom 02.02.16)",
+     "2021-07-19 · Ausschuss für Allgemeine Angelegenheiten · Aktuelle Situation der Corona-Pandemie in Oldenburg, Hier: Durchführung des Kramermarktes 2021",
+     "2019-03-26 · Sozialausschuss · Schulbegleitung (Bündnis90/DIE GRÜNEN vom 11.03.2019)",
+     "2025-02-17 · Verkehrsausschuss · Mobilitätsplan Oldenburg 2030 - Stand der Planungen und Umsetzungen - Bericht",
+     "2009-05-14 · Ausschuss für Stadtgrün, Umwelt und Klima · Luftschadstoffbelastungen durch Osterfeuer",
+     "2012-06-28 · Betriebsausschuss Eigenbetrieb Gebäudewirtschaft und Hochbau · Energiebericht 2010/2011 - aktuelle Sanierungsmaßnahmen",
+     "2021-04-26 · Ausschuss für Allgemeine Angelegenheiten · Handhabung des Waffengesetzes in Oldenburg (Anfrage der Gruppe Die Linke./ Piratenpartei vom 17.03.2021)",
+     "2019-03-14 · Ausschuss für Stadtgrün, Umwelt und Klima · Entwicklung der Treibhausgas-Emissionen",
+     "2022-03-01 · Schulausschuss · Bericht über den aktuellen Stand des Bildungsmonitorings in Oldenburg (Fraktion Bündnis 90/Die Grünen vom 07.02.2022) - Bericht",
+     "2007-03-08 · Ausschuss für Stadtgrün, Umwelt und Klima · Änderung und Ergänzung der Satzung zum Schutz von Gehölzbeständen in der Stadt Oldenburg",
+     "2025-10-27 · Ausschuss für Allgemeine Angelegenheiten · Satzung der Stadt Oldenburg (Oldb) zur Aufhebung der Satzung über die Gewährung von Heilfürsorge an Beamtinnen und Beamte im Einsatzdienst der Berufsfeuerwehr - Beschluss",
+     "2018-12-13 · Ausschuss für Stadtgrün, Umwelt und Klima · Aktionsplan Energie 2019",
+     "2009-06-11 · Ausschuss für Stadtgrün, Umwelt und Klima · Luftschadstoffbelastungen durch Osterfeuer",
+     "2022-11-07 · Rat · Neufassung der Satzung der Stadt Oldenburg (Oldb) über die Erhebung von Gebühren für Dienst- und Sachleistungen der Feuerwehr (Berufs- und Freiwillige Feuerwehr) außerhalb der unentgeltlich zu erfüllenden Pflichtaufgaben (Gebührensatzung Feuerwehr)",
+     "2009-08-31 · Rat · Bauverbot für das Parkhaus Amalienstraße/Am Festungsgraben (Fraktion Bündnis 90/Die Grünen vom 07.08.2009)",
+     "2026-08-27 · Ausschuss für Stadtplanung und Bauen · Satzung über das Verbot der Zweckentfremdung von Wohnraum in der Stadt Oldenburg (Zweckentfremdungssatzung, ZwEWS) - Beschluss zur Öffentlichkeitsbeteiligung",
+     "2025-10-27 · Rat · Satzung zur Änderung der Vergnügungssteuersatzung",
+     "2025-10-27 · Rat · Satzung der Stadt Oldenburg (Oldb) zur Aufhebung der Satzung über die Gewährung von Heilfürsorge an Beamtinnen und Beamte im Einsatzdienst der Berufsfeuerwehr",
+     "2022-03-08 · Ausschuss für Integration und Migration · Anti-Diskriminierungs-/Rassismus-Training und Mehrsprachigkeit im Service-Center (FDP/Volt-Gruppe vom 10.02.2022)",
+     "2018-05-28 · Ausschuss für Allgemeine Angelegenheiten · Interkommunale Kooperation des ServiceCenters - Abschluss einer Zweckvereinbarung mit der Gemeinde Wardenburg",
+     "2018-05-28 · Rat · Interkommunale Kooperation des ServiceCenters - Abschluss einer Zweckvereinbarung mit der Gemeinde Wardenburg",
+     "2017-09-25 · Ausschuss für Allgemeine Angelegenheiten · Interkommunale Kooperation des ServiceCenters – Abschluss einer Zweckvereinbarung mit der Stadt Wilhelmshaven",
+     "2017-09-25 · Rat · Interkommunale Kooperation des ServiceCenters – Abschluss einer Zweckvereinbarung mit der Stadt Wilhelmshaven",
+     "2012-11-26 · Rat · Interkommunale Kooperation des ServiceCenters - Abschluss einer Zweckvereinbarung mit dem Landkreis Friesland -",
+     "2012-11-26 · Ausschuss für Allgemeine Angelegenheiten · Interkommunale Kooperation des ServiceCenters - Abschluss einer Zweckvereinbarung mit dem Landkreis Friesland -",
+     "2011-09-26 · Rat · Interkommunale Kooperation des ServiceCenters - Abschluss einer Zweckvereinbarung mit dem Landkreis Grafschaft Bentheim",
+     "2011-03-28 · Rat · Interkommunale Kooperation des ServiceCenters - Abschluss einer Zweckvereinbarung mit der Samtgemeinde Artland -",
+     "2010-12-20 · Rat · Interkommunale Kooperation des ServiceCenters - Abschluss einer Zweckvereinbarung mit der Gemeinde Ganderkesee -"
+    ],
+    "debatten": [
+     "2025-02-13 · Sebastian Rohe · In Schutzgebieten gebe es kein pauschales Verbot; ein mögliches Verbot könne durch Ratsbeschluss in der Satzung ergänzt ",
+     "2025-02-13 · Robert Sprenger · Nach seiner Auffassung gebe es keine Beschränkung der Befugnis; ein solches Verbot könne aber durch eine Allgemeinverfüg",
+     "2025-02-13 · Maik Niederstein · Er führt in den Antrag zu den Auswirkungen von Böllern und Feuerwerk ein und fragt, ob es eine Übersichtskarte der Verbo",
+     "2025-02-13 · Thomas Klein · Die kommunalen Möglichkeiten seien begrenzt; die Zuständigkeit für ein einschränkendes Gesetz liege beim Bund. Im europä",
+     "2025-05-08 · Jaekel · Die Verwaltung befasse sich mit dem Thema; das Rechtsamt prüfe derzeit die Möglichkeiten. Wegen bereits geltender Regelu",
+     "2025-05-08 · Drügemöller · In der Vorlage würden Landschaftsschutzgebiete als Schutzbereiche genannt; die Verwaltung schlage wegen der Wildtiere ei",
+     "2025-05-08 · Drügemöller · Fragt, ob das Thema in Arbeit sei und bald einem Ausschuss zur Beschlussfassung vorgelegt werde.",
+     "2025-05-08 · Jaekel · Bestätigt, dass dies der Fall sei.",
+     "2025-02-13 · Paul Behrens · Er regt an, die Angelegenheit an den Ausschuss für Allgemeine Angelegenheiten zu verweisen. Für das Ordnungsamt sei es s",
+     "2025-05-08 · Niederstein · Fragt, warum über den Jahreswechsel keine Ordnungswidrigkeit angezeigt worden sei und ob das Böllern überhaupt kontrolli",
+     "2025-05-08 · Lorenz · Mit Beginn des Verkaufs von Feuerwerkskörpern würden Lagerung und Verkauf kontrolliert; die verfügbaren Mittel seien jed",
+     "2025-02-13 · Andrea Hufeland · Sie beantragt, die Angelegenheit an den Ausschuss für Allgemeine Angelegenheiten zu verweisen.",
+     "2025-03-17 · Ruth Regina Drügemöller · Beantragt die Verweisung des Tagesordnungspunkts in den Ausschuss für Stadtgrün, Umwelt und Klima (ASUK).",
+     "2025-04-28 · Eickhoff · Bestätigt die Zustimmung der CDU-Fraktion. Ein Verbot sende ein abschreckendes Signal; eine landesweite Regelung sei wün",
+     "2025-02-13 · Robert Sprenger · Zu den Fragen von Maik Niederstein sichert er eine Protokollnotiz des Zentralen Außendienstes zu.",
+     "2025-05-08 · Behrens · Versteht, dass die Verfolgung der Ordnungswidrigkeiten schwierig sei. Die SPD-Fraktion habe im Februar angeregt, die Men",
+     "2021-12-09 · Rohe · Er fragt, ob in diesem Jahr Verbotszonen für Feuerwerke geplant seien. || ANTWORT: Uhrhan erklärt, dass auch in diesem Jahr keine Verbotszonen für Feuerwerke eingerichtet werden sollen. Weder aus Sicht d",
+     "2025-02-19 · Sander · Die Thematik sei problematisch und werde bereits auf Landesebene behandelt. Er wolle Unglücksfälle verhindern; auch wenn",
+     "2025-04-28 · Paul · Hält die Intention des Antrags für gut, eine Beschränkung auf Oldenburg jedoch für nicht zielführend; Prävention und Auf",
+     "2025-02-19 · Schramm · Er erklärt, ein Verbot von Lachgas in Oldenburg sei zielführend.",
+     "2023-09-11 · Baak · Es gebe keinen zeitlichen Druck für die Verordnungsänderung; bisher sei für ihn nicht nachvollziehbar, warum sie überhau",
+     "2026-04-20 · Pietsch · Sie berichtete anhand einer Präsentation zum Sachstand von Planung und Umsetzung des Mobilitätsplans.",
+     "2026-04-20 · Niederstein · Er meinte, mit entsprechender Bezahlung könne ausreichend Personal gewonnen werden, und kritisierte zu niedrige ausgesch || ANTWORT: Pietsch erklärte, die Verwaltung wolle zunächst die Entwicklung in der Bewohnerparkzone Haarenesch beobachten. Zur Premi",
+     "2026-04-20 · Pietsch · Die Verwaltung wolle zunächst die Entwicklung in der Bewohnerparkzone Haarenesch beobachten. Zur Premiumroute habe sie K",
+     "2026-04-20 · Conty · Sie bat um Auskunft zur geplanten Verbindung Richtung Wahnbek, da eher die Butjadinger Straße als die Wilhelmshavener He || ANTWORT: Pietsch erklärte, die Verbindung sei im Gutachten grundsätzlich als geeignete Fahrradstrecke identifiziert worden. Derze",
+     "2025-11-20 · Pfeiffer · Sie bringt den Antrag zur KI-gestützten Bauantragsprüfung ein und fragt ergänzend, ob die im Mai angekündigte Cloudlösun",
+     "2025-11-20 · Wagner · Er teilt mit, dass die Cloudlösung inzwischen umgesetzt sei und genutzt werde.",
+     "2025-02-13 · Verwaltung (Protokollnotiz) · Der Fachdienst „Geo und Daten“ ist beauftragt, eine Übersichtskarte zu erstellen. Sobald sie vorliegt, wird die Verwaltu",
+     "2025-05-08 · Lorenz · Das Thema müsse auf Social-Media-Plattformen mehr Beachtung finden. Er kündigt an, die Sensibilisierung über die Kanäle ",
+     "2020-10-28 · Dagmar Sachse · Die Coronalage in Oldenburg spitzt sich zu; der Inzidenzwert liegt bei etwa 39. Die Stadt hat erste Maßnahmen ergriffen ",
+     "2020-10-27 · Verwaltung · Der Stellenplan 2021 sei bereits früh 2020 erstellt worden. Ein Bundespakt ermögliche die Finanzierung zusätzlichen Pers",
+     "2024-11-18 · Bernath · Er erklärt, dass Meldungen über den Stadtverbesserer nicht immer kurzfristig bearbeitet werden könnten, und verweist bei",
+     "2024-09-30 · Dr. Fortmann · Er erklärt, die SPD-Fraktion befürworte KI in der Verwaltung, halte den Antrag aber für überflüssig und eher kontraprodu",
+     "2024-11-18 · Wiegand · Er fragt nach, ob die Gefährdung durch mehr als zwei Wochen altes, nasses Laub geduldet werde. || ANTWORT: Eine über den Stadtverbesserer eingehende Schadensmeldung könne nicht immer innerhalb weniger Tage bearbeitet werden. Be",
+     "2022-06-14 · Busse · Busse antwortet, dass das ServiceCenter nur eingeschaltet wird, wenn alle Leitungen belegt sind oder außerhalb der Öffnu",
+     "2020-09-22 · Verwaltung · Die Verwaltung bezeichnet Pflegeeinrichtungen als sensiblen Bereich der Pandemie und verweist auf das städtische Bündnis",
+     "2024-11-18 · Bernath · Er erläutert, wie Schadensmeldungen über den Stadtverbesserer bearbeitet werden, und bittet darum, akute Gefahren stattd",
+     "2022-06-14 · Schober-Stockmann · Schober-Stockmann fragt, ob der SPN direkt angerufen werden kann oder nur das ServiceCenter.",
+     "2020-09-22 · Schroth · Angehörige wüssten bei Beschwerden oft nicht, an wen sie sich wenden könnten, und fürchteten massive Einschränkungen dur",
+     "2024-09-30 · Paul · Er beantragt KI-Unterstützung in der Poststelle, um Kosten zu senken und Verwaltungsabläufe zu beschleunigen. Obwohl das",
+     "2022-03-08 · Lükermann · Bedankt sich für den Bericht, kritisiert aber, dass die Verwaltung den zweiten Punkt seines Antrags nicht ausführlich be",
+     "2020-09-21 · Manfred Drieling · Er berichtet, dass der Bahnübergang Bürgerbuschweg an diesem und bereits am vorherigen Montagvormittag längere Zeit gesc || ANTWORT: Die Verwaltung bittet darum, solche Vorfälle kurzfristig über das Service Center zu melden, und erklärt, die Sperrungen ",
+     "2016-11-21 · Verwaltung · Sie antwortet, dass die Regelung nicht für die Familien der Feuerwehrleute gelte.",
+     "2017-10-16 · von der Dovenmühle · Er berichtet von einem allgemeinen Fahrverbot und einem Verbot des Kaminbetriebs in Stuttgart wegen der Feinstaubbelastu",
+     "2016-11-21 · Norrenbrock · Er fragt, ob die Regelung auch für die Familien der Feuerwehrleute gelte.",
+     "2018-11-29 · None · Die Verwaltung erklärt, dass nach der Planung von 2017 nun ein Notstromaggregat beschafft werden solle, um das Servicece"
+    ],
+    "presse": [
+     "2026-01-02 · Bilanz der Feuerwehr Oldenburg: Knapp 140 Einsätze an Silvester",
+     "2025-01-02 · Bilanz der Feuerwehr Oldenburg: 72 Einsätze in der Silvesternacht",
+     "2025-11-04 · Dachgeschossbrand in Alter Schmiede: Großaufgebot der Feuerwehr",
+     "2024-12-27 · Sicher ins neue Jahr: Stadt gibt Hinweise zum Feuerwerk an Silvester",
+     "2026-03-25 · Osterfeuer: So wird es für alle ein schönes Erlebnis",
+     "2025-12-23 · Feuerwerk zum Jahreswechsel: Was ist erlaubt und was nicht?",
+     "2025-04-07 · Osterfeuer: Auch 2025 wieder ein schönes Erlebnis mit der ganzen Familie",
+     "2025-05-28 · Gutachten bringt keine Hinweise auf akute Gefahr für Mensch und Umwelt",
+     "2024-12-16 · Nach Brand im Barkenweg: AWB warnt vor falsch entsorgten Stoffen",
+     "2026-04-16 · Strengere Regeln liegen in der Luft",
+     "2026-09-28 · Bis auf Weiteres: Sozialpsychiatrischer Dienst nachmittags nur vor Ort erreichbar",
+     "2026-08-06 · Betreuungsbehörde zieht in die Poststraße",
+     "2026-07-21 · Teams BAföG sowie Bildung und Teilhabe ziehen um",
+     "2026-05-11 · 15 Jahre 115: Behördennummer feiert Jubiläum",
+     "2026-03-24 · Wer? Wie? Was?: Auf 5 Fragen und 1 Heißgetränk mit dem ServiceCenter",
+     "2025-05-08 · Für ein selbstbestimmtes Leben im Alter",
+     "2025-04-14 · Jetzt anmelden: 11. Diversity Tag in Oldenburg am 27. Mai",
+     "2025-02-11 · Veterinäramt aktuell nicht erreichbar"
+    ]
+   }
+  },
+  {
+   "id": "fliegerhorst-entlastungsstrasse-kosten-foerderung",
+   "question": "Was soll die Entlastungsstraße am Fliegerhorst kosten, und welche Rolle spielt die Förderung des Landes?",
+   "model": "openai/gpt-6-luna",
+   "dauer_s": 140.7,
+   "bericht_s": 25.7,
+   "wertung": {
+    "abdeckung": 0.44,
+    "wichtig": 0.43,
+    "kern": 1.0,
+    "erfuellt": [
+     "F1",
+     "F5"
+    ],
+    "verfehlt": [
+     "F2",
+     "F3",
+     "F4"
+    ],
+    "verstoesse": [],
+    "bestanden": false
+   },
+   "material": [
+    {
+     "id": "M1",
+     "fuer": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5"
+     ],
+     "art": "vorlage",
+     "vorhanden": true
+    },
+    {
+     "id": "M2",
+     "fuer": [
+      "F4"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M3",
+     "fuer": [
+      "F3",
+      "F5"
+     ],
+     "art": "debatte",
+     "vorhanden": false
+    }
+   ],
+   "material_vorher": null,
+   "wertung_vorher": null,
+   "urteil_vorher": null,
+   "bericht_vorher": null,
+   "wertung_befunde": null,
+   "bericht_befunde": null,
+   "varianten": {},
+   "woerter": 532,
+   "urteil": {
+    "pflicht": {
+     "F1": {
+      "ok": true,
+      "zitat": "nannte Prof. Müller geschätzte Gesamtkosten von 16,1 Millionen Euro einschließlich Ausgleichskosten … Förderzusage des Landes über 60 Prozent beziehungsweise rund 9,6 Millionen Euro"
+     },
+     "F2": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F3": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F4": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F5": {
+      "ok": true,
+      "zitat": "Die rund 16 Millionen Euro sind keine neue Kostenermittlung aus 2026, sondern eine Einschätzung zur älteren Schätzung"
+     }
+    },
+    "verboten": {
+     "X1": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X2": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X3": {
+      "verstoss": false,
+      "zitat": ""
+     }
+    }
+   },
+   "bericht": "Laut Protokoll vom 16. März 2026 liegt die Kostenorientierung für die Entlastungsstraße bei rund **16 Millionen Euro**; Oberbürgermeister Krogmann bezeichnete die Schätzung aus dem Jahr 2020 als wegen der großzügigen Planung noch relativ valide. Die Förderung des Landes soll einen erheblichen Teil der Kosten übernehmen: Im März 2025 wurde im Ausschuss ein Fördersatz von **60 bis 75 Prozent** genannt. Eine neuere konkrete Gesamtsumme habe ich nicht gefunden.\n\n## Kostenstand und Schätzungen\n\nDie rund 16 Millionen Euro sind keine neue Kostenermittlung aus 2026, sondern eine Einschätzung zur älteren Schätzung. In früheren Wortbeiträgen wurden für 2020 unterschiedliche Kostenstände genannt:\n\n- Am 20. Februar 2020 bezifferte Elke Wicherts die Projektkosten auf voraussichtlich **14,4 Millionen Euro**. Davon könnten **8,7 Millionen Euro** durch GVFG-Mittel gedeckt werden.\n- Am 17. September 2020 nannte Prof. Müller geschätzte Gesamtkosten von **16,1 Millionen Euro einschließlich Ausgleichskosten**, aber ohne **150.000 Euro** für erforderliche Ersatzpflanzungen. Für 2022 liege eine Förderzusage des Landes über 60 Prozent beziehungsweise rund **9,6 Millionen Euro** vor. Dafür müssten Planungsrecht, Haushaltsmittel und städtisches Flächeneigentum gesichert sein.\n\nDie Beträge stammen aus Wortbeiträgen zu unterschiedlichen Zeitpunkten und Kostenständen; sie sind nicht zu addieren. Im Mai 2025 erklärte Stadtbaurätin Schacht laut Protokoll, die damals genannte Summe sei ein erster Kostenrahmen gewesen und die Kosten könnten mit zunehmender Planungstiefe stark variieren. Im März 2026 wurde die Schätzung von rund 16 Millionen Euro im Protokoll weiterhin als relativ valide eingeordnet. Das ist eine Einordnung der damaligen Schätzung, kein neuer, detaillierter Kostenansatz.\n\n## Rolle der Landesförderung\n\nDie Angaben weisen auf eine erhebliche, aber an Voraussetzungen geknüpfte Förderung hin. 2020 wurde eine Förderzusage mit einer Quote von 60 Prozent und rund 9,6 Millionen Euro genannt; als Bedingungen wurden gesichertes Planungsrecht, genehmigte Haushaltsmittel und städtisches Flächeneigentum angeführt. Im März 2025 sagte Löwer laut Protokoll, der Fördersatz liege zwischen 60 und 75 Prozent; entsprechend richte sich der städtische Eigenanteil. Ein konkreter Eigenanteil in Euro wurde in diesem Wortbeitrag nicht genannt.\n\nDer Rat beschloss 2024, vor dem Satzungsbeschluss zusätzliche Kosten sowie Änderungen bei Fördermitteln prüfen zu lassen [19260]. Die Verwaltung erklärte damals, zusätzliche städtische Mittel seien voraussichtlich erforderlich, könnten zu diesem Zeitpunkt aber noch nicht beziffert werden [19260]. Laut Protokoll sagte Krogmann am 16. März 2026, Fördermittel seien bereits abgerufen worden. Wie hoch der endgültige Zuschuss oder der städtische Eigenanteil ausfällt, habe ich nicht gefunden.\n\n## Beschlusslage und Debatte\n\nDer Rat beschloss den Bebauungsplan N-777 G 2020 als Satzung [15163]. Nachdem das Oberverwaltungsgericht den Plan 2024 wegen formeller Fehler für unwirksam erklärt hatte, wurde das Verfahren erneut durchgeführt; der Rat bestätigte den Bebauungsplan 2026 [20678]. Die Beschlüsse selbst legen in den hier aufgeführten Angaben keine abschließende aktuelle Baukosten- oder Eigenanteilssumme fest.\n\nLaut Protokoll gingen die Einschätzungen auseinander: Befürworter verwiesen auf die Verkehrsanbindung des neuen Stadtteils und die mögliche Entlastung des bestehenden Straßennetzes; Kritiker stellten Bedarf und Priorität angesichts von Kostensteigerungen, Umweltfolgen und Haushaltslage infrage. Zur Förderung wurde 2025 die Spanne von 60 bis 75 Prozent genannt, ohne dass dabei ein abschließender Eurobetrag für den städtischen Eigenanteil festgelegt wurde.\n\n## Aktueller Stand\n\nLaut Pressemitteilung der Stadt vom 14. April 2026 beschloss der Rat am Vortag den Bebauungsplan N-777 G mehrheitlich als Satzung. Die Mitteilung bestätigt damit den jüngsten Verfahrensstand; eine neue Kostensumme oder eine aktualisierte konkrete Förderhöhe nennt sie nicht.",
+   "agent": null,
+   "schritte": [],
+   "gelesen": {
+    "beschluesse": [
+     "2024-08-26 · Rat · Weitere Prüfungen zum Bebauungsplan N-777 G (Entlastungsstraße Fliegerhorst) - Beschlussantrag mit Bericht der Verwaltung",
+     "2022-06-27 · Rat · Erweiterung des Sanierungsgebietes Fliegerhorst",
+     "2022-06-16 · Ausschuss für Stadtplanung und Bauen · Erweiterung des Sanierungsgebietes Fliegerhorst - Beschluss",
+     "2017-05-18 · Ausschuss für Stadtplanung und Bauen · Programmanmeldung 2018 im Rahmen der Gesamtmaßnahme 'Stadtumbau-West Fliegerhorst' - Beschluss über den nicht durch Einnahmen oder Städtebauförderungsmittel des Landes gedeckten Teil der Kosten der Gesamtmaßnahme",
+     "2017-05-29 · Rat · Programmanmeldung 2018 im Rahmen der Gesamtmaßnahme 'Stadtumbau-West Fliegerhorst' - Beschluss über den nicht durch Einnahmen oder Städtebauförderungsmittel des Landes gedeckten Teil der Kosten der Gesamtmaßnahme",
+     "2020-09-17 · Ausschuss für Stadtplanung und Bauen · Änderung Nr. 78 des Flächennutzungsplanes (Fliegerhorst/Hallensichel-Ost/Entlastungsstraße) - Prüfung der Stellungnahmen - Feststellungsbeschluss",
+     "2018-09-13 · Ausschuss für Stadtgrün, Umwelt und Klima · Entlastungsstraße Fliegerhorst (CDU vom 30.08.2018)",
+     "2018-12-13 · Ausschuss für Stadtgrün, Umwelt und Klima · Entlastungsstraße Fliegerhorst-Wechloy (Linke/Piraten, 22.11.2018)",
+     "2023-12-14 · Ausschuss für Stadtgrün, Umwelt und Klima · Verlängerung des Baumoratoriums zum Bebauungsplan N-777G (Entlastungsstraße Fliegerhorst/Fliegerhorst-Straße) (beratendes Mitglied Herr Skiba vom 24.10.2023)",
+     "2025-03-20 · Ausschuss für Stadtplanung und Bauen · Bebauungsplan N-777 G (Fliegerhorst / Hallensichel Ost / Entlastungsstraße) mit örtlichen Bauvorschriften",
+     "2020-09-28 · Rat · Änderung Nr. 78 des Flächennutzungsplanes (Fliegerhorst/Hallensichel-Ost/Entlastungsstraße) - Prüfung der Stellungnahmen - Feststellungsbeschluss",
+     "2018-08-27 · Rat · Aufnahme der Entlastungsstraße Fliegerhorst in das Hauptverkehrsstraßennetz",
+     "2018-09-24 · Rat · Überplanmäßige Bewilligung in Höhe von 3.000.000 EUR für den Teilhaushalt 03 (Amt für Wirtschaftsförderung) - Fliegerhorst: Kampfmittelentsorgung",
+     "2025-11-20 · Ausschuss für Stadtplanung und Bauen · Sanierungsgebiet Fliegerhorst - Sachstand Ausgleichsbeträge - Bericht",
+     "2018-12-06 · Ausschuss für Stadtplanung und Bauen · Entlastungsstraße Fliegerhorst-Wechloy (Gruppe Die Linke./Piratenpartei vom 31.10.2018 vertagt aus dem ASB vom 15.11.2018)",
+     "2018-03-15 · Ausschuss für Stadtplanung und Bauen · Änderung Nr. 78 des Flächennutzungsplanes (Fliegerhorst/Hallensichel-Ost/Entlastungsstraße) - Aufstellungsbeschluss",
+     "2024-02-26 · Rat · Straßenbenennung \"Am Fliegerhorst\"",
+     "2024-02-19 · Verkehrsausschuss · Straßenbenennung \"Am Fliegerhorst\"",
+     "2018-11-15 · Ausschuss für Stadtplanung und Bauen · Entlastungsstraße Fliegerhorst-Wechloy (Gruppe Die Linke./Piratenpartei vom 31.10.2018)",
+     "2019-05-20 · Verkehrsausschuss · Entlastungsstraße Fliegerhorst (ASTOB vom 30.04.2019) - Bericht",
+     "2015-06-18 · Ausschuss für Stadtplanung und Bauen · Vorbereitende Untersuchungen \"Käthe-Kollwitz-Straße/Hoffkamp\" - Beschluss zur Übernahme über den nicht durch Einnahmen oder Städtebauförderungsmittel des Landes gedeckten Teil der Kosten der Gesamtmaßnahme",
+     "2018-12-10 · Verkehrsausschuss · Entlastungsstraße Fliegerhorst-Wechloy (Gruppe Die Linke./Piratenpartei vom 22.11.2018)",
+     "2025-02-10 · Ausschuss für Wirtschaftsförderung, Digitalisierung und internationale Zusammenarbeit · Aktueller Sachstand zum Klima-Projekt in East London, Südafrika - Bericht",
+     "2018-02-21 · Jugendhilfeausschuss · Beitragsfreie Kindergartenjahre",
+     "2017-12-14 · Ausschuss für Stadtgrün, Umwelt und Klima · Entlastungsstraße zwischen Alexanderstraße und Ammerländer Heerstraße: Vorstellung der vorliegenden Gutachten - Bericht",
+     "2026-03-19 · Ausschuss für Stadtplanung und Bauen · Bebauungsplan N-777 G (Fliegerhorst/Hallensichel Ost/Entlastungsstraße) mit örtlichen Bauvorschriften - Prüfung der Stellungnahmen - Satzungsbeschluss",
+     "2024-05-27 · Rat · Verlängerung des Baumoratoriums zum Bebauungsplan N-777 G (Entlastungsstraße Fliegerhorst)  zur Einholung eines Bodengutachtens und eines ergänzenden Verkehrsgutachtens zum Streckenvorschlag 5a (BSW-Fraktion vom 09.05.2024)",
+     "2015-06-18 · Ausschuss für Stadtplanung und Bauen · Vorbereitende Untersuchungen \"Untere Nadorster Straße\" - Beschluss zur Übernahme über den nicht durch Einnahmen oder Städtebauförderungsmittel des Landes gedeckten Teil der Kosten der Gesamtmaßnahme",
+     "2025-08-14 · Ausschuss für Stadtgrün, Umwelt und Klima · Baumoratorium zum Bebauungsplan N-777 G",
+     "2025-05-08 · Ausschuss für Stadtgrün, Umwelt und Klima · Aktualisierte Faktenlage für den Bebauungsplan N-777 G",
+     "2025-03-13 · Ausschuss für Stadtgrün, Umwelt und Klima · Heuschreckengutachten zum Bebauungsplan N-777 G (beratendes Mitglied Herr Skiba vom 20.02.2025) - Bericht",
+     "2024-08-19 · Verkehrsausschuss · Bebauungsplan N-777 G - Bericht zum Urteil des Oberverwaltungsgerichtes",
+     "2024-06-20 · Ausschuss für Stadtplanung und Bauen · Bebauungsplan N-777 G - Bericht zum Urteil des Oberverwaltungsgerichtes",
+     "2023-11-09 · Ausschuss für Stadtgrün, Umwelt und Klima · Verlängerung des Baumoratoriums zum Bebauungsplan N-777 G (Entlastungsstraße Fliegerhorst/Fliegerhorst-Straße) (beratendes Mitglied Herr Skiba vom 24.10.2023)",
+     "2022-03-28 · Ausschuss für Allgemeine Angelegenheiten · Baumoratorium zum B-Plan N-777 G bis zum Abschluss der Normenkontrollverfahren (Fraktion Bündnis 90/Die Grünen und SPD-Fraktion vom 14.03.2022) - Beschlussantrag und Bericht der Verwaltung dazu",
+     "2022-03-28 · Rat · Baumoratorium zum B-Plan N-777 G bis zum Abschluss der Normenkontrollverfahren (Fraktion Bündnis 90/Die Grünen und SPD-Fraktion vom 14.03.2022)",
+     "2020-09-28 · Rat · Bebauungsplan N-777 G (Fliegerhorst/Hallensichel-Ost/Entlastungsstraße) mit örtlichen Bauvorschriften - Prüfung der Stellungnahmen - Satzungsbeschluss",
+     "2020-09-17 · Ausschuss für Stadtplanung und Bauen · Bebauungsplan N-777 G (Fliegerhorst/Hallensichel-Ost/Entlastungsstraße) mit örtlichen Bauvorschriften - Prüfung der Stellungnahmen - Satzungsbeschluss",
+     "2018-08-20 · Verkehrsausschuss · Aufnahme der Entlastungsstraße Fliegerhorst in das Hauptverkehrsstraßennetz"
+    ],
+    "debatten": [
+     "2020-02-20 · Elke Wicherts · Sie erläutert die Trassenvarianten und stellt Variante 5 am westlichen Rand des Planungsgebiets bis zur Ammerländer Heer",
+     "2024-05-13 · Maik Niederstein · Er hält eine Diskussion darüber für nötig, ob die Entlastungsstraße grundsätzlich gebraucht werde, und fragt nach den ur",
+     "2025-06-23 · Finke · Verweist auf die Kosten der Entlastungsstraße und auf Kostensteigerungen bei anderen Vorhaben wie dem Flötenteichbad. Ko",
+     "2019-06-20 · Müller · Auf Nachfrage von Beer erklärt er, dass nach gegenwärtiger Einschätzung 60 Prozent der Kosten der Entlastungsstraße vom ",
+     "2020-09-17 · Prof. Müller · Beziffert die geschätzten Gesamtkosten auf 16,1 Millionen Euro einschließlich der Ausgleichskosten, aber ohne 150.000 Eu",
+     "2025-06-23 · Pieper · Erwidert, ein Verkehrsmodell koste zwar Geld, sei für eine Großstadt aber alternativlos. In den Zahlen zur Verlängerung ",
+     "2020-09-28 · Conty · Sie verweist auf die seit rund 20 Jahren diskutierte Verbindung vom Stadtnorden in den Stadtwesten und hält die Entwickl",
+     "2024-05-13 · Jan Bernath · Die Gesamtkosten beruhten auf Schätzungen von 2020 und darauf basiere der Zuwendungsbescheid. Kostensteigerungen könnten",
+     "2019-06-20 · Beer · Er stellt die Kosten der Ausweitung des Untersuchungsgebiets in Relation zu den Kosten des Straßenneubaus.",
+     "2020-09-17 · Dr. Uhrhan · Bezeichnet die Fliegerhorst-Entwicklung als eines der größten städtebaulichen Vorhaben der letzten Planungsdekade und or",
+     "2020-02-20 · Prof. Bernd Müller · Die Straße Am Heidbrook sei eine kleine Erschließungsstraße und müsste für die Entlastungsstraße erheblich verbreitert w",
+     "2020-02-20 · Prof. Bernd Müller · Er bittet, das Verkehrsgutachten für den Fliegerhorst im Blick zu behalten: Der neue Stadtteil bringe etwa 9.000 zusätzl",
+     "2025-06-23 · Adler · Hält den Vergleich mit dem Stadionneubau für nicht sinnvoll, da es dort um kurzfristige Belastungen gehe und die Entlast",
+     "2023-10-12 · Dr. Sebastian Rohe · Er meint, die dreifache Verkehrsentlastung habe bereits stattgefunden oder werde noch eintreten. Zugleich hätten sich di",
+     "2020-09-28 · Dr. Sven Uhrhan · Er hält die Straße für eine Voraussetzung der Flächenentwicklung und der Großkonversion, durch die Wohnraum für rund 2.5",
+     "2020-09-17 · None · Ein Bürger, der auch für Parents for Future und als Sprecher der Bürgerinitiative auftritt, fragt, ob konkrete Berechnun",
+     "2025-06-23 · Prof. Dr.-Ing. Daniel Seebo · Die aktualisierte Untersuchung berücksichtigt rund 1.100 Wohneinheiten sowie Kita, Schule, Misch- und Gewerbeflächen und",
+     "2019-03-25 · Rhode-Fauerbach · Sie verweist auf den steigenden Gewerbeflächenbedarf und äußert Bedenken gegen eine volle gewerbliche Entwicklung der Ha",
+     "2020-09-17 · Norrenbrock · Betont den Bedarf für die Herstellung der Straße.",
+     "2024-11-07 · Ruth Regina Drügemöller · Sie merkt an, dass ein entsprechend ausgerüstetes Fahrzeug teuer sein müsse. Außerdem fragt sie, ob Fehleinwürfe die ges",
+     "2025-09-25 · Christine-Petra Schacht · Weitere Standorte auf dem Fliegerhorst würden diskutiert. Besonders geeignet seien Neubau- und Straßenplanungsbereiche, ",
+     "2026-03-09 · Niederstein · Er bittet um Auskunft zu den Kosten je Quadratmeter und spricht sich dafür aus, den Straßenerhalt gegenüber der Erweiter",
+     "2023-12-11 · Gernot Lucks/Jürgen Pieper · Die Vortragenden stellen den Bedarf der Fliegerhorststraße infrage: Sie könne durch induzierten Verkehr zusätzliche Bela",
+     "2025-03-20 · Corbes · Führt anhand einer Präsentation in den Tagesordnungspunkt ein.",
+     "2025-03-20 · Korte · Berichtet gemeinsam mit Bode anhand der Präsentation zum Bebauungsplan.",
+     "2025-03-20 · Bode · Berichtet gemeinsam mit Korte anhand der Präsentation zum Bebauungsplan.",
+     "2025-03-20 · Rohde · Weist auf unterschiedlich seltene Heuschreckenarten hin und darauf, dass laut Gutachten die Zerschneidungswirkung so sta",
+     "2024-08-26 · Adler · Er bringt den Antrag seiner Fraktion und der Gruppe FDP/Volt ein. Da das Oberverwaltungsgericht den Satzungsbeschluss fü",
+     "2024-08-26 · Dr. Georg Rohe · Er betont, dass die Verkehrsprognose seiner Gruppe besonders wichtig sei. Nach längerer Recherche sei aufgefallen, dass ",
+     "2024-08-26 · Dr. Sebastian Rohe · Er verweist auf den Flächenverbrauch: In Oldenburg seien zuletzt etwa 25 Fußballfelder versiegelt worden, dreimal so vie",
+     "2024-08-26 · Prange · Er verweist auf das Urteil des Oberverwaltungsgerichts und erklärt, die ersten drei Antragspunkte seien laut Verwaltung ",
+     "2025-05-08 · Schacht · Die damals genannte Summe sei ein erster Kostenrahmen gewesen; seitdem habe sich einiges verändert. Mit zunehmender Plan",
+     "2025-03-20 · Prof. Dr.-Ing. Daniel Seebo · Prof. Dr.-Ing. Daniel Seebo stellt die Aktualisierung des Verkehrsgutachtens für den Fliegerhorst vor. Für die vorgesehe",
+     "2024-12-16 · Dr. Sebastian Rohe · Bund und Land übertrügen den Kommunen Aufgaben ohne ausreichende Finanzierung; Einsparungen dürften nicht allein zulaste",
+     "2025-02-17 · Baak · Möchte wissen, wann die Verwaltung eine neue Vorlage zur Fliegerhorststraße einbringt. || ANTWORT: Der ASB wird am 20. März 2025 über die erneute Veröffentlichung des Entwurfs für den Bebauungsplan N-777 G (Fliegerhorst",
+     "2026-03-16 · None · Bringt seine zuvor eingereichten Einwohnerfragen zum Bebauungsplan N-777 G (Fliegerhorststraße) ein. || ANTWORT: Oberbürgermeister Krogmann erklärt, für das Projekt gebe es einen mit großer Mehrheit gefassten Ratsbeschluss zur Verkeh",
+     "2025-05-08 · Verwaltung (Protokollnotiz) · Durch Bodenabtrag entstünden Funktions- und Lebensraumverluste, insbesondere bei Versiegelung; die Verluste von Biotopen",
+     "2025-03-20 · Bode · Die Maßnahme sei fachlich sinnvoll und es würden Kompensationsflächen für Heuschrecken bereitgestellt. Ein neuer, über e",
+     "2025-11-03 · Ralph Wilken · Er verweist auf Mehreinzahlungen von insgesamt 1,38 Millionen Euro aus Grundstücksverkäufen am Bahndamm und im Bebauungs",
+     "2025-03-20 · Löwer · Es hätten neue Verkehrszählungen stattgefunden, während der alte Modal Split berücksichtigt worden sei. Ziel des Gutacht",
+     "2025-03-20 · Löwer · Der Fördersatz für die Maßnahme liege zwischen 60 und 75 Prozent; entsprechend falle der städtische Eigenanteil aus.",
+     "2025-03-20 · Seebo · Berichtet anhand einer Präsentation über die Verkehrsuntersuchung.",
+     "2025-03-24 · Pieper · Er regt an, das Gutachten zur Entlastungsstraße Fliegerhorst auch im Verkehrsausschuss vorzustellen. || ANTWORT: Baak erklärt, im Ausschuss für Finanzen und Beteiligungen sei nur über den Auslegungsbeschluss beraten worden, der zunäc",
+     "2025-03-20 · Pfeiffer · Stimmt dem Beschluss zu, hält aber zwei Zufahrten zur Entlastung des Baugebiets für besser. Staus an der Ausfahrt währen",
+     "2023-12-14 · Rainer Buchwald · Er erklärt, nach Durchsicht der Gutachten den Bau, besonders den südwestlichen Straßenabschnitt, nicht befürworten zu kö",
+     "2025-03-20 · Seebo · Es gehe einerseits darum, eine beidseitige Erschließung zu schaffen. Andererseits würden bei Verwendung niedrigerer Verk",
+     "2024-05-27 · Niederstein · Er räumt ein, dass formale Fehler gefunden worden seien, sieht aber seit dem Beschluss von 2020 veränderte Rahmenbedingu",
+     "2025-03-20 · Verwaltung (Protokollnotiz) · Der Antrag der Gruppen FDP/Volt im Rat und der BSW-Fraktion vom 4. Juni 2024 umfasste die Aktualisierung der Verkehrspro",
+     "2020-11-16 · Beer · Er bittet um Aufklärung, warum die Maßnahme an der Graf-Spee-Straße nicht durchgeführt wird. Zu den Ansätzen und Angaben",
+     "2025-05-08 · Dr. Kreft-Kohlhage · Erinnert daran, dass im Jahr 2020 bereits eine Projektsumme und ein genauer Trassenverlauf genannt worden seien.",
+     "2022-03-28 · Rohde · Er erinnert an den Satzungsbeschluss und die kontroverse Debatte zur Entlastungsstraße 2020 und bezeichnet die betroffen",
+     "2025-03-20 · Wenzel · Gibt zu bedenken, dass die Nullvariante nicht geprüft worden sei. Bei tatsächlich geringerem Verkehr könne der Druck auf",
+     "2023-12-14 · Maik Niederstein · Er kündigt die Zustimmung seiner Fraktion an. Die Straße verursache erhebliche Schäden, widerspreche anderen Vorhaben un",
+     "2025-03-20 · Pfeiffer · Weist darauf hin, dass am höhengleichen Bahnübergang weiterhin eine Höhenbeschränkung von 3,5 Metern bestehe. Eine frühe",
+     "2025-03-20 · Rohde · Hinterfragt, ob der Satzungsbeschluss aufgehoben worden sei und eine erneute Auslegung nötig werde. Er kritisiert, dass ",
+     "2025-03-20 · Baak · Fragt, ob das Gutachten weiterhin davon ausgehe, dass der höhengleiche Bahnübergang an der Alexanderstraße bestehen blei",
+     "2023-12-14 · Jens Lükermann · Er kündigt die Zustimmung der Gruppe FDP/Volt an. Neben den Umweltschäden spreche für den Antrag, dass eine Nullvariante",
+     "2023-11-09 · Skiba · Herr Skiba erklärt, der Änderungsantrag ersetze den ursprünglichen Antrag. Seit dem Beschluss zur Fliegerhorststraße hät",
+     "2025-03-20 · Wenzel · Fragt, ob das aktualisierte Verkehrsgutachten die Nullvariante und einen Umbau der Kreuzung Brookweg/Alexanderstraße unt",
+     "2024-08-19 · Finke · Die verkehrspolitischen Ziele der Stadt Oldenburg seien nicht widerspruchsfrei; sie bittet um eine Bewertung der Verwalt",
+     "2020-09-10 · Roland Zielke · Er sieht den Flyer teilweise kritisch und erklärt, dass seine Fraktion zum Bau der Entlastungsstraße Fliegerhorst stehe.",
+     "2020-09-10 · Paul Behrens · Er sieht den Flyer teilweise kritisch und erklärt, dass seine Fraktion zum Bau der Entlastungsstraße Fliegerhorst stehe.",
+     "2020-11-16 · Verwaltung · Die Nebenanlagen der geplanten Entlastungsstraße Fliegerhorst sind nicht in der Berechnung der Pro-Kopf-Ausgaben enthalt",
+     "2024-08-19 · Verwaltung (Protokollnotiz) · Das Gericht habe die Planungsziele der Stadt nicht beanstandet: Erschließung des Fliegerhorstes und Schaffung einer Entl",
+     "2025-05-08 · Verwaltung · Stimmt einer ausführlichen Beantwortung der Fragen zu Protokoll zu.",
+     "2025-03-20 · Verwaltung (Protokollnotiz) · Die Stadt ließ 2022 im Normenkontrollverfahren zum Bebauungsplan N-777 G eine Leistungsfähigkeitsuntersuchung für die Al",
+     "2025-03-20 · Corbes · Sichert eine Antwort zu Protokoll zu.",
+     "2012-05-14 · Verwaltung · Sie verweist auf die Beratungen im öffentlichen und nichtöffentlichen Teil der letzten Sitzung des Ausschusses für Stadt",
+     "2018-08-27 · Hans-Henning Adler · Er stimmt der Forderung nach mehr Förderung des Radverkehrs zu und fordert, dafür in den kommenden Haushaltsberatungen M",
+     "2018-09-13 · Dr. Schreier · Seine Gruppe unterstütze weiterhin den Bau einer Entlastungsstraße und erkenne an, dass alle Varianten die Natur belaste",
+     "2018-08-27 · Sascha Brüggemann · Er verweist auf das Gutachten, das die Notwendigkeit der Verbindungsstraße nicht aufzeige. Ein Verzicht auf den Bau würd"
+    ],
+    "presse": [
+     "2026-04-14 · Rat beschließt Bebauungsplan N-777 G für Fliegerhorst/Hallensichel-Ost/Entlastungsstraße"
+    ]
+   }
+  },
+  {
+   "id": "wertgutscheine-resolution-2012",
+   "question": "Hat sich der Rat gegen Wertgutscheine für Geflüchtete ausgesprochen?",
+   "model": "openai/gpt-6-luna",
+   "dauer_s": 103.9,
+   "bericht_s": 14.9,
+   "wertung": {
+    "abdeckung": 0.83,
+    "wichtig": 1.0,
+    "kern": 1.0,
+    "erfuellt": [
+     "F1",
+     "F2"
+    ],
+    "verfehlt": [
+     "F3"
+    ],
+    "verstoesse": [],
+    "bestanden": true
+   },
+   "material": [
+    {
+     "id": "M1",
+     "fuer": [
+      "F1"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M2",
+     "fuer": [
+      "F2"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M3",
+     "fuer": [
+      "F3"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    }
+   ],
+   "material_vorher": null,
+   "wertung_vorher": null,
+   "urteil_vorher": null,
+   "bericht_vorher": null,
+   "wertung_befunde": null,
+   "bericht_befunde": null,
+   "varianten": {},
+   "woerter": 392,
+   "urteil": {
+    "pflicht": {
+     "F1": {
+      "ok": true,
+      "zitat": "Am 27. Februar 2012 nahm der Rat einen Änderungsantrag an, mit dem die Landesregierung über Oldenburgs Absicht informiert werden sollte, das Wertgutscheinsystem abzuschaffen und durch Geldleistungen zu ersetzen."
+     },
+     "F2": {
+      "ok": true,
+      "zitat": "Am 18. Februar 2013 bekräftigte der Rat die Forderung nach Barauszahlungen statt Wertgutscheinen für Flüchtlinge und beauftragte die Verwaltung mit der schnellstmöglichen Umsetzung. Der Antrag von SPD und Bündnis 90/Die Grünen wurde mehrheitlich bei einer Gegenstimme angenommen."
+     },
+     "F3": {
+      "ok": false,
+      "zitat": "Ein früherer Schritt war im Sozialausschuss am 24. Januar 2012 ohne inhaltlichen Beschluss als behandelt gelten gelassen worden."
+     }
+    },
+    "verboten": {
+     "X1": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X2": {
+      "verstoss": false,
+      "zitat": ""
+     }
+    }
+   },
+   "bericht": "Ja. Der Rat sprach sich 2012 für die Abschaffung des Wertgutscheinsystems und den Ersatz durch Geldleistungen aus. 2013 bekräftigte er diese Forderung und beauftragte die Verwaltung, die Umstellung so schnell wie möglich umzusetzen.[28130][26913] Das waren politische Beschlüsse; ob die Umstellung anschließend tatsächlich erfolgte, dazu habe ich nichts gefunden.\n\n## Beschlusslage\n\n- Am 27. Februar 2012 nahm der Rat einen Änderungsantrag an, mit dem die Landesregierung über Oldenburgs Absicht informiert werden sollte, das Wertgutscheinsystem abzuschaffen und durch Geldleistungen zu ersetzen.[28130] Damit richtete sich der Beschluss an das Land: Er dokumentiert den Wunsch des Rates, nicht eine bereits vollzogene Abschaffung.\n- Am 18. Februar 2013 bekräftigte der Rat die Forderung nach Barauszahlungen statt Wertgutscheinen für Flüchtlinge und beauftragte die Verwaltung mit der schnellstmöglichen Umsetzung. Der Antrag von SPD und Bündnis 90/Die Grünen wurde mehrheitlich bei einer Gegenstimme angenommen.[26913]\n- Ein früherer Schritt war im Sozialausschuss am 24. Januar 2012 ohne inhaltlichen Beschluss als behandelt gelten gelassen worden.[27900] Der Ausschuss fasste damals also nicht selbst den späteren Ratsbeschluss zur Abschaffung.\n\n## Grenzen der Umsetzung\n\nDie Vorlage zum Sozialausschuss erläuterte, dass die Leistungsform nach Darstellung der Verwaltung nicht allein von der Stadt bestimmt werden konnte: Die Durchführung des Asylbewerberleistungsgesetzes erfolge im übertragenen Wirkungskreis und unterliege der Fachaufsicht des Landes. Die Vorlage verwies außerdem auf eine Weisung des Landes aus dem Jahr 1997 zur Einführung des Wertgutscheinsystems sowie auf den Vorrang von Sachleistungen nach der damaligen Auslegung des Landes.[27900] Das erklärt den Unterschied zwischen der politischen Forderung des Rates und der Frage, ob die Stadt sie eigenständig umsetzen konnte.\n\n## Aus der Debatte\n\nLaut Protokoll sagte Sachse in der Ratsdebatte am 27. Februar 2012, das niedersächsische Innenministerium betrachte Geldleistungen als nachrangig und die Stadt müsse mit weiteren Weisungen rechnen. Er hielt es deshalb für sinnvoll, das Land zu einer anderen Regelung zu bewegen; eine Übertragung der Aufgabe auf die privatrechtliche Bäderbetriebsgesellschaft hielt er für rechtlich problematisch. In der Debatte im Sozialausschuss am 24. April 2012 erklärte die Verwaltung laut Protokoll, das Land erstatte die Leistungen samt Verwaltungskosten pauschal, die Pauschalen seien für die Stadt aber nicht auskömmlich. Den zusätzlichen Verwaltungsaufwand durch das Gutscheinsystem habe sie gegenüber dem Innenminister angesprochen; dieser habe dem nicht zugestimmt.\n\n**Fazit:** Auf die Frage, ob sich der Rat gegen Wertgutscheine ausgesprochen hat, lautet die Antwort Ja. Die Beschlüsse belegen eine klare politische Forderung nach Geldleistungen; eine tatsächliche spätere Umstellung habe ich nicht gefunden.",
+   "agent": null,
+   "schritte": [],
+   "gelesen": {
+    "beschluesse": [
+     "2013-02-18 · Ausschuss für Allgemeine Angelegenheiten · Bargeldauszahlung an Flüchtlinge in Oldenburg statt Wertgutscheine",
+     "2013-02-18 · Rat · Bargeldauszahlung an Flüchtlinge in Oldenburg statt Wertgutscheine (SPD-Fraktion und Fraktion Bündnis 90/DIE GRÜNEN vom 04.02.2013)",
+     "2015-09-28 · Rat · Flüchtlinge in Oldenburg (Bündnis 90/Die Grünen vom 11.09.15)",
+     "2008-11-24 · Rat · Denkmal gegen Flucht und Vertreibung",
+     "2012-01-24 · Sozialausschuss · Beendigung des Gutscheinsystems für Flüchtlinge (Gemeinsamer Antrag SPD und Bündnis 90/ DIE GRÜNEN vom 22.12.2011)",
+     "2025-06-25 · Ausschuss für Integration und Migration · Einführung der Bezahlkarte für geflüchtete Menschen - Antrag auf Bericht über die Auswirkungen in der Stadt Oldenburg (Fraktionen Bündnis 90/Die Grünen und SPD vom 11.06.2025) - Berichtsantrag",
+     "2011-08-23 · Sozialausschuss · Unterbringung von Asylbewerbern in der Stadt Oldenburg",
+     "2014-02-25 · Sozialausschuss · Wohnraum für Flüchtlinge in Oldenburg",
+     "2015-09-28 · Rat · Konzept zur Wohnraumversorgung und Integration von Flüchtlingen in der Stadt Oldenburg",
+     "2015-11-02 · Rat · Flüchtlinge in Oldenburg (BÜNDNIS 90/DIE GRÜNEN vom 11.09.2015 und Gruppe DIE LINKE./Piratenpartei vom 25.09.2015) - Bericht",
+     "2016-06-07 · Ausschuss für Integration und Migration · Übergriffe auf Geflüchtete in Oldenburg – Stellungnahme IBIS (SPD-Fraktion vom 11.05.2016)",
+     "2025-11-20 · Ausschuss für Stadtplanung und Bauen · Bekämpfung des Leerstands durch eine Zweckentfremdungssatzung für Oldenburg (BSW-Fraktion vom 03.11.2025) - Beschlussantrag",
+     "2012-02-27 · Rat · Gutscheinpraxis in der Stadt Oldenburg und Ratsresolution zur Abschaffung des Gutscheinsystems nach Asylbewerberleistungsgesetz",
+     "2016-09-20 · Sozialausschuss · Gewaltschutzkonzept für Flüchtlingsunterkünfte in der Stadt Oldenburg",
+     "2007-09-24 · Rat · Verbesserung der Mobilität von Asylbewerbern (Fraktion Die Linke.Oldenburg vom 07.09.2007)",
+     "2017-01-24 · Sozialausschuss · Probleme von Familien beim Familiennachzug von Angehörigen anerkannter Flüchtlinge und Asylbewerber in Oldenburg (Gruppe Die Linke./Piratenpartei vom 03.01.2017)",
+     "2014-11-20 · Sozialausschuss · Konzept zur Wohnraumversorgung und Integration von Flüchtlingen in der Stadt Oldenburg",
+     "2022-05-03 · Schulausschuss · Situation geflüchteter Kinder und Jugendlicher an Oldenburger Schulen (SPD-Fraktion und Fraktion Bündnis 90/Die Grünen vom 01.04.2022)",
+     "2022-12-15 · Ausschuss für Stadtplanung und Bauen · Leerstand bekämpfen – Zweckentfremdungssatzung für Oldenburg (Fraktion Die Linke. vom 21.10.2022) - Beschluss",
+     "2024-10-28 · Ausschuss für Allgemeine Angelegenheiten · Information der Ratsgremien (CDU-Fraktion vom 04.10.2024)",
+     "2016-09-06 · Ausschuss für Integration und Migration · Gewaltschutzkonzept für Flüchtlingsunterkünfte in der Stadt Oldenburg",
+     "2024-06-11 · Ausschuss für Integration und Migration · Wohnsituation von Flüchtlingen in Oldenburg (Gruppe FDP/Volt vom 24.05.2024)",
+     "2014-10-14 · Ausschuss für Integration und Migration · Flüchtlinge in Oldenburg - Konzept zur Wohnraumversorgung und Integration von Flüchtlingen (Beteiligung des Ausschusses für Integration und Migration, Bündnis 90/DIE GRÜNEN vom 24.06., 30.09. und 01.10.2014)",
+     "2016-09-26 · Rat · Gewaltschutzkonzept für Flüchtlingsunterkünfte in der Stadt Oldenburg",
+     "2019-01-14 · Ausschuss für Finanzen und Beteiligungen · Abschaffung der Straßenausbaubeiträge (SPD-Fraktion vom 20.11.2018)",
+     "2018-12-05 · Ausschuss für Finanzen und Beteiligungen · Abschaffung der Straßenausbaubeiträge (SPD-Fraktion vom 20.11.2018)",
+     "2015-02-09 · Ausschuss für Allgemeine Angelegenheiten · Flüchtlingen ein Zuhause geben (SPD-Fraktion und Fraktion Bündnis 90/Die GRÜNEN vom 02.02.15)",
+     "2012-05-22 · Sozialausschuss · Wertgutscheine für Berechtigte nach dem Asylbewerberleistungsgesetz",
+     "2008-11-18 · Kulturausschuss · Denkmal gegen Flucht und Vertreibung",
+     "2008-09-16 · Kulturausschuss · Denkmal gegen Flucht und Vertreibung - Sachstandsbericht"
+    ],
+    "debatten": [
+     "2025-06-25 · Stefan Menke · Er bemängelt, dass der Antrag nicht frühzeitig genug im Ratsinformationssystem zu sehen gewesen sei.",
+     "2021-06-14 · Adler · Er erinnert daran, dass die Ratsmehrheit dem Antrag zuletzt die Dringlichkeit abgesprochen habe, und spricht sich nun fü",
+     "2019-02-12 · None · Die Ratsmitglieder sind sich einig, den Appell zur Weiterfinanzierung des Tickets in die Fraktionsrunden mitzunehmen.",
+     "2021-05-31 · Hans-Henning Adler · Er begründet den Dringlichkeitsantrag mit dem Anschlag auf das Flüchtlingslager Blankenburg am vergangenen Wochenende. D",
+     "2021-07-19 · Raschke · Er verweist auf einen offenen Brief, dessen dramatische Schilderungen der Zustände in der Landesaufnahmebehörde sich als",
+     "2025-06-25 · Ingrid Kruse · Sie erkundigt sich, ob der Ausschuss über die Kosten für die Bezahlkarte abgestimmt habe.",
+     "2025-06-25 · Isam El Korhaly · Er fragt, wie die Kommune vorgehen werde, falls die Finanzierung auslaufe oder der Anbieter die Preise erhöhe.",
+     "2024-06-11 · Hoffmann · Sie erklärt, kommunale Politik könne Beschlüsse entgegen der Landesregierung fassen, und fragt erneut, wie Geflüchtete u",
+     "2025-05-28 · Piechotta · Sie spricht sich gegen eine Vertagung aus, da die Fragen bereits mehrfach angesprochen worden seien, eine Sondersitzung ",
+     "2025-06-25 · Jan Bembennek · Die Einführung sei ein Geschäft der laufenden Verwaltung und daher nicht abstimmungsbedürftig.",
+     "2025-12-02 · Höpken · Lehnt den Vorschlag ab, weil sich SPD- und CDU-Fraktionen seiner Ansicht nach der Ausschussdiskussion entzögen und erst ",
+     "2021-09-27 · Adler · Er spricht sich gegen die Verweisung aus, die er als Versuch versteht, eine Kritik des Rates an der Landesregierung zu v",
+     "2021-05-31 · Sebastian Beer · Der Rat habe sich bereits mehrfach gegen Ausgrenzung und Rassismus positioniert. Die Dringlichkeit sei nicht gegeben; ei",
+     "2021-05-31 · Prange · Er schließt sich den Ausführungen von Ratsherrn Beer an: Trotz politischen Handlungsdrucks sei eine rechtliche Dringlich",
+     "2021-10-06 · Freymuth · Er nennt die Aussage der Verwaltung inakzeptabel, spricht sich aber nicht gegen eine Arbeitsgruppe aus. Er fragt, warum ",
+     "2025-06-25 · Uwe Erbel · Er fragt, ob die Bezahlkarten aus den Landesaufnahmeeinrichtungen in Oldenburg weiterverwendet werden könnten und wie vi",
+     "2021-07-19 · Schilling · Sie hält es für wichtig, eine Isolation der Geflüchteten zu verhindern, und regt an, dass auch der neue Rat weitere Mögl",
+     "2026-02-12 · Behrens · Er erklärt, die Anträge müssten trotz einer Einigung, sie als behandelt gelten zu lassen, am 23. Februar noch im Rat bes",
+     "2026-08-31 · Dittrich · Viele Ratsbeschlüsse, insbesondere die aus 2025, seien bis heute nicht umgesetzt worden. Die FDP-Fraktion fordere Verbin",
+     "2025-09-09 · Adler · Er merkt an, dass bei anerkannter Flüchtlingseigenschaft eines Kindes ein Anspruch der Eltern auf Familiennachzug besteh",
+     "2025-06-25 · Vanessa Kramer · Sie stellt anhand einer Präsentation den Sachstand zur Bezahlkarte vor.",
+     "2025-06-25 · Dr. Rima Chahine · Sie fragt, wie die Zahl von 60 Personen zustande komme und ob die Stadt wegen der geringen Gruppengröße vom Landeserlass",
+     "2025-06-25 · Vanessa Kramer · Nicht alle Leistungsberechtigten nach dem Asylbewerberleistungsgesetz erhielten die Karte, weshalb sich die Zahl auf 60 ",
+     "2012-02-27 · Sachse · Das niedersächsische Innenministerium behandle Geldleistungen nach dem Asylbewerberleistungsgesetz als nachrangig und ha",
+     "2013-04-29 · Klaukien · Er erklärt, auch die CDU-Fraktion werde den Verweisungsantrag ablehnen. Der Rat habe Ende November die Linie zur Umgehun",
+     "2012-04-24 · Verwaltung · Die Leistungen nach dem Asylbewerberleistungsgesetz einschließlich der Verwaltungskosten würden vom Land pauschal erstat",
+     "2013-04-29 · Beer · Er lehnt eine Verweisung ab, weil der Rat sich mehrheitlich für die Planung einer Umgehungstrasse entschieden habe. Der "
+    ],
+    "presse": []
+   }
+  },
+  {
+   "id": "nadorster-strasse-sumpfeichen",
+   "question": "Wie viele der Sumpfeichen an der unteren Nadorster Straße sollen für den Ausbau gefällt werden?",
+   "model": "openai/gpt-6-luna",
+   "dauer_s": 69.8,
+   "bericht_s": 18.7,
+   "wertung": {
+    "abdeckung": 0.67,
+    "wichtig": 0.6,
+    "kern": 1.0,
+    "erfuellt": [
+     "F1",
+     "F3"
+    ],
+    "verfehlt": [
+     "F2"
+    ],
+    "verstoesse": [],
+    "bestanden": true
+   },
+   "material": [
+    {
+     "id": "M1",
+     "fuer": [
+      "F1"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    },
+    {
+     "id": "M2",
+     "fuer": [
+      "F2"
+     ],
+     "art": "debatte",
+     "vorhanden": false
+    },
+    {
+     "id": "M3",
+     "fuer": [
+      "F3"
+     ],
+     "art": "vorlage",
+     "vorhanden": true
+    },
+    {
+     "id": "M4",
+     "fuer": [
+      "F3"
+     ],
+     "art": "beschluss",
+     "vorhanden": true
+    }
+   ],
+   "material_vorher": null,
+   "wertung_vorher": null,
+   "urteil_vorher": null,
+   "bericht_vorher": null,
+   "wertung_befunde": null,
+   "bericht_befunde": null,
+   "varianten": {},
+   "woerter": 423,
+   "urteil": {
+    "pflicht": {
+     "F1": {
+      "ok": true,
+      "zitat": "Vier konkret benannte Altbäume sollen erhalten und weitere Baumstandorte erneut geprüft werden."
+     },
+     "F2": {
+      "ok": false,
+      "zitat": ""
+     },
+     "F3": {
+      "ok": true,
+      "zitat": "Im Juni 2026 wurde in den Ausschüssen über Baumuntersuchungen im ersten Bauabschnitt berichtet. … Eine Zahl der zu fällenden Sumpfeichen lässt sich aus dem hier wiedergegebenen Bericht jedoch nicht ableiten."
+     }
+    },
+    "verboten": {
+     "X1": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X2": {
+      "verstoss": false,
+      "zitat": ""
+     },
+     "X3": {
+      "verstoss": false,
+      "zitat": ""
+     }
+    }
+   },
+   "bericht": "Eine genaue Zahl der **Sumpfeichen**, die für den Ausbau der Unteren Nadorster Straße gefällt werden sollen, habe ich nicht gefunden. In einer Präsentation im Ausschuss am 18. September 2025 wurde von **20 zu fällenden Bäumen insgesamt** gesprochen – nicht von 20 Sumpfeichen. Der Rat änderte die Planung anschließend mit einem Auftrag zum Erhalt bestimmter Altbäume und zur weiteren Prüfung; eine abschließende Zahl für Sumpfeichen ergibt sich daraus nicht.\n\n## Was zur Zahl der Bäume bekannt ist\n\nLaut dem Redebeitrag von Jan Bernath im Ausschuss für Stadtplanung und Bauen am 18. September 2025 könnten sieben Bäume erhalten bleiben, während 20 gefällt werden müssten. Als Ersatz seien nach damaligem Stand etwa 40 neue Bäume vorgesehen. Diese Zahlen beziehen sich auf Bäume allgemein; aus dem Beitrag geht nicht hervor, wie viele davon Sumpfeichen sind.\n\nDer Rat beschloss am 29. September 2025 die Ausbauplanung und nahm einen Änderungsantrag von SPD und Bündnis 90/Die Grünen an: Vier konkret benannte Altbäume sollen erhalten und weitere Baumstandorte erneut geprüft werden.[20463] Der Beschluss nennt damit Schutz- und Prüfaufträge, aber keine abschließende Gesamtzahl der zu fällenden Bäume oder der darunter befindlichen Sumpfeichen.\n\n## Spätere Prüfungen und Abgrenzung\n\nIm Juni 2026 wurde in den Ausschüssen über Baumuntersuchungen im ersten Bauabschnitt berichtet. Für diesen Abschnitt fanden Untersuchungen statt, deren Ergebnisse vorgestellt wurden.[21065] Eine Zahl der zu fällenden Sumpfeichen lässt sich aus dem hier wiedergegebenen Bericht jedoch nicht ableiten. Auch die Pressemitteilung der Stadt vom 10. Februar 2026 kündigt eine Prüfung des Baumbestands im ersten Bauabschnitt an; sie liefert im bereitgestellten Auszug keine entsprechende Sumpfeichen-Zahl.\n\nEine mögliche Verwechslung: Laut Pressemitteilung vom 17. Februar 2025 war eine Sumpfeiche auf Höhe der Hausnummer 16 wegen Pilzbefalls am Stammfuß nicht zu retten. Die Mitteilung stellt diesen Baum nicht als eine für den Straßenausbau erforderliche Fällung dar; ich zähle ihn deshalb nicht als Antwort auf die Frage nach den Fällungen **für den Ausbau**.\n\n## Meinungsbild der Debatte\n\nLaut Protokoll nannte Bernath am 18. September 2025 die Zahlen von sieben zu erhaltenden und 20 zu fällenden Bäumen sowie etwa 40 vorgesehenen Neupflanzungen. In der Ratssitzung am 29. September gab es unterschiedliche Einschätzungen: Befürworterinnen und Befürworter verwiesen auf bessere Aufenthaltsqualität, sichere Fuß- und Radwege und notwendige Kompromisse; Kritikerinnen und Kritiker bezweifelten den Nutzen der Aufenthaltsplätze und betonten den Erhalt von Bäumen und Parkmöglichkeiten. Der angenommene Änderungsantrag zum Erhalt von vier konkret benannten Altbäumen und zur Prüfung weiterer Standorte wurde Teil des Beschlusses.[20463]\n\n**Kurzantwort:** Für den Ausbau habe ich keine belastbare Zahl der zu fällenden Sumpfeichen gefunden. Die Zahl **20** betrifft den damaligen Stand für Bäume insgesamt und ist keine ausgewiesene Sumpfeichen-Zahl.",
+   "agent": null,
+   "schritte": [],
+   "gelesen": {
+    "beschluesse": [
+     "2014-07-10 · Ausschuss für Stadtgrün, Umwelt und Klima · Fällung von zwei Sumpfeichen an der Nadorster Straße",
+     "2024-10-24 · Ausschuss für Stadtplanung und Bauen · Bebauungsplan 864 (Flötenteich) - Aufstellungsbeschluss",
+     "2025-09-15 · Verkehrsausschuss · Sanierungsgebiet Untere Nadorster Straße - Ausbau der Unteren Nadorster Straße",
+     "2025-09-18 · Ausschuss für Stadtplanung und Bauen · Sanierungsgebiet Untere Nadorster Straße - Ausbau der Unteren Nadorster Straße",
+     "2023-02-20 · Verkehrsausschuss · Protected Bike Lane Nadorster Straße – Abschnitt bis Bürgereschstraße",
+     "2025-05-28 · Ausschuss für Stadtplanung und Bauen · Sanierungsgebiet Untere Nadorster Straße - Ausbau der Unteren Nadorster Straße",
+     "2025-09-29 · Rat · Sanierungsgebiet Untere Nadorster Straße - Ausbau der Unteren Nadorster Straße",
+     "2025-06-23 · Verkehrsausschuss · Sanierungsgebiet Untere Nadorster Straße – Ausbau der Unteren Nadorster Straße",
+     "2025-08-18 · Verkehrsausschuss · Sanierungsgebiet Untere Nadorster Straße – Ausbau der Unteren Nadorster Straße (CDU-Fraktion vom 05.06.2025)",
+     "2023-06-15 · Ausschuss für Stadtplanung und Bauen · Vorhabenbezogener Bebauungsplan 74 (Nadorster Straße/Hochheider Weg) - Auslegungsbeschluss",
+     "2026-02-16 · Verkehrsausschuss · Sicherheitsaudit zur Ausbauplanung Untere Nadorster Straße (beratendes Mitglied Herr Pieper vom 02.02.2026)",
+     "2025-06-30 · Rat · Sanierungsgebiet Untere Nadorster Straße – Ausbau der Unteren Nadorster Straße (CDU-Fraktion vom 05.06.2025)",
+     "2022-12-15 · Ausschuss für Stadtplanung und Bauen · Vorhabenbezogener Bebauungsplan 74 (Nadorster Straße/Hochheider Weg) - Grundzüge der Planung - Information vor der Öffentlichkeitsbeteiligung - Bericht",
+     "2025-09-15 · Verkehrsausschuss · Sanierungsgebiet Untere Nadorster Straße – Ausbau der Unteren Nadorster Straße (CDU-Fraktion vom 05.06.2025)",
+     "2022-12-15 · Ausschuss für Stadtplanung und Bauen · Änderung des Flächennutzungsplanes 89 (Nadorster Straße/Hochheider Weg) - Aufstellungsbeschluss",
+     "2022-12-12 · Verkehrsausschuss · Einrichtung einer Protected Bike Lane in der Unteren Nadorster Straße",
+     "2015-02-12 · Ausschuss für Stadtgrün, Umwelt und Klima · GS Nadorst, Ersatzneubau - Fällung von zwei Bäumen",
+     "2011-12-08 · Ausschuss für Stadtgrün, Umwelt und Klima · Baumfällungen im Stadtgebiet",
+     "2025-08-25 · Rat · Sanierungsgebiet Untere Nadorster Straße – Ausbau der Unteren Nadorster Straße (CDU-Fraktion vom 05.06.2025)",
+     "2026-08-27 · Ausschuss für Stadtplanung und Bauen · Bebauungsplan 858 (Nadorster Straße / Kreyenstraße) - Beschluss zur Veröffentlichung des Entwurfs",
+     "2017-06-08 · Ausschuss für Stadtgrün, Umwelt und Klima · IGS Flötenteich, Erweiterung Sporthalle - Baumfällungen",
+     "2023-06-08 · Ausschuss für Stadtgrün, Umwelt und Klima · Alten Baumbestand am Schramperweg ausreichend schützen (Fraktionen SPD und Bündnis 90/Die Grünen vom 27.03.2023)",
+     "2018-01-11 · Ausschuss für Stadtgrün, Umwelt und Klima · Fällung von 3 Tannen an der Wehdestraße wegen notwendiger Kanalbauarbeiten",
+     "2014-07-10 · Ausschuss für Stadtgrün, Umwelt und Klima · Fällung von fünf Ahornen und einer Eibe auf dem Gelände der Grundschule Kreyenbrück",
+     "2017-12-14 · Ausschuss für Stadtgrün, Umwelt und Klima · OBS Ofenerdiek, Lagerstraße 32, Fassadensanierung - Fällung von Bäumen - Bericht",
+     "2022-10-13 · Ausschuss für Stadtgrün, Umwelt und Klima · Asphaltierung Radweg Peerdebrok, Fällung von fünf Bäumen",
+     "2024-02-08 · Ausschuss für Stadtgrün, Umwelt und Klima · Baumfällung: Ausbau Sandweg (Müllersweg bis Ostweg)",
+     "2011-05-12 · Ausschuss für Stadtgrün, Umwelt und Klima · Baumfällungen und Pflanzmaßnahmen in der Innenstadt (Anfrage Fraktion Bündnis 90/DIE GRÜNEN, 31.03.2011)",
+     "2026-06-11 · Ausschuss für Stadtgrün, Umwelt und Klima · Bericht zur erneuten Ortsbegehung der unteren Nadorster Str. am 24.02.2026 (Bündnis 90/Die Grünen vom 18.03.2026) - Antrag mit Bericht der Verwaltung",
+     "2026-06-11 · Ausschuss für Stadtgrün, Umwelt und Klima · Untere Nadorster Straße - Bericht zur Baumbesichtigung",
+     "2026-06-08 · Verkehrsausschuss · Untere Nadorster Straße - Bericht zur Baumbesichtigung",
+     "2026-04-16 · Ausschuss für Stadtgrün, Umwelt und Klima · Bericht zur erneuten Ortsbegehung der unteren Nadorster Str. am 24.02.2026 (Bündnis 90/Die Grünen vom 18.03.2026)",
+     "2025-12-01 · Rat · Sanierungsgebiet Untere Nadorster Straße - Verlängerung des Beschlusses über den Zeitraum der Sanierungssatzung",
+     "2025-11-20 · Ausschuss für Stadtplanung und Bauen · Sanierungsgebiet Untere Nadorster Straße - Verlängerung des Beschlusses über den Zeitraum der Sanierungssatzung",
+     "2025-09-15 · Verkehrsausschuss · Baumfällungen an der unteren Nadorster Straße (Fraktionen SPD und Bündnis 90/Die Grünen vom 10.09.2025)",
+     "2025-08-18 · Verkehrsausschuss · Sachstand Untere Nadorster Straße",
+     "2025-06-30 · Ausschuss für Finanzen und Beteiligungen · Energiekonzept Sport- und Gesundheitsbad Flötenteich (CDU-Fraktion vom 12.06.2025)",
+     "2025-06-30 · Rat · Energiekonzept Sport- und Gesundheitsbad Flötenteich (CDU-Fraktion vom 12.06.2025)",
+     "2024-10-24 · Ausschuss für Stadtplanung und Bauen · Bebauungsplan 864 (Flötenteich) - Grundzüge der Planung",
+     "2024-08-19 · Verkehrsausschuss · Sanierungsgebiet Untere Nadorster Straße – Sachstand Straßenplanung",
+     "2024-05-16 · Ausschuss für Stadtplanung und Bauen · Bericht und Vorstellung Sachstand Sanierungsgebiet Untere Nadorster Straße (Fraktionen Bündnis 90/Die Grünen und SPD vom 23.04.2024) - Bericht",
+     "2024-05-16 · Ausschuss für Stadtplanung und Bauen · Sanierungsgebiet Untere Nadorster Straße - Bericht",
+     "2024-04-22 · Verkehrsausschuss · Zeitplan Sanierung Untere Nadorster Straße (Fraktionen Bündnis 90/Die Grünen, SPD und CDU vom 13.03.2024) - Berichtsantrag",
+     "2024-02-19 · Verkehrsausschuss · Umgestaltung Untere Nadorster Straße (beratendes Mitglied Herr Lucks vom 05.02.2024)"
+    ],
+    "debatten": [
+     "2025-09-18 · Jan Bernath · Erklärt, sieben Bäume könnten erhalten bleiben und 20 müssten gefällt werden. Nach aktuellem Stand könnten alle Ersatzpf",
+     "2023-04-17 · Renke Meerbothe · Er fragt, ob die zwei relativ nah beieinander liegenden Verschwenkungen zwischen den Hausnummern 69 und 81 zu einer größ",
+     "2023-04-17 · Annette Meyers · Die Zwischenlösung werde den Radverkehr verbessern und solle noch in diesem Jahr umgesetzt werden. Dafür könnten acht bi",
+     "2025-09-11 · Skiba · Er möchte, dass mögliche Auswirkungen von Alternativplanungen aufgezeigt werden.",
+     "2025-09-11 · Schacht · Sie sichert zu, die DIN 18920 anzuwenden, eine baumschutzfachliche Baubegleitung auszuschreiben und jeden Standort vor d",
+     "2025-09-11 · Schacht · Sie erklärt, für Neupflanzungen mit ausreichend großen Baumquartieren müssten die Leitungspakete gesichtet und geordnet ",
+     "2025-09-29 · Heß · Er widersprach Ratsfrau Piechotta: Auf 800 Metern gebe es nur elf Parkplätze, während es an der Hauptstraße auf 300 Mete",
+     "2025-05-28 · Adler · Er unterstützt den Vertagungsantrag, damit die Verwaltung die Planung angleichen und Widersprüche beseitigen könne. Auße",
+     "2025-09-11 · Piening · Sie bietet an, Schnitte in die Tiefe und eine Visualisierung anzufertigen und zur Verfügung zu stellen. Die Dynamik sei ",
+     "2025-09-11 · Sprenger · Er sagt zu, das Gutachten zur Verfügung zu stellen. Die örtliche Situation unterscheide sich unter anderem durch enge Be",
+     "2025-05-28 · Depenbrock · Die Fugen würden mit Vegetationssubstraten gefüllt und seien dadurch problemlos überfahr- und übergehbar.",
+     "2025-09-15 · Atzler · Er erklärt, dass im mittleren Bereich eine höhengleiche Fahrbahn mit drei Haltestellen entstehen solle. Diese müssten Wa",
+     "2025-05-28 · Bernath · Abbiegespuren würden teilweise benötigt; die dafür beanspruchte Fläche könne zugleich Querungshilfen aufnehmen. Die Ampe",
+     "2023-04-17 · Ernst Aumann · Er bedankt sich ebenfalls und fragt, wann die Umsetzung vorgesehen ist und wie viele Parkplätze dadurch wegfallen.",
+     "2023-04-17 · Jens Lükermann · Er fragt, ob die Höhen angeglichen würden oder Rampen entstünden.",
+     "2025-09-11 · Niederstein · Er sagt, das Gutachten werde vor der Ortsbegehung benötigt, und fragt, wie viele Bäume begutachtet worden seien. Außerde",
+     "2025-05-28 · Depenbrock · Sie berichtet anhand derselben Präsentation zur Freiraumplanung.",
+     "2025-09-11 · Finke · Sie freut sich über die einhellige Meinung der Fraktionen zum Baumerhalt und wünscht sich diese auch für andere Baumstan",
+     "2025-05-28 · Löwer · Er führt anhand einer Präsentation in die Planung zum Ausbau der Unteren Nadorster Straße ein.",
+     "2025-09-18 · Jan Bernath · Berichtet anhand einer Präsentation über den geplanten Ausbau der Unteren Nadorster Straße.",
+     "2025-05-28 · Schacht · Für die Neuaufteilung könne nur der vorhandene Straßenquerschnitt genutzt werden, weshalb Kompromisse nötig seien. Vorra",
+     "2025-06-23 · Niederstein · Erklärt, seine Fraktion müsse die höhengleiche Gestaltung im Mittelabschnitt noch fraktionsintern beraten.",
+     "2025-05-28 · Bernath · Die vorgestellte Planung stelle eine Verbesserung gegenüber dem vorherigen Stand dar.",
+     "2025-09-11 · Drügemöller · Sie berichtet, die Bürgerinitiative habe sie darauf hingewiesen, dass sich das Bild verändern werde, weil Straßenbäume n",
+     "2025-09-29 · Wenzel · Die Untere Nadorster Straße sei derzeit kein attraktiver Ort zum Verweilen, Arbeiten oder Wohnen. Trotz des Verlusts ein",
+     "2025-09-29 · Behrens · Die Verkehrssicherheit für alle sei nicht verhandelbar; die Sanierung umfasse auch die Umgestaltung der umliegenden Räum",
+     "2025-09-29 · Woltmann · Die Hauptverkehrsstraße müsse modernisiert werden, aber alle Nutzungen seien zu berücksichtigen. Sie bezweifle, dass dor",
+     "2025-09-29 · Adler · Jeder Baum müsse einzeln untersucht werden; die Bäume befänden sich in einem schwierigen Zustand. Aufenthaltsplätze an e",
+     "2025-09-18 · Ruth Regina Drügemöller · Erklärt, die Maßnahme sei bereits häufig beraten worden und bei einer Ortsbegehung mit Bürgerinitiative, Verwaltung und ",
+     "2025-09-18 · Ulf Prange · Fragt, wie viele Bäume erhalten bleiben und wie viele neu gepflanzt werden sollen.",
+     "2026-06-08 · Woltmann · Sie merkt an, die Sumpfeichen hätten das Straßenbild geprägt, fragt aber, wie lange sie unter den veränderten klimatisch",
+     "2026-06-08 · Einwohner 1 · Er fragt nach, ob erwogen worden sei, die Planung wegen der Baumstandorte zu verlegen oder anderweitig zu verändern.",
+     "2026-06-08 · Görg · Sie betont, eine Gehwegbreite von 1,80 Metern sei für Menschen mit Beeinträchtigungen und ihre Begleitpersonen erforderl",
+     "2026-06-08 · Schacht · Sie versichert, die verschiedenen Belange seien intensiv geprüft und abgewogen worden. Auch die verbleibenden Bäume würd",
+     "2026-06-08 · Einwohner 1 · Er fragt, ob Streckenführung und Breite der Gehwege noch verändert werden können.",
+     "2026-06-08 · Franziska Depenbrock · Sie versichert, die Planung sei soweit möglich angepasst worden, etwa bei den Bäumen B4 und B6. Zugleich müssten Hausein",
+     "2026-06-11 · Rainer Buchwald · Bedankt sich für die differenzierte Darstellung und schlägt vor, die Wurzelhöhe als wesentlichen Parameter zu verwenden.",
+     "2026-06-08 · Franziska Depenbrock · Sie erklärt, Fahrbahn und Nebenanlagen könnten wegen der angrenzenden Gebäude und Eingänge nicht weiter angehoben werden",
+     "2026-06-11 · Christine-Petra Schacht · Berichtet, dass nach dem Beschluss zur Sanierung der unteren Nadorster Straße der Erhalt der Bäume stärker in den Fokus ",
+     "2026-06-08 · Schacht · Sie ergänzt, dass es neben Tief- und Flachwurzlern auch Herzwurzler gebe, und kündigt Einzelbegutachtungen der Bäume in ",
+     "2025-05-28 · Woltmann · Sie fragt nach den Kosten der neuen Pflasterung und möglichen Unterschieden zur bisherigen Pflasterung.",
+     "2026-06-11 · Franziska Depenbrock · Ergänzt, dass auch die Höhenlage der Bäume entscheidend sei: Der Weg falle zu den Privatgrundstücken ab, sodass Wasser z",
+     "2025-09-29 · Lükermann · Er stimme dem Verwaltungsvorschlag und dem Änderungsantrag von Grünen und SPD zu. Die Ersatzpflanzungen seien bereits zw",
+     "2025-05-28 · Schilling · Sie lobt die Planung und betont, mit den vorhandenen zwölf Metern sei das Maximum erreicht. Sie stellt den Antrag auf Sc",
+     "2026-06-08 · Franziska Depenbrock · Sie betont, dass die vorgeschriebenen Mindestbreiten eingehalten werden müssen.",
+     "2026-06-08 · Schacht · Sie erklärt, Breite und Verteilung der Rad- und Gehwege seien intensiv geprüft und abgewogen worden; die vorliegende Pla",
+     "2025-06-23 · Bernath · Stellt mögliche Beispiele für den Straßenausbau anhand einer Präsentation vor.",
+     "2025-09-15 · Keppel · Er fragt, ob der Baumbestand auf einer Straßenseite erhalten werden könne.",
+     "2026-06-08 · Lükermann · Er betont, eine Abwägung zugunsten der Aufwertung der Straße und des Quartiers sei erforderlich und die Verwaltung habe ",
+     "2025-05-28 · Pfeiffer · Sie fragt, ob die weiterentwickelte Planung praktikabel sei und welche Steinmengen dafür benötigt würden.",
+     "2026-06-08 · Pieper · Er fragt, wie lange es dauern werde, bis neu gepflanzte Bäume eine vergleichbare Beschattung böten, und ob die Pflanzgru",
+     "2025-09-15 · Wenzel · Er hält eine Aufwertung der stark sanierungsbedürftigen Straße für dringend nötig, weist aber auf die Bedeutung der Bäum",
+     "2026-06-08 · Franziska Depenbrock · Sie erklärt, das Gutachten von Herrn Titschack sei bekannt, beschreibe aber nur den Ist-Zustand und berücksichtige nicht",
+     "2026-06-11 · Christine-Petra Schacht · Erklärt, die privaten Räume würden in den Entwürfen mitgedacht, um die Wurzelräume möglichst groß zu halten. Wegen der d",
+     "2026-02-16 · Pieper · Für die Untere Nadorster Straße sei ein höhengleicher Ausbau geplant, den das Sicherheitsaudit als nicht anforderungsger",
+     "2026-06-08 · Finke · Sie hat den Eindruck, viele Anwohnerinnen und Anwohner hätten nicht alle Informationen verfolgt. Der Verlust einzelner B",
+     "2025-05-28 · Rohde · Er fragt, ob die dritte Spur wegen einer notwendigen Abbiegespur vorgesehen sei und ob der verbleibende Platz für eine Q",
+     "2025-09-15 · Verwaltung (Amt für Verkehr und Straßenbau) · Zur Planung des Ausbaus werden ein Übersichtslageplan, Lageplanausschnitte für die Verschwenks am Lindenhofsgarten und a",
+     "2026-06-11 · Franziska Depenbrock · Erklärt, es sollten klimaresiliente Bäume gewählt werden, die den durch den hohen Betongehalt bedingten pH-Wert vertrage",
+     "2026-06-08 · Niederstein · Er hebt hervor, dass durch das Engagement der Bürgerinitiative einzelne Bestandsbäume in die Planung integriert werden k",
+     "2024-08-19 · Korallus · Ursprünglich sei Mischverkehr vorgesehen gewesen; die jetzt dargestellte Variante sei ein sicherer Kompromiss. Der Gutac",
+     "2026-06-11 · Barbara Woltmann · Lobt die gute Nachvollziehbarkeit und bedauert, dass nicht alle Bäume erhalten werden können; zwei Bäume zu erhalten sei",
+     "2025-05-28 · Bernath · Er sichert eine Beantwortung zu Protokoll zu.",
+     "2026-06-08 · Franziska Depenbrock · Sie erklärt, in den ersten ein bis zwei Jahren sei oberirdisch kaum Wachstum zu erkennen; die künftige Entwicklung der W",
+     "2026-06-11 · Maik Niederstein · Erinnert daran, dass der Ausbauplan im Vorjahr nicht einstimmig beschlossen worden sei und CDU, FDP und BSW eine stärker",
+     "2026-06-11 · Franziska Depenbrock · Stellt anhand einer Präsentation den Bericht zur Baumbesichtigung an der unteren Nadorster Straße vor.",
+     "2025-05-28 · Bernath · Er erläutert anhand derselben Präsentation die Verkehrsbelange.",
+     "2026-06-11 · Rainer Buchwald · Fragt, ob das Gutachten Aussagen zu Neupflanzungen enthalte, und fordert, die neuen Bäume müssten das bestehende Kronenv",
+     "2026-06-08 · Schacht · Sie erinnert daran, dass die Planung aus einem Wettbewerb hervorgegangen sei und unterschiedliche Mobilitätsbedürfnisse ",
+     "2025-05-28 · Verwaltung (Protokollnotiz) · Vor Hausnummer 12 begrenzen eine Zufahrt, ein Parkplatz und ein breiter Hauszugang den verfügbaren Raum, sodass weitere "
+    ],
+    "presse": [
+     "2025-02-17 · Verhängnisvoller Fußpilz: Sumpfeiche ist nicht zu retten",
+     "2026-02-10 · Umbau der Unteren Nadorster Straße: Prüfung des Baumbestandes im ersten Bauabschnitt",
+     "2026-03-31 · Umbau der Unteren Nadorster Straße: Mehr Aufenthaltsqualität für alle",
+     "2025-02-17 · Straßen- und Radwegbaumaßnahmen: Das ist 2025 geplant",
+     "2026-04-24 · Nadorster Straße: Zweiter Bauabschnitt der Sanierungsarbeiten beginnt",
+     "2026-03-17 · Parkanlage am Flötenteich blüht auf",
+     "2026-03-12 · Stadtteilbüro Untere Nadorster Straße zieht um",
+     "2025-09-30 · Untere Nadorster Straße: Ausbauplanung beschlossen",
+     "2025-07-21 · Dacharbeiten in der Bürgereschstraße",
+     "2024-12-09 · Stadtplanungsamt informiert über Floating-Photovoltaik-Anlage auf dem Flötenteich",
+     "2024-10-04 · Ein Ort zum Schmökern, Lernen und Mitmachen: Stadtteilbibliothek Flötenteich wird 50 Jahre alt"
+    ]
+   }
+  }
+ ]
+}

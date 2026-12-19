@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { AppleCredential } from "./apple";
 import { api, ApiError, setUnauthorizedHandler } from "./api";
 import { kontoDatenRaeumen } from "./konto-raeumen";
+import { setBadgeKonto } from "./badge-ereignis";
 import { User } from "./types";
 
 interface AuthContextValue {
@@ -59,6 +60,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ersterAbruf.current ??= refresh();
     void ersterAbruf.current.then(() => setLoading(false));
   }, [refresh]);
+
+  // Abzeichen gehören zu einem Konto (lib/badge-ereignis.ts). Ein Fehler beim
+  // ersten Abruf lässt die Frage offen — dann warten die Ereignisse weiter.
+  useEffect(() => {
+    if (!loading && !authFehler) setBadgeKonto(!!user);
+  }, [loading, authFehler, user]);
 
   const queryClient = useQueryClient();
 

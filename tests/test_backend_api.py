@@ -30,9 +30,8 @@ COUNCIL_DB = os.environ["COUNCIL_DB"]
 
 @pytest.fixture(autouse=True)
 def fresh_dbs():
-    for base in (RATSLOTSE_DB, COUNCIL_DB):
-        for suffix in ("", "-wal", "-shm"):
-            Path(base + suffix).unlink(missing_ok=True)
+    from tests.conftest import frische_datenbanken
+    frische_datenbanken(RATSLOTSE_DB, COUNCIL_DB)
     yield
 
 
@@ -84,6 +83,27 @@ def test_besuchstage_zeigen_minuten_bereiche_und_funktionen(client):
     store.close()
     # Kein Pfad, keine Kennung — nur Bereiche.
     assert not any("8525" in f or "/" in f for f in features)
+
+
+def test_mail_arrival_is_counted_per_account_only_for_the_signed_in_call(client):
+    """Tim's decision 19.12.2026: which KIND of mail brought an account back
+    is counted per account and day. The privacy policy promises the limits:
+    only through the signed-in call, only a reason from the positive list, and
+    the anonymous page view stays without an account."""
+    _register(client)
+    client.post("/api/auth/login", json={"email": "admin@test.de", "password": "password123"})
+    admin = client.get("/api/auth/me").json()
+
+    # The anonymous counter carries the same parameter and must not touch the account.
+    client.post("/api/page-views", json={"route": "/dashboard", "logged_in": True, "von": "n6_woche"})
+    assert client.get(f"/api/admin/users/{admin['id']}").json()["visit_days"][0]["mail"] == []
+
+    for von in ("n2_thema", "n2_thema", "erfunden-4711"):
+        client.post("/api/activity/page", json={"route": "/impressum", "von": von})
+    heute = client.get(f"/api/admin/users/{admin['id']}").json()["visit_days"][0]
+    # A page without an area still counts the arrival; an unknown value never becomes a row of its own.
+    assert heute["areas"] == []
+    assert heute["mail"] == [{"anlass": "andere", "count": 1}, {"anlass": "n2_thema", "count": 2}]
 
 
 def test_die_befehlspalette_wird_je_konto_gezaehlt(client):
@@ -4185,6 +4205,41 @@ def test_antwort_festhalten_nimmt_die_karte_mit(client):
     assert rec["extras"]["rules_of_procedure"] == {"title": "Geschäftsordnung"}
 
 
+def test_qa_share_ist_die_ganze_antwort(client):
+    """Was im Gespräch unter der Antwort steht, steht auch in der geteilten
+    (Tim, 08.12.2026: „die ganze antwort sollte geteilt werden"). Bis dahin
+    fehlten Eckdaten, Verlauf, Ausblick, Tagesordnung, „Ältere Aktenlage",
+    Steckbriefe, Fragetyp, Karte und die Lesehilfen der Tabellen."""
+    from app.routers import council as router_modul
+
+    _register(client)
+    beilagen = {"qtype": "money", "evidence_level": "duenn",
+                "key_facts": {"vote": "einstimmig"}, "timeline": {"count": 3},
+                "records_state": {"level": "old", "months": 60, "latest": "2020-01-01"},
+                "steckbriefe": [{"name": "GSG", "slug": "gsg", "beschreibung": "Wohnungsbau."}],
+                "planning_procedures": [{"title": "Bauausschuss"}], "sessions": [{"id": 1}]}
+    text = ("Der Rat stimmte zu [5].\n\n| Jahr | Betrag |\n|---|---|\n"
+            "| 2023 | 5 € |\n| 2024 | 7 € |\n| 2025 | 6 € |")
+    store = Store(RATSLOTSE_DB)
+    try:
+        user = store.get_web_user_by_email("admin@test.de")
+        kennung = router_modul._antwort_festhalten(
+            store, user, "Was kostet das Stadion?", text,
+            [{"id": 5, "title": "Stadion", "lat": 53.1, "lon": 8.2, "amount_eur": 1000.0},
+             {"id": 6, "title": "Nicht zitiert"}], [5], beilagen=beilagen)
+    finally:
+        store.close()
+    token = client.post("/api/council/qa-share", json={"answer_id": kennung}).json()["token"]
+    client.cookies.clear()
+    body = client.get(f"/api/council/qa-share/{token}").json()
+    for key, wert in beilagen.items():
+        assert body[key] == wert, key
+    # Ort und Betrag tragen Karte und Geld-Baustein; die übrigen Treffer „N weitere".
+    assert (body["sources"][0]["lat"], body["sources"][0]["amount_eur"]) == (53.1, 1000.0)
+    assert [q["id"] for q in body["more_sources"]] == [6]
+    assert body["table_analysis"][0]["spalten"][1]["max"] == [1]
+
+
 def test_qa_share_public_report_and_admin_removal(client):
     _register(client)
     made = client.post("/api/council/qa-share", json={"answer_id": _gelieferte_antwort()})
@@ -4300,6 +4355,68 @@ def test_partei_meinungen_nimmt_beschluss_anker_dazu(client, monkeypatch):
     assert r.status_code == 200 and r.json()["parties"] == meinung
     assert [d["id"] for d in gesehen["dec"]] == [20032, 20431]
     assert [row["id"] for row in gesehen["rows"]] == [4711]
+
+
+def test_partei_meinungen_stream_endpoint(client, monkeypatch):
+    """Streaming-Endpunkt sendet Suchweg-Schritte, einzelne ``party``-Rahmen
+    und ein abschließendes ``done`` — und teilt den v4-Cache mit dem JSON-Weg."""
+    from council import embeddings as emb
+    from council import qa as qa_mod
+    from council.store import CouncilStore
+
+    _register(client)
+    rows = [
+        {"id": 101, "party": "SPD", "speaker": "A", "text": "SPD-Beitrag eins.", "session_date": "2026-06-01"},
+        {"id": 102, "party": "SPD", "speaker": "A", "text": "SPD-Beitrag zwei.", "session_date": "2026-06-02"},
+        {"id": 103, "party": "CDU", "speaker": "B", "text": "CDU-Beitrag eins.", "session_date": "2026-06-01"},
+        {"id": 104, "party": "CDU", "speaker": "B", "text": "CDU-Beitrag zwei.", "session_date": "2026-06-02"},
+    ]
+    monkeypatch.setattr(emb, "search_wortbeitraege_je_fraktion",
+                        lambda *a, **k: [(101, 0.8), (102, 0.7), (103, 0.7)])
+    monkeypatch.setattr(CouncilStore, "wortbeitraege_by_ids",
+                        lambda self, ids: [r for r in rows if r["id"] in set(ids)])
+    monkeypatch.setattr(CouncilStore, "get_decisions_by_ids",
+                        lambda self, ids: [{"id": i} for i in ids])
+    monkeypatch.setattr(CouncilStore, "wortbeitraege_zu_beschluessen",
+                        lambda self, decs, **k: [{**rows[3], "zu_beschluss": decs[0]["id"]}])
+
+    stream_items = [
+        {"party": "SPD", "stance": "dafür", "position": "Dafür.", "unanimous": True,
+         "note": None, "kernaussage": None, "contributions": 2, "beitraege_liste": []},
+        {"party": "CDU", "stance": "dagegen", "position": "Dagegen.", "unanimous": True,
+         "note": None, "kernaussage": None, "contributions": 2, "beitraege_liste": []},
+    ]
+    monkeypatch.setattr(qa_mod, "partei_meinungen_stream", lambda *a, **k: iter(stream_items))
+
+    def parse_sse(text: str) -> list[dict]:
+        return [
+            json.loads(line[6:])
+            for line in text.splitlines()
+            if line.startswith("data: ")
+        ]
+
+    r = client.post("/api/council/party-meinungen/stream",
+                    json={"question": "Stadion-Stream?", "decision_ids": [9001]})
+    assert r.status_code == 200
+    assert "text/event-stream" in r.headers["content-type"]
+    events = parse_sse(r.text)
+    types = [e["type"] for e in events]
+    assert types[0] == "step"
+    assert [e["party"]["party"] for e in events if e["type"] == "party"] == ["SPD", "CDU"]
+    assert types[-1] == "done"
+    assert [p["party"] for p in events[-1]["parties"]] == ["CDU", "SPD"]
+    step_phases = [e.get("step") for e in events if e["type"] == "step" and e.get("text")]
+    assert step_phases == ["search", "anchor", "summarize"]
+
+    # Zweiter Aufruf trifft den geteilten Cache — das Streaming-Modell darf nicht erneut laufen.
+    def nie(*a, **k):
+        raise AssertionError("Cache-Treffer darf kein LLM rufen")
+    monkeypatch.setattr(qa_mod, "partei_meinungen_stream", nie)
+    r2 = client.post("/api/council/party-meinungen/stream",
+                     json={"question": "stadion stream", "decision_ids": [9001]})
+    events2 = parse_sse(r2.text)
+    assert events2[-1]["type"] == "done"
+    assert {p["party"] for p in events2[-1]["parties"]} == {"CDU", "SPD"}
 
 
 def test_ask_ersetzt_abgerissenen_stream(client, monkeypatch):

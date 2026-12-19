@@ -508,6 +508,27 @@ iOS-Schrift.
   und Als Nächstes mit Punkt wie im Verlauf (RG-03). Steht **unter** der
   Antwort, nicht darüber: Die Karte kommt erst mit dem Ende der Antwort, und
   darüber eingeschoben spränge der Text, den man gerade liest.
+- **Themenseite einer kuratierten Themenakte** (`components/themenakte.tsx`,
+  Schalter `themenseiten`, seit 12/2026): Kopf nur Mono-Kicker „THEMA · STAND …“
+  und Titel. **Zuerst, was ansteht:** Steht ein Punkt der Akte auf der
+  Tagesordnung einer kommenden Sitzung, beginnt die Seite mit dieser Karte
+  (Rahmen primary/25, Fläche primary/5): Datumskachel, Mono-Kicker in Primär
+  „STEHT AN · IN 2 TAGEN“, Wochentag und Datum in Bricolage, Gremium · Uhrzeit,
+  darunter je Punkt eine Zeile (TOP-Nummer in Mono, Titel, Pfeil). Dann **„Worum
+  es geht“**: zwei kurze Absätze in Lesegröße und die Eckdaten als Kacheln nach
+  dem Kennzahlen-Muster (3-px-Strich, Zahl 24 in Bricolage, Einheit gedämpft,
+  ein Satz, darunter in Mono der Beschluss, der die Zahl nennt — keine Zahl ohne
+  Quelle); zwei Spalten auf dem Handy, vier ab `lg`. Eine Seite nur aus
+  Bausteinen ohne Text las sich leer (Tim, 19.12.2026). Mit Konto folgt „Frag
+  den Rat“ (Rahmen primary/25), für Gäste und Crawler steht es nach den
+  Stationen — die Reihenfolge rendert der Server, nichts springt. Die Stationen
+  folgen dem Zeitstrahl (RG-03), die Jahreszahl steht auf der Schiene, die
+  Kurzfassung ist die Zeile, der amtliche Titel steht klein darunter; sechs
+  offen, die früheren bleiben im Dokument. „Alle Unterlagen“ trägt die Mengen
+  der Akte als kleine Zeile und je Teilthema eine aufklappbare Karte, Ergebnis
+  als Punkt + Wort, Pressemitteilungen mit gestricheltem Rand. Aufbau, Texte
+  und Zahlen kommen fertig vom Server (kuratiert in `council/themenakten.py`);
+  keine Summen, keine erzeugten Zusammenfassungen.
 - **Bericht aus Bausteinen** (Recherche Plus, `components/bericht-bausteine.tsx`,
   seit 12/2026): Das Modell wählt die Form, die Komponenten folgen den Mustern
   hier. **Kopf jedes Abschnitts:** Zeichen in einer 28-px-Kachel (Radius 8,
@@ -567,7 +588,10 @@ iOS-Schrift.
     nach unten, bei Gleichstand alle. Nicht die größte Veränderung — mit
     fehlenden Jahren ließe sie sich nicht ehrlich je Jahr angeben. Gerechnet
     wird im Backend (`council/report_table.py`), unter der Tabelle steht in
-    einer Zeile, was die Zeichen bedeuten.
+    einer Zeile, was die Zeichen bedeuten. **Dieselbe Tabelle steht in der
+    schnellen Antwort** (Schalter `antwort-tabellen`), dort so breit wie ihr
+    Inhalt — die Legende bricht in der Breite der Tabelle um, statt sie über
+    die Spalte zu ziehen; auf dem iPad höchstens 170 pt je Spalte.
   - **Keine Grafik ohne ihre Beschriftung.** Jedes Band, jede Markierung
     nennt, was sie zeigt und was an ihren Enden steht — an der Grafik selbst,
     nicht nur im Satz daneben.
@@ -597,6 +621,16 @@ iOS-Schrift.
   fragen") **bricht um**, jedes Stück bleibt für sich ganz; „Dazu fragen"
   steht am rechten Rand seiner Zeile. Mit Maus sitzt es oben rechts in
   freigehaltenem Raum, damit der Hover-Knopf keine leere Zeile belegt.
+  **Ladezustand und Live-Stream (seit 12/2026):** Statt blinder Skelett-Balken
+  zeigt die Karte beim Laden den echten Suchweg (`SuchwegListe` /
+  `SearchTrailList`: Protokolle durchsuchen, Aussprache zu den belegten
+  Beschlüssen laden, Positionen je Fraktion zusammenfassen). Jede fertige
+  Fraktion läuft direkt nach dem Ende ihres Objekts über der gestrichelten
+  Suchweg-Zeile ein (Reihenfolge nach Beitragszahl, damit am Schluss nichts
+  springt). Sobald alle da sind, klappt der Suchweg an derselben Stelle im
+  Kartenfuß zur leisen Zeile „Suchweg · N Schritte ⌄“ zusammen (`inKarte` /
+  `inCard`: aufgeklappt auf `bg-muted/40` bzw. `RatsColor.stage`, damit Karte
+  nicht in Karte verschwimmt). Geteilte Snapshots tragen keinen Suchweg.
 - **Presse-Block** (RG-06): max 3 Zeilen, gestrichelt, External-Link-Icon,
   nie Fußnoten-Ziel.
 - **Neuigkeiten-Karte** (`components/release-news-card.tsx`, seit 3.0.0; Tims
@@ -1150,11 +1184,17 @@ unten sind der gemeinsame Nenner; die Bausteine dazu stehen in
 
 ## Admin: vom Überblick zur Untersuchung
 
-Sechs Hauptbereiche: Überblick, Nutzung, Menschen, Betrieb, Inhalte und
-Benchmarks.
-Unterpunkte erscheinen nur im gewählten Bereich. Hash-Links halten die
-Auswahl bei Neuladen und Zurücknavigation, auch im statischen App-Export.
-Zeitraum und Grundgesamtheit stehen jeweils direkt an der Zahl.
+Fünf Hauptbereiche (seit 12/2026): Überblick, Nutzung, Qualität, Inhalte und
+Betrieb. Jeder Bereich außer dem Überblick beginnt mit einer **Übersicht**, die
+seine Frage beantwortet — wer nutzt was, halten die Antworten, was wartet auf
+Prüfung, läuft der Betrieb —, danach folgen die Detailreiter. Unterpunkte
+erscheinen nur im gewählten Bereich. Hash-Links halten die Auswahl bei
+Neuladen und Zurücknavigation. Zeitraum und Grundgesamtheit stehen jeweils
+direkt an der Zahl; Nutzung und Qualität schalten zwischen 7, 30 und 90 Tagen.
+Eine Karte ohne Inhalt entfällt und landet in der kleinen Zeile darunter
+(„Ohne Einträge: …“, „Unauffällig: …“); damit kein Loch stehen bleibt, fließen
+die Karten in zwei Spalten statt in einem festen Raster. Die Zahlen der
+Übersichten kommen je Seite aus einem Endpunkt (`web/backend/app/bereiche.py`).
 
 **Der Überblick ordnet, statt aufzuzählen** (seit 12/2026, Tims Befund: viele
 gleich große Zahlen, nicht erkennbar, ob etwas nicht stimmt). Oben
@@ -1193,7 +1233,7 @@ Karte auf, ein Lauf in seiner Tabellenzeile — kein Dialog.
 
 ### Admin: E-Mails und Kontodetails
 
-Unter Menschen → E-Mails stehen Versand, fehlgeschlagene Versuche und anonyme
+Unter Nutzung → E-Mails stehen Versand, fehlgeschlagene Versuche und anonyme
 Mail-Link-Aufrufe nebeneinander. Aufrufe sind weder Personen noch eine Öffnungs-
 oder Klickquote. Anlass-Zeilen bleiben auch bei ausschließlich fehlgeschlagenem
 Versand oder Aufrufen älterer Mails erhalten. Der Tagesverlauf füllt Kalendertage

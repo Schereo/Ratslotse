@@ -61,7 +61,7 @@ function Wochenbalken({ z, enden }: { z: Zeile; enden: string[] }) {
   );
 }
 
-function Liste({ titel, anzahl, children }: { titel: string; anzahl: number; children: React.ReactNode }) {
+export function Liste({ titel, anzahl, children }: { titel: string; anzahl: number; children: React.ReactNode }) {
   return (
     <Card className="px-5 pb-1 pt-5">
       <div className="flex items-baseline justify-between gap-3">
@@ -73,7 +73,7 @@ function Liste({ titel, anzahl, children }: { titel: string; anzahl: number; chi
   );
 }
 
-function Eintrag({ zahl, titel, detail, view }: { zahl: string; titel: string; detail?: string; view: string }) {
+export function Eintrag({ zahl, titel, detail, view }: { zahl: string; titel: string; detail?: string; view: string }) {
   return (
     <li className="border-b border-border last:border-0">
       <a href={`#${view}`} className="group flex min-h-14 items-center gap-4 py-3 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">

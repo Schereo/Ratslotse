@@ -217,6 +217,17 @@ const PARTEIEN = {
   without_speeches: ["FDP"],
 };
 
+const PARTEIEN_STROM = [
+  { type: "step", step: "search", text: "Wortbeiträge nach Fraktionen durchsuchen" },
+  { type: "step", step: "search", detail: "18 Wortbeiträge gefunden" },
+  { type: "step", step: "anchor", text: "Aussprache zu den belegten Beschlüssen laden" },
+  { type: "step", step: "anchor", detail: "4 weitere Wortbeiträge aus 1 Beschluss" },
+  { type: "step", step: "summarize", text: "Positionen je Fraktion zusammenfassen" },
+  ...PARTEIEN.parties.map((party) => ({ type: "party", party })),
+  { type: "step", step: "summarize", detail: "3 Fraktionen und Verbände: Bündnis 90/Die Grünen, Ortslandvolkverband Oldenburg, SPD" },
+  { type: "done", ...PARTEIEN },
+].map((e) => `data: ${JSON.stringify(e)}\n\n`).join("");
+
 for (const breite of [375, 320]) {
   test.describe(`Antwort mit Parteien-Baustein (${breite}px)`, () => {
     test.use({ storageState: zustandsDatei("nutzerin"), viewport: { width: breite, height: 812 } });
@@ -229,8 +240,8 @@ for (const breite of [375, 320]) {
       }));
       await page.route("**/api/council/ask", (route) =>
         route.fulfill({ status: 200, contentType: "text/event-stream", body: ANTWORT_STROM }));
-      await page.route("**/api/council/party-meinungen", (route) =>
-        route.fulfill({ json: PARTEIEN }));
+      await page.route("**/api/council/party-meinungen/stream", (route) =>
+        route.fulfill({ status: 200, contentType: "text/event-stream", body: PARTEIEN_STROM }));
 
       await page.goto("/fragen");
       await page.getByPlaceholder(/Deine Frage/).fill(FRAGE);

@@ -3,6 +3,7 @@ import { fullPageRewrite } from "@/lib/full-page";
 import { backendSessionCheck, redirectSignedIn } from "@/lib/landing-redirect";
 import { countBotRequest } from "@/lib/bot-counter";
 import { wartungsAntwort } from "@/lib/wartung";
+import { markGuest } from "@/lib/gast-merker";
 
 // Dieselbe Variable wie für die /api-Weiterleitung in next.config.mjs. Zur
 // Laufzeit gelesen, nicht beim Bauen eingesetzt (kein NEXT_PUBLIC_).
@@ -24,8 +25,8 @@ export function proxy(req: NextRequest) {
   if (zaehltCrawler(req.nextUrl.pathname)) {
     countBotRequest(req.headers.get("user-agent"), req.nextUrl.pathname, BACKEND);
   }
-  if (req.nextUrl.pathname === "/") return redirectSignedIn(req, sessionValid);
-  return fullPageRewrite(req) ?? NextResponse.next();
+  if (req.nextUrl.pathname === "/") return redirectSignedIn(req, sessionValid).then((res) => markGuest(req, res));
+  return markGuest(req, fullPageRewrite(req) ?? NextResponse.next());
 }
 
 /** Die Pfade, die bis 12/2026 allein durch den Proxy liefen: die Ratsseiten

@@ -95,6 +95,12 @@ public struct NativeRootView: View {
                 catch { return }
             }
         }
+        // Which area the account is in — once per screen that comes on top
+        // (`AppModel.reportActivityArea`).
+        .task(id: "\(scenePhase)-\(model.activityKey)") {
+            guard scenePhase == .active else { return }
+            await model.reportActivityArea()
+        }
         .font(RatsFont.body())
         .foregroundStyle(RatsColor.text)
         .background(RatsColor.page.ignoresSafeArea())

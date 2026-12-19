@@ -291,6 +291,18 @@ class PresseMixin(StoreBasis):
         by_id = {r["id"]: dict(r) for r in rows}
         return [by_id[i] for i in ids if i in by_id]
 
+    def presse_full_by_ids(self, ids: list[int]) -> list[dict]:
+        """PM-Zeilen samt Volltext (``text``) und 600-Zeichen-``auszug`` für
+        fragebezogene Auszüge kuratierter Themenakten."""
+        if not ids:
+            return []
+        ph = ",".join("?" * len(ids))
+        rows = self._conn.execute(
+            f"SELECT id, url, title, date, substr(text, 1, 600) AS auszug, text "
+            f"FROM council_press WHERE id IN ({ph})", ids).fetchall()
+        by_id = {r["id"]: dict(r) for r in rows}
+        return [by_id[i] for i in ids if i in by_id]
+
     # Titel ohne Bindestriche: „Stadion-Neubau“ soll auf „stadionneubau“ passen.
     _TITEL_OHNE_STRICH = "REPLACE(title, '-', '')"
 

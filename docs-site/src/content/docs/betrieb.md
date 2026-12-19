@@ -188,8 +188,13 @@ Repository-Secrets.
 
 ## Dev-Umgebung
 
-Neben der Produktion läuft eine **eigene Dev-VM** mit eigenen Datenbanken und
-eigenen Secrets. Sie unterscheidet sich bewusst von Prod:
+Neben der Produktion läuft eine **eigene Dev-Umgebung** mit eigenen Datenbanken
+und eigenen Secrets. Seit 12/2026 ist sie ein Systemcontainer (Incus) auf der
+Prod-VM, mit eigener Netzwerkadresse und festen Limits (7 GB Arbeitsspeicher,
+2 GB Swap der VM); vorher war sie eine eigene VM. „Dev-VM“ meint in dieser Doku diese
+Umgebung. Prod bekommt so nie weniger Speicher, als dev übrig lässt, und der
+Container sieht weder Dateien noch Secrets von Prod. Sie unterscheidet sich
+bewusst von Prod:
 
 - **Öffentlich erreichbar seit 10/2026.** Die Dev-Umgebung verlangt keine
   Basic-Auth. Für die reguläre Registrierung setzt Dev
@@ -427,7 +432,7 @@ für Ratsbeiträge. Der Fehler fiel erst in einer ausgegebenen Antwort auf.
 jeden Verstoß, solange er besteht. Die übrigen Regeln prüfen nur Zugänge
 seit dem letzten Überwachungsjob. Das verhindert Meldungen über dieselben
 Einträge an mehreren Tagen. Die Kennzahlen
-(`daten_…`) stehen auch ohne Meldung unter *Statistik → Cron-Jobs*.
+(`daten_…`) stehen auch ohne Meldung unter *Betrieb → Cron-Jobs*.
 
 ---
 
@@ -628,7 +633,7 @@ heutige Modell 233 hat. Die Schwellen der Anzeige sind auf dieses Band geeicht;
 wer das Modell wechselt, misst sie neu.
 
 **Kennzahlen des Wochenlaufs:** `papers_total` und `papers_oldenburg` stehen
-im Admin-Panel unter *Statistik → Cron-Jobs*. Oldenburg eigens, weil es die
+im Admin-Panel unter *Betrieb → Cron-Jobs*. Oldenburg eigens, weil es die
 Stadt ist, gegen die alles verglichen wird: Fällt die Zahl, fehlt dem
 Vergleich die eine Seite — und zwar still, weil die anderen Städte
 weiterlaufen.
@@ -1069,6 +1074,7 @@ gesetzt; wer sie ändert, misst gegen das Gold-Set
 | `SOCIAL_MEDIA_DIR` / `SOCIAL_MEDIA_BASE_URL` | Verzeichnis für Social-Media-Bilder und öffentliche Basis-URL. Der Upload legt das Verzeichnis bei Bedarf an. | nein | `web/frontend/public/social`, `https://ratslotse.de/social` |
 | `BACKEND_URL` | Adresse des Backends für die Server-Routen des Frontends (`app/api/council/ask/route.ts`) | nein | `http://localhost:8000` |
 | `RATSLOTSE_NEXT_DIR` | Blau/Grün: Build-Verzeichnis, aus dem `next start` einer Farbe ausliefert (`.next-blau`/`.next-gruen`). Setzt `/etc/ratslotse/<farbe>.env` (`deploy/blaugruen/`) | nein | `.next` |
+| `NEXT_SKIP_TYPECHECK` | `1`: überspringt die Typprüfung im `next build` (für E2E- und Dev-Builds, da `frontend.yml` parallel `tsc --noEmit` fährt; Prod setzt den Schalter nie) | nein | nicht gesetzt |
 | `RATSLOTSE_ANDERE_API` | Blau/Grün: Adresse der API der anderen Farbe. Antwortet sie beim Start, lässt die API laufende Recherchen in Ruhe (sie gehören der anderen). Setzt `/etc/ratslotse/<farbe>.env` | nein | nicht gesetzt |
 | `NEXT_PUBLIC_CARTO_API_KEY` | Schlüssel der Kartenkacheln, zur **Bauzeit** des Frontends einkompiliert (`lib/basemap.ts`); ohne ihn tragen die Kacheln ein Wasserzeichen | nein | nicht gesetzt |
 | `GEO_BUNDLE_VERSION` / `LOTTI_BUNDLE_VERSION` | Versionsmarken, die der Frontend-Build an die Adressen der Geodaten und der Lotti-Grafiken hängt, damit der Browser sie lange halten darf (`lib/asset-paths.ts`) | nein | nicht gesetzt |
@@ -1164,7 +1170,7 @@ Nur für Eval-Läufe und Werkzeuge von Hand; kein Dienst liest sie.
 | `GOLD_OHNE_RICHTER` | `true` lässt den Gold-Lauf von „Frag den Rat“ ohne Richter laufen | nicht gesetzt |
 | `COUNCIL_DEEP_REVIEW_MODEL` | Modell der Prüfrunde des Recherche-Berichts — bisher nur eine Messvariante (`scripts/eval_deep_gold.py --varianten pruefung`) | das Berichts-Modell |
 | `COUNCIL_DEEP_PLAN_MODEL` | Planung und Bausteine des Recherche-Berichts aus Bausteinen (`council/report_plan.py`): überschreibt das Modell der Bausteine, auch für Recherche Plus; leer = das Modell des Berichts | leer |
-| `GOLD_ZWECK` | Warum gemessen wird — steht im Lauf und im Admin-Panel unter *Benchmarks* (`ops-gold.yml`, Eingabe `zweck`) | nicht gesetzt |
+| `GOLD_ZWECK` | Warum gemessen wird — steht im Lauf und im Admin-Panel unter *Qualität → Benchmarks* (`ops-gold.yml`, Eingabe `zweck`) | nicht gesetzt |
 | `GOLD_COMMIT` | Code-Stand eines Gold-Laufs, wo kein `.git` liegt (Prod); setzt `ops-gold.yml` | nicht gesetzt |
 | `COUNCIL_QUALITY_JUDGE_MODEL` | Richter der Qualitäts-Suite (`eval/quality_qa.py`) | `google/gemini-3.5-flash` |
 | `RATSLOTSE_TRANSKRIPTE` | Ordner der Referenz-Transkripte für die Transkriptions-Eval | unter `data/` |

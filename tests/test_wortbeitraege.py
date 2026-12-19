@@ -749,6 +749,59 @@ def test_partei_meinungen_cache(store):
     assert store.partei_meinungen_cache_get("abc123") is None
 
 
+def test_iter_json_array_objects_inkrementell_und_robust():
+    """Der Stream-Parser liefert jedes fertige Fraktions-Objekt sofort beim
+    schließenden ``}`` — trotz Code-Fence, verschachtelter ``kernaussage``,
+    Klammern/Anführungszeichen im Text, beliebiger Stückgrenzen und Abbruch."""
+    payload = (
+        '```json\n['
+        '{"party": "SPD", "position": "Sagt \\"ja\\" {trotz Kosten}.", '
+        '"kernaussage": {"text": "Wir bauen [jetzt].", "speaker": "Meyer", "date": "01.06.2026"}},'
+        ' {"party": "CDU", "position": "Prüft Alternativen."},'
+        ' {"party": "AfD", "position": "Abgeschn'
+    )
+    # In kleine 7-Zeichen-Stücke schneiden: Brüche mitten in Escapes, Keys und Klammern.
+    chunks = [payload[i:i + 7] for i in range(0, len(payload), 7)]
+    out = list(qa._iter_json_array_objects(chunks))
+    assert [o["party"] for o in out] == ["SPD", "CDU"]
+    assert out[0]["position"] == 'Sagt "ja" {trotz Kosten}.'
+    assert out[0]["kernaussage"]["speaker"] == "Meyer"
+
+
+def test_partei_meinungen_stream_liefert_einzeln_und_prueft_belege(monkeypatch):
+    """``partei_meinungen_stream`` ordnet Fraktionen nach Beitragszahl, streamt
+    jede gültige Position einzeln und verwirft Halluzinationen sowie erfundene Zitate."""
+    gesehen_prompt: dict[str, str] = {}
+    stream_text = (
+        '[{"party": "CDU", "stance": "dafür", "position": "Stimmt dem Neubau zu.", '
+        '"unanimous": true, "kernaussage": {"text": "Der Neubau ist überfällig", '
+        '"speaker": "Woltmann", "date": "02.06.2026"}}, '
+        '{"party": "Erfunden", "stance": "dafür", "position": "Halluziniert."}, '
+        '{"party": "SPD", "stance": "dagegen", "position": "Sieht Risiken im Haushalt.", '
+        '"unanimous": true, "kernaussage": {"text": "Völlig erfundener Satz", '
+        '"speaker": "Krogmann", "date": "01.06.2026"}}]'
+    )
+
+    def fake_stream(**kwargs):
+        gesehen_prompt["text"] = kwargs["messages"][0]["content"]
+        for i in range(0, len(stream_text), 11):
+            yield stream_text[i:i + 11]
+
+    monkeypatch.setattr(qa.llm, "chat_stream", fake_stream)
+    rows = (
+        [{"party": "SPD", "speaker": "Krogmann", "text": "Der Haushalt braucht Spielraum.",
+          "session_date": "2026-06-01"}] * 2
+        + [{"party": "CDU", "speaker": "Woltmann", "text": "Der Neubau ist überfällig und richtig.",
+            "session_date": "2026-06-02"}] * 3
+    )
+    out = list(qa.partei_meinungen_stream("Stadion?", rows))
+    # CDU hatte mehr Beiträge (3 > 2) und steht im Prompt deshalb vor der SPD.
+    assert gesehen_prompt["text"].index("CDU (3 Beiträge)") < gesehen_prompt["text"].index("SPD (2 Beiträge)")
+    assert [e["party"] for e in out] == ["CDU", "SPD"]
+    assert out[0]["kernaussage"]["speaker"] == "Woltmann"
+    assert out[1]["kernaussage"] is None  # Zitat nicht im Beitrag belegt
+
+
 def test_debatten_block_format():
     block = qa._debatten_block([
         {"kind": "inquiry", "speaker": "Ratsfrau Meyer", "party": "SPD",

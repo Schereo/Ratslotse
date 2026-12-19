@@ -49,6 +49,7 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -71,6 +72,9 @@ WEB_START_S = 60
 #: Farbe fertig zu werden, bevor sie stoppt. Ströme (Lotti) brechen danach ab,
 #: und der Client verbindet sich neu, jetzt mit der neuen Farbe.
 AUSLAUF_S = 10
+#: Maximale Laufzeit für das Nachziehen der kuratierten Themenakten vor einem
+#: Dev-Neustart (Normalfall ~2–3 s; schützt gegen hängenden Neustart).
+THEMENAKTEN_TIMEOUT_S = 120
 
 
 class Abbruch(RuntimeError):
@@ -181,7 +185,7 @@ def warte_auf(url: str, sekunden: int, einheit: str | None = None) -> bool:
             state, neustarts = zustand(einheit)
             if state == "failed" or neustarts > 0:
                 return False
-        time.sleep(1)
+        time.sleep(0.25)
     return False
 
 
@@ -237,13 +241,13 @@ def weiche_zeigt_auf(name: str, sekunden: int = 15) -> bool:
         status, kopf, _ = abruf(WEICHE_API + "/api/health", 3)
         if status == 200 and kopf.get("x-ratslotse-farbe") == name:
             return True
-        time.sleep(0.5)
+        time.sleep(0.2)
     return False
 
 
 # --- Befehle ------------------------------------------------------------------
 
-def deploy(build: Path | None) -> int:
+def deploy(build: Path | None, auslauf_s: float = AUSLAUF_S) -> int:
     alt = farbe(aktive_farbe())
     neu = farbe(andere(alt.name))
     print(f"Blau/Grün: {alt.name} liefert aus, {neu.name} bekommt den neuen Stand.")
@@ -308,8 +312,8 @@ def deploy(build: Path | None) -> int:
     if not frontend_ok(WEICHE_WEB):
         return zurueck("Frontend durch die Weiche nicht in Ordnung")
 
-    print(f"Umgeschaltet auf {neu.name}. {alt.name} läuft {AUSLAUF_S} s aus.")
-    time.sleep(AUSLAUF_S)
+    print(f"Umgeschaltet auf {neu.name}. {alt.name} läuft {auslauf_s:g} s aus.")
+    time.sleep(auslauf_s)
     dienste("stop", alt)
     # Hielt ein Strom das Frontend über TimeoutStopSec offen, hat systemd hart
     # beendet und die Unit steht auf „failed". Das ist hier gewollt und soll
@@ -321,11 +325,102 @@ def deploy(build: Path | None) -> int:
     return 2 if rand_rot else 0
 
 
+def _env_lesen(datei: Path) -> dict[str, str]:
+    """``.env`` als Wörterbuch (reine Standardbibliothek, kein Shell-Code)."""
+    werte: dict[str, str] = {}
+    if not datei.is_file():
+        return werte
+    for zeile in datei.read_text(encoding="utf-8", errors="replace").splitlines():
+        zeile = zeile.strip()
+        if not zeile or zeile.startswith("#") or "=" not in zeile:
+            continue
+        name, wert = zeile.split("=", 1)
+        werte[name.strip()] = wert.strip().strip("\"'")
+    return werte
+
+
+def _ist_dev_umgebung(env: dict[str, str]) -> bool:
+    """True nur auf dev (fail-closed für Prod): Prod-DB nie beim Neustart anfassen."""
+    basis = env.get("APP_BASE_URL", "").strip()
+    host = (urllib.parse.urlparse(basis).hostname or "").lower() if basis else ""
+    if host in {"ratslotse.de", "www.ratslotse.de"}:
+        return False
+    if host == "dev.ratslotse.de" or host.startswith("dev."):
+        return True
+    flags = {t.strip() for t in env.get("FEATURE_FLAGS", "").split(",") if t.strip()}
+    return "*" in flags
+
+
+def _council_db(env: dict[str, str]) -> Path:
+    roh = env.get("COUNCIL_DB", "").strip()
+    if not roh:
+        return ROOT / "data" / "council.sqlite"
+    pfad = Path(roh).expanduser()
+    return pfad if pfad.is_absolute() else ROOT / pfad
+
+
+def themenakten_nachziehen_dev() -> bool:
+    """Kuratierte Themenakten auf dev vor dem Dienst-Neustart neu aufbauen.
+
+    Greift ausschließlich auf dev (``_ist_dev_umgebung``) und nie auf Prod.
+    Behebt den Zeitraum vor dem Release auf ``main``, in dem
+    ``ops-dev-mirror.yml`` noch ``scripts/dev_mirror.py`` aus ``main`` nutzt.
+    Fehler bleiben ausdrücklich nicht-fatal, damit der Neustart nie ausfällt.
+    """
+    env = _env_lesen(ROOT / ".env")
+    if not _ist_dev_umgebung(env):
+        return False
+    db = _council_db(env)
+    if not db.is_file() or db.stat().st_size == 0:
+        return False
+    venv_python = ROOT / ".venv" / "bin" / "python"
+    skript = ROOT / "scripts" / "build_matters.py"
+    if not venv_python.exists() or not skript.is_file():
+        print(
+            f"WARNUNG: Themenakten vor dem Neustart übersprungen "
+            f"(fehlend: {venv_python} oder {skript})."
+        )
+        return False
+    try:
+        lauf = subprocess.run(
+            [str(venv_python), str(skript), "--nur-themenakten", "--db", str(db)],
+            capture_output=True,
+            text=True,
+            timeout=THEMENAKTEN_TIMEOUT_S,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        print(
+            f"WARNUNG: Themenakten-Aufbau vor dem Neustart nach "
+            f"{THEMENAKTEN_TIMEOUT_S} s abgebrochen; fahre mit Neustart fort."
+        )
+        return False
+    except OSError as exc:
+        print(f"WARNUNG: Themenakten-Aufbau vor dem Neustart fehlgeschlagen: {exc}")
+        return False
+    if lauf.returncode != 0:
+        detail = (lauf.stderr or lauf.stdout or "").strip()
+        print(
+            f"WARNUNG: Themenakten vor dem Neustart nicht aktualisiert "
+            f"(Rückgabe {lauf.returncode}): {detail}"
+        )
+        return False
+    ausgabe = lauf.stdout.strip()
+    print(f"Themenakten vor dem Neustart nachgezogen: {ausgabe or 'ok'}")
+    return True
+
+
 def neustart() -> int:
     """Die aktive Farbe neu starten, z. B. nach dem Tausch einer Datenbank
     (ops-dev-mirror.yml). Mit Ausfall wie früher. Ohne Build gibt es für die
-    andere Farbe nichts zu starten."""
+    andere Farbe nichts zu starten.
+
+    Auf dev zieht der Neustart vorab die kuratierten Themenakten nach
+    (``scripts/build_matters.py --nur-themenakten``), auf Prod bleibt die
+    Datenbank unberührt.
+    """
     f = farbe(aktive_farbe())
+    themenakten_nachziehen_dev()
     dienste("restart", f)
     if not warte_auf(WEICHE_API + "/api/health", API_START_S, f.einheiten[0]):
         for e in f.einheiten:
@@ -364,6 +459,8 @@ def main(argv: list[str] | None = None) -> int:
     d = sub.add_parser("deploy", help="neue Farbe starten, prüfen, umschalten, alte stoppen")
     d.add_argument("--build", type=Path,
                    help="fertiger Next-Build (wird zum Verzeichnis der neuen Farbe verschoben)")
+    d.add_argument("--auslauf", type=float, default=AUSLAUF_S,
+                   help=f"Sekunden Auslaufzeit der alten Farbe nach dem Umschalten (Vorgabe {AUSLAUF_S})")
     sub.add_parser("neustart", help="aktive Farbe neu starten")
     sub.add_parser("status", help="Weiche und beide Farben anzeigen")
     sub.add_parser("einheiten", help="aktive Units und Build-Verzeichnis als Shell-Zuweisungen")
@@ -371,7 +468,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.befehl == "deploy":
             build = args.build if args.build is None or args.build.is_absolute() else ROOT / args.build
-            return deploy(build)
+            return deploy(build, auslauf_s=args.auslauf)
         if args.befehl == "neustart":
             return neustart()
         if args.befehl == "einheiten":

@@ -22,12 +22,13 @@
 import Link from "next/link";
 import { createContext, Fragment, useContext, type CSSProperties, type ReactNode } from "react";
 import {
-  ArrowDown, ArrowUp, CalendarClock, Check, ChevronRight, CircleDashed, Contrast, Hash, History, Hourglass,
+  CalendarClock, Check, ChevronRight, CircleDashed, Contrast, Hash, History, Hourglass,
   ListChecks, Route, Table2, Users, Vote, X, type LucideIcon,
 } from "lucide-react";
 import { OutcomeBadge } from "@/components/decision-ui";
 import { AntwortText, parteiDot } from "@/components/qa-bausteine";
 import { STAFFEL, staffelStil } from "@/components/staffel";
+import { Marke, RICHTUNG, TabellenLegende } from "@/components/tabellen-lesehilfen";
 import {
   abstandText, datumDe, ergebnisOutcome, fensterLage, haltungTon, kalenderblatt, mitBeleg, outcome,
   seitText, stationen, tabellenAuswertung, text, urteil, zahlenSpalten, zahlTeile, zeilen, zeitachse,
@@ -437,27 +438,6 @@ function Positionen({ d, ...belege }: Belege & { d: Daten }) {
   );
 }
 
-/** Direction of a change, no verdict — the colours of the budget's number table (`haushalt/zahlen-tabelle.tsx`). */
-const RICHTUNG = {
-  1: "text-emerald-700 dark:text-emerald-400",
-  0: "text-muted-foreground",
-  [-1]: "text-signal-ink",
-} as const;
-
-/** The highest value of a column on a primary tint with an arrow up, the lowest outlined with an arrow down. */
-function Marke({ art, children }: { art: "max" | "min"; children: ReactNode }) {
-  const Pfeil = art === "max" ? ArrowUp : ArrowDown;
-  return (
-    // The negative margin puts the digits back in line with the unmarked cells above and below.
-    <span className={cn("-my-0.5 -mr-1.5 inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 sm:gap-1",
-      art === "max" ? "bg-primary/10 font-semibold text-primary" : "border border-border bg-card font-medium text-foreground")}>
-      <Pfeil aria-hidden className="h-3 w-3" strokeWidth={2.5} />
-      <span className="sr-only">{art === "max" ? "größter Wert: " : "kleinster Wert: "}</span>
-      {children}
-    </span>
-  );
-}
-
 /**
  * A table of values. Where the first column is time, a strip between two
  * rows says how far they lie apart and how each value changed — uneven steps
@@ -473,7 +453,6 @@ function Tabelle({ d, ...belege }: Belege & { d: Daten }) {
   // The first column names the row („2025“, „Grundsteuer B“) and stays left even when it is a number.
   const rechts = zahlenSpalten(spalten.length, reihen).map((r, j) => r && j > 0);
   const a = tabellenAuswertung(d, reihen.length, spalten.length);
-  const punkte = Boolean(a?.spalten.some((s) => s?.delta.some((x) => x?.text.includes("Pkt."))));
   const quelle = text(d.beleg);
   return (
     <div className="min-w-0">
@@ -527,25 +506,7 @@ function Tabelle({ d, ...belege }: Belege & { d: Daten }) {
           </tbody>
         </table>
       </div>
-      {a && (a.marken || a.zwischen) && (
-        // What the marks mean, said once — a graphic without its key is a riddle.
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-          {a.marken && (
-            <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-1.5 py-0.5 font-semibold text-primary">
-                <ArrowUp aria-hidden className="h-3 w-3" strokeWidth={2.5} />größter
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-1.5 py-0.5 font-medium text-foreground">
-                <ArrowDown aria-hidden className="h-3 w-3" strokeWidth={2.5} />kleinster
-              </span>
-              Wert der Spalte
-            </span>
-          )}
-          {a.zwischen && (
-            <span>Zwischen den Zeilen: Abstand und Veränderung{punkte && " (Pkt. = Prozentpunkte)"}</span>
-          )}
-        </div>
-      )}
+      {a && <TabellenLegende a={a} className="mt-2" />}
       {quelle && (
         <div className="mt-1.5 font-mono text-meta text-muted-foreground">
           <AntwortText text={/\[(?:\d+|A\d+)\]|^\d{2,7}$/.test(quelle) ? mitBeleg("Quelle:", quelle) : `Quelle: ${quelle}`} {...belege} />

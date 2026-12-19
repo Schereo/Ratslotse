@@ -22,6 +22,7 @@ import { AdminNavigation, useAdminView } from "@/components/admin/navigation";
 import { UsersTab } from "@/components/admin/users";
 import { MailDashboard } from "@/components/admin/mail";
 import { AdminOverview } from "@/components/admin/overview";
+import { BetriebSeite, InhalteSeite, NutzungSeite, QualitaetSeite } from "@/components/admin/bereiche";
 import { StatsTab, OperationsTab } from "@/components/admin/statistics";
 import { LottiTab } from "@/components/admin/lotti";
 import { WirkungTab } from "@/components/admin/wirkung";
@@ -46,6 +47,10 @@ export default function AdminPage() {
       <AdminNavigation view={tab} />
       <div className="mt-6 min-w-0">
         {tab === "stats" && <AdminOverview />}
+        {tab === "nutzung" && <NutzungSeite />}
+        {tab === "qualitaet" && <QualitaetSeite />}
+        {tab === "inhalte" && <InhalteSeite />}
+        {tab === "betrieb" && <BetriebSeite />}
         {(["aktivitaet", "konten", "reichweite", "antworten"] as string[]).includes(tab) && <StatsTab view={tab} />}
         {tab === "wirkung" && <WirkungTab />}
         {tab === "lotti" && <LottiTab />}
@@ -62,7 +67,7 @@ export default function AdminPage() {
         {tab === "themen" && <EntityAliasTab />}
         {tab === "live" && <LiveProbeTab />}
         {tab === "news" && <NewsTab />}
-        {(tab === "pipelines" || tab === "laeufe") && <BenchmarksTab view={tab} route={route} />}
+        {(tab === "pipelines" || tab === "laeufe" || tab === "vergleich") && <BenchmarksTab view={tab} route={route} />}
       </div>
     </div>
   );

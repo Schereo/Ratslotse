@@ -338,13 +338,22 @@ def bereich_gesehen(payload: ActivityPageIn, request: Request,
     Pfad, keine Query, keine Uhrzeit (``kern/activity_areas.py``). Ein Pfad
     ohne Bereich wird nicht gezählt. **Immer 200**, wie der Seitenaufruf: Ein
     Zähler erzeugt keine Fehlermeldung.
-    """
-    from kern import activity_areas
 
+    Since 12/2026 the same call carries ``von`` when the account came through
+    a link in one of our mails; it is counted as ``mail:<anlass>`` — the kind
+    of mail, independent of whether the page has an area
+    (``kern/mail_links.py``).
+    """
+    from kern import activity_areas, mail_links
+    from kern.store import mail_anlass
+
+    client = client_kind(request)
     bereich = activity_areas.area_for(payload.route)
     if bereich:
-        store.record_activity(user["id"], activity_areas.PREFIX + bereich,
-                              client_kind(request), warten=False)
+        store.record_activity(user["id"], activity_areas.PREFIX + bereich, client, warten=False)
+    if payload.von:
+        store.record_activity(user["id"], mail_links.ACTIVITY_PREFIX + mail_anlass(payload.von),
+                              client, warten=False)
     return {"ok": True}
 
 

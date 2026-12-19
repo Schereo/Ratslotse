@@ -8,6 +8,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { BADGES_DIRTY_EVENT, reportBadgeEvent } from "@/lib/badge-ereignis";
 import { Card } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { ONBOARDING_DONE_EVENT, einrichtungLiefHier, isOnboardingVisible } from "@/lib/onboarding-state";
@@ -50,7 +51,7 @@ const ICONS: Record<string, LucideIcon> = {
   kompass: Compass,
 };
 
-const DIRTY_EVENT = "ratslotse:badges-dirty";
+const DIRTY_EVENT = BADGES_DIRTY_EVENT;
 /** Frisch verdiente Abzeichen bis zum ersten Blick in die Sammlung (27a). */
 const NEW_KEY = "ratslotse:badges-neu";
 const CELEBRATION_MS = 6000;
@@ -87,13 +88,7 @@ function clearNewIds() {
   }
 }
 
-/** Ereignis melden (fire-and-forget) — Fehler stören den eigentlichen Flow nie. */
-export function reportBadgeEvent(type: "frage" | "sitzung" | "tour" | "analyse" | "map_place", key?: string) {
-  api
-    .post("/badges/event", { type, key })
-    .then(() => window.dispatchEvent(new Event(DIRTY_EVENT)))
-    .catch(() => {});
-}
+export { reportBadgeEvent };
 
 function useBadges() {
   return useQuery({

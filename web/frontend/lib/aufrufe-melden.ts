@@ -53,6 +53,13 @@
  * Der Server prüft den Pfad zusätzlich gegen eine Positivliste
  * (`kern/seitenaufrufe.py`); alles Unbekannte fällt in eine Sammelzeile.
  *
+ * **Per account, signed in only (second call below).** The area of the page
+ * since 11/2026, and since 12/2026 (Tim's decision, 19.12.2026) the kind of
+ * mail someone came through — `von` again, this time with the cookie. Someone
+ * who follows a mail link signed out and signs in afterwards in the same tab
+ * is counted then: the value waits in `sessionStorage` and is gone with the
+ * tab. The privacy policy names both.
+ *
  * **Er darf nie stören.** Jeder Schritt ist abgesichert, der Versand ist
  * `keepalive` und blockiert nichts, ein Fehler wird verschluckt.
  */
@@ -101,6 +108,28 @@ function standImTab(pfad: string, angemeldet: boolean, direkt: boolean):
  *  aber Next rendert dieselbe Seite mehrfach — ohne diese Marke zählte ein
  *  Mail-Besuch zwei- oder dreimal. */
 let letztesVon: string | null = null;
+
+/** A mail arrival seen while signed out, waiting for a sign-in in this tab. */
+const VON_OFFEN = "ratslotse.mail-von";
+
+function merkeVon(von: string): void {
+  try {
+    window.sessionStorage.setItem(VON_OFFEN, von);
+  } catch {
+    /* private window: the arrival stays anonymous */
+  }
+}
+
+/** The waiting arrival, taken out — it is reported once. */
+function nimmVon(): string | undefined {
+  try {
+    const von = window.sessionStorage.getItem(VON_OFFEN);
+    if (von) window.sessionStorage.removeItem(VON_OFFEN);
+    return von || undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 /** Woher dieser Tab kam — nur beim ersten Aufruf, nur Host und utm-Wert. */
 function herkunft(): { ref_host?: string; utm?: string } {
@@ -154,13 +183,19 @@ export function meldeAufruf(pfad: string, angemeldet: boolean, client = "web",
     // Cookie. Der Server macht aus dem Pfad nur „Fragen", „Karte" usw.
     // (`kern/activity_areas.py`), Unbekanntes zählt er gar nicht.
     if (angemeldet) {
+      // Arrived through a mail on this page, or earlier in this tab while
+      // signed out. Either way the waiting value is used up.
+      const kontoVon = mailHerkunft ?? nimmVon();
+      if (mailHerkunft) nimmVon();
       sendAndForget(apiUrl("/activity/page"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         keepalive: true,
-        body: JSON.stringify({ route: pfad.slice(0, 200) }),
+        body: JSON.stringify({ route: pfad.slice(0, 200), ...(kontoVon ? { von: kontoVon } : {}) }),
       });
+    } else if (mailHerkunft) {
+      merkeVon(mailHerkunft);
     }
   } catch {
     /* dito */

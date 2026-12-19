@@ -264,13 +264,13 @@ def test_retention_bounds_disk_usage_for_a_six_hour_session(tmp_path, monkeypatc
     davon groß sein, selbst im 6-h-Fall (``COUNCIL_RECORD_MAX_HOURS``).
 
     Damit der Test in Sekunden statt Minuten läuft, wird nicht in
-    100-ms-Rahmen (216 000 Iterationen) simuliert, sondern in 1-s-Rahmen
-    (21 600) — die Auswahl-Arithmetik (``idx = sent // Fensterlänge``)
-    bleibt dieselbe, nur gröber getaktet."""
+    100-ms-Rahmen (216 000 Iterationen) simuliert, sondern in 5-s-Rahmen
+    (4 320, also 6 Rahmen je 30-s-Fenster) — die Auswahl-Arithmetik
+    (``idx = sent // Fensterlänge``) bleibt dieselbe, nur gröber getaktet."""
     monkeypatch.setenv("RATSLOTSE_STT_AUDIO", str(tmp_path / "stt"))
     monkeypatch.setenv("COUNCIL_STT_BEHALTEN", "500")   # absichtlich zu hoch — STREAM_KEEP_CAP muss greifen
-    monkeypatch.setattr(stream_stt, "FRAME_SECONDS", 1.0)
-    monkeypatch.setattr(stream_stt, "FRAME_BYTES", stream_stt.SAMPLE_RATE * 2)  # 1 s Rahmen
+    monkeypatch.setattr(stream_stt, "FRAME_SECONDS", 5.0)
+    monkeypatch.setattr(stream_stt, "FRAME_BYTES", stream_stt.SAMPLE_RATE * 2 * 5)  # 5 s Rahmen
 
     sechs_stunden = 6 * 3600
     gesamt_bytes = sechs_stunden * stream_stt.SAMPLE_RATE * 2   # ~691 MB ohne Auswahl
@@ -362,16 +362,16 @@ def test_record_and_transcribe_does_not_wait_for_a_hanging_tracker(monkeypatch):
     def haengt(a, b, segs, closing):
         if not aufrufe:
             gesendet_beim_ersten.append(fake.sent_seconds)
-            _t.sleep(1.5)         # der erste Aufruf „hängt"
+            _t.sleep(0.3)         # der erste Aufruf „hängt"
             gesendet_beim_ersten.append(fake.sent_seconds)
         aufrufe.append(closing)
 
     segs = stream_stt.record_and_transcribe(on_window=haengt, source="datei.m4a",
-                                            people=[], window_seconds=15, pace=20)
+                                            people=[], window_seconds=15, pace=100)
     assert [t for _, t in segs] == ["Wir kommen zu Punkt 6.1.",
                                     "Damit schließe ich die Sitzung."]
-    # Während der erste Aufruf hing, lief die Aufnahme weiter: Bei pace=20
-    # sind 1,5 s Wartezeit 30 s Audio. Synchron stünde der Zähler still.
+    # Während der erste Aufruf hing, lief die Aufnahme weiter: Bei pace=100
+    # sind 0,3 s Wartezeit 30 s Audio. Synchron stünde der Zähler still.
     assert gesendet_beim_ersten[1] - gesendet_beim_ersten[0] > 10
     # Das Schlussfenster wird trotzdem noch zugestellt.
     assert aufrufe[-1] is True

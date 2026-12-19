@@ -49,12 +49,15 @@ Skripte    ──▶ :8000 ┘   (aktiv.conf)   └─▶ nwz-web-frontend@gruen
 
 ## Speicher
 
-Während des Wechsels laufen beide Farben, also zwei APIs. Auf dev braucht eine
-API rund 2,1 GB (Modelle und Suchmatrizen). Für die rund 30 s Überlappung wird
-dort ausgelagert; die Umgebung braucht also Swap (seit 12/2026 ein Container
-mit 7 GB, der Swap des Wirts nutzen darf). Den Frontend-Build, früher die
-größte Spitze, macht auf dev seit 12/2026 der Runner. Für Prod vorher messen: Zwei APIs plus Crons müssen in den
-Arbeitsspeicher der VM passen.
+Während des Wechsels laufen beide Farben, also zwei APIs. Eine API braucht
+nach dem Start rund 2 GB (Modelle und Suchmatrizen) und wächst im Betrieb auf
+rund 4 GB. Ein Deploy hält also kurz die gewachsene alte und die frische neue:
+auf dev in der Spitze rund 6,5 GB, auf Prod rund 7,5 GB. Seit 12/2026 läuft dev
+als Container auf der Prod-VM (16 GB): dev höchstens 7 GB und 2 GB Swap, damit
+Prod auch während eines Deploys von dev genug bleibt. Mit 5 GB und
+ungedecktem Swap füllte dev im Dezember 2026 den Swap der VM und hing in der
+Rauchprobe; gemessen wurde vorher nur direkt nach einem Start. Den
+Frontend-Build, früher die größte Spitze, macht seit 12/2026 der Runner.
 
 ## Dateien
 
@@ -100,6 +103,12 @@ sudo systemctl status nwz-web-api@blau  # Journal einer Farbe
 
 `neustart` ist für den Tausch einer Datenbank gedacht (`ops-dev-mirror.yml`).
 Er hat einen kurzen Ausfall, weil es für die andere Farbe keinen Build gibt.
+Auf **dev** (`APP_BASE_URL` auf `dev.ratslotse.de` oder `FEATURE_FLAGS=*` in
+`.env`) zieht `neustart` vor dem Dienst-Neustart die kuratierten Themenakten
+über `scripts/build_matters.py --nur-themenakten` (~2–3 s, ohne LLM, mit
+Datei-Sperre) nach — so greift die Materialisierung auch vor einem Release,
+wenn der zeitgesteuerte Spiegel noch `scripts/dev_mirror.py` aus `main` nutzt.
+Auf **Prod** fasst `neustart` die Datenbank ausdrücklich nicht an.
 
 ## Rückbau
 

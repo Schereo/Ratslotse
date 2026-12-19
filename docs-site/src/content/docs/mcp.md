@@ -141,7 +141,7 @@ CIMD-Zwischenspeicher hält er höchstens 500 ungenutzte Einträge vor.
 ## Auswertung
 
 Jeder Werkzeugaufruf landet als Zeile in `mcp_calls` (`ratslotse.sqlite`). Das
-Admin-Panel zeigt die Auswertung unter *Nutzung → Agenten (MCP)*: Aufrufe je
+Admin-Panel zeigt die Auswertung unter *Nutzung → Agenten*: Aufrufe je
 Tag, Werkzeuge mit Fehlern und leeren Antworten, den Einstieg einer Sitzung,
 die Schritte darin („search_decisions → get_decision“), welche Argumente
 gesetzt werden, wonach gesucht wird, was ohne Treffer bleibt, und welche
@@ -150,11 +150,16 @@ derselben Verbindung ohne Pause über 30 Minuten.
 
 Gespeichert werden **mit Konto** (Tims Entscheidung 18.10.2026) Zeitpunkt,
 Werkzeug, der Name des Agenten, Dauer, Ergebnis (`ok`, `tool_error`,
-`internal`, `rate_limited`, `invalid_args`), die Trefferzahl und die **Namen** der gesetzten Argumente. Ihre
-Werte werden nicht gespeichert, mit einer Ausnahme: den Suchtext (`query`).
-Der wird auf 200 Zeichen gekürzt, Kontaktdaten werden maskiert, auch eine
-nackte Telefonnummer, die `kontaktdaten.maskieren` allein nicht erkennt.
-Nach 90 Tagen ist der Suchtext leer, nach einem Jahr ist die Zeile weg, und
+`internal`, `rate_limited`, `invalid_args`), die Trefferzahl, die Namen der
+gesetzten Argumente (`args`), der Suchtext (`query`) und seit 12/2026 die
+Werte aller gesetzten Argumente (`arg_values`, JSON, höchstens 1.000 Zeichen).
+Erst mit den Werten lässt sich eine leere Suche erklären: Gibt es nichts, oder
+hat der Agent `date_from` zu eng gesetzt? Jeder Text darin wird wie der
+Suchtext auf 200 Zeichen gekürzt und von Kontaktdaten befreit, auch von einer
+nackten Telefonnummer, die `kontaktdaten.maskieren` allein nicht erkennt. Bei
+abgewiesenen Argumenten (`invalid_args`) werden weder Namen noch Werte oder
+Suchtext gespeichert. Nach 90 Tagen sind Suchtext und Werte leer, nach einem
+Jahr ist die Zeile weg, und
 mit dem Konto geht alles (`USER_OWNED_TABLES`). Die Freigabe-Seite, die
 Einstellungskarte und die Datenschutzerklärung sagen das, bevor jemand
 verbindet.
@@ -240,7 +245,7 @@ angehängte Anlagen.
   Argumente (mehr als 20 Argumente, einzelne Texte über 1.000 Zeichen oder
   mehr als 4.096 Zeichen insgesamt) mit JSON-RPC `-32602` ab. In der
   Auswertung stehen solche Aufrufe als `invalid_args` — nur mit dem
-  Werkzeugnamen, ohne Argumentnamen oder Suchtext.
+  Werkzeugnamen, ohne Argumentnamen, Werte oder Suchtext.
 
 ## Protokoll
 

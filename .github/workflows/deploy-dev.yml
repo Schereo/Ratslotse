@@ -54,8 +54,18 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: web/frontend/package-lock.json
+
+      - name: Cache node_modules
+        id: nm-cache
+        uses: actions/cache@v6
+        with:
+          path: web/frontend/node_modules
+          key: frontend-nm-${{ runner.os }}-node22-${{ hashFiles('web/frontend/package-lock.json', 'web/frontend/patches/**') }}
+
+      - name: Frontend-Abhängigkeiten
+        if: steps.nm-cache.outputs.cache-hit != 'true'
+        working-directory: web/frontend
+        run: npm ci --no-audit --no-fund
 
       # HIER BAUEN, NICHT AUF DER VM (seit 12/2026). `next build` brauchte auf
       # der Dev-VM in der Spitze rund 6 GB, mehr als alles andere dort; der
@@ -85,11 +95,9 @@ jobs:
           app="/home/$VPS_USER/app"
           sudo mkdir -p "$app"
           sudo chown "$(id -u):$(id -g)" "$app"
-          rsync -a --exclude .git ./ "$app/"
+          rsync -a --exclude .git --exclude web/frontend/node_modules ./ "$app/"
+          cp -al "$GITHUB_WORKSPACE/web/frontend/node_modules" "$app/web/frontend/node_modules"
           cd "$app/web/frontend"
-          # `npm ci` hier im Runner; auf der VM erneuert
-          # scripts/install_frontend_modules.py die Module aus derselben Lockfile.
-          npm ci --no-audit --no-fund
           # Umgebungs-Gate: Features, die nur auf dev.ratslotse.de sichtbar
           # sein sollen, prüfen NEXT_PUBLIC_RATSLOTSE_ENV === "dev". Der
           # Prod-Build (deploy.yml) setzt die Variable nicht — dort werden
@@ -100,6 +108,7 @@ jobs:
           NEXT_DIST_DIR=.next-build \
           NEXT_PUBLIC_RATSLOTSE_ENV=dev \
           NEXT_PUBLIC_CARTO_API_KEY="$CARTO_API_KEY" \
+          NEXT_SKIP_TYPECHECK=1 \
           npm run build
           # Gebraucht hat ihn nur der Build; ausgeliefert wäre er Ballast.
           rm -rf .next-build/cache/webpack

@@ -44,6 +44,8 @@ source references and notifications by email or app push.
 | [`docs/rules/jobs-and-monitoring.md`](docs/rules/jobs-and-monitoring.md) | The crons, paused jobs, deploy step-aside, error collector, heartbeat |
 | [`docs/rules/code-conventions.md`](docs/rules/code-conventions.md) | Design language, no real addresses in the repo, prompts as code, `notify.einreihen`, council info address, fastembed |
 | [`RECIPES.md`](RECIPES.md) | Step-by-step recipes: endpoint, page, column, cron, role, flag, release — and which guard catches which mistake |
+| [`.claude/skills/verify/SKILL.md`](.claude/skills/verify/SKILL.md) | Proving a change by running it: data and accounts, endpoint, picture, script — and what the report shows |
+| [`REVIEW.md`](REVIEW.md) | What a review looks for first, and what it skips |
 
 **Rules per layer.** Every larger directory has its own `AGENTS.md` (with
 `CLAUDE.md` as a symlink) holding the rules that apply exactly there; it is
@@ -76,8 +78,9 @@ read along as soon as you work there:
    `dev` the PR is then merged without waiting for an OK; a UI PR against
    `main` waits for Tim's OK.
 5. **Merge** with `python scripts/merge_wenn_gruen.py --pr <number>` once CI is
-   green — never by hand. With red checks, conflicts or missing permissions, do
-   not merge; report the blocker.
+   green — never by hand (in Claude Code a deny rule blocks the squash by
+   hand). With red checks, conflicts or missing permissions, do not merge;
+   report the blocker.
 6. **The release** `dev` → `main` is manual: a merge commit, **not** a squash;
    run `python3 scripts/ios_vertrag.py --ausgeliefert` first. The steps are in
    [`RECIPES.md`](RECIPES.md) under "Cutting a release". A workflow merges
@@ -147,9 +150,9 @@ Details and reasons:
 ## Running locally
 
 ```bash
-python scripts/dev.py start          # backend on a free port; prints the line for the frontend
 python scripts/lokale_daten.py hol && python scripts/lokale_daten.py setz   # real council data
 python scripts/saat_konten.py        # made-up accounts
+python scripts/dev.py start          # backend on a free port; prints the line for the frontend
 .venv/bin/python -m pytest tests/ -q
 ```
 

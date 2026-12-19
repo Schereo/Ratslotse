@@ -309,7 +309,7 @@ class SessionRow(TypedDict):
 class DecisionRow(TypedDict):
     """Ein Beschluss aus ``CouncilStore._decision_row``.
 
-    Die Felder sind die 27 Spalten von ``council_decisions`` plus das, was die
+    Die Felder sind die Spalten von ``council_decisions`` plus das, was die
     Abfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und
     was der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche
     Spalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre
@@ -340,6 +340,8 @@ class DecisionRow(TypedDict):
     policy_field: NotRequired[str | None]
     policy_tags: NotRequired[list[str]]
     summary: NotRequired[str | None]
+    seo_title: NotRequired[str | None]
+    seo_description: NotRequired[str | None]
     amount_eur: NotRequired[float | None]
     importance: NotRequired[int | None]
     simple_summary: NotRequired[str | None]
@@ -1511,13 +1513,22 @@ class AdminVisitArea(TypedDict):
     label: str
 
 
+class AdminVisitMail(TypedDict):
+    """The account came through a link in a mail of this kind
+    (``kern/mail_links.py``); ``anlass`` is a value from ``MAIL_ANLAESSE``."""
+    anlass: str
+    count: int
+
+
 class AdminVisitDay(TypedDict):
     """Ein Tag mit Aktivität im Nutzer-Detail. ``minutes`` ist ``None`` für
-    Tage vor der Minutenzählung (11/2026)."""
+    Tage vor der Minutenzählung (11/2026); ``mail`` is empty for days before
+    12/2026, when arrivals through a mail were not counted per account."""
     day: str
     minutes: int | None
     actions: list[AdminVisitAction]
     areas: list[AdminVisitArea]
+    mail: list[AdminVisitMail]
 
 
 class AdminUserDetail(TypedDict):
@@ -1869,6 +1880,30 @@ class AdminBenchmarkRuns(TypedDict):
     """
     key: str
     runs: list[dict[str, Any]]
+
+
+class AdminBenchmarkFall(TypedDict):
+    """One case of a run, normalised by ``kern/benchmark_faelle.py``."""
+    id: str
+    title: str | None
+    score: float | None
+    hard: bool
+    ms: int | None
+    chars: int | None
+    text: str | None
+    detail: str | None
+
+
+class AdminBenchmarkFaelle(TypedDict):
+    """``GET /api/admin/benchmarks/{key}/cases?run=…`` — the cases of one run.
+
+    ``available`` is false when the raw result is missing, lies on another
+    server or holds no per-case records; ``reason`` says which.
+    """
+    run: str
+    available: bool
+    reason: str | None
+    cases: list[AdminBenchmarkFall]
 
 
 class AdminSeries(TypedDict):
@@ -2886,6 +2921,187 @@ class AdminUeberblick(TypedDict):
     quiet: list[str]
 
 
+class AdminZaehler(TypedDict):
+    """A labelled count — a source group, a function, a crawler."""
+    key: str
+    label: str
+    n: int
+
+
+class AdminNutzungSchritt(TypedDict):
+    """A step of new accounts: ``n`` of the ``eligible`` accounts that were
+    old enough to reach it."""
+    key: str
+    label: str
+    n: int
+    eligible: int
+
+
+class AdminNutzungStufen(TypedDict):
+    regular: int
+    occasional: int
+    inactive: int
+
+
+class AdminNutzungGruppe(TypedDict):
+    """``mandate``: accounts with the permission ``mandate``; ``citizens``: all others."""
+    key: str
+    label: str
+    accounts: int
+    active: int
+    regular: int
+
+
+class AdminNutzungFunktion(TypedDict):
+    key: str
+    label: str
+    accounts: int
+
+
+class AdminNutzungAnlass(TypedDict):
+    #: Key as in ``mail_log.anlass``; the frontend names it (``anlassLabel``).
+    reason: str
+    mails: int
+    accounts: int
+
+
+class AdminNutzungKiDienst(TypedDict):
+    label: str
+    #: Visits that came through a link in the service's answer.
+    visits: int
+    #: Requests of the service's agent fetching on behalf of one person.
+    fetches: int
+
+
+class AdminNutzungSeite(TypedDict):
+    route: str
+    views: int
+    guest_views: int
+
+
+class AdminNutzung(TypedDict):
+    """``GET /api/admin/usage`` (``app/bereiche.py::nutzung``). Account figures
+    without operator and test accounts; page views and visits carry no
+    account. Everything but the weekly series and the steps of new accounts
+    covers ``days``."""
+    days: int
+    accounts: int
+    week_ends: list[str]
+    active_per_week: list[int]
+    cohort_weeks: int
+    new_accounts: int
+    steps: list[AdminNutzungSchritt]
+    levels: AdminNutzungStufen
+    regular_from_days: int
+    groups: list[AdminNutzungGruppe]
+    functions: list[AdminNutzungFunktion]
+    mails: int
+    mails_failed: int
+    mail_reasons: list[AdminNutzungAnlass]
+    visits: int
+    page_views: int
+    sources: list[AdminZaehler]
+    ai_services: list[AdminNutzungKiDienst]
+    pages: list[AdminNutzungSeite]
+
+
+class AdminQualitaetPipeline(TypedDict):
+    key: str
+    title: str
+
+
+class AdminQualitaetSackgasse(TypedDict):
+    question: str
+    created: str
+
+
+class AdminQualitaetMessung(TypedDict):
+    """A measurement from ``kern/wirkung.py`` with its first result."""
+    key: str
+    title: str
+    review_on: str | None
+    due: bool
+    label: str | None
+    value: float | None
+    #: Numerator and denominator of a share.
+    base: list[int] | None
+    is_share: bool
+
+
+class AdminQualitaet(TypedDict):
+    """``GET /api/admin/quality`` (``app/bereiche.py::qualitaet``)."""
+    days: int
+    questions: int
+    accounts_asking: int
+    answers_without_source: int
+    accounts_without_source: int
+    pipelines: int
+    pipelines_current: int
+    pipelines_stale: int
+    pipelines_unmeasured: int
+    stale_pipelines: list[AdminQualitaetPipeline]
+    dead_ends: int
+    dead_ends_latest: list[AdminQualitaetSackgasse]
+    measurements: list[AdminQualitaetMessung]
+    lotti_questions: int
+    lotti_nudge_shown: int
+    lotti_nudge_accepted: int
+    agent_searches: int
+    agent_empty_searches: int
+    agent_empty_queries: list[str]
+    feedback_unread: int
+    feedback_last: str | None
+
+
+class AdminInhalte(TypedDict):
+    """``GET /api/admin/content``: what waits for review, and the holdings."""
+    place_candidates: int
+    quiz_reported: int
+    quiz_active: int
+    district_reports_open: int
+    aliases: int
+
+
+class AdminBetriebKosten(TypedDict):
+    date: str
+    cost: float
+
+
+class AdminBetriebFehler(TypedDict):
+    id: int
+    exc_type: str
+    #: ``server`` or ``browser``.
+    source: str
+    route: str
+    count: int
+    last_seen: str
+
+
+class AdminBetriebCrawler(TypedDict):
+    label: str
+    n: int
+
+
+class AdminBetrieb(TypedDict):
+    """``GET /api/admin/operations`` (``app/bereiche.py::betrieb``)."""
+    generated_at: str
+    findings: list[AdminUeberblickBefund]
+    quiet: list[str]
+    costs: list[AdminBetriebKosten]
+    errors_open: int
+    errors_recent: list[AdminBetriebFehler]
+    #: Open error kinds without an occurrence for ``errors_older_days``.
+    errors_older: int
+    errors_older_since: str | None
+    errors_older_days: int
+    crawler_requests: int
+    crawlers: list[AdminBetriebCrawler]
+
+
+class AdminFehlerAbgelegt(TypedDict):
+    resolved: int
+
+
 class AdminFeedbackRead(TypedDict):
     ok: bool
     unread: int
@@ -2938,6 +3154,35 @@ class AdminUserRow(TypedDict):
     #: Zugriffe je Client — {"web": 42, "ios": 7}. Leer, solange nichts gemessen
     #: wurde; ``unknown`` steht für die Zeilen aus der Zeit davor.
     clients: dict[str, int]
+
+
+class AdminKontoAktivitaet(TypedDict):
+    """One row of the account matrix (``Store.admin_konten_matrix``)."""
+    id: int
+    #: Active days as offsets from ``start`` (0 = first day of the window).
+    active: list[int]
+    minutes: int
+    questions: int
+    research: int
+    search: int
+    topics: int
+    lotti: int
+    #: Tool calls through the agent connection (MCP).
+    agent: int
+    #: Notifications delivered (mail or push).
+    delivered: int
+    #: Areas visited, most active days first (labels from ``kern/activity_areas.py``).
+    areas: list[str]
+    #: The account carries the permission ``mandate``.
+    mandate: bool
+
+
+class AdminKontenMatrix(TypedDict):
+    """``GET /api/admin/accounts/activity``: every account over ``days`` days."""
+    days: int
+    start: str
+    end: str
+    accounts: list[AdminKontoAktivitaet]
 
 
 class AdminLimits(TypedDict):
@@ -4034,15 +4279,17 @@ class DecisionDetail(TypedDict):
     neighbors: NotRequired[DecisionNeighbors | None]
     #: Fachwörter, die die Seite am Wort erklärt — nur, wenn ein Text eins trägt.
     terms: NotRequired[list[PageTerm]]
+    #: Verweis auf eine kuratierte Themenseite (Schalter ``themenseiten``), sonst ``None``.
+    themenakte: NotRequired[ThemenakteLink | None]
 
 
 class QaShare(TypedDict):
     """Ein geteilter Antwort-Schnappschuss (``Store.qa_share_get``).
 
-    Festes Literal, deshalb vollständig und ohne ``NotRequired``: Vor dem
-    Bausteine-Nachtrag geteilte Antworten haben keine ``extras``, der Store
-    setzt die vier Listen dann auf leer, ``chart`` und
-    ``rules_of_procedure`` auf ``None``.
+    Festes Literal, deshalb vollständig und ohne ``NotRequired``: Ältere
+    Snapshots haben weniger ``extras``, der Store setzt fehlende Listen auf
+    leer und fehlende Karten auf ``None``. Seit 12/2026 trägt der Snapshot die
+    ganze Antwort — alles, was im Gespräch unter ihr steht.
     """
     question: str
     answer: str
@@ -4056,6 +4303,30 @@ class QaShare(TypedDict):
     #: Die Karte „Aus der Geschäftsordnung" (``council.rules_of_procedure.card``),
     #: wie sie beim Teilen unter der Antwort stand.
     rules_of_procedure: dict[str, Any] | None
+    #: Die übrigen Treffer (im Gespräch „N weitere" unter den zitierten).
+    more_sources: list[dict[str, Any]]
+    #: Fragetyp (``history``, ``money``, ``party`` …) — trägt den Fragetyp-Baustein.
+    qtype: str | None
+    #: Beleglage (``duenn`` → der Hinweis „nur wenige passende Beschlüsse").
+    evidence_level: str | None
+    #: „Wie es weitergeht": künftige Beratungsstationen.
+    planning_procedures: list[dict[str, Any]]
+    #: Der Tagesordnungs-Baustein des Sitzungs-Fragetyps.
+    sessions: list[dict[str, Any]]
+    #: Alter der zitierten Belege („Ältere Aktenlage").
+    records_state: dict[str, Any] | None
+    #: Der Verlauf des Vorgangs (``akte_suche.zeitleiste_anzeige``).
+    timeline: dict[str, Any] | None
+    #: Die Eckdaten (``akte_suche.key_facts``).
+    key_facts: dict[str, Any] | None
+    #: „Worum es geht": Steckbriefe der genannten Orte und Einrichtungen.
+    steckbriefe: list[dict[str, Any]]
+    #: Ein geteilter Recherche-Bericht? Dann trägt ``bausteine`` ihn.
+    research: bool
+    bausteine: list[dict[str, Any]]
+    #: Je Markdown-Tabelle der Antwort ihre Lesehilfen, beim Lesen aus dem
+    #: Text gerechnet (``council.report_table.analyse_answer``).
+    table_analysis: list[dict[str, Any] | None] | None
 
 
 class ResearchSnapshot(TypedDict):
@@ -4281,6 +4552,109 @@ class SchulProfil(TypedDict):
     ganztag_source: SchulQuelle | None
 
 
+class ThemenakteLink(TypedDict):
+    """Link to a curated topic page (flag ``themenseiten``)."""
+    key: str
+    title: str
+    page_slug: str
+
+
+class ThemenakteZaehler(TypedDict):
+    """Public item counts of a curated dossier."""
+    grundakten: int
+    beschluesse: int
+    pressemitteilungen: int
+    wortbeitraege: int
+
+
+class ThemenakteMeilenstein(TypedDict):
+    """One key milestone from ``key_matter_keys`` (newest first)."""
+    matter_key: str
+    date: str | None
+    date_label: str | None
+    committee: str | None
+    title: str
+    outcome: str | None
+    outcome_label: str | None
+    vote_label: str | None
+    summary: str | None
+    decision_id: int | None
+    template_number: str | None
+    href: str | None
+
+
+class ThemenakteEintrag(TypedDict):
+    """One public entry inside a dossier subtopic (decision, open template, or press release)."""
+    art: Literal["decision", "template", "press"]
+    id: int
+    title: str
+    date: str | None
+    date_label: str | None
+    committee: str | None
+    outcome: str | None
+    outcome_label: str | None
+    template_number: str | None
+    href: str | None
+
+
+class ThemenakteTeilthema(TypedDict):
+    """One subtopic of a curated dossier with all its entries and speech count."""
+    key: str
+    label: str
+    is_routine: bool
+    wortbeitraege_anzahl: int
+    eintraege: list[ThemenakteEintrag]
+
+
+class ThemenakteEckdatum(TypedDict):
+    """One curated key figure with the decision that states it."""
+    prefix: str | None
+    value: str
+    unit: str | None
+    label: str
+    source_label: str
+    href: str
+
+
+class ThemenaktePunkt(TypedDict):
+    """One agenda point of an upcoming session that belongs to the dossier."""
+    matter_key: str
+    top: str
+    title: str
+    template_number: str | None
+    href: str | None
+
+
+class ThemenakteAnstehend(TypedDict):
+    """An upcoming session with the dossier's points on its public agenda."""
+    ksinr: int
+    date: str
+    date_label: str
+    days: int
+    when_label: str
+    time: str | None
+    committee: str | None
+    href: str
+    punkte: list[ThemenaktePunkt]
+
+
+class ThemenakteDetail(TypedDict):
+    """Public curated topic-page response (``GET /api/council/themenakte/{key}``)."""
+    key: str
+    page_slug: str
+    title: str
+    description: str
+    stand: str | None
+    stand_label: str | None
+    kurzfassung: list[str]
+    eckdaten: list[ThemenakteEckdatum]
+    anstehend: list[ThemenakteAnstehend]
+    zaehler: ThemenakteZaehler
+    meilensteine: list[ThemenakteMeilenstein]
+    teilthemen: list[ThemenakteTeilthema]
+    beispielfragen: list[str]
+
+
 class EntityDetail(TypedDict):
     """Eine Themen-Seite mit allen ihren Beschlüssen und den Aggregaten.
 
@@ -4303,6 +4677,8 @@ class EntityDetail(TypedDict):
     related: list[RelatedEntity]
     # Das Schulprofil, wo das Thema eine Schule der Schulstatistik ist (sonst None).
     school: SchulProfil | None
+    #: Verweis auf eine kuratierte Themenseite (Schalter ``themenseiten``), sonst ``None``.
+    themenakte: NotRequired[ThemenakteLink | None]
 
 
 class Speech(TypedDict):
@@ -5807,12 +6183,10 @@ class PeopleDirectory(TypedDict):
 
 
 class SharePreview(TypedDict):
-    """Titel und Beschreibung für die Vorschau-Karte beim Teilen — fünf
-    Zweige (Beschluss, Person, Ort, Entität, Sitzung), alle mit denselben
-    zwei Feldern."""
+    """Public link preview with a separate search title and optional search description."""
     description: str
-    #: The page's `<title>`: the card title plus body, city and date — what a
-    #: search hit list shows (`_page_title` in routers/council.py).
+    #: Search metadata may differ from messenger previews.
+    page_description: NotRequired[str]
     page_title: str
     title: str
 
@@ -7601,8 +7975,9 @@ SSE_FRAGE: dict[int | str, dict[str, Any]] = {
             "- `replace` — ersetzt den bisher gesendeten Text vollständig\n"
             "- `suggestions` — Anschlussfragen (`questions`)\n"
             "- `abbruch` — die Antwort wurde abgebrochen\n"
-            "- `done` — Schluss-Ereignis mit `cited`, `timings` und "
-            "`conversation_id`\n"
+            "- `done` — Schluss-Ereignis mit `cited`, `timings`, "
+            "`conversation_id` und `table_analysis` (je Markdown-Tabelle der "
+            "Antwort ihre Lesehilfen, `council/report_table.py`)\n"
             "- `error` — die Frage ist fehlgeschlagen (`message`)\n\n"
             "Ein Verbindungsabriss ist folgenlos: Der Client kann die Frage "
             "neu stellen."
@@ -7648,6 +8023,23 @@ SSE_ERKLAERUNG: dict[int | str, dict[str, Any]] = {
     },
     400: {"description": "Zu dieser Seite gibt es keine Erklärung (mit Grund im `detail`)."},
     403: {"description": "Die Seite gehört zu einem Recht, das dieses Konto nicht hat."},
+}
+
+#: ``POST /api/council/party-meinungen/stream`` — „Aus den Ratsdebatten“, live.
+SSE_PARTEIEN: dict[int | str, dict[str, Any]] = {
+    200: {
+        "description": (
+            "Server-Sent Events (`text/event-stream`). Jeder Rahmen ist eine "
+            "`data:`-Zeile mit einem JSON-Objekt, das ein Feld `type` trägt:\n\n"
+            "- `step` — Suchweg (`step` ist `search`, `anchor` oder `summarize`, "
+            "mit `text` für den Schritt und `detail` für das Ergebnis)\n"
+            "- `party` — eine fertige Fraktions-Position (`party`, wie ein Eintrag "
+            "in `PartyOpinions.parties`), sobald sie verdichtet ist\n"
+            "- `done` — Schluss-Ereignis mit `parties` (vollständige, nach "
+            "Redeanteil sortierte Liste) und `without_speeches`"
+        ),
+        "content": {"text/event-stream": {"schema": {"type": "string"}}},
+    },
 }
 
 #: ``GET /api/admin/live-probe`` — der O1-Stream als Transkript, live.

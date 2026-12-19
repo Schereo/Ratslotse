@@ -109,6 +109,10 @@ OEFFENTLICH = {
     # nach (Plan Vorlagen aufbereiten § 4.3), und dieser Wächter zählt
     # `optional_user` als Schutz.
     ("get", "/api/council/entity/{slug}"),
+    # Curated topic pages live on `/council/thema?slug=<page_slug>` and share
+    # the same guest accessibility as entity pages (public council records,
+    # gated behind flag `themenseiten`, 404 when off or unmaterialized).
+    ("get", "/api/council/themenakte/{key}"),
     ("get", "/api/council/person/{slug}"),
     ("get", "/api/council/person/{slug}/speeches"),
     ("get", "/api/council/people-directory"),

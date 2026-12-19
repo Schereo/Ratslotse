@@ -56,33 +56,31 @@ jobs:
   test:
     if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    name: test (${{ matrix.shard }}/${{ strategy.job-total }})
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
+          enable-cache: true
           python-version: "3.12"
-          cache: pip
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
+          uv venv .venv
           # -c constraints.txt: dieselben Fassungen wie auf Prod. Ohne das
           # prüfte die CI gegen die jeweils neueste — und damit gegen etwas
           # anderes, als die Seite trägt (gemessen 02.09.2026: fastapi 0.137
           # auf Prod, 0.139 auf dev, in der CI wieder etwas Drittes).
-          pip install -r requirements.txt -r requirements-dev.txt -c constraints.txt
+          uv pip install -r requirements.txt -r requirements-dev.txt -c constraints.txt
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
 
-      # `-n auto` wie in `test.yml` und `scripts/pruefe.py` (pytest-xdist,
-      # steht in requirements-dev.txt). Es fehlte hier seit #1162, das die
-      # Parallelisierung eingeführt, aber diesen Workflow nicht mitgenommen
-      # hat — gemessen am Release 2.7.0 (21.09.2026): 7:25 seriell, während
-      # derselbe Lauf auf dem PR parallel gut zwei Minuten brauchte. Der Test
-      # ist dem Deploy vorgeschaltet, die fünf Minuten lagen also vor JEDEM
-      # Prod-Deploy. `tests/test_testlauf_parallel.py` hält die drei Aufrufe
-      # jetzt beieinander.
       - name: Run tests
-        run: python -m pytest tests/ -q -n auto
+        run: python -m pytest tests/ -q -n auto --shard ${{ matrix.shard }}/${{ strategy.job-total }}
 
   # DER BUILD IM RUNNER, OHNE DEPLOY-SECRETS (seit 12/2026, wie dev).
   #
@@ -111,17 +109,36 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            web/frontend/package-lock.json
-            docs-site/package-lock.json
+
+      - name: Cache docs-site node_modules
+        id: docs-nm-cache
+        uses: actions/cache@v6
+        with:
+          path: docs-site/node_modules
+          key: docs-nm-${{ runner.os }}-node22-${{ hashFiles('docs-site/package-lock.json') }}
+
+      - name: Cache frontend node_modules
+        id: fe-nm-cache
+        uses: actions/cache@v6
+        with:
+          path: web/frontend/node_modules
+          key: frontend-nm-${{ runner.os }}-node22-${{ hashFiles('web/frontend/package-lock.json', 'web/frontend/patches/**') }}
+
+      - name: Install docs-site dependencies
+        if: steps.docs-nm-cache.outputs.cache-hit != 'true'
+        working-directory: docs-site
+        run: npm ci --no-audit --no-fund
+
+      - name: Install frontend dependencies
+        if: steps.fe-nm-cache.outputs.cache-hit != 'true'
+        working-directory: web/frontend
+        run: npm ci --no-audit --no-fund
 
       - name: Doku bauen (docs-site)
         id: docs
         working-directory: docs-site
         run: |
           set -euo pipefail
-          npm ci
           npm run build
           tar -czf "$GITHUB_WORKSPACE/docs-dist.tgz" -C dist .
           echo "sha256=$(sha256sum "$GITHUB_WORKSPACE/docs-dist.tgz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
@@ -149,9 +166,9 @@ jobs:
           app="/home/$VPS_USER/app"
           sudo mkdir -p "$app"
           sudo chown "$(id -u):$(id -g)" "$app"
-          rsync -a --exclude .git --exclude docs-site/node_modules --exclude docs-site/dist ./ "$app/"
+          rsync -a --exclude .git --exclude docs-site/node_modules --exclude docs-site/dist --exclude web/frontend/node_modules ./ "$app/"
+          cp -al "$GITHUB_WORKSPACE/web/frontend/node_modules" "$app/web/frontend/node_modules"
           cd "$app/web/frontend"
-          npm ci --no-audit --no-fund
           # Ins Verzeichnis `.next-build`, wie früher auf der VM: Unter dem
           # Namen übernehmen ihn Blau/Grün und der Cutover.
           NEXT_DIST_DIR=.next-build \
@@ -240,13 +257,10 @@ jobs:
       - name: Laufende Jobs um Platz bitten
         run: ssh target 'cd ~/app && mkdir -p data && touch data/.deploy-wartet'
 
-      # Erste Rückfalllinie noch VOR jeder Codeübertragung. Der finale Snapshot
-      # folgt nach dem Build bei gestopptem API-Dienst direkt an der
-      # Migrationsgrenze. Hier läuft absichtlich der bisher installierte,
-      # bereits geprüfte backup_db.py; der direkte main()-Aufruf umgeht nur den
-      # job_runs-Nachtrag, der sonst selbst den Account-Store öffnen würde.
-      # BACKUP_ENV=0 kopiert keine Secrets, BACKUP_RSYNC_TARGET= und
-      # BACKUP_RESTIC_REPO= halten den Release unabhängig vom Off-Site-Ziel.
+      # Erste Rückfalllinie noch VOR jeder Codeübertragung: nur die beiden
+      # maßgeblichen Prod-Datenbanken (council.sqlite + befüllte Konten-DB)
+      # parallel sichern statt des kompletten Cron-Backups inkl. cities.sqlite
+      # (2,4 GB) und vier rsync-Ordnern, die der tägliche 3-Uhr-Cron abdeckt.
       - name: Create and verify pre-transfer rollback baseline
         run: |
           ssh target '
@@ -256,7 +270,39 @@ jobs:
             marker=data/backups/.predeploy-start
             touch "$marker"
             BACKUP_ENV=0 BACKUP_RSYNC_TARGET= BACKUP_RESTIC_REPO= \
-              .venv/bin/python -c "from scripts.backup_db import main; main()"
+              .venv/bin/python - <<'\''PY'\''
+            import concurrent.futures
+            from pathlib import Path
+            from scripts.backup_db import backup_db
+
+            data = Path("data")
+            env_vals = {}
+            env_file = Path(".env")
+            if env_file.is_file():
+                for raw in env_file.read_text(encoding="utf-8").splitlines():
+                    line = raw.strip()
+                    if not line or line.startswith("#") or "=" not in line:
+                        continue
+                    k, v = line.split("=", 1)
+                    k = k.strip()
+                    if k in {"COUNCIL_DB", "RATSLOTSE_DB", "NWZ_DB"}:
+                        env_vals[k] = v.strip().strip("\"\x27")
+
+            def resolve(key, default):
+                val = env_vals.get(key)
+                p = Path(val).expanduser() if val else default
+                return p if p.is_absolute() else (Path.cwd() / p)
+
+            council = resolve("COUNCIL_DB", data / "council.sqlite")
+            future_acc = resolve("RATSLOTSE_DB", data / "ratslotse.sqlite")
+            old_acc = resolve("NWZ_DB", future_acc.with_name("nwz.sqlite"))
+            targets = [council]
+            for acc in dict.fromkeys((future_acc, old_acc)):
+                if acc.is_file() and acc.stat().st_size > 0:
+                    targets.append(acc)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=len(targets)) as pool:
+                list(pool.map(backup_db, targets))
+            PY
             .venv/bin/python - --root . --newer-than "$marker"
             rm -f "$marker"
           ' < scripts/verify_predeploy_backup.py

@@ -1,0 +1,180 @@
+{
+ "about": "Derselbe Schreiber (GPT-6 Luna, Bericht), zweimal zur selben Frage: ohne und mit Nachfassen der Suche (Lauf bestaetigung-3, 30.11.2026). Die Texte unterscheiden sich im Material, kaum in der Schreibweise.",
+ "read_by": "Claude (Fable 5.2), 19.12.2026 — blind: je Frage zwei Texte in zufälliger Reihenfolge als A und B, der Schlüssel lag bis nach der Wertung verdeckt",
+ "criteria": {
+  "rating": "1–5 overall: does the first paragraph answer the question; selection instead of completeness; nothing misleading; length and readability (Tim, 06.12.2026)",
+  "form": "1–5: structure, emphasis and the fitting element for each kind of content — table, timeline, list, highlighted figure; no wall of text, no form without content (Tim, 18.12.2026)"
+ },
+ "blind": true,
+ "part": "tune",
+ "raw": [
+  "eval/results/deep_gold/bestaetigung-3a.json",
+  "eval/results/deep_gold/bestaetigung-3b.json"
+ ],
+ "variants": {
+  "vorher": "feld:bericht_vorher",
+  "nachher": null
+ },
+ "writers": {
+  "vorher": "luna",
+  "nachher": "luna"
+ },
+ "cases": [
+  {
+   "id": "parkgebuehren-einnahmen-soll-ist",
+   "question": "Wie hoch sind die Einnahmen durch die Parkgebühren im Jahr, und weicht das Ist vom Plan ab?",
+   "vorher": {
+    "rating": 3.5,
+    "form": 3.5
+   },
+   "nachher": {
+    "rating": 3.5,
+    "form": 3.5
+   },
+   "why": "fast gleich; nachher mit Ist-Reihe, vorher erklärt Begriffe"
+  },
+  {
+   "id": "zweckentfremdungssatzung-fraktionen",
+   "question": "Wie stehen die Fraktionen im Oldenburger Rat zu einer Zweckentfremdungssatzung gegen Wohnungsleerstand?",
+   "vorher": {
+    "rating": 4.5,
+    "form": 4.5
+   },
+   "nachher": {
+    "rating": 2.5,
+    "form": 2.5
+   },
+   "why": "vorher nennt Positionen je Fraktion als Liste und fasst sie oben zusammen; nachher ordnet nach Sitzung in Textblöcken und weicht oben aus"
+  },
+  {
+   "id": "schlossplatz-spielplatz-stand",
+   "question": "Wie ist der Stand beim Spielplatz auf dem Schlossplatz?",
+   "vorher": {
+    "rating": 3.0,
+    "form": 3.0
+   },
+   "nachher": {
+    "rating": 3.5,
+    "form": 3.5
+   },
+   "why": "beide lang und abgesichert; nachher kürzer, endet mit dem Stand; vorher mit Nebenschauplatz Straßenplanung und Lücken-Absatz"
+  },
+  {
+   "id": "behrens-baumschutz",
+   "question": "Was hat Paul Behrens (SPD) im Rat und im Umweltausschuss zum Baumschutz gesagt und beantragt?",
+   "vorher": {
+    "rating": 4.0,
+    "form": 4.0
+   },
+   "nachher": {
+    "rating": 3.5,
+    "form": 3.0
+   },
+   "why": "vorher datierte Liste, gut zu überfliegen; nachher hat mehr Inhalt (Platanen-Antrag), aber Listenpunkte sind Textblöcke"
+  },
+  {
+   "id": "boellerverbot-kein-beschluss",
+   "question": "Hat Oldenburg ein Böllerverbot oder Verbotszonen für Silvesterfeuerwerk beschlossen?",
+   "vorher": {
+    "rating": 3.5,
+    "form": 3.0
+   },
+   "nachher": {
+    "rating": 3.0,
+    "form": 2.5
+   },
+   "why": "beide antworten oben klar; nachher wiederholt mehrfach 'kein Verbot', vorher straffer"
+  },
+  {
+   "id": "asuk-2026-02-12-beschluesse",
+   "question": "Was hat der Ausschuss für Stadtgrün, Umwelt und Klima am 12. Februar 2026 beschlossen?",
+   "vorher": {
+    "rating": 3.0,
+    "form": 3.0
+   },
+   "nachher": {
+    "rating": 4.5,
+    "form": 4.5
+   },
+   "why": "nachher nennt vier Beschlüsse oben und als Liste; vorher nur zwei und viel Debatte"
+  },
+  {
+   "id": "waermewende-beirat",
+   "question": "Was hat der Rat zum Wärmewende-Beirat beschlossen?",
+   "vorher": {
+    "rating": 4.0,
+    "form": 4.0
+   },
+   "nachher": {
+    "rating": 3.5,
+    "form": 3.0
+   },
+   "why": "vorher: Abstimmungen als Liste, Debatte je Fraktion, weniger Absicherung"
+  },
+  {
+   "id": "dreifeldhalle-fliegerhorst-antrag",
+   "question": "Was wurde aus dem CDU-Antrag für eine Dreifeldhalle auf dem Fliegerhorst?",
+   "vorher": {
+    "rating": 4.0,
+    "form": 4.0
+   },
+   "nachher": {
+    "rating": 3.5,
+    "form": 3.5
+   },
+   "why": "beide antworten oben klar; vorher knapper, nachher endet mit Lücken-Absätzen und fremder Pressemitteilung"
+  },
+  {
+   "id": "klinikum-buergschaften-stand",
+   "question": "Wie steht es um die Bürgschaften und Finanzhilfen der Stadt für das Klinikum Oldenburg?",
+   "vorher": {
+    "rating": 3.5,
+    "form": 3.5
+   },
+   "nachher": {
+    "rating": 3.5,
+    "form": 3.5
+   },
+   "why": "beide dicht; vorher erklärt oben, was die Bürgschaft bedeutet, hat aber belanglose Zusagen; nachher sauberere Liste, mehr Absicherung"
+  },
+  {
+   "id": "fliegerhorst-entlastungsstrasse-bplan-beschluss",
+   "question": "Wann hat der Rat den Bebauungsplan für die Entlastungsstraße am Fliegerhorst beschlossen?",
+   "vorher": {
+    "rating": 3.5,
+    "form": 3.5
+   },
+   "nachher": {
+    "rating": 4.0,
+    "form": 3.5
+   },
+   "why": "beide nennen das Datum oben; vorher mit Meta-Listenpunkt und Planinhalt, den die Wann-Frage nicht braucht"
+  },
+  {
+   "id": "grundschule-wechloy-stand",
+   "question": "Was passiert in Wechloy mit der Grundschule?",
+   "vorher": {
+    "rating": 3.5,
+    "form": 3.0
+   },
+   "nachher": {
+    "rating": 3.0,
+    "form": 2.5
+   },
+   "why": "vorher liest sich flüssiger; nachher hat Listenpunkte als Absicherungs-Blöcke in Fettdruck"
+  },
+  {
+   "id": "trinkwasserspender-draussen",
+   "question": "Wann kommen öffentliche Trinkwasserspender in Oldenburg?",
+   "vorher": {
+    "rating": 2.0,
+    "form": 2.5
+   },
+   "nachher": {
+    "rating": 3.5,
+    "form": 3.0
+   },
+   "why": "nachher nennt den einzigen Anhaltspunkt (nach KLAK 2027); vorher sagt nur, dass nichts feststeht, und redet über das eigene Material"
+  }
+ ]
+}

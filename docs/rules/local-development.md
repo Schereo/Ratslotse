@@ -45,6 +45,10 @@ wraps on the server. Therefore:
 ```bash
 python scripts/lokale_daten.py hol    # council data from dev (~220 MB, ~25 s)
 python scripts/lokale_daten.py setz   # put it into data/ of THIS worktree
+python scripts/lokale_daten.py hol --voll && python scripts/lokale_daten.py setz --voll
+                                      # with embeddings and attachment texts (~1.5 GB):
+                                      # needed to measure "Frag den Rat" locally
+                                      # (scripts/messstand.py, eval/SCHLEIFE.md)
 python scripts/saat_konten.py         # add made-up accounts
 ```
 

@@ -13,16 +13,19 @@ including those nobody has connected yet. A city may also run a home-grown
 system without any vendor — then it still gets only ONE adapter, no special
 treatment in the middle.
 
-| File | Lines | Connected | Waiting in the registry |
-|---|---:|---|---|
-| `adapters/_common.py` | 435 | all | all |
-| `adapters/allris4.py` | 226 | Osnabrück, Braunschweig, Potsdam | Leipzig, Bonn, Langenhagen, Peine |
-| `adapters/allris4_html.py` | 615 | Wolfsburg | Laatzen, Lüneburg |
-| `adapters/allris_classic.py` | 672 | — | Hildesheim |
-| `adapters/hannover_sim.py` | 454 | — | Hannover |
-| `adapters/session.py` | 164 | Münster, Magdeburg | Köln, Dresden, Wuppertal, Düsseldorf |
-| `adapters/rubin.py` | 87 | — | Freiburg, Darmstadt |
-| `adapters/oldenburg.py` | 310 | Oldenburg (reads `council.sqlite`) | — |
+| File | Connected | Waiting in the registry |
+|---|---|---|
+| `adapters/_common.py` | all | all |
+| `adapters/allris4.py` | Osnabrück, Braunschweig, Potsdam | Leipzig, Bonn, Langenhagen, Peine |
+| `adapters/allris4_html.py` | Wolfsburg | Laatzen, Lüneburg |
+| `adapters/allris_classic.py` | — | — (Hildesheim: `access_blocked=True` behind ALTCHA; the holdings harvested until then stay) |
+| `adapters/hannover_sim.py` | Hannover | — |
+| `adapters/session.py` | Münster, Magdeburg | Köln, Dresden, Wuppertal, Düsseldorf |
+| `adapters/rubin.py` | — | Freiburg, Darmstadt |
+| `adapters/oldenburg.py` | Oldenburg (reads `council.sqlite`) | — |
+
+Which city is switched on is decided in [`registry.py`](registry.py)
+(`active`, `access_blocked`); this table only shows which adapter serves whom.
 
 **An HTML type attribute is the same problem project-wide.** For multi-valued
 attributes (`class`) BeautifulSoup returns a list instead of a string; three
@@ -255,19 +258,18 @@ Whatever all dialects share lives in `_common.py`.
 
 ## What goes wrong goes wrong SILENTLY
 
-On 08.09.2026 four bugs sat in the data at the same time. No run crashed, no
-test was red, no metric looked suspicious — the data was just wrong:
+In early 09/2026 four bugs sat in the data at the same time. No run crashed,
+no test was red, no metric looked suspicious — the data was just wrong:
 
 | Bug | Effect | Now |
 |---|---|---|
-| ~~Magdeburg's deliberations point to items from a second identifier space~~ | **0 of 700** templates with a result, with 5,982 items that had one | was a misdiagnosis, see below |
 | Magdeburg and Münster assign a deliberation identifier more than once | Stations overwrite each other: 575 and 467 lost | `eindeutige_beratungen` |
 | ALLRIS backward paging asks sessions for `date` instead of `start` | Every session counts as undated and thus as old, abort after two pages: Osnabrück 137 sessions for 2,864 templates | `_datum_von` |
 | "nicht empfohlen" contains "empfohlen" | The opposite of the minutes appeared 275 times | `_ABLEHNUNG_RE` |
 | Importing the trial run invented item identifiers | 22,152 items existed twice, a fifth of the holdings | `zwillinge_zusammenfuehren`, migration 7 |
 
-On 10.09.2026 a fifth was added, and it was not in the cities' data but in our
-own: **22,152 agenda items existed twice** — a fifth of the holdings, in five
+The fourth was found on 10.09.2026, and it was not in the cities' data but in
+our own: **22,152 agenda items existed twice** — a fifth of the holdings, in five
 of six cities (Oldenburg, which reads from `council.sqlite`, in not a single
 row).
 
@@ -296,19 +298,10 @@ migration 7 (the 22,152 that were already there). And `pruefung.py` has a
 fifth band, `anteil_doppelter_punkte` — before 31 to 53 % per city, after 0.0
 to 0.1 %.
 
-**And the first of the four bugs above was none.** "Magdeburg's deliberations
-point to a second identifier space" described the same phase0 remnant from the
-other side: the *sessions* carried the invented identifiers, the
-deliberations the real ones. The repair from back then
-(`link_within_meeting`, a title match within the session) was therefore
-removed too. Measured, it bound **zero**, and for a structural reason, not by
-chance: it only applies when a deliberation names an item its session does not
-know — with **one** identifier space that means the session does not deliver
-its agenda at all (Magdeburg 29 cases, all 29 with an empty agenda; the four
-other cities 0). A title match against an empty agenda has nothing to compare.
-
-What takes its place is a guard instead of a repair:
-`test_magdeburg_bindet_ueber_die_kennung_allein` holds that every Somacos
+**There is one identifier space per city.** A title match within the session
+(`link_within_meeting`) was once built for a supposed second one in Magdeburg;
+it bound nothing and was removed. What holds this now is a guard instead of a
+repair: `test_magdeburg_bindet_ueber_die_kennung_allein` holds that every Somacos
 deliberation finds its item via the identifier alone. If it fails, an instance
 points into nothing again after all — and then a stopgap gets built that fits
 what really goes wrong at that point.

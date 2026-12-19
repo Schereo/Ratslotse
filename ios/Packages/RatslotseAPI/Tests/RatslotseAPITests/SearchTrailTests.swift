@@ -57,3 +57,24 @@ private func trail(_ frames: [String]) throws -> [SearchTrailEntry] {
     #expect(try trail([#"{"type":"step","step":"rerank"}"#]).isEmpty)
     #expect(try trail([#"{"type":"step"}"#]).isEmpty)
 }
+
+/// Beim Live-Streaming der Ratsdebatten aktualisiert das Backend das Ergebnis
+/// desselben Schritts mehrfach — der Eintrag bleibt einer, nur das Detail wächst mit.
+@Test func repeatedDetailFramesUpdateLastEntryInPlace() throws {
+    let entries = try trail([
+        #"{"type":"step","step":"search","text":"Wortbeiträge nach Fraktionen durchsuchen"}"#,
+        #"{"type":"step","step":"search","detail":"24 Wortbeiträge gefunden"}"#,
+        #"{"type":"step","step":"summarize","text":"Positionen je Fraktion zusammenfassen"}"#,
+        #"{"type":"step","step":"summarize","detail":"24 Wortbeiträge · 3 Fraktionen: SPD, Grüne, CDU"}"#,
+        #"{"type":"step","step":"summarize","detail":"1 von 3 Fraktionen zusammengefasst: SPD"}"#,
+        #"{"type":"step","step":"summarize","detail":"3 Fraktionen: SPD, Grüne, CDU"}"#,
+    ])
+    #expect(entries.map(\.text) == [
+        "Wortbeiträge nach Fraktionen durchsuchen",
+        "Positionen je Fraktion zusammenfassen",
+    ])
+    #expect(entries.map(\.detail) == [
+        "24 Wortbeiträge gefunden",
+        "3 Fraktionen: SPD, Grüne, CDU",
+    ])
+}

@@ -119,6 +119,14 @@
             "maxLength": 200,
             "title": "Route",
             "type": "string"
+          },
+          "von": {
+            "maxLength": 40,
+            "title": "Von",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "title": "ActivityPageIn",
@@ -698,6 +706,108 @@
         "title": "AdminBenchmarkCases",
         "type": "object"
       },
+      "AdminBenchmarkFaelle": {
+        "description": "``GET /api/admin/benchmarks/{key}/cases?run=…`` — the cases of one run.\n\n``available`` is false when the raw result is missing, lies on another\nserver or holds no per-case records; ``reason`` says which.",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBenchmarkFall"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "run": {
+            "title": "Run",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run",
+          "available",
+          "reason",
+          "cases"
+        ],
+        "title": "AdminBenchmarkFaelle",
+        "type": "object"
+      },
+      "AdminBenchmarkFall": {
+        "description": "One case of a run, normalised by ``kern/benchmark_faelle.py``.",
+        "properties": {
+          "chars": {
+            "title": "Chars",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "detail": {
+            "title": "Detail",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hard": {
+            "title": "Hard",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ms": {
+            "title": "Ms",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "score": {
+            "title": "Score",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "text": {
+            "title": "Text",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "score",
+          "hard",
+          "ms",
+          "chars",
+          "text",
+          "detail"
+        ],
+        "title": "AdminBenchmarkFall",
+        "type": "object"
+      },
       "AdminBenchmarkInvalid": {
         "properties": {
           "id": {
@@ -975,6 +1085,162 @@
           "github"
         ],
         "title": "AdminBenchmarks",
+        "type": "object"
+      },
+      "AdminBetrieb": {
+        "description": "``GET /api/admin/operations`` (``app/bereiche.py::betrieb``).",
+        "properties": {
+          "costs": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBetriebKosten"
+            },
+            "title": "Costs",
+            "type": "array"
+          },
+          "crawler_requests": {
+            "title": "Crawler Requests",
+            "type": "integer"
+          },
+          "crawlers": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBetriebCrawler"
+            },
+            "title": "Crawlers",
+            "type": "array"
+          },
+          "errors_older": {
+            "title": "Errors Older",
+            "type": "integer"
+          },
+          "errors_older_days": {
+            "title": "Errors Older Days",
+            "type": "integer"
+          },
+          "errors_older_since": {
+            "title": "Errors Older Since",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "errors_open": {
+            "title": "Errors Open",
+            "type": "integer"
+          },
+          "errors_recent": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBetriebFehler"
+            },
+            "title": "Errors Recent",
+            "type": "array"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/AdminUeberblickBefund"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "generated_at": {
+            "title": "Generated At",
+            "type": "string"
+          },
+          "quiet": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Quiet",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "findings",
+          "quiet",
+          "costs",
+          "errors_open",
+          "errors_recent",
+          "errors_older",
+          "errors_older_since",
+          "errors_older_days",
+          "crawler_requests",
+          "crawlers"
+        ],
+        "title": "AdminBetrieb",
+        "type": "object"
+      },
+      "AdminBetriebCrawler": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "n"
+        ],
+        "title": "AdminBetriebCrawler",
+        "type": "object"
+      },
+      "AdminBetriebFehler": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "exc_type": {
+            "title": "Exc Type",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_seen": {
+            "title": "Last Seen",
+            "type": "string"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "exc_type",
+          "source",
+          "route",
+          "count",
+          "last_seen"
+        ],
+        "title": "AdminBetriebFehler",
+        "type": "object"
+      },
+      "AdminBetriebKosten": {
+        "properties": {
+          "cost": {
+            "title": "Cost",
+            "type": "number"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "cost"
+        ],
+        "title": "AdminBetriebKosten",
         "type": "object"
       },
       "AdminBot": {
@@ -1708,6 +1974,19 @@
         "title": "AdminFeedbackRow",
         "type": "object"
       },
+      "AdminFehlerAbgelegt": {
+        "properties": {
+          "resolved": {
+            "title": "Resolved",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "resolved"
+        ],
+        "title": "AdminFehlerAbgelegt",
+        "type": "object"
+      },
       "AdminFehlerTag": {
         "properties": {
           "n": {
@@ -1922,6 +2201,40 @@
           "n"
         ],
         "title": "AdminHerkunftQuelle",
+        "type": "object"
+      },
+      "AdminInhalte": {
+        "description": "``GET /api/admin/content``: what waits for review, and the holdings.",
+        "properties": {
+          "aliases": {
+            "title": "Aliases",
+            "type": "integer"
+          },
+          "district_reports_open": {
+            "title": "District Reports Open",
+            "type": "integer"
+          },
+          "place_candidates": {
+            "title": "Place Candidates",
+            "type": "integer"
+          },
+          "quiz_active": {
+            "title": "Quiz Active",
+            "type": "integer"
+          },
+          "quiz_reported": {
+            "title": "Quiz Reported",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "place_candidates",
+          "quiz_reported",
+          "quiz_active",
+          "district_reports_open",
+          "aliases"
+        ],
+        "title": "AdminInhalte",
         "type": "object"
       },
       "AdminJob": {
@@ -2314,6 +2627,113 @@
           "window_days"
         ],
         "title": "AdminKohortenStufe",
+        "type": "object"
+      },
+      "AdminKontenMatrix": {
+        "description": "``GET /api/admin/accounts/activity``: every account over ``days`` days.",
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AdminKontoAktivitaet"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "days",
+          "start",
+          "end",
+          "accounts"
+        ],
+        "title": "AdminKontenMatrix",
+        "type": "object"
+      },
+      "AdminKontoAktivitaet": {
+        "description": "One row of the account matrix (``Store.admin_konten_matrix``).",
+        "properties": {
+          "active": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Active",
+            "type": "array"
+          },
+          "agent": {
+            "title": "Agent",
+            "type": "integer"
+          },
+          "areas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "delivered": {
+            "title": "Delivered",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lotti": {
+            "title": "Lotti",
+            "type": "integer"
+          },
+          "mandate": {
+            "title": "Mandate",
+            "type": "boolean"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "research": {
+            "title": "Research",
+            "type": "integer"
+          },
+          "search": {
+            "title": "Search",
+            "type": "integer"
+          },
+          "topics": {
+            "title": "Topics",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "active",
+          "minutes",
+          "questions",
+          "research",
+          "search",
+          "topics",
+          "lotti",
+          "agent",
+          "delivered",
+          "areas",
+          "mandate"
+        ],
+        "title": "AdminKontoAktivitaet",
         "type": "object"
       },
       "AdminLimits": {
@@ -3476,6 +3896,314 @@
         "title": "AdminNewsSent",
         "type": "object"
       },
+      "AdminNutzung": {
+        "description": "``GET /api/admin/usage`` (``app/bereiche.py::nutzung``). Account figures\nwithout operator and test accounts; page views and visits carry no\naccount. Everything but the weekly series and the steps of new accounts\ncovers ``days``.",
+        "properties": {
+          "accounts": {
+            "title": "Accounts",
+            "type": "integer"
+          },
+          "active_per_week": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Active Per Week",
+            "type": "array"
+          },
+          "ai_services": {
+            "items": {
+              "$ref": "#/components/schemas/AdminNutzungKiDienst"
+            },
+            "title": "Ai Services",
+            "type": "array"
+          },
+          "cohort_weeks": {
+            "title": "Cohort Weeks",
+            "type": "integer"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "functions": {
+            "items": {
+              "$ref": "#/components/schemas/AdminNutzungFunktion"
+            },
+            "title": "Functions",
+            "type": "array"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/AdminNutzungGruppe"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "levels": {
+            "$ref": "#/components/schemas/AdminNutzungStufen"
+          },
+          "mail_reasons": {
+            "items": {
+              "$ref": "#/components/schemas/AdminNutzungAnlass"
+            },
+            "title": "Mail Reasons",
+            "type": "array"
+          },
+          "mails": {
+            "title": "Mails",
+            "type": "integer"
+          },
+          "mails_failed": {
+            "title": "Mails Failed",
+            "type": "integer"
+          },
+          "new_accounts": {
+            "title": "New Accounts",
+            "type": "integer"
+          },
+          "page_views": {
+            "title": "Page Views",
+            "type": "integer"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/AdminNutzungSeite"
+            },
+            "title": "Pages",
+            "type": "array"
+          },
+          "regular_from_days": {
+            "title": "Regular From Days",
+            "type": "integer"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AdminZaehler"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/AdminNutzungSchritt"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "visits": {
+            "title": "Visits",
+            "type": "integer"
+          },
+          "week_ends": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Week Ends",
+            "type": "array"
+          }
+        },
+        "required": [
+          "days",
+          "accounts",
+          "week_ends",
+          "active_per_week",
+          "cohort_weeks",
+          "new_accounts",
+          "steps",
+          "levels",
+          "regular_from_days",
+          "groups",
+          "functions",
+          "mails",
+          "mails_failed",
+          "mail_reasons",
+          "visits",
+          "page_views",
+          "sources",
+          "ai_services",
+          "pages"
+        ],
+        "title": "AdminNutzung",
+        "type": "object"
+      },
+      "AdminNutzungAnlass": {
+        "properties": {
+          "accounts": {
+            "title": "Accounts",
+            "type": "integer"
+          },
+          "mails": {
+            "title": "Mails",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "mails",
+          "accounts"
+        ],
+        "title": "AdminNutzungAnlass",
+        "type": "object"
+      },
+      "AdminNutzungFunktion": {
+        "properties": {
+          "accounts": {
+            "title": "Accounts",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "accounts"
+        ],
+        "title": "AdminNutzungFunktion",
+        "type": "object"
+      },
+      "AdminNutzungGruppe": {
+        "description": "``mandate``: accounts with the permission ``mandate``; ``citizens``: all others.",
+        "properties": {
+          "accounts": {
+            "title": "Accounts",
+            "type": "integer"
+          },
+          "active": {
+            "title": "Active",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "regular": {
+            "title": "Regular",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "accounts",
+          "active",
+          "regular"
+        ],
+        "title": "AdminNutzungGruppe",
+        "type": "object"
+      },
+      "AdminNutzungKiDienst": {
+        "properties": {
+          "fetches": {
+            "title": "Fetches",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "visits": {
+            "title": "Visits",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "visits",
+          "fetches"
+        ],
+        "title": "AdminNutzungKiDienst",
+        "type": "object"
+      },
+      "AdminNutzungSchritt": {
+        "description": "A step of new accounts: ``n`` of the ``eligible`` accounts that were\nold enough to reach it.",
+        "properties": {
+          "eligible": {
+            "title": "Eligible",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "n",
+          "eligible"
+        ],
+        "title": "AdminNutzungSchritt",
+        "type": "object"
+      },
+      "AdminNutzungSeite": {
+        "properties": {
+          "guest_views": {
+            "title": "Guest Views",
+            "type": "integer"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "views": {
+            "title": "Views",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "route",
+          "views",
+          "guest_views"
+        ],
+        "title": "AdminNutzungSeite",
+        "type": "object"
+      },
+      "AdminNutzungStufen": {
+        "properties": {
+          "inactive": {
+            "title": "Inactive",
+            "type": "integer"
+          },
+          "occasional": {
+            "title": "Occasional",
+            "type": "integer"
+          },
+          "regular": {
+            "title": "Regular",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "regular",
+          "occasional",
+          "inactive"
+        ],
+        "title": "AdminNutzungStufen",
+        "type": "object"
+      },
       "AdminPipeline": {
         "properties": {
           "benchmarks": {
@@ -3899,6 +4627,235 @@
           "status"
         ],
         "title": "AdminPlaceCandidates",
+        "type": "object"
+      },
+      "AdminQualitaet": {
+        "description": "``GET /api/admin/quality`` (``app/bereiche.py::qualitaet``).",
+        "properties": {
+          "accounts_asking": {
+            "title": "Accounts Asking",
+            "type": "integer"
+          },
+          "accounts_without_source": {
+            "title": "Accounts Without Source",
+            "type": "integer"
+          },
+          "agent_empty_queries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Agent Empty Queries",
+            "type": "array"
+          },
+          "agent_empty_searches": {
+            "title": "Agent Empty Searches",
+            "type": "integer"
+          },
+          "agent_searches": {
+            "title": "Agent Searches",
+            "type": "integer"
+          },
+          "answers_without_source": {
+            "title": "Answers Without Source",
+            "type": "integer"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "dead_ends": {
+            "title": "Dead Ends",
+            "type": "integer"
+          },
+          "dead_ends_latest": {
+            "items": {
+              "$ref": "#/components/schemas/AdminQualitaetSackgasse"
+            },
+            "title": "Dead Ends Latest",
+            "type": "array"
+          },
+          "feedback_last": {
+            "title": "Feedback Last",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "feedback_unread": {
+            "title": "Feedback Unread",
+            "type": "integer"
+          },
+          "lotti_nudge_accepted": {
+            "title": "Lotti Nudge Accepted",
+            "type": "integer"
+          },
+          "lotti_nudge_shown": {
+            "title": "Lotti Nudge Shown",
+            "type": "integer"
+          },
+          "lotti_questions": {
+            "title": "Lotti Questions",
+            "type": "integer"
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/AdminQualitaetMessung"
+            },
+            "title": "Measurements",
+            "type": "array"
+          },
+          "pipelines": {
+            "title": "Pipelines",
+            "type": "integer"
+          },
+          "pipelines_current": {
+            "title": "Pipelines Current",
+            "type": "integer"
+          },
+          "pipelines_stale": {
+            "title": "Pipelines Stale",
+            "type": "integer"
+          },
+          "pipelines_unmeasured": {
+            "title": "Pipelines Unmeasured",
+            "type": "integer"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "stale_pipelines": {
+            "items": {
+              "$ref": "#/components/schemas/AdminQualitaetPipeline"
+            },
+            "title": "Stale Pipelines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "days",
+          "questions",
+          "accounts_asking",
+          "answers_without_source",
+          "accounts_without_source",
+          "pipelines",
+          "pipelines_current",
+          "pipelines_stale",
+          "pipelines_unmeasured",
+          "stale_pipelines",
+          "dead_ends",
+          "dead_ends_latest",
+          "measurements",
+          "lotti_questions",
+          "lotti_nudge_shown",
+          "lotti_nudge_accepted",
+          "agent_searches",
+          "agent_empty_searches",
+          "agent_empty_queries",
+          "feedback_unread",
+          "feedback_last"
+        ],
+        "title": "AdminQualitaet",
+        "type": "object"
+      },
+      "AdminQualitaetMessung": {
+        "description": "A measurement from ``kern/wirkung.py`` with its first result.",
+        "properties": {
+          "base": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Base",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "due": {
+            "title": "Due",
+            "type": "boolean"
+          },
+          "is_share": {
+            "title": "Is Share",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "review_on": {
+            "title": "Review On",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "review_on",
+          "due",
+          "label",
+          "value",
+          "base",
+          "is_share"
+        ],
+        "title": "AdminQualitaetMessung",
+        "type": "object"
+      },
+      "AdminQualitaetPipeline": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title"
+        ],
+        "title": "AdminQualitaetPipeline",
+        "type": "object"
+      },
+      "AdminQualitaetSackgasse": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "created"
+        ],
+        "title": "AdminQualitaetSackgasse",
         "type": "object"
       },
       "AdminQuizArea": {
@@ -4903,7 +5860,7 @@
         "type": "object"
       },
       "AdminVisitDay": {
-        "description": "Ein Tag mit Aktivität im Nutzer-Detail. ``minutes`` ist ``None`` für\nTage vor der Minutenzählung (11/2026).",
+        "description": "Ein Tag mit Aktivität im Nutzer-Detail. ``minutes`` ist ``None`` für\nTage vor der Minutenzählung (11/2026); ``mail`` is empty for days before\n12/2026, when arrivals through a mail were not counted per account.",
         "properties": {
           "actions": {
             "items": {
@@ -4923,6 +5880,13 @@
             "title": "Day",
             "type": "string"
           },
+          "mail": {
+            "items": {
+              "$ref": "#/components/schemas/AdminVisitMail"
+            },
+            "title": "Mail",
+            "type": "array"
+          },
           "minutes": {
             "title": "Minutes",
             "type": [
@@ -4935,9 +5899,29 @@
           "day",
           "minutes",
           "actions",
-          "areas"
+          "areas",
+          "mail"
         ],
         "title": "AdminVisitDay",
+        "type": "object"
+      },
+      "AdminVisitMail": {
+        "description": "The account came through a link in a mail of this kind\n(``kern/mail_links.py``); ``anlass`` is a value from ``MAIL_ANLAESSE``.",
+        "properties": {
+          "anlass": {
+            "title": "Anlass",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "anlass",
+          "count"
+        ],
+        "title": "AdminVisitMail",
         "type": "object"
       },
       "AdminWirkung": {
@@ -5167,6 +6151,30 @@
           "steps"
         ],
         "title": "AdminWirkungTrichter",
+        "type": "object"
+      },
+      "AdminZaehler": {
+        "description": "A labelled count — a source group, a function, a crawler.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "n"
+        ],
+        "title": "AdminZaehler",
         "type": "object"
       },
       "Affiliation": {
@@ -6182,6 +7190,11 @@
               "object",
               "null"
             ]
+          },
+          "tables": {
+            "default": false,
+            "title": "Tables",
+            "type": "boolean"
           }
         },
         "required": [
@@ -6931,7 +7944,7 @@
             "type": "string"
           },
           "decision": {
-            "description": "Ein Beschluss aus ``CouncilStore._decision_row``.\n\nDie Felder sind die 27 Spalten von ``council_decisions`` plus das, was die\nAbfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und\nwas der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche\nSpalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre\nhier ein 500, sobald ein Aufrufer schmaler selektiert.\n\n``factions``/``policy_tags`` kommen als JSON-Spalte und werden geparst,\n``parties`` rechnet der Store aus den Fraktionen aus. ``factions`` am\nHauptbeschluss (``kind='decision'``) trägt seit 10/2026 NICHT mehr die\nFraktionen der Änderungsanträge, die als eigene Teilabstimmung\n(``kind='subvote'``) desselben TOPs erfasst sind.",
+            "description": "Ein Beschluss aus ``CouncilStore._decision_row``.\n\nDie Felder sind die Spalten von ``council_decisions`` plus das, was die\nAbfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und\nwas der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche\nSpalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre\nhier ein 500, sobald ein Aufrufer schmaler selektiert.\n\n``factions``/``policy_tags`` kommen als JSON-Spalte und werden geparst,\n``parties`` rechnet der Store aus den Fraktionen aus. ``factions`` am\nHauptbeschluss (``kind='decision'``) trägt seit 10/2026 NICHT mehr die\nFraktionen der Änderungsanträge, die als eigene Teilabstimmung\n(``kind='subvote'``) desselben TOPs erfasst sind.",
             "properties": {
               "abstentions": {
                 "title": "Abstentions",
@@ -7127,6 +8140,20 @@
               },
               "raw_result": {
                 "title": "Raw Result",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "seo_description": {
+                "title": "Seo Description",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "seo_title": {
+                "title": "Seo Title",
                 "type": [
                   "string",
                   "null"
@@ -12415,6 +13442,33 @@
             },
             "title": "Terms",
             "type": "array"
+          },
+          "themenakte": {
+            "description": "Link to a curated topic page (flag ``themenseiten``).",
+            "properties": {
+              "key": {
+                "title": "Key",
+                "type": "string"
+              },
+              "page_slug": {
+                "title": "Page Slug",
+                "type": "string"
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "title",
+              "page_slug"
+            ],
+            "title": "ThemenakteLink",
+            "type": [
+              "object",
+              "null"
+            ]
           }
         },
         "required": [
@@ -12715,7 +13769,7 @@
         "type": "object"
       },
       "DecisionRow": {
-        "description": "Ein Beschluss aus ``CouncilStore._decision_row``.\n\nDie Felder sind die 27 Spalten von ``council_decisions`` plus das, was die\nAbfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und\nwas der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche\nSpalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre\nhier ein 500, sobald ein Aufrufer schmaler selektiert.\n\n``factions``/``policy_tags`` kommen als JSON-Spalte und werden geparst,\n``parties`` rechnet der Store aus den Fraktionen aus. ``factions`` am\nHauptbeschluss (``kind='decision'``) trägt seit 10/2026 NICHT mehr die\nFraktionen der Änderungsanträge, die als eigene Teilabstimmung\n(``kind='subvote'``) desselben TOPs erfasst sind.",
+        "description": "Ein Beschluss aus ``CouncilStore._decision_row``.\n\nDie Felder sind die Spalten von ``council_decisions`` plus das, was die\nAbfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und\nwas der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche\nSpalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre\nhier ein 500, sobald ein Aufrufer schmaler selektiert.\n\n``factions``/``policy_tags`` kommen als JSON-Spalte und werden geparst,\n``parties`` rechnet der Store aus den Fraktionen aus. ``factions`` am\nHauptbeschluss (``kind='decision'``) trägt seit 10/2026 NICHT mehr die\nFraktionen der Änderungsanträge, die als eigene Teilabstimmung\n(``kind='subvote'``) desselben TOPs erfasst sind.",
         "properties": {
           "abstentions": {
             "title": "Abstentions",
@@ -12911,6 +13965,20 @@
           },
           "raw_result": {
             "title": "Raw Result",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seo_description": {
+            "title": "Seo Description",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seo_title": {
+            "title": "Seo Title",
             "type": [
               "string",
               "null"
@@ -18170,6 +19238,33 @@
               "ganztag_source"
             ],
             "title": "SchulProfil",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "themenakte": {
+            "description": "Link to a curated topic page (flag ``themenseiten``).",
+            "properties": {
+              "key": {
+                "title": "Key",
+                "type": "string"
+              },
+              "page_slug": {
+                "title": "Page Slug",
+                "type": "string"
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "title",
+              "page_slug"
+            ],
+            "title": "ThemenakteLink",
             "type": [
               "object",
               "null"
@@ -34727,7 +35822,7 @@
         "type": "object"
       },
       "QaShare": {
-        "description": "Ein geteilter Antwort-Schnappschuss (``Store.qa_share_get``).\n\nFestes Literal, deshalb vollständig und ohne ``NotRequired``: Vor dem\nBausteine-Nachtrag geteilte Antworten haben keine ``extras``, der Store\nsetzt die vier Listen dann auf leer, ``chart`` und\n``rules_of_procedure`` auf ``None``.",
+        "description": "Ein geteilter Antwort-Schnappschuss (``Store.qa_share_get``).\n\nFestes Literal, deshalb vollständig und ohne ``NotRequired``: Ältere\nSnapshots haben weniger ``extras``, der Store setzt fehlende Listen auf\nleer und fehlende Karten auf ``None``. Seit 12/2026 trägt der Snapshot die\nganze Antwort — alles, was im Gespräch unter ihr steht.",
         "properties": {
           "answer": {
             "title": "Answer",
@@ -34739,6 +35834,14 @@
               "type": "object"
             },
             "title": "Attachments",
+            "type": "array"
+          },
+          "bausteine": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Bausteine",
             "type": "array"
           },
           "chart": {
@@ -34761,12 +35864,43 @@
             "title": "Debates",
             "type": "array"
           },
+          "evidence_level": {
+            "title": "Evidence Level",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key_facts": {
+            "additionalProperties": true,
+            "title": "Key Facts",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "more_sources": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "More Sources",
+            "type": "array"
+          },
           "parties": {
             "items": {
               "additionalProperties": true,
               "type": "object"
             },
             "title": "Parties",
+            "type": "array"
+          },
+          "planning_procedures": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Planning Procedures",
             "type": "array"
           },
           "press_releases": {
@@ -34777,9 +35911,28 @@
             "title": "Press Releases",
             "type": "array"
           },
+          "qtype": {
+            "title": "Qtype",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "question": {
             "title": "Question",
             "type": "string"
+          },
+          "records_state": {
+            "additionalProperties": true,
+            "title": "Records State",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "research": {
+            "title": "Research",
+            "type": "boolean"
           },
           "rules_of_procedure": {
             "additionalProperties": true,
@@ -34789,6 +35942,14 @@
               "null"
             ]
           },
+          "sessions": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Sessions",
+            "type": "array"
+          },
           "sources": {
             "items": {
               "additionalProperties": true,
@@ -34796,6 +35957,36 @@
             },
             "title": "Sources",
             "type": "array"
+          },
+          "steckbriefe": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Steckbriefe",
+            "type": "array"
+          },
+          "table_analysis": {
+            "items": {
+              "additionalProperties": true,
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "title": "Table Analysis",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "timeline": {
+            "additionalProperties": true,
+            "title": "Timeline",
+            "type": [
+              "object",
+              "null"
+            ]
           }
         },
         "required": [
@@ -34808,7 +35999,19 @@
           "attachments",
           "parties",
           "chart",
-          "rules_of_procedure"
+          "rules_of_procedure",
+          "more_sources",
+          "qtype",
+          "evidence_level",
+          "planning_procedures",
+          "sessions",
+          "records_state",
+          "timeline",
+          "key_facts",
+          "steckbriefe",
+          "research",
+          "bausteine",
+          "table_analysis"
         ],
         "title": "QaShare",
         "type": "object"
@@ -40054,10 +41257,14 @@
         "type": "object"
       },
       "SharePreview": {
-        "description": "Titel und Beschreibung für die Vorschau-Karte beim Teilen — fünf\nZweige (Beschluss, Person, Ort, Entität, Sitzung), alle mit denselben\nzwei Feldern.",
+        "description": "Public link preview with a separate search title and optional search description.",
         "properties": {
           "description": {
             "title": "Description",
+            "type": "string"
+          },
+          "page_description": {
+            "title": "Page Description",
             "type": "string"
           },
           "page_title": {
@@ -41537,6 +42744,525 @@
           "sent"
         ],
         "title": "TestDelivery",
+        "type": "object"
+      },
+      "ThemenakteAnstehend": {
+        "description": "An upcoming session with the dossier's points on its public agenda.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "date_label": {
+            "title": "Date Label",
+            "type": "string"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "punkte": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenaktePunkt"
+            },
+            "title": "Punkte",
+            "type": "array"
+          },
+          "time": {
+            "title": "Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "when_label": {
+            "title": "When Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ksinr",
+          "date",
+          "date_label",
+          "days",
+          "when_label",
+          "time",
+          "committee",
+          "href",
+          "punkte"
+        ],
+        "title": "ThemenakteAnstehend",
+        "type": "object"
+      },
+      "ThemenakteDetail": {
+        "description": "Public curated topic-page response (``GET /api/council/themenakte/{key}``).",
+        "properties": {
+          "anstehend": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteAnstehend"
+            },
+            "title": "Anstehend",
+            "type": "array"
+          },
+          "beispielfragen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Beispielfragen",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "eckdaten": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteEckdatum"
+            },
+            "title": "Eckdaten",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kurzfassung": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kurzfassung",
+            "type": "array"
+          },
+          "meilensteine": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteMeilenstein"
+            },
+            "title": "Meilensteine",
+            "type": "array"
+          },
+          "page_slug": {
+            "title": "Page Slug",
+            "type": "string"
+          },
+          "stand": {
+            "title": "Stand",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stand_label": {
+            "title": "Stand Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "teilthemen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteTeilthema"
+            },
+            "title": "Teilthemen",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "zaehler": {
+            "$ref": "#/components/schemas/ThemenakteZaehler"
+          }
+        },
+        "required": [
+          "key",
+          "page_slug",
+          "title",
+          "description",
+          "stand",
+          "stand_label",
+          "kurzfassung",
+          "eckdaten",
+          "anstehend",
+          "zaehler",
+          "meilensteine",
+          "teilthemen",
+          "beispielfragen"
+        ],
+        "title": "ThemenakteDetail",
+        "type": "object"
+      },
+      "ThemenakteEckdatum": {
+        "description": "One curated key figure with the decision that states it.",
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "prefix": {
+            "title": "Prefix",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_label": {
+            "title": "Source Label",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prefix",
+          "value",
+          "unit",
+          "label",
+          "source_label",
+          "href"
+        ],
+        "title": "ThemenakteEckdatum",
+        "type": "object"
+      },
+      "ThemenakteEintrag": {
+        "description": "One public entry inside a dossier subtopic (decision, open template, or press release).",
+        "properties": {
+          "art": {
+            "enum": [
+              "decision",
+              "template",
+              "press"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
+          "committee": {
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "title": "Date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date_label": {
+            "title": "Date Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "href": {
+            "title": "Href",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outcome_label": {
+            "title": "Outcome Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "template_number": {
+            "title": "Template Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "art",
+          "id",
+          "title",
+          "date",
+          "date_label",
+          "committee",
+          "outcome",
+          "outcome_label",
+          "template_number",
+          "href"
+        ],
+        "title": "ThemenakteEintrag",
+        "type": "object"
+      },
+      "ThemenakteLink": {
+        "description": "Link to a curated topic page (flag ``themenseiten``).",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "page_slug": {
+            "title": "Page Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "page_slug"
+        ],
+        "title": "ThemenakteLink",
+        "type": "object"
+      },
+      "ThemenakteMeilenstein": {
+        "description": "One key milestone from ``key_matter_keys`` (newest first).",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "title": "Date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date_label": {
+            "title": "Date Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "href": {
+            "title": "Href",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "matter_key": {
+            "title": "Matter Key",
+            "type": "string"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outcome_label": {
+            "title": "Outcome Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "title": "Summary",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "template_number": {
+            "title": "Template Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "vote_label": {
+            "title": "Vote Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "matter_key",
+          "date",
+          "date_label",
+          "committee",
+          "title",
+          "outcome",
+          "outcome_label",
+          "vote_label",
+          "summary",
+          "decision_id",
+          "template_number",
+          "href"
+        ],
+        "title": "ThemenakteMeilenstein",
+        "type": "object"
+      },
+      "ThemenaktePunkt": {
+        "description": "One agenda point of an upcoming session that belongs to the dossier.",
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "matter_key": {
+            "title": "Matter Key",
+            "type": "string"
+          },
+          "template_number": {
+            "title": "Template Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "top": {
+            "title": "Top",
+            "type": "string"
+          }
+        },
+        "required": [
+          "matter_key",
+          "top",
+          "title",
+          "template_number",
+          "href"
+        ],
+        "title": "ThemenaktePunkt",
+        "type": "object"
+      },
+      "ThemenakteTeilthema": {
+        "description": "One subtopic of a curated dossier with all its entries and speech count.",
+        "properties": {
+          "eintraege": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteEintrag"
+            },
+            "title": "Eintraege",
+            "type": "array"
+          },
+          "is_routine": {
+            "title": "Is Routine",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "wortbeitraege_anzahl": {
+            "title": "Wortbeitraege Anzahl",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "is_routine",
+          "wortbeitraege_anzahl",
+          "eintraege"
+        ],
+        "title": "ThemenakteTeilthema",
+        "type": "object"
+      },
+      "ThemenakteZaehler": {
+        "description": "Public item counts of a curated dossier.",
+        "properties": {
+          "beschluesse": {
+            "title": "Beschluesse",
+            "type": "integer"
+          },
+          "grundakten": {
+            "title": "Grundakten",
+            "type": "integer"
+          },
+          "pressemitteilungen": {
+            "title": "Pressemitteilungen",
+            "type": "integer"
+          },
+          "wortbeitraege": {
+            "title": "Wortbeitraege",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "grundakten",
+          "beschluesse",
+          "pressemitteilungen",
+          "wortbeitraege"
+        ],
+        "title": "ThemenakteZaehler",
         "type": "object"
       },
       "ThisWeekFound": {
@@ -44168,7 +45894,7 @@
     },
     "/api/activity/page": {
       "post": {
-        "description": "Den Bereich eines Seitenwechsels für dieses Konto zählen.\n\nGespeichert wird nur ``area:<bereich>`` je Tag in ``user_activity`` — kein\nPfad, keine Query, keine Uhrzeit (``kern/activity_areas.py``). Ein Pfad\nohne Bereich wird nicht gezählt. **Immer 200**, wie der Seitenaufruf: Ein\nZähler erzeugt keine Fehlermeldung.",
+        "description": "Den Bereich eines Seitenwechsels für dieses Konto zählen.\n\nGespeichert wird nur ``area:<bereich>`` je Tag in ``user_activity`` — kein\nPfad, keine Query, keine Uhrzeit (``kern/activity_areas.py``). Ein Pfad\nohne Bereich wird nicht gezählt. **Immer 200**, wie der Seitenaufruf: Ein\nZähler erzeugt keine Fehlermeldung.\n\nSince 12/2026 the same call carries ``von`` when the account came through\na link in one of our mails; it is counted as ``mail:<anlass>`` — the kind\nof mail, independent of whether the page has an area\n(``kern/mail_links.py``).",
         "operationId": "bereich_gesehen_api_activity_page_post",
         "requestBody": {
           "content": {
@@ -44205,6 +45931,50 @@
         "summary": "Bereich Gesehen",
         "tags": [
           "activity"
+        ]
+      }
+    },
+    "/api/admin/accounts/activity": {
+      "get": {
+        "description": "What every account did in the last ``days`` days — the columns of the\naccount list. Joined with ``GET /admin/users`` by ``id`` in the panel.",
+        "operationId": "konten_matrix_api_admin_accounts_activity_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminKontenMatrix"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Konten Matrix",
+        "tags": [
+          "admin"
         ]
       }
     },
@@ -44273,6 +46043,69 @@
         ]
       }
     },
+    "/api/admin/benchmarks/{key}/cases": {
+      "get": {
+        "description": "The single cases of one run — answers, per-case value, how it was judged.\n\nRead from the run's raw result (``kern/benchmark_faelle.py``); the path\ncomes from the run record in the repo, never from the request.",
+        "operationId": "benchmark_cases_api_admin_benchmarks__key__cases_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "run",
+            "required": true,
+            "schema": {
+              "maxLength": 300,
+              "title": "Run",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "origin",
+            "required": false,
+            "schema": {
+              "default": "repo",
+              "title": "Origin",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBenchmarkFaelle"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Benchmark Cases",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/admin/cities": {
       "get": {
         "description": "Was im Städte-Speicher liegt, je Stadt.\n\nDie Liste ist leer, solange noch nichts geerntet wurde — das ist kein\nFehler, sondern der Zustand vor dem ersten Lauf von ``check_cities``.",
@@ -44294,6 +46127,28 @@
           }
         },
         "summary": "Cities Stats",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/content": {
+      "get": {
+        "description": "The start page of the content area: open reviews and holdings.\nThe place candidates count the same way as on the overview.",
+        "operationId": "bereich_inhalte_api_admin_content_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminInhalte"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Bereich Inhalte",
         "tags": [
           "admin"
         ]
@@ -44577,6 +46432,28 @@
           }
         },
         "summary": "Request Fehler Offen",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/errors/resolve-older": {
+      "post": {
+        "description": "Check off every open error kind without an occurrence for\n``bereiche.FEHLER_ALT_TAGE`` days — the group on the operations page.\nOne that occurs again is open again.",
+        "operationId": "request_fehler_ablegen_api_admin_errors_resolve_older_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFehlerAbgelegt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Request Fehler Ablegen",
         "tags": [
           "admin"
         ]
@@ -45024,6 +46901,28 @@
         ]
       }
     },
+    "/api/admin/operations": {
+      "get": {
+        "description": "The start page of the operations area (``app/bereiche.py::betrieb``):\nthe operations rules of the overview, costs per day, open error kinds\nand crawlers.",
+        "operationId": "bereich_betrieb_api_admin_operations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBetrieb"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Bereich Betrieb",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/admin/overview": {
       "get": {
         "description": "What stands out, what is waiting, and the week against the weeks\nbefore — the start page of the admin area (``app/ueberblick.py``).\n\nOperator and test accounts are left out of every account figure. Nothing\nhere names an account.",
@@ -45238,6 +47137,50 @@
           }
         },
         "summary": "Delete Reported Qa Share",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/quality": {
+      "get": {
+        "description": "The start page of the quality area (``app/bereiche.py::qualitaet``).",
+        "operationId": "bereich_qualitaet_api_admin_quality_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminQualitaet"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bereich Qualitaet",
         "tags": [
           "admin"
         ]
@@ -45888,6 +47831,50 @@
           }
         },
         "summary": "Stats Wirkung",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/usage": {
+      "get": {
+        "description": "The start page of the usage area (``app/bereiche.py::nutzung``):\naccounts per week, the steps of new accounts, activity by group,\nfunctions, mail reasons and reach. No account is named.",
+        "operationId": "bereich_nutzung_api_admin_usage_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminNutzung"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bereich Nutzung",
         "tags": [
           "admin"
         ]
@@ -47334,7 +49321,7 @@
                 }
               }
             },
-            "description": "Server-Sent Events (`text/event-stream`). Jeder Rahmen ist eine `data:`-Zeile mit einem JSON-Objekt, das ein Feld `type` trägt:\n\n- `step` — Fortschritt, `step` ist `expand`, `search` oder `answer`\n- `sources` — die gefundenen Beschlüsse samt `mode` und `qtype`, sobald Retrieval und Rerank fertig sind\n- `token` — ein Stück Antworttext (`text`)\n- `replace` — ersetzt den bisher gesendeten Text vollständig\n- `suggestions` — Anschlussfragen (`questions`)\n- `abbruch` — die Antwort wurde abgebrochen\n- `done` — Schluss-Ereignis mit `cited`, `timings` und `conversation_id`\n- `error` — die Frage ist fehlgeschlagen (`message`)\n\nEin Verbindungsabriss ist folgenlos: Der Client kann die Frage neu stellen."
+            "description": "Server-Sent Events (`text/event-stream`). Jeder Rahmen ist eine `data:`-Zeile mit einem JSON-Objekt, das ein Feld `type` trägt:\n\n- `step` — Fortschritt, `step` ist `expand`, `search` oder `answer`\n- `sources` — die gefundenen Beschlüsse samt `mode` und `qtype`, sobald Retrieval und Rerank fertig sind\n- `token` — ein Stück Antworttext (`text`)\n- `replace` — ersetzt den bisher gesendeten Text vollständig\n- `suggestions` — Anschlussfragen (`questions`)\n- `abbruch` — die Antwort wurde abgebrochen\n- `done` — Schluss-Ereignis mit `cited`, `timings`, `conversation_id` und `table_analysis` (je Markdown-Tabelle der Antwort ihre Lesehilfen, `council/report_table.py`)\n- `error` — die Frage ist fehlgeschlagen (`message`)\n\nEin Verbindungsabriss ist folgenlos: Der Client kann die Frage neu stellen."
           },
           "422": {
             "content": {
@@ -50856,6 +52843,48 @@
         ]
       }
     },
+    "/api/council/party-meinungen/stream": {
+      "post": {
+        "description": "Streaming-Zwilling von ``POST /party-meinungen``: meldet jeden Schritt\ndes Suchwegs und liefert jede fertige Fraktions-Position sofort live aus.",
+        "operationId": "partei_meinungen_stream_endpoint_api_council_party_meinungen_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartyOpinionsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Server-Sent Events (`text/event-stream`). Jeder Rahmen ist eine `data:`-Zeile mit einem JSON-Objekt, das ein Feld `type` trägt:\n\n- `step` — Suchweg (`step` ist `search`, `anchor` oder `summarize`, mit `text` für den Schritt und `detail` für das Ergebnis)\n- `party` — eine fertige Fraktions-Position (`party`, wie ein Eintrag in `PartyOpinions.parties`), sobald sie verdichtet ist\n- `done` — Schluss-Ereignis mit `parties` (vollständige, nach Redeanteil sortierte Liste) und `without_speeches`"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Partei Meinungen Stream Endpoint",
+        "tags": [
+          "council"
+        ]
+      }
+    },
     "/api/council/people-directory": {
       "get": {
         "operationId": "personen_lexikon_api_council_people_directory_get",
@@ -51262,7 +53291,7 @@
     },
     "/api/council/preview/{kind}/{key}": {
       "get": {
-        "description": "Titel + Kurzfassung für die Link-Vorschau — **ohne Anmeldung**.\n\nTeilen ist die Kernhandlung der App, aber bislang zeigte jeder geteilte Link\ndenselben Werbetext: In einer Elterngruppe landeten fünf Beschlüsse als fünf\nidentische Kacheln. Die Vorschau baut `generateMetadata` im Frontend aus\ndiesen zwei Feldern.\n\nBewusst öffentlich und bewusst schmal: Zurückgegeben wird genau die Zeile,\ndie Messenger und Suchmaschinen ohnehin anzeigen — Titel, Ergebnis, Gremium,\nDatum. Alles davon steht so im amtlichen Ratsinformationssystem; es entsteht\nkeine neue Öffentlichkeit, nur eine lesbare. Persönliche Daten (Themen,\nFortschritt, Konten) sind hier prinzipiell nicht erreichbar.",
+        "description": "Titel + Kurzfassung für die Link-Vorschau — **ohne Anmeldung**.\n\nTeilen ist die Kernhandlung der App, aber bislang zeigte jeder geteilte Link\ndenselben Werbetext: In einer Elterngruppe landeten fünf Beschlüsse als fünf\nidentische Kacheln. Die Vorschau baut `generateMetadata` im Frontend aus\nden Kartendaten und, falls vorhanden, den separaten Suchtexten.\nGrundlage sind ausschließlich öffentliche Ratsinformationen. Persönliche\nDaten aus Nutzerkonten sind hier nicht erreichbar.",
         "operationId": "preview_api_council_preview__kind___key__get",
         "parameters": [
           {
@@ -52003,6 +54032,49 @@
           }
         },
         "summary": "Follow Vorlage",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/themenakte/{key}": {
+      "get": {
+        "description": "Public curated topic-page payload for a materialized dossier (flag\n``themenseiten``). Same guest accessibility as ``/entity/{slug}``.\n\nReturns 404 when the flag is off, the key is unknown, or the dossier has\nnot been materialized in the database (never recomputes on request).",
+        "operationId": "themenakte_api_council_themenakte__key__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemenakteDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Themenakte",
         "tags": [
           "council"
         ]

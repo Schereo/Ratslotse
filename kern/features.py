@@ -106,6 +106,33 @@ FEATURES: dict[str, Feature] = {
                     "und lag zwei Wochen auf Prod an; dann ist die Akte der Normalweg.",
         docs="frag-den-rat#akten-suche",
     ),
+    "themenakten": Feature(
+        key="themenakten",
+        description="Kuratierte Themenakten für große Mehrjahres-Vorgänge in „Frag den Rat“ "
+                    "(Pilot: Stadionneubau Maastrichter Straße): fest definierter, mit den "
+                    "Grundakten aktualisierter Quellenumfang über mehrere Projektbezeichnungen, "
+                    "Teilthemen, harte Abgrenzung gegen Namensvettern und gezielte Auswahl "
+                    "wichtiger Stationen (council/themenakten.py). Wirkt zusammen mit "
+                    "`akten-suche` (Zeitleiste, „Zuletzt“ und Eckdaten zusätzlich mit "
+                    "`akten-zeitleiste`).",
+        fertig_wenn="Abgleich gegen unabhängige Stadion-Referenzfälle und Gold-Lauf zeigt "
+                    "höhere Vollständigkeit ohne Fehlgriffe (LzO, Straßenumbenennungen, "
+                    "Marschwegstadion) und ohne Rückschritt bei übrigen Fragen; dann auf "
+                    "Prod freischalten und später Schalter entfernen.",
+        docs="frag-den-rat#kuratierte-themenakten",
+    ),
+    "themenseiten": Feature(
+        key="themenseiten",
+        description="Öffentliche Themenseiten für kuratierte Themenakten auf der bestehenden "
+                    "Entitätsseite `/council/thema?slug=<page_slug>` (Pilot: Stadionneubau "
+                    "Maastrichter Straße): Endpunkt `/api/council/themenakte/{key}`, "
+                    "Verlinkungsdaten an Entitäts- und Beschlussseiten sowie fester "
+                    "Lotti-Kontext für Fragen direkt von der Themenseite.",
+        fertig_wenn="Stadion-Themenseite ist auf dev mit echtem Bestand und Frontend geprüft "
+                    "(Gäste, Suchmaschinen, Lotti-Kontext ohne Lecks), von Tim abgenommen "
+                    "und auf Prod freigeschaltet; danach Schalter entfernen.",
+        docs="frag-den-rat#curated-topic-pages",
+    ),
     "recherche-agentisch": Feature(
         key="recherche-agentisch",
         description="Die Gründliche Recherche fasst nach: Eine Werkzeug-Schleife hält das "
@@ -472,6 +499,19 @@ FEATURES: dict[str, Feature] = {
                     "fliegt die alte Seite samt Schalter raus.",
         docs="sitzungen#kurs-der-sitzung",
     ),
+    "antwort-tabellen": Feature(
+        key="antwort-tabellen",
+        description="„Frag den Rat“ darf eine Tabelle schreiben, wenn es mindestens "
+                    "drei gleichartige Einträge mit je zwei Angaben nebeneinanderstellt "
+                    "(Termine, Beträge nach Jahren); Web und App zeichnen sie wie die Tabelle "
+                    "der Recherche, mit Abstand, Veränderung, kleinstem und größtem Wert "
+                    "(qa.TABELLEN_REGEL, report_table.analyse_answer). Die App bekommt sie "
+                    "erst ab dem Stand, der `tables` mitschickt.",
+        fertig_wenn="Tim hat auf dev Antworten mit Tabelle in Web und App gesehen und "
+                    "entschieden, und der App-Stand, der `tables` schickt, ist ausgeliefert. "
+                    "Dann ist die Regel der Normalweg.",
+        docs="frag-den-rat#tabellen-in-der-antwort",
+    ),
 }
 
 
@@ -520,6 +560,8 @@ EREIGNIS_SCHALTER: dict[str, str] = {
     "assistant_nudge_shown": "lotti-anstupser",
     "assistant_nudge_accepted": "lotti-anstupser",
     "assistant_nudge_dismissed": "lotti-anstupser",
+    "ai_answer_table": "antwort-tabellen",
+    "themenakte_question": "themenseiten",
 }
 
 #: Bereiche, deren Freischaltungsstand in Logs und Admin-Statistik explizit

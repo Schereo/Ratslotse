@@ -36,6 +36,10 @@ und tauscht die Datei aus. Die alte bleibt als Sicherung liegen.
   dev gefüllt ist und an keiner umgebungseigenen Nummer hängt — damit eine neue dev-Anreicherung nicht über
   Nacht verschwindet, bevor jemand sie in die Liste einträgt.
 * Die nutzerbezogenen Tabellen von dev (die Konten von dev, nicht die von Prod).
+* Abgeleitete Tabellen mit umgebungseigenen Nummern (``CURATED_DOSSIER_TABLES``)
+  werden nie von dev kopiert, sondern auf dem neuen Prod-Bestand atomar neu
+  berechnet — oder beide gemeinsam geleert, wenn ``council_matters`` leer ist
+  oder der Aufbau nicht laufen kann.
 
 Gibt es eine Zeile auf beiden Seiten, gewinnt Prod (``INSERT OR IGNORE``).
 
@@ -75,7 +79,17 @@ DEV_ONLY_TABLES = (
 #: Spalten, die auf eine umgebungseigene Nummer zeigen. Eine Tabelle damit wird
 #: nie automatisch übernommen — die Nummer bedeutete auf dev etwas anderes.
 ENV_ID_COLUMNS = {"decision_id", "contribution_id", "press_id", "speech_id",
-                  "entity_id", "matter_id"}
+                  "entity_id", "matter_id", "item_id", "matter_a", "matter_b"}
+
+#: Abgeleitete Tabellen der kuratierten Themenakten (``council/themenakten.py``).
+#: Sie tragen umgebungseigene ``matter_id``-/``item_id``-Nummern, dürfen beim
+#: Spiegel also NIE aus dev übernommen werden. Stattdessen baut ``swap()`` beide
+#: Tabellen atomar aus dem neuen Prod-Bestand neu auf — oder invalidiert beide
+#: gemeinsam, wenn ``council_matters`` leer ist oder der Aufbau scheitert.
+CURATED_DOSSIER_TABLES = (
+    "council_curated_dossier_matters",
+    "council_curated_dossier_items",
+)
 
 #: Die Kopie darf nicht deutlich kleiner sein als das, was dev schon hat.
 #: Fehlen auf Prod plötzlich zehn Prozent der Beschlüsse, ist etwas kaputt —
@@ -179,6 +193,81 @@ def _create_like(old: sqlite3.Connection, new: sqlite3.Connection, table: str) -
         new.execute(sql)
 
 
+def _invalidate_curated_dossiers(
+    db_path: str,
+    reason: str,
+    *,
+    had_old_rows: bool = False,
+) -> dict[str, dict]:
+    """Leert beide Tabellen der kuratierten Themenakten atomar, damit keine
+    veralteten oder halb gefüllten IDs stehen bleiben."""
+    invalidated: dict[str, dict] = {}
+    con = sqlite3.connect(db_path)
+    try:
+        existing = set(_tables(con))
+        cleared_by_table: dict[str, int] = {}
+        with con:
+            for table in CURATED_DOSSIER_TABLES:
+                if table in existing:
+                    n = _rows(con, table)
+                    if n:
+                        con.execute(f'DELETE FROM "{table}"')
+                    cleared_by_table[table] = n
+    finally:
+        con.close()
+    for table in CURATED_DOSSIER_TABLES:
+        cleared = cleared_by_table.get(table, 0)
+        if cleared or had_old_rows:
+            invalidated[table] = {"cleared": cleared, "reason": reason}
+    return invalidated
+
+
+def _sync_curated_dossiers(
+    new_path: str,
+    *,
+    has_matters: bool,
+    had_old_rows: bool,
+) -> tuple[dict[str, dict[str, int]], dict[str, dict]]:
+    """Baut beide kuratierten Themenakten-Tabellen auf ``new_path`` aus dessen
+    eigenen IDs neu auf — oder invalidiert beide gemeinsam bei leerer
+    ``council_matters``-Basis bzw. Fehler."""
+    if not has_matters:
+        return {}, _invalidate_curated_dossiers(
+            new_path, "council_matters leer", had_old_rows=had_old_rows,
+        )
+    try:
+        from council import themenakten
+        from council.store import CouncilStore
+    except ImportError:
+        return {}, _invalidate_curated_dossiers(
+            new_path, "council.themenakten nicht verfügbar", had_old_rows=had_old_rows,
+        )
+
+    store = CouncilStore(new_path)
+    error: Exception | None = None
+    stats: dict[str, dict[str, int]] = {}
+    try:
+        stats = themenakten.build(store)
+    except Exception as exc:  # noqa: BLE001 — abgeleitete Daten, konsistent invalidieren
+        error = exc
+    finally:
+        # CouncilStore schaltet auf WAL; vor shutil.move/os.replace muss alles
+        # in die Hauptdatei zurückgeschrieben werden, sonst gehen Zeilen im
+        # zurückbleibenden -wal verloren.
+        try:
+            store._conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            store._conn.execute("PRAGMA journal_mode=DELETE")
+        finally:
+            store.close()
+        for suffix in ("-wal", "-shm", "-journal"):
+            Path(new_path + suffix).unlink(missing_ok=True)
+    if error is not None:
+        return {}, _invalidate_curated_dossiers(
+            new_path, f"Aufbau fehlgeschlagen: {error}", had_old_rows=True,
+        )
+    return stats, {}
+
+
 def swap(new_path: str, db: str, user_owned: list[str], backup: str | None = None,
          dry_run: bool = False) -> dict:
     """Die Kopie von Prod an die Stelle der dev-Datei setzen.
@@ -187,7 +276,14 @@ def swap(new_path: str, db: str, user_owned: list[str], backup: str | None = Non
     dem Tausch ab, wenn die Kopie kaputt oder unplausibel klein ist; die
     dev-Datei bleibt dann unberührt.
     """
-    report: dict = {"preserved": {}, "auto_preserved": {}, "lost_tables": {}, "dev_only_columns": {}}
+    report: dict = {
+        "preserved": {},
+        "auto_preserved": {},
+        "rebuilt": {},
+        "invalidated": {},
+        "lost_tables": {},
+        "dev_only_columns": {},
+    }
     new = sqlite3.connect(new_path)
     check = new.execute("PRAGMA quick_check").fetchone()[0]
     if check != "ok":
@@ -208,11 +304,15 @@ def swap(new_path: str, db: str, user_owned: list[str], backup: str | None = Non
             f"{report['decisions_dev']} — dev bleibt, wie es ist.")
 
     old_tables, new_tables = set(_tables(old)), set(_tables(new))
+    derived = set(CURATED_DOSSIER_TABLES)
+    had_old_curated = any(t in old_tables and _rows(old, t) > 0 for t in CURATED_DOSSIER_TABLES)
+    has_new_matters = "council_matters" in new_tables and _rows(new, "council_matters") > 0
+
     keep = [t for t in (*DEV_ONLY_TABLES, *user_owned) if t in old_tables and t in new_tables]
     for table in keep:
         report["preserved"][table] = _copy_rows(old, new, table)
     for table in sorted(old_tables & new_tables):
-        if table in keep or _is_fts(table):
+        if table in keep or table in derived or _is_fts(table):
             continue
         dev_rows, prod_rows = _rows(old, table), _rows(new, table)
         if dev_rows and not prod_rows and not (set(_columns(old, table)) & ENV_ID_COLUMNS):
@@ -225,7 +325,7 @@ def swap(new_path: str, db: str, user_owned: list[str], backup: str | None = Non
     # Haushaltsentwurf-Befunde (`budget_draft_findings`, obwohl in
     # DEV_ONLY_TABLES) und 235 Beteiligungs-Prognosen über Nacht.
     for table in sorted(old_tables - new_tables):
-        if _is_fts(table) or not _rows(old, table):
+        if table in derived or _is_fts(table) or not _rows(old, table):
             continue
         listed = table in DEV_ONLY_TABLES or table in user_owned
         if listed or not (set(_columns(old, table)) & ENV_ID_COLUMNS):
@@ -243,6 +343,11 @@ def swap(new_path: str, db: str, user_owned: list[str], backup: str | None = Non
     new.commit()
     new.close()
     old.close()
+    rebuilt, invalidated = _sync_curated_dossiers(
+        new_path, has_matters=has_new_matters, had_old_rows=had_old_curated,
+    )
+    report["rebuilt"] = rebuilt
+    report["invalidated"] = invalidated
     if dry_run:
         report["swapped"] = False
         return report
@@ -296,6 +401,21 @@ def markdown(report: dict) -> str:
                        ("Von dev übernommen (nur dev hatte Daten)", "auto_preserved")):
         lines += [f"## {title}", "", "| Tabelle | Zeilen dazu |", "|---|---:|"]
         lines += [f"| {t} | {n} |" for t, n in report.get(key, {}).items()] or ["| — | |"]
+        lines.append("")
+    if report.get("rebuilt"):
+        lines += ["## Abgeleitete Tabellen (neu berechnet)", "",
+                  "| Themenakte | Grundakten | Presse | Wortbeiträge |", "|---|---:|---:|---:|"]
+        for key, counts in report["rebuilt"].items():
+            lines.append(
+                f"| {key} | {counts.get('matters', 0)} | {counts.get('press', 0)} | "
+                f"{counts.get('speech_mentions', 0)} |"
+            )
+        lines.append("")
+    if report.get("invalidated"):
+        lines += ["## Abgeleitete Tabellen (invalidiert)", "",
+                  "| Tabelle | Geleert | Grund |", "|---|---:|---|"]
+        for t, info in report["invalidated"].items():
+            lines.append(f"| {t} | {info.get('cleared', 0)} | {info.get('reason', '')} |")
         lines.append("")
     lines += ["## Verloren gegangen", "",
               "Tabellen, die dev voller hatte, und Spalten, die es nur in der dev-Datei gab. "

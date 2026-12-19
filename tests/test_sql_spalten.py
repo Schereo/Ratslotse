@@ -32,6 +32,7 @@ Namensliste, damit die Ausnahme nicht mitwächst:
 from __future__ import annotations
 
 import ast
+import functools
 import sqlite3
 import sys
 from pathlib import Path
@@ -102,6 +103,19 @@ def _dateien():
             yield pfad.relative_to(WURZEL).as_posix(), pfad
 
 
+@functools.cache
+def _alle_literale() -> tuple[tuple[str, int, str, bool], ...]:
+    aus: list[tuple[str, int, str, bool]] = []
+    for rel, pfad in _dateien():
+        try:
+            baum = ast.parse(pfad.read_text())
+        except SyntaxError:
+            continue
+        for zeile, sql, in_migration in _literale(baum):
+            aus.append((rel, zeile, sql, in_migration))
+    return tuple(aus)
+
+
 @pytest.fixture(scope="module")
 def datenbanken(tmp_path_factory):
     """Die frischen Datenbanken plus alles, was der Code selbst nachlegt.
@@ -122,23 +136,18 @@ def datenbanken(tmp_path_factory):
              sqlite3.connect(ordner / "ratslotse.sqlite"),
              sqlite3.connect(ordner / "cities.sqlite")]
 
-    for _rel, pfad in _dateien():
-        try:
-            baum = ast.parse(pfad.read_text())
-        except SyntaxError:
+    for _rel, _zeile, sql, _mig in _alle_literale():
+        oben = sql.upper()
+        if "{" in sql:
             continue
-        for _zeile, sql, _mig in _literale(baum):
-            oben = sql.upper()
-            if "{" in sql:
-                continue
-            if oben.startswith("CREATE TABLE IF NOT EXISTS") or (
-                    oben.startswith("ALTER TABLE") and "ADD COLUMN" in oben):
-                for c in conns:
-                    try:
-                        c.execute(sql)
-                        break
-                    except sqlite3.Error:
-                        pass
+        if oben.startswith("CREATE TABLE IF NOT EXISTS") or (
+                oben.startswith("ALTER TABLE") and "ADD COLUMN" in oben):
+            for c in conns:
+                try:
+                    c.execute(sql)
+                    break
+                except sqlite3.Error:
+                    pass
     return conns
 
 
@@ -162,24 +171,19 @@ def _vorbereitbar(conns, sql: str) -> str | None:
 def test_kein_sql_nennt_eine_form_die_es_nicht_gibt(datenbanken):
     treffer = []
     geprueft = 0
-    for rel, pfad in _dateien():
-        try:
-            baum = ast.parse(pfad.read_text())
-        except SyntaxError:
+    for rel, zeile, sql, in_migration in _alle_literale():
+        if in_migration or "{" in sql or "%s" in sql:
             continue
-        for zeile, sql, in_migration in _literale(baum):
-            if in_migration or "{" in sql or "%s" in sql:
-                continue
-            if not sql.upper().startswith(ANFANG):
-                continue
-            geprueft += 1
-            grund = _vorbereitbar(datenbanken, sql)
-            if grund is None:
-                continue
-            fehlt = grund.rsplit(":", 1)[-1].strip()
-            if (rel, fehlt) in AUSNAHMEN:
-                continue
-            treffer.append(f"{rel}:{zeile}  {grund}\n      {sql[:80].splitlines()[0]}")
+        if not sql.upper().startswith(ANFANG):
+            continue
+        geprueft += 1
+        grund = _vorbereitbar(datenbanken, sql)
+        if grund is None:
+            continue
+        fehlt = grund.rsplit(":", 1)[-1].strip()
+        if (rel, fehlt) in AUSNAHMEN:
+            continue
+        treffer.append(f"{rel}:{zeile}  {grund}\n      {sql[:80].splitlines()[0]}")
 
     assert geprueft > 400, (
         f"Nur {geprueft} Anweisungen geprüft — der Sammler in dieser Datei "

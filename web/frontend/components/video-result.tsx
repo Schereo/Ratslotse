@@ -144,7 +144,7 @@ export function VideoResultsNotice({ count, videoId }: { count: number; videoId:
             href={`https://www.youtube.com/watch?v=${videoId}`}
             target="_blank"
             rel="noreferrer"
-            className="text-primary hover:underline"
+            className="textlink"
           >
             O1-Aufzeichnung der Sitzung
           </a>
@@ -153,7 +153,7 @@ export function VideoResultsNotice({ count, videoId }: { count: number; videoId:
             href="https://oeins.de/tv-stream/"
             target="_blank"
             rel="noreferrer"
-            className="text-primary hover:underline"
+            className="textlink"
           >
             O1-Übertragung der Sitzung
           </a>

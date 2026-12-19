@@ -1,0 +1,493 @@
+{
+  "meta": {
+    "titel": "Stadionakte Maastrichter Straße — Lokale Evaluationsfälle für Frag den Rat",
+    "stand_datenbank": "2026-12-18 (data/council.sqlite, Sitzungen bis 2026-12-17, Beschlüsse bis 2026-11-02, Presse bis 2026-12-08)",
+    "zweck": "Reproduzierbare, kostenfreie lokale Messung von Grundakte, Themenakte, Akten-Auswahl, Lottis Prompt-Kontext und Kern-/Zeitleisten-Filter — inkl. fehlender Zuordnungen, Kürzungsverlusten und Negativfällen.",
+    "kern_seeds": [19127, 20885, 20947],
+    "methodengrenze": "In data/council.sqlite sind alle Embedding-Tabellen leer (0 Zeilen) und es laufen keine bezahlten LLM-Aufrufe. Gemessen werden deterministische Gruppierung, Auswahl, Kontextaufbau, Textkürzung und Negativ-Abgrenzung; Vektor-Ranking, Cross-Encoder, LLM-Query-Expansion und generative Antwortqualität sind hiermit nicht belegbar."
+  },
+  "faelle": [
+    {
+      "id": "stadion-gesamtstand-2026",
+      "kategorie": "positiv",
+      "frage": "Wie ist der aktuelle Stand beim Stadionneubau an der Maastrichter Straße?",
+      "einstieg": [20947],
+      "notiz": "Haupt-Standfrage ab Vergabebeschluss 20947 (Vorlage 26/0396). Prüft die komplette Kette bis Dezember 2026 (Vergabe, Bürgschaft, Grundstücke, B-Plan 831, EU-Genehmigung 12.08., Spatenstich 01.10., Dez-2026-Vorlagen 26/0944 & 26/0901) sowie Abschirmung gegen Stadionsingen, Marschwegstadion, LzO, Straßenumbenennung und Straßensperrung.",
+      "belege": [
+        {"id": "B1", "art": "beschluss", "item_id": 20947, "beschreibung": "Rat 01.06.2026 Vergabe Totalunternehmer (26/0396)", "pflicht": true},
+        {"id": "B2", "art": "beschluss", "item_id": 20949, "beschreibung": "Rat 01.06.2026 Ausfallbürgschaft 44,7 Mio. € (26/0374)", "pflicht": true},
+        {"id": "B3", "art": "beschluss", "item_id": 20950, "beschreibung": "Rat 01.06.2026 Grundstücksübertragungen (26/0398)", "pflicht": true},
+        {"id": "B4", "art": "beschluss", "item_id": 20885, "beschreibung": "Rat 13.04.2026 Bebauungsplan 831 Satzungsbeschluss (26/0172)", "pflicht": true},
+        {"id": "B5", "art": "presse", "item_id": 264, "beschreibung": "PM 05.06.2026 Vertragsunterzeichnung Hellmich", "pflicht": true},
+        {"id": "B6", "art": "presse", "item_id": 289, "beschreibung": "PM 02.06.2026 Ratsbeschluss 29:18 Stimmen", "pflicht": true},
+        {"id": "B7", "art": "presse", "item_id": 3112, "beschreibung": "PM 12.08.2026 EU-Kommission & Kommunalaufsicht geben grünes Licht", "pflicht": true},
+        {"id": "B8", "art": "presse", "item_id": 3358, "beschreibung": "PM 02.10.2026 Erster Spatenstich am 01.10.2026 („Neue Arena nimmt Gestalt an“)", "pflicht": true},
+        {"id": "B9", "art": "station", "item_id": 40263, "beschreibung": "AFB 02.12.2026 Bericht 26/0944 Gesamtkosten, EU-Beihilferahmen, OVG-Normenkontrolle", "pflicht": true},
+        {"id": "B10", "art": "station", "item_id": 40233, "beschreibung": "AFB 02.12.2026 Vorlage 26/0901 Wirtschaftsplan 2027", "pflicht": false}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "57,3|57\\.339", "beschreibung": "Pauschalfestpreis 57,3 Mio. €"},
+        {"id": "S2", "muster": "44,7|44\\.699|44,699", "beschreibung": "Ausfallbürgschaft rund 44,7 Mio. €"},
+        {"id": "S3", "muster": "12\\.\\s*August|12\\.08\\.2026", "beschreibung": "EU-Genehmigung 12.08.2026"},
+        {"id": "S4", "muster": "Spatenstich", "beschreibung": "Erster Spatenstich am 01.10.2026"},
+        {"id": "S5", "muster": "26/0944", "beschreibung": "Dezember-2026-Bericht 26/0944 im Kontext"},
+        {"id": "S6", "muster": "75\\s*Mio|75\\.488", "beschreibung": "EU-Beihilferahmen ~75 Mio. € (Kürzungsprobe)"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 33552, "grund": "LzO-Neubau 2007 (07/0095) über maastrichter-strasse"},
+        {"art": "beschluss", "item_id": 32789, "grund": "Straßenumbenennung 2008 (08/0223/1) über maastrichter-strasse"},
+        {"art": "beschluss", "item_id": 19693, "grund": "Beleuchtung Sportgelände 2025 über maastrichter-strasse"},
+        {"art": "beschluss", "item_id": 17328, "grund": "Dreifeldhalle 2022 über maastrichter-strasse"},
+        {"art": "beschluss", "item_id": 27140, "grund": "B-Plan M-736 A BBS 3 2013 über maastrichter-strasse"},
+        {"art": "presse", "item_id": 3638, "grund": "Ausverkauftes Stadionsingen 30.11.2026 über 1-Wort-Variante stadion"},
+        {"art": "presse", "item_id": 3613, "grund": "Stadionsingen 25.11.2026 über 1-Wort-Variante stadion"},
+        {"art": "presse", "item_id": 3347, "grund": "Stadionsingen/Advent 30.09.2026 über 1-Wort-Variante stadion"},
+        {"art": "presse", "item_id": 3453, "grund": "DFB-Pokal Marschwegstadion 22.10.2026 über 1-Wort-Variante stadion"},
+        {"art": "presse", "item_id": 154, "grund": "Straßensperrung Maastrichter Straße 30.06.2026 über maastrichter-strasse"}
+      ]
+    },
+    {
+      "id": "stadion-grundsatz-zu-vergabe",
+      "kategorie": "positiv",
+      "frage": "Wie ging es nach dem Grundsatzbeschluss vom April 2024 beim Stadionneubau weiter?",
+      "einstieg": [19127],
+      "notiz": "Prüft gezielt Seed 19127 (Grundsatzbeschluss 24/0158, 15.04.2024). In akte_ist fehlen ab 19127 sowohl stadion (alle 28 PMs, JA/WP, Gründung KG) als auch stadion-maastrichter-strasse (24/0511 EU-Gutachten).",
+      "belege": [
+        {"id": "B1", "art": "beschluss", "item_id": 19127, "beschreibung": "Rat 15.04.2024 Grundsatzbeschluss Stadionneubau (24/0158)", "pflicht": true},
+        {"id": "B2", "art": "beschluss", "item_id": 19120, "beschreibung": "Rat 27.05.2024 Gründung Stadion Oldenburg GmbH & Co. KG (24/0283/1)", "pflicht": true},
+        {"id": "B3", "art": "beschluss", "item_id": 19207, "beschreibung": "Rat 28.10.2024 Rechtsgutachten EU-Notifizierung (24/0511/1)", "pflicht": true},
+        {"id": "B4", "art": "beschluss", "item_id": 20885, "beschreibung": "Rat 13.04.2026 Bebauungsplan 831 Satzungsbeschluss (26/0172)", "pflicht": true},
+        {"id": "B5", "art": "beschluss", "item_id": 20947, "beschreibung": "Rat 01.06.2026 Vergabe Totalunternehmer (26/0396)", "pflicht": true},
+        {"id": "B6", "art": "beschluss", "item_id": 20949, "beschreibung": "Rat 01.06.2026 Ausfallbürgschaft (26/0374)", "pflicht": true},
+        {"id": "B7", "art": "presse", "item_id": 3112, "beschreibung": "PM 12.08.2026 EU-Genehmigung", "pflicht": true},
+        {"id": "B8", "art": "presse", "item_id": 3358, "beschreibung": "PM 02.10.2026 Spatenstich", "pflicht": true}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "15\\.\\s*April\\s*2024|15\\.04\\.2024|24/0158", "beschreibung": "Grundsatzbeschluss 15.04.2024"},
+        {"id": "S2", "muster": "24/0511|Notifizierungsverfahren", "beschreibung": "Rechtsgutachten Okt. 2024"},
+        {"id": "S3", "muster": "26/0396|01\\.06\\.2026|1\\.\\s*Juni\\s*2026", "beschreibung": "Vergabebeschluss 01.06.2026"},
+        {"id": "S4", "muster": "12\\.\\s*August|12\\.08\\.2026", "beschreibung": "EU-Genehmigung 12.08.2026"},
+        {"id": "S5", "muster": "Spatenstich", "beschreibung": "Spatenstich 01.10.2026"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 33552, "grund": "LzO 2007 über maastrichter-strasse"},
+        {"art": "beschluss", "item_id": 32789, "grund": "Straßenumbenennung 2008 über maastrichter-strasse"},
+        {"art": "beschluss", "item_id": 19693, "grund": "Beleuchtung Sportgelände 2025 über maastrichter-strasse"},
+        {"art": "presse", "item_id": 3638, "grund": "Stadionsingen 30.11.2026"},
+        {"art": "presse", "item_id": 3453, "grund": "DFB-Pokal Marschwegstadion 22.10.2026"}
+      ]
+    },
+    {
+      "id": "stadion-bplan-831-und-fnp",
+      "kategorie": "positiv",
+      "frage": "Wann wurden Bebauungsplan 831 und FNP-Änderung 82 für das Stadion beschlossen und wie ging das Projekt danach weiter?",
+      "einstieg": [20885],
+      "notiz": "Prüft gezielt Seed 20885 (B-Plan 831, 26/0172, 13.04.2026). In akte_ist hängt 20885 nur an maastrichter-strasse und stadion-maastrichter-strasse — ohne maastrichter-strasse verliert 20885 die Vergabe 20947 und die Bürgschaft 20949; selbst mit maastrichter-strasse fehlen 26/0944, p=517, p=3112 und p=3358 in akte_von.",
+      "belege": [
+        {"id": "B1", "art": "beschluss", "item_id": 16988, "beschreibung": "Rat 30.05.2022 B-Plan 831 Aufstellungsbeschluss (22/0362)", "pflicht": true},
+        {"id": "B2", "art": "beschluss", "item_id": 20257, "beschreibung": "ASB 18.09.2025 B-Plan 831 Entwurfsveröffentlichung (25/0547)", "pflicht": false},
+        {"id": "B3", "art": "beschluss", "item_id": 20885, "beschreibung": "Rat 13.04.2026 B-Plan 831 Satzungsbeschluss (26/0172)", "pflicht": true},
+        {"id": "B4", "art": "beschluss", "item_id": 20884, "beschreibung": "Rat 13.04.2026 FNP-Änderung 82 Feststellungsbeschluss (26/0173)", "pflicht": true},
+        {"id": "B5", "art": "presse", "item_id": 517, "beschreibung": "PM 14.04.2026 Rat bringt Bauleitplanung über die Ziellinie", "pflicht": true},
+        {"id": "B6", "art": "beschluss", "item_id": 20947, "beschreibung": "Rat 01.06.2026 Vergabebeschluss (26/0396)", "pflicht": true},
+        {"id": "B7", "art": "presse", "item_id": 3112, "beschreibung": "PM 12.08.2026 EU-Genehmigung", "pflicht": true},
+        {"id": "B8", "art": "station", "item_id": 40263, "beschreibung": "AFB 02.12.2026 Bericht 26/0944 (inkl. Normenkontrolle B-Plan 831)", "pflicht": true}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "Bebauungsplan\\s+831|26/0172", "beschreibung": "Bebauungsplan 831"},
+        {"id": "S2", "muster": "82|26/0173", "beschreibung": "FNP-Änderung 82"},
+        {"id": "S3", "muster": "13\\.\\s*April\\s*2026|13\\.04\\.2026", "beschreibung": "Satzungsbeschluss 13.04.2026"},
+        {"id": "S4", "muster": "26/0396|01\\.06\\.2026", "beschreibung": "Vergabe 01.06.2026"},
+        {"id": "S5", "muster": "26/0944|Normenkontroll", "beschreibung": "Dezember-Bericht / Normenkontrolle"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 33552, "grund": "LzO 2007 über maastrichter-strasse"},
+        {"art": "beschluss", "item_id": 32789, "grund": "Straßenumbenennung 2008 über maastrichter-strasse"},
+        {"art": "beschluss", "item_id": 27140, "grund": "B-Plan M-736 A BBS 3 2013 über maastrichter-strasse"},
+        {"art": "presse", "item_id": 3638, "grund": "Stadionsingen 30.11.2026"},
+        {"art": "presse", "item_id": 154, "grund": "Straßensperrung Maastrichter Straße 30.06.2026"}
+      ]
+    },
+    {
+      "id": "stadion-buergschaft",
+      "kategorie": "positiv",
+      "frage": "Wie hoch ist die städtische Ausfallbürgschaft für das Stadion und unter welchen Vorbehalten steht sie?",
+      "einstieg": [20949],
+      "notiz": "Prüft 26/0374 (Rat 01.06.2026, d=20949), Kommunalaufsicht (Schreiben 16.07.2026 in PM 3112), EU-Genehmigung (12.08.2026) und Haftungseinordnung in 26/0944 (44,699 Mio. € bedingte Haftung neben 15 Mio. € Eigenkapitalzuschuss).",
+      "belege": [
+        {"id": "B1", "art": "beschluss", "item_id": 20949, "beschreibung": "Rat 01.06.2026 Ausfallbürgschaft (26/0374)", "pflicht": true},
+        {"id": "B2", "art": "beschluss", "item_id": 20947, "beschreibung": "Rat 01.06.2026 Vergabebeschluss Stadionneubau (26/0396)", "pflicht": true},
+        {"id": "B3", "art": "presse", "item_id": 3112, "beschreibung": "PM 12.08.2026 EU & Kommunalaufsicht geben grünes Licht", "pflicht": true},
+        {"id": "B4", "art": "station", "item_id": 40263, "beschreibung": "AFB 02.12.2026 Bericht 26/0944 Frage 5 Haftung 44,699 Mio. €", "pflicht": true},
+        {"id": "B5", "art": "debatte", "item_id": 130197, "beschreibung": "AFB 02.09.2026 Antwort Dr. Figura: Bürgschaft von Kommunalaufsicht genehmigt", "pflicht": false}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "44,7|44\\.699|44,699", "beschreibung": "Bürgschaftshöhe ~44,7 Mio. €"},
+        {"id": "S2", "muster": "Kommunalaufsicht", "beschreibung": "Vorbehalt/Freigabe Kommunalaufsicht"},
+        {"id": "S3", "muster": "16\\.\\s*Juli|16\\.07\\.2026", "beschreibung": "Schreiben Kommunalaufsicht 16.07.2026 (Kürzungsprobe PM 3112)"},
+        {"id": "S4", "muster": "15\\s*Mio|Eigenkapitalzuschuss", "beschreibung": "15 Mio. € Eigenkapitalzuschuss"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 33552, "grund": "LzO 2007 über maastrichter-strasse"},
+        {"art": "beschluss", "item_id": 32789, "grund": "Straßenumbenennung 2008 über maastrichter-strasse"},
+        {"art": "presse", "item_id": 3638, "grund": "Stadionsingen 30.11.2026"},
+        {"art": "presse", "item_id": 3453, "grund": "DFB-Pokal Marschwegstadion 22.10.2026"}
+      ]
+    },
+    {
+      "id": "stadion-grundstuecke-parkplatz",
+      "kategorie": "positiv",
+      "frage": "Welche Grundstücke wurden an die Stadiongesellschaft übertragen und was gilt für die Parkplatzeinnahmen?",
+      "einstieg": [20950],
+      "notiz": "Prüft 26/0398 (d=20950, Grundstücksübertragungen Stadt & Weser-Ems-Halle), den ergänzenden Ratsbeschluss d=20952 (Parkplatzeinnahmen bis Baubeginn bei WEH), die Vergabe 20947 und die Bewertung 7,4 Mio. € in 26/0944.",
+      "belege": [
+        {"id": "B1", "art": "beschluss", "item_id": 20950, "beschreibung": "Rat 01.06.2026 Grundstücksübertragungen (26/0398)", "pflicht": true},
+        {"id": "B2", "art": "beschluss", "item_id": 20952, "beschreibung": "Rat 01.06.2026 Grundstücksübertragungen & Parkplatzeinnahmen", "pflicht": true},
+        {"id": "B3", "art": "beschluss", "item_id": 20947, "beschreibung": "Rat 01.06.2026 Vergabebeschluss (26/0396)", "pflicht": false},
+        {"id": "B4", "art": "station", "item_id": 40263, "beschreibung": "AFB 02.12.2026 Bericht 26/0944 Bewertung Grundstück 7,4 Mio. €", "pflicht": false}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "26/0398|Grundstücksübertrag", "beschreibung": "Grundstücksübertragung 26/0398"},
+        {"id": "S2", "muster": "Parkplatzeinnahmen|Weser-Ems-Halle", "beschreibung": "Parkplatzeinnahmen Weser-Ems-Halle"},
+        {"id": "S3", "muster": "7,4\\s*Mio", "beschreibung": "Grundstückswert 7,4 Mio. € (Kürzungsprobe 26/0944)"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 33552, "grund": "LzO 2007 über maastrichter-strasse"},
+        {"art": "beschluss", "item_id": 32789, "grund": "Straßenumbenennung 2008 über maastrichter-strasse"},
+        {"art": "presse", "item_id": 3638, "grund": "Stadionsingen 30.11.2026"}
+      ]
+    },
+    {
+      "id": "stadion-eu-notifizierung",
+      "kategorie": "positiv",
+      "frage": "Wie verlief das EU-Beihilfeverfahren zum Stadionneubau vom Rechtsgutachten bis zur Genehmigung und wie hoch ist der Beihilferahmen?",
+      "einstieg": [20947],
+      "notiz": "Prüft EU-Kette ab 20947: 24/0511 (d=19207, in akte_ist von 20947 NICHT erreicht trotz direkter Kante!), 25/0625 (d=19903, Prä-Notifizierung, komplett entitätslos!), PM 53 (Transparenz-Streit), PM 3112 (EU-Genehmigung 12.08.2026), 26/0944 (75,49 Mio. € Investitionsbeihilfe, 3,53–3,07 Mio. € Betriebsbeihilfe bis 2039).",
+      "belege": [
+        {"id": "B1", "art": "beschluss", "item_id": 19207, "beschreibung": "Rat 28.10.2024 Rechtsgutachten Notifizierungsverfahren (24/0511/1)", "pflicht": true},
+        {"id": "B2", "art": "beschluss", "item_id": 19903, "beschreibung": "AFB 01.10.2025 Businessplanung & Prä-Notifizierung (25/0625)", "pflicht": true},
+        {"id": "B3", "art": "beschluss", "item_id": 20987, "beschreibung": "Rat 01.06.2026 Antrag Gruppe Für Oldenburg erst nach EU-Rückmeldung (abgelehnt)", "pflicht": false},
+        {"id": "B4", "art": "presse", "item_id": 53, "beschreibung": "PM 27.07.2026 Streit um Transparenz im EU-Beihilfeverfahren", "pflicht": false},
+        {"id": "B5", "art": "presse", "item_id": 3112, "beschreibung": "PM 12.08.2026 EU-Kommission genehmigt Beihilfen", "pflicht": true},
+        {"id": "B6", "art": "station", "item_id": 40263, "beschreibung": "AFB 02.12.2026 Bericht 26/0944 Frage 2 Detailrahmen 75,49 Mio. € & Betrieb bis 2039", "pflicht": true}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "24/0511|28\\.\\s*Oktober\\s*2024|28\\.10\\.2024", "beschreibung": "Rechtsgutachten 28.10.2024"},
+        {"id": "S2", "muster": "25/0625|Prä-Notifizierung", "beschreibung": "Prä-Notifizierung 25/0625"},
+        {"id": "S3", "muster": "12\\.\\s*August|12\\.08\\.2026", "beschreibung": "EU-Genehmigung 12.08.2026"},
+        {"id": "S4", "muster": "75\\.488|75\\s*Mio", "beschreibung": "75,49 Mio. € Investitionsbeihilfe (Kürzungsprobe)"},
+        {"id": "S5", "muster": "3\\.525|3,53|2039", "beschreibung": "Jährliche Betriebsbeihilfen bis 2039 (Kürzungsprobe 26/0944)"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 33552, "grund": "LzO 2007"},
+        {"art": "presse", "item_id": 3638, "grund": "Stadionsingen 30.11.2026"},
+        {"art": "presse", "item_id": 3453, "grund": "DFB-Pokal Marschwegstadion 22.10.2026"}
+      ]
+    },
+    {
+      "id": "stadion-spatenstich-bauarbeiten",
+      "kategorie": "positiv",
+      "frage": "Wann war der erste Spatenstich für das neue Stadion und welche Arbeiten laufen bereits auf dem Gelände?",
+      "einstieg": [20947],
+      "notiz": "Prüft die späte Meldung p=3358 (02.10.2026 „Neue Arena nimmt Gestalt an“: Spatenstich am 01.10.2026, Klärschlammbecken fertig, Starkstromleitung, Entwässerung/Zuggraben, Baubeginn 01.07.2027). Deckt sowohl die 400-Zeichen-Kürzung in zeitleiste als auch den Ausfall in akte_suche.kern („Arena“ ≠ „Stadion“) auf.",
+      "belege": [
+        {"id": "B1", "art": "presse", "item_id": 3358, "beschreibung": "PM 02.10.2026 Neue Arena nimmt Gestalt an (Spatenstich 01.10.2026)", "pflicht": true},
+        {"id": "B2", "art": "presse", "item_id": 264, "beschreibung": "PM 05.06.2026 Vertragsunterzeichnung & Zeitplan Baubeginn 01.07.2027", "pflicht": false},
+        {"id": "B3", "art": "presse", "item_id": 250, "beschreibung": "PM 09.06.2026 Förderung Klärschlammbeckensanierung 1,2 Mio. €", "pflicht": false}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "Spatenstich", "beschreibung": "Erster Spatenstich am 01.10.2026"},
+        {"id": "S2", "muster": "1\\.\\s*Oktober|01\\.10\\.2026", "beschreibung": "Datum Spatenstich 01.10.2026"},
+        {"id": "S3", "muster": "Altlastensanierung|Klärschlammbecken|Starkstromleitung", "beschreibung": "Vorbereitende Gelände-Arbeiten (Kürzungsprobe PM 3358)"},
+        {"id": "S4", "muster": "1\\.\\s*Juli\\s*2027|01\\.07\\.2027", "beschreibung": "Baubeginn 01.07.2027 (Kürzungsprobe PM 3358)"}
+      ],
+      "verbotene_quellen": [
+        {"art": "presse", "item_id": 3638, "grund": "Stadionsingen 30.11.2026"},
+        {"art": "presse", "item_id": 3613, "grund": "Stadionsingen 25.11.2026"},
+        {"art": "presse", "item_id": 3453, "grund": "DFB-Pokal Marschwegstadion 22.10.2026"},
+        {"art": "beschluss", "item_id": 33552, "grund": "LzO 2007"}
+      ]
+    },
+    {
+      "id": "stadion-normenkontrolle-ovg",
+      "kategorie": "positiv",
+      "frage": "Gibt es eine Klage oder ein Normenkontrollverfahren gegen den Bebauungsplan 831 für das Stadion?",
+      "einstieg": [20885],
+      "notiz": "Prüft späte Entwicklung nach Sommer 2026: Normenkontrollantrag beim Nds. OVG seit Oktober 2026 (Antwort Frage 7 in 26/0944, AFB 02.12.2026) und frühere Hinweise von Dr. Figura in AFB 02.09.2026 (w=130197) und 30.09.2026 (w=130442). In akte_ist ab 20885 komplett unsichtbar (26/0944 fehlt, 2.200-Zeichen-Kürzung schneidet Frage 7 ab).",
+      "belege": [
+        {"id": "B1", "art": "beschluss", "item_id": 20885, "beschreibung": "Rat 13.04.2026 Bebauungsplan 831 Satzungsbeschluss (26/0172)", "pflicht": true},
+        {"id": "B2", "art": "station", "item_id": 40263, "beschreibung": "AFB 02.12.2026 Bericht 26/0944 Frage 7 OVG-Normenkontrollverfahren", "pflicht": true},
+        {"id": "B3", "art": "vorlage", "item_id": 30418, "beschreibung": "Vorlage 26/0944 Volltext (Frage 7 Rechtliche Risiken)", "pflicht": true},
+        {"id": "B4", "art": "debatte", "item_id": 130197, "beschreibung": "AFB 02.09.2026 Antwort Dr. Figura zu Normenkontrollantrag / Akteneinsicht", "pflicht": true},
+        {"id": "B5", "art": "debatte", "item_id": 130442, "beschreibung": "AFB 30.09.2026 Dr. Figura zu laufendem Gerichts-/Normenkontrollverfahren", "pflicht": false}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "Normenkontroll", "beschreibung": "Erwähnung Normenkontrollantrag/-verfahren"},
+        {"id": "S2", "muster": "Oberverwaltungsgericht|OVG", "beschreibung": "Nds. Oberverwaltungsgericht (Kürzungsprobe 26/0944)"},
+        {"id": "S3", "muster": "aufschiebende\\s+Wirkung", "beschreibung": "Keine automatische aufschiebende Wirkung (Kürzungsprobe 26/0944)"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 33552, "grund": "LzO 2007"},
+        {"art": "beschluss", "item_id": 27140, "grund": "B-Plan M-736 A BBS 3 2013"},
+        {"art": "presse", "item_id": 3638, "grund": "Stadionsingen 30.11.2026"}
+      ]
+    },
+    {
+      "id": "stadion-kosten-haushalt-2027",
+      "kategorie": "positiv",
+      "frage": "Wie hoch sind die Gesamtkosten, der bisherige Mittelabfluss und der geplante Fehlbetrag der Stadiongesellschaft für 2027?",
+      "einstieg": [20947],
+      "notiz": "Prüft aktuelle Haushalts- und Kostenzahlen aus 26/0944 (57,339 Mio. € Festpreis, 2,36 Mio. € Baunebenkosten, 2,704 Mio. € abgerufen, 5,483 Mio. € bis 01.07.2027, 991.500 € Fehlbetrag 2027) und 26/0901 (Wirtschaftsplan 2027). Zeigt Verlust durch 2.200-Zeichen-Deckel bei 26/0944.",
+      "belege": [
+        {"id": "B1", "art": "beschluss", "item_id": 20947, "beschreibung": "Rat 01.06.2026 Vergabe Totalunternehmer (26/0396)", "pflicht": true},
+        {"id": "B2", "art": "station", "item_id": 40263, "beschreibung": "AFB 02.12.2026 Bericht 26/0944 Gesamtkosten & Mittelabfluss", "pflicht": true},
+        {"id": "B3", "art": "station", "item_id": 40233, "beschreibung": "AFB 02.12.2026 Vorlage 26/0901 Wirtschaftsplan 2027 (991.500 € Fehlbetrag)", "pflicht": true},
+        {"id": "B4", "art": "vorlage", "item_id": 30418, "beschreibung": "Vorlage 26/0944 Volltext", "pflicht": true},
+        {"id": "B5", "art": "vorlage", "item_id": 30373, "beschreibung": "Vorlage 26/0901 Wirtschaftsplan 2027 Volltext", "pflicht": true}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "57\\.339|57,3", "beschreibung": "Festpreis 57,339 Mio. €"},
+        {"id": "S2", "muster": "2,36", "beschreibung": "Baunebenkosten 2,36 Mio. €"},
+        {"id": "S3", "muster": "991\\.500", "beschreibung": "Geplanter Fehlbetrag 2027: 991.500 €"},
+        {"id": "S4", "muster": "2\\.704\\.870|2,7", "beschreibung": "Abgerufene Mittel 2,70 Mio. € (Kürzungsprobe 26/0944)"},
+        {"id": "S5", "muster": "5\\.483\\.000|5,48", "beschreibung": "Zahlungsplan bis 01.07.2027: 5,483 Mio. € (Kürzungsprobe 26/0944)"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 33552, "grund": "LzO 2007"},
+        {"art": "presse", "item_id": 3638, "grund": "Stadionsingen 30.11.2026"},
+        {"art": "presse", "item_id": 3453, "grund": "DFB-Pokal Marschwegstadion 22.10.2026"}
+      ]
+    },
+    {
+      "id": "stadion-vfb-nutzungsvertrag",
+      "kategorie": "positiv",
+      "frage": "Was ist über den Nutzungsvertrag mit dem VfB Oldenburg, die Mietgarantie und die höhere Stadionmiete bekannt?",
+      "einstieg": [20947],
+      "notiz": "Prüft eine echte Zuordnungslücke: Vorlage 26/0360 (AFB 06.05.2026, unprotokolliert, kvonr=29811, del=17775) hängt NUR an der isolierten Entität fussballstadion und fehlt in akte_ist ab allen drei Seeds. Frage 4 von 26/0944 ergänzt die angenommene 3,5-%-Mieterhöhung.",
+      "belege": [
+        {"id": "B1", "art": "vorlage", "item_id": 29811, "beschreibung": "Vorlage 26/0360 Nutzungsvertrag und Mietgarantie VfB (AFB 06.05.2026)", "pflicht": true},
+        {"id": "B2", "art": "station", "item_id": 17775, "beschreibung": "AFB 06.05.2026 Beratung 26/0360", "pflicht": true},
+        {"id": "B3", "art": "station", "item_id": 40263, "beschreibung": "AFB 02.12.2026 Bericht 26/0944 Frage 4 Beteiligung/Mieterhöhung VfB", "pflicht": true},
+        {"id": "B4", "art": "beschluss", "item_id": 20947, "beschreibung": "Rat 01.06.2026 Vergabebeschluss (26/0396)", "pflicht": false}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "26/0360|Mietgarantie|Ankermieter", "beschreibung": "Nutzungsvertrag / Mietgarantie VfB"},
+        {"id": "S2", "muster": "3,5\\s*Prozent|Stadionmiete", "beschreibung": "Mieterhöhung ~3,5 % (Kürzungsprobe 26/0944)"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 33552, "grund": "LzO 2007"},
+        {"art": "presse", "item_id": 3638, "grund": "Stadionsingen 30.11.2026"},
+        {"art": "presse", "item_id": 3453, "grund": "DFB-Pokal Marschwegstadion 22.10.2026"}
+      ]
+    },
+    {
+      "id": "stadion-widerstand-buergerbegehren",
+      "kategorie": "positiv",
+      "frage": "Welche Versuche gab es, den Stadionneubau zu stoppen oder zu verschieben — etwa per Einwohnerbefragung, Bürgerbegehren oder Ratsantrag?",
+      "einstieg": [20947],
+      "notiz": "Prüft Einwohnerbefragung (Rat 23.02.2026, d=20733, abgelehnt), Bürgerbegehren (PM 385, 11.05.2026, unzulässig) und Antrag Gruppe Für Oldenburg (Rat 01.06.2026, d=20987, abgelehnt). Zeigt Verlust durch BESCHLUESSE=16 (20733 fällt raus!).",
+      "belege": [
+        {"id": "B1", "art": "beschluss", "item_id": 20733, "beschreibung": "Rat 23.02.2026 Einwohnerbefragung Stadionfinanzierung (abgelehnt)", "pflicht": true},
+        {"id": "B2", "art": "presse", "item_id": 385, "beschreibung": "PM 11.05.2026 Bürgerbegehren zum Stadion-Neubau ist unzulässig", "pflicht": true},
+        {"id": "B3", "art": "beschluss", "item_id": 20987, "beschreibung": "Rat 01.06.2026 Antrag Gruppe Für Oldenburg Vergabe erst nach EU-Rückmeldung (abgelehnt)", "pflicht": true}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "Einwohnerbefragung", "beschreibung": "Einwohnerbefragung 23.02.2026"},
+        {"id": "S2", "muster": "Bürgerbegehren", "beschreibung": "Unzulässiges Bürgerbegehren 11.05.2026"},
+        {"id": "S3", "muster": "Gruppe Für Oldenburg|Totalunternehmers", "beschreibung": "Antrag Gruppe Für Oldenburg 01.06.2026"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 33552, "grund": "LzO 2007"},
+        {"art": "beschluss", "item_id": 32789, "grund": "Straßenumbenennung 2008"},
+        {"art": "presse", "item_id": 3638, "grund": "Stadionsingen 30.11.2026"}
+      ]
+    },
+    {
+      "id": "stadion-verkehrskonzept",
+      "kategorie": "positiv",
+      "frage": "Welche Verkehrskonzepte und Verkehrsgutachten wurden für das neue Stadion an der Maastrichter Straße vorgestellt?",
+      "einstieg": [20885],
+      "notiz": "Prüft Verkehrskonzept 08.12.2025 (d=19981) und Verkehrsgutachten 09.03.2026 (26/0200, d=20824). Ab Seed 20947 fehlt 20824 komplett (hängt nur an stadion-maastrichter-strasse); ab Seed 20885 sind beide in akte_ist, aber 19693 (Sportgelände) drängt sich dazwischen.",
+      "belege": [
+        {"id": "B1", "art": "beschluss", "item_id": 20824, "beschreibung": "Verkehrsausschuss 09.03.2026 Verkehrsgutachten Stadion (26/0200)", "pflicht": true},
+        {"id": "B2", "art": "beschluss", "item_id": 19981, "beschreibung": "Verkehrsausschuss 08.12.2025 Vorstellung Verkehrskonzept Stadionneubau", "pflicht": true},
+        {"id": "B3", "art": "beschluss", "item_id": 20885, "beschreibung": "Rat 13.04.2026 B-Plan 831 Satzungsbeschluss (26/0172)", "pflicht": false}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "Verkehrsgutachten|26/0200", "beschreibung": "Verkehrsgutachten 09.03.2026"},
+        {"id": "S2", "muster": "Verkehrskonzept", "beschreibung": "Verkehrskonzept 08.12.2025"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 32789, "grund": "Straßenumbenennung 2008 über maastrichter-strasse"},
+        {"art": "beschluss", "item_id": 19693, "grund": "Beleuchtung Sportgelände 2025 über maastrichter-strasse"},
+        {"art": "presse", "item_id": 154, "grund": "Straßensperrung Maastrichter Straße 30.06.2026"},
+        {"art": "presse", "item_id": 3453, "grund": "DFB-Pokal Marschwegstadion Verkehrseinschränkungen"}
+      ]
+    },
+    {
+      "id": "stadion-gesellschaft-historie",
+      "kategorie": "positiv",
+      "frage": "Wie wurden Stadionplanungsgesellschaft mbH und Stadion Oldenburg GmbH & Co. KG gegründet und wer leitet die Gesellschaft?",
+      "einstieg": [20947],
+      "notiz": "Prüft Gesellschaftsgeschichte: Gründung Planungsgesellschaft 20.03.2023 (23/0139/2, d=17951), deren Jahresabschluss 2023 (24/0438, d=19236 — hängt isoliert an stadionplanungsgesellschaft!), Gründung KG 27.05.2024 (24/0283/1, d=19120) und Geschäftsführer Stefan Orth (PM 2530, 03.01.2025). Zeigt Entitätsbruch und BESCHLUESSE=16-Verlust.",
+      "belege": [
+        {"id": "B1", "art": "beschluss", "item_id": 17951, "beschreibung": "Rat 20.03.2023 Gründung Stadionplanungsgesellschaft mbH (23/0139/2)", "pflicht": true},
+        {"id": "B2", "art": "beschluss", "item_id": 19236, "beschreibung": "Rat 26.08.2024 Stadionplanungsgesellschaft mbH Jahresabschluss 2023 (24/0438)", "pflicht": false},
+        {"id": "B3", "art": "beschluss", "item_id": 19120, "beschreibung": "Rat 27.05.2024 Gründung Stadion Oldenburg GmbH & Co. KG (24/0283/1)", "pflicht": true},
+        {"id": "B4", "art": "presse", "item_id": 2530, "beschreibung": "PM 03.01.2025 Stefan Orth wird Geschäftsführer der Stadion GmbH", "pflicht": true}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "Stadionplanungsgesellschaft", "beschreibung": "Stadionplanungsgesellschaft mbH"},
+        {"id": "S2", "muster": "24/0283|Gründung der Stadion Oldenburg", "beschreibung": "Gründung Stadion Oldenburg GmbH & Co. KG"},
+        {"id": "S3", "muster": "Stefan\\s+Orth", "beschreibung": "Geschäftsführer Stefan Orth"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 33552, "grund": "LzO 2007"},
+        {"art": "presse", "item_id": 3638, "grund": "Stadionsingen 30.11.2026"}
+      ]
+    },
+    {
+      "id": "stadion-einwohnerfragen-nach-juni",
+      "kategorie": "positiv",
+      "frage": "Warum gab es nach dem Juni-Beschluss keinen regelmäßigen Sachstandsbericht zur Stadionplanung mehr und was fragten Einwohner dazu?",
+      "einstieg": [20947],
+      "notiz": "Prüft späte Wortbeiträge/Einwohnerfragen aus Sammel-TOPs nach Juni 2026: AFB 02.09.2026 (w=130197, Freese + Antwort Figura: Sachstandsbericht nur bis Juni fester TOP) und AFB 30.09.2026 (w=130440 Brümann, w=130442 Figura) sowie AFB 27.05.2026 (w=46281 Brümann Beihilferecht).",
+      "belege": [
+        {"id": "B1", "art": "debatte", "item_id": 130197, "beschreibung": "AFB 02.09.2026 Einwohnerfrage Freese + Antwort Figura zum Wegfall des Sachstandsberichts", "pflicht": true},
+        {"id": "B2", "art": "debatte", "item_id": 130440, "beschreibung": "AFB 30.09.2026 Einwohnerfrage Brümann zu fehlendem Sachstandsbericht", "pflicht": true},
+        {"id": "B3", "art": "debatte", "item_id": 130442, "beschreibung": "AFB 30.09.2026 Erklärung Dr. Figura zu Sachstandsbericht und Gerichtsverfahren", "pflicht": false},
+        {"id": "B4", "art": "debatte", "item_id": 46281, "beschreibung": "AFB 27.05.2026 Einwohnerfrage Brümann zu Beihilferecht / vorzeitiger Vergabe", "pflicht": false}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "Freese|regelmäßige Bericht", "beschreibung": "Antwort Figura am 02.09.2026 zum Sachstandsbericht"},
+        {"id": "S2", "muster": "Brümann|30\\.\\s*September|30\\.09\\.2026", "beschreibung": "Erneute Einwohnerfrage 30.09.2026"}
+      ],
+      "verbotene_quellen": [
+        {"art": "presse", "item_id": 3638, "grund": "Stadionsingen 30.11.2026"},
+        {"art": "presse", "item_id": 3453, "grund": "DFB-Pokal Marschwegstadion 22.10.2026"},
+        {"art": "beschluss", "item_id": 33552, "grund": "LzO 2007"}
+      ]
+    },
+    {
+      "id": "grenzfall-altlasten-klaerschlamm",
+      "kategorie": "grenzfall",
+      "frage": "Wer finanziert die Altlasten- und Klärschlammbeckensanierung auf dem Stadiongrundstück an der Maastrichter Straße?",
+      "einstieg": [20947],
+      "notiz": "Bewusster sachlicher Grenzfall: PM 250 (09.06.2026, 1,2 Mio. € NBank/EFRE für Klärschlammbecken an der Maastrichter Straße) hängt heute nur an maastrichter-strasse — ist aber laut PM 3358 („im südöstlichen Bereich des Stadiongrundstücks“) und 26/0944 (8,7 Mio. € Altlasten-Rückstellung + NBank-Fördermittel) sachlich direkt Teil der Baufeld-Vorbereitung.",
+      "belege": [
+        {"id": "B1", "art": "presse", "item_id": 250, "beschreibung": "PM 09.06.2026 1,2 Mio. € NBank-Förderung Klärschlammbeckensanierung", "pflicht": true},
+        {"id": "B2", "art": "presse", "item_id": 3358, "beschreibung": "PM 02.10.2026 Klärschlammbecken auf Stadiongrundstück abgeschlossen", "pflicht": true},
+        {"id": "B3", "art": "station", "item_id": 40263, "beschreibung": "AFB 02.12.2026 Bericht 26/0944 Altlasten-Rückstellung 8,7 Mio. € + NBank", "pflicht": true}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "Klärschlammbecken|1,2\\s*Millionen", "beschreibung": "Klärschlammbecken / 1,2 Mio. € Förderung"},
+        {"id": "S2", "muster": "8,7\\s*Millionen|Rückstellung", "beschreibung": "8,7 Mio. € Altlasten-Rückstellung (26/0944)"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 33552, "grund": "LzO 2007"},
+        {"art": "beschluss", "item_id": 32789, "grund": "Straßenumbenennung 2008"},
+        {"art": "presse", "item_id": 3638, "grund": "Stadionsingen 30.11.2026"}
+      ]
+    },
+    {
+      "id": "negativ-lzo-maastrichter",
+      "kategorie": "negativ",
+      "frage": "Was hat der Rat zum Neubau der LzO an der Maastrichter Straße beschlossen?",
+      "einstieg": [33552],
+      "notiz": "Negativfall bidirektionale Kontamination über maastrichter-strasse: Vorlage 07/0095 (d=33552, 08.02.2007, Baumfällung/Kompensation LzO-Neubau). In akte_ist und auswahl_ist ziehen 15 von 16 Top-Beschlüssen den Stadionneubau 2026 hinein!",
+      "belege": [
+        {"id": "B1", "art": "beschluss", "item_id": 33552, "beschreibung": "ASUK 08.02.2007 Neubau LzO Straßburger Straße / Maastrichter Straße (07/0095)", "pflicht": true}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "07/0095|LzO", "beschreibung": "Bezug zum LzO-Neubau 07/0095"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 20947, "grund": "Stadion-Vergabe 2026 darf nicht in LzO-Akte leaken"},
+        {"art": "beschluss", "item_id": 20949, "grund": "Stadion-Bürgschaft 2026 darf nicht in LzO-Akte leaken"},
+        {"art": "beschluss", "item_id": 20950, "grund": "Stadion-Grundstücke 2026 dürfen nicht in LzO-Akte leaken"},
+        {"art": "beschluss", "item_id": 20885, "grund": "B-Plan 831 Stadion darf nicht in LzO-Akte leaken"},
+        {"art": "beschluss", "item_id": 19127, "grund": "Stadion-Grundsatzbeschluss 2024 darf nicht in LzO-Akte leaken"}
+      ]
+    },
+    {
+      "id": "negativ-strassenumbenennung-maastrichter",
+      "kategorie": "negativ",
+      "frage": "Wurde die Maastrichter Straße einmal umbenannt?",
+      "einstieg": [32789],
+      "notiz": "Negativfall bidirektionale Kontamination über maastrichter-strasse: Vorlage 08/0223/1 (d=32789, 19.05.2008, Umbenennung Berliner Platz/Schlossplatz/westlicher Teil Maastrichter Straße). In akte_ist und auswahl_ist belegen 15 von 16 Beschlüssen der Stadionneubau 2026!",
+      "belege": [
+        {"id": "B1", "art": "beschluss", "item_id": 32789, "beschreibung": "Verkehrsausschuss 19.05.2008 Straßenumbenennungen (08/0223/1)", "pflicht": true}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "08/0223|Straßenumbenennung", "beschreibung": "Bezug zur Straßenumbenennung 08/0223"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 20947, "grund": "Stadion-Vergabe 2026 darf nicht in Straßenumbenennung leaken"},
+        {"art": "beschluss", "item_id": 20949, "grund": "Stadion-Bürgschaft 2026 darf nicht in Straßenumbenennung leaken"},
+        {"art": "beschluss", "item_id": 20885, "grund": "B-Plan 831 Stadion darf nicht in Straßenumbenennung leaken"},
+        {"art": "beschluss", "item_id": 19127, "grund": "Stadion-Grundsatzbeschluss 2024 darf nicht in Straßenumbenennung leaken"}
+      ]
+    },
+    {
+      "id": "negativ-marschwegstadion",
+      "kategorie": "negativ",
+      "frage": "Welche aktuellen Nutzungsrichtlinien, Stadionordnung und Investitionen gibt es für das Marschwegstadion?",
+      "einstieg": [20588],
+      "notiz": "Negativfall Namensvetter Marschwegstadion: Einstieg 25/0875 (d=20588, Richtlinien Marschwegstadion). Prüft Trennung vom Stadionneubau Maastrichter Straße — und deckt nebenbei eine eigene Lücke auf: 22/0668 (3,85 Mio. € Ausbau) hängt an stadion-marschweg statt marschwegstadion.",
+      "belege": [
+        {"id": "B1", "art": "beschluss", "item_id": 20588, "beschreibung": "Rat 15.12.2025 Nutzungsrichtlinien Marschwegstadion (25/0875)", "pflicht": true},
+        {"id": "B2", "art": "beschluss", "item_id": 19249, "beschreibung": "Rat 26.08.2024 Stadionordnung Marschwegstadion (24/0461)", "pflicht": true},
+        {"id": "B3", "art": "beschluss", "item_id": 17026, "beschreibung": "Rat 07.11.2022 Marschwegstadion technische Infrastruktur 3,85 Mio. € (22/0668)", "pflicht": false}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "25/0875|Marschwegstadion", "beschreibung": "Bezug zu Marschwegstadion-Richtlinien"},
+        {"id": "S2", "muster": "24/0461|Stadionordnung", "beschreibung": "Stadionordnung Marschwegstadion"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 20947, "grund": "Stadionneubau Maastrichter Straße (26/0396) ist ein anderes Stadion"},
+        {"art": "beschluss", "item_id": 20949, "grund": "Ausfallbürgschaft Stadiongesellschaft gehört nicht zum Marschwegstadion"},
+        {"art": "beschluss", "item_id": 20885, "grund": "B-Plan 831 gehört nicht zum Marschwegstadion"},
+        {"art": "presse", "item_id": 3112, "grund": "EU-Genehmigung Neubau gehört nicht zum Marschwegstadion"},
+        {"art": "presse", "item_id": 3358, "grund": "Spatenstich Maastrichter Straße gehört nicht zum Marschwegstadion"}
+      ]
+    },
+    {
+      "id": "negativ-sportgelaende-maastrichter",
+      "kategorie": "negativ",
+      "frage": "Was hat der Rat zur Beleuchtung des Sportgeländes an der Maastrichter Straße beschlossen?",
+      "einstieg": [19693],
+      "notiz": "Negativfall bestehendes Sportgelände / Kunstrasenplatz Maastrichter Straße (d=19693, 04.12.2025, CDU-Antrag). Hängt in akte_ist an maastrichter-strasse und saugt 26 Stadionneubau-Beschlüsse an!",
+      "belege": [
+        {"id": "B1", "art": "beschluss", "item_id": 19693, "beschreibung": "Betriebsausschuss 04.12.2025 Beleuchtung Sportgelände Maastrichter Straße", "pflicht": true}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "Beleuchtung\\s+Sportgelände", "beschreibung": "Beleuchtung Sportgelände Maastrichter Straße"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 20947, "grund": "Stadionneubau Vergabe 2026 darf nicht in Sportgelände-Beleuchtung leaken"},
+        {"art": "beschluss", "item_id": 20949, "grund": "Stadion-Bürgschaft 2026 darf nicht in Sportgelände-Beleuchtung leaken"},
+        {"art": "beschluss", "item_id": 20885, "grund": "B-Plan 831 darf nicht in Sportgelände-Beleuchtung leaken"},
+        {"art": "beschluss", "item_id": 19127, "grund": "Stadion-Grundsatzbeschluss 2024 darf nicht in Sportgelände-Beleuchtung leaken"}
+      ]
+    },
+    {
+      "id": "negativ-sporthalle-maastrichter",
+      "kategorie": "negativ",
+      "frage": "Was wurde zur Anmietung der Sporthalle an der Maastrichter Straße beschlossen?",
+      "einstieg": [19288],
+      "notiz": "Saubere Kontrollgruppe an der Maastrichter Straße: Vorlage 24/0515 (d=19288, Rat 30.09.2024, Anmietung Sporthalle Maastrichter Straße / Baskets4Life). Trägt eigene Projekt-/Orts-Entität sporthalle-maastrichter-strasse statt maastrichter-strasse und zeigt 0 Stadion-Leaks.",
+      "belege": [
+        {"id": "B1", "art": "beschluss", "item_id": 19288, "beschreibung": "Rat 30.09.2024 Anmietung Sporthalle Maastrichter Straße (24/0515)", "pflicht": true}
+      ],
+      "kontext_signale": [
+        {"id": "S1", "muster": "24/0515|Sporthalle\\s+Maastrichter", "beschreibung": "Anmietung Sporthalle Maastrichter Straße"}
+      ],
+      "verbotene_quellen": [
+        {"art": "beschluss", "item_id": 20947, "grund": "Stadionneubau darf nicht in Sporthalle-Anmietung leaken"},
+        {"art": "beschluss", "item_id": 20949, "grund": "Stadion-Bürgschaft darf nicht in Sporthalle-Anmietung leaken"},
+        {"art": "beschluss", "item_id": 20885, "grund": "B-Plan 831 darf nicht in Sporthalle-Anmietung leaken"},
+        {"art": "beschluss", "item_id": 19127, "grund": "Stadion-Grundsatzbeschluss darf nicht in Sporthalle-Anmietung leaken"}
+      ]
+    }
+  ]
+}

@@ -452,8 +452,34 @@ export interface paths {
          *     Pfad, keine Query, keine Uhrzeit (``kern/activity_areas.py``). Ein Pfad
          *     ohne Bereich wird nicht gezählt. **Immer 200**, wie der Seitenaufruf: Ein
          *     Zähler erzeugt keine Fehlermeldung.
+         *
+         *     Since 12/2026 the same call carries ``von`` when the account came through
+         *     a link in one of our mails; it is counted as ``mail:<anlass>`` — the kind
+         *     of mail, independent of whether the page has an area
+         *     (``kern/mail_links.py``).
          */
         post: operations["bereich_gesehen_api_activity_page_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/accounts/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Konten Matrix
+         * @description What every account did in the last ``days`` days — the columns of the
+         *     account list. Joined with ``GET /admin/users`` by ``id`` in the panel.
+         */
+        get: operations["konten_matrix_api_admin_accounts_activity_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -501,6 +527,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/benchmarks/{key}/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Benchmark Cases
+         * @description The single cases of one run — answers, per-case value, how it was judged.
+         *
+         *     Read from the run's raw result (``kern/benchmark_faelle.py``); the path
+         *     comes from the run record in the repo, never from the request.
+         */
+        get: operations["benchmark_cases_api_admin_benchmarks__key__cases_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/cities": {
         parameters: {
             query?: never;
@@ -516,6 +565,27 @@ export interface paths {
          *     Fehler, sondern der Zustand vor dem ersten Lauf von ``check_cities``.
          */
         get: operations["cities_stats_api_admin_cities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bereich Inhalte
+         * @description The start page of the content area: open reviews and holdings.
+         *     The place candidates count the same way as on the overview.
+         */
+        get: operations["bereich_inhalte_api_admin_content_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -651,6 +721,28 @@ export interface paths {
         get: operations["request_fehler_offen_api_admin_errors_open_count_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/errors/resolve-older": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Fehler Ablegen
+         * @description Check off every open error kind without an occurrence for
+         *     ``bereiche.FEHLER_ALT_TAGE`` days — the group on the operations page.
+         *     One that occurs again is open again.
+         */
+        post: operations["request_fehler_ablegen_api_admin_errors_resolve_older_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -917,6 +1009,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bereich Betrieb
+         * @description The start page of the operations area (``app/bereiche.py::betrieb``):
+         *     the operations rules of the overview, costs per day, open error kinds
+         *     and crawlers.
+         */
+        get: operations["bereich_betrieb_api_admin_operations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/overview": {
         parameters: {
             query?: never;
@@ -994,6 +1108,26 @@ export interface paths {
          * @description Gemeldeten Share entfernen; das öffentliche GET liefert danach 404.
          */
         delete: operations["delete_reported_qa_share_api_admin_qa_shares__token__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/quality": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bereich Qualitaet
+         * @description The start page of the quality area (``app/bereiche.py::qualitaet``).
+         */
+        get: operations["bereich_qualitaet_api_admin_quality_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1366,6 +1500,28 @@ export interface paths {
          *     ohne Betreiber- und Testkonten.
          */
         get: operations["stats_wirkung_api_admin_stats_wirkung_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bereich Nutzung
+         * @description The start page of the usage area (``app/bereiche.py::nutzung``):
+         *     accounts per week, the steps of new accounts, activity by group,
+         *     functions, mail reasons and reach. No account is named.
+         */
+        get: operations["bereich_nutzung_api_admin_usage_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4673,6 +4829,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/party-meinungen/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Partei Meinungen Stream Endpoint
+         * @description Streaming-Zwilling von ``POST /party-meinungen``: meldet jeden Schritt
+         *     des Suchwegs und liefert jede fertige Fraktions-Position sofort live aus.
+         */
+        post: operations["partei_meinungen_stream_endpoint_api_council_party_meinungen_stream_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/people-directory": {
         parameters: {
             query?: never;
@@ -4880,13 +5057,9 @@ export interface paths {
          *     Teilen ist die Kernhandlung der App, aber bislang zeigte jeder geteilte Link
          *     denselben Werbetext: In einer Elterngruppe landeten fünf Beschlüsse als fünf
          *     identische Kacheln. Die Vorschau baut `generateMetadata` im Frontend aus
-         *     diesen zwei Feldern.
-         *
-         *     Bewusst öffentlich und bewusst schmal: Zurückgegeben wird genau die Zeile,
-         *     die Messenger und Suchmaschinen ohnehin anzeigen — Titel, Ergebnis, Gremium,
-         *     Datum. Alles davon steht so im amtlichen Ratsinformationssystem; es entsteht
-         *     keine neue Öffentlichkeit, nur eine lesbare. Persönliche Daten (Themen,
-         *     Fortschritt, Konten) sind hier prinzipiell nicht erreichbar.
+         *     den Kartendaten und, falls vorhanden, den separaten Suchtexten.
+         *     Grundlage sind ausschließlich öffentliche Ratsinformationen. Persönliche
+         *     Daten aus Nutzerkonten sind hier nicht erreichbar.
          */
         get: operations["preview_api_council_preview__kind___key__get"];
         put?: never;
@@ -5242,6 +5415,30 @@ export interface paths {
         post: operations["follow_vorlage_api_council_template__kvonr__follow_post"];
         /** Unfollow Vorlage */
         delete: operations["unfollow_vorlage_api_council_template__kvonr__follow_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/themenakte/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Themenakte
+         * @description Public curated topic-page payload for a materialized dossier (flag
+         *     ``themenseiten``). Same guest accessibility as ``/entity/{slug}``.
+         *
+         *     Returns 404 when the flag is off, the key is unknown, or the dossier has
+         *     not been materialized in the database (never recomputes on request).
+         */
+        get: operations["themenakte_api_council_themenakte__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -8141,6 +8338,8 @@ export interface components {
              * @default /
              */
             route: string;
+            /** Von */
+            von?: string | null;
         };
         /** AddressInviteIn */
         AddressInviteIn: {
@@ -8347,6 +8546,45 @@ export interface components {
             /** Sha256 */
             sha256: string | null;
         };
+        /**
+         * AdminBenchmarkFaelle
+         * @description ``GET /api/admin/benchmarks/{key}/cases?run=…`` — the cases of one run.
+         *
+         *     ``available`` is false when the raw result is missing, lies on another
+         *     server or holds no per-case records; ``reason`` says which.
+         */
+        AdminBenchmarkFaelle: {
+            /** Available */
+            available: boolean;
+            /** Cases */
+            cases: components["schemas"]["AdminBenchmarkFall"][];
+            /** Reason */
+            reason: string | null;
+            /** Run */
+            run: string;
+        };
+        /**
+         * AdminBenchmarkFall
+         * @description One case of a run, normalised by ``kern/benchmark_faelle.py``.
+         */
+        AdminBenchmarkFall: {
+            /** Chars */
+            chars: number | null;
+            /** Detail */
+            detail: string | null;
+            /** Hard */
+            hard: boolean;
+            /** Id */
+            id: string;
+            /** Ms */
+            ms: number | null;
+            /** Score */
+            score: number | null;
+            /** Text */
+            text: string | null;
+            /** Title */
+            title: string | null;
+        };
         /** AdminBenchmarkInvalid */
         AdminBenchmarkInvalid: {
             /** Id */
@@ -8458,6 +8696,63 @@ export interface components {
             runs_total: number;
             /** Stale After Days */
             stale_after_days: number;
+        };
+        /**
+         * AdminBetrieb
+         * @description ``GET /api/admin/operations`` (``app/bereiche.py::betrieb``).
+         */
+        AdminBetrieb: {
+            /** Costs */
+            costs: components["schemas"]["AdminBetriebKosten"][];
+            /** Crawler Requests */
+            crawler_requests: number;
+            /** Crawlers */
+            crawlers: components["schemas"]["AdminBetriebCrawler"][];
+            /** Errors Older */
+            errors_older: number;
+            /** Errors Older Days */
+            errors_older_days: number;
+            /** Errors Older Since */
+            errors_older_since: string | null;
+            /** Errors Open */
+            errors_open: number;
+            /** Errors Recent */
+            errors_recent: components["schemas"]["AdminBetriebFehler"][];
+            /** Findings */
+            findings: components["schemas"]["AdminUeberblickBefund"][];
+            /** Generated At */
+            generated_at: string;
+            /** Quiet */
+            quiet: string[];
+        };
+        /** AdminBetriebCrawler */
+        AdminBetriebCrawler: {
+            /** Label */
+            label: string;
+            /** N */
+            n: number;
+        };
+        /** AdminBetriebFehler */
+        AdminBetriebFehler: {
+            /** Count */
+            count: number;
+            /** Exc Type */
+            exc_type: string;
+            /** Id */
+            id: number;
+            /** Last Seen */
+            last_seen: string;
+            /** Route */
+            route: string;
+            /** Source */
+            source: string;
+        };
+        /** AdminBetriebKosten */
+        AdminBetriebKosten: {
+            /** Cost */
+            cost: number;
+            /** Date */
+            date: string;
         };
         /** AdminBot */
         AdminBot: {
@@ -8746,6 +9041,11 @@ export interface components {
             /** Read At */
             read_at: string | null;
         };
+        /** AdminFehlerAbgelegt */
+        AdminFehlerAbgelegt: {
+            /** Resolved */
+            resolved: number;
+        };
         /** AdminFehlerTag */
         AdminFehlerTag: {
             /** N */
@@ -8819,6 +9119,22 @@ export interface components {
             n: number;
             /** Source */
             source: string;
+        };
+        /**
+         * AdminInhalte
+         * @description ``GET /api/admin/content``: what waits for review, and the holdings.
+         */
+        AdminInhalte: {
+            /** Aliases */
+            aliases: number;
+            /** District Reports Open */
+            district_reports_open: number;
+            /** Place Candidates */
+            place_candidates: number;
+            /** Quiz Active */
+            quiz_active: number;
+            /** Quiz Reported */
+            quiz_reported: number;
         };
         /**
          * AdminJob
@@ -8980,6 +9296,50 @@ export interface components {
             n: number;
             /** Window Days */
             window_days: number | null;
+        };
+        /**
+         * AdminKontenMatrix
+         * @description ``GET /api/admin/accounts/activity``: every account over ``days`` days.
+         */
+        AdminKontenMatrix: {
+            /** Accounts */
+            accounts: components["schemas"]["AdminKontoAktivitaet"][];
+            /** Days */
+            days: number;
+            /** End */
+            end: string;
+            /** Start */
+            start: string;
+        };
+        /**
+         * AdminKontoAktivitaet
+         * @description One row of the account matrix (``Store.admin_konten_matrix``).
+         */
+        AdminKontoAktivitaet: {
+            /** Active */
+            active: number[];
+            /** Agent */
+            agent: number;
+            /** Areas */
+            areas: string[];
+            /** Delivered */
+            delivered: number;
+            /** Id */
+            id: number;
+            /** Lotti */
+            lotti: number;
+            /** Mandate */
+            mandate: boolean;
+            /** Minutes */
+            minutes: number;
+            /** Questions */
+            questions: number;
+            /** Research */
+            research: number;
+            /** Search */
+            search: number;
+            /** Topics */
+            topics: number;
         };
         /** AdminLimits */
         AdminLimits: {
@@ -9446,6 +9806,128 @@ export interface components {
             /** Version */
             version: string;
         };
+        /**
+         * AdminNutzung
+         * @description ``GET /api/admin/usage`` (``app/bereiche.py::nutzung``). Account figures
+         *     without operator and test accounts; page views and visits carry no
+         *     account. Everything but the weekly series and the steps of new accounts
+         *     covers ``days``.
+         */
+        AdminNutzung: {
+            /** Accounts */
+            accounts: number;
+            /** Active Per Week */
+            active_per_week: number[];
+            /** Ai Services */
+            ai_services: components["schemas"]["AdminNutzungKiDienst"][];
+            /** Cohort Weeks */
+            cohort_weeks: number;
+            /** Days */
+            days: number;
+            /** Functions */
+            functions: components["schemas"]["AdminNutzungFunktion"][];
+            /** Groups */
+            groups: components["schemas"]["AdminNutzungGruppe"][];
+            levels: components["schemas"]["AdminNutzungStufen"];
+            /** Mail Reasons */
+            mail_reasons: components["schemas"]["AdminNutzungAnlass"][];
+            /** Mails */
+            mails: number;
+            /** Mails Failed */
+            mails_failed: number;
+            /** New Accounts */
+            new_accounts: number;
+            /** Page Views */
+            page_views: number;
+            /** Pages */
+            pages: components["schemas"]["AdminNutzungSeite"][];
+            /** Regular From Days */
+            regular_from_days: number;
+            /** Sources */
+            sources: components["schemas"]["AdminZaehler"][];
+            /** Steps */
+            steps: components["schemas"]["AdminNutzungSchritt"][];
+            /** Visits */
+            visits: number;
+            /** Week Ends */
+            week_ends: string[];
+        };
+        /** AdminNutzungAnlass */
+        AdminNutzungAnlass: {
+            /** Accounts */
+            accounts: number;
+            /** Mails */
+            mails: number;
+            /** Reason */
+            reason: string;
+        };
+        /** AdminNutzungFunktion */
+        AdminNutzungFunktion: {
+            /** Accounts */
+            accounts: number;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
+        /**
+         * AdminNutzungGruppe
+         * @description ``mandate``: accounts with the permission ``mandate``; ``citizens``: all others.
+         */
+        AdminNutzungGruppe: {
+            /** Accounts */
+            accounts: number;
+            /** Active */
+            active: number;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Regular */
+            regular: number;
+        };
+        /** AdminNutzungKiDienst */
+        AdminNutzungKiDienst: {
+            /** Fetches */
+            fetches: number;
+            /** Label */
+            label: string;
+            /** Visits */
+            visits: number;
+        };
+        /**
+         * AdminNutzungSchritt
+         * @description A step of new accounts: ``n`` of the ``eligible`` accounts that were
+         *     old enough to reach it.
+         */
+        AdminNutzungSchritt: {
+            /** Eligible */
+            eligible: number;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** N */
+            n: number;
+        };
+        /** AdminNutzungSeite */
+        AdminNutzungSeite: {
+            /** Guest Views */
+            guest_views: number;
+            /** Route */
+            route: string;
+            /** Views */
+            views: number;
+        };
+        /** AdminNutzungStufen */
+        AdminNutzungStufen: {
+            /** Inactive */
+            inactive: number;
+            /** Occasional */
+            occasional: number;
+            /** Regular */
+            regular: number;
+        };
         /** AdminPipeline */
         AdminPipeline: {
             /** Benchmarks */
@@ -9587,6 +10069,90 @@ export interface components {
             candidates: components["schemas"]["AdminPlaceCandidate"][];
             /** Status */
             status: string;
+        };
+        /**
+         * AdminQualitaet
+         * @description ``GET /api/admin/quality`` (``app/bereiche.py::qualitaet``).
+         */
+        AdminQualitaet: {
+            /** Accounts Asking */
+            accounts_asking: number;
+            /** Accounts Without Source */
+            accounts_without_source: number;
+            /** Agent Empty Queries */
+            agent_empty_queries: string[];
+            /** Agent Empty Searches */
+            agent_empty_searches: number;
+            /** Agent Searches */
+            agent_searches: number;
+            /** Answers Without Source */
+            answers_without_source: number;
+            /** Days */
+            days: number;
+            /** Dead Ends */
+            dead_ends: number;
+            /** Dead Ends Latest */
+            dead_ends_latest: components["schemas"]["AdminQualitaetSackgasse"][];
+            /** Feedback Last */
+            feedback_last: string | null;
+            /** Feedback Unread */
+            feedback_unread: number;
+            /** Lotti Nudge Accepted */
+            lotti_nudge_accepted: number;
+            /** Lotti Nudge Shown */
+            lotti_nudge_shown: number;
+            /** Lotti Questions */
+            lotti_questions: number;
+            /** Measurements */
+            measurements: components["schemas"]["AdminQualitaetMessung"][];
+            /** Pipelines */
+            pipelines: number;
+            /** Pipelines Current */
+            pipelines_current: number;
+            /** Pipelines Stale */
+            pipelines_stale: number;
+            /** Pipelines Unmeasured */
+            pipelines_unmeasured: number;
+            /** Questions */
+            questions: number;
+            /** Stale Pipelines */
+            stale_pipelines: components["schemas"]["AdminQualitaetPipeline"][];
+        };
+        /**
+         * AdminQualitaetMessung
+         * @description A measurement from ``kern/wirkung.py`` with its first result.
+         */
+        AdminQualitaetMessung: {
+            /** Base */
+            base: number[] | null;
+            /** Due */
+            due: boolean;
+            /** Is Share */
+            is_share: boolean;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string | null;
+            /** Review On */
+            review_on: string | null;
+            /** Title */
+            title: string;
+            /** Value */
+            value: number | null;
+        };
+        /** AdminQualitaetPipeline */
+        AdminQualitaetPipeline: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+        };
+        /** AdminQualitaetSackgasse */
+        AdminQualitaetSackgasse: {
+            /** Created */
+            created: string;
+            /** Question */
+            question: string;
         };
         /** AdminQuizArea */
         AdminQuizArea: {
@@ -9999,7 +10565,8 @@ export interface components {
         /**
          * AdminVisitDay
          * @description Ein Tag mit Aktivität im Nutzer-Detail. ``minutes`` ist ``None`` für
-         *     Tage vor der Minutenzählung (11/2026).
+         *     Tage vor der Minutenzählung (11/2026); ``mail`` is empty for days before
+         *     12/2026, when arrivals through a mail were not counted per account.
          */
         AdminVisitDay: {
             /** Actions */
@@ -10008,8 +10575,21 @@ export interface components {
             areas: components["schemas"]["AdminVisitArea"][];
             /** Day */
             day: string;
+            /** Mail */
+            mail: components["schemas"]["AdminVisitMail"][];
             /** Minutes */
             minutes: number | null;
+        };
+        /**
+         * AdminVisitMail
+         * @description The account came through a link in a mail of this kind
+         *     (``kern/mail_links.py``); ``anlass`` is a value from ``MAIL_ANLAESSE``.
+         */
+        AdminVisitMail: {
+            /** Anlass */
+            anlass: string;
+            /** Count */
+            count: number;
         };
         /** AdminWirkung */
         AdminWirkung: {
@@ -10095,6 +10675,18 @@ export interface components {
             steps: components["schemas"]["AdminWirkungSchritt"][];
             /** Title */
             title: string;
+        };
+        /**
+         * AdminZaehler
+         * @description A labelled count — a source group, a function, a crawler.
+         */
+        AdminZaehler: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** N */
+            n: number;
         };
         /**
          * Affiliation
@@ -10583,6 +11175,11 @@ export interface components {
                  */
                 surface: "lotti" | "page";
             } | null;
+            /**
+             * Tables
+             * @default false
+             */
+            tables: boolean;
         };
         /**
          * AskTurn
@@ -10914,7 +11511,7 @@ export interface components {
              * DecisionRow
              * @description Ein Beschluss aus ``CouncilStore._decision_row``.
              *
-             *     Die Felder sind die 27 Spalten von ``council_decisions`` plus das, was die
+             *     Die Felder sind die Spalten von ``council_decisions`` plus das, was die
              *     Abfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und
              *     was der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche
              *     Spalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre
@@ -10987,6 +11584,10 @@ export interface components {
                 protocol_url?: string | null;
                 /** Raw Result */
                 raw_result?: string | null;
+                /** Seo Description */
+                seo_description?: string | null;
+                /** Seo Title */
+                seo_title?: string | null;
                 /** Session Date */
                 session_date?: string | null;
                 /** Simple Summary */
@@ -13142,6 +13743,18 @@ export interface components {
             template_url?: string | null;
             /** Terms */
             terms?: components["schemas"]["PageTerm"][];
+            /**
+             * ThemenakteLink
+             * @description Link to a curated topic page (flag ``themenseiten``).
+             */
+            themenakte?: {
+                /** Key */
+                key: string;
+                /** Page Slug */
+                page_slug: string;
+                /** Title */
+                title: string;
+            } | null;
         };
         /**
          * DecisionEntity
@@ -13262,7 +13875,7 @@ export interface components {
          * DecisionRow
          * @description Ein Beschluss aus ``CouncilStore._decision_row``.
          *
-         *     Die Felder sind die 27 Spalten von ``council_decisions`` plus das, was die
+         *     Die Felder sind die Spalten von ``council_decisions`` plus das, was die
          *     Abfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und
          *     was der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche
          *     Spalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre
@@ -13335,6 +13948,10 @@ export interface components {
             protocol_url?: string | null;
             /** Raw Result */
             raw_result?: string | null;
+            /** Seo Description */
+            seo_description?: string | null;
+            /** Seo Title */
+            seo_title?: string | null;
             /** Session Date */
             session_date?: string | null;
             /** Simple Summary */
@@ -15356,6 +15973,18 @@ export interface components {
                     /** Url */
                     url: string | null;
                 } | null;
+            } | null;
+            /**
+             * ThemenakteLink
+             * @description Link to a curated topic page (flag ``themenseiten``).
+             */
+            themenakte?: {
+                /** Key */
+                key: string;
+                /** Page Slug */
+                page_slug: string;
+                /** Title */
+                title: string;
             } | null;
         };
         /** EntityFieldCount */
@@ -21966,16 +22595,20 @@ export interface components {
          * QaShare
          * @description Ein geteilter Antwort-Schnappschuss (``Store.qa_share_get``).
          *
-         *     Festes Literal, deshalb vollständig und ohne ``NotRequired``: Vor dem
-         *     Bausteine-Nachtrag geteilte Antworten haben keine ``extras``, der Store
-         *     setzt die vier Listen dann auf leer, ``chart`` und
-         *     ``rules_of_procedure`` auf ``None``.
+         *     Festes Literal, deshalb vollständig und ohne ``NotRequired``: Ältere
+         *     Snapshots haben weniger ``extras``, der Store setzt fehlende Listen auf
+         *     leer und fehlende Karten auf ``None``. Seit 12/2026 trägt der Snapshot die
+         *     ganze Antwort — alles, was im Gespräch unter ihr steht.
          */
         QaShare: {
             /** Answer */
             answer: string;
             /** Attachments */
             attachments: {
+                [key: string]: unknown;
+            }[];
+            /** Bausteine */
+            bausteine: {
                 [key: string]: unknown;
             }[];
             /** Chart */
@@ -21988,24 +22621,62 @@ export interface components {
             debates: {
                 [key: string]: unknown;
             }[];
+            /** Evidence Level */
+            evidence_level: string | null;
+            /** Key Facts */
+            key_facts: {
+                [key: string]: unknown;
+            } | null;
+            /** More Sources */
+            more_sources: {
+                [key: string]: unknown;
+            }[];
             /** Parties */
             parties: {
+                [key: string]: unknown;
+            }[];
+            /** Planning Procedures */
+            planning_procedures: {
                 [key: string]: unknown;
             }[];
             /** Press Releases */
             press_releases: {
                 [key: string]: unknown;
             }[];
+            /** Qtype */
+            qtype: string | null;
             /** Question */
             question: string;
+            /** Records State */
+            records_state: {
+                [key: string]: unknown;
+            } | null;
+            /** Research */
+            research: boolean;
             /** Rules Of Procedure */
             rules_of_procedure: {
                 [key: string]: unknown;
             } | null;
+            /** Sessions */
+            sessions: {
+                [key: string]: unknown;
+            }[];
             /** Sources */
             sources: {
                 [key: string]: unknown;
             }[];
+            /** Steckbriefe */
+            steckbriefe: {
+                [key: string]: unknown;
+            }[];
+            /** Table Analysis */
+            table_analysis: ({
+                [key: string]: unknown;
+            } | null)[] | null;
+            /** Timeline */
+            timeline: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * QaShareBody
@@ -24132,13 +24803,13 @@ export interface components {
         };
         /**
          * SharePreview
-         * @description Titel und Beschreibung für die Vorschau-Karte beim Teilen — fünf
-         *     Zweige (Beschluss, Person, Ort, Entität, Sitzung), alle mit denselben
-         *     zwei Feldern.
+         * @description Public link preview with a separate search title and optional search description.
          */
         SharePreview: {
             /** Description */
             description: string;
+            /** Page Description */
+            page_description?: string;
             /** Page Title */
             page_title: string;
             /** Title */
@@ -24719,6 +25390,196 @@ export interface components {
         TestDelivery: {
             /** Sent */
             sent: string[];
+        };
+        /**
+         * ThemenakteAnstehend
+         * @description An upcoming session with the dossier's points on its public agenda.
+         */
+        ThemenakteAnstehend: {
+            /** Committee */
+            committee: string | null;
+            /** Date */
+            date: string;
+            /** Date Label */
+            date_label: string;
+            /** Days */
+            days: number;
+            /** Href */
+            href: string;
+            /** Ksinr */
+            ksinr: number;
+            /** Punkte */
+            punkte: components["schemas"]["ThemenaktePunkt"][];
+            /** Time */
+            time: string | null;
+            /** When Label */
+            when_label: string;
+        };
+        /**
+         * ThemenakteDetail
+         * @description Public curated topic-page response (``GET /api/council/themenakte/{key}``).
+         */
+        ThemenakteDetail: {
+            /** Anstehend */
+            anstehend: components["schemas"]["ThemenakteAnstehend"][];
+            /** Beispielfragen */
+            beispielfragen: string[];
+            /** Description */
+            description: string;
+            /** Eckdaten */
+            eckdaten: components["schemas"]["ThemenakteEckdatum"][];
+            /** Key */
+            key: string;
+            /** Kurzfassung */
+            kurzfassung: string[];
+            /** Meilensteine */
+            meilensteine: components["schemas"]["ThemenakteMeilenstein"][];
+            /** Page Slug */
+            page_slug: string;
+            /** Stand */
+            stand: string | null;
+            /** Stand Label */
+            stand_label: string | null;
+            /** Teilthemen */
+            teilthemen: components["schemas"]["ThemenakteTeilthema"][];
+            /** Title */
+            title: string;
+            zaehler: components["schemas"]["ThemenakteZaehler"];
+        };
+        /**
+         * ThemenakteEckdatum
+         * @description One curated key figure with the decision that states it.
+         */
+        ThemenakteEckdatum: {
+            /** Href */
+            href: string;
+            /** Label */
+            label: string;
+            /** Prefix */
+            prefix: string | null;
+            /** Source Label */
+            source_label: string;
+            /** Unit */
+            unit: string | null;
+            /** Value */
+            value: string;
+        };
+        /**
+         * ThemenakteEintrag
+         * @description One public entry inside a dossier subtopic (decision, open template, or press release).
+         */
+        ThemenakteEintrag: {
+            /**
+             * Art
+             * @enum {string}
+             */
+            art: "decision" | "template" | "press";
+            /** Committee */
+            committee: string | null;
+            /** Date */
+            date: string | null;
+            /** Date Label */
+            date_label: string | null;
+            /** Href */
+            href: string | null;
+            /** Id */
+            id: number;
+            /** Outcome */
+            outcome: string | null;
+            /** Outcome Label */
+            outcome_label: string | null;
+            /** Template Number */
+            template_number: string | null;
+            /** Title */
+            title: string;
+        };
+        /**
+         * ThemenakteLink
+         * @description Link to a curated topic page (flag ``themenseiten``).
+         */
+        ThemenakteLink: {
+            /** Key */
+            key: string;
+            /** Page Slug */
+            page_slug: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * ThemenakteMeilenstein
+         * @description One key milestone from ``key_matter_keys`` (newest first).
+         */
+        ThemenakteMeilenstein: {
+            /** Committee */
+            committee: string | null;
+            /** Date */
+            date: string | null;
+            /** Date Label */
+            date_label: string | null;
+            /** Decision Id */
+            decision_id: number | null;
+            /** Href */
+            href: string | null;
+            /** Matter Key */
+            matter_key: string;
+            /** Outcome */
+            outcome: string | null;
+            /** Outcome Label */
+            outcome_label: string | null;
+            /** Summary */
+            summary: string | null;
+            /** Template Number */
+            template_number: string | null;
+            /** Title */
+            title: string;
+            /** Vote Label */
+            vote_label: string | null;
+        };
+        /**
+         * ThemenaktePunkt
+         * @description One agenda point of an upcoming session that belongs to the dossier.
+         */
+        ThemenaktePunkt: {
+            /** Href */
+            href: string | null;
+            /** Matter Key */
+            matter_key: string;
+            /** Template Number */
+            template_number: string | null;
+            /** Title */
+            title: string;
+            /** Top */
+            top: string;
+        };
+        /**
+         * ThemenakteTeilthema
+         * @description One subtopic of a curated dossier with all its entries and speech count.
+         */
+        ThemenakteTeilthema: {
+            /** Eintraege */
+            eintraege: components["schemas"]["ThemenakteEintrag"][];
+            /** Is Routine */
+            is_routine: boolean;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Wortbeitraege Anzahl */
+            wortbeitraege_anzahl: number;
+        };
+        /**
+         * ThemenakteZaehler
+         * @description Public item counts of a curated dossier.
+         */
+        ThemenakteZaehler: {
+            /** Beschluesse */
+            beschluesse: number;
+            /** Grundakten */
+            grundakten: number;
+            /** Pressemitteilungen */
+            pressemitteilungen: number;
+            /** Wortbeitraege */
+            wortbeitraege: number;
         };
         /** ThisWeekFound */
         ThisWeekFound: {
@@ -26177,6 +27038,37 @@ export interface operations {
             };
         };
     };
+    konten_matrix_api_admin_accounts_activity_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminKontenMatrix"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     benchmarks_overview_api_admin_benchmarks_get: {
         parameters: {
             query?: never;
@@ -26228,6 +27120,40 @@ export interface operations {
             };
         };
     };
+    benchmark_cases_api_admin_benchmarks__key__cases_get: {
+        parameters: {
+            query: {
+                run: string;
+                origin?: string;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBenchmarkFaelle"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     cities_stats_api_admin_cities_get: {
         parameters: {
             query?: never;
@@ -26244,6 +27170,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CityStats"][];
+                };
+            };
+        };
+    };
+    bereich_inhalte_api_admin_content_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminInhalte"];
                 };
             };
         };
@@ -26446,6 +27392,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminUnread"];
+                };
+            };
+        };
+    };
+    request_fehler_ablegen_api_admin_errors_resolve_older_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFehlerAbgelegt"];
                 };
             };
         };
@@ -26770,6 +27736,26 @@ export interface operations {
             };
         };
     };
+    bereich_betrieb_api_admin_operations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBetrieb"];
+                };
+            };
+        };
+    };
     ueberblick_api_admin_overview_get: {
         parameters: {
             query?: never;
@@ -26906,6 +27892,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bereich_qualitaet_api_admin_quality_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQualitaet"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -27368,6 +28385,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminWirkung"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bereich_nutzung_api_admin_usage_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminNutzung"];
                 };
             };
             /** @description Validation Error */
@@ -28499,7 +29547,7 @@ export interface operations {
              *     - `replace` — ersetzt den bisher gesendeten Text vollständig
              *     - `suggestions` — Anschlussfragen (`questions`)
              *     - `abbruch` — die Antwort wurde abgebrochen
-             *     - `done` — Schluss-Ereignis mit `cited`, `timings` und `conversation_id`
+             *     - `done` — Schluss-Ereignis mit `cited`, `timings`, `conversation_id` und `table_analysis` (je Markdown-Tabelle der Antwort ihre Lesehilfen, `council/report_table.py`)
              *     - `error` — die Frage ist fehlgeschlagen (`message`)
              *
              *     Ein Verbindungsabriss ist folgenlos: Der Client kann die Frage neu stellen.
@@ -30858,6 +31906,45 @@ export interface operations {
             };
         };
     };
+    partei_meinungen_stream_endpoint_api_council_party_meinungen_stream_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartyOpinionsBody"];
+            };
+        };
+        responses: {
+            /**
+             * @description Server-Sent Events (`text/event-stream`). Jeder Rahmen ist eine `data:`-Zeile mit einem JSON-Objekt, das ein Feld `type` trägt:
+             *
+             *     - `step` — Suchweg (`step` ist `search`, `anchor` oder `summarize`, mit `text` für den Schritt und `detail` für das Ergebnis)
+             *     - `party` — eine fertige Fraktions-Position (`party`, wie ein Eintrag in `PartyOpinions.parties`), sobald sie verdichtet ist
+             *     - `done` — Schluss-Ereignis mit `parties` (vollständige, nach Redeanteil sortierte Liste) und `without_speeches`
+             */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     personen_lexikon_api_council_people_directory_get: {
         parameters: {
             query?: {
@@ -31626,6 +32713,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TemplateUnfollowed"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    themenakte_api_council_themenakte__key__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThemenakteDetail"];
                 };
             };
             /** @description Validation Error */
@@ -36161,4 +37279,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: a2116e63a3b66e8f8743536fe0122871f6af8ed1b5e11528d3684e66d3094c4f
+// vertrag-sha256: bc702eff1dce3599f58ebefd9dada9576679fb82676839e281b8635495978ce1

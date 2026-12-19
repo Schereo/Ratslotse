@@ -1,0 +1,28 @@
+{
+ "about": "Wie nachfassen-luna, vier weitere Fragen desselben Laufs (bestaetigung-3): derselbe Schreiber (GPT-6 Luna), ohne und mit Nachfassen der Suche.",
+ "read_by": "Claude (Fable 5.2), 19.12.2026 — blind, nachdem Prompt und Stellschrauben des Richters feststanden: je Frage die Texte in zufälliger Reihenfolge unter Buchstaben, der Schlüssel lag bis nach der Wertung verdeckt",
+ "criteria": {
+  "rating": "1–5 overall: does the first paragraph answer the question; selection instead of completeness; nothing misleading; length and readability (Tim, 06.12.2026)",
+  "form": "1–5: structure, emphasis and the fitting element for each kind of content — table, timeline, list, highlighted figure; no wall of text, no form without content (Tim, 18.12.2026)"
+ },
+ "blind": true,
+ "part": "tune",
+ "raw": [
+  "eval/results/deep_gold/bestaetigung-3a.json",
+  "eval/results/deep_gold/bestaetigung-3b.json"
+ ],
+ "variants": {
+  "vorher": "feld:bericht_vorher",
+  "nachher": null
+ },
+ "writers": {
+  "vorher": "luna",
+  "nachher": "luna"
+ },
+ "cases": [
+  {"id": "bahnuebergang-am-stadtrand-verlauf", "question": "Was ist aus den Plänen für den Bahnübergang Am Stadtrand in Ofenerdiek geworden?", "nachher": {"rating": 3.0, "form": 2.5}, "vorher": {"rating": 3.5, "form": 3.0}, "why": "beide lang und in Absätzen; vorher nennt den Baubeginn April 2027 schon oben und endet mit dem Stand, nachher wiederholt den Schluss"},
+  {"id": "weser-ems-hallen-neubau-kosten", "question": "Was kostet der Neubau von Kongresshalle und Festsälen der Weser-Ems-Hallen, und wie haben sich die Kosten entwickelt?", "nachher": {"rating": 3.5, "form": 3.5}, "vorher": {"rating": 4.0, "form": 4.0}, "why": "vorher: Etiketten mit Zahl je Schritt und ausgerechnetem Abstand, trennt Preis und Bürgschaft oben; nachher: gleiche Fakten, mehr Lücken-Absätze"},
+  {"id": "mobilitaetsplan-beschluss", "question": "Wie wurde über den Mobilitätsplan Oldenburg 2030 entschieden?", "nachher": {"rating": 4.0, "form": 3.5}, "vorher": {"rating": 3.5, "form": 3.5}, "why": "nachher nennt oben auch den letzten Stand, hat 32:14 und den Umsetzungsstand; vorher mit Arbeitssprache ('im Kontext nichts entschieden')"},
+  {"id": "parkgebuehren-mehreinnahmen", "question": "Wie hoch wären die prognostizierten Mehreinnahmen durch die letzte Parkgebührenerhöhung?", "nachher": {"rating": 4.0, "form": 3.5}, "vorher": {"rating": 3.5, "form": 3.5}, "why": "beide 1,1 Mio. fett oben; nachher bringt die späteren Schätzungen (200.000 €, 1 Mio.), vorher rechnet Plan-Ist-Abstände aus, die nicht gefragt sind"}
+ ]
+}

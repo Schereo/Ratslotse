@@ -19,6 +19,31 @@ on:
       - '.github/workflows/ios.yml'
 
 jobs:
+  api-tests:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: latest-stable
+      - name: Xcode-Version ermitteln
+        id: xcode-ver
+        run: echo "ver=$(xcodebuild -version | tr '\n' '-' | tr ' ' '_')" >> "$GITHUB_OUTPUT"
+      - name: Cache SwiftPM (RatslotseAPI)
+        uses: actions/cache@v6
+        with:
+          path: ios/Packages/RatslotseAPI/.build
+          key: ios-spm-v2-${{ runner.os }}-${{ steps.xcode-ver.outputs.ver }}-${{ hashFiles('ios/Packages/RatslotseAPI/**') }}
+          restore-keys: |
+            ios-spm-v2-${{ runner.os }}-${{ steps.xcode-ver.outputs.ver }}-
+      - name: Quell-mtimes für SwiftPM wiederherstellen
+        run: python3 scripts/ci_mtimes.py restore ios/Packages/RatslotseAPI/.build/.src-mtimes.json
+      - name: API package tests
+        working-directory: ios/Packages/RatslotseAPI
+        run: swift test
+      - name: Quell-mtimes für SwiftPM sichern
+        run: python3 scripts/ci_mtimes.py save ios/Packages/RatslotseAPI/.build/.src-mtimes.json ios/Packages/RatslotseAPI
+
   build:
     runs-on: macos-15
     steps:
@@ -26,43 +51,66 @@ jobs:
       - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: latest-stable
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Xcode-Version ermitteln
+        id: xcode-ver
+        run: echo "ver=$(xcodebuild -version | tr '\n' '-' | tr ' ' '_')" >> "$GITHUB_OUTPUT"
+      - name: XcodeGen laden (Release-Archiv)
+        run: |
+          url="https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip"
+          expected="85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b"
+          curl -fsSL "$url" -o "$RUNNER_TEMP/xcodegen.zip"
+          echo "$expected  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q -o "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
       - name: Generate project
         working-directory: ios
         run: xcodegen generate
-      - name: API package tests
-        working-directory: ios/Packages/RatslotseAPI
-        run: swift test
-      # EINMAL bauen, dann testen. Bis 09/2026 standen hier ein `build` auf
-      # `generic/platform=iOS Simulator` und danach ein `test` auf ein
-      # konkretes Gerät — zwei verschiedene Ziele, also zwei vollständige
-      # Übersetzungen derselben App. Gemessen: 112 s + 180 s.
-      #
-      # `build-for-testing` / `test-without-building` auf DEMSELBEN Ziel baut
-      # einmal und testet ohne Neubau. Die Trennung in zwei Schritte bleibt
-      # damit erhalten, und sie ist der Grund, warum es sie gibt: Ein
-      # Übersetzungsfehler steht im ersten Schritt, ein gescheiterter Test im
-      # zweiten — vermischt sagt ein rotes „test" nicht, welches von beidem
-      # kaputt ist.
-      - name: Simulator wählen
+      - name: Cache DerivedData
+        id: dd-cache
+        uses: actions/cache@v6
+        with:
+          path: ios/.derivedData
+          key: ios-dd-v4-${{ runner.os }}-${{ steps.xcode-ver.outputs.ver }}-${{ hashFiles('ios/**', '!ios/Ratslotse.xcodeproj/**', '!ios/.derivedData/**', '!ios/Packages/**/.build/**') }}
+          restore-keys: |
+            ios-dd-v4-${{ runner.os }}-${{ steps.xcode-ver.outputs.ver }}-
+      - name: Quell-mtimes für DerivedData wiederherstellen
+        if: steps.dd-cache.outputs.cache-hit != 'true'
+        run: python3 scripts/ci_mtimes.py restore ios/.derivedData/.src-mtimes.json
+      - name: Simulator wählen und vorbooten
         run: |
-          DEVICE_ID="$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.isAvailable == true and (.name | startswith("iPhone")))] | first | .udid // empty')"
+          DEVICE_ID="$(xcrun simctl list devices available -j | jq -r '
+            ([.devices | to_entries[] | select(.key | contains("SimRuntime.iOS-18-")) | .value[] | select(.isAvailable == true and (.name | startswith("iPhone")))]
+            + [.devices[][] | select(.isAvailable == true and (.name | startswith("iPhone")))])
+            | first | .udid // empty')"
           test -n "$DEVICE_ID"
           echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
-
+          xcrun simctl boot "$DEVICE_ID" || true
+      # EINMAL bauen, dann testen (`build-for-testing` / `test-without-building`
+      # auf demselben Ziel und DerivedData). Bei exaktem Cache-Treffer über
+      # `ios/**` + Xcode-Version liegen die geprüften Build-Artefakte bereits vor.
+      # `-parallel-testing-enabled NO` verhindert das Klonen eines zweiten kalten
+      # Simulators für 38 Tests.
       - name: Build native app
+        if: steps.dd-cache.outputs.cache-hit != 'true'
         working-directory: ios
         run: >-
           xcodebuild -project Ratslotse.xcodeproj -scheme Ratslotse
-          -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE_ID"
+          -configuration Debug -destination "platform=iOS Simulator,arch=arm64,id=$DEVICE_ID"
+          -derivedDataPath .derivedData
+          ONLY_ACTIVE_ARCH=YES
           CODE_SIGNING_ALLOWED=NO build-for-testing
+      - name: Quell-mtimes für DerivedData sichern
+        if: steps.dd-cache.outputs.cache-hit != 'true'
+        run: python3 scripts/ci_mtimes.py save ios/.derivedData/.src-mtimes.json ios
 
       - name: Test native app
         working-directory: ios
         run: >-
           xcodebuild -project Ratslotse.xcodeproj -scheme Ratslotse
-          -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE_ID"
+          -configuration Debug -destination "platform=iOS Simulator,arch=arm64,id=$DEVICE_ID"
+          -derivedDataPath .derivedData
+          -parallel-testing-enabled NO
+          ONLY_ACTIVE_ARCH=YES
           CODE_SIGNING_ALLOWED=NO test-without-building
 
   # Die Icons der App liegen als abgelegte Vektoren im Asset-Katalog, nicht als
@@ -81,9 +129,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: web/frontend/package-lock.json
-      - run: npm ci
+      - name: Cache node_modules
+        id: nm-cache
+        uses: actions/cache@v6
+        with:
+          path: web/frontend/node_modules
+          key: frontend-nm-${{ runner.os }}-node22-${{ hashFiles('web/frontend/package-lock.json', 'web/frontend/patches/**') }}
+      - if: steps.nm-cache.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
         working-directory: web/frontend
       - name: Icons gegen lucide-react halten
         run: node ios/scripts/generate-lucide-icons.mjs --pruefen

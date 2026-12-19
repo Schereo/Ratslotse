@@ -9,7 +9,10 @@
  * - a decision or an agenda item is a `WebPage` that was `recordedAt` that
  *   event — a reference by `@id`, not a second, thinner copy of it — and
  *   `isBasedOn` the entry in the council information system;
- * - a topic is a `CollectionPage` (all decisions about one thing).
+ * - a topic is a `CollectionPage` (all decisions about one thing);
+ * - session, decision and agenda item carry their way down the archive as a
+ *   `BreadcrumbList` (Ratsarchiv › committee › year › session › …), which
+ *   Google shows in place of the bare address with its `?id=`.
  *
  * No invented types and no claims the data does not make: no `Legislation`
  * for things that were merely noted, free entry (`offers` at 0 €) only for a
@@ -54,6 +57,29 @@ type SessionLike = {
 /** The id the session's `Event` goes by, so other pages can point at it. */
 export function sessionEventId(ksinr: number): string {
   return `${SITE}${sitzungHref(ksinr)}#sitzung`;
+}
+
+type Crumb = { name: string; url: string };
+
+function breadcrumbList(trail: Crumb[]): Json {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map((t, i) => ({
+      "@type": "ListItem", position: i + 1, name: t.name, item: SITE + t.url,
+    })),
+  };
+}
+
+/** Ratsarchiv › committee › year › session: the archive pages that lead to a
+ *  session (every committee and year with a session has one). */
+function sessionTrail(s: { ksinr: number; committee: string; session_date: string }): Crumb[] {
+  const jahr = Number(s.session_date.slice(0, 4));
+  return [
+    { name: "Ratsarchiv", url: archivHref() },
+    { name: s.committee, url: archivHref({ gremium: s.committee }) },
+    { name: String(jahr), url: archivHref({ gremium: s.committee, jahr }) },
+    { name: `Sitzung am ${germanDate(s.session_date)}`, url: sitzungHref(s.ksinr) },
+  ];
 }
 
 /** Not a place one can go to: "Videokonferenz" (11 sessions in 2020/21) or
@@ -122,41 +148,46 @@ export function sessionEvent(s: SessionLike): Json {
 
 export function sessionJsonLd(s: SessionLike & { url?: string | null }): Json {
   const sameAs = s.url ? { sameAs: s.url } : {};
-  if (!physicalPlace(s.location)) {
-    return {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      name: `${s.committee} – ${germanDate(s.session_date)}`,
-      description: `${s.committee}, ${germanDate(s.session_date)}${itemsNote(publicItemCount(s))}.`,
-      url: SITE + sitzungHref(s.ksinr),
-      inLanguage: "de",
-      isPartOf: WEBSITE,
-      ...sameAs,
-    };
-  }
-  return { "@context": "https://schema.org", ...sessionEvent(s), ...sameAs };
+  const main = physicalPlace(s.location) ? { ...sessionEvent(s), ...sameAs } : {
+    "@type": "WebPage",
+    name: `${s.committee} – ${germanDate(s.session_date)}`,
+    description: `${s.committee}, ${germanDate(s.session_date)}${itemsNote(publicItemCount(s))}.`,
+    url: SITE + sitzungHref(s.ksinr),
+    inLanguage: "de",
+    isPartOf: WEBSITE,
+    ...sameAs,
+  };
+  // An `Event` has no `breadcrumb` of its own: both stand side by side.
+  return { "@context": "https://schema.org", "@graph": [main, breadcrumbList(sessionTrail(s))] };
 }
 
 export function decisionJsonLd(d: {
-  decision: { id: number; title?: string | null; ksinr?: number | null; template_number?: string | null };
+  decision: { id: number; title?: string | null; ksinr?: number | null; committee?: string | null;
+    session_date?: string | null; template_number?: string | null };
   ratsinfo_url?: string | null;
 }): Json {
   const x = d.decision;
+  const name = x.title ?? "Beschluss";
+  const trail = x.ksinr && x.committee && x.session_date
+    ? [...sessionTrail({ ksinr: x.ksinr, committee: x.committee, session_date: x.session_date }),
+      { name, url: decisionHref(x.id) }]
+    : null;
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    name: x.title ?? "Beschluss",
+    name,
     url: SITE + decisionHref(x.id),
     inLanguage: "de",
     isPartOf: WEBSITE,
     ...(d.ratsinfo_url ? { isBasedOn: d.ratsinfo_url } : {}),
     ...(x.template_number ? { identifier: x.template_number } : {}),
     ...(x.ksinr ? { recordedAt: { "@id": sessionEventId(x.ksinr) } } : {}),
+    ...(trail ? { breadcrumb: breadcrumbList(trail) } : {}),
   };
 }
 
 export function itemJsonLd(p: {
-  ksinr: number;
+  ksinr: number; committee: string; session_date: string;
   item: { item_number: string; title: string; template_number?: string | null };
 }, title: string): Json {
   return {
@@ -168,14 +199,22 @@ export function itemJsonLd(p: {
     isPartOf: WEBSITE,
     ...(p.item.template_number ? { identifier: p.item.template_number } : {}),
     recordedAt: { "@id": sessionEventId(p.ksinr) },
+    breadcrumb: breadcrumbList([
+      ...sessionTrail(p), { name: title, url: punktHref(p.ksinr, p.item.item_number) },
+    ]),
   };
 }
 
-export function topicJsonLd(e: { entity: { slug: string; name: string } }): Json {
+export function topicJsonLd(
+  e: { entity: { slug: string; name: string } },
+  dossier?: { title: string; description: string; stand?: string | null } | null,
+): Json {
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: e.entity.name,
+    name: dossier ? dossier.title : e.entity.name,
+    ...(dossier?.description ? { description: dossier.description } : {}),
+    ...(dossier?.stand ? { dateModified: dossier.stand } : {}),
     url: SITE + themaHref(e.entity.slug),
     inLanguage: "de",
     isPartOf: WEBSITE,
@@ -209,12 +248,7 @@ export function archiveJsonLd(name: string, url: string, trail: { name: string; 
     url: SITE + url,
     inLanguage: "de",
     isPartOf: WEBSITE,
-    breadcrumb: {
-      "@type": "BreadcrumbList",
-      itemListElement: [{ name: "Ratsarchiv", url: archivHref() }, ...trail].map((t, i) => ({
-        "@type": "ListItem", position: i + 1, name: t.name, item: SITE + t.url,
-      })),
-    },
+    breadcrumb: breadcrumbList([{ name: "Ratsarchiv", url: archivHref() }, ...trail]),
   };
 }
 

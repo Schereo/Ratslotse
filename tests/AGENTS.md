@@ -117,7 +117,8 @@ target value cannot even arise.
 The suite deliberately runs against empty databases — that keeps it fast and
 independent. For everything that only shows up with volume (pagination, long
 titles, special cases in the holdings) there is the snapshot:
-`python scripts/lokale_daten.py hol && setz` fetches the council data from dev,
+`python scripts/lokale_daten.py hol && python scripts/lokale_daten.py setz`
+fetches the council data from dev,
 `python scripts/saat_konten.py` adds made-up accounts. Both are described in
 [`docs/rules/local-development.md`](../docs/rules/local-development.md).
 

@@ -287,6 +287,8 @@ import Testing
 
     #expect(object.keys.contains("conversation_id"))
     #expect(object["conversation_id"] is NSNull)
+    // This version draws tables; without the field the server keeps writing prose.
+    #expect(object["tables"] as? Bool == true)
 }
 
 @Test func newDeepResearchRequestEncodesAnExplicitNullConversationID() throws {

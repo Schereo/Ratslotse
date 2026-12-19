@@ -64,10 +64,12 @@ def _bereich(rel: str) -> str:
         return "web/backend/app/routers"
     if rel.startswith("web/backend/app/"):
         return "web/backend/app"
+    if rel.startswith("council/cities/"):
+        return "council/cities"
     return rel.split("/")[0]
 
 
-def zaehlen(python: str) -> dict[str, int]:
+def zaehlen(python: str) -> tuple[dict[str, int], dict[str, list[str]]]:
     r = subprocess.run(
         [python, "-m", "pyright", "--pythonpath", python,
          "--project", str(RATSCHE), "--outputjson"],
@@ -76,12 +78,16 @@ def zaehlen(python: str) -> dict[str, int]:
         raise SystemExit(f"pyright lieferte nichts:\n{r.stderr[:400]}")
     daten = json.loads(r.stdout)
     aus: collections.Counter[str] = collections.Counter()
+    details: dict[str, list[str]] = collections.defaultdict(list)
     for d in daten["generalDiagnostics"]:
         if d["severity"] != "error":
             continue
         rel = Path(d["file"]).resolve().relative_to(WURZEL).as_posix()
-        aus[_bereich(rel)] += 1
-    return dict(aus)
+        bereich = _bereich(rel)
+        aus[bereich] += 1
+        line = d.get("range", {}).get("start", {}).get("line", 0) + 1
+        details[bereich].append(f"  {rel}:{line}: {d['message']}")
+    return dict(aus), dict(details)
 
 
 def main() -> int:
@@ -90,20 +96,22 @@ def main() -> int:
     p.add_argument("--zeigen", action="store_true", help="nur die Zahlen nennen")
     args = p.parse_args()
 
-    ist = zaehlen(sys.executable)
+    ist, details = zaehlen(sys.executable)
 
     if args.zeigen:
         for bereich in sorted(set(SCHULDEN) | set(ist)):
             print(f"  {bereich:26} {ist.get(bereich, 0):4}  (Schranke {SCHULDEN.get(bereich, 0)})")
         return 0
 
-    # Der harte Gate muss null bleiben — er hat seine eigene Prüfung, aber
-    # hier fiele ein Bruch ebenfalls auf, und zwar mit Zahl.
+    # Der harte Gate muss null bleiben — ein Lauf über pyrightconfig.ratsche.json
+    # deckt Stufe 1 (kern, web/backend/app, council/cities) gleich mit ab.
     gate = {b: n for b, n in ist.items() if b not in SCHULDEN and n}
     if gate:
         print("FEHLER: Befunde im harten Geltungsbereich:", file=sys.stderr)
         for b, n in sorted(gate.items()):
             print(f"  {b}: {n}", file=sys.stderr)
+            for zeile in details.get(b, [])[:30]:
+                print(zeile, file=sys.stderr)
         return 1
 
     gestiegen = {b: (ist.get(b, 0), s) for b, s in SCHULDEN.items() if ist.get(b, 0) > s}

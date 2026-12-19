@@ -25,7 +25,7 @@ const LABEL: Record<string, string> = {
   account_activated: "Konto freigeschaltet", account_deleted: "Konto gelöscht",
   probe: "Testmail", admin_fyi: "FYI an die Admins", alarm: "Betriebsalarm", andere: "Sonstige",
 };
-const anlassLabel = (key: string) => LABEL[key] ?? key;
+export const anlassLabel = (key: string) => LABEL[key] ?? key;
 const kanal = (channel: string) => channel === "both" ? "Push + E-Mail" : channel === "push" ? "Push" : channel === "off" ? "Aus" : "E-Mail";
 const MAIL_PAGE_SIZE = 20;
 

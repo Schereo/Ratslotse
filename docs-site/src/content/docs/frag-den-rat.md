@@ -151,6 +151,29 @@ Wortbeiträge, 50 bis 98 je Frage. Mit ihm höchstens 24, und die Aussprache zu
 den Beschlüssen im Prompt zuerst (`qa.debatten_diaet`). Gemessen wird am
 Gold-Set, wie oft etwas „im Prompt, aber weggelassen“ war.
 
+### Tabellen in der Antwort
+
+Schalter `antwort-tabellen`. Ohne ihn verbietet der Antwort-Prompt Tabellen.
+Mit ihm darf das Modell eine Markdown-Tabelle schreiben, wenn es mindestens
+drei gleichartige Einträge mit je zwei Angaben nebeneinanderstellt, etwa
+Termine oder Beträge nach Jahren (`qa.TABELLEN_REGEL`): höchstens eine,
+höchstens vier Spalten, das Zitat in der Zeile, die es belegt, eine
+Zahlenspalte ohne „rund“ und mit einer Einheit. Das gilt für Fragen aus dem
+Web (`X-Client` fehlt) und aus App-Ständen, die `tables: true` mitschicken;
+ältere App-Stände bekommen weiter Fließtext.
+
+Der Server liest die Tabelle nach der Antwort aus dem Text und rechnet ihre
+Lesehilfen wie beim Tabellen-Baustein der Recherche
+(`report_table.analyse_answer`): ist die erste Spalte Zeit, Abstand und
+Veränderung zwischen zwei Zeilen, dazu kleinster und größter Wert je Spalte.
+Sie kommen als `table_analysis` im `done`-Ereignis, eine je Tabelle in
+Lesereihenfolge, und stehen auch im gespeicherten Gespräch. Web
+(`AntwortText`, `lib/antwort-tabelle.ts`) und App (`CitedAnswerText`,
+`questionAnswerTable`) schneiden die Tabellen genauso wie der Server und
+prüfen Zeilen- und Spaltenzahl, bevor sie eine Lesehilfe zeichnen. Das
+Vorlesen im Web macht aus jeder Zeile einen Satz. Der Zähler
+`ai_answer_table` sagt, wie oft eine Antwort eine Tabelle hatte.
+
 ## Die Akte
 
 Eine Frage betrifft fast immer einen Vorgang über Jahre: Antrag, Vorberatung,
@@ -207,6 +230,76 @@ Termin.
 `council/datenpruefung.py` prüft die Akten täglich auf Konsistenz.
 Verstöße meldet der tägliche Überwachungsjob
 ([Herzschlag](/docs/betrieb/#der-herzschlag)).
+
+### Kuratierte Themenakten
+
+Schalter `themenakten` (auf Prod standardmäßig aus; wirkt zusammen mit
+`akten-suche`, für Zeitleiste, „Zuletzt“ und Eckdaten zusätzlich mit
+`akten-zeitleiste`). Für große, über mehrere Jahre und Projektbezeichnungen
+laufende Vorgänge — als erster Pilot der Stadionneubau an der Maastrichter
+Straße — ergänzt `council/themenakten.py` die automatische Verknüpfung um eine
+dauerhaft gepflegte, überprüfbare Konfiguration im Code.
+
+- **Quellenumfang und Aktualisierung:** Regeln über Projekt-Entitäten und
+  Titelmuster werden bei jedem Neuaufbau der Grundakten
+  (`council/matters.py::build`) automatisch neu berechnet und in
+  `council_curated_dossier_matters` sowie `council_curated_dossier_items`
+  gespeichert. Dauerhafte manuelle Ein- und Ausschlüsse über stabile
+  Grundakten-Schlüssel und Presse-IDs überleben jeden Neuaufbau. Im
+  Web-Request-Pfad wird bei fehlender Materialisierung nicht blockierend neu
+  berechnet, sondern sauber auf die normale Akte zurückgefallen.
+- **Teilthemen und harte Abgrenzung:** Jede Quelle wird einem Teilthema
+  zugeordnet (etwa Bauleitplanung/Verkehr, Finanzierung/EU-Beihilfe,
+  Bürgerbegehren, Gesellschaften, Sachstandsberichte). Namensvettern und
+  Nachbarvorhaben (wie LzO, Straßenumbenennungen oder das Marschwegstadion)
+  werden sowohl im Bestand als auch auf Frageebene und im Standard-Rückfall
+  hart ausgeschlossen; enge Aktivierungsregeln verhindern Fehlgriffe bei
+  anderen Themen (z. B. Bürgerbegehren Baumschutzsatzung, allgemeines
+  EU-Beihilferecht).
+- **Gezielte Auswahl bei großen Akten:** Statt den Kontext mit monatlichen
+  Sachstandsberichten oder Jahresabschlüssen zu füllen, wählt
+  `council/akte_suche.py` bei aktiver Themenakte gezielt nach gefragtem
+  Teilthema, zentralen Meilensteinen, jüngsten nicht-routinemäßigen Stationen,
+  Beiträgen nach dem letzten Ratsbeschluss (z. B. Einwohnerfragen) und
+  fragebezogenen Auszügen langer offener Vorlagen und Pressemitteilungen aus.
+  Alle übrigen Fragen nutzen unverändert die normale Akten-Suche.
+
+### Curated topic pages
+
+Flag `themenseiten` (off by default on prod; requires a materialized dossier
+built by `council/matters.py::build`). Each curated dossier in
+`council/themenakten.py` defines a canonical `page_slug` (for the pilot,
+`stadion-maastrichter-strasse`) so the public topic page lives on the existing
+entity route `/council/thema?slug=<page_slug>` without introducing a new URL.
+
+- **Public endpoint (`GET /api/council/themenakte/{key}`):** Accessible to
+  guests and crawlers just like `GET /api/council/entity/{slug}`. Returns 404
+  when `themenseiten` is off, the key is unknown, or the dossier has not been
+  materialized (`council/themenakten.py::load_dossier` with
+  `allow_compute=False`). Delivers ready-to-render metadata (`key`,
+  `page_slug`, `title`, `description`, `stand`, counts), milestones from
+  `key_matter_keys` (authoritative decision per matter via
+  `_primary_decision`, newest first, with outcome labels and existing
+  summaries), uncapped subtopic lists of public decisions, open templates and
+  press releases (speeches as counts only), and curated `beispielfragen`.
+  Non-public agenda items and non-public deliberations (`is_public = 0`) are
+  excluded. No LLM calls are performed.
+- **Linking metadata:** `GET /api/council/entity/{slug}` and
+  `GET /api/council/decision/{decision_id}` expose an optional `themenakte`
+  object (`key`, `title`, `page_slug`) looked up directly from the materialized
+  dossier tables (`council_curated_dossier_matters`,
+  `council_curated_dossier_items`), or `null` when the flag is off or the
+  record does not belong to a materialized dossier. Related entities in
+  `entity_slugs` keep their own pages and link to `page_slug`.
+- **Pinned Lotti context:** When an authenticated user asks a question via
+  `POST /api/council/ask` from `/council/thema` with a dossier's `page_slug`
+  (and `themenseiten`, `themenakten` and `akten-suche` are active),
+  `council/akte_suche.py::material` and `council/akte_suche.py::kern` receive
+  `dossier_key` pinned directly, so neutral questions and follow-ups without
+  the project name still use the full dossier. Questions matching
+  `is_excluded_query` (e.g. Marschwegstadion or LzO) remain unaffected. Both
+  `council/page_context.py::entity_lines` and `council/qa.py::screen_block`
+  include the dossier's title, description and milestones in the page context.
 
 ## Ausführliche Recherche
 
@@ -335,8 +428,8 @@ Ergebnis-Badges, die Positionen als Karten mit Parteipunkt und Haltung und
 die nächsten Schritte mit Kalenderblatt. Die Bewegung eines Bausteins
 beginnt erst, wenn er im Bild ist (`lib/use-im-bild.ts`). Sie bekommt die Daten als Stromrahmen `blocks` und, für einen wieder
 geöffneten Bericht, unter `sources.bausteine`. Belegnummern und Sprungmarken
-stammen weiter aus der Markdown-Fassung, die auch die Mail und die
-Teilen-Seite zeigen. Die iOS-App zeichnet die Bausteine genauso
+stammen weiter aus der Markdown-Fassung, die auch die Mail zeigt; die
+Teilen-Seite zeichnet die Bausteine wie das Gespräch. Die iOS-App zeichnet die Bausteine genauso
 (`ios/Packages/RatslotseFeatures/Sources/RatslotseFeatures/ReportBlocksView.swift`,
 Lesen der Daten in
 `ios/Packages/RatslotseAPI/Sources/RatslotseAPI/ReportBlocks.swift`); die Regeln zum Lesen sind dort ein zweites
@@ -455,6 +548,27 @@ beantworten lassen (`council/vorschlagsfragen.py`,
 und dann gespeichert (`page_questions`), neu nur bei geänderten Unterlagen.
 Ein Aufruf kostet rund 0,0005 $. Die feste erste Frage „Worum geht es dabei in
 einfachen Worten?“ bleibt.
+
+## Geteilte Antworten
+
+Geteilt wird die ganze Antwort, nicht nur ihr Text (Tim, 08.12.2026). Nach dem
+Streamen hält `_antwort_festhalten` die Server-Kopie fest: die zitierten
+Beschlüsse in derselben Form wie im Gespräch (`_qa_source`, mit Betrag,
+Fraktionen und Ort), die übrigen Treffer (`more_sources`), Debatten, Presse,
+Anlagen, Grafik, Geschäftsordnung und alles aus `ANTWORT_BEILAGEN`: Fragetyp,
+Beleglage, Ausblick, Tagesordnung, Alter der Belege, Verlauf, Eckdaten und
+Steckbriefe. Die Parteien kommen nach, sobald der Parteien-Baustein lädt. Ein
+geteilter Recherche-Bericht nimmt seine Bausteine mit. Die Lesehilfen der
+Tabellen rechnet `GET /qa-share/{token}` beim Lesen aus dem Text, deshalb
+zeigen auch früher geteilte Antworten sie.
+
+Die Seite `/g` (`components/geteilte-antwort.tsx`) zeichnet das mit denselben
+Bausteinen wie das Gespräch, in derselben Reihenfolge; was beide brauchen,
+liegt in `components/antwort-beilagen.tsx`. In der App zeichnet
+`SharedAnswerView` die geteilte Antwort mit denselben Bausteinen wie eine
+gestellte. Was es nur im Gespräch gibt, bleibt dort: Suchweg, das Angebot
+einer Gründlichen Recherche, Anschlussfragen. Ältere geteilte Antworten haben
+weniger Felder; die Seite zeigt dann, was da ist.
 
 ## Modelle und Datenschutz
 

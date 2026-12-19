@@ -8,7 +8,7 @@ import { KiStern } from "@/components/ki-stern";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter, notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, ExternalLink, FileText, FileDown, GitCompareArrows, Leaf, Tag, Euro } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bell, ChevronDown, ChevronUp, ExternalLink, FileText, FileDown, GitCompareArrows, Leaf, Tag, Euro } from "lucide-react";
 import { DecisionDetail, CouncilDecision } from "@/lib/types";
 import { Card, DetailSkeleton, formatDate } from "@/components/ui";
 import { MeineNotiz } from "@/components/notiz/meine-notiz";
@@ -16,6 +16,7 @@ import { useFeature } from "@/lib/features";
 import { OutcomeDot, OUTCOME_META, voteLabel, VoteBar, FieldBadge, PartyBadge, DecisionLinkCard, ImportanceMeter, formatEuro, normalizeParty, PartyAttendanceBadge } from "@/components/decision-ui";
 import { decisionHref, fragenHref, themaHref, sitzungHref } from "@/lib/routes";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
+import { ThemenakteVerweis } from "@/components/themenakte";
 import { apiUrl, istNichtGefunden } from "@/lib/api";
 import { shortCommittee } from "@/lib/committees";
 import { ShareButton } from "@/components/share-button";
@@ -31,6 +32,45 @@ import { cn } from "@/lib/utils";
 import { useFetch, type Initial } from "@/lib/use-fetch";
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { useErklaerAnker } from "@/lib/erklaer-anker";
+import { useAuth } from "@/lib/auth";
+import { mitRuecksprung } from "@/lib/public-routes";
+
+/** Prefer a topic named in the official title. Entity order alone reflects
+ *  popularity across the archive, not relevance to this decision. */
+function ThemaFolgenGast({ detail }: { detail: DecisionDetail }) {
+  const { user, loading, authFehler } = useAuth();
+  if (loading || user || authFehler) return null;
+  const { title, policy_tags } = detail.decision;
+  const subject = title?.toLocaleLowerCase("de") ?? "";
+  const names = [...detail.entities.map((e) => e.name), ...policy_tags]
+    .map((name) => name.trim()).filter((name) => name.length >= 2 && name.length <= 80);
+  const position = (name: string) => subject.indexOf(name.toLocaleLowerCase("de"));
+  const thema = names.filter((name) => position(name) >= 0)
+    .sort((a, b) => position(a) - position(b) || b.length - a.length)[0] ?? names[0];
+  if (!thema) return null;
+  const ziel = `/topics?neu=${encodeURIComponent(thema)}`;
+  return (
+    <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-[7px] sm:px-4 sm:py-2.5 print:hidden">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <Bell className="h-[18px] w-[18px] shrink-0 text-primary" aria-hidden="true" />
+        <p className="min-w-0 text-sm font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
+          <span className="hidden sm:inline">Neuigkeiten zu „</span>
+          {thema}
+          <span className="hidden sm:inline">“</span>
+        </p>
+      </div>
+      <Link
+        href={mitRuecksprung("/register", ziel)}
+        prefetch={false}
+        aria-label={`Neuigkeiten zu „${thema}“ kostenlos verfolgen`}
+        className="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:min-h-9"
+      >
+        <span className="sm:hidden">Verfolgen</span>
+        <span className="hidden sm:inline">Kostenlos verfolgen</span>
+      </Link>
+    </div>
+  );
+}
 
 function MetaCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -899,6 +939,7 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
           {d.title}
         </h1>
         <DecisionTags key={d.id} detail={data} />
+        {data.themenakte && <ThemenakteVerweis akte={data.themenakte} className="mt-3" />}
       </div>
 
       <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px] weit:grid-cols-[minmax(0,1fr)_300px_360px] ultra:grid-cols-[minmax(0,1fr)_340px_520px]">
@@ -909,7 +950,10 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
         <div className="min-w-0 space-y-3">
           {d.simple_summary && <SimpleSummaryHero text={d.simple_summary} />}
 
+          {d.simple_summary && d.kind !== "subvote" && <ThemaFolgenGast detail={data} />}
+
           {d.official_text && <OfficialTextCard text={d.official_text} />}
+          {!d.simple_summary && d.kind !== "subvote" && <ThemaFolgenGast detail={data} />}
 
           {/* P1: Die Planzeichnung aus der Vorlage — ein B-Plan-Beschluss lebt
               vom Bild. Thumb inline, Klick öffnet das volle Blatt. */}

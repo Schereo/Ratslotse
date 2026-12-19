@@ -247,7 +247,8 @@ export function zahlTeile(wert: unknown): ZahlTeile | null {
   };
 }
 
-const ZAHL_ZELLE = /^[+−-]?\s*[\d.,]+\s*(%|€|Mio\.?|Mrd\.?|Tsd\.?|ha|m²|m)?(\s*(€|Mio\.? €|Mrd\.? €))?$/;
+// „154,9 Millionen Euro“ und „445 Prozent“ schreibt das Antwort-Modell aus (Tabellen in der Antwort).
+const ZAHL_ZELLE = /^[+−-]?\s*[\d.,]+\s*(%|€|Euro|Prozent|Mio\.?|Mrd\.?|Millionen|Milliarden|Tsd\.?|ha|m²|m)?(\s*(€|Euro|Mio\.? €|Mrd\.? €))?$/;
 
 /** Which table columns hold numbers — those are set right-aligned, so digits line up. */
 export function zahlenSpalten(spalten: number, reihen: unknown[][]): boolean[] {

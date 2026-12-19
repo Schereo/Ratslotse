@@ -17,7 +17,6 @@
 // Gegenprobe des Ergebnishaushalts, die Prüfung die des ganzen Abschlusses.
 // Die des Finanzhaushalts steht dort, wo ihr Plan steht.
 
-import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { QuellenSchluessel } from "@/lib/haushalt-quellen";
@@ -26,8 +25,11 @@ import { Abschnitte, ANKER_KLASSE } from "@/components/haushalt/abschnitte";
 import { SchrittKicker, SchrittWeiter } from "@/components/haushalt/schritt-weiter";
 import { SchrittPfad } from "@/components/haushalt/schritt-pfad";
 import { Seitenbuehne, SeitenbuehneLaedt, ZaehlZahl } from "@/components/haushalt/seitenbuehne";
-import { InvestitionsplanAbschnitt } from "@/components/haushalt/section-investitionsplan";
-import { GebautAbschnitt } from "@/components/haushalt/section-gebaut";
+import { InvestitionsplanAbschnitt, planBestand, PROGRAMM_URL } from "@/components/haushalt/section-investitionsplan";
+import { ANLAGEN_URL, GebautAbschnitt, gebautBestand } from "@/components/haushalt/section-gebaut";
+import { useFetch } from "@/lib/use-fetch";
+import type { ProgrammDaten } from "@/lib/haushalt-investitionsprogramm";
+import type { GebautDaten } from "@/lib/haushalt-gebaut";
 import { FinanzhaushaltPlan } from "@/components/haushalt/finanzhaushalt-plan";
 
 /** Ausgeschrieben, nicht zusammengesetzt: `tests/test_quellen_dokumente.py`
@@ -43,12 +45,14 @@ const MARKEN = [
 ];
 
 function InvestitionenInner() {
-  // Die Zahlen der Bühne kommen aus den beiden Abschnitten selbst
-  // (`onBestand`) — dieselben Antworten, die unten Vorhaben-Listen und
-  // NahtSäulen tragen. Kein zweiter Abruf, keine zweite Wahrheit.
+  // Die Zahlen der Bühne: dieselben Antworten, die unten Vorhaben-Listen und
+  // NahtSäulen tragen, mit den Funktionen der Abschnitte gerechnet —
+  // geteilte Abrufe, schon im Server-HTML.
   // `undefined` = lädt, `null` = entschieden nichts — dann keine Bühne.
-  const [plan, setPlan] = useState<{ vorhaben: number; von: number; bis: number } | null | undefined>(undefined);
-  const [gebaut, setGebaut] = useState<{ jahrgaenge: number; luecken: number[] } | null | undefined>(undefined);
+  const programm = useFetch<ProgrammDaten>(PROGRAMM_URL, { shared: true });
+  const anlagen = useFetch<GebautDaten>(ANLAGEN_URL, { shared: true });
+  const plan = programm.loading ? undefined : planBestand(programm.data);
+  const gebaut = anlagen.loading ? undefined : gebautBestand(anlagen.data);
   return (
     // KEIN gemeinsames `year`: Der Plan zeigt den gewählten Jahrgang (`?year=`),
     // das Ist den jüngsten abgeflossenen — die liegen naturgemäß auseinander,
@@ -111,14 +115,14 @@ function InvestitionenInner() {
         <Abschnitte marken={MARKEN} />
 
         <section id="plan" className={ANKER_KLASSE}>
-          <InvestitionsplanAbschnitt onBestand={setPlan} />
+          <InvestitionsplanAbschnitt />
           <div className="mt-4">
             <FinanzhaushaltPlan />
           </div>
         </section>
 
         <section id="gebaut" className={`${ANKER_KLASSE} border-t border-border pt-4`}>
-          <GebautAbschnitt onBestand={setGebaut} />
+          <GebautAbschnitt />
         </section>
 
         <SchrittWeiter href="/haushalt/investitionen" />

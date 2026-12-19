@@ -9,7 +9,7 @@ sidebar:
 
 Diese Seite entsteht aus `kern/jobs.py` (`python scripts/docs_reference.py`). Wer sie von Hand ändert, verliert die Änderung beim nächsten Lauf; `tests/test_docs_current.py` hält sie gegen das Register.
 
-Die Zeitpläne selbst stehen in der crontab des Servers, nicht im Repo. Das Register ist ihre lesbare Entsprechung: Es speist die Überfällig-Ampel im Admin-Panel (*Statistik → Cron-Jobs*) und den täglichen Herzschlag, der schweigende Jobs meldet. Wie die Jobs zusammenhängen, steht unter [Betrieb](/docs/betrieb/#geplante-jobs-cron).
+Die Zeitpläne selbst stehen in der crontab des Servers, nicht im Repo. Das Register ist ihre lesbare Entsprechung: Es speist die Überfällig-Ampel im Admin-Panel (*Betrieb → Cron-Jobs*) und den täglichen Herzschlag, der schweigende Jobs meldet. Wie die Jobs zusammenhängen, steht unter [Betrieb](/docs/betrieb/#geplante-jobs-cron).
 
 | Job | Was er tut | Takt | Überfällig nach |
 |---|---|---|---|

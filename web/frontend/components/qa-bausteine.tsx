@@ -17,7 +17,7 @@
 import { teileKursiv } from "@/lib/kursiv";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, ChevronDown, ChevronUp, ExternalLink, FileDown, FileText, Landmark, MessageSquarePlus, MessagesSquare, Newspaper, type LucideIcon } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronDown, ChevronUp, ExternalLink, FileDown, FileText, Landmark, Loader2, MessageSquarePlus, MessagesSquare, Newspaper, type LucideIcon } from "lucide-react";
 import { vielfaeltigeAuswahl } from "@/lib/debatten";
 import { cn } from "@/lib/utils";
 import { personHref } from "@/lib/routes";
@@ -30,12 +30,17 @@ import {
   CITE_EXACT_RE, CITE_SOURCE, citationIds, datenEindeutschen, fmtDatumKurz,
 } from "@/lib/qa-belege";
 import { markiereBegriffe } from "@/components/glossary-text";
+import { Marke, RICHTUNG, TabellenLegende } from "@/components/tabellen-lesehilfen";
+import { istTabellenZeile, leseTabelle } from "@/lib/antwort-tabelle";
+import { tabellenAuswertung, zahlenSpalten } from "@/lib/bausteine";
 import {
   hasNameSignal, namensWoerterDavor, parteiAusListenpunkt, parteienPassen, parteiKuerzel, perPartei, personBadgeLabel, perVollname,
 } from "@/lib/person-badge";
 import { api, apiUrl } from "@/lib/api";
 import type { ApiAntwort } from "@/lib/vertrag";
 import { Zeitreihe } from "@/components/grafik/zeitreihe";
+import { SuchwegKlappe, SuchwegListe } from "@/components/suchweg";
+import type { SuchwegEintrag } from "@/lib/qa-schritte";
 
 /* ------------------------------ Typen ------------------------------ */
 
@@ -458,7 +463,7 @@ export type ParteiMeinung = {
  * Seite gibt es kein Peek — dort verlinkt `quelleHref` auf die Quellenliste.
  */
 export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
-  anlBuchstaben, onAnlage, anlageHref, ankerPrefix, berichtKoepfe, personen }: {
+  anlBuchstaben, onAnlage, anlageHref, ankerPrefix, berichtKoepfe, personen, tabellenHilfen }: {
   text: string; idToNum: Map<number, number>;
   onJump?: (id: number) => void;
   quelleHref?: (nummer: number) => string;
@@ -473,6 +478,9 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
   /** Personen-Lexikon für Zugehörigkeits-Badges hinter Namen (Tims Wunsch
    *  12.08.) — ohne Angabe lädt die Komponente es selbst (Modul-Cache). */
   personen?: PersonEintrag[];
+  /** Je Markdown-Tabelle ihre Lesehilfen vom Server, in Lesereihenfolge
+   *  (`table_analysis`, council/report_table.analyse_answer). */
+  tabellenHilfen?: unknown[] | null;
 }) {
   const lexikon = usePersonenLexikon();
   const personenEff = personen ?? lexikon;
@@ -578,6 +586,9 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
   // Laufender Kopf-Index über ALLE Blöcke — muss mit berichtAbschnitte()
   // deckungsgleich zählen, sonst springen die Chips daneben.
   let kopfIndex = -1;
+  // Laufender Tabellen-Index: die i-te Tabelle bekommt die i-ten Lesehilfen —
+  // der Server schneidet die Tabellen genauso (report_table.markdown_tables).
+  let tabellenIndex = -1;
   const inline = (chunk: string, keyBase: string) => {
     const parts = chunk.split(BELEG_SPLIT_RE);
     return parts.map((part, i) => {
@@ -644,7 +655,7 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
       {bloecke.map((block, bi) => {
         // Drei Zeilenarten: „## "-Zwischenüberschrift (Task 32, lange
         // Antworten zu großen Themen), „- "-Listenzeile, Fließtext.
-        const gruppen: { art: "kopf" | "unterkopf" | "liste" | "text"; zeilen: string[] }[] = [];
+        const gruppen: { art: "kopf" | "unterkopf" | "liste" | "tabelle" | "text"; zeilen: string[] }[] = [];
         for (const z of block.split("\n")) {
           // Listen: „- " laut Prompt, „* " (auch verschachtelt) liefern die
           // Modelle im langen Recherche-Bericht trotzdem gelegentlich.
@@ -652,11 +663,14 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
           // OHNE Anker: Die Sprungmarken zählen nur „## "-Köpfe, ein
           // mitgezählter Unterkopf verschöbe alle Chips (Tims Befund: die
           // Rauten standen als Rohtext in der Antwort).
-          const art = z.trim().startsWith("## ") ? "kopf" as const
+          // Tabellen (Schalter `antwort-tabellen`): jede Zeile, die mit „|“
+          // beginnt, gehört zum selben Tabellen-Block (lib/antwort-tabelle.ts).
+          const art = istTabellenZeile(z) ? "tabelle" as const
+            : z.trim().startsWith("## ") ? "kopf" as const
             : /^#{1,6}\s+/.test(z.trim()) ? "unterkopf" as const
             : /^[-*]\s+/.test(z.trim()) ? "liste" as const : "text" as const;
           const g = gruppen[gruppen.length - 1];
-          if (g && g.art === art && art === "liste") g.zeilen.push(z);
+          if (g && g.art === art && (art === "liste" || art === "tabelle")) g.zeilen.push(z);
           else if (g && g.art === art && art === "text") g.zeilen.push(z);
           else gruppen.push({ art, zeilen: [z] });
         }
@@ -680,6 +694,10 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
                       : "mt-2.5 text-lese font-semibold tracking-tight")}>
                   {inline(g.zeilen[0].trim().replace(/^#{1,6}\s+/, ""), `${bi}-${gi}`)}
                 </span>
+              ) : g.art === "tabelle" ? (
+                <AntwortTabelleBlock key={gi} zeilen={g.zeilen}
+                  hilfen={tabellenHilfen?.[++tabellenIndex]}
+                  zelle={(t, k) => inline(t, `${bi}-${gi}-${k}`)} />
               ) : g.art === "liste" ? (
                 <ul key={gi} className="my-1.5 space-y-1 pl-1">
                   {g.zeilen.filter((z) => z.trim()).map((z, zi) => (
@@ -706,17 +724,85 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
 }
 
 /**
- * Antworttext der geteilten Seite (app/g): Die Nummerierung folgt der
- * gespeicherten Quellen-Reihenfolge — die steht im Snapshot bereits in
- * Zitat-Reihenfolge. Eigene Komponente, damit die Server-Seite nur ein
- * schlichtes id-Array über die Grenze reichen muss und keine Map.
+ * Eine Tabelle in der Antwort — dieselbe Optik wie der Tabellen-Baustein der
+ * Recherche (components/bericht-bausteine.tsx), aber die Zellen laufen durch
+ * den Antwort-Renderer: Belegchips, Fettdruck, Personen und Fachwörter wie im
+ * Fließtext. Zahlenspalten rechtsbündig, die erste Spalte benennt die Zeile.
+ * Breiter als die Spalte? Dann scrollt die Tabelle, nicht die Seite.
+ *
+ * Mit den Lesehilfen des Servers (`hilfen`, report_table.analyse_answer):
+ * ist die erste Spalte Zeit, steht zwischen zwei Zeilen ein Streifen mit
+ * Abstand und Veränderung; kleinster und größter Wert je Spalte sind
+ * markiert. Während die Antwort noch schreibt, gibt es sie nicht — die
+ * Zeilenzahl passt dann nicht, und die Tabelle steht ohne.
  */
-export function GeteilterAntwortText({ text, quellenIds, attachments }: {
-  text: string; quellenIds: number[]; attachments?: AnlagenHinweis[];
+function AntwortTabelleBlock({ zeilen, zelle, hilfen }: {
+  zeilen: string[];
+  zelle: (text: string, key: string) => React.ReactNode;
+  hilfen?: unknown;
 }) {
-  const idToNum = new Map(quellenIds.map((id, i) => [id, i + 1] as const));
-  return <AntwortText text={text} idToNum={idToNum}
-    anlBuchstaben={anlagenBuchstaben(text, attachments)} />;
+  const t = leseTabelle(zeilen);
+  if (!t) return null;
+  const ohneBelege = (w: string) => w.replace(new RegExp(String.raw`\s*(${CITE_SOURCE}|${ANL_SOURCE})`, "g"), "").trim();
+  const rechts = zahlenSpalten(t.kopf.length, t.zeilen.map((r) => r.map(ohneBelege)))
+    .map((r, j) => r && j > 0);
+  const a = hilfen ? tabellenAuswertung({ auswertung: hilfen }, t.zeilen.length, t.kopf.length) : null;
+  return (
+    // So breit wie ihr Inhalt, nicht wie die Spalte: Zwei Spalten über
+    // 1000 px ließen ein Loch zwischen Jahr und Wert. Auf dem Telefon volle
+    // Breite.
+    <span className="my-3 block max-w-full whitespace-normal sm:w-fit">
+      <span className="block overflow-x-auto rounded-xl border border-border/70 bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:min-w-[24rem]">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr className="bg-muted/40">{t.kopf.map((k, j) => (
+              <th key={j} scope="col" className={cn("border-b border-border px-2 py-2 font-mono text-[10px] font-semibold uppercase text-muted-foreground sm:px-4 sm:py-2.5 sm:text-[11px] sm:tracking-wider",
+                rechts[j] ? "text-right" : "text-left")}>{zelle(k, `k${j}`)}</th>
+            ))}</tr>
+          </thead>
+          <tbody>
+            {t.zeilen.map((r, i) => {
+              const zwischen = Boolean(a && (a.abstand[i] || a.spalten.some((s) => s?.delta[i])));
+              return (
+                <Fragment key={i}>
+                  {zwischen && a && (
+                    // Zwischen zwei Zeilen: der Abstand in der Zeit und die Veränderung jedes Werts.
+                    <tr className="border-y border-border/50 bg-muted/40 font-mono text-[11px]">
+                      {t.kopf.map((_, j) => {
+                        const delta = a.spalten[j]?.delta[i];
+                        return (
+                          <td key={j} className={cn("whitespace-nowrap px-2 py-[3px] tabular-nums sm:px-4", rechts[j] && "text-right",
+                            j === 0 ? "text-muted-foreground" : delta ? RICHTUNG[delta.richtung] : "")}>
+                            {j === 0 ? a.abstand[i] : delta?.text}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  )}
+                  <tr className={cn("transition-colors duration-tipp hover:bg-muted/40",
+                    !a?.zwischen && "border-b border-border/60 last:border-0")}>
+                    {r.map((w, j) => {
+                      const marke = a?.spalten[j]?.max.has(i) ? "max" : a?.spalten[j]?.min.has(i) ? "min" : null;
+                      return (
+                        <td key={j} className={cn("px-2 py-2 align-top text-foreground sm:px-4 sm:py-2.5",
+                          j === 0 && "font-semibold",
+                          rechts[j] && "whitespace-nowrap text-right tabular-nums")}>
+                          {marke ? <Marke art={marke}>{zelle(w, `${i}-${j}`)}</Marke> : zelle(w, `${i}-${j}`)}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </span>
+      {/* w-0 + min-w-full: Die Legende bricht in der Breite der Tabelle um,
+          statt sie mit ihrer langen Zeile über die ganze Spalte zu ziehen. */}
+      {a && <TabellenLegende a={a} className="mt-2 sm:w-0 sm:min-w-full" />}
+    </span>
+  );
 }
 
 /* ------------------------ Belege-Bausteine -------------------------- */
@@ -1312,24 +1398,47 @@ export function parteiDot(label: string): { bg: string; ring: boolean } {
 }
 
 /**
- * Die verdichteten Fraktions-Positionen (RG-09). `parteien === null` heißt
- * „wird gerade geladen" — auf der geteilten Seite gibt es diesen Zustand
- * nicht, dort kommen die Positionen aus dem Snapshot.
+ * Die verdichteten Fraktions-Positionen (RG-09).
+ *
+ * Beim Laden zeigt die Karte den echten Suchweg (`SuchwegListe`) statt blinder
+ * Skelett-Balken und blendet jede fertige Fraktion live ein, sobald sie aus dem
+ * Strom kommt. Danach klappt der Suchweg leise an den Fuß der Karte ein —
+ * auf der geteilten Seite (`app/g`) fehlt er und die Karte steht wie gewohnt.
  */
-export function ParteienListe({ parties, ohneBeitraege = [], onFrageStellen }: {
+export function ParteienListe({
+  parties,
+  ohneBeitraege = [],
+  onFrageStellen,
+  laedt = false,
+  suchweg = [],
+}: {
   parties: ParteiMeinung[] | null;
   ohneBeitraege?: string[];
   onFrageStellen?: (text: string) => void;
+  /** Solange der Strom läuft — auch wenn erste Fraktionen schon da sind. */
+  laedt?: boolean;
+  /** Suchweg der Auswertung: beim Laden offen, danach leise aufklappbar. */
+  suchweg?: SuchwegEintrag[];
 }) {
   // Klick auf die Zeile klappt die verdichteten Original-Beiträge auf
   // (Tims Wunsch: „auf die Partei klicken, um alle Beiträge zu sehen").
   const [offen, setOffen] = useState<string | null>(null);
-  const daten = [...new Set((parties ?? []).map((p) => p.kernaussage?.date).filter(Boolean))];
+  const laedtAktiv = laedt || parties === null;
+  const liste = parties ?? [];
+  const daten = [...new Set(liste.map((p) => p.kernaussage?.date).filter(Boolean))];
   // In den Ausschüssen reden auch Verbände und beratende Mitglieder (NABU,
   // BUND, Ortslandvolkverband) — seit die Beiträge über die belegten
   // Beschlüsse kommen, oft ein Drittel der Zeilen. „13 Fraktionen" wäre dann
   // schlicht falsch gezählt.
-  const nurFraktionen = (parties ?? []).every((p) => parteiKuerzel(p.party) !== "Rat");
+  const nurFraktionen = liste.every((p) => parteiKuerzel(p.party) !== "Rat");
+  const kopfRechts = laedtAktiv
+    ? (liste.length === 0
+        ? "Debatten werden ausgewertet …"
+        : `${liste.length} ${liste.length === 1
+            ? (nurFraktionen ? "Fraktion" : "Stimme")
+            : (nurFraktionen ? "Fraktionen" : "Fraktionen und Verbände")} · weitere folgen …`)
+    : (`${liste.length} ${nurFraktionen ? "Fraktionen" : "Fraktionen und Verbände"}`
+        + (daten.length === 1 ? ` · Sitzung ${daten[0]}` : ""));
   return (
     <div className="rounded-xl border border-border bg-card p-3.5 shadow-sm print:break-inside-avoid">
       {/* Umbrechen statt quetschen: Bei 320 px passen Kicker und Zählung
@@ -1339,117 +1448,124 @@ export function ParteienListe({ parties, ohneBeitraege = [], onFrageStellen }: {
           Aus den Ratsdebatten
         </p>
         <p className="text-[10.5px] text-muted-foreground">
-          {parties === null ? "Positionen werden zusammengefasst …"
-            : `${parties.length} ${nurFraktionen ? "Fraktionen" : "Fraktionen und Verbände"}`
-              + (daten.length === 1 ? ` · Sitzung ${daten[0]}` : "")}
+          {kopfRechts}
         </p>
       </div>
-      {parties === null ? (
-        <div aria-hidden className="mt-3 flex animate-pulse flex-col gap-3.5">
-          {[34, 28, 40].map((w, i) => (
-            <div key={i} className="flex gap-2.5">
-              <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-skeleton" />
-              <span className="flex flex-1 flex-col gap-1.5">
-                <span className="h-2.5 rounded bg-skeleton" style={{ width: `${w}%` }} />
-                <span className="h-2 w-[92%] rounded bg-skeleton/70" />
-                {i !== 1 && <span className="h-2 w-[60%] rounded bg-skeleton/70" />}
-              </span>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <>
-          <div className="mt-2 flex flex-col divide-y divide-border/60">
-            {parties.map((p) => {
-              const dot = parteiDot(p.party);
-              const aufklappbar = (p.beitraege_liste?.length ?? 0) > 0;
-              const istOffen = offen === p.party;
-              return (
-                <div key={p.party} role={aufklappbar ? "button" : undefined}
-                  tabIndex={aufklappbar ? 0 : undefined} aria-expanded={aufklappbar ? istOffen : undefined}
-                  onClick={() => aufklappbar && setOffen(istOffen ? null : p.party)}
-                  onKeyDown={(e) => { if (aufklappbar && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setOffen(istOffen ? null : p.party); } }}
-                  className={cn("group relative -mx-1.5 flex gap-2.5 rounded-lg px-1.5 py-2.5 transition-colors lg:hover:bg-primary/5",
-                    aufklappbar && "cursor-pointer")}>
-                  <span aria-hidden className="mt-[5px] h-2 w-2 shrink-0 rounded-full"
-                    style={{ background: dot.bg, boxShadow: dot.ring ? "inset 0 0 0 1px rgba(0,0,0,0.15)" : undefined }} />
-                  <div className="min-w-0 flex-1">
-                    {/* Die Kopfzeile BRICHT UM, statt die Seite zu verbreitern
-                        (02.10.2026, 375 px: „Bündnis 90/Die Grünen · dagegen ·
-                        12 Beiträge · Dazu fragen" ragte 32 px über den Rand,
-                        der Name stand trotzdem auf drei Zeilen). Jedes Stück
-                        bleibt für sich ganz; was nicht mehr passt, rutscht in
-                        die nächste Zeile — „Dazu fragen" dort an den rechten
-                        Rand, wo es auch in den kurzen Zeilen steht.
+      {liste.length > 0 && (
+        <div className="mt-2 flex flex-col divide-y divide-border/60">
+          {liste.map((p) => {
+            const dot = parteiDot(p.party);
+            const aufklappbar = (p.beitraege_liste?.length ?? 0) > 0;
+            const istOffen = offen === p.party;
+            return (
+              <div key={p.party} role={aufklappbar ? "button" : undefined}
+                tabIndex={aufklappbar ? 0 : undefined} aria-expanded={aufklappbar ? istOffen : undefined}
+                onClick={() => aufklappbar && setOffen(istOffen ? null : p.party)}
+                onKeyDown={(e) => { if (aufklappbar && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setOffen(istOffen ? null : p.party); } }}
+                className={cn(
+                  "group relative -mx-1.5 flex gap-2.5 rounded-lg px-1.5 py-2.5 transition-colors lg:hover:bg-primary/5",
+                  aufklappbar && "cursor-pointer",
+                  laedtAktiv && "motion-safe:animate-fade-up",
+                )}>
+                <span aria-hidden className="mt-[5px] h-2 w-2 shrink-0 rounded-full"
+                  style={{ background: dot.bg, boxShadow: dot.ring ? "inset 0 0 0 1px rgba(0,0,0,0.15)" : undefined }} />
+                <div className="min-w-0 flex-1">
+                  {/* Die Kopfzeile BRICHT UM, statt die Seite zu verbreitern
+                      (02.10.2026, 375 px: „Bündnis 90/Die Grünen · dagegen ·
+                      12 Beiträge · Dazu fragen" ragte 32 px über den Rand,
+                      der Name stand trotzdem auf drei Zeilen). Jedes Stück
+                      bleibt für sich ganz; was nicht mehr passt, rutscht in
+                      die nächste Zeile — „Dazu fragen" dort an den rechten
+                      Rand, wo es auch in den kurzen Zeilen steht.
 
-                        Mit Maus (`desk`) zeigt sich der Knopf erst beim Hover.
-                        Im Fluss belegte er dann, umgebrochen, eine UNSICHTBARE
-                        Zeile — ein Loch zwischen Name und Position. Dort sitzt
-                        er deshalb absolut oben rechts in freigehaltenem Raum. */}
-                    <div className={cn("relative flex flex-wrap items-center gap-x-2 gap-y-1",
-                      onFrageStellen && "desk:pr-24")}>
-                      <p className="text-[12.5px] font-bold">{p.party}</p>
-                      {p.stance && HALTUNG_BADGE[p.stance] && (
-                        <span className={cn("whitespace-nowrap rounded-full px-2 py-px text-[10px] font-semibold",
-                          HALTUNG_BADGE[p.stance].cls)}>
-                          {HALTUNG_BADGE[p.stance].label}
-                        </span>
-                      )}
-                      {/* Ehrlichkeit zur Datenbasis: aus wie vielen Wortbeiträgen
-                          die Position verdichtet ist (Tims Befund 10.08.). */}
-                      {p.contributions > 0 && (
-                        <span className="inline-flex items-center gap-0.5 whitespace-nowrap font-mono text-[10px] text-muted-foreground">
-                          {p.contributions === 1 ? "1 Beitrag" : `${p.contributions} Beiträge`}
-                          {aufklappbar && (
-                            <ChevronDown aria-hidden
-                              className={cn("h-3 w-3 transition-transform", istOffen && "rotate-180")} />
-                          )}
-                        </span>
-                      )}
-                      {!p.unanimous && (
-                        <span className="whitespace-nowrap rounded-full bg-amber-100 px-2 py-px text-[10px] font-semibold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-                          uneinheitlich
-                        </span>
-                      )}
-                      {onFrageStellen && (
-                        <button type="button"
-                          onClick={(e) => { e.stopPropagation(); onFrageStellen(`Was sagt ${p.party} dazu im Detail?`); }}
-                          className="ml-auto inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10.5px] text-muted-foreground transition-opacity hover:text-foreground desk:absolute desk:right-0 desk:top-0 desk:opacity-0 desk:group-hover:opacity-100 desk:focus:opacity-100"
-                          title={`Was sagt ${p.party} dazu im Detail?`}>
-                          <MessageSquarePlus className="h-3 w-3" aria-hidden /> Dazu fragen
-                        </button>
-                      )}
-                    </div>
-                    <p className="mt-0.5 text-[12.5px] leading-relaxed text-foreground/90">
-                      {p.position}{!p.unanimous && p.note ? ` — ${p.note}` : ""}
-                    </p>
-                    {p.kernaussage && (
-                      <p className="mt-1 text-[12px] italic leading-snug text-muted-foreground">
-                        {p.kernaussage.text}
-                        <span className="font-mono text-[10px] not-italic text-muted-foreground">
-                          {" "}— {p.kernaussage.speaker ? <SprecherName name={p.kernaussage.speaker} party={p.party} date={p.kernaussage.date} /> : "ohne Namen"}{p.kernaussage.date ? `, ${p.kernaussage.date}` : ""}
-                        </span>
-                      </p>
+                      Mit Maus (`desk`) zeigt sich der Knopf erst beim Hover.
+                      Im Fluss belegte er dann, umgebrochen, eine UNSICHTBARE
+                      Zeile — ein Loch zwischen Name und Position. Dort sitzt
+                      er deshalb absolut oben rechts in freigehaltenem Raum. */}
+                  <div className={cn("relative flex flex-wrap items-center gap-x-2 gap-y-1",
+                    onFrageStellen && "desk:pr-24")}>
+                    <p className="text-[12.5px] font-bold">{p.party}</p>
+                    {p.stance && HALTUNG_BADGE[p.stance] && (
+                      <span className={cn("whitespace-nowrap rounded-full px-2 py-px text-[10px] font-semibold",
+                        HALTUNG_BADGE[p.stance].cls)}>
+                        {HALTUNG_BADGE[p.stance].label}
+                      </span>
                     )}
-                    {istOffen && p.beitraege_liste && (
-                      <ul className="mt-2 space-y-2 border-l-2 border-border/70 pl-2.5">
-                        {p.beitraege_liste.map((b, bi) => (
-                          <li key={bi} className="text-[12px] leading-snug">
-                            <p className="font-mono text-[10px] text-muted-foreground">
-                              {b.speaker ? <SprecherName name={b.speaker} party={p.party} date={b.date} /> : "Ohne Namen"} · {b.date}
-                              {b.committee ? ` · ${b.committee}` : ""}
-                            </p>
-                            <p className="mt-0.5 text-muted-foreground">{b.text}{b.text.length >= 300 ? "…" : ""}</p>
-                          </li>
-                        ))}
-                      </ul>
+                    {/* Ehrlichkeit zur Datenbasis: aus wie vielen Wortbeiträgen
+                        die Position verdichtet ist (Tims Befund 10.08.). */}
+                    {p.contributions > 0 && (
+                      <span className="inline-flex items-center gap-0.5 whitespace-nowrap font-mono text-[10px] text-muted-foreground">
+                        {p.contributions === 1 ? "1 Beitrag" : `${p.contributions} Beiträge`}
+                        {aufklappbar && (
+                          <ChevronDown aria-hidden
+                            className={cn("h-3 w-3 transition-transform", istOffen && "rotate-180")} />
+                        )}
+                      </span>
+                    )}
+                    {!p.unanimous && (
+                      <span className="whitespace-nowrap rounded-full bg-amber-100 px-2 py-px text-[10px] font-semibold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                        uneinheitlich
+                      </span>
+                    )}
+                    {onFrageStellen && (
+                      <button type="button"
+                        onClick={(e) => { e.stopPropagation(); onFrageStellen(`Was sagt ${p.party} dazu im Detail?`); }}
+                        className="ml-auto inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10.5px] text-muted-foreground transition-opacity hover:text-foreground desk:absolute desk:right-0 desk:top-0 desk:opacity-0 desk:group-hover:opacity-100 desk:focus:opacity-100"
+                        title={`Was sagt ${p.party} dazu im Detail?`}>
+                        <MessageSquarePlus className="h-3 w-3" aria-hidden /> Dazu fragen
+                      </button>
                     )}
                   </div>
+                  <p className="mt-0.5 text-[12.5px] leading-relaxed text-foreground/90">
+                    {p.position}{!p.unanimous && p.note ? ` — ${p.note}` : ""}
+                  </p>
+                  {p.kernaussage && (
+                    <p className="mt-1 text-[12px] italic leading-snug text-muted-foreground">
+                      {p.kernaussage.text}
+                      <span className="font-mono text-[10px] not-italic text-muted-foreground">
+                        {" "}— {p.kernaussage.speaker ? <SprecherName name={p.kernaussage.speaker} party={p.party} date={p.kernaussage.date} /> : "ohne Namen"}{p.kernaussage.date ? `, ${p.kernaussage.date}` : ""}
+                      </span>
+                    </p>
+                  )}
+                  {istOffen && p.beitraege_liste && (
+                    <ul className="mt-2 space-y-2 border-l-2 border-border/70 pl-2.5">
+                      {p.beitraege_liste.map((b, bi) => (
+                        <li key={bi} className="text-[12px] leading-snug">
+                          <p className="font-mono text-[10px] text-muted-foreground">
+                            {b.speaker ? <SprecherName name={b.speaker} party={p.party} date={b.date} /> : "Ohne Namen"} · {b.date}
+                            {b.committee ? ` · ${b.committee}` : ""}
+                          </p>
+                          <p className="mt-0.5 text-muted-foreground">{b.text}{b.text.length >= 300 ? "…" : ""}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-              );
-            })}
-          </div>
-          <p className="mt-1.5 border-t border-dashed border-border pt-2 text-[10px] leading-normal text-muted-foreground">
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {laedtAktiv ? (
+        <div role="status" aria-live="polite"
+          className={cn(liste.length > 0 ? "mt-2 border-t border-dashed border-border pt-2.5" : "mt-3")}>
+          {suchweg.length > 0 ? (
+            <SuchwegListe eintraege={suchweg} laeuft />
+          ) : (
+            <span className="flex items-center gap-2 text-xs font-semibold text-foreground">
+              <Loader2 className="h-3 w-3 shrink-0 animate-spin text-primary" aria-hidden />
+              Wortbeiträge nach Fraktionen durchsuchen …
+            </span>
+          )}
+        </div>
+      ) : (
+        <div className="mt-1.5 border-t border-dashed border-border pt-2">
+          {suchweg.length > 0 && (
+            <div className="mb-1.5 print:hidden">
+              <SuchwegKlappe eintraege={suchweg} laeuft={false} inKarte />
+            </div>
+          )}
+          <p className="text-[10px] leading-normal text-muted-foreground">
             {/* Vollständigkeits-Ehrlichkeit (Tims Direktive): fehlende Fraktionen
                 benennen statt still weglassen. */}
             {ohneBeitraege.length > 0 && (
@@ -1457,7 +1573,7 @@ export function ParteienListe({ parties, ohneBeitraege = [], onFrageStellen }: {
             )}
             Verdichtet aus den Wortbeiträgen der Sitzungsprotokolle — Paraphrasen, keine wörtlichen Zitate.
           </p>
-        </>
+        </div>
       )}
     </div>
   );

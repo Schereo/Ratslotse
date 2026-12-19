@@ -1,0 +1,3062 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "part": "alle",
+ "hand_ratings": "eval/hand_ratings/plus-basis.json",
+ "agreement": {
+  "pair_agreement": 0.7778,
+  "pairs": 18,
+  "spearman": 0.712,
+  "pair_agreement_form": 0.7778,
+  "spearman_form": 0.671,
+  "pair_agreement_content": 0.7778,
+  "pair_agreement_holdout": 0.875,
+  "pair_agreement_coverage": 0.4444,
+  "spearman_coverage": 0.044,
+  "within_system": {
+   "luna": 0.675,
+   "sol": 0.414
+  },
+  "reading_value": {
+   "luna": 0.4505,
+   "sol": 0.7696
+  },
+  "texts": 46
+ },
+ "cost_usd": 0.1081,
+ "texts": [
+  {
+   "id": "stadion-stand",
+   "system": "luna",
+   "part": "tune",
+   "blocks": null,
+   "rating": 3.0,
+   "form": 3.0,
+   "coverage": 0.8,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 3.0,
+    "clarity": 2.0,
+    "length": 2.0,
+    "form": 2.75
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt Beschluss, Vergabe und Freigaben, bleibt beim Baustand aber vage und schiebt den Vorbehalt im selben Absatz nach.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Beschlüsse und Projektstand",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Finanzierung und offene Details",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Meinungsbild der Debatte",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Aktueller Stand",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "detaillierte Angaben zu Bauabschnitten oder einem verbindlichen Fertigstellungstermin",
+     "Das ist eine Planannahme, keine Bestätigung eines tatsächlichen Eröffnungstermins.",
+     "Eine vollständige Aufstellung der Projektkosten und Finanzierungsbeiträge – einschließlich",
+     "Auch welche konkreten Genehmigungen oder Auflagen neben EU-Beihilfefreigabe und",
+     "Konkrete Bauabschnitte, Fertigstellungstermine und nächste Meilensteine nennt der hier"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "Liste",
+     "hauptinhalt_passt": false,
+     "textbloecke": 2,
+     "leere_form": 1
+    }
+   },
+   "reading_value": 0.3875,
+   "total": 2.55,
+   "content": 2.5,
+   "grade_form": 2.75
+  },
+  {
+   "id": "stadion-stand",
+   "system": "sol",
+   "part": "tune",
+   "blocks": [
+    "answer",
+    "procedure",
+    "procedure",
+    "procedure",
+    "procedure",
+    "timeline",
+    "figures",
+    "section"
+   ],
+   "rating": 4.0,
+   "form": 3.5,
+   "coverage": 0.9,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 4.0,
+    "clarity": 5.0,
+    "length": 3.0,
+    "form": 2.75
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt Vertragsunterzeichnung, EU- und Kommunalaufsichtsfreigabe und den Stand des Spatenstichs in klaren Sätzen.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Vergabe des Stadionneubaus",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Städtische Ausfallbürgschaft",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Grundstücksübertragungen",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Bebauungsplan 831",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Von der Planung zum Bauvertrag",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Baukosten und Finanzierung",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Streitpunkte und Zusagen",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "Fließtext im Antwort-Kasten",
+     "hauptinhalt_passt": false,
+     "textbloecke": 1,
+     "leere_form": 2
+    }
+   },
+   "reading_value": 0.7375,
+   "total": 3.95,
+   "content": 4.25,
+   "grade_form": 2.75
+  },
+  {
+   "id": "asuk-2026-02-12-beschluesse",
+   "system": "luna",
+   "part": "tune",
+   "blocks": null,
+   "rating": 4.0,
+   "form": 3.5,
+   "coverage": 0.86,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 3.0,
+    "clarity": 4.0,
+    "length": 1.0,
+    "form": 4.5
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt Datum und die wichtigsten Beschlüsse (Verwaltungskonzept, Wettbewerbspreis, Gebäude- und Solar-Check-Richtlinie, Starkregen-Ausweitung) konkret.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Beschlüsse und Verweisungen",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Zur Kenntnis genommene Berichte",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Meinungsbild der Debatte",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Grenzen der vorliegenden Angaben",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Die Kurzliste nennt 16 Beschlüsse, enthält aber keine",
+     "Für Beschlüsse und Kenntnisnahmen außerhalb der behandelten Aussprachepunkte liegen zudem"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "aufzaehlung",
+     "hauptinhalt_element": "Liste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 2,
+     "leere_form": 0
+    }
+   },
+   "reading_value": 0.625,
+   "total": 3.5,
+   "content": 3.25,
+   "grade_form": 4.5
+  },
+  {
+   "id": "asuk-2026-02-12-beschluesse",
+   "system": "sol",
+   "part": "tune",
+   "blocks": [
+    "answer",
+    "agenda",
+    "section",
+    "section",
+    "section",
+    "gap"
+   ],
+   "rating": 4.0,
+   "form": 4.5,
+   "coverage": 0.86,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 2.0,
+    "clarity": 5.0,
+    "length": 2.0,
+    "form": 4.25
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt Datum und Anzahl der Beschlüsse, aber nicht, welche Beschlüsse gefasst wurden.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Sachbeschlüsse und Verweisungen",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Berichte ohne Sachentscheidung",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Was danach geschah",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Einordnung aus dem Protokoll",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Grenzen der Übersicht",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Eine vollständige Tagesordnung und detaillierte Abstimmungsergebnisse zu allen"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "aufzaehlung",
+     "hauptinhalt_element": "Liste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 1,
+     "leere_form": 1
+    }
+   },
+   "reading_value": 0.5625,
+   "total": 3.25,
+   "content": 3.0,
+   "grade_form": 4.25
+  },
+  {
+   "id": "stadion-fraktionen",
+   "system": "luna",
+   "part": "tune",
+   "blocks": null,
+   "rating": 3.0,
+   "form": 2.5,
+   "coverage": 0.56,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 3.0,
+    "clarity": 2.0,
+    "length": 2.0,
+    "form": 2.75
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt die Positionen aus der Debatte, schiebt aber im selben Absatz den Vorbehalt nach, dass dies kein aktueller Stand nach dem Baubeschluss ist.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Was beschlossen wurde",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Positionen in der Debatte",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Was sich aktuell sagen lässt",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "aber keine vollständige aktuelle Bestandsaufnahme der Fraktionen",
+     "nicht der Nachweis, dass sich jede Fraktion seitdem unverändert",
+     "Sie belegen aber nicht, dass alle Fraktionen dafür waren",
+     "Die bereitgestellten Unterlagen enthalten keine aktuelle, vollständige Übersicht",
+     "Die Wortbeiträge dokumentieren Positionen zu konkreten Sitzungen und Abstimmungen"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "positionen",
+     "hauptinhalt_element": "Fließtext",
+     "hauptinhalt_passt": false,
+     "textbloecke": 2,
+     "leere_form": 2
+    }
+   },
+   "reading_value": 0.3875,
+   "total": 2.55,
+   "content": 2.5,
+   "grade_form": 2.75
+  },
+  {
+   "id": "stadion-fraktionen",
+   "system": "sol",
+   "part": "tune",
+   "blocks": [
+    "answer",
+    "positions",
+    "section",
+    "timeline",
+    "gap",
+    "section"
+   ],
+   "rating": 5.0,
+   "form": 5.0,
+   "coverage": 0.69,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 3.0,
+    "clarity": 5.0,
+    "length": 4.0,
+    "form": 4.75
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt für jede Fraktion die Haltung, schiebt aber mit „mehrheitlich“ und „aber nicht grundsätzlich“ Vorbehalte im selben Absatz nach.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Wer wie argumentiert",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Weitere Stimmen",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Was der Rat entschieden hat",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Grenze der Aktenlage",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Stand des Projekts",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Eine vollständige Übersicht der Fraktionspositionen nach dem Baubeschluss fehlt"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "positionen",
+     "hauptinhalt_element": "Liste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 0,
+     "leere_form": 1
+    }
+   },
+   "reading_value": 0.7375,
+   "total": 3.95,
+   "content": 3.75,
+   "grade_form": 4.75
+  },
+  {
+   "id": "weser-ems-hallen-neubau-kosten",
+   "system": "luna",
+   "part": "tune",
+   "blocks": null,
+   "rating": 4.0,
+   "form": 4.0,
+   "coverage": 0.75,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 3.0,
+    "clarity": 3.0,
+    "length": 2.0,
+    "form": 4.5
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt den Pauschalfestpreis von 78,68 Millionen Euro netto mit Vergleichszahlen aus 2023 und 2024.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Kostenentwicklung",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Bürgschaft ist nicht Baupreis",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Aus der Debatte",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Aktueller Stand der Mitteilungen",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Die Unterlagen liefern keinen vollständigen späteren Kostenstand und keine Aufschlüsselung",
+     "Die Mitteilung nennt aber keinen Preis",
+     "Sie liefert daher keinen neueren Kostenstand zum Hallenprojekt"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "datierte Liste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 2,
+     "leere_form": 0
+    }
+   },
+   "reading_value": 0.625,
+   "total": 3.5,
+   "content": 3.25,
+   "grade_form": 4.5
+  },
+  {
+   "id": "weser-ems-hallen-neubau-kosten",
+   "system": "sol",
+   "part": "tune",
+   "blocks": [
+    "answer",
+    "timeline",
+    "section",
+    "section",
+    "gap"
+   ],
+   "rating": 4.0,
+   "form": 4.0,
+   "coverage": 0.75,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 4.0,
+    "clarity": 5.0,
+    "length": 5.0,
+    "form": 4.25
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt Datum, Betrag und Umfang des beschlossenen Pauschalpreises in klaren Worten.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Von der Schätzung zum Festpreis",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Was der Pauschalpreis abdeckt",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Warum das erste Angebot höher lag",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Spätere Kosten",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Ein späterer Kostenstand für den Hallenneubau oder eine Schlussabrechnung"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "datierte Liste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 1,
+     "leere_form": 1
+    }
+   },
+   "reading_value": 0.9125,
+   "total": 4.65,
+   "content": 4.75,
+   "grade_form": 4.25
+  },
+  {
+   "id": "grundsteuer-hebesatz-aktuell",
+   "system": "luna",
+   "part": "holdout",
+   "blocks": null,
+   "rating": 3.0,
+   "form": 3.0,
+   "coverage": 0.81,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 3.0,
+    "clarity": 3.0,
+    "length": 1.0,
+    "form": 4.0
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt den Satz von 539 Prozent und dass er seit 2025 gilt.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Geltender Hebesatz",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Warum der Satz 2025 angepasst wurde",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Vorschlag für 2026 und aktuelle Lage",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Die bereitgestellten Unterlagen enthalten keine individuelle Berechnung für ein bestimmtes",
+     "Laut Statistischem Jahrbuch der Stadt Oldenburg, Tabelle 1105, werden dort nur",
+     "Seit dem 15.12.2025 hat der Rat im vorliegenden Kontext nichts Weiteres"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "einzelangabe",
+     "hauptinhalt_element": "hervorgehobene Zahl",
+     "hauptinhalt_passt": true,
+     "textbloecke": 3,
+     "leere_form": 0
+    }
+   },
+   "reading_value": 0.55,
+   "total": 3.2,
+   "content": 3.0,
+   "grade_form": 4.0
+  },
+  {
+   "id": "grundsteuer-hebesatz-aktuell",
+   "system": "sol",
+   "part": "holdout",
+   "blocks": [
+    "answer",
+    "timeline",
+    "section",
+    "section"
+   ],
+   "rating": 5.0,
+   "form": 4.5,
+   "coverage": 0.69,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 5.0,
+    "clarity": 5.0,
+    "length": 5.0,
+    "form": 5.0
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt mit 539 % den Hebesatz und sagt, dass er seit 2025 unverändert ist.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Einführung und späterer Erhöhungsvorschlag",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Was die Reform ändern sollte",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Stand seit der Ablehnung",
+      "beitrag": "kontext"
+     }
+    ],
+    "absicherungen": [
+     "Seit dem 15.12.2025 ist kein weiterer Ratsbeschluss zum Hebesatz dokumentiert."
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "einzelangabe",
+     "hauptinhalt_element": "eigener kurzer Satz",
+     "hauptinhalt_passt": true,
+     "textbloecke": 0,
+     "leere_form": 0
+    }
+   },
+   "reading_value": 1.0,
+   "total": 5.0,
+   "content": 5.0,
+   "grade_form": 5.0
+  },
+  {
+   "id": "behrens-baumschutz",
+   "system": "luna",
+   "part": "tune",
+   "blocks": null,
+   "rating": 3.0,
+   "form": 3.0,
+   "coverage": 0.18,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 2.0,
+    "clarity": 2.0,
+    "length": 1.0,
+    "form": 1.25
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der Einstieg beschreibt Behrens' Linie nur allgemein und schiebt im selben Absatz den Vorbehalt nach, dass die Unterlagen nicht alle Wortbeiträge und Anträge wiedergeben.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Im Rat: Strategie und Beteiligung",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Was zu Behrens’ konkretem Ratsantrag 2021 nicht belegt ist",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Im Umweltausschuss: vom Strategieentwurf zur Satzung",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Grenze der Überlieferung",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Aktueller Stand der vorliegenden Informationen",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Die Unterlagen enthalten allerdings keine vollständige Wiedergabe seiner",
+     "Trotz gezielter Suche geben die Unterlagen keine weitergehenden Einzelheiten",
+     "Der Bericht kann deshalb nur seine protokollierte Einführung des gemeinsamen",
+     "Zu Behrens’ detaillierten Aussagen, Anträgen und den Abstimmungsergebnissen enthalten die Unterlagen",
+     "Die mitgelieferten Unterlagen enthalten kein Ergebnis dieses Bürgerentscheids"
+    ],
+    "form": {
+     "kernaussage_oben": false,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "datierte Liste",
+     "hauptinhalt_passt": false,
+     "textbloecke": 4,
+     "leere_form": 2
+    }
+   },
+   "reading_value": 0.2125,
+   "total": 1.85,
+   "content": 2.0,
+   "grade_form": 1.25
+  },
+  {
+   "id": "behrens-baumschutz",
+   "system": "sol",
+   "part": "tune",
+   "blocks": [
+    "answer",
+    "timeline",
+    "timeline",
+    "section",
+    "section"
+   ],
+   "rating": 5.0,
+   "form": 4.5,
+   "coverage": 0.47,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 5.0,
+    "clarity": 5.0,
+    "length": 3.0,
+    "form": 4.5
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der Einstieg nennt die Themen Baumerhaltstrategie, Platanenschutz, Bürgerbeteiligung und Satzung, aber ohne Daten, Ergebnisse oder Angaben, was Behrens konkret beantragte.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Was Behrens im Rat vortrug",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Was Behrens im Umweltausschuss vortrug",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Weitere Nachfragen zum Schutz einzelner Bäume",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Was daraus wurde",
+      "beitrag": "kontext"
+     }
+    ],
+    "absicherungen": [],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "Zeitleiste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 1,
+     "leere_form": 0
+    }
+   },
+   "reading_value": 0.775,
+   "total": 4.1,
+   "content": 4.0,
+   "grade_form": 4.5
+  },
+  {
+   "id": "boellerverbot-kein-beschluss",
+   "system": "luna",
+   "part": "tune",
+   "blocks": null,
+   "rating": 2.5,
+   "form": 2.5,
+   "coverage": 0.58,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 3.0,
+    "clarity": 1.0,
+    "length": 1.0,
+    "form": 2.75
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Die Antwort verneint einen Beschluss, schiebt aber im selben Absatz Vorbehalte zum aktuellen Stand nach.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Beschluss- und Sachstand",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Debatte und Verwaltungsaussagen",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Aktuelle Hinweise der Stadt",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Sie belegen aber auch nicht, dass solche Regelungen",
+     "Für einen aktuellen abschließenden Status reichen die Unterlagen nicht aus.",
+     "geht aus den vorliegenden Unterlagen nicht hervor",
+     "Ebenso dokumentieren sie keine späteren Beschlüsse oder Planungen",
+     "Die Unterlagen zeigen nicht, ob die angekündigte Karte",
+     "Ein entsprechender späterer Beschluss ist in den bereitgestellten Unterlagen nicht dokumentiert.",
+     "Die Mitteilung belegt für sich genommen weder ein örtliches Verbot",
+     "Ein beschlossener genereller Bann oder konkrete Oldenburger Verbotszonen sind hier nicht nachgewiesen"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "einzelangabe",
+     "hauptinhalt_element": "Fließtext",
+     "hauptinhalt_passt": false,
+     "textbloecke": 2,
+     "leere_form": 2
+    }
+   },
+   "reading_value": 0.2875,
+   "total": 2.15,
+   "content": 2.0,
+   "grade_form": 2.75
+  },
+  {
+   "id": "boellerverbot-kein-beschluss",
+   "system": "sol",
+   "part": "tune",
+   "blocks": [
+    "verdict",
+    "timeline",
+    "procedure",
+    "section",
+    "section",
+    "gap",
+    "section"
+   ],
+   "rating": 4.0,
+   "form": 4.0,
+   "coverage": 0.58,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 3.0,
+    "clarity": 4.0,
+    "length": 2.0,
+    "form": 4.25
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz beginnt mit einem klaren „Nein“ zu Böllerverbot und Verbotszonen, der Zusatz über die Unterlagen steht im selben Satz.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Wie das Thema aufkam",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Beratungen zum Feuerwerksbericht",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Was die Verwaltung für möglich hält",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Prüfung und Zusagen",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Konkrete Regeln zum Jahreswechsel",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Jüngster städtischer Hinweis zu den Regeln",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Die Unterlagen belegen weder ein allgemeines Böllerverbot noch",
+     "Eine aktuelle Übersicht der örtlichen und zeitlichen Einschränkungen samt Rechtsgrundlagen fehlt."
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "einzelangabe",
+     "hauptinhalt_element": "eigener kurzer Satz",
+     "hauptinhalt_passt": true,
+     "textbloecke": 1,
+     "leere_form": 2
+    }
+   },
+   "reading_value": 0.6625,
+   "total": 3.65,
+   "content": 3.5,
+   "grade_form": 4.25
+  },
+  {
+   "id": "schlossplatz-spielplatz-stand",
+   "system": "luna",
+   "part": "tune",
+   "blocks": null,
+   "rating": 4.0,
+   "form": 3.0,
+   "coverage": 0.46,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 5.0,
+    "clarity": 2.0,
+    "length": 2.0,
+    "form": 3.0
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der Absatz sagt, das Spielplatzprojekt sei „in Prüfung“, und schiebt im selben Absatz den Hinweis nach, dass kein beschlossener dauerhafter Spielplatz belegt ist.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Beschlusslage und Planungsstand",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Was Verwaltung und Politik dazu sagen",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Aktueller Hinweis der Stadt und offene Fragen",
+      "beitrag": "kontext"
+     }
+    ],
+    "absicherungen": [
+     "die vorliegenden Unterlagen belegen weder einen beschlossenen dauerhaften Spielplatz",
+     "Das war kein Beschluss, einen Spielplatz zu bauen.",
+     "Seit dem 11.12.2025 hat der Rat getagt, aber im Kontext nichts",
+     "belegt aber keinen neuen Beschluss zum dauerhaften Spielplatz",
+     "Konkrete Entwürfe, fachliche Gutachten, Gesamtkosten und eine Finanzierung",
+     "Auch der aktuelle Umsetzungsstand nach der Mitteilung vom 11. Februar 2026"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "Fließtext",
+     "hauptinhalt_passt": false,
+     "textbloecke": 1,
+     "leere_form": 0
+    }
+   },
+   "reading_value": 0.5,
+   "total": 3.0,
+   "content": 3.0,
+   "grade_form": 3.0
+  },
+  {
+   "id": "schlossplatz-spielplatz-stand",
+   "system": "sol",
+   "part": "tune",
+   "blocks": [
+    "answer",
+    "procedure",
+    "timeline",
+    "section",
+    "gap",
+    "section"
+   ],
+   "rating": 3.5,
+   "form": 4.0,
+   "coverage": 0.5,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 3.0,
+    "clarity": 4.0,
+    "length": 5.0,
+    "form": 4.25
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz sagt klar, dass der dauerhafte Spielplatz noch nicht beschlossen ist, nennt das Datum und enthält nur eine kurze Einschränkung zur Dokumentation.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Vom früheren Antrag zum Planungsauftrag",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Was die Umsetzung erschwert",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Was offen bleibt",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Spielcontainer bleibt vorerst",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Seit dem 11.12.2025 ist dazu keine Entscheidung des Rates dokumentiert",
+     "Ein Ergebnis des vorgeschlagenen Dialogs, ein konkreter Entwurf und"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "datierte Liste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 1,
+     "leere_form": 1
+    }
+   },
+   "reading_value": 0.8125,
+   "total": 4.25,
+   "content": 4.25,
+   "grade_form": 4.25
+  },
+  {
+   "id": "mobilitaetsplan-beschluss",
+   "system": "luna",
+   "part": "holdout",
+   "blocks": null,
+   "rating": 3.5,
+   "form": 3.0,
+   "coverage": 0.54,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 4.0,
+    "clarity": 2.0,
+    "length": 2.0,
+    "form": 4.25
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt den Beschluss vom 26. Juni 2023 mit Mehrheit, schiebt im selben Absatz aber Aktenstand und Vorbehalte nach.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Beschlusslage",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Sachstand und nächster Verfahrensstand",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Meinungsbild der Debatte",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Aktuelles",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Die vollständigen konkreten Änderungsanträge und die Abstimmung über",
+     "seitdem hat der Rat laut Aktenstand in dieser Sache nichts beschlossen",
+     "Seit dem 20.04.2026 hat der Rat zwar getagt, aber laut Aktenstand nichts",
+     "Vollständige aktuelle Umsetzungszahlen, Termine und nächste Schritte nennt",
+     "Der Aktenstand weist den Bericht vom 20. April 2026 als jüngste"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "datierte Liste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 2,
+     "leere_form": 1
+    }
+   },
+   "reading_value": 0.5125,
+   "total": 3.05,
+   "content": 2.75,
+   "grade_form": 4.25
+  },
+  {
+   "id": "mobilitaetsplan-beschluss",
+   "system": "sol",
+   "part": "holdout",
+   "blocks": [
+    "answer",
+    "vote",
+    "section",
+    "timeline"
+   ],
+   "rating": 4.5,
+   "form": 5.0,
+   "coverage": 0.46,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 5.0,
+    "clarity": 5.0,
+    "length": 5.0,
+    "form": 5.0
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt klar, dass der Rat den Plan beschlossen und die Verwaltung mit der Umsetzungsplanung beauftragt hat, nennt aber noch kein Stimmenverhältnis.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Abstimmung im Rat und Änderungsanträge",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Was der Plan umfasst",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Vom Planungsauftrag zur Umsetzung",
+      "beitrag": "kontext"
+     }
+    ],
+    "absicherungen": [],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "aufzaehlung",
+     "hauptinhalt_element": "Liste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 0,
+     "leere_form": 0
+    }
+   },
+   "reading_value": 1.0,
+   "total": 5.0,
+   "content": 5.0,
+   "grade_form": 5.0
+  },
+  {
+   "id": "waermewende-beirat",
+   "system": "luna",
+   "part": "tune",
+   "blocks": null,
+   "rating": 4.0,
+   "form": 3.0,
+   "coverage": 0.71,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 4.0,
+    "clarity": 2.0,
+    "length": 1.0,
+    "form": 2.75
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Nennt Datum, Beschluss zur Einrichtung, Zusammensetzungsänderung und die fehlende Entscheidungskompetenz des Beirats in klaren Worten.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Beschlusslage",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Aufgaben und Umsetzung",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Meinungsbild der Debatte",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Stand seit dem Beschluss",
+      "beitrag": "kontext"
+     }
+    ],
+    "absicherungen": [
+     "Die konkrete Mitgliederliste samt Institutionen und Beteiligten ist",
+     "Auch vorgesehene Kosten und finanzielle Mittel für den Beirat sind darin nicht",
+     "die vollständigen Arbeitsverfahren, Zuständigkeiten und Formalien sind ebenfalls nicht",
+     "Seit dem 01.06.2026 hat der Rat im hier dokumentierten Kontext nichts",
+     "die Mitteilung enthält in den vorliegenden Unterlagen keine näheren Angaben"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "aufzaehlung",
+     "hauptinhalt_element": "Fließtext",
+     "hauptinhalt_passt": false,
+     "textbloecke": 1,
+     "leere_form": 1
+    }
+   },
+   "reading_value": 0.4875,
+   "total": 2.95,
+   "content": 3.0,
+   "grade_form": 2.75
+  },
+  {
+   "id": "waermewende-beirat",
+   "system": "sol",
+   "part": "tune",
+   "blocks": [
+    "answer",
+    "section",
+    "timeline",
+    "section",
+    "gap",
+    "section"
+   ],
+   "rating": 4.0,
+   "form": 3.5,
+   "coverage": 0.65,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 3.0,
+    "clarity": 5.0,
+    "length": 3.0,
+    "form": 4.25
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt Datum und Beschluss (Beirat am 1. Juni 2026) in klaren Worten, schiebt aber im selben Absatz nur die Befugnis-Einschränkung nach, die zur Frage gehört.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Auftrag des Beirats",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Vom Ausschuss zum Rat",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Geplanter Ablauf",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Was offenbleibt",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Arbeitsbeginn",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Die vollständige Mitgliederliste, eine Kostenaufstellung und die genauen Arbeitsregeln fehlen"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "einzelangabe",
+     "hauptinhalt_element": "eigener kurzer Satz",
+     "hauptinhalt_passt": true,
+     "textbloecke": 2,
+     "leere_form": 2
+    }
+   },
+   "reading_value": 0.7625,
+   "total": 4.05,
+   "content": 4.0,
+   "grade_form": 4.25
+  },
+  {
+   "id": "caecilienbruecke-neubau-stand",
+   "system": "luna",
+   "part": "holdout",
+   "blocks": null,
+   "rating": 3.0,
+   "form": 3.0,
+   "coverage": 0.56,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 3.0,
+    "clarity": 2.0,
+    "length": 2.0,
+    "form": 2.25
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der Einstieg sagt, der Neubau sei nach dem verfügbaren Stand noch nicht als laufende Baustelle belegt, nennt aber die Mittelfreigabe vom Juli 2026 und den Zieltermin 2028, ohne einen bestätigten Zeitplan zu geben.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Beschlusslage und Verlauf",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Zeitplan und Finanzierung",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Aus der Debatte",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Aktuellste Mitteilung der Stadt",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "ist nach dem jüngsten verfügbaren Stand der Stadt noch nicht",
+     "Der vollständige tatsächliche Baufortschritt und die weiteren Schritte",
+     "Auch Gesamtkosten des Ersatzneubaus, genaue Finanzierungsaufteilung und bewilligte",
+     "Konkrete aktuelle Planungsunterlagen, Gutachten und der Genehmigungsstand sind",
+     "Die mitgelieferte Mitteilung nennt jedoch weder den Betrag noch einen",
+     "Die Mitteilung belegt die Freigabe der Mittel, enthält aber keine nähere"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "Fließtext",
+     "hauptinhalt_passt": false,
+     "textbloecke": 3,
+     "leere_form": 1
+    }
+   },
+   "reading_value": 0.3625,
+   "total": 2.45,
+   "content": 2.5,
+   "grade_form": 2.25
+  },
+  {
+   "id": "caecilienbruecke-neubau-stand",
+   "system": "sol",
+   "part": "holdout",
+   "blocks": [
+    "answer",
+    "timeline",
+    "procedure",
+    "section",
+    "section"
+   ],
+   "rating": 4.0,
+   "form": 4.0,
+   "coverage": 0.5,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 4.0,
+    "clarity": 4.0,
+    "length": 5.0,
+    "form": 4.25
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Die Mittelfreigabe wird klar genannt, im selben Absatz wird aber der Baubeginn als nicht dokumentiert eingeschränkt.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Vom Erhalt zum Ersatzneubau",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Sachstandsbericht zu Abriss und Neubau",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Was die Stadt beschleunigen kann",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Was vom bisherigen Zeitplan bleibt",
+      "beitrag": "antwort"
+     }
+    ],
+    "absicherungen": [
+     "Ein tatsächlicher Baubeginn ist bis zum 06.12.2026 nicht dokumentiert",
+     "nennt im vorliegenden Auszug aber keinen Fertigstellungstermin"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "Zeitleiste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 1,
+     "leere_form": 1
+    }
+   },
+   "reading_value": 0.7625,
+   "total": 4.05,
+   "content": 4.0,
+   "grade_form": 4.25
+  },
+  {
+   "id": "fliegerhorst-entlastungsstrasse-bplan-beschluss",
+   "system": "luna",
+   "part": "holdout",
+   "blocks": null,
+   "rating": 4.0,
+   "form": 3.5,
+   "coverage": 0.62,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 3.0,
+    "clarity": 4.0,
+    "length": 1.0,
+    "form": 4.25
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt die Beschlussdaten 2020 und 2026 konkret und markiert 2026 als jüngsten dokumentierten Beschluss.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Beschlusslage",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Aus der Debatte",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Aktueller Stand",
+      "beitrag": "kontext"
+     }
+    ],
+    "absicherungen": [
+     "das ist der jüngste hier dokumentierte Ratsbeschluss zu diesem Plan",
+     "Für den tatsächlichen Baubeginn nennt das hier vorliegende Material"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "einzelangabe",
+     "hauptinhalt_element": "hervorgehobene Zahl",
+     "hauptinhalt_passt": true,
+     "textbloecke": 1,
+     "leere_form": 1
+    }
+   },
+   "reading_value": 0.6125,
+   "total": 3.45,
+   "content": 3.25,
+   "grade_form": 4.25
+  },
+  {
+   "id": "fliegerhorst-entlastungsstrasse-bplan-beschluss",
+   "system": "sol",
+   "part": "holdout",
+   "blocks": [
+    "answer",
+    "timeline",
+    "section"
+   ],
+   "rating": 4.5,
+   "form": 4.5,
+   "coverage": 0.75,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 3.0,
+    "clarity": 5.0,
+    "length": 4.0,
+    "form": 4.5
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt das Datum des erneuten Satzungsbeschlusses (13. April 2026) ohne Vorbehalte.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Vom ersten Satzungsbeschluss zur erneuten Veröffentlichung",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Trasse und Umsetzung",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "einzelangabe",
+     "hauptinhalt_element": "eigener kurzer Satz (Antwort-Kasten)",
+     "hauptinhalt_passt": true,
+     "textbloecke": 1,
+     "leere_form": 0
+    }
+   },
+   "reading_value": 0.825,
+   "total": 4.3,
+   "content": 4.25,
+   "grade_form": 4.5
+  },
+  {
+   "id": "klinikum-buergschaften-stand",
+   "system": "luna",
+   "part": "holdout",
+   "blocks": null,
+   "rating": 3.5,
+   "form": 3.5,
+   "coverage": 0.62,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 5.0,
+    "clarity": 2.0,
+    "length": 2.0,
+    "form": 1.25
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt Zahlen und Beschlüsse, schiebt aber im selben Absatz den Vorbehalt nach, dass die tatsächlichen Abrufe und der aktuelle Stand nicht ausgewiesen sind.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Bürgschaften und Kreditabsicherung",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Weitere Finanzhilfen",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Aus der Debatte und aktueller Stand",
+      "beitrag": "kontext"
+     }
+    ],
+    "absicherungen": [
+     "Die tatsächlichen Abrufe und der aktuelle Stand der Inanspruchnahme sind in",
+     "Die Unterlagen enthalten zahlreiche weitere ältere Finanzierungsbeschlüsse, aber keine vollständige",
+     "Auch der tatsächliche Abruf, Saldo und aktuelle Nutzungsstand der einzelnen",
+     "Die aufgeführten Pressemitteilungen der Stadt liefern keinen neueren konkreten Stand",
+     "Ob nach dem Ratsbeschluss vom 28. September 2026 zusätzliche Zahlungen, Änderungen"
+    ],
+    "form": {
+     "kernaussage_oben": false,
+     "hauptinhalt": "aufzaehlung",
+     "hauptinhalt_element": "Liste",
+     "hauptinhalt_passt": false,
+     "textbloecke": 4,
+     "leere_form": 1
+    }
+   },
+   "reading_value": 0.4125,
+   "total": 2.65,
+   "content": 3.0,
+   "grade_form": 1.25
+  },
+  {
+   "id": "klinikum-buergschaften-stand",
+   "system": "sol",
+   "part": "holdout",
+   "blocks": [
+    "answer",
+    "section",
+    "timeline",
+    "section",
+    "section",
+    "next_steps",
+    "gap"
+   ],
+   "rating": 4.5,
+   "form": 4.5,
+   "coverage": 0.62,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 4.0,
+    "clarity": 4.0,
+    "length": 4.0,
+    "form": 4.75
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt Datum, Beträge und die Verlängerung des Kreditrahmens konkret, ohne Vorbehalte.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg (erster Absatz)",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Was die Sicherheiten für die Stadt bedeuten",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Wichtige frühere Entscheidungen",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Weitere Kreditbürgschaften",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Einordnung im Finanzausschuss",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Nächste Termine für das neue Investitionsdarlehen",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Aktuelle Inanspruchnahme nicht beziffert",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Eine vollständige aktuelle Bürgschaftssumme für das Klinikum fehlt.",
+     "Auch der tatsächlich abgerufene Betrag des städtischen Liquiditätskredits ist nicht belegt"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "datierte Liste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 0,
+     "leere_form": 1
+    }
+   },
+   "reading_value": 0.8375,
+   "total": 4.35,
+   "content": 4.25,
+   "grade_form": 4.75
+  },
+  {
+   "id": "zweckentfremdungssatzung-fraktionen",
+   "system": "luna",
+   "part": "holdout",
+   "blocks": null,
+   "rating": 4.0,
+   "form": 3.5,
+   "coverage": 0.8,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 5.0,
+    "clarity": 1.0,
+    "length": 1.0,
+    "form": 4.25
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Die Antwort nennt die Positionen zuerst, schiebt aber im selben Absatz den Vorbehalt nach, dass eine endgültige Ratsentscheidung nicht belegt ist.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Beschlusslage und aktueller Stand",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Positionen der Fraktionen",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Streitpunkte und offene Fragen",
+      "beitrag": "kontext"
+     }
+    ],
+    "absicherungen": [
+     "eine endgültige Ratsentscheidung über die Satzung selbst ist in den",
+     "Er bedeutet noch nicht, dass der Rat die Satzung endgültig",
+     "Welche konkrete Entscheidung der Rat nach dem Ausschussbeschluss zur Satzung",
+     "Auch welche Rückmeldungen aus der Öffentlichkeitsbeteiligung folgten und ob danach",
+     "eine aktuelle Stellungnahme der Fraktion zum Entwurf von 2026 ist",
+     "Eine formelle Fraktionsposition oder Abstimmung der FDP/Volt ist in den vorliegenden Unterlagen",
+     "Eine einheitliche aktuelle Gruppenposition ist daraus nicht ersichtlich",
+     "aus den Unterlagen geht nicht hervor, wie diese Stimmen den einzelnen",
+     "Abschließende Antworten der Verwaltung zu Erfahrungen anderer Städte oder möglichen"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "positionen",
+     "hauptinhalt_element": "Liste mit einem Punkt je Partei",
+     "hauptinhalt_passt": true,
+     "textbloecke": 2,
+     "leere_form": 2
+    }
+   },
+   "reading_value": 0.4625,
+   "total": 2.85,
+   "content": 2.5,
+   "grade_form": 4.25
+  },
+  {
+   "id": "zweckentfremdungssatzung-fraktionen",
+   "system": "sol",
+   "part": "holdout",
+   "blocks": [
+    "answer",
+    "positions",
+    "section",
+    "timeline",
+    "gap"
+   ],
+   "rating": 4.0,
+   "form": 5.0,
+   "coverage": 0.65,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 4.0,
+    "clarity": 4.0,
+    "length": 5.0,
+    "form": 4.75
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der Absatz nennt die Positionen von BSW, SPD, Grünen und CDU, schiebt aber im selben Absatz die offene Lage bei Für Oldenburg und den Hintergrund zur Linken nach.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Wer die Satzung unterstützt oder ablehnt",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Einwand aus der FDP",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Vom Antrag zur Öffentlichkeitsbeteiligung",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Abschließende Entscheidung",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Eine aktuelle Position der gesamten FDP geht daraus nicht",
+     "Ein späterer Ratsbeschluss zur endgültigen Satzung ist nicht belegt"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "positionen",
+     "hauptinhalt_element": "Liste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 0,
+     "leere_form": 1
+    }
+   },
+   "reading_value": 0.7875,
+   "total": 4.15,
+   "content": 4.0,
+   "grade_form": 4.75
+  },
+  {
+   "id": "heidbrook-zusagen",
+   "system": "luna",
+   "part": "tune",
+   "blocks": null,
+   "rating": 4.0,
+   "form": 3.5,
+   "coverage": 0.61,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 5.0,
+    "clarity": 2.0,
+    "length": 2.0,
+    "form": 3.5
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt die Zusage und den Zeitplan 2027, schiebt aber im selben Absatz den Vorbehalt nach, dass unklar bleibt, ob die Verordnung inzwischen beschlossen ist.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Beschlusslage und Verfahrensstand",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Was die Verwaltung zugesagt hat",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Meinungsbild und offene Punkte",
+      "beitrag": "kontext"
+     }
+    ],
+    "absicherungen": [
+     "Die vorliegenden Unterlagen zeigen aber weder die späteren formellen Verfahrensschritte",
+     "Welche konkreten rechtlichen und planerischen Schritte nach dem Bericht vom Februar",
+     "Eine Einigung über diese Streitpunkte ist in den Wortbeiträgen nicht dokumentiert",
+     "Ob die zugesagte Prüfung stattfand und welches Ergebnis sie hatte",
+     "Sie enthalten auch keinen aktualisierten Zeitplan nach der für 2027"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "Liste",
+     "hauptinhalt_passt": false,
+     "textbloecke": 0,
+     "leere_form": 0
+    }
+   },
+   "reading_value": 0.525,
+   "total": 3.1,
+   "content": 3.0,
+   "grade_form": 3.5
+  },
+  {
+   "id": "heidbrook-zusagen",
+   "system": "sol",
+   "part": "tune",
+   "blocks": [
+    "answer",
+    "timeline",
+    "procedure",
+    "section",
+    "gap"
+   ],
+   "rating": 3.5,
+   "form": 3.5,
+   "coverage": 0.56,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 4.0,
+    "clarity": 4.0,
+    "length": 5.0,
+    "form": 4.25
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt die in Aussicht gestellte Schutzverordnung für 2027, schiebt aber im selben Absatz den Vorbehalt nach, dass ihre Verabschiedung nicht belegt ist.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Vom Berichtsantrag zur Ausschussberatung",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Beratung des Sachstandsberichts",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Was die Verwaltung plant",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Was nicht belegt ist",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Die Unterlagen belegen weder das Ergebnis der zugesagten Nachprüfung",
+     "Eine verabschiedete Schutzverordnung ist zum 6. Dezember 2026 nicht belegt"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "Zeitleiste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 1,
+     "leere_form": 2
+    }
+   },
+   "reading_value": 0.7625,
+   "total": 4.05,
+   "content": 4.0,
+   "grade_form": 4.25
+  },
+  {
+   "id": "trinkwasserspender-draussen",
+   "system": "luna",
+   "part": "tune",
+   "blocks": null,
+   "rating": 3.0,
+   "form": 2.5,
+   "coverage": 0.67,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 3.0,
+    "clarity": 1.0,
+    "length": 1.0,
+    "form": 3.0
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Nennt kein Datum, gibt nur 2027 als zeitliche Orientierung und schiebt im selben Absatz den Vorbehalt nach, dass es kein verbindlicher Termin ist.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Aktueller Stand und Zeitplan",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Was noch offen ist",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Meinungsbild der Debatte",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Kurz gesagt",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Das ist eine zeitliche Orientierung, aber noch kein verbindlicher",
+     "Das waren Vorschläge im Antrag, keine in den vorliegenden Unterlagen festgelegten Standorte",
+     "Konkrete Orte und jeweilige Inbetriebnahmetermine finden sich in keiner",
+     "Die Unterlagen belegen einen Prüf- und Planungspfad, aber keinen",
+     "Auch aktuelle Anschaffungs-, Anschluss-, Wartungs- und Betriebskosten sowie deren konkrete Finanzierung sind nicht ausgewiesen",
+     "Das ist eine frühere Schätzung und kein aktueller Kostenansatz",
+     "dieser ältere Beschluss erklärt die Vorgeschichte, ist aber keine Entscheidung",
+     "Wann und wo die ersten Trinkwasserspender tatsächlich in Betrieb gehen"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "Fließtext",
+     "hauptinhalt_passt": false,
+     "textbloecke": 2,
+     "leere_form": 0
+    }
+   },
+   "reading_value": 0.3,
+   "total": 2.2,
+   "content": 2.0,
+   "grade_form": 3.0
+  },
+  {
+   "id": "trinkwasserspender-draussen",
+   "system": "sol",
+   "part": "tune",
+   "blocks": [
+    "answer",
+    "procedure",
+    "timeline",
+    "section",
+    "gap"
+   ],
+   "rating": 4.0,
+   "form": 3.5,
+   "coverage": 0.58,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 3.0,
+    "clarity": 5.0,
+    "length": 4.0,
+    "form": 2.75
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt keinen Termin, sondern nur die Bedingung 'nach Abschluss des Klimaanpassungskonzepts' und das angestrebte Jahr 2027 als Zusage zur Klärung.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Stand der Machbarkeitsprüfung",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Frühere Anläufe",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Standortideen und Debatte",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Was noch nicht feststeht",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Verbindliche Standorte und Eröffnungstermine sind nicht belegt"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "einzelangabe",
+     "hauptinhalt_element": "Fließtext",
+     "hauptinhalt_passt": false,
+     "textbloecke": 1,
+     "leere_form": 1
+    }
+   },
+   "reading_value": 0.6375,
+   "total": 3.55,
+   "content": 3.75,
+   "grade_form": 2.75
+  },
+  {
+   "id": "buergerbusch-faellungen",
+   "system": "luna",
+   "part": "holdout",
+   "blocks": null,
+   "rating": 3.5,
+   "form": 3.5,
+   "coverage": 1.0,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 3.0,
+    "clarity": 2.0,
+    "length": 2.0,
+    "form": 5.0
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Die Verwaltung nennt Klimaresilienz und die Beseitigung von Gefahren als Ziele, konkrete Planungen für die 2026 gefällten Bäume werden aber nicht belegt.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Gründe für die Fällungen",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Art der Bewirtschaftung und wirtschaftliche Interessen",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Debatte und weitere Informationen",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Welche konkreten Planungen, Gutachten oder rechtlichen Vorgaben den 2026",
+     "Das sind die beschriebenen Ziele der Waldpflege, aber kein Nachweis",
+     "Das beschreibt den allgemeinen Bewirtschaftungsrahmen, nicht die Begründung",
+     "Welche weiteren Maßnahmen nach der Begehung vorgesehen sind, ist in den",
+     "Der vorliegende Auszug enthält jedoch keine neue konkrete Information zu"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "aufzaehlung",
+     "hauptinhalt_element": "Liste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 0,
+     "leere_form": 0
+    }
+   },
+   "reading_value": 0.5,
+   "total": 3.0,
+   "content": 2.5,
+   "grade_form": 5.0
+  },
+  {
+   "id": "buergerbusch-faellungen",
+   "system": "sol",
+   "part": "holdout",
+   "blocks": [
+    "answer",
+    "section",
+    "timeline",
+    "section",
+    "gap"
+   ],
+   "rating": 4.0,
+   "form": 3.5,
+   "coverage": 0.8,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 3.0,
+    "clarity": 5.0,
+    "length": 5.0,
+    "form": 2.75
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Die Stadt fällt einzelne Bäume, um den Großen Bürgerbusch zu einem klimaresilienten Mischwald umzubauen, Licht und Platz für junge und verbleibende Bäume zu schaffen und umsturzgefährdete Bäume zu entfernen.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Wie die Stadt den Wald umbaut",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Frühere Fällungen und Berichte",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Rückfragen zur Ortsbegehung",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Gründe für einzelne Fällungen",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Für die 2026 gefällten Bäume fehlen baumbezogene Begründungen, Gutachten und"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "aufzaehlung",
+     "hauptinhalt_element": "Fließtext im Antwort-Kasten",
+     "hauptinhalt_passt": false,
+     "textbloecke": 2,
+     "leere_form": 1
+    }
+   },
+   "reading_value": 0.7875,
+   "total": 4.15,
+   "content": 4.5,
+   "grade_form": 2.75
+  },
+  {
+   "id": "bahnuebergang-am-stadtrand-verlauf",
+   "system": "luna",
+   "part": "tune",
+   "blocks": null,
+   "rating": 3.0,
+   "form": 2.5,
+   "coverage": 0.65,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 4.0,
+    "clarity": 1.0,
+    "length": 2.0,
+    "form": 2.5
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt die geplante Zwischenlösung und den Umbau 2027, schiebt aber im selben Absatz den Vorbehalt nach, dass nicht belegt ist, ob sich Zeitplan oder Umsetzung geändert haben.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Beschlusslage und aktueller Stand",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Geplante Arbeiten und Zeitplan",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Sicherheit, Debatte und Sicherheitsaudit",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Kosten und offene Fragen",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "die vorliegenden Unterlagen belegen aber nicht, ob sich",
+     "das war kein Beschluss, diese Alternative umzusetzen",
+     "Auch das war kein Beschluss über eine neue Variante",
+     "In den vorliegenden Unterlagen findet sich nach diesem Termin kein neuer Sachstand",
+     "Das sind Planangaben aus der Debatte, kein Nachweis, dass die Termine",
+     "Die vollständigen Ergebnisse und Folgeschritte des Audits sind in den vorliegenden Unterlagen nicht dokumentiert",
+     "Das sind frühere Planungswerte, keine bestätigten Kosten der aktuellen Maßnahme",
+     "Welche konkreten Kosten und Finanzierungsanteile für den jetzigen Umbau gelten, geht aus den Unterlagen nicht hervor"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "Fließtext",
+     "hauptinhalt_passt": false,
+     "textbloecke": 5,
+     "leere_form": 0
+    }
+   },
+   "reading_value": 0.375,
+   "total": 2.5,
+   "content": 2.5,
+   "grade_form": 2.5
+  },
+  {
+   "id": "bahnuebergang-am-stadtrand-verlauf",
+   "system": "sol",
+   "part": "tune",
+   "blocks": [
+    "answer",
+    "procedure",
+    "timeline",
+    "section",
+    "section",
+    "next_steps",
+    "gap"
+   ],
+   "rating": 4.0,
+   "form": 3.5,
+   "coverage": 0.75,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 4.0,
+    "clarity": 5.0,
+    "length": 4.0,
+    "form": 4.25
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt in klaren Worten, dass der Bahnübergang bestehen bleibt, Schranken bekommen soll und die Umbauplanung vergeben ist.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Beratungen zur Sachstandsvorlage",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Von der Machbarkeitsstudie zum Sicherheitsaudit",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Was sich vor Ort ändern soll",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Sicherheitsfragen und Zusagen",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Geplanter Baubeginn",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Was noch nicht belegt ist",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Endgültige Umbaukosten, Finanzierungsanteile und ein Bautermin für die"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "datierte Liste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 2,
+     "leere_form": 2
+    }
+   },
+   "reading_value": 0.8625,
+   "total": 4.45,
+   "content": 4.5,
+   "grade_form": 4.25
+  },
+  {
+   "id": "grundschule-wechloy-stand",
+   "system": "luna",
+   "part": "tune",
+   "blocks": null,
+   "rating": 3.5,
+   "form": 3.0,
+   "coverage": 0.73,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 3.0,
+    "clarity": 1.0,
+    "length": 2.0,
+    "form": 4.75
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt den beschlossenen zweizügigen Betrieb ab 2027/2028, verbindet ihn aber im selben Absatz mit Vorbehalten zu Finanzierung und fehlender Entscheidung.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Beschlusslage und Entwicklung",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Kosten und räumliche Lösung",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Meinungsbild der Debatte",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Aktueller Stand",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Wie die zusätzlichen Plätze konkret räumlich geschaffen und finanziert",
+     "Seit dem 16.03.2026 hat der Rat zwar erneut getagt, in dieser Sache aber nichts entschieden",
+     "Damit ist die Zweizügigkeit beschlossen, aber die Unterlagen belegen",
+     "Sie geben auch keine verbindlichen baulichen und rechtlichen Planungen",
+     "Ob ein möglicher anderer Standort im Stadtwesten später weiterverfolgt",
+     "Konkrete Kosten der zweizügigen Erweiterung und ihre Finanzierung lassen",
+     "Die vorliegenden Unterlagen zeigen nicht, was aus diesen angekündigten Schritten"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "datierte Liste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 0,
+     "leere_form": 1
+    }
+   },
+   "reading_value": 0.4375,
+   "total": 2.75,
+   "content": 2.25,
+   "grade_form": 4.75
+  },
+  {
+   "id": "grundschule-wechloy-stand",
+   "system": "sol",
+   "part": "tune",
+   "blocks": [
+    "answer",
+    "procedure",
+    "procedure",
+    "procedure",
+    "timeline",
+    "section",
+    "gap",
+    "figures"
+   ],
+   "rating": 3.5,
+   "form": 3.0,
+   "coverage": 0.77,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 3.0,
+    "clarity": 4.0,
+    "length": 4.0,
+    "form": 4.0
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt den Ausbau ab 2027/2028 und die Containerlösung klar, schiebt aber im selben Absatz den Vorbehalt nach, dass der Rat seit 16.03.2026 nichts Weiteres beschlossen hat.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Umwandlung zur Ganztagsschule",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Neubau an der Theodor-Heuss-Straße",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Beratung zum zweizügigen Ganztagsausbau",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Warum die Stadt nach anderen Lösungen suchte",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Vom Neubauvorschlag zur Übergangslösung",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Was noch nicht belegt ist",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Anmeldungen vor der Erweiterung",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Seit dem 16.03.2026 hat der Rat hierzu nach Aktenlage nichts",
+     "Die Unterlagen nennen keinen verbindlichen Baustart, keine konkreten Kosten"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "datierte Liste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 1,
+     "leere_form": 3
+    }
+   },
+   "reading_value": 0.65,
+   "total": 3.6,
+   "content": 3.5,
+   "grade_form": 4.0
+  },
+  {
+   "id": "dreifeldhalle-fliegerhorst-antrag",
+   "system": "luna",
+   "part": "holdout",
+   "blocks": null,
+   "rating": 4.0,
+   "form": 3.0,
+   "coverage": 0.95,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 5.0,
+    "clarity": 3.0,
+    "length": 1.0,
+    "form": 3.0
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt den Ratsbeschluss zur Dreifeldhalle, schiebt im selben Absatz aber den Vorbehalt zu fehlender Kostenschätzung und Finanzierung nach.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Beschlusslage",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Bedarf, Standort und Kosten",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Aus der Debatte und aktueller Stand",
+      "beitrag": "kontext"
+     }
+    ],
+    "absicherungen": [
+     "Eine belastbare abschließende Kostenschätzung oder ein vollständiger Finanzierungsplan",
+     "Welche abschließende Finanzierung vorgesehen ist, ist in den Unterlagen nicht belegt",
+     "Auch konkrete baurechtliche Prüfungen und Voraussetzungen für die Dreifeldhalle werden",
+     "Ob der von der FDP für den 30. September 2026 verlangte Bericht zum Umsetzungsstand"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "Fließtext und Stichpunktliste",
+     "hauptinhalt_passt": false,
+     "textbloecke": 1,
+     "leere_form": 0
+    }
+   },
+   "reading_value": 0.5,
+   "total": 3.0,
+   "content": 3.0,
+   "grade_form": 3.0
+  },
+  {
+   "id": "dreifeldhalle-fliegerhorst-antrag",
+   "system": "sol",
+   "part": "holdout",
+   "blocks": [
+    "answer",
+    "procedure",
+    "procedure",
+    "timeline",
+    "section",
+    "section",
+    "figures",
+    "gap"
+   ],
+   "rating": 3.5,
+   "form": 4.0,
+   "coverage": 0.75,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 4.0,
+    "clarity": 5.0,
+    "length": 1.0,
+    "form": 4.25
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz sagt klar, dass der Rat den Antrag angenommen hat, und nennt das Ergebnis: eine Dreifeldhalle statt einer Einfeldhalle.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Beratungen zum CDU-Antrag 2024",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Beratungen bis zur Ratsentscheidung",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Vom Schulbeschluss zur Bedarfsprüfung",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Warum der Standort umstritten war",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Planung von Schule und Halle",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Erster Kostenrahmen",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Was noch nicht belegt ist",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Auch Baubeginn, konkrete baurechtliche Prüfungen und abschließende Finanzierung"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "datierte Liste",
+     "hauptinhalt_passt": true,
+     "textbloecke": 2,
+     "leere_form": 2
+    }
+   },
+   "reading_value": 0.7125,
+   "total": 3.85,
+   "content": 3.75,
+   "grade_form": 4.25
+  },
+  {
+   "id": "parkgebuehren-einnahmen-soll-ist",
+   "system": "luna",
+   "part": "tune",
+   "blocks": null,
+   "rating": 3.0,
+   "form": 3.5,
+   "coverage": 0.67,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 3.0,
+    "clarity": 3.0,
+    "length": 1.0,
+    "form": 2.5
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt das Ist 2025 mit 5,0 Mio. Euro und die Abweichung von 519.727 Euro (11,7 Prozent) über dem Ansatz.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Plan und Ist im Vergleich",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Beschlusslage und aktueller Verwaltungsstand",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Meinungsbild der Debatte",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Das ist kein tatsächliches Ergebnis und kein beschlossener Plan.",
+     "Die genannten Beträge werden deshalb hier nicht zu einer Gesamtsumme",
+     "Das ist eine Prognose zur Steuer und keine Einnahme aus dem Parkgebühren-Ist 2025."
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "einzelangabe",
+     "hauptinhalt_element": "Fließtext",
+     "hauptinhalt_passt": false,
+     "textbloecke": 3,
+     "leere_form": 0
+    }
+   },
+   "reading_value": 0.475,
+   "total": 2.9,
+   "content": 3.0,
+   "grade_form": 2.5
+  },
+  {
+   "id": "parkgebuehren-einnahmen-soll-ist",
+   "system": "sol",
+   "part": "tune",
+   "blocks": [
+    "answer",
+    "table",
+    "section",
+    "section"
+   ],
+   "rating": 5.0,
+   "form": 5.0,
+   "coverage": 0.56,
+   "grades": {
+    "answer_first": 5.0,
+    "selection": 3.0,
+    "clarity": 5.0,
+    "length": 3.0,
+    "form": 4.5
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt Jahr, Betrag und Abweichung vom Plan in klaren Zahlen.",
+     "urteil": "konkret"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Plan und Ist der Vorjahre",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Haushaltsansatz und weiterer Ausblick",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Warum die Gebühren nicht weiter stiegen",
+      "beitrag": "kontext"
+     }
+    ],
+    "absicherungen": [
+     "ein Rechnungsergebnis liegt noch nicht vor"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "einzelangabe",
+     "hauptinhalt_element": "eigener kurzer Satz",
+     "hauptinhalt_passt": true,
+     "textbloecke": 1,
+     "leere_form": 0
+    }
+   },
+   "reading_value": 0.775,
+   "total": 4.1,
+   "content": 4.0,
+   "grade_form": 4.5
+  },
+  {
+   "id": "parkgebuehren-mehreinnahmen",
+   "system": "luna",
+   "part": "holdout",
+   "blocks": null,
+   "rating": 3.5,
+   "form": 3.0,
+   "coverage": 0.88,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 5.0,
+    "clarity": 2.0,
+    "length": 1.0,
+    "form": 4.5
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt die 1,1 Millionen Euro jährlich, schiebt aber im selben Absatz die Bedingung der Auslastung, die spätere Schätzung von 200.000 Euro und den fehlenden Nachweis des Erhöhungsanteils nach.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Prognose und spätere Einschätzung",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Was die Haushaltszahlen belegen",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Einordnung und aktueller Stand",
+      "beitrag": "kontext"
+     }
+    ],
+    "absicherungen": [
+     "weisen aber nicht aus, welcher Teil davon allein auf die",
+     "Das Protokoll nennt bei dieser Schätzung keine ausdrückliche Jahresangabe",
+     "Diese Jahreswerte sind Gesamtergebnisse des Kontos, nicht eine ausgewiesene Berechnung",
+     "Das ist eine Schätzung zu den Folgen der Aussetzung",
+     "Die Unterlagen enthalten weder eine vollständige Berechnung der ursprünglichen Prognose",
+     "Seit dem 01.12.2025 hat der Rat im hier vorliegenden Material nichts Weiteres"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "einzelangabe",
+     "hauptinhalt_element": "hervorgehobene Zahl",
+     "hauptinhalt_passt": true,
+     "textbloecke": 2,
+     "leere_form": 0
+    }
+   },
+   "reading_value": 0.525,
+   "total": 3.1,
+   "content": 2.75,
+   "grade_form": 4.5
+  },
+  {
+   "id": "parkgebuehren-mehreinnahmen",
+   "system": "sol",
+   "part": "holdout",
+   "blocks": [
+    "answer",
+    "timeline",
+    "section",
+    "section",
+    "gap"
+   ],
+   "rating": 4.5,
+   "form": 4.0,
+   "coverage": 0.88,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 3.0,
+    "clarity": 5.0,
+    "length": 4.0,
+    "form": 4.25
+   },
+   "observation": {
+    "fragetyp": "punkt",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt die Zahl von 1,1 Millionen Euro, schiebt im selben Absatz aber die Voraussetzung einer Auslastung wie vor Corona nach.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Vom Stufenplan zur Aussetzung",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Spätere Schätzungen in der Debatte",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Neuer Vorschlag ab 2027",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Offene Berechnungsgrundlage",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Die ursprüngliche Prognose ist nicht nach Tarifstufen und erwarteten Parkvorgängen"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "einzelangabe",
+     "hauptinhalt_element": "eigener kurzer Satz",
+     "hauptinhalt_passt": true,
+     "textbloecke": 2,
+     "leere_form": 1
+    }
+   },
+   "reading_value": 0.7125,
+   "total": 3.85,
+   "content": 3.75,
+   "grade_form": 4.25
+  },
+  {
+   "id": "brokhausen-stand",
+   "system": "luna",
+   "part": "tune",
+   "blocks": null,
+   "rating": 3.5,
+   "form": 2.5,
+   "coverage": 1.0,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 3.0,
+    "clarity": 1.0,
+    "length": 1.0,
+    "form": 3.0
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der Absatz nennt die Vertagung vom 27. August als aktuellen Stand, schiebt im selben Absatz aber den Hinweis nach, dass ein späterer Beschluss nicht belegt ist.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Beschluss- und Planungsstand",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Kosten und offene Planungsfragen",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Meinungsbild der Debatte",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Was zuletzt veröffentlicht wurde",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Ein späterer Beschluss oder ein neuer Sachstand zum Vorhaben",
+     "Das sind Ziele der Planung, kein Nachweis, dass diese",
+     "ein konkreter Termin ist in den bereitgestellten Unterlagen",
+     "Konkrete Inhalte und rechtliche Voraussetzungen der beiden Planverfahren",
+     "Auch der aktuelle Sachstand und die vorgesehenen nächsten Schritte nach den Vertagungen",
+     "Die Antworten sind im bereitgestellten Material nicht enthalten.",
+     "aus dem Material geht nicht hervor, ob Brokhausen dort auf der Tagesordnung steht.",
+     "enthält keinen neuen Sachstand zu diesem Vorhaben"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "Fließtext",
+     "hauptinhalt_passt": false,
+     "textbloecke": 1,
+     "leere_form": 0
+    }
+   },
+   "reading_value": 0.3,
+   "total": 2.2,
+   "content": 2.0,
+   "grade_form": 3.0
+  },
+  {
+   "id": "brokhausen-stand",
+   "system": "sol",
+   "part": "tune",
+   "blocks": [
+    "answer",
+    "procedure",
+    "procedure",
+    "procedure",
+    "timeline",
+    "section",
+    "section",
+    "gap"
+   ],
+   "rating": 3.0,
+   "form": 2.5,
+   "coverage": 0.5,
+   "grades": {
+    "answer_first": 3.0,
+    "selection": 3.0,
+    "clarity": 5.0,
+    "length": 4.0,
+    "form": 2.5
+   },
+   "observation": {
+    "fragetyp": "stand",
+    "antwort_zuerst": {
+     "grund": "Der erste Absatz nennt nur vage ein „frühes Planungsstadium“ und die beiden Pläne, ohne den konkreten Stand oder Termine zu nennen.",
+     "urteil": "teilweise"
+    },
+    "abschnitte": [
+     {
+      "titel": "Einstieg",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Bebauungsplan 869",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Flächennutzungsplanänderung 94: Aufstellung",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Flächennutzungsplanänderung 94: Bericht zu den Planungsgrundzügen",
+      "beitrag": "antwort"
+     },
+     {
+      "titel": "Bericht zu den Grundzügen des Bebauungsplans",
+      "beitrag": "beiwerk"
+     },
+     {
+      "titel": "Was die Vorlagen vorsehen",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Einwände und Zusagen",
+      "beitrag": "kontext"
+     },
+     {
+      "titel": "Schriftliche Antworten",
+      "beitrag": "beiwerk"
+     }
+    ],
+    "absicherungen": [
+     "Die zugesagten schriftlichen Antworten sind in den Unterlagen nicht enthalten"
+    ],
+    "form": {
+     "kernaussage_oben": true,
+     "hauptinhalt": "ablauf",
+     "hauptinhalt_element": "datierte Liste",
+     "hauptinhalt_passt": false,
+     "textbloecke": 2,
+     "leere_form": 9
+    }
+   },
+   "reading_value": 0.625,
+   "total": 3.5,
+   "content": 3.75,
+   "grade_form": 2.5
+  }
+ ]
+}

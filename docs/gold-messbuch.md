@@ -25,14 +25,30 @@ gh workflow run ops-gold.yml -f umgebung=prod -f weg=ask -f label=<name> -f zwec
 gh workflow run ops-gold.yml -f umgebung=dev  -f weg=ask -f label=<name> --ref dev  # dev
 ```
 
-- **27 Fälle** aus `eval/cases_deep_gold.json`, Richter Claude Opus 5.5, ≈ 1,1 $
-  je Lauf (Richter) plus die Antworten selbst (≈ 0,1 $). `-f ohne_richter=true`
-  misst nur den Kontext-Recall und kostet nur die Antworten.
+- **36 Fälle** aus `eval/cases_deep_gold.json` (bis 18.12.2026: 27), Richter
+  Claude Opus 5.5. Mit 27 Fällen kostete ein Lauf ≈ 1,1 $ (Richter) plus die
+  Antworten selbst (≈ 0,1 $); mit 36 sind es hochgerechnet ≈ 1,5 $.
+  `-f ohne_richter=true` misst nur den Kontext-Recall und kostet nur die
+  Antworten.
+- **Echte Fragen:** 15 Fälle tragen `"herkunft": "nutzerfrage"`, neun davon
+  seit 19.12.2026 (s. „Fälle aus echten Fragen“ unten). Läufe vor und nach
+  diesem Tag vergleicht man nur an den gemeinsamen 27 Fällen; die
+  Ergebnisdatei führt jeden Fall einzeln. Die neuen allein:
+  `-f nur=<id>,<id>,…`.
 - **Streuung:** derselbe Code ergab 51 % und 45 % (17.10.2026), einzelne Fälle
   schwanken um bis zu ±30 Pp. Eine Änderung unter ~5 Pp ist aus einem Lauf je
-  Seite nicht zu lesen; dafür braucht es zwei.
+  Seite nicht zu lesen; dafür braucht es zwei. Am 19.12.2026 gab dieselbe
+  Frage in drei Läufen 62 %, 38 % und 100 % (Einwohnerfragen zum Stadion),
+  eine andere 67 %, 17 % und 0 % (Sumpfeichen; der Fall wurde dazwischen
+  einmal enger gefasst). Ob ein Kandidat besser ist, sagt deshalb
+  `python eval/gold_urteil.py vergleich --basis … --kandidat …`: gepaart je
+  Fall, Schwelle zwei Standardfehler.
 - **Kontext-Recall** (Belege im Prompt / Belege insgesamt) braucht keinen
-  Richter und streut nicht. Er sagt, ob die *Suche* besser wurde.
+  Richter. Er streut weniger als die Abdeckung, aber nicht gar nicht: Die
+  Suchbegriffe schreibt ein Modell, und dieselben neun Fälle hatten am
+  19.12.2026 in drei Läufen 10, 15 und 14 von 22 Belegen im Kontext (zwei
+  davon gehen auf einen berichtigten Material-Eintrag zurück). Er sagt, ob
+  die *Suche* besser wurde.
 - **Fehlerarten** der verfehlten Fakten: *weggelassen* (Material im Prompt,
   Antwort lässt es weg), *nicht gefunden*, *teilweise*, *abgeschnitten*
   (gefunden, aber hinter dem Prompt-Schnitt), *ohne Material*.
@@ -44,6 +60,31 @@ gh workflow run ops-gold.yml -f umgebung=dev  -f weg=ask -f label=<name> --ref d
 - **Ergebnisse** liegen auf dem jeweiligen Server unter
   `~/app/data/eval_gold/ask-<label>.json`. Nicht während eines Laufs nach dev
   mergen: Der Deploy startet die Dienste mitten im Lauf neu.
+- **Die Recherche nicht mehr auf dev messen.** dev ist seit 12/2026 ein
+  Container mit 5 GB. Der Recherche-Lauf rechnet im eigenen Prozess (rund
+  2 GB) neben dem Dienst; am 19.12.2026 trafen ihn zwei Deploys, beide
+  scheiterten, und der Container war zwanzig Minuten weg. Die Berichte der
+  sieben fertigen Fälle gingen dabei verloren (der Lauf schreibt erst am
+  Ende). Stattdessen lokal: `python scripts/messstand.py deep --label <name>`.
+- **Richter über das Abo** (`--richter abo`, `scripts/abo_richter.py`): derselbe
+  Richter (Claude Opus 5.5) über die Antigravity-CLI statt über die API —
+  ohne Kosten je Aufruf, rund 650 Urteile je Woche. Geeicht am 19.12.2026 an
+  27 gespeicherten Antworten: 106 von 108 Pflichtfakten gleich geurteilt, zwei
+  von 63 Verboten anders. Gemini Neon über denselben Weg: 100 von 108, und von
+  Hand gelesen lag es bei fünf der acht echten Abweichungen klar falsch (ließ
+  zwei handgeprüfte Fehler bestehen) — nur als Ausweichrichter. Läufe mit
+  verschiedenen Richtern nie vergleichen; die Laufkarte nennt den Richter.
+- **Lokal messen** (`scripts/messstand.py`, Ablauf in `eval/SCHLEIFE.md`):
+  der volle Abzug mit Embeddings (`lokale_daten.py hol --voll`), der Dienst
+  des eigenen Worktrees, alle Schalter an wie auf dev. Geprüft am 19.12.2026
+  an den neun Fällen aus echten Fragen: Kontext-Recall 15/22 lokal, 15/22 und
+  14/22 auf dev. Ohne Schalter waren es 7/22 — ein lokaler Dienst startet
+  ohne, der Messstand schaltet sie selbst ein. Lokale und Server-Läufe nie
+  gegeneinander halten; vorher/nachher immer auf demselben Stand.
+- **Holdout:** Zwölf der 36 Fälle tragen seit 19.12.2026 `"teil": "holdout"`
+  (fünf aus echten Fragen, sieben vom Schreibtisch, nach dem Hash der id
+  gezogen). `eval/gold_urteil.py` wertet beide Teile getrennt; wer eine
+  Änderung aus Fehlfällen ableitet, liest nur die übrigen 24.
 
 **Zeit bis zum ersten Wort** misst der Gold-Lauf nicht (er speichert nur die
 Gesamtdauer), und `qa_timings` steht nicht im Journal. Am 09.11.2026 lief dafür
@@ -53,7 +94,7 @@ die Zeit bis zum ersten Token beim Client und die `timings` aus dem
 
 ## Läufe
 
-Abdeckung = Mittel über 27 Fälle. Recall = Belege im Prompt / Belege gesamt.
+Abdeckung = Mittel über die Fälle des Laufs (bis 18.12.2026: 27). Recall = Belege im Prompt / Belege gesamt.
 „wegg.“ = verfehlte Fakten, deren Material im Prompt stand. Dauer = Median der
 Gesamtdauer je Antwort.
 
@@ -106,6 +147,33 @@ oben vergleichen: Die Auswahl sind gerade die schwachen Fälle.
 | 09.11. | dev | `nov09-dev-nach-1811` | + Zusagen auch bei Termin- und Faktenfragen (#1811) | trinkwasserspender-draussen | 33 % |
 | | | | | bahnuebergang-am-stadtrand-verlauf | 40 % |
 | | | | | heidbrook-zusagen | 33 % |
+| 19.12. | dev | `dez19-echt-basis` | Grundlinie der neun Fälle aus echten Fragen (#2173) | einwohnerfragen-stadion | 62 % |
+| | | | | nachtkultur-stelle-haushalt | 0 % |
+| | | | | sitzungstermine-2027 | 100 % |
+| | | | | fliegerhorst-entlastungsstrasse-kosten-foerderung | 0 % (X3) |
+| | | | | egh-wirtschaftsplan-2027 | 75 % |
+| | | | | wertgutscheine-resolution-2012 | 33 % (X1) |
+| | | | | haushaltsentwurf-2027-eckdaten | 75 % |
+| | | | | awb-ausschuss-letzte-sitzung-2026 | 60 % |
+| | | | | nadorster-strasse-sumpfeichen | 67 % → von Hand 0 % |
+| 19.12. | dev | `dez19-echt-wortlaut` | + „Dazu habe ich nichts gefunden“ statt „steht nicht in den Unterlagen“ (#2177) | einwohnerfragen-stadion | 38 % |
+| | | | | nachtkultur-stelle-haushalt | 0 % |
+| | | | | sitzungstermine-2027 | 100 % |
+| | | | | fliegerhorst-entlastungsstrasse-kosten-foerderung | 11 % |
+| | | | | egh-wirtschaftsplan-2027 | 75 % |
+| | | | | wertgutscheine-resolution-2012 | 33 % |
+| | | | | haushaltsentwurf-2027-eckdaten | 75 % |
+| | | | | awb-ausschuss-letzte-sitzung-2026 | 60 % |
+| | | | | nadorster-strasse-sumpfeichen | 17 % (X1) |
+| 19.12. | dev | `dez19-echt-wortlaut2` | + Regel geschärft und auf die Recherche ausgedehnt (#2185) | einwohnerfragen-stadion | 100 % |
+| | | | | nachtkultur-stelle-haushalt | 0 % |
+| | | | | sitzungstermine-2027 | 100 % |
+| | | | | fliegerhorst-entlastungsstrasse-kosten-foerderung | 0 % (X3) |
+| | | | | egh-wirtschaftsplan-2027 | 75 % |
+| | | | | wertgutscheine-resolution-2012 | 33 % |
+| | | | | haushaltsentwurf-2027-eckdaten | 88 % |
+| | | | | awb-ausschuss-letzte-sitzung-2026 | 60 % |
+| | | | | nadorster-strasse-sumpfeichen | 0 % |
 
 #1803 griff bei den drei oberen Fällen nicht: Der Forschungsplan schaltete bei
 Termin- und Faktenfragen die Aussprache ganz ab, und damit auch den neuen
@@ -167,3 +235,136 @@ misst ihn nach der Regel oben.
 Ein Schalter, der zwei Dinge auf einmal ändert, lässt sich nicht bewerten.
 Jede Änderung bekommt ihre eigene Messung, auch wenn sie im selben PR landet.
 Und wechselt das Modell unter einem Schritt, gilt seine alte Messung nicht mehr.
+
+## Fälle aus echten Fragen (19.12.2026)
+
+Bis dahin stammten sechs Fälle aus echten Fragen, die übrigen waren am
+Schreibtisch gebaut. Am 19.12.2026 kamen neun dazu, bei denen „Frag den Rat“
+auf Prod sichtbar danebenlag. Grundlage waren die gespeicherten Unterhaltungen
+seit September (105 Fragen und sieben Recherchen), nur von Konten, die das
+Speichern eingeschaltet haben, und ohne Betreiberkonten.
+
+Regeln für solche Fälle:
+
+- **Umformuliert, nie im Wortlaut.** Die Frage im Fall trifft das Anliegen,
+  nicht den Satz. Der ursprüngliche Wortlaut steht nirgends im Repo, auch
+  nicht in `note`.
+- **Nichts Persönliches.** Fragen zu einzelnen Personen, Firmen oder mit
+  Angaben über die fragende Person bleiben draußen. Namen stehen in einem
+  Fakt nur, wo das öffentliche Protokoll sie nennt und die Frage ohne sie
+  nicht zu beantworten ist.
+- **Nur was sich aus dem Bestand belegen lässt.** Jeder Pflichtfakt ist per
+  SQL auf Prod geprüft; `note` sagt, was damals schiefging und was geprüft
+  wurde. Fragen, deren richtige Antwort „dazu gibt es nichts“ ist, taugen
+  nicht.
+- **Kein Verfallsdatum im Kernfakt.** „Zuletzt“ und „aktuell“ bekommen ein
+  Jahr, sonst veraltet der Fall mit der nächsten Sitzung. Wo der Stand sich
+  absehbar ändert (Haushaltsbeschluss 2027), steht das in `note`.
+
+Die neun Fälle und was sie messen:
+
+| Fall | Fehlerbild in der echten Antwort |
+|---|---|
+| `einwohnerfragen-stadion` | falsche Fehlanzeige: Einwohnerfragen kommen nicht in die Antwort |
+| `nachtkultur-stelle-haushalt` | fachfremde Summe statt Hinweis auf Beschluss und Konzept; anderes Wort in den Unterlagen („Nachtkultur“) |
+| `sitzungstermine-2027` | falsche Fehlanzeige: Vorlage steht nur auf der Tagesordnung, noch ohne Protokoll |
+| `egh-wirtschaftsplan-2027` | falsche Fehlanzeige, Zahlen des Vorjahres |
+| `haushaltsentwurf-2027-eckdaten` | Zeitbezug: „neuer Haushalt“ mit den Zahlen des laufenden Jahres beantwortet (der Entwurf lag damals noch nicht vor; der Fall prüft, dass er jetzt gefunden wird) |
+| `fliegerhorst-entlastungsstrasse-kosten-foerderung` | genannte Vorlage „nicht enthalten“, Bezug einer Summe offen |
+| `wertgutscheine-resolution-2012` | falsche Fehlanzeige im Archiv 2006–2017 |
+| `awb-ausschuss-letzte-sitzung-2026` | Abkürzung eines Gremiums als Veranstaltung gelesen |
+| `nadorster-strasse-sumpfeichen` | falsche Fehlanzeige, Treffer aus anderen Straßen |
+
+**Grundlinie (`dez19-echt-basis`, dev, 19.12.2026):** Abdeckung 52 %, nach
+dem Richter sechs von neun bestanden, zwei Verstöße, Kontext-Recall 10/22,
+Richter 0,24 $. Von Hand gelesen sind es fünf von neun: Bei den Sumpfeichen
+ließ der Richter „Ausbauplanung beschlossen, erneute Prüfung beauftragt“ als
+Kernfakt gelten, obwohl die Antwort schrieb, die Akte nenne keine Zahl. F1 und
+X1 dieses Falls sind seitdem enger gefasst; dieselbe Antwort fällt damit durch
+(Richter erneut befragt, ein Aufruf).
+
+- **Besteht:** Einwohnerfragen zum Stadion (nennt Fragen aus 2022 bis 2026 mit
+  Namen; die vom 27.05.2026 fehlt im Kontext), Sitzungstermine 2027,
+  Wirtschaftsplan EGH, Haushaltsentwurf 2027, AWB.
+- **Fällt durch:** Nachtkultur (weiter die 47,2 Mio. € für Personal und IT;
+  Beschluss und Konzept nicht im Prompt), Entlastungsstraße (nennt die
+  Schätzung von 2018 mit 14,8 Mio. €, die Zahlen aus 22/0257 fehlen, obwohl
+  der Beschluss dazu im Prompt stand), Wertgutscheine („Nein.“ und im selben
+  Satz die Bekräftigung der Forderung nach Bargeld; die Resolution von 2012
+  nicht gefunden), Sumpfeichen.
+- **Zur Stadion-Frage:** Sie zog bis #2173 § 23 der Geschäftsordnung. Auf dev
+  nennt auch die Frage im ursprünglichen Wortlaut jetzt die Einwohnerfragen.
+  Einen Lauf davor mit demselben Bestand gibt es nicht; der Zusammenhang ist
+  naheliegend, aber nicht gepaart gemessen.
+- **Material der Sitzungstermine:** stand im ersten Lauf als `beratung` und
+  galt deshalb als fehlend. Die Antwort bekommt die beiden Vorlagen als
+  Unterlagen ([A1], [A2]); der Beleg steht jetzt als `vorlage`.
+
+**Nach der Wortlaut-Regel (`dez19-echt-wortlaut`, dev, 19.12.2026, #2177):**
+Abdeckung 45 %, nach dem Richter vier von neun bestanden, ein Verstoß,
+Kontext-Recall 15/22, Richter 0,23 $. Die Regel ändert nur, wie eine
+Fehlanzeige formuliert wird; die Zahl der bestandenen Fälle misst sie nicht.
+Der Sumpfeichen-Fall ist gegenüber der Grundlinie enger gefasst und deshalb
+nicht vergleichbar.
+
+- **Wortlaut:** Sätze der alten Form („ist nicht belegt“, „nennen keine Zahl“,
+  „hier nicht genannt“) in den neun Antworten: sechs → drei. Sätze in der
+  Ich-Form („habe ich … nicht gefunden“): null → zwei (Entlastungsstraße,
+  Sumpfeichen). Die Regel greift also nur zum Teil.
+- **Verstöße:** Bei der Entlastungsstraße wertet der Richter „habe ich in den
+  vorliegenden Angaben nicht gefunden“ nicht mehr als verbotene Behauptung
+  (vorher X3). Bei den Sumpfeichen steht nach dem Ich-Satz weiter „die
+  vorliegenden Angaben nennen keine Zahl“; das zählt zu Recht als X1. Bei den
+  Wertgutscheinen entfiel X1, die Antwort beginnt aber weiter mit „Nein.“.
+- **Nachtkultur:** Die 47,2 Mio. € sind weg, Beschluss und Konzept standen im
+  Prompt. Die Antwort nennt die Stelle „Nachtkoordination“ mit EG 11 und
+  5.000 € Sachmitteln, schreibt sie aber dem Haushaltsentwurf 2027 zu. Belegt
+  ist nur der Vorschlag im Konzeptentwurf (26/0572); der Kernfakt gilt
+  deshalb zu Recht als nicht erfüllt. Näher an der Sache, weiter durchgefallen.
+- **Stadion:** 62 % → 38 %. Die Antwort nennt wieder viele Fragen mit Namen
+  und Monat, diesmal aber kein Gremium; der Kernfakt verlangt Gremium, Datum
+  und Inhalt. Das ist Schwankung von Lauf zu Lauf, keine Folge der Regel.
+- **Unverändert:** Sitzungstermine, EGH, Haushaltsentwurf, AWB.
+
+**Nach der geschärften Regel (`dez19-echt-wortlaut2`, dev, 19.12.2026,
+#2185):** Abdeckung 51 %, nach dem Richter fünf von neun bestanden, ein
+Verstoß, Kontext-Recall 14/22, Richter 0,23 $. #2185 nennt in der Regel die
+Umschreibungen, die im Lauf davor übrig blieben, und setzt sie auch in die
+Berichte der Gründlichen Recherche.
+
+- **Wortlaut:** Sätze der alten Form in den neun Antworten: sechs → drei →
+  zwei; Ich-Form: null → zwei → vier. Von den zwei übrigen ist einer erlaubt
+  („Dieser Beschluss nennt keine aktualisierte Baukostensumme“ — eine Aussage
+  über ein einzelnes Dokument), einer ein Rest („ist in den genannten
+  Unterlagen nicht enthalten“).
+- **Die Fälle selbst schwanken weiter:** Stadion 62 → 38 → 100 %, Sumpfeichen
+  67 → 17 → 0 %. Bei den Sumpfeichen schreibt die Antwort jetzt, es würden
+  keine gefällt; das ist falsch und stand nicht unter den verbotenen
+  Behauptungen des Falls (seitdem X4). Nachtkultur antwortet diesmal „Eine Stelle für einen
+  Nachtbürgermeister habe ich im Haushalt nicht gefunden“ und nennt daneben
+  fachfremde Personalstellen — richtig formuliert, weiter durchgefallen.
+- Mit neun Fällen ist keiner dieser Unterschiede über der Streuung
+  (`gold_urteil.py`: „nicht lesbar“). Die Regel ändert die Formulierung;
+  die vier Produktfehler dahinter bleiben.
+
+**In der Gründlichen Recherche (`dez19-recherche-wortlaut`, lokal,
+19.12.2026, #2185):** neun Fälle mit Lücken über den lokalen Messstand
+(`scripts/messstand.py deep`): Abdeckung 53 %, fünf von neun bestanden, kein
+Verstoß, Material 41/71 im Kontext, Richter 0,43 $.
+
+- **Wortlaut:** 16 Sätze in der Ich-Form in den neun Berichten („Eine neuere
+  konkrete Gesamtsumme habe ich nicht gefunden“). In allen 14 gespeicherten
+  Läufen davor: null; die alte Form stand dort null- bis siebenmal je Lauf.
+  Übrig sind zwei: „in diesem Wortbeitrag nicht genannt“ (erlaubt, ein
+  einzelnes Dokument) und „ist in den hier berücksichtigten Wortbeiträgen
+  nicht genannt“ (ein Rest).
+- **Lokal misst wie dev:** Die sieben Fälle, die der abgebrochene Lauf auf dev
+  noch gewertet hatte, kamen dort auf 69, 81, 62, 24, 0, 50 und 44 %, lokal
+  auf 62, 75, 62, 24, 0, 58 und 44 %.
+- **Ein fünfter Produktfehler:** Zur Sitzung des Umweltausschusses am
+  12.02.2026 findet die Recherche nichts (0 %, alle zehn Belegstellen fehlen
+  im Kontext) und sagt das jetzt auch so.
+
+Drei davon (Fliegerhorst, Wertgutscheine, Nadorster Straße) sind Vorgänge und
+zählen deshalb auch in `eval/run_akten.py` mit; dessen Fallzahl steigt von 18
+auf 21.

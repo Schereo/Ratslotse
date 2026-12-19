@@ -35,8 +35,8 @@ ZIEL = "/api/notes/agenda_item/4654|Ö 11.1/note"
 
 @pytest.fixture(autouse=True)
 def frisch(monkeypatch):
-    for suffix in ("", "-wal", "-shm"):
-        Path(RATSLOTSE_DB + suffix).unlink(missing_ok=True)
+    from tests.conftest import frische_datenbanken
+    frische_datenbanken(RATSLOTSE_DB)
     monkeypatch.setenv("FEATURE_FLAGS", "notizen")
     yield
 

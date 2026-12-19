@@ -1,0 +1,30 @@
+{
+ "about": "Zwei lange Schreibweisen zur selben Frage aus demselben Suchmaterial (Lauf planer-1): der Bericht wie heute (GPT-6 Luna) und der erste Planer-Weg (ein Modell plant die Bausteine, ein zweites schreibt sie aus). Der Planer schreibt hier länger als Luna, mit Textwänden und Listen aus Absätzen.",
+ "read_by": "Claude (Fable 5.2), 19.12.2026 — blind, nachdem Prompt und Stellschrauben des Richters feststanden: je Frage die Texte in zufälliger Reihenfolge unter Buchstaben, der Schlüssel lag bis nach der Wertung verdeckt",
+ "criteria": {
+  "rating": "1–5 overall: does the first paragraph answer the question; selection instead of completeness; nothing misleading; length and readability (Tim, 06.12.2026)",
+  "form": "1–5: structure, emphasis and the fitting element for each kind of content — table, timeline, list, highlighted figure; no wall of text, no form without content (Tim, 18.12.2026)"
+ },
+ "blind": true,
+ "part": "tune",
+ "raw": [
+  "eval/results/deep_gold/planer-1.json"
+ ],
+ "variants": {
+  "luna": null,
+  "planer": "planer"
+ },
+ "writers": {
+  "luna": "luna",
+  "planer": "planer-lang"
+ },
+ "cases": [
+  {"id": "stadion-stand", "question": "Wie ist der Stand beim Stadionneubau?", "luna": {"rating": 3.5, "form": 3.0}, "planer": {"rating": 2.5, "form": 2.5}, "why": "planer: Zahlenblock gut, aber 730 Wörter, Listenpunkte als Absätze, Zusagen der Verwaltung als Positionskarten, Einstieg kündigt nur an; luna: Preis und letzter Stand oben, lange Punkte, Schluss über das Stadionsingen am Thema vorbei"},
+  {"id": "stadion-fraktionen", "question": "Wie stehen die Fraktionen zum neuen Stadion?", "luna": {"rating": 3.5, "form": 3.5}, "planer": {"rating": 2.5, "form": 2.5}, "why": "luna: alle Lager im Einstieg, Liste je Fraktion, davor ein Abschnitt Beschlusslage; planer: Liste mit dafür/dagegen ist gut, dann eine Textwand von 250 Wörtern und 800 Wörter insgesamt"},
+  {"id": "weser-ems-hallen-neubau-kosten", "question": "Was kostet der Neubau von Kongresshalle und Festsälen der Weser-Ems-Hallen, und wie haben sich die Kosten entwickelt?", "luna": {"rating": 4.0, "form": 3.5}, "planer": {"rating": 2.5, "form": 2.5}, "why": "luna: Zahl fett, Entwicklung und Beschluss im Einstieg, lange Punkte; planer: gute kurze Zeitleiste, dann neun lange Positionskarten zu einer Kostenfrage und zwei Abschnitte, dass die Schlusskosten fehlen"},
+  {"id": "grundsteuer-hebesatz-aktuell", "question": "Wie hoch ist der Hebesatz der Grundsteuer B in Oldenburg?", "luna": {"rating": 3.0, "form": 3.0}, "planer": {"rating": 3.5, "form": 3.5}, "why": "einfache Faktfrage: luna beantwortet oben fett und hängt 400 Wörter an, wiederholt am Ende fett; planer: Antwort mit Stand, vier kurze Karten zur abgelehnten Erhöhung, halb so lang"},
+  {"id": "behrens-baumschutz", "question": "Was hat Paul Behrens (SPD) im Rat und im Umweltausschuss zum Baumschutz gesagt und beantragt?", "luna": {"rating": 3.5, "form": 3.5}, "planer": {"rating": 1.5, "form": 1.5}, "why": "luna: Linie im Einstieg, gegliedert nach Ausschuss und Rat, lang; planer: Einstieg ist eine Textwand von 190 Wörtern, die Liste besteht aus Absätzen, danach Positionen anderer, 950 Wörter"},
+  {"id": "asuk-2026-02-12-beschluesse", "question": "Was hat der Ausschuss für Stadtgrün, Umwelt und Klima am 12. Februar 2026 beschlossen?", "luna": {"rating": 3.0, "form": 3.0}, "planer": {"rating": 2.5, "form": 2.0}, "why": "luna: Antwort oben, dann 450 Wörter mit Lücken-Abschnitt; planer: nennt als einzige auch die Verweisung zur Fassadenbegrünung, wiederholt aber die Debatte fast wörtlich in zwei Blöcken"},
+  {"id": "boellerverbot-kein-beschluss", "question": "Hat Oldenburg ein Böllerverbot oder Verbotszonen für Silvesterfeuerwerk beschlossen?", "luna": {"rating": 3.5, "form": 3.0}, "planer": {"rating": 2.5, "form": 2.0}, "why": "luna: klares Nein fett, lang und abgesichert; planer: 'Nein. Nein:' und ein Schachtelsatz, zwei Textwände, Wiederholung"}
+ ]
+}

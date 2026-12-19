@@ -2287,16 +2287,21 @@ public struct AskRequest: Codable, Sendable {
     public let question: String
     public let history: [AskRound]
     public let conversationID: Int?
+    /// This app draws Markdown tables in the answer (`CitedAnswerText`), so
+    /// the server may let the model write one (flag `antwort-tabellen`).
+    /// Shipped versions never send it and keep getting prose.
+    public let tables: Bool
 
     enum CodingKeys: String, CodingKey {
-        case question, history
+        case question, history, tables
         case conversationID = "conversation_id"
     }
 
-    public init(question: String, history: [AskRound] = [], conversationID: Int? = nil) {
+    public init(question: String, history: [AskRound] = [], conversationID: Int? = nil, tables: Bool = true) {
         self.question = question
         self.history = history
         self.conversationID = conversationID
+        self.tables = tables
     }
 
     public init(from decoder: Decoder) throws {
@@ -2304,12 +2309,14 @@ public struct AskRequest: Codable, Sendable {
         question = try values.decode(String.self, forKey: .question)
         history = try values.decodeIfPresent([AskRound].self, forKey: .history) ?? []
         conversationID = try values.decodeIfPresent(Int.self, forKey: .conversationID)
+        tables = try values.decodeIfPresent(Bool.self, forKey: .tables) ?? false
     }
 
     public func encode(to encoder: Encoder) throws {
         var values = encoder.container(keyedBy: CodingKeys.self)
         try values.encode(question, forKey: .question)
         try values.encode(history, forKey: .history)
+        try values.encode(tables, forKey: .tables)
         // Das Backend unterscheidet bewusst zwischen einem alten Client, der
         // `conversation_id` gar nicht kennt, und einem neuen Gespräch (`null`).
         // `encodeIfPresent` würde nil unterschlagen und damit das Speichern

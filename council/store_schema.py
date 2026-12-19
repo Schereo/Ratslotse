@@ -389,6 +389,8 @@ CREATE TABLE IF NOT EXISTS council_decisions (
     policy_field TEXT,                          -- one key from council.topics.POLICY_FIELDS
     policy_tags  TEXT,                          -- JSON array of finer-grained tags
     summary      TEXT,                          -- one-line neutral summary
+    seo_title    TEXT,                          -- optional search metadata, never the official title
+    seo_description TEXT,
     amount_eur   REAL,                          -- largest € amount in the text (council.money)
     importance   INTEGER,                       -- Wichtigkeits-Score 0–100 (council.importance), per Backfill
     simple_summary TEXT,                        -- „Lotti erklärt's einfach": 2–3 bürgernahe Sätze (RL-904)
@@ -704,6 +706,33 @@ CREATE TABLE IF NOT EXISTS council_entity_mentions (
     PRIMARY KEY (slug, item_type, item_id)
 );
 CREATE INDEX IF NOT EXISTS idx_entity_mentions_item ON council_entity_mentions(item_type, item_id);
+
+-- Kuratierte Themenakten (council/themenakten.py): dauerhaft definierter,
+-- überprüfbarer Quellenumfang großer Mehrjahres-Vorgänge über mehrere
+-- Projektbezeichnungen und Teilthemen hinweg. ABGELEITET — wird bei jedem
+-- Grundakten-Aufbau (matters.build) neu berechnet; manuelle Ein- und
+-- Ausschlüsse stehen versioniert als Konfiguration im Code.
+CREATE TABLE IF NOT EXISTS council_curated_dossier_matters (
+    dossier_key TEXT NOT NULL,
+    matter_id   INTEGER NOT NULL,
+    subtopic    TEXT NOT NULL,
+    source      TEXT NOT NULL,
+    reason      TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (dossier_key, matter_id)
+);
+CREATE INDEX IF NOT EXISTS idx_curated_dossier_matters_matter
+    ON council_curated_dossier_matters(matter_id);
+CREATE TABLE IF NOT EXISTS council_curated_dossier_items (
+    dossier_key TEXT NOT NULL,
+    item_type   TEXT NOT NULL,
+    item_id     INTEGER NOT NULL,
+    subtopic    TEXT NOT NULL,
+    source      TEXT NOT NULL,
+    reason      TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (dossier_key, item_type, item_id)
+);
+CREATE INDEX IF NOT EXISTS idx_curated_dossier_items_item
+    ON council_curated_dossier_items(item_type, item_id);
 
 -- Umringe der Bebauungspläne der Stadt aus ihrem Geoportal (rechtsverbindlich
 -- UND in Aufstellung, `status`), wöchentlich als Ganzes ersetzt (council/bplan.py). `key` ist
@@ -2010,7 +2039,7 @@ class SchemaMixin(StoreBasis):
                 if "parent_item" not in dec_cols:
                     self._conn.execute("ALTER TABLE council_decisions ADD COLUMN parent_item TEXT")
                 # Topic classification (council.topics) — additive.
-                for col in ("policy_field", "policy_tags", "summary"):
+                for col in ("policy_field", "policy_tags", "summary", "seo_title", "seo_description"):
                     if col not in dec_cols:
                         self._conn.execute(f"ALTER TABLE council_decisions ADD COLUMN {col} TEXT")
                 if "amount_eur" not in dec_cols:
@@ -2235,6 +2264,24 @@ class SchemaMixin(StoreBasis):
         self._conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_entity_mentions_item "
             "ON council_entity_mentions(item_type, item_id)")
+        # Kuratierte Themenakten (council/themenakten.py) — dieselben beiden
+        # Tabellen wie im SCHEMA (council/AGENTS.md: Schema und Migration).
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_curated_dossier_matters ("
+            "dossier_key TEXT NOT NULL, matter_id INTEGER NOT NULL, "
+            "subtopic TEXT NOT NULL, source TEXT NOT NULL, "
+            "reason TEXT NOT NULL DEFAULT '', PRIMARY KEY (dossier_key, matter_id))")
+        self._conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_curated_dossier_matters_matter "
+            "ON council_curated_dossier_matters(matter_id)")
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_curated_dossier_items ("
+            "dossier_key TEXT NOT NULL, item_type TEXT NOT NULL, item_id INTEGER NOT NULL, "
+            "subtopic TEXT NOT NULL, source TEXT NOT NULL, "
+            "reason TEXT NOT NULL DEFAULT '', PRIMARY KEY (dossier_key, item_type, item_id))")
+        self._conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_curated_dossier_items_item "
+            "ON council_curated_dossier_items(item_type, item_id)")
         # Bebauungsplan-Umringe der Stadt (council/bplan.py) — Spiegel der
         # offenen Geodaten, je Wochenlauf ersetzt.
         self._conn.execute(

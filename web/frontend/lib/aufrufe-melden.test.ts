@@ -26,6 +26,9 @@ async function frisch(tabMarke: string | null = null) {
       setItem: (k: string, v: string) => {
         speicher[k] = v;
       },
+      removeItem: (k: string) => {
+        delete speicher[k];
+      },
     },
   });
   vi.stubGlobal("fetch", (url: string, init: RequestInit) => {
@@ -191,14 +194,44 @@ describe("Herkunft aus einer E-Mail", () => {
     const { meldeAufruf } = await frisch();
     meldeAufruf("/dashboard", true, "web", "n2_thema");
     meldeAufruf("/council", true, "web", "n2_thema");
-    expect(körper(aufrufe[0]).von).toBe("n2_thema");
-    expect(körper(aufrufe[1])).not.toHaveProperty("von");
+    // Signed in, every page sends two calls; this test is about the anonymous one.
+    const seiten = aufrufe.filter((x) => x.url.includes("/page-views")).map(körper);
+    expect(seiten[0].von).toBe("n2_thema");
+    expect(seiten[1]).not.toHaveProperty("von");
   });
 
   it("kürzt einen überlangen Wert, statt ihn zu schlucken", async () => {
     const { meldeAufruf } = await frisch();
     meldeAufruf("/dashboard", false, "web", "x".repeat(200));
     expect(körper(aufrufe[0]).von).toHaveLength(40);
+  });
+});
+
+/**
+ * Since 12/2026 the kind of mail is also counted for the ACCOUNT — the privacy
+ * policy says: only signed in. The guard is the other direction: signed out,
+ * nothing with a cookie leaves the browser.
+ */
+describe("mail arrival per account", () => {
+  const konto = () => aufrufe.filter((a) => a.url.includes("/activity/page")).map(körper);
+
+  it("goes with the signed-in call", async () => {
+    const { meldeAufruf } = await frisch();
+    meldeAufruf("/council/sitzung", true, "web", "n1_tagesordnung");
+    expect(konto()).toEqual([{ route: "/council/sitzung", von: "n1_tagesordnung" }]);
+  });
+
+  it("waits for the sign-in when the link was opened signed out, and is reported once", async () => {
+    const { meldeAufruf } = await frisch();
+    meldeAufruf("/council/sitzung", false, "web", "n1_tagesordnung");
+    meldeAufruf("/login", false);
+    expect(konto()).toEqual([]);
+    meldeAufruf("/dashboard", true);
+    meldeAufruf("/fragen", true);
+    expect(konto()).toEqual([
+      { route: "/dashboard", von: "n1_tagesordnung" },
+      { route: "/fragen" },
+    ]);
   });
 });
 
