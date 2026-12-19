@@ -268,9 +268,15 @@ Um den echten produktiven Materialisierungsweg unabhängig von der RAM-`TEMP TAB
      - `council_curated_dossier_matters` landet in `lost_tables` (`{"dev": 95, "prod": null}`) und wird nach dem Swap leer (`0` Zeilen) → **die kuratierte Stadionakte fällt auf Dev jede Nacht um 04:30 Uhr lautlos auf die Standard-Akte zurück!**
      - `council_curated_dossier_items` landet in `auto_preserved` (`229` Zeilen) → **alte Dev-`item_id`s werden blind in die neue Prod-DB kopiert** (inkonsistenter Halb-Zustand `matters=0`, `items=229`)!
      - `ops-dev-mirror.yml` ruft nach `swap` kein `scripts/build_matters.py` auf.
-3. **Notwendige Schritte für Dev (bis und ab Release):**
-   - **Dauerhafte Behebung:** Entweder `ops-dev-mirror.yml` auf `main` so anpassen, dass auf Dev das dort installierte `~/app/scripts/dev_mirror.py` läuft (bzw. danach `scripts/build_matters.py`), oder den kompatiblen `scripts/dev_mirror.py`-Fix (mit `CURATED_DOSSIER_TABLES`, `item_id` in `ENV_ID_COLUMNS` und `_sync_curated_dossiers`) vorab nach `main` übernehmen.
-   - **Operativer Workaround auf Dev vor dem Release:** Nach jedem nächtlichen `ops-dev-mirror.yml`-Lauf auf Dev einmalig `deploy-dev.yml` (`workflow_dispatch`) oder `.venv/bin/python scripts/build_matters.py` ausführen; der Lauf ist idempotent (~50 s) und ersetzt auch verwaiste `council_curated_dossier_items`-Zeilen atomar.
+3. **Dev-seitige Lösung des Nachtspiegel-Blockers & Grenzen (Stand 19.12.2026, ~12:27 Uhr):**
+   - **Umgesetzte Dev-Lösung (ohne `main`-Änderung):** [`scripts/blaugruen.py`](../scripts/blaugruen.py) ruft in `neustart()` vor dem Dienst-Neustart `themenakten_nachziehen_dev()` → [`scripts/build_matters.py --nur-themenakten`](../scripts/build_matters.py) auf (empirisch auf isolierter 545-MB-Kopie: **0,71 s**, `{"stadion-maastrichter-strasse": {"matters": 95, "press": 19, "speech_mentions": 210}}`). Da `ops-dev-mirror.yml` unmittelbar nach dem Swap auf der Dev-VM `python3 scripts/blaugruen.py neustart` aus `~/app` (also vom `dev`-Stand!) ausführt, werden verwaiste `council_curated_dossier_items` atomar überschrieben und beide Tabellen aus den frischen Prod-IDs neu aufgebaut — schon vor dem Release auf `main`.
+   - **Sichere Prod-Abgrenzung & Fehlerverhalten (unabhängig geprüft):**
+     - `_ist_dev_umgebung` in `scripts/blaugruen.py` ist **fail-closed für Prod** (`ratslotse.de` und `www.ratslotse.de` geben selbst bei `FEATURE_FLAGS=*` immer `False` zurück; ohne `dev.*`-Host und ohne `FEATURE_FLAGS=*` ebenfalls `False`); zudem ruft `deploy.yml` auf Prod kein `blaugruen.py neustart` auf.
+     - `scripts/build_matters.py --nur-themenakten` schützt die DB per exklusiver Datei-Sperre (`fcntl.flock`, Standard-Timeout 60 s), leert bei leerer `council_matters`-Basis oder Fehler beide Tabellen atomar (`replace_curated_dossiers([], [])`) und führt `PRAGMA wal_checkpoint(PASSIVE)` aus.
+     - In `blaugruen.py` sind Fehler, fehlende Dateien und Timeout (`120 s`) ausdrücklich **nicht-fatal** (`WARNUNG: ...`), sodass der Dienst-Neustart nie blockiert wird (9/9 Tests in [`tests/test_dev_mirror_themenakten.py`](../tests/test_dev_mirror_themenakten.py) grün).
+   - **Grenzen / Annahmen dieser Dev-Lösung:**
+     - Setzt voraus, dass auf `dev.ratslotse.de` die Blau/Grün-Weiche (`/etc/nginx/ratslotse/aktiv.conf`) aktiv ist, damit `ops-dev-mirror.yml:92` den `blaugruen.py neustart`-Zweig statt des Legacy-`systemctl restart`-Fallbacks nimmt (lokal durch das unbedingte `blaugruen.py deploy` in `deploy-dev.yml:181` und [`deploy/blaugruen/README.md`](../deploy/blaugruen/README.md) belegt, aber nicht per SSH auf der Dev-VM geprüft).
+     - Ab dem Release `dev` → `main` übernimmt zusätzlich das aktualisierte [`scripts/dev_mirror.py`](../scripts/dev_mirror.py) den Neuaufbau bereits atomar im `swap()`-Schritt.
    - **Auf Prod (nach Release):** `scripts/check_protocols.py:218` ruft `matters.build(_store)` im Nachtlauf auf; `deploy.yml` führt `build_matters.py` selbst nicht aus — unmittelbar nach dem Prod-Release wird daher entweder der nächste `check_protocols.py`-Lauf abgewartet oder einmalig `scripts/build_matters.py` ausgeführt.
 
 ### 7.5 Abschluss-Verifikation nach Backend-Nachbesserungen (19.12.2026, ~12:22 Uhr)
@@ -306,8 +312,8 @@ Um auszuschließen, dass die nicht hinter `themenakten` liegenden Änderungen in
 #### 3. Gesamtbewertung: PR-Reife & verbleibende Grenzen
 
 - **Funktionale PR-Reife (Backend + Eval, hinter Flag `themenakten`):** **Gegeben.** Auf den unveränderten 20 Grundfällen steigen Positiv-Belege auf **90,7 %**, Pflichtbelege auf **93,3 %** und Fakten-Signale auf **98,1 % (`53/54`)** bei **0/15 Positiv-Leaks** und **5/5 sauberen Negativfällen (0 Leaks)**. In den 18 Kontextproben am echten Router sind alle Zielgruppen **K1 (4/4), H1 (2/2), H2 (1/1), H3 (2/2), H4 (1/1), H5 (2/2), H6 (3/3)** grün (`15/18 OK`), `26/0944` erreicht themenbezogen alle Kernfakten ohne Duplikat (`10/11`, `8/11`, `9/11`), `matters.build` ist idempotent, fehlende Tabellen fallen sicher zurück, und die allgemeinen `qa.py`-Fixes zeigen bei Flag AUS keine Regression.
-- **Verbleibende betriebliche/methodische Punkte (außerhalb dieses Audits):**
-  1. **Dev-Spiegel vor Release (Abschnitt 7.4):** Wird separat bearbeitet (`ops-dev-mirror.yml` im 04:30-CET-Schedule auf `main`).
+- **Verbleibende betriebliche/methodische Punkte:**
+  1. **Dev-Spiegel vor Release (Abschnitt 7.4):** Auf Dev über `scripts/blaugruen.py neustart` → `scripts/build_matters.py --nur-themenakten` (~0,7 s, fail-closed gegen Prod, nicht-fatal bei Fehler) gelöst unter der Annahme einer aktiven Blau/Grün-Weiche (`/etc/nginx/ratslotse/aktiv.conf`) auf `dev.ratslotse.de`.
   2. **Lokale Messgrenzen (Abschnitt 8):** Vektor-Retrieval (lokal 0 Embeddings), `qa.analyse_query` und generative Antwortqualität sind erst auf Dev mit Embeddings & Gold-Lauf endgültig messbar.
 
 ---
