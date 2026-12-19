@@ -301,9 +301,14 @@ _puffer: list[dict] = []
 _puffer_geschrieben = 0.0
 _aufgeraeumt = 0.0
 
-#: Suchtext: gekürzt, Kontaktdaten maskiert. Die Felder, die Text tragen
-#: können, stehen hier — alle anderen Argumente zählen nur mit ihrem Namen.
+#: Suchtext: gekürzt, Kontaktdaten maskiert. Dieselbe Behandlung bekommt
+#: jeder Text unter den übrigen Argumenten (`arg_values`): Ohne die Werte
+#: war nicht zu sagen, ob eine Suche leer blieb, weil es nichts gibt, oder
+#: weil der Agent `date_from` zu eng gesetzt hatte (Nutzungscheck 18.12.2026).
 QUERY_LAENGE = 200
+#: Die Werte eines Aufrufs zusammen, als JSON — ein Agent, der eine lange
+#: Liste schickt, soll die Tabelle nicht aufblähen.
+WERTE_LAENGE = 1000
 #: Eine Telefonnummer ohne „Tel.“ davor: Vorwahl mit 0 oder +49, dann
 #: mindestens sechs weitere Ziffern. `kontaktdaten.maskieren` erkennt Nummern
 #: nur mit Anrede, weil es für Protokolltexte voller Drucksachennummern gebaut
@@ -313,6 +318,30 @@ _TELEFON = re.compile(r"(?:\+49[\s/-]?|\b0)\d{2,5}[\s/-]?\d(?:[\s/-]?\d){4,}")
 
 def _suchtext(roh: str) -> str:
     return " ".join(_TELEFON.sub(kontaktdaten.PLATZHALTER, kontaktdaten.maskieren(roh)).split())[:QUERY_LAENGE]
+
+
+def _wert(roh: Any) -> Any:
+    """Ein Argumentwert, so wie er gespeichert wird: Text maskiert und
+    gekürzt, Zahlen und Wahrheitswerte unverändert, Listen mit höchstens
+    zehn Einträgen, alles andere als gekürzter Text."""
+    if isinstance(roh, bool | int | float):
+        return roh
+    if isinstance(roh, str):
+        return _suchtext(roh)
+    if isinstance(roh, list):
+        return [_wert(x) for x in roh[:10]]
+    return _suchtext(json.dumps(roh, ensure_ascii=False))
+
+
+def _werte(args: dict, gesetzt: list[str]) -> str | None:
+    if not gesetzt:
+        return None
+    werte = {k: _wert(args[k]) for k in gesetzt}
+    text = json.dumps(werte, ensure_ascii=False)
+    while len(text) > WERTE_LAENGE and werte:
+        werte.popitem()
+        text = json.dumps(werte, ensure_ascii=False)
+    return text if werte else None
 
 
 def _treffer(text: str | None) -> int | None:
@@ -352,6 +381,7 @@ def aufruf_zeile(herkunft: dict, tool: str, argumente: Any, ergebnis: str,
         "outcome": ergebnis,
         "duration_ms": int(dauer_s * 1000),
         "args": json.dumps(gesetzt),
+        "arg_values": _werte(args, gesetzt),
         "query": query,
         "result_count": _treffer(text) if ergebnis == "ok" else None,
     }
@@ -371,7 +401,7 @@ def aufrufe_schreiben() -> None:
 
     Öffnet eine eigene Verbindung: Die der Anfrage ist zu diesem Zeitpunkt
     schon geschlossen. Einmal am Tag wird dabei auch aufgeräumt (Suchtexte
-    nach 90 Tagen, Zeilen nach einem Jahr)."""
+    und Argumentwerte nach 90 Tagen, Zeilen nach einem Jahr)."""
     global _puffer_geschrieben, _aufgeraeumt
     with _puffer_sperre:
         stapel = list(_puffer)
