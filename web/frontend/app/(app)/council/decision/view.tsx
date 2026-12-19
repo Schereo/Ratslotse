@@ -8,7 +8,7 @@ import { KiStern } from "@/components/ki-stern";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter, notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, ExternalLink, FileText, FileDown, GitCompareArrows, Leaf, Tag, Euro } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bell, ChevronDown, ChevronUp, ExternalLink, FileText, FileDown, GitCompareArrows, Leaf, Tag, Euro } from "lucide-react";
 import { DecisionDetail, CouncilDecision } from "@/lib/types";
 import { Card, DetailSkeleton, formatDate } from "@/components/ui";
 import { MeineNotiz } from "@/components/notiz/meine-notiz";
@@ -49,23 +49,24 @@ function ThemaFolgenGast({ detail }: { detail: DecisionDetail }) {
   if (!thema) return null;
   const ziel = `/topics?neu=${encodeURIComponent(thema)}`;
   return (
-    <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 print:hidden">
-      <p className="break-words text-sm font-semibold text-foreground">
-        Bleib bei „{thema}“ auf dem Laufenden
-      </p>
-      <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">
-        Lass dich benachrichtigen, wenn das Thema wieder auf der Tagesordnung steht.
-      </p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Link href={mitRuecksprung("/register", ziel)} prefetch={false}
-          className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 sm:min-h-9">
-          Thema kostenlos verfolgen
-        </Link>
-        <Link href={mitRuecksprung("/login", ziel)} prefetch={false}
-          className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-sm font-medium transition-colors hover:bg-muted sm:min-h-9">
-          Anmelden
-        </Link>
+    <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-[7px] sm:px-4 sm:py-2.5 print:hidden">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <Bell className="h-[18px] w-[18px] shrink-0 text-primary" aria-hidden="true" />
+        <p className="min-w-0 text-sm font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
+          <span className="hidden sm:inline">Neuigkeiten zu „</span>
+          {thema}
+          <span className="hidden sm:inline">“</span>
+        </p>
       </div>
+      <Link
+        href={mitRuecksprung("/register", ziel)}
+        prefetch={false}
+        aria-label={`Neuigkeiten zu „${thema}“ kostenlos verfolgen`}
+        className="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:min-h-9"
+      >
+        <span className="sm:hidden">Verfolgen</span>
+        <span className="hidden sm:inline">Kostenlos verfolgen</span>
+      </Link>
     </div>
   );
 }
