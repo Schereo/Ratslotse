@@ -98,13 +98,17 @@ def befreien(basis: str, token: str, info: str) -> bool:
         return False
 
 
-def fragen(basis: str, token: str, frage: str) -> dict:
-    """Eine Frage über den Ereignis-Strom → Antwort, Quellen-Ereignis, Dauer."""
+def fragen(basis: str, token: str, frage: str, verlauf: list[dict] | None = None) -> dict:
+    """Eine Frage über den Ereignis-Strom → Antwort, Quellen-Ereignis, Dauer.
+
+    ``verlauf`` sind die Runden davor (``question``/``answer``), wie die Seite
+    sie mitschickt: Vier von zehn echten Fragen sind Folgefragen („Und 2025?“),
+    die ohne das Gespräch davor nichts bedeuten."""
     t0 = time.time()
     text: list[str] = []
     quellen: dict = {}
     zeiten: dict = {}
-    with _post(basis, token, "/api/council/ask", {"question": frage, "history": []},
+    with _post(basis, token, "/api/council/ask", {"question": frage, "history": verlauf or []},
                strom=True) as antwort:
         for roh in antwort:
             zeile = roh.decode("utf-8", "replace").strip()
@@ -237,6 +241,11 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
     cases = gold.faelle_waehlen(gold.faelle_laden(satz), "ask", nur)
     ergebnisse = []
     gestellt: list[float] = []
+    # A run over the wide set takes an hour. Stopped on the way (a time limit,
+    # a closed terminal) it used to leave nothing: the result was written once
+    # at the end. Now every case lands in ``….teil.json`` as it is judged.
+    ZIEL.mkdir(parents=True, exist_ok=True)
+    teil = ZIEL / f"ask-{label}.teil.json"
     for case in cases:
         # /ask erlaubt einem Konto 10 Fragen je 10 Minuten
         # (``ratelimit.qa_limiter``). Sieben Fälle passten hinein, zwanzig
@@ -257,7 +266,7 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
                 raise SystemExit(f"Kein Token: {info}")
             try:
                 gestellt.append(time.time())
-                r = fragen(basis, token, case["question"])
+                r = fragen(basis, token, case["question"], case.get("verlauf"))
                 break
             except urllib.error.HTTPError as exc:
                 if exc.code != 429 or versuch == 2:
@@ -309,6 +318,8 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
                         "nachrecherche": (r.get("zeiten") or {}).get("nachrecherche"),
                         "ort_hinweis": (r.get("zeiten") or {}).get("ort_hinweis")},
         })
+        teil.write_text(json.dumps({"label": label, "judge": gold.JUDGE_MODEL, "satz": satz,
+                                    "cases": ergebnisse}, ensure_ascii=False), encoding="utf-8")
         fehlt = [x["id"] for x in material if not x["vorhanden"]]
         fehlt_b = [x["id"] for x in material_baustein if not x["vorhanden"]]
         print(f"{case['id']}: Abdeckung {wertung['abdeckung']:.0%}, verfehlt {wertung['verfehlt']}, "
@@ -322,7 +333,6 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
           f"bestanden {sum(e['wertung']['bestanden'] for e in ergebnisse)}/{len(ergebnisse)}, "
           f"Verstöße {sum(len(e['wertung']['verstoesse']) for e in ergebnisse)}, "
           f"Richter-Kosten ${llm.session_cost()['usd']:.3f}", flush=True)
-    ZIEL.mkdir(parents=True, exist_ok=True)
     out = ZIEL / f"ask-{label}.json"
     # ``kosten_usd``: what this run booked itself — the judge. The answers are
     # written by the service and counted there; ``eval/schleife.py`` adds them.
@@ -330,6 +340,7 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
                                "kosten_usd": round(float(llm.session_cost()["usd"] or 0.0), 4),
                                "cases": ergebnisse},
                               ensure_ascii=False, indent=1), encoding="utf-8")
+    teil.unlink(missing_ok=True)
     print(f"→ {out}")
     karte = laufkarte_schreiben(label, ergebnisse, out, nur=nur, ohne_richter=ohne_richter,
                                 judge=gold.JUDGE_MODEL, richter_usd=llm.session_cost()["usd"],

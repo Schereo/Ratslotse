@@ -147,11 +147,14 @@ Der Ablauf steht in **[`SCHLEIFE.md`](SCHLEIFE.md)**. Die Bausteine:
 - `eval/schleife.py start|darf|runde|stand` — Budget und Protokoll einer
   Schleife (`eval/schleifen/<name>.json`).
 
-- `eval/build_gold_breit.py ziehen|entwerfen|zeigen|schreiben` — der breite
-  Satz (`eval/cases_gold_breit.json`, 113 Fälle, 27 im Holdout): Fragen und
-  Fakten aus den Beschlüssen eines Vorgangs entworfen, jedes Zitat und jede
-  Zahl maschinell gegen die Quelle geprüft, von einem zweiten Modell
-  bestätigt. Messen mit `--satz breit` oder `--satz alle`; die 36
+- `eval/build_gold_breit.py ziehen|entwerfen|zeigen|schreiben [--art …]` —
+  der breite Satz (`eval/cases_gold_breit.json`, 185 Fälle, 52 im Holdout):
+  Fragen und Fakten aus den Beschlüssen eines Vorgangs entworfen, jedes Zitat
+  und jede Zahl maschinell gegen die Quelle geprüft, von einem zweiten Modell
+  bestätigt. Die Fragen sind in der Sprache echter Nutzerfragen gestellt; 72
+  schwere Fälle (`--art antrag|stand|sitzung|vergleich|folge|irrtum`) fragen
+  nach einem Verlauf, einer ganzen Sitzung, einem Vergleich über Jahre oder
+  im Gespräch nach. Messen mit `--satz breit` oder `--satz alle`; die 36
   handgebauten Fälle bleiben der Kern (`--satz kern`, Vorgabe).
 - `scripts/messstand.py ask --label … --richter abo` — der Faktenrichter über
   die Antigravity-CLI auf dem Abo statt je Aufruf über die API
