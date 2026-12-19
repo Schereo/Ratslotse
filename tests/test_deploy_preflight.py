@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -65,6 +66,43 @@ def test_preflight_accepts_fresh_council_and_old_account_backup(tmp_path):
     assert council.rows == 3
     assert account.path.name == "nwz.sqlite"
     assert account.rows == 2
+
+
+def test_vorab_sicherung_des_deploys_laeuft_so_wie_der_server_sie_bekommt(tmp_path):
+    """Der Sicherungsschritt des Prod-Deploys, ausgeführt statt gelesen.
+
+    Sein Python-Programm steht im Workflow, mitten in einem ssh-Befehl. Mit dem
+    Rest des Befehls eingerückt, kam es mit Einzug auf dem Server an: Python
+    brach mit „unexpected indent“ ab, und der Deploy von 3.8.0 (19.12.2026)
+    kam nicht über diesen Schritt hinaus. Am YAML sieht man das nicht — also
+    läuft der Befehl hier gegen einen Nachbau von ``~/app``.
+    """
+    repo = Path(__file__).resolve().parents[1]
+    schritte = yaml.safe_load((repo / ".github/workflows/deploy.yml").read_text())["jobs"]["deploy"]["steps"]
+    run = next(s for s in schritte
+               if s.get("name") == "Create and verify pre-transfer rollback baseline")["run"]
+    anfang, ende = "ssh target '", "' < scripts/verify_predeploy_backup.py"
+    # Was die Shell des Runners an ssh übergibt: der Text zwischen den Hochkommas.
+    befehl = run[run.index(anfang) + len(anfang):run.rindex(ende)].replace("'\\''", "'")
+
+    app = tmp_path / "app"
+    (app / "scripts").mkdir(parents=True)
+    shutil.copy(repo / "scripts/backup_db.py", app / "scripts/backup_db.py")
+    (app / "kern").symlink_to(repo / "kern")
+    python = app / ".venv/bin/python"
+    python.parent.mkdir(parents=True)
+    python.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
+    python.chmod(0o755)
+    _database(app / "data/council.sqlite", "council_sessions", rows=3)
+    _database(app / "data/ratslotse.sqlite", "web_users", rows=2)
+
+    with (repo / "scripts/verify_predeploy_backup.py").open() as pruefer:
+        lauf = subprocess.run(["bash", "-c", befehl], stdin=pruefer, capture_output=True, text=True,
+                              env={**os.environ, "HOME": str(tmp_path)})
+
+    assert lauf.returncode == 0, lauf.stderr[-800:]
+    gesichert = sorted(p.name.split("_")[0] for p in (app / "data/backups").glob("*.sqlite"))
+    assert gesichert == ["council", "ratslotse"]
 
 
 def test_preflight_rejects_two_populated_account_databases(tmp_path):
