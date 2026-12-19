@@ -21,8 +21,8 @@ Skripte    ──▶ :8000 ┘   (aktiv.conf)   └─▶ nwz-web-frontend@gruen
   die API derselben Farbe. So lässt sich das neue Paar prüfen, bevor es
   jemand sieht.
 - **Der Deploy** (`scripts/blaugruen.py deploy`) bekommt den Build in
-  `web/frontend/.next-build`: auf Prod neben dem laufenden Dienst gebaut, auf
-  dev seit 12/2026 im Runner gebaut und dort ausgepackt. Dann startet er die andere Farbe mit dem neuen Build und
+  `web/frontend/.next-build`: seit 12/2026 im Runner gebaut und auf der VM
+  neben dem laufenden Dienst ausgepackt. Dann startet er die andere Farbe mit dem neuen Build und
   prüft sie (Rauchprobe gegen ihre API, Startseite samt verlinktem Skript).
   Danach stellt er die Weiche um und prüft noch einmal durch die Weiche. Erst
   dann stoppt er die alte Farbe, nach 10 s Auslauf.
