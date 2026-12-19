@@ -6,6 +6,8 @@ Store-Modul). Plan: ``docs/plan-akte.md``.
 """
 from __future__ import annotations
 
+import re
+
 from council.store_basis import StoreBasis
 
 
@@ -503,6 +505,73 @@ class AktenMixin(StoreBasis):
                 "ksinr": int(ksinr) if ksinr is not None else None,
                 "item_number": str(item_number).strip() if item_number else None,
             }
+        return out
+
+    def upcoming_matter_agenda(self, matter_ids: list[int], from_date: str) -> list[dict]:
+        """Public agenda points of sessions on or after ``from_date`` that
+        belong to the given matters — what is about to be discussed.
+
+        Two sources, because either may be there first: the published agenda
+        (``council_agenda_items``) and the consultation sequence of a template
+        (``council_deliberations``). One row per session and point; the agenda
+        row wins. Oldest session first.
+        """
+        if not matter_ids:
+            return []
+        ph = ",".join("?" * len(matter_ids))
+        rows: dict[tuple[int, str], dict] = {}
+        for r in self._conn.execute(
+            f"SELECT i.matter_id, a.ksinr, a.item_number, a.title, a.template_number, "
+            f"       s.session_date, s.session_time, s.committee "
+            f"FROM council_matter_items i "
+            f"JOIN council_agenda_items a ON a.id = i.item_id "
+            f"JOIN council_sessions s ON s.ksinr = a.ksinr "
+            f"WHERE i.item_type = 'agenda_item' AND a.is_public = 1 "
+            f"  AND substr(s.session_date, 1, 10) >= ? AND i.matter_id IN ({ph}) "
+            f"ORDER BY a.id",
+            [from_date, *matter_ids],
+        ):
+            top = str(r["item_number"] or "").strip()
+            if not top or str(r["title"] or "").strip().lower() == "gesperrte information":
+                continue
+            rows.setdefault((int(r["ksinr"]), top), dict(r))
+        # The consultation sequence writes the same point as "12", the agenda
+        # as "Ö 12": per session a matter the agenda already lists is done.
+        listed = {(ksinr, int(r["matter_id"])) for (ksinr, _top), r in rows.items()}
+        for r in self._conn.execute(
+            f"SELECT i.matter_id, d.ksinr, d.top AS item_number, t.title, t.template_number, "
+            f"       COALESCE(s.session_date, d.date) AS session_date, s.session_time, "
+            f"       COALESCE(s.committee, d.committee) AS committee "
+            f"FROM council_matter_items i "
+            f"JOIN council_deliberations d ON d.id = i.item_id "
+            f"JOIN council_templates t ON t.kvonr = d.kvonr "
+            f"LEFT JOIN council_sessions s ON s.ksinr = d.ksinr "
+            f"WHERE i.item_type = 'deliberation' AND d.is_public = 1 AND d.ksinr IS NOT NULL "
+            f"  AND substr(COALESCE(s.session_date, d.date), 1, 10) >= ? AND i.matter_id IN ({ph}) "
+            f"ORDER BY d.id",
+            [from_date, *matter_ids],
+        ):
+            top = str(r["item_number"] or "").strip()
+            if not top or str(r["title"] or "").strip().lower() == "gesperrte information":
+                continue
+            if (int(r["ksinr"]), int(r["matter_id"])) in listed:
+                continue
+            rows.setdefault((int(r["ksinr"]), top), dict(r))
+        out = []
+        for (ksinr, top), r in rows.items():
+            out.append({
+                "matter_id": int(r["matter_id"]),
+                "ksinr": ksinr,
+                "item_number": top,
+                "title": str(r["title"] or "").strip(),
+                "template_number": r["template_number"] or None,
+                "date": str(r["session_date"] or "")[:10],
+                "time": str(r["session_time"] or "").strip() or None,
+                "committee": r["committee"] or None,
+            })
+        # "Ö 8.8" before "Ö 15.5": by the numbers, not by the characters.
+        out.sort(key=lambda r: (r["date"], r["ksinr"],
+                                [int(n) for n in re.findall(r"\d+", r["item_number"])]))
         return out
 
     def curated_dossier_press_ids(self, dossier_keys: list[str] | None = None) -> set[int]:

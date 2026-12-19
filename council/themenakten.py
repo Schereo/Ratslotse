@@ -163,6 +163,21 @@ class ManualOverride:
 
 
 @dataclass(frozen=True)
+class KeyFact:
+    """One curated figure for the topic page. No number without provenance:
+    ``matter_key`` names the base file whose decision states it — the page
+    links there, and the fact is dropped when that decision is not public."""
+
+    value: str
+    label: str
+    matter_key: str
+    #: Small word before the value ("bis", "rund").
+    prefix: str = ""
+    #: Small unit after the value ("Mio. €", "Plätze").
+    unit: str = ""
+
+
+@dataclass(frozen=True)
 class Themenakte:
     """Kuratierte Definition einer Themenakte."""
 
@@ -179,6 +194,13 @@ class Themenakte:
     #: One sober sentence for the public topic page. ``description`` is the
     #: curator's scope note (it names the exclusions) and only goes to prompts.
     public_description: str = ""
+    #: Curated background for the topic page, one paragraph per entry: what
+    #: the project is and what the council decided — only what stays true
+    #: between sessions. What is current comes from the data (upcoming agenda,
+    #: stations), never from this text.
+    public_summary: tuple[str, ...] = ()
+    #: Curated key figures, each tied to the decision that states it.
+    key_facts: tuple[KeyFact, ...] = ()
     #: Curated short example questions for "Frag den Rat" on the topic page.
     beispielfragen: tuple[str, ...] = ()
 
@@ -272,6 +294,28 @@ STADION_THEMENAKTE = Themenakte(
     public_description=(
         "Neubau des Fußballstadions an der Maastrichter Straße: Grundsatzbeschluss, "
         "Bebauungsplan, Vergabe, Finanzierung und Bürgerbegehren."
+    ),
+    public_summary=(
+        "An der Maastrichter Straße soll ein neues Fußballstadion mit 10.000 Plätzen "
+        "entstehen, ausbaubar auf bis zu 15.000. Bauen und betreiben soll es die "
+        "städtische Stadion Oldenburg GmbH & Co. KG. Der Rat hat den Neubau im April 2024 "
+        "beschlossen und im Juni 2026 dem Bauvertrag zugestimmt, jeweils mit Mehrheit "
+        "gegen 18 Stimmen.",
+        "Der Bauvertrag steht unter einer Bedingung: Er entfällt, wenn das "
+        "Beihilfeverfahren bei der EU-Kommission negativ ausgeht oder die "
+        "Kommunalaufsicht widerspricht. In den Beratungen geht es vor allem um Kosten "
+        "und Haftung der Stadt, den Bebauungsplan 831 mit dem Verkehr rund um das "
+        "Stadion und ein Bürgerbegehren.",
+    ),
+    key_facts=(
+        KeyFact(value="10.000", unit="Plätze", label="ausbaubar auf bis zu 15.000",
+                matter_key="v:24/0158"),
+        KeyFact(value="57,339", unit="Mio. €", label="Pauschalpreis für den Bau, netto",
+                matter_key="v:26/0396"),
+        KeyFact(value="44,699", unit="Mio. €", label="Darlehen, für das die Stadt bürgt",
+                matter_key="v:26/0374"),
+        KeyFact(prefix="bis", value="15", unit="Mio. €", label="Eigenkapitalzuschuss der Stadt",
+                matter_key="v:24/0511"),
     ),
     beispielfragen=(
         "Wie ist der aktuelle Stand beim Stadionneubau?",
@@ -2535,6 +2579,47 @@ def _punkt_href(ksinr: int | None, item_number: str | None) -> str | None:
     return f"/council/punkt?ksinr={int(ksinr)}&top={quote(str(item_number).strip(), safe='')}"
 
 
+_WOCHENTAGE = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
+
+
+def _upcoming_sessions(store: Any, scope: DossierScope, today: date) -> list[dict[str, Any]]:
+    """Sessions from today on whose public agenda carries a point of this
+    dossier, soonest first — the first thing the topic page shows."""
+    if not hasattr(store, "upcoming_matter_agenda"):
+        return []
+    from council import ergebnisse
+
+    sessions: dict[int, dict[str, Any]] = {}
+    for r in store.upcoming_matter_agenda(sorted(scope.matters), today.isoformat()):
+        try:
+            tag = date.fromisoformat(r["date"])
+        except (TypeError, ValueError):
+            continue
+        days = (tag - today).days
+        if days < 0:
+            continue
+        sess = sessions.setdefault(int(r["ksinr"]), {
+            "ksinr": int(r["ksinr"]),
+            "date": r["date"],
+            "date_label": f"{_WOCHENTAGE[tag.weekday()]}, {ergebnisse.datum_lang(r['date'])}",
+            "days": days,
+            "when_label": "heute" if days == 0 else "morgen" if days == 1 else f"in {days} Tagen",
+            "time": r.get("time"),
+            "committee": r.get("committee"),
+            "href": f"/council/sitzung?ksinr={int(r['ksinr'])}",
+            "punkte": [],
+        })
+        matter = scope.matters.get(int(r["matter_id"])) or {}
+        sess["punkte"].append({
+            "matter_key": str(matter.get("key") or ""),
+            "top": r["item_number"],
+            "title": _clean_text(r.get("title")),
+            "template_number": r.get("template_number"),
+            "href": _punkt_href(r["ksinr"], r["item_number"]),
+        })
+    return sorted(sessions.values(), key=lambda x: (x["date"], x["ksinr"]))
+
+
 def _ordered_subtopics(dossier: Themenakte) -> list[Subtopic]:
     """Display order for topic-page subtopics: default subtopic first, then
     other non-routine subtopics in configured order, then routine subtopics."""
@@ -2728,7 +2813,35 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         })
 
     all_dates = [e["date"] for st in teilthemen for e in st["eintraege"] if e.get("date")]
-    stand = max(all_dates) if all_dates else None
+    today_d = date.today()
+    anstehend = _upcoming_sessions(store, scope, today_d)
+
+    # Curated figures: only with a public decision behind them.
+    eckdaten: list[dict[str, Any]] = []
+    for fact in dossier.key_facts:
+        mid = key_to_mid.get(fact.matter_key)
+        if mid is None or not decs_by_mid.get(mid):
+            continue
+        lead = _primary_decision(decs_by_mid[mid])
+        iso = str(lead.get("session_date") or "")[:10]
+        eckdaten.append({
+            "prefix": fact.prefix or None,
+            "value": fact.value,
+            "unit": fact.unit or None,
+            "label": fact.label,
+            # Short date: the line sits in a tile a quarter of the page wide.
+            "source_label": " · ".join(
+                x for x in (lead.get("committee") or "",
+                            f"{iso[8:10]}.{iso[5:7]}.{iso[:4]}" if len(iso) == 10 else "") if x
+            ),
+            "href": f"/council/decision?id={int(lead['id'])}",
+        })
+
+    # "Stand" is the latest thing that has happened. A template on the agenda
+    # of a coming session carries that session's date — without the cut-off
+    # the page said "Stand 21. Dezember" two days before the meeting.
+    today = today_d.isoformat()
+    stand = max((d for d in all_dates if d[:10] <= today), default=None)
     public_matter_ids = set(decs_by_mid) | set(open_entries)
 
     return {
@@ -2738,6 +2851,9 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         "description": dossier.public_description or dossier.description,
         "stand": stand,
         "stand_label": ergebnisse.datum_lang(stand) if stand else None,
+        "kurzfassung": list(dossier.public_summary),
+        "eckdaten": eckdaten,
+        "anstehend": anstehend,
         "zaehler": {
             "grundakten": len(public_matter_ids),
             "beschluesse": len(all_decisions),

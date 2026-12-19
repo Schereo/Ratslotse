@@ -24862,16 +24862,46 @@ export interface components {
             sent: string[];
         };
         /**
+         * ThemenakteAnstehend
+         * @description An upcoming session with the dossier's points on its public agenda.
+         */
+        ThemenakteAnstehend: {
+            /** Committee */
+            committee: string | null;
+            /** Date */
+            date: string;
+            /** Date Label */
+            date_label: string;
+            /** Days */
+            days: number;
+            /** Href */
+            href: string;
+            /** Ksinr */
+            ksinr: number;
+            /** Punkte */
+            punkte: components["schemas"]["ThemenaktePunkt"][];
+            /** Time */
+            time: string | null;
+            /** When Label */
+            when_label: string;
+        };
+        /**
          * ThemenakteDetail
          * @description Public curated topic-page response (``GET /api/council/themenakte/{key}``).
          */
         ThemenakteDetail: {
+            /** Anstehend */
+            anstehend: components["schemas"]["ThemenakteAnstehend"][];
             /** Beispielfragen */
             beispielfragen: string[];
             /** Description */
             description: string;
+            /** Eckdaten */
+            eckdaten: components["schemas"]["ThemenakteEckdatum"][];
             /** Key */
             key: string;
+            /** Kurzfassung */
+            kurzfassung: string[];
             /** Meilensteine */
             meilensteine: components["schemas"]["ThemenakteMeilenstein"][];
             /** Page Slug */
@@ -24885,6 +24915,24 @@ export interface components {
             /** Title */
             title: string;
             zaehler: components["schemas"]["ThemenakteZaehler"];
+        };
+        /**
+         * ThemenakteEckdatum
+         * @description One curated key figure with the decision that states it.
+         */
+        ThemenakteEckdatum: {
+            /** Href */
+            href: string;
+            /** Label */
+            label: string;
+            /** Prefix */
+            prefix: string | null;
+            /** Source Label */
+            source_label: string;
+            /** Unit */
+            unit: string | null;
+            /** Value */
+            value: string;
         };
         /**
          * ThemenakteEintrag
@@ -24956,6 +25004,22 @@ export interface components {
             title: string;
             /** Vote Label */
             vote_label: string | null;
+        };
+        /**
+         * ThemenaktePunkt
+         * @description One agenda point of an upcoming session that belongs to the dossier.
+         */
+        ThemenaktePunkt: {
+            /** Href */
+            href: string | null;
+            /** Matter Key */
+            matter_key: string;
+            /** Template Number */
+            template_number: string | null;
+            /** Title */
+            title: string;
+            /** Top */
+            top: string;
         };
         /**
          * ThemenakteTeilthema
@@ -36498,4 +36562,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 818adb91cdd9a0926efe2d850461c99862bbe1aa9c9fb0268905200ecdbf0b4d
+// vertrag-sha256: f925ef020639e3469abf684c95239448da9c9f0f4ca83d766764eca9110680d9
