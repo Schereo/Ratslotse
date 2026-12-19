@@ -42751,6 +42751,25 @@
         "title": "TestDelivery",
         "type": "object"
       },
+      "ThemenakteAbschnitt": {
+        "description": "One short block of \"Worum es geht\": a small heading and its text.",
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "text"
+        ],
+        "title": "ThemenakteAbschnitt",
+        "type": "object"
+      },
       "ThemenakteAnstehend": {
         "description": "A coming day with the dossier's points on public agendas.",
         "properties": {
@@ -42832,6 +42851,13 @@
       "ThemenakteDetail": {
         "description": "Public curated topic-page response (``GET /api/council/themenakte/{key}``).",
         "properties": {
+          "abschnitte": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteAbschnitt"
+            },
+            "title": "Abschnitte",
+            "type": "array"
+          },
           "anstehend": {
             "items": {
               "$ref": "#/components/schemas/ThemenakteAnstehend"
@@ -42946,6 +42972,13 @@
               "null"
             ]
           },
+          "steckbrief": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteFakt"
+            },
+            "title": "Steckbrief",
+            "type": "array"
+          },
           "stimmen": {
             "items": {
               "$ref": "#/components/schemas/ThemenakteStimme"
@@ -42980,6 +43013,8 @@
           "bilder",
           "bildnachweis",
           "kurzfassung",
+          "abschnitte",
+          "steckbrief",
           "anstehend",
           "phasen",
           "kennzahlen",
@@ -43075,6 +43110,29 @@
           "href"
         ],
         "title": "ThemenakteEintrag",
+        "type": "object"
+      },
+      "ThemenakteFakt": {
+        "description": "One row of the fact sheet with the decision or official page that\nstates it.",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "quelle": {
+            "$ref": "#/components/schemas/ThemenakteQuelle"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value",
+          "quelle"
+        ],
+        "title": "ThemenakteFakt",
         "type": "object"
       },
       "ThemenakteKennzahl": {
@@ -43282,7 +43340,7 @@
         "type": "object"
       },
       "ThemenaktePhase": {
-        "description": "One step on the track \"where the project stands\". ``erreicht``: its\ndecision is public and accepted; ``aktuell``: the last reached one.",
+        "description": "One step on the track \"where the project stands\". ``erreicht``: its\ndecision is public and accepted, or — outside the council — its date has\ncome; ``aktuell``: the last reached one. ``date_label`` of an open step\nis when it is expected, if known. ``href`` is a page of ours or, for a\nstep outside the council, the official page that reports it.",
         "properties": {
           "aktuell": {
             "title": "Aktuell",

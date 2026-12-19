@@ -11,7 +11,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ChevronDown, ExternalLink, FolderOpen } from "lucide-react";
+import {
+  ArrowRight, ArrowUpRight, BarChart3, BookOpen, ChevronDown, ExternalLink, Flag, FolderOpen,
+  MessagesSquare, Route, type LucideIcon,
+} from "lucide-react";
 import { OutcomeDot } from "@/components/decision-ui";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
 import { KiStern } from "@/components/ki-stern";
@@ -32,6 +35,7 @@ type Punkt = Tag["punkte"][number];
 type Phase = Themenakte["phasen"][number];
 type Kennzahl = Themenakte["kennzahlen"][number];
 type Stimme = Themenakte["stimmen"][number];
+type Fakt = Themenakte["steckbrief"][number];
 type Teilthema = Themenakte["teilthemen"][number];
 type Eintrag = Teilthema["eintraege"][number];
 
@@ -46,6 +50,35 @@ function datumKurz(iso: string | null): string {
 }
 
 const H2 = "font-display text-lg font-semibold text-foreground";
+
+/** The head every section of the page stands under: sign in a small tile,
+ *  title, a hairline to the edge and — where there is an honest one — a
+ *  figure in mono on the right. Same pattern as the report from building
+ *  blocks (DESIGNSPRACHE § 5), so the page shows its shape at a glance. */
+function AbschnittKopf({ id, icon: Icon, angabe, children }: {
+  id: string; icon: LucideIcon; angabe?: React.ReactNode; children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <Icon className="h-4 w-4" />
+      </span>
+      <h2 id={id} className={H2}>{children}</h2>
+      <span aria-hidden className="h-px min-w-6 flex-1 bg-border" />
+      {angabe && <p className="font-mono text-meta text-muted-foreground">{angabe}</p>}
+    </div>
+  );
+}
+
+/** A source in mono with the arrow: ours as a link, an official page of the
+ *  city in a new tab. */
+function QuelleLink({ label, href }: { label: string; href: string }) {
+  const cls = "inline-flex items-baseline gap-0.5 font-mono text-meta text-muted-foreground hover:text-primary hover:underline";
+  const pfeil = <ArrowUpRight className="h-3 w-3 shrink-0 translate-y-0.5" aria-hidden />;
+  return href.startsWith("http")
+    ? <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>{label}{pfeil}</a>
+    : <Link href={href} prefetch={false} className={cls}>{label}{pfeil}</Link>;
+}
 
 const bildSrc = (akte: Themenakte, nr: number, w: 640 | 1280) =>
   apiUrl(`/council/themenakte/${akte.key}/bild/${nr}?w=${w}`);
@@ -246,9 +279,10 @@ function PhaseSchritt({ p, naechste, letzte }: { p: Phase; naechste?: Phase; let
         p.aktuell ? "border-primary bg-primary shadow-[0_0_0_4px_hsl(var(--primary)/0.18)]"
           : p.erreicht ? "border-primary bg-primary"
           : "border-dashed border-primary/50 bg-background")} />
-      {p.href
-        ? <Link href={p.href} prefetch={false} className="group/phase block">{text}</Link>
-        : <div>{text}</div>}
+      {!p.href ? <div>{text}</div>
+        : p.href.startsWith("http")
+          ? <a href={p.href} target="_blank" rel="noopener noreferrer" className="group/phase block">{text}</a>
+          : <Link href={p.href} prefetch={false} className="group/phase block">{text}</Link>}
     </li>
   );
 }
@@ -258,14 +292,19 @@ function PhaseSchritt({ p, naechste, letzte }: { p: Phase; naechste?: Phase; let
 export function ThemenaktePhasen({ akte }: { akte: Themenakte }) {
   const phasen = akte.phasen ?? [];
   if (phasen.length < 2) return null;
+  const erreicht = phasen.filter((p) => p.erreicht).length;
   return (
     <section aria-labelledby="themenakte-phasen">
-      <h2 id="themenakte-phasen" className={H2}>Wo das Projekt steht</h2>
-      <ol className="mt-4 @2xl/thema:grid" style={{ gridTemplateColumns: `repeat(${phasen.length}, minmax(0, 1fr))` }}>
-        {phasen.map((p, i) => (
-          <PhaseSchritt key={p.label} p={p} naechste={phasen[i + 1]} letzte={i === phasen.length - 1} />
-        ))}
-      </ol>
+      <AbschnittKopf id="themenakte-phasen" icon={Route} angabe={`${erreicht} von ${phasen.length} Schritten`}>
+        Wo das Projekt steht
+      </AbschnittKopf>
+      <div className="mt-3 rounded-2xl border border-border bg-card px-4 py-5 shadow-sm sm:px-5">
+        <ol className="@2xl/thema:grid" style={{ gridTemplateColumns: `repeat(${phasen.length}, minmax(0, 1fr))` }}>
+          {phasen.map((p, i) => (
+            <PhaseSchritt key={p.label} p={p} naechste={phasen[i + 1]} letzte={i === phasen.length - 1} />
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
@@ -323,13 +362,7 @@ function KennzahlKarte({ k }: { k: Kennzahl }) {
         </ul>
       )}
       <p className="mt-4 flex flex-wrap gap-x-3 gap-y-1">
-        {k.quellen.map((q) => (
-          <Link key={q.href} href={q.href} prefetch={false}
-            className="inline-flex items-baseline gap-0.5 font-mono text-meta text-muted-foreground hover:text-primary hover:underline">
-            {q.label}
-            <ArrowUpRight className="h-3 w-3 shrink-0 translate-y-0.5" aria-hidden />
-          </Link>
-        ))}
+        {k.quellen.map((q) => <QuelleLink key={q.href} label={q.label} href={q.href} />)}
       </p>
     </li>
   );
@@ -342,7 +375,7 @@ export function ThemenakteZahlen({ akte }: { akte: Themenakte }) {
   if (kennzahlen.length === 0) return null;
   return (
     <section aria-labelledby="themenakte-zahlen">
-      <h2 id="themenakte-zahlen" className={H2}>In Zahlen</h2>
+      <AbschnittKopf id="themenakte-zahlen" icon={BarChart3}>In Zahlen</AbschnittKopf>
       <ul className={cn("mt-3 grid gap-3", kennzahlen.length > 1 && "@3xl/thema:grid-cols-2")}>
         {kennzahlen.map((k) => <KennzahlKarte key={k.label} k={k} />)}
       </ul>
@@ -350,60 +383,102 @@ export function ThemenakteZahlen({ akte }: { akte: Themenakte }) {
   );
 }
 
-function StimmeKarte({ s }: { s: Stimme }) {
+function StimmeKarte({ s, mitQuelle }: { s: Stimme; mitQuelle: boolean }) {
   const dot = parteiDot(s.party);
   return (
     <li className="min-w-0">
       <Link href={s.href} prefetch={false}
         className="group/stimme flex h-full flex-col rounded-xl border border-border bg-card px-4 py-3.5 shadow-sm transition-colors hover:border-primary/40">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <span className="text-sm font-semibold text-foreground">{s.name}</span>
-          <span className="inline-flex items-center gap-1.5 text-meta text-muted-foreground">
-            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full"
-              style={{ backgroundColor: dot.bg, boxShadow: dot.ring ? "inset 0 0 0 1px rgba(0,0,0,.15)" : undefined }} />
-            {s.party}
+        <p className="flex items-start gap-2">
+          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span className="text-sm font-semibold text-foreground">{s.name}</span>
+            <span className="inline-flex items-center gap-1.5 text-meta text-muted-foreground">
+              <span aria-hidden className="h-2 w-2 shrink-0 rounded-full"
+                style={{ backgroundColor: dot.bg, boxShadow: dot.ring ? "inset 0 0 0 1px rgba(0,0,0,.15)" : undefined }} />
+              {s.party}
+            </span>
           </span>
+          <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover/stimme:text-primary" aria-hidden />
         </p>
         <p className="mt-1.5 flex-1 break-words text-hinweis text-foreground">{s.text}</p>
-        <p className="mt-2 inline-flex items-baseline gap-0.5 font-mono text-meta text-muted-foreground group-hover/stimme:text-primary">
-          {s.source_label}
-          <ArrowUpRight className="h-3 w-3 shrink-0 translate-y-0.5" aria-hidden />
-        </p>
+        {mitQuelle && <p className="mt-2 font-mono text-meta text-muted-foreground">{s.source_label}</p>}
       </Link>
     </li>
   );
 }
 
-/** What the project is, in two short paragraphs — and next to it a few
- *  positions from the decisive debate. Those are the automatic summaries of
- *  the minutes: paraphrases, so no quotation marks. */
+function SteckbriefZeile({ f }: { f: Fakt }) {
+  return (
+    <div className="grid gap-x-4 gap-y-0.5 border-t border-border px-4 py-2.5 @2xl/thema:grid-cols-[9.5rem_minmax(0,1fr)] @2xl/thema:odd:border-r @4xl/thema:odd:border-r-0">
+      <dt className="font-mono text-meta uppercase tracking-[0.07em] text-muted-foreground @2xl/thema:pt-0.5">{f.label}</dt>
+      <dd className="min-w-0">
+        <span className="block break-words text-sm font-medium leading-snug text-foreground">{f.value}</span>
+        <span className="mt-0.5 block"><QuelleLink label={f.quelle.label} href={f.quelle.href} /></span>
+      </dd>
+    </div>
+  );
+}
+
+/** What the project is: an opening sentence, short blocks with a small
+ *  heading each — and next to them the fact sheet, every row with the
+ *  decision or official page that states it. */
 export function ThemenakteWorum({ akte }: { akte: Themenakte }) {
   const kurz = akte.kurzfassung ?? [];
-  const stimmen = akte.stimmen ?? [];
+  const bloecke = akte.abschnitte ?? [];
+  const fakten = akte.steckbrief ?? [];
   const absaetze = kurz.length > 0 ? kurz : akte.description ? [akte.description] : [];
-  if (absaetze.length === 0 && stimmen.length === 0) return null;
+  if (absaetze.length === 0 && bloecke.length === 0) return null;
   return (
-    <div className={cn("grid gap-x-10 gap-y-9", absaetze.length > 0 && stimmen.length > 0 && "@4xl/thema:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]")}>
-      {absaetze.length > 0 && (
-        <section aria-labelledby="themenakte-worum">
-          <h2 id="themenakte-worum" className={H2}>Worum es geht</h2>
-          <div className="mt-2 max-w-[68ch] space-y-3 text-lese text-foreground">
-            {absaetze.map((a) => <p key={a}>{a}</p>)}
-          </div>
-        </section>
-      )}
-      {stimmen.length > 0 && (
-        <section aria-labelledby="themenakte-stimmen">
-          <h2 id="themenakte-stimmen" className={H2}>
-            Stimmen aus dem Rat
-            <KiStern className="ml-1" text="Automatische Zusammenfassung aus dem Protokoll, kein wörtliches Zitat. Verbindlich ist das Protokoll im Ratsinfo." />
-          </h2>
-          <ul className="mt-3 grid gap-2.5 @2xl/thema:grid-cols-2">
-            {stimmen.map((s) => <StimmeKarte key={s.name} s={s} />)}
-          </ul>
-        </section>
-      )}
-    </div>
+    <section aria-labelledby="themenakte-worum">
+      <AbschnittKopf id="themenakte-worum" icon={BookOpen}>Worum es geht</AbschnittKopf>
+      <div className={cn("mt-3 grid gap-x-10 gap-y-6", fakten.length > 0 && "@4xl/thema:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] @4xl/thema:items-start")}>
+        <div className="min-w-0">
+          {absaetze.map((a) => (
+            <p key={a} className="max-w-[62ch] text-[19px] font-medium leading-[1.5] text-foreground">{a}</p>
+          ))}
+          {bloecke.length > 0 && (
+            <div className={cn("grid gap-x-8 gap-y-5 @2xl/thema:grid-cols-2 @4xl/thema:grid-cols-1 @5xl/thema:grid-cols-2", absaetze.length > 0 && "mt-5")}>
+              {bloecke.map((b) => (
+                <div key={b.title} className="min-w-0 border-t border-border pt-3">
+                  <h3 className="font-display text-[15px] font-semibold text-foreground">{b.title}</h3>
+                  <p className="mt-1 text-hinweis text-foreground">{b.text}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        {fakten.length > 0 && (
+          <aside aria-label="Steckbrief" className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+            <p className="border-b border-border px-4 py-2.5 font-mono text-meta uppercase tracking-[0.07em] text-muted-foreground">Steckbrief</p>
+            {/* Below the text (medium widths) the rows stand in two columns —
+                one column there would leave half the card empty. */}
+            <dl className="-mt-px grid @2xl/thema:grid-cols-2 @4xl/thema:grid-cols-1">
+              {fakten.map((f) => <SteckbriefZeile key={f.label} f={f} />)}
+            </dl>
+          </aside>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** A few positions from the decisive debate. They are the automatic
+ *  summaries of the minutes: paraphrases, so no quotation marks. Where all
+ *  come from one session, the head names it once. */
+export function ThemenakteStimmen({ akte }: { akte: Themenakte }) {
+  const stimmen = akte.stimmen ?? [];
+  if (stimmen.length === 0) return null;
+  const eineQuelle = stimmen.every((s) => s.source_label === stimmen[0].source_label);
+  return (
+    <section aria-labelledby="themenakte-stimmen">
+      <AbschnittKopf id="themenakte-stimmen" icon={MessagesSquare} angabe={eineQuelle ? stimmen[0].source_label : undefined}>
+        Stimmen aus dem Rat
+        <KiStern className="ml-1" text="Automatische Zusammenfassung aus dem Protokoll, kein wörtliches Zitat. Verbindlich ist das Protokoll im Ratsinfo." />
+      </AbschnittKopf>
+      <ul className={cn("mt-3 grid gap-2.5 @2xl/thema:grid-cols-2", stimmen.length >= 4 && "@5xl/thema:grid-cols-4")}>
+        {stimmen.map((s) => <StimmeKarte key={s.name} s={s} mitQuelle={!eineQuelle} />)}
+      </ul>
+    </section>
   );
 }
 
@@ -474,10 +549,10 @@ export function ThemenakteMeilensteine({ akte }: { akte: Themenakte }) {
   const rest = ms.length - OFFEN;
   return (
     <section aria-labelledby="themenakte-meilensteine">
-      <h2 id="themenakte-meilensteine" className={H2}>
+      <AbschnittKopf id="themenakte-meilensteine" icon={Flag} angabe={`${ms.length} ${ms.length === 1 ? "Station" : "Stationen"}`}>
         Die wichtigsten Stationen
         <KiStern className="ml-1" text="Die Kurzfassungen sind automatisch erstellt. Verbindlich sind die Unterlagen im Ratsinfo." />
-      </h2>
+      </AbschnittKopf>
       <ol className="relative mt-4 before:absolute before:bottom-2 before:left-[7.5px] before:top-2 before:w-px before:bg-primary/25">
         {ms.flatMap((m, i) => {
           const jahr = m.date?.slice(0, 4);
@@ -570,8 +645,7 @@ export function ThemenakteTeilthemen({ akte }: { akte: Themenakte }) {
   };
   return (
     <section aria-labelledby="themenakte-teilthemen">
-      <h2 id="themenakte-teilthemen" className={H2}>Alle Unterlagen</h2>
-      <p className="mt-0.5 text-meta text-muted-foreground">{mengen(akte)}</p>
+      <AbschnittKopf id="themenakte-teilthemen" icon={FolderOpen} angabe={mengen(akte)}>Alle Unterlagen</AbschnittKopf>
       <ul className="mt-3 grid grid-cols-2 gap-2 @3xl/thema:grid-cols-4">
         {mit.map((t) => {
           const beschluesse = t.eintraege.filter((e) => e.art === "decision").length;
@@ -640,7 +714,8 @@ export function ThemenakteVerweis({ akte, className }: { akte: ThemenakteLink; c
  *  queries), so it reads the same with and without the sidebar.
  *
  *  Order: the picture with title and state, what is coming up, where the
- *  project stands, its figures, what it is and who says what. Signed in,
+ *  project stands, what it is (with the fact sheet), its figures and who
+ *  says what. Every section stands under the same head. Signed in,
  *  „Frag den Rat“ stands before the stations — the whole dossier answers the
  *  question; for guests and crawlers the stations come first. The server
  *  renders exactly that order (`gast`), so nothing moves once the account is
@@ -661,8 +736,9 @@ export function ThemenakteSeite({ akte, gast, kopfzeile, children }: {
       <div className="mt-6 space-y-10">
         <ThemenakteAnstehend akte={akte} />
         <ThemenaktePhasen akte={akte} />
-        <ThemenakteZahlen akte={akte} />
         <ThemenakteWorum akte={akte} />
+        <ThemenakteZahlen akte={akte} />
+        <ThemenakteStimmen akte={akte} />
         <div className="grid gap-x-10 gap-y-10 @5xl/thema:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] @5xl/thema:items-start">
           {frageZuerst ? <>{frage}{stationen}</> : <>{stationen}{frage}</>}
         </div>

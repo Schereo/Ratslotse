@@ -360,10 +360,18 @@ def test_upcoming_only_public_points_and_stand_not_in_future(tmp_path, monkeypat
             ("10.604", ["Sitzplätze"], 5),
             ("57,339", ["Pauschalpreis"], 1),
         ]
-        # The state line follows the decisions: last reached, first open.
-        assert view["status_label"] == "Bauvertrag beschlossen · EU-Beihilfeverfahren offen"
-        assert [ph["label"] for ph in view["phasen"] if ph["erreicht"]] == [
-            "Neubau beschlossen", "Bebauungsplan 831", "Bauvertrag",
+        # The state line follows the steps: last reached, first open. The
+        # approval from Brussels is no council decision — reached by its date.
+        assert view["status_label"] == "EU-Beihilfe genehmigt · Baubeginn geplant für Juli 2027"
+        assert [(ph["label"], ph["date"]) for ph in view["phasen"] if ph["erreicht"]] == [
+            ("Neubau beschlossen", "2024-04-15"), ("Bebauungsplan 831", "2026-04-13"),
+            ("Bauvertrag", "2026-06-01"), ("EU-Beihilfe genehmigt", "2026-08-12"),
+        ]
+        # A fact stands only with its source: the rows whose decision this
+        # fixture lacks (company, plot) are left out, not shown bare.
+        assert [(f["label"], f["quelle"]["label"]) for f in view["steckbrief"]] == [
+            ("Ort", "Rat · 15.04.2024"), ("Baufirma", "Stadt Oldenburg · 05.06.2026"),
+            ("Baunebenkosten", "Rat · 01.06.2026"), ("Ausbau", "Rat · 15.04.2024"),
         ]
     finally:
         store.close()

@@ -25432,6 +25432,16 @@ export interface components {
             sent: string[];
         };
         /**
+         * ThemenakteAbschnitt
+         * @description One short block of "Worum es geht": a small heading and its text.
+         */
+        ThemenakteAbschnitt: {
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
+        /**
          * ThemenakteAnstehend
          * @description A coming day with the dossier's points on public agendas.
          */
@@ -25472,6 +25482,8 @@ export interface components {
          * @description Public curated topic-page response (``GET /api/council/themenakte/{key}``).
          */
         ThemenakteDetail: {
+            /** Abschnitte */
+            abschnitte: components["schemas"]["ThemenakteAbschnitt"][];
             /** Anstehend */
             anstehend: components["schemas"]["ThemenakteAnstehend"][];
             /** Beispielfragen */
@@ -25510,6 +25522,8 @@ export interface components {
             stand_label: string | null;
             /** Status Label */
             status_label: string | null;
+            /** Steckbrief */
+            steckbrief: components["schemas"]["ThemenakteFakt"][];
             /** Stimmen */
             stimmen: components["schemas"]["ThemenakteStimme"][];
             /** Teilthemen */
@@ -25546,6 +25560,18 @@ export interface components {
             template_number: string | null;
             /** Title */
             title: string;
+        };
+        /**
+         * ThemenakteFakt
+         * @description One row of the fact sheet with the decision or official page that
+         *     states it.
+         */
+        ThemenakteFakt: {
+            /** Label */
+            label: string;
+            quelle: components["schemas"]["ThemenakteQuelle"];
+            /** Value */
+            value: string;
         };
         /**
          * ThemenakteKennzahl
@@ -25629,7 +25655,10 @@ export interface components {
         /**
          * ThemenaktePhase
          * @description One step on the track "where the project stands". ``erreicht``: its
-         *     decision is public and accepted; ``aktuell``: the last reached one.
+         *     decision is public and accepted, or — outside the council — its date has
+         *     come; ``aktuell``: the last reached one. ``date_label`` of an open step
+         *     is when it is expected, if known. ``href`` is a page of ours or, for a
+         *     step outside the council, the official page that reports it.
          */
         ThemenaktePhase: {
             /** Aktuell */
@@ -37484,4 +37513,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 3075d181a60ce920904ab867d52c2481ead0a58c139ed4b3fd65e751c9955096
+// vertrag-sha256: 657d03e0b6a712369446a79d719aec93c7b1854ab4a644ab4d5b54ef62769508
