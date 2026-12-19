@@ -22,6 +22,7 @@ from pathlib import Path
 from kern.maintenance import WartungAktiv
 
 from .antworten import Health
+from .body_limit import AnfrageGroesseBegrenzen
 from .config import get_settings
 from .schemas import AppConfigOut, AppElectionOut
 from .routers import today, account, admin, auth, auth_apple, auth_passkey, benchmarks, bookmarks, notes, shared_notes, council, districts, feedback, kommunalwahl, news, onboarding, plans, push, quiz, social, topics, badges, calendar, mcp, mcp_oauth, tippspiel, tools, wahlabend
@@ -227,6 +228,9 @@ app.add_middleware(SitzungsVerlaengerung)
 # Persönliche Antworten landen in keinem Client-Zwischenspeicher.
 app.add_middleware(KeinCacheMitSitzung)
 
+# Übergroße Anfragen abweisen, bevor FastAPI den Rumpf einliest oder JSON parst.
+app.add_middleware(AnfrageGroesseBegrenzen)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
@@ -381,18 +385,19 @@ async def overflow_exception_handler(request: Request, exc: OverflowError) -> JS
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
-    """Strip password values from 422 error details before returning to the client."""
-    _SENSITIVE = {"password", "current_password", "new_password"}
+    """Strip client ``input`` values from 422 error details before returning.
+
+    Avoids leaking sensitive fields (passwords, tokens) and prevents echoing
+    oversized request bodies back into the response.
+    """
     errors = []
-    for e in exc.errors():
-        loc = e.get("loc", ())
-        if any(str(part) in _SENSITIVE for part in loc):
-            e = {**e, "input": "***"}
+    for raw in exc.errors():
+        e = {k: v for k, v in raw.items() if k != "input"}
         # `ctx` trägt bei einem `ValueError` aus einem Validator das Exception-
         # Objekt selbst — das lässt sich nicht als JSON ausgeben, und aus der
         # 422 wurde ein 500 (gesehen 10/2026 beim Host-Check geteilter Links).
         if "ctx" in e:
-            e = {**e, "ctx": {k: str(v) for k, v in (e.get("ctx") or {}).items()}}
+            e["ctx"] = {k: str(v) for k, v in (e.get("ctx") or {}).items()}
         errors.append(e)
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,

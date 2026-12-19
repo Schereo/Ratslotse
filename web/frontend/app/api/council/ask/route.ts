@@ -12,14 +12,23 @@
 // Anfrage hier ankommt statt direkt bei FastAPI (s. ios/README.md).
 
 import type { NextRequest } from "next/server";
+import { BodyTooLargeError, bodyTooLargeResponse, readLimitedBody } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const BACKEND = process.env.BACKEND_URL || "http://localhost:8000";
+// AskBody stays well below 64 KiB even with max-length UTF-8 fields.
+const MAX_BODY_BYTES = 128 * 1024;
 
 export async function POST(req: NextRequest) {
-  const body = await req.text();
+  let body: string;
+  try {
+    body = await readLimitedBody(req, MAX_BODY_BYTES);
+  } catch (err) {
+    if (err instanceof BodyTooLargeError) return bodyTooLargeResponse();
+    throw err;
+  }
   const auth = req.headers.get("authorization");
   const client = req.headers.get("x-client");
   const upstream = await fetch(`${BACKEND}/api/council/ask`, {
