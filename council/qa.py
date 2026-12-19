@@ -2543,8 +2543,10 @@ def aktenstand_regel(stand: dict | None) -> str:
         zeilen.append(f" Die nächste Sitzung ist am {_datum_de(naechste)}.")
     if stand["level"] == "old":
         zeilen.append(
-            " Das ist ein ALTER Stand: Sage im ERSTEN Satz, wann der Rat zuletzt "
-            "dazu entschieden hat, und schreibe nichts davon im Präsens oder "
+            " Das ist ein ALTER Stand: Sage im ERSTEN Satz, wann zuletzt dazu "
+            "entschieden wurde, und nenne dabei das Gremium, das in der Klammer "
+            "der Beschlusszeile steht — „der Rat“ nur, wenn dort „Rat“ steht; ein "
+            "Ausschuss ist nicht der Rat. Schreibe nichts davon im Präsens oder "
             "Futur. Was 2018 beschlossen wurde, ist heute kein Plan mehr, sondern "
             "ein Beschluss von 2018 — ob er umgesetzt ist, steht nicht in den "
             "Akten, also behaupte es in keine Richtung.")
