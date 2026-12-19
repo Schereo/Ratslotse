@@ -1266,6 +1266,12 @@ oben. Was der Job tut, seine Kennzahlen und seine Schritte stehen in der
 geöffneten Zeile; Schritte mit Befund sind dort bereits aufgeklappt. Der
 Stand des Ratsinfo-Imports ist eine Zeile darüber, keine Karte mit Kennzahlen.
 
+Die **Messungen** stehen ebenso als Liste: je Messung eine Zeile mit ihrer
+Leitzahl (das erste Ergebnis, sonst der letzte Schritt des ersten Trichters;
+die Reihenfolge kommt aus `kern/wirkung.py`), der Veränderung zum Zeitraum
+davor, dem Prüfdatum und dem Zählbeginn. Fällige Messungen stehen oben. Ziel,
+Trichter und alle Kennzahlen stehen in der geöffneten Zeile.
+
 ## 8. Anti-Patterns
 
 Keine Lotti-Sprechblase außerhalb der Anstupser-Grenzen (§ 5) und des
