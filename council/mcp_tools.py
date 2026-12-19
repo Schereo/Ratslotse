@@ -37,7 +37,9 @@ import sqlite3
 import threading
 import time
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
@@ -588,15 +590,39 @@ LADE_ABSTAND_S = 1.0
 #: der Bestand lesbar, nur Neues wartet. Ein Agent, der eine Vorlage
 #: durcharbeitet, braucht eine Handvoll; 120 hält auch mehrere davon aus.
 LADE_JE_STUNDE = 120
+#: Höchstens so viele Downloads je Stunde und Konto — ein Viertel des
+#: Gesamtkontingents, damit ein einzelnes Konto nicht die ganze Stunde für
+#: alle anderen aufbraucht.
+LADE_JE_KONTO_STUNDE = 30
+#: Höchstens so viele Anlagen-Downloads gleichzeitig über alle Agenten —
+#: und höchstens einer gleichzeitig je Konto. Verhindert, dass parallele
+#: ``get_attachment``-Aufrufe unter einer Schlafsperre anstehen und den
+#: Threadpool des Webservers für alle blockieren.
+LADE_GLEICHZEITIG_MAX = 3
+LADE_GLEICHZEITIG_KONTO_MAX = 1
 
 _lade_sperre = threading.Lock()
 _lade_zeiten: list[float] = []
+_lade_zeiten_konto: dict[int, list[float]] = {}
+_lade_aktiv = 0
+_lade_aktiv_konto: dict[int, int] = {}
+_lade_naechster_slot = 0.0
+_aktives_konto: ContextVar[int | None] = ContextVar("mcp_aktives_konto", default=None)
 
 
-def _laden_erlaubt() -> None:
-    """Wartet den Mindestabstand ab und zählt den Download — oder wirft, wenn
-    das Stundenkontingent aufgebraucht ist."""
+def _lade_platz_reservieren(konto_id: int | None = None) -> float:
+    """Prüft Parallelitäts- und Stundenkontingent (gesamt und je Konto) unter
+    der Sperre — ohne unter der Sperre zu schlafen — und gibt die Wartezeit
+    bis zum nächsten höflichen Download-Slot zurück."""
+    global _lade_aktiv, _lade_naechster_slot
     with _lade_sperre:
+        if _lade_aktiv >= LADE_GLEICHZEITIG_MAX or (
+            konto_id is not None
+            and _lade_aktiv_konto.get(konto_id, 0) >= LADE_GLEICHZEITIG_KONTO_MAX
+        ):
+            raise ToolError("Gerade werden bereits Anlagen nachgeladen. Bitte kurz warten "
+                            "und den Aufruf dann wiederholen, oder die Anlage direkt unter "
+                            "url öffnen.")
         jetzt = time.monotonic()
         while _lade_zeiten and jetzt - _lade_zeiten[0] > 3600:
             _lade_zeiten.pop(0)
@@ -604,15 +630,71 @@ def _laden_erlaubt() -> None:
             raise ToolError("Gerade werden zu viele Anlagen nachgeladen. Bereits geladene "
                             "Anlagen sind weiter lesbar; diese bitte später erneut versuchen "
                             "oder direkt unter url öffnen.")
-        if _lade_zeiten and jetzt - _lade_zeiten[-1] < LADE_ABSTAND_S:
-            time.sleep(LADE_ABSTAND_S - (jetzt - _lade_zeiten[-1]))
-        _lade_zeiten.append(time.monotonic())
+        if konto_id is not None:
+            konto_zeiten = [t for t in _lade_zeiten_konto.get(konto_id, []) if jetzt - t <= 3600]
+            if konto_zeiten:
+                _lade_zeiten_konto[konto_id] = konto_zeiten
+            else:
+                _lade_zeiten_konto.pop(konto_id, None)
+            if len(konto_zeiten) >= LADE_JE_KONTO_STUNDE:
+                raise ToolError("Dieses Konto hat in der letzten Stunde bereits viele Anlagen "
+                                "nachgeladen. Bereits geladene Anlagen sind weiter lesbar; "
+                                "diese bitte später erneut versuchen oder direkt unter url öffnen.")
+            if len(_lade_zeiten_konto) > 200:
+                for k in list(_lade_zeiten_konto):
+                    aktiv = [t for t in _lade_zeiten_konto[k] if jetzt - t <= 3600]
+                    if aktiv:
+                        _lade_zeiten_konto[k] = aktiv
+                    else:
+                        del _lade_zeiten_konto[k]
+        if LADE_ABSTAND_S > 0:
+            start = max(jetzt, _lade_naechster_slot)
+            warten = start - jetzt
+            _lade_naechster_slot = start + LADE_ABSTAND_S
+        else:
+            start = jetzt
+            warten = 0.0
+        _lade_zeiten.append(start)
+        if konto_id is not None:
+            _lade_zeiten_konto.setdefault(konto_id, []).append(start)
+        _lade_aktiv += 1
+        if konto_id is not None:
+            _lade_aktiv_konto[konto_id] = _lade_aktiv_konto.get(konto_id, 0) + 1
+        return warten
+
+
+def _lade_platz_freigeben(konto_id: int | None = None) -> None:
+    global _lade_aktiv
+    with _lade_sperre:
+        _lade_aktiv = max(0, _lade_aktiv - 1)
+        if konto_id is not None:
+            rest = _lade_aktiv_konto.get(konto_id, 0) - 1
+            if rest > 0:
+                _lade_aktiv_konto[konto_id] = rest
+            else:
+                _lade_aktiv_konto.pop(konto_id, None)
+
+
+@contextmanager
+def _lade_slot(konto_id: int | None = None) -> Iterator[None]:
+    warten = _lade_platz_reservieren(konto_id)
+    try:
+        if warten > 0:
+            time.sleep(warten)
+        yield
+    finally:
+        _lade_platz_freigeben(konto_id)
 
 
 def lade_kontingent_vergessen() -> None:
     """Für Tests."""
+    global _lade_aktiv, _lade_naechster_slot
     with _lade_sperre:
         _lade_zeiten.clear()
+        _lade_zeiten_konto.clear()
+        _lade_aktiv = 0
+        _lade_aktiv_konto.clear()
+        _lade_naechster_slot = 0.0
 
 
 _DOKUMENT_ID = re.compile(r"[?&]id=(\d+)")
@@ -651,19 +733,21 @@ def _top_anlagen(store, ksinr: int, mit_vorlage: set[str]) -> dict[str, list[dic
     return je_top
 
 
-def _pdf_laden(did: int, url: str, extraktor: str = anlagentext.PYMUPDF) -> tuple[str, int]:
+def _pdf_laden(did: int, url: str, extraktor: str = anlagentext.PYMUPDF, *,
+               konto_id: int | None = None) -> tuple[str, int]:
     """Ein PDF aus dem Ratsinformationssystem lesen, gedeckelt und beurteilt."""
-    _laden_erlaubt()
-    try:
-        roh, seiten = vorlagen._pdf_text(url, extraktor)  # noqa: SLF001
-    except Exception as fehler:  # noqa: BLE001 — ein PDF, keine Störung des Servers
-        logger.warning("Anlage %s nicht geladen: %s", did, fehler)
-        raise ToolError("Die Anlage ließ sich gerade nicht laden. Später erneut "
-                        "versuchen oder direkt unter url öffnen.") from fehler
+    with _lade_slot(konto_id):
+        try:
+            roh, seiten = vorlagen._pdf_text(url, extraktor)  # noqa: SLF001
+        except Exception as fehler:  # noqa: BLE001 — ein PDF, keine Störung des Servers
+            logger.warning("Anlage %s nicht geladen: %s", did, fehler)
+            raise ToolError("Die Anlage ließ sich gerade nicht laden. Später erneut "
+                            "versuchen oder direkt unter url öffnen.") from fehler
     return anlagentext.beurteilen(roh), seiten
 
 
 def get_attachment(store, args: dict, base: str) -> str:
+    konto_id = _aktives_konto.get()
     did = _int(args, "attachment_id", 0, 0, 10**9)
     zeile = store._conn.execute(  # noqa: SLF001
         "SELECT a.document_id, a.label, a.url, a.status, a.raw_text, a.n_pages, "
@@ -680,7 +764,8 @@ def get_attachment(store, args: dict, base: str) -> str:
         if status != "empty" and not (status == "ok" and text) and url:
             # Derselbe Extraktor wie im Backfill: Was eine Haushalts-Schicht
             # füllen könnte, liest pypdf (``anlagentext.extraktor_fuer``).
-            text, seiten = _pdf_laden(did, url, anlagentext.extraktor_fuer(label, vorlagentitel))
+            text, seiten = _pdf_laden(did, url, anlagentext.extraktor_fuer(label, vorlagentitel),
+                                      konto_id=konto_id)
             store.anlagentext_nachtragen(did, text, seiten)
             aus["loaded_now"] = True
         aus["pages"] = seiten
@@ -696,7 +781,7 @@ def get_attachment(store, args: dict, base: str) -> str:
         aus = {"attachment_id": did, "label": _sauber(top["label"]),
                "ksinr": top["ksinr"], "item_number": top["item_number"], "url": url}
         if text is None:
-            text, seiten = _pdf_laden(did, url)
+            text, seiten = _pdf_laden(did, url, konto_id=konto_id)
             store.top_anlage_text_ablegen(url, text)
             aus["loaded_now"] = True
             aus["pages"] = seiten
@@ -1334,7 +1419,8 @@ def erlaubt(rechte: frozenset[str] | set[str]) -> list[Tool]:
 
 
 def ausfuehren(store, name: str, args: dict | None, base: str,
-               rechte: frozenset[str] | set[str] = frozenset()) -> str:
+               rechte: frozenset[str] | set[str] = frozenset(), *,
+               konto_id: int | None = None) -> str:
     """Führt ein Werkzeug aus. Wirft ``KeyError`` für einen unbekannten Namen —
     auch für eines, das dem Konto nicht zusteht (es soll nicht einmal erfahren,
     dass es das gibt) — und ``ToolError`` für Eingaben, die der Agent
@@ -1344,4 +1430,8 @@ def ausfuehren(store, name: str, args: dict | None, base: str,
         raise KeyError(name)
     if args is not None and not isinstance(args, dict):
         raise ToolError("arguments muss ein Objekt sein.")
-    return tool.run(store, args or {}, base.rstrip("/"))
+    token = _aktives_konto.set(konto_id)
+    try:
+        return tool.run(store, args or {}, base.rstrip("/"))
+    finally:
+        _aktives_konto.reset(token)

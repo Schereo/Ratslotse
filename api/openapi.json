@@ -22407,6 +22407,36 @@
         "title": "LoginRequest",
         "type": "object"
       },
+      "MagicLinkPreview": {
+        "description": "Vorschau auf einen Anmeldelink aus einer Mail (``POST /api/auth/magic/preview``).\n\nPrüft ein signiertes Token ohne eine Sitzung anzulegen und liefert Namen\nund E-Mail-Adresse für den Bestätigungsdialog.",
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "title": "Email",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valid": {
+            "title": "Valid",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "display_name",
+          "email"
+        ],
+        "title": "MagicLinkPreview",
+        "type": "object"
+      },
       "MagicLinkRequest": {
         "description": "Ein Anmeldelink aus einer Mail (``security.create_magic_token``).",
         "properties": {
@@ -46331,7 +46361,7 @@
     },
     "/api/auth/magic": {
       "post": {
-        "description": "Einen Anmeldelink aus einer Mail einlösen.\n\nDie Seite ruft das beim Ankommen von selbst auf (Tims Vorgabe 09.11.2026:\ndirekt angemeldet, kein Zwischenschritt). Ein POST statt des Links selbst\nbleibt es trotzdem: Ein GET, der anmeldet, liefe in jedem Vorschau-Abruf\nmit. Die Sitzung trägt ``via: magic`` und darf nichts, was das Konto\nübernimmt (``deps.require_volle_anmeldung``).\n\nAbgelaufen, widerrufen (``token_version``) oder gesperrt: 401 — die Seite\nzeigt dann ohne Fehlermeldung die normale Anmeldung mit Rücksprung. Bei uns\nlandet der Fall im Fehlersammler (``_link_fehler_merken``), gruppiert nach\nGrund, ohne Token und ohne Konto: Häufen sich abgelaufene Links, sind zehn\nTage zu kurz; häufen sich ungültige, stimmt etwas am Bau der Links nicht.",
+        "description": "Einen Anmeldelink aus einer Mail einlösen — erst nach Bestätigung.\n\nDie Oberfläche ruft diesen Endpunkt erst nach einem ausdrücklichen Klick\nauf „Anmelden“ im Bestätigungsdialog auf (vorher prüft ``/magic/preview``\ndas Zielkonto, ohne anzumelden). Ein POST statt GET verhindert zugleich,\ndass Link-Vorschauen oder Mail-Scanner Sitzungen auslösen. Die Sitzung\nträgt ``via: magic`` und darf nichts, was das Konto übernimmt\n(``deps.require_volle_anmeldung``).\n\nAbgelaufen, widerrufen (``token_version``) oder gesperrt: 401. Bei uns\nlandet der Fall im Fehlersammler (``_link_fehler_merken``), gruppiert nach\nGrund, ohne Token und ohne Konto: Häufen sich abgelaufene Links, sind zehn\nTage zu kurz; häufen sich ungültige, stimmt etwas am Bau der Links nicht.",
         "operationId": "magic_einloesen_api_auth_magic_post",
         "requestBody": {
           "content": {
@@ -46366,6 +46396,48 @@
           }
         },
         "summary": "Magic Einloesen",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/magic/preview": {
+      "post": {
+        "description": "Einen Anmeldelink prüfen, ohne anzumelden — für den Bestätigungsdialog.\n\nEin automatisch eingelöster Link aus der Adresse ließe sich für\nLogin-CSRF nutzen (F20): Wer ein eigenes Token verschickt, meldete die\nEmpfängerin still in ein fremdes Konto an. Die Oberfläche fragt deshalb\nzuerst hier nach dem Zielkonto (POST statt GET, damit kein Token im\nAccess-Log oder Referer landet) und ruft ``POST /api/auth/magic`` erst nach\neinem Klick auf „Anmelden“ auf.",
+        "operationId": "magic_vorschau_api_auth_magic_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MagicLinkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MagicLinkPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Magic Vorschau",
         "tags": [
           "auth"
         ]

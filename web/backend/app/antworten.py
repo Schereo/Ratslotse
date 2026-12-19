@@ -687,6 +687,17 @@ class BookmarkList(TypedDict):
 # --------------------------------------------------------------------------
 
 
+class MagicLinkPreview(TypedDict):
+    """Vorschau auf einen Anmeldelink aus einer Mail (``POST /api/auth/magic/preview``).
+
+    Prüft ein signiertes Token ohne eine Sitzung anzulegen und liefert Namen
+    und E-Mail-Adresse für den Bestätigungsdialog.
+    """
+    valid: bool
+    display_name: str | None
+    email: str | None
+
+
 class PasskeyOptions(TypedDict):
     """WebAuthn-Optionen im JSON-Format der Norm (Binärfelder als Base64url) —
     für ``navigator.credentials.create``/``get``. Die Form gibt die Norm vor,

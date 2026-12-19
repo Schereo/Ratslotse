@@ -26,7 +26,8 @@ RATSLOTSE_DB = os.environ["RATSLOTSE_DB"]
 
 
 @pytest.fixture(autouse=True)
-def frische_db():
+def frische_db(monkeypatch):
+    monkeypatch.setenv("FEATURE_FLAGS", "zugangslinks")
     for suffix in ("", "-wal", "-shm"):
         Path(RATSLOTSE_DB + suffix).unlink(missing_ok=True)
     yield
@@ -78,6 +79,50 @@ def test_die_sitzung_aus_dem_link_bleibt_markiert():
     assert security.token_via(tok) == security.VIA_LINK
     assert security.decode_access_token(tok) == ("7", 0)
     assert security.token_via(security.create_access_token(7, 0)) is None
+
+
+# ---- Vorschau (ohne Anmeldung) ----------------------------------------------
+
+def test_vorschau_nennt_zielkonto_und_meldet_nicht_an(client):
+    uid = _konto(client, email="leserin@example.org")
+    tok = _link(uid)
+    r = client.post("/api/auth/magic/preview", json={"token": tok})
+    assert r.status_code == 200, r.text
+    daten = r.json()
+    assert daten == {"valid": True, "display_name": "Leserin", "email": "leserin@example.org"}
+    # Keine Sitzung angelegt, kein Cookie gesetzt.
+    assert "set-cookie" not in {k.lower() for k in r.headers}
+    assert client.get("/api/auth/me").status_code == 401
+    # Token bleibt unbenutzt und lässt sich nach Bestätigung einlösen.
+    assert client.post("/api/auth/magic", json={"token": tok}).status_code == 200
+
+
+def test_vorschau_ungueltig_gibt_valid_false_ohne_sitzung(client):
+    uid = _konto(client)
+    alt = _link(uid, jetzt=time.time() - 11 * 86400)
+    sitzung = security.create_access_token(uid, 0)
+    for tok in (alt, _link(uid, ver=1), "x" * 40, sitzung):
+        r = client.post("/api/auth/magic/preview", json={"token": tok})
+        assert r.status_code == 200, r.text
+        assert r.json() == {"valid": False, "display_name": None, "email": None}
+    assert client.get("/api/auth/me").status_code == 401
+
+
+def test_vorschau_sperrt_app_und_fremdaufrufe(client):
+    uid = _konto(client)
+    tok = _link(uid)
+    assert client.post("/api/auth/magic/preview", json={"token": tok},
+                       headers={"X-Client": "ios"}).status_code == 400
+    assert client.post("/api/auth/magic/preview", json={"token": tok},
+                       headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403
+
+
+def test_ohne_schalter_sind_vorschau_und_einloesen_aus(client, monkeypatch):
+    uid = _konto(client)
+    tok = _link(uid)
+    monkeypatch.setenv("FEATURE_FLAGS", "")
+    assert client.post("/api/auth/magic/preview", json={"token": tok}).status_code == 404
+    assert client.post("/api/auth/magic", json={"token": tok}).status_code == 404
 
 
 # ---- Einlösen ----------------------------------------------------------------

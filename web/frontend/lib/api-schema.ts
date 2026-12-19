@@ -1618,21 +1618,48 @@ export interface paths {
         put?: never;
         /**
          * Magic Einloesen
-         * @description Einen Anmeldelink aus einer Mail einlösen.
+         * @description Einen Anmeldelink aus einer Mail einlösen — erst nach Bestätigung.
          *
-         *     Die Seite ruft das beim Ankommen von selbst auf (Tims Vorgabe 09.11.2026:
-         *     direkt angemeldet, kein Zwischenschritt). Ein POST statt des Links selbst
-         *     bleibt es trotzdem: Ein GET, der anmeldet, liefe in jedem Vorschau-Abruf
-         *     mit. Die Sitzung trägt ``via: magic`` und darf nichts, was das Konto
-         *     übernimmt (``deps.require_volle_anmeldung``).
+         *     Die Oberfläche ruft diesen Endpunkt erst nach einem ausdrücklichen Klick
+         *     auf „Anmelden“ im Bestätigungsdialog auf (vorher prüft ``/magic/preview``
+         *     das Zielkonto, ohne anzumelden). Ein POST statt GET verhindert zugleich,
+         *     dass Link-Vorschauen oder Mail-Scanner Sitzungen auslösen. Die Sitzung
+         *     trägt ``via: magic`` und darf nichts, was das Konto übernimmt
+         *     (``deps.require_volle_anmeldung``).
          *
-         *     Abgelaufen, widerrufen (``token_version``) oder gesperrt: 401 — die Seite
-         *     zeigt dann ohne Fehlermeldung die normale Anmeldung mit Rücksprung. Bei uns
+         *     Abgelaufen, widerrufen (``token_version``) oder gesperrt: 401. Bei uns
          *     landet der Fall im Fehlersammler (``_link_fehler_merken``), gruppiert nach
          *     Grund, ohne Token und ohne Konto: Häufen sich abgelaufene Links, sind zehn
          *     Tage zu kurz; häufen sich ungültige, stimmt etwas am Bau der Links nicht.
          */
         post: operations["magic_einloesen_api_auth_magic_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/magic/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Magic Vorschau
+         * @description Einen Anmeldelink prüfen, ohne anzumelden — für den Bestätigungsdialog.
+         *
+         *     Ein automatisch eingelöster Link aus der Adresse ließe sich für
+         *     Login-CSRF nutzen (F20): Wer ein eigenes Token verschickt, meldete die
+         *     Empfängerin still in ein fremdes Konto an. Die Oberfläche fragt deshalb
+         *     zuerst hier nach dem Zielkonto (POST statt GET, damit kein Token im
+         *     Access-Log oder Referer landet) und ruft ``POST /api/auth/magic`` erst nach
+         *     einem Klick auf „Anmelden“ auf.
+         */
+        post: operations["magic_vorschau_api_auth_magic_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -17062,6 +17089,21 @@ export interface components {
             password: string;
         };
         /**
+         * MagicLinkPreview
+         * @description Vorschau auf einen Anmeldelink aus einer Mail (``POST /api/auth/magic/preview``).
+         *
+         *     Prüft ein signiertes Token ohne eine Sitzung anzulegen und liefert Namen
+         *     und E-Mail-Adresse für den Bestätigungsdialog.
+         */
+        MagicLinkPreview: {
+            /** Display Name */
+            display_name: string | null;
+            /** Email */
+            email: string | null;
+            /** Valid */
+            valid: boolean;
+        };
+        /**
          * MagicLinkRequest
          * @description Ein Anmeldelink aus einer Mail (``security.create_magic_token``).
          */
@@ -27698,6 +27740,39 @@ export interface operations {
             };
         };
     };
+    magic_vorschau_api_auth_magic_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MagicLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MagicLinkPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     me_api_auth_me_get: {
         parameters: {
             query?: never;
@@ -36086,4 +36161,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: e595c070746ee52b7397cc4e6d98c583c9c6b09d73566a991ef032497312ae90
+// vertrag-sha256: 34c648d40a9f8bc0b9bb4e797b1a7ec441af8002d8bbdab88d2a76dd1fa0de03

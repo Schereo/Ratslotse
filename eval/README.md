@@ -155,17 +155,27 @@ stehen alle Stellschrauben:
 
 `form` ist Tims Zielangabe vom 18.12.2026: Antworten sollen gegliedert sein
 wie eine gut gebaute Chat-Antwort, mit Hervorhebungen und dem passenden
-Element je Inhalt. Der Lesewert ist das Mittel der fünf Noten auf 0–1 —
-**höchstens 0,25** (`NO_ANSWER_CAP`), wenn der Text die Frage nicht
-beantwortet (Absage, „nichts dokumentiert“, andere Frage) oder mitten im Satz
-abbricht. Ohne den Deckel bekam „Dazu liegt nichts vor.“ 0,59 bis 0,72: kurz,
-aufgeräumt, leer.
+Element je Inhalt.
+
+**Dazu der freie Gesamteindruck** (Tims Vorschlag, 19.12.2026): Eine zweite
+Frage an dasselbe Modell, ganz ohne Kriterien — „wie gut findest du die
+Antwort?“, Note 1 bis 10 (`IMPRESSION_PROMPT`). Allein ist das der schlechtere
+Richter: Fast jeder Text bekommt 6 bis 8, die Länge ist ihm gleich, und eine
+ehrliche Fehlanzeige bekommt 3 bis 6. Neben der Rubrik sieht er aber, was sie
+nicht benennen kann — einen langen, aufgeräumten Bericht gegen einen langen,
+zerfaserten.
+
+**Der Lesewert ist das Mittel aus beidem auf 0–1** (Rubrik und Eindruck je
+zur Hälfte) — **höchstens 0,25** (`NO_ANSWER_CAP`), wenn der Text die Frage
+nicht beantwortet (Absage, „nichts dokumentiert“, andere Frage) oder mitten im
+Satz abbricht. Ohne den Deckel bekam „Dazu liegt nichts vor.“ 0,59 bis 0,72:
+kurz, aufgeräumt, leer.
 
 ```bash
-python eval/lesewert.py eichen                  # Richter gegen alle Handnoten; aus dem Zwischenspeicher ≈ 0 ct, frisch ≈ 50 ct
+python eval/lesewert.py eichen                  # Richter gegen alle Handnoten; aus dem Zwischenspeicher ≈ 0 ct, frisch ≈ 60 ct
 python eval/lesewert.py eichen --teil holdout   # nur die Texte, die nach dem Einfrieren gelesen wurden
 python eval/lesewert.py eichen --frisch         # Zwischenspeicher übergehen: misst das Rauschen des Richters
-python eval/lesewert.py nachwerten eval/results/deep_gold/plus-basis-b1.json   # vorhandene Berichte, ohne neue Antworten (≈ 0,25 ct je Text)
+python eval/lesewert.py nachwerten eval/results/deep_gold/plus-basis-b1.json   # vorhandene Berichte, ohne neue Antworten (≈ 0,3 ct je Text)
 ```
 
 **So liest man ihn**
@@ -173,8 +183,8 @@ python eval/lesewert.py nachwerten eval/results/deep_gold/plus-basis-b1.json   #
 - **Als Mittel über einen Lauf, nicht als Urteil über einen Text.** Zwei
   Schreiber (Modell, Prompt, Bauweise) über dieselben Fragen vergleichen, ab
   sieben Fragen, besser 23. Zwei Läufe über dieselben Texte weichen je Text im
-  Mittel um 0,04 ab (höchstens 0,15); im Mittel über n Texte also um etwa
-  0,04/√n. Ein Unterschied unter 0,05 zwischen zwei einzelnen Texten sagt nichts.
+  Mittel um höchstens 0,04 ab (Rubrik 0,04, Eindruck 0,35 von zehn Punkten); im
+  Mittel über n Texte also um etwa 0,04/√n. Ein Unterschied unter 0,05 zwischen zwei einzelnen Texten sagt nichts.
 - **Immer mit Wortzahl und Fakten-Richter.** Ein selbstbewusster Einzeiler mit
   erfundenem Datum liest sich tadellos.
 
@@ -184,30 +194,38 @@ python eval/lesewert.py nachwerten eval/results/deep_gold/plus-basis-b1.json   #
 erst danach blind gelesen: Blätter gemischt, Schlüssel erst nach der Wertung
 geöffnet. Auf diesen 93:
 
-| Frage | Lesewert | zum Vergleich |
-|---|---|---|
-| Zwei Schreiber im selben Lauf: denselben vorn wie der Leser? | 11 von 13 | — |
-| Zwei Texte zur selben Frage, vom Leser klar unterschieden (≥ 1 Note) | 47 von 58 | „der kürzere gewinnt“ 52 von 58, Abdeckung 27 % |
-| Zusammenhang mit der Handnote über alle Texte | 0,65 | Kürze 0,38 |
-| … innerhalb eines Schreibers | 0,56 | Kürze −0,07 |
-| Gebaute leere Antworten (Absage, „nichts da“, andere Frage, abgebrochen) | 12 von 12 gedeckelt | vor dem Deckel 0,47 bis 1,00 |
-| Echte Fehlanzeigen aus den Läufen | 3 von 6 gedeckelt | — |
+| Frage | Lesewert | Rubrik allein | Eindruck allein | zum Vergleich |
+|---|---|---|---|---|
+| Zwei Schreiber im selben Lauf: denselben vorn wie der Leser? | 12 von 13 | 11 von 13 | 7 von 13 | — |
+| Zwei Texte zur selben Frage, vom Leser klar unterschieden (≥ 1 Note) | 48 von 58 | 47 von 58 | 29 von 58 | „der kürzere gewinnt“ 52 von 58, Abdeckung 27 % |
+| Zusammenhang mit der Handnote über alle Texte | 0,77 | 0,66 | 0,53 | Kürze 0,38 |
+| … innerhalb eines Schreibers | 0,69 | 0,56 | 0,56 | Kürze −0,07 |
+| Gebaute leere Antworten (Absage, „nichts da“, andere Frage, abgebrochen) | 12 von 12 gedeckelt | | | vor dem Deckel 0,47 bis 1,00 |
+| Echte Fehlanzeigen aus den Läufen | 3 von 6 gedeckelt | | | — |
+
+Über alle 187 Texte: Zusammenhang 0,72 (Rubrik allein 0,60), Schreiber 13 von
+14 (12), klare Paare 63 von 77 (64). Prompt und Gewichtung des Eindrucks
+standen vor dem ersten Lauf fest und wurden danach nicht angefasst; die
+Entscheidung, ihn zu behalten, fiel aber an denselben Texten.
 
 Die laufenden Zahlen stehen im Admin-Panel unter *Benchmarks → Gründliche
 Recherche → Lesewert-Richter gegen Handnoten* (`eval/runs/lesewert-eichung/`).
 
 **Was er nicht sieht**
 
-- **Lang und aufgeräumt gegen lang und zerfasert.** Beide falschen
-  Schreiber-Vergleiche sind GPT-6 Luna gegen den langen Planer: von Hand 3,4
-  gegen 2,6, Lesewert 0,63 gegen 0,63. Textwände und Listen aus ganzen
-  Absätzen zählt er nicht.
 - **Fehlanzeigen mit Beiwerk.** „Kein Beschluss dokumentiert; angekündigt war
-  eine Sitzung“ gilt ihm als Teilantwort (0,41 bis 0,66 statt höchstens 0,25).
+  eine Sitzung“ gilt der Rubrik als Teilantwort (0,46 bis 0,58 statt höchstens
+  0,25), und der Eindruck hilft nicht: Er findet solche Antworten ehrlich.
+- **Sachlich Falsches.** Das bleibt Sache des Fakten-Richters.
 - **„Kürzer gewinnt“ ist bei Paaren genauso gut.** In diesen Läufen schrieben
   die besseren Schreiber kürzer. Der Lesewert ist trotzdem die bessere Zahl:
   Er folgt der Handnote über alle Texte, belohnt den leeren Einzeiler nicht
-  und sagt, woran es liegt (fünf Noten statt einer Wortzahl).
+  und sagt, woran es liegt (fünf Noten und ein Satz Begründung statt einer
+  Wortzahl).
+- **Der Eindruck dämpft die Länge.** Ihm ist ein 500-Wörter-Bericht so lieb
+  wie ein 250-Wörter-Bericht; der Abstand zwischen kurzen und langen
+  Schreibern halbiert sich dadurch (Luna gegen Sol: 0,16 statt 0,32), bleibt
+  aber deutlich über dem Rauschen.
 - **`selection` trägt nichts:** Der Richter findet bei jedem Schreiber rund
   ein Fünftel Beiwerk.
 - **Ein Leser, ein Claude-Modell** — und die Schreiber sind trotz Blindlesen

@@ -4039,30 +4039,87 @@ class Store:
         Grund: ``"keiner"`` (kein offener Code), ``"falsch"`` oder
         ``"gesperrt"`` — nach ``max_versuche`` Fehlversuchen gilt der Code
         nicht mehr, sonst ließen sich sechs Ziffern durchprobieren.
+
+        Zähler-Prüfung und Erhöhung laufen in einem einzigen atomaren UPDATE
+        innerhalb der Transaktion: Parallele Requests können sich so nicht an
+        der Obergrenze vorbeischleichen (F8/F33).
+        """
+        with self._conn:
+            row = self._conn.execute(
+                "UPDATE email_verification_tokens "
+                "SET code_attempts = code_attempts + 1 "
+                "WHERE user_id = ? AND used = 0 AND expires_at > ? "
+                "  AND code_hash IS NOT NULL AND code_attempts < ? "
+                "RETURNING token_hash, code_hash, code_attempts, new_email",
+                (user_id, now, max_versuche),
+            ).fetchone()
+            if not row:
+                gesperrt = self._conn.execute(
+                    "SELECT 1 FROM email_verification_tokens "
+                    "WHERE user_id = ? AND used = 0 AND expires_at > ? "
+                    "  AND code_hash IS NOT NULL AND code_attempts >= ?",
+                    (user_id, now, max_versuche),
+                ).fetchone()
+                return "gesperrt" if gesperrt else "keiner"
+
+            if not hmac.compare_digest(str(row["code_hash"]), code_hash):
+                return "gesperrt" if int(row["code_attempts"]) >= max_versuche else "falsch"
+
+            cur = self._conn.execute(
+                "UPDATE email_verification_tokens SET used = 1 "
+                "WHERE token_hash = ? AND used = 0",
+                (row["token_hash"],),
+            )
+            if cur.rowcount != 1:
+                return "keiner"
+            return {"user_id": user_id, "new_email": row["new_email"]}
+
+    def has_other_pending_email_change(self, new_email: str, exclude_user_id: int, now: str) -> bool:
+        """Läuft für ``new_email`` bereits ein echter, code-gesicherter
+        Adresswechsel auf einem ANDEREN Konto?
+
+        Schein-Zeilen (``token_hash LIKE 'gesperrt:%'``,
+        ``code_hash LIKE 'unbestaetigbar:%'``) und reine Link-Wechsel
+        unbestätigter Konten (``code_hash IS NULL``) zählen nicht mit:
+        Link-Wechsel tragen keinen ratbaren 6-stelligen Code (ein Wettlauf
+        beim Einlösen wird ohnehin über ``IntegrityError`` abgefangen), und
+        ein unbestätigtes Wegwerf-Konto darf kein bestätigtes Konto still
+        blockieren.
+        """
+        ziel = new_email.lower().strip()
+        row = self._conn.execute(
+            "SELECT 1 FROM email_verification_tokens "
+            "WHERE new_email = ? AND user_id != ? AND used = 0 AND expires_at > ? "
+            "  AND token_hash NOT LIKE 'gesperrt:%' "
+            "  AND code_hash IS NOT NULL AND code_hash NOT LIKE 'unbestaetigbar:%' "
+            "LIMIT 1",
+            (ziel, exclude_user_id, now),
+        ).fetchone()
+        return row is not None
+
+    def pending_email_code_info(self, user_id: int, now: str) -> dict | None:
+        """Aktiver Bestätigungs-Token eines Kontos: ``{"new_email", "hat_echten_code", "schein"}``.
+
+        Unterscheidet echte prüfbare Codes von Schein-Zeilen
+        (``code_hash LIKE 'unbestaetigbar:%'``) und reinen Link-Tokens
+        (``code_hash IS NULL``), damit Schein-Versuche fremder Konten nicht
+        das Zieladressen-Limit der echten Besitzerin füllen.
         """
         row = self._conn.execute(
-            "SELECT token_hash, code_hash, code_attempts, new_email "
-            "FROM email_verification_tokens WHERE user_id = ? AND used = 0 "
-            "AND expires_at > ? AND code_hash IS NOT NULL",
+            "SELECT new_email, code_hash FROM email_verification_tokens "
+            "WHERE user_id = ? AND used = 0 AND expires_at > ? "
+            "LIMIT 1",
             (user_id, now),
         ).fetchone()
         if not row:
-            return "keiner"
-        if row["code_attempts"] >= max_versuche:
-            return "gesperrt"
-        if not hmac.compare_digest(str(row["code_hash"]), code_hash):
-            with self._conn:
-                self._conn.execute(
-                    "UPDATE email_verification_tokens SET code_attempts = code_attempts + 1 "
-                    "WHERE token_hash = ?", (row["token_hash"],))
-            return "gesperrt" if row["code_attempts"] + 1 >= max_versuche else "falsch"
-        with self._conn:
-            cur = self._conn.execute(
-                "UPDATE email_verification_tokens SET used = 1 "
-                "WHERE token_hash = ? AND used = 0", (row["token_hash"],))
-        if cur.rowcount != 1:
-            return "keiner"
-        return {"user_id": user_id, "new_email": row["new_email"]}
+            return None
+        code_hash = row["code_hash"]
+        schein = bool(code_hash and str(code_hash).startswith("unbestaetigbar:"))
+        return {
+            "new_email": row["new_email"],
+            "hat_echten_code": code_hash is not None and not schein,
+            "schein": schein,
+        }
 
     def peek_email_verification(self, token_hash: str, now: str) -> dict | None:
         """Wie ``consume_email_verification``, aber ohne den Token zu verbrennen.
@@ -7155,6 +7212,9 @@ class Store:
 
     #: So viele verbundene Agenten darf ein Konto gleichzeitig haben.
     MCP_GRANTS_MAX = 10
+    #: So viele nicht freigegebene CIMD-Steckbriefe hält der Zwischenspeicher
+    #: höchstens vor — sonst könnte jeder anonyme Aufruf die Tabelle endlos füllen.
+    MCP_CIMD_CACHE_MAX = 500
     MCP_ACCESS_PRAEFIX = "rloat_"
     MCP_REFRESH_PRAEFIX = "rlort_"
 
@@ -7171,10 +7231,40 @@ class Store:
         zeile["redirect_uris"] = json.loads(zeile["redirect_uris"])
         return zeile
 
+    def _pflege_cimd_cache(self, jetzt: datetime, *, cimd_ttl: timedelta,
+                           behalten: str | None = None) -> None:
+        """Ohne eigene Transaktion — der Aufrufer hält sie.
+
+        Räumt abgelaufene ungenutzte CIMD-Steckbriefe weg und kappt die Zahl
+        der nicht freigegebenen CIMD-Einträge hart auf ``MCP_CIMD_CACHE_MAX``
+        (älteste zuerst raus). Clients mit aktiver Freigabe oder offenem Code
+        bleiben immer stehen.
+        """
+        self._conn.execute(
+            "DELETE FROM mcp_oauth_clients "
+            "WHERE kind = 'cimd' AND COALESCE(fetched, created) < ? "
+            "AND client_id NOT IN (SELECT client_id FROM mcp_oauth_grants) "
+            "AND client_id NOT IN (SELECT client_id FROM mcp_oauth_codes)",
+            (self._iso(jetzt - cimd_ttl),),
+        )
+        self._conn.execute(
+            "DELETE FROM mcp_oauth_clients WHERE client_id IN ("
+            "  SELECT client_id FROM mcp_oauth_clients "
+            "  WHERE kind = 'cimd' "
+            "    AND client_id NOT IN (SELECT client_id FROM mcp_oauth_grants) "
+            "    AND client_id NOT IN (SELECT client_id FROM mcp_oauth_codes) "
+            "  ORDER BY (client_id = ?) DESC, COALESCE(fetched, created) DESC, rowid DESC "
+            "  LIMIT -1 OFFSET ?"
+            ")",
+            (behalten or "", max(0, self.MCP_CIMD_CACHE_MAX)),
+        )
+
     def save_mcp_oauth_client(self, client_id: str, kind: str, client_name: str,
-                              redirect_uris: list[str], *, fetched: bool = False) -> None:
+                              redirect_uris: list[str], *, fetched: bool = False,
+                              cimd_ttl: timedelta = timedelta(hours=24)) -> None:
         """Legt einen Client an oder ersetzt ihn (CIMD: frisch abgerufen)."""
-        jetzt = self._iso(datetime.now(UTC))
+        now = datetime.now(UTC)
+        jetzt = self._iso(now)
         with self._conn:
             self._conn.execute(
                 "INSERT INTO mcp_oauth_clients (client_id, kind, client_name, redirect_uris, "
@@ -7183,16 +7273,19 @@ class Store:
                 "redirect_uris = excluded.redirect_uris, fetched = excluded.fetched",
                 (client_id, kind, client_name, json.dumps(redirect_uris), jetzt,
                  jetzt if fetched else None))
+            if kind == "cimd":
+                self._pflege_cimd_cache(now, cimd_ttl=cimd_ttl, behalten=client_id)
 
     def count_mcp_oauth_clients_since(self, seit: datetime) -> int:
         return int(self._conn.execute(
             "SELECT COUNT(*) FROM mcp_oauth_clients WHERE kind = 'dcr' AND created >= ?",
             (self._iso(seit),)).fetchone()[0])
 
-    def purge_mcp_oauth(self, jetzt: datetime | None = None) -> None:
-        """Räumt auf: abgelaufene Codes, verfallene Freigaben, und per DCR
-        angelegte Clients, die nach einem Tag noch niemand freigegeben hat
-        (sonst füllt jeder Registrierungsversuch die Tabelle für immer)."""
+    def purge_mcp_oauth(self, jetzt: datetime | None = None, *,
+                        cimd_ttl: timedelta = timedelta(hours=24)) -> None:
+        """Räumt auf: abgelaufene Codes, verfallene Freigaben, sowie ungenutzte
+        DCR- und CIMD-Clients nach Ablauf ihrer Lebensdauer (und kappt den
+        CIMD-Zwischenspeicher auf ``MCP_CIMD_CACHE_MAX``)."""
         jetzt = jetzt or datetime.now(UTC)
         j = self._iso(jetzt)
         with self._conn:
@@ -7206,9 +7299,11 @@ class Store:
             for gid in alte:
                 self._loesche_grant(gid)
             self._conn.execute(
-                "DELETE FROM mcp_oauth_clients WHERE kind = 'dcr' AND created < ? AND client_id "
-                "NOT IN (SELECT client_id FROM mcp_oauth_grants)",
+                "DELETE FROM mcp_oauth_clients WHERE kind = 'dcr' AND created < ? "
+                "AND client_id NOT IN (SELECT client_id FROM mcp_oauth_grants) "
+                "AND client_id NOT IN (SELECT client_id FROM mcp_oauth_codes)",
                 (self._iso(jetzt - timedelta(days=1)),))
+            self._pflege_cimd_cache(jetzt, cimd_ttl=cimd_ttl)
 
     def _loesche_grant(self, grant_id: int) -> None:
         """Ohne eigene Transaktion — der Aufrufer hält sie."""
