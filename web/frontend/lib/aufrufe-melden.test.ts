@@ -59,6 +59,8 @@ describe("was gemeldet wird", () => {
       client: "ios",
       first: true,
       logged_in: true,
+      // No referrer, no campaign tag, no mail link: the tab started directly.
+      entry: "direct",
     });
   });
 
@@ -120,7 +122,7 @@ describe("was NICHT rausgeht", () => {
     const { meldeAufruf } = await frisch();
     meldeAufruf("/", true);
     expect(Object.keys(körper(aufrufe[0])).sort()).toEqual([
-      "client", "first", "logged_in", "route",
+      "client", "entry", "first", "logged_in", "route",
     ]);
   });
 
@@ -197,5 +199,42 @@ describe("Herkunft aus einer E-Mail", () => {
     const { meldeAufruf } = await frisch();
     meldeAufruf("/dashboard", false, "web", "x".repeat(200));
     expect(körper(aufrufe[0]).von).toHaveLength(40);
+  });
+});
+
+describe("how far a visit went", () => {
+  it("reports the second, different page of a tab once — with how the tab started", async () => {
+    const { meldeAufruf } = await frisch();
+    meldeAufruf("/council/sitzung", false);
+    meldeAufruf("/council/decision", true);
+    meldeAufruf("/fragen", true);
+    const seiten = aufrufe.filter((a) => a.url.includes("/page-views")).map(körper);
+    expect(seiten[0]).toMatchObject({ first: true, entry: "direct" });
+    expect(seiten[0]).not.toHaveProperty("second");
+    // Signed out when the tab started: the second page counts in that row,
+    // although someone has signed in since.
+    expect(seiten[1]).toMatchObject({ first: false, second: true, entry: "direct", entry_logged_in: false });
+    expect(seiten[2]).not.toHaveProperty("second");
+    expect(seiten[2]).not.toHaveProperty("entry");
+  });
+
+  it("does not take a reload of the first page for a second page", async () => {
+    // A full reload loses the module state, the tab marker stays.
+    const { meldeAufruf } = await frisch("d0|/council/sitzung");
+    meldeAufruf("/council/sitzung", false);
+    expect(körper(aufrufe[0])).not.toHaveProperty("second");
+  });
+
+  it("calls a visit from a mail link not direct", async () => {
+    const { meldeAufruf } = await frisch();
+    meldeAufruf("/dashboard", false, "web", "n2_thema");
+    expect(körper(aufrufe[0]).entry).toBe("other");
+  });
+
+  it("reports nothing from a browser that a program drives", async () => {
+    const { meldeAufruf } = await frisch();
+    vi.stubGlobal("navigator", { webdriver: true });
+    meldeAufruf("/council/sitzung", true);
+    expect(aufrufe).toHaveLength(0);
   });
 });

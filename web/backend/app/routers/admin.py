@@ -38,7 +38,7 @@ from ..antworten import (AdminDaumenRunter, CityStats, EventStreamResponse, SSE_
                          AdminSeitenaufrufe, AdminAnmeldungen, AdminHerkunft,
                          AdminFeedbackNotified,
                          AdminMailRow, AdminMailStats, AdminMailSummary,
-                         AdminUnread, AdminUserDetail, AdminUserEmails, AdminUserRow, Ok)
+                         AdminUeberblick, AdminUnread, AdminUserDetail, AdminUserEmails, AdminUserRow, Ok)
 from ..deps import get_cities_store, get_council_store, get_store, kein_fremder_aufruf, require_admin
 from ..mailprotokoll import protokolliere
 from ..schemas import (EntityAliasIn, EntityAliasOut, FeedbackNotifyIn, LimitsUpdate,
@@ -114,6 +114,36 @@ def cities_stats(
     Fehler, sondern der Zustand vor dem ersten Lauf von ``check_cities``.
     """
     return cities.stats()
+
+
+@router.get("/overview")
+def ueberblick(
+    admin: dict = Depends(require_admin),
+    store: Store = Depends(get_store),
+    council: CouncilStore = Depends(get_council_store),
+) -> AdminUeberblick:
+    """What stands out, what is waiting, and the week against the weeks
+    before — the start page of the admin area (``app/ueberblick.py``).
+
+    Operator and test accounts are left out of every account figure. Nothing
+    here names an account.
+    """
+    from kern import usage
+
+    from .. import ueberblick as bau
+
+    domains = [d for d in (get_settings().stats_exclude_domains or "").split(",") if d.strip()]
+    wochen = store.admin_wochen(8, domains)
+    offen = {
+        "feedback": store.count_unread_feedback(),
+        "errors_open": store.request_fehler_offen(),
+        "place_candidates": len(council.location_candidates("pending", limit=500, min_decisions=3)),
+        "quiz_reported": int(store.quiz_admin_kennzahlen().get("gemeldet") or 0),
+    }
+    return cast("AdminUeberblick", bau.baue(
+        wochen, usage.cost_timeseries(len(wochen["week_ends"]) * 7),
+        usage.dashboard(budget_monthly=get_settings().llm_budget_monthly),
+        cast("list[dict]", jobs(admin, store)), offen))
 
 
 @router.get("/stats/cohorts")
