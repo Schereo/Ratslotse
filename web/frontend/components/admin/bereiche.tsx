@@ -424,10 +424,10 @@ export function InhalteSeite() {
     <Laden q={q} titel="Der Bereich Inhalte">
       {(d) => {
         const pruefungen = [
-          { key: "orte", n: d.place_candidates, titel: "Ortskandidaten", detail: "Automatisch erkannt, ohne Katalogeintrag" },
-          { key: "quiz", n: d.quiz_reported, titel: "Quiz",
+          { key: "orte", n: d.place_candidates, title: "Ortskandidaten", detail: "Automatisch erkannt, ohne Katalogeintrag" },
+          { key: "quiz", n: d.quiz_reported, title: "Quiz",
             detail: `${d.quiz_reported === 1 ? "1 gemeldete Frage" : `${deZahl(d.quiz_reported)} gemeldete Fragen`} · ${deZahl(d.quiz_active)} aktive Fragen` },
-          { key: "viertel", n: d.district_reports_open, titel: "Meldungen aus „Mein Viertel“",
+          { key: "viertel", n: d.district_reports_open, title: "Meldungen aus „Mein Viertel“",
             detail: d.district_reports_open === 1 ? "1 offenes Vorhaben" : `${deZahl(d.district_reports_open)} offene Vorhaben` },
         ];
         const offen = pruefungen.filter((p) => p.n > 0).sort((a, b) => b.n - a.n);
@@ -438,7 +438,7 @@ export function InhalteSeite() {
             {offen.length > 0 && (
               <Box titel="Prüfungen" rechts="Offene zuerst">
                 <ul className="mt-2">
-                  {offen.map((p) => <Zeile key={p.key} warn zahl={deZahl(p.n)} titel={p.titel} detail={p.detail} view={p.key} aktion="Prüfen" />)}
+                  {offen.map((p) => <Zeile key={p.key} warn zahl={deZahl(p.n)} titel={p.title} detail={p.detail} view={p.key} aktion="Prüfen" />)}
                 </ul>
               </Box>
             )}
@@ -448,7 +448,7 @@ export function InhalteSeite() {
                 <Zeile zahl="–" titel="Neuigkeiten" detail="Versionsankündigungen versenden" view="news" aktion="Öffnen" />
               </ul>
             </Box>
-            <Ruhig vor="Ohne offene Einträge" namen={pruefungen.filter((p) => p.n === 0).map((p) => p.titel)} />
+            <Ruhig vor="Ohne offene Einträge" namen={pruefungen.filter((p) => p.n === 0).map((p) => p.title)} />
           </>
         );
       }}
