@@ -2,7 +2,7 @@
 
 <!-- Erzeugt von `python eval/pruefstand.py bericht` — nicht von Hand ändern. -->
 
-Stand 19.12.2026 14:17. Datenbankstand der Läufe: Sitzungen bis 2026-09-16, 9078 Beschlüsse; Sitzungen bis 2026-09-30, 9091 Beschlüsse; Sitzungen bis 2026-09-30, 9119 Beschlüsse; Sitzungen bis 2026-10-08, 9205 Beschlüsse; Sitzungen bis 2026-10-08, 9524 Beschlüsse; Sitzungen bis 2026-12-17, 23677 Beschlüsse.
+Stand 19.12.2026 14:35. Datenbankstand der Läufe: Sitzungen bis 2026-09-16, 9078 Beschlüsse; Sitzungen bis 2026-09-30, 9091 Beschlüsse; Sitzungen bis 2026-09-30, 9119 Beschlüsse; Sitzungen bis 2026-10-08, 9205 Beschlüsse; Sitzungen bis 2026-10-08, 9524 Beschlüsse; Sitzungen bis 2026-12-17, 23677 Beschlüsse.
 
 **Nachmessen:** `python eval/pruefstand.py --suite <name> --modell <id> --laeufe 2`, danach `python eval/pruefstand.py bericht`. Ohne `--modell` misst er das heutige Modell. Rohdaten: `eval/results/pruefstand/<suite>/`.
 
