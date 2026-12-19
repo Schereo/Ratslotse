@@ -215,6 +215,9 @@ public final class AppModel {
     private let network = NetworkMonitor()
     private let defaults: UserDefaults
     private var pendingPushToken: String?
+    /// The kind of mail the app was opened from (`?von=` on a mail link),
+    /// until the next area report carries it — see `reportActivityArea()`.
+    private var pendingMailOrigin: String?
     private var conversationSavingPreferenceOverride: Int?
     private var badgeCelebrationQueue: [EarnedBadge] = []
 
@@ -739,12 +742,67 @@ public final class AppModel {
         notesKey = nil
         noteVault.delete()
         pendingNotesPasskey = nil
+        // A mail link opened under this account must not count for the next.
+        pendingMailOrigin = nil
         session = .loggedOut
     }
 
     public func handle(url: URL) {
+        if let origin = router.mailOrigin(of: url) { pendingMailOrigin = origin }
         guard let route = router.route(for: url) else { return }
         handle(route: route)
+    }
+
+    // MARK: - Area count per account
+
+    /// The web path of the screen on top — what `reportActivityArea()` sends.
+    /// `nil` where the screen is no page of its own.
+    var currentActivityPath: String? {
+        if let route = navigation.last { return router.activityPath(for: route) }
+        if let tabletPage {
+            switch tabletPage {
+            case .analysis: return router.activityPath(for: .analysis)
+            case .subscriptions: return router.activityPath(for: .subscriptions)
+            case .quiz: return router.activityPath(for: .quiz(area: nil))
+            case .saved: return router.activityPath(for: .saved)
+            }
+        }
+        switch selectedTab {
+        case .council:
+            switch councilSection {
+            case .decisions: return "/council?tab=decisions"
+            case .sessions: return "/council?tab=sessions"
+            case .map: return router.activityPath(for: .district(id: nil))
+            }
+        default: return router.activityPath(for: .tab(selectedTab))
+        }
+    }
+
+    /// Changes with every screen that comes on top, also when the next one
+    /// has the same path one level deeper (decision → linked decision), and
+    /// with the account — `NativeRootView` reports once per value. Not the
+    /// whole session: a refreshed profile is no new visit.
+    var activityKey: String {
+        guard case .active(let user) = session else { return "" }
+        return "\(user.id)|\(navigation.count)|\(currentActivityPath ?? "")"
+    }
+
+    /// Tells the server which area the account is in, and once the kind of
+    /// mail the app was opened from. Signed in only, like the web
+    /// (`lib/aufrufe-melden.ts`): the count belongs to the account and is
+    /// named in the privacy policy. A mail link opened while signed out waits
+    /// in memory until someone signs in during the same run of the app.
+    func reportActivityArea() async {
+        guard case .active = session, let path = currentActivityPath else { return }
+        struct Body: Encodable, Sendable { let route: String; let von: String? }
+        let origin = pendingMailOrigin
+        pendingMailOrigin = nil
+        do {
+            try await api.sendVoid("/api/activity/page", body: Body(route: path, von: origin))
+        } catch {
+            // Not delivered: the next report carries the origin again.
+            if pendingMailOrigin == nil { pendingMailOrigin = origin }
+        }
     }
 
     public func handle(pushPath: String) {

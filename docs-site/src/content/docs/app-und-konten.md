@@ -1193,7 +1193,7 @@ selbst entstehen:
 | gesehene Treffer, im Rückblick „Seit deinem letzten Besuch“ abgehakte Einträge, Onboarding-Fortschritt, Abzeichen-Stand | `topic_hits_seen`, `today_updates_seen`, `web_users.onboarding`, `web_users.badges` |
 | Quiz-Antworten (Punkte je Gebiet) | `quiz_answers` |
 | Push-Geräte-Token | `push_tokens` |
-| Aktivität für die Admin-Statistik: eine Zeile je Konto/Tag/Feature/Client mit Zähler. Features sind die genutzten Funktionen, seit 11/2026 außerdem `minutes` (Minuten mit Aktivität) und `area:<bereich>` (besuchte Bereiche aus `kern/activity_areas.py`, keine einzelnen Seiten, keine Uhrzeit), seit 12/2026 `mail:<anlass>` (das Konto kam über einen Link aus einer Mail dieser Art, `kern/mail_links.py`; nicht, welche Mail oder welcher Link) | `user_activity` |
+| Aktivität für die Admin-Statistik: eine Zeile je Konto/Tag/Feature/Client mit Zähler. Features sind die genutzten Funktionen, seit 11/2026 außerdem `minutes` (Minuten mit Aktivität) und `area:<bereich>` (besuchte Bereiche aus `kern/activity_areas.py`, keine einzelnen Seiten, keine Uhrzeit), seit 12/2026 `mail:<anlass>` (das Konto kam über einen Link aus einer Mail dieser Art, `kern/mail_links.py`; nicht, welche Mail oder welcher Link). Web und App melden beides, die App seit 12/2026 | `user_activity` |
 | Womit das Konto angelegt wurde (Browser oder App) | `web_users.signup_client` |
 
 Verarbeiter sind **Resend** (E-Mail-Versand), **Apple/APNs** bzw.
