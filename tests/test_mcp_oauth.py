@@ -13,6 +13,7 @@ import gzip
 import hashlib
 import json
 import os
+import socket
 import sys
 import threading
 import time
@@ -22,6 +23,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+import httpcore
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "web" / "backend"))
@@ -544,6 +546,100 @@ def _lokaler_cimd_server(handler_cls):
     t = threading.Thread(target=server.serve_forever, daemon=True)
     t.start()
     return server, t
+
+
+def test_cimd_dns_frist_und_einmalige_aufloesung(monkeypatch):
+    """Langsames DNS wird an CIMD_TIMEOUT_S abgebrochen; normale Abrufe lösen
+    genau einmal auf und behalten Host-Kopf sowie TLS-SNI."""
+    # 1) Trödelnder Nameserver darf den Abruf nicht über CIMD_TIMEOUT_S ziehen.
+    freigeben = threading.Event()
+    langsame_aufrufe: list[tuple[str, int]] = []
+
+    def langsames_dns(host, port, *args, **kwargs):
+        langsame_aufrufe.append((str(host), int(port)))
+        freigeben.wait(timeout=2.0)
+        return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("93.184.216.34", int(port)))]
+
+    monkeypatch.setattr(mcp_oauth.socket, "getaddrinfo", langsames_dns)
+    monkeypatch.setattr(mcp_oauth, "CIMD_TIMEOUT_S", 0.15)
+    try:
+        start = time.monotonic()
+        ergebnis = _ECHTES_CIMD_ABRUFEN("https://slow-dns.example.org/client.json")
+        dauer = time.monotonic() - start
+        assert ergebnis == "Client-Steckbrief nicht abrufbar."
+        assert dauer < 0.7
+        assert langsame_aufrufe == [("slow-dns.example.org", 443)]
+    finally:
+        freigeben.set()
+
+    # 2) Gemischte öffentliche + private Antwort wird nach einem Lookup abgewiesen.
+    gemischt_aufrufe: list[str] = []
+
+    def gemischtes_dns(host, port, *args, **kwargs):
+        gemischt_aufrufe.append(str(host))
+        return [
+            (socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("93.184.216.34", int(port))),
+            (socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("127.0.0.1", int(port))),
+        ]
+
+    monkeypatch.setattr(mcp_oauth.socket, "getaddrinfo", gemischtes_dns)
+    monkeypatch.setattr(mcp_oauth, "CIMD_TIMEOUT_S", 2.0)
+    assert _ECHTES_CIMD_ABRUFEN("https://rebinding.example.org/client.json") == (
+        "Die Adresse des Client-Steckbriefs ist nicht öffentlich erreichbar."
+    )
+    assert gemischt_aufrufe == ["rebinding.example.org"]
+
+    # 3) Normaler Abruf ruft getaddrinfo genau einmal auf und behält Host-Kopf & TLS-SNI.
+    gueltig = json.dumps({"client_id": CIMD, "client_name": "ChatGPT",
+                          "redirect_uris": [REDIRECT]}).encode()
+    gesehene_hosts: list[str] = []
+
+    class _HostHandler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            gesehene_hosts.append(self.headers.get("Host", ""))
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(gueltig)))
+            self.end_headers()
+            self.wfile.write(gueltig)
+
+        def log_message(self, format, *args):
+            pass
+
+    server, thread = _lokaler_cimd_server(_HostHandler)
+    try:
+        dns_aufrufe: list[tuple[str, int]] = []
+
+        def einmal_dns(host, port, *args, **kwargs):
+            dns_aufrufe.append((str(host), int(port)))
+            return [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("127.0.0.1", int(port)))]
+
+        monkeypatch.setattr(mcp_oauth.socket, "getaddrinfo", einmal_dns)
+        monkeypatch.setattr(mcp_oauth, "_ip_oeffentlich", lambda _ip: True)
+
+        assert _ECHTES_CIMD_ABRUFEN(f"http://agent.example.org:{server.server_port}/client.json") == gueltig
+        assert dns_aufrufe == [("agent.example.org", server.server_port)]
+        assert gesehene_hosts == [f"agent.example.org:{server.server_port}"]
+
+        # Auch bei https wird genau einmal aufgelöst und TLS-SNI bekommt den Hostnamen, nicht die IP.
+        dns_aufrufe.clear()
+        sni_hosts: list[str | None] = []
+
+        def fake_start_tls(self, ssl_context, server_hostname=None, timeout=None):
+            sni_hosts.append(server_hostname)
+            self.close()
+            raise httpcore.ConnectError("stop-after-sni-check")
+
+        monkeypatch.setattr(mcp_oauth._FristStream, "start_tls", fake_start_tls)
+        assert _ECHTES_CIMD_ABRUFEN(f"https://agent.example.org:{server.server_port}/client.json") == (
+            "Client-Steckbrief nicht abrufbar."
+        )
+        assert dns_aufrufe == [("agent.example.org", server.server_port)]
+        assert sni_hosts == ["agent.example.org"]
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
 
 
 def test_cimd_gesamtfrist_bricht_langsame_antwort_ab(monkeypatch):

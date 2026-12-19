@@ -9,6 +9,8 @@ pypdf>=4.0
 # ES256 signing (cryptography); FCM v1 uses a service account (google-auth).
 # All optional — nwz.push degrades to a no-op when unconfigured/uninstalled.
 httpx[http2]>=0.27
+# Direkter Import in web/backend/app/routers/mcp_oauth.py (CIMD-Frist-Backend).
+httpcore>=1.0,<2
 # Streaming-Transkription des Livestreams (council/stream_stt.py): Websocket
 # zu Gladia. uvicorn[standard] bringt das Paket auch mit — hier steht es,
 # weil der Cron-Job es braucht, nicht der Webdienst.
