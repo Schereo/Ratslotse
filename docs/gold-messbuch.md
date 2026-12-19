@@ -25,9 +25,16 @@ gh workflow run ops-gold.yml -f umgebung=prod -f weg=ask -f label=<name> -f zwec
 gh workflow run ops-gold.yml -f umgebung=dev  -f weg=ask -f label=<name> --ref dev  # dev
 ```
 
-- **27 Fälle** aus `eval/cases_deep_gold.json`, Richter Claude Opus 5.5, ≈ 1,1 $
-  je Lauf (Richter) plus die Antworten selbst (≈ 0,1 $). `-f ohne_richter=true`
-  misst nur den Kontext-Recall und kostet nur die Antworten.
+- **36 Fälle** aus `eval/cases_deep_gold.json` (bis 18.12.2026: 27), Richter
+  Claude Opus 5.5. Mit 27 Fällen kostete ein Lauf ≈ 1,1 $ (Richter) plus die
+  Antworten selbst (≈ 0,1 $); mit 36 sind es hochgerechnet ≈ 1,5 $.
+  `-f ohne_richter=true` misst nur den Kontext-Recall und kostet nur die
+  Antworten.
+- **Echte Fragen:** 15 Fälle tragen `"herkunft": "nutzerfrage"`, neun davon
+  seit 19.12.2026 (s. „Fälle aus echten Fragen“ unten). Läufe vor und nach
+  diesem Tag vergleicht man nur an den gemeinsamen 27 Fällen; die
+  Ergebnisdatei führt jeden Fall einzeln. Die neuen allein:
+  `-f nur=<id>,<id>,…`.
 - **Streuung:** derselbe Code ergab 51 % und 45 % (17.10.2026), einzelne Fälle
   schwanken um bis zu ±30 Pp. Eine Änderung unter ~5 Pp ist aus einem Lauf je
   Seite nicht zu lesen; dafür braucht es zwei.
@@ -53,7 +60,7 @@ die Zeit bis zum ersten Token beim Client und die `timings` aus dem
 
 ## Läufe
 
-Abdeckung = Mittel über 27 Fälle. Recall = Belege im Prompt / Belege gesamt.
+Abdeckung = Mittel über die Fälle des Laufs (bis 18.12.2026: 27). Recall = Belege im Prompt / Belege gesamt.
 „wegg.“ = verfehlte Fakten, deren Material im Prompt stand. Dauer = Median der
 Gesamtdauer je Antwort.
 
@@ -167,3 +174,46 @@ misst ihn nach der Regel oben.
 Ein Schalter, der zwei Dinge auf einmal ändert, lässt sich nicht bewerten.
 Jede Änderung bekommt ihre eigene Messung, auch wenn sie im selben PR landet.
 Und wechselt das Modell unter einem Schritt, gilt seine alte Messung nicht mehr.
+
+## Fälle aus echten Fragen (19.12.2026)
+
+Bis dahin stammten sechs Fälle aus echten Fragen, die übrigen waren am
+Schreibtisch gebaut. Am 19.12.2026 kamen neun dazu, bei denen „Frag den Rat“
+auf Prod sichtbar danebenlag. Grundlage waren die gespeicherten Unterhaltungen
+seit September (105 Fragen und sieben Recherchen), nur von Konten, die das
+Speichern eingeschaltet haben, und ohne Betreiberkonten.
+
+Regeln für solche Fälle:
+
+- **Umformuliert, nie im Wortlaut.** Die Frage im Fall trifft das Anliegen,
+  nicht den Satz. Der ursprüngliche Wortlaut steht nirgends im Repo, auch
+  nicht in `note`.
+- **Nichts Persönliches.** Fragen zu einzelnen Personen, Firmen oder mit
+  Angaben über die fragende Person bleiben draußen. Namen stehen in einem
+  Fakt nur, wo das öffentliche Protokoll sie nennt und die Frage ohne sie
+  nicht zu beantworten ist.
+- **Nur was sich aus dem Bestand belegen lässt.** Jeder Pflichtfakt ist per
+  SQL auf Prod geprüft; `note` sagt, was damals schiefging und was geprüft
+  wurde. Fragen, deren richtige Antwort „dazu gibt es nichts“ ist, taugen
+  nicht.
+- **Kein Verfallsdatum im Kernfakt.** „Zuletzt“ und „aktuell“ bekommen ein
+  Jahr, sonst veraltet der Fall mit der nächsten Sitzung. Wo der Stand sich
+  absehbar ändert (Haushaltsbeschluss 2027), steht das in `note`.
+
+Die neun Fälle und was sie messen:
+
+| Fall | Fehlerbild in der echten Antwort |
+|---|---|
+| `einwohnerfragen-stadion` | falsche Fehlanzeige: Einwohnerfragen kommen nicht in die Antwort |
+| `nachtkultur-stelle-haushalt` | fachfremde Summe statt Hinweis auf Beschluss und Konzept; anderes Wort in den Unterlagen („Nachtkultur“) |
+| `sitzungstermine-2027` | falsche Fehlanzeige: Vorlage steht nur auf der Tagesordnung, noch ohne Protokoll |
+| `egh-wirtschaftsplan-2027` | falsche Fehlanzeige, Zahlen des Vorjahres |
+| `haushaltsentwurf-2027-eckdaten` | Zeitbezug: „neuer Haushalt“ mit den Zahlen des laufenden Jahres beantwortet (der Entwurf lag damals noch nicht vor; der Fall prüft, dass er jetzt gefunden wird) |
+| `fliegerhorst-entlastungsstrasse-kosten-foerderung` | genannte Vorlage „nicht enthalten“, Bezug einer Summe offen |
+| `wertgutscheine-resolution-2012` | falsche Fehlanzeige im Archiv 2006–2017 |
+| `awb-ausschuss-letzte-sitzung-2026` | Abkürzung eines Gremiums als Veranstaltung gelesen |
+| `nadorster-strasse-sumpfeichen` | falsche Fehlanzeige, Treffer aus anderen Straßen |
+
+Drei davon (Fliegerhorst, Wertgutscheine, Nadorster Straße) sind Vorgänge und
+zählen deshalb auch in `eval/run_akten.py` mit; dessen Fallzahl steigt von 18
+auf 21.
