@@ -497,14 +497,16 @@ BENCHMARKS: tuple[Benchmark, ...] = (
                "eval/hand_ratings/nachfassen-luna-frisch.json", "eval/hand_ratings/nachfassen-sol-frisch.json",
                "eval/hand_ratings/planer-1.json", "eval/hand_ratings/planer-3.json"),
         truth="Handnoten 1–5 für Inhalt und Form zu 187 Texten aus acht Gold-Läufen; ein Leser (ein "
-              "Claude-Modell), bis auf die 46 Texte von plus-basis blind gelesen. 94 Texte (`tune`) haben Prompt und "
-              "Stellschrauben gesehen, 93 (`holdout`) wurden erst danach gelesen.",
+              "Claude-Modell), bis auf die 46 Texte von plus-basis blind gelesen. Seit der strengeren Fehlanzeige "
+              "(19.12.2026) haben alle 187 eine Stellschraube gesehen; einen `holdout`-Satz gibt es derzeit nicht.",
         judge="anthropic/claude-haiku-5.5",
         command="python eval/lesewert.py eichen",
         noise="Zwei Richter-Läufe über dieselben Texte: Rubrik je Text im Mittel ±0,04, höchstens "
               "±0,15; der Eindruck gibt 26 von 40 Texten dieselbe Note, im Mittel ±0,35 von zehn Punkten. "
               "Der Leser selbst, zweimal über dieselben 12 Texte: Rang 0,68, Note im Mittel "
               "±0,33. Ein klares Paar von 77 sind 1,3 Pp., ein Schreiber-Vergleich von 14 sind 7 Pp. "
+              "Zwei Läufe über dieselben 187 Texte (19.12.2026) unterschieden sich um einen Schreiber-Vergleich "
+              "und zwei bis drei klare Paare. "
               "Wer Prompt oder Stellschrauben ändert, schlägt die `holdout`-Dateien zu `tune` und "
               "liest neue Texte blind.",
     ),

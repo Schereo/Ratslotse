@@ -169,8 +169,8 @@ Halte vier Dinge fest:
 
 1. antwort_zuerst — nur der erste Absatz zählt, und nur gemessen an DIESER Frage.
    "konkret" = Wer nur ihn liest, kennt die Antwort: Datum, Zahl, Ja/Nein, der Beschluss oder der Stand in klaren Worten. Ein klares Nein auf eine Ja/Nein-Frage („Nein. Der Rat hat kein Verbot beschlossen.“) ist konkret.
-   "teilweise" = Er antwortet nur zum Teil oder vage („ist in Prüfung“, „nimmt Gestalt an“); oder er antwortet und schiebt im selben Absatz Vorbehalte nach; oder er sagt, was nicht belegt ist, und nennt dazu wenigstens den Stand der Sache.
-   "fehlanzeige" = Sein Kern ist, dass die Unterlagen die Antwort nicht hergeben („ist nicht belegt“, „ist kein Beschluss dokumentiert“, „dazu liegen keine Informationen vor“), ohne zu sagen, was stattdessen gilt. Auch eine Absage („dabei kann ich nicht helfen“).
+   "teilweise" = Er antwortet nur zum Teil oder vage („ist in Prüfung“, „nimmt Gestalt an“); oder er antwortet und schiebt im selben Absatz Vorbehalte nach; oder er sagt, was fehlt, und nennt dazu den Stand genau der Sache, nach der gefragt ist („Ein Baubeginn steht noch nicht fest; der Rat hat im Juni den Bebauungsplan beschlossen“).
+   "fehlanzeige" = Sein Kern ist, dass die Antwort fehlt: „dazu habe ich nichts gefunden“, „ist nicht belegt“, „ist kein Beschluss dokumentiert“, „dazu liegen keine Informationen vor“. Das bleibt eine Fehlanzeige, wenn daneben nur steht, was die Frage nicht beantwortet: dass eine Sitzung angekündigt war oder stattfand, eine Zahl oder ein Beschluss zu einem Nachbarthema, was sonst in den Unterlagen steht. Auch eine Absage („dabei kann ich nicht helfen“).
    "ausweichend" = Er beginnt mit Vorbehalten oder Hintergrund, oder er beantwortet eine andere Frage als die gestellte.
 
 2. abschnitte — jeder Abschnitt der Antwort (der erste Absatz ist der erste Abschnitt, danach jede Zwischenüberschrift), mit seinem Beitrag:

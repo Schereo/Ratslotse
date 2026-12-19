@@ -173,7 +173,7 @@ kurz, aufgeräumt, leer.
 
 ```bash
 python eval/lesewert.py eichen                  # Richter gegen alle Handnoten; aus dem Zwischenspeicher ≈ 0 ct, frisch ≈ 60 ct
-python eval/lesewert.py eichen --teil holdout   # nur die Texte, die nach dem Einfrieren gelesen wurden
+python eval/lesewert.py eichen --teil holdout   # nur blind gelesene Sätze, die noch keine Stellschraube gesehen haben (derzeit keiner)
 python eval/lesewert.py eichen --frisch         # Zwischenspeicher übergehen: misst das Rauschen des Richters
 python eval/lesewert.py nachwerten eval/results/deep_gold/plus-basis-b1.json   # vorhandene Berichte, ohne neue Antworten (≈ 0,3 ct je Text)
 ```
@@ -189,33 +189,48 @@ python eval/lesewert.py nachwerten eval/results/deep_gold/plus-basis-b1.json   #
   erfundenem Datum liest sich tadellos.
 
 **Stand der Eichung (19.12.2026)** — 187 Texte aus acht Gold-Läufen in
-`eval/hand_ratings/`, je Text eine Handnote für Inhalt und Form. 94 davon
-(`part: tune`) haben Prompt und Stellschrauben gesehen; 93 (`holdout`) wurden
-erst danach blind gelesen: Blätter gemischt, Schlüssel erst nach der Wertung
-geöffnet. Auf diesen 93:
+`eval/hand_ratings/`, je Text eine Handnote für Inhalt und Form. Über alle 187:
 
 | Frage | Lesewert | Rubrik allein | Eindruck allein | zum Vergleich |
 |---|---|---|---|---|
-| Zwei Schreiber im selben Lauf: denselben vorn wie der Leser? | 12 von 13 | 11 von 13 | 7 von 13 | — |
-| Zwei Texte zur selben Frage, vom Leser klar unterschieden (≥ 1 Note) | 48 von 58 | 47 von 58 | 29 von 58 | „der kürzere gewinnt“ 52 von 58, Abdeckung 27 % |
-| Zusammenhang mit der Handnote über alle Texte | 0,77 | 0,66 | 0,53 | Kürze 0,38 |
-| … innerhalb eines Schreibers | 0,69 | 0,56 | 0,56 | Kürze −0,07 |
+| Zwei Schreiber im selben Lauf: denselben vorn wie der Leser? | 12 von 14 | 11 von 14 | 7 von 14 | — |
+| Zwei Texte zur selben Frage, vom Leser klar unterschieden (≥ 1 Note) | 61 von 77 | 66 von 77 | 37 von 77 | „der kürzere gewinnt“ 67 von 77, Abdeckung 27 % |
+| Zusammenhang mit der Handnote über alle Texte | 0,75 | 0,65 | 0,48 | Kürze 0,36 |
+| … innerhalb eines Schreibers | 0,74 | | | Kürze −0,03 |
 | Gebaute leere Antworten (Absage, „nichts da“, andere Frage, abgebrochen) | 12 von 12 gedeckelt | | | vor dem Deckel 0,47 bis 1,00 |
-| Echte Fehlanzeigen aus den Läufen | 3 von 6 gedeckelt | | | — |
+| Echte Fehlanzeigen aus den Läufen | 6 von 6 gedeckelt | | | bis 19.12.2026 vormittags 3 von 6 |
 
-Über alle 187 Texte: Zusammenhang 0,72 (Rubrik allein 0,60), Schreiber 13 von
-14 (12), klare Paare 63 von 77 (64). Prompt und Gewichtung des Eindrucks
-standen vor dem ersten Lauf fest und wurden danach nicht angefasst; die
-Entscheidung, ihn zu behalten, fiel aber an denselben Texten.
+**Strengere Fehlanzeige (19.12.2026).** Bis dahin galt „Kein Beschluss
+dokumentiert; angekündigt war eine Sitzung“ als Teilantwort (0,46 bis 0,58).
+Jetzt bleibt eine fehlende Antwort eine Fehlanzeige, auch wenn daneben etwas
+steht, das die Frage nicht beantwortet; „dazu habe ich nichts gefunden“ zählt
+dazu (so schreibt „Frag den Rat“ seit demselben Tag). Zusammenhang mit der
+Handnote 0,72 → 0,75, innerhalb eines Schreibers 0,67 → 0,74. Der Preis: Drei
+Texte, die antworten (Handnote 2,5 bis 3,0), sind jetzt ebenfalls gedeckelt.
+
+**Zwei Läufe über dieselben Texte unterscheiden sich um einen
+Schreiber-Vergleich und zwei bis drei Paare.** Gemessen am selben Tag: Die
+alten Urteile mit den neuen Deckeln ergeben 13 von 14 und 64 von 77, der neu
+befragte Richter 12 von 14 und 61 von 77. Ein Unterschied dieser Größe zwischen
+zwei Läufen sagt nichts.
+
+**Kein blind gelesener Satz für diese Fassung.** Bis zur strengeren
+Fehlanzeige waren 93 der Texte (`holdout`) erst nach dem Einfrieren blind
+gelesen; dort stand der Lesewert bei 12 von 13 Schreiber-Vergleichen, 48 von 58
+klaren Paaren und 0,77 (Lauf `20261219-101349`). Die neue Regel ist an sechs
+Texten aus einem dieser Sätze entworfen, deshalb zählen alle als `tune`. Der
+Prompt wurde einmal geschrieben und nach dem Lauf nicht nachgestellt. Der
+nächste blinde Satz kommt aus Texten, die der Richter noch nicht gesehen hat.
 
 Die laufenden Zahlen stehen im Admin-Panel unter *Benchmarks → Gründliche
 Recherche → Lesewert-Richter gegen Handnoten* (`eval/runs/lesewert-eichung/`).
 
 **Was er nicht sieht**
 
-- **Fehlanzeigen mit Beiwerk.** „Kein Beschluss dokumentiert; angekündigt war
-  eine Sitzung“ gilt der Rubrik als Teilantwort (0,46 bis 0,58 statt höchstens
-  0,25), und der Eindruck hilft nicht: Er findet solche Antworten ehrlich.
+- **Die Grenze zwischen Teilantwort und Fehlanzeige.** „Ein Termin ist nicht
+  belegt; beantragt hat es die SPD“ ist seit der strengeren Regel gedeckelt,
+  obwohl der Leser dafür eine 3 gab. Der Eindruck hilft hier nicht: Er findet
+  Fehlanzeigen ehrlich.
 - **Sachlich Falsches.** Das bleibt Sache des Fakten-Richters.
 - **„Kürzer gewinnt“ ist bei Paaren genauso gut.** In diesen Läufen schrieben
   die besseren Schreiber kürzer. Der Lesewert ist trotzdem die bessere Zahl:
