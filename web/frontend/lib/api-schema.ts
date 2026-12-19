@@ -4855,13 +4855,9 @@ export interface paths {
          *     Teilen ist die Kernhandlung der App, aber bislang zeigte jeder geteilte Link
          *     denselben Werbetext: In einer Elterngruppe landeten fünf Beschlüsse als fünf
          *     identische Kacheln. Die Vorschau baut `generateMetadata` im Frontend aus
-         *     diesen zwei Feldern.
-         *
-         *     Bewusst öffentlich und bewusst schmal: Zurückgegeben wird genau die Zeile,
-         *     die Messenger und Suchmaschinen ohnehin anzeigen — Titel, Ergebnis, Gremium,
-         *     Datum. Alles davon steht so im amtlichen Ratsinformationssystem; es entsteht
-         *     keine neue Öffentlichkeit, nur eine lesbare. Persönliche Daten (Themen,
-         *     Fortschritt, Konten) sind hier prinzipiell nicht erreichbar.
+         *     den Kartendaten und, falls vorhanden, den separaten Suchtexten.
+         *     Grundlage sind ausschließlich öffentliche Ratsinformationen. Persönliche
+         *     Daten aus Nutzerkonten sind hier nicht erreichbar.
          */
         get: operations["preview_api_council_preview__kind___key__get"];
         put?: never;
@@ -24067,13 +24063,13 @@ export interface components {
         };
         /**
          * SharePreview
-         * @description Titel und Beschreibung für die Vorschau-Karte beim Teilen — fünf
-         *     Zweige (Beschluss, Person, Ort, Entität, Sitzung), alle mit denselben
-         *     zwei Feldern.
+         * @description Public link preview with a separate search title and optional search description.
          */
         SharePreview: {
             /** Description */
             description: string;
+            /** Page Description */
+            page_description?: string;
             /** Page Title */
             page_title: string;
             /** Title */
@@ -36082,4 +36078,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: ab4c420617e57a8250c2a1efa3f8b6ca6aabb7381e8e01b52bcde9d17567b3d3
+// vertrag-sha256: 4aa1702706ada698d8e2ec4cbb4c32d29cc25fbdf8624f20c7239da2d4552d54

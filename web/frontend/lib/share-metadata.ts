@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ApiAntwort } from "@/lib/vertrag";
 
 /** Link-Vorschau für geteilte Detailseiten (Design 29a, P1).
  *
@@ -36,7 +37,7 @@ async function holeVorschau(art: VorschauArt, key: string) {
       signal: AbortSignal.timeout(VORSCHAU_GRENZE_MS),
     });
     if (!res.ok) return null;
-    return (await res.json()) as { title: string; page_title?: string; description: string };
+    return (await res.json()) as ApiAntwort<"/council/preview/{kind}/{key}">;
   } catch {
     // Backend nicht erreichbar: lieber die allgemeine Vorschau als ein
     // kaputter Seitenaufruf — die Metadaten sind nie den Fehler wert.
@@ -58,11 +59,9 @@ export async function vorschauMetadata(
   const v = await holeVorschau(art, key);
   if (!v) return { alternates: { canonical: pfad } };
   return {
-    // Two titles on purpose: the card (Open Graph) stays short for messengers,
-    // the `<title>` also names body, city and date — a search hit list shows
-    // nothing else of the page (`_page_title` in the backend).
+    // Keep the search copy separate from the official messenger card.
     title: v.page_title ?? v.title,
-    description: v.description,
+    description: v.page_description ?? v.description,
     alternates: { canonical: pfad },
     openGraph: { title: v.title, description: v.description, url: pfad, type: "article" },
     twitter: { card: "summary_large_image", title: v.title, description: v.description },

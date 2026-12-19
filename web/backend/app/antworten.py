@@ -5775,12 +5775,10 @@ class PeopleDirectory(TypedDict):
 
 
 class SharePreview(TypedDict):
-    """Titel und Beschreibung für die Vorschau-Karte beim Teilen — fünf
-    Zweige (Beschluss, Person, Ort, Entität, Sitzung), alle mit denselben
-    zwei Feldern."""
+    """Public link preview with a separate search title and optional search description."""
     description: str
-    #: The page's `<title>`: the card title plus body, city and date — what a
-    #: search hit list shows (`_page_title` in routers/council.py).
+    #: Search metadata may differ from messenger previews.
+    page_description: NotRequired[str]
     page_title: str
     title: str
 

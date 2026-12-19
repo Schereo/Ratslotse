@@ -389,6 +389,8 @@ CREATE TABLE IF NOT EXISTS council_decisions (
     policy_field TEXT,                          -- one key from council.topics.POLICY_FIELDS
     policy_tags  TEXT,                          -- JSON array of finer-grained tags
     summary      TEXT,                          -- one-line neutral summary
+    seo_title    TEXT,                          -- optional search metadata, never the official title
+    seo_description TEXT,
     amount_eur   REAL,                          -- largest € amount in the text (council.money)
     importance   INTEGER,                       -- Wichtigkeits-Score 0–100 (council.importance), per Backfill
     simple_summary TEXT,                        -- „Lotti erklärt's einfach": 2–3 bürgernahe Sätze (RL-904)
@@ -2010,7 +2012,7 @@ class SchemaMixin(StoreBasis):
                 if "parent_item" not in dec_cols:
                     self._conn.execute("ALTER TABLE council_decisions ADD COLUMN parent_item TEXT")
                 # Topic classification (council.topics) — additive.
-                for col in ("policy_field", "policy_tags", "summary"):
+                for col in ("policy_field", "policy_tags", "summary", "seo_title", "seo_description"):
                     if col not in dec_cols:
                         self._conn.execute(f"ALTER TABLE council_decisions ADD COLUMN {col} TEXT")
                 if "amount_eur" not in dec_cols:
