@@ -42752,8 +42752,30 @@
         "type": "object"
       },
       "ThemenakteAbschnitt": {
-        "description": "One short block of \"Worum es geht\": a small heading and its text.",
+        "description": "One short block of \"Worum es geht\": a small heading and its text, and\nthe chapter that carries the detail and the sources.",
         "properties": {
+          "kapitel": {
+            "description": "The reading chapter that goes deeper into a block (anchor ``#kapitel-<key>``).",
+            "properties": {
+              "key": {
+                "title": "Key",
+                "type": "string"
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "title"
+            ],
+            "title": "ThemenakteKapitelVerweis",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "text": {
             "title": "Text",
             "type": "string"
@@ -42765,7 +42787,8 @@
         },
         "required": [
           "title",
-          "text"
+          "text",
+          "kapitel"
         ],
         "title": "ThemenakteAbschnitt",
         "type": "object"
@@ -43152,7 +43175,7 @@
         "type": "object"
       },
       "ThemenakteKapitel": {
-        "description": "One chapter of \"Tiefer einlesen\": the question a reader brings and the\ncurated answer, with the public sources it was written from.",
+        "description": "One chapter of \"Tiefer einlesen\": the question a reader brings and the\ncurated answer, each statement with the numbers of its public sources.",
         "properties": {
           "frage": {
             "title": "Frage",
@@ -43164,7 +43187,7 @@
           },
           "quellen": {
             "items": {
-              "$ref": "#/components/schemas/ThemenakteQuelle"
+              "$ref": "#/components/schemas/ThemenakteKapitelQuelle"
             },
             "title": "Quellen",
             "type": "array"
@@ -43191,9 +43214,70 @@
         "title": "ThemenakteKapitel",
         "type": "object"
       },
-      "ThemenakteKapitelTeil": {
-        "description": "One part of a reading chapter: small heading, paragraph, rows — each\noptional.",
+      "ThemenakteKapitelQuelle": {
+        "description": "One numbered source of a chapter: a decision or agenda point of ours,\nan attachment in the Ratsinfo, or an official page.",
         "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "nr": {
+            "title": "Nr",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "nr",
+          "label",
+          "title",
+          "href"
+        ],
+        "title": "ThemenakteKapitelQuelle",
+        "type": "object"
+      },
+      "ThemenakteKapitelStueck": {
+        "description": "A run of sentences of a chapter paragraph and the sources that state it.",
+        "properties": {
+          "quellen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteZitat"
+            },
+            "title": "Quellen",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "quellen"
+        ],
+        "title": "ThemenakteKapitelStueck",
+        "type": "object"
+      },
+      "ThemenakteKapitelTeil": {
+        "description": "One part of a reading chapter: small heading, paragraph, rows — each\noptional. ``stuecke`` is the paragraph cut at its source markers;\n``text`` is the same paragraph without them.",
+        "properties": {
+          "stuecke": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteKapitelStueck"
+            },
+            "title": "Stuecke",
+            "type": "array"
+          },
           "text": {
             "title": "Text",
             "type": [
@@ -43219,17 +43303,44 @@
         "required": [
           "title",
           "text",
+          "stuecke",
           "zeilen"
         ],
         "title": "ThemenakteKapitelTeil",
         "type": "object"
       },
+      "ThemenakteKapitelVerweis": {
+        "description": "The reading chapter that goes deeper into a block (anchor ``#kapitel-<key>``).",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title"
+        ],
+        "title": "ThemenakteKapitelVerweis",
+        "type": "object"
+      },
       "ThemenakteKapitelZeile": {
-        "description": "One label–value row inside a chapter part.",
+        "description": "One label–value row inside a chapter part, with its sources.",
         "properties": {
           "label": {
             "title": "Label",
             "type": "string"
+          },
+          "quellen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteZitat"
+            },
+            "title": "Quellen",
+            "type": "array"
           },
           "value": {
             "title": "Value",
@@ -43238,13 +43349,14 @@
         },
         "required": [
           "label",
-          "value"
+          "value",
+          "quellen"
         ],
         "title": "ThemenakteKapitelZeile",
         "type": "object"
       },
       "ThemenakteKennzahl": {
-        "description": "One curated figure with its parts and the decisions that state them.\n``art``: ``shares`` (parts add up to the value) or ``bars`` (amounts on\none scale).",
+        "description": "One curated figure with its parts and the decisions that state them.\n``art``: ``shares`` (parts add up to the value) or ``bars`` (amounts on\none scale). ``hinweis``: what the number leaves out, or the assumptions\nof the plan it comes from.",
         "properties": {
           "art": {
             "enum": [
@@ -43253,6 +43365,13 @@
             ],
             "title": "Art",
             "type": "string"
+          },
+          "hinweis": {
+            "title": "Hinweis",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "label": {
             "title": "Label",
@@ -43287,14 +43406,22 @@
           "label",
           "art",
           "teile",
-          "quellen"
+          "quellen",
+          "hinweis"
         ],
         "title": "ThemenakteKennzahl",
         "type": "object"
       },
       "ThemenakteKennzahlTeil": {
-        "description": "One part of a figure — a share of the whole or a bar on the same scale.",
+        "description": "One part of a figure — a share of the whole or a bar on the same scale.\nParts of a ``shares`` figure with the same ``gruppe`` make up one bar of\ntheir own; each group adds up to the figure's value.",
         "properties": {
+          "gruppe": {
+            "title": "Gruppe",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "href": {
             "title": "Href",
             "type": [
@@ -43319,7 +43446,8 @@
           "label",
           "value",
           "value_label",
-          "href"
+          "href",
+          "gruppe"
         ],
         "title": "ThemenakteKennzahlTeil",
         "type": "object"
@@ -43714,6 +43842,33 @@
           "wortbeitraege"
         ],
         "title": "ThemenakteZaehler",
+        "type": "object"
+      },
+      "ThemenakteZitat": {
+        "description": "One source marker at a statement: the number of the source in the\nchapter's list and where it leads — for an attachment the page that\ncarries the statement (``seite``).",
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "nr": {
+            "title": "Nr",
+            "type": "integer"
+          },
+          "seite": {
+            "title": "Seite",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "nr",
+          "seite",
+          "href"
+        ],
+        "title": "ThemenakteZitat",
         "type": "object"
       },
       "ThisWeekFound": {

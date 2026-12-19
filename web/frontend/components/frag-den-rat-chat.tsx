@@ -60,12 +60,15 @@ const GESPRAECH_KEY = "ratslotse:qa-gespraech";
  * Ohne Konto bleiben Vorschläge und Feld Links auf die Fragen-Seite: Die
  * schickt zur Anmeldung und stellt die Frage danach (`fallbackHref`).
  */
-export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter }: {
+export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, rollen = false }: {
   seite: ChatSeite;
   vorschlaege: string[];
   /** Ohne Konto: wohin eine Frage führt. */
   fallbackHref: (frage: string) => string;
   platzhalter: string;
+  /** Das Gespräch bekommt eine feste Höchsthöhe und rollt in sich, statt die
+   *  Seite mit jeder Antwort länger zu machen (Themenseite, Tim 19.12.2026). */
+  rollen?: boolean;
 }) {
   const { user } = useAuth();
   const [einstellung, setEinstellung] = useState<number | null | undefined>(
@@ -80,6 +83,21 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter }
   const naechster = useRef(1);
   const endeRef = useRef<HTMLDivElement | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
+  // `rollen`: Die neue Frage wandert an den oberen Rand des Fensters und
+  // bleibt dort stehen, die Antwort füllt den Platz darunter — so liest man
+  // von vorn, ohne dass der Text beim Schreiben wegläuft. Wer selbst rollt,
+  // behält seine Stelle.
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const letzteRef = useRef<HTMLDivElement | null>(null);
+  const folgen = useRef(false);
+  useEffect(() => {
+    const box = boxRef.current;
+    const ziel = letzteRef.current;
+    if (!rollen || !folgen.current || !box || !ziel) return;
+    // Gemessen, nicht aus offsetTop gerechnet: das hängt am nächsten positionierten Vorfahren.
+    const abstand = ziel.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    box.scrollTop += abstand - 12;
+  }, [rollen, runden]);
   useEffect(() => () => abbruch.current?.abort(), []);
   // Ein Verweis aus der Notiz („Im Chat fragen“): Er bleibt als Bezug stehen,
   // bis man ihn wegnimmt — auch Nachfragen meinen dann diese Stelle.
@@ -123,7 +141,8 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter }
       key: naechster.current++, question: text, answer: "", sources: [], followups: [], schritt: "expand",
       ...(stelle ? { bezug: stelle } : {}),
     }]);
-    requestAnimationFrame(() => endeRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+    if (rollen) folgen.current = true;
+    else requestAnimationFrame(() => endeRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
     try {
       const res = await fetch(apiUrl("/council/ask"), {
         method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
@@ -217,9 +236,20 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter }
   return (
     <>
       {runden.length > 0 && (
-        <div aria-live="polite" className="space-y-4 px-4 pt-4">
-          {runden.map((r) => <RundeAnsicht key={r.key} r={r}
-            nochmal={() => { setRunden((rs) => rs.filter((x) => x.key !== r.key)); void fragen(r.question, false); }} />)}
+        <div ref={boxRef} {...(rollen
+          // Ein rollender Bereich muss auch ohne Maus erreichbar sein.
+          ? { role: "log", "aria-label": "Gespräch", tabIndex: 0,
+              onWheel: () => { folgen.current = false; }, onTouchMove: () => { folgen.current = false; },
+              onKeyDown: () => { folgen.current = false; } }
+          : { "aria-live": "polite" as const })}
+          className={cn("space-y-4 px-4 pt-4", rollen
+            && "max-h-[min(32rem,65svh)] overflow-y-auto overscroll-contain border-b border-border pb-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary")}>
+          {runden.map((r, i) => (
+            <div key={r.key} ref={i === runden.length - 1 ? letzteRef : undefined}>
+              <RundeAnsicht r={r}
+                nochmal={() => { setRunden((rs) => rs.filter((x) => x.key !== r.key)); void fragen(r.question, false); }} />
+            </div>
+          ))}
           <div ref={endeRef} />
         </div>
       )}

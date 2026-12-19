@@ -555,12 +555,22 @@ iOS-Schrift.
     der **Steckbrief** als Karte: Begriff in Mono-Versalien, Wert, darunter die
     Quelle in Mono (Beschluss oder amtliche Mitteilung) — keine Zeile ohne
     Quelle, nichts, was Leiste oder Zahlen schon sagen. Steht er unter dem
-    Text, laufen seine Zeilen zweispaltig.
+    Text, laufen seine Zeilen zweispaltig. **Blöcke und Steckbrief nennen
+    keine Beträge:** Geld steht in „In Zahlen“, einmal. „Bis zu 15 Mio. €
+    Zuschuss“ im Fließtext las sich wie der Preis des Stadions (Tim,
+    19.12.2026). Jeder Block endet mit „Mehr →“ auf sein Kapitel — nicht „Mehr
+    mit Quellen“: das klang, als sei der Block selbst ohne Quellen geschrieben.
   - **In Zahlen:** je Kennzahl eine Karte — Zahl 32 in Bricolage, Einheit
     gedämpft, ein Satz. Anteile als ein gestapelter Balken in fünf Stufen des
-    Primärtons mit Legende (Name links, Zahl rechts); Beträge als Balken auf
-    einer Skala, der erste voll, die übrigen primary/45. Darunter in Mono die
-    Quelle — keine Zahl ohne Beschluss oder Anlage.
+    Primärtons mit Legende (Name links, Zahl rechts); mehrere Gruppen einer
+    Summe als je ein Balken unter Mono-Versalien („Was es kostet“ / „Wie es
+    bezahlt wird“). Eine Reihe über Jahre als Balken auf einer Skala, alle im
+    Primärton, Jahr links, Wert rechts. Darunter gedämpft, was die Zahl
+    auslässt oder welche Annahmen der Plan trifft, und in Mono die Quelle —
+    keine Zahl ohne Beschluss oder Anlage. **Jede Zahl hat hier ihr Zuhause**:
+    was der Bau kostet, wie er bezahlt wird und was die Stadt jedes Jahr
+    zuschießt; Kapitel und Blöcke wiederholen sie nicht. Drei Karten stehen ab
+    `@5xl` nebeneinander, in zwei Spalten nimmt die dritte die ganze Zeile.
   - **Stimmen aus dem Rat:** Karten mit Name, Partei-Punkt und Fraktion und
     dem Wortbeitrag aus dem Protokoll, ab `@5xl` vier nebeneinander. Kommen
     alle aus einer Sitzung, steht sie einmal im Kopf statt auf jeder Karte. Es
@@ -573,12 +583,24 @@ iOS-Schrift.
     erste Kapitel steht offen, `#kapitel-<key>` öffnet seins. Offen: Teile mit
     kleiner Überschrift, ab `@4xl` in zwei Textspalten (Spalten, kein Raster —
     sonst steht neben jedem kurzen Teil ein Loch), Zahlen als Zeilen Begriff
-    links, Wert rechts; darunter hinter einer Haarlinie die **Quellen** in
-    Mono. Rechts im Abschnittskopf „Stand TT.MM.JJJJ“: der Tag, an dem die
+    links, Wert rechts. **Die Quelle steht an der Aussage**, wie in „Frag den
+    Rat“: derselbe nummerierte Chip (`ZITAT_CHIP`) hinter dem Satz, er hängt
+    am letzten Wort und führt direkt zur Quelle — unsere Beschlussseite, die
+    Seite des Gutachtens im Ratsinfo (`#page=`) oder die Mitteilung der Stadt.
+    Eine Tabelle aus einer Quelle nennt sie einmal darunter. Hinter einer
+    Haarlinie „7 Quellen“ in Mono-Versalien mit Winkel: die nummerierte Liste
+    ist **eingeklappt**, bis man sie öffnet (Tim, 19.12.2026) — Nummer in
+    Mono 11, Titel, darunter Vorlage · Gremium · Datum in Mono; ab `@3xl`
+    zweispaltig. Kein
+    Absatz ohne Quelle (`tests/test_themenseiten.py`). Rechts im Abschnittskopf „Stand TT.MM.JJJJ“: der Tag, an dem die
     Texte zuletzt gegen die Unterlagen gehalten wurden. Geschlossene Kapitel
     bleiben im Dokument.
   - **Frag den Rat** (Rahmen primary/25) und **Die wichtigsten Stationen**
     (Zeitstrahl RG-03, vier offen): ab `@5xl` nebeneinander, Stationen links.
+    Das Gespräch **rollt in sich** (höchstens 32 rem oder 65 % der
+    Fensterhöhe), die Karte wächst nicht mit jeder Antwort; die neue Frage
+    wandert an den oberen Rand und bleibt dort, die Antwort füllt den Platz
+    darunter (`FragDenRatChat rollen`).
     Im Dokument steht mit Konto die Frage zuerst, für Gäste und Crawler die
     Stationen — die Reihenfolge rendert der Server, nichts springt.
   - **Alle Unterlagen** als Fächer: je Teilthema eine Kachel (Name, Zahl 24 in
