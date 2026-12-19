@@ -325,3 +325,42 @@ def test_der_trennstrich_zerlegt_keine_gewoehnlichen_woerter():
     """Ein umbrochenes Wort wird zusammengezogen — aber nicht maskiert."""
     assert maskieren("Abfallwirtschafts-\nbetrieb") == "Abfallwirtschaftsbetrieb"
     assert maskieren("Butjadinger Straße 61") == "Butjadinger Straße 61"
+
+
+@pytest.mark.parametrize("text", [
+    "info@" + "sub.example.org",
+    "Lindenallee 23a, 26122 Oldenburg",
+    "Lindenallee 23 26122 Oldenburg",
+])
+def test_varianten_von_mail_und_anschrift_werden_maskiert(text):
+    aus = maskieren(text)
+    assert aus == PLATZHALTER
+
+
+@pytest.mark.parametrize("eingabe", [
+    "a-" + "\n" * 100_000 + "!",
+    "a-" + " " * 50_000 + "\n" + " " * 50_000 + "!",
+    "a." * 50_000 + "!",
+    "a@" + "b." * 50_000 + "!",
+    "A" * 100_000 + "!",
+    "Lindenallee 23" + " " * 100_000 + "!",
+    "Tel." + " " * 100_000 + "!",
+], ids=[
+    "trennstrich_newlines",
+    "trennstrich_spaces_nl",
+    "mail_dots",
+    "mail_at_dots",
+    "anschrift_letters",
+    "anschrift_spaces",
+    "telefon_spaces",
+])
+def test_maskieren_bleibt_linear_auf_langen_sonderfaellen(eingabe):
+    """Kein katastrophales Backtracking auf langen Wiederholungen (ReDoS):
+    100 KB laufen in wenigen Millisekunden durch."""
+    import time
+
+    t0 = time.monotonic()
+    aus = maskieren(eingabe)
+    dauer = time.monotonic() - t0
+    assert aus == eingabe
+    assert dauer < 1.0, f"maskieren brauchte {dauer:.2f}s für {len(eingabe)} Zeichen"
