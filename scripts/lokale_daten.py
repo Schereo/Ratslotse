@@ -51,6 +51,16 @@ gewesen.
 
 Der Volltextindex bleibt drin — die Suche ist zu zentral, um sie lokal fehlen
 zu lassen.
+
+**Der volle Abzug für Messungen** (``hol --voll``, ``setz --voll``). Die
+Gold-Läufe von „Frag den Rat“ und der Gründlichen Recherche brauchen die
+Embeddings und die Anlagentexte: Ohne sie fällt die Suche auf Stichworte
+zurück und misst etwas anderes als den Betrieb. Bis 12/2026 ließ sich deshalb
+nur auf dem Server messen — und nur, was dort schon ausgerollt war. Der volle
+Abzug (rund 1,6 GB) behält beides und lässt nur die nutzerbezogenen Tabellen
+weg; damit misst ein Worktree seinen eigenen Stand, Basis und Kandidat
+nebeneinander (``eval/SCHLEIFE.md``). Er liegt als eigene Datei im
+Zwischenspeicher und ersetzt den schlanken Abzug nicht.
 """
 from __future__ import annotations
 
@@ -72,6 +82,9 @@ WURZEL = Path(__file__).resolve().parents[1]
 SPEICHER = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "ratslotse"
 ABZUG = SPEICHER / "council.sqlite"
 STAND = SPEICHER / "stand.json"
+#: Der volle Abzug für Messungen: mit Embeddings und Anlagentexten.
+ABZUG_VOLL = SPEICHER / "council-voll.sqlite"
+STAND_VOLL = SPEICHER / "stand-voll.json"
 
 #: Der Städte-Speicher (`council/cities`) liegt daneben und kommt nur auf
 #: Zuruf mit: Er ist rund 600 MB groß und wird für die Arbeit an einer
@@ -138,7 +151,7 @@ vorher = os.path.getsize(ziel)
 geleert = []
 vektoren = [r[0] for r in ab.execute(
     "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE ? ESCAPE '\\'",
-    (plan["ohne_inhalt_muster"],))]
+    (plan["ohne_inhalt_muster"],))] if plan["ohne_inhalt_muster"] else []
 for t in vektoren + plan["nutzertabellen"]:
     try:
         n = ab.execute('SELECT COUNT(*) FROM "%s"' % t).fetchone()[0]
@@ -164,17 +177,20 @@ def _lauf(befehl: list[str], eingabe: bytes | None = None, still: bool = False):
     return subprocess.run(befehl, input=eingabe, capture_output=still, check=True)
 
 
-def hol(quelle: str) -> int:
+def hol(quelle: str, voll: bool = False) -> int:
     if quelle not in QUELLEN:
         print(f"Unbekannte Quelle {quelle!r} — bekannt: {', '.join(QUELLEN)}", file=sys.stderr)
         return 2
     host, pfad = QUELLEN[quelle]
     fern_ziel = f"/tmp/ratslotse-abzug-{os.getpid()}.sqlite"
+    # Voll: Embeddings und Anlagentexte bleiben, die Nutzertabellen gehen
+    # trotzdem — gestellte Fragen gehören auf kein Notebook.
     plan = json.dumps({
-        "ohne_inhalt_muster": OHNE_INHALT_MUSTER,
-        "ohne_spalte": [list(x) for x in OHNE_SPALTE],
+        "ohne_inhalt_muster": None if voll else OHNE_INHALT_MUSTER,
+        "ohne_spalte": [] if voll else [list(x) for x in OHNE_SPALTE],
         "nutzertabellen": _nutzertabellen(),
     })
+    abzug, stand_datei = (ABZUG_VOLL, STAND_VOLL) if voll else (ABZUG, STAND)
 
     print(f"… Abzug auf {host} bauen (die Originaldatei wird nur gelesen)")
     t0 = time.monotonic()
@@ -188,25 +204,26 @@ def hol(quelle: str) -> int:
     bericht = json.loads(fertig.stdout.strip().splitlines()[-1])
 
     SPEICHER.mkdir(parents=True, exist_ok=True)
-    zwischen = ABZUG.with_suffix(".teil")
+    zwischen = abzug.with_suffix(".teil")
     print(f"… {bericht['nachher'] / 1e6:.0f} MB holen "
           f"(von {bericht['vorher'] / 1e6:.0f} MB abgespeckt)")
     with zwischen.open("wb") as ziel:
         subprocess.run(["ssh", host, "cat", fern_ziel], stdout=ziel, check=True)
-    zwischen.replace(ABZUG)
+    zwischen.replace(abzug)
     subprocess.run(["ssh", host, "rm", "-f", fern_ziel, "/tmp/ratslotse-abspecken.py"],
                    check=False)
 
-    STAND.write_text(json.dumps({
+    stand_datei.write_text(json.dumps({
         "quelle": quelle,
         "host": host,
         "geholt": datetime.now(UTC).isoformat(timespec="seconds"),
-        "bytes": ABZUG.stat().st_size,
+        "bytes": abzug.stat().st_size,
         "geleert": bericht["geleert"],
     }, indent=1, ensure_ascii=False) + "\n")
-    print(f"✓ {ABZUG}  ({ABZUG.stat().st_size / 1e6:.0f} MB, "
+    print(f"✓ {abzug}  ({abzug.stat().st_size / 1e6:.0f} MB, "
           f"{time.monotonic() - t0:.0f}s)")
-    print("  Jetzt in diesen Worktree legen:  python scripts/lokale_daten.py setz")
+    print("  Jetzt in diesen Worktree legen:  python scripts/lokale_daten.py setz"
+          + (" --voll" if voll else ""))
     return 0
 
 
@@ -356,10 +373,11 @@ def _fernbestand(host: str) -> dict | None:
     return None
 
 
-def setz(ueberschreiben: bool) -> int:
-    if not ABZUG.exists():
-        print("Kein Abzug da. Erst holen:  python scripts/lokale_daten.py hol",
-              file=sys.stderr)
+def setz(ueberschreiben: bool, voll: bool = False) -> int:
+    abzug = ABZUG_VOLL if voll else ABZUG
+    if not abzug.exists():
+        print("Kein Abzug da. Erst holen:  python scripts/lokale_daten.py hol"
+              + (" --voll" if voll else ""), file=sys.stderr)
         return 1
     ziel = WURZEL / "data" / "council.sqlite"
     ziel.parent.mkdir(parents=True, exist_ok=True)
@@ -375,11 +393,12 @@ def setz(ueberschreiben: bool) -> int:
     # Auf APFS ein Copy-on-write-Klon: kostet erst Platz, wenn geschrieben wird.
     geklont = False
     if platform.system() == "Darwin":
-        geklont = subprocess.run(["cp", "-c", str(ABZUG), str(ziel)],
+        geklont = subprocess.run(["cp", "-c", str(abzug), str(ziel)],
                                  capture_output=True).returncode == 0
     if not geklont:
-        shutil.copy2(ABZUG, ziel)
-    print(f"✓ {ziel.relative_to(WURZEL)} ({'geklont' if geklont else 'kopiert'})")
+        shutil.copy2(abzug, ziel)
+    print(f"✓ {ziel.relative_to(WURZEL)} ({'geklont' if geklont else 'kopiert'}"
+          f"{', voller Abzug mit Embeddings' if voll else ''})")
     _akte_bauen(ziel)
     _warnen()
     return 0
@@ -502,6 +521,10 @@ def stand() -> int:
     leer = [t for t, _ in s.get("geleert", [])]
     if leer:
         print(f"Geleert: {', '.join(leer)}")
+    if ABZUG_VOLL.exists():
+        v = json.loads(STAND_VOLL.read_text()) if STAND_VOLL.exists() else {}
+        print(f"Voller Abzug (Messungen): {ABZUG_VOLL.stat().st_size / 1e6:.0f} MB, "
+              f"von {v.get('quelle', '?')}, geholt {v.get('geholt', '?')}")
     hier = WURZEL / "data" / "council.sqlite"
     print(f"In diesem Worktree: "
           f"{'ja, %.0f MB' % (hier.stat().st_size / 1e6) if hier.exists() else 'nein'}")
@@ -567,8 +590,13 @@ def main() -> int:
     h.add_argument("--von", default="dev", choices=sorted(QUELLEN))
     h.add_argument("--mit-staedten", action="store_true",
                    help="den Städte-Speicher (council/cities) mitnehmen, ~600 MB")
+    h.add_argument("--voll", action="store_true",
+                   help="mit Embeddings und Anlagentexten (~1,6 GB) — für Messungen "
+                        "von „Frag den Rat“ und der Recherche")
     s = unter.add_parser("setz", help="Abzug in data/ dieses Worktrees legen")
     s.add_argument("--ueberschreiben", action="store_true")
+    s.add_argument("--voll", action="store_true",
+                   help="den vollen Abzug legen (vorher: hol --voll)")
     s.add_argument("--mit-staedten", action="store_true",
                    help="den Städte-Speicher mitlegen")
     sch = unter.add_parser(
@@ -583,14 +611,14 @@ def main() -> int:
     args = p.parse_args()
 
     if args.was == "hol":
-        code = hol(args.von)
+        code = hol(args.von, args.voll)
         if code == 0 and args.mit_staedten:
             code = hol_staedte(args.von)
         return code
     if args.was == "schieb":
         return schieb_staedte(args.nach, args.ja)
     if args.was == "setz":
-        code = setz(args.ueberschreiben)
+        code = setz(args.ueberschreiben, args.voll)
         if code == 0 and args.mit_staedten:
             code = setz_staedte(args.ueberschreiben)
         return code

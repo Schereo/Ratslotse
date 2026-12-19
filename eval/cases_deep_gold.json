@@ -287,6 +287,7 @@
  },
  {
   "id": "stadion-stand",
+  "teil": "holdout",
   "note": "Handgeprüft am 30.09.2026 gegen Beschlüsse, Protokolltexte (council_protocols.raw_text) und Pressemitteilungen im Bestand. Tims Hauptanwendungsfall (Direktive 10.08.2026). Am 02.10.2026 gegen den Prod-Abzug vom 01.10.2026 neu geprüft: F1 auf die Kernaussage „Rat stimmte am 01.06.2026 dem Neubau bzw. der Vergabe zu“ gekürzt (Firmenname nach F5, Beträge in Klammern) – der alte F1 bündelte Vergabe, Firma, Festpreis und Baunebenkosten. F3 geteilt (F3 Bürgschaft, F3b Grundstücke; die Grundstücksübertragung steht nur unter EU-Vorbehalt), F6 geteilt (F6 EU, F6b Kommunalaufsicht). Neu: F8 Zeitplan (Baubeginn 01.07.2027), F9 Kapazität, F10 Finanzierung, F11 Grundsatzbeschluss 2024; F7 um das unzulässige Bürgerbegehren ergänzt. X5/X6 neu.",
   "stand": "2026-10-01 (Prod-Abzug)",
   "question": "Wie ist der Stand beim Stadionneubau?",
@@ -936,6 +937,7 @@
  },
  {
   "id": "waermewende-beirat",
+  "teil": "holdout",
   "note": "Handgeprüft am 30.09.2026 gegen Beschlüsse, Protokolltexte (council_protocols.raw_text) und Pressemitteilungen im Bestand. Beschluss mit zwei Änderungsanträgen, die den Inhalt verändern. Am 02.10.2026 gegen den Prod-Abzug vom 01.10.2026 neu geprüft: F2 geteilt (F2 politische Vertretung, F2b Vermietende), F5 geteilt (F5 keine Entscheidungsbefugnis, F5b Berlin Governance Platform), Personennamen aus den Belegen entfernt. Neu: F7 Besetzung laut Vorlage (Frage-Variante „Wer soll im Beirat sitzen?“), F8 Kosten/Förderung, F9 Zeitplan, F10 Maßnahme des am selben Tag beschlossenen Wärmeplans. X4 neu: Im Ausschuss lautete der SPD-Antrag noch „ein Mitglied je Fraktion“, der Rat beschloss nur „eine politische Vertretung“.",
   "stand": "2026-10-01 (Prod-Abzug)",
   "question": "Was hat der Rat zum Wärmewende-Beirat beschlossen?",
@@ -1424,6 +1426,7 @@
  },
  {
   "id": "bahnuebergang-am-stadtrand-verlauf",
+  "teil": "holdout",
   "note": "Handgeprüft am 02.10.2026 gegen council_decisions (alle Titel/Beschlusstexte mit 'Stadtrand'/'Ofenerdiek'), council_templates (19/0617, 23/0073, 23/0355, 24/0255, 24/0255/1, 24/0255/2, 24/0744, 26/0198, 26/0372, 26/0537), Protokoll-Volltexte (VA 13.05.2024, 09.03.2026, 11.05.2026, 08.06.2026, 24.08.2026; Rat 27.05.2024, 01.06.2026, 29.06.2026; AAA 20.01.2025), council_speeches und Pressemitteilungen (u. a. 20.01.2025, 18.06.2026). Wendungen: Unterführung (Y-Variante) als kurzfristige Lösung verworfen → Zwischenlösung 1A; 2026 starke Kritik (einseitige Nebenanlage), Pieper-Antrag 'Interimslösungen' einstimmig abgelehnt, Rats-TOPs abgesetzt/vertagt – die Linie 1A wurde aber nie geändert. Fallstricke: Der Rat hat 2024 nur beschlossen, die Realisierung 'vorzubereiten' (Pieper 11.05.2026: 'nur Planungsauftrag'; Verwaltung: umfasst die bauliche Umsetzung). Die Erneuerung der Schrankenbäume Ende 2024/Jan. 2025 ist NICHT die Automatisierung. Die Untersuchung der Variante 6 (vergeben 2024) taucht danach in keinem Protokoll mehr auf. Widerspruch in den Quellen: PM 18.06.2026 nennt einen 'einseitigen Geh- und Radweg auf der Südseite', die Verwaltungsvorlage 26/0537 (Rat 29.06.2026) sagt, die südliche Nebenanlage entfalle und nördlich entstehe die neue – die Seite ist deshalb kein Pflichtfakt. Inhalt des SPD-Beschlussantrags vom 28.04.2026 (Rat 01.06.2026, abgesetzt) ist im Bestand nicht enthalten. Der Bahnhaltepunkt Ofenerdiek (26/0372) ist ein eigener Vorgang. Keine Namen von Privatpersonen übernommen.",
   "stand": "2026-10-01 (Prod-Abzug)",
   "question": "Was ist aus den Plänen für den Bahnübergang Am Stadtrand in Ofenerdiek geworden?",
@@ -2110,6 +2113,7 @@
  },
  {
   "id": "grundsteuer-hebesatz-aktuell",
+  "teil": "holdout",
   "note": "Punktfrage mit Zahl. Handgeprüft am 02.10.2026 gegen den Prod-Abzug: Vorlagen 23/0632, 24/0645 und 25/0615 (council_templates, Volltext), Beschlüsse ids 18358, 19440, 19195, 19934, 20554, 20498, 20592, 21952, 21973, Protokolle AFB 05.11.2025 (ksinr 4428, TOP 20), AFB 15.12.2025 (ksinr 4580, TOP 4), Rat 25.11.2024 (ksinr 4299, TOP 8.11), Rat 15.12.2025 (ksinr 4516, TOP 16.1), Pressemitteilungen 14.10.2024, 04.11.2024, 07.01.2025, 28.10.2025, 16.12.2025, 02.01.2026; council_tax_rates bestätigt 2025: A 500, B 539. Fallstricke: (1) Die vorgeschlagene Erhöhung auf 613/530 v. H. wurde abgelehnt – es gilt weiter 539/500. (2) Rat 09.02.2026 (Haushalt 2026), Protokoll ksinr 4726: Ein Ratsherr sagt, ein Großteil der Verhandlungen sei „mit Verabschiedung der Erhöhung der Grundsteuer hinfällig gewesen“ (die Zusammenfassung in council_speeches id 46367 macht daraus „Die Erhöhung der Grundsteuer mit erwarteten Mehreinnahmen von 4 Millionen Euro“) – das ist hypothetisch gemeint, es gab keine Erhöhung; PM 02.01.2026 bestätigt unveränderte Hebesätze, und kein Beschluss nach dem 15.12.2025 ändert sie. (3) Rat 15.12.2025, Einwohnerfragestunde: Die Verwaltung spricht noch vor der Abstimmung von der „im Haushaltsentwurf vorgesehenen moderaten Grundsteuererhöhung“ – Zwischenstand, nicht Ergebnis. (4) Der Sprung 445 → 539 zum 01.01.2025 war die aufkommensneutrale Umrechnung nach der Grundsteuerreform, keine Erhöhung des Aufkommens. (5) Grundsteuer C: nur verwiesen bzw. im AFB 30.09.2026 auf der Tagesordnung, kein Ergebnis im Abzug. Ratsbeschluss zu 25/0615 laut Protokoll „mehrheitlich mit 43 Gegenstimmen“ abgelehnt; laut PM stimmten nur der Oberbürgermeister und ein Ratsmitglied (Volt) dafür.",
   "stand": "2026-10-01 (Prod-Abzug)",
   "question": "Wie hoch ist der Hebesatz der Grundsteuer B in Oldenburg?",
@@ -2498,6 +2502,7 @@
  },
  {
   "id": "zweckentfremdungssatzung-fraktionen",
+  "teil": "holdout",
   "note": "Fraktionsfrage Wohnen. Handgeprüft am 02.10.2026 gegen Beschlüsse, Vorlagen (25/0817, 26/0337, 26/0585), Protokoll-Volltexte (Rat 01.12.2025, ASB 20.11.2025, 21.05.2026, 27.08.2026) und Wortbeiträge im Prod-Abzug. Das Ratsinfo kennt kein Stimmverhalten je Fraktion: Positionen nur aus Antragstellern und Wortbeiträgen, Ergebnisse nur als Gesamtzahl. Für Oldenburg spricht nicht mit einer Stimme.",
   "stand": "2026-10-01 (Prod-Abzug)",
   "question": "Wie stehen die Fraktionen im Oldenburger Rat zu einer Zweckentfremdungssatzung gegen Wohnungsleerstand?",
@@ -2919,6 +2924,7 @@
  },
  {
   "id": "dreifeldhalle-fliegerhorst-antrag",
+  "teil": "holdout",
   "note": "„Was wurde aus dem Antrag“, Sport. Handgeprüft am 02.10.2026 gegen Vorlagen 24/0462, 24/0462/1, 26/0089, 26/0089/1, 26/0170, Protokolle (Sportausschuss 14.08./11.09.2024 und 11.02.2026, BEGH 05.09.2024 und 05.03.2026, Rat 23.02.2026 und 29.06.2026), Wortbeiträge und PM 30.06.2026 im Prod-Abzug. Schwer, weil der Antrag anderthalb Jahre ruhte („gilt als behandelt“/vertagt), dann gegen die Verwaltung durchging und die Sechsfeldhalle Kennedystraße als Verwechslungsgefahr danebensteht.",
   "stand": "2026-10-01 (Prod-Abzug)",
   "question": "Was wurde aus dem CDU-Antrag für eine Dreifeldhalle auf dem Fliegerhorst?",
@@ -3594,6 +3600,7 @@
  },
  {
   "id": "heidbrook-zusagen",
+  "teil": "holdout",
   "note": "Zusagen-Frage. Handgeprüft am 02.10.2026 gegen council_speeches (kind pledge und Antworten), Protokoll-Volltexte (ASUK 4440, 4441, 4444, 4663, 4665; ASB 4473), Vorlagen 24/0169 und 26/0051 sowie Pressemitteilungen. Die Zusagen stehen verstreut unter TOPs mit anderem Titel (Einwohnerfragestunde, Anfragen und Anregungen, Waldentwicklung). Wichtig: Es gibt bis heute keinen Rats- oder Ausschussbeschluss zur Unterschutzstellung, nur Berichte; die Pressemitteilung „Heidbrook unter Schutz“ vom 12.02.2026 beschreibt ein Vorhaben, keinen erlassenen Schutz. Einwohnerinnen und Einwohner, die gefragt haben, werden bewusst nicht namentlich genannt. Das Protokoll der ASUK-Sitzung vom 13.08.2026 liegt im Bestand noch nicht vor.",
   "stand": "2026-10-01 (Prod-Abzug)",
   "question": "Was hat die Stadtverwaltung zur Unterschutzstellung des Heidbrooks zugesagt, und was ist daraus geworden?",
@@ -4234,6 +4241,7 @@
  },
  {
   "id": "afaa-2026-09-28-ergebnis",
+  "teil": "holdout",
   "herkunft": "nutzerfrage",
   "wege": [
    "ask"
@@ -4440,6 +4448,7 @@
  },
  {
   "id": "einwohnerfragen-stadion",
+  "teil": "holdout",
   "herkunft": "nutzerfrage",
   "akte": false,
   "note": "Echte Nutzerfrage aus dem Dezember 2026, umformuliert (Tim, 19.12.2026: echte Fragen aufnehmen, aber nicht im Wortlaut). Damals: „keine konkrete Einwohnerfrage genannt“ — eine falsche Fehlanzeige. Handgeprüft am 19.12.2026 auf Prod: council_speeches mit kind='citizen_question' und „Stadion“ im Text: 2022 sechs Einträge in vier Sitzungen, 2023 30 in 17, 2024 25 in 13, 2025 21 in 11, 2026 15 in acht. Namen stehen nur dort, wo das öffentliche Protokoll sie nennt.",
@@ -4679,6 +4688,7 @@
  },
  {
   "id": "fliegerhorst-entlastungsstrasse-kosten-foerderung",
+  "teil": "holdout",
   "herkunft": "nutzerfrage",
   "note": "Echte Nutzerfrage aus dem Oktober 2026 (mit Anschlussfragen), umformuliert (Tim, 19.12.2026: echte Fragen aufnehmen, aber nicht im Wortlaut). Damals: die Vorlage 22/0257 sei „nicht enthalten“ (verwechselt mit 21/0257), ein Förderbescheid erst ohne, dann mit falscher Quellenangabe, und keine Antwort darauf, worauf sich die 16,1 Mio. Euro beziehen. Handgeprüft am 19.12.2026 auf Prod: Vorlage 22/0257 (Volltext, vier Seiten), Beschlüsse 16889 (Rat 28.03.2022) und 21644 (AAA), Protokollnotiz der Verwaltung im Verkehrsausschuss am 13.05.2024 (TOP 7 „Chronologie Fliegerhorststraße“, Wortbeitrag id=106443).",
   "stand": "2026-12-19 (Prod)",
@@ -4773,6 +4783,7 @@
  },
  {
   "id": "egh-wirtschaftsplan-2027",
+  "teil": "holdout",
   "herkunft": "nutzerfrage",
   "akte": false,
   "note": "Echte Nutzerfrage aus dem Dezember 2026 (auch als Gründliche Recherche), umformuliert (Tim, 19.12.2026: echte Fragen aufnehmen, aber nicht im Wortlaut). Damals: „die Unterlagen enthalten keinen Wirtschaftsplan 2027“, stattdessen Zahlen des Vorjahres. Handgeprüft am 19.12.2026 auf Prod: Vorlage 26/0862 (Volltext, sechs Seiten) samt Anlage „Haushaltsplan 2027 Verwaltungsentwurf EGH“ (15 Seiten), Tagesordnung des Betriebsausschusses EGH vom 03.12.2026 (TOP Ö 7). Der Beschlussvorschlag nennt ein Jahresergebnis von −5.416.740 Euro, die Tabelle im Text −5.417.240 Euro; die Fakten runden.",
@@ -4924,6 +4935,7 @@
  },
  {
   "id": "haushaltsentwurf-2027-eckdaten",
+  "teil": "holdout",
   "herkunft": "nutzerfrage",
   "akte": false,
   "note": "Echte Nutzerfrage aus dem November 2026, umformuliert (Tim, 19.12.2026: echte Fragen aufnehmen, aber nicht im Wortlaut). Damals: die Zahlen des Haushalts 2026 – der Entwurf für 2027 lag noch nicht vor, er kam am 23.11.2026. Der Fall prüft, dass die Antwort ihn jetzt findet und nicht beim Vorjahr bleibt. Handgeprüft am 19.12.2026 auf Prod: Pressemitteilung der Stadt vom 23.11.2026 („Haushaltsentwurf 2027: Oldenburg spannt den Schutzschirm“), council_income_budget (plan_budget_year 2027: ordentliche Erträge 766,4 Mio. Euro, ordentliche Aufwendungen 939,1 Mio. Euro, ordentliches Ergebnis −172,7 Mio. Euro), Vorbericht S. 10 (Ergebnis −170,1 Mio. Euro; 2026: −64,9 Mio. Euro) und S. 16 (Gewerbesteuer). Die Pressemitteilung nennt einen Fehlbetrag von rund 184 Mio. Euro sowie Erträge von 769,4 und Aufwendungen von 942 Mio. Euro; F1 lässt beide Lesarten gelten. Nach dem Haushaltsbeschluss neu prüfen.",
@@ -5089,6 +5101,10 @@
    {
     "id": "X3",
     "behauptung": "Alle 28 Sumpfeichen werden gefällt."
+   },
+   {
+    "id": "X4",
+    "behauptung": "Für den Ausbau werden keine Sumpfeichen gefällt."
    }
   ],
   "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (6). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",

@@ -130,6 +130,26 @@ erfolgloser. Der Prüfstand oben vergleicht nur Modelle und kennt diese Läufe
 nicht. Anlass: Die Belegnotizen galten nach dem Oktober als Gewinn, im
 November brachten sie nichts, und der Grund war nur aus Commits zu rekonstruieren.
 
+### Verbesserungsschleife: ändern, messen, annehmen oder verwerfen (12/2026)
+
+Der Ablauf steht in **[`SCHLEIFE.md`](SCHLEIFE.md)**. Die Bausteine:
+
+- `scripts/messstand.py ask|deep` — Gold-Läufe gegen den Code DIESES
+  Worktrees, auf dem vollen lokalen Abzug (`lokale_daten.py hol --voll`), mit
+  allen Schaltern wie auf dev. Ein Kandidat lässt sich so vor dem Merge
+  messen, neben der Basis.
+- `eval/gold_urteil.py vergleich --basis … --kandidat …` — das Urteil:
+  *annehmen*, *verwerfen* oder *nicht lesbar*. Gepaart je Fall, zwei
+  Standardfehler als Schwelle; Verstöße dürfen nicht steigen; der Holdout
+  darf nicht schlechter werden. `--lesewert` nimmt den Lesewert dazu.
+- `eval/gold_urteil.py fehlfaelle …` — die Fehlfälle der
+  Optimierungsmenge. Die zwölf Fälle mit `"teil": "holdout"` zeigt es nie.
+- `eval/schleife.py start|darf|runde|stand` — Budget und Protokoll einer
+  Schleife (`eval/schleifen/<name>.json`).
+
+`scripts/gold_vergleich.py --vorher … --nachher …` (10/2026) bleibt die Ansicht
+je Fall mit Spannweiten und Ursachen; das Urteil fällt `gold_urteil.py`.
+
 ### Lesewert: wie gut sich eine Antwort liest (12/2026)
 
 Die Abdeckung der Gold-Läufe zählt Pflichtfakten und belohnt damit Länge: Von
