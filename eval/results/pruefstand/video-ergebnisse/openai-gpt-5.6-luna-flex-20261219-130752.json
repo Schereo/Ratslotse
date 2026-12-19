@@ -1,0 +1,108 @@
+{
+ "suite": "video-ergebnisse",
+ "titel": "Abstimmungsergebnisse aus dem Sitzungsvideo",
+ "kennzahl": "Anteil der protokollierten Ergebnisse, die der ganze strenge Weg (zwei Durchläufe, Beleg, Konsens) richtig ausgibt — gegen die Niederschrift",
+ "modell": "openai/gpt-5.6-luna",
+ "variante": null,
+ "tarif": "flex",
+ "lauf": 2,
+ "zeitstempel": "2026-12-19T13:07:52",
+ "db_stand": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "qualitaet": 0.9016,
+ "harte_befunde": 0,
+ "warnung": null,
+ "faelle": 61,
+ "p50_ms": 5019,
+ "p95_ms": 13497,
+ "aufrufe": 30,
+ "prompt_tokens": 281750,
+ "cached_tokens": 281660,
+ "cache_quote": 0.9997,
+ "kosten_usd": 0.017238,
+ "ohne_kostenwert": 0,
+ "ct_je_aufruf": 0.0575,
+ "ct_je_lauf": 1.7238,
+ "kosten_gesamt_usd": 0.017238,
+ "ausfaelle": 0,
+ "nicht_zulaessig": false,
+ "abbruch": null,
+ "modelle_laut_tabelle": [
+  "openai/gpt-5.6-luna"
+ ],
+ "ersatz": [],
+ "dauer_s": 67.9,
+ "nebenkennzahlen": {
+  "verpasst": 6,
+  "ungeprueft": 9,
+  "zusatz_falsch": []
+ },
+ "fehler_beispiele": [],
+ "roh": {
+  "n_cases": 61,
+  "quote": 0.9016,
+  "falsch": [],
+  "zusatz_falsch": [],
+  "verpasst": 6,
+  "ungeprueft": 9,
+  "sitzungen": [
+   {
+    "ksinr": 4695,
+    "soll": 31,
+    "richtig": 30,
+    "falsch": [],
+    "zusatz_falsch": [],
+    "verpasst": [
+     "6.2"
+    ],
+    "ungeprueft": [
+     "2",
+     "3",
+     "8.1"
+    ],
+    "ausgegeben": 33
+   },
+   {
+    "ksinr": 4692,
+    "soll": 26,
+    "richtig": 22,
+    "falsch": [],
+    "zusatz_falsch": [],
+    "verpasst": [
+     "15.1",
+     "15.3",
+     "15.7",
+     "15.9"
+    ],
+    "ungeprueft": [
+     "19.1",
+     "2",
+     "3"
+    ],
+    "ausgegeben": 25
+   },
+   {
+    "ksinr": 4628,
+    "soll": 4,
+    "richtig": 3,
+    "falsch": [],
+    "zusatz_falsch": [],
+    "verpasst": [
+     "6.2"
+    ],
+    "ungeprueft": [
+     "2",
+     "3.1",
+     "3.2"
+    ],
+    "ausgegeben": 6
+   }
+  ]
+ },
+ "flex": {
+  "anfragen": 30,
+  "abgewiesen": 0,
+  "service_tier": {
+   "flex": 30
+  }
+ }
+}

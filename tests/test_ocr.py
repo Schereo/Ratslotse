@@ -628,9 +628,11 @@ def test_vergleich_bietet_drei_drehungen_und_liest_den_buchstaben(monkeypatch):
             self.choices = [type("C", (), {"message": type("M", (), {"content": text})()})()]
 
     def _modell(messages, **_k):
-        inhalt = messages[0]["content"]
+        assert messages[0]["role"] == "system"
+        assert "A, B oder C" in messages[0]["content"]
+        inhalt = messages[1]["content"]
         gesehen["bilder"] = sum(1 for t in inhalt if t["type"] == "image_url")
-        gesehen["prompt"] = inhalt[0]["text"]
+        gesehen["prompt"] = messages[0]["content"]
         return _Antwort("B")
 
     import kern.llm

@@ -80,7 +80,8 @@ def run(main: CitiesStore, body_id: str | None = None, limit: int | None = None,
                               abschnitt=abschnitt)}],
                 temperature=ann.temperature, **ann.token_args(),
                 extra_body={},
-                timeout=LLM_TIMEOUT_S, _feature=ann.feature)
+                timeout=LLM_TIMEOUT_S, _feature=ann.feature,
+                _tarif="flex", _ersatz=llm.ersatz_fuer(ann.model))
         except Exception as e:  # noqa: BLE001 — ein Abschnitt, nicht der Lauf
             with sperre:
                 stand["errors"] += 1

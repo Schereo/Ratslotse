@@ -614,6 +614,18 @@ def _clip_explanation(value: object, max_chars: int = 600) -> str | None:
     return text[:max_chars - 1].rsplit(" ", 1)[0].rstrip(" ,;:–—-") + "…"
 
 
+_VERIFY_SYSTEM = (
+    "Du prüfst eine Quizfrage gegen ihren Quelltext. "
+    "Antworte nur mit JA, wenn ALLES zutrifft, sonst NEIN:\n"
+    "1. Der Wert/die Antwort ist EINDEUTIG aus dem Quelltext belegt.\n"
+    "2. Die Antwort beantwortet die gestellte Frage logisch sinnvoll "
+    "(keine Zirkelfrage, kein falscher Bezug).\n"
+    "3. Keine Aussage der Erklärungstexte widerspricht dem Quelltext oder "
+    "behauptet Fakten, die dort nicht stehen.\n"
+    "Bei Multiple-Choice-Fragen müssen die anderen Antworten zusätzlich klar falsch sein."
+)
+
+
 def verify_question(sources: str, q: dict) -> bool:
     """Günstiger Zweit-Check: ist die richtige Antwort eindeutig aus den Quellen
     belegt (bei MC auch: andere klar falsch), beantwortet sie die Frage logisch
@@ -623,36 +635,29 @@ def verify_question(sources: str, q: dict) -> bool:
     Zweifel/Fehler → verwerfen."""
     extra = _extra_texts(q)
     extra_block = (f"\nErklärungstexte der Frage:\n{extra}\n" if extra else "")
-    checks = (
-        "Antworte nur mit JA, wenn ALLES zutrifft, sonst NEIN:\n"
-        "1. Der Wert/die Antwort ist EINDEUTIG aus dem Quelltext belegt.\n"
-        "2. Die Antwort beantwortet die gestellte Frage logisch sinnvoll "
-        "(keine Zirkelfrage, kein falscher Bezug).\n"
-        "3. Keine Aussage der Erklärungstexte widerspricht dem Quelltext oder "
-        "behauptet Fakten, die dort nicht stehen."
-    )
     if q.get("qtype") == "estimate":
-        prompt = (
+        user = (
             f"Quelltext:\n{sources}\n\n"
             f"Schätzfrage: {q['question']}\n"
-            f"Behaupteter richtiger Wert: {q['answer_value']} {q.get('unit', '')}\n"
-            f"{extra_block}\n{checks}"
+            f"Behaupteter richtiger Wert: {q['answer_value']} {q.get('unit', '')}"
+            f"{extra_block}"
         )
     else:
         correct = q["options"][q["correct_index"]]
         others = ", ".join(o for i, o in enumerate(q["options"]) if i != q["correct_index"])
-        prompt = (
+        user = (
             f"Quelltext:\n{sources}\n\n"
             f"Frage: {q['question']}\n"
             f"Als richtig markierte Antwort: {correct}\n"
-            f"Andere Antworten: {others}\n"
-            f"{extra_block}\n{checks}\n"
-            "Zusätzlich müssen die anderen Antworten klar falsch sein."
+            f"Andere Antworten: {others}"
+            f"{extra_block}"
         )
     try:
         resp = llm.chat_complete(
             model=VERIFY_MODEL, _feature="quiz_verify", temperature=0, max_tokens=5,
-            messages=[{"role": "user", "content": prompt}],
+            messages=[{"role": "system", "content": _VERIFY_SYSTEM},
+                      {"role": "user", "content": user}],
+            _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(VERIFY_MODEL),
         )
         return resp.choices[0].message.content.strip().upper().startswith("JA")
     except Exception:  # noqa: BLE001 — im Zweifel behalten wir die Frage nicht
@@ -671,16 +676,13 @@ def verify_question(sources: str, q: dict) -> bool:
 
 APPEAL_MODEL = os.environ.get("COUNCIL_QUIZ_APPEAL_MODEL", VERIFY_MODEL)
 
-_APPEAL_PROMPT = """Du bewertest eine Quizfrage für ein Oldenburg-Quiz, das Bürger*innen freiwillig in ihrer Freizeit spielen. Die eine Frage: Sagt man nach der Auflösung „Ach, interessant!" — oder „Na und?"?
+_APPEAL_SYSTEM = """Du bewertest eine Quizfrage für ein Oldenburg-Quiz, das Bürger*innen freiwillig in ihrer Freizeit spielen. Die eine Frage: Sagt man nach der Auflösung „Ach, interessant!" — oder „Na und?"?
 
 5 = Aha-Frage: bekanntes oder bedeutsames Ding, überraschende Antwort, erzählt man weiter.
 4 = gut: bringt etwas über die Stadt bei, klar formuliert, fair lösbar.
 3 = ordentlich, aber unspektakulär.
 2 = langweilig: Verwaltungsdetail, das nur Beteiligte kennen — Straßenabschnitte, Beitragsabwicklung, Haushaltsstellen, Mehrauszahlungen, Verfahrensschritte, Gremienzusammensetzung, das Baujahr einer Straße, die Kapazität eines Saals.
 1 = unbrauchbar: ohne Aktenstudium nicht zu beantworten, Bezug unklar („in den Quellen", „das Quartier", „die Maßnahme"), Namen von Randfiguren, oder die Antwort ist bloß geraten.
-
-Frage: {question}
-{answers}Erklärung nach der Auflösung: {explanation}
 
 Antworte NUR mit der Ziffer."""
 
@@ -696,12 +698,15 @@ def rate_appeal(q: dict) -> int | None:
         right = opts[ci] if 0 <= ci < len(opts) else ""
         answers = (f"Antworten: {' | '.join(opts)}\n"
                    f"Richtig: {right}\n")
-    prompt = _APPEAL_PROMPT.format(question=q.get("question", ""), answers=answers,
-                                   explanation=q.get("explanation") or "—")
+    user = (f"Frage: {q.get('question', '')}\n"
+            f"{answers}Erklärung nach der Auflösung: {q.get('explanation') or '—'}")
     try:
         resp = llm.chat_complete(
             model=APPEAL_MODEL, _feature="quiz_appeal", temperature=0, max_tokens=3,
-            timeout=120, messages=[{"role": "user", "content": prompt}],
+            timeout=120,
+            messages=[{"role": "system", "content": _APPEAL_SYSTEM},
+                      {"role": "user", "content": user}],
+            _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(APPEAL_MODEL),
         )
         m = re.search(r"[1-5]", resp.choices[0].message.content or "")
         return int(m.group()) if m else None
@@ -766,6 +771,7 @@ def generate_for_area(area_type: str, area_key: str, area_label: str, sources: s
         extra_body={"reasoning": {"enabled": False}},
         messages=[{"role": "system", "content": _SYSTEM},
                   {"role": "user", "content": _user_prompt(area_label, sources, n)}],
+        _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(MODEL),
     )
     raw = _parse(resp.choices[0].message.content or "")
     rows: list[dict] = []

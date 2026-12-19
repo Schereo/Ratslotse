@@ -21,7 +21,7 @@ logger = logging.getLogger("council.entities")
 
 KINDS = ("project", "place", "organisation")
 
-_PROMPT = """Du extrahierst aus Stadtrats-Beschlüssen die EIGENNAMEN, die als Schlagwort für eine Themen-Seite taugen — wiederkehrende Projekte, Orte/Bauwerke/Quartiere und Organisationen, mit denen sich der Rat befasst.
+_NER_SYSTEM = """Du extrahierst aus Stadtrats-Beschlüssen die EIGENNAMEN, die als Schlagwort für eine Themen-Seite taugen — wiederkehrende Projekte, Orte/Bauwerke/Quartiere und Organisationen, mit denen sich der Rat befasst.
 
 Pro Eintrag:
 - "name": kürzeste kanonische Form (»Fliegerhorst«, nicht »ehemaliger Fliegerhorst«; »Klinikum Oldenburg«, nicht »Klinikum Oldenburg AöR«; »Weser-Ems-Halle«; »Nadorster Straße«)
@@ -35,10 +35,7 @@ Regeln:
 - Höchstens 4 je Beschluss; leere Liste, wenn keiner passt.
 - Gib für JEDE vorgelegte id genau ein Ergebnis mit exakt dieser id zurück.
 
-Antworte mit NUR JSON: {{"results": [{{"id": <id>, "entities": [{{"name": "...", "kind": "..."}}]}}]}}
-
-BESCHLÜSSE:
-{items}"""
+Antworte mit NUR JSON: {"results": [{"id": <id>, "entities": [{"name": "...", "kind": "..."}]}]}"""
 
 
 def _render(decisions: list[dict]) -> str:
@@ -82,17 +79,14 @@ _ERGEBNIS_ZEILE = {
     **{o: outcome_note.LABEL[o] for o in outcome_note.NOT_ADOPTED},
 }
 
-_DESCRIBE_PROMPT = """Du schreibst eine kurze, sachliche Einordnung für die Themen-Seite „{name}" ({kind}) im Oldenburger Ratsinformationssystem.
-
-Beschlüsse des Stadtrats zu diesem Thema (neueste zuerst):
-{decisions}
+_DESCRIBE_SYSTEM = """Du schreibst eine kurze, sachliche Einordnung für eine Themen-Seite im Oldenburger Ratsinformationssystem.
 
 Schreibe 2–4 Sätze auf Deutsch:
-- Was ist „{name}"? Bei Orten/Straßen/Gebieten: wo es ungefähr liegt und was es besonders oder kommunalpolitisch relevant macht. Bei Organisationen: was sie ist/tut. Bei Projekten: worum es geht.
+- Was ist das Thema? Bei Orten/Straßen/Gebieten: wo es ungefähr liegt und was es besonders oder kommunalpolitisch relevant macht. Bei Organisationen: was sie ist/tut. Bei Projekten: worum es geht.
 - Warum beschäftigt es den Stadtrat — der rote Faden der Beschlüsse.
 - Das Ergebnis in eckigen Klammern gilt, auch wenn der Satz dahinter anders klingt: Was ABGELEHNT, VERTAGT oder OHNE BESCHLUSS ist, wurde NICHT beschlossen — nenne es als abgelehnt bzw. offen, nie als Beschluss, Auftrag oder Umsetzung.
 
-Strikt nur gesichertes Wissen: stütze dich auf die Beschlüsse oben und allgemein bekannte, unstrittige Fakten über Oldenburg. Wenn du etwas nicht sicher weißt, lass es weg — KEINE Spekulation, keine erfundenen Zahlen, Jahre oder Adressen. Neutral, ohne Wertung. Beginne direkt mit der Sache (kein „Diese Seite…", kein „„{name}" ist ein Thema…")."""
+Strikt nur gesichertes Wissen: stütze dich auf die vorgelegten Beschlüsse und allgemein bekannte, unstrittige Fakten über Oldenburg. Wenn du etwas nicht sicher weißt, lass es weg — KEINE Spekulation, keine erfundenen Zahlen, Jahre oder Adressen. Neutral, ohne Wertung. Beginne direkt mit der Sache (kein „Diese Seite…", kein „X ist ein Thema…")."""
 
 
 def describe(name: str, kind: str, decisions: list[dict], model: str = MODEL) -> str | None:
@@ -112,12 +106,15 @@ def describe(name: str, kind: str, decisions: list[dict], model: str = MODEL) ->
         # Der Einzeiler `s` kann aus der Zeit davor stammen und selbst falsch sein.
         ergebnis = _ERGEBNIS_ZEILE.get(str(d.get("outcome") or ""), "Ergebnis unbekannt")
         lines.append(f"- {dt} [{ergebnis}]: {t}{' — ' + s if s else ''}")
-    prompt = _DESCRIBE_PROMPT.format(name=name, kind=_KIND_DE.get(kind, kind), decisions="\n".join(lines))
+    user = (f"Thema: „{name}“ ({_KIND_DE.get(kind, kind)})\n\n"
+            f"Beschlüsse des Stadtrats zu diesem Thema (neueste zuerst):\n" + "\n".join(lines))
     extra: dict = {"extra_body": {"reasoning": {"enabled": False}}} if "deepseek" in model else {}
     try:
         resp = llm.chat_complete(
             model=model, _feature="entity_description", temperature=0.3, max_tokens=400,
-            messages=[{"role": "user", "content": prompt}], **extra,
+            messages=[{"role": "system", "content": _DESCRIBE_SYSTEM},
+                      {"role": "user", "content": user}],
+            _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(model), **extra,
         )
         return " ".join((resp.choices[0].message.content or "").split()).strip() or None
     except Exception:  # noqa: BLE001
@@ -128,14 +125,17 @@ def describe(name: str, kind: str, decisions: list[dict], model: str = MODEL) ->
 def extract_batch(decisions: list[dict], model: str = MODEL):
     """One LLM call over a batch → ``(results_by_id, usage)`` with
     id -> ``[{"name", "kind"}]``. Retries once; raises if nothing usable."""
-    prompt = _PROMPT.format(items=_render(decisions))
+    user = f"BESCHLÜSSE:\n{_render(decisions)}"
     extra: dict = {"extra_body": {"reasoning": {"enabled": False}}} if "deepseek" in model else {}
     valid_ids = {d["id"] for d in decisions}
     last_err: Exception = ValueError("no response")
     for _ in range(2):
         resp = llm.chat_complete(
             model=model, _feature="entity_ner", temperature=0, response_format={"type": "json_object"},
-            max_tokens=4000, messages=[{"role": "user", "content": prompt}], **extra,
+            max_tokens=4000,
+            messages=[{"role": "system", "content": _NER_SYSTEM},
+                      {"role": "user", "content": user}],
+            _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(model), **extra,
         )
         content = _strip_fences(resp.choices[0].message.content or "")
         if not content:

@@ -418,11 +418,16 @@ def search_terms(classification: dict, paper: dict) -> list[str]:
     try:
         antwort = llm.chat_complete(
             model=TERMS_MODEL, temperature=0, max_tokens=80, timeout=20.0,
-            _feature="cities_evidence_terms",
-            messages=[{"role": "user", "content": prompts.render(
-                "cities_evidence_terms", instrument=instrument,
-                summary=_kurz(classification.get("summary"), 300),
-                title=_kurz(paper.get("name"), 200))}])
+            _feature="cities_evidence_terms", _tarif="flex",
+            messages=[
+                {"role": "system", "content": prompts.get("cities_evidence_terms")},
+                {"role": "user", "content": (
+                    f"INSTRUMENT: {instrument}\n"
+                    f"WORUM ES GEHT: {_kurz(classification.get('summary'), 300)}\n"
+                    f"TITEL: {_kurz(paper.get('name'), 200)}\n"
+                    "SUCHBEGRIFFE:"
+                )},
+            ])
         begriffe = [w.strip('"„“(),.;:') for w in
                     (antwort.choices[0].message.content or "").split()]
         gefunden = [w for w in begriffe if len(w) > 3][:8]

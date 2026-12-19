@@ -1,0 +1,127 @@
+{
+ "suite": "cities-fit",
+ "titel": "Städtevergleich: hat Oldenburg das schon?",
+ "kennzahl": "Status (drei Klassen) richtig",
+ "modell": "deepseek/deepseek-v4-flash",
+ "variante": null,
+ "tarif": "flex",
+ "lauf": 2,
+ "zeitstempel": "2026-12-19T13:07:12",
+ "db_stand": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "qualitaet": 0.75,
+ "harte_befunde": 0,
+ "warnung": null,
+ "faelle": 40,
+ "p50_ms": 1170,
+ "p95_ms": 1709,
+ "aufrufe": 40,
+ "prompt_tokens": 221186,
+ "cached_tokens": 215808,
+ "cache_quote": 0.9757,
+ "kosten_usd": 0.004014,
+ "ohne_kostenwert": 0,
+ "ct_je_aufruf": 0.01,
+ "ct_je_lauf": 0.4014,
+ "kosten_gesamt_usd": 0.004014,
+ "ausfaelle": 0,
+ "nicht_zulaessig": false,
+ "abbruch": null,
+ "modelle_laut_tabelle": [
+  "deepseek/deepseek-v4-flash"
+ ],
+ "ersatz": [],
+ "dauer_s": 49.0,
+ "nebenkennzahlen": {
+  "geliefert": 40,
+  "beleg_disziplin": 100.0
+ },
+ "fehler_beispiele": [],
+ "roh": {
+  "n_cases": 40,
+  "n_answered": 40,
+  "false_present": 0,
+  "missed_present": 0,
+  "status_accuracy": 75.0,
+  "evidence_discipline": 100.0,
+  "evidence_invented": 0,
+  "evidence_violations": [],
+  "confusion": {
+   "missing→missing": 11,
+   "missing→partial": 3,
+   "partial→missing": 3,
+   "partial→partial": 11,
+   "partial→present": 1,
+   "present→partial": 3,
+   "present→present": 8
+  },
+  "mistakes": [
+   {
+    "case": "Blockierte Fußwege durch ausladende Außengastronomie",
+    "erwartet": "missing",
+    "bekommen": "partial",
+    "grund": "Oldenburg hat eine Sondernutzungssatzung für Außengastronomie und hat diese mehrfach geänd"
+   },
+   {
+    "case": "Entwicklung Wärmeenergie Schulgebäude",
+    "erwartet": "missing",
+    "bekommen": "partial",
+    "grund": "Oldenburg hat das Projekt 'abgedreht?!' erweitert, das Energiesparen an Schulen fördert, a"
+   },
+   {
+    "case": "Konzept zur Sicherung der kommunalen Daseinsvorsorge",
+    "erwartet": "missing",
+    "bekommen": "partial",
+    "grund": "Oldenburg hat ein Beteiligungscontrolling und Betrauungsakte für städtische Unternehmen, a"
+   },
+   {
+    "case": "Situation und Einsatz von Lernbegleiter:innen an Osnabrücker Schulen –",
+    "erwartet": "present",
+    "bekommen": "partial",
+    "grund": "Oldenburg hat ein pauschaliertes Schulbegleitungsmodell (Pool-ähnlich) eingeführt und eval"
+   },
+   {
+    "case": "Stand der Umsetzung des Ratsbeschlusses „Lokaler Aktionsplan gegen Rec",
+    "erwartet": "present",
+    "bekommen": "partial",
+    "grund": "Oldenburg hat eine Koordinierungsstelle gegen Rechtsextremismus und einen Fonds für Tolera"
+   },
+   {
+    "case": "Änderungsantrag des Jugendhilfeausschusses - Präventive Jugendarbeit",
+    "erwartet": "partial",
+    "bekommen": "missing",
+    "grund": "Kein Beleg belegt ein schulisches Präventionsprogramm wie PLuS; die vorhandenen Belege bet"
+   },
+   {
+    "case": "Wirkung von Haushaltskennzahlen",
+    "erwartet": "partial",
+    "bekommen": "missing",
+    "grund": "Kein Beleg zeigt, dass Oldenburg wirkungsorientierte Haushaltskennzahlen entwickelt oder ü"
+   },
+   {
+    "case": "Richtlinie der Stadt Braunschweig über die Gewährung von Zuwendungen z",
+    "erwartet": "partial",
+    "bekommen": "missing",
+    "grund": "Oldenburg regelt die Mittagsverpflegung über Satzungen und subventioniert Preise, hat aber"
+   },
+   {
+    "case": "Klimaneutrale Verwaltung: Treibhausgasbilanzen und CO2-Zielpfadanalyse",
+    "erwartet": "partial",
+    "bekommen": "present",
+    "grund": "Oldenburg erstellt regelmäßig Energie- und Treibhausgasbilanzen (2019/2020, 2021, 2022) un"
+   },
+   {
+    "case": "Verkehrs- und Straßenbaumaßnahmenprogramm 2026-2027 des Amtes für Mobi",
+    "erwartet": "present",
+    "bekommen": "partial",
+    "grund": "Oldenburg hat jährliche Arbeitsprogramme für Rad- und Fußverkehr sowie ein allgemeines Arb"
+   }
+  ]
+ },
+ "flex": {
+  "anfragen": 40,
+  "abgewiesen": 0,
+  "service_tier": {
+   "flex": 40
+  }
+ }
+}

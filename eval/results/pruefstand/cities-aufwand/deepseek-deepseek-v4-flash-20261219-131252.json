@@ -1,0 +1,90 @@
+{
+ "suite": "cities-aufwand",
+ "titel": "Städtevergleich: was kostet die Idee?",
+ "kennzahl": "Aufwandsklasse richtig",
+ "modell": "deepseek/deepseek-v4-flash",
+ "variante": null,
+ "tarif": null,
+ "lauf": 1,
+ "zeitstempel": "2026-12-19T13:12:52",
+ "db_stand": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "qualitaet": 0.875,
+ "harte_befunde": 0,
+ "warnung": null,
+ "faelle": 40,
+ "p50_ms": 23876,
+ "p95_ms": 50296,
+ "aufrufe": 5,
+ "prompt_tokens": 28129,
+ "cached_tokens": 11264,
+ "cache_quote": 0.4004,
+ "kosten_usd": 0.003965,
+ "ohne_kostenwert": 0,
+ "ct_je_aufruf": 0.0793,
+ "ct_je_lauf": 0.3965,
+ "kosten_gesamt_usd": 0.003965,
+ "ausfaelle": 0,
+ "nicht_zulaessig": false,
+ "abbruch": null,
+ "modelle_laut_tabelle": [
+  "deepseek/deepseek-v4-flash"
+ ],
+ "ersatz": [],
+ "dauer_s": 122.6,
+ "nebenkennzahlen": {
+  "geliefert": 40,
+  "adressat": 97.5
+ },
+ "fehler_beispiele": [],
+ "roh": {
+  "n_cases": 40,
+  "nachgereicht": 0,
+  "n": 40,
+  "effort": 87.5,
+  "addressee": 97.5,
+  "matrix": {
+   "inquiry→inquiry": 12,
+   "decision→review": 2,
+   "budget→budget": 5,
+   "review→review": 9,
+   "decision→decision": 8,
+   "resolution→resolution": 1,
+   "decision→resolution": 1,
+   "decision→budget": 1,
+   "budget→decision": 1
+  },
+  "fehler": [
+   {
+    "name": "Dringlichkeitsantrag - Stärkung von Qualität, Transparenz und Be",
+    "erwartet": "decision",
+    "bekommen": "review",
+    "grund": "Ein Qualitätshandbuch für den ASD ist ein Beschluss der Stadt mit unmittelbarer Wirkung; Personal da"
+   },
+   {
+    "name": "Mehrweg fördern – Müll, Kosten und Personal für alle reduzieren ",
+    "erwartet": "decision",
+    "bekommen": "review",
+    "grund": "Ein Mehrweg-Pilot und eine Verpackungssteuersatzung wirken unmittelbar; die Steuer nimmt ein, statt "
+   },
+   {
+    "name": "SOS MVB – Hausverbote für Kriminelle in Bussen und Bahnen der MV",
+    "erwartet": "decision",
+    "bekommen": "resolution",
+    "grund": "Hausverbote im Nahverkehr spricht das Verkehrsunternehmen aus, nicht der Rat."
+   },
+   {
+    "name": "Änderung der Richtlinienförderung",
+    "erwartet": "decision",
+    "bekommen": "budget",
+    "grund": "Förderrichtlinien zu ändern wirkt unmittelbar; die Fördersumme bleibt dieselbe."
+   },
+   {
+    "name": "Verkehrs- und Straßenbaumaßnahmenprogramm 2026-2027 des Amtes fü",
+    "erwartet": "budget",
+    "bekommen": "decision",
+    "grund": "Ein Straßenbauprogramm ist die Verteilung von Haushaltsmitteln auf Maßnahmen."
+   }
+  ],
+  "erfundene_adressaten": []
+ }
+}

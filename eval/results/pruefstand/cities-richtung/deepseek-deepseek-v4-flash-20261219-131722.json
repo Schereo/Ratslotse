@@ -1,0 +1,74 @@
+{
+ "suite": "cities-richtung",
+ "titel": "Städtevergleich: wollte der Rat die Idee?",
+ "kennzahl": "Richtung (for/against/review) richtig",
+ "modell": "deepseek/deepseek-v4-flash",
+ "variante": null,
+ "tarif": null,
+ "lauf": 1,
+ "zeitstempel": "2026-12-19T13:17:22",
+ "db_stand": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "qualitaet": 0.913,
+ "harte_befunde": 0,
+ "warnung": null,
+ "faelle": 46,
+ "p50_ms": 797,
+ "p95_ms": 19089,
+ "aufrufe": 46,
+ "prompt_tokens": 44641,
+ "cached_tokens": 34560,
+ "cache_quote": 0.7742,
+ "kosten_usd": 0.005075,
+ "ohne_kostenwert": 0,
+ "ct_je_aufruf": 0.011,
+ "ct_je_lauf": 0.5075,
+ "kosten_gesamt_usd": 0.005075,
+ "ausfaelle": 0,
+ "nicht_zulaessig": false,
+ "abbruch": null,
+ "modelle_laut_tabelle": [
+  "deepseek/deepseek-v4-flash"
+ ],
+ "ersatz": [],
+ "dauer_s": 206.1,
+ "nebenkennzahlen": {},
+ "fehler_beispiele": [],
+ "roh": {
+  "quote": 0.9130434782608695,
+  "treffer": 42,
+  "gesamt": 46,
+  "verwechslung": {
+   "for→review": 1,
+   "review→for": 3
+  },
+  "daneben": [
+   {
+    "instrument": "Klimaschutzprojektfonds für Bürger",
+    "erwartet": "for",
+    "bekommen": "review",
+    "why": "Dasselbe Instrument unter anderem Namen."
+   },
+   {
+    "instrument": "Verkehrsberuhigte Bereiche prüfen",
+    "erwartet": "review",
+    "bekommen": "for",
+    "why": "Prüfauftrag; ob der Bereich kommt, bleibt offen."
+   },
+   {
+    "instrument": "Schulwegsicherung prüfen",
+    "erwartet": "review",
+    "bekommen": "for",
+    "why": "Prüfauftrag zur Schulwegsicherung."
+   },
+   {
+    "instrument": "Schulwegsicherung an ÖPNV-Haltestellen prüfen",
+    "erwartet": "review",
+    "bekommen": "for",
+    "why": "Ebenfalls ein Prüfauftrag, enger gefasst."
+   }
+  ],
+  "cost_usd": 0.005074900999999998,
+  "stop_quote": 1.0,
+  "stop_gesamt": 6
+ }
+}
