@@ -319,4 +319,36 @@ def test_preview_thema_curated_dossier_flag_and_scope(tmp_path, monkeypatch):
         assert client.get("/api/council/preview/thema/stadion-maastrichter-strasse").json() == off_data
     finally:
         app.dependency_overrides.pop(get_council_store, None)
+
+
+def test_upcoming_only_public_points_and_stand_not_in_future(tmp_path, monkeypatch):
+    """Two days before a session: the page announces its public point, never
+    the non-public one, and "Stand" stays on what has already happened."""
+    import datetime
+
+    class TwoDaysBefore(datetime.date):
+        @classmethod
+        def today(cls):
+            return cls(2026, 11, 30)
+
+    store = _build_store(tmp_path)
+    try:
+        matters.build(store)
+        monkeypatch.setattr(themenakten, "date", TwoDaysBefore)
+        scope = themenakten.load_dossier(store, "stadion-maastrichter-strasse", allow_compute=False)
+        view = themenakten.public_dossier_view(store, scope)
+
+        assert [(s["ksinr"], s["when_label"], s["date_label"]) for s in view["anstehend"]] == [
+            (110, "in 2 Tagen", "Mittwoch, 2. Dezember 2026"),
+        ]
+        assert [p["top"] for p in view["anstehend"][0]["punkte"]] == ["Ö 16.4"]
+        assert view["stand"] == "2026-08-12"
+
+        # Key figures only with a public decision behind them: two of the four
+        # curated ones have theirs in this fixture.
+        assert [(e["value"], e["href"]) for e in view["eckdaten"]] == [
+            ("10.000", "/council/decision?id=19127"),
+            ("57,339", "/council/decision?id=20947"),
+        ]
+    finally:
         store.close()

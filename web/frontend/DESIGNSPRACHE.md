@@ -509,16 +509,26 @@ iOS-Schrift.
   Antwort, nicht darüber: Die Karte kommt erst mit dem Ende der Antwort, und
   darüber eingeschoben spränge der Text, den man gerade liest.
 - **Themenseite einer kuratierten Themenakte** (`components/themenakte.tsx`,
-  Schalter `themenseiten`, seit 12/2026): Kopf mit Mono-Kicker „THEMA · STAND …“,
-  Titel, einem Satz und den drei Mengen der Akte als Bricolage-Zahlen. Mit Konto
-  steht „Frag den Rat“ direkt darunter (Rahmen primary/25), für Gäste und
-  Crawler nach den Stationen — die Reihenfolge rendert der Server, nichts
-  springt. Die Stationen folgen dem Zeitstrahl (RG-03), die Jahreszahl steht
-  auf der Schiene, die Kurzfassung ist die Zeile, der amtliche Titel steht
-  klein darunter; sechs offen, die früheren bleiben im Dokument. „Alle
-  Unterlagen“ je Teilthema als aufklappbare Karte, Ergebnis als Punkt + Wort,
-  Pressemitteilungen mit gestricheltem Rand. Aufbau und Texte kommen fertig
-  vom Server; keine Summen, keine erzeugten Zusammenfassungen.
+  Schalter `themenseiten`, seit 12/2026): Kopf nur Mono-Kicker „THEMA · STAND …“
+  und Titel. **Zuerst, was ansteht:** Steht ein Punkt der Akte auf der
+  Tagesordnung einer kommenden Sitzung, beginnt die Seite mit dieser Karte
+  (Rahmen primary/25, Fläche primary/5): Datumskachel, Mono-Kicker in Primär
+  „STEHT AN · IN 2 TAGEN“, Wochentag und Datum in Bricolage, Gremium · Uhrzeit,
+  darunter je Punkt eine Zeile (TOP-Nummer in Mono, Titel, Pfeil). Dann **„Worum
+  es geht“**: zwei kurze Absätze in Lesegröße und die Eckdaten als Kacheln nach
+  dem Kennzahlen-Muster (3-px-Strich, Zahl 24 in Bricolage, Einheit gedämpft,
+  ein Satz, darunter in Mono der Beschluss, der die Zahl nennt — keine Zahl ohne
+  Quelle); zwei Spalten auf dem Handy, vier ab `lg`. Eine Seite nur aus
+  Bausteinen ohne Text las sich leer (Tim, 19.12.2026). Mit Konto folgt „Frag
+  den Rat“ (Rahmen primary/25), für Gäste und Crawler steht es nach den
+  Stationen — die Reihenfolge rendert der Server, nichts springt. Die Stationen
+  folgen dem Zeitstrahl (RG-03), die Jahreszahl steht auf der Schiene, die
+  Kurzfassung ist die Zeile, der amtliche Titel steht klein darunter; sechs
+  offen, die früheren bleiben im Dokument. „Alle Unterlagen“ trägt die Mengen
+  der Akte als kleine Zeile und je Teilthema eine aufklappbare Karte, Ergebnis
+  als Punkt + Wort, Pressemitteilungen mit gestricheltem Rand. Aufbau, Texte
+  und Zahlen kommen fertig vom Server (kuratiert in `council/themenakten.py`);
+  keine Summen, keine erzeugten Zusammenfassungen.
 - **Bericht aus Bausteinen** (Recherche Plus, `components/bericht-bausteine.tsx`,
   seit 12/2026): Das Modell wählt die Form, die Komponenten folgen den Mustern
   hier. **Kopf jedes Abschnitts:** Zeichen in einer 28-px-Kachel (Radius 8,

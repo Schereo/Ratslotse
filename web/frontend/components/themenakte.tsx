@@ -11,10 +11,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, ExternalLink, FolderOpen } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, ExternalLink, FolderOpen } from "lucide-react";
 import { OutcomeDot } from "@/components/decision-ui";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
 import { KiStern } from "@/components/ki-stern";
+import { DateTile } from "@/components/tagesordnung";
 import { useAuth } from "@/lib/auth";
 import { fragenHref, themaHref } from "@/lib/routes";
 import type { DecisionOutcome } from "@/lib/types";
@@ -24,6 +25,8 @@ import type { ApiAntwort } from "@/lib/vertrag";
 export type Themenakte = ApiAntwort<"/council/themenakte/{key}">;
 export type ThemenakteLink = { key: string; title: string; page_slug: string };
 type Meilenstein = Themenakte["meilensteine"][number];
+type Anstehend = Themenakte["anstehend"][number];
+type Eckdatum = Themenakte["eckdaten"][number];
 type Teilthema = Themenakte["teilthemen"][number];
 type Eintrag = Teilthema["eintraege"][number];
 
@@ -37,15 +40,9 @@ function datumKurz(iso: string | null): string {
   return t && m && j ? `${t}.${m}.${j}` : iso;
 }
 
-/** Title and the three counts. The counts are the size of the dossier — the
- *  same holdings every question on this page draws from. */
+/** Kicker and title. What follows is content, in this order: what is coming
+ *  up, what the project is, its key figures. */
 export function ThemenakteKopf({ akte }: { akte: Themenakte }) {
-  const z = akte.zaehler;
-  const zahlen: [number, string][] = [
-    [z.beschluesse, z.beschluesse === 1 ? "Beschluss" : "Beschlüsse"],
-    [z.pressemitteilungen, z.pressemitteilungen === 1 ? "Pressemitteilung" : "Pressemitteilungen"],
-    [z.wortbeitraege, z.wortbeitraege === 1 ? "Wortbeitrag" : "Wortbeiträge"],
-  ];
   return (
     <header className="mt-3">
       <p className="font-mono text-meta uppercase tracking-[0.07em] text-muted-foreground">
@@ -54,18 +51,104 @@ export function ThemenakteKopf({ akte }: { akte: Themenakte }) {
       <h1 className="mt-1.5 hyphens-auto font-display text-2xl font-bold leading-tight text-foreground sm:text-[32px] sm:leading-10">
         {akte.title}
       </h1>
-      {akte.description && (
-        <p className="mt-2 max-w-[62ch] text-lese text-foreground">{akte.description}</p>
-      )}
-      <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-3">
-        {zahlen.filter(([n]) => n > 0).map(([n, wort]) => (
-          <div key={wort} className="flex flex-col-reverse">
-            <dt className="text-meta text-muted-foreground">{wort}</dt>
-            <dd className="font-display text-[26px] font-semibold leading-8 tabular-nums text-foreground">{zahl(n)}</dd>
-          </div>
-        ))}
-      </dl>
     </header>
+  );
+}
+
+function AnstehendeSitzung({ s }: { s: Anstehend }) {
+  return (
+    <div>
+      <div className="flex items-start gap-3.5">
+        <DateTile iso={s.date} />
+        <div className="min-w-0 flex-1">
+          <p className="font-mono text-meta font-medium uppercase tracking-[0.07em] text-primary">
+            Steht an · {s.when_label}
+          </p>
+          <p className="mt-0.5 font-display text-[17px] font-semibold leading-snug text-foreground">
+            <Link href={s.href} prefetch={false} className="hover:text-primary hover:underline">{s.date_label}</Link>
+          </p>
+          <p className="text-sm text-muted-foreground">
+            {[s.committee, s.time && `${s.time} Uhr`].filter(Boolean).join(" · ")}
+          </p>
+        </div>
+      </div>
+      <ul className="mt-3 divide-y divide-primary/15 border-t border-primary/15">
+        {s.punkte.map((p) => {
+          const inhalt = (
+            <>
+              <span className="w-14 shrink-0 pt-px font-mono text-meta text-muted-foreground">{p.top}</span>
+              <span className="min-w-0 flex-1 break-words text-sm font-medium leading-snug text-foreground group-hover/punkt:text-primary">
+                {p.title}
+              </span>
+              {p.href && <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-primary transition-transform group-hover/punkt:translate-x-0.5" aria-hidden />}
+            </>
+          );
+          const cls = "group/punkt flex min-h-11 items-start gap-3 py-2.5";
+          return (
+            <li key={`${p.top}-${p.matter_key}`}>
+              {p.href ? <Link href={p.href} prefetch={false} className={cls}>{inhalt}</Link> : <div className={cls}>{inhalt}</div>}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** What is about to be discussed — the first thing on the page: whoever
+ *  arrives sees that the council takes the topic up again, and when. */
+export function ThemenakteAnstehend({ akte }: { akte: Themenakte }) {
+  // `?? []` here and below: the server keeps an answer for ten minutes
+  // (lib/page-data.ts), so right after a deploy one may still lack the field.
+  const anstehend = akte.anstehend ?? [];
+  if (anstehend.length === 0) return null;
+  return (
+    <section aria-label="Steht an"
+      className="space-y-5 rounded-2xl border border-primary/25 bg-primary/5 px-4 pb-1.5 pt-4 sm:px-5 sm:pt-5">
+      {anstehend.map((s) => <AnstehendeSitzung key={s.ksinr} s={s} />)}
+    </section>
+  );
+}
+
+function EckdatumKachel({ e }: { e: Eckdatum }) {
+  return (
+    <li className="min-w-0 rounded-xl border border-border bg-card px-3.5 py-3 shadow-sm">
+      <span aria-hidden className="mb-2.5 block h-[3px] w-6 rounded-full bg-primary" />
+      <p className="flex flex-wrap items-baseline gap-x-1.5 font-display font-bold tracking-tight">
+        {e.prefix && <span className="text-sm font-semibold text-muted-foreground">{e.prefix}</span>}
+        <span className="text-2xl leading-none tabular-nums text-foreground">{e.value}</span>
+        {e.unit && <span className="text-base font-semibold text-muted-foreground">{e.unit}</span>}
+      </p>
+      <p className="mt-1.5 text-sm leading-snug text-foreground">{e.label}</p>
+      <Link href={e.href} prefetch={false}
+        className="mt-1 inline-flex items-baseline gap-0.5 font-mono text-meta text-muted-foreground hover:text-primary hover:underline">
+        {e.source_label}
+        <ArrowUpRight className="h-3 w-3 shrink-0 translate-y-0.5" aria-hidden />
+      </Link>
+    </li>
+  );
+}
+
+/** What the project is, in two short paragraphs, and its key figures — each
+ *  figure with the decision that states it. Text and figures are curated in
+ *  council/themenakten.py; without them the one-sentence description stands. */
+export function ThemenakteWorum({ akte }: { akte: Themenakte }) {
+  const kurz = akte.kurzfassung ?? [];
+  const eckdaten = akte.eckdaten ?? [];
+  const absaetze = kurz.length > 0 ? kurz : akte.description ? [akte.description] : [];
+  if (absaetze.length === 0 && eckdaten.length === 0) return null;
+  return (
+    <section aria-labelledby="themenakte-worum">
+      <h2 id="themenakte-worum" className="font-display text-base font-semibold text-foreground">Worum es geht</h2>
+      <div className="mt-2 max-w-[68ch] space-y-3 text-lese text-foreground">
+        {absaetze.map((a) => <p key={a}>{a}</p>)}
+      </div>
+      {eckdaten.length > 0 && (
+        <ul className={cn("mt-4 grid grid-cols-2 gap-2", eckdaten.length >= 4 ? "lg:grid-cols-4" : "sm:grid-cols-3")}>
+          {eckdaten.map((e) => <EckdatumKachel key={e.label} e={e} />)}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -225,6 +308,16 @@ function TeilthemaKarte({ t }: { t: Teilthema }) {
   );
 }
 
+/** „132 Beschlüsse · 19 Pressemitteilungen · 1.353 Wortbeiträge“ */
+function mengen(akte: Themenakte): string {
+  const z = akte.zaehler;
+  return ([
+    [z.beschluesse, "Beschluss", "Beschlüsse"],
+    [z.pressemitteilungen, "Pressemitteilung", "Pressemitteilungen"],
+    [z.wortbeitraege, "Wortbeitrag", "Wortbeiträge"],
+  ] as const).filter(([n]) => n > 0).map(([n, eins, viele]) => `${zahl(n)} ${n === 1 ? eins : viele}`).join(" · ");
+}
+
 /** Everything in the dossier, by subtopic. Closed by default; the rows are
  *  in the document either way. */
 export function ThemenakteTeilthemen({ akte }: { akte: Themenakte }) {
@@ -235,6 +328,7 @@ export function ThemenakteTeilthemen({ akte }: { akte: Themenakte }) {
       <h2 id="themenakte-teilthemen" className="font-display text-base font-semibold text-foreground">
         Alle Unterlagen
       </h2>
+      <p className="mt-0.5 text-meta text-muted-foreground">{mengen(akte)}</p>
       <ul className="mt-3 space-y-2">
         {mit.map((t) => <TeilthemaKarte key={t.key} t={t} />)}
       </ul>
@@ -258,9 +352,9 @@ export function ThemenakteVerweis({ akte, className }: { akte: ThemenakteLink; c
   );
 }
 
-/** The whole page. Signed in, „Frag den Rat“ leads — the question is what
- *  people come for, and the whole dossier answers it. For guests and crawlers
- *  the stations come first; the server renders exactly that order (`gast`), so
+/** The whole page. First what is coming up, then what the project is. Signed
+ *  in, „Frag den Rat“ follows directly — the whole dossier answers the
+ *  question. For guests and crawlers the stations come first; the server renders exactly that order (`gast`), so
  *  nothing moves once the account is known. `children`: what the topic itself
  *  still brings (map, related topics). */
 export function ThemenakteSeite({ akte, gast, kopfzeile, children }: {
@@ -273,8 +367,10 @@ export function ThemenakteSeite({ akte, gast, kopfzeile, children }: {
     <div className="mx-auto max-w-3xl weit:max-w-[1480px]">
       {kopfzeile}
       <ThemenakteKopf akte={akte} />
-      <div className="mt-7 weit:grid weit:grid-cols-[minmax(0,1fr)_minmax(0,560px)] weit:items-start weit:gap-x-10">
+      <div className="mt-5 weit:grid weit:grid-cols-[minmax(0,1fr)_minmax(0,560px)] weit:items-start weit:gap-x-10">
         <div className="min-w-0 space-y-8">
+          <ThemenakteAnstehend akte={akte} />
+          <ThemenakteWorum akte={akte} />
           {frageZuerst && frage}
           <ThemenakteMeilensteine akte={akte} />
           {!frageZuerst && frage}
