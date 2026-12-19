@@ -66,13 +66,15 @@ jobs:
         working-directory: ios
         run: xcodegen generate
       - name: Cache DerivedData
+        id: dd-cache
         uses: actions/cache@v6
         with:
           path: ios/.derivedData
-          key: ios-dd-v3-${{ runner.os }}-${{ steps.xcode-ver.outputs.ver }}-${{ hashFiles('ios/**/*.swift', 'ios/project.yml', 'ios/Packages/**/Package.swift', 'ios/Resources/**') }}
+          key: ios-dd-v4-${{ runner.os }}-${{ steps.xcode-ver.outputs.ver }}-${{ hashFiles('ios/**', '!ios/Ratslotse.xcodeproj/**', '!ios/.derivedData/**', '!ios/Packages/**/.build/**') }}
           restore-keys: |
-            ios-dd-v3-${{ runner.os }}-${{ steps.xcode-ver.outputs.ver }}-
+            ios-dd-v4-${{ runner.os }}-${{ steps.xcode-ver.outputs.ver }}-
       - name: Quell-mtimes für DerivedData wiederherstellen
+        if: steps.dd-cache.outputs.cache-hit != 'true'
         run: python3 scripts/ci_mtimes.py restore ios/.derivedData/.src-mtimes.json
       - name: Simulator wählen und vorbooten
         run: |
@@ -84,9 +86,12 @@ jobs:
           echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
           xcrun simctl boot "$DEVICE_ID" || true
       # EINMAL bauen, dann testen (`build-for-testing` / `test-without-building`
-      # auf demselben Ziel und DerivedData). `-parallel-testing-enabled NO`
-      # verhindert das Klonen eines zweiten kalten Simulators für 38 Tests.
+      # auf demselben Ziel und DerivedData). Bei exaktem Cache-Treffer über
+      # `ios/**` + Xcode-Version liegen die geprüften Build-Artefakte bereits vor.
+      # `-parallel-testing-enabled NO` verhindert das Klonen eines zweiten kalten
+      # Simulators für 38 Tests.
       - name: Build native app
+        if: steps.dd-cache.outputs.cache-hit != 'true'
         working-directory: ios
         run: >-
           xcodebuild -project Ratslotse.xcodeproj -scheme Ratslotse
@@ -95,6 +100,7 @@ jobs:
           ONLY_ACTIVE_ARCH=YES
           CODE_SIGNING_ALLOWED=NO build-for-testing
       - name: Quell-mtimes für DerivedData sichern
+        if: steps.dd-cache.outputs.cache-hit != 'true'
         run: python3 scripts/ci_mtimes.py save ios/.derivedData/.src-mtimes.json ios
 
       - name: Test native app
