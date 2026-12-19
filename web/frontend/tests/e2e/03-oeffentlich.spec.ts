@@ -50,15 +50,74 @@ test.describe("Ohne Konto lesbar", () => {
     "/council/sitzung?ksinr=1",
     "/council/thema?slug=radverkehr",
     "/council/person?slug=jemand",
+    "/council/archiv",
+    "/suche?q=Radweg",
   ]) {
     test(`${pfad} zeigt keine Anmeldewand`, async ({ page }) => {
+      const unerlaubte401: string[] = [];
+      page.on("response", (res) => {
+        if (res.status() === 401 && !res.url().includes("/api/auth/")) {
+          unerlaubte401.push(`${res.request().method()} ${res.url()}`);
+        }
+      });
       await page.goto(pfad);
-      // Kurz warten: Eine Weiterleitung käme erst, nachdem /auth/me geantwortet hat.
+      // Wait briefly: a redirect or session toast would appear after mount.
       await page.waitForTimeout(1500);
       await expect(page).not.toHaveURL(/\/login/);
       await expect(page.locator("#password")).toHaveCount(0);
+      await expect(page.getByText(/Sitzung abgelaufen/)).toHaveCount(0);
+      expect(unerlaubte401, `${pfad} löst als Gast 401 außerhalb /auth/ aus`).toEqual([]);
     });
   }
+
+  test("eine öffentliche Themenseite zeigt als Gast keine Sitzungsmeldung", async ({ page, context, baseURL }) => {
+    // Against an empty CI database, /council/thema?slug=… returns 404 on the
+    // server for anonymous loads before the client view mounts. Either load a
+    // real topic when data is present, or mount the client view via a stale
+    // cookie + stubbed entity response so CI also exercises EntityInner's
+    // mount effect (which previously called POST /api/badges/event → 401).
+    const sitemap = await page.request.get("/api/council/sitemap/topics");
+    const realSlug = sitemap.ok()
+      ? ((await sitemap.json()) as { topics?: { slug: string }[] }).topics?.[0]?.slug ?? null
+      : null;
+
+    const target = realSlug ?? "radverkehr";
+    if (!realSlug) {
+      await context.addCookies([{
+        name: "access_token",
+        value: "abgelaufen",
+        url: baseURL!,
+      }]);
+      await page.route(`**/api/council/entity/${target}`, (route) =>
+        route.fulfill({
+          json: {
+            entity: { slug: target, name: "Radverkehr", kind: "topic" },
+            decisions: [],
+            money: 0,
+            description: null,
+            geo: null,
+            school: null,
+            fields: [],
+            parties: [],
+            related: [],
+          },
+        }),
+      );
+    }
+
+    const unerlaubte401: string[] = [];
+    page.on("response", (res) => {
+      if (res.status() === 401 && !res.url().includes("/api/auth/")) {
+        unerlaubte401.push(`${res.request().method()} ${res.url()}`);
+      }
+    });
+
+    await page.goto(`/council/thema?slug=${encodeURIComponent(target)}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.waitForTimeout(1500);
+    await expect(page.getByText(/Sitzung abgelaufen/)).toHaveCount(0);
+    expect(unerlaubte401).toEqual([]);
+  });
 
   test("die Anmeldeseiten stehen und tragen ihre Formulare", async ({ page }) => {
     for (const [pfad, feld] of [
