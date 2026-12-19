@@ -27,6 +27,17 @@ Merkmale, alle grob, alle nur als Summe.
 * **Kein Konto.** Nur das Ja/Nein „war jemand angemeldet" — das trennt
   Besucher von Nutzer*innen, ohne zu sagen, wer.
 
+**Since 12/2026: did the visit go on?** The second, different page of a tab
+is counted once, in the row its first page was counted in (``visit_depth``:
+day, started with or without a referrer, signed in yes/no). Still no
+identifier — the browser keeps "how this tab started" in its tab marker and
+sends two yes/no values. The reason: visits of exactly one page with no
+referrer jumped on single days (16. and 19.12.2026), which is what an
+unrecognised program looks like, but also a person with a bookmark. The admin
+overview shows that share instead of removing it. A browser that identifies
+itself as driven by a program reports nothing at all
+(``web/frontend/lib/aufrufe-melden.ts``).
+
 **Warum eine Positivliste und keine Maskierung.** ``kern/fehler.py``
 maskiert Zahlen im Pfad und lässt den Rest durch; das reicht dort, weil die
 Route aus dem eigenen Router kommt. Hier schickt ein **fremder Browser** den

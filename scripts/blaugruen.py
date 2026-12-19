@@ -185,7 +185,7 @@ def warte_auf(url: str, sekunden: int, einheit: str | None = None) -> bool:
             state, neustarts = zustand(einheit)
             if state == "failed" or neustarts > 0:
                 return False
-        time.sleep(1)
+        time.sleep(0.25)
     return False
 
 
@@ -241,13 +241,13 @@ def weiche_zeigt_auf(name: str, sekunden: int = 15) -> bool:
         status, kopf, _ = abruf(WEICHE_API + "/api/health", 3)
         if status == 200 and kopf.get("x-ratslotse-farbe") == name:
             return True
-        time.sleep(0.5)
+        time.sleep(0.2)
     return False
 
 
 # --- Befehle ------------------------------------------------------------------
 
-def deploy(build: Path | None) -> int:
+def deploy(build: Path | None, auslauf_s: float = AUSLAUF_S) -> int:
     alt = farbe(aktive_farbe())
     neu = farbe(andere(alt.name))
     print(f"Blau/Grün: {alt.name} liefert aus, {neu.name} bekommt den neuen Stand.")
@@ -312,8 +312,8 @@ def deploy(build: Path | None) -> int:
     if not frontend_ok(WEICHE_WEB):
         return zurueck("Frontend durch die Weiche nicht in Ordnung")
 
-    print(f"Umgeschaltet auf {neu.name}. {alt.name} läuft {AUSLAUF_S} s aus.")
-    time.sleep(AUSLAUF_S)
+    print(f"Umgeschaltet auf {neu.name}. {alt.name} läuft {auslauf_s:g} s aus.")
+    time.sleep(auslauf_s)
     dienste("stop", alt)
     # Hielt ein Strom das Frontend über TimeoutStopSec offen, hat systemd hart
     # beendet und die Unit steht auf „failed". Das ist hier gewollt und soll
@@ -459,6 +459,8 @@ def main(argv: list[str] | None = None) -> int:
     d = sub.add_parser("deploy", help="neue Farbe starten, prüfen, umschalten, alte stoppen")
     d.add_argument("--build", type=Path,
                    help="fertiger Next-Build (wird zum Verzeichnis der neuen Farbe verschoben)")
+    d.add_argument("--auslauf", type=float, default=AUSLAUF_S,
+                   help=f"Sekunden Auslaufzeit der alten Farbe nach dem Umschalten (Vorgabe {AUSLAUF_S})")
     sub.add_parser("neustart", help="aktive Farbe neu starten")
     sub.add_parser("status", help="Weiche und beide Farben anzeigen")
     sub.add_parser("einheiten", help="aktive Units und Build-Verzeichnis als Shell-Zuweisungen")
@@ -466,7 +468,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.befehl == "deploy":
             build = args.build if args.build is None or args.build.is_absolute() else ROOT / args.build
-            return deploy(build)
+            return deploy(build, auslauf_s=args.auslauf)
         if args.befehl == "neustart":
             return neustart()
         if args.befehl == "einheiten":

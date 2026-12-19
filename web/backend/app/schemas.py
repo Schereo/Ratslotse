@@ -790,6 +790,16 @@ class PageViewIn(BaseModel):
     #: Perplexity tag their links with it and often send no referrer). Mapped
     #: like ``ref_host``, never stored.
     utm: str | None = Field(default=None, max_length=60)
+    #: How the tab started: ``direct`` (no referrer, no campaign tag, no mail
+    #: link) or ``other``. Sent with the first page of a tab and once more with
+    #: its second page — a yes/no the browser keeps in ``sessionStorage``, so
+    #: the server can count visits that went on without recognising anyone.
+    entry: str | None = Field(default=None, max_length=10)
+    #: This is the second, different page of the tab. Counted once per tab.
+    second: bool = False
+    #: Only with ``second``: was someone signed in when the tab started? The
+    #: second page is counted in the row its first page was counted in.
+    entry_logged_in: bool = False
 
 
 class BotHitIn(BaseModel):

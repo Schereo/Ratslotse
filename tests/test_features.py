@@ -15,6 +15,7 @@ zusammen, passiert etwas Unangenehmes — und zwar LAUTLOS:
 """
 from __future__ import annotations
 
+import functools
 import re
 from pathlib import Path
 
@@ -30,6 +31,7 @@ FRONTEND = WURZEL / "web" / "frontend"
 EIGENE_SACHE = {"lib/features.ts", "lib/features.test.ts"}
 
 
+@functools.cache
 def _verwendete_namen() -> dict[str, set[str]]:
     """``{name: {datei, …}}`` — jede Verwendung eines Schalters.
 

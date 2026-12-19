@@ -29,7 +29,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -81,12 +81,18 @@ class Register:
     title: str
     areas: tuple[Area, ...]
     parties: tuple[Party, ...]
+    _by_index: dict[int, Party] = field(init=False, repr=False, compare=False)
+    _by_slug: dict[str, Party] = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "_by_index", {p.index: p for p in self.parties})
+        object.__setattr__(self, "_by_slug", {p.slug: p for p in self.parties})
 
     def party(self, index: int) -> Party | None:
-        return next((p for p in self.parties if p.index == index), None)
+        return self._by_index.get(index)
 
     def by_slug(self, slug: str) -> Party | None:
-        return next((p for p in self.parties if p.slug == slug), None)
+        return self._by_slug.get(slug)
 
 
 def _colors() -> dict[str, tuple[str, str]]:

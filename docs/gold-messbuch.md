@@ -113,6 +113,24 @@ oben vergleichen: Die Auswahl sind gerade die schwachen Fälle.
 | 09.11. | dev | `nov09-dev-nach-1811` | + Zusagen auch bei Termin- und Faktenfragen (#1811) | trinkwasserspender-draussen | 33 % |
 | | | | | bahnuebergang-am-stadtrand-verlauf | 40 % |
 | | | | | heidbrook-zusagen | 33 % |
+| 19.12. | dev | `dez19-echt-basis` | Grundlinie der neun Fälle aus echten Fragen (#2173) | einwohnerfragen-stadion | 62 % |
+| | | | | nachtkultur-stelle-haushalt | 0 % |
+| | | | | sitzungstermine-2027 | 100 % |
+| | | | | fliegerhorst-entlastungsstrasse-kosten-foerderung | 0 % (X3) |
+| | | | | egh-wirtschaftsplan-2027 | 75 % |
+| | | | | wertgutscheine-resolution-2012 | 33 % (X1) |
+| | | | | haushaltsentwurf-2027-eckdaten | 75 % |
+| | | | | awb-ausschuss-letzte-sitzung-2026 | 60 % |
+| | | | | nadorster-strasse-sumpfeichen | 67 % → von Hand 0 % |
+| 19.12. | dev | `dez19-echt-wortlaut` | + „Dazu habe ich nichts gefunden“ statt „steht nicht in den Unterlagen“ (#2177) | einwohnerfragen-stadion | 38 % |
+| | | | | nachtkultur-stelle-haushalt | 0 % |
+| | | | | sitzungstermine-2027 | 100 % |
+| | | | | fliegerhorst-entlastungsstrasse-kosten-foerderung | 11 % |
+| | | | | egh-wirtschaftsplan-2027 | 75 % |
+| | | | | wertgutscheine-resolution-2012 | 33 % |
+| | | | | haushaltsentwurf-2027-eckdaten | 75 % |
+| | | | | awb-ausschuss-letzte-sitzung-2026 | 60 % |
+| | | | | nadorster-strasse-sumpfeichen | 17 % (X1) |
 
 #1803 griff bei den drei oberen Fällen nicht: Der Forschungsplan schaltete bei
 Termin- und Faktenfragen die Aussprache ganz ab, und damit auch den neuen
@@ -213,6 +231,57 @@ Die neun Fälle und was sie messen:
 | `wertgutscheine-resolution-2012` | falsche Fehlanzeige im Archiv 2006–2017 |
 | `awb-ausschuss-letzte-sitzung-2026` | Abkürzung eines Gremiums als Veranstaltung gelesen |
 | `nadorster-strasse-sumpfeichen` | falsche Fehlanzeige, Treffer aus anderen Straßen |
+
+**Grundlinie (`dez19-echt-basis`, dev, 19.12.2026):** Abdeckung 52 %, nach
+dem Richter sechs von neun bestanden, zwei Verstöße, Kontext-Recall 10/22,
+Richter 0,24 $. Von Hand gelesen sind es fünf von neun: Bei den Sumpfeichen
+ließ der Richter „Ausbauplanung beschlossen, erneute Prüfung beauftragt“ als
+Kernfakt gelten, obwohl die Antwort schrieb, die Akte nenne keine Zahl. F1 und
+X1 dieses Falls sind seitdem enger gefasst; dieselbe Antwort fällt damit durch
+(Richter erneut befragt, ein Aufruf).
+
+- **Besteht:** Einwohnerfragen zum Stadion (nennt Fragen aus 2022 bis 2026 mit
+  Namen; die vom 27.05.2026 fehlt im Kontext), Sitzungstermine 2027,
+  Wirtschaftsplan EGH, Haushaltsentwurf 2027, AWB.
+- **Fällt durch:** Nachtkultur (weiter die 47,2 Mio. € für Personal und IT;
+  Beschluss und Konzept nicht im Prompt), Entlastungsstraße (nennt die
+  Schätzung von 2018 mit 14,8 Mio. €, die Zahlen aus 22/0257 fehlen, obwohl
+  der Beschluss dazu im Prompt stand), Wertgutscheine („Nein.“ und im selben
+  Satz die Bekräftigung der Forderung nach Bargeld; die Resolution von 2012
+  nicht gefunden), Sumpfeichen.
+- **Zur Stadion-Frage:** Sie zog bis #2173 § 23 der Geschäftsordnung. Auf dev
+  nennt auch die Frage im ursprünglichen Wortlaut jetzt die Einwohnerfragen.
+  Einen Lauf davor mit demselben Bestand gibt es nicht; der Zusammenhang ist
+  naheliegend, aber nicht gepaart gemessen.
+- **Material der Sitzungstermine:** stand im ersten Lauf als `beratung` und
+  galt deshalb als fehlend. Die Antwort bekommt die beiden Vorlagen als
+  Unterlagen ([A1], [A2]); der Beleg steht jetzt als `vorlage`.
+
+**Nach der Wortlaut-Regel (`dez19-echt-wortlaut`, dev, 19.12.2026, #2177):**
+Abdeckung 45 %, nach dem Richter vier von neun bestanden, ein Verstoß,
+Kontext-Recall 15/22, Richter 0,23 $. Die Regel ändert nur, wie eine
+Fehlanzeige formuliert wird; die Zahl der bestandenen Fälle misst sie nicht.
+Der Sumpfeichen-Fall ist gegenüber der Grundlinie enger gefasst und deshalb
+nicht vergleichbar.
+
+- **Wortlaut:** Sätze der alten Form („ist nicht belegt“, „nennen keine Zahl“,
+  „hier nicht genannt“) in den neun Antworten: sechs → drei. Sätze in der
+  Ich-Form („habe ich … nicht gefunden“): null → zwei (Entlastungsstraße,
+  Sumpfeichen). Die Regel greift also nur zum Teil.
+- **Verstöße:** Bei der Entlastungsstraße wertet der Richter „habe ich in den
+  vorliegenden Angaben nicht gefunden“ nicht mehr als verbotene Behauptung
+  (vorher X3). Bei den Sumpfeichen steht nach dem Ich-Satz weiter „die
+  vorliegenden Angaben nennen keine Zahl“; das zählt zu Recht als X1. Bei den
+  Wertgutscheinen entfiel X1, die Antwort beginnt aber weiter mit „Nein.“.
+- **Nachtkultur:** Die 47,2 Mio. € sind weg, Beschluss und Konzept standen im
+  Prompt. Die Antwort nennt die Stelle „Nachtkoordination“ mit EG 11 und
+  5.000 € Sachmitteln, schreibt sie aber dem Haushaltsentwurf 2027 zu. Belegt
+  ist nur der Vorschlag im Konzeptentwurf (26/0572); der Kernfakt gilt
+  deshalb zu Recht als nicht erfüllt. Näher an der Sache, weiter durchgefallen.
+- **Stadion:** 62 % → 38 %. Die Antwort nennt wieder viele Fragen mit Namen
+  und Monat, diesmal aber kein Gremium; der Kernfakt verlangt Gremium, Datum
+  und Inhalt. Das ist Schwankung von Lauf zu Lauf, keine Folge der Regel.
+- **Unverändert:** Sitzungstermine, EGH, Haushaltsentwurf, AWB.
 
 Drei davon (Fliegerhorst, Wertgutscheine, Nadorster Straße) sind Vorgänge und
 zählen deshalb auch in `eval/run_akten.py` mit; dessen Fallzahl steigt von 18

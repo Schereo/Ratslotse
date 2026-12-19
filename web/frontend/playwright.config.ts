@@ -11,6 +11,7 @@ import { defineConfig, devices } from "@playwright/test";
 // `tests/start-backend.sh` liest dieselbe Variable für den API-Port.
 const PORT = Number(process.env.E2E_PORT || 3000);
 const API_PORT = Number(process.env.E2E_API_PORT || 8001);
+const USE_PROD = process.env.E2E_USE_PROD_SERVER === "1";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -50,9 +51,11 @@ export default defineConfig({
     // werden. Bei Rot nimmt `only-on-failure` weiterhin auf, der Bericht
     // verliert also nichts, was der Fehlersuche dient.
     screenshot: process.env.CI ? "only-on-failure" : "on",
-    // Keep video + trace only on failures — useful for debugging.
-    video: "retain-on-failure",
-    trace: "retain-on-failure",
+    // In CI (`retries: 1`), record video & trace only on retry so green runs
+    // don't pay ffmpeg VP8 encoding and trace serialization across parallel slots.
+    // Locally (`retries: 0`), keep retain-on-failure so first-run failures still have both.
+    video: process.env.CI ? "on-first-retry" : "retain-on-failure",
+    trace: process.env.CI ? "on-first-retry" : "retain-on-failure",
   },
 
   projects: [
@@ -86,22 +89,30 @@ export default defineConfig({
       stderr: "pipe",
     },
     {
-      // Next.js dev server — proxies /api/* → :8001
-      command: `npm run dev -- --port ${PORT}`,
-      url: `http://localhost:${PORT}`,
+      // Next.js server — proxies /api/* → API_PORT. CI sets E2E_USE_PROD_SERVER=1
+      // to serve a prebuilt .next instead of compiling every route in `next dev`.
+      command: USE_PROD
+        ? `npx next start --hostname 127.0.0.1 --port ${PORT}`
+        : `npm run dev -- --port ${PORT}`,
+      url: `http://127.0.0.1:${PORT}`,
       reuseExistingServer: false,
       timeout: 60_000,
       stdout: "pipe",
       stderr: "pipe",
-      env: { BACKEND_URL: `http://127.0.0.1:${API_PORT}` },
+      env: {
+        BACKEND_URL: `http://127.0.0.1:${API_PORT}`,
+        ...(process.env.RATSLOTSE_NEXT_DIR
+          ? { RATSLOTSE_NEXT_DIR: process.env.RATSLOTSE_NEXT_DIR }
+          : {}),
+      },
     },
   ],
 
   reporter: [
     // Interactive HTML report: run `npx playwright show-report` to open it.
-    ["html", { outputFolder: "playwright-report", open: "never" }],
+    ["html", { outputFolder: process.env.E2E_REPORT_DIR || "playwright-report", open: "never" }],
     ["list"],
   ],
 
-  outputDir: "test-results",
+  outputDir: process.env.E2E_OUTPUT_DIR || "test-results",
 });

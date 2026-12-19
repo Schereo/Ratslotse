@@ -273,6 +273,15 @@ Auf dev sperrt `robots.ts` weiterhin alles.
   (`lib/aufrufe-melden.ts`). Der Server macht daraus Google, Bing, ChatGPT,
   Perplexity, E-Mail, direkt … und verwirft den Rest (Tabelle
   `visit_sources`).
+- **Ging der Besuch weiter?** Die zweite, andere Seite eines Tabs wird einmal
+  gemeldet, zusammen mit der Angabe, ob der Tab ohne Verweis begann (`direct`)
+  oder nicht (`other`); beides hält der Browser nur in der Tab-Marke. Daraus
+  entsteht je Tag die Zahl der Besuche und derer mit zweiter Seite (Tabelle
+  `visit_depth`). Der Überblick im Admin-Panel (`GET /api/admin/overview`)
+  zeigt Besuche mit einer Seite ohne Verweis neben den Seitenaufrufen ohne
+  Konto: So sehen ein Lesezeichen und ein nicht erkanntes Programm aus, die
+  Zahl wird deshalb ausgewiesen und nicht herausgerechnet. Ein Browser, der
+  sich als automatisiert ausweist (`navigator.webdriver`), meldet nichts.
 - **Crawler-Abrufe.** Crawler führen kein JavaScript aus, der Zähler im
   Browser sieht sie also nie. Der Next-Proxy sieht jeden Abruf der offenen
   Ratsseiten, von `robots.txt`, den Sitemaps und `llms.txt`
@@ -333,9 +342,11 @@ ineinander:
   ohne Ladegrenze darüber. Entschieden wird am Cookie, nicht am User-Agent;
   Navigation in der App und Angemeldete behalten `loading.tsx`.
 
-Dazu schlankes JSON-LD (`lib/structured-data.ts`): die Sitzung als `Event`,
-Beschluss und Punkt als `WebPage` mit `recordedAt` (der Sitzung) und
-`isBasedOn` (dem Ratsinfo), das Thema als `CollectionPage`.
+Dazu schlankes JSON-LD (`lib/structured-data.ts`): die Sitzung als `Event`
+(nur auf der Sitzungsseite, mit den Feldern, die Googles Event-Prüfung
+erwartet), Beschluss und Punkt als `WebPage` mit `recordedAt` (ein Verweis
+per `@id` auf die Sitzung) und `isBasedOn` (dem Ratsinfo), das Thema als
+`CollectionPage`.
 
 **`/llms.txt`** beschreibt in wenigen Zeilen, was Ratslotse ist und welche
 Adressmuster es gibt (`web/frontend/app/llms.txt/route.ts`). Zeilen zu Seiten

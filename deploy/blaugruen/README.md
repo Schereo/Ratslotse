@@ -20,8 +20,9 @@ Skripte    ──▶ :8000 ┘   (aktiv.conf)   └─▶ nwz-web-frontend@gruen
   eigenem Build (`web/frontend/.next-blau`, `.next-gruen`). Ihr Frontend fragt
   die API derselben Farbe. So lässt sich das neue Paar prüfen, bevor es
   jemand sieht.
-- **Der Deploy** (`scripts/blaugruen.py deploy`) baut wie bisher neben dem
-  laufenden Dienst. Dann startet er die andere Farbe mit dem neuen Build und
+- **Der Deploy** (`scripts/blaugruen.py deploy`) bekommt den Build in
+  `web/frontend/.next-build`: seit 12/2026 im Runner gebaut und auf der VM
+  neben dem laufenden Dienst ausgepackt. Dann startet er die andere Farbe mit dem neuen Build und
   prüft sie (Rauchprobe gegen ihre API, Startseite samt verlinktem Skript).
   Danach stellt er die Weiche um und prüft noch einmal durch die Weiche. Erst
   dann stoppt er die alte Farbe, nach 10 s Auslauf.
@@ -49,9 +50,10 @@ Skripte    ──▶ :8000 ┘   (aktiv.conf)   └─▶ nwz-web-frontend@gruen
 ## Speicher
 
 Während des Wechsels laufen beide Farben, also zwei APIs. Auf dev braucht eine
-API rund 2,1 GB (Modelle und Suchmatrizen), die VM hat 3,8 GB und 4 GB Swap.
-Für die rund 30 s Überlappung wird ausgelagert. Das war mit der Vorprobe
-vorher genauso. Für Prod vorher messen: Zwei APIs plus Crons müssen in den
+API rund 2,1 GB (Modelle und Suchmatrizen). Für die rund 30 s Überlappung wird
+dort ausgelagert; die Umgebung braucht also Swap (seit 12/2026 ein Container
+mit 7 GB, der Swap des Wirts nutzen darf). Den Frontend-Build, früher die
+größte Spitze, macht auf dev seit 12/2026 der Runner. Für Prod vorher messen: Zwei APIs plus Crons müssen in den
 Arbeitsspeicher der VM passen.
 
 ## Dateien

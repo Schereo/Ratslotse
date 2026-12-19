@@ -120,104 +120,98 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
+          enable-cache: true
           python-version: "3.12"
-          cache: pip
 
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: web/frontend/package-lock.json
+
+      - name: Cache node_modules
+        id: nm-cache
+        uses: actions/cache@v6
+        with:
+          path: web/frontend/node_modules
+          key: frontend-nm-${{ runner.os }}-node22-${{ hashFiles('web/frontend/package-lock.json', 'web/frontend/patches/**') }}
+
+      - name: Playwright-Version lesen
+        id: pw-ver
+        run: echo "version=$(node -p "require('./web/frontend/package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Chromium
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-${{ steps.pw-ver.outputs.version }}
+
+      - name: Cache Next-Build
+        id: next-cache
+        uses: actions/cache@v6
+        with:
+          path: web/frontend/.next
+          key: e2e-next-${{ runner.os }}-node22-${{ hashFiles('web/frontend/app/**', 'web/frontend/components/**', 'web/frontend/lib/**', 'web/frontend/public/**', 'web/frontend/proxy.ts', 'web/frontend/next.config.mjs', 'web/frontend/package-lock.json', 'web/frontend/tailwind.config.ts', 'web/frontend/tsconfig.json', 'web/frontend/patches/**') }}
+          restore-keys: |
+            e2e-next-${{ runner.os }}-node22-
 
       # Das venv liegt im Repo-Wurzelverzeichnis — genau dort sucht
       # `tests/start-backend.sh` es zuerst.
       - name: Backend-Umgebung
         run: |
-          python -m venv .venv
-          .venv/bin/pip install --upgrade pip
-          .venv/bin/pip install -r requirements.txt -r web/backend/requirements.txt \
+          uv venv .venv
+          uv pip install -r requirements.txt -r web/backend/requirements.txt \
             -c constraints.txt
 
       - name: Frontend-Abhängigkeiten
+        if: steps.nm-cache.outputs.cache-hit != 'true'
         working-directory: web/frontend
         run: npm ci --no-audit --no-fund
 
-      # Nur Chromium: Die Suite fährt ein Projekt (playwright.config.ts), und
-      # jeder weitere Browser kostet Minuten, ohne etwas anderes zu prüfen.
-      #
-      # HIER IST NICHTS ZU ZWISCHENSPEICHERN, und das ist gemessen, nicht
-      # vermutet. Der Schritt kostet 20 s und sieht damit wie der lohnendste
-      # Kandidat aus — die 22 s pip und 9 s npm daneben liegen ja längst im
-      # Cache (`cache: pip` / `cache: npm` oben). Ein `actions/cache` auf
-      # `~/.cache/ms-playwright` wurde am 07.09.2026 eingebaut und wieder
-      # entfernt:
-      #
-      #     Lauf 1 (Cache leer)      Browser holen 20 s
-      #     Lauf 2 (Cache-TREFFER)   Browser holen 20 s  + 3 s Wiederherstellung
-      #
-      # Der Treffer stand im Log, der Schritt wurde trotzdem keine Sekunde
-      # schneller. Die Zeit steckt nicht im Herunterladen des Browsers,
-      # sondern in `--with-deps` — das ist ein `apt-get install` der
-      # System-Bibliotheken, und die liegen außerhalb jedes zwischengelegten
-      # Verzeichnisses. Der Cache machte den Lauf also um 3 s LANGSAMER und
-      # belegte 261 MB.
-      #
-      # `--with-deps` NUR, WENN CHROMIUM NICHT STARTET (11.11.2026). Bis dahin
-      # lief es bei jedem Lauf, mit der Begründung: Fehlt eine Bibliothek,
-      # startet der Browser gar nicht erst. Gemessen auf ubuntu-26.04
-      # (20261101.186.1): Jede Bibliothek, die Chromium braucht, liegt schon im
-      # Image („already the newest version"); `apt` holt nur noch neun
-      # Schriftpakete für CJK, Thai und Kyrillisch nach. Die Suite vergleicht
-      # keine Bilder (`page.screenshot` schreibt nur Dateien für den Bericht),
-      # die Schriften ändern am Ergebnis also nichts.
-      #
-      # Der Download war trotzdem ein Gate: Am 11.11.2026 lösten die Läufer
-      # `archive.ubuntu.com` und `security.ubuntu.com` nicht auf, `apt-get`
-      # endete mit 100, und jeder PR mit Frontend- oder Backend-Änderung war
-      # rot — zweimal hintereinander, bei Tests, die nie gelaufen sind.
-      #
-      # Die Startprobe hält die alte Absicherung: Fehlt dem Image eines Tages
-      # eine Bibliothek, wirft `launch()` und erst dann läuft `install-deps`.
+      # Browser holen nur bei Cache-Miss; Startprobe behält die Absicherung,
+      # dass fehlende System-Bibliotheken im Image nachinstalliert werden.
       - name: Browser holen
         working-directory: web/frontend
         run: |
-          npx playwright install chromium
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
+            npx playwright install chromium
+          fi
           if ! node -e "require('@playwright/test').chromium.launch().then(b => b.close()).catch(e => { console.error(e.message); process.exit(1); })"; then
             echo "Chromium startet nicht — System-Bibliotheken nachinstallieren."
             npx playwright install-deps chromium
           fi
 
-      # Welche Dateien dieser Läufer fährt, sagt `tests/shard-specs.mjs`. Ein
-      # leerer Teil bricht dort ab, statt durchzugehen: `playwright test` ohne
-      # Dateien führe die GANZE Suite — auf jedem leeren Läufer noch einmal.
-      # (`bash -e` beendet den Schritt, wenn die Zuweisung scheitert.)
+      - name: Frontend bauen (next start)
+        if: steps.next-cache.outputs.cache-hit != 'true'
+        working-directory: web/frontend
+        env:
+          BACKEND_URL: http://127.0.0.1:8001
+          NEXT_SKIP_TYPECHECK: "1"
+        run: |
+          if [ -d .next ]; then
+            find .next -mindepth 1 -maxdepth 1 ! -name cache -exec rm -rf {} +
+          fi
+          npm run build
+
+      # Welche Dateien dieser Läufer fährt, sagt `tests/shard-specs.mjs` über
+      # `tests/run-e2e-shard.mjs` (2 parallele Slots je Runner auf vorgebautem
+      # `next start`). Ein leerer Lauf bricht dort ab.
       - name: Browsertests
         working-directory: web/frontend
         env:
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ strategy.job-total }}
-        run: |
-          SPECS=$(node tests/shard-specs.mjs "$SHARD" "$SHARDS")
-          echo "Teil $SHARD/$SHARDS: $SPECS"
-          npx playwright test $SPECS
+          SLOTS: "2"
+        run: node tests/run-e2e-shard.mjs "$SHARD" "$SHARDS" "$SLOTS"
 
-      # Bei Rot: der HTML-Bericht mit Screenshot, Video und Trace jedes
-      # gescheiterten Laufs. Ohne ihn steht in der CI nur „Timeout", und die
-      # Suche beginnt bei null.
-      #
-      # Der Name trägt die Teilnummer: Namensgleiche Artefakte aus einer
-      # Matrix weist `upload-artifact@v4` mit einem Fehler ab (in v3 hätten
-      # sie sich gegenseitig überschrieben, was schlimmer wäre — man lädt den
-      # Bericht herunter und sucht den Fehler in den Tests eines anderen
-      # Teils).
+      # Bei Rot: die HTML-Berichte mit Screenshot, Video und Trace aller Slots.
       - name: Bericht sichern
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: playwright-bericht-${{ matrix.shard }}
           path: |
-            web/frontend/playwright-report
-            web/frontend/test-results
+            web/frontend/playwright-report-slot-*
+            web/frontend/test-results-slot-*
           retention-days: 7

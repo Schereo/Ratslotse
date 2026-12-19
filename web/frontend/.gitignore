@@ -4,10 +4,14 @@ next-env.d.ts
 .env
 .env.local
 *.tsbuildinfo
+.eslintcache
+.next-e2e-slot-*/
 
 # Playwright artifacts (generated, not source)
 playwright-report/
+playwright-report-slot-*/
 test-results/
+test-results-slot-*/
 
 # Technik-Doku: baut docs-site/, kopiert der Deploy nach public/docs (nie committen)
 /public/docs/
@@ -16,3 +20,4 @@ test-results/
 # Je Lauf neu geschrieben und an eine Wegwerf-Datenbank gebunden — ein Cookie
 # von gestern zeigt auf ein Konto, das es nicht mehr gibt.
 tests/e2e/.auth/
+tests/e2e/.auth-slot-*/

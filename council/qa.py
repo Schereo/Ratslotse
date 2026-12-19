@@ -6928,9 +6928,9 @@ ANSCHLUSS_REGEL = (
     "Beantworte NUR, was die neue Frage ZUSÄTZLICH wissen will. Wiederhole weder "
     "die Zusammenfassung noch den Aufbau der vorigen Antwort — kein zweites "
     "„Kurz gesagt“ mit demselben Inhalt, keine Chronologie, die schon erzählt "
-    "wurde. Steht das nachgefragte Detail (ein Jahr, ein Dokument, eine Zahl) "
-    "NICHT in den Unterlagen, sage das im ERSTEN Satz und nenne dann kurz, was "
-    "stattdessen belegt ist — statt die alte Antwort noch einmal zu geben."
+    "wurde. Findest du das nachgefragte Detail (ein Jahr, ein Dokument, eine Zahl) "
+    "unten NICHT, sage im ERSTEN Satz, dass du es nicht gefunden hast, und nenne "
+    "dann kurz, was stattdessen belegt ist — statt die alte Antwort noch einmal zu geben."
 )
 
 #: Wenige und schwache Treffer → der Ton muss mitgehen. Ohne diese Regel klingt
@@ -6938,8 +6938,8 @@ ANSCHLUSS_REGEL = (
 #: begründete 👎 („Falschinfo").
 DUENN_REGEL = (
     "\nACHTUNG, DÜNNE BELEGLAGE: Zu dieser Frage gibt es nur wenige und nur "
-    "schwach passende Beschlüsse. Sage in EINEM ersten Satz ehrlich, dass die "
-    "Ratsunterlagen dazu wenig hergeben, und referiere danach nur, was wirklich "
+    "schwach passende Beschlüsse. Sage in EINEM ersten Satz ehrlich, dass du "
+    "dazu nur wenig gefunden hast, und referiere danach nur, was wirklich "
     "belegt ist. Erfinde keine Zusammenhänge und dehne Randtreffer nicht zu einer "
     "Antwort — lieber kurz und ehrlich als lang und geraten."
 )

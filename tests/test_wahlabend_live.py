@@ -16,7 +16,9 @@ mit 200 — was klemmt, steht in ``source``.
 """
 from __future__ import annotations
 
+import functools
 import json
+import os
 import sys
 import threading
 import time
@@ -217,9 +219,11 @@ def _summe(name: str, nummer: int | None, rows: list[AreaRow]) -> AreaRow:
     )
 
 
-def _stand(ausgezaehlt: int) -> tuple[list[AreaRow], AreaRow, list[int | None], list[AreaRow]]:
+@functools.cache
+def _stand_cached(ausgezaehlt: int, columns_env: str) -> tuple[list[AreaRow], AreaRow, list[int | None], list[AreaRow]]:
     """Die 2021er Ergebnisse, umgeschlüsselt auf die Spaltenindizes von 2026,
     davon die ersten ``ausgezählt`` Bezirke: (Wahlbereiche, Stadt, Bezirksnummern, Bezirke)."""
+    del columns_env  # nur Teil des Cache-Schlüssels
     reg, ref = register.load(), reference.load()
     bezirke = [ref.remap(r, reg) for r in ref.districts]
     bezirke = [b if i < ausgezaehlt else _ungezaehlt(b) for i, b in enumerate(bezirke)]
@@ -231,6 +235,10 @@ def _stand(ausgezaehlt: int) -> tuple[list[AreaRow], AreaRow, list[int | None], 
                  if n is not None and votemanager.area_of_district(n) == a.number]
         bereiche.append(_summe(f"Wahlbereich {a.number}", a.number, meine))
     return bereiche, _summe("Stadt Oldenburg", None, bereiche), nummern, bezirke
+
+
+def _stand(ausgezaehlt: int) -> tuple[list[AreaRow], AreaRow, list[int | None], list[AreaRow]]:
+    return _stand_cached(ausgezaehlt, os.environ.get("WAHLABEND_COLUMNS", ""))
 
 
 def leg_ergebnisse(lage: Lage, ausgezaehlt: int) -> None:
@@ -483,8 +491,8 @@ def test_zeitueberschreitung_haelt_die_antwort_nicht_auf(votemanager_server, cli
     leg_tabelle(votemanager_server, standardreihenfolge())
     assert hol(client)["source"]["ok"] is True
 
-    monkeypatch.setattr(votemanager, "TIMEOUT", (1, 1))
-    votemanager_server.stoere(BEREICHE, schlaeft=4.0)
+    monkeypatch.setattr(votemanager, "TIMEOUT", (0.25, 0.25))
+    votemanager_server.stoere(BEREICHE, schlaeft=1.2)
     service.reset()
     start = time.monotonic()
     d = hol(client)
