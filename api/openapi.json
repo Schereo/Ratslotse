@@ -2527,6 +2527,113 @@
         "title": "AdminKohortenStufe",
         "type": "object"
       },
+      "AdminKontenMatrix": {
+        "description": "``GET /api/admin/accounts/activity``: every account over ``days`` days.",
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AdminKontoAktivitaet"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "days",
+          "start",
+          "end",
+          "accounts"
+        ],
+        "title": "AdminKontenMatrix",
+        "type": "object"
+      },
+      "AdminKontoAktivitaet": {
+        "description": "One row of the account matrix (``Store.admin_konten_matrix``).",
+        "properties": {
+          "active": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Active",
+            "type": "array"
+          },
+          "agent": {
+            "title": "Agent",
+            "type": "integer"
+          },
+          "areas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "delivered": {
+            "title": "Delivered",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lotti": {
+            "title": "Lotti",
+            "type": "integer"
+          },
+          "mandate": {
+            "title": "Mandate",
+            "type": "boolean"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "research": {
+            "title": "Research",
+            "type": "integer"
+          },
+          "search": {
+            "title": "Search",
+            "type": "integer"
+          },
+          "topics": {
+            "title": "Topics",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "active",
+          "minutes",
+          "questions",
+          "research",
+          "search",
+          "topics",
+          "lotti",
+          "agent",
+          "delivered",
+          "areas",
+          "mandate"
+        ],
+        "title": "AdminKontoAktivitaet",
+        "type": "object"
+      },
       "AdminLimits": {
         "properties": {
           "deep_limit": {
@@ -45722,6 +45829,50 @@
         "summary": "Bereich Gesehen",
         "tags": [
           "activity"
+        ]
+      }
+    },
+    "/api/admin/accounts/activity": {
+      "get": {
+        "description": "What every account did in the last ``days`` days — the columns of the\naccount list. Joined with ``GET /admin/users`` by ``id`` in the panel.",
+        "operationId": "konten_matrix_api_admin_accounts_activity_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminKontenMatrix"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Konten Matrix",
+        "tags": [
+          "admin"
         ]
       }
     },

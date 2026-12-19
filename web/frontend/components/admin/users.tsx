@@ -5,22 +5,27 @@ import { ArrowLeft, ChevronDown } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { vertrag, type ApiAntwort } from "@/lib/vertrag";
-import { Button, Card, ConfirmDialog, ErrorState, Spinner, formatDate, toast } from "@/components/ui";
+import { Button, Card, ConfirmDialog, ErrorState, Segmented, Spinner, formatDate, toast } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { clientFarbe, clientKurz, clientLabel, hauptClient } from "@/lib/clients";
+import { clientFarbe, clientLabel, hauptClient, istApp } from "@/lib/clients";
 import { UserMailHistory, anlassLabel } from "./mail";
 
 type RolleInfo = ApiAntwort<"/admin/roles">[number];
 type UserRow = ApiAntwort<"/admin/users">[number];
-type UserSort = "registered" | "recent" | "inactive" | "active_30" | "active_total";
-type ActivityFilter = "all" | "active_30" | "inactive_30" | "never";
+type Matrix = ApiAntwort<"/admin/accounts/activity">;
+type MatrixRow = Matrix["accounts"][number];
+type UserSort = "recent" | "registered" | "inactive" | "active_30" | "active_total" | "minutes";
+type Gruppe = "all" | "active" | "inactive" | "mandate";
 
-function sortUsers(a: UserRow, b: UserRow, sort: UserSort): number {
+/** Sort the rows of the account list. `active_30` and `minutes` follow the
+ *  chosen period (the matrix); the others are properties of the account. */
+function sortUsers(a: UserRow, b: UserRow, sort: UserSort, m: Map<number, MatrixRow>): number {
   const byRecent = (b.last_seen ?? "").localeCompare(a.last_seen ?? "");
   const byRegistered = (b.created_at ?? "").localeCompare(a.created_at ?? "") || b.id - a.id;
   if (sort === "recent") return byRecent || byRegistered;
   if (sort === "inactive") return -byRecent || byRegistered;
-  if (sort === "active_30") return b.active_days_30 - a.active_days_30 || byRecent || byRegistered;
+  if (sort === "active_30") return (m.get(b.id)?.active.length ?? 0) - (m.get(a.id)?.active.length ?? 0) || byRecent || byRegistered;
+  if (sort === "minutes") return (m.get(b.id)?.minutes ?? 0) - (m.get(a.id)?.minutes ?? 0) || byRecent || byRegistered;
   if (sort === "active_total") return b.active_days_total - a.active_days_total || byRecent || byRegistered;
   return byRegistered;
 }
@@ -43,10 +48,34 @@ const USER_FEATURE_LABEL: [keyof AdminUserDetail["features"], string][] = [
   ["quiz", "Quiz"], ["analyse", "Analyse"], ["karte", "Stadtkarte"],
 ];
 
+const SEITE = 50;
+const kurzTag = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
+
+/** Active days as a strip, one cell per day; the cells narrow for longer periods. */
+function Streifen({ aktiv, tage }: { aktiv: number[]; tage: number }) {
+  const an = new Set(aktiv);
+  const breite = tage <= 7 ? 10 : tage <= 30 ? 4 : 2;
+  return (
+    <span role="img" aria-label={`aktiv an ${aktiv.length} von ${tage} Tagen`}
+      className="inline-grid gap-[1.5px] align-middle" style={{ gridTemplateColumns: `repeat(${tage}, ${breite}px)` }}>
+      {Array.from({ length: tage }, (_, i) => (
+        <span key={i} className={cn("h-4 rounded-[1.5px]", an.has(i) ? "bg-primary" : "bg-muted")} />
+      ))}
+    </span>
+  );
+}
+
+const ZAHL_SPALTEN: [keyof MatrixRow, string][] = [
+  ["minutes", "Minuten"], ["questions", "Fragen"], ["research", "Recherche"], ["search", "Suche"],
+  ["topics", "Themen"], ["lotti", "Lotti"], ["agent", "Agent"], ["delivered", "Zugestellt"],
+];
+
 export function UsersTab({ currentUserId, route }: { currentUserId: number; route: string }) {
   const [q, setQ] = useState("");
-  const [sort, setSort] = useState<UserSort>("registered");
-  const [activity, setActivity] = useState<ActivityFilter>("all");
+  const [sort, setSort] = useState<UserSort>("recent");
+  const [gruppe, setGruppe] = useState<Gruppe>("all");
+  const [tage, setTage] = useState(30);
+  const [alle, setAlle] = useState(false);
   const [hideDisabled, setHideDisabled] = useState(false);
   const params = new URLSearchParams(route);
   const id = Number(params.get("user"));
@@ -55,6 +84,11 @@ export function UsersTab({ currentUserId, route }: { currentUserId: number; rout
   const { data: users = [], isPending, isError, refetch, isFetching } = useQuery({
     queryKey: ["admin", "users"],
     queryFn: () => vertrag.get("/admin/users"),
+  });
+  const matrixQ = useQuery({
+    queryKey: ["admin", "accounts-activity", tage],
+    queryFn: () => api.get<Matrix>(`/admin/accounts/activity?days=${tage}`),
+    placeholderData: (vorher) => vorher,
   });
   // Der Rollen-Katalog kommt vom Server (Namen, Beschriftung, Rechte). Er
   // steht hier und nicht als Liste im Code, damit eine neue Rolle in
@@ -65,26 +99,63 @@ export function UsersTab({ currentUserId, route }: { currentUserId: number; rout
     staleTime: 60 * 60 * 1000,  // ändert sich nur mit einem Deploy
   });
 
+  if (selected != null) {
+    return (
+      <div className="space-y-3">
+        <a href="#users" className="inline-flex min-h-11 items-center gap-2 text-sm text-primary"><ArrowLeft className="h-4 w-4" aria-hidden />Zur Kontenliste</a>
+        <UserDetailPanel key={selected} userId={selected} isSelf={selected === currentUserId}
+                         rollenKatalog={rollenKatalog} section={section} />
+      </div>
+    );
+  }
   if (isPending) return <Spinner />;
-  if (isError) return <ErrorState title="Die Nutzer*innen konnten nicht geladen werden" onRetry={() => void refetch()} busy={isFetching} />;
+  if (isError) return <ErrorState title="Die Konten konnten nicht geladen werden" onRetry={() => void refetch()} busy={isFetching} />;
 
+  const matrix = matrixQ.data;
+  const zeilen = new Map((matrix?.accounts ?? []).map((m) => [m.id, m]));
+  const aktiv = (u: UserRow) => (zeilen.get(u.id)?.active.length ?? 0) > 0;
+  const anzahl = {
+    all: users.length,
+    active: users.filter(aktiv).length,
+    inactive: users.filter((u) => !aktiv(u)).length,
+    mandate: users.filter((u) => zeilen.get(u.id)?.mandate).length,
+  };
   const needle = q.trim().toLowerCase();
   // Nach dem Namen zu suchen ist der Normalfall: Man erinnert sich an „Anne",
   // nicht an ihre Adresse. Beides durchsuchen, damit keins der beiden fehlt.
   const filtered = users.filter((u) => {
     if (needle && !`${u.display_name ?? ""} ${u.email}`.toLowerCase().includes(needle)) return false;
     if (hideDisabled && u.status === "disabled") return false;
-    if (activity === "active_30" && u.active_days_30 === 0) return false;
-    if (activity === "inactive_30" && u.active_days_30 > 0) return false;
-    if (activity === "never" && u.last_seen != null) return false;
+    if (gruppe === "active" && !aktiv(u)) return false;
+    if (gruppe === "inactive" && aktiv(u)) return false;
+    if (gruppe === "mandate" && !zeilen.get(u.id)?.mandate) return false;
     return true;
-  }).sort((a, b) => sortUsers(a, b, sort));
+  }).sort((a, b) => sortUsers(a, b, sort, zeilen));
+  const sichtbar = alle ? filtered : filtered.slice(0, SEITE);
+  const rolle = (u: UserRow) => (u.roles ?? []).map((r) => rollenKatalog.find((k) => k.key === r)?.label ?? r).join(", ");
+  const th = "whitespace-nowrap py-2 pl-3 text-right font-mono text-[11px] font-medium uppercase tracking-wide text-muted-foreground";
+  const td = "whitespace-nowrap border-t border-border py-2.5 pl-3 text-right tabular-nums";
 
   return (
-    <div className="space-y-4">
-      <Card className={cn("min-w-0 p-4", selected != null && "hidden lg:block")}>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{users.length} Konten · {anzahl.active} aktiv</p>
+          <h2 className="mt-1 font-display text-2xl font-bold tracking-tight">Konten</h2>
+        </div>
+        <Segmented value={String(tage)} onChange={(v) => { setTage(Number(v)); }}
+          options={[{ value: "7", label: "7 Tage" }, { value: "30", label: "30 Tage" }, { value: "90", label: "90 Tage" }]} />
+      </div>
+      <Card className="min-w-0 p-4">
         <div className="flex flex-wrap items-end gap-3">
-          <label className="min-w-0 flex-[2_1_13rem] text-xs font-medium text-muted-foreground">
+          <Segmented value={gruppe} onChange={setGruppe} className="w-fit max-w-full"
+            options={[
+              { value: "all", label: `Alle ${anzahl.all}` },
+              { value: "active", label: `Aktiv ${anzahl.active}` },
+              { value: "inactive", label: `Inaktiv ${anzahl.inactive}` },
+              { value: "mandate", label: `Rat und Fraktionen ${anzahl.mandate}` },
+            ]} />
+          <label className="min-w-0 flex-[2_1_12rem] text-xs font-medium text-muted-foreground">
             Name oder E-Mail
             <span className="relative mt-1 block">
               <svg className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
@@ -92,104 +163,86 @@ export function UsersTab({ currentUserId, route }: { currentUserId: number; rout
                 className="h-10 w-full rounded-[9px] border border-input bg-card pl-9 pr-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
             </span>
           </label>
-          <label className="min-w-0 flex-[1_1_12rem] text-xs font-medium text-muted-foreground">
-            Sortieren
-            <select aria-label="Nutzer*innen sortieren" value={sort} onChange={(e) => setSort(e.target.value as UserSort)}
-              className="mt-1 h-10 w-full rounded-[9px] border border-input bg-card px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <option value="registered">Zuletzt registriert</option>
-              <option value="recent">Zuletzt aktiv</option>
-              <option value="inactive">Am längsten inaktiv</option>
-              <option value="active_30">Meiste aktive Tage (30 Tage)</option>
-              <option value="active_total">Meiste aktive Tage (gesamt)</option>
-            </select>
-          </label>
           <label className="min-w-0 flex-[1_1_11rem] text-xs font-medium text-muted-foreground">
-            Aktivität
-            <select aria-label="Aktivität filtern" value={activity} onChange={(e) => setActivity(e.target.value as ActivityFilter)}
+            Sortieren
+            <select aria-label="Konten sortieren" value={sort} onChange={(e) => setSort(e.target.value as UserSort)}
               className="mt-1 h-10 w-full rounded-[9px] border border-input bg-card px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <option value="all">Alle</option>
-              <option value="active_30">In 30 Tagen aktiv</option>
-              <option value="inactive_30">In 30 Tagen inaktiv</option>
-              <option value="never">Noch nie aktiv</option>
+              <option value="recent">Zuletzt aktiv</option>
+              <option value="registered">Zuletzt registriert</option>
+              <option value="inactive">Am längsten inaktiv</option>
+              <option value="active_30">Meiste aktive Tage im Zeitraum</option>
+              <option value="minutes">Meiste Minuten im Zeitraum</option>
+              <option value="active_total">Meiste aktive Tage insgesamt</option>
             </select>
           </label>
-          <label className="flex min-h-10 w-full min-w-0 items-center gap-2 text-sm text-foreground sm:w-auto">
+          <label className="flex min-h-10 min-w-0 items-center gap-2 text-sm text-foreground">
             <input type="checkbox" checked={hideDisabled} onChange={(e) => setHideDisabled(e.target.checked)}
               className="h-4 w-4 shrink-0 accent-primary" />
             Gesperrte ausblenden
           </label>
         </div>
-        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <span role="status" aria-live="polite">{filtered.length === users.length ? `${users.length} Nutzer*innen` : `${filtered.length} von ${users.length} Nutzer*innen`}</span>
-          <span>Aktive Tage zählen Besuche in Web und App je Tag einmal.</span>
-        </div>
-      </Card>
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-      <Card role="region" aria-label="Nutzer*innenliste" className={cn("min-w-0 overflow-hidden p-0", selected != null && "hidden lg:block")}>
-        <div className="divide-y divide-border">
-          {filtered.map((u) => {
-            const sig = activitySignal(u.last_seen);
-            const chips = [
-              u.n_topics > 0 && `${u.n_topics} ${u.n_topics === 1 ? "Thema" : "Themen"}`,
-              u.n_ki > 0 && `${u.n_ki} KI-Fragen`,
-              u.n_subscriptions > 0 && `${u.n_subscriptions} Abos`,
-              u.n_quiz > 0 && "Quiz",
-            ].filter(Boolean) as string[];
-            // Womit gearbeitet wird — steht getrennt von den Inhalts-Chips, weil
-            // es eine andere Art Auskunft ist (Kanal, nicht Menge).
-            const womit = clientKurz(u.clients);
-            return (
-              <a key={u.id} href={`#users?user=${u.id}&detail=${section}`} aria-current={selected === u.id ? "true" : undefined}
-                className={cn("block w-full px-4 py-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
-                  selected === u.id && "bg-accent")}>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {/* Der Name steht vorn, die Adresse blass daneben: Konten
-                        tragen seit 09/2026 einen Namen (Pflicht bei der
-                        Registrierung), und ein Konto ist damit eine Person und
-                        nicht mehr nur eine Adresse. Wer noch keinen hat —
-                        Alt-Bestand —, erscheint weiter unter seiner Adresse. */}
-                    <span className="flex w-full min-w-0 flex-col gap-0.5">
-                      <span className="truncate text-sm font-semibold text-foreground">{u.display_name || u.email}</span>
-                      {u.display_name && <span className="text-xs text-muted-foreground">{u.email}</span>}
-                    </span>
-                    {/* Ein Abzeichen JE Rolle: Seit ein Konto mehrere tragen
-                        kann, verschwiege ein einzelnes „admin" das Ratsmandat
-                        daneben. Die Beschriftung kommt aus dem Katalog, damit
-                        eine neue Rolle hier ohne Codeänderung auftaucht. */}
-                    {(u.roles ?? []).map((r) => (
-                      <span key={r} className="shrink-0 rounded bg-primary/10 px-1.5 text-xs font-semibold text-primary">
-                        {rollenKatalog.find((k) => k.key === r)?.label ?? r}
-                      </span>
-                    ))}
-                    {u.status !== "active" && <span className="shrink-0 rounded bg-amber-500/15 px-1.5 text-xs font-semibold text-amber-700 dark:text-amber-500">{u.status === "disabled" ? "gesperrt" : "wartet"}</span>}
-                    {u.disposable_email && <span className="shrink-0 rounded bg-amber-500/15 px-1.5 text-xs font-semibold text-amber-700 dark:text-amber-500">Wegwerf-Adresse</span>}
-                  </div>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {womit && (
-                      <span className="rounded bg-primary/10 px-1.5 py-px text-xs font-medium text-primary">{womit}</span>
-                    )}
-                    {chips.length ? chips.map((c) => (
-                      <span key={c} className="rounded bg-muted px-1.5 py-px text-xs text-muted-foreground">{c}</span>
-                    )) : <span className="rounded bg-muted px-1.5 py-px text-xs text-muted-foreground">noch nichts angelegt</span>}
-                  </div>
-                </div>
-                <span className="mt-2 inline-flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-                  <span className={cn("h-[7px] w-[7px] rounded-full", sig.dot)} />
-                  {sig.label} · {sort === "active_total" ? `${u.active_days_total} ${u.active_days_total === 1 ? "Tag" : "Tage"} insgesamt` : `${u.active_days_30} ${u.active_days_30 === 1 ? "Tag" : "Tage"} in 30 Tagen`}
-                </span>
-              </a>
-            );
-          })}
-          {!filtered.length && <p className="px-4 py-6 text-center text-sm text-muted-foreground">Keine Nutzer*innen mit diesen Filtern gefunden.</p>}
-        </div>
-      </Card>
+        <p role="status" aria-live="polite" className="mt-3 text-xs text-muted-foreground">
+          {filtered.length === users.length ? `${users.length} Konten` : `${filtered.length} von ${users.length} Konten`}
+        </p>
 
-      {selected != null
-        ? <UserDetailPanel key={selected} userId={selected} isSelf={selected === currentUserId}
-                           rollenKatalog={rollenKatalog} section={section} />
-        : <Card className="hidden p-8 text-center text-sm text-muted-foreground lg:block">Nutzer*in wählen, um Details zu sehen.</Card>}
-      </div>
+        <div role="region" aria-label="Kontenliste" tabIndex={0}
+          className={cn("relative mt-2 overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary", matrixQ.isFetching && "opacity-60")}>
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr>
+                <th scope="col" className={cn(th, "pl-0 text-left")}>Konto</th>
+                <th scope="col" className={cn(th, "text-left")}>{matrix ? `${kurzTag(matrix.start)} bis ${kurzTag(matrix.end)}` : `${tage} Tage`}</th>
+                <th scope="col" className={th}>Zuletzt</th>
+                <th scope="col" className={th}>Tage</th>
+                {ZAHL_SPALTEN.map(([k, label]) => <th key={k} scope="col" className={th}>{label}</th>)}
+                <th scope="col" className={cn(th, "pl-4 text-left")}>Bereiche</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sichtbar.map((u) => {
+                const m = zeilen.get(u.id);
+                const neu = matrix && u.created_at && u.created_at.slice(0, 10) >= matrix.start;
+                const app = Object.entries(u.clients ?? {}).some(([c, n]) => istApp(c) && n > 0);
+                const zuletzt = u.last_seen
+                  ? (matrix && u.last_seen.slice(0, 10) >= matrix.start ? kurzTag(u.last_seen) : formatDate(u.last_seen))
+                  : "–";
+                return (
+                  <tr key={u.id} className="hover:bg-muted/40">
+                    <th scope="row" className="border-t border-border py-2.5 pr-2 text-left font-normal">
+                      <a href={`#users?user=${u.id}&detail=${section}`} className="group block min-w-[11rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                        <span className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-semibold text-foreground group-hover:text-primary">{u.display_name || u.email}</span>
+                          {neu && <span className="rounded-full bg-green-500/10 px-2 text-xs font-semibold text-green-800 dark:text-green-300">neu</span>}
+                          {app && <span className="rounded-full bg-muted px-2 text-xs font-semibold text-muted-foreground">App</span>}
+                          {u.status !== "active" && <span className="rounded-full bg-amber-500/15 px-2 text-xs font-semibold text-amber-800 dark:text-amber-300">{u.status === "disabled" ? "gesperrt" : "wartet"}</span>}
+                          {u.disposable_email && <span className="rounded-full bg-amber-500/15 px-2 text-xs font-semibold text-amber-800 dark:text-amber-300">Wegwerf-Adresse</span>}
+                        </span>
+                        <span className="block text-xs text-muted-foreground">{rolle(u) || "Nutzer*in"}</span>
+                      </a>
+                    </th>
+                    <td className={cn(td, "text-left")}>{m ? <Streifen aktiv={m.active} tage={matrix!.days} /> : null}</td>
+                    <td className={td}>{zuletzt}</td>
+                    <td className={td}>{m?.active.length || ""}</td>
+                    {ZAHL_SPALTEN.map(([k]) => <td key={k} className={td}>{(m?.[k] as number) || ""}</td>)}
+                    <td className="min-w-[9rem] border-t border-border py-2.5 pl-4 text-left text-xs text-muted-foreground">
+                      {m && m.areas.length > 0 && <>{m.areas.slice(0, 3).join(", ")}{m.areas.length > 3 && ` +${m.areas.length - 3}`}</>}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {!filtered.length && <p className="px-4 py-6 text-center text-sm text-muted-foreground">Keine Konten mit diesen Filtern gefunden.</p>}
+        </div>
+        {filtered.length > SEITE && !alle && (
+          <div className="mt-2 text-right">
+            <Button variant="ghost" size="sm" onClick={() => setAlle(true)}>Alle {filtered.length} anzeigen</Button>
+          </div>
+        )}
+        <p className="mt-3 text-xs text-muted-foreground">
+          Ein Tag zählt als aktiv, wenn das Konto in Web oder App angemeldet war. Zugestellt: Benachrichtigungen per E-Mail oder Push.
+        </p>
+      </Card>
     </div>
   );
 }
@@ -249,7 +302,6 @@ function UserDetailPanel({ userId, isSelf, rollenKatalog, section }: {
   const fuehrend = hauptClient((data.clients ?? {}) as Record<string, number>);
   return (
     <Card className="min-w-0 p-4 sm:p-5 [overflow-wrap:anywhere]">
-      <a href="#users" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-primary lg:hidden"><ArrowLeft className="h-4 w-4" aria-hidden />Zur Kontenliste</a>
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 font-display text-base font-bold text-primary">{(data.display_name || data.email)[0].toUpperCase()}</span>
         <div className="min-w-0 flex-1">
