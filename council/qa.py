@@ -6969,6 +6969,19 @@ ANSCHLUSS_REGEL = (
     "dann kurz, was stattdessen belegt ist — statt die alte Antwort noch einmal zu geben."
 )
 
+#: A follow-up reaches the answer model as the user typed it ("Und woher kommt
+#: das Geld?"). The analysis has already resolved it for the search ("Aus
+#: welcher Quelle stammen die 604.000 Euro für die weitere Planung …?") — the
+#: answer never saw that, and with the decision on those 604.000 Euro in its
+#: context it explained how the whole stadium is paid for (loop
+#: ``dez19-pipeline``, 19.12.2026).
+ANSCHLUSS_GEMEINT = (
+    "Aus dem Gespräch aufgelöst heißt die neue Frage: „{gemeint}“ Beantworte genau "
+    "diese Frage. Meint sie einen Teil eines größeren Vorhabens — einen Betrag, eine "
+    "Maßnahme, einen einzelnen Beschluss —, bleib bei diesem Teil und nimm die "
+    "Antwort aus dem Beschluss dazu; Angaben zum ganzen Vorhaben beantworten sie nicht."
+)
+
 #: Wenige und schwache Treffer → der Ton muss mitgehen. Ohne diese Regel klingt
 #: eine dünn belegte Antwort wie eine gut belegte; genau daran hing das einzige
 #: begründete 👎 („Falschinfo").
@@ -7373,10 +7386,17 @@ def _answer_messages(question: str, candidates: list[dict], typ: str = "topic",
                      # kein thematisch passender Beschluss vorliegt.
                      latest_override: Any = _LATEST_AUTO,
                      # Schalter ``antwort-tabellen`` und Web-Client — per NAME.
-                     tabellen: bool = False) -> tuple[list[dict], dict]:
+                     tabellen: bool = False,
+                     # The follow-up as the analysis resolved it — per NAME.
+                     gemeint: str = "") -> tuple[list[dict], dict]:
     vtext = _verlauf_zeilen(verlauf_ohne_dieselbe_frage(verlauf, question))
+    gemeint = " ".join((gemeint or "").split())[:300]
+    if gemeint and _falte(gemeint) == _falte(question):
+        gemeint = ""
     gespraech = (f"Dies ist eine Anschlussfrage in einem Gespräch. Bisher:\n{vtext}\n"
-                 f"{ANSCHLUSS_REGEL}\n\n"
+                 f"{ANSCHLUSS_REGEL}\n"
+                 + (ANSCHLUSS_GEMEINT.format(gemeint=gemeint) + "\n" if gemeint else "")
+                 + "\n"
                  if vtext else "")
     gespraech += screen_block(screen)
     geld = _geld_vereinheitlichen(geld, haushalt, taxes, tax_capacity)
@@ -7668,7 +7688,8 @@ def answer_question(question: str, candidates: list[dict], model: str = MODEL, t
                   screen: dict | None = None, akte: dict | None = None,
                   rules_block: str = "", election_block: str = "",
                   extra_block: str = "", overview: bool = False, archive: str = "",
-                  latest_override: Any = _LATEST_AUTO, tabellen: bool = False):
+                  latest_override: Any = _LATEST_AUTO, tabellen: bool = False,
+                  gemeint: str = ""):
     """Synthesise an answer from retrieved candidates. Returns ``(answer, cited_ids)``."""
     messages, extra = _answer_messages(question, candidates, typ, model, presse, verlauf,
                                        haushalt, debatten, anlagen, gross, steckbriefe, duenn, eng,
@@ -7684,7 +7705,7 @@ def answer_question(question: str, candidates: list[dict], model: str = MODEL, t
                                        election_block=election_block,
                                        extra_block=extra_block, overview=overview,
                                        archive=archive, latest_override=latest_override,
-                                       tabellen=tabellen)
+                                       tabellen=tabellen, gemeint=gemeint)
     resp = llm.chat_complete(model=model, _feature="qa_answer", temperature=0.2,
                              max_tokens=_answer_tokens(typ, gross, eng), timeout=ANTWORT_FRIST_S,
                              messages=messages, **extra)
@@ -7705,7 +7726,8 @@ def answer_stream(question: str, candidates: list[dict], model: str = MODEL, typ
                   screen: dict | None = None, akte: dict | None = None,
                   rules_block: str = "", election_block: str = "",
                   extra_block: str = "", overview: bool = False, archive: str = "",
-                  latest_override: Any = _LATEST_AUTO, tabellen: bool = False):
+                  latest_override: Any = _LATEST_AUTO, tabellen: bool = False,
+                  gemeint: str = ""):
     """Stream the answer text deltas (same prompt/context as answer_question) so the
     UI can render the answer as it is written. Citation resolution is the caller's
     job once the full text is assembled (see resolve_citations)."""
@@ -7723,7 +7745,7 @@ def answer_stream(question: str, candidates: list[dict], model: str = MODEL, typ
                                        election_block=election_block,
                                        extra_block=extra_block, overview=overview,
                                        archive=archive, latest_override=latest_override,
-                                       tabellen=tabellen)
+                                       tabellen=tabellen, gemeint=gemeint)
     yield from llm.chat_stream(model=model, _feature="qa_answer", temperature=0.2,
                                max_tokens=_answer_tokens(typ, gross, eng), timeout=ANTWORT_FRIST_S,
                                messages=messages, **extra)

@@ -8004,7 +8004,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           extra_block=extra_block,
                                           overview=overview, archive=archive_prompt,
                                           latest_override=latest_topic_override,
-                                          tabellen=tabellen))
+                                          tabellen=tabellen,
+                                          gemeint=q_suche if verlauf else ""))
             try:
                 for delta in strom:
                     if not buf and delta:
@@ -8048,7 +8049,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           extra_block=extra_block,
                                           overview=overview, archive=archive_prompt,
                                           latest_override=latest_topic_override,
-                                          tabellen=tabellen))
+                                          tabellen=tabellen,
+                                          gemeint=q_suche if verlauf else ""))
                     buf = ans
                     yield _sse({"type": "replace", "text": qa.split_followups(ans)[0]})
                     sent = len(ans)
