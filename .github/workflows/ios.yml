@@ -19,7 +19,7 @@ on:
       - '.github/workflows/ios.yml'
 
 jobs:
-  build:
+  api-tests:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
@@ -29,32 +29,6 @@ jobs:
       - name: Xcode-Version ermitteln
         id: xcode-ver
         run: echo "ver=$(xcodebuild -version | tr '\n' '-' | tr ' ' '_')" >> "$GITHUB_OUTPUT"
-      - name: Simulator wählen und vorbooten
-        run: |
-          DEVICE_ID="$(xcrun simctl list devices available -j | jq -r '
-            .devices
-            | to_entries
-            | map(select(.key | test("SimRuntime\\.iOS-[0-9]+-[0-9]+$")))
-            | sort_by(.key | capture("iOS-(?<maj>[0-9]+)-(?<min>[0-9]+)$") | [(.maj | tonumber), (.min | tonumber)])
-            | last
-            | .value[]
-            | select(.isAvailable == true and (.name | startswith("iPhone")))
-            | .udid' | head -n 1)"
-          test -n "$DEVICE_ID"
-          echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
-          # Asynchron starten, damit Boot und Build parallel laufen.
-          xcrun simctl boot "$DEVICE_ID" || true
-      - name: XcodeGen laden (Release-Archiv)
-        run: |
-          url="https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip"
-          expected="85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b"
-          curl -fsSL "$url" -o "$RUNNER_TEMP/xcodegen.zip"
-          echo "$expected  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
-          unzip -q -o "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
-      - name: Generate project
-        working-directory: ios
-        run: xcodegen generate
       - name: Cache SwiftPM (RatslotseAPI)
         uses: actions/cache@v6
         with:
@@ -69,15 +43,46 @@ jobs:
         run: swift test
       - name: Quell-mtimes für SwiftPM sichern
         run: python3 scripts/ci_mtimes.py save ios/Packages/RatslotseAPI/.build/.src-mtimes.json ios/Packages/RatslotseAPI
+
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: latest-stable
+      - name: Xcode-Version ermitteln
+        id: xcode-ver
+        run: echo "ver=$(xcodebuild -version | tr '\n' '-' | tr ' ' '_')" >> "$GITHUB_OUTPUT"
+      - name: XcodeGen laden (Release-Archiv)
+        run: |
+          url="https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip"
+          expected="85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b"
+          curl -fsSL "$url" -o "$RUNNER_TEMP/xcodegen.zip"
+          echo "$expected  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q -o "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: Generate project
+        working-directory: ios
+        run: xcodegen generate
       - name: Cache DerivedData
         uses: actions/cache@v6
         with:
           path: ios/.derivedData
-          key: ios-dd-v2-${{ runner.os }}-${{ steps.xcode-ver.outputs.ver }}-${{ hashFiles('ios/**/*.swift', 'ios/project.yml', 'ios/Packages/**/Package.swift', 'ios/Resources/**') }}
+          key: ios-dd-v3-${{ runner.os }}-${{ steps.xcode-ver.outputs.ver }}-${{ hashFiles('ios/**/*.swift', 'ios/project.yml', 'ios/Packages/**/Package.swift', 'ios/Resources/**') }}
           restore-keys: |
-            ios-dd-v2-${{ runner.os }}-${{ steps.xcode-ver.outputs.ver }}-
+            ios-dd-v3-${{ runner.os }}-${{ steps.xcode-ver.outputs.ver }}-
       - name: Quell-mtimes für DerivedData wiederherstellen
         run: python3 scripts/ci_mtimes.py restore ios/.derivedData/.src-mtimes.json
+      - name: Simulator wählen und vorbooten
+        run: |
+          DEVICE_ID="$(xcrun simctl list devices available -j | jq -r '
+            ([.devices | to_entries[] | select(.key | contains("SimRuntime.iOS-18-")) | .value[] | select(.isAvailable == true and (.name | startswith("iPhone")))]
+            + [.devices[][] | select(.isAvailable == true and (.name | startswith("iPhone")))])
+            | first | .udid // empty')"
+          test -n "$DEVICE_ID"
+          echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEVICE_ID" || true
       # EINMAL bauen, dann testen (`build-for-testing` / `test-without-building`
       # auf demselben Ziel und DerivedData). `-parallel-testing-enabled NO`
       # verhindert das Klonen eines zweiten kalten Simulators für 38 Tests.
