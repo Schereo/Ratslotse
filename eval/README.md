@@ -132,13 +132,14 @@ November brachten sie nichts, und der Grund war nur aus Commits zu rekonstruiere
 
 ### Lesewert: wie gut sich eine Antwort liest (12/2026)
 
-Die Abdeckung der Gold-Läufe zählt Pflichtfakten und belohnt damit Länge. An
-den 23 Berichtspaaren von `plus-basis` (GPT-6 Luna gegen GPT-6.2 Sol aus
-Bausteinen) sah sie nur in 8 von 18 von Hand entschiedenen Paaren denselben
-Bericht vorn wie ein Leser; der Leser zog in 14 Fällen den kürzeren vor. Die
-Abdeckung bleibt deshalb Diagnose für die Suche. **Zielgröße für die Antwort
-ist der Lesewert** (`eval/lesewert.py`), Kernfakten und Verstöße bleiben
-Sperren aus dem Fakten-Richter.
+Die Abdeckung der Gold-Läufe zählt Pflichtfakten und belohnt damit Länge: Von
+zwei Antworten zur selben Frage, die ein Leser klar unterscheidet, sieht sie
+nur in 27 % der Fälle dieselbe vorn. Sie bleibt deshalb Diagnose für die Suche.
+**Zielgröße für die Schreibweise ist der Lesewert** (`eval/lesewert.py`).
+
+**Zwei Messgeräte, zwei Aufgaben.** Der Lesewert sieht, wie etwas geschrieben
+ist — nicht, ob es stimmt und ob die Suche den Beschluss gefunden hat. Das
+sagt der Fakten-Richter (Kernfakten, Verstöße). Immer beide lesen.
 
 Der Richter (Claude Haiku 5.5) vergibt keine Noten. Er hält fest, was er
 sieht, und `lesewert.grade` rechnet daraus fünf Noten von 1 bis 5 — dort
@@ -146,34 +147,80 @@ stehen alle Stellschrauben:
 
 | Kriterium | Beobachtung des Richters | Note |
 |---|---|---|
-| `answer_first` | beantwortet der erste Absatz die Frage: konkret, teilweise, ausweichend | 5 / 3 / 1 |
+| `answer_first` | beantwortet der erste Absatz die Frage: konkret, teilweise, Fehlanzeige, ausweichend | 5 / 3 / 1 / 1 |
 | `selection` | Anteil der Abschnitte, die Beiwerk sind | 5 bei keinem, je Stufe (20, 40, 60 %) eine Note weniger |
 | `clarity` | Zahl der Absicherungssätze („geht aus den Unterlagen nicht hervor“) | 5 bis einer, dann 2 / 4 / 6 |
-| `length` | Wörter gegen das Budget (`WORD_BUDGET`: Punktfrage 150, Stand und Verlauf 300) | 5 im Budget, 1 ab dem Doppelten |
+| `length` | Wörter in festen Stufen (`WORD_STEPS`) | 5 bis 250, dann 350 / 450 / 550 |
 | `form` | Kernaussage oben für sich; der Kern im passenden Element (Tabelle, Zeitleiste, Liste, Kennzahl); keine Textblöcke; keine leere Form | 1 + bis zu 4 Punkte |
 
 `form` ist Tims Zielangabe vom 18.12.2026: Antworten sollen gegliedert sein
 wie eine gut gebaute Chat-Antwort, mit Hervorhebungen und dem passenden
-Element je Inhalt. Der Lesewert ist das Mittel der fünf Noten auf 0–1.
+Element je Inhalt. Der Lesewert ist das Mittel der fünf Noten auf 0–1 —
+**höchstens 0,25** (`NO_ANSWER_CAP`), wenn der Text die Frage nicht
+beantwortet (Absage, „nichts dokumentiert“, andere Frage) oder mitten im Satz
+abbricht. Ohne den Deckel bekam „Dazu liegt nichts vor.“ 0,59 bis 0,72: kurz,
+aufgeräumt, leer.
 
 ```bash
-python eval/lesewert.py eichen                  # Richter gegen die Handnoten, ≈ 12 ct
-python eval/lesewert.py eichen --teil holdout   # nur die zurückgehaltene Hälfte
-python eval/lesewert.py nachwerten eval/results/deep_gold/plus-basis-b1.json   # vorhandene Berichte, ohne neue Antworten
+python eval/lesewert.py eichen                  # Richter gegen alle Handnoten; aus dem Zwischenspeicher ≈ 0 ct, frisch ≈ 50 ct
+python eval/lesewert.py eichen --teil holdout   # nur die Texte, die nach dem Einfrieren gelesen wurden
+python eval/lesewert.py eichen --frisch         # Zwischenspeicher übergehen: misst das Rauschen des Richters
+python eval/lesewert.py nachwerten eval/results/deep_gold/plus-basis-b1.json   # vorhandene Berichte, ohne neue Antworten (≈ 0,25 ct je Text)
 ```
 
-- **Eichmenge:** `eval/hand_ratings/plus-basis.json` — je Text eine Handnote
-  für den Inhalt und eine für die Form (ein Leser, nicht blind: die Form
-  verrät das Modell). Die Texte bleiben in den Rohergebnissen.
-- **Zwei Hälften:** `lesewert.part_of` teilt die Fälle fest in `tune` und
-  `holdout`. Prompt und Stellschrauben wurden nur an `tune` gesetzt; wer sie
-  ändert, liest `holdout` einmal am Ende.
-- **Stand der Eichung** steht im Admin-Panel unter *Benchmarks → Gründliche
-  Recherche → Lesewert-Richter gegen Handnoten* (`eval/runs/lesewert-eichung/`).
-- **Was noch nicht trägt:** `selection` hängt bisher nicht an der Handnote,
-  und `length` trennt die beiden Systeme, aber nicht die Berichte eines
-  Systems untereinander. Die Gold-Läufe schreiben den Lesewert noch nicht
-  selbst in ihre Laufkarte.
+**So liest man ihn**
+
+- **Als Mittel über einen Lauf, nicht als Urteil über einen Text.** Zwei
+  Schreiber (Modell, Prompt, Bauweise) über dieselben Fragen vergleichen, ab
+  sieben Fragen, besser 23. Zwei Läufe über dieselben Texte weichen je Text im
+  Mittel um 0,04 ab (höchstens 0,15); im Mittel über n Texte also um etwa
+  0,04/√n. Ein Unterschied unter 0,05 zwischen zwei einzelnen Texten sagt nichts.
+- **Immer mit Wortzahl und Fakten-Richter.** Ein selbstbewusster Einzeiler mit
+  erfundenem Datum liest sich tadellos.
+
+**Stand der Eichung (19.12.2026)** — 187 Texte aus acht Gold-Läufen in
+`eval/hand_ratings/`, je Text eine Handnote für Inhalt und Form. 94 davon
+(`part: tune`) haben Prompt und Stellschrauben gesehen; 93 (`holdout`) wurden
+erst danach blind gelesen: Blätter gemischt, Schlüssel erst nach der Wertung
+geöffnet. Auf diesen 93:
+
+| Frage | Lesewert | zum Vergleich |
+|---|---|---|
+| Zwei Schreiber im selben Lauf: denselben vorn wie der Leser? | 11 von 13 | — |
+| Zwei Texte zur selben Frage, vom Leser klar unterschieden (≥ 1 Note) | 47 von 58 | „der kürzere gewinnt“ 52 von 58, Abdeckung 27 % |
+| Zusammenhang mit der Handnote über alle Texte | 0,65 | Kürze 0,38 |
+| … innerhalb eines Schreibers | 0,56 | Kürze −0,07 |
+| Gebaute leere Antworten (Absage, „nichts da“, andere Frage, abgebrochen) | 12 von 12 gedeckelt | vor dem Deckel 0,47 bis 1,00 |
+| Echte Fehlanzeigen aus den Läufen | 3 von 6 gedeckelt | — |
+
+Die laufenden Zahlen stehen im Admin-Panel unter *Benchmarks → Gründliche
+Recherche → Lesewert-Richter gegen Handnoten* (`eval/runs/lesewert-eichung/`).
+
+**Was er nicht sieht**
+
+- **Lang und aufgeräumt gegen lang und zerfasert.** Beide falschen
+  Schreiber-Vergleiche sind GPT-6 Luna gegen den langen Planer: von Hand 3,4
+  gegen 2,6, Lesewert 0,63 gegen 0,63. Textwände und Listen aus ganzen
+  Absätzen zählt er nicht.
+- **Fehlanzeigen mit Beiwerk.** „Kein Beschluss dokumentiert; angekündigt war
+  eine Sitzung“ gilt ihm als Teilantwort (0,41 bis 0,66 statt höchstens 0,25).
+- **„Kürzer gewinnt“ ist bei Paaren genauso gut.** In diesen Läufen schrieben
+  die besseren Schreiber kürzer. Der Lesewert ist trotzdem die bessere Zahl:
+  Er folgt der Handnote über alle Texte, belohnt den leeren Einzeiler nicht
+  und sagt, woran es liegt (fünf Noten statt einer Wortzahl).
+- **`selection` trägt nichts:** Der Richter findet bei jedem Schreiber rund
+  ein Fünftel Beiwerk.
+- **Ein Leser, ein Claude-Modell** — und die Schreiber sind trotz Blindlesen
+  an ihrer Form zu erkennen. Für kurze Antworten aus „Frag den Rat“ ist die
+  Längenskala nicht geprüft.
+
+**Wer Prompt oder Stellschrauben ändert,** dreht nur an `tune`, schlägt die
+`holdout`-Dateien danach zu `tune` und liest neue Texte blind. Geprüft und
+verworfen (19.12.2026, an `tune` entschieden): ein Kriterium streichen,
+`selection` nach Wörtern wichten, Textwände per Code zählen, statt des Mittels
+die schwächste Note, die zwei schwächsten oder das geometrische Mittel — nichts
+davon stimmte öfter mit der Handnote überein. Die Gold-Läufe schreiben den
+Lesewert noch nicht selbst in ihre Laufkarte.
 
 ### Fakten-Eval: Kontextfehler und Modellfehler getrennt (09/2026)
 

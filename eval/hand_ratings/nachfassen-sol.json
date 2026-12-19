@@ -1,0 +1,183 @@
+{
+ "about": "Derselbe Schreiber (GPT-6.2 Sol aus Bausteinen), zweimal zur selben Frage: ohne und mit Nachfassen der Suche (Lauf plus-basis, 06.12.2026). Die Texte unterscheiden sich im Material, kaum in der Schreibweise.",
+ "read_by": "Claude (Fable 5.2), 19.12.2026 — blind: je Frage zwei Texte in zufälliger Reihenfolge als A und B, der Schlüssel lag bis nach der Wertung verdeckt",
+ "criteria": {
+  "rating": "1–5 overall: does the first paragraph answer the question; selection instead of completeness; nothing misleading; length and readability (Tim, 06.12.2026)",
+  "form": "1–5: structure, emphasis and the fitting element for each kind of content — table, timeline, list, highlighted figure; no wall of text, no form without content (Tim, 18.12.2026)"
+ },
+ "blind": true,
+ "part": "tune",
+ "raw": [
+  "eval/results/deep_gold/plus-basis-probe.json",
+  "eval/results/deep_gold/plus-basis-a.json",
+  "eval/results/deep_gold/plus-basis-b1.json",
+  "eval/results/deep_gold/plus-basis-b2.json"
+ ],
+ "variants": {
+  "vorher": "einzug:openai/gpt-6.2-sol@vorher",
+  "nachher": "einzug:openai/gpt-6.2-sol"
+ },
+ "writers": {
+  "vorher": "sol",
+  "nachher": "sol"
+ },
+ "cases": [
+  {
+   "id": "parkgebuehren-einnahmen-soll-ist",
+   "question": "Wie hoch sind die Einnahmen durch die Parkgebühren im Jahr, und weicht das Ist vom Plan ab?",
+   "vorher": {
+    "rating": 4.5,
+    "form": 4.5
+   },
+   "nachher": {
+    "rating": 4.5,
+    "form": 4.5
+   },
+   "why": "fast gleich: Zahl oben, Tabelle; vorher mit Umsatzsteuer-Ausblick, nachher straffer"
+  },
+  {
+   "id": "zweckentfremdungssatzung-fraktionen",
+   "question": "Wie stehen die Fraktionen im Oldenburger Rat zu einer Zweckentfremdungssatzung gegen Wohnungsleerstand?",
+   "vorher": {
+    "rating": 4.0,
+    "form": 4.5
+   },
+   "nachher": {
+    "rating": 4.5,
+    "form": 4.5
+   },
+   "why": "beide Positionsliste mit Haltung; nachher hat die FDP-Position 2026, vorher nur 2022"
+  },
+  {
+   "id": "schlossplatz-spielplatz-stand",
+   "question": "Wie ist der Stand beim Spielplatz auf dem Schlossplatz?",
+   "vorher": {
+    "rating": 3.5,
+    "form": 4.0
+   },
+   "nachher": {
+    "rating": 3.5,
+    "form": 4.0
+   },
+   "why": "praktisch gleich; beiden fehlt die Verwaltungsaussage vom April 2026"
+  },
+  {
+   "id": "behrens-baumschutz",
+   "question": "Was hat Paul Behrens (SPD) im Rat und im Umweltausschuss zum Baumschutz gesagt und beantragt?",
+   "vorher": {
+    "rating": 4.0,
+    "form": 4.0
+   },
+   "nachher": {
+    "rating": 4.5,
+    "form": 4.5
+   },
+   "why": "nachher trennt Rat und Ausschuss wie die Frage und hat den Platanen-Antrag; vorher eine Sammelliste ohne ihn"
+  },
+  {
+   "id": "boellerverbot-kein-beschluss",
+   "question": "Hat Oldenburg ein Böllerverbot oder Verbotszonen für Silvesterfeuerwerk beschlossen?",
+   "vorher": {
+    "rating": 4.5,
+    "form": 4.5
+   },
+   "nachher": {
+    "rating": 3.5,
+    "form": 3.5
+   },
+   "why": "beide 'Nein.' oben; vorher erklärt die geltenden Verbote, nachher zeigt eine rohe Verfahrenskarte und einen Ein-Satz-Abschnitt"
+  },
+  {
+   "id": "asuk-2026-02-12-beschluesse",
+   "question": "Was hat der Ausschuss für Stadtgrün, Umwelt und Klima am 12. Februar 2026 beschlossen?",
+   "vorher": {
+    "rating": 1.5,
+    "form": 2.0,
+    "no_answer": true
+   },
+   "nachher": {
+    "rating": 5.0,
+    "form": 5.0
+   },
+   "why": "vorher findet keinen Beschluss; nachher nennt vier Beschlüsse als Liste mit Ergebnis"
+  },
+  {
+   "id": "waermewende-beirat",
+   "question": "Was hat der Rat zum Wärmewende-Beirat beschlossen?",
+   "vorher": {
+    "rating": 4.0,
+    "form": 3.5
+   },
+   "nachher": {
+    "rating": 4.0,
+    "form": 4.0
+   },
+   "why": "fast gleich; vorher kürzer mit einem Textblock, nachher mit Liste, aber zwei Ein-Satz-Abschnitten"
+  },
+  {
+   "id": "dreifeldhalle-fliegerhorst-antrag",
+   "question": "Was wurde aus dem CDU-Antrag für eine Dreifeldhalle auf dem Fliegerhorst?",
+   "vorher": {
+    "rating": 3.5,
+    "form": 3.5
+   },
+   "nachher": {
+    "rating": 3.5,
+    "form": 3.5
+   },
+   "why": "fast gleich; beide mit rohen Verfahrenskarten, Datum des Ratsbeschlusses nicht im Einstieg"
+  },
+  {
+   "id": "klinikum-buergschaften-stand",
+   "question": "Wie steht es um die Bürgschaften und Finanzhilfen der Stadt für das Klinikum Oldenburg?",
+   "vorher": {
+    "rating": 3.5,
+    "form": 3.5
+   },
+   "nachher": {
+    "rating": 4.5,
+    "form": 4.5
+   },
+   "why": "nachher nennt oben Hilfen und Bürgschaft, erklärt die Bedeutung früh, keine rohen Verfahrenskarten"
+  },
+  {
+   "id": "fliegerhorst-entlastungsstrasse-bplan-beschluss",
+   "question": "Wann hat der Rat den Bebauungsplan für die Entlastungsstraße am Fliegerhorst beschlossen?",
+   "vorher": {
+    "rating": 4.5,
+    "form": 4.5
+   },
+   "nachher": {
+    "rating": 4.5,
+    "form": 4.5
+   },
+   "why": "praktisch gleich: Datum in einem Satz, Zeitleiste"
+  },
+  {
+   "id": "grundschule-wechloy-stand",
+   "question": "Was passiert in Wechloy mit der Grundschule?",
+   "vorher": {
+    "rating": 3.0,
+    "form": 2.5
+   },
+   "nachher": {
+    "rating": 3.0,
+    "form": 2.5
+   },
+   "why": "beide mit drei rohen Verfahrenskarten (neun Zeilen Vertagungen); Ablehnung des Neubaus steht nur in der Karte"
+  },
+  {
+   "id": "trinkwasserspender-draussen",
+   "question": "Wann kommen öffentliche Trinkwasserspender in Oldenburg?",
+   "vorher": {
+    "rating": 3.0,
+    "form": 3.5
+   },
+   "nachher": {
+    "rating": 4.5,
+    "form": 4.0
+   },
+   "why": "nachher nennt den Zeitanker (nach dem Klimaanpassungskonzept 2027), vorher nur 'nicht belegt'"
+  }
+ ]
+}

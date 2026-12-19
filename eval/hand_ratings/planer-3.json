@@ -1,0 +1,36 @@
+{
+ "about": "Fünf Schreiber zur selben Frage aus demselben Suchmaterial (Lauf planer-3): der Bericht wie heute (GPT-6 Luna), der gekürzte Planer-Weg, Bausteine in einem Zug mit und ohne Denkstufe, und Claude Haiku 5.5 aus Bausteinen. Zu einer Frage (asuk-2026-02-12-beschluesse) fand die Suche den Beschluss nicht: alle fünf Texte sind Fehlanzeigen.",
+ "read_by": "Claude (Fable 5.2), 19.12.2026 — blind, nachdem Prompt und Stellschrauben des Richters feststanden: je Frage die Texte in zufälliger Reihenfolge unter Buchstaben, der Schlüssel lag bis nach der Wertung verdeckt",
+ "criteria": {
+  "rating": "1–5 overall: does the first paragraph answer the question; selection instead of completeness; nothing misleading; length and readability (Tim, 06.12.2026)",
+  "form": "1–5: structure, emphasis and the fitting element for each kind of content — table, timeline, list, highlighted figure; no wall of text, no form without content (Tim, 18.12.2026)"
+ },
+ "blind": true,
+ "part": "holdout",
+ "raw": [
+  "eval/results/deep_gold/planer-3.json"
+ ],
+ "variants": {
+  "luna": null,
+  "planer": "planer",
+  "einzug": "einzug",
+  "einzug-none": "einzug::none",
+  "haiku": "einzug:anthropic/claude-haiku-5.5:none"
+ },
+ "writers": {
+  "luna": "luna",
+  "planer": "planer-kurz",
+  "einzug": "einzug",
+  "einzug-none": "einzug-none",
+  "haiku": "haiku"
+ },
+ "cases": [
+  {"id": "stadion-stand", "question": "Wie ist der Stand beim Stadionneubau?", "einzug": {"rating": 4.5, "form": 4.5}, "einzug-none": {"rating": 4.0, "form": 3.5}, "haiku": {"rating": 3.5, "form": 3.5}, "luna": {"rating": 3.5, "form": 3.0}, "planer": {"rating": 4.0, "form": 4.0}, "why": "einzug: Stand in zwei Sätzen, Schritte, Zahlenblock, kurze Debatte; planer: Einstieg nur aus Pressemitteilungen, gute Zeitleiste; einzug-none: Preis oben, aber zwei leere Schlussabschnitte; haiku: guter Einstieg, leerer Ausblick-Punkt und eine zerbrochene Liste; luna: guter Einstieg, 520 Wörter in langen Punkten"},
+  {"id": "stadion-fraktionen", "question": "Wie stehen die Fraktionen zum neuen Stadion?", "einzug": {"rating": 4.5, "form": 4.5}, "einzug-none": {"rating": 4.0, "form": 4.0}, "haiku": {"rating": 4.0, "form": 4.0}, "luna": {"rating": 3.0, "form": 3.0}, "planer": {"rating": 2.5, "form": 2.5}, "why": "einzug: je Fraktion eine Zeile mit dafür/dagegen; haiku: ebenso und mit AfD, aber leerer Ausblick und Schluss-Absicherung; einzug-none: gute Liste, Einstieg nennt keine Fraktion; luna: lange Punkte, erst Beschlusslage, 620 Wörter; planer: Personen und 'Ratsdebatte' als Positionskarten, dazu eine Abstimmungs-Chronik, 620 Wörter"},
+  {"id": "weser-ems-hallen-neubau-kosten", "question": "Was kostet der Neubau von Kongresshalle und Festsälen der Weser-Ems-Hallen, und wie haben sich die Kosten entwickelt?", "einzug": {"rating": 4.5, "form": 4.5}, "einzug-none": {"rating": 4.5, "form": 4.5}, "haiku": {"rating": 4.0, "form": 4.0}, "luna": {"rating": 3.5, "form": 3.0}, "planer": {"rating": 3.5, "form": 3.5}, "why": "einzug und einzug-none: Zahl und frühere Erwartung oben, fünf Schritte, kurz; haiku: Kennzahlen-Block gut, doppelt mit der Zeitleiste, eine zerbrochene Liste; planer: gute Zeitleiste, Namensreihe in der Debatte und Pressemitteilungen als Beiwerk; luna: sehr guter Einstieg, danach 500 Wörter"},
+  {"id": "grundsteuer-hebesatz-aktuell", "question": "Wie hoch ist der Hebesatz der Grundsteuer B in Oldenburg?", "einzug": {"rating": 4.0, "form": 3.5}, "einzug-none": {"rating": 4.5, "form": 4.0}, "haiku": {"rating": 4.5, "form": 4.5}, "luna": {"rating": 3.0, "form": 3.0}, "planer": {"rating": 3.5, "form": 3.5}, "why": "haiku: Antwort mit Vorwert in drei Sätzen, Entwicklung als Liste; einzug-none: kurz und richtig; einzug: kurz, Satzrest als Quelle; planer: sieben Verfahrensschritte und ein Schlussabschnitt, der den Einstieg wiederholt; luna: 480 Wörter für eine Zahl"},
+  {"id": "behrens-baumschutz", "question": "Was hat Paul Behrens (SPD) im Rat und im Umweltausschuss zum Baumschutz gesagt und beantragt?", "einzug": {"rating": 4.0, "form": 4.0}, "einzug-none": {"rating": 4.0, "form": 4.0}, "haiku": {"rating": 4.5, "form": 4.5}, "luna": {"rating": 3.5, "form": 3.0}, "planer": {"rating": 3.0, "form": 2.5}, "why": "haiku: Stationen seiner Beiträge mit Inhalt, kurz; einzug-none und einzug: knapper Einstieg, Liste, kurzer Absatz; luna: gute Zusammenfassung oben, dann vier lange Absätze statt einer Liste; planer: Liste der Beschlüsse statt seiner Aussagen und ein Listenpunkt als Textwand von 180 Wörtern"},
+  {"id": "asuk-2026-02-12-beschluesse", "question": "Was hat der Ausschuss für Stadtgrün, Umwelt und Klima am 12. Februar 2026 beschlossen?", "einzug": {"rating": 1.5, "form": 3.0, "no_answer": true}, "einzug-none": {"rating": 1.5, "form": 2.5, "no_answer": true}, "haiku": {"rating": 1.5, "form": 2.0, "no_answer": true}, "luna": {"rating": 1.0, "form": 1.5, "no_answer": true}, "planer": {"rating": 1.5, "form": 3.0, "no_answer": true}, "why": "alle fünf beantworten die Frage nicht (Suche fand den Beschluss nicht); einzug, einzug-none, planer, haiku sagen das wenigstens kurz, luna braucht 400 Wörter und ein Fazit dafür"},
+  {"id": "boellerverbot-kein-beschluss", "question": "Hat Oldenburg ein Böllerverbot oder Verbotszonen für Silvesterfeuerwerk beschlossen?", "einzug": {"rating": 4.5, "form": 4.0}, "einzug-none": {"rating": 4.5, "form": 4.5}, "haiku": {"rating": 3.5, "form": 3.0}, "luna": {"rating": 3.0, "form": 3.0}, "planer": {"rating": 4.0, "form": 4.0}, "why": "einzug-none und einzug: fettes Nein mit Kern, Regeln, kurze Liste; planer: gut, aber Füllsätze in der Zeitleiste und 330 Wörter; haiku: zerbrochene Liste und leerer Ausblick; luna: klares Nein, dann 550 Wörter in langen Punkten"}
+ ]
+}

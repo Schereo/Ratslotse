@@ -292,5 +292,11 @@
     "form": 2.5
    }
   }
- ]
+ ],
+ "blind": false,
+ "part": "tune",
+ "writers": {
+  "luna": "luna",
+  "sol": "sol"
+ }
 }

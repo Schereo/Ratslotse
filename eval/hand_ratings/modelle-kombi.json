@@ -1,0 +1,34 @@
+{
+ "about": "Vier Schreiber zur selben Frage aus demselben Suchmaterial (Lauf modelle-kombi): der Bericht wie heute (GPT-6 Luna), GPT-6.2 Sol (low) und GPT-6.1 Terra aus Bausteinen, und der Planer-Weg (Sol plant, Luna schreibt). Hier unterscheiden sich die Texte in der Schreibweise, kaum im Material.",
+ "read_by": "Claude (Fable 5.2), 19.12.2026 — blind, nachdem Prompt und Stellschrauben des Richters feststanden: je Frage die Texte in zufälliger Reihenfolge unter Buchstaben, der Schlüssel lag bis nach der Wertung verdeckt",
+ "criteria": {
+  "rating": "1–5 overall: does the first paragraph answer the question; selection instead of completeness; nothing misleading; length and readability (Tim, 06.12.2026)",
+  "form": "1–5: structure, emphasis and the fitting element for each kind of content — table, timeline, list, highlighted figure; no wall of text, no form without content (Tim, 18.12.2026)"
+ },
+ "blind": true,
+ "part": "holdout",
+ "raw": [
+  "eval/results/deep_gold/modelle-kombi.json"
+ ],
+ "variants": {
+  "luna": null,
+  "sol-low": "einzug:openai/gpt-6.2-sol:low",
+  "terra": "einzug:openai/gpt-6.1-terra:none",
+  "planer": "planer:openai/gpt-6.2-sol:low:openai/gpt-6-luna"
+ },
+ "writers": {
+  "luna": "luna",
+  "sol-low": "sol-low",
+  "terra": "terra",
+  "planer": "planer"
+ },
+ "cases": [
+  {"id": "stadion-stand", "question": "Wie ist der Stand beim Stadionneubau?", "luna": {"rating": 3.5, "form": 3.5}, "planer": {"rating": 2.0, "form": 2.0}, "sol-low": {"rating": 4.5, "form": 4.5}, "terra": {"rating": 4.0, "form": 4.0}, "why": "sol-low: Stand oben mit Spatenstich und Baubeginn, datierte Liste, Zahlenblock; planer: Textwand, abgebrochener Listenpunkt, Liste ab 2014; luna: gut geschrieben, aber 600 Wörter in langen Punkten; terra: knapp, Finanzabsatz abgehackt, letzte Meldung doppelt"},
+  {"id": "stadion-fraktionen", "question": "Wie stehen die Fraktionen zum neuen Stadion?", "luna": {"rating": 3.0, "form": 3.0}, "planer": {"rating": 2.0, "form": 2.0}, "sol-low": {"rating": 4.0, "form": 4.5}, "terra": {"rating": 4.5, "form": 4.5}, "why": "terra: alle Fraktionen oben, Liste mit dafür/dagegen; planer: dichter Einstieg, danach lange Chronik und Finanz-Textwand am Thema vorbei; sol-low: Liste mit Begründung und Quelle, AfD und Für Oldenburg nur unter weiteren Stimmen; luna: erster Abschnitt Beschlusslage statt Fraktionen, viel Absicherung"},
+  {"id": "weser-ems-hallen-neubau-kosten", "question": "Was kostet der Neubau von Kongresshalle und Festsälen der Weser-Ems-Hallen, und wie haben sich die Kosten entwickelt?", "luna": {"rating": 4.0, "form": 4.0}, "planer": {"rating": 2.5, "form": 2.5}, "sol-low": {"rating": 4.0, "form": 4.0}, "terra": {"rating": 4.5, "form": 4.5}, "why": "planer: zehn dichte Listenpunkte und eine Textwand, die den Einstieg wiederholt; luna: Zahl und Entwicklung im ersten Absatz, fette Etiketten, Debatte zu lang; sol-low: knapp, Entwicklung erst in der Liste, zwei Ein-Satz-Abschnitte am Ende; terra: Zahl und frühere Erwartung oben, kurze Liste, alles Nötige in 230 Wörtern"},
+  {"id": "grundsteuer-hebesatz-aktuell", "question": "Wie hoch ist der Hebesatz der Grundsteuer B in Oldenburg?", "luna": {"rating": 3.0, "form": 3.0}, "planer": {"rating": 3.0, "form": 3.0}, "sol-low": {"rating": 4.0, "form": 4.0}, "terra": {"rating": 4.5, "form": 4.0}, "why": "einfache Faktfrage: planer und luna beantworten oben, hängen aber 400 Wörter Vorgeschichte an; terra: Antwort, Einordnung, fertig; sol-low: kurz, Liste mit drei Daten"},
+  {"id": "behrens-baumschutz", "question": "Was hat Paul Behrens (SPD) im Rat und im Umweltausschuss zum Baumschutz gesagt und beantragt?", "luna": {"rating": 4.0, "form": 4.0}, "planer": {"rating": 2.5, "form": 2.5}, "sol-low": {"rating": 3.5, "form": 3.5}, "terra": {"rating": 3.5, "form": 4.0}, "why": "luna: Einstieg fasst den Wandel zusammen, gegliedert nach Ausschuss und Rat wie gefragt, lange Punkte; sol-low: Liste der Beschlüsse, dann abgehackte Absätze; planer: Einstieg ist ein Textblock, 700 Wörter; terra: klare Liste seiner Aussagen, aber dünn im Inhalt"},
+  {"id": "asuk-2026-02-12-beschluesse", "question": "Was hat der Ausschuss für Stadtgrün, Umwelt und Klima am 12. Februar 2026 beschlossen?", "luna": {"rating": 3.0, "form": 2.5}, "planer": {"rating": 2.5, "form": 2.0}, "sol-low": {"rating": 4.5, "form": 4.5}, "terra": {"rating": 4.5, "form": 4.5}, "why": "terra und sol-low: ein Satz Antwort, kurze Liste, kurze Debatte; planer: Liste durcheinander, Listenpunkte mit Datum als Absatzersatz, Klammerrest; luna: richtige Antwort oben, dann 450 Wörter Fließtext mit Wiederholung"},
+  {"id": "boellerverbot-kein-beschluss", "question": "Hat Oldenburg ein Böllerverbot oder Verbotszonen für Silvesterfeuerwerk beschlossen?", "luna": {"rating": 3.5, "form": 3.0}, "planer": {"rating": 3.5, "form": 3.5}, "sol-low": {"rating": 4.5, "form": 4.5}, "terra": {"rating": 3.5, "form": 4.0}, "why": "luna: klares Nein, aber lange Punkte und ein Debattenblock; sol-low: fettes Nein, Regeln, Liste, offener Stand; terra: 'Teilweise' führt in die Irre (die 200-Meter-Regel ist kein Beschluss der Stadt), Form gut; planer: 'Nein. Nein,' doppelt, Liste ab 2019 länger als nötig"}
+ ]
+}
