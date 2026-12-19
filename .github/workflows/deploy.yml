@@ -261,6 +261,12 @@ jobs:
       # maßgeblichen Prod-Datenbanken (council.sqlite + befüllte Konten-DB)
       # parallel sichern statt des kompletten Cron-Backups inkl. cities.sqlite
       # (2,4 GB) und vier rsync-Ordnern, die der tägliche 3-Uhr-Cron abdeckt.
+      # Das Python-Programm und sein Endezeichen `PY` stehen ABSICHTLICH zwei
+      # Spalten weiter links als der Rest des Befehls: So kommen sie ohne
+      # Einzug auf dem Server an. Eingerückt bricht Python mit „unexpected
+      # indent“ ab, und `PY` beendet den Text nicht — daran scheiterte der
+      # Deploy von 3.8.0 am 19.12.2026, noch vor jeder Übertragung.
+      # `tests/test_deploy_preflight.py` führt den Schritt bei jedem Lauf aus.
       - name: Create and verify pre-transfer rollback baseline
         run: |
           ssh target '
@@ -271,38 +277,38 @@ jobs:
             touch "$marker"
             BACKUP_ENV=0 BACKUP_RSYNC_TARGET= BACKUP_RESTIC_REPO= \
               .venv/bin/python - <<'\''PY'\''
-            import concurrent.futures
-            from pathlib import Path
-            from scripts.backup_db import backup_db
+          import concurrent.futures
+          from pathlib import Path
+          from scripts.backup_db import backup_db
 
-            data = Path("data")
-            env_vals = {}
-            env_file = Path(".env")
-            if env_file.is_file():
-                for raw in env_file.read_text(encoding="utf-8").splitlines():
-                    line = raw.strip()
-                    if not line or line.startswith("#") or "=" not in line:
-                        continue
-                    k, v = line.split("=", 1)
-                    k = k.strip()
-                    if k in {"COUNCIL_DB", "RATSLOTSE_DB", "NWZ_DB"}:
-                        env_vals[k] = v.strip().strip("\"\x27")
+          data = Path("data")
+          env_vals = {}
+          env_file = Path(".env")
+          if env_file.is_file():
+              for raw in env_file.read_text(encoding="utf-8").splitlines():
+                  line = raw.strip()
+                  if not line or line.startswith("#") or "=" not in line:
+                      continue
+                  k, v = line.split("=", 1)
+                  k = k.strip()
+                  if k in {"COUNCIL_DB", "RATSLOTSE_DB", "NWZ_DB"}:
+                      env_vals[k] = v.strip().strip("\"\x27")
 
-            def resolve(key, default):
-                val = env_vals.get(key)
-                p = Path(val).expanduser() if val else default
-                return p if p.is_absolute() else (Path.cwd() / p)
+          def resolve(key, default):
+              val = env_vals.get(key)
+              p = Path(val).expanduser() if val else default
+              return p if p.is_absolute() else (Path.cwd() / p)
 
-            council = resolve("COUNCIL_DB", data / "council.sqlite")
-            future_acc = resolve("RATSLOTSE_DB", data / "ratslotse.sqlite")
-            old_acc = resolve("NWZ_DB", future_acc.with_name("nwz.sqlite"))
-            targets = [council]
-            for acc in dict.fromkeys((future_acc, old_acc)):
-                if acc.is_file() and acc.stat().st_size > 0:
-                    targets.append(acc)
-            with concurrent.futures.ThreadPoolExecutor(max_workers=len(targets)) as pool:
-                list(pool.map(backup_db, targets))
-            PY
+          council = resolve("COUNCIL_DB", data / "council.sqlite")
+          future_acc = resolve("RATSLOTSE_DB", data / "ratslotse.sqlite")
+          old_acc = resolve("NWZ_DB", future_acc.with_name("nwz.sqlite"))
+          targets = [council]
+          for acc in dict.fromkeys((future_acc, old_acc)):
+              if acc.is_file() and acc.stat().st_size > 0:
+                  targets.append(acc)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=len(targets)) as pool:
+              list(pool.map(backup_db, targets))
+          PY
             .venv/bin/python - --root . --newer-than "$marker"
             rm -f "$marker"
           ' < scripts/verify_predeploy_backup.py
