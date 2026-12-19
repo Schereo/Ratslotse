@@ -56,10 +56,13 @@ struct SearchTrailList: View {
     }
 }
 
-/// Die zugeklappte Zeile über der Antwort.
+/// Die zugeklappte Zeile über der Antwort — oder mit `inCard` leise am Fuß einer Karte.
 struct SearchTrailDisclosure: View {
     let entries: [SearchTrailEntry]
     let isRunning: Bool
+    /// Auf einer weißen Karte braucht der aufgeklappte Kasten die getönte
+    /// Bühnenfläche (`RatsColor.stage`), sonst verschwimmt Karte in Karte.
+    var inCard: Bool = false
     /// `RATSLOTSE_DEBUG_TRAIL=open` klappt sie für die Sichtprobe auf; im
     /// Release liefert `ratsDebugValue` nichts.
     @State private var isExpanded = ratsDebugValue("RATSLOTSE_DEBUG_TRAIL") == "open"
@@ -88,11 +91,12 @@ struct SearchTrailDisclosure: View {
             .accessibilityValue(isExpanded ? "geöffnet" : "geschlossen")
 
             if isExpanded {
+                let radius: CGFloat = inCard ? 10 : 12
                 SearchTrailList(entries: entries, isRunning: isRunning)
                     .padding(12)
-                    .background(RatsColor.card)
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(RatsColor.border))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .background(inCard ? RatsColor.stage : RatsColor.card)
+                    .overlay(RoundedRectangle(cornerRadius: radius).stroke(RatsColor.border))
+                    .clipShape(RoundedRectangle(cornerRadius: radius))
             }
         }
     }

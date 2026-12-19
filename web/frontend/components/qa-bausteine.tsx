@@ -17,7 +17,7 @@
 import { teileKursiv } from "@/lib/kursiv";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, ChevronDown, ChevronUp, ExternalLink, FileDown, FileText, Landmark, MessageSquarePlus, MessagesSquare, Newspaper, type LucideIcon } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronDown, ChevronUp, ExternalLink, FileDown, FileText, Landmark, Loader2, MessageSquarePlus, MessagesSquare, Newspaper, type LucideIcon } from "lucide-react";
 import { vielfaeltigeAuswahl } from "@/lib/debatten";
 import { cn } from "@/lib/utils";
 import { personHref } from "@/lib/routes";
@@ -39,6 +39,8 @@ import {
 import { api, apiUrl } from "@/lib/api";
 import type { ApiAntwort } from "@/lib/vertrag";
 import { Zeitreihe } from "@/components/grafik/zeitreihe";
+import { SuchwegKlappe, SuchwegListe } from "@/components/suchweg";
+import type { SuchwegEintrag } from "@/lib/qa-schritte";
 
 /* ------------------------------ Typen ------------------------------ */
 
@@ -1396,24 +1398,47 @@ export function parteiDot(label: string): { bg: string; ring: boolean } {
 }
 
 /**
- * Die verdichteten Fraktions-Positionen (RG-09). `parteien === null` heißt
- * „wird gerade geladen" — auf der geteilten Seite gibt es diesen Zustand
- * nicht, dort kommen die Positionen aus dem Snapshot.
+ * Die verdichteten Fraktions-Positionen (RG-09).
+ *
+ * Beim Laden zeigt die Karte den echten Suchweg (`SuchwegListe`) statt blinder
+ * Skelett-Balken und blendet jede fertige Fraktion live ein, sobald sie aus dem
+ * Strom kommt. Danach klappt der Suchweg leise an den Fuß der Karte ein —
+ * auf der geteilten Seite (`app/g`) fehlt er und die Karte steht wie gewohnt.
  */
-export function ParteienListe({ parties, ohneBeitraege = [], onFrageStellen }: {
+export function ParteienListe({
+  parties,
+  ohneBeitraege = [],
+  onFrageStellen,
+  laedt = false,
+  suchweg = [],
+}: {
   parties: ParteiMeinung[] | null;
   ohneBeitraege?: string[];
   onFrageStellen?: (text: string) => void;
+  /** Solange der Strom läuft — auch wenn erste Fraktionen schon da sind. */
+  laedt?: boolean;
+  /** Suchweg der Auswertung: beim Laden offen, danach leise aufklappbar. */
+  suchweg?: SuchwegEintrag[];
 }) {
   // Klick auf die Zeile klappt die verdichteten Original-Beiträge auf
   // (Tims Wunsch: „auf die Partei klicken, um alle Beiträge zu sehen").
   const [offen, setOffen] = useState<string | null>(null);
-  const daten = [...new Set((parties ?? []).map((p) => p.kernaussage?.date).filter(Boolean))];
+  const laedtAktiv = laedt || parties === null;
+  const liste = parties ?? [];
+  const daten = [...new Set(liste.map((p) => p.kernaussage?.date).filter(Boolean))];
   // In den Ausschüssen reden auch Verbände und beratende Mitglieder (NABU,
   // BUND, Ortslandvolkverband) — seit die Beiträge über die belegten
   // Beschlüsse kommen, oft ein Drittel der Zeilen. „13 Fraktionen" wäre dann
   // schlicht falsch gezählt.
-  const nurFraktionen = (parties ?? []).every((p) => parteiKuerzel(p.party) !== "Rat");
+  const nurFraktionen = liste.every((p) => parteiKuerzel(p.party) !== "Rat");
+  const kopfRechts = laedtAktiv
+    ? (liste.length === 0
+        ? "Debatten werden ausgewertet …"
+        : `${liste.length} ${liste.length === 1
+            ? (nurFraktionen ? "Fraktion" : "Stimme")
+            : (nurFraktionen ? "Fraktionen" : "Fraktionen und Verbände")} · weitere folgen …`)
+    : (`${liste.length} ${nurFraktionen ? "Fraktionen" : "Fraktionen und Verbände"}`
+        + (daten.length === 1 ? ` · Sitzung ${daten[0]}` : ""));
   return (
     <div className="rounded-xl border border-border bg-card p-3.5 shadow-sm print:break-inside-avoid">
       {/* Umbrechen statt quetschen: Bei 320 px passen Kicker und Zählung
@@ -1423,117 +1448,124 @@ export function ParteienListe({ parties, ohneBeitraege = [], onFrageStellen }: {
           Aus den Ratsdebatten
         </p>
         <p className="text-[10.5px] text-muted-foreground">
-          {parties === null ? "Positionen werden zusammengefasst …"
-            : `${parties.length} ${nurFraktionen ? "Fraktionen" : "Fraktionen und Verbände"}`
-              + (daten.length === 1 ? ` · Sitzung ${daten[0]}` : "")}
+          {kopfRechts}
         </p>
       </div>
-      {parties === null ? (
-        <div aria-hidden className="mt-3 flex animate-pulse flex-col gap-3.5">
-          {[34, 28, 40].map((w, i) => (
-            <div key={i} className="flex gap-2.5">
-              <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-skeleton" />
-              <span className="flex flex-1 flex-col gap-1.5">
-                <span className="h-2.5 rounded bg-skeleton" style={{ width: `${w}%` }} />
-                <span className="h-2 w-[92%] rounded bg-skeleton/70" />
-                {i !== 1 && <span className="h-2 w-[60%] rounded bg-skeleton/70" />}
-              </span>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <>
-          <div className="mt-2 flex flex-col divide-y divide-border/60">
-            {parties.map((p) => {
-              const dot = parteiDot(p.party);
-              const aufklappbar = (p.beitraege_liste?.length ?? 0) > 0;
-              const istOffen = offen === p.party;
-              return (
-                <div key={p.party} role={aufklappbar ? "button" : undefined}
-                  tabIndex={aufklappbar ? 0 : undefined} aria-expanded={aufklappbar ? istOffen : undefined}
-                  onClick={() => aufklappbar && setOffen(istOffen ? null : p.party)}
-                  onKeyDown={(e) => { if (aufklappbar && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setOffen(istOffen ? null : p.party); } }}
-                  className={cn("group relative -mx-1.5 flex gap-2.5 rounded-lg px-1.5 py-2.5 transition-colors lg:hover:bg-primary/5",
-                    aufklappbar && "cursor-pointer")}>
-                  <span aria-hidden className="mt-[5px] h-2 w-2 shrink-0 rounded-full"
-                    style={{ background: dot.bg, boxShadow: dot.ring ? "inset 0 0 0 1px rgba(0,0,0,0.15)" : undefined }} />
-                  <div className="min-w-0 flex-1">
-                    {/* Die Kopfzeile BRICHT UM, statt die Seite zu verbreitern
-                        (02.10.2026, 375 px: „Bündnis 90/Die Grünen · dagegen ·
-                        12 Beiträge · Dazu fragen" ragte 32 px über den Rand,
-                        der Name stand trotzdem auf drei Zeilen). Jedes Stück
-                        bleibt für sich ganz; was nicht mehr passt, rutscht in
-                        die nächste Zeile — „Dazu fragen" dort an den rechten
-                        Rand, wo es auch in den kurzen Zeilen steht.
+      {liste.length > 0 && (
+        <div className="mt-2 flex flex-col divide-y divide-border/60">
+          {liste.map((p) => {
+            const dot = parteiDot(p.party);
+            const aufklappbar = (p.beitraege_liste?.length ?? 0) > 0;
+            const istOffen = offen === p.party;
+            return (
+              <div key={p.party} role={aufklappbar ? "button" : undefined}
+                tabIndex={aufklappbar ? 0 : undefined} aria-expanded={aufklappbar ? istOffen : undefined}
+                onClick={() => aufklappbar && setOffen(istOffen ? null : p.party)}
+                onKeyDown={(e) => { if (aufklappbar && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setOffen(istOffen ? null : p.party); } }}
+                className={cn(
+                  "group relative -mx-1.5 flex gap-2.5 rounded-lg px-1.5 py-2.5 transition-colors lg:hover:bg-primary/5",
+                  aufklappbar && "cursor-pointer",
+                  laedtAktiv && "motion-safe:animate-fade-up",
+                )}>
+                <span aria-hidden className="mt-[5px] h-2 w-2 shrink-0 rounded-full"
+                  style={{ background: dot.bg, boxShadow: dot.ring ? "inset 0 0 0 1px rgba(0,0,0,0.15)" : undefined }} />
+                <div className="min-w-0 flex-1">
+                  {/* Die Kopfzeile BRICHT UM, statt die Seite zu verbreitern
+                      (02.10.2026, 375 px: „Bündnis 90/Die Grünen · dagegen ·
+                      12 Beiträge · Dazu fragen" ragte 32 px über den Rand,
+                      der Name stand trotzdem auf drei Zeilen). Jedes Stück
+                      bleibt für sich ganz; was nicht mehr passt, rutscht in
+                      die nächste Zeile — „Dazu fragen" dort an den rechten
+                      Rand, wo es auch in den kurzen Zeilen steht.
 
-                        Mit Maus (`desk`) zeigt sich der Knopf erst beim Hover.
-                        Im Fluss belegte er dann, umgebrochen, eine UNSICHTBARE
-                        Zeile — ein Loch zwischen Name und Position. Dort sitzt
-                        er deshalb absolut oben rechts in freigehaltenem Raum. */}
-                    <div className={cn("relative flex flex-wrap items-center gap-x-2 gap-y-1",
-                      onFrageStellen && "desk:pr-24")}>
-                      <p className="text-[12.5px] font-bold">{p.party}</p>
-                      {p.stance && HALTUNG_BADGE[p.stance] && (
-                        <span className={cn("whitespace-nowrap rounded-full px-2 py-px text-[10px] font-semibold",
-                          HALTUNG_BADGE[p.stance].cls)}>
-                          {HALTUNG_BADGE[p.stance].label}
-                        </span>
-                      )}
-                      {/* Ehrlichkeit zur Datenbasis: aus wie vielen Wortbeiträgen
-                          die Position verdichtet ist (Tims Befund 10.08.). */}
-                      {p.contributions > 0 && (
-                        <span className="inline-flex items-center gap-0.5 whitespace-nowrap font-mono text-[10px] text-muted-foreground">
-                          {p.contributions === 1 ? "1 Beitrag" : `${p.contributions} Beiträge`}
-                          {aufklappbar && (
-                            <ChevronDown aria-hidden
-                              className={cn("h-3 w-3 transition-transform", istOffen && "rotate-180")} />
-                          )}
-                        </span>
-                      )}
-                      {!p.unanimous && (
-                        <span className="whitespace-nowrap rounded-full bg-amber-100 px-2 py-px text-[10px] font-semibold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-                          uneinheitlich
-                        </span>
-                      )}
-                      {onFrageStellen && (
-                        <button type="button"
-                          onClick={(e) => { e.stopPropagation(); onFrageStellen(`Was sagt ${p.party} dazu im Detail?`); }}
-                          className="ml-auto inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10.5px] text-muted-foreground transition-opacity hover:text-foreground desk:absolute desk:right-0 desk:top-0 desk:opacity-0 desk:group-hover:opacity-100 desk:focus:opacity-100"
-                          title={`Was sagt ${p.party} dazu im Detail?`}>
-                          <MessageSquarePlus className="h-3 w-3" aria-hidden /> Dazu fragen
-                        </button>
-                      )}
-                    </div>
-                    <p className="mt-0.5 text-[12.5px] leading-relaxed text-foreground/90">
-                      {p.position}{!p.unanimous && p.note ? ` — ${p.note}` : ""}
-                    </p>
-                    {p.kernaussage && (
-                      <p className="mt-1 text-[12px] italic leading-snug text-muted-foreground">
-                        {p.kernaussage.text}
-                        <span className="font-mono text-[10px] not-italic text-muted-foreground">
-                          {" "}— {p.kernaussage.speaker ? <SprecherName name={p.kernaussage.speaker} party={p.party} date={p.kernaussage.date} /> : "ohne Namen"}{p.kernaussage.date ? `, ${p.kernaussage.date}` : ""}
-                        </span>
-                      </p>
+                      Mit Maus (`desk`) zeigt sich der Knopf erst beim Hover.
+                      Im Fluss belegte er dann, umgebrochen, eine UNSICHTBARE
+                      Zeile — ein Loch zwischen Name und Position. Dort sitzt
+                      er deshalb absolut oben rechts in freigehaltenem Raum. */}
+                  <div className={cn("relative flex flex-wrap items-center gap-x-2 gap-y-1",
+                    onFrageStellen && "desk:pr-24")}>
+                    <p className="text-[12.5px] font-bold">{p.party}</p>
+                    {p.stance && HALTUNG_BADGE[p.stance] && (
+                      <span className={cn("whitespace-nowrap rounded-full px-2 py-px text-[10px] font-semibold",
+                        HALTUNG_BADGE[p.stance].cls)}>
+                        {HALTUNG_BADGE[p.stance].label}
+                      </span>
                     )}
-                    {istOffen && p.beitraege_liste && (
-                      <ul className="mt-2 space-y-2 border-l-2 border-border/70 pl-2.5">
-                        {p.beitraege_liste.map((b, bi) => (
-                          <li key={bi} className="text-[12px] leading-snug">
-                            <p className="font-mono text-[10px] text-muted-foreground">
-                              {b.speaker ? <SprecherName name={b.speaker} party={p.party} date={b.date} /> : "Ohne Namen"} · {b.date}
-                              {b.committee ? ` · ${b.committee}` : ""}
-                            </p>
-                            <p className="mt-0.5 text-muted-foreground">{b.text}{b.text.length >= 300 ? "…" : ""}</p>
-                          </li>
-                        ))}
-                      </ul>
+                    {/* Ehrlichkeit zur Datenbasis: aus wie vielen Wortbeiträgen
+                        die Position verdichtet ist (Tims Befund 10.08.). */}
+                    {p.contributions > 0 && (
+                      <span className="inline-flex items-center gap-0.5 whitespace-nowrap font-mono text-[10px] text-muted-foreground">
+                        {p.contributions === 1 ? "1 Beitrag" : `${p.contributions} Beiträge`}
+                        {aufklappbar && (
+                          <ChevronDown aria-hidden
+                            className={cn("h-3 w-3 transition-transform", istOffen && "rotate-180")} />
+                        )}
+                      </span>
+                    )}
+                    {!p.unanimous && (
+                      <span className="whitespace-nowrap rounded-full bg-amber-100 px-2 py-px text-[10px] font-semibold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                        uneinheitlich
+                      </span>
+                    )}
+                    {onFrageStellen && (
+                      <button type="button"
+                        onClick={(e) => { e.stopPropagation(); onFrageStellen(`Was sagt ${p.party} dazu im Detail?`); }}
+                        className="ml-auto inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10.5px] text-muted-foreground transition-opacity hover:text-foreground desk:absolute desk:right-0 desk:top-0 desk:opacity-0 desk:group-hover:opacity-100 desk:focus:opacity-100"
+                        title={`Was sagt ${p.party} dazu im Detail?`}>
+                        <MessageSquarePlus className="h-3 w-3" aria-hidden /> Dazu fragen
+                      </button>
                     )}
                   </div>
+                  <p className="mt-0.5 text-[12.5px] leading-relaxed text-foreground/90">
+                    {p.position}{!p.unanimous && p.note ? ` — ${p.note}` : ""}
+                  </p>
+                  {p.kernaussage && (
+                    <p className="mt-1 text-[12px] italic leading-snug text-muted-foreground">
+                      {p.kernaussage.text}
+                      <span className="font-mono text-[10px] not-italic text-muted-foreground">
+                        {" "}— {p.kernaussage.speaker ? <SprecherName name={p.kernaussage.speaker} party={p.party} date={p.kernaussage.date} /> : "ohne Namen"}{p.kernaussage.date ? `, ${p.kernaussage.date}` : ""}
+                      </span>
+                    </p>
+                  )}
+                  {istOffen && p.beitraege_liste && (
+                    <ul className="mt-2 space-y-2 border-l-2 border-border/70 pl-2.5">
+                      {p.beitraege_liste.map((b, bi) => (
+                        <li key={bi} className="text-[12px] leading-snug">
+                          <p className="font-mono text-[10px] text-muted-foreground">
+                            {b.speaker ? <SprecherName name={b.speaker} party={p.party} date={b.date} /> : "Ohne Namen"} · {b.date}
+                            {b.committee ? ` · ${b.committee}` : ""}
+                          </p>
+                          <p className="mt-0.5 text-muted-foreground">{b.text}{b.text.length >= 300 ? "…" : ""}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-              );
-            })}
-          </div>
-          <p className="mt-1.5 border-t border-dashed border-border pt-2 text-[10px] leading-normal text-muted-foreground">
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {laedtAktiv ? (
+        <div role="status" aria-live="polite"
+          className={cn(liste.length > 0 ? "mt-2 border-t border-dashed border-border pt-2.5" : "mt-3")}>
+          {suchweg.length > 0 ? (
+            <SuchwegListe eintraege={suchweg} laeuft />
+          ) : (
+            <span className="flex items-center gap-2 text-xs font-semibold text-foreground">
+              <Loader2 className="h-3 w-3 shrink-0 animate-spin text-primary" aria-hidden />
+              Wortbeiträge nach Fraktionen durchsuchen …
+            </span>
+          )}
+        </div>
+      ) : (
+        <div className="mt-1.5 border-t border-dashed border-border pt-2">
+          {suchweg.length > 0 && (
+            <div className="mb-1.5 print:hidden">
+              <SuchwegKlappe eintraege={suchweg} laeuft={false} inKarte />
+            </div>
+          )}
+          <p className="text-[10px] leading-normal text-muted-foreground">
             {/* Vollständigkeits-Ehrlichkeit (Tims Direktive): fehlende Fraktionen
                 benennen statt still weglassen. */}
             {ohneBeitraege.length > 0 && (
@@ -1541,7 +1573,7 @@ export function ParteienListe({ parties, ohneBeitraege = [], onFrageStellen }: {
             )}
             Verdichtet aus den Wortbeiträgen der Sitzungsprotokolle — Paraphrasen, keine wörtlichen Zitate.
           </p>
-        </>
+        </div>
       )}
     </div>
   );
