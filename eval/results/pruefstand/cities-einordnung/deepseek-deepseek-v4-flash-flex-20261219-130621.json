@@ -1,0 +1,87 @@
+{
+ "suite": "cities-einordnung",
+ "titel": "Städtevergleich: taugt die Vorlage?",
+ "kennzahl": "„taugt / taugt nicht“ richtig — die eine Entscheidung, die das Produkt trifft",
+ "modell": "deepseek/deepseek-v4-flash",
+ "variante": null,
+ "tarif": "flex",
+ "lauf": 2,
+ "zeitstempel": "2026-12-19T13:06:21",
+ "db_stand": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "qualitaet": 0.889,
+ "harte_befunde": null,
+ "warnung": null,
+ "faelle": 45,
+ "p50_ms": 3148,
+ "p95_ms": 4036,
+ "aufrufe": 8,
+ "prompt_tokens": 43744,
+ "cached_tokens": 42496,
+ "cache_quote": 0.9715,
+ "kosten_usd": 0.001531,
+ "ohne_kostenwert": 0,
+ "ct_je_aufruf": 0.0191,
+ "ct_je_lauf": 0.1531,
+ "kosten_gesamt_usd": 0.001531,
+ "ausfaelle": 0,
+ "nicht_zulaessig": false,
+ "abbruch": null,
+ "modelle_laut_tabelle": [
+  "deepseek/deepseek-v4-flash"
+ ],
+ "ersatz": [],
+ "dauer_s": 25.9,
+ "nebenkennzahlen": {
+  "geliefert": 45,
+  "transfer": 80.0,
+  "feld": 88.9
+ },
+ "fehler_beispiele": [],
+ "roh": {
+  "n_cases": 45,
+  "n_answered": 45,
+  "usable_accuracy": 88.9,
+  "transfer_accuracy": 80.0,
+  "field_accuracy": 88.9,
+  "competence_accuracy": 73.3,
+  "mistakes": [
+   {
+    "case": "Quartiersbezogenes Verkehrs- und Mobilitätskonzept Medienstadt Babelsb",
+    "erwartet": "local",
+    "bekommen": "adaptable",
+    "instrument": "Quartiersbezogenes Verkehrskonzept erstellen"
+   },
+   {
+    "case": "Einheitliches Anmeldeverfahren für mehr Chancengerechtigkeit!",
+    "erwartet": "jurisdiction",
+    "bekommen": "adaptable",
+    "instrument": "Einheitliches Anmeldeverfahren für weiterführende Schulen"
+   },
+   {
+    "case": "Maßnahmen für ein stabiles und nachhaltiges Bildungs- und Betreuungsan",
+    "erwartet": "adaptable",
+    "bekommen": "local",
+    "instrument": "Kitas schließen und Personal erhalten"
+   },
+   {
+    "case": "Grundsatzbeschluss zur Zukunft der Abfallwirtschaft und Straßenreinigu",
+    "erwartet": "local",
+    "bekommen": "adaptable",
+    "instrument": "Abfallwirtschaft in Eigenbetrieb überführen"
+   },
+   {
+    "case": "Rahmenplan Bornim/ Bornstedt",
+    "erwartet": "local",
+    "bekommen": "adaptable",
+    "instrument": "Rahmenplan mit Bürgerbeteiligung"
+   }
+  ]
+ },
+ "flex": {
+  "anfragen": 8,
+  "abgewiesen": 0,
+  "service_tier": {
+   "flex": 8
+  }
+ }
+}

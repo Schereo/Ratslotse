@@ -1,0 +1,105 @@
+{
+ "suite": "cities-aufwand",
+ "titel": "Städtevergleich: was kostet die Idee?",
+ "kennzahl": "Aufwandsklasse richtig",
+ "modell": "deepseek/deepseek-v4-flash",
+ "variante": null,
+ "tarif": "flex",
+ "lauf": 2,
+ "zeitstempel": "2026-12-19T13:06:43",
+ "db_stand": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "qualitaet": 0.85,
+ "harte_befunde": 1,
+ "warnung": null,
+ "faelle": 40,
+ "p50_ms": 2117,
+ "p95_ms": 2329,
+ "aufrufe": 5,
+ "prompt_tokens": 27919,
+ "cached_tokens": 27392,
+ "cache_quote": 0.9811,
+ "kosten_usd": 0.000719,
+ "ohne_kostenwert": 0,
+ "ct_je_aufruf": 0.0144,
+ "ct_je_lauf": 0.0719,
+ "kosten_gesamt_usd": 0.000719,
+ "ausfaelle": 0,
+ "nicht_zulaessig": false,
+ "abbruch": null,
+ "modelle_laut_tabelle": [
+  "deepseek/deepseek-v4-flash"
+ ],
+ "ersatz": [],
+ "dauer_s": 10.5,
+ "nebenkennzahlen": {
+  "geliefert": 40,
+  "adressat": 95.0
+ },
+ "fehler_beispiele": [],
+ "roh": {
+  "n_cases": 40,
+  "nachgereicht": 0,
+  "n": 40,
+  "effort": 85.0,
+  "addressee": 95.0,
+  "matrix": {
+   "inquiry→inquiry": 11,
+   "decision→review": 2,
+   "budget→budget": 5,
+   "review→review": 9,
+   "decision→decision": 8,
+   "inquiry→review": 1,
+   "resolution→resolution": 1,
+   "decision→resolution": 2,
+   "budget→decision": 1
+  },
+  "fehler": [
+   {
+    "name": "Dringlichkeitsantrag - Stärkung von Qualität, Transparenz und Be",
+    "erwartet": "decision",
+    "bekommen": "review",
+    "grund": "Ein Qualitätshandbuch für den ASD ist ein Beschluss der Stadt mit unmittelbarer Wirkung; Personal da"
+   },
+   {
+    "name": "Sichere und bedarfsgerechte Unterbringung queerer Geflüchteter i",
+    "erwartet": "inquiry",
+    "bekommen": "review",
+    "grund": "Eine MITTEILUNGSvorlage — die Verwaltung informiert, der Rat beschließt nichts. Korrigiert von „deci"
+   },
+   {
+    "name": "Mehrweg fördern – Müll, Kosten und Personal für alle reduzieren ",
+    "erwartet": "decision",
+    "bekommen": "review",
+    "grund": "Ein Mehrweg-Pilot und eine Verpackungssteuersatzung wirken unmittelbar; die Steuer nimmt ein, statt "
+   },
+   {
+    "name": "SOS MVB – Hausverbote für Kriminelle in Bussen und Bahnen der MV",
+    "erwartet": "decision",
+    "bekommen": "resolution",
+    "grund": "Hausverbote im Nahverkehr spricht das Verkehrsunternehmen aus, nicht der Rat."
+   },
+   {
+    "name": "Kultur. Vielfalt. Heimat.",
+    "erwartet": "decision",
+    "bekommen": "resolution",
+    "grund": "Einer Initiative beizutreten ist ein Ratsbeschluss ohne Haushaltsfolgen."
+   },
+   {
+    "name": "Verkehrs- und Straßenbaumaßnahmenprogramm 2026-2027 des Amtes fü",
+    "erwartet": "budget",
+    "bekommen": "decision",
+    "grund": "Ein Straßenbauprogramm ist die Verteilung von Haushaltsmitteln auf Maßnahmen."
+   }
+  ],
+  "erfundene_adressaten": [
+   "Geschäftsführungen der Energie & Wasser GmbH (EWP): Stadtwerke Oldenburg"
+  ]
+ },
+ "flex": {
+  "anfragen": 5,
+  "abgewiesen": 0,
+  "service_tier": {
+   "flex": 5
+  }
+ }
+}

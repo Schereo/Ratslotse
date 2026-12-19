@@ -1,0 +1,339 @@
+{
+ "suite": "wortbeitraege-protokolle",
+ "titel": "Wortbeiträge aus ganzen Niederschriften",
+ "kennzahl": "F1 über die Wortmeldungen je Person in ganzen Protokollen (bis 48k-Fenster, wie im Cron), ohne Sammel-TOPs; eval/run_speeches_protokolle.py",
+ "modell": "openai/gpt-6-luna",
+ "variante": null,
+ "tarif": "flex",
+ "lauf": 2,
+ "zeitstempel": "2026-12-19T14:17:16",
+ "db_stand": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "qualitaet": 0.8769,
+ "harte_befunde": 0,
+ "warnung": null,
+ "faelle": 9,
+ "p50_ms": 142099,
+ "p95_ms": 252672,
+ "aufrufe": 14,
+ "prompt_tokens": 133143,
+ "cached_tokens": 0,
+ "cache_quote": 0.0,
+ "kosten_usd": 0.035011,
+ "ohne_kostenwert": 0,
+ "ct_je_aufruf": 0.2501,
+ "ct_je_lauf": 3.5011,
+ "kosten_gesamt_usd": 0.035011,
+ "ausfaelle": 0,
+ "nicht_zulaessig": false,
+ "abbruch": null,
+ "modelle_laut_tabelle": [
+  "openai/gpt-6-luna"
+ ],
+ "ersatz": [],
+ "dauer_s": 1969.3,
+ "nebenkennzahlen": {
+  "recall_ohne_mandat": 0.9142,
+  "antwort_in_rede": 0,
+  "fremd_zugeschrieben": 0.1131,
+  "zahlen_erhalten": 0.1792,
+  "begriffe_erhalten": 0.3021,
+  "beitraege": 904,
+  "fehlgeschlagen": 0
+ },
+ "fehler_beispiele": [],
+ "roh": {
+  "n_cases": 9,
+  "f1": 0.8769,
+  "precision": 0.8263,
+  "recall": 0.934,
+  "recall_ohne_mandat": 0.9142,
+  "antwort_in_rede": 0,
+  "fremd_zugeschrieben": 0.1131,
+  "zahlen_erhalten": 0.1792,
+  "begriffe_erhalten": 0.3021,
+  "erfunden": 0,
+  "beitraege": 904,
+  "fehlgeschlagen": 0,
+  "faelle": [
+   {
+    "id": "4664",
+    "tp": 82,
+    "fp": 3,
+    "fn": 9,
+    "tp_ohne": 27,
+    "fn_ohne": 5,
+    "verpasst": [
+     "gerhard",
+     "jaekel"
+    ],
+    "erfunden": [],
+    "antwort_in_rede": 0,
+    "fremd": 8,
+    "bewertbar": 113,
+    "fremd_beispiele": [
+     "Dittrich: Öffentlichkeit",
+     "Piening: Integration",
+     "Zenner: Wärmeversorgung",
+     "Dittrich: Zusammensetzung",
+     "Niederstein: Verständnis",
+     "Kreft-Kohlhage: Notwendigkeit"
+    ],
+    "zahlen": [
+     14,
+     41
+    ],
+    "begriffe": [
+     108,
+     354
+    ],
+    "beitraege": 121
+   },
+   {
+    "id": "4430",
+    "tp": 103,
+    "fp": 10,
+    "fn": 6,
+    "tp_ohne": 36,
+    "fn_ohne": 3,
+    "verpasst": [
+     "phillip"
+    ],
+    "erfunden": [],
+    "antwort_in_rede": 0,
+    "fremd": 13,
+    "bewertbar": 136,
+    "fremd_beispiele": [
+     "Thomas Mehrtens: Haushaltsentwurf",
+     "Christoph Baak: Erläuterung",
+     "Norbert Korallus: Haushaltsentwurf",
+     "Robyn Sue Rußler: Haushaltsentwurf",
+     "Carola Pietsch: Finanzierung",
+     "Christoph Baak: Bestandteil"
+    ],
+    "zahlen": [
+     17,
+     326
+    ],
+    "begriffe": [
+     107,
+     409
+    ],
+    "beitraege": 154
+   },
+   {
+    "id": "4418",
+    "tp": 67,
+    "fp": 4,
+    "fn": 7,
+    "tp_ohne": 23,
+    "fn_ohne": 5,
+    "verpasst": [],
+    "erfunden": [],
+    "antwort_in_rede": 0,
+    "fremd": 6,
+    "bewertbar": 76,
+    "fremd_beispiele": [
+     "Bembennek: Betreuungsbehörde, Betreuungsorganisationsgesetz, Betreuungsgerichts",
+     "Dr. Onken: Zahlungsfähigkeit",
+     "Dikosso: Verwaltungsvorlage",
+     "Klein: Erläuterung",
+     "Gunnar Rohde: Altersquotient",
+     "Dikosso: Erarbeitung"
+    ],
+    "zahlen": [
+     5,
+     23
+    ],
+    "begriffe": [
+     70,
+     179
+    ],
+    "beitraege": 83
+   },
+   {
+    "id": "4446",
+    "tp": 68,
+    "fp": 1,
+    "fn": 5,
+    "tp_ohne": 41,
+    "fn_ohne": 5,
+    "verpasst": [
+     "dikosso",
+     "krogmann"
+    ],
+    "erfunden": [],
+    "antwort_in_rede": 0,
+    "fremd": 2,
+    "bewertbar": 79,
+    "fremd_beispiele": [
+     "Sander: Mehrausgaben",
+     "Frank Lammerding: Städtetages, Insellösungen, Landesregelung"
+    ],
+    "zahlen": [
+     15,
+     19
+    ],
+    "begriffe": [
+     73,
+     154
+    ],
+    "beitraege": 80
+   },
+   {
+    "id": "4545",
+    "tp": 75,
+    "fp": 11,
+    "fn": 4,
+    "tp_ohne": 44,
+    "fn_ohne": 4,
+    "verpasst": [
+     "görk"
+    ],
+    "erfunden": [],
+    "antwort_in_rede": 0,
+    "fremd": 4,
+    "bewertbar": 80,
+    "fremd_beispiele": [
+     "Franziska Depenbrock: Verringerung",
+     "Hans-Henning Adler: Pflasterfugen",
+     "Jan Bernath: Bordsteinkante",
+     "Christian Lüdke: Bordsteinkante"
+    ],
+    "zahlen": [
+     16,
+     21
+    ],
+    "begriffe": [
+     88,
+     162
+    ],
+    "beitraege": 102
+   },
+   {
+    "id": "4611",
+    "tp": 40,
+    "fp": 1,
+    "fn": 2,
+    "tp_ohne": 26,
+    "fn_ohne": 2,
+    "verpasst": [],
+    "erfunden": [],
+    "antwort_in_rede": 0,
+    "fremd": 4,
+    "bewertbar": 43,
+    "fremd_beispiele": [
+     "Welp: Ganztagsschulen",
+     "Welp: Inklusionsräumen",
+     "Hufeland: Schulbezirksplanung",
+     "Welp: Härtefallanträgen"
+    ],
+    "zahlen": [
+     4,
+     131
+    ],
+    "begriffe": [
+     75,
+     354
+    ],
+    "beitraege": 44
+   },
+   {
+    "id": "3717",
+    "tp": 89,
+    "fp": 9,
+    "fn": 8,
+    "tp_ohne": 44,
+    "fn_ohne": 0,
+    "verpasst": [],
+    "erfunden": [],
+    "antwort_in_rede": 0,
+    "fremd": 11,
+    "bewertbar": 105,
+    "fremd_beispiele": [
+     "Stefan Menke: Inkrafttreten",
+     "Paul Behrens: Maximalwert",
+     "Frau Bertram: Schutzstatus",
+     "Christel Homann: Landschaftsbestandteile",
+     "Frau Bertram: Landschaftsschutzgebiete",
+     "Rolf Grösch: Ratsfraktionen"
+    ],
+    "zahlen": [
+     31,
+     43
+    ],
+    "begriffe": [
+     104,
+     214
+    ],
+    "beitraege": 111
+   },
+   {
+    "id": "2855",
+    "tp": 43,
+    "fp": 31,
+    "fn": 2,
+    "tp_ohne": 19,
+    "fn_ohne": 2,
+    "verpasst": [],
+    "erfunden": [],
+    "antwort_in_rede": 0,
+    "fremd": 10,
+    "bewertbar": 49,
+    "fremd_beispiele": [
+     "Krause: Stadtjugendring",
+     "Kleemiß: Stadtjugendring",
+     "Meyer: Stadtjugendrings",
+     "Kurka: Stadtjugendring, Stadtjugendrings",
+     "Boldt: Stadtjugendring",
+     "Meyer: Stadtjugendrings"
+    ],
+    "zahlen": [
+     16,
+     27
+    ],
+    "begriffe": [
+     62,
+     198
+    ],
+    "beitraege": 86
+   },
+   {
+    "id": "4441",
+    "tp": 42,
+    "fp": 58,
+    "fn": 0,
+    "tp_ohne": 17,
+    "fn_ohne": 0,
+    "verpasst": [],
+    "erfunden": [],
+    "antwort_in_rede": 0,
+    "fremd": 29,
+    "bewertbar": 88,
+    "fremd_beispiele": [
+     "Klein: Information",
+     "Menke: Information",
+     "Behrens: Friedhofsmauer, Gertrudenfriedhofs, Alleecharakter",
+     "Sprenger: Hindenburgstraße",
+     "Skiba: Alternativplanungen",
+     "Woltmann: Straßensanierung, Leitungssysteme, Gesamtkonzept"
+    ],
+    "zahlen": [
+     6,
+     61
+    ],
+    "begriffe": [
+     52,
+     422
+    ],
+    "beitraege": 123
+   }
+  ]
+ },
+ "flex": {
+  "anfragen": 14,
+  "abgewiesen": 0,
+  "service_tier": {
+   "flex": 14
+  }
+ }
+}
