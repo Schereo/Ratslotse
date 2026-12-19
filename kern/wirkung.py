@@ -159,6 +159,21 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
             Trichter("Fragende Konten", ("ai_question", "ai_self_question")),
         ),
     ),
+    Messung(
+        key="themenseite",
+        titel="Themenseiten (Pilot: Stadion)",
+        frage=("Werden kuratierte Themenseiten über Suchmaschinen und Verlinkungen "
+               "aufgerufen — und stellen angemeldete Nutzer*innen dort Fragen an Lotti?"),
+        ziel=("Mindestens 50 Aufrufe von /council/thema ohne Konto in 30 Tagen, "
+              "regelmäßige Suchmaschinen-Abrufe und mindestens 10 % der fragenden "
+              "Konten stellen eine Frage direkt von einer Themenseite."),
+        pruefen_am="2027-02-01",
+        trichter=(
+            Trichter("Fragen von der Themenseite", ("ai_question", "themenakte_question")),
+        ),
+        seiten=("/council/thema",),
+        crawler_seiten=("topic",),
+    ),
 )}
 
 

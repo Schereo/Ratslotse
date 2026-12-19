@@ -1,0 +1,269 @@
+"""Curated topic pages (flag ``themenseiten``): endpoint visibility, linking
+metadata, pinned Lotti context, and flag gating."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "web" / "backend"))
+
+from council import akte_suche, matters, page_context, themenakten
+from council.store import CouncilStore
+
+
+def _build_store(tmp_path) -> CouncilStore:
+    store = CouncilStore(str(tmp_path / "themenseiten.sqlite"))
+    c = store._conn
+    c.executemany(
+        "INSERT INTO council_sessions (ksinr, committee, session_date, session_time, "
+        "location, fetched_at) VALUES (?, ?, ?, '', '', '2026-12-01')",
+        [
+            (100, "Ausschuss für Stadtgrün", "2007-02-08"),
+            (102, "Rat", "2024-04-15"),
+            (104, "Rat", "2025-12-15"),
+            (105, "Rat", "2026-04-13"),
+            (107, "Rat", "2026-06-01"),
+            (110, "Ausschuss für Finanzen", "2026-12-02"),
+        ],
+    )
+    c.executemany(
+        "INSERT INTO council_templates (kvonr, template_number, title, raw_text, fetched_at) "
+        "VALUES (?, ?, ?, ?, '2026-12-01')",
+        [
+            (10, "07/0095", "Neubau LzO Straßburger Straße / Maastrichter Straße", "LzO"),
+            (12, "24/0158", "Stadionneubau Maastrichter Straße - Beschluss", "Grundsatzbeschluss"),
+            (14, "25/0875", "Richtlinien über die Überlassung des Marschwegstadions", "Marschweg"),
+            (15, "26/0172", "Bebauungsplan 831 (Stadion Maastrichter Straße) - Satzungsbeschluss", "B-Plan 831"),
+            (17, "26/0396", "Stadion Oldenburg GmbH & Co. KG: Stadionneubau Maastrichter Straße - Beschluss", "57,339 Mio"),
+            (19, "26/0944", "Stadionneubau Maastrichter Straße: Gesamtkosten und EU-Beihilferahmen", "75 Mio"),
+            (20, "26/0999", "Stadionneubau Maastrichter Straße: Vertrauliche Vertragsverhandlung", "Geheim"),
+        ],
+    )
+    # Public open deliberation for 26/0944, non-public deliberation for 26/0999.
+    c.executemany(
+        "INSERT INTO council_deliberations (id, kvonr, date, committee, is_public, result, ksinr, fetched_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, '2026-12-01')",
+        [
+            (501, 19, "2026-12-02", "Ausschuss für Finanzen", 1, "Kenntnisnahme", 110),
+            (502, 20, "2026-12-02", "Ausschuss für Finanzen", 0, "Kenntnisnahme", 110),
+        ],
+    )
+    c.executemany(
+        "INSERT INTO council_agenda_items (id, ksinr, item_number, title, "
+        "template_number, kvonr, is_public) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        [
+            (901, 110, "Ö 16.4", "Stadionneubau: Gesamtkosten", "26/0944", 19, 1),
+            (902, 110, "N 1", "Stadionneubau: Vertrauliche Vertragsverhandlung", "26/0999", 20, 0),
+            (903, 107, "N 2", "Stadionneubau: Nichtöffentlicher Einzelpunkt", None, None, 0),
+        ],
+    )
+    c.executemany(
+        "INSERT INTO council_decisions (id, ksinr, position, item_number, title, "
+        "template_number, kind, outcome, summary) VALUES (?, ?, ?, ?, ?, ?, 'decision', ?, ?)",
+        [
+            (33552, 100, 1, "1", "Neubau LzO Straßburger Straße / Maastrichter Straße",
+             "07/0095", "noted", "LzO-Neubau zur Kenntnis genommen."),
+            (19127, 102, 1, "8", "Stadionneubau Maastrichter Straße",
+             "24/0158", "accepted", "Grundsatzbeschluss für das Stadion mit 10.000 Plätzen."),
+            (20588, 104, 1, "9", "Richtlinien über die Überlassung des Marschwegstadions",
+             "25/0875", "accepted", "Nutzungsrichtlinien Marschwegstadion beschlossen."),
+            (20885, 105, 1, "6.2", "Bebauungsplan 831 (Stadion Maastrichter Straße) - Satzungsbeschluss",
+             "26/0172", "accepted", "Bebauungsplan 831 als Satzung beschlossen."),
+            (20947, 107, 1, "6.1", "Stadion Oldenburg GmbH & Co. KG: Stadionneubau Maastrichter Straße - Beschluss",
+             "26/0396", "accepted", "Vergabe zum Pauschalpreis von 57,339 Mio. Euro beschlossen."),
+            (20987, 107, 2, "6.3", "Beauftragung Totalunternehmer Stadionneubau erst nach EU-Rückmeldung",
+             None, "rejected", "Der Rat lehnte den Antrag ab."),
+            (29999, 107, 9, "N 2", "Stadionneubau: Nichtöffentlicher Einzelpunkt",
+             None, "accepted", "Sollte nicht öffentlich erscheinen."),
+        ],
+    )
+    c.executemany(
+        "INSERT INTO council_entities (id, slug, name, kind, n) VALUES (?, ?, ?, ?, ?)",
+        [
+            (1, "maastrichter-strasse", "Maastrichter Straße", "place", 51),
+            (2, "stadionneubau-maastrichter-strasse", "Stadionneubau Maastrichter Straße", "project", 16),
+            (3, "stadion-maastrichter-strasse", "Stadion Maastrichter Straße", "project", 18),
+            (4, "marschwegstadion", "Marschwegstadion", "place", 45),
+        ],
+    )
+    c.executemany(
+        "INSERT INTO council_entity_links (entity_id, decision_id) VALUES (?, ?)",
+        [
+            (1, 33552), (1, 19127), (1, 20885), (1, 20947),
+            (2, 19127), (2, 20947),
+            (3, 20885), (3, 20947),
+            (4, 20588),
+        ],
+    )
+    c.execute(
+        "INSERT INTO council_press (id, url, title, date, text, fetched_at) "
+        "VALUES (3112, 'https://example.org/p3112', "
+        "'Stadion-Neubau: EU und Kommunalaufsicht geben grünes Licht', '2026-08-12', "
+        "'EU genehmigt Beihilfe für Stadionneubau Maastrichter Straße.', '2026-12-01')"
+    )
+    c.commit()
+    return store
+
+
+def test_endpoint_404_when_flag_off_or_unmaterialized_or_unknown(tmp_path, monkeypatch):
+    from app.deps import get_council_store
+    from app.main import app
+
+    store = _build_store(tmp_path)
+    app.dependency_overrides[get_council_store] = lambda: store
+    try:
+        client = TestClient(app)
+
+        # Flag off: 404 on dossier endpoint, null linking fields on entity & decision.
+        monkeypatch.setenv("FEATURE_FLAGS", "")
+        assert client.get("/api/council/themenakte/stadion-maastrichter-strasse").status_code == 404
+        ent_off = client.get("/api/council/entity/stadion-maastrichter-strasse")
+        assert ent_off.status_code == 200
+        assert ent_off.json()["themenakte"] is None
+        dec_off = client.get("/api/council/decision/20947")
+        assert dec_off.status_code == 200
+        assert dec_off.json()["themenakte"] is None
+
+        # Flag on, but not materialized yet: still 404 and null (no recompute on request).
+        monkeypatch.setenv("FEATURE_FLAGS", "themenseiten")
+        assert client.get("/api/council/themenakte/stadion-maastrichter-strasse").status_code == 404
+        assert client.get("/api/council/entity/stadion-maastrichter-strasse").json()["themenakte"] is None
+        assert client.get("/api/council/decision/20947").json()["themenakte"] is None
+
+        # Materialize: unknown key stays 404, known key succeeds.
+        matters.build(store)
+        assert client.get("/api/council/themenakte/gibts-nicht").status_code == 404
+        assert client.get("/api/council/themenakte/stadion-maastrichter-strasse").status_code == 200
+    finally:
+        app.dependency_overrides.pop(get_council_store, None)
+        store.close()
+
+
+def test_endpoint_visibility_outcomes_and_linking(tmp_path, monkeypatch):
+    from app.deps import get_council_store
+    from app.main import app
+
+    store = _build_store(tmp_path)
+    matters.build(store)
+    monkeypatch.setenv("FEATURE_FLAGS", "themenseiten")
+    app.dependency_overrides[get_council_store] = lambda: store
+    try:
+        client = TestClient(app)
+        resp = client.get("/api/council/themenakte/stadion-maastrichter-strasse")
+        assert resp.status_code == 200
+        data = resp.json()
+
+        assert data["key"] == "stadion-maastrichter-strasse"
+        assert data["page_slug"] == "stadion-maastrichter-strasse"
+        assert data["stand"] == "2026-12-02"
+        assert len(data["beispielfragen"]) == 3
+
+        # Milestones are ordered newest first.
+        ms_dates = [m["date"] for m in data["meilensteine"] if m["date"]]
+        assert ms_dates == sorted(ms_dates, reverse=True)
+        ms_ids = {m["decision_id"] for m in data["meilensteine"]}
+        assert {19127, 20885, 20947} <= ms_ids
+
+        # Non-public template (kvonr=20 / 26/0999) and non-public decision (29999)
+        # must never leak into milestones or subtopic entries.
+        all_entries = [e for st in data["teilthemen"] for e in st["eintraege"]]
+        all_entry_ids = {(e["art"], e["id"]) for e in all_entries}
+        assert ("template", 20) not in all_entry_ids
+        assert ("decision", 29999) not in all_entry_ids
+        assert ("template", 19) in all_entry_ids
+        assert ("press", 3112) in all_entry_ids
+
+        # Accepted vs rejected decisions are clearly distinguished by outcome.
+        by_dec_id = {e["id"]: e for e in all_entries if e["art"] == "decision"}
+        assert by_dec_id[20947]["outcome"] == "accepted"
+        assert by_dec_id[20987]["outcome"] == "rejected"
+        assert by_dec_id[20947]["outcome_label"] != by_dec_id[20987]["outcome_label"]
+
+        # Linking metadata on entities and decisions.
+        expected_link = {
+            "key": "stadion-maastrichter-strasse",
+            "title": themenakten.STADION_THEMENAKTE.title,
+            "page_slug": "stadion-maastrichter-strasse",
+        }
+        assert client.get("/api/council/entity/stadion-maastrichter-strasse").json()["themenakte"] == expected_link
+        assert client.get("/api/council/entity/stadionneubau-maastrichter-strasse").json()["themenakte"] == expected_link
+        assert client.get("/api/council/entity/maastrichter-strasse").json()["themenakte"] is None
+        assert client.get("/api/council/entity/marschwegstadion").json()["themenakte"] is None
+        assert client.get("/api/council/decision/20947").json()["themenakte"] == expected_link
+        assert client.get("/api/council/decision/33552").json()["themenakte"] is None
+    finally:
+        app.dependency_overrides.pop(get_council_store, None)
+        store.close()
+
+
+def test_pinned_dossier_neutral_vs_excluded_query(tmp_path, monkeypatch):
+    store = _build_store(tmp_path)
+    matters.build(store)
+    try:
+        monkeypatch.setenv("FEATURE_FLAGS", "akten-suche,themenakten,themenseiten")
+        unrelated_candidates = [{"id": 33552}]
+
+        # Neutral question without dossier_key does NOT activate Stadion dossier.
+        without_pin = akte_suche.material(store, "Was kostet der Bau?", unrelated_candidates)
+        assert not without_pin.get("curated")
+
+        # Neutral question WITH dossier_key activates Stadion dossier (even with empty candidates).
+        with_pin = akte_suche.material(
+            store, "Was kostet der Bau?", unrelated_candidates,
+            dossier_key=themenakten.STADION_KEY,
+        )
+        assert with_pin.get("curated") is True
+        dec_ids = {d["id"] for d in with_pin["decisions"]}
+        assert 20947 in dec_ids
+        assert 33552 not in dec_ids
+
+        followup = akte_suche.material(
+            store, "Und wer hat dagegen gestimmt?", [],
+            dossier_key=themenakten.STADION_KEY,
+        )
+        assert followup.get("curated") is True
+        assert 20947 in {d["id"] for d in followup["decisions"]}
+
+        # Excluded queries remain unaffected even with pinned dossier_key.
+        for excluded_q in (
+            "Was wurde zum Marschwegstadion beschlossen?",
+            "Was hat der Rat zum Neubau der LzO beschlossen?",
+        ):
+            assert themenakten.match_dossier(
+                store, excluded_q, [20588], allow_compute=False,
+                dossier_key=themenakten.STADION_KEY,
+            ) is None
+            res = akte_suche.material(
+                store, excluded_q, [{"id": 20588}],
+                dossier_key=themenakten.STADION_KEY,
+            )
+            assert not res.get("curated")
+
+        # Without `themenakten`, dossier_key stays inactive.
+        monkeypatch.setenv("FEATURE_FLAGS", "akten-suche,themenseiten")
+        off_res = akte_suche.material(
+            store, "Was kostet der Bau?", unrelated_candidates,
+            dossier_key=themenakten.STADION_KEY,
+        )
+        assert not off_res.get("curated")
+    finally:
+        store.close()
+
+
+def test_page_context_entity_lines_flag_gate(tmp_path, monkeypatch):
+    store = _build_store(tmp_path)
+    matters.build(store)
+    try:
+        monkeypatch.setenv("FEATURE_FLAGS", "")
+        lines_off = "\n".join(page_context.entity_lines(store, themenakten.STADION_KEY))
+        assert "Meilensteine der Akte:" not in lines_off
+
+        monkeypatch.setenv("FEATURE_FLAGS", "themenseiten")
+        lines_on = "\n".join(page_context.entity_lines(store, themenakten.STADION_KEY))
+        assert themenakten.STADION_THEMENAKTE.title in lines_on
+        assert "Meilensteine der Akte:" in lines_on
+        assert "Nr. 20947" in lines_on
+    finally:
+        store.close()

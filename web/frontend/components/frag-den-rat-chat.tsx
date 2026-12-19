@@ -26,7 +26,9 @@ import { cn } from "@/lib/utils";
  *  kostet das?" wird zu ihm. */
 export type ChatSeite = {
   route: string;
-  refs: { ksinr?: number; item_number?: string; decision_id?: number; document_id?: number; page?: number };
+  refs: { ksinr?: number; item_number?: string; decision_id?: number; document_id?: number; page?: number;
+    /** The topic page (`/council/thema`): its slug pins the curated dossier. */
+    slug?: string };
 };
 
 type Runde = {

@@ -24,6 +24,7 @@ export type DecisionData = ApiAntwort<"/council/decision/{decision_id}">;
 export type SessionData = ApiAntwort<"/council/session/{ksinr}">;
 export type ItemData = ApiAntwort<"/council/session/{ksinr}/item">;
 export type TopicData = ApiAntwort<"/council/entity/{slug}">;
+export type TopicDossierData = ApiAntwort<"/council/themenakte/{key}">;
 export type PersonData = ApiAntwort<"/council/person/{slug}">;
 export type ElectedData = ApiAntwort<"/council/elected/{slug}">;
 export type ArchiveIndex = ApiAntwort<"/council/archive">;
@@ -61,6 +62,10 @@ export const loadItem = cache((ksinr: number, nr: string) =>
 
 export const loadTopic = cache((slug: string) =>
   load<TopicData>(`/council/entity/${encodeURIComponent(slug)}`, FRESH.topic));
+
+/** The curated dossier behind a topic page (flag `themenseiten`). */
+export const loadTopicDossier = cache((key: string) =>
+  load<TopicDossierData>(`/council/themenakte/${encodeURIComponent(key)}`, FRESH.topic));
 
 /** The flags, so the server renders what the browser will render
  *  (`useFeature` reads them from the same query). */

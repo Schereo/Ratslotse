@@ -239,7 +239,8 @@ def sammlungsfrage(frage: str) -> bool:
 
 
 def material(store: Any, frage: str, candidates: list[dict], *,
-             use_curated: bool | None = None) -> dict:
+             use_curated: bool | None = None,
+             dossier_key: str | None = None) -> dict:
     """Was die Akte zu den besten Treffern beisteuert.
 
     ``{"decisions": [...], "speeches": [...], "press": [...], "akte": {...}}``;
@@ -252,16 +253,18 @@ def material(store: Any, frage: str, candidates: list[dict], *,
     Treffern auf eine kuratierte Themenakte (``council/themenakten.py``) deren
     klar abgegrenzter Quellenumfang samt gezielter Teilthemen- und
     Meilenstein-Auswahl; alle übrigen Fragen laufen unverändert über
-    ``matters.akte_von``.
+    ``matters.akte_von``. Ist ``dossier_key`` vorgegeben (Themenseite), greift
+    diese Akte auch bei neutralen Fragen ohne Projektbegriff — außer
+    ``is_excluded_query`` schließt die Frage aus.
     """
     from council import matters
     from kern import features
 
     leer: dict = {"decisions": [], "speeches": [], "press": [], "announced": [], "akte": {}}
     einstieg = [c["id"] for c in candidates[:EINSTIEG] if c.get("id")]
-    if not einstieg:
-        return leer
     curated_on = features.an("themenakten") if use_curated is None else use_curated
+    if not einstieg and not (dossier_key and curated_on):
+        return leer
     allow_compute = bool(use_curated is True)
     if curated_on:
         try:
@@ -269,6 +272,7 @@ def material(store: Any, frage: str, candidates: list[dict], *,
 
             treffer = themenakten.match_dossier(
                 store, frage, einstieg, for_kern=False, allow_compute=allow_compute,
+                dossier_key=dossier_key,
             )
             if treffer is not None:
                 scope, subtopics = treffer
@@ -282,6 +286,8 @@ def material(store: Any, frage: str, candidates: list[dict], *,
                 )
         except Exception as exc:  # noqa: BLE001 — Rückfall auf Standard-Akte
             log.info("Kuratierte Themenakte nicht verfügbar: %s", exc)
+    if not einstieg:
+        return leer
     try:
         akte = matters.akte_von(store, einstieg)
     except Exception as exc:  # noqa: BLE001 — ohne Grundakten der heutige Weg
@@ -730,7 +736,8 @@ def gehoert_zum_vorgang(titel: str, sachwoerter: set[str], orte: set[str]) -> bo
 
 
 def kern(store: Any, zitiert: list[int], frage: str, *,
-         use_curated: bool | None = None) -> dict:
+         use_curated: bool | None = None,
+         dossier_key: str | None = None) -> dict:
     """Die Akte der zitierten Beschlüsse: ``{"decisions", "press", "announced"}``.
 
     Die Grundakten der zitierten Beschlüsse gehören ganz dazu. Was nur über
@@ -755,6 +762,7 @@ def kern(store: Any, zitiert: list[int], frage: str, *,
 
             treffer = themenakten.match_dossier(
                 store, frage, haupt, for_kern=True, allow_compute=allow_compute,
+                dossier_key=dossier_key,
             )
             if treffer is not None:
                 scope, subtopics = treffer

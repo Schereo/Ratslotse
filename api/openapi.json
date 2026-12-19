@@ -12469,6 +12469,33 @@
             },
             "title": "Terms",
             "type": "array"
+          },
+          "themenakte": {
+            "description": "Link to a curated topic page (flag ``themenseiten``).",
+            "properties": {
+              "key": {
+                "title": "Key",
+                "type": "string"
+              },
+              "page_slug": {
+                "title": "Page Slug",
+                "type": "string"
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "title",
+              "page_slug"
+            ],
+            "title": "ThemenakteLink",
+            "type": [
+              "object",
+              "null"
+            ]
           }
         },
         "required": [
@@ -18238,6 +18265,33 @@
               "ganztag_source"
             ],
             "title": "SchulProfil",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "themenakte": {
+            "description": "Link to a curated topic page (flag ``themenseiten``).",
+            "properties": {
+              "key": {
+                "title": "Key",
+                "type": "string"
+              },
+              "page_slug": {
+                "title": "Page Slug",
+                "type": "string"
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "title",
+              "page_slug"
+            ],
+            "title": "ThemenakteLink",
             "type": [
               "object",
               "null"
@@ -41719,6 +41773,353 @@
         "title": "TestDelivery",
         "type": "object"
       },
+      "ThemenakteDetail": {
+        "description": "Public curated topic-page response (``GET /api/council/themenakte/{key}``).",
+        "properties": {
+          "beispielfragen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Beispielfragen",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "meilensteine": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteMeilenstein"
+            },
+            "title": "Meilensteine",
+            "type": "array"
+          },
+          "page_slug": {
+            "title": "Page Slug",
+            "type": "string"
+          },
+          "stand": {
+            "title": "Stand",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stand_label": {
+            "title": "Stand Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "teilthemen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteTeilthema"
+            },
+            "title": "Teilthemen",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "zaehler": {
+            "$ref": "#/components/schemas/ThemenakteZaehler"
+          }
+        },
+        "required": [
+          "key",
+          "page_slug",
+          "title",
+          "description",
+          "stand",
+          "stand_label",
+          "zaehler",
+          "meilensteine",
+          "teilthemen",
+          "beispielfragen"
+        ],
+        "title": "ThemenakteDetail",
+        "type": "object"
+      },
+      "ThemenakteEintrag": {
+        "description": "One public entry inside a dossier subtopic (decision, open template, or press release).",
+        "properties": {
+          "art": {
+            "enum": [
+              "decision",
+              "template",
+              "press"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
+          "committee": {
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "title": "Date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date_label": {
+            "title": "Date Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "href": {
+            "title": "Href",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outcome_label": {
+            "title": "Outcome Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "template_number": {
+            "title": "Template Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "art",
+          "id",
+          "title",
+          "date",
+          "date_label",
+          "committee",
+          "outcome",
+          "outcome_label",
+          "template_number",
+          "href"
+        ],
+        "title": "ThemenakteEintrag",
+        "type": "object"
+      },
+      "ThemenakteLink": {
+        "description": "Link to a curated topic page (flag ``themenseiten``).",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "page_slug": {
+            "title": "Page Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "page_slug"
+        ],
+        "title": "ThemenakteLink",
+        "type": "object"
+      },
+      "ThemenakteMeilenstein": {
+        "description": "One key milestone from ``key_matter_keys`` (newest first).",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "title": "Date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date_label": {
+            "title": "Date Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "href": {
+            "title": "Href",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "matter_key": {
+            "title": "Matter Key",
+            "type": "string"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outcome_label": {
+            "title": "Outcome Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "title": "Summary",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "template_number": {
+            "title": "Template Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "vote_label": {
+            "title": "Vote Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "matter_key",
+          "date",
+          "date_label",
+          "committee",
+          "title",
+          "outcome",
+          "outcome_label",
+          "vote_label",
+          "summary",
+          "decision_id",
+          "template_number",
+          "href"
+        ],
+        "title": "ThemenakteMeilenstein",
+        "type": "object"
+      },
+      "ThemenakteTeilthema": {
+        "description": "One subtopic of a curated dossier with all its entries and speech count.",
+        "properties": {
+          "eintraege": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteEintrag"
+            },
+            "title": "Eintraege",
+            "type": "array"
+          },
+          "is_routine": {
+            "title": "Is Routine",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "wortbeitraege_anzahl": {
+            "title": "Wortbeitraege Anzahl",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "is_routine",
+          "wortbeitraege_anzahl",
+          "eintraege"
+        ],
+        "title": "ThemenakteTeilthema",
+        "type": "object"
+      },
+      "ThemenakteZaehler": {
+        "description": "Public item counts of a curated dossier.",
+        "properties": {
+          "beschluesse": {
+            "title": "Beschluesse",
+            "type": "integer"
+          },
+          "grundakten": {
+            "title": "Grundakten",
+            "type": "integer"
+          },
+          "pressemitteilungen": {
+            "title": "Pressemitteilungen",
+            "type": "integer"
+          },
+          "wortbeitraege": {
+            "title": "Wortbeitraege",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "grundakten",
+          "beschluesse",
+          "pressemitteilungen",
+          "wortbeitraege"
+        ],
+        "title": "ThemenakteZaehler",
+        "type": "object"
+      },
       "ThisWeekFound": {
         "properties": {
           "committee": {
@@ -52225,6 +52626,49 @@
           }
         },
         "summary": "Follow Vorlage",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/themenakte/{key}": {
+      "get": {
+        "description": "Public curated topic-page payload for a materialized dossier (flag\n``themenseiten``). Same guest accessibility as ``/entity/{slug}``.\n\nReturns 404 when the flag is off, the key is unknown, or the dossier has\nnot been materialized in the database (never recomputes on request).",
+        "operationId": "themenakte_api_council_themenakte__key__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemenakteDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Themenakte",
         "tags": [
           "council"
         ]

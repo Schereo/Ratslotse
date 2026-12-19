@@ -16,6 +16,7 @@ import { useFeature } from "@/lib/features";
 import { OutcomeDot, OUTCOME_META, voteLabel, VoteBar, FieldBadge, PartyBadge, DecisionLinkCard, ImportanceMeter, formatEuro, normalizeParty, PartyAttendanceBadge } from "@/components/decision-ui";
 import { decisionHref, fragenHref, themaHref, sitzungHref } from "@/lib/routes";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
+import { ThemenakteVerweis } from "@/components/themenakte";
 import { apiUrl, istNichtGefunden } from "@/lib/api";
 import { shortCommittee } from "@/lib/committees";
 import { ShareButton } from "@/components/share-button";
@@ -938,6 +939,7 @@ function DecisionDetailInner({ initial }: { initial?: Initial<DecisionDetail> })
           {d.title}
         </h1>
         <DecisionTags key={d.id} detail={data} />
+        {data.themenakte && <ThemenakteVerweis akte={data.themenakte} className="mt-3" />}
       </div>
 
       <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px] weit:grid-cols-[minmax(0,1fr)_300px_360px] ultra:grid-cols-[minmax(0,1fr)_340px_520px]">

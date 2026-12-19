@@ -370,6 +370,141 @@ class AktenMixin(StoreBasis):
         except Exception:  # noqa: BLE001 — Tabelle fehlt evtl. im älteren Snapshot
             return False
 
+    def has_curated_dossier(self, dossier_key: str) -> bool:
+        """True if the given curated dossier has materialized rows."""
+        try:
+            return self._conn.execute(
+                "SELECT 1 FROM council_curated_dossier_matters WHERE dossier_key = ? LIMIT 1",
+                (dossier_key,),
+            ).fetchone() is not None
+        except Exception:  # noqa: BLE001 — table may be absent on older snapshots
+            return False
+
+    def curated_dossier_for_decision(self, decision_id: int) -> str | None:
+        """Return the materialized dossier_key for a decision, or None."""
+        try:
+            row = self._conn.execute(
+                "SELECT m.dossier_key FROM council_matter_items i "
+                "JOIN council_curated_dossier_matters m ON m.matter_id = i.matter_id "
+                "WHERE i.item_type = 'decision' AND i.item_id = ? "
+                "ORDER BY m.dossier_key LIMIT 1",
+                (decision_id,),
+            ).fetchone()
+            if row:
+                return str(row[0])
+            row = self._conn.execute(
+                "SELECT dossier_key FROM council_curated_dossier_items "
+                "WHERE item_type = 'decision' AND item_id = ? "
+                "ORDER BY dossier_key LIMIT 1",
+                (decision_id,),
+            ).fetchone()
+            return str(row[0]) if row else None
+        except Exception:  # noqa: BLE001 — table may be absent on older snapshots
+            return None
+
+    def non_public_decision_ids(self, decision_ids: list[int]) -> set[int]:
+        """Decision IDs tied to a non-public agenda item (is_public = 0) or
+        a locked placeholder title."""
+        if not decision_ids:
+            return set()
+        ph = ",".join("?" * len(decision_ids))
+        rows = self._conn.execute(
+            f"SELECT DISTINCT d.id FROM council_decisions d "
+            f"LEFT JOIN council_agenda_items a "
+            f"  ON a.ksinr = d.ksinr AND a.item_number = d.item_number "
+            f"WHERE d.id IN ({ph}) AND ("
+            f"  a.is_public = 0 OR lower(trim(coalesce(d.title, ''))) = 'gesperrte information'"
+            f")",
+            decision_ids,
+        )
+        return {int(r[0]) for r in rows}
+
+    def simple_summaries_by_ids(self, decision_ids: list[int]) -> dict[int, str]:
+        """Existing simple_summary text per decision ID (non-empty only)."""
+        if not decision_ids:
+            return {}
+        ph = ",".join("?" * len(decision_ids))
+        return {
+            int(r[0]): str(r[1])
+            for r in self._conn.execute(
+                f"SELECT id, simple_summary FROM council_decisions "
+                f"WHERE id IN ({ph}) AND simple_summary IS NOT NULL AND trim(simple_summary) != ''",
+                decision_ids,
+            )
+        }
+
+    def public_open_matter_entries(self, matter_ids: list[int]) -> dict[int, dict]:
+        """Public open template metadata for matters without a protocolled decision.
+
+        Only returns matters that have a linked template AND at least one public
+        deliberation (is_public = 1) or public agenda item (is_public = 1). Matters
+        with only non-public deliberations/items are excluded.
+        """
+        if not matter_ids:
+            return {}
+        ph = ",".join("?" * len(matter_ids))
+        tpl_by_mid: dict[int, dict] = {}
+        for r in self._conn.execute(
+            f"SELECT i.matter_id, t.kvonr, t.template_number, t.title "
+            f"FROM council_matter_items i "
+            f"JOIN council_templates t ON t.kvonr = i.item_id "
+            f"WHERE i.item_type = 'template' AND i.matter_id IN ({ph}) "
+            f"ORDER BY t.kvonr DESC",
+            matter_ids,
+        ):
+            title = str(r["title"] or "").strip()
+            if title.lower() == "gesperrte information":
+                continue
+            tpl_by_mid.setdefault(int(r["matter_id"]), dict(r))
+        if not tpl_by_mid:
+            return {}
+        mids = sorted(tpl_by_mid)
+        ph2 = ",".join("?" * len(mids))
+        delib_by_mid: dict[int, dict] = {}
+        for r in self._conn.execute(
+            f"SELECT i.matter_id, d.id, d.date, d.committee, d.ksinr, d.top, d.result "
+            f"FROM council_matter_items i "
+            f"JOIN council_deliberations d ON d.id = i.item_id "
+            f"WHERE i.item_type = 'deliberation' AND d.is_public = 1 "
+            f"  AND i.matter_id IN ({ph2}) "
+            f"ORDER BY d.date DESC, d.id DESC",
+            mids,
+        ):
+            delib_by_mid.setdefault(int(r["matter_id"]), dict(r))
+        agenda_by_mid: dict[int, dict] = {}
+        for r in self._conn.execute(
+            f"SELECT i.matter_id, a.id, a.ksinr, a.item_number, a.title, "
+            f"       s.session_date, s.committee "
+            f"FROM council_matter_items i "
+            f"JOIN council_agenda_items a ON a.id = i.item_id "
+            f"JOIN council_sessions s ON s.ksinr = a.ksinr "
+            f"WHERE i.item_type = 'agenda_item' AND a.is_public = 1 "
+            f"  AND i.matter_id IN ({ph2}) "
+            f"ORDER BY s.session_date DESC, a.id DESC",
+            mids,
+        ):
+            agenda_by_mid.setdefault(int(r["matter_id"]), dict(r))
+        out: dict[int, dict] = {}
+        for mid, tpl in tpl_by_mid.items():
+            dl = delib_by_mid.get(mid)
+            ag = agenda_by_mid.get(mid)
+            if not dl and not ag:
+                continue
+            date_val = (dl.get("date") if dl else None) or (ag.get("session_date") if ag else None)
+            committee = (dl.get("committee") if dl else None) or (ag.get("committee") if ag else None)
+            ksinr = (ag.get("ksinr") if ag else None) or (dl.get("ksinr") if dl else None)
+            item_number = (ag.get("item_number") if ag else None) or (dl.get("top") if dl else None)
+            out[mid] = {
+                "kvonr": int(tpl["kvonr"]),
+                "template_number": tpl.get("template_number"),
+                "title": tpl.get("title") or (ag.get("title") if ag else "") or "",
+                "date": str(date_val)[:10] if date_val else None,
+                "committee": committee,
+                "ksinr": int(ksinr) if ksinr is not None else None,
+                "item_number": str(item_number).strip() if item_number else None,
+            }
+        return out
+
     def curated_dossier_press_ids(self, dossier_keys: list[str] | None = None) -> set[int]:
         """Presse-IDs aus ``council_curated_dossier_items`` (optional gefiltert nach Schlüsseln)."""
         try:
