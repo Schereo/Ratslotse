@@ -129,23 +129,40 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      # Nur die eigenen Actions. Nichts aus dem Build-Job läuft hier als Code.
+      # ERST DAS PAKET, DANN DER CHECKOUT, und das Paket in ein eigenes
+      # Verzeichnis. Ein Artefakt kann beliebige Pfade enthalten; ins
+      # Arbeitsverzeichnis entpackt, könnte es .github/actions/ssh/run.sh
+      # ersetzen. Die Prüfsumme hilft dagegen nicht, die schreibt derselbe
+      # Build-Job. Sie sichert nur die Übergabe zwischen den Jobs.
+      - uses: actions/download-artifact@v8
+        with:
+          name: frontend-build
+          path: ${{ runner.temp }}/paket
+
+      # Nur die eigenen Actions, frisch nach dem Download. Nichts aus dem
+      # Build-Job läuft hier als Code.
       - uses: actions/checkout@v7
         with:
           sparse-checkout: .github/actions
           persist-credentials: false
 
-      - uses: actions/download-artifact@v8
-        with:
-          name: frontend-build
-
       - name: Paket prüfen
         env:
           SHA256: ${{ needs.build.outputs.sha256 }}
+          PAKET: ${{ runner.temp }}/paket
         run: |
           set -euo pipefail
+          # Genau eine gewöhnliche Datei, kein Link, nichts daneben.
+          inhalt=$(find "$PAKET" -mindepth 1 -printf '%y %P\n')
+          if [ "$inhalt" != "f frontend-build.tgz" ]; then
+            echo "Unerwarteter Inhalt im Artefakt:" >&2
+            printf '%s\n' "$inhalt" >&2
+            exit 1
+          fi
           [ -n "$SHA256" ] || { echo "Keine Prüfsumme aus dem Build-Job." >&2; exit 1; }
-          echo "$SHA256  frontend-build.tgz" | sha256sum -c -
+          (cd "$PAKET" && echo "$SHA256  frontend-build.tgz" | sha256sum -c -)
+          # Die SSH-Action nimmt Pfade relativ zum Arbeitsverzeichnis.
+          mv "$PAKET/frontend-build.tgz" frontend-build.tgz
 
       - name: Deploy auf die Dev-VM
         uses: ./.github/actions/ssh

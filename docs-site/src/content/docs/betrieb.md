@@ -209,8 +209,10 @@ Build mit `scripts/pruefe_build_chunks.py` und lädt ihn als
 `frontend-build.tgz` hoch. Er sieht keine Deploy-Secrets: Der Build führt
 fremden Code aus (npm-Install-Skripte), und im selben Job könnte der die
 SSH-Action umschreiben und den Deploy-Schlüssel abgreifen. Der Job `deploy`
-checkt nur `.github/actions` aus, prüft das Paket gegen die Prüfsumme aus
-`build` und kopiert es mit der SSH-Action auf die VM. Dort
+lädt das Paket in ein eigenes Verzeichnis, checkt erst danach nur
+`.github/actions` aus (ein Artefakt im Arbeitsverzeichnis könnte die Action
+ersetzen), prüft das Paket gegen die Prüfsumme aus `build` und kopiert es mit
+der SSH-Action auf die VM. Dort
 packt das Skript es nach `web/frontend/.next-build` aus und prüft, dass es
 zum Commit gehört, auf dem die VM nach `git reset` steht. Erst dann übernimmt
 Blau/Grün. Gebaut wird im Runner unter `/home/<VPS_USER>/app`, demselben

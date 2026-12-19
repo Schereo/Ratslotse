@@ -383,6 +383,12 @@ def test_dev_baut_ohne_den_deploy_schluessel():
     assert deploy["needs"] == "build"
     checkouts = [s for s in deploy["steps"] if str(s.get("uses", "")).startswith("actions/checkout@")]
     assert [c["with"].get("sparse-checkout") for c in checkouts] == [".github/actions"]
+    # Das Artefakt kommt in ein eigenes Verzeichnis und VOR dem Checkout: Ins
+    # Arbeitsverzeichnis entpackt, könnte es die SSH-Action ersetzen.
+    downloads = [s for s in deploy["steps"] if str(s.get("uses", "")).startswith("actions/download-artifact@")]
+    assert len(downloads) == 1
+    assert downloads[0]["with"]["path"].startswith("${{ runner.temp }}/")
+    assert deploy["steps"].index(downloads[0]) < deploy["steps"].index(checkouts[0])
     laeufe = " ".join(s.get("run", "") for s in deploy["steps"])
     assert "npm" not in laeufe and "node" not in laeufe
     pruefen = [s for s in deploy["steps"] if "sha256sum -c" in s.get("run", "")]
