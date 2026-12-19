@@ -120,6 +120,31 @@ def test_fehler_und_treffer():
     assert s["result_count"] == 1
 
 
+def test_abgewiesene_argumente_werden_ohne_nutzlast_vermerkt():
+    c = TestClient(app)
+    uid = _konto(c)
+    token = _schluessel(c)
+    ueberlang = "Radweg " * 250
+    assert len(ueberlang) > mcp_router.ARGUMENT_TEXT_MAX
+    r = TestClient(app).post("/api/mcp", headers={"Authorization": f"Bearer {token}"}, json={
+        "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": {"name": "search_decisions", "arguments": {"query": ueberlang, "committee": "Rat"}}})
+    assert r.status_code == 200 and r.json()["error"]["code"] == -32602
+    [z] = _zeilen()
+    assert z["owner_id"] == uid and z["tool"] == "search_decisions"
+    assert z["outcome"] == "invalid_args"
+    assert z["query"] is None and json.loads(z["args"]) == []
+    assert z["result_count"] is None
+    store = Store(RATSLOTSE_DB)
+    try:
+        auswertung = store.mcp_auswertung(30)
+        assert auswertung["calls"] == 1 and auswertung["errors"] == 1
+        assert auswertung["tools"][0]["errors"] == 1
+        assert auswertung["queries"] == [] and auswertung["arguments"] == []
+    finally:
+        store.close()
+
+
 def test_ohne_werkzeug_kein_vermerk():
     c = TestClient(app)
     _konto(c)

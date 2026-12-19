@@ -533,6 +533,9 @@ def _bearbeiten(nachricht: Any, council: CouncilStore, tasks: BackgroundTasks,
             return _fehler(mid, -32602, f"Unbekanntes Werkzeug: {name}")
         argumente = params.get("arguments")
         if (arg_fehler := _argumente_pruefen(argumente)) is not None:
+            if herkunft is not None:
+                _vermerken(tasks, aufruf_zeile(herkunft, str(name), None, "invalid_args",
+                                               None, 0.0))
             return _fehler(mid, -32602, arg_fehler)
         beginn = time.monotonic()
         if herkunft is not None and (gebremst := _werkzeug_gebremst(herkunft["owner_id"])):

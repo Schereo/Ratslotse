@@ -147,7 +147,7 @@ derselben Verbindung ohne Pause über 30 Minuten.
 
 Gespeichert werden **mit Konto** (Tims Entscheidung 18.10.2026) Zeitpunkt,
 Werkzeug, der Name des Agenten, Dauer, Ergebnis (`ok`, `tool_error`,
-`internal`), die Trefferzahl und die **Namen** der gesetzten Argumente. Ihre
+`internal`, `rate_limited`, `invalid_args`), die Trefferzahl und die **Namen** der gesetzten Argumente. Ihre
 Werte werden nicht gespeichert, mit einer Ausnahme: den Suchtext (`query`).
 Der wird auf 200 Zeichen gekürzt, Kontaktdaten werden maskiert, auch eine
 nackte Telefonnummer, die `kontaktdaten.maskieren` allein nicht erkennt.
@@ -235,7 +235,9 @@ angehängte Anlagen.
   In der Auswertung stehen gebremste Aufrufe als `rate_limited`.
 - **Begrenzte Argumente:** Bei `tools/call` weist der Server übergroße
   Argumente (mehr als 20 Argumente, einzelne Texte über 1.000 Zeichen oder
-  mehr als 4.096 Zeichen insgesamt) mit JSON-RPC `-32602` ab.
+  mehr als 4.096 Zeichen insgesamt) mit JSON-RPC `-32602` ab. In der
+  Auswertung stehen solche Aufrufe als `invalid_args` — nur mit dem
+  Werkzeugnamen, ohne Argumentnamen oder Suchtext.
 
 ## Protokoll
 
