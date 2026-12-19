@@ -1184,11 +1184,17 @@ unten sind der gemeinsame Nenner; die Bausteine dazu stehen in
 
 ## Admin: vom Überblick zur Untersuchung
 
-Sechs Hauptbereiche: Überblick, Nutzung, Menschen, Betrieb, Inhalte und
-Benchmarks.
-Unterpunkte erscheinen nur im gewählten Bereich. Hash-Links halten die
-Auswahl bei Neuladen und Zurücknavigation, auch im statischen App-Export.
-Zeitraum und Grundgesamtheit stehen jeweils direkt an der Zahl.
+Fünf Hauptbereiche (seit 12/2026): Überblick, Nutzung, Qualität, Inhalte und
+Betrieb. Jeder Bereich außer dem Überblick beginnt mit einer **Übersicht**, die
+seine Frage beantwortet — wer nutzt was, halten die Antworten, was wartet auf
+Prüfung, läuft der Betrieb —, danach folgen die Detailreiter. Unterpunkte
+erscheinen nur im gewählten Bereich. Hash-Links halten die Auswahl bei
+Neuladen und Zurücknavigation. Zeitraum und Grundgesamtheit stehen jeweils
+direkt an der Zahl; Nutzung und Qualität schalten zwischen 7, 30 und 90 Tagen.
+Eine Karte ohne Inhalt entfällt und landet in der kleinen Zeile darunter
+(„Ohne Einträge: …“, „Unauffällig: …“); damit kein Loch stehen bleibt, fließen
+die Karten in zwei Spalten statt in einem festen Raster. Die Zahlen der
+Übersichten kommen je Seite aus einem Endpunkt (`web/backend/app/bereiche.py`).
 
 **Der Überblick ordnet, statt aufzuzählen** (seit 12/2026, Tims Befund: viele
 gleich große Zahlen, nicht erkennbar, ob etwas nicht stimmt). Oben
@@ -1227,7 +1233,7 @@ Karte auf, ein Lauf in seiner Tabellenzeile — kein Dialog.
 
 ### Admin: E-Mails und Kontodetails
 
-Unter Menschen → E-Mails stehen Versand, fehlgeschlagene Versuche und anonyme
+Unter Nutzung → E-Mails stehen Versand, fehlgeschlagene Versuche und anonyme
 Mail-Link-Aufrufe nebeneinander. Aufrufe sind weder Personen noch eine Öffnungs-
 oder Klickquote. Anlass-Zeilen bleiben auch bei ausschließlich fehlgeschlagenem
 Versand oder Aufrufen älterer Mails erhalten. Der Tagesverlauf füllt Kalendertage

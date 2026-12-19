@@ -432,7 +432,7 @@ für Ratsbeiträge. Der Fehler fiel erst in einer ausgegebenen Antwort auf.
 jeden Verstoß, solange er besteht. Die übrigen Regeln prüfen nur Zugänge
 seit dem letzten Überwachungsjob. Das verhindert Meldungen über dieselben
 Einträge an mehreren Tagen. Die Kennzahlen
-(`daten_…`) stehen auch ohne Meldung unter *Statistik → Cron-Jobs*.
+(`daten_…`) stehen auch ohne Meldung unter *Betrieb → Cron-Jobs*.
 
 ---
 
@@ -633,7 +633,7 @@ heutige Modell 233 hat. Die Schwellen der Anzeige sind auf dieses Band geeicht;
 wer das Modell wechselt, misst sie neu.
 
 **Kennzahlen des Wochenlaufs:** `papers_total` und `papers_oldenburg` stehen
-im Admin-Panel unter *Statistik → Cron-Jobs*. Oldenburg eigens, weil es die
+im Admin-Panel unter *Betrieb → Cron-Jobs*. Oldenburg eigens, weil es die
 Stadt ist, gegen die alles verglichen wird: Fällt die Zahl, fehlt dem
 Vergleich die eine Seite — und zwar still, weil die anderen Städte
 weiterlaufen.
@@ -1170,7 +1170,7 @@ Nur für Eval-Läufe und Werkzeuge von Hand; kein Dienst liest sie.
 | `GOLD_OHNE_RICHTER` | `true` lässt den Gold-Lauf von „Frag den Rat“ ohne Richter laufen | nicht gesetzt |
 | `COUNCIL_DEEP_REVIEW_MODEL` | Modell der Prüfrunde des Recherche-Berichts — bisher nur eine Messvariante (`scripts/eval_deep_gold.py --varianten pruefung`) | das Berichts-Modell |
 | `COUNCIL_DEEP_PLAN_MODEL` | Planung und Bausteine des Recherche-Berichts aus Bausteinen (`council/report_plan.py`): überschreibt das Modell der Bausteine, auch für Recherche Plus; leer = das Modell des Berichts | leer |
-| `GOLD_ZWECK` | Warum gemessen wird — steht im Lauf und im Admin-Panel unter *Benchmarks* (`ops-gold.yml`, Eingabe `zweck`) | nicht gesetzt |
+| `GOLD_ZWECK` | Warum gemessen wird — steht im Lauf und im Admin-Panel unter *Qualität → Benchmarks* (`ops-gold.yml`, Eingabe `zweck`) | nicht gesetzt |
 | `GOLD_COMMIT` | Code-Stand eines Gold-Laufs, wo kein `.git` liegt (Prod); setzt `ops-gold.yml` | nicht gesetzt |
 | `COUNCIL_QUALITY_JUDGE_MODEL` | Richter der Qualitäts-Suite (`eval/quality_qa.py`) | `google/gemini-3.5-flash` |
 | `RATSLOTSE_TRANSKRIPTE` | Ordner der Referenz-Transkripte für die Transkriptions-Eval | unter `data/` |

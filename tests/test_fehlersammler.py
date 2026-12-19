@@ -164,6 +164,17 @@ def test_abhaken_einer_unbekannten_id_meldet_das(store):
     assert store.request_fehler_abhaken(9999) is False
 
 
+def test_ablegen_trifft_nur_alte_offene(store):
+    """"Ablegen" on the operations page checks off a whole group at once — it
+    must not take a recent error kind with it."""
+    store.merke_request_fehler(_daten("alt", "/api/alt"))
+    store.merke_request_fehler(_daten("neu", "/api/neu"))
+    store._conn.execute("UPDATE request_errors SET last_seen = '2026-09-01T10:00:00' "
+                        "WHERE fingerprint = 'alt'")
+    assert store.request_fehler_ablegen("2026-11-01T00:00:00") == 1
+    assert [f["route"] for f in store.request_fehler(nur_offen=True)] == ["/api/neu"]
+
+
 def test_der_sammler_wirft_nie(store):
     """Die wichtigste Eigenschaft: Ein Sammler, der die Antwort mit umbringt,
     ist schlimmer als kein Sammler.

@@ -82,7 +82,7 @@ liegt bei 1–2,5 Pp. im Recall.
 
 ## Benchmarks im Admin-Panel
 
-Jede Messung erscheint im Admin-Panel unter *Benchmarks*, gegliedert nach
+Jede Messung erscheint im Admin-Panel unter *Qualität → Benchmarks*, gegliedert nach
 KI-Pipeline (Frag den Rat, Gründliche Recherche, Lotti, …). Katalog und
 Format stehen in `kern/benchmarks.py`: Ein **Lauf** ist eine JSON-Datei unter
 `eval/runs/<benchmark>/` mit Modell je Stufe, Fällen samt Prüfsumme,

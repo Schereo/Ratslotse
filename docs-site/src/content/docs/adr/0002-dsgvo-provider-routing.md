@@ -136,7 +136,7 @@ Verzicht gilt damit nur noch für den Rückfall.
   sofortigen 429 zusammen gut 9 s. Ein 404 fällt ohne Anlauf zurück
   (gemessen 0,1 s).
 - **Gezählt:** Ein Rückfall steht in `llm_usage` unter dem Modellnamen mit
-  `@fallback-no-zdr`. Im Admin-Panel (*LLM-Kosten*) steht er damit als
+  `@fallback-no-zdr`. Im Admin-Panel (*Betrieb → Modellkosten*) steht er damit als
   eigenes Modell des Features, mit Zahl der Aufrufe und Kosten. Dazu kommt
   eine Zeile im Dienst-Log. Wie oft Anfragen die EU
   verlassen haben, zeigt

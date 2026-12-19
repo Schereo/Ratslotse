@@ -73,7 +73,7 @@ def render_jobs() -> str:
     body = [
         "Die Zeitpläne selbst stehen in der crontab des Servers, nicht im Repo. "
         "Das Register ist ihre lesbare Entsprechung: Es speist die "
-        "Überfällig-Ampel im Admin-Panel (*Statistik → Cron-Jobs*) und den "
+        "Überfällig-Ampel im Admin-Panel (*Betrieb → Cron-Jobs*) und den "
         "täglichen Herzschlag, der schweigende Jobs meldet. Wie die Jobs "
         "zusammenhängen, steht unter [Betrieb](/docs/betrieb/#geplante-jobs-cron).",
         "",

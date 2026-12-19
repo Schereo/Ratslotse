@@ -985,6 +985,162 @@
         "title": "AdminBenchmarks",
         "type": "object"
       },
+      "AdminBetrieb": {
+        "description": "``GET /api/admin/operations`` (``app/bereiche.py::betrieb``).",
+        "properties": {
+          "costs": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBetriebKosten"
+            },
+            "title": "Costs",
+            "type": "array"
+          },
+          "crawler_requests": {
+            "title": "Crawler Requests",
+            "type": "integer"
+          },
+          "crawlers": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBetriebCrawler"
+            },
+            "title": "Crawlers",
+            "type": "array"
+          },
+          "errors_older": {
+            "title": "Errors Older",
+            "type": "integer"
+          },
+          "errors_older_days": {
+            "title": "Errors Older Days",
+            "type": "integer"
+          },
+          "errors_older_since": {
+            "title": "Errors Older Since",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "errors_open": {
+            "title": "Errors Open",
+            "type": "integer"
+          },
+          "errors_recent": {
+            "items": {
+              "$ref": "#/components/schemas/AdminBetriebFehler"
+            },
+            "title": "Errors Recent",
+            "type": "array"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/AdminUeberblickBefund"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "generated_at": {
+            "title": "Generated At",
+            "type": "string"
+          },
+          "quiet": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Quiet",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "findings",
+          "quiet",
+          "costs",
+          "errors_open",
+          "errors_recent",
+          "errors_older",
+          "errors_older_since",
+          "errors_older_days",
+          "crawler_requests",
+          "crawlers"
+        ],
+        "title": "AdminBetrieb",
+        "type": "object"
+      },
+      "AdminBetriebCrawler": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "n"
+        ],
+        "title": "AdminBetriebCrawler",
+        "type": "object"
+      },
+      "AdminBetriebFehler": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "exc_type": {
+            "title": "Exc Type",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_seen": {
+            "title": "Last Seen",
+            "type": "string"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "exc_type",
+          "source",
+          "route",
+          "count",
+          "last_seen"
+        ],
+        "title": "AdminBetriebFehler",
+        "type": "object"
+      },
+      "AdminBetriebKosten": {
+        "properties": {
+          "cost": {
+            "title": "Cost",
+            "type": "number"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "cost"
+        ],
+        "title": "AdminBetriebKosten",
+        "type": "object"
+      },
       "AdminBot": {
         "properties": {
           "bot": {
@@ -1716,6 +1872,19 @@
         "title": "AdminFeedbackRow",
         "type": "object"
       },
+      "AdminFehlerAbgelegt": {
+        "properties": {
+          "resolved": {
+            "title": "Resolved",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "resolved"
+        ],
+        "title": "AdminFehlerAbgelegt",
+        "type": "object"
+      },
       "AdminFehlerTag": {
         "properties": {
           "n": {
@@ -1930,6 +2099,40 @@
           "n"
         ],
         "title": "AdminHerkunftQuelle",
+        "type": "object"
+      },
+      "AdminInhalte": {
+        "description": "``GET /api/admin/content``: what waits for review, and the holdings.",
+        "properties": {
+          "aliases": {
+            "title": "Aliases",
+            "type": "integer"
+          },
+          "district_reports_open": {
+            "title": "District Reports Open",
+            "type": "integer"
+          },
+          "place_candidates": {
+            "title": "Place Candidates",
+            "type": "integer"
+          },
+          "quiz_active": {
+            "title": "Quiz Active",
+            "type": "integer"
+          },
+          "quiz_reported": {
+            "title": "Quiz Reported",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "place_candidates",
+          "quiz_reported",
+          "quiz_active",
+          "district_reports_open",
+          "aliases"
+        ],
+        "title": "AdminInhalte",
         "type": "object"
       },
       "AdminJob": {
@@ -3484,6 +3687,314 @@
         "title": "AdminNewsSent",
         "type": "object"
       },
+      "AdminNutzung": {
+        "description": "``GET /api/admin/usage`` (``app/bereiche.py::nutzung``). Account figures\nwithout operator and test accounts; page views and visits carry no\naccount. Everything but the weekly series and the steps of new accounts\ncovers ``days``.",
+        "properties": {
+          "accounts": {
+            "title": "Accounts",
+            "type": "integer"
+          },
+          "active_per_week": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Active Per Week",
+            "type": "array"
+          },
+          "ai_services": {
+            "items": {
+              "$ref": "#/components/schemas/AdminNutzungKiDienst"
+            },
+            "title": "Ai Services",
+            "type": "array"
+          },
+          "cohort_weeks": {
+            "title": "Cohort Weeks",
+            "type": "integer"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "functions": {
+            "items": {
+              "$ref": "#/components/schemas/AdminNutzungFunktion"
+            },
+            "title": "Functions",
+            "type": "array"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/AdminNutzungGruppe"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "levels": {
+            "$ref": "#/components/schemas/AdminNutzungStufen"
+          },
+          "mail_reasons": {
+            "items": {
+              "$ref": "#/components/schemas/AdminNutzungAnlass"
+            },
+            "title": "Mail Reasons",
+            "type": "array"
+          },
+          "mails": {
+            "title": "Mails",
+            "type": "integer"
+          },
+          "mails_failed": {
+            "title": "Mails Failed",
+            "type": "integer"
+          },
+          "new_accounts": {
+            "title": "New Accounts",
+            "type": "integer"
+          },
+          "page_views": {
+            "title": "Page Views",
+            "type": "integer"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/AdminNutzungSeite"
+            },
+            "title": "Pages",
+            "type": "array"
+          },
+          "regular_from_days": {
+            "title": "Regular From Days",
+            "type": "integer"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AdminZaehler"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/AdminNutzungSchritt"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "visits": {
+            "title": "Visits",
+            "type": "integer"
+          },
+          "week_ends": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Week Ends",
+            "type": "array"
+          }
+        },
+        "required": [
+          "days",
+          "accounts",
+          "week_ends",
+          "active_per_week",
+          "cohort_weeks",
+          "new_accounts",
+          "steps",
+          "levels",
+          "regular_from_days",
+          "groups",
+          "functions",
+          "mails",
+          "mails_failed",
+          "mail_reasons",
+          "visits",
+          "page_views",
+          "sources",
+          "ai_services",
+          "pages"
+        ],
+        "title": "AdminNutzung",
+        "type": "object"
+      },
+      "AdminNutzungAnlass": {
+        "properties": {
+          "accounts": {
+            "title": "Accounts",
+            "type": "integer"
+          },
+          "mails": {
+            "title": "Mails",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "mails",
+          "accounts"
+        ],
+        "title": "AdminNutzungAnlass",
+        "type": "object"
+      },
+      "AdminNutzungFunktion": {
+        "properties": {
+          "accounts": {
+            "title": "Accounts",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "accounts"
+        ],
+        "title": "AdminNutzungFunktion",
+        "type": "object"
+      },
+      "AdminNutzungGruppe": {
+        "description": "``mandate``: accounts with the permission ``mandate``; ``citizens``: all others.",
+        "properties": {
+          "accounts": {
+            "title": "Accounts",
+            "type": "integer"
+          },
+          "active": {
+            "title": "Active",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "regular": {
+            "title": "Regular",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "accounts",
+          "active",
+          "regular"
+        ],
+        "title": "AdminNutzungGruppe",
+        "type": "object"
+      },
+      "AdminNutzungKiDienst": {
+        "properties": {
+          "fetches": {
+            "title": "Fetches",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "visits": {
+            "title": "Visits",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "visits",
+          "fetches"
+        ],
+        "title": "AdminNutzungKiDienst",
+        "type": "object"
+      },
+      "AdminNutzungSchritt": {
+        "description": "A step of new accounts: ``n`` of the ``eligible`` accounts that were\nold enough to reach it.",
+        "properties": {
+          "eligible": {
+            "title": "Eligible",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "n",
+          "eligible"
+        ],
+        "title": "AdminNutzungSchritt",
+        "type": "object"
+      },
+      "AdminNutzungSeite": {
+        "properties": {
+          "guest_views": {
+            "title": "Guest Views",
+            "type": "integer"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          },
+          "views": {
+            "title": "Views",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "route",
+          "views",
+          "guest_views"
+        ],
+        "title": "AdminNutzungSeite",
+        "type": "object"
+      },
+      "AdminNutzungStufen": {
+        "properties": {
+          "inactive": {
+            "title": "Inactive",
+            "type": "integer"
+          },
+          "occasional": {
+            "title": "Occasional",
+            "type": "integer"
+          },
+          "regular": {
+            "title": "Regular",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "regular",
+          "occasional",
+          "inactive"
+        ],
+        "title": "AdminNutzungStufen",
+        "type": "object"
+      },
       "AdminPipeline": {
         "properties": {
           "benchmarks": {
@@ -3907,6 +4418,235 @@
           "status"
         ],
         "title": "AdminPlaceCandidates",
+        "type": "object"
+      },
+      "AdminQualitaet": {
+        "description": "``GET /api/admin/quality`` (``app/bereiche.py::qualitaet``).",
+        "properties": {
+          "accounts_asking": {
+            "title": "Accounts Asking",
+            "type": "integer"
+          },
+          "accounts_without_source": {
+            "title": "Accounts Without Source",
+            "type": "integer"
+          },
+          "agent_empty_queries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Agent Empty Queries",
+            "type": "array"
+          },
+          "agent_empty_searches": {
+            "title": "Agent Empty Searches",
+            "type": "integer"
+          },
+          "agent_searches": {
+            "title": "Agent Searches",
+            "type": "integer"
+          },
+          "answers_without_source": {
+            "title": "Answers Without Source",
+            "type": "integer"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "dead_ends": {
+            "title": "Dead Ends",
+            "type": "integer"
+          },
+          "dead_ends_latest": {
+            "items": {
+              "$ref": "#/components/schemas/AdminQualitaetSackgasse"
+            },
+            "title": "Dead Ends Latest",
+            "type": "array"
+          },
+          "feedback_last": {
+            "title": "Feedback Last",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "feedback_unread": {
+            "title": "Feedback Unread",
+            "type": "integer"
+          },
+          "lotti_nudge_accepted": {
+            "title": "Lotti Nudge Accepted",
+            "type": "integer"
+          },
+          "lotti_nudge_shown": {
+            "title": "Lotti Nudge Shown",
+            "type": "integer"
+          },
+          "lotti_questions": {
+            "title": "Lotti Questions",
+            "type": "integer"
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/AdminQualitaetMessung"
+            },
+            "title": "Measurements",
+            "type": "array"
+          },
+          "pipelines": {
+            "title": "Pipelines",
+            "type": "integer"
+          },
+          "pipelines_current": {
+            "title": "Pipelines Current",
+            "type": "integer"
+          },
+          "pipelines_stale": {
+            "title": "Pipelines Stale",
+            "type": "integer"
+          },
+          "pipelines_unmeasured": {
+            "title": "Pipelines Unmeasured",
+            "type": "integer"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "stale_pipelines": {
+            "items": {
+              "$ref": "#/components/schemas/AdminQualitaetPipeline"
+            },
+            "title": "Stale Pipelines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "days",
+          "questions",
+          "accounts_asking",
+          "answers_without_source",
+          "accounts_without_source",
+          "pipelines",
+          "pipelines_current",
+          "pipelines_stale",
+          "pipelines_unmeasured",
+          "stale_pipelines",
+          "dead_ends",
+          "dead_ends_latest",
+          "measurements",
+          "lotti_questions",
+          "lotti_nudge_shown",
+          "lotti_nudge_accepted",
+          "agent_searches",
+          "agent_empty_searches",
+          "agent_empty_queries",
+          "feedback_unread",
+          "feedback_last"
+        ],
+        "title": "AdminQualitaet",
+        "type": "object"
+      },
+      "AdminQualitaetMessung": {
+        "description": "A measurement from ``kern/wirkung.py`` with its first result.",
+        "properties": {
+          "base": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Base",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "due": {
+            "title": "Due",
+            "type": "boolean"
+          },
+          "is_share": {
+            "title": "Is Share",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "review_on": {
+            "title": "Review On",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "review_on",
+          "due",
+          "label",
+          "value",
+          "base",
+          "is_share"
+        ],
+        "title": "AdminQualitaetMessung",
+        "type": "object"
+      },
+      "AdminQualitaetPipeline": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title"
+        ],
+        "title": "AdminQualitaetPipeline",
+        "type": "object"
+      },
+      "AdminQualitaetSackgasse": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "created"
+        ],
+        "title": "AdminQualitaetSackgasse",
         "type": "object"
       },
       "AdminQuizArea": {
@@ -5202,6 +5942,30 @@
           "steps"
         ],
         "title": "AdminWirkungTrichter",
+        "type": "object"
+      },
+      "AdminZaehler": {
+        "description": "A labelled count — a source group, a function, a crawler.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "n"
+        ],
+        "title": "AdminZaehler",
         "type": "object"
       },
       "Affiliation": {
@@ -45052,6 +45816,28 @@
         ]
       }
     },
+    "/api/admin/content": {
+      "get": {
+        "description": "The start page of the content area: open reviews and holdings.\nThe place candidates count the same way as on the overview.",
+        "operationId": "bereich_inhalte_api_admin_content_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminInhalte"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Bereich Inhalte",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/admin/district-reports": {
       "get": {
         "description": "Die Meldungen aus „Mein Viertel\", je Vorhaben gebündelt.",
@@ -45330,6 +46116,28 @@
           }
         },
         "summary": "Request Fehler Offen",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/errors/resolve-older": {
+      "post": {
+        "description": "Check off every open error kind without an occurrence for\n``bereiche.FEHLER_ALT_TAGE`` days — the group on the operations page.\nOne that occurs again is open again.",
+        "operationId": "request_fehler_ablegen_api_admin_errors_resolve_older_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFehlerAbgelegt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Request Fehler Ablegen",
         "tags": [
           "admin"
         ]
@@ -45777,6 +46585,28 @@
         ]
       }
     },
+    "/api/admin/operations": {
+      "get": {
+        "description": "The start page of the operations area (``app/bereiche.py::betrieb``):\nthe operations rules of the overview, costs per day, open error kinds\nand crawlers.",
+        "operationId": "bereich_betrieb_api_admin_operations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBetrieb"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Bereich Betrieb",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/admin/overview": {
       "get": {
         "description": "What stands out, what is waiting, and the week against the weeks\nbefore — the start page of the admin area (``app/ueberblick.py``).\n\nOperator and test accounts are left out of every account figure. Nothing\nhere names an account.",
@@ -45991,6 +46821,50 @@
           }
         },
         "summary": "Delete Reported Qa Share",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/quality": {
+      "get": {
+        "description": "The start page of the quality area (``app/bereiche.py::qualitaet``).",
+        "operationId": "bereich_qualitaet_api_admin_quality_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminQualitaet"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bereich Qualitaet",
         "tags": [
           "admin"
         ]
@@ -46641,6 +47515,50 @@
           }
         },
         "summary": "Stats Wirkung",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/usage": {
+      "get": {
+        "description": "The start page of the usage area (``app/bereiche.py::nutzung``):\naccounts per week, the steps of new accounts, activity by group,\nfunctions, mail reasons and reach. No account is named.",
+        "operationId": "bereich_nutzung_api_admin_usage_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminNutzung"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Bereich Nutzung",
         "tags": [
           "admin"
         ]

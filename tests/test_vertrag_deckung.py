@@ -176,7 +176,6 @@ OFFENE_SCHEMATA = set(BEWUSST_OFFEN) | NOCH_OFFEN
 WEB_OHNE_VERTRAG = {
     ("AdminStats", "web_users"),
     ("DecisionDetail", "bild"),
-    ("FieldRecap", "generated_at"),
     ("FieldRecap", "n_decisions"),
     ("Member", "filter_parteien"),
     ("Member", "formen"),

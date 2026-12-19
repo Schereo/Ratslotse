@@ -141,7 +141,7 @@ CIMD-Zwischenspeicher hält er höchstens 500 ungenutzte Einträge vor.
 ## Auswertung
 
 Jeder Werkzeugaufruf landet als Zeile in `mcp_calls` (`ratslotse.sqlite`). Das
-Admin-Panel zeigt die Auswertung unter *Nutzung → Agenten (MCP)*: Aufrufe je
+Admin-Panel zeigt die Auswertung unter *Nutzung → Agenten*: Aufrufe je
 Tag, Werkzeuge mit Fehlern und leeren Antworten, den Einstieg einer Sitzung,
 die Schritte darin („search_decisions → get_decision“), welche Argumente
 gesetzt werden, wonach gesucht wird, was ohne Treffer bleibt, und welche

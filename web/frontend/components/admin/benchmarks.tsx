@@ -85,7 +85,8 @@ function PipelineUebersicht({ data }: { data: BenchmarkUebersicht }) {
   return (
     <div className="@container space-y-5">
       <Kopf kicker="KI-PIPELINES" titel="Wie gut sind sie gerade?"
-        rechts={`${data.pipelines.length} Pipelines · ${data.benchmarks.length} Benchmarks · ${data.runs_total.toLocaleString("de-DE")} Läufe`} />
+        rechts={<>{data.pipelines.length} Pipelines · {data.benchmarks.length} Benchmarks ·{" "}
+          <a href="#laeufe" className="text-primary hover:underline">{data.runs_total.toLocaleString("de-DE")} Läufe</a></>} />
       {data.invalid.length > 0 && <UngueltigeLaeufe data={data} />}
       <div className="grid gap-3 @2xl:grid-cols-2">
         {gemessen.map((p) => <PipelineKarte key={p.key} p={p} b={p.headline ? benchmarks.get(p.headline) : undefined} />)}
