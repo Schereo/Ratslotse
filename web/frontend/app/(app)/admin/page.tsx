@@ -29,6 +29,7 @@ import { WirkungTab } from "@/components/admin/wirkung";
 import { McpTab } from "@/components/admin/mcp";
 import { ViertelMeldungenTab } from "@/components/admin/viertel-meldungen";
 import { BenchmarksTab } from "@/components/admin/benchmarks";
+import { SystemTab } from "@/components/admin/system";
 
 export default function AdminPage() {
   const { user, loading } = useAuth();
@@ -56,6 +57,7 @@ export default function AdminPage() {
         {tab === "lotti" && <LottiTab />}
         {tab === "mcp" && <McpTab />}
         {tab === "jobs" && <OperationsTab />}
+        {tab === "system" && <SystemTab />}
         {tab === "fehler" && <FehlerTab />}
         {tab === "feedback" && <FeedbackTab />}
         {tab === "llm" && <LlmUsageTab />}

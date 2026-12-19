@@ -27,6 +27,7 @@ from .config import get_settings
 from .schemas import AppConfigOut, AppElectionOut
 from .routers import today, account, admin, auth, auth_apple, auth_passkey, benchmarks, bookmarks, notes, shared_notes, council, districts, feedback, kommunalwahl, news, onboarding, plans, push, quiz, social, topics, badges, calendar, mcp, mcp_oauth, tippspiel, tools, wahlabend
 from .session import KeinCacheMitSitzung, SitzungsVerlaengerung
+from . import system_monitor
 
 logger = logging.getLogger("ratslotse.web.main")
 
@@ -115,6 +116,8 @@ def _warm_models() -> None:
             emb.rerank("warmup", [(0, "warmup")])
         except Exception:  # noqa: BLE001
             pass
+        finally:
+            system_monitor.notify_warmup_done()
 
     threading.Thread(target=_load, daemon=True).start()
 
@@ -198,7 +201,9 @@ async def lifespan(app: FastAPI):  # noqa: ANN001
     from kern import features as schalter
     logging.getLogger("uvicorn.error").info("%s", schalter.rollout_log_line())
     _warm_models()
+    system_monitor.start()
     yield
+    system_monitor.stop()
     _eigene_recherchen_beenden()
 
 
@@ -238,6 +243,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Rohe ASGI-Telemetrie außen um alle HTTP-Anfragen (ohne SSE-Pufferung).
+app.add_middleware(system_monitor.AnfrageMessung)
 
 app.include_router(auth.router)
 app.include_router(auth_apple.router)

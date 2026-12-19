@@ -857,9 +857,106 @@ CREATE TABLE IF NOT EXISTS job_runs (
     status      TEXT NOT NULL,           -- ok | error
     duration_s  REAL,
     stats       TEXT,                    -- JSON-Objekt oder NULL
-    error       TEXT
+    error       TEXT,
+    max_rss_mb  REAL,
+    cpu_s       REAL
 );
 CREATE INDEX IF NOT EXISTS idx_job_runs_job ON job_runs(job, started_at DESC);
+
+-- System-Ressourcen-Zeitreihe (Host, Cgroup, Prozessgruppen, API-Interna).
+-- Geschrieben vom Hintergrund-Sammler in web/backend/app/system_monitor.py
+-- (1x pro Minute) oder scripts/system_diagnose.py --record. Keine Nutzerdaten.
+CREATE TABLE IF NOT EXISTS system_samples (
+    id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts                   TEXT NOT NULL,   -- ISO, UTC
+    host                 TEXT,
+    role                 TEXT,            -- blau | gruen | standalone
+    pid                  INTEGER,
+    mem_total_mb         REAL,
+    mem_used_mb          REAL,
+    mem_available_mb     REAL,
+    mem_cached_mb        REAL,
+    swap_total_mb        REAL,
+    swap_used_mb         REAL,
+    cgroup_mem_mb        REAL,
+    cgroup_mem_max_mb    REAL,
+    cgroup_swap_mb       REAL,
+    cpu_pct              REAL,
+    cpu_user_pct         REAL,
+    cpu_sys_pct          REAL,
+    iowait_pct           REAL,
+    steal_pct            REAL,
+    load_1m              REAL,
+    load_5m              REAL,
+    load_15m             REAL,
+    psi_mem_some         REAL,
+    psi_mem_full         REAL,
+    psi_cpu_some         REAL,
+    psi_io_some          REAL,
+    psi_io_full          REAL,
+    disk_used_gb         REAL,
+    disk_total_gb        REAL,
+    disk_free_pct        REAL,
+    api_rss_mb           REAL,
+    api_pss_mb           REAL,
+    api_count            INTEGER,
+    frontend_rss_mb      REAL,
+    frontend_count       INTEGER,
+    cron_rss_mb          REAL,
+    cron_count           INTEGER,
+    active_crons         TEXT,            -- JSON list[str]
+    self_rss_mb          REAL,
+    self_pss_mb          REAL,
+    self_private_dirty_mb REAL,
+    self_swap_mb         REAL,
+    self_hwm_mb          REAL,
+    self_open_fds        INTEGER,
+    self_threads         INTEGER,
+    emb_vectors_mb       REAL,
+    emb_texts_mb         REAL,
+    caches_entries       INTEGER,
+    inflight_peak        INTEGER,
+    sse_peak             INTEGER,
+    req_count            INTEGER,
+    req_p95_ms           REAL,
+    io_read_mb           REAL,
+    io_write_mb          REAL,
+    detail_json          TEXT             -- kompaktes JSON: top_processes, databases, api_internals
+);
+CREATE INDEX IF NOT EXISTS idx_system_samples_ts ON system_samples(ts DESC);
+
+-- Stündliche Routen-Histogramme (nur parametrisierte Routen, keine rohen URLs/PII).
+CREATE TABLE IF NOT EXISTS request_metrics_hourly (
+    hour           TEXT NOT NULL,         -- YYYY-MM-DDTHH (UTC)
+    method         TEXT NOT NULL,
+    route          TEXT NOT NULL,
+    count          INTEGER NOT NULL DEFAULT 0,
+    status_2xx     INTEGER NOT NULL DEFAULT 0,
+    status_4xx     INTEGER NOT NULL DEFAULT 0,
+    status_5xx     INTEGER NOT NULL DEFAULT 0,
+    sum_ms         REAL NOT NULL DEFAULT 0,
+    max_ms         REAL NOT NULL DEFAULT 0,
+    sum_cpu_ms     REAL NOT NULL DEFAULT 0,
+    sum_bytes_out  INTEGER NOT NULL DEFAULT 0,
+    buckets        TEXT NOT NULL,         -- JSON list[int], 16 feste ms-Buckets
+    PRIMARY KEY (hour, method, route)
+);
+
+-- Einzelne langsame Anfragen (>= 500 ms; SSE bei TTFB >= 2000 ms), gedeckelt.
+CREATE TABLE IF NOT EXISTS slow_requests (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts           TEXT NOT NULL,           -- ISO, UTC
+    method       TEXT NOT NULL,
+    route        TEXT NOT NULL,
+    status       INTEGER NOT NULL,
+    duration_ms  REAL NOT NULL,
+    ttfb_ms      REAL,
+    cpu_ms       REAL,
+    rss_mb       REAL,
+    rss_delta_mb REAL,
+    is_stream    INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_slow_requests_ts ON slow_requests(ts DESC);
 
 -- Ein Eintrag je FEHLERART im Web-Backend, geschrieben vom Ausnahme-Handler
 -- (web/backend/app/main.py). Das Gegenstück zu `job_runs`: Cron-Abstürze
@@ -2339,6 +2436,14 @@ class Store:
                         "quelle TEXT NOT NULL DEFAULT 'server'")
                 if "daily" not in re_cols:
                     self._conn.execute("ALTER TABLE request_errors ADD COLUMN daily TEXT")
+        # Ressourcen-Spitzen je Cron-Lauf (kern/alerts.py + kern/system_metrics.py).
+        jr_cols = self._table_cols("job_runs")
+        if jr_cols:
+            with self._conn:
+                if "max_rss_mb" not in jr_cols:
+                    self._conn.execute("ALTER TABLE job_runs ADD COLUMN max_rss_mb REAL")
+                if "cpu_s" not in jr_cols:
+                    self._conn.execute("ALTER TABLE job_runs ADD COLUMN cpu_s REAL")
         self._conn.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS idx_web_users_apple_sub "
             "ON web_users(apple_sub) WHERE apple_sub IS NOT NULL"
@@ -4781,6 +4886,7 @@ class Store:
     def record_job_run(
         self, job: str, started_at: str, finished_at: str, status: str,
         duration_s: float, stats: dict | None = None, error: str | None = None,
+        *, max_rss_mb: float | None = None, cpu_s: float | None = None,
     ) -> None:
         """Einen Cron-Lauf protokollieren (aus run_guarded). Best-effort: ein
         Schreibfehler darf den Job selbst nie zum Scheitern bringen."""
@@ -4788,10 +4894,12 @@ class Store:
         try:
             with self._conn:
                 self._conn.execute(
-                    "INSERT INTO job_runs (job, started_at, finished_at, status, duration_s, stats, error)"
-                    " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    "INSERT INTO job_runs "
+                    "(job, started_at, finished_at, status, duration_s, stats, error, max_rss_mb, cpu_s)"
+                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (job, started_at, finished_at, status, duration_s,
-                     json.dumps(stats, ensure_ascii=False) if stats else None, error),
+                     json.dumps(stats, ensure_ascii=False) if stats else None, error,
+                     max_rss_mb, cpu_s),
                 )
         except Exception:  # noqa: BLE001 — Protokollierung ist Beiwerk
             pass
@@ -8808,3 +8916,450 @@ class Store:
             "SELECT at, text FROM prediction_log WHERE game_id = ? ORDER BY id DESC LIMIT ?", (game_id, limit)
         ).fetchall()
         return [dict(r) for r in rows]
+
+    # ---- System-Ressourcen & Anfrage-Telemetrie ----
+
+    SYSTEM_LATENCY_BUCKETS_MS: tuple[int, ...] = (
+        10, 25, 50, 100, 200, 350, 500, 750, 1000, 1500, 2500, 5000, 10000, 20000, 45000,
+    )
+
+    @staticmethod
+    def _histogram_percentile(buckets: list[int], q: float) -> float | None:
+        total = sum(buckets)
+        if total <= 0:
+            return None
+        bounds = Store.SYSTEM_LATENCY_BUCKETS_MS
+        target = total * q
+        cum = 0
+        for idx, count in enumerate(buckets):
+            if count <= 0:
+                continue
+            prev_cum = cum
+            cum += count
+            if cum >= target:
+                if idx >= len(bounds):
+                    return float(bounds[-1])
+                lo = float(bounds[idx - 1]) if idx > 0 else 0.0
+                hi = float(bounds[idx])
+                frac = (target - prev_cum) / count
+                return round(lo + (hi - lo) * frac, 1)
+        return float(bounds[-1])
+
+    def record_system_sample(
+        self,
+        sample: dict | None,
+        route_deltas: list[dict] | None = None,
+        slow_reqs: list[dict] | None = None,
+        *,
+        prune: bool = False,
+    ) -> None:
+        """Persist one resource snapshot plus aggregated route histograms and slow requests."""
+        n_buckets = len(self.SYSTEM_LATENCY_BUCKETS_MS) + 1
+        with self._conn:
+            if sample is not None:
+                cols = (
+                    "ts", "host", "role", "pid",
+                    "mem_total_mb", "mem_used_mb", "mem_available_mb", "mem_cached_mb",
+                    "swap_total_mb", "swap_used_mb",
+                    "cgroup_mem_mb", "cgroup_mem_max_mb", "cgroup_swap_mb",
+                    "cpu_pct", "cpu_user_pct", "cpu_sys_pct", "iowait_pct", "steal_pct",
+                    "load_1m", "load_5m", "load_15m",
+                    "psi_mem_some", "psi_mem_full", "psi_cpu_some", "psi_io_some", "psi_io_full",
+                    "disk_used_gb", "disk_total_gb", "disk_free_pct",
+                    "api_rss_mb", "api_pss_mb", "api_count",
+                    "frontend_rss_mb", "frontend_count",
+                    "cron_rss_mb", "cron_count", "active_crons",
+                    "self_rss_mb", "self_pss_mb", "self_private_dirty_mb",
+                    "self_swap_mb", "self_hwm_mb", "self_open_fds", "self_threads",
+                    "emb_vectors_mb", "emb_texts_mb", "caches_entries",
+                    "inflight_peak", "sse_peak", "req_count", "req_p95_ms",
+                    "io_read_mb", "io_write_mb", "detail_json",
+                )
+                vals = []
+                for c in cols:
+                    v = sample.get(c)
+                    if c in ("active_crons", "detail_json") and v is not None and not isinstance(v, str):
+                        v = json.dumps(v, ensure_ascii=False)
+                    vals.append(v)
+                placeholders = ",".join("?" * len(cols))
+                self._conn.execute(
+                    f"INSERT INTO system_samples ({','.join(cols)}) VALUES ({placeholders})",
+                    vals,
+                )
+
+            for rd in route_deltas or ():
+                hour = str(rd["hour"])
+                method = str(rd["method"])
+                route = str(rd["route"])
+                delta_b = list(rd.get("buckets") or [])
+                if len(delta_b) != n_buckets:
+                    delta_b = (delta_b + [0] * n_buckets)[:n_buckets]
+                row = self._conn.execute(
+                    "SELECT count, status_2xx, status_4xx, status_5xx, sum_ms, max_ms, "
+                    "sum_cpu_ms, sum_bytes_out, buckets "
+                    "FROM request_metrics_hourly WHERE hour = ? AND method = ? AND route = ?",
+                    (hour, method, route),
+                ).fetchone()
+                if row is None:
+                    self._conn.execute(
+                        "INSERT INTO request_metrics_hourly "
+                        "(hour, method, route, count, status_2xx, status_4xx, status_5xx, "
+                        "sum_ms, max_ms, sum_cpu_ms, sum_bytes_out, buckets) "
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (
+                            hour, method, route,
+                            int(rd.get("count", 0)),
+                            int(rd.get("status_2xx", 0)),
+                            int(rd.get("status_4xx", 0)),
+                            int(rd.get("status_5xx", 0)),
+                            float(rd.get("sum_ms", 0.0)),
+                            float(rd.get("max_ms", 0.0)),
+                            float(rd.get("sum_cpu_ms", 0.0)),
+                            int(rd.get("sum_bytes_out", 0)),
+                            json.dumps(delta_b),
+                        ),
+                    )
+                else:
+                    try:
+                        prev_b = json.loads(row["buckets"])
+                        if not isinstance(prev_b, list) or len(prev_b) != n_buckets:
+                            prev_b = [0] * n_buckets
+                    except (ValueError, TypeError):
+                        prev_b = [0] * n_buckets
+                    merged_b = [int(prev_b[i]) + int(delta_b[i]) for i in range(n_buckets)]
+                    self._conn.execute(
+                        "UPDATE request_metrics_hourly SET "
+                        "count = ?, status_2xx = ?, status_4xx = ?, status_5xx = ?, "
+                        "sum_ms = ?, max_ms = ?, sum_cpu_ms = ?, sum_bytes_out = ?, buckets = ? "
+                        "WHERE hour = ? AND method = ? AND route = ?",
+                        (
+                            int(row["count"]) + int(rd.get("count", 0)),
+                            int(row["status_2xx"]) + int(rd.get("status_2xx", 0)),
+                            int(row["status_4xx"]) + int(rd.get("status_4xx", 0)),
+                            int(row["status_5xx"]) + int(rd.get("status_5xx", 0)),
+                            float(row["sum_ms"]) + float(rd.get("sum_ms", 0.0)),
+                            max(float(row["max_ms"]), float(rd.get("max_ms", 0.0))),
+                            float(row["sum_cpu_ms"]) + float(rd.get("sum_cpu_ms", 0.0)),
+                            int(row["sum_bytes_out"]) + int(rd.get("sum_bytes_out", 0)),
+                            json.dumps(merged_b),
+                            hour, method, route,
+                        ),
+                    )
+
+            for sr in slow_reqs or ():
+                self._conn.execute(
+                    "INSERT INTO slow_requests "
+                    "(ts, method, route, status, duration_ms, ttfb_ms, cpu_ms, rss_mb, rss_delta_mb, is_stream) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        str(sr["ts"]),
+                        str(sr["method"]),
+                        str(sr["route"]),
+                        int(sr["status"]),
+                        round(float(sr["duration_ms"]), 1),
+                        round(float(sr["ttfb_ms"]), 1) if sr.get("ttfb_ms") is not None else None,
+                        round(float(sr["cpu_ms"]), 1) if sr.get("cpu_ms") is not None else None,
+                        round(float(sr["rss_mb"]), 1) if sr.get("rss_mb") is not None else None,
+                        round(float(sr["rss_delta_mb"]), 2) if sr.get("rss_delta_mb") is not None else None,
+                        1 if sr.get("is_stream") else 0,
+                    ),
+                )
+
+            if prune:
+                now = datetime.utcnow()
+                cut_14d = (now - timedelta(days=14)).isoformat(timespec="seconds")
+                cut_30d_h = (now - timedelta(days=30)).strftime("%Y-%m-%dT%H")
+                self._conn.execute("DELETE FROM system_samples WHERE ts < ?", (cut_14d,))
+                self._conn.execute("DELETE FROM slow_requests WHERE ts < ?", (cut_14d,))
+                self._conn.execute("DELETE FROM request_metrics_hourly WHERE hour < ?", (cut_30d_h,))
+
+    def cron_resources(self, days: int = 30) -> list[dict]:
+        """Aggregate cron duration, CPU seconds, and peak RSS from ``job_runs``."""
+        cutoff = (datetime.utcnow() - timedelta(days=days)).isoformat(timespec="seconds")
+        rows = self._conn.execute(
+            "SELECT job, COUNT(*) AS runs, "
+            "SUM(CASE WHEN status = 'error' THEN 1 ELSE 0 END) AS errors, "
+            "AVG(duration_s) AS avg_duration_s, MAX(duration_s) AS max_duration_s, "
+            "AVG(cpu_s) AS avg_cpu_s, MAX(cpu_s) AS max_cpu_s, "
+            "MAX(max_rss_mb) AS max_rss_mb, MAX(started_at) AS last_started_at "
+            "FROM job_runs WHERE started_at >= ? "
+            "GROUP BY job ORDER BY COALESCE(max_rss_mb, 0) DESC, COALESCE(max_duration_s, 0) DESC",
+            (cutoff,),
+        ).fetchall()
+        out = []
+        for r in rows:
+            out.append({
+                "job": str(r["job"]),
+                "runs": int(r["runs"]),
+                "errors": int(r["errors"] or 0),
+                "avg_duration_s": round(float(r["avg_duration_s"]), 1) if r["avg_duration_s"] is not None else None,
+                "max_duration_s": round(float(r["max_duration_s"]), 1) if r["max_duration_s"] is not None else None,
+                "avg_cpu_s": round(float(r["avg_cpu_s"]), 2) if r["avg_cpu_s"] is not None else None,
+                "max_cpu_s": round(float(r["max_cpu_s"]), 2) if r["max_cpu_s"] is not None else None,
+                "max_rss_mb": round(float(r["max_rss_mb"]), 1) if r["max_rss_mb"] is not None else None,
+                "last_started_at": str(r["last_started_at"]),
+            })
+        return out
+
+    def admin_system_series(self, hours: int = 24, max_points: int = 240) -> dict:
+        """Query stored system series, peaks, route histograms, slow requests, and cron usage."""
+        now = datetime.utcnow()
+        cutoff = (now - timedelta(hours=hours)).isoformat(timespec="seconds")
+        cutoff_hour = (now - timedelta(hours=hours)).strftime("%Y-%m-%dT%H")
+        raw_rows = [
+            dict(r)
+            for r in self._conn.execute(
+                "SELECT * FROM system_samples WHERE ts >= ? ORDER BY ts ASC, id ASC",
+                (cutoff,),
+            ).fetchall()
+        ]
+
+        def _parse_list(val: object) -> list[str]:
+            if not val:
+                return []
+            if isinstance(val, list):
+                return [str(x) for x in val]
+            try:
+                parsed = json.loads(str(val))
+                return [str(x) for x in parsed] if isinstance(parsed, list) else []
+            except (ValueError, TypeError):
+                return []
+
+        def _parse_detail(val: object) -> dict:
+            if not val:
+                return {}
+            try:
+                parsed = json.loads(str(val))
+                return parsed if isinstance(parsed, dict) else {}
+            except (ValueError, TypeError):
+                return {}
+
+        def _max_opt(items: list[dict], key: str) -> float | None:
+            vals = [float(x[key]) for x in items if x.get(key) is not None]
+            return round(max(vals), 2) if vals else None
+
+        def _max_int(items: list[dict], key: str) -> int | None:
+            vals = [int(x[key]) for x in items if x.get(key) is not None]
+            return max(vals) if vals else None
+
+        def _row_to_point(group: list[dict]) -> dict:
+            crons: list[str] = []
+            seen_c: set[str] = set()
+            for g in group:
+                for c in _parse_list(g.get("active_crons")):
+                    if c not in seen_c:
+                        seen_c.add(c)
+                        crons.append(c)
+            req_vals = [int(g["req_count"]) for g in group if g.get("req_count") is not None]
+            return {
+                "ts": str(group[-1]["ts"]),
+                "mem_used_mb": _max_opt(group, "mem_used_mb"),
+                "mem_total_mb": _max_opt(group, "mem_total_mb"),
+                "swap_used_mb": _max_opt(group, "swap_used_mb"),
+                "cgroup_mem_mb": _max_opt(group, "cgroup_mem_mb"),
+                "cgroup_mem_max_mb": _max_opt(group, "cgroup_mem_max_mb"),
+                "cpu_pct": _max_opt(group, "cpu_pct"),
+                "iowait_pct": _max_opt(group, "iowait_pct"),
+                "steal_pct": _max_opt(group, "steal_pct"),
+                "load_1m": _max_opt(group, "load_1m"),
+                "psi_mem_some": _max_opt(group, "psi_mem_some"),
+                "psi_mem_full": _max_opt(group, "psi_mem_full"),
+                "psi_cpu_some": _max_opt(group, "psi_cpu_some"),
+                "psi_io_some": _max_opt(group, "psi_io_some"),
+                "api_rss_mb": _max_opt(group, "api_rss_mb"),
+                "api_pss_mb": _max_opt(group, "api_pss_mb"),
+                "api_count": _max_int(group, "api_count"),
+                "frontend_rss_mb": _max_opt(group, "frontend_rss_mb"),
+                "cron_rss_mb": _max_opt(group, "cron_rss_mb"),
+                "cron_count": _max_int(group, "cron_count"),
+                "active_crons": crons,
+                "self_rss_mb": _max_opt(group, "self_rss_mb"),
+                "self_pss_mb": _max_opt(group, "self_pss_mb"),
+                "self_private_dirty_mb": _max_opt(group, "self_private_dirty_mb"),
+                "self_swap_mb": _max_opt(group, "self_swap_mb"),
+                "emb_vectors_mb": _max_opt(group, "emb_vectors_mb"),
+                "emb_texts_mb": _max_opt(group, "emb_texts_mb"),
+                "inflight_peak": _max_int(group, "inflight_peak"),
+                "sse_peak": _max_int(group, "sse_peak"),
+                "req_count": sum(req_vals) if req_vals else 0,
+                "req_p95_ms": _max_opt(group, "req_p95_ms"),
+                "io_read_mb": round(sum(float(g["io_read_mb"]) for g in group if g.get("io_read_mb") is not None), 2)
+                if any(g.get("io_read_mb") is not None for g in group) else None,
+                "io_write_mb": round(sum(float(g["io_write_mb"]) for g in group if g.get("io_write_mb") is not None), 2)
+                if any(g.get("io_write_mb") is not None for g in group) else None,
+            }
+
+        if len(raw_rows) <= max_points:
+            points = [_row_to_point([r]) for r in raw_rows]
+        else:
+            step = len(raw_rows) / max_points
+            points = []
+            for i in range(max_points):
+                start = int(i * step)
+                end = int((i + 1) * step)
+                if end > start:
+                    points.append(_row_to_point(raw_rows[start:end]))
+
+        cpu_vals = [float(r["cpu_pct"]) for r in raw_rows if r.get("cpu_pct") is not None]
+        total_req = sum(int(r["req_count"]) for r in raw_rows if r.get("req_count") is not None)
+        summary = {
+            "sample_count": len(raw_rows),
+            "peak_mem_used_mb": _max_opt(raw_rows, "mem_used_mb"),
+            "peak_swap_used_mb": _max_opt(raw_rows, "swap_used_mb"),
+            "peak_cgroup_mem_mb": _max_opt(raw_rows, "cgroup_mem_mb"),
+            "peak_api_rss_mb": _max_opt(raw_rows, "api_rss_mb"),
+            "peak_frontend_rss_mb": _max_opt(raw_rows, "frontend_rss_mb"),
+            "peak_cron_rss_mb": _max_opt(raw_rows, "cron_rss_mb"),
+            "peak_cpu_pct": _max_opt(raw_rows, "cpu_pct"),
+            "avg_cpu_pct": round(sum(cpu_vals) / len(cpu_vals), 1) if cpu_vals else None,
+            "peak_load_1m": _max_opt(raw_rows, "load_1m"),
+            "peak_psi_mem_full": _max_opt(raw_rows, "psi_mem_full"),
+            "peak_psi_io_some": _max_opt(raw_rows, "psi_io_some"),
+            "max_api_count": _max_int(raw_rows, "api_count"),
+            "total_requests": total_req,
+        }
+
+        def _to_peak(r: dict, kind: str, metric: float) -> dict:
+            detail = _parse_detail(r.get("detail_json"))
+            top_procs = detail.get("top_processes") if isinstance(detail.get("top_processes"), list) else []
+            top_p = None
+            if top_procs:
+                if kind == "cpu":
+                    cand = max(top_procs, key=lambda p: float(p.get("cpu_pct") or 0.0))
+                    top_p = f"{cand.get('label', '?')} ({float(cand.get('cpu_pct') or 0.0):.1f} % CPU, {float(cand.get('rss_mb') or 0.0):.0f} MB)"
+                else:
+                    cand = max(top_procs, key=lambda p: float(p.get("rss_mb") or 0.0))
+                    top_p = f"{cand.get('label', '?')} ({float(cand.get('rss_mb') or 0.0):.0f} MB)"
+            return {
+                "kind": kind,
+                "ts": str(r["ts"]),
+                "value": round(metric, 2),
+                "mem_used_mb": round(float(r["mem_used_mb"]), 1) if r.get("mem_used_mb") is not None else None,
+                "cgroup_mem_mb": round(float(r["cgroup_mem_mb"]), 1) if r.get("cgroup_mem_mb") is not None else None,
+                "swap_used_mb": round(float(r["swap_used_mb"]), 1) if r.get("swap_used_mb") is not None else None,
+                "cpu_pct": round(float(r["cpu_pct"]), 1) if r.get("cpu_pct") is not None else None,
+                "load_1m": round(float(r["load_1m"]), 2) if r.get("load_1m") is not None else None,
+                "api_count": int(r["api_count"]) if r.get("api_count") is not None else None,
+                "inflight_peak": int(r["inflight_peak"]) if r.get("inflight_peak") is not None else None,
+                "active_crons": _parse_list(r.get("active_crons")),
+                "top_process": top_p,
+            }
+
+        ram_candidates = [
+            (float(r["cgroup_mem_mb"] if r.get("cgroup_mem_mb") is not None else (r.get("mem_used_mb") or r.get("self_rss_mb") or 0.0)), r)
+            for r in raw_rows
+            if any(r.get(k) is not None for k in ("cgroup_mem_mb", "mem_used_mb", "self_rss_mb"))
+        ]
+        ram_candidates.sort(key=lambda pair: pair[0], reverse=True)
+        ram_peaks = [_to_peak(r, "ram", v) for v, r in ram_candidates[:10]]
+
+        cpu_candidates = [
+            (float(r["cpu_pct"] if r.get("cpu_pct") is not None else (r.get("load_1m") or 0.0)), r)
+            for r in raw_rows
+            if r.get("cpu_pct") is not None or r.get("load_1m") is not None
+        ]
+        cpu_candidates.sort(key=lambda pair: pair[0], reverse=True)
+        cpu_peaks = [_to_peak(r, "cpu", v) for v, r in cpu_candidates[:10]]
+
+        # Aggregate hourly route histograms over the requested window.
+        n_buckets = len(self.SYSTEM_LATENCY_BUCKETS_MS) + 1
+        route_rows = self._conn.execute(
+            "SELECT method, route, count, status_2xx, status_4xx, status_5xx, "
+            "sum_ms, max_ms, sum_cpu_ms, sum_bytes_out, buckets "
+            "FROM request_metrics_hourly WHERE hour >= ?",
+            (cutoff_hour,),
+        ).fetchall()
+        by_route: dict[tuple[str, str], dict] = {}
+        for r in route_rows:
+            key = (str(r["method"]), str(r["route"]))
+            agg = by_route.get(key)
+            try:
+                rb = json.loads(r["buckets"])
+                if not isinstance(rb, list) or len(rb) != n_buckets:
+                    rb = [0] * n_buckets
+            except (ValueError, TypeError):
+                rb = [0] * n_buckets
+            if agg is None:
+                agg = {
+                    "method": key[0],
+                    "route": key[1],
+                    "count": 0,
+                    "status_2xx": 0,
+                    "status_4xx": 0,
+                    "status_5xx": 0,
+                    "sum_ms": 0.0,
+                    "max_ms": 0.0,
+                    "sum_cpu_ms": 0.0,
+                    "sum_bytes_out": 0,
+                    "buckets": [0] * n_buckets,
+                }
+                by_route[key] = agg
+            agg["count"] += int(r["count"])
+            agg["status_2xx"] += int(r["status_2xx"])
+            agg["status_4xx"] += int(r["status_4xx"])
+            agg["status_5xx"] += int(r["status_5xx"])
+            agg["sum_ms"] += float(r["sum_ms"])
+            agg["max_ms"] = max(agg["max_ms"], float(r["max_ms"]))
+            agg["sum_cpu_ms"] += float(r["sum_cpu_ms"])
+            agg["sum_bytes_out"] += int(r["sum_bytes_out"])
+            agg["buckets"] = [agg["buckets"][i] + int(rb[i]) for i in range(n_buckets)]
+
+        routes = []
+        for agg in by_route.values():
+            cnt = agg["count"]
+            max_ms = round(agg["max_ms"], 1)
+            p50 = self._histogram_percentile(agg["buckets"], 0.50)
+            p95 = self._histogram_percentile(agg["buckets"], 0.95)
+            if max_ms > 0:
+                if p50 is not None:
+                    p50 = min(p50, max_ms)
+                if p95 is not None:
+                    p95 = min(p95, max_ms)
+            routes.append({
+                "method": agg["method"],
+                "route": agg["route"],
+                "count": cnt,
+                "status_2xx": agg["status_2xx"],
+                "status_4xx": agg["status_4xx"],
+                "status_5xx": agg["status_5xx"],
+                "avg_ms": round(agg["sum_ms"] / cnt, 1) if cnt > 0 else 0.0,
+                "p50_ms": p50,
+                "p95_ms": p95,
+                "max_ms": max_ms,
+                "sum_ms": round(agg["sum_ms"], 1),
+                "avg_cpu_ms": round(agg["sum_cpu_ms"] / cnt, 1) if cnt > 0 else 0.0,
+                "avg_bytes_out": int(agg["sum_bytes_out"] / cnt) if cnt > 0 else 0,
+            })
+        routes.sort(key=lambda x: x["sum_ms"], reverse=True)
+
+        slow_rows = self._conn.execute(
+            "SELECT ts, method, route, status, duration_ms, ttfb_ms, cpu_ms, rss_mb, rss_delta_mb, is_stream "
+            "FROM slow_requests WHERE ts >= ? ORDER BY duration_ms DESC LIMIT 40",
+            (cutoff,),
+        ).fetchall()
+        slow_requests = [
+            {
+                "ts": str(r["ts"]),
+                "method": str(r["method"]),
+                "route": str(r["route"]),
+                "status": int(r["status"]),
+                "duration_ms": float(r["duration_ms"]),
+                "ttfb_ms": float(r["ttfb_ms"]) if r["ttfb_ms"] is not None else None,
+                "cpu_ms": float(r["cpu_ms"]) if r["cpu_ms"] is not None else None,
+                "rss_mb": float(r["rss_mb"]) if r["rss_mb"] is not None else None,
+                "rss_delta_mb": float(r["rss_delta_mb"]) if r["rss_delta_mb"] is not None else None,
+                "is_stream": bool(r["is_stream"]),
+            }
+            for r in slow_rows
+        ]
+
+        return {
+            "hours": hours,
+            "summary": summary,
+            "points": points,
+            "ram_peaks": ram_peaks,
+            "cpu_peaks": cpu_peaks,
+            "routes": routes[:60],
+            "slow_requests": slow_requests,
+            "cron_resources": self.cron_resources(days=30),
+        }
