@@ -7,6 +7,127 @@ die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [3.8.0] – 2026-12-19
+
+### Hinzugefügt
+- **Du kannst ein Thema direkt aus einem Beschluss heraus verfolgen.** Wenn du
+  ohne Konto liest und ein passendes Stichwort vorliegt, findest du unter der
+  Kurzfassung einen Vorschlag. Nach der Anmeldung oder Registrierung kannst du
+  das Thema anpassen und selbst speichern. In der Suche stehen der Gegenstand
+  und das Ergebnis des Beschlusses jetzt weiter vorn. (#2161)
+- **Neue Rolle „Fraktionsmitarbeit“: dieselben Werkzeuge und Benachrichtigungen
+  wie für Ratsmitglieder, ohne als Ratsmitglied zu erscheinen.** Admins vergeben
+  sie wie jede andere Rolle im Admin-Bereich, im Web und in der App. (#2153)
+
+### Geändert
+- **Automatisch gesteuerte Browser zählen nicht mehr als Besuch.** Ein Browser,
+  der sich als automatisiert ausweist, meldet keinen Seitenaufruf. Neu gezählt
+  wird je Tag, ob auf die erste Seite eines Besuchs eine weitere folgte,
+  weiterhin ohne Konto und ohne Wiedererkennung; die Datenschutzerklärung nennt
+  beides. In der Verwaltung zeigt der Überblick jetzt Auffälligkeiten, offene
+  Punkte und einen Wochenvergleich mit der Veränderung zur Vorwoche. (#2171)
+- **Die App zählt die Nutzung je Konto jetzt wie das Web.** Sie meldet, welche
+  Bereiche ein Konto aufruft (etwa Fragen, Beschlüsse, Sitzungen, Notizen), und
+  bei einem Link aus einer E-Mail die Art der E-Mail. Einzelne Seiten, Inhalte
+  und Uhrzeiten werden weiterhin nicht gespeichert; die Datenschutzerklärung
+  nennt die App an der Stelle jetzt ausdrücklich. (#2167)
+- **Die Steuer-Steckbriefe im Haushalt heißen jetzt nach ihrer Steuer.** Im
+  Browser-Tab und in Suchtreffern steht „Grundsteuer“ oder „Gewerbesteuer“ statt
+  sechsmal „Steuer-Steckbrief“, und jede Steuer ist für Suchmaschinen eine
+  eigene Seite. Alle Haushaltsseiten nennen Suchmaschinen außerdem ihre eine
+  richtige Adresse, auch wenn ein Jahr oder ein Filter angehängt ist. (#2150)
+- **Der Themenhinweis bei Beschlüssen braucht weniger Platz.** Wenn du ohne
+  Konto liest, kannst du über die schmale Zeile mit der Glocke ein Thema
+  verfolgen. (#2168)
+- **Die Nutzungszählung je Konto ist genauer geworden, und die
+  Datenschutzerklärung nennt die beiden Änderungen.** Zu den gezählten Bereichen
+  gehören jetzt auch Tagesordnungspunkte, Mitlesen, Notizen, Werkzeuge sowie
+  Hilfe und Neuigkeiten. Wer angemeldet über einen Link aus einer E-Mail kommt,
+  wird je Tag mit der Art der E-Mail gezählt, etwa Tagesordnung oder
+  Wochenvorschau. Welche einzelne E-Mail oder welcher Link es war, wird
+  weiterhin nicht gespeichert. (#2165)
+- **Auch die Gründliche Recherche schreibt „Dazu habe ich nichts gefunden“.**
+  Fehlt in den gefundenen Unterlagen das Gefragte, sagt der Bericht das jetzt in
+  der Ich-Form statt „dazu geben die Unterlagen nichts her“. In „Frag den Rat“
+  fallen damit auch Umschreibungen wie „ist hier nicht genannt“ weg. (#2185)
+- **„Frag den Rat“ schreibt „Dazu habe ich nichts gefunden“ statt „dazu steht
+  nichts in den Unterlagen“.** Die Antwort sieht nur, was die Suche gefunden
+  hat. Die neue Formulierung lässt offen, ob es im Ratsarchiv nichts dazu gibt
+  oder ob die Suche es nicht gefunden hat. (#2177)
+- **„Aus den Ratsdebatten“ zeigt beim Laden jeden Suchschritt und blendet
+  fertige Fraktionen live ein.** Statt eines Platzhalters siehst du in Web und
+  iOS-App, welche Wortbeiträge aus Protokollen und belegten Beschlüssen gefunden
+  wurden und wie die Positionen je Fraktion nacheinander eintreffen — die ersten
+  Stimmen sind schon lesbar, während die übrigen noch zusammengefasst werden.
+  Danach bleibt der Suchweg leise aufklappbar am Fuß der Karte. (#2163)
+- **Beschlüsse bekommen verständlichere Titel und Kurztexte für Suchmaschinen.**
+  Bei der automatischen Auswertung rücken konkrete Orte, Termine und Zahlen nach
+  vorn. Die amtlichen Titel und die Vorschau beim Teilen bleiben erhalten.
+  (#2170)
+- **Stadtteil-Themen erkennen jetzt auch Tagesordnungspunkte, die nur eine
+  Straße nennen.** Steht etwa „Widmung der Straße Sylter Ring“ auf der
+  Tagesordnung, weiß die Zuordnung jetzt, dass das in Eversten liegt. Außerdem
+  gelten die Beispiele in deiner Themenbeschreibung nicht mehr als abschließende
+  Liste. Ein Thema zu einem bestimmten Vorhaben bekommt aber weiterhin keine
+  Meldung, nur weil am selben Ort etwas anderes beraten wird. (#2145)
+- **Straßenbenennungen und Straßenwidmungen lösen keine Meldung zu deinen Themen
+  mehr aus.** Sie stehen in fast jedem Verkehrsausschuss und landeten über ihren
+  Ort bei Stadtteil-Themen in der Nähe. Umbenennungen bestehender Straßen und
+  Umwidmungen, etwa zur Fußgängerzone, werden weiter gemeldet. (#2147)
+
+### Behoben
+- **Breite Übersichtsfragen bei „Frag den Rat“ verengen sich nicht mehr auf eine
+  einzelne Akte.** Bei Plural- und Übersichtsfragen wie „Welche Bauprojekte sind
+  demnächst geplant?“ oder „Welche Schulen werden saniert oder neu gebaut?“
+  zieht die Antwort nun wieder über alle passenden Suchtreffer statt über die
+  Akte und Zeitleiste eines einzelnen Vorgangs. (#2142)
+- **Fragen nach gestellten Einwohnerfragen bekommen bei „Frag den Rat“ keine
+  Geschäftsordnung mehr dazu.** Wer wissen wollte, welche Einwohnerfragen es zu
+  einem Thema gab und wer sie gestellt hat, bekam bisher die Regeln der
+  Einwohnerfragestunde als Quelle mit. Die Regeln erscheinen jetzt nur noch bei
+  Fragen zum Ablauf. (#2173)
+- **Eine geteilte Antwort zeigt jetzt die ganze Antwort:** Grafik, Eckdaten,
+  Verlauf, Ausblick, Tagesordnung, „Worum geht es?“, den Hinweis auf alte oder
+  dünne Belege, die Karte der Orte, die Lesehilfen einer Tabelle und die übrigen
+  Treffer — im Web und in der App. Ein geteilter Recherche-Bericht erscheint mit
+  seinen Bausteinen. Ein wieder geöffnetes Gespräch zeigt außerdem wieder den
+  Fragetyp-Baustein und „Worum geht es?“. (#2141)
+- **Beschlüsse, Sitzungen, Themen, das Ratsarchiv, die Personenseiten und die
+  Suche öffnen sich ohne Konto wieder.** Seit dem 8. Dezember zeigten diese
+  Seiten beim direkten Aufruf ohne Anmeldung nur „Internal Server Error“ — auch
+  für Suchmaschinen. (#2149)
+- **Bestätigungscodes, Adresswechsel und Anzeigenamen sind besser gegen
+  Missbrauch geschützt.** Bestätigungscodes werden nun auch pro Zieladresse und
+  Netzadresse begrenzt sowie atomar gezählt; unbestätigte Konten schließen einen
+  Adresswechsel ausschließlich über den Bestätigungslink ab. Ein Adresswechsel
+  verrät nicht mehr, ob eine Zieladresse bereits registriert ist,
+  Passwort-Reset-Mails an unbestätigte Adressen verzichten auf die persönliche
+  Anrede, und Anzeigenamen aus „Mit Apple anmelden“ sowie der Namensfilter
+  weisen Domains und Telefonnummern zuverlässig ab. (#2158)
+- **Übergroße HTTP-Anfragen werden nun vor dem Einlesen und Parsen mit Status
+  413 abgewiesen.** Nginx, das FastAPI-Backend und die Next.js-API-Routen
+  begrenzen die zulässige Anfragegröße jetzt verbindlich (Standard 1 MiB, mit
+  gezielten Ausnahmen für geteilte Notizen und den Medien-Upload des
+  Social-Bots), und Validierungsfehler (422) spiegeln keine Client-Eingaben mehr
+  zurück. (#2157)
+- **Seiten stehen beim ersten Aufruf sofort da, und Gäste sehen auf Themenseiten
+  kein „Sitzung abgelaufen“ mehr.** Beim ersten Laden blendet die Seite nicht
+  mehr ein, erst beim Weiterklicken. Auf den Haushaltsseiten steht die Kopfzahl
+  gleich mit der Seite, statt nachzuladen und den Inhalt zu verschieben. Kleine
+  Legendenknöpfe in Haushaltsgrafiken sind leichter zu treffen, und Links in
+  Video-Ergebnissen sind als Links zu erkennen. (#2191)
+- **Meldungen zu deinen Themen nennen den passenden Tagesordnungspunkt, nicht
+  mehr den Sammelpunkt darüber.** Bisher konnte eine Meldung nur „Anträge der
+  Fraktionen, Gruppen, Rats- und Ausschussmitglieder“ nennen, obwohl darunter
+  nichts zu deinem Thema stand. Das betraf vor allem Themen, die einem anderen
+  Antrag am selben Ort ähneln. Solche Meldungen fallen jetzt weg, und bereits
+  zugeordnete kommende Sitzungen werden einmal neu geprüft. (#2143)
+- **Geteilte Beschlüsse, Sitzungen, Themen und Personen zeigen wieder ein
+  Vorschaubild.** In Messengern und sozialen Netzen erschien bisher nur Titel
+  und Text. Für Suchmaschinen tragen Sitzung, Beschluss und Tagesordnungspunkt
+  außerdem ihren Weg durch das Ratsarchiv mit (Ratsarchiv › Gremium › Jahr ›
+  Sitzung). (#2183)
+
 ## [3.7.0] – 2026-12-08
 
 ### Geändert
@@ -11081,7 +11202,8 @@ Open-Source-Go-Live von Ratslotse.
 *Dieser Changelog beginnt mit dem Open-Source-Release von Ratslotse. Die
 Entwicklungshistorie davor ist nicht Teil dieses Repositories.*
 
-[Unreleased]: https://github.com/Schereo/Ratslotse/compare/v3.7.0...main
+[Unreleased]: https://github.com/Schereo/Ratslotse/compare/v3.8.0...main
+[3.8.0]: https://github.com/Schereo/Ratslotse/compare/v3.7.0...v3.8.0
 [3.7.0]: https://github.com/Schereo/Ratslotse/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/Schereo/Ratslotse/compare/v3.5.0...v3.6.0
 [3.5.0]: https://github.com/Schereo/Ratslotse/compare/v3.4.0...v3.5.0

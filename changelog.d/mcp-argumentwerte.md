@@ -1,5 +1,6 @@
 ---
 kategorie: geaendert
+schalter: mcp-server
 wirkung: keine — Betreiber-Auswertung ohne eigene Nutzerfunktion; sie erklärt leere Suchen im Admin-Panel
 ---
 
