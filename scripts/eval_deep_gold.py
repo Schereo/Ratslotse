@@ -162,19 +162,32 @@ def _material_pruefen(case: dict, m: dict) -> list[dict]:
     return out
 
 
+def _richter_roh(prompt: str) -> str:
+    """Eine Richter-Antwort als Text.
+
+    ``COUNCIL_GOLD_JUDGE_MODEL=agy:<modell>`` schickt den Richter über die
+    lokale Antigravity-CLI — auf dem Abo, ohne Kosten je Aufruf
+    (``scripts/abo_richter.py``). Das ist ein anderes Messgerät als der Richter
+    über die API: Läufe beider Wege nie miteinander vergleichen."""
+    if JUDGE_MODEL.startswith("agy:"):
+        from scripts import abo_richter
+        return abo_richter.ask(prompt, JUDGE_MODEL[len("agy:"):])
+    resp = llm.chat_complete(
+        model=JUDGE_MODEL, _feature="quality_judge", temperature=0,
+        max_tokens=3000, timeout=180.0, response_format={"type": "json_object"},
+        messages=[{"role": "user", "content": prompt}])
+    return resp.choices[0].message.content or "{}"
+
+
 def _judge(case: dict, bericht: str) -> dict:
     pflicht = "\n".join(f"{p['id']}: {p['fakt']}" for p in case["pflicht"])
     verboten = "\n".join(f"{v['id']}: {v['behauptung']}" for v in case["verboten"])
+    prompt = JUDGE_PROMPT.format(frage=case["question"], bericht=bericht[:24000],
+                                 pflicht=pflicht, verboten=verboten)
     for versuch in range(2):
-        resp = llm.chat_complete(
-            model=JUDGE_MODEL, _feature="quality_judge", temperature=0,
-            max_tokens=3000, timeout=180.0, response_format={"type": "json_object"},
-            messages=[{"role": "user", "content": JUDGE_PROMPT.format(
-                frage=case["question"], bericht=bericht[:24000],
-                pflicht=pflicht, verboten=verboten)}])
         try:
             # Claude setzt das JSON trotz response_format gern in ```json-Zäune.
-            roh = (resp.choices[0].message.content or "{}").strip()
+            roh = _richter_roh(prompt).strip()
             if roh.startswith("```"):
                 roh = roh.split("\n", 1)[-1].rsplit("```", 1)[0]
             return json.loads(roh.strip())

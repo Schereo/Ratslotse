@@ -147,6 +147,11 @@ Der Ablauf steht in **[`SCHLEIFE.md`](SCHLEIFE.md)**. Die Bausteine:
 - `eval/schleife.py start|darf|runde|stand` — Budget und Protokoll einer
   Schleife (`eval/schleifen/<name>.json`).
 
+- `scripts/messstand.py ask --label … --richter abo` — der Faktenrichter über
+  die Antigravity-CLI auf dem Abo statt je Aufruf über die API
+  (`scripts/abo_richter.py`; geeicht am 19.12.2026: Claude Opus 5.5 urteilt
+  in 106 von 108 Fakten wie der bezahlte Richter, Gemini Neon in 100).
+
 `scripts/gold_vergleich.py --vorher … --nachher …` (10/2026) bleibt die Ansicht
 je Fall mit Spannweiten und Ursachen; das Urteil fällt `gold_urteil.py`.
 
