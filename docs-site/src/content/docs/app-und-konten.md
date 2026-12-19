@@ -499,7 +499,7 @@ Hinter dem Schalter `zugangslinks` tragen die Links der Release-Ankündigung
 („Neu bei Ratslotse“) einen Anmeldelink je Empfänger*in: `?ml=<token>`
 (`kern/zugangslink.py`). Wer nicht angemeldet ist, räumt das Token sofort aus
 der Adresszeile, prüft es unverbindlich per `POST /api/auth/magic/preview` und
-sieht einen knappen Bestätigungsdialog mit Namen und maskierter E-Mail-Adresse
+sieht einen knappen Bestätigungsdialog mit Namen und E-Mail-Adresse
 des Zielkontos. Ein Klick auf „Anmelden“ meldet sofort an; sonst läuft ein
 4-Sekunden-Countdown (nur bei sichtbarem Tab) ab und löst das Token dann ein
 (`POST /api/auth/magic`). „Abbrechen“ stoppt den Countdown und lässt die Person

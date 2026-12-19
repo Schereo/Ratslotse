@@ -10,7 +10,7 @@ const AUTO_SEKUNDEN = 4;
 export interface ZugangslinkDialogProps {
   open: boolean;
   displayName: string | null;
-  emailMasked: string | null;
+  email: string | null;
   busy?: boolean;
   fehler?: string;
   onBestaetigen: () => void;
@@ -20,7 +20,7 @@ export interface ZugangslinkDialogProps {
 /**
  * Bestätigungsdialog für Anmeldelinks aus einer Ratslotse-Mail (`?ml=<token>`).
  *
- * Zeigt Namen und maskierte Adresse des Zielkontos, bevor `POST /api/auth/magic`
+ * Zeigt Namen und E-Mail-Adresse des Zielkontos, bevor `POST /api/auth/magic`
  * eine Sitzung anlegt — verhindert Login-CSRF / Konto-Fixierung (F20), falls
  * jemand einen fremden Anmeldelink verschickt.
  *
@@ -32,7 +32,7 @@ export interface ZugangslinkDialogProps {
 export function ZugangslinkDialog({
   open,
   displayName,
-  emailMasked,
+  email,
   busy = false,
   fehler = "",
   onBestaetigen,
@@ -101,7 +101,7 @@ export function ZugangslinkDialog({
     onAbbrechen();
   };
 
-  const initial = (displayName || emailMasked || "R").trim().charAt(0).toUpperCase();
+  const initial = (displayName || email || "R").trim().charAt(0).toUpperCase();
   const zeigeCountdown = !busy && !fehler && restSek > 0;
 
   return (
@@ -138,14 +138,14 @@ export function ZugangslinkDialog({
           </DialogPrimitive.Title>
 
           <DialogPrimitive.Description
-            title={emailMasked ?? undefined}
+            title={email ?? undefined}
             className={
-              emailMasked
-                ? "mt-1 truncate font-mono text-[13px] text-muted-foreground"
+              email
+                ? "mt-1 font-mono text-[13px] text-muted-foreground [overflow-wrap:anywhere]"
                 : "mt-1 text-sm text-muted-foreground"
             }
           >
-            {emailMasked || "Über deinen Ratslotse-Anmeldelink"}
+            {email || "Über deinen Ratslotse-Anmeldelink"}
           </DialogPrimitive.Description>
 
           {fehler && (

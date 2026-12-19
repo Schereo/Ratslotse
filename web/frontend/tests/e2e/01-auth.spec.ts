@@ -143,7 +143,6 @@ test.describe("Auth", () => {
     await page.context().clearCookies();
 
     const token = baueMagicToken(created.id);
-    const emailMasked = `${email[0]}***${email.split("@")[0].slice(-1)}@example.org`;
     let magicEinloesenAufrufe = 0;
     page.on("request", (req) => {
       if (req.method() === "POST" && new URL(req.url()).pathname === "/api/auth/magic") {
@@ -157,7 +156,7 @@ test.describe("Auth", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible({ timeout: 10_000 });
     await expect(dialog.getByRole("heading", { name: "Als Mareike Lotsen anmelden?" })).toBeVisible();
-    await expect(dialog).toContainText(emailMasked);
+    await expect(dialog).toContainText(email);
     await expect(dialog.getByRole("button", { name: /^Anmelden \(\d s\)$/ })).toBeVisible();
     expect(page.url()).not.toContain("ml=");
     expect(magicEinloesenAufrufe).toBe(0);

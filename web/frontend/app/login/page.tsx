@@ -32,7 +32,7 @@ export default function LoginPage() {
     token: string;
     ziel: string;
     displayName: string | null;
-    emailMasked: string | null;
+    email: string | null;
   } | null>(null);
   const [zugangBusy, setZugangBusy] = useState(false);
   const [zugangFehler, setZugangFehler] = useState("");
@@ -71,7 +71,7 @@ export default function LoginPage() {
             token: gefunden.token,
             ziel: gefunden.ziel,
             displayName: vorschau.display_name,
-            emailMasked: vorschau.email_masked,
+            email: vorschau.email,
           });
         } else {
           setLinkHinweis("Dieser Anmeldelink ist abgelaufen oder gilt nicht mehr. Melde dich einfach wie gewohnt an.");
@@ -225,7 +225,7 @@ export default function LoginPage() {
         <ZugangslinkDialog
           open
           displayName={zugangDialog.displayName}
-          emailMasked={zugangDialog.emailMasked}
+          email={zugangDialog.email}
           busy={zugangBusy}
           fehler={zugangFehler}
           onBestaetigen={() => void zugangBestaetigen()}

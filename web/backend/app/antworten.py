@@ -689,11 +689,11 @@ class MagicLinkPreview(TypedDict):
     """Vorschau auf einen Anmeldelink aus einer Mail (``POST /api/auth/magic/preview``).
 
     Prüft ein signiertes Token ohne eine Sitzung anzulegen und liefert Namen
-    und maskierte Adresse für den Bestätigungsdialog.
+    und E-Mail-Adresse für den Bestätigungsdialog.
     """
     valid: bool
     display_name: str | None
-    email_masked: str | None
+    email: str | None
 
 
 class PasskeyOptions(TypedDict):

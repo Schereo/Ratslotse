@@ -463,26 +463,6 @@ def login(
     return _to_out(user, _app_access_token(request, user))
 
 
-def _maskiere_email(email: str) -> str:
-    """Kürzt den lokalen Teil einer Adresse für die Anmelde-Bestätigung.
-
-    Das Zielkonto bleibt erkennbar (auch gegen gefälschte Anzeigenamen), ohne
-    die vollständige E-Mail-Adresse an einen nicht angemeldeten Client zu geben.
-    """
-    local, sep, domain = (email or "").strip().partition("@")
-    if not sep or not domain:
-        return ""
-    if len(local) <= 1:
-        maskiert = "*"
-    elif len(local) == 2:
-        maskiert = f"{local[0]}*"
-    elif len(local) == 3:
-        maskiert = f"{local[0]}*{local[-1]}"
-    else:
-        maskiert = f"{local[0]}***{local[-1]}"
-    return f"{maskiert}@{domain}"
-
-
 def _magic_pruefen(store: Store, token: str) -> tuple[dict | None, str | None]:
     """Prüft ein Anmeldelink-Token ohne Sitzung anzulegen.
 
@@ -527,10 +507,10 @@ def magic_vorschau(
     user, grund = _magic_pruefen(store, body.token)
     if grund or not user:
         _link_fehler_merken(store, grund or "kein_konto")
-        return {"valid": False, "display_name": None, "email_masked": None}
+        return {"valid": False, "display_name": None, "email": None}
     name = (user.get("display_name") or "").strip() or None
-    email_masked = _maskiere_email(str(user.get("email") or "")) or None
-    return {"valid": True, "display_name": name, "email_masked": email_masked}
+    email = str(user.get("email") or "").strip() or None
+    return {"valid": True, "display_name": name, "email": email}
 
 
 @router.post("/magic", response_model=UserOut, dependencies=[Depends(kein_fremder_aufruf)])

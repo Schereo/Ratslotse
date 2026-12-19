@@ -17042,13 +17042,13 @@ export interface components {
          * @description Vorschau auf einen Anmeldelink aus einer Mail (``POST /api/auth/magic/preview``).
          *
          *     Prüft ein signiertes Token ohne eine Sitzung anzulegen und liefert Namen
-         *     und maskierte Adresse für den Bestätigungsdialog.
+         *     und E-Mail-Adresse für den Bestätigungsdialog.
          */
         MagicLinkPreview: {
             /** Display Name */
             display_name: string | null;
-            /** Email Masked */
-            email_masked: string | null;
+            /** Email */
+            email: string | null;
             /** Valid */
             valid: boolean;
         };
@@ -36029,4 +36029,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 310e9abfcc881e64ef6e4235227c827fbb37b2ac7b80888a7671e5e44af507de
+// vertrag-sha256: 4cf1700759026131c7b9d3c460eef9d17ed34bcba10d95250e177e742b8f4f33

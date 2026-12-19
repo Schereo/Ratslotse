@@ -83,13 +83,13 @@ def test_die_sitzung_aus_dem_link_bleibt_markiert():
 
 # ---- Vorschau (ohne Anmeldung) ----------------------------------------------
 
-def test_vorschau_nennt_zielkonto_maskiert_und_meldet_nicht_an(client):
+def test_vorschau_nennt_zielkonto_und_meldet_nicht_an(client):
     uid = _konto(client, email="leserin@example.org")
     tok = _link(uid)
     r = client.post("/api/auth/magic/preview", json={"token": tok})
     assert r.status_code == 200, r.text
     daten = r.json()
-    assert daten == {"valid": True, "display_name": "Leserin", "email_masked": "l***n@example.org"}
+    assert daten == {"valid": True, "display_name": "Leserin", "email": "leserin@example.org"}
     # Keine Sitzung angelegt, kein Cookie gesetzt.
     assert "set-cookie" not in {k.lower() for k in r.headers}
     assert client.get("/api/auth/me").status_code == 401
@@ -104,7 +104,7 @@ def test_vorschau_ungueltig_gibt_valid_false_ohne_sitzung(client):
     for tok in (alt, _link(uid, ver=1), "x" * 40, sitzung):
         r = client.post("/api/auth/magic/preview", json={"token": tok})
         assert r.status_code == 200, r.text
-        assert r.json() == {"valid": False, "display_name": None, "email_masked": None}
+        assert r.json() == {"valid": False, "display_name": None, "email": None}
     assert client.get("/api/auth/me").status_code == 401
 
 
@@ -123,15 +123,6 @@ def test_ohne_schalter_sind_vorschau_und_einloesen_aus(client, monkeypatch):
     monkeypatch.setenv("FEATURE_FLAGS", "")
     assert client.post("/api/auth/magic/preview", json={"token": tok}).status_code == 404
     assert client.post("/api/auth/magic", json={"token": tok}).status_code == 404
-
-
-def test_email_maskierung_deckt_kurze_und_lange_adressen():
-    from app.routers.auth import _maskiere_email
-    assert _maskiere_email("a@example.org") == "*@example.org"
-    assert _maskiere_email("ab@example.org") == "a*@example.org"
-    assert _maskiere_email("tim@example.org") == "t*m@example.org"
-    assert _maskiere_email("leserin@example.org") == "l***n@example.org"
-    assert _maskiere_email("ohne-at") == ""
 
 
 # ---- Einlösen ----------------------------------------------------------------

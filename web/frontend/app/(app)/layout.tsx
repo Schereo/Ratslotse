@@ -91,7 +91,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [zugangDialog, setZugangDialog] = useState<{
     token: string;
     displayName: string | null;
-    emailMasked: string | null;
+    email: string | null;
   } | null>(null);
   const [zugangBusy, setZugangBusy] = useState(false);
   const [zugangFehler, setZugangFehler] = useState("");
@@ -113,7 +113,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           setZugangDialog({
             token: zugang.token,
             displayName: vorschau.display_name,
-            emailMasked: vorschau.email_masked,
+            email: vorschau.email,
           });
         } else {
           toast("Dieser Anmeldelink ist abgelaufen oder gilt nicht mehr.");
@@ -155,7 +155,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <ZugangslinkDialog
       open
       displayName={zugangDialog.displayName}
-      emailMasked={zugangDialog.emailMasked}
+      email={zugangDialog.email}
       busy={zugangBusy}
       fehler={zugangFehler}
       onBestaetigen={() => void zugangBestaetigen()}

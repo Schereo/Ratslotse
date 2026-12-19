@@ -4,7 +4,7 @@
  *
  * Wer nicht angemeldet ist, räumt das Token sofort aus der Adresszeile,
  * prüft es unverbindlich per `POST /api/auth/magic/preview` und zeigt einen
- * Bestätigungsdialog mit Namen und maskierter Adresse des Zielkontos. Erst
+ * Bestätigungsdialog mit Namen und E-Mail-Adresse des Zielkontos. Erst
  * der Klick auf „Anmelden“ löst das Token über `POST /api/auth/magic` ein —
  * kein automatischer Aufruf beim Laden (Schutz vor Login-CSRF / Konto-
  * Fixierung sowie vor Mail-Scannern). Gilt das Token nicht mehr, bleibt der
