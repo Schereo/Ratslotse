@@ -30,7 +30,8 @@ import { pfad } from "@/lib/utils";
  * gezählt, sondern getrennt — daran ist zu sehen, ob die Mails jemanden
  * zurückholen oder ob die Leute ohnehin von sich aus vorbeikommen. Nur beim
  * ERSTEN Aufruf nach dem Öffnen des Links: Wer danach weiterklickt, käme
- * sonst bei jedem Schritt noch einmal „aus der Mail".
+ * sonst bei jedem Schritt noch einmal „aus der Mail". Since 12/2026 the same
+ * value also goes to the signed-in account (`lib/aufrufe-melden.ts`).
  *
  * Der Anmeldestatus geht als Ja/Nein mit, damit der Server für die Zählung
  * kein Konto auflösen muss (siehe `lib/aufrufe-melden.ts`). Solange der

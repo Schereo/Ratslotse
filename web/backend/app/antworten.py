@@ -1500,13 +1500,22 @@ class AdminVisitArea(TypedDict):
     label: str
 
 
+class AdminVisitMail(TypedDict):
+    """The account came through a link in a mail of this kind
+    (``kern/mail_links.py``); ``anlass`` is a value from ``MAIL_ANLAESSE``."""
+    anlass: str
+    count: int
+
+
 class AdminVisitDay(TypedDict):
     """Ein Tag mit Aktivität im Nutzer-Detail. ``minutes`` ist ``None`` für
-    Tage vor der Minutenzählung (11/2026)."""
+    Tage vor der Minutenzählung (11/2026); ``mail`` is empty for days before
+    12/2026, when arrivals through a mail were not counted per account."""
     day: str
     minutes: int | None
     actions: list[AdminVisitAction]
     areas: list[AdminVisitArea]
+    mail: list[AdminVisitMail]
 
 
 class AdminUserDetail(TypedDict):

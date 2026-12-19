@@ -86,6 +86,27 @@ def test_besuchstage_zeigen_minuten_bereiche_und_funktionen(client):
     assert not any("8525" in f or "/" in f for f in features)
 
 
+def test_mail_arrival_is_counted_per_account_only_for_the_signed_in_call(client):
+    """Tim's decision 19.12.2026: which KIND of mail brought an account back
+    is counted per account and day. The privacy policy promises the limits:
+    only through the signed-in call, only a reason from the positive list, and
+    the anonymous page view stays without an account."""
+    _register(client)
+    client.post("/api/auth/login", json={"email": "admin@test.de", "password": "password123"})
+    admin = client.get("/api/auth/me").json()
+
+    # The anonymous counter carries the same parameter and must not touch the account.
+    client.post("/api/page-views", json={"route": "/dashboard", "logged_in": True, "von": "n6_woche"})
+    assert client.get(f"/api/admin/users/{admin['id']}").json()["visit_days"][0]["mail"] == []
+
+    for von in ("n2_thema", "n2_thema", "erfunden-4711"):
+        client.post("/api/activity/page", json={"route": "/impressum", "von": von})
+    heute = client.get(f"/api/admin/users/{admin['id']}").json()["visit_days"][0]
+    # A page without an area still counts the arrival; an unknown value never becomes a row of its own.
+    assert heute["areas"] == []
+    assert heute["mail"] == [{"anlass": "andere", "count": 1}, {"anlass": "n2_thema", "count": 2}]
+
+
 def test_die_befehlspalette_wird_je_konto_gezaehlt(client):
     """Tims Frage vom 22.11.2026: Benutzt die Befehlspalette überhaupt jemand?
     Das Öffnen ruft keinen Endpunkt auf — ohne Zähler bliebe es eine Vermutung.

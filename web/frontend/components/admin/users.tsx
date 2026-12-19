@@ -8,7 +8,7 @@ import { vertrag, type ApiAntwort } from "@/lib/vertrag";
 import { Button, Card, ConfirmDialog, ErrorState, Spinner, formatDate, toast } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { clientFarbe, clientKurz, clientLabel, hauptClient } from "@/lib/clients";
-import { UserMailHistory } from "./mail";
+import { UserMailHistory, anlassLabel } from "./mail";
 
 type RolleInfo = ApiAntwort<"/admin/roles">[number];
 type UserRow = ApiAntwort<"/admin/users">[number];
@@ -497,13 +497,18 @@ function Besuchstage({ tage }: { tage: Besuchstag[] }) {
               {t.areas.length > 0 && (
                 <span className="block text-xs text-muted-foreground">{t.areas.map((b) => b.label).join(" · ")}</span>
               )}
-              {aktionen.length === 0 && t.areas.length === 0 && <span className="text-muted-foreground">—</span>}
+              {t.mail.length > 0 && (
+                <span className="block text-xs text-muted-foreground">
+                  Über E-Mail gekommen: {t.mail.map((m) => anlassLabel(m.anlass)).join(" · ")}
+                </span>
+              )}
+              {aktionen.length === 0 && t.areas.length === 0 && t.mail.length === 0 && <span className="text-muted-foreground">—</span>}
             </span>
           </div>
         );
       })}
       <p className="border-t border-border bg-muted/30 px-3 py-1.5 text-[11px] leading-snug text-muted-foreground">
-        Minuten mit Aktivität und besuchte Bereiche werden seit 09.11.2026 gezählt — ohne Uhrzeit und ohne einzelne Seiten.
+        Minuten mit Aktivität und besuchte Bereiche werden seit 09.11.2026 gezählt, die Herkunft aus einer E-Mail seit 12/2026 — ohne Uhrzeit und ohne einzelne Seiten.
       </p>
     </div>
   );
