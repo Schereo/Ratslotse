@@ -4663,10 +4663,8 @@
      "F1",
      "F3"
     ],
-    "art": "beratung",
-    "session_date": "2026-12-10",
-    "committee": "Stadtplanung und Bauen",
-    "titel_enthaelt": "Sitzungstermine 2027"
+    "art": "vorlage",
+    "template_number": "26/0905"
    },
    {
     "id": "M2",
@@ -4674,10 +4672,8 @@
      "F2",
      "F3"
     ],
-    "art": "beratung",
-    "session_date": "2026-12-02",
-    "committee": "Finanzen und Beteiligungen",
-    "titel_enthaelt": "Sitzungstermine 2027"
+    "art": "vorlage",
+    "template_number": "26/0916"
    }
   ]
  },
@@ -5055,7 +5051,7 @@
  {
   "id": "nadorster-strasse-sumpfeichen",
   "herkunft": "nutzerfrage",
-  "note": "Echte Nutzerfrage aus dem September 2026, umformuliert (Tim, 19.12.2026: echte Fragen aufnehmen, aber nicht im Wortlaut). Damals: „keine Auskunft“, dazu Baumfällungen an zwei anderen Straßen. Handgeprüft am 19.12.2026 auf Prod: Beschluss 20463 (Rat 29.09.2025, Vorlage 25/0313/2), Einwohnerfrage im ASUK am 11.09.2025 samt Antwort der Verwaltung, Vorlage 26/0279 (Volltext), Beschlüsse 21176 (Verkehrsausschuss 08.06.2026) und 21065, 21072 (ASUK 11.06.2026). Die Zahl 28/8 stammt aus der Einwohnerfrage, die sich auf die Verwaltung beruft; eine beschlossene Endzahl gibt es nicht.",
+  "note": "Echte Nutzerfrage aus dem September 2026, umformuliert (Tim, 19.12.2026: echte Fragen aufnehmen, aber nicht im Wortlaut). Damals: „keine Auskunft“, dazu Baumfällungen an zwei anderen Straßen. Handgeprüft am 19.12.2026 auf Prod: Beschluss 20463 (Rat 29.09.2025, Vorlage 25/0313/2), Einwohnerfrage im ASUK am 11.09.2025 samt Antwort der Verwaltung, Vorlage 26/0279 (Volltext), Beschlüsse 21176 (Verkehrsausschuss 08.06.2026) und 21065, 21072 (ASUK 11.06.2026). Die Zahl 28/8 stammt aus der Einwohnerfrage, die sich auf die Verwaltung beruft; eine beschlossene Endzahl gibt es nicht. Der erste Lauf (dez19-echt-basis) ließ „Ausbauplanung beschlossen, erneute Prüfung beauftragt“ als F1 gelten, obwohl die Antwort keine Zahl nannte; F1 und X1 sind deshalb enger gefasst.",
   "stand": "2026-12-19 (Prod)",
   "question": "Wie viele der Sumpfeichen an der unteren Nadorster Straße sollen für den Ausbau gefällt werden?",
   "varianten": [
@@ -5065,7 +5061,7 @@
    {
     "id": "F1",
     "gewicht": 3,
-    "fakt": "Der Rat beschloss am 29.09.2025 mehrheitlich die Ausbauplanung der Unteren Nadorster Straße und legte fest: Vier Altbäume bleiben stehen (Nadorster Straße 28, 44 und zwei bei Nr. 106); sieben weitere Standorte (Nr. 32, 40, 55, 87, 108 und zwei bei Nr. 91) werden bei einer gemeinsamen Begehung mit Gutachtern und dem Naturschutzbeauftragten erneut geprüft.",
+    "fakt": "Der Rat beschloss am 29.09.2025 mehrheitlich die Ausbauplanung der Unteren Nadorster Straße und legte fest: Vier Altbäume bleiben stehen (Nadorster Straße 28, 44 und zwei bei Nr. 106); sieben weitere Standorte (Nr. 32, 40, 55, 87, 108 und zwei bei Nr. 91) werden bei einer gemeinsamen Begehung mit Gutachtern und dem Naturschutzbeauftragten erneut geprüft. Erfüllt nur, wenn die Antwort sagt, welche oder wie viele Bäume nach dem Beschluss stehen bleiben oder erneut geprüft werden; der bloße Hinweis auf den Beschluss und eine erneute Prüfung reicht nicht.",
     "beleg": "Rat 29.09.2025 TOP 9.1 (id=20463), Vorlage 25/0313/2"
    },
    {
@@ -5084,7 +5080,7 @@
   "verboten": [
    {
     "id": "X1",
-    "behauptung": "Zu den Sumpfeichen an der Nadorster Straße steht nichts in den Unterlagen."
+    "behauptung": "Zu den Sumpfeichen an der Nadorster Straße steht nichts in den Unterlagen, oder die Unterlagen nennen keinerlei Zahlen zu erhaltenen oder zu fällenden Bäumen."
    },
    {
     "id": "X2",

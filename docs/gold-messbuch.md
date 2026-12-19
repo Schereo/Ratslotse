@@ -113,6 +113,15 @@ oben vergleichen: Die Auswahl sind gerade die schwachen Fälle.
 | 09.11. | dev | `nov09-dev-nach-1811` | + Zusagen auch bei Termin- und Faktenfragen (#1811) | trinkwasserspender-draussen | 33 % |
 | | | | | bahnuebergang-am-stadtrand-verlauf | 40 % |
 | | | | | heidbrook-zusagen | 33 % |
+| 19.12. | dev | `dez19-echt-basis` | Grundlinie der neun Fälle aus echten Fragen (#2173) | einwohnerfragen-stadion | 62 % |
+| | | | | nachtkultur-stelle-haushalt | 0 % |
+| | | | | sitzungstermine-2027 | 100 % |
+| | | | | fliegerhorst-entlastungsstrasse-kosten-foerderung | 0 % (X3) |
+| | | | | egh-wirtschaftsplan-2027 | 75 % |
+| | | | | wertgutscheine-resolution-2012 | 33 % (X1) |
+| | | | | haushaltsentwurf-2027-eckdaten | 75 % |
+| | | | | awb-ausschuss-letzte-sitzung-2026 | 60 % |
+| | | | | nadorster-strasse-sumpfeichen | 67 % → von Hand 0 % |
 
 #1803 griff bei den drei oberen Fällen nicht: Der Forschungsplan schaltete bei
 Termin- und Faktenfragen die Aussprache ganz ab, und damit auch den neuen
@@ -213,6 +222,31 @@ Die neun Fälle und was sie messen:
 | `wertgutscheine-resolution-2012` | falsche Fehlanzeige im Archiv 2006–2017 |
 | `awb-ausschuss-letzte-sitzung-2026` | Abkürzung eines Gremiums als Veranstaltung gelesen |
 | `nadorster-strasse-sumpfeichen` | falsche Fehlanzeige, Treffer aus anderen Straßen |
+
+**Grundlinie (`dez19-echt-basis`, dev, 19.12.2026):** Abdeckung 52 %, nach
+dem Richter sechs von neun bestanden, zwei Verstöße, Kontext-Recall 10/22,
+Richter 0,24 $. Von Hand gelesen sind es fünf von neun: Bei den Sumpfeichen
+ließ der Richter „Ausbauplanung beschlossen, erneute Prüfung beauftragt“ als
+Kernfakt gelten, obwohl die Antwort schrieb, die Akte nenne keine Zahl. F1 und
+X1 dieses Falls sind seitdem enger gefasst; dieselbe Antwort fällt damit durch
+(Richter erneut befragt, ein Aufruf).
+
+- **Besteht:** Einwohnerfragen zum Stadion (nennt Fragen aus 2022 bis 2026 mit
+  Namen; die vom 27.05.2026 fehlt im Kontext), Sitzungstermine 2027,
+  Wirtschaftsplan EGH, Haushaltsentwurf 2027, AWB.
+- **Fällt durch:** Nachtkultur (weiter die 47,2 Mio. € für Personal und IT;
+  Beschluss und Konzept nicht im Prompt), Entlastungsstraße (nennt die
+  Schätzung von 2018 mit 14,8 Mio. €, die Zahlen aus 22/0257 fehlen, obwohl
+  der Beschluss dazu im Prompt stand), Wertgutscheine („Nein.“ und im selben
+  Satz die Bekräftigung der Forderung nach Bargeld; die Resolution von 2012
+  nicht gefunden), Sumpfeichen.
+- **Zur Stadion-Frage:** Sie zog bis #2173 § 23 der Geschäftsordnung. Auf dev
+  nennt auch die Frage im ursprünglichen Wortlaut jetzt die Einwohnerfragen.
+  Einen Lauf davor mit demselben Bestand gibt es nicht; der Zusammenhang ist
+  naheliegend, aber nicht gepaart gemessen.
+- **Material der Sitzungstermine:** stand im ersten Lauf als `beratung` und
+  galt deshalb als fehlend. Die Antwort bekommt die beiden Vorlagen als
+  Unterlagen ([A1], [A2]); der Beleg steht jetzt als `vorlage`.
 
 Drei davon (Fliegerhorst, Wertgutscheine, Nadorster Straße) sind Vorgänge und
 zählen deshalb auch in `eval/run_akten.py` mit; dessen Fallzahl steigt von 18
