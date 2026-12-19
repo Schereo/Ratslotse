@@ -841,3 +841,27 @@ def test_paralleles_nachladen_bricht_sofort_ab_statt_threads_zu_stauen(client, m
     assert ergebnis_thread and ergebnis_thread[0]["isError"] is False
     # Nach Abschluss ist der Platz wieder frei; Anlage 702 lässt sich jetzt laden.
     assert _rufe(t1, "get_attachment", attachment_id=702)["loaded_now"] is True
+
+
+# ---- Release-Wartung ---------------------------------------------------------
+
+def test_wartung_im_werkzeug_ist_503_und_kein_fehler(client, monkeypatch):
+    """Sperrt die Release-Wartung die Datenbank mitten im Werkzeugaufruf,
+    bekommt der Agent 503 mit Retry-After (und versucht es erneut) — kein
+    ``isError`` und kein Eintrag in ``request_errors``."""
+    from kern.maintenance import WartungAktiv
+
+    _konto(client)
+    token = _schluessel(client)
+
+    def gesperrt(*_a, **_k):
+        raise WartungAktiv("Release-Wartung aktiv (test)")
+
+    monkeypatch.setattr(mcp_tools, "ausfuehren", gesperrt)
+    r = _rpc(token, "tools/call", {"name": "list_committees", "arguments": {}})
+    assert r.status_code == 503 and r.headers["retry-after"] == "30"
+    store = Store(RATSLOTSE_DB)
+    try:
+        assert store._conn.execute("SELECT COUNT(*) FROM request_errors").fetchone()[0] == 0
+    finally:
+        store.close()
