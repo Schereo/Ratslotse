@@ -230,10 +230,6 @@ DEPLOYS = {
     "deploy-dev.yml": BLAUGRUEN,
 }
 UMSCHALTEN = DEPLOYS["deploy.yml"]
-#: Wo der Build noch auf der VM entsteht, neben dem laufenden Server. dev baut
-#: seit 12/2026 im Runner und packt auf der VM nur aus
-#: (test_dev_baut_im_runner_und_packt_auf_der_vm_aus).
-AUF_DER_VM = ["deploy.yml"]
 #: Die Zeile, mit der Prod das Frontend neu startet (sudoers: je Unit einzeln).
 NEUSTART_PROD = 'sudo /bin/systemctl restart "$web_unit"'
 
@@ -267,53 +263,6 @@ def _frontend_build(befehle: list[str]) -> tuple[int, list[str]]:
     raise AssertionError("kein Frontend-Build (npm run build mit NEXT_PUBLIC_CARTO_API_KEY) gefunden")
 
 
-@pytest.mark.parametrize("name", AUF_DER_VM)
-def test_der_build_entsteht_neben_dem_laufenden_server(name):
-    """``npm run build`` mit ``NEXT_DIST_DIR=.next-build`` — nie in ``.next``,
-    aus dem der alte ``next start`` gerade ausliefert. Und leer begonnen: kein
-    Webpack-Cache aus dem vorigen Lauf."""
-    b = _befehle(name)
-    build, befehl = _frontend_build(b)
-    assert any(z.startswith("NEXT_DIST_DIR=.next-build") for z in befehl), befehl
-    assert _zeile(b, "rm -rf .next-build", genau=True) < build - len(befehl) + 1
-    # Der Cache des Builds wandert nicht ins ausgelieferte Verzeichnis.
-    assert build < _zeile(b, "rm -rf .next-build/cache/webpack", genau=True)
-
-
-#: Räumt die erzeugten Typen des laufenden Builds weg (im Ordner web/frontend).
-ALTE_TYPEN = "rm -rf .next/types .next/dev/types"
-
-
-def _tsconfig_prueft_den_laufenden_build() -> bool:
-    tsconfig = json.loads((WURZEL / "web" / "frontend" / "tsconfig.json").read_text(encoding="utf-8"))
-    return ".next/types/**/*.ts" in tsconfig["include"]
-
-
-@pytest.mark.parametrize("name", AUF_DER_VM)
-def test_die_typen_des_laufenden_builds_sind_vor_dem_build_weg(name):
-    """Die tsconfig schließt ``.next/types`` ein. Der Build nach
-    ``.next-build`` prüft damit auch die Routen-Typen des Builds, der gerade
-    ausliefert — und scheitert an ihnen, sobald sie nicht zum neuen Stand
-    passen: eine gelöschte Route, ein anderes Next (22.11.2026 auf dev,
-    „Cannot find module 'next/types.js'")."""
-    b = _befehle(name)
-    build, befehl = _frontend_build(b)
-    weg = [i for i, z in enumerate(b) if z == ALTE_TYPEN]
-    assert weg and weg[0] < build - len(befehl) + 1, (
-        f"{name}: vor dem Frontend-Build fehlt die Zeile `{ALTE_TYPEN}` — ohne sie "
-        "bricht der Deploy ab, sobald eine Route wegfällt oder umzieht."
-    )
-
-
-def test_das_wegraeumen_der_alten_typen_hat_noch_einen_grund():
-    """Die Gegenrichtung: Prüft die tsconfig ``.next/types`` nicht mehr mit,
-    kann die Zeile aus beiden Workflows und dieser Test dazu weg."""
-    assert _tsconfig_prueft_den_laufenden_build(), (
-        f"web/frontend/tsconfig.json schließt .next/types nicht mehr ein: `{ALTE_TYPEN}` "
-        "in deploy.yml ist überflüssig geworden."
-    )
-
-
 @pytest.mark.parametrize("name,umschalten", DEPLOYS.items())
 def test_der_waechter_prueft_den_neuen_build_vor_dem_umschalten(name, umschalten):
     b = _befehle(name)
@@ -335,66 +284,107 @@ def test_umgeschaltet_wird_unmittelbar_vor_dem_neustart():
     assert b[umschalten + 2] == "rm -rf web/frontend/.next-alt"
 
 
-def _dev_jobs() -> dict:
-    workflow = yaml.safe_load((WURZEL / ".github" / "workflows" / "deploy-dev.yml").read_text(encoding="utf-8"))
-    return workflow["jobs"]
+def _jobs(name: str) -> dict:
+    return yaml.safe_load((WURZEL / ".github" / "workflows" / name).read_text(encoding="utf-8"))["jobs"]
 
 
-def test_dev_baut_im_runner_und_packt_auf_der_vm_aus():
-    """Seit 12/2026 baut der dev-Deploy das Frontend im Runner: ``next build``
-    brauchte auf der VM in der Spitze rund 6 GB. Die VM bekommt den Build als
-    Paket, packt ihn nach ``.next-build`` aus und prüft, dass er zum Commit
-    gehört, auf dem sie gerade steht — erst dann übernimmt ihn Blau/Grün."""
-    jobs = _dev_jobs()
-    bauen = [s for s in jobs["build"]["steps"] if "npm run build" in s.get("run", "")]
-    ssh = [s for s in jobs["deploy"]["steps"] if s.get("uses") == "./.github/actions/ssh"]
-    assert len(bauen) == 1 and len(ssh) == 1
-    with_ = ssh[0]["with"]
-    skript = [z.strip() for z in with_["script"].splitlines() if z.strip() and not z.strip().startswith("#")]
-    assert not [z for z in skript if "npm run build" in z or "next build" in z], (
-        "deploy-dev.yml baut wieder auf der VM.")
-    # Gebaut am Pfad der VM: Der Build trägt den Projektpfad in sich.
-    assert 'app="/home/$VPS_USER/app"' in bauen[0]["run"]
-    # Das Paket, das der Runner packt, ist das, das hinübergeht und ausgepackt wird.
-    assert "$GITHUB_WORKSPACE/frontend-build.tgz" in bauen[0]["run"]
-    assert with_["source"] == "frontend-build.tgz"
-    assert skript[0] == "set -e"
-    assert skript[1] == f"build_paket=~/{with_['target']}/frontend-build.tgz"
-    auspacken = _zeile(skript, 'tar -xzf "$build_paket" -C web/frontend/.next-build', genau=True)
+def _skript(step: dict) -> list[str]:
+    return [z.strip() for z in step["with"]["script"].splitlines() if z.strip() and not z.strip().startswith("#")]
+
+
+def _ssh_schritt_mit(jobs: dict, teil: str) -> dict:
+    treffer = [s for s in jobs["deploy"]["steps"]
+               if s.get("uses") == "./.github/actions/ssh" and teil in s["with"].get("script", "")]
+    assert len(treffer) == 1, f"{teil!r}: {len(treffer)} SSH-Schritte"
+    return treffer[0]
+
+
+@pytest.mark.parametrize("name", DEPLOYS)
+def test_der_build_entsteht_im_runner(name):
+    """Seit 12/2026 bauen beide Deploys das Frontend im Runner: ``next build``
+    brauchte auf den VMs in der Spitze rund 6 GB. Gebaut wird am Pfad der VM
+    (der Build trägt den Projektpfad in sich), in ``.next-build``, ohne
+    Webpack-Cache im Paket."""
+    jobs = _jobs(name)
+    bauen = [s for s in jobs["build"]["steps"] if "npm run build" in s.get("run", "")
+             and "NEXT_PUBLIC_CARTO_API_KEY=" in s["run"]]
+    assert len(bauen) == 1
+    run = bauen[0]["run"]
+    assert 'app="/home/$VPS_USER/app"' in run
+    assert "NEXT_DIST_DIR=.next-build" in run
+    assert run.index("npm run build") < run.index("rm -rf .next-build/cache/webpack")
+    assert '> .next-build/.commit' in run or "> web/frontend/.next-build/.commit" in run
+    assert '"$GITHUB_WORKSPACE/frontend-build.tgz"' in run
+    # Kein Build mehr auf dem Server.
+    for schritt in jobs["deploy"]["steps"]:
+        text = schritt.get("run", "") + "\n" + (schritt.get("with") or {}).get("script", "")
+        befehle = [z for z in text.splitlines() if z.strip() and not z.strip().startswith("#")]
+        assert not [z for z in befehle if "npm run build" in z or "next build" in z], (
+            f"{name} baut wieder auf der VM: {schritt.get('name')}")
+
+
+@pytest.mark.parametrize("name", DEPLOYS)
+def test_die_vm_packt_den_build_des_commits_aus(name):
+    """Auf der VM: Module aus derselben Lockfile, dann das Paket nach
+    ``.next-build`` und die Probe, dass es zum ausgerollten Commit gehört —
+    bevor der Wächter läuft und lange bevor etwas umschaltet."""
+    skript = _skript(_ssh_schritt_mit(_jobs(name), "-C web/frontend/.next-build"))
+    paket = "$build_paket" if name == "deploy-dev.yml" else "$paket_web"
+    auspacken = _zeile(skript, f'tar -xzf "{paket}" -C web/frontend/.next-build', genau=True)
     assert skript[auspacken - 2:auspacken] == ["rm -rf web/frontend/.next-build", "mkdir web/frontend/.next-build"]
     commit = _zeile(skript, "web/frontend/.next-build/.commit")
     assert "${{ github.sha }}" in skript[commit]
-    reset = _zeile(skript, "git reset --hard ${{ github.sha }}", genau=True)
     module = _zeile(skript, "scripts/install_frontend_modules.py web/frontend")
-    assert reset < module < auspacken < commit < _zeile(skript, BLAUGRUEN, genau=True)
+    assert module < auspacken < commit
+    if name == "deploy.yml":
+        # Prod prüft den Build auf der VM (die Marke `.geprueft` braucht
+        # ops-wartungsbarriere.yml), dev schon im Runner.
+        b = _befehle(name)
+        assert _zeile(b, "web/frontend/.next-build/.commit)") < _zeile(b, "scripts/pruefe_build_chunks.py web/frontend/.next-build")
 
 
-def test_dev_baut_ohne_den_deploy_schluessel():
+def test_dev_holt_den_stand_vor_dem_auspacken():
+    skript = _skript(_ssh_schritt_mit(_jobs("deploy-dev.yml"), "git reset --hard"))
+    assert skript[0] == "set -e"
+    assert skript[1] == "build_paket=~/.ratslotse-deploy/frontend-build.tgz"
+    reset = _zeile(skript, "git reset --hard ${{ github.sha }}", genau=True)
+    assert reset < _zeile(skript, 'tar -xzf "$build_paket" -C web/frontend/.next-build', genau=True)
+    assert _zeile(skript, "web/frontend/.next-build/.commit") < _zeile(skript, BLAUGRUEN, genau=True)
+
+
+#: Was der Build-Job nie sehen darf.
+DEPLOY_GEHEIMNISSE = ("SSH_PRIVATE_KEY", "VPS_KNOWN_HOSTS", "VPS_HOST", "VPS_DEV_HOST", "VPS_PROXY",
+                      "./.github/actions/ssh")
+
+
+@pytest.mark.parametrize("name", DEPLOYS)
+def test_der_build_laeuft_ohne_den_deploy_schluessel(name):
     """Der Build führt fremden Code aus (npm-Install-Skripte, ``next build``).
-    Im selben Job wie die SSH-Action könnte er deren ``run.sh`` umschreiben
-    und bekäme so den Deploy-Schlüssel. Also: Build ohne Deploy-Secrets, und
-    der Deploy-Job checkt nur ``.github/actions`` aus, baut nichts und prüft
-    das Paket gegen die Prüfsumme des Build-Jobs."""
-    jobs = _dev_jobs()
+    Im selben Job wie die SSH-Actions könnte er sie oder die Skripte
+    umschreiben, die danach den Deploy-Schlüssel bekommen. Also: Build ohne
+    Deploy-Secrets, und der Deploy-Job lädt das Artefakt in ein eigenes
+    Verzeichnis, VOR seinem Checkout, baut nichts und prüft die Pakete."""
+    jobs = _jobs(name)
     build = yaml.safe_dump(jobs["build"])
-    for geheim in ("SSH_PRIVATE_KEY", "VPS_KNOWN_HOSTS", "VPS_DEV_HOST", "VPS_PROXY", "./.github/actions/ssh"):
-        assert geheim not in build, f"Der Build-Job sieht {geheim}."
+    for geheim in DEPLOY_GEHEIMNISSE:
+        assert geheim not in build, f"Der Build-Job von {name} sieht {geheim}."
     deploy = jobs["deploy"]
-    assert deploy["needs"] == "build"
-    checkouts = [s for s in deploy["steps"] if str(s.get("uses", "")).startswith("actions/checkout@")]
-    assert [c["with"].get("sparse-checkout") for c in checkouts] == [".github/actions"]
-    # Das Artefakt kommt in ein eigenes Verzeichnis und VOR dem Checkout: Ins
-    # Arbeitsverzeichnis entpackt, könnte es die SSH-Action ersetzen.
-    downloads = [s for s in deploy["steps"] if str(s.get("uses", "")).startswith("actions/download-artifact@")]
-    assert len(downloads) == 1
+    needs = deploy["needs"] if isinstance(deploy["needs"], list) else [deploy["needs"]]
+    assert "build" in needs
+    schritte = deploy["steps"]
+    checkouts = [s for s in schritte if str(s.get("uses", "")).startswith("actions/checkout@")]
+    downloads = [s for s in schritte if str(s.get("uses", "")).startswith("actions/download-artifact@")]
+    assert len(checkouts) == 1 and len(downloads) == 1
     assert downloads[0]["with"]["path"].startswith("${{ runner.temp }}/")
-    assert deploy["steps"].index(downloads[0]) < deploy["steps"].index(checkouts[0])
-    laeufe = " ".join(s.get("run", "") for s in deploy["steps"])
-    assert "npm" not in laeufe and "node" not in laeufe
-    pruefen = [s for s in deploy["steps"] if "sha256sum -c" in s.get("run", "")]
-    ssh = [s for s in deploy["steps"] if s.get("uses") == "./.github/actions/ssh"]
-    assert len(pruefen) == 1 and deploy["steps"].index(pruefen[0]) < deploy["steps"].index(ssh[0])
-    assert pruefen[0]["env"]["SHA256"] == "${{ needs.build.outputs.sha256 }}"
+    assert schritte.index(downloads[0]) < schritte.index(checkouts[0])
+    laeufe = " ".join(s.get("run", "") for s in schritte)
+    assert "npm " not in laeufe and "setup-node" not in yaml.safe_dump(deploy)
+    pruefen = [s for s in schritte if "sha256sum --strict -c" in s.get("run", "")]
+    erste_ssh = min(i for i, s in enumerate(schritte)
+                    if str(s.get("uses", "")).startswith("./.github/actions/"))
+    assert len(pruefen) == 1 and schritte.index(pruefen[0]) < erste_ssh
+    assert all(v.startswith("${{ needs.build.outputs.sha256") for k, v in pruefen[0]["env"].items()
+               if k.startswith("SHA256"))
 
 
 def test_dev_startet_nichts_mehr_neu():
