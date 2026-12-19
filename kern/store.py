@@ -7118,6 +7118,9 @@ class Store:
 
     #: So viele verbundene Agenten darf ein Konto gleichzeitig haben.
     MCP_GRANTS_MAX = 10
+    #: So viele nicht freigegebene CIMD-Steckbriefe hält der Zwischenspeicher
+    #: höchstens vor — sonst könnte jeder anonyme Aufruf die Tabelle endlos füllen.
+    MCP_CIMD_CACHE_MAX = 500
     MCP_ACCESS_PRAEFIX = "rloat_"
     MCP_REFRESH_PRAEFIX = "rlort_"
 
@@ -7134,10 +7137,40 @@ class Store:
         zeile["redirect_uris"] = json.loads(zeile["redirect_uris"])
         return zeile
 
+    def _pflege_cimd_cache(self, jetzt: datetime, *, cimd_ttl: timedelta,
+                           behalten: str | None = None) -> None:
+        """Ohne eigene Transaktion — der Aufrufer hält sie.
+
+        Räumt abgelaufene ungenutzte CIMD-Steckbriefe weg und kappt die Zahl
+        der nicht freigegebenen CIMD-Einträge hart auf ``MCP_CIMD_CACHE_MAX``
+        (älteste zuerst raus). Clients mit aktiver Freigabe oder offenem Code
+        bleiben immer stehen.
+        """
+        self._conn.execute(
+            "DELETE FROM mcp_oauth_clients "
+            "WHERE kind = 'cimd' AND COALESCE(fetched, created) < ? "
+            "AND client_id NOT IN (SELECT client_id FROM mcp_oauth_grants) "
+            "AND client_id NOT IN (SELECT client_id FROM mcp_oauth_codes)",
+            (self._iso(jetzt - cimd_ttl),),
+        )
+        self._conn.execute(
+            "DELETE FROM mcp_oauth_clients WHERE client_id IN ("
+            "  SELECT client_id FROM mcp_oauth_clients "
+            "  WHERE kind = 'cimd' "
+            "    AND client_id NOT IN (SELECT client_id FROM mcp_oauth_grants) "
+            "    AND client_id NOT IN (SELECT client_id FROM mcp_oauth_codes) "
+            "  ORDER BY (client_id = ?) DESC, COALESCE(fetched, created) DESC, rowid DESC "
+            "  LIMIT -1 OFFSET ?"
+            ")",
+            (behalten or "", max(0, self.MCP_CIMD_CACHE_MAX)),
+        )
+
     def save_mcp_oauth_client(self, client_id: str, kind: str, client_name: str,
-                              redirect_uris: list[str], *, fetched: bool = False) -> None:
+                              redirect_uris: list[str], *, fetched: bool = False,
+                              cimd_ttl: timedelta = timedelta(hours=24)) -> None:
         """Legt einen Client an oder ersetzt ihn (CIMD: frisch abgerufen)."""
-        jetzt = self._iso(datetime.now(UTC))
+        now = datetime.now(UTC)
+        jetzt = self._iso(now)
         with self._conn:
             self._conn.execute(
                 "INSERT INTO mcp_oauth_clients (client_id, kind, client_name, redirect_uris, "
@@ -7146,16 +7179,19 @@ class Store:
                 "redirect_uris = excluded.redirect_uris, fetched = excluded.fetched",
                 (client_id, kind, client_name, json.dumps(redirect_uris), jetzt,
                  jetzt if fetched else None))
+            if kind == "cimd":
+                self._pflege_cimd_cache(now, cimd_ttl=cimd_ttl, behalten=client_id)
 
     def count_mcp_oauth_clients_since(self, seit: datetime) -> int:
         return int(self._conn.execute(
             "SELECT COUNT(*) FROM mcp_oauth_clients WHERE kind = 'dcr' AND created >= ?",
             (self._iso(seit),)).fetchone()[0])
 
-    def purge_mcp_oauth(self, jetzt: datetime | None = None) -> None:
-        """Räumt auf: abgelaufene Codes, verfallene Freigaben, und per DCR
-        angelegte Clients, die nach einem Tag noch niemand freigegeben hat
-        (sonst füllt jeder Registrierungsversuch die Tabelle für immer)."""
+    def purge_mcp_oauth(self, jetzt: datetime | None = None, *,
+                        cimd_ttl: timedelta = timedelta(hours=24)) -> None:
+        """Räumt auf: abgelaufene Codes, verfallene Freigaben, sowie ungenutzte
+        DCR- und CIMD-Clients nach Ablauf ihrer Lebensdauer (und kappt den
+        CIMD-Zwischenspeicher auf ``MCP_CIMD_CACHE_MAX``)."""
         jetzt = jetzt or datetime.now(UTC)
         j = self._iso(jetzt)
         with self._conn:
@@ -7169,9 +7205,11 @@ class Store:
             for gid in alte:
                 self._loesche_grant(gid)
             self._conn.execute(
-                "DELETE FROM mcp_oauth_clients WHERE kind = 'dcr' AND created < ? AND client_id "
-                "NOT IN (SELECT client_id FROM mcp_oauth_grants)",
+                "DELETE FROM mcp_oauth_clients WHERE kind = 'dcr' AND created < ? "
+                "AND client_id NOT IN (SELECT client_id FROM mcp_oauth_grants) "
+                "AND client_id NOT IN (SELECT client_id FROM mcp_oauth_codes)",
                 (self._iso(jetzt - timedelta(days=1)),))
+            self._pflege_cimd_cache(jetzt, cimd_ttl=cimd_ttl)
 
     def _loesche_grant(self, grant_id: int) -> None:
         """Ohne eigene Transaktion — der Aufrufer hält sie."""
