@@ -40,9 +40,12 @@ web/frontend/node_modules
 # eingecheckt; diese hier ist Arbeitsstand und gehört niemandem sonst.
 .claude/settings.local.json
 
-# Lokal installierte Agent-Skills (npx skills add …) — Fremdinhalte, nicht committen
+# Lokal installierte Agent-Skills (npx skills add …) — Fremdinhalte, nicht committen.
+# Mit Stern statt Schrägstrich am Ende: Ein ignoriertes VERZEICHNIS lässt sich
+# nicht mehr teilweise freigeben. Eigene Skills des Repos stehen einzeln darunter.
 .agents/
-.claude/skills/
+.claude/skills/*
+!.claude/skills/verify/
 skills-lock.json
 
 # Vorher/Nachher-Aufnahmen aus der UI-Prüfung: gehören an den Pull Request,
