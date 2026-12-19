@@ -7,14 +7,23 @@
 // cutoff and forwards client aborts (`req.signal`) cleanly to FastAPI.
 
 import type { NextRequest } from "next/server";
+import { BodyTooLargeError, bodyTooLargeResponse, readLimitedBody } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const BACKEND = process.env.BACKEND_URL || "http://localhost:8000";
+// PartyOpinionsBody carries only question (<=300), answer_id (<=64) and <=20 IDs.
+const MAX_BODY_BYTES = 32 * 1024;
 
 export async function POST(req: NextRequest) {
-  const body = await req.text();
+  let body: string;
+  try {
+    body = await readLimitedBody(req, MAX_BODY_BYTES);
+  } catch (err) {
+    if (err instanceof BodyTooLargeError) return bodyTooLargeResponse();
+    throw err;
+  }
   const auth = req.headers.get("authorization");
   const client = req.headers.get("x-client");
 

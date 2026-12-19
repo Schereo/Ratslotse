@@ -122,8 +122,11 @@ Die Grenzen:
 - **Bremsen:** Registrierung 10 je Stunde und Adresse, insgesamt 200 je
   Stunde. Token-Endpunkt 60 je Minute, und nach 20 Fehlversuchen in zehn
   Minuten ist für diese Adresse Pause. Freigaben 30 je Stunde und Konto.
+  CIMD-Steckbrief-Abrufe 10 je zehn Minuten und Adresse sowie höchstens vier
+  gleichzeitig über alle Anfragen.
 - **Steckbrief-Abruf ohne Umweg ins eigene Netz:** nur https, nur öffentliche
-  Adressen, keine Weiterleitung, drei Sekunden, zehn Kilobyte, einen Tag
+  Adressen, keine Weiterleitung, feste Gesamtfrist von drei Sekunden, zehn
+  Kilobyte roh wie entpackt (inklusive gzip/deflate), einen Tag
   zwischengespeichert.
 - **Trennen:** Die Einstellungen listen die verbundenen Agenten (höchstens
   zehn); jeder lässt sich einzeln trennen. „Überall abmelden“ und ein neues
@@ -131,9 +134,9 @@ Die Grenzen:
   Konto gelöscht, gehen sie mit (`USER_OWNED_TABLES`).
 
 Gespeichert werden nur die SHA-256 von Code und Tokens. Die Tokens sind
-opak, keine JWT, damit ein Widerruf sofort wirkt. Per DCR angelegte
-Clients, die nach einem Tag niemand freigegeben hat, räumt der Server
-wieder ab.
+opak, keine JWT, damit ein Widerruf sofort wirkt. Ungenutzte DCR- und
+CIMD-Clients ohne Freigabe räumt der Server nach einem Tag wieder ab; im
+CIMD-Zwischenspeicher hält er höchstens 500 ungenutzte Einträge vor.
 
 ## Auswertung
 
@@ -147,14 +150,16 @@ derselben Verbindung ohne Pause über 30 Minuten.
 
 Gespeichert werden **mit Konto** (Tims Entscheidung 18.10.2026) Zeitpunkt,
 Werkzeug, der Name des Agenten, Dauer, Ergebnis (`ok`, `tool_error`,
-`internal`), die Trefferzahl, die Namen der gesetzten Argumente (`args`), den
-Suchtext (`query`) und seit 12/2026 die Werte aller gesetzten Argumente
-(`arg_values`, JSON, höchstens 1.000 Zeichen). Erst mit den Werten lässt sich
-eine leere Suche erklären: Gibt es nichts, oder hat der Agent `date_from` zu
-eng gesetzt? Jeder Text darin wird wie der Suchtext auf 200 Zeichen gekürzt
-und von Kontaktdaten befreit, auch von einer nackten Telefonnummer, die
-`kontaktdaten.maskieren` allein nicht erkennt. Nach 90 Tagen sind Suchtext und
-Werte leer, nach einem Jahr ist die Zeile weg, und
+`internal`, `rate_limited`, `invalid_args`), die Trefferzahl, die Namen der
+gesetzten Argumente (`args`), der Suchtext (`query`) und seit 12/2026 die
+Werte aller gesetzten Argumente (`arg_values`, JSON, höchstens 1.000 Zeichen).
+Erst mit den Werten lässt sich eine leere Suche erklären: Gibt es nichts, oder
+hat der Agent `date_from` zu eng gesetzt? Jeder Text darin wird wie der
+Suchtext auf 200 Zeichen gekürzt und von Kontaktdaten befreit, auch von einer
+nackten Telefonnummer, die `kontaktdaten.maskieren` allein nicht erkennt. Bei
+abgewiesenen Argumenten (`invalid_args`) werden weder Namen noch Werte oder
+Suchtext gespeichert. Nach 90 Tagen sind Suchtext und Werte leer, nach einem
+Jahr ist die Zeile weg, und
 mit dem Konto geht alles (`USER_OWNED_TABLES`). Die Freigabe-Seite, die
 Einstellungskarte und die Datenschutzerklärung sagen das, bevor jemand
 verbindet.
@@ -226,7 +231,21 @@ angehängte Anlagen.
   bezahlten wir fremde Schleifen.
 - **Fremdtext wird entschärft.** Texte aus dem Ratsarchiv laufen durch
   denselben Anweisungsfilter wie bei Lotti (`kern/foreign_text.py`).
-- **Bremse je Konto:** 120 Aufrufe in der Minute, 3.000 am Tag.
+- **Bremse je Konto:** 300 Werkzeugaufrufe in der Minute, 10.000 am Tag.
+  Gezählt wird `tools/call`, nicht jede HTTP-Anfrage: ChatGPT verbindet sich
+  vor jedem Aufruf neu und schickt so rund vier Anfragen je Aufruf. Ist die
+  Bremse voll, kommt ein Werkzeugfehler mit Wartezeit statt HTTP 429 — einen
+  429 liest ein Agent als Sperre und gibt auf. Darüber liegt nur gegen
+  Endlosschleifen eine Grenze für alle Anfragen (1.200 je Minute, 40.000 am
+  Tag), die mit 429 antwortet. JSON-RPC-Stapel (Protokoll `2025-03-26`) sind
+  auf höchstens 20 Nachrichten begrenzt; jede Nachricht im Stapel zählt gegen
+  die Anfragebremse und jeder `tools/call` darin gegen die Werkzeugbremse.
+  In der Auswertung stehen gebremste Aufrufe als `rate_limited`.
+- **Begrenzte Argumente:** Bei `tools/call` weist der Server übergroße
+  Argumente (mehr als 20 Argumente, einzelne Texte über 1.000 Zeichen oder
+  mehr als 4.096 Zeichen insgesamt) mit JSON-RPC `-32602` ab. In der
+  Auswertung stehen solche Aufrufe als `invalid_args` — nur mit dem
+  Werkzeugnamen, ohne Argumentnamen, Werte oder Suchtext.
 
 ## Protokoll
 
@@ -258,10 +277,13 @@ gelesen (`text: "available"`); was der Backfill noch nicht geholt hat
 den Bestand — der zweite Abruf und die KI-Frage haben ihn dann ohne Download.
 Ob ein PDF als gelesen gilt oder als Scan, entscheidet dieselbe Regel wie im
 Backfill (`council/anlagentext.py`); ein Scan wird als `empty` festgehalten
-und nicht bei jedem Abruf neu geladen. Gedeckelt ist das **über alle Agenten
-zusammen**: mindestens eine Sekunde zwischen zwei Downloads, höchstens 120 je
-Stunde. Das Ratsinformationssystem ist die Quelle des ganzen Bestands, eine
-Sperre dort träfe den Ingest.
+und nicht bei jedem Abruf neu geladen. Gedeckelt ist das **über alle Agenten zusammen** und **je Konto**: mindestens
+eine Sekunde zwischen zwei Downloads, höchstens 120 je Stunde insgesamt und
+höchstens 30 je Stunde und Konto, damit ein Konto nicht die ganze Stunde für
+andere aufbraucht. Gleichzeitig laufen höchstens drei Downloads insgesamt und
+einer je Konto; weitere parallele Abrufe brechen sofort mit einem
+Wartehinweis ab statt Threads anzustauen. Das Ratsinformationssystem ist die
+Quelle des ganzen Bestands, eine Sperre dort träfe den Ingest.
 
 **Anlagen am Tagesordnungspunkt.** Dringlichkeits- und Änderungsanträge,
 Konzepte zu Fraktionsanträgen und Einwohnerfragen hängen im

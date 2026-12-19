@@ -62,8 +62,8 @@ class RateLimiter:
                 self._cleanup(now)
             self._calls[key] = [t for t in self._calls[key] if now - t < self.window] + [now]
 
-    def check(self, request: Request, *, subject: str | int | None = None) -> None:
-        """Count a request in a fixed-window bucket.
+    def check(self, request: Request, *, subject: str | int | None = None, count: int = 1) -> None:
+        """Count a request (or ``count`` items in a batch) in a fixed-window bucket.
 
         Authenticated, expensive endpoints can pass a stable account id as
         ``subject``. Anonymous endpoints deliberately keep using the network
@@ -72,19 +72,20 @@ class RateLimiter:
         """
         if os.environ.get("DISABLE_RATE_LIMIT") == "1":
             return
+        n = max(1, count)
         key = f"account:{subject}" if subject is not None else f"ip:{self._key(request)}"
         now = time.monotonic()
         with self._lock:
             if now - self._last_cleanup > _CLEANUP_INTERVAL:
                 self._cleanup(now)
             calls = [t for t in self._calls[key] if now - t < self.window]
-            if len(calls) >= self.max_calls:
+            if len(calls) + n > self.max_calls:
                 raise HTTPException(
                     status.HTTP_429_TOO_MANY_REQUESTS,
                     "Zu viele Anfragen. Bitte warte einen Moment.",
                     headers={"Retry-After": str(self.window)},
                 )
-            calls.append(now)
+            calls.extend([now] * n)
             self._calls[key] = calls
 
 
@@ -139,17 +140,22 @@ register_duplicate_limiter = RateLimiter(max_calls=3, window_seconds=3600)
 register_notice_limiter = RateLimiter(max_calls=1, window_seconds=3600)
 forgot_password_limiter = RateLimiter(max_calls=5, window_seconds=900)
 verify_email_limiter = RateLimiter(max_calls=5, window_seconds=900)
-# Bestätigungscode eintippen: pro Konto. Die Sperre nach fünf Fehlversuchen je
-# Code sitzt im Store; das hier bremst zusätzlich das Durchprobieren über
-# viele frisch angeforderte Codes.
+# Bestätigungscode eintippen: pro Konto, pro IP und pro Zieladresse. Die
+# Sperre nach fünf Fehlversuchen je Code sitzt atomar im Store; die drei
+# Bremsen verhindern, dass viele Wegwerf-Konten parallel gegen dieselbe
+# fremde Adresse raten (F8/F33).
 verify_code_limiter = RateLimiter(max_calls=10, window_seconds=900)
-# Adresswechsel: angemeldet, verschickt aber zwei Mails je Aufruf — eine davon
-# an eine FREMDE, frei gewählte Adresse. Ohne Bremse wäre das ein Versandweg
-# für Belästigung auf unsere Kosten (Resend-Kontingent, unsere Absenderdomain).
-# Deshalb pro KONTO gezählt, nicht pro IP: Ein Konto ist die Einheit, an der
-# der Missbrauch hängt, und Mobilfunkanbieter bündeln viele Geräte hinter einer
-# Adresse. Fünf in einer Viertelstunde deckt jeden ehrlichen Tippfehler.
+verify_code_ip_limiter = RateLimiter(max_calls=15, window_seconds=900)
+verify_code_target_limiter = RateLimiter(max_calls=10, window_seconds=3600)
+# Adresswechsel: angemeldet, verschickt aber Mails an eine frei gewählte
+# Adresse. Pro KONTO (5/15 min), pro IP (10/h) und pro Zieladresse über alle
+# Konten hinweg (3/h, geteilt mit erneut-senden) gebremst (F8/F14).
 change_email_limiter = RateLimiter(max_calls=5, window_seconds=900)
+change_email_ip_limiter = RateLimiter(max_calls=10, window_seconds=3600)
+email_code_issue_target_limiter = RateLimiter(max_calls=3, window_seconds=3600)
+# Hinweis an eine bereits registrierte Adresse bei fremdem Adresswechsel:
+# höchstens einmal je Stunde (wie register_notice_limiter, F14).
+change_email_notice_limiter = RateLimiter(max_calls=1, window_seconds=3600)
 # Jede Prüfung des AKTUELLEN Passworts aus einer laufenden Sitzung heraus
 # (Passwort ändern, Adresse ändern, Konto löschen). Das Passwort ist die
 # Schwelle, die eine gestohlene Sitzung NICHT überspringen soll — ohne Bremse
