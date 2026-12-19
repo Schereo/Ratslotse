@@ -25,6 +25,15 @@ Empfänger*innen derselben Mailsorte identisch und steht sichtbar in der
 Adresszeile. Wer ihn löscht, wird nicht gezählt — mehr ist dagegen nicht
 nötig.
 
+**Per account since 12/2026 (Tim's decision, 19.12.2026).** ``mail_returns``
+stays anonymous. In addition, a signed-in account that arrives with the
+parameter gets one ``user_activity`` row per day and reason, feature
+``mail:<anlass>`` (``ACTIVITY_PREFIX``) — reported with the area of the page
+through ``POST /api/activity/page``. The admin panel could only say "mails
+went out and the account was active that day"; it now says which kind of mail
+brought the account back. Still not stored: which single mail, which link,
+what time. The privacy policy names the count.
+
 **Nur eigene Links.** Ein Ratsinfo-Link zum Originaldokument bleibt
 unangetastet; eine fremde Seite bekommt weder unseren Parameter noch das
 Wissen, dass sie aus einer Mail heraus geöffnet wurde.
@@ -36,6 +45,11 @@ import re
 #: Der Parametername. Kurz, deutsch, und (anders als ``q``) an keiner Stelle
 #: schon mit einer anderen Bedeutung belegt.
 PARAM = "von"
+
+#: Feature prefix in ``user_activity`` for "this account came through a link
+#: in a mail of this kind": ``mail:n2_thema``. The part after the prefix is
+#: always a value from ``kern.store.MAIL_ANLAESSE`` or ``andere``.
+ACTIVITY_PREFIX = "mail:"
 
 #: ``href="…"`` oder ``href='…'`` — nur der Inhalt interessiert.
 _HREF = re.compile(r"""href=(["'])(.*?)\1""", re.IGNORECASE | re.DOTALL)

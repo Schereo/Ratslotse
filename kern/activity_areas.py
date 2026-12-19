@@ -15,6 +15,14 @@ entschieden; die Datenschutzerklärung nennt sie.
 (welcher Beschluss, welche Suche), keine Uhrzeit. Der Pfad geht erst durch
 ``kern.seitenaufrufe.normalisieren`` (Positivliste, Query fällt weg) und dann
 durch diese Liste; was hier nicht steht, wird nicht gezählt.
+
+**Every page of the app belongs to an area (since 12/2026).** On 19.12.2026,
+59 of 153 active account days on prod carried no area at all: agenda items,
+live reading, notes, tools, the archive and the open search had none, so a
+visit there looked like "signed in and did nothing". A new page pattern now
+goes into ``AREAS`` or, deliberately, into ``NO_AREA`` —
+``tests/test_activity_areas.py`` holds the two lists against
+``seitenaufrufe.ROUTEN``.
 """
 from __future__ import annotations
 
@@ -29,25 +37,40 @@ PREFIX = "area:"
 AREAS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("today", "Heute", ("/dashboard",)),
     ("questions", "Fragen", ("/fragen",)),
-    ("search", "Suche", ("/council", "/council?tab=decisions", "/council?tab=themen")),
+    ("search", "Suche", ("/council", "/council?tab=decisions", "/council?tab=themen", "/suche")),
     ("decisions", "Beschlüsse", ("/council/decision", "/council/thema")),
-    ("sessions", "Sitzungen", ("/council?tab=sessions", "/council/sitzung")),
+    ("sessions", "Sitzungen", ("/council?tab=sessions", "/council/sitzung", "/council/archiv")),
+    ("items", "Tagesordnungspunkte", ("/council/punkt",)),
+    ("live", "Mitlesen", ("/council/sitzung/mitlesen",)),
     ("analysis", "Analyse", ("/council?tab=analysis", "/council/plan")),
     ("people", "Personen", ("/council/person", "/council/neuer-rat")),
     ("map", "Karte", ("/karte", "/council/ort")),
     ("district", "Mein Viertel", ("/viertel",)),
     ("ideas", "Ideen anderer Städte", ("/council/ideen", "/council/ideen/bewegung")),
     ("budget", "Haushalt", tuple(r for r in sorted(seitenaufrufe.ROUTEN) if r.startswith("/haushalt"))),
+    ("tools", "Werkzeuge", ("/werkzeuge", "/werkzeuge/mehrheiten")),
     ("topics", "Themen", ("/topics",)),
     ("subscriptions", "Abos", ("/abos",)),
     ("bookmarks", "Merkliste", ("/bookmarks",)),
+    ("notes", "Notizen", ("/notizen", "/notiz-einladung")),
     ("quiz", "Quiz", ("/quiz", "/quiz/stats")),
     ("elections", "Wahlen", tuple(r for r in sorted(seitenaufrufe.ROUTEN)
                                   if r.startswith(("/wahl", "/stichwahl", "/kommunalwahl"))
                                   or r in ("/tipp", "/tipp/live"))),
+    ("help", "Hilfe und Neuigkeiten", ("/hilfe", "/changelog")),
     ("account", "Konto", ("/account",)),
     ("admin", "Admin", ("/admin", "/tipp/admin")),
 )
+
+#: Page patterns that deliberately count for no area: the way in (start page,
+#: sign-in, password and address confirmation), the legal pages, the consent
+#: page for agents, a shared answer and the catch-all row. None of them says
+#: what an account did with Ratslotse.
+NO_AREA: frozenset[str] = frozenset({
+    "/", "/login", "/register", "/forgot-password", "/reset-password", "/verify-email",
+    "/impressum", "/datenschutz", "/barrierefreiheit", "/oauth/freigeben", "/g",
+    seitenaufrufe.ANDERE,
+})
 
 _BY_ROUTE: dict[str, str] = {r: key for key, _label, routes in AREAS for r in routes}
 LABELS: dict[str, str] = {key: label for key, label, _routes in AREAS}

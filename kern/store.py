@@ -675,7 +675,10 @@ CREATE TABLE IF NOT EXISTS user_activity (
     -- (deps.py) und trägt `last_seen` und die WAU; die übrigen sind die
     -- Funktionen, die das Admin-Panel je Konto zeigt. Neue Werte
     -- englisch. `quiz` steht nicht dabei: Das zählt beantwortete Fragen
-    -- aus `quiz_answers`, nicht Aufrufe.
+    -- aus `quiz_answers`, nicht Aufrufe. Two prefixed families sit next to
+    -- them: `area:<bereich>` (kern/activity_areas.py) and, since 12/2026,
+    -- `mail:<anlass>` — the account came through a link in a mail of that
+    -- kind (kern/mail_links.py).
     feature  TEXT NOT NULL,           -- session | ai_question | research | search | analysis | map
     -- Womit zugegriffen wurde: web | ios | android | app | unknown. `app` ist
     -- der Altwert der Capacitor-Hülle, die sich nicht genauer ausweist;
@@ -5711,7 +5714,9 @@ class Store:
         # Seit 11/2026: höchstens eins je Minute (``app.deps._sitzung_zaehlen``)
         # — die Dauer eines Besuchs, die „Zugriffe" nicht sagen. Daneben stehen
         # Bereiche als ``area:<bereich>`` (``kern/activity_areas.py``); sie
-        # sind keine Ereignisse, sondern Orte, und fehlen hier deshalb.
+        # sind keine Ereignisse, sondern Orte, und fehlen hier deshalb. The
+        # same holds for ``mail:<anlass>`` (``kern/mail_links.py``): where an
+        # account came from, shown per day in the account detail.
         ("minutes", "Minuten mit Aktivität"),
         ("ai_question", "Fragen gestellt"),
         ("ai_question_chip", "davon aus einem Vorschlag"),
@@ -6306,8 +6311,9 @@ class Store:
         Bis 11/2026 zeigte das Panel nur die Summe aller Zähler je Tag — im
         Wesentlichen die Zahl der API-Anfragen, aus der sich weder Dauer noch
         Tun lesen ließ. ``minutes`` ist ``None`` für Tage vor der Minuten-
-        zählung (an ihnen gibt es nur ``session``)."""
-        from kern import activity_areas
+        zählung (an ihnen gibt es nur ``session``). ``mail`` lists the kinds
+        of mail the account came through that day (since 12/2026)."""
+        from kern import activity_areas, mail_links
 
         tage: dict[str, dict[str, int]] = {}
         for r in self._conn.execute(
@@ -6325,8 +6331,10 @@ class Store:
             if quiz.get(tag):
                 aktionen.append({"key": "quiz", "count": quiz[tag]})
             bereiche = {k[len(activity_areas.PREFIX):] for k in f if k.startswith(activity_areas.PREFIX)}
+            mail = [{"anlass": k[len(mail_links.ACTIVITY_PREFIX):], "count": f[k]}
+                    for k in sorted(f) if k.startswith(mail_links.ACTIVITY_PREFIX)]
             aus.append({"day": tag, "minutes": f.get("minutes"),
-                        "actions": aktionen, "areas": activity_areas.ordered(bereiche)})
+                        "actions": aktionen, "areas": activity_areas.ordered(bereiche), "mail": mail})
         return aus
 
     def admin_user_detail(self, uid: int) -> dict | None:

@@ -119,6 +119,14 @@
             "maxLength": 200,
             "title": "Route",
             "type": "string"
+          },
+          "von": {
+            "maxLength": 40,
+            "title": "Von",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "title": "ActivityPageIn",
@@ -4706,7 +4714,7 @@
         "type": "object"
       },
       "AdminVisitDay": {
-        "description": "Ein Tag mit Aktivität im Nutzer-Detail. ``minutes`` ist ``None`` für\nTage vor der Minutenzählung (11/2026).",
+        "description": "Ein Tag mit Aktivität im Nutzer-Detail. ``minutes`` ist ``None`` für\nTage vor der Minutenzählung (11/2026); ``mail`` is empty for days before\n12/2026, when arrivals through a mail were not counted per account.",
         "properties": {
           "actions": {
             "items": {
@@ -4726,6 +4734,13 @@
             "title": "Day",
             "type": "string"
           },
+          "mail": {
+            "items": {
+              "$ref": "#/components/schemas/AdminVisitMail"
+            },
+            "title": "Mail",
+            "type": "array"
+          },
           "minutes": {
             "title": "Minutes",
             "type": [
@@ -4738,9 +4753,29 @@
           "day",
           "minutes",
           "actions",
-          "areas"
+          "areas",
+          "mail"
         ],
         "title": "AdminVisitDay",
+        "type": "object"
+      },
+      "AdminVisitMail": {
+        "description": "The account came through a link in a mail of this kind\n(``kern/mail_links.py``); ``anlass`` is a value from ``MAIL_ANLAESSE``.",
+        "properties": {
+          "anlass": {
+            "title": "Anlass",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "anlass",
+          "count"
+        ],
+        "title": "AdminVisitMail",
         "type": "object"
       },
       "AdminWirkung": {
@@ -44036,7 +44071,7 @@
     },
     "/api/activity/page": {
       "post": {
-        "description": "Den Bereich eines Seitenwechsels für dieses Konto zählen.\n\nGespeichert wird nur ``area:<bereich>`` je Tag in ``user_activity`` — kein\nPfad, keine Query, keine Uhrzeit (``kern/activity_areas.py``). Ein Pfad\nohne Bereich wird nicht gezählt. **Immer 200**, wie der Seitenaufruf: Ein\nZähler erzeugt keine Fehlermeldung.",
+        "description": "Den Bereich eines Seitenwechsels für dieses Konto zählen.\n\nGespeichert wird nur ``area:<bereich>`` je Tag in ``user_activity`` — kein\nPfad, keine Query, keine Uhrzeit (``kern/activity_areas.py``). Ein Pfad\nohne Bereich wird nicht gezählt. **Immer 200**, wie der Seitenaufruf: Ein\nZähler erzeugt keine Fehlermeldung.\n\nSince 12/2026 the same call carries ``von`` when the account came through\na link in one of our mails; it is counted as ``mail:<anlass>`` — the kind\nof mail, independent of whether the page has an area\n(``kern/mail_links.py``).",
         "operationId": "bereich_gesehen_api_activity_page_post",
         "requestBody": {
           "content": {

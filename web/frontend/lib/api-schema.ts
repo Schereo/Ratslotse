@@ -452,6 +452,11 @@ export interface paths {
          *     Pfad, keine Query, keine Uhrzeit (``kern/activity_areas.py``). Ein Pfad
          *     ohne Bereich wird nicht gezählt. **Immer 200**, wie der Seitenaufruf: Ein
          *     Zähler erzeugt keine Fehlermeldung.
+         *
+         *     Since 12/2026 the same call carries ``von`` when the account came through
+         *     a link in one of our mails; it is counted as ``mail:<anlass>`` — the kind
+         *     of mail, independent of whether the page has an area
+         *     (``kern/mail_links.py``).
          */
         post: operations["bereich_gesehen_api_activity_page_post"];
         delete?: never;
@@ -8111,6 +8116,8 @@ export interface components {
              * @default /
              */
             route: string;
+            /** Von */
+            von?: string | null;
         };
         /** AddressInviteIn */
         AddressInviteIn: {
@@ -9893,7 +9900,8 @@ export interface components {
         /**
          * AdminVisitDay
          * @description Ein Tag mit Aktivität im Nutzer-Detail. ``minutes`` ist ``None`` für
-         *     Tage vor der Minutenzählung (11/2026).
+         *     Tage vor der Minutenzählung (11/2026); ``mail`` is empty for days before
+         *     12/2026, when arrivals through a mail were not counted per account.
          */
         AdminVisitDay: {
             /** Actions */
@@ -9902,8 +9910,21 @@ export interface components {
             areas: components["schemas"]["AdminVisitArea"][];
             /** Day */
             day: string;
+            /** Mail */
+            mail: components["schemas"]["AdminVisitMail"][];
             /** Minutes */
             minutes: number | null;
+        };
+        /**
+         * AdminVisitMail
+         * @description The account came through a link in a mail of this kind
+         *     (``kern/mail_links.py``); ``anlass`` is a value from ``MAIL_ANLAESSE``.
+         */
+        AdminVisitMail: {
+            /** Anlass */
+            anlass: string;
+            /** Count */
+            count: number;
         };
         /** AdminWirkung */
         AdminWirkung: {
@@ -36061,4 +36082,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 4f8915be1ab503739777b9ace0bf665c7990fffe63477bbc9a7d13cc91381fb9
+// vertrag-sha256: ab4c420617e57a8250c2a1efa3f8b6ca6aabb7381e8e01b52bcde9d17567b3d3
