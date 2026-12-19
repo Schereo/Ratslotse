@@ -176,7 +176,7 @@ def calibrate(paths: list[Path], model: str, parallel: int = 3) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     sub = parser.add_subparsers(dest="befehl", required=True)
     sub.add_parser("modelle", help="Modelle und Kontingent des angemeldeten Kontos")
     eichen = sub.add_parser("eichen", help="gespeicherte Antworten neu urteilen und vergleichen")
