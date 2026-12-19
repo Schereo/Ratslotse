@@ -4045,6 +4045,8 @@ class DecisionDetail(TypedDict):
     neighbors: NotRequired[DecisionNeighbors | None]
     #: Fachwörter, die die Seite am Wort erklärt — nur, wenn ein Text eins trägt.
     terms: NotRequired[list[PageTerm]]
+    #: Verweis auf eine kuratierte Themenseite (Schalter ``themenseiten``), sonst ``None``.
+    themenakte: NotRequired[ThemenakteLink | None]
 
 
 class QaShare(TypedDict):
@@ -4316,6 +4318,74 @@ class SchulProfil(TypedDict):
     ganztag_source: SchulQuelle | None
 
 
+class ThemenakteLink(TypedDict):
+    """Link to a curated topic page (flag ``themenseiten``)."""
+    key: str
+    title: str
+    page_slug: str
+
+
+class ThemenakteZaehler(TypedDict):
+    """Public item counts of a curated dossier."""
+    grundakten: int
+    beschluesse: int
+    pressemitteilungen: int
+    wortbeitraege: int
+
+
+class ThemenakteMeilenstein(TypedDict):
+    """One key milestone from ``key_matter_keys`` (newest first)."""
+    matter_key: str
+    date: str | None
+    date_label: str | None
+    committee: str | None
+    title: str
+    outcome: str | None
+    outcome_label: str | None
+    vote_label: str | None
+    summary: str | None
+    decision_id: int | None
+    template_number: str | None
+    href: str | None
+
+
+class ThemenakteEintrag(TypedDict):
+    """One public entry inside a dossier subtopic (decision, open template, or press release)."""
+    art: Literal["beschluss", "vorlage", "presse"]
+    id: int
+    title: str
+    date: str | None
+    date_label: str | None
+    committee: str | None
+    outcome: str | None
+    outcome_label: str | None
+    template_number: str | None
+    href: str | None
+
+
+class ThemenakteTeilthema(TypedDict):
+    """One subtopic of a curated dossier with all its entries and speech count."""
+    key: str
+    label: str
+    is_routine: bool
+    wortbeitraege_anzahl: int
+    eintraege: list[ThemenakteEintrag]
+
+
+class ThemenakteDetail(TypedDict):
+    """Public curated topic-page response (``GET /api/council/themenakte/{key}``)."""
+    key: str
+    page_slug: str
+    title: str
+    description: str
+    stand: str | None
+    stand_label: str | None
+    zaehler: ThemenakteZaehler
+    meilensteine: list[ThemenakteMeilenstein]
+    teilthemen: list[ThemenakteTeilthema]
+    beispielfragen: list[str]
+
+
 class EntityDetail(TypedDict):
     """Eine Themen-Seite mit allen ihren Beschlüssen und den Aggregaten.
 
@@ -4338,6 +4408,8 @@ class EntityDetail(TypedDict):
     related: list[RelatedEntity]
     # Das Schulprofil, wo das Thema eine Schule der Schulstatistik ist (sonst None).
     school: SchulProfil | None
+    #: Verweis auf eine kuratierte Themenseite (Schalter ``themenseiten``), sonst ``None``.
+    themenakte: NotRequired[ThemenakteLink | None]
 
 
 class Speech(TypedDict):

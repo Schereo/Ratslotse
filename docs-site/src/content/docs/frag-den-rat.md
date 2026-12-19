@@ -264,6 +264,43 @@ dauerhaft gepflegte, überprüfbare Konfiguration im Code.
   fragebezogenen Auszügen langer offener Vorlagen und Pressemitteilungen aus.
   Alle übrigen Fragen nutzen unverändert die normale Akten-Suche.
 
+### Curated topic pages
+
+Flag `themenseiten` (off by default on prod; requires a materialized dossier
+built by `council/matters.py::build`). Each curated dossier in
+`council/themenakten.py` defines a canonical `page_slug` (for the pilot,
+`stadion-maastrichter-strasse`) so the public topic page lives on the existing
+entity route `/council/thema?slug=<page_slug>` without introducing a new URL.
+
+- **Public endpoint (`GET /api/council/themenakte/{key}`):** Accessible to
+  guests and crawlers just like `GET /api/council/entity/{slug}`. Returns 404
+  when `themenseiten` is off, the key is unknown, or the dossier has not been
+  materialized (`council/themenakten.py::load_dossier` with
+  `allow_compute=False`). Delivers ready-to-render metadata (`key`,
+  `page_slug`, `title`, `description`, `stand`, counts), milestones from
+  `key_matter_keys` (authoritative decision per matter via
+  `_primary_decision`, newest first, with outcome labels and existing
+  summaries), uncapped subtopic lists of public decisions, open templates and
+  press releases (speeches as counts only), and curated `beispielfragen`.
+  Non-public agenda items and non-public deliberations (`is_public = 0`) are
+  excluded. No LLM calls are performed.
+- **Linking metadata:** `GET /api/council/entity/{slug}` and
+  `GET /api/council/decision/{decision_id}` expose an optional `themenakte`
+  object (`key`, `title`, `page_slug`) looked up directly from the materialized
+  dossier tables (`council_curated_dossier_matters`,
+  `council_curated_dossier_items`), or `null` when the flag is off or the
+  record does not belong to a materialized dossier. Related entities in
+  `entity_slugs` keep their own pages and link to `page_slug`.
+- **Pinned Lotti context:** When an authenticated user asks a question via
+  `POST /api/council/ask` from `/council/thema` with a dossier's `page_slug`
+  (and `themenseiten`, `themenakten` and `akten-suche` are active),
+  `council/akte_suche.py::material` and `council/akte_suche.py::kern` receive
+  `dossier_key` pinned directly, so neutral questions and follow-ups without
+  the project name still use the full dossier. Questions matching
+  `is_excluded_query` (e.g. Marschwegstadion or LzO) remain unaffected. Both
+  `council/page_context.py::entity_lines` and `council/qa.py::screen_block`
+  include the dossier's title, description and milestones in the page context.
+
 ## Ausführliche Recherche
 
 Für Fragen, die mehrere Seiten brauchen, gibt es den Bericht

@@ -5269,6 +5269,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/themenakte/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Themenakte
+         * @description Public curated topic-page payload for a materialized dossier (flag
+         *     ``themenseiten``). Same guest accessibility as ``/entity/{slug}``.
+         *
+         *     Returns 404 when the flag is off, the key is unknown, or the dossier has
+         *     not been materialized in the database (never recomputes on request).
+         */
+        get: operations["themenakte_api_council_themenakte__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/trends": {
         parameters: {
             query?: never;
@@ -13189,6 +13213,18 @@ export interface components {
             template_url?: string | null;
             /** Terms */
             terms?: components["schemas"]["PageTerm"][];
+            /**
+             * ThemenakteLink
+             * @description Link to a curated topic page (flag ``themenseiten``).
+             */
+            themenakte?: {
+                /** Key */
+                key: string;
+                /** Page Slug */
+                page_slug: string;
+                /** Title */
+                title: string;
+            } | null;
         };
         /**
          * DecisionEntity
@@ -15407,6 +15443,18 @@ export interface components {
                     /** Url */
                     url: string | null;
                 } | null;
+            } | null;
+            /**
+             * ThemenakteLink
+             * @description Link to a curated topic page (flag ``themenseiten``).
+             */
+            themenakte?: {
+                /** Key */
+                key: string;
+                /** Page Slug */
+                page_slug: string;
+                /** Title */
+                title: string;
             } | null;
         };
         /** EntityFieldCount */
@@ -24813,6 +24861,132 @@ export interface components {
             /** Sent */
             sent: string[];
         };
+        /**
+         * ThemenakteDetail
+         * @description Public curated topic-page response (``GET /api/council/themenakte/{key}``).
+         */
+        ThemenakteDetail: {
+            /** Beispielfragen */
+            beispielfragen: string[];
+            /** Description */
+            description: string;
+            /** Key */
+            key: string;
+            /** Meilensteine */
+            meilensteine: components["schemas"]["ThemenakteMeilenstein"][];
+            /** Page Slug */
+            page_slug: string;
+            /** Stand */
+            stand: string | null;
+            /** Stand Label */
+            stand_label: string | null;
+            /** Teilthemen */
+            teilthemen: components["schemas"]["ThemenakteTeilthema"][];
+            /** Title */
+            title: string;
+            zaehler: components["schemas"]["ThemenakteZaehler"];
+        };
+        /**
+         * ThemenakteEintrag
+         * @description One public entry inside a dossier subtopic (decision, open template, or press release).
+         */
+        ThemenakteEintrag: {
+            /**
+             * Art
+             * @enum {string}
+             */
+            art: "beschluss" | "vorlage" | "presse";
+            /** Committee */
+            committee: string | null;
+            /** Date */
+            date: string | null;
+            /** Date Label */
+            date_label: string | null;
+            /** Href */
+            href: string | null;
+            /** Id */
+            id: number;
+            /** Outcome */
+            outcome: string | null;
+            /** Outcome Label */
+            outcome_label: string | null;
+            /** Template Number */
+            template_number: string | null;
+            /** Title */
+            title: string;
+        };
+        /**
+         * ThemenakteLink
+         * @description Link to a curated topic page (flag ``themenseiten``).
+         */
+        ThemenakteLink: {
+            /** Key */
+            key: string;
+            /** Page Slug */
+            page_slug: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * ThemenakteMeilenstein
+         * @description One key milestone from ``key_matter_keys`` (newest first).
+         */
+        ThemenakteMeilenstein: {
+            /** Committee */
+            committee: string | null;
+            /** Date */
+            date: string | null;
+            /** Date Label */
+            date_label: string | null;
+            /** Decision Id */
+            decision_id: number | null;
+            /** Href */
+            href: string | null;
+            /** Matter Key */
+            matter_key: string;
+            /** Outcome */
+            outcome: string | null;
+            /** Outcome Label */
+            outcome_label: string | null;
+            /** Summary */
+            summary: string | null;
+            /** Template Number */
+            template_number: string | null;
+            /** Title */
+            title: string;
+            /** Vote Label */
+            vote_label: string | null;
+        };
+        /**
+         * ThemenakteTeilthema
+         * @description One subtopic of a curated dossier with all its entries and speech count.
+         */
+        ThemenakteTeilthema: {
+            /** Eintraege */
+            eintraege: components["schemas"]["ThemenakteEintrag"][];
+            /** Is Routine */
+            is_routine: boolean;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Wortbeitraege Anzahl */
+            wortbeitraege_anzahl: number;
+        };
+        /**
+         * ThemenakteZaehler
+         * @description Public item counts of a curated dossier.
+         */
+        ThemenakteZaehler: {
+            /** Beschluesse */
+            beschluesse: number;
+            /** Grundakten */
+            grundakten: number;
+            /** Pressemitteilungen */
+            pressemitteilungen: number;
+            /** Wortbeitraege */
+            wortbeitraege: number;
+        };
         /** ThisWeekFound */
         ThisWeekFound: {
             /** Committee */
@@ -31771,6 +31945,37 @@ export interface operations {
             };
         };
     };
+    themenakte_api_council_themenakte__key__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThemenakteDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     trends_api_council_trends_get: {
         parameters: {
             query?: never;
@@ -36293,4 +36498,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: ff92592b0cac144545e05959f72b34868bf5071b32f3d49c06d8d056e3a01e14
+// vertrag-sha256: 568d8b2e9cf8c7b659c1a8c0a2d26219e573addd6d67f522305c7f004b20ebce

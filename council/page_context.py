@@ -445,6 +445,32 @@ def entity_lines(store, slug: str) -> list[str]:
     if beschluesse:
         zeilen.append("  Die jüngsten Beschlüsse:")
         zeilen += [f"    · {decision_line(d)}" for d in beschluesse[:BESCHLUESSE_MAX]]
+    zeilen += _themenakte_lines(store, ent.get("slug") or slug)
+    return zeilen
+
+
+def _themenakte_lines(store, slug: str) -> list[str]:
+    """Additional page-context lines for a curated topic page (``themenseiten``):
+    title, description, and milestones of the materialized dossier."""
+    from kern import features
+
+    if not features.an("themenseiten"):
+        return []
+    from council import themenakten
+
+    dossier = themenakten.get_dossier_by_page_slug(str(slug))
+    if dossier is None:
+        return []
+    scope = _frage(themenakten.load_dossier, store, dossier.key, allow_compute=False)
+    if scope is None:
+        return []
+    milestones = _frage(themenakten.milestone_lines, store, scope) or []
+    zeilen = [f"Themenakte auf dieser Seite: {dossier.title}"]
+    if dossier.description:
+        zeilen.append(f"  Beschreibung: {kuerze(dossier.description, BESCHREIBUNG_MAX)}")
+    if milestones:
+        zeilen.append("  Meilensteine der Akte:")
+        zeilen += [f"    · {line}" for line in milestones]
     return zeilen
 
 

@@ -85,8 +85,8 @@ from ..antworten import (SitemapPeople, DecisionFeed, FeedDecision, MemberDirect
                          ResearchStopped, SessionDetail, SessionList, SharePreview, SitemapIndex, SitemapTopics,
                          SitemapYearPages, Speeches,
                          SSE_ERKLAERUNG, SSE_FRAGE, SSE_PARTEIEN, SSE_RECHERCHE,
-                         TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThisWeek,
-                         TodayBriefing, TrendData)
+                         TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThemenakteDetail,
+                         ThisWeek, TodayBriefing, TrendData)
 from ..clients import client_kind
 from ..election import answer_context as election_answer
 from ..election import elected as elected_mod
@@ -3461,6 +3461,11 @@ def decision_detail(
             out["terms"] = begriffe
     except Exception:  # noqa: BLE001 — Zusatz, nie ein 500er der Beschluss-Seite
         _log.exception("Begriffe fehlgeschlagen für Beschluss %s", decision_id)
+    if features.an("themenseiten"):
+        from council import themenakten as _themenakten
+        out["themenakte"] = _themenakten.dossier_link_for_decision(store, decision_id)
+    else:
+        out["themenakte"] = None
     return out
 
 
@@ -5202,7 +5207,33 @@ def entity(slug: str, store: CouncilStore = Depends(get_council_store)) -> Entit
     # Ist das Thema eine Schule der Schulstatistik, kommen ihre Zahlen mit
     # (kuratierte Zuordnung `schulstatistik.THEMEN`); sonst bleibt das Feld leer.
     data["school"] = store.school_profile(data["entity"]["slug"])
+    if features.an("themenseiten"):
+        from council import themenakten as _themenakten
+        data["themenakte"] = _themenakten.dossier_link_for_entity(store, data["entity"]["slug"])
+    else:
+        data["themenakte"] = None
     return data
+
+
+@router.get("/themenakte/{key}")
+def themenakte(key: str, store: CouncilStore = Depends(get_council_store)) -> ThemenakteDetail:
+    """Public curated topic-page payload for a materialized dossier (flag
+    ``themenseiten``). Same guest accessibility as ``/entity/{slug}``.
+
+    Returns 404 when the flag is off, the key is unknown, or the dossier has
+    not been materialized in the database (never recomputes on request).
+    """
+    if not features.an("themenseiten"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    from council import themenakten as _themenakten
+
+    dossier = _themenakten.get_dossier(key) or _themenakten.get_dossier_by_page_slug(key)
+    if dossier is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    scope = _themenakten.load_dossier(store, dossier.key, allow_compute=False)
+    if scope is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    return cast(ThemenakteDetail, _themenakten.public_dossier_view(store, scope))
 
 
 @router.get("/members")
@@ -6410,7 +6441,11 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
     # Kam die Frage aus Lottis Fenster? Eigener Zähler — „wie oft führt eine
     # Erklärung ins Archiv?" ist die Frage, an der hängt, ob der zweite
     # Antwortweg etwas bringt.
+    q = body.question.strip()
+    if len(q) < 4:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bitte eine etwas längere Frage stellen.")
     bildschirm = body.screen.model_dump() if body.screen else None
+    pinned_dossier: str | None = None
     if bildschirm:
         # Derselbe Riegel wie bei `/explain`: Die Überschrift der Seite kann
         # den Anzeigenamen tragen („Moin, <Name>!" auf `/dashboard`), und von
@@ -6439,13 +6474,27 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             stelle = store.document_page(int(refs["document_id"]), refs.get("page"))
             if stelle:
                 bildschirm["document_ref"] = stelle
+        # Curated topic page (`/council/thema?slug=<page_slug>`, flag
+        # `themenseiten`): pin the materialized dossier as fixed Lotti context
+        # (unless the question matches `is_excluded_query`). Requires existing
+        # `themenakten` and `akten-suche` flags to stay enabled as well.
+        if (features.an("themenseiten")
+                and features.an("themenakten")
+                and features.an("akten-suche")
+                and str(bildschirm.get("route") or "").rstrip("/") == "/council/thema"
+                and refs.get("slug")):
+            from council import themenakten as _themenakten
+            _dossier = _themenakten.get_dossier_by_page_slug(str(refs["slug"]))
+            if _dossier is not None and not _themenakten.is_excluded_query(_dossier, q):
+                _scope = _themenakten.load_dossier(store, _dossier.key, allow_compute=False)
+                if _scope is not None:
+                    pinned_dossier = _dossier.key
+                    bildschirm["themenakte"] = _themenakten.screen_summary(store, _scope)
+                    ratslotse.record_activity(user["id"], "themenakte_question", client_kind(request))
     # ZUSÄTZLICH, nicht statt: `ai_question` bleibt die Gesamtzahl, sonst
     # verlören alle bestehenden Auswertungen die Chip-Fragen.
     if body.from_suggestion:
         ratslotse.record_activity(user["id"], "ai_question_chip", client_kind(request))
-    q = body.question.strip()
-    if len(q) < 4:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bitte eine etwas längere Frage stellen.")
 
     def gen():
         try:
@@ -6496,6 +6545,16 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # Frage — „Und was kostet das?" sucht sonst nach nichts.
             q_suche = analyse["question"]
             zeiten["expand_ms"] = round((time.perf_counter() - t0) * 1000)
+            # Re-check excluded queries against the resolved search question
+            # (e.g. a follow-up that pivots to Marschwegstadion or LzO).
+            active_dossier = pinned_dossier
+            if active_dossier:
+                from council import themenakten as _themenakten
+                _pd = _themenakten.get_dossier(active_dossier)
+                if _pd is not None and _themenakten.is_excluded_query(_pd, q_suche):
+                    active_dossier = None
+                    if bildschirm:
+                        bildschirm.pop("themenakte", None)
             # Verfahrensfragen („Wie lange darf ein Ratsmitglied reden?") an
             # der Geschäftsordnung — deterministisch am Wortlaut, roh UND
             # kondensiert (council/rules_of_procedure.py). Nicht beim
@@ -7113,10 +7172,13 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # an `q_suche`, damit aufgelöste Anschlussfragen ihren Anker behalten.
             sammlung = not direkte and akte_suche.sammlungsfrage(q_suche)
             if (features.an("akten-suche") and not einfach and typ != "session" and not person
-                    and not rules_sel and not overview and not sammlung and candidates):
+                    and not rules_sel and not overview and not sammlung
+                    and (candidates or active_dossier)):
                 yield _sse(trail.start("search", "Den Vorgang zusammenstellen"))
                 try:
-                    akte = akte_suche.material(store, q_suche, candidates)
+                    akte = akte_suche.material(
+                        store, q_suche, candidates, dossier_key=active_dossier,
+                    )
                     if akte.get("curated"):
                         # Vorab geladene Suchkanäle (v. a. `press_title_ids`:
                         # Stadionsingen, DFB-Pokal Marschwegstadion) gegen die
@@ -7353,6 +7415,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # Wortlaut kommt — „Wie lange darf man reden?" hat nie gute
                 # Beschluss-Treffer.
                 lage = "solide"
+            if active_dossier and akte and akte.get("curated"):
+                # Pinned topic-page dossier is a direct curated source.
+                lage = "solide"
             if direkte or any(v.get("anchored") for v in aktuelle_vorlagen):
                 # Direkt per Vorlagennummer aufgelöste Vorlagen und aktuelle
                 # Vorlagen der genannten Sitzung oder des genannten Gremiums sind
@@ -7551,10 +7616,19 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                         ctx = [c for c in ctx if c["id"] not in drop_ids]
                 im_ctx = {c["id"] for c in ctx}
                 cand_by_id = {c["id"]: c for c in candidates}
-                for d in akte["decisions"][:akte_suche.BESCHLUESSE]:
-                    if d["id"] not in im_ctx:
-                        ctx.append(cand_by_id.get(d["id"], d))
-                        im_ctx.add(d["id"])
+                curated_items = [cand_by_id.get(d["id"], d)
+                                 for d in akte["decisions"][:akte_suche.BESCHLUESSE]]
+                if active_dossier:
+                    # On a curated topic page, place the dossier's decisions
+                    # first so neutral queries ("Was kostet der Bau?") are not
+                    # drowned out by unrelated FTS hits.
+                    curated_ids = {d["id"] for d in curated_items}
+                    ctx = curated_items + [c for c in ctx if c["id"] not in curated_ids]
+                else:
+                    for d in curated_items:
+                        if d["id"] not in im_ctx:
+                            ctx.append(d)
+                            im_ctx.add(d["id"])
             # Themenfrage mit „zuletzt" („Was hat der Rat zuletzt zum
             # Radverkehr beschlossen?"): Die Relevanz wählt die Kandidaten,
             # das Datum ordnet sie. Ohne diese Sortierung behauptete die
@@ -7909,7 +7983,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 try:
                     _, zitiert_jetzt = qa.resolve_citations(
                         answer_text, {c["id"] for c in candidates})
-                    kern = akte_suche.kern(store, zitiert_jetzt, q_suche)
+                    kern = akte_suche.kern(
+                        store, zitiert_jetzt, q_suche, dossier_key=active_dossier,
+                    )
                     # Nennt die Antwort die jüngste Station nicht, hängt der
                     # Server sie an — deterministisch, ohne zweiten Modellaufruf.
                     # Ein Beschluss nur, wenn das Modell ihn gesehen hat (sonst

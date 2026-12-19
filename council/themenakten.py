@@ -46,6 +46,7 @@ from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 log = logging.getLogger("council.themenakten")
 
@@ -169,6 +170,12 @@ class Themenakte:
     default_subtopic: str
     subtopics: tuple[Subtopic, ...]
 
+    #: Canonical entity slug that renders this dossier's topic page under
+    #: ``/council/thema?slug=<page_slug>``. Falls back to ``key`` if empty.
+    page_slug: str = ""
+    #: Curated short example questions for "Frag den Rat" on the topic page.
+    beispielfragen: tuple[str, ...] = ()
+
     # --- Automatische Zuordnung von Grundakten ---
     #: Ab welchem Jahr automatische Grundakten-Regeln greifen (frühere
     #: Anläufe bleiben draußen, sofern nicht manuell eingeschlossen).
@@ -246,6 +253,7 @@ STADION_KEY = "stadion-maastrichter-strasse"
 
 STADION_THEMENAKTE = Themenakte(
     key=STADION_KEY,
+    page_slug=STADION_KEY,
     title="Stadionneubau Maastrichter Straße",
     description=(
         "Gesamtakte zum Neubau des Fußballstadions an der Maastrichter Straße "
@@ -254,6 +262,11 @@ STADION_THEMENAKTE = Themenakte(
         "Stadion Oldenburg GmbH & Co. KG, Bürgerbegehren und Vorgeschichte ab 2014). "
         "Hart abgegrenzt gegen LzO, Straßenumbenennungen, Marschwegstadion und "
         "andere Vorhaben an der Maastrichter Straße."
+    ),
+    beispielfragen=(
+        "Wie ist der aktuelle Stand beim Stadionneubau?",
+        "Was kostet das neue Stadion und wie hoch ist die Bürgschaft?",
+        "Was wurde aus Bürgerbegehren und Klage gegen den Bebauungsplan 831?",
     ),
     aliases=(
         "Stadionneubau Maastrichter Straße",
@@ -647,6 +660,64 @@ THEMENAKTEN: dict[str, Themenakte] = {
 def get_dossier(key: str) -> Themenakte | None:
     """Kuratierte Themenakte nach Schlüssel, oder ``None``."""
     return THEMENAKTEN.get(key)
+
+
+def dossier_page_slug(dossier: Themenakte) -> str:
+    """Canonical ``/council/thema?slug=…`` slug for a curated dossier."""
+    return dossier.page_slug or dossier.key
+
+
+def get_dossier_by_page_slug(slug: str) -> Themenakte | None:
+    """Look up a curated dossier by its canonical topic-page slug."""
+    s = (slug or "").strip()
+    if not s:
+        return None
+    for dossier in THEMENAKTEN.values():
+        if dossier_page_slug(dossier) == s:
+            return dossier
+    return None
+
+
+def _dossier_link(dossier: Themenakte) -> dict[str, str]:
+    return {
+        "key": dossier.key,
+        "title": dossier.title,
+        "page_slug": dossier_page_slug(dossier),
+    }
+
+
+def dossier_link_for_entity(store: Any, canonical_slug: str) -> dict[str, str] | None:
+    """Return linking metadata if ``canonical_slug`` belongs to a materialized
+    curated dossier (either as its ``page_slug`` or in ``entity_slugs``).
+
+    Reads only the materialized dossier tables; never recomputes on request.
+    """
+    slug = (canonical_slug or "").strip()
+    if not slug:
+        return None
+    for dossier in THEMENAKTEN.values():
+        if slug == dossier_page_slug(dossier) or slug in dossier.entity_slugs:
+            if hasattr(store, "has_curated_dossier") and store.has_curated_dossier(dossier.key):
+                return _dossier_link(dossier)
+            return None
+    return None
+
+
+def dossier_link_for_decision(store: Any, decision_id: int) -> dict[str, str] | None:
+    """Return linking metadata if ``decision_id`` belongs to a materialized
+    curated dossier.
+
+    Reads only the materialized dossier tables; never recomputes on request.
+    """
+    if not hasattr(store, "curated_dossier_for_decision"):
+        return None
+    dkey = store.curated_dossier_for_decision(int(decision_id))
+    if not dkey:
+        return None
+    dossier = get_dossier(dkey)
+    if dossier is None or int(decision_id) in dossier.exclude_decision_ids:
+        return None
+    return _dossier_link(dossier)
 
 
 # --------------------------------------------------------------------------- #
@@ -1218,8 +1289,15 @@ def match_dossier(
     *,
     for_kern: bool = False,
     allow_compute: bool = True,
+    dossier_key: str | None = None,
 ) -> tuple[DossierScope, list[str]] | None:
     """Prüft, ob Frage und/oder Suchtreffer eine kuratierte Themenakte treffen.
+
+    Wenn ``dossier_key`` fest vorgegeben ist (z. B. von einer kuratierten
+    Themenseite), greift diese Themenakte auch bei neutralen Fragen ohne
+    Projektbegriff — außer die Frage trifft ``is_excluded_query``
+    (Marschwegstadion, LzO …) oder die Akte ist bei ``allow_compute=False``
+    nicht materialisiert.
 
     Regeln:
     1. Harte Negativ-Abgrenzung der Frage (``is_excluded_query``) blockiert
@@ -1240,6 +1318,15 @@ def match_dossier(
        - ODER (ohne Hinweis in der Frage) Rang 1 in der Akte UND mindestens
          zwei Treffer UND Mehrheit der Einstiegs-Grundakten in der Akte.
     """
+    if dossier_key:
+        dossier = get_dossier(dossier_key)
+        if dossier is None or is_excluded_query(dossier, question):
+            return None
+        scope = load_dossier(store, dossier.key, allow_compute=allow_compute)
+        if scope is None or not scope.matters:
+            return None
+        return scope, match_subtopics(dossier, question)
+
     materialized = _has_materialized_dossiers(store)
     if not materialized and not allow_compute:
         return None
@@ -2395,4 +2482,259 @@ def audit_dossier(store: Any, key: str) -> dict[str, Any]:
         "manual_includes_missing": sorted(k for k in dossier.include_matter_keys if k not in all_keys),
         "manual_excludes_applied": sorted(k for k in dossier.exclude_matter_keys if k in all_keys),
         "key_matters_missing": sorted(k for k in dossier.key_matter_keys if k not in present_keys),
+    }
+
+
+# --------------------------------------------------------------------------- #
+# Public topic-page view (GET /api/council/themenakte/{key})
+# --------------------------------------------------------------------------- #
+
+def _clean_text(text: str | None) -> str:
+    return " ".join(str(text or "").split())
+
+
+def _punkt_href(ksinr: int | None, item_number: str | None) -> str | None:
+    if ksinr is None or not item_number or not str(item_number).strip():
+        return None
+    return f"/council/punkt?ksinr={int(ksinr)}&top={quote(str(item_number).strip(), safe='')}"
+
+
+def _ordered_subtopics(dossier: Themenakte) -> list[Subtopic]:
+    """Display order for topic-page subtopics: default subtopic first, then
+    other non-routine subtopics in configured order, then routine subtopics."""
+    default_st = [s for s in dossier.subtopics if s.key == dossier.default_subtopic and not s.is_routine]
+    other_non_routine = [s for s in dossier.subtopics if s.key != dossier.default_subtopic and not s.is_routine]
+    routine = [s for s in dossier.subtopics if s.is_routine]
+    return default_st + other_non_routine + routine
+
+
+def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
+    """Build the complete, public, ready-to-render topic-page payload for a
+    materialized curated dossier.
+
+    Visibility matches ``GET /api/council/entity/{slug}``:
+    - Decisions are restricted to main decisions (``kind = 'decision'``) and
+      filtered against non-public agenda items / locked titles.
+    - Open templates (matters without a protocolled decision) appear only when
+      backed by at least one public deliberation (``is_public = 1``) or public
+      agenda item (``is_public = 1``).
+    - Press releases are official city publications; speeches are reported as
+      counts per subtopic only.
+    - No LLM calls, no generated summaries, no cost sums.
+    """
+    from collections import Counter
+
+    from council import akte_suche, ergebnisse, outcome_note
+
+    dossier = scope.dossier
+    dec_to_mid, extra_dec_ids, speech_subtopic, press_ids, _delib_to_mid, _matters_with_dec = (
+        _collect_scope_ids(store, scope)
+    )
+
+    all_dec_ids = sorted(set(dec_to_mid) | extra_dec_ids)
+    haupt_ids = sorted(store.hauptbeschluesse(all_dec_ids))
+    non_public = (
+        store.non_public_decision_ids(haupt_ids)
+        if hasattr(store, "non_public_decision_ids")
+        else set()
+    )
+    public_dec_ids = [did for did in haupt_ids if did not in non_public]
+    all_decisions = store.get_decisions_by_ids(public_dec_ids)
+    simple_map = (
+        store.simple_summaries_by_ids(public_dec_ids)
+        if hasattr(store, "simple_summaries_by_ids")
+        else {}
+    )
+
+    decs_by_mid: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    for d in all_decisions:
+        mid = dec_to_mid.get(int(d["id"]))
+        if mid is not None and mid in scope.matters:
+            decs_by_mid[mid].append(d)
+
+    no_dec_mids = sorted(mid for mid in scope.matters if mid not in decs_by_mid)
+    open_entries = (
+        store.public_open_matter_entries(no_dec_mids)
+        if hasattr(store, "public_open_matter_entries")
+        else {}
+    )
+    press_rows = store.presse_by_ids(sorted(press_ids)) if press_ids else []
+
+    def _outcome_label(outcome: str | None) -> str | None:
+        return ergebnisse.ERGEBNIS_WORT.get(str(outcome)) if outcome else None
+
+    def _safe_summary(d: dict[str, Any]) -> str | None:
+        raw = _clean_text(d.get("summary")) or _clean_text(simple_map.get(int(d["id"])))
+        if not raw:
+            return None
+        return outcome_note.as_proposal(d.get("outcome"), raw)
+
+    # Milestones from key_matter_keys, authoritative decision per matter via _primary_decision.
+    key_to_mid = {str(m["key"]): mid for mid, m in scope.matters.items()}
+    meilensteine: list[dict[str, Any]] = []
+    for mkey in dossier.key_matter_keys:
+        mid = key_to_mid.get(mkey)
+        if mid is None:
+            continue
+        if decs_by_mid.get(mid):
+            lead = _primary_decision(decs_by_mid[mid])
+            iso = str(lead.get("session_date") or "")[:10] or None
+            outcome = str(lead["outcome"]) if lead.get("outcome") else None
+            did = int(lead["id"])
+            meilensteine.append({
+                "matter_key": mkey,
+                "date": iso,
+                "date_label": ergebnisse.datum_lang(iso) if iso else None,
+                "committee": lead.get("committee") or None,
+                "title": _clean_text(lead.get("title")),
+                "outcome": outcome,
+                "outcome_label": _outcome_label(outcome),
+                "vote_label": akte_suche._stimmen_text(lead),
+                "summary": _safe_summary(lead),
+                "decision_id": did,
+                "template_number": lead.get("template_number") or None,
+                "href": f"/council/decision?id={did}",
+            })
+        elif mid in open_entries:
+            op = open_entries[mid]
+            iso = op.get("date") or None
+            meilensteine.append({
+                "matter_key": mkey,
+                "date": iso,
+                "date_label": ergebnisse.datum_lang(iso) if iso else None,
+                "committee": op.get("committee") or None,
+                "title": _clean_text(op.get("title")),
+                "outcome": None,
+                "outcome_label": "noch ohne Protokoll",
+                "vote_label": None,
+                "summary": None,
+                "decision_id": None,
+                "template_number": op.get("template_number") or None,
+                "href": _punkt_href(op.get("ksinr"), op.get("item_number")),
+            })
+    meilensteine.sort(key=lambda ms: (ms["date"] or "", ms["decision_id"] or 0), reverse=True)
+
+    # Full uncapped entries per subtopic (decisions, public open templates, press releases).
+    entries_by_sub: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for d in all_decisions:
+        did = int(d["id"])
+        mid = dec_to_mid.get(did)
+        if mid is not None and mid in scope.matters:
+            sub = str(scope.matters[mid]["subtopic"])
+        elif ("decision", did) in scope.extra_items:
+            sub = str(scope.extra_items[("decision", did)]["subtopic"])
+        else:
+            sub = classify_subtopic(dossier, str(d.get("title") or ""))
+        iso = str(d.get("session_date") or "")[:10] or None
+        outcome = str(d["outcome"]) if d.get("outcome") else None
+        entries_by_sub[sub].append({
+            "art": "beschluss",
+            "id": did,
+            "title": _clean_text(d.get("title")),
+            "date": iso,
+            "date_label": ergebnisse.datum_lang(iso) if iso else None,
+            "committee": d.get("committee") or None,
+            "outcome": outcome,
+            "outcome_label": _outcome_label(outcome),
+            "template_number": d.get("template_number") or None,
+            "href": f"/council/decision?id={did}",
+        })
+
+    for mid, op in open_entries.items():
+        sub = str(scope.matters[mid]["subtopic"])
+        iso = op.get("date") or None
+        entries_by_sub[sub].append({
+            "art": "vorlage",
+            "id": int(op["kvonr"]),
+            "title": _clean_text(op.get("title")),
+            "date": iso,
+            "date_label": ergebnisse.datum_lang(iso) if iso else None,
+            "committee": op.get("committee") or None,
+            "outcome": None,
+            "outcome_label": "noch ohne Protokoll",
+            "template_number": op.get("template_number") or None,
+            "href": _punkt_href(op.get("ksinr"), op.get("item_number")),
+        })
+
+    for p in press_rows:
+        pid = int(p["id"])
+        meta = scope.extra_items.get(("press", pid))
+        sub = str(meta["subtopic"]) if meta else classify_subtopic(dossier, str(p.get("title") or ""))
+        iso = str(p.get("date") or "")[:10] or None
+        entries_by_sub[sub].append({
+            "art": "presse",
+            "id": pid,
+            "title": _clean_text(p.get("title")),
+            "date": iso,
+            "date_label": ergebnisse.datum_lang(iso) if iso else None,
+            "committee": None,
+            "outcome": None,
+            "outcome_label": "Pressemitteilung",
+            "template_number": None,
+            "href": p.get("url") or None,
+        })
+
+    speech_counts = Counter(speech_subtopic.values())
+    teilthemen: list[dict[str, Any]] = []
+    for st in _ordered_subtopics(dossier):
+        items = entries_by_sub.get(st.key, [])
+        items.sort(key=lambda e: (e["date"] or "", e["id"]), reverse=True)
+        teilthemen.append({
+            "key": st.key,
+            "label": st.label,
+            "is_routine": st.is_routine,
+            "wortbeitraege_anzahl": int(speech_counts.get(st.key, 0)),
+            "eintraege": items,
+        })
+
+    all_dates = [e["date"] for st in teilthemen for e in st["eintraege"] if e.get("date")]
+    stand = max(all_dates) if all_dates else None
+    public_matter_ids = set(decs_by_mid) | set(open_entries)
+
+    return {
+        "key": dossier.key,
+        "page_slug": dossier_page_slug(dossier),
+        "title": dossier.title,
+        "description": dossier.description,
+        "stand": stand,
+        "stand_label": ergebnisse.datum_lang(stand) if stand else None,
+        "zaehler": {
+            "grundakten": len(public_matter_ids),
+            "beschluesse": len(all_decisions),
+            "pressemitteilungen": len(press_rows),
+            "wortbeitraege": len(speech_subtopic),
+        },
+        "meilensteine": meilensteine,
+        "teilthemen": teilthemen,
+        "beispielfragen": list(dossier.beispielfragen),
+    }
+
+
+def milestone_lines(store: Any, scope: DossierScope) -> list[str]:
+    """Formatted German milestone lines for page-context prompt blocks."""
+    view = public_dossier_view(store, scope)
+    out: list[str] = []
+    for ms in view["meilensteine"]:
+        kopf = ms["date_label"] or "ohne Datum"
+        if ms["committee"]:
+            kopf += f", {ms['committee']}"
+        line = f"{kopf}: „{ms['title']}“"
+        if ms["outcome_label"]:
+            line += f" — {ms['outcome_label']}"
+        if ms["decision_id"]:
+            line += f" (Nr. {ms['decision_id']})"
+        elif ms["template_number"]:
+            line += f" (Vorlage {ms['template_number']})"
+        out.append(line)
+    return out
+
+
+def screen_summary(store: Any, scope: DossierScope) -> dict[str, Any]:
+    """Compact dossier summary attached to ``screen['themenakte']`` for Lotti's
+    page-context prompt block."""
+    return {
+        "key": scope.dossier.key,
+        "title": scope.dossier.title,
+        "description": scope.dossier.description,
+        "meilensteine": milestone_lines(store, scope),
     }

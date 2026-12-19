@@ -121,6 +121,18 @@ FEATURES: dict[str, Feature] = {
                     "Prod freischalten und später Schalter entfernen.",
         docs="frag-den-rat#kuratierte-themenakten",
     ),
+    "themenseiten": Feature(
+        key="themenseiten",
+        description="Öffentliche Themenseiten für kuratierte Themenakten auf der bestehenden "
+                    "Entitätsseite `/council/thema?slug=<page_slug>` (Pilot: Stadionneubau "
+                    "Maastrichter Straße): Endpunkt `/api/council/themenakte/{key}`, "
+                    "Verlinkungsdaten an Entitäts- und Beschlussseiten sowie fester "
+                    "Lotti-Kontext für Fragen direkt von der Themenseite.",
+        fertig_wenn="Stadion-Themenseite ist auf dev mit echtem Bestand und Frontend geprüft "
+                    "(Gäste, Suchmaschinen, Lotti-Kontext ohne Lecks), von Tim abgenommen "
+                    "und auf Prod freigeschaltet; danach Schalter entfernen.",
+        docs="frag-den-rat#curated-topic-pages",
+    ),
     "recherche-agentisch": Feature(
         key="recherche-agentisch",
         description="Die Gründliche Recherche fasst nach: Eine Werkzeug-Schleife hält das "
@@ -549,6 +561,7 @@ EREIGNIS_SCHALTER: dict[str, str] = {
     "assistant_nudge_accepted": "lotti-anstupser",
     "assistant_nudge_dismissed": "lotti-anstupser",
     "ai_answer_table": "antwort-tabellen",
+    "themenakte_question": "themenseiten",
 }
 
 #: Bereiche, deren Freischaltungsstand in Logs und Admin-Statistik explizit

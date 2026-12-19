@@ -5908,6 +5908,9 @@ class Store:
         # Schalter ``antwort-tabellen``: Wie oft schreibt das Modell eine
         # Tabelle, wenn es darf? Gezählt, wenn die fertige Antwort eine hat.
         ("ai_answer_table", "Antworten mit Tabelle"),
+        # Schalter ``themenseiten``: Fragen an „Frag den Rat“, die direkt von
+        # einer kuratierten Themenseite gestellt wurden (mit festem Aktenkontext).
+        ("themenakte_question", "Fragen von einer Themenseite"),
         ("assistant_explain", "Lotti: erklärt"),
         ("assistant_deterministic", "Lotti: ohne Modell beantwortet"),
         ("assistant_open", "Lotti: Fenster geöffnet"),
