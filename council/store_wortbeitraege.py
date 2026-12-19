@@ -421,7 +421,7 @@ class WortbeitraegeMixin(StoreBasis):
         if not nummer:
             return []
         rows = self._conn.execute(
-            """SELECT w.id, w.ksinr, w.top, w.speaker, w.party, w.text,
+            """SELECT w.id, w.ksinr, w.top, w.speaker, w.party, w.text, w.page,
                       cs.committee, cs.session_date
                FROM council_speeches w
                LEFT JOIN council_sessions cs ON cs.ksinr = w.ksinr

@@ -117,6 +117,11 @@ OEFFENTLICH = {
     # attachments, named by curation (`themenakten.images`) — no client ever
     # names a document, so this is no open PDF renderer.
     ("get", "/api/council/themenakte/{key}/bild/{nr}"),
+    # The wording of the minutes for "Stimmen aus dem Rat": passages from the
+    # public part of the minutes (the PDF is public in the Ratsinfo), and only
+    # for the one debate named by curation (`themenakten.debate`) — no client
+    # names a session or an agenda point.
+    ("get", "/api/council/themenakte/{key}/debatte"),
     ("get", "/api/council/person/{slug}"),
     ("get", "/api/council/person/{slug}/speeches"),
     ("get", "/api/council/people-directory"),

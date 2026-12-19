@@ -4725,14 +4725,48 @@ class ThemenakteKapitel(TypedDict):
     quellen: list[ThemenakteKapitelQuelle]
 
 
-class ThemenakteStimme(TypedDict):
-    """One speech from the minutes, as the automatic summary of the minutes
-    (a paraphrase, not a quotation)."""
+class ThemenakteBeitrag(TypedDict):
+    """One speech of the debate. ``text`` is the automatic summary of the
+    minutes (a paraphrase, not a quotation); with ``wortlaut`` the passage of
+    the minutes is available from ``GET …/themenakte/{key}/debatte`` under
+    the same ``nr``. ``href`` opens the minutes at the page of the speech."""
+    nr: int
     name: str
-    party: str
+    amt: str
     text: str
+    seite: int | None
+    href: str | None
+    wortlaut: bool
+
+
+class ThemenakteFraktion(TypedDict):
+    """One council group in the debate: its curated position (may be empty)
+    and its speeches. ``stance`` is ``dafür``, ``dagegen`` or empty."""
+    party: str
+    stance: str
+    position: str
+    beitraege: list[ThemenakteBeitrag]
+
+
+class ThemenakteDebatte(TypedDict):
+    """The decisive debate of a topic, bundled by council group. Names and
+    groups are those of the day of the session."""
     source_label: str
     href: str
+    protokoll_href: str | None
+    anzahl: int
+    gruppen: list[ThemenakteFraktion]
+    ohne_beitrag: list[str]
+
+
+class ThemenakteWortlaut(TypedDict):
+    nr: int
+    wortlaut: str
+
+
+class ThemenakteWortlaute(TypedDict):
+    """The wording of the minutes for the speeches of the debate."""
+    beitraege: list[ThemenakteWortlaut]
 
 
 class ThemenakteBild(TypedDict):
@@ -4798,7 +4832,7 @@ class ThemenakteDetail(TypedDict):
     anstehend: list[ThemenakteAnstehend]
     phasen: list[ThemenaktePhase]
     kennzahlen: list[ThemenakteKennzahl]
-    stimmen: list[ThemenakteStimme]
+    debatte: ThemenakteDebatte | None
     zaehler: ThemenakteZaehler
     meilensteine: list[ThemenakteMeilenstein]
     teilthemen: list[ThemenakteTeilthema]

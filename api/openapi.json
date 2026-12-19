@@ -42830,6 +42830,56 @@
         "title": "ThemenakteAnstehend",
         "type": "object"
       },
+      "ThemenakteBeitrag": {
+        "description": "One speech of the debate. ``text`` is the automatic summary of the\nminutes (a paraphrase, not a quotation); with ``wortlaut`` the passage of\nthe minutes is available from ``GET …/themenakte/{key}/debatte`` under\nthe same ``nr``. ``href`` opens the minutes at the page of the speech.",
+        "properties": {
+          "amt": {
+            "title": "Amt",
+            "type": "string"
+          },
+          "href": {
+            "title": "Href",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "nr": {
+            "title": "Nr",
+            "type": "integer"
+          },
+          "seite": {
+            "title": "Seite",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "wortlaut": {
+            "title": "Wortlaut",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nr",
+          "name",
+          "amt",
+          "text",
+          "seite",
+          "href",
+          "wortlaut"
+        ],
+        "title": "ThemenakteBeitrag",
+        "type": "object"
+      },
       "ThemenakteBild": {
         "description": "One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.",
         "properties": {
@@ -42869,6 +42919,54 @@
           "href"
         ],
         "title": "ThemenakteBildnachweis",
+        "type": "object"
+      },
+      "ThemenakteDebatte": {
+        "description": "The decisive debate of a topic, bundled by council group. Names and\ngroups are those of the day of the session.",
+        "properties": {
+          "anzahl": {
+            "title": "Anzahl",
+            "type": "integer"
+          },
+          "gruppen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteFraktion"
+            },
+            "title": "Gruppen",
+            "type": "array"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "ohne_beitrag": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ohne Beitrag",
+            "type": "array"
+          },
+          "protokoll_href": {
+            "title": "Protokoll Href",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_label": {
+            "title": "Source Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_label",
+          "href",
+          "protokoll_href",
+          "anzahl",
+          "gruppen",
+          "ohne_beitrag"
+        ],
+        "title": "ThemenakteDebatte",
         "type": "object"
       },
       "ThemenakteDetail": {
@@ -42922,6 +43020,57 @@
               "href"
             ],
             "title": "ThemenakteBildnachweis",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "debatte": {
+            "description": "The decisive debate of a topic, bundled by council group. Names and\ngroups are those of the day of the session.",
+            "properties": {
+              "anzahl": {
+                "title": "Anzahl",
+                "type": "integer"
+              },
+              "gruppen": {
+                "items": {
+                  "$ref": "#/components/schemas/ThemenakteFraktion"
+                },
+                "title": "Gruppen",
+                "type": "array"
+              },
+              "href": {
+                "title": "Href",
+                "type": "string"
+              },
+              "ohne_beitrag": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Ohne Beitrag",
+                "type": "array"
+              },
+              "protokoll_href": {
+                "title": "Protokoll Href",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_label": {
+                "title": "Source Label",
+                "type": "string"
+              }
+            },
+            "required": [
+              "source_label",
+              "href",
+              "protokoll_href",
+              "anzahl",
+              "gruppen",
+              "ohne_beitrag"
+            ],
+            "title": "ThemenakteDebatte",
             "type": [
               "object",
               "null"
@@ -43016,13 +43165,6 @@
             "title": "Steckbrief",
             "type": "array"
           },
-          "stimmen": {
-            "items": {
-              "$ref": "#/components/schemas/ThemenakteStimme"
-            },
-            "title": "Stimmen",
-            "type": "array"
-          },
           "teilthemen": {
             "items": {
               "$ref": "#/components/schemas/ThemenakteTeilthema"
@@ -43057,7 +43199,7 @@
           "anstehend",
           "phasen",
           "kennzahlen",
-          "stimmen",
+          "debatte",
           "zaehler",
           "meilensteine",
           "teilthemen",
@@ -43172,6 +43314,38 @@
           "quelle"
         ],
         "title": "ThemenakteFakt",
+        "type": "object"
+      },
+      "ThemenakteFraktion": {
+        "description": "One council group in the debate: its curated position (may be empty)\nand its speeches. ``stance`` is ``dafür``, ``dagegen`` or empty.",
+        "properties": {
+          "beitraege": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteBeitrag"
+            },
+            "title": "Beitraege",
+            "type": "array"
+          },
+          "party": {
+            "title": "Party",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "string"
+          },
+          "stance": {
+            "title": "Stance",
+            "type": "string"
+          }
+        },
+        "required": [
+          "party",
+          "stance",
+          "position",
+          "beitraege"
+        ],
+        "title": "ThemenakteFraktion",
         "type": "object"
       },
       "ThemenakteKapitel": {
@@ -43744,40 +43918,6 @@
         "title": "ThemenakteStation",
         "type": "object"
       },
-      "ThemenakteStimme": {
-        "description": "One speech from the minutes, as the automatic summary of the minutes\n(a paraphrase, not a quotation).",
-        "properties": {
-          "href": {
-            "title": "Href",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "party": {
-            "title": "Party",
-            "type": "string"
-          },
-          "source_label": {
-            "title": "Source Label",
-            "type": "string"
-          },
-          "text": {
-            "title": "Text",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "party",
-          "text",
-          "source_label",
-          "href"
-        ],
-        "title": "ThemenakteStimme",
-        "type": "object"
-      },
       "ThemenakteTeilthema": {
         "description": "One subtopic of a curated dossier with all its entries and speech count.",
         "properties": {
@@ -43813,6 +43953,41 @@
           "eintraege"
         ],
         "title": "ThemenakteTeilthema",
+        "type": "object"
+      },
+      "ThemenakteWortlaut": {
+        "properties": {
+          "nr": {
+            "title": "Nr",
+            "type": "integer"
+          },
+          "wortlaut": {
+            "title": "Wortlaut",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nr",
+          "wortlaut"
+        ],
+        "title": "ThemenakteWortlaut",
+        "type": "object"
+      },
+      "ThemenakteWortlaute": {
+        "description": "The wording of the minutes for the speeches of the debate.",
+        "properties": {
+          "beitraege": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteWortlaut"
+            },
+            "title": "Beitraege",
+            "type": "array"
+          }
+        },
+        "required": [
+          "beitraege"
+        ],
+        "title": "ThemenakteWortlaute",
         "type": "object"
       },
       "ThemenakteZaehler": {
@@ -54783,6 +54958,49 @@
           }
         },
         "summary": "Themenakte Bild",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/themenakte/{key}/debatte": {
+      "get": {
+        "description": "The wording of the minutes for the speeches under \"Stimmen aus dem\nRat\" — the page fetches it when someone opens a speech, so the topic\npayload stays small (23 passages are about 28 KB).\n\nPublic like the page itself: the text comes from the public part of the\nminutes, and only for the one debate curated in\n``council/themenakten.py`` — no client names a session or a point.",
+        "operationId": "themenakte_debatte_api_council_themenakte__key__debatte_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemenakteWortlaute"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Themenakte Debatte",
         "tags": [
           "council"
         ]
