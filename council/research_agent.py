@@ -705,7 +705,7 @@ def notes_block(result: Result | Any, with_findings: bool = False) -> str:
         teile.append("Beim Nachfassen aufgefallen (zusätzlich zu allem, was die Unterlagen sonst hergeben):")
         teile += [f"- {f}" for f in findings]
     if offen:
-        teile.append("Trotz gezielter Suche in keiner Unterlage gefunden — sage das an der passenden "
-                     "Stelle in einem Satz, statt eine Annahme zu treffen:")
+        teile.append("Trotz gezielter Suche nicht gefunden — sage das an der passenden Stelle in "
+                     "einem Satz („… habe ich nicht gefunden“), statt eine Annahme zu treffen:")
         teile += [f"- {o}" for o in offen]
     return defuse("\n".join(teile))[0] + "\n"
