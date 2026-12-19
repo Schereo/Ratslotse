@@ -6173,7 +6173,7 @@ QA_TOP_K = 40
 QA_ANSWER_N = 20
 #: So many leading search hits stay in the prompt even where a curated file
 #: would drop them as routine decisions of its matter.
-QA_AKTE_SUCHKOPF = 8
+QA_AKTE_SUCHKOPF = 10
 QA_MIN_SCORE = 0.2
 # Sitzungs-Fragetyp: der Antwort-Kontext trägt die GANZE Sitzung — der Deckel
 # schützt nur vor Ausreißern (größte Rats-Tagesordnung im Bestand: 47 TOPs).
@@ -7722,7 +7722,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     # found that decision on rank 1, and this line removed it
                     # because the file's 16 core decisions do not include it
                     # (loop ``dez19-pipeline``, 19.12.2026: five gold cases
-                    # with the asked decision on ranks 1 to 9, none in the prompt).
+                    # with the asked decision on ranks 1 to 9, none in the prompt). Ten
+                    # is the upper half of the answer context (``QA_ANSWER_N``).
                     drop_ids -= {c["id"] for c in candidates[:QA_AKTE_SUCHKOPF]}
                     if drop_ids:
                         ctx = [c for c in ctx if c["id"] not in drop_ids]
