@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { vorschauMetadata } from "@/lib/share-metadata";
+import { vorschauMetadata, VORSCHAUBILD } from "@/lib/share-metadata";
 import { sitzungHref } from "@/lib/routes";
 import View from "./view";
 
@@ -29,7 +29,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   // openGraph mitgeben, nicht nur title/description: Messenger lesen die
   // og:-Felder zuerst — ohne sie zeigte eine geteilte Suche wieder die
   // allgemeine Kachel, genau das, was 29a abstellen sollte.
-  return { title: title, description: text, openGraph: { title: title, description: text } };
+  return { title: title, description: text, openGraph: { title: title, description: text, images: [VORSCHAUBILD] } };
 }
 
 export default function Page() {

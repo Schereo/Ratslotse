@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { datumLang, holeWahl } from "@/lib/share-metadata";
+import { datumLang, holeWahl, VORSCHAUBILD } from "@/lib/share-metadata";
 
 // Der Wahlabend lebt seit 10/2026 IN der App-Hülle (wie /wahlen, s. dort):
 // angemeldet mit Seitenleiste, ohne Konto in der PublicShell — die Pfade stehen
@@ -22,6 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "Kommunalwahlgesetz gerade im Rat wäre — aus den Open-Data-Zahlen der Stadt, live nachgerechnet.",
     openGraph: {
       type: "website",
+      images: [VORSCHAUBILD],
       locale: "de_DE",
       siteName: "Ratslotse",
       title: `Wahlabend — ${name}`,

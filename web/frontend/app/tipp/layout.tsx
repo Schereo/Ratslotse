@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { holeWahl } from "@/lib/share-metadata";
+import { holeWahl, VORSCHAUBILD } from "@/lib/share-metadata";
 
 // /tipp lebt wie /wahlabend AUSSERHALB von app/(app)/: kein Konto-Gate,
 // eigener Kopf. Anders als der Wahlabend hängt es an einem EIGENEN
@@ -24,6 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: beschreibung + "Ohne Konto mitmachen und am Wahlabend die Rangliste verfolgen.",
     openGraph: {
       type: "website",
+      images: [VORSCHAUBILD],
       locale: "de_DE",
       siteName: "Ratslotse",
       title: `Tippspiel — ${name}`,
