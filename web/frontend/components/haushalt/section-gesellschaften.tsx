@@ -281,16 +281,28 @@ function Filterleiste({ liste, form, setForm, suche, setSuche }: {
   );
 }
 
-export function GesellschaftenAbschnitt({ onBestand }: {
-  /** Meldet den Bestand des Beteiligungsberichts nach oben — für die
-   *  Subline der Seitenbühne (H5-02): wie viele Gesellschaften, wie viele
-   *  Kennzahlen, aus welchen Jahren. */
-  onBestand?: (b: { gesellschaften: number; indicators: number; von: number; bis: number }) => void;
-} = {}) {
+export const BETEILIGUNGEN_URL = "/council/budget/shareholdings";
+
+/** The holdings of the shareholdings report — for the stage's subline
+ *  (H5-02): how many companies, how many figures, from which years. A pure
+ *  function for the same reason as `konzernBestand`. */
+export function gesellschaftenBestand(data: BeteiligungsDaten | null):
+  { gesellschaften: number; indicators: number; von: number; bis: number } | null {
+  const liste = sortiert(data);
+  if (!data || !liste.length || !data.years.length) return null;
+  return {
+    gesellschaften: liste.length,
+    indicators: data.indicators.length,
+    von: Math.min(...data.years),
+    bis: Math.max(...data.years),
+  };
+}
+
+export function GesellschaftenAbschnitt() {
   const params = useSearchParams();
   const router = useRouter();
   const gewaehlt = params.get("g");
-  const { data, loading } = useFetch<BeteiligungsDaten>("/council/budget/shareholdings");
+  const { data, loading } = useFetch<BeteiligungsDaten>(BETEILIGUNGEN_URL, { shared: true });
   const [form, setForm] = useState<Rechtsform | null>(null);
   const [suche, setSuche] = useState("");
   // Mobil steht die Konzernkarte hinter dem Auslöser „Wer gehört zu wem?" —
@@ -298,16 +310,6 @@ export function GesellschaftenAbschnitt({ onBestand }: {
   const [karteOffen, setKarteOffen] = useState(false);
 
   const liste = useMemo(() => sortiert(data), [data]);
-
-  useEffect(() => {
-    if (!onBestand || !data || !liste.length || !data.years.length) return;
-    onBestand({
-      gesellschaften: liste.length,
-      indicators: data.indicators.length,
-      von: Math.min(...data.years),
-      bis: Math.max(...data.years),
-    });
-  }, [onBestand, data, liste]);
 
   const aktiv = liste.find((g) => g.company === gewaehlt) ?? null;
   const bericht = data?.report_years?.[data.report_years.length - 1] ?? null;

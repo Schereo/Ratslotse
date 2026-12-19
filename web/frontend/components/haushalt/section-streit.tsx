@@ -271,24 +271,32 @@ function StationsAntraege({ s }: { s: StreitStation }) {
   );
 }
 
-export function StreitAbschnitt({ onBestand }: {
-  /** Meldet den Bestand der Streit-Quelle nach oben — die Subline der
-   *  Seitenbühne zählt dieselben Wortbeiträge wie die Quellenzeile dieses
-   *  Abschnitts, aus derselben Antwort (H5-02). */
-  onBestand?: (b: { contributions: number; von: number; bis: number } | null) => void;
-} = {}) {
-  const gewaehltesJahr = Number(useSearchParams().get("year")) || null;
-  // Den Wortlaut nur für den gezeigten Jahrgang (`?texts=`): Er war 395 der
-  // 450 KB, und die Seite zeigt einen. Gezählt wird über alle Jahrgänge
-  // weiter — die Beiträge stehen in jeder Runde, nur ohne Text. Geteilt, damit
-  // ein schon besuchter Jahrgang ohne Netz zurückkommt.
-  // Nur ein vierstelliges Jahr geht als `texts=` an den Server — eine kaputte
-  // Adresse (?year=99, ?year=2022.5) bekam sonst einen 422, und der Abschnitt
-  // blieb dauerhaft bei „Wird geladen …". So zeigt sie wie früher den jüngsten
-  // Jahrgang (Befund der Prüfung zu diesem PR).
+/** The debate answer for the shown year: the full text only for that one
+ *  (`?texts=`) — it was 395 of 450 KB, and the page shows one. Counted is
+ *  still over all years — the contributions stand in every round, just
+ *  without text.
+ *
+ *  Only a four-digit year goes to the server as `texts=` — a broken address
+ *  (?year=99, ?year=2022.5) got a 422 otherwise, and the section stayed at
+ *  "Wird geladen …" for good. Then it shows the latest year, as before
+ *  (finding of the review of that PR). */
+export function streitUrl(gewaehltesJahr: number | null): string {
   const textsJahr = gewaehltesJahr !== null && /^\d{4}$/.test(String(gewaehltesJahr)) ? gewaehltesJahr : "latest";
-  const { data: fetched, loading } = useFetch<StreitDaten>(
-    `/council/budget/debate?texts=${textsJahr}`, { shared: true });
+  return `/council/budget/debate?texts=${textsJahr}`;
+}
+
+/** The holdings of the debate source — the stage's subline counts the same
+ *  contributions as this section's source line, from the same answer
+ *  (H5-02). A pure function, so the stage is in the server HTML too. */
+export function streitBestand(data: StreitDaten | null): { contributions: number; von: number; bis: number } | null {
+  const q = data ? balance(data) : null;
+  return q && q.contributions > 0 ? { contributions: q.contributions, von: q.von, bis: q.bis } : null;
+}
+
+export function StreitAbschnitt() {
+  const gewaehltesJahr = Number(useSearchParams().get("year")) || null;
+  // Shared, so a year already visited comes back without the network.
+  const { data: fetched, loading } = useFetch<StreitDaten>(streitUrl(gewaehltesJahr), { shared: true });
   // Beim Jahrgangswechsel bleibt die vorige Antwort stehen, bis die neue da
   // ist: Sie trägt alles außer dem neuen Wortlaut. Ohne das fiele der ganze
   // Abschnitt kurz auf „Wird geladen …" zusammen, und die Seite spränge.
@@ -296,12 +304,6 @@ export function StreitAbschnitt({ onBestand }: {
   useEffect(() => { if (fetched) setPrevious(fetched); }, [fetched]);
   const data = fetched ?? previous;
 
-  useEffect(() => {
-    if (!onBestand || loading) return;
-    const q = data ? balance(data) : null;
-    onBestand(q && q.contributions > 0
-      ? { contributions: q.contributions, von: q.von, bis: q.bis } : null);
-  }, [onBestand, loading, data]);
   // Die Inhalts-Ebene lädt getrennt: Die Streit-Antwort trägt schon den
   // Wortlaut einer ganzen Debatte, und die Listen braucht erst, wer bis zu
   // ihrem Block liest.

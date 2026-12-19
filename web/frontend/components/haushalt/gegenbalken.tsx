@@ -31,12 +31,18 @@ type Seite = "ein" | "aus";
 // beide Gegenbalken. Die Lehren aus dem Dauerflackern (Tim, 16.08.) und dem
 // Font-Swap stehen dort.
 
+/** Up to this share of the full width a section carries no text in the bar;
+ *  the legend below names it instead. */
+const LEGENDE_BIS_PROZENT = 7;
+
 function Leiste({
-  page, zeilen, skala, onHover, onPin, aktiv,
+  page, zeilen, skala, gesamt, onHover, onPin, aktiv,
 }: {
   page: Seite;
   zeilen: { z: HaushaltZeile; value: number }[];
   skala: number;
+  /** The scale of the whole chart — what the legend measures against. */
+  gesamt: number;
   onHover: (name: string) => void;
   onPin: (name: string) => void;
   aktiv: string | null;
@@ -52,16 +58,25 @@ function Leiste({
         // „Personal" — beides sagt weniger, als der Bereich enthält, und beim
         // nächsten Namenswechsel wäre es wieder etwas anderes.
         const kanon = bereichKanon(z.area);
+        // A section the legend names has its control there, at least 24 px
+        // high (WCAG 2.5.8, "equivalent"). In the bar it stays for the mouse
+        // only: as a button, every narrow stripe was a tap target of a few
+        // pixels right next to the following one — Lighthouse's only finding
+        // on /haushalt (12/2026).
+        const inLegende = (value / gesamt) * 100 <= LEGENDE_BIS_PROZENT;
+        const Element = inLegende ? "span" : "button";
         return (
-          <button
+          <Element
             key={z.area}
-            type="button"
-            // Breite = Betrag: ein kleiner Bereich IST schmal (a11y-ausnahmen.json).
-            data-a11y-ausnahme="target-size"
-            aria-label={`${kanon.name}: ${deMio(value)} Mio. Euro`}
+            {...(inLegende ? { "aria-hidden": true } : {
+              type: "button" as const,
+              // Breite = Betrag: ein kleiner Bereich IST schmal (a11y-ausnahmen.json).
+              "data-a11y-ausnahme": "target-size",
+              "aria-label": `${kanon.name}: ${deMio(value)} Mio. Euro`,
+              onFocus: () => onHover(z.area),
+            })}
             onClick={() => onPin(z.area)}
             onMouseEnter={() => onHover(z.area)}
-            onFocus={() => onHover(z.area)}
             className={cn(
               // KEIN Padding am Button: Es zählt zur Elementbreite und macht
               // die Leiste auf schmalen Bildschirmen unmaßstäblich — bei 13
@@ -81,7 +96,7 @@ function Leiste({
               `${kanon.kurz} · ${deMio(value)}`,
               kanon.kurz,
             ]} />
-          </button>
+          </Element>
         );
       })}
     </div>
@@ -333,7 +348,7 @@ export function Gegenbalken({ jahre, year, vergleich = null, entwurf = false }: 
     const letzte = page === "ein" ? 6 : 9;
     const klein = rows
       .map((r, i) => ({ ...r, i }))
-      .filter(({ value }) => (value / skala) * 100 <= 7);
+      .filter(({ value }) => (value / skala) * 100 <= LEGENDE_BIS_PROZENT);
     return (
       <div className="mt-1.5 flex flex-wrap gap-x-3.5 gap-y-0.5">
         {klein.map(({ z, value, i }) => (
@@ -344,7 +359,9 @@ export function Gegenbalken({ jahre, year, vergleich = null, entwurf = false }: 
             className={cn(
               // Innenabstand mit gleich großem Gegenrand: Der Rahmen bekommt
               // Luft, ohne dass die Legende auch nur einen Pixel wandert.
-              "-mx-1.5 inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[11px] text-foreground/80 transition-[opacity,box-shadow] hover:text-foreground",
+              // min-h-6: 24 px Tippfläche (WCAG 2.5.8) — für die schmalen
+              // Abschnitte ist das hier der Knopf, nicht der Streifen.
+              "-mx-1.5 inline-flex min-h-6 items-center gap-1.5 rounded-md px-1.5 text-[11px] text-foreground/80 transition-[opacity,box-shadow] hover:text-foreground",
               aktiv && aktiv !== z.area && "opacity-45",
               // Leuchtender Rahmen in der Farbe des Segment-Rings (Tim,
               // 05.12.2026: „damit es offensichtlicher ist").
@@ -412,7 +429,7 @@ export function Gegenbalken({ jahre, year, vergleich = null, entwurf = false }: 
         <VergleichsNotiz differenz={differenz(dieses.einRoh, anderes?.einRoh ?? 0)} jahr={anderes?.year ?? year} />
       </p>
       <div className={gleiten} style={{ width: `${einEnde}%` }}>
-        <Leiste page="ein" zeilen={ein} skala={einSumme} aktiv={aktiv}
+        <Leiste page="ein" zeilen={ein} skala={einSumme} gesamt={skala} aktiv={aktiv}
           onHover={(b) => setHover({ page: "ein", area: b })}
           onPin={(b) => pinnen({ page: "ein", area: b })} />
       </div>
@@ -473,7 +490,7 @@ export function Gegenbalken({ jahre, year, vergleich = null, entwurf = false }: 
         <VergleichsNotiz differenz={differenz(dieses.ausRoh, anderes?.ausRoh ?? 0)} jahr={anderes?.year ?? year} />
       </p>
       <div className={gleiten} style={{ width: `${ausEnde}%` }}>
-        <Leiste page="aus" zeilen={aus} skala={ausSumme} aktiv={aktiv}
+        <Leiste page="aus" zeilen={aus} skala={ausSumme} gesamt={skala} aktiv={aktiv}
           onHover={(b) => setHover({ page: "aus", area: b })}
           onPin={(b) => pinnen({ page: "aus", area: b })} />
       </div>

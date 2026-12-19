@@ -23,7 +23,7 @@
 // sie durch. Sie braucht die Wirtschaftsplan-Zeilen ohnehin selbst: Aus ihnen
 // entsteht `jeDokument`, die Nummerierung der einzelnen Pläne.
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useFetch } from "@/lib/use-fetch";
@@ -34,8 +34,12 @@ import { Abschnitte, ANKER_KLASSE } from "@/components/haushalt/abschnitte";
 import { SchrittKicker, SchrittWeiter } from "@/components/haushalt/schritt-weiter";
 import { SchrittPfad } from "@/components/haushalt/schritt-pfad";
 import { Seitenbuehne, SeitenbuehneLaedt, ZaehlZahl } from "@/components/haushalt/seitenbuehne";
-import { KonzernAbschnitt } from "@/components/haushalt/section-konzern";
-import { GesellschaftenAbschnitt } from "@/components/haushalt/section-gesellschaften";
+import { KONZERN_URL, KonzernAbschnitt, konzernBestand } from "@/components/haushalt/section-konzern";
+import {
+  BETEILIGUNGEN_URL, GesellschaftenAbschnitt, gesellschaftenBestand,
+} from "@/components/haushalt/section-gesellschaften";
+import type { KonzernDaten } from "@/lib/haushalt-konzern";
+import type { BeteiligungsDaten } from "@/lib/haushalt-beteiligungen";
 import { BetriebeAbschnitt } from "@/components/haushalt/section-betriebe";
 import { GebuehrenAbschnitt } from "@/components/haushalt/section-fees";
 
@@ -59,14 +63,15 @@ const MARKEN = [
 function KonzernSeiteInner() {
   const { data, loading } = useFetch<HaushaltAuswahl<typeof FELDER[number]>>(
     haushaltUrl(FELDER));
-  // Die Zahlen der Bühne kommen aus den Abschnitten selbst (`onBestand`) —
-  // dieselben Antworten, die unten Anteilsbalken und Gesellschafts-Liste
-  // tragen. Kein zweiter Abruf, keine zweite Wahrheit.
+  // Die Zahlen der Bühne rechnet die Seite mit den Funktionen der Abschnitte
+  // aus denselben Antworten, die unten Anteilsbalken und Gesellschafts-Liste
+  // tragen (geteilt: kein zweiter Abruf, keine zweite Wahrheit). So steht die
+  // Bühne schon im Server-HTML.
   // `undefined` = lädt, `null` = entschieden nichts — dann keine Bühne.
-  const [kern, setKern] = useState<{ anteil: number; year: number } | null | undefined>(undefined);
-  const [bericht, setBericht] = useState<{
-    gesellschaften: number; indicators: number; von: number; bis: number;
-  } | null | undefined>(undefined);
+  const konzern = useFetch<KonzernDaten>(KONZERN_URL, { shared: true });
+  const beteiligungen = useFetch<BeteiligungsDaten>(BETEILIGUNGEN_URL, { shared: true });
+  const kern = konzern.loading ? undefined : konzernBestand(konzern.data);
+  const bericht = beteiligungen.loading ? undefined : gesellschaftenBestand(beteiligungen.data);
 
   // Die Adressen der Pläne, die die Betriebs-Karten zeigen — aus den KARTEN,
   // nicht aus dem Jahrgang: Den Stadthafen gibt es seit 2020 nicht mehr, die
@@ -149,11 +154,11 @@ function KonzernSeiteInner() {
         <Abschnitte marken={MARKEN} />
 
         <section id="summe" className={ANKER_KLASSE}>
-          <KonzernAbschnitt onBestand={setKern} />
+          <KonzernAbschnitt />
         </section>
 
         <section id="gesellschaften" className={`${ANKER_KLASSE} border-t border-border pt-4`}>
-          <GesellschaftenAbschnitt onBestand={setBericht} />
+          <GesellschaftenAbschnitt />
         </section>
 
         <section id="betriebe" className={`${ANKER_KLASSE} border-t border-border pt-4`}>

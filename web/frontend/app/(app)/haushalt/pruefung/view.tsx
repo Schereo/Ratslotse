@@ -14,7 +14,6 @@
 // Der Rahmen liegt hier, der Inhalt in den beiden `section-*.tsx` (die
 // Begründung steht im Kopf von `section-termine.tsx`).
 
-import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { QuellenSchluessel } from "@/lib/haushalt-quellen";
@@ -23,7 +22,9 @@ import { Abschnitte, ANKER_KLASSE } from "@/components/haushalt/abschnitte";
 import { SchrittKicker, SchrittWeiter } from "@/components/haushalt/schritt-weiter";
 import { SchrittPfad } from "@/components/haushalt/schritt-pfad";
 import { Seitenbuehne, SeitenbuehneLaedt, ZaehlZahl } from "@/components/haushalt/seitenbuehne";
-import { PruefungAbschnitt } from "@/components/haushalt/section-pruefung";
+import { PRUEFBERICHT_URL, PruefungAbschnitt, pruefungBestand } from "@/components/haushalt/section-pruefung";
+import { useFetch } from "@/lib/use-fetch";
+import type { PruefberichtDaten } from "@/lib/haushalt-pruefung";
 import { KennzahlenAbschnitt } from "@/components/haushalt/section-indicators";
 
 /** Ausgeschrieben, nicht zusammengesetzt: `tests/test_quellen_dokumente.py`
@@ -36,13 +37,10 @@ const MARKEN = [
 ];
 
 function PruefungInner() {
-  // Die Zahlen der Bühne kommen aus dem Feststellungs-Abschnitt selbst
-  // (`onBestand`) — dieselbe Antwort, die unten die KettenMatrix trägt.
-  const [balance, setBestand] = useState<{
-    gesamt: number;
-    jeJahr: { year: number; count: number }[];
-    ohneBericht: number[];
-  } | null | undefined>(undefined);
+  // Die Zahlen der Bühne: dieselbe Antwort, die unten die KettenMatrix trägt,
+  // mit der Funktion des Abschnitts gerechnet — so schon im Server-HTML.
+  const bericht = useFetch<PruefberichtDaten>(PRUEFBERICHT_URL, { shared: true });
+  const balance = bericht.loading ? undefined : pruefungBestand(bericht.data);
   return (
     // KEIN `year` am Kontext. Die beiden Abschnitte führen verschiedene
     // Jahrgänge — der Prüfbericht den gewählten (`?year=`), die Kennzahlen den
@@ -124,7 +122,7 @@ function PruefungInner() {
         <Abschnitte marken={MARKEN} />
 
         <section id="feststellungen" className={ANKER_KLASSE}>
-          <PruefungAbschnitt onBestand={setBestand} />
+          <PruefungAbschnitt />
         </section>
 
         <section id="indicators" className={`${ANKER_KLASSE} border-t border-border pt-4`}>

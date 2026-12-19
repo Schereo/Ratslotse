@@ -49,6 +49,16 @@ async function axeBefunde(page: Page, { warteNetz = true }: { warteNetz?: boolea
     await page.waitForLoadState("networkidle");
   }
   await warteAufFrames(page);
+  // Running transitions straight to their end, otherwise axe measures in the
+  // middle of one: in light mode the waypoint cards on /haushalt fade in
+  // (`data-reveal`, 700 ms) and failed 38 times at half opacity — locally in
+  // three of four runs, independent of any change; in dark mode the colour
+  // transitions between light and dark contrast.
+  await page.evaluate(() => {
+    for (const anim of document.getAnimations({ subtree: true })) {
+      if (anim instanceof CSSTransition) anim.finish();
+    }
+  });
   await page.addScriptTag({ content: AXE });
   return page.evaluate(async ({ regeln, ausnahmen }) => {
     // @ts-expect-error — axe hängt sich ans Fenster.
@@ -84,13 +94,7 @@ async function pruefeSeiten(page: Page, seiten: string[]) {
 
     await page.emulateMedia({ colorScheme: "dark" });
     await page.waitForFunction(() => document.documentElement.classList.contains("dark"));
-    // Farbübergänge (transition-colors) sofort zu Ende führen, sonst misst axe
-    // mitten zwischen hellem und dunklem Kontrast.
-    await page.evaluate(() => {
-      for (const anim of document.getAnimations({ subtree: true })) {
-        if (anim instanceof CSSTransition) anim.finish();
-      }
-    });
+    // Die Farbübergänge (transition-colors) führt `axeBefunde` zu Ende.
     const dunkel = await axeBefunde(page, { warteNetz: false });
     expect.soft(dunkel, meldung(`${seite} (dark)`, dunkel)).toEqual([]);
   }

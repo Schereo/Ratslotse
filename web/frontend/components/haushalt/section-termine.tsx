@@ -68,7 +68,7 @@
 // `/council/budget/documents`), kein Termin. Ohne diese Messgrundlage
 // entfällt die Station — geraten wird nicht.
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, ExternalLink } from "lucide-react";
 import { useFetch } from "@/lib/use-fetch";
@@ -90,22 +90,63 @@ import { ScrollZeile } from "@/components/ui/scroll-zeile";
 
 
 
-export function TermineAbschnitt({ onBestand }: {
-  /** Meldet den nächsten künftigen Termin der Beratungsfolge nach oben — die
-   *  Seitenbühne im Kopf rechnet ihre Tage aus derselben Antwort wie der
-   *  Zeitstrahl (H5-02). `null`, wenn keiner im Kalender steht: Die Bühne
-   *  erfindet dann keinen. */
-  onBestand?: (b: {
-    naechster: { date: string; committee: string } | null;
-    /** Die vier Phasen des jüngsten Haushaltswegs, für den Phasen-Strahl der
-     *  Bühne (Tim, 26.08.: „der Zeitstrahl sollte wenigstens anzeigen, wo wir
-     *  uns befinden, welche Phasen es gerade gibt"). Aus derselben Runde, die
-     *  der große Zeitstrahl unten zeichnet. */
-    phasen: { title: string; date: string | null; erledigt: boolean; aktuell: boolean }[];
-    year: number;
-  }) => void;
-} = {}) {
-  const { data, loading } = useFetch<WegDaten>("/council/budget/journey");
+export const WEG_URL = "/council/budget/journey";
+
+/** The stage's values from the same answer as the timeline (H5-02): the next
+ *  future date of the deliberation sequence — `null` if none is in the
+ *  calendar; the stage then invents none — and the four phases of the latest
+ *  budget path, for the stage's phase strip (Tim, 26.08.: "the timeline should
+ *  at least show where we are, which phases there are"). A pure function, so
+ *  the stage is in the server HTML too (see `konzernBestand`). `heute` is the
+ *  Berlin day at noon UTC, the same value on server and browser. */
+export function termineBestand(data: WegDaten | null, heute: Date): {
+  naechster: { date: string; committee: string } | null;
+  phasen: { title: string; date: string | null; erledigt: boolean; aktuell: boolean }[];
+  year: number;
+} {
+  if (!data?.rounds.length) return { naechster: null, phasen: [], year: 0 };
+  const tag = `${heute.getFullYear()}-${String(heute.getMonth() + 1).padStart(2, "0")}-${String(heute.getDate()).padStart(2, "0")}`;
+  const kommend = data.rounds
+    .flatMap((r) => r.stationen)
+    .filter((st) => st.date >= tag)
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  // Die Phasen der jüngsten Runde — dieselben vier Stationen, die der
+  // Zeitstrahl unten ausführlich zeichnet. „erledigt" heißt: liegt hinter
+  // uns; „aktuell" ist die erste, die es nicht ist. Das Haushaltsjahr gilt
+  // als erreicht, sobald der Rat beschlossen hat.
+  const r = data.rounds[data.rounds.length - 1];
+  const ratsbeschluss = [...r.stationen]
+    .filter((st) => st.role === "Entscheidung" && st.result
+      && !/zurückgestellt|abgesetzt|vertagt/i.test(st.result))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .at(-1) ?? null;
+  const roh = [
+    { title: "Einbringung", date: r.einbringung?.date ?? null },
+    { title: r.fachausschuesse ? `Beratung, ${r.fachausschuesse.count}\u00d7` : "Beratung",
+      date: r.fachausschuesse?.bis ?? null },
+    { title: "Beschluss im Rat", date: ratsbeschluss?.date ?? null },
+    { title: `Haushaltsjahr ${r.year}`, date: `${r.year}-01-01` },
+  ];
+  const erledigt = roh.map((ph) => ph.date != null && ph.date <= tag);
+  const laufend = erledigt.findIndex((e) => !e);
+  const phasen = roh.map((ph, i) => ({
+    ...ph,
+    erledigt: erledigt[i],
+    // Läuft alles schon: die letzte Phase (das Haushaltsjahr) ist die,
+    // in der wir gerade stecken.
+    aktuell: laufend === -1 ? i === roh.length - 1 : i === laufend,
+  }));
+  return {
+    naechster: kommend[0]
+      ? { date: kommend[0].date, committee: kommend[0].committee } : null,
+    phasen,
+    year: r.year,
+  };
+}
+
+export function TermineAbschnitt() {
+  const { data, loading } = useFetch<WegDaten>(WEG_URL, { shared: true });
   // Dieselbe Adresse wie im `Quellenkontext` der Seite — geteilt, sonst
   // fragte /haushalt/mitreden das Verzeichnis zweimal.
   const { data: dokumente } = useFetch<DokumenteAntwort>(DOCUMENTS_URL, { shared: true });
@@ -120,48 +161,6 @@ export function TermineAbschnitt({ onBestand }: {
     return new Date(`${tag}T12:00:00Z`);
   }, []);
 
-  useEffect(() => {
-    if (!onBestand || loading) return;
-    if (!data?.rounds.length) { onBestand({ naechster: null, phasen: [], year: 0 }); return; }
-    const tag = `${heute.getFullYear()}-${String(heute.getMonth() + 1).padStart(2, "0")}-${String(heute.getDate()).padStart(2, "0")}`;
-    const kommend = data.rounds
-      .flatMap((r) => r.stationen)
-      .filter((st) => st.date >= tag)
-      .sort((a, b) => a.date.localeCompare(b.date));
-
-    // Die Phasen der jüngsten Runde — dieselben vier Stationen, die der
-    // Zeitstrahl unten ausführlich zeichnet. „erledigt" heißt: liegt hinter
-    // uns; „aktuell" ist die erste, die es nicht ist. Das Haushaltsjahr gilt
-    // als erreicht, sobald der Rat beschlossen hat.
-    const r = data.rounds[data.rounds.length - 1];
-    const ratsbeschluss = [...r.stationen]
-      .filter((st) => st.role === "Entscheidung" && st.result
-        && !/zurückgestellt|abgesetzt|vertagt/i.test(st.result))
-      .sort((a, b) => a.date.localeCompare(b.date))
-      .at(-1) ?? null;
-    const roh = [
-      { title: "Einbringung", date: r.einbringung?.date ?? null },
-      { title: r.fachausschuesse ? `Beratung, ${r.fachausschuesse.count}\u00d7` : "Beratung",
-        date: r.fachausschuesse?.bis ?? null },
-      { title: "Beschluss im Rat", date: ratsbeschluss?.date ?? null },
-      { title: `Haushaltsjahr ${r.year}`, date: `${r.year}-01-01` },
-    ];
-    const erledigt = roh.map((ph) => ph.date != null && ph.date <= tag);
-    const laufend = erledigt.findIndex((e) => !e);
-    const phasen = roh.map((ph, i) => ({
-      ...ph,
-      erledigt: erledigt[i],
-      // Läuft alles schon: die letzte Phase (das Haushaltsjahr) ist die,
-      // in der wir gerade stecken.
-      aktuell: laufend === -1 ? i === roh.length - 1 : i === laufend,
-    }));
-    onBestand({
-      naechster: kommend[0]
-        ? { date: kommend[0].date, committee: kommend[0].committee } : null,
-      phasen,
-      year: r.year,
-    });
-  }, [onBestand, loading, data, heute]);
 
   if (loading) {
     return <div className="py-16 text-center text-sm text-muted-foreground">Wird geladen …</div>;

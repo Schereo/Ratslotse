@@ -47,7 +47,7 @@
 // Beleg als Messwert — aber nicht als Absatz auf der Seite. Was hier steht,
 // ist die Quelle, was unsere eigene Rechnung ist, und wo die Zahlen enden.
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronRight } from "lucide-react";
@@ -146,29 +146,28 @@ function Rang({ row, skala, aufVorhaben, vorhandene }: {
   );
 }
 
-export function InvestitionsplanAbschnitt({ onBestand }: {
-  /** Meldet den Vorhaben-Bestand des Investitionsprogramms nach oben — die
-   *  Seitenbühne im Kopf zählt dieselben Maßnahmen wie die Vorhaben-Listen
-   *  dieses Abschnitts, aus derselben Antwort (H5-02). Über alle Jahrgänge,
-   *  damit die Zahl nicht am Jahr-Umschalter hängt. */
-  onBestand?: (b: { vorhaben: number; von: number; bis: number } | null) => void;
-} = {}) {
+export const PROGRAMM_URL = "/council/budget/investment-programme";
+
+/** The measure holdings of the investment programme — the stage in the head
+ *  counts the same measures as this section's lists, from the same answer
+ *  (H5-02). Over all years, so the number does not hang on the year switch.
+ *  A pure function, so the stage is in the server HTML too. */
+export function planBestand(programm: ProgrammDaten | null): { vorhaben: number; von: number; bis: number } | null {
+  if (!programm?.measures.length || !programm.years.length) return null;
+  return {
+    vorhaben: programm.measures.length,
+    von: Math.min(...programm.years),
+    bis: Math.max(...programm.years),
+  };
+}
+
+export function InvestitionsplanAbschnitt() {
   const { data, loading } = useFetch<InvestitionenDaten>(INVESTMENTS_URL, { shared: true });
   // Die Vorhaben kommen aus einer anderen Quelle (Haushaltsplan statt
   // Open-Data-Portal) und reichen weiter zurück. Eigener Abruf, eigene
   // Jahresliste — zusammengelegt wäre einer von beiden immer beschnitten.
   const { data: programm, loading: programmLaedt } = useFetch<ProgrammDaten>(
-    "/council/budget/investment-programme");
-
-  useEffect(() => {
-    if (!onBestand || programmLaedt) return;
-    if (!programm?.measures.length || !programm.years.length) { onBestand(null); return; }
-    onBestand({
-      vorhaben: programm.measures.length,
-      von: Math.min(...programm.years),
-      bis: Math.max(...programm.years),
-    });
-  }, [onBestand, programm, programmLaedt]);
+    PROGRAMM_URL, { shared: true });
   const years = useMemo(() => [...(data?.years ?? [])].sort((a, b) => a - b), [data]);
   const [year, setJahr] = useState<number | null>(null);
   const aktJahr = year ?? (years.length ? years[years.length - 1] : null);

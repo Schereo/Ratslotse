@@ -240,7 +240,9 @@ function Leiste({ row, basis, nachkomma, restLabel, mark }: {
               onFocus={() => setSchwebt(i)}
               onBlur={() => setSchwebt((v) => (v === i ? null : v))}
               className={cn(
-                "gb-zeile inline-flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[11px] text-foreground/80",
+                // min-h-6: 24 px target (WCAG 2.5.8) — with py-0.5 the rows
+                // were 21 px high and 2 px apart.
+                "gb-zeile inline-flex min-h-6 cursor-default items-center gap-1.5 rounded-md px-1.5 text-[11px] text-foreground/80",
                 "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
                 schwebt === i && "font-semibold text-foreground",
               )}

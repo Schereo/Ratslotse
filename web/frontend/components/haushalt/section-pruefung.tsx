@@ -60,7 +60,7 @@
 // Nichts davon rührt an den Wortlaut oder an den Deeplink je Feststellung —
 // Textziffer und Seite sind der halbe Wert dieser Seite.
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChevronRight, ExternalLink } from "lucide-react";
@@ -195,32 +195,32 @@ function alsMatrixKetten(ketten: Kette[], jahreAnzahl: number): MatrixKette[] {
   });
 }
 
-export function PruefungAbschnitt({ onBestand }: {
-  /** Meldet die Zählung aller Feststellungen nach oben — die Seitenbühne im
-   *  Kopf zeigt dieselben Balken wie die KettenMatrix, aus derselben Antwort
-   *  (H5-02). `ohneBericht` sind die Jahrgänge mit Abschluss, aber ohne
-   *  Schlussbericht — die Lücke gehört in den Kopf, nicht in die Fußnote. */
-  onBestand?: (b: {
-    gesamt: number;
-    jeJahr: { year: number; count: number }[];
-    ohneBericht: number[];
-  } | null) => void;
-} = {}) {
-  const gewaehltesJahr = Number(useSearchParams().get("year")) || null;
-  const { data, loading } = useFetch<PruefberichtDaten>("/council/budget/audit-reports");
+export const PRUEFBERICHT_URL = "/council/budget/audit-reports";
 
-  useEffect(() => {
-    if (!onBestand || loading) return;
-    if (!data?.findings.length) { onBestand(null); return; }
-    onBestand({
-      gesamt: data.findings.length,
-      jeJahr: data.years.map((j) => ({
-        year: j,
-        count: data.findings.filter((f) => f.year === j).length,
-      })),
-      ohneBericht: data.without_report,
-    });
-  }, [onBestand, data]);
+/** The count of all findings — the page's stage shows the same bars as the
+ *  chain matrix, from the same answer (H5-02). `ohneBericht` are the years
+ *  with accounts but without a final report: the gap belongs in the head, not
+ *  in a footnote. A pure function, so the stage renders on the server too
+ *  (see `konzernBestand`). */
+export function pruefungBestand(data: PruefberichtDaten | null): {
+  gesamt: number;
+  jeJahr: { year: number; count: number }[];
+  ohneBericht: number[];
+} | null {
+  if (!data?.findings.length) return null;
+  return {
+    gesamt: data.findings.length,
+    jeJahr: data.years.map((j) => ({
+      year: j,
+      count: data.findings.filter((f) => f.year === j).length,
+    })),
+    ohneBericht: data.without_report,
+  };
+}
+
+export function PruefungAbschnitt() {
+  const gewaehltesJahr = Number(useSearchParams().get("year")) || null;
+  const { data, loading } = useFetch<PruefberichtDaten>(PRUEFBERICHT_URL, { shared: true });
   // Der Filter des Jahresberichts. Zustand statt URL-Parameter: Ein geteilter
   // Link soll den Bericht zeigen, wie er ist — vollständig.
   const [nurSchwer, setNurSchwer] = useState(false);
