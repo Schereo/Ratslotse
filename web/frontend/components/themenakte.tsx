@@ -15,6 +15,7 @@ import { ArrowRight, ChevronDown, ExternalLink, FolderOpen } from "lucide-react"
 import { OutcomeDot } from "@/components/decision-ui";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
 import { KiStern } from "@/components/ki-stern";
+import { useAuth } from "@/lib/auth";
 import { fragenHref, themaHref } from "@/lib/routes";
 import type { DecisionOutcome } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -254,5 +255,35 @@ export function ThemenakteVerweis({ akte, className }: { akte: ThemenakteLink; c
       </span>
       <ArrowRight className="h-4 w-4 shrink-0 text-primary transition-transform group-hover/verweis:translate-x-0.5" aria-hidden />
     </Link>
+  );
+}
+
+/** The whole page. Signed in, „Frag den Rat“ leads — the question is what
+ *  people come for, and the whole dossier answers it. For guests and crawlers
+ *  the stations come first; the server renders exactly that order (`gast`), so
+ *  nothing moves once the account is known. `children`: what the topic itself
+ *  still brings (map, related topics). */
+export function ThemenakteSeite({ akte, gast, kopfzeile, children }: {
+  akte: Themenakte; gast: boolean; kopfzeile: React.ReactNode; children?: React.ReactNode;
+}) {
+  const { user, loading } = useAuth();
+  const frageZuerst = !gast && (loading || Boolean(user));
+  const frage = <ThemenakteFrage akte={akte} />;
+  return (
+    <div className="mx-auto max-w-3xl weit:max-w-[1480px]">
+      {kopfzeile}
+      <ThemenakteKopf akte={akte} />
+      <div className="mt-7 weit:grid weit:grid-cols-[minmax(0,1fr)_minmax(0,560px)] weit:items-start weit:gap-x-10">
+        <div className="min-w-0 space-y-8">
+          {frageZuerst && frage}
+          <ThemenakteMeilensteine akte={akte} />
+          {!frageZuerst && frage}
+        </div>
+        <div className="mt-8 min-w-0 space-y-8 weit:mt-0">
+          <ThemenakteTeilthemen akte={akte} />
+          {children}
+        </div>
+      </div>
+    </div>
   );
 }

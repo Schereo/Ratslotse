@@ -17,11 +17,7 @@ import { themaHref } from "@/lib/routes";
 import { ShareButton } from "@/components/share-button";
 import { useZurueck } from "@/lib/zurueck";
 import { SchulBlock } from "@/components/schul-block";
-import { useAuth } from "@/lib/auth";
-import {
-  ThemenakteFrage, ThemenakteKopf, ThemenakteMeilensteine, ThemenakteTeilthemen, ThemenakteVerweis,
-  type Themenakte,
-} from "@/components/themenakte";
+import { ThemenakteSeite, ThemenakteVerweis, type Themenakte } from "@/components/themenakte";
 
 // Leaflet needs `window` → load the map client-only.
 const EntityMap = dynamic(() => import("@/components/entity-map").then((m) => m.EntityMap), {
@@ -83,37 +79,6 @@ function RelatedThemes({ related }: { related: RelatedEntity[] }) {
   );
 }
 
-/** The page of a curated dossier (flag `themenseiten`). Signed in, „Frag den
- *  Rat“ leads — the question is what people come for, and the whole dossier
- *  answers it. For guests and crawlers the stations come first; the server
- *  renders exactly that order (`initialDossier` only exists for guests), so
- *  nothing moves once the account is known. */
-function ThemenakteSeite({ data, akte, gast, kopfzeile }: {
-  data: EntityDetail; akte: Themenakte; gast: boolean; kopfzeile: React.ReactNode;
-}) {
-  const { user, loading } = useAuth();
-  const frageZuerst = !gast && (loading || Boolean(user));
-  const frage = <ThemenakteFrage akte={akte} />;
-  return (
-    <div className="mx-auto max-w-3xl weit:max-w-[1480px]">
-      {kopfzeile}
-      <ThemenakteKopf akte={akte} />
-      <div className="mt-7 weit:grid weit:grid-cols-[minmax(0,1fr)_minmax(0,560px)] weit:items-start weit:gap-x-10">
-        <div className="min-w-0 space-y-8">
-          {frageZuerst && frage}
-          <ThemenakteMeilensteine akte={akte} />
-          {!frageZuerst && frage}
-        </div>
-        <div className="mt-8 min-w-0 space-y-8 weit:mt-0">
-          <ThemenakteTeilthemen akte={akte} />
-          {data.geo && <EntityMap geo={data.geo} name={akte.title} />}
-          <RelatedThemes related={data.related ?? []} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function EntityInner({ initial, initialDossier }: {
   initial?: Initial<EntityDetail>; initialDossier?: Initial<Themenakte>;
 }) {
@@ -153,7 +118,12 @@ function EntityInner({ initial, initialDossier }: {
   );
   // If the dossier did not load, the plain topic page below still stands.
   if (link && dossier.data) {
-    return <ThemenakteSeite data={data} akte={dossier.data} gast={Boolean(initialDossier)} kopfzeile={kopfzeile} />;
+    return (
+      <ThemenakteSeite akte={dossier.data} gast={Boolean(initialDossier)} kopfzeile={kopfzeile}>
+        {data.geo && <EntityMap geo={data.geo} name={dossier.data.title} />}
+        <RelatedThemes related={data.related ?? []} />
+      </ThemenakteSeite>
+    );
   }
   return (
     <div className="mx-auto max-w-3xl weit:max-w-[1480px]">
