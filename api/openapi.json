@@ -4324,6 +4324,203 @@
         "title": "AdminSeries",
         "type": "object"
       },
+      "AdminUeberblick": {
+        "description": "The admin overview (``app/ueberblick.py``): findings, open items, the\nweek against the weeks before, and the checks that found nothing.",
+        "properties": {
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/AdminUeberblickBefund"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "guest_visits": {
+            "title": "Guest Visits",
+            "type": "integer"
+          },
+          "open_items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminUeberblickOffen"
+            },
+            "title": "Open Items",
+            "type": "array"
+          },
+          "quiet": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Quiet",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/AdminUeberblickZeile"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "single_page_direct": {
+            "title": "Single Page Direct",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "week_ends": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Week Ends",
+            "type": "array"
+          }
+        },
+        "required": [
+          "week_ends",
+          "rows",
+          "guest_visits",
+          "single_page_direct",
+          "findings",
+          "open_items",
+          "quiet"
+        ],
+        "title": "AdminUeberblick",
+        "type": "object"
+      },
+      "AdminUeberblickBefund": {
+        "description": "Something a rule flagged. ``view`` is the admin view that shows it.",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "route": {
+            "title": "Route",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "route_count": {
+            "title": "Route Count",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          },
+          "view": {
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "title",
+          "detail",
+          "view",
+          "route",
+          "route_count"
+        ],
+        "title": "AdminUeberblickBefund",
+        "type": "object"
+      },
+      "AdminUeberblickOffen": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "view": {
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "count",
+          "title",
+          "view"
+        ],
+        "title": "AdminUeberblickOffen",
+        "type": "object"
+      },
+      "AdminUeberblickZeile": {
+        "description": "One figure of the weekly comparison.",
+        "properties": {
+          "change": {
+            "title": "Change",
+            "type": "number"
+          },
+          "current": {
+            "title": "Current",
+            "type": "number"
+          },
+          "good": {
+            "title": "Good",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "mean4": {
+            "title": "Mean4",
+            "type": "number"
+          },
+          "previous": {
+            "title": "Previous",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "unit",
+          "good",
+          "values",
+          "current",
+          "previous",
+          "change",
+          "mean4"
+        ],
+        "title": "AdminUeberblickZeile",
+        "type": "object"
+      },
       "AdminUnread": {
         "properties": {
           "total": {
@@ -25946,6 +26143,19 @@
             "title": "Client",
             "type": "string"
           },
+          "entry": {
+            "maxLength": 10,
+            "title": "Entry",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entry_logged_in": {
+            "default": false,
+            "title": "Entry Logged In",
+            "type": "boolean"
+          },
           "first": {
             "default": false,
             "title": "First",
@@ -25969,6 +26179,11 @@
             "maxLength": 200,
             "title": "Route",
             "type": "string"
+          },
+          "second": {
+            "default": false,
+            "title": "Second",
+            "type": "boolean"
           },
           "utm": {
             "maxLength": 60,
@@ -44984,6 +45199,28 @@
           }
         },
         "summary": "Admin News Test",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/overview": {
+      "get": {
+        "description": "What stands out, what is waiting, and the week against the weeks\nbefore — the start page of the admin area (``app/ueberblick.py``).\n\nOperator and test accounts are left out of every account figure. Nothing\nhere names an account.",
+        "operationId": "ueberblick_api_admin_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUeberblick"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Ueberblick",
         "tags": [
           "admin"
         ]

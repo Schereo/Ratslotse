@@ -273,6 +273,15 @@ Auf dev sperrt `robots.ts` weiterhin alles.
   (`lib/aufrufe-melden.ts`). Der Server macht daraus Google, Bing, ChatGPT,
   Perplexity, E-Mail, direkt … und verwirft den Rest (Tabelle
   `visit_sources`).
+- **Ging der Besuch weiter?** Die zweite, andere Seite eines Tabs wird einmal
+  gemeldet, zusammen mit der Angabe, ob der Tab ohne Verweis begann (`direct`)
+  oder nicht (`other`); beides hält der Browser nur in der Tab-Marke. Daraus
+  entsteht je Tag die Zahl der Besuche und derer mit zweiter Seite (Tabelle
+  `visit_depth`). Der Überblick im Admin-Panel (`GET /api/admin/overview`)
+  zeigt Besuche mit einer Seite ohne Verweis neben den Seitenaufrufen ohne
+  Konto: So sehen ein Lesezeichen und ein nicht erkanntes Programm aus, die
+  Zahl wird deshalb ausgewiesen und nicht herausgerechnet. Ein Browser, der
+  sich als automatisiert ausweist (`navigator.webdriver`), meldet nichts.
 - **Crawler-Abrufe.** Crawler führen kein JavaScript aus, der Zähler im
   Browser sieht sie also nie. Der Next-Proxy sieht jeden Abruf der offenen
   Ratsseiten, von `robots.txt`, den Sitemaps und `llms.txt`

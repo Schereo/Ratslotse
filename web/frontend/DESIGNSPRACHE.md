@@ -1167,8 +1167,19 @@ Sechs Hauptbereiche: Überblick, Nutzung, Menschen, Betrieb, Inhalte und
 Benchmarks.
 Unterpunkte erscheinen nur im gewählten Bereich. Hash-Links halten die
 Auswahl bei Neuladen und Zurücknavigation, auch im statischen App-Export.
-Kennzahlen im Überblick sind Einstiege in die vollständigen Auswertungen;
 Zeitraum und Grundgesamtheit stehen jeweils direkt an der Zahl.
+
+**Der Überblick ordnet, statt aufzuzählen** (seit 12/2026, Tims Befund: viele
+gleich große Zahlen, nicht erkennbar, ob etwas nicht stimmt). Oben
+*Auffälligkeiten* — nur was eine Regel mit Schwelle gemeldet hat — und *Offene
+Punkte*, die abzuarbeiten sind; jede Zeile führt in die Ansicht, die sie
+erklärt. Darunter der *Wochenvergleich*: je Kennzahl diese Woche, Vorwoche,
+die Veränderung als absolute Differenz mit Vorzeichen (aus 2 werden 4 neue
+Konten: „+2“, nicht „+100 %“), das Mittel der vier Vorwochen und acht Balken.
+**Was kein Problem hat, wird nicht groß gezeigt:** Jede Prüfung ohne Befund
+steht in einer einzigen kleinen Zeile „Unauffällig: …“, eine leere Liste
+entfällt ganz. Regeln und Schwellen stehen im Backend
+(`web/backend/app/ueberblick.py`).
 
 Neue Konten werden nach Registrierungswoche untersucht. Einrichtung, frühe
 Abos und erste Fragen sind unabhängige Merkmale, keine aufeinanderfolgenden
