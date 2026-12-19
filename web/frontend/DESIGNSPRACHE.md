@@ -571,11 +571,21 @@ iOS-Schrift.
     was der Bau kostet, wie er bezahlt wird und was die Stadt jedes Jahr
     zuschießt; Kapitel und Blöcke wiederholen sie nicht. Drei Karten stehen ab
     `@5xl` nebeneinander, in zwei Spalten nimmt die dritte die ganze Zeile.
-  - **Stimmen aus dem Rat:** Karten mit Name, Partei-Punkt und Fraktion und
-    dem Wortbeitrag aus dem Protokoll, ab `@5xl` vier nebeneinander. Kommen
-    alle aus einer Sitzung, steht sie einmal im Kopf statt auf jeder Karte. Es
-    sind automatische Zusammenfassungen, also **ohne Anführungszeichen**, mit
-    KI-Stern an der Überschrift.
+  - **Stimmen aus dem Rat:** die entscheidende Debatte, **nach Fraktionen
+    gebündelt** in einer Karte, durch Haarlinien getrennt. Je Fraktion links
+    Partei-Punkt, Name, Haltung als Wort (`HALTUNG_BADGE` aus „Frag den Rat“),
+    Zahl der Beiträge und ein, zwei kuratierte Sätze zur Position; rechts
+    **alle**, die für sie gesprochen haben: Name und die automatische
+    Zusammenfassung in zwei Zeilen. Ab `@4xl` stehen beide Spalten
+    nebeneinander, die linke bleibt beim Lesen stehen. Ein Klick auf einen
+    Beitrag klappt **an Ort und Stelle** den Absatz aus dem Protokoll auf
+    (Kicker „Im Protokoll“, einmal für die ganze Debatte nachgeladen) mit Link
+    auf die Protokollseite — nie ein Sprung auf eine Seite, auf der der Beitrag
+    nicht steht. Namen und Fraktionen sind die des Sitzungstags
+    (Anwesenheitsliste). Die Sitzung steht einmal im Kopf; Fraktionen ohne
+    Wortbeitrag nennt die Fußzeile. Die Kurztexte sind automatische
+    Zusammenfassungen, also **ohne Anführungszeichen**, mit KI-Stern an der
+    Überschrift; der Protokollabsatz ist der Wortlaut des Protokolls.
   - **Tiefer einlesen:** die Tiefe unter dem Überblick als Kapitel in einer
     Karte, durch Haarlinien getrennt. Je Kapitel immer sichtbar: Nummer in Mono
     („01“), Titel in Bricolage 17 und die **Frage, die ein Leser mitbringt**,

@@ -86,6 +86,7 @@ from ..antworten import (SitemapPeople, DecisionFeed, FeedDecision, MemberDirect
                          SitemapYearPages, Speeches,
                          SSE_ERKLAERUNG, SSE_FRAGE, SSE_PARTEIEN, SSE_RECHERCHE,
                          TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThemenakteDetail,
+                         ThemenakteWortlaut, ThemenakteWortlaute,
                          ThisWeek, TodayBriefing, TrendData)
 from ..clients import client_kind
 from ..election import answer_context as election_answer
@@ -5276,6 +5277,26 @@ def themenakte(key: str, store: CouncilStore = Depends(get_council_store)) -> Th
     if not page_images.available():
         data["bilder"], data["bildnachweis"] = [], None
     return cast(ThemenakteDetail, data)
+
+
+@router.get("/themenakte/{key}/debatte")
+def themenakte_debatte(key: str, store: CouncilStore = Depends(get_council_store)) -> ThemenakteWortlaute:
+    """The wording of the minutes for the speeches under "Stimmen aus dem
+    Rat" — the page fetches it when someone opens a speech, so the topic
+    payload stays small (23 passages are about 28 KB).
+
+    Public like the page itself: the text comes from the public part of the
+    minutes, and only for the one debate curated in
+    ``council/themenakten.py`` — no client names a session or a point.
+    """
+    if not features.an("themenseiten"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    from council import themenakten as _themenakten
+
+    dossier = _themenakten.get_dossier(key) or _themenakten.get_dossier_by_page_slug(key)
+    if dossier is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    return {"beitraege": cast("list[ThemenakteWortlaut]", _themenakten.debate_passages(store, dossier))}
 
 
 #: Widths of a topic picture: 640 for a phone and the small views, 1280 for

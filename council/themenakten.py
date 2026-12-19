@@ -48,6 +48,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
+from council import minutes_passages
+
 log = logging.getLogger("council.themenakten")
 
 #: Vorlagen-Titel-Muster für Routine-Vorlagen einer Gesellschaft, die in einer
@@ -311,18 +313,27 @@ class DossierImage:
 
 
 @dataclass(frozen=True)
-class Voice:
-    """One speech from the minutes for "Stimmen aus dem Rat". Named by
-    session, agenda point and speaker — speech ids change whenever the
-    minutes are extracted again. ``name`` and ``party`` are curated because
-    the minutes mostly carry the surname only."""
+class DebatePosition:
+    """What one council group stood for in the curated debate, in one or two
+    sentences written from its speeches in the minutes. ``party`` is spelled
+    as in the attendance list of that session; ``stance`` is ``"dafür"``,
+    ``"dagegen"`` or empty."""
+
+    party: str
+    stance: str
+    text: str
+
+
+@dataclass(frozen=True)
+class Debate:
+    """The decisive debate for "Stimmen aus dem Rat": one agenda point of one
+    session. The speeches, the speakers' full names and their groups on that
+    day come from the minutes; only the positions are curated."""
 
     ksinr: int
     top: str
-    speaker: str
-    name: str
-    party: str
     matter_key: str = ""
+    positions: tuple[DebatePosition, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -370,8 +381,8 @@ class Themenakte:
     image_credit: str = ""
     #: Base file whose decision carries the attachment — the credit links there.
     image_matter_key: str = ""
-    #: A few speeches from the decisive debate, different positions.
-    voices: tuple[Voice, ...] = ()
+    #: The decisive debate: every speech, bundled by council group.
+    debate: Debate | None = None
     #: Curated short example questions for "Frag den Rat" on the topic page.
     beispielfragen: tuple[str, ...] = ()
 
@@ -833,13 +844,50 @@ STADION_THEMENAKTE = Themenakte(
     ),
     image_credit="Visualisierungen: Stadion Oldenburg GmbH & Co. KG",
     image_matter_key="v:26/0396",
-    # The debate before the building contract (Rat, 01.06.2026, Ö 6.1): the
-    # mayor, the largest group in favour, two against.
-    voices=(
-        Voice(4692, "6.1", "Krogmann", "Jürgen Krogmann", "Oberbürgermeister", "v:26/0396"),
-        Voice(4692, "6.1", "Beerheide", "Nicolai Beerheide", "Bündnis 90/Die Grünen", "v:26/0396"),
-        Voice(4692, "6.1", "Prange", "Ulf Prange", "SPD", "v:26/0396"),
-        Voice(4692, "6.1", "Sander", "Andreas Sander", "Für Oldenburg", "v:26/0396"),
+    # The debate before the building contract (Rat, 01.06.2026, Ö 6.1, held
+    # together with the guarantee and the land transfer). Positions written
+    # from the 23 passages of the minutes; groups in the order of their size.
+    debate=Debate(
+        ksinr=4692, top="6.1", matter_key="v:26/0396",
+        positions=(
+            DebatePosition(
+                "Verwaltung", "",
+                "Wirbt für den Beschluss: Die Stadt behalte Eigentum und Kontrolle, ein Defizit der "
+                "Gesellschaft gleiche sie aus wie bei ihren anderen Gesellschaften. Der Vertrag mit "
+                "der Baufirma verstoße nicht gegen das Durchführungsverbot der EU."),
+            DebatePosition(
+                "Bündnis 90/Die Grünen", "dagegen",
+                "Lehnt ab: Die Stadt gleiche schon die Defizite anderer Gesellschaften aus, bei den "
+                "Sportstätten gebe es einen Sanierungsstau, und vor der Entscheidung der EU sei der "
+                "Beschluss nicht reif. Die Einnahmen blieben überwiegend bei der GmbH des VfB, "
+                "während die Stadt das Defizit trage."),
+            DebatePosition(
+                "SPD", "dafür",
+                "Stimmt zu: Der Preis sei vertretbar, das Modell mit einem Totalunternehmer halte "
+                "die Kosten stabil, und das Stadion solle mehr sein als eine Spielstätte für "
+                "Fußball. Zwei Redner kritisieren den Ton der Auseinandersetzung."),
+            DebatePosition(
+                "CDU", "dafür",
+                "Stimmt mehrheitlich zu: Die Kostengrenze habe gewirkt; dass sie um 1,9 Mio. € "
+                "überschritten wird, rechtfertige es nicht, das Projekt zu verhindern, sei aber "
+                "kein Freibrief für weitere Steigerungen."),
+            DebatePosition(
+                "BSW", "dafür",
+                "Befürwortet den Bau: Die Fraktion habe das Stadion in zwei Kommunalwahlkämpfen "
+                "gefordert; es stärke den Zusammenhalt und sei eine Investition in die Wirtschaft."),
+            DebatePosition(
+                "Für Oldenburg", "dagegen",
+                "Lehnt ab: Vor einer Freistellung durch die EU-Kommission dürfe der Auftrag nicht "
+                "vergeben werden, und die Haushaltslage lasse so hohe Ausgaben nicht zu."),
+            DebatePosition(
+                "FDP", "dafür",
+                "Stimmt zu: Das Verfahren mit einem Totalunternehmer sichere Tempo, Kosten und "
+                "Zeitplan. Die Stadiongesellschaft müsse dem Rat über Abweichungen berichten."),
+            DebatePosition(
+                "AfD", "dafür",
+                "Befürwortet den Bau als Investition in Stadtgesellschaft und regionale Wirtschaft "
+                "und fordert ein zentrales Controlling, begleitet vom Rechnungsprüfungsamt."),
+        ),
     ),
     beispielfragen=(
         "Wie ist der aktuelle Stand beim Stadionneubau?",
@@ -3187,15 +3235,68 @@ def _upcoming_days(store: Any, scope: DossierScope, today: date) -> list[dict[st
     return out
 
 
-def _first_sentences(text: str, limit: int) -> str:
-    """Whole sentences up to ``limit`` characters — at least the first."""
-    saetze = [x for x in _SENTENCE_SPLIT_RE.split(_clean_text(text)) if x]
-    out = ""
-    for satz in saetze:
-        if out and len(out) + 1 + len(satz) > limit:
-            break
-        out = f"{out} {satz}".strip()
+def _party_key(party: str | None) -> str:
+    """A group name for comparing: the minutes write "Bündnis 90/ Die Grünen"
+    with and without the blank."""
+    return re.sub(r"\s+", "", str(party or "")).lower()
+
+
+def debate_speeches(store: Any, debate: Debate) -> list[dict[str, Any]]:
+    """The speeches of the curated debate in the order of the minutes, each
+    with the speaker's full name and group **of that day** (attendance list
+    of the session — the register of persons only knows today's group), the
+    office for members of the administration, and the passage of the minutes
+    (``wortlaut``, ``None`` where it cannot be assigned)."""
+    if not hasattr(store, "wortbeitraege_am_punkt"):
+        return []
+    reden = [r for r in store.wortbeitraege_am_punkt(debate.ksinr, debate.top)
+             if _clean_text(r.get("text"))]
+    if not reden:
+        return []
+    anwesend: dict[str, list[dict[str, Any]]] = {}
+    for a in store.get_attendance(debate.ksinr):
+        anwesend.setdefault(minutes_passages.surname(a.get("name")), []).append(a)
+    raw = store.protocol_raw_text(debate.ksinr) or ""
+    wortlaute = minutes_passages.assign(
+        [r.get("speaker") for r in reden],
+        minutes_passages.passages(minutes_passages.point_section(raw, debate.top)))
+    out: list[dict[str, Any]] = []
+    for nr, (r, wortlaut) in enumerate(zip(reden, wortlaute), start=1):
+        treffer = anwesend.get(minutes_passages.surname(r.get("speaker")), [])
+        person = treffer[0] if len(treffer) == 1 else None
+        verwaltung = bool(person and person.get("role") == "administration")
+        out.append({
+            "nr": nr,
+            "name": str(person["name"]) if person else str(r.get("speaker") or ""),
+            "party": "Verwaltung" if verwaltung else str((person or {}).get("party") or r.get("party") or ""),
+            "amt": minutes_passages.office(wortlaut, r.get("speaker")) if verwaltung else "",
+            "text": _clean_text(r["text"]),
+            "seite": int(r["page"]) if r.get("page") else None,
+            "wortlaut": wortlaut,
+            "committee": r.get("committee"),
+            "session_date": r.get("session_date"),
+        })
     return out
+
+
+def debate_silent_groups(store: Any, debate: Debate) -> list[str]:
+    """Council groups that sat in the session, in the order of the attendance
+    list — the caller drops those that spoke."""
+    gruppen: list[str] = []
+    for a in store.get_attendance(debate.ksinr):
+        party = str(a.get("party") or "").strip()
+        if a.get("role") in ("member", "chair") and party and party not in gruppen:
+            gruppen.append(party)
+    return gruppen
+
+
+def debate_passages(store: Any, dossier: Themenakte) -> list[dict[str, Any]]:
+    """The wording of the minutes for the speeches of the curated debate:
+    ``[{nr, wortlaut}]``, numbered like ``debatte.gruppen[].beitraege[].nr``."""
+    if dossier.debate is None:
+        return []
+    return [{"nr": r["nr"], "wortlaut": r["wortlaut"]}
+            for r in debate_speeches(store, dossier.debate) if r["wortlaut"]]
 
 
 def _ordered_subtopics(dossier: Themenakte) -> list[Subtopic]:
@@ -3598,28 +3699,45 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         })
     kapitel_titel = {ch.key: ch.title for ch in dossier.chapters}
 
-    # Voices: the first speech of each curated speaker at that point of the
-    # minutes. The text is the automatic summary of the minutes, shortened to
-    # whole sentences — a paraphrase, never set in quotation marks.
-    stimmen: list[dict[str, Any]] = []
-    punkt_reden: dict[tuple[int, str], list[dict[str, Any]]] = {}
-    for v in dossier.voices:
-        if not hasattr(store, "wortbeitraege_am_punkt"):
-            break
-        reden = punkt_reden.setdefault((v.ksinr, v.top), store.wortbeitraege_am_punkt(v.ksinr, v.top))
-        rede = next((r for r in reden
-                     if str(r.get("speaker") or "").split()[-1:] == [v.speaker]), None)
-        if rede is None or not _clean_text(rede.get("text")):
-            continue
-        lead = _lead_of(v.matter_key) if v.matter_key else None
-        iso = str(rede.get("session_date") or "")[:10]
-        stimmen.append({
-            "name": v.name,
-            "party": v.party,
-            "text": _first_sentences(rede["text"], 240),
-            "source_label": " · ".join(x for x in (rede.get("committee") or "", _kurz(iso)) if x),
-            "href": f"/council/decision?id={int(lead['id'])}" if lead else f"/council/sitzung?ksinr={v.ksinr}",
-        })
+    # The debate: every speech at the curated point, bundled by group. The
+    # short text is the automatic summary of the minutes — a paraphrase, never
+    # set in quotation marks; the wording of the minutes is fetched on demand
+    # (``debate_passages``).
+    debatte: dict[str, Any] | None = None
+    reden = debate_speeches(store, dossier.debate) if dossier.debate else []
+    if dossier.debate and reden:
+        deb = dossier.debate
+        lead = _lead_of(deb.matter_key) if deb.matter_key else None
+        iso = str(reden[0].get("session_date") or "")[:10]
+        protokoll = (store.protokoll_urls_fuer([deb.ksinr]).get(deb.ksinr)
+                     if hasattr(store, "protokoll_urls_fuer") else None)
+        kuratiert = {_party_key(p.party): p for p in deb.positions}
+        gruppen: dict[str, dict[str, Any]] = {}
+        for r in reden:
+            pos = kuratiert.get(_party_key(r["party"]))
+            g = gruppen.setdefault(_party_key(r["party"]), {
+                "party": r["party"] or "Ohne Fraktion",
+                "stance": pos.stance if pos else "",
+                "position": pos.text if pos else "",
+                "beitraege": [],
+            })
+            g["beitraege"].append({
+                "nr": r["nr"], "name": r["name"], "amt": r["amt"], "text": r["text"],
+                "seite": r["seite"],
+                "href": f"{protokoll}#page={r['seite']}" if protokoll and r["seite"] else protokoll,
+                "wortlaut": bool(r["wortlaut"]),
+            })
+        rang = {_party_key(p.party): i for i, p in enumerate(deb.positions)}
+        debatte = {
+            "source_label": " · ".join(x for x in (reden[0].get("committee") or "", _kurz(iso)) if x),
+            "href": f"/council/decision?id={int(lead['id'])}" if lead else f"/council/sitzung?ksinr={deb.ksinr}",
+            "protokoll_href": protokoll,
+            "anzahl": len(reden),
+            "gruppen": sorted(gruppen.values(),
+                              key=lambda g: rang.get(_party_key(g["party"]), len(rang))),
+            "ohne_beitrag": [p for p in debate_silent_groups(store, deb)
+                             if _party_key(p) not in gruppen],
+        }
 
     bild_lead = _lead_of(dossier.image_matter_key) if dossier.image_matter_key else None
     # Pictures only while the decision that carries the attachment is public.
@@ -3662,7 +3780,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         "anstehend": anstehend,
         "phasen": phasen,
         "kennzahlen": kennzahlen,
-        "stimmen": stimmen,
+        "debatte": debatte,
         "zaehler": {
             "grundakten": len(public_matter_ids),
             "beschluesse": len(all_decisions),

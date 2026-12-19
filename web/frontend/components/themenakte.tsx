@@ -18,9 +18,9 @@ import {
 import { OutcomeDot } from "@/components/decision-ui";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
 import { KiStern } from "@/components/ki-stern";
-import { parteiDot, ZITAT_CHIP } from "@/components/qa-bausteine";
+import { HALTUNG_BADGE, parteiDot, ZITAT_CHIP } from "@/components/qa-bausteine";
 import { DateTile } from "@/components/tagesordnung";
-import { apiUrl } from "@/lib/api";
+import { api, apiUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { fragenHref, themaHref } from "@/lib/routes";
 import type { DecisionOutcome } from "@/lib/types";
@@ -34,7 +34,10 @@ type Tag = Themenakte["anstehend"][number];
 type Punkt = Tag["punkte"][number];
 type Phase = Themenakte["phasen"][number];
 type Kennzahl = Themenakte["kennzahlen"][number];
-type Stimme = Themenakte["stimmen"][number];
+type Debatte = NonNullable<Themenakte["debatte"]>;
+type Fraktion = Debatte["gruppen"][number];
+type Beitrag = Fraktion["beitraege"][number];
+type Wortlaute = ApiAntwort<"/council/themenakte/{key}/debatte">;
 type Fakt = Themenakte["steckbrief"][number];
 type Kapitel = Themenakte["kapitel"][number];
 type Zitat = Kapitel["teile"][number]["zeilen"][number]["quellen"][number];
@@ -430,30 +433,6 @@ export function ThemenakteZahlen({ akte }: { akte: Themenakte }) {
   );
 }
 
-function StimmeKarte({ s, mitQuelle }: { s: Stimme; mitQuelle: boolean }) {
-  const dot = parteiDot(s.party);
-  return (
-    <li className="min-w-0">
-      <Link href={s.href} prefetch={false}
-        className="group/stimme flex h-full flex-col rounded-xl border border-border bg-card px-4 py-3.5 shadow-sm transition-colors hover:border-primary/40">
-        <p className="flex items-start gap-2">
-          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="text-sm font-semibold text-foreground">{s.name}</span>
-            <span className="inline-flex items-center gap-1.5 text-meta text-muted-foreground">
-              <span aria-hidden className="h-2 w-2 shrink-0 rounded-full"
-                style={{ backgroundColor: dot.bg, boxShadow: dot.ring ? "inset 0 0 0 1px rgba(0,0,0,.15)" : undefined }} />
-              {s.party}
-            </span>
-          </span>
-          <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover/stimme:text-primary" aria-hidden />
-        </p>
-        <p className="mt-1.5 flex-1 break-words text-hinweis text-foreground">{s.text}</p>
-        {mitQuelle && <p className="mt-2 font-mono text-meta text-muted-foreground">{s.source_label}</p>}
-      </Link>
-    </li>
-  );
-}
-
 function SteckbriefZeile({ f }: { f: Fakt }) {
   return (
     <div className="grid gap-x-4 gap-y-0.5 border-t border-border px-4 py-2.5 @2xl/thema:grid-cols-[9.5rem_minmax(0,1fr)] @2xl/thema:odd:border-r @4xl/thema:odd:border-r-0">
@@ -516,22 +495,129 @@ export function ThemenakteWorum({ akte }: { akte: Themenakte }) {
   );
 }
 
-/** A few positions from the decisive debate. They are the automatic
- *  summaries of the minutes: paraphrases, so no quotation marks. Where all
- *  come from one session, the head names it once. */
+/** One speech: name and the automatic summary in two lines. Opened, it
+ *  shows what the minutes say — the whole passage, fetched once for the
+ *  debate — and leads to that page of the minutes. Until the passage is
+ *  there (or where the minutes could not be matched), the summary stands in
+ *  full. */
+function BeitragZeile({ b, offen, wortlaut, onToggle }: {
+  b: Beitrag; offen: boolean; wortlaut: string | undefined; onToggle: () => void;
+}) {
+  const id = `stimme-${b.nr}`;
+  return (
+    <li className="min-w-0">
+      <button type="button" onClick={onToggle} aria-expanded={offen} aria-controls={id}
+        className="group/beitrag -mx-2 flex w-[calc(100%+1rem)] items-start gap-2 rounded-lg px-2 py-1.5 text-left outline-none transition-colors hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-primary">
+        {/* Name and summary run on in one paragraph of two lines: with 23
+            speeches a line of its own per name made the section a third
+            longer. */}
+        <span className={cn("min-w-0 flex-1 break-words text-hinweis text-muted-foreground", !offen && "line-clamp-2")}>
+          <span className={cn("text-sm font-semibold", offen ? "text-primary" : "text-foreground")}>{b.name}</span>
+          {b.amt && <span className="text-meta">{", "}{b.amt}</span>}
+          {!offen && <>{" "}<span aria-hidden>·</span>{" "}{b.text}</>}
+        </span>
+        <ChevronDown className={cn("mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover/beitrag:text-primary", offen && "rotate-180")} aria-hidden />
+      </button>
+      <div id={id} hidden={!offen} className="pb-2 pt-0.5">
+        {wortlaut ? (
+          <>
+            <p className="font-mono text-meta uppercase tracking-[0.07em] text-muted-foreground">Im Protokoll</p>
+            <p className="mt-1 max-w-prose whitespace-pre-line break-words text-sm leading-relaxed text-foreground">{wortlaut}</p>
+          </>
+        ) : (
+          <p className="max-w-prose break-words text-sm leading-relaxed text-foreground">{b.text}</p>
+        )}
+        {b.href && (
+          <p className="mt-1.5">
+            <QuelleLink label={b.seite ? `Protokoll, Seite ${b.seite}` : "Protokoll"} href={b.href} />
+          </p>
+        )}
+      </div>
+    </li>
+  );
+}
+
+/** One council group: on the left who and where it stood, with its position
+ *  in a sentence or two; on the right everyone who spoke for it. */
+function FraktionZeile({ g, offen, wortlaute, onToggle }: {
+  g: Fraktion; offen: Set<number>; wortlaute: Map<number, string>; onToggle: (nr: number) => void;
+}) {
+  const dot = parteiDot(g.party);
+  const haltung = HALTUNG_BADGE[g.stance];
+  const n = g.beitraege.length;
+  return (
+    <li className="grid gap-x-8 gap-y-2 px-4 py-4 @4xl/thema:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:px-5">
+      {/* Stays in view while a long passage is open beside it. */}
+      <div className="min-w-0 @4xl/thema:sticky @4xl/thema:top-20 @4xl/thema:self-start">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {/* The ring keeps a black party dot visible on the dark card. */}
+          <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-foreground/20"
+            style={{ backgroundColor: dot.bg }} />
+          <span className="text-base font-semibold text-foreground">{g.party}</span>
+          {haltung && (
+            <span className={cn("whitespace-nowrap rounded-full px-2 py-px text-meta font-semibold", haltung.cls)}>{haltung.label}</span>
+          )}
+          <span className="whitespace-nowrap font-mono text-meta text-muted-foreground">{n === 1 ? "1 Beitrag" : `${n} Beiträge`}</span>
+        </p>
+        {g.position && <p className="mt-1.5 max-w-prose break-words text-hinweis text-foreground">{g.position}</p>}
+      </div>
+      <ul className="min-w-0 space-y-0.5">
+        {g.beitraege.map((b) => (
+          <BeitragZeile key={b.nr} b={b} offen={offen.has(b.nr)} wortlaut={wortlaute.get(b.nr)} onToggle={() => onToggle(b.nr)} />
+        ))}
+      </ul>
+    </li>
+  );
+}
+
+/** The decisive debate, bundled by council group: where each group stood,
+ *  and below it every speech. The short texts are the automatic summaries of
+ *  the minutes (paraphrases, so no quotation marks); a speech opens to the
+ *  passage of the minutes itself. */
 export function ThemenakteStimmen({ akte }: { akte: Themenakte }) {
-  const stimmen = akte.stimmen ?? [];
-  if (stimmen.length === 0) return null;
-  const eineQuelle = stimmen.every((s) => s.source_label === stimmen[0].source_label);
+  const debatte = akte.debatte;
+  const [offen, setOffen] = useState<Set<number>>(new Set());
+  const [wortlaute, setWortlaute] = useState<Map<number, string>>(new Map());
+  const geholt = useRef(false);
+  if (!debatte || debatte.gruppen.length === 0) return null;
+  const umschalten = (nr: number) => {
+    setOffen((alt) => {
+      const neu = new Set(alt);
+      if (!neu.delete(nr)) neu.add(nr);
+      return neu;
+    });
+    if (geholt.current) return;
+    geholt.current = true;
+    // One request for the whole debate; if it fails, the summaries stay and
+    // the next click tries again.
+    api.get<Wortlaute>(`/council/themenakte/${encodeURIComponent(akte.key)}/debatte`)
+      .then((d) => setWortlaute(new Map(d.beitraege.map((w) => [w.nr, w.wortlaut]))))
+      .catch(() => { geholt.current = false; });
+  };
+  const n = debatte.anzahl;
   return (
     <section aria-labelledby="themenakte-stimmen">
-      <AbschnittKopf id="themenakte-stimmen" icon={MessagesSquare} angabe={eineQuelle ? stimmen[0].source_label : undefined}>
+      <AbschnittKopf id="themenakte-stimmen" icon={MessagesSquare}
+        angabe={`${debatte.source_label} · ${n === 1 ? "1 Wortbeitrag" : `${n} Wortbeiträge`}`}>
         Stimmen aus dem Rat
-        <KiStern className="ml-1" text="Automatische Zusammenfassung aus dem Protokoll, kein wörtliches Zitat. Verbindlich ist das Protokoll im Ratsinfo." />
+        <KiStern className="ml-1" text="Die Kurztexte sind automatische Zusammenfassungen aus dem Protokoll, keine wörtlichen Zitate. Verbindlich ist das Protokoll im Ratsinfo." />
       </AbschnittKopf>
-      <ul className={cn("mt-3 grid gap-2.5 @2xl/thema:grid-cols-2", stimmen.length >= 4 && "@5xl/thema:grid-cols-4")}>
-        {stimmen.map((s) => <StimmeKarte key={s.name} s={s} mitQuelle={!eineQuelle} />)}
-      </ul>
+      <div className="mt-3 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+        <ul className="divide-y divide-border">
+          {debatte.gruppen.map((g) => (
+            <FraktionZeile key={g.party} g={g} offen={offen} wortlaute={wortlaute} onToggle={umschalten} />
+          ))}
+        </ul>
+        <p className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-border px-4 py-2.5 sm:px-5">
+          {debatte.ohne_beitrag.length > 0 && (
+            <span className="text-meta text-muted-foreground">Ohne Wortbeitrag: {debatte.ohne_beitrag.join(", ")}</span>
+          )}
+          <span className="ml-auto flex flex-wrap items-center gap-x-5 gap-y-1">
+            <QuelleLink label="Beschluss" href={debatte.href} />
+            {debatte.protokoll_href && <QuelleLink label="Protokoll" href={debatte.protokoll_href} />}
+          </span>
+        </p>
+      </div>
     </section>
   );
 }

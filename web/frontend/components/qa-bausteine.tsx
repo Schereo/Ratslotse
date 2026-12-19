@@ -1379,7 +1379,7 @@ function DebattenZeile({ d, artLabel }: { d: DebattenHinweis; artLabel: Record<s
 
 /** Haltungs-Badge: Wort statt Grafik (RG-05-Verbot von Stimm-Balken gilt
  *  weiter); „offen" bekommt kein Badge — Grau neben Grau wäre nur Rauschen. */
-const HALTUNG_BADGE: Record<string, { label: string; cls: string }> = {
+export const HALTUNG_BADGE: Record<string, { label: string; cls: string }> = {
   "dafür": { label: "dafür", cls: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300" },
   "dagegen": { label: "dagegen", cls: "bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300" },
   "gewandelt": { label: "Haltung gewandelt", cls: "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300" },

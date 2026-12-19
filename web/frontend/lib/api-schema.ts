@@ -5482,6 +5482,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/themenakte/{key}/debatte": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Themenakte Debatte
+         * @description The wording of the minutes for the speeches under "Stimmen aus dem
+         *     Rat" — the page fetches it when someone opens a speech, so the topic
+         *     payload stays small (23 passages are about 28 KB).
+         *
+         *     Public like the page itself: the text comes from the public part of the
+         *     minutes, and only for the one debate curated in
+         *     ``council/themenakten.py`` — no client names a session or a point.
+         */
+        get: operations["themenakte_debatte_api_council_themenakte__key__debatte_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/trends": {
         parameters: {
             query?: never;
@@ -25469,6 +25495,29 @@ export interface components {
             when_label: string;
         };
         /**
+         * ThemenakteBeitrag
+         * @description One speech of the debate. ``text`` is the automatic summary of the
+         *     minutes (a paraphrase, not a quotation); with ``wortlaut`` the passage of
+         *     the minutes is available from ``GET …/themenakte/{key}/debatte`` under
+         *     the same ``nr``. ``href`` opens the minutes at the page of the speech.
+         */
+        ThemenakteBeitrag: {
+            /** Amt */
+            amt: string;
+            /** Href */
+            href: string | null;
+            /** Name */
+            name: string;
+            /** Nr */
+            nr: number;
+            /** Seite */
+            seite: number | null;
+            /** Text */
+            text: string;
+            /** Wortlaut */
+            wortlaut: boolean;
+        };
+        /**
          * ThemenakteBild
          * @description One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.
          */
@@ -25487,6 +25536,25 @@ export interface components {
             href: string | null;
             /** Text */
             text: string;
+        };
+        /**
+         * ThemenakteDebatte
+         * @description The decisive debate of a topic, bundled by council group. Names and
+         *     groups are those of the day of the session.
+         */
+        ThemenakteDebatte: {
+            /** Anzahl */
+            anzahl: number;
+            /** Gruppen */
+            gruppen: components["schemas"]["ThemenakteFraktion"][];
+            /** Href */
+            href: string;
+            /** Ohne Beitrag */
+            ohne_beitrag: string[];
+            /** Protokoll Href */
+            protokoll_href: string | null;
+            /** Source Label */
+            source_label: string;
         };
         /**
          * ThemenakteDetail
@@ -25510,6 +25578,25 @@ export interface components {
                 href: string | null;
                 /** Text */
                 text: string;
+            } | null;
+            /**
+             * ThemenakteDebatte
+             * @description The decisive debate of a topic, bundled by council group. Names and
+             *     groups are those of the day of the session.
+             */
+            debatte: {
+                /** Anzahl */
+                anzahl: number;
+                /** Gruppen */
+                gruppen: components["schemas"]["ThemenakteFraktion"][];
+                /** Href */
+                href: string;
+                /** Ohne Beitrag */
+                ohne_beitrag: string[];
+                /** Protokoll Href */
+                protokoll_href: string | null;
+                /** Source Label */
+                source_label: string;
             } | null;
             /** Description */
             description: string;
@@ -25539,8 +25626,6 @@ export interface components {
             status_label: string | null;
             /** Steckbrief */
             steckbrief: components["schemas"]["ThemenakteFakt"][];
-            /** Stimmen */
-            stimmen: components["schemas"]["ThemenakteStimme"][];
             /** Teilthemen */
             teilthemen: components["schemas"]["ThemenakteTeilthema"][];
             /** Title */
@@ -25587,6 +25672,21 @@ export interface components {
             quelle: components["schemas"]["ThemenakteQuelle"];
             /** Value */
             value: string;
+        };
+        /**
+         * ThemenakteFraktion
+         * @description One council group in the debate: its curated position (may be empty)
+         *     and its speeches. ``stance`` is ``dafür``, ``dagegen`` or empty.
+         */
+        ThemenakteFraktion: {
+            /** Beitraege */
+            beitraege: components["schemas"]["ThemenakteBeitrag"][];
+            /** Party */
+            party: string;
+            /** Position */
+            position: string;
+            /** Stance */
+            stance: string;
         };
         /**
          * ThemenakteKapitel
@@ -25825,23 +25925,6 @@ export interface components {
             top: string;
         };
         /**
-         * ThemenakteStimme
-         * @description One speech from the minutes, as the automatic summary of the minutes
-         *     (a paraphrase, not a quotation).
-         */
-        ThemenakteStimme: {
-            /** Href */
-            href: string;
-            /** Name */
-            name: string;
-            /** Party */
-            party: string;
-            /** Source Label */
-            source_label: string;
-            /** Text */
-            text: string;
-        };
-        /**
          * ThemenakteTeilthema
          * @description One subtopic of a curated dossier with all its entries and speech count.
          */
@@ -25856,6 +25939,21 @@ export interface components {
             label: string;
             /** Wortbeitraege Anzahl */
             wortbeitraege_anzahl: number;
+        };
+        /** ThemenakteWortlaut */
+        ThemenakteWortlaut: {
+            /** Nr */
+            nr: number;
+            /** Wortlaut */
+            wortlaut: string;
+        };
+        /**
+         * ThemenakteWortlaute
+         * @description The wording of the minutes for the speeches of the debate.
+         */
+        ThemenakteWortlaute: {
+            /** Beitraege */
+            beitraege: components["schemas"]["ThemenakteWortlaut"][];
         };
         /**
          * ThemenakteZaehler
@@ -33107,6 +33205,37 @@ export interface operations {
             };
         };
     };
+    themenakte_debatte_api_council_themenakte__key__debatte_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThemenakteWortlaute"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     trends_api_council_trends_get: {
         parameters: {
             query?: never;
@@ -37629,4 +37758,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 96418b1480564ea0e454592fa26940cac2b6000cdc3d52c79a3c5c4fbe41d85a
+// vertrag-sha256: 6de34b4e78f1eef6dc5f3f2d216b3018425720f7d0be65af2c5c27c9cb7fd5d7
