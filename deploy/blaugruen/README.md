@@ -52,7 +52,8 @@ Skripte    ──▶ :8000 ┘   (aktiv.conf)   └─▶ nwz-web-frontend@gruen
 Während des Wechsels laufen beide Farben, also zwei APIs. Auf dev braucht eine
 API rund 2,1 GB (Modelle und Suchmatrizen). Für die rund 30 s Überlappung wird
 dort ausgelagert; die Umgebung braucht also Swap (seit 12/2026 ein Container
-mit 7 GB, der Swap des Wirts nutzen darf). Den Frontend-Build, früher die
+auf der Prod-VM, höchstens 5 GB, der Swap der VM nutzen darf; gemessen in der
+Spitze eines Deploys 4,6 GB). Den Frontend-Build, früher die
 größte Spitze, macht auf dev seit 12/2026 der Runner. Für Prod vorher messen: Zwei APIs plus Crons müssen in den
 Arbeitsspeicher der VM passen.
 

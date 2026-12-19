@@ -188,8 +188,13 @@ Repository-Secrets.
 
 ## Dev-Umgebung
 
-Neben der Produktion läuft eine **eigene Dev-VM** mit eigenen Datenbanken und
-eigenen Secrets. Sie unterscheidet sich bewusst von Prod:
+Neben der Produktion läuft eine **eigene Dev-Umgebung** mit eigenen Datenbanken
+und eigenen Secrets. Seit 12/2026 ist sie ein Systemcontainer (Incus) auf der
+Prod-VM, mit eigener Netzwerkadresse und festem Speicherlimit (5 GB, dazu Swap
+der VM); vorher war sie eine eigene VM. „Dev-VM“ meint in dieser Doku diese
+Umgebung. Prod bekommt so nie weniger Speicher, als dev übrig lässt, und der
+Container sieht weder Dateien noch Secrets von Prod. Sie unterscheidet sich
+bewusst von Prod:
 
 - **Öffentlich erreichbar seit 10/2026.** Die Dev-Umgebung verlangt keine
   Basic-Auth. Für die reguläre Registrierung setzt Dev
