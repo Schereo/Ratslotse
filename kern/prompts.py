@@ -798,6 +798,27 @@ DATEN_REGEL = (
 )
 
 
+#: **"I found nothing" instead of "the records say nothing"** (Tim,
+#: 19.12.2026). The answer only sees what the search returned. When the search
+#: misses something, "dazu steht nichts in den Unterlagen" is a claim about the
+#: whole archive, and it was wrong in the real questions behind the gold cases
+#: of that day (citizen questions on the stadium, the 2012 resolution on
+#: vouchers, the meeting dates for 2027). "Dazu habe ich nichts gefunden"
+#: leaves open whether the archive or the search is the reason — the fixed
+#: text for an empty search has said so all along
+#: (``web/backend/app/routers/council.py``, ``leer_text``). A statement about
+#: one document whose text is in the context stays allowed: it can be checked.
+FEHLANZEIGE_REGEL = (
+    "Du siehst unten nur, was die Suche gefunden hat — nicht das ganze Ratsarchiv.\n"
+    "Fehlt darin das Gefragte, schreibst du „Dazu habe ich nichts gefunden“ oder\n"
+    "genauer, was du nicht gefunden hast („Einen Beschluss dazu habe ich nicht\n"
+    "gefunden“). Schreibe NIE, dazu stehe nichts in den Unterlagen, es sei nicht\n"
+    "belegt, nicht dokumentiert oder liege nicht vor — das wäre eine Aussage über\n"
+    "das ganze Archiv. Über ein einzelnes Dokument, dessen Text unten steht, darfst\n"
+    "du es sagen („Der Beschluss nennt keine Summe“).\n"
+)
+
+
 #: Short sentences in the block report (``council/report_plan.py``) — Tim,
 #: 03.12.2026: the reports grew to 771 words on average, 1.477 at most.
 KURZ_REGEL = (
@@ -2422,6 +2443,7 @@ DEFAULTS: dict[str, dict[str, str]] = {
             "Wenn weder die Beschlüsse noch die Haushaltsdaten die Frage beantworten, sage das "
             "ehrlich und rate nicht. Beantworten die Haushaltsdaten sie, ist das die Antwort — "
             "ohne den Vorbehalt, die Beschlüsse gäben nichts her.\n"
+            + FEHLANZEIGE_REGEL +
             "Zitiere jeden genutzten Beschluss mit seiner id in eckigen Klammern, z. B. [123].\n"
             "In den Klammern steht AUSSCHLIESSLICH die Zahl.\n"
             "Schreibe WEDER Datum NOCH Tragweite in den Antworttext — beides steht schon bei\n"
