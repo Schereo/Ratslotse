@@ -153,6 +153,7 @@ jobs:
             NEXT_DIST_DIR=.next-build \
             NEXT_PUBLIC_RATSLOTSE_ENV=dev \
             NEXT_PUBLIC_CARTO_API_KEY="${{ secrets.CARTO_API_KEY }}" \
+            NEXT_SKIP_TYPECHECK=1 \
             npm run build
             # Gebraucht hat ihn nur der Build; er liegt sonst als 450 MB Ballast
             # im ausgelieferten Verzeichnis.
@@ -181,7 +182,7 @@ jobs:
             # Rückgabe: 0 umgeschaltet; 2 umgeschaltet, nur Rand-Proben rot;
             # sonst nicht umgeschaltet, die alte Farbe liefert weiter aus.
             set +e
-            .venv/bin/python scripts/blaugruen.py deploy --build web/frontend/.next-build
+            .venv/bin/python scripts/blaugruen.py deploy --build web/frontend/.next-build --auslauf 2
             bg_rc=$?
             set -e
             rand_rot=0

@@ -111,13 +111,21 @@ def test_die_python_suite_nimmt_teil_und_gesamtzahl_aus_der_matrix():
             in _code_lines("test.yml"))
 
 
+def _e2e_slots() -> int:
+    text = (WORKFLOWS / "e2e.yml").read_text(encoding="utf-8")
+    found = re.findall(r'^\s+SLOTS:\s*["\']?(\d+)["\']?\s*$', text, re.M)
+    return int(found[0]) if found else 1
+
+
 def test_die_browsertests_nehmen_teil_und_gesamtzahl_aus_der_matrix():
     code = _code_lines("e2e.yml")
     assert "SHARD: ${{ matrix.shard }}" in code and "SHARDS: ${{ strategy.job-total }}" in code
-    assert 'node tests/shard-specs.mjs "$SHARD" "$SHARDS"' in code
+    assert 'node tests/run-e2e-shard.mjs "$SHARD" "$SHARDS" "$SLOTS"' in code
     # Ohne Dateien führe Playwright die ganze Suite; der alte Schnitt nach
     # Anzahl darf nicht daneben stehen bleiben.
-    assert "npx playwright test $SPECS" in code and "--shard=" not in code
+    assert "--shard=" not in code
+    runner = (FRONTEND / "tests" / "run-e2e-shard.mjs").read_text(encoding="utf-8")
+    assert "planShards" in runner and "shards * slots" in runner
 
 
 def test_der_merge_haengt_weiter_an_einer_pruefung_namens_test():
@@ -165,9 +173,9 @@ def test_jede_spec_datei_laeuft_in_genau_einem_teil(total):
 
 @needs_node
 def test_die_matrix_der_browsertests_hat_keinen_leeren_teil():
-    total = len(_matrix_shards("e2e.yml"))
+    total = len(_matrix_shards("e2e.yml")) * _e2e_slots()
     empty = [i + 1 for i, part in enumerate(_plan(total)) if not part]
-    assert not empty, f"Teil(e) {empty} von {total} bekämen keine Datei — die Matrix in e2e.yml ist zu groß."
+    assert not empty, f"Teil(e) {empty} von {total} bekämen keine Datei — die Matrix/Slots in e2e.yml sind zu groß."
 
 
 @needs_node
@@ -178,7 +186,7 @@ def test_die_teile_der_browsertests_sind_ausgewogen():
     seconds = json.loads((FRONTEND / "tests" / "e2e-durations.json").read_text(encoding="utf-8"))["seconds"]
     known = sorted(seconds.values())
     fallback = known[len(known) // 2]
-    total = len(_matrix_shards("e2e.yml"))
+    total = len(_matrix_shards("e2e.yml")) * _e2e_slots()
     weights = [sum(seconds.get(f, fallback) for f in part) for part in _plan(total)]
     mean = sum(weights) / len(weights)
     # Eine Datei ist die kleinste Einheit: Wiegt EINE mehr als der Schnitt

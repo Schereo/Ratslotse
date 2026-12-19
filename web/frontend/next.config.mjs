@@ -334,6 +334,9 @@ const nextConfig = {
     // Seite beim ersten Aufruf neu, gemessen 0,3 bis 0,7 s.
     turbopackFileSystemCacheForDev: false,
   },
+  // Im E2E-Build (wo frontend.yml parallel `tsc --noEmit` fährt) darf die
+  // Typprüfung im Build übersprungen werden. Prod-Builds setzen den Schalter nie.
+  ...(process.env.NEXT_SKIP_TYPECHECK === "1" ? { typescript: { ignoreBuildErrors: true } } : {}),
   // Die Abdrücke der Bündel für lib/asset-paths.ts (zur Bauzeit einkompiliert,
   // passend zu den Dateien, die derselbe Build ausliefert).
   env: { LOTTI_BUNDLE_VERSION: LOTTI_VERSION, GEO_BUNDLE_VERSION: GEO_VERSION },

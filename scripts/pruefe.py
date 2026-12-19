@@ -266,6 +266,11 @@ def main() -> int:
                   f"Bekannt: {', '.join(pr.name for pr in PRUEFUNGEN)}", file=sys.stderr)
             return 2
         auswahl = [pr for pr in auswahl if pr.name in gewuenscht]
+    namen_auswahl = {pr.name for pr in auswahl}
+    if "typen-py" in namen_auswahl and "typen-schuld" in namen_auswahl:
+        # `typen-schuld` prüft `pyrightconfig.ratsche.json` und deckt Stufe 1
+        # (`kern`, `web/backend/app`, `council/cities`) im selben Lauf mit ab.
+        auswahl = [pr for pr in auswahl if pr.name != "typen-py"]
 
     gescheitert: list[tuple[str, str]] = []
     uebersprungen: list[tuple[str, str]] = []

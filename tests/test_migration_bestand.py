@@ -50,6 +50,7 @@ auf einer echten Kopie das Mittel der Wahl.
 """
 from __future__ import annotations
 
+import shutil
 import sqlite3
 import sys
 from pathlib import Path
@@ -163,21 +164,40 @@ FAELLE = [
 ]
 
 
+@pytest.fixture(scope="module")
+def _migrations_cache(tmp_path_factory):
+    """Einmal je Modul: leere + befüllte Auszüge einmal migrieren und frische
+    Formen berechnen — spart drei von fünf identischen Läufen je Auszug."""
+    basis = tmp_path_factory.mktemp("mig_cache")
+    frisch_formen: dict[type, dict[str, set[str]]] = {}
+    staende: dict[tuple[str, bool], tuple[Path, dict[str, set[str]]]] = {}
+
+    for param in FAELLE:
+        auszug, klasse = param.values
+        if klasse not in frisch_formen:
+            frisch = basis / f"frisch_{klasse.__name__}.sqlite"
+            klasse(frisch)
+            frisch_formen[klasse] = _form(frisch)
+        for gefuellt in (False, True):
+            pfad = basis / f"{auszug}_{'voll' if gefuellt else 'leer'}.sqlite"
+            _bestand_anlegen(pfad, STAENDE / auszug)
+            if gefuellt:
+                _befuellen(pfad)
+            klasse(pfad)
+            staende[(auszug, gefuellt)] = (pfad, _form(pfad))
+    return frisch_formen, staende
+
+
 @pytest.mark.parametrize("auszug, klasse", FAELLE)
-def test_der_bestand_erreicht_die_form_der_frischen_datenbank(auszug, klasse, tmp_path):
+def test_der_bestand_erreicht_die_form_der_frischen_datenbank(auszug, klasse, _migrations_cache):
     """Nach der Migration darf keine Spalte fehlen, die eine frische DB hat.
 
     Nur diese Richtung wird geprüft: Dass eine gewachsene Datenbank ZUSÄTZLICH
     Tabellen aus abgeschalteten Features trägt, ist normal und harmlos. Dass
     ihr eine Spalte FEHLT, die der Code voraussetzt, ist der Ausfall.
     """
-    bestand = tmp_path / "bestand.sqlite"
-    _bestand_anlegen(bestand, STAENDE / auszug)
-    klasse(bestand)                      # öffnen migriert
-    frisch = tmp_path / "frisch.sqlite"
-    klasse(frisch)
-
-    soll, ist = _form(frisch), _form(bestand)
+    frisch_formen, staende = _migrations_cache
+    soll, (_pfad, ist) = frisch_formen[klasse], staende[(auszug, False)]
 
     fehlende_tabellen = sorted(set(soll) - set(ist))
     assert not fehlende_tabellen, (
@@ -196,7 +216,7 @@ def test_der_bestand_erreicht_die_form_der_frischen_datenbank(auszug, klasse, tm
 
 
 @pytest.mark.parametrize("auszug, klasse", FAELLE)
-def test_die_migration_ist_wiederholbar(auszug, klasse, tmp_path):
+def test_die_migration_ist_wiederholbar(auszug, klasse, tmp_path, _migrations_cache):
     """Zweimal öffnen muss dasselbe ergeben wie einmal.
 
     Jeder Deploy startet die Dienste neu, jeder Cron öffnet die Datenbank
@@ -204,16 +224,16 @@ def test_die_migration_ist_wiederholbar(auszug, klasse, tmp_path):
     zweiten Mal stolpert (doppelter Wert, schon vorhandene Spalte), reißt
     nicht den Umbau ab, sondern den nächsten ganz normalen Lauf.
     """
-    bestand = tmp_path / "bestand.sqlite"
-    _bestand_anlegen(bestand, STAENDE / auszug)
-    klasse(bestand)
-    nach_erstem = _form(bestand)
-    klasse(bestand)                      # zweiter Lauf, muss folgenlos sein
-    assert _form(bestand) == nach_erstem
+    _frisch_formen, staende = _migrations_cache
+    vorlage, nach_erstem = staende[(auszug, False)]
+    kopie = tmp_path / "bestand.sqlite"
+    shutil.copyfile(vorlage, kopie)
+    klasse(kopie)                        # zweiter Lauf, muss folgenlos sein
+    assert _form(kopie) == nach_erstem
 
 
 @pytest.mark.parametrize("auszug, klasse", FAELLE)
-def test_kein_alter_tabellenname_ueberlebt_die_migration(auszug, klasse, tmp_path):
+def test_kein_alter_tabellenname_ueberlebt_die_migration(auszug, klasse, _migrations_cache):
     """Der Umzug muss auf dem Bestand wirklich stattgefunden haben.
 
     Die Umzugskarte wirkt nur auf gewachsenen Datenbanken — auf einer frischen
@@ -224,11 +244,10 @@ def test_kein_alter_tabellenname_ueberlebt_die_migration(auszug, klasse, tmp_pat
     if not karte:
         pytest.skip("keine Umzugskarte in diesem Modul")
 
-    bestand = tmp_path / "bestand.sqlite"
-    _bestand_anlegen(bestand, STAENDE / auszug)
-    klasse(bestand)
+    _frisch_formen, staende = _migrations_cache
+    _vorlage, ist = staende[(auszug, False)]
 
-    vorhanden = set(_form(bestand))
+    vorhanden = set(ist)
     # Ein alter Name darf nur dann stehen bleiben, wenn beide Tabellen gefüllt
     # waren — das kann der Auszug ohne Daten nicht auslösen.
     geblieben = sorted(alt for alt, neu in karte if alt != neu and alt in vorhanden)
@@ -243,7 +262,7 @@ def test_kein_alter_tabellenname_ueberlebt_die_migration(auszug, klasse, tmp_pat
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("auszug, klasse", FAELLE)
-def test_die_migration_laeuft_auch_auf_gefuellten_tabellen(auszug, klasse, tmp_path):
+def test_die_migration_laeuft_auch_auf_gefuellten_tabellen(auszug, klasse, _migrations_cache):
     """Der Fall, den die leeren Auszüge nicht erreichen.
 
     Eine Migration auf einer leeren Datenbank hat fast nichts zu tun: Ein
@@ -252,14 +271,8 @@ def test_die_migration_laeuft_auch_auf_gefuellten_tabellen(auszug, klasse, tmp_p
     Ausfälle — eine Werte-Migration, die abbrach, weil der neue Wert schon
     vergeben war, ist auf einer leeren Tabelle unmöglich.
     """
-    bestand = tmp_path / "bestand.sqlite"
-    _bestand_anlegen(bestand, STAENDE / auszug)
-    _befuellen(bestand)
-    klasse(bestand)                      # öffnen migriert — darf nicht werfen
-
-    frisch = tmp_path / "frisch.sqlite"
-    klasse(frisch)
-    soll, ist = _form(frisch), _form(bestand)
+    frisch_formen, staende = _migrations_cache
+    soll, (_pfad, ist) = frisch_formen[klasse], staende[(auszug, True)]
     fehlend = [f"{t}.{s}" for t in sorted(soll)
                for s in sorted(soll[t] - ist.get(t, set()))]
     assert not fehlend, (
@@ -270,15 +283,14 @@ def test_die_migration_laeuft_auch_auf_gefuellten_tabellen(auszug, klasse, tmp_p
 
 
 @pytest.mark.parametrize("auszug, klasse", FAELLE)
-def test_auch_auf_gefuellten_tabellen_wiederholbar(auszug, klasse, tmp_path):
+def test_auch_auf_gefuellten_tabellen_wiederholbar(auszug, klasse, tmp_path, _migrations_cache):
     """Zweimal öffnen, diesmal mit Inhalt — der Fall aus dem Betrieb."""
-    bestand = tmp_path / "bestand.sqlite"
-    _bestand_anlegen(bestand, STAENDE / auszug)
-    _befuellen(bestand)
-    klasse(bestand)
-    nach_erstem = _form(bestand)
-    klasse(bestand)
-    assert _form(bestand) == nach_erstem
+    _frisch_formen, staende = _migrations_cache
+    vorlage, nach_erstem = staende[(auszug, True)]
+    kopie = tmp_path / "bestand.sqlite"
+    shutil.copyfile(vorlage, kopie)
+    klasse(kopie)
+    assert _form(kopie) == nach_erstem
 
 
 @pytest.mark.parametrize("auszug, klasse", FAELLE)

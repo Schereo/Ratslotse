@@ -52,8 +52,8 @@ def _annehmen(c: TestClient, invite_id: str, fill: int = 9):
 
 @pytest.fixture(autouse=True)
 def frisch(monkeypatch):
-    for suffix in ("", "-wal", "-shm"):
-        Path(RATSLOTSE_DB + suffix).unlink(missing_ok=True)
+    from tests.conftest import frische_datenbanken
+    frische_datenbanken(RATSLOTSE_DB)
     monkeypatch.setenv("FEATURE_FLAGS", "notizen,notizen-teilen")
     yield
 

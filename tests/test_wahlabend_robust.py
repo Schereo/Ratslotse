@@ -69,39 +69,45 @@ def _zahl(rnd: random.Random) -> int | None:
     „Leer heißt nicht null" ist die Grundregel des Parsers; die anderen Formen
     sind Meldefehler, die es am Wahlabend gibt (ein Zahlendreher, ein
     Vorzeichen, eine Spalte, in der die Gesamtsumme der Stadt steht)."""
-    w = rnd.random()
+    r = rnd.random
+    ri = rnd.randint
+    w = r()
     if w < 0.25:
         return None
     if w < 0.35:
         return 0
     if w < 0.82:
-        return rnd.randint(0, 3000)
+        return ri(0, 3000)
     if w < 0.92:
-        return rnd.randint(10**6, 10**12)
+        return ri(10**6, 10**12)
     if w < 0.95:
         return 10**18
-    return -rnd.randint(1, 5000)
+    return -ri(1, 5000)
 
 
 def _liste(rnd: random.Random, index: int, mit_kandidaten: bool) -> ListRow:
+    r = rnd.random
+    ri = rnd.randint
     total = _zahl(rnd)
-    list_votes = _zahl(rnd) if rnd.random() < 0.7 else None
+    list_votes = _zahl(rnd) if r() < 0.7 else None
     cands: dict[int, int] | None = None
-    if mit_kandidaten and rnd.random() < 0.6:
+    if mit_kandidaten and r() < 0.6:
         # Auch mehr Plätze, als die Liste im Register hat.
-        cands = {k: (_zahl(rnd) or 0) for k in range(1, rnd.randint(1, 14) + 1)}
+        cands = {k: (_zahl(rnd) or 0) for k in range(1, ri(1, 14) + 1)}
     candidate_sum = sum(cands.values()) if cands else _zahl(rnd)
     return ListRow(index, total, list_votes, candidate_sum, cands)
 
 
 def _zeile(rnd: random.Random, name: str, nummer: int | None, erwartet: int,
            indices: list[int], mit_kandidaten: bool, gemeldet: int | None = None) -> AreaRow:
+    r = rnd.random
+    ri = rnd.randint
     return AreaRow(
         name=name, number=nummer, reports_expected=erwartet,
-        reports_received=rnd.randint(0, max(erwartet, 0) + 1) if gemeldet is None else gemeldet,
+        reports_received=ri(0, max(erwartet, 0) + 1) if gemeldet is None else gemeldet,
         eligible=_zahl(rnd), voters=_zahl(rnd), invalid_ballots=_zahl(rnd),
         valid_ballots=_zahl(rnd), valid_votes=_zahl(rnd),
-        lists={} if rnd.random() < 0.05 else {i: _liste(rnd, i, mit_kandidaten) for i in indices},
+        lists={} if r() < 0.05 else {i: _liste(rnd, i, mit_kandidaten) for i in indices},
     )
 
 

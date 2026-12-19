@@ -194,3 +194,29 @@ def test_offene_vorlage_haengt_ueber_ihren_titel_an_der_entitaet(themen):
     offen = themen.matter_of("template", 501)["id"]
     assert themen.matters_of_entities(["heidbrook"]) == {offen}
     assert themen.matters_of_entities(["spielleitplanung"]) == set()
+
+
+def test_praefix_matcher_ist_aequivalent_zu_namensmuster():
+    zu = {
+        "schlossplatz": {"schlossplatz"},
+        "oldenburg pass": {"oldenburg-pass"},
+        "oldenburg": {"oldenburg"},
+        "pferdemarkt": {"pferdemarkt"},
+        "stadt-bad": {"stadt-bad"},
+        "größer": {"groesser"},
+        "fliegerhorst": {"fliegerhorst"},
+        "kinder- und jugendhilfe": {"kjh"},
+    }
+    muster = matters._namensmuster(list(zu))
+    sucher = matters._erstelle_sucher(zu)
+    texte = [
+        "Am Schlossplatz und bei Pferdemarktplanungen des Fliegerhorstes.",
+        "Das würde zu Oldenburg passen, aber der Oldenburg Pass gilt dort.",
+        "OLDENBURG PASS! Oldenburg-Pass? oldenburg passstraße",
+        "Stadt-Bad und STADT-BADeintrag sowie größer und GRÖSSER.",
+        "Keine Treffer hier.",
+        "Förderung der Kinder- und Jugendhilfe in Oldenburg.",
+    ]
+    for text in texte:
+        erwartet = {s for m in muster.findall(text) for s in zu[m.lower()]}
+        assert sucher(text) == erwartet, f"Abweichung bei: {text!r}"

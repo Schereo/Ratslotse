@@ -26,36 +26,57 @@ jobs:
       - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: latest-stable
-      - name: Install XcodeGen
-        run: brew install xcodegen
-      - name: Generate project
-        working-directory: ios
-        run: xcodegen generate
-      - name: API package tests
-        working-directory: ios/Packages/RatslotseAPI
-        run: swift test
-      # EINMAL bauen, dann testen. Bis 09/2026 standen hier ein `build` auf
-      # `generic/platform=iOS Simulator` und danach ein `test` auf ein
-      # konkretes Gerät — zwei verschiedene Ziele, also zwei vollständige
-      # Übersetzungen derselben App. Gemessen: 112 s + 180 s.
-      #
-      # `build-for-testing` / `test-without-building` auf DEMSELBEN Ziel baut
-      # einmal und testet ohne Neubau. Die Trennung in zwei Schritte bleibt
-      # damit erhalten, und sie ist der Grund, warum es sie gibt: Ein
-      # Übersetzungsfehler steht im ersten Schritt, ein gescheiterter Test im
-      # zweiten — vermischt sagt ein rotes „test" nicht, welches von beidem
-      # kaputt ist.
-      - name: Simulator wählen
+      - name: Xcode-Version ermitteln
+        id: xcode-ver
+        run: echo "ver=$(xcodebuild -version | tr '\n' '-' | tr ' ' '_')" >> "$GITHUB_OUTPUT"
+      - name: Simulator wählen und vorbooten
         run: |
           DEVICE_ID="$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.isAvailable == true and (.name | startswith("iPhone")))] | first | .udid // empty')"
           test -n "$DEVICE_ID"
           echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
-
+          # Asynchron starten, damit Boot (~2–3 min) und Build parallel laufen.
+          xcrun simctl boot "$DEVICE_ID" || true
+      - name: Cache XcodeGen
+        id: xcodegen-cache
+        uses: actions/cache@v6
+        with:
+          path: /opt/homebrew/Cellar/xcodegen
+          key: ios-xcodegen-${{ runner.os }}-arm64
+      - name: Install XcodeGen
+        run: |
+          if [ "${{ steps.xcodegen-cache.outputs.cache-hit }}" = "true" ]; then
+            brew link --overwrite xcodegen || true
+          fi
+          command -v xcodegen >/dev/null || brew install xcodegen
+      - name: Generate project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Cache SwiftPM (RatslotseAPI)
+        uses: actions/cache@v6
+        with:
+          path: ios/Packages/RatslotseAPI/.build
+          key: ios-spm-${{ runner.os }}-${{ steps.xcode-ver.outputs.ver }}-${{ hashFiles('ios/Packages/RatslotseAPI/**') }}
+          restore-keys: |
+            ios-spm-${{ runner.os }}-${{ steps.xcode-ver.outputs.ver }}-
+      - name: API package tests
+        working-directory: ios/Packages/RatslotseAPI
+        run: swift test
+      - name: Cache DerivedData
+        uses: actions/cache@v6
+        with:
+          path: ios/.derivedData
+          key: ios-dd-${{ runner.os }}-${{ steps.xcode-ver.outputs.ver }}-${{ hashFiles('ios/**/*.swift', 'ios/project.yml', 'ios/Packages/**/Package.swift', 'ios/Resources/**') }}
+          restore-keys: |
+            ios-dd-${{ runner.os }}-${{ steps.xcode-ver.outputs.ver }}-
+      # EINMAL bauen, dann testen (`build-for-testing` / `test-without-building`
+      # auf demselben Ziel und DerivedData). `-parallel-testing-enabled NO`
+      # verhindert das Klonen eines zweiten kalten Simulators für 38 Tests.
       - name: Build native app
         working-directory: ios
         run: >-
           xcodebuild -project Ratslotse.xcodeproj -scheme Ratslotse
           -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE_ID"
+          -derivedDataPath .derivedData
           CODE_SIGNING_ALLOWED=NO build-for-testing
 
       - name: Test native app
@@ -63,6 +84,8 @@ jobs:
         run: >-
           xcodebuild -project Ratslotse.xcodeproj -scheme Ratslotse
           -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE_ID"
+          -derivedDataPath .derivedData
+          -parallel-testing-enabled NO
           CODE_SIGNING_ALLOWED=NO test-without-building
 
   # Die Icons der App liegen als abgelegte Vektoren im Asset-Katalog, nicht als
@@ -81,9 +104,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: web/frontend/package-lock.json
-      - run: npm ci
+      - name: Cache node_modules
+        id: nm-cache
+        uses: actions/cache@v6
+        with:
+          path: web/frontend/node_modules
+          key: frontend-nm-${{ runner.os }}-node22-${{ hashFiles('web/frontend/package-lock.json', 'web/frontend/patches/**') }}
+      - if: steps.nm-cache.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
         working-directory: web/frontend
       - name: Icons gegen lucide-react halten
         run: node ios/scripts/generate-lucide-icons.mjs --pruefen

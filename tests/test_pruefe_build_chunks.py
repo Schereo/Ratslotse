@@ -314,7 +314,7 @@ def test_der_waechter_prueft_den_neuen_build_vor_dem_umschalten(name, umschalten
     b = _befehle(name)
     build, _ = _frontend_build(b)
     waechter = _zeile(b, "scripts/pruefe_build_chunks.py web/frontend/.next-build")
-    assert build < waechter < _zeile(b, umschalten, genau=True)
+    assert build < waechter < _zeile(b, umschalten, genau=False)
 
 
 def test_umgeschaltet_wird_unmittelbar_vor_dem_neustart():

@@ -285,6 +285,15 @@ def _mandates(alloc: Allocation | None, reg: Register) -> list[ElectionMandate]:
     return out
 
 
+def _kind_map(alloc: Allocation | None) -> dict[tuple[str, int, int | None], str]:
+    if alloc is None:
+        return {}
+    out: dict[tuple[str, int, int | None], str] = {}
+    for m in alloc.mandates:
+        out.setdefault((m.party, m.district, m.position), m.kind)
+    return out
+
+
 def _kind(alloc: Allocation | None, slug: str, area: int, position: int) -> str | None:
     if alloc is None:
         return None
@@ -687,6 +696,8 @@ def compose(reg: Register, ref: Reference, snap: Snapshot, dataset: str, *,
             areas=[],  # gefüllt, sobald die Wahlbereiche stehen (s. u.)
         ))
 
+    kind_alloc = _kind_map(alloc)
+    kind_proj = _kind_map(proj_alloc)
     areas: list[ElectionArea] = []
     for a in reg.areas:
         row = area_rows.get(a.number)
@@ -711,8 +722,8 @@ def compose(reg: Register, ref: Reference, snap: Snapshot, dataset: str, *,
                     vts = votes_to_seat(lists, reg.seats, p.slug, a.number, c.position, CAP_CANDIDATE)
                 cands.append(ElectionCandidate(
                     position=c.position, name=c.name, occupation=c.occupation, born=c.born,
-                    votes=v, elected=_kind(alloc, p.slug, a.number, c.position),
-                    projected_votes=pv, projected_elected=_kind(proj_alloc, p.slug, a.number, c.position),
+                    votes=v, elected=kind_alloc.get((p.slug, a.number, c.position)),
+                    projected_votes=pv, projected_elected=kind_proj.get((p.slug, a.number, c.position)),
                     votes_to_seat=vts,
                 ))
             # Listenplätze, die nur die CSV kennt: als namenlose Zeile zeigen und
@@ -723,8 +734,8 @@ def compose(reg: Register, ref: Reference, snap: Snapshot, dataset: str, *,
                 v = csv_cands.get(k)
                 cands.append(ElectionCandidate(
                     position=k, name=f"Listenplatz {k} (nicht im Register)", occupation=None, born=None,
-                    votes=v, elected=_kind(alloc, p.slug, a.number, k),
-                    projected_votes=None, projected_elected=_kind(proj_alloc, p.slug, a.number, k),
+                    votes=v, elected=kind_alloc.get((p.slug, a.number, k)),
+                    projected_votes=None, projected_elected=kind_proj.get((p.slug, a.number, k)),
                     votes_to_seat=None,
                 ))
                 hinweis = f"{p.short} in Wahlbereich {a.roman}: Die CSV trägt Listenplatz {k}, das Register nicht — Register prüfen."

@@ -39,9 +39,8 @@ CHALLENGE = base64.urlsafe_b64encode(hashlib.sha256(VERIFIER.encode()).digest())
 
 @pytest.fixture(autouse=True)
 def frische_dbs(monkeypatch):
-    for base in (RATSLOTSE_DB, COUNCIL_DB):
-        for suffix in ("", "-wal", "-shm"):
-            Path(base + suffix).unlink(missing_ok=True)
+    from tests.conftest import frische_datenbanken
+    frische_datenbanken(RATSLOTSE_DB, COUNCIL_DB)
     monkeypatch.setenv("FEATURE_FLAGS", "mcp-server")
     mcp_router.zaehler_vergessen()
     # Kein Test geht ins Netz: Wer CIMD braucht, setzt den Abruf selbst.
