@@ -22,6 +22,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 WURZEL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(WURZEL))
@@ -229,6 +230,10 @@ DEPLOYS = {
     "deploy-dev.yml": BLAUGRUEN,
 }
 UMSCHALTEN = DEPLOYS["deploy.yml"]
+#: Wo der Build noch auf der VM entsteht, neben dem laufenden Server. dev baut
+#: seit 12/2026 im Runner und packt auf der VM nur aus
+#: (test_dev_baut_im_runner_und_packt_auf_der_vm_aus).
+AUF_DER_VM = ["deploy.yml"]
 #: Die Zeile, mit der Prod das Frontend neu startet (sudoers: je Unit einzeln).
 NEUSTART_PROD = 'sudo /bin/systemctl restart "$web_unit"'
 
@@ -262,7 +267,7 @@ def _frontend_build(befehle: list[str]) -> tuple[int, list[str]]:
     raise AssertionError("kein Frontend-Build (npm run build mit NEXT_PUBLIC_CARTO_API_KEY) gefunden")
 
 
-@pytest.mark.parametrize("name", DEPLOYS)
+@pytest.mark.parametrize("name", AUF_DER_VM)
 def test_der_build_entsteht_neben_dem_laufenden_server(name):
     """``npm run build`` mit ``NEXT_DIST_DIR=.next-build`` — nie in ``.next``,
     aus dem der alte ``next start`` gerade ausliefert. Und leer begonnen: kein
@@ -284,7 +289,7 @@ def _tsconfig_prueft_den_laufenden_build() -> bool:
     return ".next/types/**/*.ts" in tsconfig["include"]
 
 
-@pytest.mark.parametrize("name", DEPLOYS)
+@pytest.mark.parametrize("name", AUF_DER_VM)
 def test_die_typen_des_laufenden_builds_sind_vor_dem_build_weg(name):
     """Die tsconfig schließt ``.next/types`` ein. Der Build nach
     ``.next-build`` prüft damit auch die Routen-Typen des Builds, der gerade
@@ -305,7 +310,7 @@ def test_das_wegraeumen_der_alten_typen_hat_noch_einen_grund():
     kann die Zeile aus beiden Workflows und dieser Test dazu weg."""
     assert _tsconfig_prueft_den_laufenden_build(), (
         f"web/frontend/tsconfig.json schließt .next/types nicht mehr ein: `{ALTE_TYPEN}` "
-        "in deploy.yml und deploy-dev.yml ist überflüssig geworden."
+        "in deploy.yml ist überflüssig geworden."
     )
 
 
@@ -328,6 +333,41 @@ def test_umgeschaltet_wird_unmittelbar_vor_dem_neustart():
                                  'mv "web/frontend/$next_dir" web/frontend/.next-alt; fi')
     assert b[umschalten - 2] == "rm -rf web/frontend/.next-alt"
     assert b[umschalten + 2] == "rm -rf web/frontend/.next-alt"
+
+
+def _dev_schritte() -> list[dict]:
+    workflow = yaml.safe_load((WURZEL / ".github" / "workflows" / "deploy-dev.yml").read_text(encoding="utf-8"))
+    return workflow["jobs"]["deploy"]["steps"]
+
+
+def test_dev_baut_im_runner_und_packt_auf_der_vm_aus():
+    """Seit 12/2026 baut der dev-Deploy das Frontend im Runner: ``next build``
+    brauchte auf der VM in der Spitze rund 6 GB. Die VM bekommt den Build als
+    Paket, packt ihn nach ``.next-build`` aus und prüft, dass er zum Commit
+    gehört, auf dem sie gerade steht — erst dann übernimmt ihn Blau/Grün."""
+    schritte = _dev_schritte()
+    bauen = [s for s in schritte if "npm run build" in s.get("run", "")]
+    ssh = [s for s in schritte if s.get("uses") == "./.github/actions/ssh"]
+    assert len(bauen) == 1 and len(ssh) == 1
+    assert schritte.index(bauen[0]) < schritte.index(ssh[0])
+    with_ = ssh[0]["with"]
+    skript = [z.strip() for z in with_["script"].splitlines() if z.strip() and not z.strip().startswith("#")]
+    assert not [z for z in skript if "npm run build" in z or "next build" in z], (
+        "deploy-dev.yml baut wieder auf der VM.")
+    # Gebaut am Pfad der VM: Der Build trägt den Projektpfad in sich.
+    assert 'app="/home/$VPS_USER/app"' in bauen[0]["run"]
+    # Das Paket, das der Runner packt, ist das, das hinübergeht und ausgepackt wird.
+    assert "$GITHUB_WORKSPACE/frontend-build.tgz" in bauen[0]["run"]
+    assert with_["source"] == "frontend-build.tgz"
+    assert skript[0] == "set -e"
+    assert skript[1] == f"build_paket=~/{with_['target']}/frontend-build.tgz"
+    auspacken = _zeile(skript, 'tar -xzf "$build_paket" -C web/frontend/.next-build', genau=True)
+    assert skript[auspacken - 2:auspacken] == ["rm -rf web/frontend/.next-build", "mkdir web/frontend/.next-build"]
+    commit = _zeile(skript, "web/frontend/.next-build/.commit")
+    assert "${{ github.sha }}" in skript[commit]
+    reset = _zeile(skript, "git reset --hard ${{ github.sha }}", genau=True)
+    module = _zeile(skript, "scripts/install_frontend_modules.py web/frontend")
+    assert reset < module < auspacken < commit < _zeile(skript, BLAUGRUEN, genau=True)
 
 
 def test_dev_startet_nichts_mehr_neu():

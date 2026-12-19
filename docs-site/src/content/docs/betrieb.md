@@ -124,8 +124,10 @@ Der **Produktionsdeploy** läuft in `deploy.yml` in der folgenden Reihenfolge.
    `npm ci` + `next build` im Frontend, dann Neustart der Services für
    Backend-API und Frontend.
 
-**Das Frontend wird neben dem laufenden Server gebaut** (seit 11/2026, in
-beiden Deploys gleich). `next build` leert zuerst sein Ausgabeverzeichnis.
+**Das Frontend wird neben dem laufenden Server gebaut** (seit 11/2026).
+Der Dev-Deploy baut seit 12/2026 gar nicht mehr auf der VM, sondern im
+Runner (siehe [Dev-Umgebung](#dev-umgebung)); die Schritte hier gelten für
+Prod. `next build` leert zuerst sein Ausgabeverzeichnis.
 Bei einem Build direkt in `.next` fehlten dem laufenden `next start`
 vorübergehend CSS und Skripte. Bis zum Neustart wurden die Seiten rund
 eine Minute lang ohne Gestaltung ausgeliefert. Der Deploy verwendet
@@ -200,10 +202,22 @@ sind (der Prod-Build setzt die Variable nicht, dort liefern solche Seiten
 `notFound()`). Da `NEXT_PUBLIC_`-Variablen zur Build-Zeit einkompiliert
 werden, braucht die Dev-VM dafür keinen `.env`-Eintrag.
 
+**Das Frontend baut der Runner, nicht die VM** (seit 12/2026). `next build`
+brauchte auf der Dev-VM in der Spitze rund 6 GB. Jetzt baut der Schritt
+„Frontend bauen“ mit `npm ci` und `NEXT_DIST_DIR=.next-build npm run build`,
+prüft den Build mit `scripts/pruefe_build_chunks.py` und packt ihn als
+`frontend-build.tgz`. Die SSH-Action kopiert das Paket auf die VM. Dort
+packt das Skript es nach `web/frontend/.next-build` aus und prüft, dass es
+zum Commit gehört, auf dem die VM nach `git reset` steht. Erst dann übernimmt
+Blau/Grün. Gebaut wird im Runner unter `/home/<VPS_USER>/app`, demselben
+Pfad wie auf der VM, weil der Build den Projektpfad in
+`required-server-files.json` festhält. Die Module (`node_modules`) erneuert
+weiter `scripts/install_frontend_modules.py` auf der VM, aus derselben
+Lockfile.
+
 Der Lauf hat **kein Test-Gate** (die Tests laufen ohnehin an jedem PR), ein
-Kommando-Timeout von 30 Minuten für `npm ci` + `next build` und am Ende zwei
-Smoke-Checks gegen Frontend und `/api/health` plus die Rauchprobe. Prod bleibt
-davon vollständig unberührt.
+Kommando-Timeout von 20 Minuten auf der VM und am Ende die Rauchprobe gegen
+die neue Farbe. Prod bleibt davon vollständig unberührt.
 
 Der `concurrency`-Block setzt `cancel-in-progress: false`. Damit laufen
 Deploys nacheinander bis zum Ende. Ein Abbruch zwischen Build und Neustart
