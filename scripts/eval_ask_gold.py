@@ -36,9 +36,11 @@ import os
 import re
 import statistics
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
@@ -229,7 +231,8 @@ def material_form(quellen: dict, debatten: list[dict] | None = None,
 
 
 def lauf(basis: str, label: str, nur: str | None, konto: str | None,
-         frei_machen: bool = False, ohne_richter: bool = False, satz: str = "kern") -> Path:
+         frei_machen: bool = False, ohne_richter: bool = False, satz: str = "kern",
+         parallel: int = 1) -> Path:
     from scripts import eval_deep_gold as gold
 
     rauchprobe = importlib.import_module("rauchprobe")
@@ -246,7 +249,14 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
     # at the end. Now every case lands in ``….teil.json`` as it is judged.
     ZIEL.mkdir(parents=True, exist_ok=True)
     teil = ZIEL / f"ask-{label}.teil.json"
-    for case in cases:
+    # All 301 cases one after the other take two and a half hours, and a loop
+    # round needs four such runs. Several cases at once only where the account
+    # is freed from the rate limit: the window below counts questions in order.
+    if not frei:
+        parallel = 1
+    schloss = threading.Lock()
+
+    def ein_fall(case: dict) -> None:
         # /ask erlaubt einem Konto 10 Fragen je 10 Minuten
         # (``ratelimit.qa_limiter``). Sieben Fälle passten hinein, zwanzig
         # nicht: Der Grundlinien-Lauf vom 02.10.2026 brach nach zehn Fällen mit
@@ -298,7 +308,7 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
         else:
             urteil = gold._judge(case, r["antwort"])
             wertung = gold._bewerten(case, urteil, punktregel=True)
-        ergebnisse.append({
+        ergebnis = {
             "id": case["id"], "question": case["question"], "dauer_s": r["dauer_s"],
             "wertung": wertung, "material": material, "material_baustein": material_baustein,
             "material_gefunden": material_gefunden,
@@ -317,15 +327,27 @@ def lauf(basis: str, label: str, nur: str | None, konto: str | None,
                         # keinem Schritt zuordnen (17.10.2026).
                         "nachrecherche": (r.get("zeiten") or {}).get("nachrecherche"),
                         "ort_hinweis": (r.get("zeiten") or {}).get("ort_hinweis")},
-        })
-        teil.write_text(json.dumps({"label": label, "judge": gold.JUDGE_MODEL, "satz": satz,
-                                    "cases": ergebnisse}, ensure_ascii=False), encoding="utf-8")
+        }
+        with schloss:
+            ergebnisse.append(ergebnis)
+            teil.write_text(json.dumps({"label": label, "judge": gold.JUDGE_MODEL, "satz": satz,
+                                        "cases": ergebnisse}, ensure_ascii=False),
+                            encoding="utf-8")
         fehlt = [x["id"] for x in material if not x["vorhanden"]]
         fehlt_b = [x["id"] for x in material_baustein if not x["vorhanden"]]
         print(f"{case['id']}: Abdeckung {wertung['abdeckung']:.0%}, verfehlt {wertung['verfehlt']}, "
               f"Verstöße {wertung['verstoesse']}, Material fehlt {fehlt} (im Baustein: {fehlt_b}) → "
               f"{'BESTANDEN' if wertung['bestanden'] else 'NICHT bestanden'} ({r['dauer_s']} s)",
               flush=True)
+
+    if parallel > 1:
+        with ThreadPoolExecutor(max_workers=parallel) as pool:
+            list(pool.map(ein_fall, cases))
+        platz = {c["id"]: i for i, c in enumerate(cases)}
+        ergebnisse.sort(key=lambda e: platz[e["id"]])
+    else:
+        for case in cases:
+            ein_fall(case)
     n = len(ergebnisse) or 1
     for zeile in fehlerbild_zeilen(ergebnisse, cases):
         print(zeile, flush=True)
@@ -430,9 +452,12 @@ def main() -> None:
     ap.add_argument("--satz", choices=("kern", "breit", "alle"), default="kern",
                     help="kern: die handgebauten Fälle (Vorgabe); breit: die aus Dokumenten "
                          "entworfenen (eval/build_gold_breit.py); alle: beide")
+    ap.add_argument("--parallel", type=int, default=1,
+                    help="so viele Fälle gleichzeitig (nur mit befreitem Messkonto)")
     a = ap.parse_args()
     ohne = a.ohne_richter or os.environ.get("GOLD_OHNE_RICHTER", "").lower() == "true"
-    lauf(a.basis, a.label, a.nur, a.konto, frei_machen=a.befreien, ohne_richter=ohne, satz=a.satz)
+    lauf(a.basis, a.label, a.nur, a.konto, frei_machen=a.befreien, ohne_richter=ohne,
+         satz=a.satz, parallel=max(1, a.parallel))
 
 
 if __name__ == "__main__":
