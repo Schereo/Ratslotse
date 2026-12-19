@@ -267,3 +267,88 @@ def test_page_context_entity_lines_flag_gate(tmp_path, monkeypatch):
         assert "Nr. 20947" in lines_on
     finally:
         store.close()
+
+
+def test_preview_thema_curated_dossier_flag_and_scope(tmp_path, monkeypatch):
+    from app.deps import get_council_store
+    from app.main import app
+
+    store = _build_store(tmp_path)
+    app.dependency_overrides[get_council_store] = lambda: store
+    try:
+        client = TestClient(app)
+
+        # Flag off: bare entity preview even for the dossier's page_slug.
+        monkeypatch.setenv("FEATURE_FLAGS", "")
+        off_resp = client.get("/api/council/preview/thema/stadion-maastrichter-strasse")
+        assert off_resp.status_code == 200
+        off_data = off_resp.json()
+        assert off_data["title"] == "Stadion Maastrichter Straße — 18 Beschlüsse"
+        assert off_data["description"] != themenakten.STADION_THEMENAKTE.public_description
+
+        # Flag on, not materialized yet: still bare entity preview.
+        monkeypatch.setenv("FEATURE_FLAGS", "themenseiten")
+        unmat_resp = client.get("/api/council/preview/thema/stadion-maastrichter-strasse")
+        assert unmat_resp.status_code == 200
+        assert unmat_resp.json() == off_data
+
+        # Materialize: page_slug carries dossier title and public description.
+        matters.build(store)
+        curated_resp = client.get("/api/council/preview/thema/stadion-maastrichter-strasse")
+        assert curated_resp.status_code == 200
+        curated = curated_resp.json()
+        assert curated["title"] == "Stadionneubau Maastrichter Straße"
+        assert curated["page_title"] == "Stadionneubau Maastrichter Straße · Oldenburger Stadtrat | Ratslotse"
+        assert curated["description"] == themenakten.STADION_THEMENAKTE.public_description
+
+        # Neighbouring entity linking to the dossier stays on its bare entity preview.
+        neighbour_resp = client.get("/api/council/preview/thema/stadionneubau-maastrichter-strasse")
+        assert neighbour_resp.status_code == 200
+        neighbour = neighbour_resp.json()
+        assert neighbour["title"] == "Stadionneubau Maastrichter Straße — 16 Beschlüsse"
+        assert neighbour["description"] != themenakten.STADION_THEMENAKTE.public_description
+
+        # Unrelated topic and unknown slug behave as before.
+        other_resp = client.get("/api/council/preview/thema/marschwegstadion")
+        assert other_resp.status_code == 200
+        assert other_resp.json()["title"] == "Marschwegstadion — 45 Beschlüsse"
+        assert client.get("/api/council/preview/thema/gibts-nicht").status_code == 404
+
+        # Flag turned back off with materialized data: reverts to bare entity preview.
+        monkeypatch.setenv("FEATURE_FLAGS", "")
+        assert client.get("/api/council/preview/thema/stadion-maastrichter-strasse").json() == off_data
+    finally:
+        app.dependency_overrides.pop(get_council_store, None)
+
+
+def test_upcoming_only_public_points_and_stand_not_in_future(tmp_path, monkeypatch):
+    """Two days before a session: the page announces its public point, never
+    the non-public one, and "Stand" stays on what has already happened."""
+    import datetime
+
+    class TwoDaysBefore(datetime.date):
+        @classmethod
+        def today(cls):
+            return cls(2026, 11, 30)
+
+    store = _build_store(tmp_path)
+    try:
+        matters.build(store)
+        monkeypatch.setattr(themenakten, "date", TwoDaysBefore)
+        scope = themenakten.load_dossier(store, "stadion-maastrichter-strasse", allow_compute=False)
+        view = themenakten.public_dossier_view(store, scope)
+
+        assert [(s["ksinr"], s["when_label"], s["date_label"]) for s in view["anstehend"]] == [
+            (110, "in 2 Tagen", "Mittwoch, 2. Dezember 2026"),
+        ]
+        assert [p["top"] for p in view["anstehend"][0]["punkte"]] == ["Ö 16.4"]
+        assert view["stand"] == "2026-08-12"
+
+        # Key figures only with a public decision behind them: two of the four
+        # curated ones have theirs in this fixture.
+        assert [(e["value"], e["href"]) for e in view["eckdaten"]] == [
+            ("10.000", "/council/decision?id=19127"),
+            ("57,339", "/council/decision?id=20947"),
+        ]
+    finally:
+        store.close()

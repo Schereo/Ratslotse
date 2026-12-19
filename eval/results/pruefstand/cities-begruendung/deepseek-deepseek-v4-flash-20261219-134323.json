@@ -1,0 +1,309 @@
+{
+ "suite": "cities-begruendung",
+ "titel": "Städtevergleich: warum ging es so aus?",
+ "kennzahl": "Abstimmungsergebnis richtig wiedergegeben (das `why` prüft nur eine Handdurchsicht)",
+ "modell": "deepseek/deepseek-v4-flash",
+ "variante": null,
+ "tarif": null,
+ "lauf": 2,
+ "zeitstempel": "2026-12-19T13:43:23",
+ "db_stand": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "qualitaet": 1.0,
+ "harte_befunde": 1,
+ "warnung": null,
+ "faelle": 36,
+ "p50_ms": 1077,
+ "p95_ms": 64130,
+ "aufrufe": 36,
+ "prompt_tokens": 64090,
+ "cached_tokens": 52224,
+ "cache_quote": 0.8149,
+ "kosten_usd": 0.005039,
+ "ohne_kostenwert": 0,
+ "ct_je_aufruf": 0.014,
+ "ct_je_lauf": 0.5039,
+ "kosten_gesamt_usd": 0.005039,
+ "ausfaelle": 0,
+ "nicht_zulaessig": false,
+ "abbruch": null,
+ "modelle_laut_tabelle": [
+  "deepseek/deepseek-v4-flash"
+ ],
+ "ersatz": [],
+ "dauer_s": 355.6,
+ "nebenkennzahlen": {
+  "fehlgeschlagen": 1,
+  "begruendung_gefunden": 3
+ },
+ "fehler_beispiele": [],
+ "roh": {
+  "n_cases": 36,
+  "erfunden": [
+   {
+    "item": "4.5.10 Verschiedenes",
+    "why": "Aufgrund der Kurzfristigkeit war es einigen Vereinen nicht möglich, sich auf die veränderte Situation einzustellen.",
+    "warum": "im Abschnitt steht keine Begründung"
+   }
+  ],
+  "fehler": [
+   {
+    "item": "7.26 Umgestaltung der Straßenbahnanlagen in Alt Salbke (zwischen Blumenstraße und Ferdinand-Schrey-Str.)  überprüfen",
+    "warum": "ValueError: leere Antwort (meist: Token-Budget beim Denken verbraucht)"
+   }
+  ],
+  "namen": [],
+  "saetze": [
+   {
+    "item": "4.5.10 Verschiedenes",
+    "grounded": true,
+    "vote": "einstimmig",
+    "why": "Aufgrund der Kurzfristigkeit war es einigen Vereinen nicht möglich, sich auf die veränderte Situation einzustellen.",
+    "decided": "Die Verwaltung wird gebeten, die Zuschüsse zur Pflege und Unterhaltung vereinseigener Sportanlagen für das Jahr 2024 in Höhe von 80 % der bewilligten Zuschüsse des Jahres 2023 auszuzahlen."
+   },
+   {
+    "item": "6.5 \"Global Nachhaltige Kommune in NRW (GNK)\" – Nachhaltigkeitsstrategie Münster 2030 – Teil 4: Nachhaltigkeitsbericht 2019 – 2022, Stellungnahme des GNK-Beirats und nächste Meilensteine im Nachhaltigkeitsprozess",
+    "grounded": false,
+    "vote": "einstimmig",
+    "why": "",
+    "decided": "Dem Rat die Annahme des geänderten Beschlussvorschlages zu empfehlen."
+   },
+   {
+    "item": "3 Wahl der/des stellvertretenden Vorsitzenden des Ausschusses für Finanzen und Wirtschaft",
+    "grounded": false,
+    "vote": "einstimmig",
+    "why": "",
+    "decided": "Die vorgeschlagene Kandidatin wird zur stellvertretenden Vorsitzenden des Ausschusses für Finanzen und Wirtschaft gewählt."
+   },
+   {
+    "item": "30 Schulentwicklungsplanung Primarstufe, geänderte bzw. neue Beschlussfassung",
+    "grounded": false,
+    "vote": "mit Mehrheit (OB, Bündnis 90/Die Grünen/GAL, SPD, FDP, Die Linke, Internationale Fraktion Die PARTEI/ÖDP, Volt) bei Fürstimmen (CDU) und ein",
+    "why": "",
+    "decided": "Der Änderungsantrag der CDU-Fraktion, der die Beschlussempfehlung der Bezirksvertretung Münster-Südost beinhaltet, wurde abgelehnt."
+   },
+   {
+    "item": "34 Trägervergabe für die fünfgruppige Kindertageseinrichtung an der Hammer Straße/ Städtisches Stadion Bezirk Hiltrup",
+    "grounded": false,
+    "vote": "Mehrheit (OB, CDU, Bündnis 90/Die Grünen/GAL, SPD, FDP, Die Linke, Internationale Fraktion Die PARTEI/ÖDP, Volt) bei einer Gegenstimme (AfD)",
+    "why": "",
+    "decided": "Der Rat überträgt die Trägerschaft für die fünfgruppige Kindertageseinrichtung an der Hammer Straße an die Outlaw gGmbH. Vertragliche Regelungen zur Trägerschaft und Miete werden getroffen."
+   },
+   {
+    "item": "45 \"Global Nachhaltige Kommune in NRW (GNK)\" – Nachhaltigkeitsstrategie Münster 2030 – Teil 4: Nachhaltigkeitsbericht 2019 – 2022, Stellungnahme des GNK-Beirats und nächste Meilensteine im Nachhaltigkeitsprozess",
+    "grounded": false,
+    "vote": "Mehrheit (OB, CDU, Bündnis 90/Die Grünen/GAL, SPD, FDP, Die Linke, Internationale Fraktion Die PARTEI/ÖDP, Volt) bei einer Gegenstimme (AfD)",
+    "why": "",
+    "decided": "Der Rat beschließt: 1. Kenntnisnahme des Nachhaltigkeitsberichts 2019–2022. 2. Kenntnisnahme der Stellungnahme des GNK-Beirats. 3. Aufnahme von Aspekten nachhaltiger energetischer Ertüchtigung bei Sanierungen sanierungsbedürftiger Wohnungsbestände. 4. Beauftragung der Verwaltung, gemeinsam mit dem…"
+   },
+   {
+    "item": "20.6 Beantragung eines Wortprotokolles",
+    "grounded": false,
+    "vote": null,
+    "why": "",
+    "decided": ""
+   },
+   {
+    "item": "3 Entscheidung über eventuelle Einwendungen gegen das Protokoll des öffentlichen Teils der Sitzung vom 04.07.2024",
+    "grounded": false,
+    "vote": null,
+    "why": "",
+    "decided": "Das Protokoll des öffentlichen Teils der Sitzung vom 04.07.2024 wurde ohne Einwendungen bestätigt."
+   },
+   {
+    "item": "7.3.1 Konkrete Maßnahmen statt abstrakter Konzepte - Treibhausgasneutralität 2045 durch effiziente und generationengerechte Maßnahmen Stellungnahme der Verwaltung",
+    "grounded": false,
+    "vote": null,
+    "why": "",
+    "decided": "Die Ziele für die Treibhausgas-Reduktion in Braunschweig werden wie folgt neu festgesetzt:"
+   },
+   {
+    "item": "6.4 Erweiterung von Kinderbibliothek und Volkshochschule absichern",
+    "grounded": true,
+    "vote": "7 Ja-Stimmen und eine Enthaltung",
+    "why": "unter Bezug auf die derzeitige Haushaltslage, warum er zum jetzigen Zeitpunkt eine Beschlussfassung des Antrages nicht empfehlen kann",
+    "decided": "Der Antrag wird vertagt."
+   },
+   {
+    "item": "3 Berichte und Mitteilungen der Verwaltung",
+    "grounded": false,
+    "vote": null,
+    "why": "",
+    "decided": "Die Berichte und Mitteilungen der Verwaltung wurden zur Kenntnis genommen."
+   },
+   {
+    "item": "7.5 Weiterentwicklung:  Kaiser-Otto-Preis",
+    "grounded": false,
+    "vote": "6 Ja, 34 Nein, 5 Enthaltungen (Änderungsantrag); 7 Ja, 36 Nein, 3 Enthaltungen (Beauftragung)",
+    "why": "",
+    "decided": "Der Änderungsantrag A0008/24/1 und der Antrag zur Beauftragung der Oberbürgermeisterin wurden abgelehnt."
+   },
+   {
+    "item": "6.4.1 Nachtfahrverbot für Mähroboter",
+    "grounded": true,
+    "vote": "0 – 2 – 4",
+    "why": "Ein Stadtrat sieht keine gesetzliche Möglichkeit für ein Verbot seitens der Stadt.",
+    "decided": "A0113/24: 0 – 2 – 4. S0290/24: zur Kenntnis genommen."
+   },
+   {
+    "item": "5.1 Fortschreibung der Obergrenze für den Verlustausgleich aus dem Betrauungsakt der LHP zur Betrauung des KEvB mit Dienstleistungen von allgemeinem wirtschaftlichen Interesse bis 2028",
+    "grounded": true,
+    "vote": null,
+    "why": "Auf Grund der kurzfristigen Einreichung der Vorlage (Nachtragstagesordnung 09.09.2024) und der fehlenden inhaltlichen Informationen im Rahmen der Sitzung sehen die Ausschussmitglieder von einer Empfehlung zur Vorlage ab.",
+    "decided": "Die vorliegende Beschlussvorlage wird zur Kenntnis genommen."
+   },
+   {
+    "item": "15.1 Annahme oder Vermittlung von Zuwendungen über 2.000 €",
+    "grounded": false,
+    "vote": "einstimmig beschlossen",
+    "why": "",
+    "decided": "Der Annahme bzw. Vermittlung der in den Anlagen aufgeführten Zuwendungen wird zugestimmt."
+   },
+   {
+    "item": "8 Einführung einer Klimawirkungsprüfung (\"Klima-Check\")",
+    "grounded": false,
+    "vote": "6 dafür, 0 dagegen, 0 Enthaltungen",
+    "why": "",
+    "decided": "Der Einführung einer Klimawirkungsprüfung von Beschlussvorlagen entsprechend des dargestellten Verfahrens wird zugestimmt."
+   },
+   {
+    "item": "7.50 Beschleunigung der Baumaßnahme (DS0137/22) Lärmschutzwand Magdeburger Ring",
+    "grounded": false,
+    "vote": "0 Ja-, 42 Neinstimmen und 0 Enthaltungen; 41 Ja-, 0 Neinstimmen",
+    "why": "",
+    "decided": "Der GO-Antrag auf Überweisung des Antrags A0203/24 in den Ausschuss KRB wird abgelehnt. Gemäß vorliegendem Antrag A0203/24 beschließt der Stadtrat."
+   },
+   {
+    "item": "20.4 Darstellung neuer Konsolidierungsmaßnahmen 2025 ff.",
+    "grounded": false,
+    "vote": null,
+    "why": "",
+    "decided": "Die Vorlage wurde nicht behandelt; es wird auf eine Tischvorlage verwiesen."
+   },
+   {
+    "item": "7.7 Anfragen und Anregungen",
+    "grounded": false,
+    "vote": "einstimmig angenommen",
+    "why": "",
+    "decided": "Die Verwaltung wird ermächtigt, bis zur Genehmigung des Haushalts 2025 Abschlagszahlungen auf Zuschüsse zur Förderung an die als Anlage beigefügten freien Träger zu bewilligen."
+   },
+   {
+    "item": "1 Eingänge und Mitteilungen",
+    "grounded": false,
+    "vote": null,
+    "why": "",
+    "decided": "Dem Vorschlag, zu TOP 7.1 einen Ortstermin durchzuführen, wird zugestimmt."
+   },
+   {
+    "item": "7.41 Personalabbau und Stundenreduzierungen in Magdeburger Kitas vermeiden: Sicherung der Betreuungsqualität und für Fachkräfte schaffen",
+    "grounded": false,
+    "vote": "42 Ja-, 1 Neinstimme und 1 Enthaltung",
+    "why": "",
+    "decided": "Der Antrag A0193/24 wird in den BA KKM und in die Ausschüsse FG, Juhi und Geso überwiesen."
+   },
+   {
+    "item": "7.7 Mitteilungen und Anfragen der Mitglieder",
+    "grounded": false,
+    "vote": null,
+    "why": "",
+    "decided": "zur Kenntnis genommen"
+   },
+   {
+    "item": "7.1.2 Neufassung der Berechnungsgrundlage für die Lehr- und Lernmittel für die Schulen in städtischer Trägerschaft",
+    "grounded": false,
+    "vote": "einstimmig",
+    "why": "",
+    "decided": "Die Neufassung der Berechnungsgrundlage für die Lehr- und Lernmittel für die Schulen in städtischer Trägerschaft wird beschlossen."
+   },
+   {
+    "item": "24 Trägervergabe für die fünfgruppige Kindertageseinrichtung an der Hammer Straße/ Städtisches Stadion Bezirk Hiltrup",
+    "grounded": false,
+    "vote": "einstimmig",
+    "why": "",
+    "decided": "Dem Rat wird empfohlen, die Trägerschaft für die fünfgruppige Kindertageseinrichtung an der Hammer Straße an die Outlaw gGmbH zu übertragen, mit Betriebsbeginn zum 01.08.2027, Trägeranteil 4,0 %, Mietzeit 20 Jahre plus Verlängerungsoptionen."
+   },
+   {
+    "item": "7.5.10 Verschiedenes",
+    "grounded": false,
+    "vote": null,
+    "why": "",
+    "decided": "Die Vorlage wird ohne Beschlussempfehlung in die Haushaltsberatungen verwiesen."
+   },
+   {
+    "item": "25 Trägerwechsel für die außerunterrichtlichen offenen Angebote an der Peter-Wust-Schule (OGS und BMB)",
+    "grounded": false,
+    "vote": "einstimmig",
+    "why": "",
+    "decided": "Dem Rat wird empfohlen, die Kündigung der Trägerschaft der Offenen Ganztagsschule von Schule, Jugend, Kids und Co e. V. zur Kenntnis zu nehmen und die Überleitung zum neuen Träger SEHT Münster e. V. zum 01.10.2024 zu beschließen sowie die Bis-Mittag-Betreuung zum 01.08.2025 überzuleiten."
+   },
+   {
+    "item": "7.11 Soziale Stadtentwicklung anpacken!",
+    "grounded": false,
+    "vote": "6 Ja-, 38 Neinstimmen und 4 Enthaltungen",
+    "why": "",
+    "decided": "Der Antrag A0020/24 wird abgelehnt."
+   },
+   {
+    "item": "20.1 Richtlinie für die außerschulische Nutzung von Sporthallen zu Übernachtungszwecken",
+    "grounded": false,
+    "vote": "einstimmig beschlossen",
+    "why": "",
+    "decided": "Die als Anlage 2 beigefügte Richtlinie für die außerschulische Nutzung von Sporthallen für Übernachtungszwecke wird beschlossen."
+   },
+   {
+    "item": "1 Eröffnung der Sitzung",
+    "grounded": false,
+    "vote": null,
+    "why": "",
+    "decided": "Die Tagesordnung wird in der vorliegenden Fassung genehmigt."
+   },
+   {
+    "item": "7.4.1 Umbau Ölper Kreuz Stellungnahme der Verwaltung",
+    "grounded": false,
+    "vote": null,
+    "why": "",
+    "decided": "Getrennte Abstimmung über Ziffer 1 und 2 des Beschlussvorschlags."
+   },
+   {
+    "item": "7.20 Awareness bei öffentlichen Veranstaltungen",
+    "grounded": false,
+    "vote": null,
+    "why": "",
+    "decided": ""
+   },
+   {
+    "item": "21.7 Erarbeitung eines kommunalen Hitzeaktionsplans Anfrage der Fraktion Bündnis 90/Die GRÜNEN",
+    "grounded": false,
+    "vote": null,
+    "why": "",
+    "decided": "zur Kenntnis genommen"
+   },
+   {
+    "item": "9 Anfragen und Anregungen der Ortschaftsräte",
+    "grounded": false,
+    "vote": null,
+    "why": "",
+    "decided": ""
+   },
+   {
+    "item": "5 Informationen der Ortsvorsteherin",
+    "grounded": false,
+    "vote": null,
+    "why": "",
+    "decided": "zur Kenntnis genommen"
+   },
+   {
+    "item": "5.4 TG Packhof Sachstand - Mitteilung",
+    "grounded": false,
+    "vote": null,
+    "why": "",
+    "decided": "Die Mitteilung 24-24277 wird zur Kenntnis genommen."
+   }
+  ],
+  "vote_daneben": [],
+  "vote_quote": 1.0,
+  "vote_gesamt": 14,
+  "gefunden": 3,
+  "verpasst": 7,
+  "cost_usd": 0.005038737000000001
+ }
+}

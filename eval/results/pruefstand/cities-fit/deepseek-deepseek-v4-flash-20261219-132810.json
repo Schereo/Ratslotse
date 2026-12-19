@@ -1,0 +1,140 @@
+{
+ "suite": "cities-fit",
+ "titel": "Städtevergleich: hat Oldenburg das schon?",
+ "kennzahl": "Status (drei Klassen) richtig",
+ "modell": "deepseek/deepseek-v4-flash",
+ "variante": null,
+ "tarif": null,
+ "lauf": 2,
+ "zeitstempel": "2026-12-19T13:28:10",
+ "db_stand": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "qualitaet": 0.7,
+ "harte_befunde": 1,
+ "warnung": null,
+ "faelle": 40,
+ "p50_ms": 1130,
+ "p95_ms": 28012,
+ "aufrufe": 40,
+ "prompt_tokens": 222026,
+ "cached_tokens": 171008,
+ "cache_quote": 0.7702,
+ "kosten_usd": 0.010964,
+ "ohne_kostenwert": 0,
+ "ct_je_aufruf": 0.0274,
+ "ct_je_lauf": 1.0964,
+ "kosten_gesamt_usd": 0.010964,
+ "ausfaelle": 0,
+ "nicht_zulaessig": false,
+ "abbruch": null,
+ "modelle_laut_tabelle": [
+  "deepseek/deepseek-v4-flash"
+ ],
+ "ersatz": [],
+ "dauer_s": 226.0,
+ "nebenkennzahlen": {
+  "geliefert": 40,
+  "beleg_disziplin": 97.5
+ },
+ "fehler_beispiele": [],
+ "roh": {
+  "n_cases": 40,
+  "n_answered": 40,
+  "false_present": 1,
+  "missed_present": 0,
+  "status_accuracy": 70.0,
+  "evidence_discipline": 97.5,
+  "evidence_invented": 0,
+  "evidence_violations": [
+   {
+    "case": "Keine Streichung der behördenunabhängigen Asylverfahrensbera",
+    "art": "nur Rückblick",
+    "kennungen": [
+     "recap:migration_integration"
+    ]
+   }
+  ],
+  "confusion": {
+   "missing→missing": 13,
+   "missing→present": 1,
+   "partial→missing": 4,
+   "partial→partial": 8,
+   "partial→present": 3,
+   "present→partial": 4,
+   "present→present": 7
+  },
+  "mistakes": [
+   {
+    "case": "Förderung freier Kulturträger – Verlängerung der Zuschussvereinbarunge",
+    "erwartet": "partial",
+    "bekommen": "present",
+    "grund": "Oldenburg hat mit der Förderrichtlinie für Kultureinrichtungen und bestehenden vertraglich"
+   },
+   {
+    "case": "Mehrweg fördern – Müll, Kosten und Personal für alle reduzieren / Antr",
+    "erwartet": "partial",
+    "bekommen": "missing",
+    "grund": "Oldenburg hat weder ein Mehrwegsystem-Pilotprojekt gestartet noch eine Verpackungssteuer e"
+   },
+   {
+    "case": "Geschäftsführungen der Energie & Wasser GmbH (EWP) und Stadtwerke GmbH",
+    "erwartet": "partial",
+    "bekommen": "present",
+    "grund": "Oldenburg entlastet regelmäßig die Geschäftsführungen seiner Beteiligungen (VHS, OTM, Wese"
+   },
+   {
+    "case": "Keine Streichung der behördenunabhängigen Asylverfahrensberatung und k",
+    "erwartet": "missing",
+    "bekommen": "present",
+    "grund": "Oldenburg hat bereits eine Resolution zur Bundesförderung von Integrationskursen verabschi"
+   },
+   {
+    "case": "Online-Meldung von Hinweisen zu Zweckentfremdungen",
+    "erwartet": "partial",
+    "bekommen": "missing",
+    "grund": "Oldenburg hat kein Online-Meldeportal für Zweckentfremdung eingerichtet; die vorliegenden "
+   },
+   {
+    "case": "Situation und Einsatz von Lernbegleiter:innen an Osnabrücker Schulen –",
+    "erwartet": "present",
+    "bekommen": "partial",
+    "grund": "Oldenburg hat ein pauschaliertes Schulbegleitungsmodell mit festen Budgets für Schulen, da"
+   },
+   {
+    "case": "Stand der Umsetzung des Ratsbeschlusses „Lokaler Aktionsplan gegen Rec",
+    "erwartet": "present",
+    "bekommen": "partial",
+    "grund": "Oldenburg hat eine Koordinierungsstelle gegen Rechtsextremismus und einen Fonds für Tolera"
+   },
+   {
+    "case": "Überarbeitung der Satzung über die Pflege des Sports und des Badewesen",
+    "erwartet": "present",
+    "bekommen": "partial",
+    "grund": "Oldenburg hat die Sportförderrichtlinien mehrfach überarbeitet, aber keine Belege für eine"
+   },
+   {
+    "case": "Wirkung von Haushaltskennzahlen",
+    "erwartet": "partial",
+    "bekommen": "missing",
+    "grund": "Kein Beleg zeigt, dass Oldenburg wirkungsorientierte Haushaltskennzahlen entwickelt oder ü"
+   },
+   {
+    "case": "Richtlinie der Stadt Braunschweig über die Gewährung von Zuwendungen z",
+    "erwartet": "partial",
+    "bekommen": "missing",
+    "grund": "Oldenburg hat keinen Härtefallfonds für Schulmittagessen; die vorhandenen Satzungen regeln"
+   },
+   {
+    "case": "Klimaneutrale Verwaltung: Treibhausgasbilanzen und CO2-Zielpfadanalyse",
+    "erwartet": "partial",
+    "bekommen": "present",
+    "grund": "Oldenburg erstellt regelmäßig Energie- und Treibhausgasbilanzen für die Gesamtstadt (2019/"
+   },
+   {
+    "case": "Verkehrs- und Straßenbaumaßnahmenprogramm 2026-2027 des Amtes für Mobi",
+    "erwartet": "present",
+    "bekommen": "partial",
+    "grund": "Oldenburg hat jährliche Arbeitsprogramme für Rad- und Fußverkehr sowie ein allgemeines Arb"
+   }
+  ]
+ }
+}

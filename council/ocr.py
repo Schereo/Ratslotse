@@ -367,14 +367,15 @@ def aufrecht_waehlen(bild, model: str = MODEL) -> int | None:
     # Reihenfolge aus dem Bildinhalt: je Seite anders, aber wiederholbar.
     reihen = ((0, 90, 270), (90, 270, 0), (270, 0, 90))
     kandidaten = reihen[zlib.crc32(bild.tobytes()[:65536]) % 3]
-    inhalt: list[dict] = [{"type": "text", "text": LAGE_PROMPT}]
+    inhalt: list[dict] = []
     for name, grad in zip("ABC", kandidaten, strict=True):
         inhalt += [{"type": "text", "text": f"Fassung {name}:"},
                    {"type": "image_url",
                     "image_url": {"url": _klein(bild.rotate(grad, expand=True))}}]
     antwort = chat_complete(model=model, temperature=TEMPERATUR,
-                            messages=[{"role": "user", "content": inhalt}],
-                            _feature="attachment_ocr")
+                            messages=[{"role": "system", "content": LAGE_PROMPT},
+                                      {"role": "user", "content": inhalt}],
+                            _feature="attachment_ocr", _tarif="flex", _geduld=True)
     buchstabe = (antwort.choices[0].message.content or "").strip().upper()[:1]
     return dict(zip("ABC", kandidaten, strict=True)).get(buchstabe)
 
@@ -469,11 +470,16 @@ def lies_seite(bild: Seitenbild, model: str = MODEL) -> str:
     answer = chat_complete(
         model=model,
         temperature=TEMPERATUR,
-        messages=[{"role": "user", "content": [
-            {"type": "text", "text": PROMPT},
-            {"type": "image_url", "image_url": {"url": bild.als_data_url()}},
-        ]}],
+        messages=[
+            {"role": "system", "content": PROMPT},
+            {"role": "user", "content": [
+                {"type": "text", "text": "Lies diese Seite."},
+                {"type": "image_url", "image_url": {"url": bild.als_data_url()}},
+            ]},
+        ],
         _feature="attachment_ocr",
+        _tarif="flex",
+        _geduld=True,
     )
     text = (answer.choices[0].message.content or "").strip()
     return text[:MAX_SEITE]

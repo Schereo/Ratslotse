@@ -42537,9 +42537,79 @@
         "title": "TestDelivery",
         "type": "object"
       },
+      "ThemenakteAnstehend": {
+        "description": "An upcoming session with the dossier's points on its public agenda.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "date_label": {
+            "title": "Date Label",
+            "type": "string"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "punkte": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenaktePunkt"
+            },
+            "title": "Punkte",
+            "type": "array"
+          },
+          "time": {
+            "title": "Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "when_label": {
+            "title": "When Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ksinr",
+          "date",
+          "date_label",
+          "days",
+          "when_label",
+          "time",
+          "committee",
+          "href",
+          "punkte"
+        ],
+        "title": "ThemenakteAnstehend",
+        "type": "object"
+      },
       "ThemenakteDetail": {
         "description": "Public curated topic-page response (``GET /api/council/themenakte/{key}``).",
         "properties": {
+          "anstehend": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteAnstehend"
+            },
+            "title": "Anstehend",
+            "type": "array"
+          },
           "beispielfragen": {
             "items": {
               "type": "string"
@@ -42551,9 +42621,23 @@
             "title": "Description",
             "type": "string"
           },
+          "eckdaten": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteEckdatum"
+            },
+            "title": "Eckdaten",
+            "type": "array"
+          },
           "key": {
             "title": "Key",
             "type": "string"
+          },
+          "kurzfassung": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kurzfassung",
+            "type": "array"
           },
           "meilensteine": {
             "items": {
@@ -42602,12 +42686,60 @@
           "description",
           "stand",
           "stand_label",
+          "kurzfassung",
+          "eckdaten",
+          "anstehend",
           "zaehler",
           "meilensteine",
           "teilthemen",
           "beispielfragen"
         ],
         "title": "ThemenakteDetail",
+        "type": "object"
+      },
+      "ThemenakteEckdatum": {
+        "description": "One curated key figure with the decision that states it.",
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "prefix": {
+            "title": "Prefix",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_label": {
+            "title": "Source Label",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prefix",
+          "value",
+          "unit",
+          "label",
+          "source_label",
+          "href"
+        ],
+        "title": "ThemenakteEckdatum",
         "type": "object"
       },
       "ThemenakteEintrag": {
@@ -42816,6 +42948,46 @@
           "href"
         ],
         "title": "ThemenakteMeilenstein",
+        "type": "object"
+      },
+      "ThemenaktePunkt": {
+        "description": "One agenda point of an upcoming session that belongs to the dossier.",
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "matter_key": {
+            "title": "Matter Key",
+            "type": "string"
+          },
+          "template_number": {
+            "title": "Template Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "top": {
+            "title": "Top",
+            "type": "string"
+          }
+        },
+        "required": [
+          "matter_key",
+          "top",
+          "title",
+          "template_number",
+          "href"
+        ],
+        "title": "ThemenaktePunkt",
         "type": "object"
       },
       "ThemenakteTeilthema": {

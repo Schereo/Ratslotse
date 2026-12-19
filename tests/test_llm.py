@@ -399,6 +399,17 @@ def test_flex_fuer_freigegebenes_feature(monkeypatch):
     assert "_tarif" not in kw
 
 
+def test_session_summary_ist_oeffentlich_und_erlaubt_flex(monkeypatch):
+    """Lottis Sitzungssatz liest nur oeffentliche Tagesordnungen und Protokolle."""
+    assert "session_summary" in llm.OHNE_NUTZEREINGABE
+    assert not llm.nutzereingabe("session_summary")
+    aufrufe = _stub_create_kwargs(monkeypatch, [_Antwort()])
+    llm.chat_complete(model="openai/gpt-6-luna", messages=[], _feature="session_summary",
+                      _tarif="flex")
+    assert aufrufe[0]["_zdr"] is False
+    assert aufrufe[0]["extra_body"]["service_tier"] == "flex"
+
+
 def test_flex_anfrage_traegt_routing_ohne_zdr(monkeypatch):
     """Durch das echte _create: Mit zdr=True ignoriert OpenRouter service_tier
     still (gemessen) — also fällt nur zdr weg, die übrigen Schranken bleiben."""

@@ -37,9 +37,18 @@ gh workflow run ops-gold.yml -f umgebung=dev  -f weg=ask -f label=<name> --ref d
   `-f nur=<id>,<id>,…`.
 - **Streuung:** derselbe Code ergab 51 % und 45 % (17.10.2026), einzelne Fälle
   schwanken um bis zu ±30 Pp. Eine Änderung unter ~5 Pp ist aus einem Lauf je
-  Seite nicht zu lesen; dafür braucht es zwei.
+  Seite nicht zu lesen; dafür braucht es zwei. Am 19.12.2026 gab dieselbe
+  Frage in drei Läufen 62 %, 38 % und 100 % (Einwohnerfragen zum Stadion),
+  eine andere 67 %, 17 % und 0 % (Sumpfeichen; der Fall wurde dazwischen
+  einmal enger gefasst). Ob ein Kandidat besser ist, sagt deshalb
+  `python eval/gold_urteil.py vergleich --basis … --kandidat …`: gepaart je
+  Fall, Schwelle zwei Standardfehler.
 - **Kontext-Recall** (Belege im Prompt / Belege insgesamt) braucht keinen
-  Richter und streut nicht. Er sagt, ob die *Suche* besser wurde.
+  Richter. Er streut weniger als die Abdeckung, aber nicht gar nicht: Die
+  Suchbegriffe schreibt ein Modell, und dieselben neun Fälle hatten am
+  19.12.2026 in drei Läufen 10, 15 und 14 von 22 Belegen im Kontext (zwei
+  davon gehen auf einen berichtigten Material-Eintrag zurück). Er sagt, ob
+  die *Suche* besser wurde.
 - **Fehlerarten** der verfehlten Fakten: *weggelassen* (Material im Prompt,
   Antwort lässt es weg), *nicht gefunden*, *teilweise*, *abgeschnitten*
   (gefunden, aber hinter dem Prompt-Schnitt), *ohne Material*.
@@ -51,6 +60,23 @@ gh workflow run ops-gold.yml -f umgebung=dev  -f weg=ask -f label=<name> --ref d
 - **Ergebnisse** liegen auf dem jeweiligen Server unter
   `~/app/data/eval_gold/ask-<label>.json`. Nicht während eines Laufs nach dev
   mergen: Der Deploy startet die Dienste mitten im Lauf neu.
+- **Die Recherche nicht mehr auf dev messen.** dev ist seit 12/2026 ein
+  Container mit 5 GB. Der Recherche-Lauf rechnet im eigenen Prozess (rund
+  2 GB) neben dem Dienst; am 19.12.2026 trafen ihn zwei Deploys, beide
+  scheiterten, und der Container war zwanzig Minuten weg. Die Berichte der
+  sieben fertigen Fälle gingen dabei verloren (der Lauf schreibt erst am
+  Ende). Stattdessen lokal: `python scripts/messstand.py deep --label <name>`.
+- **Lokal messen** (`scripts/messstand.py`, Ablauf in `eval/SCHLEIFE.md`):
+  der volle Abzug mit Embeddings (`lokale_daten.py hol --voll`), der Dienst
+  des eigenen Worktrees, alle Schalter an wie auf dev. Geprüft am 19.12.2026
+  an den neun Fällen aus echten Fragen: Kontext-Recall 15/22 lokal, 15/22 und
+  14/22 auf dev. Ohne Schalter waren es 7/22 — ein lokaler Dienst startet
+  ohne, der Messstand schaltet sie selbst ein. Lokale und Server-Läufe nie
+  gegeneinander halten; vorher/nachher immer auf demselben Stand.
+- **Holdout:** Zwölf der 36 Fälle tragen seit 19.12.2026 `"teil": "holdout"`
+  (fünf aus echten Fragen, sieben vom Schreibtisch, nach dem Hash der id
+  gezogen). `eval/gold_urteil.py` wertet beide Teile getrennt; wer eine
+  Änderung aus Fehlfällen ableitet, liest nur die übrigen 24.
 
 **Zeit bis zum ersten Wort** misst der Gold-Lauf nicht (er speichert nur die
 Gesamtdauer), und `qa_timings` steht nicht im Journal. Am 09.11.2026 lief dafür
@@ -131,6 +157,15 @@ oben vergleichen: Die Auswahl sind gerade die schwachen Fälle.
 | | | | | haushaltsentwurf-2027-eckdaten | 75 % |
 | | | | | awb-ausschuss-letzte-sitzung-2026 | 60 % |
 | | | | | nadorster-strasse-sumpfeichen | 17 % (X1) |
+| 19.12. | dev | `dez19-echt-wortlaut2` | + Regel geschärft und auf die Recherche ausgedehnt (#2185) | einwohnerfragen-stadion | 100 % |
+| | | | | nachtkultur-stelle-haushalt | 0 % |
+| | | | | sitzungstermine-2027 | 100 % |
+| | | | | fliegerhorst-entlastungsstrasse-kosten-foerderung | 0 % (X3) |
+| | | | | egh-wirtschaftsplan-2027 | 75 % |
+| | | | | wertgutscheine-resolution-2012 | 33 % |
+| | | | | haushaltsentwurf-2027-eckdaten | 88 % |
+| | | | | awb-ausschuss-letzte-sitzung-2026 | 60 % |
+| | | | | nadorster-strasse-sumpfeichen | 0 % |
 
 #1803 griff bei den drei oberen Fällen nicht: Der Forschungsplan schaltete bei
 Termin- und Faktenfragen die Aussprache ganz ab, und damit auch den neuen
@@ -282,6 +317,27 @@ nicht vergleichbar.
   und Monat, diesmal aber kein Gremium; der Kernfakt verlangt Gremium, Datum
   und Inhalt. Das ist Schwankung von Lauf zu Lauf, keine Folge der Regel.
 - **Unverändert:** Sitzungstermine, EGH, Haushaltsentwurf, AWB.
+
+**Nach der geschärften Regel (`dez19-echt-wortlaut2`, dev, 19.12.2026,
+#2185):** Abdeckung 51 %, nach dem Richter fünf von neun bestanden, ein
+Verstoß, Kontext-Recall 14/22, Richter 0,23 $. #2185 nennt in der Regel die
+Umschreibungen, die im Lauf davor übrig blieben, und setzt sie auch in die
+Berichte der Gründlichen Recherche.
+
+- **Wortlaut:** Sätze der alten Form in den neun Antworten: sechs → drei →
+  zwei; Ich-Form: null → zwei → vier. Von den zwei übrigen ist einer erlaubt
+  („Dieser Beschluss nennt keine aktualisierte Baukostensumme“ — eine Aussage
+  über ein einzelnes Dokument), einer ein Rest („ist in den genannten
+  Unterlagen nicht enthalten“).
+- **Die Fälle selbst schwanken weiter:** Stadion 62 → 38 → 100 %, Sumpfeichen
+  67 → 17 → 0 %. Bei den Sumpfeichen schreibt die Antwort jetzt, es würden
+  keine gefällt; das ist falsch und stand nicht unter den verbotenen
+  Behauptungen des Falls (seitdem X4). Nachtkultur antwortet diesmal „Eine Stelle für einen
+  Nachtbürgermeister habe ich im Haushalt nicht gefunden“ und nennt daneben
+  fachfremde Personalstellen — richtig formuliert, weiter durchgefallen.
+- Mit neun Fällen ist keiner dieser Unterschiede über der Streuung
+  (`gold_urteil.py`: „nicht lesbar“). Die Regel ändert die Formulierung;
+  die vier Produktfehler dahinter bleiben.
 
 Drei davon (Fliegerhorst, Wertgutscheine, Nadorster Straße) sind Vorgänge und
 zählen deshalb auch in `eval/run_akten.py` mit; dessen Fallzahl steigt von 18

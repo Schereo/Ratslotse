@@ -957,9 +957,8 @@ DEFAULTS: dict[str, dict[str, str]] = {
         "title": "Städtevergleich – Suchbegriffe für die Belege",
         "description":
             "Übersetzt eine fremde Idee in die Wörter, unter denen Oldenburg "
-            "dieselbe Sache führen würde. Platzhalter: {instrument}, {summary}, "
-            "{title}. Läuft je Vorlage einmal beim Sammeln der Belege — nicht im "
-            "Request, sondern im Wochen-Cron.",
+            "dieselbe Sache führen würde. Läuft je Vorlage einmal beim Sammeln "
+            "der Belege — nicht im Request, sondern im Wochen-Cron.",
         "template": (
             "Eine andere Stadt hat diese Sache beschlossen oder beantragt. Nenne "
             "4–7 deutsche Suchbegriffe, unter denen die Stadt OLDENBURG dieselbe "
@@ -969,11 +968,7 @@ DEFAULTS: dict[str, dict[str, str]] = {
             "wer „Lernbegleiter“ sucht, findet „Schulbegleitung“. Substantive und "
             "nahe Synonyme, KEINE Ortsnamen, keine Floskeln wie „Antrag“, "
             "„Beschluss“, „Verwaltung“. Nur die Begriffe, durch Leerzeichen "
-            "getrennt.\n\n"
-            "INSTRUMENT: {instrument}\n"
-            "WORUM ES GEHT: {summary}\n"
-            "TITEL: {title}\n"
-            "SUCHBEGRIFFE:"
+            "getrennt."
         ),
     },
     "cities_fit_system": {
@@ -1386,8 +1381,7 @@ DEFAULTS: dict[str, dict[str, str]] = {
             "- Fasse jede Wortmeldung für sich zusammen statt zu zitieren, aber bewahre konkrete "
             "Zahlen, Orte und Forderungen.\n"
             "- Leerer Ausschnitt ohne Wortbeiträge → [].\n"
-            "Antworte NUR mit dem JSON-Array.\n\n"
-            "PROTOKOLL-AUSSCHNITT:\n{text}"
+            "Antworte NUR mit dem JSON-Array."
         ),
     },
     "vagueness_check_system": {
@@ -2412,12 +2406,10 @@ DEFAULTS: dict[str, dict[str, str]] = {
     },
     "recap_policy_field": {
         "title": "Themenfeld-Rückblick",
-        "description": "Wöchentliche Kurzfassung je Themenfeld: eine Kernaussage + Stichpunkte. Platzhalter: {field}, {items}.",
+        "description": "Wöchentliche Kurzfassung je Themenfeld: eine Kernaussage + Stichpunkte.",
         "template": (
-            "Du schreibst einen kurzen, neutralen Rückblick für die Bürger*innen Oldenburgs:\n"
-            "Was hat den Stadtrat im Themenfeld „{field}“ zuletzt beschäftigt?\n\n"
-            "Hier die jüngsten Beschlüsse/Berichte in diesem Feld (neueste zuerst):\n"
-            "{items}\n\n"
+            "Du schreibst einen kurzen, neutralen Rückblick für die Bürger*innen Oldenburgs: "
+            "Was hat den Stadtrat in dem genannten Themenfeld zuletzt beschäftigt?\n\n"
             "Antworte in GENAU diesem Format (kein Markdown außer den Spiegelstrichen):\n"
             "Zeile 1: die EINE Kernaussage des Feldes — ein prägnanter Satz, max. 90 Zeichen, ohne Einleitung.\n"
             'Danach 3 bis 4 Zeilen, jede beginnt mit "- ": je EIN konkreter Punkt '
@@ -2754,12 +2746,6 @@ Regeln:
   "finanzen", auch wenn sie eine Fach-Einrichtung betreffen: „Wirtschaftsplan des
   Abfallwirtschaftsbetriebs" → finanzen (nicht klima_umwelt); „Jahresabschluss der
   Volkshochschule" → finanzen (nicht bildung).
-
-EINTRÄGE:
-{items}
-
-Berichtsauszüge nur für die Vorschau, NICHT für summary, field oder tags:
-{reports}
 
 Für jeden Hauptpunkt zusätzlich das Feldpaar seo_title und seo_description:
 - seo_title: 4–7 Wörter, ca. 50 Zeichen, IMMER mit dem Wort Oldenburg.

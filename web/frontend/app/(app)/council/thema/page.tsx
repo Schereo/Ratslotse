@@ -37,7 +37,7 @@ export default async function Page({ searchParams }: Props) {
   const dossier = link && link.page_slug === slug ? await loadTopicDossier(link.key) : null;
   return (
     <PageFrame anonymous>
-      {topic && <JsonLd data={topicJsonLd(topic)} />}
+      {topic && <JsonLd data={topicJsonLd(topic, dossier)} />}
       <WithAppConfig config={config}>
         {/* Die Ansicht fragt `/council/entity/${slug}` mit dem Slug, wie er in
             der Adresse steht — derselbe Schlüssel hier. */}

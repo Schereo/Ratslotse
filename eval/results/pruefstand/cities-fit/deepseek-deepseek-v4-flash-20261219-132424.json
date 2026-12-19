@@ -1,0 +1,144 @@
+{
+ "suite": "cities-fit",
+ "titel": "Städtevergleich: hat Oldenburg das schon?",
+ "kennzahl": "Status (drei Klassen) richtig",
+ "modell": "deepseek/deepseek-v4-flash",
+ "variante": null,
+ "tarif": null,
+ "lauf": 1,
+ "zeitstempel": "2026-12-19T13:24:24",
+ "db_stand": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "qualitaet": 0.65,
+ "harte_befunde": 0,
+ "warnung": null,
+ "faelle": 40,
+ "p50_ms": 886,
+ "p95_ms": 19365,
+ "aufrufe": 40,
+ "prompt_tokens": 221886,
+ "cached_tokens": 162560,
+ "cache_quote": 0.7326,
+ "kosten_usd": 0.01081,
+ "ohne_kostenwert": 0,
+ "ct_je_aufruf": 0.027,
+ "ct_je_lauf": 1.081,
+ "kosten_gesamt_usd": 0.01081,
+ "ausfaelle": 0,
+ "nicht_zulaessig": false,
+ "abbruch": null,
+ "modelle_laut_tabelle": [
+  "deepseek/deepseek-v4-flash"
+ ],
+ "ersatz": [],
+ "dauer_s": 185.1,
+ "nebenkennzahlen": {
+  "geliefert": 40,
+  "beleg_disziplin": 100.0
+ },
+ "fehler_beispiele": [],
+ "roh": {
+  "n_cases": 40,
+  "n_answered": 40,
+  "false_present": 0,
+  "missed_present": 0,
+  "status_accuracy": 65.0,
+  "evidence_discipline": 100.0,
+  "evidence_invented": 0,
+  "evidence_violations": [],
+  "confusion": {
+   "missing→missing": 12,
+   "missing→partial": 2,
+   "partial→missing": 5,
+   "partial→partial": 7,
+   "partial→present": 3,
+   "present→partial": 4,
+   "present→present": 7
+  },
+  "mistakes": [
+   {
+    "case": "Blockierte Fußwege durch ausladende Außengastronomie",
+    "erwartet": "missing",
+    "bekommen": "partial",
+    "grund": "Oldenburg hat eine Sondernutzungssatzung für Außengastronomie und hat Gebühren reduziert, "
+   },
+   {
+    "case": "Förderung freier Kulturträger – Verlängerung der Zuschussvereinbarunge",
+    "erwartet": "partial",
+    "bekommen": "present",
+    "grund": "Oldenburg hat institutionelle Förderverträge mit freien Kulturträgern, wie die Erwähnung v"
+   },
+   {
+    "case": "Gutes Schulessen in Potsdam nachhaltig sichern - Qualitätsrahmen, Verg",
+    "erwartet": "partial",
+    "bekommen": "present",
+    "grund": "Oldenburg hat bereits 2019 ein Rahmenkonzept Schulverpflegung beschlossen und mehrfach erg"
+   },
+   {
+    "case": "Konzept zur Sicherung der kommunalen Daseinsvorsorge",
+    "erwartet": "missing",
+    "bekommen": "partial",
+    "grund": "Oldenburg hat regelmäßige Beteiligungsberichte und Betrauungsakte für städtische Gesellsch"
+   },
+   {
+    "case": "Online-Meldung von Hinweisen zu Zweckentfremdungen",
+    "erwartet": "partial",
+    "bekommen": "missing",
+    "grund": "Kein Beleg für ein Online-Meldeportal für Zweckentfremdung in Oldenburg; alle Belege betre"
+   },
+   {
+    "case": "Situation und Einsatz von Lernbegleiter:innen an Osnabrücker Schulen –",
+    "erwartet": "present",
+    "bekommen": "partial",
+    "grund": "Oldenburg hat ein pauschaliertes Schulbegleitungsmodell mit festen Budgets pro Schule, das"
+   },
+   {
+    "case": "Stand der Umsetzung des Ratsbeschlusses „Lokaler Aktionsplan gegen Rec",
+    "erwartet": "present",
+    "bekommen": "partial",
+    "grund": "Oldenburg hat eine Koordinierungsstelle gegen Rechtsextremismus und einen Fonds für Tolera"
+   },
+   {
+    "case": "Änderungsantrag des Jugendhilfeausschusses - Präventive Jugendarbeit",
+    "erwartet": "partial",
+    "bekommen": "missing",
+    "grund": "Kein Beleg belegt ein schulisches Präventionsprogramm namens PLuS oder ein gleichwertiges,"
+   },
+   {
+    "case": "Wirkung von Haushaltskennzahlen",
+    "erwartet": "partial",
+    "bekommen": "missing",
+    "grund": "Kein Beleg zeigt, dass Oldenburg wirkungsorientierte Haushaltskennzahlen entwickelt oder ü"
+   },
+   {
+    "case": "Richtlinie der Stadt Braunschweig über die Gewährung von Zuwendungen z",
+    "erwartet": "partial",
+    "bekommen": "missing",
+    "grund": "Oldenburg hat Satzungen zur Mittagsverpflegung und Preisgestaltung, aber keinen spezifisch"
+   },
+   {
+    "case": "Klimaneutrale Verwaltung: Treibhausgasbilanzen und CO2-Zielpfadanalyse",
+    "erwartet": "partial",
+    "bekommen": "present",
+    "grund": "Oldenburg erstellt regelmäßig Energie- und Treibhausgasbilanzen für die Gesamtstadt (2019/"
+   },
+   {
+    "case": "1. Fortschreibung Bericht zum Zeitplan der aus dem Brandschutzbedarfsp",
+    "erwartet": "partial",
+    "bekommen": "missing",
+    "grund": "Oldenburg hat einen Brandschutzbedarfsplan beschlossen, aber keinen konkreten Zeitplan für"
+   },
+   {
+    "case": "Neufassung der Ordnung über die Erhebung von Entgelten für die Mittags",
+    "erwartet": "present",
+    "bekommen": "partial",
+    "grund": "Oldenburg hat eine Entgeltordnung für die Mittagsverpflegung nur an Grundschulen und passt"
+   },
+   {
+    "case": "Verkehrs- und Straßenbaumaßnahmenprogramm 2026-2027 des Amtes für Mobi",
+    "erwartet": "present",
+    "bekommen": "partial",
+    "grund": "Oldenburg hat mit dem Arbeitsprogramm 2025 und dem Rad- und Fußverkehrsprogramm 2018 jährl"
+   }
+  ]
+ }
+}

@@ -205,11 +205,16 @@ export function itemJsonLd(p: {
   };
 }
 
-export function topicJsonLd(e: { entity: { slug: string; name: string } }): Json {
+export function topicJsonLd(
+  e: { entity: { slug: string; name: string } },
+  dossier?: { title: string; description: string; stand?: string | null } | null,
+): Json {
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: e.entity.name,
+    name: dossier ? dossier.title : e.entity.name,
+    ...(dossier?.description ? { description: dossier.description } : {}),
+    ...(dossier?.stand ? { dateModified: dossier.stand } : {}),
     url: SITE + themaHref(e.entity.slug),
     inLanguage: "de",
     isPartOf: WEBSITE,

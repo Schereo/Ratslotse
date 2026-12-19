@@ -1,0 +1,45 @@
+{
+ "schema": 1,
+ "benchmark": "cities-aufwand",
+ "label": null,
+ "started_at": "2026-12-19T13:13:55",
+ "environment": "local",
+ "code": {
+  "commit": "047047121",
+  "branch": "cron-llm-flex-cache",
+  "dirty": false
+ },
+ "models": {
+  "cities_effort": "deepseek/deepseek-v4-flash"
+ },
+ "judge": null,
+ "variant": null,
+ "flags": null,
+ "dataset": {
+  "path": "eval/cases_cities_effort.json",
+  "sha256": "fff1d863dc29",
+  "cases": 40
+ },
+ "data": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "metrics": {
+  "quality": 0.9,
+  "hard_findings": 1,
+  "cases": 40,
+  "geliefert": 40,
+  "adressat": 95.0,
+  "cache_quote": 0.7774
+ },
+ "cost_usd": 0.002233,
+ "duration_s": 62.9,
+ "latency_ms": {
+  "p50": 1917,
+  "p95": 55481
+ },
+ "purpose": "A/B-Gegenprobe normal vs flex (19.12.2026)",
+ "conclusion": null,
+ "comparable": true,
+ "note": "Lauf 2",
+ "raw": "eval/results/pruefstand/cities-aufwand/deepseek-deepseek-v4-flash-20261219-131355.json",
+ "raw_extra": null,
+ "source": "eval/pruefstand.py"
+}

@@ -101,7 +101,9 @@ def test_prompt_nennt_ergebnis_und_reihenfolge(monkeypatch):
     seen = {}
 
     def fake(**kw):
-        seen["prompt"] = kw["messages"][0]["content"]
+        assert kw["messages"][0]["role"] == "system"
+        assert kw["messages"][1]["role"] == "user"
+        seen["prompt"] = kw["messages"][1]["content"]
         seen["feature"] = kw["_feature"]
         return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="{}"))],
                                usage=SimpleNamespace(prompt_tokens=1, completion_tokens=1))

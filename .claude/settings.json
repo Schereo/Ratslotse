@@ -1,4 +1,20 @@
 {
+  "permissions": {
+    "deny": [
+      "Bash(git clean *)",
+      "Bash(git -C * clean *)",
+      "Bash(git restore *)",
+      "Bash(git -C * restore *)",
+      "Bash(gh pr merge --squash*)",
+      "Bash(gh pr merge * --squash*)",
+      "Bash(gh pr merge -s*)",
+      "Bash(gh pr merge * -s*)",
+      "Edit(/scripts/pruefe.py)",
+      "Edit(/scripts/merge_wenn_gruen.py)",
+      "Edit(/.githooks/**)",
+      "Edit(/.github/workflows/test.yml)"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {

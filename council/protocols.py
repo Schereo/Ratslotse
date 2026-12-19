@@ -179,18 +179,18 @@ def extract_pdf_text(url: str) -> tuple[str, int, list[int]]:
     return "\n".join(seiten), len(seiten), page_offsets(seiten)
 
 
-_PROMPT = """Du extrahierst strukturierte Daten aus dem Protokoll einer Stadtrats- oder \
+_SYSTEM = """Du extrahierst strukturierte Daten aus dem Protokoll einer Stadtrats- oder \
 Ausschusssitzung in Oldenburg. Antworte mit NUR JSON in genau dieser Form:
 
-{{
+{
   "protocol_nr": "z.B. AFB 01/26 oder null",
   "session_start": "HH:MM oder null",
   "session_end": "HH:MM oder null",
   "attendance": [
-    {{"name": "Vor- und Nachname", "party": "Fraktion oder Gruppe (z.B. SPD, CDU, Verwaltung)", "role": "chair|member|administration|minutes|guest", "note": "z.B. 'bis TOP 20.2' oder null"}}
+    {"name": "Vor- und Nachname", "party": "Fraktion oder Gruppe (z.B. SPD, CDU, Verwaltung)", "role": "chair|member|administration|minutes|guest", "note": "z.B. 'bis TOP 20.2' oder null"}
   ],
   "decisions": [
-    {{
+    {
       "item_number": "TOP-Nummer wie '9.4'",
       "title": "TOP-Titel",
       "official_text": "Wortlaut des gefassten Beschlusses (Endergebnis), sinngemäß gekürzt",
@@ -202,7 +202,7 @@ Ausschusssitzung in Oldenburg. Antworte mit NUR JSON in genau dieser Form:
       "template_number": "Vorlagennummer wie '26/0042' oder null",
       "raw_result": "der Original-Abstimmungssatz des Endergebnisses",
       "sub_votes": [
-        {{
+        {
           "description": "WAS beantragt wurde — Antragsart, Fraktion UND inhaltliches Anliegen, \
 z.B. 'Änderungsantrag der BSW-Fraktion: Streichung des Punktes 8 (Umweltzone)'",
           "outcome": "accepted|rejected|postponed",
@@ -210,11 +210,11 @@ z.B. 'Änderungsantrag der BSW-Fraktion: Streichung des Punktes 8 (Umweltzone)'"
           "no_votes": Zahl oder null,
           "factions": ["antragstellende Fraktion(en)"],
           "raw_result": "der Original-Abstimmungssatz dieser Teilabstimmung"
-        }}
+        }
       ]
-    }}
+    }
   ]
-}}
+}
 
 Regeln:
 - Nur Tagesordnungspunkte mit echtem Inhalt/Beschluss/Bericht aufnehmen. Reine \
@@ -238,10 +238,7 @@ sub_votes die einzelnen Abstimmungen davor.
 ist "unanimous"; "majority" nur bei Gegenstimmen oder wenn das Protokoll \
 "mehrheitlich" sagt.
 - Zahlen als Zahl ausschreiben (z.B. "fünf" -> 5).
-- Erfinde nichts; fehlende Werte = null.
-
-PROTOKOLL:
-{text}"""
+- Erfinde nichts; fehlende Werte = null."""
 
 
 def _strip_fences(content: str) -> str:
@@ -501,12 +498,14 @@ def _extract_one(text: str, model: str = MODEL):
     if "deepseek" in model:
         # Reasoning tokens can starve the output budget and yield null content.
         extra = {"extra_body": {"reasoning": {"enabled": False}}}
-    messages = [{"role": "user", "content": _PROMPT.format(text=text[:MAX_INPUT_CHARS])}]
+    messages = [{"role": "system", "content": _SYSTEM},
+                {"role": "user", "content": f"PROTOKOLL:\n{text[:MAX_INPUT_CHARS]}"}]
     last_err: Exception = ValueError("no response")
     for _ in range(2):
         resp = llm.chat_complete(
             model=model, _feature="minutes_extraction", temperature=0, response_format={"type": "json_object"},
-            max_tokens=8000, messages=messages, **extra,
+            max_tokens=8000, messages=messages, _tarif="flex", _geduld=True,
+            _ersatz=llm.ersatz_fuer(model, lange_ausgabe=True), **extra,
         )
         content = _strip_fences(resp.choices[0].message.content or "")
         if content:

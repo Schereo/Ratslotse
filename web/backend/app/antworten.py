@@ -4553,6 +4553,38 @@ class ThemenakteTeilthema(TypedDict):
     eintraege: list[ThemenakteEintrag]
 
 
+class ThemenakteEckdatum(TypedDict):
+    """One curated key figure with the decision that states it."""
+    prefix: str | None
+    value: str
+    unit: str | None
+    label: str
+    source_label: str
+    href: str
+
+
+class ThemenaktePunkt(TypedDict):
+    """One agenda point of an upcoming session that belongs to the dossier."""
+    matter_key: str
+    top: str
+    title: str
+    template_number: str | None
+    href: str | None
+
+
+class ThemenakteAnstehend(TypedDict):
+    """An upcoming session with the dossier's points on its public agenda."""
+    ksinr: int
+    date: str
+    date_label: str
+    days: int
+    when_label: str
+    time: str | None
+    committee: str | None
+    href: str
+    punkte: list[ThemenaktePunkt]
+
+
 class ThemenakteDetail(TypedDict):
     """Public curated topic-page response (``GET /api/council/themenakte/{key}``)."""
     key: str
@@ -4561,6 +4593,9 @@ class ThemenakteDetail(TypedDict):
     description: str
     stand: str | None
     stand_label: str | None
+    kurzfassung: list[str]
+    eckdaten: list[ThemenakteEckdatum]
+    anstehend: list[ThemenakteAnstehend]
     zaehler: ThemenakteZaehler
     meilensteine: list[ThemenakteMeilenstein]
     teilthemen: list[ThemenakteTeilthema]

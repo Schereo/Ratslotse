@@ -42,7 +42,7 @@ def test_der_korb_sammelt_nur_die_eigenen_aufrufe():
     quelle = inspect.getsource(fit.run)
     # `eine_stimme` legt ihren Betrag in den Korb, den der Aufrufer mitgibt.
     assert "korb.append(kosten)" in quelle
-    assert "eine_stimme(p, belege, klasse, korb)" in quelle
+    assert "eine_stimme(p, belege, klasse, korb" in quelle
 
 
 def test_stance_laeuft_nicht_in_der_ueblichen_schleife():

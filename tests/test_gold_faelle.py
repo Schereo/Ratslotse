@@ -31,6 +31,7 @@ def test_gold_faelle_sind_wohlgeformt():
         assert any(p["gewicht"] == 3 for p in f["pflicht"]), f"{f['id']}: kein Kernfakt (Gewicht 3)"
         assert f["verboten"], f"{f['id']}: keine verbotene Behauptung"
         assert set(f.get("wege", ["ask", "deep"])) <= {"ask", "deep"} and f.get("wege", [1]), f["id"]
+        assert f.get("teil", "optimierung") in ("optimierung", "holdout"), f["id"]
         for m in f.get("material", []):
             assert set(m["fuer"]) <= fakten, f"{f['id']}/{m['id']}: zeigt auf unbekannte Fakten"
             assert m["art"] in ("beschluss", "debatte", "presse", "vorlage", "beratung",
@@ -41,6 +42,17 @@ def test_gold_faelle_sind_wohlgeformt():
                 assert re.fullmatch(r"\d{2}/\d{4}(?:/\d+)?", m["template_number"]), m
             if m["art"] == "beratung":
                 assert m["session_date"] and m["titel_enthaelt"], m
+
+
+def test_holdout_ist_ein_drittel_und_gemischt():
+    """Die Verbesserungsschleife (eval/SCHLEIFE.md) leitet Änderungen nur aus
+    den übrigen Fällen ab. Ein Holdout, der wegbröckelt oder nur noch eine
+    Sorte Fälle trägt, sagt nichts mehr über Überanpassung."""
+    faelle = _faelle()
+    holdout = [f for f in faelle if f.get("teil") == "holdout"]
+    assert 0.25 <= len(holdout) / len(faelle) <= 0.4
+    echte = [f for f in holdout if f.get("herkunft") == "nutzerfrage"]
+    assert echte and len(echte) < len(holdout)
 
 
 def test_ask_runner_liest_die_debatten_im_web_vertrag():

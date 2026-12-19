@@ -174,17 +174,23 @@ def classify_batch(decisions: list[dict], model: str = MODEL):
         if row.get("outcome") == "noted" and row.get("report_text"):
             report, _ = defuse(row["report_text"])
             reports.append(f'id {row["id"]}: {" ".join(report.split())}')
-    prompt = _PROMPT.format(fields=fields, items=_render_items(decisions), reports="\n".join(reports))
+    system = prompts.render("topic_classification", fields=fields)
+    user = f"EINTRÄGE:\n{_render_items(decisions)}"
+    if reports:
+        user += ("\n\nBerichtsauszüge nur für die Vorschau, NICHT für summary, field oder tags:\n"
+                 + "\n".join(reports))
     extra: dict = {}
     if "deepseek" in model:
         extra = {"extra_body": {"reasoning": {"enabled": False}}}
-    messages = [{"role": "user", "content": prompt}]
+    messages = [{"role": "system", "content": system},
+                {"role": "user", "content": user}]
     sources = {d["id"]: d for d in decisions}
     last_err: Exception = ValueError("no response")
     for _ in range(2):
         resp = llm.chat_complete(
             model=model, _feature="topic_classification", temperature=0, response_format={"type": "json_object"},
-            max_tokens=max(4000, 250 * len(decisions)), messages=messages, **extra,
+            max_tokens=max(4000, 250 * len(decisions)), messages=messages,
+            _tarif="flex", _geduld=True, _ersatz=llm.ersatz_fuer(model), **extra,
         )
         content = _strip_fences(resp.choices[0].message.content or "")
         if not content:

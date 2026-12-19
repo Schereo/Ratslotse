@@ -1,0 +1,45 @@
+{
+ "schema": 1,
+ "benchmark": "video-ergebnisse",
+ "label": null,
+ "started_at": "2026-12-19T13:07:52",
+ "environment": "local",
+ "code": {
+  "commit": "047047121",
+  "branch": "cron-llm-flex-cache",
+  "dirty": false
+ },
+ "models": {
+  "video_results": "openai/gpt-5.6-luna"
+ },
+ "judge": null,
+ "variant": "Tarif flex",
+ "flags": null,
+ "dataset": {
+  "path": "eval/cases_video.json",
+  "sha256": "98007c3accc2",
+  "cases": 3
+ },
+ "data": "Sitzungen bis 2026-12-17, 23677 Beschlüsse",
+ "metrics": {
+  "quality": 0.9016,
+  "hard_findings": 0,
+  "cases": 61,
+  "verpasst": 6,
+  "ungeprueft": 9,
+  "cache_quote": 0.9997
+ },
+ "cost_usd": 0.017238,
+ "duration_s": 67.9,
+ "latency_ms": {
+  "p50": 5019,
+  "p95": 13497
+ },
+ "purpose": "Cron-Flex + Prompt-Cache-Umstellung",
+ "conclusion": null,
+ "comparable": true,
+ "note": "Lauf 2",
+ "raw": "eval/results/pruefstand/video-ergebnisse/openai-gpt-5.6-luna-flex-20261219-130752.json",
+ "raw_extra": null,
+ "source": "eval/pruefstand.py"
+}
