@@ -63,9 +63,33 @@ def stumm(monkeypatch):
     monkeypatch.setattr(llm, "OPENROUTER_BASE_URL", f"http://127.0.0.1:{server.port}/api/v1")
     gespeichert = llm._client
     llm._client = None
+    _aufwaermen(server)
     yield server
     llm._client = gespeichert
     server.schliessen()
+
+
+def _aufwaermen(server: _StummerServer) -> None:
+    """Ein Aufruf vorab, der nicht zählt: Das SDK lädt seine Teile beim ersten Gebrauch.
+
+    Gemessen am 19.12.2026: Der erste Anlauf eines Prozesses braucht bei 0,5 s
+    Frist 0,9 s, jeder weitere 0,5 s. Auf einem CI-Runner (frisches venv ohne
+    Bytecode, ein Worker je Shard) überschritt schon der erste Anlauf die
+    Gesamtgrenze von zwei Fristen — der Test zählte dann eine Verbindung statt
+    zwei und hielt den Prod-Deploy von 3.8.0 dreimal auf. Die Tests messen die
+    Regel, nicht den Kaltstart.
+    """
+    from openai import APIError
+
+    try:
+        llm.get_client().chat.completions.create(
+            model="x", messages=[{"role": "user", "content": "hi"}], timeout=0.05)
+    except APIError:
+        pass
+    ende = time.monotonic() + 2
+    while server.verbindungen < 1 and time.monotonic() < ende:
+        time.sleep(0.01)
+    server.verbindungen = 0
 
 
 def test_client_wiederholt_nicht_selbst(monkeypatch):
