@@ -1646,7 +1646,16 @@ _SENTENCE_SPLIT_RE = re.compile(
     r"(?<=[.!?])\s+(?=[A-ZÄÖÜ0-9„\"(])"
 )
 _EINWOHNER_FRAGE_RE = re.compile(r"(?i)einwohnerfrage|fragestunde|einwohner|anfrage")
-_FRAGE_KOPF_RE = re.compile(r"(?i)^(?:frage\s+\d+\s*[:.]|zu\s+\d+\s*[:.)]|\d+\.\s+[A-ZÄÖÜ])")
+_FRAGE_KOPF_RE = re.compile(
+    r"(?i)^(?:(?:antwort\s+(?:zu\s+)?)?frage\s+\d+\s*[:.]|zu\s+\d+\s*[:.)]|\d+\.\s+[A-ZÄÖÜ])"
+)
+_INLINE_FRAGE_SPLIT_RE = re.compile(
+    r"(?i)(?<!\bzu)\s+(?=(?:antwort\s+zu\s+)?frage\s+\d+\s*[:.])"
+)
+_GELD_FRAGE_RE = re.compile(
+    r"(?i)kosten|haushalt|finanz|beihilfe|b(?:ü|ue)rgschaft|zuschuss|betrag|budget|geld|euro|mio|fehlbetrag|miete"
+)
+_GELD_BETRAG_RE = re.compile(r"(?i)\b\d[\d.,]*\s*(?:mio\.?|millionen|mrd\.?|euro|€|prozent|%)\b")
 _ALLGEMEIN_QUERY_WOERTER = frozenset("""
     stadion stadionneubau stadionbau oldenburg oldenburger stadt maastrichter
     strasse straße neues neue neuen neuer projekt vorhaben beschluss beschluesse
@@ -1697,11 +1706,29 @@ def _cut_clean(text: str, limit: int) -> str:
 
 def _split_chunks(text: str) -> list[str]:
     """Zerlegt einen Text absatzbewusst in handliche, satzsaubere Blöcke
-    (ohne deutsche Abkürzungen wie „68 Mio. Euro“ zu zerschneiden)."""
+    (ohne deutsche Abkürzungen wie „68 Mio. Euro“ zu zerschneiden).
+
+    Kurze alleinstehende Abschnitts-Köpfe („Antwort zu Frage 5:“) werden direkt
+    mit dem nachfolgenden Antwort-Absatz verbunden, damit Überschrift und Inhalt
+    zusammenbleiben.
+    """
+    normalized = _INLINE_FRAGE_SPLIT_RE.sub("\n", text)
+    raw_paras = [" ".join(p.split()) for p in re.split(r"\n+", normalized)]
+    raw_paras = [p for p in raw_paras if p]
+    merged_paras: list[str] = []
+    i = 0
+    while i < len(raw_paras):
+        p = raw_paras[i]
+        if len(p) <= 45 and _FRAGE_KOPF_RE.search(p) and i + 1 < len(raw_paras):
+            merged_paras.append(f"{p} {raw_paras[i + 1]}")
+            i += 2
+        else:
+            merged_paras.append(p)
+            i += 1
+
     chunks: list[str] = []
-    for raw_para in re.split(r"\n+", text):
-        para = " ".join(raw_para.split())
-        if len(para) < 15:
+    for para in merged_paras:
+        if len(para) < 12:
             continue
         if len(para) <= 520:
             chunks.append(para)
@@ -1711,7 +1738,7 @@ def _split_chunks(text: str) -> list[str]:
             sent = sent.strip()
             if not sent:
                 continue
-            if buf and len(buf) + 1 + len(sent) > 480:
+            if buf and len(buf) + 1 + len(sent) > 460:
                 chunks.append(buf)
                 buf = sent
             else:
@@ -1780,8 +1807,12 @@ def focused_excerpt(
         return lead
 
     terms = _query_terms(question)
+    money_query = bool(_GELD_FRAGE_RE.search(question or ""))
+    _q_block_re = re.compile(r"(?i)^frage\s+\d+\s*[:.]")
+    _ans_block_re = re.compile(r"(?i)^antwort\s+(?:zu\s+)?frage\s+\d+\s*[:.]")
+
     scored: list[tuple[float, int]] = []
-    if terms:
+    if terms or money_query:
         for idx, ch in enumerate(chunks):
             f = ch.lower().translate(_FALTEN)
             score = 0.0
@@ -1791,89 +1822,106 @@ def focused_excerpt(
                     score += weight
                     if weight >= 1.0:
                         specific_hits += 1
+            if money_query and _GELD_BETRAG_RE.search(ch):
+                # Bei Kosten-/Haushaltsfragen bezifferte Passagen des Resttexts
+                # (z. B. Fehlbetrag, Mittelabfluss, Zahlungsplan) einbeziehen.
+                score += 1.05
+                specific_hits += 1
             if score > 0 and (specific_hits > 0 or score >= 0.7):
                 if re.search(r"\d", ch):
                     score += 0.35
+                # Antwort-Abschnitte klar vor bloßen Frage-Wiederholungen der
+                # Antragsteller priorisieren.
+                if _q_block_re.match(ch):
+                    score *= 0.35
+                elif _ans_block_re.match(ch):
+                    score += 0.45
                 scored.append((score, idx))
 
-    picked_idx: list[int] = []
-    picked_set: set[int] = set()
+    # Strukturierte Antwort-Abschnitte („Antwort zu Frage N:“) im Resttext
+    # bestimmen, damit keine späte Antwort komplett verdrängt wird.
+    ans_starts = [i for i, ch in enumerate(chunks) if _ans_block_re.match(ch)]
+
+    # 1. Nach Relevanz (Score) innerhalb des Budgets auswählen — NICHT zuerst in
+    #    Dokumentreihenfolge kürzen, sonst schneiden frühe Abschnitte späte
+    #    hochgewichtete Antworten weg.
+    selected: dict[int, str] = {}
+    used = 0
+    if ans_starts:
+        # Für strukturierte Berichte mindestens eine kompakte Schicht pro
+        # Antwort-Abschnitt reservieren, wenn Budget vorhanden ist.
+        score_budget = int(match_chars * 0.70) if scored else 0
+    else:
+        score_budget = match_chars
+
     if scored:
         scored.sort(key=lambda t: (-t[0], t[1]))
         for _sc, idx in scored:
-            if len(picked_set) >= max_chunks:
+            if len(selected) >= max_chunks:
                 break
-            if idx not in picked_set:
-                picked_set.add(idx)
-                picked_idx.append(idx)
-            # Trifft eine Frage-/Abschnittsüberschrift („Frage 7: …“), die
-            # direkt folgende Antwort-Passage mitnehmen.
-            if (
-                _FRAGE_KOPF_RE.search(chunks[idx])
-                and idx + 1 < len(chunks)
-                and (idx + 1) not in picked_set
-                and len(picked_set) < max_chunks
-            ):
-                picked_set.add(idx + 1)
-                picked_idx.append(idx + 1)
+            if idx in selected:
+                continue
+            ch = chunks[idx]
+            add_len = len(ch) + (3 if selected else 0)
+            if used + add_len > score_budget:
+                continue
+            selected[idx] = ch
+            used += add_len
 
-    # Wenn das Budget nach den direkten Stichwort-Treffern (oder bei breiter
-    # Standfrage ohne spezifische Fragewörter) noch nicht ausgeschöpft ist:
-    # strukturierte Abschnitte (Frage-Kopf + Antwortanfang) der Reihe nach
-    # ergänzen, sonst den Textanfang sauber bis zum Gesamtbudget verlängern.
-    def _render_indices(indices: list[int], budget: int) -> tuple[list[str], int]:
-        parts_out: list[str] = []
-        used_out = 0
-        for i in sorted(indices):
-            ch = chunks[i]
-            add_len = len(ch) + (3 if parts_out else 0)
-            if used_out + add_len > budget:
-                rem = budget - used_out - (3 if parts_out else 0)
-                if rem >= 120:
-                    parts_out.append(_cut_clean(ch, rem) + "…")
-                    used_out = budget
-                break
-            parts_out.append(ch)
-            used_out += add_len
-        return parts_out, used_out
-
-    parts, used = _render_indices(picked_idx, match_chars)
-    if used < int(match_chars * 0.65):
-        # Zuerst unbeachtete strukturierte Frage-/Abschnittsblöcke gleichmäßig
-        # über den gesamten Resttext verteilen, damit späte Abschnitte nicht
-        # hinter ausführlichen Anfangsabschnitten abgeschnitten werden.
-        section_starts = [i for i, ch in enumerate(chunks) if _FRAGE_KOPF_RE.search(ch)]
-        if section_starts:
-            unpicked_secs = [si for si in section_starts if si not in picked_set]
+    # 2. Verbleibendes Budget gleichmäßig auf noch nicht vertretene Antwort-
+    #    Abschnitte verteilen (inkl. der zugehörigen Fortsetzungs-Chunks),
+    #    danach ggf. weitere hoch bewertete Treffer nachziehen.
+    if ans_starts and used < match_chars - 140:
+        # Welche Antwort-Abschnitte haben bereits mindestens einen Chunk in `selected`?
+        covered_secs: set[int] = set()
+        for idx_pos, si in enumerate(ans_starts):
+            next_si = ans_starts[idx_pos + 1] if idx_pos + 1 < len(ans_starts) else len(chunks)
+            if any(si <= k < next_si for k in selected):
+                covered_secs.add(si)
+        unpicked_secs = [si for si in ans_starts if si not in covered_secs]
+        if unpicked_secs:
             rem_budget = match_chars - used
-            if unpicked_secs and rem_budget >= 160:
-                per_sec = max(180, rem_budget // len(unpicked_secs))
-                sec_snippets: list[tuple[int, str]] = []
-                for idx_s, si in enumerate(unpicked_secs):
-                    next_si = section_starts[section_starts.index(si) + 1] if section_starts.index(si) + 1 < len(section_starts) else len(chunks)
-                    sec_text = " ".join(chunks[si : min(next_si, si + 3)])
-                    sec_snippets.append((si, _cut_clean(sec_text, per_sec)))
-                # Bereits gewählte Chunks und Abschnitts-Kurzfassungen in
-                # Dokumentreihenfolge zusammenführen.
-                combined_items = [(i, chunks[i]) for i in picked_idx] + sec_snippets
-                combined_items.sort(key=lambda pair: pair[0])
-                parts_out: list[str] = []
-                used_out = 0
-                for _i, txt in combined_items:
-                    add_len = len(txt) + (3 if parts_out else 0)
-                    if used_out + add_len > match_chars:
-                        rem = match_chars - used_out - (3 if parts_out else 0)
-                        if rem >= 120:
-                            parts_out.append(_cut_clean(txt, rem) + "…")
-                        break
-                    parts_out.append(txt)
-                    used_out += add_len
-                parts, used = parts_out, used_out
-        elif not parts:
-            return _cut_clean(clean_flat, lead_chars + match_chars)
+            per_sec = max(220, rem_budget // len(unpicked_secs))
+            for si in unpicked_secs:
+                pos_s = ans_starts.index(si)
+                next_si = ans_starts[pos_s + 1] if pos_s + 1 < len(ans_starts) else len(chunks)
+                # Nur Antwort-Chunks dieses Abschnitts (ohne nachfolgenden Frage-Kopf).
+                sec_chunks = [
+                    chunks[k] for k in range(si, min(next_si, si + 4))
+                    if not _q_block_re.match(chunks[k])
+                ]
+                if not sec_chunks:
+                    continue
+                snip = _cut_clean(" ".join(sec_chunks), per_sec)
+                add_len = len(snip) + (3 if selected else 0)
+                if used + add_len <= match_chars:
+                    selected[si] = snip
+                    used += add_len
 
-    if not parts:
+    # 3. Noch übriges Budget mit den nächsten hoch bewerteten Chunks füllen
+    #    (erst Antwort-/Fließtext-Chunks, dann ggf. Frage-Chunks).
+    if scored and used < match_chars - 140:
+        for _sc, idx in scored:
+            if idx in selected or len(selected) >= max_chunks + 4:
+                continue
+            ch = chunks[idx]
+            add_len = len(ch) + (3 if selected else 0)
+            if used + add_len <= match_chars:
+                selected[idx] = ch
+                used += add_len
+            elif match_chars - used - (3 if selected else 0) >= 160 and not _q_block_re.match(ch):
+                rem = match_chars - used - (3 if selected else 0)
+                selected[idx] = _cut_clean(ch, rem) + "…"
+                used = match_chars
+                break
+
+    if not selected:
+        if not ans_starts:
+            return _cut_clean(clean_flat, lead_chars + match_chars)
         return lead
+
+    # Erst zum Schluss in Dokumentreihenfolge ausgeben.
+    parts = [selected[i] for i in sorted(selected)]
     return f"{lead} […] " + " … ".join(parts)
 
 
@@ -2121,7 +2169,7 @@ def _select_announced(
                     if raw:
                         sauber = vorlagen_mod.excerpt(raw, None)
                         st["excerpt"] = focused_excerpt(
-                            sauber, question, lead_chars=1000, match_chars=2800, max_chunks=12,
+                            sauber, question, lead_chars=2200, match_chars=4400, max_chunks=16,
                         )
             except Exception:  # noqa: BLE001 — Auszug ist Zusatz, nie Blocker
                 pass

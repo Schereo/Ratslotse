@@ -1361,9 +1361,29 @@ def latest_topic_context(
         # nach vorn rücken.
         return list(ctx), None
 
+    def _titel_treffer(c: dict) -> int:
+        if not stems:
+            return 0
+        titel = _falte(str(c.get("title") or ""))
+        return sum(1 for s in stems if s in titel)
+
     stark_ids = {c["id"] for c in stark}
     rest = [c for c in ctx if c["id"] not in stark_ids]
-    stark_sorted = sorted(stark, key=lambda c: str(c.get("session_date") or ""), reverse=True)
+    # Am selben Sitzungstag gilt (analog akte_suche.key_facts): ein angenommener
+    # Hauptbeschluss steht vor einem abgelehnten Gegenantrag — der abgelehnte
+    # Beschluss bleibt aber direkt dahinter im Kontext als abgelehnt sichtbar.
+    stark_sorted = sorted(
+        stark,
+        key=lambda c: (
+            str(c.get("session_date") or "")[:10],
+            c.get("outcome") == "accepted",
+            c.get("outcome") in ("accepted", "rejected"),
+            str(c.get("committee") or "") == "Rat",
+            _titel_treffer(c),
+            float(c.get("score") or 0.0),
+        ),
+        reverse=True,
+    )
     latest_real = latest_real_decision(stark_sorted)
     if latest_real:
         stark_sorted = [latest_real] + [c for c in stark_sorted if c["id"] != latest_real["id"]]
@@ -2299,6 +2319,10 @@ _EIGENNAME_STOPP = frozenset({
     "november", "dezember", "montag", "dienstag", "mittwoch", "donnerstag",
     "freitag", "samstag", "sonntag", "buergerbuero", "buergeramt", "personalausweis",
     "reisepass", "fuehrerschein",
+    "vorgeschichte", "geschichte", "historie", "verlauf", "chronologie",
+    "hintergrund", "entwicklung", "uebersicht", "ueberblick", "zusammenfassung",
+    "zeitplan", "einzelheiten", "details", "ursachen", "auswirkungen", "folgen",
+    "widerstand", "position", "positionen",
 })
 _EIGENNAME_RE = re.compile(r"\b[A-ZÄÖÜ][a-zäöüß]{5,}\b")
 
@@ -3291,13 +3315,15 @@ def seltene_vorlagen_fuer(store, question: str, *, limit: int = 4) -> list[dict]
     for wort in absent[:3]:
         like = f"%{wort}%"
         try:
+            # 13 statt `limit + 1` abfragen, damit die Seltenheitsgrenze (> 12
+            # Vorlagen) tatsächlich greift und Allerweltswörter aussortiert.
             rows = store._conn.execute(  # noqa: SLF001
                 """SELECT kvonr, template_number, title, kind, raw_text, status
                    FROM council_templates
                    WHERE status = 'ok' AND raw_text LIKE ?
                    ORDER BY kvonr DESC
-                   LIMIT ?""",
-                (like, limit + 1),
+                   LIMIT 13""",
+                (like,),
             ).fetchall()
         except sqlite3.OperationalError as fehler:
             if not tabelle_fehlt(fehler):
@@ -3305,6 +3331,7 @@ def seltene_vorlagen_fuer(store, question: str, *, limit: int = 4) -> list[dict]
             return []
         if not rows or len(rows) > 12:
             continue
+        rows = rows[:limit]
         nrs = [r["template_number"] for r in rows if r["template_number"]]
         try:
             by_nr = store.decision_ids_for_vorlagen(nrs) if nrs else {}

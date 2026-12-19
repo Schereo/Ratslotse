@@ -538,3 +538,82 @@ def test_r3_erhaelt_p250_bei_fremder_frage_und_filtert_exclude_matter_keys(tmp_p
         assert [d["id"] for d in decs_clean] == [21118]
     finally:
         store.close()
+
+
+def test_h5a_latest_topic_context_bevorzugt_angenommen_am_selben_tag_und_bewahrt_ablehnung():
+    from council import qa
+
+    ctx = [
+        {"id": 20987, "session_date": "2026-06-01", "committee": "Rat", "outcome": "rejected",
+         "title": "Stadionneubau erst nach EU-Rückmeldung", "score": 0.90},
+        {"id": 20949, "session_date": "2026-06-01", "committee": "Rat", "outcome": "accepted",
+         "title": "Ausfallbürgschaft der Stadt für die Stadion GmbH", "score": 0.88},
+        {"id": 20947, "session_date": "2026-06-01", "committee": "Rat", "outcome": "accepted",
+         "title": "Stadionneubau Maastrichter Straße - Beschluss", "score": 0.85},
+    ]
+    ordered, latest = qa.latest_topic_context(
+        ctx, "Was hat der Rat zuletzt zum Stadionneubau beschlossen?",
+    )
+    assert latest is not None
+    assert latest["id"] == 20947
+    assert latest["outcome"] == "accepted"
+    # Abgelehnter Gegenantrag bleibt als abgelehnt im Kontext erhalten.
+    by_id = {d["id"]: d for d in ordered}
+    assert 20987 in by_id
+    assert by_id[20987]["outcome"] == "rejected"
+
+
+def test_h4a_seltene_vorlagen_zieht_keine_fremden_altvorlagen_auf_vorgeschichte(tmp_path):
+    from council import qa
+
+    store = _stadion_store(tmp_path)
+    try:
+        # 15 sachfremde Alt-Vorlagen mit dem Allerweltswort „Vorgeschichte“ im Volltext.
+        store._conn.executemany(
+            "INSERT INTO council_templates (kvonr, template_number, title, raw_text, status, fetched_at) "
+            "VALUES (?, ?, ?, ?, 'ok', '2026-12-01')",
+            [
+                (900 + i, f"10/{i:04d}", f"Sperrzeiten Gaststätten {i}",
+                 f"Zur Vorgeschichte dieser Regelung in Fall {i}.", )
+                for i in range(15)
+            ],
+        )
+        store._conn.commit()
+        assert qa.seltene_vorlagen_fuer(
+            store, "Was war die Vorgeschichte zum Stadionneubau mit Machbarkeitsstudie?",
+        ) == []
+    finally:
+        store.close()
+
+
+def test_focused_excerpt_bewahrt_2200_anfang_und_antwort_zu_frage_passagen():
+    lead_block = (
+        "Anlass: Berichtsvorlage.\n"
+        "Antwort zu Frage 1:\n"
+        + ("Einleitung zum Festpreis von 57.339.000 Euro. " * 40)
+        + "Die Altlastenrückstellung beträgt 8,7 Millionen Euro.\n"
+    )
+    tail_block = (
+        "Antwort zu Frage 2:\n"
+        "Die Investitionsbeihilfe beträgt 75.488.900 Euro und Betriebsbeihilfen laufen bis 2039.\n"
+        "Frage 5: Haftung und Haushaltswirkung?\n"
+        "Antwort zu Frage 5:\n"
+        "Für 2027 wird ein Jahresfehlbetrag von 991.500 Euro geplant.\n"
+        "Frage 6: Mittelabfluss?\n"
+        "Antwort zu Frage 6:\n"
+        "Abgerufen wurden 2.704.870 Euro; laut Zahlungsplan fließen 5.483.000 Euro ab.\n"
+        "Frage 7: Rechtliche Risiken?\n"
+        "Antwort zu Frage 7:\n"
+        "Das Normenkontrollverfahren hat keine automatische aufschiebende Wirkung.\n"
+    )
+    text = lead_block + tail_block
+    ex = themenakten.focused_excerpt(
+        text,
+        "Wie hoch sind die Gesamtkosten, die EU-Beihilfe und die Bürgschaft für den Stadionneubau?",
+        lead_chars=2200, match_chars=4400, max_chunks=16,
+    )
+    assert "8,7 Millionen Euro" in ex
+    assert "75.488.900 Euro" in ex
+    assert "991.500 Euro" in ex
+    assert "2.704.870 Euro" in ex
+    assert "5.483.000 Euro" in ex

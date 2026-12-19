@@ -7280,7 +7280,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                         if not nr or not auszug:
                             continue
                         if nr in by_nr:
-                            by_nr[nr]["excerpt"] = auszug
+                            existing = str(by_nr[nr].get("excerpt") or "")
+                            if len(auszug) > len(existing):
+                                by_nr[nr]["excerpt"] = auszug
                         else:
                             eintrag = {
                                 "kvonr": st.get("kvonr"),
