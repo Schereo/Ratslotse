@@ -1398,7 +1398,9 @@ def haushalt_investitionsprogramm(
     für Seiten, die nur ihn zeigen: Das Labor braucht die Vorhaben des
     jüngsten Programms, nicht alle acht (161 statt 1.057 KB). ``years`` bleibt
     die volle Liste, ``latest`` ist also ``years[-1]``. Ohne ``year`` kommt
-    alles wie bisher — ``/haushalt/investitionen`` zählt über die Jahrgänge.
+    alles wie bisher. ``measure_count`` zählt die Vorhaben über alle
+    Jahrgänge, auch im Schnitt — damit holt ``/haushalt/investitionen`` seit
+    12/2026 nur den gezeigten Jahrgang statt aller acht (1,2 MB im HTML).
     """
     years = store.investitionsprogramm_jahre()
     if year is None:
@@ -1413,6 +1415,7 @@ def haushalt_investitionsprogramm(
         "sub_budgets": [z for z in zeilen if z["level"] == "sub_budget"],
         "totals": [z for z in zeilen if z["level"] == "total"],
         "provenance": {str(h["id"]): h for h in store.get_herkunft(ids)},
+        "measure_count": store.investitionsmassnahmen_anzahl(),
     }
 
 
@@ -1460,6 +1463,7 @@ def haushalt_quellenzahlen(
 
 @router.get("/budget/documents")
 def haushalt_dokumente(
+    keys: Annotated[str | None, Query(pattern=r"^[a-z0-9_]+(,[a-z0-9_]+)*$")] = None,
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetDocuments:
     """Je Quelle des Haushalts-Bereichs das **Dokument** — Jahrgang für Jahrgang.
@@ -1488,12 +1492,25 @@ def haushalt_dokumente(
     Es beantwortet die Nachbarfrage („welche Jahrgänge deckt diese Quelle
     ab?"), wird an derselben Stelle gebraucht — im Quellenverzeichnis — und
     ist eine Abfrage je Quelle, keine je Zeile. Zwei Endpunkte dafür hießen
-    zwei Rundreisen für einen Seitenfuß."""
+    zwei Rundreisen für einen Seitenfuß.
+
+    ``keys`` (kommagetrennt) schneidet auf die Quellen einer Seite: Jede zitiert
+    zwei bis vierzehn der rund dreißig, die ganze Liste sind 470 KB, und für
+    Gäste lädt jede Haushaltsseite sie beim ersten Aufruf mit
+    (``web/frontend/lib/haushalt-ssr.ts``). ``editions`` bleibt vollständig,
+    sie ist klein. Ein unbekannter Schlüssel fehlt einfach, wie oben."""
     # Läuft auf jeder der 15 Haushalts-Seiten mit und ändert sich nur mit dem
     # Ingest — einmal je Datenstand (app/response_cache.py).
-    return response_cache.cached("council.budget_documents", [store], lambda: {
-        "documents": store.haushalt_dokumente(),
-        "editions": store.haushalt_jahrgaenge()})
+    alles = response_cache.cached("council.budget_documents", [store], lambda: BudgetDocuments(
+        documents=store.haushalt_dokumente(),
+        editions=store.haushalt_jahrgaenge()))
+    if keys is None:
+        return alles
+    gewuenscht = set(keys.split(","))
+    dokumente: dict[str, object] = alles["documents"]
+    return BudgetDocuments(
+        documents={k: v for k, v in dokumente.items() if k in gewuenscht},
+        editions=alles["editions"])
 
 
 @router.get("/budget")
@@ -1903,7 +1920,7 @@ def _ergebnisrechnung(store: CouncilStore, sub_budget_item: str | None) -> list[
     ``sub_budget_item`` sagt, welche Posten von der **Teilhaushalts-Ebene** gebraucht
     werden; die Kernverwaltung kommt immer vollständig:
 
-    * ohne Angabe — alles, wie bisher (``/haushalt/plan-ist`` braucht es),
+    * ohne Angabe — alles, wie bisher,
     * ``keine`` — nur die Kernverwaltung (185 Zeilen, 87 KB),
     * ``20`` oder ``12,20`` — nur diese Posten je Teilhaushalt.
 
@@ -2057,6 +2074,7 @@ _AMENDMENT_PARTS = ("rows", "totals", "cash_budget_rows", "cash_budget_totals")
 @router.get("/budget/amendment-lists")
 def haushalt_aenderungslisten(
     fields: Annotated[str | None, Query(pattern=r"^[a-z_]+(,[a-z_]+)*$")] = None,
+    budget_year: Annotated[int | None, Query(ge=1900, le=2999)] = None,
     store: CouncilStore = Depends(get_council_store),
 ) -> BudgetAmendmentLists:
     """Der Inhalt der Änderungslisten — die Ebene unter ``/haushalt/streit``.
@@ -2092,15 +2110,19 @@ def haushalt_aenderungslisten(
     bleiben als leere Listen stehen, ``provenance`` trägt nur, worauf die
     gelieferten Zeilen zeigen. Das Labor braucht für seinen Maßstab allein die
     Summen (``fields=totals``: 56 statt 554 KB). Ohne ``fields`` kommt alles
-    wie bisher — ``/haushalt/mitreden`` zeigt die Positionen.
+    wie bisher.
+
+    ``budget_year`` schneidet alle vier Teile auf einen Haushaltsjahrgang —
+    ``/haushalt/mitreden`` zeigt die Listen nur des gewählten Jahrgangs und
+    holt seit 12/2026 nur ihn (der ganze Bestand waren 567 KB im HTML).
     """
     parts = set(_AMENDMENT_PARTS) if fields is None else set(fields.split(","))
     if unknown := parts - set(_AMENDMENT_PARTS):
         raise HTTPException(400, f"fields kennt nur {', '.join(_AMENDMENT_PARTS)}: "
                                  f"{', '.join(sorted(unknown))}")
     empty: dict = {"zeilen": [], "summen": []}
-    d = store.get_haushalt_aenderungen() if parts & {"rows", "totals"} else empty
-    f = (store.get_haushalt_aenderungen_fhh()
+    d = store.get_haushalt_aenderungen(budget_year) if parts & {"rows", "totals"} else empty
+    f = (store.get_haushalt_aenderungen_fhh(budget_year)
          if parts & {"cash_budget_rows", "cash_budget_totals"} else empty)
     zeilen = ([z for z in d["zeilen"] if z["year"] == z["budget_year"]]
               if "rows" in parts else [])

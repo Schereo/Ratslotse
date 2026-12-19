@@ -56,7 +56,18 @@ export type ProgrammDaten = {
   sub_budgets: ProgrammZeile[];
   totals: ProgrammZeile[];
   provenance: Record<string, Herkunft>;
+  /** Measures over ALL years, also in a one-year slice. */
+  measure_count: number;
 };
+
+const PROGRAMM_URL = "/council/budget/investment-programme";
+
+/** One year of the programme. All years together are 1.2 MB and sat in the
+ *  HTML of /haushalt/investitionen, which shows one year at a time (12/2026);
+ *  `years` and `measure_count` still cover every year. */
+export function programmUrl(year: number | "latest"): string {
+  return `${PROGRAMM_URL}?year=${year}`;
+}
 
 export function herkunftVon(
   daten: ProgrammDaten | null,

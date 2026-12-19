@@ -10641,6 +10641,10 @@
       },
       "BudgetInvestmentProgram": {
         "properties": {
+          "measure_count": {
+            "title": "Measure Count",
+            "type": "integer"
+          },
           "measures": {
             "items": {},
             "title": "Measures",
@@ -10672,7 +10676,8 @@
           "provenance",
           "years",
           "measures",
-          "sub_budgets"
+          "sub_budgets",
+          "measure_count"
         ],
         "title": "BudgetInvestmentProgram",
         "type": "object"
@@ -49480,7 +49485,7 @@
     },
     "/api/council/budget/amendment-lists": {
       "get": {
-        "description": "Der Inhalt der Änderungslisten — die Ebene unter ``/haushalt/streit``.\n\nDort steht, WER eine Liste einbrachte und ob sie durchkam; hier steht,\nwas drinstand: je Dokument (Verw. I–III und die Beschluss-Datei des\nFinanzausschusses) die Einzelpositionen samt der „Zusammenstellung der\nVeränderungen\", gegen die jede Positionsliste beim Einlesen bewiesen\nwurde (``council/aenderungslisten.py``).\n\n- ``rows``: NUR die Positionen des Haushaltsjahrgangs selbst\n  (``year == budget_year``). Dieselbe Maßnahme steht im Dokument je\n  Finanzplanungsjahr noch einmal — für die Streit-Erzählung zählt das\n  Jahr, um das gestritten wurde; die Folgejahre stecken kompakt in den\n  Summen. ``author`` trägt, WER die Position vorschlug — gefüllt nur\n  beim Jahrgang 2021, dessen Beschluss-Datei als einzige eine Spalte\n  „Vorschlag von“ führt; sonst ``null``.\n- ``totals``: die Zusammenstellungen ALLER Planjahre, inklusive der\n  Zeilen, die es nur dort gibt: die politisch beschlossene Änderung mit\n  Urheber-Label („SPD/CDU/FDP …“) aus den AFB-Dateien — der einzige\n  digitale Beleg der Fraktionslisten, die selbst Tischvorlagen blieben.\n- ``cash_budget_rows``/``cash_budget_totals``: dasselbe für den FINANZhaushalt\n  (``council/aenderungslisten_fhh.py``) — also für das, was tatsächlich\n  fließt und vor allem investiert wird. Getrennte Schlüssel statt einer\n  gemeinsamen Liste mit Marke: Die Zeilen haben eine andere Form (fünf\n  Betragsspalten statt zwei, dazu ``product`` mit dem Investitionscode),\n  und eine gemeinsame Liste wäre auf jeder Seite zur Hälfte leer.\n- ``herkunft``: je ``herkunft_id`` das Papier, aus dem eine Zeile stammt —\n  für beide Haushalte gemeinsam.\n\n``fields`` (kommagetrennt aus ``rows``, ``totals``, ``cash_budget_rows``,\n``cash_budget_totals``) liefert nur diese Teile; die übrigen Schlüssel\nbleiben als leere Listen stehen, ``provenance`` trägt nur, worauf die\ngelieferten Zeilen zeigen. Das Labor braucht für seinen Maßstab allein die\nSummen (``fields=totals``: 56 statt 554 KB). Ohne ``fields`` kommt alles\nwie bisher — ``/haushalt/mitreden`` zeigt die Positionen.",
+        "description": "Der Inhalt der Änderungslisten — die Ebene unter ``/haushalt/streit``.\n\nDort steht, WER eine Liste einbrachte und ob sie durchkam; hier steht,\nwas drinstand: je Dokument (Verw. I–III und die Beschluss-Datei des\nFinanzausschusses) die Einzelpositionen samt der „Zusammenstellung der\nVeränderungen\", gegen die jede Positionsliste beim Einlesen bewiesen\nwurde (``council/aenderungslisten.py``).\n\n- ``rows``: NUR die Positionen des Haushaltsjahrgangs selbst\n  (``year == budget_year``). Dieselbe Maßnahme steht im Dokument je\n  Finanzplanungsjahr noch einmal — für die Streit-Erzählung zählt das\n  Jahr, um das gestritten wurde; die Folgejahre stecken kompakt in den\n  Summen. ``author`` trägt, WER die Position vorschlug — gefüllt nur\n  beim Jahrgang 2021, dessen Beschluss-Datei als einzige eine Spalte\n  „Vorschlag von“ führt; sonst ``null``.\n- ``totals``: die Zusammenstellungen ALLER Planjahre, inklusive der\n  Zeilen, die es nur dort gibt: die politisch beschlossene Änderung mit\n  Urheber-Label („SPD/CDU/FDP …“) aus den AFB-Dateien — der einzige\n  digitale Beleg der Fraktionslisten, die selbst Tischvorlagen blieben.\n- ``cash_budget_rows``/``cash_budget_totals``: dasselbe für den FINANZhaushalt\n  (``council/aenderungslisten_fhh.py``) — also für das, was tatsächlich\n  fließt und vor allem investiert wird. Getrennte Schlüssel statt einer\n  gemeinsamen Liste mit Marke: Die Zeilen haben eine andere Form (fünf\n  Betragsspalten statt zwei, dazu ``product`` mit dem Investitionscode),\n  und eine gemeinsame Liste wäre auf jeder Seite zur Hälfte leer.\n- ``herkunft``: je ``herkunft_id`` das Papier, aus dem eine Zeile stammt —\n  für beide Haushalte gemeinsam.\n\n``fields`` (kommagetrennt aus ``rows``, ``totals``, ``cash_budget_rows``,\n``cash_budget_totals``) liefert nur diese Teile; die übrigen Schlüssel\nbleiben als leere Listen stehen, ``provenance`` trägt nur, worauf die\ngelieferten Zeilen zeigen. Das Labor braucht für seinen Maßstab allein die\nSummen (``fields=totals``: 56 statt 554 KB). Ohne ``fields`` kommt alles\nwie bisher.\n\n``budget_year`` schneidet alle vier Teile auf einen Haushaltsjahrgang —\n``/haushalt/mitreden`` zeigt die Listen nur des gewählten Jahrgangs und\nholt seit 12/2026 nur ihn (der ganze Bestand waren 567 KB im HTML).",
         "operationId": "haushalt_aenderungslisten_api_council_budget_amendment_lists_get",
         "parameters": [
           {
@@ -49492,6 +49497,20 @@
               "title": "Fields",
               "type": [
                 "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "budget_year",
+            "required": false,
+            "schema": {
+              "maximum": 2999,
+              "minimum": 1900,
+              "title": "Budget Year",
+              "type": [
+                "integer",
                 "null"
               ]
             }
@@ -49765,8 +49784,23 @@
     },
     "/api/council/budget/documents": {
       "get": {
-        "description": "Je Quelle des Haushalts-Bereichs das **Dokument** — Jahrgang für Jahrgang.\n\nDas Quellenverzeichnis am Fuß jeder Haushalts-Seite beschreibt eine Quelle\nals Ganzes („Die Jahresabschlüsse der Stadt Oldenburg, 2017–2024\"). Diese\nBeschreibung ist redaktionell und kennt keine Jahrgänge — ihr „Dokument\nöffnen\" führte deshalb auf die Startseite des Ratsinformationssystems, wo\nman wieder selbst suchen darf. Hier steht, welches PDF zu welchem Jahr\ngehört, damit der Link das Dokument des **gezeigten** Jahres öffnet.\n\n``{\"documents\": {\"<quellenschluessel>\": [{year, url, label, citation,\npage}, …]}}`` — aufsteigend nach Jahr. Ein Schlüssel fehlt, wo wir kein\nDokument haben; die Oberfläche fällt dann auf die statische Adresse\nzurück und sagt dazu, wohin sie führt.\n\nEin Jahrgang kann mehrere Dokumente tragen: Die Produktebene verteilt sich\nauf rund neun Teilhaushalts-Anlagen. Die Liste nennt sie alle statt eine\nauszuwählen — welche gemeint ist, entscheidet die Seite, nicht die API.\n\nDie Fundstelle kommt aus ``council_provenance`` und ist der eigentliche\nGewinn: „Abschnitt 3.2\" macht aus einem 300-Seiten-PDF eine nachschlagbare\nStelle.\n\n``editions`` kommt aus derselben Antwort statt aus einem eigenen Aufruf:\nEs beantwortet die Nachbarfrage („welche Jahrgänge deckt diese Quelle\nab?\"), wird an derselben Stelle gebraucht — im Quellenverzeichnis — und\nist eine Abfrage je Quelle, keine je Zeile. Zwei Endpunkte dafür hießen\nzwei Rundreisen für einen Seitenfuß.",
+        "description": "Je Quelle des Haushalts-Bereichs das **Dokument** — Jahrgang für Jahrgang.\n\nDas Quellenverzeichnis am Fuß jeder Haushalts-Seite beschreibt eine Quelle\nals Ganzes („Die Jahresabschlüsse der Stadt Oldenburg, 2017–2024\"). Diese\nBeschreibung ist redaktionell und kennt keine Jahrgänge — ihr „Dokument\nöffnen\" führte deshalb auf die Startseite des Ratsinformationssystems, wo\nman wieder selbst suchen darf. Hier steht, welches PDF zu welchem Jahr\ngehört, damit der Link das Dokument des **gezeigten** Jahres öffnet.\n\n``{\"documents\": {\"<quellenschluessel>\": [{year, url, label, citation,\npage}, …]}}`` — aufsteigend nach Jahr. Ein Schlüssel fehlt, wo wir kein\nDokument haben; die Oberfläche fällt dann auf die statische Adresse\nzurück und sagt dazu, wohin sie führt.\n\nEin Jahrgang kann mehrere Dokumente tragen: Die Produktebene verteilt sich\nauf rund neun Teilhaushalts-Anlagen. Die Liste nennt sie alle statt eine\nauszuwählen — welche gemeint ist, entscheidet die Seite, nicht die API.\n\nDie Fundstelle kommt aus ``council_provenance`` und ist der eigentliche\nGewinn: „Abschnitt 3.2\" macht aus einem 300-Seiten-PDF eine nachschlagbare\nStelle.\n\n``editions`` kommt aus derselben Antwort statt aus einem eigenen Aufruf:\nEs beantwortet die Nachbarfrage („welche Jahrgänge deckt diese Quelle\nab?\"), wird an derselben Stelle gebraucht — im Quellenverzeichnis — und\nist eine Abfrage je Quelle, keine je Zeile. Zwei Endpunkte dafür hießen\nzwei Rundreisen für einen Seitenfuß.\n\n``keys`` (kommagetrennt) schneidet auf die Quellen einer Seite: Jede zitiert\nzwei bis vierzehn der rund dreißig, die ganze Liste sind 470 KB, und für\nGäste lädt jede Haushaltsseite sie beim ersten Aufruf mit\n(``web/frontend/lib/haushalt-ssr.ts``). ``editions`` bleibt vollständig,\nsie ist klein. Ein unbekannter Schlüssel fehlt einfach, wie oben.",
         "operationId": "haushalt_dokumente_api_council_budget_documents_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "keys",
+            "required": false,
+            "schema": {
+              "pattern": "^[a-z0-9_]+(,[a-z0-9_]+)*$",
+              "title": "Keys",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -49777,6 +49811,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Haushalt Dokumente",
@@ -49979,7 +50023,7 @@
     },
     "/api/council/budget/investment-programme": {
       "get": {
-        "description": "Die einzelnen Vorhaben — die Ebene unter ``/haushalt/investitionen``.\n\nAus Anlage 004 des Haushaltsplans: nicht „Schule und Bildung: 8,3 Mio. €\",\nsondern „BBS Haarentor: Ausstattung\". Acht Jahrgänge, rund 4.500 Vorhaben.\n\n- ``years``: Jahrgänge, für die ein Programm vorliegt,\n- ``measures``: je Vorhaben Teilhaushalt, IPSP-Element, Bezeichnung und\n  **Gesamtinvestitionssumme**,\n- ``sub_budgets``: je Teilhaushalt die Gesamtsumme, die das Dokument am\n  Ende seines Abschnitts ausweist — das **Ziel der Rechenprobe**, nicht\n  unsere Addition,\n- ``totals``: je Jahrgang die Gesamtsumme des Investitionsprogramms,\n- ``herkunft``: Dokument, Fundstelle und die drei bestandenen Proben.\n\nDrei Grenzen, die die Seite nennt und die API deshalb nicht verwischt:\n\n1. **Nur die Gesamtinvestitionssumme**, keine Jahresraten — im Textextrakt\n   fallen leere Zellen ersatzlos weg, die Spaltenzuordnung wäre geraten.\n2. **Plan, nicht Ist.** Was am Jahresende wirklich gebaut wurde, steht\n   nicht darin.\n3. **Nicht deckungsgleich mit** ``/haushalt/investitionen``. Beide Zahlen\n   stimmen und zählen Verschiedenes: Das Investitionsprogramm führt die\n   Gesamtkosten eines Vorhabens über alle Jahre, der Finanzhaushalt die\n   Zahlungen eines Jahres — und die zu aktivierenden Eigenleistungen\n   gehören nur ins Programm. Das Dokument sagt das in einer Fußnote selbst.\n\n``year`` schneidet auf **einen** Jahrgang, ``latest`` auf den jüngsten —\nfür Seiten, die nur ihn zeigen: Das Labor braucht die Vorhaben des\njüngsten Programms, nicht alle acht (161 statt 1.057 KB). ``years`` bleibt\ndie volle Liste, ``latest`` ist also ``years[-1]``. Ohne ``year`` kommt\nalles wie bisher — ``/haushalt/investitionen`` zählt über die Jahrgänge.",
+        "description": "Die einzelnen Vorhaben — die Ebene unter ``/haushalt/investitionen``.\n\nAus Anlage 004 des Haushaltsplans: nicht „Schule und Bildung: 8,3 Mio. €\",\nsondern „BBS Haarentor: Ausstattung\". Acht Jahrgänge, rund 4.500 Vorhaben.\n\n- ``years``: Jahrgänge, für die ein Programm vorliegt,\n- ``measures``: je Vorhaben Teilhaushalt, IPSP-Element, Bezeichnung und\n  **Gesamtinvestitionssumme**,\n- ``sub_budgets``: je Teilhaushalt die Gesamtsumme, die das Dokument am\n  Ende seines Abschnitts ausweist — das **Ziel der Rechenprobe**, nicht\n  unsere Addition,\n- ``totals``: je Jahrgang die Gesamtsumme des Investitionsprogramms,\n- ``herkunft``: Dokument, Fundstelle und die drei bestandenen Proben.\n\nDrei Grenzen, die die Seite nennt und die API deshalb nicht verwischt:\n\n1. **Nur die Gesamtinvestitionssumme**, keine Jahresraten — im Textextrakt\n   fallen leere Zellen ersatzlos weg, die Spaltenzuordnung wäre geraten.\n2. **Plan, nicht Ist.** Was am Jahresende wirklich gebaut wurde, steht\n   nicht darin.\n3. **Nicht deckungsgleich mit** ``/haushalt/investitionen``. Beide Zahlen\n   stimmen und zählen Verschiedenes: Das Investitionsprogramm führt die\n   Gesamtkosten eines Vorhabens über alle Jahre, der Finanzhaushalt die\n   Zahlungen eines Jahres — und die zu aktivierenden Eigenleistungen\n   gehören nur ins Programm. Das Dokument sagt das in einer Fußnote selbst.\n\n``year`` schneidet auf **einen** Jahrgang, ``latest`` auf den jüngsten —\nfür Seiten, die nur ihn zeigen: Das Labor braucht die Vorhaben des\njüngsten Programms, nicht alle acht (161 statt 1.057 KB). ``years`` bleibt\ndie volle Liste, ``latest`` ist also ``years[-1]``. Ohne ``year`` kommt\nalles wie bisher. ``measure_count`` zählt die Vorhaben über alle\nJahrgänge, auch im Schnitt — damit holt ``/haushalt/investitionen`` seit\n12/2026 nur den gezeigten Jahrgang statt aller acht (1,2 MB im HTML).",
         "operationId": "haushalt_investitionsprogramm_api_council_budget_investment_programme_get",
         "parameters": [
           {

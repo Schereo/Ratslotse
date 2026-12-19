@@ -2588,7 +2588,11 @@ export interface paths {
          *     bleiben als leere Listen stehen, ``provenance`` trägt nur, worauf die
          *     gelieferten Zeilen zeigen. Das Labor braucht für seinen Maßstab allein die
          *     Summen (``fields=totals``: 56 statt 554 KB). Ohne ``fields`` kommt alles
-         *     wie bisher — ``/haushalt/mitreden`` zeigt die Positionen.
+         *     wie bisher.
+         *
+         *     ``budget_year`` schneidet alle vier Teile auf einen Haushaltsjahrgang —
+         *     ``/haushalt/mitreden`` zeigt die Listen nur des gewählten Jahrgangs und
+         *     holt seit 12/2026 nur ihn (der ganze Bestand waren 567 KB im HTML).
          */
         get: operations["haushalt_aenderungslisten_api_council_budget_amendment_lists_get"];
         put?: never;
@@ -2966,6 +2970,12 @@ export interface paths {
          *     ab?"), wird an derselben Stelle gebraucht — im Quellenverzeichnis — und
          *     ist eine Abfrage je Quelle, keine je Zeile. Zwei Endpunkte dafür hießen
          *     zwei Rundreisen für einen Seitenfuß.
+         *
+         *     ``keys`` (kommagetrennt) schneidet auf die Quellen einer Seite: Jede zitiert
+         *     zwei bis vierzehn der rund dreißig, die ganze Liste sind 470 KB, und für
+         *     Gäste lädt jede Haushaltsseite sie beim ersten Aufruf mit
+         *     (``web/frontend/lib/haushalt-ssr.ts``). ``editions`` bleibt vollständig,
+         *     sie ist klein. Ein unbekannter Schlüssel fehlt einfach, wie oben.
          */
         get: operations["haushalt_dokumente_api_council_budget_documents_get"];
         put?: never;
@@ -3257,7 +3267,9 @@ export interface paths {
          *     für Seiten, die nur ihn zeigen: Das Labor braucht die Vorhaben des
          *     jüngsten Programms, nicht alle acht (161 statt 1.057 KB). ``years`` bleibt
          *     die volle Liste, ``latest`` ist also ``years[-1]``. Ohne ``year`` kommt
-         *     alles wie bisher — ``/haushalt/investitionen`` zählt über die Jahrgänge.
+         *     alles wie bisher. ``measure_count`` zählt die Vorhaben über alle
+         *     Jahrgänge, auch im Schnitt — damit holt ``/haushalt/investitionen`` seit
+         *     12/2026 nur den gezeigten Jahrgang statt aller acht (1,2 MB im HTML).
          */
         get: operations["haushalt_investitionsprogramm_api_council_budget_investment_programme_get"];
         put?: never;
@@ -12518,6 +12530,8 @@ export interface components {
         };
         /** BudgetInvestmentProgram */
         BudgetInvestmentProgram: {
+            /** Measure Count */
+            measure_count: number;
             /** Measures */
             measures: unknown[];
             /** Provenance */
@@ -29669,6 +29683,7 @@ export interface operations {
         parameters: {
             query?: {
                 fields?: string | null;
+                budget_year?: number | null;
             };
             header?: never;
             path?: never;
@@ -29881,7 +29896,9 @@ export interface operations {
     };
     haushalt_dokumente_api_council_budget_documents_get: {
         parameters: {
-            query?: never;
+            query?: {
+                keys?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -29895,6 +29912,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BudgetDocuments"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -37279,4 +37305,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: bc702eff1dce3599f58ebefd9dada9576679fb82676839e281b8635495978ce1
+// vertrag-sha256: 3a8db875705f981c86687f5c30756978eaba244e9cb14b70bb5455d1e5d724bb

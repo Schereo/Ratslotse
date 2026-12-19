@@ -15,6 +15,7 @@
 
 import type { Herkunft } from "@/lib/herkunft";
 import type { ApiAntwort } from "@/lib/vertrag";
+import { zahlDe } from "./zahlformat";
 
 export type { Herkunft };
 
@@ -427,18 +428,18 @@ export function anteilsGewicht(e: Eigentuemer): number {
 export function eur(value: number): string {
   const abs = Math.abs(value);
   if (abs >= 1_000_000) {
-    return `${(value / 1_000_000).toLocaleString("de-DE", {
+    return `${zahlDe(value / 1_000_000, {
       minimumFractionDigits: 1, maximumFractionDigits: 1 })} Mio. €`;
   }
   if (abs >= 1_000) {
-    return `${(value / 1_000).toLocaleString("de-DE", {
+    return `${zahlDe(value / 1_000, {
       maximumFractionDigits: 0 })} Tsd. €`;
   }
-  return `${value.toLocaleString("de-DE", { maximumFractionDigits: 2 })} €`;
+  return `${zahlDe(value, { maximumFractionDigits: 2 })} €`;
 }
 
 export function percent(value: number): string {
-  return `${value.toLocaleString("de-DE", {
+  return `${zahlDe(value, {
     minimumFractionDigits: 1, maximumFractionDigits: 2 })} %`;
 }
 

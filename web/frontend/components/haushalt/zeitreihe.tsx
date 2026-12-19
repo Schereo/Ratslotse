@@ -123,7 +123,9 @@ export function Zeitreihe({ daten }: { daten: HaushaltAuswahl<"income_statement"
         letztesBild = n; setBreite(n);
       }, () => letztesBild);
     };
-    pruefe();
+    // No first measurement here: the observer reports once after the next
+    // layout, while a read here forced a layout in the middle of hydration
+    // (12/2026, lib/use-breite.ts).
     const ro = new ResizeObserver(pruefe);
     if (aussen.current) ro.observe(aussen.current);
     if (bildBox.current) ro.observe(bildBox.current);

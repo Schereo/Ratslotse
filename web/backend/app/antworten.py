@@ -5859,6 +5859,8 @@ class BudgetInvestmentProgram(TypedDict):
     years: Any
     measures: list[Any]
     sub_budgets: list[Any]
+    #: Measures over ALL years, also when ``year`` cuts the rows to one.
+    measure_count: int
 
 
 class DataLayer(TypedDict):
