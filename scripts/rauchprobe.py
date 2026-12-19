@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import concurrent.futures
 import hashlib
 import hmac
 import json
@@ -452,9 +453,15 @@ def main(argv: list[str] | None = None) -> int:
             schlecht_kern += 1
 
     def lauf(paare, mit_token=None):
-        for muster, pfad in paare:
+        if not paare:
+            return
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, len(paare))) as pool:
+            ergebnisse = list(pool.map(
+                lambda pair: hole(args.basis, pair[1], args.zeitlimit, mit_token),
+                paare,
+            ))
+        for (muster, pfad), (kode, daten) in zip(paare, ergebnisse):
             erwartet = erwarteter_kode(pfad)
-            kode, daten = hole(args.basis, pfad, args.zeitlimit, mit_token)
             if erwartet != 200:
                 # Für diese Route ist die SPERRE das Erwartete. Sie wird
                 # geprüft, nicht übersprungen (Begründung in `erwarteter_kode`).
@@ -493,7 +500,14 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"Rauchprobe gegen {args.basis}")
     print("\nohne Konto:")
-    lauf([(pfad, pfad) for pfad in PROBEN])
+    # `/api/health` und `/api/app-config` zuerst, damit `SCHALTER_AN` vor den
+    # übrigen Proben feststeht; danach parallel abrufen.
+    vorweg = ("/api/health", "/api/app-config")
+    erste = [(pfad, pfad) for pfad in PROBEN if pfad in vorweg]
+    rest = [(pfad, pfad) for pfad in PROBEN if pfad not in vorweg]
+    for paar in erste:
+        lauf([paar])
+    lauf(rest)
 
     # Proben, deren Pfad erst aus einer Antwort von oben entsteht.
     nachgereicht = []

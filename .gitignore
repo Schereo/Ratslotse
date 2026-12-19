@@ -52,5 +52,6 @@ skills-lock.json
 # SwiftPM/Xcode-Artefakte der nativen iOS-App
 **/.build/
 DerivedData/
+.derivedData/
 *.xcresult
 xcuserdata/

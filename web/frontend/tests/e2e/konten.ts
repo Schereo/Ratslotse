@@ -73,5 +73,8 @@ export const KONTEN: Konto[] = [
  *  `tests/start-backend.sh`), ein Cookie von gestern zeigt also auf ein Konto,
  *  das es nicht mehr gibt. */
 export function zustandsDatei(name: string): string {
-  return path.join(__dirname, ".auth", `${name}.json`);
+  const dir = process.env.E2E_AUTH_DIR
+    ? path.resolve(process.env.E2E_AUTH_DIR)
+    : path.join(__dirname, ".auth");
+  return path.join(dir, `${name}.json`);
 }

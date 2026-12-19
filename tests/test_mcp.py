@@ -37,9 +37,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture(autouse=True)
 def frische_dbs(monkeypatch):
-    for base in (RATSLOTSE_DB, COUNCIL_DB):
-        for suffix in ("", "-wal", "-shm"):
-            Path(base + suffix).unlink(missing_ok=True)
+    from tests.conftest import frische_datenbanken
+    frische_datenbanken(RATSLOTSE_DB, COUNCIL_DB)
     monkeypatch.setenv("FEATURE_FLAGS", "mcp-server")
     mcp_router.zaehler_vergessen()
     mcp_tools.lade_kontingent_vergessen()

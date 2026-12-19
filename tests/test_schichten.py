@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import ast
 import collections
+import functools
 from pathlib import Path
 
 import pytest
@@ -66,6 +67,7 @@ def _paket(rel: str) -> str | None:
     return None
 
 
+@functools.cache
 def _kanten() -> dict[tuple[str, str], list[str]]:
     """(von, nach) → die Dateien, in denen der Import steht."""
     aus: dict[tuple[str, str], list[str]] = collections.defaultdict(list)

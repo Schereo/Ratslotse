@@ -33,46 +33,52 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
+          enable-cache: true
           python-version: "3.12"
-          cache: pip
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
+          uv venv .venv
           # -c constraints.txt: dieselben Fassungen wie auf Prod (s. u.).
           # pyright löst Typen über die INSTALLIERTEN Pakete auf — deshalb
           # braucht auch dieser Auftrag die ganze Umgebung.
-          pip install -r requirements.txt -r requirements-dev.txt -c constraints.txt
+          uv pip install -r requirements.txt -r requirements-dev.txt -c constraints.txt
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
 
-      # Eigener Schritt statt nur ein Test: Der Befund soll oben im Log stehen
-      # und nicht zwischen tausenden Testergebnissen. Läuft trotzdem zusätzlich
-      # als Test (tests/test_lint_adressen.py), damit er lokal beim normalen
-      # pytest mitgeht.
-      - name: Fremde E-Mail-Adressen?
-        run: python scripts/lint_adressen.py
-
-      # Aus demselben Grund ein eigener Schritt: Ein ungenutzter Import oder
-      # ein undefinierter Name soll oben im Log stehen. Es läuft NUR die
-      # Fehlerklasse „F" — warum, steht in `ruff.toml`. Kein Stil, keine
-      # Zeilenlänge; ein roter Lauf hier heißt, dass im Code etwas steht, das
-      # niemand benutzt oder das es nicht gibt.
-      - name: Python-Linter (ruff, nur Fehler)
-        run: ruff check .
-
-      # Was er prüft und warum der Geltungsbereich klein ist, steht in
-      # `pyrightconfig.json`.
-      - name: Python-Typen (pyright)
-        run: pyright --pythonpath "$(which python)"
-
-      # Der Rest des Bestands: nicht im harten Gate, aber auch nicht
-      # ungeprüft. Die Zahl der Befunde je Bereich darf nur SINKEN. Steht hier
-      # direkt hinter dem Schritt darüber, weil die Node-Laufzeit dann schon
-      # warm ist — als pytest-Test hat dieselbe Arbeit den Testlauf von drei
-      # auf elf Minuten verlängert.
-      - name: Typ-Schuldenstand
-        run: python scripts/pruefe_typschulden.py
+      # Drei Prüfungen parallel, mit getrennter Ausgabe:
+      #  - Fremde E-Mail-Adressen (`lint_adressen.py`)
+      #  - Python-Linter (`ruff check .`, nur Fehlerklasse „F")
+      #  - Ein-Durchgang-Pyright (`pruefe_typschulden.py`): prüft Stufe 1
+      #    (`kern`, `web/backend/app`, `council/cities`, 0 Fehler) UND den
+      #    Schuldenstand in einem einzigen pyright-Aufruf statt zweimal.
+      - name: Adressen, ruff und pyright (parallel)
+        run: |
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          rc=0
+          python scripts/lint_adressen.py >"$tmp/adressen.log" 2>&1 &
+          p_adr=$!
+          ruff check . >"$tmp/ruff.log" 2>&1 &
+          p_ruff=$!
+          python scripts/pruefe_typschulden.py >"$tmp/pyright.log" 2>&1 &
+          p_py=$!
+          for entry in "adressen:$p_adr" "ruff:$p_ruff" "pyright:$p_py"; do
+            name="${entry%%:*}"
+            pid="${entry##*:}"
+            if ! wait "$pid"; then
+              echo "::group::$name (FEHLER)"
+              cat "$tmp/$name.log"
+              echo "::endgroup::"
+              rc=1
+            else
+              echo "::group::$name (OK)"
+              cat "$tmp/$name.log"
+              echo "::endgroup::"
+            fi
+          done
+          exit "$rc"
 
   pytest:
     runs-on: ubuntu-latest
@@ -84,25 +90,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
 
     name: pytest (${{ matrix.shard }}/${{ strategy.job-total }})
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
+          enable-cache: true
           python-version: "3.12"
-          cache: pip
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
+          uv venv .venv
           # -c constraints.txt: dieselben Fassungen wie auf Prod. Ohne das
           # prüfte die CI gegen die jeweils neueste — und damit gegen etwas
           # anderes, als die Seite trägt (gemessen 02.09.2026: fastapi 0.137
           # auf Prod, 0.139 auf dev, in der CI wieder etwas Drittes).
-          pip install -r requirements.txt -r requirements-dev.txt -c constraints.txt
+          uv pip install -r requirements.txt -r requirements-dev.txt -c constraints.txt
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
 
       # `-n auto` verteilt den Lauf über pytest-xdist auf alle Kerne des
       # Runners. Gemessen an diesem Schritt: 4:39 seriell, 2:15 parallel —

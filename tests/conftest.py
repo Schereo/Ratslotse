@@ -15,6 +15,8 @@ die Aufrufer nehmen ihren Fallback — genau der Pfad, den Produktion bei einer
 LLM-Störung auch geht. Tests, die eine Modellantwort brauchen, mocken sie.
 """
 import os
+import shutil
+import sys
 import tempfile
 from pathlib import Path
 
@@ -126,15 +128,85 @@ def _ziel_in_data(database) -> bool:
         return False
 
 
+def _ist_nur_lesend(database) -> bool:
+    if not isinstance(database, (str, os.PathLike)):
+        return False
+    pfad = os.fsdecode(database)
+    if pfad.startswith("file:"):
+        _, _, query = pfad[len("file:"):].partition("?")
+        return "mode=ro" in query.split("&")
+    return False
+
+
 def _connect_ohne_data(database, *args, **kwargs):
     if _ziel_in_data(database):
         raise RuntimeError(
             f"Test öffnet die echte Datenbank {database!r} — Pfad über die "
             "Umgebung (tests/conftest.py) oder tmp_path umlenken.")
-    return _echtes_connect(database, *args, **kwargs)
+    conn = _echtes_connect(database, *args, **kwargs)
+    if not _ist_nur_lesend(database):
+        try:
+            conn.execute("PRAGMA synchronous = OFF")
+            conn.execute("PRAGMA temp_store = MEMORY")
+        except sqlite3.Error:
+            pass
+    return conn
 
 
 sqlite3.connect = _connect_ohne_data
+
+# --- Schnelles scrypt nur in der Testsuite ----------------------------------
+# In Produktion bleibt N=16384 unangetastet; hier kostet es ~45 ms je
+# Registrierung/Anmeldung. `test_dummy_password_hash_tracks_real_scrypt_parameters`
+# und `test_login_unknown_email_still_runs_scrypt` prüfen weiter das echte scrypt.
+_BACKEND_DIR = str(Path(__file__).resolve().parent.parent / "web" / "backend")
+if _BACKEND_DIR not in sys.path:
+    sys.path.insert(0, _BACKEND_DIR)
+try:
+    from app import security as _security
+
+    _security._SCRYPT_N = 16
+    _security.DUMMY_PASSWORD_HASH = _security.hash_password(os.urandom(32).hex())
+except ImportError:
+    pass
+
+# --- Vorlagen-Datenbanken für API-Tests -------------------------------------
+# Einmal je Worker-Prozess leere, vollständig migrierte Datenbanken anlegen und
+# vor jedem Test kopieren (~1 ms statt ~50 ms DDL je Test).
+_VORLAGE_DIR = _TMP / "_vorlage"
+_VORLAGE_BEREIT = False
+
+
+def _vorlagen_bauen() -> None:
+    global _VORLAGE_BEREIT
+    if _VORLAGE_BEREIT:
+        return
+    _VORLAGE_DIR.mkdir(parents=True, exist_ok=True)
+    r_tpl = _VORLAGE_DIR / "ratslotse.sqlite"
+    c_tpl = _VORLAGE_DIR / "council.sqlite"
+    from council.store import CouncilStore
+    from kern.store import Store
+
+    r_store = Store(r_tpl)
+    r_store._conn.execute("PRAGMA journal_mode = DELETE")
+    r_store.close()
+    c_store = CouncilStore(c_tpl)
+    c_store._conn.execute("PRAGMA journal_mode = DELETE")
+    c_store.close()
+    _VORLAGE_BEREIT = True
+
+
+def frische_datenbanken(ratslotse_db: str | os.PathLike,
+                        council_db: str | os.PathLike | None = None) -> None:
+    """Ersetzt die Wegwerf-Datenbanken durch Kopien der leeren Vorlagen."""
+    _vorlagen_bauen()
+    paare = [(Path(ratslotse_db), _VORLAGE_DIR / "ratslotse.sqlite")]
+    if council_db is not None:
+        paare.append((Path(council_db), _VORLAGE_DIR / "council.sqlite"))
+    for ziel, vorlage in paare:
+        for suffix in ("", "-wal", "-shm", "-journal"):
+            Path(f"{ziel}{suffix}").unlink(missing_ok=True)
+        shutil.copyfile(vorlage, ziel)
 
 
 @pytest.fixture
@@ -158,6 +230,25 @@ def pytest_addoption(parser):
     parser.addoption(
         "--shard", default=None, metavar="I/N",
         help="Nur Teil I von N der Testdateien laufen lassen (CI, s. tests/ci_shards.py).")
+
+
+_TESTS_DIR = Path(__file__).resolve().parent
+
+
+def pytest_ignore_collect(collection_path, config):
+    """``--shard i/n``: fremde Testdateien schon VOR dem Import überspringen."""
+    spec = config.getoption("--shard")
+    if not spec:
+        return None
+    pfad = Path(collection_path)
+    if pfad.parent != _TESTS_DIR or not pfad.name.startswith("test_") or pfad.suffix != ".py":
+        return None
+    from tests.ci_shards import parse_shard, shard_of
+
+    index, total = parse_shard(spec)
+    if shard_of(f"tests/{pfad.name}", total) != index:
+        return True
+    return None
 
 
 def pytest_collection_modifyitems(config, items):

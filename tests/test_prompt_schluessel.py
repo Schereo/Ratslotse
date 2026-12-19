@@ -20,6 +20,7 @@ können und ausdrücklich NICHT mitwandern).
 from __future__ import annotations
 
 import ast
+import functools
 from pathlib import Path
 
 from kern import prompts
@@ -71,6 +72,7 @@ def _erster_string(node: ast.AST) -> str | None:
     return node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else None
 
 
+@functools.cache
 def benutzte_schluessel() -> dict[str, list[str]]:
     """Schlüssel -> Fundstellen ``pfad:zeile``, quer durchs ganze Repo."""
     gefunden: dict[str, list[str]] = {}

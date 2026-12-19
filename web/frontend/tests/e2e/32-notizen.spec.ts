@@ -129,6 +129,7 @@ test.describe("Meine Notiz", () => {
     expect(String([...ablage.notes.values()][0].ciphertext)).not.toContain("Kosten");
 
     await k.getByRole("button", { name: "Sperren" }).click();
+    await expect(k.getByText("Gesperrt", { exact: true })).toBeVisible();
     await page.reload();
     await expect(k.getByText("Gesperrt", { exact: true })).toBeVisible();
     await expect(k.getByRole("button", { name: "Mit Passphrase" })).toHaveCount(0);
@@ -226,6 +227,7 @@ test.describe("Meine Notiz", () => {
 
     // Gespeichert ist Text, gezeigt wird er wieder formatiert.
     await k.getByRole("button", { name: "Sperren" }).click();
+    await expect(k.getByText("Gesperrt", { exact: true })).toBeVisible();
     await page.reload();
     await k.getByRole("button", { name: "Mit Passkey entsperren" }).click();
     await expect(punkte).toHaveCount(2);
@@ -320,6 +322,7 @@ test.describe("Meine Notiz", () => {
     await feld.blur();
     await expect(k.getByText(/Gespeichert um/)).toBeVisible({ timeout: 10_000 });
     await k.getByRole("button", { name: "Sperren" }).click();
+    await expect(k.getByText("Gesperrt", { exact: true })).toBeVisible();
     await page.reload();
     await k.getByRole("button", { name: "Mit Passkey entsperren" }).click();
     await expect(notiz(k).locator("[data-doc-ref]")).toContainText("S. 2");
