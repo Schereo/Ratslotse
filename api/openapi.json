@@ -6774,7 +6774,7 @@
             "type": "string"
           },
           "decision": {
-            "description": "Ein Beschluss aus ``CouncilStore._decision_row``.\n\nDie Felder sind die 27 Spalten von ``council_decisions`` plus das, was die\nAbfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und\nwas der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche\nSpalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre\nhier ein 500, sobald ein Aufrufer schmaler selektiert.\n\n``factions``/``policy_tags`` kommen als JSON-Spalte und werden geparst,\n``parties`` rechnet der Store aus den Fraktionen aus. ``factions`` am\nHauptbeschluss (``kind='decision'``) trägt seit 10/2026 NICHT mehr die\nFraktionen der Änderungsanträge, die als eigene Teilabstimmung\n(``kind='subvote'``) desselben TOPs erfasst sind.",
+            "description": "Ein Beschluss aus ``CouncilStore._decision_row``.\n\nDie Felder sind die Spalten von ``council_decisions`` plus das, was die\nAbfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und\nwas der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche\nSpalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre\nhier ein 500, sobald ein Aufrufer schmaler selektiert.\n\n``factions``/``policy_tags`` kommen als JSON-Spalte und werden geparst,\n``parties`` rechnet der Store aus den Fraktionen aus. ``factions`` am\nHauptbeschluss (``kind='decision'``) trägt seit 10/2026 NICHT mehr die\nFraktionen der Änderungsanträge, die als eigene Teilabstimmung\n(``kind='subvote'``) desselben TOPs erfasst sind.",
             "properties": {
               "abstentions": {
                 "title": "Abstentions",
@@ -6970,6 +6970,20 @@
               },
               "raw_result": {
                 "title": "Raw Result",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "seo_description": {
+                "title": "Seo Description",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "seo_title": {
+                "title": "Seo Title",
                 "type": [
                   "string",
                   "null"
@@ -12558,7 +12572,7 @@
         "type": "object"
       },
       "DecisionRow": {
-        "description": "Ein Beschluss aus ``CouncilStore._decision_row``.\n\nDie Felder sind die 27 Spalten von ``council_decisions`` plus das, was die\nAbfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und\nwas der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche\nSpalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre\nhier ein 500, sobald ein Aufrufer schmaler selektiert.\n\n``factions``/``policy_tags`` kommen als JSON-Spalte und werden geparst,\n``parties`` rechnet der Store aus den Fraktionen aus. ``factions`` am\nHauptbeschluss (``kind='decision'``) trägt seit 10/2026 NICHT mehr die\nFraktionen der Änderungsanträge, die als eigene Teilabstimmung\n(``kind='subvote'``) desselben TOPs erfasst sind.",
+        "description": "Ein Beschluss aus ``CouncilStore._decision_row``.\n\nDie Felder sind die Spalten von ``council_decisions`` plus das, was die\nAbfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und\nwas der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche\nSpalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre\nhier ein 500, sobald ein Aufrufer schmaler selektiert.\n\n``factions``/``policy_tags`` kommen als JSON-Spalte und werden geparst,\n``parties`` rechnet der Store aus den Fraktionen aus. ``factions`` am\nHauptbeschluss (``kind='decision'``) trägt seit 10/2026 NICHT mehr die\nFraktionen der Änderungsanträge, die als eigene Teilabstimmung\n(``kind='subvote'``) desselben TOPs erfasst sind.",
         "properties": {
           "abstentions": {
             "title": "Abstentions",
@@ -12754,6 +12768,20 @@
           },
           "raw_result": {
             "title": "Raw Result",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seo_description": {
+            "title": "Seo Description",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seo_title": {
+            "title": "Seo Title",
             "type": [
               "string",
               "null"
@@ -39987,10 +40015,14 @@
         "type": "object"
       },
       "SharePreview": {
-        "description": "Titel und Beschreibung für die Vorschau-Karte beim Teilen — fünf\nZweige (Beschluss, Person, Ort, Entität, Sitzung), alle mit denselben\nzwei Feldern.",
+        "description": "Public link preview with a separate search title and optional search description.",
         "properties": {
           "description": {
             "title": "Description",
+            "type": "string"
+          },
+          "page_description": {
+            "title": "Page Description",
             "type": "string"
           },
           "page_title": {
@@ -51215,7 +51247,7 @@
     },
     "/api/council/preview/{kind}/{key}": {
       "get": {
-        "description": "Titel + Kurzfassung für die Link-Vorschau — **ohne Anmeldung**.\n\nTeilen ist die Kernhandlung der App, aber bislang zeigte jeder geteilte Link\ndenselben Werbetext: In einer Elterngruppe landeten fünf Beschlüsse als fünf\nidentische Kacheln. Die Vorschau baut `generateMetadata` im Frontend aus\ndiesen zwei Feldern.\n\nBewusst öffentlich und bewusst schmal: Zurückgegeben wird genau die Zeile,\ndie Messenger und Suchmaschinen ohnehin anzeigen — Titel, Ergebnis, Gremium,\nDatum. Alles davon steht so im amtlichen Ratsinformationssystem; es entsteht\nkeine neue Öffentlichkeit, nur eine lesbare. Persönliche Daten (Themen,\nFortschritt, Konten) sind hier prinzipiell nicht erreichbar.",
+        "description": "Titel + Kurzfassung für die Link-Vorschau — **ohne Anmeldung**.\n\nTeilen ist die Kernhandlung der App, aber bislang zeigte jeder geteilte Link\ndenselben Werbetext: In einer Elterngruppe landeten fünf Beschlüsse als fünf\nidentische Kacheln. Die Vorschau baut `generateMetadata` im Frontend aus\nden Kartendaten und, falls vorhanden, den separaten Suchtexten.\nGrundlage sind ausschließlich öffentliche Ratsinformationen. Persönliche\nDaten aus Nutzerkonten sind hier nicht erreichbar.",
         "operationId": "preview_api_council_preview__kind___key__get",
         "parameters": [
           {

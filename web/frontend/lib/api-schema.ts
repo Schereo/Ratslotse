@@ -4882,13 +4882,9 @@ export interface paths {
          *     Teilen ist die Kernhandlung der App, aber bislang zeigte jeder geteilte Link
          *     denselben Werbetext: In einer Elterngruppe landeten fünf Beschlüsse als fünf
          *     identische Kacheln. Die Vorschau baut `generateMetadata` im Frontend aus
-         *     diesen zwei Feldern.
-         *
-         *     Bewusst öffentlich und bewusst schmal: Zurückgegeben wird genau die Zeile,
-         *     die Messenger und Suchmaschinen ohnehin anzeigen — Titel, Ergebnis, Gremium,
-         *     Datum. Alles davon steht so im amtlichen Ratsinformationssystem; es entsteht
-         *     keine neue Öffentlichkeit, nur eine lesbare. Persönliche Daten (Themen,
-         *     Fortschritt, Konten) sind hier prinzipiell nicht erreichbar.
+         *     den Kartendaten und, falls vorhanden, den separaten Suchtexten.
+         *     Grundlage sind ausschließlich öffentliche Ratsinformationen. Persönliche
+         *     Daten aus Nutzerkonten sind hier nicht erreichbar.
          */
         get: operations["preview_api_council_preview__kind___key__get"];
         put?: never;
@@ -10861,7 +10857,7 @@ export interface components {
              * DecisionRow
              * @description Ein Beschluss aus ``CouncilStore._decision_row``.
              *
-             *     Die Felder sind die 27 Spalten von ``council_decisions`` plus das, was die
+             *     Die Felder sind die Spalten von ``council_decisions`` plus das, was die
              *     Abfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und
              *     was der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche
              *     Spalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre
@@ -10934,6 +10930,10 @@ export interface components {
                 protocol_url?: string | null;
                 /** Raw Result */
                 raw_result?: string | null;
+                /** Seo Description */
+                seo_description?: string | null;
+                /** Seo Title */
+                seo_title?: string | null;
                 /** Session Date */
                 session_date?: string | null;
                 /** Simple Summary */
@@ -13209,7 +13209,7 @@ export interface components {
          * DecisionRow
          * @description Ein Beschluss aus ``CouncilStore._decision_row``.
          *
-         *     Die Felder sind die 27 Spalten von ``council_decisions`` plus das, was die
+         *     Die Felder sind die Spalten von ``council_decisions`` plus das, was die
          *     Abfragen dazujoinen (``committee``, ``session_date``, ``protocol_url``) und
          *     was der Router anreichert. Bis auf ``id`` ist alles ``NotRequired``: Welche
          *     Spalten dabei sind, hängt an der jeweiligen Abfrage — ein Pflichtfeld wäre
@@ -13282,6 +13282,10 @@ export interface components {
             protocol_url?: string | null;
             /** Raw Result */
             raw_result?: string | null;
+            /** Seo Description */
+            seo_description?: string | null;
+            /** Seo Title */
+            seo_title?: string | null;
             /** Session Date */
             session_date?: string | null;
             /** Simple Summary */
@@ -24109,13 +24113,13 @@ export interface components {
         };
         /**
          * SharePreview
-         * @description Titel und Beschreibung für die Vorschau-Karte beim Teilen — fünf
-         *     Zweige (Beschluss, Person, Ort, Entität, Sitzung), alle mit denselben
-         *     zwei Feldern.
+         * @description Public link preview with a separate search title and optional search description.
          */
         SharePreview: {
             /** Description */
             description: string;
+            /** Page Description */
+            page_description?: string;
             /** Page Title */
             page_title: string;
             /** Title */
@@ -36157,4 +36161,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: d5462d0856404ac6e693c7ccae7c22b10316388a5629e008a1d7e77b182c1a43
+// vertrag-sha256: 34c648d40a9f8bc0b9bb4e797b1a7ec441af8002d8bbdab88d2a76dd1fa0de03

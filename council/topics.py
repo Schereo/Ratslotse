@@ -1,7 +1,7 @@
 """Classify council decisions into policy fields (Themenfelder).
 
 One LLM pass over a *batch* of decisions returns, per decision, a single policy
-field from a closed taxonomy, a few free-form tags and a one-line summary. This is
+field, free-form tags, a summary and optional search metadata. This is
 owner-agnostic (like ``protocols.py``) and forms the foundation for topic filtering,
 party-by-topic analysis and goal tracking.
 """
@@ -10,9 +10,12 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 
 from council import outcome_note
-from kern import llm
+from council.kontaktdaten import maskieren
+from kern import llm, prompts
+from kern.foreign_text import defuse
 
 MODEL = os.environ.get("COUNCIL_TOPIC_MODEL", "deepseek/deepseek-v4-pro")
 
@@ -36,52 +39,7 @@ POLICY_FIELDS: dict[str, tuple[str, str]] = {
 
 FIELD_KEYS = list(POLICY_FIELDS)
 
-_PROMPT = """Du ordnest Beschlüsse/Berichte eines Stadtrats (Oldenburg) in Themenfelder ein.
-
-Themenfelder (Schlüssel: Beschreibung):
-{fields}
-
-Für JEDEN Eintrag liefere:
-- "field": GENAU EIN Schlüssel aus der Liste (der am besten passende)
-- "tags": 1-3 feinere Schlagworte (frei, deutsch, z.B. "Radverkehr", "Kita-Ausbau"); [] wenn unklar
-- "summary": EIN knapper, neutraler Satz (max. 160 Zeichen), was beschlossen/berichtet wurde.
-  Lies den GANZEN Beschluss: Hat er mehrere Teile (oft ein angehängter Auftrag aus einem
-  Änderungsantrag, z. B. „Die Verwaltung wird mit … beauftragt"), nennt "summary" den
-  folgenreichsten Teil — einen Auftrag, etwas einzurichten oder umzusetzen, vor einer
-  bloßen Prüfung oder Analyse.
-  Trägt ein Eintrag eine Zeile "Ergebnis:", ist "Beschluss" dort nur der VORSCHLAG:
-  Dann nennt "summary" das Ergebnis ausdrücklich ("… wurde abgelehnt", "… wurde vertagt",
-  "… in den Fachausschuss verwiesen", "kein Beschluss zu …") und beschreibt den Inhalt
-  als Vorschlag — nie so, als sei er beschlossen.
-  Ist "Beschluss" leer und steht dort "Ergebnis laut Tagesordnung:", kennst du nur den Titel
-  und das Ergebnis. Dann sagt "summary", worum es ging und wie es ausging ("… zur Kenntnis
-  genommen", "… beschlossen"), ohne Einzelheiten zu erfinden.
-
-Antworte mit NUR JSON in dieser Form:
-{{"results": [{{"id": <id>, "field": "<schlüssel>", "tags": ["..."], "summary": "..."}}]}}
-
-Regeln:
-- Gib für JEDE vorgelegte id genau ein Ergebnis mit exakt derselben id zurück.
-- "field" MUSS einer der Schlüssel sein; im Zweifel "sonstiges".
-- Erfinde nichts; fasse nur den vorgelegten Text zusammen.
-- Berufung, Besetzung, Umbesetzung oder Benennung von Mitgliedern in Ausschüssen,
-  Gremien, Beiräten, Aufsichtsräten oder Kommissionen → IMMER "verwaltung_digital"
-  (Gremien/Wahlen), unabhängig vom Fachthema des Gremiums (eine Schulausschuss-
-  Besetzung ist "verwaltung_digital", nicht "bildung"; ein Sportausschuss-Sitz
-  ebenso, nicht "kultur_sport").
-- Bei Förder-, Zuwendungs- oder Bewilligungsbeschlüssen richtet sich "field" nach dem
-  geförderten SACHBEREICH (Jugendkulturverein → "kultur_sport", Feuerwehr →
-  "sicherheit_ordnung"), NICHT nach "finanzen". "finanzen" nur, wenn der Beschluss
-  selbst der Haushalt, ein Wirtschaftsplan, eine städtische Beteiligung oder eine
-  Steuer/Abgabe ist.
-- Rechnungs-/Bilanzdokumente — Jahresabschluss, Lagebericht, Wirtschaftsplan,
-  Haushaltsplan, Jahresrechnung, Bilanz, Gesamtabschluss — gehören IMMER zu
-  "finanzen", auch wenn sie eine Fach-Einrichtung betreffen: „Wirtschaftsplan des
-  Abfallwirtschaftsbetriebs" → finanzen (nicht klima_umwelt); „Jahresabschluss der
-  Volkshochschule" → finanzen (nicht bildung).
-
-EINTRÄGE:
-{items}"""
+_PROMPT = prompts.get("topic_classification")
 
 
 def _strip_fences(content: str) -> str:
@@ -128,31 +86,105 @@ def _render_items(decisions: list[dict]) -> str:
             # Ohne diese Zeile kannte das Modell nur den Titel und schrieb zu „zur Kenntnis
             # genommen“ „… wurde beschlossen“ — 40 von 637 solcher Punkte (04.12.2026).
             line += f"\n  Ergebnis laut Tagesordnung: {' '.join(d['raw_result'].split())[:200]}"
+        line += f"\n  Sitzung: {d.get('session_date') or 'ohne Datum'}"
+        if outcome in ("accepted", "noted"):
+            line += " – " + ("angenommen" if outcome == "accepted" else "zur Kenntnis genommen")
+        if d.get("kind") == "subvote":
+            line += " (Teilabstimmung)"
         lines.append(line)
     return "\n".join(lines)
+
+
+_NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*")
+_INVALID_COPY = re.compile(r"[<>@]|https?://|www\.|\[Kontaktdaten entfernt\]", re.I)
+_ADOPTION = re.compile(r"\b(beschlossen|beschließt|angenommen|genehmigt|zugestimmt|bewilligt)\b", re.I)
+
+
+def search_metadata(row: dict, result: dict) -> dict:
+    """Reject the pair together, without losing the underlying classification."""
+    title = result.get("seo_title")
+    description = result.get("seo_description")
+    if not isinstance(title, str) or not isinstance(description, str):
+        return {}
+
+    title = " ".join(title.split())
+    description = " ".join(description.split())
+    # Prefer conventional units over cutting a sentence mid-claim.
+    if len(description) > 160:
+        description = re.sub(r"(?<=\d) (?:Euro|EUR)\b", " €", description)
+        description = re.sub(r"€ (?:je|pro) (?:Quadratmeter|m²)(?!\w)", " €/m²", description)
+    if len(title) < 10:
+        return {}
+    if not re.search(r"\bOldenburg\b", title, re.I):
+        title = f"Oldenburg – {title}"
+    if len(title) > 65 or not 20 <= len(description) <= 160:
+        return {}
+
+    if any(_INVALID_COPY.search(text) or maskieren(text) != text for text in (title, description)):
+        return {}
+
+    outcome = row.get("outcome")
+    if row.get("kind") == "subvote" or outcome not in ("accepted", "noted", *outcome_note.NOT_ADOPTED):
+        return {}
+
+    for text in (title, description):
+        if not outcome_note.states_outcome(outcome, text):
+            return {}
+        if outcome == "noted" and (_ADOPTION.search(text) or
+                                   outcome_note.states_outcome("rejected", text) or
+                                   re.search(r"\b(vertagt|verwiesen|zurückgestellt)\b", text, re.I)):
+            return {}
+
+    if "aufstellungsbeschluss" in (row.get("title") or "").casefold():
+        # Opening the planning procedure does not replace existing plans.
+        if any(re.search(r"\b(ersetzt|in Kraft|genehmigt|rechtskräftig)\b", text, re.I)
+               for text in (title, description)):
+            return {}
+
+    # A forecast must not become a firm deadline. Apply this to each snippet
+    # independently because search engines may show just the title.
+    report = row.get("report_text") or ""
+    if "voraussichtlich" in report.casefold():
+        for text in (title, description):
+            if re.search(r"\b20\d{2}\b", text) and not re.search(
+                    r"\b(voraussichtlich|soll(?:en)?|geplant|erwartet)\b", text, re.I):
+                return {}
+
+    # Match each number against this item alone, never its neighbours in the batch.
+    source_text = " ".join((row.get("title") or "", _beschlusstext(row.get("official_text")),
+                            row.get("session_date") or "", report))
+    allowed_numbers = set(_NUMBER_RE.findall(source_text))
+    generated_numbers = set(_NUMBER_RE.findall(f"{title} {description}"))
+    if not generated_numbers.issubset(allowed_numbers):
+        return {}
+
+    return {"seo_title": title, "seo_description": description}
 
 
 def classify_batch(decisions: list[dict], model: str = MODEL):
     """Classify a batch of decisions in one LLM call.
 
     Returns ``(results_by_id, usage)`` where ``results_by_id`` maps decision id ->
-    ``{"field", "tags", "summary"}``. Retries once on an empty/unparseable reply;
+    field, tags, summary and optional search metadata. Retries once on an empty/unparseable reply;
     raises if it still yields nothing usable so the caller can mark/skip the batch.
     """
     fields = "\n".join(f"- {k}: {v[1]}" for k, v in POLICY_FIELDS.items())
-    prompt = _PROMPT.format(fields=fields, items=_render_items(decisions))
+    reports = []
+    for row in decisions:
+        if row.get("outcome") == "noted" and row.get("report_text"):
+            report, _ = defuse(row["report_text"])
+            reports.append(f'id {row["id"]}: {" ".join(report.split())}')
+    prompt = _PROMPT.format(fields=fields, items=_render_items(decisions), reports="\n".join(reports))
     extra: dict = {}
     if "deepseek" in model:
         extra = {"extra_body": {"reasoning": {"enabled": False}}}
     messages = [{"role": "user", "content": prompt}]
-    valid_ids = {d["id"] for d in decisions}
-    outcomes = {d["id"]: d.get("outcome") for d in decisions}
-    titel = {d["id"]: d.get("title") for d in decisions}
+    sources = {d["id"]: d for d in decisions}
     last_err: Exception = ValueError("no response")
     for _ in range(2):
         resp = llm.chat_complete(
             model=model, _feature="topic_classification", temperature=0, response_format={"type": "json_object"},
-            max_tokens=4000, messages=messages, **extra,
+            max_tokens=max(4000, 250 * len(decisions)), messages=messages, **extra,
         )
         content = _strip_fences(resp.choices[0].message.content or "")
         if not content:
@@ -177,7 +209,7 @@ def classify_batch(decisions: list[dict], model: str = MODEL):
                 rid = int(r["id"])
             except (KeyError, TypeError, ValueError):
                 continue
-            if rid not in valid_ids:
+            if rid not in sources:
                 continue
             field = r.get("field")
             if field not in POLICY_FIELDS:
@@ -190,9 +222,11 @@ def classify_batch(decisions: list[dict], model: str = MODEL):
             # Ein abgelehnter Antrag, dessen Satz ihn als beschlossen darstellt,
             # ist schlimmer als gar kein Satz: Frag den Rat liest `summary`.
             # An seine Stelle tritt der schlichte Satz aus Titel und Ergebnis.
-            if not outcome_note.states_outcome(outcomes.get(rid), summary):
-                summary = outcome_note.plain_summary(titel.get(rid), outcomes.get(rid))
-            out[rid] = {"field": field, "tags": tags, "summary": summary}
+            source = sources[rid]
+            if not outcome_note.states_outcome(source.get("outcome"), summary):
+                summary = outcome_note.plain_summary(source.get("title"), source.get("outcome"))
+            out[rid] = {"field": field, "tags": tags, "summary": summary,
+                        **search_metadata(source, r)}
         if out:
             return out, resp.usage
         last_err = ValueError("no valid results")

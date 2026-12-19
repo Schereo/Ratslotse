@@ -4871,13 +4871,9 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
     Teilen ist die Kernhandlung der App, aber bislang zeigte jeder geteilte Link
     denselben Werbetext: In einer Elterngruppe landeten fünf Beschlüsse als fünf
     identische Kacheln. Die Vorschau baut `generateMetadata` im Frontend aus
-    diesen zwei Feldern.
-
-    Bewusst öffentlich und bewusst schmal: Zurückgegeben wird genau die Zeile,
-    die Messenger und Suchmaschinen ohnehin anzeigen — Titel, Ergebnis, Gremium,
-    Datum. Alles davon steht so im amtlichen Ratsinformationssystem; es entsteht
-    keine neue Öffentlichkeit, nur eine lesbare. Persönliche Daten (Themen,
-    Fortschritt, Konten) sind hier prinzipiell nicht erreichbar.
+    den Kartendaten und, falls vorhanden, den separaten Suchtexten.
+    Grundlage sind ausschließlich öffentliche Ratsinformationen. Persönliche
+    Daten aus Nutzerkonten sind hier nicht erreichbar.
     """
     if kind == "decision":
         d = store.get_decision(int(key)) if key.isdigit() else None
@@ -4903,11 +4899,15 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         # The outcome is stated only as the council info system records it —
         # no outcome, no claim.
         kopf_lang = f"{wann} – {result}." if result else f"{wann}."
-        return {
+        preview_data: SharePreview = {
             "title": card,
             "page_title": search_title,
             "description": _kuerzen(f"{kopf_lang} {satz}", 220),
         }
+        if d.get("seo_title") and d.get("seo_description"):
+            preview_data["page_title"] = d["seo_title"]
+            preview_data["page_description"] = d["seo_description"]
+        return preview_data
 
     if kind == "punkt":
         # Schlüssel „ksinr|Nummer" — ein Punkt ist nur in seiner Sitzung eindeutig.
