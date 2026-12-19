@@ -50695,6 +50695,48 @@
         ]
       }
     },
+    "/api/council/party-meinungen/stream": {
+      "post": {
+        "description": "Streaming-Zwilling von ``POST /party-meinungen``: meldet jeden Schritt\ndes Suchwegs und liefert jede fertige Fraktions-Position sofort live aus.",
+        "operationId": "partei_meinungen_stream_endpoint_api_council_party_meinungen_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartyOpinionsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Server-Sent Events (`text/event-stream`). Jeder Rahmen ist eine `data:`-Zeile mit einem JSON-Objekt, das ein Feld `type` trägt:\n\n- `step` — Suchweg (`step` ist `search`, `anchor` oder `summarize`, mit `text` für den Schritt und `detail` für das Ergebnis)\n- `party` — eine fertige Fraktions-Position (`party`, wie ein Eintrag in `PartyOpinions.parties`), sobald sie verdichtet ist\n- `done` — Schluss-Ereignis mit `parties` (vollständige, nach Redeanteil sortierte Liste) und `without_speeches`"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Partei Meinungen Stream Endpoint",
+        "tags": [
+          "council"
+        ]
+      }
+    },
     "/api/council/people-directory": {
       "get": {
         "operationId": "personen_lexikon_api_council_people_directory_get",

@@ -84,7 +84,7 @@ from ..antworten import (SitemapPeople, DecisionFeed, FeedDecision, MemberDirect
                          QaShare, QaShareToken, ResearchCurrent, ResearchSnapshot, ResearchStarted,
                          ResearchStopped, SessionDetail, SessionList, SharePreview, SitemapIndex, SitemapTopics,
                          SitemapYearPages, Speeches,
-                         SSE_ERKLAERUNG, SSE_FRAGE, SSE_RECHERCHE,
+                         SSE_ERKLAERUNG, SSE_FRAGE, SSE_PARTEIEN, SSE_RECHERCHE,
                          TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThisWeek,
                          TodayBriefing, TrendData)
 from ..clients import client_kind
@@ -3676,6 +3676,52 @@ class PartyOpinionsBody(BaseModel):
     decision_ids: list[int] = Field(default_factory=list, max_length=20)
 
 
+def _partei_meinungen_cache_key(question: str, alle_ids: list[int]) -> str:
+    """Cache key over sorted speech IDs + normalized question (v4, see F16)."""
+    import hashlib
+
+    frage_norm = " ".join(re.findall(r"\w+", question.lower()))
+    return "v4:" + hashlib.sha1(  # Cache-Schlüssel, keine Sicherheitsfunktion
+        (",".join(str(wid) for wid in alle_ids) + "|" + frage_norm).encode(),
+        usedforsecurity=False).hexdigest()
+
+
+def _partei_meinungen_ohne(store: CouncilStore, meinungen: list[dict] | None) -> list[str]:
+    """Vollständigkeits-Ehrlichkeit (Tims Direktive 10.08.): aktive Fraktionen
+    ohne passende Wortbeiträge zum Thema. FDP/Volt zählt als Einzel-Parteien."""
+    if not meinungen:
+        return []
+    vertreten = {qa.ratspartei_label(e["party"]) or qa._fraktions_label(e["party"])
+                 for e in meinungen}
+    aktive: list[str] = []
+    for x in store.aktive_fraktionen():
+        label = qa.ratspartei_label(x)
+        if label in ("FDP/Volt", "FDP", "Volt"):
+            aktive += ["FDP", "Volt"]
+        elif label:
+            aktive.append(label)
+    gesehen_aktiv: set[str] = set()
+    aktive = [f for f in aktive if not (f in gesehen_aktiv or gesehen_aktiv.add(f))]
+    return [f for f in aktive if f not in vertreten]
+
+
+def _partei_meinungen_speichern(
+    ratslotse: Store,
+    answer_id: str | None,
+    user_id: int,
+    meinungen: list[dict] | None,
+) -> None:
+    if not (answer_id and meinungen):
+        return
+    try:
+        ratslotse.qa_answer_record_set_parties(answer_id, user_id, [
+            {k: p.get(k) for k in ("party", "stance", "position", "unanimous", "note",
+                                   "kernaussage", "contributions")}
+            for p in meinungen][:12])
+    except Exception:  # noqa: BLE001 — Teilen ist Zusatz, nie Blocker
+        _log.exception("Parteien-Baustein ließ sich nicht festhalten")
+
+
 @router.post("/party-meinungen")
 def partei_meinungen_endpoint(
     body: PartyOpinionsBody,
@@ -3694,21 +3740,12 @@ def partei_meinungen_endpoint(
         # Je Konto, wie bei /ask — der Baustein kostet einen Modellaufruf.
         partei_meinungen_limiter.check(request, subject=user["id"])
     try:
-        import hashlib
-
         from council import embeddings as emb
         # Fraktions-bewusst sammeln (je Fraktion bis 5 Beiträge) — das globale
         # Top-24 bestand zur Hälfte aus Verwaltungs-Beiträgen ohne Fraktion,
         # die „Parteimeinung" war real eine Einzel-Paraphrase (Befund 10.08.).
         hits = emb.search_wortbeitraege_je_fraktion(store, body.question, body.question)
         # ZWEITER KANAL: die Aussprache, die zu den belegten Beschlüssen GEHÖRT.
-        # Der Vektor-Kanal sucht nach Ähnlichkeit zur Frage und findet damit
-        # das Wortfeld — nicht zwingend die Debatte zur Sache. Auf „Was ist die
-        # Baumschutzsatzung …?" zeigte die Quellenspalte (die diesen Kanal
-        # schon hatte) neun CDU- und zehn SPD-Beiträge, während der Baustein
-        # daneben „keine passenden Wortbeiträge von CDU" behauptete (Tims
-        # Befund 21.08.2026). Zugehörigkeit ist hier das bessere Signal als
-        # Ähnlichkeit — deshalb OHNE Torwächter: Die Station ist ja belegt.
         anker: list[dict] = []
         if body.decision_ids:
             try:
@@ -3717,23 +3754,8 @@ def partei_meinungen_endpoint(
                     max_gesamt=60, max_je_top=12)
             except Exception:  # noqa: BLE001 — Anker ist Zusatz, nie Blocker
                 anker = []
-        # Cache über den Hash der Beitrags-IDs: verschieden formulierte Fragen
-        # zum selben Thema (Stadion!) sammeln dieselben Beiträge ein → Treffer
-        # ohne LLM-Call; ein neuer Beitrag ändert den Hash → Nachverdichtung.
-        # „v3": seit dem Beschluss-Anker — die alten Einträge kennen nur den
-        # Vektor-Kanal und sollen nicht 14 Tage weiterleben.
-        #
-        # „v4" (10/2026): Die Frage gehört mit in den Schlüssel, normalisiert.
-        # Sie steht im Prompt, und der Zwischenspeicher wird mit anderen
-        # geteilt — ohne sie im Schlüssel bekam jede spätere Nutzerin mit
-        # derselben Beitragsmenge die Antwort auf eine Frage, die ein anderer
-        # gestellt (und mit Anweisungen gespickt) hatte. Wortgleiche Fragen,
-        # allen voran die Vorschlags-Chips, treffen weiter (F16).
         alle_ids = sorted({wid for wid, _ in hits} | {r["id"] for r in anker})
-        frage_norm = " ".join(re.findall(r"\w+", body.question.lower()))
-        key = "v4:" + hashlib.sha1(  # Cache-Schlüssel, keine Sicherheitsfunktion
-            (",".join(str(wid) for wid in alle_ids) + "|" + frage_norm).encode(),
-            usedforsecurity=False).hexdigest()
+        key = _partei_meinungen_cache_key(body.question, alle_ids)
         meinungen = store.partei_meinungen_cache_get(key) if alle_ids else None
         if meinungen is None and alle_ids:
             vektor = store.wortbeitraege_by_ids([wid for wid, _ in hits])
@@ -3746,48 +3768,135 @@ def partei_meinungen_endpoint(
             meinungen = qa.partei_meinungen(body.question, rows)
             if meinungen:
                 store.partei_meinungen_cache_set(key, body.question, meinungen)
-        # Vollständigkeits-Ehrlichkeit (Tims Direktive 10.08.): Fraktionen, die
-        # im Rat aktiv sind, aber ohne passende Wortbeiträge zum Thema — der
-        # Baustein sagt das, statt sie stillschweigend wegzulassen. Die
-        # FDP/Volt-Gruppe zählt dabei als ihre beiden Einzel-Parteien.
-        ohne: list[str] = []
-        if meinungen:
-            # Beide Seiten durch dieselbe Kanonisierung: Die Anwesenheits-
-            # Labels führen auch Verbände, Rollen und kaputte Einzel-Label als
-            # „Partei" („ADFC", „Elternvertreter", „BSW Für RH Dr. Onken") —
-            # in der Ehrlichkeits-Zeile stehen nur echte Ratsparteien (Tims
-            # TestFlight-Feedback 11.08.), und „CDU-Fraktion" dedupliziert
-            # gegen „CDU" statt daneben zu erscheinen.
-            vertreten = {qa.ratspartei_label(e["party"]) or qa._fraktions_label(e["party"])
-                         for e in meinungen}
-            aktive: list[str] = []
-            for x in store.aktive_fraktionen():
-                label = qa.ratspartei_label(x)
-                # FDP und Volt sitzen diese Ratsperiode als EINE Gruppe: taucht
-                # eine der beiden (oder das Gruppen-Label) auf, sind beide
-                # aktiv — die Protokolle labeln uneinheitlich mal Gruppe, mal
-                # Einzelpartei, und Volt fiele sonst still aus der
-                # Ehrlichkeits-Zeile.
-                if label in ("FDP/Volt", "FDP", "Volt"):
-                    aktive += ["FDP", "Volt"]
-                elif label:
-                    aktive.append(label)
-            gesehen_aktiv: set[str] = set()
-            aktive = [f for f in aktive if not (f in gesehen_aktiv or gesehen_aktiv.add(f))]
-            ohne = [f for f in aktive if f not in vertreten]
+        ohne = _partei_meinungen_ohne(store, meinungen)
     except Exception:  # noqa: BLE001 — Zusatzbaustein, nie 500 im Gespräch
         _log.exception("partei_meinungen fehlgeschlagen")
         meinungen = None
         ohne = []
-    if body.answer_id and meinungen:
-        try:
-            ratslotse.qa_answer_record_set_parties(body.answer_id, int(user["id"]), [
-                {k: p.get(k) for k in ("party", "stance", "position", "unanimous", "note",
-                                       "kernaussage", "contributions")}
-                for p in meinungen][:12])
-        except Exception:  # noqa: BLE001 — Teilen ist Zusatz, nie Blocker
-            _log.exception("Parteien-Baustein ließ sich nicht festhalten")
+    _partei_meinungen_speichern(ratslotse, body.answer_id, int(user["id"]), meinungen)
     return {"parties": meinungen or [], "without_speeches": ohne}
+
+
+@router.post("/party-meinungen/stream", response_class=EventStreamResponse, responses=SSE_PARTEIEN)
+def partei_meinungen_stream_endpoint(
+    body: PartyOpinionsBody,
+    request: Request,
+    user: dict = Depends(require_active),
+    store: CouncilStore = Depends(get_council_store),
+    ratslotse: Store = Depends(get_store),
+):
+    """Streaming-Zwilling von ``POST /party-meinungen``: meldet jeden Schritt
+    des Suchwegs und liefert jede fertige Fraktions-Position sofort live aus."""
+    if not user.get("limits_unlocked"):
+        partei_meinungen_limiter.check(request, subject=user["id"])
+    user_id = int(user["id"])
+
+    def gen():
+        gesammelt: list[dict] = []
+        meinungen: list[dict] = []
+        ohne: list[str] = []
+        try:
+            from council import embeddings as emb
+
+            yield _sse(trail.start("search", "Wortbeiträge nach Fraktionen durchsuchen"))
+            hits = emb.search_wortbeitraege_je_fraktion(store, body.question, body.question)
+            hit_ids = {wid for wid, _ in hits}
+            yield _sse(trail.result(
+                "search",
+                f"{trail.count(len(hits), 'Wortbeitrag', 'Wortbeiträge')} gefunden"
+                if hits else "Keine passenden Wortbeiträge gefunden",
+            ))
+
+            anker: list[dict] = []
+            if body.decision_ids:
+                yield _sse(trail.start("anchor", "Aussprache zu den belegten Beschlüssen laden"))
+                try:
+                    anker = store.wortbeitraege_zu_beschluessen(
+                        store.get_decisions_by_ids(body.decision_ids[:10]),
+                        max_gesamt=60, max_je_top=12)
+                except Exception:  # noqa: BLE001 — Anker ist Zusatz, nie Blocker
+                    anker = []
+                neu_anker = [r for r in anker if r["id"] not in hit_ids]
+                beschluss_n = len({r.get("zu_beschluss") for r in neu_anker if r.get("zu_beschluss")})
+                yield _sse(trail.result(
+                    "anchor",
+                    trail.anchor_speeches_detail(len(neu_anker), beschluss_n, had_prior=bool(hits)),
+                ))
+
+            alle_ids = sorted(hit_ids | {r["id"] for r in anker})
+            if not alle_ids:
+                yield _sse({"type": "done", "parties": [], "without_speeches": []})
+                return
+
+            key = _partei_meinungen_cache_key(body.question, alle_ids)
+            gecacht = store.partei_meinungen_cache_get(key)
+            if gecacht is not None:
+                meinungen = sorted(
+                    gecacht,
+                    key=lambda p: (-(int(p.get("contributions") or 0)), str(p.get("party") or "")),
+                )
+                nur_fraktionen = all(qa.ratspartei_label(p.get("party")) is not None for p in meinungen)
+                yield _sse(trail.start("summarize", "Gespeicherte Positionen laden"))
+                yield _sse(trail.result(
+                    "summarize",
+                    trail.parties_detail(meinungen, only_factions=nur_fraktionen),
+                ))
+            else:
+                vektor = store.wortbeitraege_by_ids([wid for wid, _ in hits])
+                schon = {r["id"] for r in vektor}
+                rows = vektor + [r for r in anker if r["id"] not in schon]
+                qa.parteien_aufloesen(store, rows)
+                gruppen = qa.partei_meinungen_gruppen(rows)
+                if len(gruppen) < 2 or sum(len(v) for v in gruppen.values()) < 4:
+                    yield _sse({"type": "done", "parties": [], "without_speeches": []})
+                    return
+
+                nur_fraktionen = all(qa.ratspartei_label(lbl) is not None for lbl in gruppen)
+                yield _sse(trail.start("summarize", "Positionen je Fraktion zusammenfassen"))
+                yield _sse(trail.result(
+                    "summarize",
+                    trail.party_groups_detail(gruppen, only_factions=nur_fraktionen),
+                ))
+                for eintrag in qa.partei_meinungen_stream(body.question, rows, gruppen=gruppen):
+                    gesammelt.append(eintrag)
+                    yield _sse({"type": "party", "party": eintrag})
+                    yield _sse(trail.result(
+                        "summarize",
+                        trail.party_progress_detail(gesammelt, len(gruppen),
+                                                    only_factions=nur_fraktionen),
+                    ))
+                meinungen = sorted(
+                    gesammelt,
+                    key=lambda p: (-(int(p.get("contributions") or 0)), str(p.get("party") or "")),
+                )
+                ergebnis_nur_fraktionen = all(
+                    qa.ratspartei_label(p.get("party")) is not None for p in meinungen
+                )
+                yield _sse(trail.result(
+                    "summarize",
+                    trail.parties_detail(meinungen, only_factions=ergebnis_nur_fraktionen),
+                ))
+                if meinungen:
+                    store.partei_meinungen_cache_set(key, body.question, meinungen)
+
+            ohne = _partei_meinungen_ohne(store, meinungen)
+            _partei_meinungen_speichern(ratslotse, body.answer_id, user_id, meinungen)
+        except Exception:  # noqa: BLE001 — Zusatzbaustein, nie 500 im Gespräch
+            _log.exception("partei_meinungen_stream fehlgeschlagen")
+            # Bereits vollständig gestreamte Positionen retten (ohne Cache),
+            # solange mindestens zwei Fraktionen vorliegen.
+            meinungen = sorted(
+                gesammelt,
+                key=lambda p: (-(int(p.get("contributions") or 0)), str(p.get("party") or "")),
+            ) if len(gesammelt) >= 2 else []
+            ohne = _partei_meinungen_ohne(store, meinungen) if meinungen else []
+            _partei_meinungen_speichern(ratslotse, body.answer_id, user_id, meinungen)
+        yield _sse({"type": "done", "parties": meinungen, "without_speeches": ohne})
+
+    return EventStreamResponse(
+        gen(),
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 def _stadt_link(v: str | None) -> str | None:

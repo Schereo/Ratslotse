@@ -4627,6 +4627,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/party-meinungen/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Partei Meinungen Stream Endpoint
+         * @description Streaming-Zwilling von ``POST /party-meinungen``: meldet jeden Schritt
+         *     des Suchwegs und liefert jede fertige Fraktions-Position sofort live aus.
+         */
+        post: operations["partei_meinungen_stream_endpoint_api_council_party_meinungen_stream_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/people-directory": {
         parameters: {
             query?: never;
@@ -30719,6 +30740,45 @@ export interface operations {
             };
         };
     };
+    partei_meinungen_stream_endpoint_api_council_party_meinungen_stream_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartyOpinionsBody"];
+            };
+        };
+        responses: {
+            /**
+             * @description Server-Sent Events (`text/event-stream`). Jeder Rahmen ist eine `data:`-Zeile mit einem JSON-Objekt, das ein Feld `type` trägt:
+             *
+             *     - `step` — Suchweg (`step` ist `search`, `anchor` oder `summarize`, mit `text` für den Schritt und `detail` für das Ergebnis)
+             *     - `party` — eine fertige Fraktions-Position (`party`, wie ein Eintrag in `PartyOpinions.parties`), sobald sie verdichtet ist
+             *     - `done` — Schluss-Ereignis mit `parties` (vollständige, nach Redeanteil sortierte Liste) und `without_speeches`
+             */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     personen_lexikon_api_council_people_directory_get: {
         parameters: {
             query?: {
@@ -36022,4 +36082,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 7cf3aa0042923fa609eeb48b492fed0a1fc2522bd4da098ead3aeefeba360029
+// vertrag-sha256: ab4c420617e57a8250c2a1efa3f8b6ca6aabb7381e8e01b52bcde9d17567b3d3

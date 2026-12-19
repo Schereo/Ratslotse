@@ -7619,6 +7619,23 @@ SSE_ERKLAERUNG: dict[int | str, dict[str, Any]] = {
     403: {"description": "Die Seite gehört zu einem Recht, das dieses Konto nicht hat."},
 }
 
+#: ``POST /api/council/party-meinungen/stream`` — „Aus den Ratsdebatten“, live.
+SSE_PARTEIEN: dict[int | str, dict[str, Any]] = {
+    200: {
+        "description": (
+            "Server-Sent Events (`text/event-stream`). Jeder Rahmen ist eine "
+            "`data:`-Zeile mit einem JSON-Objekt, das ein Feld `type` trägt:\n\n"
+            "- `step` — Suchweg (`step` ist `search`, `anchor` oder `summarize`, "
+            "mit `text` für den Schritt und `detail` für das Ergebnis)\n"
+            "- `party` — eine fertige Fraktions-Position (`party`, wie ein Eintrag "
+            "in `PartyOpinions.parties`), sobald sie verdichtet ist\n"
+            "- `done` — Schluss-Ereignis mit `parties` (vollständige, nach "
+            "Redeanteil sortierte Liste) und `without_speeches`"
+        ),
+        "content": {"text/event-stream": {"schema": {"type": "string"}}},
+    },
+}
+
 #: ``GET /api/admin/live-probe`` — der O1-Stream als Transkript, live.
 SSE_LIVE_PROBE: dict[int | str, dict[str, Any]] = {
     200: {

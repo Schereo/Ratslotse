@@ -2605,7 +2605,10 @@ struct SharedAnswerReportPayload: Codable, Sendable, Equatable {
 private struct PartyOpinionsView: View {
     let turn: QuestionTurn
     let model: AppModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var response: PartyOpinionsResponse?
+    @State private var streamedParties: [PartyOpinion] = []
+    @State private var trail: [SearchTrailEntry] = []
     @State private var isLoading = false
     @State private var error: String?
     /// Offen, sobald es etwas zu lesen gibt. Im Web stehen die verdichteten
@@ -2619,32 +2622,49 @@ private struct PartyOpinionsView: View {
         Group {
             if error != nil {
                 EmptyView()
-            } else if let renderedResponse, renderedResponse.parties.count < 2 {
+            } else if !isStreamingLive, displayedParties.count < 2 {
                 EmptyView()
             } else {
                 DisclosureGroup(isExpanded: $isExpanded) {
                     VStack(alignment: .leading, spacing: 12) {
-                        if let response = renderedResponse {
-                            ForEach(response.parties) { opinion in
+                        if !displayedParties.isEmpty {
+                            ForEach(displayedParties) { opinion in
                                 PartyOpinionDetails(opinion: opinion)
-                                if opinion.id != response.parties.last?.id {
+                                    .transition(reduceMotion
+                                        ? .identity
+                                        : .opacity.combined(with: .move(edge: .bottom)))
+                                if opinion.id != displayedParties.last?.id {
                                     Divider().overlay(RatsColor.separator)
                                 }
                             }
-                            if !response.withoutContributions.isEmpty {
-                                Text("Ohne zuordenbaren Beitrag: \(response.withoutContributions.joined(separator: ", "))")
-                                    .font(RatsFont.body(11)).foregroundStyle(RatsColor.muted)
+                        }
+
+                        if isStreamingLive {
+                            if !displayedParties.isEmpty {
+                                Divider().overlay(RatsColor.separator)
+                            }
+                            if !trail.isEmpty {
+                                SearchTrailList(entries: trail, isRunning: true)
+                            } else {
+                                RatsInlineLoadingState(
+                                    message: "Wortbeiträge nach Fraktionen durchsuchen …",
+                                    animation: .thinking
+                                )
                             }
                         } else {
-                            RatsInlineLoadingState(
-                                message: "Debatten werden automatisch ausgewertet …",
-                                animation: .thinking
-                            )
+                            if !trail.isEmpty {
+                                Divider().overlay(RatsColor.separator)
+                                SearchTrailDisclosure(entries: trail, isRunning: false, inCard: true)
+                            }
+                            if !displayedWithout.isEmpty {
+                                Text("Ohne zuordenbaren Beitrag: \(displayedWithout.joined(separator: ", "))")
+                                    .font(RatsFont.body(11)).foregroundStyle(RatsColor.muted)
+                            }
                         }
                     }
                     .padding(.top, 10)
                 } label: {
-                    MonoKicker("Fraktionen", trailing: renderedResponse.map { "\($0.parties.count)" })
+                    MonoKicker("Fraktionen", trailing: trailingLabel)
                 }
                 .padding(14)
                 .background(RatsColor.card)
@@ -2673,26 +2693,95 @@ private struct PartyOpinionsView: View {
             : citedIDs
         guard snapshotParties.count < 2, response == nil, !isLoading else { return }
         error = nil
+        streamedParties = []
+        trail = []
         isLoading = true
         defer { isLoading = false }
+        let body = Body(
+            question: String(turn.question.prefix(300)),
+            decision_ids: decisionIDs,
+            answer_id: turn.answerID
+        )
         do {
-            response = try await model.api.send(
-                "/api/council/party-meinungen",
-                body: Body(question: String(turn.question.prefix(300)), decision_ids: decisionIDs,
-                           answer_id: turn.answerID)
+            let request = try await model.api.makeStreamingRequest(
+                "/api/council/party-meinungen/stream",
+                body: body
             )
-        } catch { self.error = error.localizedDescription }
+            var finished = false
+            for try await event in model.sse.events(for: request) {
+                guard !Task.isCancelled else { return }
+                switch event.type {
+                case "step":
+                    trail = SearchTrail.advanced(trail, by: event)
+                case "party":
+                    if let party = try? event.fields["party"]?.decoded(PartyOpinion.self),
+                       !streamedParties.contains(where: { $0.party == party.party }) {
+                        withAnimation(reduceMotion ? nil : RatsMotion.stage) {
+                            streamedParties.append(party)
+                        }
+                    }
+                case "done":
+                    finished = true
+                    let decoded = event.fields["parties"]?.array?.compactMap {
+                        try? $0.decoded(PartyOpinion.self)
+                    } ?? streamedParties
+                    let sorted = decoded.sorted { ($0.contributions ?? 0) > ($1.contributions ?? 0) }
+                    let without = event.fields["without_speeches"]?.array?.compactMap(\.string) ?? []
+                    withAnimation(reduceMotion ? nil : RatsMotion.flow) {
+                        response = PartyOpinionsResponse(parties: sorted, withoutContributions: without)
+                    }
+                default:
+                    break
+                }
+            }
+            if !finished, !Task.isCancelled {
+                let salvaged = streamedParties.count >= 2
+                    ? streamedParties.sorted { ($0.contributions ?? 0) > ($1.contributions ?? 0) }
+                    : []
+                response = PartyOpinionsResponse(parties: salvaged, withoutContributions: [])
+            }
+        } catch is CancellationError {
+            return
+        } catch let apiError as APIError where apiError.statusCode == 404 || apiError.statusCode == 405 {
+            // Älterer Server ohne Stream-Endpunkt: Rückfall auf JSON.
+            do {
+                response = try await model.api.send("/api/council/party-meinungen", body: body)
+            } catch {
+                self.error = error.localizedDescription
+            }
+        } catch {
+            if streamedParties.count >= 2 {
+                let sorted = streamedParties.sorted { ($0.contributions ?? 0) > ($1.contributions ?? 0) }
+                response = PartyOpinionsResponse(parties: sorted, withoutContributions: [])
+            } else {
+                self.error = error.localizedDescription
+            }
+        }
     }
 
     private var snapshotParties: [PartyOpinion] {
         (turn.evidence["parties"]?.array ?? []).compactMap { try? $0.decoded(PartyOpinion.self) }
     }
 
-    private var renderedResponse: PartyOpinionsResponse? {
-        if snapshotParties.count >= 2 {
-            return PartyOpinionsResponse(parties: snapshotParties, withoutContributions: [])
+    private var isStreamingLive: Bool {
+        snapshotParties.count < 2 && response == nil && error == nil
+    }
+
+    private var displayedParties: [PartyOpinion] {
+        if snapshotParties.count >= 2 { return snapshotParties }
+        if let response { return response.parties }
+        return streamedParties
+    }
+
+    private var displayedWithout: [String] {
+        snapshotParties.count >= 2 ? [] : (response?.withoutContributions ?? [])
+    }
+
+    private var trailingLabel: String? {
+        if !isStreamingLive {
+            return displayedParties.isEmpty ? nil : "\(displayedParties.count)"
         }
-        return response
+        return streamedParties.isEmpty ? "lädt …" : "\(streamedParties.count) · weitere folgen …"
     }
 }
 

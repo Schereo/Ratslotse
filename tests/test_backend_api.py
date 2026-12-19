@@ -4355,6 +4355,68 @@ def test_partei_meinungen_nimmt_beschluss_anker_dazu(client, monkeypatch):
     assert [row["id"] for row in gesehen["rows"]] == [4711]
 
 
+def test_partei_meinungen_stream_endpoint(client, monkeypatch):
+    """Streaming-Endpunkt sendet Suchweg-Schritte, einzelne ``party``-Rahmen
+    und ein abschließendes ``done`` — und teilt den v4-Cache mit dem JSON-Weg."""
+    from council import embeddings as emb
+    from council import qa as qa_mod
+    from council.store import CouncilStore
+
+    _register(client)
+    rows = [
+        {"id": 101, "party": "SPD", "speaker": "A", "text": "SPD-Beitrag eins.", "session_date": "2026-06-01"},
+        {"id": 102, "party": "SPD", "speaker": "A", "text": "SPD-Beitrag zwei.", "session_date": "2026-06-02"},
+        {"id": 103, "party": "CDU", "speaker": "B", "text": "CDU-Beitrag eins.", "session_date": "2026-06-01"},
+        {"id": 104, "party": "CDU", "speaker": "B", "text": "CDU-Beitrag zwei.", "session_date": "2026-06-02"},
+    ]
+    monkeypatch.setattr(emb, "search_wortbeitraege_je_fraktion",
+                        lambda *a, **k: [(101, 0.8), (102, 0.7), (103, 0.7)])
+    monkeypatch.setattr(CouncilStore, "wortbeitraege_by_ids",
+                        lambda self, ids: [r for r in rows if r["id"] in set(ids)])
+    monkeypatch.setattr(CouncilStore, "get_decisions_by_ids",
+                        lambda self, ids: [{"id": i} for i in ids])
+    monkeypatch.setattr(CouncilStore, "wortbeitraege_zu_beschluessen",
+                        lambda self, decs, **k: [{**rows[3], "zu_beschluss": decs[0]["id"]}])
+
+    stream_items = [
+        {"party": "SPD", "stance": "dafür", "position": "Dafür.", "unanimous": True,
+         "note": None, "kernaussage": None, "contributions": 2, "beitraege_liste": []},
+        {"party": "CDU", "stance": "dagegen", "position": "Dagegen.", "unanimous": True,
+         "note": None, "kernaussage": None, "contributions": 2, "beitraege_liste": []},
+    ]
+    monkeypatch.setattr(qa_mod, "partei_meinungen_stream", lambda *a, **k: iter(stream_items))
+
+    def parse_sse(text: str) -> list[dict]:
+        return [
+            json.loads(line[6:])
+            for line in text.splitlines()
+            if line.startswith("data: ")
+        ]
+
+    r = client.post("/api/council/party-meinungen/stream",
+                    json={"question": "Stadion-Stream?", "decision_ids": [9001]})
+    assert r.status_code == 200
+    assert "text/event-stream" in r.headers["content-type"]
+    events = parse_sse(r.text)
+    types = [e["type"] for e in events]
+    assert types[0] == "step"
+    assert [e["party"]["party"] for e in events if e["type"] == "party"] == ["SPD", "CDU"]
+    assert types[-1] == "done"
+    assert [p["party"] for p in events[-1]["parties"]] == ["CDU", "SPD"]
+    step_phases = [e.get("step") for e in events if e["type"] == "step" and e.get("text")]
+    assert step_phases == ["search", "anchor", "summarize"]
+
+    # Zweiter Aufruf trifft den geteilten Cache — das Streaming-Modell darf nicht erneut laufen.
+    def nie(*a, **k):
+        raise AssertionError("Cache-Treffer darf kein LLM rufen")
+    monkeypatch.setattr(qa_mod, "partei_meinungen_stream", nie)
+    r2 = client.post("/api/council/party-meinungen/stream",
+                     json={"question": "stadion stream", "decision_ids": [9001]})
+    events2 = parse_sse(r2.text)
+    assert events2[-1]["type"] == "done"
+    assert {p["party"] for p in events2[-1]["parties"]} == {"CDU", "SPD"}
+
+
 def test_ask_ersetzt_abgerissenen_stream(client, monkeypatch):
     """Riss der LLM-Stream mitten in der Antwort, generiert /ask einmal
     komplett neu und ersetzt den Torso per replace-Event (Befund 10.08.) —

@@ -30,6 +30,8 @@ TITLES_SHOWN = 2
 TITLE_MAX = 50
 #: Search terms shown after the analysis.
 TERMS_SHOWN = 6
+#: How many faction names a debate-trail line names before "und N weitere".
+PARTY_NAMES_SHOWN = 4
 
 
 def start(phase: str, text: str) -> dict[str, Any]:
@@ -142,3 +144,52 @@ def search_text(*, latest_place: bool, overview: bool, place: dict | None) -> st
     if overview and name:
         return f"Beschlüsse zu {name} sichten"
     return "Beschlüsse durchsuchen"
+
+
+def _party_names(names: list[str], limit: int = PARTY_NAMES_SHOWN) -> str:
+    """``SPD, CDU, Grüne und 2 weitere`` — keeps the line readable on 320 px."""
+    shown = names[:limit]
+    rest = len(names) - len(shown)
+    head = ", ".join(shown)
+    return f"{head} und {rest} weitere" if rest > 0 else head
+
+
+def _party_unit(n: int, *, only_factions: bool) -> str:
+    if only_factions:
+        return count(n, "Fraktion", "Fraktionen")
+    return count(n, "Fraktion oder Verband", "Fraktionen und Verbände")
+
+
+def anchor_speeches_detail(added: int, decisions: int, *, had_prior: bool = True) -> str:
+    """Result line of loading debate contributions anchored to cited decisions."""
+    if added <= 0:
+        return "Keine weiteren Wortbeiträge" if had_prior else "Keine passenden Wortbeiträge"
+    head = (count(added, "weiterer Wortbeitrag", "weitere Wortbeiträge")
+            if had_prior else count(added, "Wortbeitrag", "Wortbeiträge"))
+    if decisions > 0:
+        return f"{head} aus {count(decisions, 'Beschluss', 'Beschlüssen')}"
+    return head
+
+
+def party_groups_detail(groups: dict[str, list[dict]], *, only_factions: bool = True) -> str:
+    """Initial detail before the LLM starts summarizing the debate groups."""
+    total = sum(len(v) for v in groups.values())
+    names = list(groups.keys())
+    head = f"{count(total, 'Wortbeitrag', 'Wortbeiträge')} · {_party_unit(len(names), only_factions=only_factions)}"
+    return f"{head}: {_party_names(names)}" if names else head
+
+
+def party_progress_detail(done: list[dict], total: int, *, only_factions: bool = True) -> str:
+    """Live progress detail as individual faction summaries stream in."""
+    unit = "Fraktionen" if only_factions else "Fraktionen und Verbände"
+    names = [str(p.get("party") or "").strip() for p in done if p.get("party")]
+    head = f"{len(done)} von {total} {unit} zusammengefasst"
+    return f"{head}: {_party_names(names)}" if names else head
+
+
+def parties_detail(parties: list[dict], *, only_factions: bool = True) -> str:
+    """Final detail line once all faction summaries are ready."""
+    names = [str(p.get("party") or "").strip() for p in parties if p.get("party")]
+    if not names:
+        return "Keine verwertbaren Positionen"
+    return f"{_party_unit(len(names), only_factions=only_factions)}: {_party_names(names)}"

@@ -327,8 +327,9 @@ CREATE TABLE IF NOT EXISTS mcp_tokens (
 CREATE INDEX IF NOT EXISTS idx_mcp_tokens_owner ON mcp_tokens(owner_id);
 
 -- Jeder Werkzeugaufruf über den MCP-Server, für die Auswertung im Admin-Panel
--- (Statistik → Agenten). Mit Konto (Tims Entscheidung 18.10.2026) und dem
--- Suchtext — gekürzt, Kontaktdaten maskiert, nach 90 Tagen geleert. Beides
+-- (Statistik → Agenten). Mit Konto (Tims Entscheidung 18.10.2026), dem
+-- Suchtext und den Argumentwerten (Tims Wunsch 19.12.2026) — gekürzt,
+-- Kontaktdaten maskiert, nach 90 Tagen geleert. Das
 -- steht auf der Freigabe-Seite und in der Einstellungskarte, bevor jemand
 -- verbindet. `source` ist `key:<id>` (persönlicher Schlüssel) bzw.
 -- `oauth:<id>` (Freigabe): Daran hängen die Abfolgen einer Verbindung.
@@ -343,7 +344,10 @@ CREATE TABLE IF NOT EXISTS mcp_calls (
     duration_ms  INTEGER NOT NULL,
     args         TEXT NOT NULL,
     query        TEXT,
-    result_count INTEGER
+    result_count INTEGER,
+    -- Die Werte der gesetzten Argumente als JSON-Objekt, Texte wie der
+    -- Suchtext gekürzt und maskiert; nach 90 Tagen geleert wie er.
+    arg_values   TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_mcp_calls_ts ON mcp_calls(ts);
 CREATE INDEX IF NOT EXISTS idx_mcp_calls_owner ON mcp_calls(owner_id);
@@ -2201,6 +2205,10 @@ class Store:
         if fb_cols and "notified_at" not in fb_cols:
             with self._conn:
                 self._conn.execute("ALTER TABLE feedback ADD COLUMN notified_at TEXT")
+        mcp_cols = self._table_cols("mcp_calls")
+        if mcp_cols and "arg_values" not in mcp_cols:
+            with self._conn:
+                self._conn.execute("ALTER TABLE mcp_calls ADD COLUMN arg_values TEXT")
         self._kontostand_disabled_nachziehen()
         # Die Rollen ziehen aus der Spalte in die Tabelle um (09/2026).
         # `web_user_roles` legt das SCHEMA selbst an (CREATE TABLE IF NOT
@@ -7005,9 +7013,10 @@ class Store:
             with self._conn:
                 self._conn.executemany(
                     "INSERT INTO mcp_calls (ts, owner_id, source, client, tool, outcome, "
-                    "duration_ms, args, query, result_count) VALUES (:ts, :owner_id, :source, "
-                    ":client, :tool, :outcome, :duration_ms, :args, :query, :result_count)",
-                    zeilen)
+                    "duration_ms, args, arg_values, query, result_count) VALUES (:ts, :owner_id, "
+                    ":source, :client, :tool, :outcome, :duration_ms, :args, :arg_values, :query, "
+                    ":result_count)",
+                    [{"arg_values": None, **z} for z in zeilen])
             return True
         except sqlite3.Error:
             return False
@@ -7015,11 +7024,13 @@ class Store:
             self._conn.execute("PRAGMA busy_timeout=5000")
 
     def purge_mcp_calls(self, jetzt: datetime | None = None) -> None:
-        """Suchtexte nach 90 Tagen leeren, Zeilen nach einem Jahr löschen."""
+        """Suchtexte und Argumentwerte nach 90 Tagen leeren, Zeilen nach einem
+        Jahr löschen."""
         jetzt = jetzt or datetime.now(UTC)
         with self._conn:
             self._conn.execute(
-                "UPDATE mcp_calls SET query = NULL WHERE query IS NOT NULL AND ts < ?",
+                "UPDATE mcp_calls SET query = NULL, arg_values = NULL "
+                "WHERE (query IS NOT NULL OR arg_values IS NOT NULL) AND ts < ?",
                 (self._iso(jetzt - timedelta(days=self.MCP_QUERY_TAGE)),))
             self._conn.execute("DELETE FROM mcp_calls WHERE ts < ?",
                                (self._iso(jetzt - timedelta(days=self.MCP_CALL_TAGE)),))
