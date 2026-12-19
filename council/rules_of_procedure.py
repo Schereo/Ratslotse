@@ -157,6 +157,9 @@ class _Trigger:
     #: greift nur, wenn die Frage zugleich den Rat, eine Sitzung, einen
     #: Ausschuss … nennt (``_KONTEXT``) oder die Geschäftsordnung selbst
     with_context: str = ""
+    #: greift NICHT, wenn die Frage so klingt — für Wörter, die Regel und
+    #: Ereignis zugleich benennen („Einwohnerfrage")
+    unless: str = ""
 
 
 #: Je Paragraf die Wortfelder, an denen eine Frage ihn meint. Gefaltet (ä →
@@ -289,7 +292,14 @@ TRIGGERS: dict[str, _Trigger] = {
             r"|(?:kann|darf|koennen|duerfen) (?:ich|man|jeder|jede|buerger\w*|einwohner\w*) "
             r".{0,60}(?:fragen stellen|eine frage stellen|frage an den rat"
             r"|im rat (?:reden|sprechen|fragen|etwas sagen|was sagen)"
-            r"|in der (?:rats)?sitzung (?:reden|sprechen|fragen|etwas sagen|was sagen))"),
+            r"|in der (?:rats)?sitzung (?:reden|sprechen|fragen|etwas sagen|was sagen))",
+        # „Welche Einwohnerfrage gab es zum Stadion, und wer hat sie
+        # gestellt?" (echte Frage, 12/2026) meint, was gefragt WURDE — die
+        # Regel der Fragestunde beantwortet das nicht. Nur Vergangenheit:
+        # „Wie muss eine Einwohnerfrage gestellt werden?" bleibt bei § 23.
+        unless=r"\bgab es\b|\bvon wem\b|\bwollten\b.{0,60}\bwissen\b"
+               r"|\b(?:wurde|wurden|worden|hat|haben|hatte|hatten)\b.{0,60}\b(?:gestellt|gefragt)\b"
+               r"|\b(?:gestellt|gefragt) (?:hat|haben|hatte|hatten|wurde|wurden|worden)\b"),
     "24": _Trigger(own=r"\bbeigeordnete"),
     "25": _Trigger(own=r"\bverwaltungsausschuss|\bumlaufverfahren"),
     "26": _Trigger(),
@@ -337,7 +347,8 @@ _IM_AUSSCHUSS = re.compile(r"\b\w*ausschu(?:ss|esse)\w*")
 _RAT_ABSCHNITT = "Rat"
 
 _COMPILED = {nr: (re.compile(t.own) if t.own else None,
-                  re.compile(t.with_context) if t.with_context else None)
+                  re.compile(t.with_context) if t.with_context else None,
+                  re.compile(t.unless) if t.unless else None)
              for nr, t in TRIGGERS.items()}
 
 #: „§ 15", „§28a", „§ 23 Abs. 3 GO" — am rohen Text, weil die Faltung das
@@ -384,7 +395,9 @@ def _explicit_numbers(roh: str, gefaltet: str) -> list[str]:
 def _matches(gefaltet: str) -> list[str]:
     mit_kontext = bool(_KONTEXT.search(gefaltet) or _NENNT_GO.search(gefaltet))
     out = []
-    for nr, (own, ctx) in _COMPILED.items():
+    for nr, (own, ctx, unless) in _COMPILED.items():
+        if unless and unless.search(gefaltet):
+            continue
         if (own and own.search(gefaltet)) or (ctx and mit_kontext and ctx.search(gefaltet)):
             out.append(nr)
     return out
