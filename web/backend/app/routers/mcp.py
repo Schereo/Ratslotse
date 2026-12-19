@@ -41,6 +41,7 @@ from council import kontaktdaten, mcp_tools
 from council.store import CouncilStore
 from kern import features
 from kern import roles as rollen
+from kern.maintenance import WartungAktiv
 from kern.store import Store
 
 from ..antworten import McpMessage, McpToken, McpTokenCreated, McpTokenList, Ok
@@ -589,6 +590,8 @@ def _bearbeiten(nachricht: Any, council: CouncilStore, tasks: BackgroundTasks,
             vermerken("tool_error", None)
             return _ergebnis(mid, {"content": [{"type": "text", "text": str(e)}],
                                    "isError": True})
+        except WartungAktiv:
+            raise  # 503 mit Retry-After (main.py) — die Release-Wartung ist kein Fehler
         except Exception as e:  # noqa: BLE001 — landet in der Fehlerliste, nicht beim Agenten
             _log.exception("MCP-Werkzeug %s", name)
             vermerken("internal", None)
