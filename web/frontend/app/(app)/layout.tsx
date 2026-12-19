@@ -96,6 +96,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [zugangBusy, setZugangBusy] = useState(false);
   const [zugangFehler, setZugangFehler] = useState("");
   const zugangGeprueft = useRef(false);
+  const zugangEinloesenRef = useRef(false);
 
   useEffect(() => {
     if (loading || zugangGeprueft.current) return;
@@ -130,7 +131,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }, [loading, user]);
 
   const zugangBestaetigen = async () => {
-    if (!zugangDialog) return;
+    if (!zugangDialog || zugangEinloesenRef.current) return;
+    zugangEinloesenRef.current = true;
     setZugangBusy(true);
     setZugangFehler("");
     try {
@@ -140,12 +142,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     } catch (err) {
       setZugangFehler(err instanceof ApiError ? err.message : "Anmeldung über den Link fehlgeschlagen.");
     } finally {
+      zugangEinloesenRef.current = false;
       setZugangBusy(false);
     }
   };
 
   const zugangAbbrechen = () => {
-    if (zugangBusy) return;
+    if (zugangBusy || zugangEinloesenRef.current) return;
     setZugangDialog(null);
     setZugangFehler("");
     setZugangOffen(false);

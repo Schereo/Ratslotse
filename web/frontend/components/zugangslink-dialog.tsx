@@ -64,6 +64,12 @@ export function ZugangslinkDialog({
   }, [open]);
 
   useEffect(() => {
+    if (fehler && !busy) {
+      autoAusgeloestRef.current = false;
+    }
+  }, [fehler, busy]);
+
+  useEffect(() => {
     if (!open || busy || Boolean(fehler) || !sichtbar) return;
     if (autoAusgeloestRef.current || abgebrochenRef.current) return;
 
@@ -88,7 +94,7 @@ export function ZugangslinkDialog({
   }, [open, busy, fehler, sichtbar, restSek]);
 
   const jetztAnmelden = () => {
-    if (busy) return;
+    if (busy || autoAusgeloestRef.current || abgebrochenRef.current) return;
     autoAusgeloestRef.current = true;
     setRestSek(0);
     onBestaetigen();

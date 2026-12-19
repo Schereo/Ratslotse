@@ -37,6 +37,7 @@ export default function LoginPage() {
   const [zugangBusy, setZugangBusy] = useState(false);
   const [zugangFehler, setZugangFehler] = useState("");
   const zugangGeprueft = useRef(false);
+  const zugangEinloesenRef = useRef(false);
   // Seit 26a führt der Willkommens-Auftakt hierher — wer von dort kommt, ist
   // gerade zum ersten Mal da und wäre mit „Willkommen zurück" falsch begrüßt.
   const weiter = useWeiterSuffix();
@@ -86,7 +87,8 @@ export default function LoginPage() {
   }, [loading, user]);
 
   const zugangBestaetigen = async () => {
-    if (!zugangDialog) return;
+    if (!zugangDialog || zugangEinloesenRef.current) return;
+    zugangEinloesenRef.current = true;
     setZugangBusy(true);
     setZugangFehler("");
     try {
@@ -97,12 +99,13 @@ export default function LoginPage() {
     } catch (err) {
       setZugangFehler(err instanceof ApiError ? err.message : "Anmeldung über den Link fehlgeschlagen.");
     } finally {
+      zugangEinloesenRef.current = false;
       setZugangBusy(false);
     }
   };
 
   const zugangAbbrechen = () => {
-    if (zugangBusy) return;
+    if (zugangBusy || zugangEinloesenRef.current) return;
     setZugangDialog(null);
     setZugangFehler("");
   };
