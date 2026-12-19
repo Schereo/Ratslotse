@@ -2,8 +2,8 @@
 zeigt das Admin-Panel daraus?
 
 Festgehalten wird vor allem, was NICHT hineingeht: Kontaktdaten im
-Suchtext, Werte anderer Argumente, ein Suchtext älter als 90 Tage — und dass
-die Zeilen mit dem Konto gehen.
+Suchtext und in den übrigen Argumentwerten, beides älter als 90 Tage — und
+dass die Zeilen mit dem Konto gehen.
 """
 from __future__ import annotations
 
@@ -93,13 +93,18 @@ def test_ein_aufruf_wird_vermerkt():
     token = _schluessel(c)
     _beschluss()
     _werkzeug(token, "search_decisions",
-              {"query": "Radweg  Ammerländer  ruf an: 0441 235-1234", "committee": "Rat",
+              {"query": "Radweg  Ammerländer  ruf an: 0441 235-1234",
+               "committee": "Rat max@example.org", "date_from": "2026-12-01", "limit": 5,
                "outcome": None})
     [z] = _zeilen()
     assert z["owner_id"] == uid and z["client"] == "ChatGPT" and z["tool"] == "search_decisions"
     assert z["source"].startswith("key:") and z["outcome"] == "ok"
-    # Nur die NAMEN gesetzter Argumente, nie ihre Werte (außer dem Suchtext).
-    assert json.loads(z["args"]) == ["committee", "query"]
+    assert json.loads(z["args"]) == ["committee", "date_from", "limit", "query"]
+    # Die Werte der gesetzten Argumente — jeder Text maskiert wie der Suchtext,
+    # ein leeres Argument gar nicht.
+    assert json.loads(z["arg_values"]) == {
+        "committee": "Rat [Kontaktdaten entfernt]", "date_from": "2026-12-01", "limit": 5,
+        "query": "Radweg Ammerländer ruf an: [Kontaktdaten entfernt]"}
     # Der Suchtext: Kontaktdaten maskiert, Leerraum zusammengezogen.
     assert "235-1234" not in z["query"] and "0441" not in z["query"]
     assert z["query"].startswith("Radweg Ammerländer")
@@ -198,12 +203,12 @@ def test_suchtext_nach_90_tagen_weg_zeile_nach_einem_jahr():
             return {"ts": (jetzt - timedelta(days=tage)).isoformat(timespec="seconds"),
                     "owner_id": 1, "source": "key:1", "client": "x", "tool": "search_decisions",
                     "outcome": "ok", "duration_ms": 1, "args": "[]", "query": f"vor {tage}",
-                    "result_count": 0}
+                    "arg_values": f'{{"date_from": "vor {tage}"}}', "result_count": 0}
         store.record_mcp_calls([zeile(10), zeile(100), zeile(400)])
         store.purge_mcp_calls()
         rest = [tuple(r) for r in store._conn.execute(
-            "SELECT query FROM mcp_calls ORDER BY ts DESC")]
-        assert rest == [("vor 10",), (None,)]
+            "SELECT query, arg_values FROM mcp_calls ORDER BY ts DESC")]
+        assert rest == [("vor 10", '{"date_from": "vor 10"}'), (None, None)]
     finally:
         store.close()
 
@@ -223,6 +228,13 @@ def test_aufrufe_gehen_mit_dem_konto():
 ])
 def test_suchtext(roh, erwartet):
     assert mcp_router._suchtext(roh) == erwartet
+
+
+def test_werte_eines_aufrufs_gedeckelt():
+    werte = mcp_router._werte({"ids": list(range(50)), "query": "Radweg " * 100,
+                               "committee": "Rat"}, ["committee", "ids", "query"])
+    assert len(werte) <= mcp_router.WERTE_LAENGE
+    assert json.loads(werte)["ids"] == list(range(10))
 
 
 def test_suchtext_wird_gekuerzt():

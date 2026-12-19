@@ -147,11 +147,14 @@ derselben Verbindung ohne Pause über 30 Minuten.
 
 Gespeichert werden **mit Konto** (Tims Entscheidung 18.10.2026) Zeitpunkt,
 Werkzeug, der Name des Agenten, Dauer, Ergebnis (`ok`, `tool_error`,
-`internal`), die Trefferzahl und die **Namen** der gesetzten Argumente. Ihre
-Werte werden nicht gespeichert, mit einer Ausnahme: den Suchtext (`query`).
-Der wird auf 200 Zeichen gekürzt, Kontaktdaten werden maskiert, auch eine
-nackte Telefonnummer, die `kontaktdaten.maskieren` allein nicht erkennt.
-Nach 90 Tagen ist der Suchtext leer, nach einem Jahr ist die Zeile weg, und
+`internal`), die Trefferzahl, die Namen der gesetzten Argumente (`args`), den
+Suchtext (`query`) und seit 12/2026 die Werte aller gesetzten Argumente
+(`arg_values`, JSON, höchstens 1.000 Zeichen). Erst mit den Werten lässt sich
+eine leere Suche erklären: Gibt es nichts, oder hat der Agent `date_from` zu
+eng gesetzt? Jeder Text darin wird wie der Suchtext auf 200 Zeichen gekürzt
+und von Kontaktdaten befreit, auch von einer nackten Telefonnummer, die
+`kontaktdaten.maskieren` allein nicht erkennt. Nach 90 Tagen sind Suchtext und
+Werte leer, nach einem Jahr ist die Zeile weg, und
 mit dem Konto geht alles (`USER_OWNED_TABLES`). Die Freigabe-Seite, die
 Einstellungskarte und die Datenschutzerklärung sagen das, bevor jemand
 verbindet.

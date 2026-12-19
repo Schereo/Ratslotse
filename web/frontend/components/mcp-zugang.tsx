@@ -108,8 +108,8 @@ function McpKarte() {
         und in den Haushaltszahlen. Er kann nur lesen.
       </p>
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-        Ratslotse speichert zu deinem Konto, welche Werkzeuge dein Agent aufruft und wonach er sucht,
-        um den Zugang zu verbessern. Den Suchtext löschen wir nach 90 Tagen.
+        Ratslotse speichert zu deinem Konto, welche Werkzeuge dein Agent aufruft und mit welchen
+        Angaben er sucht, um den Zugang zu verbessern. Die Angaben löschen wir nach 90 Tagen.
       </p>
 
       {daten && (
