@@ -335,9 +335,9 @@ def test_umgeschaltet_wird_unmittelbar_vor_dem_neustart():
     assert b[umschalten + 2] == "rm -rf web/frontend/.next-alt"
 
 
-def _dev_schritte() -> list[dict]:
+def _dev_jobs() -> dict:
     workflow = yaml.safe_load((WURZEL / ".github" / "workflows" / "deploy-dev.yml").read_text(encoding="utf-8"))
-    return workflow["jobs"]["deploy"]["steps"]
+    return workflow["jobs"]
 
 
 def test_dev_baut_im_runner_und_packt_auf_der_vm_aus():
@@ -345,11 +345,10 @@ def test_dev_baut_im_runner_und_packt_auf_der_vm_aus():
     brauchte auf der VM in der Spitze rund 6 GB. Die VM bekommt den Build als
     Paket, packt ihn nach ``.next-build`` aus und prüft, dass er zum Commit
     gehört, auf dem sie gerade steht — erst dann übernimmt ihn Blau/Grün."""
-    schritte = _dev_schritte()
-    bauen = [s for s in schritte if "npm run build" in s.get("run", "")]
-    ssh = [s for s in schritte if s.get("uses") == "./.github/actions/ssh"]
+    jobs = _dev_jobs()
+    bauen = [s for s in jobs["build"]["steps"] if "npm run build" in s.get("run", "")]
+    ssh = [s for s in jobs["deploy"]["steps"] if s.get("uses") == "./.github/actions/ssh"]
     assert len(bauen) == 1 and len(ssh) == 1
-    assert schritte.index(bauen[0]) < schritte.index(ssh[0])
     with_ = ssh[0]["with"]
     skript = [z.strip() for z in with_["script"].splitlines() if z.strip() and not z.strip().startswith("#")]
     assert not [z for z in skript if "npm run build" in z or "next build" in z], (
@@ -368,6 +367,28 @@ def test_dev_baut_im_runner_und_packt_auf_der_vm_aus():
     reset = _zeile(skript, "git reset --hard ${{ github.sha }}", genau=True)
     module = _zeile(skript, "scripts/install_frontend_modules.py web/frontend")
     assert reset < module < auspacken < commit < _zeile(skript, BLAUGRUEN, genau=True)
+
+
+def test_dev_baut_ohne_den_deploy_schluessel():
+    """Der Build führt fremden Code aus (npm-Install-Skripte, ``next build``).
+    Im selben Job wie die SSH-Action könnte er deren ``run.sh`` umschreiben
+    und bekäme so den Deploy-Schlüssel. Also: Build ohne Deploy-Secrets, und
+    der Deploy-Job checkt nur ``.github/actions`` aus, baut nichts und prüft
+    das Paket gegen die Prüfsumme des Build-Jobs."""
+    jobs = _dev_jobs()
+    build = yaml.safe_dump(jobs["build"])
+    for geheim in ("SSH_PRIVATE_KEY", "VPS_KNOWN_HOSTS", "VPS_DEV_HOST", "VPS_PROXY", "./.github/actions/ssh"):
+        assert geheim not in build, f"Der Build-Job sieht {geheim}."
+    deploy = jobs["deploy"]
+    assert deploy["needs"] == "build"
+    checkouts = [s for s in deploy["steps"] if str(s.get("uses", "")).startswith("actions/checkout@")]
+    assert [c["with"].get("sparse-checkout") for c in checkouts] == [".github/actions"]
+    laeufe = " ".join(s.get("run", "") for s in deploy["steps"])
+    assert "npm" not in laeufe and "node" not in laeufe
+    pruefen = [s for s in deploy["steps"] if "sha256sum -c" in s.get("run", "")]
+    ssh = [s for s in deploy["steps"] if s.get("uses") == "./.github/actions/ssh"]
+    assert len(pruefen) == 1 and deploy["steps"].index(pruefen[0]) < deploy["steps"].index(ssh[0])
+    assert pruefen[0]["env"]["SHA256"] == "${{ needs.build.outputs.sha256 }}"
 
 
 def test_dev_startet_nichts_mehr_neu():

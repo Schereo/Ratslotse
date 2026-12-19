@@ -203,10 +203,14 @@ sind (der Prod-Build setzt die Variable nicht, dort liefern solche Seiten
 werden, braucht die Dev-VM dafür keinen `.env`-Eintrag.
 
 **Das Frontend baut der Runner, nicht die VM** (seit 12/2026). `next build`
-brauchte auf der Dev-VM in der Spitze rund 6 GB. Jetzt baut der Schritt
-„Frontend bauen“ mit `npm ci` und `NEXT_DIST_DIR=.next-build npm run build`,
-prüft den Build mit `scripts/pruefe_build_chunks.py` und packt ihn als
-`frontend-build.tgz`. Die SSH-Action kopiert das Paket auf die VM. Dort
+brauchte auf der Dev-VM in der Spitze rund 6 GB. Jetzt baut der Job
+`build` mit `npm ci` und `NEXT_DIST_DIR=.next-build npm run build`, prüft den
+Build mit `scripts/pruefe_build_chunks.py` und lädt ihn als
+`frontend-build.tgz` hoch. Er sieht keine Deploy-Secrets: Der Build führt
+fremden Code aus (npm-Install-Skripte), und im selben Job könnte der die
+SSH-Action umschreiben und den Deploy-Schlüssel abgreifen. Der Job `deploy`
+checkt nur `.github/actions` aus, prüft das Paket gegen die Prüfsumme aus
+`build` und kopiert es mit der SSH-Action auf die VM. Dort
 packt das Skript es nach `web/frontend/.next-build` aus und prüft, dass es
 zum Commit gehört, auf dem die VM nach `git reset` steht. Erst dann übernimmt
 Blau/Grün. Gebaut wird im Runner unter `/home/<VPS_USER>/app`, demselben

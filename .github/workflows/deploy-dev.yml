@@ -33,8 +33,16 @@ permissions:
   contents: read
 
 jobs:
-  deploy:
+  # ZWEI JOBS, MIT ABSICHT. Der Build führt fremden Code aus: die
+  # Install-Skripte von rund 600 npm-Paketen und alles, was `next build`
+  # lädt. Liefe er im selben Job wie die SSH-Action, könnte ein manipuliertes
+  # Paket .github/actions/ssh/run.sh im Arbeitsverzeichnis umschreiben, und
+  # der nächste Schritt reichte ihm den Deploy-Schlüssel. Deshalb baut
+  # `build` ohne Deploy-Secrets, und `deploy` holt sich nur das fertige Paket.
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      sha256: ${{ steps.bauen.outputs.sha256 }}
     steps:
       # Der ganze Stand, nicht nur .github/actions: Der Frontend-Build unten
       # liest auch außerhalb von web/frontend (CHANGELOG.md und changelog.d/
@@ -65,6 +73,7 @@ jobs:
       # /home/<VPS_USER>/app, wo die Units ihn erwarten
       # (deploy/blaugruen/nwz-web-frontend@.service).
       - name: Frontend bauen
+        id: bauen
         env:
           VPS_USER: ${{ secrets.VPS_USER }}
           # Key für die Kartenkacheln (lib/basemap.ts), zur Build-Zeit
@@ -103,6 +112,40 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > web/frontend/.next-build/.commit
           tar -czf "$GITHUB_WORKSPACE/frontend-build.tgz" -C web/frontend/.next-build .
           du -h "$GITHUB_WORKSPACE/frontend-build.tgz"
+          # Die Prüfsumme geht als Job-Ausgabe an `deploy`: Das Paket, das dort
+          # ankommt, ist das, das hier entstanden ist.
+          echo "sha256=$(sha256sum "$GITHUB_WORKSPACE/frontend-build.tgz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: frontend-build
+          path: frontend-build.tgz
+          # Schon gepackt; ein Tag reicht, der Deploy holt es Minuten später.
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      # Nur die eigenen Actions. Nichts aus dem Build-Job läuft hier als Code.
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/actions
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: frontend-build
+
+      - name: Paket prüfen
+        env:
+          SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          [ -n "$SHA256" ] || { echo "Keine Prüfsumme aus dem Build-Job." >&2; exit 1; }
+          echo "$SHA256  frontend-build.tgz" | sha256sum -c -
 
       - name: Deploy auf die Dev-VM
         uses: ./.github/actions/ssh
