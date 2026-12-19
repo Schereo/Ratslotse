@@ -81,6 +81,41 @@ costs about 4 $ with the judge and 0.45 $ without; later rounds reuse the
 baseline and cost half. Start with the cheap measure when the change only
 touches the search.
 
+### The judge on the subscription
+
+The judge is most of that bill. `--richter abo` sends it through the
+Antigravity CLI (`agy -p`, `scripts/abo_richter.py`) on the account signed in
+on this machine — a flat subscription with a weekly quota, nothing per call:
+
+```bash
+python scripts/messstand.py ask --label <name> --richter abo                      # Claude Opus 5.5
+python scripts/messstand.py ask --label <name> --richter abo:gemini-4-neon-high   # another model
+python scripts/abo_richter.py modelle                                             # models and quota
+python scripts/abo_richter.py eichen --modell <model> <result files>              # against stored verdicts
+```
+
+Calibrated on 19.12.2026 on 27 stored answers (108 required facts, 63
+forbidden claims) against the verdicts of the paid judge:
+
+| Judge | Facts judged the same | Claims differing | Pass/fail flips | Per answer | Quota |
+|---|---:|---:|---:|---:|---|
+| Claude Opus 5.5 (`claude-opus-5-5-medium`) | 106 of 108 | 2 | 2 of 27 | 12 s | about 650 verdicts a week |
+| Gemini Neon (`gemini-4-neon-high`) | 100 of 108 | 3 | 3 of 27 | 47 s | more than 2,500 a week |
+
+Read by hand: two of the Opus differences and three of the Neon ones come
+from a fact that was tightened after the stored run — there the new verdict
+is the right one. Of the other eight Neon differences Opus was clearly right
+in five, among them two core facts of hand-checked failures that Neon let
+pass (stadium: no committee named; night culture: post attributed to the
+budget draft); four were borderline; Neon was clearly right in none. So the
+default is Opus, the same model as the paid judge. Neon is the fallback when
+the weekly quota is used up — as a different instrument: **never compare a
+run of one judge with a run of the other**, the result file names its judge.
+
+It runs only on a machine where someone has signed in (`agy login`), never on
+the server, and only public council data and our own gold facts go through
+it — no prompt with user input.
+
 ## One round
 
 1. **Budget.** `python eval/schleife.py darf <loop> --kosten <estimate>`.

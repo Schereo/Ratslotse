@@ -66,6 +66,14 @@ gh workflow run ops-gold.yml -f umgebung=dev  -f weg=ask -f label=<name> --ref d
   scheiterten, und der Container war zwanzig Minuten weg. Die Berichte der
   sieben fertigen Fälle gingen dabei verloren (der Lauf schreibt erst am
   Ende). Stattdessen lokal: `python scripts/messstand.py deep --label <name>`.
+- **Richter über das Abo** (`--richter abo`, `scripts/abo_richter.py`): derselbe
+  Richter (Claude Opus 5.5) über die Antigravity-CLI statt über die API —
+  ohne Kosten je Aufruf, rund 650 Urteile je Woche. Geeicht am 19.12.2026 an
+  27 gespeicherten Antworten: 106 von 108 Pflichtfakten gleich geurteilt, zwei
+  von 63 Verboten anders. Gemini Neon über denselben Weg: 100 von 108, und von
+  Hand gelesen lag es bei fünf der acht echten Abweichungen klar falsch (ließ
+  zwei handgeprüfte Fehler bestehen) — nur als Ausweichrichter. Läufe mit
+  verschiedenen Richtern nie vergleichen; die Laufkarte nennt den Richter.
 - **Lokal messen** (`scripts/messstand.py`, Ablauf in `eval/SCHLEIFE.md`):
   der volle Abzug mit Embeddings (`lokale_daten.py hol --voll`), der Dienst
   des eigenen Worktrees, alle Schalter an wie auf dev. Geprüft am 19.12.2026
@@ -338,6 +346,24 @@ Berichte der Gründlichen Recherche.
 - Mit neun Fällen ist keiner dieser Unterschiede über der Streuung
   (`gold_urteil.py`: „nicht lesbar“). Die Regel ändert die Formulierung;
   die vier Produktfehler dahinter bleiben.
+
+**In der Gründlichen Recherche (`dez19-recherche-wortlaut`, lokal,
+19.12.2026, #2185):** neun Fälle mit Lücken über den lokalen Messstand
+(`scripts/messstand.py deep`): Abdeckung 53 %, fünf von neun bestanden, kein
+Verstoß, Material 41/71 im Kontext, Richter 0,43 $.
+
+- **Wortlaut:** 16 Sätze in der Ich-Form in den neun Berichten („Eine neuere
+  konkrete Gesamtsumme habe ich nicht gefunden“). In allen 14 gespeicherten
+  Läufen davor: null; die alte Form stand dort null- bis siebenmal je Lauf.
+  Übrig sind zwei: „in diesem Wortbeitrag nicht genannt“ (erlaubt, ein
+  einzelnes Dokument) und „ist in den hier berücksichtigten Wortbeiträgen
+  nicht genannt“ (ein Rest).
+- **Lokal misst wie dev:** Die sieben Fälle, die der abgebrochene Lauf auf dev
+  noch gewertet hatte, kamen dort auf 69, 81, 62, 24, 0, 50 und 44 %, lokal
+  auf 62, 75, 62, 24, 0, 58 und 44 %.
+- **Ein fünfter Produktfehler:** Zur Sitzung des Umweltausschusses am
+  12.02.2026 findet die Recherche nichts (0 %, alle zehn Belegstellen fehlen
+  im Kontext) und sagt das jetzt auch so.
 
 Drei davon (Fliegerhorst, Wertgutscheine, Nadorster Straße) sind Vorgänge und
 zählen deshalb auch in `eval/run_akten.py` mit; dessen Fallzahl steigt von 18

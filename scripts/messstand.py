@@ -166,6 +166,11 @@ def messen(args: argparse.Namespace) -> int:
         befehl += ["--nur", args.nur]
     if args.zweck:
         env["GOLD_ZWECK"] = args.zweck
+    if args.richter != "api":
+        # The judge on the subscription instead of per call (abo_richter.py).
+        from scripts import abo_richter
+        modell = args.richter.partition(":")[2] or abo_richter.DEFAULT_MODEL
+        env["COUNCIL_GOLD_JUDGE_MODEL"] = abo_richter.PREFIX + modell
     return subprocess.run(befehl, cwd=WURZEL, env=env, check=False).returncode
 
 
@@ -195,6 +200,9 @@ def main() -> int:
         p.add_argument("--schalter", default="*",
                        help="FEATURE_FLAGS der Messung; Vorgabe '*' = alle, wie dev")
         p.add_argument("--zweck", help="warum gemessen wird — steht im Lauf")
+        p.add_argument("--richter", default="api", metavar="api|abo|abo:<modell>",
+                       help="Faktenrichter: über die API (Vorgabe, kostet je Fall) oder "
+                            "über die Antigravity-CLI auf dem Abo")
         if weg == "ask":
             p.add_argument("--ohne-richter", action="store_true",
                            help="nur die Suche messen (Kontext-Recall)")
