@@ -26,6 +26,7 @@ def _build_store(tmp_path) -> CouncilStore:
             (105, "Rat", "2026-04-13"),
             (107, "Rat", "2026-06-01"),
             (110, "Ausschuss für Finanzen", "2026-12-02"),
+            (111, "Rat", "2026-12-02"),
         ],
     )
     c.executemany(
@@ -57,6 +58,9 @@ def _build_store(tmp_path) -> CouncilStore:
             (901, 110, "Ö 16.4", "Stadionneubau: Gesamtkosten", "26/0944", 19, 1),
             (902, 110, "N 1", "Stadionneubau: Vertrauliche Vertragsverhandlung", "26/0999", 20, 0),
             (903, 107, "N 2", "Stadionneubau: Nichtöffentlicher Einzelpunkt", None, None, 0),
+            # The same template again, later that day in the council.
+            (904, 111, "Ö 7", "Stadionneubau: Gesamtkosten (Gruppe Beispiel vom 18.11.2026) - Bericht",
+             "26/0944", 19, 1),
         ],
     )
     c.executemany(
@@ -338,17 +342,28 @@ def test_upcoming_only_public_points_and_stand_not_in_future(tmp_path, monkeypat
         scope = themenakten.load_dossier(store, "stadion-maastrichter-strasse", allow_compute=False)
         view = themenakten.public_dossier_view(store, scope)
 
-        assert [(s["ksinr"], s["when_label"], s["date_label"]) for s in view["anstehend"]] == [
-            (110, "in 2 Tagen", "Mittwoch, 2. Dezember 2026"),
+        assert [(t["date"], t["when_label"], t["date_label"]) for t in view["anstehend"]] == [
+            ("2026-12-02", "in 2 Tagen", "Mittwoch, 2. Dezember 2026"),
         ]
-        assert [p["top"] for p in view["anstehend"][0]["punkte"]] == ["Ö 16.4"]
+        # One template in two sessions of the day is one point with two stops;
+        # the non-public point of session 110 appears nowhere.
+        assert [(p["title"], [(s["ksinr"], s["top"]) for s in p["stationen"]])
+                for p in view["anstehend"][0]["punkte"]] == [
+            ("Stadionneubau: Gesamtkosten", [(110, "16.4"), (111, "7")]),
+        ]
         assert view["stand"] == "2026-08-12"
 
-        # Key figures only with a public decision behind them: two of the four
-        # curated ones have theirs in this fixture.
-        assert [(e["value"], e["href"]) for e in view["eckdaten"]] == [
-            ("10.000", "/council/decision?id=19127"),
-            ("57,339", "/council/decision?id=20947"),
+        # Figures only with a public decision behind them — and of the three
+        # amounts only the one whose decision this fixture holds.
+        assert [(k["value"], [t["label"] for t in k["teile"]][:1], len(k["teile"]))
+                for k in view["kennzahlen"]] == [
+            ("10.604", ["Sitzplätze"], 5),
+            ("57,339", ["Pauschalpreis"], 1),
+        ]
+        # The state line follows the decisions: last reached, first open.
+        assert view["status_label"] == "Bauvertrag beschlossen · EU-Beihilfeverfahren offen"
+        assert [ph["label"] for ph in view["phasen"] if ph["erreicht"]] == [
+            "Neubau beschlossen", "Bebauungsplan 831", "Bauvertrag",
         ]
     finally:
         store.close()

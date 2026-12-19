@@ -4606,35 +4606,93 @@ class ThemenakteTeilthema(TypedDict):
     eintraege: list[ThemenakteEintrag]
 
 
-class ThemenakteEckdatum(TypedDict):
-    """One curated key figure with the decision that states it."""
-    prefix: str | None
-    value: str
-    unit: str | None
+class ThemenakteQuelle(TypedDict):
+    """Where a figure stands: the decision, or the attachment to its template."""
     label: str
+    href: str
+
+
+class ThemenakteKennzahlTeil(TypedDict):
+    """One part of a figure — a share of the whole or a bar on the same scale."""
+    label: str
+    value: float
+    value_label: str
+    href: str | None
+
+
+class ThemenakteKennzahl(TypedDict):
+    """One curated figure with its parts and the decisions that state them.
+    ``art``: ``shares`` (parts add up to the value) or ``bars`` (amounts on
+    one scale)."""
+    value: str
+    unit: str
+    label: str
+    art: Literal["shares", "bars"]
+    teile: list[ThemenakteKennzahlTeil]
+    quellen: list[ThemenakteQuelle]
+
+
+class ThemenaktePhase(TypedDict):
+    """One step on the track "where the project stands". ``erreicht``: its
+    decision is public and accepted; ``aktuell``: the last reached one."""
+    label: str
+    erreicht: bool
+    aktuell: bool
+    date: str | None
+    date_label: str | None
+    detail: str | None
+    href: str | None
+
+
+class ThemenakteStimme(TypedDict):
+    """One speech from the minutes, as the automatic summary of the minutes
+    (a paraphrase, not a quotation)."""
+    name: str
+    party: str
+    text: str
     source_label: str
     href: str
 
 
-class ThemenaktePunkt(TypedDict):
-    """One agenda point of an upcoming session that belongs to the dossier."""
-    matter_key: str
-    top: str
-    title: str
-    template_number: str | None
+class ThemenakteBild(TypedDict):
+    """One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``."""
+    nr: int
+    alt: str
+
+
+class ThemenakteBildnachweis(TypedDict):
+    """Who made the pictures and which template carries them."""
+    text: str
     href: str | None
 
 
-class ThemenakteAnstehend(TypedDict):
-    """An upcoming session with the dossier's points on its public agenda."""
+class ThemenakteStation(TypedDict):
+    """One stop of an upcoming point: the session that takes it up."""
     ksinr: int
+    committee: str | None
+    time: str | None
+    top: str
+    href: str | None
+
+
+class ThemenaktePunkt(TypedDict):
+    """One upcoming point of the dossier, once per day, with every session
+    that takes it up that day. ``antragsteller`` and ``art`` are cut from the
+    agenda title ("… (Gruppe X vom 07.12.2026) - Bericht")."""
+    matter_key: str
+    title: str
+    antragsteller: str | None
+    art: str | None
+    template_number: str | None
+    stationen: list[ThemenakteStation]
+
+
+class ThemenakteAnstehend(TypedDict):
+    """A coming day with the dossier's points on public agendas."""
     date: str
     date_label: str
     days: int
     when_label: str
-    time: str | None
-    committee: str | None
-    href: str
     punkte: list[ThemenaktePunkt]
 
 
@@ -4646,9 +4704,15 @@ class ThemenakteDetail(TypedDict):
     description: str
     stand: str | None
     stand_label: str | None
+    leitsatz: str | None
+    status_label: str | None
+    bilder: list[ThemenakteBild]
+    bildnachweis: ThemenakteBildnachweis | None
     kurzfassung: list[str]
-    eckdaten: list[ThemenakteEckdatum]
     anstehend: list[ThemenakteAnstehend]
+    phasen: list[ThemenaktePhase]
+    kennzahlen: list[ThemenakteKennzahl]
+    stimmen: list[ThemenakteStimme]
     zaehler: ThemenakteZaehler
     meilensteine: list[ThemenakteMeilenstein]
     teilthemen: list[ThemenakteTeilthema]
@@ -8251,6 +8315,18 @@ class DocumentPages(TypedDict):
     """Wie viele Seiten eine Unterlage hat — für das Blättern in der Vorschau."""
     document_id: int
     n_pages: int
+
+
+THEMENBILD_JPEG: dict[int | str, dict[str, Any]] = {
+    200: {
+        "description": (
+            "Ein Bild der Themenseite als JPEG: eine Seite einer öffentlichen "
+            "Anlage aus dem Ratsinfo, einmal gerendert. `w` ist 640 oder 1280. "
+            "Die Seite ändert sich nie, die Antwort ist `immutable`."
+        ),
+        "content": {"image/jpeg": {"schema": {"type": "string", "format": "binary"}}},
+    },
+}
 
 
 PLANZEICHNUNG_JPEG: dict[int | str, dict[str, Any]] = {

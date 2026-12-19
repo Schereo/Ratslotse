@@ -42752,15 +42752,8 @@
         "type": "object"
       },
       "ThemenakteAnstehend": {
-        "description": "An upcoming session with the dossier's points on its public agenda.",
+        "description": "A coming day with the dossier's points on public agendas.",
         "properties": {
-          "committee": {
-            "title": "Committee",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "date": {
             "title": "Date",
             "type": "string"
@@ -42773,14 +42766,6 @@
             "title": "Days",
             "type": "integer"
           },
-          "href": {
-            "title": "Href",
-            "type": "string"
-          },
-          "ksinr": {
-            "title": "Ksinr",
-            "type": "integer"
-          },
           "punkte": {
             "items": {
               "$ref": "#/components/schemas/ThemenaktePunkt"
@@ -42788,30 +42773,60 @@
             "title": "Punkte",
             "type": "array"
           },
-          "time": {
-            "title": "Time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "when_label": {
             "title": "When Label",
             "type": "string"
           }
         },
         "required": [
-          "ksinr",
           "date",
           "date_label",
           "days",
           "when_label",
-          "time",
-          "committee",
-          "href",
           "punkte"
         ],
         "title": "ThemenakteAnstehend",
+        "type": "object"
+      },
+      "ThemenakteBild": {
+        "description": "One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.",
+        "properties": {
+          "alt": {
+            "title": "Alt",
+            "type": "string"
+          },
+          "nr": {
+            "title": "Nr",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "nr",
+          "alt"
+        ],
+        "title": "ThemenakteBild",
+        "type": "object"
+      },
+      "ThemenakteBildnachweis": {
+        "description": "Who made the pictures and which template carries them.",
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "href"
+        ],
+        "title": "ThemenakteBildnachweis",
         "type": "object"
       },
       "ThemenakteDetail": {
@@ -42831,15 +42846,47 @@
             "title": "Beispielfragen",
             "type": "array"
           },
+          "bilder": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteBild"
+            },
+            "title": "Bilder",
+            "type": "array"
+          },
+          "bildnachweis": {
+            "description": "Who made the pictures and which template carries them.",
+            "properties": {
+              "href": {
+                "title": "Href",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "text": {
+                "title": "Text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "href"
+            ],
+            "title": "ThemenakteBildnachweis",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "description": {
             "title": "Description",
             "type": "string"
           },
-          "eckdaten": {
+          "kennzahlen": {
             "items": {
-              "$ref": "#/components/schemas/ThemenakteEckdatum"
+              "$ref": "#/components/schemas/ThemenakteKennzahl"
             },
-            "title": "Eckdaten",
+            "title": "Kennzahlen",
             "type": "array"
           },
           "key": {
@@ -42853,6 +42900,13 @@
             "title": "Kurzfassung",
             "type": "array"
           },
+          "leitsatz": {
+            "title": "Leitsatz",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "meilensteine": {
             "items": {
               "$ref": "#/components/schemas/ThemenakteMeilenstein"
@@ -42863,6 +42917,13 @@
           "page_slug": {
             "title": "Page Slug",
             "type": "string"
+          },
+          "phasen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenaktePhase"
+            },
+            "title": "Phasen",
+            "type": "array"
           },
           "stand": {
             "title": "Stand",
@@ -42877,6 +42938,20 @@
               "string",
               "null"
             ]
+          },
+          "status_label": {
+            "title": "Status Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stimmen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteStimme"
+            },
+            "title": "Stimmen",
+            "type": "array"
           },
           "teilthemen": {
             "items": {
@@ -42900,60 +42975,21 @@
           "description",
           "stand",
           "stand_label",
+          "leitsatz",
+          "status_label",
+          "bilder",
+          "bildnachweis",
           "kurzfassung",
-          "eckdaten",
           "anstehend",
+          "phasen",
+          "kennzahlen",
+          "stimmen",
           "zaehler",
           "meilensteine",
           "teilthemen",
           "beispielfragen"
         ],
         "title": "ThemenakteDetail",
-        "type": "object"
-      },
-      "ThemenakteEckdatum": {
-        "description": "One curated key figure with the decision that states it.",
-        "properties": {
-          "href": {
-            "title": "Href",
-            "type": "string"
-          },
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "prefix": {
-            "title": "Prefix",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "source_label": {
-            "title": "Source Label",
-            "type": "string"
-          },
-          "unit": {
-            "title": "Unit",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "value": {
-            "title": "Value",
-            "type": "string"
-          }
-        },
-        "required": [
-          "prefix",
-          "value",
-          "unit",
-          "label",
-          "source_label",
-          "href"
-        ],
-        "title": "ThemenakteEckdatum",
         "type": "object"
       },
       "ThemenakteEintrag": {
@@ -43039,6 +43075,87 @@
           "href"
         ],
         "title": "ThemenakteEintrag",
+        "type": "object"
+      },
+      "ThemenakteKennzahl": {
+        "description": "One curated figure with its parts and the decisions that state them.\n``art``: ``shares`` (parts add up to the value) or ``bars`` (amounts on\none scale).",
+        "properties": {
+          "art": {
+            "enum": [
+              "shares",
+              "bars"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "quellen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteQuelle"
+            },
+            "title": "Quellen",
+            "type": "array"
+          },
+          "teile": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteKennzahlTeil"
+            },
+            "title": "Teile",
+            "type": "array"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "unit",
+          "label",
+          "art",
+          "teile",
+          "quellen"
+        ],
+        "title": "ThemenakteKennzahl",
+        "type": "object"
+      },
+      "ThemenakteKennzahlTeil": {
+        "description": "One part of a figure — a share of the whole or a bar on the same scale.",
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          },
+          "value_label": {
+            "title": "Value Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value",
+          "value_label",
+          "href"
+        ],
+        "title": "ThemenakteKennzahlTeil",
         "type": "object"
       },
       "ThemenakteLink": {
@@ -43164,11 +43281,74 @@
         "title": "ThemenakteMeilenstein",
         "type": "object"
       },
-      "ThemenaktePunkt": {
-        "description": "One agenda point of an upcoming session that belongs to the dossier.",
+      "ThemenaktePhase": {
+        "description": "One step on the track \"where the project stands\". ``erreicht``: its\ndecision is public and accepted; ``aktuell``: the last reached one.",
         "properties": {
+          "aktuell": {
+            "title": "Aktuell",
+            "type": "boolean"
+          },
+          "date": {
+            "title": "Date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date_label": {
+            "title": "Date Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "detail": {
+            "title": "Detail",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "erreicht": {
+            "title": "Erreicht",
+            "type": "boolean"
+          },
           "href": {
             "title": "Href",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "erreicht",
+          "aktuell",
+          "date",
+          "date_label",
+          "detail",
+          "href"
+        ],
+        "title": "ThemenaktePhase",
+        "type": "object"
+      },
+      "ThemenaktePunkt": {
+        "description": "One upcoming point of the dossier, once per day, with every session\nthat takes it up that day. ``antragsteller`` and ``art`` are cut from the\nagenda title (\"… (Gruppe X vom 07.12.2026) - Bericht\").",
+        "properties": {
+          "antragsteller": {
+            "title": "Antragsteller",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "art": {
+            "title": "Art",
             "type": [
               "string",
               "null"
@@ -43177,6 +43357,13 @@
           "matter_key": {
             "title": "Matter Key",
             "type": "string"
+          },
+          "stationen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteStation"
+            },
+            "title": "Stationen",
+            "type": "array"
           },
           "template_number": {
             "title": "Template Number",
@@ -43188,6 +43375,65 @@
           "title": {
             "title": "Title",
             "type": "string"
+          }
+        },
+        "required": [
+          "matter_key",
+          "title",
+          "antragsteller",
+          "art",
+          "template_number",
+          "stationen"
+        ],
+        "title": "ThemenaktePunkt",
+        "type": "object"
+      },
+      "ThemenakteQuelle": {
+        "description": "Where a figure stands: the decision, or the attachment to its template.",
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "href"
+        ],
+        "title": "ThemenakteQuelle",
+        "type": "object"
+      },
+      "ThemenakteStation": {
+        "description": "One stop of an upcoming point: the session that takes it up.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "href": {
+            "title": "Href",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "time": {
+            "title": "Time",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "top": {
             "title": "Top",
@@ -43195,13 +43441,47 @@
           }
         },
         "required": [
-          "matter_key",
+          "ksinr",
+          "committee",
+          "time",
           "top",
-          "title",
-          "template_number",
           "href"
         ],
-        "title": "ThemenaktePunkt",
+        "title": "ThemenakteStation",
+        "type": "object"
+      },
+      "ThemenakteStimme": {
+        "description": "One speech from the minutes, as the automatic summary of the minutes\n(a paraphrase, not a quotation).",
+        "properties": {
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "party": {
+            "title": "Party",
+            "type": "string"
+          },
+          "source_label": {
+            "title": "Source Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "party",
+          "text",
+          "source_label",
+          "href"
+        ],
+        "title": "ThemenakteStimme",
         "type": "object"
       },
       "ThemenakteTeilthema": {
@@ -54119,6 +54399,69 @@
           }
         },
         "summary": "Themenakte",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/themenakte/{key}/bild/{nr}": {
+      "get": {
+        "description": "A curated picture of a topic page: one page of a public Ratsinfo\nattachment, rendered once and kept (``council/page_images.py``).\n\nPublic like the page itself. No client names a document: ``nr`` counts\nthe pictures curated in ``council/themenakten.py``, so this renders a\nhandful of fixed pages and nothing else. They live in a folder of their\nown, outside the ceiling of the note previews.",
+        "operationId": "themenakte_bild_api_council_themenakte__key__bild__nr__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "nr",
+            "required": true,
+            "schema": {
+              "title": "Nr",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "w",
+            "required": false,
+            "schema": {
+              "default": 1280,
+              "title": "W",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Ein Bild der Themenseite als JPEG: eine Seite einer öffentlichen Anlage aus dem Ratsinfo, einmal gerendert. `w` ist 640 oder 1280. Die Seite ändert sich nie, die Antwort ist `immutable`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Themenakte Bild",
         "tags": [
           "council"
         ]

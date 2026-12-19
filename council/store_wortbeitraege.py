@@ -413,6 +413,24 @@ class WortbeitraegeMixin(StoreBasis):
         by_id = {r["id"]: dict(r) for r in rows}
         return [by_id[i] for i in ids if i in by_id]
 
+    def wortbeitraege_am_punkt(self, ksinr: int, top: str) -> list[dict]:
+        """The speeches of one session at one agenda point, in the order of
+        the minutes. ``top`` is the bare number ("6.1"); the minutes write it
+        in front of the title ("6.1 Stadion Oldenburg …")."""
+        nummer = str(top or "").strip()
+        if not nummer:
+            return []
+        rows = self._conn.execute(
+            """SELECT w.id, w.ksinr, w.top, w.speaker, w.party, w.text,
+                      cs.committee, cs.session_date
+               FROM council_speeches w
+               LEFT JOIN council_sessions cs ON cs.ksinr = w.ksinr
+               WHERE w.ksinr = ? AND w.kind = 'speech'
+               ORDER BY w.position""", (int(ksinr),)).fetchall()
+        return [dict(r) for r in rows
+                if str(r["top"] or "").strip() == nummer
+                or str(r["top"] or "").strip().startswith(nummer + " ")]
+
     def protokoll_seiten_grundlage(self, ksinr: int) -> tuple[str, list[int]] | None:
         """(raw_text, page_offsets) eines Protokolls — oder None, wenn die
         Offsets fehlen (Altbestand vor dem Backfill)."""

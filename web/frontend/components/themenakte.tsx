@@ -9,13 +9,15 @@
 // the latest recorded station filled), outcomes in lists as dot + word, press
 // releases dashed because they are not ours.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, ChevronDown, ExternalLink, FolderOpen } from "lucide-react";
 import { OutcomeDot } from "@/components/decision-ui";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
 import { KiStern } from "@/components/ki-stern";
+import { parteiDot } from "@/components/qa-bausteine";
 import { DateTile } from "@/components/tagesordnung";
+import { apiUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { fragenHref, themaHref } from "@/lib/routes";
 import type { DecisionOutcome } from "@/lib/types";
@@ -25,8 +27,11 @@ import type { ApiAntwort } from "@/lib/vertrag";
 export type Themenakte = ApiAntwort<"/council/themenakte/{key}">;
 export type ThemenakteLink = { key: string; title: string; page_slug: string };
 type Meilenstein = Themenakte["meilensteine"][number];
-type Anstehend = Themenakte["anstehend"][number];
-type Eckdatum = Themenakte["eckdaten"][number];
+type Tag = Themenakte["anstehend"][number];
+type Punkt = Tag["punkte"][number];
+type Phase = Themenakte["phasen"][number];
+type Kennzahl = Themenakte["kennzahlen"][number];
+type Stimme = Themenakte["stimmen"][number];
 type Teilthema = Themenakte["teilthemen"][number];
 type Eintrag = Teilthema["eintraege"][number];
 
@@ -40,115 +45,365 @@ function datumKurz(iso: string | null): string {
   return t && m && j ? `${t}.${m}.${j}` : iso;
 }
 
-/** Kicker and title. What follows is content, in this order: what is coming
- *  up, what the project is, its key figures. */
+const H2 = "font-display text-lg font-semibold text-foreground";
+
+const bildSrc = (akte: Themenakte, nr: number, w: 640 | 1280) =>
+  apiUrl(`/council/themenakte/${akte.key}/bild/${nr}?w=${w}`);
+
+/** Where things stand, and — if a session is coming up — the jump to it.
+ *  `hell`: on the picture; otherwise on the page. */
+function KopfZeichen({ akte, hell, className }: { akte: Themenakte; hell?: boolean; className?: string }) {
+  const naechster = (akte.anstehend ?? [])[0];
+  if (!akte.status_label && !naechster) return null;
+  return (
+    <p className={cn("mt-3 flex flex-wrap gap-2", className)}>
+      {naechster && (
+        <a href="#steht-an" className={cn(
+          "inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors",
+          hell ? "bg-white text-[hsl(205_92%_28%)] hover:bg-white/90" : "bg-primary text-primary-foreground hover:bg-primary/90")}>
+          Steht an · {naechster.when_label}
+          <ArrowRight className="h-3.5 w-3.5 rotate-90" aria-hidden />
+        </a>
+      )}
+      {akte.status_label && (
+        <span className={cn(
+          "inline-flex min-h-8 items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium leading-snug",
+          hell ? "border-white/30 bg-white/15 text-white backdrop-blur-sm" : "border-primary/20 bg-primary/5 text-foreground")}>
+          <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", hell ? "bg-white" : "bg-primary")} />
+          {akte.status_label}
+        </span>
+      )}
+    </p>
+  );
+}
+
+/** The opening of the page. With pictures from the documents: the first one
+ *  large, title and state on it from a width where they fit, the others as
+ *  small views that swap in — and the credit in the picture. Without
+ *  pictures (none curated, or none could be loaded): kicker, title, state. */
 export function ThemenakteKopf({ akte }: { akte: Themenakte }) {
+  const bilder = akte.bilder ?? [];
+  const [aktiv, setAktiv] = useState(0);
+  const [kaputt, setKaputt] = useState(false);
+  // A picture the server sent may have failed before React was there to hear
+  // it: `onError` never fires then, so ask the element once after mount.
+  const hauptbild = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = hauptbild.current;
+    if (img && img.complete && img.naturalWidth === 0) setKaputt(true);
+  }, []);
+  const kicker = <>Thema{akte.stand_label && <> · Stand {akte.stand_label}</>}</>;
+
+  if (bilder.length === 0 || kaputt) {
+    return (
+      <header className="mt-3">
+        <p className="font-mono text-meta uppercase tracking-[0.07em] text-muted-foreground">{kicker}</p>
+        <h1 className="mt-1.5 hyphens-auto font-display text-2xl font-bold leading-tight text-foreground sm:text-[32px] sm:leading-10">
+          {akte.title}
+        </h1>
+        {akte.leitsatz && <p className="mt-2 max-w-[62ch] text-lese text-foreground">{akte.leitsatz}</p>}
+        <KopfZeichen akte={akte} />
+      </header>
+    );
+  }
+  const bild = bilder[aktiv] ?? bilder[0];
+  const nachweis = akte.bildnachweis;
   return (
     <header className="mt-3">
-      <p className="font-mono text-meta uppercase tracking-[0.07em] text-muted-foreground">
-        Thema{akte.stand_label && <> · Stand {akte.stand_label}</>}
-      </p>
-      <h1 className="mt-1.5 hyphens-auto font-display text-2xl font-bold leading-tight text-foreground sm:text-[32px] sm:leading-10">
-        {akte.title}
-      </h1>
+      <div className="grid gap-2 @5xl/thema:grid-cols-[minmax(0,1fr)_minmax(0,19%)]">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[18px] bg-[hsl(212_55%_11%)] @2xl/thema:aspect-[16/9] @5xl/thema:aspect-auto">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img ref={hauptbild} key={bild.nr} src={bildSrc(akte, bild.nr, 1280)}
+            srcSet={`${bildSrc(akte, bild.nr, 640)} 640w, ${bildSrc(akte, bild.nr, 1280)} 1280w`}
+            sizes="(min-width: 1280px) 1200px, 100vw" alt={bild.alt} fetchPriority="high"
+            onError={() => setKaputt(true)}
+            className="absolute inset-0 h-full w-full object-cover" />
+          {nachweis && (
+            <p className="absolute right-2.5 top-2.5 max-w-[calc(100%-1.25rem)] rounded-md bg-[hsl(212_55%_11%/0.62)] px-2 py-1 text-[11px] leading-snug text-white/90 backdrop-blur-sm">
+              {nachweis.href
+                ? <Link href={nachweis.href} prefetch={false} className="hover:underline">{nachweis.text}</Link>
+                : nachweis.text}
+            </p>
+          )}
+          {/* The title stands on the picture: the lower part is darkened so
+              its contrast does not hang on the rendering. */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[hsl(212_55%_9%/0.92)] via-[hsl(212_55%_9%/0.5)] via-40% to-transparent to-65%" />
+          <div className="absolute inset-x-0 bottom-0 p-4 text-white @2xl/thema:p-5 @5xl/thema:p-7">
+            <p className="font-mono text-meta uppercase tracking-[0.07em] text-white/75">{kicker}</p>
+            <h1 className="mt-1 hyphens-auto font-display text-[26px] font-extrabold leading-[1.1] tracking-tight @2xl/thema:text-[32px] @5xl/thema:text-[44px] @5xl/thema:leading-[1.06]">
+              {akte.title}
+            </h1>
+            {akte.leitsatz && <p className="mt-2 hidden max-w-[58ch] text-lese text-white/90 @2xl/thema:block">{akte.leitsatz}</p>}
+            <KopfZeichen akte={akte} hell className="hidden @2xl/thema:flex" />
+          </div>
+        </div>
+        {bilder.length > 1 && (
+          <ul className="grid grid-cols-4 gap-2 @5xl/thema:grid-cols-1">
+            {bilder.map((b, i) => (
+              <li key={b.nr}>
+                <button type="button" onClick={() => setAktiv(i)} aria-pressed={i === aktiv} aria-label={b.alt}
+                  className={cn("block aspect-[16/9] w-full overflow-hidden rounded-xl bg-muted outline-none ring-offset-2 ring-offset-background transition-shadow focus-visible:ring-2 focus-visible:ring-primary",
+                    i === aktiv ? "ring-2 ring-primary" : "opacity-85 hover:opacity-100")}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={bildSrc(akte, b.nr, 640)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {/* Narrow: sentence and state do not fit on the picture — they follow it. */}
+      <div className="mt-3 @2xl/thema:hidden">
+        {akte.leitsatz && <p className="text-lese text-foreground">{akte.leitsatz}</p>}
+        <KopfZeichen akte={akte} />
+      </div>
     </header>
   );
 }
 
-function AnstehendeSitzung({ s }: { s: Anstehend }) {
+function AnstehenderPunkt({ p }: { p: Punkt }) {
+  const klein = [p.antragsteller, p.art].filter(Boolean).join(" · ");
   return (
-    <div>
-      <div className="flex items-start gap-3.5">
-        <DateTile iso={s.date} />
-        <div className="min-w-0 flex-1">
-          <p className="font-mono text-meta font-medium uppercase tracking-[0.07em] text-primary">
-            Steht an · {s.when_label}
-          </p>
-          <p className="mt-0.5 font-display text-[17px] font-semibold leading-snug text-foreground">
-            <Link href={s.href} prefetch={false} className="hover:text-primary hover:underline">{s.date_label}</Link>
-          </p>
-          <p className="text-sm text-muted-foreground">
-            {[s.committee, s.time && `${s.time} Uhr`].filter(Boolean).join(" · ")}
-          </p>
-        </div>
-      </div>
-      <ul className="mt-3 divide-y divide-primary/15 border-t border-primary/15">
-        {s.punkte.map((p) => {
+    <li className="py-3.5 first:pt-0 last:pb-0">
+      <p className="break-words text-quelle font-medium leading-snug text-foreground">{p.title}</p>
+      {klein && <p className="mt-0.5 text-meta text-muted-foreground">{klein}</p>}
+      {/* The way through the day: one stop per session, in order. */}
+      <ol className="mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-2">
+        {p.stationen.map((s, i) => {
           const inhalt = (
             <>
-              <span className="w-14 shrink-0 pt-px font-mono text-meta text-muted-foreground">{p.top}</span>
-              <span className="min-w-0 flex-1 break-words text-sm font-medium leading-snug text-foreground group-hover/punkt:text-primary">
-                {p.title}
-              </span>
-              {p.href && <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-primary transition-transform group-hover/punkt:translate-x-0.5" aria-hidden />}
+              {s.time && <span className="font-semibold tabular-nums text-foreground">{s.time}</span>}
+              <span className="min-w-0 text-foreground">{s.committee}</span>
+              <span className="shrink-0 font-mono text-meta text-muted-foreground">TOP {s.top}</span>
             </>
           );
-          const cls = "group/punkt flex min-h-11 items-start gap-3 py-2.5";
+          const cls = "inline-flex min-h-9 max-w-full items-center gap-2 rounded-lg border border-primary/20 bg-card px-2.5 py-1 text-sm leading-snug";
           return (
-            <li key={`${p.top}-${p.matter_key}`}>
-              {p.href ? <Link href={p.href} prefetch={false} className={cls}>{inhalt}</Link> : <div className={cls}>{inhalt}</div>}
+            <li key={s.ksinr} className="flex min-w-0 items-center gap-1.5">
+              {i > 0 && <ArrowRight className="h-4 w-4 shrink-0 text-primary" aria-hidden />}
+              {s.href
+                ? <Link href={s.href} prefetch={false} className={cn(cls, "transition-colors hover:border-primary/50 hover:bg-primary/5")}>{inhalt}</Link>
+                : <span className={cls}>{inhalt}</span>}
             </li>
           );
         })}
-      </ul>
-    </div>
+      </ol>
+    </li>
   );
 }
 
-/** What is about to be discussed — the first thing on the page: whoever
- *  arrives sees that the council takes the topic up again, and when. */
+/** What is about to be discussed: one block per day, each point once with
+ *  the sessions that take it up — a motion that passes a committee at 16:00
+ *  and the council at 18:00 is one point with two stops. */
 export function ThemenakteAnstehend({ akte }: { akte: Themenakte }) {
   // `?? []` here and below: the server keeps an answer for ten minutes
   // (lib/page-data.ts), so right after a deploy one may still lack the field.
-  const anstehend = akte.anstehend ?? [];
-  if (anstehend.length === 0) return null;
+  const tage = (akte.anstehend ?? []).filter((t) => (t.punkte ?? []).length > 0);
+  if (tage.length === 0) return null;
   return (
-    <section aria-label="Steht an"
-      className="space-y-5 rounded-2xl border border-primary/25 bg-primary/5 px-4 pb-1.5 pt-4 sm:px-5 sm:pt-5">
-      {anstehend.map((s) => <AnstehendeSitzung key={s.ksinr} s={s} />)}
+    <section id="steht-an" aria-label="Steht an"
+      className="scroll-mt-20 divide-y divide-primary/15 rounded-2xl border border-primary/25 bg-primary/5 px-4 sm:px-5">
+      {tage.map((t) => (
+        <div key={t.date} className="grid gap-x-8 gap-y-4 py-4 sm:py-5 @4xl/thema:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
+          <div className="flex items-start gap-3.5">
+            <DateTile iso={t.date} />
+            <div className="min-w-0">
+              <p className="font-mono text-meta font-medium uppercase tracking-[0.07em] text-primary">
+                Steht an · {t.when_label}
+              </p>
+              <p className="mt-0.5 font-display text-[17px] font-semibold leading-snug text-foreground">{t.date_label}</p>
+            </div>
+          </div>
+          <ul className="min-w-0 divide-y divide-primary/15">
+            {t.punkte.map((p) => <AnstehenderPunkt key={p.matter_key || p.title} p={p} />)}
+          </ul>
+        </div>
+      ))}
     </section>
   );
 }
 
-function EckdatumKachel({ e }: { e: Eckdatum }) {
+function PhaseSchritt({ p, naechste, letzte }: { p: Phase; naechste?: Phase; letzte: boolean }) {
+  const text = (
+    <>
+      <span className="block font-mono text-meta text-muted-foreground">{p.date_label ?? "offen"}</span>
+      <span className={cn("mt-0.5 block text-sm font-semibold leading-snug", p.erreicht ? "text-foreground group-hover/phase:text-primary" : "text-muted-foreground")}>
+        {p.label}
+      </span>
+      {p.detail && <span className="mt-0.5 block text-meta leading-snug text-muted-foreground">{p.detail}</span>}
+    </>
+  );
   return (
-    <li className="min-w-0 rounded-xl border border-border bg-card px-3.5 py-3 shadow-sm">
-      <span aria-hidden className="mb-2.5 block h-[3px] w-6 rounded-full bg-primary" />
-      <p className="flex flex-wrap items-baseline gap-x-1.5 font-display font-bold tracking-tight">
-        {e.prefix && <span className="text-sm font-semibold text-muted-foreground">{e.prefix}</span>}
-        <span className="text-2xl leading-none tabular-nums text-foreground">{e.value}</span>
-        {e.unit && <span className="text-base font-semibold text-muted-foreground">{e.unit}</span>}
+    <li className="relative min-w-0 pb-5 pl-7 last:pb-0 @2xl/thema:pb-0 @2xl/thema:pl-0 @2xl/thema:pr-3 @2xl/thema:pt-6">
+      {/* The stretch to the next step: solid where that one is reached. */}
+      {!letzte && (
+        <span aria-hidden className={cn(
+          "absolute bottom-0 left-[6px] top-2 border-l-2 @2xl/thema:bottom-auto @2xl/thema:left-2 @2xl/thema:right-0 @2xl/thema:top-[6px] @2xl/thema:border-l-0 @2xl/thema:border-t-2",
+          naechste?.erreicht ? "border-primary" : "border-dashed border-primary/35")} />
+      )}
+      <span aria-hidden className={cn(
+        "absolute left-0 top-[3px] h-3.5 w-3.5 rounded-full border-2 @2xl/thema:top-0",
+        p.aktuell ? "border-primary bg-primary shadow-[0_0_0_4px_hsl(var(--primary)/0.18)]"
+          : p.erreicht ? "border-primary bg-primary"
+          : "border-dashed border-primary/50 bg-background")} />
+      {p.href
+        ? <Link href={p.href} prefetch={false} className="group/phase block">{text}</Link>
+        : <div>{text}</div>}
+    </li>
+  );
+}
+
+/** Where the project stands: the big decisions in order, what is still open
+ *  dashed behind them. Votes stand as text, never as a graphic. */
+export function ThemenaktePhasen({ akte }: { akte: Themenakte }) {
+  const phasen = akte.phasen ?? [];
+  if (phasen.length < 2) return null;
+  return (
+    <section aria-labelledby="themenakte-phasen">
+      <h2 id="themenakte-phasen" className={H2}>Wo das Projekt steht</h2>
+      <ol className="mt-4 @2xl/thema:grid" style={{ gridTemplateColumns: `repeat(${phasen.length}, minmax(0, 1fr))` }}>
+        {phasen.map((p, i) => (
+          <PhaseSchritt key={p.label} p={p} naechste={phasen[i + 1]} letzte={i === phasen.length - 1} />
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** Five steps of the primary colour, loudest first — the legend below names
+ *  each part, so the order carries the reading, not the hue. */
+const ANTEIL_TON = ["bg-primary", "bg-primary/65", "bg-primary/45", "bg-primary/30", "bg-primary/20"];
+
+function KennzahlKarte({ k }: { k: Kennzahl }) {
+  const max = Math.max(...k.teile.map((t) => t.value), 0);
+  return (
+    <li className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
+      <p className="flex flex-wrap items-baseline gap-x-2 font-display font-bold tracking-tight">
+        <span className="text-[32px] leading-none tabular-nums text-foreground">{k.value}</span>
+        <span className="text-base font-semibold text-muted-foreground">{k.unit}</span>
       </p>
-      <p className="mt-1.5 text-sm leading-snug text-foreground">{e.label}</p>
-      <Link href={e.href} prefetch={false}
-        className="mt-1 inline-flex items-baseline gap-0.5 font-mono text-meta text-muted-foreground hover:text-primary hover:underline">
-        {e.source_label}
-        <ArrowUpRight className="h-3 w-3 shrink-0 translate-y-0.5" aria-hidden />
+      <p className="mt-1.5 text-sm leading-snug text-foreground">{k.label}</p>
+      {k.art === "shares" && k.teile.length > 0 && (
+        <>
+          <div aria-hidden className="mt-4 flex h-3 gap-0.5 overflow-hidden rounded-full">
+            {k.teile.map((t, i) => (
+              <span key={t.label} style={{ flexGrow: t.value }} className={cn("min-w-[3px] basis-0", ANTEIL_TON[Math.min(i, ANTEIL_TON.length - 1)])} />
+            ))}
+          </div>
+          <ul className="mt-3 space-y-1.5 text-sm">
+            {k.teile.map((t, i) => (
+              <li key={t.label} className="flex items-center gap-2">
+                <span aria-hidden className={cn("h-2.5 w-2.5 shrink-0 rounded-[3px]", ANTEIL_TON[Math.min(i, ANTEIL_TON.length - 1)])} />
+                <span className="min-w-0 flex-1 text-foreground">{t.label}</span>
+                <span className="font-medium tabular-nums text-foreground">{t.value_label}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {k.art === "bars" && k.teile.length > 0 && (
+        <ul className="mt-4 space-y-3 text-sm">
+          {k.teile.map((t, i) => {
+            const zeile = (
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0 text-foreground group-hover/teil:text-primary">{t.label}</span>
+                <span className="shrink-0 font-medium tabular-nums text-foreground">{t.value_label}</span>
+              </span>
+            );
+            return (
+              <li key={t.label}>
+                {t.href ? <Link href={t.href} prefetch={false} className="group/teil block">{zeile}</Link> : zeile}
+                <span aria-hidden className="mt-1 block h-2 overflow-hidden rounded-full bg-muted">
+                  <span className={cn("block h-full rounded-full", i === 0 ? "bg-primary" : "bg-primary/45")}
+                    style={{ width: `${max > 0 ? Math.max((t.value / max) * 100, 1) : 0}%` }} />
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p className="mt-4 flex flex-wrap gap-x-3 gap-y-1">
+        {k.quellen.map((q) => (
+          <Link key={q.href} href={q.href} prefetch={false}
+            className="inline-flex items-baseline gap-0.5 font-mono text-meta text-muted-foreground hover:text-primary hover:underline">
+            {q.label}
+            <ArrowUpRight className="h-3 w-3 shrink-0 translate-y-0.5" aria-hidden />
+          </Link>
+        ))}
+      </p>
+    </li>
+  );
+}
+
+/** The figures of the project as small graphics — each with the decision or
+ *  attachment that states it. Curated in council/themenakten.py. */
+export function ThemenakteZahlen({ akte }: { akte: Themenakte }) {
+  const kennzahlen = akte.kennzahlen ?? [];
+  if (kennzahlen.length === 0) return null;
+  return (
+    <section aria-labelledby="themenakte-zahlen">
+      <h2 id="themenakte-zahlen" className={H2}>In Zahlen</h2>
+      <ul className={cn("mt-3 grid gap-3", kennzahlen.length > 1 && "@3xl/thema:grid-cols-2")}>
+        {kennzahlen.map((k) => <KennzahlKarte key={k.label} k={k} />)}
+      </ul>
+    </section>
+  );
+}
+
+function StimmeKarte({ s }: { s: Stimme }) {
+  const dot = parteiDot(s.party);
+  return (
+    <li className="min-w-0">
+      <Link href={s.href} prefetch={false}
+        className="group/stimme flex h-full flex-col rounded-xl border border-border bg-card px-4 py-3.5 shadow-sm transition-colors hover:border-primary/40">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="text-sm font-semibold text-foreground">{s.name}</span>
+          <span className="inline-flex items-center gap-1.5 text-meta text-muted-foreground">
+            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full"
+              style={{ backgroundColor: dot.bg, boxShadow: dot.ring ? "inset 0 0 0 1px rgba(0,0,0,.15)" : undefined }} />
+            {s.party}
+          </span>
+        </p>
+        <p className="mt-1.5 flex-1 break-words text-hinweis text-foreground">{s.text}</p>
+        <p className="mt-2 inline-flex items-baseline gap-0.5 font-mono text-meta text-muted-foreground group-hover/stimme:text-primary">
+          {s.source_label}
+          <ArrowUpRight className="h-3 w-3 shrink-0 translate-y-0.5" aria-hidden />
+        </p>
       </Link>
     </li>
   );
 }
 
-/** What the project is, in two short paragraphs, and its key figures — each
- *  figure with the decision that states it. Text and figures are curated in
- *  council/themenakten.py; without them the one-sentence description stands. */
+/** What the project is, in two short paragraphs — and next to it a few
+ *  positions from the decisive debate. Those are the automatic summaries of
+ *  the minutes: paraphrases, so no quotation marks. */
 export function ThemenakteWorum({ akte }: { akte: Themenakte }) {
   const kurz = akte.kurzfassung ?? [];
-  const eckdaten = akte.eckdaten ?? [];
+  const stimmen = akte.stimmen ?? [];
   const absaetze = kurz.length > 0 ? kurz : akte.description ? [akte.description] : [];
-  if (absaetze.length === 0 && eckdaten.length === 0) return null;
+  if (absaetze.length === 0 && stimmen.length === 0) return null;
   return (
-    <section aria-labelledby="themenakte-worum">
-      <h2 id="themenakte-worum" className="font-display text-base font-semibold text-foreground">Worum es geht</h2>
-      <div className="mt-2 max-w-[68ch] space-y-3 text-lese text-foreground">
-        {absaetze.map((a) => <p key={a}>{a}</p>)}
-      </div>
-      {eckdaten.length > 0 && (
-        <ul className={cn("mt-4 grid grid-cols-2 gap-2", eckdaten.length >= 4 ? "lg:grid-cols-4" : "sm:grid-cols-3")}>
-          {eckdaten.map((e) => <EckdatumKachel key={e.label} e={e} />)}
-        </ul>
+    <div className={cn("grid gap-x-10 gap-y-9", absaetze.length > 0 && stimmen.length > 0 && "@4xl/thema:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]")}>
+      {absaetze.length > 0 && (
+        <section aria-labelledby="themenakte-worum">
+          <h2 id="themenakte-worum" className={H2}>Worum es geht</h2>
+          <div className="mt-2 max-w-[68ch] space-y-3 text-lese text-foreground">
+            {absaetze.map((a) => <p key={a}>{a}</p>)}
+          </div>
+        </section>
       )}
-    </section>
+      {stimmen.length > 0 && (
+        <section aria-labelledby="themenakte-stimmen">
+          <h2 id="themenakte-stimmen" className={H2}>
+            Stimmen aus dem Rat
+            <KiStern className="ml-1" text="Automatische Zusammenfassung aus dem Protokoll, kein wörtliches Zitat. Verbindlich ist das Protokoll im Ratsinfo." />
+          </h2>
+          <ul className="mt-3 grid gap-2.5 @2xl/thema:grid-cols-2">
+            {stimmen.map((s) => <StimmeKarte key={s.name} s={s} />)}
+          </ul>
+        </section>
+      )}
+    </div>
   );
 }
 
@@ -160,7 +415,7 @@ export function ThemenakteFrage({ akte }: { akte: Themenakte }) {
     <section aria-labelledby="frag-zum-thema"
       className="rounded-2xl border border-primary/25 bg-card shadow-sm">
       <div className="border-b border-border px-4 py-3.5">
-        <h2 id="frag-zum-thema" className="font-display text-base font-semibold text-foreground">
+        <h2 id="frag-zum-thema" className={H2}>
           Frag den Rat
           <KiStern className="ml-1" text="Automatische Antwort aus dem Ratsarchiv. Kann unvollständig sein — Quellen prüfen." />
         </h2>
@@ -208,7 +463,7 @@ function Station({ m, stand, versteckt }: { m: Meilenstein; stand: boolean; vers
 
 /** So many stations stand open; the earlier ones stay in the document (a
  *  crawler reads them) and open on request. */
-const OFFEN = 6;
+const OFFEN = 4;
 
 /** The milestones, newest first, with the year on the rail. */
 export function ThemenakteMeilensteine({ akte }: { akte: Themenakte }) {
@@ -219,7 +474,7 @@ export function ThemenakteMeilensteine({ akte }: { akte: Themenakte }) {
   const rest = ms.length - OFFEN;
   return (
     <section aria-labelledby="themenakte-meilensteine">
-      <h2 id="themenakte-meilensteine" className="font-display text-base font-semibold text-foreground">
+      <h2 id="themenakte-meilensteine" className={H2}>
         Die wichtigsten Stationen
         <KiStern className="ml-1" text="Die Kurzfassungen sind automatisch erstellt. Verbindlich sind die Unterlagen im Ratsinfo." />
       </h2>
@@ -278,34 +533,15 @@ function EintragZeile({ e }: { e: Eintrag }) {
     : <Link href={e.href} prefetch={false} className={cls}>{inhalt}</Link>;
 }
 
-function TeilthemaKarte({ t }: { t: Teilthema }) {
+/** „21 Beschlüsse · 1 Vorlage ohne Protokoll · 8 Pressemitteilungen · 578 Wortbeiträge“ */
+function teilMengen(t: Teilthema): string {
   const anzahl = (art: Eintrag["art"]) => t.eintraege.filter((e) => e.art === art).length;
-  const beschluesse = anzahl("decision");
-  const vorlagen = anzahl("template");
-  const presse = anzahl("press");
-  const teile = [
-    beschluesse > 0 && `${zahl(beschluesse)} ${beschluesse === 1 ? "Beschluss" : "Beschlüsse"}`,
-    vorlagen > 0 && `${zahl(vorlagen)} ${vorlagen === 1 ? "Vorlage" : "Vorlagen"} ohne Protokoll`,
-    presse > 0 && `${zahl(presse)} ${presse === 1 ? "Pressemitteilung" : "Pressemitteilungen"}`,
-    t.wortbeitraege_anzahl > 0 && `${zahl(t.wortbeitraege_anzahl)} ${t.wortbeitraege_anzahl === 1 ? "Wortbeitrag" : "Wortbeiträge"}`,
-  ].filter(Boolean);
-  if (t.eintraege.length === 0) return null;
-  return (
-    <li>
-      <details className="group/teil overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/60 [&::-webkit-details-marker]:hidden">
-          <span className="min-w-0 flex-1">
-            <span className="block break-words text-quelle font-medium leading-snug text-foreground">{t.label}</span>
-            <span className="mt-0.5 block text-meta text-muted-foreground">{teile.join(" · ")}</span>
-          </span>
-          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open/teil:rotate-180" aria-hidden />
-        </summary>
-        <ul className="divide-y divide-border border-t border-border">
-          {t.eintraege.map((e) => <li key={`${e.art}-${e.id}`}><EintragZeile e={e} /></li>)}
-        </ul>
-      </details>
-    </li>
-  );
+  return ([
+    [anzahl("decision"), "Beschluss", "Beschlüsse"],
+    [anzahl("template"), "Vorlage ohne Protokoll", "Vorlagen ohne Protokoll"],
+    [anzahl("press"), "Pressemitteilung", "Pressemitteilungen"],
+    [t.wortbeitraege_anzahl, "Wortbeitrag", "Wortbeiträge"],
+  ] as const).filter(([n]) => n > 0).map(([n, eins, viele]) => `${zahl(n)} ${n === 1 ? eins : viele}`).join(" · ");
 }
 
 /** „132 Beschlüsse · 19 Pressemitteilungen · 1.353 Wortbeiträge“ */
@@ -318,20 +554,67 @@ function mengen(akte: Themenakte): string {
   ] as const).filter(([n]) => n > 0).map(([n, eins, viele]) => `${zahl(n)} ${n === 1 ? eins : viele}`).join(" · ");
 }
 
-/** Everything in the dossier, by subtopic. Closed by default; the rows are
- *  in the document either way. */
+/** Everything in the dossier, by subtopic: one compartment per subtopic with
+ *  its size, and the one that is open unfolds below them across the width.
+ *  All rows are in the document either way — a crawler reads them. */
 export function ThemenakteTeilthemen({ akte }: { akte: Themenakte }) {
+  const [offen, setOffen] = useState<string | null>(null);
+  const liste = useRef<HTMLDivElement>(null);
   const mit = akte.teilthemen.filter((t) => t.eintraege.length > 0);
   if (mit.length === 0) return null;
+  const waehle = (key: string) => {
+    const neu = offen === key ? null : key;
+    setOffen(neu);
+    // On a phone the compartments fill the screen: bring the list into view.
+    if (neu) requestAnimationFrame(() => liste.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+  };
   return (
     <section aria-labelledby="themenakte-teilthemen">
-      <h2 id="themenakte-teilthemen" className="font-display text-base font-semibold text-foreground">
-        Alle Unterlagen
-      </h2>
+      <h2 id="themenakte-teilthemen" className={H2}>Alle Unterlagen</h2>
       <p className="mt-0.5 text-meta text-muted-foreground">{mengen(akte)}</p>
-      <ul className="mt-3 space-y-2">
-        {mit.map((t) => <TeilthemaKarte key={t.key} t={t} />)}
+      <ul className="mt-3 grid grid-cols-2 gap-2 @3xl/thema:grid-cols-4">
+        {mit.map((t) => {
+          const beschluesse = t.eintraege.filter((e) => e.art === "decision").length;
+          const gross = beschluesse > 0 ? beschluesse : t.eintraege.length;
+          const wort = beschluesse > 0 ? (beschluesse === 1 ? "Beschluss" : "Beschlüsse") : (gross === 1 ? "Unterlage" : "Unterlagen");
+          const auf = offen === t.key;
+          return (
+            <li key={t.key} className="min-w-0">
+              <button type="button" onClick={() => waehle(t.key)} aria-expanded={auf} aria-controls={`fach-${t.key}`}
+                className={cn("flex h-full min-h-11 w-full flex-col rounded-xl border bg-card px-3.5 py-3 text-left shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary",
+                  auf ? "border-primary ring-2 ring-primary/15" : "border-border hover:border-primary/40")}>
+                <span className="flex items-start gap-2">
+                  <span className="min-w-0 flex-1 hyphens-auto break-words text-sm font-semibold leading-snug text-foreground">{t.label}</span>
+                  <ChevronDown className={cn("mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform", auf && "rotate-180 text-primary")} aria-hidden />
+                </span>
+                <span className="mt-auto flex flex-wrap items-baseline gap-x-1.5 pt-3 font-display font-bold tracking-tight">
+                  <span className="text-2xl leading-none tabular-nums text-foreground">{zahl(gross)}</span>
+                  <span className="font-sans text-meta font-normal tracking-normal text-muted-foreground">{wort}</span>
+                </span>
+                {t.wortbeitraege_anzahl > 0 && (
+                  <span className="mt-1 text-meta text-muted-foreground">
+                    {zahl(t.wortbeitraege_anzahl)} {t.wortbeitraege_anzahl === 1 ? "Wortbeitrag" : "Wortbeiträge"}
+                  </span>
+                )}
+              </button>
+            </li>
+          );
+        })}
       </ul>
+      <div ref={liste} className="scroll-mb-6 scroll-mt-20">
+        {mit.map((t) => (
+          <div key={t.key} id={`fach-${t.key}`} hidden={offen !== t.key}
+            className="mt-3 overflow-hidden rounded-xl border border-primary/30 bg-card shadow-sm">
+            <p className="border-b border-border px-4 py-3">
+              <span className="block text-quelle font-semibold leading-snug text-foreground">{t.label}</span>
+              <span className="mt-0.5 block text-meta text-muted-foreground">{teilMengen(t)}</span>
+            </p>
+            <ul className="divide-y divide-border">
+              {t.eintraege.map((e) => <li key={`${e.art}-${e.id}`}><EintragZeile e={e} /></li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
@@ -352,33 +635,43 @@ export function ThemenakteVerweis({ akte, className }: { akte: ThemenakteLink; c
   );
 }
 
-/** The whole page. First what is coming up, then what the project is. Signed
- *  in, „Frag den Rat“ follows directly — the whole dossier answers the
- *  question. For guests and crawlers the stations come first; the server renders exactly that order (`gast`), so
- *  nothing moves once the account is known. `children`: what the topic itself
- *  still brings (map, related topics). */
+/** The whole page, one column as wide as the shell allows; what stands side
+ *  by side is decided per section by the width of the page itself (container
+ *  queries), so it reads the same with and without the sidebar.
+ *
+ *  Order: the picture with title and state, what is coming up, where the
+ *  project stands, its figures, what it is and who says what. Signed in,
+ *  „Frag den Rat“ stands before the stations — the whole dossier answers the
+ *  question; for guests and crawlers the stations come first. The server
+ *  renders exactly that order (`gast`), so nothing moves once the account is
+ *  known. `children`: what the topic itself still brings (map, related
+ *  topics). */
 export function ThemenakteSeite({ akte, gast, kopfzeile, children }: {
   akte: Themenakte; gast: boolean; kopfzeile: React.ReactNode; children?: React.ReactNode;
 }) {
   const { user, loading } = useAuth();
   const frageZuerst = !gast && (loading || Boolean(user));
-  const frage = <ThemenakteFrage akte={akte} />;
+  // Wide: stations left, the question right — in both orders of the document.
+  const frage = <div className="min-w-0 @5xl/thema:col-start-2 @5xl/thema:row-start-1"><ThemenakteFrage akte={akte} /></div>;
+  const stationen = <div className="min-w-0 @5xl/thema:col-start-1 @5xl/thema:row-start-1"><ThemenakteMeilensteine akte={akte} /></div>;
   return (
-    <div className="mx-auto max-w-3xl weit:max-w-[1480px]">
+    <div className="mx-auto max-w-[1480px] @container/thema">
       {kopfzeile}
       <ThemenakteKopf akte={akte} />
-      <div className="mt-5 weit:grid weit:grid-cols-[minmax(0,1fr)_minmax(0,560px)] weit:items-start weit:gap-x-10">
-        <div className="min-w-0 space-y-8">
-          <ThemenakteAnstehend akte={akte} />
-          <ThemenakteWorum akte={akte} />
-          {frageZuerst && frage}
-          <ThemenakteMeilensteine akte={akte} />
-          {!frageZuerst && frage}
+      <div className="mt-6 space-y-10">
+        <ThemenakteAnstehend akte={akte} />
+        <ThemenaktePhasen akte={akte} />
+        <ThemenakteZahlen akte={akte} />
+        <ThemenakteWorum akte={akte} />
+        <div className="grid gap-x-10 gap-y-10 @5xl/thema:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] @5xl/thema:items-start">
+          {frageZuerst ? <>{frage}{stationen}</> : <>{stationen}{frage}</>}
         </div>
-        <div className="mt-8 min-w-0 space-y-8 weit:mt-0">
-          <ThemenakteTeilthemen akte={akte} />
-          {children}
-        </div>
+        <ThemenakteTeilthemen akte={akte} />
+        {children && (
+          <div className="grid gap-8 @4xl/thema:grid-cols-2 @4xl/thema:items-start [&>*:only-child]:col-span-full">
+            {children}
+          </div>
+        )}
       </div>
     </div>
   );

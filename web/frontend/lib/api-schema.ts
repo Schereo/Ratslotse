@@ -5456,6 +5456,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/themenakte/{key}/bild/{nr}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Themenakte Bild
+         * @description A curated picture of a topic page: one page of a public Ratsinfo
+         *     attachment, rendered once and kept (``council/page_images.py``).
+         *
+         *     Public like the page itself. No client names a document: ``nr`` counts
+         *     the pictures curated in ``council/themenakten.py``, so this renders a
+         *     handful of fixed pages and nothing else. They live in a folder of their
+         *     own, outside the ceiling of the note previews.
+         */
+        get: operations["themenakte_bild_api_council_themenakte__key__bild__nr__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/trends": {
         parameters: {
             query?: never;
@@ -25407,27 +25433,39 @@ export interface components {
         };
         /**
          * ThemenakteAnstehend
-         * @description An upcoming session with the dossier's points on its public agenda.
+         * @description A coming day with the dossier's points on public agendas.
          */
         ThemenakteAnstehend: {
-            /** Committee */
-            committee: string | null;
             /** Date */
             date: string;
             /** Date Label */
             date_label: string;
             /** Days */
             days: number;
-            /** Href */
-            href: string;
-            /** Ksinr */
-            ksinr: number;
             /** Punkte */
             punkte: components["schemas"]["ThemenaktePunkt"][];
-            /** Time */
-            time: string | null;
             /** When Label */
             when_label: string;
+        };
+        /**
+         * ThemenakteBild
+         * @description One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.
+         */
+        ThemenakteBild: {
+            /** Alt */
+            alt: string;
+            /** Nr */
+            nr: number;
+        };
+        /**
+         * ThemenakteBildnachweis
+         * @description Who made the pictures and which template carries them.
+         */
+        ThemenakteBildnachweis: {
+            /** Href */
+            href: string | null;
+            /** Text */
+            text: string;
         };
         /**
          * ThemenakteDetail
@@ -25438,45 +25476,47 @@ export interface components {
             anstehend: components["schemas"]["ThemenakteAnstehend"][];
             /** Beispielfragen */
             beispielfragen: string[];
+            /** Bilder */
+            bilder: components["schemas"]["ThemenakteBild"][];
+            /**
+             * ThemenakteBildnachweis
+             * @description Who made the pictures and which template carries them.
+             */
+            bildnachweis: {
+                /** Href */
+                href: string | null;
+                /** Text */
+                text: string;
+            } | null;
             /** Description */
             description: string;
-            /** Eckdaten */
-            eckdaten: components["schemas"]["ThemenakteEckdatum"][];
+            /** Kennzahlen */
+            kennzahlen: components["schemas"]["ThemenakteKennzahl"][];
             /** Key */
             key: string;
             /** Kurzfassung */
             kurzfassung: string[];
+            /** Leitsatz */
+            leitsatz: string | null;
             /** Meilensteine */
             meilensteine: components["schemas"]["ThemenakteMeilenstein"][];
             /** Page Slug */
             page_slug: string;
+            /** Phasen */
+            phasen: components["schemas"]["ThemenaktePhase"][];
             /** Stand */
             stand: string | null;
             /** Stand Label */
             stand_label: string | null;
+            /** Status Label */
+            status_label: string | null;
+            /** Stimmen */
+            stimmen: components["schemas"]["ThemenakteStimme"][];
             /** Teilthemen */
             teilthemen: components["schemas"]["ThemenakteTeilthema"][];
             /** Title */
             title: string;
             zaehler: components["schemas"]["ThemenakteZaehler"];
-        };
-        /**
-         * ThemenakteEckdatum
-         * @description One curated key figure with the decision that states it.
-         */
-        ThemenakteEckdatum: {
-            /** Href */
-            href: string;
-            /** Label */
-            label: string;
-            /** Prefix */
-            prefix: string | null;
-            /** Source Label */
-            source_label: string;
-            /** Unit */
-            unit: string | null;
-            /** Value */
-            value: string;
         };
         /**
          * ThemenakteEintrag
@@ -25506,6 +25546,43 @@ export interface components {
             template_number: string | null;
             /** Title */
             title: string;
+        };
+        /**
+         * ThemenakteKennzahl
+         * @description One curated figure with its parts and the decisions that state them.
+         *     ``art``: ``shares`` (parts add up to the value) or ``bars`` (amounts on
+         *     one scale).
+         */
+        ThemenakteKennzahl: {
+            /**
+             * Art
+             * @enum {string}
+             */
+            art: "shares" | "bars";
+            /** Label */
+            label: string;
+            /** Quellen */
+            quellen: components["schemas"]["ThemenakteQuelle"][];
+            /** Teile */
+            teile: components["schemas"]["ThemenakteKennzahlTeil"][];
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: string;
+        };
+        /**
+         * ThemenakteKennzahlTeil
+         * @description One part of a figure — a share of the whole or a bar on the same scale.
+         */
+        ThemenakteKennzahlTeil: {
+            /** Href */
+            href: string | null;
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+            /** Value Label */
+            value_label: string;
         };
         /**
          * ThemenakteLink
@@ -25550,20 +25627,88 @@ export interface components {
             vote_label: string | null;
         };
         /**
-         * ThemenaktePunkt
-         * @description One agenda point of an upcoming session that belongs to the dossier.
+         * ThemenaktePhase
+         * @description One step on the track "where the project stands". ``erreicht``: its
+         *     decision is public and accepted; ``aktuell``: the last reached one.
          */
-        ThemenaktePunkt: {
+        ThemenaktePhase: {
+            /** Aktuell */
+            aktuell: boolean;
+            /** Date */
+            date: string | null;
+            /** Date Label */
+            date_label: string | null;
+            /** Detail */
+            detail: string | null;
+            /** Erreicht */
+            erreicht: boolean;
             /** Href */
             href: string | null;
+            /** Label */
+            label: string;
+        };
+        /**
+         * ThemenaktePunkt
+         * @description One upcoming point of the dossier, once per day, with every session
+         *     that takes it up that day. ``antragsteller`` and ``art`` are cut from the
+         *     agenda title ("… (Gruppe X vom 07.12.2026) - Bericht").
+         */
+        ThemenaktePunkt: {
+            /** Antragsteller */
+            antragsteller: string | null;
+            /** Art */
+            art: string | null;
             /** Matter Key */
             matter_key: string;
+            /** Stationen */
+            stationen: components["schemas"]["ThemenakteStation"][];
             /** Template Number */
             template_number: string | null;
             /** Title */
             title: string;
+        };
+        /**
+         * ThemenakteQuelle
+         * @description Where a figure stands: the decision, or the attachment to its template.
+         */
+        ThemenakteQuelle: {
+            /** Href */
+            href: string;
+            /** Label */
+            label: string;
+        };
+        /**
+         * ThemenakteStation
+         * @description One stop of an upcoming point: the session that takes it up.
+         */
+        ThemenakteStation: {
+            /** Committee */
+            committee: string | null;
+            /** Href */
+            href: string | null;
+            /** Ksinr */
+            ksinr: number;
+            /** Time */
+            time: string | null;
             /** Top */
             top: string;
+        };
+        /**
+         * ThemenakteStimme
+         * @description One speech from the minutes, as the automatic summary of the minutes
+         *     (a paraphrase, not a quotation).
+         */
+        ThemenakteStimme: {
+            /** Href */
+            href: string;
+            /** Name */
+            name: string;
+            /** Party */
+            party: string;
+            /** Source Label */
+            source_label: string;
+            /** Text */
+            text: string;
         };
         /**
          * ThemenakteTeilthema
@@ -32783,6 +32928,40 @@ export interface operations {
             };
         };
     };
+    themenakte_bild_api_council_themenakte__key__bild__nr__get: {
+        parameters: {
+            query?: {
+                w?: number;
+            };
+            header?: never;
+            path: {
+                key: string;
+                nr: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ein Bild der Themenseite als JPEG: eine Seite einer öffentlichen Anlage aus dem Ratsinfo, einmal gerendert. `w` ist 640 oder 1280. Die Seite ändert sich nie, die Antwort ist `immutable`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     trends_api_council_trends_get: {
         parameters: {
             query?: never;
@@ -37305,4 +37484,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 3a8db875705f981c86687f5c30756978eaba244e9cb14b70bb5455d1e5d724bb
+// vertrag-sha256: 3075d181a60ce920904ab867d52c2481ead0a58c139ed4b3fd65e751c9955096
