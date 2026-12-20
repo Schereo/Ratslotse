@@ -525,9 +525,38 @@ bei der Sache der Anschlussfrage (die Kita statt der Schießbahn).
   nicht zu den Jahresabschlüssen, und einmal liest das Modell die Ablehnung
   einer Streichung als Ablehnung der Sache.
 
-**Was es kostet.** Ein Lauf über alle 301 Fälle kostet auf dem lokalen
-Schlüssel 1,07 $ (0,35 ct je Antwort samt Analyse und Nachrecherche), der
-Richter über das Abo nichts. Das Notebook ist die Bremse: Der Reranker läuft
+**Runde 2 — nicht lesbar, verworfen.** Zwei Regeln im Antwort-Prompt: Die
+Antwort prüft, was die Frage voraussetzt (Betrag, Gremium, Ergebnis), und die
+Altstand-Regel nennt das Gremium aus der Beschlusszeile statt „der Rat“. Vier
+Läufe: 262, 270, 256 und 263 von 301 bestanden gegen 259 und 258; Kernfakten
++0,8 Pp bei einer Schwelle von 2,2 Pp. Nach Form, Mittel je Lauf in der
+Optimierungsmenge: falsche Annahme 26 → 27 von 28, Folgefrage 27 → 25,5 von
+29, Kernsatz 14,5 → 13,2 von 24. Die Annahmen-Regel ist damit fallen gelassen.
+Eine Probe auf den 28 Irrtum-Fällen hatte vorher 27 von 28 gezeigt — gegen 21
+im Ausgang; dass Runde 1 dort schon auf 26 kommt, zeigte erst der volle Lauf.
+
+**Runde 3 — nicht lesbar.** Die Gremium-Änderung allein: 263 und 257 von 301.
+Gezielt gelesen wirkt sie: Die vier Rückfälle aus Runde 1 bestehen in 8 von 8
+Messungen (mit Runde 1 allein in 0 von 8, in Runde 2 in 15 von 16), die
+Verstöße „vom Rat gefasst“ sind weg (Optimierung 5,5 → 4,0 je Lauf). Vier
+Fälle von 216 bewegen kein Maß über die Streuung, und die Schleife nimmt
+nichts nach Augenschein an — die Änderung liegt als eigener Pull Request bei
+Tim.
+
+**Ende der Schleife.** Zwei Runden ohne Annahme, und was noch durchfällt, hat
+keine gemeinsame Ursache. Zwei Lehren für die nächste:
+
+- Eine Probe auf genau den Fällen, für die eine Änderung gedacht ist, sagt
+  nur, ob sie dort überhaupt etwas tut. Verglichen werden muss sie mit dem
+  Stand, auf dem sie aufbaut, nicht mit dem Ausgang.
+- Das Urteil sieht nichts unter etwa fünf Fällen (Schwelle 2 bis 2,5 Pp bei
+  den Kernfakten). Eine Korrektur für vier Fälle braucht einen anderen Beleg:
+  die vorher benannten Fälle, vorher und nachher, in jedem Lauf.
+
+**Was es kostet.** Die Schleife hat 11,38 $ der 25 $ verbraucht (`llm_usage`):
+zehn volle Läufe, ein abgebrochener, 109 Fälle in sechs Proben. Ein Lauf über
+alle 301 Fälle kostet auf dem lokalen Schlüssel 1,04 $ (0,35 ct je Antwort
+samt Analyse und Nachrecherche), der Richter über das Abo nichts. Das Notebook ist die Bremse: Der Reranker läuft
 auf der CPU, drei Server zusammen schaffen etwa zehn Fälle in der Minute, ganz
 gleich wie viele Läufe parallel laufen — ein Paar dauert gut eine Stunde.
 
