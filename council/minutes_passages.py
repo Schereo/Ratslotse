@@ -25,6 +25,19 @@ _ADDRESS = re.compile(
     r"|Erste[r]?\s+Stadtr[aä]t(?:in)?|Stadtr[aä]t(?:in)?|Stadtbaur[aä]t(?:in)?"
     r"|Beigeordnete[r]?|Herr|Frau)\s+\S")
 
+#: The stored minutes name staff of the administration only as "Die
+#: Verwaltung". A paragraph that opens like that in the indicative ("Die
+#: Verwaltung schließt sich … an") is a speech of its own: it ends the
+#: passage before it and starts one that belongs to ``ADMINISTRATION``. In
+#: the subjunctive ("Die Verwaltung habe versäumt …") it is still the council
+#: member speaking about the administration.
+_ADMINISTRATION = re.compile(
+    r"Die\s+Verwaltung\s+(?!(?:habe|hätte|sei|wäre|solle|sollte|müsse|müsste|werde|würde"
+    r"|könne|könnte|möge|dürfe|wolle)\b)\S")
+
+#: The speaker to pass to ``assign`` for a speech of the unnamed administration.
+ADMINISTRATION = "Die Verwaltung"
+
 #: The resolution text closes the point; what follows is not debate, even
 #: where it starts like a speaker ("Herr Oberbürgermeister wird beauftragt").
 _RESOLUTION = re.compile(r"Beschluss(?:vorschlag)?\s*:")
@@ -96,8 +109,9 @@ def point_section(raw_text: str, top: str) -> str:
 def passages(section: str) -> list[str]:
     """The speakers' passages of one section, in the order of the minutes.
     A passage starts at a paragraph that opens with a form of address and runs
-    until the next one — across a page break — or until a vote; the resolution
-    text ends the section."""
+    until the next one — across a page break — or until a vote; a paragraph of
+    the unnamed administration is a passage of its own. The resolution text
+    ends the section."""
     text = _PAGE_MARK.sub("\n", section or "")
     blocks = [_join_lines(b) for b in re.split(r"\n[ \t]*\n", text)]
     found: list[str] = []
@@ -109,7 +123,7 @@ def passages(section: str) -> list[str]:
             if current is not None:
                 found.append(current)
             current = None
-        elif _ADDRESS.match(block):
+        elif _ADDRESS.match(block) or _ADMINISTRATION.match(block):
             if current is not None:
                 found.append(current)
             current = block
@@ -122,18 +136,42 @@ def passages(section: str) -> list[str]:
     return found
 
 
+#: The page mark with its number: it heads the page it counts.
+_PAGE_NUMBER = re.compile(r"(?m)^[ \t]*Seite:\s*(\d+)\s*/\s*\d+[ \t]*$")
+
+
+def page_of(raw_text: str, passage: str | None) -> int | None:
+    """The page of the minutes on which a passage starts — for a speech
+    stored without its page. Looks for the opening words of the passage and
+    reads the last page mark above them; ``None`` when they are not found."""
+    opening = (passage or "").split()[:6]
+    if len(opening) < 3 or not raw_text:
+        return None
+    hit = re.search(r"\s+".join(re.escape(w) for w in opening), raw_text)
+    if hit is None:
+        return None
+    marks = [int(m.group(1)) for m in _PAGE_NUMBER.finditer(raw_text, 0, hit.start())]
+    return marks[-1] if marks else 1
+
+
 def assign(speakers: list[str | None], found: list[str]) -> list[str | None]:
     """For each stored speech (in the order of the minutes) the passage that
     names its speaker in the opening words — or ``None``. The order decides
-    between two speeches of the same person."""
+    between two speeches of the same person. A speech of ``ADMINISTRATION``
+    gets the next passage of the unnamed administration; such a passage never
+    goes to a named speaker, though it may open with a name ("Die Verwaltung
+    schließt sich den Ausführungen von Ratsherrn … an")."""
     result: list[str | None] = []
     pointer = 0
     for speaker in speakers:
         name = surname(speaker)
         hit = None
-        if len(name) >= 3:
+        if speaker == ADMINISTRATION:
             hit = next((j for j in range(pointer, len(found))
-                        if name in _fold(found[j][:90])), None)
+                        if _ADMINISTRATION.match(found[j])), None)
+        elif len(name) >= 3:
+            hit = next((j for j in range(pointer, len(found))
+                        if name in _fold(found[j][:90]) and not _ADMINISTRATION.match(found[j])), None)
         if hit is None:
             result.append(None)
             continue

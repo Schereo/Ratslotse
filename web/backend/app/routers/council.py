@@ -5331,7 +5331,8 @@ def themenakte_bild(key: str, nr: int, w: int = 1280,
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Kein Bild zu diesem Thema.")
     cache = Path(get_settings().council_db).parent / "themenbilder"
     try:
-        pfad = page_images.page_image(cache, quelle["document_id"], quelle["url"], bild.page, w)
+        pfad = page_images.page_image(cache, quelle["document_id"], quelle["url"], bild.page, w,
+                                      clip=bild.clip)
     except page_images.NoPreview as exc:
         raise _keine_vorschau(exc) from exc
     return FileResponse(pfad, media_type="image/jpeg",

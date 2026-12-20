@@ -516,13 +516,20 @@ iOS-Schrift.
   las sich leer und zugleich erschlagend (Tim, 19.12.2026). Von oben:
   - **Titelbild** aus den Unterlagen (Radius 18): Mono-Kicker „THEMA · STAND …“,
     Titel in Bricolage extrabold (26 / 32 / 44) und ein Satz stehen **auf** dem
-    Bild, dessen unteres Drittel dafür abgedunkelt ist (Nachtblau, Verlauf bis
-    65 % der Höhe) — der Kontrast hängt nicht am Rendering. Der **Bildnachweis
+    Bild, dessen unterer Teil dafür abgedunkelt ist (Nachtblau, Verlauf bis
+    85 % der Höhe; der Kicker in deckendem Weiß) — der Kontrast hängt nicht am Rendering. Der **Bildnachweis
     steht im Bild**, oben rechts auf Nachtblau 62 %, 11 px, als Link auf den
     Beschluss, an dem die Anlage hängt. Weitere Ansichten als kleine Bilder:
     ab `@5xl` rechts gestapelt, darunter als Viererreihe; ein Tipp tauscht das
     große Bild (kein Dialog). Schmal stehen Satz und Zeichen unter dem Bild.
-    Lädt kein Bild, steht der schlichte Kopf (Kicker, Titel, Satz).
+    Lädt kein Bild, steht der schlichte Kopf (Kicker, Titel, Satz). Hat die
+    Akte **genau ein** Bild, steht es allein über die ganze Breite (ab `@5xl`
+    3 : 1) — ohne die Spalte der kleinen Bilder hat die Bühne sonst keine Höhe.
+    Ein **helles** Bild (Zeichnung, Karte, Plan auf Weiß; `hell` an der Akte)
+    liegt ganz unter Nachtblau 70 %: Der Verlauf allein trägt weiße Schrift
+    nur auf einem Foto. Der Schleier liegt unter dem Bildnachweis. Aus einer
+    Folie oder Seite zeigt die Akte nur den Ausschnitt mit dem Bild (`clip`),
+    und nur, wo er scharf genug ist (rund 800 px Breite im Original).
   - **Zwei Zeichen am Titel:** „Steht an · in 2 Tagen ↓“ (gefüllt, springt zur
     Karte) und der Stand als Pille mit Punkt („EU-Beihilfe genehmigt ·
     Baubeginn geplant für Juli 2027“) — gerechnet aus den Phasen, nie von Hand.

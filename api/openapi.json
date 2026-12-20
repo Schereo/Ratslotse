@@ -42887,6 +42887,10 @@
             "title": "Alt",
             "type": "string"
           },
+          "hell": {
+            "title": "Hell",
+            "type": "boolean"
+          },
           "nr": {
             "title": "Nr",
             "type": "integer"
@@ -42894,7 +42898,8 @@
         },
         "required": [
           "nr",
-          "alt"
+          "alt",
+          "hell"
         ],
         "title": "ThemenakteBild",
         "type": "object"

@@ -41,14 +41,36 @@ import logging
 import re
 import threading
 from collections import defaultdict
-from dataclasses import dataclass, field
 from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from council import minutes_passages
+from council import (
+    minutes_passages,
+    themenakten_caecilienbruecke,
+    themenakten_klaevemann,
+    themenakten_mobilitaetsplan,
+)
+from council.themenakten_modell import (  # noqa: F401 — re-exported: callers use themenakten.Chapter etc.
+    CITATION_MARKER,
+    Chapter,
+    ChapterPart,
+    ChapterSource,
+    Debate,
+    DebatePosition,
+    DossierImage,
+    DossierScope,
+    Fact,
+    FigurePart,
+    KeyFigure,
+    ManualOverride,
+    Phase,
+    Subtopic,
+    TextBlock,
+    Themenakte,
+)
 
 log = logging.getLogger("council.themenakten")
 
@@ -136,323 +158,6 @@ def _db_fingerprint(store: Any, db_key: str) -> tuple[object, ...]:
     except Exception:  # noqa: BLE001
         pass
     return (stat_sig, built_at, max_press, max_speech)
-
-
-@dataclass(frozen=True)
-class Subtopic:
-    """Ein Teilthema innerhalb einer kuratierten Themenakte."""
-
-    key: str
-    label: str
-    #: Short heading for the public topic page; ``label`` stays the precise
-    #: wording for prompts and audits.
-    short_label: str = ""
-    #: Regex-Muster auf Grundakten-/Presse-Titel zur Einordnung.
-    matter_patterns: tuple[str, ...] = ()
-    #: Regex-Muster auf Nutzerfragen: fragt die Frage nach diesem Teilthema?
-    query_patterns: tuple[str, ...] = ()
-    #: Routine-Teilthema (z. B. monatliche Sachstandsberichte): wird im
-    #: Auswahl-Budget gedeckelt, wenn nicht gezielt danach gefragt wird.
-    is_routine: bool = False
-
-
-@dataclass(frozen=True)
-class ManualOverride:
-    """Ein dauerhafter manueller Einschluss samt Teilthema und Begründung."""
-
-    subtopic: str
-    reason: str
-
-
-@dataclass(frozen=True)
-class FigurePart:
-    """One part of a curated figure: a share of the whole or a bar on the
-    same scale. ``matter_key`` names its own decision when it differs from
-    the figure's; the part is dropped when that decision is not public."""
-
-    label: str
-    value: float
-    value_label: str
-    matter_key: str = ""
-    #: Parts of one ``shares`` figure under the same group make up one bar of
-    #: their own ("Was es kostet" / "Wie es bezahlt wird"): each group adds up
-    #: to the figure's value.
-    group: str = ""
-
-
-@dataclass(frozen=True)
-class KeyFigure:
-    """One curated figure for the topic page, drawn as a small graphic. No
-    number without provenance: ``matter_key`` names the base file whose
-    decision states it — the page links there, and the figure is dropped when
-    that decision is not public."""
-
-    value: str
-    unit: str
-    label: str
-    matter_key: str
-    #: ``shares``: the parts add up to the value (one stacked bar).
-    #: ``bars``: the parts are amounts on one scale (one bar each).
-    kind: str
-    parts: tuple[FigurePart, ...]
-    #: Where exactly the number stands, when not in the decision text itself
-    #: ("Anlage zur Vorlage 26/0396"). Replaces "committee · date" as the label.
-    source_note: str = ""
-    #: What a reader must know to read the number right: what it leaves out,
-    #: or the assumptions of the plan it comes from. One sober sentence.
-    note: str = ""
-    #: The attachment (and its page) that prints the number, when it is not
-    #: the template itself: the source then opens that page in the Ratsinfo.
-    document_id: int = 0
-    page: int = 0
-
-
-@dataclass(frozen=True)
-class Phase:
-    """One step on the "where the project stands" track. Reached when the
-    decision of ``matter_key`` is public and accepted — or, for a step that
-    happens outside the council (an approval from Brussels), on ``date`` with
-    the official page that reports it as ``source_url``. Anything else is
-    still open; ``plan`` says when it is expected ("geplant 01.07.2027").
-    ``status`` is the wording for the state line of the page: the last
-    reached and the first open phase that carry one make it up."""
-
-    label: str
-    matter_key: str = ""
-    status: str = ""
-    note: str = ""
-    date: str = ""
-    source_url: str = ""
-    plan: str = ""
-
-
-@dataclass(frozen=True)
-class TextBlock:
-    """One short block of "Worum es geht": a small heading and a few
-    sentences, in words — amounts have their home in the figures. Only what
-    stays true between sessions. ``chapter`` names the reading chapter that
-    goes deeper and carries the sources."""
-
-    title: str
-    text: str
-    chapter: str = ""
-
-
-@dataclass(frozen=True)
-class ChapterPart:
-    """One part of a reading chapter: an optional small heading, a paragraph
-    and/or a few rows (label, value, source refs). The paragraph names its
-    sources where the statement stands: ``… zahlt die Stadt.[[buerg]]`` or
-    ``[[buerg, anfrage]]`` — the refs of the chapter's ``sources``. A marker
-    covers the text since the marker before it."""
-
-    title: str = ""
-    text: str = ""
-    rows: tuple[tuple[str, str, str], ...] = ()
-
-
-@dataclass(frozen=True)
-class ChapterSource:
-    """Where a chapter has its statements from: a base file of the dossier
-    (the page links its decision or agenda point) or an official page
-    (``url`` with ``label``). ``ref`` is the short name the text cites it
-    by. With ``document_id`` the source is an attachment of that base file —
-    a report, a business plan: it opens in the Ratsinfo, and a marker may
-    name the page (``[[verkehr:41]]``). ``title`` says what the document is
-    when the title of the decision does not."""
-
-    ref: str
-    matter_key: str = ""
-    url: str = ""
-    label: str = ""
-    title: str = ""
-    document_id: int = 0
-
-
-#: A source marker in a chapter text: ``[[ref]]`` or ``[[ref, ref]]``.
-CITATION_MARKER = re.compile(r"\s*\[\[([a-z0-9_:, ]+)\]\]")
-
-
-@dataclass(frozen=True)
-class Chapter:
-    """One chapter of "Tiefer einlesen": a title, the question a reader
-    brings, and the answer in parts. Written by hand from the documents named
-    in ``sources`` — every sentence must be found there, and says so with a
-    marker (``tests/test_themenseiten.py`` holds that). ``key`` is the anchor
-    on the page."""
-
-    key: str
-    title: str
-    question: str
-    parts: tuple[ChapterPart, ...]
-    sources: tuple[ChapterSource, ...] = ()
-
-
-@dataclass(frozen=True)
-class Fact:
-    """One row of the fact sheet: who, where, how large. Stated by the
-    decision of ``matter_key`` (shown only while that one is public) or by an
-    official page (``source_url`` with ``source_label``)."""
-
-    label: str
-    value: str
-    matter_key: str = ""
-    source_url: str = ""
-    source_label: str = ""
-
-
-@dataclass(frozen=True)
-class DossierImage:
-    """One page of a public Ratsinfo attachment shown as a picture. The file
-    is never in the repo: the server renders the page once
-    (``council/page_images.py``) and serves it from its cache."""
-
-    document_id: int
-    page: int
-    alt: str
-
-
-@dataclass(frozen=True)
-class DebatePosition:
-    """What one council group stood for in the curated debate, in one or two
-    sentences written from its speeches in the minutes. ``party`` is spelled
-    as in the attendance list of that session; ``stance`` is ``"dafür"``,
-    ``"dagegen"`` or empty."""
-
-    party: str
-    stance: str
-    text: str
-
-
-@dataclass(frozen=True)
-class Debate:
-    """The decisive debate for "Stimmen aus dem Rat": one agenda point of one
-    session. The speeches, the speakers' full names and their groups on that
-    day come from the minutes; only the positions are curated."""
-
-    ksinr: int
-    top: str
-    matter_key: str = ""
-    positions: tuple[DebatePosition, ...] = ()
-
-
-@dataclass(frozen=True)
-class Themenakte:
-    """Kuratierte Definition einer Themenakte."""
-
-    key: str
-    title: str
-    description: str
-    aliases: tuple[str, ...]
-    default_subtopic: str
-    subtopics: tuple[Subtopic, ...]
-
-    #: Canonical entity slug that renders this dossier's topic page under
-    #: ``/council/thema?slug=<page_slug>``. Falls back to ``key`` if empty.
-    page_slug: str = ""
-    #: One sober sentence for the public topic page. ``description`` is the
-    #: curator's scope note (it names the exclusions) and only goes to prompts.
-    public_description: str = ""
-    #: Curated background for the topic page, one paragraph per entry: what
-    #: the project is and what the council decided — only what stays true
-    #: between sessions. What is current comes from the data (upcoming agenda,
-    #: stations), never from this text.
-    public_summary: tuple[str, ...] = ()
-    #: One sentence under the title: what it is and where. Nothing that can
-    #: change between sessions — the state line comes from ``phases``.
-    public_lead: str = ""
-    #: "Worum es geht" in short blocks with a small heading each; they follow
-    #: the opening paragraph(s) of ``public_summary``.
-    public_blocks: tuple[TextBlock, ...] = ()
-    #: The fact sheet next to it — nothing the figures or the track already say.
-    facts: tuple[Fact, ...] = ()
-    #: Reading chapters below the overview — the depth the blocks cannot give.
-    chapters: tuple[Chapter, ...] = ()
-    #: ISO date on which the chapters were last held against the documents;
-    #: the page shows it, because plans and figures in them move on.
-    chapters_checked: str = ""
-    #: Curated key figures, each tied to the decision that states it.
-    key_figures: tuple[KeyFigure, ...] = ()
-    #: The big steps of the project, in order; open ones last.
-    phases: tuple[Phase, ...] = ()
-    #: Pictures from the documents, the first one is the title picture.
-    images: tuple[DossierImage, ...] = ()
-    #: Who made the pictures and where they are from ("Visualisierungen: …").
-    image_credit: str = ""
-    #: Base file whose decision carries the attachment — the credit links there.
-    image_matter_key: str = ""
-    #: The decisive debate: every speech, bundled by council group.
-    debate: Debate | None = None
-    #: Curated short example questions for "Frag den Rat" on the topic page.
-    beispielfragen: tuple[str, ...] = ()
-
-    # --- Automatische Zuordnung von Grundakten ---
-    #: Ab welchem Jahr automatische Grundakten-Regeln greifen (frühere
-    #: Anläufe bleiben draußen, sofern nicht manuell eingeschlossen).
-    min_year: int | None = None
-    #: Projekt-/Organisations-Entitäten, deren Grundakten zur Akte gehören.
-    #: Bewusst KEINE breiten Orts-Entitäten (wie ``maastrichter-strasse``).
-    entity_slugs: tuple[str, ...] = ()
-    #: Entitäten, deren Grundakten hart ausgeschlossen werden (Vorrang vor
-    #: automatischen Regeln, nicht vor expliziten manuellen Einschlüssen).
-    exclude_entity_slugs: tuple[str, ...] = ()
-    #: Titelmuster auf Grundakten- und Vorlagentiteln (fängt auch ungetaggte
-    #: oder ganz neue Vorlagen vor dem wöchentlichen Entitäten-Lauf).
-    matter_title_patterns: tuple[str, ...] = ()
-    #: Harte Ausschlussmuster auf Grundakten- und Vorlagentiteln.
-    exclude_matter_patterns: tuple[str, ...] = ()
-    #: Schlüssel zentraler Meilenstein-Grundakten (z. B. ``v:24/0158``), die
-    #: bei großen Akten vor Routine-Vorlagen gesichert werden.
-    key_matter_keys: tuple[str, ...] = ()
-
-    # --- Dauerhafte manuelle Ein- und Ausschlüsse ---
-    include_matter_keys: dict[str, ManualOverride] = field(default_factory=dict)
-    exclude_matter_keys: dict[str, str] = field(default_factory=dict)
-
-    # --- Pressemitteilungen ---
-    press_title_patterns: tuple[str, ...] = ()
-    press_lead_patterns: tuple[str, ...] = ()
-    exclude_press_patterns: tuple[str, ...] = ()
-    include_press_ids: dict[int, ManualOverride] = field(default_factory=dict)
-    exclude_press_ids: dict[int, str] = field(default_factory=dict)
-
-    # --- Wortbeiträge (zusätzliche Erwähnungen außerhalb der Akten-TOPs) ---
-    speech_mention_patterns: tuple[str, ...] = ()
-    #: Einfache SQLite-``LIKE``-Suchbegriffe zur schnellen Vorfilterung von
-    #: ``council_speeches`` vor der Regex-Prüfung.
-    speech_sql_hints: tuple[str, ...] = ()
-    exclude_speech_patterns: tuple[str, ...] = ()
-    include_speech_ids: dict[int, ManualOverride] = field(default_factory=dict)
-    exclude_speech_ids: dict[int, str] = field(default_factory=dict)
-
-    # --- Einzel-Beschluss-Overrides (falls eine einzelne Station abweicht) ---
-    include_decision_ids: dict[int, ManualOverride] = field(default_factory=dict)
-    exclude_decision_ids: dict[int, str] = field(default_factory=dict)
-
-    # --- Aktivierung in „Frag den Rat“ ---
-    #: Eindeutige Fragemuster, die diese Themenakte direkt treffen.
-    query_positive_patterns: tuple[str, ...] = ()
-    #: Weichere Stichworte, die zusammen mit einem Suchtreffer der Akte reichen.
-    query_hint_patterns: tuple[str, ...] = ()
-    #: Harte Abgrenzung auf Frageebene (z. B. Marschwegstadion, LzO,
-    #: Straßenumbenennungen, Stadionsingen). Blockiert, sofern kein starkes
-    #: Positiv-Muster den Neubau zusätzlich ausdrücklich nennt.
-    query_negative_patterns: tuple[str, ...] = ()
-
-    def subtopic_map(self) -> dict[str, Subtopic]:
-        return {s.key: s for s in self.subtopics}
-
-
-@dataclass
-class DossierScope:
-    """Aufgelöster Quellenumfang einer kuratierten Themenakte."""
-
-    dossier: Themenakte
-    #: ``matter_id -> {matter_id, key, kind, title, first_date, last_date, subtopic, source, reason}``
-    matters: dict[int, dict[str, Any]]
-    #: ``(item_type, item_id) -> {item_type, item_id, subtopic, source, reason}``
-    extra_items: dict[tuple[str, int], dict[str, Any]]
-    from_materialized: bool = False
 
 
 # --------------------------------------------------------------------------- #
@@ -1290,6 +995,9 @@ STADION_THEMENAKTE = Themenakte(
 
 THEMENAKTEN: dict[str, Themenakte] = {
     STADION_THEMENAKTE.key: STADION_THEMENAKTE,
+    themenakten_caecilienbruecke.KEY: themenakten_caecilienbruecke.THEMENAKTE,
+    themenakten_mobilitaetsplan.KEY: themenakten_mobilitaetsplan.THEMENAKTE,
+    themenakten_klaevemann.KEY: themenakten_klaevemann.THEMENAKTE,
 }
 
 
@@ -3246,11 +2954,21 @@ def debate_speeches(store: Any, debate: Debate) -> list[dict[str, Any]]:
     with the speaker's full name and group **of that day** (attendance list
     of the session — the register of persons only knows today's group), the
     office for members of the administration, and the passage of the minutes
-    (``wortlaut``, ``None`` where it cannot be assigned)."""
+    (``wortlaut``, ``None`` where it cannot be assigned). The stored minutes
+    name staff of the administration only as "Die Verwaltung": such a speech
+    stands under "Verwaltung" without a name. Any other speech without a named
+    speaker ("Mehrere Mitglieder …") is nobody's voice and stays out."""
     if not hasattr(store, "wortbeitraege_am_punkt"):
         return []
-    reden = [r for r in store.wortbeitraege_am_punkt(debate.ksinr, debate.top)
-             if _clean_text(r.get("text"))]
+    reden = []
+    for r in store.wortbeitraege_am_punkt(debate.ksinr, debate.top):
+        text = _clean_text(r.get("text"))
+        if not text:
+            continue
+        if str(r.get("speaker") or "").strip():
+            reden.append((r, str(r["speaker"])))
+        elif text.startswith(minutes_passages.ADMINISTRATION + " "):
+            reden.append((r, minutes_passages.ADMINISTRATION))
     if not reden:
         return []
     anwesend: dict[str, list[dict[str, Any]]] = {}
@@ -3258,20 +2976,21 @@ def debate_speeches(store: Any, debate: Debate) -> list[dict[str, Any]]:
         anwesend.setdefault(minutes_passages.surname(a.get("name")), []).append(a)
     raw = store.protocol_raw_text(debate.ksinr) or ""
     wortlaute = minutes_passages.assign(
-        [r.get("speaker") for r in reden],
+        [sprecher for _, sprecher in reden],
         minutes_passages.passages(minutes_passages.point_section(raw, debate.top)))
     out: list[dict[str, Any]] = []
-    for nr, (r, wortlaut) in enumerate(zip(reden, wortlaute), start=1):
-        treffer = anwesend.get(minutes_passages.surname(r.get("speaker")), [])
+    for nr, ((r, sprecher), wortlaut) in enumerate(zip(reden, wortlaute), start=1):
+        ohne_namen = sprecher == minutes_passages.ADMINISTRATION
+        treffer = [] if ohne_namen else anwesend.get(minutes_passages.surname(sprecher), [])
         person = treffer[0] if len(treffer) == 1 else None
-        verwaltung = bool(person and person.get("role") == "administration")
+        verwaltung = ohne_namen or bool(person and person.get("role") == "administration")
         out.append({
             "nr": nr,
-            "name": str(person["name"]) if person else str(r.get("speaker") or ""),
+            "name": "Verwaltung" if ohne_namen else str(person["name"]) if person else sprecher,
             "party": "Verwaltung" if verwaltung else str((person or {}).get("party") or r.get("party") or ""),
-            "amt": minutes_passages.office(wortlaut, r.get("speaker")) if verwaltung else "",
+            "amt": minutes_passages.office(wortlaut, sprecher) if verwaltung and not ohne_namen else "",
             "text": _clean_text(r["text"]),
-            "seite": int(r["page"]) if r.get("page") else None,
+            "seite": int(r["page"]) if r.get("page") else minutes_passages.page_of(raw, wortlaut),
             "wortlaut": wortlaut,
             "committee": r.get("committee"),
             "session_date": r.get("session_date"),
@@ -3539,20 +3258,45 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     def _document_href(document_id: int, page: int = 0) -> str:
         return ris.file_url(document_id) + (f"#page={page}" if page else "")
 
+    # Minutes as a source: what was said in a session and stands in no
+    # decision (an oral report). Public minutes only; the link opens the page.
+    _minutes_ksinrs = sorted(
+        {fig.ksinr for fig in dossier.key_figures if fig.ksinr}
+        | {fact.ksinr for fact in dossier.facts if fact.ksinr}
+        | {src.ksinr for ch in dossier.chapters for src in ch.sources if src.ksinr})
+    _minutes_urls = store.protokoll_urls_fuer(list(_minutes_ksinrs)) if _minutes_ksinrs else {}
+
+    def _minutes_source(ksinr: int, page: int = 0) -> dict[str, str] | None:
+        url = _minutes_urls.get(ksinr)
+        sitzung = store.get_session(ksinr) if url else None
+        if not url or not sitzung:
+            return None
+        iso = str(sitzung.get("session_date") or "")[:10]
+        teile = ("Protokoll", sitzung.get("committee") or "", _kurz(iso))
+        return {"label": " · ".join(x for x in teile if x),
+                "href": url + (f"#page={page}" if page else ""), "basis": url}
+
     kennzahlen: list[dict[str, Any]] = []
     for fig in dossier.key_figures:
-        lead = _lead_of(fig.matter_key)
+        lead = _lead_of(fig.matter_key) if fig.matter_key else None
         # A figure from an attachment (a business plan) stands as soon as its
         # template is on a public agenda — it need not be decided yet.
-        offen = _matter_source(fig.matter_key) if lead is None and fig.document_id else None
-        if lead is None and offen is None:
+        offen = _matter_source(fig.matter_key) if lead is None and fig.matter_key and fig.document_id else None
+        protokoll_q = _minutes_source(fig.ksinr, fig.page) if fig.ksinr and not fig.matter_key else None
+        seite_q = ({"label": fig.source_note or "Quelle", "href": fig.source_url}
+                   if fig.source_url and not fig.matter_key and not fig.ksinr else None)
+        if lead is None and offen is None and protokoll_q is None and seite_q is None:
             continue
         if lead is not None:
             quelle0 = _source(lead, fig.source_note)
-        else:
-            assert offen is not None
+        elif offen is not None:
             quelle0 = {"label": fig.source_note or offen["label"], "href": offen["href"]}
-        if fig.document_id:
+        elif protokoll_q is not None:
+            quelle0 = {"label": fig.source_note or protokoll_q["label"], "href": protokoll_q["href"]}
+        else:
+            assert seite_q is not None
+            quelle0 = seite_q
+        if fig.document_id and (lead is not None or offen is not None):
             quelle0["href"] = _document_href(fig.document_id, fig.page)
         quellen = [quelle0]
         teile: list[dict[str, Any]] = []
@@ -3595,7 +3339,8 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
             "aktuell": False,
             "date": iso or None,
             # An open step says when it is expected, if anyone has said so.
-            "date_label": _kurz(iso) or (ph.plan if not erreicht else "") or None,
+            "date_label": ((ph.date_label if extern and ph.date_label else _kurz(iso))
+                           or (ph.plan if not erreicht else "") or None),
             "detail": (akte_suche._stimmen_text(lead) if beschlossen and lead else None) or ph.note or None,
             "href": (f"/council/decision?id={int(lead['id'])}" if beschlossen and lead
                      else ph.source_url if extern and ph.source_url else None),
@@ -3627,8 +3372,14 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
                 quelle = {"label": offen["label"].partition(" · ")[2] or offen["label"], "href": offen["href"]}
             else:
                 continue
+            if fact.document_id:
+                # The attachment prints it, not the template: open that page.
+                quelle = {"label": fact.source_label or quelle["label"],
+                          "href": _document_href(fact.document_id, fact.page)}
         elif fact.source_url:
             quelle = {"label": fact.source_label or "Quelle", "href": fact.source_url}
+        elif fact.ksinr and (pq := _minutes_source(fact.ksinr, fact.page)) is not None:
+            quelle = {"label": pq["label"].partition(" · ")[2], "href": pq["href"]}
         else:
             continue
         steckbrief.append({"label": fact.label, "value": fact.value, "quelle": quelle})
@@ -3644,10 +3395,15 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
                 return None
             if src.document_id:
                 return {"label": "Anlage zu " + q["label"], "title": src.title or q["title"],
-                        "href": _document_href(src.document_id), "dokument": src.document_id}
-            return {"label": q["label"], "title": src.title or q["title"], "href": q["href"], "dokument": 0}
+                        "href": _document_href(src.document_id), "seiten": _document_href(src.document_id)}
+            return {"label": q["label"], "title": src.title or q["title"], "href": q["href"], "seiten": ""}
         if src.url:
-            return {"label": src.label or "Quelle", "title": src.title, "href": src.url, "dokument": 0}
+            return {"label": src.label or "Quelle", "title": src.title, "href": src.url, "seiten": ""}
+        if src.ksinr:
+            pq = _minutes_source(src.ksinr)
+            if pq is None:
+                return None
+            return {"label": pq["label"], "title": src.title, "href": pq["href"], "seiten": pq["basis"]}
         return None
 
     kapitel: list[dict[str, Any]] = []
@@ -3666,9 +3422,10 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
                 if q is None:
                     continue
                 nr = nummern.setdefault(ref, len(nummern) + 1)
-                page = int(seite) if seite.isdigit() and q["dokument"] else 0
+                # A page only where the source is a document that has pages.
+                page = int(seite) if seite.isdigit() and q["seiten"] else 0
                 out.append({"nr": nr, "seite": page or None,
-                            "href": _document_href(q["dokument"], page) if page else q["href"]})
+                            "href": f"{q['seiten']}#page={page}" if page else q["href"]})
             return out
 
         teile_out: list[dict[str, Any]] = []
@@ -3742,7 +3499,8 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     bild_lead = _lead_of(dossier.image_matter_key) if dossier.image_matter_key else None
     # Pictures only while the decision that carries the attachment is public.
     zeigen = bild_lead is not None or not dossier.image_matter_key
-    bilder = [{"nr": i, "alt": img.alt} for i, img in enumerate(dossier.images, start=1)] if zeigen else []
+    bilder = [{"nr": i, "alt": img.alt, "hell": img.light}
+              for i, img in enumerate(dossier.images, start=1)] if zeigen else []
     bildnachweis = None
     if bilder and dossier.image_credit:
         vorlage = (bild_lead or {}).get("template_number")
