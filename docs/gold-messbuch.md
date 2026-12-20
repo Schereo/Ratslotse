@@ -563,11 +563,11 @@ Durchfaller), ob den Rest doch etwas verbindet:
 - **Das Datum ist es nicht.** Die Antwort lässt das Tagesdatum fast immer
   weg (so will es der Prompt), und der Richter nimmt den Kernfakt trotzdem:
   von rund 186 Kernfakten mit Datum, deren Datum in der Antwort fehlt, gelten
-  165 bis 174 als erfüllt. Die Datumsregel aufzuweichen würde nichts holen.
+  164 bis 174 als erfüllt. Die Datumsregel aufzuweichen würde nichts holen.
 - **Weggelassen (11 bis 15 Fälle je Lauf)** sind 24 verschiedene Fakten, nur
   acht davon in mindestens drei von vier Läufen: einmal die falsche
   Gesellschaft, einmal der nächste statt des übernächsten Schritts, einmal
-  eine Zahl aus einer Pressemitteilung, zweimal das Gremium.
+  eine Zahl aus einer Pressemitteilung, einmal das Gremium.
 - **Abgeschnitten (3 bis 5)**: Zwei gesuchte Beschlüsse liegen auf Suchplatz
   19 und 20 und werden von Nachzüglern verdrängt; die übrigen liegen auf
   Platz 30 bis 51 — das ist die Rangfolge der Suche, kein Schnitt.
