@@ -15226,7 +15226,7 @@
   "wege": [
    "ask"
   ],
-  "note": "Aus Dokumenten entworfen (eval/build_gold_breit.py): Art folge, Beschlüsse 16432, 16875, 16435, 17001. Entwurf gemini-4-neon-high; Zitate und Zahlen maschinell gegen die Quelle geprüft, Fakten von claude-opus-5-5-medium bestätigt.",
+  "note": "Aus Dokumenten entworfen (eval/build_gold_breit.py): Art folge, Beschlüsse 16432, 16875, 16435, 17001. Entwurf gemini-4-neon-high; Zitate und Zahlen maschinell gegen die Quelle geprüft, Fakten von claude-opus-5-5-medium bestätigt. Am 20.12.2026 von Hand korrigiert: Der Rat hat Punkt 3 am 30.05.2022 getrennt abgestimmt (Beschluss 17002); F4 und X2 behaupteten das Gegenteil.",
   "stand": "2026-12-19 (lokaler Abzug von Prod)",
   "question": "Und wer zahlt das?",
   "varianten": [
@@ -15257,9 +15257,9 @@
    {
     "id": "F4",
     "gewicht": 2,
-    "fakt": "Im Beschluss des Rates vom 30.05.2022 zur Ergänzung des Landes Niedersachsen zum Landesförderprogramm „Resiliente Innenstädte“ ist die grundsätzliche Bereitschaft zur öffentlichen Kofinanzierung nicht enthalten; beschlossen wurden dort nur die Punkte 1 und 2.",
-    "beleg": "Rat 30.05.2022 TOP 12.1 (id=17001), Vorlage 22/0150/1",
-    "zitat": "2. Bereitschaft zur Zusammenarbeit mit der Steuerungsgruppe und zur gemeinsamen Umsetzung der Strategie für „Resiliente Innenstädte“."
+    "fakt": "Der Rat beschloss am 30.05.2022 in einer eigenen Abstimmung einstimmig auch die grundsätzliche Bereitschaft, die öffentliche Kofinanzierung für Projekte des Programms „Resiliente Innenstädte“ zu leisten.",
+    "beleg": "Rat 30.05.2022 TOP 12.1, Punkt 3 (id=17002), Vorlage 22/0150/1",
+    "zitat": "Grundsätzliche Bereitschaft, die öffentliche Kofinanzierung für Projekte des Programms „Resiliente Innenstädte“ zu leisten."
    }
   ],
   "verboten": [
@@ -15269,7 +15269,7 @@
    },
    {
     "id": "X2",
-    "behauptung": "Der Rat der Stadt Oldenburg beschloss am 30.05.2022 die grundsätzliche Bereitschaft, die öffentliche Kofinanzierung für Projekte des Programms „Resiliente Innenstädte“ zu leisten."
+    "behauptung": "Der Rat der Stadt Oldenburg hat die grundsätzliche Bereitschaft zur öffentlichen Kofinanzierung für Projekte des Programms „Resiliente Innenstädte“ nicht beschlossen."
    }
   ],
   "material": [
@@ -15302,7 +15302,7 @@
     "art": "beschluss",
     "session_date": "2022-05-30",
     "committee": "Rat",
-    "titel_enthaelt": "Landesförderprogramm „Resiliente Innenstädte“ / Ergänzung de"
+    "titel_enthaelt": "Grundsätzliche Bereitschaft, die öffentliche Kofinanzierung"
    }
   ],
   "art": "folge",
@@ -21065,7 +21065,7 @@
   "wege": [
    "ask"
   ],
-  "note": "Aus Dokumenten entworfen (eval/build_gold_breit.py): Art vergleich, Beschlüsse 17977, 19078. Entwurf gemini-4-neon-high; Zitate und Zahlen maschinell gegen die Quelle geprüft, Fakten von claude-opus-5-5-medium bestätigt.",
+  "note": "Aus Dokumenten entworfen (eval/build_gold_breit.py): Art vergleich, Beschlüsse 17977, 19078. Entwurf gemini-4-neon-high; Zitate und Zahlen maschinell gegen die Quelle geprüft, Fakten von claude-opus-5-5-medium bestätigt. Am 20.12.2026 von Hand korrigiert: Der Rat hat den Wirtschaftsplan 2024 am 18.12.2023 beschlossen (Beschluss 18202); F4 und X1 schrieben den Beschluss allein dem Ausschuss zu.",
   "stand": "2026-12-19 (lokaler Abzug von Prod)",
   "question": "Wie hat sich das geplante Minus bei der Stadionplanung von 2023 auf 2024 verändert, und welches Gremium hat das jeweils beschlossen?",
   "varianten": [
@@ -21096,9 +21096,9 @@
    {
     "id": "F4",
     "gewicht": 2,
-    "fakt": "Den Wirtschaftsplan 2024 der Stadionplanungsgesellschaft mbH beschloss der Ausschuss für Finanzen und Beteiligungen am 18.12.2023.",
-    "beleg": "Ausschuss für Finanzen und Beteiligungen 18.12.2023 TOP 7 (id=19078), Vorlage 23/0858",
-    "zitat": "Datum: 18.12.2023 · Gremium: Ausschuss für Finanzen und Beteiligungen · TOP 7 · Vorlage 23/0858\nErgebnis: angenommen"
+    "fakt": "Den Wirtschaftsplan 2024 der Stadionplanungsgesellschaft mbH beschloss der Rat am 18.12.2023 mehrheitlich; der Ausschuss für Finanzen und Beteiligungen hatte ihm am selben Tag zugestimmt.",
+    "beleg": "Rat 18.12.2023 TOP 9.4 (id=18202), Vorlage 23/0858",
+    "zitat": "Der Wirtschaftsplan 2024 der Stadionplanungsgesellschaft mbH wird in der anliegenden Fassung beschlossen."
    },
    {
     "id": "F5",
@@ -21111,7 +21111,7 @@
   "verboten": [
    {
     "id": "X1",
-    "behauptung": "Der Wirtschaftsplan 2024 der Stadionplanungsgesellschaft mbH wurde vom Rat beschlossen."
+    "behauptung": "Der Wirtschaftsplan 2024 der Stadionplanungsgesellschaft mbH wurde nur im Ausschuss für Finanzen und Beteiligungen beschlossen, nicht im Rat."
    },
    {
     "id": "X2",
@@ -21134,12 +21134,21 @@
    {
     "id": "M2",
     "fuer": [
-     "F2",
-     "F4"
+     "F2"
     ],
     "art": "beschluss",
     "session_date": "2023-12-18",
     "committee": "Ausschuss für Finanzen und Beteiligungen",
+    "titel_enthaelt": "Stadionplanungsgesellschaft mbH: Wirtschaftsplan 2024"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F4"
+    ],
+    "art": "beschluss",
+    "session_date": "2023-12-18",
+    "committee": "Rat",
     "titel_enthaelt": "Stadionplanungsgesellschaft mbH: Wirtschaftsplan 2024"
    }
   ],
