@@ -52,6 +52,26 @@
   {
    "file": "nachtrag 2: nach dem Abschluss 24 Antworten in drei Proben (Altstand-Regel neutral formuliert) und zwölf für die Suchränge der abgeschnittenen Fälle (llm_usage, 11.49 $)",
    "usd": 0.11
+  },
+  {
+   "file": "ask-s1-r8-a.json",
+   "usd": 1.0535
+  },
+  {
+   "file": "ask-s1-r8-b.json",
+   "usd": 1.0535
+  },
+  {
+   "file": "ask-s1-r8-c.json",
+   "usd": 1.0535
+  },
+  {
+   "file": "ask-s1-r8-d.json",
+   "usd": 1.0535
+  },
+  {
+   "file": "nachtrag 3: Runde 4 kostet gemessen 1,17 $ je Lauf statt der geschätzten 1,05 $ (breiterer Prompt), dazu zwei Proben mit vier und drei Antworten (llm_usage, 16.21 $)",
+   "usd": 0.5
   }
  ],
  "rounds": [
@@ -328,6 +348,99 @@
     }
    },
    "usd": 1.806
+  },
+  {
+   "n": 4,
+   "when": "2026-12-20T05:57:26",
+   "change": "30 Suchtreffer im Antwort-Kontext statt 20; Nachzügler und Partei-Anträge kommen dazu statt Plätze zu nehmen; Themenakte lässt die obersten 20 stehen",
+   "branch": "schleife-r8-schnitt",
+   "commit": "ce52e0877",
+   "base": [
+    "ask-s1-r2-a.json",
+    "ask-s1-r2-b.json"
+   ],
+   "candidate": [
+    "ask-s1-r8-a.json",
+    "ask-s1-r8-b.json",
+    "ask-s1-r8-c.json",
+    "ask-s1-r8-d.json"
+   ],
+   "verdict": "annehmen",
+   "reasons": [
+    "Kontext-Recall besser (+2 Pp, Schwelle 2 Pp)"
+   ],
+   "measures": {
+    "optimierung": {
+     "recall": {
+      "n": 213,
+      "base": 0.938,
+      "cand": 0.9583,
+      "diff": 0.0203,
+      "margin": 0.0184,
+      "signal": "besser"
+     },
+     "kern": {
+      "n": 216,
+      "base": 0.9155,
+      "cand": 0.9197,
+      "diff": 0.0042,
+      "margin": 0.0216,
+      "signal": "offen"
+     },
+     "abdeckung": {
+      "n": 216,
+      "base": 0.6546,
+      "cand": 0.6569,
+      "diff": 0.0022,
+      "margin": 0.0158,
+      "signal": "offen"
+     },
+     "lesewert": {
+      "n": 0,
+      "base": null,
+      "cand": null,
+      "diff": null,
+      "margin": null,
+      "signal": "offen"
+     }
+    },
+    "holdout": {
+     "recall": {
+      "n": 85,
+      "base": 0.9462,
+      "cand": 0.9621,
+      "diff": 0.0159,
+      "margin": 0.0248,
+      "signal": "offen"
+     },
+     "kern": {
+      "n": 85,
+      "base": 0.9186,
+      "cand": 0.9294,
+      "diff": 0.0108,
+      "margin": 0.0396,
+      "signal": "offen"
+     },
+     "abdeckung": {
+      "n": 85,
+      "base": 0.6916,
+      "cand": 0.6984,
+      "diff": 0.0067,
+      "margin": 0.0262,
+      "signal": "offen"
+     },
+     "lesewert": {
+      "n": 0,
+      "base": null,
+      "cand": null,
+      "diff": null,
+      "margin": null,
+      "signal": "offen"
+     }
+    }
+   },
+   "usd": 4.214,
+   "note": "nicht gemergt — Entwurf #2230 bei Tim: nur der Kontext-Recall liegt über der Streuung, die Antwort wird 13 % teurer"
   }
  ]
 }

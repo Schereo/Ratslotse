@@ -543,7 +543,7 @@ Fälle von 216 bewegen kein Maß über die Streuung, und die Schleife nimmt
 nichts nach Augenschein an — die Änderung liegt als eigener Pull Request bei
 Tim.
 
-**Ende der Schleife.** Zwei Runden ohne Annahme, und was noch durchfällt, hat
+**Nach drei Runden.** Zwei Runden ohne Annahme, und was noch durchfällt, hat
 keine gemeinsame Ursache. Zwei Lehren für die nächste:
 
 - Eine Probe auf genau den Fällen, für die eine Änderung gedacht ist, sagt
@@ -556,7 +556,7 @@ keine gemeinsame Ursache. Zwei Lehren für die nächste:
   reparierten vier verlorene gegenüber; wer nur die benannten liest, sieht
   einen Gewinn, den es im Ganzen nicht gibt.
 
-**Warum keine vierte Runde.** Vor dem Aufhören an den vier Läufen des
+**Vor einer vierten Runde nachgezählt.** Vor dem Aufhören an den vier Läufen des
 angenommenen Stands nachgezählt (Optimierungsmenge, je Lauf 26 bis 31
 Durchfaller), ob den Rest doch etwas verbindet:
 
@@ -582,8 +582,52 @@ Runde 3: die vier Rückfälle bestehen 11 von 12, die vier anderen 8 von 12 —
 „Der Rat beschloss“ und „Verwaltungsausschuss“ kommen aber je einmal auch so
 vor. Beide Formulierungen stehen in #2228.
 
-**Was es kostet.** Die Schleife hat 11,49 $ der 25 $ verbraucht (`llm_usage`):
-zehn volle Läufe, ein abgebrochener, 145 Fälle in zehn Proben. Ein Lauf über
+**Runde 4 — angenommen nach der Regel, als Entwurf bei Tim (#2230).** Eine
+Gruppe blieb doch prüfbar, sobald man statt der durchgefallenen Fälle das
+Material zählt: Je Lauf lagen 21 bis 22 Gold-Belege (in 14 bis 16 Fällen)
+unter den Suchkandidaten und fehlten im Prompt. Die Änderung: 30 statt 20
+Suchtreffer im Antwort-Kontext, Nachzügler und Partei-Anträge kommen dazu
+statt Plätze zu nehmen, die Themenakte lässt die obersten 20 stehen. Das
+erste Paar (261 und 262 von 301) war nicht lesbar, das zweite (260 und 266)
+nach der Regel nachgemessen:
+
+| Optimierung (216) | Stand Runde 1 (zwei Läufe) | Runde 4 (vier Läufe) | Differenz | Schwelle |
+|---|---:|---:|---:|---:|
+| Kontext-Recall | 94 % | 96 % | +2,0 Pp | 1,8 Pp |
+| Kernfakten | 92 % | 92 % | +0,4 Pp | 2,2 Pp |
+| Abdeckung | 65 % | 66 % | +0,2 Pp | 1,6 Pp |
+| Verstöße je Lauf | 5,5 | 4,0 | | |
+| Bestanden | 86 % | 87 % | | |
+
+Im Holdout liegt nichts über der Streuung. Belege im Prompt: 413 von 470
+vorher, 419 bis 425 nachher. Von Hand gelesen gehen zehn Fälle hoch und sechs
+runter, und nur einer der zehn lässt sich auf einen Beleg zurückführen, der
+neu im Prompt steht (`dok-24-0717`: der Beschluss von 2024 statt dem von
+2015). Dagegen: `irrtum-22-0488` übernimmt jetzt in vier von vier Läufen die
+falsche Annahme der Frage, `stadion-fraktionen` erzählt die Beschlussfolge,
+statt zu sagen, wer wie gestimmt hat.
+
+Der Prompt wächst von 14.384 auf 16.760 Tokens (+17 %), eine Antwort kostet
+0,39 statt 0,35 ct (+13 %). Mehr Belege im Prompt, aber keine messbar bessere
+Antwort, zu höheren Kosten: Das entscheidet die Schleife nicht selbst — vor
+der Messung so festgelegt.
+
+- **Die Lehre:** Was die Suche findet und der Schnitt wegnimmt, ist nicht
+  mehr der Engpass. In den 24 Fällen, die in mindestens drei der vier Läufe
+  durchfallen, fehlt ein Kernfakt 43-mal, obwohl das Material im Prompt
+  steht, 35-mal findet die Suche es nicht, und nur 8-mal liegt es hinter dem
+  Schnitt (Fakt mal Lauf gezählt); dazu 11 Verstöße.
+
+**Ende der Schleife.** Die zehn Fälle, in denen die Antwort den Kernfakt
+trotz Material weglässt, noch einmal gelesen: die falsche Gesellschaft, der
+übernächste statt der nächste Schritt, Beträge, die in der Zusammenfassung
+fehlen, eine Anschlussfrage an der falschen Sache — wieder jedes ein eigener
+Grund. Damit greift die dritte Abbruchregel; die übrigen 8,79 $ bleiben
+liegen. Die nächste Schleife braucht einen neuen Ausgang auf dem dev-Stand
+und eher neue Fälle als neue Runden.
+
+**Was es kostet.** Die Schleife hat 16,21 $ der 25 $ verbraucht (`llm_usage`):
+vierzehn volle Läufe, ein abgebrochener, 152 Fälle in zwölf Proben. Ein Lauf über
 alle 301 Fälle kostet auf dem lokalen Schlüssel 1,04 $ (0,35 ct je Antwort
 samt Analyse und Nachrecherche), der Richter über das Abo nichts. Das Notebook ist die Bremse: Der Reranker läuft
 auf der CPU, drei Server zusammen schaffen etwa zehn Fälle in der Minute, ganz
