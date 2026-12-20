@@ -105,3 +105,17 @@ def test_an_unnamed_administration_paragraph_is_a_passage_of_its_own():
     assert mp.assign(["Erster", mp.ADMINISTRATION, "Zweite", "Erster"], found) == found
     # Without a stored speech of the administration its passage goes to nobody.
     assert mp.assign(["Erster", "Erster"], found) == [erster, "Ratsherr Erster bleibt dabei."]
+
+
+def test_the_page_of_a_passage_is_the_mark_above_it():
+    raw = (
+        "Ratsherr Erster eröffnet die Sitzung des Rates.\n\n"
+        "Seite: 2/3\n"
+        "Ratsfrau Zweite widerspricht dem Antrag der Fraktion\nund begründet das.\n\n"
+        "Seite: 3/3\n"
+        "Die Verwaltung schließt sich den Ausführungen an.\n"
+    )
+    assert mp.page_of(raw, "Ratsherr Erster eröffnet die Sitzung des Rates.") == 1
+    assert mp.page_of(raw, "Ratsfrau Zweite widerspricht dem Antrag der Fraktion und begründet das.") == 2
+    assert mp.page_of(raw, "Die Verwaltung schließt sich den Ausführungen an.") == 3
+    assert mp.page_of(raw, "Ratsherr Dritter steht nicht im Protokoll.") is None

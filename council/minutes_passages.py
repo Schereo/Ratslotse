@@ -136,6 +136,24 @@ def passages(section: str) -> list[str]:
     return found
 
 
+#: The page mark with its number: it heads the page it counts.
+_PAGE_NUMBER = re.compile(r"(?m)^[ \t]*Seite:\s*(\d+)\s*/\s*\d+[ \t]*$")
+
+
+def page_of(raw_text: str, passage: str | None) -> int | None:
+    """The page of the minutes on which a passage starts — for a speech
+    stored without its page. Looks for the opening words of the passage and
+    reads the last page mark above them; ``None`` when they are not found."""
+    opening = (passage or "").split()[:6]
+    if len(opening) < 3 or not raw_text:
+        return None
+    hit = re.search(r"\s+".join(re.escape(w) for w in opening), raw_text)
+    if hit is None:
+        return None
+    marks = [int(m.group(1)) for m in _PAGE_NUMBER.finditer(raw_text, 0, hit.start())]
+    return marks[-1] if marks else 1
+
+
 def assign(speakers: list[str | None], found: list[str]) -> list[str | None]:
     """For each stored speech (in the order of the minutes) the passage that
     names its speaker in the opening words — or ``None``. The order decides

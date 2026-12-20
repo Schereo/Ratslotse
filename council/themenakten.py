@@ -2990,7 +2990,7 @@ def debate_speeches(store: Any, debate: Debate) -> list[dict[str, Any]]:
             "party": "Verwaltung" if verwaltung else str((person or {}).get("party") or r.get("party") or ""),
             "amt": minutes_passages.office(wortlaut, sprecher) if verwaltung and not ohne_namen else "",
             "text": _clean_text(r["text"]),
-            "seite": int(r["page"]) if r.get("page") else None,
+            "seite": int(r["page"]) if r.get("page") else minutes_passages.page_of(raw, wortlaut),
             "wortlaut": wortlaut,
             "committee": r.get("committee"),
             "session_date": r.get("session_date"),

@@ -97,7 +97,8 @@ _KAPITEL = (
             ChapterPart("Was der Rat 2023 ergänzt hat", (
                 "Mit dem Plan nahm der Rat am 26.06.2023 einen Änderungsantrag von Grünen und "
                 "SPD an, bei 17 Gegenstimmen: Die Fahrgasse von Fahrradstraßen soll "
-                "grundsätzlich mindestens 4 Meter breit sein.[[rat2023:28]] Ein weiteres "
+                "grundsätzlich mindestens 4 Meter breit sein.[[rat2023:26, rat2023:28]] Ein "
+                "weiteres "
                 "Teilkonzept für Zufußgehende kommt hinzu, und die Folgen für den Verkehr in "
                 "der Innenstadt werden regelmäßig ausgewertet.[[rat2023:29]] Im November 2023 "
                 "beauftragte der Rat ein neues Teilkonzept zur Neuaufteilung des Straßenraums "
