@@ -48,6 +48,10 @@
   {
    "file": "nachtrag: abgebrochener Einzellauf (163 Fälle), sechs Proben (109 Fälle), Differenz der Schätzung zum gemessenen Verbrauch (llm_usage, 11.38 $)",
    "usd": 2.35
+  },
+  {
+   "file": "nachtrag 2: nach dem Abschluss 24 Antworten in drei Proben (Altstand-Regel neutral formuliert) und zwölf für die Suchränge der abgeschnittenen Fälle (llm_usage, 11.49 $)",
+   "usd": 0.11
   }
  ],
  "rounds": [
