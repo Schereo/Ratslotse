@@ -39,8 +39,9 @@ LEDGERS = ROOT / "eval" / "schleifen"
 
 #: What one answer of "Frag den Rat" costs besides the judge. The ask runner
 #: only sees the judge's calls; the answer is written by the service. Measured
-#: on the local stand, 19.12.2026: 18 answers, 0.054 $ (``llm_usage``).
-ASK_ANSWER_USD = 0.003
+#: on the local stand over the loop of 19./20.12.2026: 3,282 answers with
+#: analysis and follow-up search, 11.38 $ (``llm_usage``).
+ASK_ANSWER_USD = 0.0035
 
 
 def _path(name: str) -> Path:

@@ -75,7 +75,7 @@ def test_ledger_refuses_what_the_budget_does_not_cover(tmp_path, monkeypatch):
     run = tmp_path / "ask-a.json"
     run.write_text(json.dumps({"kosten_usd": 0.7, "cases": [{"id": "o0", "antwort": "x"}]}), encoding="utf-8")
     ledger = schleife._read("probe")
-    assert schleife.book(ledger, [run]) == 0.703
+    assert schleife.book(ledger, [run]) == 0.7035
     # The same baseline file in the next round costs nothing again.
     assert schleife.book(ledger, [run]) == 0.0
     schleife._write(ledger)

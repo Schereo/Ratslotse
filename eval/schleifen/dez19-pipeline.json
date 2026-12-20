@@ -20,6 +20,34 @@
   {
    "file": "ask-s1-r2-b.json",
    "usd": 0.903
+  },
+  {
+   "file": "ask-s1-r5-a.json",
+   "usd": 0.903
+  },
+  {
+   "file": "ask-s1-r5-b.json",
+   "usd": 0.903
+  },
+  {
+   "file": "ask-s1-r5-c.json",
+   "usd": 0.903
+  },
+  {
+   "file": "ask-s1-r5-d.json",
+   "usd": 0.903
+  },
+  {
+   "file": "ask-s1-r6-a.json",
+   "usd": 0.903
+  },
+  {
+   "file": "ask-s1-r6-b.json",
+   "usd": 0.903
+  },
+  {
+   "file": "nachtrag: abgebrochener Einzellauf (163 Fälle), sechs Proben (109 Fälle), Differenz der Schätzung zum gemessenen Verbrauch (llm_usage, 11.38 $)",
+   "usd": 2.35
   }
  ],
  "rounds": [
@@ -114,6 +142,188 @@
     }
    },
    "usd": 3.612
+  },
+  {
+   "n": 2,
+   "when": "2026-12-20T02:33:49",
+   "change": "Annahmen der Frage prüfen; Altstand-Regel nennt das Gremium aus der Beschlusszeile statt „der Rat“",
+   "branch": "schleife-r5-annahme",
+   "commit": "393a07cad",
+   "base": [
+    "ask-s1-r2-a.json",
+    "ask-s1-r2-b.json"
+   ],
+   "candidate": [
+    "ask-s1-r5-a.json",
+    "ask-s1-r5-b.json",
+    "ask-s1-r5-c.json",
+    "ask-s1-r5-d.json"
+   ],
+   "verdict": "nicht lesbar",
+   "reasons": [
+    "kein Maß liegt über der Streuung"
+   ],
+   "measures": {
+    "optimierung": {
+     "recall": {
+      "n": 213,
+      "base": 0.938,
+      "cand": 0.9445,
+      "diff": 0.0065,
+      "margin": 0.0171,
+      "signal": "offen"
+     },
+     "kern": {
+      "n": 216,
+      "base": 0.9155,
+      "cand": 0.923,
+      "diff": 0.0075,
+      "margin": 0.0223,
+      "signal": "offen"
+     },
+     "abdeckung": {
+      "n": 216,
+      "base": 0.6546,
+      "cand": 0.651,
+      "diff": -0.0036,
+      "margin": 0.0158,
+      "signal": "offen"
+     },
+     "lesewert": {
+      "n": 0,
+      "base": null,
+      "cand": null,
+      "diff": null,
+      "margin": null,
+      "signal": "offen"
+     }
+    },
+    "holdout": {
+     "recall": {
+      "n": 85,
+      "base": 0.9462,
+      "cand": 0.951,
+      "diff": 0.0048,
+      "margin": 0.0266,
+      "signal": "offen"
+     },
+     "kern": {
+      "n": 85,
+      "base": 0.9186,
+      "cand": 0.9231,
+      "diff": 0.0044,
+      "margin": 0.0359,
+      "signal": "offen"
+     },
+     "abdeckung": {
+      "n": 85,
+      "base": 0.6916,
+      "cand": 0.6859,
+      "diff": -0.0058,
+      "margin": 0.0238,
+      "signal": "offen"
+     },
+     "lesewert": {
+      "n": 0,
+      "base": null,
+      "cand": null,
+      "diff": null,
+      "margin": null,
+      "signal": "offen"
+     }
+    }
+   },
+   "usd": 3.612
+  },
+  {
+   "n": 3,
+   "when": "2026-12-20T03:28:02",
+   "change": "Altstand-Regel nennt das Gremium aus der Beschlusszeile statt „der Rat“",
+   "branch": "schleife-r6-gremium",
+   "commit": "393a07cad",
+   "base": [
+    "ask-s1-r2-a.json",
+    "ask-s1-r2-b.json"
+   ],
+   "candidate": [
+    "ask-s1-r6-a.json",
+    "ask-s1-r6-b.json"
+   ],
+   "verdict": "nicht lesbar",
+   "reasons": [
+    "kein Maß liegt über der Streuung"
+   ],
+   "measures": {
+    "optimierung": {
+     "recall": {
+      "n": 213,
+      "base": 0.938,
+      "cand": 0.9429,
+      "diff": 0.0049,
+      "margin": 0.015,
+      "signal": "offen"
+     },
+     "kern": {
+      "n": 216,
+      "base": 0.9155,
+      "cand": 0.9178,
+      "diff": 0.0023,
+      "margin": 0.0248,
+      "signal": "offen"
+     },
+     "abdeckung": {
+      "n": 216,
+      "base": 0.6546,
+      "cand": 0.6602,
+      "diff": 0.0056,
+      "margin": 0.0172,
+      "signal": "offen"
+     },
+     "lesewert": {
+      "n": 0,
+      "base": null,
+      "cand": null,
+      "diff": null,
+      "margin": null,
+      "signal": "offen"
+     }
+    },
+    "holdout": {
+     "recall": {
+      "n": 85,
+      "base": 0.9462,
+      "cand": 0.948,
+      "diff": 0.0018,
+      "margin": 0.0269,
+      "signal": "offen"
+     },
+     "kern": {
+      "n": 85,
+      "base": 0.9186,
+      "cand": 0.9128,
+      "diff": -0.0059,
+      "margin": 0.0422,
+      "signal": "offen"
+     },
+     "abdeckung": {
+      "n": 85,
+      "base": 0.6916,
+      "cand": 0.6853,
+      "diff": -0.0064,
+      "margin": 0.0272,
+      "signal": "offen"
+     },
+     "lesewert": {
+      "n": 0,
+      "base": null,
+      "cand": null,
+      "diff": null,
+      "margin": null,
+      "signal": "offen"
+     }
+    }
+   },
+   "usd": 1.806
   }
  ]
 }

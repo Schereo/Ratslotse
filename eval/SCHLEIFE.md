@@ -159,7 +159,7 @@ a minute together, however the runs were spread. A pair of runs over all 301
 cases takes a good hour; a worktree per side lets both sides run at once.
 
 The local key pays for these runs. Measured on 19.12.2026: an answer of
-"Frag den Rat" costs 0.3 ct, the fact judge (Claude Opus) 2.5 ct per case, a
+"Frag den Rat" costs 0.35 ct (1.04 $ for a run over all 301 cases), the fact judge (Claude Opus) 2.5 ct per case, a
 research report with judge about 7 ct. One full run of "Frag den Rat" over the
 36 cases is therefore about 1 $ with the judge and about 0.11 $ without
 (`--ohne-richter`: context recall only). A first round with two runs per side
