@@ -4037,7 +4037,30 @@ def _teilabstimmung(t: dict) -> str:
     return f"{titel} ({rest})" if rest else titel
 
 
-def _build_context(candidates: list[dict]) -> str:
+#: The decision text itself in the context line (loop ``dez19-pipeline``,
+#: 19.12.2026). The line used to carry the stored short summary — 113
+#: characters on average — and the decision text only where no summary
+#: existed. Of 795 gold facts not one quote stood in that line; 552 stand in
+#: the first 1,500 characters of ``official_text``. "Wie wird das bezahlt?",
+#: "Bis wann?", "Unter welcher Bedingung?" got "dazu habe ich nichts gefunden"
+#: about a decision that was in the prompt. The leading candidates carry the
+#: text nearly whole, the rest a shorter cut: the prompt grows by about a
+#: fifth, not by the whole archive.
+WORTLAUT_KOPF = 8
+WORTLAUT_ZEICHEN = 1500
+WORTLAUT_REST = 500
+#: In the timeline of a file every decision is rendered on its own.
+WORTLAUT_AKTE = 900
+
+
+def _vote_words(c: dict) -> str:
+    """„einstimmig“ / „mehrheitlich, 17 Gegenstimmen“ — only what is recorded."""
+    from council.akte_suche import _stimmen_text
+
+    return _stimmen_text(c) or ""
+
+
+def _build_context(candidates: list[dict], wortlaut: int | None = None) -> str:
     """Eine Zeile pro Beschluss: id, Titel, Gremium, Datum, Ergebnis + Kern des
     Beschlusstexts. 450 Zeichen statt 200 und die Metadaten machen die Antworten
     spürbar konkreter — bei ~20 Kandidaten immer noch nur wenige Cent. Wenn der
@@ -4051,20 +4074,33 @@ def _build_context(candidates: list[dict]) -> str:
     Kenntnisnahmen) überspringen — das Relevanz-Ranking selbst bleibt davon
     unberührt."""
     lines = []
-    for c in candidates:
+    for platz, c in enumerate(candidates):
         # Datum deutsch: das Modell übernimmt Formate aus dem Kontext wörtlich,
         # ein ISO-Datum landet sonst als „am 2026-06-01" in der Antwort.
         date = _datum_de(c["session_date"]) if c.get("session_date") else None
         vorlage = f"Vorlage {c['template_number']}" if c.get("template_number") else None
-        meta = " · ".join(p for p in (c.get("committee"), date, vorlage, c.get("outcome")) if p)
-        body = (c.get("summary") or c.get("official_text") or "").strip()[:450]
+        # The vote belongs to every decision, not only to a contested one:
+        # "Und wie wurde abgestimmt?" got "dazu habe ich nichts gefunden" for
+        # decisions recorded as unanimous (five gold cases, 19.12.2026).
+        meta = " · ".join(p for p in (c.get("committee"), date, vorlage, c.get("outcome"),
+                                      _vote_words(c)) if p)
+        summary = (c.get("summary") or "").strip()
+        official = " ".join((c.get("official_text") or "").split())
+        limit = wortlaut or (WORTLAUT_ZEICHEN if platz < WORTLAUT_KOPF else WORTLAUT_REST)
+        body = summary[:450] if summary else official[:max(450, limit)]
         # Abgelehnt/vertagt: `official_text` ist nur der Vorschlag, und ältere
         # `summary`-Sätze beschreiben ihn als beschlossen (23.09.2026: 5988
         # „einstimmig abgelehnt" → „Hebesatz steigt auf 490 Prozent").
         if body:
             body = outcome_note.as_proposal(c.get("outcome"), body)
+        suffix = ""
+        if summary and official and official not in summary:
+            cut = official[:limit] + ("…" if len(official) > limit else "")
+            # Not adopted: the text is the proposal, and says so.
+            label = outcome_note.PROPOSAL_PREFIX.get(str(c.get("outcome")), "Wortlaut: ")
+            suffix = f" — {label}{cut}"
         vorlage = (c.get("vorlage_excerpt") or "").strip()
-        suffix = f" — Aus der Vorlage: {vorlage}" if vorlage else ""
+        suffix += f" — Aus der Vorlage: {vorlage}" if vorlage else ""
         if c.get("vorlage_finanzen"):
             suffix += f" — Finanzielle Auswirkungen laut Vorlage: {c['vorlage_finanzen']}"
         applicants = _factions_of(c)
@@ -6933,6 +6969,19 @@ ANSCHLUSS_REGEL = (
     "dann kurz, was stattdessen belegt ist — statt die alte Antwort noch einmal zu geben."
 )
 
+#: A follow-up reaches the answer model as the user typed it ("Und woher kommt
+#: das Geld?"). The analysis has already resolved it for the search ("Aus
+#: welcher Quelle stammen die 604.000 Euro für die weitere Planung …?") — the
+#: answer never saw that, and with the decision on those 604.000 Euro in its
+#: context it explained how the whole stadium is paid for (loop
+#: ``dez19-pipeline``, 19.12.2026).
+ANSCHLUSS_GEMEINT = (
+    "Aus dem Gespräch aufgelöst heißt die neue Frage: „{gemeint}“ Beantworte genau "
+    "diese Frage. Meint sie einen Teil eines größeren Vorhabens — einen Betrag, eine "
+    "Maßnahme, einen einzelnen Beschluss —, bleib bei diesem Teil und nimm die "
+    "Antwort aus dem Beschluss dazu; Angaben zum ganzen Vorhaben beantworten sie nicht."
+)
+
 #: Wenige und schwache Treffer → der Ton muss mitgehen. Ohne diese Regel klingt
 #: eine dünn belegte Antwort wie eine gut belegte; genau daran hing das einzige
 #: begründete 👎 („Falschinfo").
@@ -7337,10 +7386,17 @@ def _answer_messages(question: str, candidates: list[dict], typ: str = "topic",
                      # kein thematisch passender Beschluss vorliegt.
                      latest_override: Any = _LATEST_AUTO,
                      # Schalter ``antwort-tabellen`` und Web-Client — per NAME.
-                     tabellen: bool = False) -> tuple[list[dict], dict]:
+                     tabellen: bool = False,
+                     # The follow-up as the analysis resolved it — per NAME.
+                     gemeint: str = "") -> tuple[list[dict], dict]:
     vtext = _verlauf_zeilen(verlauf_ohne_dieselbe_frage(verlauf, question))
+    gemeint = " ".join((gemeint or "").split())[:300]
+    if gemeint and _falte(gemeint) == _falte(question):
+        gemeint = ""
     gespraech = (f"Dies ist eine Anschlussfrage in einem Gespräch. Bisher:\n{vtext}\n"
-                 f"{ANSCHLUSS_REGEL}\n\n"
+                 f"{ANSCHLUSS_REGEL}\n"
+                 + (ANSCHLUSS_GEMEINT.format(gemeint=gemeint) + "\n" if gemeint else "")
+                 + "\n"
                  if vtext else "")
     gespraech += screen_block(screen)
     geld = _geld_vereinheitlichen(geld, haushalt, taxes, tax_capacity)
@@ -7632,7 +7688,8 @@ def answer_question(question: str, candidates: list[dict], model: str = MODEL, t
                   screen: dict | None = None, akte: dict | None = None,
                   rules_block: str = "", election_block: str = "",
                   extra_block: str = "", overview: bool = False, archive: str = "",
-                  latest_override: Any = _LATEST_AUTO, tabellen: bool = False):
+                  latest_override: Any = _LATEST_AUTO, tabellen: bool = False,
+                  gemeint: str = ""):
     """Synthesise an answer from retrieved candidates. Returns ``(answer, cited_ids)``."""
     messages, extra = _answer_messages(question, candidates, typ, model, presse, verlauf,
                                        haushalt, debatten, anlagen, gross, steckbriefe, duenn, eng,
@@ -7648,7 +7705,7 @@ def answer_question(question: str, candidates: list[dict], model: str = MODEL, t
                                        election_block=election_block,
                                        extra_block=extra_block, overview=overview,
                                        archive=archive, latest_override=latest_override,
-                                       tabellen=tabellen)
+                                       tabellen=tabellen, gemeint=gemeint)
     resp = llm.chat_complete(model=model, _feature="qa_answer", temperature=0.2,
                              max_tokens=_answer_tokens(typ, gross, eng), timeout=ANTWORT_FRIST_S,
                              messages=messages, **extra)
@@ -7669,7 +7726,8 @@ def answer_stream(question: str, candidates: list[dict], model: str = MODEL, typ
                   screen: dict | None = None, akte: dict | None = None,
                   rules_block: str = "", election_block: str = "",
                   extra_block: str = "", overview: bool = False, archive: str = "",
-                  latest_override: Any = _LATEST_AUTO, tabellen: bool = False):
+                  latest_override: Any = _LATEST_AUTO, tabellen: bool = False,
+                  gemeint: str = ""):
     """Stream the answer text deltas (same prompt/context as answer_question) so the
     UI can render the answer as it is written. Citation resolution is the caller's
     job once the full text is assembled (see resolve_citations)."""
@@ -7687,7 +7745,7 @@ def answer_stream(question: str, candidates: list[dict], model: str = MODEL, typ
                                        election_block=election_block,
                                        extra_block=extra_block, overview=overview,
                                        archive=archive, latest_override=latest_override,
-                                       tabellen=tabellen)
+                                       tabellen=tabellen, gemeint=gemeint)
     yield from llm.chat_stream(model=model, _feature="qa_answer", temperature=0.2,
                                max_tokens=_answer_tokens(typ, gross, eng), timeout=ANTWORT_FRIST_S,
                                messages=messages, **extra)

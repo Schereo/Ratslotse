@@ -160,7 +160,7 @@ def messen(args: argparse.Namespace) -> int:
                   "--konto", KONTO, "--befreien", "--label", args.label]
         if args.ohne_richter:
             befehl.append("--ohne-richter")
-        befehl += ["--satz", args.satz]
+        befehl += ["--satz", args.satz, "--parallel", str(args.parallel)]
     else:
         befehl = [sys.executable, "scripts/eval_deep_gold.py", "--db", str(RAT), "--label", args.label]
     if args.nur:
@@ -209,6 +209,8 @@ def main() -> int:
                            help="kern: handgebaut (Vorgabe); breit: aus Dokumenten; alle: beide")
             p.add_argument("--ohne-richter", action="store_true",
                            help="nur die Suche messen (Kontext-Recall)")
+            p.add_argument("--parallel", type=int, default=1,
+                           help="so viele Fälle gleichzeitig (Vorgabe 1)")
         p.set_defaults(fn=messen, weg=weg)
     unter.add_parser("stand", help="ist der Messstand bereit?").set_defaults(fn=stand)
     args = ap.parse_args()

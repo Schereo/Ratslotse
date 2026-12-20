@@ -6192,6 +6192,9 @@ class AskBody(BaseModel):
 # the near-irrelevant tail from the displayed sources (sigmoid relevance).
 QA_TOP_K = 40
 QA_ANSWER_N = 20
+#: So many leading search hits stay in the prompt even where a curated file
+#: would drop them as routine decisions of its matter.
+QA_AKTE_SUCHKOPF = 10
 QA_MIN_SCORE = 0.2
 # Sitzungs-Fragetyp: der Antwort-Kontext trägt die GANZE Sitzung — der Deckel
 # schützt nur vor Ausreißern (größte Rats-Tagesordnung im Bestand: 47 TOPs).
@@ -6206,11 +6209,18 @@ def _qa_retrieve(store: CouncilStore, q: str, expanded: str,
                  timings: dict | None = None,
                  varianten: list[str] | None = None,
                  place_ids: list[int] | None = None,
-                 hinweis_ids: list[int] | None = None) -> tuple[list[dict], str]:
+                 hinweis_ids: list[int] | None = None,
+                 allowed_ids: list[int] | None = None) -> tuple[list[dict], str]:
     """Hybrid retrieval + cross-encoder rerank → candidates in relevance order, each
     with an *absolute* relevance score: the sigmoid of the reranker logit, NOT a
     min-max normalisation (which forced the weakest hit to a misleading 0 %). Falls
-    back to keyword retrieval when embeddings/the reranker are unavailable."""
+    back to keyword retrieval when embeddings/the reranker are unavailable.
+
+    ``place_ids`` are the newest decisions of the asked place (anchors);
+    ``allowed_ids`` is everything the place holds (the filter). Without it the
+    filter is ``place_ids``, as before."""
+    if allowed_ids is None:
+        allowed_ids = place_ids
     try:
         from council import embeddings as emb
         # Akkuratheits-Paket: deterministische Signale neben der Semantik —
@@ -6224,7 +6234,7 @@ def _qa_retrieve(store: CouncilStore, q: str, expanded: str,
         hits = emb.hybrid_search(store, q, expanded, top_k=QA_TOP_K, pool=55, timings=timings,
                                  varianten=varianten,
                                  anker_ids=anchors,
-                                 allowed_ids=place_ids,
+                                 allowed_ids=allowed_ids,
                                  recency=qa.recency_intent(q))
         if hits:
             candidates = store.get_decisions_by_ids([h[0] for h in hits])  # preserves order
@@ -6240,11 +6250,11 @@ def _qa_retrieve(store: CouncilStore, q: str, expanded: str,
         pass
     cands = store.get_goal_candidates(qa.extract_keywords(q), limit=QA_TOP_K)
     ids = [c["id"] for c in cands]
-    if place_ids is not None:
-        allowed = set(place_ids)
+    if allowed_ids is not None:
+        allowed = set(allowed_ids)
         ids = [decision_id for decision_id in ids if decision_id in allowed]
         if not ids:
-            ids = place_ids[:QA_TOP_K]
+            ids = (place_ids or allowed_ids)[:QA_TOP_K]
     return store.get_decisions_by_ids(ids), "keyword"
 
 
@@ -6837,7 +6847,17 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     place_ids = (place_ids or []) + [
                         i for i, _s, _snip in store.search_decisions_fts(ort["name"], limit=40)
                         if i not in schon]
-            allowed_place_ids = set(place_ids or []) if ort else None
+            # The filter is the whole place, not its newest 120 decisions:
+            # ``place_ids`` stays the short list for anchors, the chronological
+            # answer and the overview. As the filter it hid every older decision
+            # of a large place — the Fliegerhorst holds 610, the Innenstadt
+            # 1,108. "Wurde das Sanierungsgebiet am Fliegerhorst mal vergrößert?"
+            # (decided in 2022) searched 120 decisions from 2025 and 2026 (loop
+            # ``dez19-pipeline``, 19.12.2026: five gold cases).
+            place_filter = (list(dict.fromkeys([*(place_ids or []),
+                                                *store.decision_ids_for_place(ort["id"])]))
+                            if ort else None)
+            allowed_place_ids = set(place_filter or []) if ort else None
             # Bei einem kleinen Ort kommt ohnehin alles in die Auswahl.
             overview = overview and len(place_ids or []) >= qa.OVERVIEW_MIN_DECISIONS
             if latest_place:
@@ -6857,6 +6877,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 candidates, mode = _qa_retrieve(store, q_suche, expanded, timings=zeiten,
                                                 varianten=analyse.get("variants"),
                                                 place_ids=place_ids,
+                                                allowed_ids=place_filter,
                                                 hinweis_ids=(
                                                     (store.decision_ids_for_place(
                                                         ort_hinweis["id"], limit=40)
@@ -6886,7 +6907,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 if anfragen:
                     from council import embeddings as emb
                     ranked = emb.nachsuche(store, q_suche, anfragen,
-                                           {c["id"] for c in candidates}, place_ids)
+                                           {c["id"] for c in candidates}, place_filter)
                     neue = store.get_decisions_by_ids([i for i, _ in ranked])
                     logit = dict(ranked)
                     for c in neue:
@@ -7717,6 +7738,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 if zeitleiste_an:
                     all_dos_ids = set(akte.get("all_decision_ids") or ())
                     drop_ids = all_dos_ids - curated_sel_ids
+                    # Not what the search itself ranked first: "Wie viel Minus
+                    # stand im ersten Wirtschaftsplan der Stadiongesellschaft?"
+                    # found that decision on rank 1, and this line removed it
+                    # because the file's 16 core decisions do not include it
+                    # (loop ``dez19-pipeline``, 19.12.2026: five gold cases
+                    # with the asked decision on ranks 1 to 9, none in the prompt). Ten
+                    # is the upper half of the answer context (``QA_ANSWER_N``).
+                    drop_ids -= {c["id"] for c in candidates[:QA_AKTE_SUCHKOPF]}
                     if drop_ids:
                         ctx = [c for c in ctx if c["id"] not in drop_ids]
                 im_ctx = {c["id"] for c in ctx}
@@ -8025,7 +8054,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           extra_block=extra_block,
                                           overview=overview, archive=archive_prompt,
                                           latest_override=latest_topic_override,
-                                          tabellen=tabellen))
+                                          tabellen=tabellen,
+                                          gemeint=q_suche if verlauf else ""))
             try:
                 for delta in strom:
                     if not buf and delta:
@@ -8069,7 +8099,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           extra_block=extra_block,
                                           overview=overview, archive=archive_prompt,
                                           latest_override=latest_topic_override,
-                                          tabellen=tabellen))
+                                          tabellen=tabellen,
+                                          gemeint=q_suche if verlauf else ""))
                     buf = ans
                     yield _sse({"type": "replace", "text": qa.split_followups(ans)[0]})
                     sent = len(ans)

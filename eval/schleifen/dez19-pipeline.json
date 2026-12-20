@@ -1,0 +1,119 @@
+{
+ "name": "dez19-pipeline",
+ "started": "2026-12-19T21:45:32",
+ "budget_usd": 25.0,
+ "weg": "ask",
+ "goal": "Trefferquote und Abdeckung im breiten Satz: Einzelheit am Beschluss, Folgefragen, Suche bei vielen Beschlüssen, Vergleiche",
+ "measurements": [
+  {
+   "file": "ask-s1-basis-a.json",
+   "usd": 0.903
+  },
+  {
+   "file": "ask-s1-basis-b.json",
+   "usd": 0.903
+  },
+  {
+   "file": "ask-s1-r2-a.json",
+   "usd": 0.903
+  },
+  {
+   "file": "ask-s1-r2-b.json",
+   "usd": 0.903
+  }
+ ],
+ "rounds": [
+  {
+   "n": 1,
+   "when": "2026-12-20T00:46:54",
+   "change": "Bündel: Beschlusstext und Abstimmung in der Kontextzeile; Folgefrage aufgelöst an das Antwortmodell; Themenakte lässt den Suchkopf stehen; Ortsfrage sucht im ganzen Ort",
+   "branch": "schleife-r2-buendel",
+   "commit": "719165b76",
+   "base": [
+    "ask-s1-basis-a.json",
+    "ask-s1-basis-b.json"
+   ],
+   "candidate": [
+    "ask-s1-r2-a.json",
+    "ask-s1-r2-b.json"
+   ],
+   "verdict": "annehmen",
+   "reasons": [
+    "Kontext-Recall besser (+4 Pp, Schwelle 3 Pp)",
+    "Kernfakten besser (+12 Pp, Schwelle 5 Pp)",
+    "Abdeckung besser (+12 Pp, Schwelle 3 Pp)"
+   ],
+   "measures": {
+    "optimierung": {
+     "recall": {
+      "n": 213,
+      "base": 0.8976,
+      "cand": 0.938,
+      "diff": 0.0404,
+      "margin": 0.0334,
+      "signal": "besser"
+     },
+     "kern": {
+      "n": 216,
+      "base": 0.799,
+      "cand": 0.9155,
+      "diff": 0.1165,
+      "margin": 0.0458,
+      "signal": "besser"
+     },
+     "abdeckung": {
+      "n": 216,
+      "base": 0.5315,
+      "cand": 0.6546,
+      "diff": 0.1231,
+      "margin": 0.031,
+      "signal": "besser"
+     },
+     "lesewert": {
+      "n": 0,
+      "base": null,
+      "cand": null,
+      "diff": null,
+      "margin": null,
+      "signal": "offen"
+     }
+    },
+    "holdout": {
+     "recall": {
+      "n": 85,
+      "base": 0.9033,
+      "cand": 0.9462,
+      "diff": 0.0429,
+      "margin": 0.0535,
+      "signal": "offen"
+     },
+     "kern": {
+      "n": 85,
+      "base": 0.8138,
+      "cand": 0.9186,
+      "diff": 0.1049,
+      "margin": 0.0809,
+      "signal": "besser"
+     },
+     "abdeckung": {
+      "n": 85,
+      "base": 0.5476,
+      "cand": 0.6916,
+      "diff": 0.144,
+      "margin": 0.0568,
+      "signal": "besser"
+     },
+     "lesewert": {
+      "n": 0,
+      "base": null,
+      "cand": null,
+      "diff": null,
+      "margin": null,
+      "signal": "offen"
+     }
+    }
+   },
+   "usd": 3.612
+  }
+ ]
+}
