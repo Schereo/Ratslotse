@@ -27,12 +27,16 @@ _ADDRESS = re.compile(
 
 #: The stored minutes name staff of the administration only as "Die
 #: Verwaltung". A paragraph that opens like that in the indicative ("Die
-#: Verwaltung schließt sich … an") is a speech of its own and ends the
-#: passage before it. In the subjunctive ("Die Verwaltung habe versäumt …")
-#: it is still the council member speaking about the administration.
+#: Verwaltung schließt sich … an") is a speech of its own: it ends the
+#: passage before it and starts one that belongs to ``ADMINISTRATION``. In
+#: the subjunctive ("Die Verwaltung habe versäumt …") it is still the council
+#: member speaking about the administration.
 _ADMINISTRATION = re.compile(
     r"Die\s+Verwaltung\s+(?!(?:habe|hätte|sei|wäre|solle|sollte|müsse|müsste|werde|würde"
     r"|könne|könnte|möge|dürfe|wolle)\b)\S")
+
+#: The speaker to pass to ``assign`` for a speech of the unnamed administration.
+ADMINISTRATION = "Die Verwaltung"
 
 #: The resolution text closes the point; what follows is not debate, even
 #: where it starts like a speaker ("Herr Oberbürgermeister wird beauftragt").
@@ -105,8 +109,9 @@ def point_section(raw_text: str, top: str) -> str:
 def passages(section: str) -> list[str]:
     """The speakers' passages of one section, in the order of the minutes.
     A passage starts at a paragraph that opens with a form of address and runs
-    until the next one — across a page break — or until a vote or a paragraph
-    of the unnamed administration; the resolution text ends the section."""
+    until the next one — across a page break — or until a vote; a paragraph of
+    the unnamed administration is a passage of its own. The resolution text
+    ends the section."""
     text = _PAGE_MARK.sub("\n", section or "")
     blocks = [_join_lines(b) for b in re.split(r"\n[ \t]*\n", text)]
     found: list[str] = []
@@ -118,16 +123,10 @@ def passages(section: str) -> list[str]:
             if current is not None:
                 found.append(current)
             current = None
-        elif _ADDRESS.match(block):
+        elif _ADDRESS.match(block) or _ADMINISTRATION.match(block):
             if current is not None:
                 found.append(current)
             current = block
-        elif _ADMINISTRATION.match(block):
-            # Nobody's name stands on it: it ends the passage before it and
-            # is itself left out, with the paragraphs that continue it.
-            if current is not None:
-                found.append(current)
-            current = None
         elif current is not None:
             # A page break cuts a paragraph in two; a new paragraph of the
             # same speaker follows after a full stop.
@@ -140,15 +139,21 @@ def passages(section: str) -> list[str]:
 def assign(speakers: list[str | None], found: list[str]) -> list[str | None]:
     """For each stored speech (in the order of the minutes) the passage that
     names its speaker in the opening words — or ``None``. The order decides
-    between two speeches of the same person."""
+    between two speeches of the same person. A speech of ``ADMINISTRATION``
+    gets the next passage of the unnamed administration; such a passage never
+    goes to a named speaker, though it may open with a name ("Die Verwaltung
+    schließt sich den Ausführungen von Ratsherrn … an")."""
     result: list[str | None] = []
     pointer = 0
     for speaker in speakers:
         name = surname(speaker)
         hit = None
-        if len(name) >= 3:
+        if speaker == ADMINISTRATION:
             hit = next((j for j in range(pointer, len(found))
-                        if name in _fold(found[j][:90])), None)
+                        if _ADMINISTRATION.match(found[j])), None)
+        elif len(name) >= 3:
+            hit = next((j for j in range(pointer, len(found))
+                        if name in _fold(found[j][:90]) and not _ADMINISTRATION.match(found[j])), None)
         if hit is None:
             result.append(None)
             continue

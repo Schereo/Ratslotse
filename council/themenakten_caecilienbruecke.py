@@ -132,11 +132,19 @@ _KAPITEL = (
             )),
             ChapterPart("Was die Stadt zahlt", (
                 "An den Kosten muss sich die Stadt nur beteiligen, wenn sie mehr Verkehrsraum "
-                "auf der Brücke verlangt.[[bericht2013]] Das tut sie mit breiteren Gehwegen; "
-                "im Haushalt 2023 standen dafür 410.000 €.[[haushalt2023:31]] Das Land wollte "
+                "auf der Brücke verlangt.[[bericht2013]] Das tut sie mit breiteren Rad- und "
+                "Fußwegen; im Haushalt 2023 standen dafür 410.000 €.[[haushalt2023:31]] Das Land wollte "
                 "die Verbreiterung nach dem Stand von Dezember 2021 fördern.[[foerderung:4]] "
                 "Für den Neubau selbst nannte das Amt 2018 eine Kostenschätzung im unteren "
                 "zweistelligen Millionenbereich.[[entwurf:14]]"
+            )),
+            ChapterPart("2025: Resolution des Rats", (
+                "Am 25.08.2025 forderte der Rat das Amt auf, Planung und Bau zu beschleunigen, "
+                "mehrheitlich bei 1 Gegenstimme und 2 Enthaltungen.[[resolution2025]] Der "
+                "Leiter des Amts antwortete, das Projekt habe weiter hohe Priorität, die "
+                "Planungsunterlagen seien nahezu vollständig. Schwierigkeiten im Baugrund, die "
+                "bei Bodenuntersuchungen aufgetaucht waren, seien lösbar und führten nicht "
+                "zwangsläufig zu weiteren Verzögerungen.[[stand2025]]"
             )),
             ChapterPart("2026: zurückgestellt, dann freigegeben", (
                 "Ende 2025 hatte das Amt einen Baubeginn 2026 zugesichert.[[druck]] Im April "
@@ -147,7 +155,7 @@ _KAPITEL = (
                 "Vorhaben mit vertraglicher Bindung und sicherheitsrelevante "
                 "Anlagen.[[druck]] Der Rat beschloss am 29.06.2026 bei einer Gegenstimme, "
                 "dass die Verwaltung eine Dienst- und Fachaufsichtsbeschwerde gegen das Amt "
-                "einlegt und der Oberbürgermeister mit den Abgeordneten aus Oldenburg auf den "
+                "einlegt, also eine Beschwerde bei dessen vorgesetzter Behörde, und der Oberbürgermeister mit den Abgeordneten aus Oldenburg auf den "
                 "Bundesverkehrsminister einwirkt.[[rat2026]] Eine Vorfinanzierung durch die "
                 "Stadt kommt nach dem Beschluss nur in Betracht, wenn der Bund vorher "
                 "verbindlich zusagt, alle Kosten zu erstatten.[[druck]] Am 06.07.2026 "
@@ -178,6 +186,7 @@ _KAPITEL = (
             ChapterSource("rat2026", _M_RAT_2026),
             _Q_FREIGABE,
             _Q_2028,
+            ChapterSource("resolution2025", "t:resolution zur beschleunigung des neubaus der cäcilienbrücke"),
         ),
     ),
     Chapter(
@@ -189,10 +198,14 @@ _KAPITEL = (
                 "Im April 2020 wurde die Brücke für den städtischen Verkehr "
                 "stillgelegt.[[stand2025]] Anfang Mai 2020 begann ihr Abbau.[[freigabe]] Den "
                 "Neubau an derselben Stelle erlaubt der Planfeststellungsbeschluss vom "
-                "10.03.2023.[[wsa2024:69]] Die erste Ausschreibung für den Abriss der Türme "
+                "10.03.2023, die Genehmigung für ein solches Vorhaben.[[wsa2024:69]] Vor dem "
+                "Abriss der Türme mussten Schadstoffe saniert werden, darunter Asbest und "
+                "PCB; das Amt rechnete mit rund 12 Tonnen gefährlicher "
+                "Abfälle.[[schadstoffe]] Die erste Ausschreibung für den Abriss der Türme "
                 "brachte kein Angebot; im zweiten Anlauf ging der Auftrag an eine Firma aus "
                 "Wildeshausen.[[wsa2024:70]] Der Rückbau der Türme war bis August 2025 "
-                "abgeschlossen.[[freigabe]]"
+                "abgeschlossen.[[freigabe]] Zwischen dem Ausheben des Überbaus und dem Abriss "
+                "der Türme lagen fast fünf Jahre.[[stand2025]]"
             )),
             ChapterPart("Die Behelfsbrücke", (
                 "Seit der Sperrung führt eine Behelfsbrücke den Fuß- und Radverkehr über den "
@@ -217,6 +230,9 @@ _KAPITEL = (
                 "privaten Autoverkehr zu sperren. Der Rat nahm am 26.06.2023 einen "
                 "Änderungsantrag an, nach dem diese Empfehlung keine Entscheidung nach sich "
                 "zieht; das Thema soll im Teilkonzept Damm betrachtet werden.[[rat2023:28]] "
+                "Die Linke wollte die Brücke wieder für Autos öffnen.[[rat2023:7]] Ihr "
+                "Änderungsantrag wurde abgelehnt, bei vier Ja-Stimmen und zehn "
+                "Enthaltungen.[[rat2023:26]] "
                 "Die Planung für dieses Teilkonzept soll voraussichtlich 2027 beauftragt "
                 "werden.[[rat2026b:5]]"
             )),
@@ -233,6 +249,7 @@ _KAPITEL = (
                           title="Positionspapier der Stadt: Rahmenbedingungen zum Neubau"),
             ChapterSource("rat2023", ksinr=4089, title="Mobilitätsplan Oldenburg 2030, Beschluss"),
             ChapterSource("rat2026b", ksinr=4708, title="Einwohnerfragestunde"),
+            ChapterSource("schadstoffe", "v:24/0252"),
         ),
     ),
 )
@@ -277,7 +294,7 @@ THEMENAKTE = Themenakte(
         TextBlock(
             "Wer zahlt",
             "Den Neubau bezahlt der Bund. Die Stadt beteiligt sich nur an dem, was sie "
-            "zusätzlich verlangt: an breiteren Gehwegen auf der neuen Brücke.",
+            "zusätzlich verlangt: an breiteren Rad- und Fußwegen auf der neuen Brücke.",
             chapter="bund",
         ),
         TextBlock(
@@ -291,9 +308,10 @@ THEMENAKTE = Themenakte(
         ),
     ),
     facts=(
-        Fact("Ort", "Küstenkanal, zwischen Damm und Bremer Straße",
-             source_url=_PM_FREIGABE, source_label="Stadt Oldenburg · 10.07.2026"),
-        Fact("Bauherr", "Bund; Wasserstraßen- und Schifffahrtsamt Weser-Jade-Nordsee", "v:24/0252"),
+        Fact("Ort", "Küstenkanal, im Straßenzug Damm–Bremer Straße", _M_RAHMEN,
+             document_id=_POSITIONSPAPIER, page=7, source_label="Positionspapier der Stadt, Seite 7"),
+        Fact("Zuständiges Amt", "Wasserstraßen- und Schifffahrtsamt Weser-Jade-Nordsee",
+             source_url=_PM_2028, source_label="Stadt Oldenburg · 18.09.2025"),
         Fact("Bauart", "Hubbrücke mit vier Türmen", ksinr=2904, page=14),
         Fact("Alte Brücke", "1927 erbaut, seit April 2020 gesperrt",
              source_url=_PM_2028, source_label="Stadt Oldenburg · 18.09.2025"),
@@ -357,8 +375,7 @@ THEMENAKTE = Themenakte(
                      clip=(0.07, 0.155, 0.75, 0.665), light=True),
     ),
     # Two documents, so no single base file to link: the credit names both.
-    image_credit=("Foto der alten Brücke: Stadt Oldenburg, 2013. Skizze: PPL Architektur und "
-                  "Stadtplanung, Gestaltkonzept 2018, gezeigt im Verkehrsausschuss am 18.11.2024"),
+    image_credit="Foto: Stadt Oldenburg, 2013 · Skizze: PPL Architektur und Stadtplanung, 2018",
     debate=Debate(
         ksinr=4695, top="14.12", matter_key=_M_RAT_2026,
         positions=(

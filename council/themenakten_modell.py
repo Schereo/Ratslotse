@@ -190,6 +190,10 @@ class Fact:
     #: The session whose minutes state it (and the page), when no decision does.
     ksinr: int = 0
     page: int = 0
+    #: The attachment of ``matter_key`` that prints it, when the template
+    #: itself does not: the source opens ``page`` of it, labelled
+    #: ``source_label`` ("Satzung, Seite 1").
+    document_id: int = 0
 
 
 @dataclass(frozen=True)

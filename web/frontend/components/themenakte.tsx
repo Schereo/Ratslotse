@@ -174,11 +174,11 @@ export function ThemenakteKopf({ akte }: { akte: Themenakte }) {
           )}
           {/* The title stands on the picture: the lower part is darkened so
               its contrast does not hang on the rendering. */}
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[hsl(212_55%_9%/0.92)] via-[hsl(212_55%_9%/0.5)] via-40% to-transparent to-65%" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[hsl(212_55%_9%/0.92)] via-[hsl(212_55%_9%/0.6)] via-45% to-transparent to-85%" />
           {/* Wide, the stage is low and the kicker stands above the gradient:
               a soft shadow keeps it readable on a bright sky. */}
           <div className="absolute inset-x-0 bottom-0 p-4 text-white [text-shadow:0_1px_2px_hsl(212_55%_9%/0.6),0_0_14px_hsl(212_55%_9%/0.5)] @2xl/thema:p-5 @5xl/thema:p-7">
-            <p className="font-mono text-meta uppercase tracking-[0.07em] text-white/75">{kicker}</p>
+            <p className="font-mono text-meta uppercase tracking-[0.07em] text-white">{kicker}</p>
             <h1 className="mt-1 hyphens-auto font-display text-[26px] font-extrabold leading-[1.1] tracking-tight @2xl/thema:text-[32px] @5xl/thema:text-[44px] @5xl/thema:leading-[1.06]">
               {akte.title}
             </h1>
@@ -551,7 +551,8 @@ function BeitragZeile({ b, offen, wortlaut, onToggle }: {
 function FraktionZeile({ g, offen, wortlaute, onToggle }: {
   g: Fraktion; offen: Set<number>; wortlaute: Map<number, string>; onToggle: (nr: number) => void;
 }) {
-  const dot = parteiDot(g.party);
+  // A group of several parties has no colour of its own (DESIGNSPRACHE § 2).
+  const dot = /^gruppe\b/i.test(g.party) ? parteiDot("") : parteiDot(g.party);
   const haltung = HALTUNG_BADGE[g.stance];
   const n = g.beitraege.length;
   return (
@@ -964,7 +965,8 @@ export function ThemenakteTeilthemen({ akte }: { akte: Themenakte }) {
   return (
     <section aria-labelledby="themenakte-teilthemen">
       <AbschnittKopf id="themenakte-teilthemen" icon={FolderOpen} angabe={mengen(akte)}>Alle Unterlagen</AbschnittKopf>
-      <ul className="mt-3 grid grid-cols-2 gap-2 @3xl/thema:grid-cols-4">
+      {/* Three compartments share the row; four columns would leave a hole. */}
+      <ul className={cn("mt-3 grid grid-cols-2 gap-2", mit.length === 3 ? "@3xl/thema:grid-cols-3" : "@3xl/thema:grid-cols-4")}>
         {mit.map((t) => {
           const beschluesse = t.eintraege.filter((e) => e.art === "decision").length;
           const gross = beschluesse > 0 ? beschluesse : t.eintraege.length;

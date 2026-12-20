@@ -95,9 +95,10 @@ _KAPITEL = (
             )),
             ChapterPart("Wer verwaltet und wer die Aufsicht führt", (
                 "Die Stiftung ist rechtlich selbstständig. Sie gehört nicht zum Vermögen der "
-                "Stadt, wird aber von ihr verwaltet.[[antrag2015]] Zuständig sind Rat, "
-                "Verwaltungsausschuss und Oberbürgermeister; was die Verwaltung die Stadt "
-                "kostet, vor allem Personal, muss die Stiftung ersetzen.[[satzungstext:3]] "
+                "Stadt, wird aber von ihr verwaltet.[[antrag2015]] Zuständig sind nach dem "
+                "Kommunalverfassungsgesetz Rat, Verwaltungsausschuss und "
+                "Oberbürgermeister.[[satzung]] Was die Verwaltung die Stadt kostet, vor allem "
+                "Personal, muss die Stiftung ersetzen.[[satzungstext:3]] "
                 "Vermietung und Unterhaltung der Wohnungen übernimmt der Eigenbetrieb "
                 "Gebäudewirtschaft und Hochbau. Das Finanzamt prüft die Gemeinnützigkeit, die "
                 "Stiftungsaufsicht in Hannover den Erhalt des Vermögens.[[bericht2025:60]] "
@@ -123,7 +124,8 @@ _KAPITEL = (
             ChapterSource("fragen2018", "v:18/0827"),
             _Q_SATZUNGSTEXT,
             ChapterSource("einkommen", "v:15/0361"),
-            ChapterSource("antrag2015", "v:15/0636"),
+            ChapterSource("antrag2015", "v:15/0636",
+                          title="Stellungnahme der Verwaltung zur Satzungsänderung"),
             _Q_BERICHT_2025,
             ChapterSource("flaechen", "v:26/0807"),
             ChapterSource("anhoerung", "v:16/0186"),
@@ -156,15 +158,16 @@ _KAPITEL = (
             ChapterPart("Denkmalschutz", (
                 "Etwa 35 % der Mietfläche stehen unter Denkmalschutz.[[bericht2025:60]] Die "
                 "Siedlung am Schramperweg wurde im März 2019 als Baudenkmal "
-                "eingetragen.[[schramperweg31]] Eine Erhaltungssatzung der Stadt hatte die "
-                "Verwaltung 2018 für das falsche Mittel gehalten.[[ensemble]] Die Siedlung "
+                "eingetragen.[[schramperweg31]] Eine Erhaltungssatzung, mit der die Stadt das "
+                "Bild eines Gebiets schützen kann, hatte die Verwaltung 2018 für das falsche "
+                "Mittel gehalten.[[ensemble]] Die Siedlung "
                 "Großer Kuhlenweg/Kuhlenkamp hielten Landesamt und Untere Denkmalschutzbehörde "
                 "2013 nicht für schutzwürdig.[[bereisung]]"
             )),
             ChapterPart("Instandhaltung", (
                 "Seit 2014 werden frei werdende Wohnungen vor der Neuvermietung umfangreicher "
-                "renoviert oder saniert. Für die Bauunterhaltung sind seit 2023 insgesamt "
-                "463.650 € angesetzt; mit jedem fertigen Neubau sollen diese Kosten "
+                "renoviert oder saniert. Für die Bauunterhaltung stehen seit 2023 je Jahr "
+                "463.650 € im Haushalt; mit jedem fertigen Neubau sollen diese Kosten "
                 "sinken.[[haushalt2027:2]] Grundsätzlich will die Stiftung ihre Wohnungen und "
                 "Häuser grundlegend sanieren, soweit das wirtschaftlich vertretbar "
                 "ist.[[sachstand2026]]"
@@ -187,13 +190,15 @@ _KAPITEL = (
         parts=(
             ChapterPart("Der erste Anlauf", (
                 "2011 plante die Stiftung 70 bis 80 neue Wohnungen im Quartier Nadorst, auch als "
-                "Ersatz für die abgängigen viergeschossigen Laubenganghäuser. Nach Protesten "
+                "Ersatz für viergeschossige Laubenganghäuser am Ende ihrer Nutzungsdauer. Nach "
+                "Protesten "
                 "einer Bürgerinitiative wurde das Projekt 2012 gestoppt, obwohl das zuständige "
                 "Ministerium es für grundsätzlich zulässig erklärt hatte.[[entwicklung2018]]"
             )),
             ChapterPart("Das Konzept von 2017", (
                 "Sechs baugleiche Häuser aus den Jahren 1964 bis 1967 mit zusammen 96 Wohnungen "
-                "gelten als technisch abgängig und nicht mehr wirtschaftlich zu sanieren. Das "
+                "gelten als technisch abgängig, also am Ende ihrer Nutzungsdauer, und nicht "
+                "mehr wirtschaftlich zu sanieren. Das "
                 "Konzept sieht vor, sie nach und nach abzureißen und durch zwei- bis "
                 "dreigeschossige Neubauten zu ersetzen; die Verwaltung rechnete 2017 mit rund "
                 "12,7 Mio. €.[[konzept2017]] Für den Kauf eines Grundstücks bewilligte der Rat "
@@ -216,14 +221,23 @@ _KAPITEL = (
             )),
             ChapterPart("Kredite und Förderung", (
                 "Die Neubauten werden mit Förderkrediten der NBank finanziert, die einen Teil "
-                "der Schuld erlässt: 30 % der Darlehenssumme.[[bericht2025:63]] Für das Gebäude "
-                "Stiller Weg 3, 3a und 3b erhöhte der Rat 2024 mit einem Nachtragshaushalt die "
-                "Kreditermächtigung um 800.000 €. Baukosten und Technik waren teurer geworden, "
+                "der Schuld erlässt: 30 % der Darlehenssumme.[[bericht2025:63]] Dazu kommt "
+                "Wohnungsbauförderung der Stadt, die nach Baufortschritt ausgezahlt "
+                "wird.[[bericht2025:46]] Für den Neubau Stiller Weg 7 ging 2025 eine weitere "
+                "Rate von knapp 300.000 € ein.[[bericht2025:64]] Für das Gebäude Stiller Weg 3, "
+                "3a und 3b erhöhte der Rat 2024 mit einem Nachtragshaushalt den Betrag, bis zu "
+                "dem die Stiftung Kredite aufnehmen darf, um 800.000 €. Baukosten und Technik waren teurer geworden, "
                 "und ein Zuschussprogramm der KfW wie beim Neubau davor gab es "
                 "nicht.[[nachtrag2024:5]] Die Schulden der Stiftung sanken 2025 von "
                 "7.232.085 € auf 6.851.413 €.[[bericht2025:65]] Für 2027 sind keine neuen "
                 "Kredite geplant: Durch Neubauten und Sanierungen sinken die liquiden Mittel, "
                 "die Verwaltung will zunächst die finanzielle Lage betrachten.[[haushalt2027:2]]"
+            )),
+            ChapterPart("Das Vermögen", (
+                "Das Vermögen der Stiftung besteht aus ihren Immobilien, die mit rund "
+                "29,5 Mio. € in der Bilanz stehen.[[haushalt2027:2]] Ende 2025 finanzierte sie "
+                "sich zu 76,9 % aus eigenen Mitteln. Weil die Neubauten über Kredite bezahlt "
+                "werden, geht diese Eigenkapitalquote tendenziell zurück.[[bericht2025:66]]"
             )),
         ),
         sources=(
@@ -253,8 +267,11 @@ _KAPITEL = (
             )),
             ChapterPart("Welche Häuser", (
                 "Verkauft wird im Bieterverfahren gegen Höchstgebot. Der Finanzausschuss gab "
-                "2019 das Haus Schramperweg 33 frei.[[schramperweg33]] Der Rat beschloss 2020 "
-                "Bieterverfahren für Kuhlenkamp 67a und Großer Kuhlenweg 61.[[kuhlenweg]] Im "
+                "2019 das Haus Schramperweg 33 frei[[schramperweg33]] und stimmte im Dezember "
+                "2019 einem Bieterverfahren für Unterstraße 134 A/136 A zu, bei 3 Gegenstimmen "
+                "und 1 Enthaltung.[[unterstrasse]] Der Rat beschloss 2020 Bieterverfahren für "
+                "Kuhlenkamp 67a und Großer Kuhlenweg 61; für das Areal sollte zugleich ein "
+                "Bebauungsplan geprüft und vorbereitet werden.[[kuhlenweg]] Im "
                 "Oktober 2026 folgte Paul-Klee-Straße 4: Die Sanierung würde rund 218.000 € "
                 "kosten, davon etwa 80.000 € für die asbesthaltige Fassade und das "
                 "Dach.[[paulklee]]"
@@ -270,10 +287,13 @@ _KAPITEL = (
                 "erklärt, keine Gebäude zu verkaufen, in denen noch Mieter leben.[[rat2018:10]]"
             )),
             ChapterPart("Die Satzungsdebatte 2015", (
-                "Grüne und die Gruppe DIE LINKE./Piratenpartei wollten ein Kuratorium, das die "
-                "Mieter beteiligt.[[rat2015:13]] Die Linke hielt es zudem für rechtswidrig, "
-                "vorrangig Menschen mit eigenem Einkommen zu berücksichtigen.[[rat2015:14]] Die "
-                "SPD setzte stattdessen den Mieterbeirat durch.[[rat2015:12]]"
+                "Die Gruppe DIE LINKE./Piratenpartei wollte ein Kuratorium, ein Gremium, das "
+                "den Mieterinnen und Mietern Mitbestimmung gibt.[[rat2015:12]] Auch die Grünen "
+                "beantragten ein Kuratorium.[[rat2015:13]] Die Linke hielt es zudem für "
+                "rechtswidrig, vorrangig Menschen mit eigenem Einkommen zu "
+                "berücksichtigen.[[rat2015:14]] Beide Anträge lehnte der Rat ab.[[rat2015:17, rat2015:18]] "
+                "Angenommen wurde der Antrag der SPD für einen Beirat der Mieterinnen und "
+                "Mieter, mit 27 Ja-Stimmen bei 17 Enthaltungen.[[rat2015:19]]"
             )),
             ChapterPart("Öffentlich oder nichtöffentlich", (
                 "Nach einem Prüfauftrag stellte die Verwaltung 2018 fest: Angelegenheiten der "
@@ -288,10 +308,11 @@ _KAPITEL = (
             _Q_SATZUNGSTEXT,
             _Q_PAUL_KLEE,
             ChapterSource("schramperweg33", "v:19/0048"),
+            ChapterSource("unterstrasse", "v:19/0931"),
             ChapterSource("kuhlenweg", _M_KUHLENWEG),
-            ChapterSource("rat2020", ksinr=3464),
-            ChapterSource("rat2018", ksinr=2919),
-            ChapterSource("rat2015", ksinr=2275),
+            ChapterSource("rat2020", ksinr=3464, title="Debatte zum Verkauf am Großen Kuhlenweg"),
+            ChapterSource("rat2018", ksinr=2919, title="Debatte zur Entwicklung der Stiftung"),
+            ChapterSource("rat2015", ksinr=2275, title="Debatte zur neuen Satzung"),
             ChapterSource("oeffentlich", "v:18/0736"),
             _Q_ENTWICKLUNG_2018,
         ),
@@ -358,12 +379,17 @@ THEMENAKTE = Themenakte(
         ),
     ),
     facts=(
-        Fact("Rechtsform", "rechtlich selbstständige Stiftung des Privatrechts", _M_SATZUNG),
-        Fact("Gegründet", "Testament von Carl Hermann Klävemann, 12. Juni 1871", _M_SATZUNG),
+        Fact("Rechtsform", "rechtlich selbstständige Stiftung des Privatrechts", _M_SATZUNG,
+             document_id=_SATZUNGSTEXT, page=1, source_label="Satzung, Seite 1"),
+        Fact("Gegründet", "Testament von Carl Hermann Klävemann, 12. Juni 1871", _M_SATZUNG,
+             document_id=_SATZUNGSTEXT, page=1, source_label="Satzung, Seite 1"),
         Fact("Verwaltung", "Stadt Oldenburg; Vermietung durch den Eigenbetrieb "
-                           "Gebäudewirtschaft und Hochbau", _M_ABSCHLUSS_2025),
-        Fact("Aufsicht", "Stiftungsaufsicht des Landes Niedersachsen", _M_SATZUNG),
-        Fact("Gebäude", "95, davon 19 Mehrfamilienhäuser", _M_ABSCHLUSS_2025),
+                           "Gebäudewirtschaft und Hochbau", _M_ABSCHLUSS_2025,
+             document_id=_BERICHT_2025, page=60, source_label="Rechenschaftsbericht 2025, Seite 60"),
+        Fact("Aufsicht", "Stiftungsaufsicht des Landes Niedersachsen", _M_SATZUNG,
+             document_id=_SATZUNGSTEXT, page=3, source_label="Satzung, Seite 3"),
+        Fact("Gebäude", "95, davon 19 Mehrfamilienhäuser", _M_ABSCHLUSS_2025,
+             document_id=_BERICHT_2025, page=60, source_label="Rechenschaftsbericht 2025, Seite 60"),
         Fact("Mieterbeirat", "seit 2017, von den Mieterinnen und Mietern gewählt", "v:17/0236"),
     ),
     chapters=_KAPITEL,
@@ -377,7 +403,7 @@ THEMENAKTE = Themenakte(
             value="306", unit="Wohnungen",
             label="gehören der Stiftung, die meisten mit mehr als 50 m²",
             matter_key=_M_ABSCHLUSS_2025, kind="shares",
-            source_note="Rechenschaftsbericht 2025", document_id=_BERICHT_2025, page=65,
+            source_note="Rechenschaftsbericht 2025, Seite 65", document_id=_BERICHT_2025, page=65,
             note="Stand Ende 2025, zusammen 21.003 m² Wohnfläche.",
             parts=(
                 FigurePart("kleiner als 50 m²", 69, "69"),
@@ -391,7 +417,8 @@ THEMENAKTE = Themenakte(
             value="5,29", unit="€ je m²",
             label="betrug die durchschnittliche Miete 2025",
             matter_key=_M_ABSCHLUSS_2025, kind="bars",
-            source_note="Rechenschaftsbericht 2025", document_id=_BERICHT_2025, page=65,
+            source_note="Rechenschaftsbericht 2025, Seiten 65 und 66",
+            document_id=_BERICHT_2025, page=65,
             note="Rund ein Drittel der Mieten enthält Nebenkosten, weil alte Verträge sie "
                  "einschließen. Die Nettokaltmiete liegt darunter.",
             parts=(
@@ -404,15 +431,17 @@ THEMENAKTE = Themenakte(
         # 26/0492: "Jahresüberschuss von 699.865,89 Euro … ordentlichen
         # Ergebnis von 268.926,90 Euro und einem außerordentlichen Ergebnis
         # von 430.938,99 Euro"; 310200, p. 63: the extraordinary income is the
-        # NBank's repayment waiver.
+        # NBank's repayment waiver, the surplus goes to the reserves.
         KeyFigure(
             value="699.866", unit="€",
             label="Überschuss 2025, der größere Teil aus einem erlassenen Förderkredit",
             matter_key=_M_ABSCHLUSS_2025, kind="shares",
+            source_note="Rechenschaftsbericht 2025, Seite 63", document_id=_BERICHT_2025, page=63,
             note="Das außerordentliche Ergebnis ist ein Tilgungsnachlass der NBank. Der "
                  "Überschuss bleibt in der Stiftung und geht in ihre Rücklagen.",
             parts=(
-                FigurePart("ordentliches Ergebnis", 268926.90, "268.927 €"),
+                FigurePart("ordentliches Ergebnis", 268926.90, "268.927 €",
+                           matter_key=_M_ABSCHLUSS_2025),
                 FigurePart("außerordentliches Ergebnis", 430938.99, "430.939 €"),
             ),
         ),
@@ -449,6 +478,10 @@ THEMENAKTE = Themenakte(
                 "Gruppe DIE LINKE./Piratenpartei", "",
                 "Verlangt vor einem Verkauf einen Bebauungsplan und eine Gestaltungssatzung, "
                 "die den Charakter der Siedlung sichern."),
+            DebatePosition(
+                "Verwaltung", "",
+                "Schließt sich der SPD an: Ein Bebauungsplan könne als Satzung nicht "
+                "Bestandteil eines Kaufvertrags sein."),
         ),
     ),
     beispielfragen=(

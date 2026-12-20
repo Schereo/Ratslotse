@@ -516,8 +516,8 @@ iOS-Schrift.
   las sich leer und zugleich erschlagend (Tim, 19.12.2026). Von oben:
   - **Titelbild** aus den Unterlagen (Radius 18): Mono-Kicker „THEMA · STAND …“,
     Titel in Bricolage extrabold (26 / 32 / 44) und ein Satz stehen **auf** dem
-    Bild, dessen unteres Drittel dafür abgedunkelt ist (Nachtblau, Verlauf bis
-    65 % der Höhe) — der Kontrast hängt nicht am Rendering. Der **Bildnachweis
+    Bild, dessen unterer Teil dafür abgedunkelt ist (Nachtblau, Verlauf bis
+    85 % der Höhe; der Kicker in deckendem Weiß) — der Kontrast hängt nicht am Rendering. Der **Bildnachweis
     steht im Bild**, oben rechts auf Nachtblau 62 %, 11 px, als Link auf den
     Beschluss, an dem die Anlage hängt. Weitere Ansichten als kleine Bilder:
     ab `@5xl` rechts gestapelt, darunter als Viererreihe; ein Tipp tauscht das

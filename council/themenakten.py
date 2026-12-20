@@ -2954,13 +2954,21 @@ def debate_speeches(store: Any, debate: Debate) -> list[dict[str, Any]]:
     with the speaker's full name and group **of that day** (attendance list
     of the session — the register of persons only knows today's group), the
     office for members of the administration, and the passage of the minutes
-    (``wortlaut``, ``None`` where it cannot be assigned). A speech without a
-    named speaker ("Die Verwaltung erklärte …") is nobody's voice and stays
-    out."""
+    (``wortlaut``, ``None`` where it cannot be assigned). The stored minutes
+    name staff of the administration only as "Die Verwaltung": such a speech
+    stands under "Verwaltung" without a name. Any other speech without a named
+    speaker ("Mehrere Mitglieder …") is nobody's voice and stays out."""
     if not hasattr(store, "wortbeitraege_am_punkt"):
         return []
-    reden = [r for r in store.wortbeitraege_am_punkt(debate.ksinr, debate.top)
-             if _clean_text(r.get("text")) and str(r.get("speaker") or "").strip()]
+    reden = []
+    for r in store.wortbeitraege_am_punkt(debate.ksinr, debate.top):
+        text = _clean_text(r.get("text"))
+        if not text:
+            continue
+        if str(r.get("speaker") or "").strip():
+            reden.append((r, str(r["speaker"])))
+        elif text.startswith(minutes_passages.ADMINISTRATION + " "):
+            reden.append((r, minutes_passages.ADMINISTRATION))
     if not reden:
         return []
     anwesend: dict[str, list[dict[str, Any]]] = {}
@@ -2968,18 +2976,19 @@ def debate_speeches(store: Any, debate: Debate) -> list[dict[str, Any]]:
         anwesend.setdefault(minutes_passages.surname(a.get("name")), []).append(a)
     raw = store.protocol_raw_text(debate.ksinr) or ""
     wortlaute = minutes_passages.assign(
-        [r.get("speaker") for r in reden],
+        [sprecher for _, sprecher in reden],
         minutes_passages.passages(minutes_passages.point_section(raw, debate.top)))
     out: list[dict[str, Any]] = []
-    for nr, (r, wortlaut) in enumerate(zip(reden, wortlaute), start=1):
-        treffer = anwesend.get(minutes_passages.surname(r.get("speaker")), [])
+    for nr, ((r, sprecher), wortlaut) in enumerate(zip(reden, wortlaute), start=1):
+        ohne_namen = sprecher == minutes_passages.ADMINISTRATION
+        treffer = [] if ohne_namen else anwesend.get(minutes_passages.surname(sprecher), [])
         person = treffer[0] if len(treffer) == 1 else None
-        verwaltung = bool(person and person.get("role") == "administration")
+        verwaltung = ohne_namen or bool(person and person.get("role") == "administration")
         out.append({
             "nr": nr,
-            "name": str(person["name"]) if person else str(r.get("speaker") or ""),
+            "name": "Verwaltung" if ohne_namen else str(person["name"]) if person else sprecher,
             "party": "Verwaltung" if verwaltung else str((person or {}).get("party") or r.get("party") or ""),
-            "amt": minutes_passages.office(wortlaut, r.get("speaker")) if verwaltung else "",
+            "amt": minutes_passages.office(wortlaut, sprecher) if verwaltung and not ohne_namen else "",
             "text": _clean_text(r["text"]),
             "seite": int(r["page"]) if r.get("page") else None,
             "wortlaut": wortlaut,
@@ -3363,6 +3372,10 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
                 quelle = {"label": offen["label"].partition(" · ")[2] or offen["label"], "href": offen["href"]}
             else:
                 continue
+            if fact.document_id:
+                # The attachment prints it, not the template: open that page.
+                quelle = {"label": fact.source_label or quelle["label"],
+                          "href": _document_href(fact.document_id, fact.page)}
         elif fact.source_url:
             quelle = {"label": fact.source_label or "Quelle", "href": fact.source_url}
         elif fact.ksinr and (pq := _minutes_source(fact.ksinr, fact.page)) is not None:

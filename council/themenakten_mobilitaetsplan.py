@@ -94,6 +94,17 @@ _KAPITEL = (
         title="Die Teilkonzepte und was daraus wurde",
         question="Was ist geplant, was ist umgesetzt, und was verzögert sich?",
         parts=(
+            ChapterPart("Was der Rat 2023 ergänzt hat", (
+                "Mit dem Plan nahm der Rat am 26.06.2023 einen Änderungsantrag von Grünen und "
+                "SPD an, bei 17 Gegenstimmen: Die Fahrgasse von Fahrradstraßen soll "
+                "grundsätzlich mindestens 4 Meter breit sein.[[rat2023:28]] Ein weiteres "
+                "Teilkonzept für Zufußgehende kommt hinzu, und die Folgen für den Verkehr in "
+                "der Innenstadt werden regelmäßig ausgewertet.[[rat2023:29]] Im November 2023 "
+                "beauftragte der Rat ein neues Teilkonzept zur Neuaufteilung des Straßenraums "
+                "am Beispiel der Straße Damm und die technische Planung für den Wallring, bei "
+                "14 Gegenstimmen. Vorrang erhielten Radverkehr, Ladeinfrastruktur und "
+                "Mobilitätsstationen.[[vorgehen]]"
+            )),
             ChapterPart("Die Auswahl", (
                 "Die Gutachterbüros hatten mehr als 250 einzelne Maßnahmen vorgeschlagen. Der "
                 "Rat wählte im Mai 2024 rund 70 aus, mit deren Umsetzung bis spätestens 2030 "
@@ -120,7 +131,8 @@ _KAPITEL = (
                 "dafür 104.525,16 € zusätzlich beantragt, gedeckt aus dem Ansatz für die "
                 "Premiumrouten.[[wallring]] Mit dem Teilkonzept für die Straße Damm konnte "
                 "die Verwaltung bis zum Frühjahr 2026 wegen personeller Engpässe nicht "
-                "beginnen.[[stand2026]]"
+                "beginnen.[[stand2026]] Nach ihrer Auskunft vom Oktober 2026 soll die Planung "
+                "dafür voraussichtlich 2027 beauftragt werden.[[rat2026:5]]"
             )),
             ChapterPart("Carsharing, Laden, Parken", (
                 "Für Carsharing-Stellflächen im öffentlichen Raum vergab die Stadt in einer "
@@ -130,6 +142,15 @@ _KAPITEL = (
                 "je Quartal. Die Bewohnerparkzone Haarenesch gilt seit dem "
                 "01.01.2026.[[stand2026]] Die im Februar 2023 beschlossene Änderung der "
                 "Parkgebühren ist ausdrücklich nicht Teil des Plans.[[beschluss]]"
+            )),
+            ChapterPart("Park & Ride, Bahn und Fußverkehr", (
+                "An fünf Standorten entstanden 2025 Abstellplätze für Bike & Ride, weitere "
+                "sollen 2026 folgen. Für mehr Park & Ride strebt die Stadt eine Kooperation "
+                "mit den Gemeinden Wardenburg und Hatten an. Die Landesnahverkehrsgesellschaft "
+                "hält einen Bahnhaltepunkt Ofenerdiek für prüfwürdig; ein möglicher Haltepunkt "
+                "Kreyenbrück-Bümmerstede/Krusenbusch ist in der Diskussion. Das Teilkonzept "
+                "Fußverkehr ist verzögert, weil eine Stelle dafür noch nicht besetzt werden "
+                "konnte.[[stand2026]]"
             )),
         ),
         sources=(
@@ -141,6 +162,9 @@ _KAPITEL = (
             _Q_PLAN,
             ChapterSource("wallring", "v:26/0861"),
             _Q_BESCHLUSS,
+            ChapterSource("rat2023", ksinr=4089, title="Mobilitätsplan Oldenburg 2030, Beschluss"),
+            ChapterSource("vorgehen", "v:23/0867"),
+            ChapterSource("rat2026", ksinr=4708, title="Einwohnerfragestunde"),
         ),
     ),
     Chapter(
@@ -173,7 +197,8 @@ _KAPITEL = (
             )),
             ChapterPart("Die Frist der EU", (
                 "Oldenburg ist einer von sieben städtischen Verkehrsknoten Niedersachsens im "
-                "transeuropäischen Verkehrsnetz. Sie müssen bis Ende 2027 einen "
+                "transeuropäischen Verkehrsnetz, dem Netz der wichtigsten Verkehrswege der EU. "
+                "Sie müssen bis Ende 2027 einen "
                 "Mobilitätsplan nach den Leitlinien der EU erstellen. Die Stadt geht davon "
                 "aus, dass der Mobilitätsplan 2030 die wesentlichen Anforderungen erfüllt; "
                 "die Checkliste für die Prüfung lag im Frühjahr 2026 noch nicht vor.[[sump]]"
@@ -215,8 +240,8 @@ THEMENAKTE = Themenakte(
     public_blocks=(
         TextBlock(
             "Was geplant ist",
-            "Sechs Teilkonzepte: Radverkehr mit Premiumrouten und Fahrradstraßen, "
-            "Parkraummanagement, eine durchgängige Busspur auf dem Wallring, "
+            "Sechs Teilkonzepte: Radverkehr mit Premiumrouten und Fahrradstraßen, Regeln "
+            "für das Parken, eine durchgängige Busspur auf dem Wallring, "
             "Mobilitätsstationen, Ladepunkte für Elektroautos sowie Park & Ride und "
             "Bike & Ride. Weitere kommen hinzu, etwa zur Straße Damm und zum Fußverkehr.",
             chapter="teilkonzepte",

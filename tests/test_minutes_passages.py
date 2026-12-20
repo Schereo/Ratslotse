@@ -84,18 +84,24 @@ def test_nothing_from_neighbouring_points_or_the_result():
     assert mp.point_section(MINUTES, "9") == ""
 
 
-def test_an_unnamed_administration_paragraph_ends_the_passage():
+def test_an_unnamed_administration_paragraph_is_a_passage_of_its_own():
     # The stored minutes name staff only as "Die Verwaltung": its paragraph
-    # must not hang under the council member who spoke before.
+    # must not hang under the council member who spoke before — and must not
+    # go to the member it names in its opening words.
     section = (
         "Ratsherr Erster hebt hervor, dass der Verkauf nötig sei.\n\n"
         "Die Verwaltung habe das stets bestätigt, so der Ratsherr.\n\n"
         "Die Verwaltung schließt sich den Ausführungen von Ratsherrn Erster an.\n\n"
         "Ergänzend führt er aus, dass ein Plan kein Vertragsteil sein dürfe.\n\n"
-        "Ratsfrau Zweite widerspricht.\n"
+        "Ratsfrau Zweite widerspricht.\n\n"
+        "Ratsherr Erster bleibt dabei.\n"
     )
-    assert mp.passages(section) == [
-        "Ratsherr Erster hebt hervor, dass der Verkauf nötig sei.\n\n"
-        "Die Verwaltung habe das stets bestätigt, so der Ratsherr.",
-        "Ratsfrau Zweite widerspricht.",
-    ]
+    erster = ("Ratsherr Erster hebt hervor, dass der Verkauf nötig sei.\n\n"
+              "Die Verwaltung habe das stets bestätigt, so der Ratsherr.")
+    verwaltung = ("Die Verwaltung schließt sich den Ausführungen von Ratsherrn Erster an.\n\n"
+                  "Ergänzend führt er aus, dass ein Plan kein Vertragsteil sein dürfe.")
+    found = mp.passages(section)
+    assert found == [erster, verwaltung, "Ratsfrau Zweite widerspricht.", "Ratsherr Erster bleibt dabei."]
+    assert mp.assign(["Erster", mp.ADMINISTRATION, "Zweite", "Erster"], found) == found
+    # Without a stored speech of the administration its passage goes to nobody.
+    assert mp.assign(["Erster", "Erster"], found) == [erster, "Ratsherr Erster bleibt dabei."]
