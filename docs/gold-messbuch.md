@@ -444,6 +444,93 @@ gibt es keine Quelle, aus der sich ein Fall maschinell prüfen lässt; sie
 müssen von Hand gebaut werden. Fragen außerhalb der Ratsdaten gehören nicht
 in einen Faktensatz.
 
+## Verbesserungsschleife `dez19-pipeline` (19./20.12.2026)
+
+Die erste Schleife nach `eval/SCHLEIFE.md`: Budget 25 $, Weg „Frag den Rat“,
+alle 301 Fälle (36 Kern, 265 breit), Richter Gemini Neon medium über das Abo,
+jede Seite zweimal gemessen, lokal mit `scripts/messstand.py ask --satz alle
+--parallel 4`. Das Kassenbuch liegt in `eval/schleifen/dez19-pipeline.json`.
+
+**Woher die Ideen kamen.** Drei Sammler bekamen denselben Auftrag — die
+Beschreibung der Pipeline, die Fehlfälle der Optimierungsmenge, Code-Auszüge,
+kein Zugriff aufs Repo und kein Holdout-Fall: Claude, GPT-6.3 Astra und Gemini
+Neon. Beide Außenstehenden nannten unabhängig als Erstes dasselbe wie die
+eigene Auszählung: Der Beschlusstext und das Abstimmungsergebnis fehlen im
+Kontext. Gezählt, ohne einen Aufruf: Von 795 Gold-Zitaten steht keines in der
+bisherigen Kontextzeile, 552 stehen in den ersten 1.500 Zeichen des
+Beschlusstexts; 223 verfehlte Fakten standen dort, während der Beschluss im
+Prompt war.
+
+**Runde 1 — angenommen.** Vier Änderungen, zusammen gemessen, weil jede der
+drei schmalen allein unter der Streuung bliebe:
+
+1. Die Kontextzeile trägt den Wortlaut des Beschlusses (1.500 Zeichen für die
+   ersten acht Treffer, 500 für die übrigen) und das Abstimmungsergebnis.
+2. Bei einer Anschlussfrage sieht das Antwortmodell die Frage so, wie die
+   Analyse sie aufgelöst hat — bisher sah es nur „Und woher kommt das Geld?“.
+3. Eine Themenakte verdrängt die obersten zehn Suchtreffer nicht mehr aus dem
+   Prompt (Stadion: der gesuchte Beschluss lag auf Platz 1–9 und fehlte).
+4. Eine Ortsfrage sucht in allen Beschlüssen des Orts statt in den jüngsten 120
+   (Fliegerhorst hat 610, die Innenstadt 1.108).
+
+| | Ausgang (zwei Läufe) | Runde 1 (zwei Läufe) | Schwelle |
+|---|---:|---:|---:|
+| Bestanden, alle 301 | 225 und 227 | 259 und 258 | |
+| Optimierung (216): bestanden | 75 % | 86 % | |
+| Optimierung: Kernfakten | 80 % | 92 % | 4,6 Pp |
+| Optimierung: Abdeckung | 53 % | 65 % | 3,1 Pp |
+| Optimierung: Kontext-Recall | 90 % | 94 % | 3,3 Pp |
+| Optimierung: Verstöße je Lauf | 3,5 | 5,5 | |
+| Holdout (85): bestanden | 76 % | 85 % | |
+| Holdout: Kernfakten | 81 % | 92 % | 8,1 Pp |
+| Holdout: Abdeckung | 55 % | 69 % | 5,7 Pp |
+| Holdout: Verstöße je Lauf | 1,0 | 2,0 | |
+
+Die Antworten sind nicht länger geworden (123 → 124 Wörter im Mittel). Nach
+Form, Optimierungsmenge, bestandene Fälle aus je zwei Läufen:
+
+| Form | Ausgang | Runde 1 | von |
+|---|---:|---:|---:|
+| ein Beschluss | 136 | 150 | 172 |
+| Folgefrage | 39 | 54 | 58 |
+| falsche Annahme | 43 | 52 | 56 |
+| Vergleich über Jahre | 16 | 24 | 32 |
+| Kernsatz | 24 | 29 | 48 |
+| Antrag | 31 | 31 | 32 |
+| Sitzung | 25 | 25 | 26 |
+| Stand | 8 | 8 | 8 |
+
+Von Hand gelesen (Optimierungsmenge): 23 Fälle fallen im Ausgang zweimal durch
+und bestehen jetzt zweimal — die Antwort nennt die Einzelheit aus dem
+Beschlusstext („Getreide, Brot und Backwaren, Milchprodukte ohne Käse“ statt
+„dazu habe ich keinen Beschluss gefunden“), das Abstimmungsergebnis
+(„einstimmig“ statt „ein Abstimmungsergebnis ist nicht genannt“) oder bleibt
+bei der Sache der Anschlussfrage (die Kita statt der Schießbahn).
+
+- **Eine Nebenwirkung.** Vier Fälle bestehen im Ausgang zweimal und fallen
+  jetzt zweimal durch, alle aus demselben Grund: Die Antwort schreibt „Der Rat
+  beschloss …“, wo ein Ausschuss entschieden hat (Wertstoffhöfe: der
+  Betriebsausschuss). Das erklärt auch die zwei zusätzlichen Verstöße je Lauf.
+  Die Formulierung stammt aus der Altstand-Regel („wann der Rat zuletzt dazu
+  entschieden hat“); mit dem Wortlaut im Kontext folgt das Modell ihr öfter.
+  Runde 2 nimmt sich das vor.
+- **Zwei Gold-Fälle sind falsch** und bleiben bis zur Korrektur außerhalb der
+  Schleife stehen: `folge-22-0150` (F4/X2 — der Rat hat die Kofinanzierung am
+  30.05.2022 beschlossen, Beschluss 17002) und `vergleich-d6531806` (X1/F4 —
+  der Rat hat den Wirtschaftsplan 2024 am 18.12.2023 beschlossen, Beschluss
+  18202). Beide zählen in den Läufen als Verstoß.
+- **Was durchfällt, hat keine gemeinsame Ursache mehr:** eine Zahl aus einer
+  Pressemitteilung fehlt, ein Wortbeitrag wird nicht gefunden, der jüngste
+  Windenergie-Beschluss liegt auf Suchplatz 51, „Stadtkasse im Minus“ führt
+  nicht zu den Jahresabschlüssen, und einmal liest das Modell die Ablehnung
+  einer Streichung als Ablehnung der Sache.
+
+**Was es kostet.** Ein Lauf über alle 301 Fälle kostet auf dem lokalen
+Schlüssel 1,07 $ (0,35 ct je Antwort samt Analyse und Nachrecherche), der
+Richter über das Abo nichts. Das Notebook ist die Bremse: Der Reranker läuft
+auf der CPU, drei Server zusammen schaffen etwa zehn Fälle in der Minute, ganz
+gleich wie viele Läufe parallel laufen — ein Paar dauert gut eine Stunde.
+
 ## Zeit bis zum ersten Wort (Prod, 09.11.2026)
 
 | | Erstes Wort (Median) | Gesamt (Median) | Analyse | Suche (davon Rerank) | Notizen |

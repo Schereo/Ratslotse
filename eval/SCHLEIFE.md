@@ -128,7 +128,7 @@ python scripts/lokale_daten.py hol --voll      # once, ~1.5 GB, without user tab
 python scripts/lokale_daten.py setz --voll     # into data/ of THIS worktree
 python scripts/saat_konten.py                  # made-up accounts for the token
 python scripts/messstand.py stand              # ready?
-python scripts/messstand.py ask  --label <name> [--satz kern|breit|alle] [--nur id,id] [--ohne-richter]
+python scripts/messstand.py ask  --label <name> [--satz kern|breit|alle] [--nur id,id] [--ohne-richter] [--parallel 4]
 python scripts/messstand.py deep --label <name> [--nur id,id]                    # Recherche
 ```
 
@@ -151,6 +151,12 @@ measure locally.
 
 Local runs write a run card into `eval/runs/<benchmark>/`. Commit the cards
 of an accepted round with its pull request; delete the others.
+
+`--parallel` asks several cases at once (the measuring account is exempt from
+the rate limit). It saves waiting, not work: the reranker runs on the CPU, and
+measured on 19.12.2026 three servers on one notebook answered about ten cases
+a minute together, however the runs were spread. A pair of runs over all 301
+cases takes a good hour; a worktree per side lets both sides run at once.
 
 The local key pays for these runs. Measured on 19.12.2026: an answer of
 "Frag den Rat" costs 0.3 ct, the fact judge (Claude Opus) 2.5 ct per case, a
@@ -221,6 +227,10 @@ it — no prompt with user input.
 4. **One hypothesis, one change.** A cause that explains several failures, and
    the smallest change that addresses it. Not a fix for one case: a rule that
    names a case's street or person is overfitting by construction.
+   Several narrow changes may share a round when each alone would stay under
+   the noise (three to five cases of 216 are less than two points). Then say
+   which cases each one is meant for and read exactly those afterwards — the
+   verdict is on the bundle, the attribution is by hand.
 5. **Candidate.** Two runs of the changed code on the same data copy.
 6. **Verdict.**
    `python eval/schleife.py runde <loop> --aenderung "…" --zweig <branch> --basis … --kandidat … [--lesewert]`
