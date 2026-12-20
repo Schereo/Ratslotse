@@ -69,7 +69,7 @@ from eval.run_assistant import erfundene_zahlen  # noqa: E402
 from eval.run_qa import resolve_expected  # noqa: E402
 from kern import llm  # noqa: E402
 
-#: So viele Beschlüsse bekommt das Modell. Kleiner als ``QA_ANSWER_N`` (20)
+#: So viele Beschlüsse bekommt das Modell. Kleiner als ``QA_ANSWER_N`` (30)
 #: im Endpunkt: Ohne Reranker sind die BM25-Ablenker schwächer als die echten,
 #: und zwölf reichen, um das Modell zwischen Treffern wählen zu lassen.
 KONTEXT_N = 12
