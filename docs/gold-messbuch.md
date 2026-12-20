@@ -551,7 +551,10 @@ keine gemeinsame Ursache. Zwei Lehren für die nächste:
   Stand, auf dem sie aufbaut, nicht mit dem Ausgang.
 - Das Urteil sieht nichts unter etwa fünf Fällen (Schwelle 2 bis 2,5 Pp bei
   den Kernfakten). Eine Korrektur für vier Fälle braucht einen anderen Beleg:
-  die vorher benannten Fälle, vorher und nachher, in jedem Lauf.
+  die vorher benannten Fälle, vorher und nachher, in jedem Lauf — und daneben
+  die Fälle, die in die andere Richtung gehen. In Runde 3 standen den vier
+  reparierten vier verlorene gegenüber; wer nur die benannten liest, sieht
+  einen Gewinn, den es im Ganzen nicht gibt.
 
 **Was es kostet.** Die Schleife hat 11,38 $ der 25 $ verbraucht (`llm_usage`):
 zehn volle Läufe, ein abgebrochener, 109 Fälle in sechs Proben. Ein Lauf über
