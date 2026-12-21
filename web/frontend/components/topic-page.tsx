@@ -415,9 +415,9 @@ function YearColumns({ years }: { years: YearCount[] }) {
   const labelled = (i: number) => i === last || (i % every === 0 && last - i >= Math.min(every, 3));
   const columns = { gridTemplateColumns: `repeat(${inOrder.length}, minmax(0, 1fr))` };
   return (
-    <figure className="mt-3 @4xl/thema:hidden" role="img"
+    <div className="mt-3 @4xl/thema:hidden" role="img"
       aria-label={`Vorgänge je Jahr: ${inOrder.map((y) => `${y.year}: ${y.n}`).join(", ")}`}>
-      <figcaption className="text-meta text-muted-foreground" aria-hidden>Vorgänge je Jahr</figcaption>
+      <p className="text-meta text-muted-foreground" aria-hidden>Vorgänge je Jahr</p>
       <div className="mt-6 grid h-16 items-end gap-[3px] border-b border-border" style={columns} aria-hidden>
         {inOrder.map((y, i) => (
           <span key={y.year} className="relative block rounded-t-[2px] bg-primary/60" style={{ height: `${(y.n / max) * 100}%` }}>
@@ -432,7 +432,7 @@ function YearColumns({ years }: { years: YearCount[] }) {
           </span>
         ))}
       </div>
-    </figure>
+    </div>
   );
 }
 
