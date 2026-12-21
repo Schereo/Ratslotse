@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, BarChart3, BookOpen, ChevronDown, ExternalLink, Flag, FolderOpen,
+  ArrowRight, ArrowUpRight, BarChart3, BookOpen, BookOpenCheck, ChevronDown, ExternalLink, Flag, FolderOpen,
   Library, MessagesSquare, Route, type LucideIcon,
 } from "lucide-react";
 import { OutcomeDot } from "@/components/decision-ui";
@@ -43,6 +43,10 @@ type Kapitel = Themenakte["kapitel"][number];
 type Zitat = Kapitel["teile"][number]["zeilen"][number]["quellen"][number];
 type Teilthema = Themenakte["teilthemen"][number];
 type Eintrag = Teilthema["eintraege"][number];
+type Grundlage = NonNullable<Themenakte["grundlage"]>;
+type GrundlageListen = ApiAntwort<"/council/themenakte/{key}/grundlage">;
+type GrundlageDebatte = GrundlageListen["debatten"][number];
+type GrundlageAnlage = GrundlageListen["anlagen"][number];
 
 const zahl = (n: number) => n.toLocaleString("de-DE");
 
@@ -1025,6 +1029,217 @@ export function ThemenakteTeilthemen({ akte }: { akte: Themenakte }) {
   );
 }
 
+/** How many pages of an attachment could be read: „121 Seiten, davon 21
+ *  lesbar“ — a scanned page has no text and counts as not read. */
+function seitenAngabe(a: GrundlageAnlage): string {
+  const seiten = a.seiten === 1 ? "1 Seite" : `${zahl(a.seiten)} Seiten`;
+  if (a.gelesen >= a.seiten) return seiten;
+  return a.gelesen === 0 ? `${seiten}, Scan ohne Text` : `${seiten}, davon ${zahl(a.gelesen)} lesbar`;
+}
+
+const GRUNDLAGE_ZEILE = "group/gz flex min-h-11 w-full items-start gap-3 px-4 py-3 text-left outline-none transition-colors hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary aria-expanded:bg-primary/5 @3xl/thema:px-6";
+
+/** One debate of the register: the point of a session, and — opened — what
+ *  it was about, who said what and how it ended. */
+function GrundlageDebatteZeile({ d }: { d: GrundlageDebatte }) {
+  const [offen, setOffen] = useState(false);
+  const id = `grundlage-debatte-${d.id}`;
+  return (
+    <li className="min-w-0">
+      <button type="button" onClick={() => setOffen((o) => !o)} aria-expanded={offen} aria-controls={id} className={GRUNDLAGE_ZEILE}>
+        <span className="hidden w-[5.25rem] shrink-0 pt-px font-mono text-meta text-muted-foreground sm:block">{datumKurz(d.date)}</span>
+        <span className="min-w-0 flex-1">
+          <span className={cn("block text-pretty text-quelle font-medium", offen ? "text-primary" : "text-foreground group-hover/gz:text-primary")}>{d.title}</span>
+          <span className="mt-0.5 block text-meta text-muted-foreground">
+            <span className="font-mono sm:hidden">{datumKurz(d.date)} · </span>
+            {d.committee} · {d.beitraege === 1 ? "1 Wortbeitrag" : `${zahl(d.beitraege)} Wortbeiträge`}
+          </span>
+        </span>
+        <ChevronDown className={cn("mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform", offen && "rotate-180 text-primary")} aria-hidden />
+      </button>
+      {offen && (
+        <div id={id} className="border-t border-border/70 bg-background/60 px-4 pb-4 pt-3 sm:pl-[calc(5.25rem+1.75rem)] @3xl/thema:px-6 @3xl/thema:sm:pl-[calc(5.25rem+2.25rem)]">
+          <p className="max-w-[72ch] text-pretty text-quelle text-foreground">{d.worum}</p>
+          <dl className="mt-3 max-w-[72ch] space-y-2.5">
+            {d.positionen.map((p, i) => {
+              const dot = /^gruppe\b/i.test(p.fraktion) ? parteiDot("") : parteiDot(p.fraktion);
+              return (
+                <div key={i}>
+                  <dt className="flex items-start gap-2 text-sm font-semibold text-foreground">
+                    <span aria-hidden className="mt-[0.4rem] h-2 w-2 shrink-0 rounded-full ring-1 ring-foreground/20" style={{ backgroundColor: dot.bg }} />
+                    {p.fraktion}
+                  </dt>
+                  <dd className="pl-4 text-pretty text-sm leading-relaxed text-foreground">{p.satz}</dd>
+                </div>
+              );
+            })}
+          </dl>
+          {d.ergebnis && <p className="mt-3 max-w-[72ch] text-pretty text-sm text-foreground"><span className="font-semibold">Ergebnis: </span>{d.ergebnis}</p>}
+          <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+            <QuelleLink label="Tagesordnungspunkt" href={d.href} />
+            <QuelleLink label={d.seite ? `Protokoll, S. ${d.seite}` : "Protokoll"} href={d.protokoll_href} />
+          </p>
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** One attachment of the register: what it is, and — opened — what stands on
+ *  which pages. Every page range opens the attachment at that page. */
+function GrundlageAnlageZeile({ a }: { a: GrundlageAnlage }) {
+  const [offen, setOffen] = useState(false);
+  const id = `grundlage-anlage-${a.id}`;
+  return (
+    <li className="min-w-0">
+      <button type="button" onClick={() => setOffen((o) => !o)} aria-expanded={offen} aria-controls={id} className={GRUNDLAGE_ZEILE}>
+        <span className="min-w-0 flex-1">
+          <span className={cn("block text-pretty text-quelle font-medium", offen ? "text-primary" : "text-foreground group-hover/gz:text-primary")}>{a.title}</span>
+          <span className="mt-0.5 block text-meta text-muted-foreground">
+            {[a.vorlage && `Vorlage ${a.vorlage}`, a.art, seitenAngabe(a)].filter(Boolean).join(" · ")}
+          </span>
+        </span>
+        <ChevronDown className={cn("mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform", offen && "rotate-180 text-primary")} aria-hidden />
+      </button>
+      {offen && (
+        <div id={id} className="border-t border-border/70 bg-background/60 px-4 pb-4 pt-3 @3xl/thema:px-6">
+          <p className="max-w-[72ch] text-pretty text-quelle text-foreground">{a.worum}</p>
+          {a.abschnitte.length > 0 && (
+            <ol className="mt-3 divide-y divide-border/70 border-y border-border/70">
+              {a.abschnitte.map((g) => (
+                <li key={g.von} className="grid gap-x-4 gap-y-0.5 py-2.5 sm:grid-cols-[7.5rem_minmax(0,1fr)]">
+                  <a href={g.href} target="_blank" rel="noopener noreferrer"
+                    className="inline-block min-h-6 whitespace-nowrap font-mono text-meta leading-6 text-primary hover:underline">
+                    S. {g.von === g.bis ? g.von : `${g.von}–${g.bis}`}
+                    <ArrowUpRight className="ml-0.5 inline h-3 w-3 -translate-y-px" aria-hidden />
+                    <span className="sr-only"> (öffnet in neuem Tab)</span>
+                  </a>
+                  <span className="min-w-0 max-w-[72ch]">
+                    <span className="block text-sm font-semibold text-foreground">{g.thema}</span>
+                    <span className="block text-pretty text-sm leading-relaxed text-foreground">{g.inhalt}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+          <p className="mt-2"><QuelleLink label="Anlage im Ratsinfo" href={a.href} /></p>
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** How many rows a long list shows before „Alle … zeigen“. */
+const GRUNDLAGE_ANFANG = 8;
+
+/** The foot of the page: what it was written from. Every debate on the
+ *  topic and every attachment of its templates was read through
+ *  (council/themenakten_grundlage.py); the figures are the size of that
+ *  reading — a page that several attachments carry counts once — and the two lists — folded, fetched on first opening — say what
+ *  was said where and what stands on which pages. The summaries are
+ *  generated, hence the mark at the head. */
+export function ThemenakteGrundlage({ akte }: { akte: Themenakte }) {
+  const g: Grundlage | null = akte.grundlage ?? null;
+  const [offen, setOffen] = useState<"debatten" | "anlagen" | null>(null);
+  const [listen, setListen] = useState<GrundlageListen | null>(null);
+  const [fehler, setFehler] = useState(false);
+  const [alle, setAlle] = useState({ debatten: false, anlagen: false });
+  const holt = useRef(false);
+  if (!g) return null;
+  const waehle = (was: "debatten" | "anlagen") => {
+    setOffen((alt) => (alt === was ? null : was));
+    if (listen || holt.current) return;
+    holt.current = true;
+    setFehler(false);
+    api.get<GrundlageListen>(`/council/themenakte/${encodeURIComponent(akte.key)}/grundlage`)
+      .then(setListen)
+      .catch(() => setFehler(true))
+      .finally(() => { holt.current = false; });
+  };
+  const zahlen: [number, string, string][] = [
+    [g.debatten, g.debatten === 1 ? "Debatte" : "Debatten",
+      `in ${zahl(g.sitzungen)} ${g.sitzungen === 1 ? "Sitzung" : "Sitzungen"} von ${zahl(g.gremien)} ${g.gremien === 1 ? "Gremium" : "Gremien"}`],
+    [g.wortbeitraege, g.wortbeitraege === 1 ? "Wortbeitrag" : "Wortbeiträge", "aus den Protokollen"],
+    [g.anlagen, g.anlagen === 1 ? "Anlage" : "Anlagen", "zu den Vorlagen des Themas"],
+    [g.seiten_gelesen, g.seiten_gelesen === 1 ? "Seite gelesen" : "Seiten gelesen",
+      g.seiten_ohne_text > 0 ? `${zahl(g.seiten_ohne_text)} weitere sind Scans ohne Text` : "jede Seite der Anlagen"],
+  ];
+  const faecher = [
+    { key: "debatten" as const, label: "Alle Debatten", n: g.debatten, satz: "Worum es ging, wer was sagte, wie es ausging" },
+    { key: "anlagen" as const, label: "Alle Anlagen", n: g.anlagen, satz: "Was auf welchen Seiten steht" },
+  ].filter((f) => f.n > 0);
+  const zeilen = offen === "debatten" ? listen?.debatten ?? [] : listen?.anlagen ?? [];
+  const sichtbar = offen && !alle[offen] ? zeilen.slice(0, GRUNDLAGE_ANFANG) : zeilen;
+  return (
+    <section aria-labelledby="themenakte-grundlage">
+      <AbschnittKopf id="themenakte-grundlage" icon={BookOpenCheck}>
+        Grundlage dieser Seite
+        <KiStern className={STERN} text="Die Zusammenfassungen der Debatten und Anlagen sind automatisch erstellt. Verbindlich sind die Protokolle und Unterlagen im Ratsinfo." />
+      </AbschnittKopf>
+      <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <dl className="grid grid-cols-2 gap-px bg-border @3xl/thema:grid-cols-4">
+          {zahlen.map(([n, wort, dazu]) => (
+            <div key={wort} className="flex flex-col-reverse justify-end bg-card px-4 py-4 @3xl/thema:px-6 @3xl/thema:py-5">
+              <dd className="mt-1 text-pretty text-meta text-muted-foreground">{dazu}</dd>
+              <dt className="text-sm font-medium text-foreground">
+                <span className="block font-display text-[1.75rem] font-bold leading-none tracking-tight text-primary tabular-nums @3xl/thema:text-4xl">{zahl(n)}</span>
+                <span className="mt-1.5 block">{wort}</span>
+              </dt>
+            </div>
+          ))}
+        </dl>
+        <ul className="divide-y divide-border border-t border-border">
+          {faecher.map((f) => {
+            const auf = offen === f.key;
+            return (
+              <li key={f.key} className="min-w-0">
+                <h3>
+                  <button type="button" onClick={() => waehle(f.key)} aria-expanded={auf} aria-controls={`grundlage-${f.key}`}
+                    className="group/fach flex min-h-11 w-full items-center gap-3 px-4 py-3.5 text-left outline-none transition-colors hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary aria-expanded:bg-primary/5 @3xl/thema:px-6">
+                    <span className="min-w-0 flex-1">
+                      <span className={cn("font-display text-lg font-bold leading-tight", auf ? "text-primary" : "text-foreground group-hover/fach:text-primary")}>{f.label}</span>
+                      <span className="ml-2 font-mono text-meta font-normal tabular-nums text-muted-foreground">{zahl(f.n)}</span>
+                      <span className="block font-sans text-hinweis font-normal text-muted-foreground">{f.satz}</span>
+                    </span>
+                    <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", auf && "rotate-180 text-primary")} aria-hidden />
+                  </button>
+                </h3>
+                {auf && (
+                  <div id={`grundlage-${f.key}`} className="border-t border-border">
+                    {!listen && (
+                      <p role="status" className="px-4 py-4 text-sm text-muted-foreground @3xl/thema:px-6">
+                        {fehler ? "Die Liste lädt gerade nicht." : "Lädt …"}
+                      </p>
+                    )}
+                    {listen && (
+                      <>
+                        <ul className="divide-y divide-border/70">
+                          {f.key === "debatten"
+                            ? (sichtbar as GrundlageDebatte[]).map((d) => <GrundlageDebatteZeile key={d.id} d={d} />)
+                            : (sichtbar as GrundlageAnlage[]).map((a) => <GrundlageAnlageZeile key={a.id} a={a} />)}
+                        </ul>
+                        {zeilen.length > sichtbar.length && (
+                          <p className="border-t border-border/70 px-4 py-1.5 @3xl/thema:px-6">
+                            <button type="button" onClick={() => setAlle((alt) => ({ ...alt, [f.key]: true }))}
+                              className="-ml-1.5 inline-flex min-h-11 items-center gap-2 rounded-md px-1.5 font-mono text-meta font-medium uppercase tracking-[0.07em] text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary">
+                              Alle {zahl(zeilen.length)} zeigen
+                              <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+                            </button>
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 /** One quiet row on a decision or on a neighbouring topic: this belongs to a
  *  larger topic, and here is its page. */
 export function ThemenakteVerweis({ akte, className }: { akte: ThemenakteLink; className?: string }) {
@@ -1049,7 +1264,8 @@ export function ThemenakteVerweis({ akte, className }: { akte: ThemenakteLink; c
  *  project stands, what it is (with the fact sheet), its figures, who
  *  says what, and the chapters for reading deeper. Every section stands under the same head. Signed in,
  *  „Frag den Rat“ stands before the stations — the whole dossier answers the
- *  question; for guests and crawlers the stations come first. The server
+ *  question; for guests and crawlers the stations come first. The page ends
+ *  with what it was written from. The server
  *  renders exactly that order (`gast`), so nothing moves once the account is
  *  known. `children`: what the topic itself still brings (map, related
  *  topics). */
@@ -1081,6 +1297,7 @@ export function ThemenakteSeite({ akte, gast, kopfzeile, children }: {
             {children}
           </div>
         )}
+        <ThemenakteGrundlage akte={akte} />
       </div>
     </div>
   );

@@ -43111,6 +43111,63 @@
             "title": "Description",
             "type": "string"
           },
+          "grundlage": {
+            "description": "What the page was written from: the size of the reading register of\nits dossier (``council/themenakten_grundlage.py``). ``seiten_gelesen``\ncounts pages with a text layer that the register covers, each distinct\npage once; ``seiten_doppelt`` are pages that repeat one of another\nattachment, ``seiten_ohne_text`` scans nobody could read. The three add\nup to ``seiten``.",
+            "properties": {
+              "anlagen": {
+                "title": "Anlagen",
+                "type": "integer"
+              },
+              "debatten": {
+                "title": "Debatten",
+                "type": "integer"
+              },
+              "gremien": {
+                "title": "Gremien",
+                "type": "integer"
+              },
+              "seiten": {
+                "title": "Seiten",
+                "type": "integer"
+              },
+              "seiten_doppelt": {
+                "title": "Seiten Doppelt",
+                "type": "integer"
+              },
+              "seiten_gelesen": {
+                "title": "Seiten Gelesen",
+                "type": "integer"
+              },
+              "seiten_ohne_text": {
+                "title": "Seiten Ohne Text",
+                "type": "integer"
+              },
+              "sitzungen": {
+                "title": "Sitzungen",
+                "type": "integer"
+              },
+              "wortbeitraege": {
+                "title": "Wortbeitraege",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "debatten",
+              "sitzungen",
+              "gremien",
+              "wortbeitraege",
+              "anlagen",
+              "seiten",
+              "seiten_gelesen",
+              "seiten_doppelt",
+              "seiten_ohne_text"
+            ],
+            "title": "ThemenakteGrundlage",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "kapitel": {
             "items": {
               "$ref": "#/components/schemas/ThemenakteKapitel"
@@ -43232,6 +43289,7 @@
           "kennzahlen",
           "debatte",
           "zaehler",
+          "grundlage",
           "meilensteine",
           "teilthemen",
           "beispielfragen"
@@ -43377,6 +43435,282 @@
           "beitraege"
         ],
         "title": "ThemenakteFraktion",
+        "type": "object"
+      },
+      "ThemenakteGrundlage": {
+        "description": "What the page was written from: the size of the reading register of\nits dossier (``council/themenakten_grundlage.py``). ``seiten_gelesen``\ncounts pages with a text layer that the register covers, each distinct\npage once; ``seiten_doppelt`` are pages that repeat one of another\nattachment, ``seiten_ohne_text`` scans nobody could read. The three add\nup to ``seiten``.",
+        "properties": {
+          "anlagen": {
+            "title": "Anlagen",
+            "type": "integer"
+          },
+          "debatten": {
+            "title": "Debatten",
+            "type": "integer"
+          },
+          "gremien": {
+            "title": "Gremien",
+            "type": "integer"
+          },
+          "seiten": {
+            "title": "Seiten",
+            "type": "integer"
+          },
+          "seiten_doppelt": {
+            "title": "Seiten Doppelt",
+            "type": "integer"
+          },
+          "seiten_gelesen": {
+            "title": "Seiten Gelesen",
+            "type": "integer"
+          },
+          "seiten_ohne_text": {
+            "title": "Seiten Ohne Text",
+            "type": "integer"
+          },
+          "sitzungen": {
+            "title": "Sitzungen",
+            "type": "integer"
+          },
+          "wortbeitraege": {
+            "title": "Wortbeitraege",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "debatten",
+          "sitzungen",
+          "gremien",
+          "wortbeitraege",
+          "anlagen",
+          "seiten",
+          "seiten_gelesen",
+          "seiten_doppelt",
+          "seiten_ohne_text"
+        ],
+        "title": "ThemenakteGrundlage",
+        "type": "object"
+      },
+      "ThemenakteGrundlageAbschnitt": {
+        "description": "What stands on the pages ``von``–``bis`` of an attachment; ``href``\nopens the attachment at ``von``.",
+        "properties": {
+          "bis": {
+            "title": "Bis",
+            "type": "integer"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "inhalt": {
+            "title": "Inhalt",
+            "type": "string"
+          },
+          "thema": {
+            "title": "Thema",
+            "type": "string"
+          },
+          "von": {
+            "title": "Von",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "von",
+          "bis",
+          "thema",
+          "inhalt",
+          "href"
+        ],
+        "title": "ThemenakteGrundlageAbschnitt",
+        "type": "object"
+      },
+      "ThemenakteGrundlageAnlage": {
+        "description": "One attachment of the register. ``gelesen``: its pages with a text\nlayer that the outline covers — 0 for a scan.",
+        "properties": {
+          "abschnitte": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteGrundlageAbschnitt"
+            },
+            "title": "Abschnitte",
+            "type": "array"
+          },
+          "art": {
+            "title": "Art",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gelesen": {
+            "title": "Gelesen",
+            "type": "integer"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "seiten": {
+            "title": "Seiten",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "urheber": {
+            "title": "Urheber",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vorlage": {
+            "title": "Vorlage",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "worum": {
+            "title": "Worum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "art",
+          "urheber",
+          "vorlage",
+          "seiten",
+          "gelesen",
+          "worum",
+          "href",
+          "abschnitte"
+        ],
+        "title": "ThemenakteGrundlageAnlage",
+        "type": "object"
+      },
+      "ThemenakteGrundlageDebatte": {
+        "description": "One debate of the register: a point of a session with its speeches.\n``href`` is our page of the point (or of the session), ``protokoll_href``\nthe minutes at the page where the debate starts (``seite``).",
+        "properties": {
+          "beitraege": {
+            "title": "Beitraege",
+            "type": "integer"
+          },
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "ergebnis": {
+            "title": "Ergebnis",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteGrundlagePosition"
+            },
+            "title": "Positionen",
+            "type": "array"
+          },
+          "protokoll_href": {
+            "title": "Protokoll Href",
+            "type": "string"
+          },
+          "seite": {
+            "title": "Seite",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "worum": {
+            "title": "Worum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "committee",
+          "title",
+          "beitraege",
+          "worum",
+          "positionen",
+          "ergebnis",
+          "href",
+          "protokoll_href",
+          "seite"
+        ],
+        "title": "ThemenakteGrundlageDebatte",
+        "type": "object"
+      },
+      "ThemenakteGrundlageListen": {
+        "description": "Both lists behind \"Grundlage dieser Seite\": debates newest first,\nattachments largest first.",
+        "properties": {
+          "anlagen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteGrundlageAnlage"
+            },
+            "title": "Anlagen",
+            "type": "array"
+          },
+          "debatten": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteGrundlageDebatte"
+            },
+            "title": "Debatten",
+            "type": "array"
+          }
+        },
+        "required": [
+          "debatten",
+          "anlagen"
+        ],
+        "title": "ThemenakteGrundlageListen",
+        "type": "object"
+      },
+      "ThemenakteGrundlagePosition": {
+        "description": "Who said what in a debate — a generated summary, not a quotation.",
+        "properties": {
+          "fraktion": {
+            "title": "Fraktion",
+            "type": "string"
+          },
+          "satz": {
+            "title": "Satz",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fraktion",
+          "satz"
+        ],
+        "title": "ThemenakteGrundlagePosition",
         "type": "object"
       },
       "ThemenakteKapitel": {
@@ -55032,6 +55366,49 @@
           }
         },
         "summary": "Themenakte Debatte",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/themenakte/{key}/grundlage": {
+      "get": {
+        "description": "Every debate and every attachment a topic page was written from, with\nwhat was said and what stands where — the page fetches it when someone\nopens one of the two lists at its foot (the Stadion register is about\n450 KB).\n\nPublic like the page: only attachments of templates that stand on the\npage and debates with public minutes; the summaries are generated and\nmarked as such there.",
+        "operationId": "themenakte_grundlage_api_council_themenakte__key__grundlage_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemenakteGrundlageListen"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Themenakte Grundlage",
         "tags": [
           "council"
         ]

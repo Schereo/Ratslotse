@@ -86,7 +86,7 @@ from ..antworten import (SitemapPeople, DecisionFeed, FeedDecision, MemberDirect
                          SitemapYearPages, Speeches,
                          SSE_ERKLAERUNG, SSE_FRAGE, SSE_PARTEIEN, SSE_RECHERCHE,
                          TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThemenakteDetail,
-                         ThemenakteWortlaut, ThemenakteWortlaute,
+                         ThemenakteGrundlageListen, ThemenakteWortlaut, ThemenakteWortlaute,
                          ThisWeek, TodayBriefing, TrendData)
 from ..clients import client_kind
 from ..election import answer_context as election_answer
@@ -5297,6 +5297,28 @@ def themenakte_debatte(key: str, store: CouncilStore = Depends(get_council_store
     if dossier is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
     return {"beitraege": cast("list[ThemenakteWortlaut]", _themenakten.debate_passages(store, dossier))}
+
+
+@router.get("/themenakte/{key}/grundlage")
+def themenakte_grundlage(key: str, store: CouncilStore = Depends(get_council_store)) -> ThemenakteGrundlageListen:
+    """Every debate and every attachment a topic page was written from, with
+    what was said and what stands where — the page fetches it when someone
+    opens one of the two lists at its foot (the Stadion register is about
+    450 KB).
+
+    Public like the page: only attachments of templates that stand on the
+    page and debates with public minutes; the summaries are generated and
+    marked as such there.
+    """
+    if not features.an("themenseiten"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    from council import themenakten as _themenakten
+
+    dossier = _themenakten.get_dossier(key) or _themenakten.get_dossier_by_page_slug(key)
+    scope = _themenakten.load_dossier(store, dossier.key, allow_compute=False) if dossier else None
+    if scope is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    return cast(ThemenakteGrundlageListen, _themenakten.grundlage_lists(store, scope))
 
 
 #: Widths of a topic picture: 640 for a phone and the small views, 1280 for

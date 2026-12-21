@@ -447,3 +447,62 @@ def test_every_topic_page_has_a_title_picture_and_a_free_photo_names_its_licence
             if f"`{img.file}`" not in quellen:
                 fehler.append(f"{dossier.key}: {img.file} has no line in QUELLEN.md")
     assert not fehler, "\n".join(fehler)
+
+
+def test_page_foot_counts_only_what_the_register_holds_and_what_is_public():
+    """Guard for "Grundlage dieser Seite": the foot states how much was read
+    for a topic page. A number there must come from the entries of the
+    reading register, a page counts as read only inside an attachment's
+    outline, and an attachment of a template that is not public on the page
+    is neither listed nor counted."""
+    from council import themenakten_grundlage as grundlage
+
+    fehler: list[str] = []
+    for datei in sorted((Path(themenakten.__file__).parent / "themenakten_sichtung").glob("*.json")):
+        key = datei.stem
+        if key not in themenakten.THEMENAKTEN:
+            fehler.append(f"{key}: register without a topic page")
+            continue
+        reg = grundlage.register(key)
+        assert reg is not None
+        for a in reg["anlagen"]:
+            gedeckt = {s for g in a["gliederung"] for s in range(g["von"], g["bis"] + 1)}
+            if not 0 <= a["doppelt"] <= a["gelesen"] <= len(gedeckt) or (gedeckt and max(gedeckt) > a["seiten"]):
+                fehler.append(f"{key}: attachment {a['document_id']} counts {a['gelesen']} pages read, "
+                              f"outline covers {len(gedeckt)} of {a['seiten']}")
+            if not a["vorlagen"] or not a["worum"]:
+                fehler.append(f"{key}: attachment {a['document_id']} without template or summary")
+        for d in reg["debatten"]:
+            if d["beitraege"] < 1 or not d["positionen"] or not all(p["fraktion"] and p["satz"] for p in d["positionen"]):
+                fehler.append(f"{key}: debate {d['ksinr']}-{d['top']} without speeches or positions")
+    assert not fehler, "\n".join(fehler)
+
+    class _Store:
+        def protokoll_urls_fuer(self, ksinrs):
+            return {k: f"https://example.org/protokoll/{k}" for k in ksinrs}
+
+    key = "caecilienbruecke"
+    reg = grundlage.register(key)
+    alle = {v for a in reg["anlagen"] for v in a["vorlagen"]}
+    voll = grundlage.counts(_Store(), key, alle)
+    listen = grundlage.lists(_Store(), key, alle)
+    assert voll["anlagen"] == len(listen["anlagen"]) == len(reg["anlagen"])
+    assert voll["debatten"] == len(listen["debatten"]) == len(reg["debatten"])
+    # A page that repeats one of an older attachment is counted once.
+    assert voll["seiten_gelesen"] == sum(a["gelesen"] - a["doppelt"] for a in reg["anlagen"])
+    assert voll["seiten"] == voll["seiten_gelesen"] + voll["seiten_doppelt"] + voll["seiten_ohne_text"]
+    assert voll["wortbeitraege"] == sum(d["beitraege"] for d in listen["debatten"])
+    # One template taken off the page: its attachments leave list and count.
+    eine = sorted(alle)[0]
+    weniger = grundlage.counts(_Store(), key, alle - {eine})
+    weg = [a for a in reg["anlagen"] if set(a["vorlagen"]) <= {eine}]
+    assert weg and weniger["anlagen"] == voll["anlagen"] - len(weg)
+    assert weniger["seiten"] == voll["seiten"] - sum(a["seiten"] for a in weg)
+    # No template public and no minutes: nothing to state.
+
+    class _Leer:
+        def protokoll_urls_fuer(self, ksinrs):
+            return {}
+
+    assert grundlage.counts(_Leer(), key, set()) is None
+    assert grundlage.counts(_Store(), "gibts-nicht", alle) is None
