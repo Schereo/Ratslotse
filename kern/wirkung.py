@@ -193,6 +193,17 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         crawler_seiten=("topic",),
     ),
     Messung(
+        key="themenseite-treffer",
+        titel="Themenseite in der Suche",
+        frage=("Finden angemeldete Nutzer*innen über die Suche zur Seite eines Themas — "
+               "und stellen sie dort Fragen?"),
+        ziel=("Mindestens 40 Aufrufe von /council/thema mit Konto in 30 Tagen. Vorher "
+              "waren es 7 in gut drei Monaten (09.09. bis 20.12.2026), weil von der "
+              "Suche kein Weg dorthin führte."),
+        pruefen_am="2027-02-15",
+        seiten=("/council/thema",),
+    ),
+    Messung(
         key="themen-steht-an",
         titel="„Steht an“ auf Meine Themen",
         frage=("Sehen Nutzer*innen auf „Meine Themen“, wann ihr Thema als Nächstes im "

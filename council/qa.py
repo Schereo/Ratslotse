@@ -7394,6 +7394,9 @@ def screen_block(screen: dict | None) -> str:
                       f"{rein(screen.get('element_text'))[:SCREEN_ELEMENT_MAX]}")
     if screen.get("selection"):
         zeilen.append(f"Markiert: {rein(screen['selection'])[:SCREEN_SELECTION_MAX]}")
+    topic = screen.get("topic") or {}
+    if topic.get("name"):
+        zeilen.append(f"Thema der Seite: {rein(topic['name'])[:200]}")
     ta = screen.get("themenakte") or {}
     if ta.get("title"):
         zeilen.append(f"Themenakte: {rein(ta['title'])[:200]}")
@@ -7488,6 +7491,11 @@ def gegenstand_regel(screen: dict | None) -> str:
                     f"„{str(ta['title'])[:200]}“. Rückbezüge wie „das“, „der Bau“, „das Projekt“, "
                     "„dabei“ oder „wer hat dagegen gestimmt?“ meinen diese Themenakte, solange die "
                     "Frage nichts anderes nennt.\n")
+        topic = screen.get("topic") or {}
+        if topic.get("name"):
+            return (f"\nDER GEGENSTAND DER SEITE: Die Person befindet sich auf der Themenseite "
+                    f"„{str(topic['name'])[:200]}“. „Hier“, „das“ und „dort“ meinen dieses Thema, "
+                    "solange die Frage nichts anderes nennt.\n")
         return ""
     return (f"\nDER GEGENSTAND DER SEITE: Die Person hat den Beschluss "
             f"„{titel[:200]}“ (Nr. {decision_id}) vor sich. „Das“, „dieser "
@@ -7550,6 +7558,9 @@ def seiten_gegenstand(store, screen: dict | None) -> str | None:
     ta = screen.get("themenakte") or {}
     if ta.get("title"):
         return f"Themenakte „{str(ta['title'])[:200]}“{zusatz}"
+    topic = screen.get("topic") or {}
+    if topic.get("name"):
+        return f"Themenseite „{str(topic['name'])[:200]}“{zusatz}"
     return zusatz.removeprefix(" — ") or None
 
 

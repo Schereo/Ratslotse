@@ -14551,6 +14551,8 @@ export interface components {
             decisions: components["schemas"]["DecisionRow"][];
             /** Other Category Total */
             other_category_total?: number;
+            /** Topics */
+            topics?: components["schemas"]["PublicSearchTopic"][];
             /** Total */
             total: number;
         };
@@ -16665,6 +16667,25 @@ export interface components {
                 /** Lon */
                 lon: number;
             } | null;
+            /** TopicHighlights */
+            highlights: {
+                /** Items */
+                items: components["schemas"]["TopicHighlight"][];
+                /** Since */
+                since: number | null;
+            } | null;
+            /**
+             * TopicIntro
+             * @description The description of a topic, split after its first sentence.
+             */
+            intro: {
+                /** Lead */
+                lead: string;
+                /** Rest */
+                rest: string;
+            } | null;
+            /** Matters */
+            matters: components["schemas"]["TopicMatter"][];
             /** Merged From */
             merged_from: string | null;
             /** Money */
@@ -27552,6 +27573,22 @@ export interface components {
             /** Verdict */
             verdict: string;
         };
+        /** TopicHighlight */
+        TopicHighlight: {
+            /** Decision Id */
+            decision_id: number;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
+        /** TopicHighlights */
+        TopicHighlights: {
+            /** Items */
+            items: components["schemas"]["TopicHighlight"][];
+            /** Since */
+            since: number | null;
+        };
         /**
          * TopicHit
          * @description Ein Beschluss-Treffer auf der Karte „Neu zu deinen Themen" (Heute).
@@ -27630,6 +27667,33 @@ export interface components {
             description: string;
             /** Name */
             name: string;
+        };
+        /**
+         * TopicIntro
+         * @description The description of a topic, split after its first sentence.
+         */
+        TopicIntro: {
+            /** Lead */
+            lead: string;
+            /** Rest */
+            rest: string;
+        };
+        /**
+         * TopicMatter
+         * @description One matter on a topic page: the same template (or motion) through its
+         *     committees. The rows themselves are in ``EntityDetail.decisions``.
+         */
+        TopicMatter: {
+            /** Amount Eur */
+            amount_eur: number | null;
+            /** Decision Ids */
+            decision_ids: number[];
+            /** Field */
+            field: string | null;
+            /** Text */
+            text: string | null;
+            /** Title */
+            title: string;
         };
         /** TopicOut */
         TopicOut: {
@@ -39403,4 +39467,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 50dc92ddef7543c338fb49e9be704254ab039992982445f2c2b6ebe2d925e168
+// vertrag-sha256: f893e3c06d75d1c2190dd3ccaf8ac465bc112e1e7099e9d08fc3314f5e1fef8e

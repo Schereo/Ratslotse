@@ -239,19 +239,23 @@ class SitemapMixin(StoreBasis):
                 LIMIT ?""", [*params, limit]).fetchall()
         return [dict(r) for r in rows]
 
-    def topics_by_name(self, query: str, *, limit: int = 6) -> list[dict]:
+    def topics_by_name(self, query: str, *, limit: int = 6, at_least: int = 1) -> list[dict]:
         """Topic pages whose name contains every word of ``query`` — the same
-        boundary as the sitemap (at least one decision, never a person)."""
+        boundary as the sitemap (at least one decision, never a person). The
+        topic called exactly that comes first, then the ones with most decisions."""
         words = [w for w in query.lower().split() if len(w) >= 2][:5]
         if not words:
             return []
-        conditions = " AND ".join("LOWER(e.name) LIKE ? ESCAPE '\\'" for _ in words)
+        # SQLite's LOWER only knows ASCII: "ÖPNV" would stay "Öpnv" and never match.
+        name = "REPLACE(REPLACE(REPLACE(LOWER(e.name), 'Ä', 'ä'), 'Ö', 'ö'), 'Ü', 'ü')"
+        conditions = " AND ".join(f"{name} LIKE ? ESCAPE '\\'" for _ in words)
         params = ["%" + w.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
                   for w in words]
         rows = self._conn.execute(
             f"""SELECT e.slug AS slug, e.name AS name, e.kind AS kind, e.n AS n
                 FROM council_entities e
                 WHERE COALESCE(e.kind, '') <> 'person' AND TRIM(e.slug) <> ''
-                  AND COALESCE(e.n, 0) > 0 AND {conditions}
-                ORDER BY e.n DESC, e.name LIMIT ?""", [*params, limit]).fetchall()
+                  AND COALESCE(e.n, 0) >= ? AND {conditions}
+                ORDER BY {name} = ? DESC, e.n DESC, e.name LIMIT ?""",
+            [at_least, *params, " ".join(query.lower().split()), limit]).fetchall()
         return [dict(r) for r in rows]
