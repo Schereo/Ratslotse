@@ -467,3 +467,78 @@ Die Ergebnisse aus dem Livestream tragen noch keinen Sprung ins Video. Tags
 darauf steht die Aufzeichnung online; `scripts/check_council_videos.py` liest
 sie mit demselben Verfahren und ersetzt die Zeilen samt echten Zeitmarken.
 Kommt später das Protokoll, ersetzt sein Ergebnis beides.
+
+## Live-Faktencheck
+
+Während eine Ratssitzung über oldenburg eins läuft, prüft der Live-Faktencheck
+(Schalter `live-faktencheck`, nur für Admins sichtbar) Tatsachenbehauptungen
+aus den Redebeiträgen binnen Sekunden gegen die Unterlagen des laufenden
+Tagesordnungspunkts. Die geprüften Aussagen landen in `council_live_claims`.
+
+**Vorbereitung je Punkt.** `council/item_brief.py` stellt für jeden
+öffentlichen Punkt eine Mappe aus vier Quellenkreisen zusammen: die eigenen
+Unterlagen des Punkts (`item`), Nachbarpunkte desselben Fachamts unter
+demselben Oberpunkt (`sibling`), im Text genannte Vorlagen (`referenced`, bis
+zu fünf) und die Vorjahresfassung derselben wiederkehrenden Vorlage
+(`predecessor`). Alle Mappen einer Sitzung entstehen zu Beginn der Aufnahme in
+unter einer Sekunde im Speicher und werden bei neuen Punkten (etwa
+Dringlichkeitsanträgen) sowie höchstens alle zehn Minuten nachgebaut.
+
+**Vier Schritte je Transkript-Fenster** (`council/claim_check.py`, im
+Hintergrund-Faden `council/live_claims.py::ClaimWatch`, angestoßen aus
+`LiveTracker.on_window`):
+
+1. **Vorfilter (`live_claim_gate`):** Jedes Fenster mit mindestens 40 Zeichen
+   Text geht direkt an die Decisions-API (`COUNCIL_CLAIM_GATE_MODEL`), die
+   bewertet, ob überhaupt eine konkrete, prüfbare Tatsachenbehauptung enthalten
+   ist. Unter dem Schwellenwert 0,1 entfällt die Erkennung; fällt der Filter
+   aus (`None`), greift als Rückfall der Wort- und Zahlentreffer
+   (`is_candidate`).
+2. **Erkennung (`live_claim_detect`):** `COUNCIL_CLAIM_DETECT_MODEL` zieht
+   prüfbare Aussagen (Beträge, Anteile, Anzahlen, Termine, Beschlüsse,
+   Abstimmungen) mit wörtlichem Zitat aus dem Fenster; Meinungen, Forderungen,
+   Verfahrensansagen und abgebrochene Sätze bleiben außen vor.
+3. **Prüfung (`live_claim_check`):** `COUNCIL_CLAIM_CHECK_MODEL` (Denkaufwand
+   `COUNCIL_CLAIM_CHECK_EFFORT`) prüft jede Behauptung parallel gegen den
+   Text der Mappe und urteilt `matches`, `partly`, `differs` oder `not_found`
+   samt Dokument-Kennung und wörtlichen Belegstellen.
+4. **Zweitprüfung (`live_claim_confirm`):** Nur ein `differs` fragt ein
+   zweites Modell einer anderen Familie (`COUNCIL_CLAIM_CONFIRM_MODEL`,
+   Denkaufwand `COUNCIL_CLAIM_CONFIRM_EFFORT`) zusammen mit Dokumenttitel und
+   Tabellenkopf über der Fundstelle vier getrennte Ja/Nein-Fragen
+   (`satz_vollstaendig`, `gleicher_gegenstand`, `gleicher_bezug`,
+   `werte_verschieden`). Nur wenn alle vier bejaht werden, überlebt `differs`.
+
+**Schutz gegen falsche Korrekturen.** Kein Urteil überlebt ungeprüft:
+
+- In der Erkennung fliegen Aussagen ohne wörtliches Zitat im Fenster oder mit
+  `complete: false` raus.
+- Jede Belegstelle muss im genannten Dokument stehen (wörtlich, unscharf oder
+  als Tabellenzellen in einer Zeile); fehlt sie komplett, wird das Urteil zu
+  `not_found` (`guard="quote"`).
+- Bei numerischen Aussagen prüft ein mechanischer Zahlenabgleich über die
+  gefundenen Belegstellen (inklusive Spannen und „über/unter“-Schranken), ob
+  die Zahlen tatsächlich passen oder abweichen.
+- Schlägt die Zweitprüfung bei `differs` fehl oder verneint dieselbe Größe,
+  fällt das Urteil auf `not_found` (`guard="not_same_fact"`).
+
+**Kostengrenze und Entkopplung.** `ClaimWatch` arbeitet in einem eigenen
+Daemon-Faden mit eigener Datenbankverbindung und einer Warteschlange von
+höchstens 40 Fenstern (bei Rückstau fällt das älteste weg); Fehler dort
+stören weder Aufnahme noch Live-Verfolgung. Sobald die Modellkosten seit
+Start der Sitzung `COUNCIL_CLAIM_MAX_USD` erreichen (Vorgabe `3` USD), stoppt
+die Wache weitere Modellaufrufe und protokolliert eine Warnung. Doppelte
+Zitate derselben Sitzung (`UNIQUE (ksinr, quote_key)`) werden vor der Prüfung
+übersprungen.
+
+**Replay an alten Mitschnitten.** Zum Messen und Prüfen ohne Live-Stream
+spielt `eval/run_live_claims.py` gespeicherte Transkripte aus
+`data/transkripte/` gegen die gespeicherten Live-Wechsel ab — mit `--dry`
+vollständig offline, mit `--through-watch` über `ClaimWatch` in eine
+temporäre Kopie der Datenbank, und mit Abgleich gegen die handgeprüften Fälle
+in `eval/cases_live_claims.json`:
+
+```bash
+python eval/run_live_claims.py data/transkripte/rat-2026-11-30-4712.txt --dry
+python eval/run_live_claims.py data/transkripte/rat-2026-11-30-4712.txt --from 19:44 --to 20:05 --through-watch
+```

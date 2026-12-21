@@ -40,7 +40,7 @@ from __future__ import annotations
 import re
 import logging
 from datetime import date, timedelta
-from typing import Annotated
+from typing import Annotated, cast
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
 
@@ -50,7 +50,7 @@ from council.store import CouncilStore
 
 from ..antworten import (CityTopicMatch, MarkedHits, Ok, SubscriptionRemoved, SubscriptionSet,
                          Subscriptions, TopicDecisions, TopicDescription, TopicHit, TopicHitList,
-                         TopicSuggestions, UnreadTopicHits)
+                         TopicQuestion, TopicSuggestions, UnreadTopicHits)
 from .. import response_cache
 from ..clients import client_kind
 from ..config import get_settings
@@ -756,6 +756,36 @@ def topic_match(
                   "context": t.context, "n": 0, "months": 0},
         "already": vorhanden,
     }
+
+
+@router.get("/questions")
+def topic_questions(
+    user: dict = Depends(require_active),
+    store: Store = Depends(get_store),
+    council: CouncilStore = Depends(get_council_store),
+) -> list[TopicQuestion]:
+    """Start questions about the own topics for the empty question page — only
+    topics with a coming agenda item or a fresh decision, possibly none.
+
+    Selection and wording: ``council/topic_questions.py``. The matches are the
+    same rows as on the topic cards (``list_topics``)."""
+    from council import places, topic_questions as tq
+
+    owner_id = user["id"]
+    topics = store.get_topics(owner_id)
+    if not topics:
+        return []
+    agenda = store.agenda_matches_by_topic(owner_id)
+    items = {(p["ksinr"], p["item_number"]): p
+             for p in council.kommende_punkte(sorted({k for ks in agenda.values() for k in ks}))}
+    ids = {t.id: [m["decision_id"] for m in store.get_topic_decision_matches(t.id)] for t in topics}
+    by_id = {d["id"]: d for d in council.get_decisions_by_ids([d for ks in ids.values() for d in ks])}
+    catalog = council.all_places()
+    return cast("list[TopicQuestion]", tq.build(
+        [(t.id, t.name) for t in topics],
+        {tid: [items[k] for k in ks if k in items] for tid, ks in agenda.items()},
+        {tid: [by_id[d] for d in ds if d in by_id] for tid, ds in ids.items()},
+        lambda name: bool(places.find_mentions(name, max_n=1, catalog_places=catalog))))
 
 
 @router.get("/suggestions")

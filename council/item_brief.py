@@ -141,6 +141,16 @@ class _BriefCache:
         self._vorlagen: dict[str, dict[str, Any] | None] = {}
         self._template_docs: dict[str, list[dict[str, Any]]] = {}
         self._predecessor: dict[str, str | None] = {}
+        self._numbers: dict[int, list[dict[str, Any]]] = {}
+
+    def numbers_for(self, doc: dict[str, Any]) -> list[dict[str, Any]]:
+        """Extract number register entries once per document id; copy with item's scope/label."""
+        did = int(doc["document_id"])
+        if did not in self._numbers:
+            self._numbers[did] = _extract_numbers(doc)
+        scope = str(doc.get("scope") or "item")
+        label = str(doc.get("label") or "")
+        return [{**e, "label": label, "scope": scope} for e in self._numbers[did]]
 
     def load_docs_meta(self, ids: list[int]) -> None:
         missing_texts = [int(i) for i in ids if i and int(i) not in self._texts_loaded]
@@ -321,7 +331,27 @@ def _build_item(
         template_number=template_number,
         require_text=False,
     )
-    _add(item_docs)
+    if not item_docs and norm is not None:
+        # Heading items without own documents (e.g. "Ö 12 Verkehrsausschuss"
+        # while the template hangs on "Ö 12.1") inherit the documents of their
+        # direct sub-items under scope "item".
+        for other in public_items:
+            other_nr = str(other.get("item_number") or "")
+            if other_nr == item_number:
+                continue
+            other_norm = livetracker.norm_top(other_nr)
+            if _parent_top(other_norm) != norm:
+                continue
+            other_tn = (other.get("template_number") or "").strip() or None
+            sub_docs = cache.hydrate(
+                cache.item_docs(ksinr, other_nr),
+                scope="item",
+                template_number=other_tn,
+                require_text=False,
+            )
+            _add(sub_docs)
+    else:
+        _add(item_docs)
 
     # 2. Sibling items in the same session sharing parent TOP number and template office.
     vorlage = cache.vorlage(template_number) if template_number else None
@@ -384,7 +414,7 @@ def _build_item(
 
     numbers: list[dict[str, Any]] = []
     for doc in documents:
-        numbers.extend(_extract_numbers(doc))
+        numbers.extend(cache.numbers_for(doc))
 
     pairs = sorted((int(d["document_id"]), len(d["text"])) for d in documents)
     sources_hash = hashlib.sha1(json.dumps(pairs).encode("utf-8"), usedforsecurity=False).hexdigest()

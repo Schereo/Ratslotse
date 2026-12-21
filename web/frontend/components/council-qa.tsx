@@ -48,9 +48,13 @@ import { ASK_SCHRITTE, suchwegWeiter, type AskSchritt, type SuchwegEintrag } fro
 import { SuchwegKlappe, SuchwegListe } from "@/components/suchweg";
 import { GespraecheEinwilligung } from "@/components/gespraeche-einwilligung";
 import {
-  advanceExampleOffset, exampleWindow, leseHatGespraeche, merkeHatGespraeche, readExampleOffset,
-  readExampleQuestions, storeExampleQuestions,
+  advanceExampleOffset, advanceTopicOffset, exampleWindow, leseHatGespraeche, merkeHatGespraeche,
+  readExampleOffset, readExampleQuestions, readTopicOffset, readTopicQuestions, storeExampleQuestions,
+  storeTopicQuestions, topicWindow, type TopicQuestion,
 } from "@/lib/qa-zuletzt";
+import { kurzDatum, terminWort } from "@/lib/termin";
+import { shortCommittee } from "@/lib/committees";
+import { reportUiEvent } from "@/lib/ui-events";
 import { Button, Input, toast } from "@/components/ui";
 // Die beiden Kanten, an denen der fixierte Composer und die Belege-Spalte
 // hängen, gehören der Navigation — deshalb kommen sie von dort und werden
@@ -125,6 +129,8 @@ type Turn = {
   /** Hier gerade gefragt, nicht aus einem Gespräch geladen: Nur dann wird
    *  der Text aufgedeckt und blendet ein, was dazukommt (lib/glatter-text.ts). */
   live?: boolean;
+  /** Worauf sich die Frage bezog, damit „Nochmal versuchen“ dasselbe fragt. */
+  bezug?: Bezug | null;
   question: string;
   answer: string;
   qtype: string | null;
@@ -586,7 +592,44 @@ function jumpZuAnlage(turnIdx: number, nr: number, spalte: boolean) {
 /** Der Tagesordnungspunkt, auf den sich die Fragen beziehen — und, vom Knopf
  *  „Dazu fragen“ eines Streitpunkts, der Streitpunkt selbst als Baustein
  *  (`screen.element_title`/`element_text`, Plan Punkt-Argumente § 6). */
-type Bezug = { ksinr: number; item_number: string; streit?: { title: string; text: string } };
+type PunktBezug = { ksinr: number; item_number: string; streit?: { title: string; text: string } };
+/** Oder ein Beschluss: So kommen Fragen zu eigenen Themen, zu denen gerade
+ *  etwas entschieden wurde. */
+type Bezug = PunktBezug | { decision_id: number };
+
+/** Der Bezug als `screen` der Anfrage. Der Server schlägt den Gegenstand nach
+ *  (s. AskBody); `surface: "page"` heißt: Die Seite fragt, nicht Lottis
+ *  Fenster — es bleibt ein `ask`-Gespräch. */
+function bezugScreen(b: Bezug) {
+  if ("decision_id" in b) {
+    return { route: "/fragen", surface: "page", refs: { decision_id: b.decision_id } };
+  }
+  return {
+    route: "/council/punkt",
+    surface: "page",
+    refs: { ksinr: b.ksinr, item_number: b.item_number },
+    ...(b.streit ? { element_title: `Streitpunkt: ${b.streit.title}`, element_text: b.streit.text } : {}),
+  };
+}
+
+function topicBezug(t: TopicQuestion): Bezug | undefined {
+  if (t.ksinr != null && t.item_number) return { ksinr: t.ksinr, item_number: t.item_number };
+  return t.decision_id != null ? { decision_id: t.decision_id } : undefined;
+}
+
+/** Warum diese Frage hier steht: „Dein Thema · Heute · Rat“, „Dein Thema ·
+ *  Nächste Woche, Mo 11.01. · Verkehr“, nach einem Beschluss „Dein Thema ·
+ *  Mo 26.10. · Rat“. */
+function topicAnlass(t: TopicQuestion): string {
+  const wort = t.kind === "upcoming" ? terminWort(t.session_date) : null;
+  const wann = wort === "Heute" ? wort : [wort, kurzDatum(t.session_date)].filter(Boolean).join(", ");
+  return ["Dein Thema", wann, shortCommittee(t.committee)].filter(Boolean).join(" · ");
+}
+
+/** Höchstens zwei der drei Zeilen: Die dritte zeigt, was man sonst fragen kann. */
+const MAX_TOPIC_ROWS = 2;
+
+const BEISPIEL_ZEILE = "flex items-center gap-2.5 rounded-[13px] border border-primary/25 bg-primary/[0.04] px-3 py-2 text-left text-[13.5px] text-foreground transition-[background-color,transform] duration-150 ease-out-strong hover:bg-primary/[0.09] active:scale-[0.99]";
 
 export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
   // Das Konto ist beim Öffnen des Tabs längst geladen (App-Hülle) — es trägt
@@ -594,11 +637,12 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
   const { user: konto } = useAuth();
   const [q, setQ] = useState("");
   /** Eine Chip-Frage, die auf die Einwilligung wartet (s. den ?q=-Effekt). */
-  const chipFrageRef = useRef<string | null>(null);
+  const chipFrageRef = useRef<{ text: string; bezug?: Bezug } | null>(null);
+  const einwilligungRef = useRef<HTMLDivElement | null>(null);
   /** Der Tagesordnungspunkt, von dessen Seite die Frage kam (`?ksinr=&top=`,
    *  Plan Sitzungsseite 3.10). Er reist als `screen.refs` mit, bis man ihn
    *  am Bezug-Chip entfernt — „Und was kostet das?" meint dann ihn. */
-  const [bezug, setBezug] = useState<Bezug | null>(null);
+  const [bezug, setBezug] = useState<PunktBezug | null>(null);
   const sp = useSearchParams();
   const pathname = pfad(usePathname());
   const router = useRouter();
@@ -614,7 +658,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     const bezugKsinr = Number(sp.get("ksinr") || 0);
     const bezugTop = (sp.get("top") || "").trim().slice(0, 20);
     const streit = (sp.get("streit") || "").trim().slice(0, 200);
-    const neuerBezug: Bezug | null = bezugKsinr > 0 && bezugTop
+    const neuerBezug: PunktBezug | null = bezugKsinr > 0 && bezugTop
       ? { ksinr: bezugKsinr, item_number: bezugTop,
           ...(streit ? { streit: { title: streit, text: (sp.get("streit_text") || "").slice(0, 600) } } : {}) }
       : null;
@@ -635,7 +679,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
       // (lokal gemessen: leerer Composer unter der Einwilligungs-Karte).
       // Also vorbelegen und merken; sobald die Einwilligung steht, geht
       // sie von selbst raus (Effekt weiter unten).
-      chipFrageRef.current = urlQ;
+      chipFrageRef.current = { text: urlQ, bezug: neuerBezug ?? undefined };
       setQ(urlQ);
     } else void ask(urlQ, true, neuerBezug);
     const params = new URLSearchParams(sp.toString());
@@ -779,7 +823,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
       ...t, followups: [],
       abgebrochen: t.abgebrochen || (unterbrochen && i === ts.length - 1 && !t.fehler) || undefined,
     })), {
-      key: naechsterKey(), live: true,
+      key: naechsterKey(), live: true, bezug: bezugJetzt,
       question: text, answer: "", qtype: null, mode: null,
       sources: [], press_releases: [], debates: [], cited: [], followups: [],
     }]);
@@ -793,16 +837,8 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
         body: JSON.stringify({ question: text, history: verlauf, conversation_id: gespraechId,
                                previous_answer: vorherigeAntwort,
                                from_suggestion: ausVorschlag,
-                               // Von der Seite eines Tagesordnungspunkts: der Punkt als
-                               // Gegenstand (der Server schlägt ihn nach, s. AskBody).
-                               ...(bezugJetzt ? { screen: {
-                                 route: "/council/punkt",
-                                 // Die Seite fragt, nicht Lottis Fenster → `ask`-Gespräch.
-                                 surface: "page",
-                                 refs: { ksinr: bezugJetzt.ksinr, item_number: bezugJetzt.item_number },
-                                 ...(bezugJetzt.streit ? { element_title: `Streitpunkt: ${bezugJetzt.streit.title}`,
-                                                          element_text: bezugJetzt.streit.text } : {}),
-                               } } : {}) }),
+                               // Der Punkt oder Beschluss, um den es geht.
+                               ...(bezugJetzt ? { screen: bezugScreen(bezugJetzt) } : {}) }),
         signal: ctrl.signal,
       });
       if (!res.ok || !res.body) {
@@ -1331,7 +1367,19 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
    *  Versuch nach einem Fehler und „stattdessen schnell fragen" — die meinen
    *  jeweils genau einen Weg. */
   /** Ein Klick auf einen Vorschlag — im Unterschied zum Tippen ins Feld. */
-  const frageStellen = (text: string) => void (rechercheModus ? askDeep(text) : ask(text, true));
+  /** Eine angetippte Frage stellen. `einmal`: ein Bezug nur für diese Frage. */
+  const frageStellen = (text: string, einmal?: Bezug) => {
+    if (einstellung === null || einstellung === undefined) {
+      // Die Einwilligung steht noch aus. `ask` schwiege, und der Tipp bliebe
+      // ohne jede Wirkung (gemessen 21.12.2026: 0 Anfragen). Also ins Feld
+      // damit, zur offenen Wahl blättern und nach ihr stellen (Effekt unten).
+      chipFrageRef.current = { text, bezug: einmal };
+      setQ(text);
+      einwilligungRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    void (rechercheModus ? askDeep(text) : ask(text, true, einmal));
+  };
 
   const neuesGespraech = () => {
     abortRef.current?.abort();
@@ -1366,9 +1414,10 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
   useEffect(() => {
     // Die wartende Chip-Frage stellen, sobald die Einwilligung da ist.
     if (einstellung === null || einstellung === undefined || !chipFrageRef.current) return;
-    const frage = chipFrageRef.current;
+    const wartend = chipFrageRef.current;
     chipFrageRef.current = null;
-    void ask(frage, true);
+    // Wer sie im Feld inzwischen umgeschrieben hat, schickt sie selbst ab.
+    if (q.trim() === wartend.text.trim()) frageStellen(wartend.text, wartend.bezug);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [einstellung]);
   const [gespraeche, setGespraeche] = useState<GespraechEintrag[]>([]);
@@ -1735,7 +1784,41 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     return () => { lebt = false; clearTimeout(bremse); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showIntro]);
-  const beispiele = exampleWindow(fragen, rotation, beispielAnzahl);
+  // Fragen zu den eigenen Themen stehen vor den Beispielen, aber nur, wenn es
+  // zu einem Thema etwas Frisches gibt (`council/topic_questions.py`). Dieselbe
+  // Regel wie bei den Beispielen: Der Stand vom letzten Besuch steht sofort,
+  // der Abruf frischt ihn für den nächsten auf.
+  const [themenGemerkt] = useState(() => (konto ? readTopicQuestions(konto.id) : null));
+  const [themenFragen, setThemenFragen] = useState<TopicQuestion[]>(() => themenGemerkt ?? []);
+  const [themenLaden, setThemenLaden] = useState(() => themenGemerkt === null);
+  const [themenRotation] = useState(readTopicOffset);
+  useEffect(() => {
+    if (!showIntro || !konto) return;
+    let lebt = true;
+    let zuSpaet = false;
+    const bremse = setTimeout(() => { zuSpaet = true; if (lebt) setThemenLaden(false); }, 1200);
+    vertrag.get("/topics/questions")
+      .then((neu) => {
+        storeTopicQuestions(konto.id, neu);
+        // Nach der Notbremse stehen schon Beispiele da — dann erst beim
+        // nächsten Besuch, sonst tauschte der Text unter dem Blick.
+        if (lebt && !zuSpaet && themenGemerkt === null) setThemenFragen(neu);
+      })
+      .catch(() => {})
+      .finally(() => { clearTimeout(bremse); if (lebt) setThemenLaden(false); });
+    return () => { lebt = false; clearTimeout(bremse); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showIntro]);
+  const eigene = topicWindow(themenFragen, themenRotation, MAX_TOPIC_ROWS);
+  const eigeneGezeigt = useRef(false);
+  useEffect(() => {
+    if (!showIntro || eigene.length === 0 || eigeneGezeigt.current) return;
+    eigeneGezeigt.current = true;
+    advanceTopicOffset(eigene.length);
+    reportUiEvent("topic_question_shown");
+  }, [showIntro, eigene.length]);
+  const beispiele = exampleWindow(fragen, rotation, beispielAnzahl - eigene.length);
+  const zeilenLaden = fragenLaden || themenLaden;
   // Weiterfragen leben im Composer (Design 2②) — nur vom jüngsten Turn.
   const composerFollowups = !loading && letzter && !letzter.fehler ? letzter.followups.slice(0, 3) : [];
 
@@ -1868,7 +1951,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
           <div className="flex flex-1 flex-col items-center pb-2 pt-1 text-center before:flex-1 after:flex-1">
             {/* 6a①: Erstnutzungs-Frage — einmalig, solange nie beantwortet. */}
             {einstellung === null && (
-              <div className="mb-5 w-full max-w-md rounded-2xl border border-primary/25 bg-primary/[0.04] p-4 text-left">
+              <div ref={einwilligungRef} className="mb-5 w-full max-w-md rounded-2xl border border-primary/25 bg-primary/[0.04] p-4 text-left">
                 {/* Die Karte steht in `components/gespraeche-einwilligung.tsx`:
                     Lottis Fenster stellt dieselbe Frage, und es ist wirklich
                     DIESELBE — ein Schalter am Konto, eine Tabelle. Zwei Texte
@@ -1931,7 +2014,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
             )}
             {/* Ohne Liste (Abruf beim allerersten Besuch gescheitert) kein
                 leerer Kicker — die Seite funktioniert auch ohne Beispiele. */}
-            {(fragenLaden || beispiele.length > 0) && (
+            {(zeilenLaden || beispiele.length + eigene.length > 0) && (
             <div className="mt-4 w-full max-w-md text-left">
             {/* Design 15a: EIN Funkel im Kicker statt eines je Zeile. */}
             <p className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
@@ -1947,7 +2030,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
                 em statt px, damit größere Systemschrift die Zeilen mitwachsen
                 lässt statt den Text abzuschneiden. */}
             <div className="flex flex-col gap-1.5">
-              {fragenLaden
+              {zeilenLaden
                 ? Array.from({ length: beispielAnzahl }, (_, i) => (
                     <div key={`skelett-${i}`} aria-hidden
                       /* text-[13.5px] MUSS hier stehen, obwohl kein Text drin
@@ -1962,9 +2045,22 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
                       </div>
                     </div>
                   ))
-                : beispiele.map((ex) => (
+                : <>
+                  {/* Eigene Themen: die Frage auf einer Zeile, darunter der
+                      Anlass — zusammen dieselben zwei Zeilen wie ein Beispiel. */}
+                  {eigene.map((t) => (
+                    <button key={`thema-${t.topic_id}`} type="button" title={t.question}
+                      onClick={() => { reportUiEvent("topic_question_taken"); frageStellen(t.question, topicBezug(t)); }}
+                      className={BEISPIEL_ZEILE}>
+                      <span className="flex min-h-[3em] min-w-0 flex-1 flex-col justify-center">
+                        <span className="truncate font-medium">{t.question}</span>
+                        <span className="truncate text-[11.5px] leading-[1.5] text-muted-foreground">{topicAnlass(t)}</span>
+                      </span>
+                    </button>
+                  ))}
+                  {beispiele.map((ex) => (
                     <button key={ex} type="button" onClick={() => frageStellen(ex)} title={ex}
-                      className="flex items-center gap-2.5 rounded-[13px] border border-primary/25 bg-primary/[0.04] px-3 py-2 text-left text-[13.5px] text-foreground transition-[background-color,transform] duration-150 ease-out-strong hover:bg-primary/[0.09] active:scale-[0.99]">
+                      className={BEISPIEL_ZEILE}>
                       {/* Zwei Ebenen: außen die reservierte Höhe samt
                           Zentrierung, innen das Klemmen — `line-clamp` setzt
                           selbst `display:-webkit-box` und verträgt sich
@@ -1974,6 +2070,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
                       </span>
                     </button>
                   ))}
+                  </>}
             </div>
             </div>
             )}
@@ -1994,7 +2091,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
                 word={word}
                 flashId={flashId}
                 onJump={(id) => { jumpZuQuelle(ti, id, ti === turns.length - 1); flash(id); }}
-                onRetry={() => { setTurns((ts) => ts.slice(0, -1)); void ask(t.question); }}
+                onRetry={() => { setTurns((ts) => ts.slice(0, -1)); void ask(t.question, false, t.bezug); }}
                 onEigeneFrage={() => inputRef.current?.focus()}
                 onDazuFragen={(title) => frageStellen(`Erzähl mir mehr zu „${title}".`)}
                 onFrageStellen={(text) => frageStellen(text)}
@@ -2157,7 +2254,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
               {/* Ausweg statt Sackgasse (Befund F8): Der Neuversuch ersetzt den
                   Limit-Turn; schlägt er erneut an, erscheint das Banner wieder. */}
               <button type="button"
-                onClick={() => { const t = letzter; setTurns((ts) => ts.slice(0, -1)); void ask(q || t?.question || ""); }}
+                onClick={() => { const t = letzter; setTurns((ts) => ts.slice(0, -1)); const frage = q || t?.question || ""; void ask(frage, false, frage === t?.question ? t?.bezug : undefined); }}
                 className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-amber-500/50 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-amber-500/15">
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Nochmal versuchen
               </button>

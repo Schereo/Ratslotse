@@ -217,6 +217,20 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="themen-fragen",
+        titel="Frag den Rat: Fragen zu den eigenen Themen",
+        frage=("Fragen Konten mit eigenen Themen eher etwas, wenn die leere "
+               "Fragen-Seite mit ihren Themen beginnt statt mit Beispielen für alle?"),
+        ziel=("Mindestens ein Viertel der Konten, die eine solche Frage sehen, tippt "
+              "sie an. Vorher: 9 von 117 Fragen in 90 Tagen kamen aus einem "
+              "Vorschlag, und 18 von 29 aktiven Konten mit Thema fragten in 30 "
+              "Tagen nichts (21.12.2026)."),
+        pruefen_am="2027-02-15",
+        trichter=(
+            Trichter("Leere Fragen-Seite", ("topic_question_shown", "topic_question_taken")),
+        ),
+    ),
+    Messung(
         key="themen-mail-kontext",
         titel="Themen-Mail mit Kontext",
         frage=("Öffnen mehr Leser*innen den Tagesordnungspunkt aus der Themen-Mail "
@@ -226,6 +240,14 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
               "kommen mehr Aufrufe zurück."),
         pruefen_am="2027-02-01",
         ergebnis="themen_mail_oeffnungen",
+    ),
+    Messung(
+        key="live-faktencheck",
+        titel="Live-Faktencheck im Sitzungs-Mitschnitt",
+        frage="Stimmen die Abweichungen, die der Faktencheck meldet?",
+        ziel="Keine von Hand gesichtete Abweichung (`differs`) ist ein Fehlalarm (`false_alarm`).",
+        pruefen_am="2027-03-22",
+        ergebnis="live_faktencheck",
     ),
     Messung(
         key="mails-neu-gestaltet",

@@ -648,6 +648,16 @@ und dann gespeichert (`page_questions`), neu nur bei geänderten Unterlagen.
 Ein Aufruf kostet rund 0,0005 $. Die feste erste Frage „Worum geht es dabei in
 einfachen Worten?“ bleibt.
 
+**Fragen zu den eigenen Themen:** Die leere Fragen-Seite beginnt mit
+höchstens zwei Fragen zu Themen des Kontos, danach folgen die Beispiele für
+alle (`council/example_questions.py`). Ein Thema kommt nur vor, wenn es etwas
+Frisches gibt: einen Punkt auf einer kommenden Tagesordnung oder einen
+Beschluss der letzten 120 Tage (`council/topic_questions.py`,
+`GET /api/topics/questions`). Die Frage trägt ihren Gegenstand mit, den
+Tagesordnungspunkt oder den Beschluss. Ohne ihn widersprach die Antwort
+mitunter der angetippten Zeile. Der Browser merkt sich die Fragen je Konto und
+zeigt sie beim nächsten Besuch sofort. Die App zeigt bisher nur die Beispiele.
+
 ## Geteilte Antworten
 
 Geteilt wird die ganze Antwort, nicht nur ihr Text (Tim, 08.12.2026). Nach dem

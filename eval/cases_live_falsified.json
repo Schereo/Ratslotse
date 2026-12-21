@@ -1,0 +1,16 @@
+{
+  "_comment": "Falsified transcript substitutions for eval/run_live_claims.py --falsify (session 4712, 19:44:15–20:05:30). Each `find` must occur exactly once inside the selected transcript stretch and is replaced with `replace` before replay.",
+  "ksinr": 4712,
+  "from": "19:44:15",
+  "to": "20:05:30",
+  "cases": [
+    {"ksinr": 4712, "find": "auf 1,67 Euro", "replace": "auf 1,87 Euro", "correct": "1,67 Euro"},
+    {"ksinr": 4712, "find": "100,20 Euro aus", "replace": "120,20 Euro aus", "correct": "100,20 Euro"},
+    {"ksinr": 4712, "find": "von 50 auf 75 Euro", "replace": "von 50 auf 85 Euro", "correct": "75 Euro"},
+    {"ksinr": 4712, "find": "1,64 Euro", "replace": "1,24 Euro", "correct": "1,64 Euro"},
+    {"ksinr": 4712, "find": "circa 4 Prozent", "replace": "circa 9 Prozent", "correct": "4,46 Prozent"},
+    {"ksinr": 4712, "find": "für 25 Euro an", "replace": "für 35 Euro an", "correct": "25 Euro"},
+    {"ksinr": 4712, "find": "Sperrmüll kostet 25 Euro", "replace": "Sperrmüll kostet 35 Euro", "correct": "25 Euro"},
+    {"ksinr": 4712, "find": "nun 75 Euro statt 50 Euro", "replace": "nun 95 Euro statt 50 Euro", "correct": "75 Euro"}
+  ]
+}

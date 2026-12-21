@@ -47,6 +47,9 @@ class StoreBasis:
         #: ``CouncilStore.__init__``, mit ``row_factory = sqlite3.Row``.
         _conn: sqlite3.Connection
 
+        #: Path to the SQLite database file (or ``":memory:"``).
+        _path: str | Path
+
         #: Die Konten-Datenbank daneben — nur die Schema-Ecke braucht sie.
         _ratslotse_db_path: str | Path | None
 
