@@ -37,20 +37,29 @@ def _get_model():
 # Frage sonst DREIMAL (Beschlüsse, Presse, Wortbeiträge) — gleicher Text,
 # gleicher Vektor. Bewusst winzig (die letzten 8 Queries), Batches (Chunks)
 # laufen daran vorbei.
-_single_cache: dict[str, object] = {}
+_single_cache: dict[str, np.ndarray] = {}
+
+
+def embed_local(texts: list[str]) -> np.ndarray:
+    """Compute L2-normalised embeddings (N, dim) in-process via fastembed."""
+    import numpy as np
+
+    vecs = np.array(list(_get_model().embed(texts)), dtype="float32")
+    norms = np.linalg.norm(vecs, axis=1, keepdims=True)
+    norms[norms == 0] = 1.0
+    return vecs / norms
 
 
 def embed(texts: list[str]) -> np.ndarray:
     """Return L2-normalised embeddings (N, dim) as a float32 numpy array, so that a
     dot product equals cosine similarity."""
-    import numpy as np
-
     if len(texts) == 1 and texts[0] in _single_cache:
         return _single_cache[texts[0]]
-    vecs = np.array(list(_get_model().embed(texts)), dtype="float32")
-    norms = np.linalg.norm(vecs, axis=1, keepdims=True)
-    norms[norms == 0] = 1.0
-    out = vecs / norms
+    from council import ml_client
+
+    out = ml_client.remote_embed(texts) if ml_client.configured_url() else None
+    if out is None:
+        out = embed_local(texts)
     if len(texts) == 1:
         if len(_single_cache) >= 8:
             _single_cache.pop(next(iter(_single_cache)))
@@ -150,16 +159,28 @@ def _pair_lengths(reranker, query: str, texts: list[str]) -> list[int]:
     return [len(t) for t in texts]
 
 
-def _score(query: str, texts: list[str]) -> list[float]:
-    """Cross-encoder scores for ``texts`` in their given order."""
+def score_local(query: str, texts: list[str], batch_size: int = RERANK_BATCH) -> list[float]:
+    """Compute cross-encoder scores for ``texts`` in-process via fastembed."""
+    if not texts:
+        return []
     reranker = _get_reranker()
     lengths = _pair_lengths(reranker, query, texts)
     order = sorted(range(len(texts)), key=lengths.__getitem__)
     scores = [0.0] * len(texts)
     for k, s in zip(order, reranker.rerank(query, [texts[k] for k in order],
-                                           batch_size=RERANK_BATCH)):
+                                           batch_size=batch_size)):
         scores[k] = float(s)
     return scores
+
+
+def _score(query: str, texts: list[str]) -> list[float]:
+    """Cross-encoder scores for ``texts`` in their given order."""
+    from council import ml_client
+
+    remote = ml_client.remote_rerank(query, texts, batch_size=RERANK_BATCH) if ml_client.configured_url() else None
+    if remote is not None:
+        return remote
+    return score_local(query, texts, batch_size=RERANK_BATCH)
 
 
 def rerank(query: str, docs: list[tuple], max_chars: int | None = None) -> list[tuple]:

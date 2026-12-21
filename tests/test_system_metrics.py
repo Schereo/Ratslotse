@@ -151,6 +151,11 @@ def test_process_classification_and_rusage_units(monkeypatch):
         "/usr/libexec/incus/incusd --group incus-admin", "incusd", "/system.slice/incus.service"
     ) == ("incus", "incusd")
     assert sm.classify_process(
+        "/app/.venv/bin/python -m council.ml_server --unix /run/ratslotse-ml/ml.sock",
+        "python",
+        "/system.slice/ratslotse-ml.service",
+    ) == ("ml", "ratslotse-ml")
+    assert sm.classify_process(
         ".venv/bin/python scripts/system_diagnose.py --live", "python"
     ) == ("other", "system_diagnose.py")
     assert sm.parse_proc_cgroup(f"0::/system.slice/{api_unit_blau}\n") == f"/system.slice/{api_unit_blau}"

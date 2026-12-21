@@ -443,6 +443,15 @@ Seit 12/2026 erfasst der laufende Web-Dienst seinen Ressourcenverbrauch automati
 - **Cron-Jobs (`job_runs`):** `run_guarded` (`kern/alerts.py`) protokolliert automatisch `max_rss_mb` und `cpu_s` je Lauf.
 - **Auswertung:** Im Admin-Panel unter *Betrieb → System* (`GET /api/admin/system`, inkl. JSON-Export) oder direkt per SSH mit `python scripts/system_diagnose.py --live --hours 24` (`--json`, `--record`). Aufbewahrung: Messpunkte und langsame Anfragen 14 Tage, stündliche Routen-Histogramme 30 Tage.
 
+### Gemeinsamer ML-Dienst (`ratslotse-ml`)
+
+Seit 12/2026 lassen sich Embedding- und Reranking-Modelle einmalig in einem lokalen Systemd-Dienst (`council/ml_server.py`, Unit und Einrichtung in `deploy/ml/`) vorhalten, statt sie in Prod-API, Dev-API und Cron-Läufen jeweils doppelt im Arbeitsspeicher zu halten:
+
+- **Einrichtung:** `sudo bash deploy/ml/einrichten.sh /home/<user>/app --neustart` installiert `ratslotse-ml.service` (`--preload`, Unix-Socket `/run/ratslotse-ml/ml.sock`, Rechte `0660`), setzt `ML_SERVICE_URL` in der Host-`.env`, legt `/etc/sudoers.d/ratslotse-ml` an und startet optional die aktiven API-Farben neu. Rückbau mit `--rueckbau`.
+- **Incus-Dev-Container:** Ist `incus info dev` erreichbar, teilt das Skript denselben Socket als Incus-`proxy`-Device in den Container `dev` und setzt dort `ML_SERVICE_URL` sowie `ML_CALLER=dev`.
+- **Priorisierung & Fallback:** Anfragen laufen seriell durch ein Priority-Gate (`prod` vor `dev` vor `cron`). Für `dev` gilt ein kleinerer Text-Deckel (256 statt 512). Ist `ratslotse-ml` nicht erreichbar, protokolliert `council/ml_client.py` eine gedrosselte Warnung und fällt automatisch auf die lokale Inferenz zurück.
+- **Messung:** `kern/system_metrics.py` führt den Dienst unter der Prozessgruppe `ml` (`ratslotse-ml`).
+
 ---
 
 ## Ops-Workflows (manuell auslösbar)
@@ -765,8 +774,8 @@ spätere Öffnen `-wal`/`-shm` daneben liegen (am 23.11.2026 waren es 218).
   selbst schon eine Sicherung. Bis dahin lief sie als eigene Datenbank durch
   die Rotation — elf Stände zu 800 MB, 8,8 GB lokal und noch einmal off-site.
   Der Lauf nennt sie und zählt sie unter „Handkopien übersprungen".
-- **Handkopien im Sicherungsordner bleiben liegen.** Gezählt wird nur, was `<stamm>_JJJJ-MM-TT.sqlite`
-  heißt. Eine von Hand gezogene `council_vor_release_v2.0.0.sqlite` fällt aus der
+- **Ältere lokale Stände werden mit `zstd` gepackt:** Nach der Rotation komprimiert `backup_db.py` alle behaltenen Stände außer dem jüngsten (`behalten[1:]`) ab 1 MB atomar nach `.sqlite.zst`, prüft die Datei mit `zstd -t` und löscht das Original erst danach (`BACKUP_COMPRESS=0` schaltet ab). Der jüngste Stand bleibt unkomprimiert, damit `data/backups/aktuell/` per Hardlink auf ihm liegt und `restic` Blöcke dedupliziert.
+- **Handkopien im Sicherungsordner bleiben liegen.** Gezählt wird nur, was `<stamm>_JJJJ-MM-TT.sqlite` (oder `.sqlite.zst`) heißt. Eine von Hand gezogene `council_vor_release_v2.0.0.sqlite` fällt aus der
   Rotation heraus: Sie wird nie gelöscht und kostet auch keinen Platz im Bestand.
   Vorher war beides falsch herum — gelöscht wurde `sorted(...)[:-7]`, und weil
   `council_pre_…` alphabetisch hinter `council_2026-…` steht, warfen zwei
@@ -1136,6 +1145,10 @@ sind.
 | `BACKUP_RSYNC_TARGET` | Älterer rsync-Off-Site-Mirror; leer = kein Mirror | nein | leer |
 | `BACKUP_RSYNC_SSH_PORT` | SSH-Port des rsync-Backup-Ziels | nein | `22` |
 | `BACKUP_ENV` | `0` nimmt die `.env` mit den Geheimnissen aus der Sicherung | nein | `1` |
+| `BACKUP_COMPRESS` | `0` schaltet die atomare `zstd`-Kompression älterer lokaler Sicherungen ab | nein | `1` |
+| `ML_SERVICE_URL` | Adresse des gemeinsamen ML-Dienstes (`unix:///run/ratslotse-ml/ml.sock` oder `http://127.0.0.1:8010`); leer = lokale Inferenz | nein | leer |
+| `ML_SERVICE_TOKEN` | Optionales Bearer-Token für `/embed` und `/rerank` von `ratslotse-ml` (`/health` bleibt offen) | nein | leer |
+| `ML_CALLER` | Prioritätslabel gegenüber `ratslotse-ml` (`prod`, `dev`, `cron`); steuert die Reihenfolge im Priority-Gate und den Text-Deckel für `dev` | nein | `prod` |
 | `INDEXNOW_KEY` | Schlüssel für IndexNow (`council/indexnow.py`): 8–128 Zeichen aus Buchstaben, Ziffern und Bindestrich. Gesetzt melden `check_committees` und `check_protocols` geänderte Ratsseiten an die Suchmaschinen; nur auf Prod | nein | leer = aus |
 | `RATSLOTSE_WEGWERF_NACHZIEHEN` | `0` hält den Herzschlag davon ab, die Wegwerf-Liste wöchentlich nachzuziehen (Tests, Rechner ohne Netz) | nein | `1` |
 | `LLM_TAGESKOSTEN_ALARM_USD` | Der tägliche Überwachungsjob meldet Modellkosten des Vortags oberhalb dieses Schwellenwerts per E-Mail. `0` deaktiviert den Alarm. | nein | 5 $ |

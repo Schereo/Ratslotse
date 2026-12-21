@@ -384,3 +384,55 @@ def test_deploy_workflow_schaltet_restic_im_predeploy_ab():
         encoding="utf-8"
     )
     assert "BACKUP_ENV=0 BACKUP_RSYNC_TARGET= BACKUP_RESTIC_REPO=" in workflow
+
+
+def test_aeltere_staende_werden_mit_zstd_gepackt_juengster_bleibt_offen(tmp_path, monkeypatch):
+    import shutil
+    import subprocess
+    from datetime import datetime
+
+    if not shutil.which("zstd"):
+        pytest.skip("zstd nicht installiert")
+
+    b, data = _setup(tmp_path, monkeypatch)
+    monkeypatch.setattr(b, "COMPRESS_MIN_BYTES", 0)
+    monkeypatch.delenv("BACKUP_COMPRESS", raising=False)
+    _db(data / "council.sqlite", zeilen=50)
+    backups = data / "backups"
+    backups.mkdir()
+    _db(backups / "council_2026-01-01.sqlite", zeilen=50)
+    _db(backups / "council_2026-01-02.sqlite", zeilen=50)
+    # Mixed duplicate for the same date: .sqlite wins, duplicate .sqlite.zst is dropped.
+    dup = backups / "council_2026-01-02.sqlite.zst"
+    subprocess.run(["zstd", "-q", "-f", "-o", str(dup), str(backups / "council_2026-01-02.sqlite")], check=True)
+
+    heute = datetime.now().strftime("%Y-%m-%d")
+    anzahl = b.backup_db(data / "council.sqlite")
+    assert anzahl == 3
+    assert (backups / f"council_{heute}.sqlite").is_file()
+    assert not (backups / f"council_{heute}.sqlite.zst").exists()
+    assert sorted(p.name for p in backups.glob("council_*.sqlite.zst")) == [
+        "council_2026-01-01.sqlite.zst",
+        "council_2026-01-02.sqlite.zst",
+    ]
+    assert not (backups / "council_2026-01-01.sqlite").exists()
+    assert not (backups / "council_2026-01-02.sqlite").exists()
+    for zst in backups.glob("council_*.sqlite.zst"):
+        subprocess.run(["zstd", "-t", "-q", str(zst)], check=True)
+
+    # Rotation over mixed .sqlite / .sqlite.zst prefers .sqlite for same date.
+    behalten, veraltet = b.rotation(
+        [
+            backups / "council_2026-01-01.sqlite.zst",
+            backups / "council_2026-01-02.sqlite.zst",
+            backups / "council_2026-01-03.sqlite",
+            backups / "council_2026-01-03.sqlite.zst",
+        ],
+        "council",
+    )
+    assert [p.name for p in behalten] == [
+        "council_2026-01-03.sqlite",
+        "council_2026-01-02.sqlite.zst",
+        "council_2026-01-01.sqlite.zst",
+    ]
+    assert [p.name for p in veraltet] == ["council_2026-01-03.sqlite.zst"]

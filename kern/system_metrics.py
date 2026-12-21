@@ -515,6 +515,9 @@ def classify_process(cmdline: str, comm: str, cgroup_path: str = "") -> tuple[st
             return ("frontend", f"next-{mu.group(1)}")
         return ("frontend", "next")
 
+    if "council.ml_server" in low:
+        return ("ml", "ratslotse-ml")
+
     if comm_low.startswith("python") and "scripts/" in cmd:
         ms = _SCRIPT_RE.search(cmd)
         if ms:
@@ -716,7 +719,7 @@ def scan_processes(
         # Only read smaps_rollup for host relevant groups or notable non-dev
         # processes (> 25 MiB); Incus dev PIDs run under foreign UIDs (EACCES).
         pss_mb: float | None = None
-        if group != "dev" and (group in ("api", "frontend", "cron", "proxy") or rss_mb >= 25.0):
+        if group != "dev" and (group in ("api", "frontend", "cron", "proxy", "ml") or rss_mb >= 25.0):
             rollup_txt = _read_text(entry / "smaps_rollup")
             if rollup_txt:
                 rollup = parse_smaps_rollup(rollup_txt)
