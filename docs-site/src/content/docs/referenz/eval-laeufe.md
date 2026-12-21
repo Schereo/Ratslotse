@@ -53,8 +53,9 @@ Jeder Lauf misst einen Schritt gegen feste Fälle, damit eine Änderung an Promp
 | `eval/run_zuordnung.py` | Zuordnung Antrag ↔ Teilabstimmung ohne Modell (Plan Vorlagen § 7.3): bis zu 30 Anträge an Punkten mit Teilabstimmungen; jede getroffene Zuordnung wird zur Handprüfung ausgegeben (Label gegen Titel), dazu die Trefferquote. |
 | `scripts/eval_agenda_impact.py` | Wochen-Karte gegenprüfen: Wen hätte sie hervorgehoben — und wen jetzt? |
 | `scripts/eval_ai.py` | Score the AI features against the fixed gold set in `tests/eval/\*.jsonl`. |
+| `scripts/eval_anlagen_antworten.py` | Do the answers get better with the passage index? |
 | `scripts/eval_ask_gold.py` | Gold-Fälle für „Frag den Rat“: dieselben Fälle wie die Gründliche Recherche. |
 | `scripts/eval_deep_gold.py` | Gold-Fälle für die Gründliche Recherche: Faktenliste statt A/B-Gefühl. |
 | `scripts/eval_impact.py` | Golden-Set-Prüfung für den Tragweite-Score (RL-U16). |
 
-43 Läufe.
+44 Läufe.
