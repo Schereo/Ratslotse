@@ -51,6 +51,8 @@ def main() -> int:
     ap.add_argument("--json", action="store_true", help="Ergebnis als JSON")
     ap.add_argument("--aussagen", action="store_true", help="je Punkt die geprüften Einzelaussagen mit Beleg zeigen")
     ap.add_argument("--mail", metavar="DATEI", help="die Mail zum Bericht als HTML-Datei schreiben")
+    ap.add_argument("--erste", action="store_true",
+                    help="mit --mail: die erste Mail eines Kontos, mit dem Kasten „Neu“")
     ap.add_argument("--speichern", action="store_true", help="den Bericht speichern (ersetzt den der Sitzung)")
     ap.add_argument("--melden", action="store_true",
                     help="den GESPEICHERTEN Bericht an die Abos des Gremiums einreihen und zustellen; kein neuer Lauf")
@@ -94,7 +96,8 @@ def main() -> int:
 
         title, body, _, _ = session_highlight_mail.compose(
             {**session, "ksinr": a.ksinr}, out, store.agenda_items(a.ksinr),
-            store.get_video_results(a.ksinr), store.live_agenda_changes(a.ksinr), subscribed=True)
+            store.get_video_results(a.ksinr), store.live_agenda_changes(a.ksinr), subscribed=True,
+            first=a.erste)
         Path(a.mail).write_text(
             f"<!doctype html><meta charset='utf-8'><title>{title}</title>"
             + digest_email.render_html_email(title, body, anlass="n9_session_report"), encoding="utf-8")

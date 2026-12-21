@@ -5313,8 +5313,9 @@ export interface paths {
          *     flag ``sitzungsbericht``) — while the session is at most ``REPORT_DAYS``
          *     days old. The layout is the mail's (``session_report.layout``): the short
          *     version in ``chosen``, every other entry in ``more``, what was taken off
-         *     the agenda in ``off``. ``{"found": false}`` without one: the card is
-         *     simply left out.
+         *     the agenda in ``off``. ``first`` marks the very first report there is —
+         *     the card then says "Neu" and what it is. ``{"found": false}`` without
+         *     one: the card is simply left out.
          */
         get: operations["sitzungsbericht_api_council_session_report_get"];
         put?: never;
@@ -25466,6 +25467,8 @@ export interface components {
             chosen: components["schemas"]["SessionReportEntry"][];
             /** Committee */
             committee: string;
+            /** First */
+            first: boolean;
             /**
              * Found
              * @constant
@@ -39078,4 +39081,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 7ad51a3c63ca29c7198c85bb0030729044706530c5695fb764c5ab5d8e66e14c
+// vertrag-sha256: a9443273a2590fa4057a49667111236f51c23e27e4bae761fa501bf80de3278a

@@ -22,6 +22,11 @@ notice on the session page (``components/video-result.tsx``).
 everywhere in the app — the design language allows party colours as dots and
 small tags only, never as areas, so the name itself stays text.
 
+**The first report of an account introduces itself** (Tim, same day: "kurz
+erklären, was die Mail ist und warum sie kommt"): a box marked "Neu" on top
+says what this mail is, why it came and where it is switched off. Every later
+report comes without it (``evening_notice_ever``).
+
 The chosen entries are **not** repeated in the lower list. The agenda mail
 does repeat its highlighted items (``tagesordnung_mail.aufzaehlung``), but
 there an item is one line; here it is two sentences, and four of them twice
@@ -116,15 +121,38 @@ def notice() -> str:
         "ohne Gewähr, das amtliche Protokoll folgt.</div></div>")
 
 
+#: Marks the box of the first report in the HTML (a ``class`` that does
+#: nothing in a mail client).
+INTRO_MARKE = "rl-bericht-neu"
+
+
+def intro(committee: str) -> str:
+    """The box on top of an account's first report: what the mail is, why it
+    came, where it is switched off."""
+    switch = (f"<a href=\"{digest_email.absolut('/account?zeig=' + notify.N9_SITZUNGSBERICHT)}\" "
+              f"style='color:#0764a6;text-decoration:underline'>"
+              f"„{escape(notify.NOTIFY_LABELS[notify.N9_SITZUNGSBERICHT][0])}“</a>")
+    return (
+        f"<div class='{INTRO_MARKE}' style='margin:0 0 18px;padding:12px 14px;border:1px solid #d5e2ec;"
+        "border-radius:10px;background:#eaf1f6'>"
+        f"<div style='font-family:{_MONO};font-size:10px;letter-spacing:.11em;"
+        "text-transform:uppercase;color:#0764a6'>Neu · Bericht nach der Ratssitzung</div>"
+        "<div style='margin-top:4px;font-size:13.5px;line-height:1.55;color:#0f172a'>"
+        "Nach jeder Ratssitzung bekommst du ab jetzt diese Mail: oben das Wichtigste, darunter "
+        "ein kurzer Text zu jedem behandelten Tagesordnungspunkt. Sie kommt am Abend der Sitzung "
+        f"oder am Morgen danach, weil du das Gremium „{escape(committee)}“ abonniert hast. "
+        f"Abschalten kannst du sie unter {switch} in deinen Einstellungen.</div></div>")
+
+
 def compose(session: dict, report: dict, agenda: list[dict], results: list[dict],
-            changes: list[dict], *, subscribed: bool = False) -> tuple[str, str, str, str]:
+            changes: list[dict], *, subscribed: bool = False, first: bool = False) -> tuple[str, str, str, str]:
     """Title, HTML body, tap target and push text of the evening report.
 
     ``report`` is what ``session_highlight.build`` returns (``headline`` and
     ``items`` with their ``rank``); ``agenda``, ``results`` and ``changes``
     come from the store as they are (``agenda_items``, ``get_video_results``,
     ``live_agenda_changes``). ``subscribed`` adds the line that says why the
-    mail came.
+    mail came, ``first`` the box that introduces the report.
     """
     ksinr = int(session["ksinr"])
     view = session_report.layout(report, agenda, results, changes)
@@ -134,6 +162,7 @@ def compose(session: dict, report: dict, agenda: list[dict], results: list[dict]
                        for e in rows)
 
     parts = [
+        intro(str(session["committee"])) if first else "",
         f"<div style='font-size:19px;font-weight:700;line-height:1.3'>{escape(view['headline'])}</div>",
         digest_email.meta(f"{session['committee']} · {datum_lang(session['session_date'])}"),
         notice(),
@@ -169,7 +198,8 @@ def notify_subscribers(council_store, ratslotse_store, ksinr: int) -> int:
     be started twice, and the ops script may be run after it. The marker is
     only set when ``notify.einreihen`` returns an id — an account with the
     reason switched off leaves none and gets the report if it is run again
-    after switching it on. A report with fewer than ``MIN_POINTS`` chosen
+    after switching it on. The same marker says whether it is an
+    account's first report: that one carries the box of :func:`intro`. A report with fewer than ``MIN_POINTS`` chosen
     entries is no report (``session_highlight.write``) and is not sent.
     """
     session = council_store.get_session(int(ksinr))
@@ -178,14 +208,18 @@ def notify_subscribers(council_store, ratslotse_store, ksinr: int) -> int:
         return 0
     if sum(1 for p in report["items"] if p.get("rank")) < session_highlight.MIN_POINTS:
         return 0
-    title, html, url, push = compose(
-        {**session, "ksinr": int(ksinr)}, report, council_store.agenda_items(int(ksinr)),
-        council_store.get_video_results(int(ksinr)), council_store.live_agenda_changes(int(ksinr)),
-        subscribed=True)
+    material = ({**session, "ksinr": int(ksinr)}, report, council_store.agenda_items(int(ksinr)),
+                council_store.get_video_results(int(ksinr)), council_store.live_agenda_changes(int(ksinr)))
+    composed: dict[bool, tuple[str, str, str, str]] = {}
     queued = 0
     for owner_id in ratslotse_store.owners_subscribed_to(session["committee"]):
         if ratslotse_store.evening_notice_sent(notify.N9_SITZUNGSBERICHT, str(ksinr), owner_id):
             continue
+        # The first report an account gets introduces itself.
+        first = not ratslotse_store.evening_notice_ever(notify.N9_SITZUNGSBERICHT, owner_id)
+        if first not in composed:
+            composed[first] = compose(*material, subscribed=True, first=first)
+        title, html, url, push = composed[first]
         if notify.einreihen(ratslotse_store, owner_id, notify.N9_SITZUNGSBERICHT, title, html, url,
                             push_text=push):
             ratslotse_store.mark_evening_notice(notify.N9_SITZUNGSBERICHT, str(ksinr), owner_id)

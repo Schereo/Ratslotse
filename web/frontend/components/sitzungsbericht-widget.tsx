@@ -24,9 +24,10 @@ type Eintrag = Bericht["chosen"][number];
  * weitere Punkt hinter „Weitere Punkte“. Was wo steht, legt der Server fest
  * (`council/session_report.py`), auch wo im Text ein Parteiname steht.
  *
- * Die Karte gibt es nur in der Woche nach der Sitzung; sonst entfällt sie
- * ersatzlos und ohne Skelett — an den meisten Tagen des Monats gäbe es
- * nichts, dem es Platz halten könnte.
+ * Die Karte gibt es nur in den fünf Tagen nach der Sitzung; sonst entfällt
+ * sie ersatzlos und ohne Skelett — an den meisten Tagen des Monats gäbe es
+ * nichts, dem es Platz halten könnte. Beim allerersten Bericht (`first`)
+ * stellt sie sich vor: „Neu“ im Kopf und ein Satz, was hier steht.
  *
  * Vorläufig ist hier alles: Die Ergebnisse tragen den gestrichelten Chip der
  * Sitzungsseite (`video-result.tsx`), die Texte den KI-Stern an der
@@ -46,7 +47,10 @@ export function SitzungsberichtWidget({ size }: { size?: WidgetSize }) {
 
   return (
     <HeuteWidget id="sitzungsbericht" title={`Aus dem ${data.committee}`} icon={Landmark} size={size}
-      meta={<>{formatDate(data.session_date)} · vorläufig</>}
+      meta={<span className="inline-flex items-center gap-2">
+        {data.first && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">Neu</span>}
+        <span>{formatDate(data.session_date)} · vorläufig</span>
+      </span>}
       footer={
         <Link href={sitzungHref(data.ksinr)}
           className="inline-flex min-h-8 items-center gap-1 text-sm font-medium text-primary hover:underline">
@@ -54,6 +58,9 @@ export function SitzungsberichtWidget({ size }: { size?: WidgetSize }) {
         </Link>
       }>
       {detail => <div className="inhalt-auf">
+        {data.first && <p className="mb-3 text-meta text-muted-foreground">
+          Nach jeder Ratssitzung steht hier fünf Tage lang ein Bericht: das Wichtigste, dahinter jeder behandelte Punkt.
+        </p>}
         <p className="font-display text-lg font-bold leading-snug text-foreground">
           {data.headline}{" "}
           <KiStern text="Automatisch aus der Live-Übertragung der Sitzung geschrieben. Verbindlich ist das Protokoll." />

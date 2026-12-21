@@ -42918,6 +42918,10 @@
             "title": "Committee",
             "type": "string"
           },
+          "first": {
+            "title": "First",
+            "type": "boolean"
+          },
           "found": {
             "const": true,
             "title": "Found",
@@ -42955,6 +42959,7 @@
           "ksinr",
           "committee",
           "session_date",
+          "first",
           "headline",
           "chosen",
           "more",
@@ -57439,7 +57444,7 @@
     },
     "/api/council/session-report": {
       "get": {
-        "description": "The evening report of the latest council session for \"Heute\"\n(``council/session_highlight.py`` writes it after the live recording,\nflag ``sitzungsbericht``) — while the session is at most ``REPORT_DAYS``\ndays old. The layout is the mail's (``session_report.layout``): the short\nversion in ``chosen``, every other entry in ``more``, what was taken off\nthe agenda in ``off``. ``{\"found\": false}`` without one: the card is\nsimply left out.",
+        "description": "The evening report of the latest council session for \"Heute\"\n(``council/session_highlight.py`` writes it after the live recording,\nflag ``sitzungsbericht``) — while the session is at most ``REPORT_DAYS``\ndays old. The layout is the mail's (``session_report.layout``): the short\nversion in ``chosen``, every other entry in ``more``, what was taken off\nthe agenda in ``off``. ``first`` marks the very first report there is —\nthe card then says \"Neu\" and what it is. ``{\"found\": false}`` without\none: the card is simply left out.",
         "operationId": "sitzungsbericht_api_council_session_report_get",
         "responses": {
           "200": {

@@ -3648,6 +3648,13 @@ class Store:
             "SELECT 1 FROM evening_notices_sent WHERE kind = ? AND key = ? AND owner_id = ?",
             (kind, key, owner_id)).fetchone() is not None
 
+    def evening_notice_ever(self, kind: str, owner_id: int) -> bool:
+        """Whether this account has had a notice of ``kind`` before, whatever
+        its key — the first one may introduce itself."""
+        return self._conn.execute(
+            "SELECT 1 FROM evening_notices_sent WHERE kind = ? AND owner_id = ? LIMIT 1",
+            (kind, owner_id)).fetchone() is not None
+
     def mark_evening_notice(self, kind: str, key: str, owner_id: int) -> None:
         now = datetime.now(UTC).isoformat(timespec="seconds")
         with self._conn:

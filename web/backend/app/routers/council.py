@@ -557,10 +557,10 @@ def fundstueck(
     }
 
 
-#: How long after the session "Heute" shows its evening report. The next
-#: thing a reader gets is the minutes, weeks later; after a week the report is
-#: no longer what happened lately.
-REPORT_DAYS = 7
+#: How long after the session "Heute" shows its evening report (Tim,
+#: 21.12.2026: "für 5 Tage oder so dort stehen lassen und dann nicht mehr
+#: anzeigen"). The next thing a reader gets is the minutes, weeks later.
+REPORT_DAYS = 5
 
 
 @router.get("/session-report")
@@ -573,8 +573,9 @@ def sitzungsbericht(
     flag ``sitzungsbericht``) — while the session is at most ``REPORT_DAYS``
     days old. The layout is the mail's (``session_report.layout``): the short
     version in ``chosen``, every other entry in ``more``, what was taken off
-    the agenda in ``off``. ``{"found": false}`` without one: the card is
-    simply left out."""
+    the agenda in ``off``. ``first`` marks the very first report there is —
+    the card then says "Neu" and what it is. ``{"found": false}`` without
+    one: the card is simply left out."""
     if not features.an("sitzungsbericht"):
         return {"found": False}
     report = store.latest_session_report((date.today() - timedelta(days=REPORT_DAYS)).isoformat())
@@ -596,7 +597,8 @@ def sitzungsbericht(
     off = [{"item_number": o["item_number"], "title": o["title"], "result": r}
            for o in view["off"] for r in live_agenda.als_videoergebnisse([o["change"]], [])]
     return {"found": True, "ksinr": ksinr, "committee": report["committee"],
-            "session_date": report["session_date"], "headline": view["headline"],
+            "session_date": report["session_date"], "first": bool(report["first"]),
+            "headline": view["headline"],
             "chosen": [entry(e) for e in view["chosen"]], "more": [entry(e) for e in view["more"]],
             "off": off}
 

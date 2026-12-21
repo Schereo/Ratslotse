@@ -5933,6 +5933,8 @@ class SessionReportFound(TypedDict):
     ksinr: int
     committee: str
     session_date: str
+    #: No earlier session has a report: the card introduces itself ("Neu").
+    first: bool
     headline: str
     chosen: list[SessionReportEntry]
     more: list[SessionReportEntry]

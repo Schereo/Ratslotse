@@ -1555,8 +1555,8 @@ nur weil Platz da ist. Die beiden kompakten Überblickskarten stehen vor der
 breiten Woche; weitere Widgets folgen im selben Raster.
 
 „Aus dem Rat“ ist der Bericht vom Abend einer Ratssitzung
-(`sitzungsbericht-widget.tsx`, seit 12/2026). Die Karte steht nur in der Woche
-nach der Sitzung, breit, hinter den beiden kompakten Karten und vor der Woche:
+(`sitzungsbericht-widget.tsx`, seit 12/2026). Die Karte steht nur in den fünf
+Tagen nach der Sitzung, breit, hinter den beiden kompakten Karten und vor der Woche:
 erst was war, dann was kommt. Sonst entfällt sie ohne Skelett — an den meisten
 Tagen gäbe es nichts, dem es Platz hielte. Oben die Überschrift mit dem
 KI-Stern, darunter die gewählten Punkte: Stichwort als Link zum Punkt in der
@@ -1565,7 +1565,8 @@ Chip der Sitzungsseite, dann der Text. Parteinamen im Text tragen ihren Punkt.
 Ab `expanded` stehen die Punkte zweispaltig. „Weitere Punkte (n)“ klappt die
 übrigen Punkte in der Reihenfolge der Tagesordnung auf, am Ende „Nicht
 behandelt“. „vorläufig“ steht im Kopf neben dem Datum; eine Hinweiszeile gibt
-es nicht.
+es nicht. Nur der allererste Bericht stellt sich vor: „Neu“ als kleine Marke
+im Kopf und ein leiser Satz über der Überschrift — beides geht mit der Karte.
 
 „Seit deinem letzten Besuch“ ersetzt die frühere Themen-Karte auf Heute.
 Der Rückblick zeigt allgemeine Ergänzungen, unabhängig von Abos: neue und

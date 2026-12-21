@@ -230,14 +230,19 @@ class WortbeitraegeMixin(StoreBasis):
 
     def latest_session_report(self, since: str) -> dict | None:
         """The evening report of the latest session held on or after ``since``
-        (ISO date), with ``committee`` and ``session_date`` — or ``None``."""
+        (ISO date), with ``committee`` and ``session_date`` — or ``None``.
+        ``first`` says that no earlier session has a report: the very first
+        one may introduce itself."""
         row = self._conn.execute(
             "SELECT r.*, s.committee, s.session_date FROM council_session_reports r "
             "JOIN council_sessions s ON s.ksinr = r.ksinr WHERE s.session_date >= ? "
             "ORDER BY s.session_date DESC, r.ksinr DESC LIMIT 1", (since,)).fetchone()
         if not row:
             return None
-        return {**dict(row), "items": json.loads(row["items"])}
+        earlier = self._conn.execute(
+            "SELECT 1 FROM council_session_reports r JOIN council_sessions s ON s.ksinr = r.ksinr "
+            "WHERE s.session_date < ? LIMIT 1", (row["session_date"],)).fetchone()
+        return {**dict(row), "items": json.loads(row["items"]), "first": earlier is None}
 
     def live_events(self, ksinr: int) -> list[dict]:
         rows = self._conn.execute(

@@ -176,6 +176,17 @@ def test_the_report_is_queued_once_per_account_and_session(stores):
     assert mail.notify_subscribers(council, accounts, 4712) == 1
 
 
+def test_only_the_first_report_of_an_account_introduces_itself(stores):
+    council, accounts = stores
+    _report(council)
+    old, new = _account(accounts, "a@example.org"), _account(accounts, "b@example.org")
+    accounts.mark_evening_notice(notify.N9_SITZUNGSBERICHT, "4700", old)  # had a report before
+
+    assert mail.notify_subscribers(council, accounts, 4712) == 2
+    assert mail.INTRO_MARKE not in accounts.due_notifications(old, "2999-01-01")[0]["body_html"]
+    assert mail.INTRO_MARKE in accounts.due_notifications(new, "2999-01-01")[0]["body_html"]
+
+
 def test_a_report_without_a_short_version_is_not_sent(stores):
     council, accounts = stores
     _report(council, ranks=(None, 1, None))
@@ -208,11 +219,13 @@ def test_heute_reads_the_latest_report_and_none_before_the_window(stores):
     assert council.latest_session_report("2026-12-01") is None
     found = council.latest_session_report("2026-11-30")
     assert (found["ksinr"], found["committee"], found["session_date"]) == (4712, "Rat", "2026-11-30")
+    assert found["first"] is True
     assert [p["label"] for p in found["items"]] == [label for _, label, _ in GOOD]
 
     council.save_session(CouncilSession(4715, "Rat", "2026-12-21", "18:00", "PFL", agenda_items=[]))
     council.save_session_report(4715, "Haushalt beschlossen", [], sh.VERSION, sh.MODEL)
-    assert council.latest_session_report("2026-11-30")["ksinr"] == 4715
+    later = council.latest_session_report("2026-11-30")
+    assert (later["ksinr"], later["first"]) == (4715, False)
 
 
 @pytest.mark.parametrize("text, parties", [

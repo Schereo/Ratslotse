@@ -477,16 +477,21 @@ vier für die Kurzfassung mit Überschrift. Beides steht in
 `council_session_reports`, eine Zeile je Sitzung. Wer den Rat abonniert hat,
 bekommt den Bericht als Meldung (`n9_session_report`,
 `council/session_highlight_mail.py`): bei einem Sitzungsende vor 21 Uhr am
-selben Abend, sonst am Morgen danach.
+selben Abend, sonst am Morgen danach. Die erste Berichtsmail eines Kontos
+trägt oben einen Kasten „Neu“: was die Mail ist, warum sie kommt und wo sie
+sich abschalten lässt. Ob es die erste ist, sagt dieselbe Marke, die das
+doppelte Einreihen verhindert (`evening_notices_sent`).
 
 Auf „Heute“ steht derselbe Bericht als Karte „Aus dem Rat“
 (`GET /council/session-report`, `components/sitzungsbericht-widget.tsx`),
-solange die Sitzung höchstens sieben Tage zurückliegt: oben die Kurzfassung,
+solange die Sitzung höchstens fünf Tage zurückliegt: oben die Kurzfassung,
 hinter „Weitere Punkte“ die Langfassung und was an dem Abend von der
 Tagesordnung genommen wurde. Mail und Karte lesen dieselbe Aufteilung
 (`council/session_report.py`), auch die Stellen, an denen im Text ein
 Parteiname steht. Die Ergebnisse tragen auf der Karte den gestrichelten Chip
-der Sitzungsseite, die Überschrift den KI-Stern.
+der Sitzungsseite, die Überschrift den KI-Stern. Beim allerersten Bericht
+(`first`: keine frühere Sitzung hat einen) steht „Neu“ im Kopf und ein Satz,
+was die Karte ist.
 
 Vier Stufen, alle auf `COUNCIL_SESSION_HIGHLIGHT_MODEL`:
 
