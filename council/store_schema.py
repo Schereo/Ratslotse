@@ -736,6 +736,15 @@ CREATE TABLE IF NOT EXISTS council_curated_dossier_items (
 CREATE INDEX IF NOT EXISTS idx_curated_dossier_items_item
     ON council_curated_dossier_items(item_type, item_id);
 
+-- Fingerabdrücke der abgeleiteten Tages-Neuaufbauten (council/protocol_rebuild_state.py):
+-- Wichtig-Score, Volltextindex und Grundakten werden nur neu berechnet, wenn
+-- sich ihre Eingabedaten geändert haben oder das Ziel unvollständig ist.
+CREATE TABLE IF NOT EXISTS council_build_meta (
+    key         TEXT PRIMARY KEY,
+    fingerprint TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+);
+
 -- Umringe der Bebauungspläne der Stadt aus ihrem Geoportal (rechtsverbindlich
 -- UND in Aufstellung, `status`), wöchentlich als Ganzes ersetzt (council/bplan.py). `key` ist
 -- die Vergleichsform der Plannummer (bplan.schluessel), über die ein
@@ -2284,6 +2293,12 @@ class SchemaMixin(StoreBasis):
         self._conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_curated_dossier_items_item "
             "ON council_curated_dossier_items(item_type, item_id)")
+        # Fingerabdrücke abgeleiteter Tages-Neuaufbauten (council/protocol_rebuild_state.py) —
+        # dieselbe Tabelle wie im SCHEMA (council/AGENTS.md: Schema und Migration).
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_build_meta ("
+            "key TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, updated_at TEXT NOT NULL)"
+        )
         # Bebauungsplan-Umringe der Stadt (council/bplan.py) — Spiegel der
         # offenen Geodaten, je Wochenlauf ersetzt.
         self._conn.execute(
