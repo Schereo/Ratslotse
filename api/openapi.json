@@ -44511,6 +44511,25 @@
         "title": "ThemenakteAbschnitt",
         "type": "object"
       },
+      "ThemenakteAchsenmarke": {
+        "description": "A labelled mark on the scale of a series, in percent of its width.",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pos": {
+            "title": "Pos",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "pos"
+        ],
+        "title": "ThemenakteAchsenmarke",
+        "type": "object"
+      },
       "ThemenakteAnstehend": {
         "description": "A coming day with the dossier's points on public agendas.",
         "properties": {
@@ -44971,6 +44990,13 @@
             "title": "Steckbrief",
             "type": "array"
           },
+          "streitpunkte": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteStreitpunkt"
+            },
+            "title": "Streitpunkte",
+            "type": "array"
+          },
           "teilthemen": {
             "items": {
               "$ref": "#/components/schemas/ThemenakteTeilthema"
@@ -44981,6 +45007,13 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "verschiebungen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteVerschiebung"
+            },
+            "title": "Verschiebungen",
+            "type": "array"
           },
           "zaehler": {
             "$ref": "#/components/schemas/ThemenakteZaehler"
@@ -45006,6 +45039,8 @@
           "phasen",
           "kennzahlen",
           "debatte",
+          "streitpunkte",
+          "verschiebungen",
           "zaehler",
           "grundlage",
           "meilensteine",
@@ -45438,6 +45473,13 @@
             "title": "Frage",
             "type": "string"
           },
+          "gruppe": {
+            "title": "Gruppe",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "key": {
             "title": "Key",
             "type": "string"
@@ -45465,6 +45507,7 @@
           "key",
           "title",
           "frage",
+          "gruppe",
           "teile",
           "quellen"
         ],
@@ -46001,6 +46044,114 @@
         "title": "ThemenakteStation",
         "type": "object"
       },
+      "ThemenakteStreitSeite": {
+        "description": "One answer to the disputed question and the groups that gave it.",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "stimmen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteStreitStimme"
+            },
+            "title": "Stimmen",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "stimmen"
+        ],
+        "title": "ThemenakteStreitSeite",
+        "type": "object"
+      },
+      "ThemenakteStreitStimme": {
+        "description": "One council group in a dispute: its stance in one curated sentence and\nthe page of the minutes that records it.",
+        "properties": {
+          "party": {
+            "title": "Party",
+            "type": "string"
+          },
+          "quelle": {
+            "$ref": "#/components/schemas/ThemenakteQuelle"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "party",
+          "text",
+          "quelle"
+        ],
+        "title": "ThemenakteStreitStimme",
+        "type": "object"
+      },
+      "ThemenakteStreitpunkt": {
+        "description": "One disputed question: who answered it how in one session\n(``source_label``: \"Rat · 26.06.2023\"), and what has been decided since.",
+        "properties": {
+          "frage": {
+            "title": "Frage",
+            "type": "string"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "kapitel": {
+            "description": "The reading chapter that goes deeper into a block (anchor ``#kapitel-<key>``).",
+            "properties": {
+              "key": {
+                "title": "Key",
+                "type": "string"
+              },
+              "title": {
+                "title": "Title",
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "title"
+            ],
+            "title": "ThemenakteKapitelVerweis",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "seiten": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteStreitSeite"
+            },
+            "title": "Seiten",
+            "type": "array"
+          },
+          "source_label": {
+            "title": "Source Label",
+            "type": "string"
+          },
+          "stand": {
+            "title": "Stand",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "frage",
+          "stand",
+          "kapitel",
+          "source_label",
+          "href",
+          "seiten"
+        ],
+        "title": "ThemenakteStreitpunkt",
+        "type": "object"
+      },
       "ThemenakteTeilthema": {
         "description": "One subtopic of a curated dossier with all its entries and speech count.",
         "properties": {
@@ -46036,6 +46187,88 @@
           "eintraege"
         ],
         "title": "ThemenakteTeilthema",
+        "type": "object"
+      },
+      "ThemenakteVerschiebung": {
+        "description": "A date (``art`` \"dates\": strokes from the day of the announcement to\nthe date it named, on a time axis) or a figure (``art`` \"bars\": lengths\nfrom zero) that was announced several times and moved.",
+        "properties": {
+          "achse": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteAchsenmarke"
+            },
+            "title": "Achse",
+            "type": "array"
+          },
+          "art": {
+            "title": "Art",
+            "type": "string"
+          },
+          "hinweis": {
+            "title": "Hinweis",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "schritte": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteVerschiebungSchritt"
+            },
+            "title": "Schritte",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "art",
+          "hinweis",
+          "achse",
+          "schritte"
+        ],
+        "title": "ThemenakteVerschiebung",
+        "type": "object"
+      },
+      "ThemenakteVerschiebungSchritt": {
+        "description": "One announcement of a series that moved: when it was said, what it\nnamed, and the stroke on the scale (``von``–``bis`` in percent). The\nlatest one is ``aktuell``. ``href`` is the source.",
+        "properties": {
+          "aktuell": {
+            "title": "Aktuell",
+            "type": "boolean"
+          },
+          "bis": {
+            "title": "Bis",
+            "type": "number"
+          },
+          "gesagt": {
+            "title": "Gesagt",
+            "type": "string"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "von": {
+            "title": "Von",
+            "type": "number"
+          },
+          "wert": {
+            "title": "Wert",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gesagt",
+          "wert",
+          "href",
+          "von",
+          "bis",
+          "aktuell"
+        ],
+        "title": "ThemenakteVerschiebungSchritt",
         "type": "object"
       },
       "ThemenakteWortlaut": {

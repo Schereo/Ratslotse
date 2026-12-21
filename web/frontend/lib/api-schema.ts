@@ -26039,6 +26039,16 @@ export interface components {
             title: string;
         };
         /**
+         * ThemenakteAchsenmarke
+         * @description A labelled mark on the scale of a series, in percent of its width.
+         */
+        ThemenakteAchsenmarke: {
+            /** Label */
+            label: string;
+            /** Pos */
+            pos: number;
+        };
+        /**
          * ThemenakteAnstehend
          * @description A coming day with the dossier's points on public agendas.
          */
@@ -26230,10 +26240,14 @@ export interface components {
             status_label: string | null;
             /** Steckbrief */
             steckbrief: components["schemas"]["ThemenakteFakt"][];
+            /** Streitpunkte */
+            streitpunkte: components["schemas"]["ThemenakteStreitpunkt"][];
             /** Teilthemen */
             teilthemen: components["schemas"]["ThemenakteTeilthema"][];
             /** Title */
             title: string;
+            /** Verschiebungen */
+            verschiebungen: components["schemas"]["ThemenakteVerschiebung"][];
             zaehler: components["schemas"]["ThemenakteZaehler"];
         };
         /**
@@ -26424,6 +26438,8 @@ export interface components {
         ThemenakteKapitel: {
             /** Frage */
             frage: string;
+            /** Gruppe */
+            gruppe: string | null;
             /** Key */
             key: string;
             /** Quellen */
@@ -26653,6 +26669,55 @@ export interface components {
             top: string;
         };
         /**
+         * ThemenakteStreitSeite
+         * @description One answer to the disputed question and the groups that gave it.
+         */
+        ThemenakteStreitSeite: {
+            /** Label */
+            label: string;
+            /** Stimmen */
+            stimmen: components["schemas"]["ThemenakteStreitStimme"][];
+        };
+        /**
+         * ThemenakteStreitStimme
+         * @description One council group in a dispute: its stance in one curated sentence and
+         *     the page of the minutes that records it.
+         */
+        ThemenakteStreitStimme: {
+            /** Party */
+            party: string;
+            quelle: components["schemas"]["ThemenakteQuelle"];
+            /** Text */
+            text: string;
+        };
+        /**
+         * ThemenakteStreitpunkt
+         * @description One disputed question: who answered it how in one session
+         *     (``source_label``: "Rat · 26.06.2023"), and what has been decided since.
+         */
+        ThemenakteStreitpunkt: {
+            /** Frage */
+            frage: string;
+            /** Href */
+            href: string;
+            /**
+             * ThemenakteKapitelVerweis
+             * @description The reading chapter that goes deeper into a block (anchor ``#kapitel-<key>``).
+             */
+            kapitel: {
+                /** Key */
+                key: string;
+                /** Title */
+                title: string;
+            } | null;
+            /** Seiten */
+            seiten: components["schemas"]["ThemenakteStreitSeite"][];
+            /** Source Label */
+            source_label: string;
+            /** Stand */
+            stand: string | null;
+        };
+        /**
          * ThemenakteTeilthema
          * @description One subtopic of a curated dossier with all its entries and speech count.
          */
@@ -26667,6 +26732,44 @@ export interface components {
             label: string;
             /** Wortbeitraege Anzahl */
             wortbeitraege_anzahl: number;
+        };
+        /**
+         * ThemenakteVerschiebung
+         * @description A date (``art`` "dates": strokes from the day of the announcement to
+         *     the date it named, on a time axis) or a figure (``art`` "bars": lengths
+         *     from zero) that was announced several times and moved.
+         */
+        ThemenakteVerschiebung: {
+            /** Achse */
+            achse: components["schemas"]["ThemenakteAchsenmarke"][];
+            /** Art */
+            art: string;
+            /** Hinweis */
+            hinweis: string | null;
+            /** Schritte */
+            schritte: components["schemas"]["ThemenakteVerschiebungSchritt"][];
+            /** Title */
+            title: string;
+        };
+        /**
+         * ThemenakteVerschiebungSchritt
+         * @description One announcement of a series that moved: when it was said, what it
+         *     named, and the stroke on the scale (``von``–``bis`` in percent). The
+         *     latest one is ``aktuell``. ``href`` is the source.
+         */
+        ThemenakteVerschiebungSchritt: {
+            /** Aktuell */
+            aktuell: boolean;
+            /** Bis */
+            bis: number;
+            /** Gesagt */
+            gesagt: string;
+            /** Href */
+            href: string;
+            /** Von */
+            von: number;
+            /** Wert */
+            wert: string;
         };
         /** ThemenakteWortlaut */
         ThemenakteWortlaut: {
@@ -38577,4 +38680,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 236a2a6be57df68a1758adbfda9d29f43066623fc66930ab0eff8b17a6065481
+// vertrag-sha256: a5e1eea9e7408837016ecb47a314025293fb1e1fbd29972a7fb8f3485c0efa96

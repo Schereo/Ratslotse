@@ -38,6 +38,7 @@ Konfiguration im Code (wie ``council/plans.py``):
 from __future__ import annotations
 
 import logging
+import math
 import re
 import threading
 from collections import defaultdict
@@ -61,6 +62,9 @@ from council.themenakten_modell import (  # noqa: F401 — re-exported: callers 
     ChapterSource,
     Debate,
     DebatePosition,
+    Dispute,
+    DisputeSide,
+    DisputeVoice,
     DossierImage,
     DossierScope,
     Fact,
@@ -68,6 +72,8 @@ from council.themenakten_modell import (  # noqa: F401 — re-exported: callers 
     KeyFigure,
     ManualOverride,
     Phase,
+    Shift,
+    ShiftStep,
     Subtopic,
     TextBlock,
     Themenakte,
@@ -3264,7 +3270,9 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     _minutes_ksinrs = sorted(
         {fig.ksinr for fig in dossier.key_figures if fig.ksinr}
         | {fact.ksinr for fact in dossier.facts if fact.ksinr}
-        | {src.ksinr for ch in dossier.chapters for src in ch.sources if src.ksinr})
+        | {src.ksinr for ch in dossier.chapters for src in ch.sources if src.ksinr}
+        | {d.ksinr for d in dossier.disputes}
+        | {st.ksinr for sh in dossier.shifts for st in sh.steps if st.ksinr})
     _minutes_urls = store.protokoll_urls_fuer(list(_minutes_ksinrs)) if _minutes_ksinrs else {}
 
     def _minutes_source(ksinr: int, page: int = 0) -> dict[str, str] | None:
@@ -3450,12 +3458,78 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
             nummern.setdefault(ref, len(nummern) + 1)
         kapitel.append({
             "key": ch.key, "title": ch.title, "frage": ch.question,
+            "gruppe": ch.group or None,
             "teile": teile_out,
             "quellen": [{"nr": nr, "label": offene[ref]["label"], "title": offene[ref]["title"] or None,
                          "href": offene[ref]["href"]}
                         for ref, nr in sorted(nummern.items(), key=lambda x: x[1])],
         })
     kapitel_titel = {ch.key: ch.title for ch in dossier.chapters}
+
+    # Disputed questions: the groups on each side, each with the page of the
+    # minutes that records its stance. Without public minutes the whole card
+    # stays away — a stance without its source is not shown.
+    streitpunkte: list[dict[str, Any]] = []
+    for dispute in dossier.disputes:
+        sitzung_q = _minutes_source(dispute.ksinr)
+        if sitzung_q is None:
+            continue
+        seiten_out = []
+        for side in dispute.sides:
+            stimmen = []
+            for v in side.voices:
+                vq = _minutes_source(dispute.ksinr, v.page)
+                assert vq is not None
+                stimmen.append({"party": v.party, "text": v.text,
+                                "quelle": {"label": f"Protokoll, Seite {v.page}" if v.page else "Protokoll",
+                                           "href": vq["href"]}})
+            seiten_out.append({"label": side.label, "stimmen": stimmen})
+        streitpunkte.append({
+            "frage": dispute.question, "stand": dispute.state or None,
+            "kapitel": ({"key": dispute.chapter, "title": kapitel_titel[dispute.chapter]}
+                        if dispute.chapter in kapitel_titel else None),
+            "source_label": sitzung_q["label"].partition(" · ")[2],
+            "href": f"/council/sitzung?ksinr={dispute.ksinr}",
+            "seiten": seiten_out,
+        })
+
+    # What moved: every announcement of a date or figure as a stroke on one
+    # scale. Date series of a page share their time axis, so two of them read
+    # against each other; lengths start at zero. A step stands only with a
+    # public source, a series only with two steps.
+    def _jahr(iso: str) -> float:
+        return int(iso[:4]) + (int(iso[5:7]) - 1) / 12 + (int(iso[8:10]) - 1) / 365
+
+    def _shift_href(st: ShiftStep) -> str | None:
+        if st.ksinr:
+            q = _minutes_source(st.ksinr, st.page)
+            return q["href"] if q else None
+        return st.source_url or None
+
+    offene_schritte = [(sh, [(st, href) for st in sh.steps if (href := _shift_href(st)) is not None])
+                       for sh in dossier.shifts]
+    offene_schritte = [(sh, steps) for sh, steps in offene_schritte if len(steps) >= 2]
+    termine = [x for sh, steps in offene_schritte if sh.kind == "dates"
+               for st, _ in steps for x in (_jahr(st.said), st.value)]
+    zeit_von, zeit_bis = (math.floor(min(termine)), math.ceil(max(termine))) if termine else (0, 1)
+    verschiebungen: list[dict[str, Any]] = []
+    for sh, steps in offene_schritte:
+        if sh.kind == "dates":
+            von, bis = float(zeit_von), float(zeit_bis)
+            achse = [{"label": str(j), "pos": round((j - von) / (bis - von) * 100, 1)}
+                     for j in range(zeit_von, zeit_bis + 1) if j % 5 == 0]
+        else:
+            von, bis = 0.0, max(st.value for st, _ in steps)
+            achse = []
+        verschiebungen.append({
+            "title": sh.title, "art": sh.kind, "hinweis": sh.note or None, "achse": achse,
+            "schritte": [{
+                "gesagt": st.said_label, "wert": st.value_label, "href": href,
+                "von": round(((_jahr(st.said) if sh.kind == "dates" else 0.0) - von) / (bis - von) * 100, 1),
+                "bis": round((st.value - von) / (bis - von) * 100, 1),
+                "aktuell": i == len(steps) - 1,
+            } for i, (st, href) in enumerate(steps)],
+        })
 
     # The debate: every speech at the curated point, bundled by group. The
     # short text is the automatic summary of the minutes — a paraphrase, never
@@ -3542,6 +3616,8 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         "phasen": phasen,
         "kennzahlen": kennzahlen,
         "debatte": debatte,
+        "streitpunkte": streitpunkte,
+        "verschiebungen": verschiebungen,
         "zaehler": {
             "grundakten": len(public_matter_ids),
             "beschluesse": len(all_decisions),

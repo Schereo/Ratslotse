@@ -3,7 +3,7 @@
 The bridge belongs to the federal waterways administration, so most of what
 is known comes from its reports in committee (minutes), from answers of the
 city administration and from the city's press releases — not from council
-decisions. Held against those sources on 20.12.2026, statement by statement.
+decisions. Held against those sources on 21.12.2026, statement by statement.
 
 Left out on purpose: a current price of the new bridge (none is stated after
 the estimate of 2018), the state funding amount for the wider footways (only
@@ -18,11 +18,16 @@ from council.themenakten_modell import (
     ChapterSource,
     Debate,
     DebatePosition,
+    Dispute,
+    DisputeSide,
+    DisputeVoice,
     DossierImage,
     Fact,
     FigurePart,
     KeyFigure,
     Phase,
+    Shift,
+    ShiftStep,
     Subtopic,
     TextBlock,
     Themenakte,
@@ -53,74 +58,159 @@ _M_RAT_2026 = (
     "beim neubau der cäcilienbrücke"
 )
 
+# Sources several chapters cite.
+_Q_PAPIER = ChapterSource("papier", _M_RAHMEN, document_id=_POSITIONSPAPIER,
+                          title="Positionspapier der Stadt: Rahmenbedingungen zum Neubau")
+_Q_WSA2009 = ChapterSource("wsa2009", ksinr=1264, title="Bericht des Wasser- und Schifffahrtsamts")
+_Q_WSA2019 = ChapterSource("wsa2019", ksinr=3120,
+                           title="Bericht des Wasser- und Schifffahrtsamts zum Zustand der Brücke")
+_Q_ENTWURF = ChapterSource("entwurf", ksinr=2904, title="Planung zum Ersatz der Cäcilienbrücke")
+_Q_BERICHT2013 = ChapterSource("bericht2013", "v:13/0322")
+_Q_RAT2019 = ChapterSource("rat2019", ksinr=3182, title="Einwohnerfragestunde")
+_Q_RAT2023 = ChapterSource("rat2023", ksinr=4089, title="Mobilitätsplan Oldenburg 2030, Beschluss")
+_Q_ASB2026 = ChapterSource("asb2026", ksinr=4606,
+                           title="Antrag auf Prüfung einer Fachaufsichtsbeschwerde, mit Protokollnotiz zur Amalienbrücke")
+
+_G_BAUWERK = "Bauwerk"
+_G_BUND = "Bund und Geld"
+_G_VERKEHR = "Verkehr"
+
+# Compartments in three groups (Tim, 21.12.2026): a chapter has at most three
+# parts; what the reading register added got chapters of its own instead of
+# filling up the old ones.
 _KAPITEL = (
     Chapter(
-        key="neubau",
-        title="Warum abgerissen wurde und was gebaut wird",
-        question="Warum konnte die alte Hubbrücke nicht bleiben, und wie soll die neue aussehen?",
+        key="schaeden", group=_G_BAUWERK,
+        title="Die alte Brücke und ihre Schäden",
+        question="Warum konnte die Hubbrücke von 1927 nicht in Betrieb bleiben?",
         parts=(
             ChapterPart("Die alte Brücke", (
                 "Die Cäcilienbrücke wurde 1927 vom Oldenburger Architekten A. Rauchheld "
                 "errichtet. Mit fast 41 Metern Spannweite und 3,5 Metern Hubhöhe war sie "
                 "damals die größte elektrisch betriebene Hubbrücke Deutschlands, zuletzt ein "
                 "Einzeldenkmal.[[papier:4]] Im Zweiten Weltkrieg wurde die Stahlkonstruktion "
-                "gesprengt; 1948 ging die Brücke wieder in Betrieb.[[bericht2009]]"
+                "gesprengt; 1948 ging die Brücke wieder in Betrieb.[[bericht2009]] Die "
+                "Fahrbahn war 5,50 Meter breit, Radwege gab es nicht; für Fahrzeuge über "
+                "7,5 Tonnen war die Brücke gesperrt, Linienbusse ausgenommen.[[papier:7]]"
             )),
-            ChapterPart("Die Schäden", (
+            ChapterPart("Was die Gutachter fanden", (
                 "2009 berichtete das Wasser- und Schifffahrtsamt von erheblichen Schäden: "
                 "Korrosion drückte auf das Bauwerk, und wegen der Gründung verringerte sich "
-                "der Abstand zwischen den Hubtürmen.[[wsa2009:7]] 2019 traten die Probleme "
-                "schon bei Temperaturen um 16 Grad auf.[[wsa2019:9]] In 20 Jahren hatte sich "
-                "das Bauwerk um dreieinhalb bis vier Zentimeter bewegt.[[wsa2019:11]]"
+                "der Abstand zwischen den Hubtürmen. Ein Gutachter empfahl, die vier Türme "
+                "zwischen 2016 und 2021 neu aufzubauen; ein zweiter hielt es für zwingend, "
+                "den Antrieb binnen drei bis fünf Jahren zu ersetzen.[[wsa2009:7]] 2013 "
+                "nannte ein Gutachter das Bauwerk abgängig: Die Brücke klemme zwischen den "
+                "Widerlagern, die Türme seien einander näher gekommen.[[wsa2013:8]]"
             )),
-            ChapterPart("Erhalten oder neu bauen", (
-                "Drei Oldenburger Planer legten ein Konzept vor, die Brücke zu "
-                "erhalten.[[bericht2015]] Der Rat forderte die Wasser- und "
-                "Schifffahrtsverwaltung am 31.03.2014 einstimmig auf, den Vorschlag fair und "
-                "unvoreingenommen zu prüfen.[[resolution2014]] Das Amt hob seinen Wettbewerb "
-                "auf; eine Machbarkeitsstudie zum Erhalt sollte folgen.[[stand2014]] Im April "
-                "2015 stellte das Amt das Ergebnis vor: Der Teilerhalt sei machbar, aber mit "
-                "höheren Kosten und wegen der alten Gründung mit hohen Risiken verbunden; nur "
-                "ein Neubau sichere den Betrieb für mindestens 80 Jahre.[[wsa2015:5]] Als "
-                "Bundesbehörde müsse es die wirtschaftlichste Variante "
-                "umsetzen.[[wsa2015:6]] Auf die Zustimmung der Denkmalbehörden kam es dabei "
-                "nicht an: Sie dürfen Anlagen des Bundes an Wasserstraßen unter Schutz "
-                "stellen, Umbau oder Abriss aber nicht von ihrer Genehmigung abhängig "
-                "machen.[[bericht2013]]"
-            )),
-            ChapterPart("Der Entwurf", (
-                "Im März 2018 stellte das Büro PPL Architektur und Stadtplanung den Entwurf "
-                "vor: wieder eine Hubbrücke mit beweglichem Überbau und vier Hubtürmen am "
-                "bisherigen Standort. Die Hubhöhe wächst um einen Meter. Wer zu Fuß geht, "
-                "kann die Brücke auch im gehobenen Zustand passieren.[[entwurf:14]] Dafür "
-                "gibt es Treppen mit Schienen für Fahrräder; ein Aufzug ist nicht "
-                "vorgesehen.[[entwurf:15]] Die Türme werden auf Betonbohrpfählen gegründet "
-                "statt wie bisher auf Holzpfählen, die Klinker sollen rot sein.[[wsa2021:4]]"
+            ChapterPart("Die letzten Jahre im Betrieb", (
+                "2018 ließ sich die Brücke an 80 Tagen nicht wie vorgesehen betreiben, vor "
+                "allem bei mehr als 25 Grad. Ende Februar 2019 entstand ein größerer "
+                "Schaden: Der bewegliche Teil schleifte an den Türmen, Mauerwerk löste "
+                "sich.[[wsa2019:8]] 2019 traten die Probleme schon bei Temperaturen um "
+                "16 Grad auf.[[wsa2019:9]] In 20 Jahren hatte sich das Bauwerk um "
+                "dreieinhalb bis vier Zentimeter bewegt.[[wsa2019:11]] Im Juni 2019 wurde "
+                "bekannt, dass das Amt den Überbau um 1,60 Meter anheben wollte; Fuß- und "
+                "Radverkehr sollten bis zur Behelfsbrücke über eine Rampe und Stufen "
+                "geführt werden.[[va2019:5]] Die Verwaltung hielt die Rampe mit "
+                "1,50 Metern für zu schmal.[[va2019:6]]"
             )),
         ),
         sources=(
-            ChapterSource("papier", _M_RAHMEN, document_id=_POSITIONSPAPIER,
-                          title="Positionspapier der Stadt: Rahmenbedingungen zum Neubau"),
+            _Q_PAPIER,
             ChapterSource("bericht2009", "v:09/0564"),
-            ChapterSource("wsa2009", ksinr=1264, title="Bericht des Wasser- und Schifffahrtsamts"),
-            ChapterSource("wsa2019", ksinr=3120,
-                          title="Bericht des Wasser- und Schifffahrtsamts zum Zustand der Brücke"),
+            _Q_WSA2009,
+            ChapterSource("wsa2013", ksinr=1881,
+                          title="Bericht des Wasser- und Schifffahrtsamts und des Gutachters"),
+            _Q_WSA2019,
+            ChapterSource("va2019", ksinr=3121, title="Bericht der Verwaltung zur Planung des Amts"),
+        ),
+    ),
+    Chapter(
+        key="erhalt", group=_G_BAUWERK,
+        title="Erhalten oder neu bauen",
+        question="Warum wurde das Baudenkmal nicht erhalten?",
+        parts=(
+            ChapterPart("Denkmalschutz", (
+                "Auf die Zustimmung der Denkmalbehörden kam es nicht an: Sie dürfen Anlagen "
+                "des Bundes an Wasserstraßen unter Schutz stellen, Umbau oder Abriss aber "
+                "nicht von ihrer Genehmigung abhängig machen.[[bericht2013]] Das "
+                "Landesministerium für Wissenschaft und Kultur stimmte 2013 einem Abriss "
+                "zu; die Stadt hatte nach Angaben der Verwaltung nicht "
+                "zugestimmt.[[asb2013:12]]"
+            )),
+            ChapterPart("Das Konzept der Oldenburger Planer", (
+                "Drei Oldenburger Planer legten ein Konzept vor, die Brücke zu "
+                "erhalten.[[bericht2015]] Der Rat forderte die Wasser- und "
+                "Schifffahrtsverwaltung am 31.03.2014 einstimmig auf, den Vorschlag fair und "
+                "unvoreingenommen zu prüfen.[[resolution2014]] Am 03.04.2014 beauftragte "
+                "der Ausschuss für Stadtplanung und Bauen die Verwaltung mehrheitlich, mit "
+                "dem Amt über eine Unterbrechung des laufenden Planungswettbewerbs und über "
+                "die Veröffentlichung der Gutachten zu verhandeln.[[asb2014:21]] Das Amt hob "
+                "seinen Wettbewerb auf; eine Machbarkeitsstudie zum Erhalt sollte "
+                "folgen.[[stand2014]]"
+            )),
+            ChapterPart("Die Entscheidung 2015", (
+                "Im April 2015 stellte das Amt das Ergebnis vor: Der Teilerhalt sei machbar, "
+                "aber mit höheren Kosten und wegen der alten Gründung mit hohen Risiken "
+                "verbunden; nur ein Neubau sichere den Betrieb für mindestens "
+                "80 Jahre.[[wsa2015:5]] Als Bundesbehörde müsse es die wirtschaftlichste "
+                "Variante umsetzen.[[wsa2015:6]]"
+            )),
+        ),
+        sources=(
+            _Q_BERICHT2013,
+            ChapterSource("asb2013", ksinr=1862, title="Antrag zur Cäcilienbrücke, Bericht der Verwaltung"),
             ChapterSource("bericht2015", "v:15/0181"),
             ChapterSource("resolution2014",
                           "t:resolution cäcilienbrücke|fdp wfo vom 29 03 14 spd vom 30 03 14 "
                           "und bündnis 90 die grünen|2014-03-30"),
+            ChapterSource("asb2014", ksinr=2170, title="Dringlichkeitsantrag zum Verfahren Cäcilienbrücke"),
             ChapterSource("stand2014", "t:sachstandsbericht cäcilienbrücke"),
             ChapterSource("wsa2015", ksinr=2331,
                           title="Bericht des Wasser- und Schifffahrtsamts: Teilerhalt oder Neubau"),
-            ChapterSource("bericht2013", "v:13/0322"),
-            ChapterSource("entwurf", ksinr=2904, title="Planung zum Ersatz der Cäcilienbrücke"),
-            ChapterSource("wsa2021", ksinr=3693, title="Vortrag des Wasserstraßen- und Schifffahrtsamts"),
         ),
     ),
     Chapter(
-        key="bund",
-        title="Zuständigkeit, Geld und der Streit mit dem Bund",
-        question="Wer entscheidet und bezahlt, und warum wurde der Neubau 2026 erst zurückgestellt?",
+        key="entwurf", group=_G_BAUWERK,
+        title="Der Entwurf der neuen Brücke",
+        question="Wie soll die neue Brücke aussehen, und was bekommt sie nicht?",
+        parts=(
+            ChapterPart("Der Entwurf", (
+                "Im März 2018 stellte das Büro PPL Architektur und Stadtplanung den Entwurf "
+                "vor: wieder eine Hubbrücke mit beweglichem Überbau und vier Hubtürmen am "
+                "bisherigen Standort. Die Hubhöhe wächst um einen Meter. Wer zu Fuß geht, "
+                "kann die Brücke auch im gehobenen Zustand passieren.[[entwurf:14]] Die "
+                "Türme werden auf Betonbohrpfählen gegründet statt wie bisher auf "
+                "Holzpfählen, die Klinker sollen rot sein. Die Durchfahrtshöhe liegt auf "
+                "dem Niveau der Amalienbrücke.[[wsa2021:4]]"
+            )),
+            ChapterPart("Was die Brücke nicht bekommt", (
+                "Eine Fernsteuerung war angedacht und wurde nach einer Untersuchung "
+                "verworfen.[[entwurf:14]] Einen Aufzug auf den Steg gibt es nicht: Er sei "
+                "technisch nicht möglich, und die Sperrzeiten seien kurz. Gesenkt ist die "
+                "Brücke auch für Menschen mit eingeschränkter Mobilität befahrbar; an den "
+                "Treppen sind Schienen für Fahrräder vorgesehen.[[entwurf:15]]"
+            )),
+            ChapterPart("Breite der Wege", (
+                "2013 sah die Stadt keinen Anlass für andere Maße: Fahrbahn und Wege "
+                "könnten sich an der alten Brücke orientieren.[[papier:8]] 2021 kündigte "
+                "der Stadtbaurat an, dass die Brücke verbreitert werde. Die Wege neben der "
+                "Fahrbahn sollen 2,00 Meter breit werden statt der vorgesehenen "
+                "1,46 Meter; die Stadt erklärte sich grundsätzlich bereit, die Mehrkosten "
+                "dafür zu übernehmen.[[aaa2021:4]]"
+            )),
+        ),
+        sources=(
+            _Q_ENTWURF,
+            ChapterSource("wsa2021", ksinr=3693, title="Vortrag des Wasserstraßen- und Schifffahrtsamts"),
+            _Q_PAPIER,
+            ChapterSource("aaa2021", ksinr=3661, title="Anfrage zur Cäcilienbrücke, mit Protokollnotiz"),
+        ),
+    ),
+    Chapter(
+        key="zustaendig", group=_G_BUND,
+        title="Wer zuständig ist und wer zahlt",
+        question="Wer entscheidet über die Brücke, und was zahlt die Stadt?",
         parts=(
             ChapterPart("Wer zuständig ist", (
                 "Die Brücke steht im Eigentum und in der Unterhaltungslast der Wasserstraßen- "
@@ -131,13 +221,31 @@ _KAPITEL = (
                 "übergeben.[[rahmen]]"
             )),
             ChapterPart("Was die Stadt zahlt", (
-                "An den Kosten muss sich die Stadt nur beteiligen, wenn sie mehr Verkehrsraum "
-                "auf der Brücke verlangt.[[bericht2013]] Das tut sie mit breiteren Rad- und "
-                "Fußwegen; im Haushalt 2023 standen dafür 410.000 €.[[haushalt2023:31]] Das Land wollte "
-                "die Verbreiterung nach dem Stand von Dezember 2021 fördern.[[foerderung:4]] "
-                "Für den Neubau selbst nannte das Amt 2018 eine Kostenschätzung im unteren "
-                "zweistelligen Millionenbereich.[[entwurf:14]]"
+                "2009 erklärte das Amt, die Stadt müsse sich an den Kosten nicht beteiligen, "
+                "weil die Brücke ganz dem Bund gehöre.[[wsa2009:7]] Beteiligen muss sie sich "
+                "nur, wenn sie mehr Verkehrsraum auf der Brücke verlangt.[[bericht2013]] Das "
+                "tut sie mit breiteren Rad- und Fußwegen; im Haushalt 2023 standen dafür "
+                "410.000 €.[[haushalt2023:31]] Das Land wollte die Verbreiterung nach dem "
+                "Stand von Dezember 2021 fördern.[[foerderung:4]] Für den Neubau selbst "
+                "nannte das Amt 2018 eine Kostenschätzung im unteren zweistelligen "
+                "Millionenbereich.[[entwurf:14]]"
             )),
+        ),
+        sources=(
+            _Q_BERICHT2013,
+            _Q_WSA2019,
+            ChapterSource("rahmen", _M_RAHMEN),
+            _Q_WSA2009,
+            ChapterSource("haushalt2023", ksinr=3819, title="Haushalt 2023, Teilhaushalt Verkehr und Straßenbau"),
+            ChapterSource("foerderung", ksinr=3698, title="Haushalt 2022, Fördermittel des Landes"),
+            _Q_ENTWURF,
+        ),
+    ),
+    Chapter(
+        key="bund", group=_G_BUND,
+        title="Der Streit mit dem Bund",
+        question="Warum wurde der Neubau 2026 erst zurückgestellt, und was hat der Rat unternommen?",
+        parts=(
             ChapterPart("2025: Resolution des Rats", (
                 "Am 25.08.2025 forderte der Rat das Amt auf, Planung und Bau zu beschleunigen, "
                 "mehrheitlich bei 1 Gegenstimme und 2 Enthaltungen.[[resolution2025]] Der "
@@ -146,53 +254,53 @@ _KAPITEL = (
                 "bei Bodenuntersuchungen aufgetaucht waren, seien lösbar und führten nicht "
                 "zwangsläufig zu weiteren Verzögerungen.[[stand2025]]"
             )),
-            ChapterPart("2026: zurückgestellt, dann freigegeben", (
+            ChapterPart("2026: zurückgestellt", (
                 "Ende 2025 hatte das Amt einen Baubeginn 2026 zugesichert.[[druck]] Im April "
                 "2026 wurde bekannt, dass sich die Ausschreibung ins zweite Halbjahr "
                 "verschiebt, weil die Mittel des Bundes noch nicht freigegeben "
                 "waren.[[bundesmittel]] Am 18.06.2026 teilte das Bundesverkehrsministerium "
                 "der Stadt mit, der Neubau müsse zurückgestellt werden; Vorrang hätten "
                 "Vorhaben mit vertraglicher Bindung und sicherheitsrelevante "
-                "Anlagen.[[druck]] Der Rat beschloss am 29.06.2026 bei einer Gegenstimme, "
+                "Anlagen.[[druck]] Am selben Tag berichtete die Stadtbaurätin im Ausschuss "
+                "für Stadtplanung und Bauen, Gespräche des Oberbürgermeisters mit dem "
+                "Bundesverkehrsminister hätten bisher nicht das gewünschte Ergebnis "
+                "gebracht; auf Bundesebene sei die Brücke eher ein unwichtigeres Projekt. "
+                "Auf eine Dienstaufsichtsbeschwerde des Bürgervereins Osternburg hin war "
+                "nach Angaben der SPD festgestellt worden, dass für den Neubau nicht genug "
+                "Geld bereitstehe und die Verzögerungen keine technischen Gründe "
+                "hätten.[[asb2026:20]]"
+            )),
+            ChapterPart("Beschwerde, Freigabe und Zeitplan", (
+                "Der Rat beschloss am 29.06.2026 bei einer Gegenstimme, "
                 "dass die Verwaltung eine Dienst- und Fachaufsichtsbeschwerde gegen das Amt "
-                "einlegt, also eine Beschwerde bei dessen vorgesetzter Behörde, und der Oberbürgermeister mit den Abgeordneten aus Oldenburg auf den "
+                "einlegt, also eine Beschwerde bei dessen vorgesetzter Behörde, und der "
+                "Oberbürgermeister mit den Abgeordneten aus Oldenburg auf den "
                 "Bundesverkehrsminister einwirkt.[[rat2026]] Eine Vorfinanzierung durch die "
                 "Stadt kommt nach dem Beschluss nur in Betracht, wenn der Bund vorher "
                 "verbindlich zusagt, alle Kosten zu erstatten.[[druck]] Am 06.07.2026 "
                 "beschloss das Bundeskabinett den Entwurf des Bundeshaushalts 2027, der "
                 "Ersatzbauten an Bundeswasserstraßen aus dem Sondervermögen für "
                 "Infrastruktur finanziert. Am 10.07.2026 gab das Bundesverkehrsministerium "
-                "die Mittel frei, am selben Tag wurde die Ausschreibung "
-                "veröffentlicht.[[freigabe]]"
-            )),
-            ChapterPart("Der Zeitplan", (
-                "Im September 2025 hielt das Amt noch an einer Fertigstellung bis 2028 "
-                "fest.[[stand2025]] Nach dem Stand vom Juli 2026 sollte der Auftrag bis Ende "
-                "2026 vergeben werden; der Bau könnte im zweiten Quartal 2027 beginnen und "
-                "soll 33 Monate dauern.[[freigabe]]"
+                "die Mittel frei, am selben Tag wurde die Ausschreibung veröffentlicht. "
+                "Der Auftrag sollte bis Ende 2026 vergeben werden; der Bau könnte im "
+                "zweiten Quartal 2027 beginnen und soll 33 Monate dauern.[[freigabe]]"
             )),
         ),
         sources=(
-            ChapterSource("bericht2013", "v:13/0322"),
-            ChapterSource("wsa2019", ksinr=3120,
-                          title="Bericht des Wasser- und Schifffahrtsamts zum Zustand der Brücke"),
-            ChapterSource("rahmen", _M_RAHMEN),
-            ChapterSource("haushalt2023", ksinr=3819, title="Haushalt 2023, Teilhaushalt Verkehr und Straßenbau"),
-            ChapterSource("foerderung", ksinr=3698, title="Haushalt 2022, Fördermittel des Landes"),
-            ChapterSource("entwurf", ksinr=2904, title="Planung zum Ersatz der Cäcilienbrücke"),
+            ChapterSource("resolution2025", "t:resolution zur beschleunigung des neubaus der cäcilienbrücke"),
+            _Q_2028,
             _Q_DRUCK,
             ChapterSource("bundesmittel", url=_PM_BUNDESMITTEL, label="Stadt Oldenburg · 28.04.2026",
                           title="Stadt fordert zügige Freigabe der Bundesmittel für Cäcilienbrücke"),
+            _Q_ASB2026,
             ChapterSource("rat2026", _M_RAT_2026),
             _Q_FREIGABE,
-            _Q_2028,
-            ChapterSource("resolution2025", "t:resolution zur beschleunigung des neubaus der cäcilienbrücke"),
         ),
     ),
     Chapter(
-        key="verkehr",
-        title="Behelfsbrücke, Abriss und Verkehr",
-        question="Was gilt bis zum Neubau, und fahren danach wieder Autos über die Brücke?",
+        key="abriss", group=_G_VERKEHR,
+        title="Sperrung, Abriss und Behelfsbrücke",
+        question="Was ist seit 2020 passiert, und was gilt bis zum Neubau?",
         parts=(
             ChapterPart("Sperrung und Abriss", (
                 "Im April 2020 wurde die Brücke für den städtischen Verkehr "
@@ -210,33 +318,12 @@ _KAPITEL = (
             ChapterPart("Die Behelfsbrücke", (
                 "Seit der Sperrung führt eine Behelfsbrücke den Fuß- und Radverkehr über den "
                 "Kanal.[[stand2025]] Verpflichtet war das Amt dazu nach Angaben der "
-                "Stadtverwaltung nicht.[[va2020:11]] Die Behelfsbrücke ist 7,50 Meter breit, "
+                "Stadtverwaltung nicht; die Breite der Behelfsbrücke sei durch das "
+                "Landschaftsschutzgebiet begrenzt.[[va2020:11]] Sie ist 7,50 Meter breit, "
                 "ihre Rampen sind 3 Meter breit und haben 6 % Gefälle. Für einen gemeinsamen "
                 "Geh- und Radweg in beiden Richtungen reicht das nach den Regeln nicht; die "
                 "Verwaltung lehnte es 2020 deshalb ab, das Radfahren auf den Rampen "
                 "freizugeben.[[regel2020]]"
-            )),
-            ChapterPart("Was die Brücke für den Verkehr bedeutet", (
-                "Die Cäcilienbrücke ist eine von sechs Straßenquerungen über Hunte und "
-                "Küstenkanal im Stadtgebiet.[[bericht2013]] Für den Radverkehr zwischen der "
-                "Innenstadt und den östlichen und südlichen Stadtteilen ist sie die direkte "
-                "Verbindung: Die beiden anderen Brücken liegen weiter entfernt oder haben "
-                "Rampen mit Steigungen.[[papier:7]] Stadtbusse fuhren nicht über die alte "
-                "Brücke, nur eine Regionalbuslinie und am Wochenende ein "
-                "Nachtbus.[[bericht2013]]"
-            )),
-            ChapterPart("Autos auf der neuen Brücke", (
-                "Ein Gutachten zum Mobilitätsplan 2030 empfahl, die Brücke später für den "
-                "privaten Autoverkehr zu sperren. Der Rat nahm am 26.06.2023 einen "
-                "Änderungsantrag an, nach dem diese Empfehlung keine Entscheidung nach sich "
-                "zieht; das Thema soll im Teilkonzept Damm betrachtet werden.[[rat2023:28]] "
-                "In der Sitzung sprachen sich Linke, CDU und AfD dafür aus, die Brücke wieder "
-                "für Autos zu öffnen; die Grünen hielten eine Öffnung nur für Fuß- und "
-                "Radverkehr, Busse und Rettungswagen für sinnvoll.[[rat2023:7]] Ein "
-                "Änderungsantrag der Linken zum Mobilitätsplan wurde abgelehnt, bei vier "
-                "Ja-Stimmen und zehn Enthaltungen.[[rat2023:26]] "
-                "Die Planung für dieses Teilkonzept soll voraussichtlich 2027 beauftragt "
-                "werden.[[rat2026b:5]]"
             )),
         ),
         sources=(
@@ -244,16 +331,140 @@ _KAPITEL = (
             _Q_FREIGABE,
             ChapterSource("wsa2024", ksinr=4241,
                           title="Präsentation des Wasserstraßen- und Schifffahrtsamts, Anlage 5 zum Protokoll"),
+            ChapterSource("schadstoffe", "v:24/0252"),
             ChapterSource("va2020", ksinr=3410, title="Verkehrsregelung auf der Behelfsbrücke"),
             ChapterSource("regel2020", "v:20/0394"),
-            ChapterSource("bericht2013", "v:13/0322"),
-            ChapterSource("papier", _M_RAHMEN, document_id=_POSITIONSPAPIER,
-                          title="Positionspapier der Stadt: Rahmenbedingungen zum Neubau"),
-            ChapterSource("rat2023", ksinr=4089, title="Mobilitätsplan Oldenburg 2030, Beschluss"),
-            ChapterSource("rat2026b", ksinr=4708, title="Einwohnerfragestunde"),
-            ChapterSource("schadstoffe", "v:24/0252"),
         ),
     ),
+    Chapter(
+        key="autos", group=_G_VERKEHR,
+        title="Autos auf der neuen Brücke",
+        question="Fahren nach dem Neubau wieder Autos über die Brücke?",
+        parts=(
+            ChapterPart("Was die Brücke für den Verkehr bedeutet", (
+                "Die Cäcilienbrücke ist eine von sechs Straßenquerungen über Hunte und "
+                "Küstenkanal im Stadtgebiet.[[bericht2013]] Für den Radverkehr zwischen der "
+                "Innenstadt und den östlichen und südlichen Stadtteilen ist sie die direkte "
+                "Verbindung: Die beiden anderen Brücken liegen weiter entfernt oder haben "
+                "Rampen mit Steigungen.[[papier:7]] Stadtbusse fuhren nicht über die alte "
+                "Brücke, nur eine Regionalbuslinie und am Wochenende ein "
+                "Nachtbus.[[bericht2013]] 2018 wurden täglich 9.545 Fahrten von "
+                "Kraftfahrzeugen über die Brücke gezählt.[[rat2019:5]] Eine Hauptachse des "
+                "Autoverkehrs sollte der Straßenzug nach dem Positionspapier der Stadt von "
+                "2013 nicht werden.[[papier:8]]"
+            )),
+            ChapterPart("Empfehlung und Beschluss 2023", (
+                "Ein Gutachten zum Mobilitätsplan 2030 empfahl, die Brücke später für den "
+                "privaten Autoverkehr zu sperren. Der Rat nahm am 26.06.2023 einen "
+                "Änderungsantrag an, nach dem diese Empfehlung keine Entscheidung nach sich "
+                "zieht; das Thema soll im Teilkonzept Damm betrachtet werden.[[rat2023:28]] "
+                "In der Sitzung wollte die SPD eine Sperrung ergebnisoffen "
+                "prüfen.[[rat2023:6]] Linke, CDU, AfD und Piratenpartei sprachen sich dafür "
+                "aus, die Brücke wieder für Autos zu öffnen; FDP/Volt war für eine "
+                "ergebnisoffene Prüfung. Die Grünen hielten eine Öffnung nur für Fuß- und "
+                "Radverkehr, Busse und Rettungswagen für sinnvoll.[[rat2023:7]] Ein "
+                "Änderungsantrag der Linken zum "
+                "Mobilitätsplan wurde abgelehnt, bei vier Ja-Stimmen und zehn "
+                "Enthaltungen.[[rat2023:26]]"
+            )),
+            ChapterPart("Stand 2026", (
+                "Die Planung für das Teilkonzept Damm soll voraussichtlich 2027 beauftragt "
+                "werden. Eine eigene Berechnung der Luftschadstoffe für die Fälle Freigabe "
+                "und dauerhafte Sperrung ist derzeit nicht vorgesehen.[[rat2026b:5]] Das "
+                "Wallringkonzept ist nach Angaben der Stadtbaurätin vergeben.[[rat2026b:6]]"
+            )),
+        ),
+        sources=(
+            _Q_BERICHT2013,
+            _Q_PAPIER,
+            _Q_RAT2019,
+            _Q_RAT2023,
+            ChapterSource("rat2026b", ksinr=4708, title="Einwohnerfragestunde"),
+        ),
+    ),
+    Chapter(
+        key="amalienbruecke", group=_G_VERKEHR,
+        title="Die Amalienbrücke als Ausweichstrecke",
+        question="Wie steht es um die Brücke, über die der Autoverkehr seit 2020 ausweicht?",
+        parts=(
+            ChapterPart("Mehr Verkehr seit der Sperrung", (
+                "Die Amalienbrücke hebt sich nicht und war schon vor der Sperrung die "
+                "Hauptverbindung für den Autoverkehr zwischen Innenstadt, Osten und "
+                "Süden.[[papier:8]] Nach der Sperrung der Cäcilienbrücke nahm der Verkehr "
+                "rund um die Amalienbrücke nach Angaben der SPD zu.[[rat2023:6]] Die Grünen "
+                "nannten die Lage dort schon vor der Sperrung unerträglich und verwiesen "
+                "auf ihren früheren Antrag für Tempo 30.[[rat2023:7]]"
+            )),
+            ChapterPart("Zustand und Sanierung", (
+                "Die Stadt prüft ihre Brücken regelmäßig nach DIN 1076. Bei der letzten "
+                "Prüfung der Amalienbrücke 2024 wurden keine Probleme mit Tragfähigkeit "
+                "oder Verkehrssicherheit festgestellt. Wegen ihres Alters stehen "
+                "Sanierungen an: 2027 zuerst an der Übergangskonstruktion im Bereich der "
+                "Wege neben der Fahrbahn, 2028 an Abdichtung, Fahrbahnübergängen und "
+                "Asphalt.[[asb2026:20]]"
+            )),
+        ),
+        sources=(
+            _Q_PAPIER,
+            _Q_RAT2023,
+            _Q_ASB2026,
+        ),
+    ),
+)
+
+# Who stood where on cars, in the council on 26.06.2023 (minutes pages 6–7).
+_STREITPUNKTE = (
+    Dispute(
+        question="Soll die neue Brücke wieder für Autos offen sein?",
+        ksinr=4089,
+        sides=(
+            DisputeSide("Für die Öffnung", (
+                DisputeVoice("DIE LINKE.", "Eine Sperrung verlagere den Verkehr nur.", 7),
+                DisputeVoice("CDU", "Die Verlagerung sei schon jetzt sichtbar.", 7),
+                DisputeVoice("AfD", "Die Öffnung vermeide Abgase und Lärm an der Amalienbrücke.", 7),
+                DisputeVoice("Piratenpartei", "Verkehrsadern zu schließen sei der falsche Weg.", 7),
+            )),
+            DisputeSide("Ergebnisoffen prüfen", (
+                DisputeVoice("SPD", "Bisher gebe es nur die Empfehlung des Gutachters; nötig sei "
+                                    "eine genauere Prüfung.", 6),
+                DisputeVoice("FDP/Volt", "Es brauche eine Lösung, die viele Menschen mitnimmt.", 7),
+            )),
+            DisputeSide("Nur Fuß, Rad, Bus und Rettungswagen", (
+                DisputeVoice("Bündnis 90/Die Grünen",
+                             "Das könne den Verkehr verringern; nötig seien weitere Untersuchungen.", 7),
+            )),
+        ),
+        state="Entschieden ist nichts. Die Frage soll im Teilkonzept Damm geprüft werden, "
+              "dessen Planung voraussichtlich 2027 beauftragt wird.",
+        chapter="autos",
+    ),
+)
+
+# What moved. Start of construction: traffic committee 11.02.2013 (p. 8),
+# press release 01.07.2026 ("noch Ende 2025 … Baubeginn für 2026
+# zugesichert"), press release 10.07.2026. Completion: council 30.09.2019
+# (p. 5, "voraussichtlich bis 2024"), resolution of 25.08.2025 (p. 6, "2021
+# wurde verkündet … Ende 2025"), traffic committee 18.11.2024 (p. 17), and
+# for 07/2026 the sum of start and construction time. Construction time:
+# 15.03.2018 (p. 14, "2 ½ Jahre"), 18.11.2024 (p. 18), 10.07.2026.
+_VERSCHIEBUNGEN = (
+    Shift("Angekündigter Baubeginn", (
+        ShiftStep("2013-02-11", "Februar 2013", 2017.5, "2017", ksinr=1881, page=8),
+        ShiftStep("2025-12-15", "Ende 2025", 2026.5, "2026", source_url=_PM_DRUCK),
+        ShiftStep("2026-07-10", "Juli 2026", 2027.4, "2. Quartal 2027", source_url=_PM_FREIGABE),
+    )),
+    Shift("Angekündigte Fertigstellung", (
+        ShiftStep("2019-09-30", "September 2019", 2025.0, "bis 2024", ksinr=3182, page=5),
+        ShiftStep("2021-07-01", "2021", 2026.0, "Ende 2025", ksinr=4502, page=6),
+        ShiftStep("2024-11-18", "November 2024", 2028.5, "2028", ksinr=4241, page=17),
+        ShiftStep("2026-07-10", "Juli 2026", 2030.1, "frühestens Anfang 2030", source_url=_PM_FREIGABE),
+    ), note="Juli 2026 gerechnet: Baubeginn im 2. Quartal 2027 und 33 Monate Bauzeit. "
+            "Die Angabe von 2021 nennt die Resolution des Rats vom 25.08.2025."),
+    Shift("Bauzeit", (
+        ShiftStep("2018-03-15", "März 2018", 30, "2 ½ Jahre", ksinr=2904, page=14),
+        ShiftStep("2024-11-18", "November 2024", 30, "30 Monate", ksinr=4241, page=18),
+        ShiftStep("2026-07-10", "Juli 2026", 33, "33 Monate", source_url=_PM_FREIGABE),
+    ), kind="bars"),
 )
 
 THEMENAKTE = Themenakte(
@@ -284,20 +495,20 @@ THEMENAKTE = Themenakte(
             "Wieder eine Hubbrücke am alten Standort: ein beweglicher Überbau zwischen vier "
             "Türmen. Sie lässt sich einen Meter höher heben als die alte. Wer zu Fuß "
             "unterwegs ist, kommt auch bei gehobener Brücke hinüber, über Treppen.",
-            chapter="neubau",
+            chapter="entwurf",
         ),
         TextBlock(
             "Wer baut",
             "Die Brücke gehört dem Bund. Zuständig ist das Wasserstraßen- und "
             "Schifffahrtsamt Weser-Jade-Nordsee. Der Rat entscheidet über den Bau nicht; "
             "die Stadt hat ihre Anforderungen eingebracht und drängt auf Tempo.",
-            chapter="bund",
+            chapter="zustaendig",
         ),
         TextBlock(
             "Wer zahlt",
             "Den Neubau bezahlt der Bund. Die Stadt beteiligt sich nur an dem, was sie "
             "zusätzlich verlangt: an breiteren Rad- und Fußwegen auf der neuen Brücke.",
-            chapter="bund",
+            chapter="zustaendig",
         ),
         TextBlock(
             "Worüber gestritten wird",
@@ -306,7 +517,7 @@ THEMENAKTE = Themenakte(
             "Planung gefordert und 2026 eine Dienst- und Fachaufsichtsbeschwerde gegen das "
             "zuständige Amt beschlossen. Offen ist, ob über die neue Brücke wieder Autos "
             "fahren.",
-            chapter="verkehr",
+            chapter="bund",
         ),
     ),
     facts=(
@@ -323,7 +534,9 @@ THEMENAKTE = Themenakte(
              source_url=_PM_FREIGABE, source_label="Stadt Oldenburg · 10.07.2026"),
     ),
     chapters=_KAPITEL,
-    chapters_checked="2026-12-20",
+    chapters_checked="2026-12-21",
+    disputes=_STREITPUNKTE,
+    shifts=_VERSCHIEBUNGEN,
     key_figures=(
         # Position paper of the city (2013), page 7: "werktäglich bis zu
         # 15.000 Fahrräder" and "werktäglich mit ca. 9.000 Kraftfahrzeugen".
