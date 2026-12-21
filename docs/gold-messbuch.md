@@ -1472,18 +1472,23 @@ im Pool und werden zu tief gereiht). Drei Gegenmittel gemessen:
 | Stelle, 51 Fragen | @1 | @3 | @5 | @10 | MRR |
 |---|---:|---:|---:|---:|---:|
 | Stand #2280 | 15 | 24 | 26 | 30 | 0,38 |
-| + Fachwörter in den Begriffen | 17 | 24 | **28** | **33** | **0,43** |
+| + Fachwörter in den Begriffen (zurückgenommen) | 17 | 24 | 28 | 33 | 0,43 |
 | statt dessen Pool-Quote je Dokument | 12 | 21 | 25 | 28 | |
 | Fachwörter, 2. Fassung („zusätzlich“, 5–10 Begriffe) | 16 | 24 | 27 | 31 | 0,41 |
 
-- **Fachwörter (übernommen):** Die Facetten-Zerlegung (`deep_decomposition`)
-  ergänzt die Fachwörter, mit denen ein Gutachten Alltagssprache ausdrückt.
-  Gewinnt 7 Fälle (»seltene Ereignisse«, Stellplatznachweis/NBauO, die
-  CO₂-Frage aus dem Antwort-Rückschritt), verliert 4, in denen das Modell
-  naheliegende Wörter durch Jargon ersetzt. Die 2. Fassung („ergänze
-  zusätzlich, ersetze nicht“, mehr Begriffe) verwässert BM25 — verworfen.
-  Seiteneffekt auf die übrigen Kanäle der Gründlichen Recherche, 12
-  Deep-Gold-Fragen: Kandidaten 315 → 312, Debatten/Presse/Geld unverändert.
+- **Fachwörter (mit #2284 übernommen, danach zurückgenommen):** Die
+  Facetten-Zerlegung (`deep_decomposition`) sollte die Fachwörter ergänzen,
+  mit denen ein Gutachten Alltagssprache ausdrückt. Unter den ersten fünf
+  gewinnt das 6 Fälle und verliert 4. **Der Gewinn ist nicht belegt:** Zwei
+  Beispiele im Prompt („ausnahmsweise lauter“ → „seltene Ereignisse“,
+  „zuschießen“ → „Zuschussbedarf“) waren aus dem Gold abgeschrieben, und genau
+  diese zwei Fälle zählen unter den sechs — ohne sie steht es 4 zu 4. Dazu
+  wirkte die Regel ohne Schalter auf alle Kanäle der Gründlichen Recherche;
+  geprüft war dort nur die Zahl der Treffer an 12 Deep-Gold-Fragen
+  (Kandidaten 315 → 312, Anlagen des heutigen Kanals 31 → 27), nicht ihr
+  Inhalt. Wer es wieder versucht: Beispiele, die in keinem Gold-Satz stehen,
+  und an frischen Fragen messen. Die 2. Fassung („ergänze zusätzlich, ersetze
+  nicht“, mehr Begriffe) war schlechter als die erste.
 - **Pool-Quote je Dokument (verworfen):** Jedes gewählte Dokument stellt
   gleich viele BM25-Kandidaten. Schlechter — die Quote verdrängt gute
   globale Kandidaten durch schwache aus kleinen Dokumenten.
