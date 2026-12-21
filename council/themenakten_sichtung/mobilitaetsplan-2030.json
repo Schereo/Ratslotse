@@ -1,0 +1,2380 @@
+{
+ "key": "mobilitaetsplan-2030",
+ "anlagen": [
+  {
+   "document_id": 260185,
+   "titel": "TK 5 a Langb Ladeinfrastruktur Mobilitätsplan OL EcoLibro 221212 final",
+   "art": "Teilkonzept",
+   "urheber": "EcoLibro GmbH (Volker Gillessen, Dr. Steffen Pötsch) im Auftrag der Stadt Oldenburg, Amt für Klimaschutz und Mobilität",
+   "stand": "2022-12",
+   "seiten": 153,
+   "gelesen": 147,
+   "doppelt": 0,
+   "vorlagen": [
+    "23/0211/1",
+    "23/0211/2"
+   ],
+   "worum": "Teilkonzept Ladeinfrastruktur E-Mobilität des Mobilitätsplans Oldenburg 2030 der EcoLibro GmbH vom Dezember 2022. Es prognostiziert auf Basis des EECHARGIS-Modells den Bedarf an privaten, gewerblichen, halböffentlichen und öffentlichen Ladepunkten für 2025, 2030 und 2035 und entwickelt ein Standort- sowie Handlungskonzept.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 12,
+     "thema": "Deckblatt, Impressum und Verzeichnisse",
+     "inhalt": "Deckblatt, Impressum vom Dezember 2022 sowie Inhalts-, Abbildungs-, Tabellen- und Abkürzungsverzeichnis (einschließlich Leerseiten S. 2, 4 und 12)."
+    },
+    {
+     "von": 13,
+     "bis": 21,
+     "thema": "Management Summary: Ausgangslage, Prognosezahlen und Handlungsempfehlung",
+     "inhalt": "Zusammenfassung der räumlichen Einordnung Oldenburgs, der sieben Lade-Use-Cases, des prognostizierten Bedarfs bis 2035 (überwiegend privat; im öffentlichen Bereich 348/737/1.016 und im halböffentlichen Bereich 661/1.297/1.697 Ladepunkte) sowie des Bestands von 108 AC- und 31 DC-Ladepunkten (Stand 01.10.2022) samt acht Maßnahmenempfehlungen."
+    },
+    {
+     "von": 22,
+     "bis": 30,
+     "thema": "Berichtsteil A: Grundannahmen zu Nutzungsprofilen, Reichweiten und Lade-Use-Cases",
+     "inhalt": "Methodische Basisannahmen zu durchschnittlichen Fahrstrecken (39–46 km/Tag), Fahrzeugreichweiten (300–400 km) und den sieben Lade-Use-Cases von Eigenheim/Mehrparteienhaus über Arbeitsplatz bis zu Lade-Hubs und öffentlichem Straßenraum."
+    },
+    {
+     "von": 31,
+     "bis": 60,
+     "thema": "EECHARGIS-Methodik: Fahrzeugbestand, Elektromobilität, räumliche Verteilung und Parktypen",
+     "inhalt": "Erläuterung der Berechnungsstufen 1 bis 5 im EECHARGIS-Modell: Regionstypen (urban minus 30 % Fahrzeugbestand bis 2040), Hochlauf der E-Zulassungen (+14 % jährlich, 100 % ab 2032), räumliche Verteilung nach KBA-Daten und Sinus-Milieus sowie Kartierung und Typisierung der Parkflächen in privat, privat (Gewerbe), halböffentlich und öffentlich."
+    },
+    {
+     "von": 61,
+     "bis": 90,
+     "thema": "Berichtsteil B: Datengrundlage, Fahrzeugbestand, Ladevorgänge und Bedarfsbeginn",
+     "inhalt": "Auswertung von 124.631 Stellplätzen und 96.792 Haushalten in Oldenburg (S. 67), Prognose der E-Fahrzeuge bis 2035 (S. 67–77), prognostizierte tägliche Ladevorgänge nach Parktyp (S. 78–89) sowie Einstieg in die Bedarfsprognose für Ladepunkte mit Schwerpunkt im privaten Bereich (S. 90)."
+    },
+    {
+     "von": 91,
+     "bis": 121,
+     "thema": "Bedarfsprognose, DC-Substitution (Deutschlandnetz) und Nachtladen",
+     "inhalt": "Detailergebnisse zum Ladepunktbedarf bei Haushalten, Unternehmen, halböffentlichen und öffentlichen Flächen sowie Abgleich mit dem Bestand von 108 AC- und 31 DC-Ladepunkten (S. 91–106). Danach folgen Simulationen zur Entlastung öffentlicher AC-Ladepunkte durch DC-Schnellladehubs des Deutschlandnetzes und Nachtlade-Konzepte auf halböffentlichen und Firmenparkplätzen (S. 107–121)."
+    },
+    {
+     "von": 122,
+     "bis": 129,
+     "thema": "Berichtsteil C: Standortkonzept für öffentliche AC-Standorte",
+     "inhalt": "Entwicklung von Standortbewertungsbögen und Auswahl von 15 Suchbereichen (150 m Radius), aus denen in einem Verwaltungs-Workshop 12 potenzielle öffentliche AC-Standorte mit 300 m fußläufigem Einzugsbereich validiert wurden."
+    },
+    {
+     "von": 130,
+     "bis": 153,
+     "thema": "Berichtsteil D & E: Handlungskonzept, Resümee und Wirkungsanalyse",
+     "inhalt": "Empfehlungen zu Verwaltungskoordination, Baurecht (GEIG), Beratungsstelle, Vergabe von Sondernutzungen statt Eigenbetrieb und Ordnungsrecht gegen Fehlbelegung (S. 130–146), Zusammenfassung sowie Wertschöpfungs- und Klimawirkungsanalyse (S. 147–150) und drei leere Schlussseiten (S. 151–153)."
+    }
+   ]
+  },
+  {
+   "document_id": 260183,
+   "titel": "TK 3 Langb Wallring Mobilitätsplan OL Bernard 221212 final",
+   "art": "Machbarkeitsstudie",
+   "urheber": "BERNARD Gruppe ZT GmbH im Auftrag der Stadt Oldenburg (Oldb), Amt für Klimaschutz und Mobilität",
+   "stand": "2022-12-09",
+   "seiten": 126,
+   "gelesen": 122,
+   "doppelt": 0,
+   "vorlagen": [
+    "23/0211/1",
+    "23/0211/2"
+   ],
+   "worum": "Machbarkeitsstudie der BERNARD Gruppe vom 09.12.2022 zu einer durchgängigen zentralen ÖPNV-Spur auf dem Oldenburger Wallring. Sie untersucht mittels makroskopischer und mikroskopischer Verkehrssimulation zwei Varianten (jeweils bei geschlossener und geöffneter Cäcilienbrücke) hinsichtlich Reisezeiten, Staulängen, Verlustzeiten sowie Umfeld- und Klimawirkungen.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 12,
+     "thema": "Deckblatt, Verzeichnisse und Abkürzungen",
+     "inhalt": "Deckblatt, Impressum vom 09.12.2022 sowie Inhalts-, Abbildungs-, Tabellen- und Abkürzungsverzeichnis (einschließlich Leerseiten S. 2 und S. 12)."
+    },
+    {
+     "von": 13,
+     "bis": 17,
+     "thema": "Einleitung, Untersuchungsgebiet und Varianten",
+     "inhalt": "Beschreibung der Aufgabenstellung sowie des Prognose-Nullfalls und der Varianten 1 und 2 mit durchgängiger Busspur im Uhrzeigersinn, Einrichtungsverkehr auf Heiligengeistwall, Theaterwall und Schloßwall entgegen dem Uhrzeigersinn sowie geänderter Führung an Staulinie, Staugraben, Lappan und Stautorkreisel in Variante 2."
+    },
+    {
+     "von": 18,
+     "bis": 25,
+     "thema": "Untersuchungsmethodik (Verkehrserhebung und Modelle)",
+     "inhalt": "Dokumentation der Knotenstromzählung vom 09.11.2021, des makroskopischen Modells in PTV VISUM (22 km Durchmesser) und der mikroskopischen Simulation in PTV VISSIM 2022 für die Nachmittagsspitze 15:45–16:45 Uhr samt LSA-Steuerung und 23 VWG-Buslinien."
+    },
+    {
+     "von": 26,
+     "bis": 31,
+     "thema": "Aktuelle und zukünftige Verkehrsbelastung (Status Quo und Prognose 2030)",
+     "inhalt": "Darstellung der Streckenbelastungen und Stau- sowie Wartezeitenschwerpunkte im Bestand sowie der Prognose 2030 (jährlich minus 1,0 % Kfz-Verkehr, plus 0,85 % Radverkehr, 15-Minuten-Takt auf den Buslinien 302 und 313)."
+    },
+    {
+     "von": 32,
+     "bis": 55,
+     "thema": "Simulationsergebnisse für Bestand, Nullfälle und Varianten 1 und 2",
+     "inhalt": "Auswertung von acht Messstrecken und den Knotenpunkten für Bestandsfall, Prognose-Nullfälle A/C sowie Planfälle 1A/1C und 2A/2C samt Variantenvergleich für Bus-, Kfz- und Radreisezeiten bei geschlossener und geöffneter Cäcilienbrücke."
+    },
+    {
+     "von": 56,
+     "bis": 62,
+     "thema": "Vergleich von Radreisezeiten, Staulängen und Verlustzeiten",
+     "inhalt": "Darstellung der geringen Änderungen beim Radverkehr (unter 5 %), der Veränderungen bei Rückstaulängen an den Knotenpunkten (darunter bis +493 m in der Peterstraße in Variante 2A) sowie der mittleren Verlustzeiten an den Knotenpunkten."
+    },
+    {
+     "von": 63,
+     "bis": 78,
+     "thema": "Empfehlungen, Umwelt- und Klimawirkungen sowie Fazit",
+     "inhalt": "Empfehlung, die Cäcilienbrücke für den Kfz-Verkehr geschlossen zu halten, Variante 1 als Vorzugsvariante für die Busbeschleunigung zuerst umzusetzen und Variante 2 mittelfristig zu verfolgen, ergänzt um Detailvorschläge für Stautorkreisel und Lappan, Kraftstoffverbrauchsvergleich, Monitoring und Literaturverzeichnis."
+    },
+    {
+     "von": 79,
+     "bis": 126,
+     "thema": "Anhang: Lagepläne und Simulationstabellen aller Szenarien",
+     "inhalt": "Darstellungspläne der Varianten 1A und 2A (S. 80–88), vollständige Reisezeit- und Rückstauauswertungen über je 20 Simulationen für Bestand, Prognose-Nullfall A/C, Planfall 1A/1C und Planfall 2A/2C (S. 89–124) sowie zwei leere Schlussseiten (S. 125–126)."
+    }
+   ]
+  },
+  {
+   "document_id": 260187,
+   "titel": "TK 6 Langb P&R B&R Mobilitätsplan OL ISUP 221208 final",
+   "art": "Teilkonzept",
+   "urheber": "ISUP Ingenieurbüro für Systemberatung und Planung GmbH (Dr.-Ing. Rainer Schubert, Dr. Gisela Herrnsdorf) im Auftrag der Stadt Oldenburg, Amt für Klimaschutz und Mobilität",
+   "stand": "2022-12-07",
+   "seiten": 122,
+   "gelesen": 119,
+   "doppelt": 0,
+   "vorlagen": [
+    "23/0211/1",
+    "23/0211/2"
+   ],
+   "worum": "Teilkonzept Park & Ride (P&R) und Bike & Ride (B&R) für den Mobilitätsplan Oldenburg 2030 der ISUP GmbH vom 07.12.2022 unter Einbeziehung der sieben Nachbargemeinden. Es analysiert das Pendleraufkommen, die Auslastung der bestehenden Anlagen und schlägt jeweils sechs zusätzliche P&R- und B&R-Standorte sowie Maßnahmen zu Tarif, Information und Kooperation vor.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 12,
+     "thema": "Deckblatt, Verzeichnis und Grundsätze für P&R und B&R",
+     "inhalt": "Deckblatt, Impressum vom 07.12.2022 (S. 1–4), Inhaltsverzeichnis (S. 5–6) sowie Zielstellung und Erfolgsfaktoren für kombinierte Mobilität von P&R und B&R (S. 7–12)."
+    },
+    {
+     "von": 13,
+     "bis": 28,
+     "thema": "Bestandsaufnahme in Oldenburg und Umland sowie Qualitätskriterien",
+     "inhalt": "Einordnung bestehender Konzepte, Überblick über die sechs P&R- und die B&R-Standorte in Oldenburg sowie Abfrage der Planungen in den sieben Nachbarkommunen (S. 13–25), gefolgt von Qualitätsindikatoren und Kategorien für P&R (1–4) und B&R (1–5) (S. 26–28)."
+    },
+    {
+     "von": 29,
+     "bis": 51,
+     "thema": "Pendlerverflechtung, Nachfrageabschätzung und Standortempfehlungen",
+     "inhalt": "Analyse der rund 67.000 SV-pflichtigen Pendler, ÖV-/MIV-Reisezeiten und Stichprobenzählungen an den A28-Plätzen (S. 29–38), Modellrechnung zur P&R-Nachfrage (S. 38–42) sowie Bewertung von 16 P&R- und 55 B&R-Standorten mit Auswahl von jeweils sechs neuen Vorzugsstandorten (S. 43–51)."
+    },
+    {
+     "von": 52,
+     "bis": 66,
+     "thema": "Maßnahmen, Betreibermodell, Tarif, Handlungsempfehlungen und Fazit",
+     "inhalt": "Zeitliche Umsetzungsvorschläge bis 2030 und VBN-Informationsplattform (S. 52–56), Ablehnung einer gebührenfinanzierten Betreibergesellschaft zugunsten kostenfreier P&R-Plätze (S. 56–58), begleitende Maßnahmen, Wirkungsanalyse, Fazit und Verzeichnisse (S. 59–66)."
+    },
+    {
+     "von": 67,
+     "bis": 122,
+     "thema": "Anlagenkarten und Anhänge mit Standortkatalogen",
+     "inhalt": "Übersichts- und Umlandkarten als Anlagen 1 bis 13 (S. 67–79), Bestandserfassung aller B&R-Haltestellen in Anhang 1 (S. 80–84), Gesamttabelle der 55 geprüften B&R-Standorte in Anhang 2 (S. 85–89), Steckbriefe der 12 P&R- und 12 B&R-Standorte in Anhang 3 und 4 (S. 90–120), Wirkungsberechnung in Anhang 5 (S. 121) und eine Leerseite (S. 122)."
+    }
+   ]
+  },
+  {
+   "document_id": 260150,
+   "titel": "Mobilitätsplan Oldenburg 2030 (Stand: 1. März 2023, Entwurf)",
+   "art": "Gesamtkonzept / Planentwurf",
+   "urheber": "Stadt Oldenburg, Amt für Klimaschutz und Mobilität (mit sechs Fachbüros)",
+   "stand": "2023-03-01",
+   "seiten": 111,
+   "gelesen": 111,
+   "doppelt": 0,
+   "vorlagen": [
+    "23/0211/1"
+   ],
+   "worum": "Entwurf des Mobilitätsplans Oldenburg 2030 vom 01.03.2023 zur Vorlage 23/0211/1. Er führt die sechs extern erarbeiteten Teilkonzepte Radverkehr, Parkraummanagement, Wallring, Mobilitätsstationen, Ladeinfrastruktur sowie Park & Ride / Bike & Ride zusammen und bewertet deren Zusammenspiel und Klimawirkung.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 17,
+     "thema": "Vorwort, Ziel und Strategie, Vorgehen und Ausgangslage",
+     "inhalt": "Impressum mit den beteiligten Fachbüros (S. 1–6), Vorwort des Oberbürgermeisters und Einleitung zum Ratsbeschluss vom 22.03.2021 (S. 7–10), Einordnung zu Klimaschutzplan 2035 und smv2025 (S. 11–12), Dokumentation des Beteiligungsverfahrens mit neun Sitzungen der Projektbegleitgruppe und zwei öffentlichen Foren (S. 13–15) sowie Ausgangslage mit Modal Split 2009 (S. 16–17)."
+    },
+    {
+     "von": 18,
+     "bis": 28,
+     "thema": "Teilkonzept 4.1: Radverkehr (Fahrradzonen, Fahrradstraßen, Premiumnetz)",
+     "inhalt": "Darstellung des von PGV-Alrutz erarbeiteten Radverkehrskonzepts: acht Premiumrouten bis 15 km Luftlinie ins Umland mit definierten Breitenstandards, Ausbaustandards (Stufe 1 und 2) für Fahrradstraßen entlang konkreter Straßenzüge sowie Prüfung von sechs Quartieren als Fahrradzonen (Favorit Ziegelhofviertel)."
+    },
+    {
+     "von": 29,
+     "bis": 37,
+     "thema": "Teilkonzept 4.2: Parkraummanagement – Ruhender Kfz-Verkehr",
+     "inhalt": "Analyse der Parkraumauslastung durch büro stadtVerkehr (Reserven in Parkhäusern, punktuelle Spitzen im Straßenraum), fünf Bausteine des Leitbilds, der bereits am 27.02.2023 beschlossene Parkgebührenpfad 2023–2027 (Abweichung vom Gutachtervorschlag), geplante Anhebung und Ausweitung des Bewohnerparkens sowie Standorte für Quartiersgaragen."
+    },
+    {
+     "von": 38,
+     "bis": 47,
+     "thema": "Teilkonzept 4.3: Machbarkeitsstudie Wallring (Durchgängige ÖPNV-Spur)",
+     "inhalt": "Bestandsanalyse der Busverspätungen durch die BERNARD Gruppe und Simulation zweier Ausbauphasen mit durchgängiger Busspur im Uhrzeigersinn und Einrichtungsverkehr auf dem westlichen Wallring gegen den Uhrzeigersinn, jeweils bei geschlossener und geöffneter Cäcilienbrücke (Empfehlung: Kfz-Sperrung beibehalten)."
+    },
+    {
+     "von": 48,
+     "bis": 60,
+     "thema": "Teilkonzept 4.4: Mobilitätsstationen",
+     "inhalt": "Potenzialanalyse von EcoLibro über 37 Auswertebezirke sowie Zielpfad zum Ausbau von 85 auf 1.090 elektrisch angetriebene Carsharing-Fahrzeuge bis 2030 mit geschätztem Finanzierungsbedarf, gekoppelt mit OLi-Bikesharing, E-Scooter-Abstellzonen und Standorttypen nach Gebietstyp."
+    },
+    {
+     "von": 61,
+     "bis": 70,
+     "thema": "Teilkonzept 4.5: Ladeinfrastruktur E-Mobilität",
+     "inhalt": "Bedarfsprognose für privaten, halböffentlichen, gewerblichen und öffentlichen Ladebedarf (2025–2035) durch EcoLibro mit CBH Rechtsanwälte, ergänzt um Maßnahmen für Beratung, Baurecht/Stellplatzsatzung, Stromnetze, Sondernutzung im öffentlichen Raum und Vermeidung von Fehlbelegungen."
+    },
+    {
+     "von": 71,
+     "bis": 81,
+     "thema": "Teilkonzept 4.6: Park & Ride (P&R) und Bike & Ride (B&R)",
+     "inhalt": "Bestandsaufnahme der sechs vorhandenen P&R-Plätze (ca. 1.400 Stellplätze, ca. 1 % P&R-Anteil bei Einpendlern) durch ISUP, Vorschläge für sechs zusätzliche P&R-Standorte inklusive Event-Standort IKEA sowie Aufwertung und Neuanlage von zwölf B&R-Standorten und Fokus auf Umland-SPNV."
+    },
+    {
+     "von": 82,
+     "bis": 99,
+     "thema": "Kapitel 5: Wirkungen und Zusammenspiel der Teilkonzepte",
+     "inhalt": "Verknüpfung von Push- und Pull-Maßnahmen und Schnittstellen zwischen den sechs Teilkonzepten (S. 82–89), Abgleich mit dem Klimaschutzplan Oldenburg 2035 (S. 90–92) sowie Wirkungsanalyse zu Klimaschutz, Stadtentwicklung, sozialer Teilhabe, Barrierefreiheit und Verkehrssicherheit (S. 93–99)."
+    },
+    {
+     "von": 100,
+     "bis": 111,
+     "thema": "Kapitel 6–7: Ausblick, Resümee und Verzeichnisse",
+     "inhalt": "Ausblick auf geplante Folgeteilkonzepte für 2023 (Damm, SPNV-Haltepunkte, SrV-Erhebung) und Priorisierung von Wallring, Radverkehr und Parkraummanagement (S. 100–102), Resümee (S. 103) sowie Abbildungs-, Abkürzungs- und Quellenverzeichnis und Impressum (S. 104–111)."
+    }
+   ]
+  },
+  {
+   "document_id": 263729,
+   "titel": "Mobilitätsplan Oldenburg 2030 (Stand: 1. Juni 2023)",
+   "art": "Gesamtkonzept / Planwerk",
+   "urheber": "Stadt Oldenburg, Amt für Klimaschutz und Mobilität (mit sechs Fachbüros)",
+   "stand": "2023-06-01",
+   "seiten": 110,
+   "gelesen": 110,
+   "doppelt": 0,
+   "vorlagen": [
+    "23/0211/2"
+   ],
+   "worum": "Beschlussfassung des Mobilitätsplans Oldenburg 2030 vom 01.06.2023 zur Vorlage 23/0211/2. Gegenüber dem März-Entwurf wurden insbesondere die Fahrgassenbreite von 4,00 m bei Fahrradstraßen ergänzt sowie die zwischenzeitlich vom Rat beschlossenen Parkgebühren- und Bewohnerparkregelungen aus dem Kapitel Parkraummanagement herausgenommen.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 17,
+     "thema": "Vorwort, Ziel und Strategie, Vorgehen und Ausgangslage",
+     "inhalt": "Impressum mit sechs Fachbüros (S. 1–6), Vorwort des Oberbürgermeisters und Einleitung zum Ratsbeschluss vom 22.03.2021 (S. 7–10), Einordnung zu Klimaschutzplan 2035, step2025/ISEK und Innenstadtstrategie 2020 (S. 11–12), Beteiligungsverfahren mit neun PBG-Sitzungen (S. 13–15) sowie Ausgangslage mit Modal Split 2009 (S. 16–17)."
+    },
+    {
+     "von": 18,
+     "bis": 28,
+     "thema": "Teilkonzept 4.1: Radverkehr (Fahrradzonen, Fahrradstraßen, Premiumnetz)",
+     "inhalt": "Darstellung des Teilkonzepts von PGV-Alrutz: acht Premiumrouten bis 15 km Luftlinie ins Umland, Katalog vorgeschlagener Fahrradstraßen samt ergänztem Regelstandard von 4,00 m Fahrgassenbreite in Stufe 1 (S. 25) sowie Bewertung von sechs möglichen Fahrradzonen mit dem Ziegelhofviertel als Favorit."
+    },
+    {
+     "von": 29,
+     "bis": 36,
+     "thema": "Teilkonzept 4.2: Parkraummanagement – Ruhender Kfz-Verkehr",
+     "inhalt": "Vorbemerkung zur Ausklammerung der am 27.02. und 20.03.2023 vorab beschlossenen Parkgebühren- und Bewohnerparkänderungen (S. 29), Auslastungsanalyse durch büro stadtVerkehr (S. 30–32), fünf Bausteine des Leitbilds (S. 33) sowie Quartiersparkplätze inklusive August Carrée und Parkleitsystem (S. 34–36)."
+    },
+    {
+     "von": 37,
+     "bis": 46,
+     "thema": "Teilkonzept 4.3: Machbarkeitsstudie Wallring (Durchgängige ÖPNV-Spur)",
+     "inhalt": "Bestandsanalyse der Busverspätungen (BERNARD Gruppe) und Simulation von Phase 1 (durchgängige Busspur im Uhrzeigersinn, Einrichtungsverkehr am westlichen Wallring gegen den Uhrzeigersinn) und Phase 2 (verkehrsberuhigte Staulinie, Museumsvorplatz) bei geschlossener Cäcilienbrücke."
+    },
+    {
+     "von": 47,
+     "bis": 59,
+     "thema": "Teilkonzept 4.4: Mobilitätsstationen",
+     "inhalt": "Potenzialanalyse von EcoLibro über 37 Auswertebezirke sowie Ausbaupfad auf 1.090 elektrisch angetriebene Carsharing-Fahrzeuge bis 2030 mit geschätztem Finanzierungsbedarf von bis zu 8.505.800 €, Verknüpfung mit OLi-Bikesharing und E-Kickscootern sowie Stationstypen nach Gebietstyp."
+    },
+    {
+     "von": 60,
+     "bis": 69,
+     "thema": "Teilkonzept 4.5: Ladeinfrastruktur E-Mobilität",
+     "inhalt": "Bedarfsprognose für privaten, halböffentlichen, gewerblichen und öffentlichen Ladebedarf (2025–2035) durch EcoLibro mit CBH Rechtsanwälte, ergänzt um Maßnahmen zu Beratung, GEIG und Stellplatzsatzung, Stromnetzsteuerung, Sondernutzungs-Genehmigung und Ordnungsrecht."
+    },
+    {
+     "von": 70,
+     "bis": 80,
+     "thema": "Teilkonzept 4.6: Park & Ride (P&R) und Bike & Ride (B&R)",
+     "inhalt": "Bestandsanalyse der sechs P&R-Plätze (ca. 1.400 Pkw-Stellplätze, ca. 1 % P&R-Anteil bei Einpendelnden) durch ISUP, Vorschläge für fünf neue Stadt-P&R-Plätze und einen Event-Standort IKEA sowie Aufwertung und Neuanlage von zwölf B&R-Standorten und regionaler Schwerpunktsetzung auf Umland-SPNV."
+    },
+    {
+     "von": 81,
+     "bis": 99,
+     "thema": "Kapitel 5: Wirkungen und Zusammenspiel der Teilkonzepte",
+     "inhalt": "Zusammenspiel von Push- und Pull-Maßnahmen (S. 81–88), Abgleich mit dem Klimaschutzplan Oldenburg 2035 inklusive 69-%-CO2-Reduktionsgrenze (S. 89–91) sowie Wirkungsanalyse zu Klimaschutz, Stadtentwicklung, sozialer Teilhabe, Barrierefreiheit und Verkehrssicherheit (S. 92–99)."
+    },
+    {
+     "von": 100,
+     "bis": 110,
+     "thema": "Kapitel 6–7: Ausblick, Resümee und Verzeichnisse",
+     "inhalt": "Ausblick auf Folgeteilkonzepte für 2023 (Damm, SPNV-Haltepunkte, SrV) und Priorisierung von Wallring, Radverkehr und Parkraummanagement (S. 100–101), Resümee (S. 102) sowie Abbildungs-, Abkürzungs- und Quellenverzeichnis und Impressum (S. 103–110)."
+    }
+   ]
+  },
+  {
+   "document_id": 260181,
+   "titel": "Mobilitätsplan Oldenburg 2030 - Teilkonzept Radverkehr: Fahrradzonen – Fahrradstraßen – Premiumnetz Radrouten",
+   "art": "Gutachten (Langbericht)",
+   "urheber": "Planungsgemeinschaft Verkehr PGV-Alrutz GbR im Auftrag der Stadt Oldenburg, Amt für Klimaschutz und Mobilität",
+   "stand": "2022-12",
+   "seiten": 108,
+   "gelesen": 106,
+   "doppelt": 0,
+   "vorlagen": [
+    "23/0211/1",
+    "23/0211/2"
+   ],
+   "worum": "Langbericht der PGV-Alrutz GbR vom Dezember 2022 (Dateifassung Januar 2023) zum Teilkonzept Radverkehr des Mobilitätsplans Oldenburg 2030. Das Gutachten prüft sechs potenzielle Fahrradzonen, entwickelt einen zweistufigen Standard für Oldenburger Fahrradstraßen samt Bewertung von rund 280 Vorschlägen und plant acht Premiumradrouten ins Umland.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 10,
+     "thema": "Titel, Verzeichnisse, Ausgangslage und Zielsetzung",
+     "inhalt": "Deckblatt, Impressum, Inhalts- und Abkürzungsverzeichnis (S. 1–8) sowie Kapitel 1 zur Ausgangslage mit über 40 % Radverkehrsanteil im Binnenverkehr und rund 40.000 Ein- sowie 20.000 Auspendlern (S. 9–10)."
+    },
+    {
+     "von": 11,
+     "bis": 23,
+     "thema": "Kapitel 2: Rechtsrahmen und Praxisbeispiele zu Fahrradstraßen und Fahrradzonen",
+     "inhalt": "Verkehrsrechtliche Einordnung nach StVO-Novelle 2020 und VwV-StVO 2021, technische Regelwerke (RASt 06, ERA 2010, H RSV 21), Urteil des VG Hannover zum Parken in Fahrradstraßen (S. 11–16) sowie bundesweite Praxisbeispiele zu Fahrradzonen u. a. aus Bremen, Saarbrücken und Meppen (S. 17–23)."
+    },
+    {
+     "von": 24,
+     "bis": 43,
+     "thema": "Kapitel 3: Fahrradzonen – Empfehlungen und Quartiersprüfung",
+     "inhalt": "Abgestimmte Gestaltungs- und Prüfkriterien für Fahrradzonen (S. 24–29), Einzelprüfung der sechs Quartiere Zeughausstraße, Ziegelhof, Bürgeresch, Osternburg, Dobbenviertel und Quellenweg mit Empfehlung für das Quartier Ziegelhof als Modellvorhaben (S. 30–42) sowie Bausteine der Öffentlichkeitsarbeit (S. 42–43)."
+    },
+    {
+     "von": 44,
+     "bis": 54,
+     "thema": "Kapitel 4: Fahrradstraßen – Bestand, Ausbaustandard und Beteiligung",
+     "inhalt": "Bestandsaufnahme der bisherigen Fahrradstraßen Haarenufer, Haareneschstraße/Katharinenstraße, Huntestraße und Quellenweg (S. 44–46), zweistufiges Ausbau- und Markierungsmodell für ein einheitliches Design (S. 46–49) sowie Auswertung der Online-Umfrage mit rund 280 genannten Straßen und Top-10-Prüfung (S. 50–54)."
+    },
+    {
+     "von": 55,
+     "bis": 89,
+     "thema": "Kapitel 5: Premiumnetz Radrouten (Standards und acht Trassen)",
+     "inhalt": "Anforderungen, PBG-Gewichtung und Breitenstandards nach RMS21 (S. 55–57), Trassenfindung bis 15 km Luftlinie (S. 58–60) sowie detaillierte Abschnitts-, Potenzial- und Knackpunktbeschreibungen der acht Routen nach Wahnbek, Elsfleth, Hude, Hatten/Sandkrug, Wardenburg, Edewecht, Bad Zwischenahn und Wiefelstede (S. 61–89)."
+    },
+    {
+     "von": 90,
+     "bis": 108,
+     "thema": "Kapitel 6–7, Literatur und Anlagen (Straßenliste und sieben Pläne)",
+     "inhalt": "Umsetzungsstrategie mit Zeitplan 2023–2030 und Fazit (S. 90–92), Literaturverzeichnis (S. 93–94), Übersichtstabelle „Option Fahrradstraßen“ zu rund 280 Straßenabschnitten (S. 95–101) sowie sieben großformatige Netz-, Routen-, Fahrradstraßen- und Fahrradzonenpläne (S. 102–108)."
+    }
+   ]
+  },
+  {
+   "document_id": 260184,
+   "titel": "Mobilitätsplan Oldenburg 2030 – Teilkonzept Mobilitätsstationen mit Sharing-Angeboten",
+   "art": "Gutachten (Abschlussbericht)",
+   "urheber": "EcoLibro GmbH (mit CBH Rechtsanwälte und ahoi design) im Auftrag der Stadt Oldenburg",
+   "stand": "2022-12-12",
+   "seiten": 86,
+   "gelesen": 81,
+   "doppelt": 0,
+   "vorlagen": [
+    "23/0211/1",
+    "23/0211/2"
+   ],
+   "worum": "Abschlussbericht der EcoLibro GmbH vom 12.12.2022 zum Teilkonzept Mobilitätsstationen mit Sharing-Angeboten. Er analysiert anhand von Geodaten und einer Bürgerbefragung das Sharing-Potenzial in 37 Auswertebezirken, entwirft einen Ausbaupfad auf 1.090 E-Carsharing-Fahrzeuge bis 2030 samt Bikesharing- und E-Scooter-Konzept und prüft die vergabe- und beihilferechtliche Umsetzung.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 17,
+     "thema": "Zusammenfassung, Rahmenbedingungen, Projektablauf und Grundlagen",
+     "inhalt": "Deckblatt, Inhaltsverzeichnis und Zusammenfassung der Förder- und Ausbaustrategie (S. 1–8), Schnittmengen mit anderen Teilkonzepten (S. 9–10), Projektablauf mit Beteiligung und Zusammenarbeit mit Cambio (S. 10–14) sowie Grundlagen zu Mobilitätsmanagement, Carsharing, Mikromobilität und Elektromobilität (S. 14–17)."
+    },
+    {
+     "von": 18,
+     "bis": 42,
+     "thema": "Kapitel 5: Bürgerbefragung und GIS-Potenzialanalyse in 37 Auswertebezirken",
+     "inhalt": "Ergebnisse und Methodenkritik der Online-Umfrage mit 803 Teilnehmenden (S. 17–20), Beschreibung und Karten der 19 Einzel- und sechs Oberkennzahlen (S. 20–40) sowie Einstufung der 37 Auswertebezirke in vier Carsharing- und Mikrosharing-Potenzialcluster (S. 40–42)."
+    },
+    {
+     "von": 43,
+     "bis": 52,
+     "thema": "Kapitel 6: Maßnahmen für Carsharing, Bikesharing, E-Kickscooter und Begleitpaket",
+     "inhalt": "Ausbaupfad bis 1.090 Carsharing-Fahrzeuge mit bis zu 8.505.800 € Kosten (S. 43–48), Ausbauvorschläge für OLi-Bikesharing und E-Kickscooter (S. 48–50) sowie zehn Begleitmaßnahmen inklusive Pkw-Abschaffprämie und Anwohnerparkgebühren (S. 50–52)."
+    },
+    {
+     "von": 53,
+     "bis": 56,
+     "thema": "Kapitel 7–8: Ausgestaltung, Corporate Design und Klimawirkung",
+     "inhalt": "Standorttypen von Mobilitätsstationen an ÖPNV-Punkten sowie in Wohn-, Gewerbe-, Industrie- und Mischgebieten (S. 53–54), Stelen-Entwürfe nach dem Vorbild der Bremer Mobilpunkte (S. 55) sowie Bilanz zu Pkw-Ersatz, 526.960 m² Flächenersparnis und 37.132 t CO2-Einsparung (S. 56)."
+    },
+    {
+     "von": 57,
+     "bis": 67,
+     "thema": "Kapitel 9–10 und Quellen: Vergabe- und Beihilferecht sowie Umsetzungsplan 2023",
+     "inhalt": "Rechtliche Prüfung der Sondernutzung nach § 18a NStrG, des EU-Vergaberechts und des EU-Beihilfenrechts inklusive Betrauung als DAWI nach Altmark Trans (S. 57–64), Startplan mit 15 Stationen für 2023 (S. 64–65) und Quellenverzeichnis (S. 66–67)."
+    },
+    {
+     "von": 68,
+     "bis": 86,
+     "thema": "Anhänge 1–4: Gewichtungsmatrizen, Fragebogen, Stelen-Design und Bestandstabelle",
+     "inhalt": "Gewichtungstabellen für Carsharing- und Bikesharing-Potenziale (S. 68–71), Fragebogen der Mobilitätsbefragung und Stelen-Entwürfe als eingebettete Grafikseiten ohne Textschicht (S. 72–82), Tabelle zum jährlichen Fahrzeugbestand bis 2030 (S. 83) sowie leere Schlussseiten (S. 84–86)."
+    }
+   ]
+  },
+  {
+   "document_id": 260182,
+   "titel": "TK 2 Langb Parkraummanagement Mobilitätsplan OL bsv 221213 final",
+   "art": "Teilkonzept",
+   "urheber": "Büro StadtVerkehr Planungsgesellschaft mbH & Co. KG im Auftrag der Stadt Oldenburg, Amt für Klimaschutz und Mobilität",
+   "stand": "2022-12",
+   "seiten": 64,
+   "gelesen": 59,
+   "doppelt": 0,
+   "vorlagen": [
+    "23/0211/1",
+    "23/0211/2"
+   ],
+   "worum": "Das Teilkonzept Parkraummanagement – Ruhender Kfz-Verkehr untersucht Angebot und Auslastung des öffentlichen Parkraums rund um die Oldenburger Innenstadt und entwickelt ein Leitbild sowie Maßnahmen für eine stadtverträgliche Steuerung bis 2030.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 8,
+     "thema": "Deckblatt, Inhalts- und Abkürzungsverzeichnis",
+     "inhalt": "Titelseite, Impressum vom Dezember 2022, Inhalts- und Abkürzungsverzeichnis sowie drei leere Zwischenseiten (S. 2, 4, 8)."
+    },
+    {
+     "von": 9,
+     "bis": 12,
+     "thema": "Einleitung, Aufgabenstellung und Beteiligung",
+     "inhalt": "Einordnung des Teilkonzepts in den Mobilitätsplan Oldenburg 2030, Zielsetzung (Verlagerung auf den Umweltverbund, Erreichbarkeit, Aufenthaltsqualität), Erhebungsmethodik im Herbst 2021 sowie Projektbegleitgruppe und Sommerforum 2022."
+    },
+    {
+     "von": 13,
+     "bis": 29,
+     "thema": "Bestandsanalyse des Untersuchungsgebiets und des Parkraums",
+     "inhalt": "Daten zu Bevölkerung, Pendlern, Kfz-Bestand, Schulen, Arbeitgebern und Erschließung sowie Bestandsaufnahme von 9.440 Straßenraum-Stellplätzen, 9 Parkhäusern (3.110 Plätze), Parkplätzen (2.107 Plätze), P+R-Anlagen (884 Plätze), 6 Bewohnerparkzonen und Parkgebühren."
+    },
+    {
+     "von": 30,
+     "bis": 36,
+     "thema": "Bewertung des ruhenden Verkehrs und der Bewirtschaftung",
+     "inhalt": "Auslastungsanalyse nach Zonen und Tageszeit, Auslastung der Parkhäuser im Tages- und Wochenverlauf, Rückstau vor dem Parkhaus Waffenplatz, Sicherheits- und Beleuchtungsmängel sowie rechtliche Grenzen des Bewohnerparkens und Bewertung einer Parkgebührenstaffelung."
+    },
+    {
+     "von": 37,
+     "bis": 39,
+     "thema": "Leitbild und qualitative Klimawirkung",
+     "inhalt": "Leitbild für den Abbau bzw. die Verlagerung straßenraumbegleitender Stellplätze zugunsten des Umweltverbunds und von Quartiersgaragen sowie qualitative Einschätzung zur CO2-Minderung (Annahme 1 % weniger Kfz-Innenstadtfahrten pro Jahr bis 2030)."
+    },
+    {
+     "von": 40,
+     "bis": 52,
+     "thema": "Empfohlene Maßnahmen und sonstige Themenfelder",
+     "inhalt": "Vorschläge für stufenweise höhere Parkgebühren (2023–2025) und Bewohnerparkgebühren (2023–2027), drei mögliche neue Bewohnerparkzonen (G–I), Quartiersgaragen, Parkleitsystem, Park-App, E-Mobilität, Carsharing, Behindertenstellplätze, Stadionneubau und Abbau des aufgesetzten Parkens."
+    },
+    {
+     "von": 53,
+     "bis": 57,
+     "thema": "Schnittmengen mit den übrigen Teilkonzepten",
+     "inhalt": "Berechnung des Wegfalls von bis zu 84 Stellplätzen im Bereich Staulinie/Staugraben/Stautor und 5 Plätzen am Heiligengeistwall durch die Wallring-Busspur sowie Empfehlungen für Fahrradstraßen, P+R, Mobilitätsstationen und Ladesäulen."
+    },
+    {
+     "von": 58,
+     "bis": 64,
+     "thema": "Kommunikation, Controlling, Ausblick und Verzeichnisse",
+     "inhalt": "Empfehlungen zur Öffentlichkeitsarbeit, zweijährige Parkraumerhebungen zur Erfolgskontrolle, Zusammenfassung des schrittweisen Stellplatzabbaus bei Umnutzung für den Umweltverbund, Quellen- und Abbildungsverzeichnis sowie Schlussseiten (S. 63–64 leer)."
+    }
+   ]
+  },
+  {
+   "document_id": 260186,
+   "titel": "TK 5 b Langb Anhang Ladeinfrastruktur Stellungnahme Vergabe Mobilitäts",
+   "art": "Rechtsgutachten",
+   "urheber": "CBH Rechtsanwälte Cornelius Bartenbach Haesemann & Partner (Dr. Jan Deuster, Kristin Kingerske, Max Burmeister) im Auftrag der Stadt Oldenburg",
+   "stand": "2022-12-12",
+   "seiten": 32,
+   "gelesen": 27,
+   "doppelt": 0,
+   "vorlagen": [
+    "23/0211/1",
+    "23/0211/2"
+   ],
+   "worum": "Rechtliche Stellungnahme der Kanzlei CBH Rechtsanwälte im Auftrag der Stadt Oldenburg (über den Hauptauftragnehmer EcoLibro GmbH) vom 12.12.2022 zu den vergabe-, straßen- und beihilfenrechtlichen Voraussetzungen für Errichtung und Betrieb öffentlicher E-Ladeinfrastruktur. Sie bewertet vier Vergabemodelle und empfiehlt vorab ein überregionales Markterkundungsverfahren.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Deckblatt und Inhaltsverzeichnis",
+     "inhalt": "Deckblatt der Kanzlei CBH Rechtsanwälte vom 12.12.2022 (S. 1), Leerseite (S. 2), Inhaltsverzeichnis der Abschnitte A bis D (S. 3) sowie eine weitere Leerseite (S. 4)."
+    },
+    {
+     "von": 5,
+     "bis": 11,
+     "thema": "Aufgabenstellung, Key-Takeaways, Markterkundung und straßenrechtliche Lösung",
+     "inhalt": "Die Autoren fassen fünf Kernergebnisse zu Sondernutzungserlaubnis nach § 18 NStrG, Vergabepflichten und EU-Beihilfenverbot zusammen (S. 5–9). Anschließend empfehlen sie ein vorgeschaltetes Markterkundungsverfahren zum Nachweis eines möglichen Marktversagens und erläutern den rein straßenrechtlichen Marktzugang ohne Betriebspflicht oder Zuschuss (S. 9–11)."
+    },
+    {
+     "von": 12,
+     "bis": 21,
+     "thema": "EU-Beihilfenrecht und Schwellenwerte für Vergabeverfahren",
+     "inhalt": "Darstellung genehmigter Bundesförderungen und der vier EU-Freistellungstatbestände (De-minimis, Art. 36a AGVO und DAWI-Freistellungsbeschluss) einschließlich des Nachweises eines Marktversagens (S. 11–18). Danach folgen die Abgrenzung von öffentlichem Auftrag und Konzession sowie die maßgeblichen EU- und Landesschwellenwerte (S. 18–21)."
+    },
+    {
+     "von": 22,
+     "bis": 32,
+     "thema": "Vergabemodelle, Handlungsempfehlung und Schlussseiten",
+     "inhalt": "Vergleich der vier Grundmodelle Konzessionsmodell, Betreibermodell, getrennte Vergabe von Bau und Betrieb sowie Public-Private-Partnership (S. 22–27). Es folgen die abschließenden Handlungsempfehlungen ab Markterkundung (S. 27–29) sowie drei leere Schlussseiten (S. 30–32)."
+    }
+   ]
+  },
+  {
+   "document_id": 232148,
+   "titel": "Evaluation Strategieplan Mobilität und Verkehr 2025 (smv2025)",
+   "art": "Evaluationsbericht",
+   "urheber": "Stadt Oldenburg, Amt für Verkehr und Straßenbau (411)",
+   "stand": "2021-02-11",
+   "seiten": 21,
+   "gelesen": 21,
+   "doppelt": 0,
+   "vorlagen": [
+    "20/0477/1",
+    "20/0477/2"
+   ],
+   "worum": "Tabellarische Auswertung der Stadtverwaltung zum Umsetzungsstand des Strategieplans Mobilität und Verkehr 2025 (smv2025) als Grundlage für die Beschlussfassung über den neuen Rahmenplan Mobilität und Verkehr 2030. Sie erfasst alle 123 Maßnahmen aus dem Ursprungsbeschluss von 2014 und der Fortschreibung von 2018 nach Status, bisheriger sowie weiterer Umsetzung und Haushaltsmitteln.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Zusammenfassung und Stand der neun Schlüsselprojekte",
+     "inhalt": "Überblick über den Umsetzungsstand der insgesamt 123 Maßnahmen Anfang 2021 (S. 1) sowie tabellarische Bewertung der neun Schlüsselprojekte von der barrierefreien Fußgängerinfrastruktur über die Radroute Süd und Carsharing bis zum Projekt Schrankenloses Oldenburg (S. 2–3)."
+    },
+    {
+     "von": 4,
+     "bis": 11,
+     "thema": "Einzelmaßnahmen Innenstadt nach Verkehrsarten (Kapitel 9)",
+     "inhalt": "Auswertung der 88 Einzelmaßnahmen aus dem Beschluss 2014 in den Bereichen Fußgängerverkehr (Nr. 1–26, 86–88), Radverkehr inklusive Fahrradstraßen, Abstellanlagen und Bike & Ride (Nr. 27–59), ÖPNV inklusive P+R und Busspur Wallring (Nr. 60–69) sowie MIV, Carsharing und City-Logistik (Nr. 70–85)."
+    },
+    {
+     "von": 12,
+     "bis": 14,
+     "thema": "Neue Maßnahmen aus der Fortschreibung 2018 (Kapitel 10)",
+     "inhalt": "Bewertung der 26 ergänzten Maßnahmen (Nr. 101–126) aus dem IGES-Gutachten zur Innenstadterreichbarkeit, dem Green City Plan 2018, zusätzlichen städtischen Zielen (u. a. Elektromobilität, Entlastungsstraße Fliegerhorst, Parkhaus Ev. Krankenhaus) und der VWG-Gesamtstrategie."
+    },
+    {
+     "von": 15,
+     "bis": 16,
+     "thema": "Vorläufige Bilanz und Diagramme zum Umsetzungsstand",
+     "inhalt": "Tabellarische Gegenüberstellung des Umsetzungsstands Ende 2017 und Anfang 2021 nach Schlüsselprojekten, 88 Maßnahmen und 26 neuen Maßnahmen (S. 15) sowie zugehörige Balkendiagramme (S. 16)."
+    },
+    {
+     "von": 17,
+     "bis": 21,
+     "thema": "Anlagen 1 und 2: Übersicht der ursprünglichen und ergänzten Maßnahmen",
+     "inhalt": "Systematische Maßnahmenlisten aus Kapitel 9 des smv2025 von 2014 (Anlage 1, S. 17–19) sowie der 26 ergänzten Maßnahmen gemäß Ratsbeschluss vom 27.08.2018 (Anlage 2, S. 20–21)."
+    }
+   ]
+  },
+  {
+   "document_id": 304730,
+   "titel": "Präsentation: Sachstand Mobilitätsplan im April 2026",
+   "art": "Präsentation",
+   "urheber": "Stadt Oldenburg, Amt für Klimaschutz und Mobilität, Fachdienst Mobilität (Dr. Norbert Korallus)",
+   "stand": "2026-04-20",
+   "seiten": 20,
+   "gelesen": 20,
+   "doppelt": 0,
+   "vorlagen": [
+    "26/0190"
+   ],
+   "worum": "Sachstandspräsentation des Fachdienstes Mobilität vom 20.04.2026 für den Verkehrsausschuss (Anlage zur Vorlage 26/0190). Sie berichtet über Stellenbesetzungen, den Umsetzungsstand 2025 und die Planungen 2026 für alle Teilkonzepte sowie die Neuausrichtung der Beteiligung.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Deckblatt, Teilkonzept-Übersicht und Stellenbesetzungen",
+     "inhalt": "Titelseite vom 20.04.2026, Übersicht der hoch priorisierten und weiteren Teilkonzepte sowie Bericht über drei 2025 besetzte und vier im April 2026 weiterhin offene Stellen."
+    },
+    {
+     "von": 5,
+     "bis": 7,
+     "thema": "Teilkonzept Radverkehr: Zeitplan, 2025 und 2026",
+     "inhalt": "Balkenzeitplan bis 2030 mit Verzögerungsmarkierungen, Rückblick auf die 2025 umgesetzten Maßnahmen (Katharinenstraße, Haareneschstraße, Würzburger Straße, Infanterieweg) sowie die für 2026 geplanten Aufträge (Lindenallee und Premiumrouten P2–P4)."
+    },
+    {
+     "von": 8,
+     "bis": 10,
+     "thema": "Umgestaltungskonzept Wallring und Straße Damm",
+     "inhalt": "Ziele und Vergabezeitplan Frühjahr/Sommer 2026 für das Umgestaltungskonzept Wallring unter Einbezug von Sanierungsbedarfen sowie Hinweis auf die wegen Personalmangels noch nicht begonnene Planung für die Straße Damm."
+    },
+    {
+     "von": 11,
+     "bis": 14,
+     "thema": "Ladeinfrastruktur, Carsharing und Mobilitätsstationen",
+     "inhalt": "Ausbau öffentlicher Ladepunkte einschließlich A-29-Deutschlandnetz-Stationen und geplanter Ausschreibung im 3. Quartal 2026, Ergebnis der ersten Carsharing-Vergabe an cambio sowie Ausblick auf die zweite Runde 2026 und das Ende von OLi-Bike."
+    },
+    {
+     "von": 15,
+     "bis": 20,
+     "thema": "P+R/B+R, Parkraum, SPNV, Fußverkehr und Beteiligung",
+     "inhalt": "Sachstand zu Bike & Ride und Park & Ride, Umsetzung der Bewohnerparkzone Haarenesch zum 01.01.2026, SPNV-Haltepunkten, Fußverkehr, Auflösung der Projektbegleitgruppe zugunsten des Jahrestreffens sowie Kontaktseite."
+    }
+   ]
+  },
+  {
+   "document_id": 275932,
+   "titel": "240405 Anlage 1 Ergebnis Maßnahmenpriorisierung Kurzform 24 0216",
+   "art": "Präsentation",
+   "urheber": "Stadt Oldenburg, Amt für Klimaschutz und Mobilität, Fachdienst Mobilität",
+   "stand": "2024-04",
+   "seiten": 18,
+   "gelesen": 18,
+   "doppelt": 0,
+   "vorlagen": [
+    "24/0216"
+   ],
+   "worum": "Kurzpräsentation des Fachdienstes Mobilität vom April 2024 (Anlage 1 zur Vorlage 24/0216), die das Verfahren und die Ergebnisse der Priorisierung von rund 70 aus über 250 Gutachtermaßnahmen des Mobilitätsplans Oldenburg 2030 zusammenfasst.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 5,
+     "thema": "Titel, Zielstellungen und Vorgehen der Priorisierung",
+     "inhalt": "Deckblatt, Zielstellungen des Mobilitätsplans sowie Darstellung des zweistufigen Priorisierungsverfahrens inklusive Excel-Arbeitshilfe, Ämterbeteiligung (Dezember 2023 bis Januar 2024) und Beteiligung der Projektbegleitgruppe."
+    },
+    {
+     "von": 6,
+     "bis": 7,
+     "thema": "Gesamtübersicht nach Prioritätsstufen",
+     "inhalt": "Einordnung der Teilkonzepte und Einzelmaßnahmen in höchste Priorität, hoch priorisierte Einzelmaßnahmen, Grundlagenarbeit sowie zunächst niedrig priorisierte Teilkonzepte."
+    },
+    {
+     "von": 8,
+     "bis": 10,
+     "thema": "Schwerpunkte Radverkehr und Gesamtkonzept Wallring",
+     "inhalt": "Benennung der sieben Premiumrouten, vier umzugestaltenden und neun neuen Fahrradstraßen sowie Gliederung des Wallring-Gesamtkonzepts in elf Teilabschnitte mit Zeitplan bis 2030."
+    },
+    {
+     "von": 11,
+     "bis": 15,
+     "thema": "Mobilitätsstationen, E-Carsharing und Ladeinfrastruktur",
+     "inhalt": "Rechtliche Prüfung der Carsharing-Förderung nach EU-De-minimis-Grenzwerten in drei Szenarien, Umsetzungsreihenfolge für Sharing-Angebote sowie Zielwerte und Schritte für öffentliche Ladepunkte."
+    },
+    {
+     "von": 16,
+     "bis": 18,
+     "thema": "Konzept Straße Damm, weitere Maßnahmen und Wirkungen",
+     "inhalt": "Eckpunkte für das Pilotprojekt zur Neuaufteilung der Straße Damm, Übersicht weiterer Maßnahmen (Parkraum, B&R, P&R, SPNV-Prüfung Ofenerdiek, Fußverkehr, Modal-Split-Erhebung) sowie Darstellung der angestrebten Wirkungen."
+    }
+   ]
+  },
+  {
+   "document_id": 251524,
+   "titel": "Präsentation zum Sachstand des RMV 2030 im August 2022",
+   "art": "Präsentation",
+   "urheber": "Amt für Klimaschutz und Mobilität, Fachdienst Mobilität",
+   "stand": "2022-09-19",
+   "seiten": 5,
+   "gelesen": 5,
+   "doppelt": 0,
+   "vorlagen": [
+    "22/0548"
+   ],
+   "worum": "Präsentation des Fachdienstes Mobilität für den Verkehrsausschuss vom 19.09.2022 zum Sachstand des Rahmenplans Mobilität und Verkehr 2030 (RMV 2030). Sie beschreibt den Arbeitsstand der sechs Teilkonzepte sowie durchgeführte und geplante Beteiligungsformate.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 5,
+     "thema": "Bearbeitungsstand der Teilkonzepte und Beteiligungsangebote",
+     "inhalt": "Nach dem Titelblatt (S. 1) stellt die Präsentation den Zeitplan bis Ende 2022 einschließlich der Vorgaben der Bundesförderung dar (S. 2), beschreibt den Stand der sechs Teilkonzepte von Ladeinfrastruktur und Mobilitätsstationen über Parkraum und Radverkehr bis zu P&R/B&R und der Wallring-Studie (S. 3–4) und fasst Beteiligungsformate wie Bauzaunausstellung, Sommerforum und Online-Befragungen zusammen (S. 5)."
+    }
+   ]
+  },
+  {
+   "document_id": 254336,
+   "titel": "Präsentation Sachstand RMV VerkA 14Nov22",
+   "art": "Präsentation",
+   "urheber": "Amt für Klimaschutz und Mobilität, Fachdienst Mobilität",
+   "stand": "2022-11-14",
+   "seiten": 5,
+   "gelesen": 5,
+   "doppelt": 0,
+   "vorlagen": [
+    "22/0853"
+   ],
+   "worum": "Präsentation des Fachdienstes Mobilität für den Verkehrsausschuss am 14.11.2022 zum Sachstand des Rahmenplans Mobilität und Verkehr 2030 (RMV 2030). Sie dokumentiert die Schlussphase der sechs Teilkonzepte sowie den Ausblick auf das weitere Verfahren bis März 2023.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 5,
+     "thema": "Bearbeitungsstand der Teilkonzepte und Ausblick 2022/2023",
+     "inhalt": "Nach dem Titelblatt (S. 1) schildert die Präsentation die Schlussphase und das geplante Gesamtdokument Ende 2022 (S. 2), den Arbeitsstand der sechs Teilkonzepte einschließlich mikroskopischer Simulationen für den Wallring (S. 3–4) sowie die weiteren Termine bis zum 3. Öffentlichen Forum und der Verkehrsausschusssitzung im März 2023 (S. 5)."
+    }
+   ]
+  },
+  {
+   "document_id": 232149,
+   "titel": "Ergänzungsantrag der Fraktion Bündnis 90/DIE GRÜNEN vom 16.11.2020",
+   "art": "Antrag",
+   "urheber": "Ratsfraktion Bündnis 90/DIE GRÜNEN",
+   "stand": "2020-11-16",
+   "seiten": 2,
+   "gelesen": 2,
+   "doppelt": 0,
+   "vorlagen": [
+    "20/0477/1"
+   ],
+   "worum": "Antrag der Ratsfraktion Bündnis 90/DIE GRÜNEN zur Sitzung des Verkehrsausschusses am 16.11.2020, die Beschlussfassung über den neuen Rahmenplan Mobilität und Verkehr 2030 bis zur Festlegung eines verbindlichen Klimaneutralitätsziels zurückzustellen. Zudem fordert die Fraktion vorab eine Umsetzungsbilanz des VEP 2001 und des smv2025 von 2014.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Beschlussvorschlag zur Zurückstellung und Begründung",
+     "inhalt": "Die Fraktion beantragt, die Beratung über den Rahmenplan Mobilität und Verkehr 2030 zurückzustellen, bis der Rat ein verbindliches Klimaneutralitätsziel beschlossen hat, und bis dahin den Umsetzungsstand von VEP (2001) und smv2025 (2014) aufzulisten. Zur Begründung verweist sie auf die Klimawirkung des Verkehrs und frühere Pläne, trotz derer der motorisierte Individualverkehr in den letzten 20 Jahren zugenommen habe."
+    }
+   ]
+  },
+  {
+   "document_id": 232150,
+   "titel": "Ergänzungsantrag der Fraktion CDU vom 08.12.2020",
+   "art": "Antrag",
+   "urheber": "CDU-Fraktion",
+   "stand": "2020-12-08",
+   "seiten": 2,
+   "gelesen": 2,
+   "doppelt": 0,
+   "vorlagen": [
+    "20/0477/1"
+   ],
+   "worum": "Änderungsantrag der CDU-Fraktion vom 08.12.2020 zum Tagesordnungspunkt Neuer Rahmenplan Mobilität und Verkehr. Die Fraktion schlägt zehn Schwerpunktthemen für ein verkehrliches Gesamtkonzept vor und will den Ausbau der Cloppenburger Straße statt der Bahnquerungen und der Modal-Split-Untersuchung aufnehmen.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Zehn Schwerpunktthemen und Begründung der CDU-Fraktion",
+     "inhalt": "Auf Seite 1 beantragt die CDU-Fraktion ein verkehrliches Gesamtkonzept mit Bürgerbeteiligung und zehn Schwerpunktthemen von ruhendem Kfz-Verkehr über Wallring und Radverkehr bis zu SPNV-Haltepunkten und Cloppenburger Straße. Auf Seite 2 begründet sie, warum höhengleiche Bahnquerungen und die Modal-Split-Untersuchung 2021 ausgeklammert werden und Stadtteilanbindung sowie Cloppenburger Straße einbezogen werden sollen."
+    }
+   ]
+  },
+  {
+   "document_id": 275933,
+   "titel": "240403 Anlage 2 Übersichtskarte Radverkehr 2030 24 0216",
+   "art": "Karte",
+   "urheber": "Amt für Klimaschutz und Mobilität, Fachdienst Mobilität",
+   "stand": "2024-04-03",
+   "seiten": 1,
+   "gelesen": 0,
+   "doppelt": 0,
+   "vorlagen": [
+    "24/0216"
+   ],
+   "worum": "Anlage 2 zur Beschlussvorlage 24/0216 (Mobilitätsplan Oldenburg 2030 – Maßnahmenpriorisierung und Umsetzungsplanung) vom April 2024. Nach Titel und Vorlage handelt es sich um eine Übersichtskarte zum Teilkonzept Radverkehr 2030.",
+   "gliederung": []
+  },
+  {
+   "document_id": 275934,
+   "titel": "240403 Anlage 3 Zeitplanung Radverkehr 2030 24 0216",
+   "art": "Zeitplanung",
+   "urheber": "Stadt Oldenburg, Amt für Klimaschutz und Mobilität, Fachdienst Mobilität",
+   "stand": "2024-04-03",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "24/0216"
+   ],
+   "worum": "Anlage 3 zur Vorlage 24/0216 mit der Übersicht zur zeitlichen Umsetzungsplanung (inklusive Planungsvorlauf) des Teilkonzepts Radverkehr für den Zeitraum 2023 bis nach 2030. Die Textschicht enthält alle Maßnahmenbezeichnungen, Teilabschnitte und Anmerkungen, während die grafischen Zeitbalken des Balkenplans im reinen Text nicht abgebildet sind.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Zeitachsen Umsetzungsplanung Teilkonzept Radverkehr 2023–nach 2030",
+     "inhalt": "Tabellarischer Balkenplan für die sieben Premiumrouten (P1 bis P7) sowie die geplanten und bestehenden Fahrradstraßen (FS1, FS3, FS5, FS7) mit Angaben zu Teilabschnitten, Abhängigkeiten und einzelnen Jahreszahlen im Text (etwa 2025 für Haarenufer, ab 2024 für den Damm, voraussichtlich 2028 für die Hermann-Ehlers-Straße wegen der Cäcilienbrücke und 2030–2031 für den Herrenweg)."
+    }
+   ]
+  }
+ ],
+ "debatten": [
+  {
+   "ksinr": 4651,
+   "top": "2",
+   "punkt": "Ö 2",
+   "seite": 3,
+   "datum": "2026-05-11",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Genehmigung der Tagesordnung (öffentlicher Teil)",
+   "beitraege": 2,
+   "worum": "Bei der Genehmigung der Tagesordnung brachte das beratende Mitglied des VCD einen Dringlichkeitsantrag ein, ob der Mobilitätsplan 2030 den EU-Anforderungen an einen SUMP bis Ende 2027 genügt.",
+   "positionen": [
+    {
+     "fraktion": "VCD Regionalverband Oldenburg e.V.",
+     "satz": "Es bestünden erhebliche Zweifel, ob der bisherige Mobilitätsplan den SUMP-Anforderungen bis Ende 2027 genüge; bei Verfehlen der Pflicht drohe ein Vertragsverletzungsverfahren."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Der VCD habe als beratendes Mitglied die Aufgabe, Schaden von der Stadt abzuwenden; die Verwaltung habe bislang nur erklärt, nach derzeitigem Stand reiche der bestehende Mobilitätsplan aus."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 4650,
+   "top": "8",
+   "punkt": "Ö 8",
+   "seite": 11,
+   "datum": "2026-04-20",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Mobilitätsplan Oldenburg 2030 – Sachstand Planung und Umsetzung",
+   "beitraege": 9,
+   "worum": "Zum jährlichen Sachstandsbericht des Mobilitätsplans 2030 diskutierte der Verkehrsausschuss über Personalbesetzung, Bewohnerparkzonen und den Ausbau der Premiumradrouten ins Umland.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Zunächst solle die Entwicklung der Bewohnerparkzone Haarenesch beobachtet werden; mit Bad Zwischenahn gebe es positive Gespräche zur Premiumroute, Richtung Wahnbek werde die Anbindung untersucht und mit Gemeinden sowie Landkreisen werde gesprochen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Zu niedrige Tarifstufen erschwerten die Personalgewinnung; zudem stellten sich Fragen zu weiteren Bewohnerparkzonen, der Premiumroute nach Bad Zwischenahn und Finanzierungsabstimmungen mit Landkreisen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Es stelle sich die Frage nach dem Stand der geplanten Verbindung Richtung Wahnbek, da eher die Butjadinger Straße als die Wilhelmshavener Heerstraße genutzt werde."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion fragte, warum auf dem in der Präsentation gezeigten Verwaltungsgebäude in der Industriestraße keine Dach-Photovoltaik zu sehen sei."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4650,
+   "top": "10.6",
+   "punkt": "Ö 10.6",
+   "seite": 17,
+   "datum": "2026-04-20",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Nachhaltiger urbaner Mobilitätsplan (SUMP Oldenburg 2040)",
+   "beitraege": 6,
+   "worum": "Auf Antrag des beratenden Mitglieds vom VCD beriet der Verkehrsausschuss, ob der Mobilitätsplan 2030 den EU-Anforderungen für einen Sustainable Urban Mobility Plan (SUMP) bis Ende 2027 genügt.",
+   "positionen": [
+    {
+     "fraktion": "VCD Regionalverband Oldenburg e.V.",
+     "satz": "Der Mobilitätsplan 2030 erfülle voraussichtlich nicht alle EU-Vorgaben bis Ende 2027, weshalb Fristverstöße sowie entgangene Fördermittel drohten, während Städte wie Lüneburg bereits fertige SUMP-Konzepte vorlegten."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Zusammen mit dem ISEK erfülle Oldenburg voraussichtlich die EU-Anforderungen und sei als Best-Practice-Beispiel eingeladen worden; nach Vorliegen verbindlicher LNVG-Checklisten könne gezielt nachgesteuert werden."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Der Fokus müsse zunächst auf der Umsetzung der bestehenden Maßnahmen des Mobilitätsplans 2030 liegen, bevor weitere konzeptionelle Planungen angestoßen würden."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4430,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 10,
+   "datum": "2025-11-17",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Haushalt 2026 - Verwaltungsentwurf",
+   "beitraege": 1,
+   "worum": "Bei der Beratung des Teilhaushalts 09 verwies die Verwaltung auf eine speziell für den Mobilitätsplan zuständige Stelle im Amt für Verkehr und Straßenbau sowie auf Umsetzungshemmnisse bei Carsharing und Premiumradrouten.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Im Amt für Verkehr und Straßenbau sei eine Kollegin speziell für den Mobilitätsplan zuständig; der Ansatz für Premiumradrouten sei im Teilhaushalt 09 erhöht worden, und wegen einer ausgesetzten Gemeindeplanung würden kleinere Planungspakete geprüft."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4417,
+   "top": "8.2",
+   "punkt": "Ö 8.2",
+   "seite": 13,
+   "datum": "2025-06-23",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Darstellung und Zuordnung der Maßnahmen Mobilitätsplan Oldenburg 2030 inklusive Maßnahmen Klimaschutzplan Bereich Mobilität",
+   "beitraege": 1,
+   "worum": "Zum Verwaltungsbericht über die Darstellung der Maßnahmen von Mobilitätsplan und Klimaschutzplan kritisierte die Gruppe Für Oldenburg das Klimaportal.",
+   "positionen": [
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Für das Klimaportal sei viel Geld ausgegeben worden, doch werde es mangels Barrierefreiheit von den Bürgerinnen und Bürgern kaum genutzt."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4452,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 6,
+   "datum": "2025-03-03",
+   "gremium": "Ausschuss für Wirtschaftsförderung, Digitalisierung und internationale Zusammenarbeit",
+   "titel": "Ergebnisse des Forschungsprojekts „Mobilität in Städten - SrV 2023“",
+   "beitraege": 3,
+   "worum": "Der Ausschuss nahm den Bericht zur Erhebung SrV 2023 zur Kenntnis; die Industrie- und Handelskammer regte dabei eine künftige Einbeziehung der Umlandpendelnden an.",
+   "positionen": [
+    {
+     "fraktion": "Oldenburgische Industrie- und Handelskammer",
+     "satz": "Es sei wichtig, in Zusammenarbeit mit den benachbarten Gemeinden auch nach Oldenburg pendelnde Personen aus dem Umland zu befragen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Bislang habe nur Oldenburg an der Befragung teilgenommen, doch könne künftig eine gemeinsame Teilnahme mit dem Umland erwogen werden."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4472,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 9,
+   "datum": "2025-02-20",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Ergebnisse des Forschungsprojekts „Mobilität in Städten – SrV 2023“",
+   "beitraege": 12,
+   "worum": "Der Ausschuss für Stadtplanung und Bauen nahm die Ergebnisse der SrV-2023-Erhebung entgegen und beriet über deren Aussagekraft sowie Folgen für die Bauleitplanung.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Erhebung erfasse repräsentativ den Binnenverkehr einschließlich Schulverkehr, während der Umlandverkehr noch detaillierter ausgewertet werde; der Modal Split fließe in alle verkehrlichen Stellungnahmen und Berechnungen zusätzlicher Verkehre ein."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Angesichts des hohen Rad- und niedrigen ÖPNV-Anteils müsse deren Attraktivität gestärkt und geklärt werden, ob der Schulverkehr erfasst sei und ob die aktuellen Modal-Split-Daten bei Abwägungen wie zur Entlastungsstraße am Fliegerhorst einflössen."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Der hohe Radanteil sei plausibel, die starke Zunahme beim Fußverkehr erscheine jedoch fehlerhaft und der in Oldenburg sinkende ÖPNV-Anteil sei erschreckend."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Zu klären sei die Erfassung der Multimodalität und ob konstante Pkw-Zulassungszahlen auf längere Standzeiten der Fahrzeuge hindeuteten."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Problematisch sei der Verkehr aus dem Umland; es stelle sich die Frage, ob der Pendlerverkehr in den Ergebnissen abgebildet sei."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Größere Entfernungen etwa zum Fliegerhorst und dem dort entstehenden Gewerbegebiet erschwerten vielen Menschen die Erreichbarkeit mit dem Fahrrad."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4403,
+   "top": "9.4",
+   "punkt": "Ö 9.4",
+   "seite": 14,
+   "datum": "2025-02-17",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Auskunft über den Stand des Stellungsbesetzungsverfahrens von 3 VerkehrsplanerInnen (Gruppe Für Oldenburg vom 03.02.2025)",
+   "beitraege": 5,
+   "worum": "Auf Antrag der Gruppe Für Oldenburg berichtete die Verwaltung über die verzögerte Ausschreibung der fünf offenen Verkehrsplanungsstellen.",
+   "positionen": [
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Es sei kritisch, dass die schon im vorherigen Haushaltsjahr geschaffenen Stellen noch immer nicht ausgeschrieben worden seien."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Erstellung und Bewertung der Stellenbeschreibungen habe Zeit gekostet, doch würden alle fünf offenen Stellen in den nächsten Wochen ausgeschrieben; Verfahrensänderungen zur Beschleunigung seien angeregt."
+    },
+    {
+     "fraktion": "Bündnis 90/ Die Grünen",
+     "satz": "Man habe eine Besetzung bis Mitte des Vorjahres erwartet und frage, wie Besetzungsverfahren künftig beschleunigt werden könnten."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Angesichts der vielen Vorhaben sei eine schnellstmögliche Besetzung der Stellen wichtig."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4403,
+   "top": "8",
+   "punkt": "Ö 8",
+   "seite": 9,
+   "datum": "2025-02-17",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Ergebnisse des Forschungsprojekts \"Mobilität in Städten SrV 2023\"",
+   "beitraege": 23,
+   "worum": "Der Verkehrsausschuss nahm die Ergebnisse der Mobilitätsbefragung SrV 2023 entgegen und diskutierte über Methodik, Pendlerverkehr und Folgerungen für ÖPNV und Premiumradrouten.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Erhebung sei repräsentativ, erfasse methodisch üblich den Binnenverkehr und bestätige 2009; die Ergebnisse flössen in Planungen wie Premiumradrouten ein, um Mittel und Projekte zielgerichteter zu verteilen, ohne den Autoverkehr einzuschränken."
+    },
+    {
+     "fraktion": "Volt",
+     "satz": "Es stelle sich die Frage nach dem Alter der Befragten und warum trotz laut Erhebung wachsenden Radverkehrs die Pkw-Zulassungszahlen gestiegen seien."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Da die Methodik nur Oldenburger Einwohnerinnen und Einwohner erfasse, blieben Berufspendelnde sowie Schülerinnen und Schüler unberücksichtigt und es fehlten Aufschlüsse zum Pendlerverkehr."
+    },
+    {
+     "fraktion": "Bündnis 90/ Die Grünen",
+     "satz": "Der hohe Radverkehrsanteil überrasche angesichts möglicher geschönter Selbstauskünfte; zu klären seien der städtische Verkehrsanteil, die Prüfung der Repräsentativität und ein Fünf-Jahres-Turnus."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Der starke Autoverkehr aus dem Umland müsse stärker berücksichtigt werden; zu ermitteln sei auch, wie viele Pendelnde durch Premiumradrouten zum Umstieg aufs Rad bewegt würden."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Für den Pendlerverkehr müssten auch Park-and-Ride-Möglichkeiten berücksichtigt und Vergleiche mit ähnlichen Großstädten betrachtet werden."
+    },
+    {
+     "fraktion": "Behindertenbeirat",
+     "satz": "Insbesondere Menschen mit Beeinträchtigungen könnten nicht auf ihr Auto verzichten."
+    },
+    {
+     "fraktion": "VCD-Kreisverband",
+     "satz": "Es sei zu klären, ob Daten zur mit den verschiedenen Verkehrsmitteln zurückgelegten Kilometerleistung vorlägen."
+    },
+    {
+     "fraktion": "IBO",
+     "satz": "In größeren Städten habe der ÖPNV mehr Bedeutung; zu prüfen seien flächenbezogene Vergleiche sowie Detailwerte zu einzelnen ÖPNV-Angeboten."
+    },
+    {
+     "fraktion": "ADFC",
+     "satz": "Für den Radverkehr sollten mehr Mittel bereitgestellt und Zählstellen eingerichtet werden, um den Zuwachs nach Ausbau der Premiumrouten zu messen."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4403,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 8,
+   "datum": "2025-02-17",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Mobilitätsplan Oldenburg 2030 - Stand der Planungen und Umsetzungen",
+   "beitraege": 13,
+   "worum": "Der Verkehrsausschuss nahm den jährlichen Sachstandsbericht zum Mobilitätsplan 2030 entgegen und fragte nach Zeitplänen für Wallring, Fahrradstation, Premiumrouten und Fußverkehr.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Das Projekt Wallring erstrecke sich über rund zehn Jahre nach Sanierung von Tiefgarage und Stautor; die Fahrradstation verzögere sich wegen Umbauten am Eingangsgebäude Nord, der Fußverkehr bleibe konzeptionell zunächst nachrangig und mit der Gemeinde Hude gebe es unterschiedliche Vorstellungen zur Routenführung der Premiumrouten."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion erkundigte sich nach der zeitlichen Abhängigkeit zwischen dem Projekt Wallring und dem Sanierungsgebiet Nördliche Innenstadt."
+    },
+    {
+     "fraktion": "Bündnis 90/ Die Grünen",
+     "satz": "Die Fraktion fragte nach Fahrradstation und Zeitplan der Premiumrouten, verlangte sichere Radwegsanierungen unabhängig vom Mobilitätskonzept und wünschte sich eine stärkere Betrachtung des Fußverkehrs."
+    },
+    {
+     "fraktion": "Behindertenbeirat",
+     "satz": "Die Fahrradstation solle so umgestaltet werden, dass sie auch mit größeren Zwei- und Dreirädern befahrbar sei."
+    },
+    {
+     "fraktion": "IBO",
+     "satz": "Dem Fußverkehr müsse höhere Priorität eingeräumt und für den Haltepunkt Ofenerdiek sollten frühzeitig Vorkehrungen getroffen werden."
+    },
+    {
+     "fraktion": "ADFC",
+     "satz": "Eine gute Radverkehrsplanung solle besonders am Damm auch dem Fußverkehr zugutekommen; zudem sei zu klären, ob Premiumradrouten in den Sanierungsplanungen berücksichtigt seien."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4403,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 4,
+   "datum": "2025-02-17",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Einwohnerfragestunde",
+   "beitraege": 1,
+   "worum": "In der Einwohnerfragestunde zur Fahrradstraße Quellenweg verwies Bündnis 90/Die Grünen auf den Mobilitätsplan und den dort in Stufe drei vorgesehenen Einsatz mobiler Filter.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Anwohnerbeschwerden über starken Durchgangsverkehr am Quellenweg im Übergang zur Bloherfelder Straße müssten auf Belastbarkeit geprüft werden; der Mobilitätsplan sehe in Stufe drei mobile Filter für solche Abschnitte vor."
+    }
+   ],
+   "ergebnis": ""
+  },
+  {
+   "ksinr": 4403,
+   "top": "",
+   "punkt": "",
+   "seite": 11,
+   "datum": "2025-02-17",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Mobilitätsplan Oldenburg 2030 – Stand der Planungen und Umsetzungen",
+   "beitraege": 1,
+   "worum": "Die im Protokollanhang beigefügte Verwaltungspräsentation stellte im Februar 2025 den Umsetzungsstand und die Jahresziele zum Mobilitätsplan Oldenburg 2030 dar.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Für 2025 seien Planungen zu Fahrradstraßen und Premiumrouten, die Vergabe der Wallring-Rahmenplanung bis Mitte 2026 sowie Vergaben für 20 neue Ladepunkte und erste Carsharing-Standorte vorgesehen, während die Straße Damm wegen Personalengpässen ruhe."
+    }
+   ],
+   "ergebnis": ""
+  },
+  {
+   "ksinr": 4241,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 10,
+   "datum": "2024-11-18",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Haushalt 2025 – Teilhaushalt 09 Amt für Klimaschutz und Mobilität",
+   "beitraege": 1,
+   "worum": "Bei der Vorstellung des Teilhaushalts 09 nannte die Verwaltung unter anderem die Haushaltsansätze 2024 für den Mobilitätsplan und für Mobilitätsstationen.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Im Haushalt 2024 seien für den Mobilitätsplan 250.000 € bereitgestellt und 60.000 € aus dem Vorjahr übertragen worden; für Mobilitätsstationen seien 80.000 € im Ergebnishaushalt verausgabt sowie 730.000 € im Finanzhaushalt veranschlagt gewesen."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4294,
+   "top": "8.1",
+   "punkt": "Ö 8.1",
+   "seite": 6,
+   "datum": "2024-05-27",
+   "gremium": "Rat",
+   "titel": "Mobilitätsplan Oldenburg 2030 – Maßnahmenpriorisierung und Umsetzungsplanung",
+   "beitraege": 6,
+   "worum": "Der Rat beriet über die Maßnahmenpriorisierung und Umsetzungsplanung zum Mobilitätsplan Oldenburg 2030 und beschloss sie mehrheitlich.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Trotz vermissten Tempos und zu geringer personeller Kapazitäten stimme die Fraktion der Umsetzung zu und sehe bei Mobilitätsstationen und Premiumradrouten Meilensteine."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Es fehle ein klares Park-and-Ride-Konzept sowie eine geplante Umsetzung der Einbahnregelung Wallring; zudem werde ein Sozialticket benötigt, weshalb die Fraktion dagegen stimme."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Park-and-Ride müsse stärker priorisiert und mit schnellen Busverbindungen in die Innenstadt verknüpft werden; zudem seien Tiefgaragen oberirdischen Parkplätzen vorzuziehen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Wegen anhaltender inhaltlicher Schwächen und fehlender Alternativen zum Auto für die Region lehne die Fraktion den Beschluss ab."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Maßnahmen seien für Verkehrswende und Klimaschutz wichtig, auch wenn im Stadtsüden mehr Fahrradstraßen und ein gutes Park-and-Ride-Konzept wünschenswert seien."
+    },
+    {
+     "fraktion": "Piratenpartei",
+     "satz": "Viele Maßnahmen seien nicht umsetzbar und nicht zielführend, kosteten viel Geld und führten bereits zu Umsatzverlusten in der Innenstadt, weshalb die Zustimmung verweigert werde."
+    }
+   ],
+   "ergebnis": "mehrheitlich bei 11 Gegenstimmen beschlossen"
+  },
+  {
+   "ksinr": 4227,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 9,
+   "datum": "2024-04-22",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Mobilitätsplan Oldenburg 2030 – Priorisierung und Umsetzungsplanung",
+   "beitraege": 19,
+   "worum": "Der Verkehrsausschuss beriet die Maßnahmenpriorisierung und Umsetzungsplanung des Mobilitätsplans 2030 und beschloss sie mehrheitlich.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Eine Priorisierung sei zwingend, da unrealistische Ideen ausgeschieden und Grundstücksankäufe zurückgestellt worden seien; am Wallring entstünden mehrere Bauabschnitte, eine Kanzlei werde mangels Stadtwerken zur rechtlichen Absicherung hinzugezogen und ein Umland-Termin zu Park-and-Ride sei vorgesehen."
+    },
+    {
+     "fraktion": "Fraktion Bündnis Vernunft und Gerechtigkeit Oldenburg",
+     "satz": "Park-and-Ride-Plätze müssten stärker priorisiert werden, um den Autoverkehr zu reduzieren; zudem fehlten konkrete Planungen zur Kooperation mit dem Umland."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Dass bis 2030 erst 70 von 250 Maßnahmen begonnen würden, enttäusche; zudem stelle sich die Frage nach dem Einkauf von Planungsleistungen, der Sommer-Besetzung der fünf Stellen und der Vertretbarkeit, Fußverkehr sowie Parkraum zurückzustellen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Es stelle sich die Frage, warum rechtliche Fragen nicht das Rechtsamt kläre statt einer Kanzlei; zudem brauche es konkretere Schritte für Park-and-Ride-Kooperationen mit den Umlandgemeinden."
+    },
+    {
+     "fraktion": "Fahrgastverband Pro Bahn",
+     "satz": "Die Maßnahmen müssten beschleunigt werden, insbesondere nehme die Maßnahme am Wallring zu viel Zeit in Anspruch."
+    },
+    {
+     "fraktion": "ADFC",
+     "satz": "Die Priorisierung sei ein Anfang für die Mobilitätswende; erbeten werde eine Karte der Premiumrouten und eine Begründung für die Priorisierung der Route nach Bad Zwischenahn."
+    },
+    {
+     "fraktion": "VCD-Kreisverband Oldenburg Stadt und Land e.V.",
+     "satz": "Die Priorisierung werde begrüßt, doch sei die Realisierbarkeit des Zeitplans zu prüfen und am Damm bis zu einer späteren Umgestaltung zunächst Tempo 30 einzuführen."
+    }
+   ],
+   "ergebnis": "mehrheitlich bei zwei Gegenstimmen beschlossen"
+  },
+  {
+   "ksinr": 4227,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 5,
+   "datum": "2024-04-22",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Einwohnerfragestunde",
+   "beitraege": 2,
+   "worum": "In der Einwohnerfragestunde ging es um Kriterien der Maßnahmenpriorisierung im Mobilitätsplan, die Evaluierung der Parkgebührenerhöhung und die Besetzung der fünf neuen Stellen.",
+   "positionen": [
+    {
+     "fraktion": "Einwohner",
+     "satz": "Es sei nicht nachvollziehbar, warum klimawirksames und personalarmes Mobilitätsmanagement sowie zusätzliche Fahrradstraßen wie in Kreyenbrück/Am Bahndamm in der Prioritätenliste fehlten."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Bei der Priorisierung seien mehrere Kriterien berücksichtigt worden, die Evaluierung der Parkgebührenerhöhung werde vorbereitet, die fünf Stellen könnten theoretisch zum 1. Juli besetzt werden und die angesprochenen Fahrradstraßen würden nochmals überprüft."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Wallring-Lösung solle den Durchgangsverkehr reduzieren; das Groninger Modell sei im Mobilitätsplan mehrfach diskutiert worden und schulisches Mobilitätsmanagement wirke auch außerhalb des Plans."
+    }
+   ],
+   "ergebnis": ""
+  },
+  {
+   "ksinr": 4105,
+   "top": "10",
+   "punkt": "Ö 10",
+   "seite": 22,
+   "datum": "2023-12-18",
+   "gremium": "Rat",
+   "titel": "Haushalt 2024",
+   "beitraege": 1,
+   "worum": "In der Haushaltsdebatte für 2024 forderte Bündnis 90/Die Grünen fünf zusätzliche Stellen, auch für die Umsetzung des Mobilitätsplans.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Für die Verkehrswende und die Umsetzung des Mobilitätsplans insgesamt forderte die Fraktion die Schaffung von fünf zusätzlichen Stellen."
+    }
+   ],
+   "ergebnis": "Haushaltssatzung und Haushaltsplan 2024 mehrheitlich bei 14 Gegenstimmen und 2 Enthaltungen angenommen"
+  },
+  {
+   "ksinr": 4102,
+   "top": "13.1",
+   "punkt": "Ö 13.1",
+   "seite": 22,
+   "datum": "2023-11-27",
+   "gremium": "Rat",
+   "titel": "Mobilitätsplan Oldenburg 2030 – weiteres Vorgehen",
+   "beitraege": 8,
+   "worum": "Der Rat beriet und beschloss das weitere Vorgehen sowie die Priorisierung von Teilkonzepten des Mobilitätsplans Oldenburg 2030.",
+   "positionen": [
+    {
+     "fraktion": "Fraktion DIE LINKE.",
+     "satz": "Die Schwerpunktsetzung und Priorisierung seien nicht sinnvoll; Park and Ride, Fußverkehr, SPNV-Haltepunkte und der Verzicht auf eine Vollsperrung am Damm müssten berücksichtigt werden, weshalb die Fraktion dagegen stimme."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Der Mobilitätsplan sei zentral für die Klimaneutralität, weshalb eine Priorisierung richtig und eine schnelle Umsetzung samt Besetzung der fehlenden Personalstellen nötig sei."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Wegen grundsätzlicher Schwächen im Mobilitätsplan lehne die Fraktion auch die vorgeschlagene Priorisierung ab."
+    },
+    {
+     "fraktion": "AfD",
+     "satz": "Der Plan treibe autofeindliche Verbote ohne Alternativen voran, übergehe CMO und Kaufleute und müsse überarbeitet statt priorisiert werden."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Der Plan sei ein dynamischer Prozess aus Teilkonzepten; neben dem Wallring brauche es weitere Fortschritte beim Busverkehr und bei Park and Ride mit dem Umland."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Einzelne Szenarien seien überzogen und für Park and Ride sowie Busverkehr fehle rasch ein Konzept, doch stimme die Gruppe mit Bedenken zu, damit die Umsetzung beginne."
+    },
+    {
+     "fraktion": "Piratenpartei",
+     "satz": "Fahrradstraßen verursachten Umwege und Mehrausstoß, Kaufleute sowie Ältere würden nicht ernst genommen, und gegen die hohen Ausgaben und den Plan werde gestimmt."
+    }
+   ],
+   "ergebnis": "bei 32 Ja-Stimmen und 14 Nein-Stimmen angenommen"
+  },
+  {
+   "ksinr": 4065,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 12,
+   "datum": "2023-11-20",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Mobilitätsplan Oldenburg 2030 - weiteres Vorgehen",
+   "beitraege": 10,
+   "worum": "Der Verkehrsausschuss beriet über die Priorisierung der Teilkonzepte, die Beauftragung weiterer Planungen und die Einbindung der Projektbegleitgruppe.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/ Die Grünen",
+     "satz": "Die Beauftragung der Planungsbüros könne sofort beschlossen werden, doch fehle noch eine Umsetzungsplanung und eine vorherige Abstimmung der Priorisierung mit der Projektbegleitgruppe sowie Geld für die Umsetzung."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion lehnte den Vorschlag zunächst wegen der Kritikpunkte ab, hielt es anschließend aber für sinnvoller, dem gesamten Beschlussvorschlag sofort zuzustimmen, statt die Priorisierung in den Januar zu verschieben."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Der Beschluss solle sofort gefasst werden, um das Verfahren nicht aufzuhalten, während die Projektbegleitgruppe parallel fachlich mitarbeiten könne."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Beschlüsse seien für den Übergang zur Objektplanung und für spätere Haushaltsansätze nötig; wegen begrenzter Ressourcen beginne die Verwaltung beim Radverkehr, während Wallring viele Jahre dauere und Carsharing-Förderung rechtlich noch ungeklärt sei."
+    }
+   ],
+   "ergebnis": "mehrheitlich bei drei Gegenstimmen beschlossen"
+  },
+  {
+   "ksinr": 4065,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 11,
+   "datum": "2023-11-20",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Haushalt 2024 - Verwaltungsentwurf - Teilhaushalt 09 Amt für Klimaschutz und Mobilität",
+   "beitraege": 3,
+   "worum": "Bei der Beratung des Teilhaushalts 09 stritten Politik und Verwaltung darüber, ob der Haushaltsentwurf genügend Mittel und Kapazitäten für die Umsetzung des Mobilitätsplans vorsieht.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/ Die Grünen",
+     "satz": "Im Haushaltsentwurf seien kaum Ambitionen zur Umsetzung des Mobilitätsplans erkennbar; zur besseren Stellenbesetzung solle höher eingruppiert werden."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Mobilitätsplan sei bislang nur als Konzept beschlossen, die Priorisierungsliste folge im nächsten Jahr und für konkrete Investitionen bedürfe es weiterer Beschlüsse; zudem sei der Fachdienst Mobilität durch die Planerstellung ausgelastet gewesen."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4065,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 8,
+   "datum": "2023-11-20",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Haushalt 2024 - Verwaltungsentwurf - Teilhaushalt 08 Amt für Verkehr und Straßenbau",
+   "beitraege": 5,
+   "worum": "Bei der Beratung zum Teilhaushalt 08 kritisierten mehrere Fraktionen fehlende Haushaltsmittel für den Mobilitätsplan 2030, worauf die Verwaltung auf übertragene Mittel aus 2023 verwies.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/ Die Grünen",
+     "satz": "Es sei fraglich, wie die Maßnahmen des Mobilitätsplans bei nicht ausgeschöpften Mitteln und ohne zusätzliche Stellen sowie Mittel im Haushalt 2024 bis 2030 umgesetzt werden sollten."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Die Haushaltsentwürfe beider Ämter seien für die Umsetzung des Mobilitätsplans, insbesondere für über 100 Mobilitätsstationen, ambitionslos."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Nicht verausgabte Mittel für den Mobilitätsplan aus 2023 in Höhe von 600.000 € würden nach 2024 übertragen; neue Mittel für 2024 seien mangels fortgeschrittener Ausführungsplanung noch nicht veranschlagt worden."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4065,
+   "top": "12",
+   "punkt": "Ö 12",
+   "seite": 29,
+   "datum": "2023-11-20",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Anfragen und Anregungen: Anbindung an die Fahrradroute aus Richtung Bad Zwischenahn",
+   "beitraege": 2,
+   "worum": "Unter den Anfragen und Anregungen erkundigte sich die Gruppe FDP/Volt danach, ob die Anbindung an die Fahrradroute aus Richtung Bad Zwischenahn im Rahmen des Mobilitätsplans verbessert werde.",
+   "positionen": [
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Die Wege von der Fahrradroute aus Richtung Bad Zwischenahn in die Innenstadt seien sehr holprig; eine Verbesserung im Rahmen des Mobilitätsplans solle geprüft werden."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Eine verbesserte Anbindung an die Fahrradroute aus Richtung Bad Zwischenahn werde überprüft."
+    }
+   ],
+   "ergebnis": ""
+  },
+  {
+   "ksinr": 4064,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 5,
+   "datum": "2023-09-11",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Einwohnerfragestunde",
+   "beitraege": 1,
+   "worum": "Im Rahmen der Einwohnerfragestunde ging es auf eine Anfrage zur Cäcilienbrücke und Amalienstraße hin um die Behandlung der Cäcilienbrücke im geplanten Teilkonzept zur Straße Damm des Mobilitätsplans.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Im Rahmen des Mobilitätsplans werde ein Teilkonzept zur Straße Damm erstellt, in dem die Diskussion zur Cäcilienbrücke fortgesetzt werden solle; die neue Brücke solle nicht für den allgemeinen Verkehr, sondern nur für Busse, Radfahrende, Rettungsdienste und Taxen freigegeben werden."
+    }
+   ],
+   "ergebnis": ""
+  },
+  {
+   "ksinr": 4064,
+   "top": "10",
+   "punkt": "Ö 10",
+   "seite": 15,
+   "datum": "2023-09-11",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Sachstand Mobilitätsplan Oldenburg 2030",
+   "beitraege": 14,
+   "worum": "Der Ausschuss beriet den ersten Sachstandsbericht nach dem Ratsbeschluss zum Mobilitätsplan 2030 und kritisierte die Verschiebung des Priorisierungsvorschlags auf März 2024.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Verschiebung des Priorisierungsvorschlags auf März 2024 sei zu kritisieren; für die Haushaltsberatungen müssten zumindest die höchstprioritären sowie nicht umsetzbaren Maßnahmen rasch benannt werden."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Verzögerung sei sehr unglücklich; künftig sollten keine Termine genannt werden, die nicht eingehalten werden könnten, und für Umlandgespräche wurde nach konkreten Terminen gefragt."
+    },
+    {
+     "fraktion": "VCD-Kreisverband Oldenburg Stadt und Land e.V.",
+     "satz": "Die noch unklaren personellen und finanziellen Ressourcen müssten zeitnah geklärt werden, um weitere Verzögerungen beim Umsetzungsbeginn zu verhindern."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Für Gutachten zu Einzelmaßnahmen müsse Zeit eingeplant werden, wobei sich die Fraktion vergewisserte, dass keine neuen Gutachten nötig seien."
+    },
+    {
+     "fraktion": "IBO",
+     "satz": "Gespräche mit den Umlandgemeinden sollten vor Auftragsvergaben geführt und die Teilkonzepte um ein Gesamtkonzept ÖPNV ergänzt werden."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Wegen des Juni-Ratsbeschlusses, komplexer Objektplanung und der Aussortierung nicht zielführender Maßnahmen verzögere sich der Umsetzungsplan bis März 2024; neue Gutachten seien nicht nötig, begrenzend wirkten jedoch geringes Personal und knappe Haushaltsmittel."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4124,
+   "top": "",
+   "punkt": "",
+   "seite": 9,
+   "datum": "2023-08-23",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "TOP 15",
+   "beitraege": 1,
+   "worum": "Bei der Beratung zur VBN-Tarifanpassung zum 01.01.2024 bezog sich die CDU ausdrücklich auf den Mobilitätsplan und lehnte eine gleichzeitige Tariferhöhung ab.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Angesichts des Mobilitätsplans mit dem Ziel der Verkehrswende und erhöhter Parkgebühren sei eine gleichzeitige Erhöhung der VBN-Tarife nicht zielführend."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Ausbleibende VBN-Tariferhöhungen führten angesichts des größeren Defizits im städtischen Haushalt künftig zu weiteren Defiziten."
+    }
+   ],
+   "ergebnis": "als behandelt erklärt für die Ratsentscheidung am 04.09.2023"
+  },
+  {
+   "ksinr": 4089,
+   "top": "9.1",
+   "punkt": "Ö 9.1",
+   "seite": 22,
+   "datum": "2023-06-26",
+   "gremium": "Rat",
+   "titel": "Mobilitätsplan Oldenburg 2030",
+   "beitraege": 15,
+   "worum": "Der Rat beschloss den Mobilitätsplan Oldenburg 2030 in der Fassung des Änderungsantrags von Bündnis 90/Die Grünen und SPD bei 17 Gegenstimmen.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Der Mobilitätsplan sei der Auftakt zur Verkehrswende und Beitrag zur Klimaneutralität bis 2035; statt neuer Gutachten solle begonnen, evaluiert, ein Teilkonzept für Fußwege ergänzt und Ladeinfrastruktur in verdichteten Gebieten geschaffen werden."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Der Plan sei deutlich konkreter als frühere Konzepte und bringe Radnetz, Mobilitätsstationen und ÖPNV-Spur voran; Änderungsanträge von CDU und Linken zielten auf Verhinderung."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Die Gruppe stimmte gespalten ab: Ein Mitglied stimmte trotz Kritik an fehlendem ÖPNV-Gesamtkonzept und Parkgebühren-Ausgliederung zu, ein anderes lehnte wegen des Vertrauensbruchs durch vorweggenommene Parkgebühren ab."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Dem Plan fehlten Fakten und solide Grundlagen, er sei sozial und ökonomisch unverträglich und führe zu Verlagerung statt Verkehrswende."
+    },
+    {
+     "fraktion": "DIE LINKE.",
+     "satz": "Ziele seien richtig, aber Maßnahmen wie die Einbahnführung ohne Linksabbiegen am Staugraben seien unstimmig, der Plan sei sozial unausgewogen und die Cäcilienbrücke solle nicht gesperrt werden."
+    },
+    {
+     "fraktion": "AfD",
+     "satz": "Ein Premiumradnetz sei sinnvoll, die Kürzung von Parkflächen aber schädlich für Kaufleute und eine einseitige Benachteiligung des Autoverkehrs."
+    },
+    {
+     "fraktion": "Piratenpartei",
+     "satz": "Zunächst müssten sanierungsbedürftige Straßen und Alternativen geschaffen werden, bevor weitere Einschränkungen folgten; die vorgesehenen Unterhaltungsmittel reichten nicht aus."
+    }
+   ],
+   "ergebnis": "CDU-Antrag abgelehnt (9 Ja, 2 Enthaltungen); Linke-Antrag abgelehnt (4 Ja, 10 Enthaltungen); Änderungsantrag Grüne/SPD und geänderter Mobilitätsplan mehrheitlich bei 17 Gegenstimmen beschlossen"
+  },
+  {
+   "ksinr": 4089,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 6,
+   "datum": "2023-06-26",
+   "gremium": "Rat",
+   "titel": "Einwohnerfragestunde",
+   "beitraege": 1,
+   "worum": "In der Einwohnerfragestunde beantwortete Oberbürgermeister Krogmann eine Einwohnerfrage zur Bedeutung des Mobilitätsplans für eine mögliche Sperrung der Cäcilienbrücke.",
+   "positionen": [
+    {
+     "fraktion": "Einwohner",
+     "satz": "Es wurden Fragen zur möglichen Sperrung der Cäcilienbrücke im Zuge des Mobilitätsplans gestellt."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Beschluss über den Mobilitätsplan sperre die Cäcilienbrücke nicht automatisch; die gutachterliche Empfehlung im Wallring-Konzept sei als solche gekennzeichnet und werde später im Teilkonzept eingehend geprüft."
+    }
+   ],
+   "ergebnis": ""
+  },
+  {
+   "ksinr": 4063,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 5,
+   "datum": "2023-06-19",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Mobilitätsplan Oldenburg 2030",
+   "beitraege": 12,
+   "worum": "Der Verkehrsausschuss fasste vor dem Ratsbeschluss die Voten zu den Änderungsanträgen von CDU, DIE LINKE. sowie Bündnis 90/Die Grünen und SPD und empfahl den Mobilitätsplan Oldenburg 2030.",
+   "positionen": [
+    {
+     "fraktion": "DIE LINKE.",
+     "satz": "Die Teilkonzepte reichten nicht aus und müssten überarbeitet werden; vor einem Beschluss seien Konflikte bei der Straße Damm und bei P&R zu klären, und für den ÖPNV bleibe ein Sozialticket nötig."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Teilgutachten seien unzureichend abgestimmt, Alternativen fehlten, und Fragen seien unbeantwortet; daher verdränge der Plan Autos nur und schaffe Verlagerung statt einer Verkehrswende."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Der Mobilitätsplan sei ein wichtiger Schritt zur Klimaneutralität und solle ohne weitere Verzögerung mit dem gemeinsamen Änderungsantrag und wissenschaftlich begleitetem Monitoring umgesetzt werden."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Der Plan solle samt dem gemeinsamen Änderungsantrag rasch beschlossen werden, weil weitere Untersuchungen die Klimaziele gefährdeten und konkrete Zahlen erst nach Umsetzung vorlägen."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Die Gruppe stimme uneinheitlich ab; nötig sei eine Mobilitätswende mit erhaltener Innenstadt-Erreichbarkeit und ausgebautem P&R, während das Thema Cäcilienbrücke vorerst zurückgestellt werden könne."
+    },
+    {
+     "fraktion": "IBO",
+     "satz": "Der ÖPNV einschließlich Schienenverkehr sei der schwächste Punkt des Konzepts; nötig seien ein Gesamtkonzept für das VWG-Netz, Lärmschutz und detailliertere Teilkonzepte."
+    },
+    {
+     "fraktion": "ADFC",
+     "satz": "Der ADFC befürwortete den Mobilitätsplan angesichts des Klimaziels 2035 und bot Unterstützung bei Änderungen an."
+    },
+    {
+     "fraktion": "Arbeitsgemeinschaft Stadtoldenburger Bürgervereine",
+     "satz": "Die im Änderungsantrag von Grünen und SPD vorgeschlagenen Fahrradrouten seien eine gute Diskussionsgrundlage, bedürften aber einer Machbarkeitsprüfung."
+    }
+   ],
+   "ergebnis": "CDU-Antrag mehrheitlich abgelehnt (bei 3 Gegenstimmen), Linke-Antrag mehrheitlich abgelehnt (1 Gegenstimme, 3 Enthaltungen); Änderungsantrag Grüne/SPD und Vorlage mehrheitlich bei 3 Gegenstimmen beschlossen"
+  },
+  {
+   "ksinr": 4063,
+   "top": "2",
+   "punkt": "Ö 2",
+   "seite": 3,
+   "datum": "2023-06-19",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Genehmigung der Tagesordnung (öffentlicher Teil)",
+   "beitraege": 1,
+   "worum": "Bei der Genehmigung der Tagesordnung regte der ADFC an, den ADFC-Fahrradklimatest 2022 vor der Beratung zum Mobilitätsplan Oldenburg 2030 zu behandeln.",
+   "positionen": [
+    {
+     "fraktion": "ADFC",
+     "satz": "Der ADFC-Fahrradklimatest 2022 solle vorgezogen werden, weil die Eindrücke der Radfahrenden für die Entscheidung zum Mobilitätsplan Oldenburg 2030 dienlich seien."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion erkundigte sich nach dem Grund für das Vorziehen des Tagesordnungspunktes."
+    }
+   ],
+   "ergebnis": "geänderte Tagesordnung einstimmig genehmigt"
+  },
+  {
+   "ksinr": 4063,
+   "top": "10",
+   "punkt": "Ö 10",
+   "seite": 21,
+   "datum": "2023-06-19",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Anfragen und Anregungen",
+   "beitraege": 1,
+   "worum": "Unter Anfragen und Anregungen fragte die CDU nach den noch ausstehenden Antworten auf ihre Fragen zum Mobilitätsplan.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Die in der letzten Sitzung gestellten Fragen der Fraktion zum Mobilitätsplan seien noch unbeantwortet; erhofft würden Antworten bis zum kommenden Montag."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Beantwortung der Fragen zum Mobilitätsplan sei aus zeitlichen Gründen bislang nicht möglich gewesen."
+    }
+   ],
+   "ergebnis": ""
+  },
+  {
+   "ksinr": 4035,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 5,
+   "datum": "2023-06-13",
+   "gremium": "Sozialausschuss",
+   "titel": "Mobilitätsplan Oldenburg 2030",
+   "beitraege": 16,
+   "worum": "Der Sozialausschuss beriet den Mobilitätsplan Oldenburg 2030 mit Blick auf Barrierefreiheit, Fußwege, Ladeinfrastruktur für Mietende, soziale Teilhabe und ÖPNV-Preise.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Mobilitätseingeschränkte und zu Fuß Gehende seien zu wenig berücksichtigt, weshalb mit den Grünen ein Teilkonzept „Zufußgehende“ beantragt werde; zudem solle Ladeinfrastruktur zugunsten von Mietenden priorisiert werden."
+    },
+    {
+     "fraktion": "beratende Mitglieder",
+     "satz": "Wohlfahrtsverbände seien teils nicht einbezogen worden, pflegende Angehörige bräuchten Zufahrtsregeln, und laut einer von einem beratenden Mitglied genannten Studie von 2009 nutzten nur 1,4 Prozent der Arbeitslosen den Bus als wichtigstes Verkehrsmittel."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion begrüßte das Konzept, fragte nach Lösungen für sehbeeinträchtigte Menschen bei E-Rollern, sprach sich für günstigeren ÖPNV aus und schlug vor, über die Bedeutung von Verkehrsregeln zu informieren."
+    },
+    {
+     "fraktion": "DIE LINKE.",
+     "satz": "Ohne Untersuchung sei es unvernünftig zu spekulieren, dass der Anteil erwerbsloser Menschen im Nahverkehr gestiegen sei."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Ein Teilkonzept für Fußwege könne im dynamischen Plan ergänzt werden, E-Roller-Abstellflächen seien Teil der Mobilitätsstationen, und soziale Einzelthemen sollten vom jetzigen Auftaktkonzept getrennt weiterberaten werden."
+    }
+   ],
+   "ergebnis": "einstimmig als behandelt erklärt"
+  },
+  {
+   "ksinr": 4118,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 6,
+   "datum": "2023-05-25",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Mobilitätsplan Oldenburg 2030",
+   "beitraege": 8,
+   "worum": "Der Ausschuss für Stadtplanung und Bauen beriet den Mobilitätsplan 2030, insbesondere die Sperrung der Cäcilienbrücke für den Individualverkehr, Park-and-Ride und die Vereinbarkeit mit anderen Konzepten.",
+   "positionen": [
+    {
+     "fraktion": "Fraktion DIE LINKE.",
+     "satz": "Die Ziele des Plans seien richtig, eine Sperrung der Cäcilienbrücke belaste jedoch die Amalienbrücke und schaffe Umwegverkehre, weshalb verkehrsreduzierende Maßnahmen statt eines Pkw-Verbots sowie klare P+R-Standorte nötig seien."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Cäcilienbrücke solle nur für den privaten Verkehr und nicht für den ÖPNV gesperrt werden, und P+R bringe laut Gutachter nur geringen Fahrtzeitgewinn; bei der Umsetzung würden andere Ämter eng eingebunden und die Parkgebührenerhöhung evaluiert."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Der Mobilitätsplan sei eine überfällige richtungsweisende Änderung; neben Alternativen zum Auto und Flächenentsiegelung müsse künftig stärker auf Park-and-Ride gesetzt werden."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Das Konzept sei für Klimaschutz und Verkehrswende zielführend, doch lägen bisherige P+R-Angebote zu zentrumsnah, weshalb einzelne Maßnahmen und Zwischenlösungen weiter diskutiert werden müssten."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Der Plan stelle eine sehr große Veränderung dar; gefragt wurde nach der Kompatibilität mit anderen städtischen Konzepten und danach, ob einzelne Punkte bei einer Fortschreibung wieder gestrichen werden könnten."
+    }
+   ],
+   "ergebnis": "gilt als behandelt"
+  },
+  {
+   "ksinr": 4062,
+   "top": "8",
+   "punkt": "Ö 8",
+   "seite": 7,
+   "datum": "2023-05-15",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Mobilitätsplan Oldenburg 2030",
+   "beitraege": 16,
+   "worum": "Der Verkehrsausschuss beriet erneut über den Mobilitätsplan Oldenburg 2030, insbesondere über Umsetzungsgeschwindigkeit, ÖPNV-Anteil, Stadtteile und Schienenanbindung.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Mobilitätsplan sei dynamisch und umsetzungsorientiert, sodass er stetig weiterentwickelt werden könne; Optimierungen am Wallring seien Voraussetzung für eine Takterhöhung des ÖPNV in den Stadtteilen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion erwartete eine schriftliche Beantwortung ihrer Fragen vor dem Beschluss, vermisste ein Fachgutachten-Teilkonzept zum ÖPNV sowie die Einbeziehung der Stadtteile außerhalb des Zentrums und kündigte einen Änderungsantrag an."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Trotz Schwächen solle der Plan vor den Sommerferien beschlossen werden, um ins Handeln zu kommen; zugleich fehlten Dynamik sowie Busspuren im gesamten Stadtgebiet, und eine Vision über 2030 hinaus sei nötig."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Die Gruppe unterstützte den Plan grundsätzlich, warnte vor Verzögerungen mit Verweis auf den Quellenweg und forderte mehr Tempo bei ÖPNV und Park-and-Ride sowie weniger Autos."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion hielt der CDU entgegen, dass unattraktivere Autofahrten durch die Stadt laut Erfahrungen anderer Städte zum Umstieg auf andere Verkehrsmittel und insgesamt zu weniger CO2 führten."
+    },
+    {
+     "fraktion": "VCD-Kreisverband Oldenburg Stadt und Land e.V.",
+     "satz": "Der Plan sei ein flexibles Instrument für eine zügige Umsetzung; nach Einschätzung des VCD könne allein ein Carsharing-Ausbau den CO2-Ausstoß im Verkehr um 5 bis 10 Prozent mindern."
+    },
+    {
+     "fraktion": "IBO",
+     "satz": "Auch der schienengebundene Nahverkehr müsse mit einem Konzept einbezogen werden; ein Haltepunkt allein genüge bei zehnjähriger Vorlaufzeit nicht."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4021,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 5,
+   "datum": "2023-05-11",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Mobilitätsplan Oldenburg 2030",
+   "beitraege": 7,
+   "worum": "Der Ausschuss für Stadtgrün, Umwelt und Klima beriet den Mobilitätsplan Oldenburg 2030 mit Blick auf Klimaneutralität, Fußwege, Carsharing und Busverbindungen.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Carsharing könne besonders in Verbindung mit E-Mobilität Autos und Parkflächen reduzieren; gefragt wurde nach geeigneten Strecken für Busquerverbindungen und dem Umsetzungsstand der geplanten 15 Mobilitätsstationen pro Jahr."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Fußwege seien für Barrierefreiheit und Teilhabe zu wenig berücksichtigt; nötig seien eine Anschlussstelle von der Fahrradroute West zur Ammerland-Route, mehr Fahrradstraßen auf Schulwegen sowie Park-and-Ride am Stadtrand und im Umland."
+    },
+    {
+     "fraktion": "beratend",
+     "satz": "Der Mobilitätsplan unterstütze das Ziel Klimaneutralität, erreiche es aber nicht allein, weshalb weitere Maßnahmen nötig seien; gefragt wurde nach einer Übersicht besonders klimawirksamer Maßnahmen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Am Wallring seien Fußgängerflächen vorgesehen und Fahrradzonen wirkten kaum stärker als Tempo 30; frühere Busquerverbindungen seien kaum genutzt worden, P+R im Umland erfordere Abstimmung mit den Nachbargemeinden, und CO2-Einsparungen stünden teils im Klimaschutzplan."
+    }
+   ],
+   "ergebnis": "einstimmig als behandelt erklärt"
+  },
+  {
+   "ksinr": 4155,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 3,
+   "datum": "2023-05-08",
+   "gremium": "Ausschuss für Wirtschaftsförderung, Digitalisierung und internationale Zusammenarbeit",
+   "titel": "Mobilitätsplan Oldenburg 2030",
+   "beitraege": 33,
+   "worum": "In einer Sondersitzung beriet der Wirtschaftsausschuss ausführlich die Auswirkungen des Mobilitätsplans Oldenburg 2030 auf Einzelhandel, Erreichbarkeit und Wirtschaftsverkehr.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Mobilitätsplan schränke die Erreichbarkeit nicht aktiv ein, sondern verhindere Durchgangsverkehr und halte ein Viertel des Individualverkehrs aufrecht; eine aktualisierte Vorlage nehme Parkgebühren aus dem Beschlussvorschlag, und die Wirtschaft werde in der Wirkungsanalyse berücksichtigt."
+    },
+    {
+     "fraktion": "City-Management Oldenburg GmbH",
+     "satz": "Der Einzelhandel befürchte Nachteile durch erschwerte Erreichbarkeit, besonders für Beschäftigte und Kundschaft aus dem Umland, die nach Schätzung des CMO etwa die Hälfte der Kunden ausmache."
+    },
+    {
+     "fraktion": "Oldenburgische Industrie- und Handelskammer",
+     "satz": "Erforderlich seien enge Evaluationen der Maßnahmenpriorisierung und des Parkraums, Dialog mit der Wirtschaft, attraktive Alternativen vor Pkw-Einschränkungen und die Nennung der Wirtschaft in der Wirkungsanalyse."
+    },
+    {
+     "fraktion": "Oldenburg Tourismus und Marketing GmbH",
+     "satz": "Der Einzelhandel sei der Hauptanlass für Besuche in Oldenburg, weshalb die Bedeutung des inhabergeführten Einzelhandels nicht unterschätzt werden dürfe."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Maßnahmen sollten den Zugang zur Innenstadt erleichtern und Durchgangsverkehr verringern; für den Mobilitätsplan kündigte die Fraktion Änderungen sowie Abstimmungen zu Zeitplan und Beteiligung an."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Der Plan sei ein Wegweiser für Alternativen zum Auto und erhöhe die Attraktivität der Innenstadt; wichtig sei, die Wirtschaftlichkeit in der Wirksamkeitsanalyse zu berücksichtigen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Der Plan sei für die Klimaziele nötig, müsse wirtschaftliche Interessen aber einbeziehen; gefragt wurde nach dem erwarteten Rückgang des Innenstadtverkehrs trotz Bevölkerungswachstums, CO2-Werten und mehr E-Ladesäulen."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Der Plan lege zunächst Leitplanken fest, weise aber Defizite bei Park-and-Ride und Bike-and-Ride auf; zudem fehle ein Fahrradparkhaus, und die vorab beschlossene Parkgebührenerhöhung könne der Wirtschaft schaden."
+    },
+    {
+     "fraktion": "AfD",
+     "satz": "Die Wallring-Einbahnregelung genüge nicht für einen besseren ÖPNV, Stadtteile müssten besser verknüpft werden, und wegen zunehmender E-Mobilität dürfe der Individualverkehr nicht grundsätzlich ausgeschlossen werden."
+    }
+   ],
+   "ergebnis": "einstimmig als behandelt erklärt"
+  },
+  {
+   "ksinr": 4061,
+   "top": "11.5",
+   "punkt": "Ö 11.5",
+   "seite": 13,
+   "datum": "2023-04-17",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Öffentliche Informationsveranstaltung zum Mobilitätsplan Oldenburg 2030 (beratendes Mitglied Herr Lucks vom 03.04.2023)",
+   "beitraege": 14,
+   "worum": "Der Ausschuss beriet einen Antrag des VCD zur Durchführung einer großen öffentlichen Informationsveranstaltung vor dem Ratsbeschluss zum Mobilitätsplan 2030.",
+   "positionen": [
+    {
+     "fraktion": "VCD-Kreisverband Oldenburg Stadt und Land e.V.",
+     "satz": "Zunächst wünschte der Verband eine größere Gesamtvorstellung mit Fragemöglichkeit vor dem Ratsbeschluss, folgte nach der Pause jedoch dem Verwaltungsvorschlag für eine Veranstaltung im Herbst und zog den Antrag zurück."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Anfangs plädierte die Fraktion für eine reine Informations- und Frageveranstaltung noch vor dem Ratsbeschluss, legte später mit der SPD einen Änderungsantrag für eine Herbstveranstaltung vor und zog diesen wieder zurück."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Eine große Veranstaltung vor dem Beschluss werde zum Wochenendseminar ausufern und sei kurzfristig nicht gewinnbringend; sinnvoller sei Information zu einzelnen Teilkonzepten."
+    },
+    {
+     "fraktion": "DIE LINKE.",
+     "satz": "Eine Informationsveranstaltung ohne erneute Beteiligungsdebatte sei sinnvoll, da die breite Öffentlichkeit bislang noch nicht erreicht worden sei."
+    },
+    {
+     "fraktion": "Arbeitsgemeinschaft Stadtoldenburger Bürgervereine",
+     "satz": "Informationen erreichten Betroffene oft nicht, weshalb eine größere Veranstaltung nötig sei, um einer späteren Abwehrhaltung vorzubeugen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Nach bereits erfolgter Beteiligung und Beratungen in bis zu sieben Ausschüssen sei eine Veranstaltung im Herbst zu konkreten Teilprojekten nach dem Ratsbeschluss für Bürgerinnen und Bürger deutlich interessanter."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion brachte gemeinsam mit den Grünen einen Änderungsantrag für eine Informationsveranstaltung im Herbst nach dem Ratsbeschluss ein und zog ihn schließlich zurück."
+    }
+   ],
+   "ergebnis": "Antrag und Änderungsantrag zurückgezogen"
+  },
+  {
+   "ksinr": 4061,
+   "top": "",
+   "punkt": "",
+   "seite": 18,
+   "datum": "2023-04-17",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Mobilitätsplan Oldenburg 2030",
+   "beitraege": 2,
+   "worum": "Eine im Protokollanhang beigefügte Protokollkorrektur gab Aussagen von Verwaltung und VCD zum Schienenverkehr und zur Aufteilung des Mobilitätsplans in Teilkonzepte wieder.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Als kommunaler Plan setze der Mobilitätsplan auf städtische Handlungsoptionen, blende den Schienenverkehr mit einem geplanten Teilkonzept für SPNV-Haltepunkte jedoch nicht aus und sei wegen fachlicher Spezialisierung in Teilaufträgen vergeben worden."
+    },
+    {
+     "fraktion": "VCD Oldenburg",
+     "satz": "Ein gesamthaftes SPNV-Konzept sei gegenüber der Beschränkung auf Haltepunkte vorzuziehen und die Aufteilung in Teilkonzepte wenig effektiv, entscheidend sei jedoch eine verlässliche Umsetzungsgrundlage."
+    }
+   ],
+   "ergebnis": ""
+  },
+  {
+   "ksinr": 4060,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 5,
+   "datum": "2023-03-13",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Mobilitätsplan Oldenburg 2030",
+   "beitraege": 10,
+   "worum": "Der Ausschuss diskutierte nach der Vorstellung durch die Verwaltung den Entwurf des Mobilitätsplans Oldenburg 2030 und vertagte die Beschlussfassung.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Teilkonzepte bildeten ein abgestimmtes Ganzes mit sieben Jahren Umsetzungszeit; im Beschlussvorschlag seien die am 27.02.2023 beschlossenen Parkgebühren sowie die für den 20.03.2023 vorgesehenen Bewohnerparkzonen-Regelungen ausdrücklich ausgenommen."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Die Gruppe stellte den Sinn der Debatte infrage, da beim Parkraummanagement bereits eingegriffen und eine Push-Maßnahme beschlossen worden sei, während Pull-Maßnahmen vage blieben."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Da die beschlossene Erhöhung der Parkgebühren in der aktuellen Fassung hinterlegt sei, könne die Fraktion dem Mobilitätsplan unter diesen Voraussetzungen nicht zustimmen."
+    },
+    {
+     "fraktion": "DIE LINKE.",
+     "satz": "In dem möglichst einheitlich zu beschließenden Konzept tauchten nicht vereinbarte Maßnahmen zu Kurzzeitparkgebühren auf; die entsprechenden Beschlüsse müssten herausgenommen werden."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Einarbeitung der Gebührenbeschlüsse sei zunächst irritierend gewesen, doch lasse sich die Gebührenhöhe per Änderungsantrag streichen, ohne das gesamte Parkraummanagement aufzugeben."
+    },
+    {
+     "fraktion": "Bündnis 90/ Die Grünen",
+     "satz": "Die Fraktion regte an, die Aussprache zunächst nach den Teilkonzepten fortzusetzen, da im Parkraummanagement gute Ideen vorgestellt würden."
+    },
+    {
+     "fraktion": "IBO",
+     "satz": "Die IBO und LiVe e. V. wollten in der Projektbegleitgruppe mitwirken; beim SPNV-Konzept müsse wegen der Berufspendelnden auch das Umland einbezogen werden."
+    }
+   ],
+   "ergebnis": "einstimmig auf die Sitzung des Verkehrsausschusses am 15.05.2023 vertagt"
+  },
+  {
+   "ksinr": 4060,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 3,
+   "datum": "2023-03-13",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Einwohnerfragestunde",
+   "beitraege": 4,
+   "worum": "Einwohnerinnen und Einwohner, Verbände sowie Fraktionen erörterten Einzelfragen zum Mobilitätsplan 2030, zum Schienenverkehr, zur Busspur am Wallring und zur Projektbegleitgruppe.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Mobilitätsplan sei ein kommunaler Plan, werde aber um ein Teilkonzept für neue SPNV-Haltepunkte ergänzt; nach aktuellem Planungsstand dürften auch Taxen die Busspur auf dem Wallring mitnutzen, und Teilnahmelisten der Arbeitsgruppe blieben aus Datenschutzgründen unveröffentlicht."
+    },
+    {
+     "fraktion": "IBO",
+     "satz": "An Bahnübergängen entstünden die meisten Staus in Oldenburg; es sei verwunderlich, dass sie im Mobilitätsplan fehlten, sodass ein gesonderter Teilplan zu ihrer Beseitigung nötig sei."
+    },
+    {
+     "fraktion": "VCD-Kreisverband Oldenburg Stadt und Land e.V.",
+     "satz": "Die Stadt solle ein gesamthaftes SPNV-Konzept statt einzelner Haltepunkte erstellen; die Aufteilung auf mehrere Teilkonzepte sei ungewöhnlich, biete nun aber eine Umsetzungsgrundlage."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Als Mitglied der Arbeitsgruppe habe man nicht an jeder Sitzung teilnehmen können, was auch an Berufstätigkeit und Terminkollisionen liege."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Wegen parallel tagender Ratsausschüsse habe die Gruppe viele Termine der Arbeitsgruppe nicht wahrnehmen können."
+    },
+    {
+     "fraktion": "Bündnis 90/ Die Grünen",
+     "satz": "Die Fraktion gab an, über ihren Vertreter an jeder Sitzung der Arbeitsgruppe teilgenommen zu haben."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion erklärte, über ihre Vertreterin regelmäßig an den Terminen der Arbeitsgruppe teilgenommen zu haben."
+    }
+   ],
+   "ergebnis": ""
+  },
+  {
+   "ksinr": 4060,
+   "top": "2",
+   "punkt": "Ö 2",
+   "seite": 3,
+   "datum": "2023-03-13",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Genehmigung der Tagesordnung (öffentlicher Teil)",
+   "beitraege": 1,
+   "worum": "Bei der Genehmigung der Tagesordnung wurde die Aufteilung der Vorstellung des Mobilitätsplans 2030 auf sechs Tagesordnungspunkte erläutert.",
+   "positionen": [
+    {
+     "fraktion": "VCD-Kreisverband Oldenburg Stadt und Land e.V.",
+     "satz": "Nach der Vorstellung der einzelnen Teilkonzepte solle noch eine Zusammenfassung zum Mobilitätsplan 2030 im Ganzen erfolgen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Eine kurze Gesamtzusammenfassung sei zu Beginn von Tagesordnungspunkt 5 mittels Präsentation vorgesehen."
+    }
+   ],
+   "ergebnis": "Tagesordnung einstimmig genehmigt"
+  },
+  {
+   "ksinr": 4060,
+   "top": "",
+   "punkt": "",
+   "seite": 0,
+   "datum": "2023-03-13",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Mobilitätsplan Oldenburg 2030",
+   "beitraege": 1,
+   "worum": "Eine im Protokollanhang beigefügte Präsentation der Verwaltung fasste Anlass, Ziele und Erstellungsprozess des Mobilitätsplans Oldenburg 2030 zusammen.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Mobilitätsplan ergänze den Klimaschutzplan 2035 um konkrete Maßnahmen, sei unter Beteiligung der Öffentlichkeit und von Fachbüros in sechs Teilkonzepten entstanden und verfolge die Verlagerung zum Umweltverbund sowie Barrierefreiheit und Erreichbarkeit."
+    }
+   ],
+   "ergebnis": ""
+  },
+  {
+   "ksinr": 4054,
+   "top": "10.1",
+   "punkt": "Ö 10.1",
+   "seite": 11,
+   "datum": "2023-03-06",
+   "gremium": "Ausschuss für Wirtschaftsförderung, Digitalisierung und internationale Zusammenarbeit",
+   "titel": "Berichterstattung des Mobilitätsplanes – Auswirkung auf die Wirtschaft (Beratende Mitglieder Herr Jahn, Frau Havekost und Herr Dieker vom 17.02.2023)",
+   "beitraege": 17,
+   "worum": "Der Ausschuss beriet auf Antrag beratender Mitglieder aus der Wirtschaft darüber, ob der Mobilitätsplan Oldenburg 2030 vor dem Ratsbeschluss auch wirtschaftspolitisch und mit mehr Zeit beraten werden solle.",
+   "positionen": [
+    {
+     "fraktion": "IHK",
+     "satz": "Handel und Gewerbe seien über viele Maßnahmen des Mobilitätsplans nicht informiert gewesen; der Beschluss zu den Parkgebühren werde bedauert, und der Plan solle auch im Wirtschaftsausschuss sowie im Bündnis Innenstadt beraten werden."
+    },
+    {
+     "fraktion": "City Management Oldenburg (CMO)",
+     "satz": "Nach Einschätzung des CMO kämen 75 Prozent der Kundschaft mit dem Auto; ohne angenommene Alternativen drohe eine Verlagerung von Kaufkraft und Unternehmen, weshalb mehr Zeit und die Einbeziehung wirtschaftlicher Interessen nötig seien."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion zeigte Verständnis für die Sorgen der Wirtschaft, verwies auf laufende Innenstadtförderungen und regte eine Sondersitzung des Ausschusses im Mai an, damit der Mobilitätsplan vor den Sommerferien beschlossen werde."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Betroffenen müssten mitgenommen werden; die Fraktion unterstütze eine Beratung im Wirtschaftsausschuss und könne sich eine Verschiebung der Ratsentscheidung vorstellen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Der Mobilitätsplan sei zu wichtig für einen schnellen Beschluss und dürfe den Einzelhandel nicht gefährden; eine getrennte Ausschussberatung und ein Ratsbeschluss erst nach der Juni-Sitzung seien vorstellbar."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Der Zeitplan sei zu knapp und die Öffentlichkeit müsse hergestellt werden; die Gruppe kündigte für März einen Vertagungsantrag in Richtung einer Ratsentscheidung im Juni an."
+    },
+    {
+     "fraktion": "DIE LINKE.",
+     "satz": "Die Fraktion sprach sich ebenfalls dafür aus, bei der Beratung des Mobilitätsplans nichts zu überstürzen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Oberbürgermeister Krogmann betonte, über den Bedarf nach mehr Zeit bestehe Einigkeit; geprüft werde, ob eine Verschiebung des Ratsbeschlusses ohne Nachteile bei Fördermitteln möglich sei."
+    }
+   ],
+   "ergebnis": "einvernehmliches Ausschussvotum: Mobilitätsplan 2030 vor Ratsbeschluss im Wirtschaftsausschuss (gegebenenfalls in Sondersitzung) beraten und möglichst vor der Sommerpause beschließen"
+  },
+  {
+   "ksinr": 4059,
+   "top": "4",
+   "punkt": "Ö 4",
+   "seite": 4,
+   "datum": "2023-02-20",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Einwohnerfragestunde",
+   "beitraege": 3,
+   "worum": "In der Einwohnerfragestunde ging es beim Thema Mobilitätsplan um vorgezogene Förderprojekte, deren Abstimmung mit dem Gesamtplan sowie die Übergangszeit nach erhöhten Parkgebühren.",
+   "positionen": [
+    {
+     "fraktion": "Einwohnerinnen und Einwohner",
+     "satz": "Gefragt wurde, warum eine Fördermaßnahme an der Ammerländer Heerstraße nicht mit anderen Vorhaben des Mobilitätsplans gebündelt werde und wie die Zeit bis zum Beschluss des Mobilitätsplans nach den höheren Parkgebühren überbrückt werden solle."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Maßnahmen des Mobilitätsplans seien aufeinander abgestimmt; das Signalprojekt an der Ammerländer Heerstraße sei Teil der Radroute West und im Plan verankert."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion äußerte Verständnis für die Kritik und stimmte zu, dass zunächst bessere Alternativen für den Weg in die Innenstadt geschaffen werden müssten."
+    }
+   ],
+   "ergebnis": ""
+  },
+  {
+   "ksinr": 3900,
+   "top": "11",
+   "punkt": "Ö 11",
+   "seite": 20,
+   "datum": "2022-12-19",
+   "gremium": "Rat",
+   "titel": "Haushalt 2023",
+   "beitraege": 2,
+   "worum": "In der Haushaltsdebatte begründeten Bündnis 90/Die Grünen und SPD zusätzliche Mittelansätze für erste Maßnahmen aus dem Mobilitätsplan Oldenburg 2030.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Für Maßnahmen aus dem Mobilitätsplan Oldenburg 2030 solle nach Darstellung der Fraktion eine Million € pauschal im Haushalt eingeplant werden, um die Verkehrswende für Klimaschutz und Lebensqualität voranzubringen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Der Mobilitätsplan Oldenburg 2030 solle im Frühjahr 2023 beschlossen werden; für die anschließende Umsetzung sollten nach Angabe der Fraktion 600.000 € in den Haushalt eingestellt werden."
+    }
+   ],
+   "ergebnis": "Haushalt 2023 über die Einzelpunkte 11.1 bis 11.8 beschlossen"
+  },
+  {
+   "ksinr": 3818,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 11,
+   "datum": "2022-09-19",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Rahmenplan Mobilität und Verkehr (RMV 2030) – Sachstand",
+   "beitraege": 5,
+   "worum": "Der Ausschuss befasste sich mit dem Sachstand der laufenden Teilkonzepte und dem weiteren Zeitplan bis zum Abschluss und zur Umsetzung des Rahmenplans.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Wegen der Förderbedingungen des Bundes müssten die laufenden Konzepte bis Dezember abgeschlossen sein; über künftige Teilkonzepte werde im November beraten, und eine konkrete Kostenberechnung folge Anfang des nächsten Jahres."
+    },
+    {
+     "fraktion": "Bündnis 90/ Die Grünen",
+     "satz": "Die Fraktion fragte nach Standortvorschlägen für Mobilitätsstationen und bat um einen Umsetzungsplan mit Kostenkalkulation und Personalbedarf."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 3817,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 14,
+   "datum": "2022-06-20",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Rahmenplan Mobilität und Verkehr (RMV 2030) – Sachstand",
+   "beitraege": 6,
+   "worum": "Der Ausschuss nahm einen weiteren Sachstandsbericht zum Rahmenplan Mobilität und Verkehr 2030 entgegen und diskutierte die Ausgestaltung der Öffentlichkeitsbeteiligung.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der knappe Vorlauf ergebe sich aus dem engen Zeitplan der Förderungen; bei der ersten Veranstaltung habe es sich um eine Informationsveranstaltung gehandelt, und an der Jugendmobilitätskonferenz seien mehrere Schulen beteiligt gewesen."
+    },
+    {
+     "fraktion": "VCD-Kreisverband Oldenburg Stadt und Land e.V.",
+     "satz": "Die erste Öffentlichkeitsbeteiligung sei zeitlich zu knapp gewesen und auf der städtischen Homepage fehlten ausführliche Inhalte, weshalb Bürgerinnen und Bürger sich kaum äußern könnten; zudem sei die Projektbegleitgruppe trotz engen Zeitplans einzubinden."
+    },
+    {
+     "fraktion": "Behindertenbeirat der Stadt Oldenburg",
+     "satz": "Alle Teilnehmenden der Projektgruppe hätten Fragebögen erhalten, die auch für blinde Menschen problemlos ausfüllbar gewesen seien, und Einladungen seien zur Verteilung in den Netzwerken verschickt worden."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion dankte der Verwaltung für die Organisation der Veranstaltungen zur Öffentlichkeitsbeteiligung."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 3815,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 10,
+   "datum": "2022-03-21",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Rahmenplan Mobilität und Verkehr (RMV 2030) – Sachstand",
+   "beitraege": 4,
+   "worum": "Der Ausschuss nahm den Sachstandsbericht zum Rahmenplan Mobilität und Verkehr 2030 entgegen und beriet über Hinweise zur Öffentlichkeitsbeteiligung.",
+   "positionen": [
+    {
+     "fraktion": "Stadtoldenburger Bürgervereine",
+     "satz": "Im Bürgerbrief sei bislang noch nicht über die öffentliche Beteiligung informiert worden."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Pressemitteilung sei etwas verspätet verschickt worden; die beteiligten Institutionen seien aber bereits angeschrieben und um Weiterverbreitung gebeten worden."
+    },
+    {
+     "fraktion": "Behindertenbeirat",
+     "satz": "Für gehörlose Menschen solle die Beteiligungsveranstaltung durch einen Gebärdensprachdolmetscher begleitet werden."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Terminwahl sei zu kritisieren, da sie mit dem Globalen Klimastreik von Fridays for Future kollidiere."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 3705,
+   "top": "13.1",
+   "punkt": "Ö 13.1",
+   "seite": 18,
+   "datum": "2021-03-22",
+   "gremium": "Rat",
+   "titel": "Neuer Rahmenplan Mobilität und Verkehr 2030",
+   "beitraege": 8,
+   "worum": "Der Rat beauftragte die Verwaltung gegen den Vertagungswunsch von Bündnis 90/Die Grünen mit der Erarbeitung des neuen Rahmenplans Mobilität und Verkehr 2030.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Entscheidung solle bis zum Beschluss eines verbindlichen Oldenburger Klimaziels vertagt werden, weil ein konkretes Zeitziel Tempo und Inhalte präge; zudem fehle politischer Wille zur Umverteilung des Verkehrsraums."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Da der Beschlussvorschlag bereits einen deutlichen Klimaschutzschwerpunkt enthalte, sei der Vertagungsantrag der Grünen nicht nachvollziehbar."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Platz 3 in einer ADAC-Mobilitätsstudie vom Januar 2021 bestätige die bisherige Politik, verpflichte aber auch für die Zukunft, sodass ein neuer Rahmenplan nötig sei."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Der alte Rahmenplan von 2014 habe E-Mobilität und Carsharing nicht berücksichtigen können, weshalb ein neuer Plan für aktuelle Lösungen benötigt werde."
+    },
+    {
+     "fraktion": "AfD",
+     "satz": "Wegen der sich verschlechternden Verkehrssituation sei der neue Rahmenplan unter Einbindung aller Mobilitätsgruppen notwendig; der Verwaltung sei für die eingeworbenen Fördermittel zu danken."
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Die Fraktion regte kostenloses Parken an, beispielsweise am Schloßplatz."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Durch Zuzug, Tourismus und Pendlerverkehr hätten sich die Rahmenbedingungen erheblich verändert; ein Beschluss noch in dieser Sitzung ermögliche die zügige Erarbeitung und den Abruf der Fördermittel."
+    }
+   ],
+   "ergebnis": "Änderungsantrag von Bündnis 90/Die Grünen bei 10 Gegenstimmen abgelehnt; unveränderter Beschlussvorschlag mehrheitlich bei zehn Gegenstimmen beschlossen"
+  },
+  {
+   "ksinr": 3692,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2021-03-15",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Neuer Rahmenplan Mobilität und Verkehr 2030 - Beschluss",
+   "beitraege": 15,
+   "worum": "Der Ausschuss fasste nach erneuter Debatte über Klimaziele und Schwerpunktthemen den empfehlenden Beschluss für den neuen Rahmenplan Mobilität und Verkehr 2030.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der neue Rahmenplan solle bestehende Konzepte fortschreiben, Elektromobilität sowie das Umland einbeziehen und Fördermittel flexibel nach Rücksprache mit dem Geber auf Bausteine ausrichten."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Verwaltung solle offene Einzelbeschlüsse umsetzen, statt erneut zwei Jahre zu warten und Steuergelder zu binden; zuvor müsse im Umweltausschuss ein klares Klimaziel festgelegt werden."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Umwelt- und Klimaziele müssten Priorität haben; die Fraktion stimme zu, wenn der Ausbau der Cloppenburger Straße und die Mobilität in den Stadtteilen in der Begründung aufgenommen würden."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion kündigte Zustimmung zum CDU-Änderungsantrag an, damit sich die Entscheidung zum Rahmenplan nicht weiter verzögere."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Oldenburg müsse als Oberzentrum das Umland einbeziehen; der Ausschuss müsse nun entscheiden, um das Ansehen der Politik nicht zu beschädigen."
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Die Fraktion erkundigte sich nach dem Stand ihres Antrags zur Streichung der Parkgebühren."
+    },
+    {
+     "fraktion": "ADFC",
+     "satz": "Der ADFC begrüßte den Rahmenplan, kündigte eine aktive Beteiligung an und erinnerte an seinen Antrag vom August 2019 zur Neuaufteilung des Damms."
+    }
+   ],
+   "ergebnis": "Vertagungsantrag der Grünen abgelehnt (2 Ja, 9 Nein); CDU-Änderungsantrag zur Begründung und TOP mit geänderter Begründung mehrheitlich beschlossen (9 Ja, 2 Nein)"
+  },
+  {
+   "ksinr": 3691,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2021-02-15",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Neuer Rahmenplan Mobilität und Verkehr 2030 - Beschluss",
+   "beitraege": 3,
+   "worum": "Der Ausschuss nahm die als Tischvorlage vorgelegte Evaluation des SMV 2025 entgegen und entschied über das weitere Beratungsverfahren.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Der Tagesordnungspunkt solle vertagt werden, damit die Fraktionen die vorgelegte Evaluation sichten und beraten könnten."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Zeit für den Beschluss dränge, weshalb der Punkt als behandelt gelten und bis zur Ratssitzung am 22.02.2021 gesichtet werden solle."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung erläuterte die Evaluation des SMV 2025 und sicherte zu, dass der Klimaschutz in den neuen Rahmenplan aufgenommen werde."
+    }
+   ],
+   "ergebnis": "mehrheitlich vertagt (6 Ja-Stimmen, 4 Nein-Stimmen) inklusive der Änderungsanträge und der Evaluation"
+  },
+  {
+   "ksinr": 3413,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 4,
+   "datum": "2020-12-14",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Neuer Rahmenplan Mobilität und Verkehr 2030 - Beschluss",
+   "beitraege": 7,
+   "worum": "Der Ausschuss beriet erneut über den Beschluss zum neuen Rahmenplan Mobilität und Verkehr 2030 sowie über Änderungsanträge von CDU und Bündnis 90/Die Grünen.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Per Änderungsantrag sollten der Ausbau der Cloppenburger Straße sowie die Mobilität in den Stadtteilen aufgenommen und dafür höhengleiche Bahnübergänge sowie der Modal Split gestrichen werden, um dringende Anliegen auf den Weg zu bringen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Eine Evaluation der bisherigen Konzepte solle vorgelegt werden; zudem sei eine allgemeinere Formulierung zielführender als die Aufzählung einzelner Punkte."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion stimmte dem Beschlussvorschlag der Verwaltung zu, damit zunächst der Rahmenplan als solcher beschlossen und anschließend über einzelne Punkte beraten werde."
+    },
+    {
+     "fraktion": "DIE LINKE./Piratenpartei",
+     "satz": "Die Aufzählung im CDU-Antrag und der Änderungsantrag von Bündnis 90/Die Grünen wurden abgelehnt; der Beschlussvorschlag der Verwaltung finde Zustimmung."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Mit dem Beschluss solle der Startschuss für die Planung gegeben werden."
+    }
+   ],
+   "ergebnis": "einstimmig in die nächste Verkehrsausschusssitzung vertagt; Verwaltung mit Evaluation der bisherigen Konzepte beauftragt"
+  },
+  {
+   "ksinr": 3412,
+   "top": "6",
+   "punkt": "Ö 6",
+   "seite": 9,
+   "datum": "2020-11-16",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Neuer Rahmenplan Mobilität und Verkehr 2030 - Beschluss",
+   "beitraege": 15,
+   "worum": "Der Ausschuss beriet den Beschluss zur Erarbeitung des neuen Rahmenplans Mobilität und Verkehr 2030 sowie einen Antrag von Bündnis 90/Die Grünen auf Aussetzung.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Rahmenplan solle bestehende Konzepte verzahnen, umsetzungsorientiert sein und wegen zum Jahresende auslaufender Fördermittel bald beschlossen werden, wobei die Förderung nicht zwingend genutzt werden müsse."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Es fehle eine aussagekräftige Zielsetzung wie Klimaneutralität und eine Evaluation bestehender Konzepte; zudem sei die Argumentation zum Fristablauf von Fördermitteln nicht nachvollziehbar."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Cloppenburger Straße fehle im Entwurf und höhengleiche Bahnübergänge müssten früher gelöst werden; wegen offenen Beratungsbedarfs und des Drucks durch Förderfristen sei eine Vertagung sinnvoller."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Zunächst regte die Fraktion an, den Punkt für Verwaltungsausschuss und Rat als behandelt gelten zu lassen, stimmte schließlich aber der Vertagung in die nächste Ausschusssitzung zu."
+    },
+    {
+     "fraktion": "ADFC",
+     "satz": "Der Verband erinnerte an seinen Antrag aus dem Vorjahr zur Neuaufteilung des Damms und bat, diesen Bereich aus dem Rahmenplan herauszunehmen, um weitere Verzögerungen zu vermeiden."
+    }
+   ],
+   "ergebnis": "zusammen mit dem Antrag von Bündnis 90/Die Grünen einstimmig in die nächste Verkehrsausschusssitzung vertagt"
+  }
+ ]
+}

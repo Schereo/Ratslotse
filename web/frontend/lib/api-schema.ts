@@ -5529,6 +5529,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/themenakte/{key}/grundlage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Themenakte Grundlage
+         * @description Every debate and every attachment a topic page was written from, with
+         *     what was said and what stands where — the page fetches it when someone
+         *     opens one of the two lists at its foot (the Stadion register is about
+         *     450 KB).
+         *
+         *     Public like the page: only attachments of templates that stand on the
+         *     page and debates with public minutes; the summaries are generated and
+         *     marked as such there.
+         */
+        get: operations["themenakte_grundlage_api_council_themenakte__key__grundlage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/trends": {
         parameters: {
             query?: never;
@@ -26137,6 +26164,35 @@ export interface components {
             } | null;
             /** Description */
             description: string;
+            /**
+             * ThemenakteGrundlage
+             * @description What the page was written from: the size of the reading register of
+             *     its dossier (``council/themenakten_grundlage.py``). ``seiten_gelesen``
+             *     counts pages with a text layer that the register covers, each distinct
+             *     page once; ``seiten_doppelt`` are pages that repeat one of another
+             *     attachment, ``seiten_ohne_text`` scans nobody could read. The three add
+             *     up to ``seiten``.
+             */
+            grundlage: {
+                /** Anlagen */
+                anlagen: number;
+                /** Debatten */
+                debatten: number;
+                /** Gremien */
+                gremien: number;
+                /** Seiten */
+                seiten: number;
+                /** Seiten Doppelt */
+                seiten_doppelt: number;
+                /** Seiten Gelesen */
+                seiten_gelesen: number;
+                /** Seiten Ohne Text */
+                seiten_ohne_text: number;
+                /** Sitzungen */
+                sitzungen: number;
+                /** Wortbeitraege */
+                wortbeitraege: number;
+            } | null;
             /** Kapitel */
             kapitel: components["schemas"]["ThemenakteKapitel"][];
             /** Kapitel Stand Label */
@@ -26224,6 +26280,130 @@ export interface components {
             position: string;
             /** Stance */
             stance: string;
+        };
+        /**
+         * ThemenakteGrundlage
+         * @description What the page was written from: the size of the reading register of
+         *     its dossier (``council/themenakten_grundlage.py``). ``seiten_gelesen``
+         *     counts pages with a text layer that the register covers, each distinct
+         *     page once; ``seiten_doppelt`` are pages that repeat one of another
+         *     attachment, ``seiten_ohne_text`` scans nobody could read. The three add
+         *     up to ``seiten``.
+         */
+        ThemenakteGrundlage: {
+            /** Anlagen */
+            anlagen: number;
+            /** Debatten */
+            debatten: number;
+            /** Gremien */
+            gremien: number;
+            /** Seiten */
+            seiten: number;
+            /** Seiten Doppelt */
+            seiten_doppelt: number;
+            /** Seiten Gelesen */
+            seiten_gelesen: number;
+            /** Seiten Ohne Text */
+            seiten_ohne_text: number;
+            /** Sitzungen */
+            sitzungen: number;
+            /** Wortbeitraege */
+            wortbeitraege: number;
+        };
+        /**
+         * ThemenakteGrundlageAbschnitt
+         * @description What stands on the pages ``von``–``bis`` of an attachment; ``href``
+         *     opens the attachment at ``von``.
+         */
+        ThemenakteGrundlageAbschnitt: {
+            /** Bis */
+            bis: number;
+            /** Href */
+            href: string;
+            /** Inhalt */
+            inhalt: string;
+            /** Thema */
+            thema: string;
+            /** Von */
+            von: number;
+        };
+        /**
+         * ThemenakteGrundlageAnlage
+         * @description One attachment of the register. ``gelesen``: its pages with a text
+         *     layer that the outline covers — 0 for a scan.
+         */
+        ThemenakteGrundlageAnlage: {
+            /** Abschnitte */
+            abschnitte: components["schemas"]["ThemenakteGrundlageAbschnitt"][];
+            /** Art */
+            art: string | null;
+            /** Gelesen */
+            gelesen: number;
+            /** Href */
+            href: string;
+            /** Id */
+            id: number;
+            /** Seiten */
+            seiten: number;
+            /** Title */
+            title: string;
+            /** Urheber */
+            urheber: string | null;
+            /** Vorlage */
+            vorlage: string | null;
+            /** Worum */
+            worum: string;
+        };
+        /**
+         * ThemenakteGrundlageDebatte
+         * @description One debate of the register: a point of a session with its speeches.
+         *     ``href`` is our page of the point (or of the session), ``protokoll_href``
+         *     the minutes at the page where the debate starts (``seite``).
+         */
+        ThemenakteGrundlageDebatte: {
+            /** Beitraege */
+            beitraege: number;
+            /** Committee */
+            committee: string;
+            /** Date */
+            date: string;
+            /** Ergebnis */
+            ergebnis: string | null;
+            /** Href */
+            href: string;
+            /** Id */
+            id: string;
+            /** Positionen */
+            positionen: components["schemas"]["ThemenakteGrundlagePosition"][];
+            /** Protokoll Href */
+            protokoll_href: string;
+            /** Seite */
+            seite: number | null;
+            /** Title */
+            title: string;
+            /** Worum */
+            worum: string;
+        };
+        /**
+         * ThemenakteGrundlageListen
+         * @description Both lists behind "Grundlage dieser Seite": debates newest first,
+         *     attachments largest first.
+         */
+        ThemenakteGrundlageListen: {
+            /** Anlagen */
+            anlagen: components["schemas"]["ThemenakteGrundlageAnlage"][];
+            /** Debatten */
+            debatten: components["schemas"]["ThemenakteGrundlageDebatte"][];
+        };
+        /**
+         * ThemenakteGrundlagePosition
+         * @description Who said what in a debate — a generated summary, not a quotation.
+         */
+        ThemenakteGrundlagePosition: {
+            /** Fraktion */
+            fraktion: string;
+            /** Satz */
+            satz: string;
         };
         /**
          * ThemenakteKapitel
@@ -33804,6 +33984,37 @@ export interface operations {
             };
         };
     };
+    themenakte_grundlage_api_council_themenakte__key__grundlage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThemenakteGrundlageListen"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     trends_api_council_trends_get: {
         parameters: {
             query?: never;
@@ -38326,4 +38537,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 28cb3e414287951f9652c604776faad3072367117e75c41c5409f7505be0898c
+// vertrag-sha256: 34e0b80eac16448084133bd5b0082132fecc3eb0c204b3faf06dcc13a28aa02b

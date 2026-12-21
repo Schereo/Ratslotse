@@ -50,6 +50,7 @@ from urllib.parse import quote
 from council import (
     minutes_passages,
     themenakten_caecilienbruecke,
+    themenakten_grundlage,
     themenakten_klaevemann,
     themenakten_mobilitaetsplan,
 )
@@ -3518,6 +3519,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     public_matter_ids = set(decs_by_mid) | set(open_entries)
 
     return {
+        "grundlage": themenakten_grundlage.counts(store, dossier.key, _public_templates(teilthemen)),
         "key": dossier.key,
         "page_slug": dossier_page_slug(dossier),
         "title": dossier.title,
@@ -3550,6 +3552,19 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         "teilthemen": teilthemen,
         "beispielfragen": list(dossier.beispielfragen),
     }
+
+
+def _public_templates(teilthemen: list[dict[str, Any]]) -> set[str]:
+    """The template numbers that stand publicly on the page."""
+    return {str(e["template_number"]) for t in teilthemen for e in t["eintraege"] if e.get("template_number")}
+
+
+def grundlage_lists(store: Any, scope: DossierScope) -> dict[str, list[dict[str, Any]]]:
+    """Every debate and every attachment the page was written from (the
+    reading register, ``council/themenakten_grundlage.py``) — the same public
+    entries the page counts at its foot."""
+    view = public_dossier_view(store, scope)
+    return themenakten_grundlage.lists(store, scope.dossier.key, _public_templates(view["teilthemen"]))
 
 
 def milestone_lines(store: Any, scope: DossierScope) -> list[str]:

@@ -122,6 +122,12 @@ OEFFENTLICH = {
     # for the one debate named by curation (`themenakten.debate`) — no client
     # names a session or an agenda point.
     ("get", "/api/council/themenakte/{key}/debatte"),
+    # What the page was written from ("Grundlage dieser Seite"): summaries of
+    # the debates and attachments of the dossier, from the register in the
+    # repo (`council/themenakten_sichtung/`). Only attachments of templates
+    # that stand publicly on the page and debates with public minutes; a
+    # resident who asked a question is not named.
+    ("get", "/api/council/themenakte/{key}/grundlage"),
     ("get", "/api/council/person/{slug}"),
     ("get", "/api/council/person/{slug}/speeches"),
     ("get", "/api/council/people-directory"),

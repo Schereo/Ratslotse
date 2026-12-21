@@ -5102,6 +5102,79 @@ class ThemenakteAnstehend(TypedDict):
     punkte: list[ThemenaktePunkt]
 
 
+class ThemenakteGrundlage(TypedDict):
+    """What the page was written from: the size of the reading register of
+    its dossier (``council/themenakten_grundlage.py``). ``seiten_gelesen``
+    counts pages with a text layer that the register covers, each distinct
+    page once; ``seiten_doppelt`` are pages that repeat one of another
+    attachment, ``seiten_ohne_text`` scans nobody could read. The three add
+    up to ``seiten``."""
+    debatten: int
+    sitzungen: int
+    gremien: int
+    wortbeitraege: int
+    anlagen: int
+    seiten: int
+    seiten_gelesen: int
+    seiten_doppelt: int
+    seiten_ohne_text: int
+
+
+class ThemenakteGrundlagePosition(TypedDict):
+    """Who said what in a debate — a generated summary, not a quotation."""
+    fraktion: str
+    satz: str
+
+
+class ThemenakteGrundlageDebatte(TypedDict):
+    """One debate of the register: a point of a session with its speeches.
+    ``href`` is our page of the point (or of the session), ``protokoll_href``
+    the minutes at the page where the debate starts (``seite``)."""
+    id: str
+    date: str
+    committee: str
+    title: str
+    beitraege: int
+    worum: str
+    positionen: list[ThemenakteGrundlagePosition]
+    ergebnis: str | None
+    href: str
+    protokoll_href: str
+    seite: int | None
+
+
+class ThemenakteGrundlageAbschnitt(TypedDict):
+    """What stands on the pages ``von``–``bis`` of an attachment; ``href``
+    opens the attachment at ``von``."""
+    von: int
+    bis: int
+    thema: str
+    inhalt: str
+    href: str
+
+
+class ThemenakteGrundlageAnlage(TypedDict):
+    """One attachment of the register. ``gelesen``: its pages with a text
+    layer that the outline covers — 0 for a scan."""
+    id: int
+    title: str
+    art: str | None
+    urheber: str | None
+    vorlage: str | None
+    seiten: int
+    gelesen: int
+    worum: str
+    href: str
+    abschnitte: list[ThemenakteGrundlageAbschnitt]
+
+
+class ThemenakteGrundlageListen(TypedDict):
+    """Both lists behind "Grundlage dieser Seite": debates newest first,
+    attachments largest first."""
+    debatten: list[ThemenakteGrundlageDebatte]
+    anlagen: list[ThemenakteGrundlageAnlage]
+
+
 class ThemenakteDetail(TypedDict):
     """Public curated topic-page response (``GET /api/council/themenakte/{key}``)."""
     key: str
@@ -5125,6 +5198,8 @@ class ThemenakteDetail(TypedDict):
     kennzahlen: list[ThemenakteKennzahl]
     debatte: ThemenakteDebatte | None
     zaehler: ThemenakteZaehler
+    #: ``None`` for a dossier whose documents and debates were not read through yet.
+    grundlage: ThemenakteGrundlage | None
     meilensteine: list[ThemenakteMeilenstein]
     teilthemen: list[ThemenakteTeilthema]
     beispielfragen: list[str]

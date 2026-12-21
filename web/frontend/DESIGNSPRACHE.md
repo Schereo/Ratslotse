@@ -616,6 +616,22 @@ iOS-Schrift.
     Kachel trägt einen Primär-Rahmen und zeigt ihre Liste unter dem ganzen
     Raster. Alle Zeilen bleiben im Dokument. Ergebnisse als Punkt und Wort,
     Pressemitteilungen mit gestricheltem Rand.
+  - **Grundlage dieser Seite** (Tim, 21.12.2026) ist der Fuß der Seite: was
+    für sie gelesen wurde. Eine Fläche mit vier Zahlen in Bricolage, Primär,
+    durch Haarlinien getrennt (auf dem Handy 2 × 2): Debatten, Wortbeiträge,
+    Anlagen, gelesene Seiten — jede mit einer kleinen Zeile darunter. Seiten
+    ohne Text (Scans) zählen **nicht** als gelesen und stehen als eigene
+    Angabe unter der Seitenzahl; eine Seite, die in mehreren Anlagen steht,
+    zählt einmal. Darunter zwei zugeklappte Zeilen, „Alle
+    Debatten“ und „Alle Anlagen“, mit Zahl in Mono und einem Halbsatz. Die
+    Listen lädt erst das Aufklappen; sie zeigen acht Zeilen und „Alle 111
+    zeigen“. Eine Debatte klappt zu Worum, Positionen (Fraktion mit
+    Parteipunkt, darunter der Satz) und Ergebnis auf, mit Links zum
+    Tagesordnungspunkt und zur Protokollseite. Eine Anlage klappt zu ihrer
+    Gliederung auf: Seitenbereich in Mono als Link auf genau diese Seite,
+    daneben Thema und Inhalt. Die Texte sind erzeugt, deshalb trägt der Kopf
+    den KI-Stern. Die Zahlen rechnet der Server aus dem Register
+    (`council/themenakten_grundlage.py`); ohne Register fehlt der Abschnitt.
 
   Inhalt, Zahlen, Bilder und Beiträge kommen vom Server, kuratiert in
   `council/themenakten*.py`. Die Seite rechnet keine Summen und erzeugt keine
