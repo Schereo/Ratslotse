@@ -2792,6 +2792,8 @@ class AdminJobRun(TypedDict):
     started_at: str
     status: str
     duration_s: float | None
+    max_rss_mb: NotRequired[float | None]
+    cpu_s: NotRequired[float | None]
 
 
 class AdminJobStep(TypedDict):
@@ -3096,6 +3098,288 @@ class AdminBetrieb(TypedDict):
     errors_older_days: int
     crawler_requests: int
     crawlers: list[AdminBetriebCrawler]
+
+
+class AdminSystemMem(TypedDict):
+    mem_total_mb: float | None
+    mem_available_mb: float | None
+    mem_used_mb: float | None
+    mem_cached_mb: float | None
+    mem_buffers_mb: float | None
+    swap_total_mb: float | None
+    swap_used_mb: float | None
+
+
+class AdminSystemCgroup(TypedDict):
+    scope: str | None
+    path: str | None
+    mem_current_mb: float | None
+    mem_max_mb: float | None
+    mem_peak_mb: float | None
+    swap_current_mb: float | None
+    swap_max_mb: float | None
+    cpu_throttled_pct: float | None
+
+
+class AdminSystemDevCgroup(TypedDict):
+    name: str
+    mem_current_mb: float | None
+    mem_max_mb: float | None
+    mem_peak_mb: float | None
+    swap_current_mb: float | None
+
+
+class AdminSystemCpu(TypedDict):
+    cpu_pct: float | None
+    cpu_user_pct: float | None
+    cpu_sys_pct: float | None
+    iowait_pct: float | None
+    steal_pct: float | None
+
+
+class AdminSystemPsiMetric(TypedDict):
+    some_avg10: float | None
+    some_avg60: float | None
+    full_avg10: float | None
+    full_avg60: float | None
+
+
+class AdminSystemPsi(TypedDict):
+    memory: AdminSystemPsiMetric
+    cpu: AdminSystemPsiMetric
+    io: AdminSystemPsiMetric
+
+
+class AdminSystemDisk(TypedDict):
+    disk_total_gb: float | None
+    disk_used_gb: float | None
+    disk_free_pct: float | None
+
+
+class AdminSystemDbFile(TypedDict):
+    name: str
+    size_mb: float
+    wal_mb: float
+    shm_mb: float
+
+
+class AdminSystemSelf(TypedDict):
+    self_rss_mb: float | None
+    self_pss_mb: float | None
+    self_private_dirty_mb: float | None
+    self_swap_mb: float | None
+    self_hwm_mb: float | None
+    self_open_fds: int | None
+    self_threads: int | None
+    io_read_mb: float | None
+    io_write_mb: float | None
+
+
+class AdminSystemProcess(TypedDict):
+    pid: int
+    group: str
+    label: str
+    rss_mb: float
+    pss_mb: float | None
+    swap_mb: float | None
+    cpu_pct: float | None
+    threads: int
+
+
+class AdminSystemProcesses(TypedDict):
+    api_rss_mb: float
+    api_pss_mb: float | None
+    api_count: int
+    frontend_rss_mb: float
+    frontend_count: int
+    cron_rss_mb: float
+    cron_count: int
+    dev_rss_mb: float
+    dev_count: int
+    proxy_rss_mb: float
+    other_rss_mb: float
+    active_crons: list[str]
+    top_processes: list[AdminSystemProcess]
+
+
+class AdminSystemMatrix(TypedDict):
+    name: str
+    loaded: bool
+    rows: int
+    vectors_mb: float
+    texts_mb: float
+    ids_mb: float
+
+
+class AdminSystemCacheBucket(TypedDict):
+    name: str
+    entries: int
+
+
+class AdminSystemApiInternals(TypedDict):
+    color: str
+    uptime_s: float
+    embed_model_loaded: bool
+    embed_model_name: str | None
+    rerank_model_loaded: bool
+    rerank_model_name: str | None
+    emb_vectors_mb: float
+    emb_texts_mb: float
+    emb_ids_mb: float
+    unaccounted_native_mb: float | None
+    matrices: list[AdminSystemMatrix]
+    caches: list[AdminSystemCacheBucket]
+    caches_entries: int
+    response_cache_watchers: int
+    deep_jobs_running: int
+    inflight_current: int
+    sse_current: int
+    gc_counts: list[int]
+    allocated_blocks: int | None
+
+
+class AdminSystemLive(TypedDict):
+    ts: str
+    host: str
+    platform: str
+    cpu_count: int
+    load_1m: float | None
+    load_5m: float | None
+    load_15m: float | None
+    mem: AdminSystemMem
+    cgroup: AdminSystemCgroup
+    dev_cgroup: AdminSystemDevCgroup | None
+    cpu: AdminSystemCpu
+    psi: AdminSystemPsi
+    disk: AdminSystemDisk
+    databases: list[AdminSystemDbFile]
+    self: AdminSystemSelf
+    processes: AdminSystemProcesses
+    api_internals: AdminSystemApiInternals
+
+
+class AdminSystemSummary(TypedDict):
+    sample_count: int
+    peak_mem_used_mb: float | None
+    peak_swap_used_mb: float | None
+    peak_cgroup_mem_mb: float | None
+    peak_api_rss_mb: float | None
+    peak_frontend_rss_mb: float | None
+    peak_cron_rss_mb: float | None
+    peak_dev_rss_mb: float | None
+    peak_cpu_pct: float | None
+    avg_cpu_pct: float | None
+    peak_load_1m: float | None
+    peak_psi_mem_full: float | None
+    peak_psi_io_some: float | None
+    max_api_count: int | None
+    total_requests: int
+
+
+class AdminSystemPoint(TypedDict):
+    ts: str
+    mem_used_mb: float | None
+    mem_total_mb: float | None
+    swap_used_mb: float | None
+    cgroup_mem_mb: float | None
+    cgroup_mem_max_mb: float | None
+    cpu_pct: float | None
+    iowait_pct: float | None
+    steal_pct: float | None
+    load_1m: float | None
+    psi_mem_some: float | None
+    psi_mem_full: float | None
+    psi_cpu_some: float | None
+    psi_io_some: float | None
+    api_rss_mb: float | None
+    api_pss_mb: float | None
+    api_count: int | None
+    frontend_rss_mb: float | None
+    cron_rss_mb: float | None
+    cron_count: int | None
+    active_crons: list[str]
+    dev_rss_mb: float | None
+    self_rss_mb: float | None
+    self_pss_mb: float | None
+    self_private_dirty_mb: float | None
+    self_swap_mb: float | None
+    emb_vectors_mb: float | None
+    emb_texts_mb: float | None
+    inflight_peak: int | None
+    sse_peak: int | None
+    req_count: int
+    req_p95_ms: float | None
+    io_read_mb: float | None
+    io_write_mb: float | None
+
+
+class AdminSystemPeak(TypedDict):
+    kind: str
+    ts: str
+    value: float
+    mem_used_mb: float | None
+    cgroup_mem_mb: float | None
+    swap_used_mb: float | None
+    cpu_pct: float | None
+    load_1m: float | None
+    api_count: int | None
+    inflight_peak: int | None
+    active_crons: list[str]
+    top_process: str | None
+
+
+class AdminSystemRoute(TypedDict):
+    method: str
+    route: str
+    count: int
+    status_2xx: int
+    status_4xx: int
+    status_5xx: int
+    avg_ms: float
+    p50_ms: float | None
+    p95_ms: float | None
+    max_ms: float
+    sum_ms: float
+    avg_cpu_ms: float | None
+    avg_bytes_out: int
+
+
+class AdminSystemSlowRequest(TypedDict):
+    ts: str
+    method: str
+    route: str
+    status: int
+    duration_ms: float
+    ttfb_ms: float | None
+    cpu_ms: float | None
+    rss_mb: float | None
+    rss_delta_mb: float | None
+    is_stream: bool
+
+
+class AdminSystemCronResource(TypedDict):
+    job: str
+    runs: int
+    errors: int
+    avg_duration_s: float | None
+    max_duration_s: float | None
+    avg_cpu_s: float | None
+    max_cpu_s: float | None
+    max_rss_mb: float | None
+    last_started_at: str
+
+
+class AdminSystem(TypedDict):
+    """``GET /api/admin/system`` — Live-Zustand plus gespeicherte Ressourcen-Zeitreihe."""
+    hours: int
+    live: AdminSystemLive
+    summary: AdminSystemSummary
+    points: list[AdminSystemPoint]
+    ram_peaks: list[AdminSystemPeak]
+    cpu_peaks: list[AdminSystemPeak]
+    routes: list[AdminSystemRoute]
+    slow_requests: list[AdminSystemSlowRequest]
+    cron_resources: list[AdminSystemCronResource]
 
 
 class AdminFehlerAbgelegt(TypedDict):
