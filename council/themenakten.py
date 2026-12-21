@@ -3604,6 +3604,11 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         "status_label": " · ".join(x for x in status_teile if x) or None,
         "bilder": bilder,
         "bildnachweis": bildnachweis,
+        "lage": ({"lat": sum(lat for _, lat in dossier.site) / len(dossier.site),
+                  "lon": sum(lon for lon, _ in dossier.site) / len(dossier.site),
+                  "geojson": {"type": "Polygon",
+                              "coordinates": [[list(p) for p in (*dossier.site, dossier.site[0])]]}}
+                 if dossier.site else None),
         "kurzfassung": list(dossier.public_summary),
         "abschnitte": [{"title": b.title, "text": b.text,
                         "kapitel": ({"key": b.chapter, "title": kapitel_titel[b.chapter]}

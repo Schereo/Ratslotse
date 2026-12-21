@@ -118,10 +118,15 @@ function EntityInner({ initial, initialDossier }: {
   );
   // If the dossier did not load, the plain topic page below still stands.
   if (link && dossier.data) {
+    // The place drawn by hand for the page goes before the geocoder's hit,
+    // which for a bridge is the nearest house of that name. Drawn places are
+    // small, so the map goes closer.
+    const lage = dossier.data.lage;
+    const geo = lage ?? data.geo;
     return (
-      <ThemenakteSeite akte={dossier.data} gast={Boolean(initialDossier)} kopfzeile={kopfzeile}>
-        {data.geo && <EntityMap geo={data.geo} name={dossier.data.title} />}
-        <RelatedThemes related={data.related ?? []} />
+      <ThemenakteSeite akte={dossier.data} kopfzeile={kopfzeile}
+        karte={geo ? <EntityMap geo={geo} name={dossier.data.title} maxZoom={lage ? 17 : undefined} /> : undefined}>
+        {(data.related ?? []).length > 0 ? <RelatedThemes related={data.related ?? []} /> : undefined}
       </ThemenakteSeite>
     );
   }
