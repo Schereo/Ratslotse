@@ -79,7 +79,7 @@ def sammeln(exc: BaseException, methode: str, route: str | None,
         if not route:
             route, pfad = OHNE_ROUTE, OHNE_ROUTE
         daten = fehlerhilfe.aufbereiten(exc, methode, route, pfad)
-        store = Store(get_settings().ratslotse_db)
+        store = Store(get_settings().ratslotse_db, einmal=True)
         try:
             neu = store.merke_request_fehler(daten)
         finally:

@@ -54,11 +54,14 @@ import os
 import sqlite3
 import threading
 from collections import OrderedDict
-from collections.abc import Callable, Hashable, Sequence
+from collections.abc import Callable, Hashable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
-from typing import TypeVar, cast
+from typing import Any, TypeVar, cast
+
+from pydantic import TypeAdapter
+from starlette.responses import Response
 
 from kern.maintenance import BYPASS_ENV, marker_for_database
 
@@ -96,6 +99,16 @@ _generation = 0
 #: name → OrderedDict(key → (stand, wert)), älteste zuerst.
 _entries: dict[str, OrderedDict[Hashable, tuple[tuple, object]]] = {}
 _build_locks: dict[tuple[str, Hashable], threading.Lock] = {}
+_adapters: dict[Any, TypeAdapter[Any]] = {}
+
+
+def _adapter(model: Any) -> TypeAdapter[Any]:
+    with _lock:
+        ad = _adapters.get(model)
+        if ad is None:
+            ad = TypeAdapter(model)
+            _adapters[model] = ad
+        return ad
 
 
 def _close_locked(path: str) -> None:
@@ -282,6 +295,32 @@ def cached(name: str, sources: Sequence[object], build: Callable[[], T], *,
                 alt, _ = bucket.popitem(last=False)
                 _build_locks.pop((name, alt), None)
     return value
+
+
+def cached_json(
+    name: str,
+    sources: Sequence[object],
+    model: Any,
+    build: Callable[[], Any],
+    *,
+    key: Hashable = None,
+    maxsize: int = 1,
+    per_day: bool = True,
+    headers: Mapping[str, str] | None = None,
+) -> Response:
+    """Validate and serialize ``build()`` once per DB state, returning fresh Responses."""
+    adapter = _adapter(model)
+
+    def _encode() -> bytes:
+        validated = adapter.validate_python(build())
+        return adapter.dump_json(validated, by_alias=True)
+
+    raw = cached(name, sources, _encode, key=key, maxsize=maxsize, per_day=per_day)
+    return Response(
+        content=raw,
+        media_type="application/json",
+        headers=dict(headers) if headers else None,
+    )
 
 
 def reset() -> None:

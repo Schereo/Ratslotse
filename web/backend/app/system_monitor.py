@@ -357,11 +357,15 @@ def _inspect_matrix(
         }
     version = cache_obj[0]
     ids = cache_obj[1] if len(cache_obj) > 1 else []
-    texts = cache_obj[2] if (has_texts and len(cache_obj) > 2) else None
+    raw_third = cache_obj[2] if (has_texts and len(cache_obj) > 2) else None
+    is_chunk_idx = raw_third is not None and hasattr(raw_third, "nbytes")
+    texts = None if is_chunk_idx else raw_third
     mat = cache_obj[3] if (has_texts and len(cache_obj) > 3) else (cache_obj[2] if len(cache_obj) > 2 else None)
     rows = len(ids) if hasattr(ids, "__len__") else 0
     vec_bytes = int(getattr(mat, "nbytes", 0) or 0)
     ids_mb = _estimate_list_bytes_mb(f"{name}:ids", version, ids if isinstance(ids, list) else None)
+    if is_chunk_idx and raw_third is not None:
+        ids_mb = round(ids_mb + int(raw_third.nbytes) / _MIB, 2)
     texts_mb = _estimate_list_bytes_mb(f"{name}:texts", version, texts if isinstance(texts, list) else None)
     return {
         "name": name,
@@ -670,7 +674,7 @@ class _SystemSampler:
         if not deltas and not slow:
             return
         try:
-            store = Store(db_path)
+            store = Store(db_path, einmal=True)
             try:
                 store.record_system_sample(None, deltas, slow, prune=False)
             finally:
@@ -719,7 +723,7 @@ class _SystemSampler:
         if row is None and not deltas and not slow:
             return
         try:
-            store = Store(db_path)
+            store = Store(db_path, einmal=True)
             try:
                 store.record_system_sample(row, deltas, slow, prune=prune)
             finally:

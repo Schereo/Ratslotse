@@ -331,6 +331,45 @@ def test_reset_schliesst_alle_waechter(db):
         conn.execute("SELECT 1")
 
 
+def test_cached_json_validiert_cached_bytes_header_und_memory_fallback(db):
+    from typing import TypedDict
+
+    class _Item(TypedDict):
+        value: int
+
+    calls = 0
+
+    def build():
+        nonlocal calls
+        calls += 1
+        return {"value": calls, "undeclared": "strip-me"}
+
+    r1 = rc.cached_json(
+        "json_test", [db], _Item, build, headers={"Cache-Control": "public, max-age=60"}
+    )
+    r2 = rc.cached_json(
+        "json_test", [db], _Item, build, headers={"Cache-Control": "public, max-age=60"}
+    )
+    assert calls == 1
+    assert r1 is not r2
+    assert r1.body == b'{"value":1}'
+    assert r2.body == b'{"value":1}'
+    assert r1.media_type == "application/json"
+    assert r1.headers["cache-control"] == "public, max-age=60"
+
+    # Mutating the DB invalidates cached bytes cleanly.
+    with sqlite3.connect(db) as con:
+        con.execute("INSERT INTO t VALUES (2)")
+    r3 = rc.cached_json("json_test", [db], _Item, build)
+    assert calls == 2
+    assert r3.body == b'{"value":2}'
+
+    # :memory: bypasses cache and still returns valid JSON Response.
+    r4 = rc.cached_json("json_test", [":memory:"], _Item, build)
+    assert calls == 3
+    assert r4.body == b'{"value":3}'
+
+
 # ------------------------------------------------------------ Endpunkte
 
 def _client_und_koepfe():

@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+from collections.abc import Iterator
 from datetime import datetime
 
 from kern.dbfehler import tabelle_fehlt
@@ -611,6 +612,25 @@ class WortbeitraegeMixin(StoreBasis):
     def wortbeitraege_embedding_rows(self) -> list[tuple]:
         return self._conn.execute(
             "SELECT contribution_id, vector FROM council_speeches_embeddings").fetchall()
+
+    def iter_wortbeitraege_embeddings(self) -> tuple[int, Iterator[tuple[int, bytes]]]:
+        """Stream ``(contribution_id, vector)`` tuples without buffering all rows in RAM."""
+        count = int(self._conn.execute("SELECT COUNT(*) FROM council_speeches_embeddings").fetchone()[0])
+
+        def _gen() -> Iterator[tuple[int, bytes]]:
+            cur = self._conn.cursor()
+            cur.row_factory = None  # type: ignore[assignment]
+            try:
+                cur.execute(
+                    "SELECT contribution_id, vector FROM council_speeches_embeddings "
+                    "ORDER BY contribution_id"
+                )
+                while batch := cur.fetchmany(1024):
+                    yield from batch
+            finally:
+                cur.close()
+
+        return count, _gen()
 
     def wortbeitraege_sitzungsdaten(self) -> dict[int, str]:
         """Sitzungsdatum je eingebettetem Wortbeitrag — damit die Suche alte

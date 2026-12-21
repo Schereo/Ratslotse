@@ -1,8 +1,10 @@
 """FastAPI application entry point."""
 from __future__ import annotations
 
+import ctypes
 import logging
 import os
+import sys
 import urllib.error
 import urllib.request
 import warnings
@@ -50,7 +52,7 @@ def _warn_if_admin_bootstrap_pending() -> None:
             return
         from kern.store import Store
 
-        store = Store(settings.ratslotse_db)
+        store = Store(settings.ratslotse_db, einmal=True)
         try:
             users = store.list_web_users()
         finally:
@@ -100,7 +102,7 @@ def _warm_models() -> None:
             # Beschluss- und Vorlagen-Chunk-Matrix (kamen vorher erst bei der
             # ersten Frage aus SQLite) sowie den FTS-Zugriff; rerank() den
             # Cross-Encoder.
-            store = CouncilStore(get_settings().council_db)
+            store = CouncilStore(get_settings().council_db, einmal=True)
             try:
                 emb.hybrid_search(store, "warmup", "warmup", top_k=1, pool=2)
                 # Die Zusatzkanäle haben EIGENE Matrizen (Presse, 42k
@@ -117,6 +119,14 @@ def _warm_models() -> None:
         except Exception:  # noqa: BLE001
             pass
         finally:
+            if sys.platform == "linux":
+                try:
+                    from council import ml_client
+
+                    if ml_client.configured_url():
+                        ctypes.CDLL("libc.so.6").malloc_trim(0)
+                except Exception:  # noqa: BLE001
+                    pass
             system_monitor.notify_warmup_done()
 
     system_monitor.notify_warmup_started()
@@ -130,7 +140,7 @@ def _deep_jobs_aufraeumen() -> None:
     try:
         from kern.store import Store
 
-        store = Store(get_settings().ratslotse_db)
+        store = Store(get_settings().ratslotse_db, einmal=True)
         try:
             if _andere_farbe_laeuft():
                 # Blau/Grün: Die laufenden Jobs gehören der Farbe, die gerade
@@ -183,7 +193,7 @@ def _eigene_recherchen_beenden() -> None:
     try:
         from kern.store import Store
 
-        store = Store(get_settings().ratslotse_db)
+        store = Store(get_settings().ratslotse_db, einmal=True)
         try:
             n = store.deep_jobs_als_fehler(ids)
         finally:
@@ -426,14 +436,14 @@ def health() -> Health:
     from council.store import CouncilStore
 
     try:
-        s = Store(settings.ratslotse_db)
+        s = Store(settings.ratslotse_db, einmal=True)
         s._conn.execute("SELECT 1")
         s.close()
     except Exception:
         return JSONResponse(  # pyright: ignore[reportReturnType] — siehe oben
             {"status": "error", "db": "ratslotse"}, status_code=503)
     try:
-        c = CouncilStore(settings.council_db)
+        c = CouncilStore(settings.council_db, einmal=True)
         c._conn.execute("SELECT 1")
         c.close()
     except Exception:
