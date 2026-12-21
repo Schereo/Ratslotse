@@ -205,6 +205,17 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
             Trichter("Meine Themen", ("topic_upcoming_shown", "topic_upcoming_opened")),
         ),
     ),
+    Messung(
+        key="themen-mail-kontext",
+        titel="Themen-Mail mit Kontext",
+        frage=("Öffnen mehr Leser*innen den Tagesordnungspunkt aus der Themen-Mail "
+               "als vorher?"),
+        ziel=("Beide Anteile steigen gegenüber der vorherigen Spanne: mehr "
+              "erreichte Konten klicken auf den Mail-Link, und je Einzel-Themen-Mail "
+              "kommen mehr Aufrufe zurück."),
+        pruefen_am="2027-02-01",
+        ergebnis="themen_mail_oeffnungen",
+    ),
 )}
 
 

@@ -333,6 +333,17 @@ def decision_href(decision_id: int) -> str:
     return f"/council/decision?id={decision_id}"
 
 
+def punkt_href(ksinr: int, item_number: str) -> str:
+    """Target URL of a single agenda item page (``/council/punkt``).
+
+    Mirrors ``punktHref`` in ``web/frontend/lib/routes.ts``. Mail callers must
+    check ``kern.features.an("punkt-seite")`` first and fall back to
+    ``sitzung_href(ksinr, [item_number])`` when the flag is off, so a mail
+    never lands on the redirect notice.
+    """
+    return f"/council/punkt?ksinr={int(ksinr)}&top={quote(str(item_number).strip(), safe='')}"
+
+
 def sitzung_href(ksinr: int, tops: list[str] | None = None) -> str:
     """Ziel einer Tagesordnungs-Meldung — die Sitzung in der App (30a, Grenze 4).
 
