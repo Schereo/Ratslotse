@@ -131,13 +131,13 @@ def test_process_classification_and_rusage_units(monkeypatch):
     ) == ("frontend", "next-gruen")
     # Real crontab forms (relative path after space, python3, and sh -c wrapper must NOT double-count).
     assert sm.classify_process(".venv/bin/python scripts/weekly_enrich.py", "python") == ("cron", "weekly_enrich.py")
-    assert sm.classify_process("/home/u/app/.venv/bin/python3 scripts/check_protocols.py", "python3") == ("cron", "check_protocols.py")
+    assert sm.classify_process("/app/.venv/bin/python3 scripts/check_protocols.py", "python3") == ("cron", "check_protocols.py")
     assert sm.classify_process(
         "/bin/sh -c cd ~/app && .venv/bin/python scripts/weekly_enrich.py", "sh"
     ) == ("other", "sh")
     # Incus dev container processes must never be counted as Prod api/frontend.
     assert sm.classify_process(
-        "/home/u/app/.venv/bin/uvicorn app.main:app --port 8001",
+        "/app/.venv/bin/uvicorn app.main:app --port 8001",
         "uvicorn",
         f"/lxc.payload.dev/system.slice/{api_unit_blau}",
     ) == ("dev", "dev:api")
