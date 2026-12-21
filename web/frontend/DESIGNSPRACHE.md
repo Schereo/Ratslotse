@@ -595,7 +595,8 @@ iOS-Schrift.
   - **Zum Weiterlesen:** je Kapitel eine Kachel mit seinem Bild oder, ohne
     Bild, seiner sprechendsten Zahl (`Chapter.fact`) auf der Bühnenfarbe,
     darunter Titel und Frage. Vier je Zeile, drei bei drei Kapiteln, zwei auf
-    dem Handy. Ein Tipp öffnet den Text in voller Breite **unter der Zeile
+    dem Handy. **Jede Zeile ist voll:** Geht die Zahl nicht auf, nehmen einzelne
+    Kacheln zwei Spalten, zuerst solche mit Bild (`breiteKacheln`). Ein Tipp öffnet den Text in voller Breite **unter der Zeile
     seiner Kachel**, ab `@4xl` in zwei Spalten, eines zur Zeit;
     `#kapitel-<key>` öffnet sein Kapitel. Geschlossene Kapitel bleiben im
     Dokument. **Nur echte Bilder:** eine Seite aus einer Anlage oder ein frei
