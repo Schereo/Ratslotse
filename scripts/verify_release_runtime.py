@@ -229,6 +229,29 @@ def _under(path: Path, root: Path) -> bool:
     return True
 
 
+# Dauerdienste dieses Checkouts, die der Deploy NICHT stoppt. Sie öffnen keinen
+# Store; auf ihr Ende zu warten heißt, nie zu deployen. Seit 21.12.2026, 08:40
+# lief ratslotse-ml (#2245, deploy/ml/) als `python -m council.ml_server` aus
+# ~/app, und jeder Prod-Deploy brach mit „PID 364170 (python)" ab — nach dem
+# API-Stopp hätte dieselbe Prüfung die Barriere stehen lassen (Prod 500).
+DAUERDIENSTE = ("council.ml_server",)
+
+
+def _modul(args: list[str]) -> str | None:
+    """Das Modul hinter `python -m …`, sonst ``None``."""
+    for index, argument in enumerate(args[:-1]):
+        if argument == "-m":
+            return args[index + 1]
+    return None
+
+
+def _ist_dauerdienst(args: list[str]) -> bool:
+    if _modul(args) in DAUERDIENSTE:
+        return True
+    pfade = tuple(modul.replace(".", "/") + ".py" for modul in DAUERDIENSTE)
+    return any(Path(argument).as_posix().endswith(pfade) for argument in args[1:3])
+
+
 def running_repo_python_processes(
     root: Path,
     proc_root: Path = Path("/proc"),
@@ -278,6 +301,8 @@ def running_repo_python_processes(
         ist_api = any("uvicorn" in Path(a).name.lower() for a in args[:2])
         if ignore_api and ist_api:
             continue
+        if _ist_dauerdienst(args):
+            continue
         belongs_to_repo = _under(cwd, root)
         if not belongs_to_repo:
             for argument in args:
@@ -289,7 +314,7 @@ def running_repo_python_processes(
             continue
         label = "uvicorn" if ist_api else next(
             (Path(argument).name for argument in args[1:] if argument.endswith(".py")),
-            Path(args[0]).name,
+            _modul(args) or Path(args[0]).name,
         )
         found.append((pid, label))
     return sorted(found)
