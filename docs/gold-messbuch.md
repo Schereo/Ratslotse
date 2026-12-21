@@ -1505,7 +1505,7 @@ blieb unberührt).
 
 Die Messvariante `council/qa_agent.py` (nur mit `COUNCIL_QA_AGENT=1`) lässt
 alles bis zum Prompt, wie es ist: dieselbe Analyse, dieselbe Suche, derselbe
-Antwort-Prompt. Dazu kommen ein Absatz Regeln und zwölf Werkzeuge. Reicht der
+Antwort-Prompt. Dazu kommen ein Absatz Regeln und 13 Werkzeuge. Reicht der
 Kontext, antwortet das Modell sofort; sonst schlägt es nach (höchstens fünf
 Modellaufrufe, acht Werkzeugaufrufe) und schreibt die Antwort selbst.
 
