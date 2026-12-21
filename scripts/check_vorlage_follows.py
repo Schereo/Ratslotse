@@ -17,10 +17,7 @@ Täglich per Cron, nach check_protocols.
 from __future__ import annotations
 
 import json
-import os
 import sys
-from datetime import date
-from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from dotenv import load_dotenv
 load_dotenv(ROOT / ".env")
 
-from council import stammdaten
+from council import stammdaten, vorgang_mail
 from council.scraper import CouncilScraper
 from council.store import CouncilStore
 from kern import notify
@@ -37,42 +34,13 @@ from kern.store import Store
 
 RATSLOTSE_DB = ROOT / "data" / "ratslotse.sqlite"
 COUNCIL_DB = ROOT / "data" / "council.sqlite"
-APP_URL = os.environ.get("APP_BASE_URL", "https://ratslotse.de").rstrip("/")
 
 
 def signature(rows: list[dict]) -> list[str]:
     """Fingerabdruck je Station — muss zum Backend passen (routers/council.py,
     _stations_signature). Datum, Gremium, Ergebnis: Eine Station gilt auch dann
     als neu, wenn nur das Ergebnis nachgetragen wurde — genau darauf wartet man."""
-    return [f"{r.get('date') or ''}|{r.get('committee') or ''}|{r.get('result') or ''}" for r in rows]
-
-
-def _label(station: str) -> str:
-    """„2026-08-13|Verkehrsausschuss|angenommen" → lesbare Zeile."""
-    iso, committee, result = (station.split("|") + ["", "", ""])[:3]
-    tag = ""
-    if iso:
-        try:
-            tag = date.fromisoformat(iso[:10]).strftime("%d.%m.%Y")
-        except ValueError:
-            tag = iso
-    teile = [t for t in (committee, tag) if t]
-    kopf = " am ".join(teile) if len(teile) == 2 else (teile[0] if teile else "Neue Station")
-    return f"{kopf} — {result}" if result else f"{kopf} (Termin steht, Ergebnis folgt)"
-
-
-def _message(follow: dict, neu: list[str], app_url: str) -> str:
-    # Titel, Nummer und Stationen stammen aus dem Ratsinformationssystem —
-    # fremder Text, ins HTML der Mail nur maskiert (F26).
-    zeilen = "".join(f"<li>{escape(_label(s))}</li>" for s in neu)
-    title = escape(str(follow.get("title") or follow.get("template_number") or "Verfolgter Vorgang"))
-    nr = f" ({escape(str(follow['template_number']))})" if follow.get("template_number") else ""
-    return (
-        f"<p>Es gibt Neues zu einem Vorgang, den du verfolgst:</p>"
-        f"<p><b>{title}</b>{nr}</p>"
-        f"<ul>{zeilen}</ul>"
-        f'<p><a href="{app_url}">Vorgang in Ratslotse ansehen</a></p>'
-    )
+    return [vorgang_mail.kennung(r) for r in rows]
 
 
 def main() -> dict:
@@ -90,11 +58,13 @@ def main() -> dict:
     kvonrs = sorted({f["kvonr"] for f in follows})
     print(f"{len(follows)} Follow(s) auf {len(kvonrs)} Vorgang/Vorgänge.")
     aktuell: dict[int, list[str]] = {}
+    stationen: dict[int, list[dict]] = {}
     fehler = 0
     for kvonr in kvonrs:
         try:
             rows = stammdaten.fetch_beratungsfolge(scraper, kvonr)
             council.save_beratungen(kvonr, rows)
+            stationen[kvonr] = rows
             aktuell[kvonr] = signature(rows)
         except Exception as exc:  # noqa: BLE001 — ein kaputter Vorgang stoppt den Lauf nicht
             fehler += 1
@@ -117,9 +87,8 @@ def main() -> dict:
             # Design 30a (N4): einreihen statt senden — sonst gälten weder
             # Nachtruhe noch Tagesgrenze, und der Schalter „Verfolgte Vorgänge"
             # in „Mein Konto" hätte keine Wirkung.
-            title = f"{f.get('template_number') or 'Dein Vorgang'}: neue Station"
-            if not notify.einreihen(ratslotse, f["owner_id"], notify.N4_VORGANG, title,
-                                    _message(f, neu, f"{APP_URL}/topics"), "/topics"):
+            title, body = vorgang_mail.vorgang(f, neu, stationen.get(f["kvonr"], []), council)
+            if not notify.einreihen(ratslotse, f["owner_id"], notify.N4_VORGANG, title, body, "/topics"):
                 # Anlass abgeschaltet — Stand trotzdem fortschreiben, sonst
                 # käme beim Einschalten die ganze Historie auf einmal.
                 ratslotse.mark_vorlage_follow_notified(f["id"], json.dumps(jetzt, ensure_ascii=False))

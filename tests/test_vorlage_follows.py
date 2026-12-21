@@ -102,9 +102,9 @@ def test_neue_station_wird_gemeldet_und_dann_nicht_mehr(dbs):
         stats = mod.main()
     assert stats["Benachrichtigungen"] == 1
     html = _letzte_meldung(ratslotse_db)
-    assert "Rat am 20.02.2026 — beschlossen" in html
-    # Die schon bekannte Station taucht in der Meldung NICHT auf.
-    assert "Verkehrsausschuss" not in html
+    # Nur die unbekannte Station ist als neu markiert.
+    assert html.count("· neu") == 1 and "Rat · beschlossen · neu" in html
+    assert "Verkehrsausschuss" in html
 
     with patch.object(mod.stammdaten, "fetch_beratungsfolge", return_value=_rows(neu)), \
          patch("kern.delivery.deliver_message") as deliver2:
@@ -146,7 +146,7 @@ def test_abruf_fehler_meldet_nichts_und_friert_den_stand_nicht_ein(dbs):
     with patch.object(mod.stammdaten, "fetch_beratungsfolge", return_value=_rows(neu)), \
          patch("kern.delivery.deliver_message"):
         assert mod.main()["Benachrichtigungen"] == 1
-    assert "Rat am 20.02.2026" in _letzte_meldung(ratslotse_db)
+    assert "Rat · beschlossen · neu" in _letzte_meldung(ratslotse_db)
 
 
 def test_gesperrtes_konto_bekommt_keine_post(dbs):
@@ -164,9 +164,3 @@ def test_gesperrtes_konto_bekommt_keine_post(dbs):
     deliver.assert_not_called()
     assert stats["Benachrichtigungen"] == 0
     assert _offene_meldungen(ratslotse_db) == 0
-
-
-def test_label_ohne_ergebnis_sagt_dass_es_noch_aussteht(dbs):
-    mod, _, _ = dbs
-    assert mod._label("2026-02-20|Rat|") == "Rat am 20.02.2026 (Termin steht, Ergebnis folgt)"
-    assert mod._label("|Rat|angenommen") == "Rat — angenommen"
