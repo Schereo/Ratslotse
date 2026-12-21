@@ -1461,3 +1461,34 @@ bis fünf Stellen dazu — die Goldstelle bei keiner.
 - Offen und Tims Entscheidung: Bau auf dev und Prod (dann als Schritt im
   Wochenlauf), der Schalter auf Prod, und ob die schnelle Frage den Index
   bekommt — dort zählen die 3 bis 4 Sekunden mehr.
+
+### Nachschärfung (21.12.2026 abends)
+
+Diagnose der 21 Fehlschläge @10: Bei 9 wählt Stufe 1 das Dokument nicht, bei
+12 ist es gewählt — aber bei 9 davon kommt die Goldstelle **gar nicht in den
+60er-Pool**, den der Cross-Encoder liest (BM25 findet sie nicht; nur 3 sind
+im Pool und werden zu tief gereiht). Drei Gegenmittel gemessen:
+
+| Stelle, 51 Fragen | @1 | @3 | @5 | @10 | MRR |
+|---|---:|---:|---:|---:|---:|
+| Stand #2280 | 15 | 24 | 26 | 30 | 0,38 |
+| + Fachwörter in den Begriffen | 17 | 24 | **28** | **33** | **0,43** |
+| statt dessen Pool-Quote je Dokument | 12 | 21 | 25 | 28 | |
+| Fachwörter, 2. Fassung („zusätzlich“, 5–10 Begriffe) | 16 | 24 | 27 | 31 | 0,41 |
+
+- **Fachwörter (übernommen):** Die Facetten-Zerlegung (`deep_decomposition`)
+  ergänzt die Fachwörter, mit denen ein Gutachten Alltagssprache ausdrückt.
+  Gewinnt 7 Fälle (»seltene Ereignisse«, Stellplatznachweis/NBauO, die
+  CO₂-Frage aus dem Antwort-Rückschritt), verliert 4, in denen das Modell
+  naheliegende Wörter durch Jargon ersetzt. Die 2. Fassung („ergänze
+  zusätzlich, ersetze nicht“, mehr Begriffe) verwässert BM25 — verworfen.
+  Seiteneffekt auf die übrigen Kanäle der Gründlichen Recherche, 12
+  Deep-Gold-Fragen: Kandidaten 315 → 312, Debatten/Presse/Geld unverändert.
+- **Pool-Quote je Dokument (verworfen):** Jedes gewählte Dokument stellt
+  gleich viele BM25-Kandidaten. Schlechter — die Quote verdrängt gute
+  globale Kandidaten durch schwache aus kleinen Dokumenten.
+- **Tabellen-Köpfe (übernommen, ohne Recall-Effekt):** Zahlenlastige Stellen
+  tragen jetzt die Tabellenüberschrift ihres Kapitels („Tabelle 2:
+  Armutsschwellen 2021 … — 1.145 …“, 400 Stellen im Bestand, `VERSION 3`).
+  Am Gold ändert das nichts (nur 2 Fehlschläge waren Tabellen ohne Kopf),
+  aber ein zitiertes Zahlenblatt sagt im Bericht jetzt, wovon es handelt.
