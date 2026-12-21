@@ -6719,6 +6719,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     q, topic=" — ".join(t for t in (_ta.get("title"), _ta.get("description")) if t),
                     parts=_ta.get("teile"), verlauf=verlauf)
                 zeiten["themenseite"] = analyse is not None
+                if analyse is not None:
+                    zeiten["analyse_weg"] = analyse.get("weg")
             if analyse is None:
                 analyse = qa.analyse_query(q, verlauf=verlauf_analyse, orte=orte, themen=themen)
             expanded, typ = analyse["terms"], analyse["kind"]

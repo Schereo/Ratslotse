@@ -118,7 +118,8 @@ export function GespraecheCard() {
           übrigen Entscheidungen über die eigenen Daten. */}
       <p className="mt-4 border-t border-border/60 pt-3 text-xs leading-relaxed text-muted-foreground">
         Fragen an den Rat gehen an KI-Modelle in Rechenzentren in der EU <EuFlagge />,
-        vermittelt über OpenRouter (USA) — bitte keine personenbezogenen Daten eingeben.
+        vermittelt über OpenRouter (USA). Auf Themenseiten ordnet vorab ein Modell in den USA
+        die Frage ein. Bitte keine personenbezogenen Daten eingeben.
       </p>
     </Card>
   );

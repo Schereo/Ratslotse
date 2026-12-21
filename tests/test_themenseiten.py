@@ -564,32 +564,103 @@ def _model_says(monkeypatch, content: str) -> list[dict]:
     return calls
 
 
-def test_topic_page_analysis_reads_the_judgement_and_searches_decisions_only(monkeypatch):
-    """The short analysis of a question asked on a topic page
-    (``qa.analyse_topic_question``): only an explicit ``false`` sends a
-    question away, and its plan must be a VALID one — an invalid plan switches
-    the general press and debate search back on, which cost the whole gain
-    when this was built (21.12.2026)."""
+def _decision_says(monkeypatch, result):
     from council import qa
 
-    _model_says(monkeypatch, '{"zum_thema": false, "question": "Was kostet das Stadion?", '
-                             '"terms": "Stadion Kosten", "kind": "money", "eng": true}')
-    fremd = qa.analyse_topic_question("Was kostet das Stadion?", topic="Cäcilienbrücke")
+    calls: list[dict] = []
+
+    def decide(**kwargs):
+        calls.append(kwargs)
+        if isinstance(result, BaseException):
+            raise result
+        return result
+
+    qa._ANALYSE_CACHE.clear()
+    monkeypatch.setattr(qa.llm, "decide", decide)
+    return calls
+
+
+def test_topic_page_analysis_reads_the_judgement_and_searches_decisions_only(monkeypatch):
+    """Topic-page analysis runs ``llm.decide`` first and falls through to the
+    short chat analysis only when undecided, unclear, a party question or on
+    error; both paths emit a valid decisions-only plan."""
+    from council import qa
+    from kern import llm
+
+    # Confident no -> on_topic False, no chat call at all.
+    chat_calls = _model_says(monkeypatch, "{}")
+    dec_calls = _decision_says(monkeypatch, {
+        "zum_thema": {"type": "noul", "noul": 0.03},
+        "typ": {"type": "choice", "choice": "money"},
+        "eng": {"type": "noul", "noul": 0.9},
+        "unklar": {"type": "noul", "noul": 0.02},
+    })
+    fremd = qa.analyse_topic_question("Was kostet das Stadion?", topic="Cäcilienbrücke — Neubau")
     assert fremd["on_topic"] is False
-    assert (fremd["kind"], fremd["eng"], fremd["variants"]) == ("money", True, [])
-    plan = fremd["rechercheplan"]
+    assert fremd["weg"] == "entscheidung"
+    assert len(dec_calls) == 1 and chat_calls == []
+
+    # Confident yes -> typed result, valid decisions-only plan, no chat call;
+    # with history, the topic title is added to `terms`.
+    chat_calls = _model_says(monkeypatch, "{}")
+    dec_calls = _decision_says(monkeypatch, {
+        "zum_thema": {"type": "noul", "noul": 0.95},
+        "typ": {"type": "choice", "choice": "money"},
+        "eng": {"type": "noul", "noul": 0.85},
+        "unklar": {"type": "noul", "noul": 0.05},
+    })
+    ja = qa.analyse_topic_question("Was kostet das?", topic="Cäcilienbrücke — Neubau")
+    assert ja["on_topic"] is True
+    assert ja["weg"] == "entscheidung"
+    assert (ja["question"], ja["terms"], ja["kind"], ja["party"], ja["variants"],
+            ja["eng"], ja["unklar"]) == ("Was kostet das?", "Was kostet das?",
+                                         "money", None, [], True, False)
+    plan = ja["rechercheplan"]
     assert plan["valid"] is True
     assert qa.research_channel_enabled(plan, "decisions", fallback=False) is True
     assert qa.research_channel_enabled(plan, "press", fallback=True) is False
     assert qa.research_channel_enabled(plan, "debates", fallback=True) is False
+    assert len(dec_calls) == 1 and chat_calls == []
 
-    # A missing field is a yes: the page must not turn a reader away on a
-    # model that forgot a key.
+    mit_verlauf = qa.analyse_topic_question(
+        "Was kostet das?", topic="Cäcilienbrücke — Neubau",
+        verlauf=[{"question": "Wann wird gebaut?", "answer": "2027"}],
+    )
+    assert mit_verlauf["terms"] == "Was kostet das? Cäcilienbrücke"
+    assert mit_verlauf["weg"] == "entscheidung" and chat_calls == []
+
+    # Undecided (0.4), unclear (0.9), `typ` party, and `decide` raising ->
+    # each falls through to the chat path, whose stubbed answer comes back.
+    fallbacks = [
+        {"zum_thema": {"type": "noul", "noul": 0.4}, "typ": {"type": "choice", "choice": "topic"},
+         "eng": {"type": "noul", "noul": 0.1}, "unklar": {"type": "noul", "noul": 0.05}},
+        {"zum_thema": {"type": "noul", "noul": 0.9}, "typ": {"type": "choice", "choice": "topic"},
+         "eng": {"type": "noul", "noul": 0.1}, "unklar": {"type": "noul", "noul": 0.9}},
+        {"zum_thema": {"type": "noul", "noul": 0.9}, "typ": {"type": "choice", "choice": "party"},
+         "eng": {"type": "noul", "noul": 0.1}, "unklar": {"type": "noul", "noul": 0.05}},
+        llm.EntscheidungFehler("timeout"),
+    ]
+    for antwort in fallbacks:
+        chat_calls = _model_says(
+            monkeypatch,
+            '{"zum_thema": true, "question": "Wie steht die SPD zur Cäcilienbrücke?", '
+            '"terms": "Cäcilienbrücke SPD", "kind": "party", "party": "SPD", "eng": false}',
+        )
+        _decision_says(monkeypatch, antwort)
+        res = qa.analyse_topic_question("Wie steht die SPD dazu?", topic="Cäcilienbrücke — Neubau")
+        assert len(chat_calls) == 1
+        assert res["weg"] == "llm"
+        assert (res["kind"], res["party"], res["on_topic"]) == ("party", "SPD", True)
+
+    # On the chat path a missing field is a yes: the page must not turn a
+    # reader away on a model that forgot a key.
+    _decision_says(monkeypatch, llm.EntscheidungFehler("timeout"))
     _model_says(monkeypatch, '{"question": "Wann wird gebaut?", "terms": "Baubeginn", "kind": "history"}')
     assert qa.analyse_topic_question("Wann wird gebaut?", topic="Cäcilienbrücke")["on_topic"] is True
 
-    # No JSON: the caller takes the general analysis.
+    # No JSON on the LLM fallback -> caller takes the general analysis.
     _model_says(monkeypatch, "Das kann ich nicht beurteilen.")
+    _decision_says(monkeypatch, llm.EntscheidungFehler("timeout"))
     assert qa.analyse_topic_question("Wann wird gebaut?", topic="Cäcilienbrücke") is None
 
 
@@ -597,7 +668,7 @@ def test_question_block_sends_another_subject_on_and_lottis_window_does_not(tmp_
     """Asked in the question block of a topic page (``surface: page``), a
     question about something else ends with ``done.other_topic`` — no search,
     nothing stored. A hard exclusion of the dossier gets there without a model
-    call at all."""
+    call of either kind."""
     import json
 
     from app.deps import get_council_store
@@ -625,17 +696,23 @@ def test_question_block_sends_another_subject_on_and_lottis_window_does_not(tmp_
         client.post("/api/auth/register", json={
             "display_name": "Testkonto", "email": "frage@example.org", "password": "password123"})
 
-        calls = _model_says(monkeypatch, '{"zum_thema": false, "question": "Wann tagt der Rat?", '
-                                         '"terms": "Ratssitzung", "kind": "topic"}')
+        chat_calls = _model_says(monkeypatch, "{}")
+        dec_calls = _decision_says(monkeypatch, {
+            "zum_thema": {"type": "noul", "noul": 0.04},
+            "typ": {"type": "choice", "choice": "topic"},
+            "eng": {"type": "noul", "noul": 0.2},
+            "unklar": {"type": "noul", "noul": 0.05},
+        })
         events = ask(client, "Wann tagt der Rat das nächste Mal?", "page")
-        assert len(calls) == 1
+        assert len(dec_calls) == 1 and chat_calls == []
         assert not {"sources", "suggestions"} & {e["type"] for e in events}
         assert events[-1]["other_topic"] is True
         assert "conversation_id" not in events[-1]
 
-        calls = _model_says(monkeypatch, "{}")
+        chat_calls = _model_says(monkeypatch, "{}")
+        dec_calls = _decision_says(monkeypatch, {})
         events = ask(client, "Was wurde zum Marschwegstadion beschlossen?", "page")
-        assert calls == []
+        assert dec_calls == [] and chat_calls == []
         assert events[-1].get("other_topic") is True
 
         # Lotti's window on the same page answers anything: the same question

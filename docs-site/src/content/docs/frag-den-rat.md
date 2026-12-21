@@ -302,16 +302,30 @@ entity route `/council/thema?slug=<page_slug>` without introducing a new URL.
   include the dossier's title, description and milestones in the page context.
 - **The page's own question block (`screen.surface == "page"`):** Here the
   documents are fixed, so the general analysis (search variants, research
-  plan) is replaced by a short one, `council/qa.py::analyse_topic_question`
-  (prompt `qa_analysis_topic_page`, reasoning off): the standalone question,
-  terms, kind, `eng`, and whether the question means the topic at all. Its
-  plan searches the decisions only; press releases and speeches come from the
-  dossier. Measured 21.12.2026 on nine questions across the four pages: first
-  word after 2.3 s instead of 4.6 s (median; 2.0–4.9 s against 3.1–7.6 s). If the call fails, the general
-  analysis takes over. A question about another subject — judged by the
-  model, or matching `is_excluded_query` — is not answered there: the stream
-  ends with one sentence and `done.other_topic: true`, nothing is stored, and
-  the page offers the question page with the question carried over (activity
+  plan) is replaced by a two-step topic-page analysis in
+  `council/qa.py::analyse_topic_question`. First, OpenRouter's Decisions API
+  (`council/qa.py::TOPIC_DECISION_MODEL`, feature `qa_topic_decision`, under
+  the named US/ZDR exception in
+  [ADR 0002](/docs/adr/0002-dsgvo-provider-routing/#addendum-21122026-named-us-exception-for-topic-page-question-judgement))
+  judges `zum_thema`, `typ`, `eng`, and `unklar` in one fast call. Measured
+  21.12.2026 with `eval/run_themenseite_zuordnung.py` on 100 hand-labelled
+  cases: 0.2 s instead of 1.0 s (median), the same judgement as the LLM
+  analysis in all 100 (both miss four borderline sub-subjects and one
+  namesake), and 79 of 100 questions decided without the LLM call. First word
+  after 1.9 s instead of 3.1–3.8 s (median of twelve questions, two runs each
+  on the same local backend). When
+  that call is undecided, marks the input as unclear, classifies it as a
+  `party` question (which needs the party name extracted), or fails, the short
+  LLM analysis takes over (prompt `qa_analysis_topic_page`, reasoning off):
+  standalone question, terms, kind, `eng`, and whether the question means the
+  topic at all (measured 21.12.2026 on nine questions across the four pages:
+  first word after 2.3 s instead of 4.6 s median; 2.0–4.9 s against 3.1–7.6 s).
+  Both steps produce a valid decisions-only plan; press releases and speeches
+  come from the dossier. If both steps fail, the general analysis takes over. A
+  question about another subject — judged by the model, or matching
+  `is_excluded_query` — is not answered there: the stream ends with one
+  sentence and `done.other_topic: true`, nothing is stored, and the page offers
+  the question page with the question carried over (activity
   `themenakte_question_other`). Lotti's window on the same page is unchanged
   and answers anything.
 

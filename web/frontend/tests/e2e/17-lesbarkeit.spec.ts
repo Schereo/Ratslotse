@@ -141,7 +141,7 @@ for (const variante of [
         saves_conversations: null, conversations: [], total: 0, matches: 0, has_more: false,
       } }));
       await page.goto("/fragen");
-      const hinweis = page.getByText("Die KI läuft ausschließlich in Rechenzentren in der EU", { exact: false });
+      const hinweis = page.getByText("Die Antwort entsteht ausschließlich in Rechenzentren in der EU", { exact: false });
       await expect(hinweis).toBeVisible();
       await page.addStyleTag({ content: `html { font-size: ${variante.schrift * 100}% !important; }` });
       await vollstaendig(hinweis);
