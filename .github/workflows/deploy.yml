@@ -548,6 +548,30 @@ jobs:
             # (frontend-restart) schaltet ihn nur mit dieser Marke ein.
             touch web/frontend/.next-build/.geprueft
 
+      # ratslotse-ml (deploy/ml/) läuft dauerhaft aus ~/app und behält den
+      # Code, mit dem er gestartet wurde. Hat sich genau dieser Code geändert,
+      # startet der Schritt ihn neu (scripts/ml_dienst.py) — nach pip install,
+      # vor dem Umschalten, damit die neue API gleich den neuen Dienst trifft.
+      # Während der paar Sekunden rechnet die laufende API lokal. Ohne
+      # eingerichteten Dienst passiert nichts; scheitert der Neustart, rechnen
+      # die APIs lokal weiter, und der Deploy läuft trotzdem durch.
+      - name: ML-Dienst nachziehen
+        uses: ./.github/actions/ssh
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.VPS_SSH_PORT }}
+          proxy_host: ${{ secrets.VPS_PROXY_HOST }}
+          proxy_username: ${{ secrets.VPS_PROXY_USER }}
+          proxy_key: ${{ secrets.SSH_PRIVATE_KEY }}
+          known_hosts: ${{ secrets.VPS_KNOWN_HOSTS }}
+          proxy_port: ${{ secrets.VPS_SSH_PORT }}
+          script: |
+            cd ~/app
+            .venv/bin/python scripts/ml_dienst.py nachziehen \
+              || echo "::warning::ML-Dienst nicht auf dem neuen Stand, die APIs rechnen lokal (scripts/ml_dienst.py)."
+
       # OHNE AUSFALL: Die andere Farbe startet mit dem neuen Build, wird
       # gegen ihre eigene API geprüft (Rauchprobe, Startseite samt Skript),
       # dann stellt die Weiche um, und dieselbe Probe läuft noch einmal durch

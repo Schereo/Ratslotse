@@ -36,6 +36,25 @@ Das Skript lässt sich wiederholen; vorhandene Tokens bleiben.
 sudo bash /home/<user>/app/deploy/ml/einrichten.sh /home/<user>/app --rueckbau
 ```
 
+## Beim Deploy
+
+Der Dienst behält den Code, mit dem er gestartet wurde. `/health` nennt unter
+`code` die Repo-Dateien, die er geladen hat (nur `council/` und `kern/`), und
+einen Hash darüber. Der Prod-Deploy (`deploy.yml`, Schritt „ML-Dienst
+nachziehen", nach `pip install` und vor dem Umschalten) hasht dieselben Dateien
+auf der Platte (`scripts/ml_dienst.py nachziehen`) und startet den Dienst nur
+neu, wenn sie sich unterscheiden — dann rechnet die laufende API ein paar
+Sekunden lokal. Danach wartet er, bis der neue Prozess mit dem neuen Code und
+`auth=token` antwortet. Scheitert das, endet der Schritt mit einer Warnung und
+der Deploy läuft weiter.
+
+Damit nicht jede Änderung unter `council/` einen Neustart auslöst, lädt
+`council/__init__.py` Scraper und Store erst bei Bedarf: Der Dienst lädt rund
+zehn Repo-Module statt achtzig.
+
+`einrichten.sh` braucht es nur noch für Änderungen an Unit, Tokens oder der
+Freigabe für den Dev-Container.
+
 Fällt der Dienst im Betrieb aus, protokolliert `council/ml_client.py` eine
 gedrosselte Warnung und die Aufrufer fallen automatisch auf die lokale
 Inferenz zurück.

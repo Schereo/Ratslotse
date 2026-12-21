@@ -451,6 +451,18 @@ def test_long_running_ml_service_blocks_no_deploy(tmp_path):
         verify_no_cron_running(root, proc_root=proc_root)
 
 
+def test_deploy_brings_the_ml_service_up_to_date_before_switching():
+    """Nach pip install (neue Abhängigkeiten), vor beiden Umschalt-Wegen: Die
+    neue API soll gleich den neuen ML-Dienst treffen. Ein Scheitern darf den
+    Deploy nicht abbrechen — die APIs rechnen dann lokal."""
+    workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/deploy.yml").read_text()
+    schritt = workflow.index("scripts/ml_dienst.py nachziehen")
+    assert workflow.index("pip install -q -r requirements.txt") < schritt
+    assert schritt < workflow.index("name: Umschalten ohne Ausfall")
+    assert schritt < workflow.index("name: Cutover hinter der Wartungsbarriere")
+    assert "|| echo \"::warning::ML-Dienst" in workflow[schritt:schritt + 300]
+
+
 def test_workflow_checks_for_running_crons_before_the_barrier():
     """Der Wächter gehört vor Barriere und API-Stopp, sonst legt er Prod um."""
     workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/deploy.yml").read_text()
