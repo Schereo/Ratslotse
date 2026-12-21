@@ -67,6 +67,7 @@ WEICHE_WEB = "http://127.0.0.1:3000"
 #: So lange darf eine Farbe zum Hochfahren brauchen. Die API lädt beim Start
 #: Modelle und Datenbanken (gemessen auf dev: 10 bis 40 s).
 API_START_S = 180
+API_READY_S = 60
 WEB_START_S = 60
 #: Nach dem Umschalten bekommen laufende Anfragen so lange Zeit, auf der alten
 #: Farbe fertig zu werden, bevor sie stoppt. Ströme (Lotti) brechen danach ab,
@@ -169,7 +170,11 @@ def abruf(url: str, zeitlimit: float = 5,
                                     timeout=zeitlimit) as r:
             return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
     except urllib.error.HTTPError as e:
-        return e.code, {k.lower(): v for k, v in e.headers.items()}, b""
+        try:
+            body = e.read(4096)
+        except OSError:
+            body = b""
+        return e.code, {k.lower(): v for k, v in e.headers.items()}, body
     except (urllib.error.URLError, OSError):
         return 0, {}, b""
 
@@ -285,6 +290,15 @@ def deploy(build: Path | None, auslauf_s: float = AUSLAUF_S) -> int:
     if not warte_auf(neu.api + "/api/health", API_START_S, api_einheit):
         return neu_verwerfen(f"Die API ({neu.name}, :{neu.api_port}) kam nicht hoch.")
     print(f"API {neu.name} antwortet.")
+
+    if not warte_auf(neu.api + "/api/ready", API_READY_S, api_einheit):
+        r_status, _, r_body = abruf(neu.api + "/api/ready", 3)
+        detail = r_body[:300].decode("utf-8", errors="replace")
+        return neu_verwerfen(
+            f"Die API ({neu.name}, :{neu.api_port}) wurde nicht bereit "
+            f"(/api/ready HTTP {r_status}: {detail})."
+        )
+    print(f"API {neu.name} ist bereit.")
 
     # Erst die Probe gegen die neue Farbe: Bis hierher hat niemand sie gesehen.
     # 1 = Kern rot → nicht umschalten; 2 = nur Rand-Proben → umschalten, melden.

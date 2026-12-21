@@ -45,10 +45,11 @@ SCHUTZ = {
 #: Endpunkt fürs offene Netz; wer einen Endpunkt nachträglich schützt,
 #: streicht seine Zeile (sonst meldet der zweite Test sie als veraltet).
 OEFFENTLICH = {
-    # Betrieb: Der Health-Check ist das Deploy-Gate, die App-Konfiguration
-    # sagt einer alten App-Fassung, dass sie zu alt ist — beides muss ohne
-    # Konto gehen, sonst kann sich niemand mehr anmelden.
+    # Betrieb: Der Health-Check und die Bereitschaftsprobe sind die Deploy-Gates,
+    # die App-Konfiguration sagt einer alten App-Fassung, dass sie zu alt ist —
+    # alles muss ohne Konto gehen, sonst kann sich niemand mehr anmelden.
     ("get", "/api/health"),
+    ("get", "/api/ready"),
     ("get", "/api/app-config"),
 
     # Anmeldung selbst. Ein Konto zu verlangen, um sich anzumelden, ginge

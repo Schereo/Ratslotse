@@ -5,6 +5,7 @@ import ctypes
 import logging
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 import warnings
@@ -23,7 +24,7 @@ from pathlib import Path
 
 from kern.maintenance import WartungAktiv
 
-from .antworten import Health
+from .antworten import Health, Ready
 from .body_limit import AnfrageGroesseBegrenzen
 from .config import get_settings
 from .schemas import AppConfigOut, AppElectionOut
@@ -94,31 +95,78 @@ def _warm_models() -> None:
     import threading
 
     def _load() -> None:
+        warmup_ok = False
+        ml_ready = False
+        warmup_error: str | None = None
+        emb_mod: object | None = None
         try:
-            from council import embeddings as emb
-            from council.store import CouncilStore
+            from council import ml_client
 
-            # Ein hybrid_search wärmt ALLES auf dem Frage-Pfad: Embedder,
-            # Beschluss- und Vorlagen-Chunk-Matrix (kamen vorher erst bei der
-            # ersten Frage aus SQLite) sowie den FTS-Zugriff; rerank() den
-            # Cross-Encoder.
-            store = CouncilStore(get_settings().council_db, einmal=True)
-            try:
-                emb.hybrid_search(store, "warmup", "warmup", top_k=1, pool=2)
-                # Die Zusatzkanäle haben EIGENE Matrizen (Presse, 42k
-                # Wortbeiträge, Anlagen), die hybrid_search nicht anfasst —
-                # ungewärmt zahlt sie die erste Frage nach jedem Deploy.
-                for laden in (emb.search_presse, emb.search_wortbeitraege):
-                    try:
-                        laden(store, "warmup", "warmup")
-                    except Exception:  # noqa: BLE001 — Kanal fehlt/leer: egal
-                        pass
-            finally:
-                store.close()
-            emb.rerank("warmup", [(0, "warmup")])
-        except Exception:  # noqa: BLE001
-            pass
+            ml_configured = bool(ml_client.configured_url())
+            if ml_configured:
+                ml_health: dict[str, object] | None = None
+                for attempt in range(5):
+                    ml_health = ml_client.remote_health()
+                    if ml_health and ml_health.get("ok"):
+                        break
+                    if attempt < 4:
+                        time.sleep(1.5)
+                ml_ready = bool(ml_health and ml_health.get("ok"))
+            else:
+                ml_ready = True
+
+            if ml_configured and not ml_ready:
+                warmup_error = "ml_unavailable"
+                logger.warning(
+                    "Modell-Warmup übersprungen: konfigurierter ML-Dienst nicht bereit; "
+                    "lokaler Fallback wird nicht geladen."
+                )
+            else:
+                from council import embeddings as emb
+                from council.store import CouncilStore
+
+                emb_mod = emb
+                # Ein hybrid_search wärmt ALLES auf dem Frage-Pfad: Embedder,
+                # Beschluss- und Vorlagen-Chunk-Matrix (kamen vorher erst bei der
+                # ersten Frage aus SQLite) sowie den FTS-Zugriff; rerank() den
+                # Cross-Encoder.
+                store = CouncilStore(get_settings().council_db, einmal=True)
+                try:
+                    emb.hybrid_search(store, "warmup", "warmup", top_k=1, pool=2)
+                    # Die Zusatzkanäle haben EIGENE Matrizen (Presse, 42k
+                    # Wortbeiträge, Anlagen), die hybrid_search nicht anfasst —
+                    # ungewärmt zahlt sie die erste Frage nach jedem Deploy.
+                    for laden in (emb.search_presse, emb.search_wortbeitraege):
+                        try:
+                            laden(store, "warmup", "warmup")
+                        except Exception as exc:  # noqa: BLE001 — Kanal fehlt/leer: egal
+                            logger.debug("Warmup-Zusatzkanal %s übersprungen: %s", laden.__name__, exc)
+                finally:
+                    store.close()
+                emb.rerank("warmup", [(0, "warmup")])
+                if ml_configured:
+                    post_health = ml_client.remote_health()
+                    ml_ready = bool(post_health and post_health.get("ok"))
+                warmup_ok = True
+        except Exception as exc:  # noqa: BLE001
+            warmup_error = type(exc).__name__
+            logger.warning("Modell-Warmup fehlgeschlagen (%s): %s", warmup_error, exc)
         finally:
+            if emb_mod is None:
+                emb_mod = sys.modules.get("council.embeddings")
+            local_fallback_loaded = bool(
+                emb_mod is not None
+                and (
+                    getattr(emb_mod, "_model", None) is not None
+                    or getattr(emb_mod, "_reranker", None) is not None
+                )
+            )
+            system_monitor.record_warmup_result(
+                ok=warmup_ok,
+                ml_ready=ml_ready,
+                local_fallback_loaded=local_fallback_loaded,
+                error=warmup_error,
+            )
             if sys.platform == "linux":
                 try:
                     from council import ml_client
@@ -450,6 +498,81 @@ def health() -> Health:
         return JSONResponse(  # pyright: ignore[reportReturnType] — siehe oben
             {"status": "error", "db": "council"}, status_code=503)
     return {"status": "ok"}
+
+
+@app.get("/api/ready")
+def ready() -> Ready:
+    from council import ml_client
+    from council.store import CouncilStore
+    from kern.store import Store
+
+    ws = system_monitor.warmup_status()
+    warmup_done = bool(ws.get("warmup_done"))
+    emb = sys.modules.get("council.embeddings")
+    live_fallback = bool(
+        emb is not None
+        and (
+            getattr(emb, "_model", None) is not None
+            or getattr(emb, "_reranker", None) is not None
+        )
+    )
+    local_fallback_loaded = bool(ws.get("local_fallback_loaded") or live_fallback)
+    ml_configured = bool(ml_client.configured_url())
+    ml_ready = bool(ws.get("ml_ready")) if ml_configured else bool(ws.get("ok"))
+
+    current_settings = get_settings()
+    try:
+        s = Store(current_settings.ratslotse_db, einmal=True)
+        try:
+            s._conn.execute("SELECT 1")
+        finally:
+            s.close()
+        c = CouncilStore(current_settings.council_db, einmal=True)
+        try:
+            c._conn.execute("SELECT 1")
+        finally:
+            c.close()
+    except Exception:
+        return JSONResponse(  # pyright: ignore[reportReturnType] — siehe health()
+            {
+                "status": "degraded",
+                "warmup_done": warmup_done,
+                "ml_ready": False,
+                "local_fallback_loaded": local_fallback_loaded,
+            },
+            status_code=503,
+        )
+
+    if not warmup_done:
+        return JSONResponse(  # pyright: ignore[reportReturnType] — siehe health()
+            {
+                "status": "warming",
+                "warmup_done": False,
+                "ml_ready": False,
+                "local_fallback_loaded": local_fallback_loaded,
+            },
+            status_code=503,
+        )
+
+    healthy = bool(ws.get("ok")) and (
+        not ml_configured or (ml_ready and not local_fallback_loaded)
+    )
+    if healthy:
+        return {
+            "status": "ready",
+            "warmup_done": True,
+            "ml_ready": ml_ready,
+            "local_fallback_loaded": local_fallback_loaded,
+        }
+    return JSONResponse(  # pyright: ignore[reportReturnType] — siehe health()
+        {
+            "status": "degraded",
+            "warmup_done": True,
+            "ml_ready": ml_ready,
+            "local_fallback_loaded": local_fallback_loaded,
+        },
+        status_code=503,
+    )
 
 
 def _naechste_wahl() -> AppElectionOut | None:

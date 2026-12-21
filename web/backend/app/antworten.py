@@ -1081,6 +1081,13 @@ class Health(TypedDict):
     status: str
 
 
+class Ready(TypedDict):
+    status: str
+    warmup_done: bool
+    ml_ready: bool
+    local_fallback_loaded: bool
+
+
 class SourceCheck(TypedDict):
     status: str
     checked_seconds_ago: int
