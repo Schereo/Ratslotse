@@ -700,7 +700,7 @@ Ausschuss-Abos liegen daneben in `committee_subscriptions`.
 
 | Endpunkt | Zweck |
 |---|---|
-| `GET /api/topics` | Themen inkl. Trefferzahl, jüngstem Treffer und `unread_count` |
+| `GET /api/topics` | Themen inkl. Trefferzahl, jüngstem Treffer, `unread_count` und `upcoming` (kommende Tagesordnungspunkte) |
 | `POST /api/topics` · `PUT /api/topics/{id}` · `DELETE /api/topics/{id}` | anlegen, ändern, löschen |
 | `GET /api/topics/suggestions` | anklickbare Vorschläge aus echten Entitäten mit jüngster Ratsaktivität (Ähnlichkeits-Dedupe gegen vorhandene Themen) |
 | `GET /api/topics/{id}/decisions` | gematchte Beschlüsse mit Score |
@@ -714,6 +714,15 @@ Der **„Neu"-Zähler** speist sich aus `topic_hits_seen` (`owner_id`, `topic_id
 Navigation pollt `unread-count` im Minutentakt und zeigt die Zahl an „Meine
 Themen" bzw. einen orangen Punkt am Themen-Tab; das Öffnen der Beschlussliste
 eines Themas ruft `/seen` (`components/nav.tsx`).
+
+**„Steht an"** oben auf jeder Themenkarte kommt aus `upcoming`: die Punkte
+kommender Sitzungen (heute eingeschlossen), die die Tagesordnungs-Klassifikation
+dem Thema zugeordnet hat (`council_agenda_matches`, dieselben Zeilen wie
+„n zu deinen Themen" in der Sitzungsliste). Datum, Uhrzeit, Gremium und Titel
+liefert der Rats-Store (`kommende_punkte`); jede Zeile führt in die Sitzung,
+aufgeklappt am Punkt. Ein **neu angelegtes** Thema bekommt dort erst Treffer,
+wenn sich die Tagesordnung der Sitzung ändert — der Wächter klassifiziert je
+Konto nur einen neuen Tagesordnungsstand (`council_agenda_classified`).
 
 Wie Themen gegen Tagesordnungen und Beschlüsse gematcht werden, steht in
 [KI-Pipeline](/docs/ki-pipeline/) und

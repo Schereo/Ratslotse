@@ -9,6 +9,7 @@ import { api, ApiError } from "@/lib/api";
 import { vertrag } from "@/lib/vertrag";
 import { Topic } from "@/lib/types";
 import { wirdNochGezaehlt } from "@/lib/themen-zaehlung";
+import { reportUiEvent } from "@/lib/ui-events";
 import {
   Button, CardListSkeleton, EmptyState, ErrorState, Input, PageHeader, Textarea, toast,
 } from "@/components/ui";
@@ -70,6 +71,18 @@ export function TopicsView() {
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /* Nenner der Messung `themen-steht-an`: einmal je Besuch, sobald eine Karte
+     „Steht an" trägt — ohne ihn sagt die Zahl der geöffneten Punkte nichts. */
+  const stehtAnGemeldet = useRef(false);
+  useEffect(() => {
+    const daten = topicsQuery.data;
+    if (stehtAnGemeldet.current || !Array.isArray(daten)) return;
+    if (daten.some((t) => (t.upcoming ?? []).length > 0)) {
+      stehtAnGemeldet.current = true;
+      reportUiEvent("topic_upcoming_shown");
+    }
+  }, [topicsQuery.data]);
 
   const suggestionsQuery = useQuery({
     queryKey: ["topic-suggestions"],

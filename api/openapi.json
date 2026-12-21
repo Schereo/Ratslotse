@@ -46905,6 +46905,14 @@
             "default": 0,
             "title": "Unread Count",
             "type": "integer"
+          },
+          "upcoming": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/TopicUpcomingOut"
+            },
+            "title": "Upcoming",
+            "type": "array"
           }
         },
         "required": [
@@ -46991,6 +46999,47 @@
           "districts"
         ],
         "title": "TopicSuggestions",
+        "type": "object"
+      },
+      "TopicUpcomingOut": {
+        "description": "An agenda item of a coming session that matches the topic — \"Steht an\"\non the topic card.\n\nSame source as \"n zu deinen Themen\" in the session list\n(``council_agenda_matches``). Until 12/2026 \"Meine Themen\" only knew what\nhad been decided; whoever wanted to know whether a topic comes up today\nhad to go through every session (Tim, 21.12.2026).",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "session_time": {
+            "title": "Session Time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ksinr",
+          "item_number",
+          "title",
+          "committee",
+          "session_date"
+        ],
+        "title": "TopicUpcomingOut",
         "type": "object"
       },
       "TourUpdate": {
