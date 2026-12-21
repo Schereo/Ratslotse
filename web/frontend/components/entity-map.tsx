@@ -5,7 +5,6 @@ import type { Map as LeafletMap, TileLayer } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { EntityGeo } from "@/lib/types";
 import { basemapUrl } from "@/lib/basemap";
-import { cn } from "@/lib/utils";
 
 // Minimalist CARTO basemaps that match the clean look of the site — light "Positron"
 // and dark "Dark Matter", swapped live with the site theme. (Replaces the busy default
@@ -22,7 +21,7 @@ const TILES = {
  *  surroundings, a single structure drawn by hand needs more. */
 export function EntityMap({ geo, name, maxZoom = 15, className }: {
   geo: EntityGeo; name: string; maxZoom?: number;
-  /** Height and radius where the default box does not fit. */
+  /** Height and frame, where the map is part of a larger card. */
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -81,7 +80,7 @@ export function EntityMap({ geo, name, maxZoom = 15, className }: {
   return (
     <div
       ref={ref}
-      className={cn("h-64 w-full overflow-hidden rounded-lg border border-border", className)}
+      className={className ?? "h-64 w-full overflow-hidden rounded-lg border border-border"}
       aria-label={`Karte: ${name}`}
     />
   );

@@ -26167,12 +26167,16 @@ export interface components {
         /**
          * ThemenakteBild
          * @description One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.
+         *     ``v`` changes with the picture behind the number and belongs in the
+         *     address (``&v=``), because the browser keeps the answer for a month.
          */
         ThemenakteBild: {
             /** Alt */
             alt: string;
             /** Hell */
             hell: boolean;
+            /** Kurz */
+            kurz: string | null;
             /**
              * ThemenakteBildnachweis
              * @description Who made the pictures and which template carries them — or, at one
@@ -26186,6 +26190,8 @@ export interface components {
             } | null;
             /** Nr */
             nr: number;
+            /** V */
+            v: string;
         };
         /**
          * ThemenakteBildnachweis
@@ -26228,6 +26234,8 @@ export interface components {
             anstehend: components["schemas"]["ThemenakteAnstehend"][];
             /** Beispielfragen */
             beispielfragen: string[];
+            /** Beispielfragen Kurz */
+            beispielfragen_kurz: string[];
             /** Bilder */
             bilder: components["schemas"]["ThemenakteBild"][];
             /**
@@ -26262,16 +26270,22 @@ export interface components {
             } | null;
             /** Description */
             description: string;
+            /** Frage Zu */
+            frage_zu: string | null;
             /**
              * ThemenakteParteien
-             * @description „Stimmen aus dem Rat“: the parties and groups across all debates of
-             *     the reading register (``debatten``, ``von``–``bis`` as years).
+             * @description „Wer wofür stand“: the parties and groups across all debates of the
+             *     reading register (``debatten``, ``von``–``bis`` as years), and the
+             *     council's questions they answered (``fragen``; empty where none are
+             *     curated).
              */
             fraktionen: {
                 /** Bis */
                 bis: string;
                 /** Debatten */
                 debatten: number;
+                /** Fragen */
+                fragen: components["schemas"]["ThemenakteParteiFrage"][];
                 /** Gruppen */
                 gruppen: components["schemas"]["ThemenaktePartei"][];
                 /** Von */
@@ -26318,41 +26332,48 @@ export interface components {
             kurzfassung: string[];
             /**
              * ThemenakteLage
-             * @description The place of a topic page, drawn by hand: the centre and the outline.
-             *     Has the shape of ``EntityGeo``, with the outline spelled out.
+             * @description The place of a topic page: the centre and the outline, drawn by hand
+             *     or taken from a development plan. Has the shape of ``EntityGeo``, with the
+             *     outline spelled out.
              */
             lage: {
                 geojson: components["schemas"]["ThemenakteUmriss"];
                 /** Lat */
                 lat: number;
+                /** Legende */
+                legende: string | null;
                 /** Lon */
                 lon: number;
             } | null;
             /** Leitsatz */
             leitsatz: string | null;
-            /** Meilensteine */
-            meilensteine: components["schemas"]["ThemenakteMeilenstein"][];
             /** Page Slug */
             page_slug: string;
             /** Phasen */
             phasen: components["schemas"]["ThemenaktePhase"][];
+            /** Projekt Label */
+            projekt_label: string;
             /** Stand */
             stand: string | null;
+            /** Stand Aktuell */
+            stand_aktuell: string | null;
             /** Stand Label */
             stand_label: string | null;
             /** Status Label */
             status_label: string | null;
             /** Steckbrief */
             steckbrief: components["schemas"]["ThemenakteFakt"][];
-            /** Streitpunkte */
-            streitpunkte: components["schemas"]["ThemenakteStreitpunkt"][];
             /** Teilthemen */
             teilthemen: components["schemas"]["ThemenakteTeilthema"][];
+            /** Titelbild */
+            titelbild: number | null;
             /** Title */
             title: string;
             /** Verschiebungen */
             verschiebungen: components["schemas"]["ThemenakteVerschiebung"][];
             zaehler: components["schemas"]["ThemenakteZaehler"];
+            /** Zeitstrahl */
+            zeitstrahl: components["schemas"]["ThemenakteStrahlJahr"][];
         };
         /**
          * ThemenakteEintrag
@@ -26535,20 +26556,37 @@ export interface components {
             satz: string;
         };
         /**
+         * ThemenakteKachelFakt
+         * @description What a chapter tile shows where there is no picture: one short figure
+         *     or date from the chapter's text and what it says.
+         */
+        ThemenakteKachelFakt: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
+        /**
          * ThemenakteKapitel
-         * @description One chapter of "Tiefer einlesen": the question a reader brings and the
+         * @description One chapter of "Zum Weiterlesen": the question a reader brings and the
          *     curated answer, each statement with the numbers of its public sources.
+         *     ``bild`` fills the tile and heads the opened chapter; without one the
+         *     tile shows ``fakt``.
          */
         ThemenakteKapitel: {
             /**
              * ThemenakteBild
              * @description One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.
+             *     ``v`` changes with the picture behind the number and belongs in the
+             *     address (``&v=``), because the browser keeps the answer for a month.
              */
             bild: {
                 /** Alt */
                 alt: string;
                 /** Hell */
                 hell: boolean;
+                /** Kurz */
+                kurz: string | null;
                 /**
                  * ThemenakteBildnachweis
                  * @description Who made the pictures and which template carries them — or, at one
@@ -26562,11 +26600,22 @@ export interface components {
                 } | null;
                 /** Nr */
                 nr: number;
+                /** V */
+                v: string;
+            } | null;
+            /**
+             * ThemenakteKachelFakt
+             * @description What a chapter tile shows where there is no picture: one short figure
+             *     or date from the chapter's text and what it says.
+             */
+            fakt: {
+                /** Label */
+                label: string;
+                /** Value */
+                value: string;
             } | null;
             /** Frage */
             frage: string;
-            /** Gruppe */
-            gruppe: string | null;
             /** Key */
             key: string;
             /** Quellen */
@@ -26575,8 +26624,6 @@ export interface components {
             teile: components["schemas"]["ThemenakteKapitelTeil"][];
             /** Title */
             title: string;
-            /** Zeichen */
-            zeichen: string | null;
         };
         /**
          * ThemenakteKapitelQuelle
@@ -26687,13 +26734,16 @@ export interface components {
         };
         /**
          * ThemenakteLage
-         * @description The place of a topic page, drawn by hand: the centre and the outline.
-         *     Has the shape of ``EntityGeo``, with the outline spelled out.
+         * @description The place of a topic page: the centre and the outline, drawn by hand
+         *     or taken from a development plan. Has the shape of ``EntityGeo``, with the
+         *     outline spelled out.
          */
         ThemenakteLage: {
             geojson: components["schemas"]["ThemenakteUmriss"];
             /** Lat */
             lat: number;
+            /** Legende */
+            legende: string | null;
             /** Lon */
             lon: number;
         };
@@ -26710,36 +26760,6 @@ export interface components {
             title: string;
         };
         /**
-         * ThemenakteMeilenstein
-         * @description One key milestone from ``key_matter_keys`` (newest first).
-         */
-        ThemenakteMeilenstein: {
-            /** Committee */
-            committee: string | null;
-            /** Date */
-            date: string | null;
-            /** Date Label */
-            date_label: string | null;
-            /** Decision Id */
-            decision_id: number | null;
-            /** Href */
-            href: string | null;
-            /** Matter Key */
-            matter_key: string;
-            /** Outcome */
-            outcome: string | null;
-            /** Outcome Label */
-            outcome_label: string | null;
-            /** Summary */
-            summary: string | null;
-            /** Template Number */
-            template_number: string | null;
-            /** Title */
-            title: string;
-            /** Vote Label */
-            vote_label: string | null;
-        };
-        /**
          * ThemenaktePartei
          * @description One party or group on a topic page: in how many debates it spoke
          *     (``anzahl``, ``von``–``bis`` as years), its position by hand where the
@@ -26747,20 +26767,30 @@ export interface components {
          *     ``GET …/themenakte/{key}/stimmen`` holds.
          */
         ThemenaktePartei: {
+            /** Antworten */
+            antworten: ({
+                /**
+                 * Art
+                 * @enum {string}
+                 */
+                art: "yes" | "partly" | "no";
+                /** Text */
+                text: string;
+            } | null)[];
             /** Anzahl */
             anzahl: number;
             /** Bis */
             bis: string;
             /**
              * ThemenakteParteiHaltung
-             * @description A party's position across the years, written by hand, with the pages
-             *     of the minutes it rests on.
+             * @description A party's position across the years, written by hand, each statement
+             *     with the page of the minutes it rests on.
              */
             haltung: {
                 /** Quellen */
-                quellen: components["schemas"]["ThemenakteQuelle"][];
-                /** Text */
-                text: string;
+                quellen: components["schemas"]["ThemenakteKapitelQuelle"][];
+                /** Stuecke */
+                stuecke: components["schemas"]["ThemenakteKapitelStueck"][];
             } | null;
             /** Key */
             key: string;
@@ -26774,15 +26804,41 @@ export interface components {
             zeilen: components["schemas"]["ThemenakteParteiZeile"][];
         };
         /**
+         * ThemenakteParteiAntwort
+         * @description One cell of "Wer wofür stand": for it, in part or open, critical.
+         */
+        ThemenakteParteiAntwort: {
+            /**
+             * Art
+             * @enum {string}
+             */
+            art: "yes" | "partly" | "no";
+            /** Text */
+            text: string;
+        };
+        /**
+         * ThemenakteParteiFrage
+         * @description One column of "Wer wofür stand": a question the council had to answer
+         *     and how it ended.
+         */
+        ThemenakteParteiFrage: {
+            /** Ausgang */
+            ausgang: string;
+            /** Frage */
+            frage: string;
+            /** Jahr */
+            jahr: string;
+        };
+        /**
          * ThemenakteParteiHaltung
-         * @description A party's position across the years, written by hand, with the pages
-         *     of the minutes it rests on.
+         * @description A party's position across the years, written by hand, each statement
+         *     with the page of the minutes it rests on.
          */
         ThemenakteParteiHaltung: {
             /** Quellen */
-            quellen: components["schemas"]["ThemenakteQuelle"][];
-            /** Text */
-            text: string;
+            quellen: components["schemas"]["ThemenakteKapitelQuelle"][];
+            /** Stuecke */
+            stuecke: components["schemas"]["ThemenakteKapitelStueck"][];
         };
         /**
          * ThemenakteParteiZeile
@@ -26817,14 +26873,18 @@ export interface components {
         };
         /**
          * ThemenakteParteien
-         * @description „Stimmen aus dem Rat“: the parties and groups across all debates of
-         *     the reading register (``debatten``, ``von``–``bis`` as years).
+         * @description „Wer wofür stand“: the parties and groups across all debates of the
+         *     reading register (``debatten``, ``von``–``bis`` as years), and the
+         *     council's questions they answered (``fragen``; empty where none are
+         *     curated).
          */
         ThemenakteParteien: {
             /** Bis */
             bis: string;
             /** Debatten */
             debatten: number;
+            /** Fragen */
+            fragen: components["schemas"]["ThemenakteParteiFrage"][];
             /** Gruppen */
             gruppen: components["schemas"]["ThemenaktePartei"][];
             /** Von */
@@ -26909,53 +26969,40 @@ export interface components {
             gruppen: components["schemas"]["ThemenakteParteiZeilen"][];
         };
         /**
-         * ThemenakteStreitSeite
-         * @description One answer to the disputed question and the groups that gave it.
+         * ThemenakteStrahlEintrag
+         * @description One entry of the timeline. ``wann`` leaves out the year of a past
+         *     entry (it stands on the axis): "April", "Rat, 29.06."; a planned one says
+         *     when it is expected. ``zusatz``: outcome and vote, or a note.
          */
-        ThemenakteStreitSeite: {
-            /** Label */
-            label: string;
-            /** Stimmen */
-            stimmen: components["schemas"]["ThemenakteStreitStimme"][];
-        };
-        /**
-         * ThemenakteStreitStimme
-         * @description One council group in a dispute: its stance in one curated sentence and
-         *     the page of the minutes that records it.
-         */
-        ThemenakteStreitStimme: {
-            /** Party */
-            party: string;
-            quelle: components["schemas"]["ThemenakteQuelle"];
-            /** Text */
-            text: string;
-        };
-        /**
-         * ThemenakteStreitpunkt
-         * @description One disputed question: who answered it how in one session
-         *     (``source_label``: "Rat · 26.06.2023"), and what has been decided since.
-         */
-        ThemenakteStreitpunkt: {
-            /** Frage */
-            frage: string;
+        ThemenakteStrahlEintrag: {
+            /** Geplant */
+            geplant: boolean;
             /** Href */
-            href: string;
-            /**
-             * ThemenakteKapitelVerweis
-             * @description The reading chapter that goes deeper into a block (anchor ``#kapitel-<key>``).
-             */
-            kapitel: {
-                /** Key */
-                key: string;
-                /** Title */
-                title: string;
-            } | null;
-            /** Seiten */
-            seiten: components["schemas"]["ThemenakteStreitSeite"][];
-            /** Source Label */
-            source_label: string;
-            /** Stand */
-            stand: string | null;
+            href: string | null;
+            /** Title */
+            title: string;
+            /** Wann */
+            wann: string | null;
+            /** Zusatz */
+            zusatz: string | null;
+        };
+        /**
+         * ThemenakteStrahlJahr
+         * @description One year of the timeline: what happened outside the council
+         *     (``projekt``) and in it (``rat``). ``jahr`` is ``None`` for planned steps
+         *     nobody has named a year for.
+         */
+        ThemenakteStrahlJahr: {
+            /** Aktuell */
+            aktuell: boolean;
+            /** Geplant */
+            geplant: boolean;
+            /** Jahr */
+            jahr: string | null;
+            /** Projekt */
+            projekt: components["schemas"]["ThemenakteStrahlEintrag"][];
+            /** Rat */
+            rat: components["schemas"]["ThemenakteStrahlEintrag"][];
         };
         /**
          * ThemenakteTeilthema
@@ -26995,6 +27042,8 @@ export interface components {
             achse: components["schemas"]["ThemenakteAchsenmarke"][];
             /** Art */
             art: string;
+            /** Heute */
+            heute: number | null;
             /** Hinweis */
             hinweis: string | null;
             /** Schritte */
@@ -39026,4 +39075,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 8062d6c7a4df0b6c2a4676a3f71da45705b08f77db3de4f68b809940e33862af
+// vertrag-sha256: c1667939f2b377e1a8a0315bd32bd68f687599d96cf3d1cfe1b0893ab4793110

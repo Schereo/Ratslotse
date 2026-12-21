@@ -40,6 +40,7 @@ from council import spielplaetze, steuertabellen
 from council import trade_tax_statistics as gewst
 from council import assistant as lotti
 from council import self_check
+from council import qa_agent
 from starlette.background import BackgroundTask
 from council import akte_suche, beteiligungsbericht, qa
 from council import rules_of_procedure
@@ -5284,7 +5285,7 @@ def themenakte(key: str, store: CouncilStore = Depends(get_council_store)) -> Th
     # Without the renderer there is no picture to show; the page then starts
     # with its plain title instead of an empty frame.
     if not page_images.available():
-        data["bilder"], data["bildnachweis"] = [], None
+        data["bilder"], data["titelbild"], data["bildnachweis"] = [], None, None
     return cast(ThemenakteDetail, data)
 
 
@@ -8172,7 +8173,11 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           overview=overview, archive=archive_prompt,
                                           latest_override=latest_topic_override,
                                           tabellen=tabellen,
-                                          gemeint=q_suche if verlauf else ""))
+                                          gemeint=q_suche if verlauf else "",
+                                          # Measuring variant only (COUNCIL_QA_AGENT=1).
+                                          nachschlagen=qa_agent.fuer(
+                                              store, q, ctx, debatten_prompt, presse_rows,
+                                              zeiten) if qa_agent.aktiv() else None))
             try:
                 for delta in strom:
                     if not buf and delta:

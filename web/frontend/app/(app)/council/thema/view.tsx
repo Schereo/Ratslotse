@@ -24,7 +24,10 @@ const EntityMap = dynamic(() => import("@/components/entity-map").then((m) => m.
   loading: () => <div className="h-64 w-full animate-pulse rounded-lg border border-border bg-skeleton/60" />,
 });
 
-/** Verwandte Themen als zwei Chip-Zeilen, auf der Seite einer kuratierten Akte.
+/** On a curated topic page the map is the head of the fact sheet. */
+const KARTE_STECKBRIEF = "h-44 w-full border-b border-border @4xl/thema:h-52";
+
+/** Verwandte Themen als zwei Chip-Zeilen am Fuß einer kuratierten Themenseite.
  *
  *  Die Trennung ist keine Kosmetik: Belegte Nachbarn (gemeinsame Beschlüsse)
  *  liegen messbar näher am Thema als die semantischen Auffüller — beides gleich
@@ -35,13 +38,11 @@ function RelatedThemes({ related }: { related: RelatedEntity[] }) {
   const similar = related.filter((r) => r.rel_type !== "documented");
   if (proven.length === 0 && similar.length === 0) return null;
 
-  const row = (items: RelatedEntity[], heading: string, hint: string, showEvidence: boolean) =>
+  const row = (items: RelatedEntity[], heading: string, showEvidence: boolean) =>
     items.length === 0 ? null : (
-      <div className="mt-4">
-        <h2 className="text-sm font-semibold text-muted-foreground">
-          {heading} <span className="font-normal">· {hint}</span>
-        </h2>
-        <div className="mt-2 flex flex-wrap gap-1.5">
+      <div className="flex flex-col gap-x-4 gap-y-2 @4xl/thema:flex-row @4xl/thema:items-baseline">
+        <h2 className="shrink-0 text-sm font-normal text-muted-foreground @4xl/thema:w-36">{heading}</h2>
+        <div className="flex flex-wrap gap-1.5">
           {items.map((r) => {
             const k = ENTITY_KIND[r.kind] ?? ENTITY_KIND.project;
             return (
@@ -71,9 +72,9 @@ function RelatedThemes({ related }: { related: RelatedEntity[] }) {
     );
 
   return (
-    <div className="mt-6">
-      {row(proven, "Hängt zusammen mit", "gemeinsam behandelt", true)}
-      {row(similar, "Thematisch ähnlich", "inhaltlich verwandt", false)}
+    <div className="mt-7 space-y-3">
+      {row(proven, "Hängt zusammen mit", true)}
+      {row(similar, "Thematisch ähnlich", false)}
     </div>
   );
 }
@@ -123,7 +124,7 @@ function EntityInner({ initial, initialDossier }: {
     const geo = lage ?? data.geo;
     return (
       <ThemenakteSeite akte={dossier.data} kopfzeile={kopfzeile}
-        karte={geo ? <EntityMap geo={geo} name={dossier.data.title} maxZoom={lage ? 17 : undefined} /> : undefined}>
+        karte={geo ? <EntityMap geo={geo} name={dossier.data.title} maxZoom={lage ? 17 : undefined} className={KARTE_STECKBRIEF} /> : undefined}>
         {(data.related ?? []).length > 0 ? <RelatedThemes related={data.related ?? []} /> : undefined}
       </ThemenakteSeite>
     );

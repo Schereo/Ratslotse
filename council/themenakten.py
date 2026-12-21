@@ -37,6 +37,8 @@ Konfiguration im Code (wie ``council/plans.py``):
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 import math
 import re
@@ -49,6 +51,7 @@ from typing import Any
 from urllib.parse import quote
 
 from council import (
+    bplan,
     minutes_passages,
     themenakten_caecilienbruecke,
     themenakten_grundlage,
@@ -62,16 +65,14 @@ from council.themenakten_modell import (  # noqa: F401 — re-exported: callers 
     ChapterSource,
     Debate,
     DebatePosition,
-    Dispute,
-    DisputeSide,
-    DisputeVoice,
-    PartyStance,
     DossierImage,
     DossierScope,
     Fact,
     FigurePart,
     KeyFigure,
+    MINUTES_MARKER,
     ManualOverride,
+    PartyStance,
     Phase,
     Shift,
     ShiftStep,
@@ -201,11 +202,25 @@ _STADION_WIRTSCHAFTSPLAN = 316389  # attachment to 26/0901, tables on pages 3 an
 _STADION_VERKEHRSGUTACHTEN = 304717  # attachment to 26/0200
 _STADION_SCHALLGUTACHTEN = 304876  # attachment to 26/0172, report of 18.02.2026
 
+# Attachment "Visualisierungen Stadionneubau" to 26/0396. Page 1 is the
+# aerial view with the seat numbers printed on it; page 5 is the same view
+# without them. Two of them stand on chapter tiles as well. The strip at the
+# foot of every page carries the logo of the company; cut to the shape of the
+# page it would stand there halved, so it stays out and the credit names them.
+_STADION_OHNE_LOGO = (0.0, 0.0, 1.0, 0.912)
+_STADION_BILD_LUFT = DossierImage(
+    309093, 5, "Visualisierung: das geplante Stadion aus der Luft, daneben Weser-Ems-Hallen und Parkplatz",
+    clip=_STADION_OHNE_LOGO, credit="Visualisierung: Stadion Oldenburg GmbH & Co. KG", caption="Von oben")
+_STADION_BILD_INNEN = DossierImage(
+    309093, 4, "Visualisierung: Blick ins Stadion",
+    clip=_STADION_OHNE_LOGO, credit="Visualisierung: Stadion Oldenburg GmbH & Co. KG", caption="Innen")
+
 _STADION_KAPITEL = (
     Chapter(
         key="kosten",
         title="Kosten und Risiko der Stadt",
         question="Was zahlt die Stadt einmalig, was jedes Jahr, und wofür steht sie ein?",
+        fact=("bis 2039", "sind Zuschüsse zum Betrieb von der EU genehmigt"),
         parts=(
             ChapterPart("Was der Preis abdeckt", (
                 "Der Pauschalpreis der Baufirma gilt für alle vereinbarten Leistungen und "
@@ -285,6 +300,7 @@ _STADION_KAPITEL = (
         key="betrieb",
         title="Betreiberin, VfB und Marschwegstadion",
         question="Wer betreibt das Stadion, wer spielt dort, und warum wird nicht am Marschweg ausgebaut?",
+        image=_STADION_BILD_INNEN,
         parts=(
             ChapterPart("Die Gesellschaft", (
                 "Eigentümerin und Betreiberin soll die 2024 gegründete Stadion Oldenburg "
@@ -330,6 +346,7 @@ _STADION_KAPITEL = (
         key="standort",
         title="Standort, Bebauungsplan 831, Verkehr und Lärm",
         question="Was regelt der Bebauungsplan, und was sagen die Gutachten zu Verkehr und Lärm?",
+        image=_STADION_BILD_LUFT,
         parts=(
             ChapterPart(text=(
                 "Das Plangebiet südöstlich der Weser-Ems-Hallen ist rund 8,47 Hektar groß; "
@@ -373,6 +390,7 @@ _STADION_KAPITEL = (
         key="beteiligung",
         title="Bürgerbegehren, Befragung und Klage",
         question="Wurden die Einwohnerinnen und Einwohner gefragt, und was wurde aus Bürgerbegehren und Klage?",
+        fact=("11.05.2026", "Bürgerbegehren für unzulässig erklärt"),
         parts=(
             ChapterPart("Einwohnerbefragung", (
                 "Zweimal hat der Rat eine Einwohnerbefragung zum Stadion abgelehnt. Im "
@@ -545,17 +563,14 @@ STADION_THEMENAKTE = Themenakte(
         # and 26/0944 (27.11.2026) say "Anfang 2029".
         Phase("Fertigstellung", plan="Anfang 2029"),
     ),
-    # Attachment "Visualisierungen Stadionneubau" to 26/0396. Page 1 is the
-    # aerial view with the seat numbers printed on it; page 5 is the same
-    # view without them.
     images=(
-        DossierImage(309093, 5, "Visualisierung: das geplante Stadion aus der Luft, "
-                                "daneben Weser-Ems-Hallen und Parkplatz"),
-        DossierImage(309093, 2, "Visualisierung: Vorplatz und Eingang Nord-West"),
-        DossierImage(309093, 3, "Visualisierung: Tribüne am Eingang Nord-Ost"),
-        DossierImage(309093, 4, "Visualisierung: Blick ins Stadion"),
+        _STADION_BILD_LUFT,
+        DossierImage(309093, 2, "Visualisierung: Vorplatz und Eingang Nord-West", clip=_STADION_OHNE_LOGO, caption="Vorplatz"),
+        DossierImage(309093, 3, "Visualisierung: Tribüne am Eingang Nord-Ost", clip=_STADION_OHNE_LOGO, caption="Tribüne"),
+        _STADION_BILD_INNEN,
     ),
     image_credit="Visualisierungen: Stadion Oldenburg GmbH & Co. KG",
+    site_plan="831",
     image_matter_key="v:26/0396",
     # The debate before the building contract (Rat, 01.06.2026, Ö 6.1, held
     # together with the guarantee and the land transfer). Positions written
@@ -607,6 +622,13 @@ STADION_THEMENAKTE = Themenakte(
         "Was kostet das neue Stadion und wie hoch ist die Bürgschaft?",
         "Was wurde aus Bürgerbegehren und Klage gegen den Bebauungsplan 831?",
     ),
+    beispielfragen_kurz=(
+        "Wie ist der aktuelle Stand?",
+        "Was kostet das Stadion?",
+        "Was wurde aus Bürgerbegehren und Klage?",
+    ),
+    frage_zu="zum Stadionneubau",
+    track_label="Projekt",
     aliases=(
         "Stadionneubau Maastrichter Straße",
         "Stadion Maastrichter Straße",
@@ -828,6 +850,20 @@ STADION_THEMENAKTE = Themenakte(
         "v:26/0374",  # Ausfallbürgschaft 44,7 Mio. € (06/2026)
         "v:26/0398",  # Grundstücksübertragungen Stadionbau (06/2026)
         "v:26/0944",  # Gesamtkosten, EU-Beihilferahmen & Haushaltsbelastung (12/2026)
+    ),
+    stations=(
+        ("v:22/0362", "Bebauungsplan 831 begonnen"),
+        ("v:22/1006", "Planung für ein klimafreundliches Stadion"),
+        ("v:23/0139", "Planungsgesellschaft gegründet"),
+        ("v:24/0158", "Neubau beschlossen"),
+        ("v:24/0283", "Stadiongesellschaft gegründet"),
+        ("v:24/0511", "Zuschuss der Stadt, Verfahren bei der EU"),
+        ("v:25/0625", "Überarbeiteter Businessplan"),
+        ("v:26/0172", "Bebauungsplan 831 beschlossen"),
+        ("v:26/0399", "Bericht zum Bürgerbegehren"),
+        ("v:26/0396", "Bauvertrag"),
+        ("v:26/0374", "Ausfallbürgschaft"),
+        ("v:26/0944", "Bericht zu Gesamtkosten und EU-Beihilfe"),
     ),
     # Dauerhafte manuelle Einschlüsse: Vorlagen, deren Titel „Stadion“ nicht
     # nennt oder die ohne Entität in der Datenbank stehen.
@@ -2953,8 +2989,58 @@ def _upcoming_days(store: Any, scope: DossierScope, today: date) -> list[dict[st
 
 def pictures(dossier: Themenakte) -> tuple[DossierImage, ...]:
     """Every curated picture of a dossier in the order ``…/bild/{nr}`` counts
-    them: the pictures of the head, then those of the chapters."""
-    return dossier.images + tuple(ch.image for ch in dossier.chapters if ch.image is not None)
+    them: the pictures of the head, then those of the chapters. A picture
+    that stands in both places counts once."""
+    return tuple(dict.fromkeys(
+        dossier.images + tuple(ch.image for ch in dossier.chapters if ch.image is not None)))
+
+
+def picture_mark(img: DossierImage) -> str:
+    """Eight characters that change with the picture behind a number. The
+    address carries them (``?v=``): the browser keeps ``…/bild/{nr}`` for a
+    month, and a new order of the pictures would show the old one."""
+    was = f"{img.file}|{img.document_id}|{img.page}|{img.clip}"
+    return hashlib.sha256(was.encode()).hexdigest()[:8]
+
+
+def _timeline(phasen: list[dict[str, Any]], stationen: list[dict[str, Any]],
+              today: date) -> list[dict[str, Any]]:
+    """The years of the topic, oldest first, each with what happened outside
+    the council (``projekt``) and in it (``rat``). A planned step stands in
+    the year its plan names; one without a year comes last, under ``None``.
+    Years without an entry are left out."""
+    jahre: dict[str | None, dict[str, Any]] = {}
+
+    def spalte(jahr: str | None) -> dict[str, Any]:
+        return jahre.setdefault(jahr, {
+            "jahr": jahr, "aktuell": jahr == str(today.year),
+            "geplant": jahr is None or int(jahr) > today.year, "projekt": [], "rat": []})
+
+    for ph in phasen:
+        wann = str(ph["date_label"] or "")
+        if ph["erreicht"]:
+            jahr = str(ph["date"])[:4] if ph["date"] else None
+            # The year stands on the axis: "April 2020" → "April".
+            kurz = re.sub(r"\s*\b\d{4}$", "", wann).strip() or wann
+        else:
+            treffer = re.search(r"\b(20\d\d)\b", wann)
+            jahr, kurz = (treffer.group(1) if treffer else None), wann
+        spalte(jahr)["projekt"].append({
+            "title": ph["label"], "wann": kurz or None, "zusatz": ph["detail"],
+            "href": ph["href"], "geplant": not ph["erreicht"], "_iso": ph["date"] or "9999"})
+    for st in stationen:
+        if st["date"]:
+            spalte(st["date"][:4])["rat"].append({
+                "title": st["title"], "wann": f"{st['committee'] or 'Rat'}, {st['date'][8:10]}.{st['date'][5:7]}.",
+                "zusatz": ", ".join(x for x in (st["outcome_label"], st["vote_label"]) if x) or None,
+                "href": st["href"], "geplant": st["date"] > today.isoformat(), "_iso": st["date"]})
+    out = sorted(jahre.values(), key=lambda s: s["jahr"] or "9999")
+    for s in out:
+        for seite in ("projekt", "rat"):
+            s[seite].sort(key=lambda e: e["_iso"])
+            for e in s[seite]:
+                del e["_iso"]
+    return out
 
 
 def _party_key(party: str | None) -> str:
@@ -3041,6 +3127,25 @@ def _ordered_subtopics(dossier: Themenakte) -> list[Subtopic]:
     return default_st + other_non_routine + routine
 
 
+def _place(store: Any, dossier: Themenakte) -> dict[str, Any] | None:
+    """The place of a topic page for its map: the outline drawn by hand, or
+    the one of its development plan from the city's geodata."""
+    if dossier.site:
+        ring = [list(p) for p in (*dossier.site, dossier.site[0])]
+        return {"lat": sum(lat for _, lat in dossier.site) / len(dossier.site),
+                "lon": sum(lon for lon, _ in dossier.site) / len(dossier.site),
+                "geojson": {"type": "Polygon", "coordinates": [ring]}, "legende": None}
+    if not dossier.site_plan:
+        return None
+    key = bplan.schluessel(dossier.site_plan)
+    plan = store.bplan_outlines_by_keys([key]).get(key)
+    umriss = json.loads(plan["geojson"]) if plan else {}
+    if umriss.get("type") != "Polygon":
+        return None
+    return {"lat": plan["lat"], "lon": plan["lon"], "geojson": umriss,
+            "legende": f"Umrandet: Bebauungsplan {dossier.site_plan}"}
+
+
 def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     """Build the complete, public, ready-to-render topic-page payload for a
     materialized curated dossier.
@@ -3057,7 +3162,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     """
     from collections import Counter
 
-    from council import akte_suche, ergebnisse, outcome_note, ris
+    from council import akte_suche, ergebnisse, ris
 
     dossier = scope.dossier
     dec_to_mid, extra_dec_ids, speech_subtopic, press_ids, _delib_to_mid, _matters_with_dec = (
@@ -3073,11 +3178,6 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     )
     public_dec_ids = [did for did in haupt_ids if did not in non_public]
     all_decisions = store.get_decisions_by_ids(public_dec_ids)
-    simple_map = (
-        store.simple_summaries_by_ids(public_dec_ids)
-        if hasattr(store, "simple_summaries_by_ids")
-        else {}
-    )
 
     decs_by_mid: dict[int, list[dict[str, Any]]] = defaultdict(list)
     for d in all_decisions:
@@ -3096,13 +3196,9 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     def _outcome_label(outcome: str | None) -> str | None:
         return ergebnisse.ERGEBNIS_WORT.get(str(outcome)) if outcome else None
 
-    def _safe_summary(d: dict[str, Any]) -> str | None:
-        raw = _clean_text(d.get("summary")) or _clean_text(simple_map.get(int(d["id"])))
-        if not raw:
-            return None
-        return outcome_note.as_proposal(d.get("outcome"), raw)
-
-    # Milestones from key_matter_keys, authoritative decision per matter via _primary_decision.
+    # Milestones from key_matter_keys, authoritative decision per matter via
+    # _primary_decision: the council's side of the timeline, and the context
+    # of a question asked on the page (`milestone_lines`).
     key_to_mid = {str(m["key"]): mid for mid, m in scope.matters.items()}
     meilensteine: list[dict[str, Any]] = []
     for mkey in dossier.key_matter_keys:
@@ -3112,7 +3208,6 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         if decs_by_mid.get(mid):
             lead = _primary_decision(decs_by_mid[mid])
             iso = str(lead.get("session_date") or "")[:10] or None
-            outcome = str(lead["outcome"]) if lead.get("outcome") else None
             did = int(lead["id"])
             meilensteine.append({
                 "matter_key": mkey,
@@ -3120,10 +3215,8 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
                 "date_label": ergebnisse.datum_lang(iso) if iso else None,
                 "committee": lead.get("committee") or None,
                 "title": _clean_text(lead.get("title")),
-                "outcome": outcome,
-                "outcome_label": _outcome_label(outcome),
+                "outcome_label": _outcome_label(str(lead["outcome"]) if lead.get("outcome") else None),
                 "vote_label": akte_suche._stimmen_text(lead),
-                "summary": _safe_summary(lead),
                 "decision_id": did,
                 "template_number": lead.get("template_number") or None,
                 "href": f"/council/decision?id={did}",
@@ -3137,10 +3230,8 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
                 "date_label": ergebnisse.datum_lang(iso) if iso else None,
                 "committee": op.get("committee") or None,
                 "title": _clean_text(op.get("title")),
-                "outcome": None,
                 "outcome_label": "noch ohne Protokoll",
                 "vote_label": None,
-                "summary": None,
                 "decision_id": None,
                 "template_number": op.get("template_number") or None,
                 "href": _punkt_href(op.get("ksinr"), op.get("item_number")),
@@ -3278,7 +3369,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         {fig.ksinr for fig in dossier.key_figures if fig.ksinr}
         | {fact.ksinr for fact in dossier.facts if fact.ksinr}
         | {src.ksinr for ch in dossier.chapters for src in ch.sources if src.ksinr}
-        | {d.ksinr for d in dossier.disputes}
+        | {a.ksinr for q in dossier.party_questions for a in q.answers}
         | {st.ksinr for sh in dossier.shifts for st in sh.steps if st.ksinr}
         | {k for stance in dossier.stances for k, _ in stance.sources})
     _minutes_urls = store.protokoll_urls_fuer(list(_minutes_ksinrs)) if _minutes_ksinrs else {}
@@ -3361,7 +3452,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
             "detail": (akte_suche._stimmen_text(lead) if beschlossen and lead else None) or ph.note or None,
             "href": (f"/council/decision?id={int(lead['id'])}" if beschlossen and lead
                      else ph.source_url if extern and ph.source_url else None),
-            "_status": ph.status,
+            "_status": ph.status, "_matter": ph.matter_key,
         })
     letzte = max((i for i, ph in enumerate(phasen) if ph["erreicht"]), default=None)
     if letzte is not None:
@@ -3370,8 +3461,17 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         next((ph["_status"] for ph in reversed(phasen) if ph["erreicht"] and ph["_status"]), ""),
         next((ph["_status"] for ph in phasen if not ph["erreicht"] and ph["_status"]), ""),
     ]
+    # A phase that is a council decision stands on the council's side of the
+    # timeline, under the short title of its station. Within a year the order
+    # of ``stations`` decides on one and the same day.
+    nach_akte = {ms["matter_key"]: ms for ms in meilensteine}
+    zeitstrahl = _timeline(
+        [ph for ph in phasen if not ph["_matter"]],
+        [{**nach_akte[k], "title": titel or nach_akte[k]["title"]}
+         for k, titel in dossier.stations or [(k, "") for k in dossier.key_matter_keys] if k in nach_akte],
+        today_d)
     for ph in phasen:
-        del ph["_status"]
+        del ph["_status"], ph["_matter"]
 
     # The fact sheet: a row stands only with its source — the public decision
     # of its base file (or its point on a public agenda, for a report nobody
@@ -3423,19 +3523,20 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
             return {"label": pq["label"], "title": src.title, "href": pq["href"], "seiten": pq["basis"]}
         return None
 
-    # A chapter's picture: numbered after the pictures of the head. A page of
-    # an attachment only while the decision that carries the head's pictures
-    # is public; a free photo from the repo always.
-    _bilder_frei = not dossier.image_matter_key or _lead_of(dossier.image_matter_key) is not None
-    _bild_nr = {id(img): nr for nr, img in enumerate(pictures(dossier), start=1)}
+    # A picture with the number of its address. A page of an attachment only
+    # while the decision that carries the head's pictures is public; a free
+    # photo from the repo always. The credit of an attachment page leads to
+    # that page of the document.
+    bild_lead = _lead_of(dossier.image_matter_key) if dossier.image_matter_key else None
+    _bilder_frei = not dossier.image_matter_key or bild_lead is not None
+    _bild_nr = {img: nr for nr, img in enumerate(pictures(dossier), start=1)}
 
-    def _kapitel_bild(ch: Chapter) -> dict[str, Any] | None:
-        img = ch.image
+    def _bild(img: DossierImage | None) -> dict[str, Any] | None:
         if img is None or not (img.file or _bilder_frei):
             return None
-        # The credit of an attachment page leads to that page of the document.
         href = img.credit_url or (_document_href(img.document_id, img.page) if img.document_id else None)
-        return {"nr": _bild_nr[id(img)], "alt": img.alt, "hell": img.light,
+        return {"nr": _bild_nr[img], "v": picture_mark(img), "alt": img.alt, "hell": img.light,
+                "kurz": img.caption or None,
                 "nachweis": {"text": img.credit, "href": href} if img.credit else None}
 
     kapitel: list[dict[str, Any]] = []
@@ -3481,42 +3582,14 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
             nummern.setdefault(ref, len(nummern) + 1)
         kapitel.append({
             "key": ch.key, "title": ch.title, "frage": ch.question,
-            "gruppe": ch.group or None,
-            "zeichen": ch.icon or None,
-            "bild": _kapitel_bild(ch),
+            "bild": _bild(ch.image),
+            "fakt": {"value": ch.fact[0], "label": ch.fact[1]} if ch.fact[0] else None,
             "teile": teile_out,
             "quellen": [{"nr": nr, "label": offene[ref]["label"], "title": offene[ref]["title"] or None,
                          "href": offene[ref]["href"]}
                         for ref, nr in sorted(nummern.items(), key=lambda x: x[1])],
         })
     kapitel_titel = {ch.key: ch.title for ch in dossier.chapters}
-
-    # Disputed questions: the groups on each side, each with the page of the
-    # minutes that records its stance. Without public minutes the whole card
-    # stays away — a stance without its source is not shown.
-    streitpunkte: list[dict[str, Any]] = []
-    for dispute in dossier.disputes:
-        sitzung_q = _minutes_source(dispute.ksinr)
-        if sitzung_q is None:
-            continue
-        seiten_out = []
-        for side in dispute.sides:
-            stimmen = []
-            for v in side.voices:
-                vq = _minutes_source(dispute.ksinr, v.page)
-                assert vq is not None
-                stimmen.append({"party": v.party, "text": v.text,
-                                "quelle": {"label": f"Protokoll, Seite {v.page}" if v.page else "Protokoll",
-                                           "href": vq["href"]}})
-            seiten_out.append({"label": side.label, "stimmen": stimmen})
-        streitpunkte.append({
-            "frage": dispute.question, "stand": dispute.state or None,
-            "kapitel": ({"key": dispute.chapter, "title": kapitel_titel[dispute.chapter]}
-                        if dispute.chapter in kapitel_titel else None),
-            "source_label": sitzung_q["label"].partition(" · ")[2],
-            "href": f"/council/sitzung?ksinr={dispute.ksinr}",
-            "seiten": seiten_out,
-        })
 
     # Who said what across all sessions: per party and group the lines of
     # the reading register (generated), and above them the position written
@@ -3525,14 +3598,35 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     # public. The page carries the newest lines; the rest is fetched.
     haltungen: dict[str, dict[str, Any]] = {}
     for stance in dossier.stances:
-        quellen = [(_minutes_source(k, seite), seite) for k, seite in stance.sources]
-        if any(q is None for q, _ in quellen):
-            continue
-        haltungen[stance.party] = {
-            "text": stance.text,
-            "quellen": [{"label": f"{q['label'].partition(' · ')[2]} · S. {seite}", "href": q["href"]}
-                        for q, seite in quellen if q is not None],
-        }
+        nummern: dict[int, int] = {}
+        belege: list[dict[str, Any]] = []
+        for ksinr, _ in stance.sources:
+            if ksinr in nummern:
+                continue
+            q = _minutes_source(ksinr)
+            if q is None:
+                break
+            nummern[ksinr] = len(nummern) + 1
+            belege.append({"nr": nummern[ksinr], "label": q["label"], "title": None, "href": q["basis"]})
+        else:
+            stuecke: list[dict[str, Any]] = []
+            pos = 0
+            for m in MINUTES_MARKER.finditer(stance.text):
+                seiten = [x.strip().partition(":") for x in m.group(1).split(",")]
+                stuecke.append({"text": stance.text[pos:m.start()].strip(), "quellen": [
+                    {"nr": nummern[int(k)], "seite": int(seite), "href": f"{_minutes_urls[int(k)]}#page={seite}"}
+                    for k, _, seite in seiten]})
+                pos = m.end()
+            haltungen[stance.party] = {"stuecke": stuecke, "quellen": belege}
+
+    # The council's questions as the columns of the table, and per party its
+    # answer to each — none where the minutes give none, or are not public.
+    antworten: dict[str, list[dict[str, Any] | None]] = defaultdict(lambda: [None] * len(dossier.party_questions))
+    for i, frage in enumerate(dossier.party_questions):
+        for a in frage.answers:
+            q = _minutes_source(a.ksinr, a.page)
+            if q is not None:
+                antworten[a.party][i] = {"art": a.kind, "text": a.text}
     gruppen_alle = themenakten_grundlage.party_lines(store, dossier.key, _public_templates(teilthemen))
     fraktionen: dict[str, Any] | None = None
     if gruppen_alle:
@@ -3541,18 +3635,21 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
             "debatten": (themenakten_grundlage.counts(store, dossier.key, _public_templates(teilthemen)) or {}).get("debatten", 0),
             "von": min(z["date"] for z in zeilen_alle)[:4],
             "bis": max(z["date"] for z in zeilen_alle)[:4],
+            "fragen": [{"jahr": f.year, "frage": f.question, "ausgang": f.outcome} for f in dossier.party_questions],
             "gruppen": [{
                 "key": g["key"], "party": g["party"], "anzahl": g["anzahl"], "von": g["von"], "bis": g["bis"],
                 "haltung": haltungen.get(g["key"]),
+                "antworten": antworten[g["key"]],
                 "zeilen": g["zeilen"][:themenakten_grundlage.ZEILEN_VORAB],
                 "weitere": max(len(g["zeilen"]) - themenakten_grundlage.ZEILEN_VORAB, 0),
-            } for g in gruppen_alle],
+                # Under questions, a party without a single answer comes last.
+            } for g in sorted(gruppen_alle, key=lambda g: bool(dossier.party_questions) and not any(antworten[g["key"]]))],
         }
 
-    # What moved: every announcement of a date or figure as a stroke on one
-    # scale. Date series of a page share their time axis, so two of them read
-    # against each other; lengths start at zero. A step stands only with a
-    # public source, a series only with two steps.
+    # What moved: every announcement of a date or figure as a stroke on the
+    # scale of its series; lengths start at zero. The page shows one series at
+    # a time, so each has a time axis of its own that fits it closely. A step
+    # stands only with a public source, a series only with two steps.
     def _jahr(iso: str) -> float:
         return int(iso[:4]) + (int(iso[5:7]) - 1) / 12 + (int(iso[8:10]) - 1) / 365
 
@@ -3565,20 +3662,21 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     offene_schritte = [(sh, [(st, href) for st in sh.steps if (href := _shift_href(st)) is not None])
                        for sh in dossier.shifts]
     offene_schritte = [(sh, steps) for sh, steps in offene_schritte if len(steps) >= 2]
-    termine = [x for sh, steps in offene_schritte if sh.kind == "dates"
-               for st, _ in steps for x in (_jahr(st.said), st.value)]
-    zeit_von, zeit_bis = (math.floor(min(termine)), math.ceil(max(termine))) if termine else (0, 1)
     verschiebungen: list[dict[str, Any]] = []
     for sh, steps in offene_schritte:
+        von, bis = 0.0, max(st.value for st, _ in steps)
+        achse: list[dict[str, Any]] = []
+        heute = None
         if sh.kind == "dates":
-            von, bis = float(zeit_von), float(zeit_bis)
+            werte = [x for st, _ in steps for x in (_jahr(st.said), st.value)]
+            von, bis = float(math.floor(min(werte))), float(math.ceil(max(werte)))
+            schritt = 2 if bis - von <= 14 else 5
             achse = [{"label": str(j), "pos": round((j - von) / (bis - von) * 100, 1)}
-                     for j in range(zeit_von, zeit_bis + 1) if j % 5 == 0]
-        else:
-            von, bis = 0.0, max(st.value for st, _ in steps)
-            achse = []
+                     for j in range(int(von) + 1, int(bis)) if j % schritt == 0]
+            jetzt = _jahr(today_d.isoformat())
+            heute = round((jetzt - von) / (bis - von) * 100, 1) if von < jetzt < bis else None
         verschiebungen.append({
-            "title": sh.title, "art": sh.kind, "hinweis": sh.note or None, "achse": achse,
+            "title": sh.title, "art": sh.kind, "hinweis": sh.note or None, "achse": achse, "heute": heute,
             "schritte": [{
                 "gesagt": st.said_label, "wert": st.value_label, "href": href,
                 "von": round(((_jahr(st.said) if sh.kind == "dates" else 0.0) - von) / (bis - von) * 100, 1),
@@ -3627,12 +3725,8 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
                              if _party_key(p) not in gruppen],
         }
 
-    bild_lead = _lead_of(dossier.image_matter_key) if dossier.image_matter_key else None
-    # Pictures only while the decision that carries the attachment is public.
-    zeigen = bild_lead is not None or not dossier.image_matter_key
-    bilder = [{"nr": i, "alt": img.alt, "hell": img.light,
-               "nachweis": {"text": img.credit, "href": img.credit_url or None} if img.credit else None}
-              for i, img in enumerate(dossier.images, start=1)] if zeigen else []
+    bilder = [b for img in dossier.images if (b := _bild(img)) is not None]
+    titelbild = _bild(dossier.images[dossier.title_image]) if dossier.images else None
     bildnachweis = None
     if bilder and dossier.image_credit:
         vorlage = (bild_lead or {}).get("template_number")
@@ -3658,13 +3752,11 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         "stand_label": ergebnisse.datum_lang(stand) if stand else None,
         "leitsatz": dossier.public_lead or None,
         "status_label": " · ".join(x for x in status_teile if x) or None,
+        "stand_aktuell": status_teile[0] or next((ph["label"] for ph in phasen if ph["aktuell"]), None),
         "bilder": bilder,
+        "titelbild": titelbild["nr"] if titelbild else None,
         "bildnachweis": bildnachweis,
-        "lage": ({"lat": sum(lat for _, lat in dossier.site) / len(dossier.site),
-                  "lon": sum(lon for lon, _ in dossier.site) / len(dossier.site),
-                  "geojson": {"type": "Polygon",
-                              "coordinates": [[list(p) for p in (*dossier.site, dossier.site[0])]]}}
-                 if dossier.site else None),
+        "lage": _place(store, dossier),
         "kurzfassung": list(dossier.public_summary),
         "abschnitte": [{"title": b.title, "text": b.text,
                         "kapitel": ({"key": b.chapter, "title": kapitel_titel[b.chapter]}
@@ -3678,7 +3770,10 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         "kennzahlen": kennzahlen,
         "debatte": debatte,
         "fraktionen": fraktionen,
-        "streitpunkte": streitpunkte,
+        "zeitstrahl": zeitstrahl,
+        # For the prompt context only; the response shape does not carry it.
+        "meilensteine": meilensteine,
+        "projekt_label": dossier.track_label,
         "verschiebungen": verschiebungen,
         "zaehler": {
             "grundakten": len(public_matter_ids),
@@ -3686,9 +3781,10 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
             "pressemitteilungen": len(press_rows),
             "wortbeitraege": len(speech_subtopic),
         },
-        "meilensteine": meilensteine,
         "teilthemen": teilthemen,
         "beispielfragen": list(dossier.beispielfragen),
+        "beispielfragen_kurz": list(dossier.beispielfragen_kurz or dossier.beispielfragen),
+        "frage_zu": dossier.frage_zu or None,
     }
 
 

@@ -156,7 +156,7 @@ export function TopicPage({ data, slug, header }: { data: EntityDetail; slug: st
             className="min-w-0 @4xl/thema:sticky @4xl/thema:col-start-2 @4xl/thema:row-span-2 @4xl/thema:row-start-1 @4xl/thema:self-start">
             {data.geo && (
               <EntityMap geo={data.geo} name={data.entity.name}
-                className="mt-7 h-[170px] rounded-2xl @4xl/thema:mt-0 @4xl/thema:h-[290px]" />
+                className="mt-7 h-[170px] w-full overflow-hidden rounded-2xl border border-border @4xl/thema:mt-0 @4xl/thema:h-[290px]" />
             )}
             <div className={cn("hidden @4xl/thema:block", data.geo && "mt-8")}>
               {withYears && <YearBars years={years} onJump={jump} />}
