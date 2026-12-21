@@ -1,0 +1,22 @@
+# Gemeinsamer ML-Dienst für Embeddings und Reranking (deploy/ml/README.md).
+# einrichten.sh setzt <user> ein.
+[Unit]
+Description=Ratslotse ML Service (Embeddings + Reranker)
+After=network.target
+
+[Service]
+Type=simple
+User=<user>
+WorkingDirectory=/home/<user>/app
+EnvironmentFile=/home/<user>/app/.env
+Environment=PYTHONUNBUFFERED=1
+RuntimeDirectory=ratslotse-ml
+RuntimeDirectoryMode=0755
+ExecStart=/home/<user>/app/.venv/bin/python -m council.ml_server --unix /run/ratslotse-ml/ml.sock --mode 0660 --preload
+Restart=on-failure
+RestartSec=3
+TimeoutStartSec=120
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

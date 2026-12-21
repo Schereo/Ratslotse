@@ -95,8 +95,11 @@ ROTATION_JE_STAMM: dict[str, tuple[int, int]] = {
     "cities": (2, 0),
 }
 
-#: Ein Sicherungsname ist ``<stamm>_JJJJ-MM-TT.sqlite`` — sonst nichts.
+#: Ein Sicherungsname ist ``<stamm>_JJJJ-MM-TT.sqlite`` (oder ``.sqlite.zst``) — sonst nichts.
 _DATIERT = re.compile(r"^(?P<datum>\d{4}-\d{2}-\d{2})$")
+_BACKUP_SUFFIXES = (".sqlite.zst", ".sqlite")
+#: Ältere lokale Stände ab dieser Größe werden mit ``zstd`` gepackt.
+COMPRESS_MIN_BYTES = 1_000_000
 
 
 def sicherungsdatum(pfad: Path, stamm: str) -> date | None:
@@ -113,15 +116,27 @@ def sicherungsdatum(pfad: Path, stamm: str) -> date | None:
     hinaus. Auf Prod lagen deshalb am 03.09.2026 nur fünf Tagesstände von
     ``council``, aber sieben von ``nwz``.
     """
-    if not pfad.name.startswith(f"{stamm}_") or not pfad.name.endswith(".sqlite"):
+    praefix = f"{stamm}_"
+    if not pfad.name.startswith(praefix):
         return None
-    treffer = _DATIERT.match(pfad.name[len(stamm) + 1:-len(".sqlite")])
+    suffix = next((s for s in _BACKUP_SUFFIXES if pfad.name.endswith(s)), None)
+    if suffix is None:
+        return None
+    treffer = _DATIERT.match(pfad.name[len(praefix):-len(suffix)])
     if not treffer:
         return None
     try:
         return date.fromisoformat(treffer.group("datum"))
     except ValueError:                      # 2026-13-45 o. Ä. — kein Datum
         return None
+
+
+def _datierte_pfade(stamm: str) -> list[Path]:
+    """Alle lokalen Backup-Kandidaten (``.sqlite`` und ``.sqlite.zst``) eines Stamms."""
+    return [
+        *BACKUP_DIR.glob(f"{stamm}_*.sqlite"),
+        *BACKUP_DIR.glob(f"{stamm}_*.sqlite.zst"),
+    ]
 
 
 def rotation(pfade, stamm: str, taeglich: int = TAEGLICH,
@@ -143,17 +158,26 @@ def rotation(pfade, stamm: str, taeglich: int = TAEGLICH,
     Abstand gewinnt. Gezählt werden deshalb nur Wochen, die das Fenster gar
     nicht mehr berührt.
 
+    Liegen für dasselbe Datum sowohl ``.sqlite`` als auch ``.sqlite.zst`` vor,
+    gewinnt ``.sqlite`` und die doppelte ``.sqlite.zst`` landet in ``löschen``.
     Alles ohne Datum im Namen taucht in keiner der beiden Listen auf.
     """
     datiert = [(d, p) for p in pfade if (d := sicherungsdatum(p, stamm))]
-    datiert.sort(key=lambda paar: (paar[0], paar[1].name), reverse=True)
+    by_date: dict[date, Path] = {}
+    for d, p in sorted(
+        datiert,
+        key=lambda paar: (paar[0], paar[1].name.endswith(".sqlite"), paar[1].name),
+        reverse=True,
+    ):
+        by_date.setdefault(d, p)
+    eindeutig = sorted(by_date.items(), key=lambda paar: (paar[0], paar[1].name), reverse=True)
 
-    tagesstaende = datiert[:taeglich]
+    tagesstaende = eindeutig[:taeglich]
     behalten = [p for _, p in tagesstaende]
     grenze = min(d for d, _ in tagesstaende).isocalendar()[:2] if tagesstaende else None
 
     je_woche: dict[tuple[int, int], Path] = {}
-    for d, p in datiert[taeglich:]:         # absteigend, also gewinnt die jüngste
+    for d, p in eindeutig[taeglich:]:       # absteigend, also gewinnt die jüngste
         woche = d.isocalendar()[:2]
         if grenze is not None and woche >= grenze:
             continue                        # dieselbe Woche wie ein Tagesstand
@@ -162,6 +186,42 @@ def rotation(pfade, stamm: str, taeglich: int = TAEGLICH,
 
     bleibt = set(behalten)
     return behalten, [p for _, p in datiert if p not in bleibt]
+
+
+def _komprimieren(pfad: Path) -> Path:
+    """Älteren lokalen Stand atomar mit ``zstd`` packen und prüfen.
+
+    Auf Fehler, fehlendes ``zstd``, ``BACKUP_COMPRESS=0`` oder kleine Dateien
+    bleibt das Original unangetastet.
+    """
+    if os.environ.get("BACKUP_COMPRESS", "1") == "0":
+        return pfad
+    if pfad.name.endswith(".zst") or not pfad.is_file():
+        return pfad
+    if pfad.stat().st_size < COMPRESS_MIN_BYTES:
+        return pfad
+    zstd = shutil.which("zstd")
+    if not zstd:
+        return pfad
+    dst = pfad.with_name(pfad.name + ".zst")
+    tmp = pfad.with_name(f".{dst.name}.tmp")
+    tmp.unlink(missing_ok=True)
+    try:
+        subprocess.run(
+            [zstd, "-T2", "-3", "-q", "-f", "-o", str(tmp), str(pfad)],
+            check=True,
+            timeout=600,
+        )
+        subprocess.run([zstd, "-t", "-q", str(tmp)], check=True, timeout=300)
+        os.replace(tmp, dst)
+        pfad.unlink()
+        for suffix in ("-wal", "-shm", "-journal"):
+            pfad.with_name(pfad.name + suffix).unlink(missing_ok=True)
+        return dst
+    except (OSError, subprocess.SubprocessError) as exc:
+        tmp.unlink(missing_ok=True)
+        print(f"!  Kompression übersprungen ({pfad.name}): {exc}", file=sys.stderr)
+        return pfad
 
 
 class SicherungKaputt(RuntimeError):
@@ -231,12 +291,16 @@ def backup_db(src: Path) -> int:
         raise
 
     taeglich, woechentlich = ROTATION_JE_STAMM.get(src.stem, (TAEGLICH, WOECHENTLICH))
-    behalten, veraltet = rotation(BACKUP_DIR.glob(f"{src.stem}_*.sqlite"), src.stem,
+    behalten, veraltet = rotation(_datierte_pfade(src.stem), src.stem,
                                   taeglich=taeglich, woechentlich=woechentlich)
     for alt in veraltet:
         alt.unlink()
         for suffix in ("-wal", "-shm", "-journal"):
             alt.with_name(alt.name + suffix).unlink(missing_ok=True)
+    # Den jüngsten Stand (behalten[0]) unkomprimiert lassen, damit aktuell/
+    # per Hardlink auf ihm liegt und restic Blöcke dedupliziert.
+    for aelter in behalten[1:]:
+        _komprimieren(aelter)
 
     print(f"✓  {src.name} → {dst.name} ({len(behalten)} Stände im Bestand)")
     return len(behalten)
