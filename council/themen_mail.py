@@ -139,6 +139,9 @@ class ItemContext:
     applicant: str | None = None
     # The plain-language headline the card text was written for.
     headline: str | None = None
+    # The reader's topics this item belongs to — set only when one mail carries
+    # several topics (``watcher._format_alert``). Names are user input.
+    topics: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -872,6 +875,11 @@ def _punkt_html(it: ItemContext) -> str:
             f"{_esc(it.klartext)}</div>")
     if it.dispute:
         bloecke.append(_dispute_html(it.dispute, it.href))
+    if it.topics:
+        wort = "Dein Thema" if len(it.topics) == 1 else "Deine Themen"
+        bloecke.append(
+            f"<div style='margin-top:8px;color:{_GRAU};font-size:13px;line-height:1.45'>"
+            f"{wort}: {_esc(', '.join(it.topics))}</div>")
     return (f"<div style='margin-top:18px;padding-top:16px;border-top:1px solid {_LINIE}'>"
             f"{''.join(bloecke)}</div>")
 
