@@ -1072,6 +1072,7 @@ gesetzt; wer sie ändert, misst gegen das Gold-Set
 | `GLADIA_API_KEY` | Schlüssel für die Streaming-Transkription (`council/stream_stt.py`); leer heißt Audio-Stücke | leer |
 | `GLADIA_REGION` | Region des Transkriptionsdienstes | `eu-west` |
 | `COUNCIL_LIVE_WINDOW_SECONDS` | Takt der Live-Verfolgung beim Streaming | `15` |
+| `COUNCIL_CLAIM_MAX_USD` | Kostengrenze des Live-Faktenchecks in USD je Sitzung (`council/live_claims.py`) | `3` |
 | `COUNCIL_STT_BEHALTEN` | So viele Audio-Stücke je Sitzung bleiben als Referenz für die Transkriptions-Eval erhalten; `0` schaltet das ab | `20` |
 | `RATSLOTSE_STT_AUDIO` | Ablageordner dieser Stücke | unter `data/` |
 

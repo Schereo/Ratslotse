@@ -6587,6 +6587,81 @@ class Store:
              "base": [ret_j, mail_j], "is_share": False, "lower_is_better": False},
         ]
 
+    def _ergebnis_live_faktencheck(self, tage: int, raus: set[int], heute: date,
+                                   ausschluss_domains: Iterable[str]) -> list[dict]:
+        """Count checked live claims, differs, reviews and false alarms from
+        ``council.sqlite::council_live_claims`` (``kern/wirkung.py::live-faktencheck``)."""
+        del raus, ausschluss_domains
+        seit = (heute - timedelta(days=tage - 1)).isoformat()
+        vor_seit = (heute - timedelta(days=2 * tage - 1)).isoformat()
+
+        env_db = (os.environ.get("COUNCIL_DB") or "").strip()
+        council_path = Path(env_db) if env_db else (self.path.parent / "council.sqlite")
+
+        def _counts(conn: sqlite3.Connection, von: str, bis: str | None) -> tuple[int, int, int, int, int, int]:
+            params: list[str] = [von, *([bis] if bis else [])]
+            bis_sql = " AND substr(created_at, 1, 10) < ?" if bis else ""
+            row = conn.execute(
+                "SELECT "
+                "  COUNT(*) AS total, "
+                "  COALESCE(SUM(CASE WHEN verdict = 'differs' THEN 1 ELSE 0 END), 0) AS differs, "
+                "  COALESCE(SUM(CASE WHEN review IS NOT NULL THEN 1 ELSE 0 END), 0) AS reviewed, "
+                "  COALESCE(SUM(CASE WHEN review = 'false_alarm' THEN 1 ELSE 0 END), 0) AS false_alarms, "
+                "  COALESCE(SUM(CASE WHEN verdict = 'differs' AND review IS NOT NULL THEN 1 ELSE 0 END), 0) AS differs_reviewed, "
+                "  COALESCE(SUM(CASE WHEN verdict = 'differs' AND review = 'false_alarm' THEN 1 ELSE 0 END), 0) AS differs_false_alarms "
+                f"FROM council_live_claims WHERE substr(created_at, 1, 10) >= ?{bis_sql}",
+                params,
+            ).fetchone()
+            if row is None:
+                return (0, 0, 0, 0, 0, 0)
+            return (
+                int(row[0] or 0),
+                int(row[1] or 0),
+                int(row[2] or 0),
+                int(row[3] or 0),
+                int(row[4] or 0),
+                int(row[5] or 0),
+            )
+
+        if not council_path.is_file():
+            logger.warning("Wirkung live-faktencheck: Rats-Datenbank nicht gefunden (%s)", council_path)
+            return []
+        try:
+            conn = sqlite3.connect(f"file:{council_path}?mode=ro", uri=True, timeout=5)
+            try:
+                cur = _counts(conn, seit, None)
+                prev = _counts(conn, vor_seit, seit)
+            finally:
+                conn.close()
+        except sqlite3.Error:
+            logger.warning(
+                "Wirkung live-faktencheck: council_live_claims nicht lesbar (%s)",
+                council_path,
+                exc_info=True,
+            )
+            return []
+
+        total, differs, reviewed, false_alarms, diff_rev, diff_fa = cur
+        p_total, p_differs, p_reviewed, p_false_alarms, _, _ = prev
+        return [
+            {"key": "live_claims_total", "label": "Geprüfte Aussagen",
+             "hint": f"Einträge in council_live_claims der letzten {tage} Tage.",
+             "value": total, "previous": p_total,
+             "base": None, "is_share": False, "lower_is_better": False},
+            {"key": "live_claims_differs", "label": "Gemeldete Abweichungen",
+             "hint": "Aussagen mit Urteil differs nach Zweitprüfung.",
+             "value": differs, "previous": p_differs,
+             "base": None, "is_share": False, "lower_is_better": False},
+            {"key": "live_claims_reviewed", "label": "Von Hand gesichtet",
+             "hint": f"Mit Admin-Urteil ok oder false_alarm (davon {diff_rev} Abweichungen).",
+             "value": reviewed, "previous": p_reviewed,
+             "base": None, "is_share": False, "lower_is_better": False},
+            {"key": "live_claims_false_alarms", "label": "Fehlalarme",
+             "hint": f"Als false_alarm markiert (bei Abweichungen: {diff_fa} von {diff_rev} gesichteten).",
+             "value": false_alarms, "previous": p_false_alarms,
+             "base": None, "is_share": False, "lower_is_better": True},
+        ]
+
     def _ergebnis_themen_mail_oeffnungen(self, tage: int, raus: set[int], heute: date,
                                          ausschluss_domains: Iterable[str]) -> list[dict]:
         """N2 topic mails on their own, without bundles
@@ -6608,6 +6683,7 @@ class Store:
     WIRKUNG_ERGEBNISSE = {
         "stumme_konten": _ergebnis_stumme_konten,
         "themen_mail_oeffnungen": _ergebnis_themen_mail_oeffnungen,
+        "live_faktencheck": _ergebnis_live_faktencheck,
         "rats_mail_oeffnungen": _ergebnis_rats_mail_oeffnungen,
     }
 

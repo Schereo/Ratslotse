@@ -306,6 +306,8 @@ def main() -> dict:
         stats["live_staende"] = tracker.updates
         # Hat die Live-Verfolgung die Aufnahme beendet (Sitzung vorbei)?
         stats["sitzung_vorbei"] = int(tracker.session_over.is_set())
+        if tracker.claim_watch is not None:
+            stats["live_claims"] = tracker.claim_watch.stats
     if not segments:
         return stats
 

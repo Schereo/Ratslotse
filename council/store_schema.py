@@ -479,6 +479,34 @@ CREATE TABLE IF NOT EXISTS council_live_agenda_changes (
     UNIQUE (ksinr, item_number)
 );
 
+-- Live fact check of speaker statements during council sessions
+-- (council/live_claims.py): one row per checked claim, deduplicated per
+-- session by normalised quote key so recorder restarts or overlapping windows
+-- never check the same sentence twice.
+CREATE TABLE IF NOT EXISTS council_live_claims (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    ksinr        INTEGER NOT NULL,
+    at_seconds   INTEGER NOT NULL DEFAULT 0,
+    item_number  TEXT,                       -- without Ö-/N- prefix, like council_live_events
+    speaker      TEXT,
+    party        TEXT,
+    quote        TEXT NOT NULL,
+    quote_key    TEXT NOT NULL,              -- lowercase, collapsed whitespace, first 200 chars
+    statement    TEXT NOT NULL,
+    kind         TEXT NOT NULL,
+    verdict      TEXT NOT NULL,              -- matches|partly|differs|not_found
+    guard        TEXT,
+    note         TEXT,
+    source       TEXT,                       -- JSON ({document_id, label, url, page, quote, scope}) or NULL
+    verdict_ms   INTEGER,
+    model        TEXT,
+    created_at   TEXT NOT NULL,
+    review       TEXT,                       -- NULL|ok|false_alarm
+    reviewed_at  TEXT,
+    UNIQUE (ksinr, quote_key)
+);
+CREATE INDEX IF NOT EXISTS idx_live_claims_ksinr ON council_live_claims(ksinr, at_seconds);
+
 -- Fundstück des Tages (RL-U11): je Ausspiel-Tag EIN kuratierter Archiv-Fund
 -- mit 1-Satz-Story — vorab generiert von scripts/generate_fundstuecke.py.
 CREATE TABLE IF NOT EXISTS council_daily_finds (
@@ -4613,6 +4641,37 @@ class SchemaMixin(StoreBasis):
             "stance TEXT NOT NULL, "                    # against | abstention
             "PRIMARY KEY (decision_id, faction, stance))"
         )
+        if not self._conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'council_live_claims'"
+        ).fetchone():
+            with self._conn:
+                self._conn.execute(
+                    "CREATE TABLE IF NOT EXISTS council_live_claims ("
+                    "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                    "ksinr INTEGER NOT NULL, "
+                    "at_seconds INTEGER NOT NULL DEFAULT 0, "
+                    "item_number TEXT, "
+                    "speaker TEXT, "
+                    "party TEXT, "
+                    "quote TEXT NOT NULL, "
+                    "quote_key TEXT NOT NULL, "
+                    "statement TEXT NOT NULL, "
+                    "kind TEXT NOT NULL, "
+                    "verdict TEXT NOT NULL, "
+                    "guard TEXT, "
+                    "note TEXT, "
+                    "source TEXT, "
+                    "verdict_ms INTEGER, "
+                    "model TEXT, "
+                    "created_at TEXT NOT NULL, "
+                    "review TEXT, "
+                    "reviewed_at TEXT, "
+                    "UNIQUE (ksinr, quote_key))"
+                )
+                self._conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_live_claims_ksinr "
+                    "ON council_live_claims(ksinr, at_seconds)"
+                )
         self._migrate_quiz_estimate()
         self._migrate_quiz_media()
         self._migrate_qa_feedback_source()

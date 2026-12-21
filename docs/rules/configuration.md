@@ -59,6 +59,7 @@ COUNCIL_CLAIM_CHECK_MODEL=openai/gpt-6-luna              # live fact check: veri
 COUNCIL_CLAIM_CHECK_EFFORT=low                           # live fact check: reasoning effort for check (`none`, `low`, `default`, …)
 COUNCIL_CLAIM_CONFIRM_MODEL=anthropic/claude-haiku-5.5   # live fact check: second-opinion confirmation on differs verdicts
 COUNCIL_CLAIM_CONFIRM_EFFORT=low                         # live fact check: reasoning effort for differs confirmation (`none`, `low`, `default`, …)
+COUNCIL_CLAIM_MAX_USD=3                                  # live fact check: cost cap in USD per recorded session (council/live_claims.py)
 COUNCIL_ASSISTANT_MODEL=openai/gpt-6-luna        # Lotti's explanations (without ZDR: llm.ZDR_VERZICHT; default fits)
 COUNCIL_QA_MODEL=openai/gpt-6-luna               # answer model of the AI question (accurate over fast; default fits)
 COUNCIL_QA_EXPAND_MODEL=openai/gpt-5.6-luna  # question analysis of the AI question (Azure EU, with ZDR; default fits)
