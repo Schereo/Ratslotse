@@ -8,7 +8,8 @@ import { formatDate } from "@/components/ui";
 import { decisionHref, sessionHref } from "@/lib/routes";
 import { shortCommittee } from "@/lib/committees";
 import { localTodayISO } from "@/lib/live";
-import { dayWord, splitNumber } from "@/lib/session-page";
+import { splitNumber } from "@/lib/session-page";
+import { terminWort } from "@/lib/termin";
 import { reportUiEvent } from "@/lib/ui-events";
 import type { Topic } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -238,13 +239,11 @@ function nummer(itemNumber: string): string {
   return prefix === "Ö" ? rest : itemNumber;
 }
 
-/** „Heute", „Morgen", sonst „Do 08.01." — der Termin rechts in der Zeile. */
-function tagLabel(datum: string): string {
-  const wort = dayWord(datum);
-  if (wort === "Heute" || wort === "Morgen") return wort;
+/** „Do 24.12." — das Datum unter dem Wort, wenn es nicht heute ist. */
+function kurzDatum(datum: string): string {
   const [, m, d] = datum.split("-");
-  const kurz = new Date(`${datum}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short" }).replace(/\.$/, "");
-  return `${kurz} ${d}.${m}.`;
+  const wt = new Date(`${datum}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short" }).replace(/\.$/, "");
+  return `${wt} ${d}.${m}.`;
 }
 
 /** „Steht an": die Tagesordnungspunkte kommender Sitzungen, die zum Thema
@@ -255,7 +254,8 @@ function tagLabel(datum: string): string {
  *  und wer es wissen wollte, musste jede Sitzung durchsehen (Tim, 21.12.2026).
  *
  *  Jede Zeile ist gebaut wie die unter „Zuletzt gefunden": Titel, darunter
- *  Uhrzeit · Gremium · TOP, rechts statt des Ergebnisses der Tag. Die erste
+ *  Uhrzeit · Gremium · TOP, rechts statt des Ergebnisses der Termin in Worten
+ *  („Morgen", „Nächste Woche", `lib/termin.ts`), darunter das Datum. Die erste
  *  Fassung stellte eine Kopfzeile je Sitzung über die Punkte und davor nur die
  *  nackte Nummer — Tim las weder, zu welcher Sitzung ein Punkt gehört, noch was
  *  die „6" bedeutet. Jetzt sagt jede Zeile für sich, wann, wo und welcher
@@ -294,11 +294,21 @@ function StehtAn({ punkte }: { punkte: Kommend[] }) {
                     {wo}
                   </span>
                 </span>
-                {/* Der Punkt sagt „heute" ohne Wertung (Signal als Marker,
+                {/* Vorn das Wort („Nächste Woche"), darunter das Datum: Ein
+                    nacktes „Do 08.01." ließ rechnen, ob das diese oder nächste
+                    Woche ist (Tim, 21.12.2026). Heute braucht kein Datum. Der
+                    Punkt sagt „heute" ohne Wertung (Signal als Marker,
                     Designsprache § 2) — nicht nur über die Farbe des Worts. */}
-                <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
-                  {heute && <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden />}
-                  {tagLabel(datum)}
+                <span className="flex shrink-0 flex-col items-end gap-1">
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                    {heute && <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden />}
+                    {terminWort(datum) ?? kurzDatum(datum)}
+                  </span>
+                  {!heute && (
+                    <span className="whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+                      {kurzDatum(datum)}
+                    </span>
+                  )}
                 </span>
               </Link>
             </li>
