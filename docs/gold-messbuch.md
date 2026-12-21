@@ -1080,8 +1080,15 @@ im zweiten). Das Paar streut deshalb nur in Nachrecherche und Antwort. Zwischen
 zwei Paaren mit frischem Server streut auch die Routenwahl: Bei den ersten 52
 Fällen fehlen gegenüber dem Vormittag acht Belege in beiden Läufen, zwei sind
 dazugekommen — ohne Änderung am Code der Suche. Bestanden hatten sie 33 / 34,
-jetzt 34 / 30. Wer zwei Stände vergleicht, startet den Server je Lauf neu
-oder rechnet mit vier Fällen Streuung auf 52.
+jetzt 34 / 30.
+
+Behoben am selben Tag: Der Messstand startet seinen Server mit
+`COUNCIL_QA_CACHE=0` und startet einen Server neu, den er nicht selbst
+gestartet hat. Jeder Lauf rechnet seine eigene Analyse, auch wenn zwei Läufe
+gleichzeitig gegen denselben Server gehen (Probe mit vier Fällen: vier
+Analyse-Aufrufe im ersten wie im zweiten Lauf, vorher vier und null). Paare
+von vor dem 21.12. streuen deshalb zu wenig; mit vier Fällen Streuung auf 52
+ist zu rechnen.
 
 Kosten: 458 Modellaufrufe für 184 Antworten, 0,57 $ (0,31 ct je Antwort); der
 Richter lief über das Abo.

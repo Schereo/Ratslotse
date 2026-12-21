@@ -136,7 +136,9 @@ python scripts/messstand.py deep --label <name> [--nur id,id]                   
 `messstand.py` starts the backend of this worktree, switches all feature flags
 on (as on dev — a plain local backend runs with none and found 7 of 22
 evidence items where dev finds 15), refuses a copy without embeddings and
-signs the token. Checked on 19.12.2026 on the nine cases from real questions:
+signs the token. It also starts the backend with `COUNCIL_QA_CACHE=0`: the
+service remembers the question analysis per process, and two runs against
+one server would otherwise share one routing draw. Checked on 19.12.2026 on the nine cases from real questions:
 context recall 15 of 22 locally, 15 and 14 of 22 on dev.
 
 Baseline and candidate are two worktrees (or two commits measured one after

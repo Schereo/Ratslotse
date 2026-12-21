@@ -30,6 +30,11 @@ mis-measurement once:
 - *Token.* The runner signs its own short-lived token; it needs the secret the
   local backend runs with and a made-up account (``saat_konten.py``).
 - *Keys.* A worktree has no ``.env``; the one of the main checkout is used.
+- *Caches.* The service remembers the question analysis per process. Two runs
+  against one server then share it: only the first one draws the routing, and
+  the pair looks steadier than it is (21.12.2026: 88 analysis calls in the
+  first run, none in the second). The stand starts its backend with
+  ``COUNCIL_QA_CACHE=0`` and restarts one it did not start itself.
 
 Results land in ``data/eval_gold/`` of this worktree, as on a server. Costs go
 to the local key — ``eval/schleife.py`` keeps the budget.
@@ -55,6 +60,8 @@ import dev  # noqa: E402
 KONTO = "chef@example.org"
 RAT = WURZEL / "data" / "council.sqlite"
 KONTEN = WURZEL / "data" / "ratslotse.sqlite"
+#: PID of the backend the stand started itself — that one runs without caches.
+MARKE = WURZEL / "data" / "eval_gold" / ".messserver"
 
 
 def _env_datei() -> Path | None:
@@ -83,6 +90,8 @@ def umgebung(schalter: str) -> dict[str, str]:
         "COUNCIL_DB": str(RAT),
         "RATSLOTSE_DB": str(KONTEN),
         "WEB_JWT_SECRET": env.get("WEB_JWT_SECRET") or dev.LOKALES_GEHEIMNIS,
+        # Every run draws its own question analysis (see "Caches" above).
+        "COUNCIL_QA_CACHE": "0",
     })
     return env
 
@@ -129,6 +138,14 @@ def _schalter_des_dienstes(basis: str) -> list[str] | None:
         return None
 
 
+def _vom_messstand(stand: dict) -> bool:
+    """Whether the running backend is the one the stand started (caches off)."""
+    try:
+        return MARKE.read_text().strip() == str(stand["pid"])
+    except OSError:
+        return False
+
+
 def dienst(env: dict[str, str]) -> str:
     """The address of this worktree's backend, running with the wanted flags."""
     from kern import features
@@ -139,9 +156,16 @@ def dienst(env: dict[str, str]) -> str:
         print("Der eigene Server läuft mit anderen Schaltern — Neustart.", flush=True)
         subprocess.run([sys.executable, "scripts/dev.py", "stop"], cwd=WURZEL, env=env, check=False)
         stand = None
+    if stand and not _vom_messstand(stand):
+        print("Der eigene Server wurde nicht vom Messstand gestartet — Neustart ohne Caches.", flush=True)
+        subprocess.run([sys.executable, "scripts/dev.py", "stop"], cwd=WURZEL, env=env, check=False)
+        stand = None
     if not stand:
         subprocess.run([sys.executable, "scripts/dev.py", "start"], cwd=WURZEL, env=env, check=True)
         stand = dev.lies_stand()
+        if stand:
+            MARKE.parent.mkdir(parents=True, exist_ok=True)
+            MARKE.write_text(str(stand["pid"]))
     if not stand:
         raise SystemExit("Der Server ließ sich nicht starten (scripts/dev.py start).")
     if _schalter_des_dienstes(stand["basis"]) != gewollt:

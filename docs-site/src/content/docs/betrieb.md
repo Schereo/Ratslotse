@@ -1041,6 +1041,7 @@ gesetzt; wer sie ändert, misst gegen das Gold-Set
 | `COUNCIL_WB_FRAKTION_POOL` | Kandidaten-Wortbeiträge für den Baustein „Das sagen die Parteien“ | `600` |
 | `COUNCIL_WB_FRAKTION_LABELS` | Deckel auf die Zahl der Fraktions-Töpfe darin; mehr kostet Wartezeit | `20` |
 | `COUNCIL_QA_PLAN_HASH_SALT` | Salz für den Hash, unter dem der Rechercheplan einer Frage protokolliert wird, damit das Log keine Frage im Klartext trägt | leer |
+| `COUNCIL_QA_CACHE` | So viele Frage-Analysen und Suchbegriffe merkt sich „Frag den Rat“ je Prozess, damit wortgleiche Fragen (Beispielfragen, Folgefragen-Chips) keinen zweiten Modellaufruf kosten. `0` schaltet das ab; der Messstand (`scripts/messstand.py`) tut das, damit jeder Lauf seine eigene Analyse rechnet | `256` |
 
 ### Vorlagen aufbereiten: Kostengrenzen
 
