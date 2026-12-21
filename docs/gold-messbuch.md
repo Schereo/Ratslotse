@@ -1352,3 +1352,112 @@ Einbetten (gemessen: rund 20 Fenster je Sekunde). Stufe 1 kommt mit Karten und
 Volltext aus (18 von 20 unter den ersten acht Dokumenten); die Vektoren der
 Stellen müssten dann nur für die gewählten Dokumente geladen werden statt als
 eine Matrix im Speicher.
+
+## Stellen-Index für den ganzen Bestand (21.12.2026)
+
+Gebaut nach der Probe oben: `council/attachment_passages.py` über alle
+Anlagen, hinter dem Schalter `anlagen-stellen` nur in der Gründlichen
+Recherche (#2270 Gold, #2275 Index, #2277 Einhängen). Lokal gebaut, auf
+keinem Server.
+
+### Bestand und Bau
+
+- 11.830 verschiedene Texte (Dubletten über den Text-Hash einmal), 303.104
+  Stellen zu rund 900 Zeichen mit Seite und Kapitel, 13.045 Kartenfenster.
+  179 Dokumente mit Stellungnahmen und Abwägung (20.970 Stellen) kommen nur,
+  wenn die Frage nach Einwendungen fragt.
+- Text, Volltext und Karten: rund 25 Minuten, die Datenbank wächst um rund
+  500 MB. Die Stellen-Vektoren (924.267 Fenster, int8) brauchten zusätzlich
+  rund 6 Stunden auf dem ausgelasteten Notebook.
+
+### Gold
+
+51 Fragen (`eval/cases_anlagen_stellen.json`): die 20 Stadion-Fragen und 31
+aus 22 weiteren Vorgängen — 14 Gutachten, 8 Berichte, 4 Satzungen,
+4 Tabellen, eine Abwägung (Feld `art`). Jede Formulierung gegen den Text
+geprüft; keine Frage aus Einwendungen einzelner Bürger.
+
+### Stellen-Recall
+
+`python eval/anlagen_stellen.py miss-alle --varianten heute,ohne,mit`, Zahl
+der Fragen mit der Goldstelle unter den ersten k, ruhiger Rechner:
+
+| | @1 | @3 | @5 | @10 | MRR | s/Frage | Zeichen |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| heute: Stelle im Prompt (6 Anlagen) | 0 | 0 | 0 | 0 | 0,00 | 0,7 | 2.214 |
+| Index: richtiges Dokument | 16 | 30 | 39 | 45 | 0,49 | | |
+| **Index: Stelle (ohne Stellen-Vektoren)** | 15 | 24 | **26** | 30 | 0,38 | 3,1 | 7.279 |
+| Index: Stelle (mit Stellen-Vektoren) | 14 | 23 | 25 | 30 | 0,36 | 5,2 | 7.252 |
+
+- **Die Stellen-Vektoren bringen nichts.** Volltext (Frage und die Begriffe
+  der Recherche) und Cross-Encoder finden dieselben Stellen; die Vektoren
+  kosten Stunden Einbetten, rund 360 MB und rund 1,5 GB Arbeitsspeicher, und
+  die Suche dauert 5 statt 3 bis 4 Sekunden. Sie sind deshalb aus
+  (`use_vectors=False`); gebaut werden sie nur noch zum Messen.
+- **Die Begriffe der Recherche tragen.** Ohne sie (nur die Frage im
+  Volltext) Stelle @5 15 statt 21 (Zwischenstand vor dem Umbau der
+  zweiten Stufe).
+- **Je Art @5 (Stelle):** Berichte 6/8, Satzungen 3/4, Tabellen 2/4,
+  Gutachten 6/14, Stadion 9/20, Abwägung 0/1. Gutachten sind am schwersten:
+  viele Seiten, dieselben Wörter auf jeder.
+- **Boden für fremde Stellen:** `MIN_RELEVANCE = −1,0`. Alle 42 Goldtreffer
+  liegen darüber (niedrigster −0,58); von den Stellen zu 179 Eval-Fragen, die
+  nichts mit Anlagen zu tun haben, fallen 18 % weg. −0,5 hätte 40 % entfernt,
+  aber einen Goldtreffer.
+
+### Fehlauslösung
+
+Dieselben 179 fremden Fragen (`cases_qa`, `cases_qa_routing`,
+`cases_fakten_rat`, `cases_deep_gold`): Der heutige Kanal gibt schon 156 von
+ihnen Anlagen mit (rund 4.100 Zeichen je Frage), der Index 170 (rund 5.800).
+Der Kanal läuft in der Gründlichen Recherche immer; mehr Kontext bei
+fremden Fragen ist der Preis.
+
+### Antworten
+
+`python scripts/eval_anlagen_antworten.py --label alle-1`: je Frage ein Lauf
+der Gründlichen Recherche (ohne Nachfassen), daraus zwei Berichte aus
+demselben Material, die sich nur im Anlagenblock unterscheiden. Richter über
+das Abo (agy, Opus 5.5): steht der Goldfakt im Bericht?
+
+| 51 Fragen | vorher | nachher |
+|---|---:|---:|
+| Fakt im Bericht | 3 | **27** |
+| teilweise | 13 | 12 |
+| fehlt | 32 | 12 |
+| falsch | 3 | 0 |
+| Goldstelle im Prompt | 0 | 29 |
+| Goldstelle mit [A] zitiert | 0 | 23 |
+| Anlagen-Zeichen im Prompt | 2.147 | 7.144 |
+| Bericht, Zeichen | 3.101 | 2.997 |
+
+Von Hand gelesen:
+
+- **Zwei Gold-Fehler.** Zur Armutsschwelle nannte der Bericht 1.145 € aus dem
+  Armutsbericht 2024 statt der 1.109 € aus dem Sozialbericht 2022, zum
+  Schramperweg 583 Kfz am Tag aus dem Verkehrsgutachten 2024 statt der 608
+  aus dem von 2022. Beides richtig und neuer; das Gold nimmt jetzt beide.
+- **Ein Rückschritt ist Richter-Rauschen:** Beim Marschwegstadion steht
+  derselbe Fakt im Bericht, einmal „ja“, einmal „teilweise“.
+- **Ein echter Rückschritt:** Zur CO₂-Frage aus dem Klimaschutzkonzept 2011
+  hatte der alte Kanal zufällig die Stelle mit dem Rückgang je Kopf, der
+  Index nicht.
+- Die erste Hälfte des Laufs lief ohne den Boden; er nimmt keine Goldstelle
+  weg (siehe oben).
+
+### Nachfassen mit Anlagen-Werkzeugen
+
+Drei Werkzeuge (in Anlagen suchen, Gliederung lesen, in einer Anlage
+suchen), nur mit gebautem Index. Probe an drei Fragen, deren Fakt nachher
+noch fehlte: Der erste Lauf fand einen Fehler (jedes Werkzeug scheiterte an
+`_add`); danach nutzte das Modell sie bei zwei von drei Fragen und holte drei
+bis fünf Stellen dazu — die Goldstelle bei keiner.
+
+### Was es heißt
+
+- Für die Gründliche Recherche: deutlich besser, 3 bis 4 Sekunden mehr je
+  Frage, 500 MB mehr Datenbank, kein nennenswerter Arbeitsspeicher über die
+  Modelle hinaus, die der Kanal heute schon lädt.
+- Offen und Tims Entscheidung: Bau auf dev und Prod (dann als Schritt im
+  Wochenlauf), der Schalter auf Prod, und ob die schnelle Frage den Index
+  bekommt — dort zählen die 3 bis 4 Sekunden mehr.
