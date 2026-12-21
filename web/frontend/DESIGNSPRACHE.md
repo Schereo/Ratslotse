@@ -1283,6 +1283,14 @@ unten sind der gemeinsame Nenner; die Bausteine dazu stehen in
   **und** Scroll-Lauscher, weil gedrosselte WebViews Beobachter-Rückrufe
   auslassen und der Inhalt sonst unsichtbar bliebe. Einmal erschienen,
   bleibt es stehen — kein zweites Einlaufen beim Zurückscrollen.
+- **Gestreamter Text fließt, er springt nicht** (`lib/glatter-text.ts`, seit
+  12/2026). Das Modell liefert in Schüben von bis zu 260 Zeichen; wer sie so
+  anhängt, wie sie kommen, lässt die Antwort „hereinstolpern“ (Tim). Der Text
+  deckt sich deshalb mit dem mittleren Tempo des Stroms Wort für Wort auf,
+  eine Auszeichnung erst, wenn sie vollständig ist, und was unter der Antwort
+  steht, kommt erst, wenn der Text steht — und blendet dann ein (`.qa-live`,
+  nur am gerade gefragten Turn). Wer einen weiteren Strom zeigt (Lotti), nimmt
+  denselben Hook.
 - **Gestaffelt heißt gedeckelt.** Der Versatz endet bei der sechsten Zeile
   (`components/staffel.tsx`); ohne Deckel käme die 40. Zeile einer
   Trefferliste 1,8 s nach der ersten und die Seite wirkte lahm statt lebendig.
