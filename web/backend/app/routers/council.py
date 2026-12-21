@@ -7124,6 +7124,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # ist kein nachgeladener Fund, sondern das, was die Person
             # nachweislich vor sich hat. Ihn hier zu streichen, hieße genau den
             # Fehler zu wiederholen, für den dieser Block gebaut ist (B1).
+            # The decision a start question of the empty question page was built
+            # from (``council/topic_questions.py``).
+            asked_decision: dict | None = None
             if bildschirm:
                 gegenstand = qa.screen_decision(store, bildschirm)
                 if gegenstand:
@@ -7135,7 +7138,11 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     # echten Beschluss der Liste als Antwort, und ein
                     # vorangestellter Seiten-Beschluss von 2020 wäre eine
                     # falsche Tatsachenbehauptung im Prompt.
-                    if not (qa.latest_intent(q_suche) or qa.latest_intent(q)):
+                    # Anders bei einer Frage, die aus dem Beschluss gebildet
+                    # ist: Da IST er der jüngste, die Zeile nennt sein Datum.
+                    if qa.question_from_decision(bildschirm):
+                        asked_decision = gegenstand
+                    if asked_decision or not (qa.latest_intent(q_suche) or qa.latest_intent(q)):
                         candidates = qa.mit_gegenstand_zuerst(candidates, gegenstand)
                     # Der Titel gehört in den Prompt-Block: „das" und „dieser
                     # Beschluss" sollen ihn meinen, nicht den ähnlichsten Fund.
@@ -7924,6 +7931,13 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 if latest_real:
                     ctx = [latest_real] + [c for c in ctx
                                            if c["id"] != latest_real["id"]]
+            if asked_decision:
+                # Otherwise two rules of the prompt contradict each other: the
+                # subject names this decision, CHRONOLOGIE the one computed
+                # above. "Grundsteuer" then opened with December 2025 under a
+                # line that said 26.10.2026 (dev, 21.12.2026).
+                ctx = qa.mit_gegenstand_zuerst(ctx, asked_decision)
+                latest_topic_override = asked_decision
             if vorher_ids:
                 # Beim Vereinfachen sieht das Modell NUR die Beschlüsse, die die
                 # vorige Antwort belegt haben. Das ist keine Sparmaßnahme,
@@ -7952,7 +7966,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     # zitierte trotzdem die Tannen an der Wehdestraße von
                     # Platz 0 (dev, 20.09.2026). Nur die deterministisch
                     # gesetzte neueste Entscheidung bleibt davor.
-                    anker = 1 if (latest_place or latest_topic) and ctx else 0
+                    anker = 1 if (latest_place or latest_topic or asked_decision) and ctx else 0
                     ctx = ctx[:anker] + nach + ctx[anker:QA_ANSWER_N - len(nach)]
             if akte_beschluesse and not vorher_ids:
                 # Die Akten-Beschlüsse KOMMEN DAZU, statt Plätze der Suche zu
