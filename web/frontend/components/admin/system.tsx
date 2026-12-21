@@ -199,7 +199,7 @@ function MultiLineChart({
       <div ref={box} className="mt-3 min-w-0">
         {points.length === 0 || !hasData ? (
           <p className="py-10 text-sm text-muted-foreground">
-            Für diesen Zeitraum liegen noch keine Verlaufs-Messpunkte vor. Der Dienst schreibt jede Minute einen Punkt.
+            Für diesen Zeitraum liegen noch keine Verlaufs-Messpunkte vor — der Dienst schreibt minütlich.
           </p>
         ) : (
           <>
@@ -231,7 +231,7 @@ function MultiLineChart({
                       textAnchor="end"
                       className="fill-muted-foreground text-[11px] tabular-nums"
                     >
-                      {deZahl(t, unit === "%" ? 0 : 0)}
+                      {deZahl(t, 0)}
                     </text>
                   </g>
                 ))}
@@ -396,27 +396,32 @@ export function SystemTab() {
   const d = q.data;
   const { live, summary, points } = d;
   const multiDay = hours > 24;
-  const cgActive = live.cgroup.mem_current_mb != null;
-  const mainRamNow = cgActive ? live.cgroup.mem_current_mb : live.mem.mem_used_mb;
-  const mainRamMax = cgActive ? live.cgroup.mem_max_mb : live.mem.mem_total_mb;
+  const cgContainer = live.cgroup.scope === "container" && live.cgroup.mem_current_mb != null;
+  const mainRamNow = cgContainer ? live.cgroup.mem_current_mb : live.mem.mem_used_mb;
+  const mainRamMax = cgContainer ? live.cgroup.mem_max_mb : live.mem.mem_total_mb;
   const dbTotalMb = live.databases.reduce((acc, f) => acc + f.size_mb + f.wal_mb + f.shm_mb, 0);
   const internals = live.api_internals;
+  const hasDevSeries = points.some((p) => (p.dev_rss_mb ?? 0) > 0);
+  const hasContainerSeries = cgContainer || (points.some((p) => p.cgroup_mem_mb != null) && !points.some((p) => p.mem_used_mb != null));
 
   const ramSeries: LineSeries[] = [
-    ...(points.some((p) => p.cgroup_mem_mb != null)
-      ? [{ key: "cgroup", label: "Cgroup", values: points.map((p) => p.cgroup_mem_mb), color: "hsl(205 92% 34%)", unit: "MB" }]
-      : [{ key: "host", label: "Host-RAM", values: points.map((p) => p.mem_used_mb), color: "hsl(205 92% 34%)", unit: "MB" }]),
-    { key: "api", label: "API-RSS", values: points.map((p) => p.api_rss_mb), color: "hsl(19 92% 42%)", unit: "MB" },
-    { key: "fe", label: "Frontend", values: points.map((p) => p.frontend_rss_mb), color: "hsl(142 71% 32%)", unit: "MB" },
-    { key: "cron", label: "Cron-RSS", values: points.map((p) => p.cron_rss_mb), color: "hsl(262 52% 47%)", unit: "MB" },
-    { key: "swap", label: "Swap", values: points.map((p) => p.swap_used_mb), color: "hsl(209 18% 42%)", dashed: true, unit: "MB" },
+    ...(hasContainerSeries
+      ? [{ key: "cgroup", label: "Cgroup", values: points.map((p) => p.cgroup_mem_mb), color: "hsl(var(--primary))", unit: "MB" }]
+      : [{ key: "host", label: "Host-RAM", values: points.map((p) => p.mem_used_mb), color: "hsl(var(--primary))", unit: "MB" }]),
+    { key: "api", label: "API-RSS", values: points.map((p) => p.api_rss_mb), color: "hsl(var(--sys-api))", unit: "MB" },
+    { key: "fe", label: "Frontend", values: points.map((p) => p.frontend_rss_mb), color: "hsl(var(--sys-fe))", unit: "MB" },
+    { key: "cron", label: "Cron-RSS", values: points.map((p) => p.cron_rss_mb), color: "hsl(var(--sys-cron))", unit: "MB" },
+    ...(hasDevSeries
+      ? [{ key: "dev", label: "Dev-Container", values: points.map((p) => p.dev_rss_mb), color: "hsl(var(--sys-dev))", unit: "MB" }]
+      : []),
+    { key: "swap", label: "Swap", values: points.map((p) => p.swap_used_mb), color: "hsl(var(--muted-foreground))", dashed: true, unit: "MB" },
   ];
 
   const cpuSeries: LineSeries[] = [
-    { key: "cpu", label: "CPU", values: points.map((p) => p.cpu_pct), color: "hsl(205 92% 34%)", unit: "%" },
-    { key: "iowait", label: "I/O-Wait", values: points.map((p) => p.iowait_pct), color: "hsl(19 92% 42%)", unit: "%" },
-    { key: "psi_io", label: "PSI I/O", values: points.map((p) => p.psi_io_some), color: "hsl(262 52% 47%)", dashed: true, unit: "%" },
-    { key: "psi_mem", label: "PSI Mem", values: points.map((p) => p.psi_mem_full), color: "hsl(0 72% 45%)", dashed: true, unit: "%" },
+    { key: "cpu", label: "CPU", values: points.map((p) => p.cpu_pct), color: "hsl(var(--primary))", unit: "%" },
+    { key: "iowait", label: "I/O-Wait", values: points.map((p) => p.iowait_pct), color: "hsl(var(--sys-api))", unit: "%" },
+    { key: "psi_io", label: "PSI I/O", values: points.map((p) => p.psi_io_some), color: "hsl(var(--sys-cron))", dashed: true, unit: "%" },
+    { key: "psi_mem", label: "PSI Mem", values: points.map((p) => p.psi_mem_full), color: "hsl(var(--destructive))", dashed: true, unit: "%" },
   ];
 
   return (
@@ -444,13 +449,13 @@ export function SystemTab() {
       {/* KPI cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-4">
-          <StatKicker>{cgActive ? "RAM (Cgroup)" : "RAM (Host)"}</StatKicker>
+          <StatKicker>{cgContainer ? "RAM (Cgroup)" : "RAM (Host)"}</StatKicker>
           <p className="mt-1.5 font-display text-[26px] font-extrabold leading-none tracking-tight tabular-nums">
             {fmtMb(mainRamNow ?? live.self.self_rss_mb)}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
             {mainRamMax ? `von ${fmtMb(mainRamMax)} · ` : ""}
-            Peak {fmtMb(cgActive ? summary.peak_cgroup_mem_mb : summary.peak_mem_used_mb)}
+            Peak {fmtMb(cgContainer ? summary.peak_cgroup_mem_mb : summary.peak_mem_used_mb)}
             {" · "}Swap {fmtMb(live.mem.swap_used_mb)}
           </p>
         </Card>
@@ -469,7 +474,7 @@ export function SystemTab() {
         </Card>
 
         <Card className="p-4">
-          <StatKicker>API-Prozess ({internals.colour})</StatKicker>
+          <StatKicker>API-Prozess ({internals.color})</StatKicker>
           <p className="mt-1.5 font-display text-[26px] font-extrabold leading-none tracking-tight tabular-nums">
             {fmtMb(live.self.self_rss_mb)}
           </p>
@@ -477,6 +482,12 @@ export function SystemTab() {
             {live.self.self_pss_mb != null ? `PSS ${fmtMb(live.self.self_pss_mb)} · ` : ""}
             Laufzeit {fmtUptime(internals.uptime_s)}
             {summary.max_api_count != null && summary.max_api_count > 1 ? ` · bis ${summary.max_api_count}× parallel` : ""}
+            {live.cgroup.scope === "service" && live.cgroup.mem_peak_mb != null
+              ? ` · Cgroup-Peak ${fmtMb(live.cgroup.mem_peak_mb)}`
+              : ""}
+            {live.cgroup.scope === "service" && live.cgroup.cpu_throttled_pct != null
+              ? ` · Throttle ${fmtPct(live.cgroup.cpu_throttled_pct)}`
+              : ""}
           </p>
         </Card>
 
@@ -644,6 +655,12 @@ export function SystemTab() {
             <h3 className="font-display text-lg font-bold">Laufende Prozesse (Live)</h3>
             <span className="font-mono text-xs text-muted-foreground">
               API {live.processes.api_count}× ({fmtMb(live.processes.api_rss_mb)}) · Frontend {live.processes.frontend_count}× ({fmtMb(live.processes.frontend_rss_mb)}) · Crons {live.processes.cron_count}× ({fmtMb(live.processes.cron_rss_mb)})
+              {live.processes.dev_count > 0 || live.dev_cgroup?.mem_current_mb != null
+                ? ` · Dev ${live.processes.dev_count}× (${fmtMb(live.processes.dev_rss_mb)})`
+                : ""}
+              {live.dev_cgroup?.mem_current_mb != null
+                ? ` · Dev-Cgroup ${fmtMb(live.dev_cgroup.mem_current_mb)} / ${fmtMb(live.dev_cgroup.mem_max_mb)}`
+                : ""}
             </span>
           </div>
           <div tabIndex={0} className={cn("mt-3", scrollRegion)}>
@@ -726,7 +743,7 @@ export function SystemTab() {
               { value: "sum_ms", label: "Gesamtzeit" },
               { value: "p95_ms", label: "p95" },
               { value: "count", label: "Aufrufe" },
-              { value: "avg_cpu_ms", label: "CPU" },
+              { value: "avg_cpu_ms", label: "CPU (Solo)" },
             ]}
           />
         </div>
@@ -743,7 +760,7 @@ export function SystemTab() {
                   <th scope="col" className={th}>p95</th>
                   <th scope="col" className={th}>Max</th>
                   <th scope="col" className={th}>Gesamt</th>
-                  <th scope="col" className={th}>Ø CPU</th>
+                  <th scope="col" className={th} title="Prozess-CPU nur für einzeln laufende Nicht-Stream-Anfragen">Ø CPU (Solo)</th>
                   <th scope="col" className={th}>Ø Größe</th>
                   <th scope="col" className={th}>5xx</th>
                 </tr>
@@ -789,8 +806,8 @@ export function SystemTab() {
                     <th scope="col" className={cn(th, "text-left")}>Route</th>
                     <th scope="col" className={th}>Dauer</th>
                     <th scope="col" className={th}>TTFB</th>
-                    <th scope="col" className={th}>CPU</th>
-                    <th scope="col" className={th}>ΔRSS</th>
+                    <th scope="col" className={th} title="Prozess-CPU nur für einzeln laufende Nicht-Stream-Anfragen">CPU (Solo)</th>
+                    <th scope="col" className={th} title="Prozess-RSS-Delta nur für einzeln laufende Nicht-Stream-Anfragen">ΔRSS (Solo)</th>
                   </tr>
                 </thead>
                 <tbody>

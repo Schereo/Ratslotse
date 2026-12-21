@@ -74,6 +74,8 @@ def test_linux_proc_parsers_and_deltas(tmp_path):
     cg_out, curr = sm.read_cgroup_v2(
         cg, prev_cpu={"nr_periods": 20, "nr_throttled": 2}, elapsed_s=10.0,
     )
+    assert cg_out["scope"] == "container"
+    assert cg_out["path"] == "/"
     assert cg_out["mem_current_mb"] == 3072.0
     assert cg_out["mem_max_mb"] == 7168.0
     assert cg_out["mem_peak_mb"] == 4096.0
@@ -81,13 +83,71 @@ def test_linux_proc_parsers_and_deltas(tmp_path):
     assert cg_out["cpu_throttled_pct"] == 10.0
     assert curr is not None and curr["nr_periods"] == 120
 
+    # Systemd host VM layout: root has no memory.current; unit sits under slice with memory.max
+    api_unit = "nwz-web-api" + "@blau.service"
+    host_cg = tmp_path / "host_cgroup"
+    slice_dir = host_cg / "system.slice"
+    unit_dir = slice_dir / api_unit
+    unit_dir.mkdir(parents=True)
+    (slice_dir / "memory.max").write_text(str(6 * 1024 * 1024 * 1024))
+    (unit_dir / "memory.current").write_text(str(2 * 1024 * 1024 * 1024))
+    (unit_dir / "memory.peak").write_text(str(3 * 1024 * 1024 * 1024))
+    (unit_dir / "cpu.stat").write_text("usage_usec 900\nnr_periods 50\nnr_throttled 5\n")
+    svc_out, svc_curr = sm.read_cgroup_v2(
+        host_cg,
+        self_cgroup_path=f"/system.slice/{api_unit}",
+    )
+    assert svc_out["scope"] == "service"
+    assert svc_out["path"] == f"/system.slice/{api_unit}"
+    assert svc_out["mem_current_mb"] == 2048.0
+    assert svc_out["mem_max_mb"] == 6144.0
+    assert svc_out["mem_peak_mb"] == 3072.0
+    assert svc_curr is not None and svc_curr["nr_throttled"] == 5
+
+    # Incus dev payload container cgroup on host
+    dev_dir = host_cg / "lxc.payload.dev"
+    dev_dir.mkdir()
+    (dev_dir / "memory.current").write_text(str(2 * 1024 * 1024 * 1024))
+    (dev_dir / "memory.max").write_text(str(7 * 1024 * 1024 * 1024))
+    (dev_dir / "memory.swap.current").write_text(str(256 * 1024 * 1024))
+    dev_out = sm.read_dev_cgroup_v2(host_cg)
+    assert dev_out is not None
+    assert dev_out["name"] == "lxc.payload.dev"
+    assert dev_out["mem_current_mb"] == 2048.0
+    assert dev_out["mem_max_mb"] == 7168.0
+    assert dev_out["swap_current_mb"] == 256.0
+
 
 def test_process_classification_and_rusage_units(monkeypatch):
     assert sm.classify_process("/app/.venv/bin/uvicorn app.main:app --port 8001", "uvicorn") == ("api", "api-blau")
     assert sm.classify_process("/app/.venv/bin/uvicorn app.main:app --port 8002", "uvicorn") == ("api", "api-gruen")
     assert sm.classify_process("node_modules/.bin/next start --port 3002", "node") == ("frontend", "next-gruen")
-    assert sm.classify_process("/app/.venv/bin/python /app/scripts/weekly_enrich.py", "python") == ("cron", "weekly_enrich.py")
+    api_unit_blau = "nwz-web-api" + "@blau.service"
+    fe_unit_gruen = "nwz-web-frontend" + "@gruen.service"
+    fe_unit_blau = "nwz-web-frontend" + "@blau.service"
+    # Real `next start` rewrites process title and relies on systemd cgroup for color.
+    assert sm.classify_process(
+        "next-server (v15.2.0)", "next-server", f"/system.slice/{fe_unit_gruen}"
+    ) == ("frontend", "next-gruen")
+    # Real crontab forms (relative path after space, python3, and sh -c wrapper must NOT double-count).
+    assert sm.classify_process(".venv/bin/python scripts/weekly_enrich.py", "python") == ("cron", "weekly_enrich.py")
+    assert sm.classify_process("/home/u/app/.venv/bin/python3 scripts/check_protocols.py", "python3") == ("cron", "check_protocols.py")
+    assert sm.classify_process(
+        "/bin/sh -c cd ~/app && .venv/bin/python scripts/weekly_enrich.py", "sh"
+    ) == ("other", "sh")
+    # Incus dev container processes must never be counted as Prod api/frontend.
+    assert sm.classify_process(
+        "/home/u/app/.venv/bin/uvicorn app.main:app --port 8001",
+        "uvicorn",
+        f"/lxc.payload.dev/system.slice/{api_unit_blau}",
+    ) == ("dev", "dev:api")
+    assert sm.classify_process(
+        "next-server (v15.2.0)",
+        "next-server",
+        f"/lxc.payload.dev/system.slice/{fe_unit_blau}",
+    ) == ("dev", "dev:next")
     assert sm.classify_process("nginx: worker process", "nginx") == ("proxy", "nginx")
+    assert sm.parse_proc_cgroup(f"0::/system.slice/{api_unit_blau}\n") == f"/system.slice/{api_unit_blau}"
 
     monkeypatch.setattr(sm.sys, "platform", "linux")
     assert sm._rss_raw_to_mb(102400) == 100.0
@@ -96,20 +156,38 @@ def test_process_classification_and_rusage_units(monkeypatch):
 
 
 def test_store_system_series_histograms_downsampling_and_migration(tmp_path, monkeypatch):
-    db = tmp_path / "ratslotse.sqlite"
-    # Simulate a legacy job_runs table without max_rss_mb / cpu_s.
-    con = sqlite3.connect(db)
+    # Verify idempotent migration on legacy tables missing max_rss_mb/cpu_s, dev_rss_mb, and cpu_count.
+    legacy_db = tmp_path / "legacy.sqlite"
+    con = sqlite3.connect(legacy_db)
     con.execute(
         "CREATE TABLE job_runs ("
         "id INTEGER PRIMARY KEY AUTOINCREMENT, job TEXT NOT NULL, started_at TEXT NOT NULL, "
         "finished_at TEXT, status TEXT NOT NULL, duration_s REAL, stats TEXT, error TEXT)"
     )
+    con.execute(
+        "CREATE TABLE system_samples ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, host TEXT, role TEXT, pid INTEGER)"
+    )
+    con.execute(
+        "CREATE TABLE request_metrics_hourly ("
+        "hour TEXT NOT NULL, method TEXT NOT NULL, route TEXT NOT NULL, "
+        "count INTEGER NOT NULL DEFAULT 0, status_2xx INTEGER NOT NULL DEFAULT 0, "
+        "status_4xx INTEGER NOT NULL DEFAULT 0, status_5xx INTEGER NOT NULL DEFAULT 0, "
+        "sum_ms REAL NOT NULL DEFAULT 0, max_ms REAL NOT NULL DEFAULT 0, "
+        "sum_cpu_ms REAL NOT NULL DEFAULT 0, sum_bytes_out INTEGER NOT NULL DEFAULT 0, "
+        "buckets TEXT NOT NULL, PRIMARY KEY (hour, method, route))"
+    )
     con.commit()
     con.close()
 
+    legacy_store = Store(legacy_db)
+    assert {"max_rss_mb", "cpu_s"} <= {r[1] for r in legacy_store._conn.execute("PRAGMA table_info(job_runs)")}
+    assert "dev_rss_mb" in {r[1] for r in legacy_store._conn.execute("PRAGMA table_info(system_samples)")}
+    assert "cpu_count" in {r[1] for r in legacy_store._conn.execute("PRAGMA table_info(request_metrics_hourly)")}
+    legacy_store.close()
+
+    db = tmp_path / "ratslotse.sqlite"
     store = Store(db)
-    cols = {r[1] for r in store._conn.execute("PRAGMA table_info(job_runs)")}
-    assert {"max_rss_mb", "cpu_s"} <= cols
 
     # Record via run_guarded and verify cron resource columns are populated.
     monkeypatch.setenv("RATSLOTSE_DB", str(db))
@@ -126,6 +204,8 @@ def test_store_system_series_histograms_downsampling_and_migration(tmp_path, mon
     b1[5] = 1   # <= 350 ms
     b2 = [0] * (len(Store.SYSTEM_LATENCY_BUCKETS_MS) + 1)
     b2[6] = 1   # <= 500 ms
+    b_overflow = [0] * (len(Store.SYSTEM_LATENCY_BUCKETS_MS) + 1)
+    b_overflow[-1] = 1  # > 45000 ms
 
     store.record_system_sample(
         {"ts": old_ts, "mem_used_mb": 9999.0, "cpu_pct": 99.0, "req_count": 5},
@@ -133,9 +213,10 @@ def test_store_system_series_histograms_downsampling_and_migration(tmp_path, mon
     )
     store.record_system_sample(
         {
-            "ts": (now - timedelta(minutes=2)).isoformat(timespec="seconds"),
-            "mem_used_mb": 2000.0,
+            "ts": (now - timedelta(minutes=25)).isoformat(timespec="seconds"),
+            "mem_used_mb": 5800.0,
             "api_rss_mb": 1500.0,
+            "dev_rss_mb": 1100.0,
             "api_count": 1,
             "cpu_pct": 12.0,
             "active_crons": ["check_protocols.py"],
@@ -143,11 +224,28 @@ def test_store_system_series_histograms_downsampling_and_migration(tmp_path, mon
             "detail_json": {"top_processes": [{"label": "api-blau", "rss_mb": 1500.0, "cpu_pct": 10.0}]},
         },
         [{"hour": hour, "method": "GET", "route": "/api/council/decisions", "count": 3,
-          "status_2xx": 3, "sum_ms": 280.0, "max_ms": 240.0, "sum_cpu_ms": 90.0, "sum_bytes_out": 3000,
-          "buckets": b1}],
+          "status_2xx": 3, "sum_ms": 280.0, "max_ms": 240.0, "sum_cpu_ms": 0.0, "cpu_count": 0,
+          "sum_bytes_out": 3000, "buckets": b1}],
         [{"ts": now.isoformat(timespec="seconds"), "method": "POST", "route": "/api/council/ask",
-          "status": 200, "duration_ms": 2500.0, "ttfb_ms": 2200.0, "cpu_ms": 300.0,
-          "rss_mb": 1500.0, "rss_delta_mb": 4.2, "is_stream": True}],
+          "status": 200, "duration_ms": 2500.0, "ttfb_ms": 2200.0, "cpu_ms": None,
+          "rss_mb": 1500.0, "rss_delta_mb": None, "is_stream": True}],
+        prune=False,
+    )
+    store.record_system_sample(
+        {
+            "ts": (now - timedelta(minutes=3)).isoformat(timespec="seconds"),
+            "mem_used_mb": 6400.0,
+            "api_rss_mb": 4900.0,
+            "dev_rss_mb": 1200.0,
+            "api_count": 2,
+            "cpu_pct": 85.0,
+            "active_crons": ["weekly_enrich.py"],
+            "req_count": 1,
+            "detail_json": {"top_processes": [{"label": "weekly_enrich.py", "rss_mb": 3000.0, "cpu_pct": 80.0}]},
+        },
+        [{"hour": hour, "method": "POST", "route": "/api/council/ask", "count": 1,
+          "status_2xx": 1, "sum_ms": 62000.0, "max_ms": 62000.0, "sum_cpu_ms": 0.0, "cpu_count": 0,
+          "sum_bytes_out": 5000, "buckets": b_overflow}],
         prune=False,
     )
     store.record_system_sample(
@@ -155,40 +253,57 @@ def test_store_system_series_histograms_downsampling_and_migration(tmp_path, mon
             "ts": (now - timedelta(minutes=1)).isoformat(timespec="seconds"),
             "mem_used_mb": 6500.0,
             "api_rss_mb": 5200.0,
+            "dev_rss_mb": 1250.0,
             "api_count": 2,
             "cpu_pct": 88.0,
             "active_crons": ["weekly_enrich.py"],
             "req_count": 1,
+            "detail_json": {"top_processes": [{"label": "api-gruen", "rss_mb": 5200.0, "cpu_pct": 88.0}]},
         },
         [{"hour": hour, "method": "GET", "route": "/api/council/decisions", "count": 1,
-          "status_2xx": 1, "sum_ms": 480.0, "max_ms": 480.0, "sum_cpu_ms": 50.0, "sum_bytes_out": 1000,
-          "buckets": b2}],
+          "status_2xx": 1, "sum_ms": 480.0, "max_ms": 480.0, "sum_cpu_ms": 50.0, "cpu_count": 1,
+          "sum_bytes_out": 1000, "buckets": b2}],
         prune=True,
     )
 
     # Pruned old row must be gone.
     remaining = store._conn.execute("SELECT COUNT(*) FROM system_samples").fetchone()[0]
-    assert remaining == 2
+    assert remaining == 3
 
     series = store.admin_system_series(hours=24, max_points=1)
     # Downsampling must preserve peak values instead of averaging them away.
     assert len(series["points"]) == 1
     assert series["points"][0]["mem_used_mb"] == 6500.0
+    assert series["points"][0]["dev_rss_mb"] == 1250.0
     assert series["points"][0]["cpu_pct"] == 88.0
     assert series["points"][0]["api_count"] == 2
     assert set(series["points"][0]["active_crons"]) == {"check_protocols.py", "weekly_enrich.py"}
-    assert series["points"][0]["req_count"] == 4
+    assert series["points"][0]["req_count"] == 5
     assert series["summary"]["peak_api_rss_mb"] == 5200.0
-    assert series["routes"][0]["count"] == 4
-    assert series["routes"][0]["p50_ms"] is not None and series["routes"][0]["p95_ms"] is not None
-    assert series["routes"][0]["p95_ms"] >= 350.0
-    assert series["routes"][0]["p50_ms"] <= series["routes"][0]["p95_ms"] <= series["routes"][0]["max_ms"]
+    assert series["summary"]["peak_dev_rss_mb"] == 1250.0
+
+    # Peaks within 15 min collapse into one; detail_json still populates top_process.
+    assert len(series["ram_peaks"]) == 2
+    assert series["ram_peaks"][0]["value"] == 6500.0
+    assert series["ram_peaks"][0]["top_process"] == "api-gruen (5200 MB)"
+    assert series["ram_peaks"][1]["value"] == 5800.0
+
+    by_route = {r["route"]: r for r in series["routes"]}
+    dec = by_route["/api/council/decisions"]
+    assert dec["count"] == 4
+    assert dec["avg_cpu_ms"] == 50.0
+    assert dec["p95_ms"] is not None and dec["p95_ms"] >= 350.0
+    assert dec["p50_ms"] <= dec["p95_ms"] <= dec["max_ms"]
+    ask = by_route["/api/council/ask"]
+    assert ask["avg_cpu_ms"] is None
+    assert ask["p95_ms"] == 62000.0
+
     assert series["slow_requests"][0]["is_stream"] is True
     assert series["cron_resources"][0]["job"] == "check_council"
     store.close()
 
 
-def test_asgi_middleware_records_route_and_does_not_buffer_sse():
+def test_asgi_middleware_records_route_stream_ttfb_and_keeps_slowest():
     from app import system_monitor
 
     system_monitor._telemetry.flush()
@@ -201,6 +316,7 @@ def test_asgi_middleware_records_route_and_does_not_buffer_sse():
             "status": 200,
             "headers": [(b"content-type", b"text/event-stream")],
         })
+        await asyncio.sleep(0.025)
         await send({"type": "http.response.body", "body": b"data: 1\n\n", "more_body": True})
         assert len(received_chunks) == 1, "first SSE chunk must reach client before body ends"
         await send({"type": "http.response.body", "body": b"data: 2\n\n", "more_body": False})
@@ -222,9 +338,59 @@ def test_asgi_middleware_records_route_and_does_not_buffer_sse():
     interval, deltas, _ = system_monitor._telemetry.flush()
     assert len(received_chunks) == 2
     assert interval["req_count"] == 1
+    # Streams must stay out of the interval p95 summary.
+    assert interval["req_p95_ms"] is None
     assert len(deltas) == 1
     assert deltas[0]["route"] == "/api/test/{item_id}"
     assert "secret-123" not in deltas[0]["route"]
+    # Solo CPU must not be recorded for streams.
+    assert deltas[0]["cpu_count"] == 0
+
+    # Verify stream TTFB measures time to first `data:` chunk, not header send time.
+    system_monitor._telemetry.flush()
+    async def slow_stream_app(scope, receive, send):
+        scope["route"] = type("R", (), {"path": "/api/stream"})()
+        await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"text/event-stream")]})
+        await asyncio.sleep(0.03)
+        await send({"type": "http.response.body", "body": b"data: first\n\n", "more_body": False})
+
+    orig_thresh = system_monitor._SLOW_SSE_TTFB_MS
+    system_monitor._SLOW_SSE_TTFB_MS = 10.0
+    try:
+        async def run_slow():
+            async def recv():
+                return {"type": "http.request", "body": b"", "more_body": False}
+
+            async def send(msg):
+                pass
+
+            await system_monitor.AnfrageMessung(slow_stream_app)(
+                {"type": "http", "method": "POST", "path": "/api/stream"}, recv, send
+            )
+
+        asyncio.run(run_slow())
+        _, _, slow = system_monitor._telemetry.flush()
+        assert len(slow) == 1
+        assert slow[0]["ttfb_ms"] is not None and slow[0]["ttfb_ms"] >= 20.0
+        assert slow[0]["cpu_ms"] is None and slow[0]["rss_delta_mb"] is None
+    finally:
+        system_monitor._SLOW_SSE_TTFB_MS = orig_thresh
+
+    # Slow-request cap keeps the slowest 20 entries, not the first 20.
+    for i in range(25):
+        s_in, seq_in = system_monitor._telemetry.enter_request()
+        system_monitor._telemetry.record_request(
+            method="GET", route="/api/slow", status=302 if i == 0 else 200,
+            duration_ms=600.0 + i * 100.0, ttfb_ms=10.0, cpu_ms=5.0,
+            bytes_out=100, rss_mb=100.0, rss_delta_mb=0.0, is_stream=False,
+            inflight_at_start=s_in, seq_at_start=seq_in,
+        )
+    _, d_slow, kept = system_monitor._telemetry.flush()
+    assert len(kept) == system_monitor._MAX_SLOW_PER_FLUSH
+    assert min(x["duration_ms"] for x in kept) == 1100.0
+    assert max(x["duration_ms"] for x in kept) == 3000.0
+    # 302 must not count toward status_2xx.
+    assert d_slow[0]["status_2xx"] == 24
 
 
 def test_admin_system_endpoint_requires_admin(tmp_path, monkeypatch):

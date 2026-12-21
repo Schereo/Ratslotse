@@ -70,6 +70,10 @@
     --signal: 19 92% 42%;
     --signal-ink: 19 92% 35%; /* Schrift in Signalfarbe: ≥ 4,5 : 1 auch auf getönten Flächen */
     --signal-foreground: 0 0% 100%;
+    --sys-api: 38 85% 38%;
+    --sys-fe: 152 68% 32%;
+    --sys-cron: 262 55% 48%;
+    --sys-dev: 182 72% 32%;
     /* Starke Easing-Kurven (animations.dev): die CSS-Standardkurven sind zu
        schwach. out = Eintritte/Feedback, in-out = Bewegung auf dem Screen,
        drawer = iOS-artige Sheet-Kurve (Ionic), back-out = kurzes Überschwingen
@@ -146,6 +150,10 @@
     --signal: 19 95% 60%;
     --signal-ink: 19 95% 60%;
     --signal-foreground: 213 60% 10%;
+    --sys-api: 40 92% 62%;
+    --sys-fe: 152 65% 55%;
+    --sys-cron: 262 75% 72%;
+    --sys-dev: 182 70% 56%;
   }
 }
 

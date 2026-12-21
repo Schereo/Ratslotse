@@ -61,6 +61,18 @@ def _record_sample(db_path: Path, sample_cpu_wait_s: float = 0.5) -> dict[str, A
     internals = inspect_api_internals(snap["self"]["self_rss_mb"])
     interval = {"inflight_peak": 0, "sse_peak": 0, "req_count": 0, "req_p95_ms": None}
     row = build_sample_row(snap, internals, interval)
+    # Mark CLI snapshots so they never create fake dips in the API self/emb series.
+    row["role"] = "cli"
+    row["pid"] = None
+    for k in (
+        "self_rss_mb", "self_pss_mb", "self_private_dirty_mb", "self_swap_mb",
+        "self_hwm_mb", "self_open_fds", "self_threads",
+        "emb_vectors_mb", "emb_texts_mb", "caches_entries",
+        "io_read_mb", "io_write_mb",
+    ):
+        row[k] = None
+    if isinstance(row.get("detail_json"), dict):
+        row["detail_json"].pop("api_internals", None)
     store = Store(db_path)
     try:
         store.record_system_sample(row, [], [], prune=False)
@@ -83,10 +95,17 @@ def _print_live(live: dict[str, Any]) -> None:
         f"| Swap: {_fmt_mb(mem['swap_used_mb'])} / {_fmt_mb(mem['swap_total_mb'])}"
     )
     if cg["mem_current_mb"] is not None:
+        scope_lbl = f" ({cg.get('scope') or '?'}: {cg.get('path') or '/'})"
         print(
             f"Cgroup v2:  {_fmt_mb(cg['mem_current_mb'])} / {_fmt_mb(cg['mem_max_mb'])} "
             f"(Peak: {_fmt_mb(cg['mem_peak_mb'])}) | Swap: {_fmt_mb(cg['swap_current_mb'])} / {_fmt_mb(cg['swap_max_mb'])} "
-            f"| Throttle: {cg['cpu_throttled_pct'] if cg['cpu_throttled_pct'] is not None else '–'} %"
+            f"| Throttle: {cg['cpu_throttled_pct'] if cg['cpu_throttled_pct'] is not None else '–'} %{scope_lbl}"
+        )
+    dev_cg = live.get("dev_cgroup")
+    if dev_cg and dev_cg.get("mem_current_mb") is not None:
+        print(
+            f"Dev-Cgroup: {_fmt_mb(dev_cg['mem_current_mb'])} / {_fmt_mb(dev_cg['mem_max_mb'])} "
+            f"(Peak: {_fmt_mb(dev_cg['mem_peak_mb'])}) | Swap: {_fmt_mb(dev_cg['swap_current_mb'])} ({dev_cg['name']})"
         )
     print(
         f"CPU / Load: {cpu['cpu_pct'] if cpu['cpu_pct'] is not None else '–'} % "
@@ -106,7 +125,8 @@ def _print_live(live: dict[str, Any]) -> None:
         f"Gruppen:    API {procs['api_count']}× ({_fmt_mb(procs['api_rss_mb'])} RSS, "
         f"{_fmt_mb(procs['api_pss_mb'])} PSS) | Frontend {procs['frontend_count']}× "
         f"({_fmt_mb(procs['frontend_rss_mb'])}) | Crons {procs['cron_count']}× "
-        f"({_fmt_mb(procs['cron_rss_mb'])}) | Proxy {_fmt_mb(procs['proxy_rss_mb'])}"
+        f"({_fmt_mb(procs['cron_rss_mb'])}) | Dev {procs['dev_count']}× "
+        f"({_fmt_mb(procs['dev_rss_mb'])}) | Proxy {_fmt_mb(procs['proxy_rss_mb'])}"
     )
     if procs["active_crons"]:
         print(f"Aktive Crons: {', '.join(procs['active_crons'])}")

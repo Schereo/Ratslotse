@@ -5377,8 +5377,8 @@
             "title": "Caches Entries",
             "type": "integer"
           },
-          "colour": {
-            "title": "Colour",
+          "color": {
+            "title": "Color",
             "type": "string"
           },
           "deep_jobs_running": {
@@ -5458,7 +5458,7 @@
           }
         },
         "required": [
-          "colour",
+          "color",
           "uptime_s",
           "embed_model_loaded",
           "embed_model_name",
@@ -5529,6 +5529,20 @@
               "null"
             ]
           },
+          "path": {
+            "title": "Path",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope": {
+            "title": "Scope",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "swap_current_mb": {
             "title": "Swap Current Mb",
             "type": [
@@ -5545,6 +5559,8 @@
           }
         },
         "required": [
+          "scope",
+          "path",
           "mem_current_mb",
           "mem_max_mb",
           "mem_peak_mb",
@@ -5699,6 +5715,51 @@
         "title": "AdminSystemDbFile",
         "type": "object"
       },
+      "AdminSystemDevCgroup": {
+        "properties": {
+          "mem_current_mb": {
+            "title": "Mem Current Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mem_max_mb": {
+            "title": "Mem Max Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mem_peak_mb": {
+            "title": "Mem Peak Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "swap_current_mb": {
+            "title": "Swap Current Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "mem_current_mb",
+          "mem_max_mb",
+          "mem_peak_mb",
+          "swap_current_mb"
+        ],
+        "title": "AdminSystemDevCgroup",
+        "type": "object"
+      },
       "AdminSystemDisk": {
         "properties": {
           "disk_free_pct": {
@@ -5752,6 +5813,54 @@
             },
             "title": "Databases",
             "type": "array"
+          },
+          "dev_cgroup": {
+            "properties": {
+              "mem_current_mb": {
+                "title": "Mem Current Mb",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "mem_max_mb": {
+                "title": "Mem Max Mb",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "mem_peak_mb": {
+                "title": "Mem Peak Mb",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "swap_current_mb": {
+                "title": "Swap Current Mb",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "mem_current_mb",
+              "mem_max_mb",
+              "mem_peak_mb",
+              "swap_current_mb"
+            ],
+            "title": "AdminSystemDevCgroup",
+            "type": [
+              "object",
+              "null"
+            ]
           },
           "disk": {
             "$ref": "#/components/schemas/AdminSystemDisk"
@@ -5812,6 +5921,7 @@
           "load_15m",
           "mem",
           "cgroup",
+          "dev_cgroup",
           "cpu",
           "psi",
           "disk",
@@ -6085,6 +6195,13 @@
               "null"
             ]
           },
+          "dev_rss_mb": {
+            "title": "Dev Rss Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "emb_texts_mb": {
             "title": "Emb Texts Mb",
             "type": [
@@ -6270,6 +6387,7 @@
           "cron_rss_mb",
           "cron_count",
           "active_crons",
+          "dev_rss_mb",
           "self_rss_mb",
           "self_pss_mb",
           "self_private_dirty_mb",
@@ -6375,6 +6493,14 @@
             "title": "Cron Rss Mb",
             "type": "number"
           },
+          "dev_count": {
+            "title": "Dev Count",
+            "type": "integer"
+          },
+          "dev_rss_mb": {
+            "title": "Dev Rss Mb",
+            "type": "number"
+          },
           "frontend_count": {
             "title": "Frontend Count",
             "type": "integer"
@@ -6407,6 +6533,8 @@
           "frontend_count",
           "cron_rss_mb",
           "cron_count",
+          "dev_rss_mb",
+          "dev_count",
           "proxy_rss_mb",
           "other_rss_mb",
           "active_crons",
@@ -6483,7 +6611,10 @@
           },
           "avg_cpu_ms": {
             "title": "Avg Cpu Ms",
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "avg_ms": {
             "title": "Avg Ms",
@@ -6748,6 +6879,13 @@
               "null"
             ]
           },
+          "peak_dev_rss_mb": {
+            "title": "Peak Dev Rss Mb",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "peak_frontend_rss_mb": {
             "title": "Peak Frontend Rss Mb",
             "type": [
@@ -6807,6 +6945,7 @@
           "peak_api_rss_mb",
           "peak_frontend_rss_mb",
           "peak_cron_rss_mb",
+          "peak_dev_rss_mb",
           "peak_cpu_pct",
           "avg_cpu_pct",
           "peak_load_1m",

@@ -3111,12 +3111,22 @@ class AdminSystemMem(TypedDict):
 
 
 class AdminSystemCgroup(TypedDict):
+    scope: str | None
+    path: str | None
     mem_current_mb: float | None
     mem_max_mb: float | None
     mem_peak_mb: float | None
     swap_current_mb: float | None
     swap_max_mb: float | None
     cpu_throttled_pct: float | None
+
+
+class AdminSystemDevCgroup(TypedDict):
+    name: str
+    mem_current_mb: float | None
+    mem_max_mb: float | None
+    mem_peak_mb: float | None
+    swap_current_mb: float | None
 
 
 class AdminSystemCpu(TypedDict):
@@ -3184,6 +3194,8 @@ class AdminSystemProcesses(TypedDict):
     frontend_count: int
     cron_rss_mb: float
     cron_count: int
+    dev_rss_mb: float
+    dev_count: int
     proxy_rss_mb: float
     other_rss_mb: float
     active_crons: list[str]
@@ -3205,7 +3217,7 @@ class AdminSystemCacheBucket(TypedDict):
 
 
 class AdminSystemApiInternals(TypedDict):
-    colour: str
+    color: str
     uptime_s: float
     embed_model_loaded: bool
     embed_model_name: str | None
@@ -3236,6 +3248,7 @@ class AdminSystemLive(TypedDict):
     load_15m: float | None
     mem: AdminSystemMem
     cgroup: AdminSystemCgroup
+    dev_cgroup: AdminSystemDevCgroup | None
     cpu: AdminSystemCpu
     psi: AdminSystemPsi
     disk: AdminSystemDisk
@@ -3253,6 +3266,7 @@ class AdminSystemSummary(TypedDict):
     peak_api_rss_mb: float | None
     peak_frontend_rss_mb: float | None
     peak_cron_rss_mb: float | None
+    peak_dev_rss_mb: float | None
     peak_cpu_pct: float | None
     avg_cpu_pct: float | None
     peak_load_1m: float | None
@@ -3284,6 +3298,7 @@ class AdminSystemPoint(TypedDict):
     cron_rss_mb: float | None
     cron_count: int | None
     active_crons: list[str]
+    dev_rss_mb: float | None
     self_rss_mb: float | None
     self_pss_mb: float | None
     self_private_dirty_mb: float | None
@@ -3325,7 +3340,7 @@ class AdminSystemRoute(TypedDict):
     p95_ms: float | None
     max_ms: float
     sum_ms: float
-    avg_cpu_ms: float
+    avg_cpu_ms: float | None
     avg_bytes_out: int
 
 

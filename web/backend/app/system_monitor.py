@@ -40,6 +40,7 @@ _SLOW_THRESHOLD_MS = 500.0
 _SLOW_SSE_TTFB_MS = 2000.0
 _MAX_SLOW_PER_FLUSH = 20
 _PRUNE_EVERY_SAMPLES = 60
+_WARN_INTERVAL_S = 3600.0
 _N_BUCKETS = len(Store.SYSTEM_LATENCY_BUCKETS_MS) + 1
 _MIB = 1024.0 * 1024.0
 
@@ -51,7 +52,7 @@ _START_MONO = time.monotonic()
 class _RouteAgg:
     __slots__ = (
         "count", "status_2xx", "status_4xx", "status_5xx",
-        "sum_ms", "max_ms", "sum_cpu_ms", "sum_bytes_out", "buckets",
+        "sum_ms", "max_ms", "sum_cpu_ms", "cpu_count", "sum_bytes_out", "buckets",
     )
 
     def __init__(self) -> None:
@@ -62,6 +63,7 @@ class _RouteAgg:
         self.sum_ms = 0.0
         self.max_ms = 0.0
         self.sum_cpu_ms = 0.0
+        self.cpu_count = 0
         self.sum_bytes_out = 0
         self.buckets = [0] * _N_BUCKETS
 
@@ -77,6 +79,7 @@ class _RouteAgg:
             "sum_ms": round(self.sum_ms, 1),
             "max_ms": round(self.max_ms, 1),
             "sum_cpu_ms": round(self.sum_cpu_ms, 1),
+            "cpu_count": self.cpu_count,
             "sum_bytes_out": self.sum_bytes_out,
             "buckets": list(self.buckets),
         }
@@ -89,16 +92,20 @@ class _Telemetry:
         self.inflight_peak = 0
         self.sse_current = 0
         self.sse_peak = 0
+        self._seq = 0
         self._routes: dict[tuple[str, str, str], _RouteAgg] = {}
         self._interval_buckets = [0] * _N_BUCKETS
+        self._interval_max_ms = 0.0
         self._interval_req_count = 0
         self._slow: list[dict[str, Any]] = []
 
-    def enter_request(self) -> None:
+    def enter_request(self) -> tuple[int, int]:
         with self._lock:
             self.inflight_current += 1
+            self._seq += 1
             if self.inflight_current > self.inflight_peak:
                 self.inflight_peak = self.inflight_current
+            return (self.inflight_current, self._seq)
 
     def enter_sse(self) -> None:
         with self._lock:
@@ -123,14 +130,28 @@ class _Telemetry:
         rss_mb: float,
         rss_delta_mb: float,
         is_stream: bool,
+        inflight_at_start: int = 2,
+        seq_at_start: int = -1,
     ) -> None:
         now = datetime.utcnow()
         hour = now.strftime("%Y-%m-%dT%H")
         b_idx = bisect_left(Store.SYSTEM_LATENCY_BUCKETS_MS, duration_ms)
         with self._lock:
+            # Only attribute process-wide CPU/RSS deltas when this non-stream
+            # request ran completely alone from entry to exit.
+            isolated = (
+                (not is_stream)
+                and inflight_at_start == 1
+                and self.inflight_current == 1
+                and self._seq == seq_at_start
+            )
             self.inflight_current = max(0, self.inflight_current - 1)
             self._interval_req_count += 1
-            self._interval_buckets[b_idx] += 1
+            # Keep SSE stream durations out of the interval p95 summary.
+            if not is_stream:
+                self._interval_buckets[b_idx] += 1
+                if duration_ms > self._interval_max_ms:
+                    self._interval_max_ms = duration_ms
 
             key = (hour, method, route)
             agg = self._routes.get(key)
@@ -138,7 +159,7 @@ class _Telemetry:
                 agg = _RouteAgg()
                 self._routes[key] = agg
             agg.count += 1
-            if 200 <= status < 400:
+            if 200 <= status < 300:
                 agg.status_2xx += 1
             elif 400 <= status < 500:
                 agg.status_4xx += 1
@@ -147,7 +168,9 @@ class _Telemetry:
             agg.sum_ms += duration_ms
             if duration_ms > agg.max_ms:
                 agg.max_ms = duration_ms
-            agg.sum_cpu_ms += cpu_ms
+            if isolated:
+                agg.sum_cpu_ms += cpu_ms
+                agg.cpu_count += 1
             agg.sum_bytes_out += bytes_out
             agg.buckets[b_idx] += 1
 
@@ -156,19 +179,25 @@ class _Telemetry:
                 if is_stream
                 else (duration_ms >= _SLOW_THRESHOLD_MS)
             )
-            if is_slow and len(self._slow) < _MAX_SLOW_PER_FLUSH:
-                self._slow.append({
+            if is_slow:
+                entry = {
                     "ts": now.isoformat(timespec="seconds"),
                     "method": method,
                     "route": route,
                     "status": status,
                     "duration_ms": round(duration_ms, 1),
                     "ttfb_ms": round(ttfb_ms, 1) if ttfb_ms is not None else None,
-                    "cpu_ms": round(cpu_ms, 1),
+                    "cpu_ms": round(cpu_ms, 1) if isolated else None,
                     "rss_mb": round(rss_mb, 1),
-                    "rss_delta_mb": round(rss_delta_mb, 2),
+                    "rss_delta_mb": round(rss_delta_mb, 2) if isolated else None,
                     "is_stream": is_stream,
-                })
+                }
+                if len(self._slow) < _MAX_SLOW_PER_FLUSH:
+                    self._slow.append(entry)
+                else:
+                    min_idx = min(range(len(self._slow)), key=lambda i: float(self._slow[i]["duration_ms"]))
+                    if float(entry["duration_ms"]) > float(self._slow[min_idx]["duration_ms"]):
+                        self._slow[min_idx] = entry
 
     def flush(self) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
         with self._lock:
@@ -176,7 +205,9 @@ class _Telemetry:
                 "inflight_peak": self.inflight_peak,
                 "sse_peak": self.sse_peak,
                 "req_count": self._interval_req_count,
-                "req_p95_ms": Store._histogram_percentile(self._interval_buckets, 0.95),
+                "req_p95_ms": Store._histogram_percentile(
+                    self._interval_buckets, 0.95, max_ms=self._interval_max_ms
+                ),
             }
             deltas = [
                 agg.to_delta(hour, method, route)
@@ -186,6 +217,7 @@ class _Telemetry:
             self.inflight_peak = self.inflight_current
             self.sse_peak = self.sse_current
             self._interval_buckets = [0] * _N_BUCKETS
+            self._interval_max_ms = 0.0
             self._interval_req_count = 0
             self._routes = {}
             self._slow = []
@@ -213,23 +245,25 @@ class AnfrageMessung:
             await self.app(scope, receive, send)
             return
 
-        _telemetry.enter_request()
+        inflight_at_start, seq_at_start = _telemetry.enter_request()
         t0 = time.perf_counter()
         cpu0 = time.process_time()
         rss0 = read_self_rss_fast_mb()
         status_code = 500
         bytes_out = 0
-        ttfb_ms: float | None = None
+        headers_ms: float | None = None
+        first_body_ms: float | None = None
+        first_data_ms: float | None = None
         is_stream = False
         sse_entered = False
 
         async def send_wrapper(message: Any) -> None:
-            nonlocal status_code, bytes_out, ttfb_ms, is_stream, sse_entered
+            nonlocal status_code, bytes_out, headers_ms, first_body_ms, first_data_ms, is_stream, sse_entered
             mtype = message.get("type")
             if mtype == "http.response.start":
                 status_code = int(message.get("status", 500))
-                if ttfb_ms is None:
-                    ttfb_ms = (time.perf_counter() - t0) * 1000.0
+                if headers_ms is None:
+                    headers_ms = (time.perf_counter() - t0) * 1000.0
                 for k, v in message.get("headers") or ():
                     if k.lower() == b"content-type" and b"text/event-stream" in v.lower():
                         is_stream = True
@@ -241,6 +275,12 @@ class AnfrageMessung:
                 body = message.get("body")
                 if body:
                     bytes_out += len(body)
+                    if is_stream:
+                        now_ms = (time.perf_counter() - t0) * 1000.0
+                        if first_body_ms is None:
+                            first_body_ms = now_ms
+                        if first_data_ms is None and b"data:" in body:
+                            first_data_ms = now_ms
             await send(message)
 
         try:
@@ -251,6 +291,11 @@ class AnfrageMessung:
             duration_ms = (time.perf_counter() - t0) * 1000.0
             cpu_ms = max(0.0, (time.process_time() - cpu0) * 1000.0)
             rss_now = read_self_rss_fast_mb()
+            ttfb_ms = (
+                (first_data_ms if first_data_ms is not None else (first_body_ms if first_body_ms is not None else headers_ms))
+                if is_stream
+                else headers_ms
+            )
             route_obj = scope.get("route")
             route_path = getattr(route_obj, "path", None)
             route = str(route_path) if route_path else "<unmatched>"
@@ -266,6 +311,8 @@ class AnfrageMessung:
                 rss_mb=rss_now,
                 rss_delta_mb=rss_now - rss0,
                 is_stream=is_stream,
+                inflight_at_start=inflight_at_start,
+                seq_at_start=seq_at_start,
             )
 
 
@@ -414,7 +461,7 @@ def inspect_api_internals(self_rss_mb: float | None = None) -> dict[str, Any]:
     accounted_mb = emb_vectors_mb + emb_texts_mb + emb_ids_mb
     unaccounted_mb = round(max(0.0, self_rss_mb - accounted_mb), 1) if self_rss_mb is not None else None
     port = os.environ.get("API_PORT", "").strip()
-    colour = "blau" if port == "8001" else ("gruen" if port == "8002" else "standalone")
+    color = "blau" if port == "8001" else ("gruen" if port == "8002" else "standalone")
     gc_counts = list(gc.get_count())
     allocated_blocks: int | None = None
     if hasattr(sys, "getallocatedblocks"):
@@ -424,7 +471,7 @@ def inspect_api_internals(self_rss_mb: float | None = None) -> dict[str, Any]:
             allocated_blocks = None
 
     return {
-        "colour": colour,
+        "color": color,
         "uptime_s": round(max(0.0, time.monotonic() - _START_MONO), 1),
         "embed_model_loaded": embed_loaded,
         "embed_model_name": embed_name,
@@ -446,10 +493,32 @@ def inspect_api_internals(self_rss_mb: float | None = None) -> dict[str, Any]:
     }
 
 
+def _should_store_detail(sample_count: int, snapshot: dict[str, Any]) -> bool:
+    """Persist ``detail_json`` periodically and whenever a notable event is active."""
+    if sample_count % 5 == 1:
+        return True
+    procs = snapshot["processes"]
+    if procs.get("cron_count", 0) > 0 or procs.get("api_count", 0) > 1:
+        return True
+    cpu = snapshot["cpu"]
+    if (cpu.get("cpu_pct") or 0.0) >= 40.0:
+        return True
+    mem = snapshot["mem"]
+    mem_used = mem.get("mem_used_mb")
+    mem_total = mem.get("mem_total_mb")
+    if mem_used is not None and mem_total and mem_used / mem_total >= 0.65:
+        return True
+    if (mem.get("swap_used_mb") or 0.0) >= 256.0:
+        return True
+    return False
+
+
 def build_sample_row(
     snapshot: dict[str, Any],
     internals: dict[str, Any],
     interval: dict[str, Any],
+    *,
+    include_detail: bool = True,
 ) -> dict[str, Any]:
     """Flatten host snapshot, API internals, and request interval into one DB row."""
     mem = snapshot["mem"]
@@ -474,7 +543,7 @@ def build_sample_row(
     return {
         "ts": datetime.utcnow().isoformat(timespec="seconds"),
         "host": snapshot["host"],
-        "role": internals["colour"],
+        "role": internals["color"],
         "pid": snapshot["pid"],
         "mem_total_mb": mem["mem_total_mb"],
         "mem_used_mb": mem["mem_used_mb"],
@@ -509,6 +578,7 @@ def build_sample_row(
         "cron_rss_mb": procs["cron_rss_mb"],
         "cron_count": procs["cron_count"],
         "active_crons": procs["active_crons"],
+        "dev_rss_mb": procs["dev_rss_mb"],
         "self_rss_mb": self_m["self_rss_mb"],
         "self_pss_mb": self_m["self_pss_mb"],
         "self_private_dirty_mb": self_m["self_private_dirty_mb"],
@@ -525,7 +595,7 @@ def build_sample_row(
         "req_p95_ms": interval["req_p95_ms"],
         "io_read_mb": self_m["io_read_mb"],
         "io_write_mb": self_m["io_write_mb"],
-        "detail_json": detail,
+        "detail_json": detail if include_detail else None,
     }
 
 
@@ -540,6 +610,25 @@ class _SystemSampler:
         self._state = HostCollectorState()
         self._state_lock = threading.Lock()
         self._sample_count = 0
+        self._last_warn_ts: dict[str, float] = {}
+        self._last_cpu: tuple[float, dict[str, float | None]] | None = None
+
+    def _log_error(self, kind: str, msg: str) -> None:
+        now = time.monotonic()
+        if now - self._last_warn_ts.get(kind, 0.0) >= _WARN_INTERVAL_S:
+            self._last_warn_ts[kind] = now
+            logger.warning(msg, exc_info=True)
+        else:
+            logger.debug(msg, exc_info=True)
+
+    def recent_cpu(self, max_age_s: float = 90.0) -> dict[str, float | None] | None:
+        cached = self._last_cpu
+        if cached is None:
+            return None
+        ts, cpu = cached
+        if (time.monotonic() - ts) <= max_age_s and cpu.get("cpu_pct") is not None:
+            return dict(cpu)
+        return None
 
     def start(self) -> None:
         if "PYTEST_CURRENT_TEST" in os.environ:
@@ -560,10 +649,32 @@ class _SystemSampler:
         t = self._thread
         if t is not None and t.is_alive():
             t.join(timeout=2.0)
+        self.flush_final()
 
     def notify_warmup_done(self) -> None:
         """Trigger an immediate post-warmup sample so baseline RAM is captured."""
         self._wake.set()
+
+    def flush_final(self) -> None:
+        """Persist any buffered route telemetry on graceful shutdown."""
+        if "PYTEST_CURRENT_TEST" in os.environ:
+            return
+        db_path = Path(get_settings().ratslotse_db)
+        if str(db_path) == ":memory:":
+            return
+        _, deltas, slow = _telemetry.flush()
+        if not deltas and not slow:
+            return
+        try:
+            store = Store(db_path)
+            try:
+                store.record_system_sample(None, deltas, slow, prune=False)
+            finally:
+                store.close()
+        except WartungAktiv:
+            pass
+        except Exception:  # noqa: BLE001 — telemetry must never block shutdown
+            self._log_error("shutdown", "system telemetry shutdown flush skipped")
 
     def sample_once(self) -> None:
         settings = get_settings()
@@ -571,13 +682,24 @@ class _SystemSampler:
         if str(db_path) == ":memory:":
             return
         data_dir = db_path.parent
-        with self._state_lock:
-            snapshot = collect_host_snapshot(data_dir, self._state)
-        internals = inspect_api_internals(snapshot["self"]["self_rss_mb"])
+        # Flush request telemetry before and independently of host /proc sampling.
         interval, deltas, slow = _telemetry.flush()
-        row = build_sample_row(snapshot, internals, interval)
         self._sample_count += 1
         prune = (self._sample_count % _PRUNE_EVERY_SAMPLES) == 1
+        row: dict[str, Any] | None = None
+        try:
+            with self._state_lock:
+                snapshot = collect_host_snapshot(data_dir, self._state)
+            if snapshot["cpu"].get("cpu_pct") is not None:
+                self._last_cpu = (time.monotonic(), dict(snapshot["cpu"]))
+            internals = inspect_api_internals(snapshot["self"]["self_rss_mb"])
+            include_detail = _should_store_detail(self._sample_count, snapshot)
+            row = build_sample_row(snapshot, internals, interval, include_detail=include_detail)
+        except Exception:  # noqa: BLE001 — still persist route telemetry below
+            self._log_error("collect", "system host snapshot failed")
+
+        if row is None and not deltas and not slow:
+            return
         try:
             store = Store(db_path)
             try:
@@ -587,7 +709,7 @@ class _SystemSampler:
         except WartungAktiv:
             pass
         except Exception:  # noqa: BLE001 — telemetry must never crash the API
-            logger.debug("system sample write skipped", exc_info=True)
+            self._log_error("write", "system sample write skipped")
 
     def _run(self) -> None:
         # Short initial delay so uvicorn binds immediately before first /proc scan.
@@ -597,7 +719,7 @@ class _SystemSampler:
             try:
                 self.sample_once()
             except Exception:  # noqa: BLE001 — never kill the sampler thread
-                logger.debug("system sample failed", exc_info=True)
+                self._log_error("loop", "system sample loop failed")
             self._wake.wait(timeout=_SAMPLE_INTERVAL_S)
 
 
@@ -620,8 +742,15 @@ def notify_warmup_done() -> None:
 
 def live_snapshot(data_dir: Path) -> dict[str, Any]:
     """Collect an immediate live host + API internals snapshot for the admin UI."""
+    recent = _sampler.recent_cpu()
     with _live_lock:
         snapshot = collect_host_snapshot(data_dir, _live_state)
+        if snapshot["cpu"].get("cpu_pct") is None:
+            if recent is not None:
+                snapshot["cpu"] = recent
+            elif "PYTEST_CURRENT_TEST" not in os.environ and sys.platform == "linux":
+                time.sleep(0.15)
+                snapshot = collect_host_snapshot(data_dir, _live_state)
     internals = inspect_api_internals(snapshot["self"]["self_rss_mb"])
     return {
         "ts": datetime.utcnow().isoformat(timespec="seconds"),
@@ -633,6 +762,7 @@ def live_snapshot(data_dir: Path) -> dict[str, Any]:
         "load_15m": snapshot["load_15m"],
         "mem": snapshot["mem"],
         "cgroup": snapshot["cgroup"],
+        "dev_cgroup": snapshot["dev_cgroup"],
         "cpu": snapshot["cpu"],
         "psi": snapshot["psi"],
         "disk": snapshot["disk"],

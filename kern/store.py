@@ -905,6 +905,7 @@ CREATE TABLE IF NOT EXISTS system_samples (
     cron_rss_mb          REAL,
     cron_count           INTEGER,
     active_crons         TEXT,            -- JSON list[str]
+    dev_rss_mb           REAL,
     self_rss_mb          REAL,
     self_pss_mb          REAL,
     self_private_dirty_mb REAL,
@@ -937,6 +938,7 @@ CREATE TABLE IF NOT EXISTS request_metrics_hourly (
     sum_ms         REAL NOT NULL DEFAULT 0,
     max_ms         REAL NOT NULL DEFAULT 0,
     sum_cpu_ms     REAL NOT NULL DEFAULT 0,
+    cpu_count      INTEGER NOT NULL DEFAULT 0,
     sum_bytes_out  INTEGER NOT NULL DEFAULT 0,
     buckets        TEXT NOT NULL,         -- JSON list[int], 16 feste ms-Buckets
     PRIMARY KEY (hour, method, route)
@@ -2444,6 +2446,16 @@ class Store:
                     self._conn.execute("ALTER TABLE job_runs ADD COLUMN max_rss_mb REAL")
                 if "cpu_s" not in jr_cols:
                     self._conn.execute("ALTER TABLE job_runs ADD COLUMN cpu_s REAL")
+        ss_cols = self._table_cols("system_samples")
+        if ss_cols and "dev_rss_mb" not in ss_cols:
+            with self._conn:
+                self._conn.execute("ALTER TABLE system_samples ADD COLUMN dev_rss_mb REAL")
+        rm_cols = self._table_cols("request_metrics_hourly")
+        if rm_cols and "cpu_count" not in rm_cols:
+            with self._conn:
+                self._conn.execute(
+                    "ALTER TABLE request_metrics_hourly ADD COLUMN cpu_count INTEGER NOT NULL DEFAULT 0"
+                )
         self._conn.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS idx_web_users_apple_sub "
             "ON web_users(apple_sub) WHERE apple_sub IS NOT NULL"
@@ -8924,7 +8936,9 @@ class Store:
     )
 
     @staticmethod
-    def _histogram_percentile(buckets: list[int], q: float) -> float | None:
+    def _histogram_percentile(
+        buckets: list[int], q: float, max_ms: float | None = None
+    ) -> float | None:
         total = sum(buckets)
         if total <= 0:
             return None
@@ -8938,11 +8952,18 @@ class Store:
             cum += count
             if cum >= target:
                 if idx >= len(bounds):
+                    if max_ms is not None and max_ms > 0:
+                        return round(max(float(bounds[-1]), float(max_ms)), 1)
                     return float(bounds[-1])
                 lo = float(bounds[idx - 1]) if idx > 0 else 0.0
                 hi = float(bounds[idx])
                 frac = (target - prev_cum) / count
-                return round(lo + (hi - lo) * frac, 1)
+                val = round(lo + (hi - lo) * frac, 1)
+                if max_ms is not None and max_ms > 0:
+                    return round(min(val, float(max_ms)), 1)
+                return val
+        if max_ms is not None and max_ms > 0:
+            return round(max(float(bounds[-1]), float(max_ms)), 1)
         return float(bounds[-1])
 
     def record_system_sample(
@@ -8968,7 +8989,7 @@ class Store:
                     "disk_used_gb", "disk_total_gb", "disk_free_pct",
                     "api_rss_mb", "api_pss_mb", "api_count",
                     "frontend_rss_mb", "frontend_count",
-                    "cron_rss_mb", "cron_count", "active_crons",
+                    "cron_rss_mb", "cron_count", "active_crons", "dev_rss_mb",
                     "self_rss_mb", "self_pss_mb", "self_private_dirty_mb",
                     "self_swap_mb", "self_hwm_mb", "self_open_fds", "self_threads",
                     "emb_vectors_mb", "emb_texts_mb", "caches_entries",
@@ -8996,7 +9017,7 @@ class Store:
                     delta_b = (delta_b + [0] * n_buckets)[:n_buckets]
                 row = self._conn.execute(
                     "SELECT count, status_2xx, status_4xx, status_5xx, sum_ms, max_ms, "
-                    "sum_cpu_ms, sum_bytes_out, buckets "
+                    "sum_cpu_ms, cpu_count, sum_bytes_out, buckets "
                     "FROM request_metrics_hourly WHERE hour = ? AND method = ? AND route = ?",
                     (hour, method, route),
                 ).fetchone()
@@ -9004,8 +9025,8 @@ class Store:
                     self._conn.execute(
                         "INSERT INTO request_metrics_hourly "
                         "(hour, method, route, count, status_2xx, status_4xx, status_5xx, "
-                        "sum_ms, max_ms, sum_cpu_ms, sum_bytes_out, buckets) "
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        "sum_ms, max_ms, sum_cpu_ms, cpu_count, sum_bytes_out, buckets) "
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                         (
                             hour, method, route,
                             int(rd.get("count", 0)),
@@ -9015,6 +9036,7 @@ class Store:
                             float(rd.get("sum_ms", 0.0)),
                             float(rd.get("max_ms", 0.0)),
                             float(rd.get("sum_cpu_ms", 0.0)),
+                            int(rd.get("cpu_count", 0)),
                             int(rd.get("sum_bytes_out", 0)),
                             json.dumps(delta_b),
                         ),
@@ -9030,7 +9052,7 @@ class Store:
                     self._conn.execute(
                         "UPDATE request_metrics_hourly SET "
                         "count = ?, status_2xx = ?, status_4xx = ?, status_5xx = ?, "
-                        "sum_ms = ?, max_ms = ?, sum_cpu_ms = ?, sum_bytes_out = ?, buckets = ? "
+                        "sum_ms = ?, max_ms = ?, sum_cpu_ms = ?, cpu_count = ?, sum_bytes_out = ?, buckets = ? "
                         "WHERE hour = ? AND method = ? AND route = ?",
                         (
                             int(row["count"]) + int(rd.get("count", 0)),
@@ -9040,6 +9062,7 @@ class Store:
                             float(row["sum_ms"]) + float(rd.get("sum_ms", 0.0)),
                             max(float(row["max_ms"]), float(rd.get("max_ms", 0.0))),
                             float(row["sum_cpu_ms"]) + float(rd.get("sum_cpu_ms", 0.0)),
+                            int(row["cpu_count"]) + int(rd.get("cpu_count", 0)),
                             int(row["sum_bytes_out"]) + int(rd.get("sum_bytes_out", 0)),
                             json.dumps(merged_b),
                             hour, method, route,
@@ -9106,10 +9129,22 @@ class Store:
         now = datetime.utcnow()
         cutoff = (now - timedelta(hours=hours)).isoformat(timespec="seconds")
         cutoff_hour = (now - timedelta(hours=hours)).strftime("%Y-%m-%dT%H")
+        # Deliberately omit detail_json here; load it only for the <=20 chosen peak rows.
         raw_rows = [
             dict(r)
             for r in self._conn.execute(
-                "SELECT * FROM system_samples WHERE ts >= ? ORDER BY ts ASC, id ASC",
+                "SELECT id, ts, role, "
+                "mem_total_mb, mem_used_mb, swap_used_mb, "
+                "cgroup_mem_mb, cgroup_mem_max_mb, "
+                "cpu_pct, iowait_pct, steal_pct, load_1m, "
+                "psi_mem_some, psi_mem_full, psi_cpu_some, psi_io_some, "
+                "api_rss_mb, api_pss_mb, api_count, "
+                "frontend_rss_mb, cron_rss_mb, cron_count, active_crons, dev_rss_mb, "
+                "self_rss_mb, self_pss_mb, self_private_dirty_mb, self_swap_mb, "
+                "emb_vectors_mb, emb_texts_mb, "
+                "inflight_peak, sse_peak, req_count, req_p95_ms, "
+                "io_read_mb, io_write_mb "
+                "FROM system_samples WHERE ts >= ? ORDER BY ts ASC, id ASC",
                 (cutoff,),
             ).fetchall()
         ]
@@ -9173,6 +9208,7 @@ class Store:
                 "cron_rss_mb": _max_opt(group, "cron_rss_mb"),
                 "cron_count": _max_int(group, "cron_count"),
                 "active_crons": crons,
+                "dev_rss_mb": _max_opt(group, "dev_rss_mb"),
                 "self_rss_mb": _max_opt(group, "self_rss_mb"),
                 "self_pss_mb": _max_opt(group, "self_pss_mb"),
                 "self_private_dirty_mb": _max_opt(group, "self_private_dirty_mb"),
@@ -9210,6 +9246,7 @@ class Store:
             "peak_api_rss_mb": _max_opt(raw_rows, "api_rss_mb"),
             "peak_frontend_rss_mb": _max_opt(raw_rows, "frontend_rss_mb"),
             "peak_cron_rss_mb": _max_opt(raw_rows, "cron_rss_mb"),
+            "peak_dev_rss_mb": _max_opt(raw_rows, "dev_rss_mb"),
             "peak_cpu_pct": _max_opt(raw_rows, "cpu_pct"),
             "avg_cpu_pct": round(sum(cpu_vals) / len(cpu_vals), 1) if cpu_vals else None,
             "peak_load_1m": _max_opt(raw_rows, "load_1m"),
@@ -9219,8 +9256,55 @@ class Store:
             "total_requests": total_req,
         }
 
+        def _pick_deduped_peaks(
+            candidates: list[tuple[float, dict]], limit: int = 10, min_gap_s: float = 900.0
+        ) -> list[tuple[float, dict]]:
+            def _parse_ts(ts_str: object) -> float | None:
+                try:
+                    return datetime.fromisoformat(str(ts_str).replace("Z", "+00:00")).timestamp()
+                except ValueError:
+                    return None
+
+            ordered = sorted(candidates, key=lambda pair: pair[0], reverse=True)
+            chosen: list[tuple[float, dict]] = []
+            chosen_ts: list[float] = []
+            for val, row in ordered:
+                t = _parse_ts(row.get("ts"))
+                if t is not None and any(abs(t - prev) < min_gap_s for prev in chosen_ts):
+                    continue
+                chosen.append((val, row))
+                if t is not None:
+                    chosen_ts.append(t)
+                if len(chosen) >= limit:
+                    break
+            return chosen
+
+        ram_candidates = [
+            (float(r["mem_used_mb"] if r.get("mem_used_mb") is not None else (r["cgroup_mem_mb"] if r.get("cgroup_mem_mb") is not None else (r.get("self_rss_mb") or 0.0))), r)
+            for r in raw_rows
+            if any(r.get(k) is not None for k in ("mem_used_mb", "cgroup_mem_mb", "self_rss_mb"))
+        ]
+        ram_picked = _pick_deduped_peaks(ram_candidates, limit=10, min_gap_s=900.0)
+
+        cpu_candidates = [
+            (float(r["cpu_pct"] if r.get("cpu_pct") is not None else (r.get("load_1m") or 0.0)), r)
+            for r in raw_rows
+            if r.get("cpu_pct") is not None or r.get("load_1m") is not None
+        ]
+        cpu_picked = _pick_deduped_peaks(cpu_candidates, limit=10, min_gap_s=900.0)
+
+        peak_ids = sorted({int(r["id"]) for _, r in ram_picked + cpu_picked if r.get("id") is not None})
+        detail_by_id: dict[int, object] = {}
+        if peak_ids:
+            placeholders = ",".join("?" * len(peak_ids))
+            for dr in self._conn.execute(
+                f"SELECT id, detail_json FROM system_samples WHERE id IN ({placeholders})",
+                peak_ids,
+            ).fetchall():
+                detail_by_id[int(dr["id"])] = dr["detail_json"]
+
         def _to_peak(r: dict, kind: str, metric: float) -> dict:
-            detail = _parse_detail(r.get("detail_json"))
+            detail = _parse_detail(detail_by_id.get(int(r["id"])) if r.get("id") is not None else None)
             top_procs = detail.get("top_processes") if isinstance(detail.get("top_processes"), list) else []
             top_p = None
             if top_procs:
@@ -9245,27 +9329,14 @@ class Store:
                 "top_process": top_p,
             }
 
-        ram_candidates = [
-            (float(r["cgroup_mem_mb"] if r.get("cgroup_mem_mb") is not None else (r.get("mem_used_mb") or r.get("self_rss_mb") or 0.0)), r)
-            for r in raw_rows
-            if any(r.get(k) is not None for k in ("cgroup_mem_mb", "mem_used_mb", "self_rss_mb"))
-        ]
-        ram_candidates.sort(key=lambda pair: pair[0], reverse=True)
-        ram_peaks = [_to_peak(r, "ram", v) for v, r in ram_candidates[:10]]
-
-        cpu_candidates = [
-            (float(r["cpu_pct"] if r.get("cpu_pct") is not None else (r.get("load_1m") or 0.0)), r)
-            for r in raw_rows
-            if r.get("cpu_pct") is not None or r.get("load_1m") is not None
-        ]
-        cpu_candidates.sort(key=lambda pair: pair[0], reverse=True)
-        cpu_peaks = [_to_peak(r, "cpu", v) for v, r in cpu_candidates[:10]]
+        ram_peaks = [_to_peak(r, "ram", v) for v, r in ram_picked]
+        cpu_peaks = [_to_peak(r, "cpu", v) for v, r in cpu_picked]
 
         # Aggregate hourly route histograms over the requested window.
         n_buckets = len(self.SYSTEM_LATENCY_BUCKETS_MS) + 1
         route_rows = self._conn.execute(
             "SELECT method, route, count, status_2xx, status_4xx, status_5xx, "
-            "sum_ms, max_ms, sum_cpu_ms, sum_bytes_out, buckets "
+            "sum_ms, max_ms, sum_cpu_ms, cpu_count, sum_bytes_out, buckets "
             "FROM request_metrics_hourly WHERE hour >= ?",
             (cutoff_hour,),
         ).fetchall()
@@ -9290,6 +9361,7 @@ class Store:
                     "sum_ms": 0.0,
                     "max_ms": 0.0,
                     "sum_cpu_ms": 0.0,
+                    "cpu_count": 0,
                     "sum_bytes_out": 0,
                     "buckets": [0] * n_buckets,
                 }
@@ -9301,20 +9373,17 @@ class Store:
             agg["sum_ms"] += float(r["sum_ms"])
             agg["max_ms"] = max(agg["max_ms"], float(r["max_ms"]))
             agg["sum_cpu_ms"] += float(r["sum_cpu_ms"])
+            agg["cpu_count"] += int(r["cpu_count"])
             agg["sum_bytes_out"] += int(r["sum_bytes_out"])
             agg["buckets"] = [agg["buckets"][i] + int(rb[i]) for i in range(n_buckets)]
 
         routes = []
         for agg in by_route.values():
             cnt = agg["count"]
+            cpu_cnt = agg["cpu_count"]
             max_ms = round(agg["max_ms"], 1)
-            p50 = self._histogram_percentile(agg["buckets"], 0.50)
-            p95 = self._histogram_percentile(agg["buckets"], 0.95)
-            if max_ms > 0:
-                if p50 is not None:
-                    p50 = min(p50, max_ms)
-                if p95 is not None:
-                    p95 = min(p95, max_ms)
+            p50 = self._histogram_percentile(agg["buckets"], 0.50, max_ms=max_ms)
+            p95 = self._histogram_percentile(agg["buckets"], 0.95, max_ms=max_ms)
             routes.append({
                 "method": agg["method"],
                 "route": agg["route"],
@@ -9327,7 +9396,7 @@ class Store:
                 "p95_ms": p95,
                 "max_ms": max_ms,
                 "sum_ms": round(agg["sum_ms"], 1),
-                "avg_cpu_ms": round(agg["sum_cpu_ms"] / cnt, 1) if cnt > 0 else 0.0,
+                "avg_cpu_ms": round(agg["sum_cpu_ms"] / cpu_cnt, 1) if cpu_cnt > 0 else None,
                 "avg_bytes_out": int(agg["sum_bytes_out"] / cnt) if cnt > 0 else 0,
             })
         routes.sort(key=lambda x: x["sum_ms"], reverse=True)

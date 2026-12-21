@@ -10385,8 +10385,8 @@ export interface components {
             caches: components["schemas"]["AdminSystemCacheBucket"][];
             /** Caches Entries */
             caches_entries: number;
-            /** Colour */
-            colour: string;
+            /** Color */
+            color: string;
             /** Deep Jobs Running */
             deep_jobs_running: number;
             /** Emb Ids Mb */
@@ -10435,6 +10435,10 @@ export interface components {
             mem_max_mb: number | null;
             /** Mem Peak Mb */
             mem_peak_mb: number | null;
+            /** Path */
+            path: string | null;
+            /** Scope */
+            scope: string | null;
             /** Swap Current Mb */
             swap_current_mb: number | null;
             /** Swap Max Mb */
@@ -10485,6 +10489,19 @@ export interface components {
             /** Wal Mb */
             wal_mb: number;
         };
+        /** AdminSystemDevCgroup */
+        AdminSystemDevCgroup: {
+            /** Mem Current Mb */
+            mem_current_mb: number | null;
+            /** Mem Max Mb */
+            mem_max_mb: number | null;
+            /** Mem Peak Mb */
+            mem_peak_mb: number | null;
+            /** Name */
+            name: string;
+            /** Swap Current Mb */
+            swap_current_mb: number | null;
+        };
         /** AdminSystemDisk */
         AdminSystemDisk: {
             /** Disk Free Pct */
@@ -10503,6 +10520,19 @@ export interface components {
             cpu_count: number;
             /** Databases */
             databases: components["schemas"]["AdminSystemDbFile"][];
+            /** AdminSystemDevCgroup */
+            dev_cgroup: {
+                /** Mem Current Mb */
+                mem_current_mb: number | null;
+                /** Mem Max Mb */
+                mem_max_mb: number | null;
+                /** Mem Peak Mb */
+                mem_peak_mb: number | null;
+                /** Name */
+                name: string;
+                /** Swap Current Mb */
+                swap_current_mb: number | null;
+            } | null;
             disk: components["schemas"]["AdminSystemDisk"];
             /** Host */
             host: string;
@@ -10600,6 +10630,8 @@ export interface components {
             cron_count: number | null;
             /** Cron Rss Mb */
             cron_rss_mb: number | null;
+            /** Dev Rss Mb */
+            dev_rss_mb: number | null;
             /** Emb Texts Mb */
             emb_texts_mb: number | null;
             /** Emb Vectors Mb */
@@ -10682,6 +10714,10 @@ export interface components {
             cron_count: number;
             /** Cron Rss Mb */
             cron_rss_mb: number;
+            /** Dev Count */
+            dev_count: number;
+            /** Dev Rss Mb */
+            dev_rss_mb: number;
             /** Frontend Count */
             frontend_count: number;
             /** Frontend Rss Mb */
@@ -10715,7 +10751,7 @@ export interface components {
             /** Avg Bytes Out */
             avg_bytes_out: number;
             /** Avg Cpu Ms */
-            avg_cpu_ms: number;
+            avg_cpu_ms: number | null;
             /** Avg Ms */
             avg_ms: number;
             /** Count */
@@ -10797,6 +10833,8 @@ export interface components {
             peak_cpu_pct: number | null;
             /** Peak Cron Rss Mb */
             peak_cron_rss_mb: number | null;
+            /** Peak Dev Rss Mb */
+            peak_dev_rss_mb: number | null;
             /** Peak Frontend Rss Mb */
             peak_frontend_rss_mb: number | null;
             /** Peak Load 1M */
@@ -37793,4 +37831,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: dad34e89b85b31d2f5c2bede1a430155d41af098d209f0bf54b9867942d9c7d1
+// vertrag-sha256: 5aa04a80c538a8aced6e8d28933910f18d7920227677a06ea9957f66049192c0

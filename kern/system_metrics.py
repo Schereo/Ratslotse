@@ -20,8 +20,10 @@ from typing import Any
 
 _MIB = 1024.0 * 1024.0
 _KIB_TO_MIB = 1024.0
-_SCRIPT_RE = re.compile(r"(?:^|/)scripts/([A-Za-z0-9_.-]+\.py)\b")
+_SCRIPT_RE = re.compile(r"(?:^|[\s/=])scripts/([A-Za-z0-9_.-]+\.py)\b")
 _PORT_RE = re.compile(r"--port(?:=|\s+)(\d+)")
+_UNIT_API_COLOR_RE = re.compile(r"nwz-web-api@(blau|gruen)\.service")
+_UNIT_WEB_COLOR_RE = re.compile(r"nwz-web-frontend@(blau|gruen)\.service")
 _COLOR_BY_API_PORT = {"8001": "blau", "8002": "gruen"}
 _COLOR_BY_WEB_PORT = {"3001": "blau", "3002": "gruen"}
 _CLK_TCK = float(os.sysconf("SC_CLK_TCK")) if hasattr(os, "sysconf") else 100.0
@@ -274,23 +276,79 @@ def _parse_cgroup_bytes(text: str | None) -> float | None:
         return None
 
 
-def _resolve_cgroup_dir(root: Path = Path("/sys/fs/cgroup")) -> Path | None:
+def parse_proc_cgroup(text: str) -> str:
+    """Extract the cgroup path from ``/proc/<pid>/cgroup`` (prefers cgroup v2 ``0::``)."""
+    fallback = ""
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith("0::"):
+            return line[3:].strip()
+        if not fallback:
+            parts = line.split(":", 2)
+            if len(parts) == 3 and parts[2]:
+                fallback = parts[2].strip()
+    return fallback
+
+
+def _resolve_self_cgroup_chain(
+    root: Path, self_cgroup_path: str | None = None
+) -> list[Path]:
+    """Return existing directories from the process cgroup up to ``root``."""
     if not root.is_dir():
-        return None
-    # On Incus/containerized Linux, root itself holds the container's limit.
-    # For memory.max, prefer the tightest numeric limit walking from self up to root.
-    if (root / "memory.current").is_file():
-        return root
-    return None
+        return []
+    try:
+        root_resolved = root.resolve()
+    except OSError:
+        root_resolved = root
+
+    if self_cgroup_path is None:
+        if root == Path("/sys/fs/cgroup"):
+            raw = _read_text(Path("/proc/self/cgroup"))
+            cg_rel = parse_proc_cgroup(raw) if raw else "/"
+        else:
+            cg_rel = "/"
+    else:
+        cg_rel = self_cgroup_path.strip() or "/"
+
+    rel = cg_rel.lstrip("/")
+    cand = root / rel if rel else root
+    chain: list[Path] = []
+    cur = cand
+    while True:
+        try:
+            cur_res = cur.resolve()
+            if not cur_res.is_relative_to(root_resolved):
+                break
+        except OSError:
+            break
+        if cur.is_dir():
+            chain.append(cur)
+        if cur == root or cur.parent == cur:
+            break
+        cur = cur.parent
+    if root not in chain:
+        chain.append(root)
+    return chain
 
 
 def read_cgroup_v2(
     root: Path = Path("/sys/fs/cgroup"),
     prev_cpu: dict[str, int] | None = None,
     elapsed_s: float = 0.0,
-) -> tuple[dict[str, float | None], dict[str, int] | None]:
-    """Read cgroup v2 memory, swap, and CPU throttling stats."""
-    empty: dict[str, float | None] = {
+    self_cgroup_path: str | None = None,
+) -> tuple[dict[str, Any], dict[str, int] | None]:
+    """Read cgroup v2 memory, swap, and CPU throttling stats.
+
+    On Incus/containerized Linux the root itself carries ``memory.current``
+    (``scope="container"``). On a systemd host VM ``memory.current`` only exists
+    in non-root unit/slice cgroups (``scope="service"``), so we walk from
+    ``/proc/self/cgroup`` up to ``root`` and take the tightest numeric limit.
+    """
+    empty: dict[str, Any] = {
+        "scope": None,
+        "path": None,
         "mem_current_mb": None,
         "mem_max_mb": None,
         "mem_peak_mb": None,
@@ -298,16 +356,51 @@ def read_cgroup_v2(
         "swap_max_mb": None,
         "cpu_throttled_pct": None,
     }
-    cg = _resolve_cgroup_dir(root)
-    if cg is None:
+    chain = _resolve_self_cgroup_chain(root, self_cgroup_path=self_cgroup_path)
+    if not chain:
         return empty, None
-    mem_current = _parse_cgroup_bytes(_read_text(cg / "memory.current"))
-    mem_max = _parse_cgroup_bytes(_read_text(cg / "memory.max"))
-    mem_peak = _parse_cgroup_bytes(_read_text(cg / "memory.peak"))
-    swap_current = _parse_cgroup_bytes(_read_text(cg / "memory.swap.current"))
-    swap_max = _parse_cgroup_bytes(_read_text(cg / "memory.swap.max"))
-    cpu_stat_txt = _read_text(cg / "cpu.stat")
-    curr_cpu = parse_cgroup_cpu_stat(cpu_stat_txt) if cpu_stat_txt else None
+
+    cg_mem_dir: Path | None = None
+    for d in chain:
+        if (d / "memory.current").is_file():
+            cg_mem_dir = d
+            break
+    if cg_mem_dir is None:
+        return empty, None
+
+    start_idx = chain.index(cg_mem_dir)
+    ancestors = chain[start_idx:]
+
+    scope = "container" if cg_mem_dir == root else "service"
+    try:
+        rel_str = str(cg_mem_dir.relative_to(root))
+        cg_path = "/" if rel_str == "." else f"/{rel_str}"
+    except ValueError:
+        cg_path = "/"
+
+    mem_current = _parse_cgroup_bytes(_read_text(cg_mem_dir / "memory.current"))
+    mem_peak = _parse_cgroup_bytes(_read_text(cg_mem_dir / "memory.peak"))
+    swap_current = _parse_cgroup_bytes(_read_text(cg_mem_dir / "memory.swap.current"))
+
+    mem_max_vals = [
+        v for d in ancestors if (v := _parse_cgroup_bytes(_read_text(d / "memory.max"))) is not None
+    ]
+    mem_max = min(mem_max_vals) if mem_max_vals else None
+
+    swap_max_vals = [
+        v for d in ancestors if (v := _parse_cgroup_bytes(_read_text(d / "memory.swap.max"))) is not None
+    ]
+    swap_max = min(swap_max_vals) if swap_max_vals else None
+
+    curr_cpu: dict[str, int] | None = None
+    for d in ancestors:
+        cpu_stat_txt = _read_text(d / "cpu.stat")
+        if cpu_stat_txt:
+            parsed = parse_cgroup_cpu_stat(cpu_stat_txt)
+            if parsed:
+                curr_cpu = parsed
+                break
+
     throttled_pct: float | None = None
     if prev_cpu and curr_cpu and elapsed_s > 0:
         d_nr = curr_cpu.get("nr_periods", 0) - prev_cpu.get("nr_periods", 0)
@@ -315,6 +408,8 @@ def read_cgroup_v2(
         if d_nr > 0 and d_thr >= 0:
             throttled_pct = round(100.0 * d_thr / d_nr, 2)
     return {
+        "scope": scope,
+        "path": cg_path,
         "mem_current_mb": mem_current,
         "mem_max_mb": mem_max,
         "mem_peak_mb": mem_peak,
@@ -322,6 +417,47 @@ def read_cgroup_v2(
         "swap_max_mb": swap_max,
         "cpu_throttled_pct": throttled_pct,
     }, curr_cpu
+
+
+def read_dev_cgroup_v2(root: Path = Path("/sys/fs/cgroup")) -> dict[str, Any] | None:
+    """Read Incus/LXC payload container memory usage from the host cgroup tree."""
+    if not root.is_dir():
+        return None
+    try:
+        dirs = sorted(
+            d for d in root.iterdir()
+            if d.is_dir() and d.name.startswith("lxc.payload.") and (d / "memory.current").is_file()
+        )
+    except OSError:
+        return None
+    if not dirs:
+        return None
+    names: list[str] = []
+    mem_curr_vals: list[float] = []
+    mem_max_vals: list[float] = []
+    mem_peak_vals: list[float] = []
+    swap_curr_vals: list[float] = []
+    for d in dirs:
+        mc = _parse_cgroup_bytes(_read_text(d / "memory.current"))
+        if mc is None:
+            continue
+        names.append(d.name)
+        mem_curr_vals.append(mc)
+        if (mm := _parse_cgroup_bytes(_read_text(d / "memory.max"))) is not None:
+            mem_max_vals.append(mm)
+        if (mp := _parse_cgroup_bytes(_read_text(d / "memory.peak"))) is not None:
+            mem_peak_vals.append(mp)
+        if (sc := _parse_cgroup_bytes(_read_text(d / "memory.swap.current"))) is not None:
+            swap_curr_vals.append(sc)
+    if not mem_curr_vals:
+        return None
+    return {
+        "name": ", ".join(names),
+        "mem_current_mb": round(sum(mem_curr_vals), 1),
+        "mem_max_mb": round(sum(mem_max_vals), 1) if mem_max_vals else None,
+        "mem_peak_mb": round(sum(mem_peak_vals), 1) if mem_peak_vals else None,
+        "swap_current_mb": round(sum(swap_curr_vals), 1) if swap_curr_vals else None,
+    }
 
 
 def read_proc_stat_ticks(text: str) -> tuple[int, int] | None:
@@ -339,26 +475,46 @@ def read_proc_stat_ticks(text: str) -> tuple[int, int] | None:
         return None
 
 
-def classify_process(cmdline: str, comm: str) -> tuple[str, str]:
-    """Classify a running process into ``(group, label)``."""
+def classify_process(cmdline: str, comm: str, cgroup_path: str = "") -> tuple[str, str]:
+    """Classify a running process into ``(group, label)``.
+
+    Container processes (Incus/LXC payload cgroup) are separated as ``dev``
+    before matching ``api`` / ``frontend`` / ``cron`` so they never inflate
+    host Prod totals.
+    """
     cmd = (cmdline or "").strip()
     c = (comm or "").strip()
     low = cmd.lower()
     comm_low = c.lower()
+    cg = cgroup_path or ""
+    cg_low = cg.lower()
+
+    if "lxc.payload." in cg_low or "/lxc/" in cg_low or "incus." in cg_low:
+        if "uvicorn" in low and "app.main:app" in low:
+            return ("dev", "dev:api")
+        if "next-server" in comm_low or "next-server" in low or "node_modules/.bin/next" in low:
+            return ("dev", "dev:next")
+        return ("dev", f"dev:{(c or 'proc')[:24]}")
 
     if "uvicorn" in low and "app.main:app" in low:
         m = _PORT_RE.search(cmd)
         if m and m.group(1) in _COLOR_BY_API_PORT:
             return ("api", f"api-{_COLOR_BY_API_PORT[m.group(1)]}")
+        mu = _UNIT_API_COLOR_RE.search(cg)
+        if mu:
+            return ("api", f"api-{mu.group(1)}")
         return ("api", "api")
 
     if "next-server" in comm_low or "next-server" in low or "node_modules/.bin/next" in low:
         m = _PORT_RE.search(cmd)
         if m and m.group(1) in _COLOR_BY_WEB_PORT:
             return ("frontend", f"next-{_COLOR_BY_WEB_PORT[m.group(1)]}")
+        mu = _UNIT_WEB_COLOR_RE.search(cg)
+        if mu:
+            return ("frontend", f"next-{mu.group(1)}")
         return ("frontend", "next")
 
-    if ("python" in comm_low or "python" in low) and "scripts/" in cmd:
+    if comm_low.startswith("python") and "scripts/" in cmd:
         ms = _SCRIPT_RE.search(cmd)
         if ms:
             return ("cron", ms.group(1))
@@ -491,6 +647,8 @@ def scan_processes(
         "frontend_count": 0,
         "cron_rss_mb": 0.0,
         "cron_count": 0,
+        "dev_rss_mb": 0.0,
+        "dev_count": 0,
         "proxy_rss_mb": 0.0,
         "other_rss_mb": 0.0,
     }
@@ -548,12 +706,14 @@ def scan_processes(
 
         comm = (_read_text(entry / "comm") or "").strip()
         cmdline = _read_proc_cmdline(entry)
-        group, label = classify_process(cmdline, comm)
+        cg_txt = _read_text(entry / "cgroup")
+        cgroup_path = parse_proc_cgroup(cg_txt) if cg_txt else ""
+        group, label = classify_process(cmdline, comm, cgroup_path)
 
-        # Only read smaps_rollup for relevant groups or notable processes (> 25 MiB)
-        # to keep per-minute overhead negligible.
+        # Only read smaps_rollup for host relevant groups or notable non-dev
+        # processes (> 25 MiB); Incus dev PIDs run under foreign UIDs (EACCES).
         pss_mb: float | None = None
-        if group in ("api", "frontend", "cron", "proxy") or rss_mb >= 25.0:
+        if group != "dev" and (group in ("api", "frontend", "cron", "proxy") or rss_mb >= 25.0):
             rollup_txt = _read_text(entry / "smaps_rollup")
             if rollup_txt:
                 rollup = parse_smaps_rollup(rollup_txt)
@@ -589,6 +749,9 @@ def scan_processes(
             groups["cron_count"] += 1
             if label not in active_crons:
                 active_crons.append(label)
+        elif group == "dev":
+            groups["dev_rss_mb"] += rss_mb
+            groups["dev_count"] += 1
         elif group == "proxy":
             groups["proxy_rss_mb"] += rss_mb
         else:
@@ -623,6 +786,8 @@ def scan_processes(
         "frontend_count": int(groups["frontend_count"]),
         "cron_rss_mb": round(groups["cron_rss_mb"], 1),
         "cron_count": int(groups["cron_count"]),
+        "dev_rss_mb": round(groups["dev_rss_mb"], 1),
+        "dev_count": int(groups["dev_count"]),
         "proxy_rss_mb": round(groups["proxy_rss_mb"], 1),
         "other_rss_mb": round(groups["other_rss_mb"], 1),
         "active_crons": sorted(active_crons),
@@ -751,6 +916,7 @@ def collect_host_snapshot(
         prev_cpu=state.prev_cgroup_cpu if state else None,
         elapsed_s=elapsed_s,
     )
+    dev_cg = read_dev_cgroup_v2()
     self_metrics, curr_io = read_self_metrics(
         prev_io=state.prev_self_io if state else None,
     )
@@ -776,6 +942,7 @@ def collect_host_snapshot(
         "platform": sys.platform,
         "mem": mem,
         "cgroup": cg,
+        "dev_cgroup": dev_cg,
         "cpu": cpu,
         "load_1m": l1,
         "load_5m": l5,
