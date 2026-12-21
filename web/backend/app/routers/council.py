@@ -6236,10 +6236,14 @@ class AskBody(BaseModel):
 # relevant QA_ANSWER_N to the LLM for a focused, cited answer. QA_MIN_SCORE drops
 # the near-irrelevant tail from the displayed sources (sigmoid relevance).
 QA_TOP_K = 40
-QA_ANSWER_N = 20
+#: 30 since the loop ``dez19-pipeline`` (20.12.2026): with 20, about 21 gold
+#: evidence items per run were among the search hits and missing in the prompt
+#: (ranks 19 to 51 where measured). Lines after the first eight are short
+#: (``qa.WORTLAUT_REST``), so ten more cost about 3,000 tokens.
+QA_ANSWER_N = 30
 #: So many leading search hits stay in the prompt even where a curated file
-#: would drop them as routine decisions of its matter.
-QA_AKTE_SUCHKOPF = 10
+#: would drop them as routine decisions of its matter — the old cut of 20.
+QA_AKTE_SUCHKOPF = 20
 QA_MIN_SCORE = 0.2
 # Sitzungs-Fragetyp: der Antwort-Kontext trägt die GANZE Sitzung — der Deckel
 # schützt nur vor Ausreißern (größte Rats-Tagesordnung im Bestand: 47 TOPs).
@@ -7834,8 +7838,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     # found that decision on rank 1, and this line removed it
                     # because the file's 16 core decisions do not include it
                     # (loop ``dez19-pipeline``, 19.12.2026: five gold cases
-                    # with the asked decision on ranks 1 to 9, none in the prompt). Ten
-                    # is the upper half of the answer context (``QA_ANSWER_N``).
+                    # with the asked decision on ranks 1 to 9, none in the prompt).
                     drop_ids -= {c["id"] for c in candidates[:QA_AKTE_SUCHKOPF]}
                     if drop_ids:
                         ctx = [c for c in ctx if c["id"] not in drop_ids]
@@ -7894,7 +7897,8 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # auch wenn sie im Relevanz-Ranking hinter Platz 20 liegen.
                 fehlend = [c for c in candidates[QA_ANSWER_N:] if c["id"] in partei_ids][:6]
                 if fehlend:
-                    ctx = ctx[:QA_ANSWER_N - len(fehlend)] + fehlend
+                    # Added, not swapped in: what the search ranked stays.
+                    ctx = ctx + fehlend
             if typ in ("topic", "history", "money") and not einfach and not sitzung_ids:
                 # Treffer hinter dem Deckel, deren Titel ein SELTENES Fragewort
                 # trägt, rücken nach — der Sumpfeichen-Fall, s. qa.nachzuegler.
@@ -7910,7 +7914,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     # Platz 0 (dev, 20.09.2026). Nur die deterministisch
                     # gesetzte neueste Entscheidung bleibt davor.
                     anker = 1 if (latest_place or latest_topic) and ctx else 0
-                    ctx = ctx[:anker] + nach + ctx[anker:QA_ANSWER_N - len(nach)]
+                    # They move to the front without pushing the tail out:
+                    # two gold decisions on ranks 19 and 20 lost their place
+                    # to latecomers (loop ``dez19-pipeline``).
+                    ctx = ctx[:anker] + nach + ctx[anker:]
             if akte_beschluesse and not vorher_ids:
                 # Die Akten-Beschlüsse KOMMEN DAZU, statt Plätze der Suche zu
                 # nehmen: Was die Suche fand, bleibt; die Akte ergänzt die
