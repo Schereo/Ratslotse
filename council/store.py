@@ -2942,11 +2942,13 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
 
     def save_embeddings(self, rows: list[tuple]) -> int:
         """Replace all decision vectors. ``rows`` = (decision_id, float32 bytes)."""
+        from council.vector_mmap import bump_generation
         with self._conn:
             self._conn.execute("DELETE FROM council_embeddings")
             self._conn.executemany(
                 "INSERT OR REPLACE INTO council_embeddings (decision_id, vector) VALUES (?, ?)", rows,
             )
+            bump_generation(self._conn, "decisions", len(rows))
         return len(rows)
 
     def get_embeddings(self) -> list:
@@ -2981,8 +2983,8 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         count, max_id = self._conn.execute(
             "SELECT COUNT(*), COALESCE(MAX(decision_id), 0) FROM council_embeddings"
         ).fetchone()
-        data_version = self._conn.execute("PRAGMA data_version").fetchone()[0]
-        return (count, max_id, data_version)
+        from council.vector_mmap import read_generation
+        return read_generation(self._conn, "decisions", (count, max_id))
 
     # ---- Vorlagen-Chunk-Embeddings (semantische Suche im Sachverhalt) ----
 
@@ -3014,6 +3016,7 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
                                    chunks: list[tuple[str, bytes]]) -> None:
         """Chunk-Text+Vektor einer Vorlage komplett ersetzen (alte Chunk-Anzahl
         kann abweichen, deshalb erst löschen)."""
+        from council.vector_mmap import bump_generation
         with self._conn:
             self._conn.execute(
                 "DELETE FROM council_template_embeddings WHERE template_number = ?", (template_number,))
@@ -3022,6 +3025,7 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
                 "(template_number, chunk_idx, text_hash, chunk_text, vector) VALUES (?, ?, ?, ?, ?)",
                 [(template_number, i, text_hash, text, vec) for i, (text, vec) in enumerate(chunks)],
             )
+            bump_generation(self._conn, "vorlagen", -1)
 
     def get_vorlage_embeddings(self) -> list:
         """Alle (template_number, chunk_text, vector)-Zeilen — der Aufrufer baut die Matrix."""
@@ -3079,8 +3083,8 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
         """Versionsschlüssel analog embeddings_version(), für den Chunk-Matrix-Cache."""
         count = self._conn.execute(
             "SELECT COUNT(*) FROM council_template_embeddings").fetchone()[0]
-        data_version = self._conn.execute("PRAGMA data_version").fetchone()[0]
-        return (count, data_version)
+        from council.vector_mmap import read_generation
+        return read_generation(self._conn, "vorlagen", (count,))
 
     # ---- Anlagen-Embeddings (Task 33, Dokumentenkanal) ---------------------
 
@@ -3132,6 +3136,7 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
     def replace_anlage_embeddings(self, document_id: int, text_hash: str,
                                   chunks: list[tuple[str, bytes]]) -> None:
         """Chunk-Text+Vektor einer Anlage komplett ersetzen."""
+        from council.vector_mmap import bump_generation
         with self._conn:
             self._conn.execute(
                 "DELETE FROM council_anlage_embeddings WHERE document_id = ?", (document_id,))
@@ -3140,6 +3145,7 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
                 "(document_id, chunk_idx, text_hash, chunk_text, vector) VALUES (?, ?, ?, ?, ?)",
                 [(document_id, i, text_hash, text, vec) for i, (text, vec) in enumerate(chunks)],
             )
+            bump_generation(self._conn, "anlagen", -1)
 
     def get_anlage_embeddings(self) -> list:
         """Alle (document_id, chunk_text, vector)-Zeilen für die Matrix."""
@@ -3196,8 +3202,8 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
     def anlage_embeddings_version(self) -> tuple:
         count = self._conn.execute(
             "SELECT COUNT(*) FROM council_anlage_embeddings").fetchone()[0]
-        data_version = self._conn.execute("PRAGMA data_version").fetchone()[0]
-        return (count, data_version)
+        from council.vector_mmap import read_generation
+        return read_generation(self._conn, "anlagen", (count,))
 
     def anlagen_by_ids(self, document_ids: list[int]) -> list[dict]:
         """Anzeige-Zeilen der Anlagen-Treffer, Reihenfolge der ids bleibt:

@@ -586,10 +586,12 @@ class WortbeitraegeMixin(StoreBasis):
         return [dict(r) for r in rows]
 
     def replace_wortbeitrag_embedding(self, contribution_id: int, text_hash: str, vector: bytes) -> None:
+        from council.vector_mmap import bump_generation
         with self._conn:
             self._conn.execute(
                 "INSERT OR REPLACE INTO council_speeches_embeddings (contribution_id, text_hash, vector) "
                 "VALUES (?, ?, ?)", (contribution_id, text_hash, vector))
+            bump_generation(self._conn, "wortbeitraege", -1)
 
     def wortbeitraege_embedding_rows(self) -> list[tuple]:
         return self._conn.execute(
@@ -624,7 +626,8 @@ class WortbeitraegeMixin(StoreBasis):
 
     def wortbeitraege_embeddings_version(self) -> str:
         """Billiger Cache-Schlüssel für die In-Memory-Matrix."""
+        from council.vector_mmap import read_generation_str
         row = self._conn.execute(
             "SELECT COUNT(*), COALESCE(MAX(contribution_id), 0) "
             "FROM council_speeches_embeddings").fetchone()
-        return f"{row[0]}-{row[1]}"
+        return read_generation_str(self._conn, "wortbeitraege", f"{row[0]}-{row[1]}")

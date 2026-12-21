@@ -10574,6 +10574,8 @@ export interface components {
             ids_mb: number;
             /** Loaded */
             loaded: boolean;
+            /** Mmap */
+            mmap: boolean;
             /** Name */
             name: string;
             /** Rows */
@@ -37890,4 +37892,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 2b874a4ab0ee0f532d468bc61c4acf4c5dea1b7416f77af940317fce4a9432d5
+// vertrag-sha256: 77bbd3b2770bbc8927bb0ce0d453626038c600359c03430020a35c98d5114cc7

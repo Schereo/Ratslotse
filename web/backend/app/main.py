@@ -143,6 +143,20 @@ def _warm_models() -> None:
                             logger.debug("Warmup-Zusatzkanal %s übersprungen: %s", laden.__name__, exc)
                 finally:
                     store.close()
+                from council import vector_mmap
+
+                for cache_attr, mat_idx in (
+                    ("_matrix_cache", 2),
+                    ("_vorlage_matrix_cache", 3),
+                    ("_presse_matrix_cache", 3),
+                    ("_anlage_matrix_cache", 3),
+                    ("_wb_matrix_cache", 2),
+                ):
+                    cached = getattr(emb, cache_attr, None)
+                    if cached is not None and len(cached) > mat_idx:
+                        vector_mmap.prefault(cached[mat_idx])
+                        if mat_idx == 3:
+                            vector_mmap.prefault(cached[2])
                 emb.rerank("warmup", [(0, "warmup")])
                 if ml_configured:
                     post_health = ml_client.remote_health()

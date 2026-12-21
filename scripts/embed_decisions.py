@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 load_dotenv(ROOT / ".env")
 
-from council import embeddings  # noqa: E402
+from council import embeddings, vector_mmap  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
 
 COUNCIL_DB = ROOT / "data" / "council.sqlite"
@@ -35,6 +35,8 @@ def process(db: Path, top_k: int = 6, threshold: float = 0.45, batch: int = 256)
     import numpy as np
 
     store = CouncilStore(db)
+    changed_channels: list[str] = []
+    model = embeddings.MODEL
     try:
         rows = sorted(store.decisions_for_embedding(), key=lambda r: int(r["id"]))
         ids = [int(r["id"]) for r in rows]
@@ -50,7 +52,6 @@ def process(db: Path, top_k: int = 6, threshold: float = 0.45, batch: int = 256)
             ).fetchall()
         }
 
-        model = embeddings.MODEL
         hashes = [hashlib.sha256(t.encode("utf-8", "replace")).hexdigest() for t in texts]
 
         emb_cols = {
@@ -194,22 +195,33 @@ def process(db: Path, top_k: int = 6, threshold: float = 0.45, batch: int = 256)
                         "DELETE FROM council_embeddings WHERE decision_id = ?",
                         [(did,) for did in stale_ids],
                     )
+                vector_mmap.bump_generation(store._conn, "decisions", n, model)
+            changed_channels.append("decisions")
 
         # Vorlagen-Chunk-Index für die Hybrid-Suche: Sachverhalt/Begründung je
         # Vorlage in ~4 Fenstern embedden (auch aktuelle Vorlagen ohne Beschluss).
         # Hash-idempotent — nach dem ersten Volllauf embeddet jeder weitere nur
         # neue/geänderte Vorlagen.
         n_chunks = embeddings.embed_vorlagen_missing(store, batch=batch, progress=True)
+        if n_chunks > 0:
+            changed_channels.append("vorlagen")
 
         # Presse-Chunks als Wochen-Backstop (der tägliche check_presse embeddet
         # Neues sofort; hier wird nachgeholt, was dort ohne fastembed liegen blieb).
         n_presse = embeddings.embed_presse_missing(store)
+        if n_presse > 0:
+            changed_channels.append("presse")
         n_wb = embeddings.embed_wortbeitraege_missing(store)
+        if n_wb > 0:
+            changed_channels.append("wortbeitraege")
 
-        return {"decisions": n, "links": len(out), "vorlagen_chunks": n_chunks,
-                "presse_chunks": n_presse, "wortbeitraege": n_wb}
+        stats = {"decisions": n, "links": len(out), "vorlagen_chunks": n_chunks,
+                 "presse_chunks": n_presse, "wortbeitraege": n_wb}
     finally:
         store.close()
+    if changed_channels:
+        vector_mmap.refresh_if_configured(db, channels=changed_channels, model=model)
+    return stats
 
 
 def main() -> int:

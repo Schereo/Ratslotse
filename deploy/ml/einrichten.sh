@@ -22,6 +22,8 @@ sudoers=/etc/sudoers.d/ratslotse-ml
 weiche=/etc/nginx/ratslotse
 dev_container=dev
 proxy_device=ratslotse-ml
+vectors_dir=/var/lib/ratslotse/vectors
+vectors_device=ratslotse-vectors
 
 warte_socket() {  # SOCKET SEKUNDEN
   local _
@@ -126,7 +128,7 @@ token_sichern() {  # SCHLUESSEL
 
 if [ "$modus" = "--rueckbau" ]; then
   echo "Rückbau: ratslotse-ml wird entfernt..."
-  env_loeschen "$app/.env" ML_SERVICE_URL ML_SERVICE_TOKEN ML_SERVICE_TOKEN_DEV
+  env_loeschen "$app/.env" ML_SERVICE_URL ML_SERVICE_TOKEN ML_SERVICE_TOKEN_DEV VECTOR_MMAP_DIR
   if incus_dev_aktiv; then
     incus exec "$dev_container" -- python3 -c "
 import os
@@ -134,7 +136,7 @@ from pathlib import Path
 p = Path('$app/.env')
 if p.is_file():
     st = p.stat()
-    lines = [l for l in p.read_text(encoding='utf-8').splitlines() if not l.startswith(('ML_SERVICE_URL=', 'ML_CALLER=', 'ML_SERVICE_TOKEN='))]
+    lines = [l for l in p.read_text(encoding='utf-8').splitlines() if not l.startswith(('ML_SERVICE_URL=', 'ML_CALLER=', 'ML_SERVICE_TOKEN=', 'VECTOR_MMAP_DIR='))]
     tmp = p.with_name('.' + p.name + '.mltmp')
     tmp.write_text('\n'.join(lines) + ('\n' if lines else ''), encoding='utf-8')
     os.chown(tmp, st.st_uid, st.st_gid)
@@ -143,6 +145,9 @@ if p.is_file():
 "
     if incus config device show "$dev_container" | grep -q "^${proxy_device}:$"; then
       incus config device remove "$dev_container" "$proxy_device"
+    fi
+    if incus config device show "$dev_container" | grep -q "^${vectors_device}:$"; then
+      incus config device remove "$dev_container" "$vectors_device"
     fi
     incus exec "$dev_container" -- rm -f /etc/tmpfiles.d/ratslotse-ml.conf
   fi
@@ -198,9 +203,20 @@ rm -f "$tmp"
 env_setzen "$app/.env" ML_SERVICE_URL "unix://$sock"
 echo "Host .env aktualisiert (ML_SERVICE_URL=unix://$sock)."
 
+# --- Geteilte Read-Only-Mmap-Vektordateien ---------------------------------
+mkdir -p "$vectors_dir"
+chown "$nutzer:$nutzer" "$vectors_dir"
+chmod 0755 "$vectors_dir"
+env_setzen "$app/.env" VECTOR_MMAP_DIR "$vectors_dir"
+echo "Host .env aktualisiert (VECTOR_MMAP_DIR=$vectors_dir)."
+if [ -f "$app/data/council.sqlite" ] && [ -x "$app/.venv/bin/python" ]; then
+  echo "Erzeuge Vektor-Snapshots in $vectors_dir..."
+  su - "$nutzer" -s /bin/sh -c "cd '$app' && .venv/bin/python scripts/build_vector_mmap.py"
+fi
+
 # --- Incus Dev-Container teilen --------------------------------------------
 if incus_dev_aktiv; then
-  echo "Richte Socket-Freigabe im Incus-Container '$dev_container' ein..."
+  echo "Richte Socket- und Vektor-Freigabe im Incus-Container '$dev_container' ein..."
   dev_uid=$(incus exec "$dev_container" -- id -u "$nutzer")
   dev_gid=$(incus exec "$dev_container" -- id -g "$nutzer")
   incus exec "$dev_container" -- sh -c \
@@ -215,6 +231,13 @@ if incus_dev_aktiv; then
     "uid=$dev_uid" \
     "gid=$dev_gid" \
     mode=0660
+  if incus config device show "$dev_container" | grep -q "^${vectors_device}:$"; then
+    incus config device remove "$dev_container" "$vectors_device"
+  fi
+  incus config device add "$dev_container" "$vectors_device" disk \
+    "source=$vectors_dir" \
+    "path=$vectors_dir" \
+    readonly=true
   incus exec "$dev_container" -- python3 -c "
 import os
 from pathlib import Path
@@ -223,7 +246,7 @@ if not p.is_file():
     raise SystemExit('Dev-.env fehlt: ' + str(p))
 st = p.stat()
 lines = p.read_text(encoding='utf-8').splitlines()
-updates = {'ML_SERVICE_URL': 'unix://$sock', 'ML_CALLER': 'dev', 'ML_SERVICE_TOKEN': '$dev_token'}
+updates = {'ML_SERVICE_URL': 'unix://$sock', 'ML_CALLER': 'dev', 'ML_SERVICE_TOKEN': '$dev_token', 'VECTOR_MMAP_DIR': '$vectors_dir'}
 seen = set()
 out = []
 for line in lines:
