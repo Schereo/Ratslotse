@@ -2012,12 +2012,18 @@ public struct AgendaChangeLine: Codable, Sendable, Hashable {
     public let title: String
     public let isNonPublic: Bool
     public let detail: String?
+    /// The item's number on today's agenda — where a tap on the line jumps.
+    /// `nil` for a removed item, a renumbering range or an older server.
+    public let top: String?
+    /// The attachments this change added that are still there.
+    public let attachments: [AgendaAttachment]
 
     enum CodingKeys: String, CodingKey {
-        case label, detail
+        case label, detail, top
         case title = "title"
         case kind = "art"
         case isNonPublic = "nichtoeffentlich"
+        case attachments = "anlagen"
     }
 
     public init(from decoder: Decoder) throws {
@@ -2026,6 +2032,8 @@ public struct AgendaChangeLine: Codable, Sendable, Hashable {
         label = try values.decodeIfPresent(String.self, forKey: .label) ?? "TOP"
         title = try values.decodeIfPresent(String.self, forKey: .title) ?? "Tagesordnung geändert"
         detail = try values.decodeIfPresent(String.self, forKey: .detail)
+        top = try values.decodeIfPresent(String.self, forKey: .top)
+        attachments = try values.decodeIfPresent([AgendaAttachment].self, forKey: .attachments) ?? []
         if let value = try? values.decode(Bool.self, forKey: .isNonPublic) {
             isNonPublic = value
         } else {

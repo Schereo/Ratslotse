@@ -648,6 +648,15 @@ public final class AppModel {
         }
     }
 
+    /// A UI action without an endpoint of its own — the same names as the
+    /// web's `reportUiEvent` (`UI_EVENTS` in `routers/feedback.py`), counted
+    /// per account and day. Without an account there is nothing to count.
+    public func reportUiEvent(_ kind: String) async {
+        guard user != nil else { return }
+        struct Body: Codable, Sendable { let kind: String }
+        try? await api.sendVoid("/api/activity/event", body: Body(kind: kind))
+    }
+
     /// Ein Ereignis aus Lottis Blatt zählen — je Konto und Tag, sonst nichts.
     ///
     /// Dieselben Namen wie im Web (`ASSISTANT_EVENTS` im Router): `open`,
