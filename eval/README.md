@@ -161,10 +161,14 @@ Der Ablauf steht in **[`SCHLEIFE.md`](SCHLEIFE.md)**. Die Bausteine:
   (Stand, Geld, Folgefragen, Dokument finden, Behauptung prüfen, Listen, Fehlanzeigen). Von
   Hand recherchiert, jedes Zitat gegen die Quelle geprüft. Messen mit `--satz nutzer`; der
   Satz steckt nicht in `--satz alle`. Mehr: `docs/gold-messbuch.md`, „Der Nutzersatz“.
-- `eval/anlagen_stellen.py bau|miss|zeig` — findet die Suche in einem Gutachten die Stelle mit
-  der Antwort? 20 Fragen zu den Stadion-Anlagen (`eval/cases_anlagen_stellen.json`), die
-  heutige Anlagensuche gegen einen Probe-Index über den ganzen Text (Stellen mit Kapitel und
-  Seite, Vektor und Volltext, zweistufig). Kein Modellaufruf. Mehr: `docs/gold-messbuch.md`,
+- `eval/anlagen_stellen.py bau|miss|miss-alle|zeig` — findet die Suche in einem Gutachten die
+  Stelle mit der Antwort? 51 Fragen (`eval/cases_anlagen_stellen.json`): 20 zu den
+  Stadion-Anlagen, 31 aus 22 weiteren Vorgängen (Gutachten, Berichte, Satzungen, Tabellen, eine
+  Abwägung; Feld `art`). `miss` vergleicht auf den Stadion-Anlagen mit dem Probe-Index,
+  `miss-alle` auf dem ganzen Bestand mit dem Stellen-Index (`council/attachment_passages.py`,
+  gebaut von `scripts/attachment_passages.py`). `miss-alle` sucht mit den Begriffen der
+  Gründlichen Recherche (`qa.deep_zerlege`, ein Aufruf je Frage, zwischengespeichert in
+  `data/eval_gold/anlagen_stellen_begriffe.json`). Mehr: `docs/gold-messbuch.md`,
   „Stellen in Anlagen finden“.
 - `scripts/messstand.py ask --label … --richter abo` — der Faktenrichter über
   die Antigravity-CLI auf dem Abo statt je Aufruf über die API

@@ -4442,6 +4442,51 @@ class SchemaMixin(StoreBasis):
             "vector BLOB NOT NULL, "
             "PRIMARY KEY (document_id, chunk_idx))"
         )
+        # Passages of attachments (council/attachment_passages.py): the whole
+        # text of every attachment, split along its chapters, with full text
+        # and int8 vectors. The same text attached twice is one `text_hash`;
+        # `council_attachment_doc_ids` maps the document numbers to it.
+        # Built by scripts/attachment_passages.py.
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_attachment_docs ("
+            "text_hash TEXT PRIMARY KEY, label TEXT NOT NULL DEFAULT '', "
+            "template_number TEXT NOT NULL DEFAULT '', template_title TEXT NOT NULL DEFAULT '', "
+            "chars INTEGER NOT NULL DEFAULT 0, outline TEXT NOT NULL DEFAULT '[]', "
+            "card TEXT NOT NULL DEFAULT '', version INTEGER NOT NULL DEFAULT 1, "
+            "built_at TEXT NOT NULL DEFAULT '')"
+        )
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_attachment_doc_ids ("
+            "document_id INTEGER PRIMARY KEY, text_hash TEXT NOT NULL, "
+            "chars INTEGER NOT NULL DEFAULT 0)"
+        )
+        self._conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_attachment_doc_ids_hash "
+            "ON council_attachment_doc_ids(text_hash)")
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_attachment_passages ("
+            "id INTEGER PRIMARY KEY, text_hash TEXT NOT NULL, nr INTEGER NOT NULL, "
+            "start INTEGER NOT NULL DEFAULT 0, page INTEGER, chapter TEXT NOT NULL DEFAULT '', "
+            "label TEXT NOT NULL DEFAULT '', text TEXT NOT NULL)"
+        )
+        self._conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_attachment_passages_hash "
+            "ON council_attachment_passages(text_hash, nr)")
+        self._conn.execute(
+            "CREATE VIRTUAL TABLE IF NOT EXISTS council_attachment_passages_fts "
+            "USING fts5(text, chapter, label, content='council_attachment_passages', "
+            "content_rowid='id', tokenize=\"unicode61 remove_diacritics 2\")"
+        )
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_attachment_cards ("
+            "text_hash TEXT NOT NULL, nr INTEGER NOT NULL, vector BLOB NOT NULL, "
+            "PRIMARY KEY (text_hash, nr))"
+        )
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_attachment_vectors ("
+            "passage_id INTEGER NOT NULL, nr INTEGER NOT NULL, vector BLOB NOT NULL, "
+            "PRIMARY KEY (passage_id, nr))"
+        )
         # Pressemitteilungen der Stadt (council/presse.py): Volltext intern für
         # Suche/Embedding, angezeigt werden Titel/Datum/Auszug/Link. Dazu ein
         # eigener FTS-Index und Chunk-Vektoren analog den Vorlagen.

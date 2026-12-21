@@ -134,7 +134,7 @@ UNTERSCHRITTE = {
     "ingest_holding_quarterly",
     # Einmal-/Ops-Läufe von Hand, kein Takt
     "backfill_anlagen_ocr", "backfill_protokoll_seiten", "extract_wortbeitraege",
-    "bereinige_kontaktdaten",
+    "bereinige_kontaktdaten", "attachment_passages",
 }
 
 

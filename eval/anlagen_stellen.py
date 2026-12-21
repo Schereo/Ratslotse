@@ -26,8 +26,6 @@ it reads ``data/council.sqlite`` only. Results: ``docs/gold-messbuch.md``,
 from __future__ import annotations
 
 import argparse
-import collections
-import hashlib
 import json
 import os
 import re
@@ -39,173 +37,34 @@ from typing import Any
 WURZEL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(WURZEL))
 
+from council import attachment_passages as ap  # noqa: E402
+
 COUNCIL_DB = os.environ.get("COUNCIL_DB") or str(WURZEL / "data" / "council.sqlite")
 GOLD = WURZEL / "eval" / "cases_anlagen_stellen.json"
 PROBE_DB = WURZEL / "data" / "eval_gold" / "anlagen_probe.sqlite"
 PROBE_VEC = WURZEL / "data" / "eval_gold" / "anlagen_probe.npy"
 
-STELLE = 900          # characters of one passage — what a prompt would get
-UEBERLAPP = 160       # carried over into the next passage
-FENSTER = 380         # characters one vector sees, after the short lead-in
-SCHRITT = 300
-VORSPANN = 90
 KS = (1, 3, 5, 10)
 
 #: The probe corpus: everything attached to the stadium's templates.
 STADION = ("t.title like '%Stadion%' or a.label like '%Stadion%' "
            "or t.title like '%Maastrichter%' or t.title like '% 831%'")
 
-_NUM = re.compile(r"^\d{1,2}(\.\d{1,2}){0,3}\.?$")
-_KOPF = re.compile(r"^(\d{1,2}(\.\d{1,2}){0,3})\.?\s+([A-ZÄÖÜ][^.…]{3,90})$")
-_PUNKTE = re.compile(r"\.{5,}|(\. ){5,}|…{3,}")
-_SEITE = re.compile(r"\bSeite\s+(\d{1,4})\b")
-_FUSS = re.compile(r"^(Seite|S\.)\s*\d{1,4}(\s*(von|/)\s*\d{1,4})?$|^Stand:?\s*\d{1,2}\.\d{1,2}\.\d{4}$")
-_STOPP = set("""der die das den dem des ein eine einen einem einer und oder aber wie viel viele vielen
-was wer wo wann warum welche welcher welches ist sind war wird werden wurde soll sollen muss müssen
-darf kann für mit von vom zum zur im in am an auf aus bei bis durch nach über unter vor es sie er
-man sich nicht noch schon erst jedes jahr damit dass als auch nur so dort neue neuen neues weniger
-mehr sonst leute geld""".split())
-#: Citizens' letters and their weighing: a third of the corpus by size, and
-#: they repeat every number of the reports. Searched only when asked for.
-_EINWENDUNG = re.compile(r"stellungnahmen\b|abw[aä]gung", re.I)
-_FRAGT_EINWENDUNG = re.compile(
-    r"stellungnahm|einwend|einwänd|abwägung|anwohner|kritik|kritisier|bedenken", re.I)
+_STOPP = ap._STOP
+_EINWENDUNG = ap._OBJECTIONS
+_FRAGT_EINWENDUNG = ap._ASKS_OBJECTIONS
+VORSPANN = ap.LEAD
+norm = ap.norm
+text_hash = ap.text_hash
+fenster = ap.windows
+kurzlabel = ap.short_label
 
 
-def norm(s: str) -> str:
-    return " ".join(s.replace("­", "").split())
-
-
-def text_hash(raw: str) -> str:
-    return hashlib.sha256(norm(raw).encode()).hexdigest()[:16]
-
-
-# ---- splitting ---------------------------------------------------------------
 def abschnitte(raw: str) -> tuple[list[dict[str, Any]], list[str]]:
-    """Raw attachment text → passages with page and chapter, and the outline.
-
-    Running heads and footers go (the page number is kept from them), the
-    table of contents becomes the outline, numbered headings open a chapter.
-    """
-    zeilen = [z.strip() for z in raw.replace("­", "").split("\n")]
-    # A running head comes back on about every page; a table line that
-    # repeats in six scenarios does not.
-    zahl = collections.Counter(re.sub(r"\d+", "#", z) for z in zeilen if z)
-    grenze = max(8, len(raw) // 6000)
-    kopfzeile = {k for k, n in zahl.items()
-                 if n >= grenze and len(k) <= 160 and sum(c.isalpha() for c in k) >= 12}
-    stellen: list[dict[str, Any]] = []
-    gliederung: list[str] = []
-    im_verzeichnis: set[str] = set()   # chapter numbers the table of contents names
-    puffer: list[str] = []
-    laenge = 0
-    seite: int | None = None
-    kapitel = ""
-    start = 0
-    pos = 0
-    haupt = 0                          # number of the current top-level chapter
-
-    def folgt(nummer: str, titel: str) -> bool:
-        """Is this a heading? With a table of contents: only what it lists.
-        Without one: chapter numbers run upwards, and a „3“ above „Konzerte“
-        in a table under chapter 10 is a cell."""
-        nummer = nummer.rstrip(".")
-        if len(im_verzeichnis) >= 5:
-            return nummer in im_verzeichnis
-        if "©" in titel or any(c.isdigit() for c in titel):
-            return False
-        erste = int(nummer.split(".")[0])
-        if "." in nummer:
-            return haupt <= erste <= haupt + 1
-        return haupt < erste <= haupt + 2 and len(titel.split()) >= 2
-
-    def merk_verzeichnis(eintrag: str) -> None:
-        gliederung.append(eintrag[:90])
-        m = re.match(r"^(\d{1,2}(\.\d{1,2}){0,3})\.?\s", eintrag)
-        if m:
-            im_verzeichnis.add(m.group(1))
-
-    def flush(rest: bool = False) -> None:
-        nonlocal puffer, laenge
-        text = norm(" ".join(puffer))
-        if len(text) >= (80 if rest else 1):
-            stellen.append({"start": start, "seite": seite, "kapitel": kapitel, "text": text})
-        puffer, laenge = [], 0
-
-    i = 0
-    while i < len(zeilen):
-        z = zeilen[i]
-        zpos = pos
-        pos += len(z) + 1
-        i += 1
-        if not z:
-            continue
-        if re.sub(r"\d+", "#", z) in kopfzeile or _FUSS.match(z):
-            m = _SEITE.search(z)
-            if m:
-                seite = int(m.group(1))
-            continue
-        if _PUNKTE.search(z):                      # a line of the table of contents
-            titel = norm(_PUNKTE.split(z)[0])
-            if len(titel) >= 4:
-                merk_verzeichnis(titel)
-            continue
-        kopf = None
-        if _NUM.match(z) and i < len(zeilen):
-            nxt = zeilen[i]
-            if nxt and _PUNKTE.search(nxt):        # contents entry split over two lines
-                merk_verzeichnis(norm(z.rstrip(".") + " " + _PUNKTE.split(nxt)[0]))
-                pos += len(nxt) + 1
-                i += 1
-                continue
-            if (nxt and 3 < len(nxt) <= 100 and nxt[0].isupper() and not nxt.endswith(".")
-                    and folgt(z, nxt)):
-                kopf = f"{z.rstrip('.')} {nxt}"
-                pos += len(nxt) + 1
-                i += 1
-        elif ((m := _KOPF.match(z)) and not z.endswith((",", ";", ":")) and len(z.split()) <= 12
-              and not m.group(3).startswith(("Abb", "Tab")) and folgt(m.group(1), m.group(3))):
-            kopf = f"{m.group(1)} {m.group(3)}"
-        if kopf:
-            haupt = int(kopf.split()[0].split(".")[0])
-            if laenge >= 200:
-                flush()
-            kapitel = norm(kopf)[:80]
-            if not puffer:
-                start = zpos
-            puffer.append(kopf)
-            laenge += len(kopf) + 1
-            continue
-        if not puffer:
-            start = zpos
-        puffer.append(z)
-        laenge += len(z) + 1
-        if laenge >= STELLE:
-            text = norm(" ".join(puffer))
-            flush()
-            ende = text[-UEBERLAPP:]
-            ende = ende[ende.find(" ") + 1:]
-            puffer, laenge, start = [ende], len(ende), max(0, pos - len(ende))
-    flush(rest=True)
-    return stellen, gliederung
-
-
-def fenster(text: str) -> list[str]:
-    """A passage in the windows its vectors see."""
-    if len(text) <= FENSTER + 60:
-        return [text]
-    out = []
-    for s in range(0, len(text) - 60, SCHRITT):
-        a = s if s == 0 else text.rfind(" ", 0, s) + 1
-        out.append(text[a:a + FENSTER])
-    return out
-
-
-def kurzlabel(label: str) -> str:
-    s = re.sub(r"^\s*[\d.]+\s+", "", label or "")
-    s = re.sub(r"\b(gs|geschwaerzt|aktuali?siert)\b|\b20\d{2}[-_]?\d{2}[-_]?\d{2}\b|\b\d{8}\b",
-               " ", s, flags=re.I)
-    return norm(s)[:55]
+    """The product's splitting (council/attachment_passages.py), in the probe's keys."""
+    stellen, gliederung = ap.split(raw)
+    return [{"start": s["start"], "seite": s["page"], "kapitel": s["chapter"], "text": s["text"]}
+            for s in stellen], gliederung
 
 
 # ---- probe index -------------------------------------------------------------
@@ -446,7 +305,7 @@ def miss(verbose: bool = False) -> dict[str, list[int | None]]:
         "left join council_templates t using(kvonr) "
         f"where e.document_id in ({','.join('?' * len(ids))})", ids).fetchall()
     hv = np.frombuffer(b"".join(bytes(r[2]) for r in roh), dtype="float32").reshape(len(roh), -1)
-    tok = emb._get_model().model.tokenizer
+    tok = emb._get_model().model.tokenizer  # pyright: ignore[reportAttributeAccessIssue] — fastembed internals
     im_index = gelesen = ohne = 0
     for f in faelle:
         q = f["question"]
@@ -487,6 +346,123 @@ def miss(verbose: bool = False) -> dict[str, list[int | None]]:
     return systeme
 
 
+BEGRIFFE = WURZEL / "data" / "eval_gold" / "anlagen_stellen_begriffe.json"
+
+
+def begriffe(faelle: list[dict[str, Any]]) -> dict[str, str]:
+    """The expanded words the thorough research searches with
+    (``qa.deep_zerlege``, as ``begriffe_alle`` in deepresearch.py) — one model
+    call per question, cached under data/eval_gold/ so every run compares on
+    the same words."""
+    from council import qa
+
+    cache = json.loads(BEGRIFFE.read_text(encoding="utf-8")) if BEGRIFFE.exists() else {}
+    neu = [f for f in faelle if f["question"] not in cache]
+    for f in neu:
+        facetten = qa.deep_zerlege(f["question"])
+        cache[f["question"]] = " ".join(dict.fromkeys(
+            " ".join(x["terms"] for x in facetten).split()))[:300]
+    if neu:
+        BEGRIFFE.parent.mkdir(parents=True, exist_ok=True)
+        BEGRIFFE.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
+    return cache
+
+
+#: The index variants: name → arguments of ``attachment_passages.search``.
+VARIANTEN = {
+    "ohne-reihung": ("Index, Volltext + Karten", {"use_vectors": False, "rerank_docs": False}),
+    "ohne": ("Index, + Dokument-Reihung", {"use_vectors": False}),
+    "ohne-begriffe": ("Index, + Dokument-Reihung, ohne Begriffe", {"use_vectors": False, "terms": None}),
+    "mit": ("Index, + Stellenvektoren", {"use_vectors": True}),
+}
+
+
+def miss_alle(verbose: bool = False, varianten: str = "heute,ohne-reihung,ohne,mit") -> dict[str, Any]:
+    """The whole holdings: today's attachment search against the product index
+    (``council_attachment_*``, built by scripts/attachment_passages.py), with
+    the research's expanded words as in deepresearch.py. Recall, context size
+    and time per question."""
+    import time
+
+    from council import embeddings as emb
+    from council.store import CouncilStore
+
+    faelle = json.loads(GOLD.read_text(encoding="utf-8"))
+    worte = begriffe(faelle)
+    store = CouncilStore(COUNCIL_DB)
+    con = store._conn
+    hat_vektoren = con.execute("SELECT 1 FROM council_attachment_vectors LIMIT 1").fetchone() is not None
+    welche = [v for v in varianten.split(",") if v != "mit" or hat_vektoren]
+    info = {did: f"{lab or ''} | {tit or ''}" for did, lab, tit in con.execute(
+        "SELECT a.document_id, a.label, t.title FROM council_attachments a "
+        "LEFT JOIN council_templates t USING(kvonr)")}
+    systeme: dict[str, list[int | None]] = {}
+    zeit: dict[str, list[float]] = {}
+    zeichen: dict[str, list[int]] = {}
+
+    def merk(name: str, r: int | None, sek: float | None = None, z: int | None = None) -> None:
+        systeme.setdefault(name, []).append(r)
+        if sek is not None:
+            zeit.setdefault(name, []).append(sek)
+        if z is not None:
+            zeichen.setdefault(name, []).append(z)
+
+    def dok_texte(hs: list[str]) -> list[tuple[str, str]]:
+        out = []
+        for h_ in hs:
+            r = con.execute("SELECT label, template_title FROM council_attachment_docs WHERE text_hash=?",
+                            (h_,)).fetchone()
+            ganz = " ".join(t for (t,) in con.execute(
+                "SELECT text FROM council_attachment_passages WHERE text_hash=? ORDER BY nr", (h_,)))
+            out.append((ganz, f"{r[0]} | {r[1]}"))
+        return out
+
+    emb.embed(["Aufwärmen"])
+    emb.rerank("Aufwärmen", [(1, "Aufwärmen")])
+    for f in faelle:
+        q, b = f["question"], worte.get(f["question"], "")
+        if "heute" in welche:
+            t0 = time.monotonic()
+            h = emb.search_anlagen(store, q, b or q, top_k=6)
+            sek = time.monotonic() - t0
+            stellen = [(cit[:1200], info.get(did, "")) for did, _s, cit in h]
+            merk("heute: Stelle im Prompt (6 Anlagen)", rang(stellen, f), sek, sum(len(c) for c, _ in stellen))
+        for v in welche:
+            if v not in VARIANTEN:
+                continue
+            name, kw = VARIANTEN[v]
+            kw = dict(kw)
+            terms = "" if kw.pop("terms", "x") is None else b
+            t0 = time.monotonic()
+            doks = ap.documents(store, q, 10, use_vectors=kw["use_vectors"], terms=terms,
+                                rerank=kw.get("rerank_docs", True))
+            merk(f"{name}: Dokument", rang(dok_texte(doks), f), time.monotonic() - t0)
+            t0 = time.monotonic()
+            st = ap.search(store, q, k=10, docs=8, terms=terms, **kw)
+            sek = time.monotonic() - t0
+            texte = [(p["text"], f"{p['label']} | {p['template_title']}") for p in st]
+            merk(f"{name}: Stelle", rang(texte, f), sek, sum(len(t) for t, _ in texte[:8]))
+    n = len(faelle)
+    print(f"{n} Fragen, ganzer Bestand. Stellenvektoren gebaut: {'ja' if hat_vektoren else 'nein'}\n")
+    print(f"{'':52s}" + "".join(f"  @{k:<3d}" for k in KS) + "   MRR   s/Frage  Zeichen")
+    for name, rs in systeme.items():
+        zeile = "".join(f"  {sum(1 for r in rs if r and r <= k):>2d}  " for k in KS)
+        zt = zeit.get(name, [])
+        zz = zeichen.get(name, [])
+        print(f"{name:52s}{zeile}  {sum(1 / r for r in rs if r) / n:.2f}"
+              f"   {sum(zt) / len(zt) if zt else 0:5.1f}   {int(sum(zz) / len(zz)) if zz else '':>6}")
+    arten = sorted({f.get("art", "") for f in faelle})
+    print("\n@5 je Art:", "  ".join(f"{a} ({sum(1 for f in faelle if f.get('art') == a)})" for a in arten))
+    for name, rs in systeme.items():
+        print(f"{name:52s}", "  ".join(
+            f"{a}: {sum(1 for f, r in zip(faelle, rs) if f.get('art') == a and r and r <= 5)}" for a in arten))
+    if verbose:
+        print()
+        for i, f in enumerate(faelle):
+            print(f"{f['id']:32s}", " ".join(f"{(rs[i] or '-')!s:>3}" for rs in systeme.values()))
+    return {"systeme": systeme, "zeit": zeit, "zeichen": zeichen}
+
+
 def zeig(document_id: int, von: int, bis: int) -> None:
     raw = _lesend(COUNCIL_DB).execute(
         "select raw_text from council_attachments where document_id=?", (document_id,)).fetchone()[0]
@@ -503,6 +479,9 @@ def main() -> None:
     sub.add_parser("bau", help="Probe-Index für die Stadion-Anlagen bauen")
     m = sub.add_parser("miss", help="heute gegen den Probe-Index messen")
     m.add_argument("-v", action="store_true", help="Rang je Frage")
+    ma = sub.add_parser("miss-alle", help="ganzer Bestand: heute gegen den Stellen-Index")
+    ma.add_argument("-v", action="store_true", help="Rang je Frage")
+    ma.add_argument("--varianten", default="heute,ohne-reihung,ohne,mit")
     z = sub.add_parser("zeig", help="Stellen einer Anlage ansehen")
     z.add_argument("document_id", type=int)
     z.add_argument("von", type=int, nargs="?", default=0)
@@ -512,6 +491,8 @@ def main() -> None:
         bau()
     elif a.was == "miss":
         miss(a.v)
+    elif a.was == "miss-alle":
+        miss_alle(a.v, a.varianten)
     else:
         zeig(a.document_id, a.von, a.bis)
 
