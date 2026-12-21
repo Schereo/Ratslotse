@@ -109,7 +109,7 @@ def _notify_admins_registration(new_email: str) -> None:
     settings = get_settings()
     if not settings.resend_api_key:
         return
-    store = Store(settings.ratslotse_db)
+    store = Store(settings.ratslotse_db, einmal=True)
     try:
         admins = [
             (int(u["id"]), u["email"]) for u in store.list_web_users()

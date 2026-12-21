@@ -373,7 +373,7 @@ def _melden_jetzt(job: DeepJob, ratslotse_db: str, status: str) -> None:
         # dann auch keine DB anfassen.
         if not delivery.push_ready():
             return
-        store = Store(ratslotse_db)
+        store = Store(ratslotse_db, einmal=True)
         try:
             row = store.deep_job_get(job.id, job.user_id)
             if not row or row.get("seen"):
@@ -428,7 +428,7 @@ def _run(job: DeepJob, ratslotse_db: str, council_db: str) -> None:
     # wäre es ein Zirkel.
     from .routers.council import _qa_source
 
-    store = CouncilStore(council_db)
+    store = CouncilStore(council_db, einmal=True)
     try:
         # ---- Phase 1: zerlegen -------------------------------------------
         _emit(job, {"type": "phase", "phase": "zerlegen", "remaining": remaining_seconds(job, "zerlegen")})
@@ -809,7 +809,7 @@ def _bausteine_schreiben(job: DeepJob, ratslotse_db: str, council_db: str, m: di
     store = None
     try:
         # Procedure, vote and reading fill themselves from the council store.
-        store = CouncilStore(council_db)
+        store = CouncilStore(council_db, einmal=True)
         res = report_plan.write(job.suchfrage, candidates, model=job.model, oneshot=True,
                                 conn=store._conn,  # noqa: SLF001
                                 presse=m.get("press_releases"), debatten=m.get("debates"),
@@ -914,7 +914,7 @@ def _schreiben_und_abschliessen(job: DeepJob, ratslotse_db: str, council_db: str
         bericht = vermerk + buf
         _, cited = qa.resolve_citations(bericht, {c["id"] for c in candidates})
 
-        ratslotse = Store(ratslotse_db)
+        ratslotse = Store(ratslotse_db, einmal=True)
         try:
             conversation_id = _gespraech_anhaengen(ratslotse, job, bericht, m, cited)
             # Ein „Teilbericht" aus vollständigem Material ist der ganze
@@ -985,7 +985,7 @@ def _db_update(ratslotse_db: str, job_id: str, status: str, bericht: str | None 
                quellen_json: str | None = None) -> None:
     """Kurzlebige eigene Verbindung — der Job-Thread darf keine Request-Stores
     teilen, und offene Handles sollen nicht liegen bleiben."""
-    store = Store(ratslotse_db)
+    store = Store(ratslotse_db, einmal=True)
     try:
         store.deep_job_update(job_id, status, bericht=bericht, quellen_json=quellen_json)
     finally:
@@ -1004,7 +1004,7 @@ def _zaehlt_ab_jetzt(job: DeepJob, ratslotse_db: str, teilbericht: bool) -> bool
     if teilbericht and not material_vollstaendig(job):
         return True  # bleibt frei — nichts zu markieren, aber auch nicht erneut prüfen
     try:
-        store = Store(ratslotse_db)
+        store = Store(ratslotse_db, einmal=True)
         try:
             store.deep_job_mark_counted(job.id)
         finally:

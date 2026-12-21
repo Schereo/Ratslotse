@@ -172,7 +172,7 @@ class _Konten:
     """Der Store, den die Hintergrund-Aufgabe selbst öffnet."""
     gespeichert: list[dict] = []
 
-    def __init__(self, _pfad):
+    def __init__(self, _pfad, *, einmal: bool = False):
         pass
 
     def assistant_check_speichern(self, user_id, **k):

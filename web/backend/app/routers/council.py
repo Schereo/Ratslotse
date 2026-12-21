@@ -259,17 +259,17 @@ def parties(
     }
 
 
-@router.get("/districts")
+@router.get("/districts", response_model=Districts)
 def districts(
     _user: dict = Depends(require_active),
     store: CouncilStore = Depends(get_council_store),
-) -> Districts:
+) -> Response:
     """Belegte Ratslotse-Ortsbereiche für den Beschlussfilter."""
     # Für alle Konten gleich und nur vom Bestand abhängig — deshalb einmal je
-    # Datenstand gerechnet (app/response_cache.py). Die Seite lädt das beim
-    # Öffnen der Suche sofort mit; ungepuffert war es ihre letzte Anfrage.
-    return response_cache.cached("council.districts", [store],
-                                 lambda: _districts(store))
+    # Datenstand gerechnet und vorserialisiert (app/response_cache.py). Die Seite
+    # lädt das beim Öffnen der Suche sofort mit; ungepuffert war es ihre letzte Anfrage.
+    return response_cache.cached_json("council.districts", [store], Districts,
+                                      lambda: _districts(store))
 
 
 def _districts(store: CouncilStore) -> Districts:
@@ -1043,10 +1043,10 @@ def _lexikon_zuordnung(store: CouncilStore,
     return aus
 
 
-@router.get("/budget/shareholdings")
+@router.get("/budget/shareholdings", response_model=BudgetHoldings)
 def haushalt_beteiligungen(
     store: CouncilStore = Depends(get_council_store),
-) -> BudgetHoldings:
+) -> Response:
     """Die städtischen Gesellschaften — was sie tun, wer sie beaufsichtigt.
 
     Die Ergänzung zum Gesamtabschluss (``/haushalt/konzern``): Der sagt, wie
@@ -1096,8 +1096,8 @@ def haushalt_beteiligungen(
     # Für alle gleich — einmal je Datenstand
     # (app/response_cache.py), für alle gleich. Ungepuffert war das die
     # letzte Antwort von /haushalt/konzern (70 ms, fast alles im Personen-Lexikon).
-    return response_cache.cached("council.budget_shareholdings", [store],
-                                 lambda: _beteiligungen(store))
+    return response_cache.cached_json("council.budget_shareholdings", [store],
+                                      BudgetHoldings, lambda: _beteiligungen(store))
 
 
 def _beteiligungen(store: CouncilStore) -> BudgetHoldings:
@@ -1458,10 +1458,10 @@ def haushalt_quellenzahlen(
     return cast(BudgetSourceStats, quellenzahlen.gepuffert(store, str(store._path)))
 
 
-@router.get("/budget/documents")
+@router.get("/budget/documents", response_model=BudgetDocuments)
 def haushalt_dokumente(
     store: CouncilStore = Depends(get_council_store),
-) -> BudgetDocuments:
+) -> Response:
     """Je Quelle des Haushalts-Bereichs das **Dokument** — Jahrgang für Jahrgang.
 
     Das Quellenverzeichnis am Fuß jeder Haushalts-Seite beschreibt eine Quelle
@@ -1491,17 +1491,18 @@ def haushalt_dokumente(
     zwei Rundreisen für einen Seitenfuß."""
     # Läuft auf jeder der 15 Haushalts-Seiten mit und ändert sich nur mit dem
     # Ingest — einmal je Datenstand (app/response_cache.py).
-    return response_cache.cached("council.budget_documents", [store], lambda: {
-        "documents": store.haushalt_dokumente(),
-        "editions": store.haushalt_jahrgaenge()})
+    return response_cache.cached_json("council.budget_documents", [store], BudgetDocuments,
+                                      lambda: {
+                                          "documents": store.haushalt_dokumente(),
+                                          "editions": store.haushalt_jahrgaenge()})
 
 
-@router.get("/budget")
+@router.get("/budget", response_model=BudgetOverview)
 def haushalt_uebersicht(
     felder: str | None = None,
     sub_budget_item: str | None = None,
     store: CouncilStore = Depends(get_council_store),
-) -> BudgetOverview:
+) -> Response:
     """Datenfundament des Haushalts-Bereichs, in einem Aufruf:
 
     - ``years``: Ergebnishaushalt je Planjahr (Teilhaushalte + Summenzeile,
@@ -1795,44 +1796,20 @@ def haushalt_uebersicht(
         # eine Aussage über die Daten, keine über den Aufruf.
         raise HTTPException(400, f"Unbekannte Felder: {', '.join(unbekannt)}")
 
-    daten = {name: bau() for name, bau in bausteine.items()
-             if not gewuenscht or name in gewuenscht}
-    # Woher jede dieser Zeilen stammt: je Dokument-und-Abschnitt ein Eintrag
-    # mit Fundstelle, bestandener Rechenprobe und der stabilen `document_id`.
-    # Die Datenzeilen verweisen per `herkunft_id` darauf. Als eigene Liste
-    # statt an jede Zeile gehängt: Ein Jahrgang teilt sich eine Herkunft über
-    # rund 200 Posten.
-    #
-    # Es reisen NUR die Einträge mit, auf die eine gesendete Zeile zeigt. Bis
-    # 08/2026 ging die vollständige Tabelle mit — bei 937 Einträgen waren das
-    # 753 KB, von denen 643 Einträge (69 %) zu Zeilen gehörten, die dieser
-    # Endpunkt gar nicht liefert; sie stammen aus den neun Unter-Endpunkten,
-    # die ihre Herkunft längst so einschränken. Unsichtbar ist das, weil die
-    # Karte nirgends durchlaufen, sondern ausschließlich per `herkunft_id`
-    # nachgeschlagen wird (`lib/herkunft.ts`).
-    #
-    # Ohne `felder` bleibt sie drin, weil der Vertrag von vorher weitergilt.
-    #
-    # ZWEI WEGE ZUM SELBEN ZWECK, und beide werden gebraucht. Der ältere hängt
-    # am Quellen-SCHLÜSSEL: `/haushalt/dokumente` liefert je Quellenart und
-    # Jahrgang das Dokument, und daran hängt der nummerierte Beleg-Chip. Das
-    # genügt, solange ein Jahrgang ein Papier hat.
-    #
-    # Wo er das nicht tut, genügt es nicht — und `/haushalt/betriebe` ist
-    # dieser Fall: Ein Jahrgang Wirtschaftsplan besteht aus bis zu sieben
-    # Plänen von sieben Betrieben, jeder ein eigenes Papier. Der Chip zeigte
-    # dort auf „irgendeines davon", und im Verzeichnis stand eine einzige
-    # Quelle für 33 Dokumente (Tim, 21.08.2026). Deshalb fordert diese Seite
-    # seit dem 21.08. `provenance` an und belegt jede Karte mit der Zeile, aus
-    # der sie stammt (`components/haushalt/source.tsx: Dokumentbeleg`).
-    #
-    # Die Karte reist dabei nicht als Ganzes: Es gehen nur die Einträge mit,
-    # auf die eine gesendete Zeile zeigt — bei `felder=business_plans`
-    # sind das keine 40.
-    if not gewuenscht or "provenance" in gewuenscht:
-        daten["provenance"] = {str(h["id"]): h
-                             for h in store.get_herkunft(sorted(_herkunft_ids(daten)))}
-    return daten
+    def _build_budget() -> dict:
+        daten = {name: bau() for name, bau in bausteine.items()
+                 if not gewuenscht or name in gewuenscht}
+        # Siehe Erklärung oben: Es reisen nur Herkunftseinträge der gelieferten Zeilen.
+        if not gewuenscht or "provenance" in gewuenscht:
+            daten["provenance"] = {str(h["id"]): h
+                                   for h in store.get_herkunft(sorted(_herkunft_ids(daten)))}
+        return daten
+
+    sub_key = (sub_budget_item.strip() or None) if (sub_budget_item and (not gewuenscht or "income_statement" in gewuenscht)) else None
+    cache_key = (tuple(sorted(gewuenscht)), sub_key)
+    return response_cache.cached_json(
+        "council.budget", [store], BudgetOverview, _build_budget, key=cache_key, maxsize=16
+    )
 
 
 def _kennzahlen(store: CouncilStore) -> dict:
@@ -2200,7 +2177,7 @@ def session_item(
             elif user is not None and (punkt["item"].get("template_number") or "").strip():
                 from council import template_dossier as td
                 settings = get_settings()
-                background.add_task(td.im_hintergrund, lambda: CouncilStore(settings.council_db),
+                background.add_task(td.im_hintergrund, lambda: CouncilStore(settings.council_db, einmal=True),
                                     punkt["item"]["template_number"].strip())
         except Exception:  # noqa: BLE001 — Zusatz, nie ein 500er der Punkt-Seite
             _log.exception("Dossier fehlgeschlagen für %s %s", ksinr, nr)
@@ -4656,15 +4633,15 @@ def unfollow_vorlage(
     return {"kvonr": kvonr, "following": False}
 
 
-@router.get("/analysis")
+@router.get("/analysis", response_model=AnalysisData)
 def analysis(user: dict = Depends(require_active),
              store: CouncilStore = Depends(get_council_store),
-             ratslotse: Store = Depends(get_store)) -> AnalysisData:
+             ratslotse: Store = Depends(get_store)) -> Response:
     """Party behaviour: topic heatmap, success rates, contention, alliances —
     plus Erfolgsquoten der eingereichten Fraktions-Anträge (aus den Anlagen)."""
     ratslotse.record_activity(user["id"], "analysis")  # Admin-Statistik (20a)
-    return response_cache.cached("council.analysis", [store],
-                                 lambda: _analysis(store))
+    return response_cache.cached_json("council.analysis", [store], AnalysisData,
+                                      lambda: _analysis(store))
 
 
 def _party_analysis(store: CouncilStore) -> dict:
@@ -4683,11 +4660,12 @@ def _analysis(store: CouncilStore) -> AnalysisData:
     return cast(AnalysisData, data)
 
 
-@router.get("/finance")
-def finance(_user: dict = Depends(require_active), store: CouncilStore = Depends(get_council_store)) -> Finances:
+@router.get("/finance", response_model=Finances)
+def finance(_user: dict = Depends(require_active), store: CouncilStore = Depends(get_council_store)) -> Response:
     """Largest € decisions + recognised volume per policy field (excl. accounting reports)."""
-    # Einmal je Datenstand (app/response_cache.py).
-    return response_cache.cached("council.finance", [store], lambda: _finance(store))
+    # Einmal je Datenstand und vorserialisiert (app/response_cache.py).
+    return response_cache.cached_json("council.finance", [store], Finances,
+                                      lambda: _finance(store))
 
 
 def _finance(store: CouncilStore) -> Finances:
@@ -4749,15 +4727,21 @@ def _personen_lexikon(store: CouncilStore) -> list[dict]:
     return response_cache.cached("council.people_directory", [store], store.personen_lexikon)
 
 
-@router.get("/people-directory")
-def personen_lexikon(response: Response,
-                     store: CouncilStore = Depends(get_council_store),
+@router.get("/people-directory", response_model=PeopleDirectory)
+def personen_lexikon(store: CouncilStore = Depends(get_council_store),
                      administration: bool = Query(
                          False, description="Nur Verwaltungsleute mit erkanntem Amt "
                          "(art=city mit role) — die Handvoll Einträge, die das "
-                         "Personenverzeichnis zeigt, statt des ganzen Lexikons.")) -> PeopleDirectory:
-    response.headers["Cache-Control"] = "public, max-age=21600"
-    return _people_directory_view({"people": _personen_lexikon(store)}, administration)
+                         "Personenverzeichnis zeigt, statt des ganzen Lexikons.")) -> Response:
+    return response_cache.cached_json(
+        "council.people_directory.json",
+        [store],
+        PeopleDirectory,
+        lambda: _people_directory_view({"people": _personen_lexikon(store)}, administration),
+        key=administration,
+        maxsize=2,
+        headers={"Cache-Control": "public, max-age=21600"},
+    )
 
 
 def _people_directory_view(answer: PeopleDirectory, administration: bool) -> PeopleDirectory:
@@ -5612,7 +5596,7 @@ def _selbstpruefung_nachlauf(nachlauf: dict) -> None:
         t0 = time.perf_counter()
         v = self_check.check(nachlauf["frage"], nachlauf["context"], nachlauf["text"],
                              skip_judge=nachlauf["skip_judge"])
-        store = Store(get_settings().ratslotse_db)
+        store = Store(get_settings().ratslotse_db, einmal=True)
         try:
             store.assistant_check_speichern(
                 nachlauf["user_id"], route=nachlauf["route"], verdict=v.verdict,

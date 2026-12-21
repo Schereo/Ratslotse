@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+from collections.abc import Iterator
 
 from kern.dbfehler import tabelle_fehlt
 from council.store_basis import StoreBasis
@@ -377,6 +378,74 @@ class PresseMixin(StoreBasis):
         return self._conn.execute(
             "SELECT press_id, chunk_text, vector FROM council_press_embeddings "
             "ORDER BY press_id, chunk_idx").fetchall()
+
+    def iter_presse_embeddings(self) -> tuple[int, Iterator[tuple[int, int, bytes]]]:
+        """Stream ``(press_id, chunk_idx, vector)`` without ``chunk_text``."""
+        count = int(self._conn.execute("SELECT COUNT(*) FROM council_press_embeddings").fetchone()[0])
+
+        def _gen() -> Iterator[tuple[int, int, bytes]]:
+            cur = self._conn.cursor()
+            cur.row_factory = None  # type: ignore[assignment]
+            try:
+                cur.execute(
+                    "SELECT press_id, chunk_idx, vector FROM council_press_embeddings "
+                    "ORDER BY press_id, chunk_idx"
+                )
+                while batch := cur.fetchmany(1024):
+                    yield from batch
+            finally:
+                cur.close()
+
+        return count, _gen()
+
+    def presse_chunk_texts(self, pairs: list[tuple[int, int]]) -> dict[tuple[int, int], str]:
+        """Fetch ``chunk_text`` only for the requested ``(press_id, chunk_idx)`` pairs."""
+        if not pairs:
+            return {}
+        wanted = {(int(pid), int(idx)) for pid, idx in pairs}
+        pids = sorted({pid for pid, _idx in wanted})
+        out: dict[tuple[int, int], str] = {}
+        for start in range(0, len(pids), 400):
+            batch = pids[start:start + 400]
+            ph = ",".join("?" * len(batch))
+            cur = self._conn.cursor()
+            cur.row_factory = None  # type: ignore[assignment]
+            try:
+                cur.execute(
+                    f"SELECT press_id, chunk_idx, chunk_text "
+                    f"FROM council_press_embeddings WHERE press_id IN ({ph})",
+                    batch,
+                )
+                for pid, idx, text in cur.fetchall():
+                    key = (int(pid), int(idx))
+                    if key in wanted:
+                        out[key] = text
+            finally:
+                cur.close()
+        return out
+
+    def presse_first_chunk_texts(self, press_ids: list[int]) -> dict[int, str]:
+        """Fetch the first stored chunk text per ``press_id``."""
+        if not press_ids:
+            return {}
+        pids = sorted({int(pid) for pid in press_ids})
+        out: dict[int, str] = {}
+        for start in range(0, len(pids), 400):
+            batch = pids[start:start + 400]
+            ph = ",".join("?" * len(batch))
+            cur = self._conn.cursor()
+            cur.row_factory = None  # type: ignore[assignment]
+            try:
+                cur.execute(
+                    f"SELECT press_id, chunk_text FROM council_press_embeddings "
+                    f"WHERE press_id IN ({ph}) ORDER BY press_id, chunk_idx",
+                    batch,
+                )
+                for pid, text in cur.fetchall():
+                    out.setdefault(int(pid), text)
+            finally:
+                cur.close()
+        return out
 
     def presse_embeddings_version(self) -> tuple:
         count = self._conn.execute("SELECT COUNT(*) FROM council_press_embeddings").fetchone()[0]
