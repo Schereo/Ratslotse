@@ -26,10 +26,17 @@ def _breit():
     return json.loads(BREIT.read_text(encoding="utf-8")) if BREIT.exists() else []
 
 
+NUTZER = FAELLE.with_name("cases_gold_nutzer.json")
+
+
+def _nutzer():
+    return json.loads(NUTZER.read_text(encoding="utf-8"))
+
+
 def test_gold_faelle_sind_wohlgeformt():
     faelle = _faelle()
     assert len(faelle) >= 7
-    _wohlgeformt(faelle + _breit())
+    _wohlgeformt(faelle + _breit() + _nutzer())
 
 
 def _wohlgeformt(faelle):
@@ -95,6 +102,36 @@ def test_breiter_satz_bleibt_vom_kern_getrennt():
     # Der Holdout hängt an der id (sha256), damit ein Fall nie die Seite
     # wechselt, wenn der Satz wächst — der Anteil schwankt deshalb um ein Drittel.
     assert 0.2 <= sum(1 for f in breit if f.get("teil") == "holdout") / len(breit) <= 0.45
+
+
+def test_nutzersatz_ist_von_der_frage_her_gebaut():
+    """Der Nutzersatz (docs/gold-messbuch.md, „Der Nutzersatz“) misst die Fragen,
+    die der breite Satz nicht stellt: kurz, meist ohne Jahr, im Gespräch, nach
+    einem Dokument, mit einer falschen Annahme — und solche, auf die es in den
+    Ratsunterlagen keine Antwort gibt. Wächst er rückwärts aus Beschlüssen
+    nach, misst er wieder das, was der breite Satz schon misst."""
+    nutzer = _nutzer()
+    assert len(nutzer) >= 40
+    ids = {f["id"] for f in _faelle() + _breit()}
+    arten = {}
+    for f in nutzer:
+        assert f["id"] not in ids, f["id"]
+        assert f["herkunft"] == "leserfrage" and f["wege"] == ["ask"], f["id"]
+        assert f["art"] in ("stand", "geld", "sitzung", "liste", "dokument", "folge", "pruefen",
+                            "wer", "verfahren", "fehlanzeige"), f["id"]
+        assert bool(f.get("verlauf")) == (f["art"] == "folge"), f["id"]
+        # Eine Fehlanzeige hat keinen Beleg — ihr Fakt ist, dass nichts da ist;
+        # die Notiz sagt, wo nachgezählt wurde.
+        assert not (f["art"] == "fehlanzeige" and f["material"]), f["id"]
+        assert "Handgeprüft" in f["note"], f["id"]
+        # Eine Leserfrage ist ein Satz, kein Aktenzeichen: keine Vorlagennummer
+        # und höchstens 25 Wörter.
+        assert not re.search(r"\d{2}/\d{4}", f["question"]) and len(f["question"].split()) <= 25, f["id"]
+        arten[f["art"]] = arten.get(f["art"], 0) + 1
+    # Die Sorten, die im breiten Satz fehlen, bleiben vertreten.
+    assert arten.get("folge", 0) >= 6 and arten.get("fehlanzeige", 0) >= 3
+    assert arten.get("dokument", 0) >= 3 and arten.get("liste", 0) >= 3
+    assert 0.2 <= sum(1 for f in nutzer if f.get("teil") == "holdout") / len(nutzer) <= 0.45
 
 
 def test_ask_runner_liest_die_debatten_im_web_vertrag():

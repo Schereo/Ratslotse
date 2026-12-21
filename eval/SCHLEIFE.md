@@ -20,12 +20,13 @@ allowed to do:
   (`docs/gold-messbuch.md`, "Benchmarks auch von Hand lesen"). Production
   only gets it with the release Tim cuts.
 
-## The two sets
+## The sets
 
 | Set | File | Cases (holdout) | Built how | Measures |
 |---|---|---:|---|---|
 | core (`--satz kern`) | `eval/cases_deep_gold.json` | 36 (12) | by hand, 15 from real questions | the hard cases: several documents, vague wording, traps that production fell into |
 | wide (`--satz breit`) | `eval/cases_gold_breit.json` | 265 (73) | drafted from documents, checked three times (`eval/build_gold_breit.py`); questions worded the way users ask | width — 113 cases on one decision each, across eleven policy fields — and 152 hard cases: a motion's way through the committees, a project's state, a whole meeting, a comparison over years, a follow-up in a conversation, a question resting on a false assumption |
+| reader (`--satz nutzer`) | `eval/cases_gold_nutzer.json` | 52 (16) | by hand, starting from the question: what a politically interested reader of the local paper asks about city politics; every quote checked against its source | the mix of real usage that the wide set lacks — short questions, mostly without a year, follow-ups, "where do I find …", claims to check, lists, and questions the council papers do not answer. Not part of `--satz alle`, so the 301-case runs of earlier loops stay comparable |
 
 36 cases are too few to tune on: a loop reaches 100 % on 24 cases by learning
 those 24 (Tim, 19.12.2026). The wide set is what keeps a change honest — a

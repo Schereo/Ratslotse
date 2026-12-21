@@ -156,6 +156,11 @@ Der Ablauf steht in **[`SCHLEIFE.md`](SCHLEIFE.md)**. Die Bausteine:
   nach einem Verlauf, einer ganzen Sitzung, einem Vergleich über Jahre, im
   Gespräch nach oder gehen von einer falschen Annahme aus. Messen mit `--satz breit` oder `--satz alle`; die 36
   handgebauten Fälle bleiben der Kern (`--satz kern`, Vorgabe).
+- `eval/cases_gold_nutzer.json` — der Nutzersatz (52 Fälle, 16 im Holdout): Leserfragen, von
+  der Frage her gebaut statt rückwärts aus einem Beschluss, in der Mischung echter Nutzung
+  (Stand, Geld, Folgefragen, Dokument finden, Behauptung prüfen, Listen, Fehlanzeigen). Von
+  Hand recherchiert, jedes Zitat gegen die Quelle geprüft. Messen mit `--satz nutzer`; der
+  Satz steckt nicht in `--satz alle`. Mehr: `docs/gold-messbuch.md`, „Der Nutzersatz“.
 - `scripts/messstand.py ask --label … --richter abo` — der Faktenrichter über
   die Antigravity-CLI auf dem Abo statt je Aufruf über die API
   (`scripts/abo_richter.py`; geeicht am 19.12.2026: Claude Opus 5.5 urteilt

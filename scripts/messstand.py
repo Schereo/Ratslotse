@@ -205,8 +205,9 @@ def main() -> int:
                        help="Faktenrichter: über die API (Vorgabe, kostet je Fall) oder "
                             "über die Antigravity-CLI auf dem Abo")
         if weg == "ask":
-            p.add_argument("--satz", choices=("kern", "breit", "alle"), default="kern",
-                           help="kern: handgebaut (Vorgabe); breit: aus Dokumenten; alle: beide")
+            p.add_argument("--satz", choices=("kern", "breit", "alle", "nutzer"), default="kern",
+                           help="kern: handgebaut (Vorgabe); breit: aus Dokumenten; alle: beide; "
+                                "nutzer: Leserfragen")
             p.add_argument("--ohne-richter", action="store_true",
                            help="nur die Suche messen (Kontext-Recall)")
             p.add_argument("--parallel", type=int, default=1,
