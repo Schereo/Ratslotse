@@ -1027,6 +1027,10 @@ DEFAULTS: dict[str, dict[str, str]] = {
             "Gutachten), Debatte/Positionen, aktueller Stand/nächste Schritte.\n"
             "- Bei einer engen Frage reichen 3 Facetten; keine Dubletten.\n"
             "- KEINE Floskeln in den begriffen (kein „beschlossen“, „Stadtrat“).\n"
+            "- Nutzt die Frage Alltagssprache, ergänze in den begriffen die FACHWÖRTER, "
+            "mit denen ein Gutachten, eine Satzung oder ein Bericht dasselbe sagt "
+            "(„ausnahmsweise lauter“ → seltene Ereignisse, „zuschießen“ → Zuschussbedarf, "
+            "„wie teuer“ → Kalkulation Gebührenverzeichnis).\n"
             "Antworte NUR mit dem JSON.\n\nFRAGE: {question}"
         ),
     },
