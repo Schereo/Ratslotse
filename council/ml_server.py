@@ -30,13 +30,14 @@ import os
 import signal
 import socketserver
 import stat
+import sys
 import threading
 import time
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from council import embeddings
+from council import embeddings, ml_client
 from kern import system_metrics
 
 logger = logging.getLogger("council.ml_server")
@@ -44,6 +45,9 @@ logger = logging.getLogger("council.ml_server")
 MAX_BODY_BYTES = 4 * 1024 * 1024
 MAX_TEXTS = 512
 DEV_MAX_TEXTS = 256
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+# The daemon may only import these (tests/test_schichten.py: kern ← council).
+_CODE_PACKAGES = ("council", "kern")
 _CALLER_PRIORITY = {"prod": 0, "dev": 1, "cron": 2}
 _LOWEST_CALLER = "cron"
 
@@ -96,6 +100,44 @@ class _PriorityGate:
             return {"inflight": 1 if self._active else 0, "queued": len(self._heap)}
 
 
+class _CodeStand:
+    """Which repo files this process runs, hashed as they were when first seen.
+
+    Seen at server creation (everything imported by then), later imports are
+    picked up on the next /health. The deploy compares the hash with the files
+    on disk (``scripts/ml_dienst.py``) and restarts the service on a change.
+    """
+
+    def __init__(self, root: Path = _REPO_ROOT) -> None:
+        self._root = root
+        self._digests: dict[str, bytes] = {}
+        self._lock = threading.Lock()
+
+    def _loaded_files(self) -> list[str]:
+        files = []
+        for module in list(sys.modules.values()):
+            path = getattr(module, "__file__", None)
+            if not path:
+                continue
+            try:
+                rel = Path(path).resolve().relative_to(self._root).as_posix()
+            except (OSError, ValueError):
+                continue
+            if rel.split("/", 1)[0] in _CODE_PACKAGES and rel.endswith(".py"):
+                files.append(rel)
+        return files
+
+    def snapshot(self) -> dict[str, Any]:
+        with self._lock:
+            for rel in self._loaded_files():
+                if rel not in self._digests:
+                    self._digests[rel] = ml_client.file_digest(self._root / rel)
+            return {
+                "files": sorted(self._digests),
+                "hash": ml_client.combine_digests(self._digests),
+            }
+
+
 class _MLServiceState:
     def __init__(
         self,
@@ -106,6 +148,7 @@ class _MLServiceState:
     ) -> None:
         self.started_at = time.monotonic()
         self.gate = _PriorityGate()
+        self.code = _CodeStand()
         self._token_override = token
         self._dev_token_override = dev_token
         self.allow_unauthenticated = allow_unauthenticated
@@ -159,6 +202,7 @@ class _MLServiceState:
             "requests": reqs,
             "errors": errs,
             "auth": self.auth_mode(),
+            "code": self.code.snapshot(),
             **gate_stats,
         }
 
@@ -363,6 +407,7 @@ def create_server(
         dev_token=dev_token,
         allow_unauthenticated=allow_unauthenticated,
     )
+    state.code.snapshot()  # record the code as loaded, before a deploy can change it
     handler = _make_handler(state)
     if unix_path is not None:
         sock_path = Path(unix_path)
