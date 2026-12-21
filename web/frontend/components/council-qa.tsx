@@ -64,6 +64,7 @@ import { ResearchOffer, type ResearchOfferData } from "@/components/research-off
 import { pfad, cn } from "@/lib/utils";
 import { reportBadgeEvent } from "@/components/badges";
 import { useLaengerAls } from "@/lib/use-laenger";
+import { useGlatterText } from "@/lib/glatter-text";
 import {
   berichtAbschnitte, RechercheFehlerKarte, RechercheFortschritt, RechercheGestoppt,
   RechercheHinweisKarte, RechercheLimitKarte, RechercheToggle, Sprungmarken, WieEsWeitergeht,
@@ -121,6 +122,9 @@ const GESPRAECHE_SEITE = 30;
 type Turn = {
   /** Eindeutiger React-Key (monotone Nummer) — nie der Array-Index. */
   key: number;
+  /** Hier gerade gefragt, nicht aus einem Gespräch geladen: Nur dann wird
+   *  der Text aufgedeckt und blendet ein, was dazukommt (lib/glatter-text.ts). */
+  live?: boolean;
   question: string;
   answer: string;
   qtype: string | null;
@@ -775,7 +779,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
       ...t, followups: [],
       abgebrochen: t.abgebrochen || (unterbrochen && i === ts.length - 1 && !t.fehler) || undefined,
     })), {
-      key: naechsterKey(),
+      key: naechsterKey(), live: true,
       question: text, answer: "", qtype: null, mode: null,
       sources: [], press_releases: [], debates: [], cited: [], followups: [],
     }]);
@@ -1177,7 +1181,7 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
     setDeepLimit(false);
     const key = naechsterKey();
     setTurns((ts) => [...ts.map((t) => ({ ...t, followups: [] })), {
-      key, question: text, answer: "", qtype: "deep", mode: "research",
+      key, live: true, question: text, answer: "", qtype: "deep", mode: "research",
       sources: [], press_releases: [], debates: [], cited: [], followups: [],
       research: true, deepStatus: "laeuft" as const, deepPhase: "zerlegen" as const,
       deepFacetten: [], deepFacettenFertig: 0,
@@ -2295,6 +2299,27 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
 
 /* ------------------------------------------------------------------------- */
 
+/** Der Antworttext, gleichmäßig aufgedeckt (lib/glatter-text.ts), mit der
+ *  Schreibmarke, solange er wächst. Eine eigene Komponente, damit nur sie
+ *  je Bild neu zeichnet und nicht der ganze Turn mit Quellen und Bausteinen. */
+function StromText({ text, live, laeuft, sofort, onSchreibt, children }: {
+  text: string; live: boolean; laeuft: boolean; sofort: boolean;
+  onSchreibt: (schreibt: boolean) => void;
+  children: (sichtbar: string) => ReactNode;
+}) {
+  const { sichtbar, schreibt } = useGlatterText(text, { live, laeuft, sofort });
+  useEffect(() => { onSchreibt(schreibt); }, [schreibt, onSchreibt]);
+  // Löst der Bericht als Bausteine den Text ab, verschwindet diese Komponente
+  // mitten im Schreiben — ohne das stünde der Turn für immer auf „beschäftigt".
+  useEffect(() => () => onSchreibt(false), [onSchreibt]);
+  return (
+    <>
+      {children(sichtbar)}
+      {schreibt && <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-primary align-text-bottom" />}
+    </>
+  );
+}
+
 function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJump, onRetry, onEigeneFrage, onDazuFragen, onFrageStellen, onDeepStop, onDeepTeilbericht, onDeepVerwerfen, onDeepFortsetzen, onDeepSchnell, onGruendlich, onRechercheAngebot, rechercheFrei }: {
   turn: Turn; turnIdx: number; istLetzter: boolean; loading: boolean;
   step: Step | null; word: string; flashId: number | null;
@@ -2341,7 +2366,12 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
   const deepGescheitert = Boolean(turn.research && turn.deepStatus === "fehler");
   // Auch der Fehler-Torso zählt als „nicht abgeschlossen": Meta-Zeile und
   // Bausteine würden ihn sonst wie einen fertigen Bericht aussehen lassen.
-  const beschaeftigt = loading || deepLaeuft || deepGescheitert;
+  // Der Text deckt sich gleichmäßig auf und liegt dabei bis zu einer halben
+  // Sekunde hinter dem Strom (lib/glatter-text.ts). Was unter der Antwort
+  // steht, kommt erst, wenn er ganz dasteht — sonst schöbe der restliche
+  // Text die eben erschienenen Bausteine noch nach unten.
+  const [schreibt, setSchreibt] = useState(false);
+  const beschaeftigt = loading || deepLaeuft || deepGescheitert || schreibt;
   const bausteine = useMemo(
     () => (turn.research ? sichtbareBausteine(turn.bausteine) : []),
     [turn.research, turn.bausteine]);
@@ -2374,7 +2404,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
   const nurGeschaeftsordnung = !!turn.rules_of_procedure && zitierte.length === 0;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cn("flex flex-col gap-3", turn.live && "qa-live")}>
       {/* Nutzer-Turn: rechtsbündig, stille Bubble (RG-01). */}
       <div className="flex flex-col items-end gap-1">
         <div className="max-w-[78%] rounded-[18px] rounded-br-[6px] border border-primary/[0.18] bg-primary/[0.07] px-3.5 py-2.5 text-[14.5px] leading-[1.55] sm:max-w-[60%]">
@@ -2477,7 +2507,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
       )}
 
       {hatAntwort && (
-        <div aria-busy={beschaeftigt} className="flex flex-col gap-3.5">
+        <div aria-busy={beschaeftigt} className={cn("flex flex-col gap-3.5", turn.live && "qa-live")}>
           {/* Wie die Antwort zustande kam — zugeklappt, sobald sie schreibt. */}
           {!turn.research && (turn.suchweg?.length ?? 0) > 0 && (
             <SuchwegKlappe eintraege={turn.suchweg ?? []} laeuft={Boolean(loading && istLetzter)} />
@@ -2504,12 +2534,18 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
           /* div statt p: die Antwort darf Listen (ul) enthalten. */
           <div className="whitespace-pre-wrap text-lese text-foreground">
             {/* 5a/I-01: Der Chip öffnet erst das Peek — nicht sofort wegspringen. */}
-            <AntwortText text={turn.answer} idToNum={idToNum} onJump={(id) => setPeekId(id)}
-              anlBuchstaben={anlBuchstaben}
-              onAnlage={(nr) => jumpZuAnlage(turnIdx, nr, istLetzter)}
-              ankerPrefix={turn.research ? `qa-section-${turnIdx}` : undefined}
-              berichtKoepfe={turn.research} tabellenHilfen={turn.table_analysis} />
-            {((loading && step === "answer") || deepLaeuft) && <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-primary align-text-bottom" />}
+            <StromText text={turn.answer} live={Boolean(turn.live)}
+              laeuft={Boolean(loading || deepLaeuft)}
+              sofort={Boolean(turn.abgebrochen || turn.fehler || deepGescheitert)}
+              onSchreibt={setSchreibt}>
+              {(sichtbar) => (
+                <AntwortText text={sichtbar} idToNum={idToNum} onJump={(id) => setPeekId(id)}
+                  anlBuchstaben={anlBuchstaben}
+                  onAnlage={(nr) => jumpZuAnlage(turnIdx, nr, istLetzter)}
+                  ankerPrefix={turn.research ? `qa-section-${turnIdx}` : undefined}
+                  berichtKoepfe={turn.research} tabellenHilfen={turn.table_analysis} />
+              )}
+            </StromText>
           </div>
           )}
 

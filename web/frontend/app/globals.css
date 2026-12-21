@@ -1516,6 +1516,32 @@ lotti-placeholder {
 }
 .animate-pop-in { animation: pop-in var(--takt-weg) var(--ease-back-out) both; }
 
+/* ── Frag den Rat: Was zur laufenden Antwort dazukommt, blendet ein ───────
+   (components/council-qa.tsx, `.qa-live`). Die Frage, der Ladezustand, der
+   Antworttext und danach Eckdaten, Parteien, Verlauf, Karte und Fußzeile
+   standen bis 12/2026 schlagartig da — zusammen mit dem Text, der in
+   Schüben kam, wirkte die Antwort, als stolpere sie herein (Tim).
+
+   `@starting-style` greift nur, wenn ein Element EINGEFÜGT wird: Was schon
+   dasteht, bleibt stehen, und nur das Neue kommt mit vier Pixeln Weg herein.
+   Die Klasse sitzt nur an Turns, die gerade gefragt wurden — ein geladenes
+   Gespräch steht sofort da (§ 7: „Der erste Auftritt bewegt sich nicht").
+   `translate` statt `transform` und kein `fill-mode`: Nach dem Übergang ist
+   nichts verschoben, also auch kein Containing Block für `position: fixed`. */
+@media (prefers-reduced-motion: no-preference) {
+  .qa-live > * {
+    transition:
+      opacity var(--takt-buehne) var(--ease-out-strong),
+      translate var(--takt-buehne) var(--ease-out-strong);
+  }
+  @starting-style {
+    .qa-live > * {
+      opacity: 0;
+      translate: 0 4px;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* ── Gestaffelter Listen-Einstieg ────────────────────────────────────────
      Eine Liste, deren Zeilen 45 ms versetzt einlaufen, liest sich als Folge
