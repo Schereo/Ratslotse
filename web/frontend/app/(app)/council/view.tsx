@@ -1661,7 +1661,7 @@ function SessionsTab({ committees }: { committees: string[] }) {
                                 ist die Änderungs-Historie Verwaltungsrauschen. */}
                             {heuteTag != null && s.session_date >= heuteTag
                               && (d?.agenda_changes?.length ?? 0) > 0 && (
-                              <AenderungenSection aenderungen={d!.agenda_changes!} />
+                              <AenderungenSection aenderungen={d!.agenda_changes!} ksinr={s.ksinr} />
                             )}
                             {/* Vorbehalts-Hinweis EINMAL über der Liste — der
                                 Disclaimer hat einen festen Ort, statt an jedem

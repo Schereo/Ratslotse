@@ -383,6 +383,11 @@ UI_EVENTS: dict[str, str] = {
     # (Wirkungsmessung `suche-frage-uebergabe`).
     "search_question_shown": "search_question_shown",
     "search_question_taken": "search_question_taken",
+    # „Zuletzt geändert" an einer anstehenden Sitzung: gezeigt, zum Punkt
+    # gesprungen, neue Anlage geöffnet (Wirkungsmessung `aenderungen-verlinkt`).
+    "agenda_changes_shown": "agenda_changes_shown",
+    "agenda_change_jump": "agenda_change_jump",
+    "agenda_change_attachment": "agenda_change_attachment",
 }
 
 

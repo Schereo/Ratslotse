@@ -2145,7 +2145,7 @@ def session_detail(
     session["url"] = _ratsinfo_url(ksinr)
     # „Zuletzt geändert" (Tims Wunsch 18.08.): Die Push zur Änderungsmeldung
     # sagt nur noch den Satz — die Einzelheiten stehen hier, aus der Chronik.
-    session["agenda_changes"] = _agenda_aenderungen(store, ksinr)
+    session["agenda_changes"] = _agenda_aenderungen(store, ksinr, session["agenda_items"])
     # Live-Stand aus der Übertragung — die Tagesordnung hebt damit den
     # laufenden Punkt hervor (und sagt nach der Sitzung, dass sie vorbei ist).
     live_state = store.get_live_state(ksinr)
@@ -2316,13 +2316,15 @@ def page_questions(
     return {"questions": vf.questions_for(store, key, material) or []}
 
 
-def _agenda_aenderungen(store: CouncilStore, ksinr: int) -> list[dict]:
+def _agenda_aenderungen(store: CouncilStore, ksinr: int, aktuell: list[dict]) -> list[dict]:
     from council.agenda_diff import diff_satz, diff_zeilen
 
     out: list[dict] = []
     try:
         for c in store.agenda_changes(ksinr, limit=3):
-            zeilen = diff_zeilen(c["diff"])
+            # Today's agenda gives each line its target: the item to jump to
+            # and the new attachments to open.
+            zeilen = diff_zeilen(c["diff"], aktuell)
             if zeilen:
                 out.append({"changed_at": c["changed_at"],
                             "satz": diff_satz(c["diff"]), "zeilen": zeilen})

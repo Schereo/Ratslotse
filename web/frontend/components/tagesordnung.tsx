@@ -20,6 +20,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CalendarPlus, ChevronRight, ExternalLink, Flame, Paperclip, Users } from "lucide-react";
 import { O1_STREAM_URL } from "@/lib/live";
+import { useAuth } from "@/lib/auth";
+import { reportUiEvent } from "@/lib/ui-events";
 import {
   AgendaAenderung, AgendaRowItem, AgendaItem, CouncilDecision, CouncilSession, DecisionOutcome, SessionDetail,
   VideoResult,
@@ -326,7 +328,26 @@ function fmtAenderungsDatum(iso: string): string {
   return iso.length >= 10 ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}` : iso;
 }
 
-export function AenderungenSection({ aenderungen }: { aenderungen: AgendaAenderung[] }) {
+/** Each line leads to its item (Tim 21.12.2026: „alles verlinkt, damit man
+ *  dahin springt"): the backend sets `top` only when the item is still on
+ *  today's agenda, so a removed item or a renumbering range stays plain text.
+ *  The link is stretched over the whole line, like `AgendaRow`; the new
+ *  attachments sit above it as links of their own. `onSprung` keeps the jump
+ *  on the session page itself — elsewhere the link opens that page. */
+export function AenderungenSection({ aenderungen, ksinr, onSprung }: {
+  aenderungen: AgendaAenderung[]; ksinr: number; onSprung?: (top: string) => void;
+}) {
+  // Wirkungsmessung `aenderungen-verlinkt` (kern/wirkung.py): einmal je
+  // Aufruf „gezeigt" als Nenner, dazu jeder Sprung und jede geöffnete Anlage.
+  // Nur mit Konto — gezählt wird je Konto, ein Gast hätte nur 401 zur Antwort.
+  const { user } = useAuth();
+  const gemeldet = useRef(false);
+  useEffect(() => {
+    if (!user || gemeldet.current) return;
+    gemeldet.current = true;
+    reportUiEvent("agenda_changes_shown");
+  }, [user]);
+  const melde = (art: "agenda_change_jump" | "agenda_change_attachment") => { if (user) reportUiEvent(art); };
   return (
     <div className="mb-3 rounded-lg bg-muted/50 p-3">
       {aenderungen.map((a, i) => (
@@ -335,23 +356,59 @@ export function AenderungenSection({ aenderungen }: { aenderungen: AgendaAenderu
             {i === 0 ? "Zuletzt geändert" : "Davor"} · {fmtAenderungsDatum(a.changed_at)}
           </p>
           <ul className="mt-1.5 space-y-1.5">
-            {a.zeilen.map((z, j) => (
-              <li key={j} className={cn("border-l-2 pl-2 text-sm leading-snug",
-                AENDERUNG_FARBE[z.art] ?? "border-border")}>
-                <span className={cn("font-medium", z.art === "removed" && "line-through decoration-muted-foreground/50")}>
-                  {z.label}
-                </span>
-                <span className={cn("text-muted-foreground", z.art === "removed" && "line-through decoration-muted-foreground/50")}>
-                  {" — "}{z.title}
-                </span>
-                {z.nichtoeffentlich && (
-                  <span className="ml-1 text-[11px] text-muted-foreground">(nichtöffentlich)</span>
-                )}
-                {z.detail && (
-                  <span className="block text-[12px] text-muted-foreground">{z.detail}</span>
-                )}
-              </li>
-            ))}
+            {a.zeilen.map((z, j) => {
+              const weg = z.art === "removed";
+              const top = z.top ?? null;
+              const ziel = top ? sitzungHref(ksinr, [top]) : null;
+              const inhalt = (
+                <>
+                  <span className={cn("font-medium", ziel && "text-primary", weg && "line-through decoration-muted-foreground/50")}>
+                    {z.label}
+                  </span>
+                  <span className={cn("text-muted-foreground", weg && "line-through decoration-muted-foreground/50")}>
+                    {" — "}{z.title}
+                  </span>
+                </>
+              );
+              return (
+                <li key={j} className={cn("border-l-2 pl-2 text-sm leading-snug",
+                  AENDERUNG_FARBE[z.art] ?? "border-border",
+                  ziel && "relative rounded-r-md py-0.5 pr-1 transition-colors hover:bg-background/70")}>
+                  {ziel && top ? (
+                    <Link href={ziel}
+                      onClick={(e) => {
+                        melde("agenda_change_jump");
+                        // Cmd-/Strg-Klick opens the page in a new tab as usual.
+                        if (!onSprung || !istVorschauKlick(e)) return;
+                        e.preventDefault();
+                        onSprung(top);
+                      }}
+                      className="after:absolute after:inset-0 after:rounded-r-md focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary">
+                      {inhalt}
+                    </Link>
+                  ) : inhalt}
+                  {z.nichtoeffentlich && (
+                    <span className="ml-1 text-[11px] text-muted-foreground">(nichtöffentlich)</span>
+                  )}
+                  {z.detail && (
+                    <span className="block text-[12px] text-muted-foreground">{z.detail}</span>
+                  )}
+                  {(z.anlagen?.length ?? 0) > 0 && (
+                    // `min-h-6`: 24 px Fangfläche (WCAG 2.5.8), wie an der Tagesordnungszeile.
+                    <span className="flex flex-wrap gap-x-3">
+                      {z.anlagen.map((an) => (
+                        <a key={an.url} href={an.url} target="_blank" rel="noreferrer"
+                          onClick={() => melde("agenda_change_attachment")}
+                          className="relative z-[1] inline-flex min-h-6 max-w-full items-center gap-1 text-xs text-primary hover:underline">
+                          <Paperclip className="h-3 w-3 shrink-0" aria-hidden />
+                          <span className="truncate">{an.label}</span>
+                        </a>
+                      ))}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
       ))}
@@ -603,16 +660,20 @@ export function useTopSprung(
   ersatz?: string,
 ): string | null {
   const [flashTop, setFlashTop] = useState<string | null>(null);
-  const done = useRef(false);
+  // The target already reached — not a plain „done": a click in „Zuletzt
+  // geändert" sets a NEW `?top=` on the same page, and that one is jumped to
+  // as well. The same target twice is not (the agenda reloading must not
+  // throw the reader back).
+  const erreicht = useRef<string | null>(null);
   const ziel = ksinr != null && ksinr > 0 && tops.length > 0 ? topDomId(ksinr, tops[0]) : null;
 
   useEffect(() => {
-    if (!ziel || !bereit || done.current) return;
+    if (!ziel || !bereit || erreicht.current === ziel) return;
     let entwarnung = 0 as unknown as ReturnType<typeof setTimeout>;
     const abbrechen = rolleZu(ziel, {
       block: "center", ersatz,
       beiStart: (id) => {
-        done.current = true;
+        erreicht.current = ziel;
         if (id !== ziel) return;
         // Den Zielpunkt kurz markieren: Nach dem Sprung stand die Zeile zwar
         // in der Mitte, sah aber aus wie jede andere — man musste raten,

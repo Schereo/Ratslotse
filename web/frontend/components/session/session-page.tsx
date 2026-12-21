@@ -97,7 +97,7 @@ interface Ctx {
   mitlesen: boolean;
 }
 
-export function SessionPage({ data, ksinr, flashTop, weit, zurueckHref }: {
+export function SessionPage({ data, ksinr, flashTop, weit, zurueckHref, onSprung }: {
   data: SessionWithCourse;
   ksinr: number;
   flashTop: string | null;
@@ -106,6 +106,8 @@ export function SessionPage({ data, ksinr, flashTop, weit, zurueckHref }: {
   /** Ziel von „Zurück zu den Sitzungen“ — fest die Liste, nicht die History:
    *  Wer von einem Punkt kam, landete sonst wieder auf dem Punkt (Tim, 13.11.2026). */
   zurueckHref?: string;
+  /** „Zuletzt geändert": jump to an item on this page (s. AenderungenSection). */
+  onSprung?: (top: string) => void;
 }) {
   const course = data.course;
   const phase = sessionPhase(data);
@@ -145,7 +147,7 @@ export function SessionPage({ data, ksinr, flashTop, weit, zurueckHref }: {
       <Board ctx={ctx} />
 
       {phase === "before" && (data.agenda_changes?.length ?? 0) > 0 && (
-        <div className="mt-5"><AenderungenSection aenderungen={data.agenda_changes!} /></div>
+        <div className="mt-5"><AenderungenSection aenderungen={data.agenda_changes!} ksinr={ksinr} onSprung={onSprung} /></div>
       )}
 
       <div className={cn(
