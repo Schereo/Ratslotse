@@ -24,7 +24,7 @@ import sqlite3
 import struct
 import sys
 from collections.abc import Sequence
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal, overload
 
@@ -102,7 +102,7 @@ def configured_dir() -> Path | None:
 
 
 def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def bump_generation(
