@@ -1,0 +1,187 @@
+[
+ {
+  "id": "schall-zuschauerzahl",
+  "question": "Mit wie vielen Zuschauern rechnet das Lärmgutachten für das neue Stadion?",
+  "fakt": "Mit bis zu 15.000 Zuschauern (untersucht sind 7.500, 10.000 und 15.000).",
+  "dok": "schall",
+  "stelle": [
+   "15\\.000 Zuschauer mit einer Aufenthaltszeit",
+   "\\(7\\.500, 10\\.000 und 15\\.000 Zuschauer\\)",
+   "Stadionkapazität von 15\\.000 Zuschauern",
+   "Kapazität 15\\.000 Zuschauer"
+  ]
+ },
+ {
+  "id": "schall-konzerte-anzahl",
+  "question": "Wie viele Konzerte im Jahr sind im neuen Stadion vorgesehen?",
+  "fakt": "Als seltene Ereignisse sind zwei Konzerte im Jahr angesetzt (neben elf Kramermarkt-Tagen).",
+  "dok": "schall",
+  "stelle": [
+   "Konzerte Freizeitlärm 2\\b"
+  ]
+ },
+ {
+  "id": "schall-konzert-pegel",
+  "question": "Wie laut darf es bei einem Konzert im Stadion werden?",
+  "fakt": "Das Gutachten rechnet mit einem konzertüblichen Schalldruckpegel von 100 dB(A) auf den Zuschauerflächen.",
+  "dok": "schall",
+  "stelle": [
+   "konzertüblichen Schalldruckpegel von 100 dB\\(A\\)"
+  ]
+ },
+ {
+  "id": "schall-seltene-ereignisse",
+  "question": "An wie vielen Tagen im Jahr darf es am Stadion ausnahmsweise lauter sein als sonst erlaubt?",
+  "fakt": "Seltene Ereignisse sind für Sport- und Freizeitlärm an jeweils höchstens 18 Tagen im Jahr zulässig, nach der TA Lärm weitere zehn.",
+  "dok": "schall|begründung|sportl",
+  "stelle": [
+   "seltene[nr]? Ereignisse? an (maximal )?(jeweils )?(maximal |höchstens )?18 Tage",
+   "18 (Kalendert|T)agen? (eines|im) (Kalender)?[Jj]ahr"
+  ]
+ },
+ {
+  "id": "schall-schutzmassnahmen",
+  "question": "Was wird am Stadion gebaut, damit die Nachbarn weniger Lärm abbekommen?",
+  "fakt": "Geschlossene Fuge zwischen Tribüne und Dach, vollständige Überdachung der Zuschauerbereiche (Schalldämmmaß 30 dB), besondere Ausführung der Mundlöcher.",
+  "stelle": [
+   "vollständige Überdachung der Zuschauerbereiche",
+   "geschlossene Fuge zwischen Tribüne und Stadiondach"
+  ]
+ },
+ {
+  "id": "verkehr-stellplaetze-bedarf",
+  "question": "Wie viele Parkplätze bräuchte ein Stadion mit 15.000 Plätzen nach der Bauordnung?",
+  "fakt": "1.529 Stellplätze.",
+  "stelle": [
+   "1\\.529 (Stell|Einstell|Park)plätze"
+  ]
+ },
+ {
+  "id": "verkehr-stellplaetze-weh",
+  "question": "Wie viele Parkplätze an den Weser-Ems-Hallen fallen durch den Stadionbau weg?",
+  "fakt": "Etwa 900 Stellplätze der Weser-Ems-Hallen gehen verloren; 383 werden neben dem Stadion neu gebaut.",
+  "stelle": [
+   "etwa 900 Stellplätze der WEH verloren"
+  ]
+ },
+ {
+  "id": "verkehr-gaestefans",
+  "question": "Wie viele Plätze im Stadion müssen für die Fans der Gastmannschaft frei bleiben?",
+  "fakt": "Zehn Prozent der Besucherplätze, je nach Größe 1.000 bis 1.500 Gästefans.",
+  "stelle": [
+   "Kontingent von 10 ?% der Besucherplätze",
+   "1\\.000 bis 1\\.500 Gästefans"
+  ]
+ },
+ {
+  "id": "mobilitaet-bausteine",
+  "question": "Was schlägt das Mobilitätskonzept vor, damit weniger Leute mit dem Auto zum Stadion fahren?",
+  "fakt": "Neun Bausteine, als erster ein Kombiticket aus Eintrittskarte und ÖPNV-Fahrschein.",
+  "stelle": [
+   "neun Bausteine empfohlen",
+   "Kombiticket „Eintrittskarte/ÖPNV-Fahrschein“"
+  ]
+ },
+ {
+  "id": "machbarkeit-namensrecht",
+  "question": "Wie viel Geld bringt der Verkauf des Stadionnamens in der 3. Liga ein?",
+  "fakt": "Im Schnitt 0,6 Millionen Euro im Jahr (zwischen 0,2 und 2 Millionen); neun von 20 Vereinen haben keinen Namenssponsor.",
+  "stelle": [
+   "0,6 Mio\\. € 0,2 Mio\\. € 2 Mio\\. €",
+   "haben kein Naming-Right-Sponsorship",
+   "durchschnittlichen Einnahmen p\\.a\\. in der 3\\. Liga"
+  ]
+ },
+ {
+  "id": "machbarkeit-business-seats",
+  "question": "Mit welchen Einnahmen aus Business-Seats rechnet die Machbarkeitsstudie?",
+  "fakt": "Mit 1,2 Millionen Euro je Saison in der 3. Liga (140 Euro je Platz, 80 Prozent Auslastung), 0,4 Millionen in der Regionalliga.",
+  "stelle": [
+   "140 € 1,2 Mio\\. €",
+   "1,2 Mio\\. EUR in der 3\\. Liga"
+  ]
+ },
+ {
+  "id": "businessplan-zuschussbedarf",
+  "question": "Wie viel muss die Stadt jedes Jahr für das Stadion zuschießen?",
+  "fakt": "Je nach Größe und Zinsniveau im Schnitt rund 1,4 bis 3,0 Millionen Euro im Jahr.",
+  "stelle": [
+   "Ø Zuschussbedarf p\\.a\\.",
+   "jährliche[rn]? Zuschussbedarf .{0,120}Mio\\. EUR"
+  ]
+ },
+ {
+  "id": "betrieb-veranstaltungen",
+  "question": "Mit wie vielen Veranstaltungen im Jahr kalkuliert das Betriebskonzept des Stadions?",
+  "fakt": "Mit 19 Veranstaltungen im Jahr.",
+  "stelle": [
+   "Veranstaltungsanzahl: 19 Events p\\.a\\."
+  ]
+ },
+ {
+  "id": "betrieb-stadionmiete",
+  "question": "Wie viel Miete soll der VfB pro Spiel für das Stadion zahlen?",
+  "fakt": "8.000 Euro je Spiel.",
+  "stelle": [
+   "Stadionmiete: 8\\.000 EUR / Spiel"
+  ]
+ },
+ {
+  "id": "beihilfe-ergebnis",
+  "question": "Muss die EU-Kommission den Stadionbau erst genehmigen?",
+  "fakt": "Nach dem Rechtsgutachten nicht zwingend: Das Vorhaben lasse sich beihilferechtskonform gestalten und nach Art. 55 AGVO von der Genehmigungspflicht freistellen.",
+  "stelle": [
+   "grundsätzlich beihilferechtskonform ausgestaltet werden kann",
+   "nach Art\\. 55 AGVO von dem Erfordernis einer Genehmigungspflicht"
+  ]
+ },
+ {
+  "id": "arten-fledermaeuse",
+  "question": "Welche Fledermäuse leben auf dem Gelände, auf dem das Stadion gebaut wird?",
+  "fakt": "Sieben Arten bzw. Artengruppen wurden nachgewiesen, darunter Großer Abendsegler und Kleinabendsegler.",
+  "dok": "Stadion Maastrichter|Stadionneubau",
+  "stelle": [
+   "sieben Fledermausarten",
+   "Großer Abendsegler.{0,300}(Breitflügel|Zwerg|Rauhaut|Wasser)fledermaus",
+   "(Breitflügel|Zwerg|Rauhaut|Wasser)fledermaus.{0,300}Großer Abendsegler"
+  ]
+ },
+ {
+  "id": "boden-belastung",
+  "question": "Ist der Boden auf dem Stadiongrundstück verseucht?",
+  "fakt": "Ja, in Teilen: Der abgelagerte Klärschlamm ist deutlich mit PAK und vor allem MKW belastet, der Torf darunter teils mit PAK.",
+  "dok": "Stadion Maastrichter|Stadionneubau|Stadion an der Maastrichter",
+  "stelle": [
+   "Klärschlamm weist insgesamt eine deutliche PAK- und vor allem MKW-Belastung",
+   "(PAK|MKW)[- ].{0,60}(Belastung|belastet)",
+   "(Belastung|belastet).{0,60}(PAK|MKW)"
+  ]
+ },
+ {
+  "id": "standort-ausgeschieden",
+  "question": "Warum kam das Marschwegstadion als Standort für den Neubau nicht in die engere Wahl?",
+  "fakt": "Es wurde mit drei weiteren Optionen (Hafen-Abfahrt, Edewechter Landstraße, Borchersweg) vor der Vertiefung ausgeschlossen.",
+  "dok": "standort|Stadion Maastrichter|Stadionneubau",
+  "stelle": [
+   "Standortoption 9 - Marschwegstadion",
+   "Marschwegstadion.{0,200}(ausgeschlossen|ausgeschieden|nicht weiter)"
+  ]
+ },
+ {
+  "id": "klima-solarflaeche",
+  "question": "Wie viel Solarfläche ist auf dem Stadiondach eingeplant?",
+  "fakt": "Die Hälfte des Tribünendachs, rund 2.120 Quadratmeter Modulfläche.",
+  "stelle": [
+   "PV-Modulfläche von etwa 2\\.120 m",
+   "50 ?% des Tribünendaches mit einer PV-Anlage"
+  ]
+ },
+ {
+  "id": "sog-kosten-bisher",
+  "question": "Wie viel Geld ist bis Ende 2026 schon in das neue Stadion geflossen?",
+  "fakt": "Rund 15,18 Millionen Euro, davon rund 9,5 Millionen aus dem Kernhaushalt.",
+  "stelle": [
+   "15,18 Millionen Euro"
+  ]
+ }
+]

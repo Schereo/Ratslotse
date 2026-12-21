@@ -969,3 +969,106 @@ war falsch, fünf zu streng:
 
 Kosten des Tages: 678 Modellaufrufe für 316 Antworten, 0,70 $ (0,22 ct je
 Antwort); der Richter lief über das Abo.
+
+## Stellen in Anlagen finden (21.12.2026)
+
+Frage dahinter: Findet „Frag den Rat“ in einem Gutachten die Stelle, an der
+die Antwort steht — etwa in den Gutachten zum Stadion? Gemessen an den 165
+Anlagen der Stadion-Vorlagen (130 ohne Dubletten, 8,2 Mio. Zeichen) mit 20
+Fragen, deren Antwort tief in einer Anlage steht
+(`eval/cases_anlagen_stellen.json`). Jeder Fall nennt die Formulierung, die
+den Fakt trägt; eine gefundene Stelle zählt, wenn sie sie enthält. Wo dieselbe
+Zahl auch in Bürgerbriefen oder im Plan des alten Stadions steht, zählt nur
+die Stelle aus dem richtigen Dokument (`dok`).
+
+### Was heute im Index steht
+
+- Von jeder Anlage werden die ersten acht Abschnitte eingebettet, rund 8.700
+  Zeichen. Das sind **21 % des Anlagentexts**; vom Schallgutachten zum
+  Bebauungsplan 831 (651.000 Zeichen) 1,3 %: Deckblatt und Inhaltsverzeichnis.
+- **Das Modell liest nur 128 Token**, etwa 500 Zeichen. Unsere Abschnitte sind
+  1.100 Zeichen lang, bei Anlagen beginnen sie mit Titel und Vorlage (im
+  Median 37 Token). In den Vektor gehen 41 % des Abschnitts ein, bei
+  Pressemitteilungen 50 %. Gemessen: Der Vektor der ersten 500 Zeichen ist
+  derselbe wie der von 3.000 Zeichen (Kosinus 1,0).
+- In den Prompt kommt je gefundener Anlage ihr bester dieser acht Abschnitte
+  (`search_anlagen`, `_anlagen_block`) — nie eine Stelle von weiter hinten.
+
+Von den 20 Goldstellen stehen 4 überhaupt im heutigen Index, eine davon in
+dem Teil, den das Modell liest.
+
+### Probe-Index
+
+`python eval/anlagen_stellen.py bau` baut für die Stadion-Anlagen einen
+zweiten Index unter `data/eval_gold/` (kein Produktionscode):
+
+- **ganzer Text**, an den Kapiteln geteilt, in Stellen von rund 900 Zeichen
+  mit Kapitel und Seite (10.160 Stellen); Kopf- und Fußzeilen fallen weg, das
+  Inhaltsverzeichnis wird zur Gliederung des Dokuments;
+- **Vektoren auf die Lesebreite des Modells zugeschnitten**: je Stelle rund
+  drei Fenster von 380 Zeichen mit kurzem Vorspann „Gutachten › Kapitel“
+  (31.125 Fenster, 48 MB);
+- **Volltextsuche** (FTS5) über dieselben Stellen;
+- **zweistufig**: erst fünf Dokumente, dann Stellen nur in ihnen; die
+  Bürgerbriefe und ihre Abwägung (ein Viertel des Texts) nur, wenn die Frage
+  nach Einwendungen fragt.
+
+### Ergebnis
+
+`python eval/anlagen_stellen.py miss -v`, 20 Fragen, Zahl der Fragen mit der
+Goldstelle unter den ersten k:
+
+| | @1 | @3 | @5 | @10 |
+|---|---:|---:|---:|---:|
+| heute: richtige Anlage gefunden (bis zu sechs) | 5 | 7 | 7 | 7 |
+| heute: Stelle im Prompt | 1 | 1 | 1 | 1 |
+| heute: Stichwort-Fenster im ganzen Text der gefundenen Anlage | 0 | 0 | 0 | 0 |
+| heutige Abschnitte, nur unter den Stadion-Anlagen gesucht | 0 | 1 | 1 | 1 |
+| Probe: nur Vektor | 3 | 3 | 6 | 7 |
+| Probe: nur Volltext | 2 | 3 | 4 | 5 |
+| Probe: Vektor + Volltext | 2 | 3 | 4 | 10 |
+| Probe: Vektor + Volltext, neu gereiht | 5 | 5 | 7 | 11 |
+| Probe, Stufe 1: richtiges Dokument | 14 | 16 | 18 | 18 |
+| Probe, zweistufig: neu gereiht | 6 | 7 | 8 | 14 |
+| **Probe, zweistufig: Suche + Reihung** | 5 | 9 | **10** | 12 |
+
+- **Heute** kommt die Stelle bei einer von 20 Fragen in den Prompt, von Hand
+  gelesen bei zwei (ein Zwischenbericht nennt die 15.000 Zuschauer ebenfalls).
+  Bei acht Fragen liefert die Anlagensuche gar keine Anlage.
+- **Die vierte Zeile ist die Gegenprobe:** dieselben 130 Dokumente, aber die
+  heutigen Abschnitte — eine von 20. Der Unterschied liegt am Index, nicht am
+  kleineren Heuhaufen.
+- **Probe:** das richtige Dokument bei 18 von 20 unter den ersten fünf, die
+  Stelle bei 10 von 20, von Hand gelesen bei 13: Drei Antworten stehen an
+  einer anderen Stelle als im Gold (die 15.000 Zuschauer bei den
+  Emissionsdaten, die 900 Parkplätze im Schallgutachten, der Grund für das
+  Marschwegstadion in der Begründung des Plans).
+- **Ein Vektor je Anlage reicht nicht.** Allein über die Dokumentkarte (Titel,
+  Vorlage, Gliederung) liegt das richtige Dokument nur bei 5 von 20 unter den
+  ersten fünf. Gefunden wird es über seine Stellen: Karte + Volltext 16,
+  mit den Stellen-Vektoren 18.
+- **Der Reranker allein verliert Tabellen.** Er zieht Fließtext vor, der die
+  Frage wiederholt; zusammen mit dem Rang aus der Suche ist das Ergebnis
+  stabiler.
+
+### Was noch nicht geht
+
+- **Tabellen und Folien.** „▪Veranstaltungsanzahl: 19 Events p.a.“ und
+  Zahlenreihen ohne Wörter passen zu keiner Frage; einmal kam stattdessen
+  dieselbe Zeile aus einem anderen Szenario („2 Events p.a.“) — eine
+  richtig aussehende, falsche Stelle.
+- **Umgangssprache gegen Fachwort.** „Ausnahmsweise lauter als sonst erlaubt“
+  findet „seltene Ereignisse“ nicht, „zuschießen“ nicht den „Zuschussbedarf“.
+- **Fremde Vorgänge.** Zur Bodenbelastung kam die Begründung zum Plan des
+  alten VfB-Stadions von 2006. Stufe 1 braucht den Vorgang als Filter.
+- **20 Fragen sind wenig.** Zwischen zwei Bauständen des Index (andere
+  Kapitelgrenzen) wechselten zwei bis drei Fragen die Seite.
+
+### Was es für den ganzen Bestand heißt
+
+Ohne Dubletten sind es 247 Mio. Zeichen. In dieser Bauform wären das rund
+940.000 Fenster, 1,4 GB Vektoren und auf dem Notebook etwa 13 Stunden
+Einbetten (gemessen: rund 20 Fenster je Sekunde). Stufe 1 kommt mit Karten und
+Volltext aus (18 von 20 unter den ersten acht Dokumenten); die Vektoren der
+Stellen müssten dann nur für die gewählten Dokumente geladen werden statt als
+eine Matrix im Speicher.
