@@ -412,7 +412,8 @@ The passage index (`council/attachment_passages.py`) holds the **whole text**:
 
 - every attachment split along its chapters into passages of about 900
   characters with page and chapter; running heads and footers go, the table
-  of contents becomes the outline; the same text attached to several
+  of contents becomes the outline, a sheet of numbers carries its table
+  caption; the same text attached to several
   templates is in it once (`council_attachment_docs`,
   `council_attachment_doc_ids`, `council_attachment_passages`);
 - a full-text index over the passages (`council_attachment_passages_fts`);
