@@ -124,7 +124,12 @@ council_memberships        -- Gremien-Mitgliedschaften je Person
   unseren Anwesenheitsdaten je Sitzung abgeleitet — die Ratsinfo-Fraktion
   dient nur als aktueller Stand.
 - Kontaktdaten der Personenseiten (Adresse, Telefon, Beruf) werden bewusst
-  **nicht** übernommen.
+  **nicht** übernommen. Wer erreichbar sein will, schickt die Angaben selbst
+  (siehe [Eigene Angaben auf der Personen-Seite](/docs/app-und-konten/#eigene-angaben-auf-der-personen-seite)).
+- **Wer ausscheidet, verschwindet aus der Liste** des Ratsinfos und wird nie
+  wieder abgerufen: In unserer Kopie blieben die Ämter offen.
+  `person_stammdaten_for_names` beendet sie deshalb zum 31. Oktober der
+  Ratswahl, sobald ein späterer Abruf die Person nicht mehr enthält.
 
 ### Eine Person, zwei Namensformen (`council/namensformen.py`)
 

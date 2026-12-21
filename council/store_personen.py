@@ -210,7 +210,7 @@ class PersonenMixin(StoreBasis):
         # stünde ein Profil ohne Mandat und ohne Fraktion da.
         want = {self.person_slug(n) for n in names}
         person = None
-        for r in self._conn.execute("SELECT kpenr, name, current_faction FROM council_persons"):
+        for r in self._conn.execute("SELECT kpenr, name, current_faction, fetched_at FROM council_persons"):
             if self.person_slug(r["name"]) in want:
                 person = dict(r)
                 break
@@ -222,7 +222,32 @@ class PersonenMixin(StoreBasis):
             (person["kpenr"],),
         ).fetchall()
         person["memberships"] = [dict(r) for r in ms]
+        term_end = self._ris_term_end(person.pop("fetched_at"))
+        for m in person["memberships"]:
+            if term_end and not m["valid_until"] and (m["valid_from"] or "") <= term_end:
+                m["valid_until"] = term_end
         return person
+
+    #: From this many people on, a refresh of the master data counts as one.
+    #: The run of 15.11.2026 stopped after a single entry.
+    RIS_ABRUF_AB = 20
+
+    def _ris_term_end(self, fetched_at: str) -> str | None:
+        """The last day of a council term this person did not outlast, or
+        ``None`` when their entry is up to date.
+
+        The council information system lists only who holds an office now.
+        Whoever leaves drops off that list and is never fetched again, so our
+        copy keeps their offices open for good: on 21.12.2026 the pages of
+        25 members who left with the October election still showed them in
+        office."""
+        latest = self._conn.execute("SELECT MAX(fetched_at) FROM council_persons").fetchone()[0]
+        term = self._term_of(latest)
+        if term is None or fetched_at[:10] >= f"{term}-11-01":
+            return None
+        n = self._conn.execute(
+            "SELECT COUNT(*) FROM council_persons WHERE fetched_at >= ?", (f"{term}-11-01",)).fetchone()[0]
+        return f"{term}-10-31" if n >= self.RIS_ABRUF_AB else None
 
     @classmethod
     def namensteile(cls, anzeige: str) -> tuple[str, str]:
@@ -969,7 +994,8 @@ class PersonenMixin(StoreBasis):
             f"SELECT DISTINCT cs.committee FROM council_attendance a JOIN council_sessions cs ON cs.ksinr=a.ksinr "
             f"WHERE a.name IN ({ph}) AND a.role='chair'", matched)}
         committees = self._conn.execute(
-            f"""SELECT cs.committee, COUNT(DISTINCT a.ksinr) n
+            f"""SELECT cs.committee, COUNT(DISTINCT a.ksinr) n,
+                       MIN(cs.session_date) first, MAX(cs.session_date) last
                 FROM council_attendance a JOIN council_sessions cs ON cs.ksinr = a.ksinr
                 WHERE a.name IN ({ph}) AND a.role IN ('member','chair')
                 GROUP BY cs.committee ORDER BY n DESC""", matched).fetchall()
@@ -1077,7 +1103,11 @@ class PersonenMixin(StoreBasis):
             "n_sessions": span["n"], "active_from": span["first"], "active_to": span["last"],
             "faction_timeline": timeline,
             "ris": self.person_stammdaten_for_names(matched),
-            "committees": [{"committee": r["committee"], "n": r["n"], "chair": r["committee"] in chairs}
+            # `first`/`last`: first and latest session attended. The page draws
+            # its timeline from them for everyone the council information
+            # system has no terms of office for (119 of 146 earlier members).
+            "committees": [{"committee": r["committee"], "n": r["n"], "chair": r["committee"] in chairs,
+                            "first": r["first"], "last": r["last"]}
                            for r in committees],
             "recent": [{"ksinr": r["ksinr"], "committee": r["committee"], "session_date": r["session_date"]}
                        for r in recent],

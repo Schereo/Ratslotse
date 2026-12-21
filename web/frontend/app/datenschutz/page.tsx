@@ -177,6 +177,13 @@ export default function DatenschutzPage() {
                 keine Kontaktdaten, Anschriften oder Angaben aus dem Privatleben erhoben.
               </li>
               <li>
+                <strong>Eigene Angaben:</strong> Auf manchen Seiten stehen ein Text und Kontaktdaten, die mir die
+                Person selbst dafür geschickt hat, als eigene Angabe gekennzeichnet. Grundlage ist ihre Einwilligung
+                (Art. 6 Abs. 1 lit. a DSGVO); E-Mail und Telefon erscheinen erst auf Klick. Eine Nachricht an{" "}
+                <a href={KONTAKT_MAILTO} className="textlink">{KONTAKT_EMAIL}</a> genügt, um sie zu ändern oder zu
+                löschen.
+              </li>
+              <li>
                 <strong>Wozu und auf welcher Grundlage:</strong> die Arbeit des Stadtrats nachvollziehbar zu machen
                 (Art. 6 Abs. 1 lit. f DSGVO). Das berechtigte Interesse ist die öffentliche Kontrolle politischer
                 Entscheidungen; verarbeitet wird deshalb nur, was Personen in Ausübung ihres öffentlichen Mandats

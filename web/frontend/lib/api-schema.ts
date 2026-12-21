@@ -4929,6 +4929,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/person/{slug}/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Person Contact
+         * @description E-mail and phone of a person who wants to be reached — on a click.
+         *
+         *     Kept out of the page so nobody harvests them by reading HTML: not in the
+         *     server-rendered text, not in ``/statement``, only by POST (crawlers send
+         *     none), few per connection, and none for programs that say what they are.
+         *     Someone who drives a real browser still gets them one by one; that is
+         *     the price of being reachable at all.
+         */
+        post: operations["person_contact_api_council_person__slug__contact_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/person/{slug}/speeches": {
         parameters: {
             query?: never;
@@ -4945,6 +4971,32 @@ export interface paths {
          *     UND Verwaltung mit Steckbrief.
          */
         get: operations["person_wortbeitraege_api_council_person__slug__speeches_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/person/{slug}/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Person Statement
+         * @description What the person wrote about themselves for this page. Public like the
+         *     page: they sent it in to be shown here (``scripts/person_statement.py``).
+         *
+         *     A route of its own instead of a field of ``/person/{slug}``: that answer
+         *     is cached per state of the council data and does not exist for someone
+         *     elected who is in no protocol yet. An unknown slug gets ``None``, not 404
+         *     — the page around it already says when there is nobody.
+         */
+        get: operations["person_statement_api_council_person__slug__statement_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -20218,8 +20270,30 @@ export interface components {
             chair: boolean;
             /** Committee */
             committee: string;
+            /** First */
+            first: string;
+            /** Last */
+            last: string;
             /** N */
             n: number;
+        };
+        /**
+         * PersonContact
+         * @description One way to reach a person, as they gave it themselves.
+         */
+        PersonContact: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "email" | "phone";
+            /** Value */
+            value: string;
+        };
+        /** PersonContacts */
+        PersonContacts: {
+            /** Contacts */
+            contacts: components["schemas"]["PersonContact"][];
         };
         /**
          * PersonCouncil
@@ -20296,6 +20370,42 @@ export interface components {
             ksinr: number;
             /** Session Date */
             session_date: string;
+        };
+        /**
+         * PersonStatement
+         * @description What a person wrote about themselves for their page — their own words,
+         *     not taken from the council's documents.
+         */
+        PersonStatement: {
+            /** Contact */
+            contact: ("email" | "phone")[];
+            /** Links */
+            links: string[];
+            /** Text */
+            text: string;
+            /** Updated At */
+            updated_at: string;
+        };
+        /**
+         * PersonStatementAnswer
+         * @description ``None`` is the usual case: nobody has sent anything yet.
+         */
+        PersonStatementAnswer: {
+            /**
+             * PersonStatement
+             * @description What a person wrote about themselves for their page — their own words,
+             *     not taken from the council's documents.
+             */
+            statement: {
+                /** Contact */
+                contact: ("email" | "phone")[];
+                /** Links */
+                links: string[];
+                /** Text */
+                text: string;
+                /** Updated At */
+                updated_at: string;
+            } | null;
         };
         /**
          * PlaceCatalog
@@ -25807,12 +25917,18 @@ export interface components {
             agenda_item: string | null;
             /** Committee */
             committee: string | null;
+            /** Decision Id */
+            decision_id: number | null;
             /** Kind */
             kind: string | null;
+            /** Ksinr */
+            ksinr: number;
             /** Session Date */
             session_date: string | null;
             /** Text */
             text: string;
+            /** Title */
+            title: string;
         };
         /** SpeechCommittee */
         SpeechCommittee: {
@@ -33544,6 +33660,37 @@ export interface operations {
             };
         };
     };
+    person_contact_api_council_person__slug__contact_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonContacts"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     person_wortbeitraege_api_council_person__slug__speeches_get: {
         parameters: {
             query?: {
@@ -33566,6 +33713,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Speeches"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    person_statement_api_council_person__slug__statement_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonStatementAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -38962,4 +39140,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: a2a23797ae5ef3eeb7a01ee5adad5d5b2c46a246db1004ad10c1befd8b53d054
+// vertrag-sha256: 791849783ac8682d65fcbe23dacd153ef35bc7f1f09fc566c7bffde2e84838a3

@@ -27,6 +27,7 @@ export type TopicData = ApiAntwort<"/council/entity/{slug}">;
 export type TopicDossierData = ApiAntwort<"/council/themenakte/{key}">;
 export type PersonData = ApiAntwort<"/council/person/{slug}">;
 export type ElectedData = ApiAntwort<"/council/elected/{slug}">;
+export type StatementData = ApiAntwort<"/council/person/{slug}/statement">;
 export type ArchiveIndex = ApiAntwort<"/council/archive">;
 export type ArchiveSessions = ApiAntwort<"/council/archive/sessions">;
 export type MemberDirectory = ApiAntwort<"/council/member-directory">;
@@ -34,7 +35,7 @@ export type PublicSearch = ApiAntwort<"/council/public-search">;
 
 /** Seconds an answer may come from the data cache. Sessions change while they
  *  run (agenda changes, live state), decisions and topics hardly ever. */
-const FRESH = { decision: 600, session: 60, topic: 600, config: 300, archive: 600 } as const;
+const FRESH = { decision: 600, session: 60, topic: 600, config: 300, archive: 600, statement: 0 } as const;
 
 /** No session cookie → certainly nobody signed in. (A cookie may still be
  *  stale; then the browser finds out and the page behaves as before.) */
@@ -71,6 +72,11 @@ export const loadTopicDossier = cache((key: string) =>
  *  (`useFeature` reads them from the same query). */
 export const loadPerson = cache((slug: string) =>
   load<PersonData>(`/council/person/${encodeURIComponent(slug)}`, FRESH.topic));
+
+/** What a person wrote for their own page. Never from the cache: it would hand
+ *  out the old text once more after a withdrawal, however long ago that was. */
+export const loadStatement = cache((slug: string) =>
+  load<StatementData>(`/council/person/${encodeURIComponent(slug)}/statement`, FRESH.statement));
 
 /** A person of the elected council (`null` = not elected, the usual case). */
 export const loadElected = cache((slug: string) =>

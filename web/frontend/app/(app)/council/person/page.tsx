@@ -5,13 +5,14 @@ import { Ratsmitglieder } from "@/components/ratsmitglieder";
 import { Card } from "@/components/ui/card";
 import { JsonLd, WithAppConfig } from "@/components/server-page";
 import {
-  isAnonymous, loadAppConfig, loadElected, loadMemberDirectory, loadPerson, type PersonData,
+  isAnonymous, loadAppConfig, loadElected, loadMemberDirectory, loadPerson, loadStatement, type PersonData,
 } from "@/lib/page-data";
+import { councilSeat } from "@/lib/person-page";
 import { personHref, ratsmitgliederHref } from "@/lib/routes";
 import { vorschauMetadata } from "@/lib/share-metadata";
 import { memberDirectoryJsonLd, personJsonLd } from "@/lib/structured-data";
 import type { PersonProfil } from "@/lib/types";
-import View from "./view";
+import View, { type PersonContext } from "./view";
 
 type Props = { searchParams: Promise<{ slug?: string | string[] }> };
 
@@ -49,14 +50,29 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return indexierbar(person, elected) ? meta : { ...meta, robots: { index: false, follow: true } };
 }
 
+/** The seat in the council and today's date: the same for everyone, so guests
+ *  and accounts get it from the server. The directory knows a person only by
+ *  the canonical slug — an older spelling is folded by the profile. */
+async function personContext(slug: string): Promise<PersonContext> {
+  const [directory, person] = await Promise.all([loadMemberDirectory(), loadPerson(slug)]);
+  return {
+    today: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date()),
+    seat: councilSeat(directory, person?.slug ?? slug),
+    termStart: directory?.term_start ?? null,
+  };
+}
+
 /** Für Gäste kommt das Profil fertig vom Server (components/page-frame.tsx),
  *  samt dem gewählten Rat, auf den die Ansicht sonst wartet; mit
  *  Sitzungs-Cookie bleibt alles wie bisher (s. council/decision/page.tsx). */
 export default async function Page({ searchParams }: Props) {
   const slug = personSlug((await searchParams).slug);
   if (!slug) return <Verzeichnis />;
-  if (!(await isAnonymous())) return <PageFrame anonymous={false}><View slug={slug} /></PageFrame>;
-  const [person, elected, config] = await Promise.all([loadPerson(slug), loadElected(slug), loadAppConfig()]);
+  const context = await personContext(slug);
+  if (!(await isAnonymous())) return <PageFrame anonymous={false}><View slug={slug} context={context} /></PageFrame>;
+  const [person, elected, config, statement] = await Promise.all([
+    loadPerson(slug), loadElected(slug), loadAppConfig(), loadStatement(slug),
+  ]);
   if (person === null && !elected) notFound();
   const named = person ?? elected;
   return (
@@ -72,7 +88,9 @@ export default async function Page({ searchParams }: Props) {
           already (`null` = not elected), so the server renders the profile
           instead of the skeleton. */}
       <WithAppConfig config={config} seed={elected === undefined ? [] : [[["gewaehlt", slug], elected]]}>
-        <View slug={slug} initial={person ? { path: `/council/person/${slug}`, data: person as unknown as PersonProfil } : null} />
+        <View slug={slug} context={context}
+          initial={person ? { path: `/council/person/${slug}`, data: person as unknown as PersonProfil } : null}
+          statement={statement ? { path: `/council/person/${slug}/statement`, data: statement } : null} />
       </WithAppConfig>
     </PageFrame>
   );

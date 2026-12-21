@@ -54,10 +54,11 @@ from council import vorlagen as vorlagen_mod
 from council import places
 
 from kern.store import Store
+from kern.traffic import is_automated
 
 from .. import deepresearch, response_cache
 from ..config import get_settings
-from ..antworten import (SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
+from ..antworten import (PersonContacts, PersonStatementAnswer, SitemapPeople, DecisionFeed, FeedDecision, MemberDirectory, DirectoryPerson, DirectoryOfficial, ArchiveIndex, ArchiveSessions, PublicSearch, PublicSearchDecision, PublicSearchTopic, INDEXNOW_KEY_FILE, KeyFileResponse, AnalysisData, PageQuestions, SessionItemDetail, ElectedCouncil, ElectedMember, AssistantStarters, BudgetAmendmentLists, BudgetAuditReports,
                          BudgetBalanceSheet, BudgetComparison, BudgetDataState, BudgetDebt, BudgetLiquidity, BudgetLoans,
                          BudgetDispute, BudgetDocuments, BudgetExecution, BudgetGrants, GrantRow, GrantTotal, BudgetGrantsReceived, BudgetFederalComparison, BudgetDebtComparison, CityDebt, CityDebtYear, FederalCity, FederalGroup, FederalIndicator, FederalStats, FederalYear, GrantReceivedList, GrantReceivedRow, GrantReceivedTotal, GrantTemplate, BudgetSourceStats, Provenance,
                          BudgetNote, BudgetNotes, BudgetPrefaceFigures, PrefaceFigure, PrefacePlan, BudgetMeasure, BudgetMeasureReport, BudgetMeasures,
@@ -92,9 +93,10 @@ from ..clients import client_kind
 from ..election import answer_context as election_answer
 from ..election import elected as elected_mod
 from .. import fehlersammler
-from ..deps import (get_cities_store, get_council_store, get_store,
+from ..deps import (get_cities_store, get_council_store, get_store, kein_fremder_aufruf,
                     optional_user, require_active)
 from ..ratelimit import (
+    person_contact_limiter,
     public_search_limiter,
     page_image_limiter,
     assistant_event_limiter,
@@ -5543,6 +5545,60 @@ def _person(store: CouncilStore, slug: str) -> PersonDetail:
     if data:
         return data
     raise HTTPException(status.HTTP_404_NOT_FOUND, "Person nicht gefunden.")
+
+
+def _person_statement(slug: str, store: CouncilStore, accounts: Store) -> dict | None:
+    statements = accounts.person_statements()
+    if not statements:
+        return None
+    # Both sides folded: the canonical spelling of a name can change with a
+    # new protocol, the text must not vanish with it.
+    kanon = _elected_lookup(store)[0]
+    ziel = kanon.get(slug, slug)
+    return next((s for k, s in statements.items() if kanon.get(k, k) == ziel), None)
+
+
+@router.get("/person/{slug}/statement")
+def person_statement(slug: str, store: CouncilStore = Depends(get_council_store),
+                     accounts: Store = Depends(get_store)) -> PersonStatementAnswer:
+    """What the person wrote about themselves for this page. Public like the
+    page: they sent it in to be shown here (``scripts/person_statement.py``).
+
+    A route of its own instead of a field of ``/person/{slug}``: that answer
+    is cached per state of the council data and does not exist for someone
+    elected who is in no protocol yet. An unknown slug gets ``None``, not 404
+    — the page around it already says when there is nobody.
+    """
+    s = _person_statement(slug, store, accounts)
+    if s is None:
+        return {"statement": None}
+    return {"statement": {
+        "text": s["text"], "updated_at": s["updated_at"],
+        "links": [c["value"] for c in s["contacts"] if c["kind"] == "web"],
+        "contact": [k for k in ("email", "phone") if any(c["kind"] == k for c in s["contacts"])],
+    }}
+
+
+@router.post("/person/{slug}/contact")
+def person_contact(slug: str, request: Request, response: Response,
+                   _own: None = Depends(kein_fremder_aufruf),
+                   store: CouncilStore = Depends(get_council_store),
+                   accounts: Store = Depends(get_store)) -> PersonContacts:
+    """E-mail and phone of a person who wants to be reached — on a click.
+
+    Kept out of the page so nobody harvests them by reading HTML: not in the
+    server-rendered text, not in ``/statement``, only by POST (crawlers send
+    none), few per connection, and none for programs that say what they are.
+    Someone who drives a real browser still gets them one by one; that is
+    the price of being reachable at all.
+    """
+    if is_automated(request.headers.get("user-agent")):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Kontaktdaten gibt es nur auf der Seite selbst.")
+    person_contact_limiter.check(request)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Robots-Tag"] = "noindex"
+    s = _person_statement(slug, store, accounts)
+    return cast(PersonContacts, {"contacts": [c for c in (s or {}).get("contacts", []) if c["kind"] != "web"]})
 
 
 @router.get("/person/{slug}/speeches")

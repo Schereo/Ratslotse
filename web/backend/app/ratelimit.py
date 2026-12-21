@@ -128,6 +128,9 @@ client_error_limiter = RateLimiter(max_calls=20, window_seconds=300)
 # for a loop. The page forwards the reader's address (X-Forwarded-For) —
 # without it every guest would share the bucket of the Next server.
 public_search_limiter = RateLimiter(max_calls=60, window_seconds=300)
+#: E-mail and phone on the person page: plenty for somebody who looks up a few
+#: council members, too few to collect everybody's.
+person_contact_limiter = RateLimiter(max_calls=10, window_seconds=3600)
 login_limiter = RateLimiter(max_calls=10, window_seconds=60)
 # Fehlgeschlagene Anmeldungen je KONTO (die Adresse aus dem Formular). Die
 # Bremse oben zählt je Netzadresse; wer von vielen Adressen aus gegen EIN
