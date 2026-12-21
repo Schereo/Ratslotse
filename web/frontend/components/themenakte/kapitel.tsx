@@ -1,0 +1,177 @@
+"use client";
+
+// „Zum Weiterlesen“: one tile per chapter with its picture; a chosen one
+// opens across the page, right below its row.
+
+import { useEffect, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { bildSrc, extern, QuellenListe, TextMitZitaten, Titel, Verweis, Zitate, type Kapitel, type Themenakte } from "./bausteine";
+
+/** The face of a tile: the picture of the chapter or, without one, its most
+ *  telling figure. Only real pictures (a page of an attachment, a freely
+ *  licensed photo); the opened chapter names and credits them. */
+function Kachelbild({ akte, k, auf }: { akte: Themenakte; k: Kapitel; auf: boolean }) {
+  const [kaputt, setKaputt] = useState(false);
+  const form = cn("block aspect-[16/10.5] w-full overflow-hidden rounded-2xl transition-shadow group-focus-visible/fach:ring-2 group-focus-visible/fach:ring-primary group-focus-visible/fach:ring-offset-2 group-focus-visible/fach:ring-offset-background",
+    auf ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "group-hover/fach:shadow-md");
+  if (k.bild && !kaputt) {
+    return (
+      <span className={cn(form, "border border-border", k.bild.hell ? "bg-white" : "bg-muted")}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={bildSrc(akte, k.bild, 640)} alt="" loading="lazy" onError={() => setKaputt(true)}
+          className="h-full w-full object-cover transition-transform duration-300 group-hover/fach:scale-[1.03] motion-reduce:transition-none" />
+      </span>
+    );
+  }
+  return (
+    <span className={cn(form, "hh-seitenbuehne flex flex-col justify-end p-3.5 @4xl/thema:p-5")}>
+      {k.fakt && (
+        <>
+          <span className="font-display text-[1.375rem] font-bold leading-none tracking-tight text-primary @4xl/thema:text-[1.75rem] @6xl/thema:text-[2rem]">{k.fakt.value}</span>
+          <span className="mt-1.5 text-pretty text-xs leading-snug text-foreground @4xl/thema:text-sm @4xl/thema:leading-snug">{k.fakt.label}</span>
+        </>
+      )}
+    </span>
+  );
+}
+
+/** The picture of a chapter, first in its text: a photo or a page of an
+ *  attachment, below it what it shows and whose it is. */
+function KapitelBild({ akte, bild }: { akte: Themenakte; bild: NonNullable<Kapitel["bild"]> }) {
+  const [kaputt, setKaputt] = useState(false);
+  if (kaputt) return null;
+  const n = bild.nachweis;
+  return (
+    <figure className="mb-6 break-inside-avoid">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={bildSrc(akte, bild, 1280)}
+        srcSet={`${bildSrc(akte, bild, 640)} 640w, ${bildSrc(akte, bild, 1280)} 1280w`}
+        sizes="(min-width: 1280px) 520px, (min-width: 850px) 40vw, 100vw" alt={bild.alt} loading="lazy"
+        onError={() => setKaputt(true)}
+        // One column between phone and desktop: a flatter cut, or the picture fills the screen.
+        className={cn("aspect-[3/2] w-full rounded-2xl border border-border @md/thema:aspect-[2/1] @4xl/thema:aspect-[3/2]",
+          bild.hell ? "bg-white object-contain" : "bg-muted object-cover")} />
+      <figcaption className="mt-2 text-pretty text-meta text-muted-foreground">
+        <span aria-hidden>{bild.alt}. </span>
+        {n && (n.href
+          ? (
+            <Verweis href={n.href} className="underline decoration-border underline-offset-2 hover:text-primary hover:decoration-primary">
+              {n.text}{extern(n.href) && <span className="sr-only"> (öffnet in neuem Tab)</span>}
+            </Verweis>
+          ) : n.text)}
+      </figcaption>
+    </figure>
+  );
+}
+
+/** The text of a chapter — its parts with the source chips at each
+ *  statement — and the folded list of its sources. */
+function KapitelText({ akte, k }: { akte: Themenakte; k: Kapitel }) {
+  return (
+    <>
+      {/* Columns, not a grid: parts differ in length, and a grid would leave
+          a hole next to every short one. */}
+      <div className={cn("gap-x-12", (k.teile.length > 1 || k.bild) && "@4xl/thema:columns-2")}>
+        {k.bild && <KapitelBild akte={akte} bild={k.bild} />}
+        {k.teile.map((t, i) => {
+          // A table from one source names it once, below — not on every row.
+          const zeilenZitate = t.zeilen.flatMap((z) => z.quellen ?? [])
+            .filter((z, j, alle) => alle.findIndex((x) => x.nr === z.nr && x.seite === z.seite) === j);
+          return (
+            <div key={t.title ?? i} className={cn("mb-6 min-w-0 last:mb-0", t.zeilen.length > 0 && "break-inside-avoid")}>
+              {t.title && <h4 className="break-after-avoid font-display text-lg font-bold leading-tight text-foreground">{t.title}</h4>}
+              {t.stuecke.length > 0 && (
+                <p className={cn("text-pretty text-lese text-foreground [orphans:3] [widows:3]", t.title && "mt-1.5")}>
+                  <TextMitZitaten stuecke={t.stuecke} quellen={k.quellen} />
+                </p>
+              )}
+              {t.zeilen.length > 0 && (
+                <>
+                  <dl className="mt-3 divide-y divide-border rounded-xl border border-border bg-background/60">
+                    {t.zeilen.map((z) => (
+                      <div key={z.label} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-0.5 px-3.5 py-2">
+                        <dt className="min-w-0 text-sm text-foreground">{z.label}</dt>
+                        <dd className="text-sm font-semibold tabular-nums text-foreground">{z.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {zeilenZitate.length > 0 && (
+                    <p className="mt-1.5 text-meta text-muted-foreground">Quelle <Zitate zitate={zeilenZitate} quellen={k.quellen} /></p>
+                  )}
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <QuellenListe id={`kapitel-${k.key}-quellen`} quellen={k.quellen} className="mt-5 border-t border-border pt-1.5" />
+    </>
+  );
+}
+
+/** The depth below the overview: chapters, each with the question a reader
+ *  brings. Written by hand from the documents named below each chapter
+ *  (council/themenakten.py) — nothing generated. One is open at a time; all
+ *  texts are in the document either way, a crawler reads them. */
+export function Weiterlesen({ akte }: { akte: Themenakte }) {
+  const kapitel = akte.kapitel ?? [];
+  const [offen, setOffen] = useState<string | null>(null);
+  const zeige = (key: string) => requestAnimationFrame(() =>
+    document.getElementById(`kapitel-${key}-text`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+  // A link to „#kapitel-bund“ opens that chapter — on arrival and when a
+  // block of „Worum es geht“ points down to it.
+  useEffect(() => {
+    const oeffnen = () => {
+      const key = window.location.hash.replace(/^#kapitel-/, "");
+      if (key && kapitel.some((k) => k.key === key)) { setOffen(key); zeige(key); }
+    };
+    oeffnen();
+    window.addEventListener("hashchange", oeffnen);
+    return () => window.removeEventListener("hashchange", oeffnen);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  if (kapitel.length === 0) return null;
+  const waehle = (key: string) => {
+    const neu = offen === key ? null : key;
+    setOffen(neu);
+    if (neu) zeige(neu);
+  };
+  const drei = kapitel.length === 3;
+  return (
+    <section id="kapitel" aria-labelledby="themenakte-kapitel" className="scroll-mt-20">
+      <Titel id="themenakte-kapitel" angabe={akte.kapitel_stand_label && `Stand ${akte.kapitel_stand_label}`}>Zum Weiterlesen</Titel>
+      {/* Tile and text are both cells of the grid (`contents`), the text
+          across all columns; the dense flow lets the tiles after it close the
+          row above, so the text stands right below the row of its tile. */}
+      <ul className={cn("grid grid-flow-row-dense grid-cols-2 gap-x-3.5 gap-y-6 @4xl/thema:gap-x-5 @4xl/thema:gap-y-9",
+        drei ? "@3xl/thema:grid-cols-3" : "@4xl/thema:grid-cols-4")}>
+        {kapitel.map((k, i) => {
+          const auf = offen === k.key;
+          return (
+            <li key={k.key} className="contents">
+              <button type="button" id={`kapitel-${k.key}`} onClick={() => waehle(k.key)} aria-expanded={auf} aria-controls={`kapitel-${k.key}-text`}
+                className={cn("group/fach flex min-w-0 scroll-mt-20 flex-col text-left outline-none",
+                  // Three tiles in two columns: the last one takes the row.
+                  drei && i === 2 && "col-span-2 @3xl/thema:col-span-1 [&>:first-child]:aspect-[16/6] @3xl/thema:[&>:first-child]:aspect-[16/10.5]")}>
+                <Kachelbild akte={akte} k={k} auf={auf} />
+                <span className="mt-2.5 flex w-full items-start gap-1.5 @4xl/thema:mt-3.5">
+                  <span className={cn("min-w-0 flex-1 text-pretty hyphens-auto [hyphenate-limit-chars:15_6_5] font-display text-base font-bold leading-tight group-hover/fach:text-primary @4xl/thema:text-[1.1875rem]", auf ? "text-primary" : "text-foreground")}>{k.title}</span>
+                  <ChevronDown className={cn("mt-0.5 h-4 w-4 shrink-0 text-primary transition-transform", auf && "rotate-180")} aria-hidden />
+                </span>
+                {/* On a phone the question waits in the opened text: eight tiles stay two screens. */}
+                <span className="mt-1 hidden text-pretty text-[0.9375rem] leading-normal text-muted-foreground @3xl/thema:block">{k.frage}</span>
+              </button>
+              <div id={`kapitel-${k.key}-text`} hidden={!auf}
+                className="col-span-full min-w-0 scroll-mb-6 scroll-mt-20 rounded-[20px] border border-border bg-card px-4 pb-3 pt-5 shadow-sm @4xl/thema:rounded-3xl @4xl/thema:px-8 @4xl/thema:pb-4 @4xl/thema:pt-7">
+                <h3 className="font-display text-xl font-bold leading-tight text-foreground @4xl/thema:text-2xl">{k.title}</h3>
+                <p className="mb-5 mt-1 text-pretty text-[0.9375rem] text-muted-foreground">{k.frage}</p>
+                <KapitelText akte={akte} k={k} />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

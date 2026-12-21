@@ -63,11 +63,27 @@ _Q_ENTWICKLUNG_2018 = ChapterSource("entwicklung2018", "v:18/0737")
 _Q_PM = ChapterSource("pm2026", url=_PM_STILLER_WEG, label="Stadt Oldenburg · 25.08.2026",
                       title="Quartierserneuerung am Stillen Weg macht große Fortschritte")
 
+# The documents carry no picture of the houses; these two are freely licensed
+# photos from Wikimedia Commons (council/themenbilder/QUELLEN.md).
+_BILD_DONNERSCHWEE = DossierImage(
+    0, 0, "Doppelhäuser der Klävemann-Stiftung an der Donnerschweer Straße",
+    file="klaevemann-donnerschweer-strasse",
+    credit="Foto: JoachimKohler-HB, CC BY-SA 4.0, Ausschnitt",
+    credit_url="https://commons.wikimedia.org/wiki/File:Donnerschweer_Str._146-148_in_Oldenburg_(2024).jpg",
+    caption="Donnerschwee")
+_BILD_SCHRAMPERWEG = DossierImage(
+    0, 0, "Siedlungshäuser der Klävemann-Stiftung am Schramperweg",
+    file="klaevemann-schramperweg",
+    credit="Foto: Klaevemann, CC BY-SA 3.0, Ausschnitt",
+    credit_url="https://commons.wikimedia.org/wiki/File:Stifth%C3%A4user_Schramperweg.JPG",
+    caption="Schramperweg")
+
 _KAPITEL = (
     Chapter(
         key="stiftung",
         title="Stiftung, Satzung und Aufsicht",
         question="Wem gehört die Stiftung, wofür ist sie da, und wer entscheidet über sie?",
+        fact=("1871", "Testament von Carl Hermann Klävemann"),
         parts=(
             ChapterPart("Das Vermächtnis", (
                 "Carl Hermann Klävemann bestimmte in seinem Testament vom 12. Juni 1871 "
@@ -138,6 +154,7 @@ _KAPITEL = (
         key="bestand",
         title="Wohnungen, Mieten und Denkmalschutz",
         question="Was besitzt die Stiftung, wie hoch sind die Mieten, und was steht unter Denkmalschutz?",
+        image=_BILD_SCHRAMPERWEG,
         parts=(
             ChapterPart("Der Bestand", (
                 "Die Häuser der Stiftung sind über fast das ganze Stadtgebiet verteilt, meist in "
@@ -188,6 +205,7 @@ _KAPITEL = (
         key="neubau",
         title="Neubau in Nadorst und Finanzierung",
         question="Was baut die Stiftung am Stillen Weg, und wie bezahlt sie es?",
+        fact=("62", "Wohnungen in den vier Neubauten des ersten Bauabschnitts"),
         parts=(
             ChapterPart("Der erste Anlauf", (
                 "2011 plante die Stiftung 70 bis 80 neue Wohnungen im Quartier Nadorst, auch als "
@@ -258,6 +276,7 @@ _KAPITEL = (
         key="streit",
         title="Verkäufe, Beteiligung und Öffentlichkeit",
         question="Warum verkauft die Stiftung Häuser, und worüber streitet der Rat?",
+        fact=("Oktober 2026", "Bieterverfahren für die Paul-Klee-Straße 4"),
         parts=(
             ChapterPart("Warum verkauft wird", (
                 "Die Satzung erlaubt den Verkauf einzelner Immobilien, wenn der Erlös wieder in "
@@ -339,18 +358,7 @@ THEMENAKTE = Themenakte(
         "Eine Stiftung von 1871, die in Oldenburg Wohnungen zu niedrigen Mieten vermietet. "
         "Verwaltet wird sie von der Stadt."
     ),
-    # The documents carry no picture of the houses; these two are freely
-    # licensed photos from Wikimedia Commons (council/themenbilder/QUELLEN.md).
-    images=(
-        DossierImage(0, 0, "Doppelhäuser der Klävemann-Stiftung an der Donnerschweer Straße",
-                     file="klaevemann-donnerschweer-strasse",
-                     credit="Foto: JoachimKohler-HB, CC BY-SA 4.0, Ausschnitt",
-                     credit_url="https://commons.wikimedia.org/wiki/File:Donnerschweer_Str._146-148_in_Oldenburg_(2024).jpg"),
-        DossierImage(0, 0, "Siedlungshäuser der Klävemann-Stiftung am Schramperweg",
-                     file="klaevemann-schramperweg",
-                     credit="Foto: Klaevemann, CC BY-SA 3.0, Ausschnitt",
-                     credit_url="https://commons.wikimedia.org/wiki/File:Stifth%C3%A4user_Schramperweg.JPG"),
-    ),
+    images=(_BILD_DONNERSCHWEE, _BILD_SCHRAMPERWEG),
     public_summary=(
         "Die Klävemann-Stiftung vermietet Wohnungen an Menschen mit geringem Einkommen. Sie ist "
         "rechtlich selbstständig und gehört nicht der Stadt, wird aber von Rat und Verwaltung "
@@ -414,7 +422,7 @@ THEMENAKTE = Themenakte(
         # insgesamt eine Wohnfläche von 21.003 m²".
         KeyFigure(
             value="306", unit="Wohnungen",
-            label="gehören der Stiftung, die meisten mit mehr als 50 m²",
+            label="gehören der Stiftung, die meisten mit mehr als 50\u00a0m²",
             matter_key=_M_ABSCHLUSS_2025, kind="shares",
             source_note="Rechenschaftsbericht 2025, Seite 65", document_id=_BERICHT_2025, page=65,
             note="Stand Ende 2025, zusammen 21.003 m² Wohnfläche.",
@@ -502,6 +510,12 @@ THEMENAKTE = Themenakte(
         "Wie ist der Stand beim Neubau am Stillen Weg?",
         "Warum verkauft die Klävemann-Stiftung einzelne Häuser?",
     ),
+    beispielfragen_kurz=(
+        "Wie hoch sind die Mieten?",
+        "Wie steht es um den Neubau am Stillen Weg?",
+        "Warum werden Häuser verkauft?",
+    ),
+    frage_zu="zur Stiftung",
     aliases=(
         "Klävemann-Stiftung",
         "Klävemannstiftung",
@@ -587,6 +601,15 @@ THEMENAKTE = Themenakte(
         _M_ABSCHLUSS_2025,
         _M_PAUL_KLEE,
         _M_SACHSTAND_2026,
+    ),
+    stations=(
+        (_M_SATZUNG, "Neue Satzung"),
+        ("v:16/0354", "Mieterbeirat soll gewählt werden"),
+        ("v:17/0650", "Bericht zum Neubau in Nadorst"),
+        (_M_KUHLENWEG, "Zwei Häuser im Quartier Kuhlenweg zum Verkauf"),
+        ("v:24/0412", "Nachtragshaushalt für den vierten Neubau"),
+        (_M_SACHSTAND_2026, "Bericht zu preiswerten Wohnungen"),
+        (_M_PAUL_KLEE, "Paul-Klee-Straße 4 zum Verkauf"),
     ),
     include_matter_keys={
         _M_HAUSHALT_2027: ManualOverride(

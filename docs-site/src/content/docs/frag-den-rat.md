@@ -277,11 +277,15 @@ entity route `/council/thema?slug=<page_slug>` without introducing a new URL.
   when `themenseiten` is off, the key is unknown, or the dossier has not been
   materialized (`council/themenakten.py::load_dossier` with
   `allow_compute=False`). Delivers ready-to-render metadata (`key`,
-  `page_slug`, `title`, `description`, `stand`, counts), milestones from
-  `key_matter_keys` (authoritative decision per matter via
-  `_primary_decision`, newest first, with outcome labels and existing
-  summaries), uncapped subtopic lists of public decisions, open templates and
-  press releases (speeches as counts only), and curated `beispielfragen`.
+  `page_slug`, `title`, `description`, `stand`, counts), the years of the topic
+  (`zeitstrahl`: what happened outside the council and in it — the council's
+  side from `stations` ⊂ `key_matter_keys`, with the authoritative decision
+  per matter via `_primary_decision` and its outcome), what every party
+  answered to the curated questions (`fraktionen`), the chapters with their
+  sources, uncapped subtopic lists of public decisions, open templates and
+  press releases, and curated `beispielfragen`. The outline on the map is
+  drawn by hand (`site`) or taken from the city's development plans
+  (`site_plan`, table `council_bplan_outlines`).
   Non-public agenda items and non-public deliberations (`is_public = 0`) are
   excluded. No LLM calls are performed.
 - **Linking metadata:** `GET /api/council/entity/{slug}` and

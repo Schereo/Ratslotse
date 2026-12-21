@@ -44651,7 +44651,7 @@
         "type": "object"
       },
       "ThemenakteBild": {
-        "description": "One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.",
+        "description": "One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.\n``v`` changes with the picture behind the number and belongs in the\naddress (``&v=``), because the browser keeps the answer for a month.",
         "properties": {
           "alt": {
             "title": "Alt",
@@ -44660,6 +44660,13 @@
           "hell": {
             "title": "Hell",
             "type": "boolean"
+          },
+          "kurz": {
+            "title": "Kurz",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "nachweis": {
             "description": "Who made the pictures and which template carries them — or, at one\npicture, its author and licence with the address of its source.",
@@ -44689,11 +44696,17 @@
           "nr": {
             "title": "Nr",
             "type": "integer"
+          },
+          "v": {
+            "title": "V",
+            "type": "string"
           }
         },
         "required": [
           "nr",
+          "v",
           "alt",
+          "kurz",
           "hell",
           "nachweis"
         ],
@@ -44794,6 +44807,13 @@
             "title": "Beispielfragen",
             "type": "array"
           },
+          "beispielfragen_kurz": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Beispielfragen Kurz",
+            "type": "array"
+          },
           "bilder": {
             "items": {
               "$ref": "#/components/schemas/ThemenakteBild"
@@ -44881,8 +44901,15 @@
             "title": "Description",
             "type": "string"
           },
+          "frage_zu": {
+            "title": "Frage Zu",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "fraktionen": {
-            "description": "„Stimmen aus dem Rat“: the parties and groups across all debates of\nthe reading register (``debatten``, ``von``–``bis`` as years).",
+            "description": "„Wer wofür stand“: the parties and groups across all debates of the\nreading register (``debatten``, ``von``–``bis`` as years), and the\ncouncil's questions they answered (``fragen``; empty where none are\ncurated).",
             "properties": {
               "bis": {
                 "title": "Bis",
@@ -44891,6 +44918,13 @@
               "debatten": {
                 "title": "Debatten",
                 "type": "integer"
+              },
+              "fragen": {
+                "items": {
+                  "$ref": "#/components/schemas/ThemenakteParteiFrage"
+                },
+                "title": "Fragen",
+                "type": "array"
               },
               "gruppen": {
                 "items": {
@@ -44908,6 +44942,7 @@
               "debatten",
               "von",
               "bis",
+              "fragen",
               "gruppen"
             ],
             "title": "ThemenakteParteien",
@@ -45006,7 +45041,7 @@
             "type": "array"
           },
           "lage": {
-            "description": "The place of a topic page, drawn by hand: the centre and the outline.\nHas the shape of ``EntityGeo``, with the outline spelled out.",
+            "description": "The place of a topic page: the centre and the outline, drawn by hand\nor taken from a development plan. Has the shape of ``EntityGeo``, with the\noutline spelled out.",
             "properties": {
               "geojson": {
                 "$ref": "#/components/schemas/ThemenakteUmriss"
@@ -45014,6 +45049,13 @@
               "lat": {
                 "title": "Lat",
                 "type": "number"
+              },
+              "legende": {
+                "title": "Legende",
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "lon": {
                 "title": "Lon",
@@ -45023,7 +45065,8 @@
             "required": [
               "lat",
               "lon",
-              "geojson"
+              "geojson",
+              "legende"
             ],
             "title": "ThemenakteLage",
             "type": [
@@ -45038,13 +45081,6 @@
               "null"
             ]
           },
-          "meilensteine": {
-            "items": {
-              "$ref": "#/components/schemas/ThemenakteMeilenstein"
-            },
-            "title": "Meilensteine",
-            "type": "array"
-          },
           "page_slug": {
             "title": "Page Slug",
             "type": "string"
@@ -45056,8 +45092,19 @@
             "title": "Phasen",
             "type": "array"
           },
+          "projekt_label": {
+            "title": "Projekt Label",
+            "type": "string"
+          },
           "stand": {
             "title": "Stand",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stand_aktuell": {
+            "title": "Stand Aktuell",
             "type": [
               "string",
               "null"
@@ -45084,19 +45131,19 @@
             "title": "Steckbrief",
             "type": "array"
           },
-          "streitpunkte": {
-            "items": {
-              "$ref": "#/components/schemas/ThemenakteStreitpunkt"
-            },
-            "title": "Streitpunkte",
-            "type": "array"
-          },
           "teilthemen": {
             "items": {
               "$ref": "#/components/schemas/ThemenakteTeilthema"
             },
             "title": "Teilthemen",
             "type": "array"
+          },
+          "titelbild": {
+            "title": "Titelbild",
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "title": {
             "title": "Title",
@@ -45111,6 +45158,13 @@
           },
           "zaehler": {
             "$ref": "#/components/schemas/ThemenakteZaehler"
+          },
+          "zeitstrahl": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteStrahlJahr"
+            },
+            "title": "Zeitstrahl",
+            "type": "array"
           }
         },
         "required": [
@@ -45122,7 +45176,9 @@
           "stand_label",
           "leitsatz",
           "status_label",
+          "stand_aktuell",
           "bilder",
+          "titelbild",
           "bildnachweis",
           "lage",
           "kurzfassung",
@@ -45135,13 +45191,15 @@
           "kennzahlen",
           "debatte",
           "fraktionen",
-          "streitpunkte",
+          "zeitstrahl",
+          "projekt_label",
           "verschiebungen",
           "zaehler",
           "grundlage",
-          "meilensteine",
           "teilthemen",
-          "beispielfragen"
+          "beispielfragen",
+          "beispielfragen_kurz",
+          "frage_zu"
         ],
         "title": "ThemenakteDetail",
         "type": "object"
@@ -45562,11 +45620,30 @@
         "title": "ThemenakteGrundlagePosition",
         "type": "object"
       },
+      "ThemenakteKachelFakt": {
+        "description": "What a chapter tile shows where there is no picture: one short figure\nor date from the chapter's text and what it says.",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "ThemenakteKachelFakt",
+        "type": "object"
+      },
       "ThemenakteKapitel": {
-        "description": "One chapter of \"Tiefer einlesen\": the question a reader brings and the\ncurated answer, each statement with the numbers of its public sources.",
+        "description": "One chapter of \"Zum Weiterlesen\": the question a reader brings and the\ncurated answer, each statement with the numbers of its public sources.\n``bild`` fills the tile and heads the opened chapter; without one the\ntile shows ``fakt``.",
         "properties": {
           "bild": {
-            "description": "One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.",
+            "description": "One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.\n``v`` changes with the picture behind the number and belongs in the\naddress (``&v=``), because the browser keeps the answer for a month.",
             "properties": {
               "alt": {
                 "title": "Alt",
@@ -45575,6 +45652,13 @@
               "hell": {
                 "title": "Hell",
                 "type": "boolean"
+              },
+              "kurz": {
+                "title": "Kurz",
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "nachweis": {
                 "description": "Who made the pictures and which template carries them — or, at one\npicture, its author and licence with the address of its source.",
@@ -45604,11 +45688,17 @@
               "nr": {
                 "title": "Nr",
                 "type": "integer"
+              },
+              "v": {
+                "title": "V",
+                "type": "string"
               }
             },
             "required": [
               "nr",
+              "v",
               "alt",
+              "kurz",
               "hell",
               "nachweis"
             ],
@@ -45618,16 +45708,31 @@
               "null"
             ]
           },
+          "fakt": {
+            "description": "What a chapter tile shows where there is no picture: one short figure\nor date from the chapter's text and what it says.",
+            "properties": {
+              "label": {
+                "title": "Label",
+                "type": "string"
+              },
+              "value": {
+                "title": "Value",
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "label"
+            ],
+            "title": "ThemenakteKachelFakt",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "frage": {
             "title": "Frage",
             "type": "string"
-          },
-          "gruppe": {
-            "title": "Gruppe",
-            "type": [
-              "string",
-              "null"
-            ]
           },
           "key": {
             "title": "Key",
@@ -45650,22 +45755,14 @@
           "title": {
             "title": "Title",
             "type": "string"
-          },
-          "zeichen": {
-            "title": "Zeichen",
-            "type": [
-              "string",
-              "null"
-            ]
           }
         },
         "required": [
           "key",
           "title",
           "frage",
-          "gruppe",
-          "zeichen",
           "bild",
+          "fakt",
           "teile",
           "quellen"
         ],
@@ -45911,7 +46008,7 @@
         "type": "object"
       },
       "ThemenakteLage": {
-        "description": "The place of a topic page, drawn by hand: the centre and the outline.\nHas the shape of ``EntityGeo``, with the outline spelled out.",
+        "description": "The place of a topic page: the centre and the outline, drawn by hand\nor taken from a development plan. Has the shape of ``EntityGeo``, with the\noutline spelled out.",
         "properties": {
           "geojson": {
             "$ref": "#/components/schemas/ThemenakteUmriss"
@@ -45919,6 +46016,13 @@
           "lat": {
             "title": "Lat",
             "type": "number"
+          },
+          "legende": {
+            "title": "Legende",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "lon": {
             "title": "Lon",
@@ -45928,7 +46032,8 @@
         "required": [
           "lat",
           "lon",
-          "geojson"
+          "geojson",
+          "legende"
         ],
         "title": "ThemenakteLage",
         "type": "object"
@@ -45957,108 +46062,40 @@
         "title": "ThemenakteLink",
         "type": "object"
       },
-      "ThemenakteMeilenstein": {
-        "description": "One key milestone from ``key_matter_keys`` (newest first).",
-        "properties": {
-          "committee": {
-            "title": "Committee",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "date": {
-            "title": "Date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "date_label": {
-            "title": "Date Label",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "decision_id": {
-            "title": "Decision Id",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "href": {
-            "title": "Href",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "matter_key": {
-            "title": "Matter Key",
-            "type": "string"
-          },
-          "outcome": {
-            "title": "Outcome",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "outcome_label": {
-            "title": "Outcome Label",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "summary": {
-            "title": "Summary",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "template_number": {
-            "title": "Template Number",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "vote_label": {
-            "title": "Vote Label",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "matter_key",
-          "date",
-          "date_label",
-          "committee",
-          "title",
-          "outcome",
-          "outcome_label",
-          "vote_label",
-          "summary",
-          "decision_id",
-          "template_number",
-          "href"
-        ],
-        "title": "ThemenakteMeilenstein",
-        "type": "object"
-      },
       "ThemenaktePartei": {
         "description": "One party or group on a topic page: in how many debates it spoke\n(``anzahl``, ``von``–``bis`` as years), its position by hand where the\ndossier has one, and its newest lines. ``weitere``: how many more lines\n``GET …/themenakte/{key}/stimmen`` holds.",
         "properties": {
+          "antworten": {
+            "items": {
+              "description": "One cell of \"Wer wofür stand\": for it, in part or open, critical.",
+              "properties": {
+                "art": {
+                  "enum": [
+                    "yes",
+                    "partly",
+                    "no"
+                  ],
+                  "title": "Art",
+                  "type": "string"
+                },
+                "text": {
+                  "title": "Text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "art",
+                "text"
+              ],
+              "title": "ThemenakteParteiAntwort",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "title": "Antworten",
+            "type": "array"
+          },
           "anzahl": {
             "title": "Anzahl",
             "type": "integer"
@@ -46068,22 +46105,25 @@
             "type": "string"
           },
           "haltung": {
-            "description": "A party's position across the years, written by hand, with the pages\nof the minutes it rests on.",
+            "description": "A party's position across the years, written by hand, each statement\nwith the page of the minutes it rests on.",
             "properties": {
               "quellen": {
                 "items": {
-                  "$ref": "#/components/schemas/ThemenakteQuelle"
+                  "$ref": "#/components/schemas/ThemenakteKapitelQuelle"
                 },
                 "title": "Quellen",
                 "type": "array"
               },
-              "text": {
-                "title": "Text",
-                "type": "string"
+              "stuecke": {
+                "items": {
+                  "$ref": "#/components/schemas/ThemenakteKapitelStueck"
+                },
+                "title": "Stuecke",
+                "type": "array"
               }
             },
             "required": [
-              "text",
+              "stuecke",
               "quellen"
             ],
             "title": "ThemenakteParteiHaltung",
@@ -46123,21 +46163,24 @@
           "von",
           "bis",
           "haltung",
+          "antworten",
           "zeilen",
           "weitere"
         ],
         "title": "ThemenaktePartei",
         "type": "object"
       },
-      "ThemenakteParteiHaltung": {
-        "description": "A party's position across the years, written by hand, with the pages\nof the minutes it rests on.",
+      "ThemenakteParteiAntwort": {
+        "description": "One cell of \"Wer wofür stand\": for it, in part or open, critical.",
         "properties": {
-          "quellen": {
-            "items": {
-              "$ref": "#/components/schemas/ThemenakteQuelle"
-            },
-            "title": "Quellen",
-            "type": "array"
+          "art": {
+            "enum": [
+              "yes",
+              "partly",
+              "no"
+            ],
+            "title": "Art",
+            "type": "string"
           },
           "text": {
             "title": "Text",
@@ -46145,7 +46188,56 @@
           }
         },
         "required": [
-          "text",
+          "art",
+          "text"
+        ],
+        "title": "ThemenakteParteiAntwort",
+        "type": "object"
+      },
+      "ThemenakteParteiFrage": {
+        "description": "One column of \"Wer wofür stand\": a question the council had to answer\nand how it ended.",
+        "properties": {
+          "ausgang": {
+            "title": "Ausgang",
+            "type": "string"
+          },
+          "frage": {
+            "title": "Frage",
+            "type": "string"
+          },
+          "jahr": {
+            "title": "Jahr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jahr",
+          "frage",
+          "ausgang"
+        ],
+        "title": "ThemenakteParteiFrage",
+        "type": "object"
+      },
+      "ThemenakteParteiHaltung": {
+        "description": "A party's position across the years, written by hand, each statement\nwith the page of the minutes it rests on.",
+        "properties": {
+          "quellen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteKapitelQuelle"
+            },
+            "title": "Quellen",
+            "type": "array"
+          },
+          "stuecke": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteKapitelStueck"
+            },
+            "title": "Stuecke",
+            "type": "array"
+          }
+        },
+        "required": [
+          "stuecke",
           "quellen"
         ],
         "title": "ThemenakteParteiHaltung",
@@ -46216,7 +46308,7 @@
         "type": "object"
       },
       "ThemenakteParteien": {
-        "description": "„Stimmen aus dem Rat“: the parties and groups across all debates of\nthe reading register (``debatten``, ``von``–``bis`` as years).",
+        "description": "„Wer wofür stand“: the parties and groups across all debates of the\nreading register (``debatten``, ``von``–``bis`` as years), and the\ncouncil's questions they answered (``fragen``; empty where none are\ncurated).",
         "properties": {
           "bis": {
             "title": "Bis",
@@ -46225,6 +46317,13 @@
           "debatten": {
             "title": "Debatten",
             "type": "integer"
+          },
+          "fragen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteParteiFrage"
+            },
+            "title": "Fragen",
+            "type": "array"
           },
           "gruppen": {
             "items": {
@@ -46242,6 +46341,7 @@
           "debatten",
           "von",
           "bis",
+          "fragen",
           "gruppen"
         ],
         "title": "ThemenakteParteien",
@@ -46433,97 +46533,33 @@
         "title": "ThemenakteStimmen",
         "type": "object"
       },
-      "ThemenakteStreitSeite": {
-        "description": "One answer to the disputed question and the groups that gave it.",
+      "ThemenakteStrahlEintrag": {
+        "description": "One entry of the timeline. ``wann`` leaves out the year of a past\nentry (it stands on the axis): \"April\", \"Rat, 29.06.\"; a planned one says\nwhen it is expected. ``zusatz``: outcome and vote, or a note.",
         "properties": {
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "stimmen": {
-            "items": {
-              "$ref": "#/components/schemas/ThemenakteStreitStimme"
-            },
-            "title": "Stimmen",
-            "type": "array"
-          }
-        },
-        "required": [
-          "label",
-          "stimmen"
-        ],
-        "title": "ThemenakteStreitSeite",
-        "type": "object"
-      },
-      "ThemenakteStreitStimme": {
-        "description": "One council group in a dispute: its stance in one curated sentence and\nthe page of the minutes that records it.",
-        "properties": {
-          "party": {
-            "title": "Party",
-            "type": "string"
-          },
-          "quelle": {
-            "$ref": "#/components/schemas/ThemenakteQuelle"
-          },
-          "text": {
-            "title": "Text",
-            "type": "string"
-          }
-        },
-        "required": [
-          "party",
-          "text",
-          "quelle"
-        ],
-        "title": "ThemenakteStreitStimme",
-        "type": "object"
-      },
-      "ThemenakteStreitpunkt": {
-        "description": "One disputed question: who answered it how in one session\n(``source_label``: \"Rat · 26.06.2023\"), and what has been decided since.",
-        "properties": {
-          "frage": {
-            "title": "Frage",
-            "type": "string"
+          "geplant": {
+            "title": "Geplant",
+            "type": "boolean"
           },
           "href": {
             "title": "Href",
-            "type": "string"
-          },
-          "kapitel": {
-            "description": "The reading chapter that goes deeper into a block (anchor ``#kapitel-<key>``).",
-            "properties": {
-              "key": {
-                "title": "Key",
-                "type": "string"
-              },
-              "title": {
-                "title": "Title",
-                "type": "string"
-              }
-            },
-            "required": [
-              "key",
-              "title"
-            ],
-            "title": "ThemenakteKapitelVerweis",
             "type": [
-              "object",
+              "string",
               "null"
             ]
           },
-          "seiten": {
-            "items": {
-              "$ref": "#/components/schemas/ThemenakteStreitSeite"
-            },
-            "title": "Seiten",
-            "type": "array"
-          },
-          "source_label": {
-            "title": "Source Label",
+          "title": {
+            "title": "Title",
             "type": "string"
           },
-          "stand": {
-            "title": "Stand",
+          "wann": {
+            "title": "Wann",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zusatz": {
+            "title": "Zusatz",
             "type": [
               "string",
               "null"
@@ -46531,14 +46567,56 @@
           }
         },
         "required": [
-          "frage",
-          "stand",
-          "kapitel",
-          "source_label",
+          "title",
+          "wann",
+          "zusatz",
           "href",
-          "seiten"
+          "geplant"
         ],
-        "title": "ThemenakteStreitpunkt",
+        "title": "ThemenakteStrahlEintrag",
+        "type": "object"
+      },
+      "ThemenakteStrahlJahr": {
+        "description": "One year of the timeline: what happened outside the council\n(``projekt``) and in it (``rat``). ``jahr`` is ``None`` for planned steps\nnobody has named a year for.",
+        "properties": {
+          "aktuell": {
+            "title": "Aktuell",
+            "type": "boolean"
+          },
+          "geplant": {
+            "title": "Geplant",
+            "type": "boolean"
+          },
+          "jahr": {
+            "title": "Jahr",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "projekt": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteStrahlEintrag"
+            },
+            "title": "Projekt",
+            "type": "array"
+          },
+          "rat": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteStrahlEintrag"
+            },
+            "title": "Rat",
+            "type": "array"
+          }
+        },
+        "required": [
+          "jahr",
+          "aktuell",
+          "geplant",
+          "projekt",
+          "rat"
+        ],
+        "title": "ThemenakteStrahlJahr",
         "type": "object"
       },
       "ThemenakteTeilthema": {
@@ -46620,6 +46698,13 @@
             "title": "Art",
             "type": "string"
           },
+          "heute": {
+            "title": "Heute",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "hinweis": {
             "title": "Hinweis",
             "type": [
@@ -46644,6 +46729,7 @@
           "art",
           "hinweis",
           "achse",
+          "heute",
           "schritte"
         ],
         "title": "ThemenakteVerschiebung",
