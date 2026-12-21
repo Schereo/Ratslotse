@@ -30,6 +30,7 @@ Jeder Lauf misst einen Schritt gegen feste Fälle, damit eine Änderung an Promp
 | `eval/run_dossier.py` | Messlauf: Dossier je Vorlage gegen eval/dossier_gold.json (Plan Vorlagen § 7.2). |
 | `eval/run_ergebnis_texte.py` | Kennen die erzeugten Beschlusstexte das Ergebnis? — buchstäbliche Prüfung. |
 | `eval/run_fakten.py` | Fakten-Eval für Lotti und Frag den Rat: Kontextfehler und Modellfehler getrennt. |
+| `eval/run_live_claims.py` | Replay a council session transcript through the live fact-check pipeline. |
 | `eval/run_live_tracker.py` | Live-Verfolgung: Erkennt das Modell, welcher Tagesordnungspunkt gerade läuft? |
 | `eval/run_locations.py` | Ortszuordnung gegen feste positive und negative Goldfälle messen. |
 | `eval/run_motions.py` | Messlauf: Änderungsanträge lesen gegen eval/motions_gold.json (Plan Vorlagen § 7.3). |
@@ -58,4 +59,4 @@ Jeder Lauf misst einen Schritt gegen feste Fälle, damit eine Änderung an Promp
 | `scripts/eval_deep_gold.py` | Gold-Fälle für die Gründliche Recherche: Faktenliste statt A/B-Gefühl. |
 | `scripts/eval_impact.py` | Golden-Set-Prüfung für den Tragweite-Score (RL-U16). |
 
-44 Läufe.
+45 Läufe.

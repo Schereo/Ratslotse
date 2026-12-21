@@ -348,6 +348,7 @@ OHNE_NUTZEREINGABE: frozenset[str] = frozenset({
     # Protokolle, Anlagen, Sitzungs-Mitschnitt
     "minutes_extraction", "attachment_ocr", "speeches", "video_results",
     "livestream_transcript", "live_top_tracker", "live_agenda_changes",
+    "live_claim_gate", "live_claim_detect", "live_claim_check", "live_claim_confirm",
     # Entitäten, Orte, Viertel
     "entity_ner", "entity_duplicates", "entity_description", "decision_places",
     "district_projects",
