@@ -184,6 +184,10 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         pruefen_am="2027-02-01",
         trichter=(
             Trichter("Fragen von der Themenseite", ("ai_question", "themenakte_question")),
+            # How often the page's question block sends a question on to the
+            # open question page (`qa.analyse_topic_question`). A high share
+            # means readers expect the block to answer anything.
+            Trichter("Davon zu einem anderen Thema", ("themenakte_question", "themenakte_question_other")),
         ),
         seiten=("/council/thema",),
         crawler_seiten=("topic",),

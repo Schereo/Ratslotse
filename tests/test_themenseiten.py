@@ -545,3 +545,104 @@ def test_page_foot_counts_only_what_the_register_holds_and_what_is_public():
 
     assert grundlage.counts(_Leer(), key, set()) is None
     assert grundlage.counts(_Store(), "gibts-nicht", alle) is None
+
+
+def _model_says(monkeypatch, content: str) -> list[dict]:
+    """Let the analysis model answer ``content``; returns the calls it got."""
+    from types import SimpleNamespace
+
+    from council import qa
+
+    calls: list[dict] = []
+
+    def chat_complete(**kwargs):
+        calls.append(kwargs)
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=content))])
+
+    qa._ANALYSE_CACHE.clear()
+    monkeypatch.setattr(qa.llm, "chat_complete", chat_complete)
+    return calls
+
+
+def test_topic_page_analysis_reads_the_judgement_and_searches_decisions_only(monkeypatch):
+    """The short analysis of a question asked on a topic page
+    (``qa.analyse_topic_question``): only an explicit ``false`` sends a
+    question away, and its plan must be a VALID one — an invalid plan switches
+    the general press and debate search back on, which cost the whole gain
+    when this was built (21.12.2026)."""
+    from council import qa
+
+    _model_says(monkeypatch, '{"zum_thema": false, "question": "Was kostet das Stadion?", '
+                             '"terms": "Stadion Kosten", "kind": "money", "eng": true}')
+    fremd = qa.analyse_topic_question("Was kostet das Stadion?", topic="Cäcilienbrücke")
+    assert fremd["on_topic"] is False
+    assert (fremd["kind"], fremd["eng"], fremd["variants"]) == ("money", True, [])
+    plan = fremd["rechercheplan"]
+    assert plan["valid"] is True
+    assert qa.research_channel_enabled(plan, "decisions", fallback=False) is True
+    assert qa.research_channel_enabled(plan, "press", fallback=True) is False
+    assert qa.research_channel_enabled(plan, "debates", fallback=True) is False
+
+    # A missing field is a yes: the page must not turn a reader away on a
+    # model that forgot a key.
+    _model_says(monkeypatch, '{"question": "Wann wird gebaut?", "terms": "Baubeginn", "kind": "history"}')
+    assert qa.analyse_topic_question("Wann wird gebaut?", topic="Cäcilienbrücke")["on_topic"] is True
+
+    # No JSON: the caller takes the general analysis.
+    _model_says(monkeypatch, "Das kann ich nicht beurteilen.")
+    assert qa.analyse_topic_question("Wann wird gebaut?", topic="Cäcilienbrücke") is None
+
+
+def test_question_block_sends_another_subject_on_and_lottis_window_does_not(tmp_path, monkeypatch):
+    """Asked in the question block of a topic page (``surface: page``), a
+    question about something else ends with ``done.other_topic`` — no search,
+    nothing stored. A hard exclusion of the dossier gets there without a model
+    call at all."""
+    import json
+
+    from app.deps import get_council_store
+    from app.main import app
+    from council import qa
+
+    store = _build_store(tmp_path)
+    matters.build(store)
+    themenakten.load_dossier(store, themenakten.STADION_KEY)
+    monkeypatch.setenv("FEATURE_FLAGS", "akten-suche,themenakten,themenseiten")
+    app.dependency_overrides[get_council_store] = lambda: store
+    monkeypatch.setattr(qa, "analyse_query", lambda *a, **k: (_ for _ in ()).throw(
+        AssertionError("the general analysis must not run for the question block")))
+
+    def ask(client, question: str, surface: str) -> list[dict]:
+        screen = {"route": "/council/thema", "surface": surface,
+                  "refs": {"slug": "stadion-maastrichter-strasse"}}
+        with client.stream("POST", "/api/council/ask", json={"question": question, "screen": screen}) as r:
+            assert r.status_code == 200
+            text = "".join(r.iter_text())
+        return [json.loads(line[6:]) for line in text.splitlines() if line.startswith("data: ")]
+
+    try:
+        client = TestClient(app)
+        client.post("/api/auth/register", json={
+            "display_name": "Testkonto", "email": "frage@example.org", "password": "password123"})
+
+        calls = _model_says(monkeypatch, '{"zum_thema": false, "question": "Wann tagt der Rat?", '
+                                         '"terms": "Ratssitzung", "kind": "topic"}')
+        events = ask(client, "Wann tagt der Rat das nächste Mal?", "page")
+        assert len(calls) == 1
+        assert not {"sources", "suggestions"} & {e["type"] for e in events}
+        assert events[-1]["other_topic"] is True
+        assert "conversation_id" not in events[-1]
+
+        calls = _model_says(monkeypatch, "{}")
+        events = ask(client, "Was wurde zum Marschwegstadion beschlossen?", "page")
+        assert calls == []
+        assert events[-1].get("other_topic") is True
+
+        # Lotti's window on the same page answers anything: the same question
+        # takes the general path there (which this test forbids, hence the error
+        # event instead of an answer — but never `other_topic`).
+        events = ask(client, "Wann tagt der Rat das nächste Mal?", "lotti")
+        assert not any(e.get("other_topic") for e in events)
+    finally:
+        app.dependency_overrides.pop(get_council_store, None)
+        store.close()

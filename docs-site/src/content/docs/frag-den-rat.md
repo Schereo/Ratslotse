@@ -300,6 +300,20 @@ entity route `/council/thema?slug=<page_slug>` without introducing a new URL.
   `is_excluded_query` (e.g. Marschwegstadion or LzO) remain unaffected. Both
   `council/page_context.py::entity_lines` and `council/qa.py::screen_block`
   include the dossier's title, description and milestones in the page context.
+- **The page's own question block (`screen.surface == "page"`):** Here the
+  documents are fixed, so the general analysis (search variants, research
+  plan) is replaced by a short one, `council/qa.py::analyse_topic_question`
+  (prompt `qa_analysis_topic_page`, reasoning off): the standalone question,
+  terms, kind, `eng`, and whether the question means the topic at all. Its
+  plan searches the decisions only; press releases and speeches come from the
+  dossier. Measured 21.12.2026 on nine questions across the four pages: first
+  word after 2.3 s instead of 4.6 s (median; 2.0–4.9 s against 3.1–7.6 s). If the call fails, the general
+  analysis takes over. A question about another subject — judged by the
+  model, or matching `is_excluded_query` — is not answered there: the stream
+  ends with one sentence and `done.other_topic: true`, nothing is stored, and
+  the page offers the question page with the question carried over (activity
+  `themenakte_question_other`). Lotti's window on the same page is unchanged
+  and answers anything.
 
 ## Ausführliche Recherche
 

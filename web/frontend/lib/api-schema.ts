@@ -31041,7 +31041,7 @@ export interface operations {
              *     - `replace` — ersetzt den bisher gesendeten Text vollständig
              *     - `suggestions` — Anschlussfragen (`questions`)
              *     - `abbruch` — die Antwort wurde abgebrochen
-             *     - `done` — Schluss-Ereignis mit `cited`, `timings`, `conversation_id` und `table_analysis` (je Markdown-Tabelle der Antwort ihre Lesehilfen, `council/report_table.py`)
+             *     - `done` — Schluss-Ereignis mit `cited`, `timings`, `conversation_id` und `table_analysis` (je Markdown-Tabelle der Antwort ihre Lesehilfen, `council/report_table.py`). `other_topic: true`: Die Frage kam aus dem Fragefeld einer Themenseite und meint ein anderes Thema — es wurde nicht gesucht, die Seite führt zur offenen Fragen-Seite
              *     - `error` — die Frage ist fehlgeschlagen (`message`)
              *
              *     Ein Verbindungsabriss ist folgenlos: Der Client kann die Frage neu stellen.
@@ -38912,4 +38912,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 60cc2ea342963d5749afc61b08c92ab7badefcd770bfdbf2e8f9d16269fd207c
+// vertrag-sha256: 2a13e9f6a581158b550532ba894657a7f4faa6bc79911a551abcfa8cbd188353

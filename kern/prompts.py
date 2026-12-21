@@ -2263,6 +2263,40 @@ DEFAULTS: dict[str, dict[str, str]] = {
             'Antworte NUR als JSON: {{"suchen": ["…"]}}'
         ),
     },
+    "qa_analysis_topic_page": {
+        "title": "Frag den Rat – Frage-Analyse auf einer Themenseite",
+        "description": "Der eine Call vor der Suche, wenn von einer kuratierten Themenseite gefragt wird: Die Unterlagen stehen fest, also nur noch eigenständige Frage, Suchbegriffe, Fragetyp — und ob die Frage das Thema der Seite überhaupt meint. Kurz, weil er vor dem ersten Wort der Antwort liegt. Platzhalter: {thema}, {teile}, {verlauf}, {question}.",
+        "template": (
+            "Jemand liest im Ratsarchiv der Stadt Oldenburg die Themenseite „{thema}“ und stellt "
+            "dort eine Frage.{teile}{verlauf} Antworte NUR als JSON:\n"
+            '{{"zum_thema": true/false — false NUR, wenn die Frage eindeutig einen ANDEREN '
+            "Gegenstand meint als das Thema der Seite: ein anderes Vorhaben, eine andere "
+            "Einrichtung, ein anderes Politikfeld oder eine allgemeine Frage an den Rat "
+            "(„Wann tagt der Rat?“; „Was kostet das Stadion?“ auf der Seite einer Brücke). "
+            "true bei allem, was das Thema selbst, seine Teile, Kosten, Beteiligten, Folgen, "
+            "seine Vorgeschichte oder seine unmittelbare Umgebung betrifft, bei Vergleichen "
+            "MIT dem Thema und bei jedem Rückbezug („Was kostet das?“, „Wer ist dafür?“, "
+            '„Wie geht es weiter?“). Im Zweifel true, '
+            '"question": "die Frage als EIGENSTÄNDIGER Fragesatz — löse Rückbezüge wie „das“, '
+            "„dazu“, „dort“, „sie“ mit dem Thema der Seite und dem Gesprächsverlauf auf "
+            "(„Und was kostet das?“ → „Was kostet …?“ mit dem Namen des Themas). Behalte jede "
+            "Präzisierung der Frage (ein Jahr, ein Dokument, ein Detail). Nennt die Frage ihren "
+            'Gegenstand schon selbst: unverändert", '
+            '"terms": "4-8 deutsche Suchbegriffe, Substantive und nahe Synonyme, durch '
+            "Leerzeichen; NIE Wörter der Fragehülle wie Beschluss, Rat, Stadt, Oldenburg, "
+            'aktuell", '
+            '"eng": true/false — true NUR bei einer Punktfrage, die eine einzelne Tatsache '
+            "verlangt: ein Datum, eine Zahl, ein Name, ein Ja/Nein. false bei Überblick, "
+            "Entwicklung, Stand, Meinungen oder mehreren Aspekten. Im Zweifel false, "
+            '"kind": "topic|history|party|money" — history: Werdegang, Chronik oder Stand; '
+            "party: Position oder Anträge EINER Fraktion oder Gruppe; money: Kosten, Beträge, "
+            "Förderung, Haushalt; sonst topic, "
+            '"party": "Fraktionsname oder null", '
+            '"unklar": true/false — true NUR bei Begrüßung, Geplauder, Fragen über dich selbst '
+            "oder Unsinn. Im Zweifel false}}\n\n"
+            "Frage: {question}"
+        ),
+    },
     "qa_analysis": {
         "title": "Frag den Rat – Frage-Analyse",
         "description": "Ein Call vor der Suche: eigenständige Frage, Suchbegriffe, Fragetyp, Klarheits-Urteil und Rechercheplan im Shadow-Mode als JSON. Platzhalter: {question}, {verlauf}.",

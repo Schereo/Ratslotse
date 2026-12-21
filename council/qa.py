@@ -618,6 +618,83 @@ def analyse_query(question: str, model: str = EXPAND_MODEL,
         return fallback
 
 
+#: What the stream says instead of an answer when a question asked on a topic
+#: page means another subject (``analyse_topic_question``). The page offers the
+#: way to the open question page next to it.
+OTHER_TOPIC_TEXT = "Diese Frage betrifft ein anderes Thema als diese Seite."
+
+
+def analyse_topic_question(question: str, *, topic: str, parts: list[str] | None = None,
+                           verlauf: list[dict] | None = None,
+                           model: str = EXPAND_MODEL) -> dict | None:
+    """The analysis for a question asked on a curated topic page — the shape of
+    :func:`analyse_query` plus ``on_topic``; ``None`` when the call fails (the
+    caller then takes the general analysis).
+
+    **Why a call of its own.** The general analysis writes search variants and
+    a research plan — about 250 tokens of output, 2 to 4 seconds before the
+    search starts (measured 21.12.2026 on four questions of the Cäcilienbrücke
+    page: 3.0 to 3.2 s of 4.2 to 4.6 s until the first word). On a topic page
+    the documents are fixed, the search needs neither. This call asks only for
+    what the answer path still reads — the standalone question, terms, the
+    kind, ``eng`` — and for the one judgement only this page needs: does the
+    question mean the topic at all? About 60 tokens, around one second.
+    """
+    verlauf = verlauf_ohne_dieselbe_frage(verlauf, question)
+    vtext = _verlauf_zeilen(verlauf)
+    teile = ", ".join(t for t in (parts or []) if t)[:900]
+    key = (f"thema|{model}|{topic}|{hash(vtext)}|"
+           f"{' '.join(question.split()).lower()[:300]}")
+    hit = _ANALYSE_CACHE.get(key)
+    if hit is not None:
+        return dict(hit)
+    try:
+        prompt = prompts.render(
+            "qa_analysis_topic_page", thema=topic[:400],
+            teile=f" Zum Thema gehören unter anderem: {teile}." if teile else "",
+            verlauf=f"\nBisheriges Gespräch (für Rückbezüge):\n{vtext}\n" if vtext else "",
+            question=question.strip()[:300])
+        resp = llm.chat_complete(
+            model=model, _feature="qa_analysis", temperature=0, max_tokens=240,
+            timeout=8.0, response_format={"type": "json_object"},
+            messages=[{"role": "user", "content": prompt}],
+            **llm.web_denk_extra(model, "qa_analysis_topic_page"),
+        )
+        data = json.loads(_strip_fences(resp.choices[0].message.content or ""))
+        if not isinstance(data, dict):
+            return None
+    except Exception:  # noqa: BLE001 — the general analysis takes over
+        return None
+    umgeschrieben = " ".join(str(data.get("question") or "").split())[:300]
+    if umgeschrieben and _wiederholt_vorige_frage(umgeschrieben, verlauf):
+        umgeschrieben = question
+    begriffe = _ohne_fragehuelle(" ".join(str(data.get("terms") or "").split()))
+    typ = str(data.get("kind") or "").strip().lower()
+    if typ not in QUERY_TYPES or typ in ("person", "session", "place"):
+        typ = "topic"
+    party = (str(data.get("party")).strip() or None) if data.get("party") and typ == "party" else None
+    out = {
+        "question": umgeschrieben or question, "terms": begriffe or umgeschrieben or question,
+        "kind": typ, "party": party, "variants": [],
+        "eng": bool(data.get("eng") is True) and not _KEINE_PUNKTFRAGE_RE.search(question or ""),
+        "unklar": bool(data.get("unklar") is True),
+        # A valid plan with the decisions alone: the dossier brings its press
+        # releases and speeches itself, and `research_plan_with_mandatory`
+        # still adds what the kind needs (budget, debates for a party). An
+        # invalid plan would switch the general press and debate search back
+        # on — 1.2 to 1.7 s of search instead of 0.2 to 0.6 (measured).
+        "rechercheplan": _research_plan({"rechercheplan": {
+            "intent": {"money": "money", "history": "status", "party": "position"}.get(typ, "overview"),
+            "channels": ["decisions"], "sort": "relevance", "needs": []}}),
+        # Only an explicit ``false`` leaves the page: a missing field is a yes.
+        "on_topic": data.get("zum_thema") is not False,
+    }
+    if len(_ANALYSE_CACHE) >= _EXPAND_CACHE_MAX:
+        _ANALYSE_CACHE.pop(next(iter(_ANALYSE_CACHE)))
+    _ANALYSE_CACHE[key] = dict(out)
+    return out
+
+
 def ortsliste(store) -> list[tuple[str, str]]:
     """Alle Katalogorte als (id, Name) — die Auswahl für :func:`analyse_query`."""
     try:

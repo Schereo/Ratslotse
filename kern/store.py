@@ -6131,6 +6131,9 @@ class Store:
         # Schalter ``themenseiten``: Fragen an „Frag den Rat“, die direkt von
         # einer kuratierten Themenseite gestellt wurden (mit festem Aktenkontext).
         ("themenakte_question", "Fragen von einer Themenseite"),
+        # Asked in the page's question block, about another subject: sent on
+        # to the open question page instead of answered there.
+        ("themenakte_question_other", "davon zu einem anderen Thema"),
         ("assistant_explain", "Lotti: erklärt"),
         ("assistant_deterministic", "Lotti: ohne Modell beantwortet"),
         ("assistant_open", "Lotti: Fenster geöffnet"),

@@ -523,6 +523,16 @@ iOS-Schrift.
     untereinander. Das Gespräch rollt in seiner Fläche (`FragDenRatChat
     rollen`, höchstens 32 rem oder 65 % der Fensterhöhe); jede neue Frage
     rückt nach oben, die Antwort darunter. Danach folgt „Steht an“.
+    Die Fläche antwortet nur aus dieser Akte (Tim, 21.12.2026): Im Kopf
+    steht der Link „Anderes Thema fragen“ zur Fragen-Seite; eine Frage zu
+    etwas anderem bekommt einen Satz und den Knopf „Im ganzen Ratsarchiv
+    fragen“, der sie dort sofort stellt — kein selbsttätiges Weiterleiten,
+    ein Fehlurteil würfe sonst von der Seite.
+  - **Quellen unter einer Antwort auf der Seite sind zugeklappt**
+    (`FragDenRatChat`: Themen-, Punkt- und Beschlussseite; Tim, 21.12.2026):
+    eine Zeile „7 Quellen“ mit Pfeil, die Liste erst auf Wunsch. Die Ziffern
+    im Text führen ohnehin zu jeder Quelle; die offene Liste machte jede
+    Antwort doppelt so lang.
   - **Auftakt** auf der getönten Seitenbühne (`.hh-seitenbuehne`, Radius 18).
     Mono-Kicker „THEMA · STAND …“, Titel in Bricolage (26–52 px), Satz und
     Stand stehen auf eigener Fläche, **nicht auf dem Bild**. Ab `@3xl` nimmt

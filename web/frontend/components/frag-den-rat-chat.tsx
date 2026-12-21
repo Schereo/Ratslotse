@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, FileText, RotateCcw, Square, X } from "lucide-react";
+import { ArrowRight, ChevronDown, FileText, RotateCcw, Square, X } from "lucide-react";
 
 import { AntwortText } from "@/components/qa-bausteine";
 import { useChatBridge } from "@/components/notiz/chat-bridge";
@@ -45,6 +45,9 @@ type Runde = {
   fehler?: "netz" | "server" | "limit" | "tag";
   fehlerText?: string;
   abgebrochen?: boolean;
+  /** The server judged the question to be about something else than this page
+   *  (`done.other_topic`, topic page only): no answer, a way on instead. */
+  anderesThema?: boolean;
 };
 
 const GESPRAECH_KEY = "ratslotse:qa-gespraech";
@@ -132,9 +135,12 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
       setWartend({ text, ausVorschlag });
       return;
     }
-    const verlauf = runden.filter((r) => r.answer && !r.fehler).slice(-4)
+    // A turned-away question is no part of the conversation: its sentence is
+    // ours, not an answer a follow-up could mean.
+    const beantwortet = runden.filter((r) => r.answer && !r.fehler && !r.anderesThema);
+    const verlauf = beantwortet.slice(-4)
       .map((r) => ({ question: r.question.slice(0, 300), answer: r.answer.slice(0, 600) }));
-    const vorherige = (runden.filter((r) => r.answer && !r.fehler).slice(-1)[0]?.answer ?? "").slice(0, 8000);
+    const vorherige = (beantwortet.slice(-1)[0]?.answer ?? "").slice(0, 8000);
     const ctrl = new AbortController();
     abbruch.current = ctrl;
     setFrage("");
@@ -186,7 +192,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
         else if (msg.type === "suggestions") patchLetzte(() => ({ followups: ((msg.questions as string[]) ?? []).slice(0, 3) }));
         else if (msg.type === "done") {
           fertig = true;
-          patchLetzte(() => ({ schritt: null,
+          patchLetzte(() => ({ schritt: null, ...(msg.other_topic === true ? { anderesThema: true } : {}),
             ...(Array.isArray(msg.table_analysis) ? { tabellenHilfen: msg.table_analysis as unknown[] } : {}) }));
           if (msg.conversation_id != null) setGespraechId(msg.conversation_id as number);
           else if ("conversation_id" in msg) setGespraechId(null);
@@ -249,7 +255,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
             && "max-h-[min(32rem,65svh)] overflow-y-auto overscroll-contain border-b border-border pb-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary")}>
           {runden.map((r, i) => (
             <div key={r.key} ref={i === runden.length - 1 ? letzteRef : undefined}>
-              <RundeAnsicht r={r}
+              <RundeAnsicht r={r} woanders={fallbackHref}
                 nochmal={() => { setRunden((rs) => rs.filter((x) => x.key !== r.key)); void fragen(r.question, false); }} />
             </div>
           ))}
@@ -313,7 +319,20 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
 
 }
 
-function RundeAnsicht({ r, nochmal }: { r: Runde; nochmal: () => void }) {
+function RundeAnsicht({ r, nochmal, woanders }: {
+  r: Runde; nochmal: () => void;
+  /** Where the same question goes when it is about another topic. */
+  woanders: (frage: string) => string;
+}) {
+  // Folded by default (Tim, 21.12.2026): the numbers in the text already lead
+  // to each source, the list below made every answer look twice as long.
+  const [quellenOffen, setQuellenOffen] = useState(false);
+  // In the rolling conversation the list opens below the fold of its box;
+  // the toggle travels along, so a list taller than the box keeps it in view.
+  const quellenRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (quellenOffen) quellenRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [quellenOffen]);
   const idToNum = useMemo(() => zitatNummern(r.answer, r.sources.map((s) => s.id)), [r.answer, r.sources]);
   const belege = useMemo(() => {
     const byId = new Map(r.sources.map((s) => [s.id, s]));
@@ -337,6 +356,12 @@ function RundeAnsicht({ r, nochmal }: { r: Runde; nochmal: () => void }) {
             {ASK_SCHRITTE[r.schritt] ?? "Antwort wird formuliert"} …
           </p>
         ) : null}
+        {r.anderesThema && (
+          <Link href={woanders(r.question)} prefetch={false} onClick={() => chipMerken(r.question)}
+            className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl border border-primary/30 bg-primary/[0.04] px-3 py-2 text-sm font-medium text-foreground hover:bg-primary/[0.08]">
+            Im ganzen Ratsarchiv fragen <ArrowRight className="h-4 w-4 flex-none text-primary" aria-hidden />
+          </Link>
+        )}
         {r.abgebrochen && <p className="mt-1 text-hinweis text-muted-foreground">Die Antwort ist hier abgebrochen.</p>}
         {r.fehler && (
           <div className="mt-1 text-sm text-muted-foreground">
@@ -353,20 +378,28 @@ function RundeAnsicht({ r, nochmal }: { r: Runde; nochmal: () => void }) {
         )}
       </div>
       {belege.length > 0 && !r.schritt && (
-        <ol className="mt-2 space-y-1 border-t border-border pt-2">
-          {belege.map((s) => (
-            <li key={s.id}>
-              <Link href={decisionHref(s.id)} prefetch={false}
-                className="flex min-h-11 items-start gap-2 rounded-lg px-1 py-1 text-sm hover:bg-accent">
-                <span className="mt-0.5 font-mono text-[11px] text-muted-foreground">{idToNum.get(s.id)}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="line-clamp-2 text-foreground">{s.title ?? "Beschluss"}</span>
-                  <span className="block text-xs text-muted-foreground">{s.committee} · {fmtDatumKurz(s.session_date)}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ol>
+        <div ref={quellenRef} className="mt-2 border-t border-border">
+          <button type="button" onClick={() => setQuellenOffen((o) => !o)} aria-expanded={quellenOffen}
+            aria-controls={`frage-${r.key}-quellen`}
+            className="-ml-1.5 inline-flex min-h-11 items-center gap-2 rounded-md px-1.5 text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary">
+            {belege.length === 1 ? "1 Quelle" : `${belege.length} Quellen`}
+            <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", quellenOffen && "rotate-180")} aria-hidden />
+          </button>
+          <ol id={`frage-${r.key}-quellen`} className={cn("space-y-1 pb-1", !quellenOffen && "hidden")}>
+            {belege.map((s) => (
+              <li key={s.id}>
+                <Link href={decisionHref(s.id)} prefetch={false}
+                  className="flex min-h-11 items-start gap-2 rounded-lg px-1 py-1 text-sm hover:bg-accent">
+                  <span className="mt-0.5 font-mono text-[11px] text-muted-foreground">{idToNum.get(s.id)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="line-clamp-2 text-foreground">{s.title ?? "Beschluss"}</span>
+                    <span className="block text-xs text-muted-foreground">{s.committee} · {fmtDatumKurz(s.session_date)}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
     </div>
   );
