@@ -233,6 +233,18 @@ def liste(zeilen: list[str]) -> str:
     return f"<ul style='margin:14px 0 0;padding-left:20px;font-size:15px;line-height:1.5'>{posten}</ul>"
 
 
+_EINZELN_RE = re.compile(r"<p data-einzeln[^>]*>.*?</p>", re.S)
+
+
+def einzel_absatz(text_html: str) -> str:
+    """An opening sentence that only the stand-alone mail shows.
+
+    In a bundle every part already stands under its own heading ("… kommt auf
+    den Tisch"); the sentence would say the same again, so ``buendel`` drops it.
+    """
+    return f"<p data-einzeln style='margin:0 0 10px'>{text_html}</p>"
+
+
 def buendel(posten: list[dict]) -> str:
     """Mehrere fällige Meldungen als EINE Mail — mit vollem Inhalt je Abschnitt.
 
@@ -257,7 +269,7 @@ def buendel(posten: list[dict]) -> str:
             f"<div style='margin-top:24px;border-top:1px solid {_LINIE};padding-top:18px'>"
             f"<a href=\"{absolut(p['url'])}\" style='color:{_BLAU};font-size:16px;"
             f"font-weight:700;text-decoration:none;line-height:1.3'>{_esc(p['title'])}</a>"
-            f"<div style='margin-top:10px'>{p['body_html']}</div>"
+            f"<div style='margin-top:10px'>{_EINZELN_RE.sub('', p['body_html'])}</div>"
             "</div>"
         )
     # Ohne Zeilenumbrüche zusammensetzen: Die Mail-Hülle rendert mit

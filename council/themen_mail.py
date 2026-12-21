@@ -959,7 +959,13 @@ def render_body(session: Any, ctx: MailContext) -> str:
     wann = _datum(session.session_date)
     if getattr(session, "session_time", None):
         wann += f", {_esc(session.session_time)} Uhr"
+    # One sentence before the session line: the mail otherwise opens with a
+    # committee name and a date and never says why it came.
+    n = len(ctx.items)
+    intro = ("Zu deinen Themen steht ein Punkt auf der Tagesordnung:" if n == 1
+             else f"Zu deinen Themen stehen {n} Punkte auf der Tagesordnung:")
     kopf = (
+        f"{digest_email.einzel_absatz(intro)}"
         f"<p style='margin:0'><b>{_esc(session.committee)}</b>, {wann}</p>"
     )
 
