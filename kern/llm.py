@@ -343,7 +343,9 @@ _IGNORE_CN_DEFAULT = "deepseek,baidu,streamlake,siliconflow,alibaba"
 OHNE_NUTZEREINGABE: frozenset[str] = frozenset({
     # Bewertungen und Kurzfassungen von Beschlüssen und Tagesordnungen
     "impact_rating", "impact_rating_agenda", "interest_rating", "goal_rating",
-    "simple_summary", "session_summary", "committee_summary", "topic_classification", "field_recap",
+    "simple_summary", "session_summary", "session_highlight", "session_highlight_verify",
+    "session_highlight_select",
+    "committee_summary", "topic_classification", "field_recap",
     "daily_find_story", "week_number", "quiz_generation", "quiz_verify", "quiz_appeal", "quiz_motion_context",
     # Protokolle, Anlagen, Sitzungs-Mitschnitt
     "minutes_extraction", "attachment_ocr", "speeches", "video_results",

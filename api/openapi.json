@@ -43591,6 +43591,156 @@
         "title": "SessionList",
         "type": "object"
       },
+      "SessionReportEntry": {
+        "description": "One entry of the evening report: what an agenda item was about.",
+        "properties": {
+          "item_number": {
+            "title": "Item Number",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/SessionReportPart"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "result": {
+            "$ref": "#/components/schemas/VideoResult"
+          }
+        },
+        "required": [
+          "item_number",
+          "label",
+          "parts"
+        ],
+        "title": "SessionReportEntry",
+        "type": "object"
+      },
+      "SessionReportFound": {
+        "description": "The evening report of the latest council session\n(``council/session_report.py``): the short version in ``chosen``, every\nother entry in agenda order in ``more``.",
+        "properties": {
+          "chosen": {
+            "items": {
+              "$ref": "#/components/schemas/SessionReportEntry"
+            },
+            "title": "Chosen",
+            "type": "array"
+          },
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "first": {
+            "title": "First",
+            "type": "boolean"
+          },
+          "found": {
+            "const": true,
+            "title": "Found",
+            "type": "boolean"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "more": {
+            "items": {
+              "$ref": "#/components/schemas/SessionReportEntry"
+            },
+            "title": "More",
+            "type": "array"
+          },
+          "off": {
+            "items": {
+              "$ref": "#/components/schemas/SessionReportOff"
+            },
+            "title": "Off",
+            "type": "array"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "found",
+          "ksinr",
+          "committee",
+          "session_date",
+          "first",
+          "headline",
+          "chosen",
+          "more",
+          "off"
+        ],
+        "title": "SessionReportFound",
+        "type": "object"
+      },
+      "SessionReportNone": {
+        "properties": {
+          "found": {
+            "const": false,
+            "title": "Found",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "found"
+        ],
+        "title": "SessionReportNone",
+        "type": "object"
+      },
+      "SessionReportOff": {
+        "description": "An item the council took off the agenda that evening.",
+        "properties": {
+          "item_number": {
+            "title": "Item Number",
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/VideoResult"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_number",
+          "title",
+          "result"
+        ],
+        "title": "SessionReportOff",
+        "type": "object"
+      },
+      "SessionReportPart": {
+        "description": "A piece of an entry's text. ``party`` marks a party name: both clients\nput the party's dot before it (``council.session_report.party_parts``).",
+        "properties": {
+          "party": {
+            "title": "Party",
+            "type": "boolean"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "party"
+        ],
+        "title": "SessionReportPart",
+        "type": "object"
+      },
       "SessionRow": {
         "description": "Eine Sitzung, wie ``CouncilStore.get_session`` sie liefert. Die sechs\nFelder sind die Spalten von ``council_sessions`` — ein Wächter-Test\n(``test_api_vertrag``) schlägt an, wenn die Tabelle wächst, damit hier\nnichts still abgeschnitten wird.",
         "properties": {
@@ -58421,6 +58571,36 @@
           }
         },
         "summary": "Sitzungspause",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/session-report": {
+      "get": {
+        "description": "The evening report of the latest council session for \"Heute\"\n(``council/session_highlight.py`` writes it after the live recording,\nflag ``sitzungsbericht``) — while the session is at most ``REPORT_DAYS``\ndays old. The layout is the mail's (``session_report.layout``): the short\nversion in ``chosen``, every other entry in ``more``, what was taken off\nthe agenda in ``off``. ``first`` marks the very first report there is —\nthe card then says \"Neu\" and what it is. ``{\"found\": false}`` without\none: the card is simply left out.",
+        "operationId": "sitzungsbericht_api_council_session_report_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SessionReportFound"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SessionReportNone"
+                    }
+                  ],
+                  "title": "Response Sitzungsbericht Api Council Session Report Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sitzungsbericht",
         "tags": [
           "council"
         ]

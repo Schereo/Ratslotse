@@ -6011,6 +6011,56 @@ class ThisWeekFound(TypedDict):
 ThisWeek = ThisWeekFound | ThisWeekNone
 
 
+class SessionReportPart(TypedDict):
+    """A piece of an entry's text. ``party`` marks a party name: both clients
+    put the party's dot before it (``council.session_report.party_parts``)."""
+    text: str
+    party: bool
+
+
+class SessionReportEntry(TypedDict):
+    """One entry of the evening report: what an agenda item was about."""
+    #: As on the agenda ("Ö 8.2").
+    item_number: str
+    label: str
+    #: The text, cut at its party names; joined, the parts are the text.
+    parts: list[SessionReportPart]
+    #: The preliminary result of the item, where the stream gave one.
+    result: NotRequired[VideoResult]
+
+
+class SessionReportOff(TypedDict):
+    """An item the council took off the agenda that evening."""
+    item_number: str
+    title: str
+    #: The change in the form of a preliminary result
+    #: (``live_agenda.als_videoergebnisse``): removed, postponed or withdrawn.
+    result: VideoResult
+
+
+class SessionReportNone(TypedDict):
+    found: Literal[False]
+
+
+class SessionReportFound(TypedDict):
+    """The evening report of the latest council session
+    (``council/session_report.py``): the short version in ``chosen``, every
+    other entry in agenda order in ``more``."""
+    found: Literal[True]
+    ksinr: int
+    committee: str
+    session_date: str
+    #: No earlier session has a report: the card introduces itself ("Neu").
+    first: bool
+    headline: str
+    chosen: list[SessionReportEntry]
+    more: list[SessionReportEntry]
+    off: list[SessionReportOff]
+
+
+SessionReport = SessionReportFound | SessionReportNone
+
+
 class DiscoveryOfTheDay(TypedDict):
     """2 Rückgabe-Zweige — was nicht in jedem steht, ist NotRequired."""
     committee: NotRequired[Any]

@@ -5371,6 +5371,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/session-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sitzungsbericht
+         * @description The evening report of the latest council session for "Heute"
+         *     (``council/session_highlight.py`` writes it after the live recording,
+         *     flag ``sitzungsbericht``) — while the session is at most ``REPORT_DAYS``
+         *     days old. The layout is the mail's (``session_report.layout``): the short
+         *     version in ``chosen``, every other entry in ``more``, what was taken off
+         *     the agenda in ``off``. ``first`` marks the very first report there is —
+         *     the card then says "Neu" and what it is. ``{"found": false}`` without
+         *     one: the card is simply left out.
+         */
+        get: operations["sitzungsbericht_api_council_session_report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/session/{ksinr}": {
         parameters: {
             query?: never;
@@ -25795,6 +25822,78 @@ export interface components {
             total: number;
         };
         /**
+         * SessionReportEntry
+         * @description One entry of the evening report: what an agenda item was about.
+         */
+        SessionReportEntry: {
+            /** Item Number */
+            item_number: string;
+            /** Label */
+            label: string;
+            /** Parts */
+            parts: components["schemas"]["SessionReportPart"][];
+            result?: components["schemas"]["VideoResult"];
+        };
+        /**
+         * SessionReportFound
+         * @description The evening report of the latest council session
+         *     (``council/session_report.py``): the short version in ``chosen``, every
+         *     other entry in agenda order in ``more``.
+         */
+        SessionReportFound: {
+            /** Chosen */
+            chosen: components["schemas"]["SessionReportEntry"][];
+            /** Committee */
+            committee: string;
+            /** First */
+            first: boolean;
+            /**
+             * Found
+             * @constant
+             */
+            found: true;
+            /** Headline */
+            headline: string;
+            /** Ksinr */
+            ksinr: number;
+            /** More */
+            more: components["schemas"]["SessionReportEntry"][];
+            /** Off */
+            off: components["schemas"]["SessionReportOff"][];
+            /** Session Date */
+            session_date: string;
+        };
+        /** SessionReportNone */
+        SessionReportNone: {
+            /**
+             * Found
+             * @constant
+             */
+            found: false;
+        };
+        /**
+         * SessionReportOff
+         * @description An item the council took off the agenda that evening.
+         */
+        SessionReportOff: {
+            /** Item Number */
+            item_number: string;
+            result: components["schemas"]["VideoResult"];
+            /** Title */
+            title: string;
+        };
+        /**
+         * SessionReportPart
+         * @description A piece of an entry's text. ``party`` marks a party name: both clients
+         *     put the party's dot before it (``council.session_report.party_parts``).
+         */
+        SessionReportPart: {
+            /** Party */
+            party: boolean;
+            /** Text */
+            text: string;
+        };
+        /**
          * SessionRow
          * @description Eine Sitzung, wie ``CouncilStore.get_session`` sie liefert. Die sechs
          *     Felder sind die Spalten von ``council_sessions`` — ein Wächter-Test
@@ -34611,6 +34710,26 @@ export interface operations {
             };
         };
     };
+    sitzungsbericht_api_council_session_report_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionReportFound"] | components["schemas"]["SessionReportNone"];
+                };
+            };
+        };
+    };
     session_detail_api_council_session__ksinr__get: {
         parameters: {
             query?: never;
@@ -39647,4 +39766,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: b9d8960c9d0409688c1793063c97d28088d85152ffb7209be96c2eb58b76bb6b
+// vertrag-sha256: 0c09b46d24142e2fc9864eb0259db18cf5bceda38936182b5708bc143f629e79

@@ -45,6 +45,7 @@ from council import qa_agent
 from starlette.background import BackgroundTask
 from council import akte_suche, beteiligungsbericht, qa
 from council import rules_of_procedure
+from council import session_highlight, session_report
 from council import search_trail as trail
 from council import ernte
 from kern import features, knowledge, seitenaufrufe
@@ -89,7 +90,7 @@ from ..antworten import (PersonContacts, PersonStatementAnswer, SitemapPeople, D
                          PlaceDetail, PLANZEICHNUNG_JPEG, SEITENBILD_JPEG, THEMENBILD_JPEG, DocumentPages, PolicyFieldRecaps, PolicyFields,
                          PublicNumbers, QaExampleSession, QaExamples,
                          QaShare, QaShareToken, ResearchCurrent, ResearchSnapshot, ResearchStarted,
-                         ResearchStopped, SessionDetail, SessionList, SharePreview, SitemapIndex, SitemapTopics,
+                         ResearchStopped, SessionDetail, SessionList, SessionReport, SharePreview, SitemapIndex, SitemapTopics,
                          SitemapYearPages, Speeches,
                          SSE_ERKLAERUNG, SSE_FRAGE, SSE_PARTEIEN, SSE_RECHERCHE,
                          TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThemenakteDetail,
@@ -562,6 +563,52 @@ def fundstueck(
         "committee": f["committee"],
         "session_date": f["session_date"],
     }
+
+
+#: How long after the session "Heute" shows its evening report (Tim,
+#: 21.12.2026: "für 5 Tage oder so dort stehen lassen und dann nicht mehr
+#: anzeigen"). The next thing a reader gets is the minutes, weeks later.
+REPORT_DAYS = 5
+
+
+@router.get("/session-report")
+def sitzungsbericht(
+    _user: dict = Depends(require_active),
+    store: CouncilStore = Depends(get_council_store),
+) -> SessionReport:
+    """The evening report of the latest council session for "Heute"
+    (``council/session_highlight.py`` writes it after the live recording,
+    flag ``sitzungsbericht``) — while the session is at most ``REPORT_DAYS``
+    days old. The layout is the mail's (``session_report.layout``): the short
+    version in ``chosen``, every other entry in ``more``, what was taken off
+    the agenda in ``off``. ``first`` marks the very first report there is —
+    the card then says "Neu" and what it is. ``{"found": false}`` without
+    one: the card is simply left out."""
+    if not features.an("sitzungsbericht"):
+        return {"found": False}
+    report = store.latest_session_report((date.today() - timedelta(days=REPORT_DAYS)).isoformat())
+    if not report:
+        return {"found": False}
+    ksinr = int(report["ksinr"])
+    view = session_report.layout(report, store.agenda_items(ksinr), store.get_video_results(ksinr),
+                                 store.live_agenda_changes(ksinr))
+    if len(view["chosen"]) < session_highlight.MIN_POINTS:
+        return {"found": False}
+
+    def entry(e: dict) -> dict:
+        out = {"item_number": e["item_number"], "label": e["label"],
+               "parts": session_report.party_parts(e["text"])}
+        if e.get("result"):
+            out["result"] = e["result"]
+        return out
+
+    off = [{"item_number": o["item_number"], "title": o["title"], "result": r}
+           for o in view["off"] for r in live_agenda.als_videoergebnisse([o["change"]], [])]
+    return {"found": True, "ksinr": ksinr, "committee": report["committee"],
+            "session_date": report["session_date"], "first": bool(report["first"]),
+            "headline": view["headline"],
+            "chosen": [entry(e) for e in view["chosen"]], "more": [entry(e) for e in view["more"]],
+            "off": off}
 
 
 #: Kürzel, hinter denen ein Punkt keinen Satz beendet („9,5 Mio. Euro“).
