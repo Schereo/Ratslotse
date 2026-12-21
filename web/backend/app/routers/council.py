@@ -5308,7 +5308,8 @@ _THEMENBILD_WIDTHS = (640, 1280)
 def themenakte_bild(key: str, nr: int, w: int = 1280,
                     store: CouncilStore = Depends(get_council_store)) -> FileResponse:
     """A curated picture of a topic page: one page of a public Ratsinfo
-    attachment, rendered once and kept (``council/page_images.py``).
+    attachment, rendered once and kept (``council/page_images.py``) — or a
+    freely licensed photo from ``council/themenbilder/``.
 
     Public like the page itself. No client names a document: ``nr`` counts
     the pictures curated in ``council/themenakten.py``, so this renders a
@@ -5326,6 +5327,13 @@ def themenakte_bild(key: str, nr: int, w: int = 1280,
     if dossier is None or not 1 <= nr <= len(dossier.images):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Kein Bild zu diesem Thema.")
     bild = dossier.images[nr - 1]
+    if bild.file:
+        # A freely licensed photo from the repo, stored in both widths.
+        datei = Path(_themenakten.__file__).parent / "themenbilder" / f"{bild.file}-{w}.jpg"
+        if not datei.is_file():
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Kein Bild zu diesem Thema.")
+        return FileResponse(datei, media_type="image/jpeg",
+                            headers={"Cache-Control": "public, max-age=2592000, immutable"})
     quelle = store.document_source(bild.document_id)
     if not quelle:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Kein Bild zu diesem Thema.")

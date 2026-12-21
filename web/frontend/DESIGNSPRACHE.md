@@ -509,125 +509,117 @@ iOS-Schrift.
   Antwort, nicht darüber: Die Karte kommt erst mit dem Ende der Antwort, und
   darüber eingeschoben spränge der Text, den man gerade liest.
 - **Themenseite einer kuratierten Themenakte** (`components/themenakte.tsx`,
-  Schalter `themenseiten`, seit 12/2026). Eine Spalte in Hüllenbreite (höchstens
-  1480 px); was nebeneinander steht, entscheidet jeder Abschnitt über die Breite
-  der Seite selbst (`@container/thema`), nicht über das Fenster — mit und ohne
-  Seitenleiste dasselbe Bild. Eine Seite nur aus Bausteinen ohne Text und Bild
-  las sich leer und zugleich erschlagend (Tim, 19.12.2026). Von oben:
-  - **Titelbild** aus den Unterlagen (Radius 18): Mono-Kicker „THEMA · STAND …“,
-    Titel in Bricolage extrabold (26 / 32 / 44) und ein Satz stehen **auf** dem
-    Bild, dessen unterer Teil dafür abgedunkelt ist (Nachtblau, Verlauf bis
-    85 % der Höhe; der Kicker in deckendem Weiß) — der Kontrast hängt nicht am Rendering. Der **Bildnachweis
-    steht im Bild**, oben rechts auf Nachtblau 62 %, 11 px, als Link auf den
-    Beschluss, an dem die Anlage hängt. Weitere Ansichten als kleine Bilder:
-    ab `@5xl` rechts gestapelt, darunter als Viererreihe; ein Tipp tauscht das
-    große Bild (kein Dialog). Schmal stehen Satz und Zeichen unter dem Bild.
-    Lädt kein Bild, steht der schlichte Kopf (Kicker, Titel, Satz). Hat die
-    Akte **genau ein** Bild, steht es allein über die ganze Breite (ab `@5xl`
-    3 : 1) — ohne die Spalte der kleinen Bilder hat die Bühne sonst keine Höhe.
-    Ein **helles** Bild (Zeichnung, Karte, Plan auf Weiß; `hell` an der Akte)
-    liegt ganz unter Nachtblau 70 %: Der Verlauf allein trägt weiße Schrift
-    nur auf einem Foto. Der Schleier liegt unter dem Bildnachweis. Aus einer
-    Folie oder Seite zeigt die Akte nur den Ausschnitt mit dem Bild (`clip`),
-    und nur, wo er scharf genug ist (rund 800 px Breite im Original).
-  - **Zwei Zeichen am Titel:** „Steht an · in 2 Tagen ↓“ (gefüllt, springt zur
-    Karte) und der Stand als Pille mit Punkt („EU-Beihilfe genehmigt ·
-    Baubeginn geplant für Juli 2027“) — gerechnet aus den Phasen, nie von Hand.
+  Schalter `themenseiten`, seit 12/2026). Eine Spalte bis 1480 px. Was
+  nebeneinander steht, entscheidet jeder Abschnitt über die Breite der Seite
+  selbst (`@container/thema`), nicht über das Fenster — mit und ohne
+  Seitenleiste dasselbe Bild. Zwischen den Abschnitten 36 px, ab `@3xl` 48 px;
+  zwischen Kopf und Inhalt eines Abschnitts 16 px.
+  - **Auftakt** auf der getönten Seitenbühne (`.hh-seitenbuehne`, Radius 18).
+    Mono-Kicker „THEMA · STAND …“, Titel in Bricolage (26–52 px), Satz und
+    Stand stehen auf eigener Fläche, **nicht auf dem Bild**. Ab `@3xl` nimmt
+    das Bild die rechten 53 %, die kleinen Ansichten stehen links unter dem
+    Text. Auf dem Handy stehen Bild und Ansichten vor dem Text. Die Zahl der
+    kleinen Ansichten bestimmt nie die Höhe des Bildes. Ein Tipp tauscht das
+    Bild an Ort und Stelle (kein Dialog), die gewählte Ansicht trägt einen
+    Ring. Der **Bildnachweis** steht unten rechts in Weiß auf Nachtblau und
+    führt zum Beschluss, an dem die Anlage hängt. Zeichnungen und Karten
+    (`hell`) stehen ganz im Bild, der Nachweis darunter; eine hochformatige
+    Karte bekommt auf dem Handy ihre eigene Höhe. Aus einer Folie oder Seite
+    zeigt die Akte nur den Ausschnitt mit dem Bild (`clip`).
+    **Jede Themenseite hat ein Titelbild** (Tim, 21.12.2026). Tragen die
+    Unterlagen keines, liegt ein frei lizenziertes Foto in
+    `council/themenbilder/` (Quelle und Lizenz in `QUELLEN.md` dort); sein
+    Nachweis nennt Fotograf und Lizenz, wechselt mit der gewählten Ansicht und
+    führt zur Quelle. Lädt kein Bild, stehen Satz und Stand in der rechten
+    Spalte neben dem Titel, in derselben Schriftgröße.
+  - **Stand** ist aus den Phasen gerechnet, nie von Hand, und trägt den Punkt
+    des aktuellen Schritts mit Hof. Nur „Steht an · in 2 Tagen ↓“ ist gefüllt
+    und springt zu den anstehenden Sitzungen — die stehen immer als Erstes
+    nach dem Auftakt.
   - **Jeder Abschnitt steht unter demselben Kopf** (Muster „Bericht aus
-    Bausteinen“): Zeichen in einer 28-px-Kachel, Titel in Bricolage, Haarlinie
-    bis zum Rand, rechts die ehrliche Angabe in Mono („4 von 6 Schritten“,
-    „Rat · 01.06.2026“, „15 Stationen“). Ohne den Kopf hingen Leiste, Text und
-    Karten im luftleeren Raum (Tim, 19.12.2026).
-  - **Steht an:** eine Karte **je Tag** (Rahmen primary/25, `bg-card`). Der
-    Kopf über die ganze Breite auf primary/5: Datumskachel, Mono-Kicker in
-    Primär, das Datum in Bricolage, rechts „2 Punkte“ in Mono. Darunter jeder
-    Punkt **einmal** als Zeile: links Titel, Antragsteller und
-    „Bericht“/„Beschluss“ klein darunter; rechts (ab `@4xl`, sonst darunter)
-    sein Weg durch den Tag als kleine Schiene — je Sitzung eine verlinkte Zeile
-    „16:00 Ausschuss … TOP 13.1 →“, die Uhrzeiten über alle Punkte in einer
-    Spalte. Derselbe Antrag in zwei Gremien ist ein Punkt, nicht zweimal
-    derselbe Titel. Die erste Fassung (ganze Fläche getönt, Datum in eigener
-    Spalte, Sitzungen als Pillen mit Pfeil) ließ links ein Loch und brach die
+    Bausteinen“): Zeichen in einer Kachel (28 / 32 px), Titel in Bricolage
+    20 / 24, Haarlinie bis zum Rand, rechts die ehrliche Angabe in Mono („4 von
+    6 Schritten“, „Rat · 01.06.2026“, „15 Stationen“). Auf dem Handy steht die
+    Angabe in einer eigenen Zeile. Der Hinweis am KI-Stern hängt am Kopf,
+    damit er im Fenster bleibt.
+  - **Steht an:** eine Karte **je Tag** (`bg-card`, Rahmen primary/25). Der
+    Kopf über die ganze Breite auf primary/5: Datumskachel, Mono-Kicker, das
+    Datum in Bricolage und, wo Platz ist, die Zahl der Punkte. Jeder Punkt
+    steht **einmal**, mit Antragsteller und „Bericht“ oder „Beschluss“. Sein
+    Weg durch den Tag ist eine kurze Schiene — je Sitzung eine verlinkte
+    Zeile, die Uhrzeiten in einer Spalte; ab `@4xl` neben dem Punkt. Auf dem
+    Handy steht die TOP-Nummer unter dem Gremium. Die erste Fassung (Datum in
+    eigener Spalte, Sitzungen als Pillen) ließ links ein Loch und brach die
     Pillen um (Tim, 19.12.2026).
-  - **Wo das Projekt steht:** die großen Schritte als Leiste auf einer Karte —
-    ab `@2xl` waagerecht, darunter senkrecht. Erreicht: gefüllter Punkt,
-    durchgezogene Linie, Datum in Mono, Name, Abstimmung **als Text**; der
-    letzte erreichte trägt den Hof. Ein Schritt außerhalb des Rats (Genehmigung
-    aus Brüssel) ist mit seinem Datum erreicht und verlinkt die amtliche
-    Mitteilung. Offen: gestrichelt, statt des Datums der angekündigte Termin
-    („geplant 01.07.2027“) oder „offen“.
-  - **Worum es geht:** ein Einstiegssatz (19 px, medium), darunter kurze
-    Blöcke mit kleiner Überschrift in Bricolage 15 über einer Haarlinie („Was
-    gebaut wird“, „Wer zahlt“) — zwei Spalten, wo Platz ist. Daneben ab `@4xl`
-    der **Steckbrief** als Karte: Begriff in Mono-Versalien, Wert, darunter die
-    Quelle in Mono (Beschluss oder amtliche Mitteilung) — keine Zeile ohne
-    Quelle, nichts, was Leiste oder Zahlen schon sagen. Steht er unter dem
-    Text, laufen seine Zeilen zweispaltig. **Blöcke und Steckbrief nennen
-    keine Beträge:** Geld steht in „In Zahlen“, einmal. „Bis zu 15 Mio. €
-    Zuschuss“ im Fließtext las sich wie der Preis des Stadions (Tim,
-    19.12.2026). Jeder Block endet mit „Mehr →“ auf sein Kapitel — nicht „Mehr
-    mit Quellen“: das klang, als sei der Block selbst ohne Quellen geschrieben.
-  - **In Zahlen:** je Kennzahl eine Karte — Zahl 32 in Bricolage, Einheit
-    gedämpft, ein Satz. Anteile als ein gestapelter Balken in fünf Stufen des
-    Primärtons mit Legende (Name links, Zahl rechts); mehrere Gruppen einer
-    Summe als je ein Balken unter Mono-Versalien („Was es kostet“ / „Wie es
-    bezahlt wird“). Eine Reihe über Jahre als Balken auf einer Skala, alle im
-    Primärton, Jahr links, Wert rechts. Darunter gedämpft, was die Zahl
-    auslässt oder welche Annahmen der Plan trifft, und in Mono die Quelle —
-    keine Zahl ohne Beschluss oder Anlage. **Jede Zahl hat hier ihr Zuhause**:
-    was der Bau kostet, wie er bezahlt wird und was die Stadt jedes Jahr
-    zuschießt; Kapitel und Blöcke wiederholen sie nicht. Drei Karten stehen ab
-    `@5xl` nebeneinander, in zwei Spalten nimmt die dritte die ganze Zeile.
-  - **Stimmen aus dem Rat:** die entscheidende Debatte, **nach Fraktionen
-    gebündelt** in einer Karte, durch Haarlinien getrennt. Je Fraktion links
-    Partei-Punkt, Name, Haltung als Wort (`HALTUNG_BADGE` aus „Frag den Rat“),
-    Zahl der Beiträge und ein, zwei kuratierte Sätze zur Position; rechts
-    **alle**, die für sie gesprochen haben: Name und die automatische
-    Zusammenfassung in zwei Zeilen. Ab `@4xl` stehen beide Spalten
-    nebeneinander, die linke bleibt beim Lesen stehen. Ein Klick auf einen
-    Beitrag klappt **an Ort und Stelle** den Absatz aus dem Protokoll auf
-    (Kicker „Im Protokoll“, einmal für die ganze Debatte nachgeladen) mit Link
-    auf die Protokollseite — nie ein Sprung auf eine Seite, auf der der Beitrag
-    nicht steht. Namen und Fraktionen sind die des Sitzungstags
-    (Anwesenheitsliste). Die Sitzung steht einmal im Kopf; Fraktionen ohne
-    Wortbeitrag nennt die Fußzeile. Die Kurztexte sind automatische
-    Zusammenfassungen, also **ohne Anführungszeichen**, mit KI-Stern an der
-    Überschrift; der Protokollabsatz ist der Wortlaut des Protokolls.
-  - **Tiefer einlesen:** die Tiefe unter dem Überblick als Kapitel in einer
-    Karte, durch Haarlinien getrennt. Je Kapitel immer sichtbar: Nummer in Mono
-    („01“), Titel in Bricolage 17 und die **Frage, die ein Leser mitbringt**,
-    gedämpft darunter. Der Text klappt an Ort und Stelle auf (kein Dialog), das
-    erste Kapitel steht offen, `#kapitel-<key>` öffnet seins. Offen: Teile mit
-    kleiner Überschrift, ab `@4xl` in zwei Textspalten (Spalten, kein Raster —
-    sonst steht neben jedem kurzen Teil ein Loch), Zahlen als Zeilen Begriff
-    links, Wert rechts. **Die Quelle steht an der Aussage**, wie in „Frag den
-    Rat“: derselbe nummerierte Chip (`ZITAT_CHIP`) hinter dem Satz, er hängt
-    am letzten Wort und führt direkt zur Quelle — unsere Beschlussseite, die
-    Seite des Gutachtens im Ratsinfo (`#page=`) oder die Mitteilung der Stadt.
-    Eine Tabelle aus einer Quelle nennt sie einmal darunter. Hinter einer
-    Haarlinie „7 Quellen“ in Mono-Versalien mit Winkel: die nummerierte Liste
-    ist **eingeklappt**, bis man sie öffnet (Tim, 19.12.2026) — Nummer in
-    Mono 11, Titel, darunter Vorlage · Gremium · Datum in Mono; ab `@3xl`
-    zweispaltig. Kein
-    Absatz ohne Quelle (`tests/test_themenseiten.py`). Rechts im Abschnittskopf „Stand TT.MM.JJJJ“: der Tag, an dem die
-    Texte zuletzt gegen die Unterlagen gehalten wurden. Geschlossene Kapitel
-    bleiben im Dokument.
-  - **Frag den Rat** (Rahmen primary/25) und **Die wichtigsten Stationen**
-    (Zeitstrahl RG-03, vier offen): ab `@5xl` nebeneinander, Stationen links.
-    Das Gespräch **rollt in sich** (höchstens 32 rem oder 65 % der
-    Fensterhöhe), die Karte wächst nicht mit jeder Antwort; die neue Frage
-    wandert an den oberen Rand und bleibt dort, die Antwort füllt den Platz
-    darunter (`FragDenRatChat rollen`).
-    Im Dokument steht mit Konto die Frage zuerst, für Gäste und Crawler die
-    Stationen — die Reihenfolge rendert der Server, nichts springt.
-  - **Alle Unterlagen** als Fächer: je Teilthema eine Kachel (Name, Zahl 24 in
-    Bricolage, Wortbeiträge klein), zwei Spalten, ab `@3xl` vier. Das offene
-    Fach (Rahmen primary) klappt **unter** den Kacheln über die ganze Breite
-    auf; alle Zeilen stehen ohnehin im Dokument. Ergebnis als Punkt + Wort,
+  - **Wo das Projekt steht:** eine Leiste — senkrecht, ab `@4xl` waagerecht.
+    Erreicht: gefüllter Punkt, durchgezogene Linie; der letzte erreichte
+    Schritt trägt den Hof, Datum und Name in Primär. Offen: gestrichelt,
+    hohler Punkt, der angekündigte Termin oder „offen“. Abstimmungen **als
+    Text**. Ein Pfeil zeigt einen verlinkten Schritt, auch die amtliche
+    Mitteilung zu einer Genehmigung außerhalb des Rats.
+  - **Worum es geht:** ein Einstiegssatz (18 / 20 px, medium), darunter kurze
+    Blöcke mit Überschrift in Bricolage 18 unter einer Haarlinie, ab `@2xl`
+    in zwei Spalten. Jeder Block endet mit „Mehr →“ auf sein Kapitel. Der
+    **Steckbrief** hat einen getönten Mono-Kopf und in jeder Zeile Begriff,
+    Wert und Quelle — keine Zeile ohne Quelle. Unter dem Text laufen seine
+    Zeilen ab `@2xl` zweispaltig; ab `@5xl` steht er daneben, mit schmalerer
+    Begriffsspalte. **Blöcke und Steckbrief nennen keine Beträge:** Geld
+    steht in „In Zahlen“, einmal. Ein Zuschuss im Fließtext las sich wie der
+    Preis des Projekts (Tim, 19.12.2026).
+  - **In Zahlen:** eine Fläche, die Kennzahlen durch Haarlinien getrennt. Die
+    Zahl in Bricolage 36 / 40, Primär, Tabellenziffern; Einheit kleiner, ein
+    kurzer Satz. Anteile als ein gestapelter Balken in bis zu fünf Stufen des
+    Primärtons, die Legende mit rechtsbündigen Werten. Jede Gruppe („Was es
+    kostet“, „Wie es bezahlt wird“) hat ihren eigenen Balken. Zwei
+    Vergleichsjahre stehen ab 320 px Innenbreite nebeneinander. Reihen teilen
+    eine Skala, Jahr und Wert stehen am Balken. Jeder Wert trägt seine
+    Einheit, Annahmen stehen unter der Grafik, jede Kennzahl hat ihre
+    Quellenzeile. Zwei Spalten ab `@3xl`, drei ab `@5xl`; eine dritte Kennzahl
+    nimmt im Zweierraster die ganze letzte Zeile.
+  - **Stimmen aus dem Rat:** jeder Beitrag, gebündelt nach Fraktion und
+    Gruppe. Eine leicht getönte Zeile trägt Parteipunkt, Gruppe, Haltung
+    (`HALTUNG_BADGE`), Zahl der Beiträge und die kuratierte Position.
+    Darunter je Rednerin oder Redner eine Zeile: Name und die automatische
+    Zusammenfassung in zwei Zeilen, ohne Anführungszeichen. Ab `@4xl` stehen
+    Namen und Zusammenfassungen in den Spalten der Zeile darüber. Der
+    KI-Stern gehört zum Abschnittskopf. Ein Beitrag klappt zum ganzen Absatz
+    „Im Protokoll“ auf, mit Link auf die Seite der Niederschrift; das
+    Protokoll wird je Debatte einmal geladen. Der Absatz nutzt die ganze
+    Zeile in `text-lese` und läuft ab `@4xl` und 400 Zeichen in zwei Spalten
+    — ein langer Beitrag ließ sonst unter der Position ein Loch. Namen und
+    Zugehörigkeit stehen wie in der Anwesenheitsliste der Sitzung. Die
+    Sitzung steht einmal im Kopf, Gruppen ohne Beitrag in der Fußzeile.
+  - **Tiefer einlesen:** die Kapitel auf einer Fläche, durch Haarlinien
+    getrennt. Je Zeile Nummer in Mono, Titel in Bricolage 18 / 20, die Frage
+    der Leserin und der Pfeil. Der offene Kopf ist getönt, der Text steht in
+    `text-lese` mit Zwischenüberschriften in 18 px, bei mehreren Teilen ab
+    `@4xl` in zwei laufenden Spalten. Das erste Kapitel ist offen; ein Link
+    `#kapitel-<key>` öffnet sein Kapitel. Geschlossene Kapitel bleiben im
+    Dokument. Ein nummerierter `ZITAT_CHIP` bleibt am letzten Wort der Aussage
+    und führt zum Beschluss, zur Seite des Berichts im Ratsinfo (`#page=`)
+    oder zur Mitteilung der Stadt. Eine Tabelle nennt eine gemeinsame Quelle
+    einmal unter ihren Zeilen. Kein Absatz ohne Quelle
+    (`tests/test_themenseiten.py`). Die Quellenliste unter „7 Quellen“ ist
+    zugeklappt, mit vollem Titel und Angaben, ab `@3xl` zweispaltig. „Stand
+    TT.MM.JJJJ“ ist der letzte Abgleich mit den Unterlagen.
+  - **Die wichtigsten Stationen:** die Schiene aus RG-03, das Jahr mit
+    Haarlinie, der jüngste Beschluss mit Hof. Zunächst vier Stationen. Ab
+    `@5xl` steht die Leiste links neben **Frag den Rat** (Rahmen primary/25,
+    getönter Kopf). Das Gespräch rollt in seiner Fläche (`FragDenRatChat
+    rollen`, höchstens 32 rem oder 65 % der Fensterhöhe); jede neue Frage
+    rückt nach oben, die Antwort darunter. Die Reihenfolge vom Server bleibt:
+    Angemeldete sehen zuerst die Frage, Gäste und Crawler die Stationen.
+  - **Alle Unterlagen:** je Teilthema eine Kachel mit Name, Pfeil, Zahl in
+    Primär und Zahl der Wortbeiträge. Auf dem Handy füllt jede Kachel eine
+    Zeile, beide Zahlen nebeneinander. Vier oder acht Kacheln stehen ab `@md`
+    zu zweit, ab `@5xl` zu viert; drei stehen ab `@3xl` zu dritt. Die offene
+    Kachel trägt einen Primär-Rahmen und zeigt ihre Liste unter dem ganzen
+    Raster. Alle Zeilen bleiben im Dokument. Ergebnisse als Punkt und Wort,
     Pressemitteilungen mit gestricheltem Rand.
 
-  Aufbau, Texte, Zahlen, Bilder und Stimmen kommen fertig vom Server (kuratiert
-  in `council/themenakten.py`); keine Summen, keine erzeugten Zusammenfassungen.
+  Inhalt, Zahlen, Bilder und Beiträge kommen vom Server, kuratiert in
+  `council/themenakten*.py`. Die Seite rechnet keine Summen und erzeugt keine
+  Zusammenfassungen.
 - **Bericht aus Bausteinen** (Recherche Plus, `components/bericht-bausteine.tsx`,
   seit 12/2026): Das Modell wählt die Form, die Komponenten folgen den Mustern
   hier. **Kopf jedes Abschnitts:** Zeichen in einer 28-px-Kachel (Radius 8,

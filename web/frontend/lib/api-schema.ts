@@ -5466,7 +5466,8 @@ export interface paths {
         /**
          * Themenakte Bild
          * @description A curated picture of a topic page: one page of a public Ratsinfo
-         *     attachment, rendered once and kept (``council/page_images.py``).
+         *     attachment, rendered once and kept (``council/page_images.py``) — or a
+         *     freely licensed photo from ``council/themenbilder/``.
          *
          *     Public like the page itself. No client names a document: ``nr`` counts
          *     the pictures curated in ``council/themenakten.py``, so this renders a
@@ -25526,12 +25527,24 @@ export interface components {
             alt: string;
             /** Hell */
             hell: boolean;
+            /**
+             * ThemenakteBildnachweis
+             * @description Who made the pictures and which template carries them — or, at one
+             *     picture, its author and licence with the address of its source.
+             */
+            nachweis: {
+                /** Href */
+                href: string | null;
+                /** Text */
+                text: string;
+            } | null;
             /** Nr */
             nr: number;
         };
         /**
          * ThemenakteBildnachweis
-         * @description Who made the pictures and which template carries them.
+         * @description Who made the pictures and which template carries them — or, at one
+         *     picture, its author and licence with the address of its source.
          */
         ThemenakteBildnachweis: {
             /** Href */
@@ -25573,7 +25586,8 @@ export interface components {
             bilder: components["schemas"]["ThemenakteBild"][];
             /**
              * ThemenakteBildnachweis
-             * @description Who made the pictures and which template carries them.
+             * @description Who made the pictures and which template carries them — or, at one
+             *     picture, its author and licence with the address of its source.
              */
             bildnachweis: {
                 /** Href */
@@ -37760,4 +37774,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: f2ec0102d2690ef201740b73a85d8ac7b99446a3d5de1f24528d186f01ce89e9
+// vertrag-sha256: 825fae299d6aaed873a11228066708911ff3aa613fc11aafa68106a7bd6e0ac5
