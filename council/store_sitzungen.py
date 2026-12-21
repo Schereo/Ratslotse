@@ -429,6 +429,45 @@ class SitzungenMixin(StoreBasis):
         ).fetchall()
         return [dict(r) for r in rows]
 
+    def kommende_punkte(self, schluessel: list[tuple[int, str]],
+                        today: date | None = None) -> list[dict]:
+        """The agenda items behind ``schluessel`` (ksinr, item_number) whose
+        session is today or later, in the order they come up.
+
+        For "Steht an" on the topic cards: the matches live in
+        ratslotse.sqlite, date and title only here. The title is shortened as
+        in the weekly preview (``_titel_zerlegen``) — the subject, not who
+        filed it. An item number listed twice in one agenda comes once."""
+        if not schluessel:
+            return []
+        stichtag = (today or date.today()).isoformat()
+        gesucht = set(schluessel)
+        ksinrs = sorted({k for k, _ in gesucht})
+        ph = ",".join("?" * len(ksinrs))
+        rows = self._conn.execute(
+            f"""SELECT a.ksinr, a.item_number, a.title, cs.committee, cs.session_date,
+                       NULLIF(cs.session_time, '') AS session_time
+                FROM council_agenda_items a
+                JOIN council_sessions cs ON cs.ksinr = a.ksinr
+                WHERE a.ksinr IN ({ph}) AND cs.session_date >= ?
+                ORDER BY cs.session_date, cs.session_time, a.id""",
+            (*ksinrs, stichtag)).fetchall()
+        out: list[dict] = []
+        gesehen: set[tuple[int, str]] = set()
+        for r in rows:
+            schl = (r["ksinr"], r["item_number"])
+            if schl not in gesucht or schl in gesehen:
+                continue
+            gesehen.add(schl)
+            titel = (r["title"] or "").strip()
+            out.append({
+                "ksinr": r["ksinr"], "item_number": r["item_number"],
+                "title": self._titel_zerlegen(titel)[1] or titel,
+                "committee": r["committee"] or "", "session_date": r["session_date"],
+                "session_time": r["session_time"],
+            })
+        return out
+
     def naechste_sitzung_je_gremium(self) -> dict[str, dict]:
         """Je Gremium der nächste anstehende Termin — für die Ausschuss-Abos,
         die zu jedem Gremium „nächste Sitzung: …" zeigen.

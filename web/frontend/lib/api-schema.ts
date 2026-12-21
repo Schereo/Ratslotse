@@ -27161,6 +27161,11 @@ export interface components {
              * @default 0
              */
             unread_count: number;
+            /**
+             * Upcoming
+             * @default []
+             */
+            upcoming: components["schemas"]["TopicUpcomingOut"][];
         };
         /**
          * TopicSeenIn
@@ -27191,6 +27196,30 @@ export interface components {
             districts: components["schemas"]["DistrictSuggestions"][];
             /** Suggestions */
             suggestions: components["schemas"]["TopicSuggestion"][];
+        };
+        /**
+         * TopicUpcomingOut
+         * @description An agenda item of a coming session that matches the topic — "Steht an"
+         *     on the topic card.
+         *
+         *     Same source as "n zu deinen Themen" in the session list
+         *     (``council_agenda_matches``). Until 12/2026 "Meine Themen" only knew what
+         *     had been decided; whoever wanted to know whether a topic comes up today
+         *     had to go through every session (Tim, 21.12.2026).
+         */
+        TopicUpcomingOut: {
+            /** Committee */
+            committee: string;
+            /** Item Number */
+            item_number: string;
+            /** Ksinr */
+            ksinr: number;
+            /** Session Date */
+            session_date: string;
+            /** Session Time */
+            session_time?: string | null;
+            /** Title */
+            title: string;
         };
         /**
          * TourUpdate
@@ -38651,4 +38680,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 15709dabfe4c01f22c32c6837e3009895ce2696047e141332b7293cdbf3e6fb8
+// vertrag-sha256: a5e1eea9e7408837016ecb47a314025293fb1e1fbd29972a7fb8f3485c0efa96

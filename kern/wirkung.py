@@ -188,6 +188,19 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         seiten=("/council/thema",),
         crawler_seiten=("topic",),
     ),
+    Messung(
+        key="themen-steht-an",
+        titel="„Steht an“ auf Meine Themen",
+        frage=("Sehen Nutzer*innen auf „Meine Themen“, wann ihr Thema als Nächstes im "
+               "Rat oder in einem Ausschuss drankommt — und öffnen sie den Punkt von dort?"),
+        ziel=("Mindestens ein Drittel der Konten, denen „Steht an“ gezeigt wird, öffnet "
+              "daraus einen Punkt. Vorher stand auf der Seite nur, was schon "
+              "beschlossen war (Tims Befund 21.12.2026)."),
+        pruefen_am="2027-02-15",
+        trichter=(
+            Trichter("Meine Themen", ("topic_upcoming_shown", "topic_upcoming_opened")),
+        ),
+    ),
 )}
 
 

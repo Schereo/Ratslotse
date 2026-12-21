@@ -56,7 +56,8 @@ from ..clients import client_kind
 from ..config import get_settings
 from ..deps import get_council_store, get_store, require_active
 from ..ratelimit import topic_describe_limiter, topic_match_limiter
-from ..schemas import SubscriptionIn, TopicDescribeIn, TopicHitOut, TopicIn, TopicOut, TopicSeenIn
+from ..schemas import (SubscriptionIn, TopicDescribeIn, TopicHitOut, TopicIn, TopicOut, TopicSeenIn,
+                       TopicUpcomingOut)
 
 logger = logging.getLogger("ratslotse.web.topics")
 
@@ -250,12 +251,19 @@ def list_topics(
     # „Mein Viertel" führt auf eine Tafel, und Tafeln gibt es nur für sie.
     districts = ({p.name.lower(): p.id for p in council.all_places() if p.is_primary}
                  if topics else {})
+    # "Steht an": what of each topic is on a coming agenda. The matches come
+    # from the agenda classification (the same rows as "n zu deinen Themen" in
+    # the session list); which session is still ahead only the council store
+    # knows. Two queries for all topics together, not one per card.
+    tagesordnung = store.agenda_matches_by_topic(owner_id) if topics else {}
+    kommend = council.kommende_punkte(sorted({k for ks in tagesordnung.values() for k in ks}))
     out = []
     for t in topics:
         hits = sorted((by_id[d] for d in cand.get(t.id, []) if d in by_id),
                       key=lambda d: d.get("session_date") or "", reverse=True)
         last = hits[0] if hits else None
         neu = unseen_ids.get(t.id, set())
+        eigene_punkte = set(tagesordnung.get(t.id, ()))
         out.append(
             TopicOut(
                 id=t.id,
@@ -285,6 +293,8 @@ def list_topics(
                     )
                     for d in hits[:5]
                 ],
+                upcoming=[TopicUpcomingOut(**p) for p in kommend
+                          if (p["ksinr"], p["item_number"]) in eigene_punkte],
                 hits_6m=sum(1 for d in hits if (d.get("session_date") or "") >= as_of_date),
                 hits_12m=sum(1 for d in hits if (d.get("session_date") or "") >= as_of_12m),
             )

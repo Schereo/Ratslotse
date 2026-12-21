@@ -5,8 +5,11 @@ import { Check, Pencil, Trash2 } from "lucide-react";
 import { Mascot } from "@/components/mascot";
 import { OutcomeBadge } from "@/components/decision-ui";
 import { formatDate } from "@/components/ui";
-import { decisionHref } from "@/lib/routes";
+import { decisionHref, sessionHref } from "@/lib/routes";
 import { shortCommittee } from "@/lib/committees";
+import { localTodayISO } from "@/lib/live";
+import { dayWord, splitNumber } from "@/lib/session-page";
+import { reportUiEvent } from "@/lib/ui-events";
 import type { Topic } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { STAFFEL, staffelStil } from "@/components/staffel";
@@ -142,6 +145,8 @@ export function ThemenKarte({
         </div>
       )}
 
+      {(topic.upcoming ?? []).length > 0 && <StehtAn punkte={topic.upcoming ?? []} />}
+
       <div className="mt-4 flex items-baseline justify-between gap-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
         <span>Zuletzt gefunden</span>
         <span className="text-right">{bilanz}</span>
@@ -215,5 +220,112 @@ export function ThemenKarte({
         </div>
       )}
     </article>
+  );
+}
+
+type Kommend = NonNullable<Topic["upcoming"]>[number];
+
+/** Höchstens so viele Sitzungen und je Sitzung so viele Punkte — der Rest
+ *  steht hinter einem Link. Tagesordnungen erscheinen etwa zwei Wochen vorher,
+ *  mehr als zwei Sitzungen je Thema sind selten. */
+const MAX_SITZUNGEN = 3;
+const MAX_PUNKTE = 3;
+
+function nummer(itemNumber: string): string {
+  const { prefix, rest } = splitNumber(itemNumber);
+  return prefix === "Ö" ? rest : itemNumber;
+}
+
+/** „Heute · 18:00 Uhr · Rat" — wann und wo, in einer Zeile. */
+function wannUndWo(p: Kommend): { tag: string; heute: boolean; rest: string } {
+  const datum = p.session_date.slice(0, 10);
+  const wort = dayWord(datum);
+  const [, m, d] = datum.split("-");
+  const heute = datum === localTodayISO();
+  const tag = wort === "Heute" || wort === "Morgen" ? wort : `${wort}, ${d}.${m}.`;
+  const rest = [p.session_time ? `${p.session_time.slice(0, 5)} Uhr` : null, shortCommittee(p.committee)]
+    .filter(Boolean).join(" · ");
+  return { tag, heute, rest };
+}
+
+/** „Steht an": die kommenden Sitzungen, auf deren Tagesordnung das Thema
+ *  steht — oben auf der Karte, vor dem, was schon beschlossen ist.
+ *
+ *  Bis 12/2026 sagte „Meine Themen" nur, was entschieden war. Dass ein Thema
+ *  heute im Rat drankommt, stand in der Sitzungsliste („n zu deinen Themen"),
+ *  und wer es wissen wollte, musste jede Sitzung durchsehen (Tim, 21.12.2026).
+ *  Je Sitzung eine Zeile mit Tag, Uhrzeit und Gremium, darunter die Punkte;
+ *  jeder führt in die Sitzung, aufgeklappt an genau dieser Stelle. */
+function StehtAn({ punkte }: { punkte: Kommend[] }) {
+  const sitzungen: { ksinr: number; punkte: Kommend[] }[] = [];
+  for (const p of punkte) {
+    const s = sitzungen.find((x) => x.ksinr === p.ksinr);
+    if (s) s.punkte.push(p);
+    else sitzungen.push({ ksinr: p.ksinr, punkte: [p] });
+  }
+  const gezeigt = sitzungen.slice(0, MAX_SITZUNGEN);
+  const weitere = sitzungen.length - gezeigt.length;
+
+  return (
+    <section className="mt-3 rounded-xl border border-primary/20 bg-primary/[0.05] px-3 pt-2.5">
+      <h3 className="font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-primary">Steht an</h3>
+      <ul>
+        {gezeigt.map((s, i) => {
+          const { tag, heute, rest } = wannUndWo(s.punkte[0]);
+          const mehr = s.punkte.length - MAX_PUNKTE;
+          return (
+            <li key={s.ksinr} className={cn("py-2", i > 0 && "border-t border-primary/[0.12]")}>
+              {/* Bricht um statt zu kappen: „Allgemeine Angelegenheiten" passte
+                  auf 390 px nicht in eine Zeile, und das Gremium ist die halbe
+                  Antwort auf „wo kommt es dran?". */}
+              <p className="text-[13px] leading-snug text-foreground">
+                {/* Der Punkt sagt „heute" ohne Wertung (Signal als Marker,
+                    Designsprache § 2) — nicht nur über die Farbe des Worts. */}
+                {heute && <span className="mb-px mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-signal align-middle" aria-hidden />}
+                <span className="font-semibold">{tag}</span>
+                {rest && <span className="text-muted-foreground"> · {rest}</span>}
+              </p>
+              <ul className="mt-1 space-y-1">
+                {s.punkte.slice(0, MAX_PUNKTE).map((p) => (
+                  <li key={p.item_number}>
+                    <Link
+                      href={sessionHref(p.ksinr, [p.item_number])}
+                      onClick={() => reportUiEvent("topic_upcoming_opened")}
+                      className="group flex min-h-6 items-baseline gap-2"
+                    >
+                      {/* „Ö 6" wird „6": In der kleinen Mono-Schrift las sich
+                          das Ö wie ein ö, und fast jeder kommende Punkt ist
+                          öffentlich. Ein nichtöffentlicher behält sein „N". */}
+                      <span className="min-w-8 shrink-0 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
+                        {nummer(p.item_number)}
+                      </span>
+                      <span className="line-clamp-2 min-w-0 text-[13.5px] font-medium leading-snug text-foreground group-hover:underline">
+                        {p.title || "Punkt ohne Titel"}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+                {mehr > 0 && (
+                  <li>
+                    <Link
+                      href={sessionHref(s.ksinr, s.punkte.map((p) => p.item_number))}
+                      onClick={() => reportUiEvent("topic_upcoming_opened")}
+                      className="inline-flex min-h-6 items-center text-[12.5px] font-medium text-primary hover:underline"
+                    >
+                      {mehr === 1 ? "1 weiterer Punkt" : `${mehr} weitere Punkte`} →
+                    </Link>
+                  </li>
+                )}
+              </ul>
+            </li>
+          );
+        })}
+      </ul>
+      {weitere > 0 && (
+        <p className="border-t border-primary/[0.12] py-2 text-[12.5px] text-muted-foreground">
+          {weitere === 1 ? "Dazu eine weitere Sitzung." : `Dazu ${weitere} weitere Sitzungen.`}
+        </p>
+      )}
+    </section>
   );
 }

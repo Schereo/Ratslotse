@@ -378,6 +378,25 @@ class TopicHitOut(BaseModel):
     is_new: bool
 
 
+class TopicUpcomingOut(BaseModel):
+    """An agenda item of a coming session that matches the topic — "Steht an"
+    on the topic card.
+
+    Same source as "n zu deinen Themen" in the session list
+    (``council_agenda_matches``). Until 12/2026 "Meine Themen" only knew what
+    had been decided; whoever wanted to know whether a topic comes up today
+    had to go through every session (Tim, 21.12.2026)."""
+
+    ksinr: int
+    item_number: str
+    # Shortened like in the weekly preview: the subject, not who filed it.
+    title: str
+    committee: str
+    session_date: str
+    # "16:30" — None for a session without a time.
+    session_time: str | None = None
+
+
 class TopicOut(BaseModel):
     id: int
     name: str
@@ -415,6 +434,9 @@ class TopicOut(BaseModel):
     # einzigen Titel, man musste also jedes Thema öffnen, um zu sehen, was
     # drinsteht.
     recent_hits: list[TopicHitOut] = []
+    # Agenda items of coming sessions (today included) that match the topic,
+    # in the order they come up. Empty when nothing is scheduled.
+    upcoming: list[TopicUpcomingOut] = []
     # Treffer des letzten halben Jahres — die zweite Hälfte der Zeile
     # „12 gesamt · 3 in 6 Monaten". Sie sagt, ob ein Thema gerade läuft oder
     # ruht; die Gesamtzahl allein kann beides bedeuten. Bis zum 28.08.2026
