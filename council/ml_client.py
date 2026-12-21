@@ -9,6 +9,7 @@ local inference.
 from __future__ import annotations
 
 import base64
+import hashlib
 import http.client
 import json
 import logging
@@ -16,6 +17,8 @@ import os
 import socket
 import threading
 import time
+from collections.abc import Iterable, Mapping
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
@@ -253,3 +256,37 @@ def remote_rerank(
 def remote_health(*, timeout: float = 1.5, url: str | None = None) -> dict[str, Any] | None:
     """Read ``GET /health`` from the ML daemon, or ``None`` if unreachable."""
     return _request_json("GET", "/health", timeout=timeout, url=url)
+
+
+# --- Code-Stand --------------------------------------------------------------
+# The daemon runs for days and keeps the code it was started with. It reports
+# in /health which repo files it loaded and one hash over them; the deploy
+# (scripts/ml_dienst.py) hashes the same files on disk and restarts the
+# service only if they differ. Both sides use these two functions, so they
+# cannot drift apart.
+
+_MISSING = b"<fehlt>"
+
+
+def file_digest(path: Path) -> bytes:
+    """SHA-256 of a file; a missing file has its own marker, so deleting a
+    module counts as a change."""
+    try:
+        return hashlib.sha256(path.read_bytes()).digest()
+    except OSError:
+        return _MISSING
+
+
+def combine_digests(digests: Mapping[str, bytes]) -> str:
+    """One hash over ``{relative path: file digest}``, independent of order."""
+    h = hashlib.sha256()
+    for rel in sorted(digests):
+        h.update(rel.encode("utf-8") + b"\0" + digests[rel])
+    return h.hexdigest()
+
+
+def code_fingerprint(files: Iterable[str], root: Path) -> str:
+    """Hash over the given repo files (paths relative to ``root``) as they are
+    on disk now."""
+    return combine_digests({rel: file_digest(root / rel) for rel in set(files)})
+

@@ -227,3 +227,52 @@ def test_without_a_token_the_daemon_serves_nothing(monkeypatch):
         assert ml_client.remote_health(url=f"http://127.0.0.1:{port}")["auth"] == "missing"
     finally:
         _stop_server(srv, thread)
+
+
+def test_deploy_and_daemon_agree_on_the_code_stand(tmp_path):
+    """The deploy restarts ratslotse-ml only if the code it loaded changed
+    (scripts/ml_dienst.py). If both sides hashed differently, it would restart
+    on every deploy — or never, and the daemon would keep stale code."""
+    sys.path.insert(0, str(WURZEL / "scripts"))
+    import ml_dienst
+
+    srv, _ = ml_server.create_server(host="127.0.0.1", port=0, token="t")
+    thread = _start_server(srv)
+    try:
+        health = ml_client.remote_health(url=f"http://127.0.0.1:{srv.server_address[1]}")
+    finally:
+        _stop_server(srv, thread)
+
+    files = health["code"]["files"]
+    assert "council/ml_server.py" in files and "council/embeddings.py" in files
+    assert all(f.split("/")[0] in ("council", "kern") for f in files)
+    assert ml_dienst.neustart_grund(health, WURZEL) is None
+
+    # Same files, one changed byte: restart.
+    for rel in files:
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_bytes((WURZEL / rel).read_bytes())
+    assert ml_dienst.neustart_grund(health, tmp_path) is None
+    (tmp_path / "council/embeddings.py").write_bytes(b"# geaendert\n")
+    assert ml_dienst.neustart_grund(health, tmp_path) == "Code geändert"
+    (tmp_path / "council/embeddings.py").unlink()
+    assert ml_dienst.neustart_grund(health, tmp_path) == "Code geändert"
+
+    assert ml_dienst.neustart_grund(None, WURZEL) == "antwortet nicht"
+    assert ml_dienst.neustart_grund({"ok": True}, WURZEL).startswith("meldet keinen Code-Stand")
+
+
+def test_daemon_does_not_load_the_store():
+    """council/__init__.py loads lazily. Eagerly it pulled the scraper and the
+    whole store (~80 files) into the daemon, and every deploy touching council/
+    restarted it for code it never runs. Fresh process: this one has loaded all."""
+    import subprocess
+
+    out = subprocess.run(
+        [sys.executable, "-c",
+         "import sys, council.ml_server; "
+         "print(' '.join(sorted(m for m in sys.modules if m.split('.')[0] in ('council', 'kern'))))"],
+        cwd=WURZEL, capture_output=True, text=True, check=True,
+    ).stdout.split()
+    assert "council.ml_server" in out
+    assert not [m for m in out if m.startswith(("council.store", "council.scraper", "council.geld"))], out
