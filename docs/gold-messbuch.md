@@ -1492,3 +1492,149 @@ im Pool und werden zu tief gereiht). Drei Gegenmittel gemessen:
   Armutsschwellen 2021 … — 1.145 …“, 400 Stellen im Bestand, `VERSION 3`).
   Am Gold ändert das nichts (nur 2 Fehlschläge waren Tabellen ohne Kopf),
   aber ein zitiertes Zahlenblatt sagt im Bericht jetzt, wovon es handelt.
+
+## Agenten-Test: nachschlagen vor der Antwort (21.12.2026)
+
+Die Frage vor dem Bau: Würde „Frag den Rat“ besser, wenn das Modell vor der
+Antwort selbst nachsuchen und Dokumente ganz lesen darf — und liegt ein
+Gewinn dann an der Schleife oder am größeren Modell? Drei Arme gegen den
+heutigen Weg, auf den 85 Optimierungsfällen des Nutzersatzes (der Holdout
+blieb unberührt).
+
+### Aufbau
+
+Die Messvariante `council/qa_agent.py` (nur mit `COUNCIL_QA_AGENT=1`) lässt
+alles bis zum Prompt, wie es ist: dieselbe Analyse, dieselbe Suche, derselbe
+Antwort-Prompt. Dazu kommen ein Absatz Regeln und zwölf Werkzeuge. Reicht der
+Kontext, antwortet das Modell sofort; sonst schlägt es nach (höchstens fünf
+Modellaufrufe, acht Werkzeugaufrufe) und schreibt die Antwort selbst.
+
+- Aus dem Nachfassen der Recherche: Beschlüsse, Wortbeiträge und
+  Pressemitteilungen nachsuchen, eine Sitzung nachschlagen, einem Vorgang
+  folgen, eine Aussprache lesen.
+- Neu: einen Beschluss mit Vorlage ganz lesen, eine Anlage lesen, die
+  Besetzung der Gremien.
+- Vom MCP-Server: Haushaltssuche, Kennzahlen über Jahre, die Bestände des
+  Haushalts Zeile für Zeile.
+
+| Arm | Modell | Weg |
+|---|---|---|
+| heute | GPT-6 Luna | ein Zug |
+| 1 | GPT-6.2 Sol | ein Zug |
+| 2 | GPT-6 Luna | mit Nachschlagen |
+| 3 | GPT-6.2 Sol | mit Nachschlagen |
+
+Beide Modelle mit wenig Denkaufwand, Richter Gemini Neon über das Abo. Die
+Grundlinie sind die beiden Läufe vom Nachmittag (`nutzer3-*`); der Code der
+Antwort ist seitdem unverändert. Die Regeln wurden an sechs Fällen
+eingestellt, die heute zweimal durchfallen (Pilot: Luna 0 von 6, Sol 2 von 6,
+nach einer Fassung mit Hinweisen je Fragetyp Sol 4 von 6), und danach nicht
+mehr geändert.
+
+### Ergebnis
+
+| Arm | bestanden | Abdeckung | Kernfakten | Belege im Kontext | Verstöße | je Antwort |
+|---|---:|---:|---:|---:|---:|---:|
+| heute (zwei Läufe) | 58 / 56 von 85 | 57 % | 70 % | 77 / 80 von 150 | 3 / 1 | 0,18 ct |
+| 1: Sol, ein Zug | 61 von 85 | 62 % | 74 % | 87 | 1 | 4,2 ct |
+| 2: Luna mit Nachschlagen (zwei Läufe) | 65 / 60 von 85 | 65 % | 76 % | 90 / 90 | 3 / 1 | 0,27 ct |
+| 3: Sol mit Nachschlagen | 68 von 84 | 71 % | 83 % | 90 | 2 | 5,1 ct |
+
+Arm 3 wurde bei 84 von 85 Fällen vom System beendet (Arbeitsspeicher knapp);
+es fehlt `ponyreiten-kramermarkt-getippt`. Ohne die sechs Pilotfälle: heute
+58 / 56 von 79, Arm 1 60, Arm 2 62 / 58, Arm 3 64 von 78.
+
+Gepaart je Fall (`eval/gold_urteil.py vergleich`, Schwelle zwei
+Standardfehler):
+
+| Vergleich | Abdeckung | Kernfakten | Belege im Kontext | Urteil |
+|---|---:|---:|---:|---|
+| Arm 1 gegen heute | +5 Pp. (Schwelle 4) | +4 (5) | +5 (6) | annehmen, knapp |
+| Arm 2 gegen heute | +8 (7) | +7 (8) | +8 (5) | annehmen |
+| Arm 3 gegen heute | +15 (8) | +14 (9) | +8 (7) | annehmen |
+| Arm 3 gegen Arm 1 | +10 (8) | +10 (9) | +3 (7) | verwerfen: Verstöße 1 → 2 |
+| Arm 3 gegen Arm 2 | +7 (7) | +7 (7) | −1 (5) | annehmen, knapp |
+| Arm 2 gegen Arm 1 | +3 (7) | +2 (9) | +3 (7) | verwerfen: Verstöße 1 → 2 |
+
+Gegen Arm 1 greift die harte Regel zu den Verstößen: Der eine Lauf von Arm 1
+hatte einen, die Agenten-Läufe hatten zwei im Mittel, und bei einem einzelnen
+Basislauf gibt es keinen Spielraum. Gegen heute (drei und einer) steigen die
+Verstöße nicht.
+
+Je Art (bestanden von Antworten; bei zwei Läufen beide zusammen):
+
+| Art | heute | Arm 1 | Arm 2 | Arm 3 |
+|---|---:|---:|---:|---:|
+| sitzung | 2 / 6 | 1 / 3 | 5 / 6 | 3 / 3 |
+| stand | 18 / 28 | 10 / 14 | 20 / 28 | 13 / 14 |
+| liste | 4 / 8 | 2 / 4 | 5 / 8 | 3 / 4 |
+| geld | 9 / 22 | 5 / 11 | 10 / 22 | 6 / 11 |
+| folge | 24 / 34 | 13 / 17 | 27 / 34 | 14 / 17 |
+| wer | 10 / 14 | 5 / 7 | 11 / 14 | 6 / 7 |
+| dokument | 5 / 8 | 3 / 4 | 6 / 8 | 3 / 4 |
+| pruefen | 20 / 26 | 11 / 13 | 19 / 26 | 11 / 13 |
+| verfahren | 12 / 14 | 6 / 7 | 12 / 14 | 6 / 7 |
+| fehlanzeige | 10 / 10 | 5 / 5 | 10 / 10 | 3 / 4 |
+
+Fälle, die heute in beiden Läufen durchfallen und im Arm bestehen: Arm 1
+einer, Arm 2 acht und fünf, Arm 3 elf. Fälle, die heute in beiden Läufen
+bestehen und im Arm durchfallen: einer, drei und sechs, zwei.
+
+### Was die Arme tun
+
+- **Luna schlägt öfter nach als Sol:** in 112 von 170 Antworten gegen 37 von
+  84, im Mittel 1,6 gegen 1,4 Aufrufe. Sol entscheidet häufiger, dass der
+  Kontext reicht.
+- **Die Werkzeuge** (Arm 2 und 3 zusammen): Beschlüsse nachsuchen 105, einen
+  Beschluss ganz lesen 50, Presse suchen 47 und lesen 29, einem Vorgang
+  folgen 43, Haushaltssuche 30, Wortbeiträge 23, Sitzung 17, Haushaltsbestand
+  16, Aussprache 14, Anlage 8, Gremien 3.
+- **Belege im Kontext:** Das Nachschlagen bringt in Arm 2 164 → 180 Belege
+  (zwei Läufe), in Arm 3 80 → 90.
+- **Dauer:** nicht belastbar, der Rechner war ungleich ausgelastet. Je
+  Antwort kommen im Mittel 1,3 (Luna) und 0,8 (Sol) Modellaufrufe dazu.
+
+### Von Hand gelesen
+
+Gewonnen wird dort, wo die erste Suche das Falsche oder zu wenig bringt: die
+Tagesordnung einer Sitzung ohne Protokoll, die jüngste Pressemitteilung zum
+Stand, die Gremien einer Ratsfrau, der Ansatz 2027 aus dem Vorbericht.
+
+Die 16 Durchfaller von Arm 3:
+
+- **Fünf zu Vorlagen ohne Beschluss** (Schulessen, Parkgebühren,
+  Schwimmbahnen, Baustopp-Antrag, Anträge der Gruppe Zukunft): Die Antwort
+  steht in Vorlagen für Sitzungen im Dezember. Kein Werkzeug sucht dort, und
+  in drei Fällen sah das Modell gar nicht nach.
+- **Fünf zum Haushalt in der Tiefe** (VWG-Zuschuss, Klinikum, Zinsen bis
+  2030, Kürzungen bei der Kultur, Entschädigung der Ratsmitglieder): Die
+  Zahl steht im Text einer Anlage, nicht in den Haushaltstabellen. Dafür
+  bräuchte es die Stellensuche in Anlagen; der Index fehlt im lokalen Abzug.
+- **Ein Verlust durch das Nachschlagen:** Zu den Zugausfällen fand der Agent
+  die Huntebrücke und antwortete damit, wo das Gold eine Fehlanzeige
+  verlangt. Bei Arm 2 verdrängte bei der Huntebrücke die Vorgeschichte die
+  Resolution des Rats.
+- **Der Rest** sind einzelne Lücken (wer gegen den Haushalt 2026 stimmte,
+  die Aufgaben des Verwaltungsausschusses) und Wackler.
+
+Mehrere Verluste von Arm 2 sind Rauschen: wortgleiche Antworten, einmal
+bestanden und einmal nicht.
+
+### Was es heißt
+
+- **Beides hilft, und es addiert sich.** Das größere Modell allein bringt
+  wenig (+5 Punkte Abdeckung, an der Schwelle), die Schleife mit dem kleinen
+  Modell etwas mehr (+8), beides zusammen +15.
+- **Die Schleife mit dem heutigen Modell kostet fast nichts** (0,27 statt
+  0,18 ct) und liegt gleichauf mit Sol im heutigen Weg, das 23-mal so viel
+  kostet.
+- **Die Decke liegt nicht beim Modell.** Zehn der 16 Durchfaller von Arm 3
+  scheitern an zwei fehlenden Werkzeugen: Suche in Vorlagen ohne Beschluss
+  und Stellensuche in Anlagen.
+- **Offen:** der Holdout, ein zweiter Lauf für die Sol-Arme, die Wartezeit,
+  und wie die Schritte im Fenster aussehen. Die Messvariante streamt nicht.
+
+### Kosten
+
+9,47 $ über den lokalen Key: Pilot 0,72 $, Arm 1 3,70 $, Arm 2 0,64 $
+(zwei Läufe), Arm 3 4,41 $. Der Richter lief über das Abo.

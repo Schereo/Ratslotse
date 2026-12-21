@@ -7,8 +7,10 @@ the committees of one councillor, the newest station of a matter), the answer
 says "dazu habe ich nichts gefunden" although the holdings carry it. An agent
 could search again with other words, read one document in full and follow the
 matter. Whether that helps, and whether the loop or a larger model makes the
-difference, is a question to measure before anything is built
-(``docs/gold-messbuch.md``, "Agenten-Test").
+difference, is a question to measure before anything is built. Measured on
+21.12.2026 (``docs/gold-messbuch.md``, "Agenten-Test"): on 85 reader cases
+today's path passes 58 / 56, with GPT-6.2 Sol 61, this loop with today's
+model 65 / 60, this loop with Sol 68 of 84.
 
 **What this is.** The same first context and the same answer prompt as the
 one shot (``qa._answer_messages``), plus a set of tools and one paragraph of
@@ -41,8 +43,8 @@ _log = logging.getLogger(__name__)
 AKTIV_ENV = "COUNCIL_QA_AGENT"
 #: Model calls including the one that writes the answer, and tool calls in
 #: total. The last round offers no tools — the loop always ends in an answer.
-MAX_ROUNDS = int(os.environ.get("COUNCIL_QA_AGENT_ROUNDS", "5"))
-MAX_CALLS = int(os.environ.get("COUNCIL_QA_AGENT_CALLS", "8"))
+MAX_ROUNDS = 5
+MAX_CALLS = 8
 #: Characters of one tool result the model gets to read.
 RESULT_MAX = 6000
 READ_MAX = 9000
