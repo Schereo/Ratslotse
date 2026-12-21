@@ -186,8 +186,24 @@ def extract_keywords(question: str) -> list[str]:
 # Beispielfragen stellen wortgleiche Fragen immer wieder — der Cache spart dann
 # den LLM-Roundtrip (typisch 0,5–1,5 s) auf dem kritischen Pfad. Fehlschläge
 # werden nie gecacht (ein LLM-Aussetzer soll keine schlechte Expansion festnageln).
+#
+# COUNCIL_QA_CACHE=0 schaltet beide Caches (Expansion und Frage-Analyse) ab.
+# Der Messstand tut das: Sonst rechnet nur der erste von zwei Läufen die
+# Analyse, und das Paar streut nicht mehr in der Routenwahl (21.12.2026).
 _EXPAND_CACHE: dict[str, str] = {}
-_EXPAND_CACHE_MAX = 256
+try:
+    _EXPAND_CACHE_MAX = max(0, int(os.environ.get("COUNCIL_QA_CACHE", "256")))
+except ValueError:
+    _EXPAND_CACHE_MAX = 256
+
+
+def _cache_merken(cache: dict, key: str, wert) -> None:
+    """Legt ``wert`` ab und wirft bei vollem Cache den ältesten Eintrag."""
+    if _EXPAND_CACHE_MAX <= 0:
+        return
+    if len(cache) >= _EXPAND_CACHE_MAX:
+        cache.pop(next(iter(cache)))
+    cache[key] = wert
 
 # --- Frage-Analyse (Stufe 2: Fragetyp-Routing) ------------------------------
 # EIN LLM-Call vor der Suche liefert Suchbegriffe UND Fragetyp (+ ggf. die
@@ -610,9 +626,7 @@ def analyse_query(question: str, model: str = EXPAND_MODEL,
             if gewaehlt:
                 out["themen_ids"] = gewaehlt[:3]
         if begriffe:  # nur brauchbare Analysen cachen
-            if len(_ANALYSE_CACHE) >= _EXPAND_CACHE_MAX:
-                _ANALYSE_CACHE.pop(next(iter(_ANALYSE_CACHE)))
-            _ANALYSE_CACHE[key] = dict(out)
+            _cache_merken(_ANALYSE_CACHE, key, dict(out))
         return out
     except Exception:  # noqa: BLE001
         return fallback
@@ -854,9 +868,7 @@ def analyse_topic_question(question: str, *, topic: str, parts: list[str] | None
             "on_topic": data.get("zum_thema") is not False,
             "weg": "llm",
         }
-    if len(_ANALYSE_CACHE) >= _EXPAND_CACHE_MAX:
-        _ANALYSE_CACHE.pop(next(iter(_ANALYSE_CACHE)))
-    _ANALYSE_CACHE[key] = dict(out)
+    _cache_merken(_ANALYSE_CACHE, key, dict(out))
     return out
 
 
@@ -1338,9 +1350,7 @@ def expand_query(question: str, model: str = EXPAND_MODEL) -> str:
         )
         terms = " ".join((resp.choices[0].message.content or "").split())
         if terms:
-            if len(_EXPAND_CACHE) >= _EXPAND_CACHE_MAX:
-                _EXPAND_CACHE.pop(next(iter(_EXPAND_CACHE)))
-            _EXPAND_CACHE[key] = terms
+            _cache_merken(_EXPAND_CACHE, key, terms)
         return terms or question
     except Exception:  # noqa: BLE001
         return question
