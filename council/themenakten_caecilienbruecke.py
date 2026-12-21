@@ -18,13 +18,12 @@ from council.themenakten_modell import (
     ChapterSource,
     Debate,
     DebatePosition,
-    Dispute,
-    DisputeSide,
-    DisputeVoice,
     DossierImage,
     Fact,
     FigurePart,
     KeyFigure,
+    PartyAnswer,
+    PartyQuestion,
     PartyStance,
     Phase,
     Shift,
@@ -58,6 +57,7 @@ _M_RAT_2026 = (
     "t:prüfung und einleitung einer fachaufsichtsbeschwerde wegen der verzögerungen "
     "beim neubau der cäcilienbrücke"
 )
+_M_RESOLUTION_2025 = "t:resolution zur beschleunigung des neubaus der cäcilienbrücke"
 
 # Sources several chapters cite.
 _Q_PAPIER = ChapterSource("papier", _M_RAHMEN, document_id=_POSITIONSPAPIER,
@@ -72,22 +72,50 @@ _Q_RAT2023 = ChapterSource("rat2023", ksinr=4089, title="Mobilitätsplan Oldenbu
 _Q_ASB2026 = ChapterSource("asb2026", ksinr=4606,
                            title="Antrag auf Prüfung einer Fachaufsichtsbeschwerde, mit Protokollnotiz zur Amalienbrücke")
 
-_G_BAUWERK = "Bauwerk"
-_G_BUND = "Bund und Geld"
-_G_VERKEHR = "Verkehr"
+# The pictures of the head, shared with the chapters: three freely licensed
+# photos (council/themenbilder/QUELLEN.md) and the design sketch of the new
+# towers — the title slide of the federal waterways office's presentation in
+# the traffic committee on 18.11.2024 (attachment to those minutes), cut out
+# between the slide's texts. The photo from the title page of the position
+# paper is too coarse for the stage; it stands on a tile.
+_BILD_1939 = DossierImage(
+    0, 0, "Die Cäcilienbrücke im Jahr 1939, davor ein Lastkahn auf dem Kanal",
+    file="caecilienbruecke-1939",
+    credit="Foto: Historisches Bildarchiv der Bundeswasserstraßen, CC BY 4.0, Ausschnitt",
+    credit_url="https://commons.wikimedia.org/wiki/File:C%C3%A4cilienbr%C3%BCcke_Oldenburg_1939_HB01383.jpg",
+    caption="1939")
+_BILD_2013 = DossierImage(
+    0, 0, "Die angehobene Cäcilienbrücke im Jahr 2013, darunter fährt ein Frachtschiff durch",
+    file="caecilienbruecke-gehoben-2013",
+    credit="Foto: JoachimKohler-HB, CC BY-SA 4.0, Ausschnitt",
+    credit_url="https://commons.wikimedia.org/wiki/File:MS_Veronika_passiert_die_gehobene_C%C3%A4cilienbr%C3%BCcke_in_Oldenburg.jpg",
+    caption="2013")
+_BILD_2021 = DossierImage(
+    0, 0, "Der Kanal im Jahr 2021 ohne die Brücke, an beiden Ufern stehen die Türme",
+    file="caecilienbruecke-turmstuempfe-2021",
+    credit="Foto: JoachimKohler-HB, CC BY-SA 4.0, Ausschnitt",
+    credit_url="https://commons.wikimedia.org/wiki/File:Oldenburg_OHNE_C%C3%A4cilienbr%C3%BCcke_(2021).jpg",
+    caption="2021")
+_BILD_ENTWURF = DossierImage(
+    _WSA_FOLIEN_2024, 68,
+    "Entwurfsskizze: die Türme der neuen Cäcilienbrücke mit Klinkerfassade, verglaster Ecke und Treppensteg",
+    clip=(0.07, 0.155, 0.75, 0.665), light=True,
+    credit="Skizze: PPL Architektur und Stadtplanung, 2018",
+    caption="Entwurf")
+_BILD_POSITIONSPAPIER = DossierImage(
+    _POSITIONSPAPIER, 1,
+    "Die alte Cäcilienbrücke mit ihren Klinkertürmen, Radfahrende auf der Fahrbahn",
+    clip=(0.317, 0.235, 0.886, 0.60),
+    credit="Foto: Stadt Oldenburg, 2013")
 
-# Compartments in three groups (Tim, 21.12.2026): a chapter has at most three
-# parts; what the reading register added got chapters of its own instead of
-# filling up the old ones.
+# A chapter has at most three parts (Tim, 21.12.2026); what the reading
+# register added got chapters of its own instead of filling up the old ones.
 _KAPITEL = (
     Chapter(
-        key="schaeden", group=_G_BAUWERK,
+        key="schaeden",
         title="Die alte Brücke und ihre Schäden",
         question="Warum konnte die Hubbrücke von 1927 nicht in Betrieb bleiben?",
-        image=DossierImage(0, 0, "Die angehobene Cäcilienbrücke im Jahr 2013, darunter fährt ein Frachtschiff durch",
-                           file="caecilienbruecke-gehoben-2013",
-                           credit="Foto: JoachimKohler-HB, CC BY-SA 4.0, Ausschnitt",
-                           credit_url="https://commons.wikimedia.org/wiki/File:MS_Veronika_passiert_die_gehobene_C%C3%A4cilienbr%C3%BCcke_in_Oldenburg.jpg"),
+        image=_BILD_POSITIONSPAPIER,
         parts=(
             ChapterPart("Die alte Brücke", (
                 "Die Cäcilienbrücke wurde 1927 vom Oldenburger Architekten A. Rauchheld "
@@ -131,13 +159,10 @@ _KAPITEL = (
         ),
     ),
     Chapter(
-        key="erhalt", group=_G_BAUWERK,
+        key="erhalt",
         title="Erhalten oder neu bauen",
         question="Warum wurde das Baudenkmal nicht erhalten?",
-        image=DossierImage(0, 0, "Die Cäcilienbrücke im Jahr 1939, davor ein Lastkahn auf dem Kanal",
-                           file="caecilienbruecke-1939",
-                           credit="Foto: Historisches Bildarchiv der Bundeswasserstraßen, CC BY 4.0, Ausschnitt",
-                           credit_url="https://commons.wikimedia.org/wiki/File:C%C3%A4cilienbr%C3%BCcke_Oldenburg_1939_HB01383.jpg"),
+        image=_BILD_1939,
         parts=(
             ChapterPart("Denkmalschutz", (
                 "Auf die Zustimmung der Denkmalbehörden kam es nicht an: Sie dürfen Anlagen "
@@ -180,14 +205,10 @@ _KAPITEL = (
         ),
     ),
     Chapter(
-        key="entwurf", group=_G_BAUWERK,
+        key="entwurf",
         title="Der Entwurf der neuen Brücke",
         question="Wie soll die neue Brücke aussehen, und was bekommt sie nicht?",
-        image=DossierImage(_WSA_FOLIEN_2024, 68,
-                           "Die Türme der neuen Cäcilienbrücke im Entwurf: Klinkerfassade, "
-                           "verglaste Ecke und Treppensteg",
-                           clip=(0.07, 0.155, 0.75, 0.665), light=True,
-                           credit="Skizze: PPL Architektur und Stadtplanung, 2018"),
+        image=_BILD_ENTWURF,
         parts=(
             ChapterPart("Der Entwurf", (
                 "Im März 2018 stellte das Büro PPL Architektur und Stadtplanung den Entwurf "
@@ -222,10 +243,10 @@ _KAPITEL = (
         ),
     ),
     Chapter(
-        key="zustaendig", group=_G_BUND,
+        key="zustaendig",
         title="Wer zuständig ist und wer zahlt",
         question="Wer entscheidet über die Brücke, und was zahlt die Stadt?",
-        icon="amt",
+        fact=("410.000 €", "der Stadt für breitere Wege, Haushalt 2023"),
         parts=(
             ChapterPart("Wer zuständig ist", (
                 "Die Brücke steht im Eigentum und in der Unterhaltungslast der Wasserstraßen- "
@@ -257,10 +278,10 @@ _KAPITEL = (
         ),
     ),
     Chapter(
-        key="bund", group=_G_BUND,
+        key="bund",
         title="Der Streit mit dem Bund",
         question="Warum wurde der Neubau 2026 erst zurückgestellt, und was hat der Rat unternommen?",
-        icon="recht",
+        fact=("10.07.2026", "Bundesmittel freigegeben"),
         parts=(
             ChapterPart("2025: Resolution des Rats", (
                 "Am 25.08.2025 forderte der Rat das Amt auf, Planung und Bau zu beschleunigen, "
@@ -303,7 +324,7 @@ _KAPITEL = (
             )),
         ),
         sources=(
-            ChapterSource("resolution2025", "t:resolution zur beschleunigung des neubaus der cäcilienbrücke"),
+            ChapterSource("resolution2025", _M_RESOLUTION_2025),
             _Q_2028,
             _Q_DRUCK,
             ChapterSource("bundesmittel", url=_PM_BUNDESMITTEL, label="Stadt Oldenburg · 28.04.2026",
@@ -314,13 +335,10 @@ _KAPITEL = (
         ),
     ),
     Chapter(
-        key="abriss", group=_G_VERKEHR,
+        key="abriss",
         title="Sperrung, Abriss und Behelfsbrücke",
         question="Was ist seit 2020 passiert, und was gilt bis zum Neubau?",
-        image=DossierImage(0, 0, "Der Kanal im Jahr 2021 ohne die Brücke, an beiden Ufern stehen die Türme",
-                           file="caecilienbruecke-turmstuempfe-2021",
-                           credit="Foto: JoachimKohler-HB, CC BY-SA 4.0, Ausschnitt",
-                           credit_url="https://commons.wikimedia.org/wiki/File:Oldenburg_OHNE_C%C3%A4cilienbr%C3%BCcke_(2021).jpg"),
+        image=_BILD_2021,
         parts=(
             ChapterPart("Sperrung und Abriss", (
                 "Im April 2020 wurde die Brücke für den städtischen Verkehr "
@@ -357,7 +375,7 @@ _KAPITEL = (
         ),
     ),
     Chapter(
-        key="autos", group=_G_VERKEHR,
+        key="autos",
         title="Autos auf der neuen Brücke",
         question="Fahren nach dem Neubau wieder Autos über die Brücke?",
         image=DossierImage(0, 0, "Radfahrende warten 2014 an der Ampel vor einem Turm der Cäcilienbrücke",
@@ -382,8 +400,8 @@ _KAPITEL = (
                 "privaten Autoverkehr zu sperren. Der Rat nahm am 26.06.2023 einen "
                 "Änderungsantrag an, nach dem diese Empfehlung keine Entscheidung nach sich "
                 "zieht; das Thema soll im Teilkonzept Damm betrachtet werden.[[rat2023:28]] "
-                "In der Sitzung wollte die SPD eine Sperrung ergebnisoffen "
-                "prüfen.[[rat2023:6]] Linke, CDU, AfD und Piratenpartei sprachen sich dafür "
+                "In der Sitzung hielt die SPD eine genauere Prüfung für "
+                "nötig.[[rat2023:6]] Linke, CDU, AfD und Piratenpartei sprachen sich dafür "
                 "aus, die Brücke wieder für Autos zu öffnen; FDP/Volt war für eine "
                 "ergebnisoffene Prüfung. Die Grünen hielten eine Öffnung nur für Fuß- und "
                 "Radverkehr, Busse und Rettungswagen für sinnvoll.[[rat2023:7]] Ein "
@@ -407,10 +425,10 @@ _KAPITEL = (
         ),
     ),
     Chapter(
-        key="amalienbruecke", group=_G_VERKEHR,
+        key="amalienbruecke",
         title="Die Amalienbrücke als Ausweichstrecke",
         question="Wie steht es um die Brücke, über die der Autoverkehr seit 2020 ausweicht?",
-        icon="verkehr",
+        fact=("2027/28", "Sanierung geplant"),
         parts=(
             ChapterPart("Mehr Verkehr seit der Sperrung", (
                 "Die Amalienbrücke hebt sich nicht und war schon vor der Sperrung die "
@@ -437,32 +455,50 @@ _KAPITEL = (
     ),
 )
 
-# Who stood where on cars, in the council on 26.06.2023 (minutes pages 6–7).
-_STREITPUNKTE = (
-    Dispute(
-        question="Soll die neue Brücke wieder für Autos offen sein?",
-        ksinr=4089,
-        sides=(
-            DisputeSide("Für die Öffnung", (
-                DisputeVoice("DIE LINKE.", "Eine Sperrung verlagere den Verkehr nur.", 7),
-                DisputeVoice("CDU", "Die Verlagerung sei schon jetzt sichtbar.", 7),
-                DisputeVoice("AfD", "Die Öffnung vermeide Abgase und Lärm an der Amalienbrücke.", 7),
-                DisputeVoice("Piratenpartei", "Verkehrsadern zu schließen sei der falsche Weg.", 7),
-            )),
-            DisputeSide("Ergebnisoffen prüfen", (
-                DisputeVoice("SPD", "Bisher gebe es nur die Empfehlung des Gutachters; nötig sei "
-                                    "eine genauere Prüfung.", 6),
-                DisputeVoice("FDP/Volt", "Es brauche eine Lösung, die viele Menschen mitnimmt.", 7),
-            )),
-            DisputeSide("Nur Fuß, Rad, Bus und Rettungswagen", (
-                DisputeVoice("Bündnis 90/Die Grünen",
-                             "Das könne den Verkehr verringern; nötig seien weitere Untersuchungen.", 7),
-            )),
-        ),
-        state="Entschieden ist nichts. Die Frage soll im Teilkonzept Damm geprüft werden, "
-              "dessen Planung voraussichtlich 2027 beauftragt wird.",
-        chapter="autos",
-    ),
+# What the council had to answer, and what each group said — read at the
+# minutes page by page on 21.12.2026. The preservation of the old bridge:
+# Ausschuss für Allgemeine Angelegenheiten (2106) and Rat (2108), both on
+# 31.03.2014; the resolution was adopted with five abstentions (2108, p. 30).
+# Cars on the new bridge: Rat 26.06.2023 (4089), in the question time. The
+# resolution of 25.08.2025 (4502): four groups brought it in (agenda title on
+# p. 6), the BSW spoke for its urgency (p. 4). The complaint: Rat 29.06.2026
+# (4695). In 2014 Die Linke and Piratenpartei were one group.
+_FRAGEN = (
+    PartyQuestion("2014", "Alte Brücke erhalten?", "Resolution dafür, gebaut wird neu", (
+        PartyAnswer("CDU", "yes", "Erhalt vor Neubau", 2106, 7),
+        PartyAnswer("Grüne", "yes", "für den Erhalt", 2108, 28),
+        PartyAnswer("SPD", "yes", "erhalten, wenn möglich", 2108, 28),
+        PartyAnswer("FDP", "partly", "neutral prüfen", 2108, 28),
+        PartyAnswer("Die Linke", "partly", "im Wettbewerb prüfen", 2106, 7),
+        PartyAnswer("Piraten", "partly", "im Wettbewerb prüfen", 2106, 7),
+    )),
+    PartyQuestion("2023", "Wieder Autos auf der Brücke?", "noch offen", (
+        PartyAnswer("CDU", "yes", "öffnen", 4089, 7),
+        PartyAnswer("Die Linke", "yes", "öffnen", 4089, 7),
+        PartyAnswer("AfD", "yes", "öffnen", 4089, 7),
+        PartyAnswer("Piraten", "yes", "öffnen", 4089, 7),
+        PartyAnswer("Grüne", "partly", "nur Rad, Fuß, Bus, Rettung", 4089, 7),
+        PartyAnswer("SPD", "partly", "genauer prüfen", 4089, 6),
+        PartyAnswer("FDP", "partly", "ergebnisoffen prüfen", 4089, 7),
+    )),
+    PartyQuestion("2025", "Resolution: schneller bauen", "angenommen", (
+        PartyAnswer("Grüne", "yes", "mit beantragt", 4502, 6),
+        PartyAnswer("SPD", "yes", "mit beantragt", 4502, 6),
+        PartyAnswer("CDU", "yes", "mit beantragt", 4502, 6),
+        PartyAnswer("FDP", "yes", "mit beantragt", 4502, 6),
+        PartyAnswer("BSW", "yes", "hält sie für dringlich", 4502, 4),
+        PartyAnswer("AfD", "no", "wirkungslos", 4502, 6),
+        PartyAnswer("Für Oldenburg", "no", "Symbolpolitik, enthalten", 4502, 6),
+    )),
+    PartyQuestion("2026", "Beschwerde gegen das Amt", "angenommen", (
+        PartyAnswer("FDP", "yes", "beantragt", 4695, 23),
+        PartyAnswer("CDU", "yes", "dafür, mit Prüfauftrag", 4695, 23),
+        PartyAnswer("SPD", "yes", "dafür", 4695, 24),
+        PartyAnswer("Grüne", "yes", "dafür, mit Zweifeln", 4695, 24),
+        PartyAnswer("BSW", "yes", "dafür", 4695, 24),
+        PartyAnswer("Für Oldenburg", "yes", "sinnvoll", 4695, 24),
+        PartyAnswer("AfD", "no", "wirkungslos", 4695, 24),
+    )),
 )
 
 # What moved. Start of construction: traffic committee 11.02.2013 (p. 8),
@@ -473,19 +509,19 @@ _STREITPUNKTE = (
 # for 07/2026 the sum of start and construction time. Construction time:
 # 15.03.2018 (p. 14, "2 ½ Jahre"), 18.11.2024 (p. 18), 10.07.2026.
 _VERSCHIEBUNGEN = (
+    Shift("Fertigstellung", (
+        ShiftStep("2019-09-30", "erwartet im September 2019", 2025.0, "bis 2024", ksinr=3182, page=5),
+        ShiftStep("2021-07-01", "verkündet 2021", 2026.0, "Ende 2025", ksinr=4502, page=6),
+        ShiftStep("2024-11-18", "genannt im November 2024", 2028.5, "2028", ksinr=4241, page=17),
+        ShiftStep("2026-07-10", "gerechnet, Stand Juli 2026", 2030.1, "frühestens Anfang 2030",
+                  source_url=_PM_FREIGABE),
+    ), note="Juli 2026: Baubeginn im 2. Quartal 2027 und 33 Monate Bauzeit. "
+            "Die Angabe von 2021 nennt die Resolution des Rats vom 25.08.2025."),
     Shift("Baubeginn", (
         ShiftStep("2013-02-11", "angekündigt im Februar 2013", 2017.5, "2017", ksinr=1881, page=8),
         ShiftStep("2025-12-15", "zugesichert Ende 2025", 2026.5, "2026", source_url=_PM_DRUCK),
         ShiftStep("2026-07-10", "geplant im Juli 2026", 2027.4, "2. Quartal 2027", source_url=_PM_FREIGABE),
     )),
-    Shift("Fertigstellung", (
-        ShiftStep("2019-09-30", "erwartet im September 2019", 2025.0, "bis 2024", ksinr=3182, page=5),
-        ShiftStep("2021-07-01", "verkündet 2021", 2026.0, "Ende 2025", ksinr=4502, page=6),
-        ShiftStep("2024-11-18", "genannt im November 2024", 2028.5, "2028", ksinr=4241, page=17),
-        ShiftStep("2026-07-10", "gerechnet nach dem Stand vom Juli 2026", 2030.1, "frühestens Anfang 2030",
-                  source_url=_PM_FREIGABE),
-    ), note="Juli 2026: Baubeginn im 2. Quartal 2027 und 33 Monate Bauzeit. "
-            "Die Angabe von 2021 nennt die Resolution des Rats vom 25.08.2025."),
     Shift("Bauzeit", (
         ShiftStep("2018-03-15", "genannt im März 2018", 30, "2 ½ Jahre", ksinr=2904, page=14),
         ShiftStep("2024-11-18", "genannt im November 2024", 30, "30 Monate", ksinr=4241, page=18),
@@ -494,7 +530,7 @@ _VERSCHIEBUNGEN = (
 )
 
 # What each party and group said over the years, each statement read at the
-# page of the minutes named behind it (ksinr, page): Verkehrsausschuss
+# page of the minutes behind it ([[ksinr:page]]): Verkehrsausschuss
 # 11.02.2013 (1881) and 20.05.2019 (3120), Ausschuss für Allgemeine
 # Angelegenheiten 29.04.2013 (1962) and 31.03.2014 (2106), Rat 31.03.2014
 # (2108), 26.06.2023 (4089), 25.08.2025 (4502) and 29.06.2026 (4695),
@@ -503,46 +539,47 @@ _VERSCHIEBUNGEN = (
 # (WFO-LKR, Piratenpartei) stand with their lines, without a text here.
 _HALTUNGEN = (
     PartyStance("CDU", (
-        "2014 gab sie dem Erhalt der Brücke Vorrang vor einem Neubau. 2023 sprach sie sich dafür aus, "
-        "die neue Brücke wieder für Autos zu öffnen. 2026 wollte sie prüfen lassen, ob die Stadt den Bau "
-        "beschleunigen kann; eine Vorfinanzierung komme nur mit einer Kostenzusage des Bundes in Betracht."),
-        ((2106, 7), (4089, 7), (4695, 23))),
+        "2014 gab sie dem Erhalt der Brücke Vorrang vor einem Neubau.[[2106:7]] 2023 sprach sie sich "
+        "dafür aus, die neue Brücke wieder für Autos zu öffnen.[[4089:7]] Die Resolution von 2025 "
+        "beantragte sie mit.[[4502:6]] 2026 wollte sie prüfen lassen, ob die Stadt den Bau "
+        "beschleunigen kann; eine Vorfinanzierung komme nur mit einer Kostenzusage des Bundes in "
+        "Betracht.[[4695:23]]")),
     PartyStance("Die Linke", (
         "2013 hielt sie die technischen Gründe für den Neubau für hinzunehmen und wollte beim Ersatz "
-        "mitreden. 2023 sprach sie sich dafür aus, die neue Brücke wieder für Autos zu öffnen: Eine "
-        "Sperrung benachteilige Osternburg und führe zu mehr Ausweichverkehr."),
-        ((1962, 3), (4089, 7), (4064, 8))),
+        "mitreden.[[1962:3]] 2014 fand sie es sinnvoll, den Vorschlag zum Erhalt in den Wettbewerb "
+        "aufzunehmen.[[2106:7]] 2023 sprach sie sich dafür aus, die neue Brücke wieder für Autos zu "
+        "öffnen:[[4089:7]] Eine Sperrung benachteilige Osternburg und führe zu mehr "
+        "Ausweichverkehr.[[4064:8]]")),
     PartyStance("Grüne", (
-        "2013 fragte sie, ob das denkmalgeschützte Bauwerk abgerissen werden darf, und sagte 2014 zu, "
-        "die Haltung des Rats für den Erhalt in der Jury des Wettbewerbs zu vertreten. 2023 hielt sie "
-        "eine Öffnung nur für Fuß- und Radverkehr, Busse und Rettungswagen für sinnvoll. Der Resolution "
-        "von 2025 und den Anträgen von 2026 stimmte sie zu, 2026 mit Zweifeln an der Umsetzbarkeit."),
-        ((1881, 7), (2108, 28), (4089, 7), (4502, 6), (4695, 24))),
+        "2013 fragte sie, ob das denkmalgeschützte Bauwerk abgerissen werden darf,[[1881:7]] und sagte "
+        "2014 zu, die Haltung des Rats für den Erhalt in der Jury des Wettbewerbs zu "
+        "vertreten.[[2108:28]] 2023 hielt sie eine Öffnung nur für Fuß- und Radverkehr, Busse und "
+        "Rettungswagen für sinnvoll.[[4089:7]] Die Resolution von 2025 beantragte sie mit.[[4502:6]] "
+        "Den Anträgen von 2026 stimmte sie zu, mit Zweifeln an der Umsetzbarkeit.[[4695:24]]")),
     PartyStance("SPD", (
-        "2014 warb sie für eine Resolution, die Brücke wenn möglich zu erhalten. 2023 wollte sie eine "
-        "Sperrung für Autos ergebnisoffen prüfen lassen. Die Resolution von 2025 und die "
-        "Fachaufsichtsbeschwerde von 2026 unterstützte sie."),
-        ((2108, 28), (4089, 6), (4502, 6), (4695, 24))),
+        "2014 warb sie für eine Resolution, die Brücke wenn möglich zu erhalten.[[2108:28]] 2023 hielt "
+        "sie eine genauere Prüfung für nötig, bevor über Autos auf der neuen Brücke entschieden "
+        "wird.[[4089:6]] Die Resolution von 2025 beantragte sie mit.[[4502:6]] Die "
+        "Fachaufsichtsbeschwerde von 2026 unterstützte sie.[[4695:24]]")),
     PartyStance("FDP", (
-        "2014 wollte sie den Erhalt der Brücke fair und neutral prüfen lassen. 2023 war die Gruppe "
-        "FDP/Volt dafür, eine Sperrung für Autos ergebnisoffen zu prüfen. 2026 beantragte die Fraktion "
-        "die Fachaufsichtsbeschwerde gegen das Wasserstraßenamt."),
-        ((2108, 28), (4089, 7), (4695, 23))),
+        "2014 wollte sie den Erhalt der Brücke fair und neutral prüfen lassen.[[2108:28]] 2023 war die "
+        "Gruppe FDP/Volt dafür, eine Sperrung für Autos ergebnisoffen zu prüfen.[[4089:7]] Die "
+        "Resolution von 2025 beantragte die Fraktion mit,[[4502:6]] 2026 beantragte sie die "
+        "Fachaufsichtsbeschwerde gegen das Wasserstraßenamt.[[4695:23]]")),
     PartyStance("BSW", (
-        "2026 nannte sie es einen Skandal, dass der Bund kein Geld für die Brücke bereitstellt, und "
-        "stimmte der Fachaufsichtsbeschwerde zu. Über eine Vorfinanzierung durch die Stadt müsse noch "
-        "einmal nachgedacht werden."),
-        ((4695, 24),)),
+        "2025 hielt sie die Resolution für dringlich: Die Stadt dürfe sich die Entwicklung nicht mehr "
+        "gefallen lassen.[[4502:4]] 2026 nannte sie es einen Skandal, dass der Bund kein Geld für die "
+        "Brücke bereitstellt, und stimmte der Fachaufsichtsbeschwerde zu. Über eine Vorfinanzierung "
+        "müsse noch einmal nachgedacht werden.[[4695:24]]")),
     PartyStance("AfD", (
-        "2019 fragte sie, warum trotz lange bekannter Schäden nicht rechtzeitig geplant wurde. 2023 war "
-        "sie dafür, die neue Brücke für Autos zu öffnen. Die Resolution von 2025 und den Beschluss von "
-        "2026 hielt sie für wirkungslos."),
-        ((3120, 10), (4089, 7), (4502, 6), (4695, 24))),
+        "2019 fragte sie, warum trotz lange bekannter Schäden nicht rechtzeitig geplant "
+        "wurde.[[3120:10]] 2023 war sie dafür, die neue Brücke für Autos zu öffnen.[[4089:7]] Die "
+        "Resolution von 2025[[4502:6]] und den Beschluss von 2026 hielt sie für "
+        "wirkungslos.[[4695:24]]")),
     PartyStance("Für Oldenburg", (
-        "2025 enthielt sich die Gruppe bei der Resolution, die sie für Symbolpolitik hielt. 2026 hielt "
-        "sie die Fachaufsichtsbeschwerde für sinnvoll und bezweifelte, dass die Stadt die Finanzierung "
-        "auslegen kann."),
-        ((4502, 6), (4695, 24))),
+        "2025 enthielt sich die Gruppe bei der Resolution, die sie für Symbolpolitik hielt.[[4502:6]] "
+        "2026 hielt sie die Fachaufsichtsbeschwerde für sinnvoll und bezweifelte, dass die Stadt die "
+        "Finanzierung auslegen kann.[[4695:24]]")),
 )
 
 # Where the bridge stood and the new one is built: between the end of the
@@ -624,7 +661,7 @@ THEMENAKTE = Themenakte(
     ),
     chapters=_KAPITEL,
     chapters_checked="2026-12-21",
-    disputes=_STREITPUNKTE,
+    party_questions=_FRAGEN,
     shifts=_VERSCHIEBUNGEN,
     stances=_HALTUNGEN,
     site=_LAGE,
@@ -665,23 +702,11 @@ THEMENAKTE = Themenakte(
               status="Ausschreibung seit Juli 2026"),
         Phase("Baubeginn", status="Baubeginn geplant für das 2. Quartal 2027",
               plan="geplant 2. Quartal 2027"),
-        Phase("Fertigstellung", plan="nach 33 Monaten Bauzeit"),
+        # Computed: the planned start plus 33 months (see the note at the shift).
+        Phase("Fertigstellung", plan="frühestens Anfang 2030"),
     ),
-    # The photo of the old bridge from the title page of the position paper,
-    # then the design sketch of the new towers: the title slide of the federal
-    # waterways office's presentation in the traffic committee on 18.11.2024
-    # (attachment to those minutes), cut out between the slide's texts.
-    images=(
-        DossierImage(_POSITIONSPAPIER, 1,
-                     "Foto: die alte Cäcilienbrücke mit ihren Klinkertürmen, Radfahrende auf der Fahrbahn",
-                     clip=(0.317, 0.235, 0.886, 0.60)),
-        DossierImage(_WSA_FOLIEN_2024, 68,
-                     "Entwurfsskizze: die Türme der neuen Cäcilienbrücke mit Klinkerfassade, "
-                     "verglaster Ecke und Treppensteg",
-                     clip=(0.07, 0.155, 0.75, 0.665), light=True),
-    ),
-    # Two documents, so no single base file to link: the credit names both.
-    image_credit="Foto: Stadt Oldenburg, 2013 · Skizze: PPL Architektur und Stadtplanung, 2018",
+    images=(_BILD_1939, _BILD_2013, _BILD_2021, _BILD_ENTWURF),
+    title_image=1,
     debate=Debate(
         ksinr=4695, top="14.12", matter_key=_M_RAT_2026,
         positions=(
@@ -722,6 +747,12 @@ THEMENAKTE = Themenakte(
         "Wer bezahlt die neue Cäcilienbrücke, und was zahlt die Stadt?",
         "Dürfen nach dem Neubau wieder Autos über die Cäcilienbrücke fahren?",
     ),
+    beispielfragen_kurz=(
+        "Wie ist der aktuelle Stand?",
+        "Wer bezahlt die neue Brücke?",
+        "Dürfen später wieder Autos fahren?",
+    ),
+    frage_zu="zur Cäcilienbrücke",
     aliases=(
         "Cäcilienbrücke",
         "Neubau der Cäcilienbrücke",
@@ -787,8 +818,14 @@ THEMENAKTE = Themenakte(
         _M_RAHMEN,
         "v:13/0322",
         "v:24/0252",
-        "t:resolution zur beschleunigung des neubaus der cäcilienbrücke",
+        _M_RESOLUTION_2025,
         _M_RAT_2026,
+    ),
+    stations=(
+        (_M_RAHMEN, "Rahmenbedingungen für den Wettbewerb"),
+        ("v:24/0252", "Sachstandsbericht zu Abriss und Neubau"),
+        (_M_RESOLUTION_2025, "Resolution: schneller planen und bauen"),
+        (_M_RAT_2026, "Beschwerde gegen das zuständige Amt"),
     ),
     press_title_patterns=(r"cäcilienbrücke",),
     exclude_press_patterns=(

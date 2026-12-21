@@ -12,6 +12,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from collections.abc import Callable
+from statistics import median
 from typing import Annotated, Literal, cast
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response, status
@@ -22,7 +23,7 @@ from council.cities.model import display_title
 from council.cities.store import CitiesStore
 from pathlib import Path
 
-from council import indexnow, live_agenda, page_images, report_table, ris
+from council import indexnow, item_brief, live_agenda, page_images, report_table, ris
 from council.decision_search import keywords_of_question
 from council.store import CouncilStore
 from council.topics import POLICY_FIELDS
@@ -40,6 +41,7 @@ from council import spielplaetze, steuertabellen
 from council import trade_tax_statistics as gewst
 from council import assistant as lotti
 from council import self_check
+from council import qa_agent
 from starlette.background import BackgroundTask
 from council import akte_suche, beteiligungsbericht, qa
 from council import rules_of_procedure
@@ -78,7 +80,10 @@ from ..antworten import (PersonContacts, PersonStatementAnswer, SitemapPeople, D
                          OldenburgVerdict, TimeAxis, TimelinePoint,
                          IdeaSearchResponse, IdeasResponse,
                          EventStreamResponse, Finances, GoalDetail,
-                         Goals, JpegResponse, NumberOfTheWeek, Ok,
+                         Goals, JpegResponse,
+                         LiveBriefDocument, LiveBriefItem, LiveBriefsResponse,
+                         LiveClaimReviewResponse, LiveClaimRow, LiveClaimsResponse,
+                         NumberOfTheWeek, Ok,
                          PartyFilter, PartyOpinions, DebatesMore, PeopleDirectory, PersonDetail, PlaceCatalog,
                          PlaceDetail, PLANZEICHNUNG_JPEG, SEITENBILD_JPEG, THEMENBILD_JPEG, DocumentPages, PolicyFieldRecaps, PolicyFields,
                          PublicNumbers, QaExampleSession, QaExamples,
@@ -94,7 +99,7 @@ from ..election import answer_context as election_answer
 from ..election import elected as elected_mod
 from .. import fehlersammler
 from ..deps import (get_cities_store, get_council_store, get_store, kein_fremder_aufruf,
-                    optional_user, require_active)
+                    optional_user, require_active, require_permission)
 from ..ratelimit import (
     person_contact_limiter,
     public_search_limiter,
@@ -5269,7 +5274,7 @@ def themenakte(key: str, store: CouncilStore = Depends(get_council_store)) -> Th
     # Without the renderer there is no picture to show; the page then starts
     # with its plain title instead of an empty frame.
     if not page_images.available():
-        data["bilder"], data["bildnachweis"] = [], None
+        data["bilder"], data["titelbild"], data["bildnachweis"] = [], None, None
     return cast(ThemenakteDetail, data)
 
 
@@ -8202,7 +8207,11 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           overview=overview, archive=archive_prompt,
                                           latest_override=latest_topic_override,
                                           tabellen=tabellen,
-                                          gemeint=q_suche if verlauf else ""))
+                                          gemeint=q_suche if verlauf else "",
+                                          # Measuring variant only (COUNCIL_QA_AGENT=1).
+                                          nachschlagen=qa_agent.fuer(
+                                              store, q, ctx, debatten_prompt, presse_rows,
+                                              zeiten) if qa_agent.aktiv() else None))
             try:
                 for delta in strom:
                     if not buf and delta:
@@ -8994,3 +9003,154 @@ def haushalt_schulden(
                          for field, title in _s.SPALTEN[:4]],
         "provenance": {str(h["id"]): h for h in store.get_herkunft(ids)},
     }
+
+
+# --------------------------------------------------------------------------
+# Live fact check (internal admin endpoints, behind flag `live-faktencheck`)
+# --------------------------------------------------------------------------
+
+_require_live_claims_admin = require_permission("admin")
+_LIVE_CLAIM_VERDICTS = ("matches", "partly", "differs", "not_found")
+
+
+class LiveClaimReviewIn(BaseModel):
+    review: Literal["ok", "false_alarm"] | None = None
+
+
+def _require_live_claims_flag() -> None:
+    if not features.an("live-faktencheck"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Live-Faktencheck ist nicht aktiviert.")
+
+
+@router.get("/session/{ksinr}/claims")
+def session_live_claims(
+    ksinr: int,
+    _admin: dict = Depends(_require_live_claims_admin),
+    store: CouncilStore = Depends(get_council_store),
+) -> LiveClaimsResponse:
+    """Checked live fact-check claims of a council session (newest first) with summary."""
+    _require_live_claims_flag()
+    rows = store.live_claims(ksinr)
+    verdicts = {v: 0 for v in _LIVE_CLAIM_VERDICTS}
+    reviewed = 0
+    false_alarms = 0
+    latencies: list[int] = []
+    claims: list[LiveClaimRow] = []
+    for r in rows:
+        v = str(r.get("verdict") or "not_found")
+        if v not in verdicts:
+            v = "not_found"
+        verdicts[v] += 1
+        rev = r.get("review")
+        if rev in ("ok", "false_alarm"):
+            reviewed += 1
+            if rev == "false_alarm":
+                false_alarms += 1
+        else:
+            rev = None
+        vms = int(r["verdict_ms"]) if r.get("verdict_ms") is not None else None
+        if vms is not None:
+            latencies.append(vms)
+        src = r.get("source")
+        source_out = (
+            {
+                "document_id": src.get("document_id"),
+                "label": src.get("label"),
+                "url": src.get("url"),
+                "page": src.get("page"),
+                "quote": src.get("quote"),
+                "scope": src.get("scope"),
+            }
+            if isinstance(src, dict)
+            else None
+        )
+        claims.append(cast("LiveClaimRow", {
+            "id": int(r["id"]),
+            "ksinr": int(r["ksinr"]),
+            "at_seconds": int(r.get("at_seconds") or 0),
+            "item_number": r.get("item_number"),
+            "speaker": r.get("speaker"),
+            "party": r.get("party"),
+            "quote": str(r.get("quote") or ""),
+            "statement": str(r.get("statement") or ""),
+            "kind": str(r.get("kind") or "other"),
+            "verdict": v,
+            "guard": r.get("guard"),
+            "note": r.get("note"),
+            "source": source_out,
+            "verdict_ms": vms,
+            "model": r.get("model"),
+            "created_at": str(r.get("created_at") or ""),
+            "review": rev,
+            "reviewed_at": r.get("reviewed_at"),
+        }))
+    return {
+        "ksinr": ksinr,
+        "claims": claims,
+        "summary": {
+            "total": len(claims),
+            "verdicts": verdicts,
+            "reviewed": reviewed,
+            "false_alarms": false_alarms,
+            "median_verdict_ms": int(round(median(latencies))) if latencies else None,
+        },
+    }
+
+
+@router.get("/session/{ksinr}/briefs")
+def session_live_briefs(
+    ksinr: int,
+    _admin: dict = Depends(_require_live_claims_admin),
+    store: CouncilStore = Depends(get_council_store),
+) -> LiveBriefsResponse:
+    """Prepared fact-check briefs per public agenda item (metadata only, no document text)."""
+    _require_live_claims_flag()
+    briefs = item_brief.build_session(store, ksinr)
+    items: list[LiveBriefItem] = []
+    for number, brief in briefs.items():
+        grouped: dict[str, list[LiveBriefDocument]] = {
+            "item": [],
+            "sibling": [],
+            "referenced": [],
+            "predecessor": [],
+        }
+        for doc in brief.get("documents") or []:
+            scope = str(doc.get("scope") or "item")
+            if scope not in grouped:
+                scope = "item"
+            grouped[scope].append({
+                "document_id": int(doc["document_id"]),
+                "label": str(doc.get("label") or ""),
+                "url": doc.get("url"),
+                "pages": int(doc["n_pages"]) if doc.get("n_pages") is not None else None,
+                "characters": len(doc.get("text") or ""),
+                "template_number": doc.get("template_number"),
+            })
+        items.append({
+            "number": str(brief.get("number") or number),
+            "title": str(brief.get("title") or ""),
+            "template_number": brief.get("template_number"),
+            "documents": {
+                "item": grouped["item"],
+                "sibling": grouped["sibling"],
+                "referenced": grouped["referenced"],
+                "predecessor": grouped["predecessor"],
+            },
+            "missing": list(brief.get("missing") or []),
+            "numbers_count": len(brief.get("numbers") or []),
+        })
+    return {"ksinr": ksinr, "items": items}
+
+
+@router.post("/claims/{claim_id}/review")
+def review_live_claim(
+    claim_id: int,
+    body: LiveClaimReviewIn,
+    _admin: dict = Depends(_require_live_claims_admin),
+    store: CouncilStore = Depends(get_council_store),
+) -> LiveClaimReviewResponse:
+    """Record or clear an admin review (`ok` | `false_alarm` | null) on a live claim."""
+    _require_live_claims_flag()
+    if not store.review_live_claim(claim_id, body.review):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Aussage nicht gefunden.")
+    return {"id": claim_id, "review": body.review}

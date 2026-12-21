@@ -524,6 +524,16 @@ FEATURES: dict[str, Feature] = {
                     "Dann ist die Regel der Normalweg.",
         docs="frag-den-rat#tabellen-in-der-antwort",
     ),
+    "live-faktencheck": Feature(
+        key="live-faktencheck",
+        description="Live-Faktencheck im Sitzungs-Mitschnitt: prüft Tatsachenbehauptungen "
+                    "aus der Übertragung gegen die Unterlagen des laufenden Punkts; nur für "
+                    "Admins sichtbar.",
+        fertig_wenn="Zwei echte Ratssitzungen auf Prod mitgelaufen (nur für Admins sichtbar), "
+                    "jedes `differs` von Hand gelesen und keine falsche Korrektur dabei; danach "
+                    "entscheidet Tim, ob neben Admins noch jemand die Ergebnisse sieht.",
+        docs="sitzungen#live-faktencheck",
+    ),
 }
 
 

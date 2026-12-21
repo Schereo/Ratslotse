@@ -4869,22 +4869,6 @@ class ThemenakteZaehler(TypedDict):
     wortbeitraege: int
 
 
-class ThemenakteMeilenstein(TypedDict):
-    """One key milestone from ``key_matter_keys`` (newest first)."""
-    matter_key: str
-    date: str | None
-    date_label: str | None
-    committee: str | None
-    title: str
-    outcome: str | None
-    outcome_label: str | None
-    vote_label: str | None
-    summary: str | None
-    decision_id: int | None
-    template_number: str | None
-    href: str | None
-
-
 class ThemenakteEintrag(TypedDict):
     """One public entry inside a dossier subtopic (decision, open template, or press release)."""
     art: Literal["decision", "template", "press"]
@@ -5017,20 +5001,23 @@ class ThemenakteKapitelQuelle(TypedDict):
     href: str
 
 
+class ThemenakteKachelFakt(TypedDict):
+    """What a chapter tile shows where there is no picture: one short figure
+    or date from the chapter's text and what it says."""
+    value: str
+    label: str
+
+
 class ThemenakteKapitel(TypedDict):
-    """One chapter of "Tiefer einlesen": the question a reader brings and the
-    curated answer, each statement with the numbers of its public sources."""
+    """One chapter of "Zum Weiterlesen": the question a reader brings and the
+    curated answer, each statement with the numbers of its public sources.
+    ``bild`` fills the tile and heads the opened chapter; without one the
+    tile shows ``fakt``."""
     key: str
     title: str
     frage: str
-    #: The group the chapter stands under as a compartment ("Bauwerk"); with
-    #: ``None`` on every chapter the page shows one list.
-    gruppe: str | None
-    #: The sign on the tile where the chapter has no picture ("amt", "geld").
-    zeichen: str | None
-    #: A picture of what the chapter is about: small on the tile, large in
-    #: the opened chapter.
     bild: ThemenakteBild | None
+    fakt: ThemenakteKachelFakt | None
     teile: list[ThemenakteKapitelTeil]
     quellen: list[ThemenakteKapitelQuelle]
 
@@ -5069,29 +5056,26 @@ class ThemenakteDebatte(TypedDict):
     ohne_beitrag: list[str]
 
 
-class ThemenakteStreitStimme(TypedDict):
-    """One council group in a dispute: its stance in one curated sentence and
-    the page of the minutes that records it."""
-    party: str
-    text: str
-    quelle: ThemenakteQuelle
+class ThemenakteStrahlEintrag(TypedDict):
+    """One entry of the timeline. ``wann`` leaves out the year of a past
+    entry (it stands on the axis): "April", "Rat, 29.06."; a planned one says
+    when it is expected. ``zusatz``: outcome and vote, or a note."""
+    title: str
+    wann: str | None
+    zusatz: str | None
+    href: str | None
+    geplant: bool
 
 
-class ThemenakteStreitSeite(TypedDict):
-    """One answer to the disputed question and the groups that gave it."""
-    label: str
-    stimmen: list[ThemenakteStreitStimme]
-
-
-class ThemenakteStreitpunkt(TypedDict):
-    """One disputed question: who answered it how in one session
-    (``source_label``: "Rat · 26.06.2023"), and what has been decided since."""
-    frage: str
-    stand: str | None
-    kapitel: ThemenakteKapitelVerweis | None
-    source_label: str
-    href: str
-    seiten: list[ThemenakteStreitSeite]
+class ThemenakteStrahlJahr(TypedDict):
+    """One year of the timeline: what happened outside the council
+    (``projekt``) and in it (``rat``). ``jahr`` is ``None`` for planned steps
+    nobody has named a year for."""
+    jahr: str | None
+    aktuell: bool
+    geplant: bool
+    projekt: list[ThemenakteStrahlEintrag]
+    rat: list[ThemenakteStrahlEintrag]
 
 
 class ThemenakteAchsenmarke(TypedDict):
@@ -5121,6 +5105,8 @@ class ThemenakteVerschiebung(TypedDict):
     art: str
     hinweis: str | None
     achse: list[ThemenakteAchsenmarke]
+    #: Where today lies on the time axis, in percent; ``None`` for lengths.
+    heute: float | None
     schritte: list[ThemenakteVerschiebungSchritt]
 
 
@@ -5148,10 +5134,24 @@ class ThemenakteParteiZeile(TypedDict):
 
 
 class ThemenakteParteiHaltung(TypedDict):
-    """A party's position across the years, written by hand, with the pages
-    of the minutes it rests on."""
+    """A party's position across the years, written by hand, each statement
+    with the page of the minutes it rests on."""
+    stuecke: list[ThemenakteKapitelStueck]
+    quellen: list[ThemenakteKapitelQuelle]
+
+
+class ThemenakteParteiAntwort(TypedDict):
+    """One cell of "Wer wofür stand": for it, in part or open, critical."""
+    art: Literal["yes", "partly", "no"]
     text: str
-    quellen: list[ThemenakteQuelle]
+
+
+class ThemenakteParteiFrage(TypedDict):
+    """One column of "Wer wofür stand": a question the council had to answer
+    and how it ended."""
+    jahr: str
+    frage: str
+    ausgang: str
 
 
 class ThemenaktePartei(TypedDict):
@@ -5165,16 +5165,21 @@ class ThemenaktePartei(TypedDict):
     von: str
     bis: str
     haltung: ThemenakteParteiHaltung | None
+    #: One per entry of ``fragen``; ``None`` where the minutes give no answer.
+    antworten: list[ThemenakteParteiAntwort | None]
     zeilen: list[ThemenakteParteiZeile]
     weitere: int
 
 
 class ThemenakteParteien(TypedDict):
-    """„Stimmen aus dem Rat“: the parties and groups across all debates of
-    the reading register (``debatten``, ``von``–``bis`` as years)."""
+    """„Wer wofür stand“: the parties and groups across all debates of the
+    reading register (``debatten``, ``von``–``bis`` as years), and the
+    council's questions they answered (``fragen``; empty where none are
+    curated)."""
     debatten: int
     von: str
     bis: str
+    fragen: list[ThemenakteParteiFrage]
     gruppen: list[ThemenaktePartei]
 
 
@@ -5190,9 +5195,14 @@ class ThemenakteStimmen(TypedDict):
 
 
 class ThemenakteBild(TypedDict):
-    """One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``."""
+    """One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.
+    ``v`` changes with the picture behind the number and belongs in the
+    address (``&v=``), because the browser keeps the answer for a month."""
     nr: int
+    v: str
     alt: str
+    #: One or two words under the small view: "1939", "Entwurf".
+    kurz: str | None
     #: A light picture (a map, a drawing on white): the title on it needs a
     #: darker ground than on a photo.
     hell: bool
@@ -5319,11 +5329,14 @@ class ThemenakteUmriss(TypedDict):
 
 
 class ThemenakteLage(TypedDict):
-    """The place of a topic page, drawn by hand: the centre and the outline.
-    Has the shape of ``EntityGeo``, with the outline spelled out."""
+    """The place of a topic page: the centre and the outline, drawn by hand
+    or taken from a development plan. Has the shape of ``EntityGeo``, with the
+    outline spelled out."""
     lat: float
     lon: float
     geojson: ThemenakteUmriss
+    #: What the outline is, where it is more than the thing itself.
+    legende: str | None
 
 
 class ThemenakteDetail(TypedDict):
@@ -5336,7 +5349,11 @@ class ThemenakteDetail(TypedDict):
     stand_label: str | None
     leitsatz: str | None
     status_label: str | None
+    #: The first half of ``status_label``: what has been reached.
+    stand_aktuell: str | None
     bilder: list[ThemenakteBild]
+    #: ``nr`` of the picture the page opens with.
+    titelbild: int | None
     bildnachweis: ThemenakteBildnachweis | None
     #: The place drawn by hand, where the entity's geocoded outline is wrong.
     lage: ThemenakteLage | None
@@ -5351,14 +5368,19 @@ class ThemenakteDetail(TypedDict):
     kennzahlen: list[ThemenakteKennzahl]
     debatte: ThemenakteDebatte | None
     fraktionen: ThemenakteParteien | None
-    streitpunkte: list[ThemenakteStreitpunkt]
+    zeitstrahl: list[ThemenakteStrahlJahr]
+    #: What the timeline calls the side outside the council: "Bau".
+    projekt_label: str
     verschiebungen: list[ThemenakteVerschiebung]
     zaehler: ThemenakteZaehler
     #: ``None`` for a dossier whose documents and debates were not read through yet.
     grundlage: ThemenakteGrundlage | None
-    meilensteine: list[ThemenakteMeilenstein]
     teilthemen: list[ThemenakteTeilthema]
     beispielfragen: list[str]
+    #: The same questions in a few words, for the suggestions; same order.
+    beispielfragen_kurz: list[str]
+    #: "zur Cäcilienbrücke": the topic in the field of "Frag den Rat".
+    frage_zu: str | None
 
 
 class EntityDetail(TypedDict):
@@ -10690,3 +10712,87 @@ class MajorityCalculator(TypedDict):
     overview: list[MajorityOverview]
     #: Zeitpunkt des Abrufs aus dem Ratsinfo (UTC, ISO).
     as_of: str | None
+
+
+# --------------------------------------------------------------------------
+# Live-Faktencheck (/api/council/session/{ksinr}/claims, /briefs, /claims/{id}/review)
+# --------------------------------------------------------------------------
+
+
+class LiveClaimSource(TypedDict):
+    document_id: int | None
+    label: str | None
+    url: str | None
+    page: int | None
+    quote: str | None
+    scope: str | None
+
+
+class LiveClaimRow(TypedDict):
+    id: int
+    ksinr: int
+    at_seconds: int
+    item_number: str | None
+    speaker: str | None
+    party: str | None
+    quote: str
+    statement: str
+    kind: str
+    verdict: Literal["matches", "partly", "differs", "not_found"]
+    guard: str | None
+    note: str | None
+    source: LiveClaimSource | None
+    verdict_ms: int | None
+    model: str | None
+    created_at: str
+    review: Literal["ok", "false_alarm"] | None
+    reviewed_at: str | None
+
+
+class LiveClaimsSummary(TypedDict):
+    total: int
+    verdicts: dict[str, int]
+    reviewed: int
+    false_alarms: int
+    median_verdict_ms: int | None
+
+
+class LiveClaimsResponse(TypedDict):
+    ksinr: int
+    claims: list[LiveClaimRow]
+    summary: LiveClaimsSummary
+
+
+class LiveBriefDocument(TypedDict):
+    document_id: int
+    label: str
+    url: str | None
+    pages: int | None
+    characters: int
+    template_number: str | None
+
+
+class LiveBriefScopes(TypedDict):
+    item: list[LiveBriefDocument]
+    sibling: list[LiveBriefDocument]
+    referenced: list[LiveBriefDocument]
+    predecessor: list[LiveBriefDocument]
+
+
+class LiveBriefItem(TypedDict):
+    number: str
+    title: str
+    template_number: str | None
+    documents: LiveBriefScopes
+    missing: list[str]
+    numbers_count: int
+
+
+class LiveBriefsResponse(TypedDict):
+    ksinr: int
+    items: list[LiveBriefItem]
+
+
+class LiveClaimReviewResponse(TypedDict):
+    id: int
+    review: Literal["ok", "false_alarm"] | None

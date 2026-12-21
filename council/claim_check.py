@@ -37,6 +37,8 @@ CHECK_EFFORT = os.environ.get("COUNCIL_CLAIM_CHECK_EFFORT", "low")
 CONFIRM_EFFORT = os.environ.get("COUNCIL_CLAIM_CONFIRM_EFFORT", "low")
 
 GATE_TIMEOUT_S = 2.0
+GATE_DEFAULT_THRESHOLD = 0.1
+MIN_WINDOW_CHARS = 40
 DETECT_TIMEOUT_S = 20
 CHECK_TIMEOUT_S = 30
 CONFIRM_TIMEOUT_S = 20
@@ -44,6 +46,13 @@ MAX_CLAIMS_PER_WINDOW = 5
 MAX_QUOTE_SUBFRAGMENTS = 6
 MIN_QUOTE_FRAGMENT_CHARS = 6
 QUOTE_MIN_RATIO = 0.9
+
+CONFIRM_FIELDS: tuple[str, ...] = (
+    "satz_vollstaendig",
+    "gleicher_gegenstand",
+    "gleicher_bezug",
+    "werte_verschieden",
+)
 
 CLAIM_KINDS: tuple[str, ...] = ("amount", "share", "count", "date", "decision", "vote", "other")
 NUMERIC_KINDS: frozenset[str] = frozenset({"amount", "share", "count"})
@@ -60,6 +69,40 @@ _BETWEEN_PREFIX_RE = re.compile(r"\bzwischen\s+$", re.IGNORECASE)
 _AND_BETWEEN_RE = re.compile(r"^\s*und\s*$", re.IGNORECASE)
 _LOWER_BOUND_RE = re.compile(r"\b(?:über|mehr\s+als|mindestens)\s+$", re.IGNORECASE)
 _UPPER_BOUND_RE = re.compile(r"\b(?:fast|knapp|unter)\s+$", re.IGNORECASE)
+_CENT_RANGE_RE = re.compile(
+    r"(?<!\d)(\d+(?:,\d+)?)\s*(bis|–|-|und)\s*(\d+(?:,\d+)?)\s*(?:cent|ct\.?)\b",
+    re.IGNORECASE,
+)
+_CENT_SINGLE_RE = re.compile(
+    r"(?<!\d)(\d+(?:,\d+)?)\s*(?:cent|ct\.?)\b",
+    re.IGNORECASE,
+)
+
+
+def _format_euro_from_cent(raw_num: str) -> str:
+    val = float(raw_num.replace(",", ".")) / 100.0
+    s = f"{val:.4f}".rstrip("0")
+    int_part, _, dec_part = s.partition(".")
+    if len(dec_part) < 2:
+        dec_part = dec_part.ljust(2, "0")
+    return f"{int_part},{dec_part}"
+
+
+def _normalize_cents(text: str) -> str:
+    """Convert Cent amounts (e.g. ``10 Cent`` → ``0,10 Euro``) before number guards."""
+    if not text:
+        return ""
+    out = _CENT_RANGE_RE.sub(
+        lambda m: (
+            f"{_format_euro_from_cent(m.group(1))} {m.group(2)} "
+            f"{_format_euro_from_cent(m.group(3))} Euro"
+        ),
+        text,
+    )
+    return _CENT_SINGLE_RE.sub(
+        lambda m: f"{_format_euro_from_cent(m.group(1))} Euro",
+        out,
+    )
 
 CANDIDATE_RE: re.Pattern[str] = re.compile(
     r"\d"
@@ -67,7 +110,7 @@ CANDIDATE_RE: re.Pattern[str] = re.compile(
     r"elf|zwölf|dreizehn|vierzehn|fünfzehn|sechzehn|siebzehn|achtzehn|neunzehn|"
     r"zwanzig|dreißig|vierzig|fünfzig|sechzig|siebzig|achtzig|neunzig|"
     r"hundert|tausend|drittel|viertel|hälfte)(?![a-zäöüß])"
-    r"|million|milliard|prozent|euro"
+    r"|million|milliard|prozent|euro|cent\b"
     r"|beschlossen|abgelehnt|zugestimmt|einstimmig|beschluss|vorlage|"
     r"mehrheit|minderheit|enthaltung|gegenstimme|vertagt|abgesetzt|zurückgezogen|"
     r"protokoll|satzung|haushalt|wirtschaftsplan|finanzplan|gutachten|"
@@ -179,24 +222,12 @@ Regeln:
 - „note“ ist sachlich, knapp und neutral, z. B.:
   „In der Vorlage stehen 2,4 Mio. € für 2027.“"""
 
-CONFIRM_SYSTEM = """Du bist eine strenge Zweitprüfung für einen vermeintlichen Widerspruch
-(„differs“) im Live-Faktencheck einer Ratssitzung. Eine falsche Korrektur
-schadet einer namentlich genannten Person — im geringsten Zweifel lehne ab.
-
-Antworte NUR mit JSON:
-{"same_fact": true|false, "reason": "<ein kurzer deutscher Satz>"}
-
-Prüfe anhand von Transkript-Wortlaut, Behauptung und wörtlicher Textstelle aus
-den Unterlagen:
-1. Ist der Transkript-Wortlaut vollständig und deckt die Behauptung ohne
-   Überinterpretation oder ergänzte Wörter?
-2. Sprechen beide über EXAKT dieselbe Größe — derselbe Gegenstand, derselbe
-   Zeitraum (z. B. pro Monat vs. pro Jahr!), dieselbe Einheit, dasselbe Jahr?
-3. Widersprechen sich die Werte wirklich (und nicht nur wegen Rundung, anderer
-   Bezugsgröße oder eines anderen Teilpostens)?
-
-Nur wenn ALLE drei Punkte zweifelsfrei erfüllt sind: {"same_fact": true, ...}.
-Sonst immer {"same_fact": false, ...}."""
+CONFIRM_SYSTEM = """Eine Aussage aus einer Ratssitzung wurde mit einer Textstelle aus den Unterlagen verglichen. Beantworte vier getrennte Fragen. Ob die Aussage stimmt, ist NICHT gefragt. Antworte NUR mit JSON:
+{"grund":"<ein kurzer Satz>","satz_vollstaendig":true|false,"gleicher_gegenstand":true|false,"gleicher_bezug":true|false,"werte_verschieden":true|false}
+- satz_vollstaendig: Der Wortlaut im Transkript ist ein verständlicher Satz und sagt das, was die Behauptung sagt; nichts wurde ergänzt.
+- gleicher_gegenstand: Beide sprechen über dieselbe Sache (dieselbe Gebühr, Tonne, Zahl, Entscheidung), nicht über einen Teilposten, eine andere Größe oder ein anderes Gremium. Andere Wörter für dieselbe Sache sind in Ordnung; auch ein Vorschlag oder Entwurf, über den gerade beraten wird, zählt als dieselbe Sache.
+- gleicher_bezug: Zeitraum (pro Monat ist nicht pro Jahr), Jahr und Einheit passen zusammen. false nur, wenn sie verschieden sind oder sich aus Textstelle und Dokument nicht ergeben.
+- werte_verschieden: true, wenn die Werte oder Ergebnisse nicht vereinbar sind; false, wenn sie gleich sind oder nur gerundet abweichen."""
 
 
 def _reasoning_extra(effort: str | None) -> dict[str, Any]:
@@ -336,7 +367,10 @@ def detect(
 
 def register_hits(statement: str, brief: dict[str, Any]) -> list[dict[str, Any]]:
     """Look up numbers from ``statement`` in ``brief['numbers']`` without calling a model."""
-    stmt_nums = [z for z in fakten_abgleich.zahlen(statement or "", woerter=True) if z.art != "jahr"]
+    stmt_nums = [
+        z for z in fakten_abgleich.zahlen(_normalize_cents(statement or ""), woerter=True)
+        if z.art != "jahr"
+    ]
     if not stmt_nums:
         return []
     hits: list[dict[str, Any]] = []
@@ -509,7 +543,7 @@ _NumReq = tuple[str, float, float, str, fakten_abgleich.Zahl | None]
 
 def _extract_requirements(statement: str) -> list[_NumReq]:
     """Parse statement numbers into exact, range, lower-bound or upper-bound requirements."""
-    text = statement or ""
+    text = _normalize_cents(statement or "")
     stmt_nums = [z for z in fakten_abgleich.zahlen(text, woerter=True) if z.art != "jahr"]
     reqs: list[_NumReq] = []
     i = 0
@@ -574,7 +608,7 @@ def numbers_confirmed(
     q_nums = (
         quote_nums
         if quote_nums is not None
-        else [z for z in fakten_abgleich.zahlen(quote_text or "") if z.art != "jahr"]
+        else [z for z in fakten_abgleich.zahlen(_normalize_cents(quote_text or "")) if z.art != "jahr"]
     )
     unit_reqs = [r for r in reqs if r[3] in ("€", "%")]
     required = unit_reqs if unit_reqs else [r for r in reqs if r[0] != "exact"]
@@ -640,7 +674,9 @@ def apply_guards(claim: dict[str, Any], answer: dict[str, Any], brief: dict[str,
     if kind in NUMERIC_KINDS:
         statement = str(claim.get("statement") or "")
         quote_nums = [
-            z for frag in found_frags for z in fakten_abgleich.zahlen(frag) if z.art != "jahr"
+            z for frag in found_frags
+            for z in fakten_abgleich.zahlen(_normalize_cents(frag))
+            if z.art != "jahr"
         ]
         reqs = _extract_requirements(statement)
         if verdict == "matches":
@@ -693,27 +729,144 @@ def apply_guards(claim: dict[str, Any], answer: dict[str, Any], brief: dict[str,
     }
 
 
+_DATA_ROW_VALUE_RE = re.compile(r"€|\d+,\d+")
+
+
+def _is_pipe_row(line: str) -> bool:
+    s = line.strip()
+    return s.startswith("|") and s.count("|") >= 2
+
+
+def _is_tab_row(line: str) -> bool:
+    return "\t" in line and bool(line.strip())
+
+
+def _is_table_separator(line: str) -> bool:
+    cells = [c.strip() for c in line.strip().strip("|").split("|")]
+    return all(not c or bool(_TABLE_FURNITURE_RE.fullmatch(c)) for c in cells)
+
+
+def table_header_above(doc_text: str, pos: int) -> str:
+    """Return the table header line(s) above character offset ``pos``, or ``""``.
+
+    Handles pipe-delimited Markdown tables and tab-separated tables extracted
+    from council PDFs so the second-opinion checker sees column years and
+    labels that stand above the matched data row.
+    """
+    if not doc_text or pos < 0 or pos >= len(doc_text):
+        return ""
+    lines = doc_text.splitlines(keepends=True)
+    if not lines:
+        return ""
+    offset = 0
+    row_idx = len(lines) - 1
+    for i, raw in enumerate(lines):
+        if offset <= pos < offset + len(raw):
+            row_idx = i
+            break
+        offset += len(raw)
+
+    cur = lines[row_idx].rstrip("\r\n")
+    if _is_pipe_row(cur):
+        same_table = _is_pipe_row
+    elif _is_tab_row(cur):
+        same_table = _is_tab_row
+    else:
+        return ""
+
+    top = row_idx
+    while top > 0 and (row_idx - top) < 60:
+        prev = lines[top - 1].rstrip("\r\n")
+        if not same_table(prev):
+            break
+        top -= 1
+    if top == row_idx:
+        return ""
+
+    headers: list[str] = []
+    for i in range(top, min(row_idx, top + 4)):
+        line = lines[i].rstrip("\r\n")
+        if _is_pipe_row(line) and _is_table_separator(line):
+            continue
+        if _DATA_ROW_VALUE_RE.search(line):
+            break
+        cleaned = line.strip()
+        if cleaned:
+            headers.append(cleaned)
+        if len(headers) >= 3:
+            break
+    return "\n".join(headers)
+
+
+def _document_label_for_confirm(doc: dict[str, Any] | None) -> str:
+    if not doc:
+        return ""
+    label = str(doc.get("label") or "").strip()
+    tn = str(doc.get("template_number") or "").strip()
+    if tn and tn not in label:
+        return f"Vorlage {tn} {label}".strip()
+    return label
+
+
+def _table_header_for_source(brief: dict[str, Any], source: dict[str, Any] | None) -> tuple[str, str]:
+    """Return ``(document_label, header_lines)`` for a verified source dict."""
+    if not source:
+        return "", ""
+    doc_id = source.get("document_id")
+    doc = next(
+        (d for d in brief.get("documents") or [] if d.get("document_id") == doc_id),
+        None,
+    )
+    if not doc:
+        return str(source.get("label") or ""), ""
+    doc_label = _document_label_for_confirm(doc)
+    doc_text = str(doc.get("text") or "")
+    quote = str(source.get("quote") or "")
+    first_frag = quote.split(" … ")[0].strip() if quote else ""
+    if not doc_text or not first_frag:
+        return doc_label, ""
+    pos = _find_quote(first_frag, doc_text, min_len=MIN_QUOTE_FRAGMENT_CHARS)
+    header = table_header_above(doc_text, pos) if pos is not None else ""
+    return doc_label, header
+
+
+def _parse_confirm_answer(data: dict[str, Any]) -> tuple[bool, dict[str, Any]]:
+    """Evaluate the four independent boolean questions from ``confirm_differs``."""
+    info: dict[str, Any] = {
+        field: (data.get(field) if isinstance(data.get(field), bool) else None)
+        for field in CONFIRM_FIELDS
+    }
+    info["grund"] = str(data.get("grund") or "").strip()
+    passed = all(info[field] is True for field in CONFIRM_FIELDS)
+    return passed, info
+
+
 def confirm_differs(
     claim: dict[str, Any],
     source_quote: str,
-    note: str,
+    note: str = "",
     *,
+    document_label: str = "",
+    table_header: str = "",
     model: str = CONFIRM_MODEL,
     effort: str | None = CONFIRM_EFFORT,
-) -> bool:
+) -> tuple[bool, dict[str, Any]]:
     """Second-opinion check on ``differs`` by a different model family.
 
-    Sees only the transcript wording, the statement, and the literal source
-    passage. Returns ``True`` only on an explicit ``same_fact == True``; any
-    uncertainty, error, or timeout returns ``False``.
+    Asks four separate boolean questions (``satz_vollstaendig``,
+    ``gleicher_gegenstand``, ``gleicher_bezug``, ``werte_verschieden``) plus
+    ``grund``. ``differs`` survives only when all four are ``True``; any
+    missing field, error, or timeout returns ``(False, ...)``.
     """
     _ = note  # kept in signature for callers; intentionally omitted to avoid biasing the judge
     transcript = str(claim.get("context") or claim.get("quote") or "").strip()
     statement = str(claim.get("statement") or "").strip()
+    passage = f"{table_header}\n{source_quote}" if table_header else source_quote
     user = (
-        f"WORTLAUT IM TRANSKRIPT:\n{transcript}\n\n"
-        f"BEHAUPTUNG:\n{statement}\n\n"
-        f"WÖRTLICHE TEXTSTELLE AUS DEN UNTERLAGEN:\n{source_quote}"
+        f"TRANSKRIPT: {transcript}\n"
+        f"BEHAUPTUNG: {statement}\n"
+        f"DOKUMENT: {document_label or '(ohne Angabe)'}\n"
+        f"TEXTSTELLE: {passage}"
     )
     try:
         resp = llm.chat_complete(
@@ -726,16 +879,16 @@ def confirm_differs(
             ],
             temperature=0,
             response_format={"type": "json_object"},
-            max_tokens=500,
+            max_tokens=600,
             timeout=CONFIRM_TIMEOUT_S,
             **_reasoning_extra(effort),
         )
         if not getattr(resp, "choices", None):
-            return False
+            return False, {**{f: None for f in CONFIRM_FIELDS}, "grund": ""}
         data = _parse_json_object(resp.choices[0].message.content or "")
-        return data.get("same_fact") is True
+        return _parse_confirm_answer(data)
     except Exception:  # noqa: BLE001 — never keep `differs` on a failed confirmation
-        return False
+        return False, {**{f: None for f in CONFIRM_FIELDS}, "grund": ""}
 
 
 def check(
@@ -755,6 +908,7 @@ def check(
             "source": None,
             "note": "",
             "raw": None,
+            "confirm": None,
             "dropped_quotes": 0,
             "register": [],
             "latency_ms": 0,
@@ -771,6 +925,7 @@ def check(
             "source": None,
             "note": "",
             "raw": None,
+            "confirm": None,
             "dropped_quotes": 0,
             "register": reg,
             "latency_ms": 0,
@@ -810,15 +965,21 @@ def check(
         else {}
     )
     guarded = apply_guards(claim, raw_answer, brief)
+    confirm_info: dict[str, Any] | None = None
     if guarded["verdict"] == "differs":
-        src_quote = (guarded.get("source") or {}).get("quote") or ""
-        if not confirm_differs(
+        src = guarded.get("source")
+        src_quote = (src or {}).get("quote") or ""
+        doc_label, header = _table_header_for_source(brief, src)
+        ok, confirm_info = confirm_differs(
             claim,
             src_quote,
             guarded["note"],
+            document_label=doc_label,
+            table_header=header,
             model=confirm_model,
             effort=confirm_effort,
-        ):
+        )
+        if not ok:
             guarded = {
                 "verdict": "not_found",
                 "guard": "not_same_fact",
@@ -835,6 +996,7 @@ def check(
         "source": guarded["source"],
         "note": guarded["note"],
         "raw": guarded["raw"],
+        "confirm": confirm_info,
         "dropped_quotes": guarded["dropped_quotes"],
         "register": reg,
         "latency_ms": latency_ms,

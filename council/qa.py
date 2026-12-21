@@ -7981,10 +7981,13 @@ def answer_stream(question: str, candidates: list[dict], model: str = MODEL, typ
                   rules_block: str = "", election_block: str = "",
                   extra_block: str = "", overview: bool = False, archive: str = "",
                   latest_override: Any = _LATEST_AUTO, tabellen: bool = False,
-                  gemeint: str = ""):
+                  gemeint: str = "", nachschlagen: Any = None):
     """Stream the answer text deltas (same prompt/context as answer_question) so the
     UI can render the answer as it is written. Citation resolution is the caller's
-    job once the full text is assembled (see resolve_citations)."""
+    job once the full text is assembled (see resolve_citations).
+
+    ``nachschlagen``: the measuring variant with tools (``council/qa_agent.py``)
+    takes the place of the model call — same prompt, same model."""
     messages, extra = _answer_messages(question, candidates, typ, model, presse, verlauf,
                                        haushalt, debatten, anlagen, gross, steckbriefe, duenn, eng,
                                        taxes, tax_capacity, geld, sitzungen, ort,
@@ -8000,6 +8003,9 @@ def answer_stream(question: str, candidates: list[dict], model: str = MODEL, typ
                                        extra_block=extra_block, overview=overview,
                                        archive=archive, latest_override=latest_override,
                                        tabellen=tabellen, gemeint=gemeint)
+    if nachschlagen is not None:
+        yield from nachschlagen(messages, extra, model, _answer_tokens(typ, gross, eng))
+        return
     yield from llm.chat_stream(model=model, _feature="qa_answer", temperature=0.2,
                                max_tokens=_answer_tokens(typ, gross, eng), timeout=ANTWORT_FRIST_S,
                                messages=messages, **extra)
