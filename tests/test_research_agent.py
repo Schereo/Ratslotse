@@ -336,9 +336,11 @@ def test_ohne_notizen_bleibt_der_berichts_prompt_zeichengleich(monkeypatch):
 
 
 def test_jedes_werkzeug_im_schema_gibt_es_wirklich():
-    namen = {t["function"]["name"] for t in ra.schemas()}
+    namen = {t["function"]["name"] for t in ra.schemas(attachments=True)}
     assert namen - {"finish"} == {n for n in dir(ra.Tools) if not n.startswith("_")}
-    for t in ra.schemas():
+    # Without the attachment index (flag `anlagen-stellen` off) its tools are not offered.
+    assert namen - {t["function"]["name"] for t in ra.schemas()} == set(ra._ATTACHMENT_TOOLS)
+    for t in ra.schemas(attachments=True):
         if t["function"]["name"] != "finish":
             assert "why" in t["function"]["parameters"]["required"], t["function"]["name"]
 

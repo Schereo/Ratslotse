@@ -389,11 +389,52 @@ Kurzliste, und mit ihnen im Prompt richtete sich der Bericht an ihnen aus und
 ließ Wichtigeres weg (gemessen am 29.11.2026). Das Modell stellt
 `COUNCIL_RESEARCH_AGENT_MODEL`.
 
+With the flag `anlagen-stellen` three tools for attachments join (next
+section): `search_attachments` searches passages in the whole text of all
+attachments, `attachment_outline` shows the chapters of one attachment,
+`read_attachment` searches inside one attachment. What they find goes into the
+report as a source of its own, `[A<n>]`, at most six passages.
+
 Gemessen wird mit `scripts/eval_deep_gold.py --agent`: `--nur-material` zählt
 nur die Belege im Material (ohne Bericht und Richter), `--gepaart` schreibt
 aus demselben Lauf zusätzlich den Bericht ohne das Nachgefasste. Zwei getrennte
 Läufe eignen sich dafür nicht, weil schon die Zerlegung die Suche um mehrere
 Belege schwanken lässt.
+
+### Stellen in Anlagen
+
+Flag `anlagen-stellen`. The old attachment channel (`embeddings.search_anlagen`)
+embeds the first eight chunks of each attachment, about 8,700 characters: a
+fifth of the attachment text, and of a 650,000-character report its cover and
+table of contents. What stands on page 40 it cannot find.
+
+The passage index (`council/attachment_passages.py`) holds the **whole text**:
+
+- every attachment split along its chapters into passages of about 900
+  characters with page and chapter; running heads and footers go, the table
+  of contents becomes the outline; the same text attached to several
+  templates is in it once (`council_attachment_docs`,
+  `council_attachment_doc_ids`, `council_attachment_passages`);
+- a full-text index over the passages (`council_attachment_passages_fts`);
+- a **card** per attachment (title, template, outline) as a vector;
+- optionally vectors per passage as int8, cut to the 128 tokens the
+  embedding model reads (windows of 380 characters).
+
+The search runs in two stages. First the attachments: cards, full text (the
+question and the research's expanded terms) and, if built, passage vectors,
+merged by rank; the cross-encoder reads the best passage of each of the top
+30 and ranks along. Then the passages inside the eight chosen attachments: two
+full-text queries (the question alone, the question with the terms) and the
+vectors, taken in turns and ordered by the cross-encoder. Citizens' letters
+and weighing tables only come in when the question asks for objections. The
+report gets eight passages, each a source of its own with page and chapter.
+
+Built by `scripts/attachment_passages.py` (resumable, in batches, steps aside
+for a deploy): text, full text and cards in about 25 minutes for the whole
+holdings; the passage vectors with `--vektoren`, in hours. Both run by hand
+for now; a later run only splits what is new or changed. Measured with `eval/anlagen_stellen.py
+miss-alle` (passage recall on the gold) and `scripts/eval_anlagen_antworten.py` (two
+reports from the same material, only the attachment block differs).
 
 ### Bericht aus Bausteinen
 
