@@ -5005,6 +5005,9 @@ class ThemenakteKapitel(TypedDict):
     key: str
     title: str
     frage: str
+    #: The group the chapter stands under as a compartment ("Bauwerk"); with
+    #: ``None`` on every chapter the page shows one list.
+    gruppe: str | None
     teile: list[ThemenakteKapitelTeil]
     quellen: list[ThemenakteKapitelQuelle]
 
@@ -5041,6 +5044,60 @@ class ThemenakteDebatte(TypedDict):
     anzahl: int
     gruppen: list[ThemenakteFraktion]
     ohne_beitrag: list[str]
+
+
+class ThemenakteStreitStimme(TypedDict):
+    """One council group in a dispute: its stance in one curated sentence and
+    the page of the minutes that records it."""
+    party: str
+    text: str
+    quelle: ThemenakteQuelle
+
+
+class ThemenakteStreitSeite(TypedDict):
+    """One answer to the disputed question and the groups that gave it."""
+    label: str
+    stimmen: list[ThemenakteStreitStimme]
+
+
+class ThemenakteStreitpunkt(TypedDict):
+    """One disputed question: who answered it how in one session
+    (``source_label``: "Rat · 26.06.2023"), and what has been decided since."""
+    frage: str
+    stand: str | None
+    kapitel: ThemenakteKapitelVerweis | None
+    source_label: str
+    href: str
+    seiten: list[ThemenakteStreitSeite]
+
+
+class ThemenakteAchsenmarke(TypedDict):
+    """A labelled mark on the scale of a series, in percent of its width."""
+    label: str
+    pos: float
+
+
+class ThemenakteVerschiebungSchritt(TypedDict):
+    """One announcement of a series that moved: when it was said, what it
+    named, and the stroke on the scale (``von``–``bis`` in percent). The
+    latest one is ``aktuell``. ``href`` is the source."""
+    gesagt: str
+    wert: str
+    href: str
+    von: float
+    bis: float
+    aktuell: bool
+
+
+class ThemenakteVerschiebung(TypedDict):
+    """A date (``art`` "dates": strokes from the day of the announcement to
+    the date it named, on a time axis) or a figure (``art`` "bars": lengths
+    from zero) that was announced several times and moved."""
+    title: str
+    art: str
+    hinweis: str | None
+    achse: list[ThemenakteAchsenmarke]
+    schritte: list[ThemenakteVerschiebungSchritt]
 
 
 class ThemenakteWortlaut(TypedDict):
@@ -5197,6 +5254,8 @@ class ThemenakteDetail(TypedDict):
     phasen: list[ThemenaktePhase]
     kennzahlen: list[ThemenakteKennzahl]
     debatte: ThemenakteDebatte | None
+    streitpunkte: list[ThemenakteStreitpunkt]
+    verschiebungen: list[ThemenakteVerschiebung]
     zaehler: ThemenakteZaehler
     #: ``None`` for a dossier whose documents and debates were not read through yet.
     grundlage: ThemenakteGrundlage | None

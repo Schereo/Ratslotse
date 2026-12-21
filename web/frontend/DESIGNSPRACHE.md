@@ -589,6 +589,36 @@ iOS-Schrift.
     — ein langer Beitrag ließ sonst unter der Position ein Loch. Namen und
     Zugehörigkeit stehen wie in der Anwesenheitsliste der Sitzung. Die
     Sitzung steht einmal im Kopf, Gruppen ohne Beitrag in der Fußzeile.
+  - **Streitpunkt** (Tim, 21.12.2026): je strittiger Frage eine Karte. Die
+    Frage in Bricolage, darunter die Antworten nebeneinander (ab `@3xl`),
+    durch Haarlinien getrennt: Mono-Kopf mit der Antwort und der Zahl der
+    Gruppen, je Gruppe Parteipunkt, Name, ein kuratierter Satz ohne
+    Anführungszeichen und die Protokollseite. **Keine Farben für dafür oder
+    dagegen** — die Seiten sind Antworten, keine Abstimmung; wer die Frage
+    offenließ, steht unter einer eigenen Antwort. Der Fuß sagt in einem
+    Satz, was seither entschieden ist, und führt mit „Mehr →“ ins Kapitel.
+    Nur wo das Protokoll die Haltung eindeutig hergibt.
+  - **Was sich verschoben hat** (Tim, 21.12.2026): Termine und Größen, die
+    mehrfach angekündigt wurden — eine Fläche wie „In Zahlen“, je Reihe eine
+    Zelle. Je Ankündigung eine Zeile: links in Mono, wann es gesagt wurde
+    (das ist der Link zur Quelle), rechts der genannte Wert, darunter ein
+    Balken. Bei Terminen reicht der Balken **von der Ankündigung bis zum
+    genannten Termin**; alle Terminreihen einer Seite teilen eine Zeitachse,
+    die Jahre stehen unter der letzten Zeile, feine Striche führen sie durch
+    die Balken. Bei Dauern beginnt der Balken bei null. Die jüngste Angabe
+    steht in vollem Primär, ältere in 40 %. Unter jeder Reihe steht, was der
+    Balken zeigt, und was gerechnet ist.
+  - **Tiefer einlesen als Fächer** (Tim, 21.12.2026): Tragen die Kapitel
+    Gruppen („Bauwerk“, „Bund und Geld“), stehen sie als Kacheln unter dem
+    Gruppennamen in Mono — Titel in Bricolage 16 / 17, darunter die Frage.
+    Eine Gruppe hat so viele Spalten wie Kapitel (zwei ab `@md`, drei ab
+    `@4xl`), keine Zeile bleibt halb leer. Ein Tipp öffnet das Kapitel in
+    voller Breite **direkt unter der Zeile seiner Kachel** (ein Raster mit
+    dichtem Fluss), auf dem Handy also direkt unter der Kachel; dort zeigt
+    die Kachel nur den Titel, die Frage steht im geöffneten Text. Immer nur
+    ein Kapitel ist offen. **Ein Kapitel hat höchstens drei Teile** — was
+    darüber wächst, wird geteilt, ein neuer Befund bekommt sein eigenes Fach
+    (`tests/test_themenseiten.py`). Seiten ohne Gruppen zeigen noch die Liste:
   - **Tiefer einlesen:** die Kapitel auf einer Fläche, durch Haarlinien
     getrennt. Je Zeile Nummer in Mono, Titel in Bricolage 18 / 20, die Frage
     der Leserin und der Pfeil. Der offene Kopf ist getönt, der Text steht in

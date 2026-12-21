@@ -392,7 +392,9 @@ def test_upcoming_only_public_points_and_stand_not_in_future(tmp_path, monkeypat
 def test_chapters_name_a_source_for_every_statement():
     """Guard for "no statement without its source": in every curated chapter
     each paragraph ends on a marker, each marker names a source of its
-    chapter, a page only for an attachment or minutes, and no source stands unused."""
+    chapter, a page only for an attachment or minutes, and no source stands
+    unused. The same for the stances of a dispute and the steps of a series
+    that moved; a chapter under a group has at most three parts."""
     fehler: list[str] = []
     for dossier in themenakten.THEMENAKTEN.values():
         for ch in dossier.chapters:
@@ -418,6 +420,24 @@ def test_chapters_name_a_source_for_every_statement():
                             fehler.append(f"{dossier.key}/{ch.key}/{part.title!r}: [[{roh.strip()}]] names a page, "
                                           "but the source is neither an attachment (document_id) nor minutes (ksinr)")
             fehler += [f"{dossier.key}/{ch.key}: source {ref!r} is cited nowhere" for ref in quellen if ref not in benutzt]
+            # A compartment stays short: what grows beyond three parts is split.
+            if ch.group and len(ch.parts) > 3:
+                fehler.append(f"{dossier.key}/{ch.key}: {len(ch.parts)} parts — a chapter in a group has at most three")
+        gruppiert = [bool(ch.group) for ch in dossier.chapters]
+        if any(gruppiert) and not all(gruppiert):
+            fehler.append(f"{dossier.key}: some chapters carry a group and some do not")
+        # A stance in a dispute and an announcement that moved are statements too.
+        kapitel = {ch.key for ch in dossier.chapters}
+        for dispute in dossier.disputes:
+            fehler += [f"{dossier.key}/{dispute.question!r}: {v.party} names no page of the minutes"
+                       for side in dispute.sides for v in side.voices if not v.page]
+            if dispute.chapter and dispute.chapter not in kapitel:
+                fehler.append(f"{dossier.key}/{dispute.question!r}: chapter {dispute.chapter!r} does not exist")
+        for shift in dossier.shifts:
+            fehler += [f"{dossier.key}/{shift.title!r}: the step of {st.said_label} names no source"
+                       for st in shift.steps if not (st.ksinr and st.page) and not st.source_url]
+        fehler += [f"{dossier.key}: block {b.title!r} points to chapter {b.chapter!r}, which does not exist"
+                   for b in dossier.public_blocks if b.chapter and b.chapter not in kapitel]
     assert not fehler, "Chapter sources in council/themenakten.py:\n" + "\n".join(fehler)
 
 

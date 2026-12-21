@@ -167,13 +167,20 @@ class Chapter:
     brings, and the answer in parts. Written by hand from the documents named
     in ``sources`` — every sentence must be found there, and says so with a
     marker (``tests/test_themenseiten.py`` holds that). ``key`` is the anchor
-    on the page."""
+    on the page.
+
+    With ``group`` the chapters of a page stand as compartments under group
+    names ("Bauwerk", "Bund und Geld") instead of one long list, and the open
+    one unfolds below its group. Such a chapter has at most three parts — one
+    that grows beyond that is split, so a new finding gets a compartment of
+    its own instead of filling up an old one."""
 
     key: str
     title: str
     question: str
     parts: tuple[ChapterPart, ...]
     sources: tuple[ChapterSource, ...] = ()
+    group: str = ""
 
 
 @dataclass(frozen=True)
@@ -251,6 +258,70 @@ class Debate:
 
 
 @dataclass(frozen=True)
+class DisputeVoice:
+    """One council group in a dispute: its stance in one sober sentence
+    (a paraphrase, so no quotation marks) and the page of the minutes that
+    records it."""
+
+    party: str
+    text: str
+    page: int = 0
+
+
+@dataclass(frozen=True)
+class DisputeSide:
+    """One answer to the disputed question and the groups that gave it."""
+
+    label: str
+    voices: tuple[DisputeVoice, ...]
+
+
+@dataclass(frozen=True)
+class Dispute:
+    """One disputed question ("Streitpunkt"): who answered it how, in the
+    session ``ksinr``. Only where the minutes make each stance unambiguous;
+    a group that left the question open stands under a side of its own.
+    ``state`` says in one sentence what has been decided since; ``chapter``
+    is the reading chapter that tells the rest."""
+
+    question: str
+    ksinr: int
+    sides: tuple[DisputeSide, ...]
+    state: str = ""
+    chapter: str = ""
+
+
+@dataclass(frozen=True)
+class ShiftStep:
+    """One announcement in a series that moved: when it was made (``said``,
+    ISO date, with ``said_label`` as shown) and what it named. ``value`` is
+    the position on the scale — a year with fraction for a date (``2027.4``),
+    the amount for a length — and ``value_label`` the wording. The source is
+    the minutes of ``ksinr`` (with ``page``) or an official page."""
+
+    said: str
+    said_label: str
+    value: float
+    value_label: str
+    ksinr: int = 0
+    page: int = 0
+    source_url: str = ""
+
+
+@dataclass(frozen=True)
+class Shift:
+    """A date or figure that was announced several times and moved ("Was
+    sich verschoben hat"). ``kind`` "dates": each step is a stroke from the
+    day it was said to the date it named, all on one time axis; "bars": each
+    step is a length from zero. ``note`` names what is computed or assumed."""
+
+    title: str
+    steps: tuple[ShiftStep, ...]
+    kind: str = "dates"
+    note: str = ""
+
+
+@dataclass(frozen=True)
 class Themenakte:
     """Kuratierte Definition einer Themenakte."""
 
@@ -297,6 +368,10 @@ class Themenakte:
     image_matter_key: str = ""
     #: The decisive debate: every speech, bundled by council group.
     debate: Debate | None = None
+    #: Disputed questions with the groups on each side.
+    disputes: tuple[Dispute, ...] = ()
+    #: Dates and figures that were announced several times and moved.
+    shifts: tuple[Shift, ...] = ()
     #: Curated short example questions for "Frag den Rat" on the topic page.
     beispielfragen: tuple[str, ...] = ()
 

@@ -12,8 +12,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, BarChart3, BookOpen, BookOpenCheck, ChevronDown, ExternalLink, Flag, FolderOpen,
-  Library, MessagesSquare, Route, type LucideIcon,
+  ArrowRight, ArrowUpRight, BarChart3, BookOpen, BookOpenCheck, CalendarClock, ChevronDown, ExternalLink, Flag,
+  FolderOpen, Library, MessagesSquare, Route, Scale, type LucideIcon,
 } from "lucide-react";
 import { OutcomeDot } from "@/components/decision-ui";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
@@ -41,6 +41,8 @@ type Wortlaute = ApiAntwort<"/council/themenakte/{key}/debatte">;
 type Fakt = Themenakte["steckbrief"][number];
 type Kapitel = Themenakte["kapitel"][number];
 type Zitat = Kapitel["teile"][number]["zeilen"][number]["quellen"][number];
+type Streitpunkt = Themenakte["streitpunkte"][number];
+type Verschiebung = Themenakte["verschiebungen"][number];
 type Teilthema = Themenakte["teilthemen"][number];
 type Eintrag = Teilthema["eintraege"][number];
 type Grundlage = NonNullable<Themenakte["grundlage"]>;
@@ -659,30 +661,14 @@ function Zitate({ zitate, quellen }: { zitate: Zitat[]; quellen: Kapitel["quelle
   );
 }
 
-function KapitelZeile({ k, nr, offen, umschalten }: { k: Kapitel; nr: number; offen: boolean; umschalten: () => void }) {
+/** The text of a chapter — its parts with the source chips at each
+ *  statement — and the folded list of its sources. */
+function KapitelText({ k }: { k: Kapitel }) {
   // The list of sources starts folded: the chips at the statements already
   // lead to each source; the list is for whoever wants to see them together.
   const [quellenOffen, setQuellenOffen] = useState(false);
   return (
-    <li id={`kapitel-${k.key}`} className="scroll-mt-20">
-      <h3>
-        <button type="button" onClick={umschalten} aria-expanded={offen} aria-controls={`kapitel-${k.key}-text`}
-          className="group/kapitel flex min-h-11 w-full items-start gap-2.5 px-4 py-4 text-left outline-none transition-colors hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary aria-expanded:bg-primary/5 @3xl/thema:gap-4 @3xl/thema:px-6 @3xl/thema:py-5">
-          <span aria-hidden className={cn("mt-0.5 font-mono text-sm font-medium tabular-nums", offen ? "text-primary" : "text-muted-foreground")}>
-            {String(nr).padStart(2, "0")}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className={cn("block text-pretty font-display text-lg font-bold leading-tight @3xl/thema:text-xl", offen ? "text-primary" : "text-foreground group-hover/kapitel:text-primary")}>
-              {k.title}
-            </span>
-            <span className="mt-1 block text-pretty font-sans text-hinweis font-normal text-muted-foreground @3xl/thema:text-[0.9375rem]">{k.frage}</span>
-          </span>
-          <ChevronDown className={cn("mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform", offen && "rotate-180 text-primary")} aria-hidden />
-        </button>
-      </h3>
-      {/* Closed chapters stay in the document: a crawler reads them, and
-          the browser's page search opens nothing it cannot see. */}
-      <div id={`kapitel-${k.key}-text`} hidden={!offen} className="border-t border-border px-4 pb-3 pt-5 @3xl/thema:px-6 @3xl/thema:pt-6">
+    <>
         {/* Columns, not a grid: parts differ in length, and a grid would
             leave a hole next to every short one. */}
         <div className={cn("gap-x-10", k.teile.length > 1 && "@4xl/thema:columns-2")}>
@@ -765,17 +751,138 @@ function KapitelZeile({ k, nr, offen, umschalten }: { k: Kapitel; nr: number; of
             </ol>
           </div>
         )}
+    </>
+  );
+}
+
+function KapitelZeile({ k, nr, offen, umschalten }: { k: Kapitel; nr: number; offen: boolean; umschalten: () => void }) {
+  return (
+    <li id={`kapitel-${k.key}`} className="scroll-mt-20">
+      <h3>
+        <button type="button" onClick={umschalten} aria-expanded={offen} aria-controls={`kapitel-${k.key}-text`}
+          className="group/kapitel flex min-h-11 w-full items-start gap-2.5 px-4 py-4 text-left outline-none transition-colors hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary aria-expanded:bg-primary/5 @3xl/thema:gap-4 @3xl/thema:px-6 @3xl/thema:py-5">
+          <span aria-hidden className={cn("mt-0.5 font-mono text-sm font-medium tabular-nums", offen ? "text-primary" : "text-muted-foreground")}>
+            {String(nr).padStart(2, "0")}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className={cn("block text-pretty font-display text-lg font-bold leading-tight @3xl/thema:text-xl", offen ? "text-primary" : "text-foreground group-hover/kapitel:text-primary")}>
+              {k.title}
+            </span>
+            <span className="mt-1 block text-pretty font-sans text-hinweis font-normal text-muted-foreground @3xl/thema:text-[0.9375rem]">{k.frage}</span>
+          </span>
+          <ChevronDown className={cn("mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform", offen && "rotate-180 text-primary")} aria-hidden />
+        </button>
+      </h3>
+      {/* Closed chapters stay in the document: a crawler reads them, and
+          the browser's page search opens nothing it cannot see. */}
+      <div id={`kapitel-${k.key}-text`} hidden={!offen} className="border-t border-border px-4 pb-3 pt-5 @3xl/thema:px-6 @3xl/thema:pt-6">
+        <KapitelText k={k} />
       </div>
     </li>
   );
 }
 
-/** The depth below the overview: a few chapters, each with the question a
- *  reader brings. Title and question are always visible, the text unfolds in
- *  place; the first chapter stands open. Written by hand from the documents
- *  named below each chapter (council/themenakten.py) — nothing generated. */
+/** Chapters as compartments under group names: title and question on a
+ *  tile, the open chapter unfolds below its group across the width. Many
+ *  chapters fit where a list of four stood, and a new finding gets a
+ *  compartment of its own instead of filling up an old one. One is open at
+ *  a time; all texts are in the document either way. */
+function KapitelFaecher({ akte, kapitel }: { akte: Themenakte; kapitel: Kapitel[] }) {
+  const [offen, setOffen] = useState<string | null>(null);
+  const gruppen: { name: string; kapitel: Kapitel[] }[] = [];
+  for (const k of kapitel) {
+    const name = k.gruppe ?? "";
+    const g = gruppen.find((x) => x.name === name);
+    if (g) g.kapitel.push(k); else gruppen.push({ name, kapitel: [k] });
+  }
+  const zeige = (key: string) => requestAnimationFrame(() =>
+    document.getElementById(`kapitel-${key}-text`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+  // A link to „#kapitel-bund“ opens that chapter — on arrival and when a
+  // block of „Worum es geht“ or a dispute points down to it.
+  useEffect(() => {
+    const oeffnen = () => {
+      const key = window.location.hash.replace(/^#kapitel-/, "");
+      if (key && kapitel.some((k) => k.key === key)) { setOffen(key); zeige(key); }
+    };
+    oeffnen();
+    window.addEventListener("hashchange", oeffnen);
+    return () => window.removeEventListener("hashchange", oeffnen);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const waehle = (key: string) => {
+    const neu = offen === key ? null : key;
+    setOffen(neu);
+    // On a phone the tiles of a group fill the screen: bring the text into view.
+    if (neu) zeige(neu);
+  };
+  const n = kapitel.length;
+  return (
+    <section aria-labelledby="themenakte-kapitel">
+      <AbschnittKopf id="themenakte-kapitel" icon={Library}
+        angabe={[`${n} Kapitel`, akte.kapitel_stand_label && `Stand ${akte.kapitel_stand_label}`].filter(Boolean).join(" · ")}>
+        Tiefer einlesen
+      </AbschnittKopf>
+      <div className="mt-4 space-y-5 @3xl/thema:space-y-6">
+        {gruppen.map((g) => (
+          <div key={g.name}>
+            {g.name && <h3 className="font-mono text-meta font-medium uppercase tracking-[0.07em] text-muted-foreground">{g.name}</h3>}
+            {/* As many columns as the group has chapters: no hole in the row.
+                Tile and text are both cells of the grid (`contents`), the
+                text across all columns; the dense flow lets the tiles after
+                it close the row above, so the text stands right below the
+                row of its tile — on a phone directly below the tile. */}
+            <ul className={cn("mt-2 grid grid-flow-row-dense gap-2.5 @3xl/thema:gap-3",
+              g.kapitel.length === 2 ? "@md/thema:grid-cols-2"
+                : g.kapitel.length === 4 ? "@md/thema:grid-cols-2 @5xl/thema:grid-cols-4"
+                : g.kapitel.length > 1 && "@md/thema:grid-cols-2 @4xl/thema:grid-cols-3")}>
+              {g.kapitel.map((k, i) => {
+                const auf = offen === k.key;
+                return (
+                  <li key={k.key} className="contents">
+                    {/* Three tiles in two columns: the last one takes the row. */}
+                    <button type="button" id={`kapitel-${k.key}`} onClick={() => waehle(k.key)} aria-expanded={auf} aria-controls={`kapitel-${k.key}-text`}
+                      className={cn("group/fach flex min-h-11 w-full min-w-0 scroll-mt-20 items-start gap-2 rounded-xl border bg-card px-4 py-3 text-left shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background @3xl/thema:p-4",
+                        g.kapitel.length === 3 && i === 2 && "@md/thema:col-span-2 @4xl/thema:col-span-1",
+                        auf ? "border-primary bg-primary/5" : "border-border hover:border-primary/50")}>
+                      <span className="min-w-0 flex-1">
+                        <span className={cn("block text-pretty font-display text-base font-bold leading-tight group-hover/fach:text-primary @3xl/thema:text-[1.0625rem]", auf ? "text-primary" : "text-foreground")}>{k.title}</span>
+                        {/* On a phone the question waits in the opened text: eight tiles stay one screen. */}
+                        <span className="mt-1 hidden text-pretty text-hinweis text-muted-foreground @md/thema:block">{k.frage}</span>
+                      </span>
+                      <ChevronDown className={cn("mt-0.5 h-4 w-4 shrink-0 text-primary transition-transform", auf && "rotate-180")} aria-hidden />
+                    </button>
+                    <div id={`kapitel-${k.key}-text`} hidden={!auf}
+                      className="col-span-full min-w-0 scroll-mb-6 scroll-mt-20 rounded-xl border border-primary/30 bg-card px-4 pb-3 pt-4 shadow-sm @3xl/thema:px-6 @3xl/thema:pt-5">
+                      <p className="mb-4 border-b border-border pb-3">
+                        <span className="hidden font-display text-lg font-bold leading-tight text-primary @md/thema:block @3xl/thema:text-xl">{k.title}</span>
+                        <span className="block text-pretty text-hinweis text-muted-foreground @md/thema:hidden">{k.frage}</span>
+                      </p>
+                      <KapitelText k={k} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** The depth below the overview: chapters, each with the question a reader
+ *  brings. Written by hand from the documents named below each chapter
+ *  (council/themenakten.py) — nothing generated. A page whose chapters carry
+ *  groups shows them as compartments; the others as one list in which title
+ *  and question are always visible, the text unfolds in place and the first
+ *  chapter stands open. */
 export function ThemenakteKapitel({ akte }: { akte: Themenakte }) {
   const kapitel = akte.kapitel ?? [];
+  if (kapitel.some((k) => k.gruppe)) return <KapitelFaecher akte={akte} kapitel={kapitel} />;
+  return <KapitelListe akte={akte} kapitel={kapitel} />;
+}
+
+function KapitelListe({ akte, kapitel }: { akte: Themenakte; kapitel: Kapitel[] }) {
   const [offen, setOffen] = useState<ReadonlySet<string>>(() => new Set(kapitel.slice(0, 1).map((k) => k.key)));
   // A link to „#kapitel-kosten“ opens that chapter — on arrival and when a
   // block of „Worum es geht“ points down to it.
@@ -806,6 +913,130 @@ export function ThemenakteKapitel({ akte }: { akte: Themenakte }) {
           <KapitelZeile key={k.key} k={k} nr={i + 1} offen={offen.has(k.key)} umschalten={() => umschalten(k.key)} />
         ))}
       </ol>
+    </section>
+  );
+}
+
+/** One disputed question: the answers side by side, under each the groups
+ *  that gave it — party dot, name, the stance in one curated sentence and the
+ *  page of the minutes. No colours for or against: the sides are answers,
+ *  not a vote. */
+function StreitKarte({ s, einzeln }: { s: Streitpunkt; einzeln: boolean }) {
+  return (
+    <li className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+      <h3 className="text-pretty px-4 pt-4 font-display text-lg font-bold leading-tight text-foreground @3xl/thema:px-6 @3xl/thema:pt-5 @3xl/thema:text-xl">{s.frage}</h3>
+      <div className={cn("mt-4 grid gap-px border-y border-border bg-border",
+        s.seiten.length === 2 ? "@3xl/thema:grid-cols-2" : s.seiten.length > 2 && "@3xl/thema:grid-cols-3")}>
+        {s.seiten.map((seite) => (
+          <div key={seite.label} className="min-w-0 bg-card px-4 py-4 @3xl/thema:px-6">
+            <p className="flex items-baseline justify-between gap-3 font-mono text-meta font-medium uppercase tracking-[0.07em] text-primary">
+              <span className="min-w-0">{seite.label}</span>
+              <span className="shrink-0 tabular-nums text-muted-foreground">{seite.stimmen.length}</span>
+            </p>
+            <ul className="mt-3 space-y-3">
+              {seite.stimmen.map((v) => {
+                // A group of several parties has no colour of its own (DESIGNSPRACHE § 2).
+                const dot = /^gruppe\b/i.test(v.party) ? parteiDot("") : parteiDot(v.party);
+                return (
+                  <li key={v.party} className="flex min-w-0 items-start gap-2">
+                    <span aria-hidden className="mt-[0.45rem] h-2 w-2 shrink-0 rounded-full ring-1 ring-foreground/20" style={{ backgroundColor: dot.bg }} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[0.9375rem] font-semibold leading-snug text-foreground">{v.party}</span>
+                      <span className="block text-pretty text-hinweis text-muted-foreground">{v.text}</span>
+                      <QuelleLink label={v.quelle.label} href={v.quelle.href} />
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 px-4 py-3 @3xl/thema:px-6">
+        {s.stand && <p className="min-w-0 basis-full text-pretty text-hinweis text-foreground @4xl/thema:basis-0 @4xl/thema:grow">{s.stand}</p>}
+        {s.kapitel && (
+          <a href={`#kapitel-${s.kapitel.key}`} aria-label={`Mehr im Kapitel ${s.kapitel.title}`}
+            className="inline-flex min-h-6 items-center gap-1 text-meta font-medium text-primary hover:underline">
+            Mehr <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </a>
+        )}
+        {/* A single card has its session in the head of the section. */}
+        <span className="ml-auto"><QuelleLink label={einzeln ? "Sitzung" : s.source_label} href={s.href} /></span>
+      </div>
+    </li>
+  );
+}
+
+/** What the council was divided on: one card per question. Only where the
+ *  minutes make each stance unambiguous (council/themenakten.py). */
+export function ThemenakteStreitpunkte({ akte }: { akte: Themenakte }) {
+  const punkte = akte.streitpunkte ?? [];
+  if (punkte.length === 0) return null;
+  return (
+    <section aria-labelledby="themenakte-streit">
+      <AbschnittKopf id="themenakte-streit" icon={Scale}
+        angabe={punkte.length === 1 ? punkte[0].source_label : `${punkte.length} Fragen`}>
+        {punkte.length === 1 ? "Streitpunkt" : "Streitpunkte"}
+      </AbschnittKopf>
+      <ul className="mt-4 space-y-4">
+        {punkte.map((s) => <StreitKarte key={s.frage} s={s} einzeln={punkte.length === 1} />)}
+      </ul>
+    </section>
+  );
+}
+
+/** One series that moved. Dates: each announcement is a stroke from the day
+ *  it was made to the date it named, all on one time axis whose years stand
+ *  below. Lengths: bars from zero. When it was said stands left and leads to
+ *  the source, what was named stands right; the latest is in full colour. */
+function VerschiebungKarte({ v, className }: { v: Verschiebung; className?: string }) {
+  const termine = v.art === "dates";
+  return (
+    <li className={cn("flex min-w-0 flex-col bg-card p-4 @3xl/thema:p-5", className)}>
+      <h3 className="font-mono text-meta font-medium uppercase tracking-[0.07em] text-primary">{v.title}</h3>
+      <ol className="mt-3 space-y-3">
+        {v.schritte.map((st) => (
+          <li key={st.gesagt}>
+            <p className="flex items-baseline justify-between gap-3">
+              <QuelleLink label={st.gesagt} href={st.href} />
+              <span className={cn("min-w-0 text-right text-sm font-semibold tabular-nums", st.aktuell ? "text-primary" : "text-foreground")}>{st.wert}</span>
+            </p>
+            <span aria-hidden className="relative mt-1 block h-2.5 overflow-hidden rounded-md bg-muted">
+              {v.achse.map((a) => <span key={a.label} className="absolute inset-y-0 w-px bg-border" style={{ left: `${a.pos}%` }} />)}
+              <span className={cn("absolute inset-y-0 min-w-1.5 rounded-md", st.aktuell ? "bg-primary" : "bg-primary/40")}
+                style={{ left: `${st.von}%`, width: `${Math.max(st.bis - st.von, 0)}%` }} />
+            </span>
+          </li>
+        ))}
+      </ol>
+      {termine && v.achse.length > 0 && (
+        <p aria-hidden className="relative mt-1.5 h-4 font-mono text-[0.6875rem] tabular-nums text-muted-foreground">
+          {v.achse.map((a) => <span key={a.label} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${a.pos}%` }}>{a.label}</span>)}
+        </p>
+      )}
+      <p className="mt-auto pt-3 text-pretty text-hinweis text-muted-foreground">
+        {termine ? "Balken: von der Ankündigung bis zum genannten Termin." : "Balken: genannte Dauer."}
+        {v.hinweis && <>{" "}{v.hinweis}</>}
+      </p>
+    </li>
+  );
+}
+
+/** Dates and figures that were announced several times and moved — each
+ *  announcement with the minutes or press release that records it. */
+export function ThemenakteVerschoben({ akte }: { akte: Themenakte }) {
+  const reihen = akte.verschiebungen ?? [];
+  if (reihen.length === 0) return null;
+  const n = reihen.length;
+  return (
+    <section aria-labelledby="themenakte-verschoben">
+      <AbschnittKopf id="themenakte-verschoben" icon={CalendarClock}>Was sich verschoben hat</AbschnittKopf>
+      <ul className={cn("mt-4 grid gap-px overflow-hidden rounded-2xl border border-border bg-border shadow-sm", n > 1 && "@3xl/thema:grid-cols-2", n === 3 && "@5xl/thema:grid-cols-3")}>
+        {reihen.map((v, i) => (
+          <VerschiebungKarte key={v.title} v={v}
+            className={n === 3 && i === 2 ? "@3xl/thema:col-span-2 @5xl/thema:col-span-1" : undefined} />
+        ))}
+      </ul>
     </section>
   );
 }
@@ -1286,7 +1517,9 @@ export function ThemenakteSeite({ akte, gast, kopfzeile, children }: {
         <ThemenaktePhasen akte={akte} />
         <ThemenakteWorum akte={akte} />
         <ThemenakteZahlen akte={akte} />
+        <ThemenakteVerschoben akte={akte} />
         <ThemenakteStimmen akte={akte} />
+        <ThemenakteStreitpunkte akte={akte} />
         <ThemenakteKapitel akte={akte} />
         <div className="grid gap-9 @5xl/thema:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @5xl/thema:items-start">
           {frageZuerst ? <>{frage}{stationen}</> : <>{stationen}{frage}</>}
