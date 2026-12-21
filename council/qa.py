@@ -7441,6 +7441,15 @@ def stelle_block(screen: dict | None) -> str:
             + defuse(str(stelle["text"]))[0] + "\nSTELLE\n")
 
 
+def question_from_decision(screen: dict | None) -> bool:
+    """Was the question built from the decision it carries? True for the start
+    questions about one's own topics (``council/topic_questions.py``): the empty
+    question page is the only one that sends a decision and shows none."""
+    screen = screen or {}
+    return (str(screen.get("route") or "").rstrip("/") == "/fragen"
+            and bool((screen.get("refs") or {}).get("decision_id")))
+
+
 def gegenstand_regel(screen: dict | None) -> str:
     """Der Gegenstand der Seite, beim Namen genannt.
 
@@ -7502,7 +7511,7 @@ def gegenstand_regel(screen: dict | None) -> str:
                f"{'abgelehnt' if screen.get('decision_outcome') == 'rejected' else 'angenommen'}): "
                "Er ist der jüngste zu ihrem Thema, und eine Ablehnung zählt als Beschluss. Der erste "
                "Satz nennt ihn, mit Gremium, Datum und Ergebnis. Früheres kommt danach.\n"
-               if str(screen.get("route") or "").rstrip("/") == "/fragen" else ""))
+               if question_from_decision(screen) else ""))
 
 
 def screen_decision(store, screen: dict | None) -> dict | None:
