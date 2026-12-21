@@ -508,6 +508,13 @@ iOS-Schrift.
   und Als Nächstes mit Punkt wie im Verlauf (RG-03). Steht **unter** der
   Antwort, nicht darüber: Die Karte kommt erst mit dem Ende der Antwort, und
   darüber eingeschoben spränge der Text, den man gerade liest.
+- **Vorschlagszeilen der leeren Fragen-Seite** (`components/council-qa.tsx`,
+  „Zum Beispiel“): Jede Zeile ist genau zwei Textzeilen hoch (`min-h-[3em]`),
+  egal was drinsteht. Fragen zu eigenen Themen stehen vorn, höchstens zwei,
+  nur bei frischem Anlass: Frage auf einer Zeile, darunter 11,5 px gedämpft
+  der Anlass („Dein Thema · Heute · Rat“). Kein eigener Kicker, keine andere
+  Farbe. Der Text tauscht nie unter dem Blick: Es steht der Stand vom letzten
+  Besuch, Neues kommt beim nächsten.
 - **Themenseite einer kuratierten Themenakte** (`components/themenakte.tsx`,
   Teile in `components/themenakte/`, Schalter `themenseiten`, seit 12/2026;
   neu gebaut am 21.12.2026 nach Tims Freigabe des Entwurfs). **Ein Auftakt und
@@ -615,6 +622,29 @@ iOS-Schrift.
   Inhalt, Zahlen, Bilder und Beiträge kommen vom Server, kuratiert in
   `council/themenakten*.py`. Die Seite rechnet keine Summen und erzeugt keine
   Zusammenfassungen.
+- **Themenseite ohne kuratierte Akte** (`components/topic-page.tsx`, seit
+  12/2026): die Seite von rund 2.250 Orten, Projekten und Organisationen,
+  ganz aus dem Bestand gebaut. Ab `@4xl/thema` zwei Spalten, rechts Karte, „Vorgänge
+  je Jahr“ und „Oft zusammen beraten“; die rechte Spalte bleibt beim Rollen
+  im Blick.
+  - **Auftakt:** Art, Name, ein bis zwei Sätze, der Rest hinter „Mehr“ (er
+    steht immer im Dokument). Darunter **eine** Reihe mit dem, was man hier
+    tun kann: mit Konto das Fragefeld und „Verfolgen“, für Gäste nur
+    „Kostenlos verfolgen“. Kein Fragefeld für Gäste — es führte nur zur
+    Anmeldung (Tim, 21.12.2026).
+  - **Wichtige Beschlüsse** erst ab acht Vorgängen, höchstens drei, der erste
+    in Bricolage groß. Der Text ist die Kurzfassung, der amtliche Titel
+    darunter der Link. Findet sich nichts, das trägt, fehlt der Abschnitt.
+  - **Eine Zeile je Vorgang, nicht je Beratung:** Datum in Mono, Titel,
+    Ergebnis als Punkt und Wort, die Stationen mit Pfeil. Was entschieden
+    wurde, steht halbfett; was nur zur Kenntnis kam, normal. Zwanzig Zeilen,
+    dann „weitere“. Ein Klick auf ein Jahr springt dorthin.
+  - Auf dem Handy werden aus den Jahresbalken Säulen mit beschrifteten Enden
+    und dem größten Wert.
+- **Thema als erster Treffer der Suche** (`TopicHitCard`, seit 12/2026):
+  Nennt die Suche ein Thema beim Namen, steht seine Karte über den
+  Beschlüssen („Ort · 147 Beschlüsse und Berichte“), höchstens zwei, nur auf
+  der ersten Seite ohne Filter.
 - **Bericht aus Bausteinen** (Recherche Plus, `components/bericht-bausteine.tsx`,
   seit 12/2026): Das Modell wählt die Form, die Komponenten folgen den Mustern
   hier. **Kopf jedes Abschnitts:** Zeichen in einer 28-px-Kachel (Radius 8,
@@ -1402,8 +1432,8 @@ jeweiligen Baustein; die Seite bestimmt Platz und Reihenfolge. Stabile Kennungen
 (etwa `seit-besuch`) bereiten eine spätere persönliche Auswahl vor. Eine
 Auswahl oder Sortierung der Widgets gibt es derzeit noch nicht.
 
-Alle sechs Web-Widgets verwenden `HeuteWidget`: Rückblick, Woche, Zahl,
-Viertel, Verlauf und Fundstück. Der Kopf hat links ein Lucide-Icon (20 px),
+Alle sieben Web-Widgets verwenden `HeuteWidget`: Rückblick, Zahl, Bericht,
+Woche, Viertel, Verlauf und Fundstück. Der Kopf hat links ein Lucide-Icon (20 px),
 daneben Bricolage 16/700, darunter eine durchgezogene Trennlinie. Kopf und
 Inhalt haben 16 px seitlichen und 12 px vertikalen Abstand; der optionale
 Abschluss hat 16 × 8 px. Zwischen Karten liegen 16 px. Keine eigenen
@@ -1452,6 +1482,22 @@ mit längeren Titeln. Das Fundstück ergänzt breit die vollständige Erzählung
 und Quellenangaben. Nicht jede Kennzahl braucht künstlich mehr Information,
 nur weil Platz da ist. Die beiden kompakten Überblickskarten stehen vor der
 breiten Woche; weitere Widgets folgen im selben Raster.
+
+„Aus dem Rat“ ist der Bericht vom Abend einer Ratssitzung
+(`sitzungsbericht-widget.tsx`, seit 12/2026). Die Karte steht nur in den fünf
+Tagen nach der Sitzung, breit, hinter den beiden kompakten Karten und vor der Woche:
+erst was war, dann was kommt. Sonst entfällt sie ohne Skelett — an den meisten
+Tagen gäbe es nichts, dem es Platz hielte. Oben die Überschrift mit dem
+KI-Stern, darunter die gewählten Punkte: Stichwort als Link zum Punkt in der
+Sitzung, die Nummer leise daneben, das vorläufige Ergebnis als gestrichelter
+Chip der Sitzungsseite, dann der Text. Parteinamen im Text tragen ihren Punkt.
+Ab `expanded` stehen die Punkte zweispaltig. „Weitere Punkte (n)“ klappt die
+übrigen Punkte in der Reihenfolge der Tagesordnung auf, am Ende „Nicht
+behandelt“. „vorläufig“ steht im Kopf neben dem Datum; eine Hinweiszeile gibt
+es nicht. Nur der allererste Bericht stellt sich vor: ein Kasten über der
+Überschrift in der Farbe, die „Neu“ in der App schon hat (Signal-Tint und
+-Rahmen wie das neu errungene Abzeichen), darin die Marke „NEU“ (Bricolage
+15/800, Signal-Fläche), eine Überschrift und ein Satz. Er geht mit der Karte.
 
 „Seit deinem letzten Besuch“ ersetzt die frühere Themen-Karte auf Heute.
 Der Rückblick zeigt allgemeine Ergänzungen, unabhängig von Abos: neue und

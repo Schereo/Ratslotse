@@ -954,6 +954,24 @@ class CityTopicMatch(TypedDict):
     already: bool
 
 
+class TopicQuestion(TypedDict):
+    """A start question about one of the account's own topics, for the empty
+    question page (``council/topic_questions.py``).
+
+    The subject travels with it: ``ksinr`` + ``item_number`` for a coming
+    agenda item, ``decision_id`` for a decision. The client sends them back as
+    ``screen.refs``, so the answer talks about what the line promised.
+    """
+    topic_id: int
+    kind: Literal["upcoming", "decided"]
+    question: str
+    session_date: str
+    committee: str
+    ksinr: int | None
+    item_number: str | None
+    decision_id: int | None
+
+
 class TopicSuggestions(TypedDict):
     #: Kuratierte Stadtthemen mit Substanz, gemischt nach ``ANZEIGE``. Anders als
     #: die übrigen Listen NICHT um die eigenen Themen bereinigt: Die Liste ist
@@ -5383,6 +5401,39 @@ class ThemenakteDetail(TypedDict):
     frage_zu: str | None
 
 
+class TopicIntro(TypedDict):
+    """The description of a topic, split after its first sentence."""
+    lead: str
+    rest: str
+
+
+class TopicMatter(TypedDict):
+    """One matter on a topic page: the same template (or motion) through its
+    committees. The rows themselves are in ``EntityDetail.decisions``."""
+    #: The stations, oldest first — the last one is the state of the matter.
+    decision_ids: list[int]
+    #: The subject without applicant, "- Bericht" and result suffix.
+    title: str
+    field: str | None
+    #: The largest amount named in the decisions; none where it is a total of
+    #: annual accounts or a budget.
+    amount_eur: float | None
+    #: The short version of the last station, only on topics with a short list.
+    text: str | None
+
+
+class TopicHighlight(TypedDict):
+    decision_id: int
+    title: str
+    text: str
+
+
+class TopicHighlights(TypedDict):
+    #: First year the choice covers; ``None`` = the whole time.
+    since: int | None
+    items: list[TopicHighlight]
+
+
 class EntityDetail(TypedDict):
     """Eine Themen-Seite mit allen ihren Beschlüssen und den Aggregaten.
 
@@ -5405,6 +5456,10 @@ class EntityDetail(TypedDict):
     related: list[RelatedEntity]
     # Das Schulprofil, wo das Thema eine Schule der Schulstatistik ist (sonst None).
     school: SchulProfil | None
+    #: What the page is built from (``council/topic_page.py``).
+    intro: TopicIntro | None
+    matters: list[TopicMatter]
+    highlights: TopicHighlights | None
     #: Verweis auf eine kuratierte Themenseite (Schalter ``themenseiten``), sonst ``None``.
     themenakte: NotRequired[ThemenakteLink | None]
 
@@ -5914,6 +5969,56 @@ class ThisWeekFound(TypedDict):
 # die beiden Fälle, und beide Clients bekommen daraus einen Typ, bei dem der
 # Zugriff auf `title` erst NACH der Prüfung auf `found` erlaubt ist.
 ThisWeek = ThisWeekFound | ThisWeekNone
+
+
+class SessionReportPart(TypedDict):
+    """A piece of an entry's text. ``party`` marks a party name: both clients
+    put the party's dot before it (``council.session_report.party_parts``)."""
+    text: str
+    party: bool
+
+
+class SessionReportEntry(TypedDict):
+    """One entry of the evening report: what an agenda item was about."""
+    #: As on the agenda ("Ö 8.2").
+    item_number: str
+    label: str
+    #: The text, cut at its party names; joined, the parts are the text.
+    parts: list[SessionReportPart]
+    #: The preliminary result of the item, where the stream gave one.
+    result: NotRequired[VideoResult]
+
+
+class SessionReportOff(TypedDict):
+    """An item the council took off the agenda that evening."""
+    item_number: str
+    title: str
+    #: The change in the form of a preliminary result
+    #: (``live_agenda.als_videoergebnisse``): removed, postponed or withdrawn.
+    result: VideoResult
+
+
+class SessionReportNone(TypedDict):
+    found: Literal[False]
+
+
+class SessionReportFound(TypedDict):
+    """The evening report of the latest council session
+    (``council/session_report.py``): the short version in ``chosen``, every
+    other entry in agenda order in ``more``."""
+    found: Literal[True]
+    ksinr: int
+    committee: str
+    session_date: str
+    #: No earlier session has a report: the card introduces itself ("Neu").
+    first: bool
+    headline: str
+    chosen: list[SessionReportEntry]
+    more: list[SessionReportEntry]
+    off: list[SessionReportOff]
+
+
+SessionReport = SessionReportFound | SessionReportNone
 
 
 class DiscoveryOfTheDay(TypedDict):
@@ -6716,6 +6821,8 @@ class DecisionList(TypedDict):
     # Falls nur ein Tippfehler-Rückfall („Flierghorst“ → „Fliegerhorst“)
     # Treffer fand — transparent für den Hinweis über der Liste.
     corrected_query: NotRequired[str | None]
+    #: Topic pages the search words name, above the hits of the first page.
+    topics: NotRequired[list[PublicSearchTopic]]
 
 
 class PartyOpinions(TypedDict):
@@ -10672,3 +10779,87 @@ class MajorityCalculator(TypedDict):
     overview: list[MajorityOverview]
     #: Zeitpunkt des Abrufs aus dem Ratsinfo (UTC, ISO).
     as_of: str | None
+
+
+# --------------------------------------------------------------------------
+# Live-Faktencheck (/api/council/session/{ksinr}/claims, /briefs, /claims/{id}/review)
+# --------------------------------------------------------------------------
+
+
+class LiveClaimSource(TypedDict):
+    document_id: int | None
+    label: str | None
+    url: str | None
+    page: int | None
+    quote: str | None
+    scope: str | None
+
+
+class LiveClaimRow(TypedDict):
+    id: int
+    ksinr: int
+    at_seconds: int
+    item_number: str | None
+    speaker: str | None
+    party: str | None
+    quote: str
+    statement: str
+    kind: str
+    verdict: Literal["matches", "partly", "differs", "not_found"]
+    guard: str | None
+    note: str | None
+    source: LiveClaimSource | None
+    verdict_ms: int | None
+    model: str | None
+    created_at: str
+    review: Literal["ok", "false_alarm"] | None
+    reviewed_at: str | None
+
+
+class LiveClaimsSummary(TypedDict):
+    total: int
+    verdicts: dict[str, int]
+    reviewed: int
+    false_alarms: int
+    median_verdict_ms: int | None
+
+
+class LiveClaimsResponse(TypedDict):
+    ksinr: int
+    claims: list[LiveClaimRow]
+    summary: LiveClaimsSummary
+
+
+class LiveBriefDocument(TypedDict):
+    document_id: int
+    label: str
+    url: str | None
+    pages: int | None
+    characters: int
+    template_number: str | None
+
+
+class LiveBriefScopes(TypedDict):
+    item: list[LiveBriefDocument]
+    sibling: list[LiveBriefDocument]
+    referenced: list[LiveBriefDocument]
+    predecessor: list[LiveBriefDocument]
+
+
+class LiveBriefItem(TypedDict):
+    number: str
+    title: str
+    template_number: str | None
+    documents: LiveBriefScopes
+    missing: list[str]
+    numbers_count: int
+
+
+class LiveBriefsResponse(TypedDict):
+    ksinr: int
+    items: list[LiveBriefItem]
+
+
+class LiveClaimReviewResponse(TypedDict):
+    id: int
+    review: Literal["ok", "false_alarm"] | None

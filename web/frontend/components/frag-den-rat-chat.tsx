@@ -69,7 +69,7 @@ const GESPRAECH_KEY = "ratslotse:qa-gespraech";
  * Ohne Konto bleiben Vorschläge und Feld Links auf die Fragen-Seite: Die
  * schickt zur Anmeldung und stellt die Frage danach (`fallbackHref`).
  */
-export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, rollen = false, gross = false, fuss }: {
+export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, rollen = false, gross = false, fuss, kompakt = false, neben }: {
   seite: ChatSeite;
   vorschlaege: ChatVorschlag[];
   /** Ohne Konto: wohin eine Frage führt. */
@@ -83,6 +83,11 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
   gross?: boolean;
   /** Was bei `gross` rechts neben den Pillen steht. */
   fuss?: React.ReactNode;
+  /** Just the field in the flow of the page, without a card around it; the
+   *  conversation gets its own frame once there is one (topic pages). */
+  kompakt?: boolean;
+  /** Stands in the row of the field, behind it. */
+  neben?: React.ReactNode;
 }) {
   const { user } = useAuth();
   const [einstellung, setEinstellung] = useState<number | null | undefined>(
@@ -268,7 +273,8 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
               onKeyDown: () => { folgen.current = false; } }
           : { "aria-live": "polite" as const })}
           className={cn("space-y-4", gross ? GROSS_RAND : "px-4 pt-4", rollen
-            && "max-h-[min(32rem,65svh)] overflow-y-auto overscroll-contain border-b border-border pb-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary")}>
+            && "max-h-[min(32rem,65svh)] overflow-y-auto overscroll-contain border-b border-border pb-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
+            kompakt && "mb-3 rounded-2xl border bg-card shadow-sm")}>
           {runden.map((r, i) => (
             <div key={r.key} ref={i === runden.length - 1 ? letzteRef : undefined}>
               <RundeAnsicht r={r} woanders={fallbackHref}
@@ -279,7 +285,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
         </div>
       )}
       {wartend && (einstellung === null || einstellung === undefined) && (
-        <div className={gross ? GROSS_RAND : "px-4 pt-4"}>
+        <div className={gross ? GROSS_RAND : kompakt ? "mb-3" : "px-4 pt-4"}>
           <GespraecheEinwilligung kompakt onEntschieden={(merken) => {
             setEinstellung(merken ? 1 : 0);
             const w = wartend;
@@ -289,7 +295,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
         </div>
       )}
       {!gross && chips.length > 0 && (
-        <ul className="space-y-2 p-4 pb-0">
+        <ul className={cn("space-y-2", kompakt ? "mb-3" : "p-4 pb-0")}>
           {chips.map((v) => (
             <li key={v.frage}>
               <button type="button" onClick={() => void fragen(v.frage, true)} disabled={laedt}
@@ -310,8 +316,8 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
           </button>
         </div>
       )}
-      <form ref={formRef} className={gross ? GROSS_FELD : "flex gap-2 p-4"} onSubmit={(e) => { e.preventDefault(); void fragen(frage, false); }}>
-        <Feld wert={frage} setzen={setFrage} gross={gross}
+      <form ref={formRef} className={gross ? GROSS_FELD : cn("flex gap-2", !kompakt && "p-4")} onSubmit={(e) => { e.preventDefault(); void fragen(frage, false); }}>
+        <Feld wert={frage} setzen={setFrage} gross={gross} className={kompakt ? "bg-card text-[0.9375rem]" : undefined}
           platzhalter={bezug ? `Deine Frage zu ${bezug.page ? `Seite ${bezug.page}` : "dieser Unterlage"} …`
             : runden.length ? "Nachfragen …" : platzhalter} />
         {laedt ? (
@@ -320,6 +326,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
             <Square className="h-4 w-4" aria-hidden />
           </button>
         ) : <Senden gross={gross} disabled={!gross && frage.trim().length < 4} />}
+        {neben}
       </form>
       {gross && (
         <Pillen fuss={fuss} umbruch={runden.length > 0}>
@@ -330,7 +337,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
         </Pillen>
       )}
       {gespraechId != null && einstellung === 1 && !laedt && (
-        <p className={cn("text-sm", gross ? "px-3.5 pb-3 ab-tablet:px-6" : "-mt-2 px-4 pb-3")}>
+        <p className={cn("text-sm", gross ? "px-3.5 pb-3 ab-tablet:px-6" : !kompakt && "-mt-2 px-4 pb-3")}>
           <Link href="/fragen" prefetch={false} onClick={() => {
             try { sessionStorage.setItem(GESPRAECH_KEY, String(gespraechId)); } catch { /* privat */ }
           }} className="inline-flex min-h-11 items-center gap-1 font-medium text-primary hover:underline">
@@ -476,14 +483,16 @@ function Vorschlaege({ fragen, href }: { fragen: ChatVorschlag[]; href: (q: stri
   );
 }
 
-function Feld({ wert, setzen, platzhalter, gross = false }: { wert: string; setzen: (s: string) => void; platzhalter: string; gross?: boolean }) {
+function Feld({ wert, setzen, platzhalter, gross = false, className }: {
+  wert: string; setzen: (s: string) => void; platzhalter: string; gross?: boolean; className?: string;
+}) {
   return (
     <>
       <label className="sr-only" htmlFor="seiten-frage">{platzhalter}</label>
       <input id="seiten-frage" value={wert} onChange={(e) => setzen(e.target.value)} placeholder={platzhalter}
         className={gross
           ? "h-full min-w-0 flex-1 text-ellipsis bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:outline-none ab-tablet:text-lg"
-          : "min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-sm"} />
+          : cn("min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-sm", className)} />
     </>
   );
 }

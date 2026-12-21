@@ -199,3 +199,21 @@ def test_classifier_sees_the_agenda_result_when_there_is_no_decision_text():
     zeile = topics._render_items([{"id": 7, "title": "Erweiterung des Alten Gymnasiums", "official_text": None,
                                    "outcome": "noted", "raw_result": "zur Kenntnis genommen", "committee": "Schulausschuss"}])
     assert "Ergebnis laut Tagesordnung: zur Kenntnis genommen" in zeile
+
+
+def test_session_report_material_carries_every_outcome():
+    """Der Bericht vom Abend (``council/session_highlight.py``) schreibt über
+    Punkte, bevor es ein Protokoll gibt. Der Ausgang steht im Material als
+    eigener Block, und der Prompt bindet jedes Ergebnis-Wort an ihn — sonst
+    stünde ein abgelehnter Antrag als Beschluss in der Mail."""
+    from council import session_highlight
+    from kern import prompts
+
+    head = session_highlight.material_head(
+        "Rat", "2023-12-11", {"7": "Hebesatzung 2024", "8": "Radweg"},
+        {"7": {"outcome": "rejected", "vote": "unanimous"}, "8": {"outcome": "accepted"}}, [], [])
+    assert "7 | abgelehnt · einstimmig" in head and "8 | angenommen" in head
+    prompt = prompts.render("session_highlight_system", max_entries=30, per_item=3)
+    assert "steht NUR im Block ERGEBNISSE" in prompt and "schreib ihn nie als Beschluss" in prompt
+    # Und der Code hält es fest, falls das Modell es trotzdem tut.
+    assert session_highlight._outcome_problem("Der Rat beschloss die Hebesatzung.", {"outcome": "rejected"})

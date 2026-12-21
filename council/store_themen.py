@@ -554,6 +554,15 @@ class ThemenMixin(StoreBasis):
             "JOIN council_entities e ON e.id = el.entity_id WHERE el.decision_id = ? ORDER BY e.n DESC",
             (decision_id,))]
 
+    def entity_name(self, slug: str) -> str | None:
+        """The name of a topic, also under a slug merged into another one."""
+        for key in (slug, self.entity_aliases().get(slug)):
+            row = key and self._conn.execute(
+                "SELECT name FROM council_entities WHERE slug = ?", (key,)).fetchone()
+            if row:
+                return row["name"]
+        return None
+
     def entity_detail(self, slug: str) -> dict | None:
         """An entity with all its decisions (newest first) and aggregates.
 

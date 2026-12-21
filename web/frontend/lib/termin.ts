@@ -37,3 +37,11 @@ export function terminWort(datum: string, now: Date = new Date()): string | null
   if (wochen === 1) return "Nächste Woche";
   return `In ${wochen} Wochen`;
 }
+
+/** „Do 24.12.“ — das Datum neben dem Wort. */
+export function kurzDatum(datum: string): string {
+  const iso = datum.slice(0, 10);
+  const [, m, d] = iso.split("-");
+  const wt = new Date(`${iso}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short" }).replace(/\.$/, "");
+  return `${wt} ${d}.${m}.`;
+}

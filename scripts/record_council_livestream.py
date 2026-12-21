@@ -36,6 +36,7 @@ Generalprobe vor einer Sitzung (auf dem Server)::
 from __future__ import annotations
 
 import logging
+import os
 import sys
 import tempfile
 import threading
@@ -61,6 +62,7 @@ sys.path.insert(0, str(ROOT / "web" / "backend"))
 log = logging.getLogger(__name__)
 
 COUNCIL_DB = ROOT / "data" / "council.sqlite"
+RATSLOTSE_DB = os.environ.get("RATSLOTSE_DB") or str(ROOT / "data" / "ratslotse.sqlite")
 TZ = ZoneInfo("Europe/Berlin")
 #: Aufnahme beginnt etwas vor der angesetzten Zeit — der Stream läuft eh.
 LEAD_MINUTES = 5
@@ -243,6 +245,41 @@ def _record(ksinr: int, tracker: livetracker.LiveTracker | None,
                          stop=tracker.session_over if tracker else None), "chunks"
 
 
+def _report(store: CouncilStore, ksinr: int, transcript_path: Path) -> dict:
+    """The evening report (``council/session_highlight.py``) and its
+    notification to everybody who subscribed to the council — behind the
+    switch ``sitzungsbericht``.
+
+    Runs last and never costs the results: they are stored before, and an
+    error here is counted, not raised — ``main`` reports the run as a partial
+    failure afterwards (``JobFehler``: alarm mail, the metrics stay). Queued
+    reports go out right away when the session ended before the quiet hours,
+    otherwise with the first delivery in the morning.
+    """
+    from kern import features
+
+    if not features.an("sitzungsbericht"):
+        return {}
+    from council import session_highlight, session_highlight_mail
+    from kern import notify
+    from kern.store import Store
+
+    try:
+        report = session_highlight.write(store, ksinr, transcript_path)
+        if not report:
+            log.info("Sitzung %s: kein Bericht (zu wenig hat die Prüfung bestanden)", ksinr)
+            return {"bericht_texte": 0}
+        accounts = Store(RATSLOTSE_DB)
+        queued = session_highlight_mail.notify_subscribers(store, accounts, ksinr)
+        notify.zustellen(accounts)
+        log.info("Sitzung %s: Bericht mit %d Texten, %d Meldung(en) eingereiht",
+                 ksinr, len(report["items"]), queued)
+        return {"bericht_texte": len(report["items"]), "bericht_gemeldet": queued}
+    except Exception:  # noqa: BLE001 — the report, not the recording
+        log.exception("Bericht vom Abend für Sitzung %s gescheitert", ksinr)
+        return {"bericht_fehler": 1}
+
+
 def main() -> dict:
     """Gibt die Kennzahlen des Laufs für die Cron-Übersicht zurück."""
     store = CouncilStore(COUNCIL_DB)
@@ -306,6 +343,8 @@ def main() -> dict:
         stats["live_staende"] = tracker.updates
         # Hat die Live-Verfolgung die Aufnahme beendet (Sitzung vorbei)?
         stats["sitzung_vorbei"] = int(tracker.session_over.is_set())
+        if tracker.claim_watch is not None:
+            stats["live_claims"] = tracker.claim_watch.stats
     if not segments:
         return stats
 
@@ -318,6 +357,12 @@ def main() -> dict:
         s["ksinr"], "", stt_label + "+" + videos.MODEL, results)
     log.info("Sitzung %s: %d vorläufige Ergebnisse aus dem Livestream",
              s["ksinr"], stats["ergebnisse"])
+    stats.update(_report(store, s["ksinr"], transcript.path))
+    if stats.get("bericht_fehler"):
+        from kern.alerts import JobFehler
+
+        raise JobFehler(f"Bericht vom Abend für Sitzung {s['ksinr']} gescheitert — "
+                        "Mitschnitt und Ergebnisse sind gespeichert.", stats)
     return stats
 
 

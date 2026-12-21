@@ -397,3 +397,125 @@ def test_numbers_confirmed_ranges_and_bounds(statement: str, quote_text: str, ex
 )
 def test_page_of_boundaries(offsets: list[int] | None, pos: int, expected: int | None):
     assert item_brief.page_of(offsets, pos) == expected
+
+
+def test_table_header_above_pipe_tab_and_prose():
+    pipe_doc = (
+        "Litergebühr für 400 - 1100 l Behälter\n\n"
+        "| Größe in Liter | Litergebühr 2027 | 2026 | Differenz |\n"
+        "| :--- | :--- | :--- | :--- |\n"
+        "| | 14 täglich | wö. f. Restabfall | 14 täglich | Litergebühr |\n"
+        "| 35 Liter | 58,45 € | - € | 46,90 € | 11,55 € |\n"
+        "| 60 Liter | 100,20 € | - € | 80,40 € | 19,80 € |\n"
+    )
+    pos_60 = pipe_doc.index("| 60 Liter |")
+    assert claim_check.table_header_above(pipe_doc, pos_60) == (
+        "| Größe in Liter | Litergebühr 2027 | 2026 | Differenz |\n"
+        "| | 14 täglich | wö. f. Restabfall | 14 täglich | Litergebühr |"
+    )
+
+    tab_doc = (
+        "Übersicht Entwicklung der Gebühren\n\n"
+        "\tGebührenvorschläge 2027\n"
+        "KTR\tBezeichnung Gebühr\tVeränderung in % (ggü. Vorjahr)\tVorschlag 2027\t2026\t2025\n"
+        "AB\tGebühr je Mg\t19,38%\t180,52 €\t151,21 €\t139,70 €\n"
+        "AS\tGrundgebühr\t20,97%\t75,00 €\t62,00 €\t50,00 €\n"
+    )
+    pos_grund = tab_doc.index("AS\tGrundgebühr")
+    assert claim_check.table_header_above(tab_doc, pos_grund) == (
+        "Gebührenvorschläge 2027\n"
+        "KTR\tBezeichnung Gebühr\tVeränderung in % (ggü. Vorjahr)\tVorschlag 2027\t2026\t2025"
+    )
+
+    prose_doc = "Für das Jahr 2027 werden Gesamterträge in Höhe von circa 30,0 Mio. Euro erwartet.\n"
+    assert claim_check.table_header_above(prose_doc, 10) == ""
+
+
+def test_parse_confirm_answer_requires_all_four_booleans():
+    all_true = {
+        "grund": "Beide nennen die 60-Liter-Tonne für 2027 mit unterschiedlichen Werten.",
+        "satz_vollstaendig": True,
+        "gleicher_gegenstand": True,
+        "gleicher_bezug": True,
+        "werte_verschieden": True,
+    }
+    ok, info = claim_check._parse_confirm_answer(all_true)
+    assert ok is True
+    assert info["grund"].startswith("Beide nennen")
+    assert all(info[f] is True for f in claim_check.CONFIRM_FIELDS)
+
+    one_false = {**all_true, "gleicher_bezug": False}
+    ok2, info2 = claim_check._parse_confirm_answer(one_false)
+    assert ok2 is False
+    assert info2["gleicher_bezug"] is False
+
+    missing_field = {k: v for k, v in all_true.items() if k != "werte_verschieden"}
+    ok3, info3 = claim_check._parse_confirm_answer(missing_field)
+    assert ok3 is False
+    assert info3["werte_verschieden"] is None
+
+
+def test_cent_amounts_match_euro_in_number_guards():
+    doc_text = (
+        "Variante 2: Eine Erhöhung um 0,10 € führt zu Mehreinnahmen von rund 55.000 € pro Jahr.\n"
+        "Variante 1: Erhöhung um 0,25 € (+5,4 %) ab dem Schuljahr 2027/28.\n"
+    )
+    brief = {
+        "ksinr": 4715,
+        "item_number": "Ö 7.1",
+        "number": "7.1",
+        "title": "Mittagsverpflegung",
+        "documents": [
+            {
+                "document_id": 99001,
+                "label": "Vorlage 26/0900",
+                "scope": "item",
+                "url": "https://example.org/doc/99001",
+                "text": doc_text,
+                "page_offsets": [0],
+            }
+        ],
+    }
+
+    # Real case 1: 10 Cent + 55.000 Euro vs 0,10 € + 55.000 €
+    claim1 = {
+        "quote": "um 10 Cent bringt rund 55.000 Euro pro Jahr",
+        "statement": "Eine Erhöhung um 10 Cent bringt rund 55.000 Euro pro Jahr.",
+        "kind": "amount",
+    }
+    ans1 = {
+        "verdict": "matches",
+        "document_id": 99001,
+        "quotes": ["Eine Erhöhung um 0,10 € führt zu Mehreinnahmen von rund 55.000 € pro Jahr."],
+        "note": "In der Vorlage stehen 0,10 € und rund 55.000 € pro Jahr.",
+    }
+    res1 = claim_check.apply_guards(claim1, ans1, brief)
+    assert res1["verdict"] == "matches"
+    assert res1["guard"] is None
+
+    # Real case 2: 25 Cent oder 5,4 Prozent vs 0,25 € (+5,4 %)
+    claim2 = {
+        "quote": "25 Cent oder 5,4 Prozent",
+        "statement": "Variante 1 bedeutet eine Erhöhung um 25 Cent oder 5,4 Prozent.",
+        "kind": "amount",
+    }
+    ans2 = {
+        "verdict": "matches",
+        "document_id": 99001,
+        "quotes": ["Variante 1: Erhöhung um 0,25 € (+5,4 %) ab dem Schuljahr 2027/28."],
+        "note": "Variante 1 sieht 0,25 € (+5,4 %) vor.",
+    }
+    res2 = claim_check.apply_guards(claim2, ans2, brief)
+    assert res2["verdict"] == "matches"
+    assert res2["guard"] is None
+
+    # Saying `differs` when 10 Cent actually agrees with 0,10 € must be blocked.
+    ans_agree = {
+        "verdict": "differs",
+        "document_id": 99001,
+        "quotes": ["Eine Erhöhung um 0,10 € führt zu Mehreinnahmen von rund 55.000 € pro Jahr."],
+        "note": "Stimmt eigentlich überein.",
+    }
+    res_agree = claim_check.apply_guards(claim1, ans_agree, brief)
+    assert res_agree["verdict"] == "not_found"
+    assert res_agree["guard"] == "numbers_agree"

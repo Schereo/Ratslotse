@@ -16,9 +16,27 @@ import re
 import sqlite3
 from collections.abc import Iterator
 from datetime import datetime
+from pathlib import Path
 
 from kern.dbfehler import tabelle_fehlt
 from council.store_basis import StoreBasis
+
+
+def live_claim_quote_key(quote: str | None) -> str:
+    """Normalise a transcript quote into the per-session dedup key.
+
+    Lowercase, collapsed whitespace, capped at 200 characters.
+    """
+    return " ".join((quote or "").lower().split())[:200]
+
+
+def _clean_live_item_number(value: str | None) -> str | None:
+    """Strip public/non-public prefix (``Ö``/``N``) from an agenda item number."""
+    text = " ".join(str(value or "").split())
+    if not text:
+        return None
+    m = re.match(r"^(?:ö|n|ö\.|n\.)?\s*(\d+(?:\.\d+)*)$", text, re.I)
+    return m.group(1) if m else text
 
 class WortbeitraegeMixin(StoreBasis):
     """Die Wortbeitrags-Abfragen — nur zum Mitvererben."""
@@ -208,11 +226,148 @@ class WortbeitraegeMixin(StoreBasis):
             (ksinr,)).fetchall()
         return [dict(r) for r in rows]
 
+    def save_session_report(self, ksinr: int, headline: str | None, items: list[dict],
+                            version: int, model: str) -> None:
+        """Replace the evening report of one session
+        (``council/session_highlight.py``)."""
+        now = datetime.now().isoformat(timespec="seconds")
+        with self.transaktion():
+            self._conn.execute(
+                "INSERT OR REPLACE INTO council_session_reports "
+                "(ksinr, headline, items, version, model, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                (ksinr, headline, json.dumps(items, ensure_ascii=False), version, model, now))
+
+    def get_session_report(self, ksinr: int) -> dict | None:
+        """The stored evening report: ``headline``, ``items`` (parsed),
+        ``version``, ``model``, ``created_at`` — or ``None``."""
+        row = self._conn.execute(
+            "SELECT * FROM council_session_reports WHERE ksinr = ?", (ksinr,)).fetchone()
+        if not row:
+            return None
+        return {**dict(row), "items": json.loads(row["items"])}
+
+    def latest_session_report(self, since: str) -> dict | None:
+        """The evening report of the latest session held on or after ``since``
+        (ISO date), with ``committee`` and ``session_date`` — or ``None``.
+        ``first`` says that no earlier session has a report: the very first
+        one may introduce itself."""
+        row = self._conn.execute(
+            "SELECT r.*, s.committee, s.session_date FROM council_session_reports r "
+            "JOIN council_sessions s ON s.ksinr = r.ksinr WHERE s.session_date >= ? "
+            "ORDER BY s.session_date DESC, r.ksinr DESC LIMIT 1", (since,)).fetchone()
+        if not row:
+            return None
+        earlier = self._conn.execute(
+            "SELECT 1 FROM council_session_reports r JOIN council_sessions s ON s.ksinr = r.ksinr "
+            "WHERE s.session_date < ? LIMIT 1", (row["session_date"],)).fetchone()
+        return {**dict(row), "items": json.loads(row["items"]), "first": earlier is None}
+
     def live_events(self, ksinr: int) -> list[dict]:
         rows = self._conn.execute(
             "SELECT * FROM council_live_events WHERE ksinr = ? ORDER BY at_seconds, id",
             (ksinr,)).fetchall()
         return [dict(r) for r in rows]
+
+    def db_path(self) -> str | Path:
+        """Return the path of the underlying council SQLite database."""
+        return self._path
+
+    # ------------------------------------------------------- Live fact check
+
+    _LIVE_CLAIM_REVIEWS = (None, "ok", "false_alarm")
+    _LIVE_CLAIM_SOURCE_KEYS = ("document_id", "label", "url", "page", "quote", "scope")
+
+    def add_live_claim(self, ksinr: int, row: dict) -> bool:
+        """Store one checked live claim for ``ksinr``.
+
+        Returns ``False`` when a claim with the same normalised ``quote_key``
+        already exists for this session.
+        """
+        quote = str(row.get("quote") or "").strip()
+        quote_key = live_claim_quote_key(quote)
+        if not quote_key:
+            return False
+        raw_source = row.get("source")
+        source_json: str | None = None
+        if isinstance(raw_source, dict):
+            trimmed = {k: raw_source.get(k) for k in self._LIVE_CLAIM_SOURCE_KEYS}
+            source_json = json.dumps(trimmed, ensure_ascii=False)
+        elif isinstance(raw_source, str) and raw_source.strip():
+            source_json = raw_source.strip()
+        now = datetime.now().isoformat(timespec="seconds")
+        with self.transaktion():
+            cur = self._conn.execute(
+                """INSERT OR IGNORE INTO council_live_claims
+                   (ksinr, at_seconds, item_number, speaker, party, quote, quote_key,
+                    statement, kind, verdict, guard, note, source, verdict_ms, model,
+                    created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    int(ksinr),
+                    int(row.get("at_seconds") or 0),
+                    _clean_live_item_number(row.get("item_number")),
+                    row.get("speaker") or None,
+                    row.get("party") or None,
+                    quote,
+                    quote_key,
+                    str(row.get("statement") or "").strip(),
+                    str(row.get("kind") or "other").strip(),
+                    str(row.get("verdict") or "not_found").strip(),
+                    row.get("guard") or None,
+                    row.get("note") or None,
+                    source_json,
+                    int(row["verdict_ms"]) if row.get("verdict_ms") is not None else None,
+                    row.get("model") or None,
+                    str(row.get("created_at") or now),
+                ),
+            )
+        return cur.rowcount > 0
+
+    def live_claims(self, ksinr: int) -> list[dict]:
+        """Return all checked live claims of ``ksinr``, newest first, with ``source`` decoded."""
+        rows = self._conn.execute(
+            "SELECT * FROM council_live_claims WHERE ksinr = ? "
+            "ORDER BY at_seconds DESC, id DESC",
+            (int(ksinr),),
+        ).fetchall()
+        out: list[dict] = []
+        for r in rows:
+            d = dict(r)
+            raw_source = d.get("source")
+            if isinstance(raw_source, str) and raw_source.strip():
+                try:
+                    decoded = json.loads(raw_source)
+                    d["source"] = decoded if isinstance(decoded, dict) else None
+                except (ValueError, TypeError):
+                    d["source"] = None
+            else:
+                d["source"] = None
+            out.append(d)
+        return out
+
+    def live_claim_quote_keys(self, ksinr: int) -> set[str]:
+        """Return the set of normalised ``quote_key`` values already stored for ``ksinr``."""
+        rows = self._conn.execute(
+            "SELECT quote_key FROM council_live_claims WHERE ksinr = ?",
+            (int(ksinr),),
+        ).fetchall()
+        return {str(r[0]) for r in rows if r[0]}
+
+    def review_live_claim(self, claim_id: int, review: str | None) -> bool:
+        """Set or clear the admin review on a stored live claim.
+
+        ``review`` must be ``"ok"``, ``"false_alarm"`` or ``None``.
+        Returns ``False`` if no claim with ``claim_id`` exists.
+        """
+        if review not in self._LIVE_CLAIM_REVIEWS:
+            raise ValueError(f"Invalid review value: {review!r}")
+        reviewed_at = datetime.now().isoformat(timespec="seconds") if review is not None else None
+        with self.transaktion():
+            cur = self._conn.execute(
+                "UPDATE council_live_claims SET review = ?, reviewed_at = ? WHERE id = ?",
+                (review, reviewed_at, int(claim_id)),
+            )
+        return cur.rowcount > 0
 
     def wortbeitraege_von_sprecher(self, nachname: str, limit: int = 120) -> list[dict]:
         """Alle Wortbeiträge, deren Sprecher-Feld den Nachnamen trägt —

@@ -12,6 +12,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from collections.abc import Callable
+from statistics import median
 from typing import Annotated, Literal, cast
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, Response, status
@@ -22,7 +23,7 @@ from council.cities.model import display_title
 from council.cities.store import CitiesStore
 from pathlib import Path
 
-from council import indexnow, live_agenda, page_images, report_table, ris
+from council import indexnow, item_brief, live_agenda, page_images, report_table, ris
 from council.decision_search import keywords_of_question
 from council.store import CouncilStore
 from council.topics import POLICY_FIELDS
@@ -44,6 +45,7 @@ from council import qa_agent
 from starlette.background import BackgroundTask
 from council import akte_suche, beteiligungsbericht, qa
 from council import rules_of_procedure
+from council import session_highlight, session_report
 from council import search_trail as trail
 from council import ernte
 from kern import features, knowledge, seitenaufrufe
@@ -53,6 +55,7 @@ from council import live as live_mod
 from council import sitzungspause as pause_mod
 from council import vorlagen as vorlagen_mod
 from council import places
+from council import topic_page
 
 from kern.store import Store
 
@@ -78,12 +81,15 @@ from ..antworten import (SitemapPeople, DecisionFeed, FeedDecision, MemberDirect
                          OldenburgVerdict, TimeAxis, TimelinePoint,
                          IdeaSearchResponse, IdeasResponse,
                          EventStreamResponse, Finances, GoalDetail,
-                         Goals, JpegResponse, NumberOfTheWeek, Ok,
+                         Goals, JpegResponse,
+                         LiveBriefDocument, LiveBriefItem, LiveBriefsResponse,
+                         LiveClaimReviewResponse, LiveClaimRow, LiveClaimsResponse,
+                         NumberOfTheWeek, Ok,
                          PartyFilter, PartyOpinions, DebatesMore, PeopleDirectory, PersonDetail, PlaceCatalog,
                          PlaceDetail, PLANZEICHNUNG_JPEG, SEITENBILD_JPEG, THEMENBILD_JPEG, DocumentPages, PolicyFieldRecaps, PolicyFields,
                          PublicNumbers, QaExampleSession, QaExamples,
                          QaShare, QaShareToken, ResearchCurrent, ResearchSnapshot, ResearchStarted,
-                         ResearchStopped, SessionDetail, SessionList, SharePreview, SitemapIndex, SitemapTopics,
+                         ResearchStopped, SessionDetail, SessionList, SessionReport, SharePreview, SitemapIndex, SitemapTopics,
                          SitemapYearPages, Speeches,
                          SSE_ERKLAERUNG, SSE_FRAGE, SSE_PARTEIEN, SSE_RECHERCHE,
                          TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThemenakteDetail,
@@ -94,7 +100,7 @@ from ..election import answer_context as election_answer
 from ..election import elected as elected_mod
 from .. import fehlersammler
 from ..deps import (get_cities_store, get_council_store, get_store,
-                    optional_user, require_active)
+                    optional_user, require_active, require_permission)
 from ..ratelimit import (
     public_search_limiter,
     page_image_limiter,
@@ -555,6 +561,52 @@ def fundstueck(
         "committee": f["committee"],
         "session_date": f["session_date"],
     }
+
+
+#: How long after the session "Heute" shows its evening report (Tim,
+#: 21.12.2026: "für 5 Tage oder so dort stehen lassen und dann nicht mehr
+#: anzeigen"). The next thing a reader gets is the minutes, weeks later.
+REPORT_DAYS = 5
+
+
+@router.get("/session-report")
+def sitzungsbericht(
+    _user: dict = Depends(require_active),
+    store: CouncilStore = Depends(get_council_store),
+) -> SessionReport:
+    """The evening report of the latest council session for "Heute"
+    (``council/session_highlight.py`` writes it after the live recording,
+    flag ``sitzungsbericht``) — while the session is at most ``REPORT_DAYS``
+    days old. The layout is the mail's (``session_report.layout``): the short
+    version in ``chosen``, every other entry in ``more``, what was taken off
+    the agenda in ``off``. ``first`` marks the very first report there is —
+    the card then says "Neu" and what it is. ``{"found": false}`` without
+    one: the card is simply left out."""
+    if not features.an("sitzungsbericht"):
+        return {"found": False}
+    report = store.latest_session_report((date.today() - timedelta(days=REPORT_DAYS)).isoformat())
+    if not report:
+        return {"found": False}
+    ksinr = int(report["ksinr"])
+    view = session_report.layout(report, store.agenda_items(ksinr), store.get_video_results(ksinr),
+                                 store.live_agenda_changes(ksinr))
+    if len(view["chosen"]) < session_highlight.MIN_POINTS:
+        return {"found": False}
+
+    def entry(e: dict) -> dict:
+        out = {"item_number": e["item_number"], "label": e["label"],
+               "parts": session_report.party_parts(e["text"])}
+        if e.get("result"):
+            out["result"] = e["result"]
+        return out
+
+    off = [{"item_number": o["item_number"], "title": o["title"], "result": r}
+           for o in view["off"] for r in live_agenda.als_videoergebnisse([o["change"]], [])]
+    return {"found": True, "ksinr": ksinr, "committee": report["committee"],
+            "session_date": report["session_date"], "first": bool(report["first"]),
+            "headline": view["headline"],
+            "chosen": [entry(e) for e in view["chosen"]], "more": [entry(e) for e in view["more"]],
+            "off": off}
 
 
 #: Kürzel, hinter denen ein Punkt keinen Satz beendet („9,5 Mio. Euro“).
@@ -2481,6 +2533,18 @@ def decisions(
             corr = ds_mod.suggest_typo_correction(store._conn, q)  # noqa: SLF001
             if corr:
                 out["corrected_query"] = corr
+    # "Alexanderstraße" is a page of its own before it is 147 hits. Only for the
+    # words themselves: whoever filters is already past the overview.
+    if q.strip() and offset == 0 and not preview and not (
+            committee or outcome or faction or date_from or date_to or kind or category
+            or field or party or district or location or topic):
+        words = keywords_of_question(out.get("corrected_query") or q)
+        hits = store.topics_by_name(words, limit=2, at_least=2)
+        # The topic called exactly that is what was meant; next to it
+        # "Schulzentrum Alexanderstraße" is only in the way.
+        if hits and hits[0]["name"].casefold() == words.casefold():
+            hits = hits[:1]
+        out["topics"] = cast(list[PublicSearchTopic], hits)
     return out
 
 
@@ -4341,7 +4405,7 @@ def _deep_research_anlegen(body: DeepResearchBody, request: Request, user: dict,
         return JSONResponse(  # pyright: ignore[reportReturnType] — wie /api/health
             {"detail": qa.RUECKFRAGE_TEXT, "unclear": True, "questions": vorschlaege},
             status_code=status.HTTP_400_BAD_REQUEST)
-    ratslotse.record_activity(user["id"], "research")
+    ratslotse.record_activity(user["id"], "research", client_kind(request))
     if body.from_offer:
         ratslotse.record_activity(user["id"], "research_offer_taken", client_kind(request))
     # Recherche Plus: Das Recht wird HIER am Konto geprüft und mit dem Job
@@ -4664,12 +4728,12 @@ def unfollow_vorlage(
 
 
 @router.get("/analysis", response_model=AnalysisData)
-def analysis(user: dict = Depends(require_active),
+def analysis(request: Request, user: dict = Depends(require_active),
              store: CouncilStore = Depends(get_council_store),
              ratslotse: Store = Depends(get_store)) -> Response:
     """Party behaviour: topic heatmap, success rates, contention, alliances —
     plus Erfolgsquoten der eingereichten Fraktions-Anträge (aus den Anlagen)."""
-    ratslotse.record_activity(user["id"], "analysis")  # Admin-Statistik (20a)
+    ratslotse.record_activity(user["id"], "analysis", client_kind(request))  # Admin-Statistik (20a)
     return response_cache.cached_json("council.analysis", [store], AnalysisData,
                                       lambda: _analysis(store))
 
@@ -4732,11 +4796,11 @@ def entities_list(kind: str = "", _user: dict = Depends(require_active),
 
 
 @router.get("/entities-map")
-def entities_map(user: dict = Depends(require_active),
+def entities_map(request: Request, user: dict = Depends(require_active),
                  store: CouncilStore = Depends(get_council_store),
                  ratslotse: Store = Depends(get_store)) -> EntitiesMap:
     """Geocodierte Themen und belastbare Beschlussorte für die Stadtkarte."""
-    ratslotse.record_activity(user["id"], "map")  # Admin-Statistik (20a)
+    ratslotse.record_activity(user["id"], "map", client_kind(request))  # Admin-Statistik (20a)
     return {"entities": store.city_map_points()}
 
 
@@ -5238,6 +5302,10 @@ def entity(slug: str, store: CouncilStore = Depends(get_council_store)) -> Entit
     # Ist das Thema eine Schule der Schulstatistik, kommen ihre Zahlen mit
     # (kuratierte Zuordnung `schulstatistik.THEMEN`); sonst bleibt das Feld leer.
     data["school"] = store.school_profile(data["entity"]["slug"])
+    rows = data["decisions"]
+    data["intro"] = topic_page.intro(data["description"])
+    data["matters"] = topic_page.matters(rows, store.matter_by_decision([d["id"] for d in rows]))
+    data["highlights"] = topic_page.highlights(rows, data["matters"], data["entity"]["name"], date.today())
     if features.an("themenseiten"):
         from council import themenakten as _themenakten
         data["themenakte"] = _themenakten.dossier_link_for_entity(store, data["entity"]["slug"])
@@ -6593,7 +6661,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
         # ausgelieferte App zeigt bei jedem Fehler genau diesen Text.
         if ratslotse.aktivitaet_heute(user["id"], qa.KONTINGENT_MERKMAL) >= qa.TAGES_KONTINGENT:
             raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, qa.KONTINGENT_TEXT)
-    ratslotse.record_activity(user["id"], "ai_question")  # Admin-Statistik (20a)
+    ratslotse.record_activity(user["id"], "ai_question", client_kind(request))  # Admin-Statistik (20a)
     # Tabellen in der Antwort (Schalter ``antwort-tabellen``): im Web und in
     # App-Ständen, die sie zeichnen (``AskBody.tables``).
     tabellen = features.an("antwort-tabellen") and (client_kind(request) == "web" or body.tables)
@@ -6616,7 +6684,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
         # hier geht sie in `qa.screen_block` — also in den Prompt.
         bildschirm["heading"] = lotti.ueberschrift_ohne_konto(
             bildschirm.get("heading") or "", user.get("display_name"))
-        ratslotse.record_activity(user["id"], "assistant_to_ask", client_kind(request))
+        # Nur Lottis Fenster: Fragt die Seite selbst (`surface: "page"`), ist
+        # niemand aus einer Erklärung ins Archiv gegangen.
+        if bildschirm.get("surface") != "page":
+            ratslotse.record_activity(user["id"], "assistant_to_ask", client_kind(request))
         # Von der Seite eines Tagesordnungspunkts: den Punkt nachschlagen, nie
         # raten. Hat er einen Beschluss, ist DER der Gegenstand (wie auf der
         # Beschluss-Seite); sonst nennt der Prompt den Punkt beim Namen.
@@ -6642,13 +6713,16 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
         # `themenseiten`): pin the materialized dossier as fixed Lotti context
         # (unless the question matches `is_excluded_query`). Requires existing
         # `themenakten` and `akten-suche` flags to stay enabled as well.
-        if (features.an("themenseiten")
+        on_topic_page = (str(bildschirm.get("route") or "").rstrip("/") == "/council/thema"
+                         and bool(refs.get("slug")))
+        curated = False
+        if (on_topic_page
+                and features.an("themenseiten")
                 and features.an("themenakten")
-                and features.an("akten-suche")
-                and str(bildschirm.get("route") or "").rstrip("/") == "/council/thema"
-                and refs.get("slug")):
+                and features.an("akten-suche")):
             from council import themenakten as _themenakten
             _dossier = _themenakten.get_dossier_by_page_slug(str(refs["slug"]))
+            curated = _dossier is not None
             page_block = _dossier is not None and bildschirm.get("surface") == "page"
             if _dossier is not None and not _themenakten.is_excluded_query(_dossier, q):
                 _scope = _themenakten.load_dossier(store, _dossier.key, allow_compute=False)
@@ -6663,6 +6737,12 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # counter of turned-away questions is read as a share of it.
                 other_topic = True
                 ratslotse.record_activity(user["id"], "themenakte_question", client_kind(request))
+        # A topic page without a dossier: its name is the subject, so that
+        # "Was wurde hier beschlossen?" does not come back as unclear.
+        if on_topic_page and not curated:
+            topic_name = store.entity_name(str(refs["slug"]))
+            if topic_name:
+                bildschirm["topic"] = {"name": topic_name}
     # ZUSÄTZLICH, nicht statt: `ai_question` bleibt die Gesamtzahl, sonst
     # verlören alle bestehenden Auswertungen die Chip-Fragen.
     if body.from_suggestion:
@@ -7092,6 +7172,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # ist kein nachgeladener Fund, sondern das, was die Person
             # nachweislich vor sich hat. Ihn hier zu streichen, hieße genau den
             # Fehler zu wiederholen, für den dieser Block gebaut ist (B1).
+            # The decision a start question of the empty question page was built
+            # from (``council/topic_questions.py``).
+            asked_decision: dict | None = None
             if bildschirm:
                 gegenstand = qa.screen_decision(store, bildschirm)
                 if gegenstand:
@@ -7103,12 +7186,19 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     # echten Beschluss der Liste als Antwort, und ein
                     # vorangestellter Seiten-Beschluss von 2020 wäre eine
                     # falsche Tatsachenbehauptung im Prompt.
-                    if not (qa.latest_intent(q_suche) or qa.latest_intent(q)):
+                    # Anders bei einer Frage, die aus dem Beschluss gebildet
+                    # ist: Da IST er der jüngste, die Zeile nennt sein Datum.
+                    if qa.question_from_decision(bildschirm):
+                        asked_decision = gegenstand
+                    if asked_decision or not (qa.latest_intent(q_suche) or qa.latest_intent(q)):
                         candidates = qa.mit_gegenstand_zuerst(candidates, gegenstand)
                     # Der Titel gehört in den Prompt-Block: „das" und „dieser
                     # Beschluss" sollen ihn meinen, nicht den ähnlichsten Fund.
                     bildschirm["decision_id"] = gegenstand["id"]
                     bildschirm["decision_title"] = gegenstand.get("title") or ""
+                    bildschirm["decision_when"] = ", ".join(
+                        str(gegenstand[k]) for k in ("committee", "session_date") if gegenstand.get(k))
+                    bildschirm["decision_outcome"] = gegenstand.get("outcome") or ""
                 elif not allowed_place_ids:
                     # Sitzungsseite: die ganze Tagesordnung sicher in den Pool,
                     # aber ohne Vorrang (qa.screen_session_ids sagt, warum).
@@ -7583,8 +7673,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # sonst mit alten Beschlüssen im Futur — am 21.09.2026 mit einem
             # Bebauungsplan von 2018 („ist geplant"). Deterministisch am
             # Fragewortlaut, nicht am Bedarf des Analysemodells.
+            # Not when the question carries a coming agenda item: that item IS
+            # the coming consultation. An item without a template number shows
+            # up in neither list, and the answer then said "keine kommende
+            # Beratung" about the very item it was asked for (21.12.2026).
+            pinned_item = (bildschirm or {}).get("agenda_item") or {}
             zukunft_leer = (qa.zukunftsfrage(q_suche)
-                            and not planungen and not aktuelle_vorlagen)
+                            and not planungen and not aktuelle_vorlagen
+                            and (pinned_item.get("session_date") or "") < date.today().isoformat())
             # A question about a time before the archive (02/2012 while the
             # sessions start in 2018) gets said so, not just "nothing found".
             try:
@@ -7883,6 +7979,13 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 if latest_real:
                     ctx = [latest_real] + [c for c in ctx
                                            if c["id"] != latest_real["id"]]
+            if asked_decision:
+                # Otherwise two rules of the prompt contradict each other: the
+                # subject names this decision, CHRONOLOGIE the one computed
+                # above. "Grundsteuer" then opened with December 2025 under a
+                # line that said 26.10.2026 (dev, 21.12.2026).
+                ctx = qa.mit_gegenstand_zuerst(ctx, asked_decision)
+                latest_topic_override = asked_decision
             if vorher_ids:
                 # Beim Vereinfachen sieht das Modell NUR die Beschlüsse, die die
                 # vorige Antwort belegt haben. Das ist keine Sparmaßnahme,
@@ -7911,7 +8014,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     # zitierte trotzdem die Tannen an der Wehdestraße von
                     # Platz 0 (dev, 20.09.2026). Nur die deterministisch
                     # gesetzte neueste Entscheidung bleibt davor.
-                    anker = 1 if (latest_place or latest_topic) and ctx else 0
+                    anker = 1 if (latest_place or latest_topic or asked_decision) and ctx else 0
                     ctx = ctx[:anker] + nach + ctx[anker:QA_ANSWER_N - len(nach)]
             if akte_beschluesse and not vorher_ids:
                 # Die Akten-Beschlüsse KOMMEN DAZU, statt Plätze der Suche zu
@@ -8944,3 +9047,154 @@ def haushalt_schulden(
                          for field, title in _s.SPALTEN[:4]],
         "provenance": {str(h["id"]): h for h in store.get_herkunft(ids)},
     }
+
+
+# --------------------------------------------------------------------------
+# Live fact check (internal admin endpoints, behind flag `live-faktencheck`)
+# --------------------------------------------------------------------------
+
+_require_live_claims_admin = require_permission("admin")
+_LIVE_CLAIM_VERDICTS = ("matches", "partly", "differs", "not_found")
+
+
+class LiveClaimReviewIn(BaseModel):
+    review: Literal["ok", "false_alarm"] | None = None
+
+
+def _require_live_claims_flag() -> None:
+    if not features.an("live-faktencheck"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Live-Faktencheck ist nicht aktiviert.")
+
+
+@router.get("/session/{ksinr}/claims")
+def session_live_claims(
+    ksinr: int,
+    _admin: dict = Depends(_require_live_claims_admin),
+    store: CouncilStore = Depends(get_council_store),
+) -> LiveClaimsResponse:
+    """Checked live fact-check claims of a council session (newest first) with summary."""
+    _require_live_claims_flag()
+    rows = store.live_claims(ksinr)
+    verdicts = {v: 0 for v in _LIVE_CLAIM_VERDICTS}
+    reviewed = 0
+    false_alarms = 0
+    latencies: list[int] = []
+    claims: list[LiveClaimRow] = []
+    for r in rows:
+        v = str(r.get("verdict") or "not_found")
+        if v not in verdicts:
+            v = "not_found"
+        verdicts[v] += 1
+        rev = r.get("review")
+        if rev in ("ok", "false_alarm"):
+            reviewed += 1
+            if rev == "false_alarm":
+                false_alarms += 1
+        else:
+            rev = None
+        vms = int(r["verdict_ms"]) if r.get("verdict_ms") is not None else None
+        if vms is not None:
+            latencies.append(vms)
+        src = r.get("source")
+        source_out = (
+            {
+                "document_id": src.get("document_id"),
+                "label": src.get("label"),
+                "url": src.get("url"),
+                "page": src.get("page"),
+                "quote": src.get("quote"),
+                "scope": src.get("scope"),
+            }
+            if isinstance(src, dict)
+            else None
+        )
+        claims.append(cast("LiveClaimRow", {
+            "id": int(r["id"]),
+            "ksinr": int(r["ksinr"]),
+            "at_seconds": int(r.get("at_seconds") or 0),
+            "item_number": r.get("item_number"),
+            "speaker": r.get("speaker"),
+            "party": r.get("party"),
+            "quote": str(r.get("quote") or ""),
+            "statement": str(r.get("statement") or ""),
+            "kind": str(r.get("kind") or "other"),
+            "verdict": v,
+            "guard": r.get("guard"),
+            "note": r.get("note"),
+            "source": source_out,
+            "verdict_ms": vms,
+            "model": r.get("model"),
+            "created_at": str(r.get("created_at") or ""),
+            "review": rev,
+            "reviewed_at": r.get("reviewed_at"),
+        }))
+    return {
+        "ksinr": ksinr,
+        "claims": claims,
+        "summary": {
+            "total": len(claims),
+            "verdicts": verdicts,
+            "reviewed": reviewed,
+            "false_alarms": false_alarms,
+            "median_verdict_ms": int(round(median(latencies))) if latencies else None,
+        },
+    }
+
+
+@router.get("/session/{ksinr}/briefs")
+def session_live_briefs(
+    ksinr: int,
+    _admin: dict = Depends(_require_live_claims_admin),
+    store: CouncilStore = Depends(get_council_store),
+) -> LiveBriefsResponse:
+    """Prepared fact-check briefs per public agenda item (metadata only, no document text)."""
+    _require_live_claims_flag()
+    briefs = item_brief.build_session(store, ksinr)
+    items: list[LiveBriefItem] = []
+    for number, brief in briefs.items():
+        grouped: dict[str, list[LiveBriefDocument]] = {
+            "item": [],
+            "sibling": [],
+            "referenced": [],
+            "predecessor": [],
+        }
+        for doc in brief.get("documents") or []:
+            scope = str(doc.get("scope") or "item")
+            if scope not in grouped:
+                scope = "item"
+            grouped[scope].append({
+                "document_id": int(doc["document_id"]),
+                "label": str(doc.get("label") or ""),
+                "url": doc.get("url"),
+                "pages": int(doc["n_pages"]) if doc.get("n_pages") is not None else None,
+                "characters": len(doc.get("text") or ""),
+                "template_number": doc.get("template_number"),
+            })
+        items.append({
+            "number": str(brief.get("number") or number),
+            "title": str(brief.get("title") or ""),
+            "template_number": brief.get("template_number"),
+            "documents": {
+                "item": grouped["item"],
+                "sibling": grouped["sibling"],
+                "referenced": grouped["referenced"],
+                "predecessor": grouped["predecessor"],
+            },
+            "missing": list(brief.get("missing") or []),
+            "numbers_count": len(brief.get("numbers") or []),
+        })
+    return {"ksinr": ksinr, "items": items}
+
+
+@router.post("/claims/{claim_id}/review")
+def review_live_claim(
+    claim_id: int,
+    body: LiveClaimReviewIn,
+    _admin: dict = Depends(_require_live_claims_admin),
+    store: CouncilStore = Depends(get_council_store),
+) -> LiveClaimReviewResponse:
+    """Record or clear an admin review (`ok` | `false_alarm` | null) on a live claim."""
+    _require_live_claims_flag()
+    if not store.review_live_claim(claim_id, body.review):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Aussage nicht gefunden.")
+    return {"id": claim_id, "review": body.review}
