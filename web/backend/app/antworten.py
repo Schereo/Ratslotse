@@ -7131,6 +7131,9 @@ class DirectoryPerson(TypedDict):
     #: Years with a seat per the attendance lists ("2006–2021"); ``None`` for
     #: the elected council, which counts from the start of its term.
     years: str | None
+    #: Who sits for something else than the list they were elected on
+    #: ("fraktionslos (…)"); ``None`` for everybody else.
+    affiliation: str | None
     #: The list colour from the election (light and dark), for the elected
     #: council only.
     color: str | None

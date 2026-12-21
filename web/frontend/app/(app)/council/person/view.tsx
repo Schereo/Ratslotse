@@ -253,7 +253,7 @@ function Zugehoerigkeit({ phasen }: { phasen: MemberDetail["faction_timeline"] }
 
 function GleicheListe({ seat }: { seat: CouncilSeat }) {
   return (
-    <Abschnitt id="mitgewaehlt" titel={`Auch über die Liste ${seat.list} gewählt`}>
+    <Abschnitt id="mitgewaehlt" titel={`Auch über die Liste ${seat.electedOn} gewählt`}>
       <ul className="mt-2 flex flex-wrap gap-x-4">
         {seat.others.map((p) => (
           <li key={p.slug}>

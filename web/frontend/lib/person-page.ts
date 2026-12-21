@@ -21,7 +21,11 @@ export type Contact = ApiAntwort<"/council/person/{slug}/contact", "post">["cont
 export type CouncilSeat = {
   /** Seats in ballot order; `own` marks the person's list, `me` the person. */
   seats: { own: boolean; me: boolean }[];
+  /** What stands in the middle: the list, or "fraktionslos" for somebody who
+   *  left it after the election. */
   list: string;
+  /** The list they were elected on. */
+  electedOn: string;
   color: string;
   colorDark: string;
   /** Everyone else elected on the same list. */
@@ -34,11 +38,15 @@ export function councilSeat(d: MemberDirectory | null | undefined, slug: string)
   if (!d?.term_start) return null;
   const me = d.current.find((p) => p.slug === slug);
   if (!me?.party || !me.color) return null;
+  const left = me.affiliation;
   return {
-    seats: d.current.map((p) => ({ own: p.party === me.party, me: p.slug === slug })),
-    list: me.party,
-    color: me.color,
-    colorDark: me.color_dark ?? me.color,
+    // Whoever left a list no longer counts for it: neither on their own page
+    // nor on the pages of the others.
+    seats: d.current.map((p) => ({ own: left ? p.slug === slug : p.party === me.party && !p.affiliation, me: p.slug === slug })),
+    list: left ? left.split(" (")[0] : me.party,
+    electedOn: me.party,
+    color: left ? "hsl(var(--foreground))" : me.color,
+    colorDark: left ? "hsl(var(--foreground))" : me.color_dark ?? me.color,
     others: d.current.filter((p) => p.party === me.party && p.slug !== slug)
       .map((p) => ({ slug: p.slug, name: p.name })),
   };
@@ -128,16 +136,17 @@ function roleNote(raw: string | null): string | null {
   if (raw && /vertreter/i.test(raw)) return "Vertretung";
   // A small group without a seat of its own sends someone who may speak but
   // not vote (§ 71 (4) NKomVG).
-  if (raw && /grundmandat/i.test(raw)) return "ohne Stimmrecht";
+  if (raw && /grundmandat/i.test(raw)) return "derzeit ohne Stimmrecht";
   return null;
 }
 
 const year = (iso: string) => iso.slice(0, 4);
 
-/** The latest chair somebody held in a committee: "Vorsitz 2016–2021". */
+/** The latest chair somebody held in a committee: "Vorsitz 2016–2021"; for
+ *  somebody who was only ever a stand-in there, that. */
 function pastNote(spans: (PathSpan & { raw: string | null })[]): string | null {
   const chair = [...spans].reverse().find((s) => s.role !== "member");
-  if (!chair) return null;
+  if (!chair) return spans.every((s) => roleNote(s.raw) === "Vertretung") ? "Vertretung" : null;
   const from = year(chair.from), to = chair.to ? year(chair.to) : null;
   return `${roleNote(chair.raw)} ${to && to !== from ? `${from}–${to}` : from}`;
 }

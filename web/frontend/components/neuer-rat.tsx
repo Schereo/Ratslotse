@@ -89,12 +89,12 @@ function StandHinweis({ status, compact = false }: { status: GewaehlterRat["stat
   );
 }
 
-/** „Tritt im neuen Rat fraktionslos (OBM) an — nach der Wahl aus … (Quelle)". */
+/** „Sitzt im neuen Rat fraktionslos (OBM), nach der Wahl aus … (Quelle)." */
 export function AbweichendeZugehoerigkeit({ a, mitQuelle = true }: { a: NonNullable<Gewaehlt["affiliation"]>; mitQuelle?: boolean }) {
   return (
     <>
-      Tritt im neuen Rat <strong className="font-semibold">{a.label}</strong> an
-      {a.note && <> — {a.note}</>}
+      Sitzt im neuen Rat <strong className="font-semibold">{a.label}</strong>
+      {a.note && <>, {a.note}</>}
       {mitQuelle && a.source && (
         <>
           {" "}(<a href={a.source} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">Quelle</a>)

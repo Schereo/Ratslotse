@@ -13,12 +13,13 @@ export function SeatInCouncil({ seat, name }: { seat: CouncilSeat; name: string 
   const plaetze = halbkreis(seat.seats.length).map((q) => ({ x: rund(q.x), y: rund(q.y), r: rund(q.r), ring: rund(q.r * 1.62) }));
   const n = seat.seats.filter((s) => s.own).length;
   const satz = `${n} von ${seat.seats.length} Sitzen`;
+  const eigener = n > 1 ? `einer davon gehört ${name}` : `der von ${name}`;
   return (
     <figure className="w-full max-w-[300px]"
       style={{ "--dot": seat.color, "--dot-dark": seat.colorDark } as React.CSSProperties}>
       <div className="relative">
         <svg viewBox="-0.08 -0.1 2.16 1.18" className="block w-full" role="img"
-          aria-label={`Rat der Stadt Oldenburg: Liste ${seat.list}, ${satz}, einer davon gehört ${name}.`}>
+          aria-label={`Rat der Stadt Oldenburg: ${seat.list}, ${satz}, ${eigener}.`}>
           {plaetze.map((q, i) => {
             const s = seat.seats[i];
             return (

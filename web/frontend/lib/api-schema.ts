@@ -14929,6 +14929,8 @@ export interface components {
          * @description A council member in the public directory (`/council/member-directory`).
          */
         DirectoryPerson: {
+            /** Affiliation */
+            affiliation: string | null;
             /** Area */
             area: string | null;
             /** Color */
@@ -39507,4 +39509,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: dc2e2bad9cfe6f2085d0561918355b2222d2e49b7466a743f622aa759b381e8b
+// vertrag-sha256: b8cca28a73b0431ac43f8411ab98cc6d1483d19aa4edd490d4e68e07940a0c0f

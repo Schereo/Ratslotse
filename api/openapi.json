@@ -16176,6 +16176,13 @@
       "DirectoryPerson": {
         "description": "A council member in the public directory (`/council/member-directory`).",
         "properties": {
+          "affiliation": {
+            "title": "Affiliation",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "area": {
             "title": "Area",
             "type": [
@@ -16226,6 +16233,7 @@
           "party",
           "area",
           "years",
+          "affiliation",
           "color",
           "color_dark"
         ],

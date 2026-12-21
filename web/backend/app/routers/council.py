@@ -5438,6 +5438,7 @@ def _member_directory(store: CouncilStore) -> MemberDirectory:
         # names someone.
         current = [{"slug": e["slug"], "name": e["name"], "party": e["list_short"],
                     "area": e["area_name"], "years": None,
+                    "affiliation": (e.get("affiliation") or {}).get("label"),
                     "color": e["color"], "color_dark": e["color_dark"]}
                    for e in elected["members"]]
         former_until = term_start
@@ -5446,7 +5447,7 @@ def _member_directory(store: CouncilStore) -> MemberDirectory:
         former_until = (date.today() - timedelta(days=365)).isoformat()
         current = [{"slug": m["slug"], "name": m["name"], "party": m.get("party"),
                     "area": None, "years": _years(m.get("first"), m.get("last")),
-                    "color": None, "color_dark": None}
+                    "affiliation": None, "color": None, "color_dark": None}
                    for m in members if str(m.get("last") or "") >= former_until]
     # Re-elected and not yet in a protocol of the new term: current, not
     # former — the election names some people differently than the
@@ -5455,7 +5456,8 @@ def _member_directory(store: CouncilStore) -> MemberDirectory:
     seated = {kanon.get(c["slug"], c["slug"]) for c in current}
     former: list[DirectoryPerson] = [
         {"slug": m["slug"], "name": m["name"], "party": m.get("party"), "area": None,
-         "years": _years(m.get("first"), m.get("last")), "color": None, "color_dark": None}
+         "years": _years(m.get("first"), m.get("last")), "affiliation": None,
+         "color": None, "color_dark": None}
         for m in members if m.get("last") and str(m["last"]) < former_until
         and kanon.get(m["slug"], m["slug"]) not in seated]
     administration: list[DirectoryOfficial] = [
