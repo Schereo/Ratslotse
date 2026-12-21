@@ -112,7 +112,7 @@ def nachziehen(root: Path, warte: float) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Den ML-Dienst auf den Code des Deploys bringen.")
     sub = parser.add_subparsers(dest="befehl", required=True)
     p = sub.add_parser("nachziehen", help="Neu starten, wenn sich der Code des Dienstes geändert hat")
     p.add_argument("--root", default=str(WURZEL))
