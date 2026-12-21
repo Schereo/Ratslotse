@@ -71,7 +71,7 @@ export function GespraecheEinwilligung({ onEntschieden, kompakt = false, classNa
           <ul className="mt-2.5 space-y-1.5 text-hinweis text-foreground/90">
             <li className="flex gap-2">
               <EuFlagge className="mt-[0.3rem] h-[11px] w-4" />
-              <span>Die KI läuft ausschließlich in Rechenzentren in der EU.</span>
+              <span>Die Antwort entsteht ausschließlich in Rechenzentren in der EU.</span>
             </li>
             <li className="flex gap-2">
               <ShieldAlert className="mt-[0.2rem] h-4 w-4 shrink-0 text-signal-ink" aria-hidden />
@@ -110,8 +110,9 @@ export function GespraecheEinwilligung({ onEntschieden, kompakt = false, classNa
               <p>
                 Frage und passende Ratsauszüge gehen über den Vermittler OpenRouter (USA) an
                 KI-Modelle bei Microsoft Azure in der EU, die nichts speichern und nicht damit
-                trainieren. Mit einer Auswahl erlaubst du diese Übermittlung — ohne sie kann die KI
-                keine Antwort erzeugen.
+                trainieren. Auf Themenseiten prüft vorab ein Modell von TypeSafe AI in den USA, ob
+                die Frage zum Thema gehört, ebenfalls ohne Speicherung und Training. Mit einer
+                Auswahl erlaubst du diese Übermittlung — ohne sie kann die KI keine Antwort erzeugen.
               </p>
               <p>
                 Gemerkte Gespräche stehen oben unter „Gespräche&#8220;. Ohne Merken wird ein Gespräch

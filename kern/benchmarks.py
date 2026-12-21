@@ -158,6 +158,8 @@ PIPELINES: tuple[Pipeline, ...] = (
         key="ask", title="Frag den Rat",
         summary="Beantwortet Fragen zum Rat mit Belegen aus Beschlüssen, Debatten und Haushalt.",
         steps=(
+            Step("qa_topic_decision", "Themenseite: Vorab-Entscheidung", ("qa_topic_decision",),
+                 "council.qa:TOPIC_DECISION_MODEL"),
             Step("qa_analysis", "Analyse & Routing", ("qa_analysis",), _EXPAND),
             Step("qa_query_expansion", "Suchbegriffe", ("qa_query_expansion",), _EXPAND),
             Step("retrieval", "Suche (Vektor, BM25, Reranker)", (), "council.embeddings:RERANK_MODEL"),

@@ -199,3 +199,22 @@ auf dev 0 von rund 620 Antwort-Aufrufen seit dem 23.09.
 - **Was bleibt:** OpenRouter selbst sitzt in den USA und vermittelt jede
   Anfrage. Die Datenschutzerklärung nennt das unter „Drittlandübermittlung“.
 
+## Addendum 21.12.2026: named US exception for topic-page question judgement
+
+**Decision (Tim):** The topic-page question judgement (`qa_topic_decision`) may
+run on TypeSafe in the US (`typesafe/jev-1.16` via `typesafe/zdr`) through
+OpenRouter's Decisions API — with Zero Data Retention (`zdr: true`), no
+training (`data_collection: deny`) and the China exclusion list unchanged.
+
+- **Measured reason:** On 21.12.2026 none of the 48 decision models on
+  OpenRouter offered an EU endpoint. `typesafe/jev-1.16` answered 21 of 22 test
+  questions right with a median latency of 231–263 ms, compared with ~1.1 s for
+  the chat-based analysis (`council/qa.py::analyse_topic_question`).
+- **Narrow scope:** `kern/llm.py::ENTSCHEIDUNG_AUSNAHME` names the single
+  allowed `(feature, model)` pair (`qa_topic_decision` → `typesafe/jev-1.16` →
+  `typesafe/zdr`). `kern/llm.py::decide` rejects any other user-input feature
+  or model with `kern/llm.py::KeinEuAnbieter` before sending a request.
+- **What leaves the EU, and what stays:** Only the user's question, the last
+  turns of the conversation, and the topic page's title and chapter titles — no
+  account data. The actual answer generation stays on Azure EU as before.
+

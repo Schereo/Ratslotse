@@ -623,72 +623,237 @@ def analyse_query(question: str, model: str = EXPAND_MODEL,
 #: way to the open question page next to it.
 OTHER_TOPIC_TEXT = "Diese Frage betrifft ein anderes Thema als diese Seite."
 
+#: Fixed decision model for topic-page questions — no environment variable,
+#: because ``kern/llm.py::ENTSCHEIDUNG_AUSNAHME`` permits exactly this model
+#: for ``qa_topic_decision`` and any other would be blocked by ``KeinEuAnbieter``.
+TOPIC_DECISION_MODEL = "typesafe/jev-1.16"
+
+#: Thresholds for :func:`_topic_decision`: below the first the question is
+#: sent on, from the second it is answered, in between the LLM analysis
+#: decides. Measured 21.12.2026 on the 100 cases of
+#: ``eval/run_themenseite_zuordnung.py``: 92 of 96 questions fall outside the
+#: band, and the decision is wrong on the same five cases as the LLM analysis
+#: (four borderline sub-subjects, one namesake).
+OFF_TOPIC_BELOW = 0.25
+ON_TOPIC_FROM = 0.6
+UNCLEAR_FROM = 0.5
+
+
+def _topic_page_plan(typ: str) -> dict:
+    # A valid plan with the decisions alone: the dossier brings its press
+    # releases and speeches itself, and `research_plan_with_mandatory`
+    # still adds what the kind needs (budget, debates for a party). An
+    # invalid plan would switch the general press and debate search back
+    # on — 1.2 to 1.7 s of search instead of 0.2 to 0.6 (measured).
+    return _research_plan({"rechercheplan": {
+        "intent": {"money": "money", "history": "status", "party": "position"}.get(typ, "overview"),
+        "channels": ["decisions"], "sort": "relevance", "needs": []}})
+
+
+def topic_decision_request(
+    question: str,
+    *,
+    topic: str,
+    parts: list[str] | None = None,
+    verlauf: list[dict] | None = None,
+) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """Build ``(state, questions)`` for OpenRouter's Decisions API on a topic page.
+
+    Centralised here so both :func:`_topic_decision` and the offline eval share
+    the exact same wording.
+    """
+    vtext = _verlauf_zeilen(verlauf_ohne_dieselbe_frage(verlauf, question))
+    state: dict[str, Any] = {
+        "themenseite": topic[:400],
+        "gehoert_dazu": [t for t in (parts or []) if t],
+        "bisheriges_gespraech": vtext,
+        "frage": question.strip()[:300],
+    }
+    questions: dict[str, dict[str, Any]] = {
+        "zum_thema": {
+            "type": "noul",
+            "instructions": (
+                "Die Frage wurde im Frageblock dieser Themenseite gestellt. Meint sie das "
+                "Thema der Seite — auch als kurze Rückfrage oder Anschlussfrage ohne den "
+                "Namen des Themas (etwa „Was kostet das?“, „Wann wird gebaut?“, „Wer ist "
+                "zuständig?“), über seine Teilthemen, Beteiligten, Folgen oder einen "
+                "Vergleich mit diesem Thema? Nein nur dann, wenn sie eindeutig einen "
+                "anderen Gegenstand meint: ein anderes Vorhaben, eine andere Einrichtung "
+                "oder einen anderen Ort, den Stadtrat allgemein oder etwas außerhalb der "
+                "Kommunalpolitik."
+            ),
+        },
+        "typ": {
+            "type": "choice",
+            "instructions": "Wonach fragt die Frage?",
+            "criteria": {
+                "money": "Kosten, Geld, Finanzierung",
+                "history": "Stand, Verlauf, Termine",
+                "party": "Haltung einer Partei oder Fraktion",
+                "topic": "alles andere",
+            },
+        },
+        "eng": {
+            "type": "noul",
+            "instructions": (
+                "Eine Punktfrage, die eine einzelne Tatsache verlangt — ein Datum, eine Zahl, "
+                "einen Namen oder ein Ja/Nein — und in einem Satz beantwortet werden kann. "
+                "Falsch bei Überblick, Entwicklung, Stand, Meinungen oder mehreren Aspekten."
+            ),
+        },
+        "unklar": {
+            "type": "noul",
+            "instructions": (
+                "Die Eingabe ist eine Begrüßung, Geplauder, eine Frage über das System selbst "
+                "oder gar keine richtige Frage."
+            ),
+        },
+    }
+    return state, questions
+
+
+def _topic_decision(
+    question: str,
+    *,
+    topic: str,
+    parts: list[str] | None = None,
+    verlauf: list[dict] | None = None,
+) -> dict | None:
+    """Fast decision-model path in front of the short LLM topic-page analysis.
+
+    Returns ``None`` to fall through to the LLM path when the API call fails,
+    ``zum_thema`` is missing or undecided in ``[OFF_TOPIC_BELOW, ON_TOPIC_FROM)``,
+    ``unklar`` is at least :data:`UNCLEAR_FROM`, or ``typ`` is ``party`` (the
+    party's name has to be read out of the question).
+
+    The question stays as asked: a follow-up is not rewritten into a
+    standalone one, the topic's title is added to the search terms instead.
+    Read side by side on three follow-ups (21.12.2026), the answers matched
+    those of the LLM path.
+    """
+    vtext = _verlauf_zeilen(verlauf_ohne_dieselbe_frage(verlauf, question))
+    state, questions = topic_decision_request(question, topic=topic, parts=parts, verlauf=verlauf)
+    try:
+        answers = llm.decide(
+            model=TOPIC_DECISION_MODEL,
+            state=state,
+            questions=questions,
+            _feature="qa_topic_decision",
+            timeout=1.5,
+        )
+    except Exception as exc:  # noqa: BLE001 — a failure must never break the question
+        logging.getLogger(__name__).warning("topic decision failed: %s", exc)
+        return None
+    zt_raw = (answers.get("zum_thema") or {}).get("noul")
+    if not isinstance(zt_raw, (int, float)) or isinstance(zt_raw, bool):
+        return None
+    if OFF_TOPIC_BELOW <= zt_raw < ON_TOPIC_FROM:
+        return None
+    uk_raw = (answers.get("unklar") or {}).get("noul")
+    if isinstance(uk_raw, (int, float)) and not isinstance(uk_raw, bool) and uk_raw >= UNCLEAR_FROM:
+        return None
+    typ_raw = (answers.get("typ") or {}).get("choice")
+    if typ_raw == "party":
+        return None
+    typ = typ_raw if typ_raw in ("money", "history") else "topic"
+    eng_raw = (answers.get("eng") or {}).get("noul")
+    eng = (
+        isinstance(eng_raw, (int, float))
+        and not isinstance(eng_raw, bool)
+        and eng_raw >= 0.5
+        and not _KEINE_PUNKTFRAGE_RE.search(question or "")
+    )
+    titel = topic.split(" — ", 1)[0].strip()
+    terms = f"{question} {titel}".strip() if vtext and titel else question
+    return {
+        "question": question,
+        "terms": terms,
+        "kind": typ,
+        "party": None,
+        "variants": [],
+        "eng": eng,
+        "unklar": False,
+        "rechercheplan": _topic_page_plan(typ),
+        "on_topic": zt_raw >= ON_TOPIC_FROM,
+        "weg": "entscheidung",
+    }
+
 
 def analyse_topic_question(question: str, *, topic: str, parts: list[str] | None = None,
                            verlauf: list[dict] | None = None,
-                           model: str = EXPAND_MODEL) -> dict | None:
+                           model: str = EXPAND_MODEL, decide_first: bool = True) -> dict | None:
     """The analysis for a question asked on a curated topic page — the shape of
-    :func:`analyse_query` plus ``on_topic``; ``None`` when the call fails (the
-    caller then takes the general analysis).
+    :func:`analyse_query` plus ``on_topic`` and ``weg`` (``"entscheidung"`` or
+    ``"llm"``); ``None`` when both paths fail (the caller then takes the
+    general analysis).
 
-    **Why a call of its own.** The general analysis writes search variants and
-    a research plan — about 250 tokens of output, 2 to 4 seconds before the
-    search starts (measured 21.12.2026 on four questions of the Cäcilienbrücke
-    page: 3.0 to 3.2 s of 4.2 to 4.6 s until the first word). On a topic page
-    the documents are fixed, the search needs neither. This call asks only for
-    what the answer path still reads — the standalone question, terms, the
-    kind, ``eng`` — and for the one judgement only this page needs: does the
-    question mean the topic at all? About 60 tokens, around one second.
+    **Two-step path.** First, :func:`_topic_decision` calls OpenRouter's
+    Decisions API (:data:`TOPIC_DECISION_MODEL`, feature ``qa_topic_decision``)
+    to judge ``zum_thema``, ``typ``, ``eng`` and ``unklar`` directly. Measured
+    21.12.2026: 0.2 s instead of 1.0 s for the analysis (median of 100 cases,
+    ``eval/run_themenseite_zuordnung.py``), the same judgement as the LLM call
+    on all 100, and the first word after 1.9 s instead of 3.1 to 3.8 s (median
+    of twelve questions, two runs each on the same local backend). When the
+    decision model is undecided, marks the input as unclear, classifies it as a
+    ``party`` question or fails, the short LLM call below takes over — 21 of
+    the 100 cases. ``decide_first=False`` skips the first step; the eval uses
+    it to measure the LLM call alone.
+
+    **Why a short LLM call instead of the general analysis.** The general
+    analysis writes search variants and a research plan — about 250 tokens of
+    output, 2 to 4 seconds before the search starts (measured 21.12.2026 on
+    four questions of the Cäcilienbrücke page: 3.0 to 3.2 s of 4.2 to 4.6 s
+    until the first word). On a topic page the documents are fixed, the search
+    needs neither. The LLM fallback asks only for what the answer path still
+    reads — the standalone question, terms, the kind, ``eng`` — and for the one
+    judgement only this page needs: does the question mean the topic at all?
+    About 60 tokens, around one second.
     """
     verlauf = verlauf_ohne_dieselbe_frage(verlauf, question)
     vtext = _verlauf_zeilen(verlauf)
     teile = ", ".join(t for t in (parts or []) if t)[:900]
-    key = (f"thema|{model}|{topic}|{hash(vtext)}|"
+    key = (f"thema|{TOPIC_DECISION_MODEL if decide_first else '-'}|{model}|{topic}|{hash(teile)}|{hash(vtext)}|"
            f"{' '.join(question.split()).lower()[:300]}")
     hit = _ANALYSE_CACHE.get(key)
     if hit is not None:
         return dict(hit)
-    try:
-        prompt = prompts.render(
-            "qa_analysis_topic_page", thema=topic[:400],
-            teile=f" Zum Thema gehören unter anderem: {teile}." if teile else "",
-            verlauf=f"\nBisheriges Gespräch (für Rückbezüge):\n{vtext}\n" if vtext else "",
-            question=question.strip()[:300])
-        resp = llm.chat_complete(
-            model=model, _feature="qa_analysis", temperature=0, max_tokens=240,
-            timeout=8.0, response_format={"type": "json_object"},
-            messages=[{"role": "user", "content": prompt}],
-            **llm.web_denk_extra(model, "qa_analysis_topic_page"),
-        )
-        data = json.loads(_strip_fences(resp.choices[0].message.content or ""))
-        if not isinstance(data, dict):
+    out = _topic_decision(question, topic=topic, parts=parts, verlauf=verlauf) if decide_first else None
+    if out is None:
+        try:
+            prompt = prompts.render(
+                "qa_analysis_topic_page", thema=topic[:400],
+                teile=f" Zum Thema gehören unter anderem: {teile}." if teile else "",
+                verlauf=f"\nBisheriges Gespräch (für Rückbezüge):\n{vtext}\n" if vtext else "",
+                question=question.strip()[:300])
+            resp = llm.chat_complete(
+                model=model, _feature="qa_analysis", temperature=0, max_tokens=240,
+                timeout=8.0, response_format={"type": "json_object"},
+                messages=[{"role": "user", "content": prompt}],
+                **llm.web_denk_extra(model, "qa_analysis_topic_page"),
+            )
+            data = json.loads(_strip_fences(resp.choices[0].message.content or ""))
+            if not isinstance(data, dict):
+                return None
+        except Exception:  # noqa: BLE001 — the general analysis takes over
             return None
-    except Exception:  # noqa: BLE001 — the general analysis takes over
-        return None
-    umgeschrieben = " ".join(str(data.get("question") or "").split())[:300]
-    if umgeschrieben and _wiederholt_vorige_frage(umgeschrieben, verlauf):
-        umgeschrieben = question
-    begriffe = _ohne_fragehuelle(" ".join(str(data.get("terms") or "").split()))
-    typ = str(data.get("kind") or "").strip().lower()
-    if typ not in QUERY_TYPES or typ in ("person", "session", "place"):
-        typ = "topic"
-    party = (str(data.get("party")).strip() or None) if data.get("party") and typ == "party" else None
-    out = {
-        "question": umgeschrieben or question, "terms": begriffe or umgeschrieben or question,
-        "kind": typ, "party": party, "variants": [],
-        "eng": bool(data.get("eng") is True) and not _KEINE_PUNKTFRAGE_RE.search(question or ""),
-        "unklar": bool(data.get("unklar") is True),
-        # A valid plan with the decisions alone: the dossier brings its press
-        # releases and speeches itself, and `research_plan_with_mandatory`
-        # still adds what the kind needs (budget, debates for a party). An
-        # invalid plan would switch the general press and debate search back
-        # on — 1.2 to 1.7 s of search instead of 0.2 to 0.6 (measured).
-        "rechercheplan": _research_plan({"rechercheplan": {
-            "intent": {"money": "money", "history": "status", "party": "position"}.get(typ, "overview"),
-            "channels": ["decisions"], "sort": "relevance", "needs": []}}),
-        # Only an explicit ``false`` leaves the page: a missing field is a yes.
-        "on_topic": data.get("zum_thema") is not False,
-    }
+        umgeschrieben = " ".join(str(data.get("question") or "").split())[:300]
+        if umgeschrieben and _wiederholt_vorige_frage(umgeschrieben, verlauf):
+            umgeschrieben = question
+        begriffe = _ohne_fragehuelle(" ".join(str(data.get("terms") or "").split()))
+        typ = str(data.get("kind") or "").strip().lower()
+        if typ not in QUERY_TYPES or typ in ("person", "session", "place"):
+            typ = "topic"
+        party = (str(data.get("party")).strip() or None) if data.get("party") and typ == "party" else None
+        out = {
+            "question": umgeschrieben or question, "terms": begriffe or umgeschrieben or question,
+            "kind": typ, "party": party, "variants": [],
+            "eng": bool(data.get("eng") is True) and not _KEINE_PUNKTFRAGE_RE.search(question or ""),
+            "unklar": bool(data.get("unklar") is True),
+            "rechercheplan": _topic_page_plan(typ),
+            # Only an explicit ``false`` leaves the page: a missing field is a yes.
+            "on_topic": data.get("zum_thema") is not False,
+            "weg": "llm",
+        }
     if len(_ANALYSE_CACHE) >= _EXPAND_CACHE_MAX:
         _ANALYSE_CACHE.pop(next(iter(_ANALYSE_CACHE)))
     _ANALYSE_CACHE[key] = dict(out)

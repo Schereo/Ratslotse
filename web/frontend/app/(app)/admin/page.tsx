@@ -153,6 +153,7 @@ const FEATURE_LABELS: Record<string, string> = {
   minutes_extraction: "Protokoll-Extraktion",
   party_opinions: "Haltungen der Fraktionen",
   qa_analysis: "Frag den Rat — Analyse",
+  qa_topic_decision: "Frag den Rat — Themenseiten-Entscheidung",
   qa_nachrecherche: "Frag den Rat — Nachrecherche",
   qa_belegnotizen: "Frag den Rat — Belegnotizen",
   qa_answer: "Frag den Rat — Antwort",
