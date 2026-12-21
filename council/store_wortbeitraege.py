@@ -19,7 +19,40 @@ from datetime import datetime
 from pathlib import Path
 
 from kern.dbfehler import tabelle_fehlt
+from council.agenda_results import RESULT_SUFFIX
+from council.matters import top_nummer
 from council.store_basis import StoreBasis
+
+#: The number before an item's title: "14.13 ", "TOP 6 – ", also several
+#: ("8.4 / 8.5 ", "4 und 5", "10.2–10.4"). After a dash only what is clearly a
+#: number of the agenda — "5 – 100 Jahre Frauenwahlrecht" keeps its hundred.
+_NUMMER_VORN = re.compile(
+    r"^\s*(?:TOP\s*)?\d+(?:\.\d+)*\.?"
+    r"(?:\s*(?:/|,|\bund\b|\bbis\b)\s*\d+(?:\.\d+)*(?![\d.])"
+    r"|\s*[–-]\s*(?:\d+(?:\.\d+)+(?![\d.])|\d+\s*$))*"
+    r"\s*[–—:-]?\s*")
+#: What the administration puts behind a title: "… - Bericht".
+_ART_HINTEN = re.compile(
+    r"\s+[-–]\s+(?:(?:mündl\w*\.?|schriftl\w*\.?)\s+)?"
+    r"(?:Beschluss|Bericht|Beschlussantrag|Antrag)(?:\s+mit\s+Bericht)?(?:\s+der\s+Verwaltung)?\s*$")
+
+
+def speech_title(top: str | None, official: str | None) -> str:
+    """The title of the agenda item someone spoke to, without its number.
+
+    The protocol often gives only the number or breaks off at the end of a
+    line ("… zur Stark-"); then the official title fills in."""
+    eigen = _NUMMER_VORN.sub("", top or "").strip()
+    amtlich = _ART_HINTEN.sub("", RESULT_SUFFIX.sub("", official or "")).strip()
+
+    def kern(t: str) -> str:
+        return re.sub(r"[\W_]+", "", t.lower())
+    if amtlich and kern(amtlich).startswith(kern(eigen)):
+        return amtlich
+    if eigen:
+        return eigen
+    nummer = top_nummer(top)
+    return f"Punkt {nummer}" if nummer else "Ohne Tagesordnungspunkt"
 
 
 def live_claim_quote_key(quote: str | None) -> str:
@@ -37,6 +70,7 @@ def _clean_live_item_number(value: str | None) -> str | None:
         return None
     m = re.match(r"^(?:ö|n|ö\.|n\.)?\s*(\d+(?:\.\d+)*)$", text, re.I)
     return m.group(1) if m else text
+
 
 class WortbeitraegeMixin(StoreBasis):
     """Die Wortbeitrags-Abfragen — nur zum Mitvererben."""
@@ -453,14 +487,47 @@ class WortbeitraegeMixin(StoreBasis):
         zaehler = Counter(w["committee"] for w in meine if w.get("committee"))
         gefiltert = [w for w in meine if not committee or w.get("committee") == committee]
         page = gefiltert[max(0, offset): max(0, offset) + max(1, min(limit, 100))]
+        punkte = self._items_at(page)
+        items = []
+        for w in page:
+            punkt = punkte.get((w["ksinr"], top_nummer(w["top"]))) or {}
+            items.append({"kind": w["kind"], "agenda_item": w["top"], "text": w["text"],
+                          "committee": w["committee"], "session_date": w["session_date"],
+                          "ksinr": w["ksinr"], "decision_id": punkt.get("decision_id"),
+                          "title": speech_title(w["top"], punkt.get("title"))})
         return {
-            "items": [{"kind": w["kind"], "agenda_item": w["top"], "text": w["text"],
-                       "committee": w["committee"], "session_date": w["session_date"]}
-                      for w in page],
+            "items": items,
             "total": len(gefiltert),
             "overall": len(meine),
             "committees": [{"committee": k, "n": n} for k, n in zaehler.most_common()],
         }
+
+    def _items_at(self, speeches: list[dict]) -> dict[tuple[int, str], dict]:
+        """(session, item number) → decision and official title, for the
+        sessions of these speeches: the way from what someone said to what
+        came of it. About four fifths of all speeches have a decision
+        (measured 21.12.2026: 87,107 of 109,208); of the 19,314 that carry
+        nothing but a number, 106 find no title."""
+        sitzungen = sorted({int(w["ksinr"]) for w in speeches})
+        if not sitzungen:
+            return {}
+        ph = ",".join("?" * len(sitzungen))
+        out: dict[tuple[int, str], dict] = {}
+        # Decisions first: they carry the numbering of the protocol, like the
+        # speeches; the agenda may have been renumbered in the session.
+        for r in self._conn.execute(
+                f"SELECT id, ksinr, item_number, title FROM council_decisions "
+                f"WHERE ksinr IN ({ph}) ORDER BY id", sitzungen):
+            nummer = top_nummer(r["item_number"])
+            if nummer:
+                out.setdefault((r["ksinr"], nummer), {"decision_id": r["id"], "title": r["title"]})
+        for r in self._conn.execute(
+                f"SELECT ksinr, item_number, title FROM council_agenda_items "
+                f"WHERE ksinr IN ({ph}) AND is_public = 1 ORDER BY id", sitzungen):
+            nummer = top_nummer(r["item_number"])
+            if nummer:
+                out.setdefault((r["ksinr"], nummer), {"decision_id": None, "title": r["title"]})
+        return out
 
     def save_wortbeitraege(self, ksinr: int, rows: list[dict]) -> int:
         """Beiträge einer Sitzung ersetzen (ein Protokoll = eine Wahrheit) —

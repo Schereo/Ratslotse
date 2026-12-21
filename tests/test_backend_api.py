@@ -5651,6 +5651,49 @@ def test_ask_stream_faellt_auf_abgeleitete_fragen_zurueck(client, monkeypatch):
     assert sugg and sugg[0]["questions"][0] == "Wer stimmte gegen Sanierung Cäcilienbrücke?"
 
 
+# ---- own text and contacts on the person page ----
+def test_person_contacts_never_stand_in_the_page_data(client, tmp_path, monkeypatch, capsys):
+    """E-mail and phone of a council member: given out on request to a
+    browser, never in the answer the page is built from, never to a program
+    that says it is one, and never as part of the text."""
+    from app import ratelimit
+    from scripts import person_statement
+    monkeypatch.delenv("DISABLE_RATE_LIMIT", raising=False)
+    monkeypatch.setattr(ratelimit.person_contact_limiter, "_calls", ratelimit.defaultdict(list))
+    store = CouncilStore(COUNCIL_DB)
+    with store.transaktion():
+        store._conn.execute("INSERT INTO council_sessions (ksinr, committee, session_date, session_time, location, fetched_at) VALUES (990001, 'Rat', '2026-01-05', '18:00', '', '')")
+        store._conn.execute("INSERT INTO council_attendance (ksinr, name, party, role) VALUES (990001, 'Erika Beispiel', 'SPD', 'member')")
+    store.close()
+    text = tmp_path / "t.md"
+
+    def put(content: str, *args: str) -> int:
+        text.write_text(content, encoding="utf-8")
+        return person_statement.main(["set", "erika-beispiel", "--text", str(text), *args])
+
+    for content in ("Schreib an erika@example.org", "Ruf an: 0441 123456", "[hier](javascript:alert(1))"):
+        assert put(content) == 1, content
+    assert put("Hallo.", "--web", "javascript:alert(1)") == 1
+    assert put("**Hallo.**", "--email", "erika@example.org", "--phone", "0441 123456", "--web", "example.org/e") == 0
+
+    answer = client.get("/api/council/person/erika-beispiel/statement")
+    assert "erika@" not in answer.text and "123456" not in answer.text
+    assert answer.json()["statement"]["links"] == ["https://example.org/e"]
+    assert answer.json()["statement"]["contact"] == ["email", "phone"]
+
+    path = "/api/council/person/erika-beispiel/contact"
+    browser = {"user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Version/27.0 Safari/605.1.15"}
+    for ua in ("python-requests/2.32", "Mozilla/5.0 (compatible; GPTBot/1.2)", ""):
+        assert client.post(path, headers={"user-agent": ua}).status_code == 403, ua
+    assert client.get(path, headers=browser).status_code == 405
+    got = client.post(path, headers=browser)
+    assert got.json()["contacts"] == [{"kind": "email", "value": "erika@example.org"},
+                                      {"kind": "phone", "value": "0441 123456"}]
+    assert got.headers["cache-control"] == "no-store"
+    codes = [client.post(path, headers=browser).status_code for _ in range(10)]
+    assert codes[-1] == 429
+
+
 # ---- admin: Themen-Dubletten (council.aliases) ----
 def _seed_duplicate_entities() -> None:
     """Zwei Namen für denselben Betrieb plus ein unbeteiligtes Thema."""

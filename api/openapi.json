@@ -16183,6 +16183,13 @@
       "DirectoryPerson": {
         "description": "A council member in the public directory (`/council/member-directory`).",
         "properties": {
+          "affiliation": {
+            "title": "Affiliation",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "area": {
             "title": "Area",
             "type": [
@@ -16233,6 +16240,7 @@
           "party",
           "area",
           "years",
+          "affiliation",
           "color",
           "color_dark"
         ],
@@ -30012,6 +30020,14 @@
             "title": "Committee",
             "type": "string"
           },
+          "first": {
+            "title": "First",
+            "type": "string"
+          },
+          "last": {
+            "title": "Last",
+            "type": "string"
+          },
           "n": {
             "title": "N",
             "type": "integer"
@@ -30020,9 +30036,50 @@
         "required": [
           "committee",
           "n",
-          "chair"
+          "chair",
+          "first",
+          "last"
         ],
         "title": "PersonCommittee",
+        "type": "object"
+      },
+      "PersonContact": {
+        "description": "One way to reach a person, as they gave it themselves.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "email",
+              "phone"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "PersonContact",
+        "type": "object"
+      },
+      "PersonContacts": {
+        "properties": {
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/PersonContact"
+            },
+            "title": "Contacts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "contacts"
+        ],
+        "title": "PersonContacts",
         "type": "object"
       },
       "PersonCouncil": {
@@ -30197,6 +30254,97 @@
           "session_date"
         ],
         "title": "PersonSession",
+        "type": "object"
+      },
+      "PersonStatement": {
+        "description": "What a person wrote about themselves for their page — their own words,\nnot taken from the council's documents.",
+        "properties": {
+          "contact": {
+            "items": {
+              "enum": [
+                "email",
+                "phone"
+              ],
+              "type": "string"
+            },
+            "title": "Contact",
+            "type": "array"
+          },
+          "links": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "links",
+          "contact",
+          "updated_at"
+        ],
+        "title": "PersonStatement",
+        "type": "object"
+      },
+      "PersonStatementAnswer": {
+        "description": "``None`` is the usual case: nobody has sent anything yet.",
+        "properties": {
+          "statement": {
+            "description": "What a person wrote about themselves for their page — their own words,\nnot taken from the council's documents.",
+            "properties": {
+              "contact": {
+                "items": {
+                  "enum": [
+                    "email",
+                    "phone"
+                  ],
+                  "type": "string"
+                },
+                "title": "Contact",
+                "type": "array"
+              },
+              "links": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Links",
+                "type": "array"
+              },
+              "text": {
+                "title": "Text",
+                "type": "string"
+              },
+              "updated_at": {
+                "title": "Updated At",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "links",
+              "contact",
+              "updated_at"
+            ],
+            "title": "PersonStatement",
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "statement"
+        ],
+        "title": "PersonStatementAnswer",
         "type": "object"
       },
       "PlaceCatalog": {
@@ -44553,12 +44701,23 @@
               "null"
             ]
           },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "kind": {
             "title": "Kind",
             "type": [
               "string",
               "null"
             ]
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
           },
           "session_date": {
             "title": "Session Date",
@@ -44570,6 +44729,10 @@
           "text": {
             "title": "Text",
             "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
           }
         },
         "required": [
@@ -44577,7 +44740,10 @@
           "session_date",
           "agenda_item",
           "kind",
-          "text"
+          "text",
+          "title",
+          "ksinr",
+          "decision_id"
         ],
         "title": "Speech",
         "type": "object"
@@ -57661,6 +57827,49 @@
         ]
       }
     },
+    "/api/council/person/{slug}/contact": {
+      "post": {
+        "description": "E-mail and phone of a person who wants to be reached — on a click.\n\nKept out of the page so nobody harvests them by reading HTML: not in the\nserver-rendered text, not in ``/statement``, only by POST (crawlers send\nnone), few per connection, and none for programs that say what they are.\nSomeone who drives a real browser still gets them one by one; that is\nthe price of being reachable at all.",
+        "operationId": "person_contact_api_council_person__slug__contact_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonContacts"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Person Contact",
+        "tags": [
+          "council"
+        ]
+      }
+    },
     "/api/council/person/{slug}/speeches": {
       "get": {
         "description": "Wortbeiträge einer Person, seitenweise und nach Gremium filterbar.\n\nÖffentlich wie die Personen-Seite selbst — es ist derselbe Bestand, nur\nvollständig statt auf die jüngsten zehn gekürzt. Gilt für Ratsmitglieder\nUND Verwaltung mit Steckbrief.",
@@ -57734,6 +57943,49 @@
           }
         },
         "summary": "Person Wortbeitraege",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/person/{slug}/statement": {
+      "get": {
+        "description": "What the person wrote about themselves for this page. Public like the\npage: they sent it in to be shown here (``scripts/person_statement.py``).\n\nA route of its own instead of a field of ``/person/{slug}``: that answer\nis cached per state of the council data and does not exist for someone\nelected who is in no protocol yet. An unknown slug gets ``None``, not 404\n— the page around it already says when there is nobody.",
+        "operationId": "person_statement_api_council_person__slug__statement_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonStatementAnswer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Person Statement",
         "tags": [
           "council"
         ]

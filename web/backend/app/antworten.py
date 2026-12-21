@@ -5471,6 +5471,43 @@ class Speech(TypedDict):
     agenda_item: str | None
     kind: str | None
     text: str
+    #: The item's title without its number, filled in from the agenda where
+    #: the protocol breaks off or gives only the number.
+    title: str
+    ksinr: int
+    #: The decision of the agenda item; ``None`` for questions, reports and
+    #: everything else without one — then the session is the way on.
+    decision_id: int | None
+
+
+class PersonContact(TypedDict):
+    """One way to reach a person, as they gave it themselves."""
+    kind: Literal["email", "phone"]
+    value: str
+
+
+class PersonContacts(TypedDict):
+    contacts: list[PersonContact]
+
+
+class PersonStatement(TypedDict):
+    """What a person wrote about themselves for their page — their own words,
+    not taken from the council's documents."""
+    #: A little Markdown: paragraphs, ``## `` headings, lists, bold, italic,
+    #: links. Never HTML.
+    text: str
+    #: Their websites.
+    links: list[str]
+    #: Which other ways there are — only the kinds. The addresses come from
+    #: ``POST /person/{slug}/contact`` when somebody asks for them.
+    contact: list[Literal["email", "phone"]]
+    #: ``YYYY-MM-DDTHH:MM:SS`` in UTC.
+    updated_at: str
+
+
+class PersonStatementAnswer(TypedDict):
+    """``None`` is the usual case: nobody has sent anything yet."""
+    statement: PersonStatement | None
 
 
 class SpeechCommittee(TypedDict):
@@ -5495,6 +5532,9 @@ class PersonCommittee(TypedDict):
     committee: str
     n: int
     chair: bool
+    #: First and latest session attended (``YYYY-MM-DD``).
+    first: str
+    last: str
 
 
 class PersonSession(TypedDict):
@@ -7198,6 +7238,9 @@ class DirectoryPerson(TypedDict):
     #: Years with a seat per the attendance lists ("2006–2021"); ``None`` for
     #: the elected council, which counts from the start of its term.
     years: str | None
+    #: Who sits for something else than the list they were elected on
+    #: ("fraktionslos (…)"); ``None`` for everybody else.
+    affiliation: str | None
     #: The list colour from the election (light and dark), for the elected
     #: council only.
     color: str | None

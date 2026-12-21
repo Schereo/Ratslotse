@@ -149,6 +149,18 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         crawler_seiten=("person",),
     ),
     Messung(
+        key="personenseiten",
+        titel="Personenseiten neu gestaltet, mit eigenen Angaben",
+        frage=("Kommen mehr Menschen ohne Konto auf die Seiten der Ratsmitglieder — "
+               "und schicken die Ratsmitglieder eigene Texte und Kontaktwege?"),
+        ziel=("Mindestens 400 Aufrufe ohne Konto in 30 Tagen (vorher: 98 in den zwölf "
+              "Tagen vom 10. bis 21.12.2026, 93 davon als erste Seite des Besuchs) und "
+              "mindestens fünf Personen mit eigenen Angaben (vorher: keine)."),
+        pruefen_am="2027-03-01",
+        ergebnis="personenseiten_texte",
+        seiten=("/council/person",),
+    ),
+    Messung(
         key="beschluesse-feed",
         titel="Atom-Feed neuer Beschlüsse (#2113)",
         frage="Wird der Feed abonniert und regelmäßig abgerufen?",

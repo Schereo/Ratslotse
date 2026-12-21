@@ -1298,6 +1298,22 @@ CREATE TABLE IF NOT EXISTS shared_note_address_invites (
 -- UNIQUE: Die Löschprobe legt je Kontospalte eine Zeile mit denselben Werten an.
 CREATE INDEX IF NOT EXISTS idx_shared_note_address_invites_user ON shared_note_address_invites(user_id);
 CREATE INDEX IF NOT EXISTS idx_shared_note_address_invites_note ON shared_note_address_invites(note_id);
+
+-- What a council member or an official wrote about themselves for their public
+-- page (`/council/person`), and how they want to be reached. Entered with
+-- `scripts/person_statement.py` after the person sent it in by mail. Not in
+-- the repo: it is public, and the contacts would stand there for every bot.
+-- In this database and not in council.sqlite on purpose: the council data is
+-- mirrored to dev every night and copied to laptops, these contacts are not.
+-- `text` is a little Markdown. `contacts` is a JSON list of {"kind": "email"|"phone"|"web", "value"}.
+CREATE TABLE IF NOT EXISTS person_statements (
+    slug       TEXT PRIMARY KEY,
+    name       TEXT NOT NULL,
+    text       TEXT NOT NULL DEFAULT '',
+    contacts   TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
 """
 
 # Alle Tabellen, die an einem Konto hängen — Grundlage von `delete_web_user`
@@ -6486,6 +6502,51 @@ class Store:
              "base": [wieder, len(zusagen)], "is_share": True, "lower_is_better": False},
         ]
 
+    def _ergebnis_personenseiten_texte(self, tage: int, raus: set[int], heute: date,
+                                       ausschluss_domains: Iterable[str]) -> list[dict]:
+        """How many people wrote something for their own page, and how many of
+        them left a way to reach them."""
+        seit = (heute - timedelta(days=tage)).isoformat()
+        rows = self._conn.execute(
+            "SELECT contacts, created_at FROM person_statements").fetchall()
+        mit_kontakt = sum(1 for r in rows if r["contacts"] not in ("", "[]"))
+        return [
+            {"key": "eigene_texte", "label": "Seiten mit eigenen Angaben",
+             "hint": "Personen, die einen Text oder Kontaktwege geschickt haben — heute.",
+             "value": len(rows),
+             "previous": sum(1 for r in rows if r["created_at"] < seit),
+             "base": None, "is_share": False, "lower_is_better": False},
+            {"key": "eigene_kontakte", "label": "Davon mit Kontaktweg",
+             "hint": "E-Mail, Telefon oder Website.",
+             "value": (mit_kontakt / len(rows)) if rows else None, "previous": None,
+             "base": [mit_kontakt, len(rows)], "is_share": True, "lower_is_better": False},
+        ]
+
+    # ---- Eigene Angaben auf der Personen-Seite --------------------------------
+
+    def person_statements(self) -> dict[str, dict]:
+        """Every person's own words, by the slug they were saved under. A
+        handful of rows — the router folds the slug (name variants)."""
+        return {r["slug"]: {"text": r["text"], "contacts": json.loads(r["contacts"]),
+                            "updated_at": r["updated_at"]}
+                for r in self._conn.execute(
+                    "SELECT slug, text, contacts, updated_at FROM person_statements")}
+
+    def save_person_statement(self, slug: str, name: str, text: str,
+                              contacts: list[dict[str, str]]) -> None:
+        now = datetime.now(UTC).replace(tzinfo=None).isoformat(timespec="seconds")
+        with self._conn:
+            self._conn.execute(
+                "INSERT INTO person_statements (slug, name, text, contacts, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(slug) DO UPDATE SET name = excluded.name, "
+                "text = excluded.text, contacts = excluded.contacts, updated_at = excluded.updated_at",
+                (slug, name, text, json.dumps(contacts, ensure_ascii=False), now, now))
+
+    def delete_person_statement(self, slug: str) -> bool:
+        with self._conn:
+            return self._conn.execute(
+                "DELETE FROM person_statements WHERE slug = ?", (slug,)).rowcount > 0
+
     def _wirkung_seiten(self, routen: tuple[str, ...], seit: str, vor_seit: str) -> list[dict]:
         """Aufrufe einer Seite ohne und mit Konto (``page_views``), je gegen die
         Spanne davor. Anonym und aggregiert wie die Tabelle selbst."""
@@ -6733,6 +6794,7 @@ class Store:
         "sitzungsbericht": _ergebnis_sitzungsbericht,
         "live_faktencheck": _ergebnis_live_faktencheck,
         "rats_mail_oeffnungen": _ergebnis_rats_mail_oeffnungen,
+        "personenseiten_texte": _ergebnis_personenseiten_texte,
     }
 
     def wirkung(self, tage: int = 30, ausschluss_domains: Iterable[str] = (),

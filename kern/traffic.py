@@ -242,6 +242,19 @@ def classify_bot(user_agent: str | None) -> str | None:
     return "other_bot" if _GENERIC_BOT.search(ua) else None
 
 
+#: Libraries and tools that name themselves — no browser somebody reads with.
+_TOOL = re.compile(
+    r"^$|headless|phantomjs|selenium|puppeteer|playwright|scrapy|curl/|wget|python|aiohttp|httpx|"
+    r"node-fetch|axios|undici|go-http-client|okhttp|libwww|java/|ruby|perl|httpclient", re.I)
+
+
+def is_automated(user_agent: str | None) -> bool:
+    """Says of itself that it is a program: a known bot, a library, a browser
+    under remote control — or it says nothing. Courtesy, not protection:
+    whoever wants to pretend sends another name."""
+    return classify_bot(user_agent) is not None or bool(_TOOL.search((user_agent or "").strip()))
+
+
 #: page kind → German label; what a crawler fetched.
 BOT_PAGES: dict[str, str] = {
     "decision": "Beschluss",

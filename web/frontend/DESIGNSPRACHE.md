@@ -1053,6 +1053,24 @@ iOS-Schrift.
   Bühne. Ausnahmen: das Labor (Werkzeug, keine Lektüre) und der
   Bereichs-Steckbrief (trägt seit 24.08. die Anzeigetafel).
 
+- **Personen-Seite** (`/council/person`, `components/person/`, seit 12/2026).
+  Oft der erste Eindruck von Ratslotse: Wer einen Namen sucht, landet hier.
+  - **Bühne** auf `.hh-tafel`: Name, Liste, ein bis zwei Sätze. Rechts der Sitz
+    im Halbkreis: die eigene Liste in Parteifarbe, der eigene Platz mit Ring,
+    alle anderen grau. Ohne Sitz stehen dort zwei Zahlen (Ratssitzungen,
+    Wortbeiträge). Keine Initialen-Kreise, keine Fotos.
+  - **Zeitleiste statt drei Listen**: je Gremium eine Zeile, eine gemeinsame
+    Achse, Schnitt bei jeder Wahlperiode. Laufendes voll, Beendetes gemischt
+    (`color-mix` mit der Kartenfarbe, nicht durchscheinend), Vorsitz in Signal.
+    Wer ganz ausgeschieden ist, bekommt volle Balken; es gibt nichts zu
+    unterscheiden. Im ersten Jahr im Rat stehen Kacheln mit Gremienbild, elf
+    gleich kurze Balken sagen nichts.
+  - **Eigene Worte** der Person stehen im gestrichelten Rahmen (nicht aus den
+    Ratsunterlagen), mit Absender und Stand darunter. E-Mail und Telefon
+    erscheinen erst auf Klick, damit Bots sie nicht aus der Seite lesen.
+  - **Der Hinweis am Ende** („Geht es auf dieser Seite um dich?“) nennt den
+    Namen nicht: Manche früheren Ratsmitglieder leben nicht mehr.
+
 ## 6. Interaktions-Grammatik
 
 ### Kopf einer einzelnen Sitzung
