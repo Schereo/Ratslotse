@@ -7,6 +7,14 @@ or starves production queries.
 
 Start with:
   python -m council.ml_server --unix /run/ratslotse-ml/ml.sock --mode 0660 --preload
+
+Who is calling is worked out from the bearer token, never from a header alone:
+``ML_SERVICE_TOKEN`` belongs to the host (Prod API and cron jobs),
+``ML_SERVICE_TOKEN_DEV`` to the Incus dev container, which shares the socket.
+A dev token is always served as ``dev`` (lower priority, ``DEV_MAX_TEXTS``);
+the host token may only lower its own priority via ``X-ML-Caller``. Without a
+configured token the daemon fails closed: ``/embed`` and ``/rerank`` answer 503
+unless it was started with ``--allow-unauthenticated`` (local use only).
 """
 from __future__ import annotations
 
@@ -37,6 +45,7 @@ MAX_BODY_BYTES = 4 * 1024 * 1024
 MAX_TEXTS = 512
 DEV_MAX_TEXTS = 256
 _CALLER_PRIORITY = {"prod": 0, "dev": 1, "cron": 2}
+_LOWEST_CALLER = "cron"
 
 
 def _current_rss_mb() -> float | None:
@@ -88,18 +97,42 @@ class _PriorityGate:
 
 
 class _MLServiceState:
-    def __init__(self, *, token: str | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        token: str | None = None,
+        dev_token: str | None = None,
+        allow_unauthenticated: bool = False,
+    ) -> None:
         self.started_at = time.monotonic()
         self.gate = _PriorityGate()
         self._token_override = token
+        self._dev_token_override = dev_token
+        self.allow_unauthenticated = allow_unauthenticated
         self._lock = threading.Lock()
         self.requests = 0
         self.errors = 0
 
-    def expected_token(self) -> str:
-        if self._token_override is not None:
-            return self._token_override
-        return os.environ.get("ML_SERVICE_TOKEN", "").strip()
+    def tokens(self) -> list[tuple[str, str]]:
+        """Configured ``(principal, token)`` pairs, least privilege first.
+
+        Dev comes first so that a dev token accidentally equal to the host
+        token degrades the host to ``dev`` instead of lifting dev to ``prod``.
+        """
+        prod = self._token_override
+        if prod is None:
+            prod = os.environ.get("ML_SERVICE_TOKEN", "")
+        dev = self._dev_token_override
+        if dev is None:
+            dev = os.environ.get("ML_SERVICE_TOKEN_DEV", "")
+        pairs = [("dev", dev.strip()), ("prod", prod.strip())]
+        return [(principal, tok) for principal, tok in pairs if tok]
+
+    def auth_mode(self) -> str:
+        """``token`` (normal), ``open`` (explicit opt-in) or ``missing`` (fail closed)."""
+        if self.tokens():
+            return "token"
+        return "open" if self.allow_unauthenticated else "missing"
 
     def inc_request(self) -> None:
         with self._lock:
@@ -125,6 +158,7 @@ class _MLServiceState:
             "uptime_s": round(time.monotonic() - self.started_at, 1),
             "requests": reqs,
             "errors": errs,
+            "auth": self.auth_mode(),
             **gate_stats,
         }
 
@@ -158,20 +192,32 @@ def _make_handler(state: _MLServiceState) -> type[http.server.BaseHTTPRequestHan
             self.end_headers()
             self.wfile.write(body)
 
-        def _check_auth(self) -> bool:
-            expected = state.expected_token()
-            if not expected:
-                return True
+        def _principal(self) -> str | None:
+            """Who is calling, from the bearer token: ``prod``, ``dev``,
+            ``open`` (no tokens, explicit opt-in) or ``None`` (refused)."""
+            tokens = state.tokens()
+            if not tokens:
+                return "open" if state.allow_unauthenticated else None
             auth = (self.headers.get("Authorization") or "").strip()
             prefix = "Bearer "
             if not auth.startswith(prefix):
-                return False
-            supplied = auth[len(prefix):].strip()
-            return hmac.compare_digest(supplied, expected)
+                return None
+            supplied = auth[len(prefix):].strip().encode("utf-8")
+            found: str | None = None
+            for principal, expected in tokens:
+                # Compare against every token so timing does not tell which one exists.
+                if hmac.compare_digest(supplied, expected.encode("utf-8")) and found is None:
+                    found = principal
+            return found
 
-        def _caller(self) -> str:
-            raw = (self.headers.get("X-ML-Caller") or "prod").strip().lower()
-            return raw if raw in _CALLER_PRIORITY else "prod"
+        def _caller(self, principal: str) -> str:
+            """Priority class for this request. The header may only lower it."""
+            if principal == "dev":
+                return "dev"
+            raw = (self.headers.get("X-ML-Caller") or "").strip().lower()
+            if principal == "prod" and not raw:
+                return "prod"
+            return raw if raw in _CALLER_PRIORITY else _LOWEST_CALLER
 
         def _read_json_body(self) -> dict[str, Any]:
             raw_len = self.headers.get("Content-Length")
@@ -208,11 +254,15 @@ def _make_handler(state: _MLServiceState) -> type[http.server.BaseHTTPRequestHan
             if path not in ("/embed", "/rerank"):
                 self._send_json(404, {"error": "not_found"})
                 return
-            if not self._check_auth():
-                self._send_json(401, {"error": "unauthorized"})
+            principal = self._principal()
+            if principal is None:
+                if state.auth_mode() == "missing":
+                    self._send_json(503, {"error": "auth_not_configured"})
+                else:
+                    self._send_json(401, {"error": "unauthorized"})
                 return
             state.inc_request()
-            caller = self._caller()
+            caller = self._caller(principal)
             max_texts = DEV_MAX_TEXTS if caller == "dev" else MAX_TEXTS
             try:
                 data = self._read_json_body()
@@ -300,9 +350,19 @@ def create_server(
     host: str = "127.0.0.1",
     port: int = 0,
     token: str | None = None,
+    dev_token: str | None = None,
+    allow_unauthenticated: bool = False,
 ) -> tuple[socketserver.BaseServer, Path | None]:
-    """Construct a bound Unix-socket or TCP ML HTTP server."""
-    state = _MLServiceState(token=token)
+    """Construct a bound Unix-socket or TCP ML HTTP server.
+
+    ``token``/``dev_token`` override ``ML_SERVICE_TOKEN``/``ML_SERVICE_TOKEN_DEV``
+    (tests); ``None`` reads the environment on every request.
+    """
+    state = _MLServiceState(
+        token=token,
+        dev_token=dev_token,
+        allow_unauthenticated=allow_unauthenticated,
+    )
     handler = _make_handler(state)
     if unix_path is not None:
         sock_path = Path(unix_path)
@@ -330,6 +390,11 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--host", default="127.0.0.1", help="TCP-Host (nur ohne --unix)")
     parser.add_argument("--port", type=int, default=0, help="TCP-Port (nur ohne --unix)")
     parser.add_argument("--preload", action="store_true", help="Beide Modelle vor dem Start laden und aufwärmen")
+    parser.add_argument(
+        "--allow-unauthenticated",
+        action="store_true",
+        help="Ohne ML_SERVICE_TOKEN bedienen (nur lokal; auf Servern nie)",
+    )
     return parser.parse_args(argv)
 
 
@@ -342,14 +407,23 @@ def main(argv: list[str] | None = None) -> int:
     if not args.unix_path and not args.port:
         raise SystemExit("Bitte entweder --unix <pfad> oder --port <nummer> angeben.")
     mode = int(args.mode, 8)
-    if args.preload:
-        preload_models()
     server, sock_path = create_server(
         unix_path=args.unix_path,
         mode=mode,
         host=args.host,
         port=args.port,
+        allow_unauthenticated=args.allow_unauthenticated,
     )
+    if _MLServiceState(allow_unauthenticated=args.allow_unauthenticated).auth_mode() == "missing":
+        # Fail closed, but keep running: a crash loop would restart every few
+        # seconds, and /health should say why nobody is served. Clients fall
+        # back to local inference on the 503. Models stay unloaded meanwhile.
+        logger.error(
+            "ML_SERVICE_TOKEN fehlt: /embed und /rerank antworten 503. "
+            "deploy/ml/einrichten.sh erzeugt die Tokens."
+        )
+    elif args.preload:
+        preload_models()
     stop_started = threading.Event()
 
     def _request_shutdown(signum: int, _frame: object) -> None:

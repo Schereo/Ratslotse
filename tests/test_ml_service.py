@@ -1,6 +1,8 @@
 """Focused tests for the shared local ML daemon, client, priority gate, auth, and fallback."""
 from __future__ import annotations
 
+import http.client
+import json
 import os
 import sys
 import tempfile
@@ -43,7 +45,9 @@ def test_ml_unix_and_tcp_roundtrip(monkeypatch):
     # Use a short path under /tmp so macOS stays within the 104-byte AF_UNIX limit.
     with tempfile.TemporaryDirectory(prefix="rml-", dir="/tmp") as sock_dir:
         sock_path = Path(sock_dir) / "ml.sock"
-        unix_srv, created_sock = ml_server.create_server(unix_path=sock_path, mode=0o600, token="")
+        unix_srv, created_sock = ml_server.create_server(
+            unix_path=sock_path, mode=0o600, token="", allow_unauthenticated=True
+        )
         unix_thread = _start_server(unix_srv)
         try:
             unix_url = f"unix://{created_sock}"
@@ -64,7 +68,7 @@ def test_ml_unix_and_tcp_roundtrip(monkeypatch):
         finally:
             _stop_server(unix_srv, unix_thread, created_sock)
 
-    tcp_srv, _ = ml_server.create_server(host="127.0.0.1", port=0, token="")
+    tcp_srv, _ = ml_server.create_server(host="127.0.0.1", port=0, token="", allow_unauthenticated=True)
     tcp_thread = _start_server(tcp_srv)
     try:
         port = tcp_srv.server_address[1]
@@ -156,3 +160,70 @@ def test_ml_auth_and_unreachable_fallback(tmp_path, monkeypatch):
     fallback_vec = embeddings.embed(["fallback-test"])
     assert np.array_equal(fallback_vec, fake_embed_local(["fallback-test"]))
     assert embeddings._score("q", ["a", "b"]) == [0.5, 0.5]
+
+
+def _post(port, path, payload, *, token=None, caller=None):
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+    headers = {"Content-Type": "application/json"}
+    if token is not None:
+        headers["Authorization"] = f"Bearer {token}"
+    if caller is not None:
+        headers["X-ML-Caller"] = caller
+    try:
+        conn.request("POST", path, body=json.dumps(payload).encode("utf-8"), headers=headers)
+        resp = conn.getresponse()
+        return resp.status, json.loads(resp.read().decode("utf-8"))
+    finally:
+        conn.close()
+
+
+def test_caller_comes_from_the_token_not_the_header(monkeypatch):
+    """The dev container shares the socket and runs probe deploys of any branch.
+    Its token must never buy prod priority or the larger text cap, whatever
+    ``X-ML-Caller`` says; the host token may only lower its own priority."""
+    monkeypatch.setattr(
+        embeddings, "embed_local", lambda texts: np.ones((len(texts), 2), dtype="float32")
+    )
+    seen: list[str] = []
+    original = ml_server._PriorityGate.acquire
+
+    def recording(self, caller):
+        seen.append(caller)
+        return original(self, caller)
+
+    monkeypatch.setattr(ml_server._PriorityGate, "acquire", recording)
+    srv, _ = ml_server.create_server(host="127.0.0.1", port=0, token="host-tok", dev_token="dev-tok")
+    thread = _start_server(srv)
+    try:
+        port = srv.server_address[1]
+        one = {"texts": ["x"]}
+        assert _post(port, "/embed", one, token="dev-tok", caller="prod")[0] == 200
+        assert _post(port, "/embed", one, token="host-tok")[0] == 200
+        assert _post(port, "/embed", one, token="host-tok", caller="cron")[0] == 200
+        assert _post(port, "/embed", one, token="host-tok", caller="chef")[0] == 200
+        assert seen == ["dev", "prod", "cron", "cron"]
+
+        many = {"texts": ["x"] * (ml_server.DEV_MAX_TEXTS + 1)}
+        assert _post(port, "/embed", many, token="dev-tok", caller="prod")[0] == 400
+        assert _post(port, "/embed", many, token="host-tok")[0] == 200
+
+        assert _post(port, "/embed", one)[0] == 401
+        assert _post(port, "/embed", one, token="falsch", caller="prod")[0] == 401
+    finally:
+        _stop_server(srv, thread)
+
+
+def test_without_a_token_the_daemon_serves_nothing(monkeypatch):
+    """Fail closed: no configured token means 503, not an open socket."""
+    monkeypatch.delenv("ML_SERVICE_TOKEN", raising=False)
+    monkeypatch.delenv("ML_SERVICE_TOKEN_DEV", raising=False)
+    srv, _ = ml_server.create_server(host="127.0.0.1", port=0)
+    thread = _start_server(srv)
+    try:
+        port = srv.server_address[1]
+        status, body = _post(port, "/embed", {"texts": ["x"]}, caller="prod")
+        assert (status, body) == (503, {"error": "auth_not_configured"})
+        assert _post(port, "/rerank", {"query": "q", "texts": ["a"]})[0] == 503
+        assert ml_client.remote_health(url=f"http://127.0.0.1:{port}")["auth"] == "missing"
+    finally:
+        _stop_server(srv, thread)
