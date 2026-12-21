@@ -160,7 +160,8 @@ def deliver_message(owner: dict, message_html: str, email_subject: str,
     if wants_email(owner):
         try:
             html = render_html_email(email_subject, message_html,
-                                     greeting_name=owner.get("display_name"), anlass=anlass)
+                                     greeting_name=owner.get("display_name"), anlass=anlass,
+                                     vorschau=push_text)
             # Anmeldelinks je Empfänger*in (kern/zugangslink.py) — nach der
             # Hülle, damit auch ihr Fuß sie trägt (der Abmeldelink führt auf
             # einen Schalter, den eine Link-Sitzung umlegen darf).
