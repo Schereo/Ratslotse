@@ -970,6 +970,122 @@ war falsch, fünf zu streng:
 Kosten des Tages: 678 Modellaufrufe für 316 Antworten, 0,70 $ (0,22 ct je
 Antwort); der Richter lief über das Abo.
 
+### Erweiterung auf 88 Fälle (21.12.2026)
+
+36 Fälle sind dazugekommen, die ersten 52 stehen unverändert in der Datei.
+Themen wieder aus dem, was in der Stadt Gesprächsstoff ist; belegt ist jeder
+Fakt aus den Ratsdaten oder den Pressemitteilungen der Stadt.
+
+| Art | vorher | jetzt |
+|---|---:|---:|
+| `stand` | 12 | 16 |
+| `pruefen` | 10 | 16 |
+| `folge` | 8 | 15 |
+| `geld` | 7 | 11 |
+| `liste` | 3 | 6 |
+| `wer` | 2 | 5 |
+| `sitzung` | 3 | 5 |
+| `dokument` | 3 | 5 |
+| `verfahren` | 1 | 5 |
+| `fehlanzeige` | 3 | 4 |
+
+31 der 88 liegen im Holdout (15 der neuen). Median weiter acht Wörter, 13
+Fragen nennen ein Jahr, 56 sind Punktfragen.
+
+Zwei Schwerpunkte, die vorher dünn waren:
+
+- **Der neue Rat und das Neueste.** Wer ist Oberbürgermeister, wer vertritt
+  ihn, wie sind die Sitze verteilt, was bekommen Ratsmitglieder; dazu Sachen,
+  die im Dezember 2026 erst auf der Tagesordnung stehen (Parkgebühren,
+  Schwimmbahnen, Haushaltsentwurf 2027, Antrag auf Baustopp am Stadion). Für
+  sie gibt es noch kein Protokoll; die Antwort steht in der Vorlage, ihrer
+  Anlage oder einer Pressemitteilung.
+- **Alte Vorgänge und Alltag.** Bahn-Klage 2019, Katzenverordnung 2011,
+  Böllerverbot, Trinkbrunnen, Sperrmüll, Bürgerbegehren, beratende Mitglieder.
+
+**Grundlinie**, dev-Stand vom 21.12.2026, lokal, Richter Gemini Neon über das
+Abo, zwei Läufe (`nutzer88-basis-1` / `-2`; vier nach dem Lesen korrigierte
+Fälle aus `nutzer88-korr-1` / `-2` eingesetzt):
+
+| Teil | Fälle | bestanden | Abdeckung | Verstöße | Kontext-Recall |
+|---|---:|---:|---:|---:|---:|
+| alle | 88 | **52 / 49** | 53 % / 51 % | 5 / 4 | 71/146 · 73/146 |
+| die ersten 52 | 52 | 34 / 30 | 56 % / 51 % | 3 / 3 | 44/81 · 45/81 |
+| die neuen 36 | 36 | 18 / 19 | 49 % / 50 % | 2 / 1 | 27/65 · 28/65 |
+| Optimierung | 57 | 40 / 37 (68 %) | 61 % / 57 % | 1 / 1 | |
+| Holdout | 31 | 12 / 12 (39 %) | 38 % / 38 % | 4 / 3 | |
+
+Je Art, beide Läufe zusammen:
+
+| Art | bestanden |
+|---|---:|
+| `fehlanzeige` | 8/8 |
+| `verfahren` | 10/10 |
+| `wer` | 8/10 |
+| `pruefen` | 24/32 (75 %) |
+| `stand` | 21/32 (66 %) |
+| `dokument` | 5/10 |
+| `folge` | 12/30 (40 %) |
+| `geld` | 8/22 (36 %) |
+| `sitzung` | 3/10 |
+| `liste` | 2/12 |
+
+Verfehlte Fakten im Optimierungsteil nach Ursache (beide Läufe): 53 hat die
+Suche nicht gefunden, 45 standen im Prompt und fehlen in der Antwort, 11
+lagen hinter dem Schnitt, 11 sind halb getroffen, 11 haben kein Material. In
+den neuen Fällen überwiegt die Suche noch deutlicher (33 nicht gefunden, 11
+weggelassen). Welche Belege der neuen Fälle im Prompt ankommen, je Lauf:
+Beschlüsse 12 von 17, Vorlagen 13 von 23, Pressemitteilungen 3 von 18,
+Tagesordnungspunkte 0 von 7.
+
+**Was die neuen Durchfaller zeigen** (von Hand gelesen, nur Optimierung;
+sieben fallen in beiden Läufen durch, einer wackelt):
+
+- **Was erst auf der Tagesordnung steht, kommt nicht an.** Zu den
+  Parkgebühren nennt die Antwort ein altes Haushaltskonzept und den Termin im
+  Rat, aber weder die neuen Sätze noch den Grund; die Vorlage dazu ist nicht
+  im Prompt. Zum Vereinsschwimmen: „keinen Beschluss gefunden“. Zum
+  Verkehrsausschuss im Dezember kommen Rauhehorst, Sitzungstermine und
+  beratende Mitglieder, nicht Parkgebühren, Sozialticket und Park+Ride. Von
+  fünf Anträgen der Gruppe Zukunft Oldenburg findet die Antwort einen.
+- **Die Pressemitteilung fehlt.** Die Entschädigung der Ratsmitglieder: „wie
+  hoch die einzelnen Zahlungen sind, habe ich nicht gefunden“ — die Beträge
+  stehen in der Mitteilung und in der Änderungssatzung, die an der Vorlage
+  hängt. Klinikum im Haushalt 2027: „keine eigene Klinikum-Zahl gefunden“,
+  stattdessen Kreditrahmen und Bürgschaft. Die Sitzverteilung kommt in einem
+  Lauf nur aus dem Wahlergebnis, mit einem Satz zu Übersetzungskosten von
+  2020, der nicht zur Frage gehört.
+- **Im Prompt und doch zu vage.** Sperrmüll: Die Vorlage war im Prompt; die
+  Antwort sagt, es würden „verschiedene Modellvarianten getestet“ und es sei
+  offen, was folgt. Der für 2027 geplante Versuch mit mehr Fahrzeugen und
+  Personal und die Zunahme um 37 % fehlen.
+
+**Korrigiert nach dem Lesen** (vier Fälle, danach zweimal nachgemessen):
+
+- Sitzverteilung: Der Kernfakt verlangte auch die SPD als zweitstärkste
+  Kraft; gefragt ist, wer die meisten Sitze hat. Die SPD steht jetzt beim
+  zweiten Fakt.
+- Antrag auf Baustopp am Stadion: Der Punkt steht am 21.12. im Ausschuss für
+  Allgemeine Angelegenheiten und im Rat; der Fakt nannte nur den Rat, der
+  Richter ließ daran eine richtige Antwort scheitern. Das Gremium ist nicht
+  mehr verlangt.
+- Entschädigung: Der Ratsbeschluss nennt keinen Betrag; als Material steht
+  jetzt die Vorlage mit der Änderungssatzung. Verkehrsausschuss: Material für
+  den dritten Fakt ergänzt.
+
+**Messfalle: zwei Läufe teilen sich die Frage-Analyse.** `analyse_query`
+merkt sich sein Ergebnis je Serverprozess. Laufen zwei Läufe gegen denselben
+Server, rechnet nur der erste die Analyse (88 Aufrufe im ersten Lauf, keiner
+im zweiten). Das Paar streut deshalb nur in Nachrecherche und Antwort. Zwischen
+zwei Paaren mit frischem Server streut auch die Routenwahl: Bei den ersten 52
+Fällen fehlen gegenüber dem Vormittag acht Belege in beiden Läufen, zwei sind
+dazugekommen — ohne Änderung am Code der Suche. Bestanden hatten sie 33 / 34,
+jetzt 34 / 30. Wer zwei Stände vergleicht, startet den Server je Lauf neu
+oder rechnet mit vier Fällen Streuung auf 52.
+
+Kosten: 458 Modellaufrufe für 184 Antworten, 0,57 $ (0,31 ct je Antwort); der
+Richter lief über das Abo.
+
 ## Stellen in Anlagen finden (21.12.2026)
 
 Frage dahinter: Findet „Frag den Rat“ in einem Gutachten die Stelle, an der
