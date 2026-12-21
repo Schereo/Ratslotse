@@ -421,6 +421,48 @@ class AktenMixin(StoreBasis):
         )
         return {int(r[0]) for r in rows}
 
+    def last_council_decision_for_template(
+        self, kvonr: int, before_date: str, *, min_impact: int = 75, months: int = 12,
+    ) -> dict | None:
+        """The council's latest weighty decision on the project or organisation
+        this template belongs to — for "where does the matter stand".
+
+        Looks at the entities of the template's matter (projects and
+        organisations only: places collect unrelated decisions such as street
+        namings) and returns the most recent accepted or rejected council
+        decision linked to one of them, at most ``months`` back and with an
+        impact of ``min_impact`` or more. Decisions of the template's own
+        matter are left out: they are the item itself. ``None`` when the data
+        is silent.
+        """
+        row = self._conn.execute(
+            "SELECT matter_id FROM council_matter_items "
+            "WHERE item_type = 'template' AND item_id = ?", (kvonr,)).fetchone()
+        if not row:
+            return None
+        r = self._conn.execute(
+            """
+            SELECT d.id, d.title, d.outcome, d.simple_summary, d.impact,
+                   s.session_date AS date, e.name AS entity, e.slug AS entity_slug
+            FROM council_entity_matters em
+            JOIN council_entities e ON e.slug = em.slug AND e.kind IN ('project', 'organisation')
+            JOIN council_entity_links l ON l.entity_id = e.id
+            JOIN council_decisions d ON d.id = l.decision_id
+            JOIN council_sessions s ON s.ksinr = d.ksinr
+            WHERE em.matter_id = ?
+              AND s.committee = 'Rat'
+              AND d.kind = 'decision' AND d.outcome IN ('accepted', 'rejected')
+              AND COALESCE(d.impact, 0) >= ?
+              AND s.session_date < ? AND s.session_date >= date(?, ?)
+              AND d.id NOT IN (SELECT item_id FROM council_matter_items
+                               WHERE item_type = 'decision' AND matter_id = ?)
+            ORDER BY e.n ASC, s.session_date DESC, d.impact DESC, d.id
+            LIMIT 1
+            """,
+            (row[0], min_impact, before_date, before_date, f"-{months} months", row[0]),
+        ).fetchone()
+        return dict(r) if r else None
+
     def simple_summaries_by_ids(self, decision_ids: list[int]) -> dict[int, str]:
         """Existing simple_summary text per decision ID (non-empty only)."""
         if not decision_ids:

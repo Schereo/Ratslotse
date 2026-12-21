@@ -220,7 +220,7 @@ def test_themen_mail_kennt_ergebnis_und_faellt_bei_fehler_zurueck(monkeypatch):
 
     # Contradiction between title suffix ("- Beschluss") and deliberation ("Kenntnisnahme"):
     # stay silent about what happens that evening, keep the station sentence.
-    kl, has_next = themen_mail.klartext_zeile(
+    heute, kl, has_next = themen_mail.klartext_zeile(
         title="Winterquartier prüfen - Beschluss",
         committee="Ausschuss für Allgemeine Angelegenheiten",
         session_date="2026-12-21",
@@ -232,7 +232,7 @@ def test_themen_mail_kennt_ergebnis_und_faellt_bei_fehler_zurueck(monkeypatch):
         postponed=0,
         this_outcome=None,
     )
-    assert has_next is True
+    assert has_next is True and heute is None
     assert kl == "Steht am selben Tag auch im Rat auf der Tagesordnung."
 
     # Glossary: never truncate mid-sentence; skip entries > 220 chars for the next match.
