@@ -196,7 +196,9 @@ def test_eval_fragen_ziehen_fast_nie():
     ganzen Bestand. Gemessen am 03.10.2026: eine von 496 zog die
     Geschäftsordnung, und zu Recht („Was ist der Verwaltungsausschuss?").
     Seit dem Nutzersatz (21.12.2026) kommt eine zweite dazu, ebenfalls zu
-    Recht: die Frage nach der Einwohnerfragestunde ist eine Verfahrensfrage."""
+    Recht: die Frage nach der Einwohnerfragestunde ist eine Verfahrensfrage.
+    Die dritte kommt aus dem Stellen-Gold für Anlagen (21.12.2026): die
+    Antragsfrist steht in der Geschäftsordnung selbst."""
     fragen: set[str] = set()
 
     def sammle(o):
@@ -215,7 +217,8 @@ def test_eval_fragen_ziehen_fast_nie():
     ziehen = sorted(f for f in fragen if rop.find(f))
     assert len(fragen) > 300
     assert ziehen == ["Kann ich als normaler Bürger im Rat eine Frage stellen?",
-                      "Was ist der Verwaltungsausschuss?"], (
+                      "Was ist der Verwaltungsausschuss?",
+                      "Wie lange vor der Sitzung muss ein Ausschussmitglied seinen Antrag einreichen?"], (
         "Neue Fehlauslöser in echten Fragen — Auslöser in "
         f"council/rules_of_procedure.py::TRIGGERS enger fassen:\n{ziehen}")
 
