@@ -807,6 +807,7 @@ THEMENAKTE = Themenakte(
         ),
     ),
     entity_slugs=("caecilienbruecke",),
+    hide_related_slugs=("seebruecke", "muehlenhunte"),
     matter_title_patterns=(
         r"cäcilienbrücke",
         r"rad-?\s*und\s+fußgängerbrücke\s+über\s+den\s+küstenkanal",

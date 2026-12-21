@@ -291,7 +291,8 @@ class PartyAnswer:
 @dataclass(frozen=True)
 class PartyQuestion:
     """One question the council had to answer on the topic, as a column of
-    "Wer wofür stand": the year, the question in a few words, how it ended,
+    "Wer wofür stand": the year (with the month when two questions share
+    one), the question in a few words, how it ended,
     and the answer of every party whose stance the minutes make unambiguous.
     A party without an answer stays an empty cell."""
 
@@ -451,6 +452,10 @@ class Themenakte:
     #: Entitäten, deren Grundakten hart ausgeschlossen werden (Vorrang vor
     #: automatischen Regeln, nicht vor expliziten manuellen Einschlüssen).
     exclude_entity_slugs: tuple[str, ...] = ()
+    #: Neighbours the weekly backfill proposes but the page does not name: they
+    #: only share a list of budgets or sound alike ("Seebrücke", the initiative,
+    #: next to a bridge).
+    hide_related_slugs: tuple[str, ...] = ()
     #: Titelmuster auf Grundakten- und Vorlagentiteln (fängt auch ungetaggte
     #: oder ganz neue Vorlagen vor dem wöchentlichen Entitäten-Lauf).
     matter_title_patterns: tuple[str, ...] = ()

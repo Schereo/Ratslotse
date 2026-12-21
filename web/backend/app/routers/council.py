@@ -5309,6 +5309,7 @@ def entity(slug: str, store: CouncilStore = Depends(get_council_store)) -> Entit
     if features.an("themenseiten"):
         from council import themenakten as _themenakten
         data["themenakte"] = _themenakten.dossier_link_for_entity(store, data["entity"]["slug"])
+        data["related"] = _themenakten.related_for_page(data["entity"]["slug"], data["related"])
     else:
         data["themenakte"] = None
     return data
