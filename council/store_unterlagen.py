@@ -52,6 +52,47 @@ class UnterlagenMixin(StoreBasis):
             out[d["document_id"]] = d
         return out
 
+    def document_texts(self, ids: list[int]) -> dict[int, str]:
+        """Return stored raw text per ``document_id`` from templates, template
+        attachments, or agenda attachments. First non-empty text wins; only
+        document IDs with text are included."""
+        clean = sorted({int(i) for i in ids if i})
+        if not clean:
+            return {}
+        out: dict[int, str] = {}
+        for i in range(0, len(clean), 400):
+            batch = clean[i:i + 400]
+            ph = ",".join("?" * len(batch))
+            for sql in (
+                f"SELECT document_id, raw_text FROM council_templates "  # noqa: S608
+                f"WHERE document_id IN ({ph}) AND raw_text IS NOT NULL AND raw_text != '' ORDER BY kvonr DESC",
+                f"SELECT document_id, raw_text FROM council_attachments "  # noqa: S608
+                f"WHERE document_id IN ({ph}) AND raw_text IS NOT NULL AND raw_text != ''",
+                f"SELECT document_id, raw_text FROM council_agenda_attachments "  # noqa: S608
+                f"WHERE document_id IN ({ph}) AND raw_text IS NOT NULL AND raw_text != '' ORDER BY id DESC",
+            ):
+                for r in self._conn.execute(sql, batch):
+                    did = int(r["document_id"])
+                    text = r["raw_text"]
+                    if did not in out and text and text.strip():
+                        out[did] = text
+        return out
+
+    def templates_with_title_words(self, words: list[str]) -> list[dict]:
+        """Return ``kvonr, template_number, document_id, title`` for templates whose
+        title contains all given words (cheap SQL pre-filter for predecessor lookup)."""
+        clean = [w.strip() for w in words if w and w.strip()]
+        if not clean:
+            return []
+        conds = " AND ".join("title LIKE ?" for _ in clean)
+        params = [f"%{w}%" for w in clean]
+        rows = self._conn.execute(
+            f"SELECT kvonr, template_number, document_id, title FROM council_templates "  # noqa: S608
+            f"WHERE {conds} AND template_number IS NOT NULL ORDER BY kvonr DESC",
+            params,
+        ).fetchall()
+        return [dict(r) for r in rows]
+
     def punkt_anlagen_ohne_text(self, seit: str, bis: str | None = None) -> list[dict]:
         """Punkt-Anlagen kommender und jüngster Sitzungen, deren Text noch nie
         geladen wurde (``raw_text IS NULL``; ``""`` heißt „geladen, aber Scan").

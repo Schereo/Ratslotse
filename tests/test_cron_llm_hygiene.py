@@ -27,6 +27,9 @@ LIVE_OR_INTERACTIVE_PUBLIC: frozenset[str] = frozenset({
     "livestream_transcript",
     "live_top_tracker",
     "live_agenda_changes",
+    "live_claim_detect",
+    "live_claim_check",
+    "live_claim_confirm",
     "page_questions",
 })
 

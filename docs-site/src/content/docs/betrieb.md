@@ -1020,6 +1020,12 @@ Alle Variablen sind optional. Ohne Angabe gilt der Standardwert aus dem Code.
 | `COUNCIL_VIDEO_MODEL` | Abstimmungsergebnisse aus Sitzungs-Transkripten (`council/videos.py`) | `openai/gpt-5.6-luna` |
 | `COUNCIL_STT_MODEL` | Transkription der Audio-Stücke, wenn kein Streaming-Schlüssel gesetzt ist (`council/livestream.py`) | `google/gemini-3.1-flash-lite` |
 | `COUNCIL_LIVE_TRACKER_MODEL` | Live-Verfolgung: welcher Punkt läuft, wer spricht (`council/livetracker.py`) | `google/gemini-3.5-flash-lite` |
+| `COUNCIL_CLAIM_GATE_MODEL` | Live-Faktencheck: schnelle Vorprüfung vor der Erkennung über die Decisions-API (`council/claim_check.py`) | `typesafe/jev-1.16` |
+| `COUNCIL_CLAIM_DETECT_MODEL` | Live-Faktencheck: Behauptungen im Transkript-Fenster erkennen (`council/claim_check.py`) | wie `COUNCIL_LIVE_TRACKER_MODEL` |
+| `COUNCIL_CLAIM_CHECK_MODEL` | Live-Faktencheck: Behauptungen gegen die Punkt-Unterlagen prüfen (`council/claim_check.py`) | `openai/gpt-6-luna` |
+| `COUNCIL_CLAIM_CHECK_EFFORT` | Live-Faktencheck: Denkaufwand der Prüfung (`none`, `low`, `default`, …) | `low` |
+| `COUNCIL_CLAIM_CONFIRM_MODEL` | Live-Faktencheck: Zweitprüfung bei Abweichungen (`council/claim_check.py`) | `anthropic/claude-haiku-5.5` |
+| `COUNCIL_CLAIM_CONFIRM_EFFORT` | Live-Faktencheck: Denkaufwand der Zweitprüfung (`none`, `low`, `default`, …) | `low` |
 | `COUNCIL_OCR_MODEL` | Gescannte Anlagen lesen, Seite als Bild (`council/ocr.py`) | `google/gemini-3.1-flash-lite` |
 | `COUNCIL_OCR_MODEL_ZWEIT` | Zweitleser für dieselbe Seite; Uneinigkeit ist ein Prüffall, kein Mittelwert | `anthropic/claude-sonnet-4.6` |
 | `COUNCIL_QUIZ_MOTION_MODEL` | Quizfragen aus Anträgen (`council/quiz_formats.py`) | `openai/gpt-4o-mini` |
