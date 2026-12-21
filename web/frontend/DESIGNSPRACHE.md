@@ -508,6 +508,13 @@ iOS-Schrift.
   und Als Nächstes mit Punkt wie im Verlauf (RG-03). Steht **unter** der
   Antwort, nicht darüber: Die Karte kommt erst mit dem Ende der Antwort, und
   darüber eingeschoben spränge der Text, den man gerade liest.
+- **Vorschlagszeilen der leeren Fragen-Seite** (`components/council-qa.tsx`,
+  „Zum Beispiel“): Jede Zeile ist genau zwei Textzeilen hoch (`min-h-[3em]`),
+  egal was drinsteht. Fragen zu eigenen Themen stehen vorn, höchstens zwei,
+  nur bei frischem Anlass: Frage auf einer Zeile, darunter 11,5 px gedämpft
+  der Anlass („Dein Thema · Heute · Rat“). Kein eigener Kicker, keine andere
+  Farbe. Der Text tauscht nie unter dem Blick: Es steht der Stand vom letzten
+  Besuch, Neues kommt beim nächsten.
 - **Themenseite einer kuratierten Themenakte** (`components/themenakte.tsx`,
   Teile in `components/themenakte/`, Schalter `themenseiten`, seit 12/2026;
   neu gebaut am 21.12.2026 nach Tims Freigabe des Entwurfs). **Ein Auftakt und

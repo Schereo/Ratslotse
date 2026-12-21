@@ -392,6 +392,10 @@ UI_EVENTS: dict[str, str] = {
     # shown once per visit with at least one coming item, opened per click.
     "topic_upcoming_shown": "topic_upcoming_shown",
     "topic_upcoming_opened": "topic_upcoming_opened",
+    # Start questions about the own topics on the empty question page (impact
+    # measurement `themen-fragen`): shown once per visit, taken per tap.
+    "topic_question_shown": "topic_question_shown",
+    "topic_question_taken": "topic_question_taken",
 }
 
 
