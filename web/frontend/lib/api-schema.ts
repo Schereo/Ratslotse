@@ -26224,6 +26224,18 @@ export interface components {
             key: string;
             /** Kurzfassung */
             kurzfassung: string[];
+            /**
+             * ThemenakteLage
+             * @description The place of a topic page, drawn by hand: the centre and the outline.
+             *     Has the shape of ``EntityGeo``, with the outline spelled out.
+             */
+            lage: {
+                geojson: components["schemas"]["ThemenakteUmriss"];
+                /** Lat */
+                lat: number;
+                /** Lon */
+                lon: number;
+            } | null;
             /** Leitsatz */
             leitsatz: string | null;
             /** Meilensteine */
@@ -26557,6 +26569,18 @@ export interface components {
             value_label: string;
         };
         /**
+         * ThemenakteLage
+         * @description The place of a topic page, drawn by hand: the centre and the outline.
+         *     Has the shape of ``EntityGeo``, with the outline spelled out.
+         */
+        ThemenakteLage: {
+            geojson: components["schemas"]["ThemenakteUmriss"];
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+        };
+        /**
          * ThemenakteLink
          * @description Link to a curated topic page (flag ``themenseiten``).
          */
@@ -26734,6 +26758,17 @@ export interface components {
             wortbeitraege_anzahl: number;
         };
         /**
+         * ThemenakteUmriss
+         * @description The outline of a place as a GeoJSON polygon: one closed ring of
+         *     ``[lon, lat]``.
+         */
+        ThemenakteUmriss: {
+            /** Coordinates */
+            coordinates: number[][][];
+            /** Type */
+            type: string;
+        };
+        /**
          * ThemenakteVerschiebung
          * @description A date (``art`` "dates": strokes from the day of the announcement to
          *     the date it named, on a time axis) or a figure (``art`` "bars": lengths
@@ -26753,9 +26788,10 @@ export interface components {
         };
         /**
          * ThemenakteVerschiebungSchritt
-         * @description One announcement of a series that moved: when it was said, what it
-         *     named, and the stroke on the scale (``von``–``bis`` in percent). The
-         *     latest one is ``aktuell``. ``href`` is the source.
+         * @description One announcement of a series that moved: what it named (``wert``),
+         *     what happened when (``gesagt``: "angekündigt im Februar 2013"), and the
+         *     stroke on the scale (``von``–``bis`` in percent). The latest one is
+         *     ``aktuell``. ``href`` is the source.
          */
         ThemenakteVerschiebungSchritt: {
             /** Aktuell */
@@ -38680,4 +38716,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: a5e1eea9e7408837016ecb47a314025293fb1e1fbd29972a7fb8f3485c0efa96
+// vertrag-sha256: a595ef371b356e39e41e5ce036a1ee027dd5b9dcadbf3fdf1ff60535ab45bea2

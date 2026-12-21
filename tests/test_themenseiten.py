@@ -438,6 +438,10 @@ def test_chapters_name_a_source_for_every_statement():
                        for st in shift.steps if not (st.ksinr and st.page) and not st.source_url]
         fehler += [f"{dossier.key}: block {b.title!r} points to chapter {b.chapter!r}, which does not exist"
                    for b in dossier.public_blocks if b.chapter and b.chapter not in kapitel]
+        # A place drawn by hand is an outline in Oldenburg, written as (lon, lat).
+        if dossier.site and (len(dossier.site) < 3 or any(
+                not (8.0 < lon < 8.4 and 53.0 < lat < 53.3) for lon, lat in dossier.site)):
+            fehler.append(f"{dossier.key}: site needs at least three points as (lon, lat) inside Oldenburg")
     assert not fehler, "Chapter sources in council/themenakten.py:\n" + "\n".join(fehler)
 
 

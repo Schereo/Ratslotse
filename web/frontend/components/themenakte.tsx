@@ -13,7 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BarChart3, BookOpen, BookOpenCheck, CalendarClock, ChevronDown, ExternalLink, Flag,
-  FolderOpen, Library, MessagesSquare, Route, Scale, type LucideIcon,
+  FolderOpen, Library, MapPin, MessagesSquare, Route, Scale, type LucideIcon,
 } from "lucide-react";
 import { OutcomeDot } from "@/components/decision-ui";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
@@ -21,7 +21,6 @@ import { KiStern } from "@/components/ki-stern";
 import { HALTUNG_BADGE, parteiDot, ZITAT_CHIP } from "@/components/qa-bausteine";
 import { DateTile } from "@/components/tagesordnung";
 import { api, apiUrl } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
 import { fragenHref, themaHref } from "@/lib/routes";
 import type { DecisionOutcome } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -987,8 +986,9 @@ export function ThemenakteStreitpunkte({ akte }: { akte: Themenakte }) {
 
 /** One series that moved. Dates: each announcement is a stroke from the day
  *  it was made to the date it named, all on one time axis whose years stand
- *  below. Lengths: bars from zero. When it was said stands left and leads to
- *  the source, what was named stands right; the latest is in full colour. */
+ *  under every bar. Lengths: bars from zero. Each row reads as a statement:
+ *  what was named, then what happened when („angekündigt im Februar 2013“) —
+ *  that part leads to the source. The latest is in full colour. */
 function VerschiebungKarte({ v, className }: { v: Verschiebung; className?: string }) {
   const termine = v.art === "dates";
   return (
@@ -997,23 +997,24 @@ function VerschiebungKarte({ v, className }: { v: Verschiebung; className?: stri
       <ol className="mt-3 space-y-3">
         {v.schritte.map((st) => (
           <li key={st.gesagt}>
-            <p className="flex items-baseline justify-between gap-3">
+            <p className="flex flex-wrap items-baseline gap-x-2.5">
+              <span className={cn("text-[0.9375rem] font-semibold tabular-nums", st.aktuell ? "text-primary" : "text-foreground")}>{st.wert}</span>
               <QuelleLink label={st.gesagt} href={st.href} />
-              <span className={cn("min-w-0 text-right text-sm font-semibold tabular-nums", st.aktuell ? "text-primary" : "text-foreground")}>{st.wert}</span>
             </p>
             <span aria-hidden className="relative mt-1 block h-2.5 overflow-hidden rounded-md bg-muted">
               {v.achse.map((a) => <span key={a.label} className="absolute inset-y-0 w-px bg-border" style={{ left: `${a.pos}%` }} />)}
               <span className={cn("absolute inset-y-0 min-w-1.5 rounded-md", st.aktuell ? "bg-primary" : "bg-primary/40")}
                 style={{ left: `${st.von}%`, width: `${Math.max(st.bis - st.von, 0)}%` }} />
             </span>
+            {/* The years under every bar: read alone, each row says where it lies. */}
+            {termine && v.achse.length > 0 && (
+              <span aria-hidden className="relative mt-1 block h-4 font-mono text-[0.6875rem] tabular-nums text-muted-foreground">
+                {v.achse.map((a) => <span key={a.label} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${a.pos}%` }}>{a.label}</span>)}
+              </span>
+            )}
           </li>
         ))}
       </ol>
-      {termine && v.achse.length > 0 && (
-        <p aria-hidden className="relative mt-1.5 h-4 font-mono text-[0.6875rem] tabular-nums text-muted-foreground">
-          {v.achse.map((a) => <span key={a.label} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${a.pos}%` }}>{a.label}</span>)}
-        </p>
-      )}
       <p className="mt-auto pt-3 text-pretty text-hinweis text-muted-foreground">
         {termine ? "Balken: von der Ankündigung bis zum genannten Termin." : "Balken: genannte Dauer."}
         {v.hinweis && <>{" "}{v.hinweis}</>}
@@ -1047,17 +1048,21 @@ export function ThemenakteVerschoben({ akte }: { akte: Themenakte }) {
 export function ThemenakteFrage({ akte }: { akte: Themenakte }) {
   return (
     <section aria-labelledby="frag-zum-thema"
-      className="rounded-2xl border border-primary/25 bg-card shadow-sm">
-      <div className="rounded-t-2xl border-b border-border bg-primary/5 px-4 py-4">
+      className="rounded-2xl border border-primary/25 bg-card shadow-sm @4xl/thema:grid @4xl/thema:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
+      <div className="rounded-t-2xl border-b border-border bg-primary/5 px-4 py-4 @4xl/thema:rounded-l-2xl @4xl/thema:rounded-tr-none @4xl/thema:border-b-0 @4xl/thema:border-r @4xl/thema:px-6 @4xl/thema:py-5">
         <h2 id="frag-zum-thema" className={H2}>
           Frag den Rat
           <KiStern className={STERN} text="Automatische Antwort aus dem Ratsarchiv. Kann unvollständig sein — Quellen prüfen." />
         </h2>
         <p className="text-sm text-muted-foreground">zu diesem Thema</p>
       </div>
-      <FragDenRatChat seite={{ route: "/council/thema", refs: { slug: akte.page_slug } }}
-        vorschlaege={akte.beispielfragen} platzhalter="Deine Frage zum Thema …" rollen
-        fallbackHref={(q) => `${fragenHref({ q })}&chip=1`} />
+      <div className="min-w-0">
+        {/* Wide, the example questions stand side by side above the field. */}
+        <FragDenRatChat seite={{ route: "/council/thema", refs: { slug: akte.page_slug } }}
+          vorschlaege={akte.beispielfragen} platzhalter="Deine Frage zum Thema …" rollen
+          vorschlaegeKlasse="grid gap-2 @3xl/thema:grid-cols-3 [&>li>*]:h-full"
+          fallbackHref={(q) => `${fragenHref({ q })}&chip=1`} />
+      </div>
     </section>
   );
 }
@@ -1491,28 +1496,25 @@ export function ThemenakteVerweis({ akte, className }: { akte: ThemenakteLink; c
  *  by side is decided per section by the width of the page itself (container
  *  queries), so it reads the same with and without the sidebar.
  *
- *  Order: the picture with title and state, what is coming up, where the
- *  project stands, what it is (with the fact sheet), its figures, who
- *  says what, and the chapters for reading deeper. Every section stands under the same head. Signed in,
- *  „Frag den Rat“ stands before the stations — the whole dossier answers the
- *  question; for guests and crawlers the stations come first. The page ends
- *  with what it was written from. The server
- *  renders exactly that order (`gast`), so nothing moves once the account is
- *  known. `children`: what the topic itself still brings (map, related
- *  topics). */
-export function ThemenakteSeite({ akte, gast, kopfzeile, children }: {
-  akte: Themenakte; gast: boolean; kopfzeile: React.ReactNode; children?: React.ReactNode;
+ *  Order: the picture with title and state, then „Frag den Rat“ — the whole
+ *  dossier answers the question, and that is what the page is for, so it
+ *  stands where everyone sees it, for guests as well. Then what is coming up,
+ *  where the project stands, what it is (with the fact sheet), its figures,
+ *  what moved, who says what, and the chapters for reading deeper. The
+ *  stations stand next to the map; the page ends with what it was written
+ *  from. `karte`: the place of the topic; `children`: what the topic itself
+ *  still brings (related topics). */
+export function ThemenakteSeite({ akte, kopfzeile, karte, children }: {
+  akte: Themenakte; kopfzeile: React.ReactNode; karte?: React.ReactNode; children?: React.ReactNode;
 }) {
-  const { user, loading } = useAuth();
-  const frageZuerst = !gast && (loading || Boolean(user));
-  // Wide: stations left, the question right — in both orders of the document.
-  const frage = <div className="min-w-0 @5xl/thema:col-start-2 @5xl/thema:row-start-1"><ThemenakteFrage akte={akte} /></div>;
-  const stationen = <div className="min-w-0 @5xl/thema:col-start-1 @5xl/thema:row-start-1"><ThemenakteMeilensteine akte={akte} /></div>;
+  const daneben = Boolean(karte || children);
+  const stationen = akte.meilensteine.length > 0;
   return (
     <div className="mx-auto max-w-[1480px] [overflow-wrap:anywhere] @container/thema">
       {kopfzeile}
       <ThemenakteKopf akte={akte} />
       <div className="mt-7 space-y-9 @3xl/thema:mt-9 @3xl/thema:space-y-12">
+        <ThemenakteFrage akte={akte} />
         <ThemenakteAnstehend akte={akte} />
         <ThemenaktePhasen akte={akte} />
         <ThemenakteWorum akte={akte} />
@@ -1521,15 +1523,23 @@ export function ThemenakteSeite({ akte, gast, kopfzeile, children }: {
         <ThemenakteStimmen akte={akte} />
         <ThemenakteStreitpunkte akte={akte} />
         <ThemenakteKapitel akte={akte} />
-        <div className="grid gap-9 @5xl/thema:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @5xl/thema:items-start">
-          {frageZuerst ? <>{frage}{stationen}</> : <>{stationen}{frage}</>}
-        </div>
-        <ThemenakteTeilthemen akte={akte} />
-        {children && (
-          <div className="grid gap-8 @4xl/thema:grid-cols-2 @4xl/thema:items-start [&>*:only-child]:col-span-full">
-            {children}
+        {(stationen || daneben) && (
+          <div className={cn("grid gap-9", stationen && daneben && "@5xl/thema:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @5xl/thema:items-start")}>
+            {stationen && <div className="min-w-0"><ThemenakteMeilensteine akte={akte} /></div>}
+            {daneben && (
+              <div className="min-w-0">
+                {karte && (
+                  <section aria-labelledby="themenakte-karte">
+                    <AbschnittKopf id="themenakte-karte" icon={MapPin}>Auf der Karte</AbschnittKopf>
+                    <div className="mt-4">{karte}</div>
+                  </section>
+                )}
+                {children}
+              </div>
+            )}
           </div>
         )}
+        <ThemenakteTeilthemen akte={akte} />
         <ThemenakteGrundlage akte={akte} />
       </div>
     </div>

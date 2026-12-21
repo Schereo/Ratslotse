@@ -5088,9 +5088,10 @@ class ThemenakteAchsenmarke(TypedDict):
 
 
 class ThemenakteVerschiebungSchritt(TypedDict):
-    """One announcement of a series that moved: when it was said, what it
-    named, and the stroke on the scale (``von``–``bis`` in percent). The
-    latest one is ``aktuell``. ``href`` is the source."""
+    """One announcement of a series that moved: what it named (``wert``),
+    what happened when (``gesagt``: "angekündigt im Februar 2013"), and the
+    stroke on the scale (``von``–``bis`` in percent). The latest one is
+    ``aktuell``. ``href`` is the source."""
     gesagt: str
     wert: str
     href: str
@@ -5242,6 +5243,21 @@ class ThemenakteGrundlageListen(TypedDict):
     anlagen: list[ThemenakteGrundlageAnlage]
 
 
+class ThemenakteUmriss(TypedDict):
+    """The outline of a place as a GeoJSON polygon: one closed ring of
+    ``[lon, lat]``."""
+    type: str
+    coordinates: list[list[list[float]]]
+
+
+class ThemenakteLage(TypedDict):
+    """The place of a topic page, drawn by hand: the centre and the outline.
+    Has the shape of ``EntityGeo``, with the outline spelled out."""
+    lat: float
+    lon: float
+    geojson: ThemenakteUmriss
+
+
 class ThemenakteDetail(TypedDict):
     """Public curated topic-page response (``GET /api/council/themenakte/{key}``)."""
     key: str
@@ -5254,6 +5270,8 @@ class ThemenakteDetail(TypedDict):
     status_label: str | None
     bilder: list[ThemenakteBild]
     bildnachweis: ThemenakteBildnachweis | None
+    #: The place drawn by hand, where the entity's geocoded outline is wrong.
+    lage: ThemenakteLage | None
     kurzfassung: list[str]
     abschnitte: list[ThemenakteAbschnitt]
     steckbrief: list[ThemenakteFakt]

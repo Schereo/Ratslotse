@@ -17,7 +17,9 @@ const TILES = {
 // Plain Leaflet (no react-leaflet) — client-only (needs `window`), loaded via
 // next/dynamic with ssr:false. No marker-icon images (CircleMarker), so nothing to
 // fetch beyond the tiles (allowed in the CSP img-src).
-export function EntityMap({ geo, name }: { geo: EntityGeo; name: string }) {
+/** `maxZoom`: how close the map goes to an outline; 15 keeps a street in its
+ *  surroundings, a single structure drawn by hand needs more. */
+export function EntityMap({ geo, name, maxZoom = 15 }: { geo: EntityGeo; name: string; maxZoom?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
 
@@ -51,8 +53,8 @@ export function EntityMap({ geo, name }: { geo: EntityGeo; name: string }) {
           pointToLayer: (_f, latlng) => L.circleMarker(latlng, dot),
         }).addTo(map);
         try {
-          // maxZoom 15 keeps a short street/area from zooming in too far (more context).
-          map.fitBounds(layer.getBounds(), { padding: [30, 30], maxZoom: 15 });
+          // The cap keeps a short street/area from zooming in too far (more context).
+          map.fitBounds(layer.getBounds(), { padding: [30, 30], maxZoom });
         } catch {
           map.setView([geo.lat, geo.lon], 14);
         }
@@ -69,7 +71,7 @@ export function EntityMap({ geo, name }: { geo: EntityGeo; name: string }) {
         mapRef.current = null;
       }
     };
-  }, [geo, name]);
+  }, [geo, name, maxZoom]);
 
   return (
     <div

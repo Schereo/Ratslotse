@@ -294,7 +294,8 @@ class Dispute:
 @dataclass(frozen=True)
 class ShiftStep:
     """One announcement in a series that moved: when it was made (``said``,
-    ISO date, with ``said_label`` as shown) and what it named. ``value`` is
+    ISO date) and what it named. ``said_label`` says what happened then, as
+    the page shows it behind the value ("angekündigt im Februar 2013"). ``value`` is
     the position on the scale — a year with fraction for a date (``2027.4``),
     the amount for a length — and ``value_label`` the wording. The source is
     the minutes of ``ksinr`` (with ``page``) or an official page."""
@@ -372,6 +373,11 @@ class Themenakte:
     disputes: tuple[Dispute, ...] = ()
     #: Dates and figures that were announced several times and moved.
     shifts: tuple[Shift, ...] = ()
+    #: The place itself as a ring of (lon, lat) corners, drawn by hand where
+    #: the geocoder's hit for the name is something else — for "Cäcilienbrücke"
+    #: it found a law office named after the bridge. Replaces the outline of
+    #: the entity on the topic page.
+    site: tuple[tuple[float, float], ...] = ()
     #: Curated short example questions for "Frag den Rat" on the topic page.
     beispielfragen: tuple[str, ...] = ()
 

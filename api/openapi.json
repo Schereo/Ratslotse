@@ -44937,6 +44937,32 @@
             "title": "Kurzfassung",
             "type": "array"
           },
+          "lage": {
+            "description": "The place of a topic page, drawn by hand: the centre and the outline.\nHas the shape of ``EntityGeo``, with the outline spelled out.",
+            "properties": {
+              "geojson": {
+                "$ref": "#/components/schemas/ThemenakteUmriss"
+              },
+              "lat": {
+                "title": "Lat",
+                "type": "number"
+              },
+              "lon": {
+                "title": "Lon",
+                "type": "number"
+              }
+            },
+            "required": [
+              "lat",
+              "lon",
+              "geojson"
+            ],
+            "title": "ThemenakteLage",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "leitsatz": {
             "title": "Leitsatz",
             "type": [
@@ -45030,6 +45056,7 @@
           "status_label",
           "bilder",
           "bildnachweis",
+          "lage",
           "kurzfassung",
           "abschnitte",
           "steckbrief",
@@ -45752,6 +45779,29 @@
         "title": "ThemenakteKennzahlTeil",
         "type": "object"
       },
+      "ThemenakteLage": {
+        "description": "The place of a topic page, drawn by hand: the centre and the outline.\nHas the shape of ``EntityGeo``, with the outline spelled out.",
+        "properties": {
+          "geojson": {
+            "$ref": "#/components/schemas/ThemenakteUmriss"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lon",
+          "geojson"
+        ],
+        "title": "ThemenakteLage",
+        "type": "object"
+      },
       "ThemenakteLink": {
         "description": "Link to a curated topic page (flag ``themenseiten``).",
         "properties": {
@@ -46189,6 +46239,34 @@
         "title": "ThemenakteTeilthema",
         "type": "object"
       },
+      "ThemenakteUmriss": {
+        "description": "The outline of a place as a GeoJSON polygon: one closed ring of\n``[lon, lat]``.",
+        "properties": {
+          "coordinates": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Coordinates",
+            "type": "array"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "ThemenakteUmriss",
+        "type": "object"
+      },
       "ThemenakteVerschiebung": {
         "description": "A date (``art`` \"dates\": strokes from the day of the announcement to\nthe date it named, on a time axis) or a figure (``art`` \"bars\": lengths\nfrom zero) that was announced several times and moved.",
         "properties": {
@@ -46233,7 +46311,7 @@
         "type": "object"
       },
       "ThemenakteVerschiebungSchritt": {
-        "description": "One announcement of a series that moved: when it was said, what it\nnamed, and the stroke on the scale (``von``–``bis`` in percent). The\nlatest one is ``aktuell``. ``href`` is the source.",
+        "description": "One announcement of a series that moved: what it named (``wert``),\nwhat happened when (``gesagt``: \"angekündigt im Februar 2013\"), and the\nstroke on the scale (``von``–``bis`` in percent). The latest one is\n``aktuell``. ``href`` is the source.",
         "properties": {
           "aktuell": {
             "title": "Aktuell",

@@ -60,7 +60,7 @@ const GESPRAECH_KEY = "ratslotse:qa-gespraech";
  * Ohne Konto bleiben Vorschläge und Feld Links auf die Fragen-Seite: Die
  * schickt zur Anmeldung und stellt die Frage danach (`fallbackHref`).
  */
-export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, rollen = false }: {
+export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, rollen = false, vorschlaegeKlasse }: {
   seite: ChatSeite;
   vorschlaege: string[];
   /** Ohne Konto: wohin eine Frage führt. */
@@ -69,6 +69,9 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
   /** Das Gespräch bekommt eine feste Höchsthöhe und rollt in sich, statt die
    *  Seite mit jeder Antwort länger zu machen (Themenseite, Tim 19.12.2026). */
   rollen?: boolean;
+  /** Wie die Vorschläge stehen — ohne Angabe untereinander. Oben auf der
+   *  Themenseite stehen sie nebeneinander (Tim, 21.12.2026). */
+  vorschlaegeKlasse?: string;
 }) {
   const { user } = useAuth();
   const [einstellung, setEinstellung] = useState<number | null | undefined>(
@@ -216,7 +219,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
   if (!user) {
     return (
       <>
-        <Vorschlaege fragen={vorschlaege} href={fallbackHref} />
+        <Vorschlaege fragen={vorschlaege} href={fallbackHref} klasse={vorschlaegeKlasse} />
         <form className="flex gap-2 px-4 pb-4" onSubmit={(e) => {
           e.preventDefault();
           const q = frage.trim();
@@ -264,7 +267,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
         </div>
       )}
       {chips.length > 0 && (
-        <ul className="space-y-2 p-4 pb-0">
+        <ul className={cn(vorschlaegeKlasse ?? "space-y-2", "p-4 pb-0")}>
           {chips.map((q) => (
             <li key={q}>
               <button type="button" onClick={() => void fragen(q, true)} disabled={laedt}
@@ -381,9 +384,9 @@ function BezugChip({ r }: { r: DocRefAttrs }) {
   );
 }
 
-function Vorschlaege({ fragen, href }: { fragen: string[]; href: (q: string) => string }) {
+function Vorschlaege({ fragen, href, klasse }: { fragen: string[]; href: (q: string) => string; klasse?: string }) {
   return (
-    <ul className="space-y-2 p-4">
+    <ul className={cn(klasse ?? "space-y-2", "p-4")}>
       {fragen.map((q) => (
         <li key={q}>
           <Link href={href(q)} prefetch={false} onClick={() => chipMerken(q)}

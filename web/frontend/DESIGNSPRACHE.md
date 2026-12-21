@@ -514,6 +514,15 @@ iOS-Schrift.
   selbst (`@container/thema`), nicht über das Fenster — mit und ohne
   Seitenleiste dasselbe Bild. Zwischen den Abschnitten 36 px, ab `@3xl` 48 px;
   zwischen Kopf und Inhalt eines Abschnitts 16 px.
+  - **Frag den Rat steht direkt unter dem Auftakt** (Tim, 21.12.2026), für
+    Gäste wie für Angemeldete: Die Frage an die ganze Akte ist der Zweck der
+    Seite und wird nicht unter den Kapiteln vergraben. Eine Fläche über die
+    ganze Breite (Rahmen primary/25): ab `@4xl` links der getönte Kopf
+    (15 rem), rechts drei Beispielfragen nebeneinander und darunter das
+    Feld; schmaler steht der Kopf oben, die Fragen ab `@3xl` zu dritt, sonst
+    untereinander. Das Gespräch rollt in seiner Fläche (`FragDenRatChat
+    rollen`, höchstens 32 rem oder 65 % der Fensterhöhe); jede neue Frage
+    rückt nach oben, die Antwort darunter. Danach folgt „Steht an“.
   - **Auftakt** auf der getönten Seitenbühne (`.hh-seitenbuehne`, Radius 18).
     Mono-Kicker „THEMA · STAND …“, Titel in Bricolage (26–52 px), Satz und
     Stand stehen auf eigener Fläche, **nicht auf dem Bild**. Ab `@3xl` nimmt
@@ -600,12 +609,14 @@ iOS-Schrift.
     Nur wo das Protokoll die Haltung eindeutig hergibt.
   - **Was sich verschoben hat** (Tim, 21.12.2026): Termine und Größen, die
     mehrfach angekündigt wurden — eine Fläche wie „In Zahlen“, je Reihe eine
-    Zelle. Je Ankündigung eine Zeile: links in Mono, wann es gesagt wurde
-    (das ist der Link zur Quelle), rechts der genannte Wert, darunter ein
-    Balken. Bei Terminen reicht der Balken **von der Ankündigung bis zum
-    genannten Termin**; alle Terminreihen einer Seite teilen eine Zeitachse,
-    die Jahre stehen unter der letzten Zeile, feine Striche führen sie durch
-    die Balken. Bei Dauern beginnt der Balken bei null. Die jüngste Angabe
+    Zelle. Je Ankündigung eine Zeile, die sich als Satz liest: vorn fett der
+    genannte Wert, dahinter in Mono, **was wann geschah** („angekündigt im
+    Februar 2013“, „zugesichert Ende 2025“) — das ist der Link zur Quelle.
+    Ein bloßes Datum neben einem Wert sagt nicht, welches von beiden der
+    Termin ist. Darunter ein Balken. Bei Terminen reicht der Balken **von
+    der Ankündigung bis zum genannten Termin**; alle Terminreihen einer
+    Seite teilen eine Zeitachse, die Jahre stehen **unter jedem Balken**,
+    feine Striche führen sie durch die Balken. Bei Dauern beginnt der Balken bei null. Die jüngste Angabe
     steht in vollem Primär, ältere in 40 %. Unter jeder Reihe steht, was der
     Balken zeigt, und was gerechnet ist.
   - **Tiefer einlesen als Fächer** (Tim, 21.12.2026): Tragen die Kapitel
@@ -634,11 +645,14 @@ iOS-Schrift.
     TT.MM.JJJJ“ ist der letzte Abgleich mit den Unterlagen.
   - **Die wichtigsten Stationen:** die Schiene aus RG-03, das Jahr mit
     Haarlinie, der jüngste Beschluss mit Hof. Zunächst vier Stationen. Ab
-    `@5xl` steht die Leiste links neben **Frag den Rat** (Rahmen primary/25,
-    getönter Kopf). Das Gespräch rollt in seiner Fläche (`FragDenRatChat
-    rollen`, höchstens 32 rem oder 65 % der Fensterhöhe); jede neue Frage
-    rückt nach oben, die Antwort darunter. Die Reihenfolge vom Server bleibt:
-    Angemeldete sehen zuerst die Frage, Gäste und Crawler die Stationen.
+    `@5xl` steht die Leiste links (3 Teile), rechts (2 Teile) **Auf der
+    Karte** und darunter die verwandten Themen; ohne Ort stehen dort nur die
+    verwandten Themen, ohne beides läuft die Leiste über die ganze Breite.
+  - **Auf der Karte** (Tim, 21.12.2026): Ist der Ort ein Bauwerk, zeichnet
+    die Akte seinen Umriss von Hand (`Themenakte.site`, Ring aus Länge und
+    Breite). Der Treffer des Geocoders ist bei einer Brücke das nächste Haus
+    mit ihrem Namen. Ein gezeichneter Ort ist klein, die Karte geht bis
+    Stufe 17 heran statt 15.
   - **Alle Unterlagen:** je Teilthema eine Kachel mit Name, Pfeil, Zahl in
     Primär und Zahl der Wortbeiträge. Auf dem Handy füllt jede Kachel eine
     Zeile, beide Zahlen nebeneinander. Vier oder acht Kacheln stehen ab `@md`

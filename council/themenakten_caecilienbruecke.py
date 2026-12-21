@@ -448,23 +448,35 @@ _STREITPUNKTE = (
 # for 07/2026 the sum of start and construction time. Construction time:
 # 15.03.2018 (p. 14, "2 ½ Jahre"), 18.11.2024 (p. 18), 10.07.2026.
 _VERSCHIEBUNGEN = (
-    Shift("Angekündigter Baubeginn", (
-        ShiftStep("2013-02-11", "Februar 2013", 2017.5, "2017", ksinr=1881, page=8),
-        ShiftStep("2025-12-15", "Ende 2025", 2026.5, "2026", source_url=_PM_DRUCK),
-        ShiftStep("2026-07-10", "Juli 2026", 2027.4, "2. Quartal 2027", source_url=_PM_FREIGABE),
+    Shift("Baubeginn", (
+        ShiftStep("2013-02-11", "angekündigt im Februar 2013", 2017.5, "2017", ksinr=1881, page=8),
+        ShiftStep("2025-12-15", "zugesichert Ende 2025", 2026.5, "2026", source_url=_PM_DRUCK),
+        ShiftStep("2026-07-10", "geplant im Juli 2026", 2027.4, "2. Quartal 2027", source_url=_PM_FREIGABE),
     )),
-    Shift("Angekündigte Fertigstellung", (
-        ShiftStep("2019-09-30", "September 2019", 2025.0, "bis 2024", ksinr=3182, page=5),
-        ShiftStep("2021-07-01", "2021", 2026.0, "Ende 2025", ksinr=4502, page=6),
-        ShiftStep("2024-11-18", "November 2024", 2028.5, "2028", ksinr=4241, page=17),
-        ShiftStep("2026-07-10", "Juli 2026", 2030.1, "frühestens Anfang 2030", source_url=_PM_FREIGABE),
-    ), note="Juli 2026 gerechnet: Baubeginn im 2. Quartal 2027 und 33 Monate Bauzeit. "
+    Shift("Fertigstellung", (
+        ShiftStep("2019-09-30", "erwartet im September 2019", 2025.0, "bis 2024", ksinr=3182, page=5),
+        ShiftStep("2021-07-01", "verkündet 2021", 2026.0, "Ende 2025", ksinr=4502, page=6),
+        ShiftStep("2024-11-18", "genannt im November 2024", 2028.5, "2028", ksinr=4241, page=17),
+        ShiftStep("2026-07-10", "gerechnet nach dem Stand vom Juli 2026", 2030.1, "frühestens Anfang 2030",
+                  source_url=_PM_FREIGABE),
+    ), note="Juli 2026: Baubeginn im 2. Quartal 2027 und 33 Monate Bauzeit. "
             "Die Angabe von 2021 nennt die Resolution des Rats vom 25.08.2025."),
     Shift("Bauzeit", (
-        ShiftStep("2018-03-15", "März 2018", 30, "2 ½ Jahre", ksinr=2904, page=14),
-        ShiftStep("2024-11-18", "November 2024", 30, "30 Monate", ksinr=4241, page=18),
-        ShiftStep("2026-07-10", "Juli 2026", 33, "33 Monate", source_url=_PM_FREIGABE),
+        ShiftStep("2018-03-15", "genannt im März 2018", 30, "2 ½ Jahre", ksinr=2904, page=14),
+        ShiftStep("2024-11-18", "genannt im November 2024", 30, "30 Monate", ksinr=4241, page=18),
+        ShiftStep("2026-07-10", "genannt im Juli 2026", 33, "33 Monate", source_url=_PM_FREIGABE),
     ), kind="bars"),
+)
+
+# Where the bridge stood and the new one is built: between the end of the
+# street Damm (53.133374, 8.219828) and the start of the Bremer Straße
+# (53.132969, 8.220165) in OpenStreetMap, 50 m apart across the canal, drawn
+# 10 m wide. The geocoder's hit for the name is a law office next to it.
+_LAGE = (
+    (8.2198950, 53.1333941),
+    (8.2202320, 53.1329891),
+    (8.2200980, 53.1329489),
+    (8.2197610, 53.1333539),
 )
 
 THEMENAKTE = Themenakte(
@@ -537,6 +549,7 @@ THEMENAKTE = Themenakte(
     chapters_checked="2026-12-21",
     disputes=_STREITPUNKTE,
     shifts=_VERSCHIEBUNGEN,
+    site=_LAGE,
     key_figures=(
         # Position paper of the city (2013), page 7: "werktäglich bis zu
         # 15.000 Fahrräder" and "werktäglich mit ca. 9.000 Kraftfahrzeugen".
