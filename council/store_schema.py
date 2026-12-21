@@ -479,6 +479,21 @@ CREATE TABLE IF NOT EXISTS council_live_agenda_changes (
     UNIQUE (ksinr, item_number)
 );
 
+-- The evening report of a council session (council/session_highlight.py):
+-- one checked short text per agenda item that was dealt with, written from
+-- the live transcript the same evening. ``items`` is the long version as
+-- JSON in agenda order; an entry with a ``rank`` belongs to the short version
+-- (1 = most important), ``headline`` is its title. ONE row per session; a new
+-- run replaces it. Preliminary like council_video_results — the minutes win.
+CREATE TABLE IF NOT EXISTS council_session_reports (
+    ksinr      INTEGER PRIMARY KEY,
+    headline   TEXT,
+    items      TEXT NOT NULL,                -- JSON list, see session_highlight.build
+    version    INTEGER NOT NULL,             -- session_highlight.VERSION of the run
+    model      TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
 -- Fundstück des Tages (RL-U11): je Ausspiel-Tag EIN kuratierter Archiv-Fund
 -- mit 1-Satz-Story — vorab generiert von scripts/generate_fundstuecke.py.
 CREATE TABLE IF NOT EXISTS council_daily_finds (

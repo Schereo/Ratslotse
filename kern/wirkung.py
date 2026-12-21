@@ -113,6 +113,17 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="sitzungsbericht",
+        titel="Bericht nach der Ratssitzung",
+        frage=("Lesen die, die den Rat abonniert haben, am Abend der Sitzung nach, "
+               "was entschieden wurde — statt Wochen auf das Protokoll zu warten?"),
+        ziel=("Mindestens ein Aufruf über einen Link der Mail je drei verschickten Berichten "
+              "(0,33 je Mail). Vorher: Bis zum Protokoll gab es zu einer Ratssitzung keine "
+              "Meldung."),
+        pruefen_am="2027-03-31",
+        ergebnis="sitzungsbericht",
+    ),
+    Messung(
         key="aenderungen-verlinkt",
         titel="Geänderte Tagesordnung: Zeilen führen zum Punkt",
         frage=("Kommt, wer an einer anstehenden Sitzung „Zuletzt geändert“ sieht, "

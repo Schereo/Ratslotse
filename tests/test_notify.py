@@ -527,11 +527,15 @@ def test_vorgaben_fuer_ein_gewoehnliches_konto():
     neuen Feature zu erfahren, ohne selbst nachzusehen.
 
     ``N8_NOTIZ_EINLADUNG`` ist an: Eine Person lädt ein und wartet auf die
-    Antwort — wer sie nicht will, schaltet sie ab."""
+    Antwort — wer sie nicht will, schaltet sie ab.
+
+    ``N9_SITZUNGSBERICHT`` ist an: einmal im Monat, nur mit Abo auf den Rat,
+    und die erste Nachricht darüber, was entschieden wurde."""
     an = {k for k, v in notify.NOTIFY_DEFAULTS.items() if v}
     aus = {k for k, v in notify.NOTIFY_DEFAULTS.items() if not v}
     assert an == {notify.N1_AENDERUNG, notify.N2_THEMA, notify.N3_ERGEBNIS,
-                  notify.N4_VORGANG, notify.N6_WOCHE, notify.N7_NEWS, notify.N8_NOTIZ_EINLADUNG}
+                  notify.N4_VORGANG, notify.N6_WOCHE, notify.N7_NEWS, notify.N8_NOTIZ_EINLADUNG,
+                  notify.N9_SITZUNGSBERICHT}
     assert aus == {notify.N1_TAGESORDNUNG, notify.N5_VORABEND}
     # Jede Art hat eine Beschriftung — sonst fehlte sie stumm in den Einstellungen.
     assert set(notify.NOTIFY_LABELS) == set(notify.NOTIFY_DEFAULTS)

@@ -1333,7 +1333,8 @@ MAIL_ANLAESSE: frozenset[str] = frozenset({
     # Ratsmeldungen (kern/notify.py) — `tests/test_mail_protokoll.py` hält
     # fest, dass hier jede Sorte steht, die es dort gibt.
     "n1_tagesordnung", "n1_aenderung", "n2_thema", "n3_result",
-    "n4_vorgang", "n5_vorabend", "n6_woche", "n7_news", "n8_note_invite", "bundel",
+    "n4_vorgang", "n5_vorabend", "n6_woche", "n7_news", "n8_note_invite",
+    "n9_session_report", "bundel",
     # Dienst-Mails rund ums Konto
     "verify_email",      # Bestätigungslink nach der Registrierung
     "password_reset",    # Link zum Zurücksetzen
@@ -6353,7 +6354,7 @@ class Store:
     #: Ratsmeldungen im Mail-Protokoll — das, was eine Zusage zur E-Mail
     #: auslöst. Nicht dabei: Ankündigungen (n7), Einladungen, Konto-Mails.
     _RATSMELDUNGEN = ("n1_tagesordnung", "n1_aenderung", "n2_thema", "n3_result",
-                      "n4_vorgang", "n5_vorabend", "n6_woche", "bundel")
+                      "n4_vorgang", "n5_vorabend", "n6_woche", "n9_session_report", "bundel")
 
     def _ereignis_konten(self, feature: str, von: str, bis: str | None,
                          raus: set[int]) -> tuple[int, int]:
@@ -6583,11 +6584,47 @@ class Store:
              "base": [ret_j, mail_j], "is_share": False, "lower_is_better": False},
         ]
 
+    def _ergebnis_sitzungsbericht(self, tage: int, raus: set[int], heute: date,
+                                  ausschluss_domains: Iterable[str]) -> list[dict]:
+        """Der Bericht nach der Ratssitzung in zwei Zahlen: wie viele Mails
+        hinausgingen, und wie viele Aufrufe über ihre Links zurückkamen
+        (``mail_returns`` zählt anonym, also ohne Abzug der Betreiberkonten)."""
+        anlass = "n9_session_report"
+        seit = (heute - timedelta(days=tage - 1)).isoformat()
+        vor_seit = (heute - timedelta(days=2 * tage - 1)).isoformat()
+
+        def mails(von: str, bis: str | None) -> int:
+            rows = self._conn.execute(
+                "SELECT owner_id FROM email_log WHERE anlass = ? AND ok = 1 AND sent_at >= ?"
+                + (" AND sent_at < ?" if bis else ""), (anlass, von, *([bis] if bis else []))).fetchall()
+            return sum(1 for r in rows if r["owner_id"] not in raus)
+
+        def zurueck(von: str, bis: str | None) -> int:
+            return int(self._conn.execute(
+                "SELECT COALESCE(SUM(count), 0) FROM mail_returns WHERE anlass = ? AND day >= ?"
+                + (" AND day < ?" if bis else ""), (anlass, von, *([bis] if bis else []))).fetchone()[0] or 0)
+
+        verschickt, davor = mails(seit, None), mails(vor_seit, seit)
+        aufrufe, aufrufe_davor = zurueck(seit, None), zurueck(vor_seit, seit)
+        return [
+            {"key": "bericht_mails", "label": "Berichte per Mail",
+             "hint": f"In den letzten {tage} Tagen verschickt, ohne Betreiberkonten.",
+             "value": verschickt, "previous": davor, "base": None,
+             "is_share": False, "lower_is_better": False},
+            {"key": "bericht_rueckkehr", "label": "Aufrufe über die Mail je Bericht",
+             "hint": "Aufrufe über einen Link der Mail, geteilt durch die verschickten Mails.",
+             "value": round(aufrufe / verschickt, 3) if verschickt else None,
+             "previous": round(aufrufe_davor / davor, 3) if davor else None,
+             # A ratio, not a share: one mail can bring several visits.
+             "base": [aufrufe, verschickt], "is_share": False, "lower_is_better": False},
+        ]
+
     #: Ergebnis-Abfragen, auf die ``kern/wirkung.py`` mit ``ergebnis=`` zeigt.
     #: ``tests/test_wirkung.py`` hält beide Seiten gegeneinander.
     WIRKUNG_ERGEBNISSE = {
         "stumme_konten": _ergebnis_stumme_konten,
         "themen_mail_oeffnungen": _ergebnis_themen_mail_oeffnungen,
+        "sitzungsbericht": _ergebnis_sitzungsbericht,
     }
 
     def wirkung(self, tage: int = 30, ausschluss_domains: Iterable[str] = (),
