@@ -467,7 +467,7 @@ export const ZITAT_CHIP = "mx-0.5 inline-flex h-4 min-w-4 -translate-y-[3px] ite
  * Seite gibt es kein Peek — dort verlinkt `quelleHref` auf die Quellenliste.
  */
 export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
-  anlBuchstaben, onAnlage, anlageHref, ankerPrefix, berichtKoepfe, personen, tabellenHilfen }: {
+  anlBuchstaben, onAnlage, anlageHref, ankerPrefix, berichtKoepfe, personen, tabellenHilfen, ende }: {
   text: string; idToNum: Map<number, number>;
   onJump?: (id: number) => void;
   quelleHref?: (nummer: number) => string;
@@ -485,6 +485,9 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
   /** Je Markdown-Tabelle ihre Lesehilfen vom Server, in Lesereihenfolge
    *  (`table_analysis`, council/report_table.analyse_answer). */
   tabellenHilfen?: unknown[] | null;
+  /** Steht am Ende der letzten Zeile, nicht in einer eigenen — die
+   *  Schreibmarke, solange die Antwort wächst (components/strom-text.tsx). */
+  ende?: React.ReactNode;
 }) {
   const lexikon = usePersonenLexikon();
   const personenEff = personen ?? lexikon;
@@ -678,6 +681,9 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
           else if (g && g.art === art && art === "text") g.zeilen.push(z);
           else gruppen.push({ art, zeilen: [z] });
         }
+        // Die Schreibmarke gehört in die letzte Gruppe des letzten Blocks.
+        const amEnde = (gi: number) =>
+          ende != null && bi === bloecke.length - 1 && gi === gruppen.length - 1 ? ende : null;
         return (
           <span key={bi} className="block [&:not(:first-child)]:mt-2.5">
             {gruppen.map((g, gi) =>
@@ -688,7 +694,7 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
                     berichtKoepfe
                       ? "mt-4 font-display text-lg font-bold tracking-tight"
                       : "mt-3 text-lese font-bold tracking-tight")}>
-                  {inline(g.zeilen[0].trim().replace(/^##\s+/, ""), `${bi}-${gi}`)}
+                  {inline(g.zeilen[0].trim().replace(/^##\s+/, ""), `${bi}-${gi}`)}{amEnde(gi)}
                 </span>
               ) : g.art === "unterkopf" ? (
                 <span key={gi}
@@ -696,15 +702,18 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
                     berichtKoepfe
                       ? "mt-3 font-display text-lese font-bold tracking-tight"
                       : "mt-2.5 text-lese font-semibold tracking-tight")}>
-                  {inline(g.zeilen[0].trim().replace(/^#{1,6}\s+/, ""), `${bi}-${gi}`)}
+                  {inline(g.zeilen[0].trim().replace(/^#{1,6}\s+/, ""), `${bi}-${gi}`)}{amEnde(gi)}
                 </span>
               ) : g.art === "tabelle" ? (
-                <AntwortTabelleBlock key={gi} zeilen={g.zeilen}
-                  hilfen={tabellenHilfen?.[++tabellenIndex]}
-                  zelle={(t, k) => inline(t, `${bi}-${gi}-${k}`)} />
+                <Fragment key={gi}>
+                  <AntwortTabelleBlock zeilen={g.zeilen}
+                    hilfen={tabellenHilfen?.[++tabellenIndex]}
+                    zelle={(t, k) => inline(t, `${bi}-${gi}-${k}`)} />
+                  {amEnde(gi)}
+                </Fragment>
               ) : g.art === "liste" ? (
                 <ul key={gi} className="my-1.5 space-y-1 pl-1">
-                  {g.zeilen.filter((z) => z.trim()).map((z, zi) => (
+                  {g.zeilen.filter((z) => z.trim()).map((z, zi, alle) => (
                     <li key={zi} className="flex gap-2">
                       <span aria-hidden className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-primary/60" />
                       <span className="min-w-0 whitespace-normal">{(() => {
@@ -713,12 +722,12 @@ export function AntwortText({ text: rohtext, idToNum, onJump, quelleHref,
                         const knoten = inline(zeile, `${bi}-${gi}-${zi}`);
                         parteiHinweis = null;
                         return knoten;
-                      })()}</span>
+                      })()}{zi === alle.length - 1 ? amEnde(gi) : null}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <span key={gi}>{inline(g.zeilen.join("\n"), `${bi}-${gi}`)}</span>
+                <span key={gi}>{inline(g.zeilen.join("\n"), `${bi}-${gi}`)}{amEnde(gi)}</span>
               ))}
           </span>
         );

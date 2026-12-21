@@ -1288,9 +1288,11 @@ unten sind der gemeinsame Nenner; die Bausteine dazu stehen in
   anhängt, wie sie kommen, lässt die Antwort „hereinstolpern“ (Tim). Der Text
   deckt sich deshalb mit dem mittleren Tempo des Stroms Wort für Wort auf,
   eine Auszeichnung erst, wenn sie vollständig ist, und was unter der Antwort
-  steht, kommt erst, wenn der Text steht — und blendet dann ein (`.qa-live`,
-  nur am gerade gefragten Turn). Wer einen weiteren Strom zeigt (Lotti), nimmt
-  denselben Hook.
+  steht, kommt erst, wenn der Text steht — und blendet dann ein
+  (`.antwort-live`, nur an der gerade gestellten Frage). Die Schreibmarke
+  steht am Ende der letzten Zeile. „Frag den Rat“ und Lottis Fenster nehmen
+  dafür dieselbe Komponente (`components/strom-text.tsx`) — wer einen
+  weiteren Strom zeigt, auch.
 - **Gestaffelt heißt gedeckelt.** Der Versatz endet bei der sechsten Zeile
   (`components/staffel.tsx`); ohne Deckel käme die 40. Zeile einer
   Trefferliste 1,8 s nach der ersten und die Seite wirkte lahm statt lebendig.
