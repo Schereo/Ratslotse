@@ -90,6 +90,9 @@ def main() -> dict:
     sperr = _teil("Sperrungen", teilfehler,
                   lambda: store.save_road_closures(sperrungen.fetch_closures())) or {}
     store.close()
+    if chunks > 0:
+        from council import vector_mmap
+        vector_mmap.refresh_if_configured(COUNCIL_DB, channels=("presse",))
     kennzahlen = {"feed": len(feed), "neu": neu, "fehlgeschlagen": fehlgeschlagen,
                   "chunks": chunks, "beteiligungen": bet.get("laufend", -1),
                   "bet_neu": bet.get("neu", 0), "bet_beendet": bet.get("beendet", 0),

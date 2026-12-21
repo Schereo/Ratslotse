@@ -564,6 +564,15 @@ CREATE TABLE IF NOT EXISTS council_embeddings (
     model       TEXT
 );
 
+-- Channel generation tokens for embedding matrices and shared read-only mmap files.
+CREATE TABLE IF NOT EXISTS council_vector_generations (
+    channel    TEXT PRIMARY KEY,
+    generation TEXT NOT NULL,
+    row_count  INTEGER NOT NULL,
+    model      TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
 -- „Mein Viertel" (council.viertel): das Urteil der zweiten Stufe je Beschluss
 -- und Ortsbereich. Gecacht über source_hash, damit ein Lauf nur Neues ans
 -- Modell schickt; relation ∈ district|citywide|elsewhere|mentioned.
@@ -4541,6 +4550,14 @@ class SchemaMixin(StoreBasis):
             if "model" not in emb_cols:
                 with self._conn:
                     self._conn.execute("ALTER TABLE council_embeddings ADD COLUMN model TEXT")
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_vector_generations ("
+            "channel TEXT PRIMARY KEY, "
+            "generation TEXT NOT NULL, "
+            "row_count INTEGER NOT NULL, "
+            "model TEXT NOT NULL, "
+            "updated_at TEXT NOT NULL)"
+        )
         # Aus raw_result geparste Teilvoten: welche Fraktion stimmte laut
         # Protokoll dagegen / enthielt sich. faction steht wie protokolliert
         # (Gruppen nicht aufgelöst — Fraktion≠Partei, siehe council/parties.py).

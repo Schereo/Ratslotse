@@ -5943,6 +5943,10 @@
             "title": "Loaded",
             "type": "boolean"
           },
+          "mmap": {
+            "title": "Mmap",
+            "type": "boolean"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -5963,6 +5967,7 @@
         "required": [
           "name",
           "loaded",
+          "mmap",
           "rows",
           "vectors_mb",
           "texts_mb",

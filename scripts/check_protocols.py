@@ -279,6 +279,8 @@ def main(fehler: list[str] | None = None) -> dict:
             finally:
                 _es.close()
             if vchunks:
+                from council import vector_mmap as _vmmap
+                _vmmap.refresh_if_configured(COUNCIL_DB, channels=("vorlagen",))
                 print(f"Vorlagen-Embeddings: {vchunks} Chunks neu.")
         except Exception:  # noqa: BLE001 — fastembed fehlt → Wochenlauf holt nach
             pass

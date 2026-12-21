@@ -3212,6 +3212,7 @@ class AdminSystemProcesses(TypedDict):
 class AdminSystemMatrix(TypedDict):
     name: str
     loaded: bool
+    mmap: bool
     rows: int
     vectors_mb: float
     texts_mb: float

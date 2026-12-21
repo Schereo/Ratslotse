@@ -160,8 +160,14 @@ def _matrix(store):
         if cache is not None and cache[0] == version:
             return cache[1], cache[2]
         if hasattr(store, "iter_decision_embeddings"):
-            count, rows_iter = store.iter_decision_embeddings()
-            ids, mat = _stream_vectors(count, rows_iter)
+            from council import vector_mmap
+
+            mapped = vector_mmap.load_channel("decisions", version, model=MODEL)
+            if mapped is not None:
+                ids, mat = mapped
+            else:
+                count, rows_iter = store.iter_decision_embeddings()
+                ids, mat = _stream_vectors(count, rows_iter)
         else:
             import numpy as np
 
@@ -759,8 +765,14 @@ def _vorlage_matrix(store):
         if cache is not None and cache[0] == version:
             return cache[1], cache[2], cache[3]
         if hasattr(store, "iter_vorlage_embeddings"):
-            count, rows_iter = store.iter_vorlage_embeddings()
-            nrs, chunk_idxs, mat = _stream_chunk_vectors(count, rows_iter)
+            from council import vector_mmap
+
+            mapped = vector_mmap.load_channel("vorlagen", version, model=MODEL)
+            if mapped is not None:
+                nrs, chunk_idxs, mat = mapped
+            else:
+                count, rows_iter = store.iter_vorlage_embeddings()
+                nrs, chunk_idxs, mat = _stream_chunk_vectors(count, rows_iter)
             _vorlage_matrix_cache = (version, nrs, chunk_idxs, mat)
             return nrs, chunk_idxs, mat
         import numpy as np
@@ -812,8 +824,14 @@ def _presse_matrix(store):
         if cache is not None and cache[0] == version:
             return cache[1], cache[2], cache[3]
         if hasattr(store, "iter_presse_embeddings"):
-            count, rows_iter = store.iter_presse_embeddings()
-            ids, chunk_idxs, mat = _stream_chunk_vectors(count, rows_iter)
+            from council import vector_mmap
+
+            mapped = vector_mmap.load_channel("presse", version, model=MODEL)
+            if mapped is not None:
+                ids, chunk_idxs, mat = mapped
+            else:
+                count, rows_iter = store.iter_presse_embeddings()
+                ids, chunk_idxs, mat = _stream_chunk_vectors(count, rows_iter)
             _presse_matrix_cache = (version, ids, chunk_idxs, mat)
             return ids, chunk_idxs, mat
         import numpy as np
@@ -1035,8 +1053,14 @@ def _anlage_matrix(store):
         if cache is not None and cache[0] == version:
             return cache[1], cache[2], cache[3]
         if hasattr(store, "iter_anlage_embeddings"):
-            count, rows_iter = store.iter_anlage_embeddings()
-            ids, chunk_idxs, mat = _stream_chunk_vectors(count, rows_iter)
+            from council import vector_mmap
+
+            mapped = vector_mmap.load_channel("anlagen", version, model=MODEL)
+            if mapped is not None:
+                ids, chunk_idxs, mat = mapped
+            else:
+                count, rows_iter = store.iter_anlage_embeddings()
+                ids, chunk_idxs, mat = _stream_chunk_vectors(count, rows_iter)
             _anlage_matrix_cache = (version, ids, chunk_idxs, mat)
             return ids, chunk_idxs, mat
         import numpy as np
@@ -1176,8 +1200,14 @@ def _wb_matrix(store):
         if cache is not None and cache[0] == version:
             return cache[1], cache[2]
         if hasattr(store, "iter_wortbeitraege_embeddings"):
-            count, rows_iter = store.iter_wortbeitraege_embeddings()
-            ids, mat = _stream_vectors(count, rows_iter)
+            from council import vector_mmap
+
+            mapped = vector_mmap.load_channel("wortbeitraege", version, model=MODEL)
+            if mapped is not None:
+                ids, mat = mapped
+            else:
+                count, rows_iter = store.iter_wortbeitraege_embeddings()
+                ids, mat = _stream_vectors(count, rows_iter)
         else:
             import numpy as np
 

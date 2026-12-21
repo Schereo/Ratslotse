@@ -365,6 +365,7 @@ class PresseMixin(StoreBasis):
 
     def replace_presse_embeddings(self, press_id: int, text_hash: str,
                                   chunks: list[tuple[str, bytes]]) -> None:
+        from council.vector_mmap import bump_generation
         with self._conn:
             self._conn.execute(
                 "DELETE FROM council_press_embeddings WHERE press_id = ?", (press_id,))
@@ -373,6 +374,7 @@ class PresseMixin(StoreBasis):
                 "(press_id, chunk_idx, text_hash, chunk_text, vector) VALUES (?, ?, ?, ?, ?)",
                 [(press_id, i, text_hash, t, v) for i, (t, v) in enumerate(chunks)],
             )
+            bump_generation(self._conn, "presse", -1)
 
     def get_presse_embeddings(self) -> list:
         return self._conn.execute(
@@ -449,5 +451,5 @@ class PresseMixin(StoreBasis):
 
     def presse_embeddings_version(self) -> tuple:
         count = self._conn.execute("SELECT COUNT(*) FROM council_press_embeddings").fetchone()[0]
-        data_version = self._conn.execute("PRAGMA data_version").fetchone()[0]
-        return (count, data_version)
+        from council.vector_mmap import read_generation
+        return read_generation(self._conn, "presse", (count,))
