@@ -434,6 +434,15 @@ seit dem letzten Überwachungsjob. Das verhindert Meldungen über dieselben
 Einträge an mehreren Tagen. Die Kennzahlen
 (`daten_…`) stehen auch ohne Meldung unter *Betrieb → Cron-Jobs*.
 
+### Ressourcen- und Performance-Messung
+
+Seit 12/2026 erfasst der laufende Web-Dienst seinen Ressourcenverbrauch automatisch ohne eigene Crontab-Zeile (`kern/system_metrics.py`, `web/backend/app/system_monitor.py`):
+
+- **Minütliche Messpunkte (`system_samples`):** Host-RAM/Swap (`/proc/meminfo`), Cgroup-v2-Grenzen und Throttling (`/proc/self/cgroup` → Dienst-Unit bzw. Container-Wurzel unter `/sys/fs/cgroup`, plus Incus-Dev-Container unter `lxc.payload.*`), CPU inkl. `iowait`/`steal`, Load, PSI (`/proc/pressure/*`), Plattenplatz, Datenbank-/WAL-Größen, Summen und Top-Prozesse je Gruppe (`api`, `frontend`, `cron`, `dev`, `proxy`) sowie API-Interna (geladene ONNX-Modelle, getrennte Vektor- und Chunk-Text-Größen der Embedding-Matrizen, `response_cache`, `qa`-Caches, Threads, offene Dateideskriptoren, `io_read_mb`/`io_write_mb`). Auf macOS fällt die Erfassung sauber auf Prozesswerte zurück.
+- **Anfrage-Telemetrie (`request_metrics_hourly`, `slow_requests`):** Eine rohe ASGI-Middleware (`AnfrageMessung`, ohne SSE-Pufferung) zählt je parametrisierter Route Statusklassen (2xx/4xx/5xx), Antwortgröße, Solo-Prozess-CPU (nur bei einzeln laufenden Nicht-Stream-Anfragen) und 16 Latenz-Buckets (p50/p95 über beliebige Fenster, Streams getrennt vom Intervall-p95); einzelne langsame Anfragen (`≥ 500 ms`, bei Streams bis zum ersten `data:`-Chunk `≥ 2000 ms`) werden als die 20 langsamsten je Minute mitgeführt.
+- **Cron-Jobs (`job_runs`):** `run_guarded` (`kern/alerts.py`) protokolliert automatisch `max_rss_mb` und `cpu_s` je Lauf.
+- **Auswertung:** Im Admin-Panel unter *Betrieb → System* (`GET /api/admin/system`, inkl. JSON-Export) oder direkt per SSH mit `python scripts/system_diagnose.py --live --hours 24` (`--json`, `--record`). Aufbewahrung: Messpunkte und langsame Anfragen 14 Tage, stündliche Routen-Histogramme 30 Tage.
+
 ---
 
 ## Ops-Workflows (manuell auslösbar)
@@ -1136,6 +1145,7 @@ sind.
 | `ARCHIV_DIR` | Ordner des Archivs der gesicherten Quelldateien (`council/archiv.py`) | nein | `data/archiv` |
 | `REGIONALSTATISTIK_USER` / `REGIONALSTATISTIK_PASSWORD` | Konto bei der Regionalstatistik für `scripts/ingest_regionalstatistik.py` | nur für diesen Ingest | — |
 | `FASTEMBED_CACHE_PATH` | Persistenter Modell-Cache von fastembed (ohne ihn liegt er im Temp-Verzeichnis und ist nach einem Neustart weg) — von der Bibliothek selbst gelesen, nicht vom Repo-Code | nein | Vorgabe der Bibliothek |
+| `API_PORT` | Port der jeweiligen Blau/Grün-API-Farbe (`8001` = `blau`, `8002` = `gruen`, sonst `standalone`); wird von den Unit-Dateien unter `/etc/ratslotse/` gesetzt und von `kern/system_metrics.py` für die Farbzuordnung gelesen | nein | nicht gesetzt |
 
 ### Wahlen
 
