@@ -6809,6 +6809,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ready */
+        get: operations["ready_api_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/shared-notes": {
         parameters: {
             query?: never;
@@ -23788,6 +23805,17 @@ export interface components {
             /** Vote */
             vote: string | null;
         };
+        /** Ready */
+        Ready: {
+            /** Local Fallback Loaded */
+            local_fallback_loaded: boolean;
+            /** Ml Ready */
+            ml_ready: boolean;
+            /** Status */
+            status: string;
+            /** Warmup Done */
+            warmup_done: boolean;
+        };
         /** RecoveryIn */
         RecoveryIn: {
             /** Key Version */
@@ -35422,6 +35450,26 @@ export interface operations {
             };
         };
     };
+    ready_api_ready_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ready"];
+                };
+            };
+        };
+    };
     list_shared_api_shared_notes_get: {
         parameters: {
             query?: {
@@ -37842,4 +37890,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: d8f8dd49c93ca9f822855e8b371a08734e49b4b4d2dc14771262465f5d817ca0
+// vertrag-sha256: 2b874a4ab0ee0f532d468bc61c4acf4c5dea1b7416f77af940317fce4a9432d5

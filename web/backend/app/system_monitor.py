@@ -749,6 +749,14 @@ _sampler = _SystemSampler()
 _live_state = HostCollectorState()
 _live_lock = threading.Lock()
 _warmup_active = False
+_warmup_lock = threading.Lock()
+_warmup_state: dict[str, Any] = {
+    "warmup_done": False,
+    "ok": False,
+    "ml_ready": False,
+    "local_fallback_loaded": False,
+    "error": None,
+}
 
 
 def start() -> None:
@@ -763,6 +771,42 @@ def notify_warmup_started() -> None:
     """Mark background model warmup active so Solo-CPU ignores warmup threads."""
     global _warmup_active
     _warmup_active = True
+    with _warmup_lock:
+        _warmup_state.update(
+            {
+                "warmup_done": False,
+                "ok": False,
+                "ml_ready": False,
+                "local_fallback_loaded": False,
+                "error": None,
+            }
+        )
+
+
+def record_warmup_result(
+    *,
+    ok: bool,
+    ml_ready: bool,
+    local_fallback_loaded: bool,
+    error: str | None = None,
+) -> None:
+    """Record the outcome of the background startup warmup for ``/api/ready``."""
+    with _warmup_lock:
+        _warmup_state.update(
+            {
+                "warmup_done": True,
+                "ok": bool(ok),
+                "ml_ready": bool(ml_ready),
+                "local_fallback_loaded": bool(local_fallback_loaded),
+                "error": error,
+            }
+        )
+
+
+def warmup_status() -> dict[str, Any]:
+    """Return a thread-safe shallow copy of the startup warmup state."""
+    with _warmup_lock:
+        return dict(_warmup_state)
 
 
 def notify_warmup_done() -> None:
