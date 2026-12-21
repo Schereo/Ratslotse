@@ -3,13 +3,14 @@ metadata, pinned Lotti context, and flag gating."""
 from __future__ import annotations
 
 import sys
+from collections import Counter
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "web" / "backend"))
 
-from council import akte_suche, matters, page_context, themenakten
+from council import akte_suche, matters, page_context, themenakten, themenakten_grundlage
 from council.store import CouncilStore
 
 
@@ -438,6 +439,14 @@ def test_chapters_name_a_source_for_every_statement():
                        for st in shift.steps if not (st.ksinr and st.page) and not st.source_url]
         fehler += [f"{dossier.key}: block {b.title!r} points to chapter {b.chapter!r}, which does not exist"
                    for b in dossier.public_blocks if b.chapter and b.chapter not in kapitel]
+        # A position by hand names its pages and a party the register knows.
+        for stance in dossier.stances:
+            if not stance.sources or any(not (k and seite) for k, seite in stance.sources):
+                fehler.append(f"{dossier.key}/{stance.party}: the position needs (ksinr, page) for its statements")
+            if themenakten_grundlage._partei(stance.party) != stance.party:
+                fehler.append(f"{dossier.key}/{stance.party}: not a party label of council.parties")
+        doppelt = [p for p, n in Counter(s.party for s in dossier.stances).items() if n > 1]
+        fehler += [f"{dossier.key}/{p}: two positions for one party" for p in doppelt]
         # A place drawn by hand is an outline in Oldenburg, written as (lon, lat).
         if dossier.site and (len(dossier.site) < 3 or any(
                 not (8.0 < lon < 8.4 and 53.0 < lat < 53.3) for lon, lat in dossier.site)):

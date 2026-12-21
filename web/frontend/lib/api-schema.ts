@@ -5556,6 +5556,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/themenakte/{key}/stimmen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Themenakte Stimmen
+         * @description Every position of every party and group on a topic page, across all
+         *     debates of its reading register — the page carries the three newest per
+         *     party and fetches the rest when someone unfolds one (the Stadion has
+         *     about 500 lines).
+         *
+         *     Public like the page: only debates with public minutes. The lines are
+         *     generated summaries and marked as such there.
+         */
+        get: operations["themenakte_stimmen_api_council_themenakte__key__stimmen_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/trends": {
         parameters: {
             query?: never;
@@ -26186,6 +26212,21 @@ export interface components {
             /** Description */
             description: string;
             /**
+             * ThemenakteParteien
+             * @description „Stimmen aus dem Rat“: the parties and groups across all debates of
+             *     the reading register (``debatten``, ``von``–``bis`` as years).
+             */
+            fraktionen: {
+                /** Bis */
+                bis: string;
+                /** Debatten */
+                debatten: number;
+                /** Gruppen */
+                gruppen: components["schemas"]["ThemenaktePartei"][];
+                /** Von */
+                von: string;
+            } | null;
+            /**
              * ThemenakteGrundlage
              * @description What the page was written from: the size of the reading register of
              *     its dossier (``council/themenakten_grundlage.py``). ``seiten_gelesen``
@@ -26623,6 +26664,97 @@ export interface components {
             vote_label: string | null;
         };
         /**
+         * ThemenaktePartei
+         * @description One party or group on a topic page: in how many debates it spoke
+         *     (``anzahl``, ``von``–``bis`` as years), its position by hand where the
+         *     dossier has one, and its newest lines. ``weitere``: how many more lines
+         *     ``GET …/themenakte/{key}/stimmen`` holds.
+         */
+        ThemenaktePartei: {
+            /** Anzahl */
+            anzahl: number;
+            /** Bis */
+            bis: string;
+            /**
+             * ThemenakteParteiHaltung
+             * @description A party's position across the years, written by hand, with the pages
+             *     of the minutes it rests on.
+             */
+            haltung: {
+                /** Quellen */
+                quellen: components["schemas"]["ThemenakteQuelle"][];
+                /** Text */
+                text: string;
+            } | null;
+            /** Key */
+            key: string;
+            /** Party */
+            party: string;
+            /** Von */
+            von: string;
+            /** Weitere */
+            weitere: number;
+            /** Zeilen */
+            zeilen: components["schemas"]["ThemenakteParteiZeile"][];
+        };
+        /**
+         * ThemenakteParteiHaltung
+         * @description A party's position across the years, written by hand, with the pages
+         *     of the minutes it rests on.
+         */
+        ThemenakteParteiHaltung: {
+            /** Quellen */
+            quellen: components["schemas"]["ThemenakteQuelle"][];
+            /** Text */
+            text: string;
+        };
+        /**
+         * ThemenakteParteiZeile
+         * @description One position of a party in one debate, as the reading register notes
+         *     it (a generated summary). ``als``: the name of that day where the party
+         *     sat in a group of several ("CDU/FW-BFO"). ``href`` is the agenda item,
+         *     ``protokoll_href`` the page of the minutes where the debate begins.
+         */
+        ThemenakteParteiZeile: {
+            /** Als */
+            als: string | null;
+            /** Committee */
+            committee: string;
+            /** Date */
+            date: string;
+            /** Href */
+            href: string;
+            /** Protokoll Href */
+            protokoll_href: string;
+            /** Satz */
+            satz: string;
+        };
+        /**
+         * ThemenakteParteiZeilen
+         * @description All lines of one party, newest first.
+         */
+        ThemenakteParteiZeilen: {
+            /** Key */
+            key: string;
+            /** Zeilen */
+            zeilen: components["schemas"]["ThemenakteParteiZeile"][];
+        };
+        /**
+         * ThemenakteParteien
+         * @description „Stimmen aus dem Rat“: the parties and groups across all debates of
+         *     the reading register (``debatten``, ``von``–``bis`` as years).
+         */
+        ThemenakteParteien: {
+            /** Bis */
+            bis: string;
+            /** Debatten */
+            debatten: number;
+            /** Gruppen */
+            gruppen: components["schemas"]["ThemenaktePartei"][];
+            /** Von */
+            von: string;
+        };
+        /**
          * ThemenaktePhase
          * @description One step on the track "where the project stands". ``erreicht``: its
          *     decision is public and accepted, or — outside the council — its date has
@@ -26691,6 +26823,14 @@ export interface components {
             time: string | null;
             /** Top */
             top: string;
+        };
+        /**
+         * ThemenakteStimmen
+         * @description Every line of every party and group on a topic page.
+         */
+        ThemenakteStimmen: {
+            /** Gruppen */
+            gruppen: components["schemas"]["ThemenakteParteiZeilen"][];
         };
         /**
          * ThemenakteStreitSeite
@@ -34194,6 +34334,37 @@ export interface operations {
             };
         };
     };
+    themenakte_stimmen_api_council_themenakte__key__stimmen_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThemenakteStimmen"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     trends_api_council_trends_get: {
         parameters: {
             query?: never;
@@ -38716,4 +38887,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: a595ef371b356e39e41e5ce036a1ee027dd5b9dcadbf3fdf1ff60535ab45bea2
+// vertrag-sha256: d802cd817d58cb6e1afcbeab1d39dee18923b918faf54bd84a1b90c995da8943

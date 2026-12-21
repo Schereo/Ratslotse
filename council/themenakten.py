@@ -65,6 +65,7 @@ from council.themenakten_modell import (  # noqa: F401 — re-exported: callers 
     Dispute,
     DisputeSide,
     DisputeVoice,
+    PartyStance,
     DossierImage,
     DossierScope,
     Fact,
@@ -3272,7 +3273,8 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         | {fact.ksinr for fact in dossier.facts if fact.ksinr}
         | {src.ksinr for ch in dossier.chapters for src in ch.sources if src.ksinr}
         | {d.ksinr for d in dossier.disputes}
-        | {st.ksinr for sh in dossier.shifts for st in sh.steps if st.ksinr})
+        | {st.ksinr for sh in dossier.shifts for st in sh.steps if st.ksinr}
+        | {k for stance in dossier.stances for k, _ in stance.sources})
     _minutes_urls = store.protokoll_urls_fuer(list(_minutes_ksinrs)) if _minutes_ksinrs else {}
 
     def _minutes_source(ksinr: int, page: int = 0) -> dict[str, str] | None:
@@ -3493,6 +3495,37 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
             "seiten": seiten_out,
         })
 
+    # Who said what across all sessions: per party and group the lines of
+    # the reading register (generated), and above them the position written
+    # by hand, where the dossier has one — with the pages of the minutes it
+    # rests on. A hand-written position stands only while all its minutes are
+    # public. The page carries the newest lines; the rest is fetched.
+    haltungen: dict[str, dict[str, Any]] = {}
+    for stance in dossier.stances:
+        quellen = [(_minutes_source(k, seite), seite) for k, seite in stance.sources]
+        if any(q is None for q, _ in quellen):
+            continue
+        haltungen[stance.party] = {
+            "text": stance.text,
+            "quellen": [{"label": f"{q['label'].partition(' · ')[2]} · S. {seite}", "href": q["href"]}
+                        for q, seite in quellen if q is not None],
+        }
+    gruppen_alle = themenakten_grundlage.party_lines(store, dossier.key, _public_templates(teilthemen))
+    fraktionen: dict[str, Any] | None = None
+    if gruppen_alle:
+        zeilen_alle = [z for g in gruppen_alle for z in g["zeilen"]]
+        fraktionen = {
+            "debatten": (themenakten_grundlage.counts(store, dossier.key, _public_templates(teilthemen)) or {}).get("debatten", 0),
+            "von": min(z["date"] for z in zeilen_alle)[:4],
+            "bis": max(z["date"] for z in zeilen_alle)[:4],
+            "gruppen": [{
+                "key": g["key"], "party": g["party"], "anzahl": g["anzahl"], "von": g["von"], "bis": g["bis"],
+                "haltung": haltungen.get(g["key"]),
+                "zeilen": g["zeilen"][:themenakten_grundlage.ZEILEN_VORAB],
+                "weitere": max(len(g["zeilen"]) - themenakten_grundlage.ZEILEN_VORAB, 0),
+            } for g in gruppen_alle],
+        }
+
     # What moved: every announcement of a date or figure as a stroke on one
     # scale. Date series of a page share their time axis, so two of them read
     # against each other; lengths start at zero. A step stands only with a
@@ -3621,6 +3654,7 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         "phasen": phasen,
         "kennzahlen": kennzahlen,
         "debatte": debatte,
+        "fraktionen": fraktionen,
         "streitpunkte": streitpunkte,
         "verschiebungen": verschiebungen,
         "zaehler": {
@@ -3638,6 +3672,15 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
 def _public_templates(teilthemen: list[dict[str, Any]]) -> set[str]:
     """The template numbers that stand publicly on the page."""
     return {str(e["template_number"]) for t in teilthemen for e in t["eintraege"] if e.get("template_number")}
+
+
+def party_lines(store: Any, scope: DossierScope) -> list[dict[str, Any]]:
+    """Every line of every party and group on the topic (the reading
+    register), for the page to unfold a party — the same public debates the
+    page counts."""
+    view = public_dossier_view(store, scope)
+    return [{"key": g["key"], "zeilen": g["zeilen"]}
+            for g in themenakten_grundlage.party_lines(store, scope.dossier.key, _public_templates(view["teilthemen"]))]
 
 
 def grundlage_lists(store: Any, scope: DossierScope) -> dict[str, list[dict[str, Any]]]:

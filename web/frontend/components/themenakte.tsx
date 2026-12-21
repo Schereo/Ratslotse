@@ -37,6 +37,10 @@ type Debatte = NonNullable<Themenakte["debatte"]>;
 type Fraktion = Debatte["gruppen"][number];
 type Beitrag = Fraktion["beitraege"][number];
 type Wortlaute = ApiAntwort<"/council/themenakte/{key}/debatte">;
+type Parteien = NonNullable<Themenakte["fraktionen"]>;
+type Partei = Parteien["gruppen"][number];
+type ParteiZeile = Partei["zeilen"][number];
+type StimmenListen = ApiAntwort<"/council/themenakte/{key}/stimmen">;
 type Fakt = Themenakte["steckbrief"][number];
 type Kapitel = Themenakte["kapitel"][number];
 type Zitat = Kapitel["teile"][number]["zeilen"][number]["quellen"][number];
@@ -593,13 +597,13 @@ function FraktionZeile({ g, offen, wortlaute, onToggle }: {
 /** The decisive debate, bundled by council group: where each group stood,
  *  and below it every speech. The short texts are the automatic summaries of
  *  the minutes (paraphrases, so no quotation marks); a speech opens to the
- *  passage of the minutes itself. */
-export function ThemenakteStimmen({ akte }: { akte: Themenakte }) {
-  const debatte = akte.debatte;
+ *  passage of the minutes itself. Folded below the parties across all
+ *  sessions: one debate alone looks as if the others had said nothing. */
+function DebatteBlock({ akte, debatte }: { akte: Themenakte; debatte: Debatte }) {
+  const [auf, setAuf] = useState(false);
   const [offen, setOffen] = useState<Set<number>>(new Set());
   const [wortlaute, setWortlaute] = useState<Map<number, string>>(new Map());
   const geholt = useRef(false);
-  if (!debatte || debatte.gruppen.length === 0) return null;
   const umschalten = (nr: number) => {
     setOffen((alt) => {
       const neu = new Set(alt);
@@ -616,13 +620,16 @@ export function ThemenakteStimmen({ akte }: { akte: Themenakte }) {
   };
   const n = debatte.anzahl;
   return (
-    <section aria-labelledby="themenakte-stimmen">
-      <AbschnittKopf id="themenakte-stimmen" icon={MessagesSquare}
-        angabe={`${debatte.source_label} · ${n === 1 ? "1 Wortbeitrag" : `${n} Wortbeiträge`}`}>
-        Stimmen aus dem Rat
-        <KiStern className={STERN} text="Die Kurztexte sind automatische Zusammenfassungen aus dem Protokoll, keine wörtlichen Zitate. Verbindlich ist das Protokoll im Ratsinfo." />
-      </AbschnittKopf>
-      <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+    <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+      <button type="button" onClick={() => setAuf((o) => !o)} aria-expanded={auf} aria-controls="themenakte-debatte"
+        className="group/deb flex min-h-11 w-full items-center gap-3 px-4 py-3.5 text-left outline-none transition-colors hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary aria-expanded:bg-primary/5 @3xl/thema:px-6">
+        <span className="min-w-0 flex-1">
+          <span className={cn("block text-quelle font-semibold", auf ? "text-primary" : "text-foreground group-hover/deb:text-primary")}>Die Debatte im Einzelnen</span>
+          <span className="mt-0.5 block font-mono text-meta text-muted-foreground">{debatte.source_label} · {n === 1 ? "1 Wortbeitrag" : `${n} Wortbeiträge`}</span>
+        </span>
+        <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", auf && "rotate-180 text-primary")} aria-hidden />
+      </button>
+      <div id="themenakte-debatte" hidden={!auf} className="border-t border-border">
         <ul className="divide-y divide-border">
           {debatte.gruppen.map((g) => (
             <FraktionZeile key={g.party} g={g} offen={offen} wortlaute={wortlaute} onToggle={umschalten} />
@@ -638,6 +645,153 @@ export function ThemenakteStimmen({ akte }: { akte: Themenakte }) {
           </span>
         </p>
       </div>
+    </div>
+  );
+}
+
+/** One position of a party in one debate: when and where on the left, the
+ *  sentence of the reading register on the right, with the agenda item and
+ *  the page of the minutes. */
+function ParteiZeileEintrag({ z }: { z: ParteiZeile }) {
+  return (
+    <li className="grid min-w-0 gap-x-6 gap-y-1 px-4 py-3 @3xl/thema:px-6 @4xl/thema:grid-cols-[24%_1fr]">
+      <p className="font-mono text-meta text-muted-foreground">
+        <span className="tabular-nums text-foreground">{datumKurz(z.date)}</span> · {z.committee}
+        {z.als && <span className="block">als {z.als}</span>}
+      </p>
+      <div className="min-w-0">
+        <p className="max-w-[75ch] text-pretty text-hinweis text-foreground">{z.satz}</p>
+        <p className="mt-1 flex flex-wrap gap-x-5">
+          <QuelleLink label="Tagesordnungspunkt" href={z.href} />
+          <QuelleLink label="Protokoll" href={z.protokoll_href} />
+        </p>
+      </div>
+    </li>
+  );
+}
+
+const PARTEI_ANFANG = 8;
+
+/** One party or group across all sessions: its name with the number of
+ *  debates and the years, then its position written by hand with the pages
+ *  of the minutes — or, where the page has none, its newest line. Unfolded:
+ *  every debate it spoke in, newest first. */
+function ParteiReihe({ g, zeilen, offen, onToggle }: {
+  g: Partei; zeilen: ParteiZeile[] | undefined; offen: boolean; onToggle: () => void;
+}) {
+  const [alle, setAlle] = useState(false);
+  const dot = parteiDot(g.party);
+  const id = `partei-${g.key.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+  const liste = zeilen ?? g.zeilen;
+  const gesamt = g.zeilen.length + g.weitere;
+  // A party with a single line and no position by hand shows that line.
+  const einzeln = !g.haltung && gesamt === 1;
+  const sichtbar = alle ? liste : liste.slice(0, PARTEI_ANFANG);
+  const erste = g.zeilen[0];
+  return (
+    <li className="min-w-0">
+      <div className="grid items-start gap-x-6 gap-y-2 px-4 py-4 @3xl/thema:px-6 @3xl/thema:py-5 @4xl/thema:grid-cols-[24%_1fr]">
+        <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 font-sans">
+          <span className="flex min-w-0 items-start gap-2 font-display text-lg font-bold leading-tight text-foreground">
+            <span aria-hidden className="mt-[0.45rem] h-2 w-2 shrink-0 rounded-full ring-1 ring-foreground/20" style={{ backgroundColor: dot.bg }} />
+            {g.party}
+          </span>
+          <span className="whitespace-nowrap font-mono text-meta font-normal text-muted-foreground @4xl/thema:basis-full">
+            {g.anzahl === 1 ? "1 Debatte" : `${g.anzahl} Debatten`} · {g.von === g.bis ? g.von : `${g.von}–${g.bis}`}
+          </span>
+        </h3>
+        <div className="min-w-0">
+          {g.haltung ? (
+            <>
+              <p className="max-w-[75ch] text-pretty text-[0.9375rem] leading-relaxed text-foreground @3xl/thema:text-quelle">{g.haltung.text}</p>
+              <p className="mt-1.5 flex flex-wrap gap-x-5">
+                {g.haltung.quellen.map((q) => <QuelleLink key={q.href} label={q.label} href={q.href} />)}
+              </p>
+            </>
+          ) : erste && (
+            <>
+              <p className="max-w-[75ch] text-pretty text-hinweis text-muted-foreground">
+                <span className="font-mono text-meta">{einzeln ? "" : "Zuletzt, "}{datumKurz(erste.date)} · {erste.committee}{erste.als ? ` · als ${erste.als}` : ""}:</span>{" "}
+                <span className="text-foreground">{erste.satz}</span>
+              </p>
+              {einzeln && (
+                <p className="mt-1 flex flex-wrap gap-x-5">
+                  <QuelleLink label="Tagesordnungspunkt" href={erste.href} />
+                  <QuelleLink label="Protokoll" href={erste.protokoll_href} />
+                </p>
+              )}
+            </>
+          )}
+          {!einzeln && (
+            <button type="button" onClick={onToggle} aria-expanded={offen} aria-controls={id}
+              className="mt-1.5 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-primary">
+              <ChevronDown className={cn("h-4 w-4 transition-transform", offen && "rotate-180")} aria-hidden />
+              {g.anzahl === 1 ? "Die Debatte" : `Alle ${g.anzahl} Debatten`}
+            </button>
+          )}
+        </div>
+      </div>
+      {!einzeln && (
+        <div id={id} hidden={!offen} className="border-t border-border/70 bg-muted/40">
+          <ul className="divide-y divide-border/70">
+            {sichtbar.map((z, i) => <ParteiZeileEintrag key={`${z.date}-${z.href}-${i}`} z={z} />)}
+          </ul>
+          {!alle && liste.length > PARTEI_ANFANG && (
+            <button type="button" onClick={() => setAlle(true)}
+              className="flex min-h-11 w-full items-center gap-2 border-t border-border/70 px-4 py-2.5 text-sm font-semibold text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary @3xl/thema:px-6">
+              <ChevronDown className="h-4 w-4" aria-hidden />
+              Alle {liste.length} zeigen
+            </button>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** Who said what — across every session of council and committees, not one
+ *  debate: per party and group the position over the years and, unfolded,
+ *  each debate it spoke in. The page carries the newest lines; the first
+ *  unfolding fetches the rest for all parties at once. Below, folded, the
+ *  decisive debate speech by speech. */
+export function ThemenakteStimmen({ akte }: { akte: Themenakte }) {
+  const parteien = akte.fraktionen;
+  const debatte = akte.debatte && akte.debatte.gruppen.length > 0 ? akte.debatte : null;
+  const [offen, setOffen] = useState<Set<string>>(new Set());
+  const [zeilen, setZeilen] = useState<Map<string, ParteiZeile[]>>(new Map());
+  const geholt = useRef(false);
+  if (!parteien && !debatte) return null;
+  const umschalten = (key: string) => {
+    setOffen((alt) => {
+      const neu = new Set(alt);
+      if (!neu.delete(key)) neu.add(key);
+      return neu;
+    });
+    if (geholt.current) return;
+    geholt.current = true;
+    api.get<StimmenListen>(`/council/themenakte/${encodeURIComponent(akte.key)}/stimmen`)
+      .then((d) => setZeilen(new Map(d.gruppen.map((g) => [g.key, g.zeilen]))))
+      .catch(() => { geholt.current = false; });
+  };
+  const angabe = parteien
+    ? `${parteien.debatten === 1 ? "1 Debatte" : `${zahl(parteien.debatten)} Debatten`} · ${parteien.von === parteien.bis ? parteien.von : `${parteien.von}–${parteien.bis}`}`
+    : undefined;
+  return (
+    <section aria-labelledby="themenakte-stimmen">
+      <AbschnittKopf id="themenakte-stimmen" icon={MessagesSquare} angabe={angabe}>
+        Stimmen aus dem Rat
+        <KiStern className={STERN} text="Die Sätze zu den einzelnen Debatten sind automatische Zusammenfassungen aus dem Protokoll, keine wörtlichen Zitate. Verbindlich ist das Protokoll im Ratsinfo." />
+      </AbschnittKopf>
+      {parteien && (
+        <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+          <ul className="divide-y divide-border">
+            {parteien.gruppen.map((g) => (
+              <ParteiReihe key={g.key} g={g} zeilen={zeilen.get(g.key)} offen={offen.has(g.key)} onToggle={() => umschalten(g.key)} />
+            ))}
+          </ul>
+        </div>
+      )}
+      {debatte && <DebatteBlock akte={akte} debatte={debatte} />}
     </section>
   );
 }

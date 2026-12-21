@@ -585,13 +585,29 @@ iOS-Schrift.
     Einheit, Annahmen stehen unter der Grafik, jede Kennzahl hat ihre
     Quellenzeile. Zwei Spalten ab `@3xl`, drei ab `@5xl`; eine dritte Kennzahl
     nimmt im Zweierraster die ganze letzte Zeile.
-  - **Stimmen aus dem Rat:** jeder Beitrag, gebündelt nach Fraktion und
+  - **Stimmen aus dem Rat** (Tim, 21.12.2026): die Parteien und Gruppen
+    **über alle Sitzungen** von Rat und Ausschüssen, nicht eine Debatte —
+    eine Sitzung allein sieht aus, als hätten die anderen nichts gesagt. Der
+    Kopf nennt Zahl der Debatten und die Jahre. Je Partei eine Zeile, die
+    mit den meisten Debatten zuerst: links Parteipunkt, Name, „27 Debatten ·
+    2013–2026“ in Mono; rechts die **Haltung über die Jahre**, von Hand
+    geschrieben (`Themenakte.stances`), jede Aussage mit Jahr und darunter
+    die Protokollseiten als Quellen. Wo die Akte keine Haltung hat, steht
+    dort die jüngste Zeile („Zuletzt, 30.09.2026 · Rat: …“). „Alle 27
+    Debatten“ klappt die Zeilen aus dem Lese-Register auf, die jüngste
+    zuerst: Datum und Gremium in Mono, bei einer Gruppe mehrerer Parteien
+    „als CDU/FW-BFO“, daneben der Satz und die Links zum Tagesordnungspunkt
+    und zum Protokoll; acht Zeilen, dann „Alle 27 zeigen“. Die Seite trägt
+    drei Zeilen je Partei, das erste Aufklappen lädt den Rest für alle. Die
+    Sätze je Debatte sind erzeugt, deshalb der KI-Stern im Kopf; die Haltung
+    ist es nicht. Verwaltung, Gäste und Einwohner stehen hier nicht.
+  - **Die Debatte im Einzelnen** steht zugeklappt unter den Parteien: jeder
+    Beitrag der einen kuratierten Debatte, gebündelt nach Fraktion und
     Gruppe. Eine leicht getönte Zeile trägt Parteipunkt, Gruppe, Haltung
     (`HALTUNG_BADGE`), Zahl der Beiträge und die kuratierte Position.
     Darunter je Rednerin oder Redner eine Zeile: Name und die automatische
     Zusammenfassung in zwei Zeilen, ohne Anführungszeichen. Ab `@4xl` stehen
-    Namen und Zusammenfassungen in den Spalten der Zeile darüber. Der
-    KI-Stern gehört zum Abschnittskopf. Ein Beitrag klappt zum ganzen Absatz
+    Namen und Zusammenfassungen in den Spalten der Zeile darüber. Ein Beitrag klappt zum ganzen Absatz
     „Im Protokoll“ auf, mit Link auf die Seite der Niederschrift; das
     Protokoll wird je Debatte einmal geladen. Der Absatz nutzt die ganze
     Zeile in `text-lese` und läuft ab `@4xl` und 400 Zeichen in zwei Spalten

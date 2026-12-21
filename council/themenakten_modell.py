@@ -310,6 +310,20 @@ class ShiftStep:
 
 
 @dataclass(frozen=True)
+class PartyStance:
+    """What one party or group said about the topic over the years, written
+    by hand in one to three sentences and checked at the minutes. ``party``
+    is the label ``council.parties.normalize_party`` gives ("Grüne", "SPD");
+    ``sources`` are (ksinr, page of the minutes) for every statement in the
+    text. The page shows it above the party's lines from the reading
+    register, which are generated; this text is not."""
+
+    party: str
+    text: str
+    sources: tuple[tuple[int, int], ...]
+
+
+@dataclass(frozen=True)
 class Shift:
     """A date or figure that was announced several times and moved ("Was
     sich verschoben hat"). ``kind`` "dates": each step is a stroke from the
@@ -373,6 +387,8 @@ class Themenakte:
     disputes: tuple[Dispute, ...] = ()
     #: Dates and figures that were announced several times and moved.
     shifts: tuple[Shift, ...] = ()
+    #: The parties' and groups' positions across all sessions, by hand.
+    stances: tuple[PartyStance, ...] = ()
     #: The place itself as a ring of (lon, lat) corners, drawn by hand where
     #: the geocoder's hit for the name is something else — for "Cäcilienbrücke"
     #: it found a law office named after the bridge. Replaces the outline of

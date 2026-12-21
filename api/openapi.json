@@ -44848,6 +44848,41 @@
             "title": "Description",
             "type": "string"
           },
+          "fraktionen": {
+            "description": "„Stimmen aus dem Rat“: the parties and groups across all debates of\nthe reading register (``debatten``, ``von``–``bis`` as years).",
+            "properties": {
+              "bis": {
+                "title": "Bis",
+                "type": "string"
+              },
+              "debatten": {
+                "title": "Debatten",
+                "type": "integer"
+              },
+              "gruppen": {
+                "items": {
+                  "$ref": "#/components/schemas/ThemenaktePartei"
+                },
+                "title": "Gruppen",
+                "type": "array"
+              },
+              "von": {
+                "title": "Von",
+                "type": "string"
+              }
+            },
+            "required": [
+              "debatten",
+              "von",
+              "bis",
+              "gruppen"
+            ],
+            "title": "ThemenakteParteien",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "grundlage": {
             "description": "What the page was written from: the size of the reading register of\nits dossier (``council/themenakten_grundlage.py``). ``seiten_gelesen``\ncounts pages with a text layer that the register covers, each distinct\npage once; ``seiten_doppelt`` are pages that repeat one of another\nattachment, ``seiten_ohne_text`` scans nobody could read. The three add\nup to ``seiten``.",
             "properties": {
@@ -45066,6 +45101,7 @@
           "phasen",
           "kennzahlen",
           "debatte",
+          "fraktionen",
           "streitpunkte",
           "verschiebungen",
           "zaehler",
@@ -45925,6 +45961,197 @@
         "title": "ThemenakteMeilenstein",
         "type": "object"
       },
+      "ThemenaktePartei": {
+        "description": "One party or group on a topic page: in how many debates it spoke\n(``anzahl``, ``von``–``bis`` as years), its position by hand where the\ndossier has one, and its newest lines. ``weitere``: how many more lines\n``GET …/themenakte/{key}/stimmen`` holds.",
+        "properties": {
+          "anzahl": {
+            "title": "Anzahl",
+            "type": "integer"
+          },
+          "bis": {
+            "title": "Bis",
+            "type": "string"
+          },
+          "haltung": {
+            "description": "A party's position across the years, written by hand, with the pages\nof the minutes it rests on.",
+            "properties": {
+              "quellen": {
+                "items": {
+                  "$ref": "#/components/schemas/ThemenakteQuelle"
+                },
+                "title": "Quellen",
+                "type": "array"
+              },
+              "text": {
+                "title": "Text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "quellen"
+            ],
+            "title": "ThemenakteParteiHaltung",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "party": {
+            "title": "Party",
+            "type": "string"
+          },
+          "von": {
+            "title": "Von",
+            "type": "string"
+          },
+          "weitere": {
+            "title": "Weitere",
+            "type": "integer"
+          },
+          "zeilen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteParteiZeile"
+            },
+            "title": "Zeilen",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "party",
+          "anzahl",
+          "von",
+          "bis",
+          "haltung",
+          "zeilen",
+          "weitere"
+        ],
+        "title": "ThemenaktePartei",
+        "type": "object"
+      },
+      "ThemenakteParteiHaltung": {
+        "description": "A party's position across the years, written by hand, with the pages\nof the minutes it rests on.",
+        "properties": {
+          "quellen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteQuelle"
+            },
+            "title": "Quellen",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "quellen"
+        ],
+        "title": "ThemenakteParteiHaltung",
+        "type": "object"
+      },
+      "ThemenakteParteiZeile": {
+        "description": "One position of a party in one debate, as the reading register notes\nit (a generated summary). ``als``: the name of that day where the party\nsat in a group of several (\"CDU/FW-BFO\"). ``href`` is the agenda item,\n``protokoll_href`` the page of the minutes where the debate begins.",
+        "properties": {
+          "als": {
+            "title": "Als",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "protokoll_href": {
+            "title": "Protokoll Href",
+            "type": "string"
+          },
+          "satz": {
+            "title": "Satz",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "committee",
+          "als",
+          "satz",
+          "href",
+          "protokoll_href"
+        ],
+        "title": "ThemenakteParteiZeile",
+        "type": "object"
+      },
+      "ThemenakteParteiZeilen": {
+        "description": "All lines of one party, newest first.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "zeilen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteParteiZeile"
+            },
+            "title": "Zeilen",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "zeilen"
+        ],
+        "title": "ThemenakteParteiZeilen",
+        "type": "object"
+      },
+      "ThemenakteParteien": {
+        "description": "„Stimmen aus dem Rat“: the parties and groups across all debates of\nthe reading register (``debatten``, ``von``–``bis`` as years).",
+        "properties": {
+          "bis": {
+            "title": "Bis",
+            "type": "string"
+          },
+          "debatten": {
+            "title": "Debatten",
+            "type": "integer"
+          },
+          "gruppen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenaktePartei"
+            },
+            "title": "Gruppen",
+            "type": "array"
+          },
+          "von": {
+            "title": "Von",
+            "type": "string"
+          }
+        },
+        "required": [
+          "debatten",
+          "von",
+          "bis",
+          "gruppen"
+        ],
+        "title": "ThemenakteParteien",
+        "type": "object"
+      },
       "ThemenaktePhase": {
         "description": "One step on the track \"where the project stands\". ``erreicht``: its\ndecision is public and accepted, or — outside the council — its date has\ncome; ``aktuell``: the last reached one. ``date_label`` of an open step\nis when it is expected, if known. ``href`` is a page of ours or, for a\nstep outside the council, the official page that reports it.",
         "properties": {
@@ -46092,6 +46319,23 @@
           "href"
         ],
         "title": "ThemenakteStation",
+        "type": "object"
+      },
+      "ThemenakteStimmen": {
+        "description": "Every line of every party and group on a topic page.",
+        "properties": {
+          "gruppen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteParteiZeilen"
+            },
+            "title": "Gruppen",
+            "type": "array"
+          }
+        },
+        "required": [
+          "gruppen"
+        ],
+        "title": "ThemenakteStimmen",
         "type": "object"
       },
       "ThemenakteStreitSeite": {
@@ -57533,6 +57777,49 @@
           }
         },
         "summary": "Themenakte Grundlage",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/themenakte/{key}/stimmen": {
+      "get": {
+        "description": "Every position of every party and group on a topic page, across all\ndebates of its reading register — the page carries the three newest per\nparty and fetches the rest when someone unfolds one (the Stadion has\nabout 500 lines).\n\nPublic like the page: only debates with public minutes. The lines are\ngenerated summaries and marked as such there.",
+        "operationId": "themenakte_stimmen_api_council_themenakte__key__stimmen_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThemenakteStimmen"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Themenakte Stimmen",
         "tags": [
           "council"
         ]

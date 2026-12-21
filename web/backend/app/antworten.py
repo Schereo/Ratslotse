@@ -5121,6 +5121,61 @@ class ThemenakteWortlaute(TypedDict):
     beitraege: list[ThemenakteWortlaut]
 
 
+class ThemenakteParteiZeile(TypedDict):
+    """One position of a party in one debate, as the reading register notes
+    it (a generated summary). ``als``: the name of that day where the party
+    sat in a group of several ("CDU/FW-BFO"). ``href`` is the agenda item,
+    ``protokoll_href`` the page of the minutes where the debate begins."""
+    date: str
+    committee: str
+    als: str | None
+    satz: str
+    href: str
+    protokoll_href: str
+
+
+class ThemenakteParteiHaltung(TypedDict):
+    """A party's position across the years, written by hand, with the pages
+    of the minutes it rests on."""
+    text: str
+    quellen: list[ThemenakteQuelle]
+
+
+class ThemenaktePartei(TypedDict):
+    """One party or group on a topic page: in how many debates it spoke
+    (``anzahl``, ``von``–``bis`` as years), its position by hand where the
+    dossier has one, and its newest lines. ``weitere``: how many more lines
+    ``GET …/themenakte/{key}/stimmen`` holds."""
+    key: str
+    party: str
+    anzahl: int
+    von: str
+    bis: str
+    haltung: ThemenakteParteiHaltung | None
+    zeilen: list[ThemenakteParteiZeile]
+    weitere: int
+
+
+class ThemenakteParteien(TypedDict):
+    """„Stimmen aus dem Rat“: the parties and groups across all debates of
+    the reading register (``debatten``, ``von``–``bis`` as years)."""
+    debatten: int
+    von: str
+    bis: str
+    gruppen: list[ThemenaktePartei]
+
+
+class ThemenakteParteiZeilen(TypedDict):
+    """All lines of one party, newest first."""
+    key: str
+    zeilen: list[ThemenakteParteiZeile]
+
+
+class ThemenakteStimmen(TypedDict):
+    """Every line of every party and group on a topic page."""
+    gruppen: list[ThemenakteParteiZeilen]
+
+
 class ThemenakteBild(TypedDict):
     """One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``."""
     nr: int
@@ -5282,6 +5337,7 @@ class ThemenakteDetail(TypedDict):
     phasen: list[ThemenaktePhase]
     kennzahlen: list[ThemenakteKennzahl]
     debatte: ThemenakteDebatte | None
+    fraktionen: ThemenakteParteien | None
     streitpunkte: list[ThemenakteStreitpunkt]
     verschiebungen: list[ThemenakteVerschiebung]
     zaehler: ThemenakteZaehler
