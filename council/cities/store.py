@@ -202,6 +202,22 @@ class CitiesStore:
             with self._conn:
                 yield self._conn
 
+    def meta_get(self, key: str) -> str | None:
+        row = self._conn.execute(
+            "SELECT value FROM meta WHERE key=?", (key,)).fetchone()
+        return str(row["value"]) if row else None
+
+    def meta_set(self, key: str, value: str) -> None:
+        with self._write() as conn:
+            conn.execute(
+                "INSERT INTO meta (key, value) VALUES (?, ?) "
+                "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                (key, value))
+
+    def meta_delete(self, key: str) -> None:
+        with self._write() as conn:
+            conn.execute("DELETE FROM meta WHERE key=?", (key,))
+
     # -------------------------------------------------------------- Schicht 0
 
     def put_raw_object(self, body_id: str, kind: str, oparl_id: str,
@@ -2123,6 +2139,122 @@ class CitiesStore:
                 "INSERT INTO neighbors (model, a_kind, a_id, b_kind, b_id, score, computed_at) "
                 "VALUES (?,?,?,?,?,?,?)",
                 [(model, a_kind, a_id, b_kind, b_id, score, now()) for b_kind, b_id, score in rows])
+
+    def replace_neighbors_batch(
+            self, model: str, a_kind: str,
+            batch: Sequence[tuple[str, Sequence[tuple[str, str, float]]]]) -> int:
+        if not batch:
+            return 0
+        stempel = now()
+        a_ids = [a_id for a_id, _ in batch]
+        inserts = [
+            (model, a_kind, a_id, b_kind, b_id, score, stempel)
+            for a_id, rows in batch
+            for b_kind, b_id, score in rows
+        ]
+        with self._write() as conn:
+            for start in range(0, len(a_ids), 500):
+                chunk = a_ids[start:start + 500]
+                marks = ",".join("?" * len(chunk))
+                conn.execute(
+                    f"DELETE FROM neighbors WHERE model=? AND a_kind=? AND a_id IN ({marks})",
+                    [model, a_kind, *chunk])
+            if inserts:
+                conn.executemany(
+                    "INSERT INTO neighbors (model, a_kind, a_id, b_kind, b_id, score, computed_at) "
+                    "VALUES (?,?,?,?,?,?,?)",
+                    inserts)
+        return len(inserts)
+
+    def neighbor_state(self, model: str) -> dict[str, tuple[str, str]]:
+        return {
+            r["object_id"]: (r["body_id"], r["vector_hash"])
+            for r in self._conn.execute(
+                "SELECT object_id, body_id, vector_hash FROM neighbor_vector_state WHERE model=?",
+                (model,))
+        }
+
+    def replace_neighbor_state(self, model: str,
+                               rows: Sequence[tuple[str, str, str]]) -> None:
+        with self._write() as conn:
+            conn.execute("DELETE FROM neighbor_vector_state WHERE model=?", (model,))
+            if rows:
+                conn.executemany(
+                    "INSERT INTO neighbor_vector_state (model, object_id, body_id, vector_hash) "
+                    "VALUES (?,?,?,?)",
+                    [(model, oid, body_id, vhash) for oid, body_id, vhash in rows])
+
+    def update_neighbor_state(self, model: str,
+                              upserts: Sequence[tuple[str, str, str]],
+                              deletes: Sequence[str]) -> None:
+        with self._write() as conn:
+            for start in range(0, len(deletes), 500):
+                chunk = deletes[start:start + 500]
+                marks = ",".join("?" * len(chunk))
+                conn.execute(
+                    f"DELETE FROM neighbor_vector_state WHERE model=? AND object_id IN ({marks})",
+                    [model, *chunk])
+            if upserts:
+                conn.executemany(
+                    "INSERT INTO neighbor_vector_state (model, object_id, body_id, vector_hash) "
+                    "VALUES (?,?,?,?) "
+                    "ON CONFLICT(model, object_id) DO UPDATE SET "
+                    "  body_id=excluded.body_id, vector_hash=excluded.vector_hash",
+                    [(model, oid, body_id, vhash) for oid, body_id, vhash in upserts])
+
+    def neighbor_count(self, model: str, a_kind: str = "paper") -> int:
+        row = self._conn.execute(
+            "SELECT COUNT(*) AS n FROM neighbors WHERE model=? AND a_kind=?",
+            (model, a_kind)).fetchone()
+        return int(row["n"])
+
+    def neighbors_referencing(self, model: str, a_kind: str,
+                              b_ids: Sequence[str]) -> set[str]:
+        out: set[str] = set()
+        for start in range(0, len(b_ids), 500):
+            chunk = b_ids[start:start + 500]
+            marks = ",".join("?" * len(chunk))
+            for r in self._conn.execute(
+                f"SELECT DISTINCT a_id FROM neighbors WHERE model=? AND a_kind=? AND b_id IN ({marks})",
+                [model, a_kind, *chunk]):
+                out.add(r["a_id"])
+        return out
+
+    def neighbors_for_sources(
+            self, model: str, a_kind: str,
+            a_ids: Sequence[str]) -> dict[str, list[tuple[str, str, float]]]:
+        out: dict[str, list[tuple[str, str, float]]] = {}
+        for start in range(0, len(a_ids), 500):
+            chunk = a_ids[start:start + 500]
+            marks = ",".join("?" * len(chunk))
+            for r in self._conn.execute(
+                f"SELECT a_id, b_kind, b_id, score FROM neighbors "
+                f"WHERE model=? AND a_kind=? AND a_id IN ({marks})",
+                [model, a_kind, *chunk]):
+                out.setdefault(r["a_id"], []).append((r["b_kind"], r["b_id"], float(r["score"])))
+        return out
+
+    def delete_neighbors_for_sources(self, model: str, a_kind: str,
+                                     a_ids: Sequence[str]) -> None:
+        if not a_ids:
+            return
+        with self._write() as conn:
+            for start in range(0, len(a_ids), 500):
+                chunk = a_ids[start:start + 500]
+                marks = ",".join("?" * len(chunk))
+                conn.execute(
+                    f"DELETE FROM neighbors WHERE model=? AND a_kind=? AND a_id IN ({marks})",
+                    [model, a_kind, *chunk])
+
+    def neighbor_thresholds(self, model: str,
+                            a_kind: str = "paper") -> dict[str, tuple[int, float]]:
+        return {
+            r["a_id"]: (int(r["n"]), float(r["min_score"]))
+            for r in self._conn.execute(
+                "SELECT a_id, COUNT(*) AS n, MIN(score) AS min_score "
+                "FROM neighbors WHERE model=? AND a_kind=? GROUP BY a_id",
+                (model, a_kind))
+        }
 
     def neighbors(self, a_kind: str, a_id: str, model: str, limit: int = 8,
                   exclude_body: str | None = None) -> list[dict]:

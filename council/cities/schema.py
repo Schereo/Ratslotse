@@ -25,7 +25,7 @@ frische Datenbank entsteht aus ``SCHEMA``, eine gewachsene aus
 """
 from __future__ import annotations
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 12
 
 SCHEMA = """
 -- ---------------------------------------------------------------- Schicht 0
@@ -268,6 +268,15 @@ CREATE TABLE IF NOT EXISTS neighbors (
     PRIMARY KEY (model, a_kind, a_id, b_kind, b_id)
 );
 CREATE INDEX IF NOT EXISTS idx_neighbors_a ON neighbors(a_kind, a_id, score);
+CREATE INDEX IF NOT EXISTS idx_neighbors_b ON neighbors(model, a_kind, b_id);
+
+CREATE TABLE IF NOT EXISTS neighbor_vector_state (
+    model       TEXT NOT NULL,
+    object_id   TEXT NOT NULL,
+    body_id     TEXT NOT NULL,
+    vector_hash TEXT NOT NULL,
+    PRIMARY KEY (model, object_id)
+);
 
 CREATE VIRTUAL TABLE IF NOT EXISTS papers_fts USING fts5(
     paper_id UNINDEXED,
@@ -671,6 +680,18 @@ MIGRATIONS: list[tuple[int, str]] = [
         reason      TEXT,
         since       TEXT NOT NULL,
         checked_at  TEXT NOT NULL
+    );
+    """),
+    # 12 — Rückwärts-Index für Nachbarschaften und Vektor-Zustandstabelle für
+    # inkrementelle Nachbarschafts-Updates.
+    (12, """
+    CREATE INDEX IF NOT EXISTS idx_neighbors_b ON neighbors(model, a_kind, b_id);
+    CREATE TABLE IF NOT EXISTS neighbor_vector_state (
+        model       TEXT NOT NULL,
+        object_id   TEXT NOT NULL,
+        body_id     TEXT NOT NULL,
+        vector_hash TEXT NOT NULL,
+        PRIMARY KEY (model, object_id)
     );
     """),
 ]

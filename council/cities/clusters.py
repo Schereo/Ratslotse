@@ -171,6 +171,43 @@ def _gruppen(naehe: np.ndarray, schwelle: float) -> list[list[int]]:
     return [g for g in gruppen.values() if len(g) >= MIN_MITGLIEDER]
 
 
+def _gruppen_blockweise(matrix: np.ndarray, schwelle: float,
+                        block_size: int = 256) -> list[list[int]]:
+    """Zusammenhangskomponenten über der Schwelle — blockweise ohne N×N-Matrix.
+
+    Liefert exakt dieselben Komponenten in derselben ``(i, j)``-Reihenfolge wie
+    ``_gruppen(matrix @ matrix.T, schwelle)``, hält aber nur je einen Block von
+    ``block_size`` Zeilen im Speicher.
+    """
+    import numpy as np_
+
+    n = matrix.shape[0]
+    eltern = list(range(n))
+
+    def wurzel(x: int) -> int:
+        while eltern[x] != x:
+            eltern[x] = eltern[eltern[x]]
+            x = eltern[x]
+        return x
+
+    for start in range(0, n, block_size):
+        end = min(start + block_size, n)
+        block = matrix[start:end] @ matrix[start:].T
+        for bi in range(end - start):
+            i = start + bi
+            nachbarn = np_.nonzero(block[bi, bi + 1:] >= schwelle)[0]
+            for versatz in nachbarn:
+                j = i + 1 + int(versatz)
+                wi, wj = wurzel(i), wurzel(j)
+                if wi != wj:
+                    eltern[wj] = wi
+
+    gruppen: dict[int, list[int]] = {}
+    for i in range(n):
+        gruppen.setdefault(wurzel(i), []).append(i)
+    return [g for g in gruppen.values() if len(g) >= MIN_MITGLIEDER]
+
+
 def build_clusters(main: CitiesStore, model: str = EMBED_MODEL,
                    threshold: float = IDEA_THRESHOLD,
                    version: str = CLUSTER_VERSION) -> dict:
@@ -197,9 +234,8 @@ def build_clusters(main: CitiesStore, model: str = EMBED_MODEL,
         return {"ideas": len(kennungen), "clusters": 0, "members": 0}
     matrix = np.frombuffer(roh, dtype=np.float32).reshape(len(kennungen), -1)
     logger.info("%s Ideen, %s Dimensionen — Nähe rechnen", *matrix.shape)
-    naehe = matrix @ matrix.T
 
-    gruppen = _gruppen(naehe, threshold)
+    gruppen = _gruppen_blockweise(matrix, threshold)
     einordnung = main.annotations_for("classify", "2")
     instrumente = [_instrument_norm((einordnung.get(k) or {}).get("instrument"))
                    for k in kennungen]
@@ -329,8 +365,8 @@ def gleiche_ideen_vereinen(gruppen: list[list[int]], matrix: np.ndarray,
         typisch.append(instrumente[bester])
         menge.append({instrumente[i] for i in g if instrumente[i]})
     m = np_.vstack(mitten)
-    naehe = m @ m.T
-    eltern = list(range(len(gruppen)))
+    n_gruppen = len(gruppen)
+    eltern = list(range(n_gruppen))
 
     def wurzel(x: int) -> int:
         while eltern[x] != x:
@@ -338,13 +374,18 @@ def gleiche_ideen_vereinen(gruppen: list[list[int]], matrix: np.ndarray,
             x = eltern[x]
         return x
 
-    for a in range(len(gruppen)):
-        for b in np_.nonzero(naehe[a, a + 1:] >= ab)[0]:
-            b = a + 1 + int(b)
-            if (typisch[a] and typisch[a] in menge[b]) or (typisch[b] and typisch[b] in menge[a]):
-                wa, wb = wurzel(a), wurzel(b)
-                if wa != wb:
-                    eltern[wb] = wa
+    block_size = 256
+    for start in range(0, n_gruppen, block_size):
+        end = min(start + block_size, n_gruppen)
+        block = m[start:end] @ m[start:].T
+        for ba in range(end - start):
+            a = start + ba
+            for versatz in np_.nonzero(block[ba, ba + 1:] >= ab)[0]:
+                b = a + 1 + int(versatz)
+                if (typisch[a] and typisch[a] in menge[b]) or (typisch[b] and typisch[b] in menge[a]):
+                    wa, wb = wurzel(a), wurzel(b)
+                    if wa != wb:
+                        eltern[wb] = wa
     vereint: dict[int, list[int]] = {}
     for gi, g in enumerate(gruppen):
         vereint.setdefault(wurzel(gi), []).extend(g)
