@@ -141,8 +141,8 @@ def test_buendel_traegt_keinen_einzel_kurztext(store, monkeypatch):
 
 
 def test_buendel_traegt_volle_inhalte(store, monkeypatch):
-    """Die Bündel-Mail ist keine Linkliste: Sie erklärt, warum gebündelt wird,
-    und jeder Posten steht mit dem vollen Inhalt seiner Einzel-Mail darin."""
+    """Die Bündel-Mail ist keine Linkliste: Jeder Posten steht mit dem vollen
+    Inhalt seiner Einzel-Mail darin."""
     owner = _konto(store)
     raus: list[str] = []
     monkeypatch.setattr(
@@ -157,7 +157,6 @@ def test_buendel_traegt_volle_inhalte(store, monkeypatch):
     notify.zustellen(store, jetzt=jetzt)
 
     buendel = raus[-1]
-    assert "Damit dein Postfach ruhig bleibt" in buendel
     for i in (1, 2):
         assert f"M {i}" in buendel                        # Titel als Überschrift …
         assert f"<p>Inhalt der Meldung {i}</p>" in buendel  # … samt vollem Körper
@@ -656,7 +655,10 @@ def test_ergebnis_meldung_nennt_das_sitzungsdatum(store, monkeypatch, tmp_path):
     p = posten[0]
     assert p["kind"] == "n3_result"
     assert p["title"] == "Radweg Nadorster Straße: angenommen"
-    assert "Verkehrsausschuss am 8. Juni" in p["body_html"]      # Datum steht drin
+    assert "Verkehrsausschuss" in p["body_html"] and "8. Juni" in p["body_html"]   # Datum steht drin
+    # Auch im Bündel: Dort fällt der Eröffnungssatz sonst weg.
+    from kern import digest_email
+    assert "vom <b>8. Juni" in digest_email.buendel([p, p])
     assert "mehrheitlich" in p["body_html"] and "11 dagegen" in p["body_html"]
     assert p["url"].startswith("/council/decision?id=")           # Grenze 4
 
@@ -718,10 +720,12 @@ def test_ein_protokoll_schub_wird_ein_brief(store, tmp_path):
     body = p["body_html"]
     # Beide Protokolle im Einleitungssatz, Themen als Gruppen, Tragweite führt.
     assert "Rat</b> vom 1. Juni" in body and "Stadtplanung und Bauen</b> vom 18. Juni" in body
-    assert body.index("Dein Thema · Stadion") < body.index("Dein Thema · Wärmeplanung")
+    assert body.index(">Stadion</span>") < body.index(">Wärmeplanung</span>")
     assert body.index("Stadionneubau") < body.index("Bürgschaft") < body.index("Parkplätze")
     assert "3 Beschlüsse" in body and "57,3 Mio. €" in body
-    assert "Im Rat am 1. Juni 2026 angenommen (mehrheitlich, 18 dagegen)" in body
+    # Zwei Sitzungen in einem Brief: An jedem Beschluss steht, woher er kommt.
+    assert body.count("Rat · 1.\u00a0Juni") == 3 and "18.\u00a0Juni" in body
+    assert "mehrheitlich, 18 dagegen" in body and "Abgelehnt" in body
     assert p["push_text"].startswith("Stadion: angenommen (18 dagegen) · Wärmeplanung: angenommen")
     assert "2 weitere aus 2 Protokollen" in p["push_text"]
     # Beide Sitzungen gelten als gemeldet — der zweite Lauf schweigt.
@@ -823,23 +827,21 @@ def test_vorabend_fuers_gremien_abo_bringt_die_tagesordnung(store, tmp_path):
     p = store.due_notifications(owner, "2999-01-01")[0]
     body = p["body_html"]
     assert p["title"] == "1. Dezember, 17:00 Uhr: Schulausschuss tagt"
-    # Kartentext vor Kurzfassung, Titel über jedem Satz.
-    assert "<b>Ö 3 · Haushalt 2027 - Teilhaushalt 12</b>\nDas Amt braucht 2027 rund 98 Mio. €." in body
-    assert "Kurzfassung 3." not in body
-    # Das Wichtigste: nur, was die Schwelle nimmt (45, 40) — in Tagesordnungs-Reihenfolge.
-    oben, unten = body.split("Alle Punkte", 1)
-    assert "Das Wichtigste" in oben
-    assert oben.index("<b>Ö 3 · ") < oben.index("<b>Ö 4 · ")
-    assert "<b>Ö 5 · " not in oben
-    # Unten vollständig, ohne Routine und ohne den nichtöffentlichen Teil.
+    # Kartentext vor Kurzfassung.
+    assert "Das Amt braucht 2027 rund" in body and "Kurzfassung 3." not in body
+    # Jeder inhaltliche Punkt genau einmal; das Wichtigste (45, 40) zuerst.
+    stellen = [body.index(f">{nr}</td>") for nr in ("Ö 3", "Ö 4", "Ö 2", "Ö 5", "Ö 7")]
+    assert stellen[:2] == sorted(stellen[:2]) and max(stellen[:2]) < min(stellen[2:])
     for nr in ("Ö 2", "Ö 3", "Ö 4", "Ö 5", "Ö 7"):
-        assert f"<b>{nr} · " in unten
+        assert body.count(f">{nr}</td>") == 1
     assert "Beschlussfähigkeit" not in body and "Sitzungstermine" not in body
     assert "gesperrte Information" not in body
-    assert "Tagesordnung ansehen" in body and "si0057" in body
+    assert "si0057" in body
+    # „Morgen“ stimmte nicht mehr, wenn die Zustellung in den Morgen rutscht.
+    assert "Dienstag, 1. Dezember" in body and "orgen" not in body
     assert "„Schulausschuss“ abonniert" in body
     # Der Push nennt die Sache, nicht noch einmal Datum und Ort — und ist Klartext.
-    assert p["push_text"].startswith("Ö 3 · Haushalt 2027")
+    assert p["push_text"].startswith("Haushalt 2027")
     assert '"Satzung' in p["push_text"] and "&quot;" not in p["push_text"]
     council.close()
 
@@ -857,8 +859,7 @@ def test_vorabend_ohne_saetze_zeigt_die_oeffentlichen_titel(store, tmp_path):
 
     assert vorabend(council, store, date(2026, 11, 30)) == 1
     body = store.due_notifications(owner, "2999-01-01")[0]["body_html"]
-    assert "<b>Ö 1 · Feststellung der Beschlussfähigkeit</b></div>" in body
-    assert "<b>Ö 7 · Finanzielle Bildung" in body
+    assert "Feststellung der Beschlussfähigkeit" in body and "Finanzielle Bildung" in body
     assert "gesperrte Information" not in body and "Das Wichtigste" not in body
     council.close()
 
@@ -877,11 +878,10 @@ def test_vorabend_zum_thema_nennt_titel_und_satz(store, tmp_path):
     assert vorabend(council, store, date(2026, 11, 30)) == 1
     p = store.due_notifications(owner, "2999-01-01")[0]
     assert p["title"] == "1. Dezember, 17:00 Uhr: Schulessen im Schulausschuss"
-    assert "Dein Thema · Schulessen" in p["body_html"]
-    assert "<b>Ö 4 · Änderung der &quot;Satzung über die Mittagsverpflegung&quot;</b>\nKurzfassung 4." \
-        in p["body_html"]
+    assert "<b>Schulessen</b>" in p["body_html"]
+    assert "&quot;Satzung über die Mittagsverpflegung&quot;" in p["body_html"]
     # Nur der getroffene Punkt, nicht die ganze Tagesordnung.
-    assert "Ö 3 · " not in p["body_html"]
+    assert ">Ö 4</td>" in p["body_html"] and ">Ö 3</td>" not in p["body_html"]
     assert p["url"].endswith("&top=%C3%96%204")
     council.close()
 
@@ -970,8 +970,8 @@ def test_wochenueberblick_fasst_die_woche_zusammen(store, tmp_path):
     assert "angenommen" in p["body_html"] and "abgelehnt" in p["body_html"]
     # Die Links müssen absolut sein: In einer E-Mail gibt es keine Basis,
     # gegen die ein relativer Pfad aufgelöst werden könnte.
-    assert 'href="https://' in p["body_html"]
-    assert 'href="/council' not in p["body_html"]
+    assert "href='https://" in p["body_html"]
+    assert "href='/council" not in p["body_html"]
     council.close()
 
 
@@ -1212,8 +1212,8 @@ def test_buendel_verlinkt_absolut(store, monkeypatch):
     notify.zustellen(store, jetzt=_zeit("2026-08-18", 9))
 
     buendel = raus[-1]
-    assert 'href="https://' in buendel, "Bündel-Links müssen absolut sein"
-    assert 'href="/council' not in buendel
+    assert "href='https://" in buendel, "Bündel-Links müssen absolut sein"
+    assert "href='/council" not in buendel
 
 
 def test_tagesordnungs_meldung_nennt_den_punkt(store):

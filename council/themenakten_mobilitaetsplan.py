@@ -49,11 +49,25 @@ _Q_PLAN = ChapterSource("plan", _M_PLAN, document_id=_PLAN, title="Mobilitätspl
 _Q_AUSWAHL = ChapterSource("auswahl", _M_AUSWAHL)
 _Q_STAND_2026 = ChapterSource("stand2026", _M_STAND_2026)
 
+# Both from the slides of the report of April 2026 (attachment to 26/0190):
+# the photo on the title slide and the map of the Wallring on slide 8, cut
+# out. The visualisations in the plan itself are only 308 pixels wide — too
+# coarse for the stage.
+_BILD_WALLRING = DossierImage(
+    _STAND_FOLIEN_2026, 1, "Foto: Bus, Autos und Radfahrende auf dem Wallring im Herbst",
+    clip=(0.3083, 0.5296, 0.6927, 0.8556), caption="Wallring")
+_BILD_KARTE = DossierImage(
+    _STAND_FOLIEN_2026, 8,
+    "Karte: der Wallring um die Innenstadt, für den das Umgestaltungskonzept erarbeitet wird",
+    clip=(0.0667, 0.2093, 0.4104, 0.9352), light=True,
+    credit="Karte: Stadt Oldenburg, Sachstandsbericht vom April 2026", caption="Karte")
+
 _KAPITEL = (
     Chapter(
         key="ziele",
         title="Ziele, Verkehrsmittel und Klima",
         question="Was will der Plan erreichen, und wie sind die Menschen in Oldenburg unterwegs?",
+        fact=("86 %", "der Wege über zehn Kilometer mit dem Auto"),
         parts=(
             ChapterPart("Die Ziele", (
                 "Der Plan führt den Strategieplan Mobilität und Verkehr 2025 fort, mit Blick "
@@ -93,6 +107,7 @@ _KAPITEL = (
         key="teilkonzepte",
         title="Die Teilkonzepte und was daraus wurde",
         question="Was ist geplant, was ist umgesetzt, und was verzögert sich?",
+        image=_BILD_KARTE,
         parts=(
             ChapterPart("Was der Rat 2023 ergänzt hat", (
                 "Mit dem Plan nahm der Rat am 26.06.2023 einen Änderungsantrag von Grünen und "
@@ -172,6 +187,7 @@ _KAPITEL = (
         key="umsetzung",
         title="Kosten, Personal und Kontrolle",
         question="Was kostet der Plan, warum dauert manches länger, und wer prüft den Fortschritt?",
+        fact=("rund 50", "Maßnahmen im Sommer 2026 in Arbeit"),
         parts=(
             ChapterPart("Was es kostet", (
                 "Die Kosten der Umsetzung werden je Maßnahme berechnet, wenn sie geplant "
@@ -335,19 +351,7 @@ THEMENAKTE = Themenakte(
         Phase("Mobilitätsplan nach EU-Leitlinien", plan="Frist Ende 2027"),
         Phase("Ausgewählte Maßnahmen begonnen", plan="bis spätestens 2030"),
     ),
-    # Both from the slides of the report of April 2026 (attachment to
-    # 26/0190): the photo on the title slide and the map of the Wallring on
-    # slide 8, cut out. The visualisations in the plan itself are only 308
-    # pixels wide — too coarse for the stage.
-    images=(
-        DossierImage(_STAND_FOLIEN_2026, 1,
-                     "Foto: Bus, Autos und Radfahrende auf dem Wallring im Herbst",
-                     clip=(0.3083, 0.5296, 0.6927, 0.8556)),
-        DossierImage(_STAND_FOLIEN_2026, 8,
-                     "Karte: der Wallring um die Innenstadt, für den das Umgestaltungskonzept "
-                     "erarbeitet wird",
-                     clip=(0.0667, 0.2093, 0.4104, 0.9352), light=True),
-    ),
+    images=(_BILD_WALLRING, _BILD_KARTE),
     image_credit="Foto und Karte: Stadt Oldenburg. Aus dem Sachstandsbericht vom April 2026",
     image_matter_key=_M_STAND_2026,
     debate=Debate(
@@ -396,6 +400,13 @@ THEMENAKTE = Themenakte(
         "Welche Premiumrouten und Fahrradstraßen sind bis 2030 geplant?",
         "Was ist für den Wallring und die Straße Damm vorgesehen?",
     ),
+    beispielfragen_kurz=(
+        "Wie weit ist die Umsetzung?",
+        "Welche Fahrradstraßen sind geplant?",
+        "Was ist für Wallring und Damm vorgesehen?",
+    ),
+    frage_zu="zum Mobilitätsplan",
+    track_label="Umsetzung",
     aliases=(
         "Mobilitätsplan Oldenburg 2030",
         "Mobilitätsplan 2030",
@@ -463,6 +474,14 @@ THEMENAKTE = Themenakte(
         _M_AUSWAHL,
         "v:25/0041",
         _M_STAND_2026,
+    ),
+    stations=(
+        ("v:20/0477", "Auftrag für einen neuen Rahmenplan"),
+        (_M_PLAN, "Plan beschlossen"),
+        ("v:23/0867", "Teilkonzept Damm, Planung für den Wallring"),
+        (_M_AUSWAHL, "Maßnahmen ausgewählt"),
+        ("v:25/0041", "Bericht zum Stand"),
+        (_M_STAND_2026, "Bericht zum Stand"),
     ),
     include_matter_keys={
         "v:25/0042": ManualOverride(

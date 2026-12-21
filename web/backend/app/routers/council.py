@@ -5271,7 +5271,7 @@ def themenakte(key: str, store: CouncilStore = Depends(get_council_store)) -> Th
     # Without the renderer there is no picture to show; the page then starts
     # with its plain title instead of an empty frame.
     if not page_images.available():
-        data["bilder"], data["bildnachweis"] = [], None
+        data["bilder"], data["titelbild"], data["bildnachweis"] = [], None, None
     return cast(ThemenakteDetail, data)
 
 

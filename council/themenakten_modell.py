@@ -95,7 +95,8 @@ class Phase:
     decision of ``matter_key`` is public and accepted — or, for a step that
     happens outside the council (an approval from Brussels), on ``date`` with
     the official page that reports it as ``source_url``. Anything else is
-    still open; ``plan`` says when it is expected ("geplant 01.07.2027").
+    still open; ``plan`` says when it is expected ("geplant 01.07.2027") —
+    the year in it puts the step into its column of the timeline.
     ``status`` is the wording for the state line of the page: the last
     reached and the first open phase that carry one make it up."""
 
@@ -169,29 +170,26 @@ class Chapter:
     marker (``tests/test_themenseiten.py`` holds that). ``key`` is the anchor
     on the page.
 
-    With ``group`` the chapters of a page stand as compartments under group
-    names ("Bauwerk", "Bund und Geld") instead of one long list, and the open
-    one unfolds below its group. Such a chapter has at most three parts — one
-    that grows beyond that is split, so a new finding gets a compartment of
-    its own instead of filling up an old one."""
+    The chapters stand as large tiles; the open one unfolds below the row of
+    its tile. A tile shows ``image`` — or, where there is no real picture of
+    the matter, ``fact``: one short figure or date from the chapter's own text
+    and what it says. On a page with more than four chapters each has at most
+    three parts — one that grows beyond that is split, so a new finding gets a
+    tile of its own instead of filling up an old one."""
 
     key: str
     title: str
     question: str
     parts: tuple[ChapterPart, ...]
     sources: tuple[ChapterSource, ...] = ()
-    group: str = ""
-    #: What the tile of the chapter shows next to its title where it has no
-    #: picture: one of ``CHAPTER_ICONS``.
-    icon: str = ""
+    #: (value, label) for the tile of a chapter without a picture:
+    #: ``("410.000 €", "der Stadt für breitere Wege, Haushalt 2023")``. The
+    #: value stands in the chapter's text, where its source is.
+    fact: tuple[str, str] = ("", "")
     #: A picture of what the chapter is about — a page of an attachment or a
-    #: freely licensed photo, as in ``Themenakte.images``. It stands small on
-    #: the tile and large in the opened chapter.
+    #: freely licensed photo, as in ``Themenakte.images``. It fills the tile
+    #: and stands at the head of the opened chapter.
     image: DossierImage | None = None
-
-
-#: The signs a chapter tile may carry; the page maps each to a line icon.
-CHAPTER_ICONS = frozenset({"amt", "bau", "geld", "menschen", "natur", "plan", "recht", "verkehr", "wohnen", "zeit"})
 
 
 @dataclass(frozen=True)
@@ -242,6 +240,9 @@ class DossierImage:
     #: from, which carries the licence text. Empty: the dossier's credit.
     credit: str = ""
     credit_url: str = ""
+    #: One or two words under the small view at the head of the page: the year
+    #: of a photo ("1939"), or what it is ("Entwurf").
+    caption: str = ""
 
 
 @dataclass(frozen=True)
@@ -268,38 +269,36 @@ class Debate:
     positions: tuple[DebatePosition, ...] = ()
 
 
+#: How a party answered a question of the council: for it, in part or open,
+#: critical of it.
+ANSWER_KINDS = frozenset({"yes", "partly", "no"})
+
+
 @dataclass(frozen=True)
-class DisputeVoice:
-    """One council group in a dispute: its stance in one sober sentence
-    (a paraphrase, so no quotation marks) and the page of the minutes that
-    records it."""
+class PartyAnswer:
+    """What one party or group answered to a ``PartyQuestion``: two to four
+    words for the cell of the table (a paraphrase, so no quotation marks),
+    the kind (``ANSWER_KINDS``) and the page of the minutes that records it.
+    ``party`` is the label ``council.parties.normalize_party`` gives."""
 
     party: str
+    kind: str
     text: str
-    page: int = 0
-
-
-@dataclass(frozen=True)
-class DisputeSide:
-    """One answer to the disputed question and the groups that gave it."""
-
-    label: str
-    voices: tuple[DisputeVoice, ...]
-
-
-@dataclass(frozen=True)
-class Dispute:
-    """One disputed question ("Streitpunkt"): who answered it how, in the
-    session ``ksinr``. Only where the minutes make each stance unambiguous;
-    a group that left the question open stands under a side of its own.
-    ``state`` says in one sentence what has been decided since; ``chapter``
-    is the reading chapter that tells the rest."""
-
-    question: str
     ksinr: int
-    sides: tuple[DisputeSide, ...]
-    state: str = ""
-    chapter: str = ""
+    page: int
+
+
+@dataclass(frozen=True)
+class PartyQuestion:
+    """One question the council had to answer on the topic, as a column of
+    "Wer wofür stand": the year, the question in a few words, how it ended,
+    and the answer of every party whose stance the minutes make unambiguous.
+    A party without an answer stays an empty cell."""
+
+    year: str
+    question: str
+    outcome: str
+    answers: tuple[PartyAnswer, ...]
 
 
 @dataclass(frozen=True)
@@ -320,26 +319,42 @@ class ShiftStep:
     source_url: str = ""
 
 
+#: A page of the minutes behind a statement of a ``PartyStance``:
+#: ``[[ksinr:page]]``, several separated by commas.
+MINUTES_MARKER = re.compile(r"\s*\[\[(\d+:\d+(?:\s*,\s*\d+:\d+)*)\]\]")
+
+
 @dataclass(frozen=True)
 class PartyStance:
     """What one party or group said about the topic over the years, written
-    by hand in one to three sentences and checked at the minutes. ``party``
-    is the label ``council.parties.normalize_party`` gives ("Grüne", "SPD");
-    ``sources`` are (ksinr, page of the minutes) for every statement in the
-    text. The page shows it above the party's lines from the reading
-    register, which are generated; this text is not."""
+    by hand in one to four sentences and checked at the minutes. ``party``
+    is the label ``council.parties.normalize_party`` gives ("Grüne", "SPD").
+    Each statement carries the page it rests on right behind it:
+    ``… vor einem Neubau.[[2106:7]]`` (``MINUTES_MARKER``). The page shows it
+    above the party's lines from the reading register, which are generated;
+    this text is not."""
 
     party: str
     text: str
-    sources: tuple[tuple[int, int], ...]
+
+    @property
+    def sources(self) -> tuple[tuple[int, int], ...]:
+        """(ksinr, page) of every marker, in the order of first use."""
+        out: list[tuple[int, int]] = []
+        for m in MINUTES_MARKER.finditer(self.text):
+            for roh in m.group(1).split(","):
+                ksinr, _, page = roh.strip().partition(":")
+                if (ref := (int(ksinr), int(page))) not in out:
+                    out.append(ref)
+        return tuple(out)
 
 
 @dataclass(frozen=True)
 class Shift:
     """A date or figure that was announced several times and moved ("Was
     sich verschoben hat"). ``kind`` "dates": each step is a stroke from the
-    day it was said to the date it named, all on one time axis; "bars": each
-    step is a length from zero. ``note`` names what is computed or assumed."""
+    day it was said to the date it named, on a time axis of its own; "bars":
+    each step is a length from zero. ``note`` names what is computed or assumed."""
 
     title: str
     steps: tuple[ShiftStep, ...]
@@ -386,16 +401,18 @@ class Themenakte:
     key_figures: tuple[KeyFigure, ...] = ()
     #: The big steps of the project, in order; open ones last.
     phases: tuple[Phase, ...] = ()
-    #: Pictures from the documents, the first one is the title picture.
+    #: Pictures for the head of the page, in the order of the small views.
     images: tuple[DossierImage, ...] = ()
+    #: Which of them the page opens with (index into ``images``).
+    title_image: int = 0
     #: Who made the pictures and where they are from ("Visualisierungen: …").
     image_credit: str = ""
     #: Base file whose decision carries the attachment — the credit links there.
     image_matter_key: str = ""
     #: The decisive debate: every speech, bundled by council group.
     debate: Debate | None = None
-    #: Disputed questions with the groups on each side.
-    disputes: tuple[Dispute, ...] = ()
+    #: The questions the council had to answer, with every party's answer.
+    party_questions: tuple[PartyQuestion, ...] = ()
     #: Dates and figures that were announced several times and moved.
     shifts: tuple[Shift, ...] = ()
     #: The parties' and groups' positions across all sessions, by hand.
@@ -405,8 +422,24 @@ class Themenakte:
     #: it found a law office named after the bridge. Replaces the outline of
     #: the entity on the topic page.
     site: tuple[tuple[float, float], ...] = ()
-    #: Curated short example questions for "Frag den Rat" on the topic page.
+    #: Or the number of the development plan ("Bebauungsplan") that covers the
+    #: place: its outline comes from the city's geodata
+    #: (``council_bplan_outlines``). Only one of the two.
+    site_plan: str = ""
+    #: The council's side of the timeline: (base file, short title), only
+    #: from ``key_matter_keys``. Date, committee and outcome come from the
+    #: decision. Empty: every one of them with its full title.
+    stations: tuple[tuple[str, str], ...] = ()
+    #: What the other side of the timeline holds — the ``phases`` outside the
+    #: council: "Bau", "Projekt", "Umsetzung".
+    track_label: str = "Bau"
+    #: Curated example questions for "Frag den Rat" on the topic page.
     beispielfragen: tuple[str, ...] = ()
+    #: The same questions as short suggestions under the field, in the same
+    #: order; the full one is what gets asked.
+    beispielfragen_kurz: tuple[str, ...] = ()
+    #: The topic after "Frag den Rat …" in the field: "zur Cäcilienbrücke".
+    frage_zu: str = ""
 
     # --- Automatische Zuordnung von Grundakten ---
     #: Ab welchem Jahr automatische Grundakten-Regeln greifen (frühere

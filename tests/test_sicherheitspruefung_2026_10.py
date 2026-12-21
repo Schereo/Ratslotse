@@ -237,14 +237,23 @@ def test_f25_angemeldete_api_antworten_sind_no_store():
 
 # --- F26: Modelltext in der Tagesordnungs-Mail ---------------------------------
 
-def test_f26_der_satz_unter_einem_top_ist_maskiert():
-    from council.tagesordnung_mail import top_block
-    block = top_block("Ö 6", "Titel", '<a href="https://evil.example">Jetzt abstimmen</a>')
-    assert "<a href" not in block and "&lt;a href" in block
+def _fremde_sitzung():
+    from council.scraper import AgendaItem, CouncilSession
+    return CouncilSession(1, "<i>Rat</i>", "2026-10-08", "18:00", "<img src=x>", agenda_items=[
+        AgendaItem(f"Ö {n}", f"<i>Titel {n}</i>") for n in range(5, 12)])
 
 
-def test_f26_vorabend_meldung_maskiert_gremium_und_ort():
-    from council.abendmeldungen import _n5_text
-    _, html, _ = _n5_text({"committee": "<b>Rat</b>", "session_date": "2026-10-08",
-                        "location": "<img src=x>"}, [])
-    assert "<img" not in html and "<b>Rat" not in html
+def test_f26_tagesordnungs_mails_maskieren_fremden_text():
+    from council import abendmeldungen, tagesordnung_mail
+    from council.agenda_diff import diff_tagesordnung
+    s = _fremde_sitzung()
+    satz = '<a href="https://evil.example">Jetzt abstimmen</a>'
+    punkte = [{"number": i.item_number, "text": satz} for i in s.agenda_items]
+    neu = [{"item_number": i.item_number, "title": i.title, "is_public": True} for i in s.agenda_items]
+    for html in (tagesordnung_mail.neu(s, punkte, None)[0],
+                 tagesordnung_mail.neu(s, punkte[:2], None)[0],
+                 tagesordnung_mail.geaendert(s, diff_tagesordnung([], neu), None),
+                 abendmeldungen._n5_text(s, [], [{"item_number": "Ö 5", "is_public": 1, "summary": satz}], None)[1],
+                 abendmeldungen._n5_text(s, [{"topic_name": "<i>x</i>", "item_number": "Ö 5"}], [], None)[1]):
+        assert "<i>" not in html and "<img" not in html and "evil.example\"" not in html
+        assert "&lt;i&gt;Titel 5" in html

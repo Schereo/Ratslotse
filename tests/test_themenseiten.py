@@ -2,6 +2,7 @@
 metadata, pinned Lotti context, and flag gating."""
 from __future__ import annotations
 
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -165,14 +166,16 @@ def test_endpoint_visibility_outcomes_and_linking(tmp_path, monkeypatch):
         assert data["stand"] == "2026-12-02"
         assert len(data["beispielfragen"]) == 3
 
-        # Milestones are ordered newest first.
-        ms_dates = [m["date"] for m in data["meilensteine"] if m["date"]]
-        assert ms_dates == sorted(ms_dates, reverse=True)
-        ms_ids = {m["decision_id"] for m in data["meilensteine"]}
-        assert {19127, 20885, 20947} <= ms_ids
+        # The timeline runs from the oldest year to the newest, each station once.
+        jahre = [j["jahr"] for j in data["zeitstrahl"]]
+        assert jahre == sorted(jahre, key=lambda j: j or "9999") and len(jahre) == len(set(jahre))
+        stationen = [e["href"] for j in data["zeitstrahl"] for e in j["rat"]]
+        assert {f"/council/decision?id={i}" for i in (19127, 20885, 20947)} <= set(stationen)
+        assert len(stationen) == len(set(stationen))
+        assert "/council/decision?id=29999" not in stationen
 
         # Non-public template (kvonr=20 / 26/0999) and non-public decision (29999)
-        # must never leak into milestones or subtopic entries.
+        # must never leak into the timeline or subtopic entries.
         all_entries = [e for st in data["teilthemen"] for e in st["eintraege"]]
         all_entry_ids = {(e["art"], e["id"]) for e in all_entries}
         assert ("template", 20) not in all_entry_ids
@@ -394,8 +397,8 @@ def test_chapters_name_a_source_for_every_statement():
     """Guard for "no statement without its source": in every curated chapter
     each paragraph ends on a marker, each marker names a source of its
     chapter, a page only for an attachment or minutes, and no source stands
-    unused. The same for the stances of a dispute and the steps of a series
-    that moved; a chapter under a group has at most three parts."""
+    unused. The same for a party's position, its answer in the table and the
+    steps of a series that moved."""
     fehler: list[str] = []
     for dossier in themenakten.THEMENAKTEN.values():
         for ch in dossier.chapters:
@@ -421,36 +424,50 @@ def test_chapters_name_a_source_for_every_statement():
                             fehler.append(f"{dossier.key}/{ch.key}/{part.title!r}: [[{roh.strip()}]] names a page, "
                                           "but the source is neither an attachment (document_id) nor minutes (ksinr)")
             fehler += [f"{dossier.key}/{ch.key}: source {ref!r} is cited nowhere" for ref in quellen if ref not in benutzt]
-            # A compartment stays short: what grows beyond three parts is split.
-            if ch.group and len(ch.parts) > 3:
-                fehler.append(f"{dossier.key}/{ch.key}: {len(ch.parts)} parts — a chapter in a group has at most three")
-        gruppiert = [bool(ch.group) for ch in dossier.chapters]
-        if any(gruppiert) and not all(gruppiert):
-            fehler.append(f"{dossier.key}: some chapters carry a group and some do not")
-        # A stance in a dispute and an announcement that moved are statements too.
+            # What grows beyond three parts is split — on a page with many chapters.
+            if len(dossier.chapters) > 4 and len(ch.parts) > 3:
+                fehler.append(f"{dossier.key}/{ch.key}: {len(ch.parts)} parts, at most three with this many chapters")
+            # The figure on a tile is one of the chapter's text, where its source is.
+            text = " ".join([p.text for p in ch.parts] + [r[1] for p in ch.parts for r in p.rows])
+            fehler += [f"{dossier.key}/{ch.key}: the tile says {ch.fact[0]!r}, the text does not name {zahl}"
+                       for zahl in re.findall(r"\d[\d.]*", ch.fact[0]) if zahl not in text]
         kapitel = {ch.key for ch in dossier.chapters}
-        for dispute in dossier.disputes:
-            fehler += [f"{dossier.key}/{dispute.question!r}: {v.party} names no page of the minutes"
-                       for side in dispute.sides for v in side.voices if not v.page]
-            if dispute.chapter and dispute.chapter not in kapitel:
-                fehler.append(f"{dossier.key}/{dispute.question!r}: chapter {dispute.chapter!r} does not exist")
         for shift in dossier.shifts:
             fehler += [f"{dossier.key}/{shift.title!r}: the step of {st.said_label} names no source"
                        for st in shift.steps if not (st.ksinr and st.page) and not st.source_url]
         fehler += [f"{dossier.key}: block {b.title!r} points to chapter {b.chapter!r}, which does not exist"
                    for b in dossier.public_blocks if b.chapter and b.chapter not in kapitel]
-        # A position by hand names its pages and a party the register knows.
+        # A position by hand names the page behind each statement and a party
+        # the register knows; an answer in the table rests on one of these pages.
+        seiten = {stance.party: set(stance.sources) for stance in dossier.stances}
+        for frage in dossier.party_questions:
+            for a in frage.answers:
+                if a.kind not in themenakten_modell.ANSWER_KINDS or not (a.ksinr and a.page):
+                    fehler.append(f"{dossier.key}/{frage.year}/{a.party}: answer without kind or page of the minutes")
+                if a.party in seiten and (a.ksinr, a.page) not in seiten[a.party]:
+                    fehler.append(f"{dossier.key}/{frage.year}/{a.party}: page {a.page} of {a.ksinr} is not in the position")
+                if themenakten_grundlage._partei(a.party) != a.party:
+                    fehler.append(f"{dossier.key}/{frage.year}/{a.party}: not a party label of council.parties")
         for stance in dossier.stances:
-            if not stance.sources or any(not (k and seite) for k, seite in stance.sources):
-                fehler.append(f"{dossier.key}/{stance.party}: the position needs (ksinr, page) for its statements")
+            if not stance.text.rstrip().endswith("]]") or "[[" in themenakten_modell.MINUTES_MARKER.sub("", stance.text):
+                fehler.append(f"{dossier.key}/{stance.party}: the position needs [[ksinr:page]] behind its statements")
             if themenakten_grundlage._partei(stance.party) != stance.party:
                 fehler.append(f"{dossier.key}/{stance.party}: not a party label of council.parties")
         doppelt = [p for p, n in Counter(s.party for s in dossier.stances).items() if n > 1]
         fehler += [f"{dossier.key}/{p}: two positions for one party" for p in doppelt]
+        # The timeline names stations by their key: a typo would drop one silently.
+        stationen = {k for k, _ in dossier.stations}
+        fehler += [f"{dossier.key}: station {k!r} is not in key_matter_keys" for k in stationen - set(dossier.key_matter_keys)]
+        fehler += [f"{dossier.key}: phase {ph.label!r} is a council decision without a station"
+                   for ph in dossier.phases if stationen and ph.matter_key and ph.matter_key not in stationen]
+        if len(dossier.beispielfragen_kurz) != len(dossier.beispielfragen):
+            fehler.append(f"{dossier.key}: every example question needs its short form")
         # A place drawn by hand is an outline in Oldenburg, written as (lon, lat).
         if dossier.site and (len(dossier.site) < 3 or any(
                 not (8.0 < lon < 8.4 and 53.0 < lat < 53.3) for lon, lat in dossier.site)):
             fehler.append(f"{dossier.key}: site needs at least three points as (lon, lat) inside Oldenburg")
+        if dossier.site and dossier.site_plan:
+            fehler.append(f"{dossier.key}: either site or site_plan")
     assert not fehler, "Chapter sources in council/themenakten.py:\n" + "\n".join(fehler)
 
 
@@ -466,8 +483,8 @@ def test_every_topic_page_has_a_title_picture_and_a_free_photo_names_its_licence
         if not dossier.images:
             fehler.append(f"{dossier.key}: no title picture")
         for ch in dossier.chapters:
-            if ch.icon and ch.icon not in themenakten_modell.CHAPTER_ICONS:
-                fehler.append(f"{dossier.key}/{ch.key}: unknown icon {ch.icon!r}")
+            if ch.image is None and not all(ch.fact):
+                fehler.append(f"{dossier.key}/{ch.key}: a tile needs a picture or a fact")
             # The credit of the dossier stands at the head; a chapter picture brings its own.
             if ch.image is not None and not ch.image.credit:
                 fehler.append(f"{dossier.key}/{ch.key}: chapter picture without credit")
