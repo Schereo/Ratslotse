@@ -64,7 +64,7 @@ import { ResearchOffer, type ResearchOfferData } from "@/components/research-off
 import { pfad, cn } from "@/lib/utils";
 import { reportBadgeEvent } from "@/components/badges";
 import { useLaengerAls } from "@/lib/use-laenger";
-import { useGlatterText } from "@/lib/glatter-text";
+import { StromText } from "@/components/strom-text";
 import {
   berichtAbschnitte, RechercheFehlerKarte, RechercheFortschritt, RechercheGestoppt,
   RechercheHinweisKarte, RechercheLimitKarte, RechercheToggle, Sprungmarken, WieEsWeitergeht,
@@ -2299,27 +2299,6 @@ export function QaTab({ modeToggle }: { modeToggle?: ReactNode }) {
 
 /* ------------------------------------------------------------------------- */
 
-/** Der Antworttext, gleichmäßig aufgedeckt (lib/glatter-text.ts), mit der
- *  Schreibmarke, solange er wächst. Eine eigene Komponente, damit nur sie
- *  je Bild neu zeichnet und nicht der ganze Turn mit Quellen und Bausteinen. */
-function StromText({ text, live, laeuft, sofort, onSchreibt, children }: {
-  text: string; live: boolean; laeuft: boolean; sofort: boolean;
-  onSchreibt: (schreibt: boolean) => void;
-  children: (sichtbar: string) => ReactNode;
-}) {
-  const { sichtbar, schreibt } = useGlatterText(text, { live, laeuft, sofort });
-  useEffect(() => { onSchreibt(schreibt); }, [schreibt, onSchreibt]);
-  // Löst der Bericht als Bausteine den Text ab, verschwindet diese Komponente
-  // mitten im Schreiben — ohne das stünde der Turn für immer auf „beschäftigt".
-  useEffect(() => () => onSchreibt(false), [onSchreibt]);
-  return (
-    <>
-      {children(sichtbar)}
-      {schreibt && <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-primary align-text-bottom" />}
-    </>
-  );
-}
-
 function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJump, onRetry, onEigeneFrage, onDazuFragen, onFrageStellen, onDeepStop, onDeepTeilbericht, onDeepVerwerfen, onDeepFortsetzen, onDeepSchnell, onGruendlich, onRechercheAngebot, rechercheFrei }: {
   turn: Turn; turnIdx: number; istLetzter: boolean; loading: boolean;
   step: Step | null; word: string; flashId: number | null;
@@ -2404,7 +2383,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
   const nurGeschaeftsordnung = !!turn.rules_of_procedure && zitierte.length === 0;
 
   return (
-    <div className={cn("flex flex-col gap-3", turn.live && "qa-live")}>
+    <div className={cn("flex flex-col gap-3", turn.live && "antwort-live")}>
       {/* Nutzer-Turn: rechtsbündig, stille Bubble (RG-01). */}
       <div className="flex flex-col items-end gap-1">
         <div className="max-w-[78%] rounded-[18px] rounded-br-[6px] border border-primary/[0.18] bg-primary/[0.07] px-3.5 py-2.5 text-[14.5px] leading-[1.55] sm:max-w-[60%]">
@@ -2507,7 +2486,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
       )}
 
       {hatAntwort && (
-        <div aria-busy={beschaeftigt} className={cn("flex flex-col gap-3.5", turn.live && "qa-live")}>
+        <div aria-busy={beschaeftigt} className={cn("flex flex-col gap-3.5", turn.live && "antwort-live")}>
           {/* Wie die Antwort zustande kam — zugeklappt, sobald sie schreibt. */}
           {!turn.research && (turn.suchweg?.length ?? 0) > 0 && (
             <SuchwegKlappe eintraege={turn.suchweg ?? []} laeuft={Boolean(loading && istLetzter)} />
@@ -2538,12 +2517,13 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
               laeuft={Boolean(loading || deepLaeuft)}
               sofort={Boolean(turn.abgebrochen || turn.fehler || deepGescheitert)}
               onSchreibt={setSchreibt}>
-              {(sichtbar) => (
+              {(sichtbar, schreibmarke) => (
                 <AntwortText text={sichtbar} idToNum={idToNum} onJump={(id) => setPeekId(id)}
                   anlBuchstaben={anlBuchstaben}
                   onAnlage={(nr) => jumpZuAnlage(turnIdx, nr, istLetzter)}
                   ankerPrefix={turn.research ? `qa-section-${turnIdx}` : undefined}
-                  berichtKoepfe={turn.research} tabellenHilfen={turn.table_analysis} />
+                  berichtKoepfe={turn.research} tabellenHilfen={turn.table_analysis}
+                  ende={schreibmarke} />
               )}
             </StromText>
           </div>

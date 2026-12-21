@@ -8,6 +8,7 @@ import { ArrowRight, ExternalLink, RotateCcw, Sparkles, Square, X } from "lucide
 
 import { Mascot } from "@/components/mascot";
 import { AntwortText } from "@/components/qa-bausteine";
+import { StromText } from "@/components/strom-text";
 import { GlossarAufklappBereich } from "@/components/glossary-text";
 import { FeedbackDaumen } from "@/components/feedback-daumen";
 import { api, apiUrl, qs } from "@/lib/api";
@@ -80,6 +81,10 @@ export type LottiTurn = {
   key: number;
   question: string;
   answer: string;
+  /** In diesem Fenster gerade gefragt: Dann deckt sich der Text gleichmäßig
+   *  auf, und was dazukommt, blendet ein (components/strom-text.tsx). Nicht
+   *  im Tab-Speicher — nach dem Neuladen steht alles sofort da. */
+  live?: boolean;
   /** Kam die Antwort aus dem Archiv? Dann trägt sie Belege. */
   ratsfrage?: boolean;
   quellen?: LottiQuelle[];
@@ -225,7 +230,8 @@ function leseVerlauf(): LottiTurn[] {
 
 function merkeVerlauf(turns: LottiTurn[]): void {
   try {
-    sessionStorage.setItem(SPEICHER, JSON.stringify(turns.slice(-MAX_TURNS_SPEICHER)));
+    sessionStorage.setItem(SPEICHER, JSON.stringify(
+      turns.slice(-MAX_TURNS_SPEICHER).map(({ live: _live, ...t }) => t)));
   } catch { /* privates Fenster, gesperrter Speicher — dann eben nicht */ }
 }
 
@@ -276,6 +282,13 @@ export function LottiPanel({
   /** „262/300“ nahe der Grenze, sonst nichts (lib/assistentin.ts). */
   const zaehler = frageZaehler(frage);
   const [laden, setLaden] = useState(false);
+  // Welche Runde ihren Text gerade noch aufdeckt (components/strom-text.tsx):
+  // Was unter ihrer Antwort steht, wartet, bis er ganz dasteht — sonst schöbe
+  // der restliche Text Quellen und Chips noch nach unten.
+  const [schreibtKey, setSchreibtKey] = useState<number | null>(null);
+  const meldeSchreibt = useCallback((key: number, schreibt: boolean) => {
+    setSchreibtKey((k) => (schreibt ? key : k === key ? null : k));
+  }, []);
   const abbruch = useRef<AbortController | null>(null);
   const eingabeRef = useRef<HTMLInputElement>(null);
   const endeRef = useRef<HTMLDivElement>(null);
@@ -427,6 +440,7 @@ export function LottiPanel({
     const key = opts.inTurn ?? naechsterKey.current++;
     const rahmen = {
       question: frageText, answer: "", next: null, mode: null, abgebrochen: false, fehler: false,
+      live: true,
       kontext: "im Ratsarchiv gesucht", ratsfrage: true, quellen: [], cited: [],
       route, seite: seitenName(document, anzeigename),
       // Die Frage steht schon über der Erklärung — ein zweites Mal wäre sie
@@ -612,7 +626,7 @@ export function LottiPanel({
     if (baustein) letzterBaustein.current = baustein;
     const key = naechsterKey.current++;
     setTurns((ts) => [...ts, {
-      key, question: sauber, answer: "", next: null, mode: null, kontext,
+      key, live: true, question: sauber, answer: "", next: null, mode: null, kontext,
       route, seite: seitenName(document, anzeigename),
       baustein: opts.anker,
       zitat: markiert?.text,
@@ -1020,10 +1034,12 @@ export function LottiPanel({
             ? anschlussfragen(t, ankerJetzt, erklaert, route) : [];
           // Der Nachweg ins Archiv — nur unter einer Runde, die NICHT schon
           // von dort kam (das wäre ein Kreis), und nur unter der letzten.
-          const archivLink = jetzt && t.answer && !t.fehler
+          // Solange der Text noch aufgedeckt wird, steht darunter nichts.
+          const tippt = schreibtKey === t.key;
+          const archivLink = jetzt && t.answer && !t.fehler && !tippt
             && !t.ratsfrage && t.mode !== "local";
           return (
-          <div key={t.key} className="space-y-2">
+          <div key={t.key} className={cn("space-y-2", t.live && "antwort-live")}>
             {/* Die Zäsur: Ab hier wurde auf einer anderen Seite gefragt.
                 Dieselbe stille Bauform wie die Kontextzeile an der Frage
                 (mono, 10 px, Versalien, Muted), dazu eine Linie darüber —
@@ -1054,7 +1070,7 @@ export function LottiPanel({
                 decorative
                 className="mt-0.5 h-6 w-6 flex-none"
               />
-              <div className="min-w-0 flex-1">
+              <div className={cn("min-w-0 flex-1", t.live && "antwort-live")}>
                 {t.answer
                   ? (
                     /* **Fachwörter klappen hier auf, statt zu überlagern.**
@@ -1064,7 +1080,8 @@ export function LottiPanel({
                        Wort rechts steht (Tim, 22.09.2026). Der Bereich steht
                        um EINE Antwort: ein zweites Wort ersetzt das erste. */
                     <GlossarAufklappBereich className="text-[13.5px] leading-relaxed text-foreground/90">
-                      <AntwortText text={t.answer} idToNum={new Map()} />
+                      <LottiStrom t={t} laeuft={laden && i === turns.length - 1}
+                        onSchreibt={meldeSchreibt} />
                     </GlossarAufklappBereich>
                   )
                   : t.abgebrochen
@@ -1083,14 +1100,14 @@ export function LottiPanel({
                     </Chip>
                   </div>
                 )}
-                {t.answer && !t.fehler && t.ratsfrage && (
+                {t.answer && !t.fehler && t.ratsfrage && !tippt && (
                   <Quellen turn={t} onSchliessen={onSchliessen} />
                 )}
                 {/* „Zeig mir": der Weg zum Baustein — dieselbe Chip-Bauform
                     wie die Vorschläge unten, damit ein Chip überall dasselbe
                     verspricht. Ein Klick scrollt hin und setzt für zwei
                     Sekunden einen Ring. */}
-                {t.zeigen?.length ? (
+                {t.zeigen?.length && !tippt ? (
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     {t.zeigen.map((a) => (
                       <Chip key={`${a.key}|${a.titel}`} onClick={() => zeigMir(a)}>
@@ -1106,7 +1123,7 @@ export function LottiPanel({
                     Daumen und darunter die Grund-Chips: sieben Bedienelemente
                     für eine Antwort. Jedes war einzeln begründet; die Summe
                     hat sich niemand angesehen. */}
-                {vorschlaege.length > 0 && (
+                {vorschlaege.length > 0 && !tippt && (
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     {vorschlaege.map((v) => (
                       v.art === "seite"
@@ -1152,10 +1169,10 @@ export function LottiPanel({
                     Sie ist kein Chip im Sinne von PR 24: Diese Regel zählt
                     Angebote, die eine neue Runde auslösen; ein Beleg löst
                     nichts aus, er öffnet ein Dokument. */}
-                {t.answer && !t.fehler && <Grundlage belege={t.evidence} />}
-                {(daumenZeigen(t) || archivLink) && (
+                {t.answer && !t.fehler && !tippt && <Grundlage belege={t.evidence} />}
+                {((daumenZeigen(t) && !tippt) || archivLink) && (
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    {daumenZeigen(t) && (
+                    {daumenZeigen(t) && !tippt && (
                       <FeedbackDaumen question={t.question} answer={t.answer} source="lotti" />
                     )}
                     {/* **Kein Chip, ein Textlink.** Der Chip war die laute
@@ -1443,6 +1460,23 @@ function Quellen({ turn, onSchliessen }: { turn: LottiTurn; onSchliessen: () => 
  * `role="status"` bleibt: Die Anzeige meldet sich, ohne den Fokus zu nehmen —
  * und mit dem Text meldet sie jetzt auch etwas Sagbares.
  */
+/** Lottis Antworttext, gleichmäßig aufgedeckt — dieselbe Komponente wie in
+ *  „Frag den Rat" (components/strom-text.tsx), damit beide gleich schreiben. */
+function LottiStrom({ t, laeuft, onSchreibt }: {
+  t: LottiTurn; laeuft: boolean;
+  onSchreibt: (key: number, schreibt: boolean) => void;
+}) {
+  const melde = useCallback((schreibt: boolean) => onSchreibt(t.key, schreibt), [onSchreibt, t.key]);
+  return (
+    <StromText text={t.answer} live={Boolean(t.live)} laeuft={laeuft}
+      sofort={Boolean(t.fehler || t.abgebrochen)} onSchreibt={melde}>
+      {(sichtbar, schreibmarke) => (
+        <AntwortText text={sichtbar} idToNum={new Map()} ende={schreibmarke} />
+      )}
+    </StromText>
+  );
+}
+
 function Tippt({ schritt, text, ratsfrage }: {
   schritt?: string | null; text?: string | null; ratsfrage?: boolean;
 }) {
