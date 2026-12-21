@@ -18,6 +18,7 @@ import { ASK_SCHRITTE, type AskSchritt } from "@/lib/qa-schritte";
 import { decisionHref } from "@/lib/routes";
 import { leseSseStrom } from "@/lib/sse";
 import type { QaSource } from "@/lib/types";
+import { ScrollZeile } from "@/components/ui/scroll-zeile";
 import { cn } from "@/lib/utils";
 
 /** Was die Seite dem Archiv über sich sagt — derselbe `screen` wie in Lottis
@@ -30,6 +31,11 @@ export type ChatSeite = {
     /** The topic page (`/council/thema`): its slug pins the curated dossier. */
     slug?: string };
 };
+
+/** Ein Vorschlag: die Frage selbst oder ein paar Worte, die sie zeigen —
+ *  gestellt wird immer die ganze Frage. */
+export type ChatVorschlag = string | { label: string; frage: string };
+const vorschlag = (v: ChatVorschlag) => (typeof v === "string" ? { label: v, frage: v } : v);
 
 type Runde = {
   key: number;
@@ -63,18 +69,20 @@ const GESPRAECH_KEY = "ratslotse:qa-gespraech";
  * Ohne Konto bleiben Vorschläge und Feld Links auf die Fragen-Seite: Die
  * schickt zur Anmeldung und stellt die Frage danach (`fallbackHref`).
  */
-export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, rollen = false, vorschlaegeKlasse }: {
+export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, rollen = false, gross = false, fuss }: {
   seite: ChatSeite;
-  vorschlaege: string[];
+  vorschlaege: ChatVorschlag[];
   /** Ohne Konto: wohin eine Frage führt. */
   fallbackHref: (frage: string) => string;
   platzhalter: string;
   /** Das Gespräch bekommt eine feste Höchsthöhe und rollt in sich, statt die
    *  Seite mit jeder Antwort länger zu machen (Themenseite, Tim 19.12.2026). */
   rollen?: boolean;
-  /** Wie die Vorschläge stehen — ohne Angabe untereinander. Oben auf der
-   *  Themenseite stehen sie nebeneinander (Tim, 21.12.2026). */
-  vorschlaegeKlasse?: string;
+  /** Das Feld zuerst und groß, die Vorschläge als Pillen darunter — so steht
+   *  es im Auftakt der Themenseite (Tim, 21.12.2026). */
+  gross?: boolean;
+  /** Was bei `gross` rechts neben den Pillen steht. */
+  fuss?: React.ReactNode;
 }) {
   const { user } = useAuth();
   const [einstellung, setEinstellung] = useState<number | null | undefined>(
@@ -225,23 +233,31 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
   if (!user) {
     return (
       <>
-        <Vorschlaege fragen={vorschlaege} href={fallbackHref} klasse={vorschlaegeKlasse} />
-        <form className="flex gap-2 px-4 pb-4" onSubmit={(e) => {
+        {!gross && <Vorschlaege fragen={vorschlaege} href={fallbackHref} />}
+        <form className={gross ? GROSS_FELD : "flex gap-2 px-4 pb-4"} onSubmit={(e) => {
           e.preventDefault();
           const q = frage.trim();
           if (q.length < 4) return;
           chipMerken(q);
           window.location.assign(fallbackHref(q));
         }}>
-          <Feld wert={frage} setzen={setFrage} platzhalter={platzhalter} />
-          <Senden />
+          <Feld wert={frage} setzen={setFrage} platzhalter={platzhalter} gross={gross} />
+          <Senden gross={gross} />
         </form>
+        {gross && (
+          <Pillen fuss={fuss}>
+            {vorschlaege.map(vorschlag).map((v) => (
+              <Link key={v.frage} href={fallbackHref(v.frage)} prefetch={false} onClick={() => chipMerken(v.frage)}
+                title={v.frage} className={PILLE}>{v.label}</Link>
+            ))}
+          </Pillen>
+        )}
       </>
     );
   }
 
   const letzte = runden[runden.length - 1];
-  const chips = runden.length === 0 ? vorschlaege : (!laedt && letzte?.followups.length ? letzte.followups : []);
+  const chips = (runden.length === 0 ? vorschlaege : (!laedt && letzte?.followups.length ? letzte.followups : [])).map(vorschlag);
   return (
     <>
       {runden.length > 0 && (
@@ -251,7 +267,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
               onWheel: () => { folgen.current = false; }, onTouchMove: () => { folgen.current = false; },
               onKeyDown: () => { folgen.current = false; } }
           : { "aria-live": "polite" as const })}
-          className={cn("space-y-4 px-4 pt-4", rollen
+          className={cn("space-y-4", gross ? GROSS_RAND : "px-4 pt-4", rollen
             && "max-h-[min(32rem,65svh)] overflow-y-auto overscroll-contain border-b border-border pb-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary")}>
           {runden.map((r, i) => (
             <div key={r.key} ref={i === runden.length - 1 ? letzteRef : undefined}>
@@ -263,7 +279,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
         </div>
       )}
       {wartend && (einstellung === null || einstellung === undefined) && (
-        <div className="px-4 pt-4">
+        <div className={gross ? GROSS_RAND : "px-4 pt-4"}>
           <GespraecheEinwilligung kompakt onEntschieden={(merken) => {
             setEinstellung(merken ? 1 : 0);
             const w = wartend;
@@ -272,20 +288,20 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
           }} />
         </div>
       )}
-      {chips.length > 0 && (
-        <ul className={cn(vorschlaegeKlasse ?? "space-y-2", "p-4 pb-0")}>
-          {chips.map((q) => (
-            <li key={q}>
-              <button type="button" onClick={() => void fragen(q, true)} disabled={laedt}
+      {!gross && chips.length > 0 && (
+        <ul className="space-y-2 p-4 pb-0">
+          {chips.map((v) => (
+            <li key={v.frage}>
+              <button type="button" onClick={() => void fragen(v.frage, true)} disabled={laedt}
                 className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/[0.04] px-3 py-2 text-left text-sm text-foreground hover:bg-primary/[0.08] disabled:opacity-60">
-                {q} <ArrowRight className="h-4 w-4 flex-none text-primary" aria-hidden />
+                {v.label} <ArrowRight className="h-4 w-4 flex-none text-primary" aria-hidden />
               </button>
             </li>
           ))}
         </ul>
       )}
       {bezug && (
-        <div className="flex items-center gap-2 px-4 pt-4 text-sm">
+        <div className={cn("flex items-center gap-2 text-sm", gross ? GROSS_RAND : "px-4 pt-4")}>
           <span className="flex-none text-muted-foreground">Zu</span>
           <span className="flex min-w-0 flex-1"><BezugChip r={bezug} /></span>
           <button type="button" onClick={() => setBezug(null)} aria-label={`Bezug entfernen: ${docRefName(bezug)}`}
@@ -294,19 +310,27 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
           </button>
         </div>
       )}
-      <form ref={formRef} className="flex gap-2 p-4" onSubmit={(e) => { e.preventDefault(); void fragen(frage, false); }}>
-        <Feld wert={frage} setzen={setFrage}
+      <form ref={formRef} className={gross ? GROSS_FELD : "flex gap-2 p-4"} onSubmit={(e) => { e.preventDefault(); void fragen(frage, false); }}>
+        <Feld wert={frage} setzen={setFrage} gross={gross}
           platzhalter={bezug ? `Deine Frage zu ${bezug.page ? `Seite ${bezug.page}` : "dieser Unterlage"} …`
             : runden.length ? "Nachfragen …" : platzhalter} />
         {laedt ? (
           <button type="button" onClick={stopp} aria-label="Antwort anhalten"
-            className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-xl border border-border text-foreground hover:bg-accent">
+            className={cn("inline-flex flex-none items-center justify-center rounded-xl border border-border text-foreground hover:bg-accent", gross ? "h-[2.625rem] w-[2.625rem] ab-tablet:h-[2.875rem] ab-tablet:w-[2.875rem]" : "h-11 w-11")}>
             <Square className="h-4 w-4" aria-hidden />
           </button>
-        ) : <Senden disabled={frage.trim().length < 4} />}
+        ) : <Senden gross={gross} disabled={!gross && frage.trim().length < 4} />}
       </form>
+      {gross && (
+        <Pillen fuss={fuss} umbruch={runden.length > 0}>
+          {chips.map((v) => (
+            <button key={v.frage} type="button" onClick={() => void fragen(v.frage, true)} disabled={laedt}
+              title={v.label === v.frage ? undefined : v.frage} className={cn(PILLE, "disabled:opacity-60")}>{v.label}</button>
+          ))}
+        </Pillen>
+      )}
       {gespraechId != null && einstellung === 1 && !laedt && (
-        <p className="-mt-2 px-4 pb-3 text-sm">
+        <p className={cn("text-sm", gross ? "px-3.5 pb-3 ab-tablet:px-6" : "-mt-2 px-4 pb-3")}>
           <Link href="/fragen" prefetch={false} onClick={() => {
             try { sessionStorage.setItem(GESPRAECH_KEY, String(gespraechId)); } catch { /* privat */ }
           }} className="inline-flex min-h-11 items-center gap-1 font-medium text-primary hover:underline">
@@ -417,14 +441,34 @@ function BezugChip({ r }: { r: DocRefAttrs }) {
   );
 }
 
-function Vorschlaege({ fragen, href, klasse }: { fragen: string[]; href: (q: string) => string; klasse?: string }) {
+/** Das große Feld (`gross`): Rahmen und Ring sitzen am Feld samt Knopf. */
+const GROSS_FELD = "mx-3.5 mt-3.5 flex h-[3.375rem] items-center gap-1 rounded-2xl border-[1.5px] border-primary/45 bg-card pl-3.5 pr-1.5 transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/40 ab-tablet:mx-6 ab-tablet:mt-6 ab-tablet:h-[3.75rem] ab-tablet:pl-5";
+/** Gespräch und Einwilligung über dem großen Feld, auf seiner Flucht. */
+const GROSS_RAND = "px-3.5 pt-3.5 ab-tablet:px-6 ab-tablet:pt-6";
+const PILLE = "inline-flex min-h-9 items-center whitespace-nowrap rounded-full bg-primary/[0.09] px-4 text-sm font-medium text-primary transition-colors hover:bg-primary/[0.16]";
+
+/** Vorschläge als Pillen: auf dem Handy eine Zeile, die zur Seite rollt, mit
+ *  Platz nebeneinander. `umbruch`: Nachfragen aus der Antwort sind ganze
+ *  Sätze, sie brechen um. */
+function Pillen({ children, fuss, umbruch = false }: { children: React.ReactNode[]; fuss?: React.ReactNode; umbruch?: boolean }) {
   return (
-    <ul className={cn(klasse ?? "space-y-2", "p-4")}>
-      {fragen.map((q) => (
+    <div className="flex flex-col gap-x-6 gap-y-1 pb-2.5 pt-3.5 ab-tablet:flex-row ab-tablet:items-start ab-tablet:justify-between ab-tablet:px-6 ab-tablet:pb-5">
+      {children.length > 0 && (umbruch
+        ? <div className="flex min-w-0 flex-wrap gap-2 px-3.5 [&>*]:h-auto [&>*]:whitespace-normal [&>*]:py-1.5 [&>*]:text-left ab-tablet:px-0">{children}</div>
+        : <ScrollZeile className="flex min-w-0 gap-2 px-3.5 py-0.5 ab-tablet:flex-wrap ab-tablet:px-0 [&>*]:shrink-0">{children}</ScrollZeile>)}
+      {fuss && <div className="ml-auto px-3.5 ab-tablet:px-0">{fuss}</div>}
+    </div>
+  );
+}
+
+function Vorschlaege({ fragen, href }: { fragen: ChatVorschlag[]; href: (q: string) => string }) {
+  return (
+    <ul className="space-y-2 p-4">
+      {fragen.map(vorschlag).map(({ frage: q, label }) => (
         <li key={q}>
           <Link href={href(q)} prefetch={false} onClick={() => chipMerken(q)}
             className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/[0.04] px-3 py-2 text-sm text-foreground hover:bg-primary/[0.08]">
-            {q} <ArrowRight className="h-4 w-4 flex-none text-primary" aria-hidden />
+            {label} <ArrowRight className="h-4 w-4 flex-none text-primary" aria-hidden />
           </Link>
         </li>
       ))}
@@ -432,21 +476,24 @@ function Vorschlaege({ fragen, href, klasse }: { fragen: string[]; href: (q: str
   );
 }
 
-function Feld({ wert, setzen, platzhalter }: { wert: string; setzen: (s: string) => void; platzhalter: string }) {
+function Feld({ wert, setzen, platzhalter, gross = false }: { wert: string; setzen: (s: string) => void; platzhalter: string; gross?: boolean }) {
   return (
     <>
       <label className="sr-only" htmlFor="seiten-frage">{platzhalter}</label>
       <input id="seiten-frage" value={wert} onChange={(e) => setzen(e.target.value)} placeholder={platzhalter}
-        className={cn("min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-sm")} />
+        className={gross
+          ? "h-full min-w-0 flex-1 text-ellipsis bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:outline-none ab-tablet:text-lg"
+          : "min-h-11 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-sm"} />
     </>
   );
 }
 
-function Senden({ disabled = false }: { disabled?: boolean }) {
+function Senden({ disabled = false, gross = false }: { disabled?: boolean; gross?: boolean }) {
   return (
     <button type="submit" aria-label="Frage stellen" disabled={disabled}
-      className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
-      <ArrowRight className="h-4 w-4" aria-hidden />
+      className={cn("inline-flex flex-none items-center justify-center rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50",
+        gross ? "h-[2.625rem] w-[2.625rem] ab-tablet:h-[2.875rem] ab-tablet:w-[2.875rem]" : "h-11 w-11")}>
+      <ArrowRight className={gross ? "h-5 w-5" : "h-4 w-4"} aria-hidden />
     </button>
   );
 }
