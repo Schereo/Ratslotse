@@ -6523,10 +6523,64 @@ class Store:
                 "base": [int(tage_mit), int(tage)], "is_share": True, "lower_is_better": False})
         return out
 
+    def _ergebnis_themen_mail_oeffnungen(self, tage: int, raus: set[int], heute: date,
+                                         ausschluss_domains: Iterable[str]) -> list[dict]:
+        """Measure whether readers open items from N2 topic mails more often
+        than in the previous window (``kern/wirkung.py::themen-mail-kontext``)."""
+        del ausschluss_domains
+        seit = (heute - timedelta(days=tage - 1)).isoformat()
+        vor_seit = (heute - timedelta(days=2 * tage - 1)).isoformat()
+
+        def anteil(n: int, von: int) -> float | None:
+            return round(n / von, 3) if von else None
+
+        def spanne(von: str, bis: str | None) -> tuple[int, int, int, int]:
+            # (accounts_clicked, accounts_reached, anonymous_returns, standalone_mails)
+            params: list[str] = [von, *([bis] if bis else [])]
+            bis_sent = " AND substr(sent_at, 1, 10) < ?" if bis else ""
+            bis_day = " AND day < ?" if bis else ""
+            erreicht = {
+                int(r["owner_id"]) for r in self._conn.execute(
+                    f"SELECT DISTINCT owner_id FROM email_log WHERE anlass = 'n2_thema' "
+                    f"AND ok = 1 AND owner_id IS NOT NULL AND substr(sent_at, 1, 10) >= ?{bis_sent}",
+                    params)
+                if int(r["owner_id"]) not in raus
+            }
+            klick_konten = {
+                int(r["owner_id"]) for r in self._conn.execute(
+                    f"SELECT DISTINCT owner_id FROM user_activity WHERE feature = 'mail:n2_thema' "
+                    f"AND day >= ?{bis_day}", params)
+                if int(r["owner_id"]) in erreicht
+            }
+            mails = int(self._conn.execute(
+                f"SELECT COUNT(*) FROM email_log WHERE anlass = 'n2_thema' AND ok = 1 "
+                f"AND substr(sent_at, 1, 10) >= ?{bis_sent}", params).fetchone()[0] or 0)
+            klicks = int(self._conn.execute(
+                f"SELECT COALESCE(SUM(count), 0) FROM mail_returns WHERE anlass = 'n2_thema' "
+                f"AND day >= ?{bis_day}", params).fetchone()[0] or 0)
+            return len(klick_konten), len(erreicht), klicks, mails
+
+        kl_j, err_j, ret_j, mail_j = spanne(seit, None)
+        kl_v, err_v, ret_v, mail_v = spanne(vor_seit, seit)
+
+        return [
+            {"key": "n2_konten_klick", "label": "Konten mit Öffnung aus Themen-Mail",
+             "hint": "Anteil der per Einzel-Themen-Mail erreichten Konten, die über den Mail-Link zurückkamen.",
+             "value": anteil(kl_j, err_j),
+             "previous": anteil(kl_v, err_v) if err_v >= 5 else None,
+             "base": [kl_j, err_j], "is_share": True, "lower_is_better": False},
+            {"key": "n2_klicks_je_mail", "label": "Aufrufe je Einzel-Themen-Mail",
+             "hint": "Anonyme Rückkehrer (?von=n2_thema) je verschickter Einzel-Themen-Mail (ohne Bündel).",
+             "value": anteil(ret_j, mail_j),
+             "previous": anteil(ret_v, mail_v) if mail_v >= 5 else None,
+             "base": [ret_j, mail_j], "is_share": False, "lower_is_better": False},
+        ]
+
     #: Ergebnis-Abfragen, auf die ``kern/wirkung.py`` mit ``ergebnis=`` zeigt.
     #: ``tests/test_wirkung.py`` hält beide Seiten gegeneinander.
     WIRKUNG_ERGEBNISSE = {
         "stumme_konten": _ergebnis_stumme_konten,
+        "themen_mail_oeffnungen": _ergebnis_themen_mail_oeffnungen,
     }
 
     def wirkung(self, tage: int = 30, ausschluss_domains: Iterable[str] = (),

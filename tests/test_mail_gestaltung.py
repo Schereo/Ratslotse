@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from council import watcher
+from council import themen_mail, watcher
 from kern import digest_email
 
 
@@ -20,6 +20,9 @@ from kern import digest_email
 class _Item:
     item_number: str
     title: str
+    template_number: str = ""
+    kvonr: int | None = None
+    is_public: bool = True
 
 
 @dataclass
@@ -116,3 +119,122 @@ def test_betreff_bleibt_einzeilig_und_gekappt():
 
     title = watcher._titel_thema(_sitzung(), "Bäume\nund\tGrünflächen")
     assert title == "„Bäume und Grünflächen“ kommt auf den Tisch"
+
+
+# --- angereicherte Themen-Mail (N2): Schutz vor stillen Fehlern ------------
+
+class _FakeStore:
+    def __init__(self, *, social=None, summaries=None, vorlage=None, beratungen=None,
+                 decisions=None, args_view=None, course_items=None):
+        self._social = social or {}
+        self._summaries = summaries or {}
+        self._vorlage = vorlage
+        self._beratungen = beratungen or []
+        self._decisions = decisions or []
+        self._args_view = args_view
+        self._course_items = course_items or {}
+
+    def agenda_social_texts(self, ksinr):
+        return dict(self._social)
+
+    def agenda_summaries_for(self, ksinr):
+        return dict(self._summaries)
+
+    def session_course(self, ksinr):
+        return {"items": dict(self._course_items)} if self._course_items else None
+
+    def get_decisions(self, ksinr):
+        return list(self._decisions)
+
+    def get_vorlage_by_nr(self, tn):
+        return self._vorlage
+
+    def get_vorlage(self, kvonr):
+        return self._vorlage
+
+    def get_beratungen(self, kvonr):
+        return list(self._beratungen)
+
+    def _vorlagen_wege(self, vorlagen):
+        return {}
+
+    def item_arguments_view(self, ksinr, item_number):
+        return self._args_view
+
+
+def test_themen_mail_entschaerft_alle_angereicherten_felder(monkeypatch):
+    monkeypatch.setenv("FEATURE_FLAGS", "punkt-seite")
+    s = _sitzung(("Ö 6", "Umgestaltung <script>t()</script>"))
+    store = _FakeStore(
+        social={"Ö 6": "Vorgesehen sind 12.500 Euro und <img src=x onerror=alert(1)> im Park."},
+        args_view={
+            "show_arguments": True,
+            "issues": [{
+                "question": "Soll <b>gebaut</b> werden?",
+                "pro": [{"party": "SPD<script>", "text": "Gut für <b>alle</b>.", "source": {"kind": "speech"}}],
+                "contra": [{"party": "CDU", "text": "Zu teuer <script>c()</script>.", "source": {"kind": "speech"}}],
+            }],
+            "further": {"pro": [], "contra": []},
+        },
+    )
+    html = watcher._format_alert(s, {0: ["Ö 6"]}, [{"name": "Park"}], store=store)
+
+    assert "<script>" not in html and "<img " not in html
+    assert "&lt;script&gt;t()&lt;/script&gt;" in html
+    assert "&lt;img src=x onerror=alert(1)&gt;" in html
+    assert "12.500 €" in html
+    assert "/council/punkt?ksinr=4711&amp;top=%C3%96%206" in html
+    assert "\n" not in html
+
+
+def test_themen_mail_kennt_ergebnis_und_faellt_bei_fehler_zurueck(monkeypatch):
+    # Flag off: never link to /council/punkt (would hit the redirect notice).
+    monkeypatch.setenv("FEATURE_FLAGS", "")
+    s = _sitzung(("Ö 6", "Hebesatz Grundsteuer B - Beschluss"))
+    s.agenda_items[0].template_number = "26/0001"
+    s.agenda_items[0].kvonr = 99
+    store = _FakeStore(
+        vorlage={"kvonr": 99, "kind": "Beschlussvorlage",
+                 "proposed_decision": "Der Hebesatz wird auf 490 Prozent angehoben."},
+        decisions=[{"item_number": "6", "kind": "decision", "outcome": "rejected"}],
+    )
+    html = watcher._format_alert(s, {0: ["Ö 6"]}, [{"name": "Steuern"}], store=store)
+    assert "Abgelehnter Vorschlag:" in html
+    assert "Hier wird entschieden." not in html
+    assert "abgelehnt" in html.lower()
+    assert "/council/punkt" not in html
+    assert "/council?tab=sessions&amp;ksinr=4711&amp;top=%C3%96%206" in html
+
+    # Enrichment failure must fall back to the plain alert without raising.
+    class _Kaputt:
+        def __getattr__(self, _name):
+            raise RuntimeError("db weg")
+
+    monkeypatch.setattr(themen_mail, "kontext_laden", lambda *_a, **_kw: (_ for _ in ()).throw(RuntimeError("boom")))
+    rueckfall = watcher._format_alert(s, {0: ["Ö 6"]}, [{"name": "Steuern"}], store=_Kaputt())
+    assert "TOP Ö 6" in rueckfall and "Tagesordnung ansehen" in rueckfall
+
+    # Push preview stays short regardless of enriched HTML length.
+    push = themen_mail.push_kurz(s, ["Ö 6"])
+    assert len(push) <= 180 and "Hebesatz Grundsteuer B" in push
+
+    # Contradiction between title suffix ("- Beschluss") and deliberation ("Kenntnisnahme"):
+    # stay silent about what happens that evening, keep the station sentence.
+    kl, has_next = themen_mail.klartext_zeile(
+        title="Winterquartier prüfen - Beschluss",
+        committee="Ausschuss für Allgemeine Angelegenheiten",
+        session_date="2026-12-21",
+        item_type="report",
+        template_kind="Berichtsvorlage",
+        this_delib="Kenntnisnahme",
+        earlier=[],
+        later=[{"date": "2026-12-21", "committee": "Rat", "result": "Kenntnisnahme", "is_public": 1}],
+        postponed=0,
+        this_outcome=None,
+    )
+    assert has_next is True
+    assert kl == "Steht am selben Tag auch im Rat auf der Tagesordnung."
+
+    # Glossary: never truncate mid-sentence; skip entries > 220 chars for the next match.
+    begriff, text = themen_mail._glossar_begriff(["Ausfallbürgschaft im Teilhaushalt 09"]) or ("", "")
+    assert begriff == "Teilhaushalt" and text.endswith("Ressort.")
