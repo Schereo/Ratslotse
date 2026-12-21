@@ -119,6 +119,7 @@ def _warm_models() -> None:
         finally:
             system_monitor.notify_warmup_done()
 
+    system_monitor.notify_warmup_started()
     threading.Thread(target=_load, daemon=True).start()
 
 

@@ -9302,6 +9302,24 @@ class Store:
                 peak_ids,
             ).fetchall():
                 detail_by_id[int(dr["id"])] = dr["detail_json"]
+            for _, r in ram_picked + cpu_picked:
+                rid = r.get("id")
+                if rid is None or detail_by_id.get(int(rid)) is not None:
+                    continue
+                try:
+                    pt = datetime.fromisoformat(str(r["ts"]).replace("Z", "+00:00"))
+                except ValueError:
+                    continue
+                lo_ts = (pt - timedelta(minutes=10)).isoformat(timespec="seconds")
+                hi_ts = (pt + timedelta(minutes=10)).isoformat(timespec="seconds")
+                near = self._conn.execute(
+                    "SELECT detail_json FROM system_samples "
+                    "WHERE detail_json IS NOT NULL AND ts BETWEEN ? AND ? "
+                    "ORDER BY ABS(strftime('%s', ts) - strftime('%s', ?)) ASC LIMIT 1",
+                    (lo_ts, hi_ts, str(r["ts"])),
+                ).fetchone()
+                if near is not None:
+                    detail_by_id[int(rid)] = near["detail_json"]
 
         def _to_peak(r: dict, kind: str, metric: float) -> dict:
             detail = _parse_detail(detail_by_id.get(int(r["id"])) if r.get("id") is not None else None)

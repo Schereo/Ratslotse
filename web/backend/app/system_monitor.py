@@ -138,9 +138,10 @@ class _Telemetry:
         b_idx = bisect_left(Store.SYSTEM_LATENCY_BUCKETS_MS, duration_ms)
         with self._lock:
             # Only attribute process-wide CPU/RSS deltas when this non-stream
-            # request ran completely alone from entry to exit.
+            # request ran completely alone from entry to exit (and outside warmup).
             isolated = (
                 (not is_stream)
+                and (not _warmup_active)
                 and inflight_at_start == 1
                 and self.inflight_current == 1
                 and self._seq == seq_at_start
@@ -612,6 +613,9 @@ class _SystemSampler:
         self._sample_count = 0
         self._last_warn_ts: dict[str, float] = {}
         self._last_cpu: tuple[float, dict[str, float | None]] | None = None
+        self._peak_window_start = time.monotonic()
+        self._peak_mem_mb = 0.0
+        self._peak_cpu_pct = 0.0
 
     def _log_error(self, kind: str, msg: str) -> None:
         now = time.monotonic()
@@ -692,8 +696,22 @@ class _SystemSampler:
                 snapshot = collect_host_snapshot(data_dir, self._state)
             if snapshot["cpu"].get("cpu_pct") is not None:
                 self._last_cpu = (time.monotonic(), dict(snapshot["cpu"]))
+            now_mono = time.monotonic()
+            if now_mono - self._peak_window_start >= 86400.0:
+                self._peak_window_start = now_mono
+                self._peak_mem_mb = 0.0
+                self._peak_cpu_pct = 0.0
+            mem_used = float(snapshot["mem"].get("mem_used_mb") or 0.0)
+            cpu_pct = float(snapshot["cpu"].get("cpu_pct") or 0.0)
+            is_new_peak = False
+            if mem_used > self._peak_mem_mb:
+                self._peak_mem_mb = mem_used
+                is_new_peak = True
+            if cpu_pct > self._peak_cpu_pct:
+                self._peak_cpu_pct = cpu_pct
+                is_new_peak = True
             internals = inspect_api_internals(snapshot["self"]["self_rss_mb"])
-            include_detail = _should_store_detail(self._sample_count, snapshot)
+            include_detail = _should_store_detail(self._sample_count, snapshot) or is_new_peak
             row = build_sample_row(snapshot, internals, interval, include_detail=include_detail)
         except Exception:  # noqa: BLE001 — still persist route telemetry below
             self._log_error("collect", "system host snapshot failed")
@@ -726,6 +744,7 @@ class _SystemSampler:
 _sampler = _SystemSampler()
 _live_state = HostCollectorState()
 _live_lock = threading.Lock()
+_warmup_active = False
 
 
 def start() -> None:
@@ -736,7 +755,15 @@ def stop() -> None:
     _sampler.stop()
 
 
+def notify_warmup_started() -> None:
+    """Mark background model warmup active so Solo-CPU ignores warmup threads."""
+    global _warmup_active
+    _warmup_active = True
+
+
 def notify_warmup_done() -> None:
+    global _warmup_active
+    _warmup_active = False
     _sampler.notify_warmup_done()
 
 

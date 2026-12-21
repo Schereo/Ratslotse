@@ -147,6 +147,12 @@ def test_process_classification_and_rusage_units(monkeypatch):
         f"/lxc.payload.dev/system.slice/{fe_unit_blau}",
     ) == ("dev", "dev:next")
     assert sm.classify_process("nginx: worker process", "nginx") == ("proxy", "nginx")
+    assert sm.classify_process(
+        "/usr/libexec/incus/incusd --group incus-admin", "incusd", "/system.slice/incus.service"
+    ) == ("incus", "incusd")
+    assert sm.classify_process(
+        ".venv/bin/python scripts/system_diagnose.py --live", "python"
+    ) == ("other", "system_diagnose.py")
     assert sm.parse_proc_cgroup(f"0::/system.slice/{api_unit_blau}\n") == f"/system.slice/{api_unit_blau}"
 
     monkeypatch.setattr(sm.sys, "platform", "linux")
@@ -258,7 +264,8 @@ def test_store_system_series_histograms_downsampling_and_migration(tmp_path, mon
             "cpu_pct": 88.0,
             "active_crons": ["weekly_enrich.py"],
             "req_count": 1,
-            "detail_json": {"top_processes": [{"label": "api-gruen", "rss_mb": 5200.0, "cpu_pct": 88.0}]},
+            # No detail_json on the exact peak minute; must fall back to the sample 2 min earlier.
+            "detail_json": None,
         },
         [{"hour": hour, "method": "GET", "route": "/api/council/decisions", "count": 1,
           "status_2xx": 1, "sum_ms": 480.0, "max_ms": 480.0, "sum_cpu_ms": 50.0, "cpu_count": 1,
@@ -282,10 +289,10 @@ def test_store_system_series_histograms_downsampling_and_migration(tmp_path, mon
     assert series["summary"]["peak_api_rss_mb"] == 5200.0
     assert series["summary"]["peak_dev_rss_mb"] == 1250.0
 
-    # Peaks within 15 min collapse into one; detail_json still populates top_process.
+    # Peaks within 15 min collapse into one; missing detail_json falls back within +-10 min.
     assert len(series["ram_peaks"]) == 2
     assert series["ram_peaks"][0]["value"] == 6500.0
-    assert series["ram_peaks"][0]["top_process"] == "api-gruen (5200 MB)"
+    assert series["ram_peaks"][0]["top_process"] == "weekly_enrich.py (3000 MB)"
     assert series["ram_peaks"][1]["value"] == 5800.0
 
     by_route = {r["route"]: r for r in series["routes"]}
@@ -391,6 +398,30 @@ def test_asgi_middleware_records_route_stream_ttfb_and_keeps_slowest():
     assert max(x["duration_ms"] for x in kept) == 3000.0
     # 302 must not count toward status_2xx.
     assert d_slow[0]["status_2xx"] == 24
+
+    # Solo CPU must NOT be recorded while background model warmup is active.
+    system_monitor.notify_warmup_started()
+    try:
+        s_in, seq_in = system_monitor._telemetry.enter_request()
+        system_monitor._telemetry.record_request(
+            method="GET", route="/api/health", status=200,
+            duration_ms=100.0, ttfb_ms=100.0, cpu_ms=500.0,
+            bytes_out=10, rss_mb=100.0, rss_delta_mb=5.0, is_stream=False,
+            inflight_at_start=s_in, seq_at_start=seq_in,
+        )
+        _, d_warm, _ = system_monitor._telemetry.flush()
+        assert d_warm[0]["cpu_count"] == 0
+    finally:
+        system_monitor.notify_warmup_done()
+    s_in, seq_in = system_monitor._telemetry.enter_request()
+    system_monitor._telemetry.record_request(
+        method="GET", route="/api/health", status=200,
+        duration_ms=10.0, ttfb_ms=10.0, cpu_ms=1.0,
+        bytes_out=10, rss_mb=100.0, rss_delta_mb=0.0, is_stream=False,
+        inflight_at_start=s_in, seq_at_start=seq_in,
+    )
+    _, d_post, _ = system_monitor._telemetry.flush()
+    assert d_post[0]["cpu_count"] == 1
 
 
 def test_admin_system_endpoint_requires_admin(tmp_path, monkeypatch):
