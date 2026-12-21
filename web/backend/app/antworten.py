@@ -4776,10 +4776,14 @@ class ThemenakteBild(TypedDict):
     #: A light picture (a map, a drawing on white): the title on it needs a
     #: darker ground than on a photo.
     hell: bool
+    #: Credit of this one picture (a freely licensed photo from outside the
+    #: documents); the link leaves the site. Empty: ``bildnachweis`` applies.
+    nachweis: ThemenakteBildnachweis | None
 
 
 class ThemenakteBildnachweis(TypedDict):
-    """Who made the pictures and which template carries them."""
+    """Who made the pictures and which template carries them — or, at one
+    picture, its author and licence with the address of its source."""
     text: str
     href: str | None
 

@@ -200,7 +200,9 @@ class Fact:
 class DossierImage:
     """One page of a public Ratsinfo attachment shown as a picture. The file
     is never in the repo: the server renders the page once
-    (``council/page_images.py``) and serves it from its cache."""
+    (``council/page_images.py``) and serves it from its cache. Where the
+    documents carry no picture, a freely licensed photo lies in the repo
+    (``file``)."""
 
     document_id: int
     page: int
@@ -212,6 +214,16 @@ class DossierImage:
     #: A light picture (a map, a drawing on white). The page darkens it more
     #: where the title stands on it — white type on a white drawing is lost.
     light: bool = False
+    #: A picture file of the repo instead of an attachment page: the name
+    #: without width and ending, ``council/themenbilder/<file>-<width>.jpg``
+    #: (640 and 1280). For a freely licensed photo where the documents carry
+    #: no picture; ``document_id`` and ``page`` are 0 then, and ``credit`` and
+    #: ``credit_url`` are required — the licence asks for both.
+    file: str = ""
+    #: Credit of this one picture (author, licence) and the page it comes
+    #: from, which carries the licence text. Empty: the dossier's credit.
+    credit: str = ""
+    credit_url: str = ""
 
 
 @dataclass(frozen=True)

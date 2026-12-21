@@ -419,3 +419,31 @@ def test_chapters_name_a_source_for_every_statement():
                                           "but the source is neither an attachment (document_id) nor minutes (ksinr)")
             fehler += [f"{dossier.key}/{ch.key}: source {ref!r} is cited nowhere" for ref in quellen if ref not in benutzt]
     assert not fehler, "Chapter sources in council/themenakten.py:\n" + "\n".join(fehler)
+
+
+def test_every_topic_page_has_a_title_picture_and_a_free_photo_names_its_licence():
+    """Guard for two rules: a topic page never goes out without a title
+    picture, and a photo from outside the council documents lies in the repo
+    in both widths, names author and licence at the picture and links its
+    source — the licence asks for exactly that."""
+    ordner = Path(themenakten.__file__).parent / "themenbilder"
+    quellen = (ordner / "QUELLEN.md").read_text(encoding="utf-8")
+    fehler: list[str] = []
+    for dossier in themenakten.THEMENAKTEN.values():
+        if not dossier.images:
+            fehler.append(f"{dossier.key}: no title picture")
+        for img in dossier.images:
+            if not img.file:
+                if not img.document_id or img.page < 1:
+                    fehler.append(f"{dossier.key}: picture without attachment page or file")
+                continue
+            for w in (640, 1280):
+                if not (ordner / f"{img.file}-{w}.jpg").is_file():
+                    fehler.append(f"{dossier.key}: {img.file}-{w}.jpg is missing")
+            if "CC" not in img.credit and "gemeinfrei" not in img.credit.lower():
+                fehler.append(f"{dossier.key}: {img.file} names no licence in its credit")
+            if not img.credit_url.startswith("https://"):
+                fehler.append(f"{dossier.key}: {img.file} links no source")
+            if f"`{img.file}`" not in quellen:
+                fehler.append(f"{dossier.key}: {img.file} has no line in QUELLEN.md")
+    assert not fehler, "\n".join(fehler)

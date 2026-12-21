@@ -128,7 +128,8 @@ export function ThemenakteKopf({ akte }: { akte: Themenakte }) {
     if (img && img.complete && img.naturalWidth === 0) setKaputt(true);
   }, []);
   const bild = kaputt ? null : bilder[aktiv] ?? bilder[0];
-  const nachweis = akte.bildnachweis;
+  // A photo from outside the documents names its own author and licence.
+  const nachweis = bild?.nachweis ?? akte.bildnachweis;
   return (
     <header className={cn("hh-seitenbuehne mt-3 grid overflow-hidden rounded-[18px]",
       bild ? "@3xl/thema:grid-cols-[minmax(0,47%)_minmax(0,1fr)]" : "@3xl/thema:grid-cols-2 @3xl/thema:items-center")}>
@@ -174,10 +175,13 @@ export function ThemenakteKopf({ akte }: { akte: Themenakte }) {
           {nachweis && (
             <figcaption className={cn("self-end rounded-tl-lg bg-[hsl(212_55%_11%/0.8)] text-[0.6875rem] leading-snug text-white",
               !bild.hell && "absolute bottom-0 right-0")}>
-              {nachweis.href
-                ? <Link href={nachweis.href} prefetch={false}
-                    className="block px-2.5 py-1.5 hover:underline focus-visible:-outline-offset-2 focus-visible:outline-white">{nachweis.text}</Link>
-                : <span className="block px-2.5 py-1.5">{nachweis.text}</span>}
+              {!nachweis.href
+                ? <span className="block px-2.5 py-1.5">{nachweis.text}</span>
+                : nachweis.href.startsWith("http")
+                  ? <a href={nachweis.href} target="_blank" rel="noopener noreferrer"
+                      className="block px-2.5 py-1.5 hover:underline focus-visible:-outline-offset-2 focus-visible:outline-white">{nachweis.text}<span className="sr-only"> (öffnet in neuem Tab)</span></a>
+                  : <Link href={nachweis.href} prefetch={false}
+                      className="block px-2.5 py-1.5 hover:underline focus-visible:-outline-offset-2 focus-visible:outline-white">{nachweis.text}</Link>}
             </figcaption>
           )}
         </figure>

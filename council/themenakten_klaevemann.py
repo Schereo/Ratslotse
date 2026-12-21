@@ -19,6 +19,7 @@ from council.themenakten_modell import (
     ChapterSource,
     Debate,
     DebatePosition,
+    DossierImage,
     Fact,
     FigurePart,
     KeyFigure,
@@ -337,6 +338,18 @@ THEMENAKTE = Themenakte(
     public_lead=(
         "Eine Stiftung von 1871, die in Oldenburg Wohnungen zu niedrigen Mieten vermietet. "
         "Verwaltet wird sie von der Stadt."
+    ),
+    # The documents carry no picture of the houses; these two are freely
+    # licensed photos from Wikimedia Commons (council/themenbilder/QUELLEN.md).
+    images=(
+        DossierImage(0, 0, "Doppelhäuser der Klävemann-Stiftung an der Donnerschweer Straße",
+                     file="klaevemann-donnerschweer-strasse",
+                     credit="Foto: JoachimKohler-HB, CC BY-SA 4.0, Ausschnitt",
+                     credit_url="https://commons.wikimedia.org/wiki/File:Donnerschweer_Str._146-148_in_Oldenburg_(2024).jpg"),
+        DossierImage(0, 0, "Siedlungshäuser der Klävemann-Stiftung am Schramperweg",
+                     file="klaevemann-schramperweg",
+                     credit="Foto: Klaevemann, CC BY-SA 3.0, Ausschnitt",
+                     credit_url="https://commons.wikimedia.org/wiki/File:Stifth%C3%A4user_Schramperweg.JPG"),
     ),
     public_summary=(
         "Die Klävemann-Stiftung vermietet Wohnungen an Menschen mit geringem Einkommen. Sie ist "

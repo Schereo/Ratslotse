@@ -3499,7 +3499,8 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
     bild_lead = _lead_of(dossier.image_matter_key) if dossier.image_matter_key else None
     # Pictures only while the decision that carries the attachment is public.
     zeigen = bild_lead is not None or not dossier.image_matter_key
-    bilder = [{"nr": i, "alt": img.alt, "hell": img.light}
+    bilder = [{"nr": i, "alt": img.alt, "hell": img.light,
+               "nachweis": {"text": img.credit, "href": img.credit_url or None} if img.credit else None}
               for i, img in enumerate(dossier.images, start=1)] if zeigen else []
     bildnachweis = None
     if bilder and dossier.image_credit:
