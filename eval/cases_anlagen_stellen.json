@@ -1,6 +1,7 @@
 [
  {
   "id": "schall-zuschauerzahl",
+  "art": "stadion",
   "question": "Mit wie vielen Zuschauern rechnet das Lärmgutachten für das neue Stadion?",
   "fakt": "Mit bis zu 15.000 Zuschauern (untersucht sind 7.500, 10.000 und 15.000).",
   "dok": "schall",
@@ -13,6 +14,7 @@
  },
  {
   "id": "schall-konzerte-anzahl",
+  "art": "stadion",
   "question": "Wie viele Konzerte im Jahr sind im neuen Stadion vorgesehen?",
   "fakt": "Als seltene Ereignisse sind zwei Konzerte im Jahr angesetzt (neben elf Kramermarkt-Tagen).",
   "dok": "schall",
@@ -22,6 +24,7 @@
  },
  {
   "id": "schall-konzert-pegel",
+  "art": "stadion",
   "question": "Wie laut darf es bei einem Konzert im Stadion werden?",
   "fakt": "Das Gutachten rechnet mit einem konzertüblichen Schalldruckpegel von 100 dB(A) auf den Zuschauerflächen.",
   "dok": "schall",
@@ -31,6 +34,7 @@
  },
  {
   "id": "schall-seltene-ereignisse",
+  "art": "stadion",
   "question": "An wie vielen Tagen im Jahr darf es am Stadion ausnahmsweise lauter sein als sonst erlaubt?",
   "fakt": "Seltene Ereignisse sind für Sport- und Freizeitlärm an jeweils höchstens 18 Tagen im Jahr zulässig, nach der TA Lärm weitere zehn.",
   "dok": "schall|begründung|sportl",
@@ -41,6 +45,7 @@
  },
  {
   "id": "schall-schutzmassnahmen",
+  "art": "stadion",
   "question": "Was wird am Stadion gebaut, damit die Nachbarn weniger Lärm abbekommen?",
   "fakt": "Geschlossene Fuge zwischen Tribüne und Dach, vollständige Überdachung der Zuschauerbereiche (Schalldämmmaß 30 dB), besondere Ausführung der Mundlöcher.",
   "stelle": [
@@ -50,6 +55,7 @@
  },
  {
   "id": "verkehr-stellplaetze-bedarf",
+  "art": "stadion",
   "question": "Wie viele Parkplätze bräuchte ein Stadion mit 15.000 Plätzen nach der Bauordnung?",
   "fakt": "1.529 Stellplätze.",
   "stelle": [
@@ -58,6 +64,7 @@
  },
  {
   "id": "verkehr-stellplaetze-weh",
+  "art": "stadion",
   "question": "Wie viele Parkplätze an den Weser-Ems-Hallen fallen durch den Stadionbau weg?",
   "fakt": "Etwa 900 Stellplätze der Weser-Ems-Hallen gehen verloren; 383 werden neben dem Stadion neu gebaut.",
   "stelle": [
@@ -66,6 +73,7 @@
  },
  {
   "id": "verkehr-gaestefans",
+  "art": "stadion",
   "question": "Wie viele Plätze im Stadion müssen für die Fans der Gastmannschaft frei bleiben?",
   "fakt": "Zehn Prozent der Besucherplätze, je nach Größe 1.000 bis 1.500 Gästefans.",
   "stelle": [
@@ -75,6 +83,7 @@
  },
  {
   "id": "mobilitaet-bausteine",
+  "art": "stadion",
   "question": "Was schlägt das Mobilitätskonzept vor, damit weniger Leute mit dem Auto zum Stadion fahren?",
   "fakt": "Neun Bausteine, als erster ein Kombiticket aus Eintrittskarte und ÖPNV-Fahrschein.",
   "stelle": [
@@ -84,6 +93,7 @@
  },
  {
   "id": "machbarkeit-namensrecht",
+  "art": "stadion",
   "question": "Wie viel Geld bringt der Verkauf des Stadionnamens in der 3. Liga ein?",
   "fakt": "Im Schnitt 0,6 Millionen Euro im Jahr (zwischen 0,2 und 2 Millionen); neun von 20 Vereinen haben keinen Namenssponsor.",
   "stelle": [
@@ -94,6 +104,7 @@
  },
  {
   "id": "machbarkeit-business-seats",
+  "art": "stadion",
   "question": "Mit welchen Einnahmen aus Business-Seats rechnet die Machbarkeitsstudie?",
   "fakt": "Mit 1,2 Millionen Euro je Saison in der 3. Liga (140 Euro je Platz, 80 Prozent Auslastung), 0,4 Millionen in der Regionalliga.",
   "stelle": [
@@ -103,6 +114,7 @@
  },
  {
   "id": "businessplan-zuschussbedarf",
+  "art": "stadion",
   "question": "Wie viel muss die Stadt jedes Jahr für das Stadion zuschießen?",
   "fakt": "Je nach Größe und Zinsniveau im Schnitt rund 1,4 bis 3,0 Millionen Euro im Jahr.",
   "stelle": [
@@ -112,6 +124,7 @@
  },
  {
   "id": "betrieb-veranstaltungen",
+  "art": "stadion",
   "question": "Mit wie vielen Veranstaltungen im Jahr kalkuliert das Betriebskonzept des Stadions?",
   "fakt": "Mit 19 Veranstaltungen im Jahr.",
   "stelle": [
@@ -120,6 +133,7 @@
  },
  {
   "id": "betrieb-stadionmiete",
+  "art": "stadion",
   "question": "Wie viel Miete soll der VfB pro Spiel für das Stadion zahlen?",
   "fakt": "8.000 Euro je Spiel.",
   "stelle": [
@@ -128,6 +142,7 @@
  },
  {
   "id": "beihilfe-ergebnis",
+  "art": "stadion",
   "question": "Muss die EU-Kommission den Stadionbau erst genehmigen?",
   "fakt": "Nach dem Rechtsgutachten nicht zwingend: Das Vorhaben lasse sich beihilferechtskonform gestalten und nach Art. 55 AGVO von der Genehmigungspflicht freistellen.",
   "stelle": [
@@ -137,6 +152,7 @@
  },
  {
   "id": "arten-fledermaeuse",
+  "art": "stadion",
   "question": "Welche Fledermäuse leben auf dem Gelände, auf dem das Stadion gebaut wird?",
   "fakt": "Sieben Arten bzw. Artengruppen wurden nachgewiesen, darunter Großer Abendsegler und Kleinabendsegler.",
   "dok": "Stadion Maastrichter|Stadionneubau",
@@ -148,6 +164,7 @@
  },
  {
   "id": "boden-belastung",
+  "art": "stadion",
   "question": "Ist der Boden auf dem Stadiongrundstück verseucht?",
   "fakt": "Ja, in Teilen: Der abgelagerte Klärschlamm ist deutlich mit PAK und vor allem MKW belastet, der Torf darunter teils mit PAK.",
   "dok": "Stadion Maastrichter|Stadionneubau|Stadion an der Maastrichter",
@@ -159,6 +176,7 @@
  },
  {
   "id": "standort-ausgeschieden",
+  "art": "stadion",
   "question": "Warum kam das Marschwegstadion als Standort für den Neubau nicht in die engere Wahl?",
   "fakt": "Es wurde mit drei weiteren Optionen (Hafen-Abfahrt, Edewechter Landstraße, Borchersweg) vor der Vertiefung ausgeschlossen.",
   "dok": "standort|Stadion Maastrichter|Stadionneubau",
@@ -169,6 +187,7 @@
  },
  {
   "id": "klima-solarflaeche",
+  "art": "stadion",
   "question": "Wie viel Solarfläche ist auf dem Stadiondach eingeplant?",
   "fakt": "Die Hälfte des Tribünendachs, rund 2.120 Quadratmeter Modulfläche.",
   "stelle": [
@@ -178,10 +197,323 @@
  },
  {
   "id": "sog-kosten-bisher",
+  "art": "stadion",
   "question": "Wie viel Geld ist bis Ende 2026 schon in das neue Stadion geflossen?",
   "fakt": "Rund 15,18 Millionen Euro, davon rund 9,5 Millionen aus dem Kernhaushalt.",
   "stelle": [
    "15,18 Millionen Euro"
+  ]
+ },
+ {
+  "id": "kwp-kreyenbrueck-netz",
+  "art": "gutachten",
+  "question": "Lohnt sich in Kreyenbrück ein Wärmenetz?",
+  "fakt": "Ja, laut Wärmeplanung ist Kreyenbrück Eignungsgebiet: Die Wärmeliniendichte liegt mit 4,87 MWh/m·a über der Wirtschaftlichkeitsschwelle von 2,5 MWh/m·a; Ankerkunden sind u. a. der Uni-Klinikcampus und die JVA.",
+  "dok": "KWP|Wärmepl",
+  "stelle": [
+   "4,87 MWh/m"
+  ]
+ },
+ {
+  "id": "kwp-geothermie-tiefe",
+  "art": "gutachten",
+  "question": "Wie warm ist das Wasser tief unter Oldenburg, das man für Erdwärme nutzen könnte?",
+  "fakt": "Bekannt ist hydrothermales Potenzial in 500 bis 2.000 m Tiefe mit 35 bis 65 Grad Celsius.",
+  "dok": "KWP|Wärmepl",
+  "stelle": [
+   "Tiefen zwischen 500 und 2\\.000 m mit Temperaturen zwischen 35 und 65"
+  ]
+ },
+ {
+  "id": "brandschutz-wache2-maengel",
+  "art": "gutachten",
+  "question": "Was ist an der Feuerwache 2 baulich nicht in Ordnung?",
+  "fakt": "Zu wenige Fahrzeugstellplätze, zu kleine Sozial- und Funktionsräume (Ruheräume dauerhaft mehrfach belegt), zu wenig Kapazität für den Atemschutz.",
+  "dok": "Brandschutz|Feuerwehr",
+  "stelle": [
+   "RETTUNGSWACHE 2 Baujahr: 2003",
+   "Nicht hinreichende Anzahl Fahrzeugstellplätze ○ Kapazität der Sozial"
+  ]
+ },
+ {
+  "id": "brandschutz-fahrzeug-laufzeit",
+  "art": "gutachten",
+  "question": "Wie lange wird ein Löschfahrzeug der Feuerwehr genutzt, bevor es ersetzt wird?",
+  "fakt": "Ein Großfahrzeug wie ein Löschfahrzeug (LF) läuft kalkulatorisch in der Regel 20 bis 25 Jahre.",
+  "dok": "Brandschutz|Feuerwehr",
+  "stelle": [
+   "Laufzeit eines Großfahrzeuges \\(z\\. ?B\\. LF\\) beträgt in der Regel 20 ?- ?25 Jahre"
+  ]
+ },
+ {
+  "id": "sep-wallschule-raeume",
+  "art": "bericht",
+  "question": "Welche Räume fehlen der Wallschule?",
+  "fakt": "Laut Schulentwicklungsplan fehlt es an Gruppenräumen und an einem Kunst-/Werkraum.",
+  "dok": "Schulentwicklung",
+  "stelle": [
+   "Mangel an Gruppenräumen\\. Es fehlt weiter ein Kunst-/Werkraum"
+  ]
+ },
+ {
+  "id": "eek-innenstadt-betriebe",
+  "art": "gutachten",
+  "question": "Wie viele Geschäfte hat die Oldenburger Innenstadt in den letzten Jahren verloren?",
+  "fakt": "Von 2012 bis 2021 ging die Zahl der Einzelhandelsbetriebe im zentralen Versorgungsbereich Innenstadt um 92 zurück (rund 28 %).",
+  "dok": "EEK|Einzelhandel",
+  "stelle": [
+   "Innenstadt \\(-92 Betriebe"
+  ]
+ },
+ {
+  "id": "friedhof-aequivalenz",
+  "art": "tabelle",
+  "question": "Wie wird bei den Friedhofsgebühren berechnet, wie teuer eine Bestattung ist?",
+  "fakt": "Die Äquivalenzziffer gewichtet das Aushubvolumen mit 60 % und den Arbeitsaufwand mit 40 %.",
+  "dok": "Friedhof|Gebühr",
+  "stelle": [
+   "Aushubvolumens mit 60 ?% und des Arbeitsaufwandes mit 40 ?%"
+  ]
+ },
+ {
+  "id": "gebuehr-strassenreinigung-2027",
+  "art": "tabelle",
+  "question": "Wie viel teurer wird 2027 die Straßenreinigung dort, wo dreizehnmal pro Woche gefegt wird?",
+  "fakt": "Reinigungsklasse 1 (13x wöchentlich): 54,86 € statt 52,52 €, also 2,34 € mehr.",
+  "dok": "Gebührenbedarf",
+  "stelle": [
+   "13x wöchentlich \\| 54,86 €"
+  ]
+ },
+ {
+  "id": "kita-fliegerhorst",
+  "art": "bericht",
+  "question": "Wie viele Kitas sollen auf dem Fliegerhorst gebaut werden?",
+  "fakt": "Wegen der geplanten Wohnbebauung sollen dort insgesamt vier mehrgruppige Kindertagesstätten entstehen.",
+  "dok": "Kita",
+  "stelle": [
+   "Fliegerhorstgelände .{0,90}vier mehrgruppige Kindertagesstätten"
+  ]
+ },
+ {
+  "id": "kita-flexi-kinder",
+  "art": "bericht",
+  "question": "Wie viele Eltern lassen ihr Kind laut Annahme des Landes ein Jahr später einschulen?",
+  "fakt": "Das Land nahm bei der Gesetzesänderung an, dass sich 20 % der Erziehungsberechtigten für die spätere Einschulung entscheiden.",
+  "dok": "Kita",
+  "stelle": [
+   "20 ?% der Erziehungsberechtigten sich dazu entscheiden"
+  ]
+ },
+ {
+  "id": "ja2022-fliegerhorst-beitraege",
+  "art": "tabelle",
+  "question": "Wie viel Geld hat die Stadt 2022 an Ausgleichsbeiträgen für den Fliegerhorst bekommen?",
+  "fakt": "476.256,00 Euro für das Stadtumbaugebiet Fliegerhorst (Jahresabschluss 2022).",
+  "dok": "Jahresabschluss",
+  "stelle": [
+   "Fliegerhorst wurden Ausgleichsbeiträge in Höhe von 476\\.256"
+  ]
+ },
+ {
+  "id": "sozial-armutsschwelle",
+  "art": "bericht",
+  "question": "Ab wann gilt ein Single in Oldenburg als armutsgefährdet?",
+  "fakt": "Laut Sozialbericht 2022 lag die Armutsgefährdungsschwelle für einen Einpersonenhaushalt bei 1.109 Euro; der Armutsbericht 2024 nennt für 2021 1.145 Euro netto für Singles. Beide Angaben gelten als richtig.",
+  "dok": "Sozialbericht|Armutsbericht",
+  "stelle": [
+   "Armutsgefährdungsschwelle für einen Einperso ?nenhaushalt lag bei 1\\.109",
+   "Armutsgefährdungsschwelle lag 2021 für Singles bei 1\\.145"
+  ]
+ },
+ {
+  "id": "spielplatz-flaeche-je-einwohner",
+  "art": "bericht",
+  "question": "Wie viel Spielplatzfläche soll es pro Einwohner geben?",
+  "fakt": "Mindestens 2,25 m² je Einwohner.",
+  "dok": "Spiel",
+  "stelle": [
+   "mindestens 2,25 m² je Einwohner"
+  ]
+ },
+ {
+  "id": "sauna-umsatz-gast",
+  "art": "tabelle",
+  "question": "Wie viel mehr soll ein Saunagast im Olantis nach dem Umbau ausgeben?",
+  "fakt": "Im Basispaket steigt der Umsatz je Besucher von 15,93 € auf 16,72 € (netto), mit Optionspaket von 16,29 € auf 17,27 €.",
+  "dok": "Sauna",
+  "stelle": [
+   "von 15,93 € auf 16,72 €"
+  ]
+ },
+ {
+  "id": "wohnungsmarkt-bauflaechen",
+  "art": "bericht",
+  "question": "Für wie viele Wohnungen hat Oldenburg noch Bauland?",
+  "fakt": "Das Wohnbauflächenkataster wies Ende 2020 Flächen für rund 9.470 Wohnungen aus.",
+  "dok": "Wohnungsmarkt",
+  "stelle": [
+   "Flächen für rund 9\\.470 Wohnungen"
+  ]
+ },
+ {
+  "id": "laerm-a29-reisezeit",
+  "art": "gutachten",
+  "question": "Wie viel länger bräuchte man mit Tempo 100 auf der A29 durch Oldenburg?",
+  "fakt": "Rund zwei Minuten (1 min 57 s) auf den 14,2 km zwischen Krusenbusch und dem Autobahnkreuz Oldenburg-Nord.",
+  "dok": "Lärm",
+  "stelle": [
+   "rund zwei Minuten \\(1 ?min, ?57 s\\)"
+  ]
+ },
+ {
+  "id": "parken-bewohnerausweis",
+  "art": "gutachten",
+  "question": "Was kostet ein Anwohnerparkausweis in Oldenburg?",
+  "fakt": "Laut Parkraumkonzept des Mobilitätsplans (2022) 30,70 Euro pro Jahr.",
+  "dok": "Parkraum|Mobilitätsplan",
+  "stelle": [
+   "Bewohnerparkausweis betragen derzeit 30,70 Euro"
+  ]
+ },
+ {
+  "id": "laden-oeffentlich-2030",
+  "art": "gutachten",
+  "question": "Wie viele öffentliche Ladesäulen für E-Autos braucht Oldenburg bis 2030?",
+  "fakt": "Das Ladekonzept rechnet mit 737 öffentlichen Ladepunkten 2030 (348 im Jahr 2025).",
+  "dok": "Lade",
+  "stelle": [
+   "737 Ladepunkte für das Jahr 2030"
+  ]
+ },
+ {
+  "id": "innenentwicklung-dachgruen",
+  "art": "gutachten",
+  "question": "Wie viele Dächer könnte man in Oldenburg begrünen?",
+  "fakt": "In einzelnen Unterbezirken bis zu 85 Prozent aller Dachflächen.",
+  "dok": "Innenentwicklung",
+  "stelle": [
+   "Begrünung von bis zu 85 Prozent aller Dachflächen"
+  ]
+ },
+ {
+  "id": "sport-uebungsleiter",
+  "art": "satzung",
+  "question": "Wie viel gibt die Stadt Sportvereinen für ihre Trainer dazu?",
+  "fakt": "Nach den Sportförderrichtlinien bis zu einem Drittel der Übungsleitervergütung, höchstens 5,00 € je Übungseinheit (bei Übungsleiterpauschale 1,50 €).",
+  "dok": "Sport",
+  "stelle": [
+   "höchstens 5,00 € pro Übungseinheit",
+   "Zuschuss von 1,50 € je Übungseinheit"
+  ]
+ },
+ {
+  "id": "schramperweg-verkehr",
+  "art": "gutachten",
+  "question": "Wie viele Autos bringt das Neubaugebiet am Schramperweg auf die Bloherfelder Landstraße?",
+  "fakt": "Die Verkehrsuntersuchung von 2022 (Vorlage 22/0950/1) rechnet mit 608 Kfz am Tag Richtung Norden/Bloherfelder Landstraße (80 %) und 152 Richtung Süden; die von 2024 (Vorlage 24/0743) mit 583 Kfz am Tag insgesamt, davon 80 % nach Norden. Beide Angaben gelten als richtig.",
+  "dok": "Verkehrsunters",
+  "stelle": [
+   "608 Kfz/24 ?h",
+   "gesamte Bauvorhaben werden 583 Kfz"
+  ]
+ },
+ {
+  "id": "ganztag-gruppengroesse",
+  "art": "satzung",
+  "question": "Wie viele Kinder dürfen höchstens in einer Gruppe im offenen Ganztag der Grundschule sein?",
+  "fakt": "Die vereinbarte Obergrenze ist 20 Kinder pro Gruppe; nur ausnahmsweise darf davon abgewichen werden.",
+  "dok": "Rahmenkonzept|Ganztag",
+  "stelle": [
+   "Obergrenze von 20 Kindern pro"
+  ]
+ },
+ {
+  "id": "stadthafen-rheinstrasse-nacht",
+  "art": "gutachten",
+  "question": "Ist es an den geplanten Häusern an der Rheinstraße am Stadthafen nachts zu laut?",
+  "fakt": "An der zur Rheinstraße gerichteten Fassade (Baufeld B2 + C2) werden die Orientierungswerte der DIN 18005 nachts um bis zu 3 dB überschritten, tags eingehalten.",
+  "dok": "Stadthafen|O-782",
+  "stelle": [
+   "Rheinstraße orientiert ist, werden die Orientierungswerte .{0,80}Nacht um bis zu 3 dB überschritten"
+  ]
+ },
+ {
+  "id": "otm-zuschuss-kuerzung",
+  "art": "bericht",
+  "question": "Um wie viel wurde der Zuschuss für die Oldenburg Tourismus und Marketing GmbH 2024 gekürzt?",
+  "fakt": "Für 2024 wurde der erwartete Zuschussbedarf um 100 Tsd. Euro gekürzt.",
+  "dok": "OTM|Tourismus",
+  "stelle": [
+   "Kürzung des erwarteten Zuschussbedarfs in Höhe von 100 Tsd"
+  ]
+ },
+ {
+  "id": "wohnkonzept-zentren",
+  "art": "bericht",
+  "question": "Wie viele Stadtteilzentren hat Oldenburg als Einkaufsbereiche festgelegt?",
+  "fakt": "Das Einzelhandelsentwicklungskonzept 2007 legte 14 zentrale Versorgungsbereiche fest (17 Gebiete, weil drei Zentren geteilt sind).",
+  "stelle": [
+   "14 zentrale Versorgungsbereiche festgelegt"
+  ]
+ },
+ {
+  "id": "go-antrag-ausschuss-frist",
+  "art": "satzung",
+  "question": "Wie lange vor der Sitzung muss ein Ausschussmitglied seinen Antrag einreichen?",
+  "fakt": "Spätestens 13 Tage vor der Ausschusssitzung schriftlich beim Oberbürgermeister.",
+  "stelle": [
+   "Anträge von Ausschussmitgliedern müssen spätestens 13 Tage"
+  ]
+ },
+ {
+  "id": "laerm2015-wohnungen-65db",
+  "art": "gutachten",
+  "question": "Wie viele Wohnungen wären von Lärmsanierung erfasst, wenn die Schwelle auf 65 dB sinkt?",
+  "fakt": "Im Lärmaktionsplan 2015 ergäben sich in einer zweiten Förderphase (LDEN > 65 dB(A) oder LNight > 55 dB(A)) 1.805 betroffene Wohnungen.",
+  "dok": "Lärm",
+  "stelle": [
+   "mit 1805 Wohnungen"
+  ]
+ },
+ {
+  "id": "pr-auslastung",
+  "art": "gutachten",
+  "question": "Wie voll sind die Park-and-Ride-Parkplätze in Oldenburg?",
+  "fakt": "Bei 824 Stellplätzen eine Auslastung von 35 %, je nach Standort sehr unterschiedlich.",
+  "dok": "P&R|Mobilitätsplan",
+  "stelle": [
+   "824 vorgehaltenen Stellplätzen einer Auslastung von 35"
+  ]
+ },
+ {
+  "id": "laerm-stellungnahmen-tempo-lkw",
+  "art": "abwaegung",
+  "question": "Welche Vorschläge zum Tempo auf der Autobahn kamen in den Stellungnahmen zum Lärmaktionsplan?",
+  "fakt": "Der VCD regte eine differenzierte Begrenzung an: 60 km/h für Lkw und 80 km/h für Pkw.",
+  "dok": "Lärm",
+  "stelle": [
+   "60 km/h für Lkw und 80 km/h für Pkw"
+  ]
+ },
+ {
+  "id": "inekk-co2-kopf",
+  "art": "gutachten",
+  "question": "Wie viel CO2 stößt ein Oldenburger im Jahr aus, laut dem Klimaschutzkonzept von 2011?",
+  "fakt": "Im Referenzszenario sinken die Pro-Kopf-Emissionen zwischen 1990 und 2020 von 6,8 auf 5,5 t CO2.",
+  "dok": "InEKK|Klimaschutz",
+  "stelle": [
+   "von 6,8 auf 5,5 t CO ?2"
+  ]
+ },
+ {
+  "id": "friedhof-urnengrab-vorab",
+  "art": "satzung",
+  "question": "Kann man ein Urnenreihengrab schon zu Lebzeiten reservieren?",
+  "fakt": "Nein, Urnenreihengrabstätten werden der Reihe nach belegt und nur im Todesfall für die Dauer der Ruhezeit vergeben.",
+  "dok": "Friedhof",
+  "stelle": [
+   "Urnenreihengrabstätten werden der Reihe nach belegt und nur im Todesfall"
   ]
  }
 ]
