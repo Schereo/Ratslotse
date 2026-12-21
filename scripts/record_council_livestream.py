@@ -36,6 +36,7 @@ Generalprobe vor einer Sitzung (auf dem Server)::
 from __future__ import annotations
 
 import logging
+import os
 import sys
 import tempfile
 import threading
@@ -68,6 +69,9 @@ LEAD_MINUTES = 5
 #: gegen kaputte session_time; der 13-Uhr-UTC-Cron läuft in Oldenburg je nach
 #: Sommerzeit um 14 oder 15 Uhr und wartet z. B. bis zur 17-Uhr-Sitzung).
 MAX_WAIT_HOURS = 5
+#: Ab dieser Wartezeit wartet nicht mehr der Python-Prozess selbst
+#: (``_wait_outside_python``); darunter lohnt der Neustart nicht.
+HANDOVER_SECONDS = 60
 #: Jeder Lauf bekommt darunter ein eigenes temporäres Verzeichnis. Ein
 #: abgebrochener Vorgängerlauf darf seine ``chunk_*.mp3`` nie in einen Retry
 #: hineinreichen.
@@ -243,6 +247,30 @@ def _record(ksinr: int, tracker: livetracker.LiveTracker | None,
                          stop=tracker.session_over if tracker else None), "chunks"
 
 
+def _wait_outside_python(seconds: float) -> None:
+    """Die Wartezeit an ``sleep`` abgeben und danach frisch neu starten.
+
+    Der Cron startet Stunden vor der Sitzung. Wartet der Job so lange als
+    Python-Prozess, zählt ihn die Deploy-Vorprüfung
+    (``verify_release_runtime.running_repo_python_processes``) als laufenden
+    Cron und bricht jeden Prod-Deploy ab: am 21.12.2026 vier hintereinander,
+    bis der wartende Prozess von Hand beendet wurde — die Ratssitzung am
+    Abend lief dann ohne Mitschnitt an. Ein ``sh``/``sleep`` zählt die
+    Prüfung nicht, und der Neustart danach lädt den dann ausgelieferten Code.
+    Während der Aufnahme selbst blockiert der Job den Deploy weiter — mit
+    Absicht.
+
+    Kehrt nicht zurück: ``exec`` ersetzt den Prozess.
+    """
+    logging.shutdown()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os.execv("/bin/sh", [
+        "sh", "-c", 'sleep "$1"; shift; exec "$@"', "sh",
+        str(int(seconds)), sys.executable, str(Path(__file__).resolve()),
+    ])
+
+
 def main() -> dict:
     """Gibt die Kennzahlen des Laufs für die Cron-Übersicht zurück."""
     store = CouncilStore(COUNCIL_DB)
@@ -274,9 +302,11 @@ def main() -> dict:
         log.warning("Sitzungsbeginn %s liegt > %d h voraus — abgebrochen",
                     start, MAX_WAIT_HOURS)
         return {**stats, "abgebrochen": "startzeit"}
-    if wait.total_seconds() > 0:
+    if wait.total_seconds() > HANDOVER_SECONDS:
         log.info("Warte %d min bis Aufnahmebeginn (Sitzung %s um %s)",
                  wait.total_seconds() // 60, s["ksinr"], s["session_time"])
+        _wait_outside_python(wait.total_seconds())
+    if wait.total_seconds() > 0:
         time.sleep(wait.total_seconds())
 
     stats["tagesordnung_neu"] = _refresh_agenda(store, s["ksinr"])
