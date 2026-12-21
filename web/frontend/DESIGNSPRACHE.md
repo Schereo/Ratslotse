@@ -1565,7 +1565,7 @@ Chip der Sitzungsseite, dann der Text. Parteinamen im Text tragen ihren Punkt.
 Ab `expanded` stehen die Punkte zweispaltig. „Weitere Punkte (n)“ klappt die
 übrigen Punkte in der Reihenfolge der Tagesordnung auf, am Ende „Nicht
 behandelt“. „vorläufig“ steht im Kopf neben dem Datum; eine Hinweiszeile gibt
-es nicht. Nur der allererste Bericht stellt sich vor: „Neu“ als kleine Marke
+es nicht. Nur der allererste Bericht stellt sich vor: „Neu“ als Marke (14 px, fett)
 im Kopf und ein leiser Satz über der Überschrift — beides geht mit der Karte.
 
 „Seit deinem letzten Besuch“ ersetzt die frühere Themen-Karte auf Heute.

@@ -48,7 +48,7 @@ export function SitzungsberichtWidget({ size }: { size?: WidgetSize }) {
   return (
     <HeuteWidget id="sitzungsbericht" title={`Aus dem ${data.committee}`} icon={Landmark} size={size}
       meta={<span className="inline-flex items-center gap-2">
-        {data.first && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">Neu</span>}
+        {data.first && <span className="rounded-full bg-primary/15 px-3 py-1 text-sm font-bold leading-none text-primary">Neu</span>}
         <span>{formatDate(data.session_date)} · vorläufig</span>
       </span>}
       footer={
