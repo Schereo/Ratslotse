@@ -5369,9 +5369,10 @@ def themenakte_bild(key: str, nr: int, w: int = 1280,
     from ..config import get_settings
 
     dossier = _themenakten.get_dossier(key) or _themenakten.get_dossier_by_page_slug(key)
-    if dossier is None or not 1 <= nr <= len(dossier.images):
+    bilder = _themenakten.pictures(dossier) if dossier else ()
+    if not 1 <= nr <= len(bilder):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Kein Bild zu diesem Thema.")
-    bild = dossier.images[nr - 1]
+    bild = bilder[nr - 1]
     if bild.file:
         # A freely licensed photo from the repo, stored in both widths.
         datei = Path(_themenakten.__file__).parent / "themenbilder" / f"{bild.file}-{w}.jpg"

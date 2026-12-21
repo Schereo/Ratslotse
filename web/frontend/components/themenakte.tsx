@@ -12,8 +12,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, BarChart3, BookOpen, BookOpenCheck, CalendarClock, ChevronDown, ExternalLink, Flag,
-  FolderOpen, Library, MapPin, MessagesSquare, Route, Scale, type LucideIcon,
+  ArrowRight, ArrowUpRight, BarChart3, BookOpen, BookOpenCheck, CalendarClock, Car, ChevronDown, Clock, Coins,
+  ExternalLink, FileText, Flag, FolderOpen, Gavel, Hammer, Home, Landmark, Library, MapPin, MessagesSquare, Route,
+  Scale, Trees, Users, type LucideIcon,
 } from "lucide-react";
 import { OutcomeDot } from "@/components/decision-ui";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
@@ -814,9 +815,42 @@ function Zitate({ zitate, quellen }: { zitate: Zitat[]; quellen: Kapitel["quelle
   );
 }
 
+/** What a chapter tile shows next to its title where the chapter has no
+ *  picture (`Chapter.icon` in council/themenakten_modell.py). */
+const KAPITEL_ZEICHEN: Record<string, LucideIcon> = {
+  amt: Landmark, bau: Hammer, geld: Coins, menschen: Users, natur: Trees,
+  plan: FileText, recht: Gavel, verkehr: Car, wohnen: Home, zeit: Clock,
+};
+
+/** The picture of a chapter, first in its text: a photo or a page of an
+ *  attachment, below it what it shows and whose it is. */
+function KapitelBild({ akte, bild }: { akte: Themenakte; bild: NonNullable<Kapitel["bild"]> }) {
+  const [kaputt, setKaputt] = useState(false);
+  if (kaputt) return null;
+  const n = bild.nachweis;
+  return (
+    <figure className="mb-6 break-inside-avoid">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={bildSrc(akte, bild.nr, 1280)}
+        srcSet={`${bildSrc(akte, bild.nr, 640)} 640w, ${bildSrc(akte, bild.nr, 1280)} 1280w`}
+        sizes="(min-width: 1280px) 520px, (min-width: 850px) 40vw, 100vw" alt={bild.alt} loading="lazy"
+        onError={() => setKaputt(true)}
+        // One column between phone and desktop: a flatter cut, or the picture fills the screen.
+        className={cn("aspect-[3/2] w-full rounded-xl border border-border @md/thema:aspect-[2/1] @4xl/thema:aspect-[3/2]",
+          bild.hell ? "bg-white object-contain" : "bg-muted object-cover")} />
+      <figcaption className="mt-1.5 text-pretty text-hinweis text-muted-foreground">
+        <span aria-hidden>{bild.alt}. </span>
+        {n && (n.href
+          ? <a href={n.href} target="_blank" rel="noopener noreferrer" className="underline decoration-border underline-offset-2 hover:text-primary hover:decoration-primary">{n.text}<span className="sr-only"> (öffnet in neuem Tab)</span></a>
+          : n.text)}
+      </figcaption>
+    </figure>
+  );
+}
+
 /** The text of a chapter — its parts with the source chips at each
  *  statement — and the folded list of its sources. */
-function KapitelText({ k }: { k: Kapitel }) {
+function KapitelText({ akte, k }: { akte: Themenakte; k: Kapitel }) {
   // The list of sources starts folded: the chips at the statements already
   // lead to each source; the list is for whoever wants to see them together.
   const [quellenOffen, setQuellenOffen] = useState(false);
@@ -824,7 +858,8 @@ function KapitelText({ k }: { k: Kapitel }) {
     <>
         {/* Columns, not a grid: parts differ in length, and a grid would
             leave a hole next to every short one. */}
-        <div className={cn("gap-x-10", k.teile.length > 1 && "@4xl/thema:columns-2")}>
+        <div className={cn("gap-x-10", (k.teile.length > 1 || k.bild) && "@4xl/thema:columns-2")}>
+          {k.bild && <KapitelBild akte={akte} bild={k.bild} />}
           {k.teile.map((t, i) => {
             // A table from one source names it once, below — not on every row.
             const zeilenZitate = t.zeilen.flatMap((z) => z.quellen ?? [])
@@ -908,7 +943,7 @@ function KapitelText({ k }: { k: Kapitel }) {
   );
 }
 
-function KapitelZeile({ k, nr, offen, umschalten }: { k: Kapitel; nr: number; offen: boolean; umschalten: () => void }) {
+function KapitelZeile({ akte, k, nr, offen, umschalten }: { akte: Themenakte; k: Kapitel; nr: number; offen: boolean; umschalten: () => void }) {
   return (
     <li id={`kapitel-${k.key}`} className="scroll-mt-20">
       <h3>
@@ -929,7 +964,7 @@ function KapitelZeile({ k, nr, offen, umschalten }: { k: Kapitel; nr: number; of
       {/* Closed chapters stay in the document: a crawler reads them, and
           the browser's page search opens nothing it cannot see. */}
       <div id={`kapitel-${k.key}-text`} hidden={!offen} className="border-t border-border px-4 pb-3 pt-5 @3xl/thema:px-6 @3xl/thema:pt-6">
-        <KapitelText k={k} />
+        <KapitelText akte={akte} k={k} />
       </div>
     </li>
   );
@@ -940,6 +975,26 @@ function KapitelZeile({ k, nr, offen, umschalten }: { k: Kapitel; nr: number; of
  *  chapters fit where a list of four stood, and a new finding gets a
  *  compartment of its own instead of filling up an old one. One is open at
  *  a time; all texts are in the document either way. */
+/** The sign of a chapter tile: its picture cut square, or a line icon on
+ *  the tint of the page. Decoration — the opened chapter names the picture. */
+function KapitelMarke({ akte, k }: { akte: Themenakte; k: Kapitel }) {
+  const [kaputt, setKaputt] = useState(false);
+  const Zeichen = (k.zeichen && KAPITEL_ZEICHEN[k.zeichen]) || BookOpen;
+  const form = "h-11 w-11 shrink-0 rounded-lg @md/thema:h-14 @md/thema:w-14";
+  if (k.bild && !kaputt) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={bildSrc(akte, k.bild.nr, 640)} alt="" loading="lazy" onError={() => setKaputt(true)}
+        className={cn(form, "border border-border bg-muted object-cover")} />
+    );
+  }
+  return (
+    <span className={cn(form, "grid place-items-center bg-primary/10 text-primary")} aria-hidden>
+      <Zeichen className="h-5 w-5 @md/thema:h-6 @md/thema:w-6" />
+    </span>
+  );
+}
+
 function KapitelFaecher({ akte, kapitel }: { akte: Themenakte; kapitel: Kapitel[] }) {
   const [offen, setOffen] = useState<string | null>(null);
   const gruppen: { name: string; kapitel: Kapitel[] }[] = [];
@@ -994,9 +1049,10 @@ function KapitelFaecher({ akte, kapitel }: { akte: Themenakte; kapitel: Kapitel[
                   <li key={k.key} className="contents">
                     {/* Three tiles in two columns: the last one takes the row. */}
                     <button type="button" id={`kapitel-${k.key}`} onClick={() => waehle(k.key)} aria-expanded={auf} aria-controls={`kapitel-${k.key}-text`}
-                      className={cn("group/fach flex min-h-11 w-full min-w-0 scroll-mt-20 items-start gap-2 rounded-xl border bg-card px-4 py-3 text-left shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background @3xl/thema:p-4",
+                      className={cn("group/fach flex min-h-11 w-full min-w-0 scroll-mt-20 items-start gap-3 rounded-xl border bg-card px-3 py-3 text-left shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background @3xl/thema:p-4",
                         g.kapitel.length === 3 && i === 2 && "@md/thema:col-span-2 @4xl/thema:col-span-1",
                         auf ? "border-primary bg-primary/5" : "border-border hover:border-primary/50")}>
+                      <KapitelMarke akte={akte} k={k} />
                       <span className="min-w-0 flex-1">
                         <span className={cn("block text-pretty font-display text-base font-bold leading-tight group-hover/fach:text-primary @3xl/thema:text-[1.0625rem]", auf ? "text-primary" : "text-foreground")}>{k.title}</span>
                         {/* On a phone the question waits in the opened text: eight tiles stay one screen. */}
@@ -1010,7 +1066,7 @@ function KapitelFaecher({ akte, kapitel }: { akte: Themenakte; kapitel: Kapitel[
                         <span className="hidden font-display text-lg font-bold leading-tight text-primary @md/thema:block @3xl/thema:text-xl">{k.title}</span>
                         <span className="block text-pretty text-hinweis text-muted-foreground @md/thema:hidden">{k.frage}</span>
                       </p>
-                      <KapitelText k={k} />
+                      <KapitelText akte={akte} k={k} />
                     </div>
                   </li>
                 );
@@ -1063,7 +1119,7 @@ function KapitelListe({ akte, kapitel }: { akte: Themenakte; kapitel: Kapitel[] 
       </AbschnittKopf>
       <ol className="mt-4 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
         {kapitel.map((k, i) => (
-          <KapitelZeile key={k.key} k={k} nr={i + 1} offen={offen.has(k.key)} umschalten={() => umschalten(k.key)} />
+          <KapitelZeile akte={akte} key={k.key} k={k} nr={i + 1} offen={offen.has(k.key)} umschalten={() => umschalten(k.key)} />
         ))}
       </ol>
     </section>

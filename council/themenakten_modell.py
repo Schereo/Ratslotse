@@ -181,6 +181,17 @@ class Chapter:
     parts: tuple[ChapterPart, ...]
     sources: tuple[ChapterSource, ...] = ()
     group: str = ""
+    #: What the tile of the chapter shows next to its title where it has no
+    #: picture: one of ``CHAPTER_ICONS``.
+    icon: str = ""
+    #: A picture of what the chapter is about — a page of an attachment or a
+    #: freely licensed photo, as in ``Themenakte.images``. It stands small on
+    #: the tile and large in the opened chapter.
+    image: DossierImage | None = None
+
+
+#: The signs a chapter tile may carry; the page maps each to a line icon.
+CHAPTER_ICONS = frozenset({"amt", "bau", "geld", "menschen", "natur", "plan", "recht", "verkehr", "wohnen", "zeit"})
 
 
 @dataclass(frozen=True)

@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "web" / "backend"))
 
-from council import akte_suche, matters, page_context, themenakten, themenakten_grundlage
+from council import akte_suche, matters, page_context, themenakten, themenakten_grundlage, themenakten_modell
 from council.store import CouncilStore
 
 
@@ -456,8 +456,8 @@ def test_chapters_name_a_source_for_every_statement():
 
 def test_every_topic_page_has_a_title_picture_and_a_free_photo_names_its_licence():
     """Guard for two rules: a topic page never goes out without a title
-    picture, and a photo from outside the council documents lies in the repo
-    in both widths, names author and licence at the picture and links its
+    picture, and a photo from outside the council documents — at the head or
+    in a chapter — lies in the repo in both widths, names author and licence at the picture and links its
     source — the licence asks for exactly that."""
     ordner = Path(themenakten.__file__).parent / "themenbilder"
     quellen = (ordner / "QUELLEN.md").read_text(encoding="utf-8")
@@ -465,7 +465,13 @@ def test_every_topic_page_has_a_title_picture_and_a_free_photo_names_its_licence
     for dossier in themenakten.THEMENAKTEN.values():
         if not dossier.images:
             fehler.append(f"{dossier.key}: no title picture")
-        for img in dossier.images:
+        for ch in dossier.chapters:
+            if ch.icon and ch.icon not in themenakten_modell.CHAPTER_ICONS:
+                fehler.append(f"{dossier.key}/{ch.key}: unknown icon {ch.icon!r}")
+            # The credit of the dossier stands at the head; a chapter picture brings its own.
+            if ch.image is not None and not ch.image.credit:
+                fehler.append(f"{dossier.key}/{ch.key}: chapter picture without credit")
+        for img in themenakten.pictures(dossier):
             if not img.file:
                 if not img.document_id or img.page < 1:
                     fehler.append(f"{dossier.key}: picture without attachment page or file")

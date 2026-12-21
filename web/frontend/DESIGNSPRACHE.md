@@ -645,7 +645,17 @@ iOS-Schrift.
     die Kachel nur den Titel, die Frage steht im geöffneten Text. Immer nur
     ein Kapitel ist offen. **Ein Kapitel hat höchstens drei Teile** — was
     darüber wächst, wird geteilt, ein neuer Befund bekommt sein eigenes Fach
-    (`tests/test_themenseiten.py`). Seiten ohne Gruppen zeigen noch die Liste:
+    (`tests/test_themenseiten.py`). **Jede Kachel trägt links ein Zeichen**
+    (44 px, ab `@md` 56 px, `rounded-lg`): das Bild des Kapitels im Quadrat
+    oder, wo es keines gibt, ein Linien-Icon auf `bg-primary/10`
+    (`Chapter.icon`, die Liste steht in `CHAPTER_ICONS`). Das geöffnete
+    Kapitel beginnt mit seinem Bild (3:2, einspaltig ab `@md` 2:1), darunter
+    in `text-hinweis`, was es zeigt, und der Nachweis als Link. **Nur echte
+    Bilder:** eine Seite aus einer Anlage des Rats oder ein frei lizenziertes
+    Foto mit Urheber und Lizenz (`council/themenbilder/QUELLEN.md`) — nichts
+    Generiertes, denn ein erzeugtes Bild eines wirklichen Bauwerks sieht wie
+    ein Beleg aus und ist keiner. Kein lesbares Kennzeichen, kein Gesicht im
+    Vordergrund. Seiten ohne Gruppen zeigen noch die Liste:
   - **Tiefer einlesen:** die Kapitel auf einer Fläche, durch Haarlinien
     getrennt. Je Zeile Nummer in Mono, Titel in Bricolage 18 / 20, die Frage
     der Leserin und der Pfeil. Der offene Kopf ist getönt, der Text steht in

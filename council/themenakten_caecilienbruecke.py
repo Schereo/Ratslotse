@@ -84,6 +84,10 @@ _KAPITEL = (
         key="schaeden", group=_G_BAUWERK,
         title="Die alte Brücke und ihre Schäden",
         question="Warum konnte die Hubbrücke von 1927 nicht in Betrieb bleiben?",
+        image=DossierImage(0, 0, "Die angehobene Cäcilienbrücke im Jahr 2013, darunter fährt ein Frachtschiff durch",
+                           file="caecilienbruecke-gehoben-2013",
+                           credit="Foto: JoachimKohler-HB, CC BY-SA 4.0, Ausschnitt",
+                           credit_url="https://commons.wikimedia.org/wiki/File:MS_Veronika_passiert_die_gehobene_C%C3%A4cilienbr%C3%BCcke_in_Oldenburg.jpg"),
         parts=(
             ChapterPart("Die alte Brücke", (
                 "Die Cäcilienbrücke wurde 1927 vom Oldenburger Architekten A. Rauchheld "
@@ -130,6 +134,10 @@ _KAPITEL = (
         key="erhalt", group=_G_BAUWERK,
         title="Erhalten oder neu bauen",
         question="Warum wurde das Baudenkmal nicht erhalten?",
+        image=DossierImage(0, 0, "Die Cäcilienbrücke im Jahr 1939, davor ein Lastkahn auf dem Kanal",
+                           file="caecilienbruecke-1939",
+                           credit="Foto: Historisches Bildarchiv der Bundeswasserstraßen, CC BY 4.0, Ausschnitt",
+                           credit_url="https://commons.wikimedia.org/wiki/File:C%C3%A4cilienbr%C3%BCcke_Oldenburg_1939_HB01383.jpg"),
         parts=(
             ChapterPart("Denkmalschutz", (
                 "Auf die Zustimmung der Denkmalbehörden kam es nicht an: Sie dürfen Anlagen "
@@ -175,6 +183,11 @@ _KAPITEL = (
         key="entwurf", group=_G_BAUWERK,
         title="Der Entwurf der neuen Brücke",
         question="Wie soll die neue Brücke aussehen, und was bekommt sie nicht?",
+        image=DossierImage(_WSA_FOLIEN_2024, 68,
+                           "Die Türme der neuen Cäcilienbrücke im Entwurf: Klinkerfassade, "
+                           "verglaste Ecke und Treppensteg",
+                           clip=(0.07, 0.155, 0.75, 0.665), light=True,
+                           credit="Skizze: PPL Architektur und Stadtplanung, 2018"),
         parts=(
             ChapterPart("Der Entwurf", (
                 "Im März 2018 stellte das Büro PPL Architektur und Stadtplanung den Entwurf "
@@ -212,6 +225,7 @@ _KAPITEL = (
         key="zustaendig", group=_G_BUND,
         title="Wer zuständig ist und wer zahlt",
         question="Wer entscheidet über die Brücke, und was zahlt die Stadt?",
+        icon="amt",
         parts=(
             ChapterPart("Wer zuständig ist", (
                 "Die Brücke steht im Eigentum und in der Unterhaltungslast der Wasserstraßen- "
@@ -246,6 +260,7 @@ _KAPITEL = (
         key="bund", group=_G_BUND,
         title="Der Streit mit dem Bund",
         question="Warum wurde der Neubau 2026 erst zurückgestellt, und was hat der Rat unternommen?",
+        icon="recht",
         parts=(
             ChapterPart("2025: Resolution des Rats", (
                 "Am 25.08.2025 forderte der Rat das Amt auf, Planung und Bau zu beschleunigen, "
@@ -302,6 +317,10 @@ _KAPITEL = (
         key="abriss", group=_G_VERKEHR,
         title="Sperrung, Abriss und Behelfsbrücke",
         question="Was ist seit 2020 passiert, und was gilt bis zum Neubau?",
+        image=DossierImage(0, 0, "Der Kanal im Jahr 2021 ohne die Brücke, an beiden Ufern stehen die Türme",
+                           file="caecilienbruecke-turmstuempfe-2021",
+                           credit="Foto: JoachimKohler-HB, CC BY-SA 4.0, Ausschnitt",
+                           credit_url="https://commons.wikimedia.org/wiki/File:Oldenburg_OHNE_C%C3%A4cilienbr%C3%BCcke_(2021).jpg"),
         parts=(
             ChapterPart("Sperrung und Abriss", (
                 "Im April 2020 wurde die Brücke für den städtischen Verkehr "
@@ -341,6 +360,10 @@ _KAPITEL = (
         key="autos", group=_G_VERKEHR,
         title="Autos auf der neuen Brücke",
         question="Fahren nach dem Neubau wieder Autos über die Brücke?",
+        image=DossierImage(0, 0, "Radfahrende warten 2014 an der Ampel vor einem Turm der Cäcilienbrücke",
+                           file="caecilienbruecke-radverkehr-2014",
+                           credit="Foto: JoachimKohler-HB, CC BY-SA 4.0, Ausschnitt",
+                           credit_url="https://commons.wikimedia.org/wiki/File:Radfahrer_zuerst._C%C3%A4cilienbr%C3%BCcke_in_Oldenburg.jpg"),
         parts=(
             ChapterPart("Was die Brücke für den Verkehr bedeutet", (
                 "Die Cäcilienbrücke ist eine von sechs Straßenquerungen über Hunte und "
@@ -387,6 +410,7 @@ _KAPITEL = (
         key="amalienbruecke", group=_G_VERKEHR,
         title="Die Amalienbrücke als Ausweichstrecke",
         question="Wie steht es um die Brücke, über die der Autoverkehr seit 2020 ausweicht?",
+        icon="verkehr",
         parts=(
             ChapterPart("Mehr Verkehr seit der Sperrung", (
                 "Die Amalienbrücke hebt sich nicht und war schon vor der Sperrung die "
