@@ -6,10 +6,12 @@ if any lookup fails, ``watcher._format_alert`` falls back to the plain agenda
 list so an alert is never lost and the cron never stops.
 
 Order per matched item:
-1. Title (linked to the item page when ``punkt-seite`` is on, else to the
-   session at that TOP).
-2. What it is about (1–2 plain sentences): ``agenda_item_social``, else
-   ``agenda_item_summaries``, else ``council_templates.proposed_decision``.
+1. Kicker (number, kind of item, applicant) and title: the plain-language
+   headline of the card text, else the short title of the session page;
+   linked to the item page when ``punkt-seite`` is on, else to the session
+   at that TOP.
+2. What it is about (1–2 plain sentences): the card text
+   (``agenda_item_social``).
    Summaries that only restate the title are skipped.
 3. Plain-language line ("Klartext"): what happens that evening and what comes
    next, derived strictly from ``council.course.item_type``, template ``kind``,
@@ -34,9 +36,12 @@ from . import course, outcome_note
 from .dringlichkeit import ist_dringlichkeitsantrag
 from .ergebnisse import ERGEBNIS_WORT, punkt_href, sitzung_href
 
+# The colours and the mono face of the mail shell (kern/digest_email.py).
 _BLAU = "#0764a6"
+_TEXT = "#0f172a"
 _GRAU = "#64748b"
-_LINIE = "#cbd5e1"
+_LINIE = "#e2e8f0"
+_MONO = '"SF Mono",SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace'
 _GRUEN = "#15803d"
 _ROT = "#b91c1c"
 
@@ -113,10 +118,6 @@ _LEERWOERTER: frozenset[str] = frozenset({
 })
 
 _ZAHL_RE = re.compile(r"\b\d+(?:[.,]\d+)*\b")
-_VORSCHLAG_MARKER_RE = re.compile(
-    r"\b(?:vorschlag|vorgeschlagen|beantragt|soll|sollen|vorgesehen|geplant|entwurf)\b",
-    re.IGNORECASE,
-)
 
 
 @dataclass
@@ -126,10 +127,18 @@ class ItemContext:
     title: str
     href: str
     summary: str | None = None
-    summary_source: str | None = None  # social | summary | proposed_decision | None
+    summary_source: str | None = None  # social | None
     klartext: str | None = None
     has_next_station: bool = False
     dispute: dict[str, Any] | None = None  # {question, pro, contra}
+    # What the app shows on the session page for this item (``session_course``):
+    # the title without applicant and result suffix, the kind of item and the
+    # applicant of a motion.
+    short_title: str | None = None
+    type_label: str | None = None
+    applicant: str | None = None
+    # The plain-language headline the card text was written for.
+    headline: str | None = None
 
 
 @dataclass
@@ -184,8 +193,7 @@ def _saetze(text: str) -> list[str]:
     return teile
 
 
-def _kuerze_text(text: str, max_saetze: int = 2, max_zeichen: int = 260,
-                 *, nur_satzgrenze: bool = False) -> str:
+def _kuerze_text(text: str, max_saetze: int = 2, max_zeichen: int = 260) -> str:
     """Keep 1–2 sentences within ``max_zeichen``; never cut mid-word."""
     saetze = _saetze(text)
     if not saetze:
@@ -201,11 +209,6 @@ def _kuerze_text(text: str, max_saetze: int = 2, max_zeichen: int = 260,
     ergebnis = " ".join(gewaehlt)
     if len(ergebnis) <= max_zeichen:
         return ergebnis
-    if nur_satzgrenze:
-        # Allow a slightly longer single sentence if it ends cleanly, else skip.
-        if len(saetze[0]) <= max_zeichen + 60 and saetze[0].endswith((".", "!", "?")):
-            return saetze[0]
-        return ""
     schnitt = ergebnis[: max_zeichen - 1]
     if " " in schnitt:
         schnitt = schnitt.rsplit(" ", 1)[0]
@@ -619,13 +622,10 @@ def _kurzfassung_waehlen(
     *,
     title: str,
     social: str | None,
-    summary: str | None,
-    proposed_decision: str | None,
     this_outcome: str | None,
 ) -> tuple[str | None, str | None]:
     """Pick the best usable summary in priority order:
-    ``agenda_item_social`` -> ``agenda_item_summaries`` ->
-    ``council_templates.proposed_decision``.
+    the card text (``agenda_item_social``), or nothing.
 
     Skips any text that only restates the title. Returns ``(text, source)``.
     """
@@ -633,21 +633,18 @@ def _kurzfassung_waehlen(
         sauber = euro_format(text)
         if this_outcome in outcome_note.NOT_ADOPTED:
             sauber = outcome_note.as_proposal(this_outcome, sauber)
-        elif quelle == "proposed_decision" and not _VORSCHLAG_MARKER_RE.search(sauber):
-            sauber = f"Vorschlag: {sauber}"
         return sauber, quelle
 
-    for quelle, roh in (("social", social), ("summary", summary)):
-        kandidat = _kuerze_text(roh or "", max_saetze=2, max_zeichen=260)
-        if kandidat and not wiederholt_nur_titel(title, kandidat):
-            return _bereit(kandidat, quelle)
+    # Not ``agenda_item_summaries``: that sentence knows only the title, and it
+    # is keyed by item number — after a renumbered agenda it described the
+    # neighbouring item (4705 Ö 12.1: "Bolzplatz" under the allowance statute).
+    kandidat = _kuerze_text(social or "", max_saetze=2, max_zeichen=260)
+    if kandidat and not wiederholt_nur_titel(title, kandidat):
+        return _bereit(kandidat, "social")
 
-    if (proposed_decision or "").strip():
-        roh_pd = re.sub(r"^Beschlussvorschlag\s*:\s*", "", proposed_decision or "", flags=re.IGNORECASE)
-        kandidat = _kuerze_text(roh_pd, max_saetze=2, max_zeichen=260, nur_satzgrenze=True)
-        if kandidat and not wiederholt_nur_titel(title, kandidat):
-            return _bereit(kandidat, "proposed_decision")
-
+    # Not the proposed decision either: "Die Satzung … wird in der beigefügten
+    # Fassung beschlossen" is the title again in official prose. No sentence
+    # is better than that one.
     return None, None
 
 
@@ -666,7 +663,7 @@ def kontext_laden(
     item_map = {i.item_number: i for i in session.agenda_items}
 
     social_map: dict[str, str] = {}
-    summary_map: dict[str, str] = {}
+    headline_map: dict[str, str] = {}
     kurs_items: dict[str, dict] = {}
     decision_outcomes: dict[str, str] = {}
 
@@ -676,9 +673,9 @@ def kontext_laden(
         except Exception:  # noqa: BLE001
             social_map = {}
         try:
-            summary_map = store.agenda_summaries_for(ksinr) or {}
+            headline_map = store.agenda_social_headlines(ksinr) or {}
         except Exception:  # noqa: BLE001
-            summary_map = {}
+            headline_map = {}
         try:
             kurs = store.session_course(ksinr)
             kurs_items = (kurs or {}).get("items") or {}
@@ -744,6 +741,9 @@ def kontext_laden(
             postponed = int(ci.get("postponed") or 0)
             own_page = bool(ci.get("own_page", True))
             next_on_agenda = ci.get("next_on_agenda")
+            short_title = ci.get("short_title")
+            type_label = ci.get("type_label")
+            applicant = ci.get("applicant")
         else:
             antrag = ist_dringlichkeitsantrag(num) or course.is_motion(clean_title)
             typ = course.item_type(
@@ -752,14 +752,15 @@ def kontext_laden(
             postponed = 0
             own_page = typ not in course.FRAME_TYPES
             next_on_agenda = None
+            short_title = course.strip_applicant(clean_title) or clean_title
+            type_label = course.TYPE_LABELS.get(typ)
+            applicant = course.applicant(raw_title) if antrag else None
 
         href = item_href(ksinr, num, own_page=own_page, punkt_seite_on=punkt_seite_on)
 
         summary, summary_source = _kurzfassung_waehlen(
             title=clean_title,
             social=social_map.get(num),
-            summary=summary_map.get(num),
-            proposed_decision=(vorlage or {}).get("proposed_decision"),
             this_outcome=this_outcome,
         )
 
@@ -794,8 +795,14 @@ def kontext_laden(
             klartext=klartext,
             has_next_station=has_next,
             dispute=dispute,
+            short_title=short_title or clean_title,
+            type_label=type_label,
+            applicant=applicant,
+            headline=euro_format(" ".join(headline_map.get(num, "").split())) or None,
         ))
-        glossar_texte.append(clean_title)
+        # Only what the reader sees: a term from the official title that the
+        # headline replaced would be explained without appearing in the mail.
+        glossar_texte.append(resolved[-1].headline or resolved[-1].short_title or clean_title)
         if summary:
             glossar_texte.append(summary)
 
@@ -821,7 +828,7 @@ def _dispute_html(dispute: dict[str, Any], href: str) -> str:
         f"style='color:{_BLAU};text-decoration:underline;font-size:13px'>Alle Argumente</a></div>"
     )
     return (
-        f"<div style='margin-top:8px;padding-left:10px;border-left:2px solid {_LINIE};"
+        f"<div style='margin-top:12px;padding-left:12px;border-left:2px solid {_LINIE};"
         f"font-size:13px;line-height:1.45'>"
         f"{frage}"
         f"{_seite('Dafür', _GRUEN, dispute['pro'])}"
@@ -830,47 +837,73 @@ def _dispute_html(dispute: dict[str, Any], href: str) -> str:
     )
 
 
+def _kicker(it: ItemContext) -> str:
+    """The quiet line above the title: number, kind of item, applicant.
+
+    Same wording as the session page. A Dringlichkeitsantrag is named for what
+    it is; "DZT 1" is a number we assign ourselves.
+    """
+    if ist_dringlichkeitsantrag(it.item_number):
+        teile = ["Dringlichkeitsantrag"]
+    else:
+        teile = [it.item_number, it.type_label or ""]
+    # "FDP-Antrag" only repeats the kind; "Herrn" is the case the title used.
+    wer = (it.applicant or "").replace(" Herrn ", " Herr ")
+    if wer and not wer.endswith("-Antrag"):
+        teile.append(wer)
+    return " · ".join(t for t in teile if t)
+
+
+def _punkt_html(it: ItemContext) -> str:
+    """One agenda item: kicker, short title, what it is about, what happens."""
+    bloecke = [
+        f"<div style='font-family:{_MONO};font-size:11px;letter-spacing:.08em;"
+        f"text-transform:uppercase;color:{_GRAU}'>{_esc(_kicker(it))}</div>",
+        f"<div style='margin-top:5px'><a href='{_esc(digest_email.absolut(it.href))}' "
+        f"style='color:{_TEXT};text-decoration:none;font-size:17px;font-weight:700;"
+        f"line-height:1.3'>{_esc(it.headline or it.short_title or it.title)}</a></div>",
+    ]
+    if it.summary:
+        bloecke.append(
+            f"<div style='margin-top:6px;font-size:15px;line-height:1.5'>{_esc(it.summary)}</div>")
+    if it.klartext:
+        bloecke.append(
+            f"<div style='margin-top:8px;color:{_GRAU};font-size:13px;line-height:1.45'>"
+            f"{_esc(it.klartext)}</div>")
+    if it.dispute:
+        bloecke.append(_dispute_html(it.dispute, it.href))
+    return (f"<div style='margin-top:18px;padding-top:16px;border-top:1px solid {_LINIE}'>"
+            f"{''.join(bloecke)}</div>")
+
+
 def render_body(session: Any, ctx: MailContext) -> str:
     """Render the enriched N2 HTML body without raw newlines (safe for
-    ``white-space:pre-wrap`` in standalone mails and bundles)."""
+    ``white-space:pre-wrap`` in standalone mails and bundles).
+
+    One block per item instead of a bullet list: with a sentence and a status
+    line under each title, bullets made three text sizes hang off one indent.
+    The title is the short one from the session page, the kind of item stands
+    in the kicker above it — the long official title repeated both.
+    """
     wann = _datum(session.session_date)
     if getattr(session, "session_time", None):
         wann += f", {_esc(session.session_time)} Uhr"
     kopf = (
-        f"<p style='margin:0'>Auf der Tagesordnung von <b>{_esc(session.committee)}</b> "
-        f"am {wann} steht etwas zu deinem Thema:</p>"
+        f"<p style='margin:0'><b>{_esc(session.committee)}</b>, {wann}</p>"
     )
-
-    zeilen: list[str] = []
-    for it in ctx.items:
-        titel_link = (
-            f"<a href='{_esc(digest_email.absolut(it.href))}' "
-            f"style='color:{_BLAU};text-decoration:none'>"
-            f"<b>TOP {_esc(it.item_number)}</b> — {_esc(it.title)}</a>"
-        )
-        bloecke = [titel_link]
-        if it.summary:
-            bloecke.append(
-                f"<div style='margin-top:4px;font-size:14px;line-height:1.5'>"
-                f"{_esc(it.summary)}</div>"
-            )
-        if it.klartext:
-            bloecke.append(digest_email.meta(it.klartext))
-        if it.dispute:
-            bloecke.append(_dispute_html(it.dispute, it.href))
-        zeilen.append(f"<div style='margin-bottom:6px'>{''.join(bloecke)}</div>")
 
     glossar_block = ""
     if ctx.glossary:
         begriff, erklaerung = ctx.glossary
         glossar_block = (
-            f"<div style='margin-top:14px;color:{_GRAU};font-size:13px;line-height:1.45'>"
+            f"<div style='margin-top:18px;padding-top:14px;border-top:1px solid {_LINIE};"
+            f"color:{_GRAU};font-size:13px;line-height:1.45'>"
             f"<b>{_esc(begriff)}:</b> {_esc(erklaerung)}</div>"
         )
 
     return (
         kopf
-        + digest_email.liste(zeilen)
+        + "".join(_punkt_html(it) for it in ctx.items)
         + glossar_block
         + digest_email.knopf(sitzung_href(int(session.ksinr)), "Tagesordnung ansehen")
         + digest_email.nebenlink(_esc(session.url), "Im Ratsinformationssystem öffnen")

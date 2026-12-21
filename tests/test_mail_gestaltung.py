@@ -194,8 +194,8 @@ def test_themen_mail_kennt_ergebnis_und_faellt_bei_fehler_zurueck(monkeypatch):
     s.agenda_items[0].template_number = "26/0001"
     s.agenda_items[0].kvonr = 99
     store = _FakeStore(
-        vorlage={"kvonr": 99, "kind": "Beschlussvorlage",
-                 "proposed_decision": "Der Hebesatz wird auf 490 Prozent angehoben."},
+        social={"Ö 6": "Der Hebesatz wird auf 490 Prozent angehoben."},
+        vorlage={"kvonr": 99, "kind": "Beschlussvorlage"},
         decisions=[{"item_number": "6", "kind": "decision", "outcome": "rejected"}],
     )
     html = watcher._format_alert(s, {0: ["Ö 6"]}, [{"name": "Steuern"}], store=store)
