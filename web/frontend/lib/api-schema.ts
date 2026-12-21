@@ -26489,6 +26489,29 @@ export interface components {
          *     curated answer, each statement with the numbers of its public sources.
          */
         ThemenakteKapitel: {
+            /**
+             * ThemenakteBild
+             * @description One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.
+             */
+            bild: {
+                /** Alt */
+                alt: string;
+                /** Hell */
+                hell: boolean;
+                /**
+                 * ThemenakteBildnachweis
+                 * @description Who made the pictures and which template carries them — or, at one
+                 *     picture, its author and licence with the address of its source.
+                 */
+                nachweis: {
+                    /** Href */
+                    href: string | null;
+                    /** Text */
+                    text: string;
+                } | null;
+                /** Nr */
+                nr: number;
+            } | null;
             /** Frage */
             frage: string;
             /** Gruppe */
@@ -26501,6 +26524,8 @@ export interface components {
             teile: components["schemas"]["ThemenakteKapitelTeil"][];
             /** Title */
             title: string;
+            /** Zeichen */
+            zeichen: string | null;
         };
         /**
          * ThemenakteKapitelQuelle
@@ -38887,4 +38912,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: d802cd817d58cb6e1afcbeab1d39dee18923b918faf54bd84a1b90c995da8943
+// vertrag-sha256: 60cc2ea342963d5749afc61b08c92ab7badefcd770bfdbf2e8f9d16269fd207c

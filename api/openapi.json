@@ -45532,6 +45532,59 @@
       "ThemenakteKapitel": {
         "description": "One chapter of \"Tiefer einlesen\": the question a reader brings and the\ncurated answer, each statement with the numbers of its public sources.",
         "properties": {
+          "bild": {
+            "description": "One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.",
+            "properties": {
+              "alt": {
+                "title": "Alt",
+                "type": "string"
+              },
+              "hell": {
+                "title": "Hell",
+                "type": "boolean"
+              },
+              "nachweis": {
+                "description": "Who made the pictures and which template carries them — or, at one\npicture, its author and licence with the address of its source.",
+                "properties": {
+                  "href": {
+                    "title": "Href",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "text": {
+                    "title": "Text",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text",
+                  "href"
+                ],
+                "title": "ThemenakteBildnachweis",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "nr": {
+                "title": "Nr",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nr",
+              "alt",
+              "hell",
+              "nachweis"
+            ],
+            "title": "ThemenakteBild",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "frage": {
             "title": "Frage",
             "type": "string"
@@ -45564,6 +45617,13 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "zeichen": {
+            "title": "Zeichen",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -45571,6 +45631,8 @@
           "title",
           "frage",
           "gruppe",
+          "zeichen",
+          "bild",
           "teile",
           "quellen"
         ],

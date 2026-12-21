@@ -5018,6 +5018,11 @@ class ThemenakteKapitel(TypedDict):
     #: The group the chapter stands under as a compartment ("Bauwerk"); with
     #: ``None`` on every chapter the page shows one list.
     gruppe: str | None
+    #: The sign on the tile where the chapter has no picture ("amt", "geld").
+    zeichen: str | None
+    #: A picture of what the chapter is about: small on the tile, large in
+    #: the opened chapter.
+    bild: ThemenakteBild | None
     teile: list[ThemenakteKapitelTeil]
     quellen: list[ThemenakteKapitelQuelle]
 

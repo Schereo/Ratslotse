@@ -2951,6 +2951,12 @@ def _upcoming_days(store: Any, scope: DossierScope, today: date) -> list[dict[st
     return out
 
 
+def pictures(dossier: Themenakte) -> tuple[DossierImage, ...]:
+    """Every curated picture of a dossier in the order ``…/bild/{nr}`` counts
+    them: the pictures of the head, then those of the chapters."""
+    return dossier.images + tuple(ch.image for ch in dossier.chapters if ch.image is not None)
+
+
 def _party_key(party: str | None) -> str:
     """A group name for comparing: the minutes write "Bündnis 90/ Die Grünen"
     with and without the blank."""
@@ -3417,6 +3423,21 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
             return {"label": pq["label"], "title": src.title, "href": pq["href"], "seiten": pq["basis"]}
         return None
 
+    # A chapter's picture: numbered after the pictures of the head. A page of
+    # an attachment only while the decision that carries the head's pictures
+    # is public; a free photo from the repo always.
+    _bilder_frei = not dossier.image_matter_key or _lead_of(dossier.image_matter_key) is not None
+    _bild_nr = {id(img): nr for nr, img in enumerate(pictures(dossier), start=1)}
+
+    def _kapitel_bild(ch: Chapter) -> dict[str, Any] | None:
+        img = ch.image
+        if img is None or not (img.file or _bilder_frei):
+            return None
+        # The credit of an attachment page leads to that page of the document.
+        href = img.credit_url or (_document_href(img.document_id, img.page) if img.document_id else None)
+        return {"nr": _bild_nr[id(img)], "alt": img.alt, "hell": img.light,
+                "nachweis": {"text": img.credit, "href": href} if img.credit else None}
+
     kapitel: list[dict[str, Any]] = []
     for ch in dossier.chapters:
         offene = {src.ref: q for src in ch.sources if (q := _chapter_source(src)) is not None}
@@ -3461,6 +3482,8 @@ def public_dossier_view(store: Any, scope: DossierScope) -> dict[str, Any]:
         kapitel.append({
             "key": ch.key, "title": ch.title, "frage": ch.question,
             "gruppe": ch.group or None,
+            "zeichen": ch.icon or None,
+            "bild": _kapitel_bild(ch),
             "teile": teile_out,
             "quellen": [{"nr": nr, "label": offene[ref]["label"], "title": offene[ref]["title"] or None,
                          "href": offene[ref]["href"]}
