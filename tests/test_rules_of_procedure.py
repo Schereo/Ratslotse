@@ -194,7 +194,9 @@ def test_inhaltsfragen_ziehen_nichts(frage):
 def test_eval_fragen_ziehen_fast_nie():
     """Die Fragen aus den Eval-Sätzen sind echte Formulierungen über den
     ganzen Bestand. Gemessen am 03.10.2026: eine von 496 zog die
-    Geschäftsordnung, und zu Recht („Was ist der Verwaltungsausschuss?")."""
+    Geschäftsordnung, und zu Recht („Was ist der Verwaltungsausschuss?").
+    Seit dem Nutzersatz (21.12.2026) kommt eine zweite dazu, ebenfalls zu
+    Recht: die Frage nach der Einwohnerfragestunde ist eine Verfahrensfrage."""
     fragen: set[str] = set()
 
     def sammle(o):
@@ -212,7 +214,8 @@ def test_eval_fragen_ziehen_fast_nie():
         sammle(json.loads(datei.read_text(encoding="utf-8")))
     ziehen = sorted(f for f in fragen if rop.find(f))
     assert len(fragen) > 300
-    assert ziehen == ["Was ist der Verwaltungsausschuss?"], (
+    assert ziehen == ["Kann ich als normaler Bürger im Rat eine Frage stellen?",
+                      "Was ist der Verwaltungsausschuss?"], (
         "Neue Fehlauslöser in echten Fragen — Auslöser in "
         f"council/rules_of_procedure.py::TRIGGERS enger fassen:\n{ziehen}")
 

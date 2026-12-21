@@ -449,9 +449,10 @@ def main() -> None:
                          "auch über GOLD_OHNE_RICHTER=true")
     ap.add_argument("--befreien", action="store_true",
                     help="Messkonto von den Rate-Limitern befreien (Admin-Endpunkt)")
-    ap.add_argument("--satz", choices=("kern", "breit", "alle"), default="kern",
+    ap.add_argument("--satz", choices=("kern", "breit", "alle", "nutzer"), default="kern",
                     help="kern: die handgebauten Fälle (Vorgabe); breit: die aus Dokumenten "
-                         "entworfenen (eval/build_gold_breit.py); alle: beide")
+                         "entworfenen (eval/build_gold_breit.py); alle: beide; nutzer: die "
+                         "Leserfragen (eval/cases_gold_nutzer.json)")
     ap.add_argument("--parallel", type=int, default=1,
                     help="so viele Fälle gleichzeitig (nur mit befreitem Messkonto)")
     a = ap.parse_args()

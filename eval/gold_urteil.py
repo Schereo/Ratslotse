@@ -89,8 +89,10 @@ ACCEPT, REJECT, UNREADABLE = "annehmen", "verwerfen", "nicht lesbar"
 def parts(path: Path | None = None) -> dict[str, str]:
     """Case id → part. A case without ``teil`` belongs to the optimisation part.
 
-    Without a path: the core set and the wide set (``cases_gold_breit.json``)."""
-    paths = [path] if path else [p for p in (CASES, CASES.with_name("cases_gold_breit.json"))
+    Without a path: the core set, the wide set (``cases_gold_breit.json``) and
+    the reader set (``cases_gold_nutzer.json``)."""
+    paths = [path] if path else [p for p in (CASES, CASES.with_name("cases_gold_breit.json"),
+                                             CASES.with_name("cases_gold_nutzer.json"))
                                  if p.exists()]
     return {c["id"]: c.get("teil", OPTIMISATION)
             for p in paths for c in json.loads(p.read_text(encoding="utf-8"))}

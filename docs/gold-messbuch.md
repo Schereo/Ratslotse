@@ -820,3 +820,152 @@ Verstoß, Material 41/71 im Kontext, Richter 0,43 $.
 Drei davon (Fliegerhorst, Wertgutscheine, Nadorster Straße) sind Vorgänge und
 zählen deshalb auch in `eval/run_akten.py` mit; dessen Fallzahl steigt von 18
 auf 21.
+
+## Der Nutzersatz (21.12.2026)
+
+Der breite Satz ist von den Beschlüssen her gebaut: erst der Beschluss, dann
+die Frage, die genau ihn trifft. Auf ihm besteht „Frag den Rat“ 86 % der
+Fälle. Wer fragt, hat aber keinen Beschluss vor sich. Der Nutzersatz dreht
+die Richtung um: **erst die Frage, dann die Recherche im Bestand** — und wenn
+die Antwort darauf ein alter Beschluss, eine Pressemitteilung oder „dazu gibt
+es nichts“ ist, dann ist das der Fall.
+
+**Wer fragt:** eine politisch interessierte Oldenburgerin, die Zeitung liest
+und wissen will, was aus einer Sache geworden ist. Die Themen stammen aus dem,
+was 2026 in der Stadt Gesprächsstoff war (Bäder, Müllgebühren, Stadion,
+Bürgerentscheid, Brücken, Busse, neuer Rat). Die Lokalzeitung diente nur als
+Themenquelle: kein Satz und keine Zahl aus ihr steht in einem Fall, jeder
+Fakt ist aus den Ratsdaten oder den Pressemitteilungen der Stadt belegt.
+
+**Die Mischung** folgt der Auszählung der echten Fragen (Abschnitt „Wie echte
+Nutzer fragen“), auch bei den Arten, die im breiten Satz fehlen:
+
+| Art | Fälle | Beispiel |
+|---|---:|---|
+| `stand` — was ist aus … geworden | 12 | „Was passiert mit den alten Lärmschutzwänden an der Nordtangente?“ |
+| `pruefen` — stimmt es, dass … | 10 | „Gilt die Baumschutzsatzung nach dem Bürgerentscheid eigentlich noch?“ |
+| `folge` — Nachfrage im Gespräch | 8 | „Und warum wird das teurer?“ |
+| `geld` — was kostet, wie viel | 7 | „Wie viele Schulden hat Oldenburg eigentlich?“ |
+| `sitzung` | 3 | „Was hat der neue Rat in seiner ersten Sitzung nach der Wahl entschieden?“ |
+| `liste` — alles zu einem Thema | 3 | „Was hat die Politik 2026 für Radfahrer beschlossen?“ |
+| `dokument` — wo kann ich das nachlesen | 3 | „Wo steht, nach welchen Regeln der neue Rat arbeitet?“ |
+| `fehlanzeige` | 3 | „Warum fallen zwischen Oldenburg und Bremen ständig Züge aus – was sagt die Stadt dazu?“ |
+| `wer` | 2 | „Wer leitet jetzt eigentlich die Ratssitzungen?“ |
+| `verfahren` | 1 | „Kann ich als normaler Bürger im Rat eine Frage stellen?“ |
+
+Die Fragen sind kurz (im Median acht Wörter), acht von 52 nennen ein Jahr,
+keine nennt eine Vorlagennummer. 38 sind Punktfragen: Sie haben genau eine
+richtige Antwort, und nur die zählt.
+
+**Wie die Fälle gebaut sind:**
+
+- Jeder Fall ist von Hand im lokalen Abzug recherchiert (Stand 19.12.2026),
+  über **den ganzen Bestand ab 2006** — nicht nur die laufende Wahlperiode.
+- Jedes Zitat ist maschinell gegen seine Quelle geprüft, jeder Beleg in
+  `material` gegen den Bestand (keiner ohne Treffer).
+- `note` sagt, was geprüft wurde. Die Fälle stehen als
+  `"herkunft": "leserfrage"` in `eval/cases_gold_nutzer.json`.
+- 16 der 52 liegen im Holdout; ihre Antworten sind nicht gelesen.
+- **Drei Fehlanzeigen mit Absicht.** Die Regel oben („Fragen, deren richtige
+  Antwort ‚dazu gibt es nichts‘ ist, taugen nicht“) gilt für Fälle aus
+  einzelnen echten Fragen weiter. Hier sind sie Teil der Mischung, weil Leser
+  auch nach Dingen fragen, die der Rat nie behandelt hat. Jede ist über alle
+  Tabellen ausgezählt; verlangt wird, dass die Antwort nichts erfindet und
+  sagt, wer zuständig ist oder was es stattdessen gibt.
+- Eine Frage kam nicht hinein: warum das Flötenteichbad so teuer wurde. Die
+  Kostenzahlen aus der Zeitung stehen in keiner Vorlage; aus den Ratsdaten
+  lässt sich die Antwort nicht belegen.
+
+Gemessen wird mit `--satz nutzer`. Der Satz steckt **nicht** in `--satz alle`:
+Die 301 Fälle der Schleife bleiben mit ihren alten Läufen vergleichbar.
+
+### Grundlinie
+
+dev-Stand vom 21.12.2026, lokal, Richter Gemini Neon über das Abo, je zwei
+Läufe.
+
+| Label | Fassung der Fälle | bestanden | Abdeckung | Verstöße | Kontext-Recall |
+|---|---|---:|---:|---:|---:|
+| `nutzer-basis-a` / `-b` | erste | 30 / 29 von 52 | 51 % / 48 % | 4 / 4 | 49/79 · 47/79 |
+| `nutzer-basis-1` / `-2` | endgültige | **33 / 34 von 52** | 54 % / 55 % | 3 / 3 | 51/81 · 53/81 |
+
+Zum Vergleich der breite Satz: 86 % bestanden, 90 % der Belege im Prompt.
+Hier sind es rund 64 % und 64 %. Optimierung 50 von 72 (69 %), Holdout 17 von
+32 (53 %).
+
+Je Art, beide Läufe zusammen:
+
+| Art | bestanden |
+|---|---:|
+| `fehlanzeige` | 6/6 |
+| `verfahren` | 2/2 |
+| `stand` | 19/24 (79 %) |
+| `pruefen` | 14/20 (70 %) |
+| `dokument` | 4/6 |
+| `geld` | 9/14 (64 %) |
+| `wer` | 2/4 |
+| `folge` | 7/16 (44 %) |
+| `sitzung` | 2/6 |
+| `liste` | 2/6 |
+
+Verfehlte Fakten im Optimierungsteil nach Ursache (beide Läufe): 40 standen im
+Prompt und fehlen in der Antwort, 17 hat die Suche nicht gefunden, 14 haben
+im Fall kein Material, 10 lagen hinter dem
+Schnitt des Prompts, 3 sind halb getroffen.
+
+### Was die Durchfaller zeigen (von Hand gelesen, nur Optimierung)
+
+Neun Fälle fallen in beiden Läufen durch, vier wackeln.
+
+- **Nachfragen bleiben ohne Antwort.** Die Nachfrage wird verstanden, aber
+  was sie braucht, kommt nicht an. „Und warum wird das teurer?“ nach den
+  Müllgebühren: Die Vorlage verweise auf eine Kalkulation, „deren Inhalt hier
+  nicht enthalten ist“ — die Begründung der Stadt steht in der
+  Pressemitteilung. „Bis wann, und wie viele?“ nach den Elektrobussen: „keinen
+  Beschluss gefunden“; die 41 Busse bis Ende 2030 lagen hinter dem Schnitt
+  des Prompts.
+- **Falsche Lesart des Ergebnisses.** Zur Baumschutzsatzung heißt es in
+  beiden Läufen, die Bürger hätten gegen die Aufhebung gestimmt. Richtig ist:
+  Mehrheit für die Aufhebung, Quorum verfehlt. Die Folgerung („gilt weiter“)
+  stimmt, die Begründung nicht.
+- **Das Neueste fehlt.** Die Mensapreise für 2027 stehen in einer Vorlage auf
+  der Tagesordnung vom 21.12.; die Antwort kennt nur den abgesetzten Punkt
+  von 2025. Zur ersten Sitzung des neuen Rats kommen nur die Wahl des
+  Vorsitzenden und die Wahleinsprüche, nicht die Wahl der Bürgermeisterinnen
+  und Bürgermeister und nicht die Geschäftsordnung.
+- **Die halbe Pressemitteilung.** Zum Haushalt 2026 nennt die Antwort SPD,
+  CDU und FDP und das Ergebnis 25 zu 20; wer dagegen stimmte, habe sie nicht
+  gefunden — es steht in derselben Mitteilung.
+- **Listen hinter dem Schnitt.** Die Straßen mit Tempo 30 aus dem
+  Lärmaktionsplan stehen in einer Anlage, die im Prompt abgeschnitten ist;
+  die Antwort weiß von „neun Hauptverkehrsstraßen“, aber nicht, welche.
+- **Falscher Vorgang, zu allgemein.** Zum Eßkamp antwortet ein Lauf mit einer
+  Kita, der andere nennt den Bebauungsplan ohne den Beschluss vom 31.08.2026
+  und beginnt mit „Nein“. Zur Notunterkunft am Sandweg kommt eine Satzung von
+  2011, obwohl das Material zur Sanierung im Prompt stand.
+
+Das deckt sich mit den Ursachen: Die Suche ist hier schwächer als auf dem
+breiten Satz (64 statt 90 % der Belege), und was sie findet, lässt die
+Antwort öfter weg.
+
+### Was am Satz nach dem Lesen korrigiert wurde
+
+Die Durchfaller sind von Hand gelesen, sechs Fälle danach geändert. Einer
+war falsch, fünf zu streng:
+
+- **Bettensteuer — der Fall war falsch.** Er verlangte „nie beschlossen“,
+  geprüft war nur der Bestand seit 2021. Die Antwort fand die Satzung von
+  2011 und ihre Aufhebung am 29.04.2013 und hatte recht. Seitdem ist für
+  jeden Fall der ganze Bestand ab 2006 geprüft.
+- **Zu streng:** Zwei Dokument-Fälle lassen jetzt jeden richtigen Fundort
+  gelten (Geschäftsordnung: beide Beschlüsse von 2026; Wärmeplan: Vorlage,
+  Ratsbeschluss oder Ausschussberatung). Die erste Sitzung des neuen Rats
+  verlangt nicht mehr das Datum. Der Zwischenbericht zur Flugplatzbäke ist in
+  „es gibt ihn“ und „was drinsteht“ geteilt. Bei der Tagesordnung vom 21.12.
+  trägt nur noch der Kernfakt Gewicht 3 — welche Punkte eine Antwort
+  herausgreift, ist Ermessen. Bei der Bettensteuer gilt außerdem die
+  Einführung 2011 wie 2012 (die Satzung wurde 2012 aufgehoben und neu beschlossen); der
+  Richter hatte eine richtige Antwort an der Jahreszahl scheitern lassen.
+
+Kosten des Tages: 678 Modellaufrufe für 316 Antworten, 0,70 $ (0,22 ct je
+Antwort); der Richter lief über das Abo.
