@@ -3683,6 +3683,11 @@ class BudgetOverview(TypedDict):
     provenance: NotRequired[Provenance]
 
 
+class AgendaChangeAttachment(TypedDict):
+    label: str
+    url: str
+
+
 class AgendaChangeLine(TypedDict):
     """Eine Zeile des Tagesordnungs-Diffs (``council.agenda_diff.zeilen``).
 
@@ -3698,6 +3703,11 @@ class AgendaChangeLine(TypedDict):
     nichtoeffentlich: bool
     #: Die leise Zusatzzeile („vorher: …") oder nichts.
     detail: str | None
+    #: The item's number on today's agenda — where the line jumps to. ``None``
+    #: when the item is gone, renumbered beyond recognition, or a range.
+    top: str | None
+    #: Attachments this change added that are still there.
+    anlagen: list[AgendaChangeAttachment]
 
 
 class AgendaChange(TypedDict):

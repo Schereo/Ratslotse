@@ -61,6 +61,17 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
   // dahinter (und ihre drei Fallen) steckt im Hook. Die Markierung bleibt hier
   // stehen: Der geteilte Punkt ist der Grund, warum diese Seite offen ist.
   const flashTop = useTopSprung(ksinr, tops, Boolean(data), true);
+  // „Zuletzt geändert": A click jumps to the item on THIS page, through
+  // `?top=` — the same jump and mark as a shared link, and the address can be
+  // passed on. The item already marked only needs scrolling back to.
+  const springe = (top: string) => {
+    if (tops[0] === top) {
+      const sanft = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById(topDomId(ksinr, top))?.scrollIntoView({ behavior: sanft ? "smooth" : "auto", block: "center" });
+      return;
+    }
+    window.history.pushState(null, "", sitzungHref(ksinr, [top]));
+  };
   // Breite Schirme: Tagesordnung links, der gewählte Beschluss rechts
   // (docs/plan-breite-schirme.md, PR 5). `null` = noch nichts gewählt; dann
   // steht der geteilte Punkt aus dem Link oder der erste mit Beschluss drin.
@@ -79,7 +90,7 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
 
   if (kursSeite && (data as Partial<SessionWithCourse>).course && (data.agenda_items?.length ?? 0) > 0) {
     return (
-      <SessionPage data={data as SessionWithCourse} ksinr={ksinr} flashTop={flashTop} weit={weit}
+      <SessionPage data={data as SessionWithCourse} ksinr={ksinr} flashTop={flashTop} weit={weit} onSprung={springe}
         zurueckHref={zeigeZurueck ? sitzungslisteHref(ksinr) : undefined} />
     );
   }
@@ -178,7 +189,7 @@ function SitzungInner({ initial }: { initial?: Initial<SessionDetail> }) {
         {/* Nur bei anstehenden Sitzungen: Nach der Sitzung ist die
             Änderungs-Historie Verwaltungsrauschen. */}
         {kuenftig && (data.agenda_changes?.length ?? 0) > 0 && (
-          <AenderungenSection aenderungen={data.agenda_changes!} />
+          <AenderungenSection aenderungen={data.agenda_changes!} ksinr={ksinr} onSprung={springe} />
         )}
         {videoCount > 0 && (
           <VideoResultsNotice count={videoCount} videoId={Object.values(videoByItem)[0].video_id} />

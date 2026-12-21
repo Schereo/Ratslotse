@@ -6164,6 +6164,9 @@ class Store:
         ("mail_ask_no", "Nachfrage E-Mail: abgelehnt"),
         ("search_question_shown", "Suche: Frage-Hinweis gezeigt"),
         ("search_question_taken", "Suche: an „Frag den Rat“ übergeben"),
+        ("agenda_changes_shown", "Tagesordnung: „Zuletzt geändert“ gezeigt"),
+        ("agenda_change_jump", "Tagesordnung: zum geänderten Punkt gesprungen"),
+        ("agenda_change_attachment", "Tagesordnung: neue Anlage geöffnet"),
         ("bookmark", "Lesezeichen gesetzt"),
         ("template_follow", "Vorgängen gefolgt"),
         # Seit 11/2026 (Tims Frage 22.11.: „die wird von keinem genutzt"). Zwei
@@ -9302,6 +9305,24 @@ class Store:
                 peak_ids,
             ).fetchall():
                 detail_by_id[int(dr["id"])] = dr["detail_json"]
+            for _, r in ram_picked + cpu_picked:
+                rid = r.get("id")
+                if rid is None or detail_by_id.get(int(rid)) is not None:
+                    continue
+                try:
+                    pt = datetime.fromisoformat(str(r["ts"]).replace("Z", "+00:00"))
+                except ValueError:
+                    continue
+                lo_ts = (pt - timedelta(minutes=10)).isoformat(timespec="seconds")
+                hi_ts = (pt + timedelta(minutes=10)).isoformat(timespec="seconds")
+                near = self._conn.execute(
+                    "SELECT detail_json FROM system_samples "
+                    "WHERE detail_json IS NOT NULL AND ts BETWEEN ? AND ? "
+                    "ORDER BY ABS(strftime('%s', ts) - strftime('%s', ?)) ASC LIMIT 1",
+                    (lo_ts, hi_ts, str(r["ts"])),
+                ).fetchone()
+                if near is not None:
+                    detail_by_id[int(rid)] = near["detail_json"]
 
         def _to_peak(r: dict, kind: str, metric: float) -> dict:
             detail = _parse_detail(detail_by_id.get(int(r["id"])) if r.get("id") is not None else None)

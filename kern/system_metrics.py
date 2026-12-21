@@ -21,6 +21,7 @@ from typing import Any
 _MIB = 1024.0 * 1024.0
 _KIB_TO_MIB = 1024.0
 _SCRIPT_RE = re.compile(r"(?:^|[\s/=])scripts/([A-Za-z0-9_.-]+\.py)\b")
+_NON_CRON_SCRIPTS = frozenset({"system_diagnose.py"})
 _PORT_RE = re.compile(r"--port(?:=|\s+)(\d+)")
 _UNIT_API_COLOR_RE = re.compile(r"nwz-web-api@(blau|gruen)\.service")
 _UNIT_WEB_COLOR_RE = re.compile(r"nwz-web-frontend@(blau|gruen)\.service")
@@ -489,7 +490,7 @@ def classify_process(cmdline: str, comm: str, cgroup_path: str = "") -> tuple[st
     cg = cgroup_path or ""
     cg_low = cg.lower()
 
-    if "lxc.payload." in cg_low or "/lxc/" in cg_low or "incus." in cg_low:
+    if "lxc.payload." in cg_low or "/lxc/" in cg_low:
         if "uvicorn" in low and "app.main:app" in low:
             return ("dev", "dev:api")
         if "next-server" in comm_low or "next-server" in low or "node_modules/.bin/next" in low:
@@ -517,6 +518,8 @@ def classify_process(cmdline: str, comm: str, cgroup_path: str = "") -> tuple[st
     if comm_low.startswith("python") and "scripts/" in cmd:
         ms = _SCRIPT_RE.search(cmd)
         if ms:
+            if ms.group(1) in _NON_CRON_SCRIPTS:
+                return ("other", ms.group(1))
             return ("cron", ms.group(1))
 
     if comm_low in ("nginx", "caddy"):

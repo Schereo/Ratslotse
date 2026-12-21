@@ -11341,6 +11341,13 @@ export interface components {
             /** Zeilen */
             zeilen: components["schemas"]["AgendaChangeLine"][];
         };
+        /** AgendaChangeAttachment */
+        AgendaChangeAttachment: {
+            /** Label */
+            label: string;
+            /** Url */
+            url: string;
+        };
         /**
          * AgendaChangeLine
          * @description Eine Zeile des Tagesordnungs-Diffs (``council.agenda_diff.zeilen``).
@@ -11349,6 +11356,8 @@ export interface components {
          *     Alles unescaped — wer HTML baut, escapet selbst.
          */
         AgendaChangeLine: {
+            /** Anlagen */
+            anlagen: components["schemas"]["AgendaChangeAttachment"][];
             /** Art */
             art: string;
             /** Detail */
@@ -11359,6 +11368,8 @@ export interface components {
             nichtoeffentlich: boolean;
             /** Title */
             title: string;
+            /** Top */
+            top: string | null;
         };
         /**
          * AgendaItemRow
@@ -38640,4 +38651,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: c9a41322021f08b393882abb9a23ae7d80338f0299c2d0cd4521b96c28dade24
+// vertrag-sha256: 15709dabfe4c01f22c32c6837e3009895ce2696047e141332b7293cdbf3e6fb8

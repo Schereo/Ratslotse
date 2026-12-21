@@ -20,7 +20,8 @@ import { sendAndForget } from "./send-and-forget";
 export type UiEvent = "palette_desktop" | "palette_mobile"
   | "setup_mail_shown" | "setup_mail_yes" | "setup_mail_no"
   | "mail_ask_shown" | "mail_ask_yes" | "mail_ask_no"
-  | "search_question_shown" | "search_question_taken";
+  | "search_question_shown" | "search_question_taken"
+  | "agenda_changes_shown" | "agenda_change_jump" | "agenda_change_attachment";
 
 export function reportUiEvent(kind: UiEvent): void {
   sendAndForget(apiUrl("/activity/event"), {

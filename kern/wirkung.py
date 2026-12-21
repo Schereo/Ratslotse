@@ -113,6 +113,20 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="aenderungen-verlinkt",
+        titel="Geänderte Tagesordnung: Zeilen führen zum Punkt",
+        frage=("Kommt, wer an einer anstehenden Sitzung „Zuletzt geändert“ sieht, "
+               "über die Zeile zum geänderten Punkt oder zur neuen Anlage?"),
+        ziel=("Mindestens ein Viertel der Konten, die den Kasten sehen, springt "
+              "zu einem Punkt oder öffnet eine Anlage. Vorher: Die Zeilen waren "
+              "reiner Text, man musste den Punkt in bis zu 55 TOPs selbst suchen."),
+        pruefen_am="2027-02-15",
+        trichter=(
+            Trichter("„Zuletzt geändert“ an der Sitzung",
+                     ("agenda_changes_shown", "agenda_change_jump", "agenda_change_attachment")),
+        ),
+    ),
+    Messung(
         key="ratsmitglieder-verzeichnis",
         titel="Ratsmitglieder-Verzeichnis ohne Konto (#2112)",
         frage=("Finden Menschen ohne Konto und Suchmaschinen die Seiten der "
