@@ -62,6 +62,9 @@ AUSNAHMEN = {
     # eigenem Schema, die hier niemand anlegt.
     ("scripts/cities_import_phase0.py", "papers"),
     ("scripts/cities_import_phase0.py", "agenda"),
+    # Eigene Cache-Datenbank (`data/rerank_cache.sqlite`) mit eigenem Schema,
+    # bewusst getrennt von `council.sqlite`, damit Backups und Spiegel frei bleiben.
+    ("council/rerank_cache.py", "rerank_scores"),
 }
 
 

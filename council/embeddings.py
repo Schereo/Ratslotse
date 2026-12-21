@@ -11,6 +11,7 @@ Install for the backfill: ``pip install fastembed``.
 from __future__ import annotations
 
 import contextlib
+import contextvars
 import os
 import re
 import threading
@@ -210,6 +211,18 @@ PAIR_MAX_CHARS = int(os.environ.get("COUNCIL_PAIR_MAX_CHARS", "260"))
 # selbst heraus, statt einen veralteten Wert zu liefern.
 _RERANK_CACHE: dict[tuple, float] = {}
 _RERANK_CACHE_MAX = 4000
+_persistent_rerank_cache: contextvars.ContextVar[Any] = contextvars.ContextVar(
+    "persistent_rerank_cache", default=None
+)
+
+
+@contextlib.contextmanager
+def use_persistent_rerank_cache(cache: Any):
+    token = _persistent_rerank_cache.set(cache)
+    try:
+        yield cache
+    finally:
+        _persistent_rerank_cache.reset(token)
 
 # Batching without padding waste. Every batch is padded to its longest pair,
 # so fastembed's default (64 pairs in the order they come) pads short pairs up
@@ -294,13 +307,38 @@ def rerank(query: str, docs: list[tuple], max_chars: int | None = None) -> list[
             offen.append((key, i, t))
         else:
             werte[i] = treffer
+
+    pcache = _persistent_rerank_cache.get()
+    if offen and pcache is not None:
+        int_offen = [e for e in offen if isinstance(e[1], int) and not isinstance(e[1], bool)]
+        if int_offen:
+            pc_hits = pcache.get_many(RERANK_MODEL, query, [(i, t) for _k, i, t in int_offen])
+            rest: list[tuple] = []
+            for entry in offen:
+                key, i, _t = entry
+                if isinstance(i, int) and not isinstance(i, bool) and i in pc_hits:
+                    score = float(pc_hits[i])
+                    werte[i] = score
+                    if len(_RERANK_CACHE) >= _RERANK_CACHE_MAX:
+                        _RERANK_CACHE.pop(next(iter(_RERANK_CACHE)))
+                    _RERANK_CACHE[key] = score
+                else:
+                    rest.append(entry)
+            offen = rest
+
     if offen:
         scores = _score(query, [t for _k, _i, t in offen])
-        for (key, i, _t), s in zip(offen, scores):
-            werte[i] = float(s)
+        to_store: list[tuple[int, str, float]] = []
+        for (key, i, t), s in zip(offen, scores):
+            val = float(s)
+            werte[i] = val
             if len(_RERANK_CACHE) >= _RERANK_CACHE_MAX:
                 _RERANK_CACHE.pop(next(iter(_RERANK_CACHE)))
-            _RERANK_CACHE[key] = float(s)
+            _RERANK_CACHE[key] = val
+            if pcache is not None and isinstance(i, int) and not isinstance(i, bool):
+                to_store.append((i, t, val))
+        if pcache is not None and to_store:
+            pcache.put_many(RERANK_MODEL, query, to_store)
     return sorted(((i, werte[i]) for i, _ in gekappt), key=lambda x: -x[1])
 
 
