@@ -1001,7 +1001,9 @@ private final class FeedbackURLProtocol: URLProtocol {
               "label": "Ö 4",
               "title": "Radverkehrskonzept",
               "nichtoeffentlich": 1,
-              "detail": "Eine Anlage hinzugefügt"
+              "detail": "Eine Anlage hinzugefügt",
+              "top": "Ö 4",
+              "anlagen": [{"label": "Stellungnahme", "url": "https://ratsinfo.oldenburg.de/bi/getfile.asp?id=7&type=do"}]
             }]
           }]
         }
@@ -1028,5 +1030,10 @@ private final class FeedbackURLProtocol: URLProtocol {
     #expect(current.agendaChanges?.first?.lines.first?.kind == "new")
     #expect(current.agendaChanges?.first?.lines.first?.title == "Sichere Querung an der Cloppenburger Straße")
     #expect(current.agendaChanges?.first?.lines.last?.isNonPublic == true)
+    // Where a line leads (since 12/2026); an older server sends neither field.
+    #expect(current.agendaChanges?.first?.lines.last?.top == "Ö 4")
+    #expect(current.agendaChanges?.first?.lines.last?.attachments.first?.label == "Stellungnahme")
+    #expect(current.agendaChanges?.first?.lines.first?.top == nil)
+    #expect(current.agendaChanges?.first?.lines.first?.attachments.isEmpty == true)
     #expect(legacy.agendaChanges == nil)
 }
