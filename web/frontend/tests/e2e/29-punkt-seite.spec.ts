@@ -76,6 +76,8 @@ test.describe("Punkt-Seite", () => {
       // Die Antwort steht auf DIESER Seite — kein Sprung auf /fragen.
       await expect(page.getByText(/Der Antrag wurde im August vertagt/)).toBeVisible();
       await expect(page).toHaveURL(/\/council\/punkt/);
+      // The sources are folded under the answer and open on demand.
+      await page.getByRole("button", { name: "1 Quelle" }).click();
       await expect(page.getByRole("link", { name: /Vorbehaltsnetz Weißenmoorstraße/ }))
         .toHaveAttribute("href", "/council/decision?id=4711");
       await expect(page.getByRole("button", { name: "Wer hat den Antrag gestellt?" })).toBeVisible();
