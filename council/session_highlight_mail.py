@@ -27,10 +27,8 @@ erklären, was die Mail ist und warum sie kommt"): a box marked "Neu" on top
 says what this mail is, why it came and where it is switched off. Every later
 report comes without it (``evening_notice_ever``).
 
-The chosen entries are **not** repeated in the lower list. The agenda mail
-does repeat its highlighted items (``tagesordnung_mail.aufzaehlung``), but
-there an item is one line; here it is two sentences, and four of them twice
-make the mail longer without saying more.
+The chosen entries are **not** repeated in the lower list: an entry is two
+sentences, and four of them twice make the mail longer without saying more.
 """
 from __future__ import annotations
 
@@ -38,7 +36,7 @@ from html import escape
 
 from kern import digest_email, notify
 
-from . import live_agenda, ris, session_highlight, session_report, tagesordnung_mail
+from . import live_agenda, ris, session_highlight, session_report
 from .ergebnisse import VOTE_WORT, datum_lang, sitzung_href
 
 #: The grey of the quiet lines, as in ``kern.digest_email``.
@@ -104,7 +102,7 @@ def _entry(ksinr: int, mark: str, head: str, text: str, result: dict | None, *, 
             f"style='color:{_GREY};font-size:12px;text-decoration:none;white-space:nowrap'>"
             f"{escape(mark)}</a>")
     line = f"\n{marker(result['outcome'], _votes(result), filled=filled)}" if result else ""
-    return (f"<div class='{tagesordnung_mail.TOP_MARKE}' style='margin:0 0 14px'>"
+    return (f"<div style='margin:0 0 14px'>"
             f"<b>{escape(head)}</b>{link}{line}\n{parties_marked(escape(text, quote=False))}</div>")
 
 

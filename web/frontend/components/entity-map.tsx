@@ -19,7 +19,11 @@ const TILES = {
 // fetch beyond the tiles (allowed in the CSP img-src).
 /** `maxZoom`: how close the map goes to an outline; 15 keeps a street in its
  *  surroundings, a single structure drawn by hand needs more. */
-export function EntityMap({ geo, name, maxZoom = 15 }: { geo: EntityGeo; name: string; maxZoom?: number }) {
+export function EntityMap({ geo, name, maxZoom = 15, className }: {
+  geo: EntityGeo; name: string; maxZoom?: number;
+  /** Height and frame, where the map is part of a larger card. */
+  className?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
 
@@ -76,7 +80,7 @@ export function EntityMap({ geo, name, maxZoom = 15 }: { geo: EntityGeo; name: s
   return (
     <div
       ref={ref}
-      className="h-64 w-full overflow-hidden rounded-lg border border-border"
+      className={className ?? "h-64 w-full overflow-hidden rounded-lg border border-border"}
       aria-label={`Karte: ${name}`}
     />
   );

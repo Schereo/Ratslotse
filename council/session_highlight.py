@@ -189,9 +189,9 @@ def _order(nr: str) -> tuple:
 def result_line(r: dict) -> str:
     """One preliminary result as the model reads it — and as ``check`` reads
     it for the numbers."""
-    parts = [_OUTCOME.get(r["outcome"], r["outcome"])]
+    parts: list[str] = [str(_OUTCOME.get(r["outcome"], r["outcome"]))]
     if r.get("vote"):
-        parts.append(_VOTE.get(r["vote"], r["vote"]))
+        parts.append(str(_VOTE.get(r["vote"], r["vote"])))
     if r.get("no_votes"):
         parts.append(f"{r['no_votes']} Gegenstimmen")
     if r.get("abstentions"):
@@ -202,7 +202,7 @@ def result_line(r: dict) -> str:
 def result_sentence(r: dict) -> str:
     """The same result as a sentence for a reader: "Mehrheitlich angenommen
     bei 5 Gegenstimmen und 9 Enthaltungen." """
-    outcome = _OUTCOME.get(r["outcome"], r["outcome"])
+    outcome = str(_OUTCOME.get(r["outcome"], r["outcome"]))
     lead = f"{_VOTE[r['vote']]} {outcome}" if r.get("vote") in _VOTE else outcome
     counts = [f"{r[key]} {many if r[key] != 1 else one}" for key, one, many in
               (("no_votes", "Gegenstimme", "Gegenstimmen"), ("abstentions", "Enthaltung", "Enthaltungen"))

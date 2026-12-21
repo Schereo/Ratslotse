@@ -38,6 +38,24 @@ def test_split_kennt_seite_und_kapitel_und_wirft_kopfzeilen_weg():
     assert not any(KOPF in s["text"] for s in stellen)
 
 
+def test_zahlenstelle_bekommt_ihre_tabellenueberschrift():
+    """Ein Blatt voller Zahlen passt zu keiner Frage; erst die Überschrift
+    („Tabelle 2: …“) sagt, wovon die Zahlen handeln. Der Splitter stellt sie
+    jeder zahlenlastigen Stelle des Kapitels voran, die sie nicht trägt."""
+    roh = "\n".join([
+        "1 Lage der Haushalte", "Der Bericht beschreibt die Lage der Haushalte. " * 14,
+        "Tabelle 2: Armutsschwellen 2021 nach Haushaltstypen in Euro",
+        "Single Alleinerziehend Paar", *(["1.145 1.489 1.718 2.040"] * 80),
+        "2 Fazit und Ausblick", "Nur Fließtext, keine Zahlen. " * 14,
+    ])
+    stellen, _ = ap.split(roh)
+    zahlen = [s for s in stellen if "1.145" in s["text"]]
+    assert len(zahlen) >= 2
+    assert all(s["text"].count("Tabelle 2: Armutsschwellen") == 1 for s in zahlen)
+    fazit = [s for s in stellen if "Fließtext" in s["text"]]
+    assert not any("Tabelle 2" in s["text"] for s in fazit)   # das neue Kapitel beginnt ohne sie
+
+
 def test_neuer_text_ersetzt_die_alten_stellen(tmp_path):
     store = CouncilStore(tmp_path / "council.sqlite")
     con = store._conn

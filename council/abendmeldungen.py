@@ -24,25 +24,16 @@ from __future__ import annotations
 import html
 import logging
 from datetime import date, timedelta
+from typing import Any
 
-from council import ris, tagesordnung_mail
+from council import ergebnisse, tagesordnung_mail, themen_mail
 from council.ergebnisse import sitzung_href
+from council.mail_bausteine import datum as _datum
+from council.mail_bausteine import sitzung_laden, wochentag_datum
 from council.topic_intel import meldestichtage
 from kern import digest_email, notify
 
 logger = logging.getLogger("council.abendmeldungen")
-
-MONATE = ("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
-          "August", "September", "Oktober", "November", "Dezember")
-
-
-def _datum(iso: str) -> str:
-    teile = str(iso or "")[:10].split("-")
-    try:
-        return f"{int(teile[2])}. {MONATE[int(teile[1]) - 1]}"
-    except (ValueError, IndexError):
-        return str(iso or "")
-
 
 # --------------------------------------------------------------- N5 ----------
 
@@ -60,78 +51,62 @@ def _punkte_der_sitzung(agenda: list[dict]) -> list[dict]:
     """
     oeffentlich = [a for a in agenda if a.get("is_public")]
     mit_satz = [a for a in oeffentlich if a.get("social_text") or a.get("summary")]
-    return [{"number": a["item_number"], "title": a.get("title"),
-             "text": a.get("social_text") or a.get("summary")}
+    return [{"number": a["item_number"], "text": a.get("social_text") or a.get("summary")}
             for a in (mit_satz or oeffentlich)]
 
 
-def _n5_text(sitzung: dict, tops: list[dict], agenda: list[dict] | None = None,
-             wichtig: dict[str, int] | None = None) -> tuple[str, str, str | None]:
+def _n5_text(session: Any, tops: list[dict], agenda: list[dict],
+             store: Any) -> tuple[str, str, str | None]:
     """Titel, HTML und Push-Text der Vorabend-Erinnerung.
 
-    Der Titel nennt den **Tag**, nicht „Morgen". Eingereiht wird um 18 Uhr am
-    Vorabend, zugestellt aber erst, wenn die Grenzen aus 30a es zulassen: Waren
-    an dem Tag schon zwei Meldungen draußen, wartet die Erinnerung bis zum
-    nächsten Morgen — und „Morgen, 16:45 Uhr" hieß dann in Wahrheit heute
-    (Tims Befund 17.08.2026). Ein Datum stimmt in jedem Fenster.
+    Titel und Einleitung nennen den **Tag**, nicht „Morgen". Eingereiht wird um
+    18 Uhr am Vorabend, zugestellt aber erst, wenn die Grenzen aus 30a es
+    zulassen: Waren an dem Tag schon zwei Meldungen draußen, wartet die
+    Erinnerung bis zum nächsten Morgen — und „Morgen, 16:45 Uhr" hieß dann in
+    Wahrheit heute (Tims Befund 17.08.2026). Ein Datum stimmt in jedem Fenster.
 
-    Der Körper trägt die **Tagesordnung**. Bis zum 30.11.2026 stand für ein
-    Gremien-Abo nur „Schulausschuss am 1. Dezember, 17:00 Uhr, Alte Fleiwa,
-    Industriestraße 1d" darin — kein Punkt, kein Weg dorthin außer „Zu
-    Ratslotse" (Tims Befund: „da steht gar nichts drin"). Dabei ist N1 ab Werk
-    aus: Für viele war diese Erinnerung die einzige Mail zur Sitzung. Jetzt
-    steht dort dieselbe Liste wie in der Tagesordnungs-Mail, und bei einem
-    Themen-Treffer die getroffenen Punkte mit Titel und Satz statt „TOP Ö 6 —
-    Radwege".
+    Der Körper trägt die **Tagesordnung**: bei einem Gremien-Abo dieselbe wie in
+    der Tagesordnungs-Mail, bei einem Themen-Treffer die getroffenen Punkte wie
+    in der Themen-Mail. Bis zum 30.11.2026 stand für ein Gremien-Abo nur Datum
+    und Ort darin (Tims Befund: „da steht gar nichts drin").
     """
-    agenda = agenda or []
-    zeit = f", {sitzung['session_time']} Uhr" if sitzung.get("session_time") else ""
-    wann = f"{_datum(sitzung['session_date'])}{zeit}"
-    # Gremium, Ort und TOP-Nummer kommen aus dem Ratsinformationssystem — ins
-    # HTML nur maskiert (F26). Der Titel bleibt Klartext (Betreff, Push).
-    esc = html.escape
-    gremium = esc(str(sitzung["committee"]))
-    ort = f", {esc(str(sitzung['location']))}" if sitzung.get("location") else ""
-    kopf = f"<p>{gremium} am {_datum(sitzung['session_date'])}{esc(zeit)}{ort}.</p>"
+    zeit = f", {session.session_time} Uhr" if session.session_time else ""
+    wann = f"{_datum(session.session_date)}{zeit}"
+    # Names from the council information system go into HTML escaped only (F26);
+    # the title stays plain text (subject, push).
+    tagt = (f"Am {html.escape(wochentag_datum(str(session.session_date)))} tagt der "
+            f"{html.escape(str(session.committee))}")
+    if not tops:
+        title = f"{wann}: {session.committee} tagt"
+        body, push = tagesordnung_mail.tagesordnung(
+            session, _punkte_der_sitzung(agenda), store, intro=f"{tagt}{{anzahl}}", im_buendel="Erinnerung")
+        return title, body + digest_email.gremium_abo_begruendung(str(session.committee)), push
 
-    titel_von = {a["item_number"]: a.get("title") for a in agenda}
-    satz_von = {a["item_number"]: a.get("social_text") or a.get("summary") for a in agenda}
-    if tops:
-        namen = sorted({t["topic_name"] for t in tops})
-        title = f"{wann}: {namen[0]} im {sitzung['committee']}" if len(namen) == 1 \
-            else f"{wann}: deine Themen im {sitzung['committee']}"
-        nummern: list[str] = []
-        teile: list[str] = []
-        for name in namen:
-            teile.append(digest_email.abschnitt(f"Dein Thema · {name}"))
-            for t in tops:
-                if t["topic_name"] != name:
-                    continue
-                nr = str(t["item_number"])
-                nummern.append(nr)
-                teile.append(tagesordnung_mail.punkt_block(
-                    {"number": nr, "title": titel_von.get(nr), "text": satz_von.get(nr)}))
-        punkte = "".join(teile)
-        ziel = sitzung_href(sitzung["ksinr"], list(dict.fromkeys(nummern))) \
-            if sitzung.get("ksinr") else None
-        grund = ""
+    namen = sorted({t["topic_name"] for t in tops})
+    title = f"{wann}: {namen[0]} im {session.committee}" if len(namen) == 1 \
+        else f"{wann}: deine Themen im {session.committee}"
+    nummern = list(dict.fromkeys(str(t["item_number"]) for t in tops))
+    try:
+        ctx = themen_mail.kontext_laden(session, nummern, store)
+    except Exception:  # noqa: BLE001 — a plain reminder beats none
+        logger.exception("Kontext für Sitzung %s fehlgeschlagen", session.ksinr)
+        ctx = themen_mail.kontext_laden(session, nummern, None)
+    satz_von = {str(a["item_number"]): a.get("social_text") or a.get("summary") for a in agenda}
+    for it in ctx.items:
+        it.topics = list(dict.fromkeys(
+            t["topic_name"] for t in tops if str(t["item_number"]) == it.item_number))
+        themen_mail.satz_nachtragen(it, satz_von.get(it.item_number))
+        # A reminder, not the briefing: that came with the topic mail.
+        it.last_decision, it.dispute, it.glossary, it.stationen = None, None, None, []
+    if len(namen) <= 2:
+        wem = ("Zu deinem Thema " if len(namen) == 1 else "Zu deinen Themen ") \
+            + " und ".join(f"<b>{html.escape(n)}</b>" for n in namen)
     else:
-        title = f"{wann}: {sitzung['committee']} tagt"
-        punkte = tagesordnung_mail.aufzaehlung(_punkte_der_sitzung(agenda), wichtig or {})
-        ziel = sitzung_href(sitzung["ksinr"]) if sitzung.get("ksinr") else None
-        grund = digest_email.gremium_abo_begruendung(str(sitzung["committee"]))
-
-    # Der Weg zur ganzen Tagesordnung — mit Anlagen und dem nichtöffentlichen
-    # Teil — ist derselbe wie in der Tagesordnungs-Mail: Knopf in die App,
-    # Ratsinfo als leiser Nebenlink.
-    wege = ""
-    if ziel:
-        wege = (digest_email.knopf(ziel, "Tagesordnung ansehen")
-                + digest_email.nebenlink(ris.session_url(int(sitzung["ksinr"])),
-                                         "Im Ratsinformationssystem öffnen"))
-    # Datum und Ort stehen schon im Betreff — der Push nennt die Sache.
-    push = tagesordnung_mail.push_kurz(punkte) or None
-    return title, kopf + punkte + wege + grund, push
+        wem = f"Zu {len(namen)} deiner Themen"
+    n = len(ctx.items)
+    intro = f"{tagt}. {wem} {'steht ein Punkt' if n == 1 else f'stehen {n} Punkte'} an."
+    return title, themen_mail.render_body(session, ctx, intro=intro), \
+        themen_mail.push_kurz(session, nummern, ctx=ctx) or None
 
 
 def vorabend(council_store, ratslotse_store, heute: date | None = None) -> int:
@@ -152,7 +127,9 @@ def vorabend(council_store, ratslotse_store, heute: date | None = None) -> int:
         # Einmal je Sitzung, nicht je Konto: Tagesordnung samt Sätzen und
         # Bewertung liegen schon in der Datenbank (N1, Nachtläufe).
         agenda = council_store.agenda_items(ksinr)
-        wichtig = council_store.agenda_wichtigkeit(ksinr)
+        session = sitzung_laden(council_store, int(ksinr))
+        if session is None:
+            continue
         empfaenger: dict[int, list[dict]] = {}
         for owner_id in ratslotse_store.owners_with_agenda_match(ksinr):
             empfaenger[owner_id] = ratslotse_store.agenda_matches_for_owner(
@@ -166,8 +143,8 @@ def vorabend(council_store, ratslotse_store, heute: date | None = None) -> int:
             # einmal ein, und die Erinnerung käme doppelt.
             if ratslotse_store.evening_notice_sent(notify.N5_VORABEND, str(ksinr), owner_id):
                 continue
-            title, html, push = _n5_text(sitzung, tops, agenda, wichtig)
-            if notify.einreihen(ratslotse_store, owner_id, notify.N5_VORABEND, title, html,
+            title, body, push = _n5_text(session, tops, agenda, council_store)
+            if notify.einreihen(ratslotse_store, owner_id, notify.N5_VORABEND, title, body,
                                 sitzung_href(ksinr, [str(t["item_number"]) for t in tops]),
                                 push_text=push):
                 ratslotse_store.mark_evening_notice(notify.N5_VORABEND, str(ksinr), owner_id)
@@ -177,31 +154,30 @@ def vorabend(council_store, ratslotse_store, heute: date | None = None) -> int:
 
 # --------------------------------------------------------------- N6 ----------
 
-ERGEBNIS_WORT = {
-    "accepted": "angenommen", "rejected": "abgelehnt", "postponed": "vertagt",
-    "noted": "zur Kenntnis genommen", "no_decision": "ohne Beschluss",
-    "settled": "als behandelt erklärt",
-}
+#: Decisions the weekly mail shows; the rest is a number and a link.
+_N6_MAX = 10
 
 
-def _n6_text(beschluesse: list[dict]) -> tuple[str, str]:
+def _n6_text(themen: list[tuple[str, list[dict]]], titel: dict[int, str]) -> tuple[str, str]:
+    """Title and HTML of the weekly mail: the decisions under their topics."""
+    alle = [d for _, liste in themen for d in liste]
     zaehler: dict[str, int] = {}
-    for d in beschluesse:
-        wort = ERGEBNIS_WORT.get(d.get("outcome") or "", "entschieden")
+    for d in alle:
+        wort = ergebnisse.ERGEBNIS_WORT.get(d.get("outcome") or "", "entschieden")
         zaehler[wort] = zaehler.get(wort, 0) + 1
-    n = len(beschluesse)
-    title = f"Diese Woche: {n} {'Beschluss' if n == 1 else 'Beschlüsse'} zu deinen Themen"
+    n = len(alle)
+    anzahl = f"{n} {'Beschluss' if n == 1 else 'Beschlüsse'}"
     bilanz = ", ".join(f"{k} {w}" for w, k in sorted(zaehler.items(), key=lambda x: -x[1]))
-    # Absolute Links: In einer E-Mail gibt es keine Basis, gegen die
-    # ``/council/…`` aufgelöst werden könnte — relativ wären sie dort tot.
-    zeilen = "".join(
-        f"<li style='margin-bottom:6px'>"
-        f"<a href=\"{digest_email.absolut(f'/council/decision?id={d["id"]}')}\">"
-        f"{html.escape((d.get('title') or 'Beschluss').strip())}</a>"
-        f" — {ERGEBNIS_WORT.get(d.get('outcome') or '', 'entschieden')}</li>"
-        for d in beschluesse[:10])
-    rest = "" if n <= 10 else f"<p>… und {n - 10} weitere.</p>"
-    return title, f"<p>{bilanz}.</p><ul style='margin:0;padding-left:18px'>{zeilen}</ul>{rest}"
+    gruppen, frei = [], _N6_MAX
+    for name, liste in themen:
+        if frei > 0:
+            gruppen.append({"name": name, "beschluesse": liste[:frei]})
+            frei -= len(liste)
+    rest = f"<p style='margin:16px 0 0'>… und {n - _N6_MAX} weitere.</p>" if n > _N6_MAX else ""
+    return (f"Diese Woche: {anzahl} zu deinen Themen",
+            f"<p style='margin:0'>Diese Woche gibt es <b>{anzahl}</b> zu deinen Themen: {bilanz}.</p>"
+            + ergebnisse.gruppen_html(gruppen, titel, wo=True) + rest
+            + digest_email.knopf("/topics", "Alle Treffer ansehen"))
 
 
 def wochenueberblick(council_store, ratslotse_store, heute: date | None = None) -> int:
@@ -226,17 +202,24 @@ def wochenueberblick(council_store, ratslotse_store, heute: date | None = None) 
         # Einmal je Konto und Kalenderwoche — derselbe Grund wie bei N5.
         if ratslotse_store.evening_notice_sent(notify.N6_WOCHE, wochen_key, owner_id):
             continue
-        ids = ratslotse_store.topic_match_decision_ids_since(owner_id, seit)
+        treffer = ratslotse_store.topic_matches_since(owner_id, seit)
         aktuell = council_store.meldewuerdige_beschluss_ids(
-            ids, sitzung_seit=sitzung_seit, protokoll_seit=protokoll_seit)
-        ids = [i for i in ids if i in aktuell]
-        if not ids:
+            list({i for _, i in treffer}), sitzung_seit=sitzung_seit, protokoll_seit=protokoll_seit)
+        je_thema: dict[str, list[dict]] = {}
+        gesehen: set[int] = set()
+        for name, i in treffer:
+            # A decision two topics share stands under the first.
+            if i in aktuell and i not in gesehen and (d := council_store.get_decision(i)):
+                gesehen.add(i)
+                je_thema.setdefault(" ".join(name.split()), []).append(d)
+        if not je_thema:
             continue
-        beschluesse = council_store.get_decisions_by_ids(ids)
-        if not beschluesse:
-            continue
-        title, html = _n6_text(beschluesse)
-        if notify.einreihen(ratslotse_store, owner_id, notify.N6_WOCHE, title, html, "/topics"):
+        for liste in je_thema.values():
+            liste.sort(key=ergebnisse._tragweite, reverse=True)
+        themen = sorted(je_thema.items(), key=lambda t: ergebnisse._tragweite(t[1][0]), reverse=True)
+        title, body = _n6_text(themen, ergebnisse.kurztitel(
+            council_store, [d for _, liste in themen for d in liste]))
+        if notify.einreihen(ratslotse_store, owner_id, notify.N6_WOCHE, title, body, "/topics"):
             ratslotse_store.mark_evening_notice(notify.N6_WOCHE, wochen_key, owner_id)
             eingereiht += 1
     return eingereiht

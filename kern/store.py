@@ -3625,11 +3625,14 @@ class Store:
                JOIN topics t ON t.id = m.topic_id AND t.owner_id = m.owner_id
                WHERE m.matched_at >= ? ORDER BY m.owner_id""", (seit,))]
 
-    def topic_match_decision_ids_since(self, owner_id: int, seit: str) -> list[int]:
-        return [r[0] for r in self._conn.execute(
-            """SELECT DISTINCT m.decision_id FROM council_topic_matches m
+    def topic_matches_since(self, owner_id: int, seit: str) -> list[tuple[str, int]]:
+        """``[(topic name, decision id)]`` matched since ``seit``; a decision two
+        topics share comes twice."""
+        return [(r[0], r[1]) for r in self._conn.execute(
+            """SELECT DISTINCT t.name, m.decision_id FROM council_topic_matches m
                JOIN topics t ON t.id = m.topic_id AND t.owner_id = m.owner_id
-               WHERE m.owner_id = ? AND m.matched_at >= ?""", (owner_id, seit))]
+               WHERE m.owner_id = ? AND m.matched_at >= ?
+               ORDER BY t.id, m.decision_id""", (owner_id, seit))]
 
     def result_already_sent(self, ksinr: int, owner_id: int) -> bool:
         return self._conn.execute(
@@ -6182,6 +6185,10 @@ class Store:
         # ``themen-steht-an``) — gezeigt, und ein Punkt daraus geöffnet.
         ("topic_upcoming_shown", "Meine Themen: „Steht an“ gezeigt"),
         ("topic_upcoming_opened", "Meine Themen: Punkt aus „Steht an“ geöffnet"),
+        # Seit 12/2026: Startfragen zu den eigenen Themen auf der leeren
+        # Fragen-Seite (Messung ``themen-fragen``).
+        ("topic_question_shown", "Frag den Rat: Frage zu eigenem Thema gezeigt"),
+        ("topic_question_taken", "Frag den Rat: Frage zu eigenem Thema angetippt"),
         ("bookmark", "Lesezeichen gesetzt"),
         ("template_follow", "Vorgängen gefolgt"),
         # Seit 11/2026 (Tims Frage 22.11.: „die wird von keinem genutzt"). Zwei
@@ -6538,54 +6545,55 @@ class Store:
                 "base": [int(tage_mit), int(tage)], "is_share": True, "lower_is_better": False})
         return out
 
-    def _ergebnis_themen_mail_oeffnungen(self, tage: int, raus: set[int], heute: date,
-                                         ausschluss_domains: Iterable[str]) -> list[dict]:
-        """Measure whether readers open items from N2 topic mails more often
-        than in the previous window (``kern/wirkung.py::themen-mail-kontext``)."""
-        del ausschluss_domains
+    def _mail_oeffnungen(self, anlaesse: tuple[str, ...], key: str, name: str,
+                         tage: int, raus: set[int], heute: date) -> list[dict]:
+        """Do readers come back from these kinds of mail more often than in the
+        previous window? Two readings: accounts reached → accounts that used a
+        link, and anonymous returns per mail sent."""
         seit = (heute - timedelta(days=tage - 1)).isoformat()
         vor_seit = (heute - timedelta(days=2 * tage - 1)).isoformat()
+        platz = ",".join("?" * len(anlaesse))
 
         def anteil(n: int, von: int) -> float | None:
             return round(n / von, 3) if von else None
 
         def spanne(von: str, bis: str | None) -> tuple[int, int, int, int]:
-            # (accounts_clicked, accounts_reached, anonymous_returns, standalone_mails)
-            params: list[str] = [von, *([bis] if bis else [])]
+            # (accounts_clicked, accounts_reached, anonymous_returns, mails_sent)
+            zeit: list[str] = [von, *([bis] if bis else [])]
             bis_sent = " AND substr(sent_at, 1, 10) < ?" if bis else ""
             bis_day = " AND day < ?" if bis else ""
             erreicht = {
                 int(r["owner_id"]) for r in self._conn.execute(
-                    f"SELECT DISTINCT owner_id FROM email_log WHERE anlass = 'n2_thema' "
+                    f"SELECT DISTINCT owner_id FROM email_log WHERE anlass IN ({platz}) "
                     f"AND ok = 1 AND owner_id IS NOT NULL AND substr(sent_at, 1, 10) >= ?{bis_sent}",
-                    params)
+                    [*anlaesse, *zeit])
                 if int(r["owner_id"]) not in raus
             }
             klick_konten = {
                 int(r["owner_id"]) for r in self._conn.execute(
-                    f"SELECT DISTINCT owner_id FROM user_activity WHERE feature = 'mail:n2_thema' "
-                    f"AND day >= ?{bis_day}", params)
+                    f"SELECT DISTINCT owner_id FROM user_activity WHERE feature IN ({platz}) "
+                    f"AND day >= ?{bis_day}", [*(f"mail:{a}" for a in anlaesse), *zeit])
                 if int(r["owner_id"]) in erreicht
             }
             mails = int(self._conn.execute(
-                f"SELECT COUNT(*) FROM email_log WHERE anlass = 'n2_thema' AND ok = 1 "
-                f"AND substr(sent_at, 1, 10) >= ?{bis_sent}", params).fetchone()[0] or 0)
+                f"SELECT COUNT(*) FROM email_log WHERE anlass IN ({platz}) AND ok = 1 "
+                f"AND substr(sent_at, 1, 10) >= ?{bis_sent}", [*anlaesse, *zeit]).fetchone()[0] or 0)
             klicks = int(self._conn.execute(
-                f"SELECT COALESCE(SUM(count), 0) FROM mail_returns WHERE anlass = 'n2_thema' "
-                f"AND day >= ?{bis_day}", params).fetchone()[0] or 0)
+                f"SELECT COALESCE(SUM(count), 0) FROM mail_returns WHERE anlass IN ({platz}) "
+                f"AND day >= ?{bis_day}", [*anlaesse, *zeit]).fetchone()[0] or 0)
             return len(klick_konten), len(erreicht), klicks, mails
 
         kl_j, err_j, ret_j, mail_j = spanne(seit, None)
         kl_v, err_v, ret_v, mail_v = spanne(vor_seit, seit)
 
         return [
-            {"key": "n2_konten_klick", "label": "Konten mit Öffnung aus Themen-Mail",
-             "hint": "Anteil der per Einzel-Themen-Mail erreichten Konten, die über den Mail-Link zurückkamen.",
+            {"key": f"{key}_konten_klick", "label": f"Konten mit Öffnung aus {name}",
+             "hint": "Anteil der erreichten Konten, die über den Mail-Link zurückkamen.",
              "value": anteil(kl_j, err_j),
              "previous": anteil(kl_v, err_v) if err_v >= 5 else None,
              "base": [kl_j, err_j], "is_share": True, "lower_is_better": False},
-            {"key": "n2_klicks_je_mail", "label": "Aufrufe je Einzel-Themen-Mail",
-             "hint": "Anonyme Rückkehrer (?von=n2_thema) je verschickter Einzel-Themen-Mail (ohne Bündel).",
+            {"key": f"{key}_klicks_je_mail", "label": f"Aufrufe je Mail: {name}",
+             "hint": "Anonyme Rückkehrer (?von=…) je verschickter Mail.",
              "value": anteil(ret_j, mail_j),
              "previous": anteil(ret_v, mail_v) if mail_v >= 5 else None,
              "base": [ret_j, mail_j], "is_share": False, "lower_is_better": False},
@@ -6626,12 +6634,105 @@ class Store:
              "base": [aufrufe, verschickt], "is_share": False, "lower_is_better": False},
         ]
 
+    def _ergebnis_live_faktencheck(self, tage: int, raus: set[int], heute: date,
+                                   ausschluss_domains: Iterable[str]) -> list[dict]:
+        """Count checked live claims, differs, reviews and false alarms from
+        ``council.sqlite::council_live_claims`` (``kern/wirkung.py::live-faktencheck``)."""
+        del raus, ausschluss_domains
+        seit = (heute - timedelta(days=tage - 1)).isoformat()
+        vor_seit = (heute - timedelta(days=2 * tage - 1)).isoformat()
+
+        env_db = (os.environ.get("COUNCIL_DB") or "").strip()
+        council_path = Path(env_db) if env_db else (self.path.parent / "council.sqlite")
+
+        def _counts(conn: sqlite3.Connection, von: str, bis: str | None) -> tuple[int, int, int, int, int, int]:
+            params: list[str] = [von, *([bis] if bis else [])]
+            bis_sql = " AND substr(created_at, 1, 10) < ?" if bis else ""
+            row = conn.execute(
+                "SELECT "
+                "  COUNT(*) AS total, "
+                "  COALESCE(SUM(CASE WHEN verdict = 'differs' THEN 1 ELSE 0 END), 0) AS differs, "
+                "  COALESCE(SUM(CASE WHEN review IS NOT NULL THEN 1 ELSE 0 END), 0) AS reviewed, "
+                "  COALESCE(SUM(CASE WHEN review = 'false_alarm' THEN 1 ELSE 0 END), 0) AS false_alarms, "
+                "  COALESCE(SUM(CASE WHEN verdict = 'differs' AND review IS NOT NULL THEN 1 ELSE 0 END), 0) AS differs_reviewed, "
+                "  COALESCE(SUM(CASE WHEN verdict = 'differs' AND review = 'false_alarm' THEN 1 ELSE 0 END), 0) AS differs_false_alarms "
+                f"FROM council_live_claims WHERE substr(created_at, 1, 10) >= ?{bis_sql}",
+                params,
+            ).fetchone()
+            if row is None:
+                return (0, 0, 0, 0, 0, 0)
+            return (
+                int(row[0] or 0),
+                int(row[1] or 0),
+                int(row[2] or 0),
+                int(row[3] or 0),
+                int(row[4] or 0),
+                int(row[5] or 0),
+            )
+
+        if not council_path.is_file():
+            logger.warning("Wirkung live-faktencheck: Rats-Datenbank nicht gefunden (%s)", council_path)
+            return []
+        try:
+            conn = sqlite3.connect(f"file:{council_path}?mode=ro", uri=True, timeout=5)
+            try:
+                cur = _counts(conn, seit, None)
+                prev = _counts(conn, vor_seit, seit)
+            finally:
+                conn.close()
+        except sqlite3.Error:
+            logger.warning(
+                "Wirkung live-faktencheck: council_live_claims nicht lesbar (%s)",
+                council_path,
+                exc_info=True,
+            )
+            return []
+
+        total, differs, reviewed, false_alarms, diff_rev, diff_fa = cur
+        p_total, p_differs, p_reviewed, p_false_alarms, _, _ = prev
+        return [
+            {"key": "live_claims_total", "label": "Geprüfte Aussagen",
+             "hint": f"Einträge in council_live_claims der letzten {tage} Tage.",
+             "value": total, "previous": p_total,
+             "base": None, "is_share": False, "lower_is_better": False},
+            {"key": "live_claims_differs", "label": "Gemeldete Abweichungen",
+             "hint": "Aussagen mit Urteil differs nach Zweitprüfung.",
+             "value": differs, "previous": p_differs,
+             "base": None, "is_share": False, "lower_is_better": False},
+            {"key": "live_claims_reviewed", "label": "Von Hand gesichtet",
+             "hint": f"Mit Admin-Urteil ok oder false_alarm (davon {diff_rev} Abweichungen).",
+             "value": reviewed, "previous": p_reviewed,
+             "base": None, "is_share": False, "lower_is_better": False},
+            {"key": "live_claims_false_alarms", "label": "Fehlalarme",
+             "hint": f"Als false_alarm markiert (bei Abweichungen: {diff_fa} von {diff_rev} gesichteten).",
+             "value": false_alarms, "previous": p_false_alarms,
+             "base": None, "is_share": False, "lower_is_better": True},
+        ]
+
+    def _ergebnis_themen_mail_oeffnungen(self, tage: int, raus: set[int], heute: date,
+                                         ausschluss_domains: Iterable[str]) -> list[dict]:
+        """N2 topic mails on their own, without bundles
+        (``kern/wirkung.py::themen-mail-kontext``)."""
+        del ausschluss_domains
+        return self._mail_oeffnungen(("n2_thema",), "n2", "Themen-Mail", tage, raus, heute)
+
+    def _ergebnis_rats_mail_oeffnungen(self, tage: int, raus: set[int], heute: date,
+                                       ausschluss_domains: Iterable[str]) -> list[dict]:
+        """The other mails about the council, bundles included
+        (``kern/wirkung.py::mails-neu-gestaltet``)."""
+        del ausschluss_domains
+        return self._mail_oeffnungen(
+            tuple(a for a in self._RATSMELDUNGEN if a != "n2_thema"),
+            "ratsmails", "Rats-Mails", tage, raus, heute)
+
     #: Ergebnis-Abfragen, auf die ``kern/wirkung.py`` mit ``ergebnis=`` zeigt.
     #: ``tests/test_wirkung.py`` hält beide Seiten gegeneinander.
     WIRKUNG_ERGEBNISSE = {
         "stumme_konten": _ergebnis_stumme_konten,
         "themen_mail_oeffnungen": _ergebnis_themen_mail_oeffnungen,
         "sitzungsbericht": _ergebnis_sitzungsbericht,
+        "live_faktencheck": _ergebnis_live_faktencheck,
+        "rats_mail_oeffnungen": _ergebnis_rats_mail_oeffnungen,
     }
 
     def wirkung(self, tage: int = 30, ausschluss_domains: Iterable[str] = (),

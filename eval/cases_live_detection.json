@@ -1,0 +1,28 @@
+{
+  "_comment": "Hand-labelled statements from an unseen stretch of council session 4712 (18:17:10-19:05:00), copied from modelltest/neutral.json for eval/run_live_claims.py --detection. Do not change labels.",
+  "ksinr": 4712,
+  "transcript": "data/transkripte/rat-2026-11-30-4712.txt",
+  "from": "18:17:10",
+  "to": "19:05:00",
+  "cases": [
+    {"clock": "18:19:02", "pattern": "49", "label": "geborenes Mitglied in 49 Gremien"},
+    {"clock": "18:21:43", "pattern": "100\\.?000", "label": "100.000 € für das Organisationsgutachten, schon ausgegeben"},
+    {"clock": "18:21:57", "pattern": "letzten jahr|vergangenen jahr|vorjahr", "label": "Beschluss im letzten Jahr, das Geld schnell einzusetzen"},
+    {"clock": "18:31:14", "pattern": "50 euro", "label": "offiziell zuerkannte 50 € Bargeld"},
+    {"clock": "18:34:41", "pattern": "gestaltungsm|weisung", "label": "keine kommunalen Gestaltungsmöglichkeiten wegen Weisung"},
+    {"clock": "18:34:56", "pattern": "50 euro", "label": "50 € Barabhebung pro Person und Monat"},
+    {"clock": "18:35:27", "pattern": "antr[aä]g", "label": "bislang keine solchen Anträge in Oldenburg"},
+    {"clock": "18:35:52", "pattern": "verwaltungsaufw|barauszahl", "label": "Bezahlkarte senkte den Aufwand nicht, vorher keine Barauszahlung"},
+    {"clock": "18:40:36", "pattern": "bargeldauszahl|barauszahl|basiskonto|lzo", "label": "keine Bargeldauszahlung, Konto bei der LZO"},
+    {"clock": "18:41:07", "pattern": "47", "label": "47 durch die Stadt ausgegebene Karten"},
+    {"clock": "18:58:38", "pattern": "steigend", "label": "Evaluation: steigende Zahlen in Beratungsstellen"},
+    {"clock": "19:00:48", "pattern": "28\\. ?september", "label": "einstimmiger Beschluss vom 28.09.2026"},
+    {"clock": "19:01:42", "pattern": "sechs", "label": "sechs Schwerpunkte"},
+    {"clock": "19:03:04", "pattern": "feste summe|budget", "label": "feste Summe im Budget des Gleichstellungsbüros"},
+    {"clock": "19:03:10", "pattern": "2021|personalstelle", "label": "2021 volle Personalstelle"},
+    {"clock": "19:03:32", "pattern": "fünf", "label": "jeweils fünf Handlungsempfehlungen"},
+    {"clock": "19:03:58", "pattern": "gewalthilfegesetz", "label": "Gewalthilfegesetz von 2025"},
+    {"clock": "19:04:18", "pattern": "2032", "label": "Rechtsanspruch ab 2032"},
+    {"clock": "19:04:39", "pattern": "2027", "label": "Übergangsfrist ab Januar 2027"}
+  ]
+}

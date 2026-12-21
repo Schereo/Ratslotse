@@ -277,11 +277,15 @@ entity route `/council/thema?slug=<page_slug>` without introducing a new URL.
   when `themenseiten` is off, the key is unknown, or the dossier has not been
   materialized (`council/themenakten.py::load_dossier` with
   `allow_compute=False`). Delivers ready-to-render metadata (`key`,
-  `page_slug`, `title`, `description`, `stand`, counts), milestones from
-  `key_matter_keys` (authoritative decision per matter via
-  `_primary_decision`, newest first, with outcome labels and existing
-  summaries), uncapped subtopic lists of public decisions, open templates and
-  press releases (speeches as counts only), and curated `beispielfragen`.
+  `page_slug`, `title`, `description`, `stand`, counts), the years of the topic
+  (`zeitstrahl`: what happened outside the council and in it — the council's
+  side from `stations` ⊂ `key_matter_keys`, with the authoritative decision
+  per matter via `_primary_decision` and its outcome), what every party
+  answered to the curated questions (`fraktionen`), the chapters with their
+  sources, uncapped subtopic lists of public decisions, open templates and
+  press releases, and curated `beispielfragen`. The outline on the map is
+  drawn by hand (`site`) or taken from the city's development plans
+  (`site_plan`, table `council_bplan_outlines`).
   Non-public agenda items and non-public deliberations (`is_public = 0`) are
   excluded. No LLM calls are performed.
 - **Linking metadata:** `GET /api/council/entity/{slug}` and
@@ -412,7 +416,8 @@ The passage index (`council/attachment_passages.py`) holds the **whole text**:
 
 - every attachment split along its chapters into passages of about 900
   characters with page and chapter; running heads and footers go, the table
-  of contents becomes the outline; the same text attached to several
+  of contents becomes the outline, a sheet of numbers carries its table
+  caption; the same text attached to several
   templates is in it once (`council_attachment_docs`,
   `council_attachment_doc_ids`, `council_attachment_passages`);
 - a full-text index over the passages (`council_attachment_passages_fts`);
@@ -620,6 +625,16 @@ beantworten lassen (`council/vorschlagsfragen.py`,
 und dann gespeichert (`page_questions`), neu nur bei geänderten Unterlagen.
 Ein Aufruf kostet rund 0,0005 $. Die feste erste Frage „Worum geht es dabei in
 einfachen Worten?“ bleibt.
+
+**Fragen zu den eigenen Themen:** Die leere Fragen-Seite beginnt mit
+höchstens zwei Fragen zu Themen des Kontos, danach folgen die Beispiele für
+alle (`council/example_questions.py`). Ein Thema kommt nur vor, wenn es etwas
+Frisches gibt: einen Punkt auf einer kommenden Tagesordnung oder einen
+Beschluss der letzten 120 Tage (`council/topic_questions.py`,
+`GET /api/topics/questions`). Die Frage trägt ihren Gegenstand mit, den
+Tagesordnungspunkt oder den Beschluss. Ohne ihn widersprach die Antwort
+mitunter der angetippten Zeile. Der Browser merkt sich die Fragen je Konto und
+zeigt sie beim nächsten Besuch sofort. Die App zeigt bisher nur die Beispiele.
 
 ## Geteilte Antworten
 

@@ -48,7 +48,7 @@ if TYPE_CHECKING:
     import numpy as np
 
 #: Bump when :func:`split` changes in a way that should rebuild the passages.
-VERSION = 2
+VERSION = 3
 
 PASSAGE = 900         # characters of one passage — what a prompt gets
 OVERLAP = 160         # carried over into the next passage
@@ -86,6 +86,10 @@ def text_hash(raw: str) -> str:
 
 
 # ---- splitting ---------------------------------------------------------------
+#: A table caption: its words say what the numbers below are about.
+_CAPTION = re.compile(r"(?i)^tab(?:elle|\.)\s*\d+\s*[:.]\s*\S")
+
+
 def split(raw: str) -> tuple[list[dict[str, Any]], list[str]]:
     """Raw attachment text → passages with page and chapter, and the outline.
 
@@ -111,6 +115,7 @@ def split(raw: str) -> tuple[list[dict[str, Any]], list[str]]:
     pos = 0
     top = 0                          # number of the current top-level chapter
     only_tail = False                # the buffer holds nothing but the overlap
+    caption = ""                     # the last table caption of this chapter
 
     def follows(number: str, title: str) -> bool:
         """Is this a heading? With a table of contents: only what it lists.
@@ -136,6 +141,13 @@ def split(raw: str) -> tuple[list[dict[str, Any]], list[str]]:
         nonlocal buf, length
         text = norm(" ".join(buf))
         if len(text) >= (80 if rest else 1):
+            # A sheet of numbers matches no question. Giving it its caption
+            # („Tabelle 2: Armutsschwellen 2021 …“) hands full text and
+            # cross-encoder the words the numbers are about.
+            if caption and caption.lower() not in text.lower():
+                digits = sum(c.isdigit() for c in text)
+                if digits >= 50 and digits > sum(c.isalpha() for c in text) // 4:
+                    text = f"{caption} — {text}"
             passages.append({"start": start, "page": first_page, "chapter": chapter, "text": text})
         buf, length = [], 0
 
@@ -182,6 +194,7 @@ def split(raw: str) -> tuple[list[dict[str, Any]], list[str]]:
             if length >= 200:
                 flush()
             chapter = norm(head)[:80]
+            caption = ""
             if not buf:
                 start, first_page = zpos, page
             buf.append(head)
@@ -190,6 +203,8 @@ def split(raw: str) -> tuple[list[dict[str, Any]], list[str]]:
             continue
         if not buf:
             start, first_page = zpos, page
+        if _CAPTION.match(z):
+            caption = norm(z)[:120]
         buf.append(z)
         length += len(z) + 1
         only_tail = False

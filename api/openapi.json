@@ -24914,6 +24914,509 @@
         "title": "LiquidityWindow",
         "type": "object"
       },
+      "LiveBriefDocument": {
+        "properties": {
+          "characters": {
+            "title": "Characters",
+            "type": "integer"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "template_number": {
+            "title": "Template Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "title": "Url",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "document_id",
+          "label",
+          "url",
+          "pages",
+          "characters",
+          "template_number"
+        ],
+        "title": "LiveBriefDocument",
+        "type": "object"
+      },
+      "LiveBriefItem": {
+        "properties": {
+          "documents": {
+            "$ref": "#/components/schemas/LiveBriefScopes"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "numbers_count": {
+            "title": "Numbers Count",
+            "type": "integer"
+          },
+          "template_number": {
+            "title": "Template Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "title",
+          "template_number",
+          "documents",
+          "missing",
+          "numbers_count"
+        ],
+        "title": "LiveBriefItem",
+        "type": "object"
+      },
+      "LiveBriefScopes": {
+        "properties": {
+          "item": {
+            "items": {
+              "$ref": "#/components/schemas/LiveBriefDocument"
+            },
+            "title": "Item",
+            "type": "array"
+          },
+          "predecessor": {
+            "items": {
+              "$ref": "#/components/schemas/LiveBriefDocument"
+            },
+            "title": "Predecessor",
+            "type": "array"
+          },
+          "referenced": {
+            "items": {
+              "$ref": "#/components/schemas/LiveBriefDocument"
+            },
+            "title": "Referenced",
+            "type": "array"
+          },
+          "sibling": {
+            "items": {
+              "$ref": "#/components/schemas/LiveBriefDocument"
+            },
+            "title": "Sibling",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item",
+          "sibling",
+          "referenced",
+          "predecessor"
+        ],
+        "title": "LiveBriefScopes",
+        "type": "object"
+      },
+      "LiveBriefsResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LiveBriefItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ksinr",
+          "items"
+        ],
+        "title": "LiveBriefsResponse",
+        "type": "object"
+      },
+      "LiveClaimReviewIn": {
+        "properties": {
+          "review": {
+            "enum": [
+              "ok",
+              "false_alarm"
+            ],
+            "title": "Review",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "LiveClaimReviewIn",
+        "type": "object"
+      },
+      "LiveClaimReviewResponse": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "review": {
+            "enum": [
+              "ok",
+              "false_alarm"
+            ],
+            "title": "Review",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "review"
+        ],
+        "title": "LiveClaimReviewResponse",
+        "type": "object"
+      },
+      "LiveClaimRow": {
+        "properties": {
+          "at_seconds": {
+            "title": "At Seconds",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "guard": {
+            "title": "Guard",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "title": "Note",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "party": {
+            "title": "Party",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "review": {
+            "enum": [
+              "ok",
+              "false_alarm"
+            ],
+            "title": "Review",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewed_at": {
+            "title": "Reviewed At",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "properties": {
+              "document_id": {
+                "title": "Document Id",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "label": {
+                "title": "Label",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "page": {
+                "title": "Page",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "quote": {
+                "title": "Quote",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "scope": {
+                "title": "Scope",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "title": "Url",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "document_id",
+              "label",
+              "url",
+              "page",
+              "quote",
+              "scope"
+            ],
+            "title": "LiveClaimSource",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "speaker": {
+            "title": "Speaker",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "statement": {
+            "title": "Statement",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "matches",
+              "partly",
+              "differs",
+              "not_found"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          },
+          "verdict_ms": {
+            "title": "Verdict Ms",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "ksinr",
+          "at_seconds",
+          "item_number",
+          "speaker",
+          "party",
+          "quote",
+          "statement",
+          "kind",
+          "verdict",
+          "guard",
+          "note",
+          "source",
+          "verdict_ms",
+          "model",
+          "created_at",
+          "review",
+          "reviewed_at"
+        ],
+        "title": "LiveClaimRow",
+        "type": "object"
+      },
+      "LiveClaimSource": {
+        "properties": {
+          "document_id": {
+            "title": "Document Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "label": {
+            "title": "Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "page": {
+            "title": "Page",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "quote": {
+            "title": "Quote",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope": {
+            "title": "Scope",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "title": "Url",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "document_id",
+          "label",
+          "url",
+          "page",
+          "quote",
+          "scope"
+        ],
+        "title": "LiveClaimSource",
+        "type": "object"
+      },
+      "LiveClaimsResponse": {
+        "properties": {
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/LiveClaimRow"
+            },
+            "title": "Claims",
+            "type": "array"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/LiveClaimsSummary"
+          }
+        },
+        "required": [
+          "ksinr",
+          "claims",
+          "summary"
+        ],
+        "title": "LiveClaimsResponse",
+        "type": "object"
+      },
+      "LiveClaimsSummary": {
+        "properties": {
+          "false_alarms": {
+            "title": "False Alarms",
+            "type": "integer"
+          },
+          "median_verdict_ms": {
+            "title": "Median Verdict Ms",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "reviewed": {
+            "title": "Reviewed",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "verdicts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Verdicts",
+            "type": "object"
+          }
+        },
+        "required": [
+          "total",
+          "verdicts",
+          "reviewed",
+          "false_alarms",
+          "median_verdict_ms"
+        ],
+        "title": "LiveClaimsSummary",
+        "type": "object"
+      },
       "LiveState": {
         "description": "Was in der laufenden Ratssitzung GERADE passiert — aus dem Transkript\ndes O1-Streams (``council/livetracker.py``), alle 30 Sekunden neu.\n\n``as_of`` ist der Audio-Stand, den die Zeile abbildet (ISO mit Zeitzone);\nder Client rechnet daraus „vor N Min.\" und sagt dazu, dass es aus der\nÜbertragung stammt — mit unter einer Minute Verzug. ``block_start`` ist\ngesetzt, wenn im letzten Fenster mehrere Punkte durchgelaufen sind\n(Formalien im Block): Die Karte zeigt dann „TOP 9.4–9.8\". Nach der\nSchlussformel steht ``finished``; der Stand bleibt zur Ansicht stehen.",
         "properties": {
@@ -44801,7 +45304,7 @@
         "type": "object"
       },
       "ThemenakteBild": {
-        "description": "One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.",
+        "description": "One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.\n``v`` changes with the picture behind the number and belongs in the\naddress (``&v=``), because the browser keeps the answer for a month.",
         "properties": {
           "alt": {
             "title": "Alt",
@@ -44810,6 +45313,13 @@
           "hell": {
             "title": "Hell",
             "type": "boolean"
+          },
+          "kurz": {
+            "title": "Kurz",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "nachweis": {
             "description": "Who made the pictures and which template carries them — or, at one\npicture, its author and licence with the address of its source.",
@@ -44839,11 +45349,17 @@
           "nr": {
             "title": "Nr",
             "type": "integer"
+          },
+          "v": {
+            "title": "V",
+            "type": "string"
           }
         },
         "required": [
           "nr",
+          "v",
           "alt",
+          "kurz",
           "hell",
           "nachweis"
         ],
@@ -44944,6 +45460,13 @@
             "title": "Beispielfragen",
             "type": "array"
           },
+          "beispielfragen_kurz": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Beispielfragen Kurz",
+            "type": "array"
+          },
           "bilder": {
             "items": {
               "$ref": "#/components/schemas/ThemenakteBild"
@@ -45031,8 +45554,15 @@
             "title": "Description",
             "type": "string"
           },
+          "frage_zu": {
+            "title": "Frage Zu",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "fraktionen": {
-            "description": "„Stimmen aus dem Rat“: the parties and groups across all debates of\nthe reading register (``debatten``, ``von``–``bis`` as years).",
+            "description": "„Wer wofür stand“: the parties and groups across all debates of the\nreading register (``debatten``, ``von``–``bis`` as years), and the\ncouncil's questions they answered (``fragen``; empty where none are\ncurated).",
             "properties": {
               "bis": {
                 "title": "Bis",
@@ -45041,6 +45571,13 @@
               "debatten": {
                 "title": "Debatten",
                 "type": "integer"
+              },
+              "fragen": {
+                "items": {
+                  "$ref": "#/components/schemas/ThemenakteParteiFrage"
+                },
+                "title": "Fragen",
+                "type": "array"
               },
               "gruppen": {
                 "items": {
@@ -45058,6 +45595,7 @@
               "debatten",
               "von",
               "bis",
+              "fragen",
               "gruppen"
             ],
             "title": "ThemenakteParteien",
@@ -45156,7 +45694,7 @@
             "type": "array"
           },
           "lage": {
-            "description": "The place of a topic page, drawn by hand: the centre and the outline.\nHas the shape of ``EntityGeo``, with the outline spelled out.",
+            "description": "The place of a topic page: the centre and the outline, drawn by hand\nor taken from a development plan. Has the shape of ``EntityGeo``, with the\noutline spelled out.",
             "properties": {
               "geojson": {
                 "$ref": "#/components/schemas/ThemenakteUmriss"
@@ -45164,6 +45702,13 @@
               "lat": {
                 "title": "Lat",
                 "type": "number"
+              },
+              "legende": {
+                "title": "Legende",
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "lon": {
                 "title": "Lon",
@@ -45173,7 +45718,8 @@
             "required": [
               "lat",
               "lon",
-              "geojson"
+              "geojson",
+              "legende"
             ],
             "title": "ThemenakteLage",
             "type": [
@@ -45188,13 +45734,6 @@
               "null"
             ]
           },
-          "meilensteine": {
-            "items": {
-              "$ref": "#/components/schemas/ThemenakteMeilenstein"
-            },
-            "title": "Meilensteine",
-            "type": "array"
-          },
           "page_slug": {
             "title": "Page Slug",
             "type": "string"
@@ -45206,8 +45745,19 @@
             "title": "Phasen",
             "type": "array"
           },
+          "projekt_label": {
+            "title": "Projekt Label",
+            "type": "string"
+          },
           "stand": {
             "title": "Stand",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stand_aktuell": {
+            "title": "Stand Aktuell",
             "type": [
               "string",
               "null"
@@ -45234,19 +45784,19 @@
             "title": "Steckbrief",
             "type": "array"
           },
-          "streitpunkte": {
-            "items": {
-              "$ref": "#/components/schemas/ThemenakteStreitpunkt"
-            },
-            "title": "Streitpunkte",
-            "type": "array"
-          },
           "teilthemen": {
             "items": {
               "$ref": "#/components/schemas/ThemenakteTeilthema"
             },
             "title": "Teilthemen",
             "type": "array"
+          },
+          "titelbild": {
+            "title": "Titelbild",
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "title": {
             "title": "Title",
@@ -45261,6 +45811,13 @@
           },
           "zaehler": {
             "$ref": "#/components/schemas/ThemenakteZaehler"
+          },
+          "zeitstrahl": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteStrahlJahr"
+            },
+            "title": "Zeitstrahl",
+            "type": "array"
           }
         },
         "required": [
@@ -45272,7 +45829,9 @@
           "stand_label",
           "leitsatz",
           "status_label",
+          "stand_aktuell",
           "bilder",
+          "titelbild",
           "bildnachweis",
           "lage",
           "kurzfassung",
@@ -45285,13 +45844,15 @@
           "kennzahlen",
           "debatte",
           "fraktionen",
-          "streitpunkte",
+          "zeitstrahl",
+          "projekt_label",
           "verschiebungen",
           "zaehler",
           "grundlage",
-          "meilensteine",
           "teilthemen",
-          "beispielfragen"
+          "beispielfragen",
+          "beispielfragen_kurz",
+          "frage_zu"
         ],
         "title": "ThemenakteDetail",
         "type": "object"
@@ -45712,11 +46273,30 @@
         "title": "ThemenakteGrundlagePosition",
         "type": "object"
       },
+      "ThemenakteKachelFakt": {
+        "description": "What a chapter tile shows where there is no picture: one short figure\nor date from the chapter's text and what it says.",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "ThemenakteKachelFakt",
+        "type": "object"
+      },
       "ThemenakteKapitel": {
-        "description": "One chapter of \"Tiefer einlesen\": the question a reader brings and the\ncurated answer, each statement with the numbers of its public sources.",
+        "description": "One chapter of \"Zum Weiterlesen\": the question a reader brings and the\ncurated answer, each statement with the numbers of its public sources.\n``bild`` fills the tile and heads the opened chapter; without one the\ntile shows ``fakt``.",
         "properties": {
           "bild": {
-            "description": "One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.",
+            "description": "One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.\n``v`` changes with the picture behind the number and belongs in the\naddress (``&v=``), because the browser keeps the answer for a month.",
             "properties": {
               "alt": {
                 "title": "Alt",
@@ -45725,6 +46305,13 @@
               "hell": {
                 "title": "Hell",
                 "type": "boolean"
+              },
+              "kurz": {
+                "title": "Kurz",
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "nachweis": {
                 "description": "Who made the pictures and which template carries them — or, at one\npicture, its author and licence with the address of its source.",
@@ -45754,11 +46341,17 @@
               "nr": {
                 "title": "Nr",
                 "type": "integer"
+              },
+              "v": {
+                "title": "V",
+                "type": "string"
               }
             },
             "required": [
               "nr",
+              "v",
               "alt",
+              "kurz",
               "hell",
               "nachweis"
             ],
@@ -45768,16 +46361,31 @@
               "null"
             ]
           },
+          "fakt": {
+            "description": "What a chapter tile shows where there is no picture: one short figure\nor date from the chapter's text and what it says.",
+            "properties": {
+              "label": {
+                "title": "Label",
+                "type": "string"
+              },
+              "value": {
+                "title": "Value",
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "label"
+            ],
+            "title": "ThemenakteKachelFakt",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "frage": {
             "title": "Frage",
             "type": "string"
-          },
-          "gruppe": {
-            "title": "Gruppe",
-            "type": [
-              "string",
-              "null"
-            ]
           },
           "key": {
             "title": "Key",
@@ -45800,22 +46408,14 @@
           "title": {
             "title": "Title",
             "type": "string"
-          },
-          "zeichen": {
-            "title": "Zeichen",
-            "type": [
-              "string",
-              "null"
-            ]
           }
         },
         "required": [
           "key",
           "title",
           "frage",
-          "gruppe",
-          "zeichen",
           "bild",
+          "fakt",
           "teile",
           "quellen"
         ],
@@ -46061,7 +46661,7 @@
         "type": "object"
       },
       "ThemenakteLage": {
-        "description": "The place of a topic page, drawn by hand: the centre and the outline.\nHas the shape of ``EntityGeo``, with the outline spelled out.",
+        "description": "The place of a topic page: the centre and the outline, drawn by hand\nor taken from a development plan. Has the shape of ``EntityGeo``, with the\noutline spelled out.",
         "properties": {
           "geojson": {
             "$ref": "#/components/schemas/ThemenakteUmriss"
@@ -46069,6 +46669,13 @@
           "lat": {
             "title": "Lat",
             "type": "number"
+          },
+          "legende": {
+            "title": "Legende",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "lon": {
             "title": "Lon",
@@ -46078,7 +46685,8 @@
         "required": [
           "lat",
           "lon",
-          "geojson"
+          "geojson",
+          "legende"
         ],
         "title": "ThemenakteLage",
         "type": "object"
@@ -46107,108 +46715,40 @@
         "title": "ThemenakteLink",
         "type": "object"
       },
-      "ThemenakteMeilenstein": {
-        "description": "One key milestone from ``key_matter_keys`` (newest first).",
-        "properties": {
-          "committee": {
-            "title": "Committee",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "date": {
-            "title": "Date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "date_label": {
-            "title": "Date Label",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "decision_id": {
-            "title": "Decision Id",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "href": {
-            "title": "Href",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "matter_key": {
-            "title": "Matter Key",
-            "type": "string"
-          },
-          "outcome": {
-            "title": "Outcome",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "outcome_label": {
-            "title": "Outcome Label",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "summary": {
-            "title": "Summary",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "template_number": {
-            "title": "Template Number",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "vote_label": {
-            "title": "Vote Label",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "matter_key",
-          "date",
-          "date_label",
-          "committee",
-          "title",
-          "outcome",
-          "outcome_label",
-          "vote_label",
-          "summary",
-          "decision_id",
-          "template_number",
-          "href"
-        ],
-        "title": "ThemenakteMeilenstein",
-        "type": "object"
-      },
       "ThemenaktePartei": {
         "description": "One party or group on a topic page: in how many debates it spoke\n(``anzahl``, ``von``–``bis`` as years), its position by hand where the\ndossier has one, and its newest lines. ``weitere``: how many more lines\n``GET …/themenakte/{key}/stimmen`` holds.",
         "properties": {
+          "antworten": {
+            "items": {
+              "description": "One cell of \"Wer wofür stand\": for it, in part or open, critical.",
+              "properties": {
+                "art": {
+                  "enum": [
+                    "yes",
+                    "partly",
+                    "no"
+                  ],
+                  "title": "Art",
+                  "type": "string"
+                },
+                "text": {
+                  "title": "Text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "art",
+                "text"
+              ],
+              "title": "ThemenakteParteiAntwort",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "title": "Antworten",
+            "type": "array"
+          },
           "anzahl": {
             "title": "Anzahl",
             "type": "integer"
@@ -46218,22 +46758,25 @@
             "type": "string"
           },
           "haltung": {
-            "description": "A party's position across the years, written by hand, with the pages\nof the minutes it rests on.",
+            "description": "A party's position across the years, written by hand, each statement\nwith the page of the minutes it rests on.",
             "properties": {
               "quellen": {
                 "items": {
-                  "$ref": "#/components/schemas/ThemenakteQuelle"
+                  "$ref": "#/components/schemas/ThemenakteKapitelQuelle"
                 },
                 "title": "Quellen",
                 "type": "array"
               },
-              "text": {
-                "title": "Text",
-                "type": "string"
+              "stuecke": {
+                "items": {
+                  "$ref": "#/components/schemas/ThemenakteKapitelStueck"
+                },
+                "title": "Stuecke",
+                "type": "array"
               }
             },
             "required": [
-              "text",
+              "stuecke",
               "quellen"
             ],
             "title": "ThemenakteParteiHaltung",
@@ -46273,21 +46816,24 @@
           "von",
           "bis",
           "haltung",
+          "antworten",
           "zeilen",
           "weitere"
         ],
         "title": "ThemenaktePartei",
         "type": "object"
       },
-      "ThemenakteParteiHaltung": {
-        "description": "A party's position across the years, written by hand, with the pages\nof the minutes it rests on.",
+      "ThemenakteParteiAntwort": {
+        "description": "One cell of \"Wer wofür stand\": for it, in part or open, critical.",
         "properties": {
-          "quellen": {
-            "items": {
-              "$ref": "#/components/schemas/ThemenakteQuelle"
-            },
-            "title": "Quellen",
-            "type": "array"
+          "art": {
+            "enum": [
+              "yes",
+              "partly",
+              "no"
+            ],
+            "title": "Art",
+            "type": "string"
           },
           "text": {
             "title": "Text",
@@ -46295,7 +46841,56 @@
           }
         },
         "required": [
-          "text",
+          "art",
+          "text"
+        ],
+        "title": "ThemenakteParteiAntwort",
+        "type": "object"
+      },
+      "ThemenakteParteiFrage": {
+        "description": "One column of \"Wer wofür stand\": a question the council had to answer\nand how it ended.",
+        "properties": {
+          "ausgang": {
+            "title": "Ausgang",
+            "type": "string"
+          },
+          "frage": {
+            "title": "Frage",
+            "type": "string"
+          },
+          "jahr": {
+            "title": "Jahr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jahr",
+          "frage",
+          "ausgang"
+        ],
+        "title": "ThemenakteParteiFrage",
+        "type": "object"
+      },
+      "ThemenakteParteiHaltung": {
+        "description": "A party's position across the years, written by hand, each statement\nwith the page of the minutes it rests on.",
+        "properties": {
+          "quellen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteKapitelQuelle"
+            },
+            "title": "Quellen",
+            "type": "array"
+          },
+          "stuecke": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteKapitelStueck"
+            },
+            "title": "Stuecke",
+            "type": "array"
+          }
+        },
+        "required": [
+          "stuecke",
           "quellen"
         ],
         "title": "ThemenakteParteiHaltung",
@@ -46366,7 +46961,7 @@
         "type": "object"
       },
       "ThemenakteParteien": {
-        "description": "„Stimmen aus dem Rat“: the parties and groups across all debates of\nthe reading register (``debatten``, ``von``–``bis`` as years).",
+        "description": "„Wer wofür stand“: the parties and groups across all debates of the\nreading register (``debatten``, ``von``–``bis`` as years), and the\ncouncil's questions they answered (``fragen``; empty where none are\ncurated).",
         "properties": {
           "bis": {
             "title": "Bis",
@@ -46375,6 +46970,13 @@
           "debatten": {
             "title": "Debatten",
             "type": "integer"
+          },
+          "fragen": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteParteiFrage"
+            },
+            "title": "Fragen",
+            "type": "array"
           },
           "gruppen": {
             "items": {
@@ -46392,6 +46994,7 @@
           "debatten",
           "von",
           "bis",
+          "fragen",
           "gruppen"
         ],
         "title": "ThemenakteParteien",
@@ -46583,97 +47186,33 @@
         "title": "ThemenakteStimmen",
         "type": "object"
       },
-      "ThemenakteStreitSeite": {
-        "description": "One answer to the disputed question and the groups that gave it.",
+      "ThemenakteStrahlEintrag": {
+        "description": "One entry of the timeline. ``wann`` leaves out the year of a past\nentry (it stands on the axis): \"April\", \"Rat, 29.06.\"; a planned one says\nwhen it is expected. ``zusatz``: outcome and vote, or a note.",
         "properties": {
-          "label": {
-            "title": "Label",
-            "type": "string"
-          },
-          "stimmen": {
-            "items": {
-              "$ref": "#/components/schemas/ThemenakteStreitStimme"
-            },
-            "title": "Stimmen",
-            "type": "array"
-          }
-        },
-        "required": [
-          "label",
-          "stimmen"
-        ],
-        "title": "ThemenakteStreitSeite",
-        "type": "object"
-      },
-      "ThemenakteStreitStimme": {
-        "description": "One council group in a dispute: its stance in one curated sentence and\nthe page of the minutes that records it.",
-        "properties": {
-          "party": {
-            "title": "Party",
-            "type": "string"
-          },
-          "quelle": {
-            "$ref": "#/components/schemas/ThemenakteQuelle"
-          },
-          "text": {
-            "title": "Text",
-            "type": "string"
-          }
-        },
-        "required": [
-          "party",
-          "text",
-          "quelle"
-        ],
-        "title": "ThemenakteStreitStimme",
-        "type": "object"
-      },
-      "ThemenakteStreitpunkt": {
-        "description": "One disputed question: who answered it how in one session\n(``source_label``: \"Rat · 26.06.2023\"), and what has been decided since.",
-        "properties": {
-          "frage": {
-            "title": "Frage",
-            "type": "string"
+          "geplant": {
+            "title": "Geplant",
+            "type": "boolean"
           },
           "href": {
             "title": "Href",
-            "type": "string"
-          },
-          "kapitel": {
-            "description": "The reading chapter that goes deeper into a block (anchor ``#kapitel-<key>``).",
-            "properties": {
-              "key": {
-                "title": "Key",
-                "type": "string"
-              },
-              "title": {
-                "title": "Title",
-                "type": "string"
-              }
-            },
-            "required": [
-              "key",
-              "title"
-            ],
-            "title": "ThemenakteKapitelVerweis",
             "type": [
-              "object",
+              "string",
               "null"
             ]
           },
-          "seiten": {
-            "items": {
-              "$ref": "#/components/schemas/ThemenakteStreitSeite"
-            },
-            "title": "Seiten",
-            "type": "array"
-          },
-          "source_label": {
-            "title": "Source Label",
+          "title": {
+            "title": "Title",
             "type": "string"
           },
-          "stand": {
-            "title": "Stand",
+          "wann": {
+            "title": "Wann",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zusatz": {
+            "title": "Zusatz",
             "type": [
               "string",
               "null"
@@ -46681,14 +47220,56 @@
           }
         },
         "required": [
-          "frage",
-          "stand",
-          "kapitel",
-          "source_label",
+          "title",
+          "wann",
+          "zusatz",
           "href",
-          "seiten"
+          "geplant"
         ],
-        "title": "ThemenakteStreitpunkt",
+        "title": "ThemenakteStrahlEintrag",
+        "type": "object"
+      },
+      "ThemenakteStrahlJahr": {
+        "description": "One year of the timeline: what happened outside the council\n(``projekt``) and in it (``rat``). ``jahr`` is ``None`` for planned steps\nnobody has named a year for.",
+        "properties": {
+          "aktuell": {
+            "title": "Aktuell",
+            "type": "boolean"
+          },
+          "geplant": {
+            "title": "Geplant",
+            "type": "boolean"
+          },
+          "jahr": {
+            "title": "Jahr",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "projekt": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteStrahlEintrag"
+            },
+            "title": "Projekt",
+            "type": "array"
+          },
+          "rat": {
+            "items": {
+              "$ref": "#/components/schemas/ThemenakteStrahlEintrag"
+            },
+            "title": "Rat",
+            "type": "array"
+          }
+        },
+        "required": [
+          "jahr",
+          "aktuell",
+          "geplant",
+          "projekt",
+          "rat"
+        ],
+        "title": "ThemenakteStrahlJahr",
         "type": "object"
       },
       "ThemenakteTeilthema": {
@@ -46770,6 +47351,13 @@
             "title": "Art",
             "type": "string"
           },
+          "heute": {
+            "title": "Heute",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "hinweis": {
             "title": "Hinweis",
             "type": [
@@ -46794,6 +47382,7 @@
           "art",
           "hinweis",
           "achse",
+          "heute",
           "schritte"
         ],
         "title": "ThemenakteVerschiebung",
@@ -47722,6 +48311,68 @@
           "created_at"
         ],
         "title": "TopicOut",
+        "type": "object"
+      },
+      "TopicQuestion": {
+        "description": "A start question about one of the account's own topics, for the empty\nquestion page (``council/topic_questions.py``).\n\nThe subject travels with it: ``ksinr`` + ``item_number`` for a coming\nagenda item, ``decision_id`` for a decision. The client sends them back as\n``screen.refs``, so the answer talks about what the line promised.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "upcoming",
+              "decided"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "topic_id": {
+            "title": "Topic Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "topic_id",
+          "kind",
+          "question",
+          "session_date",
+          "committee",
+          "ksinr",
+          "item_number",
+          "decision_id"
+        ],
+        "title": "TopicQuestion",
         "type": "object"
       },
       "TopicSeenIn": {
@@ -54839,6 +55490,59 @@
         ]
       }
     },
+    "/api/council/claims/{claim_id}/review": {
+      "post": {
+        "description": "Record or clear an admin review (`ok` | `false_alarm` | null) on a live claim.",
+        "operationId": "review_live_claim_api_council_claims__claim_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "claim_id",
+            "required": true,
+            "schema": {
+              "title": "Claim Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveClaimReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveClaimReviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review Live Claim",
+        "tags": [
+          "council"
+        ]
+      }
+    },
     "/api/council/committees": {
       "get": {
         "description": "Gremienliste — plus ``details`` für die Ausschuss-Abos.\n\n``committees`` bleibt die reine Namensliste: Themen-Seite und\nEinrichtungs-Assistent lesen sie als String-Liste, ein Umbau auf Objekte\nbräche beide. Die Zusatzangaben stehen deshalb daneben in ``details``, in\nderselben Reihenfolge.\n\nGenau zwei zusätzliche Abfragen für die ganze Liste (nicht eine je\nGremium) — die Seite lädt das bei jedem Aufruf.",
@@ -57509,6 +58213,92 @@
           }
         },
         "summary": "Session Detail",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/session/{ksinr}/briefs": {
+      "get": {
+        "description": "Prepared fact-check briefs per public agenda item (metadata only, no document text).",
+        "operationId": "session_live_briefs_api_council_session__ksinr__briefs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ksinr",
+            "required": true,
+            "schema": {
+              "title": "Ksinr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveBriefsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Session Live Briefs",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/session/{ksinr}/claims": {
+      "get": {
+        "description": "Checked live fact-check claims of a council session (newest first) with summary.",
+        "operationId": "session_live_claims_api_council_session__ksinr__claims_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ksinr",
+            "required": true,
+            "schema": {
+              "title": "Ksinr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveClaimsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Session Live Claims",
         "tags": [
           "council"
         ]
@@ -63352,6 +64142,32 @@
           }
         },
         "summary": "Uebersicht Gesehen",
+        "tags": [
+          "topics"
+        ]
+      }
+    },
+    "/api/topics/questions": {
+      "get": {
+        "description": "Start questions about the own topics for the empty question page — only\ntopics with a coming agenda item or a fresh decision, possibly none.\n\nSelection and wording: ``council/topic_questions.py``. The matches are the\nsame rows as on the topic cards (``list_topics``).",
+        "operationId": "topic_questions_api_topics_questions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TopicQuestion"
+                  },
+                  "title": "Response Topic Questions Api Topics Questions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Topic Questions",
         "tags": [
           "topics"
         ]

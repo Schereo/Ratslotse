@@ -3,11 +3,18 @@ nur die Unterschiede, grün/gelb/rot — und ein Einschub darf nicht die halbe
 Liste gelb färben, nur weil sich Nummern verschieben."""
 from __future__ import annotations
 
-from council.agenda_diff import diff_html, diff_satz, diff_tagesordnung, diff_zeilen, hat_aenderungen
+from council.agenda_diff import diff_satz, diff_tagesordnung, diff_zeilen, hat_aenderungen
 
 
 def _i(nr: str, title: str, vorlage: str = "") -> dict:
     return {"item_number": nr, "title": title, "template_number": vorlage}
+
+
+def _text(d: dict) -> str:
+    """The lines of a diff as the mail and the app read them."""
+    return "\n".join(
+        " | ".join([z["label"], z["title"], z["detail"] or "", "nichtöffentlich" if z["nichtoeffentlich"] else ""])
+        for z in diff_zeilen(d))
 
 
 def _a(*ids_labels: tuple[str, str]) -> list[dict]:
@@ -28,16 +35,16 @@ def test_nachgereichte_vorlage_ist_eine_aenderung():
     assert [(a["template_number"], n["template_number"]) for a, n in d["template"]] == [("", "26/0019/9")]
     assert d["new"] == [] and d["removed"] == [] and d["moved"] == []
     assert hat_aenderungen(d)
-    html = diff_html(d)
+    html = _text(d)
     assert "Vorlage nachgereicht · TOP Ö 5" in html and "26/0019/9" in html
 
 
 def test_zurueckgezogene_und_getauschte_vorlage():
     d = diff_tagesordnung([_i("Ö 5", "Radweg", "26/0100")], [_i("Ö 5", "Radweg")])
-    assert "Vorlage zurückgezogen · TOP Ö 5" in diff_html(d)
+    assert "Vorlage zurückgezogen · TOP Ö 5" in _text(d)
 
     d = diff_tagesordnung([_i("Ö 5", "Radweg", "26/0100")], [_i("Ö 5", "Radweg", "26/0100/1")])
-    html = diff_html(d)
+    html = _text(d)
     assert "Andere Vorlage · TOP Ö 5" in html and "26/0100 → 26/0100/1" in html
 
 
@@ -51,8 +58,8 @@ def test_verschoben_schlaegt_vorlage():
 def test_nichtoeffentliche_punkte_sind_markiert():
     neu = [{"item_number": "N 3", "title": "Grundstücksverkauf",
             "template_number": "", "is_public": False}]
-    html = diff_html(diff_tagesordnung([], neu))
-    assert "Neu · TOP N 3" in html and "(nichtöffentlich)" in html
+    html = _text(diff_tagesordnung([], neu))
+    assert "Neu · TOP N 3" in html and "nichtöffentlich" in html
 
 
 def test_einschub_verschiebt_nur_nummern():
@@ -83,18 +90,18 @@ def test_neue_anlage_ist_eine_aenderung():
     d = diff_tagesordnung(alt, neu)
     assert len(d["attachments"]) == 1 and hat_aenderungen(d)
     assert d["new"] == [] and d["template"] == []
-    html = diff_html(d)
+    html = _text(d)
     assert "Neue Anlage · TOP Ö 5" in html and "Änderungsliste der CDU-Fraktion" in html
 
 
 def test_anlagen_entfernt_und_getauscht():
     alt = [dict(_i("Ö 5", "Radweg"), anlagen=_a(("111", "Lageplan")))]
     neu = [dict(_i("Ö 5", "Radweg"), anlagen=[])]
-    assert "Anlage entfernt · TOP Ö 5" in diff_html(diff_tagesordnung(alt, neu))
+    assert "Anlage entfernt · TOP Ö 5" in _text(diff_tagesordnung(alt, neu))
 
     alt = [dict(_i("Ö 5", "Radweg"), anlagen=_a(("111", "Lageplan")))]
     neu = [dict(_i("Ö 5", "Radweg"), anlagen=_a(("222", "Lageplan (aktualisiert)")))]
-    html = diff_html(diff_tagesordnung(alt, neu))
+    html = _text(diff_tagesordnung(alt, neu))
     assert "Anlagen geändert · TOP Ö 5" in html
     assert "neu: Lageplan (aktualisiert)" in html and "entfernt: Lageplan" in html
 
@@ -128,8 +135,6 @@ def test_diff_satz_nennt_die_aenderungsarten():
     satz = diff_satz(d)
     assert satz == ("Ein Punkt ist neu, die Anlagen zu einem Punkt haben sich "
                     "geändert und ein Punkt wurde von der Tagesordnung genommen.")
-    # Der Satz steht über der Liste in der Mail.
-    assert satz in diff_html(d)
 
     # Mehrzahl und Vorlagen-Fälle:
     d2 = diff_tagesordnung(
@@ -167,15 +172,10 @@ def test_gleichnamige_tops_erzeugen_keine_phantom_verschiebungen():
     assert d3["moved"] == [] and d3["new"] == []
 
 
-def test_identisch_ist_leer_und_html_faerbt():
+def test_identisch_ist_leer():
     items = [_i("Ö 5", "Baumschutzsatzung")]
     d = diff_tagesordnung(items, list(items))
-    assert not hat_aenderungen(d) and diff_html(d) == ""
-
-    d2 = diff_tagesordnung([], [_i("Ö 9", "Windkraft <Bornhorst>")])
-    html = diff_html(d2)
-    assert "Neu · TOP Ö 9" in html and "&lt;Bornhorst&gt;" in html
-    assert "#2f9e44" in html  # grüner Balken
+    assert not hat_aenderungen(d) and _text(d) == ""
 
 
 def _check_committees():
@@ -192,16 +192,15 @@ def _check_committees():
 def test_ohne_nennbare_aenderung_gibt_es_keine_meldung():
     """Sprang der Hash ohne sichtbaren Grund, schickte die Mail den Satz
     „Details einzelner Punkte wurden angepasst" — eine Meldung, die nicht sagt,
-    was los ist (Tims Befund 17.08.2026). Jetzt bleibt sie aus; "" ist das
-    Zeichen dafür."""
+    was los ist (Tims Befund 17.08.2026). Jetzt bleibt sie aus."""
     modul = _check_committees()
     gleich = [{"item_number": "Ö 5", "title": "Radweg", "template_number": "", "is_public": True}]
-    assert modul._aenderungs_teil(list(gleich), gleich) == ""
+    assert not hat_aenderungen(modul._diff_fuer(list(gleich), gleich))
     # Ohne Vergleichsbasis bleibt es bei der vollständigen Tagesordnung.
-    assert modul._aenderungs_teil(None, gleich) is None
+    assert modul._diff_fuer(None, gleich) is None
     # Und die nachgereichte Vorlage ist wieder eine echte Meldung.
     neu = [{"item_number": "Ö 5", "title": "Radweg", "template_number": "26/0100", "is_public": True}]
-    assert "Vorlage nachgereicht" in modul._aenderungs_teil(list(gleich), neu)
+    assert "Vorlage nachgereicht" in _text(modul._diff_fuer(list(gleich), neu))
 
 
 def test_alter_snapshot_erfindet_keine_neuen_punkte():
@@ -213,11 +212,11 @@ def test_alter_snapshot_erfindet_keine_neuen_punkte():
     alt = [{"item_number": "Ö 5", "title": "Radweg", "template_number": ""}]       # ohne is_public
     jetzt = [{"item_number": "Ö 5", "title": "Radweg", "template_number": "", "is_public": True},
              {"item_number": "N 1", "title": "Grundstück", "template_number": "", "is_public": False}]
-    assert modul._aenderungs_teil(alt, jetzt) == ""
+    assert not hat_aenderungen(modul._diff_fuer(alt, jetzt))
 
     # Mit is_public im Altstand zählt der nichtöffentliche Punkt normal mit.
     alt_neu = [{"item_number": "Ö 5", "title": "Radweg", "template_number": "", "is_public": True}]
-    assert "Neu · TOP N 1" in modul._aenderungs_teil(alt_neu, jetzt)
+    assert "Neu · TOP N 1" in _text(modul._diff_fuer(alt_neu, jetzt))
 
 
 def test_alter_snapshot_ohne_anlagen_meldet_keine_anlagen():
@@ -229,11 +228,11 @@ def test_alter_snapshot_ohne_anlagen_meldet_keine_anlagen():
     alt = [{"item_number": "Ö 5", "title": "Radweg", "template_number": "", "is_public": True}]
     jetzt = [{"item_number": "Ö 5", "title": "Radweg", "template_number": "", "is_public": True,
               "anlagen": _a(("111", "Lageplan"))}]
-    assert modul._aenderungs_teil(alt, jetzt) == ""
+    assert not hat_aenderungen(modul._diff_fuer(alt, jetzt))
 
     # Kennt der Altstand die Anlagen, ist der Neuzugang eine echte Meldung.
     alt_neu = [dict(alt[0], anlagen=[])]
-    assert "Neue Anlage" in modul._aenderungs_teil(alt_neu, jetzt)
+    assert "Neue Anlage" in _text(modul._diff_fuer(alt_neu, jetzt))
 
 
 def test_agenda_hash_zaehlt_anlagen_mit():
@@ -322,7 +321,7 @@ def test_kaskade_wird_zu_einer_zeile_gebuendelt():
         "14 Punkte rücken eine Nummer nach vorn — jetzt TOP Ö 21 bis Ö 33")
     assert diff_satz(d) == "14 Punkte haben eine neue Nummer."
     # Und in der Mail landet genau diese eine Zeile.
-    html = diff_html(d)
+    html = _text(d)
     assert html.count("Verschoben ·") == 1
 
 
@@ -452,7 +451,7 @@ def test_nur_die_behandlungsart_wechselt():
              "(Gruppe Zukunft Oldenburg vom 07.12.2026)")
     d = diff_tagesordnung([_i("Ö 15.5", f"{stamm} - Beschlussantrag")],
                           [_i("Ö 15.5", f"{stamm} - Bericht")])
-    html = diff_html(d)
+    html = _text(d)
     assert "Behandlungsart geändert · TOP Ö 15.5" in html
     assert "Beschlussantrag → Bericht" in html and "vorher:" not in html
     assert diff_satz(d) == "Bei einem Punkt hat sich die Behandlungsart geändert."
@@ -467,12 +466,12 @@ def test_behandlungsart_und_nummer_wechseln_zugleich():
     d = diff_tagesordnung([_i("Ö 8.2", f"{stamm} - Bericht")],
                           [_i("Ö 9.2", f"{stamm} - Antrag mit Bericht der Verwaltung")])
     assert d["new"] == [] and d["removed"] == []
-    assert "Behandlungsart geändert · TOP Ö 8.2 → Ö 9.2" in diff_html(d)
+    assert "Behandlungsart geändert · TOP Ö 8.2 → Ö 9.2" in _text(d)
 
     bplan = "Bebauungsplan Nr. 123 (Am Wall)"
     d = diff_tagesordnung([_i("Ö 5", f"{bplan} - Aufstellungsbeschluss")],
                           [_i("Ö 5", f"{bplan} - Auslegungsbeschluss")])
-    assert "Behandlungsart" not in diff_html(d) and "Geändert · TOP Ö 5" in diff_html(d)
+    assert "Behandlungsart" not in _text(d) and "Geändert · TOP Ö 5" in _text(d)
 
 
 def test_zeilen_fuehren_zum_punkt_von_heute():

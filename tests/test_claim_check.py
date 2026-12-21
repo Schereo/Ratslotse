@@ -1,0 +1,521 @@
+"""Focused offline tests for live claim-check guards and page-offset lookup."""
+from __future__ import annotations
+
+import pytest
+
+from council import claim_check, item_brief
+
+
+def _sample_brief() -> dict:
+    text = (
+        "Wirtschaftsplan 2027\n"
+        "Die Investitionen belaufen sich auf 2.412.000 € im Jahr 2027.\n"
+        "Der Gebührensatz steigt um 4,5 Prozent.\n"
+        "Die Grundgebühr beträgt 75,00 €."
+    )
+    return {
+        "ksinr": 4712,
+        "item_number": "Ö 8.1",
+        "number": "8.1",
+        "title": "Wirtschaftsplan 2027",
+        "documents": [
+            {
+                "document_id": 316035,
+                "label": "Anlage 1 Wirtschaftsplan",
+                "scope": "item",
+                "url": "https://example.org/getfile.php?id=316035",
+                "text": text,
+                "page_offsets": [0, 21, 83],
+            }
+        ],
+    }
+
+
+def test_apply_guards_rejects_differs_when_quote_missing_from_document():
+    brief = _sample_brief()
+    claim = {
+        "quote": "Das kostet drei Millionen Euro.",
+        "statement": "Die Investitionen betragen 3.000.000 Euro.",
+        "kind": "amount",
+    }
+    answer = {
+        "verdict": "differs",
+        "document_id": 316035,
+        "quote": "Dieser Satz steht so gar nicht in der Unterlage: 2.412.000 €.",
+        "note": "Laut Anlage sind es 2.412.000 €.",
+    }
+    out = claim_check.apply_guards(claim, answer, brief)
+    assert out["verdict"] == "not_found"
+    assert out["guard"] == "quote"
+    assert out["source"] is None
+
+
+def test_apply_guards_rejects_differs_when_rounded_numbers_agree():
+    brief = _sample_brief()
+    claim = {
+        "quote": "Es geht um rund 2,4 Millionen Euro.",
+        "statement": "Die Investitionen betragen rund 2,4 Millionen Euro.",
+        "kind": "amount",
+    }
+    answer = {
+        "verdict": "differs",
+        "document_id": 316035,
+        "quote": "Die Investitionen belaufen sich auf 2.412.000 € im Jahr 2027.",
+        "note": "In der Anlage stehen 2.412.000 €.",
+    }
+    out = claim_check.apply_guards(claim, answer, brief)
+    assert out["verdict"] == "not_found"
+    assert out["guard"] == "numbers_agree"
+    assert out["source"] is None
+
+
+def test_apply_guards_passes_real_differs_with_source_and_page():
+    brief = _sample_brief()
+    claim = {
+        "quote": "Wir investieren fünf Millionen Euro.",
+        "statement": "Die Investitionen betragen 5.000.000 Euro.",
+        "kind": "amount",
+    }
+    answer = {
+        "verdict": "differs",
+        "document_id": 316035,
+        "quote": "Die Investitionen belaufen sich auf 2.412.000 € im Jahr 2027.",
+        "note": "In der Anlage stehen 2.412.000 € für 2027.",
+    }
+    out = claim_check.apply_guards(claim, answer, brief)
+    assert out["verdict"] == "differs"
+    assert out["guard"] is None
+    assert out["source"] == {
+        "document_id": 316035,
+        "label": "Anlage 1 Wirtschaftsplan",
+        "scope": "item",
+        "url": "https://example.org/getfile.php?id=316035",
+        "page": 2,
+        "quote": "Die Investitionen belaufen sich auf 2.412.000 € im Jahr 2027.",
+    }
+
+
+def test_apply_guards_rejects_matches_when_statement_number_missing_from_quote():
+    brief = _sample_brief()
+    claim = {
+        "quote": "Der Gebührensatz steigt um 9 Prozent.",
+        "statement": "Der Gebührensatz steigt um 9 Prozent.",
+        "kind": "share",
+    }
+    answer = {
+        "verdict": "matches",
+        "document_id": 316035,
+        "quote": "Der Gebührensatz steigt um 4,5 Prozent.",
+        "note": "In der Anlage stehen 4,5 Prozent.",
+    }
+    out = claim_check.apply_guards(claim, answer, brief)
+    assert out["verdict"] == "not_found"
+    assert out["guard"] == "numbers_missing"
+    assert out["source"] is None
+
+
+def test_apply_guards_partly_requires_at_least_one_matching_number():
+    brief = _sample_brief()
+    claim_ok = {
+        "quote": "Die Grundgebühr steigt in zwei Jahren von 50 auf 75 Euro.",
+        "statement": "Die Grundgebühr steigt in zwei Jahren von 50 auf 75 Euro.",
+        "kind": "amount",
+    }
+    answer = {
+        "verdict": "partly",
+        "document_id": 316035,
+        "quote": "Die Grundgebühr beträgt 75,00 €.",
+        "note": "Belegt sind 75,00 € für 2027; der frühere Wert von 50 € steht nicht in den Unterlagen.",
+    }
+    passed = claim_check.apply_guards(claim_ok, answer, brief)
+    assert passed["verdict"] == "partly"
+    assert passed["guard"] is None
+    assert passed["source"]["page"] == 3
+
+    claim_miss = {
+        "quote": "Die Grundgebühr steigt von 40 auf 60 Euro.",
+        "statement": "Die Grundgebühr steigt von 40 auf 60 Euro.",
+        "kind": "amount",
+    }
+    rejected = claim_check.apply_guards(claim_miss, answer, brief)
+    assert rejected["verdict"] == "not_found"
+    assert rejected["guard"] == "numbers_missing"
+    assert rejected["source"] is None
+    assert rejected["raw"] == answer
+
+
+def test_apply_guards_drops_unfound_fragment_when_found_fragment_carries_number():
+    brief = _sample_brief()
+    claim = {
+        "quote": "Die Investitionen belaufen sich auf 2,4 Millionen Euro.",
+        "statement": "Die Investitionen belaufen sich auf 2,4 Millionen Euro.",
+        "kind": "amount",
+    }
+    answer = {
+        "verdict": "matches",
+        "document_id": 316035,
+        "quotes": [
+            "Die Investitionen belaufen sich auf 2.412.000 €",
+            "dieser zweite Abschnitt existiert nirgends im Dokument",
+        ],
+        "note": "In der Anlage stehen 2.412.000 €.",
+    }
+    out = claim_check.apply_guards(claim, answer, brief)
+    assert out["verdict"] == "matches"
+    assert out["guard"] is None
+    assert out["dropped_quotes"] == 1
+    assert out["raw"] == answer
+    assert out["source"]["page"] == 2
+    assert out["source"]["quote"] == "Die Investitionen belaufen sich auf 2.412.000 €"
+
+    ok_answer = {
+        "verdict": "matches",
+        "document_id": 316035,
+        "quotes": [
+            "Wirtschaftsplan 2027",
+            "2.412.000 € im Jahr 2027",
+        ],
+        "note": "In der Anlage stehen 2.412.000 €.",
+    }
+    ok = claim_check.apply_guards(claim, ok_answer, brief)
+    assert ok["verdict"] == "matches"
+    assert ok["guard"] is None
+    assert ok["dropped_quotes"] == 0
+    assert ok["raw"] is None
+    assert ok["source"]["page"] == 1
+    assert ok["source"]["quote"] == "Wirtschaftsplan 2027 … 2.412.000 € im Jahr 2027"
+
+
+def test_apply_guards_rejects_when_dropped_fragment_carried_the_missing_number():
+    doc_text = "3. \n60 Liter \n100,20 €, \n4. \n80 Liter \n133,60 €\n"
+    brief = {
+        "ksinr": 4712,
+        "item_number": "Ö 8.2",
+        "number": "8.2",
+        "title": "Tarifsatzung 2027",
+        "documents": [
+            {
+                "document_id": 316187,
+                "label": "V26-0723 Anlage 1 Tarifsatzung 2027",
+                "scope": "item",
+                "url": "https://example.org/getfile.php?id=316187",
+                "text": doc_text,
+                "page_offsets": [0],
+            }
+        ],
+    }
+    claim = {
+        "quote": "60-Liter-Tonne 100,20 Euro statt 80,40 Euro",
+        "statement": "Die 60-Liter-Tonne kostet 100,20 Euro statt 80,40 Euro.",
+        "kind": "amount",
+    }
+    answer = {
+        "verdict": "matches",
+        "document_id": 316187,
+        "quotes": [
+            "60 Liter \n100,20 €",
+            "60 Liter \n80,40 €",
+        ],
+        "note": "Die 60-Liter-Tonne kostet 100,20 € statt 80,40 €.",
+    }
+    out = claim_check.apply_guards(claim, answer, brief)
+    assert out["verdict"] == "not_found"
+    assert out["guard"] == "numbers_missing"
+    assert out["dropped_quotes"] == 1
+    assert out["source"] is None
+    assert out["raw"] == answer
+
+
+def test_apply_guards_table_cell_matching_and_number_boundaries():
+    doc_text = (
+        "| 60 Liter | 100,20 € | - € | 80,40 € | 19,80 € |\n"
+        "AS\tGrundgebühr\t20,97%\t75,00 €\t62,00 €\t50,00 €\t50,00 €\t50,00 €\n"
+        "| 80 Liter | 133,60 € | - € | 180,40 € | 10,00 € |\n"
+    )
+    brief = {
+        "ksinr": 4712,
+        "item_number": "Ö 8.2",
+        "number": "8.2",
+        "title": "Gebührenbedarfsberechnungen 2027",
+        "documents": [
+            {
+                "document_id": 316027,
+                "label": "V26-0722 Anlagen 1-4 Gebührenbedarfsberechnungen 2027",
+                "scope": "referenced",
+                "url": "https://example.org/getfile.php?id=316027",
+                "text": doc_text,
+                "page_offsets": [0],
+            }
+        ],
+    }
+
+    # 1. Skipped cell in pipe table row: matches via cell match with both numbers.
+    claim_bin = {
+        "quote": "100,20 Euro aus statt 80,40 Euro",
+        "statement": "Die 60-Liter-Tonne kostet 100,20 Euro statt 80,40 Euro.",
+        "kind": "amount",
+    }
+    ans_bin = {
+        "verdict": "matches",
+        "document_id": 316027,
+        "quotes": ["| 60 Liter | 100,20 € | 80,40 € | 19,80 € |"],
+        "note": "Die 60-Liter-Tonne steigt von 80,40 € auf 100,20 €.",
+    }
+    res_bin = claim_check.apply_guards(claim_bin, ans_bin, brief)
+    assert res_bin["verdict"] == "matches"
+    assert res_bin["guard"] is None
+    assert res_bin["dropped_quotes"] == 0
+
+    # 2. Tab-separated row with picked cells joined by pipes.
+    claim_base = {
+        "quote": "Grundgebühr von 50 auf 75 Euro",
+        "statement": "Die Grundgebühr steigt von 50 auf 75 Euro.",
+        "kind": "amount",
+    }
+    ans_base = {
+        "verdict": "matches",
+        "document_id": 316027,
+        "quotes": [
+            "Grundgebühr | 62,00 € | 50,00 € | 50,00 € | 50,00 €",
+            "Grundgebühr | 20,97% | 75,00 € | 62,00 €",
+        ],
+        "note": "Die Grundgebühr steigt von 50,00 € (2025) über 62,00 € auf 75,00 € (2027).",
+    }
+    res_base = claim_check.apply_guards(claim_base, ans_base, brief)
+    assert res_base["verdict"] == "matches"
+    assert res_base["guard"] is None
+    assert res_base["dropped_quotes"] == 0
+
+    # 3. Token boundary: `80,40 €` must NOT match inside `180,40 €`.
+    claim_boundary = {
+        "quote": "80-Liter-Tonne kostet 80,40 Euro",
+        "statement": "Die 80-Liter-Tonne kostete 80,40 Euro.",
+        "kind": "amount",
+    }
+    ans_boundary = {
+        "verdict": "matches",
+        "document_id": 316027,
+        "quotes": ["| 80 Liter | 133,60 € | 80,40 € |"],
+        "note": "In der Tabelle stehen 80,40 €.",
+    }
+    res_boundary = claim_check.apply_guards(claim_boundary, ans_boundary, brief)
+    assert res_boundary["verdict"] == "not_found"
+    assert res_boundary["guard"] == "quote"
+    assert res_boundary["dropped_quotes"] == 1
+
+
+def test_apply_guards_splits_ellipsis_and_matches_tab_separated_table():
+    doc_text = (
+        "\tGebührenvorschläge 2027\n"
+        "KTR\tBezeichnung Gebühr\tVeränderung in % (ggü. Vorjahr)\tVorschlag 2027\t2026\t2016\n"
+        "AS\tSperrmüllkarte\t0,00%\t25,00 €\t25,00 €\t25,00 €\n"
+    )
+    brief = {
+        "ksinr": 4712,
+        "item_number": "Ö 8.2",
+        "number": "8.2",
+        "title": "Tarifsatzung 2027",
+        "documents": [
+            {
+                "document_id": 316027,
+                "label": "V26-0722 Anlagen 1-4 Gebührenbedarfsberechnungen 2027",
+                "scope": "referenced",
+                "url": "https://example.org/getfile.php?id=316027",
+                "text": doc_text,
+                "page_offsets": [0],
+            }
+        ],
+    }
+    claim = {
+        "quote": "25 Euro an und das seit über zehn Jahren",
+        "statement": "Die Sperrmüllkarte kostet 25 Euro.",
+        "kind": "amount",
+    }
+    answer = {
+        "verdict": "matches",
+        "document_id": 316027,
+        "quotes": [
+            "Gebührenvorschläge 2027 ... Vorschlag 2027 ... 2016",
+            "AS Sperrmüllkarte 0,00% 25,00 € 25,00 € …",
+        ],
+        "note": "In der Gebührenübersicht stehen 25,00 € für die Sperrmüllkarte.",
+    }
+    out = claim_check.apply_guards(claim, answer, brief)
+    assert out["verdict"] == "matches"
+    assert out["guard"] is None
+    assert out["raw"] is None
+    assert out["source"]["page"] == 1
+    assert out["source"]["quote"] == (
+        "Gebührenvorschläge 2027 … Vorschlag 2027 … AS Sperrmüllkarte 0,00% 25,00 € 25,00 €"
+    )
+
+
+@pytest.mark.parametrize(
+    ("statement", "quote_text", "expected"),
+    [
+        (
+            "Die 60-Liter-Tonne kostet 100,20 Euro statt 80,40 Euro.",
+            "| 60 Liter | 100,20 € | - € | 80,40 € | 19,80 € |",
+            True,
+        ),
+        (
+            "Das Kompostwerk kostet 30 bis 38 Millionen Euro.",
+            "Umbau Kompostwerk: 32.811.840 €",
+            True,
+        ),
+        (
+            "Das Kompostwerk kostet zwischen 30 und 38 Millionen Euro.",
+            "Umbau Kompostwerk: 32.811.840 €",
+            True,
+        ),
+        ("Es geht um über 3,5 Millionen Euro.", "Kosten: 3.600.000 €", True),
+        ("Es geht um über 3,5 Millionen Euro.", "Kosten: 36.000.000 €", False),
+        ("Es sind fast 400.000.", "Gesamtzahl: 390.000", True),
+        ("Es sind fast 400.000.", "Gesamtzahl: 410.000", False),
+    ],
+)
+def test_numbers_confirmed_ranges_and_bounds(statement: str, quote_text: str, expected: bool):
+    assert claim_check.numbers_confirmed(statement, quote_text) is expected
+
+
+@pytest.mark.parametrize(
+    ("offsets", "pos", "expected"),
+    [
+        (None, 0, None),
+        ([], 0, None),
+        ([0, 100, 250], -1, None),
+        ([0, 100, 250], 0, 1),
+        ([0, 100, 250], 99, 1),
+        ([0, 100, 250], 100, 2),
+        ([0, 100, 250], 249, 2),
+        ([0, 100, 250], 250, 3),
+        ([0, 100, 250], 999, 3),
+        ([6, 348, 2700], 0, 1),
+        ([6, 348, 2700], 347, 1),
+        ([6, 348, 2700], 348, 2),
+    ],
+)
+def test_page_of_boundaries(offsets: list[int] | None, pos: int, expected: int | None):
+    assert item_brief.page_of(offsets, pos) == expected
+
+
+def test_table_header_above_pipe_tab_and_prose():
+    pipe_doc = (
+        "Litergebühr für 400 - 1100 l Behälter\n\n"
+        "| Größe in Liter | Litergebühr 2027 | 2026 | Differenz |\n"
+        "| :--- | :--- | :--- | :--- |\n"
+        "| | 14 täglich | wö. f. Restabfall | 14 täglich | Litergebühr |\n"
+        "| 35 Liter | 58,45 € | - € | 46,90 € | 11,55 € |\n"
+        "| 60 Liter | 100,20 € | - € | 80,40 € | 19,80 € |\n"
+    )
+    pos_60 = pipe_doc.index("| 60 Liter |")
+    assert claim_check.table_header_above(pipe_doc, pos_60) == (
+        "| Größe in Liter | Litergebühr 2027 | 2026 | Differenz |\n"
+        "| | 14 täglich | wö. f. Restabfall | 14 täglich | Litergebühr |"
+    )
+
+    tab_doc = (
+        "Übersicht Entwicklung der Gebühren\n\n"
+        "\tGebührenvorschläge 2027\n"
+        "KTR\tBezeichnung Gebühr\tVeränderung in % (ggü. Vorjahr)\tVorschlag 2027\t2026\t2025\n"
+        "AB\tGebühr je Mg\t19,38%\t180,52 €\t151,21 €\t139,70 €\n"
+        "AS\tGrundgebühr\t20,97%\t75,00 €\t62,00 €\t50,00 €\n"
+    )
+    pos_grund = tab_doc.index("AS\tGrundgebühr")
+    assert claim_check.table_header_above(tab_doc, pos_grund) == (
+        "Gebührenvorschläge 2027\n"
+        "KTR\tBezeichnung Gebühr\tVeränderung in % (ggü. Vorjahr)\tVorschlag 2027\t2026\t2025"
+    )
+
+    prose_doc = "Für das Jahr 2027 werden Gesamterträge in Höhe von circa 30,0 Mio. Euro erwartet.\n"
+    assert claim_check.table_header_above(prose_doc, 10) == ""
+
+
+def test_parse_confirm_answer_requires_all_four_booleans():
+    all_true = {
+        "grund": "Beide nennen die 60-Liter-Tonne für 2027 mit unterschiedlichen Werten.",
+        "satz_vollstaendig": True,
+        "gleicher_gegenstand": True,
+        "gleicher_bezug": True,
+        "werte_verschieden": True,
+    }
+    ok, info = claim_check._parse_confirm_answer(all_true)
+    assert ok is True
+    assert info["grund"].startswith("Beide nennen")
+    assert all(info[f] is True for f in claim_check.CONFIRM_FIELDS)
+
+    one_false = {**all_true, "gleicher_bezug": False}
+    ok2, info2 = claim_check._parse_confirm_answer(one_false)
+    assert ok2 is False
+    assert info2["gleicher_bezug"] is False
+
+    missing_field = {k: v for k, v in all_true.items() if k != "werte_verschieden"}
+    ok3, info3 = claim_check._parse_confirm_answer(missing_field)
+    assert ok3 is False
+    assert info3["werte_verschieden"] is None
+
+
+def test_cent_amounts_match_euro_in_number_guards():
+    doc_text = (
+        "Variante 2: Eine Erhöhung um 0,10 € führt zu Mehreinnahmen von rund 55.000 € pro Jahr.\n"
+        "Variante 1: Erhöhung um 0,25 € (+5,4 %) ab dem Schuljahr 2027/28.\n"
+    )
+    brief = {
+        "ksinr": 4715,
+        "item_number": "Ö 7.1",
+        "number": "7.1",
+        "title": "Mittagsverpflegung",
+        "documents": [
+            {
+                "document_id": 99001,
+                "label": "Vorlage 26/0900",
+                "scope": "item",
+                "url": "https://example.org/doc/99001",
+                "text": doc_text,
+                "page_offsets": [0],
+            }
+        ],
+    }
+
+    # Real case 1: 10 Cent + 55.000 Euro vs 0,10 € + 55.000 €
+    claim1 = {
+        "quote": "um 10 Cent bringt rund 55.000 Euro pro Jahr",
+        "statement": "Eine Erhöhung um 10 Cent bringt rund 55.000 Euro pro Jahr.",
+        "kind": "amount",
+    }
+    ans1 = {
+        "verdict": "matches",
+        "document_id": 99001,
+        "quotes": ["Eine Erhöhung um 0,10 € führt zu Mehreinnahmen von rund 55.000 € pro Jahr."],
+        "note": "In der Vorlage stehen 0,10 € und rund 55.000 € pro Jahr.",
+    }
+    res1 = claim_check.apply_guards(claim1, ans1, brief)
+    assert res1["verdict"] == "matches"
+    assert res1["guard"] is None
+
+    # Real case 2: 25 Cent oder 5,4 Prozent vs 0,25 € (+5,4 %)
+    claim2 = {
+        "quote": "25 Cent oder 5,4 Prozent",
+        "statement": "Variante 1 bedeutet eine Erhöhung um 25 Cent oder 5,4 Prozent.",
+        "kind": "amount",
+    }
+    ans2 = {
+        "verdict": "matches",
+        "document_id": 99001,
+        "quotes": ["Variante 1: Erhöhung um 0,25 € (+5,4 %) ab dem Schuljahr 2027/28."],
+        "note": "Variante 1 sieht 0,25 € (+5,4 %) vor.",
+    }
+    res2 = claim_check.apply_guards(claim2, ans2, brief)
+    assert res2["verdict"] == "matches"
+    assert res2["guard"] is None
+
+    # Saying `differs` when 10 Cent actually agrees with 0,10 € must be blocked.
+    ans_agree = {
+        "verdict": "differs",
+        "document_id": 99001,
+        "quotes": ["Eine Erhöhung um 0,10 € führt zu Mehreinnahmen von rund 55.000 € pro Jahr."],
+        "note": "Stimmt eigentlich überein.",
+    }
+    res_agree = claim_check.apply_guards(claim1, ans_agree, brief)
+    assert res_agree["verdict"] == "not_found"
+    assert res_agree["guard"] == "numbers_agree"

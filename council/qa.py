@@ -7473,6 +7473,13 @@ def gegenstand_regel(screen: dict | None) -> str:
                 "„Das“, „dieser Punkt“ und „dabei“ meinen ihn, solange die Frage nichts anderes "
                 "nennt. Frühere Beschlüsse zu derselben Sache darfst du nennen, aber nicht an "
                 "seiner Stelle; ist er noch nicht entschieden, sag das.\n"
+                # A coming item IS the next consultation. Without saying so the
+                # answer to "Was steht als Nächstes an?" opened with "Dazu habe
+                # ich nichts gefunden" about the very item it was asked for
+                # (21.12.2026; items without a template number are in no other list).
+                + ("Seine Sitzung ist heute oder steht noch bevor: Dieser Punkt IST die nächste Beratung. Auf die "
+                   "Frage, was ansteht, nenne im ersten Satz ihn, das Gremium und das Datum.\n"
+                   if str(punkt.get("session_date") or "") >= date.today().isoformat() else "")
                 + _dossier_block(punkt.get("dossier_lines")))
     if not (titel and decision_id):
         ta = screen.get("themenakte") or {}
@@ -7486,7 +7493,16 @@ def gegenstand_regel(screen: dict | None) -> str:
             f"„{titel[:200]}“ (Nr. {decision_id}) vor sich. „Das“, „dieser "
             "Beschluss“ und „dabei“ meinen ihn, solange die Frage nichts "
             "anderes nennt; er steht im Kontext an erster Stelle. Andere "
-            "Vorgänge darfst du nennen, aber nicht an seiner Stelle.\n")
+            "Vorgänge darfst du nennen, aber nicht an seiner Stelle.\n"
+            # From the empty question page: the question was built from this
+            # decision and its line shows the date (``topic_questions``).
+            # Without this, "Grundsteuer: Was wurde zuletzt beschlossen?"
+            # opened with December 2025 under a line that said 26.10.2026.
+            + (f"Die Frage ist aus diesem Beschluss gebildet ({screen.get('decision_when') or ''}, "
+               f"{'abgelehnt' if screen.get('decision_outcome') == 'rejected' else 'angenommen'}): "
+               "Er ist der jüngste zu ihrem Thema, und eine Ablehnung zählt als Beschluss. Der erste "
+               "Satz nennt ihn, mit Gremium, Datum und Ergebnis. Früheres kommt danach.\n"
+               if str(screen.get("route") or "").rstrip("/") == "/fragen" else ""))
 
 
 def screen_decision(store, screen: dict | None) -> dict | None:
@@ -7981,10 +7997,13 @@ def answer_stream(question: str, candidates: list[dict], model: str = MODEL, typ
                   rules_block: str = "", election_block: str = "",
                   extra_block: str = "", overview: bool = False, archive: str = "",
                   latest_override: Any = _LATEST_AUTO, tabellen: bool = False,
-                  gemeint: str = ""):
+                  gemeint: str = "", nachschlagen: Any = None):
     """Stream the answer text deltas (same prompt/context as answer_question) so the
     UI can render the answer as it is written. Citation resolution is the caller's
-    job once the full text is assembled (see resolve_citations)."""
+    job once the full text is assembled (see resolve_citations).
+
+    ``nachschlagen``: the measuring variant with tools (``council/qa_agent.py``)
+    takes the place of the model call — same prompt, same model."""
     messages, extra = _answer_messages(question, candidates, typ, model, presse, verlauf,
                                        haushalt, debatten, anlagen, gross, steckbriefe, duenn, eng,
                                        taxes, tax_capacity, geld, sitzungen, ort,
@@ -8000,6 +8019,9 @@ def answer_stream(question: str, candidates: list[dict], model: str = MODEL, typ
                                        extra_block=extra_block, overview=overview,
                                        archive=archive, latest_override=latest_override,
                                        tabellen=tabellen, gemeint=gemeint)
+    if nachschlagen is not None:
+        yield from nachschlagen(messages, extra, model, _answer_tokens(typ, gross, eng))
+        return
     yield from llm.chat_stream(model=model, _feature="qa_answer", temperature=0.2,
                                max_tokens=_answer_tokens(typ, gross, eng), timeout=ANTWORT_FRIST_S,
                                messages=messages, **extra)

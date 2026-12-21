@@ -3942,6 +3942,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/claims/{claim_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Live Claim
+         * @description Record or clear an admin review (`ok` | `false_alarm` | null) on a live claim.
+         */
+        post: operations["review_live_claim_api_council_claims__claim_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/committees": {
         parameters: {
             query?: never;
@@ -5335,6 +5355,46 @@ export interface paths {
         };
         /** Session Detail */
         get: operations["session_detail_api_council_session__ksinr__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/session/{ksinr}/briefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Session Live Briefs
+         * @description Prepared fact-check briefs per public agenda item (metadata only, no document text).
+         */
+        get: operations["session_live_briefs_api_council_session__ksinr__briefs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/session/{ksinr}/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Session Live Claims
+         * @description Checked live fact-check claims of a council session (newest first) with summary.
+         */
+        get: operations["session_live_claims_api_council_session__ksinr__claims_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7866,6 +7926,30 @@ export interface paths {
          *     für sie bleibt es beim bisherigen Verhalten.
          */
         post: operations["uebersicht_gesehen_api_topics_overview_seen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/topics/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Topic Questions
+         * @description Start questions about the own topics for the empty question page — only
+         *     topics with a coming agenda item or a fresh decision, possibly none.
+         *
+         *     Selection and wording: ``council/topic_questions.py``. The matches are the
+         *     same rows as on the topic cards (``list_topics``).
+         */
+        get: operations["topic_questions_api_topics_questions_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -18292,6 +18376,167 @@ export interface components {
             /** Months */
             months: number;
         };
+        /** LiveBriefDocument */
+        LiveBriefDocument: {
+            /** Characters */
+            characters: number;
+            /** Document Id */
+            document_id: number;
+            /** Label */
+            label: string;
+            /** Pages */
+            pages: number | null;
+            /** Template Number */
+            template_number: string | null;
+            /** Url */
+            url: string | null;
+        };
+        /** LiveBriefItem */
+        LiveBriefItem: {
+            documents: components["schemas"]["LiveBriefScopes"];
+            /** Missing */
+            missing: string[];
+            /** Number */
+            number: string;
+            /** Numbers Count */
+            numbers_count: number;
+            /** Template Number */
+            template_number: string | null;
+            /** Title */
+            title: string;
+        };
+        /** LiveBriefScopes */
+        LiveBriefScopes: {
+            /** Item */
+            item: components["schemas"]["LiveBriefDocument"][];
+            /** Predecessor */
+            predecessor: components["schemas"]["LiveBriefDocument"][];
+            /** Referenced */
+            referenced: components["schemas"]["LiveBriefDocument"][];
+            /** Sibling */
+            sibling: components["schemas"]["LiveBriefDocument"][];
+        };
+        /** LiveBriefsResponse */
+        LiveBriefsResponse: {
+            /** Items */
+            items: components["schemas"]["LiveBriefItem"][];
+            /** Ksinr */
+            ksinr: number;
+        };
+        /** LiveClaimReviewIn */
+        LiveClaimReviewIn: {
+            /**
+             * Review
+             * @enum {string|null}
+             */
+            review?: "ok" | "false_alarm" | null;
+        };
+        /** LiveClaimReviewResponse */
+        LiveClaimReviewResponse: {
+            /** Id */
+            id: number;
+            /**
+             * Review
+             * @enum {string|null}
+             */
+            review: "ok" | "false_alarm" | null;
+        };
+        /** LiveClaimRow */
+        LiveClaimRow: {
+            /** At Seconds */
+            at_seconds: number;
+            /** Created At */
+            created_at: string;
+            /** Guard */
+            guard: string | null;
+            /** Id */
+            id: number;
+            /** Item Number */
+            item_number: string | null;
+            /** Kind */
+            kind: string;
+            /** Ksinr */
+            ksinr: number;
+            /** Model */
+            model: string | null;
+            /** Note */
+            note: string | null;
+            /** Party */
+            party: string | null;
+            /** Quote */
+            quote: string;
+            /**
+             * Review
+             * @enum {string|null}
+             */
+            review: "ok" | "false_alarm" | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            /** LiveClaimSource */
+            source: {
+                /** Document Id */
+                document_id: number | null;
+                /** Label */
+                label: string | null;
+                /** Page */
+                page: number | null;
+                /** Quote */
+                quote: string | null;
+                /** Scope */
+                scope: string | null;
+                /** Url */
+                url: string | null;
+            } | null;
+            /** Speaker */
+            speaker: string | null;
+            /** Statement */
+            statement: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "matches" | "partly" | "differs" | "not_found";
+            /** Verdict Ms */
+            verdict_ms: number | null;
+        };
+        /** LiveClaimSource */
+        LiveClaimSource: {
+            /** Document Id */
+            document_id: number | null;
+            /** Label */
+            label: string | null;
+            /** Page */
+            page: number | null;
+            /** Quote */
+            quote: string | null;
+            /** Scope */
+            scope: string | null;
+            /** Url */
+            url: string | null;
+        };
+        /** LiveClaimsResponse */
+        LiveClaimsResponse: {
+            /** Claims */
+            claims: components["schemas"]["LiveClaimRow"][];
+            /** Ksinr */
+            ksinr: number;
+            summary: components["schemas"]["LiveClaimsSummary"];
+        };
+        /** LiveClaimsSummary */
+        LiveClaimsSummary: {
+            /** False Alarms */
+            false_alarms: number;
+            /** Median Verdict Ms */
+            median_verdict_ms: number | null;
+            /** Reviewed */
+            reviewed: number;
+            /** Total */
+            total: number;
+            /** Verdicts */
+            verdicts: {
+                [key: string]: number;
+            };
+        };
         /**
          * LiveState
          * @description Was in der laufenden Ratssitzung GERADE passiert — aus dem Transkript
@@ -26245,12 +26490,16 @@ export interface components {
         /**
          * ThemenakteBild
          * @description One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.
+         *     ``v`` changes with the picture behind the number and belongs in the
+         *     address (``&v=``), because the browser keeps the answer for a month.
          */
         ThemenakteBild: {
             /** Alt */
             alt: string;
             /** Hell */
             hell: boolean;
+            /** Kurz */
+            kurz: string | null;
             /**
              * ThemenakteBildnachweis
              * @description Who made the pictures and which template carries them — or, at one
@@ -26264,6 +26513,8 @@ export interface components {
             } | null;
             /** Nr */
             nr: number;
+            /** V */
+            v: string;
         };
         /**
          * ThemenakteBildnachweis
@@ -26306,6 +26557,8 @@ export interface components {
             anstehend: components["schemas"]["ThemenakteAnstehend"][];
             /** Beispielfragen */
             beispielfragen: string[];
+            /** Beispielfragen Kurz */
+            beispielfragen_kurz: string[];
             /** Bilder */
             bilder: components["schemas"]["ThemenakteBild"][];
             /**
@@ -26340,16 +26593,22 @@ export interface components {
             } | null;
             /** Description */
             description: string;
+            /** Frage Zu */
+            frage_zu: string | null;
             /**
              * ThemenakteParteien
-             * @description „Stimmen aus dem Rat“: the parties and groups across all debates of
-             *     the reading register (``debatten``, ``von``–``bis`` as years).
+             * @description „Wer wofür stand“: the parties and groups across all debates of the
+             *     reading register (``debatten``, ``von``–``bis`` as years), and the
+             *     council's questions they answered (``fragen``; empty where none are
+             *     curated).
              */
             fraktionen: {
                 /** Bis */
                 bis: string;
                 /** Debatten */
                 debatten: number;
+                /** Fragen */
+                fragen: components["schemas"]["ThemenakteParteiFrage"][];
                 /** Gruppen */
                 gruppen: components["schemas"]["ThemenaktePartei"][];
                 /** Von */
@@ -26396,41 +26655,48 @@ export interface components {
             kurzfassung: string[];
             /**
              * ThemenakteLage
-             * @description The place of a topic page, drawn by hand: the centre and the outline.
-             *     Has the shape of ``EntityGeo``, with the outline spelled out.
+             * @description The place of a topic page: the centre and the outline, drawn by hand
+             *     or taken from a development plan. Has the shape of ``EntityGeo``, with the
+             *     outline spelled out.
              */
             lage: {
                 geojson: components["schemas"]["ThemenakteUmriss"];
                 /** Lat */
                 lat: number;
+                /** Legende */
+                legende: string | null;
                 /** Lon */
                 lon: number;
             } | null;
             /** Leitsatz */
             leitsatz: string | null;
-            /** Meilensteine */
-            meilensteine: components["schemas"]["ThemenakteMeilenstein"][];
             /** Page Slug */
             page_slug: string;
             /** Phasen */
             phasen: components["schemas"]["ThemenaktePhase"][];
+            /** Projekt Label */
+            projekt_label: string;
             /** Stand */
             stand: string | null;
+            /** Stand Aktuell */
+            stand_aktuell: string | null;
             /** Stand Label */
             stand_label: string | null;
             /** Status Label */
             status_label: string | null;
             /** Steckbrief */
             steckbrief: components["schemas"]["ThemenakteFakt"][];
-            /** Streitpunkte */
-            streitpunkte: components["schemas"]["ThemenakteStreitpunkt"][];
             /** Teilthemen */
             teilthemen: components["schemas"]["ThemenakteTeilthema"][];
+            /** Titelbild */
+            titelbild: number | null;
             /** Title */
             title: string;
             /** Verschiebungen */
             verschiebungen: components["schemas"]["ThemenakteVerschiebung"][];
             zaehler: components["schemas"]["ThemenakteZaehler"];
+            /** Zeitstrahl */
+            zeitstrahl: components["schemas"]["ThemenakteStrahlJahr"][];
         };
         /**
          * ThemenakteEintrag
@@ -26613,20 +26879,37 @@ export interface components {
             satz: string;
         };
         /**
+         * ThemenakteKachelFakt
+         * @description What a chapter tile shows where there is no picture: one short figure
+         *     or date from the chapter's text and what it says.
+         */
+        ThemenakteKachelFakt: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
+        /**
          * ThemenakteKapitel
-         * @description One chapter of "Tiefer einlesen": the question a reader brings and the
+         * @description One chapter of "Zum Weiterlesen": the question a reader brings and the
          *     curated answer, each statement with the numbers of its public sources.
+         *     ``bild`` fills the tile and heads the opened chapter; without one the
+         *     tile shows ``fakt``.
          */
         ThemenakteKapitel: {
             /**
              * ThemenakteBild
              * @description One picture from the documents: ``GET …/themenakte/{key}/bild/{nr}``.
+             *     ``v`` changes with the picture behind the number and belongs in the
+             *     address (``&v=``), because the browser keeps the answer for a month.
              */
             bild: {
                 /** Alt */
                 alt: string;
                 /** Hell */
                 hell: boolean;
+                /** Kurz */
+                kurz: string | null;
                 /**
                  * ThemenakteBildnachweis
                  * @description Who made the pictures and which template carries them — or, at one
@@ -26640,11 +26923,22 @@ export interface components {
                 } | null;
                 /** Nr */
                 nr: number;
+                /** V */
+                v: string;
+            } | null;
+            /**
+             * ThemenakteKachelFakt
+             * @description What a chapter tile shows where there is no picture: one short figure
+             *     or date from the chapter's text and what it says.
+             */
+            fakt: {
+                /** Label */
+                label: string;
+                /** Value */
+                value: string;
             } | null;
             /** Frage */
             frage: string;
-            /** Gruppe */
-            gruppe: string | null;
             /** Key */
             key: string;
             /** Quellen */
@@ -26653,8 +26947,6 @@ export interface components {
             teile: components["schemas"]["ThemenakteKapitelTeil"][];
             /** Title */
             title: string;
-            /** Zeichen */
-            zeichen: string | null;
         };
         /**
          * ThemenakteKapitelQuelle
@@ -26765,13 +27057,16 @@ export interface components {
         };
         /**
          * ThemenakteLage
-         * @description The place of a topic page, drawn by hand: the centre and the outline.
-         *     Has the shape of ``EntityGeo``, with the outline spelled out.
+         * @description The place of a topic page: the centre and the outline, drawn by hand
+         *     or taken from a development plan. Has the shape of ``EntityGeo``, with the
+         *     outline spelled out.
          */
         ThemenakteLage: {
             geojson: components["schemas"]["ThemenakteUmriss"];
             /** Lat */
             lat: number;
+            /** Legende */
+            legende: string | null;
             /** Lon */
             lon: number;
         };
@@ -26788,36 +27083,6 @@ export interface components {
             title: string;
         };
         /**
-         * ThemenakteMeilenstein
-         * @description One key milestone from ``key_matter_keys`` (newest first).
-         */
-        ThemenakteMeilenstein: {
-            /** Committee */
-            committee: string | null;
-            /** Date */
-            date: string | null;
-            /** Date Label */
-            date_label: string | null;
-            /** Decision Id */
-            decision_id: number | null;
-            /** Href */
-            href: string | null;
-            /** Matter Key */
-            matter_key: string;
-            /** Outcome */
-            outcome: string | null;
-            /** Outcome Label */
-            outcome_label: string | null;
-            /** Summary */
-            summary: string | null;
-            /** Template Number */
-            template_number: string | null;
-            /** Title */
-            title: string;
-            /** Vote Label */
-            vote_label: string | null;
-        };
-        /**
          * ThemenaktePartei
          * @description One party or group on a topic page: in how many debates it spoke
          *     (``anzahl``, ``von``–``bis`` as years), its position by hand where the
@@ -26825,20 +27090,30 @@ export interface components {
          *     ``GET …/themenakte/{key}/stimmen`` holds.
          */
         ThemenaktePartei: {
+            /** Antworten */
+            antworten: ({
+                /**
+                 * Art
+                 * @enum {string}
+                 */
+                art: "yes" | "partly" | "no";
+                /** Text */
+                text: string;
+            } | null)[];
             /** Anzahl */
             anzahl: number;
             /** Bis */
             bis: string;
             /**
              * ThemenakteParteiHaltung
-             * @description A party's position across the years, written by hand, with the pages
-             *     of the minutes it rests on.
+             * @description A party's position across the years, written by hand, each statement
+             *     with the page of the minutes it rests on.
              */
             haltung: {
                 /** Quellen */
-                quellen: components["schemas"]["ThemenakteQuelle"][];
-                /** Text */
-                text: string;
+                quellen: components["schemas"]["ThemenakteKapitelQuelle"][];
+                /** Stuecke */
+                stuecke: components["schemas"]["ThemenakteKapitelStueck"][];
             } | null;
             /** Key */
             key: string;
@@ -26852,15 +27127,41 @@ export interface components {
             zeilen: components["schemas"]["ThemenakteParteiZeile"][];
         };
         /**
+         * ThemenakteParteiAntwort
+         * @description One cell of "Wer wofür stand": for it, in part or open, critical.
+         */
+        ThemenakteParteiAntwort: {
+            /**
+             * Art
+             * @enum {string}
+             */
+            art: "yes" | "partly" | "no";
+            /** Text */
+            text: string;
+        };
+        /**
+         * ThemenakteParteiFrage
+         * @description One column of "Wer wofür stand": a question the council had to answer
+         *     and how it ended.
+         */
+        ThemenakteParteiFrage: {
+            /** Ausgang */
+            ausgang: string;
+            /** Frage */
+            frage: string;
+            /** Jahr */
+            jahr: string;
+        };
+        /**
          * ThemenakteParteiHaltung
-         * @description A party's position across the years, written by hand, with the pages
-         *     of the minutes it rests on.
+         * @description A party's position across the years, written by hand, each statement
+         *     with the page of the minutes it rests on.
          */
         ThemenakteParteiHaltung: {
             /** Quellen */
-            quellen: components["schemas"]["ThemenakteQuelle"][];
-            /** Text */
-            text: string;
+            quellen: components["schemas"]["ThemenakteKapitelQuelle"][];
+            /** Stuecke */
+            stuecke: components["schemas"]["ThemenakteKapitelStueck"][];
         };
         /**
          * ThemenakteParteiZeile
@@ -26895,14 +27196,18 @@ export interface components {
         };
         /**
          * ThemenakteParteien
-         * @description „Stimmen aus dem Rat“: the parties and groups across all debates of
-         *     the reading register (``debatten``, ``von``–``bis`` as years).
+         * @description „Wer wofür stand“: the parties and groups across all debates of the
+         *     reading register (``debatten``, ``von``–``bis`` as years), and the
+         *     council's questions they answered (``fragen``; empty where none are
+         *     curated).
          */
         ThemenakteParteien: {
             /** Bis */
             bis: string;
             /** Debatten */
             debatten: number;
+            /** Fragen */
+            fragen: components["schemas"]["ThemenakteParteiFrage"][];
             /** Gruppen */
             gruppen: components["schemas"]["ThemenaktePartei"][];
             /** Von */
@@ -26987,53 +27292,40 @@ export interface components {
             gruppen: components["schemas"]["ThemenakteParteiZeilen"][];
         };
         /**
-         * ThemenakteStreitSeite
-         * @description One answer to the disputed question and the groups that gave it.
+         * ThemenakteStrahlEintrag
+         * @description One entry of the timeline. ``wann`` leaves out the year of a past
+         *     entry (it stands on the axis): "April", "Rat, 29.06."; a planned one says
+         *     when it is expected. ``zusatz``: outcome and vote, or a note.
          */
-        ThemenakteStreitSeite: {
-            /** Label */
-            label: string;
-            /** Stimmen */
-            stimmen: components["schemas"]["ThemenakteStreitStimme"][];
-        };
-        /**
-         * ThemenakteStreitStimme
-         * @description One council group in a dispute: its stance in one curated sentence and
-         *     the page of the minutes that records it.
-         */
-        ThemenakteStreitStimme: {
-            /** Party */
-            party: string;
-            quelle: components["schemas"]["ThemenakteQuelle"];
-            /** Text */
-            text: string;
-        };
-        /**
-         * ThemenakteStreitpunkt
-         * @description One disputed question: who answered it how in one session
-         *     (``source_label``: "Rat · 26.06.2023"), and what has been decided since.
-         */
-        ThemenakteStreitpunkt: {
-            /** Frage */
-            frage: string;
+        ThemenakteStrahlEintrag: {
+            /** Geplant */
+            geplant: boolean;
             /** Href */
-            href: string;
-            /**
-             * ThemenakteKapitelVerweis
-             * @description The reading chapter that goes deeper into a block (anchor ``#kapitel-<key>``).
-             */
-            kapitel: {
-                /** Key */
-                key: string;
-                /** Title */
-                title: string;
-            } | null;
-            /** Seiten */
-            seiten: components["schemas"]["ThemenakteStreitSeite"][];
-            /** Source Label */
-            source_label: string;
-            /** Stand */
-            stand: string | null;
+            href: string | null;
+            /** Title */
+            title: string;
+            /** Wann */
+            wann: string | null;
+            /** Zusatz */
+            zusatz: string | null;
+        };
+        /**
+         * ThemenakteStrahlJahr
+         * @description One year of the timeline: what happened outside the council
+         *     (``projekt``) and in it (``rat``). ``jahr`` is ``None`` for planned steps
+         *     nobody has named a year for.
+         */
+        ThemenakteStrahlJahr: {
+            /** Aktuell */
+            aktuell: boolean;
+            /** Geplant */
+            geplant: boolean;
+            /** Jahr */
+            jahr: string | null;
+            /** Projekt */
+            projekt: components["schemas"]["ThemenakteStrahlEintrag"][];
+            /** Rat */
+            rat: components["schemas"]["ThemenakteStrahlEintrag"][];
         };
         /**
          * ThemenakteTeilthema
@@ -27073,6 +27365,8 @@ export interface components {
             achse: components["schemas"]["ThemenakteAchsenmarke"][];
             /** Art */
             art: string;
+            /** Heute */
+            heute: number | null;
             /** Hinweis */
             hinweis: string | null;
             /** Schritte */
@@ -27496,6 +27790,36 @@ export interface components {
              * @default []
              */
             upcoming: components["schemas"]["TopicUpcomingOut"][];
+        };
+        /**
+         * TopicQuestion
+         * @description A start question about one of the account's own topics, for the empty
+         *     question page (``council/topic_questions.py``).
+         *
+         *     The subject travels with it: ``ksinr`` + ``item_number`` for a coming
+         *     agenda item, ``decision_id`` for a decision. The client sends them back as
+         *     ``screen.refs``, so the answer talks about what the line promised.
+         */
+        TopicQuestion: {
+            /** Committee */
+            committee: string;
+            /** Decision Id */
+            decision_id: number | null;
+            /** Item Number */
+            item_number: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "upcoming" | "decided";
+            /** Ksinr */
+            ksinr: number | null;
+            /** Question */
+            question: string;
+            /** Session Date */
+            session_date: string;
+            /** Topic Id */
+            topic_id: number;
         };
         /**
          * TopicSeenIn
@@ -32275,6 +32599,41 @@ export interface operations {
             };
         };
     };
+    review_live_claim_api_council_claims__claim_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveClaimReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveClaimReviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     committees_api_council_committees_get: {
         parameters: {
             query?: never;
@@ -34145,6 +34504,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    session_live_briefs_api_council_session__ksinr__briefs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ksinr: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveBriefsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    session_live_claims_api_council_session__ksinr__claims_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ksinr: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveClaimsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -38198,6 +38619,26 @@ export interface operations {
             };
         };
     };
+    topic_questions_api_topics_questions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicQuestion"][];
+                };
+            };
+        };
+    };
     topic_suggestions_api_topics_suggestions_get: {
         parameters: {
             query?: {
@@ -39081,4 +39522,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: a9443273a2590fa4057a49667111236f51c23e27e4bae761fa501bf80de3278a
+// vertrag-sha256: 3162c2e85088c9271b1fae949c7d9c09344784ed77103f44564d9e9cd4cba933

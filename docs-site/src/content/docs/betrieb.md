@@ -1022,6 +1022,12 @@ Alle Variablen sind optional. Ohne Angabe gilt der Standardwert aus dem Code.
 | `COUNCIL_VIDEO_MODEL` | Abstimmungsergebnisse aus Sitzungs-Transkripten (`council/videos.py`) | `openai/gpt-5.6-luna` |
 | `COUNCIL_STT_MODEL` | Transkription der Audio-Stücke, wenn kein Streaming-Schlüssel gesetzt ist (`council/livestream.py`) | `google/gemini-3.1-flash-lite` |
 | `COUNCIL_LIVE_TRACKER_MODEL` | Live-Verfolgung: welcher Punkt läuft, wer spricht (`council/livetracker.py`) | `google/gemini-3.5-flash-lite` |
+| `COUNCIL_CLAIM_GATE_MODEL` | Live-Faktencheck: schnelle Vorprüfung vor der Erkennung über die Decisions-API (`council/claim_check.py`) | `typesafe/jev-1.16` |
+| `COUNCIL_CLAIM_DETECT_MODEL` | Live-Faktencheck: Behauptungen im Transkript-Fenster erkennen (`council/claim_check.py`) | wie `COUNCIL_LIVE_TRACKER_MODEL` |
+| `COUNCIL_CLAIM_CHECK_MODEL` | Live-Faktencheck: Behauptungen gegen die Punkt-Unterlagen prüfen (`council/claim_check.py`) | `openai/gpt-6-luna` |
+| `COUNCIL_CLAIM_CHECK_EFFORT` | Live-Faktencheck: Denkaufwand der Prüfung (`none`, `low`, `default`, …) | `low` |
+| `COUNCIL_CLAIM_CONFIRM_MODEL` | Live-Faktencheck: Zweitprüfung bei Abweichungen (`council/claim_check.py`) | `anthropic/claude-haiku-5.5` |
+| `COUNCIL_CLAIM_CONFIRM_EFFORT` | Live-Faktencheck: Denkaufwand der Zweitprüfung (`none`, `low`, `default`, …) | `low` |
 | `COUNCIL_OCR_MODEL` | Gescannte Anlagen lesen, Seite als Bild (`council/ocr.py`) | `google/gemini-3.1-flash-lite` |
 | `COUNCIL_OCR_MODEL_ZWEIT` | Zweitleser für dieselbe Seite; Uneinigkeit ist ein Prüffall, kein Mittelwert | `anthropic/claude-sonnet-4.6` |
 | `COUNCIL_QUIZ_MOTION_MODEL` | Quizfragen aus Anträgen (`council/quiz_formats.py`) | `openai/gpt-4o-mini` |
@@ -1045,6 +1051,7 @@ gesetzt; wer sie ändert, misst gegen das Gold-Set
 | `COUNCIL_WB_FRAKTION_LABELS` | Deckel auf die Zahl der Fraktions-Töpfe darin; mehr kostet Wartezeit | `20` |
 | `COUNCIL_QA_PLAN_HASH_SALT` | Salz für den Hash, unter dem der Rechercheplan einer Frage protokolliert wird, damit das Log keine Frage im Klartext trägt | leer |
 | `COUNCIL_QA_CACHE` | So viele Frage-Analysen und Suchbegriffe merkt sich „Frag den Rat“ je Prozess, damit wortgleiche Fragen (Beispielfragen, Folgefragen-Chips) keinen zweiten Modellaufruf kosten. `0` schaltet das ab; der Messstand (`scripts/messstand.py`) tut das, damit jeder Lauf seine eigene Analyse rechnet | `256` |
+| `COUNCIL_QA_AGENT` | Nur für Messläufe: Mit `1` darf „Frag den Rat“ vor der Antwort mit Werkzeugen nachschlagen (`council/qa_agent.py`, Agenten-Test vom 21.12.2026). Ohne Strom und ohne sichtbare Schritte; auf keinem Server gesetzt | leer |
 
 ### Vorlagen aufbereiten: Kostengrenzen
 
@@ -1067,6 +1074,7 @@ gesetzt; wer sie ändert, misst gegen das Gold-Set
 | `GLADIA_API_KEY` | Schlüssel für die Streaming-Transkription (`council/stream_stt.py`); leer heißt Audio-Stücke | leer |
 | `GLADIA_REGION` | Region des Transkriptionsdienstes | `eu-west` |
 | `COUNCIL_LIVE_WINDOW_SECONDS` | Takt der Live-Verfolgung beim Streaming | `15` |
+| `COUNCIL_CLAIM_MAX_USD` | Kostengrenze des Live-Faktenchecks in USD je Sitzung (`council/live_claims.py`) | `3` |
 | `COUNCIL_STT_BEHALTEN` | So viele Audio-Stücke je Sitzung bleiben als Referenz für die Transkriptions-Eval erhalten; `0` schaltet das ab | `20` |
 | `RATSLOTSE_STT_AUDIO` | Ablageordner dieser Stücke | unter `data/` |
 
