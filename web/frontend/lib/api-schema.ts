@@ -1539,7 +1539,7 @@ export interface paths {
          * Bereich Nutzung
          * @description The start page of the usage area (``app/bereiche.py::nutzung``):
          *     accounts per week, the steps of new accounts, activity by group,
-         *     functions, mail reasons and reach. No account is named.
+         *     functions, mail reasons, reach and the topic pages. No account is named.
          */
         get: operations["bereich_nutzung_api_admin_usage_get"];
         put?: never;
@@ -10169,6 +10169,7 @@ export interface components {
             sources: components["schemas"]["AdminZaehler"][];
             /** Steps */
             steps: components["schemas"]["AdminNutzungSchritt"][];
+            topic_pages: components["schemas"]["AdminThemenseiten"];
             /** Visits */
             visits: number;
             /** Week Ends */
@@ -11151,6 +11152,52 @@ export interface components {
             sample_count: number;
             /** Total Requests */
             total_requests: number;
+        };
+        /**
+         * AdminThemenseite
+         * @description One topic page, counted only without an account (``topic_page_visits``).
+         */
+        AdminThemenseite: {
+            /** Continued */
+            continued: number;
+            /** Internal */
+            internal: number;
+            /** Previous */
+            previous: number | null;
+            /** Signup */
+            signup: number;
+            /** Slug */
+            slug: string;
+            /** Sources */
+            sources: components["schemas"]["AdminZaehler"][];
+            /** Title */
+            title: string;
+            /** Visits */
+            visits: number;
+        };
+        /**
+         * AdminThemenseiten
+         * @description ``pages``: every curated topic page, also the ones nobody opened.
+         *     ``other``: the topics without one that were opened most, the candidates
+         *     for the next page.
+         */
+        AdminThemenseiten: {
+            /** Days */
+            days: number;
+            /** Other */
+            other: components["schemas"]["AdminThemenseite"][];
+            /** Other Topics */
+            other_topics: number;
+            /** Other Visits */
+            other_visits: number;
+            /** Pages */
+            pages: components["schemas"]["AdminThemenseite"][];
+            /** Since */
+            since: string | null;
+            /** Sources */
+            sources: components["schemas"]["AdminZaehler"][];
+            /** Visits */
+            visits: number;
         };
         /**
          * AdminUeberblick
@@ -20357,6 +20404,26 @@ export interface components {
              * @default false
              */
             second: boolean;
+            /** Topic */
+            topic?: string | null;
+            /**
+             * TopicEntryIn
+             * @description A visit that started on a topic page: the topic and what the first page
+             *     of the tab reported about its source (see ``PageViewIn``).
+             */
+            topic_entry?: {
+                /**
+                 * Mail
+                 * @default false
+                 */
+                mail: boolean;
+                /** Ref Host */
+                ref_host?: string | null;
+                /** Topic */
+                topic: string;
+                /** Utm */
+                utm?: string | null;
+            } | null;
             /** Utm */
             utm?: string | null;
             /** Von */
@@ -27789,6 +27856,24 @@ export interface components {
             vague: boolean;
             /** Verdict */
             verdict: string;
+        };
+        /**
+         * TopicEntryIn
+         * @description A visit that started on a topic page: the topic and what the first page
+         *     of the tab reported about its source (see ``PageViewIn``).
+         */
+        TopicEntryIn: {
+            /**
+             * Mail
+             * @default false
+             */
+            mail: boolean;
+            /** Ref Host */
+            ref_host?: string | null;
+            /** Topic */
+            topic: string;
+            /** Utm */
+            utm?: string | null;
         };
         /** TopicHighlight */
         TopicHighlight: {
@@ -39766,4 +39851,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 0c09b46d24142e2fc9864eb0259db18cf5bceda38936182b5708bc143f629e79
+// vertrag-sha256: 892fbcc6f758a13aa2da93e75c78b838566cd7dd8e44a024d5191316127b2b4b

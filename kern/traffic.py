@@ -53,6 +53,10 @@ SOURCES: dict[str, str] = {
     "direct": "direkt",
 }
 
+#: Visits someone's search brought here — by a search engine or an AI service.
+SEARCH_SOURCES = frozenset({"google", "bing", "duckduckgo", "ecosia", "search_other"})
+AI_SOURCES = frozenset({"chatgpt", "perplexity", "claude", "gemini", "copilot", "ai_other"})
+
 #: (pattern on the host, category) — first match wins, so the more specific
 #: hosts stand first (gemini.google.com before google, copilot before bing).
 _HOSTS: tuple[tuple[re.Pattern[str], str], ...] = tuple(

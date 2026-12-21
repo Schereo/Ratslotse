@@ -4004,6 +4004,9 @@
             "title": "Steps",
             "type": "array"
           },
+          "topic_pages": {
+            "$ref": "#/components/schemas/AdminThemenseiten"
+          },
           "visits": {
             "title": "Visits",
             "type": "integer"
@@ -4035,6 +4038,7 @@
           "page_views",
           "sources",
           "ai_services",
+          "topic_pages",
           "pages"
         ],
         "title": "AdminNutzung",
@@ -6960,6 +6964,122 @@
           "total_requests"
         ],
         "title": "AdminSystemSummary",
+        "type": "object"
+      },
+      "AdminThemenseite": {
+        "description": "One topic page, counted only without an account (``topic_page_visits``).",
+        "properties": {
+          "continued": {
+            "title": "Continued",
+            "type": "integer"
+          },
+          "internal": {
+            "title": "Internal",
+            "type": "integer"
+          },
+          "previous": {
+            "title": "Previous",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "signup": {
+            "title": "Signup",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AdminZaehler"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "visits": {
+            "title": "Visits",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "visits",
+          "previous",
+          "internal",
+          "continued",
+          "signup",
+          "sources"
+        ],
+        "title": "AdminThemenseite",
+        "type": "object"
+      },
+      "AdminThemenseiten": {
+        "description": "``pages``: every curated topic page, also the ones nobody opened.\n``other``: the topics without one that were opened most, the candidates\nfor the next page.",
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "other": {
+            "items": {
+              "$ref": "#/components/schemas/AdminThemenseite"
+            },
+            "title": "Other",
+            "type": "array"
+          },
+          "other_topics": {
+            "title": "Other Topics",
+            "type": "integer"
+          },
+          "other_visits": {
+            "title": "Other Visits",
+            "type": "integer"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/AdminThemenseite"
+            },
+            "title": "Pages",
+            "type": "array"
+          },
+          "since": {
+            "title": "Since",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AdminZaehler"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "visits": {
+            "title": "Visits",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "days",
+          "since",
+          "visits",
+          "sources",
+          "pages",
+          "other",
+          "other_topics",
+          "other_visits"
+        ],
+        "title": "AdminThemenseiten",
         "type": "object"
       },
       "AdminUeberblick": {
@@ -29517,6 +29637,53 @@
             "title": "Second",
             "type": "boolean"
           },
+          "topic": {
+            "maxLength": 120,
+            "title": "Topic",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "topic_entry": {
+            "description": "A visit that started on a topic page: the topic and what the first page\nof the tab reported about its source (see ``PageViewIn``).",
+            "properties": {
+              "mail": {
+                "default": false,
+                "title": "Mail",
+                "type": "boolean"
+              },
+              "ref_host": {
+                "maxLength": 100,
+                "title": "Ref Host",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "topic": {
+                "maxLength": 120,
+                "title": "Topic",
+                "type": "string"
+              },
+              "utm": {
+                "maxLength": 60,
+                "title": "Utm",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "topic"
+            ],
+            "title": "TopicEntryIn",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "utm": {
             "maxLength": 60,
             "title": "Utm",
@@ -48261,6 +48428,42 @@
         "title": "TopicDescription",
         "type": "object"
       },
+      "TopicEntryIn": {
+        "description": "A visit that started on a topic page: the topic and what the first page\nof the tab reported about its source (see ``PageViewIn``).",
+        "properties": {
+          "mail": {
+            "default": false,
+            "title": "Mail",
+            "type": "boolean"
+          },
+          "ref_host": {
+            "maxLength": 100,
+            "title": "Ref Host",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "topic": {
+            "maxLength": 120,
+            "title": "Topic",
+            "type": "string"
+          },
+          "utm": {
+            "maxLength": 60,
+            "title": "Utm",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "topic"
+        ],
+        "title": "TopicEntryIn",
+        "type": "object"
+      },
       "TopicHighlight": {
         "properties": {
           "decision_id": {
@@ -52592,7 +52795,7 @@
     },
     "/api/admin/usage": {
       "get": {
-        "description": "The start page of the usage area (``app/bereiche.py::nutzung``):\naccounts per week, the steps of new accounts, activity by group,\nfunctions, mail reasons and reach. No account is named.",
+        "description": "The start page of the usage area (``app/bereiche.py::nutzung``):\naccounts per week, the steps of new accounts, activity by group,\nfunctions, mail reasons, reach and the topic pages. No account is named.",
         "operationId": "bereich_nutzung_api_admin_usage_get",
         "parameters": [
           {

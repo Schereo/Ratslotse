@@ -212,6 +212,60 @@ function Laden<T>({ q, titel, children }: { q: ReturnType<typeof useBereich<T>>;
 
 // ---- Nutzung --------------------------------------------------------------- //
 
+type Themenseite = Nutzung["topic_pages"]["pages"][number];
+
+/** Who comes to which topic page, and from where — visits from outside without
+ *  an account, against the span before. A row opens the page. */
+function Themenseiten({ t }: { t: Nutzung["topic_pages"] }) {
+  const zeile = (s: Themenseite) => (
+    <tr key={s.slug}>
+      <th scope="row" className={cn(td, "min-w-40 font-semibold")}>
+        <a href={`/council/thema?slug=${encodeURIComponent(s.slug)}`} className="inline-block min-h-6 hover:text-primary hover:underline">{s.title}</a>
+        {s.sources.length > 0 && (
+          <span className="block text-xs font-normal text-muted-foreground">
+            {s.sources.slice(0, 4).map((q) => `${q.label} ${deZahl(q.n)}`).join(" · ")}
+          </span>
+        )}
+      </th>
+      <td className={cn(td, "font-semibold")}>{deZahl(s.visits)}</td>
+      <td className={td}>{s.previous == null ? "–" : deZahl(s.previous)}</td>
+      <td className={td}>{deZahl(s.continued)}</td>
+      <td className={td}>{deZahl(s.signup)}</td>
+      <td className={td}>{deZahl(s.internal)}</td>
+    </tr>
+  );
+  const spalten = ["Seite", "Besuche", `${t.days} Tage davor`, "Lasen weiter", "Zur Registrierung", "Von Ratslotse aus"];
+  return (
+    <Box titel="Themenseiten" rechts={`${deZahl(t.visits)} Besuche von außen · ohne Konto`}>
+      {t.sources.length > 0 && <Segmente vor="Herkunft:" teile={gebuendelt(t.sources)} />}
+      <div className="relative mt-3 overflow-x-auto">
+        <table className="w-full border-collapse text-sm">
+          <thead><tr>{spalten.map((k) => <th key={k} scope="col" className={th}>{k}</th>)}</tr></thead>
+          <tbody>
+            {t.pages.map(zeile)}
+            {t.other.length > 0 && (
+              <tr><th scope="rowgroup" colSpan={spalten.length} className={cn(th, "border-t border-border pb-1 pt-5")}>
+                Meistbesuchte Themen ohne eigene Seite
+              </th></tr>
+            )}
+            {t.other.map(zeile)}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-xs text-muted-foreground">
+        {t.since ? `Gezählt seit ${tagLang(t.since)}` : "Noch kein Besuch gezählt"}
+      </p>
+    </Box>
+  );
+}
+
+/** At most five parts, so every segment keeps a colour of its own. */
+function gebuendelt(teile: { label: string; n: number }[]) {
+  if (teile.length <= SEGMENT_FARBEN.length) return teile;
+  const oben = teile.slice(0, SEGMENT_FARBEN.length - 1);
+  return [...oben, { label: "Sonstige", n: teile.slice(oben.length).reduce((s, q) => s + q.n, 0) }];
+}
+
 export function NutzungSeite() {
   const [tage, setTage] = useState(30);
   const q = useBereich<Nutzung>("/admin/usage", tage);
@@ -285,6 +339,7 @@ export function NutzungSeite() {
                 <Weiter view="reichweite">Reichweite</Weiter>
               </Box>
             </div>
+            <Themenseiten t={d.topic_pages} />
             <p className="text-xs leading-relaxed text-muted-foreground">
               Kontozahlen ohne Betreiber- und Testkonten. Seitenaufrufe und Besuche sind keinem Konto zugeordnet.
             </p>

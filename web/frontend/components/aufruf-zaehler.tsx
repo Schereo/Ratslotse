@@ -33,6 +33,10 @@ import { pfad } from "@/lib/utils";
  * sonst bei jedem Schritt noch einmal „aus der Mail". Since 12/2026 the same
  * value also goes to the signed-in account (`lib/aufrufe-melden.ts`).
  *
+ * **The third exception: `?slug=` on /council/thema** (since 12/2026), only
+ * without an account: which topic brings people here. The server keeps a slug
+ * only when a topic of that name exists (`kern/seitenaufrufe.py`).
+ *
  * Der Anmeldestatus geht als Ja/Nein mit, damit der Server für die Zählung
  * kein Konto auflösen muss (siehe `lib/aufrufe-melden.ts`). Solange der
  * Auth-Zustand noch lädt, wird nicht gemeldet — sonst stünde jeder erste
@@ -44,13 +48,14 @@ function ZaehlerInner() {
   const { user, loading } = useAuth();
   const tab = suchparameter?.get("tab") ?? "";
   const von = suchparameter?.get("von") ?? "";
+  const thema = pfad(pathname) === "/council/thema" ? suchparameter?.get("slug") ?? "" : "";
 
   useEffect(() => {
     if (loading) return;
     const p = pfad(pathname);
     const route = p === "/council" && tab ? `${p}?tab=${tab}` : p;
-    meldeAufruf(route, Boolean(user), "web", von);
-  }, [pathname, tab, von, user, loading]);
+    meldeAufruf(route, Boolean(user), "web", von, thema);
+  }, [pathname, tab, von, thema, user, loading]);
 
   return null;
 }
