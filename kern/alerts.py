@@ -76,7 +76,8 @@ def notify_admin(text: str, betreff: str = "Ratslotse – Cron-Alarm",
 
 
 def _record_run(name: str, started: datetime, status: str,
-                stats: dict | None, error: str | None) -> None:
+                stats: dict | None, error: str | None,
+                *, max_rss_mb: float | None = None, cpu_s: float | None = None) -> None:
     """Den Lauf in ``job_runs`` schreiben — best effort, nie den Job stören.
 
     Der Pfad entspricht dem der Cron-Skripte (``<repo>/data/ratslotse.sqlite``); ein
@@ -96,6 +97,7 @@ def _record_run(name: str, started: datetime, status: str,
             store.record_job_run(
                 name, started.isoformat(timespec="seconds"), finished.isoformat(timespec="seconds"),
                 status, round((finished - started).total_seconds(), 1), stats, error,
+                max_rss_mb=max_rss_mb, cpu_s=cpu_s,
             )
         finally:
             store.close()
@@ -191,10 +193,14 @@ def run_guarded(name: str, fn: Callable[[], object]) -> None:
     """
     from datetime import datetime
 
+    from .system_metrics import current_rusage, rusage_delta
+
     started = datetime.utcnow()
+    ru_before = current_rusage()
     try:
         result = fn()
     except Exception as exc:
+        delta = rusage_delta(ru_before)
         detail = html.escape(f"{type(exc).__name__}: {exc}")
         # Kennzahlen auch im Fehlerfall — sofern der Fehler welche mitbringt
         # (s. JobFehler). Ein gescheiterter Lauf ist der, bei dem die Bilanz
@@ -202,8 +208,11 @@ def run_guarded(name: str, fn: Callable[[], object]) -> None:
         kennzahlen = getattr(exc, "kennzahlen", None)
         _record_run(name, started, "error",
                     kennzahlen if isinstance(kennzahlen, dict) else None,
-                    f"{type(exc).__name__}: {exc}")
+                    f"{type(exc).__name__}: {exc}",
+                    max_rss_mb=delta["max_rss_mb"], cpu_s=delta["cpu_s"])
         notify_admin(f"⚠️ Cron <b>{html.escape(name)}</b> ist fehlgeschlagen:\n<code>{detail}</code>")
         traceback.print_exc(file=sys.stderr)
         raise
-    _record_run(name, started, "ok", result if isinstance(result, dict) else None, None)
+    delta = rusage_delta(ru_before)
+    _record_run(name, started, "ok", result if isinstance(result, dict) else None, None,
+                max_rss_mb=delta["max_rss_mb"], cpu_s=delta["cpu_s"])

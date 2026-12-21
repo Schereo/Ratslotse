@@ -24,7 +24,7 @@ const GROUPS = [
     views: [["inhalte", "Übersicht"], ["orte", "Ortskandidaten"], ["quiz", "Quiz"], ["viertel", "Mein Viertel"], ["themen", "Zusammengeführte Themen"], ["news", "Neuigkeiten"]],
     hidden: [] },
   { label: "Betrieb", icon: Server,
-    views: [["betrieb", "Übersicht"], ["jobs", "Cron-Jobs"], ["fehler", "Fehler"], ["llm", "Modellkosten"], ["live", "Live-Probe"]],
+    views: [["betrieb", "Übersicht"], ["system", "System"], ["jobs", "Cron-Jobs"], ["fehler", "Fehler"], ["llm", "Modellkosten"], ["live", "Live-Probe"]],
     hidden: [] },
 ] as const;
 
