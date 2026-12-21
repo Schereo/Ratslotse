@@ -418,20 +418,23 @@ The passage index (`council/attachment_passages.py`) holds the **whole text**:
 - a full-text index over the passages (`council_attachment_passages_fts`);
 - a **card** per attachment (title, template, outline) as a vector;
 - optionally vectors per passage as int8, cut to the 128 tokens the
-  embedding model reads (windows of 380 characters).
+  embedding model reads (windows of 380 characters). Off: measured on the
+  gold they find no more than full text and cross-encoder, and cost hours of
+  embedding, 360 MB on disk and 1.5 GB of memory.
 
 The search runs in two stages. First the attachments: cards, full text (the
-question and the research's expanded terms) and, if built, passage vectors,
-merged by rank; the cross-encoder reads the best passage of each of the top
+question and the research's expanded terms), merged by rank; the cross-encoder reads the best passage of each of the top
 30 and ranks along. Then the passages inside the eight chosen attachments: two
-full-text queries (the question alone, the question with the terms) and the
-vectors, taken in turns and ordered by the cross-encoder. Citizens' letters
+full-text queries (the question alone, the question with the terms), taken
+in turns and ordered by the cross-encoder; a floor drops passages it scores
+below −1. Citizens' letters
 and weighing tables only come in when the question asks for objections. The
 report gets eight passages, each a source of its own with page and chapter.
 
 Built by `scripts/attachment_passages.py` (resumable, in batches, steps aside
 for a deploy): text, full text and cards in about 25 minutes for the whole
-holdings; the passage vectors with `--vektoren`, in hours. Both run by hand
+holdings (about 500 MB in the database); the passage vectors only for
+measuring, with `--vektoren`, in hours. Both run by hand
 for now; a later run only splits what is new or changed. Measured with `eval/anlagen_stellen.py
 miss-alle` (passage recall on the gold) and `scripts/eval_anlagen_antworten.py` (two
 reports from the same material, only the attachment block differs).

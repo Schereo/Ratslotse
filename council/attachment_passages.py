@@ -12,13 +12,16 @@ fact on page 40 cannot be found there. This index holds the **whole text**:
 - a **card** per document (label, template, outline) as a vector;
 - optionally **vectors per passage**, cut to what the embedding model reads
   (128 tokens, about 500 characters): windows of 380 characters, stored as
-  int8. The search uses them when they are there and works without them.
+  int8. Off by default: measured on the 51 gold questions (21.12.2026) they
+  find no more (passage @5: 25 with, 26 without), cost hours of embedding,
+  about 360 MB on disk and 1.5 GB of memory, and slow a search from about 3.5
+  to 5 seconds. ``use_vectors=True`` keeps them measurable.
 
 The same text attached to several templates is indexed once (``text_hash``);
 ``council_attachment_doc_ids`` maps every document number to it.
 
 Search runs in two stages (:func:`search`): first the documents, then the
-passages inside them, ordered by search rank and the cross-encoder together.
+passages inside them, ordered by the cross-encoder.
 Citizens' letters and their weighing only come in when the question asks for
 objections — they are a third of a planning procedure's text and repeat every
 number of the reports.
@@ -574,7 +577,7 @@ MIN_RELEVANCE = -1.0
 DOC_POOL = 30
 
 
-def documents(store: Any, question: str, k: int = 5, *, use_vectors: bool = True,
+def documents(store: Any, question: str, k: int = 5, *, use_vectors: bool = False,
               qv: np.ndarray | None = None, terms: str = "", rerank: bool = True) -> list[str]:
     """Stage one — which documents? Cards, full text and (if built) passage
     vectors, merged by rank; then the cross-encoder reads each candidate's
@@ -686,7 +689,7 @@ def _unique(passages: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def search(store: Any, question: str, *, k: int = 8, docs: int = 8,
-           use_vectors: bool = True, hashes: set[str] | None = None,
+           use_vectors: bool = False, hashes: set[str] | None = None,
            pool: int = 60, terms: str = "", rerank_docs: bool = True,
            min_relevance: float | None = None) -> list[dict[str, Any]]:
     """The passages that answer ``question`` → dicts with ``document_id``,
