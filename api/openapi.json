@@ -7934,9 +7934,34 @@
         "title": "AgendaChange",
         "type": "object"
       },
+      "AgendaChangeAttachment": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "url"
+        ],
+        "title": "AgendaChangeAttachment",
+        "type": "object"
+      },
       "AgendaChangeLine": {
         "description": "Eine Zeile des Tagesordnungs-Diffs (``council.agenda_diff.zeilen``).\n\nEINE Quelle für das Mail-HTML und die App-Ansicht „Zuletzt geändert\".\nAlles unescaped — wer HTML baut, escapet selbst.",
         "properties": {
+          "anlagen": {
+            "items": {
+              "$ref": "#/components/schemas/AgendaChangeAttachment"
+            },
+            "title": "Anlagen",
+            "type": "array"
+          },
           "art": {
             "title": "Art",
             "type": "string"
@@ -7959,6 +7984,13 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "top": {
+            "title": "Top",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -7966,7 +7998,9 @@
           "label",
           "title",
           "nichtoeffentlich",
-          "detail"
+          "detail",
+          "top",
+          "anlagen"
         ],
         "title": "AgendaChangeLine",
         "type": "object"
