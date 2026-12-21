@@ -3357,6 +3357,9 @@ private struct SessionDetailView: View {
     @State private var calendarDraft: CalendarDraft?
     @State private var previewAttachment: AgendaAttachment?
     @State private var now = Date.now
+    /// The item a tap in „Änderungen an der Tagesordnung" jumped to — marked
+    /// like an item from a shared link.
+    @State private var jumpedTop: String?
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -3385,8 +3388,21 @@ private struct SessionDetailView: View {
                             }
                         }
                         if shouldShowAgendaChanges(detail), let changes = detail.agendaChanges {
-                            AgendaChangesPanel(changes: changes)
-                                .ratsCard()
+                            // Each line leads to its item, like on the web: a
+                            // tap scrolls there and marks it; new attachments
+                            // open the preview. Only public items have a row.
+                            AgendaChangesPanel(
+                                changes: changes,
+                                jumpable: Set(detail.agendaItems.filter { $0.isPublic != 0 }.map(\.itemNumber)),
+                                onJump: { top in jump(to: top, proxy: proxy) },
+                                openAttachment: { attachment in
+                                    Task { await model.reportUiEvent("agenda_change_attachment") }
+                                    previewAttachment = attachment
+                                }
+                            )
+                            .ratsCard()
+                            // Measurement `aenderungen-verlinkt` (kern/wirkung.py): the denominator.
+                            .task { await model.reportUiEvent("agenda_changes_shown") }
                         }
                         agenda(detail)
                         if let raw = detail.url, let url = URL(string: raw) {
@@ -3418,6 +3434,16 @@ private struct SessionDetailView: View {
                 .padding(18)
             }
             .onChange(of: detail != nil) { _, loaded in
+#if DEBUG
+                // Visual QA of the jump without tapping: the Behandlungsart line.
+                if loaded, ratsDebugValue("RATSLOTSE_DEBUG_SESSION_CHANGES") == "sprung" {
+                    Task {
+                        try? await Task.sleep(for: .seconds(1))
+                        jump(to: "Ö 9", proxy: proxy)
+                    }
+                    return
+                }
+#endif
                 guard loaded, let first = highlightedTops.first else { return }
                 withAnimation { proxy.scrollTo(first, anchor: .center) }
             }
@@ -3451,7 +3477,7 @@ private struct SessionDetailView: View {
 
     private func load() async {
 #if DEBUG
-        if ratsDebugValue("RATSLOTSE_DEBUG_SESSION_CHANGES") == "1",
+        if ["1", "sprung"].contains(ratsDebugValue("RATSLOTSE_DEBUG_SESSION_CHANGES")),
            let fixture = Self.debugSessionWithChanges() {
             detail = fixture
             error = nil
@@ -3479,23 +3505,25 @@ private struct SessionDetailView: View {
           "location": "Alte Fleiwa, Industriestraße 1d, Sitzungssaal 1/2",
           "agenda_items": [
             {"item_number":"Ö 4","title":"Radverkehrskonzept für Oldenburg","is_public":1,"summary":"Der Ausschuss berät die nächsten Schritte für sichere Radverbindungen.","template_number":"25/0412","anlagen":[{"label":"Antrag der Fraktion (PDF)","url":"https://ratslotse.de"}]},
-            {"item_number":"Ö 7","title":"Sichere Querung an der Cloppenburger Straße","is_public":1,"summary":null,"dringlich":true,"anlagen":[]}
+            {"item_number":"Ö 7","title":"Sichere Querung an der Cloppenburger Straße","is_public":1,"summary":null,"dringlich":true,"anlagen":[]},
+            {"item_number":"Ö 9","title":"Tempo 30 vor allen Grundschulen (SPD-Fraktion vom 01.08.2026) - Bericht","is_public":1,"summary":null,"anlagen":[]}
           ],
           "decisions": [],
           "has_protocol": false,
           "url": "https://ratslotse.de",
           "agenda_changes": [{
             "changed_at": "2026-08-30T12:15:00+02:00",
-            "satz": "Ein TOP wurde ergänzt und eine Anlage aktualisiert.",
+            "satz": "Ein Punkt ist neu, bei einem Punkt hat sich die Behandlungsart geändert und die Anlagen zu einem Punkt haben sich geändert.",
             "zeilen": [
-              {"art":"new","label":"Ö 7","title":"Sichere Querung an der Cloppenburger Straße","nichtoeffentlich":false,"detail":"Neu auf die Tagesordnung gesetzt"},
-              {"art":"attachments","label":"Ö 4","title":"Radverkehrskonzept für Oldenburg","nichtoeffentlich":false,"detail":"Eine Anlage hinzugefügt"}
+              {"art":"new","label":"Neu · TOP Ö 7","title":"Sichere Querung an der Cloppenburger Straße","nichtoeffentlich":false,"detail":null,"top":"Ö 7","anlagen":[]},
+              {"art":"changed","label":"Behandlungsart geändert · TOP Ö 9","title":"Tempo 30 vor allen Grundschulen (SPD-Fraktion vom 01.08.2026)","nichtoeffentlich":false,"detail":"Beschlussantrag → Bericht","top":"Ö 9","anlagen":[]},
+              {"art":"attachments","label":"Neue Anlage · TOP Ö 4","title":"Radverkehrskonzept für Oldenburg","nichtoeffentlich":false,"detail":null,"top":"Ö 4","anlagen":[{"label":"Antrag der Fraktion (PDF)","url":"https://ratslotse.de"}]}
             ]
           }, {
             "changed_at": "2026-08-28T09:30:00+02:00",
             "satz": "Ein Punkt wurde entfernt.",
             "zeilen": [
-              {"art":"removed","label":"Ö 3","title":"Bericht der Verwaltung","nichtoeffentlich":false,"detail":null}
+              {"art":"removed","label":"Entfernt · TOP Ö 3","title":"Bericht der Verwaltung","nichtoeffentlich":false,"detail":null,"top":null,"anlagen":[]}
             ]
           }]
         }
@@ -3562,7 +3590,7 @@ private struct SessionDetailView: View {
             ForEach(Array(publicItems.enumerated()), id: \.element.id) { index, item in
                 SessionAgendaRow(
                     item: item,
-                    isHighlighted: highlightedTops.contains(item.itemNumber),
+                    isHighlighted: highlightedTops.contains(item.itemNumber) || jumpedTop == item.itemNumber,
                     isLive: running.contains(LiveStateText.itemKey(item.itemNumber)),
                     // Teilen MIT diesem Punkt: Wer den Link öffnet, landet in
                     // der Sitzung und direkt auf dieser Zeile.
@@ -3589,6 +3617,13 @@ private struct SessionDetailView: View {
             }
         }
         .ratsCard()
+    }
+
+    /// A tap in „Änderungen an der Tagesordnung": scroll to the item and mark it.
+    private func jump(to top: String, proxy: ScrollViewProxy) {
+        jumpedTop = top
+        Task { await model.reportUiEvent("agenda_change_jump") }
+        withAnimation { proxy.scrollTo(top, anchor: .center) }
     }
 
     private func shouldShowAgendaChanges(_ detail: SessionDetail) -> Bool {
@@ -3626,6 +3661,10 @@ private struct SessionDetailView: View {
 
 private struct AgendaChangesPanel: View {
     let changes: [AgendaChange]
+    /// Item numbers that have a row on this page.
+    let jumpable: Set<String>
+    let onJump: (String) -> Void
+    let openAttachment: (AgendaAttachment) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -3653,7 +3692,12 @@ private struct AgendaChangesPanel: View {
                         trailing: agendaChangeDateLabel(change.changedAt)
                     )
                     ForEach(Array(change.lines.enumerated()), id: \.offset) { _, line in
-                        AgendaChangeLineRow(line: line)
+                        AgendaChangeLineRow(
+                            line: line,
+                            jumpTarget: line.top.flatMap { jumpable.contains($0) ? $0 : nil },
+                            onJump: onJump,
+                            openAttachment: openAttachment
+                        )
                     }
                 }
             }
@@ -3664,43 +3708,87 @@ private struct AgendaChangesPanel: View {
 
 private struct AgendaChangeLineRow: View {
     let line: AgendaChangeLine
+    /// The item to jump to, if it has a row on this page.
+    let jumpTarget: String?
+    let onJump: (String) -> Void
+    let openAttachment: (AgendaAttachment) -> Void
 
     var body: some View {
         HStack(alignment: .top, spacing: 9) {
             RoundedRectangle(cornerRadius: 2, style: .continuous)
                 .fill(accent)
                 .frame(width: 3)
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(line.label)
-                        .font(RatsFont.body(12.5, weight: .semibold))
-                        .foregroundStyle(RatsColor.text)
-                        .strikethrough(isRemoved, color: RatsColor.muted)
-                    if line.isNonPublic {
-                        Text("nichtöffentlich")
-                            .font(RatsFont.mono(8.5, weight: .medium))
-                            .foregroundStyle(RatsColor.muted)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 3)
-                            .background(RatsColor.stage)
-                            .clipShape(Capsule())
+            VStack(alignment: .leading, spacing: 5) {
+                if let jumpTarget {
+                    Button { onJump(jumpTarget) } label: {
+                        HStack(alignment: .top, spacing: 6) {
+                            text
+                            RatsIcon(.chevronRight, size: 10)
+                                .foregroundStyle(RatsColor.muted)
+                                .padding(.top, 3)
+                        }
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(RatsPlainButtonStyle())
+                    .accessibilityElement(children: .combine)
+                    .accessibilityHint("Springt zum Punkt in der Tagesordnung")
+                } else {
+                    text.accessibilityElement(children: .combine)
                 }
-                Text(line.title)
-                    .font(RatsFont.body(12.5))
-                    .foregroundStyle(isRemoved ? RatsColor.muted : RatsColor.secondary)
-                    .strikethrough(isRemoved, color: RatsColor.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let detail = line.detail, !detail.isEmpty {
-                    Text(detail)
-                        .font(RatsFont.body(10.5))
-                        .foregroundStyle(RatsColor.muted)
-                        .fixedSize(horizontal: false, vertical: true)
+                ForEach(line.attachments) { attachment in
+                    Button { openAttachment(attachment) } label: {
+                        HStack(spacing: 6) {
+                            RatsIcon(.paperclip, size: 10)
+                            Text(attachment.label)
+                                .font(RatsFont.body(11, weight: .semibold))
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                        }
+                        .foregroundStyle(RatsColor.primary)
+                        .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(RatsPlainButtonStyle())
+                    .accessibilityLabel("Anlage öffnen: \(attachment.label)")
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .accessibilityElement(children: .combine)
+    }
+
+    private var text: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(line.label)
+                    .font(RatsFont.body(12.5, weight: .semibold))
+                    // Primary like the web: the head says that the line leads somewhere.
+                    .foregroundStyle(jumpTarget != nil ? RatsColor.primary : RatsColor.text)
+                    .strikethrough(isRemoved, color: RatsColor.muted)
+                if line.isNonPublic {
+                    Text("nichtöffentlich")
+                        .font(RatsFont.mono(8.5, weight: .medium))
+                        .foregroundStyle(RatsColor.muted)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(RatsColor.stage)
+                        .clipShape(Capsule())
+                }
+            }
+            Text(line.title)
+                .font(RatsFont.body(12.5))
+                .foregroundStyle(isRemoved ? RatsColor.muted : RatsColor.secondary)
+                .strikethrough(isRemoved, color: RatsColor.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.leading)
+            if let detail = line.detail, !detail.isEmpty {
+                Text(detail)
+                    .font(RatsFont.body(10.5))
+                    .foregroundStyle(RatsColor.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.leading)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var isRemoved: Bool { line.kind == "removed" }
