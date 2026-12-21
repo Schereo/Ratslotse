@@ -117,7 +117,7 @@ def test_betreff_bleibt_einzeilig_und_gekappt():
     lang = watcher._einzeilig("x" * 200)
     assert len(lang) <= 90 and lang.endswith("…")
 
-    title = watcher._titel_thema(_sitzung(), "Bäume\nund\tGrünflächen")
+    title = watcher._titel_themen(["Bäume\nund\tGrünflächen"])
     assert title == "„Bäume und Grünflächen“ kommt auf den Tisch"
 
 
@@ -219,21 +219,23 @@ def test_themen_mail_kennt_ergebnis_und_faellt_bei_fehler_zurueck(monkeypatch):
     assert len(push) <= 180 and "Hebesatz Grundsteuer B" in push
 
     # Contradiction between title suffix ("- Beschluss") and deliberation ("Kenntnisnahme"):
-    # stay silent about what happens that evening, keep the station sentence.
-    heute, kl, has_next = themen_mail.klartext_zeile(
+    # stay silent about what happens that evening, keep the stations.
+    spaeter = [{"date": "2026-12-21", "committee": "Rat", "result": "Kenntnisnahme", "is_public": 1}]
+    heute, ergebnis, has_next = themen_mail.klartext_zeile(
         title="Winterquartier prüfen - Beschluss",
         committee="Ausschuss für Allgemeine Angelegenheiten",
         session_date="2026-12-21",
         item_type="report",
         template_kind="Berichtsvorlage",
         this_delib="Kenntnisnahme",
-        earlier=[],
-        later=[{"date": "2026-12-21", "committee": "Rat", "result": "Kenntnisnahme", "is_public": 1}],
-        postponed=0,
+        later=spaeter,
         this_outcome=None,
     )
-    assert has_next is True and heute is None
-    assert kl == "Steht am selben Tag auch im Rat auf der Tagesordnung."
+    assert has_next is True and heute is None and ergebnis is None
+    assert themen_mail.stationen_zeilen(
+        committee="Ausschuss für Allgemeine Angelegenheiten", session_date="2026-12-21",
+        heute=heute, earlier=[], later=spaeter,
+    ) == [("Ausschuss Allgemeine Angelegenheiten", "21. Dez.", "jetzt"), ("Rat", "21. Dez.", "kommt")]
 
     # Glossary: never truncate mid-sentence; skip entries > 220 chars for the next match.
     begriff, text = themen_mail._glossar_begriff(["Ausfallbürgschaft im Teilhaushalt 09"]) or ("", "")

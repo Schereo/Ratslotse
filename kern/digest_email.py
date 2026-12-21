@@ -51,6 +51,9 @@ _LEISE = "#94a3b8"
 _LINIE = "#e2e8f0"
 _SEITE = "#eef4f9"     # Seiten-Grund hinter der Karte, nah an der App-Seite
 _RAHMEN = "#dbe5ee"    # Kartenrahmen, hsl(208 32% 89%)
+_TEXT_2 = "#475569"    # secondary text on a tinted box, where _GRAU gets too pale
+_TINT = "#eef5fb"      # primary tint behind the session tile
+_KASTEN = "#f6f8fa"    # quiet box: earlier decision, arguments
 
 # Die Mail-Helden: je Anlass eine 3D-Lotti-Szene (600×210, geliefert in 2×).
 # Wer eine Mail baut, wählt hier — nicht mit einem freien Dateinamen.
@@ -144,6 +147,98 @@ def meta(text: str) -> str:
         f"<div style='margin-top:3px;color:{_GRAU};font-size:13px;line-height:1.4'>"
         f"{_esc(text)}</div>"
     )
+
+
+#: Badge colours. Blue strengths, not green/red: those say how something ended.
+_PILLEN = {
+    "voll": f"background:{_BLAU};color:#ffffff",
+    "hell": "background:#dcebf7;color:#064f80",
+    "grau": f"background:#eef2f6;color:{_TEXT_2}",
+}
+
+
+def pille(text: str, art: str = "hell") -> str:
+    """Badge: ``voll`` for what gets decided, ``hell`` for what is on the way,
+    ``grau`` for what is only reported."""
+    return (
+        f"<span style='display:inline-block;{_PILLEN[art]};font-size:12px;font-weight:600;"
+        f"line-height:22px;padding:0 10px;border-radius:11px'>{_esc(text)}</span>"
+    )
+
+
+def terminkachel(monat: str, tag: str, titel: str, zeilen: list[str]) -> str:
+    """Calendar leaf plus who meets, when and where — the head of a session mail.
+
+    A table like ``kopfzeile``: Outlook knows neither flex nor gap.
+    """
+    unter = "<br>".join(_esc(z) for z in zeilen if z)
+    return (
+        "<table role='presentation' cellpadding='0' cellspacing='0' border='0' width='100%' "
+        f"style='width:100%;background:{_TINT};border-radius:14px'><tr>"
+        "<td width='58' style='padding:12px 0 12px 12px;vertical-align:middle'>"
+        "<div style='width:58px;background:#ffffff;border:1px solid #cfe0ee;border-radius:10px;"
+        "overflow:hidden;text-align:center'>"
+        f"<div style='background:{_BLAU};color:#ffffff;font-size:11px;font-weight:700;"
+        f"letter-spacing:.06em;line-height:18px'>{_esc(monat)}</div>"
+        f"<div style='font-size:24px;font-weight:700;line-height:32px;color:{_TEXT}'>{_esc(tag)}</div>"
+        "</div></td>"
+        "<td style='padding:12px 14px;vertical-align:middle'>"
+        f"<div style='font-size:19px;font-weight:700;line-height:1.25;color:{_TEXT}'>{_esc(titel)}</div>"
+        f"<div style='margin-top:2px;font-size:14px;line-height:1.4;color:{_TEXT_2}'>{unter}</div>"
+        "</td></tr></table>"
+    )
+
+
+def gruppenkopf(name: str, zaehler: str = "") -> str:
+    """Heading over a group of entries, with an honest count beside it."""
+    zahl = (f"<span style='font-size:13px;color:{_GRAU}'>&nbsp;&nbsp;{_esc(zaehler)}</span>"
+            if zaehler else "")
+    return (
+        f"<div style='margin-top:28px;border-bottom:2px solid {_BLAU};padding-bottom:6px'>"
+        f"<span style='font-size:16px;font-weight:700;color:{_BLAU}'>{_esc(name)}</span>{zahl}</div>"
+    )
+
+
+def stationen(zeilen: list[tuple[str, str, str]]) -> str:
+    """The way through the committees: ``(where, when, state)``, one row each.
+
+    ``state`` is ``war`` (grey dot), ``jetzt`` (blue dot, bold) or ``kommt``
+    (empty ring). The words carry the meaning, the dot only the position.
+    """
+    # Characters, not styled boxes: Outlook ignores border-radius, and an empty
+    # inline-block loses its line height without a doctype.
+    punkte = {
+        "war": "<span style='color:#94a3b8'>&#9679;</span>",
+        "jetzt": f"<span style='color:{_BLAU}'>&#9679;</span>",
+        "kommt": f"<span style='color:{_BLAU}'>&#9675;</span>",
+    }
+    html_ = ""
+    for wo, wann, stand in zeilen:
+        schrift = f"font-weight:600;color:{_TEXT}" if stand == "jetzt" else f"color:{_GRAU}"
+        zelle = f"font-size:13px;line-height:21px;vertical-align:top;{schrift}"
+        html_ += (
+            "<tr><td width='18' style='vertical-align:top;font-size:13px;line-height:21px'>"
+            f"{punkte[stand]}</td>"
+            f"<td style='{zelle}'>{_esc(wo)}</td>"
+            f"<td align='right' style='{zelle};white-space:nowrap;padding-left:12px'>{_esc(wann)}</td></tr>"
+        )
+    return (
+        "<table role='presentation' cellpadding='0' cellspacing='0' border='0' width='100%' "
+        f"style='width:100%;margin-top:12px'>{html_}</table>"
+    )
+
+
+def kasten(inhalt_html: str) -> str:
+    """Quiet box for what belongs to an entry but is not the news itself."""
+    return (
+        f"<div style='margin-top:12px;background:{_KASTEN};border-radius:10px;"
+        f"padding:10px 12px;font-size:13px;line-height:1.45;color:{_TEXT}'>{inhalt_html}</div>"
+    )
+
+
+def pfeil(text_html: str) -> str:
+    """Link text with an arrow that never stands alone on the next line."""
+    return f"{text_html}&nbsp;<span style='color:{_BLAU}'>&rarr;</span>"
 
 
 def gremium_abo_begruendung(committee: str, mit_aenderungs_schalter: bool = False) -> str:
@@ -242,7 +337,7 @@ def einzel_absatz(text_html: str) -> str:
     In a bundle every part already stands under its own heading ("… kommt auf
     den Tisch"); the sentence would say the same again, so ``buendel`` drops it.
     """
-    return f"<p data-einzeln style='margin:0 0 10px'>{text_html}</p>"
+    return f"<p data-einzeln style='margin:0 0 16px'>{text_html}</p>"
 
 
 def buendel(posten: list[dict]) -> str:

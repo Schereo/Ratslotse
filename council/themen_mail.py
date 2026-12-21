@@ -5,29 +5,26 @@ stored data — **no LLM calls in the mail path**. Everything here is best effor
 if any lookup fails, ``watcher._format_alert`` falls back to the plain agenda
 list so an alert is never lost and the cron never stops.
 
-Order per matched item:
-1. Kicker (number, kind of item, applicant) and title: the plain-language
-   headline of the card text, else the short title of the session page;
-   linked to the item page when ``punkt-seite`` is on, else to the session
-   at that TOP.
-2. What it is about (1–2 plain sentences): the card text
-   (``agenda_item_social``).
-   Summaries that only restate the title are skipped.
-3. Plain-language line ("Klartext"): what happens that evening and what comes
-   next, derived strictly from ``council.course.item_type``, template ``kind``,
-   committee role, ``council_deliberations`` and ``_vorlagen_wege``.
-4. Dafür / Dagegen: only when stored arguments pass ``arguments.zeigen``
-   (via ``store.item_arguments_view``), showing the single strongest dispute
-   with one statement per side (<= 200 chars) and an "Alle Argumente" link.
-5. At most one explained glossary term for the whole mail (``kern.glossar``),
-   printed in full when <= 220 characters.
-6. Main button and quiet council-info link, as before.
+Layout, top to bottom:
+1. One sentence naming the topics, then the session as a calendar tile.
+2. With several topics the items stand grouped under them; an item two topics
+   share stands once and names the other one.
+3. Per item: badge (what happens at this session), number, headline of the card
+   text (else the short title) linked to the item page, the card text
+   (``agenda_item_social``), at most one explained term per mail, the way
+   through the committees, the council's last weighty decision on the project,
+   and the strongest dispute when stored arguments pass ``arguments.zeigen``.
+4. Reports without a vote come last and short: half of the items in 27 real
+   mails were reports, and they stood above the one motion that mattered.
+5. Main button and quiet council-info link.
 """
 from __future__ import annotations
 
 import html
 import re
+from collections import Counter
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any
 
 from kern import digest_email, features, glossar
@@ -41,7 +38,7 @@ _BLAU = "#0764a6"
 _TEXT = "#0f172a"
 _GRAU = "#64748b"
 _LINIE = "#e2e8f0"
-_MONO = '"SF Mono",SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace'
+_TEXT_2 = "#475569"
 _GRUEN = "#15803d"
 _ROT = "#b91c1c"
 
@@ -49,6 +46,18 @@ _MONATE = (
     "Januar", "Februar", "März", "April", "Mai", "Juni",
     "Juli", "August", "September", "Oktober", "November", "Dezember",
 )
+
+_MONATE_KURZ = ("Jan.", "Feb.", "März", "Apr.", "Mai", "Juni",
+                "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez.")
+_WOCHENTAGE = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
+
+# What happens at this session, as the badge says it (``klartext_zeile``).
+_ENTSCHEIDUNG = "Wird entschieden"
+_BERICHT = "Bericht · keine Abstimmung"
+_KENNTNIS = "Zur Kenntnis"
+
+# Earlier stations shown before the rest is only counted.
+_MAX_FRUEHER = 3
 
 # Max length of a full glossary explanation; longer entries are skipped for
 # the next matching term instead of being truncated mid-sentence.
@@ -63,6 +72,14 @@ _EURO_NACH_RE = re.compile(
     r"(\d[\d.,]*(?:\s*(?:Mio\.|Mrd\.|Tsd\.))?)\s*(?:Euro|EUR)\b",
     re.IGNORECASE,
 )
+
+# The share of an amount that already carries its "€" in the same sentence.
+_EURO_DAVON_RE = re.compile(
+    r"(€[^.!?€]*\bdavon (?:rund |etwa |bis zu )?\d[\d.,]*) (Millionen|Milliarden|Mio\.|Mrd\.)"
+    r"(?= (?:aus|für|in|als|über|von|durch)\b)", re.IGNORECASE)
+_KURZ_EINHEIT = {"millionen": "Mio.", "mio.": "Mio.", "milliarden": "Mrd.", "mrd.": "Mrd."}
+# Amounts in already escaped text, set in bold.
+_BETRAG_RE = re.compile(r"(?:\d[\d.,]* (?:oder|bis) )?\d[\d.,]*(?: (?:Mio\.|Mrd\.|Tsd\.))? €")
 
 # Abbreviations that end with a dot and must NOT trigger a sentence split.
 _ABK_ENDE_RE = re.compile(
@@ -128,8 +145,12 @@ class ItemContext:
     href: str
     summary: str | None = None
     summary_source: str | None = None  # social | None
-    klartext: str | None = None  # stations only: where it was, where it goes
-    heute: str | None = None  # what happens at this session, short, for the kicker
+    klartext: str | None = None  # what neither badge nor stations can say
+    heute: str | None = None  # what happens at this session, short, for the badge
+    # (where, when, state) for ``digest_email.stationen``; empty when this
+    # session is the only one.
+    stationen: list[tuple[str, str, str]] = field(default_factory=list)
+    glossary: tuple[str, str] | None = None  # (term, short_explanation)
     # {id, text, date, href}: the council's latest weighty decision on the
     # project or organisation this item belongs to.
     last_decision: dict[str, Any] | None = None
@@ -143,8 +164,8 @@ class ItemContext:
     applicant: str | None = None
     # The plain-language headline the card text was written for.
     headline: str | None = None
-    # The reader's topics this item belongs to — set only when one mail carries
-    # several topics (``watcher._format_alert``). Names are user input.
+    # The reader's topics this item belongs to (``watcher._alert_kontext``).
+    # Names are user input.
     topics: list[str] = field(default_factory=list)
 
 
@@ -152,7 +173,6 @@ class ItemContext:
 class MailContext:
     """Resolved context for the whole N2 mail."""
     items: list[ItemContext] = field(default_factory=list)
-    glossary: tuple[str, str] | None = None  # (term, short_explanation)
 
 
 def _esc(text: str | None) -> str:
@@ -177,7 +197,8 @@ def euro_format(text: str) -> str:
     t = _EURO_MILLIARDEN_RE.sub(r"\1 Mrd. €", t)
     t = _EURO_TAUSEND_RE.sub(r"\1 Tsd. €", t)
     t = _EURO_NACH_RE.sub(r"\1 €", t)
-    return t
+    # "1,735 Mio. € für Investitionen, davon 1,685 Millionen aus Krediten"
+    return _EURO_DAVON_RE.sub(lambda m: f"{m[1]} {_KURZ_EINHEIT[m[2].lower()]} €", t)
 
 
 def _saetze(text: str) -> list[str]:
@@ -279,15 +300,46 @@ def item_href(ksinr: int, item_number: str, *, own_page: bool = True,
     return sitzung_href(ksinr, [item_number])
 
 
-def _im_gremium(committee: str) -> str:
-    name = " ".join((committee or "").split())
-    if not name:
-        return "im Gremium"
-    if ", " in name:
-        teile = [t.strip() for t in name.split(", ") if t.strip()]
-        if len(teile) == 2:
-            return f"im {teile[0]} und {teile[1]}"
-    return f"im {name}"
+def gremium_kurz(name: str | None) -> str:
+    """A committee name for a table row or a subject line.
+
+    ``course.short_committee`` alone drops the word "Ausschuss", which reads
+    well on a chip but not in "Verkehr entscheidet am 14. Dezember".
+    """
+    voll = " ".join((name or "").split())
+    kurz = course.short_committee(voll)
+    if kurz == "Rat" or " " not in voll:
+        return kurz if kurz == "Rat" else voll
+    if voll.startswith("Betriebsausschuss"):
+        return "Betriebsausschuss " + kurz.removeprefix("Betrieb ")
+    if voll.startswith("Ausschuss für Finanzen"):
+        return "Finanzausschuss"
+    return f"Ausschuss {kurz}" if voll.startswith("Ausschuss für") else voll
+
+
+def _datum_kurz(iso: str, bezug: str) -> str:
+    """``2. Dez.``, with the year only when it is not the session's."""
+    try:
+        jahr, monat, tag = (int(x) for x in iso[:10].split("-"))
+        text = f"{tag}. {_MONATE_KURZ[monat - 1]}"
+    except (ValueError, IndexError):
+        return iso
+    return text if iso[:4] == bezug[:4] else f"{text} {jahr}"
+
+
+def _kachel(session: Any) -> str:
+    """The session as a calendar tile: date, committee, weekday, time, place."""
+    iso = str(session.session_date or "")[:10]
+    zeit = f"{session.session_time} Uhr" if getattr(session, "session_time", None) else ""
+    # "Kulturzentrum PFL, Peterstraße 3, Veranstaltungssaal": house and street.
+    ort = ", ".join([t.strip() for t in (getattr(session, "location", "") or "").split(",")][:2])
+    try:
+        tag = date.fromisoformat(iso)
+    except ValueError:
+        return f"<p style='margin:0'><b>{_esc(session.committee)}</b>, {_esc(iso)} {_esc(zeit)}</p>"
+    wann = _WOCHENTAGE[tag.weekday()] + (f", {zeit}" if zeit else "")
+    return digest_email.terminkachel(
+        _MONATE_KURZ[tag.month - 1].rstrip(".").upper(), str(tag.day), session.committee, [wann, ort])
 
 
 def _stationen_trennen(
@@ -393,18 +445,15 @@ def klartext_zeile(
     item_type: str,
     template_kind: str | None,
     this_delib: str | None,
-    earlier: list[dict],
     later: list[dict],
-    postponed: int,
     this_outcome: str | None,
     next_on_agenda: dict | None = None,
 ) -> tuple[str | None, str | None, bool]:
-    """Build what happens tonight and the stations line strictly from data.
+    """Build what happens at this session strictly from data.
 
-    Returns ``(heute, stationen, has_next_station)``: ``heute`` is a short
-    label for the kicker ("Wird entschieden"), ``stationen`` the sentence
-    about where the item was before and goes next. Never guesses where data is
-    silent or contradictory. Respects recorded outcomes so a rejected or
+    Returns ``(heute, ergebnis, has_next)``: ``heute`` is the badge ("Wird
+    entschieden"), ``ergebnis`` a sentence when the item already has an
+    outcome. Never guesses where data is silent or contradictory. Respects recorded outcomes so a rejected or
     postponed item is never presented as decided.
     """
     is_rat = course.short_committee(committee) == "Rat"
@@ -434,17 +483,11 @@ def klartext_zeile(
             return None, " ".join(saetze), True
         return None, (" ".join(saetze) or None), False
 
-    # Filter later stations: keep deciding stations or public stations.
-    entscheidung_spaeter = next(
-        (s for s in later if "entscheid" in (s.get("result") or "").lower()),
-        None,
-    )
-    naechste_oeff = next((s for s in later if s.get("is_public") != 0), None)
-    naechste = entscheidung_spaeter or naechste_oeff
+    entscheidung_spaeter = any(_entscheidet(s) for s in later)
 
     # When the agenda title suffix (Beschluss vs. Bericht) contradicts the
     # deliberation kind (Kenntnisnahme vs. Entscheidung), stay silent on what
-    # happens that evening and keep only the station sentence.
+    # happens that evening; the stations still show.
     titel_beschluss = bool(course.DECISION_SUFFIX_RE.search(titel_sauber))
     titel_bericht = bool(course.REPORT_SUFFIX_RE.search(titel_sauber))
     widerspruch = (
@@ -462,21 +505,21 @@ def klartext_zeile(
             if "vorberat" in delib_low:
                 teile.append("Vorberatung" if is_rat else "Ausschuss empfiehlt")
             elif "kenntnis" in delib_low:
-                teile.append("Zur Kenntnis")
+                teile.append(_KENNTNIS)
             elif entscheidung_spaeter and not is_rat:
                 teile.append("Ausschuss empfiehlt")
             else:
-                teile.append("Wird entschieden")
+                teile.append(_ENTSCHEIDUNG)
         elif item_type == "preliminary":
             if "vorberat" in delib_low:
                 teile.append("Vorberatung" if is_rat else "Ausschuss empfiehlt")
             elif "kenntnis" in delib_low:
-                teile.append("Zur Kenntnis")
+                teile.append(_KENNTNIS)
             else:
                 teile.append("Vorberatung")
         elif item_type == "report":
             if "entscheid" in delib_low:
-                teile.append("Wird entschieden")
+                teile.append(_ENTSCHEIDUNG)
             elif "vorberat" in delib_low:
                 teile.append("Vorberatung")
             elif (
@@ -484,77 +527,71 @@ def klartext_zeile(
                 or (not delib_low and (kind_low.startswith(("bericht", "personalbericht"))
                                        or titel_bericht))
             ):
-                teile.append("Bericht · keine Abstimmung")
+                teile.append(_BERICHT)
         elif item_type == "motion":
             # Only state what the deliberation data says; never restate the
             # applicant/type from the title, and never say "keine Abstimmung"
             # from an attached Berichtsvorlage's Kenntnisnahme.
             if "entscheid" in delib_low:
-                teile.append("Wird entschieden")
+                teile.append(_ENTSCHEIDUNG)
             elif "vorberat" in delib_low:
                 teile.append("Vorberatung" if is_rat else "Ausschuss empfiehlt")
         else:
             if "entscheid" in delib_low:
-                teile.append("Wird entschieden")
+                teile.append(_ENTSCHEIDUNG)
             elif "vorberat" in delib_low:
                 teile.append("Vorberatung" if is_rat else "Ausschuss empfiehlt")
             elif "kenntnis" in delib_low:
-                teile.append("Bericht · keine Abstimmung")
+                teile.append(_BERICHT)
 
-    heute = teile[0] if teile else None
-    teile = []
+    return (teile[0] if teile else None), None, bool(_kommende(later))
 
-    # B. What comes next (later station).
-    has_next = False
-    if naechste:
-        has_next = True
-        wo = _im_gremium(naechste["committee"])
-        selber_tag = naechste["date"] == session_date
-        if naechste is entscheidung_spaeter:
-            if selber_tag:
-                teile.append(f"Entschieden wird noch am selben Tag {wo}.")
-            else:
-                teile.append(f"Entschieden wird {wo} am {_datum(naechste['date'])}.")
-        else:
-            if selber_tag:
-                teile.append(f"Steht am selben Tag auch {wo} auf der Tagesordnung.")
-            else:
-                teile.append(f"Weiter geht es {wo} am {_datum(naechste['date'])}.")
 
-    # C. Postponed history or earlier station (when no later station crowds the line).
-    if postponed > 0:
-        vertagt_st = [s for s in earlier if s.get("outcome") == "postponed"]
-        mal = {1: "einmal", 2: "zweimal", 3: "dreimal"}.get(postponed, f"{postponed}-mal")
-        if postponed == 1 and vertagt_st:
-            teile.append(f"War am {_datum(vertagt_st[-1]['date'])} bereits vertagt.")
-        else:
-            teile.append(f"War bereits {mal} vertagt.")
-    elif earlier and not has_next:
-        letzte = earlier[-1]
-        wo = _im_gremium(letzte["committee"])
-        selber_tag = letzte["date"] == session_date
-        o = letzte.get("outcome")
-        if o == "postponed":
-            teile.append(f"Am {_datum(letzte['date'])} {wo} vertagt.")
-        elif o == "rejected":
-            teile.append(f"Am {_datum(letzte['date'])} {wo} abgelehnt.")
-        elif o == "accepted" and "vorberat" in (letzte.get("result") or "").lower():
-            teile.append(f"Am {_datum(letzte['date'])} {wo} empfohlen.")
-        elif "vorberat" in (letzte.get("result") or "").lower():
-            vorb = [s for s in earlier if "vorberat" in (s.get("result") or "").lower()]
-            if len(vorb) >= 2:
-                teile.append(f"Vorberaten in {len(vorb)} Ausschüssen, zuletzt am {_datum(vorb[-1]['date'])}.")
-            elif selber_tag:
-                teile.append(f"Zuvor am selben Tag {wo} vorberaten.")
-            else:
-                teile.append(f"Vorberaten {wo} am {_datum(letzte['date'])}.")
-        else:
-            if selber_tag:
-                teile.append(f"Zuvor am selben Tag {wo}.")
-            else:
-                teile.append(f"Zuvor {wo} am {_datum(letzte['date'])}.")
+def _entscheidet(station: dict) -> bool:
+    return "entscheid" in (station.get("result") or "").lower()
 
-    return heute, (" ".join(teile) or None), has_next
+
+def _kommende(later: list[dict]) -> list[dict]:
+    """Later stations worth naming: public ones, and whoever decides."""
+    return [s for s in later if s.get("is_public") != 0 or _entscheidet(s)]
+
+
+def stationen_zeilen(
+    *, committee: str, session_date: str, heute: str | None,
+    earlier: list[dict], later: list[dict],
+) -> list[tuple[str, str, str]]:
+    """The way through the committees as rows; empty when there is only tonight."""
+    kommend = _kommende(later)
+    if not earlier and not kommend:
+        return []
+
+    def zeile(st: dict, stand: str) -> tuple[str, str, str]:
+        name = gremium_kurz(st["committee"])
+        if stand == "kommt":
+            name += " entscheidet" if _entscheidet(st) else ""
+        elif st.get("outcome") in ("postponed", "rejected"):
+            name += f" · {ERGEBNIS_WORT[st['outcome']]}"
+        elif st.get("outcome") == "accepted" and "vorberat" in (st.get("result") or "").lower():
+            name += " · empfohlen"
+        return name, _datum_kurz(st["date"], session_date), stand
+
+    zeilen: list[tuple[str, str, str]] = []
+    mehr = len(earlier) - _MAX_FRUEHER
+    if mehr > 0:
+        zeilen.append(("eine Beratung davor" if mehr == 1 else f"{mehr} Beratungen davor", "", "war"))
+    zeilen += [zeile(st, "war") for st in earlier[-_MAX_FRUEHER:]]
+    zeilen.append((gremium_kurz(committee) + (" entscheidet" if heute == _ENTSCHEIDUNG else ""),
+                   _datum_kurz(session_date, session_date), "jetzt"))
+    return zeilen + [zeile(st, "kommt") for st in kommend]
+
+
+def _vertagt_satz(postponed: int, earlier: list[dict]) -> str | None:
+    """How often the item was postponed, unless the rows already show each time."""
+    sichtbar = sum(1 for s in earlier[-_MAX_FRUEHER:] if s.get("outcome") == "postponed")
+    if postponed <= sichtbar:
+        return None
+    mal = {1: "einmal", 2: "zweimal", 3: "dreimal"}.get(postponed, f"{postponed}-mal")
+    return f"War bereits {mal} vertagt."
 
 
 def _waehle_aussage(aussagen: list[dict]) -> dict | None:
@@ -641,8 +678,8 @@ def _letzte_entscheidung(d: dict | None, gezeigt: set[int]) -> dict[str, Any] | 
     else:
         titel = course.strip_result(d.get("title") or "") or (d.get("title") or "")
         text = f"{titel}: {ERGEBNIS_WORT.get(d.get('outcome') or '', 'entschieden')}."
-    jahr = str(d.get("date") or "")[:4]
-    return {"id": d["id"], "text": text, "date": f"{_datum(d.get('date'))} {jahr}".strip(),
+    # Always with the year: up to twelve months back crosses the turn of the year.
+    return {"id": d["id"], "text": text, "date": _datum_kurz(str(d.get("date") or ""), ""),
             "href": decision_href(int(d["id"]))}
 
 
@@ -721,7 +758,6 @@ def kontext_laden(
             decision_outcomes = {}
 
     resolved: list[ItemContext] = []
-    glossar_texte: list[str] = []
     gezeigt: set[int] = set()  # a decision is told once per mail
 
     for num in item_numbers:
@@ -793,19 +829,23 @@ def kontext_laden(
             this_outcome=this_outcome,
         )
 
+        datum = str(session.session_date or "")[:10]
         heute, klartext, has_next = klartext_zeile(
             title=raw_title,
             committee=str(session.committee or ""),
-            session_date=str(session.session_date or "")[:10],
+            session_date=datum,
             item_type=typ,
             template_kind=(vorlage or {}).get("kind"),
             this_delib=this_delib,
-            earlier=earlier,
             later=later,
-            postponed=postponed,
             this_outcome=this_outcome,
             next_on_agenda=next_on_agenda,
         )
+        weg: list[tuple[str, str, str]] = []
+        if not this_outcome:
+            weg = stationen_zeilen(committee=str(session.committee or ""), session_date=datum,
+                                   heute=heute, earlier=earlier, later=later)
+            klartext = _vertagt_satz(postponed, earlier)
 
         letzte = None
         ziel = (vorlage or {}).get("kvonr") or kvonr
@@ -835,6 +875,7 @@ def kontext_laden(
             summary_source=summary_source,
             klartext=klartext,
             heute=heute,
+            stationen=weg,
             last_decision=letzte,
             has_next_station=has_next,
             dispute=dispute,
@@ -845,11 +886,33 @@ def kontext_laden(
         ))
         # Only what the reader sees: a term from the official title that the
         # headline replaced would be explained without appearing in the mail.
-        glossar_texte.append(resolved[-1].headline or resolved[-1].short_title or clean_title)
-        if summary:
-            glossar_texte.append(summary)
+        resolved[-1].glossary = _glossar_begriff([_titel(resolved[-1]), summary or ""])
 
-    return MailContext(items=resolved, glossary=_glossar_begriff(glossar_texte))
+    return MailContext(items=resolved)
+
+
+def _titel(it: ItemContext) -> str:
+    titel = it.headline or it.short_title or it.title
+    if it.heute != _BERICHT:
+        return titel
+    # The badge already says "Bericht"; the official title need not repeat it.
+    return re.sub(r"\s+[-–]\s+(?:mündlicher )?Bericht$", "", titel) or titel
+
+
+def _link(it: ItemContext, groesse: int, gewicht: int) -> str:
+    return (f"<a href='{_esc(digest_email.absolut(it.href))}' style='color:{_TEXT};"
+            f"text-decoration:none;font-size:{groesse}px;font-weight:{gewicht};line-height:1.3'>"
+            f"{digest_email.pfeil(_esc(_titel(it)))}</a>")
+
+
+def _fett(text: str) -> str:
+    """Escape, then set euro amounts in bold — what the eye looks for first."""
+    return _BETRAG_RE.sub(lambda m: f"<b style='white-space:nowrap'>{m[0]}</b>", _esc(text))
+
+
+def _zeile(text_html: str, abstand: int = 8) -> str:
+    return (f"<div style='margin-top:{abstand}px;color:{_GRAU};font-size:13px;line-height:1.45'>"
+            f"{text_html}</div>")
 
 
 def _dispute_html(dispute: dict[str, Any], href: str) -> str:
@@ -862,141 +925,222 @@ def _dispute_html(dispute: dict[str, Any], href: str) -> str:
         )
 
     frage = (
-        f"<div style='font-weight:600;margin-bottom:2px'>{_esc(dispute['question'])}</div>"
+        f"<div style='font-weight:600'>{_esc(dispute['question'])}</div>"
         if dispute.get("question") else ""
     )
-    mehr = (
-        f"<div style='margin-top:5px'>"
-        f"<a href='{_esc(digest_email.absolut(href))}' "
-        f"style='color:{_BLAU};text-decoration:underline;font-size:13px'>Alle Argumente</a></div>"
-    )
-    return (
-        f"<div style='margin-top:12px;padding-left:12px;border-left:2px solid {_LINIE};"
-        f"font-size:13px;line-height:1.45'>"
+    return digest_email.kasten(
         f"{frage}"
         f"{_seite('Dafür', _GRUEN, dispute['pro'])}"
         f"{_seite('Dagegen', _ROT, dispute['contra'])}"
-        f"{mehr}</div>"
+        f"<div style='margin-top:5px'><a href='{_esc(digest_email.absolut(href))}' "
+        f"style='color:{_BLAU};font-weight:600;text-decoration:none'>Alle Argumente &rarr;</a></div>"
     )
 
 
-def _kicker(it: ItemContext) -> str:
-    """The quiet line above the title: what happens at this session, in plain
-    words, then the item number.
+def _entscheidung_html(ld: dict[str, Any]) -> str:
+    return digest_email.kasten(
+        f"<div style='color:{_TEXT_2}'>Zuletzt im Rat entschieden · {_esc(ld['date'])}</div>"
+        f"<a href='{_esc(digest_email.absolut(ld['href']))}' style='color:{_TEXT};text-decoration:none'>"
+        f"{_esc(ld['text'])} <span style='color:{_BLAU};font-weight:600;white-space:nowrap'>"
+        "Beschluss &rarr;</span></a>"
+    )
 
-    A Dringlichkeitsantrag is named for what
-    it is; "DZT 1" is a number we assign ourselves.
+
+def _auch_zu(namen: list[str]) -> str:
+    """The other topics an item belongs to, besides the one it stands under."""
+    if not namen:
+        return ""
+    # Three or more names turn the line into a list nobody reads.
+    if len(namen) >= 3:
+        return _zeile(f"Auch zu {len(namen)} weiteren deiner Themen")
+    wort = "deinem Thema" if len(namen) == 1 else "deinen Themen"
+    return _zeile(f"Auch zu {wort} {_und(namen)}")
+
+
+def _und(namen: list[str]) -> str:
+    return " und ".join(f"<b>{_esc(n)}</b>" for n in namen)
+
+
+def _abzeichen(it: ItemContext) -> tuple[str, str]:
+    """``(badge, line under the title)``: what happens tonight, and whose motion.
+
+    The kind of paper stands in the badge only where the data is silent about
+    tonight; otherwise it moves down to the applicant.
     """
-    dringlich = ist_dringlichkeitsantrag(it.item_number)
+    art = "Dringlichkeitsantrag" if ist_dringlichkeitsantrag(it.item_number) else (it.type_label or "")
     # "FDP-Antrag" only repeats the kind; "Herrn" is the case the title used.
     wer = (it.applicant or "").replace(" Herrn ", " Herr ")
     if wer.endswith("-Antrag"):
         wer = ""
-    if dringlich:
-        teile = ["Dringlichkeitsantrag", wer, it.heute or ""]
-    elif wer:
-        teile = [it.type_label or "", wer, it.heute or "", it.item_number]
-    else:
-        # What happens tonight says more than the kind of paper; the kind
-        # stands in where the data is silent about tonight.
-        teile = [it.heute or it.type_label or "", it.item_number]
-    return " · ".join(t for t in teile if t)
+    text = it.heute or art
+    farbe = {_ENTSCHEIDUNG: "voll", _BERICHT: "grau", _KENNTNIS: "grau"}.get(it.heute or "", "hell")
+    unter = " · ".join(t for t in (art if it.heute and "antrag" in art.lower() else "", wer) if t)
+    return (digest_email.pille(text, farbe) if text else ""), unter
 
 
-def _punkt_html(it: ItemContext) -> str:
-    """One agenda item: kicker, short title, what it is about, what happens."""
-    # The number never breaks across lines ("Ö" / "15.5").
-    nr = _esc(it.item_number)
-    kicker = _esc(_kicker(it)).replace(nr, f"<span style='white-space:nowrap'>{nr}</span>")
-    bloecke = [
-        f"<div style='font-family:{_MONO};font-size:11px;letter-spacing:.08em;"
-        f"text-transform:uppercase;color:{_GRAU}'>{kicker}</div>",
-        f"<div style='margin-top:5px'><a href='{_esc(digest_email.absolut(it.href))}' "
-        f"style='color:{_TEXT};text-decoration:none;font-size:17px;font-weight:700;"
-        f"line-height:1.3'>{_esc(it.headline or it.short_title or it.title)}</a></div>",
+def _rand(oben: int | None) -> str:
+    """Space above an entry; ``None`` = a hairline to the one before."""
+    return (f"margin-top:{oben}px" if oben is not None
+            else f"margin-top:20px;padding-top:18px;border-top:1px solid {_LINIE}")
+
+
+def _punkt_html(it: ItemContext, *, oben: int | None, auch: list[str],
+                glossar_eintrag: tuple[str, str] | None) -> str:
+    """One agenda item in full."""
+    pille, unter = _abzeichen(it)
+    # "DZT 1" is a number we assign ourselves; nobody can look it up.
+    nr = "" if ist_dringlichkeitsantrag(it.item_number) else it.item_number
+    teile = [
+        "<table role='presentation' cellpadding='0' cellspacing='0' border='0' width='100%' "
+        f"style='width:100%'><tr><td>{pille}</td>"
+        f"<td align='right' style='font-size:12px;color:{_GRAU};white-space:nowrap'>{_esc(nr)}</td>"
+        "</tr></table>",
+        f"<div style='margin-top:8px;line-height:1.3'>{_link(it, 18, 700)}</div>",
     ]
+    if unter:
+        teile.append(_zeile(_esc(unter), 3))
     if it.summary:
-        bloecke.append(
-            f"<div style='margin-top:6px;font-size:15px;line-height:1.5'>{_esc(it.summary)}</div>")
+        teile.append(
+            f"<div style='margin-top:6px;font-size:15px;line-height:1.5'>{_fett(it.summary)}</div>")
+    if glossar_eintrag:
+        begriff, erklaerung = glossar_eintrag
+        teile.append(_zeile(f"<b>{_esc(begriff)}:</b> {_esc(erklaerung)}"))
     if it.klartext:
-        bloecke.append(
-            f"<div style='margin-top:8px;color:{_GRAU};font-size:13px;line-height:1.45'>"
-            f"{_esc(it.klartext)}</div>")
+        teile.append(_zeile(_esc(it.klartext)))
+    if it.stationen:
+        teile.append(digest_email.stationen(it.stationen))
     if it.last_decision:
-        ld = it.last_decision
-        bloecke.append(
-            f"<div style='margin-top:12px;padding-left:12px;border-left:2px solid {_LINIE};"
-            f"font-size:13px;line-height:1.45'>"
-            f"<div style='font-weight:600;margin-bottom:2px'>"
-            f"Zuletzt im Rat entschieden, {_esc(ld['date'])}</div>"
-            f"<a href='{_esc(digest_email.absolut(ld['href']))}' "
-            f"style='color:{_TEXT};text-decoration:underline'>{_esc(ld['text'])}</a></div>")
+        teile.append(_entscheidung_html(it.last_decision))
     if it.dispute:
-        bloecke.append(_dispute_html(it.dispute, it.href))
-    if it.topics:
-        # Three or more names turn the line into a list nobody reads.
-        if len(it.topics) >= 3:
-            zeile = f"{len(it.topics)} deiner Themen"
-        else:
-            wort = "Dein Thema" if len(it.topics) == 1 else "Deine Themen"
-            zeile = f"{wort}: {_esc(', '.join(it.topics))}"
-        bloecke.append(
-            f"<div style='margin-top:8px;color:{_GRAU};font-size:13px;line-height:1.45'>"
-            f"{zeile}</div>")
-    return (f"<div style='margin-top:18px;padding-top:16px;border-top:1px solid {_LINIE}'>"
-            f"{''.join(bloecke)}</div>")
+        teile.append(_dispute_html(it.dispute, it.href))
+    teile.append(_auch_zu(auch))
+    rand = _rand(oben)
+    return f"<div style='{rand}'>{''.join(teile)}</div>"
+
+
+def _nur_bericht(it: ItemContext) -> bool:
+    """A report that ends here: nothing decided, nothing to follow."""
+    return it.heute == _BERICHT and not (it.has_next_station or it.dispute or it.last_decision)
+
+
+def _berichte_html(berichte: list[ItemContext], *, oben: int | None, auch: dict[str, list[str]]) -> str:
+    """Reports without a vote: title and one sentence each, under one badge."""
+    n = len(berichte)
+    rand = _rand(oben)
+    kopf = digest_email.pille(_BERICHT if n == 1 else f"{n} Berichte · keine Abstimmung", "grau")
+    zeilen = ""
+    for it in berichte:
+        satz = (_saetze(it.summary or "") or [""])[0]
+        zeilen += (
+            f"<div style='margin-top:12px;line-height:1.35'>{_link(it, 15, 600)}"
+            + (f"<div style='margin-top:3px;font-size:14px;line-height:1.45;color:{_TEXT_2}'>"
+               f"{_fett(satz)}</div>" if satz else "")
+            + _auch_zu(auch.get(it.item_number, [])) + "</div>"
+        )
+    return f"<div style='{rand}'>{kopf}{zeilen}</div>"
+
+
+def gruppieren(items: list[ItemContext]) -> list[tuple[str, list[ItemContext]]]:
+    """Items under the reader's topics: ``[(topic, items)]``, each item once.
+
+    An item two topics share goes under the one with more items in this mail,
+    so topics that overlap do not fall apart into groups of one. A single
+    group without a name when there is nothing to tell apart. Groups that hold
+    more than reports come first.
+    """
+    if len({n for it in items for n in it.topics}) < 2 or len({tuple(it.topics) for it in items}) < 2:
+        return [("", items)]
+    haeufig = Counter(n for it in items for n in it.topics)
+    gruppen: dict[str, list[ItemContext]] = {}
+    for it in items:
+        gruppen.setdefault(max(it.topics, key=lambda n: haeufig[n], default=""), []).append(it)
+    return sorted(gruppen.items(), key=lambda g: all(_nur_bericht(it) for it in g[1]))
+
+
+def _intro(ctx: MailContext) -> str:
+    """Why the mail came: the topics by name, as long as the names stay readable."""
+    namen = list(dict.fromkeys(n for it in ctx.items for n in it.topics))
+    n = len(ctx.items)
+    punkte = "steht ein Punkt" if n == 1 else f"stehen {n} Punkte"
+    if len(namen) == 1:
+        wem = f"deinem Thema {_und(namen)}"
+    elif len(namen) == 2:
+        wem = f"deinen Themen {_und(namen)}"
+    else:
+        wem = f"{len(namen)} deiner Themen" if namen else "deinen Themen"
+    return f"Zu {wem} {punkte} auf der Tagesordnung."
+
+
+def titel(session: Any, ctx: MailContext) -> str:
+    """Subject and push title: topic first, then who decides when.
+
+    "entscheidet" only when every topic in the subject has an item that gets
+    decided — otherwise it promises a vote to a topic that is only reported on.
+    """
+    namen = list(dict.fromkeys(n for it in ctx.items for n in it.topics))
+    entschieden = {n for it in ctx.items if it.heute == _ENTSCHEIDUNG for n in it.topics}
+    was = " und ".join(namen) if len(namen) <= 2 else f"{len(namen)} deiner Themen"
+    wer, wann = gremium_kurz(session.committee), _datum(session.session_date)
+    if namen and entschieden == set(namen):
+        return f"{was}: {wer} entscheidet am {wann}"
+    return f"{was or 'Dein Thema'}: am {wann} im {wer}"
 
 
 def render_body(session: Any, ctx: MailContext) -> str:
     """Render the enriched N2 HTML body without raw newlines (safe for
-    ``white-space:pre-wrap`` in standalone mails and bundles).
+    ``white-space:pre-wrap`` in standalone mails and bundles)."""
+    # Reports are cut to one sentence where they would crowd out the rest;
+    # a mail that has nothing but one or two of them shows them in full.
+    kurz = [it for it in ctx.items if _nur_bericht(it)]
+    if len(kurz) == len(ctx.items) and len(kurz) <= 2:
+        kurz = []
+    kurz_nr = {it.item_number for it in kurz}
 
-    One block per item instead of a bullet list: with a sentence and a status
-    line under each title, bullets made three text sizes hang off one indent.
-    The title is the short one from the session page, the kind of item stands
-    in the kicker above it — the long official title repeated both.
+    teile = [digest_email.einzel_absatz(_intro(ctx)), _kachel(session)]
+    erklaert = False
+    for name, items in gruppieren(ctx.items):
+        if name:
+            teile.append(digest_email.gruppenkopf(
+                name, "1 Punkt" if len(items) == 1 else f"{len(items)} Punkte"))
+            auch = {it.item_number: [n for n in it.topics if n != name] for it in items}
+        else:
+            auch = {}
+        # Under a group heading the first item stands closer than under the tile.
+        oben = 14 if name else 22
+        voll = [it for it in items if it.item_number not in kurz_nr]
+        for i, it in enumerate(voll):
+            # One explained term per mail, at the first item that uses it.
+            eintrag = None if erklaert else it.glossary
+            erklaert = erklaert or bool(eintrag)
+            teile.append(_punkt_html(it, oben=oben if i == 0 else None, auch=auch.get(it.item_number, []),
+                                     glossar_eintrag=eintrag))
+        berichte = [it for it in items if it.item_number in kurz_nr]
+        if berichte:
+            teile.append(_berichte_html(berichte, oben=None if voll else oben, auch=auch))
+    teile.append(digest_email.knopf(sitzung_href(int(session.ksinr)), "Ganze Tagesordnung ansehen"))
+    teile.append(digest_email.nebenlink(_esc(session.url), "Im Ratsinformationssystem öffnen"))
+    return "".join(teile)
+
+
+def push_kurz(session: Any, item_numbers: list[str], limit: int = 180,
+              ctx: MailContext | None = None) -> str:
+    """Short plain-text push preview.
+
+    With ``ctx`` the push title already names committee and date, so the text
+    only adds the time and the headlines; without it, it says all of it.
     """
-    wann = _datum(session.session_date)
-    if getattr(session, "session_time", None):
-        wann += f", {_esc(session.session_time)} Uhr"
-    # One sentence before the session line: the mail otherwise opens with a
-    # committee name and a date and never says why it came.
-    n = len(ctx.items)
-    intro = ("Zu deinen Themen steht ein Punkt auf der Tagesordnung:" if n == 1
-             else f"Zu deinen Themen stehen {n} Punkte auf der Tagesordnung:")
-    kopf = (
-        f"{digest_email.einzel_absatz(intro)}"
-        f"<p style='margin:0'><b>{_esc(session.committee)}</b>, {wann}</p>"
-    )
-
-    glossar_block = ""
-    if ctx.glossary:
-        begriff, erklaerung = ctx.glossary
-        glossar_block = (
-            f"<div style='margin-top:18px;padding-top:14px;border-top:1px solid {_LINIE};"
-            f"color:{_GRAU};font-size:13px;line-height:1.45'>"
-            f"<b>{_esc(begriff)}:</b> {_esc(erklaerung)}</div>"
+    zeit = f"{session.session_time} Uhr" if getattr(session, "session_time", None) else ""
+    if ctx is not None:
+        # What gets decided first: the preview is cut off after two lines.
+        folge = sorted(ctx.items, key=_nur_bericht)
+        text = (f"{zeit}: " if zeit else "") + " · ".join(_titel(it) for it in folge)
+    else:
+        item_map = {i.item_number: i for i in session.agenda_items}
+        wann = _datum(session.session_date) + (f", {zeit}" if zeit else "")
+        punkte = " · ".join(
+            f"TOP {num} — {item_map[num].title if num in item_map else num}"
+            for num in item_numbers
         )
-
-    return (
-        kopf
-        + "".join(_punkt_html(it) for it in ctx.items)
-        + glossar_block
-        + digest_email.knopf(sitzung_href(int(session.ksinr)), "Tagesordnung ansehen")
-        + digest_email.nebenlink(_esc(session.url), "Im Ratsinformationssystem öffnen")
-    )
-
-
-def push_kurz(session: Any, item_numbers: list[str], limit: int = 180) -> str:
-    """Short plain-text push preview — stays as compact as before enrichment."""
-    item_map = {i.item_number: i for i in session.agenda_items}
-    wann = _datum(session.session_date)
-    if getattr(session, "session_time", None):
-        wann += f", {session.session_time} Uhr"
-    punkte = " · ".join(
-        f"TOP {num} — {item_map[num].title if num in item_map else num}"
-        for num in item_numbers
-    )
-    text = euro_format(f"{session.committee} am {wann}: {punkte}")
-    text = " ".join(text.split())
+        text = f"{session.committee} am {wann}: {punkte}"
+    text = " ".join(euro_format(text).split())
     return (text[: limit - 1].rstrip() + "…") if len(text) > limit else text
