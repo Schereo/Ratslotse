@@ -144,6 +144,18 @@ FEATURES: dict[str, Feature] = {
                     "Verstoß mehr; dann ist das Nachfassen der Normalweg.",
         docs="frag-den-rat#nachfassen",
     ),
+    "anlagen-stellen": Feature(
+        key="anlagen-stellen",
+        description="Die Gründliche Recherche sucht in Anlagen über den ganzen Text: Stellen "
+                    "mit Seite und Kapitel statt der ersten Seiten jeder Anlage, und das "
+                    "Nachfassen kann in einer Anlage suchen und ihre Gliederung lesen "
+                    "(council/attachment_passages.py).",
+        fertig_wenn="Tim hat die Zahlen vorher/nachher gesehen (Stellen-Recall am Gold "
+                    "eval/cases_anlagen_stellen.json, Antworten, Laufzeit, Speicher) und "
+                    "entschieden, ob der Index auf Prod gebaut und auch in die schnelle "
+                    "Frage gehängt wird.",
+        docs="frag-den-rat#stellen-in-anlagen",
+    ),
     "recherche-bausteine": Feature(
         key="recherche-bausteine",
         description="Konten mit „Recherche Plus“ bekommen den Bericht der Gründlichen "

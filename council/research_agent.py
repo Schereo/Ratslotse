@@ -80,6 +80,9 @@ ADD_SESSION = 20
 #: Klinikum sieben von acht Aufrufen ans Nachlesen von Zahlen, und drei
 #: Belege fehlten weiter.
 READ_TEMPLATE_MAX = 3
+#: Stellen aus Anlagen, die das Nachfassen dazunehmen darf (Schalter
+#: ``anlagen-stellen``): Jede ist eine eigene Quelle [A<n>] im Bericht.
+ADD_ATTACHMENTS = 6
 #: Frist je Modellaufruf. Der Client wartet bei einem stummen Anbieter zwei
 #: Fristen ab (``llm._anlauf``) — mit 45 s standen am 29.11.2026 zweimal gut
 #: anderthalb Minuten Stille im Fenster. Ein Aufruf braucht sonst 2 bis 6 s.
@@ -102,12 +105,15 @@ class Pool:
     press: list[dict]
     #: Beschluss-id → Stelle der Vorlage, die ``read_template`` gelesen hat.
     passages: dict[int, str] = field(default_factory=dict)
+    #: Die Anlagen-Zeilen des Berichts — nur mit dem Schalter ``anlagen-stellen``
+    #: (sonst ``None``, und die Anlagen-Werkzeuge fehlen).
+    attachments: list[dict] | None = None
     added: dict[str, int] = field(default_factory=lambda: {
-        "decisions": 0, "speeches": 0, "press": 0, "session": 0})
+        "decisions": 0, "speeches": 0, "press": 0, "session": 0, "attachments": 0})
 
     def room(self, kind: str) -> int:
         grenze = {"decisions": ADD_DECISIONS, "speeches": ADD_SPEECHES, "press": ADD_PRESS,
-                  "session": ADD_SESSION}[kind]
+                  "session": ADD_SESSION, "attachments": ADD_ATTACHMENTS}[kind]
         return max(0, grenze - self.added[kind])
 
     def ids(self) -> dict[str, list[int]]:
@@ -181,7 +187,15 @@ def digest(pool: Pool) -> str:
     teile += [speech_line(w, 160) for w in nach_datum(pool.debates, "session_date")] or ["(keine)"]
     teile += ["", "PRESSEMITTEILUNGEN DER STADT:"]
     teile += [press_line(p) for p in nach_datum(pool.press, "date")] or ["(keine)"]
+    if pool.attachments is not None:
+        teile += ["", "STELLEN AUS ANLAGEN (Gutachten, Konzepte, Berichte; Kennung = Anlage):"]
+        teile += [attachment_line(a) for a in pool.attachments] or ["(keine)"]
     return "\n".join(teile)
+
+
+def attachment_line(a: dict) -> str:
+    return (f"(A{a.get('document_id')}) {_one_line(a.get('label'), 120)} — "
+            f"{_one_line(a.get('citation'), 140)}")
 
 
 # --------------------------------------------------------------------------- #
@@ -216,6 +230,15 @@ _DESCRIPTIONS = {
                    "Verwaltung geantwortet hat.",
     "read_template": "Liest die Stelle der Vorlage eines Beschlusses, an der die Stichwörter stehen "
                      "(Zahlen, Termine, Begründung).",
+    "search_attachments": "Sucht Stellen im ganzen Text der Anlagen (Gutachten, Konzepte, Berichte, "
+                          "Satzungen, Tabellen) — für Zahlen, Begründungen und Details, die nur dort "
+                          "stehen. `question`: eine eigenständige Suchfrage in der Sprache der "
+                          "Gutachten. Die besten Stellen kommen ins Material.",
+    "attachment_outline": "Zeigt die Gliederung einer Anlage (Kapitel, Seitenzahl). `document_id`: "
+                          "die Zahl hinter A in der Kurzliste.",
+    "read_attachment": "Sucht in EINER Anlage die Stellen zu den Stichwörtern und nimmt sie ins "
+                       "Material. `document_id`: die Zahl hinter A; `keywords`: wonach, gern der "
+                       "Kapitelname aus der Gliederung.",
     "finish": "Beendet die Recherche. `findings`: was beim Nachfassen dazukam, je ein Satz mit "
               "Datum und der Kennung der Unterlage — nur, was in den Unterlagen steht. `open`: "
               "höchstens drei Lücken — was die FRAGE verlangt und in keiner Unterlage steht. "
@@ -223,7 +246,10 @@ _DESCRIPTIONS = {
 }
 
 
-def schemas() -> list[dict]:
+_ATTACHMENT_TOOLS = ("search_attachments", "attachment_outline", "read_attachment")
+
+
+def schemas(attachments: bool = False) -> list[dict]:
     def fn(name: str, props: dict, required: list[str]) -> dict:
         return {"type": "function", "function": {
             "name": name, "description": _DESCRIPTIONS[name],
@@ -232,7 +258,8 @@ def schemas() -> list[dict]:
 
     text = {"type": "string"}
     did = {"type": "integer", "description": "Die Kennung in eckigen Klammern aus der Kurzliste."}
-    return [
+    aid = {"type": "integer", "description": "Die Zahl hinter A aus der Kurzliste."}
+    alle = [
         fn("search_decisions", {"why": _WHY, "question": text, "terms": text}, ["why", "question", "terms"]),
         fn("search_speeches", {"why": _WHY, "question": text, "terms": text, "speaker": text},
            ["why", "question", "terms"]),
@@ -244,9 +271,14 @@ def schemas() -> list[dict]:
         fn("read_debate", {"why": _WHY, "decision_id": did}, ["why", "decision_id"]),
         fn("read_template", {"why": _WHY, "decision_id": did, "keywords": text},
            ["why", "decision_id", "keywords"]),
+        fn("search_attachments", {"why": _WHY, "question": text}, ["why", "question"]),
+        fn("attachment_outline", {"why": _WHY, "document_id": aid}, ["why", "document_id"]),
+        fn("read_attachment", {"why": _WHY, "document_id": aid, "keywords": text},
+           ["why", "document_id", "keywords"]),
         fn("finish", {"findings": {"type": "array", "items": text, "maxItems": 14},
                       "open": {"type": "array", "items": text, "maxItems": 3}}, ["findings", "open"]),
     ]
+    return [w for w in alle if attachments or w["function"]["name"] not in _ATTACHMENT_TOOLS]
 
 
 def _plural(n: int, eins: str, viele: str) -> str:
@@ -528,6 +560,68 @@ class Tools:
                 f"Stelle in der Vorlage {nr} gelesen")
 
 
+    # ---- Anlagen (Schalter ``anlagen-stellen``) -------------------------------
+
+    def _take_passages(self, passages: list[dict]) -> tuple[str, int]:
+        from council import attachment_passages as ap
+
+        target = self.pool.attachments if self.pool.attachments is not None else []
+        for a in target:   # the channel's rows: ``_add`` deduplicates on ``id``
+            a.setdefault("id", a.get("passage_id"))
+        have = {a.get("passage_id") for a in target}
+        rows = [r for r in ap.attachment_rows(self.store, passages) if r["passage_id"] not in have]
+        for r in rows:
+            r["id"] = r["passage_id"]
+        neu = _add(self.pool, "attachments", rows, target)
+        text = "\n\n".join(f"(A{r['document_id']}) {r['label']}:\n{r['citation']}" for r in rows[:4])
+        return text, len(neu)
+
+    def search_attachments(self, question: str = "", **_: Any) -> tuple[str, str]:
+        from council import attachment_passages as ap
+
+        if self.pool.room("attachments") <= 0:
+            return ("Nicht ausgeführt: Genug Stellen aus Anlagen im Material. Sonst `finish`.",
+                    "genug aus Anlagen")
+        found = ap.search(self.store, question or self.question, k=4,
+                          min_relevance=ap.MIN_RELEVANCE)
+        if not found:
+            return ("Dazu steht in den Anlagen nichts.", "in den Anlagen nichts gefunden")
+        text, neu = self._take_passages(found)
+        return (f"STELLEN AUS ANLAGEN:\n{text}",
+                f"{_plural(neu, 'Stelle', 'Stellen')} aus Anlagen dazu")
+
+    def attachment_outline(self, document_id: Any = None, **_: Any) -> tuple[str, str]:
+        from council import attachment_passages as ap
+
+        try:
+            info = ap.outline(self.store, int(document_id))
+        except (TypeError, ValueError):
+            info = None
+        if not info:
+            return ("Zu dieser Kennung gibt es keine Anlage mit Text.", "keine Anlage mit Text")
+        kapitel = "\n".join(f"- {k}" for k in info["chapters"][:60]) or "(keine Gliederung erkannt)"
+        return (f"GLIEDERUNG von (A{document_id}) {info['label']} (Vorlage {info['template_number']}, "
+                f"{info['pages'] or '?'} Seiten):\n{kapitel}", "Gliederung gelesen")
+
+    def read_attachment(self, document_id: Any = None, keywords: str = "", **_: Any) -> tuple[str, str]:
+        from council import attachment_passages as ap
+
+        if self.pool.room("attachments") <= 0:
+            return ("Nicht ausgeführt: Genug Stellen aus Anlagen im Material. Sonst `finish`.",
+                    "genug aus Anlagen")
+        try:
+            h = ap.hash_for_document(self.store, int(document_id))
+        except (TypeError, ValueError):
+            h = None
+        if not h:
+            return ("Zu dieser Kennung gibt es keine Anlage mit Text.", "keine Anlage mit Text")
+        found = ap.search(self.store, keywords or self.question, k=3, hashes={h})
+        if not found:
+            return (f"In dieser Anlage steht zu „{keywords}“ nichts.", "dazu steht dort nichts")
+        text, neu = self._take_passages(found)
+        return (f"AUS DER ANLAGE:\n{text}", f"{_plural(neu, 'Stelle', 'Stellen')} in der Anlage gelesen")
+
+
 # --------------------------------------------------------------------------- #
 # Die Schleife
 # --------------------------------------------------------------------------- #
@@ -538,6 +632,8 @@ _STEP_TEXT = {
     "read_session": "Die Sitzung nachschlagen",
     "follow_matter": "Den Vorgang verfolgen",
     "read_debate": "Die Aussprache lesen", "read_template": "In der Vorlage nachlesen",
+    "search_attachments": "In Anlagen nachsuchen", "attachment_outline": "Die Gliederung lesen",
+    "read_attachment": "In der Anlage nachlesen",
 }
 
 
@@ -576,7 +672,7 @@ def run(store: Any, question: str, facets: list[dict], pool: Pool, *,
                                      f"BISHER GEFUNDEN:\n{defuse(digest(pool))[0]}")},
     ]
     extra = llm.web_denk_extra(model, FEATURE)
-    werkzeuge = schemas()
+    werkzeuge = schemas(attachments=pool.attachments is not None)
     emit({"text": "Das Gefundene gegen die Frage halten"})
     geprueft = False
     for runde in range(MAX_ROUNDS):
@@ -626,7 +722,8 @@ def run(store: Any, question: str, facets: list[dict], pool: Pool, *,
                 fertig = True
                 messages.append({"role": "tool", "tool_call_id": a.id, "content": "ok"})
                 continue
-            if result.calls >= MAX_CALLS or stop() or name not in _STEP_TEXT:
+            if (result.calls >= MAX_CALLS or stop() or name not in _STEP_TEXT
+                    or (name in _ATTACHMENT_TOOLS and pool.attachments is None)):
                 messages.append({"role": "tool", "tool_call_id": a.id,
                                  "content": "Nicht ausgeführt: Die Aufrufe sind aufgebraucht. "
                                             "Rufe jetzt `finish`."})
@@ -668,6 +765,8 @@ def _summary(result: Result, pool: Pool) -> str:
         _plural(beschluesse, "Beschluss", "Beschlüsse") if beschluesse else "",
         _plural(pool.added["speeches"], "Wortbeitrag", "Wortbeiträge") if pool.added["speeches"] else "",
         _plural(pool.added["press"], "Pressemitteilung", "Pressemitteilungen") if pool.added["press"] else "",
+        _plural(pool.added["attachments"], "Stelle aus Anlagen", "Stellen aus Anlagen")
+        if pool.added["attachments"] else "",
     ) if t]
     kopf = f"{' · '.join(dazu)} dazugekommen" if dazu else "nichts Neues dazugekommen"
     return kopf + (f" · {_plural(len(result.open), 'Punkt bleibt', 'Punkte bleiben')} offen"
