@@ -7957,6 +7957,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/topics/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Topic Questions
+         * @description Start questions about the own topics for the empty question page — only
+         *     topics with a coming agenda item or a fresh decision, possibly none.
+         *
+         *     Selection and wording: ``council/topic_questions.py``. The matches are the
+         *     same rows as on the topic cards (``list_topics``).
+         */
+        get: operations["topic_questions_api_topics_questions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/topics/suggestions": {
         parameters: {
             query?: never;
@@ -27787,6 +27811,36 @@ export interface components {
             upcoming: components["schemas"]["TopicUpcomingOut"][];
         };
         /**
+         * TopicQuestion
+         * @description A start question about one of the account's own topics, for the empty
+         *     question page (``council/topic_questions.py``).
+         *
+         *     The subject travels with it: ``ksinr`` + ``item_number`` for a coming
+         *     agenda item, ``decision_id`` for a decision. The client sends them back as
+         *     ``screen.refs``, so the answer talks about what the line promised.
+         */
+        TopicQuestion: {
+            /** Committee */
+            committee: string;
+            /** Decision Id */
+            decision_id: number | null;
+            /** Item Number */
+            item_number: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "upcoming" | "decided";
+            /** Ksinr */
+            ksinr: number | null;
+            /** Question */
+            question: string;
+            /** Session Date */
+            session_date: string;
+            /** Topic Id */
+            topic_id: number;
+        };
+        /**
          * TopicSeenIn
          * @description Was als gesehen gilt: ohne ``decision_id`` alle Treffer des Themas, mit
          *     ihr genau dieser eine. Optional, damit ältere App-Versionen, die nur
@@ -38626,6 +38680,26 @@ export interface operations {
             };
         };
     };
+    topic_questions_api_topics_questions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicQuestion"][];
+                };
+            };
+        };
+    };
     topic_suggestions_api_topics_suggestions_get: {
         parameters: {
             query?: {
@@ -39509,4 +39583,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: b8cca28a73b0431ac43f8411ab98cc6d1483d19aa4edd490d4e68e07940a0c0f
+// vertrag-sha256: 759e49a7c9c677a3caa6c76332a410fe163c4078c6a5dfe4a0fdff9f7cb39a79

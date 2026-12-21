@@ -6193,6 +6193,10 @@ class Store:
         # ``themen-steht-an``) — gezeigt, und ein Punkt daraus geöffnet.
         ("topic_upcoming_shown", "Meine Themen: „Steht an“ gezeigt"),
         ("topic_upcoming_opened", "Meine Themen: Punkt aus „Steht an“ geöffnet"),
+        # Seit 12/2026: Startfragen zu den eigenen Themen auf der leeren
+        # Fragen-Seite (Messung ``themen-fragen``).
+        ("topic_question_shown", "Frag den Rat: Frage zu eigenem Thema gezeigt"),
+        ("topic_question_taken", "Frag den Rat: Frage zu eigenem Thema angetippt"),
         ("bookmark", "Lesezeichen gesetzt"),
         ("template_follow", "Vorgängen gefolgt"),
         # Seit 11/2026 (Tims Frage 22.11.: „die wird von keinem genutzt"). Zwei

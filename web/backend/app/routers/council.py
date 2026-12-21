@@ -4347,7 +4347,7 @@ def _deep_research_anlegen(body: DeepResearchBody, request: Request, user: dict,
         return JSONResponse(  # pyright: ignore[reportReturnType] — wie /api/health
             {"detail": qa.RUECKFRAGE_TEXT, "unclear": True, "questions": vorschlaege},
             status_code=status.HTTP_400_BAD_REQUEST)
-    ratslotse.record_activity(user["id"], "research")
+    ratslotse.record_activity(user["id"], "research", client_kind(request))
     if body.from_offer:
         ratslotse.record_activity(user["id"], "research_offer_taken", client_kind(request))
     # Recherche Plus: Das Recht wird HIER am Konto geprüft und mit dem Job
@@ -4670,12 +4670,12 @@ def unfollow_vorlage(
 
 
 @router.get("/analysis", response_model=AnalysisData)
-def analysis(user: dict = Depends(require_active),
+def analysis(request: Request, user: dict = Depends(require_active),
              store: CouncilStore = Depends(get_council_store),
              ratslotse: Store = Depends(get_store)) -> Response:
     """Party behaviour: topic heatmap, success rates, contention, alliances —
     plus Erfolgsquoten der eingereichten Fraktions-Anträge (aus den Anlagen)."""
-    ratslotse.record_activity(user["id"], "analysis")  # Admin-Statistik (20a)
+    ratslotse.record_activity(user["id"], "analysis", client_kind(request))  # Admin-Statistik (20a)
     return response_cache.cached_json("council.analysis", [store], AnalysisData,
                                       lambda: _analysis(store))
 
@@ -4738,11 +4738,11 @@ def entities_list(kind: str = "", _user: dict = Depends(require_active),
 
 
 @router.get("/entities-map")
-def entities_map(user: dict = Depends(require_active),
+def entities_map(request: Request, user: dict = Depends(require_active),
                  store: CouncilStore = Depends(get_council_store),
                  ratslotse: Store = Depends(get_store)) -> EntitiesMap:
     """Geocodierte Themen und belastbare Beschlussorte für die Stadtkarte."""
-    ratslotse.record_activity(user["id"], "map")  # Admin-Statistik (20a)
+    ratslotse.record_activity(user["id"], "map", client_kind(request))  # Admin-Statistik (20a)
     return {"entities": store.city_map_points()}
 
 
@@ -6654,7 +6654,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
         # ausgelieferte App zeigt bei jedem Fehler genau diesen Text.
         if ratslotse.aktivitaet_heute(user["id"], qa.KONTINGENT_MERKMAL) >= qa.TAGES_KONTINGENT:
             raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, qa.KONTINGENT_TEXT)
-    ratslotse.record_activity(user["id"], "ai_question")  # Admin-Statistik (20a)
+    ratslotse.record_activity(user["id"], "ai_question", client_kind(request))  # Admin-Statistik (20a)
     # Tabellen in der Antwort (Schalter ``antwort-tabellen``): im Web und in
     # App-Ständen, die sie zeichnen (``AskBody.tables``).
     tabellen = features.an("antwort-tabellen") and (client_kind(request) == "web" or body.tables)
@@ -6677,7 +6677,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
         # hier geht sie in `qa.screen_block` — also in den Prompt.
         bildschirm["heading"] = lotti.ueberschrift_ohne_konto(
             bildschirm.get("heading") or "", user.get("display_name"))
-        ratslotse.record_activity(user["id"], "assistant_to_ask", client_kind(request))
+        # Nur Lottis Fenster: Fragt die Seite selbst (`surface: "page"`), ist
+        # niemand aus einer Erklärung ins Archiv gegangen.
+        if bildschirm.get("surface") != "page":
+            ratslotse.record_activity(user["id"], "assistant_to_ask", client_kind(request))
         # Von der Seite eines Tagesordnungspunkts: den Punkt nachschlagen, nie
         # raten. Hat er einen Beschluss, ist DER der Gegenstand (wie auf der
         # Beschluss-Seite); sonst nennt der Prompt den Punkt beim Namen.
@@ -7170,6 +7173,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     # Beschluss" sollen ihn meinen, nicht den ähnlichsten Fund.
                     bildschirm["decision_id"] = gegenstand["id"]
                     bildschirm["decision_title"] = gegenstand.get("title") or ""
+                    bildschirm["decision_when"] = ", ".join(
+                        str(gegenstand[k]) for k in ("committee", "session_date") if gegenstand.get(k))
+                    bildschirm["decision_outcome"] = gegenstand.get("outcome") or ""
                 elif not allowed_place_ids:
                     # Sitzungsseite: die ganze Tagesordnung sicher in den Pool,
                     # aber ohne Vorrang (qa.screen_session_ids sagt, warum).
@@ -7644,8 +7650,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # sonst mit alten Beschlüssen im Futur — am 21.09.2026 mit einem
             # Bebauungsplan von 2018 („ist geplant"). Deterministisch am
             # Fragewortlaut, nicht am Bedarf des Analysemodells.
+            # Not when the question carries a coming agenda item: that item IS
+            # the coming consultation. An item without a template number shows
+            # up in neither list, and the answer then said "keine kommende
+            # Beratung" about the very item it was asked for (21.12.2026).
+            pinned_item = (bildschirm or {}).get("agenda_item") or {}
             zukunft_leer = (qa.zukunftsfrage(q_suche)
-                            and not planungen and not aktuelle_vorlagen)
+                            and not planungen and not aktuelle_vorlagen
+                            and (pinned_item.get("session_date") or "") < date.today().isoformat())
             # A question about a time before the archive (02/2012 while the
             # sessions start in 2018) gets said so, not just "nothing found".
             try:
