@@ -6619,7 +6619,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
         # hier geht sie in `qa.screen_block` — also in den Prompt.
         bildschirm["heading"] = lotti.ueberschrift_ohne_konto(
             bildschirm.get("heading") or "", user.get("display_name"))
-        ratslotse.record_activity(user["id"], "assistant_to_ask", client_kind(request))
+        # Nur Lottis Fenster: Fragt die Seite selbst (`surface: "page"`), ist
+        # niemand aus einer Erklärung ins Archiv gegangen.
+        if bildschirm.get("surface") != "page":
+            ratslotse.record_activity(user["id"], "assistant_to_ask", client_kind(request))
         # Von der Seite eines Tagesordnungspunkts: den Punkt nachschlagen, nie
         # raten. Hat er einen Beschluss, ist DER der Gegenstand (wie auf der
         # Beschluss-Seite); sonst nennt der Prompt den Punkt beim Namen.
@@ -7112,6 +7115,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     # Beschluss" sollen ihn meinen, nicht den ähnlichsten Fund.
                     bildschirm["decision_id"] = gegenstand["id"]
                     bildschirm["decision_title"] = gegenstand.get("title") or ""
+                    bildschirm["decision_when"] = ", ".join(
+                        str(gegenstand[k]) for k in ("committee", "session_date") if gegenstand.get(k))
+                    bildschirm["decision_outcome"] = gegenstand.get("outcome") or ""
                 elif not allowed_place_ids:
                     # Sitzungsseite: die ganze Tagesordnung sicher in den Pool,
                     # aber ohne Vorrang (qa.screen_session_ids sagt, warum).
@@ -7586,8 +7592,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # sonst mit alten Beschlüssen im Futur — am 21.09.2026 mit einem
             # Bebauungsplan von 2018 („ist geplant"). Deterministisch am
             # Fragewortlaut, nicht am Bedarf des Analysemodells.
+            # Not when the question carries a coming agenda item: that item IS
+            # the coming consultation. An item without a template number shows
+            # up in neither list, and the answer then said "keine kommende
+            # Beratung" about the very item it was asked for (21.12.2026).
+            pinned_item = (bildschirm or {}).get("agenda_item") or {}
             zukunft_leer = (qa.zukunftsfrage(q_suche)
-                            and not planungen and not aktuelle_vorlagen)
+                            and not planungen and not aktuelle_vorlagen
+                            and (pinned_item.get("session_date") or "") < date.today().isoformat())
             # A question about a time before the archive (02/2012 while the
             # sessions start in 2018) gets said so, not just "nothing found".
             try:

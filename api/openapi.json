@@ -48163,6 +48163,68 @@
         "title": "TopicOut",
         "type": "object"
       },
+      "TopicQuestion": {
+        "description": "A start question about one of the account's own topics, for the empty\nquestion page (``council/topic_questions.py``).\n\nThe subject travels with it: ``ksinr`` + ``item_number`` for a coming\nagenda item, ``decision_id`` for a decision. The client sends them back as\n``screen.refs``, so the answer talks about what the line promised.",
+        "properties": {
+          "committee": {
+            "title": "Committee",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "upcoming",
+              "decided"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "session_date": {
+            "title": "Session Date",
+            "type": "string"
+          },
+          "topic_id": {
+            "title": "Topic Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "topic_id",
+          "kind",
+          "question",
+          "session_date",
+          "committee",
+          "ksinr",
+          "item_number",
+          "decision_id"
+        ],
+        "title": "TopicQuestion",
+        "type": "object"
+      },
       "TopicSeenIn": {
         "description": "Was als gesehen gilt: ohne ``decision_id`` alle Treffer des Themas, mit\nihr genau dieser eine. Optional, damit ältere App-Versionen, die nur\n``{}`` senden, weiterhin alles markieren.",
         "properties": {
@@ -63900,6 +63962,32 @@
           }
         },
         "summary": "Uebersicht Gesehen",
+        "tags": [
+          "topics"
+        ]
+      }
+    },
+    "/api/topics/questions": {
+      "get": {
+        "description": "Start questions about the own topics for the empty question page — only\ntopics with a coming agenda item or a fresh decision, possibly none.\n\nSelection and wording: ``council/topic_questions.py``. The matches are the\nsame rows as on the topic cards (``list_topics``).",
+        "operationId": "topic_questions_api_topics_questions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TopicQuestion"
+                  },
+                  "title": "Response Topic Questions Api Topics Questions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Topic Questions",
         "tags": [
           "topics"
         ]

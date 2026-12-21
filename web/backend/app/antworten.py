@@ -954,6 +954,24 @@ class CityTopicMatch(TypedDict):
     already: bool
 
 
+class TopicQuestion(TypedDict):
+    """A start question about one of the account's own topics, for the empty
+    question page (``council/topic_questions.py``).
+
+    The subject travels with it: ``ksinr`` + ``item_number`` for a coming
+    agenda item, ``decision_id`` for a decision. The client sends them back as
+    ``screen.refs``, so the answer talks about what the line promised.
+    """
+    topic_id: int
+    kind: Literal["upcoming", "decided"]
+    question: str
+    session_date: str
+    committee: str
+    ksinr: int | None
+    item_number: str | None
+    decision_id: int | None
+
+
 class TopicSuggestions(TypedDict):
     #: Kuratierte Stadtthemen mit Substanz, gemischt nach ``ANZEIGE``. Anders als
     #: die übrigen Listen NICHT um die eigenen Themen bereinigt: Die Liste ist
