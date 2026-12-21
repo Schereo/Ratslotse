@@ -4345,7 +4345,7 @@ def _deep_research_anlegen(body: DeepResearchBody, request: Request, user: dict,
         return JSONResponse(  # pyright: ignore[reportReturnType] — wie /api/health
             {"detail": qa.RUECKFRAGE_TEXT, "unclear": True, "questions": vorschlaege},
             status_code=status.HTTP_400_BAD_REQUEST)
-    ratslotse.record_activity(user["id"], "research")
+    ratslotse.record_activity(user["id"], "research", client_kind(request))
     if body.from_offer:
         ratslotse.record_activity(user["id"], "research_offer_taken", client_kind(request))
     # Recherche Plus: Das Recht wird HIER am Konto geprüft und mit dem Job
@@ -4668,12 +4668,12 @@ def unfollow_vorlage(
 
 
 @router.get("/analysis", response_model=AnalysisData)
-def analysis(user: dict = Depends(require_active),
+def analysis(request: Request, user: dict = Depends(require_active),
              store: CouncilStore = Depends(get_council_store),
              ratslotse: Store = Depends(get_store)) -> Response:
     """Party behaviour: topic heatmap, success rates, contention, alliances —
     plus Erfolgsquoten der eingereichten Fraktions-Anträge (aus den Anlagen)."""
-    ratslotse.record_activity(user["id"], "analysis")  # Admin-Statistik (20a)
+    ratslotse.record_activity(user["id"], "analysis", client_kind(request))  # Admin-Statistik (20a)
     return response_cache.cached_json("council.analysis", [store], AnalysisData,
                                       lambda: _analysis(store))
 
@@ -4736,11 +4736,11 @@ def entities_list(kind: str = "", _user: dict = Depends(require_active),
 
 
 @router.get("/entities-map")
-def entities_map(user: dict = Depends(require_active),
+def entities_map(request: Request, user: dict = Depends(require_active),
                  store: CouncilStore = Depends(get_council_store),
                  ratslotse: Store = Depends(get_store)) -> EntitiesMap:
     """Geocodierte Themen und belastbare Beschlussorte für die Stadtkarte."""
-    ratslotse.record_activity(user["id"], "map")  # Admin-Statistik (20a)
+    ratslotse.record_activity(user["id"], "map", client_kind(request))  # Admin-Statistik (20a)
     return {"entities": store.city_map_points()}
 
 
@@ -6596,7 +6596,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
         # ausgelieferte App zeigt bei jedem Fehler genau diesen Text.
         if ratslotse.aktivitaet_heute(user["id"], qa.KONTINGENT_MERKMAL) >= qa.TAGES_KONTINGENT:
             raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, qa.KONTINGENT_TEXT)
-    ratslotse.record_activity(user["id"], "ai_question")  # Admin-Statistik (20a)
+    ratslotse.record_activity(user["id"], "ai_question", client_kind(request))  # Admin-Statistik (20a)
     # Tabellen in der Antwort (Schalter ``antwort-tabellen``): im Web und in
     # App-Ständen, die sie zeichnen (``AskBody.tables``).
     tabellen = features.an("antwort-tabellen") and (client_kind(request) == "web" or body.tables)
