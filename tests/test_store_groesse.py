@@ -28,8 +28,10 @@ STORE = WURZEL / "council" / "store.py"
 #: Vorlagentext ist Kern, und ``save_vorlage`` (INSERT OR REPLACE) setzte beim
 #: Neulesen des Bestands alle übrigen Spalten zurück. 162 seit 12/2026:
 #: ``save_agenda_decisions`` — ein Beschluss ist Kern und braucht
-#: ``_insert_decision``, wie ``save_protocol`` daneben.
-HOECHSTENS_METHODEN = 162
+#: ``_insert_decision``, wie ``save_protocol`` daneben. 164 seit 12/2026:
+#: Streaming-Loader und Chunk-Text-Lookups neben ``get_*_embeddings`` (Kern:
+#: Suche und Embeddings).
+HOECHSTENS_METHODEN = 164
 HOECHSTENS_ZEILEN = 4786
 
 
