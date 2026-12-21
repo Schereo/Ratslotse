@@ -1431,8 +1431,8 @@ jeweiligen Baustein; die Seite bestimmt Platz und Reihenfolge. Stabile Kennungen
 (etwa `seit-besuch`) bereiten eine spätere persönliche Auswahl vor. Eine
 Auswahl oder Sortierung der Widgets gibt es derzeit noch nicht.
 
-Alle sechs Web-Widgets verwenden `HeuteWidget`: Rückblick, Woche, Zahl,
-Viertel, Verlauf und Fundstück. Der Kopf hat links ein Lucide-Icon (20 px),
+Alle sieben Web-Widgets verwenden `HeuteWidget`: Rückblick, Zahl, Bericht,
+Woche, Viertel, Verlauf und Fundstück. Der Kopf hat links ein Lucide-Icon (20 px),
 daneben Bricolage 16/700, darunter eine durchgezogene Trennlinie. Kopf und
 Inhalt haben 16 px seitlichen und 12 px vertikalen Abstand; der optionale
 Abschluss hat 16 × 8 px. Zwischen Karten liegen 16 px. Keine eigenen
@@ -1481,6 +1481,22 @@ mit längeren Titeln. Das Fundstück ergänzt breit die vollständige Erzählung
 und Quellenangaben. Nicht jede Kennzahl braucht künstlich mehr Information,
 nur weil Platz da ist. Die beiden kompakten Überblickskarten stehen vor der
 breiten Woche; weitere Widgets folgen im selben Raster.
+
+„Aus dem Rat“ ist der Bericht vom Abend einer Ratssitzung
+(`sitzungsbericht-widget.tsx`, seit 12/2026). Die Karte steht nur in den fünf
+Tagen nach der Sitzung, breit, hinter den beiden kompakten Karten und vor der Woche:
+erst was war, dann was kommt. Sonst entfällt sie ohne Skelett — an den meisten
+Tagen gäbe es nichts, dem es Platz hielte. Oben die Überschrift mit dem
+KI-Stern, darunter die gewählten Punkte: Stichwort als Link zum Punkt in der
+Sitzung, die Nummer leise daneben, das vorläufige Ergebnis als gestrichelter
+Chip der Sitzungsseite, dann der Text. Parteinamen im Text tragen ihren Punkt.
+Ab `expanded` stehen die Punkte zweispaltig. „Weitere Punkte (n)“ klappt die
+übrigen Punkte in der Reihenfolge der Tagesordnung auf, am Ende „Nicht
+behandelt“. „vorläufig“ steht im Kopf neben dem Datum; eine Hinweiszeile gibt
+es nicht. Nur der allererste Bericht stellt sich vor: ein Kasten über der
+Überschrift in der Farbe, die „Neu“ in der App schon hat (Signal-Tint und
+-Rahmen wie das neu errungene Abzeichen), darin die Marke „NEU“ (Bricolage
+15/800, Signal-Fläche), eine Überschrift und ein Satz. Er geht mit der Karte.
 
 „Seit deinem letzten Besuch“ ersetzt die frühere Themen-Karte auf Heute.
 Der Rückblick zeigt allgemeine Ergänzungen, unabhängig von Abos: neue und
