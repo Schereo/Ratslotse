@@ -1318,7 +1318,9 @@ unten sind der gemeinsame Nenner; die Bausteine dazu stehen in
   (`.antwort-live`, nur an der gerade gestellten Frage). Die Schreibmarke
   steht am Ende der letzten Zeile. „Frag den Rat“ und Lottis Fenster nehmen
   dafür dieselbe Komponente (`components/strom-text.tsx`) — wer einen
-  weiteren Strom zeigt, auch.
+  weiteren Strom zeigt, auch. Die App rechnet mit denselben Zahlen
+  (`AnswerPacing.swift`, `StreamingAnswer.swift`); wer im Web an Tempo oder
+  Schnitt dreht, dreht dort mit.
 - **Gestaffelt heißt gedeckelt.** Der Versatz endet bei der sechsten Zeile
   (`components/staffel.tsx`); ohne Deckel käme die 40. Zeile einer
   Trefferliste 1,8 s nach der ersten und die Seite wirkte lahm statt lebendig.
