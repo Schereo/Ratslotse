@@ -21,7 +21,8 @@ export type UiEvent = "palette_desktop" | "palette_mobile"
   | "setup_mail_shown" | "setup_mail_yes" | "setup_mail_no"
   | "mail_ask_shown" | "mail_ask_yes" | "mail_ask_no"
   | "search_question_shown" | "search_question_taken"
-  | "agenda_changes_shown" | "agenda_change_jump" | "agenda_change_attachment";
+  | "agenda_changes_shown" | "agenda_change_jump" | "agenda_change_attachment"
+  | "topic_upcoming_shown" | "topic_upcoming_opened";
 
 export function reportUiEvent(kind: UiEvent): void {
   sendAndForget(apiUrl("/activity/event"), {

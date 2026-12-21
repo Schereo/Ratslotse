@@ -6167,6 +6167,10 @@ class Store:
         ("agenda_changes_shown", "Tagesordnung: „Zuletzt geändert“ gezeigt"),
         ("agenda_change_jump", "Tagesordnung: zum geänderten Punkt gesprungen"),
         ("agenda_change_attachment", "Tagesordnung: neue Anlage geöffnet"),
+        # Seit 12/2026: „Steht an" auf den Themenkarten (Messung
+        # ``themen-steht-an``) — gezeigt, und ein Punkt daraus geöffnet.
+        ("topic_upcoming_shown", "Meine Themen: „Steht an“ gezeigt"),
+        ("topic_upcoming_opened", "Meine Themen: Punkt aus „Steht an“ geöffnet"),
         ("bookmark", "Lesezeichen gesetzt"),
         ("template_follow", "Vorgängen gefolgt"),
         # Seit 11/2026 (Tims Frage 22.11.: „die wird von keinem genutzt"). Zwei
@@ -7180,6 +7184,25 @@ class Store:
             out.setdefault(r["ksinr"], []).append(
                 {"item_number": r["item_number"], "topic_name": r["topic_name"]}
             )
+        return out
+
+    def agenda_matches_by_topic(self, owner_id: int) -> dict[int, list[tuple[int, str]]]:
+        """{topic_id: [(ksinr, item_number)]} — every agenda match of this
+        account, per topic, for "Steht an" on the topic cards.
+
+        Past sessions come along: which session is still ahead is only known to
+        the council store. The table holds a few rows per session and account,
+        so filtering there is cheaper than a second round trip here."""
+        rows = self._conn.execute(
+            """SELECT m.topic_id, m.ksinr, m.item_number
+               FROM council_agenda_matches m
+               JOIN topics t ON t.id = m.topic_id AND t.owner_id = m.owner_id
+               WHERE m.owner_id = ?""",
+            (owner_id,),
+        ).fetchall()
+        out: dict[int, list[tuple[int, str]]] = {}
+        for r in rows:
+            out.setdefault(r["topic_id"], []).append((r["ksinr"], r["item_number"]))
         return out
 
     def purge_stale_topic_matches(self, gueltige_ids: set[int]) -> int:
