@@ -481,3 +481,48 @@ def test_modell_ausfall_ueberspringt_nur_diesen_owner(tmp_path, monkeypatch):
     # Und der Ausfall steht als Kennzahl im Admin-Panel statt nur im Log.
     assert stats["Modell-Ausfälle übersprungen"] == 1
     ratslotse.close()
+
+
+def test_mehrere_themen_einer_sitzung_ergeben_eine_meldung(tmp_path, monkeypatch):
+    """Two topics that hit the same session are one notification, and an item
+    both share stands in it once. On prod 152 of 272 topic alerts in 60 days
+    came as such groups — each one counted against the daily limit of two."""
+    from council import watcher
+    from council.scraper import AgendaItem, CouncilSession
+
+    ratslotse = Store(tmp_path / "ratslotse.sqlite")
+    assert ratslotse.create_web_user("zwei@example.org", "x", status="active",
+                                     email_verified=True) == 1
+    t1 = ratslotse.add_topic(1, "Radwege", "Ausbau von Radwegen")
+    t2 = ratslotse.add_topic(1, "Bäume", "Fällungen")
+    owner = {"owner_id": 1, "delivery_channel": "email", "email": None,
+             "push_tokens": [], "topics": [t1, t2]}
+    session = CouncilSession(
+        ksinr=42, committee="Verkehrsausschuss",
+        session_date=(date.today() + timedelta(days=5)).isoformat(),
+        session_time="17:00", location="Fleiwa",
+        agenda_items=[AgendaItem(item_number="Ö 6", title="Radweg Hauptstraße"),
+                      AgendaItem(item_number="Ö 7", title="Fällung an der Hauptstraße")],
+    )
+    monkeypatch.setattr(watcher.CouncilScraper, "past_session_ids",
+                        lambda self, months_back=3: [])
+    monkeypatch.setattr(watcher.CouncilScraper, "upcoming_calendar",
+                        lambda self, months_ahead=3: ([42], []))
+    monkeypatch.setattr(watcher.CouncilScraper, "fetch_session", lambda self, k: session)
+    monkeypatch.setattr(watcher, "_classify_agenda",
+                        lambda sess, topics, store=None: {0: ["Ö 7", "Ö 6"], 1: ["Ö 7"]})
+
+    alerts = watcher.run_watcher(tmp_path / "council.sqlite", [owner], ratslotse_store=ratslotse)
+    assert len(alerts) == 1
+    offen = ratslotse.due_notifications(1, "2999-01-01")
+    assert len(offen) == 1
+    assert offen[0]["title"] == "„Radwege“ und „Bäume“ kommen auf den Tisch"
+    # Agenda order, each item once — in the target and in the mail.
+    assert offen[0]["url"] == "/council?tab=sessions&ksinr=42&top=%C3%96%206%2C%C3%96%207"
+    assert offen[0]["body_html"].count("Fällung an der Hauptstraße") == 1
+    assert "Deine Themen: Radwege, Bäume" in offen[0]["body_html"]
+
+    # Both topics count as reported: a changed agenda does not send again.
+    session.agenda_items.append(AgendaItem(item_number="Ö 8", title="Sonstiges"))
+    assert watcher.run_watcher(tmp_path / "council.sqlite", [owner],
+                               ratslotse_store=ratslotse) == []
