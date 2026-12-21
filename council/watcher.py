@@ -448,15 +448,46 @@ def _titel_thema(session: CouncilSession, topic_name: str) -> str:
     return f"„{_einzeilig(topic_name)}“ kommt auf den Tisch"
 
 
+def _titel_themen(session: CouncilSession, namen: list[str]) -> str:
+    """Subject of one mail for all topics that hit the same session.
+
+    Two names still fit a subject line; from three on the count says more than
+    a line the mail program cuts off after the second name.
+    """
+    if len(namen) == 1:
+        return _titel_thema(session, namen[0])
+    if len(namen) == 2:
+        return (f"„{_einzeilig(namen[0], 40)}“ und „{_einzeilig(namen[1], 40)}“ "
+                f"kommen auf den Tisch")
+    return f"{len(namen)} deiner Themen kommen auf den Tisch"
+
+
+def _punkte_und_themen(session: CouncilSession, topic_matches: dict[int, list[str]],
+                       topics: list[dict]) -> tuple[list[str], dict[str, list[str]]]:
+    """The matched items once each, in agenda order, and the topics per item.
+
+    Two topics that hit the same item used to put it into the mail twice.
+    """
+    je_punkt: dict[str, list[str]] = {}
+    for topic_idx, nums in topic_matches.items():
+        name = str(topics[topic_idx].get("name") or "")
+        for num in nums:
+            namen = je_punkt.setdefault(num, [])
+            if name and name not in namen:
+                namen.append(name)
+    folge = {i.item_number: n for n, i in enumerate(session.agenda_items)}
+    nummern = sorted(je_punkt, key=lambda num: folge.get(num, len(folge)))
+    return nummern, je_punkt
+
+
 def _format_alert_basis(session: CouncilSession, topic_matches: dict[int, list[str]], topics: list[dict]) -> str:
     """Fallback N2 alert without store enrichment — identical to the original mail."""
     item_map = {i.item_number: i for i in session.agenda_items}
     zeilen = []
-    for _topic_idx, item_numbers in topic_matches.items():
-        for num in item_numbers:
-            item = item_map.get(num)
-            title = _esc(item.title) if item else _esc(num)
-            zeilen.append(f"<b>TOP {_esc(num)}</b> — {title}")
+    for num in _punkte_und_themen(session, topic_matches, topics)[0]:
+        item = item_map.get(num)
+        title = _esc(item.title) if item else _esc(num)
+        zeilen.append(f"<b>TOP {_esc(num)}</b> — {title}")
 
     wann = _datum(session.session_date)
     if session.session_time:
@@ -485,11 +516,16 @@ def _format_alert(session: CouncilSession, topic_matches: dict[int, list[str]], 
     best effort: any failure falls back to ``_format_alert_basis`` so no alert
     is ever lost and the cron never stops.
     """
-    item_numbers = [num for nums in topic_matches.values() for num in nums]
     if store is None:
         return _format_alert_basis(session, topic_matches, topics)
     try:
+        item_numbers, je_punkt = _punkte_und_themen(session, topic_matches, topics)
         ctx = themen_mail.kontext_laden(session, item_numbers, store)
+        # Which topic an item belongs to only needs saying when the mail
+        # carries more than one.
+        if len(topic_matches) > 1:
+            for it in ctx.items:
+                it.topics = je_punkt.get(it.item_number, [])
         return themen_mail.render_body(session, ctx)
     except Exception:  # noqa: BLE001 — enrichment is best effort, never block an alert
         logger.exception("N2 enrichment failed for ksinr=%s — falling back to plain alert",
@@ -694,6 +730,11 @@ def run_watcher(
             # Die Treffer bleiben gespeichert (Chips in der App); nur die
             # Meldung entfällt, und die Marke verhindert sie auch später.
             n1_schon = store.get_last_notified_hash(ksinr, owner["owner_id"]) is not None
+            # One mail per session, not one per topic: in 60 days 152 of 272
+            # topic alerts on prod came in groups for the same session from the
+            # same run — up to eight mails that each opened with the same
+            # committee and date and repeated the items two topics shared.
+            neu: dict[int, list[str]] = {}
             for topic_idx, item_numbers in matches.items():
                 topic_id = topics[topic_idx]["id"]
                 if store.alert_already_sent(ksinr, topic_id):
@@ -704,9 +745,13 @@ def run_watcher(
                         stats["N2 entfällt (N1 ging schon)"] = \
                             stats.get("N2 entfällt (N1 ging schon)", 0) + 1
                     continue
-                msg = _format_alert(session, {topic_idx: item_numbers}, topics, store=store)
-                push = themen_mail.push_kurz(session, item_numbers)
-                print(f"    Match: topic={topics[topic_idx]['name']!r} items={item_numbers}")
+                neu[topic_idx] = item_numbers
+            if neu:
+                namen = [topics[idx]["name"] for idx in neu]
+                alle_punkte = _punkte_und_themen(session, neu, topics)[0]
+                msg = _format_alert(session, neu, topics, store=store)
+                push = themen_mail.push_kurz(session, alle_punkte)
+                print(f"    Match: topics={namen!r} items={alle_punkte}")
                 # Pfad, nicht session.url: Die App springt beim Antippen nur
                 # bei einem /-Pfad (lib/push.ts) — mit der Ratsinfo-Adresse
                 # passierte schlicht nichts. Die getroffenen TOPs gehen mit ins
@@ -714,11 +759,12 @@ def run_watcher(
                 # springt zu genau diesen Zeilen. Ohne das landete man am
                 # Sitzungskopf und musste die Tagesordnung selbst suchen.
                 _melden(ratslotse_store, owner, notify.N2_THEMA,
-                        _titel_thema(session, topics[topic_idx]["name"]), msg,
-                        sitzung_href(ksinr, item_numbers), deliver_message,
+                        _titel_themen(session, namen), msg,
+                        sitzung_href(ksinr, alle_punkte), deliver_message,
                         push_text=push)
                 alerts_sent.append(msg)
-                store.mark_alert_sent(ksinr, topic_id)
+                for idx in neu:
+                    store.mark_alert_sent(ksinr, topics[idx]["id"])
 
             # N1 (Design 30a): Tagesordnung in einem abonnierten Gremium.
             # Reiner Stringabgleich VOR jedem Sprachmodell — kein Token, keine
