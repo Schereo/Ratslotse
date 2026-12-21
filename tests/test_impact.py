@@ -168,14 +168,8 @@ def test_notify_new_matches_leads_with_highest_impact(tmp_path):
     body = meldung["body_html"]
     assert body.index("Haushaltssatzung 2026") < body.index("Berufung Mitglied")
     assert f"/council/decision?id={ids['Haushaltssatzung 2026']}" in body
-    assert "Dein Thema · Finanzen" in body and "Beim wöchentlichen Abgleich" in body
-    # Gremium und Sitzungsdatum stehen unter dem Titel (Tim, 30.08.2026) — das
-    # Jahr gehört dazu, weil das Meldefenster über den Jahreswechsel reicht.
-    assert "Im Rat am 1. Juni 2026 angenommen" in body
-    # Und die Push-Vorschau klebt beides nicht aneinander.
-    from kern.delivery import _plain
-
-    assert "Haushaltssatzung 2026 Im Rat am 1. Juni 2026" in _plain(body, limit=2000)
+    # Gremium und Sitzungsdatum stehen an jedem Beschluss (Tim, 30.08.2026).
+    assert body.count("Rat · 1.\u00a0Juni") == 2
     # Ein Abgleich-Brief darf nie an der Tagesgrenze vorbei — Treffer können
     # Monate alt sein.
     assert meldung["wichtig"] == 0
@@ -278,7 +272,7 @@ def test_mehrere_themen_werden_ein_brief(tmp_path):
     assert m["title"] == "Neu zu „Finanzen“, „Personal“ — 2 Beschlüsse"
     assert m["url"] == "/topics"
     body = m["body_html"]
-    assert body.index("Dein Thema · Finanzen") < body.index("Dein Thema · Personal")
+    assert body.index(">Finanzen</span>") < body.index(">Personal</span>")
     assert body.count("Haushaltssatzung 2026") == 1                # nicht doppelt
     assert m["push_text"] == "Finanzen: angenommen · Personal: angenommen"
     ratslotse.close()

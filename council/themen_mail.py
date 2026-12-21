@@ -24,7 +24,6 @@ import html
 import re
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import date
 from typing import Any
 
 from kern import digest_email, features, glossar
@@ -32,6 +31,12 @@ from kern import digest_email, features, glossar
 from . import course, outcome_note
 from .dringlichkeit import ist_dringlichkeitsantrag
 from .ergebnisse import ERGEBNIS_WORT, decision_href, punkt_href, sitzung_href
+from .mail_bausteine import datum as _datum
+from .mail_bausteine import euro_format, gremium_kurz
+from .mail_bausteine import fett as _fett
+from .mail_bausteine import kachel as _kachel
+from .mail_bausteine import rand as _rand
+from .mail_bausteine import saetze as _saetze
 
 # The colours and the mono face of the mail shell (kern/digest_email.py).
 _BLAU = "#0764a6"
@@ -41,15 +46,6 @@ _LINIE = "#e2e8f0"
 _TEXT_2 = "#475569"
 _GRUEN = "#15803d"
 _ROT = "#b91c1c"
-
-_MONATE = (
-    "Januar", "Februar", "März", "April", "Mai", "Juni",
-    "Juli", "August", "September", "Oktober", "November", "Dezember",
-)
-
-_MONATE_KURZ = ("Jan.", "Feb.", "März", "Apr.", "Mai", "Juni",
-                "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez.")
-_WOCHENTAGE = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
 
 # What happens at this session, as the badge says it (``klartext_zeile``).
 _ENTSCHEIDUNG = "Wird entschieden"
@@ -62,36 +58,6 @@ _MAX_FRUEHER = 3
 # Max length of a full glossary explanation; longer entries are skipped for
 # the next matching term instead of being truncated mid-sentence.
 _GLOSSAR_MAX = 220
-
-# Euro formatting: put "€" behind every euro amount.
-_EURO_VOR_RE = re.compile(r"(?:€|EUR)\s*(\d[\d.,]*)")
-_EURO_MILLIONEN_RE = re.compile(r"(\d[\d.,]*)\s+Millionen\s+(?:Euro|EUR)\b", re.IGNORECASE)
-_EURO_MILLIARDEN_RE = re.compile(r"(\d[\d.,]*)\s+Milliarden\s+(?:Euro|EUR)\b", re.IGNORECASE)
-_EURO_TAUSEND_RE = re.compile(r"(\d[\d.,]*)\s+Tausend\s+(?:Euro|EUR)\b", re.IGNORECASE)
-_EURO_NACH_RE = re.compile(
-    r"(\d[\d.,]*(?:\s*(?:Mio\.|Mrd\.|Tsd\.))?)\s*(?:Euro|EUR)\b",
-    re.IGNORECASE,
-)
-
-# The share of an amount that already carries its "€" in the same sentence.
-_EURO_DAVON_RE = re.compile(
-    r"(€[^.!?€]*\bdavon (?:rund |etwa |bis zu )?\d[\d.,]*) (Millionen|Milliarden|Mio\.|Mrd\.)"
-    r"(?= (?:aus|für|in|als|über|von|durch)\b)", re.IGNORECASE)
-_KURZ_EINHEIT = {"millionen": "Mio.", "mio.": "Mio.", "milliarden": "Mrd.", "mrd.": "Mrd."}
-# Amounts in already escaped text, set in bold.
-_BETRAG_RE = re.compile(r"(?:\d[\d.,]* (?:oder|bis) )?\d[\d.,]*(?: (?:Mio\.|Mrd\.|Tsd\.))? €")
-
-# Abbreviations that end with a dot and must NOT trigger a sentence split.
-_ABK_ENDE_RE = re.compile(
-    r"(?:"
-    r"\b(?:Nr|Abs|Art|Mio|Mrd|Tsd|Dr|Prof|Str|Az|gem|vgl|bzw|ca|rd|inkl|ggf|evtl|"
-    r"max|min|usw|etc|Hr|Fr|St|Oldb|Co|Ltd|Inc|Anl|Abt|Fa|Kap|Lfd|Pos|Tab|Ziff|"
-    r"z|d|u|s|S|Tel|geb|bzgl|insb|i\.d\.R|o\.ä|"
-    r"Jan|Feb|Mär|Apr|Jun|Jul|Aug|Sep|Okt|Nov|Dez)"
-    r"|\d+"
-    r")\.$",
-    re.IGNORECASE,
-)
 
 # Small German number words normalized to digits for title-restatement checks.
 _ZAHLWOERTER: dict[str, str] = {
@@ -179,48 +145,6 @@ def _esc(text: str | None) -> str:
     return html.escape(str(text or ""), quote=True)
 
 
-def _datum(iso: str | None) -> str:
-    """``"2026-12-21"`` -> ``"21. Dezember"``."""
-    teile = str(iso or "")[:10].split("-")
-    if len(teile) != 3:
-        return str(iso or "")
-    try:
-        return f"{int(teile[2])}. {_MONATE[int(teile[1]) - 1]}"
-    except (ValueError, IndexError):
-        return str(iso or "")
-
-
-def euro_format(text: str) -> str:
-    """Put ``€`` behind every euro amount (``50,60 Euro`` -> ``50,60 €``)."""
-    t = _EURO_VOR_RE.sub(r"\1 €", text)
-    t = _EURO_MILLIONEN_RE.sub(r"\1 Mio. €", t)
-    t = _EURO_MILLIARDEN_RE.sub(r"\1 Mrd. €", t)
-    t = _EURO_TAUSEND_RE.sub(r"\1 Tsd. €", t)
-    t = _EURO_NACH_RE.sub(r"\1 €", t)
-    # "1,735 Mio. € für Investitionen, davon 1,685 Millionen aus Krediten"
-    return _EURO_DAVON_RE.sub(lambda m: f"{m[1]} {_KURZ_EINHEIT[m[2].lower()]} €", t)
-
-
-def _saetze(text: str) -> list[str]:
-    """Split German prose into sentences without breaking on abbreviations or ordinals."""
-    sauber = " ".join((text or "").split())
-    if not sauber:
-        return []
-    teile: list[str] = []
-    start = 0
-    for m in re.finditer(r"([.!?])\s+(?=[A-ZÄÖÜ0-9„\"(§])", sauber):
-        ende = m.start() + 1
-        kandidat = sauber[start:ende]
-        if m.group(1) == "." and _ABK_ENDE_RE.search(kandidat):
-            continue
-        teile.append(kandidat.strip())
-        start = m.end()
-    rest = sauber[start:].strip()
-    if rest:
-        teile.append(rest)
-    return teile
-
-
 def _kuerze_text(text: str, max_saetze: int = 2, max_zeichen: int = 260) -> str:
     """Keep 1–2 sentences within ``max_zeichen``; never cut mid-word."""
     saetze = _saetze(text)
@@ -278,6 +202,8 @@ def wiederholt_nur_titel(title: str, text: str) -> bool:
         return True
 
     def abgedeckt(w: str) -> bool:
+        if w == "1":  # "ein", "eine": nearly always the article
+            return True
         for t in titel_tokens:
             if w == t or (len(w) >= 4 and (w in t or t in w)):
                 return True
@@ -288,7 +214,7 @@ def wiederholt_nur_titel(title: str, text: str) -> bool:
     neu = [w for w in text_tokens if not abgedeckt(w)]
     if len(neu) <= 1:
         return True
-    return len(neu) <= 2 and (len(neu) / len(text_tokens)) < 0.25
+    return len(neu) <= 2 and (len(neu) / len(text_tokens)) < 0.4
 
 
 def item_href(ksinr: int, item_number: str, *, own_page: bool = True,
@@ -298,48 +224,6 @@ def item_href(ksinr: int, item_number: str, *, own_page: bool = True,
     if an and own_page:
         return punkt_href(ksinr, item_number)
     return sitzung_href(ksinr, [item_number])
-
-
-def gremium_kurz(name: str | None) -> str:
-    """A committee name for a table row or a subject line.
-
-    ``course.short_committee`` alone drops the word "Ausschuss", which reads
-    well on a chip but not in "Verkehr entscheidet am 14. Dezember".
-    """
-    voll = " ".join((name or "").split())
-    kurz = course.short_committee(voll)
-    if kurz == "Rat" or " " not in voll:
-        return kurz if kurz == "Rat" else voll
-    if voll.startswith("Betriebsausschuss"):
-        return "Betriebsausschuss " + kurz.removeprefix("Betrieb ")
-    if voll.startswith("Ausschuss für Finanzen"):
-        return "Finanzausschuss"
-    return f"Ausschuss {kurz}" if voll.startswith("Ausschuss für") else voll
-
-
-def _datum_kurz(iso: str, bezug: str) -> str:
-    """``2. Dez.``, with the year only when it is not the session's."""
-    try:
-        jahr, monat, tag = (int(x) for x in iso[:10].split("-"))
-        text = f"{tag}. {_MONATE_KURZ[monat - 1]}"
-    except (ValueError, IndexError):
-        return iso
-    return text if iso[:4] == bezug[:4] else f"{text} {jahr}"
-
-
-def _kachel(session: Any) -> str:
-    """The session as a calendar tile: date, committee, weekday, time, place."""
-    iso = str(session.session_date or "")[:10]
-    zeit = f"{session.session_time} Uhr" if getattr(session, "session_time", None) else ""
-    # "Kulturzentrum PFL, Peterstraße 3, Veranstaltungssaal": house and street.
-    ort = ", ".join([t.strip() for t in (getattr(session, "location", "") or "").split(",")][:2])
-    try:
-        tag = date.fromisoformat(iso)
-    except ValueError:
-        return f"<p style='margin:0'><b>{_esc(session.committee)}</b>, {_esc(iso)} {_esc(zeit)}</p>"
-    wann = _WOCHENTAGE[tag.weekday()] + (f", {zeit}" if zeit else "")
-    return digest_email.terminkachel(
-        _MONATE_KURZ[tag.month - 1].rstrip(".").upper(), str(tag.day), session.committee, [wann, ort])
 
 
 def _stationen_trennen(
@@ -573,7 +457,7 @@ def stationen_zeilen(
             name += f" · {ERGEBNIS_WORT[st['outcome']]}"
         elif st.get("outcome") == "accepted" and "vorberat" in (st.get("result") or "").lower():
             name += " · empfohlen"
-        return name, _datum_kurz(st["date"], session_date), stand
+        return name, digest_email.datum_kurz(st["date"], session_date), stand
 
     zeilen: list[tuple[str, str, str]] = []
     mehr = len(earlier) - _MAX_FRUEHER
@@ -581,7 +465,7 @@ def stationen_zeilen(
         zeilen.append(("eine Beratung davor" if mehr == 1 else f"{mehr} Beratungen davor", "", "war"))
     zeilen += [zeile(st, "war") for st in earlier[-_MAX_FRUEHER:]]
     zeilen.append((gremium_kurz(committee) + (" entscheidet" if heute == _ENTSCHEIDUNG else ""),
-                   _datum_kurz(session_date, session_date), "jetzt"))
+                   digest_email.datum_kurz(session_date, session_date), "jetzt"))
     return zeilen + [zeile(st, "kommt") for st in kommend]
 
 
@@ -679,7 +563,7 @@ def _letzte_entscheidung(d: dict | None, gezeigt: set[int]) -> dict[str, Any] | 
         titel = course.strip_result(d.get("title") or "") or (d.get("title") or "")
         text = f"{titel}: {ERGEBNIS_WORT.get(d.get('outcome') or '', 'entschieden')}."
     # Always with the year: up to twelve months back crosses the turn of the year.
-    return {"id": d["id"], "text": text, "date": _datum_kurz(str(d.get("date") or ""), ""),
+    return {"id": d["id"], "text": text, "date": digest_email.datum_kurz(str(d.get("date") or ""), ""),
             "href": decision_href(int(d["id"]))}
 
 
@@ -824,7 +708,9 @@ def kontext_laden(
         href = item_href(ksinr, num, own_page=own_page, punkt_seite_on=punkt_seite_on)
 
         summary, summary_source = _kurzfassung_waehlen(
-            title=clean_title,
+            # Against the title the reader sees: the official one often already
+            # says what the headline left out for the sentence below it.
+            title=headline_map.get(num) or clean_title,
             social=social_map.get(num),
             this_outcome=this_outcome,
         )
@@ -891,6 +777,14 @@ def kontext_laden(
     return MailContext(items=resolved)
 
 
+def satz_nachtragen(it: ItemContext, text: str | None) -> None:
+    """Fill in a sentence for an item without a card text, unless it only says
+    the title again. Only for sentences written for this very agenda state."""
+    sauber = euro_format(" ".join((text or "").split()))
+    if not it.summary and sauber and not wiederholt_nur_titel(_titel(it), sauber):
+        it.summary = sauber
+
+
 def _titel(it: ItemContext) -> str:
     titel = it.headline or it.short_title or it.title
     if it.heute != _BERICHT:
@@ -903,11 +797,6 @@ def _link(it: ItemContext, groesse: int, gewicht: int) -> str:
     return (f"<a href='{_esc(digest_email.absolut(it.href))}' style='color:{_TEXT};"
             f"text-decoration:none;font-size:{groesse}px;font-weight:{gewicht};line-height:1.3'>"
             f"{digest_email.pfeil(_esc(_titel(it)))}</a>")
-
-
-def _fett(text: str) -> str:
-    """Escape, then set euro amounts in bold — what the eye looks for first."""
-    return _BETRAG_RE.sub(lambda m: f"<b style='white-space:nowrap'>{m[0]}</b>", _esc(text))
 
 
 def _zeile(text_html: str, abstand: int = 8) -> str:
@@ -976,12 +865,6 @@ def _abzeichen(it: ItemContext) -> tuple[str, str]:
     farbe = {_ENTSCHEIDUNG: "voll", _BERICHT: "grau", _KENNTNIS: "grau"}.get(it.heute or "", "hell")
     unter = " · ".join(t for t in (art if it.heute and "antrag" in art.lower() else "", wer) if t)
     return (digest_email.pille(text, farbe) if text else ""), unter
-
-
-def _rand(oben: int | None) -> str:
-    """Space above an entry; ``None`` = a hairline to the one before."""
-    return (f"margin-top:{oben}px" if oben is not None
-            else f"margin-top:20px;padding-top:18px;border-top:1px solid {_LINIE}")
 
 
 def _punkt_html(it: ItemContext, *, oben: int | None, auch: list[str],
@@ -1086,9 +969,12 @@ def titel(session: Any, ctx: MailContext) -> str:
     return f"{was or 'Dein Thema'}: am {wann} im {wer}"
 
 
-def render_body(session: Any, ctx: MailContext) -> str:
+def render_body(session: Any, ctx: MailContext, *, intro: str | None = None) -> str:
     """Render the enriched N2 HTML body without raw newlines (safe for
-    ``white-space:pre-wrap`` in standalone mails and bundles)."""
+    ``white-space:pre-wrap`` in standalone mails and bundles).
+
+    ``intro`` replaces the opening sentence — the evening reminder (N5) shows
+    the same items for another reason."""
     # Reports are cut to one sentence where they would crowd out the rest;
     # a mail that has nothing but one or two of them shows them in full.
     kurz = [it for it in ctx.items if _nur_bericht(it)]
@@ -1096,7 +982,10 @@ def render_body(session: Any, ctx: MailContext) -> str:
         kurz = []
     kurz_nr = {it.item_number for it in kurz}
 
-    teile = [digest_email.einzel_absatz(_intro(ctx)), _kachel(session)]
+    namen = list(dict.fromkeys(n for it in ctx.items for n in it.topics))
+    teile = [digest_email.einzel_absatz(intro or _intro(ctx), " und ".join(namen) if len(namen) <= 2
+                                        else f"{len(namen)} deiner Themen"),
+             _kachel(session)]
     erklaert = False
     for name, items in gruppieren(ctx.items):
         if name:

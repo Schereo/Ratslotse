@@ -55,17 +55,6 @@ def test_summary_traegt_keinen_kopf(monkeypatch):
     assert "📍" not in out and "📅" not in out and "Bauausschuss" not in out
 
 
-def test_sitzungskopf_mit_und_ohne_ort():
-    mit = committee_summary.sitzungskopf("Kulturausschuss", "2026-08-18", "17:00",
-                                         "GLOBE Oldenburg, Beverbäker Wiesen 4")
-    assert "<b>Kulturausschuss</b>" in mit
-    assert "📅 18.08.2026  17:00 Uhr" in mit
-    assert "📍 GLOBE Oldenburg, Beverbäker Wiesen 4" in mit
-    # Ohne bekannten Ort bleibt die Ortsmarke weg statt leer dazustehen.
-    ohne = committee_summary.sitzungskopf("Kulturausschuss", "2026-08-18", "17:00", "")
-    assert "📍" not in ohne
-
-
 def test_markdown_fenced_json_is_parsed(monkeypatch):
     payload = "```json\n" + json.dumps({"has_content": True, "items": [{"number": "Ö 5", "summary": "S."}]}) + "\n```"
     monkeypatch.setattr(committee_summary.llm, "chat_complete", _llm_returning(payload))
@@ -131,32 +120,6 @@ def test_ort_kommt_aus_dem_raum_feld_nicht_aus_der_ueberschrift():
 
     # Keine Raum-Angabe → leer (der Aufrufer lässt die Ortszeile dann weg).
     assert _extract_location(BeautifulSoup("<h1>Rat - 01.06.2026</h1>", "html.parser")) == ""
-
-
-def test_gecachter_altkopf_wird_abgeschnitten():
-    """Bestands-Zusammenfassungen tragen den alten Kopf mit leerem Ort in sich.
-    Ohne Schnitt stünde er in der Mail neben dem frischen — zweimal Gremium,
-    einmal davon mit nackter Ortsmarke."""
-    import importlib.util
-    from pathlib import Path
-
-    pfad = Path(__file__).resolve().parent.parent / "scripts" / "check_committees.py"
-    spec = importlib.util.spec_from_file_location("check_committees_kopf", pfad)
-    modul = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modul)
-
-    alt = ("<b>Kulturausschuss</b>\n📅 18.08.2026  17:00 Uhr\n📍 \n\n"
-           "• <b>Ö 5</b>: Der GLOBE-Bericht wurde vorgestellt.")
-    assert modul._ohne_altkopf(alt) == "• <b>Ö 5</b>: Der GLOBE-Bericht wurde vorgestellt."
-
-    # Kopf mit Ort (ältere Sitzungen aus Protokollen) fliegt genauso raus.
-    mit_ort = "<b>Rat</b>\n📅 01.06.2026  18:00 Uhr\n📍 Cäcilienschule\n\n• <b>Ö 3</b>: Haushalt."
-    assert modul._ohne_altkopf(mit_ort) == "• <b>Ö 3</b>: Haushalt."
-
-    # Neue Zusammenfassungen haben keinen Kopf — der Ausdruck trifft nichts.
-    neu = "• <b>Ö 5</b>: Der Ausschuss berät über den GLOBE-Bericht."
-    assert modul._ohne_altkopf(neu) == neu
-    assert modul._ohne_altkopf(None) is None
 
 
 def test_summarize_agenda_items_liefert_punkte_und_filtert_erfundene(monkeypatch):

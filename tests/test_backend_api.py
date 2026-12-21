@@ -2029,7 +2029,7 @@ def test_erstabgleich_ist_keine_neuigkeit(client, monkeypatch):
     st = Store(RATSLOTSE_DB)
     try:
         seit = (date.today() - timedelta(days=7)).isoformat()
-        assert st.topic_match_decision_ids_since(owner_id, seit) == []
+        assert st.topic_matches_since(owner_id, seit) == []
     finally:
         st.close()
 
