@@ -448,7 +448,8 @@ Seit 12/2026 erfasst der laufende Web-Dienst seinen Ressourcenverbrauch automati
 Seit 12/2026 lassen sich Embedding- und Reranking-Modelle einmalig in einem lokalen Systemd-Dienst (`council/ml_server.py`, Unit und Einrichtung in `deploy/ml/`) vorhalten, statt sie in Prod-API, Dev-API und Cron-Läufen jeweils doppelt im Arbeitsspeicher zu halten:
 
 - **Einrichtung:** `sudo bash deploy/ml/einrichten.sh /home/<user>/app --neustart` installiert `ratslotse-ml.service` (`--preload`, Unix-Socket `/run/ratslotse-ml/ml.sock`, Rechte `0660`), setzt `ML_SERVICE_URL` in der Host-`.env`, legt `/etc/sudoers.d/ratslotse-ml` an und startet optional die aktiven API-Farben neu. Rückbau mit `--rueckbau`.
-- **Incus-Dev-Container:** Ist `incus info dev` erreichbar, teilt das Skript denselben Socket als Incus-`proxy`-Device in den Container `dev` und setzt dort `ML_SERVICE_URL` sowie `ML_CALLER=dev`.
+- **Incus-Dev-Container:** Ist `incus info dev` erreichbar, teilt das Skript denselben Socket als Incus-`proxy`-Device in den Container `dev` und setzt dort `ML_SERVICE_URL`, `ML_CALLER=dev` und ein eigenes `ML_SERVICE_TOKEN`.
+- **Wer fragt:** Der Dienst erkennt den Aufrufer am Bearer-Token, nicht am Header: `ML_SERVICE_TOKEN` gehört dem Host (Prod-API, Cron), `ML_SERVICE_TOKEN_DEV` dem Dev-Container, der immer als `dev` bedient wird. `einrichten.sh` legt beide an. Ohne Token antworten `/embed` und `/rerank` mit 503 (die Clients rechnen dann lokal), `/health` meldet `"auth": "missing"`.
 - **Priorisierung & Fallback:** Anfragen laufen seriell durch ein Priority-Gate (`prod` vor `dev` vor `cron`). Für `dev` gilt ein kleinerer Text-Deckel (256 statt 512). Ist `ratslotse-ml` nicht erreichbar, protokolliert `council/ml_client.py` eine gedrosselte Warnung und fällt automatisch auf die lokale Inferenz zurück.
 - **Messung:** `kern/system_metrics.py` führt den Dienst unter der Prozessgruppe `ml` (`ratslotse-ml`).
 
@@ -1147,8 +1148,9 @@ sind.
 | `BACKUP_ENV` | `0` nimmt die `.env` mit den Geheimnissen aus der Sicherung | nein | `1` |
 | `BACKUP_COMPRESS` | `0` schaltet die atomare `zstd`-Kompression älterer lokaler Sicherungen ab | nein | `1` |
 | `ML_SERVICE_URL` | Adresse des gemeinsamen ML-Dienstes (`unix:///run/ratslotse-ml/ml.sock` oder `http://127.0.0.1:8010`); leer = lokale Inferenz | nein | leer |
-| `ML_SERVICE_TOKEN` | Optionales Bearer-Token für `/embed` und `/rerank` von `ratslotse-ml` (`/health` bleibt offen) | nein | leer |
-| `ML_CALLER` | Prioritätslabel gegenüber `ratslotse-ml` (`prod`, `dev`, `cron`); steuert die Reihenfolge im Priority-Gate und den Text-Deckel für `dev` | nein | `prod` |
+| `ML_SERVICE_TOKEN` | Bearer-Token für `/embed` und `/rerank` von `ratslotse-ml` (`/health` bleibt offen). Auf dem Host das Host-Token, im Dev-Container das Dev-Token; ohne Token bedient der Dienst nichts (503). `deploy/ml/einrichten.sh` legt es an | mit `ML_SERVICE_URL` ja | leer |
+| `ML_SERVICE_TOKEN_DEV` | Nur auf dem Host, für `ratslotse-ml`: das Token des Dev-Containers; wer es vorlegt, wird immer als `dev` bedient | nein | leer |
+| `ML_CALLER` | Prioritätslabel gegenüber `ratslotse-ml` (`prod`, `dev`, `cron`). Mit dem Host-Token darf es die eigene Priorität nur senken; das Dev-Token ist immer `dev` | nein | `prod` |
 | `INDEXNOW_KEY` | Schlüssel für IndexNow (`council/indexnow.py`): 8–128 Zeichen aus Buchstaben, Ziffern und Bindestrich. Gesetzt melden `check_committees` und `check_protocols` geänderte Ratsseiten an die Suchmaschinen; nur auf Prod | nein | leer = aus |
 | `RATSLOTSE_WEGWERF_NACHZIEHEN` | `0` hält den Herzschlag davon ab, die Wegwerf-Liste wöchentlich nachzuziehen (Tests, Rechner ohne Netz) | nein | `1` |
 | `LLM_TAGESKOSTEN_ALARM_USD` | Der tägliche Überwachungsjob meldet Modellkosten des Vortags oberhalb dieses Schwellenwerts per E-Mail. `0` deaktiviert den Alarm. | nein | 5 $ |
