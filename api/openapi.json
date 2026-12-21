@@ -15305,6 +15305,13 @@
             "title": "Other Category Total",
             "type": "integer"
           },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/PublicSearchTopic"
+            },
+            "title": "Topics",
+            "type": "array"
+          },
           "total": {
             "title": "Total",
             "type": "integer"
@@ -20798,6 +20805,62 @@
               "null"
             ]
           },
+          "highlights": {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/components/schemas/TopicHighlight"
+                },
+                "title": "Items",
+                "type": "array"
+              },
+              "since": {
+                "title": "Since",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "since",
+              "items"
+            ],
+            "title": "TopicHighlights",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "intro": {
+            "description": "The description of a topic, split after its first sentence.",
+            "properties": {
+              "lead": {
+                "title": "Lead",
+                "type": "string"
+              },
+              "rest": {
+                "title": "Rest",
+                "type": "string"
+              }
+            },
+            "required": [
+              "lead",
+              "rest"
+            ],
+            "title": "TopicIntro",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "matters": {
+            "items": {
+              "$ref": "#/components/schemas/TopicMatter"
+            },
+            "title": "Matters",
+            "type": "array"
+          },
           "merged_from": {
             "title": "Merged From",
             "type": [
@@ -21018,7 +21081,10 @@
           "merged_from",
           "field_labels",
           "related",
-          "school"
+          "school",
+          "intro",
+          "matters",
+          "highlights"
         ],
         "title": "EntityDetail",
         "type": "object"
@@ -48045,6 +48111,53 @@
         "title": "TopicDescription",
         "type": "object"
       },
+      "TopicHighlight": {
+        "properties": {
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "title",
+          "text"
+        ],
+        "title": "TopicHighlight",
+        "type": "object"
+      },
+      "TopicHighlights": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TopicHighlight"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "since": {
+            "title": "Since",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "since",
+          "items"
+        ],
+        "title": "TopicHighlights",
+        "type": "object"
+      },
       "TopicHit": {
         "description": "Ein Beschluss-Treffer auf der Karte „Neu zu deinen Themen\" (Heute).\n\nBis 09/2026 trug er nur Titel, Gremium und Datum — die Karte konnte damit\nweder sagen, WAS entschieden wurde (``summary``), noch WIE (``outcome``),\nnoch ob man es schon kannte (``is_new``). Dieselben drei Felder trägt die\nThemen-Karte seit dem 28.08.2026 (``TopicHitOut``); ``topic_id`` braucht\nder Gelesen-Ruf (``POST /topics/{topic_id}/seen``).",
         "properties": {
@@ -48218,6 +48331,71 @@
           "description"
         ],
         "title": "TopicIn",
+        "type": "object"
+      },
+      "TopicIntro": {
+        "description": "The description of a topic, split after its first sentence.",
+        "properties": {
+          "lead": {
+            "title": "Lead",
+            "type": "string"
+          },
+          "rest": {
+            "title": "Rest",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lead",
+          "rest"
+        ],
+        "title": "TopicIntro",
+        "type": "object"
+      },
+      "TopicMatter": {
+        "description": "One matter on a topic page: the same template (or motion) through its\ncommittees. The rows themselves are in ``EntityDetail.decisions``.",
+        "properties": {
+          "amount_eur": {
+            "title": "Amount Eur",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "decision_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Decision Ids",
+            "type": "array"
+          },
+          "field": {
+            "title": "Field",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "title": "Text",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_ids",
+          "title",
+          "field",
+          "amount_eur",
+          "text"
+        ],
+        "title": "TopicMatter",
         "type": "object"
       },
       "TopicOut": {

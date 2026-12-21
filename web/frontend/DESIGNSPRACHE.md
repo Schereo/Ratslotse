@@ -621,6 +621,29 @@ iOS-Schrift.
   Inhalt, Zahlen, Bilder und Beiträge kommen vom Server, kuratiert in
   `council/themenakten*.py`. Die Seite rechnet keine Summen und erzeugt keine
   Zusammenfassungen.
+- **Themenseite ohne kuratierte Akte** (`components/topic-page.tsx`, seit
+  12/2026): die Seite von rund 2.250 Orten, Projekten und Organisationen,
+  ganz aus dem Bestand gebaut. Ab `@4xl/thema` zwei Spalten, rechts Karte, „Vorgänge
+  je Jahr“ und „Oft zusammen beraten“; die rechte Spalte bleibt beim Rollen
+  im Blick.
+  - **Auftakt:** Art, Name, ein bis zwei Sätze, der Rest hinter „Mehr“ (er
+    steht immer im Dokument). Darunter **eine** Reihe mit dem, was man hier
+    tun kann: mit Konto das Fragefeld und „Verfolgen“, für Gäste nur
+    „Kostenlos verfolgen“. Kein Fragefeld für Gäste — es führte nur zur
+    Anmeldung (Tim, 21.12.2026).
+  - **Wichtige Beschlüsse** erst ab acht Vorgängen, höchstens drei, der erste
+    in Bricolage groß. Der Text ist die Kurzfassung, der amtliche Titel
+    darunter der Link. Findet sich nichts, das trägt, fehlt der Abschnitt.
+  - **Eine Zeile je Vorgang, nicht je Beratung:** Datum in Mono, Titel,
+    Ergebnis als Punkt und Wort, die Stationen mit Pfeil. Was entschieden
+    wurde, steht halbfett; was nur zur Kenntnis kam, normal. Zwanzig Zeilen,
+    dann „weitere“. Ein Klick auf ein Jahr springt dorthin.
+  - Auf dem Handy werden aus den Jahresbalken Säulen mit beschrifteten Enden
+    und dem größten Wert.
+- **Thema als erster Treffer der Suche** (`TopicHitCard`, seit 12/2026):
+  Nennt die Suche ein Thema beim Namen, steht seine Karte über den
+  Beschlüssen („Ort · 147 Beschlüsse und Berichte“), höchstens zwei, nur auf
+  der ersten Seite ohne Filter.
 - **Bericht aus Bausteinen** (Recherche Plus, `components/bericht-bausteine.tsx`,
   seit 12/2026): Das Modell wählt die Form, die Komponenten folgen den Mustern
   hier. **Kopf jedes Abschnitts:** Zeichen in einer 28-px-Kachel (Radius 8,
