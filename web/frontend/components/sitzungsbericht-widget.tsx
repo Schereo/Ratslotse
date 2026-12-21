@@ -27,7 +27,7 @@ type Eintrag = Bericht["chosen"][number];
  * Die Karte gibt es nur in den fünf Tagen nach der Sitzung; sonst entfällt
  * sie ersatzlos und ohne Skelett — an den meisten Tagen des Monats gäbe es
  * nichts, dem es Platz halten könnte. Beim allerersten Bericht (`first`)
- * stellt sie sich vor: „Neu“ im Kopf und ein Satz, was hier steht.
+ * stellt sie sich vor (`Vorstellung`).
  *
  * Vorläufig ist hier alles: Die Ergebnisse tragen den gestrichelten Chip der
  * Sitzungsseite (`video-result.tsx`), die Texte den KI-Stern an der
@@ -47,10 +47,7 @@ export function SitzungsberichtWidget({ size }: { size?: WidgetSize }) {
 
   return (
     <HeuteWidget id="sitzungsbericht" title={`Aus dem ${data.committee}`} icon={Landmark} size={size}
-      meta={<span className="inline-flex items-center gap-2">
-        {data.first && <span className="rounded-full bg-primary/15 px-3 py-1 text-sm font-bold leading-none text-primary">Neu</span>}
-        <span>{formatDate(data.session_date)} · vorläufig</span>
-      </span>}
+      meta={<>{formatDate(data.session_date)} · vorläufig</>}
       footer={
         <Link href={sitzungHref(data.ksinr)}
           className="inline-flex min-h-8 items-center gap-1 text-sm font-medium text-primary hover:underline">
@@ -58,9 +55,7 @@ export function SitzungsberichtWidget({ size }: { size?: WidgetSize }) {
         </Link>
       }>
       {detail => <div className="inhalt-auf">
-        {data.first && <p className="mb-3 text-meta text-muted-foreground">
-          Nach jeder Ratssitzung steht hier fünf Tage lang ein Bericht: das Wichtigste, dahinter jeder behandelte Punkt.
-        </p>}
+        {data.first && <Vorstellung />}
         <p className="font-display text-lg font-bold leading-snug text-foreground">
           {data.headline}{" "}
           <KiStern text="Automatisch aus der Live-Übertragung der Sitzung geschrieben. Verbindlich ist das Protokoll." />
@@ -95,6 +90,27 @@ export function SitzungsberichtWidget({ size }: { size?: WidgetSize }) {
         </>}
       </div>}
     </HeuteWidget>
+  );
+}
+
+/** Der allererste Bericht stellt sich vor: ein Kasten in der Farbe, die
+ *  „Neu“ in der App schon hat (das neu errungene Abzeichen, `badges.tsx`) —
+ *  Marke, Überschrift, ein Satz. Tims Wunsch 21.12.2026: „als neu
+ *  kennzeichnen“, und zwar „ein wenig schöner und größer“ als eine kleine
+ *  Marke im Kartenkopf. Er geht mit der Karte nach fünf Tagen. */
+function Vorstellung() {
+  return (
+    <div className="mb-5 flex flex-wrap items-start gap-x-4 gap-y-2 rounded-xl border border-signal/40 bg-signal/[0.08] px-4 py-3.5">
+      <span className="rounded-full bg-signal px-3.5 py-1.5 font-display text-[15px] font-extrabold uppercase leading-none tracking-wide text-signal-foreground">
+        Neu
+      </span>
+      <div className="min-w-0 flex-1 basis-56">
+        <p className="font-display text-lg font-bold leading-snug text-foreground">Der Bericht nach der Ratssitzung</p>
+        <p className="mt-1 text-hinweis text-foreground/85">
+          Nach jeder Sitzung steht hier fünf Tage lang, was der Rat entschieden hat: oben das Wichtigste, dahinter jeder behandelte Punkt.
+        </p>
+      </div>
+    </div>
   );
 }
 
