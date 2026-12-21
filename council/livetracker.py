@@ -359,6 +359,8 @@ class LiveTracker:
         self._agenda_text = agenda_text(self.agenda)
         self._roster_text = roster_text(self.people)
         self.state: dict = {"top": None, "speaker": None, "party": None}
+        #: Recording second when ``state["speaker"]`` was announced (for ClaimWatch floor tracking).
+        self.speaker_since: float | None = None
         self.since: datetime = self.started_at
         self.segments: list[tuple[float, str]] = []
         self.updates = 0
@@ -387,6 +389,19 @@ class LiveTracker:
         except Exception:  # noqa: BLE001
             log.exception("Sitzung %s: Tagesordnungs-Änderungen werden nicht verfolgt", ksinr)
             self.agenda_watch = None
+        #: Live fact check of speaker claims behind flag ``live-faktencheck``
+        #: (``council/live_claims.py``). Decoupled worker; never disturbs tracking.
+        self.claim_watch = None
+        from kern import features  # noqa: PLC0415
+        if features.an("live-faktencheck"):
+            db_path = store.db_path() if hasattr(store, "db_path") else None
+            if db_path and str(db_path) != ":memory:":
+                from council.live_claims import ClaimWatch  # noqa: PLC0415 — ring livetracker ↔ live_claims
+                try:
+                    self.claim_watch = ClaimWatch(db_path, ksinr)
+                except Exception:  # noqa: BLE001
+                    log.exception("Session %s: live fact check could not be started", ksinr)
+                    self.claim_watch = None
         if not self.people:
             log.warning("Sitzung %s: kein Sprecher-Verzeichnis — Fraktionen bleiben leer", ksinr)
 
@@ -417,8 +432,46 @@ class LiveTracker:
             # soll trotzdem ankommen.
             self._watch_agenda(t_from, t_to, segments, closing, "unklar")
             raise
+        before_state = dict(self.state)
+        before_speaker_since = self.speaker_since
         self.apply(res, int(t_from), int(t_to), closing, window_text=text)
         self._watch_agenda(t_from, t_to, segments, closing, res.get("broadcast"))
+        self._watch_claims(t_from, t_to, segments, before_state, before_speaker_since)
+
+    def _watch_claims(
+        self,
+        t_from: float,
+        t_to: float,
+        segments: list[tuple[float, str]],
+        before_state: dict,
+        before_speaker_since: float | None = None,
+    ) -> None:
+        if self.claim_watch is None or not self.on_air:
+            return
+        from council.live_claims import window_attribution  # noqa: PLC0415
+        item, speaker, party = window_attribution(
+            before_state.get("top"),
+            self.state.get("top"),
+            before_state.get("speaker"),
+            self.state.get("speaker"),
+            before_state.get("party"),
+            self.state.get("party"),
+        )
+        if not item:
+            return
+        try:
+            self.claim_watch.on_window(
+                t_from,
+                t_to,
+                segments,
+                item,
+                speaker,
+                party,
+                speaker_since=before_speaker_since if speaker else None,
+            )
+        except Exception:  # noqa: BLE001 — addition to an addition
+            log.exception("Session %s: live fact check failed for window %.0f–%.0f s",
+                          self.ksinr, t_from, t_to)
 
     def _watch_agenda(self, t_from: float, t_to: float, segments: list[tuple[float, str]],
                       closing: bool, broadcast) -> None:
@@ -490,7 +543,19 @@ class LiveTracker:
             speaker = None
             party = (res.get("party") if res.get("party") == "Verwaltung"
                      and broadcast != "anderes" else None)
+        prev_speaker = self.state.get("speaker")
         self.state = {"top": top, "speaker": speaker, "party": party}
+        if speaker is None:
+            self.speaker_since = None
+        else:
+            spk_ev = next(
+                (e for e in reversed(events) if e["kind"] == "speaker" and e.get("speaker") == speaker),
+                None,
+            )
+            if speaker != prev_speaker:
+                self.speaker_since = float(spk_ev["at_seconds"]) if spk_ev is not None else float(t_from)
+            elif spk_ev is not None:
+                self.speaker_since = float(spk_ev["at_seconds"])
 
         self._update_air(top_changed and top is not None)
         if not self.on_air:
@@ -565,6 +630,11 @@ class LiveTracker:
     def finish(self, t_to: int | None = None) -> None:
         """Nach der Schlussformel (oder dem Aufnahme-Ende): Stand als
         beendet markieren, damit die Karte nicht „gerade" sagt."""
+        if self.claim_watch is not None:
+            try:
+                self.claim_watch.close()
+            except Exception:  # noqa: BLE001
+                log.exception("Session %s: failed to close live fact check worker", self.ksinr)
         current = self.store.get_live_state(self.ksinr)
         if current and current.get("finished"):
             return

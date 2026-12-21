@@ -24914,6 +24914,509 @@
         "title": "LiquidityWindow",
         "type": "object"
       },
+      "LiveBriefDocument": {
+        "properties": {
+          "characters": {
+            "title": "Characters",
+            "type": "integer"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "template_number": {
+            "title": "Template Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "title": "Url",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "document_id",
+          "label",
+          "url",
+          "pages",
+          "characters",
+          "template_number"
+        ],
+        "title": "LiveBriefDocument",
+        "type": "object"
+      },
+      "LiveBriefItem": {
+        "properties": {
+          "documents": {
+            "$ref": "#/components/schemas/LiveBriefScopes"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "numbers_count": {
+            "title": "Numbers Count",
+            "type": "integer"
+          },
+          "template_number": {
+            "title": "Template Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "title",
+          "template_number",
+          "documents",
+          "missing",
+          "numbers_count"
+        ],
+        "title": "LiveBriefItem",
+        "type": "object"
+      },
+      "LiveBriefScopes": {
+        "properties": {
+          "item": {
+            "items": {
+              "$ref": "#/components/schemas/LiveBriefDocument"
+            },
+            "title": "Item",
+            "type": "array"
+          },
+          "predecessor": {
+            "items": {
+              "$ref": "#/components/schemas/LiveBriefDocument"
+            },
+            "title": "Predecessor",
+            "type": "array"
+          },
+          "referenced": {
+            "items": {
+              "$ref": "#/components/schemas/LiveBriefDocument"
+            },
+            "title": "Referenced",
+            "type": "array"
+          },
+          "sibling": {
+            "items": {
+              "$ref": "#/components/schemas/LiveBriefDocument"
+            },
+            "title": "Sibling",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item",
+          "sibling",
+          "referenced",
+          "predecessor"
+        ],
+        "title": "LiveBriefScopes",
+        "type": "object"
+      },
+      "LiveBriefsResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LiveBriefItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ksinr",
+          "items"
+        ],
+        "title": "LiveBriefsResponse",
+        "type": "object"
+      },
+      "LiveClaimReviewIn": {
+        "properties": {
+          "review": {
+            "enum": [
+              "ok",
+              "false_alarm"
+            ],
+            "title": "Review",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "LiveClaimReviewIn",
+        "type": "object"
+      },
+      "LiveClaimReviewResponse": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "review": {
+            "enum": [
+              "ok",
+              "false_alarm"
+            ],
+            "title": "Review",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "review"
+        ],
+        "title": "LiveClaimReviewResponse",
+        "type": "object"
+      },
+      "LiveClaimRow": {
+        "properties": {
+          "at_seconds": {
+            "title": "At Seconds",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "guard": {
+            "title": "Guard",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "title": "Note",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "party": {
+            "title": "Party",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "review": {
+            "enum": [
+              "ok",
+              "false_alarm"
+            ],
+            "title": "Review",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewed_at": {
+            "title": "Reviewed At",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "properties": {
+              "document_id": {
+                "title": "Document Id",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "label": {
+                "title": "Label",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "page": {
+                "title": "Page",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "quote": {
+                "title": "Quote",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "scope": {
+                "title": "Scope",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "title": "Url",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "document_id",
+              "label",
+              "url",
+              "page",
+              "quote",
+              "scope"
+            ],
+            "title": "LiveClaimSource",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "speaker": {
+            "title": "Speaker",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "statement": {
+            "title": "Statement",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "matches",
+              "partly",
+              "differs",
+              "not_found"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          },
+          "verdict_ms": {
+            "title": "Verdict Ms",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "ksinr",
+          "at_seconds",
+          "item_number",
+          "speaker",
+          "party",
+          "quote",
+          "statement",
+          "kind",
+          "verdict",
+          "guard",
+          "note",
+          "source",
+          "verdict_ms",
+          "model",
+          "created_at",
+          "review",
+          "reviewed_at"
+        ],
+        "title": "LiveClaimRow",
+        "type": "object"
+      },
+      "LiveClaimSource": {
+        "properties": {
+          "document_id": {
+            "title": "Document Id",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "label": {
+            "title": "Label",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "page": {
+            "title": "Page",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "quote": {
+            "title": "Quote",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope": {
+            "title": "Scope",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "title": "Url",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "document_id",
+          "label",
+          "url",
+          "page",
+          "quote",
+          "scope"
+        ],
+        "title": "LiveClaimSource",
+        "type": "object"
+      },
+      "LiveClaimsResponse": {
+        "properties": {
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/LiveClaimRow"
+            },
+            "title": "Claims",
+            "type": "array"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/LiveClaimsSummary"
+          }
+        },
+        "required": [
+          "ksinr",
+          "claims",
+          "summary"
+        ],
+        "title": "LiveClaimsResponse",
+        "type": "object"
+      },
+      "LiveClaimsSummary": {
+        "properties": {
+          "false_alarms": {
+            "title": "False Alarms",
+            "type": "integer"
+          },
+          "median_verdict_ms": {
+            "title": "Median Verdict Ms",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "reviewed": {
+            "title": "Reviewed",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "verdicts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Verdicts",
+            "type": "object"
+          }
+        },
+        "required": [
+          "total",
+          "verdicts",
+          "reviewed",
+          "false_alarms",
+          "median_verdict_ms"
+        ],
+        "title": "LiveClaimsSummary",
+        "type": "object"
+      },
       "LiveState": {
         "description": "Was in der laufenden Ratssitzung GERADE passiert — aus dem Transkript\ndes O1-Streams (``council/livetracker.py``), alle 30 Sekunden neu.\n\n``as_of`` ist der Audio-Stand, den die Zeile abbildet (ISO mit Zeitzone);\nder Client rechnet daraus „vor N Min.\" und sagt dazu, dass es aus der\nÜbertragung stammt — mit unter einer Minute Verzug. ``block_start`` ist\ngesetzt, wenn im letzten Fenster mehrere Punkte durchgelaufen sind\n(Formalien im Block): Die Karte zeigt dann „TOP 9.4–9.8\". Nach der\nSchlussformel steht ``finished``; der Stand bleibt zur Ansicht stehen.",
         "properties": {
@@ -54689,6 +55192,59 @@
         ]
       }
     },
+    "/api/council/claims/{claim_id}/review": {
+      "post": {
+        "description": "Record or clear an admin review (`ok` | `false_alarm` | null) on a live claim.",
+        "operationId": "review_live_claim_api_council_claims__claim_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "claim_id",
+            "required": true,
+            "schema": {
+              "title": "Claim Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveClaimReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveClaimReviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review Live Claim",
+        "tags": [
+          "council"
+        ]
+      }
+    },
     "/api/council/committees": {
       "get": {
         "description": "Gremienliste — plus ``details`` für die Ausschuss-Abos.\n\n``committees`` bleibt die reine Namensliste: Themen-Seite und\nEinrichtungs-Assistent lesen sie als String-Liste, ein Umbau auf Objekte\nbräche beide. Die Zusatzangaben stehen deshalb daneben in ``details``, in\nderselben Reihenfolge.\n\nGenau zwei zusätzliche Abfragen für die ganze Liste (nicht eine je\nGremium) — die Seite lädt das bei jedem Aufruf.",
@@ -57329,6 +57885,92 @@
           }
         },
         "summary": "Session Detail",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/session/{ksinr}/briefs": {
+      "get": {
+        "description": "Prepared fact-check briefs per public agenda item (metadata only, no document text).",
+        "operationId": "session_live_briefs_api_council_session__ksinr__briefs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ksinr",
+            "required": true,
+            "schema": {
+              "title": "Ksinr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveBriefsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Session Live Briefs",
+        "tags": [
+          "council"
+        ]
+      }
+    },
+    "/api/council/session/{ksinr}/claims": {
+      "get": {
+        "description": "Checked live fact-check claims of a council session (newest first) with summary.",
+        "operationId": "session_live_claims_api_council_session__ksinr__claims_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ksinr",
+            "required": true,
+            "schema": {
+              "title": "Ksinr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveClaimsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Session Live Claims",
         "tags": [
           "council"
         ]

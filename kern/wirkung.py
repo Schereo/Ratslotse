@@ -216,6 +216,14 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         pruefen_am="2027-02-01",
         ergebnis="themen_mail_oeffnungen",
     ),
+    Messung(
+        key="live-faktencheck",
+        titel="Live-Faktencheck im Sitzungs-Mitschnitt",
+        frage="Stimmen die Abweichungen, die der Faktencheck meldet?",
+        ziel="Keine von Hand gesichtete Abweichung (`differs`) ist ein Fehlalarm (`false_alarm`).",
+        pruefen_am="2027-03-22",
+        ergebnis="live_faktencheck",
+    ),
 )}
 
 

@@ -10650,3 +10650,87 @@ class MajorityCalculator(TypedDict):
     overview: list[MajorityOverview]
     #: Zeitpunkt des Abrufs aus dem Ratsinfo (UTC, ISO).
     as_of: str | None
+
+
+# --------------------------------------------------------------------------
+# Live-Faktencheck (/api/council/session/{ksinr}/claims, /briefs, /claims/{id}/review)
+# --------------------------------------------------------------------------
+
+
+class LiveClaimSource(TypedDict):
+    document_id: int | None
+    label: str | None
+    url: str | None
+    page: int | None
+    quote: str | None
+    scope: str | None
+
+
+class LiveClaimRow(TypedDict):
+    id: int
+    ksinr: int
+    at_seconds: int
+    item_number: str | None
+    speaker: str | None
+    party: str | None
+    quote: str
+    statement: str
+    kind: str
+    verdict: Literal["matches", "partly", "differs", "not_found"]
+    guard: str | None
+    note: str | None
+    source: LiveClaimSource | None
+    verdict_ms: int | None
+    model: str | None
+    created_at: str
+    review: Literal["ok", "false_alarm"] | None
+    reviewed_at: str | None
+
+
+class LiveClaimsSummary(TypedDict):
+    total: int
+    verdicts: dict[str, int]
+    reviewed: int
+    false_alarms: int
+    median_verdict_ms: int | None
+
+
+class LiveClaimsResponse(TypedDict):
+    ksinr: int
+    claims: list[LiveClaimRow]
+    summary: LiveClaimsSummary
+
+
+class LiveBriefDocument(TypedDict):
+    document_id: int
+    label: str
+    url: str | None
+    pages: int | None
+    characters: int
+    template_number: str | None
+
+
+class LiveBriefScopes(TypedDict):
+    item: list[LiveBriefDocument]
+    sibling: list[LiveBriefDocument]
+    referenced: list[LiveBriefDocument]
+    predecessor: list[LiveBriefDocument]
+
+
+class LiveBriefItem(TypedDict):
+    number: str
+    title: str
+    template_number: str | None
+    documents: LiveBriefScopes
+    missing: list[str]
+    numbers_count: int
+
+
+class LiveBriefsResponse(TypedDict):
+    ksinr: int
+    items: list[LiveBriefItem]
+
+
+class LiveClaimReviewResponse(TypedDict):
+    id: int
+    review: Literal["ok", "false_alarm"] | None
