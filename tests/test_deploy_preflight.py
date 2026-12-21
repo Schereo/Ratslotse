@@ -431,6 +431,26 @@ def test_cron_guard_before_api_stop_ignores_the_api_itself(tmp_path):
         verify_no_cron_running(root, proc_root=proc_root)
 
 
+def test_long_running_ml_service_blocks_no_deploy(tmp_path):
+    """ratslotse-ml läuft dauerhaft aus dem Checkout und wird vom Deploy nicht
+    gestoppt. Zählte er als Cron, scheiterte jeder Deploy — vor dem API-Stopp
+    (21.12.2026: „PID 364170 (python)") oder, schlimmer, danach mit stehender
+    Barriere. Ein Cron, der per `-m` läuft, blockiert weiter."""
+    root = tmp_path / "app"
+    root.mkdir()
+    proc_root = tmp_path / "proc"
+    _prozess(proc_root, 300, root, str(root / ".venv/bin/python"), "-m", "council.ml_server",
+             "--unix", "/run/ratslotse-ml/ml.sock", "--mode", "0660", "--preload")
+    _prozess(proc_root, 301, root, str(root / ".venv/bin/python"), str(root / "council/ml_server.py"))
+
+    verify_no_cron_running(root, proc_root=proc_root)
+    assert running_repo_python_processes(root, proc_root=proc_root, own_pid=9999) == []
+
+    _prozess(proc_root, 302, root, ".venv/bin/python", "-m", "scripts.check_council")
+    with pytest.raises(RuntimePreflightError, match=r"PID 302 \(scripts\.check_council\)"):
+        verify_no_cron_running(root, proc_root=proc_root)
+
+
 def test_workflow_checks_for_running_crons_before_the_barrier():
     """Der Wächter gehört vor Barriere und API-Stopp, sonst legt er Prod um."""
     workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/deploy.yml").read_text()
