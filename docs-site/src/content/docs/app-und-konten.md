@@ -723,6 +723,9 @@ liefert der Rats-Store (`kommende_punkte`); jede Zeile führt in die Sitzung,
 aufgeklappt am Punkt. Ein **neu angelegtes** Thema bekommt dort erst Treffer,
 wenn sich die Tagesordnung der Sitzung ändert — der Wächter klassifiziert je
 Konto nur einen neuen Tagesordnungsstand (`council_agenda_classified`).
+Die iOS-App zeigt denselben Block (`TopicUpcomingSection` in
+`TopicsAndAccountViews.swift`); das Wort am Tag („Nächste Woche") rechnet dort
+`SessionClock.dayWord` nach denselben Kalenderwochen wie `lib/termin.ts`.
 
 Wie Themen gegen Tagesordnungen und Beschlüsse gematcht werden, steht in
 [KI-Pipeline](/docs/ki-pipeline/) und

@@ -463,6 +463,10 @@ public struct Topic: Codable, Sendable, Equatable, Identifiable {
     /// Schlüssel des kuratierten Stadtthemas, das so heißt (`cycling`, `pools`),
     /// sonst `nil`. Daran hängt das Bild des Themas im Asset-Katalog.
     public let imageKey: String?
+    /// Tagesordnungspunkte kommender Sitzungen, die zum Thema passen — nach
+    /// Tag und Uhrzeit sortiert. Leer, wenn nichts ansteht oder ein älterer
+    /// Server das Feld nicht schickt.
+    public let upcoming: [TopicUpcoming]
 
     /// Name des Bildes im Asset-Katalog (`ThemeCycling`) — `nil` für ein Thema
     /// ohne eigenes Bild. Die Bilder legt `scripts/ios_themenbilder.py` an.
@@ -472,7 +476,7 @@ public struct Topic: Codable, Sendable, Equatable, Identifiable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, description, matched
+        case id, name, description, matched, upcoming
         case imageKey = "image_key"
         case createdAt = "created_at"
         case decisionCount = "decision_count"
@@ -501,6 +505,32 @@ public struct Topic: Codable, Sendable, Equatable, Identifiable {
         recentHits = try values.decodeIfPresent([TopicHit].self, forKey: .recentHits) ?? []
         hits6Months = try values.decodeIfPresent(Int.self, forKey: .hits6Months) ?? 0
         imageKey = try values.decodeIfPresent(String.self, forKey: .imageKey)
+        upcoming = try values.decodeIfPresent([TopicUpcoming].self, forKey: .upcoming) ?? []
+    }
+}
+
+/// Ein Tagesordnungspunkt einer kommenden Sitzung, der zu einem Thema passt
+/// („Steht an" auf der Themenkarte).
+public struct TopicUpcoming: Codable, Sendable, Equatable, Identifiable {
+    public var id: String { "\(ksinr)-\(itemNumber)" }
+    public let ksinr: Int
+    /// Nummer wie auf der Tagesordnung, mit Präfix („Ö 8.5", „N 3").
+    public let itemNumber: String
+    public let title: String
+    public let committee: String
+    public let sessionDate: String
+    public let sessionTime: String?
+
+    /// Die Nummer für die Anzeige: ohne „Ö " für den öffentlichen Teil.
+    public var displayNumber: String {
+        itemNumber.hasPrefix("Ö ") ? String(itemNumber.dropFirst(2)) : itemNumber
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case ksinr, title, committee
+        case itemNumber = "item_number"
+        case sessionDate = "session_date"
+        case sessionTime = "session_time"
     }
 }
 

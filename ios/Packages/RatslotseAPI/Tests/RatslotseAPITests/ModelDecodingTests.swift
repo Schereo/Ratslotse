@@ -661,6 +661,29 @@ import Testing
     #expect(try decoder.decode(Topic.self, from: Data(missing.utf8)).imageAssetName == nil)
 }
 
+@Test func topicCarriesUpcomingAgendaItems() throws {
+    // „Steht an" (12/2026): Punkte kommender Sitzungen am Thema. Ein älterer
+    // Server schickt das Feld nicht — dann steht nichts an, die Antwort bricht nicht.
+    let json = #"""
+    {"id": 4, "name": "Stadion Oldenburg", "description": "Neubau",
+     "upcoming": [{"ksinr": 4715, "item_number": "Ö 8.8", "title": "Stadion: Finanzierung",
+                   "committee": "Rat der Stadt Oldenburg", "session_date": "2026-12-21",
+                   "session_time": "18:00"},
+                  {"ksinr": 4720, "item_number": "N 3", "title": "Grundstück",
+                   "committee": "Verwaltungsausschuss", "session_date": "2027-01-11",
+                   "session_time": null}]}
+    """#
+    let topic = try JSONDecoder().decode(Topic.self, from: Data(json.utf8))
+    #expect(topic.upcoming.count == 2)
+    #expect(topic.upcoming[0].displayNumber == "8.8")
+    #expect(topic.upcoming[0].sessionTime == "18:00")
+    #expect(topic.upcoming[1].displayNumber == "N 3")
+    #expect(topic.upcoming[1].sessionTime == nil)
+
+    let alt = #"{"id": 3, "name": "Eigenes", "description": "Ohne Feld"}"#
+    #expect(try JSONDecoder().decode(Topic.self, from: Data(alt.utf8)).upcoming.isEmpty)
+}
+
 @Test func antragstellerBeschriftungFolgtDemServer() throws {
     // Seit 10/2026 sagt der Server, ob der Titel die Fraktion selbst nennt.
     // Nur dann „Antrag von"; sonst kann es eine Änderungsliste zu einer
