@@ -128,6 +128,9 @@ OEFFENTLICH = {
     # that stand publicly on the page and debates with public minutes; a
     # resident who asked a question is not named.
     ("get", "/api/council/themenakte/{key}/grundlage"),
+    # What every party and group said on the topic, across all debates of
+    # the same register: generated one-sentence summaries of public minutes.
+    ("get", "/api/council/themenakte/{key}/stimmen"),
     ("get", "/api/council/person/{slug}"),
     ("get", "/api/council/person/{slug}/speeches"),
     ("get", "/api/council/people-directory"),

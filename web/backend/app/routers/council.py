@@ -86,7 +86,7 @@ from ..antworten import (SitemapPeople, DecisionFeed, FeedDecision, MemberDirect
                          SitemapYearPages, Speeches,
                          SSE_ERKLAERUNG, SSE_FRAGE, SSE_PARTEIEN, SSE_RECHERCHE,
                          TemplateFollowed, TemplateFollows, TemplateUnfollowed, ThemenakteDetail,
-                         ThemenakteGrundlageListen, ThemenakteWortlaut, ThemenakteWortlaute,
+                         ThemenakteGrundlageListen, ThemenakteStimmen, ThemenakteWortlaut, ThemenakteWortlaute,
                          ThisWeek, TodayBriefing, TrendData)
 from ..clients import client_kind
 from ..election import answer_context as election_answer
@@ -5321,6 +5321,27 @@ def themenakte_grundlage(key: str, store: CouncilStore = Depends(get_council_sto
     if scope is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
     return cast(ThemenakteGrundlageListen, _themenakten.grundlage_lists(store, scope))
+
+
+@router.get("/themenakte/{key}/stimmen")
+def themenakte_stimmen(key: str, store: CouncilStore = Depends(get_council_store)) -> ThemenakteStimmen:
+    """Every position of every party and group on a topic page, across all
+    debates of its reading register — the page carries the three newest per
+    party and fetches the rest when someone unfolds one (the Stadion has
+    about 500 lines).
+
+    Public like the page: only debates with public minutes. The lines are
+    generated summaries and marked as such there.
+    """
+    if not features.an("themenseiten"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    from council import themenakten as _themenakten
+
+    dossier = _themenakten.get_dossier(key) or _themenakten.get_dossier_by_page_slug(key)
+    scope = _themenakten.load_dossier(store, dossier.key, allow_compute=False) if dossier else None
+    if scope is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Themenakte nicht gefunden.")
+    return cast(ThemenakteStimmen, {"gruppen": _themenakten.party_lines(store, scope)})
 
 
 #: Widths of a topic picture: 640 for a phone and the small views, 1280 for

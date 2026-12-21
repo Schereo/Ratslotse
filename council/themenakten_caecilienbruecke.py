@@ -25,6 +25,7 @@ from council.themenakten_modell import (
     Fact,
     FigurePart,
     KeyFigure,
+    PartyStance,
     Phase,
     Shift,
     ShiftStep,
@@ -468,6 +469,58 @@ _VERSCHIEBUNGEN = (
     ), kind="bars"),
 )
 
+# What each party and group said over the years, each statement read at the
+# page of the minutes named behind it (ksinr, page): Verkehrsausschuss
+# 11.02.2013 (1881) and 20.05.2019 (3120), Ausschuss für Allgemeine
+# Angelegenheiten 29.04.2013 (1962) and 31.03.2014 (2106), Rat 31.03.2014
+# (2108), 26.06.2023 (4089), 25.08.2025 (4502) and 29.06.2026 (4695),
+# Verkehrsausschuss 11.09.2023 (4064). The group of the speaker is the one
+# on the attendance list of that day. Parties with one or two lines only
+# (WFO-LKR, Piratenpartei) stand with their lines, without a text here.
+_HALTUNGEN = (
+    PartyStance("CDU", (
+        "2014 gab sie dem Erhalt der Brücke Vorrang vor einem Neubau. 2023 sprach sie sich dafür aus, "
+        "die neue Brücke wieder für Autos zu öffnen. 2026 wollte sie prüfen lassen, ob die Stadt den Bau "
+        "beschleunigen kann; eine Vorfinanzierung komme nur mit einer Kostenzusage des Bundes in Betracht."),
+        ((2106, 7), (4089, 7), (4695, 23))),
+    PartyStance("Die Linke", (
+        "2013 hielt sie die technischen Gründe für den Neubau für hinzunehmen und wollte beim Ersatz "
+        "mitreden. 2023 sprach sie sich dafür aus, die neue Brücke wieder für Autos zu öffnen: Eine "
+        "Sperrung benachteilige Osternburg und führe zu mehr Ausweichverkehr."),
+        ((1962, 3), (4089, 7), (4064, 8))),
+    PartyStance("Grüne", (
+        "2013 fragte sie, ob das denkmalgeschützte Bauwerk abgerissen werden darf, und sagte 2014 zu, "
+        "die Haltung des Rats für den Erhalt in der Jury des Wettbewerbs zu vertreten. 2023 hielt sie "
+        "eine Öffnung nur für Fuß- und Radverkehr, Busse und Rettungswagen für sinnvoll. Der Resolution "
+        "von 2025 und den Anträgen von 2026 stimmte sie zu, 2026 mit Zweifeln an der Umsetzbarkeit."),
+        ((1881, 7), (2108, 28), (4089, 7), (4502, 6), (4695, 24))),
+    PartyStance("SPD", (
+        "2014 warb sie für eine Resolution, die Brücke wenn möglich zu erhalten. 2023 wollte sie eine "
+        "Sperrung für Autos ergebnisoffen prüfen lassen. Die Resolution von 2025 und die "
+        "Fachaufsichtsbeschwerde von 2026 unterstützte sie."),
+        ((2108, 28), (4089, 6), (4502, 6), (4695, 24))),
+    PartyStance("FDP", (
+        "2014 wollte sie den Erhalt der Brücke fair und neutral prüfen lassen. 2023 war die Gruppe "
+        "FDP/Volt dafür, eine Sperrung für Autos ergebnisoffen zu prüfen. 2026 beantragte die Fraktion "
+        "die Fachaufsichtsbeschwerde gegen das Wasserstraßenamt."),
+        ((2108, 28), (4089, 7), (4695, 23))),
+    PartyStance("BSW", (
+        "2026 nannte sie es einen Skandal, dass der Bund kein Geld für die Brücke bereitstellt, und "
+        "stimmte der Fachaufsichtsbeschwerde zu. Über eine Vorfinanzierung durch die Stadt müsse noch "
+        "einmal nachgedacht werden."),
+        ((4695, 24),)),
+    PartyStance("AfD", (
+        "2019 fragte sie, warum trotz lange bekannter Schäden nicht rechtzeitig geplant wurde. 2023 war "
+        "sie dafür, die neue Brücke für Autos zu öffnen. Die Resolution von 2025 und den Beschluss von "
+        "2026 hielt sie für wirkungslos."),
+        ((3120, 10), (4089, 7), (4502, 6), (4695, 24))),
+    PartyStance("Für Oldenburg", (
+        "2025 enthielt sich die Gruppe bei der Resolution, die sie für Symbolpolitik hielt. 2026 hielt "
+        "sie die Fachaufsichtsbeschwerde für sinnvoll und bezweifelte, dass die Stadt die Finanzierung "
+        "auslegen kann."),
+        ((4502, 6), (4695, 24))),
+)
+
 # Where the bridge stood and the new one is built: between the end of the
 # street Damm (53.133374, 8.219828) and the start of the Bremer Straße
 # (53.132969, 8.220165) in OpenStreetMap, 50 m apart across the canal, drawn
@@ -549,6 +602,7 @@ THEMENAKTE = Themenakte(
     chapters_checked="2026-12-21",
     disputes=_STREITPUNKTE,
     shifts=_VERSCHIEBUNGEN,
+    stances=_HALTUNGEN,
     site=_LAGE,
     key_figures=(
         # Position paper of the city (2013), page 7: "werktäglich bis zu

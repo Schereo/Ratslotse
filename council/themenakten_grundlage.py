@@ -25,6 +25,7 @@ from typing import Any
 from urllib.parse import quote
 
 from council import ris
+from council.parties import CANONICAL_ORDER, normalize_party
 
 _DIR = Path(__file__).parent / "themenakten_sichtung"
 
@@ -119,3 +120,75 @@ def lists(store: Any, key: str, public_templates: set[str]) -> dict[str, list[di
             ],
         })
     return {"debatten": out_debatten, "anlagen": out_anlagen}
+
+
+#: Names in the minutes that ``normalize_party`` does not know. The BSW group
+#: sat under its first name through 2024 (the same four members); WFO-LKR was
+#: a council group until 2021.
+_WEITERE_GRUPPEN = (("vernunft und gerechtigkeit", "BSW"), ("wfo-lkr", "WFO-LKR"))
+#: IBO and LiVe are citizens' initiatives with an advisory seat in two
+#: committees, never in the council — ``normalize_party`` gives them a label
+#: all the same.
+_KEINE_RATSGRUPPE = frozenset({"IBO/LiVe"})
+#: How a party is written on the page where the short label is too short.
+_ANZEIGE = {"Grüne": "Bündnis 90/Die Grünen", "Piraten": "Piratenpartei"}
+#: How many lines per party the page itself carries; the rest is fetched.
+ZEILEN_VORAB = 3
+
+
+def _partei(roh: str) -> str | None:
+    """The party a name of the minutes belongs to, or ``None`` for the
+    administration, guests and residents."""
+    klein = roh.lower()
+    for nadel, label in _WEITERE_GRUPPEN:
+        if nadel in klein:
+            return label
+    partei = normalize_party(roh)
+    return None if partei in _KEINE_RATSGRUPPE else partei
+
+
+def _als(roh: str, partei: str) -> str | None:
+    """The name of that day where it was a group of several parties
+    ("CDU/FW-BFO", "FDP/Volt") — the position is the group's, not only the
+    party's it is listed under."""
+    name = roh.strip().removeprefix("Gruppe ").removeprefix("Fraktion ").removesuffix("-Fraktion").strip()
+    return name if "/" in name and partei != "Grüne" else None
+
+
+def party_lines(store: Any, key: str, public_templates: set[str]) -> list[dict[str, Any]]:
+    """What every party and group said about the topic, across all debates
+    of the register with public minutes: per party its lines, newest first —
+    one line per position the register notes, with the debate it was taken
+    in. Parties in the order of how many debates they spoke in."""
+    _, debatten, urls = _public_entries(store, key, public_templates)
+    gruppen: dict[str, dict[str, Any]] = {}
+    for d in debatten:
+        ksinr = int(d["ksinr"])
+        seite = int(d["seite"] or 0)
+        for p in d["positionen"]:
+            partei = _partei(p["fraktion"])
+            if partei is None:
+                continue
+            g = gruppen.setdefault(partei, {"key": partei, "party": _ANZEIGE.get(partei, partei),
+                                            "debatten": set(), "zeilen": []})
+            g["debatten"].add((ksinr, d["top"]))
+            g["zeilen"].append({
+                "date": d["datum"],
+                "committee": d["gremium"],
+                "als": _als(p["fraktion"], partei),
+                "satz": p["satz"],
+                "href": (f"/council/punkt?ksinr={ksinr}&top={quote(d['punkt'], safe='')}" if d.get("punkt")
+                         else f"/council/sitzung?ksinr={ksinr}"),
+                "protokoll_href": urls[ksinr] + (f"#page={seite}" if seite else ""),
+                "_rang": (d["datum"], -seite),
+            })
+    out = []
+    for g in gruppen.values():
+        zeilen = sorted(g["zeilen"], key=lambda z: z["_rang"], reverse=True)
+        for z in zeilen:
+            del z["_rang"]
+        out.append({"key": g["key"], "party": g["party"], "anzahl": len(g["debatten"]),
+                    "von": zeilen[-1]["date"][:4], "bis": zeilen[0]["date"][:4], "zeilen": zeilen})
+    rang = {p: i for i, p in enumerate(CANONICAL_ORDER)}
+    out.sort(key=lambda g: (-g["anzahl"], rang.get(g["key"], len(rang)), g["party"]))
+    return out
