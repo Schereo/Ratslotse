@@ -174,6 +174,9 @@ def main() -> int:
                 print(f"    {it.item_number} [{it.summary_source or 'none'}] href={it.href}")
                 print(f"      S: {it.summary}")
                 print(f"      K: {it.klartext}")
+                print(f"      H: {it.heute}")
+                if it.last_decision:
+                    print(f"      L: {it.last_decision['date']}: {it.last_decision['text']}")
                 if it.dispute:
                     print(f"      A: {it.dispute}")
 
