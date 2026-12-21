@@ -28,6 +28,7 @@ press links and "Ähnliche Beschlüsse" are heavier and run here, once a week, i
    12b. Quiz aus Daten        build_quiz_formats.py       — Anträge (angenommen/abgelehnt?) und Haushaltsvergleiche (kein LLM)
     13. Interessantheit        rate_interest.py            — 500er-Tranche, speist das Fundstück
     14. Fundstücke             generate_fundstuecke.py     — 21 Tage Vorlauf, idempotent
+   14b. Argumente              punkt_argumente.py          — Dafür/Dagegen je Vorgang, nur neue oder gewachsene, höchstens 1 $
 
 Diese Liste MUSS zu STEPS unten passen — und seit 09/2026 hält das
 ``tests/test_weekly_enrich_liste.py`` fest, statt es nur zu verlangen. Der Satz stand
@@ -198,6 +199,13 @@ STEPS: list[tuple[str, str]] = [
     ("Interessantheit", "rate_interest.py --limit 500"),
     # Fundstücke 21 Tage im Voraus (nur fehlende Tage, idempotent).
     ("Fundstücke", "generate_fundstuecke.py --days 21"),
+    # Dafür/Dagegen je Vorgang (LLM, rund 0,0008 $ je Vorgang): nur Vorgänge
+    # der letzten zwölf Monate, deren Wortbeiträge seit der letzten Auswertung
+    # gewachsen sind. Bis 12/2026 lief das Skript nur von Hand — auf Prod war
+    # die Tabelle leer, und weder der Reiter „Argumente" noch der Block in der
+    # Themen-Mail konnten je erscheinen. Die Kostengrenze deckt auch den
+    # ersten Lauf über den ganzen Bestand (296 Vorgänge am 10.11.2026).
+    ("Argumente", "punkt_argumente.py --schreiben --max-usd 1"),
 ]
 
 
@@ -209,7 +217,7 @@ def main(stopp: Stopp | None = None, step_max: float | None = -1.0,
     hier nur die Namen der Fehlschläge, und in der Cron-Übersicht stand
     entsprechend eine einzige Zahl („16 Schritte, 0 fehlgeschlagen"). Welcher
     Schritt zwei Stunden brauchte und welcher stumm nichts tat, sah man nur im
-    Log auf dem Server — obwohl der Lauf es die ganze Zeit wusste. 21 der 23
+    Log auf dem Server — obwohl der Lauf es die ganze Zeit wusste. 22 der 24
     Schritte rufen kein ``run_guarded``, schreiben also auch keine eigene
     ``job_runs``-Zeile; ihre Bilanz kann nur von hier kommen.
 

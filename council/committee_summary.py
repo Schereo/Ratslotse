@@ -31,21 +31,6 @@ def datum_deutsch(session_date: str) -> str:
     return str(session_date or "")
 
 
-def sitzungskopf(committee: str, session_date: str, session_time: str, location: str) -> str:
-    """Gremium, Termin und Ort über der Zusammenfassung.
-
-    Gehört zum Aufrufer und nicht in die gecachte Zusammenfassung (siehe
-    ``summarize_agenda``). Die Ortszeile entfällt, solange kein Ort bekannt
-    ist — eine Ortsmarke ohne Ort sagt weniger als gar keine.
-    """
-    zeilen = [f"<b>{_esc(committee)}</b>",
-              f"📅 {datum_deutsch(session_date)}"
-              + (f"  {_esc(session_time)} Uhr" if session_time else "")]
-    if location:
-        zeilen.append(f"📍 {_esc(location)}")
-    return "\n".join(zeilen)
-
-
 def summarize_agenda_items(
     committee: str,
     session_date: str,

@@ -188,6 +188,28 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         seiten=("/council/thema",),
         crawler_seiten=("topic",),
     ),
+    Messung(
+        key="themen-mail-kontext",
+        titel="Themen-Mail mit Kontext",
+        frage=("Öffnen mehr Leser*innen den Tagesordnungspunkt aus der Themen-Mail "
+               "als vorher?"),
+        ziel=("Beide Anteile steigen gegenüber der vorherigen Spanne: mehr "
+              "erreichte Konten klicken auf den Mail-Link, und je Einzel-Themen-Mail "
+              "kommen mehr Aufrufe zurück."),
+        pruefen_am="2027-02-01",
+        ergebnis="themen_mail_oeffnungen",
+    ),
+    Messung(
+        key="mails-neu-gestaltet",
+        titel="Rats-Mails neu gestaltet",
+        frage=("Öffnen mehr Leser*innen aus den Mails zu Tagesordnung, Ergebnissen, "
+               "Vorabend und verfolgten Vorlagen einen Punkt als vorher?"),
+        ziel=("Beide Anteile steigen gegenüber der vorherigen Spanne: mehr erreichte "
+              "Konten klicken auf einen Mail-Link, und je Mail kommen mehr Aufrufe "
+              "zurück."),
+        pruefen_am="2027-02-15",
+        ergebnis="rats_mail_oeffnungen",
+    ),
 )}
 
 

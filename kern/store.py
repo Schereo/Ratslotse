@@ -3624,11 +3624,14 @@ class Store:
                JOIN topics t ON t.id = m.topic_id AND t.owner_id = m.owner_id
                WHERE m.matched_at >= ? ORDER BY m.owner_id""", (seit,))]
 
-    def topic_match_decision_ids_since(self, owner_id: int, seit: str) -> list[int]:
-        return [r[0] for r in self._conn.execute(
-            """SELECT DISTINCT m.decision_id FROM council_topic_matches m
+    def topic_matches_since(self, owner_id: int, seit: str) -> list[tuple[str, int]]:
+        """``[(topic name, decision id)]`` matched since ``seit``; a decision two
+        topics share comes twice."""
+        return [(r[0], r[1]) for r in self._conn.execute(
+            """SELECT DISTINCT t.name, m.decision_id FROM council_topic_matches m
                JOIN topics t ON t.id = m.topic_id AND t.owner_id = m.owner_id
-               WHERE m.owner_id = ? AND m.matched_at >= ?""", (owner_id, seit))]
+               WHERE m.owner_id = ? AND m.matched_at >= ?
+               ORDER BY t.id, m.decision_id""", (owner_id, seit))]
 
     def result_already_sent(self, ksinr: int, owner_id: int) -> bool:
         return self._conn.execute(
@@ -6523,10 +6526,82 @@ class Store:
                 "base": [int(tage_mit), int(tage)], "is_share": True, "lower_is_better": False})
         return out
 
+    def _mail_oeffnungen(self, anlaesse: tuple[str, ...], key: str, name: str,
+                         tage: int, raus: set[int], heute: date) -> list[dict]:
+        """Do readers come back from these kinds of mail more often than in the
+        previous window? Two readings: accounts reached → accounts that used a
+        link, and anonymous returns per mail sent."""
+        seit = (heute - timedelta(days=tage - 1)).isoformat()
+        vor_seit = (heute - timedelta(days=2 * tage - 1)).isoformat()
+        platz = ",".join("?" * len(anlaesse))
+
+        def anteil(n: int, von: int) -> float | None:
+            return round(n / von, 3) if von else None
+
+        def spanne(von: str, bis: str | None) -> tuple[int, int, int, int]:
+            # (accounts_clicked, accounts_reached, anonymous_returns, mails_sent)
+            zeit: list[str] = [von, *([bis] if bis else [])]
+            bis_sent = " AND substr(sent_at, 1, 10) < ?" if bis else ""
+            bis_day = " AND day < ?" if bis else ""
+            erreicht = {
+                int(r["owner_id"]) for r in self._conn.execute(
+                    f"SELECT DISTINCT owner_id FROM email_log WHERE anlass IN ({platz}) "
+                    f"AND ok = 1 AND owner_id IS NOT NULL AND substr(sent_at, 1, 10) >= ?{bis_sent}",
+                    [*anlaesse, *zeit])
+                if int(r["owner_id"]) not in raus
+            }
+            klick_konten = {
+                int(r["owner_id"]) for r in self._conn.execute(
+                    f"SELECT DISTINCT owner_id FROM user_activity WHERE feature IN ({platz}) "
+                    f"AND day >= ?{bis_day}", [*(f"mail:{a}" for a in anlaesse), *zeit])
+                if int(r["owner_id"]) in erreicht
+            }
+            mails = int(self._conn.execute(
+                f"SELECT COUNT(*) FROM email_log WHERE anlass IN ({platz}) AND ok = 1 "
+                f"AND substr(sent_at, 1, 10) >= ?{bis_sent}", [*anlaesse, *zeit]).fetchone()[0] or 0)
+            klicks = int(self._conn.execute(
+                f"SELECT COALESCE(SUM(count), 0) FROM mail_returns WHERE anlass IN ({platz}) "
+                f"AND day >= ?{bis_day}", [*anlaesse, *zeit]).fetchone()[0] or 0)
+            return len(klick_konten), len(erreicht), klicks, mails
+
+        kl_j, err_j, ret_j, mail_j = spanne(seit, None)
+        kl_v, err_v, ret_v, mail_v = spanne(vor_seit, seit)
+
+        return [
+            {"key": f"{key}_konten_klick", "label": f"Konten mit Öffnung aus {name}",
+             "hint": "Anteil der erreichten Konten, die über den Mail-Link zurückkamen.",
+             "value": anteil(kl_j, err_j),
+             "previous": anteil(kl_v, err_v) if err_v >= 5 else None,
+             "base": [kl_j, err_j], "is_share": True, "lower_is_better": False},
+            {"key": f"{key}_klicks_je_mail", "label": f"Aufrufe je Mail: {name}",
+             "hint": "Anonyme Rückkehrer (?von=…) je verschickter Mail.",
+             "value": anteil(ret_j, mail_j),
+             "previous": anteil(ret_v, mail_v) if mail_v >= 5 else None,
+             "base": [ret_j, mail_j], "is_share": False, "lower_is_better": False},
+        ]
+
+    def _ergebnis_themen_mail_oeffnungen(self, tage: int, raus: set[int], heute: date,
+                                         ausschluss_domains: Iterable[str]) -> list[dict]:
+        """N2 topic mails on their own, without bundles
+        (``kern/wirkung.py::themen-mail-kontext``)."""
+        del ausschluss_domains
+        return self._mail_oeffnungen(("n2_thema",), "n2", "Themen-Mail", tage, raus, heute)
+
+    def _ergebnis_rats_mail_oeffnungen(self, tage: int, raus: set[int], heute: date,
+                                       ausschluss_domains: Iterable[str]) -> list[dict]:
+        """The other mails about the council, bundles included
+        (``kern/wirkung.py::mails-neu-gestaltet``)."""
+        del ausschluss_domains
+        return self._mail_oeffnungen(
+            tuple(a for a in self._RATSMELDUNGEN if a != "n2_thema"),
+            "ratsmails", "Rats-Mails", tage, raus, heute)
+
     #: Ergebnis-Abfragen, auf die ``kern/wirkung.py`` mit ``ergebnis=`` zeigt.
     #: ``tests/test_wirkung.py`` hält beide Seiten gegeneinander.
     WIRKUNG_ERGEBNISSE = {
         "stumme_konten": _ergebnis_stumme_konten,
+        "themen_mail_oeffnungen": _ergebnis_themen_mail_oeffnungen,
+        "rats_mail_oeffnungen": _ergebnis_rats_mail_oeffnungen,
     }
 
     def wirkung(self, tage: int = 30, ausschluss_domains: Iterable[str] = (),

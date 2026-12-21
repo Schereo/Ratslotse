@@ -1557,6 +1557,16 @@ class SitzungenMixin(StoreBasis):
             "SELECT item_number, text FROM agenda_item_social WHERE ksinr = ?",
             (ksinr,)) if r["text"]}
 
+    def agenda_social_headlines(self, ksinr: int) -> dict[str, str]:
+        """{item_number: plain-language headline} of a session (``agenda_item_social``).
+
+        The card text is written to stand under this headline, not under the
+        official title — a mail that shows the text shows the headline with it.
+        """
+        return {r["item_number"]: r["headline"] for r in self._conn.execute(
+            "SELECT item_number, headline FROM agenda_item_social WHERE ksinr = ?",
+            (ksinr,)) if (r["headline"] or "").strip()}
+
     def agenda_wichtigkeit(self, ksinr: int) -> dict[str, int]:
         """{item_number: Tragweite 0–100} einer Sitzung (``agenda_item_impact``).
 
@@ -1824,13 +1834,29 @@ class SitzungenMixin(StoreBasis):
         stages = course.build_stages(rows, {nr for (_k, nr) in vorhaben}, dringlich)
 
         # Behandlungsart an DIESEM Tag aus der Beratungsfolge.
+        # Match by ksinr or committee first: when a committee and the council
+        # meet on the same day (e.g. AfAA at 16:00 and Rat at 18:00), a bare
+        # date filter would overwrite the committee's Vorberatung with the
+        # council's Entscheidung.
         kvonrs = [r["kvonr"] for r in oeffentlich if r["kvonr"]]
         behandlung: dict[int, str] = {}
         if kvonrs:
             ph = ",".join("?" * len(kvonrs))
-            behandlung = {b["kvonr"]: b["result"] for b in self._conn.execute(
-                f"SELECT kvonr, result FROM council_deliberations WHERE kvonr IN ({ph}) AND date = ?",
-                [*kvonrs, datum]) if b["result"]}
+            je_kvonr: dict[int, list] = {}
+            for b in self._conn.execute(
+                    f"SELECT kvonr, ksinr, committee, result FROM council_deliberations "
+                    f"WHERE kvonr IN ({ph}) AND date = ?",
+                    [*kvonrs, datum]):
+                if b["result"]:
+                    je_kvonr.setdefault(b["kvonr"], []).append(b)
+            for kv, eintraege in je_kvonr.items():
+                treffer = (
+                    next((b for b in eintraege if b["ksinr"] == int(ksinr)), None)
+                    or next((b for b in eintraege if b["committee"] == sitzung["committee"]), None)
+                    or (eintraege[0] if len(eintraege) == 1 else None)
+                )
+                if treffer:
+                    behandlung[kv] = treffer["result"]
 
         nummer = _punkt_nummer
         beschluesse: dict[str, dict] = {}

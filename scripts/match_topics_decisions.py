@@ -59,7 +59,6 @@ from council import city_topics  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
 from council.topic_intel import DECKEL, SCHWELLE, meldestichtage, treffer  # noqa: E402
 from kern.store import Store  # noqa: E402
-from council.ergebnisse import decision_href  # noqa: E402
 
 RATSLOTSE_DB = ROOT / "data" / "ratslotse.sqlite"
 COUNCIL_DB = ROOT / "data" / "council.sqlite"
@@ -117,7 +116,7 @@ def _notify_new_matches(ratslotse, council, owner_id: int,
     die Mail, die es hier abzustellen galt.
     """
     from kern import notify
-    from council.ergebnisse import ANLASS_ABGLEICH, schubbrief
+    from council.ergebnisse import ANLASS_ABGLEICH, kurztitel, schubbrief
 
     if not ratslotse.get_web_user_by_id(owner_id):
         return 0                      # Konto zwischenzeitlich gelöscht
@@ -139,11 +138,12 @@ def _notify_new_matches(ratslotse, council, owner_id: int,
         decisions.sort(key=lambda d: (d.get("impact") if d.get("impact") is not None
                                       else (d.get("importance") or 0)), reverse=True)
         name = " ".join(str(topic_name or "").split())[:80] or "Dein Thema"
-        gruppen.append({"name": name, "kicker": f"Dein Thema · {name}", "beschluesse": decisions})
+        gruppen.append({"name": name, "beschluesse": decisions})
     if not gruppen:
         return 0
     betreff, body, ziel, push, wichtig = schubbrief(
-        gruppen, [], [], decision_href, anlass=ANLASS_ABGLEICH)
+        gruppen, [], [], anlass=ANLASS_ABGLEICH,
+        titel=kurztitel(council, [d for g in gruppen for d in g["beschluesse"]]))
     return 1 if notify.einreihen(ratslotse, owner_id, notify.N3_ERGEBNIS, betreff, body, ziel,
                                  push_text=push, wichtig=wichtig) else 0
 

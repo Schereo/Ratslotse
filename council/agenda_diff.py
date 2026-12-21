@@ -303,20 +303,6 @@ def diff_satz(diff: dict) -> str:
     return satz[0].upper() + satz[1:] + "."
 
 
-def _esc(text: str) -> str:
-    return str(text or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-
-
-def _zeile(farbe: str, inhalt: str, durchgestrichen: bool = False) -> str:
-    deko = "text-decoration:line-through;" if durchgestrichen else ""
-    return (f"<li style='margin:0 0 8px;padding:0 0 0 10px;border-left:3px solid {farbe};"
-            f"list-style:none'><span style='{deko}'>{inhalt}</span></li>")
-
-
-def _leise(text: str) -> str:
-    return f"<br><span style='color:#8a8f98;font-size:13px'>{text}</span>"
-
-
 def _vorlage_daten(a: dict, n: dict) -> tuple[str, str]:
     alt_nr, neu_nr = _norm_vorlage(a.get("template_number")), _norm_vorlage(n.get("template_number"))
     if neu_nr and not alt_nr:
@@ -526,27 +512,3 @@ def diff_zeilen(diff: dict, aktuell: list[dict] | None = None) -> list[dict]:
         # Gone from the agenda — unless it came back, there is nothing to jump to.
         _z("removed", f"Entfernt · TOP {i.get('item_number')}", i)
     return zeilen
-
-
-def diff_html(diff: dict) -> str:
-    """Die Unterschiede als kompakte, farbmarkierte Liste (E-Mail-tauglich:
-    Inline-Styles, Farbbalken statt Hintergrund — übersteht Dark-Mode-Mails),
-    darüber die Änderungsart in einem Satz."""
-    GRUEN, GELB, ROT = "#2f9e44", "#e8a303", "#d64545"
-    farben = {"new": GRUEN, "changed": GELB, "moved": GELB,
-              "template": GELB, "attachments": GELB, "removed": ROT}
-    zeilen: list[str] = []
-    for z in diff_zeilen(diff):
-        mark = (" <span style='color:#8a8f98;font-size:13px'>(nichtöffentlich)</span>"
-                 if z["nichtoeffentlich"] else "")
-        inhalt = f"<b>{_esc(z['label'])}</b> — {_esc(z['title'])}{mark}"
-        if z["detail"]:
-            inhalt += _leise(_esc(z["detail"]))
-        zeilen.append(_zeile(farben[z["art"]], inhalt,
-                             durchgestrichen=z["art"] == "removed"))
-    if not zeilen:
-        return ""
-    satz = diff_satz(diff)
-    intro = f"<p style='margin:12px 0 0'>{_esc(satz)}</p>" if satz else ""
-    return (intro
-            + f"<ul style='margin:14px 0 0;padding:0;font-size:15px;line-height:1.5'>{''.join(zeilen)}</ul>")

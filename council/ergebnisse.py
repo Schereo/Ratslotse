@@ -25,12 +25,14 @@ Protokoll-Import (``scripts/check_protocols.py``), nicht von der Sitzung.
 """
 from __future__ import annotations
 
+from datetime import date
 from urllib.parse import quote
 import html
 import logging
 
-from kern import notify
+from kern import digest_email, notify
 from council import bookmarks as bookmark_logic
+from council import mail_bausteine, outcome_note
 
 logger = logging.getLogger("council.ergebnisse")
 
@@ -42,6 +44,16 @@ ERGEBNIS_WORT = {
     "noted": "zur Kenntnis genommen",
     "no_decision": "ohne Beschluss geblieben",
     "settled": "als behandelt erklärt",
+}
+
+#: The same as a badge in the mail: (colour, word).
+ERGEBNIS_ETIKETT = {
+    "accepted": ("gruen", "Angenommen"),
+    "rejected": ("rot", "Abgelehnt"),
+    "postponed": ("gelb", "Vertagt"),
+    "noted": ("grau", "Zur Kenntnis genommen"),
+    "no_decision": ("grau", "Ohne Beschluss"),
+    "settled": ("grau", "Als behandelt erklärt"),
 }
 
 MONATE = ("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli",
@@ -135,58 +147,135 @@ def _satz(d: dict) -> str:
     return f"Im {wann} {wort}" + (f" ({stimmen})" if stimmen else "") + "."
 
 
-def _leitkarte(d: dict, decision_href) -> str:
-    """Der eine Beschluss, der eine Gruppe anführt: Titel als Link, Ergebnis
-    und Stimmen, Betrag — und die „einfach erklärt"-Kurzfassung, wo es sie
-    gibt. Sie steht in der Mail, damit die Person versteht, WAS entschieden
-    wurde, ohne erst zu tippen; der Link bleibt der Weg zum Ganzen."""
-    from kern import digest_email
+def kurztitel(store, decisions: list[dict]) -> dict[int, str]:
+    """``{decision id: plain-language headline}`` where one is stored.
 
-    title = html.escape(_ohne_nachsatz(d.get("title")) or "Beschluss")
-    betrag = _betrag(d)
-    zeile = html.escape(_satz(d)) + (f" {html.escape(betrag)}." if betrag else "")
-    kurz = " ".join(str(d.get("simple_summary") or "").split())
-    if kurz:
-        # Zwei Sätze reichen für die Mail; die Seite hat den ganzen Text.
-        saetze = [t for t in kurz.split(". ") if t]
-        kurz = ". ".join(saetze[:2]).rstrip(".") + "."
-    einfach = (
-        "<div style='margin-top:8px;padding:10px 12px;background:#f1f5f9;border-radius:10px;"
-        "font-size:14px;line-height:1.5'>"
-        "<span style='font-family:\"SF Mono\",SFMono-Regular,Consolas,Menlo,monospace;"
-        "font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:#64748b'>"
-        "Lotti erklärt’s einfach</span><br>"
-        f"{html.escape(kurz)}</div>"
-    ) if kurz else ""
+    The headline was written for the agenda item, before the vote. Beside
+    "Abgelehnt" it could read as if the proposal applied — an item that was not
+    adopted therefore keeps its official title (council/AGENTS.md: a text about
+    a decision knows its outcome).
+    """
+    je_sitzung: dict[int, dict[str, str]] = {}
+    out: dict[int, str] = {}
+    for d in decisions:
+        ksinr = d.get("ksinr")
+        if not ksinr or d.get("outcome") in outcome_note.NOT_ADOPTED:
+            continue
+        if ksinr not in je_sitzung:
+            try:
+                je_sitzung[ksinr] = store.agenda_social_headlines(int(ksinr))
+            except Exception:  # noqa: BLE001 — the official title does as well
+                je_sitzung[ksinr] = {}
+        nr = str(d.get("item_number") or "").strip()
+        zeile = je_sitzung[ksinr].get(nr) or je_sitzung[ksinr].get(f"Ö {nr}")
+        if zeile:
+            out[int(d["id"])] = mail_bausteine.euro_format(zeile)
+    return out
+
+
+def _titel(d: dict, titel: dict[int, str]) -> str:
+    return titel.get(d["id"]) or mail_bausteine.titel_kurz(d.get("title")) or "Beschluss"
+
+
+def _wo_wann(d: dict) -> str:
+    """"Rat · 26. Okt." — with the year when it is not this one."""
+    wann = digest_email.datum_kurz(str(d.get("session_date") or ""), date.today().isoformat())
+    # The date never breaks in two.
+    return f"{mail_bausteine.gremium_kurz(d.get('committee') or 'Rat')} · " + wann.replace(" ", "\u00a0")
+
+
+def _voran(d: dict, titel: dict[int, str], *, wo: bool) -> str:
+    """The decision that leads its group: outcome, vote, title and what it means."""
+    farbe, wort = ERGEBNIS_ETIKETT.get(d.get("outcome") or "", ("grau", "Entschieden"))
+    # Two sentences are enough here; the page has the whole text.
+    kurz = mail_bausteine.euro_format(
+        " ".join(mail_bausteine.saetze(d.get("simple_summary") or "")[:2]))
+    unter = " · ".join(t for t in (_wo_wann(d) if wo else "", "" if kurz else _betrag(d)) if t)
     return (
-        "<div style='margin-top:12px'>"
-        f"<a href=\"{digest_email.absolut(decision_href(d['id']))}\" style='color:#0764a6;"
-        f"font-size:16px;font-weight:700;text-decoration:none;line-height:1.3'>{title}</a>"
-        f"{digest_email.meta(zeile)}{einfach}</div>"
+        f"<div style='{mail_bausteine.rand(14)}'>"
+        "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' border='0' "
+        f"style='width:100%'><tr><td>{digest_email.pille(wort, farbe)}</td>"
+        f"<td align='right' style='padding-left:12px;font-size:12px;color:#64748b'>{html.escape(_stimmen(d))}</td>"
+        "</tr></table>"
+        f"<div style='margin-top:8px;line-height:1.3'><a href='{html.escape(digest_email.absolut(decision_href(d['id'])))}' "
+        "style='color:#0f172a;text-decoration:none;font-size:18px;font-weight:700;line-height:1.3'>"
+        f"{digest_email.pfeil(html.escape(_titel(d, titel)))}</a></div>"
+        + (digest_email.meta(unter) if unter else "")
+        + (f"<div style='margin-top:6px;font-size:15px;line-height:1.5'>{mail_bausteine.fett(kurz)}</div>"
+           if kurz else "")
+        + "</div>"
     )
 
 
-def _nebenzeile(d: dict, decision_href) -> str:
-    from kern import digest_email
-
-    title = html.escape(_ohne_nachsatz(d.get("title")) or "Beschluss")
-    wort = ERGEBNIS_WORT.get(d.get("outcome") or "", "entschieden")
-    betrag = _betrag(d)
-    return (f"<a href=\"{digest_email.absolut(decision_href(d['id']))}\" "
-            f"style='color:#0f172a;text-decoration:none'>{title}</a> "
-            f"<span style='color:#64748b'>— {wort}{' · ' + html.escape(betrag) if betrag else ''}</span>")
+def _reihe(d: dict, titel: dict[int, str], *, wo: bool, erst: bool) -> str:
+    farbe, wort = ERGEBNIS_ETIKETT.get(d.get("outcome") or "", ("grau", "Entschieden"))
+    return digest_email.zeile(
+        _titel(d, titel), href=decision_href(d["id"]), farbe=farbe, erst=erst,
+        rechts="Zur Kenntnis" if d.get("outcome") == "noted" else wort,
+        unter=" · ".join(t for t in (_wo_wann(d) if wo else "", _betrag(d)) if t))
 
 
-def _protokoll_satz(protokolle: list[tuple[str, str]]) -> str:
-    """„Neues Protokoll: Rat vom 1. Juni." bzw. „Neue Protokolle: Rat vom
-    1. Juni, Stadtplanung und Bauen vom 18. Juni." — ohne Genitiv, den
-    „Ausschuss für Stadtplanung und Bauen" nicht mitmacht."""
-    # In Sitzungsreihenfolge, nicht in der des Laufs.
-    namen = [f"<b>{html.escape(g)}</b> vom {_datum(t)}"
-             for g, t in sorted(protokolle, key=lambda p: p[1])]
-    if len(namen) == 1:
-        return f"Neues Protokoll: {namen[0]}."
-    return f"Neue Protokolle: {', '.join(namen[:-1])} und {namen[-1]}."
+def gruppen_html(gruppen: list[dict], titel: dict[int, str] | None = None, *, wo: bool) -> str:
+    """Decisions under the reader's topics; the weightiest leads each group.
+
+    ``wo``: committee and date at every entry. Only a mail about a single
+    session goes without, because its opening sentence names both.
+    """
+    titel = titel or {}
+    teile = []
+    for g in gruppen:
+        if not (liste := g["beschluesse"]):
+            continue
+        n = len(liste)
+        if g.get("name"):
+            teile.append(digest_email.gruppenkopf(g["name"], "1 Beschluss" if n == 1 else f"{n} Beschlüsse"))
+        teile.append(_voran(liste[0], titel, wo=wo))
+        if n > 1:
+            teile.append("<div style='margin-top:14px'>" + "".join(
+                _reihe(d, titel, wo=wo, erst=False) for d in liste[1:]) + "</div>")
+    return "".join(teile)
+
+
+def _aufzaehlen(teile: list[str]) -> str:
+    return teile[0] if len(teile) == 1 else ", ".join(teile[:-1]) + " und " + teile[-1]
+
+
+def _wozu(gruppen: list[dict]) -> str:
+    """"zu deinen Themen Bäder und Schulen und zu gemerkten Punkten" as HTML."""
+    themen = [g["name"] for g in gruppen if g["beschluesse"] and not g.get("gemerkt")]
+    teile = []
+    if len(themen) > 2:
+        teile.append(f"zu {len(themen)} deiner Themen")
+    elif themen:
+        teile.append(("zu deinem Thema " if len(themen) == 1 else "zu deinen Themen ")
+                     + " und ".join(f"<b>{html.escape(t)}</b>" for t in themen))
+    if any(g.get("gemerkt") and g["beschluesse"] for g in gruppen):
+        teile.append("zu deinen gemerkten Punkten")
+    return " und ".join(teile)
+
+
+def _einleitung(gruppen: list[dict], protokolle: list[tuple[str, str]], n: int) -> str:
+    """Who decided how much on what, and which minutes brought it."""
+    # In session order, not in that of the run. The date stands there because
+    # minutes appear weeks later — nothing here may sound like yesterday.
+    folge = sorted(set(protokolle), key=lambda p: p[1])
+    dieses_jahr = str(date.today().year)
+
+    def wann(iso: str) -> str:
+        return _datum(iso) if str(iso)[:4] == dieses_jahr else datum_lang(iso)
+
+    beschluesse = "einen Beschluss" if n == 1 else f"{n} Beschlüsse"
+    if len(folge) == 1:
+        gremium, tag = folge[0]
+        if not n:
+            return f"Das Protokoll ist da: <b>{html.escape(gremium)}</b> vom {wann(tag)}."
+        return (f"Der {html.escape(gremium)} hat {_wozu(gruppen)} {beschluesse} gefasst. "
+                f"Das Protokoll vom <b>{wann(tag)}</b> ist da.")
+    namen = _aufzaehlen([f"<b>{html.escape(g)}</b> vom {wann(t)}" for g, t in folge])
+    if not n:
+        return f"Neue Protokolle sind da: {namen}."
+    return f"Neue Protokolle: {namen}. Darin {'steht' if n == 1 else 'stehen'} {_wozu(gruppen)} " \
+           f"{'ein Beschluss' if n == 1 else beschluesse}."
 
 
 def _push_zeile(gruppen: list[dict], n: int, protokolle: int | None) -> str:
@@ -216,9 +305,8 @@ ANLASS_ABGLEICH = "abgleich"
 
 
 def schubbrief(gruppen: list[dict], protokolle: list[tuple[str, str]],
-               ohne_beschluss: list[dict], decision_href,
-               sitzung_href_fuer=None, anlass: str = ANLASS_PROTOKOLL,
-               ) -> tuple[str, str, str, str, bool]:
+               ohne_beschluss: list[dict], *, anlass: str = ANLASS_PROTOKOLL,
+               titel: dict[int, str] | None = None) -> tuple[str, str, str, str, bool]:
     """EIN Brief je Person und Protokoll-Schub (Tims Wunsch 06.09.2026).
 
     ``anlass``: ``ANLASS_PROTOKOLL`` (frische Protokolle, Einleitung nennt
@@ -231,12 +319,13 @@ def schubbrief(gruppen: list[dict], protokolle: list[tuple[str, str]],
     Vorher ging je Sitzung eine Meldung raus — bei einem Schub aus Rat und
     drei Ausschüssen also vier, die die Tagesgrenze prompt zu einem
     Sammelposten ohne Struktur bündelte. Jetzt kommt alles in einem Brief,
-    gruppiert nach dem, WARUM man es bekommt: „Dein Thema · Stadion",
-    „Gemerkte Punkte". Je Gruppe führt der Beschluss mit der größten
-    Tragweite als Karte, der Rest steht als Liste darunter.
+    gruppiert nach dem, WARUM man es bekommt: „Stadion", „Gemerkte Punkte".
+    Je Gruppe führt der Beschluss mit der größten Tragweite, der Rest steht
+    als kurze Zeilen darunter.
 
-    ``gruppen``: ``[{"name": "Stadion", "kicker": "Dein Thema · Stadion",
-    "beschluesse": [...]}]`` — jede Liste absteigend nach Tragweite.
+    ``gruppen``: ``[{"name": "Stadion", "beschluesse": [...]}]`` — jede Liste
+    absteigend nach Tragweite; ``"gemerkt": True`` an der Gruppe der gemerkten
+    Punkte. ``titel``: verständliche Überschriften aus ``kurztitel``.
     ``protokolle``: ``[(gremium, sitzungsdatum)]`` für den Einleitungssatz.
     ``ohne_beschluss``: gemerkte Punkte, zu denen das Protokoll keinen
     eigenen Beschluss trägt (``{"title", "ksinr", "committee",
@@ -247,8 +336,8 @@ def schubbrief(gruppen: list[dict], protokolle: list[tuple[str, str]],
     Brief an der Tagesgrenze vorbei (kern.notify.einreihen).
     """
     from council.store import CouncilStore
-    from kern import digest_email
 
+    titel = titel or {}
     alle = [d for g in gruppen for d in g["beschluesse"]]
     n = len(alle)
     abgleich = anlass == ANLASS_ABGLEICH
@@ -268,7 +357,7 @@ def schubbrief(gruppen: list[dict], protokolle: list[tuple[str, str]],
     elif n == 1:
         lead = alle[0]
         wort = ERGEBNIS_WORT.get(lead.get("outcome") or "", "entschieden")
-        betreff = f"{(lead.get('title') or 'Dein Thema').strip()}: {wort}"
+        betreff = f"{_kurz(_titel(lead, titel), 90)}: {wort}"
         ziel = decision_href(lead["id"])
         push = _satz(lead)
     elif n:
@@ -280,41 +369,28 @@ def schubbrief(gruppen: list[dict], protokolle: list[tuple[str, str]],
         # Nur gemerkte Punkte ohne erkannten Beschluss.
         erster = ohne_beschluss[0]
         betreff = f"Protokoll ist da: {erster['title']}"
-        ziel = (sitzung_href_fuer(erster) if sitzung_href_fuer
-                else sitzung_href(erster["ksinr"], erster.get("tops")))
+        ziel = sitzung_href(erster["ksinr"], erster.get("tops"))
         push = "Für den gemerkten Punkt wurde kein eigener Beschluss erkannt."
 
     # Der Brief.
     if abgleich:
-        einleitung = ("<p style='margin:0'>Beim wöchentlichen Abgleich "
-                      + ("ist ein Beschluss" if n == 1 else f"sind {n} Beschlüsse")
-                      + " neu zu deinen Themen aufgetaucht — aus Protokollen, die "
-                      "gerade erst veröffentlicht wurden.</p>")
+        einleitung = (f"{'Ein neuer Treffer' if n == 1 else f'{n} neue Treffer'} {_wozu(gruppen)} "
+                      "aus gerade veröffentlichten Protokollen.")
     else:
-        einleitung = ("<p style='margin:0'>" + _protokoll_satz(protokolle)
-                      + (f" Darin {'steht eine Entscheidung' if n == 1 else f'stehen {n} Entscheidungen'} "
-                         "zu dem, was du verfolgst." if n else "") + "</p>")
-    teile_html = [einleitung]
-    for g in gruppen:
-        if not g["beschluesse"]:
-            continue
-        k = len(g["beschluesse"])
-        teile_html.append(digest_email.abschnitt(
-            g["kicker"], f"{k} {'Beschluss' if k == 1 else 'Beschlüsse'}"))
-        teile_html.append(_leitkarte(g["beschluesse"][0], decision_href))
-        if k > 1:
-            teile_html.append(digest_email.liste(
-                [_nebenzeile(d, decision_href) for d in g["beschluesse"][1:]]))
+        einleitung = _einleitung(gruppen, protokolle, n)
+    teile_html = [digest_email.einzel_absatz(einleitung, "Neue Ergebnisse", bleibt=True), 
+                  gruppen_html(gruppen, titel, wo=abgleich or len(set(protokolle)) > 1)]
     for o in ohne_beschluss:
-        teile_html.append(digest_email.abschnitt("Gemerkter Punkt", "kein Beschluss"))
-        link = sitzung_href_fuer(o) if sitzung_href_fuer else sitzung_href(o["ksinr"], o.get("tops"))
+        teile_html.append(digest_email.gruppenkopf("Gemerkter Punkt", "kein Beschluss"))
+        link = sitzung_href(o["ksinr"], o.get("tops"))
         teile_html.append(
-            f"<div style='margin-top:12px'><b>{html.escape(o['title'])}</b>"
+            f"<div style='margin-top:14px'><a href='{html.escape(digest_email.absolut(link))}' "
+            "style='color:#0f172a;text-decoration:none;font-size:16px;font-weight:700;line-height:1.3'>"
+            f"{digest_email.pfeil(html.escape(mail_bausteine.titel_kurz(o['title'])))}</a>"
             + digest_email.meta(f"{o.get('committee') or 'Rat'} · {datum_lang(o.get('session_date') or '')}")
-            + "<div style='margin-top:6px;font-size:14px'>Das Protokoll ist da, aber zu diesem "
-              "Punkt wurde kein eigener Beschluss erkannt — etwa weil er abgesetzt, nur beraten "
-              "oder als Formalie behandelt wurde. "
-            + f"<a href=\"{digest_email.absolut(link)}\" style='color:#0764a6'>Zum Punkt</a>.</div></div>"
+            + "<div style='margin-top:6px;font-size:15px;line-height:1.5'>Das Protokoll ist da, aber zu "
+              "diesem Punkt wurde kein eigener Beschluss erkannt, etwa weil er abgesetzt, nur beraten "
+              "oder als Formalie behandelt wurde.</div></div>"
         )
     if abgleich:
         teile_html.append(digest_email.knopf("/topics", "Alle Treffer ansehen"))
@@ -331,6 +407,17 @@ def decision_href(decision_id: int) -> str:
     Spiegelt web/frontend/lib/routes.ts (Query-Parameter statt Pfad-Segment,
     damit der (app)-Bereich statisch exportierbar bleibt)."""
     return f"/council/decision?id={decision_id}"
+
+
+def punkt_href(ksinr: int, item_number: str) -> str:
+    """Target URL of a single agenda item page (``/council/punkt``).
+
+    Mirrors ``punktHref`` in ``web/frontend/lib/routes.ts``. Mail callers must
+    check ``kern.features.an("punkt-seite")`` first and fall back to
+    ``sitzung_href(ksinr, [item_number])`` when the flag is off, so a mail
+    never lands on the redirect notice.
+    """
+    return f"/council/punkt?ksinr={int(ksinr)}&top={quote(str(item_number).strip(), safe='')}"
 
 
 def sitzung_href(ksinr: int, tops: list[str] | None = None) -> str:
@@ -420,8 +507,7 @@ def melde_ergebnisse(council_store, ratslotse_store, ksinrs: list[int]) -> int:
                 if not d or not d.get("outcome") or d["id"] in e["gesehen"]:
                     continue
                 name = (m.get("topic_name") or "Dein Thema").strip()
-                e["gruppen"].setdefault(name, {"name": name, "kicker": f"Dein Thema · {name}",
-                                               "beschluesse": []})["beschluesse"].append(d)
+                e["gruppen"].setdefault(name, {"name": name, "beschluesse": []})["beschluesse"].append(d)
                 e["gesehen"].add(d["id"])
                 gefunden += 1
             # Gemerkte TOPs gegen den aktuellen Stand auflösen — nicht stumpf
@@ -430,9 +516,9 @@ def melde_ergebnisse(council_store, ratslotse_store, ksinrs: list[int]) -> int:
             for bookmark in eigene_bookmarks:
                 d = bookmark_logic.resolve_bookmark(bookmark, council_store).get("decision")
                 if d and d.get("outcome") and d["id"] not in e["gesehen"]:
-                    e["gruppen"].setdefault("Gemerkt", {"name": "Gemerkte Punkte",
-                                                          "kicker": "Gemerkte Punkte",
-                                                          "beschluesse": []})["beschluesse"].append(d)
+                    # Keyed apart from the topics: a topic may carry any name.
+                    e["gruppen"].setdefault(("gemerkt",), {"name": "Gemerkte Punkte", "gemerkt": True,
+                                                           "beschluesse": []})["beschluesse"].append(d)
                     e["gesehen"].add(d["id"])
                     gefunden += 1
             if not gefunden and eigene_bookmarks:
@@ -459,7 +545,8 @@ def melde_ergebnisse(council_store, ratslotse_store, ksinrs: list[int]) -> int:
         gruppen.sort(key=lambda g: _tragweite(g["beschluesse"][0]), reverse=True)
         if gruppen or e["ohne"]:
             betreff, body, ziel, push, wichtig = schubbrief(
-                gruppen, e["protokolle"], e["ohne"], decision_href)
+                gruppen, e["protokolle"], e["ohne"],
+                titel=kurztitel(council_store, [d for g in gruppen for d in g["beschluesse"]]))
             queued = notify.einreihen(ratslotse_store, owner_id, notify.N3_ERGEBNIS,
                                       betreff, body, ziel, push_text=push, wichtig=wichtig)
             if queued:
