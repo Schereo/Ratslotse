@@ -57,6 +57,11 @@ private struct QuestionTurn: Identifiable {
     /// Der Strom dieser Frage läuft noch — vom Absenden bis `done`, Abbruch
     /// oder Fehler. Entscheidet, ob der letzte Schritt des Suchwegs sich dreht.
     var isStreaming = false
+    /// Asked here and now: the answer is written in front of the reader
+    /// (`StreamingAnswer`). A loaded conversation stands there at once.
+    var isLive = false
+    /// Stopped with the stop button — what came so far stands there at once.
+    var stopped = false
     var error: String?
     var research: ResearchState?
     /// The report as blocks (Recherche Plus, `ReportBlocksView`). Empty for
@@ -539,6 +544,7 @@ struct QuestionsView: View {
             if let last = turns.indices.last {
                 turns[last].status = "Abgebrochen – deine Frage bleibt erhalten."
                 turns[last].isStreaming = false
+                turns[last].stopped = true
             }
             return
         }
@@ -665,7 +671,7 @@ struct QuestionsView: View {
         let history = turns.suffix(4).map {
             AskRound(question: $0.question, answer: String($0.answer.prefix(600)))
         }
-        turns.append(QuestionTurn(question: question, status: "Beschlüsse durchsuchen …", isStreaming: true))
+        turns.append(QuestionTurn(question: question, status: "Beschlüsse durchsuchen …", isStreaming: true, isLive: true))
         let index = turns.count - 1
         // Wer während der Antwort kurz die App wechselt, bekommt sie trotzdem:
         // iOS friert die App sonst nach wenigen Sekunden ein, der Socket stirbt
@@ -754,6 +760,7 @@ struct QuestionsView: View {
         let turn = QuestionTurn(
             question: question,
             status: nil,
+            isLive: true,
             research: ResearchState()
         )
         turns.append(turn)
@@ -1747,6 +1754,10 @@ private struct QuestionTurnView: View {
     let requestPartialResearch: (UUID) -> Void
     let reconnectResearch: (UUID) -> Void
     let showsEvidenceInline: Bool
+    /// The answer text is still growing (`StreamingAnswer`). Until it stands,
+    /// what belongs under it waits — as on the web, otherwise the rest of the
+    /// text would push the blocks that just appeared further down.
+    @State private var writing = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -1820,19 +1831,29 @@ private struct QuestionTurnView: View {
                     )
                 )
             } else if !turn.answer.isEmpty {
-                CitedAnswerText(
+                StreamingAnswer(
                     text: turn.answer,
-                    model: model,
-                    sources: turn.sources,
-                    evidence: turn.evidence,
-                    people: people
-                )
+                    live: turn.isLive,
+                    running: turn.isStreaming || turn.research?.status == "laeuft",
+                    immediate: turn.stopped || turn.error != nil || turn.research?.status == "gestoppt",
+                    onWriting: { writing = $0 }
+                ) { visible, cursor in
+                    CitedAnswerText(
+                        text: visible,
+                        model: model,
+                        sources: turn.sources,
+                        evidence: turn.evidence,
+                        people: people,
+                        cursor: cursor
+                    )
+                }
                     .font(RatsFont.reading())
                     .foregroundStyle(RatsColor.bodyText)
                     .lineSpacing(6)
             }
-            if !turn.answer.isEmpty {
+            if !turn.answer.isEmpty, !holding {
                 QuestionTypeInsight(turn: turn, model: model)
+                    .ratsStaggered(0, enabled: turn.isLive)
             }
             if let error = turn.error {
                 ErrorCard(message: error) {
@@ -1851,28 +1872,40 @@ private struct QuestionTurnView: View {
             if evidenceVisibility.showsPartyOpinions {
                 PartyOpinionsView(turn: turn, model: model)
             }
-            CouncilEvidenceBlocks(
-                fields: turn.evidence,
-                model: model,
-                placement: showsEvidenceInline ? .all : .answer
-            )
-            if !mapPins.isEmpty {
-                QuestionEvidenceMap(pins: mapPins, collapsible: showsEvidenceInline)
-            }
-            if !turn.suggestions.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(turn.suggestions, id: \.self) { suggestion in
-                            Button { ask(suggestion) } label: { Pill(suggestion, symbol: .cornerDownRight) }
-                                .buttonStyle(RatsPlainButtonStyle())
+            if !holding {
+                CouncilEvidenceBlocks(
+                    fields: turn.evidence,
+                    model: model,
+                    placement: showsEvidenceInline ? .all : .answer
+                )
+                .ratsStaggered(1, enabled: turn.isLive)
+                if !mapPins.isEmpty {
+                    QuestionEvidenceMap(pins: mapPins, collapsible: showsEvidenceInline)
+                        .ratsStaggered(2, enabled: turn.isLive)
+                }
+                if !turn.suggestions.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(turn.suggestions, id: \.self) { suggestion in
+                                Button { ask(suggestion) } label: { Pill(suggestion, symbol: .cornerDownRight) }
+                                    .buttonStyle(RatsPlainButtonStyle())
+                            }
                         }
                     }
+                    .ratsStaggered(3, enabled: turn.isLive)
+                }
+                if !turn.answer.isEmpty {
+                    QuestionAnswerActions(turn: turn, model: model)
+                        .ratsStaggered(4, enabled: turn.isLive)
                 }
             }
-            if !turn.answer.isEmpty {
-                QuestionAnswerActions(turn: turn, model: model)
-            }
         }
+    }
+
+    /// Busy as on the web (`beschaeftigt`): the stream runs, or its text is
+    /// still being revealed.
+    private var holding: Bool {
+        writing || turn.isStreaming || turn.research?.status == "laeuft"
     }
 
     private var mapPins: [QuestionMapPin] {
@@ -4261,14 +4294,18 @@ struct CitedAnswerText: View {
     /// the report from blocks carries the numbers of the whole report.
     var numbering: [Int: Int]?
     var attachmentLetters: [Int: String]?
+    /// The answer is still being written: the cursor stands at the end of
+    /// its last line, and every new block fades in (`StreamingAnswer`).
+    var cursor = false
 
     var body: some View {
         let blocks = self.blocks
         let tableOrdinals = Self.tableOrdinals(blocks)
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
-                blockView(block, tableOrdinal: tableOrdinals[index])
+                blockView(block, tableOrdinal: tableOrdinals[index], last: cursor && index == blocks.count - 1)
                     .padding(.top, index == 0 ? 0 : topPadding(block))
+                    .ratsStaggered(0, enabled: cursor)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -4315,7 +4352,8 @@ struct CitedAnswerText: View {
     }
 
     @ViewBuilder
-    private func blockView(_ block: AnswerBlock, tableOrdinal: Int?) -> some View {
+    private func blockView(_ block: AnswerBlock, tableOrdinal: Int?, last: Bool) -> some View {
+        let end = last ? answerCursor() : AttributedString()
         switch block {
         case .table(let lines):
             if let parsed = questionAnswerTable(lines) {
@@ -4334,23 +4372,26 @@ struct CitedAnswerText: View {
                 // As wide as its columns need: two columns across an iPad
                 // left a hole between year and value.
                 .frame(maxWidth: CGFloat(parsed.head.count) * 170 + 60, alignment: .leading)
+                if last { Text(end) }
             }
         case .heading(let line):
-            Text(styled(line)).font(RatsFont.reading(weight: .bold))
+            Text(styled(line) + end).font(RatsFont.reading(weight: .bold))
         case .subheading(let line):
-            Text(styled(line)).font(RatsFont.reading(weight: .semibold))
+            Text(styled(line) + end).font(RatsFont.reading(weight: .semibold))
         case .paragraph(let line):
-            Text(styled(line))
+            Text(styled(line) + end)
         case .list(let items):
             VStack(alignment: .leading, spacing: 5) {
-                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                ForEach(Array(items.enumerated()), id: \.offset) { i, item in
                     HStack(alignment: .top, spacing: 8) {
                         Circle()
                             .fill(RatsColor.primary.opacity(0.55))
                             .frame(width: 4, height: 4)
                             .padding(.top, 8)
-                        Text(styled(item)).frame(maxWidth: .infinity, alignment: .leading)
+                        Text(styled(item) + (i == items.count - 1 ? end : AttributedString()))
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    .ratsStaggered(0, enabled: cursor)
                 }
             }
         }
