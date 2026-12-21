@@ -11,7 +11,9 @@ import { Search, ExternalLink, ArrowRight, ChevronDown, ChevronRight, Scale, Sli
 import { AbrufFehler } from "@/components/abruf-fehler";
 import { api, qs, ApiError } from "@/lib/api";
 import { reportUiEvent } from "@/lib/ui-events";
-import { fragenHref, decisionHref, ortHref, punktHref, sitzungHref } from "@/lib/routes";
+import { fragenHref, decisionHref, ortHref, punktHref, sitzungHref, themaHref } from "@/lib/routes";
+import { ENTITY_KIND } from "@/lib/entity-kind";
+import type { components } from "@/lib/api-schema";
 import { ownPageItems, type SessionCourse } from "@/lib/course";
 import { STAFFEL, staffelStil } from "@/components/staffel";
 import { Aufklapp } from "@/components/aufklapp";
@@ -464,6 +466,28 @@ function FilterChip({ label, onClear }: { label: string; onClear: () => void }) 
   );
 }
 
+type TopicHit = components["schemas"]["PublicSearchTopic"];
+
+/** A topic page the search words name, above the single decisions: until
+ *  12/2026 nothing in the signed-in search led there, and hardly anyone knew
+ *  these pages (seven visits with an account in three months). */
+function TopicHitCard({ hit }: { hit: TopicHit }) {
+  const kind = ENTITY_KIND[hit.kind ?? ""] ?? ENTITY_KIND.project;
+  return (
+    <Link href={themaHref(hit.slug)} prefetch={false}
+      className="card-interactive group flex min-h-14 items-center gap-3 rounded-xl border border-primary/25 bg-primary/[0.04] px-3.5 py-2.5">
+      <kind.Icon className="h-[18px] w-[18px] flex-none text-primary" aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className="block break-words text-quelle font-semibold text-foreground">{hit.name}</span>
+        <span className="block text-meta text-muted-foreground">
+          {kind.label} · {hit.n.toLocaleString("de-DE")} Beschlüsse und Berichte
+        </span>
+      </span>
+      <ChevronRight className="h-4 w-4 flex-none text-muted-foreground group-hover:text-primary" aria-hidden />
+    </Link>
+  );
+}
+
 function DecisionsTab({ committees }: { committees: string[] }) {
   const { parameter: sp, adresse: suchadresse, bereit, setzen: setUrlParams } = useSuchparameter();
   const q = sp.get("q") ?? "";
@@ -494,6 +518,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
   const [total, setTotal] = useState(0);
   const [otherCategoryTotal, setOtherCategoryTotal] = useState(0);
   const [correctedQuery, setCorrectedQuery] = useState<string | null>(null);
+  const [topicHits, setTopicHits] = useState<TopicHit[]>([]);
   const [loading, setLoading] = useState(true);
   // Kam die Liste nicht an? Dann ist „Keine Beschlüsse gefunden" eine Lüge —
   // bis 10/2026 sah ein Ausfall genau wie eine erfolglose Suche aus.
@@ -571,6 +596,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
       decisions: CouncilDecision[];
       other_category_total?: number;
       corrected_query?: string | null;
+      topics?: TopicHit[];
     }>(
       `/council/decisions${qs({
         q: debouncedQ, committee, category: mode === "all" ? "" : mode, sort, field, party,
@@ -584,6 +610,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
       setTotal(data.total);
       setOtherCategoryTotal(data.other_category_total ?? 0);
       setCorrectedQuery(data.corrected_query ?? null);
+      setTopicHits(data.topics ?? []);
       setGeladenFuer(suchadresse);
     }).catch((err) => {
       if (verworfen) return;
@@ -1026,6 +1053,7 @@ function DecisionsTab({ committees }: { committees: string[] }) {
               <Pagination compact page={page} totalPages={totalPages}
                 onChange={(p) => changePage(p, false)} className="ml-auto" />
             </div>
+            {topicHits.map((t) => <TopicHitCard key={t.slug} hit={t} />)}
             {decisions.map((d, i) => <DecisionCard key={d.id} d={d} query={highlightQueryFor(query, correctedQuery)} rang={i} suchadresse={suchadresse}
               onVorschau={vorschauId != null ? setGewaehlt : undefined} gewaehlt={d.id === vorschauId} />)}
             <Pagination page={page} totalPages={totalPages} onChange={changePage} className="pt-2" />

@@ -23,7 +23,8 @@ had no template number). Attaching the item was not enough: 2 of 6 answers still
 opened with "nichts gefunden". Since the prompt says that a coming item IS the
 next consultation (``qa.gegenstand_regel``), 10 of 10 name it at once.
 Decisions had the same flaw: "Grundsteuer" opened with December 2025 under a
-line that said 26.10.2026, until the prompt named date and result (then 7 of 7).
+line that said 26.10.2026. The prompt computes a "latest decision" of its own
+for such questions; the attached one now takes that place.
 
 **The wording is measured, not guessed.** "Was gibt es Neues zum Thema …?"
 starts with a summary and then retells everything since 2011; for Grundsteuer

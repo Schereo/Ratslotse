@@ -282,6 +282,10 @@ export interface EntityDetail {
   field_labels: Record<string, string>;
   related?: RelatedEntity[];
   school?: SchulProfil | null;
+  /** What the topic page is built from (`council/topic_page.py`). */
+  intro?: S["TopicIntro"] | null;
+  matters?: S["TopicMatter"][];
+  highlights?: S["TopicHighlights"] | null;
 }
 
 export interface Member {
