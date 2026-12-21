@@ -89,12 +89,13 @@ def _render_pair(
 ) -> tuple[str, str, str, str, themen_mail.MailContext, str]:
     session = _load_session(store, ksinr)
     topics = [{"name": topic_name, "description": ""}]
-    subject = watcher._titel_thema(session, topic_name)
-
     body_alt = watcher._format_alert_basis(session, {0: item_numbers}, topics)
     ctx = themen_mail.kontext_laden(session, item_numbers, store, punkt_seite_on=punkt_seite_on)
+    for it in ctx.items:
+        it.topics = [topic_name]
+    subject = themen_mail.titel(session, ctx)
     body_neu = themen_mail.render_body(session, ctx)
-    push = themen_mail.push_kurz(session, item_numbers)
+    push = themen_mail.push_kurz(session, item_numbers, ctx=ctx)
 
     mail_alt = digest_email.render_html_email(
         subject, body_alt, greeting_name="Test", anlass="n2_thema",
@@ -154,10 +155,11 @@ def main() -> int:
                     "url": sitzung_href(ksinr, item_numbers),
                 })
 
-            if ctx.glossary:
+            begriffe = [it.glossary[0] for it in ctx.items if it.glossary]
+            if begriffe:
                 mails_with_glossary += 1
 
-            print(f"[{ksinr}-{n}] {', '.join(item_numbers)} | glossary={ctx.glossary[0] if ctx.glossary else '-'} | push({len(push)}): {push}")
+            print(f"[{ksinr}-{n}] {', '.join(item_numbers)} | glossary={begriffe[0] if begriffe else '-'} | subject={subject} | push({len(push)}): {push}")
             for it in ctx.items:
                 total_items += 1
                 if it.summary:
@@ -174,6 +176,7 @@ def main() -> int:
                 print(f"    {it.item_number} [{it.summary_source or 'none'}] href={it.href}")
                 print(f"      S: {it.summary}")
                 print(f"      K: {it.klartext}")
+                print(f"      W: {' > '.join(' '.join(z) for z in it.stationen) or None}")
                 print(f"      H: {it.heute}")
                 if it.last_decision:
                     print(f"      L: {it.last_decision['date']}: {it.last_decision['text']}")

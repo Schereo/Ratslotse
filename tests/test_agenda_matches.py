@@ -516,11 +516,15 @@ def test_mehrere_themen_einer_sitzung_ergeben_eine_meldung(tmp_path, monkeypatch
     assert len(alerts) == 1
     offen = ratslotse.due_notifications(1, "2999-01-01")
     assert len(offen) == 1
-    assert offen[0]["title"] == "„Radwege“ und „Bäume“ kommen auf den Tisch"
+    assert offen[0]["title"].startswith("Radwege und Bäume: ")
+    # Nothing says yet what happens that evening: the subject promises no vote.
+    assert "entscheidet" not in offen[0]["title"]
     # Agenda order, each item once — in the target and in the mail.
     assert offen[0]["url"] == "/council?tab=sessions&ksinr=42&top=%C3%96%206%2C%C3%96%207"
     assert offen[0]["body_html"].count("Fällung an der Hauptstraße") == 1
-    assert "Deine Themen: Radwege, Bäume" in offen[0]["body_html"]
+    assert offen[0]["body_html"].count("Radweg Hauptstraße") == 1
+    # The shared item stands under one topic and names the other.
+    assert "Auch zu deinem Thema <b>Bäume</b>" in offen[0]["body_html"]
 
     # Both topics count as reported: a changed agenda does not send again.
     session.agenda_items.append(AgendaItem(item_number="Ö 8", title="Sonstiges"))
