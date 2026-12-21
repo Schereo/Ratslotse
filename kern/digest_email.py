@@ -18,6 +18,7 @@ from __future__ import annotations
 import html
 import os
 import re
+from datetime import date
 
 # Eigene Konstante statt Import aus kern.notify: notify → delivery →
 # digest_email wäre ein Ring. Beide lesen dieselbe Umgebungsvariable.
@@ -119,7 +120,7 @@ def knopf(pfad_oder_url: str, beschriftung: str) -> str:
     """DIE eine Handlung der Mail. Bewusst ein gefüllter Block statt eines
     Textlinks: In der Mail ist er der Weg zurück in die App."""
     return (
-        f"<div style='margin-top:20px'><a href='{absolut(pfad_oder_url)}' "
+        f"<div data-knopf style='margin-top:20px'><a href='{absolut(pfad_oder_url)}' "
         f"style='display:inline-block;background:{_BLAU};color:#ffffff;text-decoration:none;"
         "padding:11px 20px;border-radius:10px;font-size:15px;font-weight:600'>"
         f"{_esc(beschriftung)}</a></div>"
@@ -130,7 +131,7 @@ def nebenlink(url: str, beschriftung: str) -> str:
     """Kleiner Verweis nach draußen (Ratsinformationssystem) — bewusst leiser
     als der Knopf: Die Quelle soll erreichbar sein, aber nicht der Hauptweg."""
     return (
-        f"<div style='margin-top:10px'><a href='{url}' "
+        f"<div data-nebenlink style='margin-top:10px'><a href='{url}' "
         f"style='color:{_GRAU};text-decoration:underline;font-size:13px'>{_esc(beschriftung)}</a></div>"
     )
 
@@ -149,38 +150,63 @@ def meta(text: str) -> str:
     )
 
 
-#: Badge colours. Blue strengths, not green/red: those say how something ended.
+#: Badge colours. Blue strengths for what is planned; green, red and amber only
+#: say how something ended or what became of an item.
 _PILLEN = {
     "voll": f"background:{_BLAU};color:#ffffff",
     "hell": "background:#dcebf7;color:#064f80",
     "grau": f"background:#eef2f6;color:{_TEXT_2}",
+    "gruen": "background:#dcfce7;color:#166534",
+    "rot": "background:#fee2e2;color:#991b1b",
+    "gelb": "background:#fef3c7;color:#92400e",
 }
+
+#: The same meanings as text colour, for the right end of a ``zeile``.
+_WORTFARBE = {"gruen": "#166534", "rot": "#991b1b", "gelb": "#92400e"}
+
+_MONATE_KURZ = ("Jan.", "Feb.", "März", "Apr.", "Mai", "Juni",
+                "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez.")
+
+
+def datum_kurz(iso: str, bezug: str = "") -> str:
+    """``2. Dez.``; with the year when it differs from the one in ``bezug``."""
+    try:
+        jahr, monat, tag = (int(x) for x in iso[:10].split("-"))
+        text = f"{tag}. {_MONATE_KURZ[monat - 1]}"
+    except (ValueError, IndexError):
+        return iso
+    return text if iso[:4] == bezug[:4] else f"{text} {jahr}"
 
 
 def pille(text: str, art: str = "hell") -> str:
     """Badge: ``voll`` for what gets decided, ``hell`` for what is on the way,
-    ``grau`` for what is only reported."""
+    ``grau`` for what is only reported, ``gruen``/``rot``/``gelb`` for how it
+    ended."""
     return (
         f"<span style='display:inline-block;{_PILLEN[art]};font-size:12px;font-weight:600;"
         f"line-height:22px;padding:0 10px;border-radius:11px'>{_esc(text)}</span>"
     )
 
 
-def terminkachel(monat: str, tag: str, titel: str, zeilen: list[str]) -> str:
+def terminkachel(iso: str, titel: str, zeilen: list[str]) -> str:
     """Calendar leaf plus who meets, when and where — the head of a session mail.
 
-    A table like ``kopfzeile``: Outlook knows neither flex nor gap.
+    A table like ``kopfzeile``: Outlook knows neither flex nor gap. The date
+    also stands in ``data-termin``, so ``buendel`` can sort by it.
     """
+    tag = date.fromisoformat(iso[:10])
+    monat = _MONATE_KURZ[tag.month - 1].rstrip(".").upper()
     unter = "<br>".join(_esc(z) for z in zeilen if z)
     return (
-        "<table role='presentation' cellpadding='0' cellspacing='0' border='0' width='100%' "
+        f"<table data-termin='{tag.isoformat()}' role='presentation' cellpadding='0' "
+        "cellspacing='0' border='0' width='100%' "
         f"style='width:100%;background:{_TINT};border-radius:14px'><tr>"
         "<td width='58' style='padding:12px 0 12px 12px;vertical-align:middle'>"
         "<div style='width:58px;background:#ffffff;border:1px solid #cfe0ee;border-radius:10px;"
         "overflow:hidden;text-align:center'>"
         f"<div style='background:{_BLAU};color:#ffffff;font-size:11px;font-weight:700;"
         f"letter-spacing:.06em;line-height:18px'>{_esc(monat)}</div>"
-        f"<div style='font-size:24px;font-weight:700;line-height:32px;color:{_TEXT}'>{_esc(tag)}</div>"
+        f"<div style='font-size:24px;font-weight:700;line-height:32px;color:{_TEXT}'>{tag.day}</div>"
         "</div></td>"
         "<td style='padding:12px 14px;vertical-align:middle'>"
         f"<div style='font-size:19px;font-weight:700;line-height:1.25;color:{_TEXT}'>{_esc(titel)}</div>"
@@ -226,6 +252,34 @@ def stationen(zeilen: list[tuple[str, str, str]]) -> str:
         "<table role='presentation' cellpadding='0' cellspacing='0' border='0' width='100%' "
         f"style='width:100%;margin-top:12px'>{html_}</table>"
     )
+
+
+def zeile(titel: str, *, href: str = "", rechts: str = "", farbe: str = "",
+          unter: str = "", erst: bool = False) -> str:
+    """One entry as a table row: short title, a word at the right, a quiet line
+    below. ``erst`` = no hairline above; ``farbe`` (a badge colour) paints the
+    word at the right. Everything is escaped here."""
+    rand = "" if erst else f"border-top:1px solid {_LINIE};"
+    text = _esc(titel)
+    if href:
+        text = f"<a href='{_esc(absolut(href))}' style='color:{_TEXT};text-decoration:none'>{text}</a>"
+    if unter:
+        text += (f"<div style='margin-top:2px;font-size:13px;font-weight:400;line-height:1.45;"
+                 f"color:{_GRAU}'>{_esc(unter)}</div>")
+    wort = f"color:{_WORTFARBE[farbe]};font-weight:600" if farbe in _WORTFARBE else f"color:{_GRAU}"
+    return (
+        "<table role='presentation' cellpadding='0' cellspacing='0' border='0' width='100%' "
+        f"style='width:100%;{rand}'><tr>"
+        f"<td style='padding:9px 0;font-size:15px;font-weight:500;line-height:1.35'>{text}</td>"
+        f"<td align='right' style='padding:9px 0 9px 12px;vertical-align:top;font-size:12px;"
+        f"line-height:20px;white-space:nowrap;{wort}'>{_esc(rechts)}</td></tr></table>"
+    )
+
+
+def block(abzeichen_html: str, zeilen: list[str]) -> str:
+    """Rows of one kind under their badge."""
+    return (f"<div style='margin-top:22px'>{abzeichen_html}"
+            f"<div style='margin-top:6px'>{''.join(zeilen)}</div></div>")
 
 
 def kasten(inhalt_html: str) -> str:
@@ -328,49 +382,98 @@ def liste(zeilen: list[str]) -> str:
     return f"<ul style='margin:14px 0 0;padding-left:20px;font-size:15px;line-height:1.5'>{posten}</ul>"
 
 
-_EINZELN_RE = re.compile(r"<p data-einzeln[^>]*>.*?</p>", re.S)
+_EINZELN_RE = re.compile(r"<p data-einzeln(?:='([^']*)')?[^>]*>.*?</p>", re.S)
+_KNOPF_RE = re.compile(r"<div data-knopf[^>]*><a href='([^']*)'[^>]*>(.*?)</a></div>", re.S)
+_NEBENLINK_RE = re.compile(r"<div data-nebenlink[^>]*>.*?</div>", re.S)
+_TERMIN_RE = re.compile(r" data-termin='(\d{4}-\d\d-\d\d)'")
 
 
-def einzel_absatz(text_html: str) -> str:
-    """An opening sentence that only the stand-alone mail shows.
+def einzel_absatz(text_html: str, im_buendel: str = "", *, bleibt: bool = False) -> str:
+    """The opening sentence of a stand-alone mail.
 
-    In a bundle every part already stands under its own heading ("… kommt auf
-    den Tisch"); the sentence would say the same again, so ``buendel`` drops it.
+    In a bundle every part stands under its own heading (``im_buendel``); the
+    sentence would say the same again, so ``buendel`` drops it — unless
+    ``bleibt``, for one that says something the rest of the body does not.
     """
-    return f"<p data-einzeln style='margin:0 0 16px'>{text_html}</p>"
+    name = f"='{_esc(im_buendel)}'" if im_buendel else ""
+    return (f"<p data-einzeln{name}{' data-bleibt' if bleibt else ''} "
+            f"style='margin:0 0 16px'>{text_html}</p>")
 
 
 def buendel(posten: list[dict]) -> str:
-    """Mehrere fällige Meldungen als EINE Mail — mit vollem Inhalt je Abschnitt.
+    """Several due notifications as ONE mail, each with its full content.
 
-    Vorher war das Bündel eine nackte Linkliste aus den Titeln, obwohl jede
-    Meldung ihren fertig gebauten Inhalt (Sitzungskopf, Zusammenfassung, Knopf)
-    schon in der Warteschlange liegen hatte — der wurde weggeworfen. Jetzt sagt
-    die Mail, warum sie bündelt, und jeder Posten steht mit allem da, was seine
-    Einzel-Mail auch gehabt hätte.
+    A short overview comes first (what, and when), then the parts in the order
+    of their session dates. Within a part the button turns into a plain link
+    and the council-info link goes: three identical buttons in one mail are
+    none.
 
-    ``posten``: Warteschlangen-Zeilen mit ``title``, ``body_html``, ``url``.
-    Die Überschrift jedes Abschnitts verlinkt auf das Ziel der Meldung — sie
-    ist der Rückweg für Sorten, deren Körper selbst keinen Knopf trägt (N5).
+    ``posten``: queue rows with ``title``, ``body_html``, ``url``. Bodies queued
+    before a deploy carry none of the markers and stay as they are. The heading
+    links to the target of the notification — the way back for a kind whose
+    body has no link of its own.
     """
-    n = len(posten)
-    teile = [
-        "<p style='margin:0'>Heute gibt es gleich mehrere Neuigkeiten für dich. "
-        "Damit dein Postfach ruhig bleibt, schickt Ratslotse sie nicht einzeln, "
-        f"sondern gesammelt — hier sind alle {n} in einer E-Mail:</p>"
-    ]
+    teile = []
     for p in posten:
-        teile.append(
-            f"<div style='margin-top:24px;border-top:1px solid {_LINIE};padding-top:18px'>"
-            f"<a href=\"{absolut(p['url'])}\" style='color:{_BLAU};font-size:16px;"
-            f"font-weight:700;text-decoration:none;line-height:1.3'>{_esc(p['title'])}</a>"
-            f"<div style='margin-top:10px'>{_EINZELN_RE.sub('', p['body_html'])}</div>"
-            "</div>"
-        )
-    # Ohne Zeilenumbrüche zusammensetzen: Die Mail-Hülle rendert mit
-    # ``white-space:pre-wrap`` — jedes ``\n`` zwischen den Blöcken würde dort
-    # zu einer sichtbaren Leerzeile.
-    return "".join(teile)
+        body = str(p["body_html"] or "")
+        kopf, _, rest = str(p["title"] or "").partition(": ")
+        name = _EINZELN_RE.search(body)
+        termin = _TERMIN_RE.search(body)
+        if termin:
+            # The date stands at the right; "am 14. Dezember im Verkehrsausschuss"
+            # need not say it again.
+            rest = re.sub(r"\s*\bam \d{1,2}\. \w+\b\s*", " ", rest).strip().removeprefix("im ")
+        body = _EINZELN_RE.sub(lambda m: m[0] if " data-bleibt " in m[0] else "", body)
+        body = _NEBENLINK_RE.sub("", body)
+        body = _KNOPF_RE.sub(
+            rf"<div style='margin-top:14px'><a href='\1' style='color:{_BLAU};font-size:14px;"
+            r"font-weight:600;text-decoration:none'>\2 &rarr;</a></div>", body)
+        teile.append({
+            "kopf": kopf, "rest": rest, "url": p["url"], "body": body,
+            "name": html.unescape(name[1]) if name and name[1] else str(p["title"] or ""),
+            "termin": termin[1] if termin else "",
+        })
+    # Without a date at the end, in the order they were queued.
+    teile.sort(key=lambda t: t["termin"] or "9999")
+    jahr = date.today().isoformat()
+    uebersicht = "".join(
+        zeile(t["kopf"], href=t["url"], unter=t["rest"], erst=i == 0,
+              rechts=datum_kurz(t["termin"], jahr) if t["termin"] else "")
+        for i, t in enumerate(teile))
+    # No line breaks: the shell renders with ``white-space:pre-wrap``.
+    return (
+        f"<p style='margin:0 0 14px'>{len(teile)} Neuigkeiten aus dem Rat, gesammelt in einer Mail:</p>"
+        f"<div style='background:{_TINT};border-radius:14px;padding:4px 14px'>{uebersicht}</div>"
+        + "".join(
+            f"<div style='margin-top:30px;border-top:2px solid {_BLAU};padding-top:14px'>"
+            f"<a href='{_esc(absolut(t['url']))}' style='color:{_BLAU};font-size:18px;"
+            f"font-weight:700;text-decoration:none;line-height:1.3'>{_esc(t['name'])}</a>"
+            f"<div style='margin-top:12px'>{t['body']}</div></div>"
+            for t in teile)
+    )
+
+
+def _vorschau(text_html: str, grenze: int = 140) -> str:
+    """The first words of a mail as plain text."""
+    t = re.sub(r"(?i)</?(?:p|div|li|ul|ol|br|h[1-6]|table|tr|td|blockquote)\b[^>]*>", " ", text_html or "")
+    t = " ".join(html.unescape(re.sub(r"<[^>]+>", "", t)).split())
+    return t if len(t) <= grenze else t[: grenze - 1].rstrip() + "…"
+
+
+def _preheader(text: str) -> str:
+    """What the inbox shows beside the subject.
+
+    Without it mail programs take the first text they find — the alt text of
+    the logo and "Moin …". The invisible filler keeps them from appending just
+    that after a short preview.
+    """
+    if not text:
+        return ""
+    return (
+        "<div style='display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;"
+        f"font-size:1px;line-height:1px;color:{_SEITE};mso-hide:all'>{_esc(text)}"
+        + "&#847;&zwnj;&nbsp;" * 60 + "</div>"
+    )
 
 
 def render_html_email(
@@ -384,6 +487,7 @@ def render_html_email(
     title: str | None = None,
     fusszeile: str | None = None,
     anlass: str | None = None,
+    vorschau: str | None = None,
 ) -> str:
     """Eine fertig formatierte Nachricht in die Ratslotse-Hülle setzen.
 
@@ -405,6 +509,9 @@ def render_html_email(
     (``kern/mail_links.py``). Die Markierung sitzt bewusst HIER, am Ende der
     Kette: Ein neuer Meldeanlass bringt sie damit mit, ohne dass jemand an
     jeder einzelnen Link-Stelle daran denken muss.
+
+    ``vorschau`` ist der Text, den das Postfach neben dem Betreff zeigt; ohne
+    Angabe sind es die ersten Worte der Nachricht.
     """
     kopf = ""
     if kicker:
@@ -423,8 +530,11 @@ def render_html_email(
         if greeting_name else ""
     )
     abstand = 14 if (kopf or greeting) else 0
+    if vorschau is None:
+        vorschau = _vorschau(body_html_or_text)
     return markiere((
         f"<div style='margin:0;padding:28px 12px;background:{_SEITE}'>"
+        f"{_preheader(vorschau)}"
         f"<div style='max-width:600px;margin:0 auto;font-family:{_FONT};color:{_TEXT}'>"
         f"<div style='padding:0 6px 14px'>{kopfzeile(unterzeile)}</div>"
         f"<div style='background:#ffffff;border:1px solid {_RAHMEN};border-radius:18px;overflow:hidden'>"

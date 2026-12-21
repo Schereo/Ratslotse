@@ -20,7 +20,8 @@ sys.path.insert(0, str(ROOT))
 
 from council import themen_mail, watcher
 from council.ergebnisse import sitzung_href
-from council.scraper import AgendaItem, CouncilSession
+from council.mail_bausteine import sitzung_laden
+from council.scraper import CouncilSession
 from council.store import CouncilStore
 from kern import digest_email
 
@@ -57,27 +58,10 @@ PROD_MAILS: list[tuple[int, list[str]]] = [
 
 
 def _load_session(store: CouncilStore, ksinr: int) -> CouncilSession:
-    row = store.get_session(ksinr)
-    if not row:
+    session = sitzung_laden(store, ksinr)
+    if session is None:
         raise SystemExit(f"Session {ksinr} not found in database.")
-    agenda = [
-        AgendaItem(
-            item_number=r["item_number"],
-            title=r["title"],
-            template_number=r.get("template_number") or "",
-            kvonr=r.get("kvonr"),
-            is_public=bool(r.get("is_public", 1)),
-        )
-        for r in store.agenda_items(ksinr)
-    ]
-    return CouncilSession(
-        ksinr=int(row["ksinr"]),
-        committee=str(row["committee"] or ""),
-        session_date=str(row["session_date"] or ""),
-        session_time=str(row.get("session_time") or ""),
-        location=str(row.get("location") or ""),
-        agenda_items=agenda,
-    )
+    return session
 
 
 def _render_pair(
