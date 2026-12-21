@@ -34,7 +34,7 @@ from kern import digest_email, features, glossar
 
 from . import course, outcome_note
 from .dringlichkeit import ist_dringlichkeitsantrag
-from .ergebnisse import ERGEBNIS_WORT, punkt_href, sitzung_href
+from .ergebnisse import ERGEBNIS_WORT, decision_href, punkt_href, sitzung_href
 
 # The colours and the mono face of the mail shell (kern/digest_email.py).
 _BLAU = "#0764a6"
@@ -128,7 +128,11 @@ class ItemContext:
     href: str
     summary: str | None = None
     summary_source: str | None = None  # social | None
-    klartext: str | None = None
+    klartext: str | None = None  # stations only: where it was, where it goes
+    heute: str | None = None  # what happens at this session, short, for the kicker
+    # {id, text, date, href}: the council's latest weighty decision on the
+    # project or organisation this item belongs to.
+    last_decision: dict[str, Any] | None = None
     has_next_station: bool = False
     dispute: dict[str, Any] | None = None  # {question, pro, contra}
     # What the app shows on the session page for this item (``session_course``):
@@ -394,10 +398,12 @@ def klartext_zeile(
     postponed: int,
     this_outcome: str | None,
     next_on_agenda: dict | None = None,
-) -> tuple[str | None, bool]:
-    """Build the plain-language line (Klartext) strictly from data.
+) -> tuple[str | None, str | None, bool]:
+    """Build what happens tonight and the stations line strictly from data.
 
-    Returns ``(text_or_none, has_next_station)``. Never guesses where data is
+    Returns ``(heute, stationen, has_next_station)``: ``heute`` is a short
+    label for the kicker ("Wird entschieden"), ``stationen`` the sentence
+    about where the item was before and goes next. Never guesses where data is
     silent or contradictory. Respects recorded outcomes so a rejected or
     postponed item is never presented as decided.
     """
@@ -425,8 +431,8 @@ def klartext_zeile(
             saetze.append(f"Bereits {wort}.")
         if next_on_agenda and next_on_agenda.get("session_date"):
             saetze.append(f"Steht am {_datum(next_on_agenda['session_date'])} wieder auf der Tagesordnung.")
-            return " ".join(saetze), True
-        return (" ".join(saetze) or None), False
+            return None, " ".join(saetze), True
+        return None, (" ".join(saetze) or None), False
 
     # Filter later stations: keep deciding stations or public stations.
     entscheidung_spaeter = next(
@@ -454,46 +460,49 @@ def klartext_zeile(
     if not widerspruch:
         if item_type == "decision":
             if "vorberat" in delib_low:
-                teile.append("Wird vorberaten." if is_rat else "Der Ausschuss gibt eine Empfehlung.")
+                teile.append("Vorberatung" if is_rat else "Ausschuss empfiehlt")
             elif "kenntnis" in delib_low:
-                teile.append("Wird hier zur Kenntnis genommen.")
+                teile.append("Zur Kenntnis")
             elif entscheidung_spaeter and not is_rat:
-                teile.append("Der Ausschuss gibt eine Empfehlung.")
+                teile.append("Ausschuss empfiehlt")
             else:
-                teile.append("Hier wird entschieden.")
+                teile.append("Wird entschieden")
         elif item_type == "preliminary":
             if "vorberat" in delib_low:
-                teile.append("Wird vorberaten." if is_rat else "Der Ausschuss gibt eine Empfehlung.")
+                teile.append("Vorberatung" if is_rat else "Ausschuss empfiehlt")
             elif "kenntnis" in delib_low:
-                teile.append("Wird hier zur Kenntnis genommen.")
+                teile.append("Zur Kenntnis")
             else:
-                teile.append("Wird vorberaten." if is_rat else "Der Ausschuss berät vor.")
+                teile.append("Vorberatung")
         elif item_type == "report":
             if "entscheid" in delib_low:
-                teile.append("Hier wird entschieden.")
+                teile.append("Wird entschieden")
             elif "vorberat" in delib_low:
-                teile.append("Wird vorberaten." if is_rat else "Der Ausschuss berät vor.")
+                teile.append("Vorberatung")
             elif (
                 "kenntnis" in delib_low
                 or (not delib_low and (kind_low.startswith(("bericht", "personalbericht"))
                                        or titel_bericht))
             ):
-                teile.append("Wird nur vorgestellt, keine Abstimmung.")
+                teile.append("Bericht · keine Abstimmung")
         elif item_type == "motion":
             # Only state what the deliberation data says; never restate the
             # applicant/type from the title, and never say "keine Abstimmung"
             # from an attached Berichtsvorlage's Kenntnisnahme.
             if "entscheid" in delib_low:
-                teile.append("Hier wird entschieden.")
+                teile.append("Wird entschieden")
             elif "vorberat" in delib_low:
-                teile.append("Wird vorberaten." if is_rat else "Der Ausschuss gibt eine Empfehlung.")
+                teile.append("Vorberatung" if is_rat else "Ausschuss empfiehlt")
         else:
             if "entscheid" in delib_low:
-                teile.append("Hier wird entschieden.")
+                teile.append("Wird entschieden")
             elif "vorberat" in delib_low:
-                teile.append("Wird vorberaten." if is_rat else "Der Ausschuss gibt eine Empfehlung.")
+                teile.append("Vorberatung" if is_rat else "Ausschuss empfiehlt")
             elif "kenntnis" in delib_low:
-                teile.append("Wird nur vorgestellt, keine Abstimmung.")
+                teile.append("Bericht · keine Abstimmung")
+
+    heute = teile[0] if teile else None
+    teile = []
 
     # B. What comes next (later station).
     has_next = False
@@ -545,7 +554,7 @@ def klartext_zeile(
             else:
                 teile.append(f"Zuvor {wo} am {_datum(letzte['date'])}.")
 
-    return (" ".join(teile) or None), has_next
+    return heute, (" ".join(teile) or None), has_next
 
 
 def _waehle_aussage(aussagen: list[dict]) -> dict | None:
@@ -619,6 +628,22 @@ def _glossar_begriff(texte: list[str]) -> tuple[str, str] | None:
         if erklaerung and len(erklaerung) <= _GLOSSAR_MAX:
             return begriff, erklaerung
     return None
+
+
+def _letzte_entscheidung(d: dict | None, gezeigt: set[int]) -> dict[str, Any] | None:
+    """Shape the store row for the mail; ``None`` if this mail already shows it."""
+    if not d or d["id"] in gezeigt:
+        return None
+    gezeigt.add(d["id"])
+    saetze = _saetze(d.get("simple_summary") or "")
+    if saetze:
+        text = euro_format(saetze[0])
+    else:
+        titel = course.strip_result(d.get("title") or "") or (d.get("title") or "")
+        text = f"{titel}: {ERGEBNIS_WORT.get(d.get('outcome') or '', 'entschieden')}."
+    jahr = str(d.get("date") or "")[:4]
+    return {"id": d["id"], "text": text, "date": f"{_datum(d.get('date'))} {jahr}".strip(),
+            "href": decision_href(int(d["id"]))}
 
 
 def _kurzfassung_waehlen(
@@ -697,6 +722,7 @@ def kontext_laden(
 
     resolved: list[ItemContext] = []
     glossar_texte: list[str] = []
+    gezeigt: set[int] = set()  # a decision is told once per mail
 
     for num in item_numbers:
         item = item_map.get(num)
@@ -767,7 +793,7 @@ def kontext_laden(
             this_outcome=this_outcome,
         )
 
-        klartext, has_next = klartext_zeile(
+        heute, klartext, has_next = klartext_zeile(
             title=raw_title,
             committee=str(session.committee or ""),
             session_date=str(session.session_date or "")[:10],
@@ -780,6 +806,18 @@ def kontext_laden(
             this_outcome=this_outcome,
             next_on_agenda=next_on_agenda,
         )
+
+        letzte = None
+        ziel = (vorlage or {}).get("kvonr") or kvonr
+        if store is not None and ziel:
+            try:
+                letzte = _letzte_entscheidung(
+                    store.last_council_decision_for_template(
+                        int(ziel), str(session.session_date or "")[:10]),
+                    gezeigt,
+                )
+            except Exception:  # noqa: BLE001
+                letzte = None
 
         dispute = None
         if store is not None:
@@ -796,6 +834,8 @@ def kontext_laden(
             summary=summary,
             summary_source=summary_source,
             klartext=klartext,
+            heute=heute,
+            last_decision=letzte,
             has_next_station=has_next,
             dispute=dispute,
             short_title=short_title or clean_title,
@@ -841,27 +881,36 @@ def _dispute_html(dispute: dict[str, Any], href: str) -> str:
 
 
 def _kicker(it: ItemContext) -> str:
-    """The quiet line above the title: number, kind of item, applicant.
+    """The quiet line above the title: what happens at this session, in plain
+    words, then the item number.
 
-    Same wording as the session page. A Dringlichkeitsantrag is named for what
+    A Dringlichkeitsantrag is named for what
     it is; "DZT 1" is a number we assign ourselves.
     """
-    if ist_dringlichkeitsantrag(it.item_number):
-        teile = ["Dringlichkeitsantrag"]
-    else:
-        teile = [it.item_number, it.type_label or ""]
+    dringlich = ist_dringlichkeitsantrag(it.item_number)
     # "FDP-Antrag" only repeats the kind; "Herrn" is the case the title used.
     wer = (it.applicant or "").replace(" Herrn ", " Herr ")
-    if wer and not wer.endswith("-Antrag"):
-        teile.append(wer)
+    if wer.endswith("-Antrag"):
+        wer = ""
+    if dringlich:
+        teile = ["Dringlichkeitsantrag", wer, it.heute or ""]
+    elif wer:
+        teile = [it.type_label or "", wer, it.heute or "", it.item_number]
+    else:
+        # What happens tonight says more than the kind of paper; the kind
+        # stands in where the data is silent about tonight.
+        teile = [it.heute or it.type_label or "", it.item_number]
     return " · ".join(t for t in teile if t)
 
 
 def _punkt_html(it: ItemContext) -> str:
     """One agenda item: kicker, short title, what it is about, what happens."""
+    # The number never breaks across lines ("Ö" / "15.5").
+    nr = _esc(it.item_number)
+    kicker = _esc(_kicker(it)).replace(nr, f"<span style='white-space:nowrap'>{nr}</span>")
     bloecke = [
         f"<div style='font-family:{_MONO};font-size:11px;letter-spacing:.08em;"
-        f"text-transform:uppercase;color:{_GRAU}'>{_esc(_kicker(it))}</div>",
+        f"text-transform:uppercase;color:{_GRAU}'>{kicker}</div>",
         f"<div style='margin-top:5px'><a href='{_esc(digest_email.absolut(it.href))}' "
         f"style='color:{_TEXT};text-decoration:none;font-size:17px;font-weight:700;"
         f"line-height:1.3'>{_esc(it.headline or it.short_title or it.title)}</a></div>",
@@ -873,13 +922,27 @@ def _punkt_html(it: ItemContext) -> str:
         bloecke.append(
             f"<div style='margin-top:8px;color:{_GRAU};font-size:13px;line-height:1.45'>"
             f"{_esc(it.klartext)}</div>")
+    if it.last_decision:
+        ld = it.last_decision
+        bloecke.append(
+            f"<div style='margin-top:12px;padding-left:12px;border-left:2px solid {_LINIE};"
+            f"font-size:13px;line-height:1.45'>"
+            f"<div style='font-weight:600;margin-bottom:2px'>"
+            f"Zuletzt im Rat entschieden, {_esc(ld['date'])}</div>"
+            f"<a href='{_esc(digest_email.absolut(ld['href']))}' "
+            f"style='color:{_TEXT};text-decoration:underline'>{_esc(ld['text'])}</a></div>")
     if it.dispute:
         bloecke.append(_dispute_html(it.dispute, it.href))
     if it.topics:
-        wort = "Dein Thema" if len(it.topics) == 1 else "Deine Themen"
+        # Three or more names turn the line into a list nobody reads.
+        if len(it.topics) >= 3:
+            zeile = f"{len(it.topics)} deiner Themen"
+        else:
+            wort = "Dein Thema" if len(it.topics) == 1 else "Deine Themen"
+            zeile = f"{wort}: {_esc(', '.join(it.topics))}"
         bloecke.append(
             f"<div style='margin-top:8px;color:{_GRAU};font-size:13px;line-height:1.45'>"
-            f"{wort}: {_esc(', '.join(it.topics))}</div>")
+            f"{zeile}</div>")
     return (f"<div style='margin-top:18px;padding-top:16px;border-top:1px solid {_LINIE}'>"
             f"{''.join(bloecke)}</div>")
 
