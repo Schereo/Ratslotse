@@ -343,8 +343,10 @@ PAGES: dict[str, PageKnowledge] = dict([
     # der Fliegerhorst-Seite einen Rückblick, den es dort nicht gibt.
     _p("/council/thema", "Themenfeld",
        "Ein Thema, das den Rat beschäftigt — ein Projekt, eine Organisation oder "
-       "ein Ort — mit allen Beschlüssen dazu, neueste zuerst, einer kurzen "
-       "Beschreibung, den darin erkannten Beträgen und verwandten Themen.",
+       "ein Ort — mit einer kurzen Beschreibung, den wichtigsten Beschlüssen "
+       "und allen Vorgängen nach Jahr. Ein Vorgang ist eine Sache mit allen "
+       "Stationen in Ausschüssen und Rat; dazu die Themen, die oft zusammen "
+       "beraten wurden.",
        "Welche Beschlüsse zu einem Thema gehören, wird maschinell aus ihrem Text "
        "erkannt; die Beschreibung ist eine maschinelle Zusammenfassung.",
        "Die Zuordnung kann einen Beschluss übersehen oder einen zu viel "

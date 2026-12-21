@@ -5361,6 +5361,39 @@ class ThemenakteDetail(TypedDict):
     beispielfragen: list[str]
 
 
+class TopicIntro(TypedDict):
+    """The description of a topic, split after its first sentence."""
+    lead: str
+    rest: str
+
+
+class TopicMatter(TypedDict):
+    """One matter on a topic page: the same template (or motion) through its
+    committees. The rows themselves are in ``EntityDetail.decisions``."""
+    #: The stations, oldest first — the last one is the state of the matter.
+    decision_ids: list[int]
+    #: The subject without applicant, "- Bericht" and result suffix.
+    title: str
+    field: str | None
+    #: The largest amount named in the decisions; none where it is a total of
+    #: annual accounts or a budget.
+    amount_eur: float | None
+    #: The short version of the last station, only on topics with a short list.
+    text: str | None
+
+
+class TopicHighlight(TypedDict):
+    decision_id: int
+    title: str
+    text: str
+
+
+class TopicHighlights(TypedDict):
+    #: First year the choice covers; ``None`` = the whole time.
+    since: int | None
+    items: list[TopicHighlight]
+
+
 class EntityDetail(TypedDict):
     """Eine Themen-Seite mit allen ihren Beschlüssen und den Aggregaten.
 
@@ -5383,6 +5416,10 @@ class EntityDetail(TypedDict):
     related: list[RelatedEntity]
     # Das Schulprofil, wo das Thema eine Schule der Schulstatistik ist (sonst None).
     school: SchulProfil | None
+    #: What the page is built from (``council/topic_page.py``).
+    intro: TopicIntro | None
+    matters: list[TopicMatter]
+    highlights: TopicHighlights | None
     #: Verweis auf eine kuratierte Themenseite (Schalter ``themenseiten``), sonst ``None``.
     themenakte: NotRequired[ThemenakteLink | None]
 
@@ -6694,6 +6731,8 @@ class DecisionList(TypedDict):
     # Falls nur ein Tippfehler-Rückfall („Flierghorst“ → „Fliegerhorst“)
     # Treffer fand — transparent für den Hinweis über der Liste.
     corrected_query: NotRequired[str | None]
+    #: Topic pages the search words name, above the hits of the first page.
+    topics: NotRequired[list[PublicSearchTopic]]
 
 
 class PartyOpinions(TypedDict):
