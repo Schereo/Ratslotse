@@ -12,9 +12,10 @@ from __future__ import annotations
 
 import os
 import re
+import threading
 import time
 import unicodedata
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:      # zur Laufzeit bleibt numpy lazy (Web-Dienst importiert das Modul)
     import numpy as np
@@ -72,23 +73,103 @@ def embed(texts: list[str]) -> np.ndarray:
 # nächste Aufruf die Matrix selbst neu — der Service-Neustart, den der alte
 # Einmal-Cache erzwang, entfällt.
 _matrix_cache: tuple | None = None  # (version, ids, mat)
+_matrix_locks: dict[str, threading.Lock] = {
+    name: threading.Lock()
+    for name in ("decisions", "vorlagen", "presse", "anlagen", "wb", "wb_daten")
+}
+
+
+def _stream_vectors(count: int, rows_iter) -> tuple[list[Any], np.ndarray]:
+    """Build a contiguous ``float32`` matrix directly from a row iterator."""
+    import numpy as np
+
+    ids: list[Any] = []
+    mat: np.ndarray | None = None
+    idx = 0
+    dim = 0
+    for item_id, blob in rows_iter:
+        vec = np.frombuffer(blob, dtype="float32")
+        if mat is None:
+            dim = int(vec.shape[0])
+            mat = np.empty((max(count, 1), dim), dtype="float32")
+        elif idx >= mat.shape[0]:
+            grown = np.empty((max(mat.shape[0] * 2, idx + 1), dim), dtype="float32")
+            grown[:idx] = mat[:idx]
+            mat = grown
+        mat[idx] = vec
+        ids.append(item_id)
+        idx += 1
+    if mat is None or idx == 0:
+        return [], np.zeros((0, 0), dtype="float32")
+    if idx < mat.shape[0]:
+        return ids, mat[:idx].copy()
+    return ids, mat
+
+
+def _stream_chunk_vectors(count: int, rows_iter) -> tuple[list[Any], np.ndarray, np.ndarray]:
+    """Build ``(ids, chunk_idxs, matrix)`` without holding ``chunk_text`` in RAM."""
+    import numpy as np
+
+    ids: list[Any] = []
+    chunk_idxs: np.ndarray | None = None
+    mat: np.ndarray | None = None
+    idx = 0
+    dim = 0
+    for item_id, chunk_idx, blob in rows_iter:
+        vec = np.frombuffer(blob, dtype="float32")
+        if mat is None or chunk_idxs is None:
+            dim = int(vec.shape[0])
+            cap = max(count, 1)
+            mat = np.empty((cap, dim), dtype="float32")
+            chunk_idxs = np.empty(cap, dtype="int32")
+        elif idx >= mat.shape[0]:
+            new_cap = max(mat.shape[0] * 2, idx + 1)
+            grown_mat = np.empty((new_cap, dim), dtype="float32")
+            grown_mat[:idx] = mat[:idx]
+            mat = grown_mat
+            grown_idx = np.empty(new_cap, dtype="int32")
+            grown_idx[:idx] = chunk_idxs[:idx]
+            chunk_idxs = grown_idx
+        mat[idx] = vec
+        chunk_idxs[idx] = int(chunk_idx)
+        ids.append(item_id)
+        idx += 1
+    if mat is None or chunk_idxs is None or idx == 0:
+        return [], np.zeros(0, dtype="int32"), np.zeros((0, 0), dtype="float32")
+    if idx < mat.shape[0]:
+        return ids, chunk_idxs[:idx].copy(), mat[:idx].copy()
+    return ids, chunk_idxs, mat
+
+
+def _is_legacy_texts(second: object) -> bool:
+    return isinstance(second, list) and (not second or isinstance(second[0], str))
 
 
 def _matrix(store):
     global _matrix_cache
     version = store.embeddings_version()
-    if _matrix_cache is None or _matrix_cache[0] != version:
-        import numpy as np
-
-        rows = store.get_embeddings()
-        ids = [r["decision_id"] for r in rows]
-        if rows:
-            buf = b"".join(bytes(r["vector"]) for r in rows)
-            mat = np.frombuffer(buf, dtype="float32").reshape(len(ids), -1)
+    cache = _matrix_cache
+    if cache is not None and cache[0] == version:
+        return cache[1], cache[2]
+    with _matrix_locks["decisions"]:
+        cache = _matrix_cache
+        if cache is not None and cache[0] == version:
+            return cache[1], cache[2]
+        if hasattr(store, "iter_decision_embeddings"):
+            count, rows_iter = store.iter_decision_embeddings()
+            ids, mat = _stream_vectors(count, rows_iter)
         else:
-            mat = np.zeros((0, 0), dtype="float32")
+            import numpy as np
+
+            rows = store.get_embeddings()
+            ids = [r["decision_id"] for r in rows]
+            if rows:
+                buf = b"".join(bytes(r["vector"]) for r in rows)
+                mat = np.frombuffer(buf, dtype="float32").reshape(len(ids), -1)
+            else:
+                mat = np.zeros((0, 0), dtype="float32")
         _matrix_cache = (version, ids, mat)
-    return _matrix_cache[1], _matrix_cache[2]
+        return ids, mat
 
 
 # Multilingual cross-encoder reranker (incl. German). Lazy-loaded like the embedder;
@@ -629,7 +710,18 @@ _vorlage_matrix_cache: tuple | None = None  # (version, nrs, texts, mat)
 def _vorlage_matrix(store):
     global _vorlage_matrix_cache
     version = store.vorlage_embeddings_version()
-    if _vorlage_matrix_cache is None or _vorlage_matrix_cache[0] != version:
+    cache = _vorlage_matrix_cache
+    if cache is not None and cache[0] == version:
+        return cache[1], cache[2], cache[3]
+    with _matrix_locks["vorlagen"]:
+        cache = _vorlage_matrix_cache
+        if cache is not None and cache[0] == version:
+            return cache[1], cache[2], cache[3]
+        if hasattr(store, "iter_vorlage_embeddings"):
+            count, rows_iter = store.iter_vorlage_embeddings()
+            nrs, chunk_idxs, mat = _stream_chunk_vectors(count, rows_iter)
+            _vorlage_matrix_cache = (version, nrs, chunk_idxs, mat)
+            return nrs, chunk_idxs, mat
         import numpy as np
 
         rows = store.get_vorlage_embeddings()
@@ -641,7 +733,7 @@ def _vorlage_matrix(store):
         else:
             mat = np.zeros((0, 0), dtype="float32")
         _vorlage_matrix_cache = (version, nrs, texts, mat)
-    return _vorlage_matrix_cache[1], _vorlage_matrix_cache[2], _vorlage_matrix_cache[3]
+        return nrs, texts, mat
 
 
 # --- Pressemitteilungs-Index (eigener Kanal neben den Beschlüssen) -----------
@@ -671,7 +763,18 @@ _presse_matrix_cache: tuple | None = None  # (version, ids, texts, mat)
 def _presse_matrix(store):
     global _presse_matrix_cache
     version = store.presse_embeddings_version()
-    if _presse_matrix_cache is None or _presse_matrix_cache[0] != version:
+    cache = _presse_matrix_cache
+    if cache is not None and cache[0] == version:
+        return cache[1], cache[2], cache[3]
+    with _matrix_locks["presse"]:
+        cache = _presse_matrix_cache
+        if cache is not None and cache[0] == version:
+            return cache[1], cache[2], cache[3]
+        if hasattr(store, "iter_presse_embeddings"):
+            count, rows_iter = store.iter_presse_embeddings()
+            ids, chunk_idxs, mat = _stream_chunk_vectors(count, rows_iter)
+            _presse_matrix_cache = (version, ids, chunk_idxs, mat)
+            return ids, chunk_idxs, mat
         import numpy as np
 
         rows = store.get_presse_embeddings()
@@ -683,7 +786,7 @@ def _presse_matrix(store):
         else:
             mat = np.zeros((0, 0), dtype="float32")
         _presse_matrix_cache = (version, ids, texts, mat)
-    return _presse_matrix_cache[1], _presse_matrix_cache[2], _presse_matrix_cache[3]
+        return ids, texts, mat
 
 
 # Cross-Encoder-Cutoff für die Zusatzkanäle (Presse, Wortbeiträge): Bi-Encoder-
@@ -741,16 +844,32 @@ def search_presse(store, query: str, expanded: str, top_k: int = 3,
     Sportstätte …“) jenseits von Rang 40, im Reranker aber auf Platz 3."""
     best: dict[int, tuple[float, str]] = {}
     vektor_ok = False
+    ids: list = []
+    texts_legacy: list[str] | None = None
+    best_idx: dict[int, tuple[float, int]] = {}
     try:
-        ids, texts, mat = _presse_matrix(store)
+        ids, second, mat = _presse_matrix(store)
         if ids:
             vektor_ok = True
             texte_q = list(dict.fromkeys(t for t in (expanded, query) if (t or "").strip()))
-            for qv in embed(texte_q):
-                scores = mat @ qv
-                for pid, text, s in zip(ids, texts, scores):
-                    if s >= min_score and s > best.get(pid, (-1.0, ""))[0]:
-                        best[pid] = (float(s), text)
+            if _is_legacy_texts(second):
+                texts_legacy = second
+                for qv in embed(texte_q):
+                    scores = mat @ qv
+                    for pid, text, s in zip(ids, second, scores):
+                        if s >= min_score and s > best.get(pid, (-1.0, ""))[0]:
+                            best[pid] = (float(s), text)
+            else:
+                import numpy as np
+
+                for qv in embed(texte_q):
+                    scores = mat @ qv
+                    for row_i in np.flatnonzero(scores >= min_score):
+                        idx_i = int(row_i)
+                        pid = ids[idx_i]
+                        s = float(scores[idx_i])
+                        if s > best_idx.get(pid, (-1.0, -1))[0]:
+                            best_idx[pid] = (s, int(second[idx_i]))
     except Exception:  # noqa: BLE001 — ohne fastembed bleibt BM25
         pass
     if not vektor_ok:
@@ -759,12 +878,21 @@ def search_presse(store, query: str, expanded: str, top_k: int = 3,
             fallback.setdefault(pid, 0.01 + min(score, 50) / 1000)
         return sorted(fallback.items(), key=lambda x: -x[1])[:top_k]
     pool = kandidaten or max(top_k * 3, 9)
-    feld = sorted(best.items(), key=lambda x: -x[1][0])[:pool]
+    if texts_legacy is not None:
+        feld = sorted(best.items(), key=lambda x: -x[1][0])[:pool]
+    else:
+        feld_idx = sorted(best_idx.items(), key=lambda x: -x[1][0])[:pool]
+        chunk_texts = store.presse_chunk_texts([(pid, cidx) for pid, (_s, cidx) in feld_idx])
+        feld = [(pid, (s, chunk_texts.get((pid, cidx), ""))) for pid, (s, cidx) in feld_idx]
     if titel_ids:
         im_feld = {pid for pid, _ in feld}
-        erster_chunk: dict[int, str] = {}
-        for pid, text in zip(ids, texts):
-            erster_chunk.setdefault(pid, text)
+        if texts_legacy is not None:
+            erster_chunk: dict[int, str] = {}
+            for pid, text in zip(ids, texts_legacy):
+                erster_chunk.setdefault(pid, text)
+        else:
+            fehlende_titel = [pid for pid in titel_ids if pid not in im_feld]
+            erster_chunk = store.presse_first_chunk_texts(fehlende_titel) if fehlende_titel else {}
         nur_titel = {pid for pid in titel_ids if pid not in im_feld and pid in erster_chunk}
         feld += [(pid, (0.0, erster_chunk[pid])) for pid in titel_ids if pid in nur_titel]
         # Was NUR über den Titel kam, muss klarer passen: „Stadion“ steht auch
@@ -858,7 +986,18 @@ def embed_anlagen_missing(store, limit: int | None = None) -> int:
 def _anlage_matrix(store):
     global _anlage_matrix_cache
     version = store.anlage_embeddings_version()
-    if _anlage_matrix_cache is None or _anlage_matrix_cache[0] != version:
+    cache = _anlage_matrix_cache
+    if cache is not None and cache[0] == version:
+        return cache[1], cache[2], cache[3]
+    with _matrix_locks["anlagen"]:
+        cache = _anlage_matrix_cache
+        if cache is not None and cache[0] == version:
+            return cache[1], cache[2], cache[3]
+        if hasattr(store, "iter_anlage_embeddings"):
+            count, rows_iter = store.iter_anlage_embeddings()
+            ids, chunk_idxs, mat = _stream_chunk_vectors(count, rows_iter)
+            _anlage_matrix_cache = (version, ids, chunk_idxs, mat)
+            return ids, chunk_idxs, mat
         import numpy as np
 
         rows = store.get_anlage_embeddings()
@@ -870,7 +1009,7 @@ def _anlage_matrix(store):
         else:
             mat = np.zeros((0, 0), dtype="float32")
         _anlage_matrix_cache = (version, ids, texts, mat)
-    return _anlage_matrix_cache[1], _anlage_matrix_cache[2], _anlage_matrix_cache[3]
+        return ids, texts, mat
 
 
 _ANLAGE_META_STOPP = {
@@ -924,26 +1063,40 @@ def search_anlagen(store, query: str, expanded: str, top_k: int = 6,
     Kanal läuft nur, wenn der Rechercheplan Dokumentinhalte verlangt, und darf
     in schneller wie gründlicher Recherche leer sein."""
     try:
-        ids, texts, mat = _anlage_matrix(store)
+        ids, second, mat = _anlage_matrix(store)
     except Exception:  # noqa: BLE001 — ohne fastembed keine Anlagen
         return []
     if not ids:
         return []
     qv = embed([expanded])[0]
     scores = mat @ qv
-    best_all: dict[int, tuple[float, str]] = {}
-    for did, text, s in zip(ids, texts, scores):
-        if s > best_all.get(did, (-1.0, ""))[0]:
-            best_all[did] = (float(s), text)
-    vektor = [(did, hit) for did, hit in best_all.items() if hit[0] >= min_score]
-    kandidaten = sorted(vektor, key=lambda x: -x[1][0])[:max(top_k * 3, 12)]
-    # Exakte Metadaten ergänzen auch Kandidaten unterhalb der Cosine-Schwelle.
-    # Der Cross-Encoder bleibt danach der gemeinsame, strenge Torwächter.
-    have = {did for did, _ in kandidaten}
-    for did in _anlage_lexikalisch(store, query, expanded, max(top_k * 2, 8)):
-        if did not in have and did in best_all:
-            kandidaten.append((did, best_all[did]))
-            have.add(did)
+    if _is_legacy_texts(second):
+        best_all: dict[int, tuple[float, str]] = {}
+        for did, text, s in zip(ids, second, scores):
+            if s > best_all.get(did, (-1.0, ""))[0]:
+                best_all[did] = (float(s), text)
+        vektor = [(did, hit) for did, hit in best_all.items() if hit[0] >= min_score]
+        kandidaten = sorted(vektor, key=lambda x: -x[1][0])[:max(top_k * 3, 12)]
+        have = {did for did, _ in kandidaten}
+        for did in _anlage_lexikalisch(store, query, expanded, max(top_k * 2, 8)):
+            if did not in have and did in best_all:
+                kandidaten.append((did, best_all[did]))
+                have.add(did)
+    else:
+        best_all_idx: dict[int, tuple[float, int]] = {}
+        for row_i, (did, s) in enumerate(zip(ids, scores)):
+            sf = float(s)
+            if sf > best_all_idx.get(did, (-1.0, -1))[0]:
+                best_all_idx[did] = (sf, int(second[row_i]))
+        vektor_idx = [(did, hit) for did, hit in best_all_idx.items() if hit[0] >= min_score]
+        kandidaten_idx = sorted(vektor_idx, key=lambda x: -x[1][0])[:max(top_k * 3, 12)]
+        have = {did for did, _ in kandidaten_idx}
+        for did in _anlage_lexikalisch(store, query, expanded, max(top_k * 2, 8)):
+            if did not in have and did in best_all_idx:
+                kandidaten_idx.append((did, best_all_idx[did]))
+                have.add(did)
+        chunk_texts = store.anlage_chunk_texts([(did, cidx) for did, (_s, cidx) in kandidaten_idx])
+        kandidaten = [(did, (s, chunk_texts.get((did, cidx), ""))) for did, (s, cidx) in kandidaten_idx]
     fundstellen = {did: t for did, (_s, t) in kandidaten}
     # Rückwärtskompatible Metadaten-Anreicherung: Sie verbessert alte Chunks
     # sofort; nach dem v2-Backfill steht derselbe Kontext bereits im Vektor.
@@ -974,18 +1127,28 @@ _wb_matrix_cache: tuple | None = None  # (version, ids, mat)
 def _wb_matrix(store):
     global _wb_matrix_cache
     version = store.wortbeitraege_embeddings_version()
-    if _wb_matrix_cache is None or _wb_matrix_cache[0] != version:
-        import numpy as np
-
-        rows = store.wortbeitraege_embedding_rows()
-        ids = [r[0] for r in rows]
-        if rows:
-            buf = b"".join(bytes(r[1]) for r in rows)
-            mat = np.frombuffer(buf, dtype="float32").reshape(len(ids), -1)
+    cache = _wb_matrix_cache
+    if cache is not None and cache[0] == version:
+        return cache[1], cache[2]
+    with _matrix_locks["wb"]:
+        cache = _wb_matrix_cache
+        if cache is not None and cache[0] == version:
+            return cache[1], cache[2]
+        if hasattr(store, "iter_wortbeitraege_embeddings"):
+            count, rows_iter = store.iter_wortbeitraege_embeddings()
+            ids, mat = _stream_vectors(count, rows_iter)
         else:
-            mat = np.zeros((0, 0), dtype="float32")
+            import numpy as np
+
+            rows = store.wortbeitraege_embedding_rows()
+            ids = [r[0] for r in rows]
+            if rows:
+                buf = b"".join(bytes(r[1]) for r in rows)
+                mat = np.frombuffer(buf, dtype="float32").reshape(len(ids), -1)
+            else:
+                mat = np.zeros((0, 0), dtype="float32")
         _wb_matrix_cache = (version, ids, mat)
-    return _wb_matrix_cache[1], _wb_matrix_cache[2]
+        return ids, mat
 
 
 _wb_daten_cache = None
@@ -1059,14 +1222,19 @@ def search_wortbeitraege(store, query: str, expanded: str, top_k: int = 4,
             if alt_vor:
                 daten = _wb_daten(store, ids)
                 alt = (daten > 0) & (daten < int(alt_vor.replace("-", "")))
+            import numpy as np
+
             texte_q = list(dict.fromkeys(t for t in (expanded, query) if (t or "").strip()))
             for qv in embed(texte_q):
                 scores = mat @ qv
                 if alt is not None:
                     scores = scores - ALTE_REDEN_ABZUG * alt
-                for wid, s in zip(ids, scores):
-                    if s >= min_score and s > best.get(wid, -1.0):
-                        best[wid] = float(s)
+                for row_i in np.flatnonzero(scores >= min_score):
+                    idx_i = int(row_i)
+                    wid = ids[idx_i]
+                    s = float(scores[idx_i])
+                    if s > best.get(wid, -1.0):
+                        best[wid] = s
     except Exception:  # noqa: BLE001 — ohne fastembed bleibt BM25
         pass
     if not vektor_ok:
@@ -1133,11 +1301,15 @@ def search_zusagen(store, query: str, expanded: str, top_k: int = 2,
         ids, mat = _wb_matrix(store)
         if not ids:
             return []
+        import numpy as np
+
         qv = embed([expanded])[0]
         scores = mat @ qv
-        for wid, s in zip(ids, scores):
-            if wid in ids_zusage and s >= min_score:
-                best[wid] = float(s)
+        for row_i in np.flatnonzero(scores >= min_score):
+            idx_i = int(row_i)
+            wid = ids[idx_i]
+            if wid in ids_zusage:
+                best[wid] = float(scores[idx_i])
     except Exception:  # noqa: BLE001 — ohne fastembed kein Zusagen-Kanal
         return []
     kandidaten = sorted(best.items(), key=lambda x: -x[1])[:max(top_k * 6, 16)]
@@ -1345,13 +1517,28 @@ def search_vorlagen(store, qv, top_k: int = 12, min_score: float = 0.35) -> list
     """Beste Vorlagen zu einem Query-Vektor → ``[(template_number, score, chunk_text)]``,
     je Vorlage zählt ihr bester Chunk (dessen Text wandert in das Rerank-Paar).
     Leer, solange der Chunk-Index nicht gebaut ist (embed_decisions.py)."""
-    nrs, texts, mat = _vorlage_matrix(store)
+    nrs, second, mat = _vorlage_matrix(store)
     if not nrs:
         return []
     scores = mat @ qv
-    best: dict[str, tuple[float, str]] = {}
-    for nr, text, s in zip(nrs, texts, scores):
-        if s >= min_score and s > best.get(nr, (-1.0, ""))[0]:
-            best[nr] = (float(s), text)
-    ranked = sorted(best.items(), key=lambda x: -x[1][0])[:top_k]
-    return [(nr, s, text) for nr, (s, text) in ranked]
+    if _is_legacy_texts(second):
+        best: dict[str, tuple[float, str]] = {}
+        for nr, text, s in zip(nrs, second, scores):
+            if s >= min_score and s > best.get(nr, (-1.0, ""))[0]:
+                best[nr] = (float(s), text)
+        ranked = sorted(best.items(), key=lambda x: -x[1][0])[:top_k]
+        return [(nr, s, text) for nr, (s, text) in ranked]
+    import numpy as np
+
+    best_idx: dict[str, tuple[float, int]] = {}
+    for row_i in np.flatnonzero(scores >= min_score):
+        idx_i = int(row_i)
+        nr = nrs[idx_i]
+        s = float(scores[idx_i])
+        if s > best_idx.get(nr, (-1.0, -1))[0]:
+            best_idx[nr] = (s, int(second[idx_i]))
+    ranked_idx = sorted(best_idx.items(), key=lambda x: -x[1][0])[:top_k]
+    if not ranked_idx:
+        return []
+    texts_map = store.vorlage_chunk_texts([(nr, cidx) for nr, (_s, cidx) in ranked_idx])
+    return [(nr, s, texts_map.get((nr, cidx), "")) for nr, (s, cidx) in ranked_idx]

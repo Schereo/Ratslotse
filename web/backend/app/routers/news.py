@@ -189,7 +189,7 @@ def _zustellen() -> None:
     from kern import notify
 
     settings = get_settings()
-    store = Store(settings.ratslotse_db)
+    store = Store(settings.ratslotse_db, einmal=True)
     try:
         anzahl = notify.zustellen(store)
         logger.info("Release-Ankündigung: %s Zustellung(en) raus", anzahl)

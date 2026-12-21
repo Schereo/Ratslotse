@@ -67,3 +67,31 @@ def test_vergessen_setzt_zurueck(tmp_path, monkeypatch):
     einrichtung.vergessen()
     CouncilStore(pfad, einmal=True).close()
     assert len(laeufe) == 2
+
+
+def test_web_backend_ruft_stores_immer_mit_einmal_true():
+    """Every Store / CouncilStore instantiation in web/backend/app must pass einmal=True."""
+    import ast
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1] / "web" / "backend" / "app"
+    missing: list[str] = []
+    for path in sorted(root.rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            func = node.func
+            name = func.id if isinstance(func, ast.Name) else (
+                func.attr if isinstance(func, ast.Attribute) else None
+            )
+            if name not in ("Store", "CouncilStore"):
+                continue
+            kw = next((k for k in node.keywords if k.arg == "einmal"), None)
+            if kw is None or not (isinstance(kw.value, ast.Constant) and kw.value.value is True):
+                rel = path.relative_to(root.parents[2]).as_posix()
+                missing.append(f"{rel}:{node.lineno}: {name}(...)")
+    assert not missing, (
+        "Direkte Store-/CouncilStore-Aufrufe im Web-Backend brauchen einmal=True:\n  "
+        + "\n  ".join(missing)
+    )

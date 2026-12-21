@@ -385,7 +385,7 @@ def invite_address(note_id: str, body: AddressInviteIn, request: Request, backgr
 def _adresse_einladen(note_id: str, inviter_id: int, invitee_id: int, token: str) -> None:
     """Nach der Antwort, mit eigenen Datenbankverbindungen."""
     settings = get_settings()
-    store = Store(settings.ratslotse_db)
+    store = Store(settings.ratslotse_db, einmal=True)
     council = CouncilStore(settings.council_db, einmal=True)
     try:
         if not notify.konto_aktiv(store, invitee_id) or store.shared_note_member(note_id, invitee_id):

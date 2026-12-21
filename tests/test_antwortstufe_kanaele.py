@@ -100,3 +100,97 @@ def test_press_block_lists_newest_first():
     block = qa._presse_block([{"title": "alt", "date": "2026-05-20"},
                               {"title": "neu", "date": "2026-08-12"}])
     assert block.index("neu") < block.index("alt")
+
+
+def test_streaming_embedding_matrices_drop_chunk_texts_and_fetch_top_k(tmp_path, monkeypatch):
+    import numpy as np
+    from council.store import CouncilStore
+
+    st = CouncilStore(tmp_path / "council.sqlite")
+    try:
+        v_match = np.array([1.0, 0.0], dtype="float32").tobytes()
+        v_low = np.array([0.0, 1.0], dtype="float32").tobytes()
+        qv = np.array([1.0, 0.0], dtype="float32")
+        with st._conn:
+            st._conn.executemany(
+                "INSERT INTO council_embeddings (decision_id, vector) VALUES (?, ?)",
+                [(10, v_match), (20, v_low)],
+            )
+            st._conn.executemany(
+                "INSERT INTO council_template_embeddings "
+                "(template_number, chunk_idx, text_hash, chunk_text, vector) VALUES (?, ?, ?, ?, ?)",
+                [
+                    ("26/0001", 0, "h1", "vorlage-chunk-0", v_low),
+                    ("26/0001", 1, "h1", "vorlage-chunk-1-treffer", v_match),
+                ],
+            )
+            st._conn.executemany(
+                "INSERT INTO council_press_embeddings "
+                "(press_id, chunk_idx, text_hash, chunk_text, vector) VALUES (?, ?, ?, ?, ?)",
+                [
+                    (7, 0, "hp", "presse-erster-chunk", v_low),
+                    (7, 1, "hp", "presse-treffer-chunk", v_match),
+                    (8, 0, "hp2", "titel-only-erster-chunk", v_low),
+                ],
+            )
+            st._conn.execute(
+                "INSERT INTO council_templates (kvonr, template_number, title, status, fetched_at) "
+                "VALUES (501, '26/0500', 'Umweltbericht Weser', 'ok', '')"
+            )
+            st._conn.execute(
+                "INSERT INTO council_attachments (document_id, kvonr, label, url, raw_text, fetched_at, status) "
+                "VALUES (901, 501, 'Umweltbericht', 'https://example.org', 'text', '', 'ok')"
+            )
+            st._conn.executemany(
+                "INSERT INTO council_anlage_embeddings "
+                "(document_id, chunk_idx, text_hash, chunk_text, vector) VALUES (?, ?, ?, ?, ?)",
+                [
+                    (901, 0, "ha", "anlage-chunk-0", v_low),
+                    (901, 1, "ha", "anlage-chunk-1", v_match),
+                ],
+            )
+            st._conn.executemany(
+                "INSERT INTO council_speeches_embeddings (contribution_id, text_hash, vector) VALUES (?, ?, ?)",
+                [(301, "hs", v_match), (302, "hs2", v_low)],
+            )
+
+        # Reset caches so real streaming loaders run.
+        monkeypatch.setattr(emb, "_matrix_cache", None)
+        monkeypatch.setattr(emb, "_vorlage_matrix_cache", None)
+        monkeypatch.setattr(emb, "_presse_matrix_cache", None)
+        monkeypatch.setattr(emb, "_anlage_matrix_cache", None)
+        monkeypatch.setattr(emb, "_wb_matrix_cache", None)
+        monkeypatch.setattr(emb, "embed", lambda texte: np.array([[1.0, 0.0] for _ in texte], dtype="float32"))
+
+        dec_ids, dec_mat = emb._matrix(st)
+        assert dec_ids == [10, 20] and dec_mat.shape == (2, 2)
+        wb_ids, wb_mat = emb._wb_matrix(st)
+        assert wb_ids == [301, 302] and wb_mat.shape == (2, 2)
+
+        vor_hits = emb.search_vorlagen(st, qv, top_k=2, min_score=0.5)
+        assert vor_hits == [("26/0001", 1.0, "vorlage-chunk-1-treffer")]
+        assert isinstance(emb._vorlage_matrix_cache[2], np.ndarray)
+        assert emb._vorlage_matrix_cache[2].dtype == np.int32
+
+        seen_press: dict[int, str] = {}
+        monkeypatch.setattr(
+            emb, "rerank",
+            lambda q, paare, **kw: (seen_press.update(dict(paare)), [(i, 0.9) for i, _ in paare])[1],
+        )
+        press_hits = emb.search_presse(st, "Frage", "Frage", top_k=5, min_score=0.5, titel_ids=[8])
+        assert {i for i, _ in press_hits} == {7, 8}
+        assert seen_press[7] == "presse-treffer-chunk"
+        assert seen_press[8] == "titel-only-erster-chunk"
+        assert isinstance(emb._presse_matrix_cache[2], np.ndarray)
+
+        seen_anl: dict[int, str] = {}
+        monkeypatch.setattr(
+            emb, "_rerank_kontext",
+            lambda q, paare, top_k: (seen_anl.update(dict(paare)), [(i, 0.8) for i, _ in paare])[1],
+        )
+        anl_hits = emb.search_anlagen(st, "Umweltbericht Weser", "Umweltbericht Weser", top_k=2, min_score=0.5)
+        assert anl_hits == [(901, 0.8, "anlage-chunk-1")]
+        assert "anlage-chunk-1" in seen_anl[901]
+        assert isinstance(emb._anlage_matrix_cache[2], np.ndarray)
+    finally:
+        st.close()

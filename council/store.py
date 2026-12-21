@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 import json
 import re
+from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 
@@ -2954,6 +2955,22 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
             "SELECT decision_id, vector FROM council_embeddings ORDER BY decision_id"
         ).fetchall()
 
+    def iter_decision_embeddings(self) -> tuple[int, Iterator[tuple[int, bytes]]]:
+        """Stream ``(decision_id, vector)`` tuples without buffering all rows in RAM."""
+        count = int(self._conn.execute("SELECT COUNT(*) FROM council_embeddings").fetchone()[0])
+
+        def _gen() -> Iterator[tuple[int, bytes]]:
+            cur = self._conn.cursor()
+            cur.row_factory = None  # type: ignore[assignment]
+            try:
+                cur.execute("SELECT decision_id, vector FROM council_embeddings ORDER BY decision_id")
+                while batch := cur.fetchmany(1024):
+                    yield from batch
+            finally:
+                cur.close()
+
+        return count, _gen()
+
     def embeddings_version(self) -> tuple:
         """Billiger Versionsschlüssel des Embedding-Bestands. Der Matrix-Cache in
         council/embeddings.py lädt neu, sobald sich der Wert ändert — ohne den
@@ -3012,6 +3029,51 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
             "SELECT template_number, chunk_text, vector FROM council_template_embeddings "
             "ORDER BY template_number, chunk_idx"
         ).fetchall()
+
+    def iter_vorlage_embeddings(self) -> tuple[int, Iterator[tuple[str, int, bytes]]]:
+        """Stream ``(template_number, chunk_idx, vector)`` without ``chunk_text``."""
+        count = int(self._conn.execute("SELECT COUNT(*) FROM council_template_embeddings").fetchone()[0])
+
+        def _gen() -> Iterator[tuple[str, int, bytes]]:
+            cur = self._conn.cursor()
+            cur.row_factory = None  # type: ignore[assignment]
+            try:
+                cur.execute(
+                    "SELECT template_number, chunk_idx, vector FROM council_template_embeddings "
+                    "ORDER BY template_number, chunk_idx"
+                )
+                while batch := cur.fetchmany(1024):
+                    yield from batch
+            finally:
+                cur.close()
+
+        return count, _gen()
+
+    def vorlage_chunk_texts(self, pairs: list[tuple[str, int]]) -> dict[tuple[str, int], str]:
+        """Fetch ``chunk_text`` only for the requested ``(template_number, chunk_idx)`` pairs."""
+        if not pairs:
+            return {}
+        wanted = {(str(nr), int(idx)) for nr, idx in pairs}
+        nrs = sorted({nr for nr, _idx in wanted})
+        out: dict[tuple[str, int], str] = {}
+        for start in range(0, len(nrs), 400):
+            batch = nrs[start:start + 400]
+            ph = ",".join("?" * len(batch))
+            cur = self._conn.cursor()
+            cur.row_factory = None  # type: ignore[assignment]
+            try:
+                cur.execute(
+                    f"SELECT template_number, chunk_idx, chunk_text "
+                    f"FROM council_template_embeddings WHERE template_number IN ({ph})",
+                    batch,
+                )
+                for nr, idx, text in cur.fetchall():
+                    key = (str(nr), int(idx))
+                    if key in wanted:
+                        out[key] = text
+            finally:
+                cur.close()
+        return out
 
     def vorlage_embeddings_version(self) -> tuple:
         """Versionsschlüssel analog embeddings_version(), für den Chunk-Matrix-Cache."""
@@ -3085,6 +3147,51 @@ class CouncilStore(AktenMixin, BplanMixin, FundstueckeMixin, HaushaltMixin, Orte
             "SELECT document_id, chunk_text, vector FROM council_anlage_embeddings "
             "ORDER BY document_id, chunk_idx"
         ).fetchall()
+
+    def iter_anlage_embeddings(self) -> tuple[int, Iterator[tuple[int, int, bytes]]]:
+        """Stream ``(document_id, chunk_idx, vector)`` without ``chunk_text``."""
+        count = int(self._conn.execute("SELECT COUNT(*) FROM council_anlage_embeddings").fetchone()[0])
+
+        def _gen() -> Iterator[tuple[int, int, bytes]]:
+            cur = self._conn.cursor()
+            cur.row_factory = None  # type: ignore[assignment]
+            try:
+                cur.execute(
+                    "SELECT document_id, chunk_idx, vector FROM council_anlage_embeddings "
+                    "ORDER BY document_id, chunk_idx"
+                )
+                while batch := cur.fetchmany(1024):
+                    yield from batch
+            finally:
+                cur.close()
+
+        return count, _gen()
+
+    def anlage_chunk_texts(self, pairs: list[tuple[int, int]]) -> dict[tuple[int, int], str]:
+        """Fetch ``chunk_text`` only for the requested ``(document_id, chunk_idx)`` pairs."""
+        if not pairs:
+            return {}
+        wanted = {(int(did), int(idx)) for did, idx in pairs}
+        dids = sorted({did for did, _idx in wanted})
+        out: dict[tuple[int, int], str] = {}
+        for start in range(0, len(dids), 400):
+            batch = dids[start:start + 400]
+            ph = ",".join("?" * len(batch))
+            cur = self._conn.cursor()
+            cur.row_factory = None  # type: ignore[assignment]
+            try:
+                cur.execute(
+                    f"SELECT document_id, chunk_idx, chunk_text "
+                    f"FROM council_anlage_embeddings WHERE document_id IN ({ph})",
+                    batch,
+                )
+                for did, idx, text in cur.fetchall():
+                    key = (int(did), int(idx))
+                    if key in wanted:
+                        out[key] = text
+            finally:
+                cur.close()
+        return out
 
     def anlage_embeddings_version(self) -> tuple:
         count = self._conn.execute(

@@ -40,7 +40,7 @@ def protokolliere(owner_id: int | None, anlass: str, subject: str, *,
         if store is not None:
             store.protokolliere_mail(owner_id, anlass, subject, ok=ok, message_id=message_id)
             return
-        eigener = Store(get_settings().ratslotse_db)
+        eigener = Store(get_settings().ratslotse_db, einmal=True)
         try:
             eigener.protokolliere_mail(owner_id, anlass, subject, ok=ok, message_id=message_id)
         finally:
