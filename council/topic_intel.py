@@ -238,6 +238,78 @@ def aufteilbar(name: str, hoechstens: int = 8) -> list[str]:
     return teile
 
 
+# --- Development plan numbers ------------------------------------------------
+#
+# The cross-encoder treats the number of a development plan as noise: for the
+# topic "Bebauungsplan 851" it scored "Bebauungsplan 837 (nördlich Eßkamp/
+# östlich Südbäke) – Satzungsbeschluss" as relevant as the 851 decisions
+# themselves (Tim, 21.12.2026: the card said "40+" for a plan with eight
+# decisions, and the only "new" hit was plan 837). A topic named after a plan
+# number therefore drops hits that are about ANOTHER plan.
+#
+# Deliberately narrow, so that nothing gets split off that belongs:
+# * only a plan number in the topic NAME switches the rule on; the
+#   description is generated and mentions neighbouring plans;
+# * a hit without any plan number in its title or summary stays
+#   ("Stadionneubau Maastrichter Straße" for plan 831);
+# * a hit about another plan stays if it names ours anywhere (title, summary,
+#   decision text, Vorlage) — plan 855 discusses 851 together with itself;
+# * ...or if our plan's own hits name it: the Vorlagen of 851 name the
+#   abandoned project plan 66 it replaced, those of 843 the series 840 A/B;
+# * the number is compared without prefix and suffix: "O-811" is 811, and
+#   "855 A" and "855 B" belong to topic "Bebauungsplan 855".
+#
+# Measured on 21.12.2026 against the full snapshot (three real topics, 31 made
+# up from plan titles since 2019): 507 of 838 hits dropped, every one about
+# another plan. Only one of them lies in the same corner — O-811 (2013) for
+# plan 852 —, and 852's Vorlagen do not name it.
+_PLAN_WORD = r"(?:bebauungspl[aä]n\w*|\bb-?pl[aä]n\w*)"
+# Plan numbers have at most three digits; a four-digit number is a year.
+_PLAN_NO = r"(?:[a-z]{1,2}\s?-\s?)?\d{1,3}(?!\d)(?:\s?[a-z](?![a-zäöüß]))?"
+# "Bebauungspläne 851 und 855", "Bebauungsplan Nr. 44", "B-Plan N-777 G". A
+# chained number followed by a dot is an ordinal ("851, 1. Änderung"), not a plan.
+_PLAN_REF = re.compile(
+    rf"{_PLAN_WORD}[\s-]*(?:nr\.?\s*|nummer\s*)?({_PLAN_NO}"
+    rf"(?:\s*(?:,|und|bzw\.|sowie|oder)\s*{_PLAN_NO}(?!\.))*)",
+    re.IGNORECASE)
+
+
+def plan_numbers(text: str) -> set[str]:
+    """The development plans a text refers to, as bare numbers ("O-811" → "811")."""
+    numbers: set[str] = set()
+    for m in _PLAN_REF.finditer(text or ""):
+        numbers.update(str(int(n)) for n in re.findall(r"\d{1,3}", m.group(1)))
+    return numbers
+
+
+def without_other_plans(store, numbers: set[str],
+                        hits: list[tuple[int, float]]) -> list[tuple[int, float]]:
+    """``hits`` minus the decisions about another development plan (see above)."""
+    if not numbers or not hits:
+        return hits
+    docs = {d["id"]: d for d in store.get_decisions_by_ids([did for did, _ in hits])}
+    vorlagen = store.vorlage_texts_for([d.get("template_number") or "" for d in docs.values()])
+
+    def subject(d: dict) -> set[str]:
+        return plan_numbers(f"{d.get('title') or ''}\n{d.get('summary') or ''}")
+
+    def mentioned(d: dict) -> set[str]:
+        return plan_numbers(f"{d.get('title') or ''}\n{d.get('summary') or ''}\n"
+                            f"{d.get('official_text') or ''}\n"
+                            f"{vorlagen.get(d.get('template_number') or '', '')}")
+
+    related = set(numbers)
+    for d in docs.values():
+        if subject(d) & numbers:
+            related |= mentioned(d)
+    kept: list[tuple[int, float]] = []
+    for did, score in hits:
+        d = docs.get(did)
+        if d is None or not subject(d) or subject(d) & related or mentioned(d) & numbers:
+            kept.append((did, score))
+    return kept
+
+
 def treffer(store, name: str, text: str, *, deckel: int = DECKEL,
             schwelle: float = SCHWELLE) -> tuple[list[tuple[int, float]], bool, int]:
     """Relevante Beschlüsse zu einem Thema → ``(treffer, gedeckelt, kandidaten)``.
@@ -259,15 +331,21 @@ def treffer(store, name: str, text: str, *, deckel: int = DECKEL,
     from council import embeddings
 
     zeiten: dict = {}
+    numbers = plan_numbers(name)
     # deckel + 1 anfragen: Nur so lässt sich „genau 40 gefunden" von „bei 40
     # abgeschnitten" unterscheiden — die Zahl der Zeilen sieht sonst gleich aus.
-    roh = embeddings.hybrid_search(store, name, text, top_k=deckel + 1,
+    # A plan topic takes every reranked candidate (they are scored anyway): the
+    # other plans are dropped only afterwards, and they must not have pushed
+    # the topic's own decisions past the cut.
+    roh = embeddings.hybrid_search(store, name, text,
+                                   top_k=1_000 if numbers else deckel + 1,
                                    pool=POOL, timings=zeiten)
     if "rerank_ms" not in zeiten:
         raise RuntimeError(
             "Cross-Encoder nicht verfügbar (COUNCIL_RERANK_MODEL) — ohne ihn "
             "wäre jede Relevanzschwelle wirkungslos.")
     ueber = [(int(did), float(s)) for did, s in roh if s >= schwelle]
+    ueber = without_other_plans(store, numbers, ueber)
     return ueber[:deckel], len(ueber) > deckel, zeiten.get("paare", 0)
 
 

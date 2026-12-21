@@ -241,3 +241,49 @@ def test_ohne_modellantwort_wird_nie_abgelehnt(monkeypatch):
                         lambda store, name, limit=12: [{"title": "Cäcilienbrücke saniert"}] * 5)
     r = topic_intel.analyse(None, "Cäcilienbrücke")
     assert r["verdict"] == "belegt" and r["matches"] == 5
+
+
+@pytest.mark.parametrize("text, numbers", [
+    ("Bebauungsplan 851 (östlich Schützenweg/nördlich Hamelmannstraße)", {"851"}),
+    ("Bebauungsplan O-811 (Sandweg/Ostweg)", {"811"}),
+    ("Bebauungsplan 855 B (Industriestraße/Am Schützenplatz)", {"855"}),
+    ("Vorhabenbezogener Bebauungsplan Nummer 66 (Schützenweg)", {"66"}),
+    ("der kombinierten Betrachtung der beiden Bebauungspläne 851 und 855", {"851", "855"}),
+    ("Bebauungsplan 851, 1. Änderung", {"851"}),
+    ("Bebauungsplanverfahren 2024", set()),
+    ("Kommunalwahl 2026", set()),
+])
+def test_plan_numbers(text, numbers):
+    assert topic_intel.plan_numbers(text) == numbers
+
+
+def test_plan_topic_drops_only_other_plans(tmp_path):
+    """Tim, 21.12.2026: topic "Bebauungsplan 851" listed plans 837 and 852,
+    which the cross-encoder cannot tell apart from 851. Those go; what the
+    city itself links to 851 stays."""
+    s = CouncilStore(tmp_path / "council.sqlite")
+    s._conn.execute(
+        "INSERT INTO council_sessions(ksinr, committee, session_date, session_time, location, "
+        "fetched_at) VALUES (1,'Rat','2026-06-01','18:00','Rathaus','2026-06-01')")
+    rows = [
+        (1, "Bebauungsplan 851 (östlich Schützenweg) - Grundzüge der Planung", "23/0645",
+         "Der vorhabenbezogene Bebauungsplan 66 wird nicht weiterverfolgt."),
+        (2, "Bebauungsplan 837 (nördlich Eßkamp/östlich Südbäke) - Satzungsbeschluss", "26/0592",
+         "Ein Wohngebiet nördlich des Eßkamps."),
+        (3, "Bebauungsplan 855 (Industriestraße/Alte Fleiwa) - Satzungsbeschluss", "26/0302",
+         "Hinweise zur kombinierten Betrachtung der beiden Bebauungspläne 851 und 855."),
+        (4, "Vorhabenbezogener Bebauungsplan Nummer 66 (Schützenweg/Quartier Haarentor)", "21/0937",
+         "Ein Wohnquartier am Schützenweg."),
+        (5, "Lebensquartier Haarentor (SPD-Fraktion)", "20/0500", "Antrag zum Wohnquartier."),
+    ]
+    for did, title, number, text in rows:
+        s._conn.execute(
+            "INSERT INTO council_decisions(id, ksinr, position, title, template_number) "
+            "VALUES (?,1,?,?,?)", (did, did, title, number))
+        s._conn.execute(
+            "INSERT INTO council_templates(kvonr, template_number, title, raw_text, fetched_at) "
+            "VALUES (?,?,?,?, '2026-06-01')", (did, number, title, text))
+    s._conn.commit()
+    hits = [(did, 0.0) for did in range(1, 6)]
+    assert [d for d, _ in topic_intel.without_other_plans(s, {"851"}, hits)] == [1, 3, 4, 5]
+    s.close()
