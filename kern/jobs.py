@@ -50,7 +50,7 @@ JOBS: list[dict] = [
     {
         "key": "record_council_livestream",
         "label": "Livestream-Mitschnitt (Rat)",
-        "description": "Schneidet die Ratssitzung live aus dem O1-Stream mit, verfolgt dabei, welcher TOP gerade läuft und wer spricht (Live-Karte), und liest die Abstimmungsergebnisse noch am Sitzungsabend — an Tagen ohne Ratssitzung ein Leerlauf.",
+        "description": "Schneidet die Ratssitzung live aus dem O1-Stream mit, verfolgt dabei, welcher TOP gerade läuft und wer spricht (Live-Karte), und liest die Abstimmungsergebnisse noch am Sitzungsabend; mit dem Schalter `sitzungsbericht` schreibt er danach den Bericht vom Abend und meldet ihn — an Tagen ohne Ratssitzung ein Leerlauf.",
         "schedule": "täglich 13 Uhr UTC (14/15 Uhr lokal)",
         "max_age_h": 30,
     },

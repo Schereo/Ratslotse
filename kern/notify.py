@@ -69,6 +69,11 @@ N7_NEWS = "n7_news"
 #: (``IMMER_PER_MAIL``, Tims Entscheidung 24.11.2026) — abbestellen lässt sie
 #: sich nur über ihren eigenen Schalter.
 N8_NOTIZ_EINLADUNG = "n8_note_invite"
+#: Der Bericht vom Abend einer Ratssitzung (``council/session_highlight.py``,
+#: Schalter ``sitzungsbericht``): das Wichtigste und alle behandelten Punkte,
+#: aus der Live-Übertragung, für alle mit Abo auf das Gremium. Höchstens
+#: einmal je Sitzung, also etwa einmal im Monat.
+N9_SITZUNGSBERICHT = "n9_session_report"
 
 #: Anlässe, die an einen Termin gebunden sind: Kommen sie einen Tag später, sind
 #: sie nicht verspätet, sondern wertlos — die Sitzung hat dann stattgefunden.
@@ -110,6 +115,10 @@ NOTIFY_DEFAULTS: dict[str, bool] = {
     # nicht will, hat hier den Schalter (Tims Entscheidung 07.09.2026).
     N7_NEWS: True,
     N8_NOTIZ_EINLADUNG: True,
+    # Einmal im Monat und nur für die, die den Rat abonniert haben — und es
+    # ist die erste Nachricht darüber, was entschieden wurde: Das Protokoll
+    # (N3) kommt Wochen später.
+    N9_SITZUNGSBERICHT: True,
 }
 
 #: Was ein Ratsmandat (Recht ``mandate``, siehe kern/roles.py) an den
@@ -169,12 +178,16 @@ NOTIFY_LABELS: dict[str, tuple[str, str]] = {
     N8_NOTIZ_EINLADUNG: ("Einladungen zu gemeinsamen Notizen",
                          "Wenn dich jemand einlädt, eine Notiz gemeinsam zu schreiben — per Mail auch dann, "
                          "wenn die übrigen Benachrichtigungen aus sind"),
+    N9_SITZUNGSBERICHT: ("Bericht nach der Ratssitzung",
+                         "Am Abend oder am Morgen danach, wenn du den Rat abonniert hast: "
+                         "was entschieden wurde, vorläufig aus der Live-Übertragung"),
 }
 
 #: Anlässe hinter einem Feature-Schalter: Ihr Schalter in den Einstellungen
 #: erscheint erst, wenn das Feature an ist.
 NOTIFY_FEATURE: dict[str, str] = {
     N8_NOTIZ_EINLADUNG: "notizen-teilen",
+    N9_SITZUNGSBERICHT: "sitzungsbericht",
 }
 
 
