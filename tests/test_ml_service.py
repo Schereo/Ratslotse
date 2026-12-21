@@ -276,3 +276,125 @@ def test_daemon_does_not_load_the_store():
     ).stdout.split()
     assert "council.ml_server" in out
     assert not [m for m in out if m.startswith(("council.store", "council.scraper", "council.geld"))], out
+
+
+def test_remote_embed_splits_large_batches_by_count(monkeypatch):
+    seen_batches: list[int] = []
+
+    def fake_embed_local(texts):
+        seen_batches.append(len(texts))
+        return np.array(
+            [[float(int(t.split("-")[1])), float(len(t)), 0.5, -0.25] for t in texts],
+            dtype="float32",
+        )
+
+    monkeypatch.setattr(embeddings, "embed_local", fake_embed_local)
+    srv, _ = ml_server.create_server(host="127.0.0.1", port=0, token="", allow_unauthenticated=True)
+    thread = _start_server(srv)
+    try:
+        url = f"http://127.0.0.1:{srv.server_address[1]}"
+        texts = [f"beschluss-{i}" for i in range(150)]
+        got = ml_client.remote_embed(texts, url=url)
+        assert got is not None
+        assert seen_batches == [64, 64, 22]
+        assert got.shape == (150, 4)
+        assert got.dtype == np.float32
+        expected = np.array(
+            [[float(i), float(len(f"beschluss-{i}")), 0.5, -0.25] for i in range(150)],
+            dtype="float32",
+        )
+        assert np.array_equal(got, expected)
+    finally:
+        _stop_server(srv, thread)
+
+
+def test_remote_embed_splits_large_utf8_payloads_under_byte_limit(monkeypatch):
+    # Each string has 50_000 multibyte UTF-8 characters (> 150 KB encoded), so 20 texts
+    # exceed _EMBED_MAX_BODY_BYTES even though 20 < _EMBED_MAX_TEXTS (64).
+    texts = [f"{i}-" + ("äöüß🚧" * 10_000) for i in range(20)]
+    batches = ml_client._split_embed_batches(texts)
+    assert len(batches) > 1
+    assert sum(len(b) for b in batches) == len(texts)
+    for batch in batches:
+        body_bytes = len(json.dumps({"texts": batch}, ensure_ascii=False).encode("utf-8"))
+        assert body_bytes <= ml_client._EMBED_MAX_BODY_BYTES
+
+    seen_batches: list[int] = []
+
+    def fake_embed_local(batch):
+        seen_batches.append(len(batch))
+        return np.array([[float(int(t.split("-", 1)[0])), 1.0] for t in batch], dtype="float32")
+
+    monkeypatch.setattr(embeddings, "embed_local", fake_embed_local)
+    srv, _ = ml_server.create_server(host="127.0.0.1", port=0, token="", allow_unauthenticated=True)
+    thread = _start_server(srv)
+    try:
+        url = f"http://127.0.0.1:{srv.server_address[1]}"
+        got = ml_client.remote_embed(texts, url=url)
+        assert got is not None
+        assert len(seen_batches) == len(batches)
+        assert got.shape == (len(texts), 2)
+        assert got.dtype == np.float32
+        expected = np.array([[float(i), 1.0] for i in range(len(texts))], dtype="float32")
+        assert np.array_equal(got, expected)
+    finally:
+        _stop_server(srv, thread)
+
+
+def test_remote_embed_fails_fast_on_first_batch_error(tmp_path, monkeypatch):
+    import http.server
+
+    requests_seen = 0
+
+    class _FailHandler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            nonlocal requests_seen
+            requests_seen += 1
+            length = int(self.headers.get("Content-Length", "0"))
+            self.rfile.read(length)
+            self.send_response(500)
+            self.end_headers()
+            self.wfile.write(b'{"error":"boom"}')
+
+        def log_message(self, format, *args):
+            pass
+
+    fail_srv = http.server.HTTPServer(("127.0.0.1", 0), _FailHandler)
+    fail_thread = _start_server(fail_srv)
+    try:
+        url = f"http://127.0.0.1:{fail_srv.server_address[1]}"
+        got = ml_client.remote_embed([f"t-{i}" for i in range(150)], url=url)
+        assert got is None
+        assert requests_seen == 1
+    finally:
+        _stop_server(fail_srv, fail_thread)
+
+    # Also verify fail-fast on unreachable Unix socket (only 1 connection attempt).
+    attempts = 0
+    real_open = ml_client._open_connection
+
+    def counting_open(target, timeout):
+        nonlocal attempts
+        attempts += 1
+        return real_open(target, timeout)
+
+    monkeypatch.setattr(ml_client, "_open_connection", counting_open)
+    missing_sock = tmp_path / "unreachable.sock"
+    assert ml_client.remote_embed([f"t-{i}" for i in range(150)], url=f"unix://{missing_sock}") is None
+    assert attempts == 1
+
+
+def test_run_guarded_sets_default_ml_caller(monkeypatch):
+    from kern import alerts
+
+    observed: list[str | None] = []
+    monkeypatch.delenv("ML_CALLER", raising=False)
+    alerts.run_guarded("test_ml_caller_default", lambda: observed.append(os.environ.get("ML_CALLER")))
+    assert observed == ["cron"]
+    assert os.environ.get("ML_CALLER") == "cron"
+
+    observed.clear()
+    monkeypatch.setenv("ML_CALLER", "dev")
+    alerts.run_guarded("test_ml_caller_explicit", lambda: observed.append(os.environ.get("ML_CALLER")))
+    assert observed == ["dev"]
+    assert os.environ.get("ML_CALLER") == "dev"

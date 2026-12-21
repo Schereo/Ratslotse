@@ -31,6 +31,12 @@ _WARN_INTERVAL_S = 300.0
 _warn_lock = threading.Lock()
 _last_warn_ts = 0.0
 
+# Keep every /embed request well below the daemon's Prod (512 / 4 MiB) and
+# Dev (256 / 4 MiB) limits so cron batches never trigger 400/413 fallbacks or
+# hog the priority gate for seconds at a time.
+_EMBED_MAX_TEXTS = 64
+_EMBED_MAX_BODY_BYTES = 1_500_000
+
 
 def _warn_rate_limited(msg: str, *args: object) -> None:
     global _last_warn_ts
@@ -163,6 +169,49 @@ def _request_json(
                 pass
 
 
+def _split_embed_batches(
+    texts: list[str],
+    max_texts: int = _EMBED_MAX_TEXTS,
+    max_body_bytes: int = _EMBED_MAX_BODY_BYTES,
+) -> list[list[str]]:
+    """Split ``texts`` into batches bounded by count and UTF-8 JSON body size.
+
+    The exact UTF-8 byte length of ``json.dumps({"texts": batch}, ensure_ascii=False)``
+    with Python's default separators ``(", ", ": ")`` is
+    ``13 + sum(item_bytes) + 2 * (len(batch) - 1)`` (13 bytes for ``{"texts": []}``
+    plus 2 bytes ``", "`` between consecutive items). If a single string alone
+    exceeds ``max_body_bytes``, it is placed in its own single-element batch so
+    the server/fallback handles it cleanly.
+    """
+    if not texts:
+        return []
+    limit_count = max(1, int(max_texts))
+    wrapper_bytes = 13  # len(b'{"texts": []}')
+    sep_bytes = 2       # len(b', ')
+
+    batches: list[list[str]] = []
+    current: list[str] = []
+    current_bytes = wrapper_bytes
+    for text in texts:
+        item_bytes = len(json.dumps(text, ensure_ascii=False).encode("utf-8"))
+        if current and (
+            len(current) >= limit_count
+            or current_bytes + sep_bytes + item_bytes > max_body_bytes
+        ):
+            batches.append(current)
+            current = [text]
+            current_bytes = wrapper_bytes + item_bytes
+        elif not current:
+            current = [text]
+            current_bytes = wrapper_bytes + item_bytes
+        else:
+            current.append(text)
+            current_bytes += sep_bytes + item_bytes
+    if current:
+        batches.append(current)
+    return batches
+
+
 def remote_embed(
     texts: list[str],
     *,
@@ -174,48 +223,68 @@ def remote_embed(
         import numpy as np
 
         return np.zeros((0, 0), dtype="float32")
-    data = _request_json(
-        "POST",
-        "/embed",
-        payload={"texts": list(texts)},
-        timeout=timeout,
-        url=url,
-    )
-    if data is None:
-        return None
-    count = data.get("count")
-    dim = data.get("dim")
-    encoded = data.get("vectors_b64")
-    if (
-        not isinstance(count, int)
-        or not isinstance(dim, int)
-        or not isinstance(encoded, str)
-        or count != len(texts)
-        or dim <= 0
-    ):
-        _warn_rate_limited(
-            "ML-Dienst /embed lieferte ungültige Form (count=%r, dim=%r, erwartet=%d); lokaler Fallback aktiv.",
-            count,
-            dim,
-            len(texts),
+    batches = _split_embed_batches(list(texts))
+    out: np.ndarray | None = None
+    expected_dim: int | None = None
+    offset = 0
+    for batch in batches:
+        data = _request_json(
+            "POST",
+            "/embed",
+            payload={"texts": batch},
+            timeout=timeout,
+            url=url,
         )
-        return None
-    try:
-        raw = base64.b64decode(encoded, validate=True)
-    except ValueError as exc:
-        _warn_rate_limited("ML-Dienst /embed lieferte ungültiges Base64 (%s); lokaler Fallback aktiv.", exc)
-        return None
-    expected_bytes = count * dim * 4
-    if len(raw) != expected_bytes:
-        _warn_rate_limited(
-            "ML-Dienst /embed Byte-Länge stimmt nicht (%d != %d); lokaler Fallback aktiv.",
-            len(raw),
-            expected_bytes,
-        )
-        return None
-    import numpy as np
+        if data is None:
+            return None
+        count = data.get("count")
+        dim = data.get("dim")
+        encoded = data.get("vectors_b64")
+        if (
+            not isinstance(count, int)
+            or isinstance(count, bool)
+            or not isinstance(dim, int)
+            or isinstance(dim, bool)
+            or not isinstance(encoded, str)
+            or count != len(batch)
+            or dim <= 0
+        ):
+            _warn_rate_limited(
+                "ML-Dienst /embed lieferte ungültige Form (count=%r, dim=%r, erwartet=%d); lokaler Fallback aktiv.",
+                count,
+                dim,
+                len(batch),
+            )
+            return None
+        if expected_dim is None:
+            expected_dim = dim
+        elif dim != expected_dim:
+            _warn_rate_limited(
+                "ML-Dienst /embed lieferte inkonsistente Dimension (%d != %d); lokaler Fallback aktiv.",
+                dim,
+                expected_dim,
+            )
+            return None
+        try:
+            raw = base64.b64decode(encoded, validate=True)
+        except ValueError as exc:
+            _warn_rate_limited("ML-Dienst /embed lieferte ungültiges Base64 (%s); lokaler Fallback aktiv.", exc)
+            return None
+        expected_bytes = count * dim * 4
+        if len(raw) != expected_bytes:
+            _warn_rate_limited(
+                "ML-Dienst /embed Byte-Länge stimmt nicht (%d != %d); lokaler Fallback aktiv.",
+                len(raw),
+                expected_bytes,
+            )
+            return None
+        import numpy as np
 
-    return np.frombuffer(raw, dtype="<f4").reshape(count, dim).copy()
+        if out is None:
+            out = np.empty((len(texts), dim), dtype="<f4")
+        out[offset : offset + count] = np.frombuffer(raw, dtype="<f4").reshape(count, dim)
+        offset += count
+    return out
 
 
 def remote_rerank(
