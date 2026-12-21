@@ -3,7 +3,7 @@ nur die Unterschiede, grün/gelb/rot — und ein Einschub darf nicht die halbe
 Liste gelb färben, nur weil sich Nummern verschieben."""
 from __future__ import annotations
 
-from council.agenda_diff import diff_html, diff_satz, diff_tagesordnung, hat_aenderungen
+from council.agenda_diff import diff_html, diff_satz, diff_tagesordnung, diff_zeilen, hat_aenderungen
 
 
 def _i(nr: str, title: str, vorlage: str = "") -> dict:
@@ -442,3 +442,58 @@ def test_nachgereichte_vorlage_am_mitgerutschten_punkt_bricht_die_stille():
     assert not nur_nummern_versatz(diff_tagesordnung(alt_a, neu_a))
     # Ohne den Anhang bleibt es beim reinen Versatz.
     assert nur_nummern_versatz(diff_tagesordnung(alt_a, [dict(i, anlagen=[]) for i in _kaskaden_stand(21)]))
+
+
+def test_nur_die_behandlungsart_wechselt():
+    """Prod 19.12.2026, Sitzung 4715: Der Stadion-Antrag blieb derselbe, nur
+    „- Beschlussantrag" wurde zu „- Bericht". Gemeldet wurde der ganze Titel
+    zweimal als „Geändert" — der Unterschied stand ganz hinten."""
+    stamm = ("Unterbrechung aller Arbeiten am Stadionneubau Maastrichter Straße "
+             "(Gruppe Zukunft Oldenburg vom 07.12.2026)")
+    d = diff_tagesordnung([_i("Ö 15.5", f"{stamm} - Beschlussantrag")],
+                          [_i("Ö 15.5", f"{stamm} - Bericht")])
+    html = diff_html(d)
+    assert "Behandlungsart geändert · TOP Ö 15.5" in html
+    assert "Beschlussantrag → Bericht" in html and "vorher:" not in html
+    assert diff_satz(d) == "Bei einem Punkt hat sich die Behandlungsart geändert."
+
+
+def test_behandlungsart_und_nummer_wechseln_zugleich():
+    """Prod 08.09.2026, Sitzung 4667: Der Punkt rutschte von Ö 8.2 auf Ö 9.2
+    und wurde vom Bericht zum Antrag — gemeldet als ein neuer und ein
+    entfernter Punkt. Ein Planungsschritt wie „Aufstellungsbeschluss" ist
+    dagegen keine Behandlungsart: Dort ist es ein anderer Punkt."""
+    stamm = "Nachhaltige Beschaffung in der Stadt Oldenburg"
+    d = diff_tagesordnung([_i("Ö 8.2", f"{stamm} - Bericht")],
+                          [_i("Ö 9.2", f"{stamm} - Antrag mit Bericht der Verwaltung")])
+    assert d["new"] == [] and d["removed"] == []
+    assert "Behandlungsart geändert · TOP Ö 8.2 → Ö 9.2" in diff_html(d)
+
+    bplan = "Bebauungsplan Nr. 123 (Am Wall)"
+    d = diff_tagesordnung([_i("Ö 5", f"{bplan} - Aufstellungsbeschluss")],
+                          [_i("Ö 5", f"{bplan} - Auslegungsbeschluss")])
+    assert "Behandlungsart" not in diff_html(d) and "Geändert · TOP Ö 5" in diff_html(d)
+
+
+def test_zeilen_fuehren_zum_punkt_von_heute():
+    """Die Chronik hält drei Änderungen; eine spätere kann den Punkt umnummeriert
+    haben. Das Ziel kommt deshalb aus der Tagesordnung von HEUTE, über den
+    Titel — eine Nummer allein zeigte auf den Punkt, der jetzt dort steht.
+    Namensvettern („gesperrte Information") bekommen kein Ziel."""
+    alt = [_i("Ö 5", "Radweg") | {"anlagen": []}, _i("N 9", "gesperrte Information")]
+    neu = [_i("Ö 5", "Radweg") | {"anlagen": _a(("7", "Stellungnahme"))},
+           _i("Ö 6", "Rattenbefall"), _i("N 9", "gesperrte Information"),
+           _i("N 10", "gesperrte Information")]
+    heute = [_i("Ö 6", "Radweg") | {"anlagen": _a(("7", "Stellungnahme (neu)"))},
+             _i("Ö 7", "Rattenbefall"), _i("N 9", "gesperrte Information"),
+             _i("N 10", "gesperrte Information")]
+    zeilen = {z["art"]: z for z in diff_zeilen(diff_tagesordnung(alt, neu), heute)}
+    assert zeilen["new"]["top"] is None  # der überzählige Namensvetter
+    assert zeilen["attachments"]["top"] == "Ö 6"
+    assert zeilen["attachments"]["anlagen"] == [
+        {"label": "Stellungnahme (neu)",
+         "url": "https://ratsinfo.oldenburg.de/bi/getfile.asp?id=7&type=do"}]
+    assert zeilen["attachments"]["detail"] is None  # die Links nennen sie schon
+    # Ohne heutige Tagesordnung (die Mail): keine Ziele, die Namen in der Zeile.
+    mail = {z["art"]: z for z in diff_zeilen(diff_tagesordnung(alt, neu))}
+    assert mail["attachments"]["top"] is None and mail["attachments"]["detail"] == "Stellungnahme"
