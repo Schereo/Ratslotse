@@ -559,7 +559,18 @@ CREATE INDEX IF NOT EXISTS idx_similar_decision ON council_similar(decision_id);
 -- Raw decision embedding vectors (float32 blob) for query-time semantic search.
 CREATE TABLE IF NOT EXISTS council_embeddings (
     decision_id INTEGER PRIMARY KEY,
-    vector      BLOB NOT NULL
+    vector      BLOB NOT NULL,
+    text_hash   TEXT,
+    model       TEXT
+);
+
+-- Channel generation tokens for embedding matrices and shared read-only mmap files.
+CREATE TABLE IF NOT EXISTS council_vector_generations (
+    channel    TEXT PRIMARY KEY,
+    generation TEXT NOT NULL,
+    row_count  INTEGER NOT NULL,
+    model      TEXT NOT NULL,
+    updated_at TEXT NOT NULL
 );
 
 -- „Mein Viertel" (council.viertel): das Urteil der zweiten Stufe je Beschluss
@@ -733,6 +744,15 @@ CREATE TABLE IF NOT EXISTS council_curated_dossier_items (
 );
 CREATE INDEX IF NOT EXISTS idx_curated_dossier_items_item
     ON council_curated_dossier_items(item_type, item_id);
+
+-- Fingerabdrücke der abgeleiteten Tages-Neuaufbauten (council/protocol_rebuild_state.py):
+-- Wichtig-Score, Volltextindex und Grundakten werden nur neu berechnet, wenn
+-- sich ihre Eingabedaten geändert haben oder das Ziel unvollständig ist.
+CREATE TABLE IF NOT EXISTS council_build_meta (
+    key         TEXT PRIMARY KEY,
+    fingerprint TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+);
 
 -- Umringe der Bebauungspläne der Stadt aus ihrem Geoportal (rechtsverbindlich
 -- UND in Aufstellung, `status`), wöchentlich als Ganzes ersetzt (council/bplan.py). `key` ist
@@ -2282,6 +2302,12 @@ class SchemaMixin(StoreBasis):
         self._conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_curated_dossier_items_item "
             "ON council_curated_dossier_items(item_type, item_id)")
+        # Fingerabdrücke abgeleiteter Tages-Neuaufbauten (council/protocol_rebuild_state.py) —
+        # dieselbe Tabelle wie im SCHEMA (council/AGENTS.md: Schema und Migration).
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_build_meta ("
+            "key TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, updated_at TEXT NOT NULL)"
+        )
         # Bebauungsplan-Umringe der Stadt (council/bplan.py) — Spiegel der
         # offenen Geodaten, je Wochenlauf ersetzt.
         self._conn.execute(
@@ -4516,6 +4542,22 @@ class SchemaMixin(StoreBasis):
             # PDF-Seite der Fundstelle (über Sprecher-Anker aufgelöst);
             # NULL = nicht eindeutig gefunden → Link ohne #page.
             self._conn.execute("ALTER TABLE council_speeches ADD COLUMN page INTEGER")
+        emb_cols = {r[1] for r in self._conn.execute("PRAGMA table_info(council_embeddings)")}
+        if emb_cols:
+            if "text_hash" not in emb_cols:
+                with self._conn:
+                    self._conn.execute("ALTER TABLE council_embeddings ADD COLUMN text_hash TEXT")
+            if "model" not in emb_cols:
+                with self._conn:
+                    self._conn.execute("ALTER TABLE council_embeddings ADD COLUMN model TEXT")
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS council_vector_generations ("
+            "channel TEXT PRIMARY KEY, "
+            "generation TEXT NOT NULL, "
+            "row_count INTEGER NOT NULL, "
+            "model TEXT NOT NULL, "
+            "updated_at TEXT NOT NULL)"
+        )
         # Aus raw_result geparste Teilvoten: welche Fraktion stimmte laut
         # Protokoll dagegen / enthielt sich. faction steht wie protokolliert
         # (Gruppen nicht aufgelöst — Fraktion≠Partei, siehe council/parties.py).

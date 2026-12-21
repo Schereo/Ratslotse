@@ -340,6 +340,17 @@ def _estimate_list_bytes_mb(key: str, version: object, items: list[Any] | None) 
     return mb
 
 
+def _is_memmap(obj: Any) -> bool:
+    if obj is None:
+        return False
+    np_mod = sys.modules.get("numpy")
+    if np_mod is not None:
+        mm_cls = getattr(np_mod, "memmap", None)
+        if mm_cls is not None:
+            return isinstance(obj, mm_cls)
+    return type(obj).__name__ == "memmap"
+
+
 def _inspect_matrix(
     name: str,
     cache_obj: tuple[Any, ...] | None,
@@ -350,6 +361,7 @@ def _inspect_matrix(
         return {
             "name": name,
             "loaded": False,
+            "mmap": False,
             "rows": 0,
             "vectors_mb": 0.0,
             "texts_mb": 0.0,
@@ -370,6 +382,7 @@ def _inspect_matrix(
     return {
         "name": name,
         "loaded": True,
+        "mmap": _is_memmap(mat),
         "rows": rows,
         "vectors_mb": round(vec_bytes / _MIB, 2),
         "texts_mb": texts_mb,
@@ -399,6 +412,7 @@ def inspect_api_internals(self_rss_mb: float | None = None) -> dict[str, Any]:
             matrices.append({
                 "name": "wb_daten",
                 "loaded": True,
+                "mmap": _is_memmap(wb_daten[1]),
                 "rows": size,
                 "vectors_mb": round(nbytes / _MIB, 2),
                 "texts_mb": 0.0,
@@ -408,6 +422,7 @@ def inspect_api_internals(self_rss_mb: float | None = None) -> dict[str, Any]:
             matrices.append({
                 "name": "wb_daten",
                 "loaded": False,
+                "mmap": False,
                 "rows": 0,
                 "vectors_mb": 0.0,
                 "texts_mb": 0.0,
@@ -749,6 +764,14 @@ _sampler = _SystemSampler()
 _live_state = HostCollectorState()
 _live_lock = threading.Lock()
 _warmup_active = False
+_warmup_lock = threading.Lock()
+_warmup_state: dict[str, Any] = {
+    "warmup_done": False,
+    "ok": False,
+    "ml_ready": False,
+    "local_fallback_loaded": False,
+    "error": None,
+}
 
 
 def start() -> None:
@@ -763,6 +786,42 @@ def notify_warmup_started() -> None:
     """Mark background model warmup active so Solo-CPU ignores warmup threads."""
     global _warmup_active
     _warmup_active = True
+    with _warmup_lock:
+        _warmup_state.update(
+            {
+                "warmup_done": False,
+                "ok": False,
+                "ml_ready": False,
+                "local_fallback_loaded": False,
+                "error": None,
+            }
+        )
+
+
+def record_warmup_result(
+    *,
+    ok: bool,
+    ml_ready: bool,
+    local_fallback_loaded: bool,
+    error: str | None = None,
+) -> None:
+    """Record the outcome of the background startup warmup for ``/api/ready``."""
+    with _warmup_lock:
+        _warmup_state.update(
+            {
+                "warmup_done": True,
+                "ok": bool(ok),
+                "ml_ready": bool(ml_ready),
+                "local_fallback_loaded": bool(local_fallback_loaded),
+                "error": error,
+            }
+        )
+
+
+def warmup_status() -> dict[str, Any]:
+    """Return a thread-safe shallow copy of the startup warmup state."""
+    with _warmup_lock:
+        return dict(_warmup_state)
 
 
 def notify_warmup_done() -> None:

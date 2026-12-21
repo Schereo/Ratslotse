@@ -1152,6 +1152,8 @@ sind.
 | `ML_SERVICE_TOKEN` | Bearer-Token für `/embed` und `/rerank` von `ratslotse-ml` (`/health` bleibt offen). Auf dem Host das Host-Token, im Dev-Container das Dev-Token; ohne Token bedient der Dienst nichts (503). `deploy/ml/einrichten.sh` legt es an | mit `ML_SERVICE_URL` ja | leer |
 | `ML_SERVICE_TOKEN_DEV` | Nur auf dem Host, für `ratslotse-ml`: das Token des Dev-Containers; wer es vorlegt, wird immer als `dev` bedient | nein | leer |
 | `ML_CALLER` | Prioritätslabel gegenüber `ratslotse-ml` (`prod`, `dev`, `cron`). Mit dem Host-Token darf es die eigene Priorität nur senken; das Dev-Token ist immer `dev` | nein | `prod` |
+| `RERANK_CACHE_DB` | Pfad zur eigenen SQLite-Datei für den persistenten Rerank-Score-Cache im Themenabgleich (`council/rerank_cache.py`, getrennt von `council.sqlite`) | nein | `data/rerank_cache.sqlite` |
+| `VECTOR_MMAP_DIR` | Verzeichnis für unveränderliche, geteilte Read-Only-`mmap`-FP32-Vektordateien (`council/vector_mmap.py`, erzeugt durch `scripts/build_vector_mmap.py`); leer = Matrizen direkt aus SQLite streamen | nein | leer |
 | `INDEXNOW_KEY` | Schlüssel für IndexNow (`council/indexnow.py`): 8–128 Zeichen aus Buchstaben, Ziffern und Bindestrich. Gesetzt melden `check_committees` und `check_protocols` geänderte Ratsseiten an die Suchmaschinen; nur auf Prod | nein | leer = aus |
 | `RATSLOTSE_WEGWERF_NACHZIEHEN` | `0` hält den Herzschlag davon ab, die Wegwerf-Liste wöchentlich nachzuziehen (Tests, Rechner ohne Netz) | nein | `1` |
 | `LLM_TAGESKOSTEN_ALARM_USD` | Der tägliche Überwachungsjob meldet Modellkosten des Vortags oberhalb dieses Schwellenwerts per E-Mail. `0` deaktiviert den Alarm. | nein | 5 $ |

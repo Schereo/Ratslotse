@@ -5943,6 +5943,10 @@
             "title": "Loaded",
             "type": "boolean"
           },
+          "mmap": {
+            "title": "Mmap",
+            "type": "boolean"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -5963,6 +5967,7 @@
         "required": [
           "name",
           "loaded",
+          "mmap",
           "rows",
           "vectors_mb",
           "texts_mb",
@@ -39170,6 +39175,34 @@
         "title": "Ratsvorgang",
         "type": "object"
       },
+      "Ready": {
+        "properties": {
+          "local_fallback_loaded": {
+            "title": "Local Fallback Loaded",
+            "type": "boolean"
+          },
+          "ml_ready": {
+            "title": "Ml Ready",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "warmup_done": {
+            "title": "Warmup Done",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status",
+          "warmup_done",
+          "ml_ready",
+          "local_fallback_loaded"
+        ],
+        "title": "Ready",
+        "type": "object"
+      },
       "RecoveryIn": {
         "properties": {
           "key_version": {
@@ -60752,6 +60785,24 @@
         "tags": [
           "quiz"
         ]
+      }
+    },
+    "/api/ready": {
+      "get": {
+        "operationId": "ready_api_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ready"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Ready"
       }
     },
     "/api/shared-notes": {

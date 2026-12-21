@@ -6927,6 +6927,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ready */
+        get: operations["ready_api_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/shared-notes": {
         parameters: {
             query?: never;
@@ -10675,6 +10692,8 @@ export interface components {
             ids_mb: number;
             /** Loaded */
             loaded: boolean;
+            /** Mmap */
+            mmap: boolean;
             /** Name */
             name: string;
             /** Rows */
@@ -23908,6 +23927,17 @@ export interface components {
             /** Vote */
             vote: string | null;
         };
+        /** Ready */
+        Ready: {
+            /** Local Fallback Loaded */
+            local_fallback_loaded: boolean;
+            /** Ml Ready */
+            ml_ready: boolean;
+            /** Status */
+            status: string;
+            /** Warmup Done */
+            warmup_done: boolean;
+        };
         /** RecoveryIn */
         RecoveryIn: {
             /** Key Version */
@@ -36492,6 +36522,26 @@ export interface operations {
             };
         };
     };
+    ready_api_ready_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ready"];
+                };
+            };
+        };
+    };
     list_shared_api_shared_notes_get: {
         parameters: {
             query?: {
@@ -38912,4 +38962,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 2a13e9f6a581158b550532ba894657a7f4faa6bc79911a551abcfa8cbd188353
+// vertrag-sha256: a2a23797ae5ef3eeb7a01ee5adad5d5b2c46a246db1004ad10c1befd8b53d054

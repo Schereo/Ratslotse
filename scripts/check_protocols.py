@@ -78,6 +78,116 @@ def _schritt(fehler: list[str], name: str, fn, leer=None):
         return _Leer() if leer is None else leer
 
 
+def _rebuild_derived(store, fehler: list[str]) -> tuple[int, dict]:
+    """Wichtig-Score, Volltextindex und Grundakten nur bei Änderung neu bauen.
+
+    Scheitert eine Fingerabdruck-Prüfung (z. B. fehlende Meta-Tabelle), fällt
+    der Schritt sicherheitshalber auf den regulären Neuaufbau zurück.
+    """
+    from council import matters
+    from council import protocol_rebuild_state as prs
+
+    conn = store._conn
+
+    # 1. Wichtig-Wert (reine Heuristik, kein LLM) — damit die 50/50-Mischung
+    # mit der frischen Tragweite sofort greift und neue Beschlüsse nicht bis
+    # zum Sonntags-Lauf ohne Score bleiben.
+    imp_need = True
+    try:
+        imp_fp = prs.importance_fingerprint(conn)
+        imp_need = prs.needs_rebuild(
+            conn,
+            "importance",
+            imp_fp,
+            extra_ok=(prs.count_missing_importance(conn) == 0),
+        )
+    except Exception as exc:  # noqa: BLE001 — Prüfung darf Neuaufbau nie blockieren
+        print(f"Wichtig-Score-Prüfung fehlgeschlagen ({exc}) — baue neu.")
+        imp_need = True
+
+    if imp_need:
+        raw_wichtig = _schritt(fehler, "Wichtig-Score", store.backfill_importance, 0)
+        wichtig = raw_wichtig if isinstance(raw_wichtig, int) else 0
+        print(f"Wichtig-Score: {wichtig} Beschlüsse berechnet.")
+        if "Wichtig-Score" not in fehler:
+            try:
+                prs.mark_rebuilt(conn, "importance", prs.importance_fingerprint(conn))
+            except Exception as exc:  # noqa: BLE001 — Marker-Fehler bricht Lauf nicht ab
+                print(f"Wichtig-Score-Marker nicht gespeichert: {exc}")
+    else:
+        wichtig = prs.count_decisions(conn)
+        print("Wichtig-Score: unverändert — übersprungen")
+
+    # 2. Volltextindex (pure SQLite, FTS5).
+    fts_need = True
+    try:
+        fts_fp = prs.fts_fingerprint(conn)
+        main_decisions = prs.count_main_decisions(conn)
+        fts_rows = prs.count_fts_rows(conn)
+        fts_need = prs.needs_rebuild(
+            conn,
+            "fts",
+            fts_fp,
+            extra_ok=(fts_rows == main_decisions),
+        )
+    except Exception as exc:  # noqa: BLE001 — Prüfung darf Neuaufbau nie blockieren
+        print(f"FTS-Prüfung fehlgeschlagen ({exc}) — baue neu.")
+        fts_need = True
+
+    if fts_need:
+        fts_indexed = _schritt(fehler, "Volltextindex", store.rebuild_fts, 0)
+        print(f"FTS rebuilt: {fts_indexed} decisions indexed.")
+        if "Volltextindex" not in fehler:
+            try:
+                prs.mark_rebuilt(conn, "fts", prs.fts_fingerprint(conn))
+            except Exception as exc:  # noqa: BLE001 — Marker-Fehler bricht Lauf nicht ab
+                print(f"FTS-Marker nicht gespeichert: {exc}")
+    else:
+        print("FTS: unverändert — übersprungen")
+
+    # 3. Grundakten (docs/plan-akte.md): vollständig neu aus den Rohdaten, ohne
+    # LLM, samt Entitäten und Erwähnungen rund 20 Sekunden — NACH Vorlagen,
+    # Beratungsfolge und Wortbeiträgen, damit die frischen Stationen am selben
+    # Tag in ihrer Akte stehen.
+    mat_need = True
+    existing_matters = 0
+    try:
+        mat_fp = prs.matters_fingerprint(conn)
+        existing_matters = prs.count_matters(conn)
+        main_decisions = prs.count_main_decisions(conn)
+        mat_need = prs.needs_rebuild(
+            conn,
+            "matters",
+            mat_fp,
+            extra_ok=(existing_matters > 0 or main_decisions == 0),
+        )
+    except Exception as exc:  # noqa: BLE001 — Prüfung darf Neuaufbau nie blockieren
+        print(f"Grundakten-Prüfung fehlgeschlagen ({exc}) — baue neu.")
+        mat_need = True
+
+    if mat_need:
+        try:
+            akten = matters.build(store)
+            if akten.get("abgebrochen"):
+                print("Grundakten abgebrochen.")
+                akten = {"akten": prs.count_matters(conn)}
+            else:
+                print(f"Grundakten: {akten['akten']} Akten, {akten['eintraege']} Einträge "
+                      f"in {akten['sekunden']} s.")
+                try:
+                    prs.mark_rebuilt(conn, "matters", prs.matters_fingerprint(conn))
+                except Exception as exc:  # noqa: BLE001 — Marker-Fehler bricht Lauf nicht ab
+                    print(f"Grundakten-Marker nicht gespeichert: {exc}")
+        except Exception as exc:  # noqa: BLE001 — abgeleitete Daten, nie Blocker des Nachtlaufs
+            akten = {"akten": 0}
+            print(f"Grundakten übersprungen: {exc}")
+    else:
+        akten = {"akten": existing_matters}
+        print("Grundakten: unverändert — übersprungen")
+
+    return wichtig, akten
+
+
 def main(fehler: list[str] | None = None) -> dict:
     """Gibt die Kennzahlen des Laufs für die Cron-Übersicht zurück.
 
@@ -169,6 +279,8 @@ def main(fehler: list[str] | None = None) -> dict:
             finally:
                 _es.close()
             if vchunks:
+                from council import vector_mmap as _vmmap
+                _vmmap.refresh_if_configured(COUNCIL_DB, channels=("vorlagen",))
                 print(f"Vorlagen-Embeddings: {vchunks} Chunks neu.")
         except Exception:  # noqa: BLE001 — fastembed fehlt → Wochenlauf holt nach
             pass
@@ -199,28 +311,10 @@ def main(fehler: list[str] | None = None) -> dict:
     geostats = _schritt(fehler, "Orts-Geocoding", lambda: geocode_locations(COUNCIL_DB, limit=60))
     print(f"Orts-Geocoding: {geostats['located']} neu, {geostats['reused']} übernommen, "
           f"{geostats['missed']} ohne Treffer, {geostats['failed']} Fehler.")
-    # Keep the full-text index in sync for hybrid retrieval (pure SQLite, instant).
+    # Keep derived indexes and files in sync (only rebuilt when inputs changed).
     from council.store import CouncilStore
     _store = CouncilStore(COUNCIL_DB)
-    # Wichtig-Wert neu rechnen (reine Heuristik, kein LLM) — damit die
-    # 50/50-Mischung mit der frischen Tragweite sofort greift und neue
-    # Beschlüsse nicht bis zum Sonntags-Lauf ohne Score bleiben.
-    wichtig = _schritt(fehler, "Wichtig-Score", _store.backfill_importance, 0)
-    print(f"Wichtig-Score: {wichtig} Beschlüsse berechnet.")
-    print(f"FTS rebuilt: {_schritt(fehler, 'Volltextindex', _store.rebuild_fts, 0)} "
-          "decisions indexed.")
-    # Grundakten (docs/plan-akte.md): vollständig neu aus den Rohdaten, ohne
-    # LLM, samt Entitäten und Erwähnungen rund 20 Sekunden — NACH Vorlagen,
-    # Beratungsfolge und Wortbeiträgen, damit die frischen Stationen am selben
-    # Tag in ihrer Akte stehen.
-    try:
-        from council import matters
-        akten = matters.build(_store)
-        print(f"Grundakten: {akten['akten']} Akten, {akten['eintraege']} Einträge "
-              f"in {akten['sekunden']} s.")
-    except Exception as exc:  # noqa: BLE001 — abgeleitete Daten, nie Blocker des Nachtlaufs
-        akten = {"akten": 0}
-        print(f"Grundakten übersprungen: {exc}")
+    wichtig, akten = _rebuild_derived(_store, fehler)
     # Pläne der Stadt (docs/plan-ziele-plaene.md): Berichte, Planbeschlüsse und
     # Verweise je Plan, ohne Modell, unter einer Sekunde — ebenfalls nach
     # Vorlagen und Beratungsfolge, damit ein frischer Bericht am selben Tag

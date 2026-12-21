@@ -191,6 +191,7 @@ def run_guarded(name: str, fn: Callable[[], object]) -> None:
     Admin-Panel angezeigt — die Schlüssel sind bewusst sprechend, damit neue
     Jobs keine Übersetzungstabelle brauchen.
     """
+    os.environ.setdefault("ML_CALLER", "cron")
     from datetime import datetime
 
     from .system_metrics import current_rusage, rusage_delta

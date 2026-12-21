@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 load_dotenv(ROOT / ".env")
 
-from council import embeddings  # noqa: E402
+from council import embeddings, vector_mmap  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
 
 COUNCIL_DB = Path(os.environ.get("COUNCIL_DB") or ROOT / "data" / "council.sqlite")
@@ -37,14 +37,18 @@ def main() -> dict:
     ap.add_argument("--db", default=str(COUNCIL_DB))
     args = ap.parse_args()
     store = CouncilStore(Path(args.db))
+    chunks = 0
+    offen = 0
     try:
         offen = len(store.anlagen_missing_embeddings(limit=args.limit))
         print(f"{offen} Anlagen ohne (aktuelle) Vektoren …", flush=True)
         chunks = embeddings.embed_anlagen_missing(store, limit=args.limit)
         print(f"fertig: {chunks} Chunks geschrieben", flush=True)
-        return {"anlagen_offen": offen, "chunks_geschrieben": chunks}
     finally:
         store.close()
+    if chunks > 0:
+        vector_mmap.refresh_if_configured(Path(args.db), channels=("anlagen",))
+    return {"anlagen_offen": offen, "chunks_geschrieben": chunks}
 
 
 if __name__ == "__main__":
