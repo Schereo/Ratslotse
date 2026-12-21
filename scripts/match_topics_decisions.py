@@ -45,6 +45,7 @@ Beschlüsse und meldete sie allen Konten.
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -62,6 +63,7 @@ from council.ergebnisse import decision_href  # noqa: E402
 
 RATSLOTSE_DB = ROOT / "data" / "ratslotse.sqlite"
 COUNCIL_DB = ROOT / "data" / "council.sqlite"
+RERANK_CACHE_DB = Path(os.environ.get("RERANK_CACHE_DB") or ROOT / "data" / "rerank_cache.sqlite")
 
 
 def _notify_new_matches(ratslotse, council, owner_id: int,
@@ -147,105 +149,113 @@ def _notify_new_matches(ratslotse, council, owner_id: int,
 
 
 def process(top_k: int = DECKEL, threshold: float = SCHWELLE, *, ohne_meldungen: bool = False) -> dict:
+    from council import embeddings
+    from council.rerank_cache import RerankCache
+
     ratslotse = Store(RATSLOTSE_DB)
     council = CouncilStore(COUNCIL_DB)
     try:
-        # WER schon mal hingesehen hat, muss ZUERST feststehen — vor dem
-        # Aufräumen. Genau nach einer Neu-Extraktion, wenn dieser Lauf am
-        # nötigsten ist, zeigen ALLE Gelesen-Marken auf tote IDs; der Purge
-        # räumt sie also restlos weg, und danach sähe jedes Thema aus wie eines,
-        # das noch nie jemand geöffnet hat.
-        gesehen_vorher = ratslotse.topics_mit_gelesen_stand() if ohne_meldungen else set()
+        with RerankCache(RERANK_CACHE_DB) as rcache, embeddings.use_persistent_rerank_cache(rcache):
+            # WER schon mal hingesehen hat, muss ZUERST feststehen — vor dem
+            # Aufräumen. Genau nach einer Neu-Extraktion, wenn dieser Lauf am
+            # nötigsten ist, zeigen ALLE Gelesen-Marken auf tote IDs; der Purge
+            # räumt sie also restlos weg, und danach sähe jedes Thema aus wie eines,
+            # das noch nie jemand geöffnet hat.
+            gesehen_vorher = ratslotse.topics_mit_gelesen_stand() if ohne_meldungen else set()
 
-        # Aufräumen: Verweise auf Beschlüsse, die es nicht mehr gibt, machen
-        # aus jedem Zähler ein Versprechen, das die Suche nicht hält.
-        gueltige = {r["id"] for r in council._conn.execute("SELECT id FROM council_decisions")}
-        verwaist = ratslotse.purge_stale_topic_matches(gueltige)
-        if verwaist:
-            print(f"  {verwaist} tote Beschluss-Verweise entfernt "
-                  f"(Treffer und Gelesen-Marken)")
+            # Aufräumen: Verweise auf Beschlüsse, die es nicht mehr gibt, machen
+            # aus jedem Zähler ein Versprechen, das die Suche nicht hält.
+            gueltige = {r["id"] for r in council._conn.execute("SELECT id FROM council_decisions")}
+            verwaist = ratslotse.purge_stale_topic_matches(gueltige)
+            if verwaist:
+                print(f"  {verwaist} tote Beschluss-Verweise entfernt "
+                      f"(Treffer und Gelesen-Marken)")
 
-        # Einmal je Lauf gerechnet, damit ein Lauf über Mitternacht nicht in der
-        # Mitte die Grenze verschiebt.
-        stichtage = meldestichtage()
+            # Einmal je Lauf gerechnet, damit ein Lauf über Mitternacht nicht in der
+            # Mitte die Grenze verschiebt.
+            stichtage = meldestichtage()
 
-        # Die Stadtthemen zuerst: ihre Liste (Muster ∪ semantisch) liegt danach
-        # in der Rats-DB, und die Kachel im Assistenten, das Anlegen und die
-        # Themen unten lesen alle dieselbe (``council.city_topics``). Wirft
-        # ohne Cross-Encoder wie ``treffer`` — dann bleibt die von letzter Woche.
-        stadtthemen = city_topics.abgleichen(council)
-        print(f"  Stadtthemen abgeglichen: {sum(stadtthemen.values())} Treffer "
-              f"in {len(stadtthemen)} Themen")
-        texte = council.decision_texts_dated()
-        gespeichert = council.city_topic_decisions()
+            # Die Stadtthemen zuerst: ihre Liste (Muster ∪ semantisch) liegt danach
+            # in der Rats-DB, und die Kachel im Assistenten, das Anlegen und die
+            # Themen unten lesen alle dieselbe (``council.city_topics``). Wirft
+            # ohne Cross-Encoder wie ``treffer`` — dann bleibt die von letzter Woche.
+            stadtthemen = city_topics.abgleichen(council)
+            print(f"  Stadtthemen abgeglichen: {sum(stadtthemen.values())} Treffer "
+                  f"in {len(stadtthemen)} Themen")
+            texte = council.decision_texts_dated()
+            gespeichert = council.city_topic_decisions()
 
-        by_owner = ratslotse.get_all_owner_topics()  # {owner_id: [TopicRow]}
-        n_topics = sum(len(v) for v in by_owner.values())
-        total = 0
-        notified = 0
-        gedeckelte = 0
-        for owner_id, topics in by_owner.items():
-            # Neue Treffer je Thema einsammeln — EIN Brief je Konto am Ende.
-            neu_je_thema: list[tuple[str, list[int]]] = []
-            for t in topics:
-                # RL-U15 (13a-D): „neu" = Diff gegen den letzten Lauf. Beim
-                # allerersten Matching eines Themas wird nicht gepusht (der
-                # „Neu"-Zähler in der App zeigt die Erst-Treffer ohnehin).
-                old_ids = {m["decision_id"] for m in ratslotse.get_topic_decision_matches(t.id)}
-                name = (t.name or "").strip()
-                text = f"{name}. {t.description}".strip()
-                # Ein unverändertes Stadtthema bekommt die Liste seiner Kachel,
-                # ohne Deckel — sonst hieße es nach dem Anlegen „55" und am
-                # Sonntag „40+", und eine neue Zeile darin bliebe ohne Meldung.
-                stadtthema = city_topics.zu_thema(t.name, t.description)
-                if stadtthema is not None:
-                    hits = [(did, score) for did, score, _ in city_topics.treffer(
-                        council, stadtthema, texte=texte, gespeichert=gespeichert)]
-                    gedeckelt, kandidaten = False, len(hits)
-                else:
-                    # Bricht der Cross-Encoder weg, wirft `treffer` — und der
-                    # Lauf endet, statt Rauschen zu speichern. Die Treffer von
-                    # letzter Woche sind besser als frisches Rauschen.
-                    hits, gedeckelt, kandidaten = treffer(council, name, text,
-                                                          deckel=top_k, schwelle=threshold)
-                # als_neu=False im Reparaturlauf: Die neu angelegten Zeilen
-                # dürfen nicht als Treffer dieser Woche gelten — sonst holt der
-                # Wochenüberblick nach, was die abgeschalteten Meldungen gerade
-                # verhindert haben.
-                ratslotse.save_topic_decision_matches(t.id, owner_id, hits,
-                                                gedeckelt=gedeckelt, kandidaten=kandidaten,
-                                                als_neu=not ohne_meldungen)
-                total += len(hits)
-                gedeckelte += 1 if gedeckelt else 0
-                # Ein Reparaturlauf ist keine Neuigkeit: Dieselben Beschlüsse
-                # tragen nach einer Neu-Extraktion neue IDs, also gälte jeder
-                # Treffer wieder als ungelesen. Wer die Liste schon einmal
-                # geöffnet hatte, bekommt sie deshalb wieder als gelesen
-                # zurück — sonst leuchtet bei JEDEM Thema wieder „n neu",
-                # obwohl der Rat nichts entschieden hat.
-                if ohne_meldungen and t.id in gesehen_vorher:
-                    ratslotse.mark_topic_hits_seen(owner_id, t.id)
-                new_ids = [int(did) for did, _ in hits if int(did) not in old_ids]
-                if new_ids and old_ids and not ohne_meldungen:
-                    neu_je_thema.append((t.name, new_ids))
-            if neu_je_thema:
-                notified += _notify_new_matches(ratslotse, council, owner_id, neu_je_thema,
-                                                stichtage=stichtage)
-        # Eingereiht ist nicht zugestellt: Ohne diesen Aufruf läge alles bis zum
-        # nächsten Cron-Job (7 Uhr) still. Die Nachtruhe verschiebt ohnehin, was
-        # jetzt nicht raus darf — dieser Lauf startet sonntags um 3 Uhr.
-        from kern import notify
+            by_owner = ratslotse.get_all_owner_topics()  # {owner_id: [TopicRow]}
+            n_topics = sum(len(v) for v in by_owner.values())
+            total = 0
+            notified = 0
+            gedeckelte = 0
+            for owner_id, topics in by_owner.items():
+                # Neue Treffer je Thema einsammeln — EIN Brief je Konto am Ende.
+                neu_je_thema: list[tuple[str, list[int]]] = []
+                for t in topics:
+                    # RL-U15 (13a-D): „neu" = Diff gegen den letzten Lauf. Beim
+                    # allerersten Matching eines Themas wird nicht gepusht (der
+                    # „Neu"-Zähler in der App zeigt die Erst-Treffer ohnehin).
+                    old_ids = {m["decision_id"] for m in ratslotse.get_topic_decision_matches(t.id)}
+                    name = (t.name or "").strip()
+                    text = f"{name}. {t.description}".strip()
+                    # Ein unverändertes Stadtthema bekommt die Liste seiner Kachel,
+                    # ohne Deckel — sonst hieße es nach dem Anlegen „55" und am
+                    # Sonntag „40+", und eine neue Zeile darin bliebe ohne Meldung.
+                    stadtthema = city_topics.zu_thema(t.name, t.description)
+                    if stadtthema is not None:
+                        hits = [(did, score) for did, score, _ in city_topics.treffer(
+                            council, stadtthema, texte=texte, gespeichert=gespeichert)]
+                        gedeckelt, kandidaten = False, len(hits)
+                    else:
+                        # Bricht der Cross-Encoder weg, wirft `treffer` — und der
+                        # Lauf endet, statt Rauschen zu speichern. Die Treffer von
+                        # letzter Woche sind besser als frisches Rauschen.
+                        hits, gedeckelt, kandidaten = treffer(council, name, text,
+                                                              deckel=top_k, schwelle=threshold)
+                    # als_neu=False im Reparaturlauf: Die neu angelegten Zeilen
+                    # dürfen nicht als Treffer dieser Woche gelten — sonst holt der
+                    # Wochenüberblick nach, was die abgeschalteten Meldungen gerade
+                    # verhindert haben.
+                    ratslotse.save_topic_decision_matches(t.id, owner_id, hits,
+                                                    gedeckelt=gedeckelt, kandidaten=kandidaten,
+                                                    als_neu=not ohne_meldungen)
+                    total += len(hits)
+                    gedeckelte += 1 if gedeckelt else 0
+                    # Ein Reparaturlauf ist keine Neuigkeit: Dieselben Beschlüsse
+                    # tragen nach einer Neu-Extraktion neue IDs, also gälte jeder
+                    # Treffer wieder als ungelesen. Wer die Liste schon einmal
+                    # geöffnet hatte, bekommt sie deshalb wieder als gelesen
+                    # zurück — sonst leuchtet bei JEDEM Thema wieder „n neu",
+                    # obwohl der Rat nichts entschieden hat.
+                    if ohne_meldungen and t.id in gesehen_vorher:
+                        ratslotse.mark_topic_hits_seen(owner_id, t.id)
+                    new_ids = [int(did) for did, _ in hits if int(did) not in old_ids]
+                    if new_ids and old_ids and not ohne_meldungen:
+                        neu_je_thema.append((t.name, new_ids))
+                if neu_je_thema:
+                    notified += _notify_new_matches(ratslotse, council, owner_id, neu_je_thema,
+                                                    stichtage=stichtage)
+            # Eingereiht ist nicht zugestellt: Ohne diesen Aufruf läge alles bis zum
+            # nächsten Cron-Job (7 Uhr) still. Die Nachtruhe verschiebt ohnehin, was
+            # jetzt nicht raus darf — dieser Lauf startet sonntags um 3 Uhr.
+            from kern import notify
 
-        zugestellt = notify.zustellen(ratslotse)
-        return {"topics": n_topics, "matches": total, "notified": notified,
-                "gedeckelt": gedeckelte, "zugestellt": zugestellt,
-                "stadtthemen_treffer": sum(stadtthemen.values())}
+            zugestellt = notify.zustellen(ratslotse)
+            pruned = rcache.prune()
+            return {"topics": n_topics, "matches": total, "notified": notified,
+                    "gedeckelt": gedeckelte, "zugestellt": zugestellt,
+                    "stadtthemen_treffer": sum(stadtthemen.values()),
+                    "rerank_hits": rcache.hits, "rerank_misses": rcache.misses,
+                    "rerank_pruned": pruned}
     finally:
         ratslotse.close()
         council.close()
 
 
 def main() -> int:
+    os.environ.setdefault("ML_CALLER", "cron")
     ap = argparse.ArgumentParser(description=__doc__)
     # Der Deckel entscheidet nicht mehr, WAS ein Treffer ist — das tut die
     # Schwelle — sondern nur noch, wie viel je Thema gespeichert wird. Bei
@@ -265,7 +275,9 @@ def main() -> int:
     args = ap.parse_args()
     st = process(args.top_k, args.schwelle, ohne_meldungen=args.ohne_meldungen)
     print(f"=== done: {st['matches']} decision matches across {st['topics']} topic(s), "
-          f"{st['gedeckelt']} gedeckelt ===")
+          f"{st['gedeckelt']} gedeckelt "
+          f"(rerank cache: {st['rerank_hits']} hits, {st['rerank_misses']} misses, "
+          f"{st['rerank_pruned']} pruned) ===")
     return 0
 
 
