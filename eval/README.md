@@ -161,6 +161,11 @@ Der Ablauf steht in **[`SCHLEIFE.md`](SCHLEIFE.md)**. Die Bausteine:
   (Stand, Geld, Folgefragen, Dokument finden, Behauptung prüfen, Listen, Fehlanzeigen). Von
   Hand recherchiert, jedes Zitat gegen die Quelle geprüft. Messen mit `--satz nutzer`; der
   Satz steckt nicht in `--satz alle`. Mehr: `docs/gold-messbuch.md`, „Der Nutzersatz“.
+- `eval/anlagen_stellen.py bau|miss|zeig` — findet die Suche in einem Gutachten die Stelle mit
+  der Antwort? 20 Fragen zu den Stadion-Anlagen (`eval/cases_anlagen_stellen.json`), die
+  heutige Anlagensuche gegen einen Probe-Index über den ganzen Text (Stellen mit Kapitel und
+  Seite, Vektor und Volltext, zweistufig). Kein Modellaufruf. Mehr: `docs/gold-messbuch.md`,
+  „Stellen in Anlagen finden“.
 - `scripts/messstand.py ask --label … --richter abo` — der Faktenrichter über
   die Antigravity-CLI auf dem Abo statt je Aufruf über die API
   (`scripts/abo_richter.py`; geeicht am 19.12.2026: Claude Opus 5.5 urteilt
