@@ -198,7 +198,10 @@ def test_eval_fragen_ziehen_fast_nie():
     Seit dem Nutzersatz (21.12.2026) kommt eine zweite dazu, ebenfalls zu
     Recht: die Frage nach der Einwohnerfragestunde ist eine Verfahrensfrage.
     Die dritte kommt aus dem Stellen-Gold für Anlagen (21.12.2026): die
-    Antragsfrist steht in der Geschäftsordnung selbst."""
+    Antragsfrist steht in der Geschäftsordnung selbst. Drei getippte
+    Fassungen aus dem Nutzersatz (21.12.2026) ziehen ebenfalls zu Recht: die
+    Frage nach der Geschäftsordnung selbst, die Einwohnerfrage mit
+    Tippfehler und „wer leitet ratssitzung" (§ 7, Sitzungsleitung)."""
     fragen: set[str] = set()
 
     def sammle(o):
@@ -218,7 +221,10 @@ def test_eval_fragen_ziehen_fast_nie():
     assert len(fragen) > 300
     assert ziehen == ["Kann ich als normaler Bürger im Rat eine Frage stellen?",
                       "Was ist der Verwaltungsausschuss?",
-                      "Wie lange vor der Sitzung muss ein Ausschussmitglied seinen Antrag einreichen?"], (
+                      "Wie lange vor der Sitzung muss ein Ausschussmitglied seinen Antrag einreichen?",
+                      "geschäftsordnung vom rat wo finde ich die",
+                      "kann man als bürger im rat fragen stelen",
+                      "wer leitet ratssitzung"], (
         "Neue Fehlauslöser in echten Fragen — Auslöser in "
         f"council/rules_of_procedure.py::TRIGGERS enger fassen:\n{ziehen}")
 

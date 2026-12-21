@@ -156,10 +156,12 @@ Der Ablauf steht in **[`SCHLEIFE.md`](SCHLEIFE.md)**. Die Bausteine:
   nach einem Verlauf, einer ganzen Sitzung, einem Vergleich über Jahre, im
   Gespräch nach oder gehen von einer falschen Annahme aus. Messen mit `--satz breit` oder `--satz alle`; die 36
   handgebauten Fälle bleiben der Kern (`--satz kern`, Vorgabe).
-- `eval/cases_gold_nutzer.json` — der Nutzersatz (88 Fälle, 31 im Holdout): Leserfragen, von
+- `eval/cases_gold_nutzer.json` — der Nutzersatz (128 Fälle, 43 im Holdout): Leserfragen, von
   der Frage her gebaut statt rückwärts aus einem Beschluss, in der Mischung echter Nutzung
-  (Stand, Geld, Folgefragen, Dokument finden, Behauptung prüfen, Listen, Fehlanzeigen). Von
-  Hand recherchiert, jedes Zitat gegen die Quelle geprüft. Messen mit `--satz nutzer`; der
+  (Stand, Geld, Folgefragen, Widerspruch im Gespräch, Dokument finden, Behauptung prüfen,
+  Listen, Fehlanzeigen, getippte Schreibweisen). 88 von Hand recherchiert, 40 von
+  Modell-Arbeitern entworfen und von einem zweiten unabhängig gegengeprüft; jedes Zitat gegen
+  die Quelle geprüft, der Holdout unabhängig gegengelesen. Messen mit `--satz nutzer`; der
   Satz steckt nicht in `--satz alle`. Mehr: `docs/gold-messbuch.md`, „Der Nutzersatz“.
 - `eval/anlagen_stellen.py bau|miss|miss-alle|zeig` — findet die Suche in einem Gutachten die
   Stelle mit der Antwort? 51 Fragen (`eval/cases_anlagen_stellen.json`): 20 zu den

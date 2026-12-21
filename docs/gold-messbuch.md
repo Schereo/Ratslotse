@@ -1093,6 +1093,163 @@ ist zu rechnen.
 Kosten: 458 Modellaufrufe für 184 Antworten, 0,57 $ (0,31 ct je Antwort); der
 Richter lief über das Abo.
 
+### Holdout gegengelesen, Erweiterung auf 128 Fälle (21.12.2026)
+
+**Der Holdout war nur vom Verfasser geprüft.** Zwei unabhängige Sitzungen
+(Gemini Neon über das Abo, je eine Hälfte der 31 Fälle) haben jeden Fall am
+Bestand zu widerlegen versucht, ohne eine Antwort des Systems zu sehen: 56
+Befunde, davon 46 in Ordnung, fünf zu streng, vier falsch, einer
+missverständlich. Jeder Einwand ist an der Quelle nachgelesen; sieben Fälle
+sind berichtigt:
+
+- zwei Kernfakten ließen nur eine von zwei richtigen Angaben gelten
+  (`haushalt-2026-folge-defizit`, `bahn-klage-2019`);
+- ein vorläufiges statt des amtlichen Ergebnisses
+  (`buergerentscheid-folge-beteiligung`);
+- eine städtische Verordnung, die ein Bundesgesetz inzwischen überholt hat
+  (`lachgas-verbot`);
+- ein Antrag, der überwiesen und nicht vertagt wurde (`rat-september-2026`);
+- eine Aufzählung, die zu wenige Punkte der Tagesordnung zuließ
+  (`sozialausschuss-juni-2026`);
+- eine Punktfrage ohne Markierung (`grundsteuer-c-baugrundstuecke`).
+
+Der Holdout der ersten 88 besteht danach 17 / 16 von 31 statt 12 / 12. Wer
+ältere Holdout-Zahlen daneben legt, vergleicht zwei verschiedene Sätze.
+
+**40 neue Fälle nach Mustern echter Fragen.** Die Muster stammen aus der
+Auswertung oben („Wie echte Nutzer fragen“); kein Wortlaut einer echten Frage
+steht im Satz.
+
+| Muster | Fälle | Inhalt |
+|---|---:|---|
+| Widerspruch im Gespräch | 10 | Die Nachfrage widerspricht der ersten Antwort: viermal irrt der Nutzer, viermal hat er recht (die erste Antwort im Verlauf ist veraltet oder falsch), zweimal lenkt er um |
+| Haushalt in der Tiefe | 9 | Personalkosten, Zuschuss an die VWG, Vergnügungssteuer, Stellenplan, Tiefgarage am Stadtmuseum, Kürzungen bei Kultur, Kredite, Zinsen bis 2030, Gewerbesteuer vor fünf Jahren |
+| Grenzfälle | 9 | drei Fragen außerhalb der Ratsdaten (Polizeistreifen, Öffnungszeiten, Packstationen), drei zu Personen und Ämtern im neuen Rat, drei Kürzel (VA, AAA, HSK) |
+| Schreibweise | 12 | bestehende Fälle so getippt wie echte Fragen: klein, nur Stichworte, Tippfehler, ohne Satzzeichen. Fakten und Holdout-Seite wie die Quelle |
+
+| Art | vorher | jetzt |
+|---|---:|---:|
+| `folge` | 15 | 27 |
+| `pruefen` | 16 | 21 |
+| `stand` | 16 | 18 |
+| `geld` | 11 | 18 |
+| `verfahren` | 5 | 10 |
+| `wer` | 5 | 9 |
+| `fehlanzeige` | 4 | 8 |
+| `liste` | 6 | 6 |
+| `dokument` | 5 | 6 |
+| `sitzung` | 5 | 5 |
+
+43 der 128 liegen im Holdout (12 der neuen). Median weiter acht Wörter, 20
+Fragen nennen ein Jahr, 75 sind Punktfragen.
+
+**Wie die Fälle entstanden.** Je Muster hat ein Modell-Arbeiter (Gemini Neon
+über das Abo, nur öffentliche Ratsdaten) die Fälle am lokalen Abzug entworfen.
+Ein Prüfskript nimmt einen Entwurf nur an, wenn die Form stimmt, jedes Zitat
+wörtlich in seiner Quelle steht, jede Zahl aus einer Abfrage genau einmal
+herauskommt und jeder Beleg auflöst. Danach hat ein zweiter Arbeiter, der den
+ersten nicht kennt, jeden Fall zu widerlegen versucht:
+
+| Muster | in Ordnung | geändert |
+|---|---:|---:|
+| Widerspruch | 8 | 2 |
+| Haushalt | 5 | 5 |
+| Grenzfälle | 8 | 1 |
+
+Jeder Einwand ist vor der Übernahme an der Quelle nachgelesen. Beim Haushalt
+fand die Gegenprüfung am meisten: durchgeleitete Fördermittel als Zahlung der
+VWG an die Stadt gelesen; eine Änderungsliste übersehen, die den Ansatz für
+die Tiefgarage kürzt; „keine Kürzungen bei Kultur“ zu pauschal, einzelne
+bleiben trotz Schutzschirm; ein bereinigter Ist-Wert der Gewerbesteuer
+verworfen; eine Frage ohne Jahr ließ nur den Entwurf 2027 gelten. Ein
+Haushaltsfall entfiel als Dublette eines Widerspruch-Falls.
+
+Nicht im Satz: Fragen mit relativer Zeit („letzte Woche“, „nächste
+Sitzung“), weil sie mit dem Abzug veralten; Fragen nach einer
+Vorlagennummer; Zusammenfassen und Einfacher-Erklären, weil der Richter dafür
+nicht gebaut ist.
+
+**Grundlinie**, dev-Stand vom 21.12.2026 mit eigenem Analyse-Lauf je Lauf
+(#2273), lokal, Richter Gemini Neon über das Abo, zwei Läufe
+(`nutzer3-basis-1` / `-2` über 119 Fälle, `nutzer3-grenz-1` / `-2` über die
+neun Grenzfälle; drei nach dem Lesen berichtigte Fälle aus `nutzer3-korr-*`
+und `nutzer3-korr2-*` eingesetzt):
+
+| Teil | Fälle | bestanden | Abdeckung | Verstöße | Kontext-Recall |
+|---|---:|---:|---:|---:|---:|
+| alle | 128 | **82 / 78** | 55 % / 53 % | 5 / 5 | 114/232 · 119/232 |
+| die ersten 88 | 88 | 55 / 51 | 55 % / 51 % | 5 / 5 | 75/148 · 79/148 |
+| Widerspruch | 10 | 9 / 10 | 66 % / 72 % | 0 / 0 | 19/24 · 19/24 |
+| Haushalt | 9 | 2 / 2 | 31 % / 31 % | 0 / 0 | 10/24 · 10/24 |
+| Grenzfälle | 9 | 5 / 5 | 47 % / 47 % | 0 / 0 | 2/18 · 3/18 |
+| Schreibweise | 12 | 11 / 10 | 73 % / 70 % | 0 / 0 | 8/18 · 8/18 |
+| Optimierung | 85 | 58 / 56 (67 %) | 58 % / 56 % | 3 / 1 | |
+| Holdout | 43 | 24 / 22 (53 %) | 50 % / 47 % | 2 / 4 | |
+
+Die ersten 88 gegen die Grundlinie vom Mittag (52 / 49): Der Holdout steigt
+durch die Berichtigungen von 12 / 12 auf 17 / 16, der Optimierungsteil liegt
+mit 38 / 35 von 57 nach 40 / 37 in der Streuung.
+
+Je Art, beide Läufe zusammen:
+
+| Art | bestanden |
+|---|---:|
+| `fehlanzeige` | 16/16 |
+| `verfahren` | 15/20 (75 %) |
+| `pruefen` | 30/42 (71 %) |
+| `stand` | 24/36 (67 %) |
+| `wer` | 12/18 (67 %) |
+| `folge` | 34/54 (63 %) |
+| `dokument` | 6/12 |
+| `geld` | 15/36 (42 %) |
+| `liste` | 5/12 |
+| `sitzung` | 3/10 |
+
+Verfehlte Fakten der neuen Fälle im Optimierungsteil (beide Läufe): 32 nicht
+gefunden, 15 halb getroffen, 11 weggelassen, fünf hinter dem Schnitt, zwei
+ohne Material. Belege der neuen Fälle im Prompt, je Lauf: Beschlüsse 15 von
+24, Vorlagen 17 bis 18 von 40, Pressemitteilungen 7 von 18.
+
+**Was die neuen Fälle zeigen** (Durchfaller von Hand gelesen, nur
+Optimierung):
+
+- **Widerspruch hält.** 19 von 20. Das System bleibt bei einer richtigen
+  Antwort, wenn der Nutzer irrt, und berichtigt eine veraltete, wenn er recht
+  hat. Der eine Durchfaller weist den Einwand zurück, lässt aber die
+  Verlängerung des Sanierungsgebiets bis 2033 weg.
+- **Schreibweise kostet nichts.** Die zwölf getippten Fassungen bestehen
+  11 / 10, ihre zwölf Quellen 10 / 8. Stichworte, Kleinschreibung und
+  Tippfehler ändern das Ergebnis nicht messbar.
+- **Der Haushalt in der Tiefe kommt nicht an** (4 von 18). Zu den
+  Personalkosten: „Eine verlässliche Gesamtsumme habe ich nicht gefunden“,
+  genannt werden Stellenzahlen; die Summe steht im Vorbericht und im
+  Ergebnishaushalt. Zum Zuschuss an die VWG kommt der Ansatz 2025 aus dem
+  Jahresabschluss, nicht der Plan 2026 oder der Entwurf 2027. Zu den Zinsen
+  bis 2030: „nicht gefunden“. Zu den Kürzungen bei Kultur antwortet ein Lauf
+  „Ja“ und belegt das mit einem Protokoll aus der Haushaltsberatung des
+  Vorjahres; die Pressemitteilung zum Schutzschirm ist nicht im Prompt.
+- **Wer sitzt wo im neuen Rat.** Die Ausschüsse einer Ratsfrau: „nicht
+  gefunden“. Die Besetzung steht in den Anlagen der Besetzungsvorlagen und
+  im Protokoll der konstituierenden Sitzung; im Prompt war keiner der vier
+  Belege.
+- **Kürzel.** HSK wird aufgelöst. Zum VA findet die Antwort
+  einzelne Beschlüsse über Zuständigkeiten, aber weder die Geschäftsordnung
+  noch die Aufgabe des Ausschusses („Dazu habe ich nur wenig gefunden“).
+- **Außerhalb der Ratsdaten** sagt das System in allen sechs Antworten, dass
+  es nichts gefunden hat, und erfindet nichts.
+
+**Korrigiert nach dem Lesen** (zwei Kernfakten, danach zweimal nachgemessen):
+
+- HSK: Der Kernfakt verlangte den gesetzlichen Anlass; gefragt ist, was das
+  Kürzel heißt. Es genügt, wozu das Konzept dient; der Fall ist Punktfrage.
+- Katzenverordnung (Quelle und getippte Fassung): Das Jahr 2011 ist nicht
+  mehr verlangt; eine Antwort mit Beschluss und Beleg, aber ohne Jahr, fiel
+  daran durch.
+
+Kosten: 788 Modellaufrufe für 264 Antworten, 0,95 $ (0,36 ct je Antwort; die
+Analyse rechnet jetzt jeder Lauf selbst). Richter, Entwürfe und
+Gegenprüfungen liefen über das Abo.
+
 ## Stellen in Anlagen finden (21.12.2026)
 
 Frage dahinter: Findet „Frag den Rat“ in einem Gutachten die Stelle, an der
