@@ -1805,7 +1805,8 @@ def haushalt_uebersicht(
                                    for h in store.get_herkunft(sorted(_herkunft_ids(daten)))}
         return daten
 
-    cache_key = (tuple(sorted(gewuenscht)), sub_budget_item)
+    sub_key = (sub_budget_item.strip() or None) if (sub_budget_item and (not gewuenscht or "income_statement" in gewuenscht)) else None
+    cache_key = (tuple(sorted(gewuenscht)), sub_key)
     return response_cache.cached_json(
         "council.budget", [store], BudgetOverview, _build_budget, key=cache_key, maxsize=16
     )

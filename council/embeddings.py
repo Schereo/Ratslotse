@@ -10,6 +10,7 @@ Install for the backfill: ``pip install fastembed``.
 """
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import threading
@@ -87,18 +88,19 @@ def _stream_vectors(count: int, rows_iter) -> tuple[list[Any], np.ndarray]:
     mat: np.ndarray | None = None
     idx = 0
     dim = 0
-    for item_id, blob in rows_iter:
-        vec = np.frombuffer(blob, dtype="float32")
-        if mat is None:
-            dim = int(vec.shape[0])
-            mat = np.empty((max(count, 1), dim), dtype="float32")
-        elif idx >= mat.shape[0]:
-            grown = np.empty((max(mat.shape[0] * 2, idx + 1), dim), dtype="float32")
-            grown[:idx] = mat[:idx]
-            mat = grown
-        mat[idx] = vec
-        ids.append(item_id)
-        idx += 1
+    with contextlib.closing(rows_iter):
+        for item_id, blob in rows_iter:
+            vec = np.frombuffer(blob, dtype="float32")
+            if mat is None:
+                dim = int(vec.shape[0])
+                mat = np.empty((max(count, 1), dim), dtype="float32")
+            elif idx >= mat.shape[0]:
+                grown = np.empty((max(mat.shape[0] * 2, idx + 1), dim), dtype="float32")
+                grown[:idx] = mat[:idx]
+                mat = grown
+            mat[idx] = vec
+            ids.append(item_id)
+            idx += 1
     if mat is None or idx == 0:
         return [], np.zeros((0, 0), dtype="float32")
     if idx < mat.shape[0]:
@@ -115,25 +117,26 @@ def _stream_chunk_vectors(count: int, rows_iter) -> tuple[list[Any], np.ndarray,
     mat: np.ndarray | None = None
     idx = 0
     dim = 0
-    for item_id, chunk_idx, blob in rows_iter:
-        vec = np.frombuffer(blob, dtype="float32")
-        if mat is None or chunk_idxs is None:
-            dim = int(vec.shape[0])
-            cap = max(count, 1)
-            mat = np.empty((cap, dim), dtype="float32")
-            chunk_idxs = np.empty(cap, dtype="int32")
-        elif idx >= mat.shape[0]:
-            new_cap = max(mat.shape[0] * 2, idx + 1)
-            grown_mat = np.empty((new_cap, dim), dtype="float32")
-            grown_mat[:idx] = mat[:idx]
-            mat = grown_mat
-            grown_idx = np.empty(new_cap, dtype="int32")
-            grown_idx[:idx] = chunk_idxs[:idx]
-            chunk_idxs = grown_idx
-        mat[idx] = vec
-        chunk_idxs[idx] = int(chunk_idx)
-        ids.append(item_id)
-        idx += 1
+    with contextlib.closing(rows_iter):
+        for item_id, chunk_idx, blob in rows_iter:
+            vec = np.frombuffer(blob, dtype="float32")
+            if mat is None or chunk_idxs is None:
+                dim = int(vec.shape[0])
+                cap = max(count, 1)
+                mat = np.empty((cap, dim), dtype="float32")
+                chunk_idxs = np.empty(cap, dtype="int32")
+            elif idx >= mat.shape[0]:
+                new_cap = max(mat.shape[0] * 2, idx + 1)
+                grown_mat = np.empty((new_cap, dim), dtype="float32")
+                grown_mat[:idx] = mat[:idx]
+                mat = grown_mat
+                grown_idx = np.empty(new_cap, dtype="int32")
+                grown_idx[:idx] = chunk_idxs[:idx]
+                chunk_idxs = grown_idx
+            mat[idx] = vec
+            chunk_idxs[idx] = int(chunk_idx)
+            ids.append(item_id)
+            idx += 1
     if mat is None or chunk_idxs is None or idx == 0:
         return [], np.zeros(0, dtype="int32"), np.zeros((0, 0), dtype="float32")
     if idx < mat.shape[0]:
@@ -142,7 +145,7 @@ def _stream_chunk_vectors(count: int, rows_iter) -> tuple[list[Any], np.ndarray,
 
 
 def _is_legacy_texts(second: object) -> bool:
-    return isinstance(second, list) and (not second or isinstance(second[0], str))
+    return not hasattr(second, "dtype")
 
 
 def _matrix(store):
@@ -1169,13 +1172,20 @@ def _wb_daten(store, ids: list[int]):
     (0 = unbekannt), gleich geordnet wie ``_wb_matrix`` und wie sie gecacht."""
     global _wb_daten_cache
     version = store.wortbeitraege_embeddings_version()
-    if _wb_daten_cache is None or _wb_daten_cache[0] != version:
+    cache = _wb_daten_cache
+    if cache is not None and cache[0] == version:
+        return cache[1]
+    with _matrix_locks["wb_daten"]:
+        cache = _wb_daten_cache
+        if cache is not None and cache[0] == version:
+            return cache[1]
         import numpy as np
 
         daten = store.wortbeitraege_sitzungsdaten()
-        _wb_daten_cache = (version, np.array(
-            [int((daten.get(i) or "0").replace("-", "")[:8]) for i in ids], dtype="int32"))
-    return _wb_daten_cache[1]
+        arr = np.array(
+            [int((daten.get(i) or "0").replace("-", "")[:8]) for i in ids], dtype="int32")
+        _wb_daten_cache = (version, arr)
+        return arr
 
 
 def search_wortbeitraege(store, query: str, expanded: str, top_k: int = 4,
