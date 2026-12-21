@@ -12,6 +12,9 @@ Three things here are expensive when they break silently:
   reason switched off.
 * **Foreign text in the mail**: the entries are model output written from a
   transcript; unescaped, a tag in them becomes part of the mail.
+* **The window on "Heute"** (``latest_session_report``): the card shows the
+  report of the latest session and none that is older than the window — a
+  month-old report on top of "Heute" reads as last night's.
 
 The models are stubbed. What they really write is read by hand and measured
 with seeded errors (``docs-site/…/sitzungen.md``, "Bericht vom Abend").
@@ -22,6 +25,7 @@ import pytest
 
 from council import session_highlight as sh
 from council import session_highlight_mail as mail
+from council import session_report
 from council.scraper import AgendaItem, CouncilSession
 from council.store import CouncilStore
 from kern import notify
@@ -194,3 +198,28 @@ def test_the_mail_escapes_what_the_model_wrote_and_carries_the_counted_votes(sto
     first, second = html.index("Müllgebühren</b>"), html.index("Radweg</b>")
     assert first < html.index("Angenommen") < html.index("5 dagegen · 9 Enthaltungen") < second
     assert second < html.index("Abgelehnt")
+
+
+# ------------------------------------------------------------ the page
+
+def test_heute_reads_the_latest_report_and_none_before_the_window(stores):
+    council, _ = stores
+    _report(council)
+    assert council.latest_session_report("2026-12-01") is None
+    found = council.latest_session_report("2026-11-30")
+    assert (found["ksinr"], found["committee"], found["session_date"]) == (4712, "Rat", "2026-11-30")
+    assert [p["label"] for p in found["items"]] == [label for _, label, _ in GOOD]
+
+    council.save_session(CouncilSession(4715, "Rat", "2026-12-21", "18:00", "PFL", agenda_items=[]))
+    council.save_session_report(4715, "Haushalt beschlossen", [], sh.VERSION, sh.MODEL)
+    assert council.latest_session_report("2026-11-30")["ksinr"] == 4715
+
+
+@pytest.mark.parametrize("text, parties", [
+    ("Die SPD-Fraktion und die Grünen stimmten zu, Volt nicht.", ["SPD", "Grünen", "Volt"]),
+    ("Das Voltmeter an der linken Spur misst für Oldenburg.", []),
+])
+def test_party_names_are_cut_out_and_the_parts_stay_the_text(text, parties):
+    parts = session_report.party_parts(text)
+    assert "".join(p["text"] for p in parts) == text
+    assert [p["text"] for p in parts if p["party"]] == parties

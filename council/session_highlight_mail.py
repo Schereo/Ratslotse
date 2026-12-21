@@ -1,11 +1,12 @@
 """The evening report of a council session as a notification: mail and push.
 
 Nothing is written here, only set: the texts come checked from
-``council/session_highlight.py``. The mail carries both versions — the chosen
-entries on top ("Das Wichtigste"), every other entry below in agenda order
-("Weitere Punkte") — and what only the code knows: items that were decided
-but have no entry (the fact check struck it, or the draft left it out), and
-items the council took off the agenda that evening.
+``council/session_highlight.py``, and what stands where comes from
+``session_report.layout`` — the card on "Heute" reads the same layout. The
+mail carries both versions — the chosen entries on top ("Das Wichtigste"),
+every other entry below in agenda order ("Weitere Punkte") — and what only the
+code knows: items that were decided but have no entry, and items the council
+took off the agenda that evening.
 
 **What was decided is marked, not only told** (Tim, 21.12.2026: "besser
 markieren, was angenommen wurde und was nicht"). Every entry whose item has a
@@ -28,19 +29,12 @@ make the mail longer without saying more.
 """
 from __future__ import annotations
 
-import re
 from html import escape
 
 from kern import digest_email, notify
 
-from . import ris, session_highlight, tagesordnung_mail, videos
+from . import live_agenda, ris, session_highlight, session_report, tagesordnung_mail
 from .ergebnisse import VOTE_WORT, datum_lang, sitzung_href
-
-#: The suffix the council information system puts on a title ("- Beschluss",
-#: "- Berichtsantrag") and the origin in brackets ("(FDP-Fraktion vom
-#: 12.11.2026)"). Neither helps in a list of what was not dealt with.
-_TITLE_TAIL = re.compile(r"\s+-\s+[\wäöüÄÖÜß]+$")
-_TITLE_ORIGIN = re.compile(r"\s*\([^()]*\bvom \d{2}\.\d{2}\.\d{4}\)")
 
 #: The grey of the quiet lines, as in ``kern.digest_email``.
 _GREY = "#64748b"
@@ -58,42 +52,9 @@ _RESULT: dict[str, tuple[str, str, str, str, str]] = {
     "removed": ("Abgesetzt", "#f1f5f9", "#e2e8f0", "#64748b", "#94a3b8"),
     "withdrawn": ("Zurückgezogen", "#f1f5f9", "#e2e8f0", "#64748b", "#94a3b8"),
 }
-#: Party → dot colour, in the spelling a text uses. The dots of the design
-#: language (DESIGNSPRACHE.md, "Parteifarben") as in ``parteiDot``
-#: (``components/qa-bausteine.tsx``); a group without a brand colour gets the
-#: neutral dot. "Für Oldenburg" is left out on purpose: in a transcript text
-#: it is as often the city as the group. Case matters — "die linke Spur" is
-#: no party.
-_PARTIES: tuple[tuple[str, str], ...] = (
-    (r"Bündnis 90/Die Grünen|Grünen?", "#3d8f29"),
-    (r"(?:Die )?Linken?", "#e6007e"),
-    (r"SPD", "#e3000f"),
-    (r"CDU", "#1a1a1a"),
-    (r"BSW", "#7d254f"),
-    (r"AfD", "#009ee0"),
-    (r"Volt", "#502379"),
-    (r"FDP", "#ffe000"),
-    (r"Zukunft Oldenburg", "#94a5b8"),
-)
-#: Not inside a word on the left, and no lower-case letter on the right
-#: ("SPD-Fraktion" yes, "Voltmeter" no).
-_PARTY = re.compile(
-    r"(?<![\wäöüÄÖÜß])(?:" + "|".join(f"(?P<p{i}>{pattern})" for i, (pattern, _) in enumerate(_PARTIES))
-    + r")(?![a-zäöüß])")
 #: Yellow on white needs an edge (the inset ring of the design language; a
 #: border, because mail clients drop ``box-shadow``).
 _LIGHT = {"#ffe000"}
-
-#: What the live reading of the agenda calls a change → the outcome above.
-_CHANGE = {"abgesetzt": "removed", "vertagt": "postponed", "zurückgezogen": "withdrawn"}
-
-
-def short_title(title: str | None, limit: int = 90) -> str:
-    """An agenda title without its tail, cut at a word."""
-    t = _TITLE_ORIGIN.sub("", _TITLE_TAIL.sub("", " ".join((title or "").split())))
-    if len(t) <= limit:
-        return t
-    return t[:limit].rsplit(" ", 1)[0].rstrip(" ,;:–-") + " …"
 
 
 def _votes(r: dict) -> str:
@@ -122,12 +83,12 @@ def marker(outcome: str, detail: str = "", *, filled: bool) -> str:
 def parties_marked(escaped: str) -> str:
     """Put the party's dot before every party name in an already escaped
     text."""
-    def dot(m: re.Match) -> str:
-        colour = next(c for i, (_, c) in enumerate(_PARTIES) if m.group(f"p{i}"))
+    def dot(m) -> str:
+        colour = session_report.party_colour(m)
         size, edge = ("6px", "border:1px solid rgba(0,0,0,.2);") if colour in _LIGHT else ("8px", "")
         return (f"<span style='display:inline-block;width:{size};height:{size};border-radius:9999px;"
                 f"background:{colour};{edge}margin-right:4px;vertical-align:1px'></span>{m.group(0)}")
-    return _PARTY.sub(dot, escaped)
+    return session_report.PARTY.sub(dot, escaped)
 
 
 def _entry(ksinr: int, mark: str, head: str, text: str, result: dict | None, *, filled: bool) -> str:
@@ -166,61 +127,36 @@ def compose(session: dict, report: dict, agenda: list[dict], results: list[dict]
     mail came.
     """
     ksinr = int(session["ksinr"])
-    public = {videos.strip_prefix(a["item_number"]): a for a in agenda if a.get("is_public")}
+    view = session_report.layout(report, agenda, results, changes)
 
-    def mark(nr: str) -> str:
-        return public[nr]["item_number"] if nr in public else nr
-
-    result = {r["item_number"]: r for r in results}
-    items = [p for p in report["items"] if p["item_number"] in public]
-    chosen = sorted((p for p in items if p.get("rank")), key=lambda p: p["rank"])
-    rest = [p for p in items if not p.get("rank")]
-    headline = report.get("headline") or " und ".join(p["label"] for p in chosen[:2] if p.get("label"))
-
-    def head(p: dict) -> str:
-        return p.get("label") or short_title(public[p["item_number"]]["title"])
+    def entries(rows: list[dict], *, filled: bool) -> str:
+        return "".join(_entry(ksinr, e["item_number"], e["label"], e["text"], e.get("result"), filled=filled)
+                       for e in rows)
 
     parts = [
-        f"<div style='font-size:19px;font-weight:700;line-height:1.3'>{escape(headline)}</div>",
+        f"<div style='font-size:19px;font-weight:700;line-height:1.3'>{escape(view['headline'])}</div>",
         digest_email.meta(f"{session['committee']} · {datum_lang(session['session_date'])}"),
         notice(),
         digest_email.abschnitt("Das Wichtigste"),
-        "".join(_entry(ksinr, mark(p["item_number"]), head(p), p["text"], result.get(p["item_number"]),
-                       filled=True) for p in chosen),
+        entries(view["chosen"], filled=True),
     ]
-
-    # Decided, but without an entry: say at least that, from the result alone.
-    # Routine (quorum, minutes) has no sentence in the agenda either and stays out.
-    written = {p["item_number"] for p in items}
-    changed = {videos.strip_prefix(c["item_number"]) for c in changes}
-    bare = [nr for nr in result if nr in public and nr not in written and nr not in changed
-            and (public[nr].get("summary") or public[nr].get("social_text"))]
-    lower = sorted(
-        [(p["item_number"], head(p), p["text"]) for p in rest]
-        + [(nr, short_title(public[nr]["title"]), session_highlight.result_sentence(result[nr])) for nr in bare],
-        key=lambda e: session_highlight._order(e[0]))
-    if lower:
-        parts.append(digest_email.abschnitt("Weitere Punkte", str(len(lower))))
-        parts.append("".join(_entry(ksinr, mark(nr), title, text, result.get(nr), filled=False)
-                             for nr, title, text in lower))
-
-    off = [c for c in changes if videos.strip_prefix(c["item_number"]) in public
-           and videos.strip_prefix(c["item_number"]) not in written]
-    if off:
-        off.sort(key=lambda c: session_highlight._order(videos.strip_prefix(c["item_number"])))
-        parts.append(digest_email.abschnitt("Nicht behandelt", str(len(off))))
+    if view["more"]:
+        parts.append(digest_email.abschnitt("Weitere Punkte", str(len(view["more"]))))
+        parts.append(entries(view["more"], filled=False))
+    if view["off"]:
+        parts.append(digest_email.abschnitt("Nicht behandelt", str(len(view["off"]))))
         parts.append("".join(
-            f"<div style='margin:0 0 10px'>{marker(_CHANGE.get(str(c['change']), 'removed'), filled=False)}\n"
-            f"{escape(short_title(public[videos.strip_prefix(c['item_number'])]['title']))}</div>"
-            for c in off))
+            f"<div style='margin:0 0 10px'>"
+            f"{marker(live_agenda.OUTCOME.get(str(o['change']['change']), 'removed'), filled=False)}\n"
+            f"{escape(o['title'])}</div>" for o in view["off"]))
 
     parts.append(digest_email.knopf(sitzung_href(ksinr), "Zur Sitzung"))
     parts.append(digest_email.nebenlink(ris.session_url(ksinr), "Im Ratsinformationssystem öffnen"))
     if subscribed:
         parts.append(digest_email.gremium_abo_begruendung(str(session["committee"])))
 
-    title = f"Aus dem {session['committee']}: {headline}"
-    push = " ".join(f"{head(p)}: {p['text']}" for p in chosen)
+    title = f"Aus dem {session['committee']}: {view['headline']}"
+    push = " ".join(f"{e['label']}: {e['text']}" for e in view["chosen"])
     # No line breaks between the blocks: the shell renders with white-space:pre-wrap.
     return title, "".join(parts), sitzung_href(ksinr), push if len(push) <= 180 else push[:179].rstrip() + "…"
 

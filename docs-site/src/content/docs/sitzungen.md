@@ -479,6 +479,15 @@ bekommt den Bericht als Meldung (`n9_session_report`,
 `council/session_highlight_mail.py`): bei einem Sitzungsende vor 21 Uhr am
 selben Abend, sonst am Morgen danach.
 
+Auf „Heute“ steht derselbe Bericht als Karte „Aus dem Rat“
+(`GET /council/session-report`, `components/sitzungsbericht-widget.tsx`),
+solange die Sitzung höchstens sieben Tage zurückliegt: oben die Kurzfassung,
+hinter „Weitere Punkte“ die Langfassung und was an dem Abend von der
+Tagesordnung genommen wurde. Mail und Karte lesen dieselbe Aufteilung
+(`council/session_report.py`), auch die Stellen, an denen im Text ein
+Parteiname steht. Die Ergebnisse tragen auf der Karte den gestrichelten Chip
+der Sitzungsseite, die Überschrift den KI-Stern.
+
 Vier Stufen, alle auf `COUNCIL_SESSION_HIGHLIGHT_MODEL`:
 
 1. **Entwurf.** Ein Aufruf liest den ganzen Abend: Tagesordnung, vorläufige
