@@ -14,14 +14,21 @@ sudo bash /home/<user>/app/deploy/ml/einrichten.sh /home/<user>/app --neustart
 
 Das Skript:
 
-1. installiert und startet `ratslotse-ml.service` (`--preload`, Unix-Socket
+1. legt in der Host-`.env` `ML_SERVICE_TOKEN` (Host: Prod-API, Cron) und
+   `ML_SERVICE_TOKEN_DEV` (Dev-Container) an, wenn sie fehlen,
+2. installiert und startet `ratslotse-ml.service` (`--preload`, Unix-Socket
    `/run/ratslotse-ml/ml.sock`, Rechte `0660`),
-2. wartet auf `GET /health` über den Socket,
-3. hinterlegt `/etc/sudoers.d/ratslotse-ml` (`visudo`-geprüft),
-4. setzt `ML_SERVICE_URL=unix:///run/ratslotse-ml/ml.sock` in der Host-`.env`,
-5. teilt den Socket per Incus-`proxy`-Device mit dem Container `dev` und setzt
-   dort `ML_SERVICE_URL` sowie `ML_CALLER=dev`,
-6. startet mit `--neustart` die jeweils aktive API-Farbe auf Prod und Dev neu.
+3. wartet auf `GET /health` über den Socket und bricht ab, wenn der Dienst
+   nicht `"auth": "token"` meldet,
+4. hinterlegt `/etc/sudoers.d/ratslotse-ml` (`visudo`-geprüft),
+5. setzt `ML_SERVICE_URL=unix:///run/ratslotse-ml/ml.sock` in der Host-`.env`,
+6. teilt den Socket per Incus-`proxy`-Device mit dem Container `dev` und setzt
+   dort `ML_SERVICE_URL`, `ML_CALLER=dev` und als `ML_SERVICE_TOKEN` das
+   Dev-Token,
+7. startet mit `--neustart` die jeweils aktive API-Farbe auf Prod und Dev neu —
+   ohne Neustart kennen laufende APIs ein neues Token nicht und rechnen lokal.
+
+Das Skript lässt sich wiederholen; vorhandene Tokens bleiben.
 
 ## Rückbau
 
@@ -32,6 +39,20 @@ sudo bash /home/<user>/app/deploy/ml/einrichten.sh /home/<user>/app --rueckbau
 Fällt der Dienst im Betrieb aus, protokolliert `council/ml_client.py` eine
 gedrosselte Warnung und die Aufrufer fallen automatisch auf die lokale
 Inferenz zurück.
+
+## Wer fragt: Token statt Header
+
+Der Dienst erkennt den Aufrufer am Bearer-Token. Das Dev-Token wird immer als
+`dev` bedient, gleich was im Header `X-ML-Caller` steht; mit dem Host-Token
+darf der Header die eigene Priorität nur senken (`cron`), ein unbekannter Wert
+zählt als `cron`. Ist kein Token gesetzt, antworten `/embed` und `/rerank` mit
+503, die Modelle werden nicht geladen, und `/health` meldet `"auth": "missing"`
+— der Dienst läuft weiter, damit systemd ihn nicht im Takt neu startet.
+`--allow-unauthenticated` schaltet das ab und ist nur für lokale Versuche da.
+
+Hintergrund: Der Dev-Container teilt den Socket und fährt Probe-Deploys
+beliebiger Zweige. Bis 12/2026 genügte dort `X-ML-Caller: prod`, um vor der
+Prod-API bedient zu werden und den größeren Text-Deckel zu bekommen.
 
 ## Priorisierung
 

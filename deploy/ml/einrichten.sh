@@ -107,9 +107,26 @@ port_aus_env() {
   sed -n "s/^$2=//p" "/etc/ratslotse/$1.env" | tail -1
 }
 
+env_lesen() {  # DATEI SCHLUESSEL
+  sed -n "s/^$2=//p" "$1" | tail -1
+}
+
+# Vorhandenes Token behalten, sonst ein neues erzeugen. Der Dienst erkennt den
+# Aufrufer am Token, nicht am Header X-ML-Caller (council/ml_server.py).
+token_sichern() {  # SCHLUESSEL
+  local wert
+  wert=$(env_lesen "$app/.env" "$1")
+  if [ -z "$wert" ]; then
+    wert=$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')
+    env_setzen "$app/.env" "$1" "$wert"
+    echo "Neues $1 in der Host-.env." >&2
+  fi
+  printf '%s' "$wert"
+}
+
 if [ "$modus" = "--rueckbau" ]; then
   echo "Rückbau: ratslotse-ml wird entfernt..."
-  env_loeschen "$app/.env" ML_SERVICE_URL
+  env_loeschen "$app/.env" ML_SERVICE_URL ML_SERVICE_TOKEN ML_SERVICE_TOKEN_DEV
   if incus_dev_aktiv; then
     incus exec "$dev_container" -- python3 -c "
 import os
@@ -117,7 +134,7 @@ from pathlib import Path
 p = Path('$app/.env')
 if p.is_file():
     st = p.stat()
-    lines = [l for l in p.read_text(encoding='utf-8').splitlines() if not l.startswith(('ML_SERVICE_URL=', 'ML_CALLER='))]
+    lines = [l for l in p.read_text(encoding='utf-8').splitlines() if not l.startswith(('ML_SERVICE_URL=', 'ML_CALLER=', 'ML_SERVICE_TOKEN='))]
     tmp = p.with_name('.' + p.name + '.mltmp')
     tmp.write_text('\n'.join(lines) + ('\n' if lines else ''), encoding='utf-8')
     os.chown(tmp, st.st_uid, st.st_gid)
@@ -141,6 +158,12 @@ if [ "$modus" != "einrichten" ] && [ "$modus" != "--neustart" ]; then
   exit 1
 fi
 
+# --- Tokens (vor dem Start: die Unit liest die Host-.env) -----------------
+# Eines für den Host (Prod-API, Cron), eines für den Dev-Container. Ohne Token
+# bedient der Dienst nichts (503), die Clients rechnen dann lokal.
+token_sichern ML_SERVICE_TOKEN >/dev/null
+dev_token=$(token_sichern ML_SERVICE_TOKEN_DEV)
+
 # --- Unit & Dienst ---------------------------------------------------------
 sed "s#<user>#$nutzer#g" "$quelle/$unit" > "/etc/systemd/system/$unit"
 systemctl daemon-reload
@@ -151,6 +174,10 @@ echo "Warte auf $sock/health (bis zu 90 s)..."
 if ! warte_socket "$sock" 90; then
   echo "FEHLER: ratslotse-ml antwortet nicht auf $sock." >&2
   systemctl status --no-pager "$unit" >&2 || true
+  exit 1
+fi
+if ! curl -sf --unix-socket "$sock" --max-time 3 http://localhost/health | grep -q '"auth": "token"'; then
+  echo "FEHLER: ratslotse-ml läuft ohne Token (/health meldet nicht auth=token)." >&2
   exit 1
 fi
 echo "ratslotse-ml ist bereit."
@@ -196,7 +223,7 @@ if not p.is_file():
     raise SystemExit('Dev-.env fehlt: ' + str(p))
 st = p.stat()
 lines = p.read_text(encoding='utf-8').splitlines()
-updates = {'ML_SERVICE_URL': 'unix://$sock', 'ML_CALLER': 'dev'}
+updates = {'ML_SERVICE_URL': 'unix://$sock', 'ML_CALLER': 'dev', 'ML_SERVICE_TOKEN': '$dev_token'}
 seen = set()
 out = []
 for line in lines:
@@ -220,7 +247,7 @@ os.replace(tmp, p)
     echo "FEHLER: Container '$dev_container' erreicht $sock nicht." >&2
     exit 1
   fi
-  echo "Incus-Container '$dev_container' nutzt denselben Socket (ML_CALLER=dev)."
+  echo "Incus-Container '$dev_container' nutzt denselben Socket (eigenes Token, immer Priorität dev)."
 fi
 
 # --- Optionaler Neustart der aktiven API-Farben ----------------------------
@@ -252,4 +279,7 @@ if [ "$modus" = "--neustart" ]; then
   fi
 fi
 
+if [ "$modus" != "--neustart" ]; then
+  echo "Hinweis: Laufende API-Prozesse kennen ein neues Token erst nach einem Neustart (--neustart); bis dahin rechnen sie lokal."
+fi
 echo "Fertig."
