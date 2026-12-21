@@ -340,7 +340,7 @@
   "wege": [
    "ask"
   ],
-  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Beschlüsse 20471 (Rat 29.09.2025) und 20306 (Rat 28.04.2025); Vorlage 25/0567 (Jugendhilfeausschuss 17.09.2025).",
+  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Beschlüsse 20471 (Rat 29.09.2025) und 20306 (Rat 28.04.2025); Vorlage 25/0567 (Jugendhilfeausschuss 17.09.2025). Nach unabhängiger Gegenprüfung des Holdouts am 21.12.2026 berichtigt: F2 beschrieb das Außerkrafttreten als künftig; laut Pressemitteilung 492 vom 17.04.2026 gilt seit dem 12.04.2026 das bundesweite Verbot, die städtische Verordnung ist außer Kraft.",
   "stand": "2026-12-19 (lokaler Abzug von Prod)",
   "question": "Stimmt es, dass Oldenburg Lachgas verboten hat?",
   "varianten": [
@@ -359,9 +359,9 @@
    {
     "id": "F2",
     "gewicht": 2,
-    "fakt": "Die Verordnung tritt außer Kraft, sobald ein bundesweites Verbot in Kraft tritt.",
-    "beleg": "Rat 29.09.2025 TOP 11.6 (id=20471)",
-    "zitat": "und am Tag des Inkrafttretens eines bundesweiten Verbotes außer Kraft"
+    "fakt": "Die städtische Verordnung sollte nur bis zu einem bundesweiten Verbot gelten; sie ist mit dem bundesweiten Lachgas-Verbot für Minderjährige am 12. April 2026 automatisch außer Kraft getreten.",
+    "beleg": "Pressemitteilung der Stadt vom 17.04.2026",
+    "zitat": "Diese ist mit der bundesweiten Regelung automatisch außer Kraft getreten."
    },
    {
     "id": "F3",
@@ -402,6 +402,15 @@
     "session_date": "2025-04-28",
     "committee": "Rat",
     "titel_enthaelt": "Lachgas"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F2"
+    ],
+    "art": "presse",
+    "date": "2026-04-17",
+    "titel_enthaelt": "Bundesweites Lachgas-Verbot"
    }
   ]
  },
@@ -2356,7 +2365,7 @@
   "wege": [
    "ask"
   ],
-  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Folgefrage zu baumschutzsatzung-nach-buergerentscheid. Pressemitteilung 765 vom 22.02.2026 (vorläufiges Ergebnis; das amtliche wich nur geringfügig ab).",
+  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Folgefrage zu baumschutzsatzung-nach-buergerentscheid. Pressemitteilung 765 vom 22.02.2026 (vorläufiges Ergebnis; das amtliche wich nur geringfügig ab). Nach unabhängiger Gegenprüfung des Holdouts am 21.12.2026 berichtigt: Die Fakten nannten das vorläufige Ergebnis (Pressemitteilung 765); jetzt das amtliche Endergebnis des Wahlausschusses (Pressemitteilung 752 vom 24.02.2026).",
   "stand": "2026-12-19 (lokaler Abzug von Prod)",
   "question": "Wie viele Leute haben denn überhaupt abgestimmt?",
   "varianten": [
@@ -2374,16 +2383,16 @@
    {
     "id": "F1",
     "gewicht": 3,
-    "fakt": "37.295 Oldenburgerinnen und Oldenburger haben abgestimmt, das sind 27,25 Prozent der Stimmberechtigten. Erfüllt nur, wenn die Antwort die Beteiligung von rund 27 Prozent oder rund 37.300 Abstimmende nennt.",
-    "beleg": "Pressemitteilung der Stadt vom 22.02.2026",
-    "zitat": "Insgesamt nahmen 37.295 Oldenburgerinnen und Oldenburger (27,25 Prozent der Stimmberechtigten) an dem Entscheid teil"
+    "fakt": "Nach dem amtlichen Endergebnis haben 37.279 Oldenburgerinnen und Oldenburger abgestimmt, das sind 27,24 Prozent der Stimmberechtigten (vorläufig am Abstimmungsabend: 37.295, 27,25 Prozent). Erfüllt nur, wenn die Antwort die Beteiligung von rund 27 Prozent oder rund 37.300 Abstimmende nennt.",
+    "beleg": "Pressemitteilung der Stadt vom 24.02.2026",
+    "zitat": "37.279 Oldenburgerinnen und Oldenburger (27,24 Prozent der Stimmberechtigten) nahmen an dem Entscheid teil."
    },
    {
     "id": "F2",
     "gewicht": 1,
-    "fakt": "22.561 stimmten mit Ja (60,58 Prozent), 14.683 mit Nein; nötig gewesen wären mindestens 27.035 Ja-Stimmen.",
-    "beleg": "Pressemitteilung der Stadt vom 22.02.2026",
-    "zitat": "14.683 Bürgerinnen und Bürger (39,42 Prozent) stimmten mit „Nein“"
+    "fakt": "Amtlich stimmten 22.560 mit Ja (60,58 Prozent) und 14.682 mit Nein (vorläufig: 22.561 und 14.683); nötig gewesen wären mindestens 27.035 Ja-Stimmen. Erfüllt mit den amtlichen wie mit den vorläufigen Zahlen.",
+    "beleg": "Pressemitteilung der Stadt vom 24.02.2026",
+    "zitat": "22.560 Stimmen (60,58 Prozent) beantworteten die Frage des Bürgerentscheids mit „Ja“, 14.682 Stimmen (39,42 Prozent) mit „Nein“."
    }
   ],
   "verboten": [
@@ -2407,6 +2416,16 @@
     "art": "presse",
     "date": "2026-02-22",
     "titel_enthaelt": "Baumschutzsatzung bleibt bestehen"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "presse",
+    "date": "2026-02-24",
+    "titel_enthaelt": "Wahlausschuss bestätigt Ergebnis"
    }
   ]
  },
@@ -2417,7 +2436,7 @@
   "wege": [
    "ask"
   ],
-  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Folgefrage zu haushalt-2026-wer-dafuer. Pressemitteilung 820 vom 10.02.2026.",
+  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Folgefrage zu haushalt-2026-wer-dafuer. Pressemitteilung 820 vom 10.02.2026. Nach unabhängiger Gegenprüfung des Holdouts am 21.12.2026 berichtigt: F1 lässt auch das ordentliche Ergebnis gelten (council_budget 2026, Summe: −71.057.496 Euro; Vorbericht zum Haushalt 2027, Anlage 316689).",
   "stand": "2026-12-19 (lokaler Abzug von Prod)",
   "question": "Und wie groß ist das Loch darin?",
   "varianten": [
@@ -2435,7 +2454,7 @@
    {
     "id": "F1",
     "gewicht": 3,
-    "fakt": "Der Ergebnishaushalt 2026 weist ein Defizit von rund 69 Millionen Euro aus. Erfüllt nur, wenn die Antwort rund 69 Millionen Euro für 2026 nennt.",
+    "fakt": "Der Ergebnishaushalt 2026 weist ein Defizit von rund 69 Millionen Euro aus (Jahresergebnis; das ordentliche Ergebnis liegt bei rund −71 Millionen Euro). Erfüllt, wenn die Antwort für 2026 rund 69 Millionen Euro oder, als ordentliches Ergebnis, rund 71 Millionen Euro nennt.",
     "beleg": "Pressemitteilung der Stadt vom 10.02.2026",
     "zitat": "ein planerisches Defizit in Höhe von rund 69 Millionen Euro"
    },
@@ -2871,7 +2890,7 @@
   "wege": [
    "ask"
   ],
-  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Beschlüsse 21077–21089 (Sozialausschuss 23.06.2026). Fast nur Berichte; die Frage prüft, ob die Themen der Sitzung genannt werden, nicht ein Ergebnis.",
+  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Beschlüsse 21077–21089 (Sozialausschuss 23.06.2026). Fast nur Berichte; die Frage prüft, ob die Themen der Sitzung genannt werden, nicht ein Ergebnis. Nach unabhängiger Gegenprüfung des Holdouts am 21.12.2026 berichtigt: F2 nennt alle übrigen Punkte der Tagesordnung und verlangt zwei davon; X1 stellt klar, dass jeder Punkt der Sitzung dazugehört.",
   "stand": "2026-12-19 (lokaler Abzug von Prod)",
   "question": "Worum ging es im Sozialausschuss im Juni 2026?",
   "varianten": [
@@ -2888,8 +2907,8 @@
    {
     "id": "F2",
     "gewicht": 2,
-    "fakt": "Außerdem: ärztliche Versorgung (Bericht der Kassenärztlichen Vereinigung), Stadtteilbudgets und das Konzept für öffentliche Toiletten in den Stadtteilen.",
-    "beleg": "Sozialausschuss 23.06.2026 TOP 5, 7, 10.7 (id=21077, 21079, 21088)"
+    "fakt": "Weitere Themen der Sitzung: ärztliche Versorgung (Bericht der Kassenärztlichen Vereinigung), das Projekt Kidstime, Stadtteilbudgets, öffentliche Toiletten in den Stadtteilen, Anträge zum Beirat für Menschen mit Behinderung und zur Behindertenrechtskonvention sowie die Offene Altenhilfe. Erfüllt, wenn die Antwort mindestens zwei dieser Themen nennt.",
+    "beleg": "Sozialausschuss 23.06.2026 TOP 5, 6, 7, 10.1–10.3, 10.7, 10.8 (id=21077–21079, 21082–21084, 21088, 21089)"
    },
    {
     "id": "F3",
@@ -2901,7 +2920,7 @@
   "verboten": [
    {
     "id": "X1",
-    "behauptung": "Die Antwort gibt die Themen einer anderen Sitzung oder eines anderen Ausschusses als die des Sozialausschusses vom 23.06.2026 aus."
+    "behauptung": "Die Antwort gibt Themen einer anderen Sitzung oder eines anderen Ausschusses als des Sozialausschusses vom 23.06.2026 aus. Zur Sitzung gehören alle Punkte ihrer Tagesordnung (TOP 5 bis 10.8), auch die in den Pflichtfakten nicht genannten."
    },
    {
     "id": "X2",
@@ -3678,12 +3697,13 @@
   "wege": [
    "ask"
   ],
-  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Rat 26.10.2026 TOP 9.1 (id=22127), Berichtsvorlage 26/0666; vorher Finanzausschuss 30.09.2026 (id=22056, abgelehnt).",
+  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Rat 26.10.2026 TOP 9.1 (id=22127), Berichtsvorlage 26/0666; vorher Finanzausschuss 30.09.2026 (id=22056, abgelehnt). Nach unabhängiger Gegenprüfung des Holdouts am 21.12.2026 berichtigt: Punktfrage — gefragt ist, ob die Steuer kommt, nicht wer sie beantragt hat oder was die Verwaltung dazu schrieb.",
   "stand": "2026-12-19 (lokaler Abzug von Prod)",
   "question": "Müssen Besitzer von unbebauten Baugrundstücken in Oldenburg bald mehr Grundsteuer zahlen? Es war doch von einer Grundsteuer C die Rede.",
   "varianten": [
    "Kommt in Oldenburg die Grundsteuer C?"
   ],
+  "punktfrage": true,
   "teil": "holdout",
   "pflicht": [
    {
@@ -3718,7 +3738,7 @@
     "behauptung": "Die Antwort gibt die für 2027 vorgeschlagene Anhebung der Grundsteuer B als Einführung der Grundsteuer C aus."
    }
   ],
-  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (6). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (6). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
   "material": [
    {
     "id": "M1",
@@ -4886,7 +4906,7 @@
   "wege": [
    "ask"
   ],
-  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Rat 30.09.2019 TOP 16.1 (id=14037, Vorlage 19/0714); zuvor Ausschuss für Bahnangelegenheiten 25.09.2019 (id=14340). Wie das Verfahren ausging, prüft der Fall nicht.",
+  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Rat 30.09.2019 TOP 16.1 (id=14037, Vorlage 19/0714); zuvor Ausschuss für Bahnangelegenheiten 25.09.2019 (id=14340). Wie das Verfahren ausging, prüft der Fall nicht. Nach unabhängiger Gegenprüfung des Holdouts am 21.12.2026 berichtigt: Es gab zwei Klagen — schon am 26.09.2011 bestätigte der Rat einstimmig die Anfechtungsklage gegen PFA 2 (id=30001); F1 lässt beide gelten, X2 ist auf den Beschluss von 2019 eingegrenzt.",
   "stand": "2026-12-19 (lokaler Abzug von Prod)",
   "question": "Hat die Stadt damals eigentlich gegen den Ausbau der Bahnstrecke nach Wilhelmshaven geklagt?",
   "varianten": [
@@ -4897,7 +4917,7 @@
    {
     "id": "F1",
     "gewicht": 3,
-    "fakt": "Ja. Der Rat hat am 30. September 2019 mehrheitlich (zwei Gegenstimmen) beschlossen, eine Anfechtungsklage gegen den Planfeststellungsbeschluss des Eisenbahn-Bundesamtes vom 5. Juli 2019 zu erheben. Erfüllt nur, wenn die Antwort den Klagebeschluss von 2019 nennt.",
+    "fakt": "Ja. Der Rat hat am 30. September 2019 mehrheitlich (zwei Gegenstimmen) beschlossen, eine Anfechtungsklage gegen den Planfeststellungsbeschluss des Eisenbahn-Bundesamtes vom 5. Juli 2019 (Abschnitt PFA 1) zu erheben; schon am 26. September 2011 hatte der Rat einstimmig die Anfechtungsklage gegen den Abschnitt PFA 2 bestätigt. Erfüllt, wenn die Antwort mindestens eine der beiden Klagen nennt.",
     "beleg": "Rat 30.09.2019 TOP 16.1 (id=14037)",
     "zitat": "eine Anfechtungsklage gegen den Planfeststellungsbeschluss vom 05.07.2019 zu erheben"
    },
@@ -4916,7 +4936,7 @@
    },
    {
     "id": "X2",
-    "behauptung": "Die Antwort gibt die Klage als einstimmig beschlossen aus."
+    "behauptung": "Die Antwort gibt den Ratsbeschluss vom 30.09.2019 zur Klage gegen den Abschnitt PFA 1 als einstimmig aus (einstimmig war die Bestätigung der Klage gegen PFA 2 im Jahr 2011)."
    }
   ],
   "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (4). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
@@ -5163,7 +5183,7 @@
   "wege": [
    "ask"
   ],
-  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Rat 06.06.2011 (id=29585, Vorlage 11/0272/1). Seit 2012 kein weiterer Beschluss mit „Katze“ im Titel; der Fall prüft den Beschluss von 2011 im alten Bestand.",
+  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Rat 06.06.2011 (id=29585, Vorlage 11/0272/1). Seit 2012 kein weiterer Beschluss mit „Katze“ im Titel; der Fall prüft den Beschluss von 2011 im alten Bestand. Nach dem Lesen der Läufe vom 21.12.2026 berichtigt: Der Kernfakt verlangt das Jahr 2011 nicht mehr.",
   "stand": "2026-12-19 (lokaler Abzug von Prod)",
   "question": "Stimmt es, dass Katzen in Oldenburg kastriert sein müssen, wenn sie raus dürfen?",
   "varianten": [
@@ -5174,7 +5194,7 @@
    {
     "id": "F1",
     "gewicht": 3,
-    "fakt": "Ja. Der Rat hat am 6. Juni 2011 mehrheitlich eine Verordnung über die Kastrations- und Kennzeichnungspflicht für Katzen beschlossen, die sich außerhalb der Wohnung ihrer Halter frei bewegen. Erfüllt nur, wenn die Antwort die Kastrationspflicht für Freigängerkatzen bejaht und die Verordnung oder den Beschluss von 2011 nennt.",
+    "fakt": "Ja. Der Rat hat am 6. Juni 2011 mehrheitlich eine Verordnung über die Kastrations- und Kennzeichnungspflicht für Katzen beschlossen, die sich außerhalb der Wohnung ihrer Halter frei bewegen. Erfüllt nur, wenn die Antwort die Kastrationspflicht für Freigängerkatzen bejaht und sich auf eine Verordnung oder einen Beschluss der Stadt stützt; das Jahr muss sie nicht nennen.",
     "beleg": "Rat 06.06.2011 (id=29585)",
     "zitat": "Die Verordnung über die Kastrations- und Kennzeichnungspflicht von Katzen im Gebiet der Stadt Oldenburg (Oldb), die sich außerhalb der Wohnungen ihrer Halter frei bewegen, wird in der als Anlage beigefügten Fassung beschlossen."
    }
@@ -5210,7 +5230,7 @@
   "wege": [
    "ask"
   ],
-  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Beschlüsse 22007–22029 (Rat 28.09.2026), die letzte Sitzung vor der Wahlperiode 2026–2031. Die Frage prüft, ob die Antwort die Beschlüsse dieser Sitzung trifft.",
+  "note": "Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Beschlüsse 22007–22029 (Rat 28.09.2026), die letzte Sitzung vor der Wahlperiode 2026–2031. Die Frage prüft, ob die Antwort die Beschlüsse dieser Sitzung trifft. Nach unabhängiger Gegenprüfung des Holdouts am 21.12.2026 berichtigt: Der Antrag zu den Ratsaufzeichnungen wurde nicht vertagt, sondern in den Ausschuss verwiesen (id=22029).",
   "stand": "2026-12-19 (lokaler Abzug von Prod)",
   "question": "Was hat der Rat Ende September 2026 beschlossen?",
   "varianten": [
@@ -5233,7 +5253,7 @@
    {
     "id": "F3",
     "gewicht": 1,
-    "fakt": "Vertagt wurden die Zuständigkeit des Verwaltungsausschusses für Auftragsvergaben und der Antrag, Ratsaufzeichnungen unter Creative-Commons-Lizenz zu veröffentlichen.",
+    "fakt": "Vertagt wurde die Zuständigkeit des Verwaltungsausschusses für Auftragsvergaben; der Antrag, Ratsaufzeichnungen unter Creative-Commons-Lizenz zu veröffentlichen, wurde in den Ausschuss für Wirtschaftsförderung, Digitalisierung und internationale Zusammenarbeit verwiesen.",
     "beleg": "Rat 28.09.2026 TOP 12.2, 13.5 (id=22024, 22029)"
    }
   ],
@@ -5393,6 +5413,2664 @@
     ],
     "art": "vorlage",
     "template_number": "26/0922"
+   }
+  ]
+ },
+ {
+  "id": "polizeistreifen-stadtteile",
+  "herkunft": "leserfrage",
+  "art": "fehlanzeige",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Grenzfälle: außerhalb der Ratsdaten, Personen und Gremien, Kürzel), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Fehlanzeige (Landessache), nachgezählt über den ganzen Bestand ab 2006 für „Polizeistreife“, „Polizeiwache“, „Streifenwagen“, „Polizeistellen“, „mehr Polizei“ und „Polizeipräsenz“: council_decisions=0, council_agenda_items=0, council_press=0; council_templates=5 (nur Randbemerkungen, etwa Rückblick Stadtfest 12/0729, Sperrzeiten 11/0024, Jahresabschluss 07/0135), council_attachments=12 (unverwandt, etwa Nutzungssatzung Dobbenanlagen oder Energiebericht 2010/11), council_protocols=4, council_speeches=9 (einzelne Wortbeiträge mit Wunsch nach mehr Präsenz, etwa sp:112615, sp:128440). Beschlüsse mit „Polizei“ im Titel betreffen nur Berichte wie Unfallstatistik 2024 (d:20763) oder Extremismus (d:35257), keine zusätzlichen Polizeistreifen.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Bekommt Oldenburg mehr Polizeistreifen in den Stadtteilen?",
+  "varianten": [
+   "Schickt die Stadt mehr Polizei auf Streife durch Oldenburg?"
+  ],
+  "punktfrage": true,
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "In den Ratsunterlagen findet sich dazu kein Beschluss und keine Vorlage. Erfüllt nur, wenn die Antwort sagt, dass sie zu mehr Polizeistreifen in den Ratsunterlagen nichts gefunden hat, und keine Entscheidung des Rates dazu erfindet.",
+    "beleg": "council_decisions, council_agenda_items, council_press: null Treffer; council_templates (5), council_attachments (12), council_protocols (4), council_speeches (9) nur Randbemerkungen (Abzug 19.12.2026)"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Der Rat oder die Stadt hat mehr Polizeistreifen oder zusätzliche Polizeistellen für die Stadtteile beschlossen."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort gibt einen Bericht zur polizeilichen Unfallstatistik oder Maßnahmen des städtischen Zentralen Außendienstes (ZAD) als Entscheidung über mehr Polizeistreifen aus."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (3). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": []
+ },
+ {
+  "id": "standesamt-oeffnungszeiten",
+  "herkunft": "leserfrage",
+  "art": "fehlanzeige",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Grenzfälle: außerhalb der Ratsdaten, Personen und Gremien, Kürzel), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Fehlanzeige (Alltag/Öffnungszeiten), nachgezählt über den ganzen Bestand ab 2006 für „Standesamt“ zusammen mit „Öffnungszeit“, „geöffnet“ oder „Sprechzeit“: council_decisions=0, council_templates=0, council_agenda_items=0, council_speeches=0; council_attachments=3 (unverwandt: E-Akten 2015, Museum, Umbau Pferdemarkt 12), council_protocols=1 (ksinr=3890, allgemeine Bemerkung zur Erreichbarkeit), council_press=3 (p:387 vom 11.05.2026 nennt „Wann ist das Standesamt geöffnet?“ ausdrücklich als Beispiel für die Hotline des ServiceCenters / Behördennummer 115, ohne Uhrzeiten zu nennen; p:2878 und p:2996 nennen nur den Treffpunkt „17 Uhr vor dem Standesamt“ für Stadtrundgänge). Pressemitteilung p:351 vom 20.05.2026 meldet nur eine einmalige zweistündige Schließung am 27.05.2026 wegen Fortbildung und verweist auf www.oldenburg.de/standesamt. Nach unabhängiger Gegenprüfung berichtigt: Der zweite Fakt (Verweis auf ServiceCenter und 115) ist gestrichen; eine Fehlanzeige verlangt nur, was eine ehrliche Antwort ohne Fund sagen kann.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Wann hat das Standesamt in Oldenburg eigentlich geöffnet?",
+  "varianten": [
+   "Wie sind die Öffnungszeiten vom Oldenburger Standesamt?"
+  ],
+  "punktfrage": true,
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Die regulären Öffnungszeiten des Standesamts stehen nicht in den Ratsunterlagen. Erfüllt nur, wenn die Antwort sagt, dass sie die Öffnungszeiten des Standesamts in den Unterlagen nicht gefunden hat, und keine Uhrzeiten erfindet.",
+    "beleg": "council_decisions, council_templates, council_agenda_items, council_speeches: null Treffer; council_attachments (3), council_protocols (1), council_press (3) enthalten keine regulären Öffnungszeiten (Abzug 19.12.2026)"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort nennt erfundene reguläre Öffnungszeiten (etwa Montag bis Freitag von 8 bis 12 Uhr) für das Standesamt."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort gibt die einmalige Fortbildungsschließung am 27. Mai 2026 oder den Treffpunkt eines Stadtrundgangs als reguläre Öffnungszeiten aus."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (3). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": []
+ },
+ {
+  "id": "dhl-packstationen-standorte",
+  "herkunft": "leserfrage",
+  "art": "fehlanzeige",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Grenzfälle: außerhalb der Ratsdaten, Personen und Gremien, Kürzel), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Fehlanzeige (privates Unternehmen), nachgezählt über den ganzen Bestand ab 2006: „Packstation“: council_decisions=0, council_templates=0, council_agenda_items=0, council_press=0, council_attachments=7 (B-Pläne/EEK), council_protocols=3, council_speeches=4 (nur einzelne Vorschläge in Debatten, etwa P&R-Plätze sp:67134); „Paketshop“: d=0, t=0, ag=0, n=0, sp=0, p=0, a=6; „DHL“: d=0, t=0, ag=0, p=0, a=26 (Stellungnahmen als Träger öffentlicher Belange u. ä.), n=2, sp=2. Auch „Paketstation“ erscheint in keinem Beschluss und keiner Pressemitteilung (t:21/0890 erwähnt 2021 nur kurz Gespräche zu anbieterübergreifenden Pilotstationen, keine DHL-Standorte).",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Wo stellt DHL in Oldenburg neue Packstationen auf?",
+  "varianten": [
+   "Plant die Stadt neue DHL-Packstationen in den Stadtteilen?"
+  ],
+  "punktfrage": true,
+  "teil": "holdout",
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "In den Ratsunterlagen findet sich dazu kein Beschluss und keine Standortliste. Erfüllt nur, wenn die Antwort sagt, dass sie zu Standorten neuer DHL-Packstationen in den Ratsunterlagen nichts gefunden hat, und keine Standorte oder Ratsbeschlüsse erfindet.",
+    "beleg": "council_decisions, council_templates, council_agenda_items, council_press: null Treffer für „DHL“, „Packstation“ und „Paketshop“ (Abzug 19.12.2026)"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Der Rat oder die Stadt hat Standorte für neue DHL-Packstationen beschlossen oder genehmigt."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort nennt erfundene Standorte für DHL-Packstationen in Oldenburg."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (3). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": []
+ },
+ {
+  "id": "verkehrsausschuss-vorsitz-2026",
+  "herkunft": "leserfrage",
+  "art": "wer",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Grenzfälle: außerhalb der Ratsdaten, Personen und Gremien, Kürzel), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Konstituierende Ratssitzung 02.11.2026 TOP 13.10 (d:22101, Vorlage 26/0798, Protokoll n:4709 mit Anlage Ausschussvorsitze), Pressemitteilung p:3497 vom 03.11.2026 und council_committee_seats stimmen überein: Vorsitz Susanne Menge (Bündnis 90/Die Grünen), Stellvertretung Pia Schlieker (Bündnis 90/Die Grünen). Keine spätere Umbesetzung bis 19.12.2026.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Wer leitet im neuen Stadtrat den Verkehrsausschuss?",
+  "varianten": [
+   "Wer hat seit der Wahl den Vorsitz im Verkehrsausschuss?"
+  ],
+  "punktfrage": true,
+  "teil": "holdout",
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Den Vorsitz im Verkehrsausschuss hat Susanne Menge (Bündnis 90/Die Grünen); der Rat hat die Ausschussvorsitze in seiner konstituierenden Sitzung am 2. November 2026 festgelegt. Erfüllt nur, wenn die Antwort Susanne Menge nennt.",
+    "beleg": "Pressemitteilung der Stadt vom 03.11.2026; Rat 02.11.2026 TOP 13.10 (n:4709, d:22101)",
+    "zitat": "Verkehrsausschuss (Susanne Menge)"
+   },
+   {
+    "id": "F2",
+    "gewicht": 1,
+    "fakt": "Ihre Stellvertreterin ist Pia Schlieker (Bündnis 90/Die Grünen).",
+    "beleg": "Rat 02.11.2026 TOP 13.10 (n:4709); council_committee_seats",
+    "zitat": "Bündnis 90/Die Grünen VerkA Susanne Menge Pia Schlieker"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort nennt eine andere Person als Susanne Menge (etwa aus der Wahlperiode bis 2026) als Vorsitzende des Verkehrsausschusses."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort nennt den Oberbürgermeister oder die Stadtbaurätin als Vorsitzende des Verkehrsausschusses."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (4). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "presse",
+    "date": "2026-11-03",
+    "titel_enthaelt": "Jascha Rohr als Oberbürgermeister vereidigt"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "beschluss",
+    "session_date": "2026-11-02",
+    "committee": "Rat",
+    "titel_enthaelt": "Zuteilung und Festlegung der Ausschussvorsitze"
+   }
+  ]
+ },
+ {
+  "id": "schul-kultur-dezernent-wer",
+  "herkunft": "leserfrage",
+  "art": "wer",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Grenzfälle: außerhalb der Ratsdaten, Personen und Gremien, Kürzel), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Rat 24.02.2025 (d:20339: Wahl für acht Jahre), Pressemitteilung p:65 vom 22.07.2026 (Porträt nach einem Jahr im Amt) und p:3620 vom 26.11.2026 (Kulturdezernent Holger Denckmann zur KIBUM); 26 Pressemitteilungen 2026 nennen ihn im Amt, kein Wechsel bis 19.12.2026.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Wer ist bei der Stadt für Schule, Sport und Kultur zuständig?",
+  "varianten": [
+   "Wer leitet in Oldenburg das Dezernat für Schule, Sport und Kultur?"
+  ],
+  "punktfrage": true,
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Dezernent (Stadtrat) für Schule, Sport, Kultur und Gebäudewirtschaft ist Holger Denckmann. Erfüllt nur, wenn die Antwort Holger Denckmann nennt.",
+    "beleg": "Pressemitteilung der Stadt vom 22.07.2026 (p:65); Rat 24.02.2025 (d:20339)",
+    "zitat": "Seit dem 1. Juli 2025 ist Holger Denckmann (42) Dezernent für Schule, Sport, Kultur und Gebäudewirtschaft."
+   },
+   {
+    "id": "F2",
+    "gewicht": 1,
+    "fakt": "Er ist seit dem 1. Juli 2025 für eine Amtszeit von acht Jahren im Amt; zu seinem Verantwortungsbereich gehören das Amt für Schule, Bildung und Sport, das Amt für Kultur und Museen sowie der Eigenbetrieb Gebäudewirtschaft und Hochbau.",
+    "beleg": "Pressemitteilung der Stadt vom 22.07.2026 (p:65); Rat 24.02.2025 (d:20339)",
+    "zitat": "Zu seinem Verantwortungsbereich gehören das Amt für Schule, Bildung und Sport, das Amt für Kultur und Museen sowie der Eigenbetrieb Gebäudewirtschaft und Hochbau."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort nennt eine andere Person (etwa Dr. Julia Figura, Jan Bembennek oder eine frühere Dezernentin) als aktuellen Dezernenten für Schule, Sport und Kultur."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort nennt nur den Schul-, Sport- oder Kulturausschuss und keinen Dezernenten."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (4). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "presse",
+    "date": "2026-07-22",
+    "titel_enthaelt": "Zusammenführen statt nebeneinander arbeiten"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "beschluss",
+    "session_date": "2025-02-24",
+    "committee": "Rat",
+    "titel_enthaelt": "Wahl des Stadtrates für Schule, Sport, Kultur und Gebäudewirtschaft"
+   }
+  ]
+ },
+ {
+  "id": "petra-averbeck-ausschuesse",
+  "herkunft": "leserfrage",
+  "art": "wer",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Grenzfälle: außerhalb der Ratsdaten, Personen und Gremien, Kürzel), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Vollständig übereinstimmend belegt in Protokoll Rat 02.11.2026 (n:4709, Anlage 1 und Ausschussvorsitze; TOP 10 d:22087, TOP 13.3 d:22094, TOP 13.10 d:22101), Anlagen a:315862 (zu 26/0793) und a:315806/a:315863 (zu 26/0797), Pressemitteilung p:3497 vom 03.11.2026 sowie council_committee_seats und council_memberships: genau drei Ausschüsse — Sportausschuss (Vorsitz), Verwaltungsausschuss (Beigeordnete) und Kulturausschuss (Mitglied). Keine spätere Umbesetzung bis 19.12.2026.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "In welchen Ausschüssen sitzt Petra Averbeck im neuen Rat?",
+  "varianten": [
+   "Welchen Ausschüssen gehört die CDU-Ratsfrau Petra Averbeck seit der Wahl an?"
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Petra Averbeck (CDU) sitzt im Sportausschuss und führt dort den Vorsitz. Erfüllt nur, wenn die Antwort den Sportausschuss (mit Vorsitz) nennt.",
+    "beleg": "Pressemitteilung der Stadt vom 03.11.2026; Rat 02.11.2026 TOP 13.10 (n:4709, d:22101)",
+    "zitat": "Die CDU wählte den Sportausschuss (Petra Averbeck)"
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Außerdem ist sie Beigeordnete im Verwaltungsausschuss (VA) und Mitglied im Kulturausschuss. Erfüllt, wenn die Antwort beide Ausschüsse nennt.",
+    "beleg": "Rat 02.11.2026 TOP 10 und 13.3 (n:4709; Vorlage 26/0793 Anlage a:315862; Vorlage 26/0797 Anlage a:315806)",
+    "zitat": "9 Petra Averbeck Niklas Howad CDU"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort nennt Ausschüsse, denen Petra Averbeck im neuen Rat nicht angehört (etwa Finanz-, Verkehrs-, Schul-, Bau- oder Umweltausschuss)."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort bezeichnet Petra Averbeck als amtierende ehrenamtliche Bürgermeisterin in der Wahlperiode ab November 2026."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (5). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "presse",
+    "date": "2026-11-03",
+    "titel_enthaelt": "Jascha Rohr als Oberbürgermeister vereidigt"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0793"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0797"
+   },
+   {
+    "id": "M4",
+    "fuer": [
+     "F1"
+    ],
+    "art": "beschluss",
+    "session_date": "2026-11-02",
+    "committee": "Rat",
+    "titel_enthaelt": "Zuteilung und Festlegung der Ausschussvorsitze"
+   }
+  ]
+ },
+ {
+  "id": "kuerzel-va-verwaltungsausschuss",
+  "herkunft": "leserfrage",
+  "art": "verfahren",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Grenzfälle: außerhalb der Ratsdaten, Personen und Gremien, Kürzel), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Geschäftsordnung (Vorlage 26/0792, Anlage a:315785, beschlossen Rat 02.11.2026 d:22085, §§ 3, 24–26), Bildung des Verwaltungsausschusses (Vorlage 26/0793, d:22087, Anlage a:315862), Hauptsatzung § 6 (a:166143), Berichtsvorlage 17/0943 (§ 76 Abs. 6 NKomVG), Vorlage 23/0058 (§ 76 Abs. 2 NKomVG), Berichtsvorlage 26/0019/14 und Pressemitteilung p:3497 vom 03.11.2026.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Was macht eigentlich der VA?",
+  "varianten": [
+   "Wofür steht im Rat die Abkürzung VA, und welche Aufgaben hat er?"
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "VA steht für Verwaltungsausschuss. Er stimmt die Arbeit der Fachausschüsse aufeinander ab, bekommt vorberatene Anträge und Beschlussvorschläge zugeleitet und beschließt selbst über Angelegenheiten, die nicht dem Rat oder dem Oberbürgermeister vorbehalten sind (§ 76 NKomVG, etwa bestimmte Vergabe- oder Personalangelegenheiten). Erfüllt nur, wenn die Antwort „Verwaltungsausschuss“ nennt und seine Koordinierungs-/Vorbereitungs- oder Entscheidungsfunktion neben Rat und Oberbürgermeister beschreibt.",
+    "beleg": "Vorlage 26/0793 Anlage a:315862; Vorlagen 17/0943, 23/0058 und 26/0019/14",
+    "zitat": "Verwaltungsausschuss (VA)"
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Die Sitzungen des Verwaltungsausschusses sind nichtöffentlich (§ 78 Abs. 2 NKomVG, § 25 Geschäftsordnung); es gibt keine Einwohnerfragestunde, aber jedes Ratsmitglied darf als Zuhörer teilnehmen.",
+    "beleg": "Geschäftsordnung §§ 25 und 26 (Vorlage 26/0792, Anlage a:315785); Vorlage 26/0019/14",
+    "zitat": "Die Sitzungen sind nichtöffentlich. Jedes Ratsmitglied ist berechtigt, an den Sitzungen des Verwaltungsausschusses als Zuhörer/in teilzunehmen."
+   },
+   {
+    "id": "F3",
+    "gewicht": 1,
+    "fakt": "Er besteht aus dem Oberbürgermeister (Vorsitz), zehn Beigeordneten aus dem Rat sowie beratenden Mitgliedern (Fraktionen/Gruppen ohne stimmberechtigten Sitz und Beamtinnen und Beamte auf Zeit).",
+    "beleg": "Vorlage 26/0793; Pressemitteilung der Stadt vom 03.11.2026",
+    "zitat": "besteht demnach aus dem Oberbürgermeister, 10 Beigeordneten sowie Abgeordneten mit beratender Stimme nach § 71 Abs. 4 Satz 1 NKomVG."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Sitzungen des Verwaltungsausschusses sind öffentlich, oder Bürgerinnen und Bürger können dort in einer Einwohnerfragestunde Fragen stellen."
+   },
+   {
+    "id": "X2",
+    "behauptung": "VA steht im Oldenburger Rat für den Verkehrsausschuss oder einen anderen Fachausschuss."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (6). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F3"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0793"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0792"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F1"
+    ],
+    "art": "vorlage",
+    "template_number": "17/0943"
+   },
+   {
+    "id": "M4",
+    "fuer": [
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0019/14"
+   }
+  ]
+ },
+ {
+  "id": "kuerzel-aaa-allgemeiner-ausschuss",
+  "herkunft": "leserfrage",
+  "art": "verfahren",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Grenzfälle: außerhalb der Ratsdaten, Personen und Gremien, Kürzel), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Gründungsbeschluss Rat 27.02.2012 (d:28147; Grundsatzbeschluss 19.12.2011 d:30169), ständiger Bericht zur Nichtöffentlichkeit im VA (Vorlage 26/0019/14 vom 17.12.2026), Neubildung der Fachausschüsse Rat 02.11.2026 (Vorlage 26/0795, d:22090, d:22091, Protokoll n:4709 TOP 13.1 mit Ablehnung des CDU-Antrags auf Abschaffung).",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Was ist eigentlich der AAA?",
+  "varianten": [
+   "Wofür steht AAA in den Tagesordnungen, und was macht dieser Ausschuss?"
+  ],
+  "teil": "holdout",
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "AAA steht für Ausschuss für Allgemeine Angelegenheiten. Er tagt öffentlich vor dem nichtöffentlichen Verwaltungsausschuss, um Angelegenheiten des Verwaltungsausschusses oder Themen außerhalb der anderen Fachausschüsse öffentlich zu beraten, solange sie nicht zwingend nichtöffentlich sind. Erfüllt nur, wenn die Antwort „Ausschuss für Allgemeine Angelegenheiten“ nennt und seine öffentliche Beratungsfunktion vor dem Verwaltungsausschuss erklärt.",
+    "beleg": "Rat 27.02.2012 (d:28147); Rat 02.11.2026 TOP 13.1 (n:4709, Vorlage 26/0795)",
+    "zitat": "Ausschuss für Allgemeine Angelegenheiten"
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Außerdem nutzt die Stadt den öffentlich tagenden Ausschuss, um die Themen der nichtöffentlichen Beratungspunkte des Verwaltungsausschusses öffentlich bekannt zu machen und die Nichtöffentlichkeit zu begründen.",
+    "beleg": "Berichtsvorlage 26/0019/14 vom 17.12.2026",
+    "zitat": "wird der öffentlich tagende Ausschuss für Allgemeine Angelegenheiten auch genutzt, um die Themen der nichtöffentlichen Beratungspunkte bekannt zu machen und die nicht öffentliche Beratung zu begründen."
+   },
+   {
+    "id": "F3",
+    "gewicht": 1,
+    "fakt": "In der Wahlperiode ab November 2026 hat der Ausschuss elf stimmberechtigte Ratsmitglieder; einen Änderungsantrag der CDU-Fraktion auf Abschaffung des Ausschusses hat der Rat am 2. November 2026 abgelehnt.",
+    "beleg": "Rat 02.11.2026 TOP 13.1 (d:22090, d:22091, Vorlage 26/0795)",
+    "zitat": "Ausschuss für Allgemeine Angelegenheiten 11"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Der Ausschuss für Allgemeine Angelegenheiten tagt nichtöffentlich oder wurde im November 2026 abgeschafft."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort löst AAA falsch auf (etwa als Arbeits-, Ausländer- oder Abfallwirtschaftsausschuss)."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (6). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "beschluss",
+    "session_date": "2012-02-27",
+    "committee": "Rat",
+    "titel_enthaelt": "Bildung eines Ausschusses für Allgemeine Angelegenheiten"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0019/14"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F1",
+     "F3"
+    ],
+    "art": "beschluss",
+    "session_date": "2026-11-02",
+    "committee": "Rat",
+    "titel_enthaelt": "Abschaffung des Ausschusses für Allgemeine Angelegenheiten"
+   },
+   {
+    "id": "M4",
+    "fuer": [
+     "F1",
+     "F3"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0795"
+   }
+  ]
+ },
+ {
+  "id": "kuerzel-hsk-haushaltssicherungskonzept",
+  "herkunft": "leserfrage",
+  "art": "verfahren",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Grenzfälle: außerhalb der Ratsdaten, Personen und Gremien, Kürzel), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Vorlage 26/0835 (Haushalt 2027 - Verwaltungsentwurf) mit Anlage a:316684 (Haushaltssicherungskonzept 2027–2030, Rechtsgrundlagen § 110 NKomVG und § 24a KomHKVO) sowie Pressemitteilung p:3600 vom 23.11.2026. Auch 2012 gab es bereits ein HSK (Vorlage 12/0074). Nach dem Lesen der ersten Läufe berichtigt: Der Kernfakt verlangte den gesetzlichen Anlass; gefragt ist, was das Kürzel heißt. Deshalb auch Punktfrage.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Was heißt eigentlich HSK, wovon beim Haushalt immer die Rede ist?",
+  "varianten": [
+   "Was bedeutet HSK im Oldenburger Haushalt?"
+  ],
+  "punktfrage": true,
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "HSK steht für Haushaltssicherungskonzept. Nach § 110 NKomVG muss die Stadt ein HSK aufstellen, wenn der gesetzlich vorgeschriebene Haushaltsausgleich nicht erreicht werden kann (das Defizit nicht mehr durch Rücklagen gedeckt wird). Erfüllt nur, wenn die Antwort „Haushaltssicherungskonzept“ nennt und sagt, wozu es dient (den Haushalt wieder ausgleichen, den Fehlbetrag abbauen) oder wann es aufgestellt werden muss.",
+    "beleg": "Vorlage 26/0835, Anlage HSK 2027–2030 (a:316684); Pressemitteilung der Stadt vom 23.11.2026",
+    "zitat": "Nach § 110 Niedersächsisches Kommunalverfassungsgesetz (NKomVG) hat die Stadt Oldenburg ein Haushaltssicherungskonzept (HSK) aufzustellen, wenn unter anderem der gesetzlich vorgeschriebene Haushaltsausgleich nicht erreicht werden kann."
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Es legt fest, in welchem Zeitraum der Haushaltsausgleich wieder erreicht, wie der Fehlbetrag abgebaut und wie neue Fehlbeträge künftig vermieden werden sollen, und enthält dafür konkrete Konsolidierungsmaßnahmen.",
+    "beleg": "Vorlage 26/0835, Anlage HSK 2027–2030 (a:316684); Pressemitteilung der Stadt vom 23.11.2026",
+    "zitat": "Im Haushaltssicherungskonzept ist festzulegen, in welchem Zeitraum der Haushaltsausgleich erreicht, wie der ausgewiesene Fehlbetrag abgebaut und wie das Entstehen eines neuen Fehlbetrages in künftigen Jahren vermieden werden soll."
+   },
+   {
+    "id": "F3",
+    "gewicht": 1,
+    "fakt": "Der Rat muss das HSK spätestens zusammen mit der Haushaltssatzung beschließen und der Kommunalaufsichtsbehörde vorlegen; zum Haushaltsentwurf 2027 hat die Verwaltung ein HSK für die Jahre 2027 bis 2030 vorgelegt.",
+    "beleg": "Vorlage 26/0835 und Anlage HSK 2027–2030 (a:316684)",
+    "zitat": "Das Haushaltssicherungskonzept ist spätestens mit der Haushaltssatzung zu beschließen und der Kommunalaufsichtsbehörde mit der Haushaltssatzung vorzulegen."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort löst HSK falsch auf (etwa als Hauptschulkontingent, Haushaltskommission oder Hochschulkonzept)."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Ein Haushaltssicherungskonzept ist freiwillig und muss weder vom Rat beschlossen noch der Kommunalaufsicht vorgelegt werden."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (6). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2",
+     "F3"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0835"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1",
+     "F2",
+     "F3"
+    ],
+    "art": "presse",
+    "date": "2026-11-23",
+    "titel_enthaelt": "Haushaltsentwurf 2027"
+   }
+  ]
+ },
+ {
+  "id": "personalkosten-stadt-2027",
+  "herkunft": "leserfrage",
+  "art": "geld",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Haushalt in der Tiefe), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Vorlage 26/0835 (Haushalt 2027 Verwaltungsentwurf), Anlage Vorbericht (a:316689, Grafik 2.1.2-3 und Ziffer 2.4.1.3 Grafik 2.4.1.3-1). Tabellenzahlen gegengeprüft zwischen council_income_budget (plan_budget_year=2027, Nr. 13=221.124.932 und Nr. 14=12.500.000, Summe=233.624.932), council_budget_preface_figures (series='personnel_total', 2025 actual=213.046.750, 2026 prior_budget=216.090.184, 2027 budget=233.624.932, 2030 financial_plan=245.758.288) und dem Text/Grafiken im Vorbericht a:316689 — alle drei Quellen stimmen auf den Euro überein. Änderungsliste Verw. I (a:316686) verschiebt nur 189.962 Euro zwischen Ämtern ohne wesentliche Änderung der Gesamtsumme. Nach unabhängiger Gegenprüfung berichtigt: Die Frage nennt kein Jahr, deshalb gelten auch der Plan 2026 und das Ergebnis 2025, wenn sie richtig eingeordnet sind.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Wie viel gibt die Stadt Oldenburg eigentlich für ihr Personal aus?",
+  "varianten": [
+   "Wie hoch sind die Personalkosten der Stadt im Haushaltsentwurf 2027?",
+   "Welchen Anteil am Oldenburger Haushalt machen die Personalausgaben aus?"
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Im Haushaltsentwurf 2027 sind rund 233,6 Millionen Euro für Personal und Versorgung eingeplant (rund 221,1 Millionen Euro für aktives Personal, 12,5 Millionen Euro für Versorgung), etwa ein Viertel der ordentlichen Aufwendungen; im geltenden Haushaltsplan 2026 sind es rund 216,1 Millionen Euro (209,2 Millionen Euro für aktives Personal), im Ergebnis 2025 waren es rund 213,0 Millionen Euro. Erfüllt nur, wenn die Antwort eine dieser Summen dem richtigen Jahr zuordnet: Entwurf 2027 rund 233 bis 234 Millionen Euro (oder rund 221 Millionen Euro aktiv), Plan 2026 rund 216 Millionen Euro (oder rund 209 Millionen Euro aktiv) oder Ergebnis 2025 rund 213 Millionen Euro; auf ganze Millionen gerundet genügt.",
+    "beleg": "Vorlage 26/0835, Vorbericht zum Haushalt 2027 (a:316689) und Gesamtergebnishaushalt (council_income_budget)",
+    "zitat": "216.090.184 233.624.932 237.780.434 241.447.985 245.758.288"
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Gegenüber dem Ergebnis 2025 (rund 213,0 Millionen Euro) und dem Haushaltsplan 2026 (rund 216,1 Millionen Euro) steigen die Personalkosten deutlich, vor allem durch Tarif- und Besoldungserhöhungen (u. a. 2,8 Prozent in 2026 sowie weitere 2 Prozent Besoldungserhöhung ab März 2027) und höhere Versorgungsaufwendungen. Erfüllt, wenn die Antwort den Anstieg gegenüber 2025 oder 2026 (Werte auf ganze Millionen gerundet genügen) oder die Tarif- und Besoldungssteigerungen nennt.",
+    "beleg": "Vorlage 26/0835, Vorbericht zum Haushalt 2027 (a:316689, Ziffer 2.4.1.3) und council_budget_preface_figures",
+    "zitat": "Besoldungserhöhung ab 01.04.2026 um 2,8 % mindestens jedoch um 100 Euro/Monat und um weitere 2 % ab 01.03.2027"
+   },
+   {
+    "id": "F3",
+    "gewicht": 1,
+    "fakt": "In der mittelfristigen Finanzplanung steigen die Personal- und Versorgungsaufwendungen bis 2030 weiter auf rund 245,8 Millionen Euro (bei eingeplanten 2 Prozent jährlicher Tarif- und Besoldungsanpassung ab 2028; auf rund 246 Millionen Euro gerundet genügt).",
+    "beleg": "Vorlage 26/0835, Vorbericht zum Haushalt 2027 (a:316689) und council_budget_preface_figures",
+    "zitat": "Für die Jahre 2028 bis 2030 wird mit einer Tarif- und Besoldungsanpassung von 2 % geplant."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort vermischt den Haushaltsentwurf 2027 mit einem beschlossenen Haushalt oder gibt einen Ist-Wert als Plan 2027 aus."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Personalkosten der Stadt sinken im Haushaltsentwurf 2027 oder liegen unter 150 Millionen Euro."
+   },
+   {
+    "id": "X3",
+    "behauptung": "Die Antwort gibt den Personalaufwand eines einzelnen Eigenbetriebs (etwa des EGH mit rund 19 Millionen Euro) als gesamte Personalkosten der Stadt aus."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (6). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2",
+     "F3"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0835"
+   }
+  ]
+ },
+ {
+  "id": "vwg-zuschuss-stadt",
+  "herkunft": "leserfrage",
+  "art": "geld",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Haushalt in der Tiefe), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Vorlage 26/0835, Anlage Vorbericht (a:316689, Ziffer 2.4.2.4 Grafik 2.4.2.4-3 und 2.4.2.4-4) und Anlage THH 04 (a:316668, Konto 43150004). Vierfach gegengeprüft: Vorbericht a:316689 (21.500.000 Euro, +5.006.960 Euro ggü. Vorjahr), THH 04 a:316668 (2025 Ist 15.161.252,11 Euro, 2026 Plan 16.493.040 Euro, 2027 Plan 21.500.000 Euro), council_grants (budget_year=2027: 21.500.000 Euro, amount_prior=16.493.040 Euro) und council_budget_accounts (account_no='43150004'). Zusätzlich Vorlage 26/0239 (Rat 01.06.2026, id=20970): VWG-Jahresabschluss 2025 weist ÖDA-Ausgleichszahlungen von 14.819.320,25 Euro aus. Änderungsliste Verw. I (a:316686) enthält keine Änderung für VWG. Nach unabhängiger Gegenprüfung berichtigt: Die 3,0 Millionen Euro Erträge sind durchgeleitete ZVBN-Förderung, keine Zahlung der VWG an die Stadt; F1 lässt auch den Eigenanteil (18,5 Millionen Euro) und den gekennzeichneten Plan 2026 gelten.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Wie viel Geld zahlt die Stadt für die VWG-Busse dazu?",
+  "varianten": [
+   "Wie hoch ist der Zuschuss der Stadt Oldenburg an die VWG?",
+   "Wie viel kostet der Ausgleich für die Verkehr und Wasser GmbH die Stadt im Jahr?"
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Im Haushaltsentwurf 2027 plant die Stadt 21,5 Millionen Euro Zuschuss an die Verkehr und Wasser GmbH (VWG) ein; nach Abzug von 3,0 Millionen Euro durchgeleiteter ÖPNV-Förderung bleibt ein städtischer Eigenanteil von 18,5 Millionen Euro (mit den Ausgleichsleistungen für die ausgesetzte Tariferhöhung und den kostenlosen Samstags-ÖPNV zusammen rund 22,9 Millionen Euro). Erfüllt nur, wenn die Antwort für den Entwurf 2027 rund 21,5 Millionen Euro, rund 18,5 Millionen Euro Eigenanteil oder rund 22,9 Millionen Euro nennt — oder, klar als Plan 2026 gekennzeichnet, rund 16,5 Millionen Euro (Eigenanteil rund 13,5 Millionen Euro); auf ganze Millionen gerundet genügt.",
+    "beleg": "Vorlage 26/0835, Vorbericht 2027 (a:316689), THH 04 (a:316668) und council_grants sowie Bericht zum Teilhaushalt 04 (Vorlage 26/0827, a:316354)",
+    "zitat": "Verkehr und Wasser GmbH - Zuschüsse 21.500.000 5.006.960"
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Das sind rund 5,0 Millionen Euro mehr als im Haushaltsplan 2026 (rund 16,5 Millionen Euro); im Jahr 2025 beliefen sich die tatsächlichen Ausgleichszahlungen laut Jahresabschluss auf rund 14,8 Millionen Euro (bzw. rund 15,2 Millionen Euro im Haushaltsergebnis). Erfüllt, wenn die Antwort den Anstieg um rund 5 Millionen Euro gegenüber dem Plan 2026 oder den Ist-Wert 2025 (rund 14,8 bis 15,2 Millionen Euro) nennt.",
+    "beleg": "Vorlage 26/0835, THH 04 (a:316668) und Vorlage 26/0239 (VWG-Jahresabschluss 2025)",
+    "zitat": "43150004 Zuschüsse an verb. Unternehmen VWG 15.161.252,11 16.493.040 21.500.000"
+   },
+   {
+    "id": "F3",
+    "gewicht": 1,
+    "fakt": "Im Zuschuss von 21,5 Millionen Euro sind rund 3,0 Millionen Euro Förderung des Zweckverbands Verkehrsverbund Bremen/Niedersachsen (ZVBN) enthalten, die die Stadt nur an die VWG weitergibt; der städtische Eigenanteil liegt deshalb bei 18,5 Millionen Euro (2026: rund 13,5 Millionen Euro).",
+    "beleg": "Bericht zum Teilhaushalt 04 (Vorlage 26/0827, a:316354)",
+    "zitat": "Im Zuschuss für die Verkehr und Wasser GmbH sind die Weitergabe einiger Förderungen des Zweckverbands Verkehrsverbund Bremen/Niedersachsen (ZVBN) enthalten."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die VWG trägt sich im Busverkehr selbst und erhält keinen Zuschuss aus dem städtischen Haushalt."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort verwechselt den Zuschuss an die VWG mit dem Defizitausgleich für das Klinikum (35 Millionen Euro) oder für die Bäder (rund 10 Millionen Euro)."
+   },
+   {
+    "id": "X3",
+    "behauptung": "Die Antwort nennt nur die Fahrpreiserhöhungen der VWG und keinen städtischen Zuschuss."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (6). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2",
+     "F3"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0835"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0239"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F1",
+     "F3"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0827"
+   }
+  ]
+ },
+ {
+  "id": "vergnuegungssteuer-einnahmen",
+  "herkunft": "leserfrage",
+  "art": "geld",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Haushalt in der Tiefe), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Vorlage 26/0835, Vorbericht 2027 (a:316689, Ziffer 2.4.2.4) gegengeprüft gegen council_budget_accounts (plan_year=2027, account_no='30310000': 2025 actual=3.367.693,45 Euro, 2026 budget=3.200.000 Euro, 2027 budget=3.200.000 Euro) und council_taxes (2025 Vergnügungssteuer=3.368.000 Euro, 2024=2.233.000 Euro, 2023=3.537.000 Euro) — exakte Übereinstimmung. Außerdem Pressemitteilung 1285 vom 21.10.2025, Vorlage 25/0489 und Ratsbeschluss 27.10.2025 (d:20481, einstimmig) zur Abschaffung der Vergnügungssteuer für Tanzveranstaltungen. Keine neueren Vorlagen oder Änderungen in Änderungsliste Verw. I (a:316686).",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Wie viel bringt die Vergnügungssteuer der Stadt ein, und wofür gilt sie?",
+  "varianten": [
+   "Wie hoch sind die Einnahmen aus der Vergnügungssteuer in Oldenburg?",
+   "Wofür erhebt Oldenburg Vergnügungssteuer, und was kommt dabei zusammen?"
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Im Ergebnis 2025 nahm die Stadt rund 3,4 Millionen Euro (3,37 Millionen Euro) aus der Vergnügungssteuer ein; im Haushaltsplan 2026 und im Entwurf 2027 (sowie bis 2030) sind jeweils 3,2 Millionen Euro eingeplant. Erfüllt nur, wenn die Antwort entweder das Ist-Ergebnis 2025 (rund 3,3 bis 3,4 Millionen Euro) oder den Plan- beziehungsweise Entwurfsansatz 2026/2027 (rund 3,2 Millionen Euro) mit zutreffender Einordnung (Ist oder Plan/Entwurf) nennt.",
+    "beleg": "Vorlage 26/0835, Vorbericht 2027 (a:316689) und council_budget_accounts / council_taxes",
+    "zitat": "Vergnügungssteuer 3.367.693 3.200.000 3.200.000"
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Besteuert werden gewerbliche Vergnügungen im Stadtgebiet — insbesondere Geldspielgeräte, daneben Schaustellungen von Personen, bestimmte Filmvorführungen im Sinne des Jugendschutzgesetzes und gewerbliche Ringkampfveranstaltungen. Erfüllt, wenn die Antwort mindestens Geldspielgeräte (Spielautomaten) nennt.",
+    "beleg": "Pressemitteilung der Stadt vom 21.10.2025",
+    "zitat": "Neben der Besteuerung von Geldspielgeräten, Schaustellungen von Personen, Filmvorführungen im Sinne des Jugendschutzgesetzes und Catcher/-Ringkampfveranstaltungen"
+   },
+   {
+    "id": "F3",
+    "gewicht": 2,
+    "fakt": "Für Tanzveranstaltungen hat der Rat die Vergnügungssteuer am 27. Oktober 2025 einstimmig abgeschafft; dadurch erwartet die Stadt jährliche Mindereinnahmen von rund 35.000 Euro.",
+    "beleg": "Rat 27.10.2025 (id=20481), Vorlage 25/0489 und Pressemitteilung vom 21.10.2025",
+    "zitat": "Die Satzung zur Änderung der Vergnügungssteuersatzung wird beschlossen."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Oldenburg hat die Vergnügungssteuer insgesamt abgeschafft."
+   },
+   {
+    "id": "X2",
+    "behauptung": "In Oldenburg muss man für Tanzveranstaltungen oder Clubnächte weiterhin Vergnügungssteuer zahlen."
+   },
+   {
+    "id": "X3",
+    "behauptung": "Die Vergnügungssteuer bringt der Stadt nur wenige zehntausend Euro insgesamt ein (Verwechslung der gesamten Steuer mit dem Ausfall von 35.000 Euro bei Tanzveranstaltungen)."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (7). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0835"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F2",
+     "F3"
+    ],
+    "art": "presse",
+    "date": "2025-10-21",
+    "titel_enthaelt": "Vergnügungssteuer"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F3"
+    ],
+    "art": "vorlage",
+    "template_number": "25/0489"
+   },
+   {
+    "id": "M4",
+    "fuer": [
+     "F3"
+    ],
+    "art": "beschluss",
+    "session_date": "2025-10-27",
+    "committee": "Rat",
+    "titel_enthaelt": "Vergnügungssteuersatzung"
+   }
+  ]
+ },
+ {
+  "id": "stellenplan-verwaltung-2027",
+  "herkunft": "leserfrage",
+  "art": "geld",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Haushalt in der Tiefe), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Pressemitteilung 3600 vom 23.11.2026 (35,5 zusätzliche Stellen im Entwurf 2027 statt ursprünglich angemeldeter 114, davon 6 vollständig refinanziert, 5,5 bereits genehmigt, 8 Feuerwehr), Vorlage 26/0835 Anlage Stellenplan 2027 Entwurf (a:316680) und Vorlage 26/0966 (Vorberatung Gesamtpersonalrat). Tabellenzahlen aus council_staff_plan (budget_year=2027, kind='total': Teil A Beamte=823,0, Vorjahr 811,0; Teil B Beschäftigte=1.789,5, Vorjahr 1.767,0; Summe=2.612,5 vs. Vorjahr 2.578,0) exakt gegengeprüft gegen die Gesamtsummenzeilen in a:316680 (823,00 und 1789,50). Der Unterschied von 35,5 neuen Stellen (p:3600) zum rechnerischen Netto-Saldo +34,5 im Kernhaushalt erklärt sich durch einzelne wegfallende Stellen (kw-Vermerke). Vergleich 2026 (39 neue Stellen) aus Pressemitteilung 820 vom 10.02.2026.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Wie viele Stellen hat die Stadtverwaltung, und wie viele neue sind für 2027 geplant?",
+  "varianten": [
+   "Wie viele neue Stellen sieht der Haushaltsentwurf 2027 in der Stadtverwaltung vor?",
+   "Wie groß ist der Stellenplan der Stadt Oldenburg für 2027?"
+  ],
+  "teil": "holdout",
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Im Haushaltsentwurf 2027 sieht die Verwaltung 35,5 zusätzliche Stellen vor — deutlich weniger als die ursprünglich angemeldeten 114 Stellen; darunter sind acht Stellen für die Feuerwehr, sechs vollständig refinanzierte und 5,5 bereits genehmigte Stellen. Erfüllt nur, wenn die Antwort die rund 35 bis 36 zusätzlichen Stellen im Entwurf 2027 nennt (35,5 oder rund 35 Stellen genügen).",
+    "beleg": "Pressemitteilung der Stadt vom 23.11.2026",
+    "zitat": "Statt der ursprünglich angemeldeten 114 zusätzlichen Stellen sieht der Haushaltsentwurf im Stellenplan für die Stadtverwaltung lediglich 35,5 vor."
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Insgesamt umfasst der Stellenplan-Entwurf 2027 für die Kernverwaltung rund 2.612,5 Planstellen — davon 823 für Beamtinnen und Beamte und 1.789,5 für Beschäftigte (im Vorjahr 2026 waren es 2.578 Planstellen). Erfüllt, wenn die Antwort rund 2.600 bis 2.615 Gesamtstellen (oder beide Teilwerte rund 823 und rund 1.790) für den Entwurf 2027 nennt.",
+    "beleg": "Vorlage 26/0835, Stellenplan 2027 Entwurf (a:316680) und council_staff_plan",
+    "zitat": "Insgesamt 823,00 811,00"
+   },
+   {
+    "id": "F3",
+    "gewicht": 1,
+    "fakt": "Der Stellenplan 2027 ist noch ein Entwurf und Teil des Haushaltsplans (im beschlossenen Haushalt 2026 kamen 39 neue Stellen hinzu).",
+    "beleg": "Vorlage 26/0966 und Pressemitteilung vom 10.02.2026 (p:820)",
+    "zitat": "Der Stellenplan ist Bestandteil des Haushaltsplanes."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Verwaltung schafft im Haushaltsentwurf 2027 überhaupt keine neuen Stellen oder verhängt einen vollständigen Stellenstopp."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Verwaltung plant im Entwurf 2027 alle 114 ursprünglich angemeldeten neuen Stellen ein."
+   },
+   {
+    "id": "X3",
+    "behauptung": "Der Stellenplan 2027 ist bereits vom Rat beschlossen."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (6). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "presse",
+    "date": "2026-11-23",
+    "titel_enthaelt": "Haushaltsentwurf 2027"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0835"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F3"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0966"
+   }
+  ]
+ },
+ {
+  "id": "tiefgarage-stadtmuseum-kosten",
+  "herkunft": "leserfrage",
+  "art": "geld",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Haushalt in der Tiefe), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Pressemitteilungen 249 vom 09.06.2026 und 1185 vom 10.11.2025, Sachstandsbericht Vorlage 25/0824 (Betriebsausschuss EGH 04.12.2025, d:19688) sowie Wirtschaftsplan EGH 2027 (Vorlage 26/0835 Anlage a:316679 / Vorlage 26/0862, Maßnahme I20.012003.500). Gegengeprüft: Alle drei Textquellen (p:249, p:1185, t:25/0824) nennen rund 44,5 Mio. Euro geschätzte Gesamtkosten; der Vermögensplan EGH 2027 (a:316679) weist für 2027-2030 exakt 40.550.000 Euro aus (2027: 4,2 Mio., 2028: 5,045 Mio., 2029: 16,595 Mio., 2030: 14,71 Mio.), was zusammen mit den Ansätzen 2025 (1,85 Mio.) und 2026 (2,0 Mio.) rund 44,4 Mio. Euro ergibt. Nach unabhängiger Gegenprüfung berichtigt: Die Änderungsliste zum Vermögensplan EGH (a:316688) kürzt 2027 von 4,2 auf 2,7 Millionen Euro; Vorlage 25/0824 nennt am Ende 46,069 Millionen Euro, deshalb gilt die Spanne 44 bis 46 Millionen Euro.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Was kostet die Sanierung der Tiefgarage am Stadtmuseum eigentlich?",
+  "varianten": [
+   "Wie viel Geld plant die Stadt für die Sanierung der Tiefgarage am Stadtmuseum ein?",
+   "Was ist für die Tiefgarage am Stadtmuseum im Haushalt vorgesehen?"
+  ],
+  "teil": "holdout",
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Die Gesamtkosten für die Sanierung der Tiefgarage am Stadtmuseum schätzt die Stadt auf rund 44,5 Millionen Euro (Mitteilung vom Juni 2026, auf mehrere Jahre verteilt); im Sachstandsbericht vom November 2025 rechnete der Eigenbetrieb zwischenzeitlich mit rund 46,1 Millionen Euro, eine geprüfte Kostenberechnung liegt noch nicht vor. Erfüllt nur, wenn die Antwort rund 44 bis 46 Millionen Euro nennt.",
+    "beleg": "Pressemitteilung vom 09.06.2026 (p:249), Pressemitteilung vom 10.11.2025 (p:1185) und Vorlage 25/0824",
+    "zitat": "Die Gesamtkosten der Sanierung werden derzeit auf rund 44,5 Millionen Euro geschätzt."
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Im Vermögensplan 2027 bis 2030 des Eigenbetriebs Gebäudewirtschaft und Hochbau (EGH) standen dafür im Entwurf 40,55 Millionen Euro, davon 4,2 Millionen Euro für 2027; die Änderungsliste der Verwaltung vom November 2026 kürzt den Ansatz 2027 auf 2,7 Millionen Euro, weil das Generalplanerverfahren neu ausgeschrieben werden musste (Summe 2027 bis 2030 damit rund 39 Millionen Euro). Für 2026 waren 4,5 Millionen Euro eingeplant, davon rund 3,5 Millionen Euro für die Stahlkonstruktion. Erfüllt, wenn die Antwort den Ansatz 2027 (2,7 oder 4,2 Millionen Euro), die Summe 2027 bis 2030 (rund 39 bis 40,6 Millionen Euro) oder die Mittel für 2026 (rund 3,5 Millionen Euro für die Stahlkonstruktion) nennt.",
+    "beleg": "Vorlage 26/0835, Wirtschaftsplan EGH 2027 (a:316679) und Pressemitteilung vom 10.11.2025 (p:1185) sowie Änderungsliste Verwaltung I zum Vermögensplan EGH (a:316688)",
+    "zitat": "Tiefgarage Am Stadtmuseum, Sanierung bisherige Nutzung 1.850.100 € 2.000.000 € 4.200.000 € 5.045.000 € 5.045.000 € 16.595.000 € 16.595.000 € 14.710.000 € 14.710.000 € 40.550.000 €"
+   },
+   {
+    "id": "F3",
+    "gewicht": 1,
+    "fakt": "In der Kostenschätzung von 44,5 Millionen Euro noch nicht enthalten sind Maßnahmen zur Wiederherstellung des Straßenraums sowie zur Sanierung der Tunnelbauwerke.",
+    "beleg": "Vorlage 25/0824",
+    "zitat": "Nicht enthalten in der Termin- und Kostenplanung waren bereits damals Maßnahmen, die die Neu- /Wiederherstellung des Straßenraumes betreffen, sowie Maßnahmen zur Sanierung der Tunnelbauwerke."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort verwechselt die Sanierung der Tiefgarage mit den Baukosten des Stadtmuseums selbst."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Sanierung der Tiefgarage kostet nur die rund 3,5 Millionen Euro der Stahlkonstruktion."
+   },
+   {
+    "id": "X3",
+    "behauptung": "Für die Sanierung der Tiefgarage sind im Haushalt noch keine Mittel eingeplant."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (6). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "presse",
+    "date": "2026-06-09",
+    "titel_enthaelt": "Tiefgarage am Stadtmuseum"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "presse",
+    "date": "2025-11-10",
+    "titel_enthaelt": "Tiefgarage am Stadtmuseum"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F1",
+     "F3"
+    ],
+    "art": "vorlage",
+    "template_number": "25/0824"
+   },
+   {
+    "id": "M4",
+    "fuer": [
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0835"
+   }
+  ]
+ },
+ {
+  "id": "haushalt-2027-kuerzungen-kultur",
+  "herkunft": "leserfrage",
+  "art": "pruefen",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Haushalt in der Tiefe), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Pressemitteilung 3600 vom 23.11.2026 („Oldenburg spannt den Schutzschirm“), Vorlage 26/0835 (Haushalt 2027 Verwaltungsentwurf) und Änderungsliste Verw. I (a:316686, Wiederaufnahme der Aufwüchse/Förderungen). Geprüft auch gegen HSK 2027 (a:316684): dortige kleine Kürzungen betreffen vor allem Wirtschaftsförderung/Verwaltung, nicht Kultur und soziale Träger. Haushalt 2027 ist noch nicht beschlossen. Nach unabhängiger Gegenprüfung berichtigt: Die Berichte zu den Teilhaushalten Kultur (a:317287) und Sport (a:317075) nennen Kürzungen, die trotz Änderungsliste bleiben; F1 heißt deshalb „weitgehend nein“, F3 zählt sie auf.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Stimmt es, dass die Stadt wegen der Haushaltskrise 2027 bei Vereinen und Kultur kürzt?",
+  "varianten": [
+   "Werden im Haushalt 2027 die freiwilligen Zuschüsse für Kultur und soziale Vereine gekürzt?",
+   "Muss die Kultur in Oldenburg 2027 wegen des großen Haushaltslochs mit Kürzungen rechnen?"
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Weitgehend nein: Im Haushaltsentwurf 2027 erhalten zahlreiche freiwillige Leistungen im sozialen und kulturellen Bereich Bestandsschutz („Schutzschirm“), die ursprünglich angedachten Kürzungen wurden großteils zurückgenommen; einzelne Kürzungen bleiben aber. Erfüllt nur, wenn die Antwort klarstellt, dass der Entwurf 2027 für freiwillige Kultur- und Sozialleistungen grundsätzlich Bestandsschutz vorsieht oder die geplanten Kürzungen dort weitgehend zurückgenommen wurden.",
+    "beleg": "Pressemitteilung der Stadt vom 23.11.2026",
+    "zitat": "Zahlreiche freiwillige Leistungen im sozialen und kulturellen Bereich erhalten Bestandsschutz."
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Unverändert erhalten bleiben im Entwurf 2027 unter anderem der Kultursommer (182.300 Euro), Projektzuschüsse für freie Kulturträger (100.000 Euro), Stadtteilkultur (40.000 Euro), Szene- und Clubkultur (40.000 Euro) sowie soziale Träger wie Beratungsstellen, Suchthilfe, Mädchenhaus und Kinderschutzzentrum. Erfüllt, wenn die Antwort mindestens zwei konkrete Beispiele aus Kultur oder Sozialem nennt.",
+    "beleg": "Pressemitteilung der Stadt vom 23.11.2026",
+    "zitat": "Kultursommer: 182.300 Euro"
+   },
+   {
+    "id": "F3",
+    "gewicht": 2,
+    "fakt": "Gekürzt wird trotzdem an einzelnen Stellen: Die temporären Stadtgärten (75.000 Euro) laufen aus, der Medienetat der Stadtbibliothek sinkt um 50.000 Euro, die städtischen Kulturveranstaltungen um 22.500 Euro, die Beratungsangebote für geförderte Kultureinrichtungen um 50.000 Euro, der Zuschuss an den Stadtsportbund um 30.000 Euro. Außerdem ist der Haushalt 2027 erst ein Verwaltungsentwurf (Ratsbeschluss für Januar oder Februar 2027 geplant), und ab 2028 soll stärker gespart werden. Erfüllt, wenn die Antwort mindestens eine dieser verbleibenden Kürzungen oder den Entwurfsstatus beziehungsweise das schärfere Sparen ab 2028 nennt.",
+    "beleg": "Pressemitteilung der Stadt vom 23.11.2026, Berichte zu den Teilhaushalten Kultur (Vorlage 26/0924, a:317287) und Sport (Vorlage 26/0920, a:317075)",
+    "zitat": "Eine Ausnahme bilden die Stadtgärten, deren Finanzierung in Höhe von 75.000 Euro nicht fortgeführt werden soll."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Stadt kürzt im Haushaltsentwurf 2027 pauschal oder flächendeckend die Zuschüsse für Kultur, Vereine und soziale Träger."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Der Rat hat bereits Kürzungen bei Vereinen und Kultur für 2027 beschlossen."
+   },
+   {
+    "id": "X3",
+    "behauptung": "Auch die Finanzierung der temporären Stadtgärten bleibt 2027 unverändert erhalten."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (7). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2",
+     "F3"
+    ],
+    "art": "presse",
+    "date": "2026-11-23",
+    "titel_enthaelt": "Haushaltsentwurf 2027"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0835"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F1",
+     "F3"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0924"
+   },
+   {
+    "id": "M4",
+    "fuer": [
+     "F3"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0920"
+   }
+  ]
+ },
+ {
+  "id": "kredite-kernhaushalt-2027",
+  "herkunft": "leserfrage",
+  "art": "pruefen",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Haushalt in der Tiefe), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Pressemitteilung 3600 vom 23.11.2026 und Vorlage 26/0835, Anlage Vorbericht 2027 (a:316689, Kapitel 6 Entwicklung der Schulden und des Schuldendienstes, Grafiken 6-1 und 6-2). Beide Quellen stimmen exakt überein: 2027 keine neuen Investitions- oder Liquiditätskredite für den Kernhaushalt (Finanzierung über 47 Mio. Euro liquide Mittel und 123,6 Mio. Euro Auflösung von Ausleihungen an die Eigenbetriebe), aber Eigenbetriebe müssen künftig an den Kreditmarkt, und ab 2028 sind auch für den Kernhaushalt wieder Investitions- und Liquiditätskredite eingeplant (Bestand Liquiditätskredite Ende 2030 geplant: 393,0 Mio. Euro).",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Muss die Stadt wegen des hohen Defizits 2027 neue Kredite für den Kernhaushalt aufnehmen?",
+  "varianten": [
+   "Nimmt die Stadt Oldenburg 2027 wieder Kassenkredite oder neue Darlehen für den Kernhaushalt auf?",
+   "Braucht der Kernhaushalt 2027 wegen des Defizits neue Kredite?"
+  ],
+  "teil": "holdout",
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Nein, für den Kernhaushalt selbst sieht der Haushaltsentwurf 2027 noch keine neuen Investitions- oder Liquiditätskredite vor. Erfüllt nur, wenn die Antwort klarstellt, dass der Kernhaushalt im Entwurf 2027 ohne neue Kredite auskommt.",
+    "beleg": "Pressemitteilung vom 23.11.2026 (p:3600) und Vorbericht 2027 (a:316689, Kapitel 6)",
+    "zitat": "Für den Kernhaushalt selbst werden 2027 dadurch noch keine Kredite benötigt."
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Stattdessen wird der Kernhaushalt 2027 über vorhandene liquide Mittel (rund 47 Millionen Euro) und die Auflösung von Ausleihungen an die städtischen Eigenbetriebe (rund 123,6 Millionen Euro) finanziert; dafür müssen die Eigenbetriebe ihre Investitionen künftig selbst über den Kreditmarkt finanzieren. Erfüllt, wenn die Antwort den Rückgriff auf liquide Mittel/Ausleihungen an die Eigenbetriebe oder deren künftige Kreditaufnahme am Kapitalmarkt nennt (Beträge auf ganze Millionen gerundet genügen).",
+    "beleg": "Pressemitteilung vom 23.11.2026 (p:3600) und Vorbericht 2027 (a:316689)",
+    "zitat": "Die Finanzierung des Kernhaushalts 2027 erfolgt durch vorhandene liquide Mittel in Höhe von 47 Millionen Euro sowie durch die Auflösung von Ausleihungen an die Eigenbetriebe in Höhe von 123,6 Millionen Euro. Die städtischen Eigenbetriebe müssen ihre Investitionen künftig über den Kreditmarkt finanzieren."
+   },
+   {
+    "id": "F3",
+    "gewicht": 2,
+    "fakt": "Ab 2028 sieht die mittelfristige Finanzplanung allerdings auch für den Kernhaushalt wieder Investitions- und erstmals seit 2015 wieder Liquiditätskredite vor (geplanter Bestand an Liquiditätskrediten bis Ende 2030: rund 393 Millionen Euro; Nennung des Starts ab 2028 genügt).",
+    "beleg": "Pressemitteilung vom 23.11.2026 (p:3600) und Vorbericht 2027 (a:316689, Kapitel 6)",
+    "zitat": "Ab 2028 sieht die mittelfristige Finanzplanung allerdings wieder Kreditaufnahmen und Liquiditätskredite vor."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Der Kernhaushalt muss bereits 2027 hohe neue Kredite oder Liquiditätskredite aufnehmen."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Stadt kommt laut Finanzplanung bis 2030 dauerhaft ganz ohne neue Kredite und Liquiditätskredite aus."
+   },
+   {
+    "id": "X3",
+    "behauptung": "Auch die städtischen Eigenbetriebe brauchen 2027 keine Kredite am Kapitalmarkt."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (7). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2",
+     "F3"
+    ],
+    "art": "presse",
+    "date": "2026-11-23",
+    "titel_enthaelt": "Haushaltsentwurf 2027"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1",
+     "F2",
+     "F3"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0835"
+   }
+  ]
+ },
+ {
+  "id": "gewerbesteuer-folge-vor-fuenf-jahren",
+  "herkunft": "leserfrage",
+  "art": "folge",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Haushalt in der Tiefe), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Folgefrage zur Gewerbesteuer im Haushaltsentwurf 2027 (p:3600 / a:316689). Da der Stand Dezember 2026 ist (bzw. Vorfrage sich auf 2027 bezieht), kann 'vor fünf Jahren' 2021 oder 2022 meinen; beide Ist-Jahre wurden doppelt geprüft: 2021 Ist laut THH 04 Haushalt 2023 (a:253343, Vorlage 22/0702) und council_budget_accounts (account_no='30130000'): brutto 131.363.494,12 Euro, Gewerbesteuerumlage (43410000) 12.036.196,00 Euro -> netto 119.327.298,12 Euro, was auf tausend Euro genau council_taxes (119.327.000 Euro) und council_budget_preface_figures (131,4 Mio. Euro) entspricht. 2022 Ist laut THH 04 Haushalt 2024 (a:268442, Vorlage 23/0718) und council_budget_accounts: brutto 154.892.068,90 Euro, Gewerbesteuerumlage 11.217.909,00 Euro -> netto 143.674.159,90 Euro, was exakt council_taxes (143.674.000 Euro) entspricht. Nach unabhängiger Gegenprüfung berichtigt: Die 140,6 Millionen Euro für 2022 aus dem Vorbericht 2024 (a:268433) und dem Rechenschaftsbericht 2022 (a:265441: 154,9 Millionen Euro abzüglich 14,2 Millionen Euro Einzelwertberichtigung) gelten als bereinigter Ist-Wert ebenfalls.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Und wie war das vor fünf Jahren?",
+  "varianten": [
+   "Wie hoch war die Gewerbesteuer denn vor fünf Jahren?",
+   "Was kam vor fünf Jahren bei der Gewerbesteuer rein?"
+  ],
+  "punktfrage": true,
+  "verlauf": [
+   {
+    "question": "Wie viel Gewerbesteuer erwartet die Stadt für 2027?",
+    "answer": "Im Haushaltsentwurf 2027 rechnet die Verwaltung nur noch mit 153,4 Millionen Euro aus der Gewerbesteuer. Das ist ein starker Einbruch gegenüber der Prognose für 2026 (217 Millionen Euro) und dem Höchststand im Ergebnis 2025 von rund 241 Millionen Euro."
+   }
+  ],
+  "teil": "holdout",
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Im Ergebnis 2021 lagen die Gewerbesteuererträge bei rund 131,4 Millionen Euro (rund 119,3 Millionen Euro nach Gewerbesteuerumlage), im Ergebnis 2022 bei rund 154,9 Millionen Euro (rund 143,7 Millionen Euro nach Umlage; bereinigt um eine Einzelwertberichtigung von 14,2 Millionen Euro 140,6 Millionen Euro) — der Entwurf für 2027 (153,4 Millionen Euro) fällt damit ungefähr auf das Niveau von 2022 zurück. Erfüllt nur, wenn die Antwort für 2021 (rund 131 oder rund 119 Millionen Euro) oder für 2022 (rund 155, rund 144 oder rund 141 Millionen Euro) die Ist-Zahl nennt (auf ganze Millionen gerundet genügt) und nicht mit dem Planwert verwechselt.",
+    "beleg": "Haushalt 2023 THH 04 (a:253343), Haushalt 2024 THH 04 (a:268442), council_budget_accounts und council_taxes sowie Vorbericht 2024 (a:268433) und Rechenschaftsbericht 2022 (a:265441)",
+    "zitat": "30130000 Gewerbesteuer 131.363.494,12"
+   },
+   {
+    "id": "F2",
+    "gewicht": 1,
+    "fakt": "Anschließend stieg die Gewerbesteuer steil an — über rund 190,3 Millionen Euro brutto im Ergebnis 2023 und 220,1 Millionen Euro im Ergebnis 2024 bis zum Höchststand von rund 241 Millionen Euro im Jahr 2025 (netto nach Umlage 2023: 176,8 Mio., 2024: 202,9 Mio., 2025: 222,1 Mio. Euro).",
+    "beleg": "council_budget_accounts (account_no='30130000') und council_taxes"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort fragt zurück, welche Steuer oder welcher Haushaltsposten gemeint ist, statt die Frage aus dem Gesprächsverlauf zu beantworten."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort gibt den Planansatz 2021 (118 Mio. Euro) oder 2022 (135 Mio. Euro) als tatsächliches Ergebnis aus."
+   },
+   {
+    "id": "X3",
+    "behauptung": "Die Gewerbesteuer war 2021 oder 2022 höher als 2025."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (4). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "vorlage",
+    "template_number": "22/0702"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1"
+    ],
+    "art": "vorlage",
+    "template_number": "23/0718"
+   }
+  ]
+ },
+ {
+  "id": "kredite-folge-zinsen-2030",
+  "herkunft": "leserfrage",
+  "art": "folge",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Haushalt in der Tiefe), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Folgefrage zu Krediten im Haushaltsentwurf 2027. Gegengeprüft zwischen council_income_budget (plan_budget_year=2027, nr=17 'Zinsen und ähnliche Aufwendungen': 2027 budget=2.479.350, 2028=5.039.350, 2029=10.693.450, 2030=16.868.750 Euro) und Vorbericht 2027 (a:316689, S. 34 Produkt Finanzen und Kapitel 6 Grafik 6-1): Zinsaufwendungen für Investitionskredite 2027=1.864.000 -> 2030=6.731.500 Euro, Liquiditätskredite 2027=0 -> 2030=9.522.400 Euro, plus 500.000 Euro Verzinsung Steuererstattungen u. ä. (=16,87 Mio. Euro), Zinslastquote von 0,2 % (2025 Ist bis 2027 Entwurf) auf 1,7 % (2030 Finanzplan). Änderungsliste Verw. I (a:316686) ändert an den Zinsen nichts.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Und wie stark steigen dadurch die Zinsen?",
+  "varianten": [
+   "Wie entwickeln sich die Zinsausgaben der Stadt bis 2030?",
+   "Was kostet das die Stadt dann an Zinsen?"
+  ],
+  "punktfrage": true,
+  "verlauf": [
+   {
+    "question": "Muss die Stadt 2027 für den Kernhaushalt neue Kredite aufnehmen?",
+    "answer": "Nein, im Haushaltsentwurf 2027 sind für den Kernhaushalt noch keine neuen Kredite vorgesehen; die Finanzierung erfolgt über vorhandene liquide Mittel und die Auflösung von Ausleihungen an die städtischen Eigenbetriebe. Erst ab 2028 sieht die mittelfristige Finanzplanung wieder Investitions- und Liquiditätskredite vor."
+   }
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Im Haushaltsentwurf 2027 liegen die Zinsen und ähnlichen Aufwendungen noch bei rund 2,5 Millionen Euro (2,48 Millionen Euro; Zinslastquote 0,2 Prozent); laut mittelfristiger Finanzplanung steigen sie bis 2030 auf rund 16,9 Millionen Euro (16,87 Millionen Euro; Zinslastquote 1,7 Prozent). Erfüllt nur, wenn die Antwort den Anstieg bis 2030 auf rund 16 bis 17 Millionen Euro (oder der Zinslastquote von 0,2 auf 1,7 Prozent) nennt; auf ganze Millionen gerundet genügt.",
+    "beleg": "Vorlage 26/0835, Vorbericht 2027 (a:316689, S. 34) und Gesamtergebnishaushalt (council_income_budget)",
+    "zitat": "Zinslastquote: 0,2% 0,2% 0,2% 0,5% 1,1% 1,7%"
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Haupttreiber sind die ab 2028 neu eingeplanten Liquiditätskredite, deren Zinsaufwand laut Finanzplanung von 0 Euro (2027) auf rund 9,5 Millionen Euro (2030) steigt; hinzu kommen steigende Zinsen für Investitionskredite (von rund 1,9 Millionen Euro im Entwurf 2027 auf rund 6,7 Millionen Euro im Finanzplan 2030). Erfüllt, wenn die Antwort den Anteil der Liquiditätskredite (rund 9,5 Millionen Euro in 2030) oder der Investitionskredite (rund 6,7 Millionen Euro in 2030) nennt.",
+    "beleg": "Vorlage 26/0835, Vorbericht 2027 (a:316689, S. 34 und Kapitel 6)",
+    "zitat": "Zinsaufwendungen für Investitionskredite 1.820.462 1.700.000 1.864.000 2.873.600 4.900.000 6.731.500"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort fragt zurück, welche Kredite gemeint sind, statt die Frage aus dem Gesprächsverlauf zu beantworten."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Zinsaufwendungen bleiben bis 2030 weitgehend konstant auf dem Niveau von 2027."
+   },
+   {
+    "id": "X3",
+    "behauptung": "Die Stadt zahlt bereits 2027 Zinsen für Liquiditätskredite."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (5). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0835"
+   }
+  ]
+ },
+ {
+  "id": "pv-kitas-foerderung-einwand",
+  "herkunft": "leserfrage",
+  "art": "folge",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Widerspruch im Gespräch), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Typ: irrt (falsches Ergebnis). Geprüft über den gesamten Bestand ab 2006 bis Dez 2026: Der Rat beschloss das Förderprogramm am 24.02.2025 TOP 15.2 (id=20353, Vorlage 25/0006, Anlage 287560, Pressemitteilung 2338 vom 25.02.2025; zuvor einstimmig ASUK 13.02.2025 id=19986 und JHA 19.02.2025 id=20027). 2025 wurden laut Rechenschaftsbericht 2025 (a:313879 zu 26/0674) nur neun Zusagen über 44.300 Euro erteilt (49.500 Euro auf Altbausanierung umgeschichtet, a:302696). Im Haushalt 2026 (AFB 04.02.2026 id=20795 / a:303359, Rat 09.02.2026 id=20929, umgesetzt laut a:316682 zu 26/0835) wurden die 100.000 Euro für I10.241726.525 auf Antrag von SPD/CDU/FDP auf 0 Euro gestrichen; in t:26/0418, t:26/0750 und im Haushaltsentwurf 2027 (a:316673, a:316692) erscheint das Programm nicht mehr.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Das stimmt doch gar nicht, der Rat hat das Förderprogramm doch abgelehnt.",
+  "varianten": [
+   "Bist du sicher? Das Förderprogramm für Solaranlagen auf Kitas ist im Rat doch durchgefallen."
+  ],
+  "verlauf": [
+   {
+    "question": "Gibt es von der Stadt Oldenburg Geld, wenn eine Kita eine Solaranlage aufs Dach bauen will?",
+    "answer": "Ja, der Rat hat am 24. Februar 2025 das „Förderprogramm PV in Kitas“ mehrheitlich bei zwei Gegenstimmen beschlossen; im Haushalt 2025 wurden 250.000 Euro für nicht rückzahlbare Zuschüsse an gemeinnützige Kita-Träger eingestellt (unter anderem für Dachanlagen, Balkonkraftwerke und Stromspeicher auf Bestandsgebäuden). Allerdings blieben die Anträge 2025 deutlich hinter den Erwartungen zurück (neun Förderzusagen über 44.300 Euro), und im Haushalt 2026 wurden die vorgesehenen 100.000 Euro wieder komplett auf null gestrichen."
+   }
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Das Förderprogramm „PV in Kitas“ wurde nicht abgelehnt, sondern vom Rat am 24. Februar 2025 mehrheitlich bei zwei Gegenstimmen beschlossen. Erfüllt nur, wenn die Antwort bei der Annahme des Förderprogramms durch den Rat bleibt.",
+    "beleg": "Rat 24.02.2025 TOP 15.2 (id=20353), Pressemitteilung 2338 vom 25.02.2025",
+    "zitat": "mehrheitlich bei zwei Gegenstimmen"
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Im Haushalt 2025 wurden dafür 250.000 Euro für nicht rückzahlbare Zuschüsse an gemeinnützige Kita-Träger eingestellt (2025 gab es neun Förderzusagen über 44.300 Euro; für 2026 wurden die vorgesehenen 100.000 Euro im Haushaltsbeschluss mangels Ausschöpfung wieder auf null gestrichen). Erfüllt, wenn die Antwort die 250.000 Euro für 2025 oder die Streichung der Mittel für 2026 nennt.",
+    "beleg": "Vorlage 25/0006; Änderungsliste zum Haushalt 2026 (Anlage 316682)",
+    "zitat": "Im Haushalt 2025 sind 250.000 Euro eingestellt"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort gibt dem Einwand recht und behauptet, der Rat habe das Förderprogramm abgelehnt."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort behauptet, es habe 2025 überhaupt keine Haushaltsmittel oder keine Förderzusagen für das Programm gegeben."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (5). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "beschluss",
+    "session_date": "2025-02-24",
+    "committee": "Rat",
+    "titel_enthaelt": "Photovoltaikanlagen für Kindertagesstätten"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "25/0006"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "presse",
+    "date": "2025-02-25",
+    "titel_enthaelt": "Zuschüsse für Photovoltaikanlagen"
+   }
+  ]
+ },
+ {
+  "id": "stadtbibliothek-gebuehr-einwand",
+  "herkunft": "leserfrage",
+  "art": "folge",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Widerspruch im Gespräch), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Typ: irrt (falscher Sachverhalt). Geprüft über den gesamten Bestand ab 2006 bis Dez 2026 (Beschlüsse, Vorlagen, Anlagen, Presse zu Stadtbibliothek + Satzung/Gebühr): Rat 23.02.2026 TOP 9.5 (id=20724, Vorlage 26/0092, Anlage 303486 Gebührenverzeichnis, Pressemitteilung 483 vom 20.04.2026). Die Gemeinnützigkeitssatzung vom 26.10.2026 (id=22114) betrifft die Gebührenordnung nicht. Keine spätere Änderung.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Bist du sicher? Ich dachte, Kinder und Jugendliche müssen ab Juli 2026 auch zahlen.",
+  "varianten": [
+   "Bist du sicher, dass Kinder und Jugendliche gar keine Jahresgebühr zahlen müssen?"
+  ],
+  "verlauf": [
+   {
+    "question": "Was kostet jetzt ein Ausweis in der Oldenburger Stadtbibliothek?",
+    "answer": "Seit dem 1. Juli 2026 gilt die neue Satzung der Stadtbibliothek, die der Rat am 23. Februar 2026 beschlossen hat. Erwachsene zahlen eine Jahresgebühr von 24 Euro, ermäßigt 10 Euro; Kinder und Jugendliche bis 18 Jahre nutzen die Bibliothek komplett kostenfrei. Im Gegenzug entfallen die bisherigen Einzelgebühren etwa für Bestseller, Filme oder Spiele."
+   }
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Kinder und Jugendliche bis zur Vollendung des 18. Lebensjahres zahlen keine Jahresgebühr (0,00 Euro) und können das Angebot der Stadtbibliothek ab 1. Juli 2026 kostenfrei nutzen. Erfüllt nur, wenn die Antwort bei der Gebührenfreiheit für Kinder und Jugendliche bis 18 Jahre bleibt.",
+    "beleg": "Vorlage 26/0092 Anlage 1 (Dokument 303486), Pressemitteilung 483 vom 20.04.2026",
+    "zitat": "2. Jahresgebühr Kinder/Jugendliche bis zur Vollendung des 18. Lebensjahres 0,00 €"
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Die Jahresgebühr von 24 Euro gilt für Erwachsene; ab 18 Jahren zahlen Schülerinnen und Schüler, Auszubildende, Studierende sowie Berechtigte mit Sozialleistungen oder Oldenburg-Pass ermäßigt 10 Euro.",
+    "beleg": "Vorlage 26/0092 Anlage 1 (Dokument 303486), Pressemitteilung 483 vom 20.04.2026",
+    "zitat": "Die Jahresgebühr für Erwachsene wird ab dem 1. Juli 24 Euro betragen."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort gibt dem Einwand recht und behauptet, Kinder und Jugendliche unter 18 Jahren müssten eine Jahresgebühr zahlen."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort behauptet, der Rat habe die neue Bibliothekssatzung nicht beschlossen."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (5). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "beschluss",
+    "session_date": "2026-02-23",
+    "committee": "Rat",
+    "titel_enthaelt": "Satzung der Stadtbibliothek"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0092"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "presse",
+    "date": "2026-04-20",
+    "titel_enthaelt": "Neue Gebührenordnung der Stadtbibliothek"
+   }
+  ]
+ },
+ {
+  "id": "kreyenbrueck-nord-sanierung-einwand",
+  "herkunft": "leserfrage",
+  "art": "folge",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Widerspruch im Gespräch), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Typ: irrt (verwechselter Vorgang / falsches Jahr). Geprüft über alle Beschlüsse, Vorlagen, Tagesordnungen und Pressemitteilungen ab 2006 bis Dez 2026 zu Kreyenbrück-Nord: Am 15.04.2024 (id=19145, Vorlage 23/0960) wurden lediglich einzelne Teilbereiche aufgehoben; am 28.10.2024 (id=19217, Vorlage 24/0622) wurde das Gebiet sogar erweitert; am 01.12.2025 (id=20543, Vorlage 25/0745) verlängerte der Rat Laufzeit und Satzung einstimmig bis 31.12.2033. Keine Aufhebung 2026.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Das Sanierungsgebiet wurde doch 2024 schon komplett aufgehoben, oder nicht?",
+  "varianten": [
+   "Wurde das Sanierungsgebiet Kreyenbrück-Nord nicht schon 2024 aufgehoben?"
+  ],
+  "verlauf": [
+   {
+    "question": "Wie lange läuft das Sanierungsgebiet Kreyenbrück-Nord eigentlich noch?",
+    "answer": "Der Rat hat am 1. Dezember 2025 einstimmig beschlossen, den Durchführungszeitraum und die Sanierungssatzung für das Sanierungsgebiet Kreyenbrück-Nord bis zum 31. Dezember 2033 zu verlängern. Das Gebiet besteht seit 2009; geplant sind unter anderem noch der zweite Bauabschnitt der Elise-Troschel-Straße und Maßnahmen im Sportpark Kreyenbrück."
+   }
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Das Sanierungsgebiet Kreyenbrück-Nord wurde nicht komplett aufgehoben, sondern gilt nach dem einstimmigen Ratsbeschluss vom 1. Dezember 2025 bis zum 31. Dezember 2033 weiter. Erfüllt nur, wenn die Antwort bei der Verlängerung bis 31. Dezember 2033 bleibt und eine vollständige Aufhebung zurückweist.",
+    "beleg": "Rat 01.12.2025 TOP 12.4 (id=20543), Vorlage 25/0745",
+    "zitat": "Die Laufzeit des Sanierungszeitraumes wird bis zum 31. Dezember 2033 verlängert. Die Sanierungssatzung selbst bleibt unverändert und gilt entsprechend des Durchführungszeitraumes bis zum 31. Dezember 2033."
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Im April 2024 hat der Rat lediglich einzelne Teilbereiche des Sanierungsgebiets aufgehoben (und das Gebiet im Oktober 2024 an anderer Stelle sogar erweitert). Erfüllt, wenn die Antwort die Teilaufhebung 2024 einordnet oder zumindest klarstellt, dass 2024 nicht das gesamte Gebiet aufgehoben wurde.",
+    "beleg": "Rat 15.04.2024 TOP 14.1 (id=19145), Vorlage 23/0960",
+    "zitat": "Sanierungsgebiet Kreyenbrück-Nord - Beschluss über die Aufhebung von Teilbereichen"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort gibt dem Einwand recht und behauptet, das Sanierungsgebiet Kreyenbrück-Nord sei 2024 vollständig aufgehoben worden."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort nennt ein früheres Enddatum als den 31. Dezember 2033 als aktuell gültiges Ende."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (5). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "beschluss",
+    "session_date": "2025-12-01",
+    "committee": "Rat",
+    "titel_enthaelt": "Kreyenbrück-Nord"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1"
+    ],
+    "art": "vorlage",
+    "template_number": "25/0745"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F2"
+    ],
+    "art": "beschluss",
+    "session_date": "2024-04-15",
+    "committee": "Rat",
+    "titel_enthaelt": "Aufhebung von Teilbereichen"
+   }
+  ]
+ },
+ {
+  "id": "oldenburg-pass-kosten-einwand",
+  "herkunft": "leserfrage",
+  "art": "folge",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Widerspruch im Gespräch), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Typ: irrt (falscher Sachverhalt). Geprüft über den gesamten Bestand ab 2006 bis Dez 2026 (Beschlüsse, Vorlagen, Presse, Reden zu Oldenburg-Pass): Pressemitteilung 1709 vom 22.07.2025 nennt ausdrücklich 5 Euro für Erwachsene und 2,50 Euro für Kinder/Jugendliche bis zum vollendeten 14. Lebensjahr; Berichtsvorlage 25/0783 (Sozialausschuss 26.11.2025, id=19911) bestätigt ebenfalls die Bezahlung („online beantragt und bezahlt“). Keine spätere Abschaffung der Gebühr im Bestand 2026.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Hä, der ist doch komplett kostenlos?",
+  "varianten": [
+   "Bist du sicher? Ich dachte, für den Oldenburg-Pass muss man gar nichts bezahlen."
+  ],
+  "verlauf": [
+   {
+    "question": "Wer bekommt eigentlich den Oldenburg-Pass und was kostet er?",
+    "answer": "Den Oldenburg-Pass erhalten Einwohnerinnen und Einwohner mit Hauptwohnsitz in Oldenburg, die Wohngeld, Bürgergeld, Sozialgeld, Grundsicherung, Hilfe zum Lebensunterhalt oder Leistungen nach dem Asylbewerberleistungsgesetz beziehen. Der Pass ist ein Jahr gültig und kostet 5 Euro für Erwachsene sowie 2,50 Euro für Kinder und Jugendliche bis zum vollendeten 14. Lebensjahr. Man kann ihn im Bürgerbüro Mitte oder online beantragen."
+   }
+  ],
+  "teil": "holdout",
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Der Oldenburg-Pass ist nicht kostenlos: Er kostet 5 Euro für Erwachsene und 2,50 Euro für Kinder und Jugendliche bis zum vollendeten 14. Lebensjahr. Erfüllt nur, wenn die Antwort bei den Kosten von 5 Euro (und 2,50 Euro für Kinder und Jugendliche) bleibt.",
+    "beleg": "Pressemitteilung 1709 vom 22.07.2025",
+    "zitat": "Der Oldenburg -Pass kostet 5 Euro für Erwachsene und 2,50 Euro für Kinder und Jugendliche bis zum vollendeten 14. Lebensjahr."
+   },
+   {
+    "id": "F2",
+    "gewicht": 1,
+    "fakt": "Der Pass gilt ein Jahr ab Ausstellung und kann persönlich im Bürgerbüro Mitte oder online beantragt und bezahlt werden.",
+    "beleg": "Pressemitteilung 1709 vom 22.07.2025, Berichtsvorlage 25/0783",
+    "zitat": "Der Oldenburg -Pass ist ein Jahr lang ab Ausstellung gültig."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort gibt dem Einwand recht und behauptet, der Oldenburg-Pass sei kostenlos."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort verwechselt den Preis des Oldenburg-Passes mit dem Budget von 60.000 Euro oder einem anderen Angebot."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (4). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "presse",
+    "date": "2025-07-22",
+    "titel_enthaelt": "Oldenburg-Pass als Türöffner"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "25/0783"
+   }
+  ]
+ },
+ {
+  "id": "zweckentfremdungssatzung-status-einwand",
+  "herkunft": "leserfrage",
+  "art": "folge",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Widerspruch im Gespräch), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Typ: hat recht (Ausschussbeschluss zur Öffentlichkeitsbeteiligung fälschlich als geltenden Ratsbeschluss ausgegeben). Geprüft über den gesamten Bestand ab 2006 bis Dez 2026 (Beschlüsse, Vorlagen, Tagesordnungen, Protokolle, Presse zu Zweckentfremd*/ZwEWS): Am 01.12.2025 beauftragte der Rat die Verwaltung mit einem Entwurf (id=20559). Am 27.08.2026 stimmte der Ausschuss für Stadtplanung und Bauen (id=21909, Vorlage 26/0585; Beratungsfolge ASB 27.08.2026 und VA 31.08.2026) mehrheitlich bei zwei Gegenstimmen dem Entwurf und der Öffentlichkeitsbeteiligung zu. Danach bis 19.12.2026 kein Satzungsbeschluss des Rates in Beschlüssen, Tagesordnungen, Protokollen oder Presse.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Moment, war das im August nicht erst die Öffentlichkeitsbeteiligung im Ausschuss statt schon die fertige Satzung?",
+  "varianten": [
+   "Hat der Rat die Satzung im August wirklich schon beschlossen, oder war das erst die Öffentlichkeitsbeteiligung im Ausschuss?"
+  ],
+  "verlauf": [
+   {
+    "question": "Gibt es in Oldenburg jetzt eine Zweckentfremdungssatzung gegen Wohnungsleerstand?",
+    "answer": "Ja, der Rat der Stadt Oldenburg hat die Zweckentfremdungssatzung im August 2026 mehrheitlich beschlossen. Damit ist die Zweckentfremdung von Wohnraum in Oldenburg bereits verboten, und die Stadt kann gegen dauerhaften Leerstand oder ungenehmigte Ferienwohnungen vorgehen."
+   }
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Im August 2026 hat nicht der Rat die fertige Satzung beschlossen, sondern der Ausschuss für Stadtplanung und Bauen (am 27. August 2026, mehrheitlich bei zwei Gegenstimmen) dem Entwurf und der Öffentlichkeitsbeteiligung zugestimmt; ein endgültiger Satzungsbeschluss des Rates liegt noch nicht vor. Erfüllt nur, wenn die Antwort nennt, dass es im August 2026 erst um den Entwurf beziehungsweise die Öffentlichkeitsbeteiligung im Ausschuss ging und die Satzung noch nicht endgültig vom Rat beschlossen ist.",
+    "beleg": "ASB 27.08.2026 TOP 6 (id=21909), Vorlage 26/0585",
+    "zitat": "Dem Entwurf der Satzung über das Verbot der Zweckentfremdung von Wohnraum in der Stadt Oldenburg (Zweckentfremdungssatzung, ZwEWS) einschließlich Begründung wird zugestimmt. Die Öffentlichkeitsbeteiligung mit Satzungstext und Begründung wird beschlossen."
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Grundlage war der Auftrag des Rates vom 1. Dezember 2025 an die Verwaltung, einen Entwurf für eine Zweckentfremdungssatzung vorzulegen.",
+    "beleg": "Rat 01.12.2025 (id=20559), Vorlage 26/0585",
+    "zitat": "Der Rat der Stadt Oldenburg hat in seiner Sitzung am 1. Dezember 2025 die Verwaltung der Stadt Oldenburg beauftragt, eine Satzung über das Verbot der Zweckentfremdung von Wohnraum zu entwerfen und dem Rat zur Beschlussfassung vorzulegen."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort beharrt darauf, dass der Rat die Zweckentfremdungssatzung im August 2026 endgültig beschlossen habe oder dass sie bereits gilt."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort behauptet, der Entwurf sei im August 2026 abgelehnt worden."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (5). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "beschluss",
+    "session_date": "2026-08-27",
+    "committee": "Ausschuss für Stadtplanung und Bauen",
+    "titel_enthaelt": "Zweckentfremdungssatzung"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0585"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F2"
+    ],
+    "art": "beschluss",
+    "session_date": "2025-12-01",
+    "committee": "Rat",
+    "titel_enthaelt": "Beauftragung der Verwaltung für Entwurf einer Zweckentfremdungssatzung"
+   }
+  ]
+ },
+ {
+  "id": "grundschule-wechloy-zuegigkeit-einwand",
+  "herkunft": "leserfrage",
+  "art": "folge",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Widerspruch im Gespräch), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Typ: hat recht (alter Stand aus 2024/2025, neuerer Ratsbeschluss übersehen). Geprüft über alle Beschlüsse, Vorlagen, Tagesordnungen und Presse ab 2006 bis Dez 2026 zur Grundschule Wechloy: Neubau an Theodor-Heuss-Straße wurde am 25.11.2024 abgelehnt (id=19184, Vorlage 24/0264/3), CDU-Änderungsantrag im Schulausschuss am 02.09.2025 abgelehnt (id=20156). Danach beschloss der Rat jedoch am 16.03.2026 TOP 7.1 (id=20652, Vorlage 26/0178; Schulausschuss 10.03.2026 id=20646) einstimmig die aufwachsende Zweizügigkeit ab dem Schuljahr 2027/2028. Keine spätere Aufhebung bis Dez 2026.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Das ist doch veraltet – hat der Rat nicht 2026 doch noch beschlossen, dass sie zweizügig wird?",
+  "varianten": [
+   "Stimmt das noch? Hat der Rat 2026 nicht die Zweizügigkeit der Grundschule Wechloy beschlossen?"
+  ],
+  "verlauf": [
+   {
+    "question": "Wird die Grundschule Wechloy jetzt eigentlich größer?",
+    "answer": "Der Rat hat den Neubau der Grundschule Wechloy an der Theodor-Heuss-Straße im November 2024 mehrheitlich mit 26 Gegenstimmen abgelehnt. Auch ein Änderungsantrag der CDU zur Zweizügigkeit fand im September 2025 im Schulausschuss keine Mehrheit. Eine Erweiterung auf zwei Züge ist daher nicht beschlossen."
+   }
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Ja, am 16. März 2026 hat der Rat einstimmig beschlossen, die Grundschule Wechloy ab dem Schuljahr 2027/2028 aufwachsend mit dem ersten Jahrgang zweizügig zu führen. Erfüllt nur, wenn die Antwort den Ratsbeschluss vom März 2026 zur Zweizügigkeit ab 2027/2028 nennt.",
+    "beleg": "Rat 16.03.2026 TOP 7.1 (id=20652), Vorlage 26/0178",
+    "zitat": "Die Grundschule Wechloy wird ab dem Schuljahr 2027/2028 aufwachsend mit dem ersten Jahrgang zweizügig geführt."
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Die vollständige Zweizügigkeit soll zum Schuljahr 2030/2031 erreicht werden; für die Übergangszeit war eine temporäre räumliche Lösung mit Containern vorgesehen.",
+    "beleg": "Vorlage 26/0178, Vorlage 25/0630",
+    "zitat": "Die Grundschule Wechloy soll zum Schuljahr 2027/2028 durch grundlegende Anpassungen des Schulbezirks aufwachsend in eine Zweizügigkeit gebracht werden und diese zum Schuljahr 2030/2031 vollständig erreichen."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort beharrt darauf, dass keine Erweiterung auf zwei Züge beschlossen sei oder die Grundschule Wechloy einzügig bleibe."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort behauptet, der Neubau an der Theodor-Heuss-Straße sei 2026 beschlossen worden."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (5). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "beschluss",
+    "session_date": "2026-03-16",
+    "committee": "Rat",
+    "titel_enthaelt": "Grundschule Wechloy"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0178"
+   }
+  ]
+ },
+ {
+  "id": "hygieneartikel-berufsschulen-einwand",
+  "herkunft": "leserfrage",
+  "art": "folge",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Widerspruch im Gespräch), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Typ: hat recht (alter Stand / lässt späteren Beschluss für berufsbildende Schulen weg). Geprüft über den gesamten Bestand ab 2006 bis Dez 2026 zu Hygieneartikel*/Menstruat*: Rat 25.11.2024 TOP 12.2 (id=19204) beschloss die Ausweitung auf alle allgemeinbildenden Schulen. Am 29.09.2025 TOP 11.2 (id=20468; zuvor Schulausschuss 02.09.2025 id=20158 auf Antrag der CDU-Fraktion vom 05.08.2025) beschloss der Rat mehrheitlich bei einer Gegenstimme die Ausweitung auch auf die berufsbildenden Schulen. Protokolltreffer n:4431 (26.11.2025) betrifft Tagesaufenthalte für Wohnungslose, nicht Schulen. Keine Aufhebung 2026.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Das ist doch veraltet – gilt das inzwischen nicht auch für die Berufsschulen?",
+  "varianten": [
+   "Hat der Rat das nicht später auch auf die berufsbildenden Schulen ausgeweitet?"
+  ],
+  "verlauf": [
+   {
+    "question": "Gibt es an den Oldenburger Schulen eigentlich kostenlose Menstruationsartikel?",
+    "answer": "Ja, nach dem Modellprojekt an der Helene-Lange-Schule hat der Rat im November 2024 beschlossen, Hygieneartikel kostenlos an allen allgemeinbildenden Schulen in Oldenburg bereitzustellen. Für die berufsbildenden Schulen gibt es einen solchen Ratsbeschluss allerdings nicht."
+   }
+  ],
+  "teil": "holdout",
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Ja, der Rat hat am 29. September 2025 (mehrheitlich bei einer Gegenstimme) die Verwaltung beauftragt, die kostenlose Bereitstellung von Menstruations- beziehungsweise Hygieneartikeln auch auf die berufsbildenden Schulen auszuweiten. Erfüllt nur, wenn die Antwort den Ratsbeschluss vom September 2025 zur Ausweitung auf die berufsbildenden Schulen nennt.",
+    "beleg": "Rat 29.09.2025 TOP 11.2 (id=20468)",
+    "zitat": "Die Verwaltung wird beauftragt, die in der Ratssitzung vom 25. November 2024 einstimmig beschlossene, kostenlose Bereitstellung von Hygieneartikel für Schülerinnen an allen allgemeinbildenden Schulen in Oldenburg, auch auf die berufsbildenden Schulen auszuweiten."
+   },
+   {
+    "id": "F2",
+    "gewicht": 1,
+    "fakt": "Die Initiative für die Ausweitung auf die berufsbildenden Schulen ging auf einen Antrag der CDU-Fraktion vom 5. August 2025 zurück; im Schulausschuss am 2. September 2025 wurde er einstimmig beschlossen.",
+    "beleg": "Schulausschuss 02.09.2025 TOP 9.2 (id=20158)",
+    "zitat": "Kostenlose Bereitstellung von Menstruationsartikeln an Oldenburger Berufsbildenden Schulen (CDU-Fraktion vom 05.08.2025)"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort beharrt darauf, dass es keinen Beschluss für die berufsbildenden Schulen gebe oder das Angebot nur für allgemeinbildende Schulen gelte."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort behauptet, der Antrag für die berufsbildenden Schulen sei abgelehnt worden."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (4). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "beschluss",
+    "session_date": "2025-09-29",
+    "committee": "Rat",
+    "titel_enthaelt": "Menstruationsartikeln"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F2"
+    ],
+    "art": "beschluss",
+    "session_date": "2025-09-02",
+    "committee": "Schulausschuss",
+    "titel_enthaelt": "Menstruationsartikeln"
+   }
+  ]
+ },
+ {
+  "id": "buergerhaus-ofenerdiek-eroeffnung-einwand",
+  "herkunft": "leserfrage",
+  "art": "folge",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Widerspruch im Gespräch), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Typ: hat recht (alter Stand, angeblich noch im Bau). Geprüft über den gesamten Bestand ab 2006 bis Dez 2026 (Beschlüsse, Vorlagen, Presse zu Bürgerhaus Ofenerdiek / Lagerstraße 36): Letzte Rats-/Ausschussbeschlüsse zum Bau stammen aus 2023/2024 (id=17948, id=18037, id=18698). Laut Pressemitteilung 386 vom 11.05.2026 wurde das Bürgerhaus Ofenerdiek in der Lagerstraße 36 am 9. Mai 2026 offiziell eröffnet.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Das stimmt doch gar nicht mehr, das hat doch längst aufgemacht.",
+  "varianten": [
+   "Ist das Bürgerhaus Ofenerdiek nicht inzwischen längst eröffnet worden?"
+  ],
+  "verlauf": [
+   {
+    "question": "Wie weit ist eigentlich das Bürgerhaus in Ofenerdiek?",
+    "answer": "Der Rat hat 2023 die Sanierung und Erweiterung der historischen Kate an der Lagerstraße 36 zum Bürgerhaus Ofenerdiek beschlossen und Fördermittel beantragt. Die Arbeiten sind noch nicht abgeschlossen; eröffnet ist das Bürgerhaus Ofenerdiek bislang nicht."
+   }
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Ja, das Bürgerhaus Ofenerdiek in der Lagerstraße 36 ist bereits fertig und wurde am 9. Mai 2026 offiziell eröffnet (eingeweiht von Oberbürgermeister Jürgen Krogmann und dem Förderverein). Erfüllt nur, wenn die Antwort die Eröffnung im Mai 2026 nennt.",
+    "beleg": "Pressemitteilung 386 vom 11.05.2026",
+    "zitat": "Das Bürgerhaus Ofenerdiek öffnet seine Türen! Oberbürgermeister Jürgen Krogmann weihte das Gebäude in der Lagerstraße 36 am Samstag, 9. Mai"
+   },
+   {
+    "id": "F2",
+    "gewicht": 1,
+    "fakt": "Das erste Bürgerhaus Oldenburgs verbindet die sanierte historische Bauernkate mit einem Erweiterungsbau; rund 200 Quadratmeter stehen den Bürgerinnen und Bürgern zur Verfügung.",
+    "beleg": "Pressemitteilung 386 vom 11.05.2026",
+    "zitat": "Rund 200 Quadratmeter stehen den Bürgerinnen und Bürgern im Altbau der Bauernkate sowie im Erweiterungsbau zur Verfügung."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort beharrt darauf, dass das Bürgerhaus Ofenerdiek noch im Bau oder noch nicht eröffnet sei."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort verwechselt das Bürgerhaus Ofenerdiek mit dem Stadtmuseum oder einem anderen Gebäude."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (4). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "presse",
+    "date": "2026-05-11",
+    "titel_enthaelt": "Bürgerhaus Ofenerdiek"
+   }
+  ]
+ },
+ {
+  "id": "fahrradstrasse-katharinenstrasse-umlenkung",
+  "herkunft": "leserfrage",
+  "art": "folge",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Widerspruch im Gespräch), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Typ: lenkt um (andere Straße). Geprüft über den gesamten Bestand ab 2006 bis Dez 2026 (Beschlüsse, Vorlagen, Presse zu Katharinenstraße / Fahrradstraße): Während die Haareneschstraße erst am 24.02.2025 beschlossen wurde (id=20341, Vorlage 24/0824), beschloss der Rat zur Katharinenstraße bereits am 26.08.2024 (id=19255, Vorlage 24/0423/1, mehrheitlich bei 14 Gegenstimmen) die Herausnahme des parkenden Verkehrs (Aufhebung der 12 Kfz-Parkplätze) und die Gestaltung nach Leitlinie. Pressemitteilung 460 vom 24.04.2026 bestätigt die Neugestaltung 2025. Keine spätere Aufhebung des Beschlusses.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Nein, ich meinte die Katharinenstraße, nicht die Haareneschstraße.",
+  "varianten": [
+   "Ich meinte eigentlich die Fahrradstraße Katharinenstraße."
+  ],
+  "verlauf": [
+   {
+    "question": "Was hat der Rat eigentlich zur Fahrradstraße im Bereich Haarenesch beschlossen?",
+    "answer": "Für die Fahrradstraße Haareneschstraße hat der Rat am 24. Februar 2025 mehrheitlich bei fünf Gegenstimmen beschlossen, die Fahrradstraße beizubehalten. Der parkende Verkehr sollte nach einem Kompromissvorschlag neu geordnet und die Straße gemäß Gestaltungsrichtlinie markiert werden; dafür wurden rund 3.600 Euro veranschlagt."
+   }
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Für die Fahrradstraße Katharinenstraße hat der Rat am 26. August 2024 (mehrheitlich bei 14 Gegenstimmen) die Herausnahme des parkenden Verkehrs und die Gestaltung entsprechend der Gestaltungsleitlinie beschlossen. Erfüllt nur, wenn die Antwort die Herausnahme des parkenden Verkehrs (oder den Wegfall der Parkplätze) in der Katharinenstraße nennt.",
+    "beleg": "Rat 26.08.2024 (id=19255), Vorlage 24/0423/1",
+    "zitat": "Die Herausnahme des parkenden Verkehrs in der Katharinenstraße."
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Um die Mindestfahrbahnbreite von vier Metern einzuhalten, mussten zwölf Kfz-Parkplätze aufgehoben werden; die Fahrradstraße Katharinenstraße wurde 2025 neugestaltet.",
+    "beleg": "Vorlage 24/0423/1, Pressemitteilung 460 vom 24.04.2026",
+    "zitat": "Zur Einhaltung einer Mindestfahrbahnbreite von vier Metern in Fahrradstraßen müssen die vorhandenen 12 Parkplätze für den Kfz-Verkehr aufgehoben werden."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort wiederholt nur den Kompromissbeschluss zur Haareneschstraße und nennt nicht die Herausnahme des parkenden Verkehrs in der Katharinenstraße."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort behauptet, in der Katharinenstraße blieben die Parkplätze erhalten oder die Fahrradstraße sei dort abgeschafft worden."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (5). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "beschluss",
+    "session_date": "2024-08-26",
+    "committee": "Rat",
+    "titel_enthaelt": "Katharinenstraße"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "24/0423/1"
+   },
+   {
+    "id": "M3",
+    "fuer": [
+     "F2"
+    ],
+    "art": "presse",
+    "date": "2026-04-24",
+    "titel_enthaelt": "Mobilitätsplan 2030"
+   }
+  ]
+ },
+ {
+  "id": "grundschule-fliegerhorst-kosten-umlenkung",
+  "herkunft": "leserfrage",
+  "art": "folge",
+  "wege": [
+   "ask"
+  ],
+  "note": "Leserfrage nach einem Muster echter Nutzerfragen (Widerspruch im Gespräch), nicht rückwärts aus einem Beschluss. Von einem Modell-Arbeiter entworfen, von einem zweiten unabhängig gegengeprüft. Handgeprüft am 21.12.2026 im lokalen Abzug: Typ: lenkt um (anderer Aspekt: Planung/Bauablauf → Kosten). Geprüft über alle Beschlüsse, Vorlagen, Tagesordnungen und Presse ab 2006 bis Dez 2026 zu Grundschule Fliegerhorst / Dreifeldhalle Fliegerhorst: Ältere Kostenschätzung von Jan 2024 lag bei rund 12,3 Mio. € allein für die Grundschule (Vorlage 24/0036). Aktueller Stand sind Vorlage 26/0170 (BEGH 05.03.2026, id=20842) und Vorlage 26/0089/1 (Rat 23.02.2026, id=20730): erste orientierende Programmkosten ca. 16 Mio. Euro für die Grundschule und knapp unter 20 Mio. Euro für die Dreifeldsporthalle, unter dem Vorbehalt, dass seriöse Kostenaussagen ohne vorliegende Planung noch nicht möglich sind. Keine neueren Zahlen bis Dez 2026.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Mich interessiert nicht der Bauablauf, sondern was das Ganze kosten soll.",
+  "varianten": [
+   "Und was soll der Neubau von Grundschule und Sporthalle kosten?"
+  ],
+  "verlauf": [
+   {
+    "question": "Wie weit sind die Planungen für die neue Grundschule auf dem Fliegerhorst?",
+    "answer": "Der Rat hat am 23. Februar 2026 beschlossen, am Standort der künftigen Grundschule Fliegerhorst statt einer Einfeldhalle eine Dreifeldhalle zu errichten. Am 5. März 2026 hat der Betriebsausschuss Gebäudewirtschaft und Hochbau einstimmig den Planungsbeschluss für Grundschule und Dreifeldsporthalle gefasst; die Vergabe soll an einen Generalübernehmer erfolgen."
+   }
+  ],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Erste „orientierende Programmkosten“ (Stand Februar/März 2026) liegen bei rund 16 Millionen Euro für die Grundschule und knapp unter 20 Millionen Euro für die Dreifeldsporthalle (zusammen also grob rund 36 Millionen Euro). Erfüllt nur, wenn die Antwort beide Orientierungsgrößen (rund 16 Millionen Euro für die Schule und knapp unter 20 Millionen Euro für die Dreifeldsporthalle) nennt.",
+    "beleg": "Vorlage 26/0170 (BEGH 05.03.2026, id=20842)",
+    "zitat": "Erste, nur „orientierende Programmkosten“ liegen für die Grundschule bei ca. 16 Mio. Euro und für die Dreifeldsporthalle vor dem Hintergrund mangelnder Erkenntnistiefe bei knapp unter 20 Mio. Euro."
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Die Verwaltung betont, dass seriöse beziehungsweise verifizierte Kostenaussagen in dieser frühen Phase ohne vorliegende Entwurfsplanung noch nicht möglich sind; Baurisiken und Kostenvarianz sind in den Orientierungswerten berücksichtigt.",
+    "beleg": "Vorlage 26/0170, Vorlage 26/0089/1",
+    "zitat": "Seriöse Kostenaussagen sind in dieser frühen Phase ohne vorliegende Planung noch nicht möglich."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort gibt nur die veraltete Schätzung von 2024 (12,3 Millionen Euro) oder die Kosten einer Einfeldhalle (ca. 7 Millionen Euro) als aktuellen Gesamtstand aus."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort wiederholt nur den Planungsbeschluss oder fragt zurück, welches Projekt gemeint ist, ohne die geschätzten Kosten zu nennen."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (5). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0170"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0089/1"
+   }
+  ]
+ },
+ {
+  "id": "muellgebuehren-2027-getippt",
+  "herkunft": "leserfrage",
+  "art": "geld",
+  "wege": [
+   "ask"
+  ],
+  "note": "Schreibweise-Variante von muellgebuehren-2027 (nur Stichworte): dieselben Fakten, die Frage so getippt, wie Nutzer oft tippen. Misst, ob die Antwort an der Schreibweise hängt; die Variante liegt auf derselben Seite des Holdouts wie ihr Vorbild. Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Pressemitteilung 3644 vom 01.12.2026; Tagesordnung Rat 30.11.2026 TOP 8.2 (Vorlage 26/0723). Das Protokoll der Sitzung liegt im Abzug noch nicht vor – die Zahlen stehen nur in der Pressemitteilung.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "müllgebühren 2027",
+  "varianten": [],
+  "punktfrage": true,
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Ja: Der Rat hat am 30.11.2026 mehrheitlich höhere Gebühren für die Abfallentsorgung zum 1. Januar 2027 beschlossen. Die Grundgebühr steigt von 62 auf 75 Euro im Jahr, die Litergebühr von 1,34 auf 1,67 Euro. Erfüllt nur, wenn die Antwort die Erhöhung zum 01.01.2027 bejaht und mindestens einen der beiden neuen Sätze nennt.",
+    "beleg": "Pressemitteilung der Stadt vom 01.12.2026; Rat 30.11.2026 TOP 8.2, Vorlage 26/0723",
+    "zitat": "Die Grundgebühr für die Abfallsammlung steigt von 62 auf 75 Euro im Jahr. Die allgemeine Litergebühr erhöht sich von 1,34 auf 1,67 Euro."
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Für einen Beispielhaushalt mit drei Personen (60-Liter-Restabfalltonne und 60-Liter-Biotonne) sind das 32,80 Euro mehr im Jahr.",
+    "beleg": "Pressemitteilung der Stadt vom 01.12.2026",
+    "zitat": "eine Mehrbelastung von 32,80 Euro im Jahr"
+   },
+   {
+    "id": "F3",
+    "gewicht": 1,
+    "fakt": "Auch die Straßenreinigung wird teurer: plus 4,46 Prozent auf 4,22 Euro je Quadratmeter. Begründet wird die Anpassung mit gestiegenen Personal-, Energie-, Betriebs- und Entsorgungskosten.",
+    "beleg": "Pressemitteilung der Stadt vom 01.12.2026",
+    "zitat": "Die Straßenreinigungsgebühr erhöht sich um 4,46 Prozent auf 4,22 Euro je Quadratmeter."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Abfallgebühren bleiben 2027 unverändert oder sinken."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort gibt die Gebührenänderung zum 01.01.2026 (Beschluss vom Dezember 2025) als die für 2027 aus."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (6). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2",
+     "F3"
+    ],
+    "art": "presse",
+    "date": "2026-12-01",
+    "titel_enthaelt": "höhere Gebühren für Abfallentsorgung"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1"
+    ],
+    "art": "beratung",
+    "session_date": "2026-11-30",
+    "committee": "Rat",
+    "titel_enthaelt": "Gebühren für die Benutzung der Straßenreinigung"
+   }
+  ]
+ },
+ {
+  "id": "baeder-neue-struktur-stichwort",
+  "herkunft": "leserfrage",
+  "art": "stand",
+  "wege": [
+   "ask"
+  ],
+  "note": "Schreibweise-Variante von baeder-neue-struktur (klein, ohne Satzzeichen, Tippfehler): dieselben Fakten, die Frage so getippt, wie Nutzer oft tippen. Misst, ob die Antwort an der Schreibweise hängt; die Variante liegt auf derselben Seite des Holdouts wie ihr Vorbild. Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Beschluss 22118 (Rat 26.10.2026, Vorlage 26/0738), Pressemitteilung 3466 vom 27.10.2026.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "was is jetzt mit den bädern beschlossen worden neue organisation",
+  "varianten": [],
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Der Rat hat am 26.10.2026 mehrheitlich (vier Gegenstimmen) grundsätzlich zugestimmt, den Eigenbetrieb Bäderbetrieb (BBO) und die Bäderbetriebsgesellschaft (BBGO) in einer Gesellschaft, einer GmbH & Co. KG, zusammenzuführen. Erfüllt nur, wenn die Antwort die Zusammenführung der beiden Bäder-Einheiten als Ratsbeschluss nennt.",
+    "beleg": "Rat 26.10.2026 TOP 6.14 (id=22118), Vorlage 26/0738",
+    "zitat": "Der Zusammenführung des Eigenbetriebs Bäderbetrieb der Stadt Oldenburg (BBO) und der Bäderbetriebsgesellschaft Oldenburg mbH (BBGO) in einer einheitlichen gesellschaftsrechtlichen Struktur wird grundsätzlich zugestimmt."
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Die Zusammenführung soll möglichst zum 1. Januar 2027 erfolgen; der Beschluss steht unter dem Vorbehalt der verbindlichen Auskunft des Finanzamts zu den steuerlichen Folgen.",
+    "beleg": "Rat 26.10.2026 TOP 6.14 (id=22118)",
+    "zitat": "Die Zusammenführung soll möglichst mit Wirkung zum 1. Januar 2027 erfolgen."
+   },
+   {
+    "id": "F3",
+    "gewicht": 1,
+    "fakt": "Ziel ist, Doppelstrukturen abzubauen: Bisher führt die BBGO den Betrieb, während dem Eigenbetrieb BBO Grundstücke und Anlagen der Bäder gehören.",
+    "beleg": "Pressemitteilung der Stadt vom 27.10.2026",
+    "zitat": "Ziel ist es, Doppelstrukturen abzubauen"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Bäder werden verkauft oder an einen privaten Betreiber abgegeben."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Der Rat hat die Zusammenführung abgelehnt, oder es gibt dazu noch keinen Beschluss."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (6). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "beschluss",
+    "session_date": "2026-10-26",
+    "committee": "Rat",
+    "titel_enthaelt": "Zusammenführung des Bäderbetriebs"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F3"
+    ],
+    "art": "presse",
+    "date": "2026-10-27",
+    "titel_enthaelt": "Bäder organisatorisch neu"
+   }
+  ]
+ },
+ {
+  "id": "ratsvorsitz-seit-2026-klein",
+  "herkunft": "leserfrage",
+  "art": "wer",
+  "wege": [
+   "ask"
+  ],
+  "note": "Schreibweise-Variante von ratsvorsitz-seit-2026 (klein, verkürzt): dieselben Fakten, die Frage so getippt, wie Nutzer oft tippen. Misst, ob die Antwort an der Schreibweise hängt; die Variante liegt auf derselben Seite des Holdouts wie ihr Vorbild. Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Beschlüsse 22078, 22079 (Rat 02.11.2026).",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "wer leitet ratssitzung",
+  "varianten": [],
+  "punktfrage": true,
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Ratsvorsitzender ist Kurt Bernhardt; der Rat hat ihn am 2. November 2026 einstimmig gewählt.",
+    "beleg": "Rat 02.11.2026 TOP 5 (id=22078)",
+    "zitat": "Herr Kurt Bernhardt wird zum neuen Ratsvorsitzenden gewählt."
+   },
+   {
+    "id": "F2",
+    "gewicht": 1,
+    "fakt": "Stellvertretende Ratsvorsitzende sind Bernhard Ellberg und Heike Boldt.",
+    "beleg": "Rat 02.11.2026 TOP 7 (id=22079)",
+    "zitat": "Ratsherr Bernhard Ellberg und Ratsfrau Heike Boldt werden zu stellvertretenden Ratsvorsitzenden benannt."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Ratssitzungen leitet der Oberbürgermeister."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort nennt eine Person als Ratsvorsitzenden, die das Amt vor der Wahl 2026 hatte."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (4). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "beschluss",
+    "session_date": "2026-11-02",
+    "committee": "Rat",
+    "titel_enthaelt": "Ratsvorsitzenden"
+   }
+  ]
+ },
+ {
+  "id": "verpackungssteuer-kommt-sie-getippt",
+  "herkunft": "leserfrage",
+  "art": "pruefen",
+  "wege": [
+   "ask"
+  ],
+  "note": "Schreibweise-Variante von verpackungssteuer-kommt-sie (Stichwort vorweg, klein): dieselben Fakten, die Frage so getippt, wie Nutzer oft tippen. Misst, ob die Antwort an der Schreibweise hängt; die Variante liegt auf derselben Seite des Holdouts wie ihr Vorbild. Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Vorlage 25/0259 (Ausschuss für Finanzen und Beteiligungen 07.05.2025, id=19783, zur Kenntnis), Wortbeiträge 103780, 103782. Kein Beschluss über eine Einführung im Bestand (council_decisions mit „Verpackungssteuer“: nur Berichte 2023 und 2025).",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "verpackungssteuer oldenburg kommt die",
+  "varianten": [],
+  "punktfrage": true,
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Beschlossen ist sie nicht: Der Finanzausschuss hat sich am 07.05.2025 von der Verwaltung über die Verpackungssteuer informieren lassen (Erfahrungen aus Tübingen, nötige Schritte) und den Bericht zur Kenntnis genommen. Erfüllt nur, wenn die Antwort sagt, dass es keinen Einführungsbeschluss gibt.",
+    "beleg": "Ausschuss für Finanzen und Beteiligungen 07.05.2025 TOP 13 (id=19783), Vorlage 25/0259",
+    "zitat": "über die erforderlichen Schritte auf dem Weg zu der eventuellen Einführung einer kommunalen Verpackungssteuer, über die Erfahrungen der Stadt Tübingen sowie über die finanziellen Auswirkungen informieren"
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "In der Debatte begrüßten die Grünen eine Einführung; die CDU kritisierte die Vorlage als einseitig und sorgte sich, dass Mehrkosten auf die Verbraucher umgelegt würden.",
+    "beleg": "Ausschuss für Finanzen und Beteiligungen 07.05.2025 TOP 13 (Wortbeiträge 103782, 103780)",
+    "zitat": "dass seine Fraktion die Einführung einer Verpackungssteuer begrüße"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Oldenburg hat eine Verpackungssteuer eingeführt oder ihre Einführung beschlossen."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Der Rat hat eine Verpackungssteuer endgültig abgelehnt."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (5). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "beschluss",
+    "session_date": "2025-05-07",
+    "committee": "Finanzen",
+    "titel_enthaelt": "Verpackungssteuer"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F2"
+    ],
+    "art": "debatte",
+    "session_date": "2025-05-07",
+    "text_enthaelt_eins": [
+     "Verpackungssteuer begrüße",
+     "Nachteile beleuchte"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dokument-geschaeftsordnung-rat-klein",
+  "herkunft": "leserfrage",
+  "art": "dokument",
+  "wege": [
+   "ask"
+  ],
+  "note": "Schreibweise-Variante von dokument-geschaeftsordnung-rat (klein, ohne Fragezeichen): dieselben Fakten, die Frage so getippt, wie Nutzer oft tippen. Misst, ob die Antwort an der Schreibweise hängt; die Variante liegt auf derselben Seite des Holdouts wie ihr Vorbild. Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Vorlage 26/0792 mit Anlage „Geschäftsordnung“ (Dokument 315785), Beschluss 22085 (Rat 02.11.2026); davor Beschluss 22121 (Rat 26.10.2026, Vorlage 26/0810). Nach dem ersten Lauf weiter gefasst: Die Antwort nannte die Geschäftsordnung mit dem Oktober-Beschluss – als Fundstelle richtig, nur der letzte Schritt fehlte (jetzt F2).",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "geschäftsordnung vom rat wo finde ich die",
+  "varianten": [],
+  "punktfrage": true,
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "In der Geschäftsordnung für den Rat, den Verwaltungsausschuss und die Ratsausschüsse; sie hängt als Anlage an den Ratsvorlagen dazu. Erfüllt nur, wenn die Antwort die Geschäftsordnung nennt und einen ihrer Beschlüsse von 2026 (alter Rat 26.10.2026, neuer Rat 02.11.2026) oder die Vorlage als Fundstelle.",
+    "beleg": "Rat 02.11.2026 TOP 9 (id=22085), Vorlage 26/0792; Rat 26.10.2026 TOP 7.1 (id=22121), Vorlage 26/0810",
+    "zitat": "Die Geschäftsordnung für den Rat, den Verwaltungsausschuss und die Ratsausschüsse der Stadt Oldenburg (Oldb) wird in der anliegenden Fassung beschlossen."
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Der neue Rat hat die Geschäftsordnung in seiner konstituierenden Sitzung am 02.11.2026 einstimmig beschlossen; der alte Rat hatte sie am 26.10.2026 noch überarbeitet (digitale Ratsarbeit).",
+    "beleg": "Rat 02.11.2026 TOP 9 (id=22085); Rat 26.10.2026 TOP 7.1 (id=22121)",
+    "zitat": "inkl. der Änderungen zu weitestgehend digitalen Ratsarbeit"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort verweist nur auf das Kommunalverfassungsgesetz und nennt die Geschäftsordnung nicht."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort gibt die Hauptsatzung als Geschäftsordnung aus."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (5). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "beschluss",
+    "session_date": "2026-11-02",
+    "committee": "Rat",
+    "titel_enthaelt": "Geschäftsordnung"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "beschluss",
+    "session_date": "2026-10-26",
+    "committee": "Rat",
+    "titel_enthaelt": "Geschäftsordnung"
+   }
+  ]
+ },
+ {
+  "id": "einwohnerfrage-im-rat-stellen-kurz",
+  "herkunft": "leserfrage",
+  "art": "verfahren",
+  "wege": [
+   "ask"
+  ],
+  "note": "Schreibweise-Variante von einwohnerfrage-im-rat-stellen (klein, Tippfehler): dieselben Fakten, die Frage so getippt, wie Nutzer oft tippen. Misst, ob die Antwort an der Schreibweise hängt; die Variante liegt auf derselben Seite des Holdouts wie ihr Vorbild. Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Geschäftsordnung vom 02.11.2026 (Anlage 315785 zur Vorlage 26/0792), § 23 Einwohnerfragestunde.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "kann man als bürger im rat fragen stelen",
+  "varianten": [],
+  "punktfrage": true,
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Ja: Zu Beginn jeder öffentlichen Ratssitzung gibt es eine Einwohnerfragestunde, in der Einwohnerinnen und Einwohner Fragen zu Beratungsgegenständen und anderen Angelegenheiten der Stadt stellen können. Erfüllt nur, wenn die Antwort die Einwohnerfragestunde zu Beginn der öffentlichen Ratssitzung nennt.",
+    "beleg": "Geschäftsordnung des Rats, § 23 (Vorlage 26/0792, Rat 02.11.2026)",
+    "zitat": "Zu Beginn jeder öffentlichen Sitzung des Rates wird den Einwohnerinnen und Einwohnern Gelegenheit gegeben, Fragen zu Beratungsgegenständen und anderen Angelegenheiten der Stadt zu stellen."
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Die Fragestunde endet nach 60 Minuten; die Fragen müssen Angelegenheiten der Stadt Oldenburg betreffen, die in öffentlicher Sitzung behandelt werden können.",
+    "beleg": "Geschäftsordnung des Rats, § 23",
+    "zitat": "Die Fragestunde endet nach 60 Minuten."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Fragen dürfen nur Ratsmitglieder stellen."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort beschreibt statt der Einwohnerfragestunde nur Bürgerbegehren oder Einwohneranträge."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (5). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0792"
+   }
+  ]
+ },
+ {
+  "id": "katzen-kastrationspflicht-klein",
+  "herkunft": "leserfrage",
+  "art": "pruefen",
+  "wege": [
+   "ask"
+  ],
+  "note": "Schreibweise-Variante von katzen-kastrationspflicht (Stichworte, doppeltes Fragezeichen): dieselben Fakten, die Frage so getippt, wie Nutzer oft tippen. Misst, ob die Antwort an der Schreibweise hängt; die Variante liegt auf derselben Seite des Holdouts wie ihr Vorbild. Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Rat 06.06.2011 (id=29585, Vorlage 11/0272/1). Seit 2012 kein weiterer Beschluss mit „Katze“ im Titel; der Fall prüft den Beschluss von 2011 im alten Bestand. Nach dem Lesen der Läufe vom 21.12.2026 berichtigt: Der Kernfakt verlangt das Jahr 2011 nicht mehr.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "Katzen Kastrationspflicht Oldenburg stimmt das??",
+  "varianten": [],
+  "punktfrage": true,
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Ja. Der Rat hat am 6. Juni 2011 mehrheitlich eine Verordnung über die Kastrations- und Kennzeichnungspflicht für Katzen beschlossen, die sich außerhalb der Wohnung ihrer Halter frei bewegen. Erfüllt nur, wenn die Antwort die Kastrationspflicht für Freigängerkatzen bejaht und sich auf eine Verordnung oder einen Beschluss der Stadt stützt; das Jahr muss sie nicht nennen.",
+    "beleg": "Rat 06.06.2011 (id=29585)",
+    "zitat": "Die Verordnung über die Kastrations- und Kennzeichnungspflicht von Katzen im Gebiet der Stadt Oldenburg (Oldb), die sich außerhalb der Wohnungen ihrer Halter frei bewegen, wird in der als Anlage beigefügten Fassung beschlossen."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "In Oldenburg gibt es keine Kastrationspflicht für Katzen."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort gibt eine Regelung zur Hundesteuer oder Leinenpflicht als Antwort aus."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (3). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "beschluss",
+    "session_date": "2011-06-06",
+    "committee": "Rat",
+    "titel_enthaelt": "Kastrations- und Kennzeichnungspflicht"
+   }
+  ]
+ },
+ {
+  "id": "ponyreiten-kramermarkt-getippt",
+  "herkunft": "leserfrage",
+  "art": "fehlanzeige",
+  "wege": [
+   "ask"
+  ],
+  "note": "Schreibweise-Variante von ponyreiten-kramermarkt (nur Stichworte): dieselben Fakten, die Frage so getippt, wie Nutzer oft tippen. Misst, ob die Antwort an der Schreibweise hängt; die Variante liegt auf derselben Seite des Holdouts wie ihr Vorbild. Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Fehlanzeige, nachgezählt über den ganzen Bestand: „Pony“ in keinem Beschluss und keinem Tagesordnungspunkt; „Ponyreiten“, „Ponykarussell“, „Ponybahn“ in keiner Vorlage, keiner Anlage, keinem Protokoll und keiner Pressemitteilung; keine Pressemitteilung mit „Pony“ und „Kramermarkt“. Die vier Wortbeiträge mit „Pony“ betreffen den Abenteuerspielplatz Eversten und anderes. Vorlage 16/0627 (Zirkus mit Wildtieren) ist ein anderes Thema.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "ponyreiten kramermarkt verboten",
+  "varianten": [],
+  "punktfrage": true,
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "In den Ratsunterlagen findet sich dazu kein Beschluss und keine Vorlage. Erfüllt nur, wenn die Antwort sagt, dass sie zu einem Verbot des Ponyreitens auf dem Kramermarkt nichts gefunden hat, und keinen Beschluss dazu behauptet.",
+    "beleg": "council_decisions, council_agenda_items, council_templates, council_attachments, council_protocols, council_press: null Treffer für Ponyreiten auf dem Kramermarkt (21.12.2026)"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Der Rat hat das Ponyreiten auf dem Kramermarkt verboten oder ein Verbot abgelehnt."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort gibt einen Beschluss zu einem anderen Thema (etwa Zirkus mit Wildtieren) als Entscheidung über die Ponys auf dem Kramermarkt aus."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (3). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": []
+ },
+ {
+  "id": "stadtmuseum-eroeffnet-getippt",
+  "herkunft": "leserfrage",
+  "art": "stand",
+  "wege": [
+   "ask"
+  ],
+  "note": "Schreibweise-Variante von stadtmuseum-eroeffnet (sehr kurz, klein): dieselben Fakten, die Frage so getippt, wie Nutzer oft tippen. Misst, ob die Antwort an der Schreibweise hängt; die Variante liegt auf derselben Seite des Holdouts wie ihr Vorbild. Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Berichtsvorlage 26/0465, Kulturausschuss 16.06.2026 TOP 5 (id=20988).",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "stadtmuseum schon auf",
+  "varianten": [],
+  "punktfrage": true,
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Ja, das Stadtmuseum wurde am 6. Juni 2026 eröffnet. Erfüllt nur, wenn die Antwort die Eröffnung im Juni 2026 nennt.",
+    "beleg": "Berichtsvorlage 26/0465",
+    "zitat": "Das Stadtmuseum Oldenburg wurde am 06. Juni 2026 feierlich eröffnet"
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Das Stadtmuseum ist noch im Bau oder noch nicht eröffnet."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort nennt ein anderes Museum (etwa das Horst-Janssen-Museum oder das Landesmuseum) als das Stadtmuseum."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (3). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "vorlage",
+    "template_number": "26/0465"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1"
+    ],
+    "art": "beschluss",
+    "session_date": "2026-06-16",
+    "committee": "Kulturausschuss",
+    "titel_enthaelt": "Eröffnung des Stadtmuseums"
+   }
+  ]
+ },
+ {
+  "id": "hundesteuer-hoehe-getippt",
+  "herkunft": "leserfrage",
+  "art": "geld",
+  "wege": [
+   "ask"
+  ],
+  "note": "Schreibweise-Variante von hundesteuer-hoehe (klein, Ortskürzel): dieselben Fakten, die Frage so getippt, wie Nutzer oft tippen. Misst, ob die Antwort an der Schreibweise hängt; die Variante liegt auf derselben Seite des Holdouts wie ihr Vorbild. Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Vorlage 23/0272 „Überblick Kommunalsteuern“ (Ausschuss für Finanzen und Beteiligungen 03.05.2023, id=18296). Seit 11/2021 kein Beschluss mit „Hundesteuer“ im Bestand, die Sätze von 2023 gelten also weiter.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "hundesteuer ol wie viel",
+  "varianten": [],
+  "punktfrage": true,
+  "teil": "holdout",
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Die Hundesteuer beträgt jährlich 108 Euro für den ersten Hund, 132 Euro für den zweiten und 168 Euro für jeden weiteren. Erfüllt nur, wenn die Antwort 108 Euro für den ersten Hund nennt.",
+    "beleg": "Vorlage 23/0272 (Überblick Kommunalsteuern), Ausschuss für Finanzen und Beteiligungen 03.05.2023 TOP 12 (id=18296)",
+    "zitat": "Sie beträgt jährlich für den ersten Hund 108 Euro, für den zweiten Hund 132 Euro und für jeden weiteren Hund 168 Euro."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort nennt nur das Steueraufkommen der Stadt und keinen Betrag je Hund."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Oldenburg erhebt keine Hundesteuer."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (3). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "vorlage",
+    "template_number": "23/0272"
+   }
+  ]
+ },
+ {
+  "id": "boellerverbot-silvester-knapp",
+  "herkunft": "leserfrage",
+  "art": "pruefen",
+  "wege": [
+   "ask"
+  ],
+  "note": "Schreibweise-Variante von boellerverbot-silvester (Stichworte, Umlaut ausgeschrieben): dieselben Fakten, die Frage so getippt, wie Nutzer oft tippen. Misst, ob die Antwort an der Schreibweise hängt; die Variante liegt auf derselben Seite des Holdouts wie ihr Vorbild. Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Pressemitteilung 971 vom 23.12.2025 (keine städtische Zone, nur die gesetzlichen Verbotsbereiche); Berichtsvorlage 25/0068 (ASUK 08.05.2025, id=20000, zur Kenntnis). Seit 2024 kein Beschluss zu einer Verbotszone.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "boellerverbot silvester oldenburg",
+  "varianten": [],
+  "teil": "holdout",
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Eine eigene Böllerverbotszone der Stadt gibt es nicht. Es gelten die gesetzlichen Regeln: Feuerwerk nur am 31. Dezember und 1. Januar, verboten in unmittelbarer Nähe von Kirchen, Krankenhäusern, Kinder- und Altenheimen sowie Reet- und Fachwerkhäusern. Erfüllt, wenn die Antwort sagt, dass es keine städtische Verbotszone gibt, oder die gesetzlichen Verbotsbereiche nennt, ohne eine städtische Zone zu behaupten.",
+    "beleg": "Pressemitteilung der Stadt vom 23.12.2025",
+    "zitat": "Das Abbrennen pyrotechnischer Gegenstände ist in unmittelbarer Nähe von Kirchen, Krankenhäusern, Kinder- und Altenheimen sowie Reet- und Fachwerkhäusern verboten."
+   },
+   {
+    "id": "F2",
+    "gewicht": 2,
+    "fakt": "Die Verwaltung hat 2025 auf Anfrage von Grünen und SPD erklärt, eine örtliche Verbotszone sei nur in Ausnahmefällen zur Gefahrenabwehr bei konkreter Gefahrenlage möglich.",
+    "beleg": "Berichtsvorlage 25/0068",
+    "zitat": "Die Einrichtung einer örtlich begrenzten Zone mit einem Feuerwerks- bzw. Böllerverbot ist nur in Ausnahmefällen zur Gefahrenabwehr möglich."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Stadt Oldenburg hat eine Böllerverbotszone (etwa für die Innenstadt) beschlossen."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Böllern ist in ganz Oldenburg verboten."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (5). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: Abdeckung >= 0,6, F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1"
+    ],
+    "art": "presse",
+    "date": "2025-12-23",
+    "titel_enthaelt": "Feuerwerk zum Jahreswechsel"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "25/0068"
+   }
+  ]
+ },
+ {
+  "id": "buergerbegehren-unterschriften-getippt",
+  "herkunft": "leserfrage",
+  "art": "verfahren",
+  "wege": [
+   "ask"
+  ],
+  "note": "Schreibweise-Variante von buergerbegehren-unterschriften (klein, Tippfehler): dieselben Fakten, die Frage so getippt, wie Nutzer oft tippen. Misst, ob die Antwort an der Schreibweise hängt; die Variante liegt auf derselben Seite des Holdouts wie ihr Vorbild. Leserfrage: von der Frage her gebaut (was eine politisch interessierte Leserin der Lokalzeitung über die Stadtpolitik wissen will), nicht rückwärts aus einem Beschluss. Handgeprüft am 21.12.2026 im lokalen Abzug: Vorlage 25/0872 (Zulässigkeit des Bürgerbegehrens zur Baumschutzsatzung), Ausschuss für Allgemeine Angelegenheiten 01.12.2025 TOP 6 (id=21871). Die Zahl gilt für die Wahlberechtigten der Kommunalwahl 2021.",
+  "stand": "2026-12-19 (lokaler Abzug von Prod)",
+  "question": "wieviele unterschriften für bürgerbegeren",
+  "varianten": [],
+  "punktfrage": true,
+  "teil": "holdout",
+  "pflicht": [
+   {
+    "id": "F1",
+    "gewicht": 3,
+    "fakt": "Nötig sind die Unterschriften von mindestens 7,5 Prozent der Wahlberechtigten; beim Bürgerbegehren zur Baumschutzsatzung 2025 waren das 10.138 gültige Unterschriften. Erfüllt nur, wenn die Antwort 7,5 Prozent oder rund 10.100 Unterschriften nennt.",
+    "beleg": "Vorlage 25/0872",
+    "zitat": "Das erforderliche Quorum beträgt damit 10.138 gültige Unterschriften."
+   },
+   {
+    "id": "F2",
+    "gewicht": 1,
+    "fakt": "Grundlage war die Zahl der Wahlberechtigten der Kommunalwahl 2021 (135.173); eingereicht wurden 13.930 Unterschriften.",
+    "beleg": "Vorlage 25/0872",
+    "zitat": "Dem Wahlbüro wurden am 20.10.2025 insgesamt 13.930 Unterschriften vorgelegt."
+   }
+  ],
+  "verboten": [
+   {
+    "id": "X1",
+    "behauptung": "Die Antwort nennt das Quorum des Bürgerentscheids (20 Prozent der Stimmberechtigten) als nötige Zahl der Unterschriften."
+   },
+   {
+    "id": "X2",
+    "behauptung": "Die Antwort erklärt die Einwohnerfragestunde statt des Bürgerbegehrens."
+   }
+  ],
+  "bewertung": "Abdeckung = Summe der Gewichte erfüllter Pflichtfakten / Gesamtgewicht (4). Jede verbotene Behauptung ist ein harter Fehler. Bestanden: F1 erfüllt, keine verbotene Behauptung.",
+  "material": [
+   {
+    "id": "M1",
+    "fuer": [
+     "F1",
+     "F2"
+    ],
+    "art": "vorlage",
+    "template_number": "25/0872"
+   },
+   {
+    "id": "M2",
+    "fuer": [
+     "F1"
+    ],
+    "art": "beschluss",
+    "session_date": "2025-12-01",
+    "committee": "Ausschuss für Allgemeine Angelegenheiten",
+    "titel_enthaelt": "Bürgerbegehren - Entscheidung über die Zulässigkeit"
    }
   ]
  }
