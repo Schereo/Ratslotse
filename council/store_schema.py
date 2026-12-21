@@ -559,7 +559,9 @@ CREATE INDEX IF NOT EXISTS idx_similar_decision ON council_similar(decision_id);
 -- Raw decision embedding vectors (float32 blob) for query-time semantic search.
 CREATE TABLE IF NOT EXISTS council_embeddings (
     decision_id INTEGER PRIMARY KEY,
-    vector      BLOB NOT NULL
+    vector      BLOB NOT NULL,
+    text_hash   TEXT,
+    model       TEXT
 );
 
 -- „Mein Viertel" (council.viertel): das Urteil der zweiten Stufe je Beschluss
@@ -4516,6 +4518,14 @@ class SchemaMixin(StoreBasis):
             # PDF-Seite der Fundstelle (über Sprecher-Anker aufgelöst);
             # NULL = nicht eindeutig gefunden → Link ohne #page.
             self._conn.execute("ALTER TABLE council_speeches ADD COLUMN page INTEGER")
+        emb_cols = {r[1] for r in self._conn.execute("PRAGMA table_info(council_embeddings)")}
+        if emb_cols:
+            if "text_hash" not in emb_cols:
+                with self._conn:
+                    self._conn.execute("ALTER TABLE council_embeddings ADD COLUMN text_hash TEXT")
+            if "model" not in emb_cols:
+                with self._conn:
+                    self._conn.execute("ALTER TABLE council_embeddings ADD COLUMN model TEXT")
         # Aus raw_result geparste Teilvoten: welche Fraktion stimmte laut
         # Protokoll dagegen / enthielt sich. faction steht wie protokolliert
         # (Gruppen nicht aufgelöst — Fraktion≠Partei, siehe council/parties.py).
