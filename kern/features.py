@@ -562,6 +562,7 @@ EREIGNIS_SCHALTER: dict[str, str] = {
     "assistant_nudge_dismissed": "lotti-anstupser",
     "ai_answer_table": "antwort-tabellen",
     "themenakte_question": "themenseiten",
+    "themenakte_question_other": "themenseiten",
 }
 
 #: Bereiche, deren Freischaltungsstand in Logs und Admin-Statistik explizit

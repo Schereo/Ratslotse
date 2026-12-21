@@ -6603,6 +6603,11 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Bitte eine etwas längere Frage stellen.")
     bildschirm = body.screen.model_dump() if body.screen else None
     pinned_dossier: str | None = None
+    # The question block of a topic page ("Frag den Rat zu diesem Thema") — not
+    # Lotti's window on that page, which answers anything. Only here a question
+    # about another subject is sent on to the open question page.
+    page_block = False
+    other_topic = False
     if bildschirm:
         # Derselbe Riegel wie bei `/explain`: Die Überschrift der Seite kann
         # den Anzeigenamen tragen („Moin, <Name>!" auf `/dashboard`), und von
@@ -6642,16 +6647,33 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 and refs.get("slug")):
             from council import themenakten as _themenakten
             _dossier = _themenakten.get_dossier_by_page_slug(str(refs["slug"]))
+            page_block = _dossier is not None and bildschirm.get("surface") == "page"
             if _dossier is not None and not _themenakten.is_excluded_query(_dossier, q):
                 _scope = _themenakten.load_dossier(store, _dossier.key, allow_compute=False)
                 if _scope is not None:
                     pinned_dossier = _dossier.key
                     bildschirm["themenakte"] = _themenakten.screen_summary(store, _scope)
                     ratslotse.record_activity(user["id"], "themenakte_question", client_kind(request))
+            elif page_block:
+                # A hard exclusion of the dossier (Marschwegstadion on the page
+                # of the new stadium): another subject, known without a model.
+                # Counted as a question from the page all the same — the
+                # counter of turned-away questions is read as a share of it.
+                other_topic = True
+                ratslotse.record_activity(user["id"], "themenakte_question", client_kind(request))
     # ZUSÄTZLICH, nicht statt: `ai_question` bleibt die Gesamtzahl, sonst
     # verlören alle bestehenden Auswertungen die Chip-Fragen.
     if body.from_suggestion:
         ratslotse.record_activity(user["id"], "ai_question_chip", client_kind(request))
+
+    def anderes_thema():
+        """Asked in the question block of a topic page, about another subject:
+        no search and no answer here. The page shows the sentence and the way
+        to the open question page (`other_topic`); nothing is stored, and
+        without `conversation_id` the page keeps its conversation."""
+        ratslotse.record_activity(user["id"], "themenakte_question_other", client_kind(request))
+        yield _sse({"type": "token", "text": qa.OTHER_TOPIC_TEXT})
+        yield _sse({"type": "done", "cited": [], "other_topic": True})
 
     def gen():
         try:
@@ -6660,6 +6682,9 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             # (expand_ms misst seit dem Fragetyp-Routing den EINEN Analyse-Call
             # — Begriffe + Typ —, der Schlüssel bleibt für Vergleichbarkeit.)
             zeiten: dict = {}
+            if other_topic:
+                yield from anderes_thema()
+                return
             # Eine Runde mit DERSELBEN Frage ist keine Vorgeschichte, sondern
             # eine Dublette — sie machte aus der Weiterreichung aus Lottis
             # Fenster eine leere Anschlussfrage (`qa.verlauf_ohne_dieselbe_frage`).
@@ -6683,7 +6708,19 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             seite = qa.seiten_gegenstand(store, bildschirm) if bildschirm else None
             verlauf_analyse = verlauf or ([{"question": f"Ich bin auf der Seite zu: {seite}", "answer": ""}]
                                           if seite else [])
-            analyse = qa.analyse_query(q, verlauf=verlauf_analyse, orte=orte, themen=themen)
+            # From the question block of a topic page the documents are fixed:
+            # a short analysis that also says whether the question means the
+            # topic at all (`qa.analyse_topic_question`, measured there). If
+            # it fails, the general one takes over.
+            analyse = None
+            if page_block and pinned_dossier and bildschirm:
+                _ta = bildschirm.get("themenakte") or {}
+                analyse = qa.analyse_topic_question(
+                    q, topic=" — ".join(t for t in (_ta.get("title"), _ta.get("description")) if t),
+                    parts=_ta.get("teile"), verlauf=verlauf)
+                zeiten["themenseite"] = analyse is not None
+            if analyse is None:
+                analyse = qa.analyse_query(q, verlauf=verlauf_analyse, orte=orte, themen=themen)
             expanded, typ = analyse["terms"], analyse["kind"]
             # Punktfrage (Datum/Zahl/Name)? Dann antwortet das Modell knapp —
             # der Befund kam aus einer echten Nutzer-Frage, der nach dem
@@ -6708,7 +6745,14 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
             if active_dossier:
                 from council import themenakten as _themenakten
                 _pd = _themenakten.get_dossier(active_dossier)
-                if _pd is not None and _themenakten.is_excluded_query(_pd, q_suche):
+                _fremd = _pd is not None and _themenakten.is_excluded_query(_pd, q_suche)
+                # Another subject, asked in the page's question block: no
+                # answer here. Not for a greeting — that gets the query back.
+                if page_block and not analyse.get("unklar") and (
+                        _fremd or analyse.get("on_topic") is False):
+                    yield from anderes_thema()
+                    return
+                if _fremd:
                     active_dossier = None
                     if bildschirm:
                         bildschirm.pop("themenakte", None)

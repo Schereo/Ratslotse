@@ -3741,4 +3741,8 @@ def screen_summary(store: Any, scope: DossierScope) -> dict[str, Any]:
         "title": scope.dossier.title,
         "description": scope.dossier.description,
         "meilensteine": milestone_lines(store, scope),
+        # What belongs to the topic, for the judgement whether a question asked
+        # on the page means it at all (``qa.analyse_topic_question``).
+        "teile": list(dict.fromkeys([ch.title for ch in scope.dossier.chapters]
+                                    + [st.label for st in scope.dossier.subtopics])),
     }

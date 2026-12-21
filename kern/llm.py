@@ -223,6 +223,13 @@ WEB_DENKAUFWAND: dict[tuple[str, str], str] = {
     # Treffer, die Zerlegung trägt die Facetten der gründlichen Recherche.
     ("openai/gpt-5.6-luna", "qa_analysis"): "low",
     ("openai/gpt-5.6-luna", "qa_query_expansion"): "low",
+    # The short analysis on a topic page (``qa.analyse_topic_question``): six
+    # fields, no plan. Measured 21.12.2026 on eight questions of the
+    # Cäcilienbrücke page: ``none`` 0.97–1.3 s (median 1.05), ``low`` 0.93–6.5 s
+    # (median 1.65) — the same judgement on every question, ``low`` only
+    # thinks for 50 to 90 tokens on some of them. Only a lookup key here: the
+    # call itself stays the feature ``qa_analysis`` (routing, cost tracking).
+    ("openai/gpt-5.6-luna", "qa_analysis_topic_page"): "none",
     ("openai/gpt-5.6-luna", "deep_decomposition"): "low",
     # Die Antwort von „Frag den Rat“ (Begründung im Kopf dieser Tabelle).
     # Nur ``qa_answer``: das Vereinfachen (``qa_simple``) schreibt eine

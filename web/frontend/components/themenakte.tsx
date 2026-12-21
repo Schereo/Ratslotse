@@ -1265,6 +1265,11 @@ export function ThemenakteFrage({ akte }: { akte: Themenakte }) {
           <KiStern className={STERN} text="Automatische Antwort aus dem Ratsarchiv. Kann unvollständig sein — Quellen prüfen." />
         </h2>
         <p className="text-sm text-muted-foreground">zu diesem Thema</p>
+        {/* The block answers from this dossier only; everything else has its own page. */}
+        <Link href={fragenHref()} prefetch={false}
+          className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:underline @4xl/thema:mt-3">
+          Anderes Thema fragen <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
       </div>
       <div className="min-w-0">
         {/* Wide, the example questions stand side by side above the field. */}
