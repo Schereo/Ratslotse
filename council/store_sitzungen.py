@@ -1557,6 +1557,16 @@ class SitzungenMixin(StoreBasis):
             "SELECT item_number, text FROM agenda_item_social WHERE ksinr = ?",
             (ksinr,)) if r["text"]}
 
+    def agenda_social_headlines(self, ksinr: int) -> dict[str, str]:
+        """{item_number: plain-language headline} of a session (``agenda_item_social``).
+
+        The card text is written to stand under this headline, not under the
+        official title — a mail that shows the text shows the headline with it.
+        """
+        return {r["item_number"]: r["headline"] for r in self._conn.execute(
+            "SELECT item_number, headline FROM agenda_item_social WHERE ksinr = ?",
+            (ksinr,)) if (r["headline"] or "").strip()}
+
     def agenda_wichtigkeit(self, ksinr: int) -> dict[str, int]:
         """{item_number: Tragweite 0–100} einer Sitzung (``agenda_item_impact``).
 
