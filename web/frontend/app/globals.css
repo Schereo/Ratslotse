@@ -88,10 +88,6 @@
     --field-sicherheit_ordnung: 232 56% 54%;
     --field-verwaltung_digital: 66 75% 28%;
     --field-migration_integration: 12 64% 42%;
-    /* The length of an evening, from dusk to night. */
-    --evening-0: 38 92% 58%;
-    --evening-1: 340 52% 52%;
-    --evening-2: 236 48% 34%;
     /* Starke Easing-Kurven (animations.dev): die CSS-Standardkurven sind zu
        schwach. out = Eintritte/Feedback, in-out = Bewegung auf dem Screen,
        drawer = iOS-artige Sheet-Kurve (Ionic), back-out = kurzes Überschwingen
@@ -183,9 +179,6 @@
     --field-sicherheit_ordnung: 230 85% 75%;
     --field-verwaltung_digital: 66 60% 60%;
     --field-migration_integration: 18 62% 66%;
-    --evening-0: 40 90% 66%;
-    --evening-1: 340 62% 64%;
-    --evening-2: 234 66% 66%;
   }
 }
 

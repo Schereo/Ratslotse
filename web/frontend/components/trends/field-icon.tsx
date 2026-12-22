@@ -25,11 +25,12 @@ export function fieldColour(field: string | null | undefined): CSSProperties {
   return { "--field": field ? `var(--field-${field}, var(--primary))` : "var(--primary)" } as CSSProperties;
 }
 
-/** The sign of a policy field, the same in every block of the page. */
-export function FieldIcon({ field, className }: { field: string; className?: string }) {
+/** The sign of a policy field, the same in every block of the page. `plain`:
+ *  in the colour of the app, where many fields stand below each other. */
+export function FieldIcon({ field, plain, className }: { field: string; plain?: boolean; className?: string }) {
   const Icon = ICONS[field] ?? Tag;
   return (
-    <span aria-hidden style={fieldColour(field)}
+    <span aria-hidden style={fieldColour(plain ? null : field)}
       className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[hsl(var(--field)/0.13)] text-[hsl(var(--field))]", className)}>
       <Icon className="h-4 w-4" />
     </span>

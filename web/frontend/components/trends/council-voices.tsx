@@ -8,7 +8,7 @@ import { decisionHref, sitzungHref } from "@/lib/routes";
 import { useGlide } from "@/lib/use-glide";
 import { useImBild } from "@/lib/use-im-bild";
 import { cn, formatDate } from "@/lib/utils";
-import { FieldIcon, fieldColour } from "./field-icon";
+import { FieldIcon } from "./field-icon";
 import { ItemLink } from "./item-link";
 import { YearColumns } from "./year-columns";
 import type { Overview } from "./view";
@@ -43,10 +43,10 @@ export function Divided({ data }: { data: Overview }) {
             const share = f.divided / f.votes;
             const more = share >= usual;
             return (
-              <li key={f.field} style={fieldColour(f.field)} title={`${f.divided} von ${f.votes} Beschlüssen`}
+              <li key={f.field} title={`${f.divided} von ${f.votes} Beschlüssen`}
                 className="grid grid-cols-[9.5rem_minmax(0,1fr)_2.75rem] items-center gap-3">
                 <span className="flex items-center gap-2.5 py-1 leading-tight text-foreground">
-                  <FieldIcon field={f.field} />{POLICY_FIELD_LABELS[f.field] ?? f.label}
+                  <FieldIcon plain field={f.field} />{POLICY_FIELD_LABELS[f.field] ?? f.label}
                 </span>
                 <span aria-hidden className="relative h-full min-h-11">
                   <span className="absolute inset-y-0 border-l border-dashed border-muted-foreground/60" style={{ left: `${at(usual)}%` }} />
@@ -54,7 +54,7 @@ export function Divided({ data }: { data: Overview }) {
                   <span style={{ left: `${at(Math.min(share, usual))}%`, width: `${at(Math.abs(share - usual))}%` }} className="absolute top-1/2 -mt-2 h-4 overflow-hidden">
                     <span style={{ "--from-x": more ? "-101%" : "101%", animationDelay: `${i * 60}ms` } as CSSProperties}
                       className={cn("block h-full", inView ? "gb-schub" : "opacity-0",
-                        more ? "rounded-r-full bg-[hsl(var(--field))]" : "rounded-l-full bg-[hsl(var(--field)/0.45)]")} />
+                        more ? "rounded-r-full bg-primary" : "rounded-l-full bg-primary/30")} />
                   </span>
                 </span>
                 <span className="whitespace-nowrap text-right font-semibold tabular-nums text-foreground">
@@ -105,19 +105,19 @@ export function LongestDebates({ data }: { data: Overview }) {
         {data.debates.map((d, i) => {
           const begin = i * 170;
           return (
-            <li key={`${d.ksinr}-${d.title}`} style={fieldColour(d.field)} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3">
-              <FieldIcon field={d.field ?? ""} className="mt-1" />
+            <li key={`${d.ksinr}-${d.title}`} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3">
+              <FieldIcon plain field={d.field ?? ""} className="mt-1" />
               <div className="min-w-0">
                 <div style={{ width: `${(d.contributions / most) * 100}%` }} className="relative overflow-hidden rounded-2xl rounded-tl">
                   <p style={{ "--from-x": "-101%", animationDelay: `${begin + 480}ms` } as CSSProperties}
-                    className={cn("flex items-baseline gap-2 rounded-2xl rounded-tl bg-[hsl(var(--field))] px-3.5 py-2 text-card", inView ? "gb-schub" : "opacity-0")}>
+                    className={cn("flex items-baseline gap-2 rounded-2xl rounded-tl px-3.5 py-2", i === 0 ? "bg-primary text-primary-foreground" : "bg-primary/15 text-foreground", inView ? "gb-schub" : "opacity-0")}>
                     <span className="font-display text-xl font-bold leading-none tabular-nums">{d.contributions}</span>
                     <span className="whitespace-nowrap text-sm">Beiträge<span className="hidden sm:inline"> von {d.speakers} Personen</span></span>
                   </p>
                   {inView && (
                     <span aria-hidden className="absolute inset-y-0 left-3 flex items-center gap-1">
                       {[0, 1, 2].map((n) => (
-                        <span key={n} style={{ animationDelay: `${begin + n * 90}ms` }} className="gb-tippen h-1.5 w-1.5 rounded-full bg-[hsl(var(--field))]" />
+                        <span key={n} style={{ animationDelay: `${begin + n * 90}ms` }} className="gb-tippen h-1.5 w-1.5 rounded-full bg-primary" />
                       ))}
                     </span>
                   )}
@@ -141,18 +141,19 @@ function Dial({ minutes }: { minutes: number }) {
   return (
     <svg aria-hidden viewBox="0 0 100 100" className="h-24 w-24 shrink-0">
       <circle cx="50" cy="50" r="47" className="fill-muted stroke-border" strokeWidth="1.5" />
-      <path d={`M50 50 L50 12 A38 38 0 ${angle > Math.PI ? 1 : 0} 1 ${end[0]} ${end[1]} Z`} className="fill-[hsl(var(--evening-1)/0.28)]" />
+      <path d={`M50 50 L50 12 A38 38 0 ${angle > Math.PI ? 1 : 0} 1 ${end[0]} ${end[1]} Z`} className="fill-primary/20" />
       {Array.from({ length: 12 }, (_, i) => (
         <line key={i} x1="50" y1="6.5" x2="50" y2={i % 3 === 0 ? 13 : 10} transform={`rotate(${i * 30} 50 50)`} className="stroke-muted-foreground" strokeWidth={i % 3 === 0 ? 2.5 : 1.25} strokeLinecap="round" />
       ))}
       <line x1="50" y1="50" x2="50" y2="17" transform={`rotate(${(minutes % 60) * 6} 50 50)`} className="stroke-foreground" strokeWidth="2.5" strokeLinecap="round" />
-      <line x1="50" y1="50" x2="50" y2="28" transform={`rotate(${minutes / 2} 50 50)`} className="stroke-[hsl(var(--evening-1))]" strokeWidth="5" strokeLinecap="round" />
+      <line x1="50" y1="50" x2="50" y2="28" transform={`rotate(${minutes / 2} 50 50)`} className="stroke-primary" strokeWidth="5" strokeLinecap="round" />
       <circle cx="50" cy="50" r="4" className="fill-foreground" />
     </svg>
   );
 }
 
-const DUSK = "linear-gradient(to top, hsl(var(--evening-0)), hsl(var(--evening-1)) 55%, hsl(var(--evening-2)))";
+/** The later the evening, the deeper the blue. */
+const DUSK = "linear-gradient(to top, hsl(var(--primary) / 0.3), hsl(var(--primary)))";
 
 /** How long the council sits: a column per year that grows into the night, a
  *  line at the longest session, and the chosen year on a clock. */
@@ -180,7 +181,7 @@ export function Evenings({ data }: { data: Overview }) {
         </p>
         <p aria-hidden className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-4 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5"><span style={{ backgroundImage: DUSK }} className="h-3 w-2.5 rounded-sm" />Mittel des Jahres</span>
-          <span className="inline-flex items-center gap-1.5"><span className="h-[3px] w-4 rounded-full bg-[hsl(var(--evening-2))]" />längste Sitzung</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-[3px] w-4 rounded-full bg-foreground/60" />längste Sitzung</span>
         </p>
       </div>
       <div ref={box} className="relative pl-7">
@@ -201,13 +202,13 @@ export function Evenings({ data }: { data: Overview }) {
                 {/* The picture is as tall as the axis and only cut off at the
                     height of the year: the same hour has the same colour in every column. */}
                 <span aria-hidden style={{ height: y(year.minutes) }} className={cn("absolute inset-x-0 bottom-0 overflow-hidden rounded-t-[4px] transition-opacity duration-fluss",
-                  chosen ? "" : "opacity-65 group-hover:opacity-85")}>
+                  chosen ? "" : "opacity-50 group-hover:opacity-75")}>
                   <span style={{ height: `${(hours * 6000) / year.minutes}%`, backgroundImage: DUSK, "--from-y": y(year.minutes), ...delay } as CSSProperties}
                     className={cn("absolute inset-x-0 bottom-0", inView ? "gb-schub" : "opacity-0")} />
                 </span>
                 <span aria-hidden style={{ bottom: y(year.longest.minutes), animationDelay: `${i * 45 + 500}ms` }}
-                  className={cn("absolute inset-x-0 -mb-[1.5px] h-[3px] rounded-full bg-[hsl(var(--evening-2))] transition-opacity", inView ? "gb-tupfen" : "opacity-0",
-                    chosen ? "" : "opacity-60")} />
+                  className={cn("absolute inset-x-0 -mb-[1.5px] h-[3px] rounded-full bg-foreground/60 transition-opacity", inView ? "gb-tupfen" : "opacity-0",
+                    chosen ? "" : "opacity-50")} />
               </>
             );
           }}
