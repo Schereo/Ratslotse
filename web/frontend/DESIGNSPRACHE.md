@@ -1070,6 +1070,16 @@ iOS-Schrift.
     erscheinen erst auf Klick, damit Bots sie nicht aus der Seite lesen.
   - **Der Hinweis am Ende** („Geht es auf dieser Seite um dich?“) nennt den
     Namen nicht: Manche früheren Ratsmitglieder leben nicht mehr.
+- **Ausschuss-Seite** (`/council/archiv?gremium=…`, `components/committee/`,
+  seit 12/2026). Schwester der Personen-Seite, gleiche Bühne.
+  - **Halbkreis um das Gremienbild**: ein Punkt je Stimme, alle in ihrer
+    Parteifarbe, der Vorsitz mit Ring, darunter die Legende mit Zahlen. Wer
+    ohne Ratsmandat abstimmt, ist grau. Der Halbkreis zeigt Mengen, keine
+    Sitzordnung.
+  - **Mitglieder nach Fraktion**: bis fünf je Fraktion nebeneinander, darüber
+    (nur der Rat) je Fraktion eine Zeile mit den Namen quer, sonst entstehen
+    Löcher. Vorsitz mit Hammer in Signal, wie auf der Personen-Seite.
+  - Es steht nur da, was belegt ist: kein Satz „Vorsitz unbekannt“.
 
 ## 6. Interaktions-Grammatik
 

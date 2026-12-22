@@ -14,7 +14,8 @@ What is listed, and what is not:
   item page is switched on (flag ``punkt-seite``; the caller decides).
 - **Topics** — entities with at least one decision, never of kind
   ``person``: the sitemap is not the place to decide about pages that carry
-  names of people.
+  names of people. People have their own list, next to the rest of what we
+  know about them: ``store_personen.sitemap_people``.
 
 ``lastmod`` is a date (``YYYY-MM-DD``), shared by every page of a session:
 the newer of the protocol extraction and the latest agenda snapshot, else
@@ -213,6 +214,39 @@ class SitemapMixin(StoreBasis):
                 ORDER BY s.session_date DESC, s.ksinr DESC""", params).fetchall()
         return [{**dict(r), "has_protocol": bool(r["has_protocol"])} for r in rows]
 
+    def committee_decisions(self, committees: list[str], *, since: str, limit: int = 40) -> list[dict]:
+        """What these committees decided since ``since`` and what matters
+        beyond the day (``impact``), newest first. Reports that were only
+        noted are left out: they are most of what a committee does and no
+        decision."""
+        marks = ",".join("?" * len(committees))
+        rows = self._conn.execute(
+            f"""SELECT d.id AS id, d.title AS title, d.outcome AS outcome, s.ksinr AS ksinr,
+                       s.session_date AS session_date
+                FROM council_decisions d JOIN council_sessions s ON s.ksinr = d.ksinr
+                WHERE s.committee IN ({marks}) AND s.session_date >= ? AND d.kind = 'decision'
+                  AND d.outcome IN ('accepted', 'rejected') AND d.impact >= 50
+                ORDER BY s.session_date DESC, d.impact DESC, d.id LIMIT ?""",
+            (*committees, since, limit)).fetchall()
+        return [dict(r) for r in rows]
+
+    def committee_topics(self, committees: list[str], *, since: str, limit: int = 8) -> list[dict]:
+        """The topics these committees came back to since ``since`` — on the
+        agenda of at least two sessions, the most frequent first."""
+        marks = ",".join("?" * len(committees))
+        rows = self._conn.execute(
+            f"""SELECT e.slug AS slug, e.name AS name, COUNT(DISTINCT d.ksinr) AS sessions
+                FROM council_entities e
+                JOIN council_entity_links l ON l.entity_id = e.id
+                JOIN council_decisions d ON d.id = l.decision_id
+                JOIN council_sessions s ON s.ksinr = d.ksinr
+                WHERE s.committee IN ({marks}) AND s.session_date >= ?
+                  AND COALESCE(e.kind, '') <> 'person' AND TRIM(e.slug) <> ''
+                GROUP BY e.id HAVING sessions >= 2
+                ORDER BY sessions DESC, COUNT(*) DESC, e.name LIMIT ?""",
+            (*committees, since, limit)).fetchall()
+        return [dict(r) for r in rows]
+
     def decision_feed(self, *, committee: str | None = None, limit: int = 50) -> list[dict]:
         """The newest decisions for the feed (`/feed.xml`), by session date.
 
@@ -242,7 +276,12 @@ class SitemapMixin(StoreBasis):
     def topics_by_name(self, query: str, *, limit: int = 6, at_least: int = 1) -> list[dict]:
         """Topic pages whose name contains every word of ``query`` — the same
         boundary as the sitemap (at least one decision, never a person). The
-        topic called exactly that comes first, then the ones with most decisions."""
+        topic called exactly that comes first, then the ones with most decisions.
+
+        A name merged into another topic counts as well: "VWG" finds "Verkehr
+        und Wasser GmbH". It has to match as whole words, since nobody sees it
+        in the hit."""
+        from council.entities import slug
         words = [w for w in query.lower().split() if len(w) >= 2][:5]
         if not words:
             return []
@@ -251,11 +290,17 @@ class SitemapMixin(StoreBasis):
         conditions = " AND ".join(f"{name} LIKE ? ESCAPE '\\'" for _ in words)
         params = ["%" + w.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
                   for w in words]
+        key = slug(query)
+        aliases = self.entity_aliases() if key else {}
+        parts = set(key.split("-"))
+        merged = sorted({canon for alias, canon in aliases.items() if parts <= set(alias.split("-"))})
         rows = self._conn.execute(
             f"""SELECT e.slug AS slug, e.name AS name, e.kind AS kind, e.n AS n
                 FROM council_entities e
                 WHERE COALESCE(e.kind, '') <> 'person' AND TRIM(e.slug) <> ''
-                  AND COALESCE(e.n, 0) >= ? AND {conditions}
-                ORDER BY {name} = ? DESC, e.n DESC, e.name LIMIT ?""",
-            [at_least, *params, " ".join(query.lower().split()), limit]).fetchall()
+                  AND COALESCE(e.n, 0) >= ?
+                  AND (({conditions}) OR e.slug IN ({",".join("?" * len(merged))}))
+                ORDER BY ({name} = ? OR e.slug = ?) DESC, e.n DESC, e.name LIMIT ?""",
+            [at_least, *params, *merged, " ".join(query.lower().split()), aliases.get(key, ""),
+             limit]).fetchall()
         return [dict(r) for r in rows]

@@ -16,6 +16,7 @@ import { Speeches } from "@/components/person/speeches";
 import { OwnPageNote, OwnWords } from "@/components/person/statement";
 import { istNichtGefunden } from "@/lib/api";
 import { shortCommittee } from "@/lib/committees";
+import { risPerson } from "@/lib/ris";
 import { chairSentence, mandateSentence, pastSentence, showsOwnPageNote, type CouncilSeat, type Statement } from "@/lib/person-page";
 import { personHref, ratsmitgliederHref, sitzungHref } from "@/lib/routes";
 import { useFetch, type Initial } from "@/lib/use-fetch";
@@ -33,6 +34,8 @@ export type PersonContext = {
   seat: CouncilSeat | null;
   /** Start of the council term in office; `null` before one began. */
   termStart: string | null;
+  /** Committees with a page of their own (`/council/archiv?gremium=`). */
+  committees: string[];
 };
 
 const zahl = (n: number) => n.toLocaleString("de-DE");
@@ -102,7 +105,7 @@ function Profil({ data, gewaehlt, statement, context }: {
 
       {statement && <OwnWords s={statement} name={name} slug={slug} />}
 
-      {member && <CommitteePath data={member} today={context.today} />}
+      {member && <CommitteePath data={member} today={context.today} pages={context.committees} />}
 
       {!data && (
         <p className="text-hinweis text-muted-foreground">
@@ -130,7 +133,9 @@ function Profil({ data, gewaehlt, statement, context }: {
 
       {showsOwnPageNote(gewaehlt?.list_short ?? member?.party) && <OwnPageNote slug={slug} name={name} statement={statement} />}
       <p className="text-meta text-muted-foreground">
-        Quellen: Protokolle und Ratsinformationssystem der Stadt Oldenburg
+        Quellen: Protokolle und {member?.ris
+          ? <a href={risPerson(member.ris.kpenr)} target="_blank" rel="noreferrer" className="textlink">Eintrag im Ratsinformationssystem</a>
+          : "Ratsinformationssystem"} der Stadt Oldenburg
         {gewaehlt && ", Wahlergebnis und amtliche Bekanntmachung der Wahlvorschläge 2026"}.
       </p>
     </div>

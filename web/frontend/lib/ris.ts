@@ -22,6 +22,8 @@ export const RIS_FRUEHER = ["buergerinfo.oldenburg.de"] as const;
 export const risSitzung = (ksinr: number) => `${RIS_BASE}/si0057.asp?__ksinr=${ksinr}`;
 /** Die Seite einer Vorlage. */
 export const risVorlage = (kvonr: number) => `${RIS_BASE}/vo0050.asp?__kvonr=${kvonr}`;
+/** Eine Person mit ihren Ämtern. */
+export const risPerson = (kpenr: number) => `${RIS_BASE}/kp0050.asp?__kpenr=${kpenr}`;
 /** Ein Dokument (PDF). */
 export const risDokument = (id: number) => `${RIS_BASE}/getfile.asp?id=${id}&type=do`;
 /** Die Vorlagen-Recherche — für Belege ohne einzelnes Dokument. */

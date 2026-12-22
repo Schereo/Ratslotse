@@ -258,7 +258,7 @@ wie Google sie liest (die längste passende Regel gewinnt).
 |---|---|
 | `/council/decision`, `/council/sitzung`, `/council/punkt`, `/council/thema`, `/council/archiv`, `/suche` | offen (Suchergebnisse mit `noindex, follow`) |
 | `/haushalt` und Unterseiten | offen seit 12/2026 — rendern für Gäste auf dem Server mit den Daten ihres ersten Abrufs (`lib/haushalt-ssr.ts`); je Bereich eine Seite in `pages.xml` |
-| `/council/person` | offen seit 12/2026 — Ratsmandate und Ämter der Verwaltung; Seiten beratender Ausschussmitglieder tragen `noindex`, die Sitemap (`people.xml`) nennt nur Ratsmandate. Kontaktdaten aus dem Ratsinfo stehen dort ohnehin nicht |
+| `/council/person` | offen seit 12/2026 — Ratsmandate und Ämter der Verwaltung; Seiten beratender Ausschussmitglieder tragen `noindex`, die Sitemap (`people.xml`) zieht dieselbe Grenze. Kontaktdaten aus dem Ratsinfo stehen dort ohnehin nicht |
 | `/council/sitzung/mitlesen`, alles Übrige unter `/council` | gesperrt — Live-Ansicht bzw. nur mit Konto |
 | Varianten mit `?suche=` (Beschluss) und `&top=` (Sitzung) | gesperrt — dieselbe Seite mit Rücksprung bzw. Sprungziel |
 | App-Bereiche hinter der Anmeldung, Konto-Seiten, `/tipp`, `/api/` | gesperrt |
@@ -370,12 +370,27 @@ erreichte man eine Sitzungsseite nur über einen ihrer Beschlüsse oder die
 Sitemap, und die Suche verlangte ein Konto — ein Agent hatte keine Adresse,
 in die er ein Stichwort einsetzen konnte.
 
-- `/council/archiv` listet alle Gremien und Jahre, `?gremium=…` die
-  Sitzungen eines Gremiums nach Jahren, `?jahr=…` die eines Jahres nach
-  Monaten (`GET /api/council/archive` und `…/archive/sessions`, aus
+- `/council/archiv` listet alle Gremien und Jahre, `?gremium=…` ist die Seite
+  eines Gremiums (nächster Punkt), `?jahr=…` zeigt die Sitzungen eines Jahres
+  nach Monaten, beide zusammen die eines Gremiums in einem Jahr (`GET
+  /api/council/archive` und `…/archive/sessions`, aus
   `council/store_sitemap.py`). Jede Sitzungsseite verlinkt ihr Gremium dort,
   die Fußzeile der Gast-Hülle und der Startseite verlinkt Archiv und Suche.
   Die Archivseiten stehen in `pages.xml` der Sitemap.
+- Die **Seite eines Gremiums** nennt Vorsitz und Stellvertretung, die
+  Stimmen im Halbkreis, alle Mitglieder nach Fraktion mit Link zur Person,
+  wer ohne Stimme mitberät, wichtige Beschlüsse und häufige Themen der
+  letzten zwei Jahre und die Sitzungen (`GET /api/council/committee?name=…`,
+  `app/committee_page.py`). Grundlage ist `council_committee_seats` aus dem
+  Ratsinfo, dieselbe Tabelle wie beim Mehrheitsrechner. Wo die Liste dort
+  nachweislich falsch oder unvollständig ist, gilt der Beschluss des Rats:
+  `council/committee_rules.py` hält die Größe jedes Ausschusses, den
+  Ratsvorsitz (`COUNCIL_CHAIR`), umbenannte Gremien (`RENAMED`) und Einträge,
+  die aus der vorigen Wahlperiode stehen geblieben sind (`LEFT_OVER`, auch
+  für die Personen-Seiten). Fehlt ein Vorsitz im Ratsinfo, steht keiner da.
+  Der Verwaltungsausschuss tagt nichtöffentlich und hat deshalb Mitglieder,
+  aber keine Sitzungen. Für Suchmaschinen steht die Besetzung als
+  `GovernmentOrganization` mit `member` im JSON-LD.
 - `/council/person` ohne `slug` ist das Verzeichnis der Ratsmitglieder: der
   gewählte Rat nach Liste mit Wahlbereich (ab Beginn der Wahlperiode aus den
   Wahldaten, vorher aus den Anwesenheitslisten des letzten Jahres), die
@@ -419,10 +434,23 @@ Stadt Oldenburg, 11.05.2026 | Ratslotse“): Eine Trefferliste zeigt von der
 Seite nichts anderes, und Agenten wählen danach aus. Beide kommen aus
 `GET /api/council/preview/…` (`title`, `page_title`).
 
+**Personen-Seiten sagen, wer jemand heute ist** (`app/person_preview.py`).
+Titel und Beschreibung nennen Liste, Zeit im Rat und Vorsitze in der
+richtigen Zeitform („… · bis 2026 im Rat der Stadt Oldenburg“); bis 12/2026
+hießen auch 147 frühere Mitglieder „Ratsmitglied in Oldenburg“. Das JSON-LD
+ist eine `ProfilePage` mit den Ämtern samt Beginn und Ende
+(`OrganizationRole`) und dem Eintrag im Ratsinformationssystem als `sameAs`;
+Beruf und Jahrgang stehen dort nicht. Die Jahre im Rat kommen aus den Daten
+der Mandate, nicht aus ganzen Wahlperioden (`council_years`): Wer nachrückt,
+war nicht seit Beginn der Periode dabei. `people.xml` nennt als `lastmod` den
+Tag, an dem das letzte Protokoll mit der Person gelesen wurde oder ein Amt
+begann oder endete.
+
 **Neues geht per IndexNow an die Suchmaschinen** (`council/indexnow.py`).
 Nach `check_committees` und `check_protocols` meldet der Lauf die Adressen
 der Sitzungen, deren Tagesordnung sich geändert hat oder deren Protokoll
-gelesen wurde, samt ihrer Beschlüsse und Punkte, an `api.indexnow.org`; Bing
+gelesen wurde, samt ihrer Beschlüsse und Punkte und der Seiten der Personen,
+die das Protokoll nennt, an `api.indexnow.org`; Bing
 und die übrigen teilnehmenden Suchmaschinen holen sie dann, statt auf den
 nächsten Abruf der Sitemap zu warten. Ein Konto braucht es dafür nicht: Der
 Schlüssel aus `INDEXNOW_KEY` antwortet unter `https://ratslotse.de/<Schlüssel>.txt`

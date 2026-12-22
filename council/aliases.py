@@ -26,6 +26,11 @@ Zwei Stufen, weil Namensähnlichkeit allein nicht reicht:
    Kandidaten legitime Unterschiede enthalten: "Alexanderstraße"/"Alexanderstraße
    Nord" sind zwei Gegenstände, "IBIS"/"IBIS e.V." ist einer.
 
+The model only **proposes**. What is saved stands in :data:`CURATED`, checked by
+hand; what must stay apart in :data:`APART`. Until 12/2026 a run saved the model's
+answers unseen: "Eversten" became a page of the Catholic primary school there, and
+of 42 proposals on 22.12.2026 three were wrong and seven pointed the wrong way.
+
 Die Zusammenführung ist **reversibel**: Geschrieben wird nur die Alias-Tabelle. Die
 Roh-Beobachtungen (``council_entity_obs``) bleiben unangetastet, und
 ``rebuild_entities_from_obs`` leitet die Themen bei jedem Lauf neu daraus ab.
@@ -55,6 +60,145 @@ _LEGAL = (r"e\.\s*v\.?|a\.\s*ö\.\s*r\.?|ggmbh|gmbh|mbh|aör|ag|kg|gbr|"
 _CITY = r"der stadt oldenburg|stadt oldenburg|oldenburger|oldenburg"
 _PREFIX = r"^(eigenbetrieb|sanierungsgebiet|vorhabenbezogener|neue[sr]?|ehemalige[sr]?|geplante[sr]?)\s+"
 _STOPWORDS = {"und", "der", "die", "das", "des", "für", "von", "zur", "zum", "am", "im", "an"}
+
+#: The merges that are saved: alias slug → topic slug. Every pair was checked against
+#: its decisions; the model only proposes (``scripts/merge_entity_aliases.py --dry-run``).
+#: What is missing is entered by the weekly entity step and by the merge run
+#: (``CouncilStore.apply_checked_aliases``). Mind ambiguous short forms: the search
+#: anchors on whole words, so "Markt" as an alias would catch every market.
+CURATED: dict[str, str] = {
+    # Short forms people type, partly no topic of their own
+    "caeci": "caecilienbruecke",
+    "caecibruecke": "caecilienbruecke",
+    "hbf": "hauptbahnhof",
+    "uni": "universitaet",
+    "uni-oldenburg": "universitaet",
+    "vwg": "verkehr-und-wasser",
+    "weh": "weser-ems-hallen",
+    # Municipal enterprises and offices
+    "abfallwirtschaft": "abfallwirtschaftsbetrieb",
+    "abfallwirtschaftsbetrieb-stadt": "abfallwirtschaftsbetrieb",
+    "awb": "abfallwirtschaftsbetrieb",
+    "eigenbetrieb-abfallwirtschaft": "abfallwirtschaftsbetrieb",
+    "baeder": "baederbetrieb",
+    "baederbetrieb-der-stadt": "baederbetrieb",
+    "eigenbetrieb-baeder": "baederbetrieb",
+    "egh": "gebaeudewirtschaft-und-hochbau",
+    "eigenbetrieb-gebaeudewirtschaft-und-hochbau": "gebaeudewirtschaft-und-hochbau",
+    "gebaeudewirtschaft-und-hochbau-der-stadt": "gebaeudewirtschaft-und-hochbau",
+    "eigenbetrieb-hafen": "hafen",
+    "hafen-der-stadt": "hafen",
+    "staedtischer-hafen": "hafen",
+    "asuk": "ausschuss-fuer-stadtgruen-umwelt-und-klima",
+    "museen-sammlungen-und-kunsthaeuser": "amt-fuer-museen-sammlungen-und-kunsthaeuser",
+    # Schools: "GS", "OBS", "IGS", "BBS" next to the long form
+    "bbs": "berufsbildende-schulen",
+    "bbs-3": "berufsbildende-schulen-3",
+    "bbs-iii": "berufsbildende-schulen-3",
+    "berufsbildende-schule-3": "berufsbildende-schulen-3",
+    "berufsbildende-schule-iii": "berufsbildende-schulen-3",
+    "berufsbildende-schulen-iii": "berufsbildende-schulen-3",
+    "berufsbildende-schulen-haarentor": "bbs-haarentor",
+    "berufsbildende-schulen-wechloy": "bbs-wechloy",
+    "gs-buemmerstede": "grundschule-buemmerstede",
+    "gs-donnerschwee": "grundschule-donnerschwee",
+    "gs-drielake": "grundschule-drielake",
+    "gs-etzhorn": "grundschule-etzhorn",
+    "gs-heiligengeisttor": "grundschule-heiligengeisttor",
+    "gs-hogenkamp": "grundschule-hogenkamp",
+    "gs-kreyenbrueck": "grundschule-kreyenbrueck",
+    "gs-nadorst": "grundschule-nadorst",
+    "gs-roewekamp": "grundschule-roewekamp",
+    "hs-kreyenbrueck": "hauptschule-kreyenbrueck",
+    "integrierte-gesamtschule-floetenteich": "igs-floetenteich",
+    "integrierte-gesamtschule-kreyenbrueck": "igs-kreyenbrueck",
+    "katholische-grundschule-eversten": "kath-grundschule-eversten",
+    "obs-alexanderstrasse": "oberschule-alexanderstrasse",
+    "obs-eversten": "oberschule-eversten",
+    "obs-ofenerdiek": "oberschule-ofenerdiek",
+    "obs-osternburg": "oberschule-osternburg",
+    # Organisations
+    "backyard-e-v": "backyard",
+    "carl-von-ossietzky-universitaet": "universitaet",
+    "deutsche-bahn-ag": "deutsche-bahn",
+    "ewe-ag": "ewe",
+    "freiwillige-feuerwehr-ortsfeuerwehr-haarentor": "freiwillige-feuerwehr-haarentor",
+    "ortsfeuerwehr-eversten": "freiwillige-feuerwehr-eversten",
+    "gsg-bau-und-wohngesellschaft": "gsg",
+    "ibis-e-v": "ibis",
+    "kath-kindertagesstaetten": "katholische-kindertagesstaetten",
+    "kib-e-v": "kib",
+    "vbn": "verkehrsverbund-bremen-niedersachsen",
+    # Places and buildings. The Edith-Russ-Haus has been called "Haus für
+    # Medienkunst" since the decision of 18.02.2025.
+    "a29": "a-29",
+    "bab-a-29": "a-29",
+    "das-schlaue-haus": "schlaues-haus",
+    "edith-russ-haus-fuer-medienkunst": "haus-fuer-medienkunst",
+    "fahrradstrasse-haarenufer": "haarenufer",
+    "fliegerhorst-strasse": "fliegerhorststrasse",
+    "fliegerhorstgelaende": "fliegerhorst",
+    "hermann-mohr-strasse": "mohrstrasse",
+    "kaserne-donnerschwee": "donnerschwee-kaserne",
+    "kindertagesstaette-sperberweg": "kita-sperberweg",
+    "marktplatz-bloherfelde": "bloherfelder-marktplatz",
+    "nsg-bornhorster-huntewiesen": "bornhorster-huntewiesen",
+    "ofenerdieker-bahnhof": "bahnhof-ofenerdiek",
+    "oldenburger-hauptbahnhof": "hauptbahnhof",
+    "oldenburger-innenstadt": "innenstadt",
+    "oldenburger-kompostwerk": "kompostwerk",
+    "p-r-parkhaus-zob": "p-r-parkhaus-am-zob",
+    "parkhaus-waffenplatz": "parkhaus-am-waffenplatz",
+    "stadion-marschweg": "marschwegstadion",
+    "wall-kino": "wallkino",
+    "weser-ems-halle": "weser-ems-hallen",
+    # Projects and plans
+    "abfall-lern-pfad": "abfall-lernpfad",
+    "abs-wilhelmshaven": "bahnstrecke-wilhelmshaven",
+    "ausbaustrecke-wilhelmshaven": "bahnstrecke-wilhelmshaven",
+    "eisenbahntrasse-bremen": "bahnstrecke-bremen",
+    "agentur-raum-auf-zeit": "raum-auf-zeit",
+    "buendnis-fuer-wohnen": "buendnis-wohnen",
+    "entlastungsstrasse": "entlastungsstrasse-fliegerhorst",
+    "entlastungsstrasse-fliegerhorst-wechloy": "entlastungsstrasse-fliegerhorst",
+    "fonds-projekte-fuer-toleranz-und-gegen-rechtsextremismus":
+        "projekte-fuer-toleranz-und-gegen-rechtsextremismus",
+    "freie-zuschuesse-integrationsfoerderung": "fonds-integrationsfoerderung",
+    "hoffkamp": "kaethe-kollwitz-strasse-hoffkamp",
+    "kaethe-kollwitz-strasse": "kaethe-kollwitz-strasse-hoffkamp",
+    "laermaktionsplanung": "laermaktionsplan",
+    "lebensquartier-haarentor": "quartier-haarentor",
+    "partnerschaften-fuer-demokratie-in": "partnerschaften-fuer-demokratie",
+    "smart-city-lab": "smart-city-lab-enaq",
+    "sonderfonds-fuer-klimaschutz": "sonderfonds-klimaschutz",
+    "sport-und-gesundheitsbad-floetenteich": "sport-und-gesundheitsbad-am-floetenteich",
+    "stadion-maastrichter-strasse": "stadionneubau-maastrichter-strasse",
+    "stadionneubau": "stadionneubau-maastrichter-strasse",
+    "suedbaekeniederung": "weissenmoor-suedbaekeniederung",
+    "weissenmoor-suedbaeke": "weissenmoor-suedbaekeniederung",
+}
+
+#: Checked and different, although a model called them the same. They are not
+#: proposed again, and a merge the model once saved is undone.
+APART: set[frozenset[str]] = {frozenset(p) for p in (
+    ("eversten", "kath-grundschule-eversten"),            # district / school
+    ("kunstrasenplatz", "kunstrasenplatz-ofenerdiek"),    # also Maastrichter Straße
+    ("sporthalle", "sporthalle-an-der-bbs-wechloy"),      # any sports hall
+    ("leer", "bahnstrecke-leer"),                         # town / railway line
+    ("kita-stadtelternrat", "stadtelternrat"),            # day-care / school parents
+    ("schloss", "schlossplatz"),
+    ("edith-russ", "edith-russ-haus-fuer-medienkunst"),   # person / house
+    ("edith-russ", "haus-fuer-medienkunst"),
+    ("zweckverband-verkehrsverbund-bremen-niedersachsen",
+     "verkehrsverbund-bremen-niedersachsen"),             # ZVBN / VBN
+    ("diakonisches-werk-stadt", "diakonisches-werk"),
+    ("am-stadtrand", "bahnuebergang-am-stadtrand"),       # street / level crossing
+    ("floetenteichbad", "floetenteich"),                  # pool / lake
+    ("sport-und-gesundheitsbad-floetenteich", "floetenteich"),
+    ("sport-und-gesundheitsbad-am-floetenteich", "floetenteich"),
+    ("freiwillige-feuerwehr", "feuerwehr"),
+    ("marschwegstadion", "stadion"),                      # the OLD stadium
+)}
 
 
 def strip_legal(name: str) -> str:
@@ -163,6 +307,18 @@ def candidates(entities: list[dict], ent_decs: dict[int, set],
         rows.append(row)
     rows.sort(key=lambda r: -(by_id[r["a"]]["n"] + by_id[r["b"]]["n"]))
     return rows
+
+
+def undecided(pairs: list[dict], by_id: dict, merged: dict[str, str]) -> list[dict]:
+    """Drop the pairs that are settled: one topic already through :data:`CURATED` and
+    the saved merges (``merged``), or kept apart in :data:`APART`."""
+    target = resolve_chains({**CURATED, **merged})
+    out = []
+    for p in pairs:
+        a, b = by_id[p["a"]]["slug"], by_id[p["b"]]["slug"]
+        if frozenset((a, b)) not in APART and target.get(a, a) != target.get(b, b):
+            out.append(p)
+    return out
 
 
 def _render(pairs: list[dict], by_id: dict, titles: dict[int, list[str]]) -> str:

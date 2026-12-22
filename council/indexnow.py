@@ -16,7 +16,8 @@ crawler.
 
 **What counts as changed.** The same two events the sitemap's ``lastmod``
 follows (``council/store_sitemap.py``): a protocol was read (decisions
-appear) or the agenda changed. The mark of the last submission is kept in
+appear) or the agenda changed. With a protocol the pages of the people it
+names change too: their speeches and sessions. The mark of the last submission is kept in
 ``council_ingest_marks`` and only moves once the search engine accepted the
 list. The very first run submits nothing and just sets the mark, and so does
 a run that finds more than one request holds (a re-read of the archive, as
@@ -72,6 +73,14 @@ def page_urls(change: dict, site: str) -> list[str]:
     ]
 
 
+def person_urls(store, since: str, site: str) -> list[str]:
+    """The person pages that changed: those meant for search engines, of
+    people named in a protocol read after ``since``."""
+    changed = {slug for slug, at in store.person_changes().items() if at > since}
+    return [f"{site}/council/person?slug={quote(s, safe=_JS_SAFE)}"
+            for s in store.public_people() if s in changed] if changed else []
+
+
 def submit(urls: list[str], *, site: str, key: str) -> int:
     """One request to IndexNow; returns the HTTP status (200/202 = accepted)."""
     host = urlsplit(site).netloc
@@ -104,9 +113,9 @@ def _report(store, k: str) -> dict:
         return {"IndexNow gemeldet": 0}
     changes = store.sitemap_changes(mark, with_items=features.an("punkt-seite"))
     site = _site()
-    urls = [u for c in changes for u in page_urls(c, site)]
-    if not urls:
+    if not changes:
         return {"IndexNow gemeldet": 0}
+    urls = [u for c in changes for u in page_urls(c, site)] + person_urls(store, mark, site)
     newest = changes[-1]["changed_at"]
     if len(urls) > MAX_PER_REQUEST:
         store.setze_ingest_marke(MARK, 0, True, newest)

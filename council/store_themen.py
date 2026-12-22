@@ -733,9 +733,9 @@ class ThemenMixin(StoreBasis):
         dieselbe Tabelle wie die Themen-Dubletten des Admin-Panels."""
         rows = [(r["id"], r["name"], r["n"]) for r in self._conn.execute(
             "SELECT id, name, n FROM council_entities")]
-        rows += [(r["id"], r["alias"], r["n"]) for r in self._conn.execute(
-            "SELECT e.id, a.slug AS alias, e.n FROM council_entity_aliases a "
-            "JOIN council_entities e ON e.slug = a.canonical_slug")]
+        topics = {r["slug"]: (r["id"], r["n"]) for r in self.entity_rows()}
+        rows += [(topics[canon][0], alias, topics[canon][1])
+                 for alias, canon in self.entity_aliases().items() if canon in topics]
         return rows
 
     def entity_steckbriefe(self, entity_ids: list[int]) -> list[dict]:
@@ -837,14 +837,14 @@ class ThemenMixin(StoreBasis):
                 (slug, name, 1 if verdict.get("vague") else 0, verdict.get("hint") or "",
                  verdict.get("suggestion") or "", datetime.utcnow().isoformat(timespec="seconds")))
 
-    def save_entity_aliases(self, rows: list[tuple], replace: bool = False) -> int:
+    def save_entity_aliases(self, rows: list[tuple]) -> int:
         """Upsert merges. ``rows`` = (slug, canonical_slug, source, reason, created_at).
 
         Manual decisions win: an automatic run never overwrites source='manuell'.
+        Rows not named here stay: a merged pair is one topic already, no later run
+        would find it again.
         """
         with self._conn:
-            if replace:
-                self._conn.execute("DELETE FROM council_entity_aliases WHERE source <> 'manuell'")
             self._conn.executemany(
                 "INSERT INTO council_entity_aliases "
                 "(slug, canonical_slug, source, reason, created_at) VALUES (?,?,?,?,?) "
@@ -853,6 +853,42 @@ class ThemenMixin(StoreBasis):
                 "  reason = excluded.reason, created_at = excluded.created_at "
                 "WHERE council_entity_aliases.source <> 'manuell'", rows)
         return len(rows)
+
+    def checked_alias_changes(self) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+        """(to add, to undo) so that the merges match the checked pairs in
+        ``council.aliases``. Entries made by hand win: they are neither undone nor
+        turned into a circle, which would bring both pages back."""
+        from council.aliases import APART, CURATED, resolve_chains
+        topics = self.known_entity_slugs()
+        raw, undo = {}, []
+        for r in self._conn.execute("SELECT slug, canonical_slug, source FROM council_entity_aliases"):
+            if r["source"] == "llm" and frozenset((r["slug"], r["canonical_slug"])) in APART:
+                undo.append((r["slug"], r["canonical_slug"]))
+            else:
+                raw[r["slug"]] = r["canonical_slug"]
+        add = []
+        for alias, topic in CURATED.items():
+            if alias in raw or topic not in topics:
+                continue
+            if alias in resolve_chains({**raw, alias: topic}):
+                raw[alias] = topic
+                add.append((alias, topic))
+        return add, undo
+
+    def apply_checked_aliases(self) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+        """Save :meth:`checked_alias_changes`. Takes effect with the next
+        ``rebuild_entities_from_obs``."""
+        from datetime import datetime
+        add, undo = self.checked_alias_changes()
+        now = datetime.now().isoformat(timespec="seconds")
+        with self._conn:
+            self._conn.executemany(
+                "DELETE FROM council_entity_aliases WHERE slug = ? AND canonical_slug = ?", undo)
+            self._conn.executemany(
+                "INSERT INTO council_entity_aliases "
+                "(slug, canonical_slug, source, reason, created_at) VALUES (?,?,'glossar',?,?)",
+                [(a, t, "geprüft und fest hinterlegt, kommt nach dem Trennen wieder", now) for a, t in add])
+        return add, undo
 
     def delete_entity_alias(self, slug: str) -> bool:
         """Undo one merge. The entity reappears on the next rebuild from observations."""

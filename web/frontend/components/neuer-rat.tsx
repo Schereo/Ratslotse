@@ -68,9 +68,6 @@ export const MANDAT: Record<Gewaehlt["mandate"], string> = {
   unknown: "",
 };
 
-/** Die Wahlperiode, die mit der Wahl endet (2021 bei der Ratswahl 2026). */
-export const letztePeriode = (termStart: string) => Number(termStart.slice(0, 4)) - 5;
-
 /** Beruf und Jahrgang, soweit bekannt: „Studienrätin · Jg. 1960". */
 export function steckbrief(g: Pick<Gewaehlt, "occupation" | "born">): string {
   return [g.occupation, g.born ? `Jg. ${g.born}` : null].filter(Boolean).join(" · ");

@@ -77,6 +77,10 @@ class StoreBasis:
             """Kanonischer Ortsbereich zu ID, Name oder Alias (``store_orte``)."""
             ...
 
+        def entity_aliases(self) -> dict[str, str]:
+            """{merged slug -> slug of its topic}, chains resolved (``store_themen``)."""
+            ...
+
         def list_beteiligungen(self, nur_laufende: bool = True) -> list[dict]:
             """Bauleitplan-Beteiligungen der Stadt (``store_presse``)."""
             ...

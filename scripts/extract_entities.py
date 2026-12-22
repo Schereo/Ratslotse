@@ -85,6 +85,7 @@ def process(council_db: Path, min_n: int = 2, batch_size: int = 20,
     else:
         print(f"No new decisions to scan (of {len(decs)} total) — re-deriving entities.", flush=True)
 
+    store.apply_checked_aliases()
     ent_n, link_n = store.rebuild_entities_from_obs(min_n)
     store.close()
     cost = tok_in / 1e6 * PRICE_IN + tok_out / 1e6 * PRICE_OUT

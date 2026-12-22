@@ -497,7 +497,7 @@ nichts anderes als an diese beiden Actions, auch an kein eigenes `run:`-Skript.
 | `ops-recaps-regenerieren.yml` | Erzeugt alle Themenfeld-Rückblicke neu (`--force`), sinnvoll nach einer Änderung am Recap-Prompt in `kern/prompts.py` statt bis Sonntag zu warten. Kostet ein paar Cent LLM. | Nein im engeren Sinn — `--force` überschreibt bewusst alle Rückblicke. |
 | `ops-quiz-backfill.yml` | Generiert Quizfragen für alle Gebiete (Stadtteile + große Themen) bis zur Ziel-Fragenzahl (`--target 10`), inkl. Verify-Pass. Timeout 60 min. | Ja — nur Gebiete unter Ziel werden aufgefüllt. |
 | `ops-tragweite-rollout.yml` | Schaltet den Tragweite-Score erstmals scharf: Voll-Backfill über alle Beschlüsse ohne `impact`, danach Neuberechnung des Wichtigkeits-Scores. | Ja — bewertet nur Beschlüsse ohne Score. |
-| `ops-entity-dubletten.yml` | Sucht doppelte Themen (dieselbe Sache unter mehreren Namen) und führt die vom LLM bestätigten zusammen. **Zwei Inputs:** `nur_bericht` (Default `true` → zeigt nur an, schreibt nichts) und `trocken` (mit LLM-Prüfung, ohne zu speichern). Timeout 40 min. | Ja — jede Zusammenführung ist im Admin-Panel einzeln wieder auflösbar. |
+| `ops-entity-dubletten.yml` | Sucht doppelte Themen (dieselbe Sache unter mehreren Namen). **Zwei Inputs:** `nur_bericht` (Default `true` → zeigt nur die Kandidaten) und `trocken` (das LLM schlägt Paare vor, ohne zu speichern). Ohne beide speichert der Lauf die geprüften Paare aus `council/aliases.py`, ohne das LLM zu fragen. Timeout 40 min. | Ja — die Roh-Beobachtungen bleiben; ein geprüftes Paar trennt auf Dauer nur ein Eintrag in `APART`. |
 
 **Das Golden-Set-Gate im Tragweite-Rollout:** Schritt 1 ist
 `scripts/eval_impact.py --rate-missing`. Bestanden ist der Lauf nur bei

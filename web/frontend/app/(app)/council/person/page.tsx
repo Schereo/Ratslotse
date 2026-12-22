@@ -5,13 +5,14 @@ import { Ratsmitglieder } from "@/components/ratsmitglieder";
 import { Card } from "@/components/ui/card";
 import { JsonLd, WithAppConfig } from "@/components/server-page";
 import {
-  isAnonymous, loadAppConfig, loadElected, loadMemberDirectory, loadPerson, loadStatement, type PersonData,
+  isAnonymous, loadAppConfig, loadArchive, loadElected, loadMemberDirectory, loadPerson, loadStatement, type PersonData,
 } from "@/lib/page-data";
 import { councilSeat } from "@/lib/person-page";
 import { personHref, ratsmitgliederHref } from "@/lib/routes";
+import { risPerson } from "@/lib/ris";
 import { vorschauMetadata } from "@/lib/share-metadata";
 import { memberDirectoryJsonLd, personJsonLd } from "@/lib/structured-data";
-import type { PersonProfil } from "@/lib/types";
+import type { MemberDetail, PersonProfil } from "@/lib/types";
 import View, { type PersonContext } from "./view";
 
 type Props = { searchParams: Promise<{ slug?: string | string[] }> };
@@ -25,7 +26,7 @@ function personSlug(raw: string | string[] | undefined): string | undefined {
  *  mandate or an office in the administration. Advisory committee members
  *  (associations, advisory boards, experts) can be read here like before,
  *  but are not listed by search engines (Tim's decision on the levers,
- *  06.12.2026; the sitemap lists council mandates only). */
+ *  06.12.2026; the sitemap draws the same line). */
 function indexierbar(p: PersonData | null | undefined, elected: unknown): boolean {
   // Fail closed: without an answer from the backend (`undefined`) nobody can
   // say whether this is an advisory member — then no index.
@@ -54,11 +55,32 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
  *  and accounts get it from the server. The directory knows a person only by
  *  the canonical slug — an older spelling is folded by the profile. */
 async function personContext(slug: string): Promise<PersonContext> {
-  const [directory, person] = await Promise.all([loadMemberDirectory(), loadPerson(slug)]);
+  const [directory, person, archive] = await Promise.all([loadMemberDirectory(), loadPerson(slug), loadArchive()]);
   return {
     today: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date()),
     seat: councilSeat(directory, person?.slug ?? slug),
     termStart: directory?.term_start ?? null,
+    committees: archive ? [...archive.committees.map((c) => c.name), ...archive.closed] : [],
+  };
+}
+
+/** What the structured data may say about somebody, in the right tense. */
+function publicFunction(
+  named: { slug: string; name: string }, person: PersonData | null,
+  elected: Awaited<ReturnType<typeof loadElected>> | null, context: PersonContext,
+): Parameters<typeof personJsonLd>[0] {
+  const base = { slug: named.slug, name: named.name };
+  if (person?.type === "administration") return { ...base, inCouncil: false, role: person.aktiv ? person.role : null };
+  // The contract does not type `ris` yet; the view reads it the same way.
+  const ris = (person as unknown as MemberDetail | null)?.ris ?? null;
+  const inCouncil = context.termStart ? !!context.seat
+    : !!ris?.memberships.some((m) => m.committee === "Rat" && !m.valid_until);
+  return {
+    ...base, inCouncil,
+    party: inCouncil && !elected?.affiliation ? elected?.list_short ?? person?.party : null,
+    offices: ris?.memberships,
+    attended: person?.committees.find((c) => c.committee === "Rat"),
+    source: ris ? risPerson(ris.kpenr) : null,
   };
 }
 
@@ -78,11 +100,7 @@ export default async function Page({ searchParams }: Props) {
   return (
     <PageFrame anonymous>
       {named && indexierbar(person, elected) && (
-        <JsonLd data={personJsonLd({
-          slug: named.slug, name: named.name,
-          party: person?.type === "council" ? person.party : elected?.list_short ?? null,
-          role: person?.type === "administration" ? person.role : null,
-        })} />
+        <JsonLd data={personJsonLd(publicFunction(named, person ?? null, elected ?? null, context))} />
       )}
       {/* `useGewaehlt` asks react-query for the elected council; known here
           already (`null` = not elected), so the server renders the profile
