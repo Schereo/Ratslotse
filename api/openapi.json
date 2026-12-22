@@ -21928,13 +21928,6 @@
             "title": "Name",
             "type": "string"
           },
-          "note": {
-            "title": "Note",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "slug": {
             "title": "Slug",
             "type": "string"
@@ -21942,8 +21935,7 @@
         },
         "required": [
           "name",
-          "slug",
-          "note"
+          "slug"
         ],
         "title": "FactionMember",
         "type": "object"
@@ -22183,12 +22175,18 @@
             "title": "Color Dark",
             "type": "string"
           },
-          "independent": {
-            "title": "Independent",
-            "type": "boolean"
-          },
           "key": {
             "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "faction",
+              "group",
+              "single",
+              "mayor"
+            ],
+            "title": "Kind",
             "type": "string"
           },
           "label": {
@@ -22229,10 +22227,10 @@
           "key",
           "short",
           "label",
+          "kind",
           "seats",
           "color",
           "color_dark",
-          "independent",
           "parties",
           "members",
           "motions"
