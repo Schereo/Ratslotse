@@ -187,6 +187,21 @@ def test_tabelle_die_prod_noch_nicht_kennt_ueberlebt(tmp_path):
     assert _sql(dev, "SELECT name FROM sqlite_master WHERE name = 'idx_nur_auf_dev'") == [("idx_nur_auf_dev",)]
 
 
+def test_stellen_index_bleibt_auf_dev_durchsuchbar(tmp_path):
+    """Der Volltext der Anlagen-Stellen hat keine Trigger und wird als
+    FTS-Tabelle nicht kopiert. Ohne Neuaufbau trüge dev nach der Nacht alle
+    Stellen und fände keine — die Suche hielte den Index trotzdem für gebaut."""
+    prod = _db(tmp_path / "prod.sqlite", 10)
+    dev = _db(tmp_path / "dev.sqlite", 10)
+    _sql(dev, "INSERT INTO council_attachment_passages (id, text_hash, nr, text) "
+              "VALUES (41, 'h', 0, 'Parkgebühren in Zone I')")
+    kopie = str(tmp_path / "kopie.sqlite")
+    mirror.snapshot(prod, kopie, NUTZER)
+    mirror.swap(kopie, dev, NUTZER)
+    assert _sql(dev, "SELECT rowid FROM council_attachment_passages_fts "
+                     "WHERE council_attachment_passages_fts MATCH 'zone'") == [(41,)]
+
+
 def test_dev_only_tabelle_die_prod_nicht_kennt_ueberlebt(tmp_path, monkeypatch):
     """Eingetragen in DEV_ONLY_TABLES zählt sie als bewahrt — auch mit einer
     Spalte, die sonst gegen die automatische Übernahme spräche."""

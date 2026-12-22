@@ -336,7 +336,7 @@ neuer Wert sofort in die 50/50-Gewichtung eingeht
 ### Schrittfolge des Wochenlaufs
 
 `weekly_enrich.py` startet seine Schritte als Unterprozesse. Maßgeblich ist die
-`STEPS`-Liste im Skript. Sie hat 24 Einträge, in dieser Reihenfolge:
+`STEPS`-Liste im Skript. Sie hat 25 Einträge, in dieser Reihenfolge:
 
 1. **Regex-Ernte** — `ernte_backfill.py`, ohne Modell und ohne Netz. Sie steht vorn, weil jede Verbesserung an den Mustern in `council/ernte.py` erst durch diesen Schritt auf die schon gespeicherten Vorlagen wirkt.
 2. **Sitzungs-Nachlauf** — `nachlauf_sitzungen.py --monate 24`, holt Sitzungen nach, die der tägliche Kalenderlauf verpasst hat (sein Rückblick reicht drei Monate).
@@ -348,20 +348,21 @@ neuer Wert sofort in die 50/50-Gewichtung eingeht
 8. **Embeddings und Ähnliche** — `embed_decisions.py`, berechnet „Ähnliche Beschlüsse“ neu ([ADR 0003](/docs/adr/0003-fastembed-statt-torch/)).
 9. **Anlagen-Texte** — `backfill_anlagen_texte.py --limit 300`, lädt Volltexte neuer Anlagen nach (ohne Modell).
 10. **Anlagen-Embeddings** — `embed_anlagen.py`, schreibt ihre Vektoren für die ausführliche Recherche.
-11. **Verwandte Themen** — `build_entity_relations.py`, berechnet „Hängt zusammen mit …“ je Thema (ohne Modell). Braucht die Schritte 3 und 8.
-12. **Themen ↔ Beschlüsse** — `match_topics_decisions.py`, gleicht die Themen der Nutzer*innen semantisch mit Beschlüssen ab.
-13. **Themenfeld-Rückblicke** — `generate_field_recaps.py`, erneuert nur veraltete Felder.
-14. **Einfach erklärt** — `generate_simple_summaries.py`, 500er-Tranche, neueste zuerst.
-15. **Personen-Stammdaten** — `backfill_stammdaten.py`, Mandatsträger und Mitgliedschaften aus dem Ratsinformationssystem (ohne Modell).
-16. **Tragweite** — `rate_impact.py --limit 500`, bewusst vor dem Wichtigkeits-Score.
-17. **Wichtigkeits-Score** — `score_importance.py`, Heuristik über den Gesamtbestand.
-18. **Bebauungsplan-Flächen** — `fetch_bplan_outlines.py`, ein Abruf beim Geoportal der Stadt (über den [Heim-Proxy](#heim-proxy-gegen-adress-sperren)).
-19. **Mein Viertel** — `build_district_projects.py`, Richter-Urteil je neuem verorteten Beschluss und Bündelung zu Vorhaben ([Mein Viertel](/docs/mein-viertel/#das-register-der-vorhaben)).
-20. **Quizfragen** — `generate_quiz.py`, füllt nur Gebiete unter der Ziel-Fragenzahl auf.
-21. **Quiz aus Daten** — `build_quiz_formats.py`, Fragen aus Anträgen und Haushaltsprodukten (ohne Modell).
-22. **Interessantheit** — `rate_interest.py --limit 500`, neueste zuerst.
-23. **Fundstücke** — `generate_fundstuecke.py --days 21`, legt fehlende Kalendertage 21 Tage im Voraus an.
-24. **Argumente** — `punkt_argumente.py --schreiben --max-usd 1`, Dafür und Dagegen je Vorgang aus den Wortbeiträgen; nur Vorgänge der letzten zwölf Monate mit neuen Beiträgen, höchstens 1 $ je Lauf.
+11. **Anlagen-Stellen** — `attachment_passages.py --nachziehen`, ergänzt den [Stellen-Index der Anlagen](/docs/frag-den-rat/#stellen-in-anlagen) um neue und geänderte Anlagen (ohne Modell). Tut nichts, wo der Index nicht gebaut ist.
+12. **Verwandte Themen** — `build_entity_relations.py`, berechnet „Hängt zusammen mit …“ je Thema (ohne Modell). Braucht die Schritte 3 und 8.
+13. **Themen ↔ Beschlüsse** — `match_topics_decisions.py`, gleicht die Themen der Nutzer*innen semantisch mit Beschlüssen ab.
+14. **Themenfeld-Rückblicke** — `generate_field_recaps.py`, erneuert nur veraltete Felder.
+15. **Einfach erklärt** — `generate_simple_summaries.py`, 500er-Tranche, neueste zuerst.
+16. **Personen-Stammdaten** — `backfill_stammdaten.py`, Mandatsträger und Mitgliedschaften aus dem Ratsinformationssystem (ohne Modell).
+17. **Tragweite** — `rate_impact.py --limit 500`, bewusst vor dem Wichtigkeits-Score.
+18. **Wichtigkeits-Score** — `score_importance.py`, Heuristik über den Gesamtbestand.
+19. **Bebauungsplan-Flächen** — `fetch_bplan_outlines.py`, ein Abruf beim Geoportal der Stadt (über den [Heim-Proxy](#heim-proxy-gegen-adress-sperren)).
+20. **Mein Viertel** — `build_district_projects.py`, Richter-Urteil je neuem verorteten Beschluss und Bündelung zu Vorhaben ([Mein Viertel](/docs/mein-viertel/#das-register-der-vorhaben)).
+21. **Quizfragen** — `generate_quiz.py`, füllt nur Gebiete unter der Ziel-Fragenzahl auf.
+22. **Quiz aus Daten** — `build_quiz_formats.py`, Fragen aus Anträgen und Haushaltsprodukten (ohne Modell).
+23. **Interessantheit** — `rate_interest.py --limit 500`, neueste zuerst.
+24. **Fundstücke** — `generate_fundstuecke.py --days 21`, legt fehlende Kalendertage 21 Tage im Voraus an.
+25. **Argumente** — `punkt_argumente.py --schreiben --max-usd 1`, Dafür und Dagegen je Vorgang aus den Wortbeiträgen; nur Vorgänge der letzten zwölf Monate mit neuen Beiträgen, höchstens 1 $ je Lauf.
 
 Jeder Schritt läuft **fehlertolerant**: Ein Fehlschlag wird protokolliert und
 gemerkt, stoppt aber die übrigen Schritte nicht. Am Ende gibt der Lauf eine

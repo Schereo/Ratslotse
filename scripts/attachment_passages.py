@@ -13,8 +13,9 @@ Three steps, each resumable and written in batches:
     python scripts/attachment_passages.py --vektoren    # and the passage vectors
     python scripts/attachment_passages.py --minuten 50  # stop after 50 minutes
 
-Run by hand for now. Once the index is built on a server, a later run only
-splits what is new or changed, so it can become a step of weekly_enrich.
+The first build on a server is run by hand. After that weekly_enrich keeps it
+up to date with ``--nachziehen``: only new and changed attachments, and nothing
+at all where no index was built.
 Steps aside for a deploy (``kern/stopp.py``).
 """
 from __future__ import annotations
@@ -43,6 +44,8 @@ def main() -> dict:
     parser.add_argument("--limit", type=int, default=None, help="höchstens so viele Anlagen")
     parser.add_argument("--vektoren", action="store_true", help="auch die Vektoren je Stelle (Stunden)")
     parser.add_argument("--minuten", type=float, default=None, help="Frist für diesen Lauf")
+    parser.add_argument("--nachziehen", action="store_true",
+                        help="nur neue und geänderte Anlagen; ohne gebauten Index nichts tun")
     args = parser.parse_args()
     stopp = Stopp(daten_dir=Path(args.db).parent,
                   frist_sekunden=args.minuten * 60 if args.minuten else None)
@@ -52,6 +55,9 @@ def main() -> dict:
 
     store = CouncilStore(Path(args.db))
     try:
+        if args.nachziehen and not ap.has_index(store):
+            print("Kein Stellen-Index gebaut — nichts nachzuziehen.", flush=True)
+            return {}
         stats: dict = dict(ap.build_texts(store, stop=halt, limit=args.limit,
                                           progress=lambda s: print(s, flush=True)))
         from council import embeddings

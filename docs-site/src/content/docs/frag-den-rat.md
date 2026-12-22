@@ -534,16 +534,26 @@ The search runs in two stages. First the attachments: cards, full text (the
 question and the research's expanded terms), merged by rank; the cross-encoder reads the best passage of each of the top
 30 and ranks along. Then the passages inside the eight chosen attachments: two
 full-text queries (the question alone, the question with the terms), taken
-in turns and ordered by the cross-encoder; a floor drops passages it scores
+in turns and ordered by the cross-encoder; the passages next to the eight best
+are read as well; a floor drops passages it scores
 below −1. Citizens' letters
 and weighing tables only come in when the question asks for objections. The
-report gets eight passages, each a source of its own with page and chapter.
+report gets eight passages, each a source of its own with page, chapter and
+year.
+
+Of a statute, a tariff or a yearly report the holdings carry every version
+since 2006, worded alike. Templates whose titles are the same apart from year
+and procedure, or that name the same statute, count as versions of one paper:
+the newest versions join the chosen attachments, and where a newer and an
+older passage both answer the question, the newer one goes first. A question
+that names a year or asks how things used to be is left alone.
 
 Built by `scripts/attachment_passages.py` (resumable, in batches, steps aside
 for a deploy): text, full text and cards in about 25 minutes for the whole
 holdings (about 500 MB in the database); the passage vectors only for
-measuring, with `--vektoren`, in hours. Both run by hand
-for now; a later run only splits what is new or changed. Measured with `eval/anlagen_stellen.py
+measuring, with `--vektoren`, in hours. Both run by hand;
+where the index is built, `weekly_enrich` then adds what is new or changed. The
+nightly mirror keeps it on dev and rebuilds its full text. Measured with `eval/anlagen_stellen.py
 miss-alle` (passage recall on the gold) and `scripts/eval_anlagen_antworten.py` (two
 reports from the same material, only the attachment block differs).
 
