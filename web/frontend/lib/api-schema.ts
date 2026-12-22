@@ -5519,9 +5519,8 @@ export interface paths {
         };
         /**
          * Sitemap People
-         * @description Person pages of everyone who held a council mandate (``art`` council in
-         *     the member directory). Advisory committee members — associations,
-         *     advisory boards, experts — are left out; their pages say ``noindex``.
+         * @description Person pages of everyone who held a council mandate or an office in the
+         *     administration (``CouncilStore.public_people``).
          */
         get: operations["sitemap_people_api_council_sitemap_people_get"];
         put?: never;
@@ -14224,6 +14223,17 @@ export interface components {
             to_date: string;
         };
         /**
+         * CouncilYears
+         * @description An unbroken time in the council; ``last`` is ``None`` for whoever sat
+         *     there until the elected council took over.
+         */
+        CouncilYears: {
+            /** First */
+            first: number;
+            /** Last */
+            last: number | null;
+        };
+        /**
          * CourseCell
          * @description Eine Boje im Kurs. Meist ein Punkt; die Formalien am Anfang teilen sich
          *     eine („Ö 1–3"), der nichtöffentliche Teil ist eine Schloss-Boje ohne
@@ -15783,6 +15793,8 @@ export interface components {
             council_status: "new" | "current" | "former";
             /** Council Terms */
             council_terms: number[];
+            /** Council Years */
+            council_years: components["schemas"]["CouncilYears"][];
             /** Has Profile */
             has_profile: boolean;
             /** List */
@@ -39876,4 +39888,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 5d2b801cc11fd4aa6ada9359687728dffc4b4b3619f06d31cf9fa18ee45efca3
+// vertrag-sha256: cf86b9a86953cecea7c452b90db60f673cac1995da60fcf5ad20f6c89376557b

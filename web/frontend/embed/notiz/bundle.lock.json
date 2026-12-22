@@ -1,6 +1,6 @@
 {
   "output": "ios/Resources/shared-note.html",
-  "output_sha256": "0ac16bcb12cd3b74de7da750cede62f831952bfb84aead6a5515e7d312fbae81",
+  "output_sha256": "bfea96c908aea3aa1d631c84febf28fd8914fe53beb97e77807a7b2e446546b3",
   "inputs": {
     "web/frontend/app/globals.css": "4f57ffcf90a47f53246a75aadf37905066158349e03657df111e73892e7da248",
     "web/frontend/components/aufklapp.tsx": "f3203435544474fdfb10dd2ece05ad31d7f53afcd114aab6b1298921559e78c2",
@@ -25,7 +25,7 @@
     "web/frontend/lib/doc-ref.ts": "cb74aa40e63b447e25fc9011ed2def233022df56c125ff045c0c8928d47cf88a",
     "web/frontend/lib/note-markdown.ts": "28b52e0fb5158b0032df014c3c3e10a012ced769f288c80206a712eed5712e70",
     "web/frontend/lib/notiz-krypto.ts": "56cb94c40450cb2bf3b46277fa8c2fc3a839058021550e5661083172783e239e",
-    "web/frontend/lib/ris.ts": "049c693fc7980a787b4fb678945b420006035c42f00e1a570948e7917a99f58e",
+    "web/frontend/lib/ris.ts": "646bb8e8151f648d9c14e5dfb3f093d6fd0c93e16de00372e6950b1bf92321e1",
     "web/frontend/lib/shared-note-crypto.ts": "63ba5c2763604941c545aec7bf3346ca13b77011f1ebffcece0163a00ccab9a4",
     "web/frontend/lib/shared-note-invite.ts": "1d89421a8b3bfe603442ff3f1a3585f04d7f072ea10b643076c038efffb2a915",
     "web/frontend/lib/shared-note-live.ts": "025e0162c84071759c656f7fb1c719901e1263f245e67b2e2726231c51280e74",

@@ -54,25 +54,52 @@ export function councilSeat(d: MemberDirectory | null | undefined, slug: string)
 
 /* ── The first sentence ───────────────────────────────────────────────────── */
 
+/** In full once per page: whoever comes from a search, or quotes the sentence
+ *  alone, does not know which council. */
+const COUNCIL = "Rat der Stadt Oldenburg";
+
 const und = (parts: readonly string[]) => new Intl.ListFormat("de", { type: "conjunction" }).format(parts);
 
-/** Terms, area and votes of somebody in office: "Seit 2016 im Rat. Zuletzt
- *  2026 im Wahlbereich Nordwest gewählt, mit 1.172 Personenstimmen." */
+/** Terms, area and votes of somebody in office: "Seit 2016 im Rat der Stadt
+ *  Oldenburg. Zuletzt 2026 im Wahlbereich Nordwest gewählt, mit 1.172
+ *  Personenstimmen." */
 export function mandateSentence(g: Elected, term: number): string {
   const votes = g.votes != null ? `mit ${g.votes.toLocaleString("de-DE")} Personenstimmen` : null;
   const area = `im Wahlbereich ${g.area_name}`;
   const successor = g.mandate === "successor";
-  if (!g.council_terms.length) {
-    return `Neu im Rat seit November ${term}, ${successor ? "nachgerückt" : "gewählt"} ${area}${votes ? ` ${votes}` : ""}.`;
+  const years = ratsjahre(g.council_years);
+  if (!years.length) {
+    return `Seit November ${term} im ${COUNCIL}, ${successor ? "nachgerückt" : "gewählt"} ${area}${votes ? ` ${votes}` : ""}.`;
   }
-  const years = ratsjahre([...g.council_terms, term], term).split(", ");
+  // Back after a break: the time that runs now starts with the new term.
+  if (g.council_years.at(-1)?.last !== null) years.push(`seit ${term}`);
   const inCouncil = years.length === 1 && years[0].startsWith("seit")
-    ? `S${years[0].slice(1)} im Rat.` : `Im Rat ${und(years)}.`;
+    ? `S${years[0].slice(1)} im ${COUNCIL}.` : `Im ${COUNCIL} ${und(years)}.`;
   return `${inCouncil} Zuletzt ${term} ${area} ${successor ? "nachgerückt" : "gewählt"}${votes ? `, ${votes}` : ""}.`;
 }
 
-/** "Von 2006 bis 2026 im Rat." or, with a break, "Im Rat 1996–2021 und
- *  2022–2026." The protocols start in 2006: whoever sat in the council then
+/** Spans that follow on each other, as one: a term ends on 31 October, the
+ *  next starts the day after. Oldest first; `to: null` runs on. */
+function unbroken<T extends string | null>(spans: readonly { from: string; to: T }[]): { from: string; to: T }[] {
+  const out: { from: string; to: T }[] = [];
+  for (const s of spans) {
+    const prev = out[out.length - 1];
+    if (!prev || (prev.to !== null && day(s.from) - day(prev.to) >= 40)) out.push({ ...s });
+    else if (prev.to !== null && (s.to === null || s.to > prev.to)) prev.to = s.to;
+  }
+  return out;
+}
+
+/** "seit 2005" or, with a break, "2005–2006" and "2011–2021". */
+export function rowYears(row: Pick<PathRow, "spans">): string[] {
+  return unbroken(row.spans).map(({ from, to }) => {
+    const [a, b] = [year(from), to && year(to)];
+    return !b ? `seit ${a}` : a === b ? a : `${a}–${b}`;
+  });
+}
+
+/** "Von 2006 bis 2026 im Rat der Stadt Oldenburg." or, with a break, "Im Rat
+ *  der Stadt Oldenburg 1996–2021 und 2022–2026." The protocols start in 2006: whoever sat in the council then
  *  may have been there before, so without terms of office only the end is
  *  given. */
 export function pastSentence(data: MemberDetail | null): string {
@@ -83,19 +110,13 @@ export function pastSentence(data: MemberDetail | null): string {
     .map((m) => ({ from: m.valid_from as string, to: m.valid_until ?? attended.last }))
     .sort((a, b) => a.from.localeCompare(b.from));
   if (!terms.length && year(attended.first) === "2006") {
-    return `Bis ${year(attended.last)} im Rat. Die Protokolle beginnen 2006.`;
+    return `Bis ${year(attended.last)} im ${COUNCIL}. Die Protokolle beginnen 2006.`;
   }
-  const spans: { from: string; to: string }[] = [];
-  for (const t of terms.length ? terms : [{ from: attended.first, to: attended.last }]) {
-    const prev = spans[spans.length - 1];
-    // One term ends on 31 October, the next starts the day after.
-    if (prev && day(t.from) - day(prev.to) < 40) prev.to = t.to;
-    else spans.push({ ...t });
-  }
+  const spans = unbroken(terms.length ? terms : [{ from: attended.first, to: attended.last }]);
   const text = spans.map(({ from, to }) => (year(from) === year(to) ? year(from) : `${year(from)}–${year(to)}`));
-  if (spans.length > 1) return `Im Rat ${und(text)}.`;
+  if (spans.length > 1) return `Im ${COUNCIL} ${und(text)}.`;
   const [{ from, to }] = spans;
-  return year(from) === year(to) ? `${year(from)} im Rat.` : `Von ${year(from)} bis ${year(to)} im Rat.`;
+  return year(from) === year(to) ? `${year(from)} im ${COUNCIL}.` : `Von ${year(from)} bis ${year(to)} im ${COUNCIL}.`;
 }
 
 /** "Vorsitz in den Ausschüssen Schule und Kultur. Stellvertretender Vorsitz
