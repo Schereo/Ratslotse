@@ -909,22 +909,29 @@ export function MehrKnopf({ offen, anzahl, onClick, einheit }: {
   );
 }
 
-/** Task 33: Anlagen-Treffer der Gründlichen Recherche — Gutachten und
- *  Konzepte, verlinkt aufs öffentliche PDF im Ratsinformationssystem. */
+/** So viele Anlagen stehen da, solange keine belegt ist. */
+const ANLAGEN_SICHTBAR = 3;
+
+/** Attachments, templates and budget papers behind an answer, linked to the
+ *  public document. The cited ones stand open; what was only read waits
+ *  behind the button — a look-up before the answer can bring ten of them. */
 export function AnlagenBlock({ attachments, ankerPrefix, buchstaben }: {
   attachments: AnlagenHinweis[]; ankerPrefix: string;
   /** nr → a/b/c für die im Bericht belegten Anlagen. */
   buchstaben: Map<number, string>;
 }) {
-  const belegt = [...buchstaben.keys()].length;
+  const [alle, setAlle] = useState(false);
+  const nummeriert = attachments.map((a, i) => ({ a, nr: anlageNummer(a, i) }));
+  const belegt = nummeriert.filter(({ nr }) => buchstaben.has(nr));
+  const vorn = belegt.length > 0 ? belegt : nummeriert.slice(0, ANLAGEN_SICHTBAR);
+  const rest = nummeriert.filter((x) => !vorn.includes(x));
   return (
     <QuellenAbschnitt icon={FileText} titel="Anlagen" zusatz={attachments.length}>
       <ul className="space-y-2">
-        {attachments.map((a, i) => {
-          const nr = anlageNummer(a, i);
+        {(alle ? [...vorn, ...rest] : vorn).map(({ a, nr }) => {
           const b = buchstaben.get(nr);
           return (
-          <li key={i} id={`${ankerPrefix}-${nr}`}
+          <li key={nr} id={`${ankerPrefix}-${nr}`}
             className="scroll-mt-16 text-hinweis">
             <a href={nurHttps(a.url)} target="_blank" rel="noopener noreferrer"
               className="group flex flex-wrap items-baseline gap-2">
@@ -952,10 +959,9 @@ export function AnlagenBlock({ attachments, ankerPrefix, buchstaben }: {
           );
         })}
       </ul>
-      {belegt > 0 && belegt < attachments.length && (
-        <p className="mt-2 text-hinweis text-muted-foreground">
-          Die übrigen wurden gelesen, aber im Bericht nicht belegt.
-        </p>
+      {rest.length > 0 && (
+        <MehrKnopf offen={alle} anzahl={rest.length} onClick={() => setAlle((v) => !v)}
+          einheit={belegt.length > 0 ? "weitere gelesen" : undefined} />
       )}
     </QuellenAbschnitt>
   );

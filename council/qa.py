@@ -3327,9 +3327,9 @@ _VIDEO_OUTCOME_DE = {
 _VIDEO_VOTE_DE = {"unanimous": "einstimmig", "majority": "mehrheitlich"}
 
 
-def _video_ergebnis_zeile(v: dict) -> str:
-    nr = v.get("item_number") or "?"
-    titel = " ".join((v.get("title") or "").split())[:140]
+def video_outcome_text(v: dict) -> str:
+    """„angenommen, mehrheitlich, 5 Gegenstimmen" — one provisional result
+    from the broadcast of a council session."""
     erg = _VIDEO_OUTCOME_DE.get(v.get("outcome") or "", v.get("outcome") or "offen")
     details = [erg]
     if v.get("vote"):
@@ -3338,8 +3338,14 @@ def _video_ergebnis_zeile(v: dict) -> str:
         details.append(f"{v['no_votes']} Gegenstimmen")
     if v.get("abstentions") is not None:
         details.append(f"{v['abstentions']} Enthaltungen")
+    return ", ".join(details)
+
+
+def _video_ergebnis_zeile(v: dict) -> str:
+    nr = v.get("item_number") or "?"
+    titel = " ".join((v.get("title") or "").split())[:140]
     kopf = f"  · TOP {nr}: {titel}" if titel else f"  · TOP {nr}"
-    return f"{kopf} — vorläufig: {', '.join(details)}"
+    return f"{kopf} — vorläufig: {video_outcome_text(v)}"
 
 
 def _sitzungen_block(sitzungen: list[dict] | None) -> str:
@@ -7986,8 +7992,9 @@ def answer_stream(question: str, candidates: list[dict], model: str = MODEL, typ
     UI can render the answer as it is written. Citation resolution is the caller's
     job once the full text is assembled (see resolve_citations).
 
-    ``nachschlagen``: the measuring variant with tools (``council/qa_agent.py``)
-    takes the place of the model call — same prompt, same model."""
+    ``nachschlagen``: the tool loop (``council/qa_agent.py``, flag
+    ``frag-nachschlagen``) takes the place of the model call — same prompt,
+    same model. It also yields events between the text (steps, new sources)."""
     messages, extra = _answer_messages(question, candidates, typ, model, presse, verlauf,
                                        haushalt, debatten, anlagen, gross, steckbriefe, duenn, eng,
                                        taxes, tax_capacity, geld, sitzungen, ort,
