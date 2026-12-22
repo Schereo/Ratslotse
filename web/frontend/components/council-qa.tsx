@@ -23,7 +23,7 @@ import Link from "next/link";
 import { Sparkles, ArrowUp, Loader2, ChevronDown, ChevronRight, ChevronUp, ArrowRight, Plus,
   Square, CircleSlash, ExternalLink, FlaskConical, History, Pencil, RotateCcw, ChevronLeft,
   MessageSquarePlus, MoreHorizontal, Share2, Trash2, Volume2, X,
-  BookOpen, Check, MapPin, SearchX, Bell, Landmark } from "lucide-react";
+  BookOpen, Check, MapPin, SearchX, Bell } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Mascot } from "@/components/mascot";
 import { openLotti } from "@/components/assistentin";
@@ -66,6 +66,7 @@ import { Button, Input, toast } from "@/components/ui";
 import { KOPFLEISTE_HOEHE, TABLEISTE_HOEHE } from "@/components/nav";
 import { decisionHref, themaHref } from "@/lib/routes";
 import { PrintButton } from "@/components/print-button";
+import { QuellenBlock } from "@/components/quellen-block";
 import { AkteZeitleiste, STATIONEN_KURZ, type AkteZeitleisteDaten } from "@/components/akte-zeitleiste";
 import { AnswerBlocks, counted, splitBlocks, StationsHint, UNFOLD_MS, type AnswerBlock, type AnswerBlockKey } from "@/components/answer-blocks";
 import { KeyFactsCard, type KeyFacts } from "@/components/key-facts";
@@ -87,14 +88,14 @@ import { abschnitteAusBausteinen, sichtbareBausteine, type BerichtBaustein } fro
 // Antworttext und Belege-Bausteine teilen sich Gespräch und Teilen-Seite
 // (app/g) — sonst driften die beiden Ansichten auseinander.
 import {
-  AnlagenBlock, AntwortText, BelegeSkelett, DebattenBaustein, GrafikKarte, MehrKnopf, ParteienListe, PresseBlock,
-  QuellenAbschnitt, TagesordnungBlock,
+  AnlagenBlock, AntwortText, BelegeSkelett, DebattenBaustein, GrafikKarte, ParteienListe, PresseBlock,
+  TagesordnungBlock,
   type AnlagenHinweis, type DebattenHinweis, type ParteiMeinung, type PresseHinweis,
   type QaGrafik, type SitzungsInfo,
   RulesOfProcedureBlock, type RulesOfProcedureCard,
 } from "@/components/qa-bausteine";
 import {
-  anlageNummer, anlagenBuchstaben, ANL_RE, belegeSichtbar, CITE_RE, citationIds, fmtDatumKurz,
+  anlageNummer, anlagenBuchstaben, ANL_RE, belegeSichtbar, CITE_RE, citationIds, fmtDatum, fmtDatumKurz,
   zitatNummern,
 } from "@/lib/qa-belege";
 
@@ -555,8 +556,6 @@ function stuetztAuf(zitierte: QaSource[]): string {
   return `stützt sich auf ${n} ${n === 1 ? "Beschluss" : "Beschlüsse"} ${period}`;
 }
 
-const fmtDatum = (d?: string | null) =>
-  d ? new Date(d).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
 /** Naives UTC-ISO aus dem Backend (ohne „Z") als UTC deuten — sonst rutscht
  *  ein 00:30-Uhr-Gespräch aufs Vortagsdatum (Befund F14). */
 const fmtUtcKurz = (d: string) =>
@@ -2526,7 +2525,7 @@ function TurnView({ turn, turnIdx, istLetzter, loading, step, word, flashId, onJ
   const fragetyp = bausteinArt(turn, zitierte);
   const peek = (id: number) => setPeekId(id);
   const quellenBlock = turn.sources.length > 0 && (
-    <QuellenBlock turn={turn} turnIdx={turnIdx} idToNum={idToNum} zitierte={zitierte}
+    <QuellenBlock turn={turn} idToNum={idToNum} zitierte={zitierte}
       showAll={showAll} setShowAll={setShowAll} flashId={flashId} ankerPrefix={`qa-source-${turnIdx}`}
       onDazuFragen={onDazuFragen} />
   );
@@ -3240,7 +3239,7 @@ function BelegeSpalte({ turn, flashId, onFlash, onDazuFragen, fertig = true }: {
     <div className="flex flex-col gap-3.5">
       {turn.rules_of_procedure && <RulesOfProcedureBlock card={turn.rules_of_procedure} />}
       {turn.sources.length > 0 && (
-        <QuellenBlock turn={turn} turnIdx={-1} idToNum={idToNum} zitierte={zitierte}
+        <QuellenBlock turn={turn} idToNum={idToNum} zitierte={zitierte}
           showAll={showAll} setShowAll={setShowAll} flashId={flashId} ankerPrefix="qa-col"
           onDazuFragen={onDazuFragen} />
       )}
@@ -3259,122 +3258,6 @@ function BelegeSpalte({ turn, flashId, onFlash, onDazuFragen, fertig = true }: {
           Bewertung) bei JEDEM Turn direkt unter der Antwort steht, wäre sie
           hier nur ein Duplikat mit eigenem Daumen-State (Befund 10.08.). */}
     </div>
-  );
-}
-
-/* --------------------------- Quellen (RG-02, v2) --------------------------- */
-
-function QuellenBlock({ turn, turnIdx, idToNum, zitierte, showAll, setShowAll, flashId, ankerPrefix, onDazuFragen }: {
-  turn: Turn; turnIdx: number; idToNum: Map<number, number>; zitierte: QaSource[];
-  showAll: boolean; setShowAll: (fn: (v: boolean) => boolean) => void; flashId: number | null;
-  ankerPrefix: string; onDazuFragen?: (title: string) => void;
-}) {
-  const router = useRouter();
-  // Der Ausklapper zeigt NUR die noch nicht gelisteten Treffer. Vorher lief
-  // `turn.sources` komplett durch: die zitierten standen zweimal da — oben als
-  // Pills in Fußnoten-Reihenfolge, unten nochmal in Relevanz-Reihenfolge, also
-  // mit „durcheinandergewürfelten" Nummern (Tims Befund 10.08.).
-  const weitere = useMemo(
-    () => turn.sources.filter((s) => !idToNum.has(s.id)),
-    [turn.sources, idToNum]);
-  return (
-    <QuellenAbschnitt icon={Landmark} titel="Beschlüsse"
-      zusatz={zitierte.length > 0 ? `${zitierte.length} zitiert · ${turn.sources.length}` : `${turn.sources.length} gefunden`}>
-      {/* Titel, Gremium und Datum bleiben vollständig lesbar — gerade der
-          Projektname steht in amtlichen Titeln oft erst am Ende. Eine Stufe
-          leiser als bis 11/2026 (16 px fett, je eine eigene Karte): Drei
-          zitierte Beschlüsse füllten die halbe Spalte, und darunter sah man
-          die Wortbeiträge kaum noch (Tim 08.11.2026). */}
-      {zitierte.length > 0 && (
-        <div className="-mx-1.5 flex flex-col">
-          {zitierte.map((s) => (
-            <button key={s.id} type="button" id={`${ankerPrefix}-${s.id}`}
-              onClick={() => router.push(decisionHref(s.id))}
-              title={`${s.title ?? ""} — ${s.committee} · ${fmtDatum(s.session_date)}`}
-              className={cn(
-                "flex w-full items-start gap-2.5 rounded-lg px-1.5 py-1.5 text-left transition-[background-color,box-shadow] hover:bg-muted",
-                flashId === s.id && "ring-2 ring-primary",
-              )}>
-              <span aria-hidden className="mt-px flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md bg-primary px-1 text-[11px] font-bold text-primary-foreground">
-                {idToNum.get(s.id)}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block break-words text-sm font-medium leading-snug">{s.title}</span>
-                <span className="mt-0.5 block break-words font-mono text-[11.5px] text-muted-foreground">
-                  {[s.committee, fmtDatum(s.session_date)].filter(Boolean).join(" · ")}
-                </span>
-                {turn.qtype === "party" && s.factions && s.factions.length > 0 && (
-                  <span className="mt-1 inline-block rounded bg-muted px-1.5 text-meta font-medium text-muted-foreground">
-                    {s.factions[0]}
-                  </span>
-                )}
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-      {/* Partei-Ehrlichkeit (RG-05). */}
-      {turn.qtype === "party" && (
-        <p className="mt-2 text-hinweis text-muted-foreground">
-          Abstimmungsergebnisse einzelner Fraktionen erfasst das Ratsinformationssystem nicht —
-          deshalb zeigt Ratslotse hier bewusst keine Stimm-Grafik.
-        </p>
-      )}
-      {/* Ausklapper: die übrigen Treffer in Relevanz-Reihenfolge, mit Gremium ·
-          Datum + Score. */}
-      {weitere.length > 0 && (
-        <MehrKnopf offen={showAll} anzahl={weitere.length} einheit={zitierte.length > 0 ? "weitere" : "gefunden"}
-          onClick={() => setShowAll((v) => !v)} />
-      )}
-      {/* Wie gesucht wurde („Suchweg: …“), stand bis 23.11.2026 unter den
-          Quellen — Tims Entscheidung: braucht niemand. `turn.mode` bleibt im
-          Zustand, der Server schickt ihn weiter mit. */}
-      {showAll && weitere.length > 0 && (
-        <div className="-mx-1.5 mt-2 space-y-0.5">
-          {zitierte.length > 0 && (
-            <p className="px-1.5 pb-1 text-[12.5px] text-muted-foreground">
-              Gefunden und gelesen, in der Antwort aber nicht zitiert:
-            </p>
-          )}
-          {weitere.map((s) => (
-            <div key={s.id} id={`${ankerPrefix}-alle-${s.id}`}
-              className={cn(
-                "group flex w-full items-start gap-2 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-muted",
-                flashId === s.id && "ring-2 ring-primary",
-              )}>
-              <button type="button" onClick={() => router.push(decisionHref(s.id))}
-                className="flex min-w-0 flex-1 items-baseline gap-2 text-left">
-                <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 self-start rounded-full bg-border" />
-                <span className="min-w-0 flex-1">
-                  <span className="block break-words text-sm font-medium leading-snug">{s.title}</span>
-                  {/* Die Trefferstärke leise in der Zeile darunter — als eigene
-                      Spalte neben dem Titel drückte „Score 96" den Titel
-                      zusammen und las sich wie ein Teil davon. */}
-                  <span className="mt-0.5 block break-words font-mono text-[11.5px] text-muted-foreground">
-                    {s.committee} · {fmtDatum(s.session_date)}
-                    {typeof s.score === "number" && <> · Treffer {Math.round(s.score * 100)}&thinsp;%</>}
-                  </span>
-                  {s.location_matches?.[0] && (
-                    <span className="mt-1 flex items-center gap-1 text-[11.5px] text-muted-foreground">
-                      <MapPin className="h-3 w-3" aria-hidden />
-                      Ortsbezug: {s.location_matches[0].name}
-                    </span>
-                  )}
-                </span>
-              </button>
-              {/* 5a/I-08: das Gespräch direkt an einer Quelle weiterführen. */}
-              {onDazuFragen && (
-                <button type="button" onClick={() => onDazuFragen(s.title ?? "")}
-                  title="Dazu fragen" aria-label={`Zu „${s.title}" weiterfragen`}
-                  className="shrink-0 self-center rounded-md p-1 text-muted-foreground opacity-60 transition-opacity hover:bg-background hover:text-primary focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden />
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-    </QuellenAbschnitt>
   );
 }
 

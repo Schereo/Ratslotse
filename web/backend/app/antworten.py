@@ -4809,8 +4809,6 @@ class FactionSeats(TypedDict):
 class FactionMember(TypedDict):
     name: str
     slug: str
-    #: Only in the row of those without a faction: for whom they sit.
-    note: str | None
 
 
 class FactionStation(TypedDict):
@@ -4839,11 +4837,11 @@ class FactionRow(TypedDict):
     key: str
     short: str
     label: str
+    #: single = a member without a faction, mayor = votes in the council, belongs to none.
+    kind: Literal["faction", "group", "single", "mayor"]
     seats: int
     color: str
     color_dark: str
-    #: The shared row of everybody without a faction.
-    independent: bool
     #: The parties of a group.
     parties: list[str]
     members: list[FactionMember]

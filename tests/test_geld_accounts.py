@@ -184,6 +184,24 @@ def test_bezeichnung_kommt_aus_dem_juengsten_plan(tmp_path):
     st.close()
 
 
+@pytest.mark.parametrize("label, word, quality", [
+    ("Parkgebühren VWG", "Parkgebühren", 3),
+    ("Parkgebühren", "Parkgebührenerhöhung?", 3),
+    ("Strom", "Stromkosten", 3),
+    ("Mieten, Pachten, Erbbauzinsen", "Mieteinnahmen", 3),
+    ("Unterhaltung Straßenbeleuchtung", "Straßenbeleuchtung", 2),
+    # A word inside the label does not name the account.
+    ("Straßenunterhaltung", "Straße", 1),
+    ("Verpflegungskosten in Kitas", "Kitas", 1),
+    ("Jahresabschlussprüfung Stadt", "Jahresabschluss", 1),
+])
+def test_konto_wird_beim_namen_genannt(label, word, quality):
+    """"Was kostet das neue Stadion?" came with "Straßenunterhaltung" as the only
+    budget figure, "Was kostet das Flötenteichbad?" with "Betriebskosten aus
+    Vermietung" (22.12.2026)."""
+    assert accounts._guete(label, word) == quality  # noqa: SLF001
+
+
 def test_gattungswort_waehlt_kein_konto(tmp_path):
     """„Einnahmen", „Gebühren", „sonstige" stehen in der Frage und in vielen
     Kontennamen — sie wählen nichts aus."""

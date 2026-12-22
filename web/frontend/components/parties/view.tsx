@@ -21,14 +21,11 @@ export function PartiesView() {
   const { user } = useAuth();
   const { data, loading } = useFetch<Overview>("/council/factions");
   const [term, setTerm] = useState<"now" | "previous">("now");
-  const [active, setActive] = useState<string[] | null>(null);
+  const [active, setActive] = useState<string | null>(null);
   if (loading) return <div className="py-4"><ChartSkeleton bars={8} /></div>;
   if (!data || data.factions.length === 0) {
     return <EmptyState mascot="sleep" title="Noch keine Fraktionen" hint="Die Besetzung des Rats ist noch nicht abgerufen." />;
   }
-  // The shared row of those without a faction stands for several blocks of the arc.
-  const named = new Set(data.factions.filter((f) => !f.independent).map((f) => f.key));
-  const alone = data.seats.filter((s) => !named.has(s.key)).map((s) => s.key);
   return (
     <div className="space-y-4 @container">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -59,7 +56,7 @@ export function PartiesView() {
               )}
             </div>
           </Card>
-          <FactionList factions={data.factions} onPoint={(f) => setActive(f && (f.independent ? alone : [f.key]))} />
+          <FactionList factions={data.factions} onPoint={setActive} />
           <div className="grid gap-4 @4xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
             <Disputes disputes={data.disputes} />
             <Amendments previous={data.previous} />

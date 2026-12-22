@@ -606,12 +606,13 @@ THEMENAKTE = Themenakte(
         "Klinikum Oldenburg: wann der Neubau fertig ist, was die Stadt jedes Jahr zuschießt und wann das "
         "Krankenhaus Universitätsklinikum wird."
     ),
-    public_lead="Das Krankenhaus der Stadt baut neu, macht Verlust und will Universitätsklinikum werden.",
+    public_lead="Das Krankenhaus der Stadt in Kreyenbrück, für rund 2 Millionen Menschen im Nordwesten.",
     public_summary=(
-        "Das Klinikum in Kreyenbrück gehört der Stadt und versorgt den ganzen Nordwesten. Im März 2027 sollen "
-        "das neue Herz- und Notfallzentrum und das Perinatalzentrum fertig sein. Weil das Klinikum jedes "
-        "Jahr Verlust macht, schießt die Stadt Geld zu, 2027 so viel wie noch nie. Ob es sich Universitätsklinikum nennen darf, "
-        "entscheidet das Land.",
+        "Das Klinikum behandelt auch sehr schwere und seltene Fälle und bildet zusammen mit der Universität "
+        "Ärztinnen und Ärzte aus. Im März 2027 sollen das neue Herz- und Notfallzentrum und das Perinatalzentrum "
+        "fertig sein. "
+        "Die Stadt gleicht die Verluste des Klinikums aus, 2027 mit so viel Geld wie noch nie. Ob es sich "
+        "Universitätsklinikum nennen darf, entscheidet das Land.",
     ),
     public_blocks=(
         TextBlock(

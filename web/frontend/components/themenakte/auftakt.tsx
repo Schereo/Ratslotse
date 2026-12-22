@@ -7,7 +7,6 @@ import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Pause, Play } from "lucide-react";
 import { FragDenRatChat } from "@/components/frag-den-rat-chat";
-import { KiStern } from "@/components/ki-stern";
 import { DateTile } from "@/components/tagesordnung";
 import { fragenHref } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -240,14 +239,10 @@ function Frage({ akte, onFokus }: { akte: Themenakte; onFokus: (da: boolean) => 
         fallbackHref={(q) => `${fragenHref({ q })}&chip=1`}
         // The block answers from this dossier only; everything else has its own page.
         fuss={(
-          <span className="flex shrink-0 items-center gap-1">
-            <Link href={fragenHref()} prefetch={false}
-              className="inline-flex min-h-9 items-center gap-1 whitespace-nowrap text-sm font-medium text-primary hover:underline">
-              Anderes Thema fragen <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-            <KiStern text="Automatische Antwort aus dem Ratsarchiv. Kann unvollständig sein — Quellen prüfen."
-              className="[&_[role=tooltip]]:left-auto [&_[role=tooltip]]:right-0 [&_[role=tooltip]]:translate-x-0" />
-          </span>
+          <Link href={fragenHref()} prefetch={false}
+            className="inline-flex min-h-9 shrink-0 items-center gap-1 whitespace-nowrap text-sm font-medium text-primary hover:underline">
+            Anderes Thema fragen <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
         )} />
     </section>
   );

@@ -674,6 +674,13 @@ class WortbeitraegeMixin(StoreBasis):
         by_id = {r["id"]: dict(r) for r in rows}
         return [by_id[i] for i in ids if i in by_id]
 
+    def speech_ids_since(self, day: str) -> set[int]:
+        """The ids of all speeches held on or after ``day`` (ISO date)."""
+        return {r[0] for r in self._conn.execute(
+            """SELECT w.id FROM council_sessions cs
+               JOIN council_speeches w ON w.ksinr = cs.ksinr
+               WHERE cs.session_date >= ?""", (day,))}
+
     def wortbeitraege_am_punkt(self, ksinr: int, top: str) -> list[dict]:
         """The speeches of one session at one agenda point, in the order of
         the minutes. ``top`` is the bare number ("6.1"); the minutes write it
