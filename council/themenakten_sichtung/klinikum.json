@@ -1,0 +1,2198 @@
+{
+ "key": "klinikum",
+ "anlagen": [
+  {
+   "document_id": 294220,
+   "titel": "Anlage 1 - Rahmenvereinbarung",
+   "art": "Rahmenvereinbarung (Entwurf)",
+   "urheber": "Land Niedersachsen (MWK), Carl von Ossietzky Universität Oldenburg, Klinikum Oldenburg AöR, Evangelische Krankenhaus Stiftung Oldenburg, Stiftung St. Pius-Hospital Oldenburg, Psychiatrieverbund Oldenburger Land gGmbH",
+   "stand": "2025-06-02",
+   "seiten": 28,
+   "gelesen": 28,
+   "doppelt": 0,
+   "vorlagen": [
+    "25/0421"
+   ],
+   "worum": "Neu verhandelte Rahmenvereinbarung nach § 63i Abs. 1 NHG (Stand 02.06.2025, Anlage 1 zur Vorlage 25/0421) zwischen dem Land Niedersachsen, der Universität Oldenburg und den vier Oldenburger Krankenhausträgern zur Governance, Finanzierung, Kapazitätssteigerung auf 200 Medizinstudierende pro Jahr und Berufungspraxis der Universitätsmedizin Oldenburg.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Vertragsparteien, Präambel, Ziele und Grundsätze der Zusammenarbeit (§§ 1–2)",
+     "inhalt": "Nennt die sechs Vertragspartner, würdigt die Entwicklung seit 2012 (einschließlich Kooperation mit RUG/UMCG Groningen und Evaluationen 2019/2025), verweist auf den Titel Universitätsklinikum für eines der Krankenhäuser sowie den Aufwuchs auf 200 Studienanfänger ab WiSe 2026/2027 und regelt die Aufgabenteilung zwischen Universität und wirtschaftlich selbstständigen Krankenhausträgern."
+    },
+    {
+     "von": 5,
+     "bis": 10,
+     "thema": "Governance-Modell, personelle Verschränkung, Gremien und Struktur- und Entwicklungsplan (§§ 3–9)",
+     "inhalt": "Regelt die enge personelle Verschränkung mit dem Klinikum Oldenburg (Uni-Präsident im Verwaltungsrat, Dekan im Vorstand jeweils mit Vetorecht für Forschung und Lehre; Medizinischer Vorstand im Dekanat) sowie mit den drei übrigen Krankenhäusern, richtet Medizinausschuss, Kooperationsrat, Trägerboard und Beirat ein und verankert einen verbindlichen fünfjährigen Struktur- und Entwicklungsplan."
+    },
+    {
+     "von": 10,
+     "bis": 15,
+     "thema": "Forschung, Lehre, Qualitätssicherung, Berufungen, Finanzierung und Verwertungsrechte (§§ 10–19)",
+     "inhalt": "Regelt Patientenzugang und Broad Consent, Qualitätssicherung, gemeinsame Berufungsverfahren, Landeszuwendungen über die Universität für 200 Studienanfänger (Haushaltsvorbehalt, Mindestzusage von 80 Plätzen bei Rückführung auf Stand 2023), Trennungsrechnung, Landesrechnungshof-Prüfrecht, Hochschulambulanzen, Drittmittel, Erfindungsrechte und Haftung."
+    },
+    {
+     "von": 15,
+     "bis": 23,
+     "thema": "Schiedsstelle, Kündigung, Trägerwechsel, Schlussbestimmungen und Unterschriftsseiten (§§ 20–23)",
+     "inhalt": "Legt Schiedsstellenverfahren und Verwaltungsrechtsweg, die siebenjährige ordentliche Kündigungsfrist zum Ende eines Studienjahrgangs, Pflichten bei Träger- oder Gesellschafterwechsel, den Ausschluss einer gesellschaftsrechtlichen Bindung sowie die Unterschriftsseiten der sechs Partner fest."
+    },
+    {
+     "von": 24,
+     "bis": 28,
+     "thema": "Anlage 1 (Leistungen und Studierendenzahlen) und Anlage 2 (Gemeinsame Berufungsverfahren)",
+     "inhalt": "Definiert den Unterricht am Krankenbett (476 akademische Std. pro Studierendem; 67 % in Universitätskliniken/-instituten, 33 % in nicht-universitären Abteilungen/Drittkrankenhäusern) und den Kapazitätsaufwuchs von 40 über 80 und 120 auf maximal 200 Studienanfänger ab WiSe 2026/2027 sowie das Zwei-Vertrags-Modell mit Vetorechten der Krankenhausträger bei Berufungen."
+    }
+   ]
+  },
+  {
+   "document_id": 157978,
+   "titel": "Anlage 2 - Synopse Klinikum Oldenburg",
+   "art": "Präsentation / Rechtsform-Synopse",
+   "urheber": "PwC Legal",
+   "stand": "2016-01",
+   "seiten": 23,
+   "gelesen": 23,
+   "doppelt": 0,
+   "vorlagen": [
+    "16/0070"
+   ],
+   "worum": "Präsentation von PwC Legal (Januar 2016) als Anlage 2 zur Vorlage 16/0070, die kommunale GmbH und Anstalt öffentlichen Rechts (AöR) systematisch vergleicht sowie Rechtsfolgen, Chancen, Risiken und Fahrplan des Formwechsels darstellt.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 7,
+     "thema": "Rechtliche Grundlagen, Organe sowie Aufgaben, Rechte und Pflichten",
+     "inhalt": "Stellt die maßgeblichen Gesetze (GmbHG/NKomVG/KomAnstVO/BetrVG) sowie Zusammensetzung, Bestellung, Kontroll-, Auskunfts-, Berichts- und Verschwiegenheitspflichten der Organe in GmbH und AöR gegenüber."
+    },
+    {
+     "von": 8,
+     "bis": 13,
+     "thema": "Entscheidungsbefugnisse und Grundsätze zum laufenden Geschäft",
+     "inhalt": "Vergleicht Zuständigkeiten bei Grundsatzentscheidungen, laufendem Geschäft und Geschäften außerhalb des laufenden Geschäfts sowie hoheitliche Aufgaben, Kreditnachrangigkeit und Vorgaben zum Wirtschaftsplan."
+    },
+    {
+     "von": 14,
+     "bis": 18,
+     "thema": "Rechnungswesen, Personal, Haftung, Vergaberecht und Steuern",
+     "inhalt": "Behandelt Jahresabschluss, Beamtenfähigkeit und Gleichstellungsbeauftragte, Haftung und Insolvenzunfähigkeit, vergaberechtliche Stellung sowie Ertrag- und Umsatzsteuer einschließlich Organschaft."
+    },
+    {
+     "von": 19,
+     "bis": 23,
+     "thema": "Rechtsfolgen des Formwechsels, Chancen, Risiken und Fahrplan",
+     "inhalt": "Beschreibt den identitätswahrenden Fortbestand von Verträgen, Förderbescheiden und Krankenhausplanaufnahme, nennt Umwandlungskosten, Privatisierungsschutz, steuerliche Risiken und die Umsetzungsschritte bis zur Handelsregistereintragung."
+    }
+   ]
+  },
+  {
+   "document_id": 294221,
+   "titel": "Anlage 2 - Satzung Klinikum Oldenburg AöR",
+   "art": "Satzung (Neufassung zur Beschlussfassung)",
+   "urheber": "Stadt Oldenburg",
+   "stand": "2025-06-30",
+   "seiten": 15,
+   "gelesen": 15,
+   "doppelt": 0,
+   "vorlagen": [
+    "25/0421"
+   ],
+   "worum": "Neufassung der Satzung der Klinikum Oldenburg AöR zur Beschlussfassung im Rat am 30.06.2025 (Anlage 2 zur Vorlage 25/0421), die die Satzung von 2016 ablöst und den Weg zum Titel Universitätsklinikum Oldenburg sowie zur engen Organverschränkung mit der Universität Oldenburg und den Landesministerien ebnet.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 5,
+     "thema": "Name (Universitätsklinikum), Zweck, Uni-Kooperation und Organe (§§ 1–5)",
+     "inhalt": "Regelt den künftigen Namenswechsel zu Universitätsklinikum Oldenburg AöR bei Titelverleihung durch das MWK, das Stammkapital von 5.000.000,00 €, verbindliche Kooperationsgrundsätze mit der CvO Universität (Besetzung von Universitätsklinik-Direktorenstellen ausschließlich mit Hochschullehrern, Bilateraler Vertrag auf Selbstkostenbasis mit Landesfinanzierungszusage), Rettungsdienst-Aufgaben und Gemeinnützigkeit."
+    },
+    {
+     "von": 6,
+     "bis": 9,
+     "thema": "Vorstand, zehnköpfiger Verwaltungsrat und Kernzuständigkeiten (§§ 6–8 Abs. 2)",
+     "inhalt": "Legt den Vorstand mit Medizinischem Vorstand, Kaufmännischem Vorstand und qua Amt dem Dekan der Fakultät VI samt doppeltem Vetorecht (Forschung/Lehre und Wirtschaftlichkeit) fest, erweitert den Verwaltungsrat auf zehn stimmberechtigte Mitglieder (neu: Uni-Präsident) sowie beratende Vertreter von Sozial- und Wissenschaftsministerium und regelt dessen Entscheidungsbefugnisse."
+    },
+    {
+     "von": 10,
+     "bis": 15,
+     "thema": "Vetorecht, Zustimmungsvorbehalte, Sitzungen, Finanzen und Inkrafttreten (§§ 8 Abs. 3–15)",
+     "inhalt": "Verankert das Vetorecht des Uni-Präsidenten im Verwaltungsrat für Forschung und Lehre, das Weisungsrecht des Rates, Sitzungs- und Videokonferenzregeln, kaufmännische Wirtschaftsführung, Jahresabschluss, Vermögensanfall bei Auflösung und das Außerkrafttreten der Satzung vom 26.04.2016."
+    }
+   ]
+  },
+  {
+   "document_id": 242637,
+   "titel": "A2 Lesefassung Satzung 2021 neu",
+   "art": "Satzung (nichtamtliche Lesefassung)",
+   "urheber": "Stadt Oldenburg (Oldb)",
+   "stand": "2021-12-14",
+   "seiten": 14,
+   "gelesen": 14,
+   "doppelt": 0,
+   "vorlagen": [
+    "21/0792/1"
+   ],
+   "worum": "Aktualisierte nichtamtliche konsolidierte Lesefassung der Satzung der Klinikum Oldenburg AöR (Stand 14.12.2021, Anlage 2 zur Vorlage 21/0792/1) mit den eingearbeiteten Änderungen zum Rettungsdienst, zu Videokonferenzen und zur Jahresabschlussfrist.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Rechtsform, Zweck mit Rettungsdienst-Teilaufgaben, Gemeinnützigkeit, Kompetenzen und Organe (§§ 1–5)",
+     "inhalt": "Enthält das aktuelle NKomVG-Änderungsdatum (07.12.2021), 5.000.000,00 € Stammkapital, die neuen Rettungsdienst-Aufgaben in § 2 Abs. 1 und 4, Gemeinnützigkeit, Dienstherrnfähigkeit und Organe."
+    },
+    {
+     "von": 5,
+     "bis": 9,
+     "thema": "Vorstand, Verwaltungsrat, Zuständigkeiten und Weisungsrecht (§§ 6–8)",
+     "inhalt": "Regelt Vorstand, neunköpfigen Verwaltungsrat, zustimmungspflichtige Geschäfte sowie das auf Zweckvereinbarungen im Rettungsdienst erweiterte Ratsweisungsrecht (§ 8 Abs. 2 p und Abs. 6)."
+    },
+    {
+     "von": 10,
+     "bis": 14,
+     "thema": "Sitzungen, Wirtschaftsführung, Jahresabschluss, Auflösung und Inkrafttreten (§§ 9–15)",
+     "inhalt": "Enthält die präzisere Videokonferenzklausel in § 9 Abs. 3 (§ 28a Abs. 8 IfSG / § 182 Abs. 1 Satz 2 NKomVG), Wirtschaftsführung, die sechsmonatige Jahresabschluss-Vorlagefrist in § 11 Abs. 2, Verlustvortrag und Auflösungsregeln."
+    }
+   ]
+  },
+  {
+   "document_id": 241570,
+   "titel": "A2 Lesefassung Satzung 2021",
+   "art": "Satzung (nichtamtliche Lesefassung)",
+   "urheber": "Stadt Oldenburg (Oldb)",
+   "stand": "2021-12",
+   "seiten": 13,
+   "gelesen": 13,
+   "doppelt": 0,
+   "vorlagen": [
+    "21/0792"
+   ],
+   "worum": "Nichtamtliche konsolidierte Lesefassung der Satzung der Klinikum Oldenburg AöR mit den in Vorlage 21/0792 vorgeschlagenen Änderungen (Übertragung von Rettungsdienst-Teilaufgaben, Videokonferenzen des Verwaltungsrats, verlängerte Jahresabschlussfrist).",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Rechtsform, Zweck mit Rettungsdienst-Teilaufgaben, Gemeinnützigkeit, Kompetenzen und Organe (§§ 1–5)",
+     "inhalt": "Enthält Stammkapital (5.000.000,00 €), die neuen Rettungsdienst-Aufgaben in § 2 Abs. 1 und 4 (ärztliche Leistungen ohne ÄLRD, pharmazeutische Versorgung durch Krankenhausapotheke), Gemeinnützigkeit, Dienstherrnfähigkeit und Organe."
+    },
+    {
+     "von": 5,
+     "bis": 9,
+     "thema": "Vorstand, Verwaltungsrat, Zuständigkeiten und Weisungsrecht (§§ 6–8)",
+     "inhalt": "Regelt den für bis zu fünf Jahre bestellten Vorstand, den neunköpfigen Verwaltungsrat, zustimmungspflichtige Geschäfte sowie die Erweiterung des Ratsweisungsrechts (§ 8 Abs. 6) um Zweckvereinbarungen im Rettungsdienst (§ 8 Abs. 2 p)."
+    },
+    {
+     "von": 10,
+     "bis": 13,
+     "thema": "Sitzungen, Wirtschaftsführung, Jahresabschluss, Auflösung und Inkrafttreten (§§ 9–15)",
+     "inhalt": "Enthält die neue Videokonferenzregelung bei epidemischen Lagen (§ 9 Abs. 3), Wirtschaftsführung, die von vier auf sechs Monate verlängerte Frist zur Vorlage des geprüften Jahresabschlusses (§ 11 Abs. 2), Verlustvortrag und Auflösungsregeln."
+    }
+   ]
+  },
+  {
+   "document_id": 157987,
+   "titel": "Anlage 5 - Vortrag Ernst & Young GmbH 13 01 16",
+   "art": "Präsentation / Gutachterlicher Vortrag",
+   "urheber": "Ernst & Young GmbH Wirtschaftsprüfungsgesellschaft",
+   "stand": "2016-01-13",
+   "seiten": 12,
+   "gelesen": 12,
+   "doppelt": 0,
+   "vorlagen": [
+    "16/0070"
+   ],
+   "worum": "Präsentation der Ernst & Young GmbH Wirtschaftsprüfungsgesellschaft für die Ratssitzung am 13.01.2016 (Anlage 5 zur Vorlage 16/0070) zur Bewertung von Einflussnahme der Stadt, Eigenkapitalausstattung und steuerlichen Risiken beim Formwechsel in eine AöR.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 5,
+     "thema": "Einleitung, Grundlagen der AöR und Einflussnahme der Stadt",
+     "inhalt": "Umreißt die Fragestellung aus Trägersicht, wesentliche Merkmale der AöR (keine Geschäftsanteile, Insolvenzunfähigkeit) und die Sicherung des städtischen Einflusses über Zustimmungsvorbehalte in der Satzung und die Mehrheit der vom Rat bestellten Verwaltungsratsmitglieder."
+    },
+    {
+     "von": 6,
+     "bis": 8,
+     "thema": "Anforderungen an die Eigenkapitalausstattung",
+     "inhalt": "Bewertet Eigenkapitalquote (bilanziell 17,7 %, wirtschaftlich 26,3 % bei bereinigter Bilanzsumme von 139.000 T€) und Anlagedeckungsgrad (106,9 %) anhand der Bilanzzahlen der Klinikum Oldenburg gGmbH zum 31.12.2014."
+    },
+    {
+     "von": 9,
+     "bis": 12,
+     "thema": "Steuerliche Aspekte, sonstige Überlegungen und Unternehmensprofil",
+     "inhalt": "Benennt steuerliche Risiken des Formwechsels, fehlende Verlustverrechnung zwischen Betrieben gewerblicher Art, den Antrag auf verbindliche Auskunft zur umsatzsteuerlichen Organschaft zwischen Klinikum und KMO, Rechnungslegungsfragen sowie das EY-Unternehmensprofil."
+    }
+   ]
+  },
+  {
+   "document_id": 157977,
+   "titel": "Anlage 1 - Satzungsentwurf Klinikum Oldenburg AöR",
+   "art": "Satzungsentwurf",
+   "urheber": "",
+   "stand": "2016-01-26",
+   "seiten": 11,
+   "gelesen": 11,
+   "doppelt": 0,
+   "vorlagen": [
+    "16/0070"
+   ],
+   "worum": "Entwurf der Errichtungssatzung der Klinikum Oldenburg Anstalt des öffentlichen Rechts (Fassung vom 26.01.2016) als Anlage 1 zur Vorlage 16/0070 über den Formwechsel von der gGmbH zur AöR.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Rechtsform, Zweck, Gemeinnützigkeit, Kompetenzen und Organe (§§ 1–5)",
+     "inhalt": "Legt Name, Sitz, Stammkapital (5.000.000,00 €), öffentlichen Zweck einschließlich European Medical School Oldenburg-Groningen, Gemeinnützigkeit, Satzungs- und Dienstherrnfähigkeit sowie Vorstand und Verwaltungsrat als Organe fest."
+    },
+    {
+     "von": 4,
+     "bis": 6,
+     "thema": "Vorstand, Zusammensetzung des Verwaltungsrats und erste Zuständigkeiten (§§ 6–8 Abs. 2)",
+     "inhalt": "Regelt Bestellung (5 Jahre), Vertretung, vierteljährliche Berichtspflicht und Beteiligungscontrolling des Vorstands, den neunköpfigen Verwaltungsrat (Vorsitzender, 5 weitere Mitglieder, 3 Beschäftigtenvertreter) sowie dessen Kernzuständigkeiten."
+    },
+    {
+     "von": 7,
+     "bis": 9,
+     "thema": "Zustimmungsvorbehalte, Einberufung und Beschlussfassung (§§ 8 Abs. 3–9)",
+     "inhalt": "Listet zustimmungspflichtige Geschäfte des Vorstands (u. a. Grundstücke und Investitionen ab 1.000.000 €, Mietverträge ab 500.000 € oder 5 Jahre, Kredite außerhalb des Wirtschaftsplans, Abteilungsschließungen) sowie Sitzungs- und Abstimmungsregeln des Verwaltungsrats."
+    },
+    {
+     "von": 10,
+     "bis": 11,
+     "thema": "Wirtschaftsführung, Jahresabschluss, Auflösung und Inkrafttreten (§§ 10–15)",
+     "inhalt": "Bestimmt kaufmännische Führung, Prüfungsrechte der Stadt und des Rechnungsprüfungsamts, Fristen für Jahresabschluss (3 bzw. 4 Monate), Verlustvortrag, Vermögensanfall an die Stadt bei Auflösung sowie Inkrafttreten mit Handelsregistereintragung."
+    }
+   ]
+  },
+  {
+   "document_id": 157986,
+   "titel": "Anlage 6 - Vortrag Klinikum Oldenburg gGmbH 13 01 16",
+   "art": "Präsentation / Vortrag",
+   "urheber": "Klinikum Oldenburg gGmbH",
+   "stand": "2016-01-13",
+   "seiten": 11,
+   "gelesen": 10,
+   "doppelt": 0,
+   "vorlagen": [
+    "16/0070"
+   ],
+   "worum": "Vortragsfolien der Klinikum Oldenburg gGmbH für eine Informationsveranstaltung des Rates am 13.01.2016 (Anlage 6 zur Vorlage 16/0070) mit Gründen für den Formwechsel zur AöR, Folgen für Betrieb und Beschäftigte sowie Kennzahlen 2014.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 5,
+     "thema": "Ausgangslage, Historie und Änderungsbedarf",
+     "inhalt": "Skizziert über 200 Jahre öffentliche Trägerschaft und die Ausgründung 1999 (Seite 3 enthält im Textauszug nur das Datum), benennt Gestaltungsprobleme in der Universitätsmedizin und schlägt die AöR bei unangetasteter kommunaler Trägerschaft und Kooperation der drei Oldenburger Krankenhäuser vor."
+    },
+    {
+     "von": 6,
+     "bis": 9,
+     "thema": "Auswirkungen der AöR auf Klinikum, Organe und Beschäftigte",
+     "inhalt": "Beschreibt Vorteile bei Beistellung von Personal für die Universität, öffentlich-rechtliche Kooperationen im Rettungsdienst, die neuen Organe Vorstand und Verwaltungsrat, Dienstherrnfähigkeit als Ausnahmefall, unveränderte Mitbestimmung und Bestellung einer Gleichstellungsbeauftragten."
+    },
+    {
+     "von": 10,
+     "bis": 11,
+     "thema": "Umsetzungsschritte und Eckdaten 2014",
+     "inhalt": "Zeigt den Fahrplan bis zur Umwandlung und nennt die Betriebskennzahlen des Klinikums für das Jahr 2014 (Betten, Personal, Fallzahlen, Auslastung, Umsatz)."
+    }
+   ]
+  },
+  {
+   "document_id": 190662,
+   "titel": "Anlage - Satzung Klinikum Oldenburg AöR",
+   "art": "Satzung (gültige Fassung)",
+   "urheber": "Stadt Oldenburg",
+   "stand": "2016-04-26",
+   "seiten": 11,
+   "gelesen": 11,
+   "doppelt": 0,
+   "vorlagen": [
+    "18/0478"
+   ],
+   "worum": "Geltende Satzung der Klinikum Oldenburg Anstalt des öffentlichen Rechts in der Fassung vom 26.04.2016 (Amtsblatt vom 15.07.2016), beigefügt als Anlage zur Vorlage 18/0478 über eine Satzungsänderung.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Rechtsform, Zweck, Gemeinnützigkeit, Kompetenzen und Organe (§§ 1–5)",
+     "inhalt": "Enthält den Ratsbeschluss vom 29.02.2016 zum Formwechsel, 5.000.000,00 € Stammkapital, die Trägerunterstützung nach § 144 NKomVG, den öffentlichen Zweck einschließlich European Medical School, Gemeinnützigkeit, Dienstherrnfähigkeit und Organe."
+    },
+    {
+     "von": 4,
+     "bis": 6,
+     "thema": "Vorstand, Verwaltungsrat und erste Zuständigkeiten (§§ 6–8 Abs. 2 m)",
+     "inhalt": "Regelt den für fünf Jahre bestellten Vorstand, seine Berichtspflichten, die Besetzung des neunköpfigen Verwaltungsrats (Vorsitz, 5 weitere Mitglieder, 3 Beschäftigtenvertreter), die Haftung der Verwaltungsratsmitglieder nach § 145 Abs. 8 NKomVG sowie wesentliche Verwaltungsratszuständigkeiten."
+    },
+    {
+     "von": 7,
+     "bis": 9,
+     "thema": "Zustimmungsvorbehalte, Sitzungen, Beschlussfassung und Wirtschaftsführung (§§ 8 Abs. 2 n–10)",
+     "inhalt": "Nennt zustimmungspflichtige Geschäfte des Vorstands (Wertgrenzen 1.000.000 € bzw. 500.000 €), Einberufungs- und Beschlussregeln des Verwaltungsrats sowie Grundsätze der Wirtschaftsführung und Prüfungsrechte der Stadt."
+    },
+    {
+     "von": 10,
+     "bis": 11,
+     "thema": "Rechnungswesen, Jahresabschluss, Auflösung und Inkrafttreten (§§ 11–15)",
+     "inhalt": "Regelt HGB-/KHBV-/KomAnstVO-Rechnungslegung, Vorlagefristen für Jahresabschluss und konsolidierten Gesamtabschluss (sechs Monate), Verlustvortrag, Vermögensanfall an die Stadt bei Auflösung sowie das Inkrafttreten mit Handelsregistereintragung."
+    }
+   ]
+  },
+  {
+   "document_id": 193901,
+   "titel": "Anlage 2 - Bisher gültige Satzung",
+   "art": "Satzung (gültige Fassung)",
+   "urheber": "Stadt Oldenburg (Oldb)",
+   "stand": "2018-06-25",
+   "seiten": 11,
+   "gelesen": 11,
+   "doppelt": 0,
+   "vorlagen": [
+    "18/0723"
+   ],
+   "worum": "Gültige Lesefassung der Satzung der Klinikum Oldenburg AöR vom 26.04.2016 in der durch Satzung vom 25.06.2018 geänderten Fassung (Amtsblatt vom 14.09.2018, in Kraft seit 28.09.2018), beigefügt als Anlage 2 zur Vorlage 18/0723.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Rechtsform, Zweck, Gemeinnützigkeit, Kompetenzen und Organe (§§ 1–5 Abs. 2)",
+     "inhalt": "Enthält Name, Sitz, Stammkapital (5.000.000,00 €), Trägerunterstützung nach § 144 NKomVG, Aufgaben einschließlich European Medical School, Gemeinnützigkeit, Dienstherrnfähigkeit und Organe."
+    },
+    {
+     "von": 4,
+     "bis": 6,
+     "thema": "Vorstand, Verwaltungsrat und Kernzuständigkeiten (§§ 5 Abs. 3–8 Abs. 2 m)",
+     "inhalt": "Regelt Vertretung, fünfjährige Bestellung und Berichtspflichten des Vorstands, den neunköpfigen Verwaltungsrat sowie die Zuständigkeiten nach § 8 Abs. 2 Buchstaben a bis m."
+    },
+    {
+     "von": 7,
+     "bis": 9,
+     "thema": "Zustimmungsvorbehalte, Weisungsrecht des Rates, Sitzungen und Wirtschaftsführung (§§ 8 Abs. 2 n–10)",
+     "inhalt": "Umfasst zustimmungspflichtige Vorstandsgeschäfte, das im Juni 2018 neu eingefügte Weisungsrecht des Rates (§ 8 Abs. 6 für Vorstandsbestellung, Wirtschaftsplan und strategische Ziele), Beschlussregeln und kaufmännische Wirtschaftsführung."
+    },
+    {
+     "von": 10,
+     "bis": 11,
+     "thema": "Rechnungswesen, Bekanntmachungen, Auflösung und Inkrafttreten (§§ 11–15)",
+     "inhalt": "Regelt Jahresabschluss und Gesamtabschluss-Konsolidierung, Verlustvortrag, Wirtschaftsjahr, Vermögensanfall bei Auflösung sowie das Inkrafttreten der Änderungssatzung vom 25.06.2018 am 28.09.2018."
+    }
+   ]
+  },
+  {
+   "document_id": 241571,
+   "titel": "A3 Vereinbarung Teilaufgabenübertragung FINAL",
+   "art": "Öffentlich-rechtliche Vereinbarung",
+   "urheber": "Stadt Oldenburg / Klinikum Oldenburg AöR",
+   "stand": "2021-05",
+   "seiten": 11,
+   "gelesen": 11,
+   "doppelt": 0,
+   "vorlagen": [
+    "21/0792",
+    "21/0792/1"
+   ],
+   "worum": "Vereinbarung zwischen Stadt Oldenburg und Klinikum Oldenburg AöR (Anlage 3 zu den Vorlagen 21/0792 und 21/0792/1) zur näheren Ausgestaltung der ab 01.01.2022 nach § 143 NKomVG übertragenen Teilaufgaben im Notarztdienst und in der Arzneimittelversorgung des städtischen Rettungsdienstes.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Präambel, Grundsätze und Teilaufgabenübertragung Notarztdienst (§§ 1–2)",
+     "inhalt": "Stellt fest, dass das Klinikum seit 1977 Notärzte und die Leitende Notarztgruppe stellt, und regelt die übertragenen ärztlichen Leistungen einschließlich eines operativen Koordinators unter Beibehaltung der ÄLRD-Aufgaben bei der Stadt."
+    },
+    {
+     "von": 2,
+     "bis": 5,
+     "thema": "Teilaufgabenübertragung Pharmazie, Haftung, Bedarfsplanung und Kosten (§§ 3–6)",
+     "inhalt": "Integriert den Versorgungsvertrag vom 01.10.2017 zur Arznei- und Betäubungsmittelversorgung (15 % Aufschlag, 50 €/Std. für halbjährliche Prüfungen, zwei Wochen Bevorratung), belässt Bedarfsplanung und Standortwahl bei der Stadt und regelt Kostenverhandlungen mit den Kostenträgern sowie quartalsweise Abschlagszahlungen."
+    },
+    {
+     "von": 6,
+     "bis": 7,
+     "thema": "Lenkungsgruppe, Laufzeit, Kündigung und Anpassung (§§ 6a–9)",
+     "inhalt": "Richtet eine mindestens einmal jährlich tagende Lenkungsgruppe ein und legt das Inkrafttreten zum 01.01.2022 sowie die erstmalige Kündbarkeit mit 12 Monaten Frist zum 31.12.2023 (danach zweijährige Verlängerung) fest."
+    },
+    {
+     "von": 8,
+     "bis": 11,
+     "thema": "Anlagen zur Aufgabenverteilung Feuerwehr/Klinikum und Rettungsdienst-Standorte",
+     "inhalt": "Ordnet detailliert alle Zuständigkeiten zwischen Feuerwehr und Klinikum im Notarztdienst und in der Pharmazie zu (Stand 05/2021) und benennt die drei Rettungswachen-Standorte einschließlich der Wache am Klinikum (An den Voßbergen 86)."
+    }
+   ]
+  },
+  {
+   "document_id": 316942,
+   "titel": "Antworten auf die Anfrage der FDP-Fraktion zur Finanzlage des Klinikums",
+   "art": "Antworten",
+   "urheber": "Klinikum Oldenburg und Stadt Oldenburg",
+   "stand": "2026-12-02",
+   "seiten": 11,
+   "gelesen": 11,
+   "doppelt": 0,
+   "vorlagen": [
+    "26/0941"
+   ],
+   "worum": "Klinikum und Stadt beantworten die Fragen der FDP-Fraktion zu Verlusten, Planung bis 2030, Haftung, Sanierung und Universitätsmedizin.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Abschluss 2025 und Prognose 2026",
+     "inhalt": "Verlust 2025 von 23,7 Mio. €, von der Stadt ausgeglichen. Der Wirtschaftsprüfer weist auf eine mögliche Gefährdung des Bestands hin."
+    },
+    {
+     "von": 2,
+     "bis": 4,
+     "thema": "Planung bis 2030",
+     "inhalt": "Der erwartete Bedarf steigt für 2027 auf 34,2 Mio. €. Gründe sind ein Bundesgesetz vom Juli 2026 und das Ende eines befristeten Rechnungszuschlags."
+    },
+    {
+     "von": 4,
+     "bis": 6,
+     "thema": "Haftung der Stadt",
+     "inhalt": "Zusage für den Neubau, Geld des Landes, Schuldendienst, Kreditlinien und 201,2 Mio. € Haftungsvolumen; Folgen einer Zahlungsunfähigkeit."
+    },
+    {
+     "von": 6,
+     "bis": 9,
+     "thema": "Sanierung seit 2018",
+     "inhalt": "Maßnahmen von der zentralen Bettenvergabe bis zum Abbau von Honorarkräften, Kennzahlen 2018 bis 2027 und drei Gutachten."
+    },
+    {
+     "von": 9,
+     "bis": 9,
+     "thema": "Anteil am Fehlbetrag der Stadt",
+     "inhalt": "Der Ausgleich für das Klinikum macht 2027 18,6 Prozent des geplanten Fehlbetrags der Stadt aus."
+    },
+    {
+     "von": 9,
+     "bis": 11,
+     "thema": "Universitätsmedizin und Land",
+     "inhalt": "Geld des Landes für Forschung und Lehre, 200 Studierende seit November 2026, Stand des Antrags auf den Titel, keine konkreten Gespräche über eine Übernahme."
+    }
+   ]
+  },
+  {
+   "document_id": 157975,
+   "titel": "Anlage 3 - FAQ zur Umwandlung",
+   "art": "Fragen-und-Antworten-Katalog (FAQ)",
+   "urheber": "",
+   "stand": "2016-01-27",
+   "seiten": 8,
+   "gelesen": 8,
+   "doppelt": 0,
+   "vorlagen": [
+    "16/0070"
+   ],
+   "worum": "Fragen-und-Antworten-Katalog zur Vorlage 16/0070, der die rechtlichen, mitbestimmungsrechtlichen, organisatorischen, finanziellen und steuerlichen Folgen der Umwandlung der Klinikum Oldenburg gGmbH in eine Anstalt öffentlichen Rechts (AöR) erläutert.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Allgemeine Fragen zur Umwandlung und Personalvertretung (Teil 1)",
+     "inhalt": "Erläutert Beispiele kommunaler Krankenhaus-AöR, die Entstehung der gGmbH 1999, die Vorteile der AöR für die Zusammenarbeit mit der Universität Oldenburg im Rahmen der European Medical School, Risiken (Gemeinnützigkeit, Stammkapital), mögliche Übertragung hoheitlicher Aufgaben sowie Folgen einer Zahlungsunfähigkeit und die Fortgeltung des BetrVG."
+    },
+    {
+     "von": 4,
+     "bis": 5,
+     "thema": "Gleichstellungsbeauftragte, Organe der AöR und finanzielle Fragen (Beginn)",
+     "inhalt": "Beschreibt die Pflicht zur Bestellung einer Gleichstellungsbeauftragten, die Zusammensetzung und Aufgaben des Verwaltungsrats (VR) einschließlich Direktwahl der Beschäftigtenvertreter, das Zustimmungserfordernis des Rates bei Satzungen und Beteiligungen sowie die Leitung durch den Vorstand."
+    },
+    {
+     "von": 6,
+     "bis": 8,
+     "thema": "Finanzielle und steuerliche Aspekte",
+     "inhalt": "Bewertet die Angemessenheit von Stammkapital (5 Mio. €) und Eigenkapitalquote (26,3 % zum 31.12.2014), erläutert die steuerneutrale Erhöhung aus Rücklagen sowie die Umsatzsteuerfreiheit von Krankenhaus- und Beistandsleistungen (einschließlich § 2b UStG), den Erhalt der Gemeinnützigkeit und die Steuerneutralität bei Ertrag- und Grunderwerbsteuer."
+    }
+   ]
+  },
+  {
+   "document_id": 199922,
+   "titel": "Anlage - Betrauungsakt",
+   "art": "Betrauungsakt (Entwurf)",
+   "urheber": "Stadt Oldenburg (Oldb)",
+   "stand": "2019-01-29",
+   "seiten": 6,
+   "gelesen": 6,
+   "doppelt": 0,
+   "vorlagen": [
+    "19/0147"
+   ],
+   "worum": "Entwurf des EU-beihilferechtlichen Betrauungsakts der Stadt Oldenburg für die Klinikum Oldenburg AöR (Stand 29.01.2019, Anlage zur Vorlage 19/0147) als Rechtsgrundlage für städtische Zuschüsse, Bürgschaften, Kassenkredite und Kapitaleinlagen von 2019 bis 2028.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Einführung, Rechtsgrundlagen und Versorgungsauftrag (Ziff. 1–3 Abs. 4)",
+     "inhalt": "Erläutert den EU-Freistellungsbeschluss 2012/21/EU (DAWI), nennt das Klinikum als einziges öffentliches Plankrankenhaus im Versorgungsgebiet 403, die gesetzliche Finanzierungspflicht nach § 1 NKHG und die seit Jahren unzureichende Investitionsfinanzierung."
+    },
+    {
+     "von": 3,
+     "bis": 4,
+     "thema": "Katalog der betrauten Leistungen, Ausnahmen und Laufzeit (Ziff. 3 Abs. 5–Ziff. 5)",
+     "inhalt": "Listet alle betrauten medizinischen Fachabteilungen, Notfalldienste und Nebenleistungen (einschließlich Forschung, Lehre und Krankenpflegeschule), grenzt nicht betraute Leistungen (MVZ, kosmetische OPs, Drittleistungen) ab und legt die Laufzeit vom 01.01.2019 bis 31.12.2028 fest."
+    },
+    {
+     "von": 5,
+     "bis": 6,
+     "thema": "Ausgleichsleistungen, Trennungsrechnung, Nachweis und Überkompensation (Ziff. 6–11)",
+     "inhalt": "Definiert zulässige Ausgleichsleistungen (Zuschüsse, Kapitalerhöhungen, Bürgschaften, Darlehen), schließt einen Rechtsanspruch des Klinikums aus und regelt Trennungsrechnung, jährlichen Beihilfenbericht, 10-%-Grenze bei Überkompensation sowie zehn Jahre Aufbewahrung."
+    }
+   ]
+  },
+  {
+   "document_id": 247948,
+   "titel": "BV19 0147 Betrauungsakt KOL Anlage Betrauung",
+   "art": "Betrauungsakt",
+   "urheber": "Stadt Oldenburg (Oldb)",
+   "stand": "2019-01-29",
+   "seiten": 6,
+   "gelesen": 6,
+   "doppelt": 0,
+   "vorlagen": [
+    "22/0347"
+   ],
+   "worum": "Text des beschlossenen EU-beihilferechtlichen Betrauungsakts der Stadt Oldenburg für die Klinikum Oldenburg AöR (Stand 29.01.2019, Laufzeit 2019 bis 2028), beigefügt als Anlage zur Vorlage 22/0347 über die Ausweitung des Betrauungsakts.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Einführung, Rechtsgrundlagen und Versorgungsauftrag (Ziff. 1–3 Abs. 4)",
+     "inhalt": "Erläutert den EU-Freistellungsbeschluss 2012/21/EU, den Versorgungsauftrag nach § 1 NKHG für das einzige öffentliche Plankrankenhaus im Versorgungsgebiet 403 sowie die unzureichende gesetzliche Investitionsfinanzierung."
+    },
+    {
+     "von": 3,
+     "bis": 4,
+     "thema": "Betraute und ausgenommene Leistungen, Geltungsbereich und Laufzeit (Ziff. 3 Abs. 5–Ziff. 6 Abs. 1)",
+     "inhalt": "Führt die betrauten Fachabteilungen, Notfalldienste und Nebenleistungen auf, grenzt nicht betraute Bereiche (MVZ, kosmetische OPs, Drittleistungen) ab und legt den Geltungszeitraum vom 01.01.2019 bis 31.12.2028 fest."
+    },
+    {
+     "von": 5,
+     "bis": 6,
+     "thema": "Ausgleichsleistungen, Trennungsrechnung, Beihilfenbericht und Rückforderung (Ziff. 6–11)",
+     "inhalt": "Listet zulässige Ausgleichsleistungen (Zuschüsse, Kapitalerhöhungen, Bürgschaften, vergünstigte Darlehen), schließt einen Rechtsanspruch aus und regelt Trennungsrechnung, jährlichen Beihilfenbericht, 10-%-Überkompensationsgrenze und Aufbewahrungspflicht."
+    }
+   ]
+  },
+  {
+   "document_id": 180897,
+   "titel": "Anlage Antrag",
+   "art": "Scan/Bildanlage",
+   "urheber": "",
+   "stand": "",
+   "seiten": 4,
+   "gelesen": 0,
+   "doppelt": 0,
+   "vorlagen": [
+    "17/0863"
+   ],
+   "worum": "Vierseitige gescannte Anlage zum FDP-Antrag vom 20.10.2017 (Vorlage 17/0863) zur Benennung der geplanten Verbindungsstraße von der Cloppenburger Straße zum Klinikum nach Dr. med. Elise Troschel; laut Antrag handelt es sich um einen Artikel aus dem Deutschen Ärzteblatt vom 21.06.1969.",
+   "gliederung": []
+  },
+  {
+   "document_id": 247947,
+   "titel": "BV19 0147 Betrauungsakt KOL",
+   "art": "Beschlussvorlage (als Anlage beigefügt)",
+   "urheber": "Stadt Oldenburg, Amt für Controlling und Finanzen / Rechtsamt",
+   "stand": "2019-02-20",
+   "seiten": 4,
+   "gelesen": 4,
+   "doppelt": 0,
+   "vorlagen": [
+    "22/0347"
+   ],
+   "worum": "Abdruck der Beschlussvorlage 19/0147 vom 20.02.2019 zum EU-beihilferechtlichen Betrauungsakt für die Klinikum Oldenburg AöR (beigefügt als Anlage zur Vorlage 22/0347), die den Finanzierungsbedarf nach den Verlustjahren 2017 und 2018 sowie die rechtliche Zulässigkeit kommunaler Verlustausgleiche begründet.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "EU-Beihilferecht, anstaltsrechtliche Betriebspflicht und Betrauungsakt",
+     "inhalt": "Erläutert die DAWI-Freistellung nach dem EU-Beschluss 2012/21/EU, verweist auf Belegungsrückgänge und negative Ergebnisse 2017/2018 als Anlass für die Absicherung eines möglichen Verlustausgleichs, begründet die Betriebspflicht öffentlicher Plankrankenhäuser nach BGH-Rechtsprechung und grenzt nicht ausgleichsfähige Marktteilhabeleistungen ab."
+    }
+   ]
+  },
+  {
+   "document_id": 316510,
+   "titel": "Anfrage der FDP-Fraktion zur Finanzlage des Klinikums",
+   "art": "Berichtsantrag",
+   "urheber": "FDP-Fraktion",
+   "stand": "2026-11-17",
+   "seiten": 4,
+   "gelesen": 4,
+   "doppelt": 0,
+   "vorlagen": [
+    "26/0941"
+   ],
+   "worum": "Die FDP-Fraktion bittet um Auskunft über Verluste, Planung, Haftung der Stadt, Sanierung und Universitätsmedizin am Klinikum.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Anlass",
+     "inhalt": "Nennt die Zahlungen der Stadt seit 2021 und die Beschlüsse vom 28. September 2026 zu Kreditrahmen und Bürgschaft."
+    },
+    {
+     "von": 2,
+     "bis": 2,
+     "thema": "Fragen zu Abschluss, Planung und Sicherheiten",
+     "inhalt": "Fragt nach dem Ergebnis 2025, der Prognose 2026, dem Bedarf bis 2030 und nach allen Bürgschaften."
+    },
+    {
+     "von": 3,
+     "bis": 3,
+     "thema": "Fragen zu Haftung und Sanierung",
+     "inhalt": "Fragt nach der Zusage für den Neubau, dem Schuldendienst, den Kreditlinien, dem Haftungsvolumen und den Maßnahmen seit 2018."
+    },
+    {
+     "von": 4,
+     "bis": 4,
+     "thema": "Fragen zu Haushalt, Universitätsmedizin und Land",
+     "inhalt": "Fragt nach dem Anteil am Fehlbetrag der Stadt, dem Geld des Landes für Forschung und Lehre und Gesprächen über eine Übernahme."
+    }
+   ]
+  },
+  {
+   "document_id": 158117,
+   "titel": "Anlage 4 - Entwurf Beschluss Gesellschafterversammlung",
+   "art": "Beschlussentwurf",
+   "urheber": "",
+   "stand": "",
+   "seiten": 3,
+   "gelesen": 3,
+   "doppelt": 0,
+   "vorlagen": [
+    "16/0070"
+   ],
+   "worum": "Entwurf des notariell zu beurkundenden Gesellschafterbeschlusses der Stadt Oldenburg als Alleingesellschafterin der Klinikum Oldenburg gGmbH zum Formwechsel in die Klinikum Oldenburg AöR (Anlage 4 zur Vorlage 16/0070).",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Formwechselbeschluss, Organübergang, Arbeitnehmerrechte und Kosten",
+     "inhalt": "Regelt den Formwechsel mit 5.000.000 € Stammkapital, die Amtskontinuität der Ratsvertreter bis 31.10.2016, den unveränderten Fortbestand von Arbeitsverträgen, Tarifbindung, VBL-Zusatzversorgung, Gemeinschaftsbetrieb mit der KMO GmbH und Betriebsrat sowie die Kostentragung durch das Klinikum."
+    }
+   ]
+  },
+  {
+   "document_id": 247941,
+   "titel": "Anhang 1 BV20 0053",
+   "art": "Beschlussvorlage (als Anlage beigefügt)",
+   "urheber": "Stadt Oldenburg, Amt für Controlling und Finanzen",
+   "stand": "2020-01-28",
+   "seiten": 3,
+   "gelesen": 3,
+   "doppelt": 0,
+   "vorlagen": [
+    "22/0348/2"
+   ],
+   "worum": "Abdruck der Beschlussvorlage 20/0053 vom 28.01.2020 zum Erweiterungsbau Ost und Perinatalzentrum am Klinikum Oldenburg (beigefügt als Anhang 1 zur Vorlage 22/0348/2), der Bedarf, Masterplan GEKO 2030, Kosten, Landesförderung und Finanzierung des Eigenanteils beschreibt.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Ausgangslage, Masterplan GEKO 2030, Kosten, Finanzierung und Risiken",
+     "inhalt": "Nennt Strukturdaten des Klinikums und den Sanierungsstau von über 200 Mio. €, beschreibt die vier Teilmaßnahmen des Masterplans GEKO 2030, beziffert Gesamtinvestition (rd. 249 Mio. €), Landesförderung (167 Mio. €) und Eigenanteil (ca. 82 Mio. €) und erläutert BCG-Restrukturierungsziele, Schuldendienst (4,5 Mio. €/Jahr), städtische Bürgschaften und Rücklagenbildung."
+    }
+   ]
+  },
+  {
+   "document_id": 249335,
+   "titel": "Anhang 1 BV20 0053",
+   "art": "Beschlussvorlage (als Anlage beigefügt)",
+   "urheber": "Stadt Oldenburg, Amt für Controlling und Finanzen",
+   "stand": "2020-01-28",
+   "seiten": 3,
+   "gelesen": 3,
+   "doppelt": 0,
+   "vorlagen": [
+    "22/0348/1"
+   ],
+   "worum": "Abdruck der Beschlussvorlage 20/0053 vom 28.01.2020 (Ausdruck vom 23.06.2022) zum Erweiterungsbau Ost und Perinatalzentrum, beigefügt als Anhang 1 zur Vorlage 22/0348/1 über die 116,5-Mio.-€-Ausfallbürgschaft.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Ausgangslage, Masterplan GEKO 2030, Kosten und Finanzierungsrisiken",
+     "inhalt": "Stellt Strukturdaten (832 Planbetten, rd. 38.000 stationäre Fälle, 21 Kliniken), den Sanierungsstau von über 200 Mio. €, das Bauprojekt GEKO 2030 mit rd. 249 Mio. € Investitionsvolumen (167 Mio. € Landeszuschuss, ca. 82 Mio. € Eigenanteil) sowie BCG-Ertragsziele, 4,5 Mio. € jährlichen Schuldendienst und städtische Bürgschafts- und Zwischenfinanzierungsoptionen dar."
+    }
+   ]
+  },
+  {
+   "document_id": 241569,
+   "titel": "A1 ÄnderungssatzungAöR (Dez 2021)",
+   "art": "Änderungssatzung (Entwurf)",
+   "urheber": "Stadt Oldenburg (Oldb)",
+   "stand": "2021-12",
+   "seiten": 2,
+   "gelesen": 2,
+   "doppelt": 0,
+   "vorlagen": [
+    "21/0792"
+   ],
+   "worum": "Entwurf der Änderungssatzung zur Satzung der Klinikum Oldenburg AöR mit Wirkung zum 01.01.2022 (Anlage 1 zur Vorlage 21/0792) zur Übertragung von Teilaufgaben des kommunalen Rettungsdienstes, zu Videokonferenz-Sitzungen des Verwaltungsrats und zur längeren Jahresabschlussfrist.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Übertragung von Rettungsdienst-Teilaufgaben, Weisungsrecht, Videokonferenzen und Jahresabschlussfrist",
+     "inhalt": "Überträgt ärztliche Leistungen (ohne Ärztlichen Leiter Rettungsdienst) sowie Arznei- und Betäubungsmittelversorgung/-überwachung im kommunalen Rettungsdienst auf das Klinikum, erweitert das Weisungsrecht des Rates auf Rettungsdienst-Zweckvereinbarungen, regelt Videokonferenzen bei epidemischen Lagen und verlängert die Jahresabschluss-Vorlagefrist auf sechs Monate."
+    }
+   ]
+  },
+  {
+   "document_id": 242636,
+   "titel": "A1 ÄnderungssatzungAöR final (Dez 2021)",
+   "art": "Änderungssatzung (Endfassung)",
+   "urheber": "Stadt Oldenburg (Oldb)",
+   "stand": "2021-12",
+   "seiten": 2,
+   "gelesen": 2,
+   "doppelt": 0,
+   "vorlagen": [
+    "21/0792/1"
+   ],
+   "worum": "Aktualisierte Endfassung der Änderungssatzung zur Satzung der Klinikum Oldenburg AöR zum 01.01.2022 (Anlage 1 zur Vorlage 21/0792/1), die neben den Rettungsdienst-Teilaufgaben und der sechsmonatigen Jahresabschlussfrist die Videokonferenzklausel an das geänderte NKomVG vom 07.12.2021 anpasst.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Endfassung der Satzungsänderungen zum 01.01.2022",
+     "inhalt": "Übernimmt die Übertragung der Rettungsdienst-Teilaufgaben (§ 2 Abs. 1 und 4), die Erweiterung des Ratsweisungsrechts (§ 8 Abs. 2 p und Abs. 6) und die sechsmonatige Jahresabschlussfrist (§ 11 Abs. 2) und präzisiert § 9 Abs. 3 zu Videokonferenzen gemäß dem am 07.12.2021 geänderten NKomVG."
+    }
+   ]
+  },
+  {
+   "document_id": 124865,
+   "titel": "AnlageTOP8.2",
+   "art": "Scan/Bildanlage",
+   "urheber": "",
+   "stand": "",
+   "seiten": 1,
+   "gelesen": 0,
+   "doppelt": 0,
+   "vorlagen": [
+    "13/0632"
+   ],
+   "worum": "Einseitige Bildanlage zur Berichtsvorlage 13/0632 über die Parksituation beim Klinikum Oldenburg (Anfrage der Arbeitsgemeinschaft Stadtoldenburger Bürgervereine vom 28.08.2013 für den Verkehrsausschuss am 16.09.2013).",
+   "gliederung": []
+  },
+  {
+   "document_id": 180855,
+   "titel": "Antrag FDP",
+   "art": "Fraktionsantrag",
+   "urheber": "FDP-Fraktion im Rat der Stadt Oldenburg",
+   "stand": "2017-10-20",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "17/0863"
+   ],
+   "worum": "Antrag der FDP-Ratsfraktion vom 20.10.2017 an den Verkehrsausschuss (Vorlage 17/0863), die geplante Verbindungsstraße von der Cloppenburger Straße zum Klinikum nach Dr. med. Elise Troschel zu benennen.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Antrag auf Straßenbenennung nach Dr. med. Elise Troschel",
+     "inhalt": "Beantragt die Benennung der geplanten Verbindungsstraße von der Cloppenburger Straße zum Klinikum nach Dr. med. Elise Troschel, verweist auf einen Artikel aus dem Deutschen Ärzteblatt vom 21.06.1969 und das einstimmige Votum des Bürgervereins Kreyenbrück und Bümmerstede e.V."
+    }
+   ]
+  },
+  {
+   "document_id": 193839,
+   "titel": "Anlage 1 - Entwurf der Satzung",
+   "art": "Änderungssatzung (Entwurf)",
+   "urheber": "Stadt Oldenburg (Oldb)",
+   "stand": "2018-10-22",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "18/0723"
+   ],
+   "worum": "Entwurf der Änderungssatzung zur Satzung der Klinikum Oldenburg AöR für die Ratssitzung am 22.10.2018 (Anlage 1 zur Vorlage 18/0723), der die Bestelldauer und Beschlussfassung des Vorstands flexibilisiert und das Weisungsrecht des Rates ausweitet.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Änderungen der §§ 6 Abs. 3, 6 Abs. 9 und 8 Abs. 6 sowie Inkrafttreten",
+     "inhalt": "Ändert die Amtszeit des Vorstands auf bis zu fünf Jahre, erlaubt abweichende Stimmrechtsregelungen im Vorstand per Geschäftsordnung und erweitert das Weisungsrecht des Rates gegenüber entsandten Verwaltungsratsmitgliedern um die Geschäftsordnung des Vorstands."
+    }
+   ]
+  },
+  {
+   "document_id": 199001,
+   "titel": "Anlage - Antrag der Fraktion Bündnis 90/Die Grünen vom 22.01.2019",
+   "art": "Fraktionsantrag / Anfrage",
+   "urheber": "Ratsfraktion BÜNDNIS 90/DIE GRÜNEN",
+   "stand": "2019-01-22",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "19/0078"
+   ],
+   "worum": "Antrag der Ratsfraktion BÜNDNIS 90/DIE GRÜNEN vom 22.01.2019 an den Ausschuss für Finanzen und Beteiligungen (Anlage zur Vorlage 19/0078) mit fünf Fragen zur geplanten Schließung des Bewegungsbads im Klinikum zum 30.04.2019.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Fragenkatalog zur geplanten Schließung des Bewegungsbads",
+     "inhalt": "Fragt nach Gründen für die laut NWZ zum 30.04.2019 geplante Schließung, nach Auslastung und Nutzergruppen, Sanierungsbedarf und -kosten, einem möglichen Weiterbetrieb durch die BBGO sowie Ersatz-Wasserzeiten etwa für die Rheuma-Liga und das Kinderschwimmen."
+    }
+   ]
+  },
+  {
+   "document_id": 279464,
+   "titel": "Lageplan",
+   "art": "Technischer Lageplan (Bauentwurf)",
+   "urheber": "Stadt Oldenburg, Amt für Verkehr und Straßenbau, Fachdienst Tiefbau",
+   "stand": "2024-07-12",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "24/0436"
+   ],
+   "worum": "Bauentwurf-Lageplan (Blatt 2 von 2, Maßstab 1:250, Stand 12.07.2024) zur Vorlage 24/0436 für den Neubau der Verbindungsstraße zwischen Cloppenburger Straße und Klinikum Oldenburg (An den Voßbergen) mit Markierung von Baum Nr. 1 und den Bauabschnitten.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Bauentwurf Lageplan Verbindungsstraße Cloppenburger Straße – An den Voßbergen (Blatt 2 von 2)",
+     "inhalt": "Zeigt den Trassenverlauf der Verbindungsstraße mit 1. und 2. Bauabschnitt, Einmündungen Cloppenburger Straße, An den Voßbergen, Münnichstraße und Am Pulverturm (Fahrradroute Süd), angrenzende Bebauung (ALDI, Haus 3 und 4 mit je 12 WE), Umbau von Nebenanlagen durch Stadt und Investor sowie Baum Nr. 1 und Legendensymbole."
+    }
+   ]
+  },
+  {
+   "document_id": 316943,
+   "titel": "Übersicht der Bürgschaften für das Klinikum am 30.09.2026",
+   "art": "Tabelle",
+   "urheber": "Stadt Oldenburg",
+   "stand": "2026-09-30",
+   "seiten": 1,
+   "gelesen": 1,
+   "doppelt": 0,
+   "vorlagen": [
+    "26/0941"
+   ],
+   "worum": "Tabelle aller Darlehen und Kredite des Klinikums, für die die Stadt bürgt, mit Laufzeit und jährlichen Raten, dazu der Kreditrahmen der Stadt.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Bürgschaften und Kreditrahmen",
+     "inhalt": "14 verbürgte Darlehen und Kredite mit einem Bestand von 161,2 Mio. €, dazu der Kreditrahmen der Stadt von 40 Mio. €."
+    }
+   ]
+  }
+ ],
+ "debatten": [
+  {
+   "ksinr": 4640,
+   "top": "10",
+   "punkt": "Ö 10",
+   "seite": 9,
+   "datum": "2026-09-02",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Klinikum Oldenburg AöR (KOL): Ausfallbürgschaft der Stadt Oldenburg (Oldb) für ein Darlehen über 13,5 Mio. €",
+   "beitraege": 9,
+   "worum": "Der Ausschuss empfahl einstimmig eine 100-prozentige modifizierte Ausfallbürgschaft und Patronatserklärung für ein neues Darlehen des Klinikums über 13,5 Mio. € für Infrastrukturinvestitionen.",
+   "positionen": [
+    {
+     "fraktion": "Klinikum Oldenburg",
+     "satz": "Der Vorstand bezifferte die Investitionen auf 25,3 Mio. € bei 3,9 Mio. € jährlichem Landeszuschuss 2024 bis 2026, erwartete keine Bürgschaftsinanspruchnahme und verwies perspektivisch auf den Universitätsklinikum-Status sowie die Bundesvorhaltefinanzierung."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion fragte nach dem Risiko einer Inanspruchnahme, betonte die Bedeutung des Klinikums und bezeichnete den Beschluss als alternativlos."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Die Gruppe verwies auf die zusätzliche Patronatserklärung sowie die ab 2027 laufende zehnjährige Tilgung und bat um Auskunft zur künftigen Entwicklung."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion verwies auf die NKomVG-Novelle zur Pflichtprüfung der wirtschaftlichen Lage vor Bürgschaftsübernahmen und stimmte zu."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung bestätigte die Dokumentationspflicht gegenüber der Kommunalaufsicht, verwies auf die 100-prozentige Trägerschaft und die vorgelagerte Patronatserklärung."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion betonte, die Verwaltung lege nur überzeugende Bürgschaften vor, und hob die große Bedeutung der Infrastrukturinvestitionen hervor."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 4603,
+   "top": "10",
+   "punkt": "Ö 10",
+   "seite": 19,
+   "datum": "2026-02-19",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Neubauvorhaben für die Universitätsmedizin Oldenburg (UMO) im Technologiepark – Planungsstand",
+   "beitraege": 14,
+   "worum": "Das Staatliche Baumanagement Region Nord-West informierte den Ausschuss über den Planungsstand für den über 200 Mio. € teuren Neubau der Universitätsmedizin Oldenburg im Technologiepark.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung begrüßte die verbindliche Landeszusage zum Ausbau der Studienplätze und verwies auf den zusätzlichen Raumbedarf, den das Staatliche Baumanagement decken werde."
+    },
+    {
+     "fraktion": "Staatliches Baumanagement Region Nord-West",
+     "satz": "Die Behörde bezifferte das Gesamtvolumen nach dem dritten Bauabschnitt auf über 200 Mio. €, nannte 250 Studierende pro Semester sowie 600 bis 700 gleichzeitig am Campus und bestätigte enge Abstimmung mit Lehrenden sowie berechnete Photovoltaik-Standorte."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion fragte nach der äußeren Gestaltung wissenschaftlicher Gebäude und dem vorgesehenen Standort der Photovoltaikanlagen auf einem niedrigeren Gebäudeteil."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion erkundigte sich nach der erwarteten Zahl der Arbeitsplätze und Studierenden."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die Fraktion fragte nach der Einbindung künftiger Nutzer bei Raumzuschnitten sowie nach der Höhe und Aufteilung der Baukosten nach dem dritten Bauabschnitt."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion begrüßte den Projektstart und die Synergien mit dem Helmholtz-Institut und klärte ab, ob der Neubau über die bisher beschlossenen 200 Plätze hinaus bereits auf 250 Studienplätze ausgelegt werde."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4457,
+   "top": "11.3",
+   "punkt": "Ö 11.3",
+   "seite": 11,
+   "datum": "2025-11-03",
+   "gremium": "Ausschuss für Wirtschaftsförderung, Digitalisierung und internationale Zusammenarbeit",
+   "titel": "Cybersicherheit und Resilienz gegen Cyberkriminalität in der Stadtverwaltung sowie städtischen Gesellschaften (inklusive Klinikum Oldenburg AöR)",
+   "beitraege": 3,
+   "worum": "Der Ausschuss nahm auf Berichtsantrag der FDP einen Bericht zur Cybersicherheit von Stadtverwaltung und städtischen Gesellschaften einschließlich des Klinikums zur Kenntnis.",
+   "positionen": [
+    {
+     "fraktion": "FDP",
+     "satz": "Die Fraktion fragte nach regelmäßigen IT-Sicherheitsberichten, einheitlichen Systemen und einer Not-Shutdown-Funktion der Gesellschaften und verwies auf unvollständige Auskünfte an die Verwaltung."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Oberbürgermeister verwies auf die Eigenständigkeit der städtischen Gesellschaften und sprach sich gegen eine unnötige Veröffentlichung schutzbedürftiger IT-Sicherheitsinformationen aus."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4552,
+   "top": "7",
+   "punkt": "Ö 7",
+   "seite": 6,
+   "datum": "2025-06-30",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Entwicklung der Universitätsmedizin am Klinikum Oldenburg AöR (KOL)",
+   "beitraege": 18,
+   "worum": "Der Ausschuss empfahl einstimmig die Rahmenvereinbarung zur Universitätsmedizin Oldenburg, die geänderte Satzung sowie den Antrag auf Führung des Titels Universitätsklinikum.",
+   "positionen": [
+    {
+     "fraktion": "Klinikum Oldenburg AöR",
+     "satz": "Die Vorstände erläuterten 35 Leistungsgruppen, den Wechsel zum Modell aus Universitätsklinikum und drei Kooperationskrankenhäusern, den Verbleib von etwa 75 Prozent der Landesmittel am Klinikum sowie das Wirksamwerden erst nach Titelverleihung."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion begrüßte den Titel Universitätsklinikum insgesamt, bemängelte aber späte Ratsbeteiligung, unklare Finanzfolgen und Vetorechte und fragte nach Defizitabbau, wohnortnaher Versorgung und Auswirkungen auf umliegende Kliniken."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Oberbürgermeister und Stadtkämmerin warnten vor Personalverlust ohne Beschluss am 30. Juni, nannten Vetorechte unvermeidbar, trennten die allgemeine Finanzlage von der Universitätsmedizin und verwiesen auf die anschließende Satzungsanpassung."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion lobte die Verhandlungen zur Rahmenvereinbarung und wertete den Verzicht auf Unentgeltlichkeit sowie mehr Ausbildungsplätze als wichtigen Schritt für die Region."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Die Fraktion sah die Ernennung zum Universitätsklinikum als nächsten logischen Schritt und konnte Finanzsorgen nicht teilen, da der Wegfall der Unentgeltlichkeit mehr Mittel bringe."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion sah ebenfalls einen Gewinn für die Region und fragte, welcher Anteil der vom Land Niedersachsen zugewiesenen Mittel am Standort Klinikum verbleibe."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die Fraktion fragte nach den konkret an das Klinikum abgegebenen Entscheidungsbefugnissen und ließ sich die neu angestrebte Trägerstruktur erläutern."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 4300,
+   "top": "11.9",
+   "punkt": "Ö 11.9",
+   "seite": 33,
+   "datum": "2024-12-16",
+   "gremium": "Rat",
+   "titel": "Überplanmäßige Eigenkapitalstärkung für die Klinikum Oldenburg AöR (9,0 Mio. €)",
+   "beitraege": 6,
+   "worum": "Der Rat beschloss eine überplanmäßige Eigenkapitalstärkung von 9,0 Mio. € für das Klinikum Oldenburg bei elf Enthaltungen von CDU und Für Oldenburg.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion nannte die Eigenkapitalstärkung alternativlos für die Daseinsvorsorge und führte die Lücke auf unzureichende Unterstützung durch Bund und Land zurück."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Die Fraktion lobte die fachliche Aufstellung des Klinikums, stimmte der Eigenkapitalstärkung zu, kritisierte das Land und sprach sich für ein Klagerecht gegen das Land aus."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion kündigte Enthaltung an, weil die finanzielle Entwicklung so nicht weitergehen dürfe und neben Bund und Land auch das Klinikum selbst gefordert sei."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion stand uneingeschränkt hinter dem Klinikum, verwies auf nicht kostendeckende Gegenfinanzierung sowie regionale Versorgung und erhoffte Verbesserungen durch die Krankenhausreform."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Die Gruppe kündigte Enthaltung an, weil wiederholte Eigenkapitalstärkungen keine Verbesserung gebracht hätten und strukturelle Änderungen nötig seien."
+    }
+   ],
+   "ergebnis": "einstimmig bei elf Enthaltungen beschlossen"
+  },
+  {
+   "ksinr": 4309,
+   "top": "17",
+   "punkt": "Ö 17",
+   "seite": 9,
+   "datum": "2024-12-04",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Überplanmäßige Eigenkapitalstärkung für das Klinikum Oldenburg AöR (9,0 Mio. €)",
+   "beitraege": 14,
+   "worum": "Der Ausschuss empfahl gegen die Stimmen der CDU eine überplanmäßige Eigenkapitalstärkung von 9,0 Mio. € für das Klinikum Oldenburg im Dezember 2024.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion lehnte die Vorlage ab, bemängelte ausbleibende Verbesserungen trotz mehrjähriger Hilfen, sah Landesfinanzierung nur als einen Faktor und forderte sinkende städtische Zuschüsse."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Die Fraktion sah die Beschlussfassung kritisch, machte unzureichende Landesfinanzierung mitverantwortlich und warnte, eine Ablehnung sende falsche Signale."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion bezeichnete die Eigenkapitalstärkung als alternativlos und fragte nach der Lage anderer Krankenhäuser, den Gründen hoher Materialkosten sowie dem Zeitpunkt künftiger Gewinne."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion verwies auf chronische Unterfinanzierung, sicherte weitere finanzielle Unterstützung bei Bedarf zu und hoffte nach dem Verzicht auf eine Landesklage auf eine Beteiligung des Landes."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Die Gruppe signalisierte grundsätzliche Unterstützung für das Klinikum, kritisierte jedoch den stetig wachsenden Finanzbedarf."
+    },
+    {
+     "fraktion": "Klinikum Oldenburg AöR",
+     "satz": "Der Vorstandsvorsitzende begründete das Defizit mit einem schwachen dritten Quartal und höherem Materialbedarf, verwies auf fünf Prozent geplante Mehrleistung und stellte Gewinne ab 2028 bei gesetzlicher Bundeskompensation in Aussicht."
+    }
+   ],
+   "ergebnis": "mehrheitlich bei zwei Gegenstimmen beschlossen"
+  },
+  {
+   "ksinr": 4206,
+   "top": "11",
+   "punkt": "Ö 11",
+   "seite": 15,
+   "datum": "2024-09-12",
+   "gremium": "Ausschuss für Stadtgrün, Umwelt und Klima",
+   "titel": "Neubau Verbindungsstraße Cloppenburger Straße und Klinikum Oldenburg: Baumfällung",
+   "beitraege": 1,
+   "worum": "Der Ausschuss nahm einen Bericht über eine Baumfällung beim Neubau der Verbindungsstraße zwischen Cloppenburger Straße und Klinikum Oldenburg zur Kenntnis.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion bemängelte das Fehlen des gefällten Baums im Bebauungsplan, forderte eine vollständige Auflistung aller betroffenen Bäume und kündigte an, dies im Stadtplanungsausschuss einzubringen."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4105,
+   "top": "9.11",
+   "punkt": "Ö 9.11",
+   "seite": 18,
+   "datum": "2023-12-18",
+   "gremium": "Rat",
+   "titel": "Überplanmäßige Eigenkapitalstärkung für das Klinikum Oldenburg AöR (7,3 Mio. €)",
+   "beitraege": 4,
+   "worum": "Der Rat beschloss die überplanmäßige Eigenkapitalstärkung über 7,3 Mio. € für das Klinikum und debattierte über Landesfinanzierung, Beteiligung der Landkreise und eine mögliche Klage gegen das Land.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion stand uneingeschränkt hinter dem Klinikum, forderte eine Prüfung zur Beteiligung der Landkreise und wollte statt Eigenkapitalstärkungen mit Abschreibungsfolgen künftig auch einen Verlustausgleich prüfen."
+    },
+    {
+     "fraktion": "DIE LINKE.",
+     "satz": "Die Fraktion sah die Ursachen in der Gesundheitspolitik und fehlender Landesfinanzierung, stimmte der Eigenkapitalstärkung zu und war offen für eine Diskussion über künftigen Verlustausgleich."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion verwies auf einen beantragten Prüfauftrag für eine Klage gegen das Land nach dem Vorbild von 1981, um Landesverpflichtungen notfalls einzuklagen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Oberbürgermeister nannte die unzureichende Krankenhausfinanzierung ein grundsätzliches Problem und betonte, Eigenkapitalstärkungen seien kein Instrument für die Ewigkeit."
+    }
+   ],
+   "ergebnis": "mehrheitlich bei einer Gegenstimme und einer Enthaltung beschlossen"
+  },
+  {
+   "ksinr": 4136,
+   "top": "19",
+   "punkt": "Ö 19",
+   "seite": 11,
+   "datum": "2023-12-06",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Überplanmäßige Eigenkapitalstärkung für das Klinikum Oldenburg AöR (7,3 Mio. €)",
+   "beitraege": 2,
+   "worum": "Der Ausschuss empfahl einstimmig eine überplanmäßige Eigenkapitalstärkung von 7,3 Mio. € für das Klinikum Oldenburg im Dezember 2023.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion erkundigte sich, ob die bislang ausgebliebenen, eingeplanten Landesmittel noch an das Klinikum fließen würden, und stimmte zu."
+    },
+    {
+     "fraktion": "Klinikum Oldenburg AöR",
+     "satz": "Der Vorstandsvorsitzende berichtete über ausgebliebene, schriftlich zugesagte 3 Mio. € Landesmittel im Jahr 2023, mit deren Zahlung nun im Wirtschaftsplan 2024 gerechnet werde."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 4089,
+   "top": "6.9",
+   "punkt": "Ö 6.9",
+   "seite": 13,
+   "datum": "2023-06-26",
+   "gremium": "Rat",
+   "titel": "Ausfallbürgschaft der Stadt Oldenburg (Oldb) für ein von der Klinikum Oldenburg AöR neu aufzunehmendes Darlehen bis zu 7,021 Mio. €",
+   "beitraege": 5,
+   "worum": "Der Rat beschloss eine unbefristete Ausfallbürgschaft und Patronatserklärung für ein neues Darlehen des Klinikums über bis zu 7,021 Mio. €.",
+   "positionen": [
+    {
+     "fraktion": "Piratenpartei",
+     "satz": "Die Partei kritisierte die Vielzahl städtischer Bürgschaften, behauptete, das Klinikum könne bestehende Darlehen nicht bedienen, und forderte zunächst eine Prüfung der Vorgänge im Klinikum."
+    },
+    {
+     "fraktion": "DIE LINKE.",
+     "satz": "Die Fraktion widersprach der Kritik, sah das Klinikum auf einem guten Weg der Krisenbewältigung und hielt die Absicherung bereits beschlossener Modernisierungsinvestitionen für geboten."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Oberbürgermeister wies die Behauptung der Zahlungsunfähigkeit scharf zurück und stellte klar, es handle sich um eine Sicherungsleistung für die Banken zur Absicherung anstehender Investitionen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion kritisierte den Redebeitrag der Piratenpartei gegen die Bürgschaft."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion bezeichnete das Klinikum als eine der wichtigsten städtischen Aufgaben und machte die seit Jahrzehnten unzureichende Landesinvestitionsförderung für die Finanzierungslücken verantwortlich."
+    }
+   ],
+   "ergebnis": "mehrheitlich bei sieben Enthaltungen und einer Gegenstimme beschlossen"
+  },
+  {
+   "ksinr": 3998,
+   "top": "3.1",
+   "punkt": "Ö 3.1",
+   "seite": 3,
+   "datum": "2022-08-29",
+   "gremium": "Rat",
+   "titel": "Klinikum Oldenburg AöR (KOL): Entfristung der Ausfallbürgschaft für ein Darlehen über 116,5 Mio. €",
+   "beitraege": 5,
+   "worum": "Der Rat hob die Befristung der am 27.06.2022 beschlossenen Ausfallbürgschaft über 116,5 Mio. € für das Klinik-Neubaudarlehen auf, um sie dem Wortlaut des Kreditvertrags anzupassen.",
+   "positionen": [
+    {
+     "fraktion": "Piratenpartei",
+     "satz": "Die Partei hinterfragte die kurzfristige Befassung und ließ sich die Auswirkungen sowie die Notwendigkeit der Entfristung für die Banken erläutern."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Stadtkämmerin begründete die Entfristung als formelle Anpassung an den Kreditvertrag zur Vermeidung gefährdeter Auszahlungen und Strafzahlungen und betonte den Akzessorietätsgrundsatz sowie den Vorrang der Patronatserklärung."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion bekräftigte die rechtlichen Erläuterungen der Stadtkämmerin anhand eines Beispiels."
+    }
+   ],
+   "ergebnis": "mehrheitlich bei sechs Enthaltungen beschlossen"
+  },
+  {
+   "ksinr": 3879,
+   "top": "7.6",
+   "punkt": "Ö 7.6",
+   "seite": 9,
+   "datum": "2022-06-27",
+   "gremium": "Rat",
+   "titel": "Klinikum Oldenburg AöR (KOL): Ausweitung des Betrauungsakts (gemeinsam beraten mit TOP 7.7 Ausfallbürgschaft 116,5 Mio. €)",
+   "beitraege": 6,
+   "worum": "Der Rat beriet gemeinsam die Verlängerung des Betrauungsakts bis 2052 und die 116,5-Mio.-€-Ausfallbürgschaft samt Patronatserklärung für den Klinik-Neubau.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Oberbürgermeister bezifferte die Gesamtkosten inklusive Risikozuschlag auf rund 346 Mio. € bei 145 Mio. € Landesbescheid, verwies auf knapp 7 Mio. € Schuldendienst ab 2027 und forderte stärkere Landesfinanzierung für Maximalversorger und Medizinstudiengang."
+    },
+    {
+     "fraktion": "DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe kritisierte renditeorientierte Krankenhauspolitik, lobte die Krisenbewältigung, bekannte sich klar zum öffentlichen Klinikum ohne Privatisierung und stimmte zu."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion würdigte den Neubau als Chance für moderne Medizin, sah aber ein nicht klar überschaubares Haushaltsrisiko bei angespannter Kliniklage und ließ daher eine freie Abstimmung zu."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Die Gruppe stimmte der Ausfallbürgschaft aus Überzeugung zu, weil sie nach Abwägung von Finanzstabilität und Investitionsbedarf für die Zukunftsfähigkeit des Klinikums nötig sei."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion bezeichnete Neubau und Bürgschaft als Meilenstein, beklagte fehlendes finanzielles Engagement von Umlandkommunen und Land und forderte Anerkennung und Finanzierung der Universitätsmedizin sowie bessere Pflegebedingungen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion bekannte sich eindeutig zum öffentlichen Klinikum, begrüßte die Vertragsverlängerung von Vorstand Schoppik, forderte dauerhafte Landesfinanzierung des Medizinstudiengangs und fragte nach Alternativen zu Enthaltungen oder Gegenstimmen."
+    }
+   ],
+   "ergebnis": "TOP 7.6 einstimmig beschlossen (TOP 7.7 mehrheitlich bei sechs Enthaltungen beschlossen)"
+  },
+  {
+   "ksinr": 3923,
+   "top": "9",
+   "punkt": "Ö 9",
+   "seite": 8,
+   "datum": "2022-06-01",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Klinikum Oldenburg AöR (KOL): Ausweitung des Betrauungsakts",
+   "beitraege": 22,
+   "worum": "Der Ausschuss beriet gemeinsam mit TOP 10 die Verlängerung des Betrauungsakts bis Ende 2052 und die Bürgschaften für die Konsortialfinanzierung des Klinik-Neubaus.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Stadtkämmerin und Fachverwaltung erklärten, ohne Ausfallbürgschaft und Patronatserklärung sei keine Bankfinanzierung möglich, bezifferten das Bürgschaftsrisiko auf rund 180 Mio. € und betonten, ein Beschluss gebe Rückenwind für die Bankverhandlungen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion stellte sich nicht gegen das Projekt, warnte aber vor extremen Haushaltsrisiken, fragte nach dem Stand der Baukostenschätzung, forderte eine Einnahmen- und Ausgabenübersicht und beantragte erfolglos, die Vorlagen als behandelt gelten zu lassen."
+    },
+    {
+     "fraktion": "Klinikum Oldenburg AöR",
+     "satz": "Der Vorstandsvorsitzende bestätigte den laufenden Kostenrahmen und die Belastbarkeit mündlicher Zusagen aus dem Sozialministerium und sagte ergänzende Informationen für die Ratssitzung zu."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion kritisierte den Umgang des Landes mit Kommunen und fehlende schriftliche Förderzusagen, hielt den Neubau aber für unverzichtbar und hoffte auf stärkere Landesunterstützung in der nächsten Legislaturperiode."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion bemängelte die seit Jahren unvollständige Landesfinanzierung, sah keine Alternative zum Neubau für den Universitätsstandort und forderte ein deutliches Signal hinter den Planungen."
+    },
+    {
+     "fraktion": "DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe erkannte die Notwendigkeit des Beschlusses an, sah alle wesentlichen Informationen als bekannt an und bevorzugte einen sofortigen Beschluss als Signal an das Klinikum."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen (CDU-Behandelt-Antrag abgelehnt)"
+  },
+  {
+   "ksinr": 3923,
+   "top": "10",
+   "punkt": "Ö 10",
+   "seite": 8,
+   "datum": "2022-06-01",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Klinikum Oldenburg AöR (KOL): Ausfallbürgschaft für ein Darlehen in Höhe von 116,5 Mio. €",
+   "beitraege": 1,
+   "worum": "Der Ausschuss empfahl nach Ablehnung eines CDU-Behandelt-Antrags eine bis 2052 befristete Ausfallbürgschaft über bis zu 116,5 Mio. €, eine 75,3-Mio.-€-Zusicherung und eine Patronatserklärung für den Erweiterungs- und Neubau.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Der Ausschussvorsitzende leitete die Abstimmung über den CDU-Behandelt-Antrag und anschließend über die Beschlussvorlage zur 116,5-Mio.-€-Ausfallbürgschaft."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion hatte unter dem vorangehenden Punkt beantragt, auch diese Vorlage als behandelt gelten zu lassen, unterlag damit jedoch."
+    }
+   ],
+   "ergebnis": "mehrheitlich bei zwei Enthaltungen beschlossen (CDU-Behandelt-Antrag abgelehnt)"
+  },
+  {
+   "ksinr": 3874,
+   "top": "11.4",
+   "punkt": "Ö 11.4",
+   "seite": 23,
+   "datum": "2022-05-30",
+   "gremium": "Rat",
+   "titel": "Klinikum Oldenburg AöR (KOL) – Übernahme einer Ausfallbürgschaft für ein Betriebsmitteldarlehen",
+   "beitraege": 2,
+   "worum": "Der Rat beschloss einstimmig eine unbefristete Ausfallbürgschaft über 10 Mio. € für ein Betriebsmitteldarlehen der Klinikum Oldenburg AöR.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion bekannte sich zum städtischen Klinikum, lobte die Informationslage und hoffte, die Bürgschaften blieben unbeansprucht."
+    },
+    {
+     "fraktion": "DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe sah nach mehreren Krisen eine positive Tendenz, lehnte Privatisierungsbestrebungen ab und hob das öffentliche Klinikum positiv hervor."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 3909,
+   "top": "10",
+   "punkt": "Ö 10",
+   "seite": 5,
+   "datum": "2022-02-02",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Bericht zur Änderung der Satzung der Klinikum Oldenburg (KOL) Anstalt des öffentlichen Rechts",
+   "beitraege": 1,
+   "worum": "Stadtkämmerin Dr. Figura berichtete über die nachträgliche Heilung eines Veröffentlichungsfehlers bei der Ende 2021 beschlossenen Satzungsänderung des Klinikums.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Stadtkämmerin berichtete über Probleme bei der Veröffentlichung im Amtsblatt und das anschließende Heilungsverfahren zum rückwirkenden Inkrafttreten ab 01.01.2022."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 3766,
+   "top": "28",
+   "punkt": "Ö 28",
+   "seite": 18,
+   "datum": "2021-12-01",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Änderung der Satzung der Klinikum Oldenburg (KOL) Anstalt des öffentlichen Rechts",
+   "beitraege": 1,
+   "worum": "Der Ausschuss empfahl eine Satzungsänderung und eine Vereinbarung zur Teilaufgabenübertragung im Rettungsdienst an die Klinikum Oldenburg AöR.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Stadtkämmerin erläuterte, dass die Teilaufgabenübertragung im Rettungsdienst bereits im Zuge der Umwandlung des Klinikums hätte erfolgen müssen."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 3739,
+   "top": "9",
+   "punkt": "Ö 9",
+   "seite": 6,
+   "datum": "2021-09-01",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Ausfallbürgschaft der Stadt Oldenburg für ein Darlehen des Klinikums Oldenburg bis zu 9,4 Mio. €",
+   "beitraege": 4,
+   "worum": "Der Ausschuss empfahl eine unbefristete städtische Ausfallbürgschaft über bis zu 9,4 Mio. € für ein Investitionsdarlehen der Klinikum Oldenburg AöR bei der DKB.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion bat den Klinikvorstand um eine Erläuterung der Beschlussvorlage zur Ausfallbürgschaft."
+    },
+    {
+     "fraktion": "Klinikum Oldenburg AöR",
+     "satz": "Der Vorstandsvorsitzende wertete das eigene Investitionsdarlehen bei der DKB als Zeichen wirtschaftlicher Fortschritte und als Testlauf für die Eigenmittel zum Erweiterungsbau."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Der Ausschussvorsitzende fragte nach, bei welcher Bank das Darlehensangebot abgeschlossen worden sei."
+    }
+   ],
+   "ergebnis": "mehrheitlich bei einer Enthaltung beschlossen"
+  },
+  {
+   "ksinr": 3703,
+   "top": "8.1",
+   "punkt": "Ö 8.1",
+   "seite": 8,
+   "datum": "2021-01-25",
+   "gremium": "Rat",
+   "titel": "Klinikum Oldenburg AöR (KOL) – Absicherung von Investitionsvorhaben, Bürgschaften und Verlängerung des Liquiditätsrahmens",
+   "beitraege": 5,
+   "worum": "Der Rat beschloss einstimmig das Finanzpaket aus 35,8 Mio. € Investitionsabsicherung, verlängertem Liquiditätskredit und unbefristeten Ausfallbürgschaften über rund 18,73 Mio. €.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Oberbürgermeister lobte die Zusammenarbeit von Rat, Vorstand und Belegschaft in der Pandemie, begründete die finanzielle Absicherung und zeigte sich optimistisch für die Zukunft des Klinikums."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion bekannte sich ausdrücklich zum kommunalen Klinikum und dankte den Beschäftigten für ihre Arbeit."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion betonte, Sachlichkeit und Transparenz des Klinikums hätten hohes Vertrauen geschaffen, und dankte den Beschäftigten."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe unterstrich die Bedeutung eines kommunalen Klinikums und begrüßte, dass eine Privatisierung abgewendet und ein zukunftsträchtiger Weg eingeschlagen worden sei."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion stärkte dem Klinikum wegen seiner regionalen Bedeutung und der vielversprechenden Restrukturierungsergebnisse finanziell den Rücken."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 3683,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 4,
+   "datum": "2021-01-20",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Klinikum Oldenburg AöR (KOL) – Absicherung von Investitionsvorhaben, Bürgschaften und Verlängerung des Liquiditätsrahmens",
+   "beitraege": 13,
+   "worum": "Der Ausschuss beriet die aktuelle Corona- und Finanzlage des Klinikums sowie ein umfangreiches städtisches Absicherungs-, Kredit- und Bürgschaftspaket.",
+   "positionen": [
+    {
+     "fraktion": "Klinikum Oldenburg AöR (KOL)",
+     "satz": "Die Vorstände berichteten über das Corona-Notfallprogramm, 618 geimpfte Mitarbeitende und die wirtschaftliche Lage des Klinikums."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Oberbürgermeister informierte über Impfstoffengpässe, sah den Erweiterungsbau Ost und das Perinatalzentrum auf gutem Weg und dankte dem Ausschuss für die Unterstützung."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion dankte den Vorständen und den Ausschussmitgliedern für die Zusammenarbeit nach schwierigen Jahren und stimmte dem Paket zu."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe erinnerte an frühere Vorbehalte und Privatisierungsdebatten, sah den eingeschlagenen Weg bestätigt und fragte nach dem Impfstart weiterer Personalgruppen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion lobte die Vorstandsarbeit, bekräftigte die Richtigkeit des eingeschlagenen Wegs und sicherte dem Klinikum weitere volle Unterstützung zu."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion stand hinter dem Klinikum, betonte das Vertrauen durch regelmäßige Vorstandsberichte im Ausschuss und fragte nach dem Impfzentrum in der Weser-Ems-Halle."
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Die Fraktion schloss sich dem Lob an, erklärte, das Klinikum habe sich das Vertrauen des Rates erworben, und betonte, man habe nie von Privatisierung gesprochen, sondern nur andere Träger prüfen wollen."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die Fraktion dankte für die Arbeit im Klinikum und zeigte sich zuversichtlich, dass es trotz schwieriger Zeiten erkennbar aufwärts gehe."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 3513,
+   "top": "12",
+   "punkt": "Ö 12",
+   "seite": 10,
+   "datum": "2020-05-06",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Klinikum Oldenburg AöR (KOL) – Aktuelle Situation und Liquidität",
+   "beitraege": 6,
+   "worum": "Klinikvorstand Rainer Schoppik berichtete über den guten Jahresauftakt 2020, die Belastungen durch die Corona-Pandemie und den zusätzlichen Liquiditätsbedarf für das zweite Halbjahr.",
+   "positionen": [
+    {
+     "fraktion": "Klinikum Oldenburg AöR",
+     "satz": "Der Vorstand berichtete von fast sieben Prozent Leistungszuwachs im ersten Quartal 2020, einem um 40 Prozent eingebrochenen Betrieb seit Mitte März durch Corona sowie einem weiteren Bedarf von 12 Mio. € für das zweite Halbjahr."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Oberbürgermeister würdigte das Klinikum als Maximalversorger und erklärte, es habe Anspruch darauf, in dieser Lage nicht im Regen stehen gelassen zu werden."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe bekundete Vertrauen und Rückhalt für das Klinikum, wies die Kritik als Fass ohne Boden zurück und forderte, jede Privatisierung auszuschließen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion lobte die gute Arbeit des Klinikums trotz hoher Belastung und sah Oldenburg für weitere Corona-Auswirkungen gut gerüstet."
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Die Fraktion nannte die Kreditrahmenerhöhung ein Fass ohne Boden, verwies auf strategische Probleme und fragte erneut nach einem weiteren geeigneten Träger."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 3456,
+   "top": "11.3",
+   "punkt": "Ö 11.3",
+   "seite": 15,
+   "datum": "2020-02-24",
+   "gremium": "Rat",
+   "titel": "Klinikum Oldenburg AöR (KOL) – Erweiterungsbau Ost und Perinatalzentrum am Klinikum Oldenburg",
+   "beitraege": 9,
+   "worum": "Der Rat gab das Grundsatzbekenntnis zum Bau des Erweiterungsbaus Ost und des Perinatalzentrums am Klinikum Oldenburg ab und sicherte die Finanzierung des Eigenanteils ab.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Oberbürgermeister bezifferte die Gesamtkosten auf rund 300 Mio. € bei 167 Mio. € Landesförderung aus dem Sozialministerium, kündigte städtische Rücklagen zur Absicherung des Eigenanteils an und verwies auf künftige dreistellige Millionenbedarfe für das Forschungs- und Lehrgebäude."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die Fraktion unterstützte das Projekt (249 Mio. € Gesamtkosten, 82 Mio. € Eigenanteil nach ihrer Darstellung), warnte vor deutlich steigender städtischer Verschuldung bei vorherigen Klinikverlusten und forderte auch Investitionen in Arbeitsbedingungen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion unterstützte den Bau und die städtische Absicherung des Eigenanteils von 82 Mio. €, wertete die 167 Mio. € Landesförderung als großen Erfolg und verlangte weitere Landesmittel aus dem Wissenschaftsministerium für die Universitätsmedizin."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion stand voll hinter dem Erweiterungsbau für moderne Versorgung, Fachkräftegewinnung und Universitätsmedizin und forderte Rücklagen zur Sicherung des Eigenanteils von 82 Mio. €."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe befürwortete die Erweiterung und die Landesförderung, mahnte aber an, das Land müsse seinen Investitionspflichten nachkommen und Ergebnisverbesserungen dürften nicht zulasten von Qualität und Beschäftigten gehen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion stimmte trotz der Finanzierungslücke von 82 Mio. € und möglicher Baupreissteigerungen zu, forderte eine schriftliche Landeszusage zu Kostensteigerungen und relativierte das Lob ans Land angesichts höherer Mittel für Hannover und Göttingen."
+    }
+   ],
+   "ergebnis": "mehrheitlich bei einer Gegenstimme beschlossen"
+  },
+  {
+   "ksinr": 3454,
+   "top": "11.1",
+   "punkt": "Ö 11.1",
+   "seite": 5,
+   "datum": "2020-02-24",
+   "gremium": "Ausschuss für Allgemeine Angelegenheiten",
+   "titel": "Erweiterungsbau Ost und Neubau eines Perinatalzentrums am Klinikum Oldenburg (Anfrage der FDP-Fraktion)",
+   "beitraege": 2,
+   "worum": "Der Ausschuss nahm eine Antwort der Verwaltung auf eine FDP-Anfrage zum Erweiterungsbau Ost und Perinatalzentrum zur Kenntnis.",
+   "positionen": [
+    {
+     "fraktion": "FDP",
+     "satz": "Die Fraktion forderte neben Bauinvestitionen auch Investitionen in das Innenleben des Klinikums und mehr Wertschätzung für Personalgewinnung und Mitarbeiterbindung."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Oberbürgermeister teilte die Einschätzung zur Bedeutung des Personals und warnte vor fatalen Folgen für das Innenverhältnis bei einer Ablehnung des anstehenden Ratsbeschlusses."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 3446,
+   "top": "13",
+   "punkt": "Ö 13",
+   "seite": 11,
+   "datum": "2020-02-05",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Klinikum Oldenburg AöR (KOL) – Erweiterungsbau Ost und Perinatalzentrum",
+   "beitraege": 12,
+   "worum": "Der Ausschuss empfahl, den Erweiterungsbau Ost und das Perinatalzentrum am Klinikum Oldenburg zu unterstützen und den erforderlichen Eigenanteil städtisch abzusichern.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion lobte die Informationsveranstaltung im Januar 2020, stand hinter dem Erweiterungsbau Ost samt Perinatalzentrum und trug den Beschlussvorschlag mit."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion unterstützte das Bauprojekt und erkundigte sich nach der Prüfung einer städtischen Rücklage zur Absicherung finanzieller Risiken."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe sah das Klinikum auf dem richtigen Weg, trug das Projekt mit der Maßgabe mit, dass der Eigenanteil nicht zulasten der Beschäftigten gehe, und lehnte den WFO-LKR-Antrag als überflüssig ab."
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Die Fraktion unterstützte das Projekt inhaltlich, lehnte die Vorlage aber ab, weil ihr Änderungsantrag für ein fortlaufendes Risikomanagement mit Berichtspflicht abgelehnt wurde, und fragte nach einem Rückzahlungsplan für städtische Kredite."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion unterstützte das Bauprojekt sowie den Vorschlag zur Bildung städtischer Rücklagen und fragte nach dem Termin für den Bauantrag."
+    },
+    {
+     "fraktion": "Klinikum Oldenburg AöR",
+     "satz": "Der Vorstand verwies auf umfangreiches Risikomanagement, externe Baurevision und Projektcontrolling, erklärte, Rückzahlungen städtischer Kredite seien vor 2023 oder 2024 nicht vorgesehen, und kündigte den Bauantrag nach dem Landesförderbescheid an."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung stellte zum Jahresabschluss 2019 einen Vorschlag für eine städtische Risikorücklage in Aussicht und sagte regelmäßige Unterrichtung im Finanzausschuss zu."
+    }
+   ],
+   "ergebnis": "mehrheitlich mit 10 zu 1 Stimmen beschlossen (WFO-LKR-Antrag mit 1 zu 10 Stimmen abgelehnt)"
+  },
+  {
+   "ksinr": 3260,
+   "top": "7.3",
+   "punkt": "Ö 7.3",
+   "seite": 5,
+   "datum": "2019-08-26",
+   "gremium": "Ausschuss für Allgemeine Angelegenheiten",
+   "titel": "Klinikum Oldenburg AöR (KOL): Regelmäßige Berichte über die wirtschaftliche und personelle Situation",
+   "beitraege": 14,
+   "worum": "Der Ausschuss beriet einen Antrag der CDU-Fraktion auf regelmäßige monatliche Berichte an den Rat über die wirtschaftliche und personelle Lage des Klinikums.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion forderte eine regelmäßige monatliche Unterrichtung und einen festen Tagesordnungspunkt im Rat zur Lage des Klinikums und wollte kurzfristig über eine Rücknahme ihres Antrags entscheiden."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Oberbürgermeister und Verwaltung lehnten monatliche Zahlen wegen des extremen Aufwands ab, verwiesen auf Quartalsberichte im Finanzausschuss und schlugen quartalsweise Unterrichtungen der Fraktionsspitzen sowie persönliche Vorstandsberichte vor."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion sah eine quartalsmäßige Berichterstattung und einen ständigen Ratspunkt als guten Kompromiss gegen das Verschwiegenheitsdilemma im Verwaltungsrat, lehnte aber ein Informationsmonopol der Fraktionsspitzen ab."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die Fraktion mahnte an, dass bei der Information die kleineren Parteien nicht außen vor bleiben dürften."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion begrüßte Fragen an den Vorstand, hielt aber zusätzliche monatliche Bilanzierungsarbeit für nicht leistbar, fand die Berichte im Finanzausschuss samt OB-Vorschlag ausreichend und appellierte für Ruhe ohne negative Presseweitergaben."
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Die Fraktion betonte, dass der Rat informiert sein müsse."
+    },
+    {
+     "fraktion": "DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe hielt die Unterrichtung von Verwaltungsrat, Finanzausschuss und Fraktionsspitzen für ausreichend und legte der CDU nahe, den Antrag zurückzuziehen."
+    }
+   ],
+   "ergebnis": "als behandelt gelten gelassen"
+  },
+  {
+   "ksinr": 3222,
+   "top": "12",
+   "punkt": "Ö 12",
+   "seite": 14,
+   "datum": "2019-08-14",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Klinikum Oldenburg AöR (KOL) – Besetzung von Vorstandspositionen",
+   "beitraege": 25,
+   "worum": "Der Ausschuss stritt über die Größe einer Findungskommission für die Neubesetzung des Klinikvorstands nach dem Ausscheiden von Dr. Tenzer und beantwortete einen CDU-Fragenkatalog zu Leitungsstruktur und Finanzen.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion beantragte eine größere Findungskommission für mehr Transparenz und Information und stellte einen Fragenkatalog zu Zeitplan, Doppelspitze, Kontrollmechanismen und Trennungsrechnung."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe unterstützte den CDU-Antrag mit dem Ziel, die Findungskommission politisch breiter über die im Verwaltungsrat vertretenen Fraktionen aufzustellen und Konsens zu schaffen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion lehnte eine Vergrößerung der Findungskommission ab, betonte strenge Vertraulichkeit bei Personalentscheidungen und beantragte, den CDU-Antrag als behandelt gelten zu lassen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion unterstützte den CDU-Änderungsantrag, fragte nach der Einbindung des Verwaltungsrates und kritisierte die Konstruktion zugleich als Entmachtung des Verwaltungsrates."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die Fraktion forderte, dass alle im Rat vertretenen Fraktionen der Findungskommission angehören sollten."
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Die Fraktion erklärte Vertrauen in den Verwaltungsrat und schloss sich für den Fall fehlenden Vertrauens der FDP-Forderung nach Beteiligung aller Fraktionen an."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Oberbürgermeister warb zunächst für ein funktionsbezogenes Gremium, zeigte sich dann offen für den CDU-Antrag; die Verwaltung kündigte eine Doppelspitze bis Mitte 2020 an und betonte, bisher seien nur Darlehen und Bürgschaften, keine Defizitzuschüsse gewährt worden."
+    }
+   ],
+   "ergebnis": "CDU-Änderungsantrag einstimmig als behandelt gelten gelassen (10 Ja-Stimmen)"
+  },
+  {
+   "ksinr": 3177,
+   "top": "9.2",
+   "punkt": "Ö 9.2",
+   "seite": 17,
+   "datum": "2019-03-25",
+   "gremium": "Rat",
+   "titel": "Klinikum Oldenburg AöR (KOL) – Betrauungsakt",
+   "beitraege": 7,
+   "worum": "Der Rat beschloss einstimmig den kommunalen Betrauungsakt für das Klinikum Oldenburg und debattierte dabei über eine mögliche Privatisierung oder Beteiligung weiterer Träger.",
+   "positionen": [
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe warb für den Betrauungsakt als Teil städtischer Eigentümerverantwortung und lehnte eine Privatisierung strikt ab, weil private Konzerne Gewinne zulasten von Beschäftigten und Patienten abzogen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion unterstützte den Betrauungsakt zur EU-beihilferechtskonformen Absicherung, verwies auf einen noch langen Sanierungsweg trotz erster kleiner Erfolge und stand zum Klinikum."
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Die Fraktion stimmte dem Betrauungsakt zu, sprach sich aber dafür aus, über andere Träger nachzudenken und eine Privatisierung nicht auszuschließen."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die Fraktion stimmte zu und gab zu bedenken, dass Krankenhäuser in privater Trägerschaft nicht zwangsläufig schlechter für Patientenversorgung oder Mitarbeitende sein müssten."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion stellte klar, dass sie hinter dem Klinikum stehe, den Betrauungsakt als beihilferechtliche Vorsorge mittrage und eine Privatisierung ablehne."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 3219,
+   "top": "8",
+   "punkt": "Ö 8",
+   "seite": 8,
+   "datum": "2019-03-06",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Klinikum Oldenburg AöR (KOL) – Betrauungsakt",
+   "beitraege": 8,
+   "worum": "Der Ausschuss beriet den kommunalen Betrauungsakt, um im Bedarfsfall beihilferechtskonforme Finanzhilfen oder Bürgschaften für das Klinikum Oldenburg zu ermöglichen.",
+   "positionen": [
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung bereitete den Betrauungsakt angesichts schlechter Ergebnisse 2017 und 2018 vorsorglich vor, damit im Ernstfall städtische Zuschüsse oder Bürgschaften gewährt werden können."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion unterstrich, dass der Betrauungsakt kein Freifahrtschein sei und über konkrete Finanzhilfen gesondert beschlossen werden müsse."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe nannte den Betrauungsakt alternativlos für das Klinikum als Teil der öffentlichen Daseinsvorsorge und verlangte, eine Privatisierung unbedingt zu verhindern."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion hielt den Betrauungsakt für alternativlos und sicherte zu, alles zu unternehmen, um das Klinikum auf einen guten Weg zu bringen."
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Die Fraktion stimmte trotz Skepsis zu, forderte aber, weitere Optionen zu prüfen und nach weiteren Trägern für das Klinikum Ausschau zu halten."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion stand uneingeschränkt hinter dem Klinikum, nannte die Betrauung folgerichtig, zweifelte an weiteren Trägern und zeigte sich überzeugt, dass das Klinikum es mit städtischer Hilfe schaffe."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen (11 Ja-Stimmen)"
+  },
+  {
+   "ksinr": 3218,
+   "top": "15.3",
+   "punkt": "Ö 15.3",
+   "seite": 12,
+   "datum": "2019-02-06",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Bewegungsbad Klinikum (Bericht auf Anfrage von Bündnis 90/Die Grünen)",
+   "beitraege": 6,
+   "worum": "Der Ausschuss nahm einen Bericht zur geplanten Schließung und Übergangslösung für das Bewegungsbad am Klinikum Oldenburg zur Kenntnis.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion hakte zur Übergangsphase bis zur Entscheidung im Herbst 2019 nach und bat um Überlassung eines Schreibens des Oberbürgermeisters an einen Gesundheitsverein."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die Fraktion fragte nach den Gründen für die geplante Schließung des Bewegungsbads am Klinikum."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung nannte einen Weiterbetrieb bis Ende September 2019, kündigte ein Übergangskonzept mit dem OLantis an und begründete die Schließung mit fehlender klinischer Nutzung und großem Sanierungsbedarf."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 2920,
+   "top": "9.4",
+   "punkt": "Ö 9.4",
+   "seite": 12,
+   "datum": "2018-10-22",
+   "gremium": "Rat",
+   "titel": "Klinikum Oldenburg AöR (KOL) – Änderung der Satzung der Klinikum Oldenburg Anstalt des öffentlichen Rechts",
+   "beitraege": 13,
+   "worum": "Der Rat beschloss nach heftiger Debatte über Krise, Sanierung und Weisungsrechte eine Satzungsänderung zur Ermöglichung eines Doppelvorstands und erweiterter Ratsdurchgriffsrechte.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion lehnte die Satzungsänderung als Misstrauensvotum und Entmachtung der Beschäftigtenvertreter ab, warnte vor Einsparungen zulasten der Belegschaft und betonte den Konsens gegen eine Privatisierung."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe lehnte das erweiterte Weisungsrecht als Eingriff in Vorstand und Verwaltungsrat sowie Missachtung der Beschäftigtenvertreter ab und hielt das Aushebeln der Satzung durch eine nichtöffentliche Geschäftsordnung für juristisch unmöglich."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion trug die Satzungsänderung mit, weil der Rat als Hauptorgan der Eigentümerin die Richtung des Klinikums bestimmen dürfe, und kritisierte Berichte aus nichtöffentlichen Sitzungen."
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Die Fraktion unterstützte das Restrukturierungsprogramm, lehnte aber die Satzungsänderung ab, weil sie Verantwortlichkeiten verwische und der Rat mit zu wenig Informationen nicht ins operative Geschäft eingreifen dürfe."
+    },
+    {
+     "fraktion": "AfD",
+     "satz": "Die Fraktion verwies auf die gesetzliche Weisungsbindung entsandter Ratsvertreter nach dem NKomVG, nannte Widerspruch dagegen undemokratisch und kritisierte Berichte aus nichtöffentlichen Sitzungen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Oberbürgermeister begründete die Satzungsänderung mit der Arbeit des zweiten Vorstands und einem externen Gutachten, verneinte einen existenzbedrohenden Engpass und stellte vorübergehende Hilfe der Eigentümerin in Aussicht."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die Fraktion stimmte der Satzungsänderung als Notmaßnahme zu, forderte langfristig einen mindestens dreiköpfigen Vorstand und lehnte weitere oder private Träger ab."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion verteidigte die Übernahme der Verantwortung durch die Ratsmehrheit in der seit 2017 bestehenden Schieflage und nannte das Misstrauen gegenüber den von Grünen und Linken entsandten Verwaltungsratsmitgliedern begründet."
+    }
+   ],
+   "ergebnis": "mehrheitlich bei 18 Gegenstimmen beschlossen"
+  },
+  {
+   "ksinr": 2966,
+   "top": "14",
+   "punkt": "Ö 14",
+   "seite": 13,
+   "datum": "2018-10-17",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Klinikum Oldenburg AöR (KOL) – Änderung der Satzung der Klinikum Oldenburg Anstalt des öffentlichen Rechts",
+   "beitraege": 13,
+   "worum": "Der Ausschuss stritt über eine Satzungsänderung zur Einbindung des Rates bei der Geschäftsordnung für den künftigen Doppelvorstand des Klinikums.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion lehnte die Satzungsänderung als unfair, undemokratisch und als Misstrauen gegenüber Vorstand, Verwaltungsrat und Belegschaft ab und bezweifelte die Befugnis zum Eingriff in die Geschäftsordnung."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe trug die Satzungsänderung nicht mit und beantragte erfolglos, den Punkt zu vertagen, bis der Verwaltungsrat am 19. Oktober beschlossen habe."
+    },
+    {
+     "fraktion": "WFO-LKR",
+     "satz": "Die Fraktion hatte Bedenken gegen eine Ratsentscheidung ohne vollständige Informationen und verlangte zumindest eine vorherige klare Stellungnahme des Verwaltungsrates."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung verwies auf die schwierige Lage, das Gutachten und den Wechsel vom Allein- zum Doppelvorstand und betonte, allein der Rat sei für Satzungsänderungen der AöR zuständig."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die Fraktion fragte nach, ob Satzung und Geschäftsordnung nach der Restrukturierungsphase erneut geändert werden sollten."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion verwies auf akuten Zeitdruck, weil der bisherige Vorstand die Aufgabe allein nicht schaffen könne, und verlangte eine sofortige Beschlussfassung."
+    }
+   ],
+   "ergebnis": "mehrheitlich mit 7 zu 4 Stimmen beschlossen (Vertagungsantrag mit 4 zu 7 Stimmen abgelehnt)"
+  },
+  {
+   "ksinr": 3004,
+   "top": "8",
+   "punkt": "Ö 8",
+   "seite": 4,
+   "datum": "2018-06-25",
+   "gremium": "Ausschuss für Allgemeine Angelegenheiten",
+   "titel": "Satzungsänderung Klinikum Oldenburg AöR",
+   "beitraege": 4,
+   "worum": "Der Ausschuss beriet eine Satzungsänderung, die entsandte Verwaltungsratsmitglieder des Klinikums in strategischen Fragen den Weisungen des Rates unterstellt.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion fragte, ob der Verwaltungsrat zuvor schon einmal Beschlüsse des Rates nicht umgesetzt habe."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Oberbürgermeister verwies auf eine beauftragte Unternehmensberatung für einen Neuanfang und begründete die Satzungsänderung damit, die Rechte und den Einfluss des Rates eindeutig zu regeln."
+    },
+    {
+     "fraktion": "DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe nannte die Weisungsbindung eine Selbstverständlichkeit und unterstützte die Satzungsänderung."
+    },
+    {
+     "fraktion": "FDP",
+     "satz": "Die Fraktion wünschte sich die Festlegung strategischer Maßnahmen und Ziele in der Satzung."
+    }
+   ],
+   "ergebnis": "mehrheitlich bei einer Enthaltung beschlossen"
+  },
+  {
+   "ksinr": 2628,
+   "top": "16.3",
+   "punkt": "Ö 16.3",
+   "seite": 19,
+   "datum": "2017-11-13",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Benennung der geplanten Verbindungsstraße von der Cloppenburger Straße zum Klinikum",
+   "beitraege": 5,
+   "worum": "Der Ausschuss beschloss auf Antrag der FDP-Fraktion, die geplante Verbindungsstraße zwischen Cloppenburger Straße und Klinikum nach Dr. med. Elise Troschel zu benennen.",
+   "positionen": [
+    {
+     "fraktion": "FDP",
+     "satz": "Die Fraktion beantragte nach einem Vorschlag des Bürgervereins Kreyenbrück und Bümmerstede die Benennung der geplanten Verbindungsstraße nach Dr. med. Elise Troschel."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Die Fraktion schlug vor, die Benennung an den tatsächlichen Bau und die Widmung der Straße zu knüpfen, sodass die Verwaltung den Namen erst in der Widmungsvorlage unterbreitet."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung wies darauf hin, dass die Bauleitpläne noch nicht als Satzung beschlossen seien und die Straße ohne entsprechenden Beschluss nicht gebaut werde."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 2418,
+   "top": "12",
+   "punkt": "Ö 12",
+   "seite": 19,
+   "datum": "2016-06-16",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Entwicklung auf dem Gelände des Klinikums – Bericht",
+   "beitraege": 7,
+   "worum": "Der Geschäftsführer des Klinikums stellte den Gesamtentwicklungsplan für das Klinikgelände bis 2030 und das erste Projekt, ein Parkhaus mit 500 zusätzlichen Stellplätzen, vor.",
+   "positionen": [
+    {
+     "fraktion": "Klinikum Oldenburg",
+     "satz": "Der Geschäftsführer stellte den Gesamtentwicklungsplan bis 2030 samt Parkhaus für 500 Stellplätze vor und erklärte, wegen nur pauschaler Landesförderung müsse das Klinikum Finanzierungslücken selbst schließen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung bat um eine schnelle Einreichung des Bauantrags für das Parkhaus, sah Gesprächsbedarf bei weiteren Bauvorhaben und verwies auf die laufende Ämterbeteiligung zur Verbindungsstraße."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe fragte nach der Finanzierung der vorgestellten Baumaßnahmen auf dem Klinikgelände."
+    },
+    {
+     "fraktion": "Gruppe DIE GRÜNEN",
+     "satz": "Die Gruppe betonte, die Gesamtentwicklung betreffe wegen ihrer Größenordnung den gesamten Rat, und forderte die Beteiligung weiterer Ratsgremien."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion berichtete über die Zustimmung der Klinikgremien und erklärte, Einzelprojekte würden künftig in den zuständigen Ratsgremien beraten und die Präsentation könne auch im Finanzausschuss gezeigt werden."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 2440,
+   "top": "10.2",
+   "punkt": "Ö 10.2",
+   "seite": 4,
+   "datum": "2016-02-29",
+   "gremium": "Rat",
+   "titel": "Umwandlung der Klinikum Oldenburg gGmbH in eine Anstalt öffentlichen Rechts (AöR)",
+   "beitraege": 11,
+   "worum": "Der Rat beschloss die Umwandlung der Klinikum Oldenburg gGmbH in eine kommunale Anstalt öffentlichen Rechts (AöR) samt Satzung und erstem Verwaltungsrat.",
+   "positionen": [
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe stimmte der AöR zu, weil sie die Universitätskooperation erleichtere, eine Gleichstellungsbeauftragte schaffe, Beschäftigtenvertreter wählbar mache und Privatisierung dauerhaft verhindere; eine nachträgliche Anhörung vor vollendeten Tatsachen sah sie kritisch."
+    },
+    {
+     "fraktion": "Gruppe DIE GRÜNEN",
+     "satz": "Die Gruppe erklärte, die Vorteile der AöR zu sehen, kritisierte aber die mangelnde Einbindung von Pius-Hospital und Evangelischem Krankenhaus, forderte deren Anhörung und das Abwarten ihres Rechtsgutachtens und enthielt sich."
+    },
+    {
+     "fraktion": "FDP/WFO-Fraktion",
+     "satz": "Die Fraktion unterstützte die AöR als stabilere Rechtsform für eine Universitätsklinik auf Augenhöhe, zur Stabilisierung der European Medical School und für eine bessere Wettbewerbsposition."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Die Gruppe stimmte der AöR wegen hoheitlicher Aufgaben, Verflechtung von Versorgung, Forschung und Lehre sowie Dienstherrenfähigkeit zu und sah weder Nachteile für Beschäftigte noch für die anderen Krankenhäuser."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion sah die Umwandlung als zukunftsweisenden Schritt aus Eigentümerverantwortung für den größten Arbeitgeber der Region und betonte, bestehende Rahmenverträge und Kooperationen der drei Krankenhäuser blieben unberührt."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Oberbürgermeister warb für den sofortigen Beschluss, verwies auf die Rückkehr zu einem öffentlichen Haus bei unveränderter politischer Kontrolle im Verwaltungsrat und schlug spätere Gespräche zur Klinik-Kooperation vor."
+    }
+   ],
+   "ergebnis": "mehrheitlich bei 11 Enthaltungen beschlossen"
+  },
+  {
+   "ksinr": 2525,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 1,
+   "datum": "2016-02-03",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Klinikum Oldenburg gGmbH – Umwandlung in eine Anstalt öffentlichen Rechts",
+   "beitraege": 43,
+   "worum": "Der Ausschuss beriet die Umwandlung der Klinikum Oldenburg gGmbH in eine kommunale Anstalt öffentlichen Rechts (AöR) sowie zentrale Bestimmungen des Satzungsentwurfs.",
+   "positionen": [
+    {
+     "fraktion": "Klinikum Oldenburg gGmbH",
+     "satz": "Die Geschäftsführung warb für die AöR zur Vermeidung doppelter Arbeitsverträge mit der Universität und zur Gewinnung beamteter Chefärzte, schloss eine Gewährträgerhaftung aus und verteidigte die 1-Mio.-€-Wertgrenze sowie das Doppelstimmrecht."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion unterstützte die Umwandlung in eine AöR, ging davon aus, dass sich die Lage der Beschäftigten nicht verschlechtere, und verwies darauf, dass das Doppelstimmrecht bereits bisher gegolten habe."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe befürwortete die Umwandlung wegen der besseren Universitätskooperation, der Verhinderung einer Privatisierung und einer Gleichstellungsbeauftragten, unterstützte aber den Antrag auf weiteren Beratungsbedarf."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Die Gruppe stand der Umwandlung grundsätzlich positiv gegenüber, meldete aber noch Gesprächsbedarf an und unterstützte den Antrag, die Vorlage als behandelt gelten zu lassen."
+    },
+    {
+     "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
+     "satz": "Die Fraktion verlangte weitere Beratung, fragte nach Haftung, Steuern, Stammkapital und Einflussverlust der Stadt und kritisierte die 1-Mio.-€-Wertgrenze, die Stellvertreterbestimmung durch den Oberbürgermeister sowie das Doppelstimmrecht."
+    },
+    {
+     "fraktion": "FDP/WFO-Fraktion",
+     "satz": "Die Fraktion fragte, weshalb die Stadt nicht selbst Beamte einstelle und an das Klinikum abordne."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung erklärte, die Stadt werde Trägerin der Anstalt ohne Einflussverlust, das Klinikum bleibe Teil der gesamtstädtischen Konzernbilanz und redaktionelle Änderungen meinten keine grundsätzlichen Änderungen."
+    },
+    {
+     "fraktion": "Ernst & Young GmbH",
+     "satz": "Die Prüfungsgesellschaft zeigte sich zuversichtlich bezüglich Kommunalaufsicht und Gemeinnützigkeit, verwies auf eine verbindliche Auskunft sowie die Übertragung des Eigenkapitals und hielt die 1-Mio.-€-Wertgrenze für vertretbar."
+    }
+   ],
+   "ergebnis": "einstimmig als behandelt gelten gelassen"
+  },
+  {
+   "ksinr": 2160,
+   "top": "5",
+   "punkt": "Ö 5",
+   "seite": 3,
+   "datum": "2014-03-03",
+   "gremium": "Ausschuss für Wirtschaftsförderung und internationale Zusammenarbeit",
+   "titel": "Deutsch-Chinesisches Krebszentrum Dalian; mündlicher Bericht",
+   "beitraege": 8,
+   "worum": "Der Geschäftsführer des Klinikums berichtete im Ausschuss über die Kooperation mit einem Krankenhaus in Dalian und dem Deutsch-Chinesischen Krebszentrum.",
+   "positionen": [
+    {
+     "fraktion": "Klinikum Oldenburg",
+     "satz": "Der Geschäftsführer stellte die Kooperation in Dalian vor, verwies auf hohen eigenen Fachkräftebedarf in China und sicherte zu, ausländische Patienten erhielten in Oldenburg keine Bevorzugung."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion fragte nach möglicher Gewinnung von Pflegepersonal sowie danach, ob vermögende Patienten aus China angesichts begrenzter Ärztezahlen nach Oldenburg kämen."
+    },
+    {
+     "fraktion": "FDP/WFO-Fraktion",
+     "satz": "Die Fraktion fragte, ob eine solche deutsch-chinesische Kooperation in Deutschland einzigartig sei und auf Bundesebene unterstützt werde."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Der Oberbürgermeister ergänzte, auch der Medizinischen Hochschule Hannover sei keine vergleichbare Kooperation bekannt."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 1885,
+   "top": "8.2",
+   "punkt": "Ö 8.2",
+   "seite": 1,
+   "datum": "2013-09-16",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Parksituation beim Klinikum Oldenburg",
+   "beitraege": 15,
+   "worum": "Der Ausschuss beriet auf Anregung der Arbeitsgemeinschaft Stadtoldenburger Bürgervereine über die angespannte Parksituation rund um das Klinikum Oldenburg.",
+   "positionen": [
+    {
+     "fraktion": "Arb-gemeinschaft Stadtold. Bürgervereine",
+     "satz": "Die Arbeitsgemeinschaft sah dringenden Handlungsbedarf zur Verbesserung der Parkplatzsituation rund um das Klinikum und widersprach der CDU-Darstellung zur Auslastung."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung bestätigte Handlungsbedarf, lehnte Anwohnerparkzonen dort ab, verwies auf Mobilitätsmanagement sowie das langfristige Ziel einer Anbindung an die Cloppenburger Straße und schätzte eine Parkpalette mit 300 Plätzen auf rund 4,5 Mio. €."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion regte den Abbau der Parkplatzschranken, bessere Ausschilderung, eine Parkscheibenregelung unter zwei Stunden sowie gegebenenfalls Regulierungen gegen gebührenbedingtes Ausweichparken an und wollte Anwohnerparkzonen nicht ausschließen."
+    },
+    {
+     "fraktion": "Gruppe DIE LINKE./Piratenpartei",
+     "satz": "Die Gruppe fragte nach den Baukosten einer neuen Parkpalette am Klinikum und nach deren Refinanzierung durch Bewirtschaftungseinnahmen."
+    },
+    {
+     "fraktion": "FDP/WFO-Fraktion",
+     "satz": "Die Fraktion regte an, das Klinikum solle aus humanitären Gründen auf Parkgebühren verzichten."
+    },
+    {
+     "fraktion": "Gruppe CDU/FW-BFO",
+     "satz": "Die Gruppe hob die Bedeutung des Klinikums für Oldenburg hervor und schilderte ihre Sicht auf die aktuelle Parksituation."
+    },
+    {
+     "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
+     "satz": "Die Fraktion erkundigte sich bei der VWG nach einem Job-Ticket für die Klinikbeschäftigten und regte dessen Einführung an."
+    },
+    {
+     "fraktion": "VWG",
+     "satz": "Der Vertreter der VWG erklärte auf Nachfrage, dass die Beschäftigten des Klinikums bislang kein Job-Ticket hätten."
+    }
+   ],
+   "ergebnis": ""
+  },
+  {
+   "ksinr": 1532,
+   "top": "3.2",
+   "punkt": "Ö 3.2",
+   "seite": 4,
+   "datum": "2010-08-23",
+   "gremium": "Ausschuss für Finanzen und Beteiligungen",
+   "titel": "Klinikum Oldenburg gGmbH: Überplanmäßige Bewilligung in Höhe von 60.000 € für ein Gutachten",
+   "beitraege": 2,
+   "worum": "Der Ausschuss beriet eine überplanmäßige Bewilligung von 60.000 € für ein Gutachten zu Kompensationsmöglichkeiten für die städtische Schuldendiensthilfe an die Klinikum Oldenburg gGmbH.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/DIE GRÜNEN",
+     "satz": "Die Fraktion erkundigte sich, ob der veranschlagte Betrag von 60.000 € ein Festbetrag sei, und stimmte der Vorlage zu."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung gab an, der ausgewählte Gutachter erbringe die Leistung zu einem Brutto-Festpreis von rund 76.000 €."
+    }
+   ],
+   "ergebnis": "einstimmig beschlossen"
+  },
+  {
+   "ksinr": 980,
+   "top": "13.1",
+   "punkt": "Ö 13.1",
+   "seite": 18,
+   "datum": "2007-06-07",
+   "gremium": "Ausschuss für Stadtplanung und Bauen",
+   "titel": "Neubau einer Parkpalette auf dem Parkplatz des Klinikums Oldenburg (Antrag der SPD-Fraktion)",
+   "beitraege": 6,
+   "worum": "Der Ausschuss beriet einen Antrag der SPD-Fraktion auf Neubau einer Parkpalette auf dem Parkplatz des Klinikums Oldenburg und die dortige Parksituation.",
+   "positionen": [
+    {
+     "fraktion": "SPD",
+     "satz": "Die Fraktion hatte den Neubau einer Parkpalette beantragt, erläuterte die Lage vor Ort und bat nach dem Zwischenbericht um Weiterbehandlung im Verkehrsausschuss."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Die Verwaltung berichtete über freie Plätze auf dem großen Klinikparkplatz bei gleichzeitigem Parkdruck in Nebenstraßen und kündigte weitere Auswertungen, Gespräche mit der Geschäftsführung sowie eine Behandlung im Verkehrsausschuss an."
+    },
+    {
+     "fraktion": "BÜNDNIS 90/DIE GRÜNEN",
+     "satz": "Die Fraktion wies darauf hin, Kliniknutzer parkten in den Nebenstraßen, um die Gebühren für den bewirtschafteten Klinikparkplatz zu sparen."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Die Fraktion schloss sich der Einschätzung der Grünen an und bat wegen der nötigen Lenkungsfunktion um Weiterbehandlung im Verkehrsausschuss."
+    }
+   ],
+   "ergebnis": "zur weiteren Beratung in den Verkehrsausschuss verwiesen"
+  }
+ ]
+}

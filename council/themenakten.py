@@ -58,6 +58,7 @@ from council import (
     themenakten_fliegerhorst,
     themenakten_grundlage,
     themenakten_klaevemann,
+    themenakten_klinikum,
     themenakten_mobilitaetsplan,
     themenakten_stadion,
 )
@@ -183,6 +184,7 @@ THEMENAKTEN: dict[str, Themenakte] = {
     themenakten_klaevemann.KEY: themenakten_klaevemann.THEMENAKTE,
     themenakten_baumschutzsatzung.KEY: themenakten_baumschutzsatzung.THEMENAKTE,
     themenakten_fliegerhorst.KEY: themenakten_fliegerhorst.THEMENAKTE,
+    themenakten_klinikum.KEY: themenakten_klinikum.THEMENAKTE,
 }
 
 
