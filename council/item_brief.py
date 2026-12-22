@@ -26,10 +26,20 @@ _SCOPE_HEADINGS: dict[str, str] = {
 _CUT_PRIORITY: tuple[str, ...] = ("predecessor", "referenced", "sibling", "item")
 
 MAX_REFERENCED_TEMPLATES = 5
+MAX_ITEMS_ASKED_ABOUT = 3
 DEFAULT_MAX_CHARS = 160_000
 _TRUNCATION_MARKER = "[… gekürzt …]"
 
 _TEMPLATE_REF_RE = re.compile(r"(?<!\d)(\d{2}/\d{4}(?:/\d+)?)(?!\d)")
+_QUESTION_HOUR_RE = re.compile(r"einwohner\w*frage", re.IGNORECASE)
+_ITEM_REF_RE = re.compile(r"\b(?:TOP|Tagesordnungspunkt)\s*(\d+(?:\.\d+)*)")
+_SUBJECT_RE = re.compile(r"Betreff der Frage:\s*(.+?)\s*(?:\d\.\s*Frage|\Z)", re.DOTALL)
+#: Words in subjects and titles that say nothing about the topic.
+_NO_TOPIC = {"beschluss", "antrag", "anfrage", "fraktion", "gruppe", "oldenburg", "oldenburger",
+             "vorlage", "bericht", "änderung", "satzung", "bereich", "situation", "einhaltung",
+             "ausschuss", "prüfung", "umsetzung", "verwaltung", "ratsherr", "ratsfrau"}
+#: Compounds share their beginning: "Stadionneubau" ~ "Stadion Oldenburg GmbH".
+_STEM = 7
 _TEMPLATE_CODE_RE = re.compile(r"\bV\d{2}-\d{4}\b")
 _YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")
 _TEMPLATE_YEAR_RE = re.compile(r"^(\d{2})/")
@@ -74,6 +84,10 @@ def _title_search_words(title: str) -> list[str]:
     if len(words) < 2:
         words = [w for w in re.findall(r"[A-Za-zÄÖÜäöüß]+", title) if len(w) >= 3]
     return list(dict.fromkeys(words))[:3]
+
+
+def _topic_words(text: str) -> list[str]:
+    return [w for w in re.findall(r"[a-zäöüß]{7,}", text.lower()) if w not in _NO_TOPIC]
 
 
 def _mask_register_junk(text: str) -> str:
@@ -301,6 +315,31 @@ def _referenced_numbers(item_docs: list[dict[str, Any]], own_tn: str | None) -> 
     return refs
 
 
+def _items_asked_about(item: dict[str, Any], item_docs: list[dict[str, Any]],
+                       public_items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The items of the same session that the submitted citizens' questions are about.
+
+    A question either names the item ("zu TOP 15.5 der heutigen Ratssitzung") or shares
+    a word of its subject with the title. On 21.12.2026 the question hour was 75 minutes
+    about the stadium; every figure stood in the documents of item 15.5, the check had
+    only the questions themselves."""
+    if not _QUESTION_HOUR_RE.search(item.get("title") or ""):
+        return []
+    text = "\n".join(d["text"] for d in item_docs)
+    named = set(_ITEM_REF_RE.findall(text))
+    words = {w[:_STEM] for subject in _SUBJECT_RE.findall(text) for w in _topic_words(subject)}
+    out = []
+    for other in public_items:
+        if other is item or not other.get("template_number"):
+            continue
+        if (livetracker.norm_top(str(other.get("item_number") or "")) in named
+                or words & {w[:_STEM] for w in _topic_words(other.get("title") or "")}):
+            out.append(other)
+    # Named ones first: what is cut for length is cut from the end.
+    out.sort(key=lambda o: livetracker.norm_top(str(o["item_number"])) not in named)
+    return out[:MAX_ITEMS_ASKED_ABOUT]
+
+
 def _build_item(
     store: Any,
     session: dict[str, Any],
@@ -391,7 +430,13 @@ def _build_item(
         ref_count += 1
         _add(ref_docs, scope="referenced")
 
-    # 4. Predecessor template from an earlier year with identical normalised title.
+    # 4. Citizens' question hour: the documents of the items the questions are about.
+    for other in _items_asked_about(item, item_docs, public_items):
+        for d in _build_item(store, session, other, public_items, cache)["documents"]:
+            if d["scope"] in ("item", "referenced") and d["text"]:
+                _add([d], scope="sibling" if d["scope"] == "item" else "referenced")
+
+    # 5. Predecessor template from an earlier year with identical normalised title.
     if template_number:
         tpl_title = (vorlage.get("title") if vorlage else None) or item.get("title") or ""
         pred_tn = cache.predecessor_tn(template_number, tpl_title)

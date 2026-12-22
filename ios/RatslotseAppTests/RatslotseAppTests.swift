@@ -569,47 +569,27 @@ import Testing
         == "Er sagte. Sprenger ist zuständig.")
 }
 
-@Test func extraEvidenceFollowsBackendSelectedChannels() {
-    let generic = QuestionEvidenceAvailability(fields: ["qtype": .string("thema")])
-    #expect(!generic.showsPartyOpinions)
-    #expect(!generic.showsDebates)
-    #expect(!generic.showsPress)
-    #expect(!generic.showsAttachments)
-    #expect(!generic.showsPlanning)
-    #expect(!generic.showsBriefs)
-    #expect(!generic.showsChart)
-    #expect(!generic.showsSessions)
+@Test func answerBlocksFollowTheBackend() {
+    func content(_ fields: [String: JSONValue]) -> AnswerBlockContent {
+        AnswerBlockContent(answer: "", sources: [], fields: fields)
+    }
+    let speech = JSONValue.array([.object(["speaker": .string("Muster")])])
+    let next = JSONValue.array([.object(["date": .string("2026-09-01")])])
 
-    let party = QuestionEvidenceAvailability(fields: [
-        "qtype": .string("party"),
-        "debates": .array([.object(["speaker": .string("Muster")])]),
-    ])
-    #expect(party.showsPartyOpinions)
-    #expect(party.showsDebates)
-    #expect(!party.showsPress)
+    #expect(content(["qtype": .string("thema")]).insights.isEmpty)
+    #expect(content(["debates": speech]).insights == [.parties])
+    #expect(content(["qtype": .string("person"), "debates": speech]).insights.isEmpty)
+    // A chart without a series is none.
+    #expect(content(["chart": .object([:])]).insights.isEmpty)
 
-    let documents = QuestionEvidenceAvailability(fields: [
-        "attachments": .array([.object(["nr": .number(1)])]),
-    ])
-    #expect(documents.showsAttachments)
-
-    let status = QuestionEvidenceAvailability(fields: [
-        "planning_procedures": .array([.object(["date": .string("2026-09-01")])]),
-    ])
-    #expect(status.showsPlanning)
-
-    let budget = QuestionEvidenceAvailability(fields: ["chart": .object([:])])
-    #expect(budget.showsChart)
-
-    let current = QuestionEvidenceAvailability(fields: [
-        "press_releases": .array([.object(["title": .string("Mitteilung")])]),
-    ])
-    #expect(current.showsPress)
-
-    let session = QuestionEvidenceAvailability(fields: [
-        "sessions": .array([.object(["committee": .string("Rat")])]),
-    ])
-    #expect(session.showsSessions)
+    // The named block stays open. `null` means that none fits — only without
+    // the field (older server) the app chooses itself.
+    #expect(content(["planning_procedures": next, "debates": speech, "lead_block": .string("parties")]).lead == .parties)
+    #expect(content(["planning_procedures": next, "lead_block": .null]).lead == nil)
+    #expect(content(["planning_procedures": next]).lead == .outlook)
+    #expect(content(["debates": speech]).lead == nil)
+    // Named, but not there.
+    #expect(content(["planning_procedures": next, "lead_block": .string("timeline")]).lead == nil)
 }
 
 @Test func conversationDatesUseTodayAndYesterday() throws {

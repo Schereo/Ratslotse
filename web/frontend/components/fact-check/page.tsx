@@ -13,6 +13,7 @@ import { ArrowLeft, ArrowUp, ChevronDown } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
 import { Correction, Line, Speaker, type Review } from "@/components/fact-check/claim";
 import { Documents } from "@/components/fact-check/documents";
+import { Floor } from "@/components/fact-check/floor";
 import { KiStern } from "@/components/ki-stern";
 import { ErrorState, Select, Spinner, toast } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -207,7 +208,8 @@ function Board({ data, filter, onFilter }: { data: FactCheckView; filter: Verdic
             : <>{plural(data.claims.length, "Aussage", "Aussagen")} geprüft</>}
         <KiStern className="ml-1" text="Aussagen werden automatisch erkannt und mit den Unterlagen verglichen. Vor dem Weitersagen selbst nachlesen." />
       </p>
-      {live?.speaker && <Speaker name={live.speaker} party={live.party} className="mt-1.5 text-sm" />}
+      {data.floor ? <Floor ksinr={data.ksinr} floor={data.floor} />
+        : live?.speaker && <Speaker name={live.speaker} party={live.party} className="mt-1.5 text-sm" />}
       {run.capped && <Notice>Die Kostengrenze ist erreicht. Es wird nichts mehr geprüft.</Notice>}
       {run.state === "silent" && run.heard_at && <Notice>Seit {clock(run.heard_at)} Uhr kommt nichts mehr an.</Notice>}
       {run.state !== "upcoming" && (

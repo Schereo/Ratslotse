@@ -598,3 +598,45 @@ def test_differs_needs_the_majority_and_an_outage_is_visible(monkeypatch):
     assert run([yes, no, no])["guard"] == "not_same_fact"
     assert run([yes, None, None])["verdict"] == "partly"
     assert run([None, None, None])["guard"] == "confirm_failed"
+
+
+def test_a_quote_is_found_across_a_divided_word_and_a_page_break():
+    """The stadium costs of 21.12.2026: the passage was there, the PDF had broken it up,
+    and the most quoted figure of the evening counted as "nothing found"."""
+    text = ("Unter der Prämisse einer Ratsentscheidung Ende Februar 2027 \n \nSeite 5 von 6 \n \n"
+            "summieren sich die nicht mehr abwendbaren, ver-\ntraglich gebundenen Kosten auf rund 18,96 Millionen Euro.")
+    brief = {"documents": [{"document_id": 1, "label": "Stellungnahme", "scope": "sibling", "text": text}]}
+    claim = {"statement": "Die gebundenen Kosten betragen 18,96 Millionen Euro.", "kind": "amount"}
+    whole = ("Unter der Prämisse einer Ratsentscheidung Ende Februar 2027 summieren sich die nicht mehr "
+             "abwendbaren, vertraglich gebundenen Kosten auf rund 18,96 Millionen Euro.")
+
+    def verdict(quote: str) -> str:
+        return claim_check.apply_guards(claim, {"verdict": "matches", "document_id": 1, "quotes": [quote], "note": ""},
+                                        brief)["verdict"]
+
+    assert verdict(whole) == "matches"
+    # Another figure or an invented first half is still no quote.
+    assert verdict(whole.replace("18,96", "8,96")) == "not_found"
+    assert verdict(whole.replace("Ratsentscheidung", "Kündigung")) == "not_found"
+
+
+def test_the_transcript_does_not_confirm_itself():
+    brief = {"documents": [{"document_id": 1, "label": "Einwohnerfrage", "scope": "item",
+                            "text": "Einwohnerfrage für den Rat am 21.12.2026"}]}
+    answer = {"verdict": "matches", "document_id": 1, "quotes": ["Einwohnerfrage für den Rat am 21.12.2026"],
+              "note": "Im Transkript wird das gesagt; die Unterlagen enthalten dazu keine wörtliche Bestätigung."}
+    got = claim_check.apply_guards({"statement": "Jemand hat heute Geburtstag.", "kind": "other"}, answer, brief)
+    assert (got["verdict"], got["guard"]) == ("not_found", "note_denies")
+
+
+def test_the_question_hour_takes_the_documents_of_the_items_asked_about():
+    items = [
+        {"item_number": "Ö 5", "title": "Einwohnerfragestunde"},
+        {"item_number": "Ö 7.1", "title": "Satzung über die Mittagsverpflegung - Beschluss", "template_number": "26/0700"},
+        {"item_number": "Ö 8.8", "title": "Stadion GmbH & Co. KG: Wirtschaftsplan 2027", "template_number": "26/0800"},
+        {"item_number": "Ö 15.5", "title": "Unterbrechung aller Arbeiten am Neubau", "template_number": "26/1009"},
+    ]
+    docs = [{"text": "Betreff der Frage: Stadionneubau 1. Frage: Was folgt aus dem Antrag zu TOP 15.5 der Sitzung?"}]
+    asked = item_brief._items_asked_about(items[0], docs, items)
+    assert [i["item_number"] for i in asked] == ["Ö 15.5", "Ö 8.8"]
+    assert item_brief._items_asked_about(items[1], docs, items) == []

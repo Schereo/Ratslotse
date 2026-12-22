@@ -302,7 +302,7 @@ private struct ReportProse: View {
     }
 }
 
-private struct ReportKicker: View {
+struct ReportKicker: View {
     let text: String
     var color: Color = RatsColor.muted
 
@@ -557,14 +557,14 @@ private struct ReportFigureTile: View {
 
 // MARK: - Rail (timeline and Verfahrensstand)
 
-private enum ReportDot {
+enum ReportDot {
     case done, hollow, current, latest, planned
 }
 
 /// One station on a rail: an optional date column (where there is room), the
 /// dot with the rail down to the next station (grows from the top), the
 /// content. The rail is solid behind us and dashed ahead („noch nicht“, § 4).
-private struct ReportRailRow<Leading: View, Content: View>: View {
+struct ReportRailRow<Leading: View, Content: View>: View {
     let index: Int
     let isLast: Bool
     let dot: ReportDot
@@ -673,7 +673,7 @@ private struct ReportDotView: View {
 }
 
 /// The primary/6 box of the timeline (RG-03): the station that counts now.
-private struct ReportHighlightBox<Content: View>: View {
+struct ReportHighlightBox<Content: View>: View {
     let active: Bool
     @ViewBuilder let content: Content
 

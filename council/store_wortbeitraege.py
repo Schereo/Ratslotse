@@ -426,6 +426,48 @@ class WortbeitraegeMixin(StoreBasis):
             "SELECT * FROM council_live_claim_runs WHERE ksinr = ?", (int(ksinr),)).fetchone()
         return {**dict(row), "capped": bool(row["capped"]), "finished": bool(row["finished"])} if row else None
 
+    def save_live_floor(self, ksinr: int, *, kind: str, speaker: str | None, party: str | None,
+                        since: str, by_hand: bool, queue: list[str], people: list[dict]) -> None:
+        """Write who has the floor in the running session (replaces the row)."""
+        with self.transaktion():
+            self._conn.execute(
+                "INSERT OR REPLACE INTO council_live_floor "
+                "(ksinr, kind, speaker, party, since, by_hand, queue, people, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (int(ksinr), kind, speaker, party, since, int(by_hand),
+                 json.dumps(queue, ensure_ascii=False), json.dumps(people, ensure_ascii=False),
+                 datetime.now().astimezone().isoformat(timespec="seconds")))
+
+    def live_floor(self, ksinr: int) -> dict | None:
+        """The row of ``save_live_floor`` with ``queue`` and ``people`` parsed — or ``None``."""
+        row = self._conn.execute(
+            "SELECT * FROM council_live_floor WHERE ksinr = ?", (int(ksinr),)).fetchone()
+        if not row:
+            return None
+        return {**dict(row), "by_hand": bool(row["by_hand"]),
+                "queue": json.loads(row["queue"]), "people": json.loads(row["people"])}
+
+    def add_speaker_fix(self, ksinr: int, kind: str, name: str | None, at: str) -> int:
+        """Hand a speaker set by hand to the recorder."""
+        with self.transaktion():
+            cur = self._conn.execute(
+                "INSERT INTO council_live_speaker_fixes (ksinr, kind, name, at) VALUES (?, ?, ?, ?)",
+                (int(ksinr), kind, name, at))
+        return int(cur.lastrowid or 0)
+
+    def open_speaker_fixes(self, ksinr: int, since: str) -> list[dict]:
+        """Fixes set at or after ``since`` that the recorder has not taken over, oldest first."""
+        rows = self._conn.execute(
+            "SELECT * FROM council_live_speaker_fixes WHERE ksinr = ? AND taken_at IS NULL AND at >= ? "
+            "ORDER BY id", (int(ksinr), since)).fetchall()
+        return [dict(r) for r in rows]
+
+    def take_speaker_fix(self, fix_id: int) -> None:
+        """Mark a fix as taken over."""
+        with self.transaktion():
+            self._conn.execute("UPDATE council_live_speaker_fixes SET taken_at = ? WHERE id = ?",
+                               (datetime.now().astimezone().isoformat(timespec="seconds"), int(fix_id)))
+
     def live_claim_sessions(self, limit: int = 20) -> list[dict]:
         """Sessions with a live fact check, latest first: claims, corrections and
         corrections nobody has looked at yet."""

@@ -173,6 +173,7 @@ struct QuestionsView: View {
     @State private var backgroundedWhileStreaming = false
 
     private static let chatEndAnchor = "chat-end"
+    @State private var answerRowReveal = AnswerRowReveal()
 
     private var isSending: Bool {
         streamTask != nil || turns.contains { $0.research?.status == "laeuft" }
@@ -369,7 +370,8 @@ struct QuestionsView: View {
                                 stopResearch: stopResearch,
                                 requestPartialResearch: requestPartialResearch,
                                 reconnectResearch: reconnectResearch,
-                                showsEvidenceInline: showsEvidenceInline
+                                showsEvidenceInline: showsEvidenceInline,
+                                isLatest: turn.id == turns.last?.id
                             )
                                 .id(turn.id)
                         }
@@ -393,6 +395,12 @@ struct QuestionsView: View {
                 // stehen — auf dem iPhone blieb vom Gespräch ein Drittel
                 // übrig. Ziehen am Gespräch schiebt sie mit weg, ein Tipp
                 // daneben ebenso; die Knöpfe im Gespräch reagieren weiter.
+                .environment(\.answerRowReveal, answerRowReveal)
+                .onAppear {
+                    answerRowReveal.scroll = { row in
+                        withAnimation(RatsMotion.travel) { proxy.scrollTo(row) }
+                    }
+                }
                 .scrollDismissesKeyboard(.interactively)
                 .simultaneousGesture(TapGesture().onEnded { composerFocused = false })
 #if DEBUG
@@ -720,10 +728,12 @@ struct QuestionsView: View {
                     case "done":
                         turns[index].status = nil
                         turns[index].answerID = event.answerID
-                        // The reading aids of the answer's tables come after
-                        // the text (`report_table.analyse_answer`).
-                        if let analysis = event.fields["table_analysis"], analysis.array != nil {
-                            turns[index].evidence["table_analysis"] = analysis
+                        // Known only once the answer stands: the reading aids
+                        // of its tables (`report_table.analyse_answer`), the
+                        // course of the matter and which block stays open.
+                        // `lead_block: null` is an answer too (none fits).
+                        for key in ["table_analysis", "timeline", "lead_block"] {
+                            if let value = event.fields[key] { turns[index].evidence[key] = value }
                         }
                         if let conversationID = event.conversationID {
                             model.setActiveConversationID(conversationID)
@@ -1188,19 +1198,31 @@ struct QuestionsView: View {
               "url": "https://example.org/presse",
               "auszug": "Die Stadt Oldenburg beginnt im Frühjahr mit dem Bau zweier Busspuren am Innenstadtring. Während der Bauzeit bleibt je eine Fahrspur je Richtung befahrbar; die Buslinien 302 und 306 werden zeitweise umgeleitet."
             }],
-            "parteien": [{
+            "lead_block": "timeline",
+            "timeline": {
+              "span": "1 Jahr, 2 Monate",
+              "count": 7,
+              "stations": [
+                {"date": "2025-06-12", "kind": "decision", "outcome": "accepted", "title": "Prüfauftrag Busspuren", "committee": "Verkehrsausschuss", "detail": "mehrheitlich", "decision_id": 20001, "members": [], "pause": false},
+                {"date": "2025-07-03", "date_end": "2025-09-11", "kind": "group", "title": "3 Beratungen ohne Abstimmung", "committee": "Verkehrsausschuss", "detail": "Verkehrsausschuss, Rat der Stadt", "members": [{"date": "2025-07-03", "committee": "Verkehrsausschuss", "decision_id": 20002, "title": "Sachstand"}, {"date": "2025-08-14", "committee": "Rat der Stadt", "decision_id": 20003, "title": "Sachstand"}, {"date": "2025-09-11", "committee": "Verkehrsausschuss", "decision_id": 20004, "title": "Sachstand"}], "gap_days": 21, "gap_label": "3 Wochen", "pause": false},
+                {"date": "2026-04-02", "kind": "decision", "outcome": "postponed", "title": "Neue Busspuren für Oldenburg", "committee": "Verkehrsausschuss", "decision_id": 20005, "members": [], "gap_days": 203, "gap_label": "7 Monate", "pause": true},
+                {"date": "2026-08-26", "kind": "decision", "outcome": "accepted", "title": "Neue Busspuren für Oldenburg", "committee": "Rat der Stadt", "detail": "4 Gegenstimmen, 2 Enthaltungen", "decision_id": 20947, "members": [], "gap_days": 146, "gap_label": "5 Monate", "pause": false},
+                {"date": "2026-11-12", "kind": "announced", "title": "Umsetzung der Busspuren", "committee": "Verkehrsausschuss", "members": [], "gap_days": 78, "gap_label": "2 Monate", "pause": false}
+              ]
+            },
+            "parties": [{
               "party": "Bündnis 90/Die Grünen",
-              "haltung": "dafür",
+              "stance": "dafür",
               "position": "Die Fraktion trägt beide Busspuren mit und verweist auf stabilere Anschlüsse im Umweltverbund.",
-              "einig": true,
-              "beitraege": 4,
+              "unanimous": true,
+              "contributions": 4,
               "kernaussage": {"text": "Wer den Bus schneller macht, entlastet die Straße für alle anderen.", "speaker": "Mara Beispiel", "date": "2026-08-26"}
             }, {
               "party": "BSW",
-              "haltung": "dagegen",
+              "stance": "dagegen",
               "position": "Die Fraktion hält die Kosten je Kilometer für zu hoch und fordert einen Vergleich mit anderen Städten.",
-              "einig": false,
-              "beitraege": 2,
+              "unanimous": false,
+              "contributions": 2,
               "kernaussage": {"text": "Acht Millionen für zwei Kilometer Busspur muss man den Leuten erst einmal erklären.", "speaker": "Jonas Muster", "date": "2026-08-26"}
             }],
             "debates": [{
@@ -1754,10 +1776,31 @@ private struct QuestionTurnView: View {
     let requestPartialResearch: (UUID) -> Void
     let reconnectResearch: (UUID) -> Void
     let showsEvidenceInline: Bool
+    let isLatest: Bool
+    @State private var parties: PartyOpinionsLoader
     /// The answer text is still growing (`StreamingAnswer`). Until it stands,
     /// what belongs under it waits — as on the web, otherwise the rest of the
     /// text would push the blocks that just appeared further down.
     @State private var writing = false
+
+    init(
+        turn: QuestionTurn, model: AppModel, people: [QuestionPerson],
+        ask: @escaping (String) -> Void, editQuestion: @escaping (String) -> Void,
+        stopResearch: @escaping (UUID) -> Void, requestPartialResearch: @escaping (UUID) -> Void,
+        reconnectResearch: @escaping (UUID) -> Void, showsEvidenceInline: Bool, isLatest: Bool
+    ) {
+        self.turn = turn
+        self.model = model
+        self.people = people
+        self.ask = ask
+        self.editQuestion = editQuestion
+        self.stopResearch = stopResearch
+        self.requestPartialResearch = requestPartialResearch
+        self.reconnectResearch = reconnectResearch
+        self.showsEvidenceInline = showsEvidenceInline
+        self.isLatest = isLatest
+        _parties = State(initialValue: PartyOpinionsLoader(known: PartyOpinion.list(turn.evidence["parties"])))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -1851,10 +1894,6 @@ private struct QuestionTurnView: View {
                     .foregroundStyle(RatsColor.bodyText)
                     .lineSpacing(6)
             }
-            if !turn.answer.isEmpty, !holding {
-                QuestionTypeInsight(turn: turn, model: model)
-                    .ratsStaggered(0, enabled: turn.isLive)
-            }
             if let error = turn.error {
                 ErrorCard(message: error) {
                     if turn.research != nil { reconnectResearch(turn.id) }
@@ -1863,26 +1902,24 @@ private struct QuestionTurnView: View {
             }
             // Für eine Verfahrensfrage IST die Geschäftsordnung der Beleg —
             // deshalb vor den Beschlüssen, die nur Beispiele sind.
-            if showsEvidenceInline, let rules = turn.rulesOfProcedure {
+            if showsEvidence, let rules = turn.rulesOfProcedure {
                 RulesOfProcedureCardView(card: rules)
             }
-            if showsEvidenceInline, !turn.sources.isEmpty {
-                QuestionSourcesCard(turn: turn, model: model, collapsible: true)
-            }
-            if evidenceVisibility.showsPartyOpinions {
-                PartyOpinionsView(turn: turn, model: model)
-            }
             if !holding {
-                CouncilEvidenceBlocks(
-                    fields: turn.evidence,
+                let content = AnswerBlockContent(answer: turn.answer, sources: turn.sources, fields: turn.evidence)
+                ThinEvidenceNotice(fields: turn.evidence)
+                QuestionPartyInsight(turn: turn)
+                AnswerBlocks(
+                    content: content,
                     model: model,
-                    placement: showsEvidenceInline ? .all : .answer
+                    parties: parties,
+                    partyRequest: content.insights.contains(.parties) && !turn.answer.isEmpty
+                        ? PartyOpinionsRequest(question: turn.question, answerID: turn.answerID, index: content.index, sources: turn.sources)
+                        : nil,
+                    scope: .answer(withSources: true, withEvidence: showsEvidence),
+                    isLive: turn.isLive,
+                    counts: isLatest
                 )
-                .ratsStaggered(1, enabled: turn.isLive)
-                if !mapPins.isEmpty {
-                    QuestionEvidenceMap(pins: mapPins, collapsible: showsEvidenceInline)
-                        .ratsStaggered(2, enabled: turn.isLive)
-                }
                 if !turn.suggestions.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
@@ -1892,11 +1929,11 @@ private struct QuestionTurnView: View {
                             }
                         }
                     }
-                    .ratsStaggered(3, enabled: turn.isLive)
+                    .ratsStaggered(2, enabled: turn.isLive)
                 }
                 if !turn.answer.isEmpty {
                     QuestionAnswerActions(turn: turn, model: model)
-                        .ratsStaggered(4, enabled: turn.isLive)
+                        .ratsStaggered(3, enabled: turn.isLive)
                 }
             }
         }
@@ -1908,17 +1945,9 @@ private struct QuestionTurnView: View {
         writing || turn.isStreaming || turn.research?.status == "laeuft"
     }
 
-    private var mapPins: [QuestionMapPin] {
-        questionMapPins(for: citationIndex.citedSources)
-    }
-
-    private var citationIndex: QuestionCitationIndex {
-        QuestionCitationIndex(text: turn.answer, sources: turn.sources)
-    }
-
-    private var evidenceVisibility: QuestionEvidenceAvailability {
-        QuestionEvidenceAvailability(fields: turn.evidence)
-    }
+    /// The evidence column shows the latest answer only — an older one keeps
+    /// its evidence in its own list.
+    private var showsEvidence: Bool { showsEvidenceInline || !isLatest }
 }
 
 struct QuestionCitationIndex {
@@ -1940,36 +1969,6 @@ struct QuestionCitationIndex {
         let sourcesByID = Dictionary(uniqueKeysWithValues: uniqueSources.map { ($0.id, $0) })
         citedSources = orderedIDs.compactMap { sourcesByID[$0] }
         uncitedSources = uniqueSources.filter { numbers[$0.id] == nil }
-    }
-}
-
-struct QuestionEvidenceAvailability {
-    let showsPartyOpinions: Bool
-    let showsDebates: Bool
-    let showsPress: Bool
-    let showsAttachments: Bool
-    let showsPlanning: Bool
-    let showsBriefs: Bool
-    let showsChart: Bool
-    let showsSessions: Bool
-
-    init(fields: [String: JSONValue] = [:]) {
-        let type = fields["qtype"]?.string?.lowercased() ?? ""
-        let debates = fields["debates"]?.array ?? []
-        let parties = fields["parties"]?.array ?? []
-
-        // Dieselbe Zuständigkeit wie im Web: Der validierte Rechercheplan im
-        // Backend schaltet diese Kanäle einzeln frei. Die Oberfläche zeigt nur
-        // die tatsächlich gelieferten Ergebnisse und erfindet keine zweite,
-        // abweichende Stichwort-Heuristik.
-        showsDebates = !debates.isEmpty
-        showsPartyOpinions = type != "person" && (parties.count >= 2 || showsDebates)
-        showsPress = !(fields["press_releases"]?.array ?? []).isEmpty
-        showsAttachments = !(fields["attachments"]?.array ?? []).isEmpty
-        showsPlanning = !(fields["planning_procedures"]?.array ?? []).isEmpty
-        showsBriefs = !(fields["steckbriefe"]?.array ?? []).isEmpty
-        showsChart = fields["chart"] != nil
-        showsSessions = !(fields["sessions"]?.array ?? []).isEmpty
     }
 }
 
@@ -2065,86 +2064,15 @@ func questionCitationLabel(_ number: Int) -> String {
     return circled[number - 1]
 }
 
-private struct QuestionTypeInsight: View {
+/// „Anträge der X-Fraktion zu diesem Thema“ is one line — nothing to fold, so
+/// it stands next to the open block.
+private struct QuestionPartyInsight: View {
     let turn: QuestionTurn
-    let model: AppModel
 
-    private var type: String { turn.evidence["qtype"]?.string?.lowercased() ?? "" }
-    private var cited: [DecisionSummary] {
-        QuestionCitationIndex(text: turn.answer, sources: turn.sources).citedSources
-    }
-
-    @ViewBuilder var body: some View {
-        switch type {
-        case "history": timeline
-        case "money": money
-        case "party": party
-        default: EmptyView()
-        }
-    }
-
-    @ViewBuilder private var timeline: some View {
-        let rows = cited.filter { $0.sessionDate != nil }.sorted { ($0.sessionDate ?? "") < ($1.sessionDate ?? "") }
-        if rows.count >= 2, Set(rows.compactMap(\.sessionDate)).count >= 2 {
-            VStack(alignment: .leading, spacing: 0) {
-                MonoKicker("Wie es sich entwickelt hat").padding(.bottom, 12)
-                ForEach(Array(rows.enumerated()), id: \.element.id) { offset, source in
-                    Button { model.navigation.append(.decision(id: source.id)) } label: {
-                        HStack(alignment: .top, spacing: 12) {
-                            VStack(spacing: 0) {
-                                Circle().fill(offset == rows.count - 1 ? RatsColor.primary : RatsColor.card)
-                                    .overlay(Circle().stroke(RatsColor.primary, lineWidth: 2)).frame(width: 12, height: 12)
-                                if offset < rows.count - 1 { Rectangle().fill(RatsColor.primary.opacity(0.24)).frame(width: 2, height: 54) }
-                            }
-                            VStack(alignment: .leading, spacing: 4) {
-                                if offset == rows.count - 1 { MonoKicker("Aktueller Stand") }
-                                Text([RatsDate.short(source.sessionDate), source.committee].compactMap { $0 }.joined(separator: " · "))
-                                    .font(RatsFont.mono(9)).foregroundStyle(RatsColor.secondary)
-                                Text(source.title).font(RatsFont.body(12.5, weight: .semibold)).foregroundStyle(RatsColor.text).lineLimit(3)
-                            }
-                            Spacer(minLength: 4)
-                            RatsIcon(.chevronRight, size: 12).foregroundStyle(RatsColor.muted)
-                        }.contentShape(Rectangle())
-                    }.buttonStyle(RatsPlainButtonStyle())
-                }
-            }.ratsCard()
-        }
-    }
-
-    @ViewBuilder private var money: some View {
-        let rows = cited.filter { ($0.amountEUR ?? 0) > 0 }
-        if let largest = rows.max(by: { ($0.amountEUR ?? 0) < ($1.amountEUR ?? 0) }) {
-            let maxValue = max(largest.amountEUR ?? 1, 1)
-            VStack(alignment: .leading, spacing: 12) {
-                MonoKicker("Aus den zitierten Beschlüssen")
-                Button { model.navigation.append(.decision(id: largest.id)) } label: {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(euro(largest.amountEUR ?? 0)).font(RatsFont.title(27)).foregroundStyle(RatsColor.text)
-                        Text(largest.title).font(RatsFont.body(11.5)).foregroundStyle(RatsColor.secondary).lineLimit(2)
-                    }
-                }.buttonStyle(RatsPlainButtonStyle())
-                if rows.count > 1 {
-                    ForEach(rows.sorted { ($0.sessionDate ?? "") < ($1.sessionDate ?? "") }.suffix(5)) { source in
-                        Button { model.navigation.append(.decision(id: source.id)) } label: {
-                            HStack(spacing: 9) {
-                                Text(RatsDate.short(source.sessionDate) ?? "–").font(RatsFont.mono(9)).foregroundStyle(RatsColor.secondary).frame(width: 58, alignment: .leading)
-                                GeometryReader { proxy in
-                                    Capsule().fill(RatsColor.primary.opacity(0.10)).overlay(alignment: .leading) {
-                                        Capsule().fill(RatsColor.primary).frame(width: max(8, proxy.size.width * CGFloat((source.amountEUR ?? 0) / maxValue)))
-                                    }
-                                }.frame(height: 7)
-                                Text(euro(source.amountEUR ?? 0)).font(RatsFont.body(10.5, weight: .semibold)).frame(minWidth: 74, alignment: .trailing)
-                            }
-                        }.buttonStyle(RatsPlainButtonStyle())
-                    }
-                }
-            }.ratsCard()
-        }
-    }
-
-    @ViewBuilder private var party: some View {
+    var body: some View {
         let counts = Dictionary(grouping: turn.sources.flatMap(\.factions), by: { $0 }).mapValues(\.count)
-        if let dominant = counts.max(by: { $0.value < $1.value }) {
+        if turn.evidence["qtype"]?.string?.lowercased() == "party",
+           let dominant = counts.max(by: { $0.value < $1.value }) {
             HStack(spacing: 10) {
                 Circle().fill(RatsColor.signal).frame(width: 9, height: 9)
                 Text("Anträge der \(dominant.key)-Fraktion zu diesem Thema: **\(dominant.value)**").font(RatsFont.body(12.5))
@@ -2152,59 +2080,42 @@ private struct QuestionTypeInsight: View {
             }.ratsCard()
         }
     }
-
-    private func euro(_ value: Double) -> String {
-        if value >= 1_000_000 { return String(format: "%.1f Mio. €", value / 1_000_000).replacingOccurrences(of: ".", with: ",") }
-        if value >= 1_000 { return "\(Int(value / 1_000).formatted(.number.locale(Locale(identifier: "de_DE")))) Tsd. €" }
-        return "\(Int(value).formatted(.number.locale(Locale(identifier: "de_DE")))) €"
-    }
 }
 
+/// The sources as a card of their own: in the evidence column and under a
+/// shared answer. In the conversation they are a row of the list
+/// (`AnswerBlocks`) — open, they pushed the answer off the screen (Tim,
+/// 09.09.2026).
 private struct QuestionSourcesCard: View {
     let turn: QuestionTurn
     let model: AppModel
-    /// Im Gespräch auf dem iPhone zeigt die Karte zuerst nur ihre Kopfzeile
-    /// mit den Zahlen; die Liste kommt auf Tipp (Tims Wunsch 09.09.2026:
-    /// Quellen und Karte drückten den Antworttext aus dem Bild). In der
-    /// iPad-Belegspalte und der geteilten Antwort bleibt sie offen.
-    var collapsible = false
-    @State private var isExpanded: Bool
+
+    var body: some View {
+        let index = QuestionCitationIndex(text: turn.answer, sources: turn.sources)
+        VStack(alignment: .leading, spacing: 12) {
+            MonoKicker(
+                "Amtliche Quellen",
+                trailing: "\(index.citedSources.count) zitiert · \(index.citedSources.count + index.uncitedSources.count) gefunden"
+            )
+            QuestionSourcesList(index: index, model: model)
+        }
+        .ratsCard()
+    }
+}
+
+struct QuestionSourcesList: View {
+    let index: QuestionCitationIndex
+    let model: AppModel
     @State private var showsSearchResults = false
-
-    init(turn: QuestionTurn, model: AppModel, collapsible: Bool = false) {
-        self.turn = turn
-        self.model = model
-        self.collapsible = collapsible
-        _isExpanded = State(initialValue: !collapsible)
-    }
-
-    private var index: QuestionCitationIndex {
-        QuestionCitationIndex(text: turn.answer, sources: turn.sources)
-    }
-
-    private var summary: String {
-        "\(index.citedSources.count) zitiert · \(index.citedSources.count + index.uncitedSources.count) gefunden"
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if collapsible {
-                CollapsibleKicker(
-                    title: "Amtliche Quellen",
-                    trailing: summary,
-                    isExpanded: $isExpanded,
-                    accessibilityHint: "Quellenliste"
-                )
-            } else {
-                MonoKicker("Amtliche Quellen", trailing: summary)
-            }
-
-            if isExpanded, index.citedSources.isEmpty {
+            if index.citedSources.isEmpty {
                 Text("Die Suche hat Ratsunterlagen gefunden, aber die Antwort zitiert noch keine davon direkt.")
                     .font(RatsFont.notice())
                     .foregroundStyle(RatsColor.secondary)
                     .lineSpacing(2)
-            } else if isExpanded {
+            } else {
                 ForEach(Array(index.citedSources.enumerated()), id: \.element.id) { position, source in
                     Button { model.navigation.append(.decision(id: source.id)) } label: {
                         SourceRow(
@@ -2220,7 +2131,7 @@ private struct QuestionSourcesCard: View {
                 }
             }
 
-            if isExpanded, !index.uncitedSources.isEmpty {
+            if !index.uncitedSources.isEmpty {
                 DisclosureGroup(isExpanded: $showsSearchResults) {
                     VStack(spacing: 10) {
                         Text("Diese Unterlagen wurden gefunden, im Antworttext aber nicht als Beleg verwendet.")
@@ -2245,7 +2156,6 @@ private struct QuestionSourcesCard: View {
                 }
             }
         }
-        .ratsCard()
     }
 }
 
@@ -2298,74 +2208,18 @@ struct QuestionMapPin: Identifiable {
     let coordinate: CLLocationCoordinate2D
 }
 
-private struct QuestionEvidenceMap: View {
+struct QuestionEvidenceMap: View {
     let pins: [QuestionMapPin]
-    var collapsible = false
-    @State private var isExpanded: Bool
-
-    init(pins: [QuestionMapPin], collapsible: Bool = false) {
-        self.pins = pins
-        self.collapsible = collapsible
-        _isExpanded = State(initialValue: !collapsible)
-    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if collapsible {
-                CollapsibleKicker(
-                    title: "Orte aus zitierten Quellen",
-                    trailing: "\(pins.count)",
-                    isExpanded: $isExpanded,
-                    accessibilityHint: "Karte"
-                )
-            } else {
-                MonoKicker("Orte aus zitierten Quellen", trailing: "\(pins.count)")
-            }
-            if isExpanded {
-                Map(initialPosition: .region(questionMapRegion(for: pins))) {
-                    ForEach(pins) { pin in
-                        Marker(pin.name, coordinate: pin.coordinate).tint(RatsColor.signal)
-                    }
-                }
-                .frame(height: 190)
-                .clipShape(RoundedRectangle(cornerRadius: 11))
-                .accessibilityLabel("Karte der in der Antwort genannten Orte")
+        Map(initialPosition: .region(questionMapRegion(for: pins))) {
+            ForEach(pins) { pin in
+                Marker(pin.name, coordinate: pin.coordinate).tint(RatsColor.signal)
             }
         }
-        .ratsCard()
-    }
-}
-
-/// Kopfzeile einer Karte, die sich auf Tipp öffnet: derselbe Mono-Kicker wie
-/// überall, dazu der Chevron als Zustand. Die ganze Zeile ist die
-/// Trefferfläche — nicht nur der Pfeil.
-private struct CollapsibleKicker: View {
-    let title: String
-    let trailing: String
-    @Binding var isExpanded: Bool
-    let accessibilityHint: String
-
-    var body: some View {
-        Button {
-            withAnimation(RatsMotion.flow) { isExpanded.toggle() }
-        } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(title.uppercased())
-                Spacer(minLength: 8)
-                Text(trailing)
-                RatsIcon(.chevronRight, size: 14)
-                    .foregroundStyle(RatsColor.text)
-                    .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                    .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
-            }
-            .font(RatsFont.mono())
-            .tracking(1.05)
-            .foregroundStyle(RatsColor.muted)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RatsPlainButtonStyle())
-        .accessibilityLabel("\(title): \(trailing)")
-        .accessibilityHint(isExpanded ? "\(accessibilityHint) einklappen" : "\(accessibilityHint) aufklappen")
+        .frame(height: 210)
+        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+        .accessibilityLabel("Karte der in der Antwort genannten Orte")
     }
 }
 
@@ -2455,7 +2309,12 @@ private struct QuestionEvidenceSidebar: View {
         if !turn.sources.isEmpty {
             QuestionSourcesCard(turn: turn, model: model)
         }
-        CouncilEvidenceBlocks(fields: turn.evidence, model: model, placement: .sources)
+        AnswerBlocks(
+            content: AnswerBlockContent(answer: turn.answer, sources: turn.sources, fields: turn.evidence),
+            model: model, parties: PartyOpinionsLoader(loads: false), scope: .column
+        )
+        // Another answer, another list: what was open belongs to the old one.
+        .id(turn.id)
 
         if turn.status == nil,
            turn.research?.status != "laeuft",
@@ -2522,6 +2381,10 @@ struct PartyCoreStatement: Codable, Sendable {
 }
 
 struct PartyOpinion: Codable, Sendable, Identifiable {
+    static func list(_ value: JSONValue?) -> [PartyOpinion] {
+        (value?.array ?? []).compactMap { try? $0.decoded(PartyOpinion.self) }
+    }
+
     var id: String { party }
     let party: String
     let stance: String?
@@ -2555,7 +2418,7 @@ struct PartyOpinion: Codable, Sendable, Identifiable {
     }
 }
 
-private struct PartyOpinionsResponse: Codable, Sendable {
+struct PartyOpinionsResponse: Codable, Sendable {
     let parties: [PartyOpinion]
     let withoutContributions: [String]
 
@@ -2609,7 +2472,9 @@ struct SharedAnswerSnapshot: Decodable, Sendable {
         let typed: Set<String> = ["question", "answer", "sources", "created", "debates",
                                   "press_releases", "attachments", "parties", "chart"]
         extra = ((try? JSONValue(from: decoder))?.object ?? [:])
-            .filter { !typed.contains($0.key) && $0.value != .null }
+            // `lead_block: null` says that no block fits; without the field the
+            // app chooses itself (`AnswerBlockContent`).
+            .filter { !typed.contains($0.key) && ($0.value != .null || $0.key == "lead_block") }
     }
 
     /// The cited sources and, after them, the other hits („N weitere").
@@ -2633,189 +2498,6 @@ struct SharedAnswerSnapshot: Decodable, Sendable {
 
 struct SharedAnswerReportPayload: Codable, Sendable, Equatable {
     let reason: String
-}
-
-private struct PartyOpinionsView: View {
-    let turn: QuestionTurn
-    let model: AppModel
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var response: PartyOpinionsResponse?
-    @State private var streamedParties: [PartyOpinion] = []
-    @State private var trail: [SearchTrailEntry] = []
-    @State private var isLoading = false
-    @State private var error: String?
-    /// Offen, sobald es etwas zu lesen gibt. Im Web stehen die verdichteten
-    /// Fraktions-Positionen offen da; in der App lagen sie hinter einem
-    /// Deckel, der nicht verriet, dass dahinter die Parteimeinungen stehen —
-    /// Tim hielt den Baustein deshalb für gar nicht gebaut (01.09.2026).
-    @State private var isExpanded = true
-
-    @ViewBuilder
-    var body: some View {
-        Group {
-            if error != nil {
-                EmptyView()
-            } else if !isStreamingLive, displayedParties.count < 2 {
-                EmptyView()
-            } else {
-                DisclosureGroup(isExpanded: $isExpanded) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        if !displayedParties.isEmpty {
-                            ForEach(displayedParties) { opinion in
-                                PartyOpinionDetails(opinion: opinion)
-                                    .transition(reduceMotion
-                                        ? .identity
-                                        : .opacity.combined(with: .move(edge: .bottom)))
-                                if opinion.id != displayedParties.last?.id {
-                                    Divider().overlay(RatsColor.separator)
-                                }
-                            }
-                        }
-
-                        if isStreamingLive {
-                            if !displayedParties.isEmpty {
-                                Divider().overlay(RatsColor.separator)
-                            }
-                            if !trail.isEmpty {
-                                SearchTrailList(entries: trail, isRunning: true)
-                            } else {
-                                RatsInlineLoadingState(
-                                    message: "Wortbeiträge nach Fraktionen durchsuchen …",
-                                    animation: .thinking
-                                )
-                            }
-                        } else {
-                            if !trail.isEmpty {
-                                Divider().overlay(RatsColor.separator)
-                                SearchTrailDisclosure(entries: trail, isRunning: false, inCard: true)
-                            }
-                            if !displayedWithout.isEmpty {
-                                Text("Ohne zuordenbaren Beitrag: \(displayedWithout.joined(separator: ", "))")
-                                    .font(RatsFont.body(11)).foregroundStyle(RatsColor.muted)
-                            }
-                        }
-                    }
-                    .padding(.top, 10)
-                } label: {
-                    MonoKicker("Fraktionen", trailing: trailingLabel)
-                }
-                .padding(14)
-                .background(RatsColor.card)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(RatsColor.border))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-            }
-        }
-        .task(id: turn.id) {
-            await load()
-        }
-    }
-
-    private func load() async {
-        // Mit der Kennung der Antwort wandert der Block in deren Server-Kopie
-        // und damit in einen geteilten Link.
-        struct Body: Codable, Sendable {
-            let question: String
-            let decision_ids: [Int]
-            let answer_id: String?
-        }
-        let citedIDs = QuestionCitationIndex(text: turn.answer, sources: turn.sources)
-            .citedSources
-            .map(\.id)
-        let decisionIDs = citedIDs.isEmpty
-            ? Array(turn.sources.prefix(20).map(\.id))
-            : citedIDs
-        guard snapshotParties.count < 2, response == nil, !isLoading else { return }
-        error = nil
-        streamedParties = []
-        trail = []
-        isLoading = true
-        defer { isLoading = false }
-        let body = Body(
-            question: String(turn.question.prefix(300)),
-            decision_ids: decisionIDs,
-            answer_id: turn.answerID
-        )
-        do {
-            let request = try await model.api.makeStreamingRequest(
-                "/api/council/party-meinungen/stream",
-                body: body
-            )
-            var finished = false
-            for try await event in model.sse.events(for: request) {
-                guard !Task.isCancelled else { return }
-                switch event.type {
-                case "step":
-                    trail = SearchTrail.advanced(trail, by: event)
-                case "party":
-                    if let party = try? event.fields["party"]?.decoded(PartyOpinion.self),
-                       !streamedParties.contains(where: { $0.party == party.party }) {
-                        withAnimation(reduceMotion ? nil : RatsMotion.stage) {
-                            streamedParties.append(party)
-                        }
-                    }
-                case "done":
-                    finished = true
-                    let decoded = event.fields["parties"]?.array?.compactMap {
-                        try? $0.decoded(PartyOpinion.self)
-                    } ?? streamedParties
-                    let sorted = decoded.sorted { ($0.contributions ?? 0) > ($1.contributions ?? 0) }
-                    let without = event.fields["without_speeches"]?.array?.compactMap(\.string) ?? []
-                    withAnimation(reduceMotion ? nil : RatsMotion.flow) {
-                        response = PartyOpinionsResponse(parties: sorted, withoutContributions: without)
-                    }
-                default:
-                    break
-                }
-            }
-            if !finished, !Task.isCancelled {
-                let salvaged = streamedParties.count >= 2
-                    ? streamedParties.sorted { ($0.contributions ?? 0) > ($1.contributions ?? 0) }
-                    : []
-                response = PartyOpinionsResponse(parties: salvaged, withoutContributions: [])
-            }
-        } catch is CancellationError {
-            return
-        } catch let apiError as APIError where apiError.statusCode == 404 || apiError.statusCode == 405 {
-            // Älterer Server ohne Stream-Endpunkt: Rückfall auf JSON.
-            do {
-                response = try await model.api.send("/api/council/party-meinungen", body: body)
-            } catch {
-                self.error = error.localizedDescription
-            }
-        } catch {
-            if streamedParties.count >= 2 {
-                let sorted = streamedParties.sorted { ($0.contributions ?? 0) > ($1.contributions ?? 0) }
-                response = PartyOpinionsResponse(parties: sorted, withoutContributions: [])
-            } else {
-                self.error = error.localizedDescription
-            }
-        }
-    }
-
-    private var snapshotParties: [PartyOpinion] {
-        (turn.evidence["parties"]?.array ?? []).compactMap { try? $0.decoded(PartyOpinion.self) }
-    }
-
-    private var isStreamingLive: Bool {
-        snapshotParties.count < 2 && response == nil && error == nil
-    }
-
-    private var displayedParties: [PartyOpinion] {
-        if snapshotParties.count >= 2 { return snapshotParties }
-        if let response { return response.parties }
-        return streamedParties
-    }
-
-    private var displayedWithout: [String] {
-        snapshotParties.count >= 2 ? [] : (response?.withoutContributions ?? [])
-    }
-
-    private var trailingLabel: String? {
-        if !isStreamingLive {
-            return displayedParties.isEmpty ? nil : "\(displayedParties.count)"
-        }
-        return streamedParties.isEmpty ? "lädt …" : "\(streamedParties.count) · weitere folgen …"
-    }
 }
 
 struct SharedAnswerView: View {
@@ -2913,8 +2595,6 @@ struct SharedAnswerView: View {
             .lineSpacing(6)
         }
 
-        QuestionTypeInsight(turn: turn(from: snapshot), model: model)
-
         if let rules = turn(from: snapshot).rulesOfProcedure {
             RulesOfProcedureCardView(card: rules)
         }
@@ -2923,16 +2603,16 @@ struct SharedAnswerView: View {
             QuestionSourcesCard(turn: turn(from: snapshot), model: model)
         }
 
-        if snapshot.parties.count >= 2 {
-            SharedPartyOpinionsCard(parties: snapshot.parties)
-        }
-
-        CouncilEvidenceBlocks(fields: snapshot.evidenceFields, model: model)
-
-        let pins = questionMapPins(for: QuestionCitationIndex(text: snapshot.answer, sources: snapshot.allSources).citedSources)
-        if !pins.isEmpty {
-            QuestionEvidenceMap(pins: pins, collapsible: true)
-        }
+        ThinEvidenceNotice(fields: snapshot.evidenceFields)
+        QuestionPartyInsight(turn: turn(from: snapshot))
+        AnswerBlocks(
+            content: AnswerBlockContent(
+                answer: snapshot.answer, sources: snapshot.allSources, fields: snapshot.evidenceFields
+            ),
+            model: model,
+            parties: PartyOpinionsLoader(known: snapshot.parties, loads: false),
+            scope: .answer(withSources: false, withEvidence: true)
+        )
 
         HStack(spacing: 10) {
             ownQuestionButton
@@ -3066,26 +2746,7 @@ struct SharedAnswerView: View {
     }
 }
 
-private struct SharedPartyOpinionsCard: View {
-    let parties: [PartyOpinion]
-
-    var body: some View {
-        DisclosureGroup {
-            VStack(alignment: .leading, spacing: 12) {
-                ForEach(parties) { opinion in
-                    PartyOpinionDetails(opinion: opinion)
-                    if opinion.id != parties.last?.id { Divider().overlay(RatsColor.separator) }
-                }
-            }
-            .padding(.top, 10)
-        } label: {
-            MonoKicker("Fraktionen", trailing: "\(parties.count)")
-        }
-        .ratsCard()
-    }
-}
-
-private struct PartyOpinionDetails: View {
+struct PartyOpinionDetails: View {
     let opinion: PartyOpinion
 
     var body: some View {
@@ -3489,45 +3150,11 @@ private struct ActivityView: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
-enum CouncilEvidencePlacement {
-    case all
-    case answer
-    case sources
-}
-
-struct CouncilEvidenceBlocks: View {
+private struct ThinEvidenceNotice: View {
     let fields: [String: JSONValue]
-    let model: AppModel
-    var placement: CouncilEvidencePlacement = .all
 
-    private var visibility: QuestionEvidenceAvailability {
-        QuestionEvidenceAvailability(fields: fields)
-    }
-    private var attachments: [[String: JSONValue]] {
-        visibility.showsAttachments ? objects("attachments") : []
-    }
-    private var press: [[String: JSONValue]] {
-        visibility.showsPress ? objects("press_releases") : []
-    }
-    private var debates: [[String: JSONValue]] {
-        visibility.showsDebates ? objects("debates") : []
-    }
-    private var sessions: [[String: JSONValue]] {
-        let rows = objects("sessions")
-        return visibility.showsSessions ? rows : []
-    }
-    private var planning: [[String: JSONValue]] {
-        visibility.showsPlanning ? objects("planning_procedures") : []
-    }
-    private var briefs: [[String: JSONValue]] {
-        visibility.showsBriefs ? objects("steckbriefe") : []
-    }
-    private var includesAnswerInsights: Bool { placement != .sources }
-    private var includesSourceEvidence: Bool { placement != .answer }
-
-    @ViewBuilder
     var body: some View {
-        if includesAnswerInsights, fields["evidence_level"]?.string == "duenn" {
+        if fields["evidence_level"]?.string == "duenn" {
             RatsLabel(
                 "Dünne Beschlusslage – die Antwort stützt sich nur auf wenige passende Ratsunterlagen.",
                 .searchX, size: 12
@@ -3539,191 +3166,10 @@ struct CouncilEvidenceBlocks: View {
             .background(RatsColor.warningTint)
             .clipShape(RoundedRectangle(cornerRadius: 10))
         }
-
-        if includesAnswerInsights, !briefs.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                MonoKicker("Worum es geht")
-                ForEach(Array(briefs.enumerated()), id: \.offset) { _, item in
-                    let name = item["name"]?.string ?? "Steckbrief"
-                    if let slug = item["slug"]?.string {
-                        Button { model.navigation.append(.topic(slug: slug)) } label: {
-                            EvidenceTextRow(
-                                title: name,
-                                detail: item["beschreibung"]?.string,
-                                meta: "Steckbrief",
-                                symbol: .info
-                            )
-                        }
-                        .buttonStyle(RatsPlainButtonStyle())
-                    } else {
-                        EvidenceTextRow(
-                            title: name,
-                            detail: item["beschreibung"]?.string,
-                            meta: "Steckbrief",
-                            symbol: .info
-                        )
-                    }
-                }
-            }
-            .ratsCard()
-        }
-
-        if includesAnswerInsights, !sessions.isEmpty {
-            DisclosureGroup {
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(Array(sessions.enumerated()), id: \.offset) { _, item in
-                        let title = item["committee"]?.string ?? "Sitzung"
-                        let date = [item["session_date"]?.string, item["session_time"]?.string]
-                            .compactMap { $0 }.joined(separator: " · ")
-                        VStack(alignment: .leading, spacing: 7) {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(title).font(RatsFont.body(13, weight: .semibold))
-                                    Text(date).font(RatsFont.mono(9)).foregroundStyle(RatsColor.muted)
-                                }
-                                Spacer()
-                                if let id = item["ksinr"]?.int {
-                                    Button("Öffnen") {
-                                        model.navigation.append(.sessions(ksinr: id, tops: []))
-                                    }
-                                    .font(RatsFont.body(11, weight: .semibold))
-                                }
-                            }
-                            ForEach(Array((item["agenda"]?.array ?? []).prefix(6).enumerated()), id: \.offset) { _, row in
-                                if let agenda = row.object {
-                                    Text("\(agenda["item_number"]?.string ?? "·")  \(agenda["title"]?.string ?? "Tagesordnungspunkt")")
-                                        .font(RatsFont.body(11.5))
-                                        .foregroundStyle(RatsColor.secondary)
-                                        .lineLimit(2)
-                                }
-                            }
-                        }
-                        if item != sessions.last { Divider().overlay(RatsColor.separator) }
-                    }
-                }
-                .padding(.top, 10)
-            } label: {
-                MonoKicker("Tagesordnungen", trailing: "\(sessions.count)")
-            }
-            .ratsCard()
-        }
-
-        if includesSourceEvidence, !attachments.isEmpty {
-            DisclosureGroup {
-                VStack(alignment: .leading, spacing: 11) {
-                    ForEach(Array(attachments.enumerated()), id: \.offset) { index, item in
-                        let number = item["nr"]?.int ?? index + 1
-                        let title = item["label"]?.string ?? "Anlage"
-                        let row = EvidenceTextRow(
-                            title: "[A\(number)] \(title)",
-                            detail: item["excerpt"]?.string,
-                            meta: item["template_number"]?.string,
-                            symbol: .fileText
-                        )
-                        if let url = ExterneLinks.beleg(item["url"]?.string) {
-                            Link(destination: url) { row }.buttonStyle(RatsPlainButtonStyle())
-                        } else { row }
-                    }
-                }
-                .padding(.top, 10)
-            } label: {
-                MonoKicker("Anlagen & Gutachten", trailing: "\(attachments.count)")
-            }
-            .ratsCard()
-        }
-
-        if includesSourceEvidence, !press.isEmpty {
-            DisclosureGroup {
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(Array(press.enumerated()), id: \.offset) { _, item in
-                        let row = EvidenceTextRow(
-                            title: item["title"]?.string ?? "Mitteilung der Stadt",
-                            // Der Anriss aus dem Volltext — ohne ihn war die
-                            // Karte eine reine Weiterleitung auf die
-                            // Stadt-Seite (Tims Befund 01.09.2026).
-                            detail: item["auszug"]?.string,
-                            meta: RatsDate.short(item["date"]?.string),
-                            symbol: .newspaper
-                        )
-                        if let url = ExterneLinks.beleg(item["url"]?.string) {
-                            Link(destination: url) { row }.buttonStyle(RatsPlainButtonStyle())
-                        } else { row }
-                    }
-                }
-                .padding(.top, 10)
-            } label: {
-                MonoKicker("Aktuelles von der Stadt", trailing: "extern")
-            }
-            .ratsCard()
-        }
-
-        if includesSourceEvidence, !debates.isEmpty {
-            DisclosureGroup {
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(Array(debates.enumerated()), id: \.offset) { _, item in
-                        let speaker = item["speaker"]?.string ?? "Ohne Namen"
-                        let party = item["party"]?.string
-                        let kind = item["art"]?.string?.capitalized
-                        let row = EvidenceTextRow(
-                            title: speaker,
-                            party: party,
-                            detail: item["excerpt"]?.string,
-                            meta: [kind, RatsDate.short(item["date"]?.string)].compactMap { $0 }.joined(separator: " · "),
-                            symbol: .messageSquareQuote
-                        )
-                        if let url = debateURL(item) { Link(destination: url) { row }.buttonStyle(RatsPlainButtonStyle()) }
-                        else { row }
-                    }
-                    Text("Ratsprotokolle fassen Beiträge sinngemäß zusammen; sie sind keine Wortprotokolle.")
-                        .font(RatsFont.body(10.5)).foregroundStyle(RatsColor.muted)
-                }
-                .padding(.top, 10)
-            } label: {
-                MonoKicker("Aus den Ratsdebatten", trailing: "\(debates.count)")
-            }
-            .ratsCard()
-        }
-
-        if includesAnswerInsights, !planning.isEmpty {
-            DisclosureGroup {
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(Array(planning.enumerated()), id: \.offset) { _, item in
-                        EvidenceTextRow(
-                            title: item["template_title"]?.string ?? item["template_number"]?.string ?? "Vorlage",
-                            detail: item["committee"]?.string,
-                            meta: RatsDate.short(item["date"]?.string),
-                            symbol: .gitBranch
-                        )
-                    }
-                }
-                .padding(.top, 10)
-            } label: {
-                MonoKicker("Wie es weitergeht", trailing: "\(planning.count) Stationen")
-            }
-            .ratsCard()
-        }
-
-        if includesAnswerInsights,
-           visibility.showsChart,
-           let chart = EvidenceChartData(fields["chart"]) {
-            EvidenceInteractiveChart(chart: chart)
-        }
-    }
-
-    private func objects(_ key: String) -> [[String: JSONValue]] {
-        fields[key]?.array?.compactMap(\.object) ?? []
-    }
-
-    private func debateURL(_ item: [String: JSONValue]) -> URL? {
-        guard let raw = item["minutes_url"]?.string else { return nil }
-        if let page = item["minutes_page"]?.int {
-            return ExterneLinks.beleg("\(raw)#page=\(page)")
-        }
-        return ExterneLinks.beleg(raw)
     }
 }
 
-private struct EvidenceTextRow: View {
+struct EvidenceTextRow: View {
     let title: String
     /// Die Fraktion der Zeile — sie steht als Chip neben dem Namen. Bewusst
     /// die Angabe DIESER Zeile und kein Nachschlagen im Personen-Lexikon:
@@ -3763,7 +3209,7 @@ private struct EvidenceTextRow: View {
     }
 }
 
-private struct EvidenceChartData {
+struct EvidenceChartData {
     struct Point: Identifiable {
         let id: Int
         let label: String
@@ -3822,7 +3268,7 @@ private struct EvidenceChartData {
     }
 }
 
-private struct EvidenceInteractiveChart: View {
+struct EvidenceInteractiveChart: View {
     let chart: EvidenceChartData
     @State private var selectedLabel: String?
     @State private var showsTable = false
@@ -3834,10 +3280,7 @@ private struct EvidenceInteractiveChart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 3) {
-                    MonoKicker("Zahlen aus der Stadt")
-                    Text(chart.title).font(RatsFont.body(15, weight: .semibold))
-                }
+                Text(chart.title).font(RatsFont.body(15, weight: .semibold))
                 Spacer()
                 if let selected {
                     VStack(alignment: .trailing, spacing: 1) {
@@ -3917,7 +3360,6 @@ private struct EvidenceInteractiveChart: View {
                     .overlay(alignment: .top) { Divider().overlay(RatsColor.separator) }
             }
         }
-        .ratsCard()
         .onAppear { selectedLabel = chart.points.last?.label }
     }
 }

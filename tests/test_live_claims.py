@@ -5,6 +5,7 @@ import os
 import sqlite3
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -137,6 +138,8 @@ def test_live_claim_endpoints_permissions_and_flag(api_client, monkeypatch):
         ("get", "/api/admin/fact-check/4712", None),
         ("get", "/api/admin/fact-check/4712/documents", None),
         ("post", f"/api/admin/fact-check/claims/{claim_id}/review", {"review": "ok"}),
+        ("get", "/api/admin/fact-check/4712/speakers", None),
+        ("post", "/api/admin/fact-check/4712/speaker", {"kind": "guest"}),
     ]
 
     # 1. Unauthenticated → 401
@@ -181,10 +184,53 @@ def test_live_claim_endpoints_permissions_and_flag(api_client, monkeypatch):
     assert [claim["source"]["passage"][a:b] for a, b in claim["source"]["marks"]] == ["310.000 €"]
     assert api_client.get("/api/admin/fact-check/4712/documents").json() == {"ksinr": 4712, "items": []}
     assert api_client.get("/api/admin/fact-check/999999").status_code == 404
+    # Nobody can be set as the speaker of a session that is not running.
+    assert view.json()["floor"] is None
+    assert api_client.post("/api/admin/fact-check/4712/speaker", json={"kind": "chair"}).status_code == 409
 
     r_rev = api_client.post(f"/api/admin/fact-check/claims/{claim_id}/review", json={"review": "false_alarm"})
     assert r_rev.json() == {"id": claim_id, "review": "false_alarm"}
     assert api_client.get("/api/admin/fact-check/4712").json()["false_alarms"] == 1
+
+
+def test_the_speaker_can_be_set_while_the_session_runs(api_client, monkeypatch):
+    monkeypatch.setenv("FEATURE_FLAGS", "live-faktencheck")
+    api_client.post("/api/auth/register", json={
+        "display_name": "Chef", "email": "chef@example.org", "password": "password123"})
+    store = Store(RATSLOTSE_DB)
+    try:
+        store.set_web_user_roles(store.get_web_user_by_email("chef@example.org")["id"], ["admin"])
+    finally:
+        store.close()
+    now = datetime.now().astimezone()
+    council = CouncilStore(COUNCIL_DB)
+    try:
+        council._conn.execute(
+            "INSERT INTO council_sessions (ksinr, committee, session_date, session_time, location, fetched_at) "
+            "VALUES (4720, 'Rat', ?, '18:00', '', '')", (now.date().isoformat(),))
+        council._conn.commit()
+        at = now.isoformat(timespec="seconds")
+        council.save_live_claim_run(4720, started_at=at, updated_at=at, windows=1, errors=0, usd=0.0,
+                                    capped=False, finished=False)
+        council.save_live_state(4720, {
+            "item_number": "5", "item_title": "Einwohnerfragestunde", "block_start": None, "phase": "aussprache",
+            "speaker": None, "party": None, "evidence": None, "since": at, "as_of": at, "finished": False}, "test")
+        council.save_live_floor(
+            4720, kind="unknown", speaker=None, party=None, since=at, by_hand=False,
+            queue=["Zoe Beispiel"], people=[{"name": "Zoe Beispiel", "party": "SPD"}, {"name": "Anna Muster", "party": "CDU"}])
+    finally:
+        council.close()
+    url = "/api/admin/fact-check/4720"
+    assert api_client.get(url).json()["floor"]["kind"] == "unknown"
+    listed = api_client.get(f"{url}/speakers").json()
+    assert [p["name"] for p in listed["people"]] == ["Zoe Beispiel", "Anna Muster"]
+    assert [p["name"] for p in listed["suggested"]] == ["Zoe Beispiel"]
+    assert api_client.post(f"{url}/speaker", json={"kind": "member", "name": "Fremde Person"}).status_code == 422
+    done = api_client.post(f"{url}/speaker", json={"kind": "member", "name": "Anna Muster"})
+    assert done.status_code == 200
+    # Shown at once, before the recorder has taken it over.
+    floor = api_client.get(url).json()["floor"]
+    assert (floor["speaker"], floor["party"], floor["by_hand"]) == ("Anna Muster", "CDU", True)
 
 
 # --------------------------------------------------------------- ClaimWatch
