@@ -96,7 +96,9 @@ Erklärung zur Barrierefreiheit.
 Je Themenfeld eine Farbe, hell und dunkel (`app/globals.css`), gesetzt über
 `fieldColour(field)` in `components/trends/field-icon.tsx`; die Komponente
 schreibt nur `hsl(var(--field))`. Die Farbe folgt dem Themenfeld, nie dem Rang
-oder der Richtung. Sie steht immer neben Zeichen oder Name: Bei
+oder der Richtung. Stehen viele Felder untereinander (Uneins, Debatten),
+bleibt alles Hafenblau (`<FieldIcon plain>`): Sieben Farben in einer Liste
+wirkten billig (Tim, 22.12.2026). Sie steht immer neben Zeichen oder Name: Bei
 Farbfehlsichtigkeit liegen einzelne Paare nah beieinander. Schrift trägt sie
 nicht, außer dem gewählten neuen Wort; auf der vollen Fläche steht
 `text-card`. Haushalt und übrige Seiten bleiben bei Hafenblau.
@@ -478,8 +480,8 @@ iOS-Schrift.
   Tagesordnungen und Protokollen, nur der letzte Block (Rückblick je
   Themenfeld, mit KI-Stern) stammt aus einem Sprachmodell. Jede Frage hat ihre
   eigene Form und ihre eigene Bewegung, sonst wird die Seite eine Wand gleicher
-  Balken. Farbe heißt überall dasselbe: das Themenfeld (§ 2). Pfeile zeigen
-  die Richtung, sie werten nicht.
+  Balken. Wo die Farbe wechselt, heißt sie das Themenfeld (§ 2); sonst ist
+  alles Hafenblau. Pfeile zeigen die Richtung, sie werten nicht.
   - **Bühne** (`.hh-tafel` + `.trend-stage`) im Ton des gewählten Themas: je
     Thema eine Kachel mit Zahl, Pfeil und kleiner Kurve (auf dem Handy eine
     Scroll-Zeile), darunter das Thema groß mit Kurve je Halbjahr und den
@@ -491,13 +493,13 @@ iOS-Schrift.
   - **Neue Wörter** abwechselnd über und unter einer Linie, die einmal
     durchläuft; schmal in zwei Spalten.
   - **Uneins:** je Themenfeld ein Balken vom Schnitt aller Beschlüsse zum
-    eigenen Anteil, unter dem Schnitt blass. Gezeigt wird der **Anteil** nicht
-    einstimmiger Beschlüsse, nie, wer wie gestimmt hat.
-  - **Debatten** als Sprechblasen, so breit wie die Zahl der Beiträge; vorher
-    tippen drei Punkte. Keine Lautstärke-Welle: Protokolle kürzen Beiträge,
-    ihre Länge sagt nichts.
-  - **Sitzungsdauer:** Uhr für das gewählte Jahr, daneben Säulen von der
-    Dämmerung in die Nacht (`--evening-*`), der Strich ist die längste Sitzung.
+    eigenen Anteil, in Hafenblau, unter dem Schnitt blass. Gezeigt wird der
+    **Anteil** nicht einstimmiger Beschlüsse, nie, wer wie gestimmt hat.
+  - **Debatten** als Sprechblasen, so breit wie die Zahl der Beiträge; die
+    längste voll in Hafenblau, die übrigen im Tint. Vorher tippen drei Punkte.
+    Keine Lautstärke-Welle: Protokolle kürzen Beiträge, ihre Länge sagt nichts.
+  - **Sitzungsdauer:** Uhr für das gewählte Jahr, daneben Säulen in
+    Hafenblau, je später, desto dunkler; der Strich ist die längste Sitzung.
   - **Was immer wiederkommt:** je Ort ein Band über die Jahre, geschichtet nach
     Themenfeld, höchstens drei plus „Übriges“. Jede Zeile hat ihre eigene
     Skala, deshalb steht die Zahl am Ende.
