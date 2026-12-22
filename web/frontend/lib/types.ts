@@ -282,6 +282,10 @@ export interface EntityDetail {
   field_labels: Record<string, string>;
   related?: RelatedEntity[];
   school?: SchulProfil | null;
+  /** What the topic page is built from (`council/topic_page.py`). */
+  intro?: S["TopicIntro"] | null;
+  matters?: S["TopicMatter"][];
+  highlights?: S["TopicHighlights"] | null;
 }
 
 export interface Member {
@@ -334,12 +338,12 @@ export interface MemberDetail {
     current_faction: string | null;
     memberships: { kgrnr: number | null; committee: string; role: string | null; valid_from: string | null; valid_until: string | null }[];
   } | null;
-  committees: { committee: string; n: number; chair: boolean }[];
+  /** `first`/`last`: erste und letzte besuchte Sitzung (Datum). */
+  committees: { committee: string; n: number; chair: boolean; first: string; last: string }[];
   recent: { ksinr: number; committee: string; session_date: string }[];
   /** Erste Seite der Wortbeiträge (volle Paraphrase); weitere holt
    *  /council/person/{slug}/speeches. */
-  speeches?: { kind: string; agenda_item: string | null; text: string;
-    committee: string | null; session_date: string }[];
+  speeches?: components["schemas"]["Speech"][];
   /** Wie viele Beiträge die Person insgesamt hat — die erste Seite ist ein
    *  Ausschnitt davon. */
   speeches_total?: number;

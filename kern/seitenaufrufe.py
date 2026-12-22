@@ -38,6 +38,16 @@ overview shows that share instead of removing it. A browser that identifies
 itself as driven by a program reports nothing at all
 (``web/frontend/lib/aufrufe-melden.ts``).
 
+**Since 12/2026: which topic page?** ``/council/thema?slug=…`` is the one
+page whose query is counted, in a table of its own (``topic_page_visits``)
+and only for visits WITHOUT an account: the topic pages exist to bring people
+who look something up about Oldenburg, and one row for all of them cannot say
+which topic does. The slug names a topic of the council archive, not a
+person; the server keeps it only when such a topic exists. With it goes the
+category of the source, whether the visit opened a second page, and whether
+it opened the registration page — sums per day, nothing links two of them.
+For signed-in readers the topic is not sent at all.
+
 **Warum eine Positivliste und keine Maskierung.** ``kern/fehler.py``
 maskiert Zahlen im Pfad und lässt den Rest durch; das reicht dort, weil die
 Route aus dem eigenen Router kommt. Hier schickt ein **fremder Browser** den

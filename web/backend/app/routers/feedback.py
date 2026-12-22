@@ -14,7 +14,7 @@ from kern.store import Store
 
 from ..config import get_settings
 from ..antworten import Ok
-from ..deps import get_store, require_active
+from ..deps import get_council_store, get_store, require_active
 from ..ratelimit import (
     client_error_limiter, feedback_limiter, page_view_limiter, support_limiter, ui_event_limiter,
 )
@@ -267,6 +267,19 @@ def seitenaufruf(payload: PageViewIn, request: Request,
         elif payload.entry and payload.second:
             store.count_visit_depth(payload.entry, angemeldet=bool(payload.entry_logged_in),
                                     second=True)
+        # Which topic page — only without an account (``topic_page_visits``).
+        # A view that is not the first of its tab came from a page of ours.
+        if payload.topic and not payload.logged_in:
+            _count_topic_page(store, payload.topic, (
+                traffic.classify_source(payload.ref_host, payload.utm, from_mail=bool(payload.von))
+                if payload.first else "internal"))
+        if payload.topic_entry and (payload.second or route == "/register"):
+            e = payload.topic_entry
+            quelle = traffic.classify_source(e.ref_host, e.utm, from_mail=e.mail)
+            if payload.second:
+                _count_topic_page(store, e.topic, quelle, step="continued")
+            if route == "/register":
+                _count_topic_page(store, e.topic, quelle, step="signup")
         # Kam der Aufruf aus einer Mail, wird er ZUSÄTZLICH gezählt — in einer
         # eigenen Tabelle, wieder ohne Konto. Erst diese Zahl neben der oberen
         # beantwortet, ob die Mails jemanden zurückholen oder ob die Leute
@@ -276,6 +289,26 @@ def seitenaufruf(payload: PageViewIn, request: Request,
     except Exception:  # noqa: BLE001 — die Zählung bleibt folgenlos
         logger.exception("Seitenaufruf ließ sich nicht zählen")
     return {"ok": True}
+
+
+def _count_topic_page(store: Store, slug: str, source: str, step: str = "views") -> None:
+    """Count a view of a topic page under the topic's own slug: a merged or
+    neighbouring slug counts for the page it leads to, a slug nothing in the
+    council archive carries is dropped — no foreign text becomes a row."""
+    from contextlib import contextmanager
+
+    from council import themenakten
+
+    dossier = themenakten.get_dossier_by_page_slug(slug)
+    if dossier is not None:
+        store.count_topic_page(themenakten.dossier_page_slug(dossier), source, curated=True, step=step)
+        return
+    with contextmanager(get_council_store)() as council:
+        kanonisch = council.entity_aliases().get(slug, slug)
+        if council.entity_name(kanonisch) is None:
+            return
+        link = themenakten.dossier_link_for_entity(council, kanonisch)
+    store.count_topic_page(link["page_slug"] if link else kanonisch, source, curated=bool(link), step=step)
 
 
 def _from_this_host(request: Request) -> bool:
@@ -392,6 +425,10 @@ UI_EVENTS: dict[str, str] = {
     # shown once per visit with at least one coming item, opened per click.
     "topic_upcoming_shown": "topic_upcoming_shown",
     "topic_upcoming_opened": "topic_upcoming_opened",
+    # Start questions about the own topics on the empty question page (impact
+    # measurement `themen-fragen`): shown once per visit, taken per tap.
+    "topic_question_shown": "topic_question_shown",
+    "topic_question_taken": "topic_question_taken",
 }
 
 

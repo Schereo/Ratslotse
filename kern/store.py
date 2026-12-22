@@ -830,6 +830,26 @@ CREATE TABLE IF NOT EXISTS visit_depth (
     PRIMARY KEY (day, entry, logged_in)
 );
 
+-- Which topic page people without an account open, and where they come from —
+-- the numbers behind "do the topic pages bring people to Ratslotse, and which
+-- topic is worth a curated page next?" (12/2026). Counted only WITHOUT an
+-- account: with one, a day with a single view could tell what that person
+-- read. `topic` is the slug of a topic that exists (the caller checks), never
+-- what a foreign browser sends; `source` as in `visit_sources`, `internal`
+-- for a view that came from another page of ours. `continued` and `signup`
+-- belong to visits that STARTED on the page: a second page was opened, the
+-- registration page was opened.
+CREATE TABLE IF NOT EXISTS topic_page_visits (
+    day       TEXT NOT NULL,
+    topic     TEXT NOT NULL,              -- council_entities.slug or page_slug of a dossier
+    source    TEXT NOT NULL,              -- see kern/traffic.py::SOURCES
+    curated   INTEGER NOT NULL DEFAULT 0, -- a curated topic page on that day
+    views     INTEGER NOT NULL DEFAULT 0,
+    continued INTEGER NOT NULL DEFAULT 0,
+    signup    INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, topic, source)
+);
+
 -- Crawler requests per day, crawler category and page kind (kern/traffic.py).
 -- Crawlers run no JavaScript, so the page view counter never sees them; the
 -- Next.js proxy reports them. The user agent itself is not stored.
@@ -1298,6 +1318,22 @@ CREATE TABLE IF NOT EXISTS shared_note_address_invites (
 -- UNIQUE: Die Löschprobe legt je Kontospalte eine Zeile mit denselben Werten an.
 CREATE INDEX IF NOT EXISTS idx_shared_note_address_invites_user ON shared_note_address_invites(user_id);
 CREATE INDEX IF NOT EXISTS idx_shared_note_address_invites_note ON shared_note_address_invites(note_id);
+
+-- What a council member or an official wrote about themselves for their public
+-- page (`/council/person`), and how they want to be reached. Entered with
+-- `scripts/person_statement.py` after the person sent it in by mail. Not in
+-- the repo: it is public, and the contacts would stand there for every bot.
+-- In this database and not in council.sqlite on purpose: the council data is
+-- mirrored to dev every night and copied to laptops, these contacts are not.
+-- `text` is a little Markdown. `contacts` is a JSON list of {"kind": "email"|"phone"|"web", "value"}.
+CREATE TABLE IF NOT EXISTS person_statements (
+    slug       TEXT PRIMARY KEY,
+    name       TEXT NOT NULL,
+    text       TEXT NOT NULL DEFAULT '',
+    contacts   TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
 """
 
 # Alle Tabellen, die an einem Konto hängen — Grundlage von `delete_web_user`
@@ -1333,7 +1369,8 @@ MAIL_ANLAESSE: frozenset[str] = frozenset({
     # Ratsmeldungen (kern/notify.py) — `tests/test_mail_protokoll.py` hält
     # fest, dass hier jede Sorte steht, die es dort gibt.
     "n1_tagesordnung", "n1_aenderung", "n2_thema", "n3_result",
-    "n4_vorgang", "n5_vorabend", "n6_woche", "n7_news", "n8_note_invite", "bundel",
+    "n4_vorgang", "n5_vorabend", "n6_woche", "n7_news", "n8_note_invite",
+    "n9_session_report", "bundel",
     # Dienst-Mails rund ums Konto
     "verify_email",      # Bestätigungslink nach der Registrierung
     "password_reset",    # Link zum Zurücksetzen
@@ -3650,6 +3687,13 @@ class Store:
             "SELECT 1 FROM evening_notices_sent WHERE kind = ? AND key = ? AND owner_id = ?",
             (kind, key, owner_id)).fetchone() is not None
 
+    def evening_notice_ever(self, kind: str, owner_id: int) -> bool:
+        """Whether this account has had a notice of ``kind`` before, whatever
+        its key — the first one may introduce itself."""
+        return self._conn.execute(
+            "SELECT 1 FROM evening_notices_sent WHERE kind = ? AND owner_id = ? LIMIT 1",
+            (kind, owner_id)).fetchone() is not None
+
     def mark_evening_notice(self, kind: str, key: str, owner_id: int) -> None:
         now = datetime.now(UTC).isoformat(timespec="seconds")
         with self._conn:
@@ -5890,6 +5934,76 @@ class Store:
         except Exception:  # noqa: BLE001 — counting must never break a request
             pass
 
+    def count_topic_page(self, topic: str, source: str, curated: bool = False,
+                         step: str = "views") -> None:
+        """Count one view of a topic page without an account (``views``), or
+        that a visit which started there opened a second page (``continued``)
+        or the registration page (``signup``) — best effort, like the page
+        views. The caller passes only slugs of topics that exist; an unknown
+        source or step is dropped here."""
+        from datetime import date
+
+        from kern.traffic import SOURCES
+        if source not in SOURCES or step not in ("views", "continued", "signup") or not topic:
+            return
+        try:
+            with self._conn:
+                self._conn.execute(
+                    f"INSERT INTO topic_page_visits (day, topic, source, curated, {step}) "
+                    f"VALUES (?, ?, ?, ?, 1) ON CONFLICT(day, topic, source) DO UPDATE SET "
+                    f"{step} = {step} + 1, curated = MAX(curated, excluded.curated)",
+                    (date.today().isoformat(), topic, source, 1 if curated else 0))
+        except Exception:  # noqa: BLE001 — counting must never break a request
+            pass
+
+    def topic_page_stats(self, days: int = 30) -> dict:
+        """Views of the topic pages without an account over the last ``days``
+        days, per topic and against the span before.
+
+        ``visits`` are views from outside (every source but ``internal``),
+        ``internal`` those from another page of ours; ``continued`` and
+        ``signup`` are the visits from outside that opened a second page or
+        the registration page. ``since`` is the first day anything was
+        counted, ``None`` before that; ``previous`` stays ``None`` until the
+        whole span before was counted — half a span reads like a rise."""
+        from datetime import date
+
+        from kern.traffic import SOURCES
+        days = max(1, days)
+        today = date.today()
+        since = (today - timedelta(days=days - 1)).isoformat()
+        before = (today - timedelta(days=2 * days - 1)).isoformat()
+        erster = self._conn.execute("SELECT MIN(day) FROM topic_page_visits").fetchone()[0]
+        davor = 0 if erster and erster <= before else None
+        topics: dict[str, dict] = {}
+
+        def row(topic: str) -> dict:
+            return topics.setdefault(topic, {
+                "topic": topic, "visits": 0, "previous": davor, "internal": 0,
+                "continued": 0, "signup": 0, "sources": []})
+
+        for r in self._conn.execute(
+                "SELECT topic, source, SUM(views) v, SUM(continued) c, SUM(signup) s "
+                "FROM topic_page_visits WHERE day >= ? GROUP BY topic, source ORDER BY v DESC",
+                (since,)).fetchall():
+            t = row(r["topic"])
+            if r["source"] == "internal":
+                t["internal"] += int(r["v"])
+            else:
+                t["visits"] += int(r["v"])
+                t["continued"] += int(r["c"])
+                t["signup"] += int(r["s"])
+                if r["v"]:
+                    t["sources"].append({"key": r["source"], "label": SOURCES[r["source"]], "n": int(r["v"])})
+        if davor is not None:
+            for r in self._conn.execute(
+                    "SELECT topic, SUM(views) v FROM topic_page_visits "
+                    "WHERE day >= ? AND day < ? AND source != 'internal' GROUP BY topic",
+                    (before, since)).fetchall():
+                row(r["topic"])["previous"] = int(r["v"])
+        return {"days": days, "since": erster, "compared": davor is not None,
+                "topics": sorted(topics.values(), key=lambda t: (-t["visits"], -t["internal"], t["topic"]))}
+
     def count_bot_hits(self, hits: list[tuple[str, str, int]]) -> int:
         """Add ``(bot, page, n)`` rows for today; returns how many requests were
         counted. Unknown categories are dropped (see ``kern.traffic``)."""
@@ -6178,6 +6292,10 @@ class Store:
         # ``themen-steht-an``) — gezeigt, und ein Punkt daraus geöffnet.
         ("topic_upcoming_shown", "Meine Themen: „Steht an“ gezeigt"),
         ("topic_upcoming_opened", "Meine Themen: Punkt aus „Steht an“ geöffnet"),
+        # Seit 12/2026: Startfragen zu den eigenen Themen auf der leeren
+        # Fragen-Seite (Messung ``themen-fragen``).
+        ("topic_question_shown", "Frag den Rat: Frage zu eigenem Thema gezeigt"),
+        ("topic_question_taken", "Frag den Rat: Frage zu eigenem Thema angetippt"),
         ("bookmark", "Lesezeichen gesetzt"),
         ("template_follow", "Vorgängen gefolgt"),
         # Seit 11/2026 (Tims Frage 22.11.: „die wird von keinem genutzt"). Zwei
@@ -6357,7 +6475,7 @@ class Store:
     #: Ratsmeldungen im Mail-Protokoll — das, was eine Zusage zur E-Mail
     #: auslöst. Nicht dabei: Ankündigungen (n7), Einladungen, Konto-Mails.
     _RATSMELDUNGEN = ("n1_tagesordnung", "n1_aenderung", "n2_thema", "n3_result",
-                      "n4_vorgang", "n5_vorabend", "n6_woche", "bundel")
+                      "n4_vorgang", "n5_vorabend", "n6_woche", "n9_session_report", "bundel")
 
     def _ereignis_konten(self, feature: str, von: str, bis: str | None,
                          raus: set[int]) -> tuple[int, int]:
@@ -6475,6 +6593,51 @@ class Store:
              "base": [wieder, len(zusagen)], "is_share": True, "lower_is_better": False},
         ]
 
+    def _ergebnis_personenseiten_texte(self, tage: int, raus: set[int], heute: date,
+                                       ausschluss_domains: Iterable[str]) -> list[dict]:
+        """How many people wrote something for their own page, and how many of
+        them left a way to reach them."""
+        seit = (heute - timedelta(days=tage)).isoformat()
+        rows = self._conn.execute(
+            "SELECT contacts, created_at FROM person_statements").fetchall()
+        mit_kontakt = sum(1 for r in rows if r["contacts"] not in ("", "[]"))
+        return [
+            {"key": "eigene_texte", "label": "Seiten mit eigenen Angaben",
+             "hint": "Personen, die einen Text oder Kontaktwege geschickt haben — heute.",
+             "value": len(rows),
+             "previous": sum(1 for r in rows if r["created_at"] < seit),
+             "base": None, "is_share": False, "lower_is_better": False},
+            {"key": "eigene_kontakte", "label": "Davon mit Kontaktweg",
+             "hint": "E-Mail, Telefon oder Website.",
+             "value": (mit_kontakt / len(rows)) if rows else None, "previous": None,
+             "base": [mit_kontakt, len(rows)], "is_share": True, "lower_is_better": False},
+        ]
+
+    # ---- Eigene Angaben auf der Personen-Seite --------------------------------
+
+    def person_statements(self) -> dict[str, dict]:
+        """Every person's own words, by the slug they were saved under. A
+        handful of rows — the router folds the slug (name variants)."""
+        return {r["slug"]: {"text": r["text"], "contacts": json.loads(r["contacts"]),
+                            "updated_at": r["updated_at"]}
+                for r in self._conn.execute(
+                    "SELECT slug, text, contacts, updated_at FROM person_statements")}
+
+    def save_person_statement(self, slug: str, name: str, text: str,
+                              contacts: list[dict[str, str]]) -> None:
+        now = datetime.now(UTC).replace(tzinfo=None).isoformat(timespec="seconds")
+        with self._conn:
+            self._conn.execute(
+                "INSERT INTO person_statements (slug, name, text, contacts, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(slug) DO UPDATE SET name = excluded.name, "
+                "text = excluded.text, contacts = excluded.contacts, updated_at = excluded.updated_at",
+                (slug, name, text, json.dumps(contacts, ensure_ascii=False), now, now))
+
+    def delete_person_statement(self, slug: str) -> bool:
+        with self._conn:
+            return self._conn.execute(
+                "DELETE FROM person_statements WHERE slug = ?", (slug,)).rowcount > 0
+
     def _wirkung_seiten(self, routen: tuple[str, ...], seit: str, vor_seit: str) -> list[dict]:
         """Aufrufe einer Seite ohne und mit Konto (``page_views``), je gegen die
         Spanne davor. Anonym und aggregiert wie die Tabelle selbst."""
@@ -6588,6 +6751,155 @@ class Store:
              "base": [ret_j, mail_j], "is_share": False, "lower_is_better": False},
         ]
 
+    def _ergebnis_sitzungsbericht(self, tage: int, raus: set[int], heute: date,
+                                  ausschluss_domains: Iterable[str]) -> list[dict]:
+        """Der Bericht nach der Ratssitzung in zwei Zahlen: wie viele Mails
+        hinausgingen, und wie viele Aufrufe über ihre Links zurückkamen
+        (``mail_returns`` zählt anonym, also ohne Abzug der Betreiberkonten)."""
+        anlass = "n9_session_report"
+        seit = (heute - timedelta(days=tage - 1)).isoformat()
+        vor_seit = (heute - timedelta(days=2 * tage - 1)).isoformat()
+
+        def mails(von: str, bis: str | None) -> int:
+            rows = self._conn.execute(
+                "SELECT owner_id FROM email_log WHERE anlass = ? AND ok = 1 AND sent_at >= ?"
+                + (" AND sent_at < ?" if bis else ""), (anlass, von, *([bis] if bis else []))).fetchall()
+            return sum(1 for r in rows if r["owner_id"] not in raus)
+
+        def zurueck(von: str, bis: str | None) -> int:
+            return int(self._conn.execute(
+                "SELECT COALESCE(SUM(count), 0) FROM mail_returns WHERE anlass = ? AND day >= ?"
+                + (" AND day < ?" if bis else ""), (anlass, von, *([bis] if bis else []))).fetchone()[0] or 0)
+
+        verschickt, davor = mails(seit, None), mails(vor_seit, seit)
+        aufrufe, aufrufe_davor = zurueck(seit, None), zurueck(vor_seit, seit)
+        return [
+            {"key": "bericht_mails", "label": "Berichte per Mail",
+             "hint": f"In den letzten {tage} Tagen verschickt, ohne Betreiberkonten.",
+             "value": verschickt, "previous": davor, "base": None,
+             "is_share": False, "lower_is_better": False},
+            {"key": "bericht_rueckkehr", "label": "Aufrufe über die Mail je Bericht",
+             "hint": "Aufrufe über einen Link der Mail, geteilt durch die verschickten Mails.",
+             "value": round(aufrufe / verschickt, 3) if verschickt else None,
+             "previous": round(aufrufe_davor / davor, 3) if davor else None,
+             # A ratio, not a share: one mail can bring several visits.
+             "base": [aufrufe, verschickt], "is_share": False, "lower_is_better": False},
+        ]
+
+    def _ergebnis_themenseiten(self, tage: int, raus: set[int], heute: date,
+                               ausschluss_domains: Iterable[str]) -> list[dict]:
+        """The curated topic pages in three numbers (``topic_page_visits``,
+        only without an account): visits from outside, how many of them came
+        from a search engine or an AI service, and how many went on to a
+        second page."""
+        del raus, ausschluss_domains
+        from kern.traffic import AI_SOURCES, SEARCH_SOURCES
+        seit = (heute - timedelta(days=tage - 1)).isoformat()
+        vor_seit = (heute - timedelta(days=2 * tage - 1)).isoformat()
+        gesucht = SEARCH_SOURCES | AI_SOURCES
+        ph = ",".join("?" * len(gesucht))
+
+        def zahlen(von: str, bis: str | None) -> tuple[int, int, int]:
+            r = self._conn.execute(
+                f"SELECT COALESCE(SUM(views), 0), "
+                f"COALESCE(SUM(CASE WHEN source IN ({ph}) THEN views ELSE 0 END), 0), "
+                f"COALESCE(SUM(continued), 0) FROM topic_page_visits "
+                f"WHERE curated = 1 AND source != 'internal' AND day >= ?" + (" AND day < ?" if bis else ""),
+                (*sorted(gesucht), von, *([bis] if bis else []))).fetchone()
+            return int(r[0]), int(r[1]), int(r[2])
+
+        (besuche, suche, weiter), (davor, suche_davor, weiter_davor) = zahlen(seit, None), zahlen(vor_seit, seit)
+        return [
+            {"key": "themenseiten_besuche", "label": "Besuche von außen, ohne Konto",
+             "hint": f"Kuratierte Themenseiten als Einstieg, in den letzten {tage} Tagen.",
+             "value": besuche, "previous": davor, "base": None,
+             "is_share": False, "lower_is_better": False},
+            {"key": "themenseiten_suche", "label": "Davon über Suchmaschine oder KI-Dienst",
+             "hint": "Google, Bing, ChatGPT und andere, nach dem Verweis des Browsers.",
+             "value": suche, "previous": suche_davor, "base": None,
+             "is_share": False, "lower_is_better": False},
+            {"key": "themenseiten_weiter", "label": "Besuche mit zweiter Seite",
+             "hint": "Anteil der Besuche von außen, die auf Ratslotse weitergelesen haben.",
+             "value": round(weiter / besuche, 3) if besuche else None,
+             "previous": round(weiter_davor / davor, 3) if davor else None,
+             "base": [weiter, besuche], "is_share": True, "lower_is_better": False},
+        ]
+
+    def _ergebnis_live_faktencheck(self, tage: int, raus: set[int], heute: date,
+                                   ausschluss_domains: Iterable[str]) -> list[dict]:
+        """Count checked live claims, differs, reviews and false alarms from
+        ``council.sqlite::council_live_claims`` (``kern/wirkung.py::live-faktencheck``)."""
+        del raus, ausschluss_domains
+        seit = (heute - timedelta(days=tage - 1)).isoformat()
+        vor_seit = (heute - timedelta(days=2 * tage - 1)).isoformat()
+
+        env_db = (os.environ.get("COUNCIL_DB") or "").strip()
+        council_path = Path(env_db) if env_db else (self.path.parent / "council.sqlite")
+
+        def _counts(conn: sqlite3.Connection, von: str, bis: str | None) -> tuple[int, int, int, int, int, int]:
+            params: list[str] = [von, *([bis] if bis else [])]
+            bis_sql = " AND substr(created_at, 1, 10) < ?" if bis else ""
+            row = conn.execute(
+                "SELECT "
+                "  COUNT(*) AS total, "
+                "  COALESCE(SUM(CASE WHEN verdict = 'differs' THEN 1 ELSE 0 END), 0) AS differs, "
+                "  COALESCE(SUM(CASE WHEN review IS NOT NULL THEN 1 ELSE 0 END), 0) AS reviewed, "
+                "  COALESCE(SUM(CASE WHEN review = 'false_alarm' THEN 1 ELSE 0 END), 0) AS false_alarms, "
+                "  COALESCE(SUM(CASE WHEN verdict = 'differs' AND review IS NOT NULL THEN 1 ELSE 0 END), 0) AS differs_reviewed, "
+                "  COALESCE(SUM(CASE WHEN verdict = 'differs' AND review = 'false_alarm' THEN 1 ELSE 0 END), 0) AS differs_false_alarms "
+                f"FROM council_live_claims WHERE substr(created_at, 1, 10) >= ?{bis_sql}",
+                params,
+            ).fetchone()
+            if row is None:
+                return (0, 0, 0, 0, 0, 0)
+            return (
+                int(row[0] or 0),
+                int(row[1] or 0),
+                int(row[2] or 0),
+                int(row[3] or 0),
+                int(row[4] or 0),
+                int(row[5] or 0),
+            )
+
+        if not council_path.is_file():
+            logger.warning("Wirkung live-faktencheck: Rats-Datenbank nicht gefunden (%s)", council_path)
+            return []
+        try:
+            conn = sqlite3.connect(f"file:{council_path}?mode=ro", uri=True, timeout=5)
+            try:
+                cur = _counts(conn, seit, None)
+                prev = _counts(conn, vor_seit, seit)
+            finally:
+                conn.close()
+        except sqlite3.Error:
+            logger.warning(
+                "Wirkung live-faktencheck: council_live_claims nicht lesbar (%s)",
+                council_path,
+                exc_info=True,
+            )
+            return []
+
+        total, differs, reviewed, false_alarms, diff_rev, diff_fa = cur
+        p_total, p_differs, p_reviewed, p_false_alarms, _, _ = prev
+        return [
+            {"key": "live_claims_total", "label": "Geprüfte Aussagen",
+             "hint": f"Einträge in council_live_claims der letzten {tage} Tage.",
+             "value": total, "previous": p_total,
+             "base": None, "is_share": False, "lower_is_better": False},
+            {"key": "live_claims_differs", "label": "Gemeldete Abweichungen",
+             "hint": "Aussagen mit Urteil differs nach Zweitprüfung.",
+             "value": differs, "previous": p_differs,
+             "base": None, "is_share": False, "lower_is_better": False},
+            {"key": "live_claims_reviewed", "label": "Von Hand gesichtet",
+             "hint": f"Mit Admin-Urteil ok oder false_alarm (davon {diff_rev} Abweichungen).",
+             "value": reviewed, "previous": p_reviewed,
+             "base": None, "is_share": False, "lower_is_better": False},
+            {"key": "live_claims_false_alarms", "label": "Fehlalarme",
+             "hint": f"Als false_alarm markiert (bei Abweichungen: {diff_fa} von {diff_rev} gesichteten).",
+             "value": false_alarms, "previous": p_false_alarms,
+             "base": None, "is_share": False, "lower_is_better": True},
+        ]
+
     def _ergebnis_themen_mail_oeffnungen(self, tage: int, raus: set[int], heute: date,
                                          ausschluss_domains: Iterable[str]) -> list[dict]:
         """N2 topic mails on their own, without bundles
@@ -6609,7 +6921,11 @@ class Store:
     WIRKUNG_ERGEBNISSE = {
         "stumme_konten": _ergebnis_stumme_konten,
         "themen_mail_oeffnungen": _ergebnis_themen_mail_oeffnungen,
+        "sitzungsbericht": _ergebnis_sitzungsbericht,
+        "live_faktencheck": _ergebnis_live_faktencheck,
+        "themenseiten": _ergebnis_themenseiten,
         "rats_mail_oeffnungen": _ergebnis_rats_mail_oeffnungen,
+        "personenseiten_texte": _ergebnis_personenseiten_texte,
     }
 
     def wirkung(self, tage: int = 30, ausschluss_domains: Iterable[str] = (),

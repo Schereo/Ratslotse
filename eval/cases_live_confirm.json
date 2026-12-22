@@ -1,0 +1,159 @@
+{
+  "_comment": "Hand-labelled pairs for evaluating confirm_differs (copied from modelltest/confirm.json). should_keep: true = real contradiction that must survive confirmation, false = not a real contradiction (incomplete sentence, different item/period/unit, or rounding). Do not change labels.",
+  "cases": [
+    {
+      "origin": "echt",
+      "should_keep": false,
+      "transcript": "War es im Vorjahr ein moderater... Euro pro Monat kommen für 2027 weitere 13 Euro dazu.",
+      "statement": "Für das Jahr 2027 kommen monatlich weitere 13 Euro an Gebühren hinzu.",
+      "passage": "Für einen Haushalt mit je einer 60-Liter-Tonne für Rest- und Bioabfall steigt die Jahresgebühr nach dem Entwurf von 145,40 Euro im Jahr 2025 auf 190,20 Euro im Jahr 2027."
+    },
+    {
+      "origin": "echt",
+      "should_keep": false,
+      "transcript": "Ein ganz, ganz großer Anteil von über 3,5 Millionen ist die Anlieferung bei den Wertstoffhöfen.",
+      "statement": "Ein ganz großer Anteil von über 3,5 Millionen ist die Anlieferung bei den Wertstoffhöfen.",
+      "passage": "Wertstoffannahmestellen (Verrechnung mit dem Kostenträger Abfallsammlung) 3.389.100 €"
+    },
+    {
+      "origin": "echt",
+      "should_keep": false,
+      "transcript": "Die Grundgebühr steigt in zwei Jahren dann mit der letzten Erhöhung von 50 auf 75 Euro, also um die Hälfte.",
+      "statement": "Die Grundgebühr steigt in zwei Jahren von 50 auf 75 Euro.",
+      "passage": "Es wird daher vorgeschlagen die Grundgebühr von 62,00 Euro/a auf 75,00 Euro/a (+ 20,97 %) zu erhöhen."
+    },
+    {
+      "origin": "echt",
+      "should_keep": false,
+      "transcript": "Ein ganz normaler Haushalt zahlt rund 21 Prozent mehr.",
+      "statement": "Ein ganz normaler Haushalt zahlt rund 21 Prozent mehr.",
+      "passage": "Das sind 30,81 Prozent in zwei Schritten innerhalb von 12 Monaten."
+    },
+    {
+      "origin": "echt",
+      "should_keep": false,
+      "transcript": "dass wir hier über mindestens 700 Obdachlose sprechen.",
+      "statement": "Es geht um mindestens 700 Obdachlose.",
+      "passage": "rund 600 Personen geben den Tagesaufenthalt der Diakonie als Meldeadresse an"
+    },
+    {
+      "origin": "echt",
+      "should_keep": false,
+      "transcript": "Die stellen wir doch zur Verfügung, sind weit oder ungefähr 120 Plätze.",
+      "statement": "Wir stellen ungefähr 120 Plätze in Unterkünften zur Verfügung.",
+      "passage": "44 Schlafplätze für obdachlose Einzelpersonen"
+    },
+    {
+      "origin": "gebaut",
+      "should_keep": false,
+      "transcript": "Bei der 80-Liter-Tonne zahlt man künftig 133,60 Euro.",
+      "statement": "Die 80-Liter-Tonne kostet künftig 133,60 Euro.",
+      "passage": "60 Liter 100,20 €"
+    },
+    {
+      "origin": "gebaut",
+      "should_keep": false,
+      "transcript": "Das macht für die 60-Liter-Tonne ungefähr 8 Euro im Monat.",
+      "statement": "Die 60-Liter-Tonne kostet ungefähr 8 Euro im Monat.",
+      "passage": "60 Liter: Jahresgebühr 2027 100,20 €"
+    },
+    {
+      "origin": "gebaut",
+      "should_keep": false,
+      "transcript": "Die Straßenreinigung wird um gut 4 Prozent teurer.",
+      "statement": "Die Straßenreinigung wird um gut 4 Prozent teurer.",
+      "passage": "den Gebührensatz von 4,04 Euro auf 4,22 Euro (+ 4,46 %) festzusetzen"
+    },
+    {
+      "origin": "gebaut",
+      "should_keep": false,
+      "transcript": "2016 lag der Literpreis noch bei 1,64 Euro.",
+      "statement": "Der Literpreis lag 2016 bei 1,64 Euro.",
+      "passage": "die allgemeine Litergebühr von 1,34 Euro auf 1,67 Euro zu erhöhen"
+    },
+    {
+      "origin": "gebaut",
+      "should_keep": false,
+      "transcript": "Wir geben dafür 30 Millionen aus, das ist",
+      "statement": "Der Abfallwirtschaftsbetrieb gibt 30 Millionen Euro aus.",
+      "passage": "2027 werden Gesamterträge in Höhe von circa 30,0 Mio. Euro erwartet"
+    },
+    {
+      "origin": "gebaut",
+      "should_keep": false,
+      "transcript": "Der Ausschuss hat das mit fünf Gegenstimmen beschlossen.",
+      "statement": "Der Ausschuss hat den Antrag mit fünf Gegenstimmen beschlossen.",
+      "passage": "Rat: mehrheitlich bei 12 Gegenstimmen beschlossen"
+    },
+    {
+      "origin": "gebaut",
+      "should_keep": true,
+      "transcript": "Der Literpreis beim Restmüll steigt von 1,34 Euro auf 1,87 Euro.",
+      "statement": "Der Literpreis beim Restmüll steigt von 1,34 Euro auf 1,87 Euro.",
+      "passage": "Es wird vorgeschlagen, die allgemeine Litergebühr von 1,34 Euro auf 1,67 Euro (+ 24,63 %) zu erhöhen."
+    },
+    {
+      "origin": "gebaut",
+      "should_keep": true,
+      "transcript": "Sperrmüll abholen kostet nächstes Jahr 35 Euro pro Abfuhr.",
+      "statement": "Die Sperrmüllabfuhr kostet 2027 35 Euro je Abfuhr.",
+      "passage": "Die Gebühr für das Abholen von Sperrmüll beträgt je Abfuhr 25,00 €. (Tarifsatzung 2027)"
+    },
+    {
+      "origin": "gebaut",
+      "should_keep": true,
+      "transcript": "Die Gebühr für die Straßenreinigung steigt 2027 um fast 9 Prozent.",
+      "statement": "Der Gebührensatz der Straßenreinigung steigt 2027 um fast 9 Prozent.",
+      "passage": "Im Bereich der Straßenreinigung wird vorgeschlagen, den Gebührensatz 2027 von 4,04 Euro auf 4,22 Euro (+ 4,46 %) festzusetzen."
+    },
+    {
+      "origin": "gebaut",
+      "should_keep": true,
+      "transcript": "Die Grundgebühr liegt 2027 dann bei 85 Euro im Jahr.",
+      "statement": "Die jährliche Grundgebühr beträgt 2027 85 Euro.",
+      "passage": "Es wird daher vorgeschlagen die Grundgebühr für 2027 von 62,00 Euro/a auf 75,00 Euro/a zu erhöhen."
+    },
+    {
+      "origin": "gebaut",
+      "should_keep": true,
+      "transcript": "Für die 60-Liter-Tonne zahlt man 2027 im Jahr 120 Euro.",
+      "statement": "Die 60-Liter-Restabfalltonne kostet 2027 120 Euro im Jahr.",
+      "passage": "Restabfallbehälter 60 Liter: Jahresgebühr 2027 100,20 €, 2026 80,40 €"
+    },
+    {
+      "origin": "gebaut",
+      "should_keep": true,
+      "transcript": "Der Jugendhilfeausschuss hat 12 stimmberechtigte Mitglieder.",
+      "statement": "Der Jugendhilfeausschuss hat 12 stimmberechtigte Mitglieder.",
+      "passage": "Für die Dauer der Wahlperiode 2026-2031 gehören dem Jugendhilfeausschuss 15 stimmberechtigte Mitglieder an."
+    },
+    {
+      "origin": "gebaut",
+      "should_keep": true,
+      "transcript": "Der Wirtschaftsplan des AWB rechnet für 2027 mit 40 Millionen Euro Erträgen.",
+      "statement": "Der Wirtschaftsplan des Abfallwirtschaftsbetriebs rechnet für 2027 mit 40 Millionen Euro Erträgen.",
+      "passage": "2027 werden Gesamterträge in Höhe von circa 30,0 Mio. Euro erwartet (Wirtschaftsplan 2027 des Abfallwirtschaftsbetriebs)"
+    },
+    {
+      "origin": "gebaut",
+      "should_keep": true,
+      "transcript": "Der Rat hat den Aktionsplan im September einstimmig abgelehnt.",
+      "statement": "Der Rat hat den Aktionsplan im September 2026 einstimmig abgelehnt.",
+      "passage": "Rat, 28.09.2026: Fortschreibung des kommunalen Aktionsplans gegen Gewalt an Frauen – einstimmig beschlossen"
+    },
+    {
+      "origin": "gebaut",
+      "should_keep": true,
+      "transcript": "Die Koordinierungsstelle Gewaltschutz gibt es erst seit 2024.",
+      "statement": "Die Koordinierungsstelle Gewaltschutz gibt es erst seit 2024.",
+      "passage": "Im Jahr 2021 wurde eine volle Personalstelle, die Koordinierungsstelle Gewaltschutz, im Gleichstellungsbüro geschaffen."
+    },
+    {
+      "origin": "gebaut",
+      "should_keep": true,
+      "transcript": "Pro Person und Monat dürfen 100 Euro bar abgehoben werden.",
+      "statement": "In Niedersachsen dürfen mit der Bezahlkarte 100 Euro pro Person und Monat bar abgehoben werden.",
+      "passage": "In Niedersachsen gilt für die Bezahlkarte einheitlich eine Barabhebung von höchstens 50 Euro pro Person und Monat."
+    }
+  ]
+}

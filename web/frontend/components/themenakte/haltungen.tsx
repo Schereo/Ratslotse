@@ -97,15 +97,22 @@ function TabellenZeile({ g, fragen, spalte, offen, onToggle, zeilen, laden }: {
   g: Gruppe; fragen: Frage[]; spalte: number; offen: boolean; onToggle: () => void; zeilen: Zeile[] | undefined; laden: () => void;
 }) {
   const id = `partei-${schluessel(g.key)}`;
+  const leer = !g.antworten.some(Boolean);
   return (
     <li>
       <button type="button" onClick={onToggle} aria-expanded={offen} aria-controls={id}
         className={cn(KNOPF_ZEILE, RASTER, "group/partei grid min-h-14 grid-cols-[minmax(0,8.25rem)_minmax(0,1fr)_1.25rem] items-center gap-2.5 px-4 py-2 @4xl/thema:px-7")}>
         <Partei name={g.party} className="group-hover/partei:text-primary" />
-        {fragen.map((f, i) => {
+        {/* No answer to any of the questions: what the row unfolds to instead of an empty stretch. */}
+        {leer && (
+          <span className="text-meta text-muted-foreground @4xl/thema:px-3" style={{ gridColumn: "2 / -2" }}>
+            {mal(g.anzahl, "andere Debatte", "andere Debatten")}, {jahre(g.von, g.bis)}
+          </span>
+        )}
+        {!leer && fragen.map((f, i) => {
           const a = g.antworten[i];
           return (
-            <span key={f.jahr} className={cn("min-w-0", i === spalte ? "block" : "hidden @4xl/thema:block")}>
+            <span key={f.frage} className={cn("min-w-0", i === spalte ? "block" : "hidden @4xl/thema:block")}>
               <span className="sr-only">{f.jahr}, {f.frage}: {a ? `${ART_WORT[a.art] ?? ""}, ` : "nichts gefunden"}</span>
               {a && (
                 <span className={cn("flex min-h-9 items-center rounded-[10px] px-3 py-1.5 text-pretty text-sm font-medium leading-tight text-foreground", ART_FORM[a.art])}>{a.text}</span>
@@ -140,7 +147,7 @@ function Tabelle({ parteien, offen, umschalten, zeilen, laden }: {
       <div className={cn(RASTER, "gap-2.5 px-4 pb-4 pt-3 @4xl/thema:grid @4xl/thema:border-b @4xl/thema:border-border @4xl/thema:bg-primary/[0.05] @4xl/thema:px-7 @4xl/thema:py-5")}>
         <span className="hidden @4xl/thema:block" />
         {fragen.map((f, i) => (
-          <div key={f.jahr} className={cn("min-w-0", i !== spalte && "hidden @4xl/thema:block")}>
+          <div key={f.frage} className={cn("min-w-0", i !== spalte && "hidden @4xl/thema:block")}>
             <h3 className="font-display text-2xl font-bold leading-tight tracking-tight tabular-nums text-primary">{f.jahr}</h3>
             <p className="mt-0.5 text-pretty text-[0.9375rem] font-semibold leading-snug text-foreground">{f.frage}</p>
             <p className="text-pretty text-meta leading-snug text-muted-foreground">{f.ausgang}</p>
@@ -173,6 +180,7 @@ function ParteiListe({ parteien, offen, umschalten, zeilen, laden }: {
       {parteien.gruppen.map((g) => {
         const auf = offen.has(g.key);
         const id = `partei-${schluessel(g.key)}`;
+  const leer = !g.antworten.some(Boolean);
         const erste = g.zeilen[0];
         return (
           <li key={g.key}>
@@ -180,6 +188,12 @@ function ParteiListe({ parteien, offen, umschalten, zeilen, laden }: {
               className={cn(KNOPF_ZEILE, "group/partei grid grid-cols-[minmax(0,1fr)_1.25rem] items-start gap-x-4 gap-y-1 px-4 py-3.5 @4xl/thema:grid-cols-[13rem_minmax(0,1fr)_1.25rem] @4xl/thema:px-7")}>
               <span className="min-w-0">
                 <Partei name={g.party} className="group-hover/partei:text-primary" />
+        {/* No answer to any of the questions: what the row unfolds to instead of an empty stretch. */}
+        {leer && (
+          <span className="text-meta text-muted-foreground @4xl/thema:px-3" style={{ gridColumn: "2 / -2" }}>
+            {mal(g.anzahl, "andere Debatte", "andere Debatten")}, {jahre(g.von, g.bis)}
+          </span>
+        )}
                 <span className="mt-0.5 block pl-[1.125rem] text-meta text-muted-foreground">{mal(g.anzahl, "Debatte", "Debatten")} · {jahre(g.von, g.bis)}</span>
               </span>
               {erste && (

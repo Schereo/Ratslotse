@@ -139,6 +139,36 @@ def test_store_persons_memberships_and_slug_match(tmp_path):
     store.close()
 
 
+def test_offices_end_with_the_term_for_those_who_left(tmp_path):
+    """Whoever leaves the council is never fetched again; their offices stayed
+    open in our copy, and the page showed 25 former members in office."""
+    store = CouncilStore(tmp_path / "c.sqlite")
+    offen = [{"kgrnr": 22, "committee": "Rat", "role": "Ratsmitglied", "valid_from": "2021-11-01", "valid_until": None}]
+    for i in range(22):
+        store.save_person(i, f"Person Nummer{i:02d}", None)
+        store.save_memberships(i, offen)
+
+    def stand(kpenr: int, day: str) -> None:
+        with store._conn:
+            store._conn.execute("UPDATE council_persons SET fetched_at = ? WHERE kpenr = ?", (f"{day}T04:00:00", kpenr))
+
+    def ende(i: int) -> str | None:
+        p = store.person_stammdaten_for_names([f"Person Nummer{i:02d}"])
+        assert p
+        return p["memberships"][0]["valid_until"]
+
+    for i in range(22):
+        stand(i, "2026-10-25")
+    # A refresh that broke off after one person says nothing about the rest.
+    stand(1, "2026-11-15")
+    assert ende(0) is None
+    for i in range(1, 22):
+        stand(i, "2026-12-20")
+    assert ende(0) == "2026-10-31"
+    assert ende(1) is None
+    store.close()
+
+
 def test_member_detail_faction_timeline(tmp_path):
     """Fraktions-Verlauf aus der Anwesenheit: Linke→BSW ergibt zwei Phasen,
     ein einzelner Ausreißer dazwischen wird geglättet."""

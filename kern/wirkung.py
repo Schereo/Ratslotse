@@ -113,6 +113,17 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="sitzungsbericht",
+        titel="Bericht nach der Ratssitzung",
+        frage=("Lesen die, die den Rat abonniert haben, am Abend der Sitzung nach, "
+               "was entschieden wurde — statt Wochen auf das Protokoll zu warten?"),
+        ziel=("Mindestens ein Aufruf über einen Link der Mail je drei verschickten Berichten "
+              "(0,33 je Mail). Vorher: Bis zum Protokoll gab es zu einer Ratssitzung keine "
+              "Meldung."),
+        pruefen_am="2027-03-31",
+        ergebnis="sitzungsbericht",
+    ),
+    Messung(
         key="aenderungen-verlinkt",
         titel="Geänderte Tagesordnung: Zeilen führen zum Punkt",
         frage=("Kommt, wer an einer anstehenden Sitzung „Zuletzt geändert“ sieht, "
@@ -136,6 +147,18 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         pruefen_am="2027-01-18",
         seiten=("/council/person",),
         crawler_seiten=("person",),
+    ),
+    Messung(
+        key="personenseiten",
+        titel="Personenseiten neu gestaltet, mit eigenen Angaben",
+        frage=("Kommen mehr Menschen ohne Konto auf die Seiten der Ratsmitglieder — "
+               "und schicken die Ratsmitglieder eigene Texte und Kontaktwege?"),
+        ziel=("Mindestens 400 Aufrufe ohne Konto in 30 Tagen (vorher: 98 in den zwölf "
+              "Tagen vom 10. bis 21.12.2026, 93 davon als erste Seite des Besuchs) und "
+              "mindestens fünf Personen mit eigenen Angaben (vorher: keine)."),
+        pruefen_am="2027-03-01",
+        ergebnis="personenseiten_texte",
+        seiten=("/council/person",),
     ),
     Messung(
         key="beschluesse-feed",
@@ -175,12 +198,13 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
     ),
     Messung(
         key="themenseite",
-        titel="Themenseiten (Pilot: Stadion)",
-        frage=("Werden kuratierte Themenseiten über Suchmaschinen und Verlinkungen "
-               "aufgerufen — und stellen angemeldete Nutzer*innen dort Fragen an Lotti?"),
-        ziel=("Mindestens 50 Aufrufe von /council/thema ohne Konto in 30 Tagen, "
-              "regelmäßige Suchmaschinen-Abrufe und mindestens 10 % der fragenden "
-              "Konten stellen eine Frage direkt von einer Themenseite."),
+        titel="Kuratierte Themenseiten",
+        frage=("Bringen die Themenseiten Leute zu Ratslotse, die etwas über Oldenburg "
+               "suchen — und stellen angemeldete Nutzer*innen dort Fragen?"),
+        ziel=("Mindestens 50 Besuche von außen ohne Konto in 30 Tagen, die Hälfte davon "
+              "über Suchmaschinen oder KI-Dienste, und ein Viertel der Besuche liest auf "
+              "einer zweiten Seite weiter. Außerdem stellen mindestens 10 % der fragenden "
+              "Konten eine Frage direkt von einer Themenseite."),
         pruefen_am="2027-02-01",
         trichter=(
             Trichter("Fragen von der Themenseite", ("ai_question", "themenakte_question")),
@@ -189,6 +213,7 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
             # means readers expect the block to answer anything.
             Trichter("Davon zu einem anderen Thema", ("themenakte_question", "themenakte_question_other")),
         ),
+        ergebnis="themenseiten",
         seiten=("/council/thema",),
         crawler_seiten=("topic",),
     ),
@@ -208,6 +233,17 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="themenseite-treffer",
+        titel="Themenseite in der Suche",
+        frage=("Finden angemeldete Nutzer*innen über die Suche zur Seite eines Themas — "
+               "und stellen sie dort Fragen?"),
+        ziel=("Mindestens 40 Aufrufe von /council/thema mit Konto in 30 Tagen. Vorher "
+              "waren es 7 in gut drei Monaten (09.09. bis 20.12.2026), weil von der "
+              "Suche kein Weg dorthin führte."),
+        pruefen_am="2027-02-15",
+        seiten=("/council/thema",),
+    ),
+    Messung(
         key="themen-steht-an",
         titel="„Steht an“ auf Meine Themen",
         frage=("Sehen Nutzer*innen auf „Meine Themen“, wann ihr Thema als Nächstes im "
@@ -221,6 +257,20 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         ),
     ),
     Messung(
+        key="themen-fragen",
+        titel="Frag den Rat: Fragen zu den eigenen Themen",
+        frage=("Fragen Konten mit eigenen Themen eher etwas, wenn die leere "
+               "Fragen-Seite mit ihren Themen beginnt statt mit Beispielen für alle?"),
+        ziel=("Mindestens ein Viertel der Konten, die eine solche Frage sehen, tippt "
+              "sie an. Vorher: 9 von 117 Fragen in 90 Tagen kamen aus einem "
+              "Vorschlag, und 18 von 29 aktiven Konten mit Thema fragten in 30 "
+              "Tagen nichts (21.12.2026)."),
+        pruefen_am="2027-02-15",
+        trichter=(
+            Trichter("Leere Fragen-Seite", ("topic_question_shown", "topic_question_taken")),
+        ),
+    ),
+    Messung(
         key="themen-mail-kontext",
         titel="Themen-Mail mit Kontext",
         frage=("Öffnen mehr Leser*innen den Tagesordnungspunkt aus der Themen-Mail "
@@ -230,6 +280,14 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
               "kommen mehr Aufrufe zurück."),
         pruefen_am="2027-02-01",
         ergebnis="themen_mail_oeffnungen",
+    ),
+    Messung(
+        key="live-faktencheck",
+        titel="Live-Faktencheck im Sitzungs-Mitschnitt",
+        frage="Stimmen die Abweichungen, die der Faktencheck meldet?",
+        ziel="Keine von Hand gesichtete Abweichung (`differs`) ist ein Fehlalarm (`false_alarm`).",
+        pruefen_am="2027-03-22",
+        ergebnis="live_faktencheck",
     ),
     Messung(
         key="mails-neu-gestaltet",

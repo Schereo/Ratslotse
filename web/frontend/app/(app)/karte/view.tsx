@@ -24,7 +24,7 @@ import { bezirkeIn, wahlParam, type Wahlkarte } from "@/lib/wahlkarte";
 import { WahlBezirkTafel, WahlChips, WahlStadtTafel, WahlViertelTafel } from "@/components/wahl-karte";
 import { EBENEN } from "@/lib/karten-ebenen";
 import { KIND_COLOR, istBeschlussort, punktHref } from "@/components/council-map";
-import { ENTITY_KIND } from "@/components/council-entities";
+import { ENTITY_KIND } from "@/lib/entity-kind";
 import { StadtteilKarte } from "@/components/stadtteil-karte";
 import { ShareButton } from "@/components/share-button";
 import { Mascot } from "@/components/mascot";

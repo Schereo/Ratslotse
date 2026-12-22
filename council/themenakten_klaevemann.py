@@ -3,13 +3,14 @@
 The foundation that lets flats at low rents and is run by the city: its
 statute, its housing stock, the new buildings in Nadorst and the dispute
 about selling single houses. Klävemannstraße and the hall there are a
-different matter and stay outside. Held against the documents on
-20.12.2026, statement by statement.
+different different matter and stay outside. Held against the documents on
+21.12.2026, statement by statement.
 
 Left out on purpose: the balance sheet total for 2025 (the balance sheet in
 the annual accounts is a picture without a text layer), a total cost of the
-first building phase (no document adds it up) and photos (the only ones sit
-in an appraisal report whose reuse is reserved).
+first building phase (no document adds it up), whether the tenants' council
+was elected again after 2017 (nothing found) and photos from the documents
+(the only ones sit in an appraisal report whose reuse is reserved).
 """
 from __future__ import annotations
 
@@ -24,6 +25,9 @@ from council.themenakten_modell import (
     FigurePart,
     KeyFigure,
     ManualOverride,
+    PartyAnswer,
+    PartyQuestion,
+    PartyStance,
     Phase,
     Subtopic,
     TextBlock,
@@ -48,6 +52,7 @@ _SATZUNGSTEXT = 149571         # attachment to 15/0362/1: the statute, 3 pages
 _BERICHT_2025 = 310200         # attachment to 26/0492: annual accounts 2025, 67 pages
 _HAUSHALT_2027 = 316454        # attachment to 26/0833: budget 2027 of the foundation
 _NACHTRAG_2024 = 279642        # attachment to 24/0412: supplementary budget 2024
+_NACHTRAG_2021 = 238506        # attachment to 21/0573: supplementary budget 2021
 
 _Q_SATZUNG = ChapterSource("satzung", _M_SATZUNG)
 _Q_SATZUNGSTEXT = ChapterSource("satzungstext", _M_SATZUNG, document_id=_SATZUNGSTEXT,
@@ -63,7 +68,13 @@ _Q_ENTWICKLUNG_2018 = ChapterSource("entwicklung2018", "v:18/0737")
 _Q_PM = ChapterSource("pm2026", url=_PM_STILLER_WEG, label="Stadt Oldenburg · 25.08.2026",
                       title="Quartierserneuerung am Stillen Weg macht große Fortschritte")
 
-# The documents carry no picture of the houses; these two are freely licensed
+_Q_RAT_2015 = ChapterSource("rat2015", ksinr=2275, title="Debatte zur neuen Satzung")
+_Q_AUSSCHUSS_2019 = ChapterSource("ausschuss2019", ksinr=3224,
+                                  title="Antworten der Verwaltung zum Sanierungsstau")
+_Q_AUSSCHUSS_2026 = ChapterSource("ausschuss2026", ksinr=4640,
+                                  title="Bericht zu preiswerten Wohnungen")
+
+# The documents carry no picture of the houses; these are freely licensed
 # photos from Wikimedia Commons (council/themenbilder/QUELLEN.md).
 _BILD_DONNERSCHWEE = DossierImage(
     0, 0, "Doppelhäuser der Klävemann-Stiftung an der Donnerschweer Straße",
@@ -77,13 +88,37 @@ _BILD_SCHRAMPERWEG = DossierImage(
     credit="Foto: Klaevemann, CC BY-SA 3.0, Ausschnitt",
     credit_url="https://commons.wikimedia.org/wiki/File:Stifth%C3%A4user_Schramperweg.JPG",
     caption="Schramperweg")
+_COMMONS = "https://commons.wikimedia.org/wiki/File:"
+_BILD_STIFTER = DossierImage(
+    0, 0, "Carl Hermann Klävemann, Stifter der Klävemann-Stiftung",
+    file="klaevemann-stifter", credit="Bild: Klaevemann, CC BY 3.0, Ausschnitt",
+    credit_url=_COMMONS + "Karl_Hermann_Kl%C3%A4vemann.JPG", caption="Carl Hermann Klävemann")
+_BILD_BOGENSTRASSE = DossierImage(
+    0, 0, "Haus der Klävemann-Stiftung an der Bogenstraße",
+    file="klaevemann-bogenstrasse", credit="Foto: Klaevemann, CC BY-SA 3.0, Ausschnitt",
+    credit_url=_COMMONS + "Kl%C3%A4vemann-_Haus_Bogenstra%C3%9Fe.JPG", caption="Bogenstraße")
+_BILD_KUHLENWEG = DossierImage(
+    0, 0, "Haus der Klävemann-Stiftung am Großen Kuhlenweg, Gartenseite",
+    file="klaevemann-kuhlenweg", credit="Foto: Klaevemann, CC BY-SA 3.0, Ausschnitt",
+    credit_url=_COMMONS + "Kl%C3%A4vemann_Haus_Gro%C3%9Fer_Kuhlenweg_Kuhlenkamp.JPG",
+    caption="Großer Kuhlenweg")
+_BILD_KERN = DossierImage(
+    0, 0, "Stiftungshäuser an der Donnerschweer Straße, auf dem ersten Grundstück der Stiftung",
+    file="klaevemann-donnerschweer-126",
+    credit="Foto: JoachimKohler-HB, CC BY-SA 4.0, Ausschnitt",
+    credit_url=_COMMONS + "Donnerschweer_Str._126-128_in_Oldenburg_(2024).jpg",
+    caption="Donnerschweer Straße")
+_BILD_BLUMENHOF = DossierImage(
+    0, 0, "Mehrfamilienhaus der Klävemann-Stiftung am Blumenhof",
+    file="klaevemann-blumenhof", credit="Foto: Klaevemann, CC BY-SA 3.0, Ausschnitt",
+    credit_url=_COMMONS + "Stiftshaus_Blumenhof.JPG", caption="Blumenhof")
 
 _KAPITEL = (
     Chapter(
         key="stiftung",
-        title="Stiftung, Satzung und Aufsicht",
-        question="Wem gehört die Stiftung, wofür ist sie da, und wer entscheidet über sie?",
-        fact=("1871", "Testament von Carl Hermann Klävemann"),
+        title="Stiftung und Satzung",
+        question="Woher kommt die Stiftung, und wofür ist sie da?",
+        image=_BILD_KERN,
         parts=(
             ChapterPart("Das Vermächtnis", (
                 "Carl Hermann Klävemann bestimmte in seinem Testament vom 12. Juni 1871 "
@@ -97,64 +132,37 @@ _KAPITEL = (
                 "Satzung von 1952, nach der 60 Jahre lang entschieden worden war, keine gültige "
                 "Rechtsgrundlage ist; maßgeblich blieb das Statut von 1876.[[bericht2012]] Der "
                 "Rat beschloss am 28. September 2015 eine neue Satzung, mit 26 Ja-Stimmen, 15 "
-                "Gegenstimmen und 3 Enthaltungen.[[satzung]] Sie wurde am 9. Mai 2016 "
-                "genehmigt.[[fragen2018]]"
+                "Gegenstimmen und 3 Enthaltungen.[[satzung]] Abgelehnt wurden dabei Anträge, den "
+                "Denkmalschutz in die Satzung zu schreiben und neue Häuser auf höchstens vier "
+                "Wohnungen zu begrenzen.[[rat2015:15, rat2015:16]] Die Stiftungsaufsicht "
+                "genehmigte die Satzung am 9. Mai 2016.[[fragen2018]]"
             )),
-            ChapterPart("Zweck und Mieten", (
+            ChapterPart("Zweck und Vergabe", (
                 "Zweck der Stiftung ist die Unterstützung von Menschen mit geringem Einkommen, "
-                "durch Wohnraum zu niedriger Miete. Die Mieten müssen so bemessen sein, dass "
-                "die Stiftung wirtschaftlich auskommt und ihr Vermögen erhalten bleibt. "
-                "Vorrangig sollen Menschen unterstützt werden, die ihren Bedarf aus eigenem "
-                "Einkommen decken; einen Rechtsanspruch auf eine Wohnung gibt es "
-                "nicht.[[satzungstext:2]] Das Einkommen lässt sich nach Auskunft der Verwaltung "
-                "nur prüfen, wenn ein Mietvertrag neu geschlossen wird; eine Mieterhöhung wegen "
-                "später gestiegenen Einkommens sieht das Mietrecht nicht vor.[[einkommen]]"
-            )),
-            ChapterPart("Wer verwaltet und wer die Aufsicht führt", (
-                "Die Stiftung ist rechtlich selbstständig. Sie gehört nicht zum Vermögen der "
-                "Stadt, wird aber von ihr verwaltet.[[antrag2015]] Zuständig sind nach dem "
-                "Kommunalverfassungsgesetz Rat, Verwaltungsausschuss und "
-                "Oberbürgermeister.[[satzung]] Was die Verwaltung die Stadt kostet, vor allem "
-                "Personal, muss die Stiftung ersetzen.[[satzungstext:3]] "
-                "Vermietung und Unterhaltung der Wohnungen übernimmt der Eigenbetrieb "
-                "Gebäudewirtschaft und Hochbau. Das Finanzamt prüft die Gemeinnützigkeit, die "
-                "Stiftungsaufsicht in Hannover den Erhalt des Vermögens.[[bericht2025:60]] "
-                "Geschäfte zwischen Stadt und Stiftung brauchen die Zustimmung der "
-                "Stiftungsaufsicht.[[satzungstext:3]] So liegt den Gremien im Dezember 2026 der "
-                "Verkauf von 52 m² Verkehrsfläche am Schramperweg an die Stadt vor, für "
-                "11.856 €; die Aufsicht hat am 30. September 2026 zugestimmt.[[flaechen]]"
-            )),
-            ChapterPart("Der Mieterbeirat", (
-                "Der Rat hatte 2015 einen Beirat der Mieterinnen und Mieter in die Satzung "
-                "geschrieben.[[satzung]] Die Stiftungsaufsicht strich den Paragrafen: Der "
-                "Stifter habe die Verwaltung durch die Stadt vorgesehen, Wünsche nach einer "
-                "Beteiligung der Mieter seien nicht erkennbar.[[anhoerung]] Der Rat beauftragte "
-                "die Verwaltung daraufhin im Juni 2016, die Wahl eines Mieterbeirats außerhalb "
-                "der Satzung zu organisieren; die Kosten trägt der städtische Haushalt, nicht "
-                "die Stiftung.[[beirat]] An der Wahl im März 2017 nahmen 112 von 375 "
-                "Wahlberechtigten teil, das sind 29,9 %.[[wahl]]"
+                "durch Wohnraum zu niedriger Miete. Vorrangig sollen Menschen unterstützt "
+                "werden, die ihren Bedarf aus eigenem Einkommen decken; einen Rechtsanspruch auf "
+                "eine Wohnung gibt es nicht.[[satzungstext:2]] Wer zu viel für einen "
+                "Wohnberechtigungsschein verdiente, bekam nach Auskunft der Verwaltung von 2015 "
+                "keine Wohnung.[[ausschuss2015:6]] Geprüft werden kann das Einkommen nur beim "
+                "Abschluss eines Mietvertrags; eine Mieterhöhung wegen später gestiegenen "
+                "Einkommens sieht das Mietrecht nicht vor.[[einkommen]]"
             )),
         ),
         sources=(
             _Q_BERICHT_2012,
             _Q_SATZUNG,
+            _Q_RAT_2015,
             ChapterSource("fragen2018", "v:18/0827"),
             _Q_SATZUNGSTEXT,
+            ChapterSource("ausschuss2015", ksinr=2323, title="Einkommensgrenzen bei der Vergabe"),
             ChapterSource("einkommen", "v:15/0361"),
-            ChapterSource("antrag2015", "v:15/0636",
-                          title="Stellungnahme der Verwaltung zur Satzungsänderung"),
-            _Q_BERICHT_2025,
-            ChapterSource("flaechen", "v:26/0807"),
-            ChapterSource("anhoerung", "v:16/0186"),
-            ChapterSource("beirat", "v:16/0354"),
-            ChapterSource("wahl", "v:17/0236"),
         ),
     ),
     Chapter(
         key="bestand",
-        title="Wohnungen, Mieten und Denkmalschutz",
-        question="Was besitzt die Stiftung, wie hoch sind die Mieten, und was steht unter Denkmalschutz?",
-        image=_BILD_SCHRAMPERWEG,
+        title="Häuser und Denkmalschutz",
+        question="Was besitzt die Stiftung, und was davon steht unter Denkmalschutz?",
+        image=_BILD_BOGENSTRASSE,
         parts=(
             ChapterPart("Der Bestand", (
                 "Die Häuser der Stiftung sind über fast das ganze Stadtgebiet verteilt, meist in "
@@ -162,181 +170,383 @@ _KAPITEL = (
                 "und Reihenhäuser; nur 19 der 95 Gebäude sind Mehrfamilienhäuser."
                 "[[bericht2025:60]] Im Schnitt ist eine Wohnung 68,64 m² groß.[[bericht2025:66]]"
             )),
-            ChapterPart("Die Mieten", (
-                "2012 lag die Miete im Schnitt unter 4,35 € je m², teils einschließlich "
-                "Nebenkosten.[[bericht2012]] Auch im heutigen Durchschnitt stecken Nebenkosten: "
-                "Rund ein Drittel der Mieten beruht auf alten Verträgen, die sie enthalten; die "
-                "Nettokaltmiete liegt also darunter.[[bericht2025:66]] Der Rechenschaftsbericht "
-                "2025 vergleicht mit Angebotsmieten eines Internetportals, etwa 11,35 € je m² "
-                "für eine Wohnung mit 60 m², und folgert, dass die Stiftung weit unter den "
-                "ortsüblichen Mieten liegt; ein repräsentativer Mietspiegel sind diese Werte "
-                "nach dem Bericht nicht.[[bericht2025:67]] In den Neubauten am Stillen Weg 3, "
-                "3a und 3b beträgt die Nettokaltmiete 6,40 € je m².[[sachstand2026]]"
-            )),
             ChapterPart("Denkmalschutz", (
                 "Etwa 35 % der Mietfläche stehen unter Denkmalschutz.[[bericht2025:60]] Die "
                 "Siedlung am Schramperweg wurde im März 2019 als Baudenkmal "
                 "eingetragen.[[schramperweg31]] Eine Erhaltungssatzung, mit der die Stadt das "
                 "Bild eines Gebiets schützen kann, hatte die Verwaltung 2018 für das falsche "
-                "Mittel gehalten.[[ensemble]] Die Siedlung "
-                "Großer Kuhlenweg/Kuhlenkamp hielten Landesamt und Untere Denkmalschutzbehörde "
-                "2013 nicht für schutzwürdig.[[bereisung]]"
-            )),
-            ChapterPart("Instandhaltung", (
-                "Seit 2014 werden frei werdende Wohnungen vor der Neuvermietung umfangreicher "
-                "renoviert oder saniert. Für die Bauunterhaltung stehen seit 2023 je Jahr "
-                "463.650 € im Haushalt; mit jedem fertigen Neubau sollen diese Kosten "
-                "sinken.[[haushalt2027:2]] Grundsätzlich will die Stiftung ihre Wohnungen und "
-                "Häuser grundlegend sanieren, soweit das wirtschaftlich vertretbar "
-                "ist.[[sachstand2026]]"
+                "Mittel gehalten.[[ensemble]] Die Siedlung Großer Kuhlenweg/Kuhlenkamp hielten "
+                "Landesamt und Untere Denkmalschutzbehörde 2013 nicht für "
+                "schutzwürdig.[[bereisung]]"
             )),
         ),
         sources=(
             _Q_BERICHT_2025,
-            _Q_BERICHT_2012,
-            _Q_SACHSTAND_2026,
             ChapterSource("schramperweg31", "v:21/0700"),
             ChapterSource("ensemble", "v:18/0111"),
             ChapterSource("bereisung", "v:19/0077"),
-            _Q_HAUSHALT_2027,
         ),
     ),
     Chapter(
-        key="neubau",
-        title="Neubau in Nadorst und Finanzierung",
-        question="Was baut die Stiftung am Stillen Weg, und wie bezahlt sie es?",
-        fact=("62", "Wohnungen in den vier Neubauten des ersten Bauabschnitts"),
+        key="mieten",
+        title="Mieten",
+        question="Wie hoch sind die Mieten, und warum sind sie so niedrig?",
+        image=_BILD_BLUMENHOF,
         parts=(
-            ChapterPart("Der erste Anlauf", (
-                "2011 plante die Stiftung 70 bis 80 neue Wohnungen im Quartier Nadorst, auch als "
-                "Ersatz für viergeschossige Laubenganghäuser am Ende ihrer Nutzungsdauer. Nach "
-                "Protesten "
-                "einer Bürgerinitiative wurde das Projekt 2012 gestoppt, obwohl das zuständige "
-                "Ministerium es für grundsätzlich zulässig erklärt hatte.[[entwicklung2018]]"
+            ChapterPart("Warum die Mieten niedrig sind", (
+                "Nach dem Statut von 1876, das bis 2016 galt, sollte die Miete höchstens halb "
+                "so hoch sein wie ortsüblich.[[ausschuss2019:13]] 2012 lag sie im Schnitt "
+                "unter 4,35 € je m², teils einschließlich Nebenkosten.[[bericht2012]] Nach der "
+                "neuen Satzung muss die Stiftung mit den Mieten wirtschaftlich auskommen und ihr "
+                "Vermögen erhalten.[[satzungstext:2]] Bis Ende 2018 passte sie die Miete von 120 "
+                "Wohnungen an, rund 100 davon durch eine Mieterhöhung.[[ausschuss2018:15]]"
             )),
-            ChapterPart("Das Konzept von 2017", (
-                "Sechs baugleiche Häuser aus den Jahren 1964 bis 1967 mit zusammen 96 Wohnungen "
-                "gelten als technisch abgängig, also am Ende ihrer Nutzungsdauer, und nicht "
-                "mehr wirtschaftlich zu sanieren. Das "
-                "Konzept sieht vor, sie nach und nach abzureißen und durch zwei- bis "
-                "dreigeschossige Neubauten zu ersetzen; die Verwaltung rechnete 2017 mit rund "
-                "12,7 Mio. €.[[konzept2017]] Für den Kauf eines Grundstücks bewilligte der Rat "
-                "2018 außerplanmäßig 500.000 €.[[grundstueck]]"
+            ChapterPart("Der Vergleich mit dem Markt", (
+                "Der Rechenschaftsbericht 2025 vergleicht mit Angebotsmieten eines "
+                "Internetportals, etwa 11,35 € je m² für eine Wohnung mit 60 m², und folgert, "
+                "dass die Stiftung weit unter den ortsüblichen Mieten liegt; ein repräsentativer "
+                "Mietspiegel sind diese Werte nach dem Bericht nicht.[[bericht2025:67]]"
             )),
-            ChapterPart("Der erste Bauabschnitt", (
-                "Seit März 2019 erneuert die Stiftung das Quartier. Im ersten Bauabschnitt "
-                "ersetzen vier Neubauten mit 62 Wohnungen drei Altbauten mit 48 Wohnungen, die "
-                "abgerissen wurden; das sind 14 Wohnungen mehr, auf 3.431 m² "
-                "Wohnfläche.[[pm2026]] Das letzte Gebäude, Stiller Weg 3, 3a und 3b, ist seit "
-                "Frühjahr 2026 im Bau: 16 Wohnungen auf rund 828 m², bezugsfertig "
-                "voraussichtlich im Sommer 2027.[[sachstand2026]] Die Baukosten liegen "
-                "voraussichtlich bei knapp 3,7 Mio. €.[[pm2026]]"
-            )),
-            ChapterPart("Der zweite Bauabschnitt", (
-                "Danach sollen zunächst drei weitere Altbauten abgerissen werden. Erst dann "
-                "wird weiter geplant; wie viele Wohnungen dort entstehen, steht noch nicht "
-                "fest.[[sachstand2026]] Insgesamt sollen die sechs Häuser durch Neubauten mit "
-                "mehr als 100 Wohnungen ersetzt werden.[[paulklee]]"
-            )),
-            ChapterPart("Kredite und Förderung", (
-                "Die Neubauten werden mit Förderkrediten der NBank finanziert, die einen Teil "
-                "der Schuld erlässt: 30 % der Darlehenssumme.[[bericht2025:63]] Dazu kommt "
-                "Wohnungsbauförderung der Stadt, die nach Baufortschritt ausgezahlt "
-                "wird.[[bericht2025:46]] Für den Neubau Stiller Weg 7 ging 2025 eine weitere "
-                "Rate von knapp 300.000 € ein.[[bericht2025:64]] Für das Gebäude Stiller Weg 3, "
-                "3a und 3b erhöhte der Rat 2024 mit einem Nachtragshaushalt den Betrag, bis zu "
-                "dem die Stiftung Kredite aufnehmen darf, um 800.000 €. Baukosten und Technik waren teurer geworden, "
-                "und ein Zuschussprogramm der KfW wie beim Neubau davor gab es "
-                "nicht.[[nachtrag2024:5]] Die Schulden der Stiftung sanken 2025 von "
-                "7.232.085 € auf 6.851.413 €.[[bericht2025:65]] Für 2027 sind keine neuen "
-                "Kredite geplant: Durch Neubauten und Sanierungen sinken die liquiden Mittel, "
-                "die Verwaltung will zunächst die finanzielle Lage betrachten.[[haushalt2027:2]]"
-            )),
-            ChapterPart("Das Vermögen", (
-                "Das Vermögen der Stiftung besteht aus ihren Immobilien, die mit rund "
-                "29,5 Mio. € in der Bilanz stehen.[[haushalt2027:2]] Ende 2025 finanzierte sie "
-                "sich zu 76,9 % aus eigenen Mitteln. Weil die Neubauten über Kredite bezahlt "
-                "werden, geht diese Eigenkapitalquote tendenziell zurück.[[bericht2025:66]]"
+            ChapterPart("Mieten im Neubau", (
+                "2017 rechnete die Verwaltung für die Neubauten mit mindestens 7,00 € kalt je "
+                "m².[[ausschuss2017:12]] Mit der Förderung wurde es weniger: Am Stillen Weg 3, "
+                "3a und 3b sind es 6,40 €.[[sachstand2026]] Die NBank, die Förderbank des "
+                "Landes, begrenzt die Miete; seit Juli 2026 lässt sie bis zu 6,80 € zu. Nach "
+                "zehn Jahren darf die Stiftung die Miete anpassen.[[ausschuss2026:14]]"
             )),
         ),
         sources=(
-            _Q_ENTWICKLUNG_2018,
-            ChapterSource("konzept2017", "v:17/0650"),
-            ChapterSource("grundstueck", "v:18/0187"),
-            _Q_PM,
-            _Q_SACHSTAND_2026,
-            _Q_PAUL_KLEE,
+            _Q_AUSSCHUSS_2019,
+            _Q_BERICHT_2012,
+            _Q_SATZUNGSTEXT,
+            ChapterSource("ausschuss2018", ksinr=2968, title="Sachstand zu Mieten und Neubau"),
             _Q_BERICHT_2025,
-            ChapterSource("nachtrag2024", "v:24/0412", document_id=_NACHTRAG_2024,
-                          title="1. Nachtragshaushaltsplan 2024 der Klävemann-Stiftung"),
-            _Q_HAUSHALT_2027,
+            ChapterSource("ausschuss2017", ksinr=2721, title="Vorstellung des Neubaus in Nadorst"),
+            _Q_SACHSTAND_2026,
+            _Q_AUSSCHUSS_2026,
         ),
     ),
     Chapter(
-        key="streit",
-        title="Verkäufe, Beteiligung und Öffentlichkeit",
-        question="Warum verkauft die Stiftung Häuser, und worüber streitet der Rat?",
-        fact=("Oktober 2026", "Bieterverfahren für die Paul-Klee-Straße 4"),
+        key="sanierung",
+        title="Sanierungsstau",
+        question="Warum müssen so viele Häuser saniert werden?",
+        fact=("20 Mio. €", "kostet die Sanierung laut Gutachten von 2015"),
+        parts=(
+            ChapterPart("Wie es dazu kam", (
+                "Ein Gutachten von 2015 bezifferte den Sanierungsbedarf auf 20 Mio. "
+                "€.[[ausschuss2019:13]] Die Verwaltung nannte 2019 drei Gründe: Baumängel an den "
+                "Häusern der 1960er-Jahre in Nadorst, Mieten, die für größere Sanierungen nicht "
+                "reichten, und sehr lange Mietverhältnisse. Über 50 bis 70 Jahre sei die "
+                "Stiftung nicht professionell geführt worden.[[ausschuss2019:11, "
+                "ausschuss2019:12]] Ende 2015 hatte sie gewarnt, ohne Gegensteuern könne die "
+                "Stiftung ihren Zweck irgendwann nicht mehr erfüllen.[[ausschuss2015b:4]]"
+            )),
+            ChapterPart("Warum es langsam geht", (
+                "Umfassend saniert werden kann nur, was leer steht.[[ausschuss2019:13]] Am "
+                "Von-Alten-Weg bot die Stiftung 2017 eine Komplettsanierung an, die Kaltmiete "
+                "wäre bis 2023 von 354 bis 400 € auf 606 € gestiegen; keine Mietpartei nahm "
+                "an.[[ausschuss2019:12]] Heute werden Wohnungen bei einem Mieterwechsel saniert, "
+                "drei bis vier im Jahr kann die Stiftung bezahlen.[[ausschuss2026:14]]"
+            )),
+            ChapterPart("Was die Instandhaltung kostet", (
+                "Für die Bauunterhaltung stehen seit 2023 je Jahr 463.650 € im Haushalt; mit "
+                "jedem fertigen Neubau sollen diese Kosten sinken.[[haushalt2027:2]] "
+                "Grundsätzlich will die Stiftung ihre Wohnungen und Häuser grundlegend sanieren, "
+                "soweit das wirtschaftlich vertretbar ist.[[sachstand2026]]"
+            )),
+        ),
+        sources=(
+            _Q_AUSSCHUSS_2019,
+            ChapterSource("ausschuss2015b", ksinr=2392, title="Einwohnerfragen zur Lage der Stiftung"),
+            _Q_AUSSCHUSS_2026,
+            _Q_HAUSHALT_2027,
+            _Q_SACHSTAND_2026,
+        ),
+    ),
+    Chapter(
+        key="verkauf",
+        title="Verkäufe",
+        question="Warum verkauft die Stiftung Häuser, und welche?",
+        image=_BILD_KUHLENWEG,
         parts=(
             ChapterPart("Warum verkauft wird", (
                 "Die Satzung erlaubt den Verkauf einzelner Immobilien, wenn der Erlös wieder in "
                 "den übrigen Bestand fließt.[[satzungstext:2]] Ein Gutachten zum Gebäudebestand "
                 "hat empfohlen, einen Teil zu verkaufen, um Investitionen und Sanierungen zu "
-                "bezahlen: Der hohe Anteil an Einfamilien-, Doppel- und Reihenhäusern mache "
-                "Bewirtschaftung und Verwaltung teuer.[[paulklee]]"
+                "bezahlen.[[paulklee]] Für die Neubauten in Nadorst fehlten 2018 nach "
+                "Rechnung der Verwaltung 1,3 Mio. € an eigenem Geld.[[ausschuss2018d:7]] "
+                "Verkauft wird gegen Höchstgebot; ein Verkauf unter dem Marktpreis wäre nicht "
+                "zulässig.[[ausschuss2019b:8]]"
             )),
             ChapterPart("Welche Häuser", (
-                "Verkauft wird im Bieterverfahren gegen Höchstgebot. Der Finanzausschuss gab "
-                "2019 das Haus Schramperweg 33 frei[[schramperweg33]] und stimmte im Dezember "
-                "2019 einem Bieterverfahren für Unterstraße 134 A/136 A zu, bei 3 Gegenstimmen "
-                "und 1 Enthaltung.[[unterstrasse]] Der Rat beschloss 2020 Bieterverfahren für "
-                "Kuhlenkamp 67a und Großer Kuhlenweg 61; für das Areal sollte zugleich ein "
-                "Bebauungsplan geprüft und vorbereitet werden.[[kuhlenweg]] Im "
-                "Oktober 2026 folgte Paul-Klee-Straße 4: Die Sanierung würde rund 218.000 € "
-                "kosten, davon etwa 80.000 € für die asbesthaltige Fassade und das "
-                "Dach.[[paulklee]]"
+                "Drei Verkäufe brachten bis 2021 zusammen gut eine Million "
+                "Euro.[[abschluss2020:41, abschluss2021:39]] 2022 kam ein weiterer Verkauf am "
+                "Schramperweg nicht zustande.[[abschluss2022:9]]"
+            ), rows=(
+                ("2019", "Schramperweg 33: 180.849 €", "schramperweg33, abschluss2019:70, abschluss2020:41"),
+                ("2020", "Unterstraße 134 A/136 A: 275.600 €", "unterstrasse, abschluss2020:41, abschluss2020:70"),
+                ("2021", "Großer Kuhlenweg 57 bis 67 und 57a bis 67a: 612.233 €", "abschluss2021:39, abschluss2021:63"),
             )),
-            ChapterPart("Was die Fraktionen dazu sagen", (
-                "Im Rat am 27. April 2020 sprachen sich die Grünen gegen eine schrittweise "
-                "Veräußerung aus: Verkaufen könne man nur einmal. Stattdessen solle das "
-                "Vermögen als Sicherheit dienen, das Mietniveau geprüft und Förderung "
-                "ausgeschöpft werden. Die SPD hielt dagegen, der Verkauf bringe Eigenkapital "
-                "für dringend nötige Sanierungen. Die Gruppe DIE LINKE./Piratenpartei verlangte "
-                "vorher einen Bebauungsplan und eine Gestaltungssatzung.[[rat2020:8]] Von einem "
-                "Ausverkauf könne keine Rede sein, so die SPD.[[rat2020:9]] 2018 hatte sie "
-                "erklärt, keine Gebäude zu verkaufen, in denen noch Mieter leben.[[rat2018:10]]"
-            )),
-            ChapterPart("Die Satzungsdebatte 2015", (
-                "Die Gruppe DIE LINKE./Piratenpartei wollte ein Kuratorium, ein Gremium, das "
-                "den Mieterinnen und Mietern Mitbestimmung gibt.[[rat2015:12]] Auch die Grünen "
-                "beantragten ein Kuratorium.[[rat2015:13]] Die Linke hielt es zudem für "
-                "rechtswidrig, vorrangig Menschen mit eigenem Einkommen zu "
-                "berücksichtigen.[[rat2015:14]] Beide Anträge lehnte der Rat ab.[[rat2015:17, rat2015:18]] "
-                "Angenommen wurde der Antrag der SPD für einen Beirat der Mieterinnen und "
-                "Mieter, mit 27 Ja-Stimmen bei 17 Enthaltungen.[[rat2015:19]]"
-            )),
-            ChapterPart("Öffentlich oder nichtöffentlich", (
-                "Nach einem Prüfauftrag stellte die Verwaltung 2018 fest: Angelegenheiten der "
-                "Stiftung können grundsätzlich öffentlich behandelt werden. Ausgenommen sind "
-                "etwa Mieterdaten und Fälle, in denen wirtschaftliche Interessen der Stiftung "
-                "zu schützen sind.[[oeffentlich]] Im selben Jahr hielt sie fest, dass es nicht "
-                "zum Stiftungszweck gehört, mit Krediten möglichst viele Wohnungen zu "
-                "schaffen.[[entwicklung2018]]"
+            ChapterPart("Paul-Klee-Straße 4", (
+                "Im Oktober 2026 beschloss der Rat, auch dieses Haus anzubieten, bei einer "
+                "Gegenstimme und einer Enthaltung. Vorher ermittelt ein Gutachten den "
+                "Mindestpreis.[[rat2026:14]] Die Sanierung würde rund 218.000 € kosten, davon "
+                "etwa 80.000 € für die asbesthaltige Fassade und das Dach.[[paulklee]]"
             )),
         ),
         sources=(
             _Q_SATZUNGSTEXT,
             _Q_PAUL_KLEE,
+            ChapterSource("ausschuss2018d", ksinr=2959, title="Einwohnerfragen zu Neubau und Verkäufen"),
+            ChapterSource("ausschuss2019b", ksinr=3322, title="Verkauf Unterstraße 134 A/136 A"),
             ChapterSource("schramperweg33", "v:19/0048"),
             ChapterSource("unterstrasse", "v:19/0931"),
-            ChapterSource("kuhlenweg", _M_KUHLENWEG),
-            ChapterSource("rat2020", ksinr=3464, title="Debatte zum Verkauf am Großen Kuhlenweg"),
-            ChapterSource("rat2018", ksinr=2919, title="Debatte zur Entwicklung der Stiftung"),
-            ChapterSource("rat2015", ksinr=2275, title="Debatte zur neuen Satzung"),
-            ChapterSource("oeffentlich", "v:18/0736"),
-            _Q_ENTWICKLUNG_2018,
+            ChapterSource("abschluss2019", "v:21/0241", document_id=232622,
+                          title="Jahresabschluss 2019 der Klävemann-Stiftung"),
+            ChapterSource("abschluss2020", "v:21/0749", document_id=240597,
+                          title="Jahresabschluss 2020 der Klävemann-Stiftung"),
+            ChapterSource("abschluss2021", "v:22/0479", document_id=249217,
+                          title="Jahresabschluss 2021 der Klävemann-Stiftung"),
+            ChapterSource("abschluss2022", "v:23/0532", document_id=265954,
+                          title="Rechenschaftsbericht 2022 der Klävemann-Stiftung"),
+            ChapterSource("rat2026", ksinr=4708, title="Beschluss zur Paul-Klee-Straße 4"),
         ),
     ),
+    Chapter(
+        key="neubau",
+        title="Neubau am Stillen Weg",
+        question="Was baut die Stiftung in Nadorst?",
+        fact=("62", "Wohnungen in den ersten vier Neubauten"),
+        parts=(
+            ChapterPart("Der Weg zum Neubau", (
+                "2011 plante die Stiftung 70 bis 80 neue Wohnungen im Quartier Nadorst. Nach "
+                "Protesten einer Bürgerinitiative wurde das Projekt 2012 gestoppt, obwohl das "
+                "zuständige Ministerium es für grundsätzlich zulässig erklärt "
+                "hatte.[[entwicklung2018]] 2017 folgte ein neues Konzept: Sechs baugleiche "
+                "Häuser aus den Jahren 1964 bis 1967 mit zusammen 96 Wohnungen gelten als nicht "
+                "mehr wirtschaftlich zu sanieren und werden nach und nach durch zwei- bis "
+                "dreigeschossige Neubauten ersetzt.[[konzept2017]] Höher geht es nicht: Einen "
+                "Bebauungsplan gibt es dort nicht, die Häuser müssen sich in die Umgebung "
+                "einfügen.[[ausschuss2018b:13]]"
+            )),
+            ChapterPart("Der erste Bauabschnitt", (
+                "Seit März 2019 erneuert die Stiftung das Quartier. Im ersten Bauabschnitt "
+                "ersetzen vier Neubauten mit 62 Wohnungen drei Altbauten mit 48 Wohnungen, auf "
+                "3.431 m² Wohnfläche.[[pm2026]] Das letzte Gebäude, Stiller Weg 3, 3a und 3b, "
+                "sollte 2025 begonnen werden; der Baubeginn verzögerte sich ins Jahr "
+                "2026.[[bericht2025:64]] Seit dem Frühjahr wird gebaut: 16 Wohnungen auf rund "
+                "828 m², bezugsfertig voraussichtlich im Sommer 2027.[[sachstand2026]] Die "
+                "Baukosten liegen voraussichtlich bei knapp 3,7 Mio. €.[[pm2026]]"
+            )),
+            ChapterPart("Der zweite Bauabschnitt", (
+                "Danach sollen drei weitere Altbauten abgerissen werden. Erst dann wird weiter "
+                "geplant; wie viele Wohnungen dort entstehen, steht noch nicht "
+                "fest.[[sachstand2026]] Insgesamt sollen die sechs Häuser durch Neubauten mit "
+                "mehr als 100 Wohnungen ersetzt werden.[[paulklee]]"
+            )),
+        ),
+        sources=(
+            _Q_ENTWICKLUNG_2018,
+            ChapterSource("konzept2017", "v:17/0650"),
+            ChapterSource("ausschuss2018b", ksinr=2963, title="Weiterentwicklung im Quartier Nadorst"),
+            _Q_PM,
+            _Q_BERICHT_2025,
+            _Q_SACHSTAND_2026,
+            _Q_PAUL_KLEE,
+        ),
+    ),
+    Chapter(
+        key="geld",
+        title="Kredite, Förderung und Vermögen",
+        question="Wie bezahlt die Stiftung ihre Neubauten?",
+        fact=("30 %", "ihres Förderkredits erlässt die NBank"),
+        parts=(
+            ChapterPart("Kredite und Förderung", (
+                "Die Neubauten werden mit Krediten der NBank, der Förderbank des Landes, "
+                "bezahlt; 30 % der Darlehenssumme erlässt sie.[[bericht2025:63]] Dazu kommt "
+                "Wohnungsbauförderung der Stadt, die nach Baufortschritt ausgezahlt "
+                "wird.[[bericht2025:46]] Der Neubau Stiller Weg 5a und 5b kam so ohne eigenes "
+                "Geld der Stiftung aus.[[nachtrag2021:7]] Für den vierten Neubau erhöhte der Rat "
+                "2024 den Kreditrahmen um 800.000 €: Baukosten und Technik waren teurer "
+                "geworden, und einen Zuschuss der KfW wie beim Haus davor gab es "
+                "nicht.[[nachtrag2024:5]] Ohne die Förderprogramme könnte die Stiftung nach "
+                "Auskunft der Verwaltung nicht mehr bauen.[[ausschuss2026:14]]"
+            )),
+            ChapterPart("Der Überschuss 2025", (
+                "2025 blieben 699.866 € übrig. Der größere Teil, 430.939 €, ist der erlassene "
+                "Teil eines NBank-Kredits, kein Geld aus Mieten. Der Überschuss geht in die "
+                "Rücklagen der Stiftung.[[bericht2025:63]]"
+            )),
+            ChapterPart("Das Vermögen", (
+                "Das Vermögen steckt in den Immobilien, die mit rund 29,5 Mio. € in der Bilanz "
+                "stehen.[[haushalt2027:2]] Der Wert der Grundstücke ist seit der ersten Bilanz "
+                "von 2010 gestiegen; abgebildet werden darf das dort nicht.[[ausschuss2018c:11]] "
+                "Ende 2025 finanzierte sich die Stiftung zu 76,9 % aus eigenen Mitteln. Weil die "
+                "Neubauten über Kredite bezahlt werden, geht dieser Anteil tendenziell "
+                "zurück.[[bericht2025:66]] Für 2027 sind keine neuen Kredite geplant, die "
+                "Verwaltung will zunächst die finanzielle Lage betrachten.[[haushalt2027:2]]"
+            )),
+        ),
+        sources=(
+            _Q_BERICHT_2025,
+            ChapterSource("nachtrag2021", "v:21/0573", document_id=_NACHTRAG_2021,
+                          title="1. Nachtragshaushaltsplan 2021 der Klävemann-Stiftung"),
+            ChapterSource("nachtrag2024", "v:24/0412", document_id=_NACHTRAG_2024,
+                          title="1. Nachtragshaushaltsplan 2024 der Klävemann-Stiftung"),
+            _Q_AUSSCHUSS_2026,
+            _Q_HAUSHALT_2027,
+            ChapterSource("ausschuss2018c", ksinr=2965, title="Prüfung des Jahresabschlusses 2015"),
+        ),
+    ),
+    Chapter(
+        key="verwaltung",
+        title="Verwaltung und Aufsicht",
+        question="Wer entscheidet über die Stiftung, und was kostet ihre Verwaltung?",
+        fact=("518 €", "Verwaltungskosten je Wohnung im Jahr 2025"),
+        parts=(
+            ChapterPart("Wer entscheidet", (
+                "Die Stiftung ist rechtlich selbstständig. Sie gehört nicht zum Vermögen der "
+                "Stadt, wird aber von ihr verwaltet.[[antrag2015]] Zuständig sind Rat, "
+                "Verwaltungsausschuss und Oberbürgermeister.[[satzung]] Vermietung und "
+                "Unterhaltung der Wohnungen übernimmt der Eigenbetrieb Gebäudewirtschaft und "
+                "Hochbau. Das Finanzamt prüft die Gemeinnützigkeit, die Stiftungsaufsicht in "
+                "Hannover den Erhalt des Vermögens.[[bericht2025:60]]"
+            )),
+            ChapterPart("Was die Verwaltung kostet", (
+                "Die Stadt lässt sich ihre Kosten, vor allem Personal, von der Stiftung "
+                "ersetzen.[[satzungstext:3]] Je Wohnung waren es 2025 rund 518 €, ohne die "
+                "Kosten der Eigentümerseite; 2022 waren es 621 €.[[bericht2025:65, "
+                "bericht2025:66]] Für frühere Jahre hatte ein Gutachten die Kosten im Vergleich "
+                "zu anderen Stiftungen als sehr hoch bezeichnet. Die Stadt schrieb die "
+                "Verwaltung daraufhin aus, es fand sich aber niemand.[[rat2020b:20]]"
+            )),
+            ChapterPart("Geschäfte mit der Stadt", (
+                "Geschäfte zwischen Stadt und Stiftung brauchen die Zustimmung der "
+                "Stiftungsaufsicht.[[satzungstext:3]] 2018 kaufte die Stiftung von der Stadt "
+                "ein Grundstück am Stillen Weg, für 527.513 €.[[abschluss2018:72]] Im Dezember "
+                "2026 geht es umgekehrt: Die Stadt will 52 m² Verkehrsfläche am Schramperweg "
+                "kaufen, für 11.856 €.[[flaechen]]"
+            )),
+        ),
+        sources=(
+            ChapterSource("antrag2015", "v:15/0636",
+                          title="Stellungnahme der Verwaltung zur Satzungsänderung"),
+            _Q_SATZUNG,
+            _Q_BERICHT_2025,
+            _Q_SATZUNGSTEXT,
+            ChapterSource("rat2020b", ksinr=3456, title="Debatte zum Jahresabschluss 2016"),
+            ChapterSource("abschluss2018", "v:20/0740", document_id=225988,
+                          title="Jahresabschluss 2018 der Klävemann-Stiftung"),
+            ChapterSource("flaechen", "v:26/0807"),
+        ),
+    ),
+    Chapter(
+        key="mitsprache",
+        title="Mitsprache der Mieter",
+        question="Was dürfen die Mieterinnen und Mieter mitentscheiden?",
+        fact=("112 von 375", "Wahlberechtigten wählten 2017 den Mieterbeirat"),
+        parts=(
+            ChapterPart("Der Weg zum Mieterbeirat", (
+                "Ein erster Anlauf scheiterte 2012; die Bürgerinitiative wollte die Aufgabe "
+                "nicht übernehmen.[[ausschuss2012:17]] 2015 lehnte der Rat ein Kuratorium mit "
+                "Mitbestimmung ab[[rat2015:17, rat2015:18]] und schrieb stattdessen einen Beirat "
+                "der Mieterinnen und Mieter in die Satzung, mit 27 Ja-Stimmen bei 17 "
+                "Enthaltungen.[[rat2015:19]] Die Stiftungsaufsicht strich ihn wieder: Der "
+                "Stifter habe die Verwaltung durch die Stadt vorgesehen.[[anhoerung]] Der Rat "
+                "ließ ihn deshalb 2016 außerhalb der Satzung einrichten, auf Kosten der "
+                "Stadt.[[beirat]]"
+            )),
+            ChapterPart("Die Wahl 2017", (
+                "An der Wahl im März 2017 nahmen 112 von 375 Wahlberechtigten teil, das sind "
+                "29,9 %.[[wahl]] Der gewählte Beirat arbeitete ehrenamtlich, ohne eigenes "
+                "Geld und ohne Raum.[[ausschuss2017b:3]]"
+            )),
+            ChapterPart("Öffentlich oder nichtöffentlich", (
+                "Nach einem Prüfauftrag stellte die Verwaltung 2018 fest: Angelegenheiten der "
+                "Stiftung können grundsätzlich öffentlich beraten werden. Ausgenommen sind etwa "
+                "Mieterdaten und Fälle, in denen wirtschaftliche Interessen der Stiftung zu "
+                "schützen sind.[[oeffentlich]] Das Gutachten von 2015 veröffentlichte die Stadt "
+                "nicht im Wortlaut, sondern nur die Präsentation dazu.[[ausschuss2015c:6]]"
+            )),
+        ),
+        sources=(
+            ChapterSource("ausschuss2012", ksinr=1838, title="Antrag auf einen Mieterbeirat"),
+            _Q_RAT_2015,
+            ChapterSource("anhoerung", "v:16/0186"),
+            ChapterSource("beirat", "v:16/0354"),
+            ChapterSource("wahl", "v:17/0236"),
+            ChapterSource("ausschuss2017b", ksinr=2718, title="Der Mieterbeirat stellt sich vor"),
+            ChapterSource("oeffentlich", "v:18/0736"),
+            ChapterSource("ausschuss2015c", ksinr=2324, title="Veröffentlichung des Gutachtens"),
+        ),
+    ),
+)
+
+#: What each party said to the three questions the council argued about most.
+#: Every cell was read in the minutes (session, page of the PDF).
+_FRAGEN = (
+    PartyQuestion("2015", "Kuratorium mit Mietern?", "abgelehnt, dafür ein Mieterbeirat", (
+        PartyAnswer("Grüne", "yes", "beantragt", 2275, 13),
+        PartyAnswer("Die Linke", "yes", "beantragt", 2275, 12),
+        PartyAnswer("Piraten", "yes", "beantragt", 2275, 12),
+        PartyAnswer("SPD", "partly", "lieber ein Mieterbeirat", 2275, 12),
+        PartyAnswer("FDP", "partly", "erst Mieter einbinden", 2275, 13),
+        PartyAnswer("CDU", "no", "nicht genehmigungsfähig", 2275, 15),
+    )),
+    PartyQuestion("2019", "Schramperweg 33 verkaufen?", "beschlossen, 8 zu 2 im Ausschuss", (
+        PartyAnswer("SPD", "yes", "auch weitere Häuser", 3218, 6),
+        PartyAnswer("Die Linke", "yes", "nach dem Denkmalschutz", 3218, 6),
+        PartyAnswer("Piraten", "yes", "nach dem Denkmalschutz", 3218, 6),
+        PartyAnswer("Grüne", "no", "erst Finanzkonzept", 3218, 6),
+    )),
+    PartyQuestion("2020", "Zwei Häuser am Kuhlenweg verkaufen?", "beschlossen, bei 16 Gegenstimmen", (
+        PartyAnswer("SPD", "yes", "bringt Eigenkapital", 3464, 8),
+        PartyAnswer("CDU", "yes", "folgerichtiger Schritt", 3464, 9),
+        PartyAnswer("Die Linke", "partly", "erst Bebauungsplan", 3464, 8),
+        PartyAnswer("Piraten", "partly", "erst Bebauungsplan", 3464, 8),
+        PartyAnswer("WFO-LKR", "partly", "enthält sich", 3447, 8),
+        PartyAnswer("Grüne", "no", "Bestand behalten", 3464, 8),
+    )),
+)
+
+_HALTUNGEN = (
+    PartyStance("SPD", (
+        "2015 setzte sie den Mieterbeirat durch, ein Kuratorium wollte sie nicht.[[2275:12]] 2018 "
+        "erklärte sie, keine Häuser zu verkaufen, in denen noch Mieter leben; stille Reserven "
+        "würden die meisten Banken nicht beleihen.[[2919:10]] Dem Verkauf am Schramperweg stimmte sie 2019 "
+        "zu[[3218:6]] und dem am Kuhlenweg 2020: Er bringe Eigenkapital für nötige "
+        "Sanierungen.[[3464:8]] 2024 sah sie die Aufgabe des Rates darin, die Stiftung und ihr "
+        "Vermögen zu erhalten; ein Passivhaus bringe ihr wirtschaftlich nichts.[[4305:11]]")),
+    PartyStance("CDU", (
+        "2015 stimmte sie für den Mieterbeirat und gegen ein Kuratorium: Der Stifter habe die "
+        "Kontrolle durch die Stadt gewollt.[[2275:15]] Das Haus an der Unterstraße nannte sie "
+        "2019 eine Schrott-Immobilie.[[3322:8]] Den Verkauf am Kuhlenweg nannte sie 2020 einen "
+        "folgerichtigen Schritt der vereinbarten Strategie.[[3464:9]]")),
+    PartyStance("Grüne", (
+        "2015 beantragte sie ein Kuratorium und ein Vorkaufsrecht für die Mieter.[[2275:13]] 2018 "
+        "hielt sie Verkäufe für unnötig, solange Kredite und Förderung nicht geprüft "
+        "sind.[[2919:9]] Sie stimmte 2019 gegen die Verkäufe am Schramperweg[[3218:6]] und an der "
+        "Unterstraße[[3322:8]] und lehnte 2020 auch den am Kuhlenweg ab: Verkaufen könne man nur "
+        "einmal.[[3464:8]] 2024 fragte sie, warum die Stiftung kein Passivhaus baut.[[4305:10]] "
+        "2026 verlangte sie eine längerfristige Strategie, die auch den Bestand "
+        "erhält.[[4640:13, 4640:14]]")),
+    PartyStance("Die Linke", (
+        "2015 beantragte sie mit den Piraten ein Kuratorium und wollte Häuser vor einem Verkauf "
+        "zuerst den Mietern anbieten.[[2275:12]] 2018 sagte sie, die Stiftung sei nicht für "
+        "Gewinne da.[[2919:10]] Dem Verkauf am Schramperweg stimmte sie 2019 zu, nachdem der "
+        "Denkmalschutz feststand.[[3218:6]] An der Unterstraße wollte sie nicht das Höchstgebot "
+        "entscheiden lassen.[[3322:8]] Am Kuhlenweg verlangte sie 2020 zuerst einen "
+        "Bebauungsplan.[[3464:8]]")),
+    PartyStance("Piraten", (
+        "Sie stimmten in der Gruppe mit der Linken ab: 2015 für ein Kuratorium,[[2275:12]] 2019 "
+        "für den Verkauf am Schramperweg nach dem Denkmalschutz,[[3218:6]] 2020 für einen "
+        "Bebauungsplan vor jedem Verkauf am Kuhlenweg.[[3464:8]]")),
+    PartyStance("FDP", (
+        "2015 schlug sie private Betreiber für die Stiftung vor und wollte die Satzung vertagen, "
+        "um die Mieter einzubinden.[[2275:13]]")),
+    PartyStance("WFO-LKR", (
+        "2018 fand sie, die Verwaltung der Stiftung solle überdacht werden.[[2919:10]] 2020 "
+        "enthielt sie sich im Ausschuss zum Verkauf am Kuhlenweg.[[3447:8]]")),
 )
 
 THEMENAKTE = Themenakte(
@@ -358,7 +568,7 @@ THEMENAKTE = Themenakte(
         "Eine Stiftung von 1871, die in Oldenburg Wohnungen zu niedrigen Mieten vermietet. "
         "Verwaltet wird sie von der Stadt."
     ),
-    images=(_BILD_DONNERSCHWEE, _BILD_SCHRAMPERWEG),
+    images=(_BILD_DONNERSCHWEE, _BILD_SCHRAMPERWEG, _BILD_STIFTER),
     public_summary=(
         "Die Klävemann-Stiftung vermietet Wohnungen an Menschen mit geringem Einkommen. Sie ist "
         "rechtlich selbstständig und gehört nicht der Stadt, wird aber von Rat und Verwaltung "
@@ -378,9 +588,9 @@ THEMENAKTE = Themenakte(
             "Wer entscheidet",
             "Der Rat beschließt Satzung, Haushaltsplan und Jahresabschluss. Vermietung und "
             "Unterhaltung übernimmt der Eigenbetrieb Gebäudewirtschaft und Hochbau. Die "
-            "Stiftungsaufsicht des Landes wacht über das Vermögen; ein gewählter Mieterbeirat "
-            "vertritt die Mieterinnen und Mieter.",
-            chapter="stiftung",
+            "Stiftungsaufsicht des Landes wacht über das Vermögen. 2017 wählten die "
+            "Mieterinnen und Mieter erstmals einen Mieterbeirat.",
+            chapter="verwaltung",
         ),
         TextBlock(
             "Was gebaut wird",
@@ -396,7 +606,7 @@ THEMENAKTE = Themenakte(
             "nötige Eigenkapital für Neubau und Sanierung, die anderen wollen den Bestand "
             "erhalten und stärker über Kredite und Förderung finanzieren. Dazu kommen die "
             "Mitsprache der Mieter und die Frage, was öffentlich beraten wird.",
-            chapter="streit",
+            chapter="verkauf",
         ),
     ),
     facts=(
@@ -411,10 +621,12 @@ THEMENAKTE = Themenakte(
              document_id=_SATZUNGSTEXT, page=3, source_label="Satzung, Seite 3"),
         Fact("Gebäude", "95, davon 19 Mehrfamilienhäuser", _M_ABSCHLUSS_2025,
              document_id=_BERICHT_2025, page=60, source_label="Rechenschaftsbericht 2025, Seite 60"),
-        Fact("Mieterbeirat", "seit 2017, von den Mieterinnen und Mietern gewählt", "v:17/0236"),
+        Fact("Mieterbeirat", "erste Wahl im März 2017", "v:17/0236"),
     ),
     chapters=_KAPITEL,
-    chapters_checked="2026-12-20",
+    chapters_checked="2026-12-21",
+    party_questions=_FRAGEN,
+    stances=_HALTUNGEN,
     key_figures=(
         # 310200, p. 65: "Anzahl Wohneinheiten 327 295 306 306 … kleiner als
         # 50 m² 63 63 69 69 zwischen 50 bis 70 m² 143 110 115 115 größer als
@@ -449,21 +661,22 @@ THEMENAKTE = Themenakte(
                 FigurePart("2025", 5.29, "5,29 €"),
             ),
         ),
-        # 26/0492: "Jahresüberschuss von 699.865,89 Euro … ordentlichen
-        # Ergebnis von 268.926,90 Euro und einem außerordentlichen Ergebnis
-        # von 430.938,99 Euro"; 310200, p. 63: the extraordinary income is the
-        # NBank's repayment waiver, the surplus goes to the reserves.
+        # Debt at the end of each year, from the annual accounts: 2019 in
+        # 240597, p. 72; 2021 in 249217, p. 66; 2023 in 278184, p. 50; 2025 in
+        # 310200, p. 65 ("6.851,413,33 Euro", printed with a comma for the
+        # point).
         KeyFigure(
-            value="699.866", unit="€",
-            label="Überschuss 2025, der größere Teil aus einem erlassenen Förderkredit",
-            matter_key=_M_ABSCHLUSS_2025, kind="shares",
-            source_note="Rechenschaftsbericht 2025, Seite 63", document_id=_BERICHT_2025, page=63,
-            note="Das außerordentliche Ergebnis ist ein Tilgungsnachlass der NBank. Der "
-                 "Überschuss bleibt in der Stiftung und geht in ihre Rücklagen.",
+            value="6,9", unit="Mio. €",
+            label="Schulden hatte die Stiftung Ende 2025",
+            matter_key=_M_ABSCHLUSS_2025, kind="bars",
+            source_note="Rechenschaftsbericht 2025, Seite 65", document_id=_BERICHT_2025, page=65,
+            note="Die Kredite bezahlen die Neubauten am Stillen Weg. 30 % der Summe erlässt die "
+                 "NBank.",
             parts=(
-                FigurePart("ordentliches Ergebnis", 268926.90, "268.927 €",
-                           matter_key=_M_ABSCHLUSS_2025),
-                FigurePart("außerordentliches Ergebnis", 430938.99, "430.939 €"),
+                FigurePart("2019", 2358549, "2,4 Mio. €", matter_key="v:21/0749"),
+                FigurePart("2021", 3681666, "3,7 Mio. €", matter_key="v:22/0479"),
+                FigurePart("2023", 5979231, "6,0 Mio. €", matter_key="v:24/0353"),
+                FigurePart("2025", 6851413, "6,9 Mio. €"),
             ),
         ),
     ),
@@ -583,6 +796,7 @@ THEMENAKTE = Themenakte(
     ),
     entity_slugs=("klaevemann-stiftung",),
     exclude_entity_slugs=("klaevemannstrasse",),
+    hide_related_slugs=("abfallwirtschaft", "hafen-der-stadt"),
     matter_title_patterns=(
         r"klävemann[\s-]*stiftung",
         r"klävemann[\s-]*siedlung",
@@ -597,6 +811,7 @@ THEMENAKTE = Themenakte(
         "v:16/0354",
         "v:17/0650",
         _M_KUHLENWEG,
+        "v:21/0573",
         "v:24/0412",
         _M_ABSCHLUSS_2025,
         _M_PAUL_KLEE,
@@ -607,6 +822,7 @@ THEMENAKTE = Themenakte(
         ("v:16/0354", "Mieterbeirat soll gewählt werden"),
         ("v:17/0650", "Bericht zum Neubau in Nadorst"),
         (_M_KUHLENWEG, "Zwei Häuser im Quartier Kuhlenweg zum Verkauf"),
+        ("v:21/0573", "Nachtragshaushalt für Stiller Weg 5a und 5b"),
         ("v:24/0412", "Nachtragshaushalt für den vierten Neubau"),
         (_M_SACHSTAND_2026, "Bericht zu preiswerten Wohnungen"),
         (_M_PAUL_KLEE, "Paul-Klee-Straße 4 zum Verkauf"),

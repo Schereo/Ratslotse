@@ -11,7 +11,7 @@ import { bildSrc, extern, QuellenListe, TextMitZitaten, Titel, Verweis, Zitate, 
 /** The face of a tile: the picture of the chapter or, without one, its most
  *  telling figure. Only real pictures (a page of an attachment, a freely
  *  licensed photo); the opened chapter names and credits them. */
-function Kachelbild({ akte, k, auf }: { akte: Themenakte; k: Kapitel; auf: boolean }) {
+function Kachelbild({ akte, k, auf, breit }: { akte: Themenakte; k: Kapitel; auf: boolean; breit: boolean }) {
   const [kaputt, setKaputt] = useState(false);
   const form = cn("block aspect-[16/10.5] w-full overflow-hidden rounded-2xl transition-shadow group-focus-visible/fach:ring-2 group-focus-visible/fach:ring-primary group-focus-visible/fach:ring-offset-2 group-focus-visible/fach:ring-offset-background",
     auf ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "group-hover/fach:shadow-md");
@@ -19,7 +19,7 @@ function Kachelbild({ akte, k, auf }: { akte: Themenakte; k: Kapitel; auf: boole
     return (
       <span className={cn(form, "border border-border", k.bild.hell ? "bg-white" : "bg-muted")}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={bildSrc(akte, k.bild, 640)} alt="" loading="lazy" onError={() => setKaputt(true)}
+        <img src={bildSrc(akte, k.bild, breit ? 1280 : 640)} alt="" loading="lazy" onError={() => setKaputt(true)}
           className="h-full w-full object-cover transition-transform duration-300 group-hover/fach:scale-[1.03] motion-reduce:transition-none" />
       </span>
     );
@@ -110,6 +110,25 @@ function KapitelText({ akte, k }: { akte: Themenakte; k: Kapitel }) {
   );
 }
 
+/** Which tiles take two of the four columns, so that every row is full
+ *  whatever their number. A wide tile needs a picture — a single figure in it
+ *  looks like a hole —, so the pictures come first, among them the earliest;
+ *  no wide tile may straddle the end of a row. */
+export function breiteKacheln(mitBild: boolean[]): boolean[] {
+  const anzahl = (4 - (mitBild.length % 4)) % 4;
+  let beste: { wert: number; breit: boolean[] } | null = null;
+  const suche = (i: number, spalte: number, rest: number, wert: number, breit: boolean[]) => {
+    if (i === mitBild.length) {
+      if (rest === 0 && (!beste || wert > beste.wert)) beste = { wert, breit };
+      return;
+    }
+    if (rest > 0 && spalte <= 2) suche(i + 1, (spalte + 2) % 4, rest - 1, wert + (mitBild[i] ? 1 : 0), [...breit, true]);
+    suche(i + 1, (spalte + 1) % 4, rest, wert, [...breit, false]);
+  };
+  suche(0, 0, anzahl, 0, []);
+  return beste ? (beste as { breit: boolean[] }).breit : mitBild.map(() => false);
+}
+
 /** The depth below the overview: chapters, each with the question a reader
  *  brings. Written by hand from the documents named below each chapter
  *  (council/themenakten.py) — nothing generated. One is open at a time; all
@@ -137,7 +156,11 @@ export function Weiterlesen({ akte }: { akte: Themenakte }) {
     setOffen(neu);
     if (neu) zeige(neu);
   };
+  // Every row is full, whatever the number: on the wide page some tiles take
+  // two columns, on a phone the first one does when the number is odd.
   const drei = kapitel.length === 3;
+  const doppelt = drei ? [] : breiteKacheln(kapitel.map((k) => Boolean(k.bild)));
+  const ungerade = kapitel.length % 2 === 1;
   return (
     <section id="kapitel" aria-labelledby="themenakte-kapitel" className="scroll-mt-20">
       <Titel id="themenakte-kapitel" angabe={akte.kapitel_stand_label && `Stand ${akte.kapitel_stand_label}`}>Zum Weiterlesen</Titel>
@@ -152,9 +175,11 @@ export function Weiterlesen({ akte }: { akte: Themenakte }) {
             <li key={k.key} className="contents">
               <button type="button" id={`kapitel-${k.key}`} onClick={() => waehle(k.key)} aria-expanded={auf} aria-controls={`kapitel-${k.key}-text`}
                 className={cn("group/fach flex min-w-0 scroll-mt-20 flex-col text-left outline-none",
-                  // Three tiles in two columns: the last one takes the row.
-                  drei && i === 2 && "col-span-2 @3xl/thema:col-span-1 [&>:first-child]:aspect-[16/6] @3xl/thema:[&>:first-child]:aspect-[16/10.5]")}>
-                <Kachelbild akte={akte} k={k} auf={auf} />
+                  ungerade && i === 0 && "col-span-2 [&>:first-child]:aspect-[16/6]",
+                  drei && i === 0 && "@3xl/thema:col-span-1 @3xl/thema:[&>:first-child]:aspect-[16/10.5]",
+                  // As high as a single tile next to it (two of them and the gap).
+                  doppelt[i] && "@4xl/thema:col-span-2 @4xl/thema:[&>:first-child]:aspect-[16/5.04]")}>
+                <Kachelbild akte={akte} k={k} auf={auf} breit={doppelt[i] || (ungerade && i === 0)} />
                 <span className="mt-2.5 flex w-full items-start gap-1.5 @4xl/thema:mt-3.5">
                   <span className={cn("min-w-0 flex-1 text-pretty hyphens-auto [hyphenate-limit-chars:15_6_5] font-display text-base font-bold leading-tight group-hover/fach:text-primary @4xl/thema:text-[1.1875rem]", auf ? "text-primary" : "text-foreground")}>{k.title}</span>
                   <ChevronDown className={cn("mt-0.5 h-4 w-4 shrink-0 text-primary transition-transform", auf && "rotate-180")} aria-hidden />

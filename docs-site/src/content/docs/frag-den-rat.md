@@ -305,6 +305,28 @@ dauerhaft gepflegte, überprüfbare Konfiguration im Code.
   fragebezogenen Auszügen langer offener Vorlagen und Pressemitteilungen aus.
   Alle übrigen Fragen nutzen unverändert die normale Akten-Suche.
 
+### Topic pages without a dossier
+
+`/council/thema?slug=<entity slug>` exists for every recognised place, project
+and organisation. `GET /api/council/entity/{slug}` returns what the page shows
+ready to render; `council/topic_page.py` computes it from the stored decisions,
+without a model call:
+
+- `matters`: one entry per matter instead of one per deliberation. Decisions
+  belong together by template (`store_akten.py::matter_by_decision`); repeated
+  motions without a template are merged by their title stem.
+- `highlights`: at most three decisions with a summary and an importance score
+  of at least 55, only for topics with eight or more matters. The window is the
+  last six years; with fewer than two hits it is the whole time
+  (`since: null`). Routine business (annual accounts, budgets, business
+  plans, formal discharge) is left out.
+- `intro`: the first sentences of the description and the rest separately.
+
+A question asked from such a page via `POST /api/council/ask` carries the topic
+name in the screen context, so "hier" means this topic. The search
+(`GET /api/council/decisions`) names matching topics in `topics` — only with
+search words, on the first page and without filters.
+
 ### Curated topic pages
 
 Flag `themenseiten` (off by default on prod; requires a materialized dossier
@@ -666,6 +688,16 @@ beantworten lassen (`council/vorschlagsfragen.py`,
 und dann gespeichert (`page_questions`), neu nur bei geänderten Unterlagen.
 Ein Aufruf kostet rund 0,0005 $. Die feste erste Frage „Worum geht es dabei in
 einfachen Worten?“ bleibt.
+
+**Fragen zu den eigenen Themen:** Die leere Fragen-Seite beginnt mit
+höchstens zwei Fragen zu Themen des Kontos, danach folgen die Beispiele für
+alle (`council/example_questions.py`). Ein Thema kommt nur vor, wenn es etwas
+Frisches gibt: einen Punkt auf einer kommenden Tagesordnung oder einen
+Beschluss der letzten 120 Tage (`council/topic_questions.py`,
+`GET /api/topics/questions`). Die Frage trägt ihren Gegenstand mit, den
+Tagesordnungspunkt oder den Beschluss. Ohne ihn widersprach die Antwort
+mitunter der angetippten Zeile. Der Browser merkt sich die Fragen je Konto und
+zeigt sie beim nächsten Besuch sofort. Die App zeigt bisher nur die Beispiele.
 
 ## Geteilte Antworten
 
