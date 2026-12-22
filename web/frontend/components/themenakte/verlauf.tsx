@@ -43,12 +43,19 @@ function SchrittZeile({ s, r }: { s: Schritt; r: Reihe }) {
   // the value takes 8 px, 1 % of the track 7.
   const platz = s.wert.length * 8 + 26;
   const drin = breite * 7 >= platz;
-  const rechts = (100 - s.bis) * 7 >= platz;
+  // Beside the bar the value would run into the dashed line of today when the
+  // named date lies shortly before it; then it moves to the free left side.
+  const kreuztHeute = r.heute != null && s.bis <= r.heute && r.heute < s.bis + platz / 7;
+  const rechts = (100 - s.bis) * 7 >= platz && !(kreuztHeute && s.von * 7 >= platz);
+  // The arrow stays with the last word, otherwise it wraps onto a line alone.
+  const schnitt = s.gesagt.lastIndexOf(" ") + 1;
+  const vorher = s.gesagt.slice(0, schnitt);
+  const letztes = s.gesagt.slice(schnitt);
   return (
     <li className="py-1.5 @5xl/thema:grid @5xl/thema:h-12 @5xl/thema:grid-cols-[16rem_minmax(0,1fr)] @5xl/thema:py-0">
       <p className="flex items-baseline justify-between gap-3 text-sm @5xl/thema:items-center @5xl/thema:pr-5 @5xl/thema:text-[0.9375rem]">
         <Verweis href={s.href} className={cn("inline-block min-h-6 min-w-0 leading-6 hover:text-primary hover:underline @5xl/thema:leading-snug", s.aktuell ? "font-medium text-foreground" : "text-muted-foreground")}>
-          {s.gesagt}<ArrowUpRight className="ml-0.5 inline h-3 w-3 -translate-y-px" aria-hidden />
+          {vorher}<span className="whitespace-nowrap">{letztes}<ArrowUpRight className="ml-0.5 inline h-3 w-3 -translate-y-px" aria-hidden /></span>
         </Verweis>
         <span className={cn("shrink-0 font-semibold tabular-nums @5xl/thema:sr-only", s.aktuell ? "text-primary" : "text-foreground")}>{s.wert}</span>
       </p>
