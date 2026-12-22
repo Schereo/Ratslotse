@@ -34,6 +34,8 @@ export type PersonContext = {
   seat: CouncilSeat | null;
   /** Start of the council term in office; `null` before one began. */
   termStart: string | null;
+  /** Committees with a page of their own (`/council/archiv?gremium=`). */
+  committees: string[];
 };
 
 const zahl = (n: number) => n.toLocaleString("de-DE");
@@ -103,7 +105,7 @@ function Profil({ data, gewaehlt, statement, context }: {
 
       {statement && <OwnWords s={statement} name={name} slug={slug} />}
 
-      {member && <CommitteePath data={member} today={context.today} />}
+      {member && <CommitteePath data={member} today={context.today} pages={context.committees} />}
 
       {!data && (
         <p className="text-hinweis text-muted-foreground">

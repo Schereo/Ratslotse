@@ -161,6 +161,17 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         seiten=("/council/person",),
     ),
     Messung(
+        key="ausschussseiten",
+        titel="Seiten für Rat und Ausschüsse",
+        frage=("Finden mehr Menschen ohne Konto über die Ausschüsse zu Ratslotse, seit dort "
+               "steht, wer darin sitzt?"),
+        ziel=("Mindestens 200 Aufrufe des Ratsarchivs ohne Konto in 30 Tagen (vorher: 36 in "
+              "den 13 Tagen vom 09. bis 21.12.2026)."),
+        pruefen_am="2027-03-01",
+        seiten=("/council/archiv",),
+        crawler_seiten=("archive",),
+    ),
+    Messung(
         key="beschluesse-feed",
         titel="Atom-Feed neuer Beschlüsse (#2113)",
         frage="Wird der Feed abonniert und regelmäßig abgerufen?",

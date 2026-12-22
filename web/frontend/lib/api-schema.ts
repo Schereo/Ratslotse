@@ -3962,6 +3962,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/committee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Committee Detail
+         * @description Who sits in a committee, what it decided lately and when it meets next —
+         *     public (page `/council/archiv?gremium=…`).
+         */
+        get: operations["committee_detail_api_council_committee_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/committees": {
         parameters: {
             query?: never;
@@ -11891,8 +11912,12 @@ export interface components {
          *     with sessions (council/store_sitemap.py, page `/council/archiv`).
          */
         ArchiveIndex: {
+            /** Closed */
+            closed: string[];
             /** Committees */
             committees: components["schemas"]["ArchiveCommittee"][];
+            /** Renamed */
+            renamed: string[];
             /** Years */
             years: components["schemas"]["ArchiveYear"][];
         };
@@ -14071,6 +14096,29 @@ export interface components {
             /** Herkunft Id */
             herkunft_id: number | null;
         };
+        /**
+         * CommitteeAdvisor
+         * @description A council member who sits in the committee without a vote.
+         */
+        CommitteeAdvisor: {
+            /** Faction */
+            faction: string | null;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+        };
+        /** CommitteeDecision */
+        CommitteeDecision: {
+            /** Id */
+            id: number;
+            /** Outcome */
+            outcome: string;
+            /** Session Date */
+            session_date: string;
+            /** Title */
+            title: string;
+        };
         /** CommitteeDetail */
         CommitteeDetail: {
             /** Decisions Year */
@@ -14083,6 +14131,109 @@ export interface components {
             next_time: string | null;
             /** Sessions Year */
             sessions_year: number;
+        };
+        /**
+         * CommitteeGroup
+         * @description The seats of one faction or group — or of the mayor (``mayor``) and of
+         *     those without a council mandate (``external``), who have no page.
+         */
+        CommitteeGroup: {
+            /** Color */
+            color: string;
+            /** Color Dark */
+            color_dark: string;
+            /** Key */
+            key: string;
+            /** Members */
+            members: components["schemas"]["CommitteePerson"][];
+            /** Name */
+            name: string;
+            /** Seats */
+            seats: number;
+        };
+        /** CommitteeOthers */
+        CommitteeOthers: {
+            /** Label */
+            label: string;
+            /** Seats */
+            seats: number;
+        };
+        /** CommitteePerson */
+        CommitteePerson: {
+            /** Name */
+            name: string;
+            /**
+             * Role
+             * @enum {string|null}
+             */
+            role: "chair" | "deputy" | null;
+            /** Slug */
+            slug: string;
+        };
+        /**
+         * CommitteeProfile
+         * @description One committee (page `/council/archiv?gremium=`): who sits in it, what it
+         *     decided, when it meets next (app/committee_page.py). A committee of the
+         *     past has no ``groups``.
+         */
+        CommitteeProfile: {
+            /** Advisory */
+            advisory: components["schemas"]["CommitteeAdvisor"][];
+            /** As Of */
+            as_of: string | null;
+            /** Council Seats */
+            council_seats: number;
+            /** Decisions */
+            decisions: components["schemas"]["CommitteeDecision"][];
+            /** Former Name */
+            former_name: string | null;
+            /** Groups */
+            groups: components["schemas"]["CommitteeGroup"][];
+            /** Later Name */
+            later_name: string | null;
+            /** Name */
+            name: string;
+            /** CommitteeSession */
+            next_session: {
+                /** Ksinr */
+                ksinr: number | null;
+                /** Location */
+                location: string | null;
+                /** Session Date */
+                session_date: string;
+                /** Session Time */
+                session_time: string | null;
+            } | null;
+            /** Note */
+            note: string | null;
+            /** Others */
+            others: components["schemas"]["CommitteeOthers"][];
+            /** Source Url */
+            source_url: string | null;
+            /** Topics */
+            topics: components["schemas"]["CommitteeTopic"][];
+            /** Votes */
+            votes: number;
+        };
+        /** CommitteeSession */
+        CommitteeSession: {
+            /** Ksinr */
+            ksinr: number | null;
+            /** Location */
+            location: string | null;
+            /** Session Date */
+            session_date: string;
+            /** Session Time */
+            session_time: string | null;
+        };
+        /** CommitteeTopic */
+        CommitteeTopic: {
+            /** Name */
+            name: string;
+            /** Sessions */
+            sessions: number;
+            /** Slug */
+            slug: string;
         };
         /** Committees */
         Committees: {
@@ -32938,6 +33089,37 @@ export interface operations {
             };
         };
     };
+    committee_detail_api_council_committee_get: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommitteeProfile"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     committees_api_council_committees_get: {
         parameters: {
             query?: never;
@@ -39888,4 +40070,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: cf86b9a86953cecea7c452b90db60f673cac1995da60fcf5ad20f6c89376557b
+// vertrag-sha256: 92f1dbb672b3731034be5cc10707561f3128203f1b6749d9504a48d15629fb17

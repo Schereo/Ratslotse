@@ -19,9 +19,10 @@ from __future__ import annotations
 
 import re
 import sqlite3
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 from kern.dbfehler import tabelle_fehlt
+from council import committee_rules
 from council.store_basis import StoreBasis
 
 class PersonenMixin(StoreBasis):
@@ -226,7 +227,27 @@ class PersonenMixin(StoreBasis):
         for m in person["memberships"]:
             if term_end and not m["valid_until"] and (m["valid_from"] or "") <= term_end:
                 m["valid_until"] = term_end
+        person["memberships"] = self._without_left_over(person["name"], person["memberships"])
         return person
+
+    @staticmethod
+    def _without_left_over(name: str, memberships: list[dict]) -> list[dict]:
+        """Close what the council information system forgot to close at the
+        change of term (``committee_rules.LEFT_OVER``). Whoever only gave up
+        the chair stays a member from the first day of the new term."""
+        start = committee_rules.TERM_START
+        end = (date.fromisoformat(start) - timedelta(days=1)).isoformat()
+        out: list[dict] = []
+        for m in memberships:
+            kind = committee_rules.LEFT_OVER.get((m["committee"], name))
+            chair = "vorsitz" in (m["role"] or "").casefold()
+            if not kind or m["valid_until"] or (m["valid_from"] or "") >= start or (kind == "chair" and not chair):
+                out.append(m)
+                continue
+            if kind == "chair":
+                out.append({**m, "role": "Ausschussmitglied", "valid_from": start})
+            out.append({**m, "valid_until": end})
+        return sorted(out, key=lambda m: m["valid_until"] is not None)
 
     #: From this many people on, a refresh of the master data counts as one.
     #: The run of 15.11.2026 stopped after a single entry.

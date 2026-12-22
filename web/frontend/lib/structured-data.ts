@@ -253,6 +253,36 @@ export function archiveJsonLd(name: string, url: string, trail: { name: string; 
   };
 }
 
+/** The page of one committee: the body itself with everybody who votes in
+ *  it, the chair as a role — the answer to "who sits in the traffic
+ *  committee?" without reading the page. */
+export function committeeJsonLd(c: {
+  name: string; source_url: string | null;
+  groups: { key: string; name: string; members: { slug: string; name: string; role: "chair" | "deputy" | null }[] }[];
+}): Json {
+  const url = archivHref({ gremium: c.name });
+  const role = { chair: "Vorsitz", deputy: "Stellvertretender Vorsitz" };
+  const members = c.groups.flatMap((g) => g.members.map((m) => ({
+    "@type": "OrganizationRole",
+    roleName: m.role ? role[m.role] : g.key === "mayor" ? g.name : "Mitglied",
+    member: {
+      "@type": "Person", name: m.name, url: SITE + personHref(m.slug),
+      ...(g.key === "mayor" ? {} : { affiliation: { "@type": "Organization", name: g.name } }),
+    },
+  })));
+  return {
+    ...archiveJsonLd(`${c.name} der Stadt Oldenburg`, url, [{ name: c.name, url }]),
+    mainEntity: {
+      "@type": "GovernmentOrganization",
+      name: `${c.name} der Stadt Oldenburg`,
+      url: SITE + url,
+      parentOrganization: { "@type": "GovernmentOrganization", name: "Stadt Oldenburg" },
+      ...(members.length ? { member: members } : {}),
+      ...(c.source_url ? { sameAs: c.source_url } : {}),
+    },
+  };
+}
+
 /** The member directory: a `CollectionPage` whose main entity lists the
  *  current council — name, page and list, nothing more. */
 export function memberDirectoryJsonLd(name: string, members: { slug: string; name: string; party: string | null }[]): Json {

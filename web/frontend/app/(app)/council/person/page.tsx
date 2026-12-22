@@ -5,7 +5,7 @@ import { Ratsmitglieder } from "@/components/ratsmitglieder";
 import { Card } from "@/components/ui/card";
 import { JsonLd, WithAppConfig } from "@/components/server-page";
 import {
-  isAnonymous, loadAppConfig, loadElected, loadMemberDirectory, loadPerson, loadStatement, type PersonData,
+  isAnonymous, loadAppConfig, loadArchive, loadElected, loadMemberDirectory, loadPerson, loadStatement, type PersonData,
 } from "@/lib/page-data";
 import { councilSeat } from "@/lib/person-page";
 import { personHref, ratsmitgliederHref } from "@/lib/routes";
@@ -55,11 +55,12 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
  *  and accounts get it from the server. The directory knows a person only by
  *  the canonical slug — an older spelling is folded by the profile. */
 async function personContext(slug: string): Promise<PersonContext> {
-  const [directory, person] = await Promise.all([loadMemberDirectory(), loadPerson(slug)]);
+  const [directory, person, archive] = await Promise.all([loadMemberDirectory(), loadPerson(slug), loadArchive()]);
   return {
     today: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date()),
     seat: councilSeat(directory, person?.slug ?? slug),
     termStart: directory?.term_start ?? null,
+    committees: archive ? [...archive.committees.map((c) => c.name), ...archive.closed] : [],
   };
 }
 

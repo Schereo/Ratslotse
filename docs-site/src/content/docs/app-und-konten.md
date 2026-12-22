@@ -370,12 +370,27 @@ erreichte man eine Sitzungsseite nur über einen ihrer Beschlüsse oder die
 Sitemap, und die Suche verlangte ein Konto — ein Agent hatte keine Adresse,
 in die er ein Stichwort einsetzen konnte.
 
-- `/council/archiv` listet alle Gremien und Jahre, `?gremium=…` die
-  Sitzungen eines Gremiums nach Jahren, `?jahr=…` die eines Jahres nach
-  Monaten (`GET /api/council/archive` und `…/archive/sessions`, aus
+- `/council/archiv` listet alle Gremien und Jahre, `?gremium=…` ist die Seite
+  eines Gremiums (nächster Punkt), `?jahr=…` zeigt die Sitzungen eines Jahres
+  nach Monaten, beide zusammen die eines Gremiums in einem Jahr (`GET
+  /api/council/archive` und `…/archive/sessions`, aus
   `council/store_sitemap.py`). Jede Sitzungsseite verlinkt ihr Gremium dort,
   die Fußzeile der Gast-Hülle und der Startseite verlinkt Archiv und Suche.
   Die Archivseiten stehen in `pages.xml` der Sitemap.
+- Die **Seite eines Gremiums** nennt Vorsitz und Stellvertretung, die
+  Stimmen im Halbkreis, alle Mitglieder nach Fraktion mit Link zur Person,
+  wer ohne Stimme mitberät, wichtige Beschlüsse und häufige Themen der
+  letzten zwei Jahre und die Sitzungen (`GET /api/council/committee?name=…`,
+  `app/committee_page.py`). Grundlage ist `council_committee_seats` aus dem
+  Ratsinfo, dieselbe Tabelle wie beim Mehrheitsrechner. Wo die Liste dort
+  nachweislich falsch oder unvollständig ist, gilt der Beschluss des Rats:
+  `council/committee_rules.py` hält die Größe jedes Ausschusses, den
+  Ratsvorsitz (`COUNCIL_CHAIR`), umbenannte Gremien (`RENAMED`) und Einträge,
+  die aus der vorigen Wahlperiode stehen geblieben sind (`LEFT_OVER`, auch
+  für die Personen-Seiten). Fehlt ein Vorsitz im Ratsinfo, steht keiner da.
+  Der Verwaltungsausschuss tagt nichtöffentlich und hat deshalb Mitglieder,
+  aber keine Sitzungen. Für Suchmaschinen steht die Besetzung als
+  `GovernmentOrganization` mit `member` im JSON-LD.
 - `/council/person` ohne `slug` ist das Verzeichnis der Ratsmitglieder: der
   gewählte Rat nach Liste mit Wahlbereich (ab Beginn der Wahlperiode aus den
   Wahldaten, vorher aus den Anwesenheitslisten des letzten Jahres), die

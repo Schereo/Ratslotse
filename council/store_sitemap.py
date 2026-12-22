@@ -214,6 +214,39 @@ class SitemapMixin(StoreBasis):
                 ORDER BY s.session_date DESC, s.ksinr DESC""", params).fetchall()
         return [{**dict(r), "has_protocol": bool(r["has_protocol"])} for r in rows]
 
+    def committee_decisions(self, committees: list[str], *, since: str, limit: int = 40) -> list[dict]:
+        """What these committees decided since ``since`` and what matters
+        beyond the day (``impact``), newest first. Reports that were only
+        noted are left out: they are most of what a committee does and no
+        decision."""
+        marks = ",".join("?" * len(committees))
+        rows = self._conn.execute(
+            f"""SELECT d.id AS id, d.title AS title, d.outcome AS outcome, s.ksinr AS ksinr,
+                       s.session_date AS session_date
+                FROM council_decisions d JOIN council_sessions s ON s.ksinr = d.ksinr
+                WHERE s.committee IN ({marks}) AND s.session_date >= ? AND d.kind = 'decision'
+                  AND d.outcome IN ('accepted', 'rejected') AND d.impact >= 50
+                ORDER BY s.session_date DESC, d.impact DESC, d.id LIMIT ?""",
+            (*committees, since, limit)).fetchall()
+        return [dict(r) for r in rows]
+
+    def committee_topics(self, committees: list[str], *, since: str, limit: int = 8) -> list[dict]:
+        """The topics these committees came back to since ``since`` — on the
+        agenda of at least two sessions, the most frequent first."""
+        marks = ",".join("?" * len(committees))
+        rows = self._conn.execute(
+            f"""SELECT e.slug AS slug, e.name AS name, COUNT(DISTINCT d.ksinr) AS sessions
+                FROM council_entities e
+                JOIN council_entity_links l ON l.entity_id = e.id
+                JOIN council_decisions d ON d.id = l.decision_id
+                JOIN council_sessions s ON s.ksinr = d.ksinr
+                WHERE s.committee IN ({marks}) AND s.session_date >= ?
+                  AND COALESCE(e.kind, '') <> 'person' AND TRIM(e.slug) <> ''
+                GROUP BY e.id HAVING sessions >= 2
+                ORDER BY sessions DESC, COUNT(*) DESC, e.name LIMIT ?""",
+            (*committees, since, limit)).fetchall()
+        return [dict(r) for r in rows]
+
     def decision_feed(self, *, committee: str | None = None, limit: int = 50) -> list[dict]:
         """The newest decisions for the feed (`/feed.xml`), by session date.
 
