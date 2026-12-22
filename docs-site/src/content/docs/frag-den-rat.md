@@ -769,9 +769,13 @@ Ausliefern, deshalb gilt es auch für ältere Gespräche. Fehlt das Feld, nimmt
 jede Oberfläche dieselbe feste Reihenfolge.
 
 Web (`components/answer-blocks.tsx`) und App (`AnswerBlocksView.swift`) lesen
-dasselbe Feld. Zwei Unterschiede in der App: Die zitierten Beschlüsse und
-„Worum es geht“ sind dort Zeilen der Liste, weil sie am Handy sonst die
-Antwort aus dem Bild drücken, und die Eckdaten fehlen noch.
+dasselbe Feld, ebenso die Eckdaten (`components/key-facts.tsx`,
+`AnswerKeyFactsView.swift`). Zwei Unterschiede in der App: Die zitierten
+Beschlüsse und „Worum es geht“ sind dort Zeilen der Liste, weil sie am Handy
+sonst die Antwort aus dem Bild drücken. Und was die Eckdaten sagen, steht dort
+nicht ein zweites Mal: Zeigt der offene Verlauf den letzten Stand oder den
+nächsten Termin schon, lässt die Karte ihn weg, und die Beträge entfallen, wenn
+die Karte alle nennt.
 
 Zwei Bausteine sind enger an die Frage gebunden, als es die Suche ist:
 
