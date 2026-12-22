@@ -172,6 +172,16 @@ MESSUNGEN: dict[str, Messung] = {m.key: m for m in (
         crawler_seiten=("archive",),
     ),
     Messung(
+        key="eigene-gremien",
+        titel="Werkzeuge: eigene Gremien zuerst",
+        frage=("Rechnen Ratsmitglieder häufiger Mehrheiten in ihren Ausschüssen, seit diese "
+               "in den Werkzeugen oben stehen?"),
+        ziel=("Mindestens 50 Aufrufe des Mehrheitsrechners in 30 Tagen (vorher: 26 vom "
+              "22.11. bis 21.12.2026, bei 15 Konten mit Zugang)."),
+        pruefen_am="2027-03-01",
+        seiten=("/werkzeuge", "/werkzeuge/mehrheiten"),
+    ),
+    Messung(
         key="beschluesse-feed",
         titel="Atom-Feed neuer Beschlüsse (#2113)",
         frage="Wird der Feed abonniert und regelmäßig abgerufen?",
