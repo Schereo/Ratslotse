@@ -172,6 +172,9 @@ Der Ablauf steht in **[`SCHLEIFE.md`](SCHLEIFE.md)**. Die Bausteine:
   Gründlichen Recherche (`qa.deep_zerlege`, ein Aufruf je Frage, zwischengespeichert in
   `data/eval_gold/anlagen_stellen_begriffe.json`). Mehr: `docs/gold-messbuch.md`,
   „Stellen in Anlagen finden“.
+- `eval/cases_anlagen_frisch.json` — 28 Anlagen-Fragen aus zufällig gezogenen Dokumenten, nie zum
+  Einstellen benutzen (`miss-alle --frisch`, `scripts/eval_anlagen_antworten.py --satz frisch`).
+  Dasselbe Skript mit `--satz nutzer` ist die Gegenprobe an den Leserfragen.
 - `scripts/messstand.py ask --label … --richter abo` — der Faktenrichter über
   die Antigravity-CLI auf dem Abo statt je Aufruf über die API
   (`scripts/abo_richter.py`; geeicht am 19.12.2026: Claude Opus 5.5 urteilt

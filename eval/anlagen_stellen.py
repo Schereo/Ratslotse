@@ -41,6 +41,9 @@ from council import attachment_passages as ap  # noqa: E402
 
 COUNCIL_DB = os.environ.get("COUNCIL_DB") or str(WURZEL / "data" / "council.sqlite")
 GOLD = WURZEL / "eval" / "cases_anlagen_stellen.json"
+#: 28 questions from randomly drawn documents, written before any search ran on
+#: them (21.12.2026). Never tune on these: they say whether tuning carried over.
+FRISCH = WURZEL / "eval" / "cases_anlagen_frisch.json"
 PROBE_DB = WURZEL / "data" / "eval_gold" / "anlagen_probe.sqlite"
 PROBE_VEC = WURZEL / "data" / "eval_gold" / "anlagen_probe.npy"
 
@@ -377,7 +380,8 @@ VARIANTEN = {
 }
 
 
-def miss_alle(verbose: bool = False, varianten: str = "heute,ohne-reihung,ohne,mit") -> dict[str, Any]:
+def miss_alle(verbose: bool = False, varianten: str = "heute,ohne-reihung,ohne,mit",
+              frisch: bool = False) -> dict[str, Any]:
     """The whole holdings: today's attachment search against the product index
     (``council_attachment_*``, built by scripts/attachment_passages.py), with
     the research's expanded words as in deepresearch.py. Recall, context size
@@ -387,7 +391,7 @@ def miss_alle(verbose: bool = False, varianten: str = "heute,ohne-reihung,ohne,m
     from council import embeddings as emb
     from council.store import CouncilStore
 
-    faelle = json.loads(GOLD.read_text(encoding="utf-8"))
+    faelle = json.loads((FRISCH if frisch else GOLD).read_text(encoding="utf-8"))
     worte = begriffe(faelle)
     store = CouncilStore(COUNCIL_DB)
     con = store._conn
@@ -482,6 +486,7 @@ def main() -> None:
     ma = sub.add_parser("miss-alle", help="ganzer Bestand: heute gegen den Stellen-Index")
     ma.add_argument("-v", action="store_true", help="Rang je Frage")
     ma.add_argument("--varianten", default="heute,ohne-reihung,ohne,mit")
+    ma.add_argument("--frisch", action="store_true", help="die frischen Fragen (cases_anlagen_frisch.json)")
     z = sub.add_parser("zeig", help="Stellen einer Anlage ansehen")
     z.add_argument("document_id", type=int)
     z.add_argument("von", type=int, nargs="?", default=0)
@@ -492,7 +497,7 @@ def main() -> None:
     elif a.was == "miss":
         miss(a.v)
     elif a.was == "miss-alle":
-        miss_alle(a.v, a.varianten)
+        miss_alle(a.v, a.varianten, a.frisch)
     else:
         zeig(a.document_id, a.von, a.bis)
 
