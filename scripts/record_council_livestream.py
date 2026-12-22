@@ -236,7 +236,7 @@ def _record(ksinr: int, tracker: livetracker.LiveTracker | None,
             try:
                 hook(start, end, text)
             except Exception:  # noqa: BLE001 — one listener must not silence the other
-                log.exception("Utterance at %.0f s not handled by %s", start, hook.__qualname__)
+                log.exception("Utterance at %.0f s not handled by %s", start, hook)
 
     if stream_stt.configured():
         try:

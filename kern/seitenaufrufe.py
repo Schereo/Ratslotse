@@ -95,7 +95,7 @@ ROUTEN: frozenset[str] = frozenset({
     # sie sind /council mit einem ?tab=, siehe COUNCIL_TABS.
     "/dashboard", "/fragen", "/karte", "/viertel",
     "/topics", "/abos", "/bookmarks", "/notizen", "/quiz", "/quiz/stats",
-    "/account", "/admin", "/tipp/admin",
+    "/account", "/admin", "/admin/faktencheck", "/tipp/admin",
     # Haushalt
     "/haushalt", "/haushalt/bereich", "/haushalt/einnahmen",
     "/haushalt/investitionen", "/haushalt/konzern", "/haushalt/labor",
