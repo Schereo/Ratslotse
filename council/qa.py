@@ -7877,8 +7877,11 @@ def _bisher_block(bisher: str | None) -> str:
     """Die zu vereinfachende Antwort — oder ein ehrlicher Hinweis, dass keine
     vorliegt. Ältere App-Versionen schicken sie nicht mit (das Feld gibt es erst
     seit dieser Runde); dann schreibt das Modell die einfache Fassung direkt aus
-    den Beschlüssen, statt mit einem leeren Zitat-Block zu hantieren."""
-    text = " ".join((bisher or "").split())
+    den Beschlüssen, statt mit einem leeren Zitat-Block zu hantieren.
+
+    Marker auf Anlagen (``[A1]``) fallen weg: Diese Runde bringt ihre Anlagen
+    nicht mit, der Marker zeigte auf nichts oder auf eine fremde."""
+    text = re.sub(r"\s*\[A\d+\]", "", " ".join((bisher or "").split()))
     if not text:
         return ("\nEs liegt keine frühere Antwort vor: Beantworte die Frage unten direkt "
                 "in klarer Alltagssprache, nach denselben Regeln.\n\n")
