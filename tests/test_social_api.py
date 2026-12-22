@@ -180,6 +180,47 @@ def test_hoechste_beschluss_id_ohne_bestand_ist_null(client, monkeypatch, counci
         get_settings.cache_clear()
 
 
+def test_the_session_report_carries_the_wording_or_falls_back_to_the_mail(client, monkeypatch, council_store):
+    """What the bot turns into cards. An entry without a wording that passed
+    its check is ``null`` — the bot then uses the text of the mail —, and a
+    replaced report must not keep the wording of the old one: the carousel
+    would show last run's sentences under this run's items."""
+    from datetime import date
+
+    from council.scraper import AgendaItem, CouncilSession
+
+    token = _mit_token(monkeypatch)
+    today = date.today().isoformat()
+    council_store.save_session(CouncilSession(7, "Rat", today, "18:00", "Ratssaal", agenda_items=[
+        AgendaItem("Ö 12.1", "Parkgebühren - Beschluss"), AgendaItem("Ö 15.3", "Quote - Antrag")]))
+    items = [{"item_number": nr, "label": label, "text": text, "rank": rank} for nr, label, text, rank in (
+        ("12.1", "Parken", "Die Gebühren steigen; die FDP hatte das beantragt.", 1),
+        ("15.3", "Quote", "Die Verwaltung soll prüfen.", 2))]
+
+    def get() -> dict:
+        r = client.get("/api/social/session-report", headers={"X-Social-Token": token})
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    try:
+        assert get() == {"found": False}
+        council_store.save_session_report(7, "Parken wird teurer", items, 3, "m")
+        assert get()["instagram"] is None
+        council_store.save_session_report_instagram(7, {"headline": None, "chosen": [
+            {"label": "Parken: 5 statt 10 Cent mehr", "text": "Vorschlag der FDP."}, None], "version": 1})
+        answer = get()
+        assert answer["ksinr"] == 7 and answer["session"] == {"committee": "Rat", "session_date": today}
+        assert [e["item_number"] for e in answer["chosen"]] == ["Ö 12.1", "Ö 15.3"]
+        assert answer["instagram"] == {"headline": None, "chosen": [
+            {"label": "Parken: 5 statt 10 Cent mehr", "parts": [
+                {"text": "Vorschlag der ", "party": False}, {"text": "FDP", "party": True},
+                {"text": ".", "party": False}]}, None]}
+        council_store.save_session_report(7, "Parken wird teurer", items, 3, "m")
+        assert get()["instagram"] is None
+    finally:
+        get_settings.cache_clear()
+
+
 def test_hochladen_vergibt_die_namen_selbst(client, monkeypatch, tmp_path):
     """Der Aufrufer bestimmt den Inhalt, nicht den Dateinamen."""
     token = _mit_token(monkeypatch)

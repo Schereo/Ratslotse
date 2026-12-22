@@ -14,11 +14,17 @@ fact check batches, second check and selection on GPT-6 Sol in the flex tier).
     python scripts/sitzungs_highlight.py --ksinr 4712 --json
     python scripts/sitzungs_highlight.py --ksinr 4712 --mail /tmp/bericht.html   # the mail, as a file
     python scripts/sitzungs_highlight.py --ksinr 4712 --speichern              # store the report
+    python scripts/sitzungs_highlight.py --ksinr 4712 --instagram              # the STORED report in the wording for Instagram
     python scripts/sitzungs_highlight.py --ksinr 4712 --melden                 # queue the STORED report, no new run
 
 ``--melden`` writes nothing new: it queues the stored report for everybody who
 subscribed to the committee (once per account and session, so a second call
 does nothing) and delivers what the limits allow.
+
+``--instagram`` rewrites nothing either: it words the chosen entries of the
+stored report for the social media bot (``council/session_instagram.py``,
+about $0.10) and prints them; with ``--speichern`` they are kept with the
+report. Nothing is published.
 """
 from __future__ import annotations
 
@@ -42,6 +48,30 @@ COUNCIL_DB = Path(os.environ.get("COUNCIL_DB") or ROOT / "data" / "council.sqlit
 TRANSCRIPT_DIR = ROOT / "data" / "transkripte"
 
 
+def _instagram(store: CouncilStore, ksinr: int, *, save: bool, as_json: bool) -> int:
+    from council import session_instagram
+
+    data = session_instagram.collect(store, ksinr)
+    if not data:
+        print(f"Zu Sitzung {ksinr} ist kein Bericht gespeichert.")
+        return 1
+    out = session_instagram.build(data)
+    if save and (out["headline"] or any(out["chosen"])):
+        store.save_session_report_instagram(
+            ksinr, {**out, "version": session_instagram.VERSION, "model": session_instagram.MODEL})
+    usd = llm.session_cost()["usd"]
+    if as_json:
+        print(json.dumps({"instagram": out, "usd": usd}, ensure_ascii=False, indent=2))
+        return 0
+    print(f"{usd:.4f} $\n\n{out['headline'] or data['headline'] + '  (aus der Mail)'}\n")
+    for entry, new in zip(data["entries"], out["chosen"], strict=True):
+        shown = new or entry
+        print(f"• {shown['label']}{'' if new else '  (aus der Mail)'}\n  {shown['text']}\n")
+    for r in out["rejected"]:
+        print(f"✗ {r['label']} · {r['text']}\n    {r['reason']}\n")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Das Wichtigste einer Ratssitzung aus dem Live-Transkript")
     ap.add_argument("--ksinr", type=int, required=True)
@@ -56,6 +86,8 @@ def main() -> int:
     ap.add_argument("--speichern", action="store_true", help="den Bericht speichern (ersetzt den der Sitzung)")
     ap.add_argument("--melden", action="store_true",
                     help="den GESPEICHERTEN Bericht an die Abos des Gremiums einreihen und zustellen; kein neuer Lauf")
+    ap.add_argument("--instagram", action="store_true",
+                    help="den GESPEICHERTEN Bericht für Instagram formulieren; mit --speichern beim Bericht ablegen")
     a = ap.parse_args()
 
     store = CouncilStore(a.db)
@@ -72,6 +104,8 @@ def main() -> int:
         queued = session_highlight_mail.notify_subscribers(store, accounts, a.ksinr)
         print(f"{queued} Meldung(en) eingereiht, {notify.zustellen(accounts)} zugestellt.")
         return 0
+    if a.instagram:
+        return _instagram(store, a.ksinr, save=a.speichern, as_json=a.json)
     path = Path(a.transkript) if a.transkript else (
         TRANSCRIPT_DIR / f"rat-{session['session_date'][:10]}-{a.ksinr}.txt")
     data = session_highlight.collect(store, a.ksinr, path)

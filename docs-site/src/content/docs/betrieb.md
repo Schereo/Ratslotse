@@ -1000,7 +1000,8 @@ Alle Variablen sind optional. Ohne Angabe gilt der Standardwert aus dem Code.
 | `COUNCIL_COMMITTEE_MODEL` | Ausschuss-Zusammenfassungen und Kurzfassungen je Tagesordnungspunkt (`council/committee_summary.py`) | `openai/gpt-6-luna` |
 | `COUNCIL_SESSION_SUMMARY_MODEL` | Lottis Satz zur Sitzung (`council/session_summary.py`) | `openai/gpt-6-luna` |
 | `COUNCIL_SESSION_HIGHLIGHT_MODEL` | Bericht vom Abend einer Ratssitzung, aus dem Live-Transkript: Entwurf je Tagesordnungspunkt und Auswahl der Kurzfassung (`council/session_highlight.py`) | `openai/gpt-6-sol` |
-| `COUNCIL_SESSION_HIGHLIGHT_CHECK_MODEL` | Bericht vom Abend: Faktencheck und Gegenprobe | `openai/gpt-6-sol` |
+| `COUNCIL_SESSION_HIGHLIGHT_CHECK_MODEL` | Bericht vom Abend: Faktencheck und Gegenprobe, auch der Fassung für Instagram | `openai/gpt-6-sol` |
+| `COUNCIL_SESSION_INSTAGRAM_MODEL` | Bericht vom Abend in der Fassung für Instagram (`council/session_instagram.py`) | `openai/gpt-6-sol` |
 | `COUNCIL_LOCATION_MODEL` | Ortsbezüge aus Beschlüssen (`council/locations.py`) | `google/gemini-3.1-flash-lite` |
 | `COUNCIL_WORTBEITRAG_MODEL` | Wortbeiträge aus den Protokollen (`council/wortbeitraege.py`) | `openai/gpt-6-luna` |
 | `COUNCIL_KRITIKER_MODEL` | Prüft jeden Kartentext, bevor er gespeichert wird (`council/kritiker.py`) | `openai/gpt-6-luna` |

@@ -265,6 +265,8 @@ PIPELINES: tuple[Pipeline, ...] = (
             Step("session_highlight", "Bericht vom Abend",
                  ("session_highlight", "session_highlight_verify", "session_highlight_select"),
                  "council.session_highlight:MODEL"),
+            Step("session_instagram", "Bericht vom Abend für Instagram",
+                 ("session_instagram", "session_instagram_verify"), "council.session_instagram:MODEL"),
             Step("page_questions", "Vorschlagsfragen", ("page_questions",), "council.vorschlagsfragen:MODEL"),
         ),
     ),
