@@ -354,15 +354,17 @@ class Tools(research_agent.Tools):
     # ---- searches that hand over their best hit -------------------------------
 
     def _find_decisions(self, question: str, terms: str) -> list[dict]:
-        """Up to three decisions whose title names the search go first. The
-        cross-encoder has scored them anyway, but it put "Informationen zur
-        Verpackungssteuer" behind eight by-laws about other taxes."""
+        """Up to three decisions whose title names the search go first, the
+        newest station of each. The cross-encoder has scored them anyway, but
+        it put "Informationen zur Verpackungssteuer" behind eight by-laws
+        about other taxes."""
         hits = self.emb.hybrid_search(self.store, question or self.question, terms or question,
                                       top_k=40, pool=30)
         rows = self.store.get_decisions_by_ids([did for did, _s in hits])
         stems = _stems(terms or question)
         named: dict[str, dict] = {}   # one station per item
-        for c in sorted(rows, key=lambda c: -len(_shared(stems, str(c.get("title") or "")))):
+        newest = sorted(rows, key=lambda c: str(c.get("session_date") or ""), reverse=True)
+        for c in sorted(newest, key=lambda c: -len(_shared(stems, str(c.get("title") or "")))):
             if _names_it(stems, str(c.get("title") or "")):
                 named.setdefault(str(c.get("template_number") or c.get("title")), c)
         first = list(named.values())[:3]
