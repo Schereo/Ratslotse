@@ -4762,6 +4762,16 @@ _RATSPARTEIEN = {  # Schlüssel sind _falte()-Ergebnisse (Slash wird Leerzeichen
     "gruene": "Bündnis 90/Die Grünen", "die gruenen": "Bündnis 90/Die Grünen",
     "fdp volt": "FDP/Volt", "fuer oldenburg": "Für Oldenburg",
     "piraten": "Piraten", "die partei": "Die PARTEI", "wfo": "WFO",
+    "zukunft oldenburg": "Zukunft Oldenburg",
+    # Spellings that stood next to their own party as a second line (measured
+    # 22.12.2026 over all speeches). The council faction of the BSW called
+    # itself "Bündnis Vernunft und Gerechtigkeit Oldenburg" in 2024.
+    "gruenen": "Bündnis 90/Die Grünen", "piratenpartei": "Piraten",
+    "die linke oldenburg": "DIE LINKE", "linkspartei": "DIE LINKE",
+    "buendnis vernunft und gerechtigkeit oldenburg": "BSW",
+    # The joint group until 2022; the minutes write it in eight ways.
+    "die linke piratenpartei": "DIE LINKE/Piraten", "linke piraten": "DIE LINKE/Piraten",
+    "die linke piraten": "DIE LINKE/Piraten",
 }
 
 
@@ -4772,8 +4782,31 @@ def ratspartei_label(raw: str | None) -> str | None:
     label = _fraktions_label(raw)
     if not label:
         return None
-    kern = re.sub(r"[-\s]+fraktion$", "", label, flags=re.IGNORECASE)
+    kern = re.sub(r"^gruppe\s+|[-\s]+fraktion$", "", label, flags=re.IGNORECASE)
     return _RATSPARTEIEN.get(_falte(kern))
+
+
+def debate_since(decisions: list[dict]) -> str | None:
+    """From which day the party block reads speeches: the start of the council
+    term in which the debate about the cited decisions began.
+
+    The archive goes back to 2006, and similarity knows no time. "Wer war gegen
+    den Stadionneubau?" (decided 06/2026) also collected speeches of 2008 and
+    2014 about the OLD stadium. The Greens, against the new one since 2022, were
+    labelled "gewandelt", and groups of councils long gone had lines of their own
+    (22.12.2026). Two years before the oldest cited decision belong to its
+    debate, so a decision early in a term still reaches into the term before.
+
+    ``None`` (no window) without a dated decision.
+    """
+    dates = [d["session_date"] for d in decisions if d.get("session_date")]
+    if not dates:
+        return None
+    year, rest = int(min(dates)[:4]) - 2, min(dates)[4:10]
+    # Council terms start on 1 November every five years: 2001, 2006, … 2026.
+    if rest < "-11-01":
+        year -= 1
+    return f"{year - (year - 2001) % 5}-11-01"
 
 
 #: Wie viele Beiträge einer Fraktion in die Verdichtung gehen. Acht war zu
@@ -5931,7 +5964,12 @@ def geld_kontext(store, question: str, begriffe: str = "", typ: str = "topic",
     # „Einnahmen" in Gattungen („Zuwendungen", „Kostenerstattungen"), und
     # Gattungen sind Kontennamen — „Wie hoch sind die Einnahmen aus
     # Bußgeldern?" bekam sonst die Sonderposten-Auflösung (11.10.2026).
-    woerter_konten = list(woerter)
+    # Nor does it take the terms the search adds: they are money vocabulary
+    # and addresses, and both are account names. "Was kostet das Flötenteichbad?"
+    # got "Betriebskosten aus Vermietung", and "Was gibt die Stadt für Strom
+    # aus?" missed the account "Strom" (22.12.2026).
+    woerter_konten = [w for w in (question or begriffe or "").split()
+                      if not _geld.allerwelt(w)]
     woerter += [w for w in alltag_begriffe if w not in woerter]
     alltag_facetten = _alltag.facetten(_falte(question or ""))
     # Das Jahr aus der FRAGE, nicht aus den Begriffen: Die Expansion streut

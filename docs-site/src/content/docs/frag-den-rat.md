@@ -732,12 +732,25 @@ Modellaufruf: Wer fragt, wer dafür oder dagegen war, bekommt die Positionen
 der Parteien, eine Kostenfrage die Beträge, eine Frage nach einem Vorgang mit
 mindestens drei Stationen den Verlauf. Parteien und Karte öffnen nur, wenn die
 Frage danach fragt, denn fast jedes Thema wurde einmal debattiert und liegt
-irgendwo. Passt kein Baustein, bleibt nur die Liste. Das
+irgendwo. Eine Wo-Frage öffnet die Karte und nie den Verlauf. Passt kein
+Baustein, bleibt nur die Liste. Das
 Ergebnis steht als `lead_block` im Ereignis `done` des Antwort-Stroms, im
 gespeicherten Gespräch und in der geteilten Antwort. Gerechnet wird es beim
 Ausliefern, deshalb gilt es auch für ältere Gespräche. Fehlt das Feld, nimmt
 die Webseite eine feste Reihenfolge. Die App zeigt bisher alle Bausteine
 offen.
+
+Zwei Bausteine sind enger an die Frage gebunden, als es die Suche ist:
+
+- **Parteien:** Die Wortbeiträge stammen aus der Debatte zu den zitierten
+  Beschlüssen, ab Beginn der Ratsperiode, in der sie begann
+  (`qa.debate_since`: zwei Jahre vor dem ältesten zitierten Beschluss, zurück
+  bis zum vorigen 1. November eines Wahljahres). Das Archiv reicht bis 2006,
+  und die Ähnlichkeitssuche kennt keine Zeit: Zum Stadionneubau zählten sonst
+  Reden von 2014 über das alte Stadion mit.
+- **Grafik und Zahlen eines Haushaltskontos:** Es zählt nur ein Konto, das die
+  Frage selbst nennt („Parkgebühren“, „Strom“). Begriffe, die das Suchmodell
+  ergänzt, wählen keines aus.
 
 ## Geteilte Antworten
 
