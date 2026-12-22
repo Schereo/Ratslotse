@@ -4870,9 +4870,19 @@ class FactionPosition(TypedDict):
     url: str | None
 
 
+class FactionDisputeDecision(TypedDict):
+    date: str
+    ksinr: int
+    item_number: str
+    #: What was decided, in a sentence or two.
+    text: str
+
+
 class FactionDispute(TypedDict):
     key: str
     question: str
+    #: Where the council has already decided: what the question is about.
+    decision: FactionDisputeDecision | None
     positions: list[FactionPosition]
     #: Lists whose programme says nothing explicit about it.
     silent: list[str]

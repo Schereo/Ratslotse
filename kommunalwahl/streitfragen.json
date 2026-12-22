@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Fragen, zu denen die Wahlprogramme der Fraktionen im Rat sich ausdrücklich widersprechen — für die Seite „Parteien“ (council/wahlprogramme.py: disputes). Aufgenommen ist nur, was ein Programm wörtlich sagt: keine herausgelesenen Positionen, kein „teils“, weil etwas fehlt. Von Hand gegen programme/<slug>.txt gelesen; tests/test_streitfragen.py hält jedes Zitat gegen Programm und Seite. Lehnt ein Programm nur die beschlossene Fassung ab (Stadion: Die Grünen wollen anteilig zahlen), fragt die Frage nach dem Beschluss. Die ersten drei stehen offen auf der Seite.",
+  "_hinweis": "Fragen, zu denen die Wahlprogramme der Fraktionen im Rat sich ausdrücklich widersprechen — für die Seite „Parteien“ (council/wahlprogramme.py: disputes). Aufgenommen ist nur, was ein Programm wörtlich sagt: keine herausgelesenen Positionen, kein „teils“, weil etwas fehlt. Von Hand gegen programme/<slug>.txt gelesen; tests/test_streitfragen.py hält jedes Zitat gegen Programm und Seite. Lehnt ein Programm nur die beschlossene Fassung ab (Stadion: Die Grünen wollen anteilig zahlen), fragt die Frage nach dem Beschluss, und `decision` sagt, was beschlossen ist. Die ersten drei stehen offen auf der Seite.",
   "stand": "2026-12-22",
   "fragen": [
     {
@@ -19,6 +19,7 @@
     {
       "key": "stadion",
       "question": "Soll das Stadion so gebaut werden wie beschlossen?",
+      "decision": {"date": "2026-06-01", "ksinr": 4692, "item_number": "Ö 6.1", "text": "Die Stadt gibt 15 Mio. € und bürgt für 44,7 Mio. € Kredit. Verluste gleicht sie aus."},
       "positions": [
         {"slug": "spd", "stance": "for", "page": 36, "quote": "Wir stehen zu dieser Entscheidung, da sie Oldenburg als Fußballstadt stärkt"},
         {"slug": "cdu", "stance": "for", "page": null, "quote": "Die CDU bekennt sich klar zum Bau eines neuen Stadions an der Maastrichter Straße"},

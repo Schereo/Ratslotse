@@ -103,7 +103,8 @@ def _disputes() -> list[FactionDispute]:
                               "stance": p["stance"], "quote": p["quote"], "page": p["page"],
                               "url": p["program_url"]})
         out.append(cast(FactionDispute, {"key": d["key"], "question": d["question"],
-                                         "positions": positions, "silent": d["silent"]}))
+                                         "decision": d["decision"], "positions": positions,
+                                         "silent": d["silent"]}))
     return out
 
 

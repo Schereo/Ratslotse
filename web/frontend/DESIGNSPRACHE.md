@@ -458,7 +458,9 @@ iOS-Schrift.
   neuester Antrag), die zu ihren Anträgen aufklappt. Zeigen auf eine Zeile hebt
   ihre Punkte im Halbkreis. Streitfragen der Wahlprogramme stehen in drei
   Spalten **dafür · teils · dagegen**, ohne Farbe dafür; aufgeklappt steht je
-  Partei das wörtliche Zitat mit Link auf die Seite im Programm. Balken zählen
+  Partei das wörtliche Zitat mit Link auf die Seite im Programm. Lehnt ein
+  Programm nur die beschlossene Fassung ab, fragt die Frage nach dem Beschluss,
+  und aufgeklappt steht zuerst, was beschlossen ist (Stadion). Balken zählen
   Änderungsanträge, nie Stimmen — wie eine Fraktion abstimmt, steht nur selten
   im Protokoll und deshalb nirgends auf der Seite. Wer keiner Fraktion
   angehört, hat unter „Ohne Fraktion“ eine eigene Zeile: Name, darunter Partei
