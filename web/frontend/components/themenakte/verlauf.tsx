@@ -152,7 +152,7 @@ function JahrSpalte({ j, naechstes, projekt, leiste }: { j: Jahr; naechstes?: Ja
           j.aktuell ? "border-primary bg-primary text-primary-foreground"
             : j.geplant ? "border-dashed border-primary/45 bg-background text-muted-foreground"
             : "border-primary/35 bg-background text-primary")}>
-          {j.jahr ?? "danach"}
+          {j.jahr ?? "offen"}
         </h3>
       </div>
       {seiten.map((s) => (
