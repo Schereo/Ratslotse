@@ -3551,6 +3551,8 @@ def gespraech_detail(conversation_id: int, user: dict = Depends(require_active),
             t["sources"] = ris.current_in(json.loads(t["sources"])) if t["sources"] else None
         except ValueError:
             t["sources"] = None
+        if isinstance(t["sources"], dict) and t["sources"].get("attachments"):
+            t["sources"]["attachments"] = _attachments_with_nr(t["sources"]["attachments"])
         t["answer"] = ris.current(t.get("answer"))
     return g
 
@@ -4179,6 +4181,7 @@ def qa_share_lesen(token: str, ratslotse: Store = Depends(get_store)) -> QaShare
     share = ratslotse.qa_share_get(token)
     if not share:
         raise HTTPException(status_code=404, detail="Nicht gefunden.")
+    share["attachments"] = _attachments_with_nr(share["attachments"])
     # Die Lesehilfen der Tabellen aus dem Text — beim Lesen gerechnet, damit
     # auch Antworten sie zeigen, die vor ihnen geteilt wurden.
     share["table_analysis"] = (report_table.analyse_answer(share["answer"])
@@ -6301,11 +6304,27 @@ def _anlagen_kompakt(rows: list[dict]) -> list[dict]:
     ``nr`` verbindet den Marker [A1] im Antworttext stabil mit der Karte. Der
     längere Fundstellen-Text bleibt nur im Modellkontext; die Oberfläche zeigt
     einen kurzen, prüfbaren Anriss und verlinkt auf das Originaldokument.
+
+    Die Nummer steht unter beiden Namen: Das Web liest ``number``, die
+    ausgelieferte iOS-App nur ``nr``.
     """
-    return [{"number": a.get("nr"), "label": a.get("label"), "url": a.get("url"),
+    return [{"number": a.get("nr"), "nr": a.get("nr"),
+             "label": a.get("label"), "url": a.get("url"),
              "template_number": a.get("template_number"),
              "template_title": a.get("template_title"),
              "excerpt": (a.get("citation") or "")[:220]} for a in rows]
+
+
+def _attachments_with_nr(attachments: list | None) -> list:
+    """Attachments of a saved answer, readable for the iOS app.
+
+    The app finds the document behind [A1] by ``nr``. Answers saved before
+    22.12.2026 only carry ``number``; without this the marker in them opens
+    nothing.
+    """
+    return [{**a, "nr": a["number"]}
+            if isinstance(a, dict) and a.get("nr") is None and a.get("number") is not None
+            else a for a in attachments or []]
 
 
 def _share_quelle(c: dict) -> dict:
