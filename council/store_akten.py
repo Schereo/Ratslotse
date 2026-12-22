@@ -82,8 +82,7 @@ class AktenMixin(StoreBasis):
     def entity_name_variants(self) -> list[tuple]:
         """(slug, name, kind, n) — jede Schreibweise jeder Entität, Aliasse auf
         ihren Kanon gefaltet (dieselbe Regel wie ``rebuild_entities_from_obs``)."""
-        alias = {r[0]: r[1] for r in self._conn.execute(
-            "SELECT slug, canonical_slug FROM council_entity_aliases")}
+        alias = self.entity_aliases()
         ents = {r["slug"]: (r["kind"], r["n"]) for r in self._conn.execute(
             "SELECT slug, kind, n FROM council_entities")}
         out = {(s, r[1]) for s, r in ((alias.get(r[0], r[0]), r) for r in self._conn.execute(

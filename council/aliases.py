@@ -26,6 +26,11 @@ Zwei Stufen, weil Namensähnlichkeit allein nicht reicht:
    Kandidaten legitime Unterschiede enthalten: "Alexanderstraße"/"Alexanderstraße
    Nord" sind zwei Gegenstände, "IBIS"/"IBIS e.V." ist einer.
 
+Each run only **adds** merges. A pair merged earlier never comes up again: the
+topics are derived with the aliases already applied, so only one of the two names
+is left to compare. Until 12/2026 a run deleted all earlier merges first and
+could not find them again; the run of 06.12.2026 lost 62 that way.
+
 Die Zusammenführung ist **reversibel**: Geschrieben wird nur die Alias-Tabelle. Die
 Roh-Beobachtungen (``council_entity_obs``) bleiben unangetastet, und
 ``rebuild_entities_from_obs`` leitet die Themen bei jedem Lauf neu daraus ab.
@@ -55,6 +60,24 @@ _LEGAL = (r"e\.\s*v\.?|a\.\s*ö\.\s*r\.?|ggmbh|gmbh|mbh|aör|ag|kg|gbr|"
 _CITY = r"der stadt oldenburg|stadt oldenburg|oldenburger|oldenburg"
 _PREFIX = r"^(eigenbetrieb|sanierungsgebiet|vorhabenbezogener|neue[sr]?|ehemalige[sr]?|geplante[sr]?)\s+"
 _STOPWORDS = {"und", "der", "die", "das", "des", "für", "von", "zur", "zum", "am", "im", "an"}
+
+#: Merges that stand without asking the model, also for names that are no topic of
+#: their own: alias slug → topic slug. The weekly entity step enters what is
+#: missing (``CouncilStore.add_curated_aliases``). Keep it small: the search anchors
+#: on whole words, an ambiguous short form does harm.
+CURATED: dict[str, str] = {
+    "vwg": "verkehr-und-wasser",
+    "caeci": "caecilienbruecke",
+    "caecibruecke": "caecilienbruecke",
+    "weh": "weser-ems-hallen",
+    "weser-ems-halle": "weser-ems-hallen",
+    "uni": "universitaet",
+    "uni-oldenburg": "universitaet",
+    "hbf": "hauptbahnhof",
+    "fliegerhorstgelaende": "fliegerhorst",
+    "stadionneubau": "stadionneubau-maastrichter-strasse",
+    # NOT "marschwegstadion" → stadion: that is the OLD stadium, a topic of its own.
+}
 
 
 def strip_legal(name: str) -> str:
