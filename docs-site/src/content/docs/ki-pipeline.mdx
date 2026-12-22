@@ -236,7 +236,12 @@ Die Zusammenführung ist **umkehrbar**: Geschrieben wird nur die Zuordnungstabel
 `council_entity_aliases`. Die Roh-Beobachtungen bleiben unangetastet, und die
 Themen werden bei jedem Lauf neu daraus abgeleitet — eine Zuordnung löschen
 (Admin-Panel → Inhalte → „Zusammengeführte Themen") stellt den vorherigen Stand her. Von Hand
-gesetzte Zuordnungen überschreibt ein automatischer Lauf nie.
+gesetzte Zuordnungen überschreibt ein automatischer Lauf nie, frühere
+Zusammenführungen bleiben stehen.
+
+Einige Zuordnungen stehen fest im Code (`CURATED` in `council/aliases.py`):
+Kurzformen wie „Cäci" oder „HBF" und die VWG. Der Entitäten-Schritt trägt
+fehlende jede Woche nach, auch wenn sie im Admin-Panel getrennt wurden.
 
 ## Quiz-Fragen
 

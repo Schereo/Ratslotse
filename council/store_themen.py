@@ -733,9 +733,9 @@ class ThemenMixin(StoreBasis):
         dieselbe Tabelle wie die Themen-Dubletten des Admin-Panels."""
         rows = [(r["id"], r["name"], r["n"]) for r in self._conn.execute(
             "SELECT id, name, n FROM council_entities")]
-        rows += [(r["id"], r["alias"], r["n"]) for r in self._conn.execute(
-            "SELECT e.id, a.slug AS alias, e.n FROM council_entity_aliases a "
-            "JOIN council_entities e ON e.slug = a.canonical_slug")]
+        topics = {r["slug"]: (r["id"], r["n"]) for r in self.entity_rows()}
+        rows += [(topics[canon][0], alias, topics[canon][1])
+                 for alias, canon in self.entity_aliases().items() if canon in topics]
         return rows
 
     def entity_steckbriefe(self, entity_ids: list[int]) -> list[dict]:
@@ -837,14 +837,14 @@ class ThemenMixin(StoreBasis):
                 (slug, name, 1 if verdict.get("vague") else 0, verdict.get("hint") or "",
                  verdict.get("suggestion") or "", datetime.utcnow().isoformat(timespec="seconds")))
 
-    def save_entity_aliases(self, rows: list[tuple], replace: bool = False) -> int:
+    def save_entity_aliases(self, rows: list[tuple]) -> int:
         """Upsert merges. ``rows`` = (slug, canonical_slug, source, reason, created_at).
 
         Manual decisions win: an automatic run never overwrites source='manuell'.
+        Rows not named here stay: a run cannot find earlier merges again (see
+        ``council.aliases``).
         """
         with self._conn:
-            if replace:
-                self._conn.execute("DELETE FROM council_entity_aliases WHERE source <> 'manuell'")
             self._conn.executemany(
                 "INSERT INTO council_entity_aliases "
                 "(slug, canonical_slug, source, reason, created_at) VALUES (?,?,?,?,?) "
@@ -853,6 +853,21 @@ class ThemenMixin(StoreBasis):
                 "  reason = excluded.reason, created_at = excluded.created_at "
                 "WHERE council_entity_aliases.source <> 'manuell'", rows)
         return len(rows)
+
+    def add_curated_aliases(self) -> int:
+        """Enter the fixed merges (``council.aliases.CURATED``) that are missing and
+        whose topic exists. Takes effect with the next ``rebuild_entities_from_obs``."""
+        from datetime import datetime
+
+        from council.aliases import CURATED
+        topics = self.known_entity_slugs()
+        now = datetime.now().isoformat(timespec="seconds")
+        rows = [(alias, topic, "glossar", "fest hinterlegt, kommt nach dem Trennen wieder", now)
+                for alias, topic in CURATED.items() if topic in topics]
+        with self._conn:
+            return self._conn.executemany(
+                "INSERT OR IGNORE INTO council_entity_aliases "
+                "(slug, canonical_slug, source, reason, created_at) VALUES (?,?,?,?,?)", rows).rowcount
 
     def delete_entity_alias(self, slug: str) -> bool:
         """Undo one merge. The entity reappears on the next rebuild from observations."""

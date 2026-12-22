@@ -13,7 +13,8 @@ schreibt die bestätigten Zusammenführungen::
 
 Reversibel: Geschrieben wird nur die Alias-Tabelle. Die Roh-Beobachtungen bleiben
 unangetastet — eine Zuordnung löschen (Admin-UI) und neu ableiten stellt den
-vorherigen Stand her. Von Hand gesetzte Zuordnungen überschreibt der Lauf nie.
+vorherigen Stand her. Von Hand gesetzte Zuordnungen überschreibt der Lauf nie,
+frühere Zusammenführungen bleiben stehen.
 """
 from __future__ import annotations
 
@@ -118,7 +119,7 @@ def main() -> int:
             print(f"\n(--dry-run: {len(rows)} Zusammenführungen NICHT gespeichert)")
             return 0
 
-        store.save_entity_aliases(rows, replace=True)
+        store.save_entity_aliases(rows)
         n_ents, n_links = store.rebuild_entities_from_obs()
         print(f"\n=== {len(rows)} Zusammenführungen gespeichert; "
               f"Themen neu abgeleitet: {n_ents} ({n_links} Verknüpfungen) ===")
