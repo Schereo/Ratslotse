@@ -396,7 +396,10 @@ class Themenakte:
     #: stations), never from this text.
     public_summary: tuple[str, ...] = ()
     #: One sentence under the title: what it is and where. Nothing that can
-    #: change between sessions — the state line comes from ``phases``.
+    #: change between sessions — the state line comes from ``phases`` — and no
+    #: verdict: losses, delays and disputes belong in ``public_summary``. A
+    #: hospital that „macht Verlust“ in its first sentence reads as a failure
+    #: (Tim, 22.12.2026).
     public_lead: str = ""
     #: "Worum es geht" in short blocks with a small heading each; they follow
     #: the opening paragraph(s) of ``public_summary``.
