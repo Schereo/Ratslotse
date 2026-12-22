@@ -21890,6 +21890,37 @@
       },
       "FactionDispute": {
         "properties": {
+          "decision": {
+            "properties": {
+              "date": {
+                "title": "Date",
+                "type": "string"
+              },
+              "item_number": {
+                "title": "Item Number",
+                "type": "string"
+              },
+              "ksinr": {
+                "title": "Ksinr",
+                "type": "integer"
+              },
+              "text": {
+                "title": "Text",
+                "type": "string"
+              }
+            },
+            "required": [
+              "date",
+              "ksinr",
+              "item_number",
+              "text"
+            ],
+            "title": "FactionDisputeDecision",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "key": {
             "title": "Key",
             "type": "string"
@@ -21916,10 +21947,39 @@
         "required": [
           "key",
           "question",
+          "decision",
           "positions",
           "silent"
         ],
         "title": "FactionDispute",
+        "type": "object"
+      },
+      "FactionDisputeDecision": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "item_number": {
+            "title": "Item Number",
+            "type": "string"
+          },
+          "ksinr": {
+            "title": "Ksinr",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "ksinr",
+          "item_number",
+          "text"
+        ],
+        "title": "FactionDisputeDecision",
         "type": "object"
       },
       "FactionMember": {

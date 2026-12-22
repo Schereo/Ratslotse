@@ -156,7 +156,8 @@ def disputes() -> tuple[dict, ...]:
     """The questions the programmes of the council's lists answer differently
     (``kommunalwahl/streitfragen.json``), each position with its list's name,
     the literal passage and the address of the programme. ``silent`` names the
-    lists whose programme says nothing explicit about the question.
+    lists whose programme says nothing explicit about the question; ``decision``
+    is what the council has already decided on it (or ``None``).
 
     Lists that joined a group in the council (Bürger Bündnis and Echt Oldenburg
     in "Zukunft Oldenburg") are left out on both sides: their programme is not
@@ -178,6 +179,7 @@ def disputes() -> tuple[dict, ...]:
         reihe = list(bekannt)   # by seats, like every list of the factions
         positionen.sort(key=lambda p: reihe.index(p["slug"]))
         sagen = {p["slug"] for p in positionen}
-        aus.append({"key": f["key"], "question": f["question"], "positions": positionen,
+        aus.append({"key": f["key"], "question": f["question"], "decision": f.get("decision"),
+                    "positions": positionen,
                     "silent": [p["label"] for s, p in bekannt.items() if s not in sagen]})
     return tuple(aus)

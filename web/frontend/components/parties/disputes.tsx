@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { Aufklapp } from "@/components/aufklapp";
 import { Card } from "@/components/ui";
+import { useFeature } from "@/lib/features";
+import { punktHref, sitzungHref } from "@/lib/routes";
 import { reportUiEvent } from "@/lib/ui-events";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import { PartyDot } from "./seat-arc";
 import type { Overview } from "./view";
 
@@ -14,9 +17,21 @@ type Dispute = Overview["disputes"][number];
 const STANCES = [["for", "dafür"], ["partly", "teils"], ["against", "dagegen"]] as const;
 const FIRST = 3;
 
+function Decision({ d }: { d: NonNullable<Dispute["decision"]> }) {
+  const itemPage = useFeature("punkt-seite");
+  return (
+    <p className="mb-3 text-sm leading-relaxed text-muted-foreground">
+      <Link href={itemPage ? punktHref(d.ksinr, d.item_number) : sitzungHref(d.ksinr, [d.item_number])} prefetch={false} className="text-primary hover:underline">
+        Beschlossen am {formatDate(d.date)}
+      </Link>: {d.text}
+    </p>
+  );
+}
+
 function Quotes({ d }: { d: Dispute }) {
   return (
     <div className="pb-4 pt-1">
+      {d.decision && <Decision d={d.decision} />}
       <ul className="space-y-3">
         {d.positions.map((p) => {
           const where = p.page ? `Seite ${p.page}` : "zum Programm";

@@ -17225,6 +17225,17 @@ export interface components {
         };
         /** FactionDispute */
         FactionDispute: {
+            /** FactionDisputeDecision */
+            decision: {
+                /** Date */
+                date: string;
+                /** Item Number */
+                item_number: string;
+                /** Ksinr */
+                ksinr: number;
+                /** Text */
+                text: string;
+            } | null;
             /** Key */
             key: string;
             /** Positions */
@@ -17233,6 +17244,17 @@ export interface components {
             question: string;
             /** Silent */
             silent: string[];
+        };
+        /** FactionDisputeDecision */
+        FactionDisputeDecision: {
+            /** Date */
+            date: string;
+            /** Item Number */
+            item_number: string;
+            /** Ksinr */
+            ksinr: number;
+            /** Text */
+            text: string;
         };
         /** FactionMember */
         FactionMember: {
@@ -40306,4 +40328,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 53e1c4e7197f04c43b39a3a7638a253360335ec9fc618d9d5055f3805af47588
+// vertrag-sha256: 0618e16437f754c1977465d00814cc302ce14f7711b3db0254ae0d937aa6383f
