@@ -582,7 +582,8 @@ iOS-Schrift.
     die Liste Beschlüsse, Wortbeiträge, Anlagen, Pressemitteilungen
     (`AnswerBlocks`). Mit Platz steht sie **neben** dem Text, das Zitierte
     aufgeklappt; sonst zugeklappt darunter. Geht das Gespräch oder die Liste
-    unter der Kante weiter, blendet der Text dort aus.
+    unter der Kante weiter, blendet der Text dort aus. Der KI-Stern steht am
+    Ende der Antwort, nicht neben einem Link.
   - **Steht an** folgt gleich nach dem Auftakt: eine Karte **je Tag** (Rahmen
     primary/25), Datumskachel und Datum im Kopf, jeder Punkt **einmal** mit
     Antragsteller und „Bericht“ oder „Beschluss“. Sein Weg durch den Tag ist
