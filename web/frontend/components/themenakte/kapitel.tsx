@@ -3,7 +3,7 @@
 // „Zum Weiterlesen“: one tile per chapter with its picture; a chosen one
 // opens across the page, right below its row.
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { bildSrc, extern, QuellenListe, TextMitZitaten, Titel, Verweis, Zitate, type Kapitel, type Themenakte } from "./bausteine";
@@ -65,24 +65,59 @@ function KapitelBild({ akte, bild }: { akte: Themenakte; bild: NonNullable<Kapit
   );
 }
 
+/** No scrap of a paragraph at the top of a column. `widows` would say so, but
+ *  Firefox does not know it and Chrome drops it when it balances columns:
+ *  „rund 18 Mio. €.“ stood alone above the next heading (Tim, 22.12.2026;
+ *  on the nine pages 40 paragraphs in Firefox, 11 in Chrome). A part whose paragraph
+ *  would leave fewer than three lines on either side stays whole; the others
+ *  may split, else the columns end far apart. */
+function useGanzeAbsaetze() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const ordnen = () => {
+      const teile = [...box.querySelectorAll<HTMLElement>("[data-teil]")];
+      for (const teil of teile) teil.style.breakInside = "";
+      // Keeping one whole moves the others: look again until none is torn.
+      for (let i = 0; i < teile.length; i++) {
+        const gerissen = teile.find((teil) => {
+          const p = teil.querySelector("p");
+          const stuecke = p ? [...p.getClientRects()] : [];
+          return p && stuecke.length > 1
+            && Math.min(...stuecke.map((q) => q.height)) < 2.5 * parseFloat(getComputedStyle(p).lineHeight);
+        });
+        if (!gerissen) return;
+        gerissen.style.breakInside = "avoid";
+      }
+    };
+    ordnen();
+    const beobachter = new ResizeObserver(ordnen);
+    beobachter.observe(box);
+    return () => beobachter.disconnect();
+  }, []);
+  return ref;
+}
+
 /** The text of a chapter — its parts with the source chips at each
  *  statement — and the folded list of its sources. */
 function KapitelText({ akte, k }: { akte: Themenakte; k: Kapitel }) {
+  const spalten = useGanzeAbsaetze();
   return (
     <>
       {/* Columns, not a grid: parts differ in length, and a grid would leave
           a hole next to every short one. */}
-      <div className={cn("gap-x-12", (k.teile.length > 1 || k.bild) && "@4xl/thema:columns-2")}>
+      <div ref={spalten} className={cn("gap-x-12", (k.teile.length > 1 || k.bild) && "@4xl/thema:columns-2")}>
         {k.bild && <KapitelBild akte={akte} bild={k.bild} />}
         {k.teile.map((t, i) => {
           // A table from one source names it once, below — not on every row.
           const zeilenZitate = t.zeilen.flatMap((z) => z.quellen ?? [])
             .filter((z, j, alle) => alle.findIndex((x) => x.nr === z.nr && x.seite === z.seite) === j);
           return (
-            <div key={t.title ?? i} className={cn("mb-6 min-w-0 last:mb-0", t.zeilen.length > 0 && "break-inside-avoid")}>
+            <div key={t.title ?? i} data-teil className={cn("mb-6 min-w-0 last:mb-0", t.zeilen.length > 0 && "break-inside-avoid")}>
               {t.title && <h4 className="break-after-avoid font-display text-lg font-bold leading-tight text-foreground">{t.title}</h4>}
               {t.stuecke.length > 0 && (
-                <p className={cn("text-pretty text-lese text-foreground [orphans:3] [widows:3]", t.title && "mt-1.5")}>
+                <p className={cn("text-pretty text-lese text-foreground", t.title && "mt-1.5")}>
                   <TextMitZitaten stuecke={t.stuecke} quellen={k.quellen} />
                 </p>
               )}

@@ -104,6 +104,7 @@ Du hast Werkzeuge, mit denen du im Ratsarchiv und im Haushalt nachsehen kannst. 
    - Geld im Haushalt (Personal, Zuschüsse, Schulden, Zinsen, Steuern, Gebühren): Sieh im jüngsten Haushaltsentwurf nach, nicht nur im letzten Jahresabschluss — `budget_document` mit `kind="preface_figures"` (Eckdaten des Vorberichts über die Jahre) und `budget_search`.
    - Was gerade ansteht oder sich ändern soll (Preise und Gebühren ab dem nächsten Jahr, Kürzungen, Anträge der Fraktionen, neue Vorhaben): `search_open_templates` — was in den letzten Wochen beraten wurde, steht noch in keinem Beschluss oben.
    - Der aktuelle Stand eines Vorhabens: die jüngsten Pressemitteilungen (`search_press`) und `follow_matter`.
+   - Was die Leute im Alltag betrifft (Abfuhr, Säcke und Tonnen, Sperrungen, Öffnungszeiten, Anmeldung, Zuständigkeit): `search_press` — das teilt die Stadt mit, oft ohne einen Beschluss.
    - Wer in welchem Gremium sitzt: `committee_seats`.
 {attachments}4. Höchstens {max_calls} Aufrufe. Rufe voneinander unabhängige Werkzeuge zusammen in EINER Runde auf, nicht nacheinander. Die Suchen geben den nächstliegenden Treffer gleich zum Lesen mit; passt ein anderer aus der Liste besser, lies den.
 5. Schreibe dann die Antwort nach allen Regeln oben, in derselben Form und Länge wie ohne Werkzeuge. In die Antwort kommt nur, was in den Unterlagen oben oder im Ergebnis eines Werkzeugs steht — nie dein eigenes Wissen, auch wenn du die Antwort kennst. Nimm vom Nachgeschlagenen nur auf, was die FRAGE beantwortet; was die Unterlagen oben schon beantworten, bleibt der Kern. Ändert sich ein Preis, eine Gebühr oder eine Regel, nenne bisher, künftig und ab wann. Findest du trotz Suche nichts zur Sache, sage genau das in einem Satz und zähle keine verwandten Treffer auf.
@@ -309,6 +310,8 @@ class Tools(research_agent.Tools):
         #: Source rows with a marker that came in through the tools.
         self.sources: list[dict] = []
         self.direct = False
+        #: Has the caller heard of ``direct``?
+        self.told = False
         # Markers that already stand in the prompt keep their number.
         self._marks: dict[tuple[str, str], int] = {}
         for a in attachments or []:
@@ -321,6 +324,8 @@ class Tools(research_agent.Tools):
         self._open: dict[str, dict] | None = None
         #: Press releases of the days after a session, per session day.
         self._reports: dict[date, list[dict]] = {}
+        #: Press releases the model has the text of.
+        self._read: set[int] = set()
         #: Marker number → attachment, for a model that names the marker
         #: where the tool wants the document number.
         self._documents: dict[int, int] = {
@@ -358,13 +363,15 @@ class Tools(research_agent.Tools):
         newest station of each. The cross-encoder has scored them anyway, but
         it put "Informationen zur Verpackungssteuer" behind eight by-laws
         about other taxes."""
+        from council import qa
+
         hits = self.emb.hybrid_search(self.store, question or self.question, terms or question,
                                       top_k=40, pool=30)
         rows = self.store.get_decisions_by_ids([did for did, _s in hits])
-        stems = _stems(terms or question)
+        stems = qa.subject_stems(terms or question)
         named: dict[str, dict] = {}   # one station per item
         newest = sorted(rows, key=lambda c: str(c.get("session_date") or ""), reverse=True)
-        for c in sorted(newest, key=lambda c: -len(_shared(stems, str(c.get("title") or "")))):
+        for c in sorted(newest, key=lambda c: -len(qa.shared_stems(stems, str(c.get("title") or "")))):
             if _names_it(stems, str(c.get("title") or "")):
                 named.setdefault(str(c.get("template_number") or c.get("title")), c)
         first = list(named.values())[:3]
@@ -393,16 +400,25 @@ class Tools(research_agent.Tools):
                 if body else text), line
 
     def search_press(self, question: str = "", terms: str = "", **_: Any) -> tuple[str, str]:
+        from council import qa
+
         self.press_listed = []
         text, line = super().search_press(question=question, terms=terms)
         # What is read becomes a source, so only a title that carries the
         # search words counts. The cross-encoder alone let a bottle bank
-        # through for "Drogenkonsumraum".
-        stems = _stems(terms or question)
-        best = [p["id"] for p in self.press_listed if _names_it(stems, str(p.get("title") or ""))]
+        # through for "Drogenkonsumraum". A release the prompt shows the
+        # opening of counts too: the research's list leaves it out, and the
+        # model took 280 characters for the whole release ("zur Coupon-Ausgabe
+        # nennt sie keine Angaben" — it did, 22.12.2026).
+        stems = qa.subject_stems(terms or question)
+        opened = [p for p in self.pool.press if p["id"] not in self._read and not p.get("reading")]
+        best = sorted((p for p in [*self.press_listed, *opened]
+                       if _names_it(stems, str(p.get("title") or ""))),
+                      key=lambda p: str(p.get("date") or ""), reverse=True)[:PRESS_READ]
         if not best:
             return text, line
-        return f"{text}\n\nDAVON SCHON {self.read_press(best[:PRESS_READ])[0]}", line
+        full, read = self.read_press([p["id"] for p in best])
+        return f"SCHON {full}\n\n{text}", line if self.press_listed else read
 
     def read_press(self, press_ids: Any = None, **_: Any) -> tuple[str, str]:
         """Like the research's, with more of each text."""
@@ -412,6 +428,8 @@ class Tools(research_agent.Tools):
         rows = self.store.presse_full_by_ids(ids)
         if not rows:
             return text, line
+        self.direct = True
+        self._read.update(int(p["id"]) for p in rows)
         return "GELESEN (alle stehen jetzt im Material):\n" + "\n".join(
             self._press_text(p, min(PRESS_TEXT, 8000 // len(rows))) for p in rows), line
 
@@ -423,14 +441,16 @@ class Tools(research_agent.Tools):
     def _report_after(self, v: dict) -> dict | None:
         """The press release about an item in the days after its session:
         two different nouns of the item's title in the release's title."""
+        from council import qa
+
         day = date.fromisoformat(str(v["session_date"])[:10])
         if day not in self._reports:
             self._reports[day] = [
                 p for p in self.store.presse_between(
                     day.isoformat(), (day + timedelta(days=REPORT_DAYS)).isoformat())
-                if not _AGENDA_NOTICE.search(str(p.get("title") or ""))]
-        stems = _stems(" ".join(re.findall(r"\b[A-ZÄÖÜ][\wäöüß-]{3,}", str(v.get("title") or ""))))
-        best = max(((len(_shared(stems, str(p.get("title") or ""))), p) for p in self._reports[day]),
+                if not qa.AGENDA_NOTICE.search(str(p.get("title") or ""))]
+        stems = qa.subject_stems(" ".join(re.findall(r"\b[A-ZÄÖÜ][\wäöüß-]{3,}", str(v.get("title") or ""))))
+        best = max(((len(qa.shared_stems(stems, str(p.get("title") or ""))), p) for p in self._reports[day]),
                    key=lambda h: h[0], default=(0, None))
         return best[1] if best[0] >= 2 else None
 
@@ -500,8 +520,9 @@ class Tools(research_agent.Tools):
         # The first one follows in full below the list — if its title says so.
         # A question no template answers still gets six rows, and nine
         # thousand characters about something else would drown the rest.
-        full = (self._template_json(ranked[0], f"{question or self.question} {terms}")
-                if _names_it(_stems(f"{terms} {question}"), str(rows[ranked[0]].get("title") or "")) else "")
+        about = _names_it(qa.subject_stems(f"{terms} {question}"),
+                          str(rows[ranked[0]].get("title") or ""))
+        full = self._template_json(ranked[0], f"{question or self.question} {terms}") if about else ""
         lines = []
         for i, nr in enumerate(ranked):
             v = rows[nr]
@@ -710,29 +731,12 @@ class Tools(research_agent.Tools):
         return self._budget("budget_document", args)
 
 
-#: "Am Montag, 21. Dezember, tagt der Rat" — announces, decides nothing.
-_AGENDA_NOTICE = re.compile(r"\btagt (?:der|die|das)\b")
-
-
-def _stems(text: str) -> set[str]:
-    """The content words of a search or a title, folded and shortened."""
-    from council import qa
-
-    return {qa._wortstamm_kurz(w) for w in qa._frage_woerter_aktuell(text, set())[0]}  # noqa: SLF001
-
-
-def _shared(stems: set[str], title: str) -> set[str]:
-    """The ``stems`` a title carries."""
-    from council import qa
-
-    folded = qa._falte(title)  # noqa: SLF001
-    return {s for s in stems if s in folded}
-
-
 def _names_it(stems: set[str], title: str) -> bool:
     """Is this title about the search? Two of its words, or one long
     compound: "Parkgebühren" says as much as "Gelber Sack"."""
-    shared = _shared(stems, title)
+    from council import qa
+
+    shared = qa.shared_stems(stems, title)
     return len(shared) >= 2 or any(len(s) >= 11 for s in shared)
 
 
@@ -935,7 +939,9 @@ def _before_answer(pool: research_agent.Pool, before: dict[str, list[int]],
     decisions = [c for c in pool.candidates if c["id"] not in set(before["decisions"])]
     speeches = [w for w in pool.debates if w["id"] not in set(before["speeches"])]
     press = [p for p in pool.press if p["id"] not in set(before["press"])]
-    if decisions or speeches or press or tools.sources:
+    # Nothing new, but something read in full: the caller still has to know.
+    if decisions or speeches or press or tools.sources or tools.direct and not tools.told:
+        tools.told = tools.direct
         yield Found(decisions, speeches, press, tools.sources, tools.direct)
         before.update(pool.ids())
         tools.sources = []

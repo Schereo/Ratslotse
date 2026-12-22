@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Check, Mail } from "lucide-react";
 import { Button, Card, PageHeader } from "@/components/ui";
 import { Mascot } from "@/components/mascot";
+import { OwnCommittees } from "@/components/werkzeuge/own-committees";
 import { MehrheitenVorschau } from "@/components/werkzeuge/vorschau";
 import { KONTAKT_EMAIL, KONTAKT_MAILTO } from "@/lib/kontakt";
 import { COUNCIL_TOOLS, vorschlagMailto } from "@/lib/werkzeuge";
@@ -15,7 +16,8 @@ export const metadata: Metadata = {
 /**
  * Die Übersicht der Werkzeuge (Tims Wunsch 22.11.2026): je Werkzeug eine
  * Karte mit einem kleinen Bild, was es tut, und dem Weg hinein — dahinter ein
- * Platz für das nächste, mit der Einladung, eines vorzuschlagen.
+ * Platz für das nächste, mit der Einladung, eines vorzuschlagen. Davor stehen
+ * seit 12/2026 die eigenen Gremien (`OwnCommittees`).
  *
  * Welche Werkzeuge es gibt, steht in `COUNCIL_TOOLS` (`lib/werkzeuge.ts`) —
  * dieselbe Liste speist das Untermenü der Seitenleiste. Hier kommt je Adresse
@@ -42,6 +44,7 @@ export default function WerkzeugePage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Werkzeuge" description="Für die Arbeit im Rat — sichtbar für Ratsmitglieder." />
+      <OwnCommittees />
       <div className="@container">
         <div className="grid gap-4 @3xl:grid-cols-2 @6xl:grid-cols-3">
           {WERKZEUGE.map((w) => (

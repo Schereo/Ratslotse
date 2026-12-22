@@ -15,7 +15,7 @@ import os
 import re
 import sqlite3
 from collections.abc import Iterable, Iterator
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from kern import glossar, llm, prompts
@@ -27,6 +27,7 @@ from council import outcome_note
 from council import ris
 from council import geld as _geld
 from council.geld import alltag as _alltag
+from council.kontaktdaten import maskieren
 from council.topics import _strip_fences  # noqa: F401  (kept for symmetry / future use)
 
 # Antwort-Modell: GPT-6 Luna seit P4a (23.09.2026), Tims Entscheidung nach
@@ -709,10 +710,18 @@ def topic_decision_request(
         },
         "eng": {
             "type": "noul",
+            # Measured 22.12.2026 on 95 questions of the nine pages against the
+            # general analysis: „kann in einem Satz beantwortet werden“ made a
+            # point question of every „Was wurde gefunden?“ and cut 13 answers
+            # to two sentences that the question page answers in full. With
+            # this wording it is 2, both of them point questions.
             "instructions": (
-                "Eine Punktfrage, die eine einzelne Tatsache verlangt — ein Datum, eine Zahl, "
-                "einen Namen oder ein Ja/Nein — und in einem Satz beantwortet werden kann. "
-                "Falsch bei Überblick, Entwicklung, Stand, Meinungen oder mehreren Aspekten."
+                "Eine Punktfrage: Sie verlangt genau EIN Datum, EINE Zahl, EINEN Namen oder ein "
+                "Ja/Nein, und mehr will die Person nicht wissen (Wann wurde X beschlossen? Wie "
+                "viele Wohnungen entstehen? Wer hat Y beantragt?). Falsch bei Was- und "
+                "Welche-Fragen nach Inhalt, Zweck, Befund, Ergebnis, Maßnahmen oder Gründen (Was "
+                "wurde gefunden? Was soll X bewirken? Welche Änderungen sind geplant?), bei "
+                "Überblick, Entwicklung, Stand, Meinungen und mehreren Aspekten. Im Zweifel falsch."
             ),
         },
         "unklar": {
@@ -4754,6 +4763,16 @@ _RATSPARTEIEN = {  # Schlüssel sind _falte()-Ergebnisse (Slash wird Leerzeichen
     "gruene": "Bündnis 90/Die Grünen", "die gruenen": "Bündnis 90/Die Grünen",
     "fdp volt": "FDP/Volt", "fuer oldenburg": "Für Oldenburg",
     "piraten": "Piraten", "die partei": "Die PARTEI", "wfo": "WFO",
+    "zukunft oldenburg": "Zukunft Oldenburg",
+    # Spellings that stood next to their own party as a second line (measured
+    # 22.12.2026 over all speeches). The council faction of the BSW called
+    # itself "Bündnis Vernunft und Gerechtigkeit Oldenburg" in 2024.
+    "gruenen": "Bündnis 90/Die Grünen", "piratenpartei": "Piraten",
+    "die linke oldenburg": "DIE LINKE", "linkspartei": "DIE LINKE",
+    "buendnis vernunft und gerechtigkeit oldenburg": "BSW",
+    # The joint group until 2022; the minutes write it in eight ways.
+    "die linke piratenpartei": "DIE LINKE/Piraten", "linke piraten": "DIE LINKE/Piraten",
+    "die linke piraten": "DIE LINKE/Piraten",
 }
 
 
@@ -4764,8 +4783,31 @@ def ratspartei_label(raw: str | None) -> str | None:
     label = _fraktions_label(raw)
     if not label:
         return None
-    kern = re.sub(r"[-\s]+fraktion$", "", label, flags=re.IGNORECASE)
+    kern = re.sub(r"^gruppe\s+|[-\s]+fraktion$", "", label, flags=re.IGNORECASE)
     return _RATSPARTEIEN.get(_falte(kern))
+
+
+def debate_since(decisions: list[dict]) -> str | None:
+    """From which day the party block reads speeches: the start of the council
+    term in which the debate about the cited decisions began.
+
+    The archive goes back to 2006, and similarity knows no time. "Wer war gegen
+    den Stadionneubau?" (decided 06/2026) also collected speeches of 2008 and
+    2014 about the OLD stadium. The Greens, against the new one since 2022, were
+    labelled "gewandelt", and groups of councils long gone had lines of their own
+    (22.12.2026). Two years before the oldest cited decision belong to its
+    debate, so a decision early in a term still reaches into the term before.
+
+    ``None`` (no window) without a dated decision.
+    """
+    dates = [d["session_date"] for d in decisions if d.get("session_date")]
+    if not dates:
+        return None
+    year, rest = int(min(dates)[:4]) - 2, min(dates)[4:10]
+    # Council terms start on 1 November every five years: 2001, 2006, … 2026.
+    if rest < "-11-01":
+        year -= 1
+    return f"{year - (year - 2001) % 5}-11-01"
 
 
 #: Wie viele Beiträge einer Fraktion in die Verdichtung gehen. Acht war zu
@@ -5060,6 +5102,78 @@ def _datum_de(iso: str | None) -> str:
     return iso or "unbekannt"
 
 
+#: A press release about the very subject of the question goes into the prompt
+#: with its text, not just its opening: the 280 characters below ended behind
+#: "Bohmann takes over", and what changes for the residents came after
+#: ("Was ändert sich 2027 beim Gelben Sack?", 22.12.2026).
+PRESS_READ = 2
+PRESS_READ_TEXT = 2400
+PRESS_NAMED_DAYS = 365
+#: Words that only frame a question ("was ändert sich ab Januar beim …").
+_FRAME_WORDS = frozenset(
+    "sich aendert aendern aenderung aenderungen gilt kommt kommen passiert geht weiter neue neuer neues "
+    "neuen soll sollen will wollen kann koennen viele wann statt einfach januar februar maerz april juni "
+    "juli august september oktober november dezember".split())
+#: "Am Montag, 21. Dezember, tagt der Rat" — announces, decides nothing.
+AGENDA_NOTICE = re.compile(r"\btagt (?:der|die|das)\b")
+
+
+def _plain_vowels(folded: str) -> str:
+    """Folded text without its umlauts, so that "Säcke" meets "Sack" and
+    "Bäume" meets "Baum"."""
+    return re.sub(r"([aou])e", r"\1", folded)
+
+
+def subject_stems(text: str) -> set[str]:
+    """The content words of a question, a search or a title, folded and
+    shortened — to be held against a title with :func:`shared_stems`."""
+    return {_plain_vowels(_wortstamm_kurz(w))
+            for w in _frage_woerter_aktuell(text, set())[0] - _FRAME_WORDS}
+
+
+def shared_stems(stems: set[str], title: str, *, word_start: bool = False) -> set[str]:
+    """The ``stems`` a title carries. ``word_start``: only from the start of a
+    word — "erst" also stands in "verstehen"."""
+    folded = f" {_plain_vowels(_falte(title))}"
+    return {s for s in stems if (f" {s}" if word_start else s) in folded}
+
+
+def press_naming(store, question: str) -> list[dict]:
+    """The newest releases of the last year whose title names what the
+    question is about, with their text as ``reading``.
+
+    Not a similarity but a match: every noun of the question, and at least two
+    of its words. One word is too little — "Ist das Stadtmuseum schon fertig?"
+    met roadworks "Am Stadtmuseum". Over 926 questions of the eval sets
+    this fires ten times, each on the subject. A question about a past year
+    gets nothing."""
+    today = date.today()
+    if any(int(y) < today.year for y in re.findall(r"\b(?:19|20)\d{2}\b", question)):
+        return []
+    words = subject_stems(question)
+    nouns = subject_stems(" ".join(extract_keywords(question)))
+    if len(words) < 2 or not nouns:
+        return []
+    ids = []
+    for p in store.press_titles((today - timedelta(days=PRESS_NAMED_DAYS)).isoformat()):
+        shared = shared_stems(words, p["title"], word_start=True)
+        # "Stadion" inside "Marschwegstadion" is one word, not two.
+        apart = [s for s in shared if not any(s != o and s in o for o in shared)]
+        if len(apart) >= 2 and nouns <= shared and not AGENDA_NOTICE.search(p["title"]):
+            ids.append(int(p["id"]))
+    return [{**{k: v for k, v in p.items() if k != "text"}, "reading": p["text"]}
+            for p in store.presse_full_by_ids(ids[:PRESS_READ])]
+
+
+def press_text(p: dict, short: int) -> str:
+    """What the prompt carries of a release: its text if it is about the
+    question (:func:`press_naming`), else ``short`` characters of its opening."""
+    if p.get("reading"):
+        return " ".join(maskieren(p["reading"]).split())[:PRESS_READ_TEXT]
+    opening = (p.get("auszug") or "").strip()
+    return opening if len(opening) <= short else opening[:short].rstrip() + " …"
+
+
 def _presse_block(presse: list[dict] | None) -> str:
     """Kontext-Absatz „Aktuelles von der Stadt" — Pressemitteilungen sind KEINE
     Beschlüsse und werden nicht mit [id] zitiert; die Antwort nennt sie als
@@ -5072,15 +5186,37 @@ def _presse_block(presse: list[dict] | None) -> str:
     neu_zuerst = sorted(presse, key=lambda p: p.get("date") or "", reverse=True)
     zeilen = "\n".join(
         f"- {p.get('title', '')} (Pressemitteilung der Stadt vom {_datum_de(p.get('date'))}): "
-        f"{(p.get('auszug') or '').strip()[:280]}"
+        + press_text(p, 280)
         for p in neu_zuerst)
     return ("\nAKTUELLES VON DER STADT (thematisch geprüfte Pressemitteilungen, neueste\n"
             "zuerst). Ergänze die Antwort um den aktuellen Stand der Verwaltung, wo die\n"
             "Mitteilungen Neues zur Sache tragen — als „Laut Pressemitteilung vom …“,\n"
             "NIE mit [id]. Ist eine Mitteilung NEUER als der jüngste Beschluss im\n"
             "Kontext, ist sie der aktuelle Stand: Dann endet die Antwort mit ihr, statt\n"
-            "beim Beschluss stehen zu bleiben:\n"
+            "beim Beschluss stehen zu bleiben. Endet eine Mitteilung hier mit „…“, siehst du\n"
+            "nur ihren Anfang: Schreibe nie, sie sage zu etwas nichts:\n"
             f"{zeilen}\n")
+
+
+#: The model now and then sets a release like a marker: "[Laut Pressemitteilung
+#: vom 7. Dezember 2026]". Square brackets are for the numbered sources, and
+#: the clients would show these as raw text.
+_PRESS_NOTE = re.compile(r"\[\s*(?:laut\s+)?(Pressemitteilung(?:en)?\s[^\[\]\n]{0,90}?)\s*\](?!\()", re.I)
+_OPEN_BRACKET = re.compile(r"\[(?:\s*|[^\[\]\n]{0,110}\]?)\Z")
+
+
+def plain_press_notes(text: str, *, end: bool = False) -> str:
+    """"[Laut Pressemitteilung vom …]" → "(Pressemitteilung vom …)". ``end``:
+    nothing follows, so a bracket that was opened and left goes."""
+    text = _PRESS_NOTE.sub(r"(\1)", text)
+    return re.sub(r"\s*\[\s*\Z", "", text) if end else text
+
+
+def open_bracket(text: str) -> int:
+    """Where a bracket starts that is still being written — the stream waits
+    there; ``len(text)`` if there is none."""
+    m = _OPEN_BRACKET.search(text)
+    return m.start() if m else len(text)
 
 
 def _staedte_block(staedte: list[dict] | None) -> str:
@@ -5923,7 +6059,12 @@ def geld_kontext(store, question: str, begriffe: str = "", typ: str = "topic",
     # „Einnahmen" in Gattungen („Zuwendungen", „Kostenerstattungen"), und
     # Gattungen sind Kontennamen — „Wie hoch sind die Einnahmen aus
     # Bußgeldern?" bekam sonst die Sonderposten-Auflösung (11.10.2026).
-    woerter_konten = list(woerter)
+    # Nor does it take the terms the search adds: they are money vocabulary
+    # and addresses, and both are account names. "Was kostet das Flötenteichbad?"
+    # got "Betriebskosten aus Vermietung", and "Was gibt die Stadt für Strom
+    # aus?" missed the account "Strom" (22.12.2026).
+    woerter_konten = [w for w in (question or begriffe or "").split()
+                      if not _geld.allerwelt(w)]
     woerter += [w for w in alltag_begriffe if w not in woerter]
     alltag_facetten = _alltag.facetten(_falte(question or ""))
     # Das Jahr aus der FRAGE, nicht aus den Begriffen: Die Expansion streut
@@ -7247,9 +7388,11 @@ ANSCHLUSS_GEMEINT = (
 #: begründete 👎 („Falschinfo").
 DUENN_REGEL = (
     "\nACHTUNG, DÜNNE BELEGLAGE: Zu dieser Frage gibt es nur wenige und nur "
-    "schwach passende Beschlüsse. Sage in EINEM ersten Satz ehrlich, dass du "
-    "dazu nur wenig gefunden hast, und referiere danach nur, was wirklich "
-    "belegt ist. Erfinde keine Zusammenhänge und dehne Randtreffer nicht zu einer "
+    "schwach passende Beschlüsse. Beantwortet eine andere Unterlage die Frage "
+    "(Pressemitteilung, Vorlage, Haushalt, Nachgeschlagenes), antworte direkt "
+    "aus ihr und ohne Vorrede über die Beschlüsse. Sonst sage in EINEM ersten "
+    "Satz ehrlich, dass du dazu nur wenig gefunden hast, und referiere danach "
+    "nur, was wirklich belegt ist. Erfinde keine Zusammenhänge und dehne Randtreffer nicht zu einer "
     "Antwort — lieber kurz und ehrlich als lang und geraten."
 )
 

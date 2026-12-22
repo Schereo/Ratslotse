@@ -3762,12 +3762,21 @@ class PartyOpinionsBody(BaseModel):
     decision_ids: list[int] = Field(default_factory=list, max_length=20)
 
 
+def _cited_decisions(store: CouncilStore, ids: list[int]) -> list[dict]:
+    """The decisions the party block hangs on — an extra, never a blocker."""
+    try:
+        return store.get_decisions_by_ids(ids[:10]) if ids else []
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def _partei_meinungen_cache_key(question: str, alle_ids: list[int]) -> str:
-    """Cache key over sorted speech IDs + normalized question (v4, see F16)."""
+    """Cache key over sorted speech IDs + normalized question (v5: the
+    speeches come from the debate of the cited decisions)."""
     import hashlib
 
     frage_norm = " ".join(re.findall(r"\w+", question.lower()))
-    return "v4:" + hashlib.sha1(  # Cache-Schlüssel, keine Sicherheitsfunktion
+    return "v5:" + hashlib.sha1(  # Cache-Schlüssel, keine Sicherheitsfunktion
         (",".join(str(wid) for wid in alle_ids) + "|" + frage_norm).encode(),
         usedforsecurity=False).hexdigest()
 
@@ -3830,14 +3839,15 @@ def partei_meinungen_endpoint(
         # Fraktions-bewusst sammeln (je Fraktion bis 5 Beiträge) — das globale
         # Top-24 bestand zur Hälfte aus Verwaltungs-Beiträgen ohne Fraktion,
         # die „Parteimeinung" war real eine Einzel-Paraphrase (Befund 10.08.).
-        hits = emb.search_wortbeitraege_je_fraktion(store, body.question, body.question)
+        decisions = _cited_decisions(store, body.decision_ids)
+        hits = emb.search_wortbeitraege_je_fraktion(
+            store, body.question, body.question, since=qa.debate_since(decisions))
         # ZWEITER KANAL: die Aussprache, die zu den belegten Beschlüssen GEHÖRT.
         anker: list[dict] = []
-        if body.decision_ids:
+        if decisions:
             try:
                 anker = store.wortbeitraege_zu_beschluessen(
-                    store.get_decisions_by_ids(body.decision_ids[:10]),
-                    max_gesamt=60, max_je_top=12)
+                    decisions, max_gesamt=60, max_je_top=12)
             except Exception:  # noqa: BLE001 — Anker ist Zusatz, nie Blocker
                 anker = []
         alle_ids = sorted({wid for wid, _ in hits} | {r["id"] for r in anker})
@@ -3885,7 +3895,9 @@ def partei_meinungen_stream_endpoint(
             from council import embeddings as emb
 
             yield _sse(trail.start("search", "Wortbeiträge nach Fraktionen durchsuchen"))
-            hits = emb.search_wortbeitraege_je_fraktion(store, body.question, body.question)
+            decisions = _cited_decisions(store, body.decision_ids)
+            hits = emb.search_wortbeitraege_je_fraktion(
+                store, body.question, body.question, since=qa.debate_since(decisions))
             hit_ids = {wid for wid, _ in hits}
             yield _sse(trail.result(
                 "search",
@@ -3894,12 +3906,11 @@ def partei_meinungen_stream_endpoint(
             ))
 
             anker: list[dict] = []
-            if body.decision_ids:
+            if decisions:
                 yield _sse(trail.start("anchor", "Aussprache zu den belegten Beschlüssen laden"))
                 try:
                     anker = store.wortbeitraege_zu_beschluessen(
-                        store.get_decisions_by_ids(body.decision_ids[:10]),
-                        max_gesamt=60, max_je_top=12)
+                        decisions, max_gesamt=60, max_je_top=12)
                 except Exception:  # noqa: BLE001 — Anker ist Zusatz, nie Blocker
                     anker = []
                 neu_anker = [r for r in anker if r["id"] not in hit_ids]
@@ -7418,6 +7429,18 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     pass
                 yield _sse(trail.result("search", trail.count(
                     len(presse_rows), "Pressemitteilung", "Pressemitteilungen")))
+            # Eine Meldung, deren Titel die Sache der Frage nennt, gehört immer
+            # dazu, mit ihrem Text und unabhängig vom Rechercheplan: Beim
+            # Gelben Sack ließ der Plan die Presse aus, und die Antwort begann
+            # mit „keine aktuelle Änderung gefunden“ (22.12.2026).
+            press_named: list[dict] = []
+            if not einfach:
+                try:
+                    press_named = qa.press_naming(store, q_suche)
+                except Exception:  # noqa: BLE001 — Presse ist Zusatz, nie Blocker
+                    _log.warning("press_naming failed", exc_info=True)
+                named_ids = {p["id"] for p in press_named}
+                presse_rows = press_named + [p for p in presse_rows if p["id"] not in named_ids]
             # „Wie machen das andere Städte?" — nur wenn der Plan danach fragt.
             # Hinter dem Schalter `andere-staedte`, wie der Block auf der
             # Beschluss-Seite: Ohne aufgebauten Städte-Speicher gibt es hier
@@ -7856,6 +7879,10 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                 # Vorlagen der genannten Sitzung oder des genannten Gremiums sind
                 # unmittelbare Primärbelege. Ein bloßer Titeltreffer ist es nicht:
                 # Er setzte bis 12/2026 bei fast jeder zweiten Frage „solide“.
+                lage = "solide"
+            if any(p.get("reading") for p in presse_rows):
+                # Die Mitteilung der Stadt zu genau dieser Sache ist ein
+                # direkter Beleg, auch wenn kein Beschluss dazu passt.
                 lage = "solide"
             zeiten["retrieve_ms"] = round((time.perf_counter() - t0) * 1000)
             # Haushalts-Kontext: welche der zehn Geld-Quellen diese Frage
@@ -8428,12 +8455,18 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                     cut = buf.find(marker)
                     # Vor dem Marker: senden. Ab dem Marker: nur noch sammeln
                     # (die Vorschläge stehen dahinter — nicht abbrechen).
-                    limit = cut if cut != -1 else max(0, len(buf) - len(marker))
+                    # Eine offene eckige Klammer wartet auf ihr Ende: Steht eine
+                    # Pressemitteilung darin, wird sie rund (qa.plain_press_notes).
+                    limit = (cut if cut != -1 else
+                             qa.open_bracket(buf[:max(0, len(buf) - len(marker))]))
                     if limit > sent:
-                        yield _sse({"type": "token", "text": buf[sent:limit]})
-                        sent = limit
+                        stueck = qa.plain_press_notes(buf[sent:limit], end=cut != -1)
+                        buf = buf[:sent] + stueck + buf[limit:]
+                        yield _sse({"type": "token", "text": stueck})
+                        sent += len(stueck)
                 # Ohne Marker bleibt der zurückgehaltene Rest übrig.
                 if marker not in buf and len(buf) > sent:
+                    buf = buf[:sent] + qa.plain_press_notes(buf[sent:], end=True)
                     yield _sse({"type": "token", "text": buf[sent:]})
                     sent = len(buf)
             except Exception:  # noqa: BLE001 — Stream riss mitten in der Antwort
@@ -8465,7 +8498,7 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                                           latest_override=latest_topic_override,
                                           tabellen=tabellen,
                                           gemeint=q_suche if verlauf else ""))
-                    buf = ans
+                    buf = ans = qa.plain_press_notes(ans)
                     yield _sse({"type": "replace", "text": qa.split_followups(ans)[0]})
                     sent = len(ans)
                 except Exception:  # noqa: BLE001
@@ -8496,7 +8529,12 @@ def ask(body: AskBody, request: Request, user: dict = Depends(require_active),
                         [d for d in kern["decisions"] if d["id"] in im_ctx],
                         kern["press"], kern["announced"])
                     angehaengt = None
-                    if station and not akte_suche.nennt(answer_text, station):
+                    # On a topic page the latest stop and the next date stand
+                    # right above the question. Under „Was wurde am Schießstand
+                    # gefunden?“ the sentence named a street naming; only who
+                    # asks for the state or the course gets it there.
+                    if (station and (not page_block or typ == "history")
+                            and not akte_suche.nennt(answer_text, station)):
                         zuletzt = akte_suche.zuletzt_satz(station)
                         yield _sse({"type": "token", "text": zuletzt})
                         answer_text += zuletzt

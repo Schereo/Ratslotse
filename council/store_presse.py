@@ -313,6 +313,12 @@ class PresseMixin(StoreBasis):
             (first, last)).fetchall()
         return [dict(r) for r in rows]
 
+    def press_titles(self, since: str) -> list[dict]:
+        """``id``, ``date`` and ``title`` of the releases from ``since`` (ISO) on, newest first."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT id, date, title FROM council_press WHERE date >= ? ORDER BY date DESC, id DESC",
+            (since,)).fetchall()]
+
     # Titel ohne Bindestriche: „Stadion-Neubau“ soll auf „stadionneubau“ passen.
     _TITEL_OHNE_STRICH = "REPLACE(title, '-', '')"
 

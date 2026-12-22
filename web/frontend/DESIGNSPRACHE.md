@@ -578,8 +578,14 @@ iOS-Schrift.
     rollt über dem Feld (höchstens 32 rem oder 65 % der Fensterhöhe). Es
     antwortet nur aus dieser Akte; „Anderes Thema fragen“ führt zur
     Fragen-Seite, eine Frage zu etwas anderem bekommt einen Satz und den Knopf
-    „Im ganzen Ratsarchiv fragen“ — kein selbsttätiges Weiterleiten. Die
-    Quellen unter einer Antwort sind zugeklappt.
+    „Im ganzen Ratsarchiv fragen“ — kein selbsttätiges Weiterleiten. Eine
+    Antwort sieht aus **wie auf der Fragen-Seite**: gleiche Länge, gleiche
+    Schrift, Nummern für Beschlüsse und Buchstaben für Anlagen im Text, dazu
+    die Liste Beschlüsse, Wortbeiträge, Anlagen, Pressemitteilungen
+    (`AnswerBlocks`). Mit Platz steht sie **neben** dem Text, das Zitierte
+    aufgeklappt; sonst zugeklappt darunter. Geht das Gespräch oder die Liste
+    unter der Kante weiter, blendet der Text dort aus. Der KI-Stern steht am
+    Ende der Antwort, nicht neben einem Link.
   - **Steht an** folgt gleich nach dem Auftakt: eine Karte **je Tag** (Rahmen
     primary/25), Datumskachel und Datum im Kopf, jeder Punkt **einmal** mit
     Antragsteller und „Bericht“ oder „Beschluss“. Sein Weg durch den Tag ist
@@ -632,7 +638,10 @@ iOS-Schrift.
     darunter Titel und Frage. Vier je Zeile, drei bei drei Kapiteln, zwei auf
     dem Handy. **Jede Zeile ist voll:** Geht die Zahl nicht auf, nehmen einzelne
     Kacheln zwei Spalten, zuerst solche mit Bild (`breiteKacheln`). Ein Tipp öffnet den Text in voller Breite **unter der Zeile
-    seiner Kachel**, ab `@4xl` in zwei Spalten, eines zur Zeit;
+    seiner Kachel**, ab `@4xl` in zwei Spalten, eines zur Zeit. Bricht ein
+    Absatz um, stehen auf beiden Seiten mindestens drei Zeilen, sonst bleibt er
+    ganz (`useGanzeAbsaetze`; `widows` allein reicht nicht, Firefox kennt es
+    nicht);
     `#kapitel-<key>` öffnet sein Kapitel. Geschlossene Kapitel bleiben im
     Dokument. **Nur echte Bilder:** eine Seite aus einer Anlage oder ein frei
     lizenziertes Foto, nichts Generiertes — ein erzeugtes Bild eines
@@ -1149,6 +1158,9 @@ Aktionsleiste.
 
 ### Allgemeine Aktionen
 
+- **Auswahlfelder** (`<select>`) tragen überall denselben Winkel, Lucide
+  `chevron-down` in `muted-foreground`; `globals.css` setzt ihn für jedes Feld.
+  Kein eigenes Icon danebenlegen.
 - Primäraktion = gefüllter primary-Button (Radius 10–11, h 32–38); Sekundär =
   weißer Ghost mit Rahmen; destruktiv = #b91c1c gefüllt nur im Bestätigungsdialog.
 - Vorschlags-Chips (antippbare Fragen): primary-Rahmen /30 + bg /4 (auf Tonfläche

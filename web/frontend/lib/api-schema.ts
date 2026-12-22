@@ -1591,6 +1591,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/users/{user_id}/council-person": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Council Person
+         * @description Which council member an account belongs to, where name and address do
+         *     not say. It only sorts the committees in the tools.
+         */
+        put: operations["set_council_person_api_admin_users__user_id__council_person_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/users/{user_id}/emails": {
         parameters: {
             query?: never;
@@ -7833,6 +7854,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tools/committees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tool Committees
+         * @description Every committee with its size and next session — first those of the
+         *     council member this account belongs to.
+         */
+        get: operations["tool_committees_api_tools_committees_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tools/majorities": {
         parameters: {
             query?: never;
@@ -7847,6 +7889,27 @@ export interface paths {
          */
         get: operations["majority_calculator_api_tools_majorities_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tools/person": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose Person
+         * @description Which council member this account is or works for; ``null`` takes it
+         *     back. It only sorts the committees, it grants nothing.
+         */
+        put: operations["choose_person_api_tools_person_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -9158,6 +9221,16 @@ export interface components {
             n: number;
             /** Users */
             users: number;
+        };
+        /**
+         * AdminCouncilLink
+         * @description The council member an account belongs to.
+         */
+        AdminCouncilLink: {
+            /** Person */
+            person: string | null;
+            /** Recognised */
+            recognised: boolean;
         };
         /** AdminCouncilStats */
         AdminCouncilStats: {
@@ -11336,6 +11409,16 @@ export interface components {
             clients: {
                 [key: string]: number;
             };
+            /**
+             * AdminCouncilLink
+             * @description The council member an account belongs to.
+             */
+            council_link: {
+                /** Person */
+                person: string | null;
+                /** Recognised */
+                recognised: boolean;
+            } | null;
             /** Created At */
             created_at: string | null;
             /** Deep Limit */
@@ -14344,6 +14427,32 @@ export interface components {
         CouncilMembers: {
             /** Members */
             members: unknown;
+        };
+        /**
+         * CouncilPersonChoice
+         * @description The council member an account belongs to (slug of the person page);
+         *     ``None`` = nobody.
+         */
+        CouncilPersonChoice: {
+            /** Slug */
+            slug?: string | null;
+        };
+        /** CouncilPersonGroup */
+        CouncilPersonGroup: {
+            /** Members */
+            members: components["schemas"]["CouncilPersonOption"][];
+            /** Name */
+            name: string;
+        };
+        /**
+         * CouncilPersonOption
+         * @description One member of the council, to choose from.
+         */
+        CouncilPersonOption: {
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
         };
         /**
          * CouncilRecess
@@ -28210,6 +28319,49 @@ export interface components {
             /** Until */
             until: string;
         };
+        /** ToolCommittee */
+        ToolCommittee: {
+            /** Key */
+            key: string;
+            /** Majority */
+            majority: number;
+            /** Name */
+            name: string;
+            /** CommitteeSession */
+            next_session: {
+                /** Ksinr */
+                ksinr: number | null;
+                /** Location */
+                location: string | null;
+                /** Session Date */
+                session_date: string;
+                /** Session Time */
+                session_time: string | null;
+            } | null;
+            /**
+             * Office
+             * @enum {string|null}
+             */
+            office: "chair" | "deputy" | null;
+            /** Own */
+            own: boolean;
+            /** Votes */
+            votes: number;
+            /** Voting */
+            voting: boolean;
+        };
+        /**
+         * ToolCommittees
+         * @description The committees of the tools area, the chosen person's own first.
+         */
+        ToolCommittees: {
+            /** Committees */
+            committees: components["schemas"]["ToolCommittee"][];
+            /** People */
+            people: components["schemas"]["CouncilPersonGroup"][];
+            /** Person */
+            person: string | null;
+        };
         /** TopicDecision */
         TopicDecision: {
             /** Committee */
@@ -31107,6 +31259,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminUserDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_council_person_api_admin_users__user_id__council_person_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CouncilPersonChoice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCouncilLink"];
                 };
             };
             /** @description Validation Error */
@@ -39189,6 +39376,26 @@ export interface operations {
             };
         };
     };
+    tool_committees_api_tools_committees_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolCommittees"];
+                };
+            };
+        };
+    };
     majority_calculator_api_tools_majorities_get: {
         parameters: {
             query?: {
@@ -39212,6 +39419,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MajorityCalculator"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    choose_person_api_tools_person_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CouncilPersonChoice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolCommittees"];
                 };
             };
             /** @description Validation Error */
@@ -40328,4 +40568,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 0618e16437f754c1977465d00814cc302ce14f7711b3db0254ae0d937aa6383f
+// vertrag-sha256: 6748a44200ca9b197932c488ed73aec28d8de5259ad356d4901c525151ceddf5

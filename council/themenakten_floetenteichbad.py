@@ -692,11 +692,11 @@ THEMENAKTE = Themenakte(
         "Flötenteichbad in Oldenburg: wann das neue Bad öffnet, was es kostet, was es dort gibt und warum der Bau "
         "so lange dauert."
     ),
-    public_lead="Am Flötenteich entsteht ein Hallenbad mit Außenbecken. Es wird später fertig und viel teurer.",
+    public_lead="Ein Bad für das ganze Jahr am Flötenteich, mit Becken drinnen und draußen.",
     public_summary=(
-        "Das alte Freibad ist abgerissen, an seiner Stelle baut die Stadt ein Bad für das ganze Jahr. Es soll Ende "
-        "2027 oder Anfang 2028 öffnen. 2025 stellte sich heraus, dass vieles nicht eingerechnet war. Gegen den "
-        "früheren Geschäftsführer der Bäder wurde wegen Bestechlichkeit ermittelt.",
+        "Das alte Freibad ist abgerissen, an seiner Stelle baut die Stadt das neue Bad. Es soll Ende 2027 oder "
+        "Anfang 2028 öffnen, später als geplant, und wird viel teurer: 2025 stellte sich heraus, dass vieles nicht "
+        "eingerechnet war. Gegen den früheren Geschäftsführer der Bäder wurde wegen Bestechlichkeit ermittelt.",
     ),
     public_blocks=(
         TextBlock(

@@ -389,6 +389,37 @@ def _overview(bodies: list[_Body], resolved: dict[str, _Resolved], include: list
     return out
 
 
+def _council_seats(bodies: list[_Body]) -> dict[str, int]:
+    """Sitze je Fraktion im Rat, ohne den Oberbürgermeister."""
+    out: dict[str, int] = {}
+    for r in next((b.rows for b in bodies if b.name == RAT), []):
+        if r["voting"] and r["kpenr"] is not None and not is_mayor(r):
+            k = faction_for(r["faction"]).key
+            out[k] = out.get(k, 0) + 1
+    return out
+
+
+@dataclass(frozen=True)
+class BodySize:
+    key: str
+    name: str
+    votes: int
+    majority: int
+    rows: list[dict]
+
+
+def sizes(seats: list[dict]) -> list[BodySize]:
+    """Stimmen und Mehrheit je Gremium, ohne eine Kombination zu rechnen —
+    dieselbe Größe wie im Rechner (:func:`_resolve`)."""
+    bodies = _bodies(seats)
+    council_seats = _council_seats(bodies)
+    out: list[BodySize] = []
+    for b in bodies:
+        votes = _resolve(b, council_seats).votes
+        out.append(BodySize(b.key, b.name, votes, majority(votes), b.rows))
+    return out
+
+
 def calculate(seats: list[dict], body_key: str | None, include: list[str],
               exclude: list[str]) -> MajorityCalculator:
     bodies = _bodies(seats)
@@ -400,13 +431,7 @@ def calculate(seats: list[dict], body_key: str | None, include: list[str],
                               "has_majority": False, "max_seats": 0, "possible": False},
                 "coalitions": [], "partners": [], "overview": [], "as_of": as_of}
 
-    rat = next((b for b in bodies if b.name == RAT), None)
-    council_seats: dict[str, int] = {}
-    for r in (rat.rows if rat else []):
-        if r["voting"] and r["kpenr"] is not None and not is_mayor(r):
-            k = faction_for(r["faction"]).key
-            council_seats[k] = council_seats.get(k, 0) + 1
-
+    council_seats = _council_seats(bodies)
     resolved = {b.key: _resolve(b, council_seats) for b in bodies}
     options: list[MajorityBodyOption] = [
         {"key": b.key, "name": b.name, "short": short_committee(b.name), "kind": b.kind,
