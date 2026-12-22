@@ -207,6 +207,23 @@ class UnterlagenMixin(StoreBasis):
             "AND raw_text IS NOT NULL AND raw_text != '' LIMIT 1", (int(document_id),)).fetchone()
         return (r["raw_text"], r["label"], r["url"]) if r else (None, None, None)
 
+    def readable_attachment(self, document_id: int) -> dict | None:
+        """One attachment with its full text and the template it belongs to —
+        at the template or directly at the agenda item. ``None`` without a
+        stored text: a scan, or a PDF nobody has loaded yet."""
+        r = self._conn.execute(
+            "SELECT a.document_id, a.label, a.url, a.raw_text, a.n_pages, v.template_number, "
+            "v.title AS template_title FROM council_attachments a "
+            "LEFT JOIN council_templates v ON v.kvonr = a.kvonr "
+            "WHERE a.document_id = ? AND a.raw_text IS NOT NULL AND a.raw_text != ''",
+            (int(document_id),)).fetchone() or self._conn.execute(
+            "SELECT document_id, label, url, raw_text, NULL AS n_pages, NULL AS template_number, "
+            "NULL AS template_title FROM council_agenda_attachments "
+            "WHERE document_id = ? AND raw_text IS NOT NULL AND raw_text != '' "
+            "AND upper(item_number) NOT LIKE 'N%' LIMIT 1",  # N: closed part of the agenda
+            (int(document_id),)).fetchone()
+        return dict(r) if r else None
+
     #: So viel Seitentext geht höchstens in den Prompt — eine Seite ist selten
     #: länger; eine Planlegende oder Tabelle soll den Rest nicht verdrängen.
     SEITE_MAX = 6000

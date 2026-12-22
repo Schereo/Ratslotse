@@ -144,6 +144,47 @@ sucht der Code bis zu dreimal gezielt nach (`qa.nachrecherche_anfragen`,
 Liste ein. Nicht bei Sitzungsfragen: Dort ist die Sitzung aufgelöst, nicht
 gesucht.
 
+### Nachschlagen vor der Antwort
+
+Flag `frag-nachschlagen`. The first search guesses once what a question needs.
+Where it misses (a figure in the draft budget, the seats of one councillor, a
+template the council has not decided yet), the answer used to say that nothing
+was found. With the flag the answer model holds the question against the
+context first and looks up what is missing before it writes
+(`council/qa_agent.py`). When the context is enough, it answers at once.
+
+| Tool | What it fetches |
+|---|---|
+| `search_decisions`, `search_speeches`, `search_press`, `read_press`, `read_session`, `follow_matter`, `read_debate` | the searches of the deep research (see [Nachfassen](#nachfassen)) |
+| `read_decision`, `read_template`, `read_attachment` | one decision with its template, one template, one attachment in full |
+| `search_open_templates` | templates of the last 120 days and of coming sessions without minutes, searched in title and text; each says what is known about its outcome (still to come, decided according to the broadcast, or open) |
+| `search_attachments` | passages in the whole text of the attachments, newest version first; only with the flag `anlagen-stellen` and a built index |
+| `committee_seats` | who sits in which committee |
+| `budget_search`, `budget_series`, `budget_document` | the budget: search, figures over the years, whole tables |
+
+At most eight calls in five rounds, and no new call after 40 seconds. The last
+round offers no tools, so the loop always ends in an answer. If a model call
+fails, the router writes the answer from the first context, as without the
+flag.
+
+**No gap and no bare claim without a look.** Before anything was looked up, an
+answer that opens with "nicht gefunden" and a short answer without a single
+source are dropped unseen, and the next round has to use a tool. Without this
+the model gave the population of Bremen from memory.
+
+**What the reader sees.** Every call is a line of the search trail with its
+result. What the loop finds becomes a source: decisions, speeches and press
+releases join the lists; templates without a decision, attachments, budget
+papers and committee pages become `[A<n>]`. The `sources` event therefore comes
+a second time, right before the first word of the answer, and replaces the
+first. Text that turned out to be a remark before another call is taken back
+with an empty `replace`.
+
+It does not run for the "simpler" button, for questions outside the archive
+and where the code answers itself. The counter `ai_lookup` says how often an
+answer needed it; the names of the tools stand in the timings of the answer,
+their arguments nowhere.
+
 ### Debatten im Prompt: wenige und die richtigen
 
 Schalter `kontext-diaet`. Ohne ihn bekommt das Antwort-Modell alle gefundenen
@@ -263,6 +304,28 @@ dauerhaft gepflegte, überprüfbare Konfiguration im Code.
   Beiträgen nach dem letzten Ratsbeschluss (z. B. Einwohnerfragen) und
   fragebezogenen Auszügen langer offener Vorlagen und Pressemitteilungen aus.
   Alle übrigen Fragen nutzen unverändert die normale Akten-Suche.
+
+### Topic pages without a dossier
+
+`/council/thema?slug=<entity slug>` exists for every recognised place, project
+and organisation. `GET /api/council/entity/{slug}` returns what the page shows
+ready to render; `council/topic_page.py` computes it from the stored decisions,
+without a model call:
+
+- `matters`: one entry per matter instead of one per deliberation. Decisions
+  belong together by template (`store_akten.py::matter_by_decision`); repeated
+  motions without a template are merged by their title stem.
+- `highlights`: at most three decisions with a summary and an importance score
+  of at least 55, only for topics with eight or more matters. The window is the
+  last six years; with fewer than two hits it is the whole time
+  (`since: null`). Routine business (annual accounts, budgets, business
+  plans, formal discharge) is left out.
+- `intro`: the first sentences of the description and the rest separately.
+
+A question asked from such a page via `POST /api/council/ask` carries the topic
+name in the screen context, so "hier" means this topic. The search
+(`GET /api/council/decisions`) names matching topics in `topics` — only with
+search words, on the first page and without filters.
 
 ### Curated topic pages
 
@@ -625,6 +688,16 @@ beantworten lassen (`council/vorschlagsfragen.py`,
 und dann gespeichert (`page_questions`), neu nur bei geänderten Unterlagen.
 Ein Aufruf kostet rund 0,0005 $. Die feste erste Frage „Worum geht es dabei in
 einfachen Worten?“ bleibt.
+
+**Fragen zu den eigenen Themen:** Die leere Fragen-Seite beginnt mit
+höchstens zwei Fragen zu Themen des Kontos, danach folgen die Beispiele für
+alle (`council/example_questions.py`). Ein Thema kommt nur vor, wenn es etwas
+Frisches gibt: einen Punkt auf einer kommenden Tagesordnung oder einen
+Beschluss der letzten 120 Tage (`council/topic_questions.py`,
+`GET /api/topics/questions`). Die Frage trägt ihren Gegenstand mit, den
+Tagesordnungspunkt oder den Beschluss. Ohne ihn widersprach die Antwort
+mitunter der angetippten Zeile. Der Browser merkt sich die Fragen je Konto und
+zeigt sie beim nächsten Besuch sofort. Die App zeigt bisher nur die Beispiele.
 
 ## Geteilte Antworten
 

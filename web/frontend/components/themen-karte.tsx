@@ -9,7 +9,7 @@ import { decisionHref, sessionHref } from "@/lib/routes";
 import { shortCommittee } from "@/lib/committees";
 import { localTodayISO } from "@/lib/live";
 import { splitNumber } from "@/lib/session-page";
-import { terminWort } from "@/lib/termin";
+import { kurzDatum, terminWort } from "@/lib/termin";
 import { reportUiEvent } from "@/lib/ui-events";
 import type { Topic } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -237,13 +237,6 @@ const MAX_PUNKTE = 4;
 function nummer(itemNumber: string): string {
   const { prefix, rest } = splitNumber(itemNumber);
   return prefix === "Ö" ? rest : itemNumber;
-}
-
-/** „Do 24.12." — das Datum unter dem Wort, wenn es nicht heute ist. */
-function kurzDatum(datum: string): string {
-  const [, m, d] = datum.split("-");
-  const wt = new Date(`${datum}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short" }).replace(/\.$/, "");
-  return `${wt} ${d}.${m}.`;
 }
 
 /** „Steht an": die Tagesordnungspunkte kommender Sitzungen, die zum Thema

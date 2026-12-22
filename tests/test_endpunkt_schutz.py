@@ -134,6 +134,11 @@ OEFFENTLICH = {
     ("get", "/api/council/themenakte/{key}/stimmen"),
     ("get", "/api/council/person/{slug}"),
     ("get", "/api/council/person/{slug}/speeches"),
+    # What a person sent in to be shown on their public page.
+    ("get", "/api/council/person/{slug}/statement"),
+    # Their e-mail and phone, if they want to be reached: only on a click,
+    # ten per hour and connection.
+    ("post", "/api/council/person/{slug}/contact"),
     ("get", "/api/council/people-directory"),
     # Der gewählte Rat: das bekannt gemachte Wahlergebnis mit Angaben aus der
     # amtlichen Bekanntmachung der Wahlvorschläge — die Personen-Seite braucht

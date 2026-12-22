@@ -777,6 +777,15 @@ class SetupUpdate(BaseModel):
     done: bool = False
 
 
+class TopicEntryIn(BaseModel):
+    """A visit that started on a topic page: the topic and what the first page
+    of the tab reported about its source (see ``PageViewIn``)."""
+    topic: str = Field(max_length=120)
+    ref_host: str | None = Field(default=None, max_length=100)
+    utm: str | None = Field(default=None, max_length=60)
+    mail: bool = False
+
+
 class PageViewIn(BaseModel):
     """Ein Seitenaufruf, gemeldet vom Browser.
 
@@ -822,6 +831,13 @@ class PageViewIn(BaseModel):
     #: Only with ``second``: was someone signed in when the tab started? The
     #: second page is counted in the row its first page was counted in.
     entry_logged_in: bool = False
+    #: Only on ``/council/thema`` and only without an account: the slug of the
+    #: topic. Kept when a topic of that slug exists, otherwise dropped.
+    topic: str | None = Field(default=None, max_length=120)
+    #: The tab started on a topic page without an account: which one and how
+    #: it was reached. Sent with the second page of the tab and with the
+    #: registration page, never stored as such.
+    topic_entry: TopicEntryIn | None = None
 
 
 class BotHitIn(BaseModel):

@@ -1539,7 +1539,7 @@ export interface paths {
          * Bereich Nutzung
          * @description The start page of the usage area (``app/bereiche.py::nutzung``):
          *     accounts per week, the steps of new accounts, activity by group,
-         *     functions, mail reasons and reach. No account is named.
+         *     functions, mail reasons, reach and the topic pages. No account is named.
          */
         get: operations["bereich_nutzung_api_admin_usage_get"];
         put?: never;
@@ -3942,6 +3942,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/claims/{claim_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Live Claim
+         * @description Record or clear an admin review (`ok` | `false_alarm` | null) on a live claim.
+         */
+        post: operations["review_live_claim_api_council_claims__claim_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/committees": {
         parameters: {
             query?: never;
@@ -4929,6 +4949,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/person/{slug}/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Person Contact
+         * @description E-mail and phone of a person who wants to be reached — on a click.
+         *
+         *     Kept out of the page so nobody harvests them by reading HTML: not in the
+         *     server-rendered text, not in ``/statement``, only by POST (crawlers send
+         *     none), few per connection, and none for programs that say what they are.
+         *     Someone who drives a real browser still gets them one by one; that is
+         *     the price of being reachable at all.
+         */
+        post: operations["person_contact_api_council_person__slug__contact_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/person/{slug}/speeches": {
         parameters: {
             query?: never;
@@ -4945,6 +4991,32 @@ export interface paths {
          *     UND Verwaltung mit Steckbrief.
          */
         get: operations["person_wortbeitraege_api_council_person__slug__speeches_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/person/{slug}/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Person Statement
+         * @description What the person wrote about themselves for this page. Public like the
+         *     page: they sent it in to be shown here (``scripts/person_statement.py``).
+         *
+         *     A route of its own instead of a field of ``/person/{slug}``: that answer
+         *     is cached per state of the council data and does not exist for someone
+         *     elected who is in no protocol yet. An unknown slug gets ``None``, not 404
+         *     — the page around it already says when there is nobody.
+         */
+        get: operations["person_statement_api_council_person__slug__statement_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5299,6 +5371,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/council/session-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sitzungsbericht
+         * @description The evening report of the latest council session for "Heute"
+         *     (``council/session_highlight.py`` writes it after the live recording,
+         *     flag ``sitzungsbericht``) — while the session is at most ``REPORT_DAYS``
+         *     days old. The layout is the mail's (``session_report.layout``): the short
+         *     version in ``chosen``, every other entry in ``more``, what was taken off
+         *     the agenda in ``off``. ``first`` marks the very first report there is —
+         *     the card then says "Neu" and what it is. ``{"found": false}`` without
+         *     one: the card is simply left out.
+         */
+        get: operations["sitzungsbericht_api_council_session_report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/council/session/{ksinr}": {
         parameters: {
             query?: never;
@@ -5308,6 +5407,46 @@ export interface paths {
         };
         /** Session Detail */
         get: operations["session_detail_api_council_session__ksinr__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/session/{ksinr}/briefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Session Live Briefs
+         * @description Prepared fact-check briefs per public agenda item (metadata only, no document text).
+         */
+        get: operations["session_live_briefs_api_council_session__ksinr__briefs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/council/session/{ksinr}/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Session Live Claims
+         * @description Checked live fact-check claims of a council session (newest first) with summary.
+         */
+        get: operations["session_live_claims_api_council_session__ksinr__claims_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7845,6 +7984,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/topics/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Topic Questions
+         * @description Start questions about the own topics for the empty question page — only
+         *     topics with a coming agenda item or a fresh decision, possibly none.
+         *
+         *     Selection and wording: ``council/topic_questions.py``. The matches are the
+         *     same rows as on the topic cards (``list_topics``).
+         */
+        get: operations["topic_questions_api_topics_questions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/topics/suggestions": {
         parameters: {
             query?: never;
@@ -10006,6 +10169,7 @@ export interface components {
             sources: components["schemas"]["AdminZaehler"][];
             /** Steps */
             steps: components["schemas"]["AdminNutzungSchritt"][];
+            topic_pages: components["schemas"]["AdminThemenseiten"];
             /** Visits */
             visits: number;
             /** Week Ends */
@@ -10988,6 +11152,52 @@ export interface components {
             sample_count: number;
             /** Total Requests */
             total_requests: number;
+        };
+        /**
+         * AdminThemenseite
+         * @description One topic page, counted only without an account (``topic_page_visits``).
+         */
+        AdminThemenseite: {
+            /** Continued */
+            continued: number;
+            /** Internal */
+            internal: number;
+            /** Previous */
+            previous: number | null;
+            /** Signup */
+            signup: number;
+            /** Slug */
+            slug: string;
+            /** Sources */
+            sources: components["schemas"]["AdminZaehler"][];
+            /** Title */
+            title: string;
+            /** Visits */
+            visits: number;
+        };
+        /**
+         * AdminThemenseiten
+         * @description ``pages``: every curated topic page, also the ones nobody opened.
+         *     ``other``: the topics without one that were opened most, the candidates
+         *     for the next page.
+         */
+        AdminThemenseiten: {
+            /** Days */
+            days: number;
+            /** Other */
+            other: components["schemas"]["AdminThemenseite"][];
+            /** Other Topics */
+            other_topics: number;
+            /** Other Visits */
+            other_visits: number;
+            /** Pages */
+            pages: components["schemas"]["AdminThemenseite"][];
+            /** Since */
+            since: string | null;
+            /** Sources */
+            sources: components["schemas"]["AdminZaehler"][];
+            /** Visits */
+            visits: number;
         };
         /**
          * AdminUeberblick
@@ -14467,6 +14677,8 @@ export interface components {
             decisions: components["schemas"]["DecisionRow"][];
             /** Other Category Total */
             other_category_total?: number;
+            /** Topics */
+            topics?: components["schemas"]["PublicSearchTopic"][];
             /** Total */
             total: number;
         };
@@ -14817,6 +15029,8 @@ export interface components {
          * @description A council member in the public directory (`/council/member-directory`).
          */
         DirectoryPerson: {
+            /** Affiliation */
+            affiliation: string | null;
             /** Area */
             area: string | null;
             /** Color */
@@ -16581,6 +16795,25 @@ export interface components {
                 /** Lon */
                 lon: number;
             } | null;
+            /** TopicHighlights */
+            highlights: {
+                /** Items */
+                items: components["schemas"]["TopicHighlight"][];
+                /** Since */
+                since: number | null;
+            } | null;
+            /**
+             * TopicIntro
+             * @description The description of a topic, split after its first sentence.
+             */
+            intro: {
+                /** Lead */
+                lead: string;
+                /** Rest */
+                rest: string;
+            } | null;
+            /** Matters */
+            matters: components["schemas"]["TopicMatter"][];
             /** Merged From */
             merged_from: string | null;
             /** Money */
@@ -18264,6 +18497,167 @@ export interface components {
             } | null;
             /** Months */
             months: number;
+        };
+        /** LiveBriefDocument */
+        LiveBriefDocument: {
+            /** Characters */
+            characters: number;
+            /** Document Id */
+            document_id: number;
+            /** Label */
+            label: string;
+            /** Pages */
+            pages: number | null;
+            /** Template Number */
+            template_number: string | null;
+            /** Url */
+            url: string | null;
+        };
+        /** LiveBriefItem */
+        LiveBriefItem: {
+            documents: components["schemas"]["LiveBriefScopes"];
+            /** Missing */
+            missing: string[];
+            /** Number */
+            number: string;
+            /** Numbers Count */
+            numbers_count: number;
+            /** Template Number */
+            template_number: string | null;
+            /** Title */
+            title: string;
+        };
+        /** LiveBriefScopes */
+        LiveBriefScopes: {
+            /** Item */
+            item: components["schemas"]["LiveBriefDocument"][];
+            /** Predecessor */
+            predecessor: components["schemas"]["LiveBriefDocument"][];
+            /** Referenced */
+            referenced: components["schemas"]["LiveBriefDocument"][];
+            /** Sibling */
+            sibling: components["schemas"]["LiveBriefDocument"][];
+        };
+        /** LiveBriefsResponse */
+        LiveBriefsResponse: {
+            /** Items */
+            items: components["schemas"]["LiveBriefItem"][];
+            /** Ksinr */
+            ksinr: number;
+        };
+        /** LiveClaimReviewIn */
+        LiveClaimReviewIn: {
+            /**
+             * Review
+             * @enum {string|null}
+             */
+            review?: "ok" | "false_alarm" | null;
+        };
+        /** LiveClaimReviewResponse */
+        LiveClaimReviewResponse: {
+            /** Id */
+            id: number;
+            /**
+             * Review
+             * @enum {string|null}
+             */
+            review: "ok" | "false_alarm" | null;
+        };
+        /** LiveClaimRow */
+        LiveClaimRow: {
+            /** At Seconds */
+            at_seconds: number;
+            /** Created At */
+            created_at: string;
+            /** Guard */
+            guard: string | null;
+            /** Id */
+            id: number;
+            /** Item Number */
+            item_number: string | null;
+            /** Kind */
+            kind: string;
+            /** Ksinr */
+            ksinr: number;
+            /** Model */
+            model: string | null;
+            /** Note */
+            note: string | null;
+            /** Party */
+            party: string | null;
+            /** Quote */
+            quote: string;
+            /**
+             * Review
+             * @enum {string|null}
+             */
+            review: "ok" | "false_alarm" | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            /** LiveClaimSource */
+            source: {
+                /** Document Id */
+                document_id: number | null;
+                /** Label */
+                label: string | null;
+                /** Page */
+                page: number | null;
+                /** Quote */
+                quote: string | null;
+                /** Scope */
+                scope: string | null;
+                /** Url */
+                url: string | null;
+            } | null;
+            /** Speaker */
+            speaker: string | null;
+            /** Statement */
+            statement: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "matches" | "partly" | "differs" | "not_found";
+            /** Verdict Ms */
+            verdict_ms: number | null;
+        };
+        /** LiveClaimSource */
+        LiveClaimSource: {
+            /** Document Id */
+            document_id: number | null;
+            /** Label */
+            label: string | null;
+            /** Page */
+            page: number | null;
+            /** Quote */
+            quote: string | null;
+            /** Scope */
+            scope: string | null;
+            /** Url */
+            url: string | null;
+        };
+        /** LiveClaimsResponse */
+        LiveClaimsResponse: {
+            /** Claims */
+            claims: components["schemas"]["LiveClaimRow"][];
+            /** Ksinr */
+            ksinr: number;
+            summary: components["schemas"]["LiveClaimsSummary"];
+        };
+        /** LiveClaimsSummary */
+        LiveClaimsSummary: {
+            /** False Alarms */
+            false_alarms: number;
+            /** Median Verdict Ms */
+            median_verdict_ms: number | null;
+            /** Reviewed */
+            reviewed: number;
+            /** Total */
+            total: number;
+            /** Verdicts */
+            verdicts: {
+                [key: string]: number;
+            };
         };
         /**
          * LiveState
@@ -20010,6 +20404,26 @@ export interface components {
              * @default false
              */
             second: boolean;
+            /** Topic */
+            topic?: string | null;
+            /**
+             * TopicEntryIn
+             * @description A visit that started on a topic page: the topic and what the first page
+             *     of the tab reported about its source (see ``PageViewIn``).
+             */
+            topic_entry?: {
+                /**
+                 * Mail
+                 * @default false
+                 */
+                mail: boolean;
+                /** Ref Host */
+                ref_host?: string | null;
+                /** Topic */
+                topic: string;
+                /** Utm */
+                utm?: string | null;
+            } | null;
             /** Utm */
             utm?: string | null;
             /** Von */
@@ -20218,8 +20632,30 @@ export interface components {
             chair: boolean;
             /** Committee */
             committee: string;
+            /** First */
+            first: string;
+            /** Last */
+            last: string;
             /** N */
             n: number;
+        };
+        /**
+         * PersonContact
+         * @description One way to reach a person, as they gave it themselves.
+         */
+        PersonContact: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "email" | "phone";
+            /** Value */
+            value: string;
+        };
+        /** PersonContacts */
+        PersonContacts: {
+            /** Contacts */
+            contacts: components["schemas"]["PersonContact"][];
         };
         /**
          * PersonCouncil
@@ -20296,6 +20732,42 @@ export interface components {
             ksinr: number;
             /** Session Date */
             session_date: string;
+        };
+        /**
+         * PersonStatement
+         * @description What a person wrote about themselves for their page — their own words,
+         *     not taken from the council's documents.
+         */
+        PersonStatement: {
+            /** Contact */
+            contact: ("email" | "phone")[];
+            /** Links */
+            links: string[];
+            /** Text */
+            text: string;
+            /** Updated At */
+            updated_at: string;
+        };
+        /**
+         * PersonStatementAnswer
+         * @description ``None`` is the usual case: nobody has sent anything yet.
+         */
+        PersonStatementAnswer: {
+            /**
+             * PersonStatement
+             * @description What a person wrote about themselves for their page — their own words,
+             *     not taken from the council's documents.
+             */
+            statement: {
+                /** Contact */
+                contact: ("email" | "phone")[];
+                /** Links */
+                links: string[];
+                /** Text */
+                text: string;
+                /** Updated At */
+                updated_at: string;
+            } | null;
         };
         /**
          * PlaceCatalog
@@ -25417,6 +25889,78 @@ export interface components {
             total: number;
         };
         /**
+         * SessionReportEntry
+         * @description One entry of the evening report: what an agenda item was about.
+         */
+        SessionReportEntry: {
+            /** Item Number */
+            item_number: string;
+            /** Label */
+            label: string;
+            /** Parts */
+            parts: components["schemas"]["SessionReportPart"][];
+            result?: components["schemas"]["VideoResult"];
+        };
+        /**
+         * SessionReportFound
+         * @description The evening report of the latest council session
+         *     (``council/session_report.py``): the short version in ``chosen``, every
+         *     other entry in agenda order in ``more``.
+         */
+        SessionReportFound: {
+            /** Chosen */
+            chosen: components["schemas"]["SessionReportEntry"][];
+            /** Committee */
+            committee: string;
+            /** First */
+            first: boolean;
+            /**
+             * Found
+             * @constant
+             */
+            found: true;
+            /** Headline */
+            headline: string;
+            /** Ksinr */
+            ksinr: number;
+            /** More */
+            more: components["schemas"]["SessionReportEntry"][];
+            /** Off */
+            off: components["schemas"]["SessionReportOff"][];
+            /** Session Date */
+            session_date: string;
+        };
+        /** SessionReportNone */
+        SessionReportNone: {
+            /**
+             * Found
+             * @constant
+             */
+            found: false;
+        };
+        /**
+         * SessionReportOff
+         * @description An item the council took off the agenda that evening.
+         */
+        SessionReportOff: {
+            /** Item Number */
+            item_number: string;
+            result: components["schemas"]["VideoResult"];
+            /** Title */
+            title: string;
+        };
+        /**
+         * SessionReportPart
+         * @description A piece of an entry's text. ``party`` marks a party name: both clients
+         *     put the party's dot before it (``council.session_report.party_parts``).
+         */
+        SessionReportPart: {
+            /** Party */
+            party: boolean;
+            /** Text */
+            text: string;
+        };
+        /**
          * SessionRow
          * @description Eine Sitzung, wie ``CouncilStore.get_session`` sie liefert. Die sechs
          *     Felder sind die Spalten von ``council_sessions`` — ein Wächter-Test
@@ -25807,12 +26351,18 @@ export interface components {
             agenda_item: string | null;
             /** Committee */
             committee: string | null;
+            /** Decision Id */
+            decision_id: number | null;
             /** Kind */
             kind: string | null;
+            /** Ksinr */
+            ksinr: number;
             /** Session Date */
             session_date: string | null;
             /** Text */
             text: string;
+            /** Title */
+            title: string;
         };
         /** SpeechCommittee */
         SpeechCommittee: {
@@ -27308,6 +27858,40 @@ export interface components {
             verdict: string;
         };
         /**
+         * TopicEntryIn
+         * @description A visit that started on a topic page: the topic and what the first page
+         *     of the tab reported about its source (see ``PageViewIn``).
+         */
+        TopicEntryIn: {
+            /**
+             * Mail
+             * @default false
+             */
+            mail: boolean;
+            /** Ref Host */
+            ref_host?: string | null;
+            /** Topic */
+            topic: string;
+            /** Utm */
+            utm?: string | null;
+        };
+        /** TopicHighlight */
+        TopicHighlight: {
+            /** Decision Id */
+            decision_id: number;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
+        /** TopicHighlights */
+        TopicHighlights: {
+            /** Items */
+            items: components["schemas"]["TopicHighlight"][];
+            /** Since */
+            since: number | null;
+        };
+        /**
          * TopicHit
          * @description Ein Beschluss-Treffer auf der Karte „Neu zu deinen Themen" (Heute).
          *
@@ -27386,6 +27970,33 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * TopicIntro
+         * @description The description of a topic, split after its first sentence.
+         */
+        TopicIntro: {
+            /** Lead */
+            lead: string;
+            /** Rest */
+            rest: string;
+        };
+        /**
+         * TopicMatter
+         * @description One matter on a topic page: the same template (or motion) through its
+         *     committees. The rows themselves are in ``EntityDetail.decisions``.
+         */
+        TopicMatter: {
+            /** Amount Eur */
+            amount_eur: number | null;
+            /** Decision Ids */
+            decision_ids: number[];
+            /** Field */
+            field: string | null;
+            /** Text */
+            text: string | null;
+            /** Title */
+            title: string;
+        };
         /** TopicOut */
         TopicOut: {
             /** Created At */
@@ -27446,6 +28057,36 @@ export interface components {
              * @default []
              */
             upcoming: components["schemas"]["TopicUpcomingOut"][];
+        };
+        /**
+         * TopicQuestion
+         * @description A start question about one of the account's own topics, for the empty
+         *     question page (``council/topic_questions.py``).
+         *
+         *     The subject travels with it: ``ksinr`` + ``item_number`` for a coming
+         *     agenda item, ``decision_id`` for a decision. The client sends them back as
+         *     ``screen.refs``, so the answer talks about what the line promised.
+         */
+        TopicQuestion: {
+            /** Committee */
+            committee: string;
+            /** Decision Id */
+            decision_id: number | null;
+            /** Item Number */
+            item_number: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "upcoming" | "decided";
+            /** Ksinr */
+            ksinr: number | null;
+            /** Question */
+            question: string;
+            /** Session Date */
+            session_date: string;
+            /** Topic Id */
+            topic_id: number;
         };
         /**
          * TopicSeenIn
@@ -31115,9 +31756,9 @@ export interface operations {
              * @description Server-Sent Events (`text/event-stream`). Jeder Rahmen ist eine `data:`-Zeile mit einem JSON-Objekt, das ein Feld `type` trägt:
              *
              *     - `step` — Fortschritt, `step` ist `expand`, `search` oder `answer`
-             *     - `sources` — die gefundenen Beschlüsse samt `mode` und `qtype`, sobald Retrieval und Rerank fertig sind
+             *     - `sources` — die gefundenen Beschlüsse samt `mode` und `qtype`, sobald Retrieval und Rerank fertig sind. Kommt ein zweites Mal, wenn vor der Antwort nachgeschlagen wurde (Schalter `frag-nachschlagen`), und ersetzt dann das erste
              *     - `token` — ein Stück Antworttext (`text`)
-             *     - `replace` — ersetzt den bisher gesendeten Text vollständig
+             *     - `replace` — ersetzt den bisher gesendeten Text vollständig, auch durch nichts (`text` ist leer)
              *     - `suggestions` — Anschlussfragen (`questions`)
              *     - `abbruch` — die Antwort wurde abgebrochen
              *     - `done` — Schluss-Ereignis mit `cited`, `timings`, `conversation_id` und `table_analysis` (je Markdown-Tabelle der Antwort ihre Lesehilfen, `council/report_table.py`). `other_topic: true`: Die Frage kam aus dem Fragefeld einer Themenseite und meint ein anderes Thema — es wurde nicht gesucht, die Seite führt zur offenen Fragen-Seite
@@ -32212,6 +32853,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IdeaSearchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_live_claim_api_council_claims__claim_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveClaimReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveClaimReviewResponse"];
                 };
             };
             /** @description Validation Error */
@@ -33593,6 +34269,37 @@ export interface operations {
             };
         };
     };
+    person_contact_api_council_person__slug__contact_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonContacts"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     person_wortbeitraege_api_council_person__slug__speeches_get: {
         parameters: {
             query?: {
@@ -33615,6 +34322,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Speeches"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    person_statement_api_council_person__slug__statement_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonStatementAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -34057,6 +34795,26 @@ export interface operations {
             };
         };
     };
+    sitzungsbericht_api_council_session_report_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionReportFound"] | components["schemas"]["SessionReportNone"];
+                };
+            };
+        };
+    };
     session_detail_api_council_session__ksinr__get: {
         parameters: {
             query?: never;
@@ -34075,6 +34833,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    session_live_briefs_api_council_session__ksinr__briefs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ksinr: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveBriefsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    session_live_claims_api_council_session__ksinr__claims_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ksinr: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveClaimsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -38128,6 +38948,26 @@ export interface operations {
             };
         };
     };
+    topic_questions_api_topics_questions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopicQuestion"][];
+                };
+            };
+        };
+    };
     topic_suggestions_api_topics_suggestions_get: {
         parameters: {
             query?: {
@@ -39011,4 +39851,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 62617be0bb1c329e4ac87929a829c9b2b1fc2c5f3321e1a97de7dac75b93dc94
+// vertrag-sha256: 21cfaf1489dde071b79fb119e1d948365fdd96f61dcc8db8580c85e3db57e327

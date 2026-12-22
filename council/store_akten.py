@@ -143,6 +143,14 @@ class AktenMixin(StoreBasis):
             f"SELECT matter_id FROM council_matter_items WHERE item_type = 'decision' "
             f"AND item_id IN ({','.join('?' * len(decision_ids))})", decision_ids)}
 
+    def matter_by_decision(self, decision_ids: list[int]) -> dict[int, int]:
+        """{decision id -> matter id} — which decisions belong together."""
+        if not decision_ids:
+            return {}
+        return {r[0]: r[1] for r in self._conn.execute(
+            f"SELECT item_id, matter_id FROM council_matter_items WHERE item_type = 'decision' "
+            f"AND item_id IN ({','.join('?' * len(decision_ids))})", decision_ids)}
+
     def entities_of_matters(self, matter_ids: list[int]) -> list[dict]:
         """slug, name, kind, n der Entitäten an diesen Grundakten."""
         if not matter_ids:

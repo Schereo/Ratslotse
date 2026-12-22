@@ -1508,7 +1508,8 @@ blieb unberührt).
 
 ### Aufbau
 
-Die Messvariante `council/qa_agent.py` (nur mit `COUNCIL_QA_AGENT=1`) lässt
+Die Messvariante `council/qa_agent.py` (damals nur mit `COUNCIL_QA_AGENT=1`;
+seit dem 22.12.2026 Produktweg, siehe nächster Abschnitt) lässt
 alles bis zum Prompt, wie es ist: dieselbe Analyse, dieselbe Suche, derselbe
 Antwort-Prompt. Dazu kommen ein Absatz Regeln und 13 Werkzeuge. Reicht der
 Kontext, antwortet das Modell sofort; sonst schlägt es nach (höchstens fünf
@@ -1685,3 +1686,75 @@ gebaut: nur der Unterschied zählt, nicht die Höhe.
   Gebühren und Haushaltspläne. **Vor Prod zu beheben.**
 - Der zweite Rückschritt (Abschlussbericht der Wärmeplanung) ist eine
   zurückhaltendere Formulierung: Der Bericht bejaht die Frage nicht mehr klar.
+
+## Nachschlagen als Produktweg (22.12.2026)
+
+Die Schleife aus dem Agenten-Test ist gebaut (Schalter `frag-nachschlagen`,
+`council/qa_agent.py`): mit dem heutigen Modell, mit Strom und sichtbaren
+Schritten, und mit den zwei Werkzeugen, die damals fehlten — der Suche in
+Vorlagen, zu denen das Protokoll fehlt, und der Stellensuche in Anlagen.
+Gemessen auf denselben 85 Optimierungsfällen gegen dieselbe Grundlinie
+(`nutzer3-*`), Richter Gemini Neon über das Abo. Der Holdout blieb unberührt.
+
+### Ergebnis
+
+| Weg | bestanden | Abdeckung | Kernfakten | Belege im Kontext | Verstöße | je Antwort |
+|---|---:|---:|---:|---:|---:|---:|
+| heute (zwei Läufe) | 58 / 56 von 85 | 57 % | 70 % | 77 / 80 von 150 | 3 / 1 | 0,18 ct |
+| Messvariante vom 21.12. | 65 / 60 | 65 % | 76 % | 90 / 90 | 3 / 1 | 0,27 ct |
+| Produktweg (zwei Läufe) | 63 / 64 | 66 % | 79 % | 93 / 96 | 0 / 1 | 0,29 ct |
+
+Gepaart je Fall gegen heute: Belege im Kontext +11 Punkte (Schwelle 6),
+Kernfakten +9 (8), Abdeckung +9 (7), Urteil **annehmen**. Gegen die
+Messvariante liegt kein Maß über der Streuung: Die zwei Werkzeuge gewinnen
+ihre Zielfälle (Schulessen, Parkgebühren, Anträge der Gruppe Zukunft,
+Entschädigung der Ratsmitglieder), im Mittel über alle 85 ist das nicht
+abzulesen.
+
+| Art | heute | Produktweg |
+|---|---:|---:|
+| geld | 9 / 22 | 13 / 22 |
+| liste | 4 / 8 | 7 / 8 |
+| folge | 24 / 34 | 29 / 34 |
+| dokument | 5 / 8 | 7 / 8 |
+| stand | 18 / 28 | 20 / 28 |
+| wer | 10 / 14 | 11 / 14 |
+| fehlanzeige | 10 / 10 | 10 / 10 |
+| sitzung | 2 / 6 | 2 / 6 |
+| pruefen | 20 / 26 | 18 / 26 |
+| verfahren | 12 / 14 | 10 / 14 |
+
+Nachgeschlagen wurde in 105 von 170 Antworten, im Mittel über alle 1,8
+Aufrufe.
+
+### Was die Messung am Weg geändert hat
+
+- **„Noch nicht beschlossen“ war falsch.** Das neue Werkzeug sagte zu jeder
+  Vorlage ohne Protokoll, das Ergebnis sei nicht bekannt. Die Müllgebühren
+  2027 hatte der Rat am 30.11. beschlossen, und die Übertragung der Sitzung
+  steht mit Ergebnis in der Datenbank. Jetzt trägt jede Vorlage ihren Stand.
+  Nachgemessen auf den 27 Fällen, die neue Vorlagen anfassen: heute 14 / 12,
+  erste Fassung 18 / 19, mit Stand 19 / 22.
+- **Keine Lücke und keine Behauptung ohne Nachsehen.** Eine kurze erste
+  Antwort ohne Beleg oder mit „nicht gefunden“ geht ungesehen zurück. Anlass
+  war „Wie viele Einwohner hat Bremen?“: Beide Wege nannten Zahlen aus dem
+  Gedächtnis des Modells.
+- **Ein kaputter Link** auf eine Pressemitteilung in 2 von 224 Antworten;
+  dagegen steht seither ein Satz in der Regel. Er kam nach den Läufen dazu.
+
+### Was offen bleibt
+
+- **Wartezeit:** Vom Beginn der Antwort bis zum ersten Wort 1,5 s ohne und
+  9,4 s mit Nachschlagen (Median; das langsamste Zehntel über 27 s).
+  Der Rechner war dabei stark belastet, auf Prod ist neu zu messen.
+- **Verluste:** Zwölf Fälle bestehen seltener als heute, elf davon nur in
+  einem der zwei Läufe weniger. In vier der zwölf schlug das Modell gar nicht
+  nach; dort schwankt die Formulierung. In beiden Läufen verloren ist nur
+  `ratssitzung-zuschauen` (Übertragung genannt, das Wort Livestream nicht).
+- **Der Index der Anlagen-Stellen** fehlt auf dev und Prod. Ohne ihn fällt
+  `search_attachments` weg, alles andere läuft.
+
+### Kosten
+
+Rund 1,29 $ über den lokalen Key: zwei volle Läufe 0,76 $, der Rest Piloten,
+die Teilmenge und Proben von Hand.

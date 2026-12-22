@@ -98,8 +98,8 @@ function Verschoben({ reihen }: { reihen: Reihe[] }) {
           <ol>{r.schritte.map((s) => <SchrittZeile key={s.gesagt} s={s} r={r} />)}</ol>
           {r.achse.length > 0 && <Achse r={r} />}
           <p className="mt-3 text-pretty text-meta text-muted-foreground">
-            {r.art === "dates" ? "Balken: von der Ankündigung bis zum genannten Termin." : "Balken: genannte Dauer."}
-            {r.hinweis && <>{" "}{r.hinweis}</>}
+            {r.art === "dates" && "Balken: von der Ankündigung bis zum genannten Termin. "}
+            {r.hinweis}
           </p>
         </div>
       ))}

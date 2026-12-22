@@ -67,3 +67,20 @@ def test_visit_source_keeps_only_the_category():
     c.post("/api/page-views", json={"route": "/", "first": False, "ref_host": "www.bing.com"})
     assert sorted(_rows("SELECT source, route, count FROM visit_sources")) == [
         ("chatgpt", "/", 1), ("google", "/council/decision", 1)]
+
+
+def test_topic_page_counts_guests_and_known_topics_only():
+    """The topic is the one query value that is stored: only for visits
+    without an account, and only when a topic of that slug exists — a foreign
+    browser cannot write a text of its own into the table."""
+    c = TestClient(app, client=("198.51.100.4", 50000))
+    seite = {"route": "/council/thema", "first": True, "ref_host": "www.google.de"}
+    c.post("/api/page-views", json={**seite, "topic": "caecilienbruecke"})
+    c.post("/api/page-views", json={**seite, "topic": "caecilienbruecke", "logged_in": True})
+    c.post("/api/page-views", json={**seite, "topic": "wer-das-liest@example.org"})
+    # The second page and the registration page count for the visit's start.
+    c.post("/api/page-views", json={
+        "route": "/register", "second": True, "entry": "other",
+        "topic_entry": {"topic": "caecilienbruecke", "ref_host": "www.google.de"}})
+    assert _rows("SELECT topic, source, curated, views, continued, signup FROM topic_page_visits") == [
+        ("caecilienbruecke", "google", 1, 1, 1, 1)]

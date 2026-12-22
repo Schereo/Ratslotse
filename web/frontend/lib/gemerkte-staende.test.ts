@@ -96,6 +96,25 @@ describe("qa-zuletzt — was der Fragen-Screen schon wusste", () => {
     expect(q.readExampleOffset()).toBe(5);
   });
 
+  const thema = (id: number, kind: "upcoming" | "decided", session_date: string) => ({
+    topic_id: id, kind, question: `Thema ${id}?`, session_date, committee: "Rat",
+    ksinr: 1, item_number: "Ö 1", decision_id: null,
+  });
+
+  it("zeigt die Themen des einen Kontos nie einem anderen", async () => {
+    const q = await laden();
+    q.storeTopicQuestions(1, [thema(7, "decided", "2026-10-26")]);
+    expect(q.readTopicQuestions(1, "2026-12-21")).toHaveLength(1);
+    expect(q.readTopicQuestions(2, "2026-12-21")).toBeNull();
+  });
+
+  it("kündigt keinen Punkt mehr an, dessen Sitzung vorbei ist", async () => {
+    const q = await laden();
+    q.storeTopicQuestions(1, [thema(1, "upcoming", "2026-12-21"), thema(2, "decided", "2026-10-26")]);
+    expect(q.readTopicQuestions(1, "2026-12-21")?.map((r) => r.topic_id)).toEqual([1, 2]);
+    expect(q.readTopicQuestions(1, "2026-12-22")?.map((r) => r.topic_id)).toEqual([2]);
+  });
+
   it("verträgt kaputten Inhalt und gesperrten Speicher", async () => {
     const q = await laden();
     localStorage.setItem("ratslotse:qa-fragen", "{kein json");

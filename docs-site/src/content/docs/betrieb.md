@@ -998,6 +998,8 @@ Alle Variablen sind optional. Ohne Angabe gilt der Standardwert aus dem Code.
 | `COUNCIL_WATCHER_MODEL` | Themen-Zuordnung des Watchers (`council/watcher.py`) | `openai/gpt-5.6-luna` |
 | `COUNCIL_COMMITTEE_MODEL` | Ausschuss-Zusammenfassungen und Kurzfassungen je Tagesordnungspunkt (`council/committee_summary.py`) | `openai/gpt-6-luna` |
 | `COUNCIL_SESSION_SUMMARY_MODEL` | Lottis Satz zur Sitzung (`council/session_summary.py`) | `openai/gpt-6-luna` |
+| `COUNCIL_SESSION_HIGHLIGHT_MODEL` | Bericht vom Abend einer Ratssitzung, aus dem Live-Transkript: Entwurf je Tagesordnungspunkt und Auswahl der Kurzfassung (`council/session_highlight.py`) | `openai/gpt-6-sol` |
+| `COUNCIL_SESSION_HIGHLIGHT_CHECK_MODEL` | Bericht vom Abend: Faktencheck und Gegenprobe | `openai/gpt-6-sol` |
 | `COUNCIL_LOCATION_MODEL` | Ortsbezüge aus Beschlüssen (`council/locations.py`) | `google/gemini-3.1-flash-lite` |
 | `COUNCIL_WORTBEITRAG_MODEL` | Wortbeiträge aus den Protokollen (`council/wortbeitraege.py`) | `openai/gpt-6-luna` |
 | `COUNCIL_KRITIKER_MODEL` | Prüft jeden Kartentext, bevor er gespeichert wird (`council/kritiker.py`) | `openai/gpt-6-luna` |
@@ -1049,7 +1051,6 @@ gesetzt; wer sie ändert, misst gegen das Gold-Set
 | `COUNCIL_WB_FRAKTION_LABELS` | Deckel auf die Zahl der Fraktions-Töpfe darin; mehr kostet Wartezeit | `20` |
 | `COUNCIL_QA_PLAN_HASH_SALT` | Salz für den Hash, unter dem der Rechercheplan einer Frage protokolliert wird, damit das Log keine Frage im Klartext trägt | leer |
 | `COUNCIL_QA_CACHE` | So viele Frage-Analysen und Suchbegriffe merkt sich „Frag den Rat“ je Prozess, damit wortgleiche Fragen (Beispielfragen, Folgefragen-Chips) keinen zweiten Modellaufruf kosten. `0` schaltet das ab; der Messstand (`scripts/messstand.py`) tut das, damit jeder Lauf seine eigene Analyse rechnet | `256` |
-| `COUNCIL_QA_AGENT` | Nur für Messläufe: Mit `1` darf „Frag den Rat“ vor der Antwort mit Werkzeugen nachschlagen (`council/qa_agent.py`, Agenten-Test vom 21.12.2026). Ohne Strom und ohne sichtbare Schritte; auf keinem Server gesetzt | leer |
 
 ### Vorlagen aufbereiten: Kostengrenzen
 
@@ -1072,6 +1073,7 @@ gesetzt; wer sie ändert, misst gegen das Gold-Set
 | `GLADIA_API_KEY` | Schlüssel für die Streaming-Transkription (`council/stream_stt.py`); leer heißt Audio-Stücke | leer |
 | `GLADIA_REGION` | Region des Transkriptionsdienstes | `eu-west` |
 | `COUNCIL_LIVE_WINDOW_SECONDS` | Takt der Live-Verfolgung beim Streaming | `15` |
+| `COUNCIL_CLAIM_MAX_USD` | Kostengrenze des Live-Faktenchecks in USD je Sitzung (`council/live_claims.py`) | `3` |
 | `COUNCIL_STT_BEHALTEN` | So viele Audio-Stücke je Sitzung bleiben als Referenz für die Transkriptions-Eval erhalten; `0` schaltet das ab | `20` |
 | `RATSLOTSE_STT_AUDIO` | Ablageordner dieser Stücke | unter `data/` |
 

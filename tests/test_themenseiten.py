@@ -366,10 +366,11 @@ def test_upcoming_only_public_points_and_stand_not_in_future(tmp_path, monkeypat
         ]
         # The state line follows the steps: last reached, first open. The
         # approval from Brussels is no council decision — reached by its date.
-        assert view["status_label"] == "EU-Beihilfe genehmigt · Baubeginn geplant für Juli 2027"
+        assert view["status_label"] == "Vorarbeiten begonnen · Baubeginn geplant für Juli 2027"
         assert [(ph["label"], ph["date"]) for ph in view["phasen"] if ph["erreicht"]] == [
             ("Neubau beschlossen", "2024-04-15"), ("Bebauungsplan 831", "2026-04-13"),
             ("Bauvertrag", "2026-06-01"), ("EU-Beihilfe genehmigt", "2026-08-12"),
+            ("Erster Spatenstich", "2026-10-01"),
         ]
         # A fact stands only with its source: the rows whose decision this
         # fixture lacks (company, tenant, plot) are left out, not shown bare.
@@ -378,15 +379,15 @@ def test_upcoming_only_public_points_and_stand_not_in_future(tmp_path, monkeypat
             ("Ausbau", "Rat · 15.04.2024"),
         ]
         # Chapters: sources are numbered in the order the text first cites
-        # them, and only those that are public here — the guarantee, the plot
-        # transfer and the business plan are not in this fixture.
+        # them, and only those that are public here — the guarantee and the plot
+        # transfer are not in this fixture.
         kosten = next(k for k in view["kapitel"] if k["key"] == "kosten")
         assert [(q["nr"], q["label"]) for q in kosten["quellen"]] == [
             (1, "26/0396 · Rat · 01.06.2026"), (2, "Stadt Oldenburg · 08.05.2026"),
-            (3, "26/0944 · Ausschuss für Finanzen · 02.12.2026"), (4, "Stadt Oldenburg · 12.08.2026"),
+            (3, "26/0944 · Ausschuss für Finanzen · 02.12.2026"),
         ]
         zitiert = {z["nr"] for t in kosten["teile"] for x in (*t["stuecke"], *t["zeilen"]) for z in x["quellen"]}
-        assert zitiert == {1, 2, 3, 4}
+        assert zitiert == {1, 2, 3}
         # No marker reaches the page as text.
         assert not [t["text"] for k in view["kapitel"] for t in k["teile"] if "[[" in (t["text"] or "")]
     finally:

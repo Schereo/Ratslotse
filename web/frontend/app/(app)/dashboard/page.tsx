@@ -15,6 +15,7 @@ import { SitzungspauseBanner } from "@/components/sitzungspause-banner";
 import { LiveBanner } from "@/components/live-banner";
 import { FundstueckCard } from "@/components/fundstueck-card";
 import { SeitBesuchWidget } from "@/components/seit-besuch-widget";
+import { SitzungsberichtWidget } from "@/components/sitzungsbericht-widget";
 import { HeuteWidget, HeuteWidgetGrid } from "@/components/heute-widget";
 import { useUltra } from "@/lib/use-ultra";
 import { MeinViertelWidget } from "@/components/mein-viertel-widget";
@@ -243,6 +244,9 @@ export default function DashboardPage() {
             </div>
           </div>}
         </HeuteWidget>
+        {/* Der Bericht vom Abend, in der Woche nach einer Ratssitzung: erst
+            was war, dann die Woche, die kommt. */}
+        <SitzungsberichtWidget size="wide" />
         {!ultra && woche}
         <MeinViertelWidget topics={topicsQuery.data} heuteIso={heuteIso} size="wide" />
         <RecentDecisions size="wide" />

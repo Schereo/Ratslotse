@@ -3327,9 +3327,9 @@ _VIDEO_OUTCOME_DE = {
 _VIDEO_VOTE_DE = {"unanimous": "einstimmig", "majority": "mehrheitlich"}
 
 
-def _video_ergebnis_zeile(v: dict) -> str:
-    nr = v.get("item_number") or "?"
-    titel = " ".join((v.get("title") or "").split())[:140]
+def video_outcome_text(v: dict) -> str:
+    """„angenommen, mehrheitlich, 5 Gegenstimmen" — one provisional result
+    from the broadcast of a council session."""
     erg = _VIDEO_OUTCOME_DE.get(v.get("outcome") or "", v.get("outcome") or "offen")
     details = [erg]
     if v.get("vote"):
@@ -3338,8 +3338,14 @@ def _video_ergebnis_zeile(v: dict) -> str:
         details.append(f"{v['no_votes']} Gegenstimmen")
     if v.get("abstentions") is not None:
         details.append(f"{v['abstentions']} Enthaltungen")
+    return ", ".join(details)
+
+
+def _video_ergebnis_zeile(v: dict) -> str:
+    nr = v.get("item_number") or "?"
+    titel = " ".join((v.get("title") or "").split())[:140]
     kopf = f"  · TOP {nr}: {titel}" if titel else f"  · TOP {nr}"
-    return f"{kopf} — vorläufig: {', '.join(details)}"
+    return f"{kopf} — vorläufig: {video_outcome_text(v)}"
 
 
 def _sitzungen_block(sitzungen: list[dict] | None) -> str:
@@ -7394,6 +7400,9 @@ def screen_block(screen: dict | None) -> str:
                       f"{rein(screen.get('element_text'))[:SCREEN_ELEMENT_MAX]}")
     if screen.get("selection"):
         zeilen.append(f"Markiert: {rein(screen['selection'])[:SCREEN_SELECTION_MAX]}")
+    topic = screen.get("topic") or {}
+    if topic.get("name"):
+        zeilen.append(f"Thema der Seite: {rein(topic['name'])[:200]}")
     ta = screen.get("themenakte") or {}
     if ta.get("title"):
         zeilen.append(f"Themenakte: {rein(ta['title'])[:200]}")
@@ -7441,6 +7450,15 @@ def stelle_block(screen: dict | None) -> str:
             + defuse(str(stelle["text"]))[0] + "\nSTELLE\n")
 
 
+def question_from_decision(screen: dict | None) -> bool:
+    """Was the question built from the decision it carries? True for the start
+    questions about one's own topics (``council/topic_questions.py``): the empty
+    question page is the only one that sends a decision and shows none."""
+    screen = screen or {}
+    return (str(screen.get("route") or "").rstrip("/") == "/fragen"
+            and bool((screen.get("refs") or {}).get("decision_id")))
+
+
 def gegenstand_regel(screen: dict | None) -> str:
     """Der Gegenstand der Seite, beim Namen genannt.
 
@@ -7473,6 +7491,13 @@ def gegenstand_regel(screen: dict | None) -> str:
                 "„Das“, „dieser Punkt“ und „dabei“ meinen ihn, solange die Frage nichts anderes "
                 "nennt. Frühere Beschlüsse zu derselben Sache darfst du nennen, aber nicht an "
                 "seiner Stelle; ist er noch nicht entschieden, sag das.\n"
+                # A coming item IS the next consultation. Without saying so the
+                # answer to "Was steht als Nächstes an?" opened with "Dazu habe
+                # ich nichts gefunden" about the very item it was asked for
+                # (21.12.2026; items without a template number are in no other list).
+                + ("Seine Sitzung ist heute oder steht noch bevor: Dieser Punkt IST die nächste Beratung. Auf die "
+                   "Frage, was ansteht, nenne im ersten Satz ihn, das Gremium und das Datum.\n"
+                   if str(punkt.get("session_date") or "") >= date.today().isoformat() else "")
                 + _dossier_block(punkt.get("dossier_lines")))
     if not (titel and decision_id):
         ta = screen.get("themenakte") or {}
@@ -7481,12 +7506,26 @@ def gegenstand_regel(screen: dict | None) -> str:
                     f"„{str(ta['title'])[:200]}“. Rückbezüge wie „das“, „der Bau“, „das Projekt“, "
                     "„dabei“ oder „wer hat dagegen gestimmt?“ meinen diese Themenakte, solange die "
                     "Frage nichts anderes nennt.\n")
+        topic = screen.get("topic") or {}
+        if topic.get("name"):
+            return (f"\nDER GEGENSTAND DER SEITE: Die Person befindet sich auf der Themenseite "
+                    f"„{str(topic['name'])[:200]}“. „Hier“, „das“ und „dort“ meinen dieses Thema, "
+                    "solange die Frage nichts anderes nennt.\n")
         return ""
     return (f"\nDER GEGENSTAND DER SEITE: Die Person hat den Beschluss "
             f"„{titel[:200]}“ (Nr. {decision_id}) vor sich. „Das“, „dieser "
             "Beschluss“ und „dabei“ meinen ihn, solange die Frage nichts "
             "anderes nennt; er steht im Kontext an erster Stelle. Andere "
-            "Vorgänge darfst du nennen, aber nicht an seiner Stelle.\n")
+            "Vorgänge darfst du nennen, aber nicht an seiner Stelle.\n"
+            # From the empty question page: the question was built from this
+            # decision and its line shows the date (``topic_questions``).
+            # Without this, "Grundsteuer: Was wurde zuletzt beschlossen?"
+            # opened with December 2025 under a line that said 26.10.2026.
+            + (f"Die Frage ist aus diesem Beschluss gebildet ({screen.get('decision_when') or ''}, "
+               f"{'abgelehnt' if screen.get('decision_outcome') == 'rejected' else 'angenommen'}): "
+               "Er ist der jüngste zu ihrem Thema, und eine Ablehnung zählt als Beschluss. Der erste "
+               "Satz nennt ihn, mit Gremium, Datum und Ergebnis. Früheres kommt danach.\n"
+               if question_from_decision(screen) else ""))
 
 
 def screen_decision(store, screen: dict | None) -> dict | None:
@@ -7534,6 +7573,9 @@ def seiten_gegenstand(store, screen: dict | None) -> str | None:
     ta = screen.get("themenakte") or {}
     if ta.get("title"):
         return f"Themenakte „{str(ta['title'])[:200]}“{zusatz}"
+    topic = screen.get("topic") or {}
+    if topic.get("name"):
+        return f"Themenseite „{str(topic['name'])[:200]}“{zusatz}"
     return zusatz.removeprefix(" — ") or None
 
 
@@ -7835,8 +7877,11 @@ def _bisher_block(bisher: str | None) -> str:
     """Die zu vereinfachende Antwort — oder ein ehrlicher Hinweis, dass keine
     vorliegt. Ältere App-Versionen schicken sie nicht mit (das Feld gibt es erst
     seit dieser Runde); dann schreibt das Modell die einfache Fassung direkt aus
-    den Beschlüssen, statt mit einem leeren Zitat-Block zu hantieren."""
-    text = " ".join((bisher or "").split())
+    den Beschlüssen, statt mit einem leeren Zitat-Block zu hantieren.
+
+    Marker auf Anlagen (``[A1]``) fallen weg: Diese Runde bringt ihre Anlagen
+    nicht mit, der Marker zeigte auf nichts oder auf eine fremde."""
+    text = re.sub(r"\s*\[A\d+\]", "", " ".join((bisher or "").split()))
     if not text:
         return ("\nEs liegt keine frühere Antwort vor: Beantworte die Frage unten direkt "
                 "in klarer Alltagssprache, nach denselben Regeln.\n\n")
@@ -7986,8 +8031,9 @@ def answer_stream(question: str, candidates: list[dict], model: str = MODEL, typ
     UI can render the answer as it is written. Citation resolution is the caller's
     job once the full text is assembled (see resolve_citations).
 
-    ``nachschlagen``: the measuring variant with tools (``council/qa_agent.py``)
-    takes the place of the model call — same prompt, same model."""
+    ``nachschlagen``: the tool loop (``council/qa_agent.py``, flag
+    ``frag-nachschlagen``) takes the place of the model call — same prompt,
+    same model. It also yields events between the text (steps, new sources)."""
     messages, extra = _answer_messages(question, candidates, typ, model, presse, verlauf,
                                        haushalt, debatten, anlagen, gross, steckbriefe, duenn, eng,
                                        taxes, tax_capacity, geld, sitzungen, ort,

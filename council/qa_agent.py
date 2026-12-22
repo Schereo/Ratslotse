@@ -1,53 +1,81 @@
-"""Measuring variant: "Frag den Rat" may look things up before it answers.
+"""Look things up before answering — the tool loop of "Frag den Rat".
 
-**Why.** The quick answer is one shot: analyse, search, put about 30 excerpts
-into one prompt, write. Nothing holds the question against what was found.
-Where the first search misses (a budget figure in the preface of the draft,
+**Why.** The quick answer was one shot: analyse, search, put about 30 excerpts
+into one prompt, write. Nothing held the question against what was found.
+Where the first search missed (a budget figure in the preface of the draft,
 the committees of one councillor, the newest station of a matter), the answer
-says "dazu habe ich nichts gefunden" although the holdings carry it. An agent
-could search again with other words, read one document in full and follow the
-matter. Whether that helps, and whether the loop or a larger model makes the
-difference, is a question to measure before anything is built. Measured on
-21.12.2026 (``docs/gold-messbuch.md``, "Agenten-Test"): on 85 reader cases
-today's path passes 58 / 56, with GPT-6.2 Sol 61, this loop with today's
-model 65 / 60, this loop with Sol 68 of 84.
+said "dazu habe ich nichts gefunden" although the holdings carry it. Measured
+on 22.12.2026 (``docs/gold-messbuch.md``, "Nachschlagen als Produktweg"): 63
+and 64 of 85 reader cases passed instead of 58 and 56, for 0.29 instead of
+0.18 cents per answer.
 
-**What this is.** The same first context and the same answer prompt as the
-one shot (``qa._answer_messages``), plus a set of tools and one paragraph of
-rules. The model answers at once when the context is enough; otherwise it
-looks things up and then writes the answer itself — who reads, writes (the
-notes of a second model hurt the deep report, 29.11.2026). The tools are the
-ones the house already has: the searches of the deep research loop
-(``research_agent.Tools``) and the budget lookups of the MCP server
-(``mcp_tools``), plus reading one decision with its template and one
-attachment in full.
+**What it does.** The same first context and the same answer prompt as the one
+shot (``qa._answer_messages``), plus tools and one paragraph of rules
+(:data:`RULE`). The model answers at once when the context is enough;
+otherwise it looks things up and then writes the answer itself — who reads,
+writes (the notes of a second model hurt the deep report, 29.11.2026).
 
-**What this is not.** Product code. It only runs with ``COUNCIL_QA_AGENT=1``
-in the environment of a measuring backend (``scripts/messstand.py``), streams
-nothing while it works and shows no steps. No server sets the variable.
+**The tools** are the ones the house already has: the searches of the deep
+research loop (``research_agent.Tools``), the budget lookups of ``mcp_tools``,
+one decision, one template or one attachment in full, the committee seats —
+and two for what the first search does not reach:
+
+- ``search_open_templates``: templates of recent and coming sessions that have
+  no minuted decision yet, searched in title AND text;
+- ``search_attachments``: passages in the whole text of the attachments, only
+  where the index is built (``attachment_passages``, flag ``anlagen-stellen``).
+
+**What the caller gets** (:func:`lookup` → a generator of strings and events):
+:class:`Step` frames for the search trail, one :class:`Found` with the new
+sources before the first word of the answer, then the answer as it is
+written. :class:`Discard` takes back text that turned out to be a remark
+before another tool call. If a model call fails, the exception goes to the
+caller — the router then writes the one-shot answer, as it always did.
 """
 from __future__ import annotations
 
 import json
 import logging
-import os
+import math
+import re
+import time
 from collections.abc import Callable, Iterator
+from dataclasses import dataclass, field
+from datetime import date
 from typing import Any
 
-from council import mcp_tools, research_agent
-from kern import llm
+from council import mcp_tools, research_agent, ris
+from council import search_trail as trail
+from council.kontaktdaten import maskieren
+from kern import features, llm
 from kern.foreign_text import defuse
 
 _log = logging.getLogger(__name__)
 
-AKTIV_ENV = "COUNCIL_QA_AGENT"
 #: Model calls including the one that writes the answer, and tool calls in
 #: total. The last round offers no tools — the loop always ends in an answer.
 MAX_ROUNDS = 5
 MAX_CALLS = 8
+#: Seconds after which no further tool call is offered: someone is waiting.
+LOOKUP_S = 40.0
 #: Characters of one tool result the model gets to read.
 RESULT_MAX = 6000
 READ_MAX = 9000
+#: Characters held back per round before they count as the answer. A remark
+#: before a tool call ("Ich sehe im Haushalt nach.") is shorter and never shows.
+HOLD = 160
+#: The first round holds more: :func:`_unfounded` has to see it before anyone reads it.
+HOLD_FIRST = 320
+#: How far back an unminuted session may lie. Minutes take one to two months;
+#: before the summer break and at the turn of the year longer.
+OPEN_DAYS_BACK = 120
+OPEN_HITS = 6
+#: Closeness of meaning that counts as a hit without a single common word.
+OPEN_SIMILAR = 0.62
+#: Passages from attachments per search, and how far below the best a newer
+#: document may score and still go first.
+PASSAGES = 5
+PASSAGE_SLACK = 1.5
 
 RULE = """
 
@@ -60,19 +88,47 @@ Du hast Werkzeuge, mit denen du im Ratsarchiv und im Haushalt nachsehen kannst. 
    - Was in einer Sitzung dran war: `read_session` zeigt die ganze Tagesordnung.
    - Listen und Aufzählungen („welche …“, „was hat … bisher …“, „alle …“): Suche mit zwei verschiedenen Formulierungen, die Liste oben ist selten vollständig.
    - Geld im Haushalt (Personal, Zuschüsse, Schulden, Zinsen, Steuern, Gebühren): Sieh im jüngsten Haushaltsentwurf nach, nicht nur im letzten Jahresabschluss — `budget_document` mit `kind="preface_figures"` (Eckdaten des Vorberichts über die Jahre) und `budget_search`.
+   - Was gerade ansteht oder sich ändern soll (Preise und Gebühren ab dem nächsten Jahr, Kürzungen, Anträge der Fraktionen, neue Vorhaben): `search_open_templates` — was in den letzten Wochen beraten wurde, steht noch in keinem Beschluss oben.
    - Der aktuelle Stand eines Vorhabens: die jüngsten Pressemitteilungen (`search_press`, dann `read_press`) und `follow_matter`.
    - Wer in welchem Gremium sitzt: `committee_seats`.
-4. Höchstens {max_calls} Aufrufe. Mehrere unabhängige Aufrufe in einer Runde sind erlaubt.
-5. Schreibe dann die Antwort nach allen Regeln oben, in derselben Form und Länge wie ohne Werkzeuge. Was du nachgeschlagen hast, belegst du mit der Kennung aus dem Ergebnis des Werkzeugs (Beschlüsse mit [Zahl]). Schreibe nicht, dass oder wie du gesucht hast. Bleibt etwas trotz Suche offen, sage das in einem Satz.
+{attachments}4. Höchstens {max_calls} Aufrufe. Mehrere unabhängige Aufrufe in einer Runde sind erlaubt.
+5. Schreibe dann die Antwort nach allen Regeln oben, in derselben Form und Länge wie ohne Werkzeuge. In die Antwort kommt nur, was in den Unterlagen oben oder im Ergebnis eines Werkzeugs steht — nie dein eigenes Wissen, auch wenn du die Antwort kennst. Nimm vom Nachgeschlagenen nur auf, was die FRAGE beantwortet; was die Unterlagen oben schon beantworten, bleibt der Kern. Ändert sich ein Preis, eine Gebühr oder eine Regel, nenne bisher, künftig und ab wann. Findest du trotz Suche nichts zur Sache, sage genau das in einem Satz und zähle keine verwandten Treffer auf.
+6. Was du nachgeschlagen hast, belegst du mit dem Marker aus dem Ergebnis des Werkzeugs: Beschlüsse mit [Zahl]; Vorlagen ohne Beschluss, Anlagen, Haushaltsunterlagen und Gremienseiten mit ihrem [A1], [A2] …. Eine Pressemitteilung nennst du im Satz mit ihrem Datum, ohne Klammern und ohne Link. Kennungen von Anlagen, Wortbeiträgen und Meldungen schreibst du nie in die Antwort. Schreibe nicht, dass oder wie du gesucht hast.
 """
+
+#: The line of :data:`RULE` for the passage search — only where it is offered.
+RULE_ATTACHMENTS = (
+    "   - Zuschüsse an einzelne Betriebe, Vereine und Träger, Entgelte, Entschädigungen, Regeln aus "
+    "Satzungen, Zahlen und Begründungen aus Gutachten: `search_attachments`, mit dem Jahr der "
+    "jüngsten Fassung oder des jüngsten Entwurfs — bei Geld zusätzlich zu `budget_search`.\n")
+
+#: An answer that opens with a gap. Missing minutes are a fact, not a gap.
+_MISS = re.compile(
+    r"\b(?:nicht|nichts|keine?[nrs]?\b[^.\n]{0,80}) gefunden\b"
+    r"|\bnenn(?:t|en)\b[^.\n]{0,60}\b(?:nicht|keine?[nrs]?)\b"
+    r"|\bgeht\b[^.\n]{0,80}\bnicht hervor\b", re.I)
+#: A marker of a source: ``[20929]`` or ``[A1]``.
+_MARKER = re.compile(r"\[A?\d+\]")
+_LOOK_FIRST = (
+    "Deine Antwort nennt eine Lücke oder hat keinen Beleg, und du hast noch nicht nachgesehen. "
+    "Sieh jetzt mit den Werkzeugen nach. Schreibe die Antwort erst danach und nur aus dem, was "
+    "du belegen kannst. Findest du nichts, sage, dass du dazu nichts gefunden hast.")
+
+
+def _unfounded(text: str) -> bool:
+    """A first answer that must not go out before anything was looked up: it
+    names a gap, or it is short and carries no source at all (on 22.12.2026
+    the model gave the population of Bremen from memory). The text is dropped
+    unseen, and the next round has to use a tool."""
+    return bool(_MISS.search(text)) or (len(text) < HOLD_FIRST and not _MARKER.search(text))
 
 #: The searches of the deep research loop that the quick answer may use too.
 _FROM_RESEARCH = ("search_decisions", "search_speeches", "search_press", "read_press",
                   "read_session", "follow_matter", "read_debate")
-#: Budget lookups, taken as they are from the MCP server.
+#: Budget lookups, taken as they are from ``mcp_tools``.
 _FROM_MCP = ("budget_search", "budget_series", "budget_document")
 
-_OWN = {
+_OWN: dict[str, tuple[str, dict, list[str]]] = {
     "read_decision": (
         "Liest EINEN Beschluss ganz: Beschlusstext, Ergebnis und Abstimmung, dazu die Vorlage "
         "(Beschlussvorschlag, finanzielle Auswirkungen, Sachverhalt) und die Liste ihrer Anlagen "
@@ -81,11 +137,34 @@ _OWN = {
         {"decision_id": {"type": "integer",
                          "description": "Die Kennung des Beschlusses in eckigen Klammern."}},
         ["decision_id"]),
+    "search_open_templates": (
+        "Sucht in den Vorlagen und Anträgen der letzten vier Monate und der kommenden Sitzungen, "
+        "zu denen noch KEIN Beschluss vorliegt — in Titel und ganzem Text. Diese Vorlagen findet "
+        "`search_decisions` nicht. Das richtige Werkzeug für alles, was gerade beraten wird: neue "
+        "Preise und Gebühren, der nächste Haushalt, Anträge der Fraktionen, laufende Vorhaben. "
+        "`question`: eine eigenständige Suchfrage; `terms`: 3–8 Begriffe in der Sprache der "
+        "Vorlagen, auch das Gremium.",
+        {"question": {"type": "string"}, "terms": {"type": "string"}},
+        ["question", "terms"]),
+    "read_template": (
+        "Liest EINE Vorlage ganz (Beschlussvorschlag, finanzielle Auswirkungen, Sachverhalt, "
+        "Beratungsfolge, Liste der Anlagen mit Kennung) — auch ohne Beschluss. "
+        "`template_number`: z. B. „26/0871“. Mit `keywords` kommen bei langen Vorlagen die "
+        "Stellen, an denen die Stichwörter stehen.",
+        {"template_number": {"type": "string"}, "keywords": {"type": "string"}},
+        ["template_number"]),
+    "search_attachments": (
+        "Sucht Stellen im ganzen Text aller Anlagen (Gutachten, Berichte zum Haushaltsentwurf, "
+        "Änderungslisten, Satzungen, Tabellen) — für Zahlen, Begründungen und Einzelheiten, die "
+        "nur dort stehen. `question`: eine eigenständige Suchfrage in der Sprache der Unterlagen, "
+        "mit Jahr, wenn es darauf ankommt.",
+        {"question": {"type": "string"}},
+        ["question"]),
     "read_attachment": (
         "Liest eine Anlage (Gutachten, Bericht, Tabelle, Satzung, Vorbericht). `attachment_id`: "
-        "die Kennung aus der Anlagenliste von `read_decision`. Mit `keywords` kommen die Stellen, "
-        "an denen die Stichwörter stehen; ohne sie der Anfang, mit `offset` der Text ab dieser "
-        "Stelle.",
+        "die Kennung aus der Anlagenliste oder einer gefundenen Stelle. Mit `keywords` kommen die "
+        "Stellen, an denen die Stichwörter stehen; ohne sie der Anfang, mit `offset` der Text ab "
+        "dieser Stelle.",
         {"attachment_id": {"type": "integer"}, "keywords": {"type": "string"},
          "offset": {"type": "integer", "minimum": 0}},
         ["attachment_id"]),
@@ -98,14 +177,86 @@ _OWN = {
         []),
 }
 
+#: What the person waiting reads per call — infinitives like the rest of the
+#: search trail, built here and not by the model. The second value names the
+#: argument quoted behind it.
+_STEPS: dict[str, tuple[str, str]] = {
+    "search_decisions": ("Beschlüsse nachsuchen", "terms"),
+    "search_speeches": ("Wortbeiträge nachsuchen", "terms"),
+    "search_press": ("Pressemitteilungen nachsuchen", "terms"),
+    "read_press": ("Pressemitteilungen lesen", ""),
+    "read_session": ("Tagesordnung nachschlagen", "session"),
+    "follow_matter": ("Den Vorgang bis heute verfolgen", ""),
+    "read_debate": ("Die Aussprache nachlesen", ""),
+    "read_decision": ("Beschluss und Vorlage lesen", ""),
+    "search_open_templates": ("Neue Vorlagen durchsuchen", "terms"),
+    "read_template": ("Vorlage lesen", "template_number"),
+    "search_attachments": ("In Anlagen nachsuchen", "question"),
+    "read_attachment": ("In einer Anlage nachlesen", "keywords"),
+    "committee_seats": ("Besetzung der Gremien nachsehen", ""),
+    "budget_search": ("Im Haushalt nachsehen", "query"),
+    "budget_series": ("Haushaltszahlen über die Jahre ansehen", ""),
+    "budget_document": ("Haushaltsunterlagen lesen", ""),
+}
 
-def aktiv() -> bool:
-    return os.environ.get(AKTIV_ENV, "").strip() == "1"
+
+# --------------------------------------------------------------------------- #
+# Events
+# --------------------------------------------------------------------------- #
+
+@dataclass(frozen=True)
+class Step:
+    """One frame of the search trail (``search_trail.start`` / ``result``)."""
+
+    frame: dict[str, Any]
 
 
-def schemas() -> list[dict]:
-    out = [w for w in research_agent.schemas() if w["function"]["name"] in _FROM_RESEARCH]
+@dataclass(frozen=True)
+class Found:
+    """The sources the tools brought in — sent once, before the answer.
+
+    ``attachments`` are finished source rows with their marker number ``nr``:
+    attachments, templates without a decision, budget documents. ``direct``: a document was
+    read or a figure looked up, not just another list searched."""
+
+    decisions: list[dict]
+    speeches: list[dict]
+    press: list[dict]
+    attachments: list[dict]
+    direct: bool
+
+
+@dataclass(frozen=True)
+class Discard:
+    """The text sent so far was a remark before another tool call."""
+
+
+def active(*, simplify: bool = False, latest_place: bool = False, outside: bool = False) -> bool:
+    """Does this question get the loop? Not when an existing answer is only
+    reworded, when the answer is built without a model ("zuletzt beschlossen"
+    at a place), or when the question is not one for the council archive."""
+    return features.an("frag-nachschlagen") and not (simplify or latest_place or outside)
+
+
+# --------------------------------------------------------------------------- #
+# Tools
+# --------------------------------------------------------------------------- #
+
+def schemas(attachment_search: bool = False) -> list[dict]:
+    out = []
+    for w in research_agent.schemas():
+        fn = w["function"]
+        if fn["name"] not in _FROM_RESEARCH:
+            continue
+        # ``why`` is the research's sentence for the person waiting; here the
+        # step text is built from the call itself.
+        params = fn["parameters"]
+        out.append({"type": "function", "function": {**fn, "parameters": {
+            **params, "properties": {k: v for k, v in params["properties"].items() if k != "why"},
+            "required": [k for k in params["required"] if k != "why"]}}})
     for name, (text, props, required) in _OWN.items():
+        if name == "search_attachments" and not attachment_search:
+            continue
         out.append({"type": "function", "function": {
             "name": name, "description": text,
             "parameters": {"type": "object", "properties": props, "required": required}}})
@@ -116,218 +267,533 @@ def schemas() -> list[dict]:
     return out
 
 
-def _dicht(text: str) -> str:
-    """The MCP tools answer in indented JSON — a third of it is white space."""
+def _dense(text: str) -> str:
+    """The ``mcp_tools`` answer in indented JSON — a third of it is white space."""
     try:
         return json.dumps(json.loads(text), ensure_ascii=False, separators=(",", ":"))
     except ValueError:
         return text
 
 
-class Tools(research_agent.Tools):
-    """The research tools, plus reading in full and the budget."""
+def _step_text(name: str, args: dict) -> str:
+    text, key = _STEPS.get(name, (name, ""))
+    value = str(args.get("speaker") or args.get(key) or "") if key else ""
+    value = trail._short(value.replace("„", "").replace("“", "").strip(" ?"))  # noqa: SLF001
+    if not value:
+        return text
+    return f"{text}: {value}" if name in ("read_session", "read_template") else f"{text}: „{value}“"
 
-    def __init__(self, store: Any, pool: research_agent.Pool, question: str) -> None:
-        super().__init__(store, pool, question)
-        #: Attachments read in full — ``{"template_number", "label"}`` each.
-        self.read: list[dict] = []
+
+class Tools(research_agent.Tools):
+    """The research tools, plus reading in full, templates without a decision,
+    passages of the attachments, the committees and the budget."""
+
+    def __init__(self, store: Any, pool: research_agent.Pool, question: str,
+                 attachments: list[dict] | None = None, templates: list[dict] | None = None,
+                 emb: Any = None) -> None:
+        super().__init__(store, pool, question, emb)
+        #: Source rows with a marker that came in through the tools.
+        self.sources: list[dict] = []
+        self.direct = False
+        # Markers that already stand in the prompt keep their number.
+        self._marks: dict[tuple[str, str], int] = {}
+        for a in attachments or []:
+            if a.get("nr") and a.get("document_id"):
+                self._marks[("attachment", str(a["document_id"]))] = int(a["nr"])
+        for v in templates or []:
+            if v.get("nr") and v.get("template_number"):
+                self._marks[("template", str(v["template_number"]))] = int(v["nr"])
+        self._next = max([0, *(int(x.get("nr") or 0) for x in [*(attachments or []), *(templates or [])])]) + 1
+        self._open: dict[str, dict] | None = None
+        #: Marker number → attachment, for a model that names the marker
+        #: where the tool wants the document number.
+        self._documents: dict[int, int] = {
+            int(a["nr"]): int(a["document_id"]) for a in attachments or []
+            if a.get("nr") and a.get("document_id")}
+
+    # ---- markers ------------------------------------------------------------
+
+    def _mark(self, kind: str, key: Any, row: dict) -> int:
+        """The marker number of a source; a new one is added to the sources.
+        One marker per document: two passages of one report are one card."""
+        slot = (kind, str(key))
+        if slot not in self._marks:
+            self._marks[slot] = self._next
+            self.sources.append({**row, "nr": self._next})
+            self._next += 1
+        return self._marks[slot]
+
+    def _mark_template(self, v: dict) -> int:
+        nr = str(v["template_number"])
+        where = " · ".join(x for x in (
+            str(v.get("committee") or ""),
+            f"Sitzung am {research_agent._de(v['session_date'])}" if v.get("session_date") else "",  # noqa: SLF001
+        ) if x)
+        return self._mark("template", nr, {
+            "label": " ".join(str(v.get("title") or f"Vorlage {nr}").split())[:200],
+            "url": ris.template_url(int(v["kvonr"])) if v.get("kvonr") else None,
+            "template_number": nr, "template_title": None,
+            "citation": f"{where} — noch ohne Protokoll" if where else "Vorlage, noch ohne Beschluss"})
+
+    # ---- decisions ----------------------------------------------------------
 
     def read_decision(self, decision_id: Any = None, **_: Any) -> tuple[str, str]:
         c = research_agent._candidate(self.store, self.pool, decision_id)  # noqa: SLF001
         if c is None:
             return (f"Den Beschluss {decision_id} gibt es nicht.", "nichts gefunden")
-        teile = ["BESCHLUSS:\n" + _dicht(mcp_tools.get_decision(self.store, {"decision_id": c["id"]}, ""))]
+        parts = ["BESCHLUSS:\n" + _dense(mcp_tools.get_decision(self.store, {"decision_id": c["id"]}, ""))]
         nr = str(c.get("template_number") or "").strip()
         if nr:
-            try:
-                vorlage = json.loads(mcp_tools.get_template(self.store, {"template_number": nr}, ""))
-                vorlage.pop("dossier", None)
-                voll = vorlage.get("full_text") or ""
-                if len(voll) > READ_MAX - 2500:
-                    vorlage["full_text"] = voll[:READ_MAX - 2500] + " …"
-                teile.append("VORLAGE:\n" + json.dumps(vorlage, ensure_ascii=False,
-                                                        separators=(",", ":")))
-            except mcp_tools.ToolError:
-                pass
+            template = self._template_json(nr)
+            if template:
+                parts.append("VORLAGE:\n" + template)
         if all(c["id"] != x["id"] for x in self.pool.candidates):
             self.pool.candidates.append(c)
-        return "\n\n".join(teile), f"Beschluss {c['id']} ganz gelesen"
+        self.direct = True
+        return "\n\n".join(parts), trail._short(str(c.get("title") or ""), 90)  # noqa: SLF001
+
+    # ---- templates without a decision -----------------------------------------
+
+    def _open_templates(self) -> dict[str, dict]:
+        if self._open is None:
+            self._open = {r["template_number"].strip(): r for r in
+                          self.store.aktuelle_vorlagen_ohne_beschluss(days_back=OPEN_DAYS_BACK)
+                          if (r.get("template_number") or "").strip()}
+        return self._open
+
+    def _outcome(self, v: dict) -> str:
+        """What is known about the outcome of an unminuted item. "Nicht
+        bekannt" for all of them was wrong: the broadcast of the council
+        session often has it, a press release sometimes (the waste fees of
+        30.11.2026 were decided, and the answer said they were not)."""
+        from council import livetracker, qa
+
+        day = str(v.get("session_date") or "")
+        if not day:
+            return "kein ausgewerteter Beschluss im Bestand, das Ergebnis ist offen"
+        if day > date.today().isoformat():
+            return "steht erst zur Beratung an, noch nicht entschieden"
+        item = livetracker.norm_top(v.get("item_number"))
+        for r in self.store.get_video_results(int(v["ksinr"])) if v.get("ksinr") and item else []:
+            if livetracker.norm_top(r.get("item_number")) == item:
+                return (f"ERGEBNIS laut Übertragung der Sitzung: {qa.video_outcome_text(r)} "
+                        "(vorläufig, das Protokoll fehlt noch)")
+        return ("Sitzung war schon, das Protokoll fehlt noch: Das Ergebnis kann in einer "
+                "Pressemitteilung stehen (`search_press`), sonst ist es offen")
+
+    def search_open_templates(self, question: str = "", terms: str = "", **_: Any) -> tuple[str, str]:
+        from council import qa, vorlagen
+
+        rows = self._open_templates()
+        texts = self.store.vorlage_texts_for(list(rows)) if rows else {}
+        ranked = rank_open_templates(rows, texts, question or self.question, terms,
+                                     self._similar_templates(question or self.question))[:OPEN_HITS]
+        if not ranked:
+            return ("Dazu gibt es keine neue Vorlage.", "nichts gefunden")
+        lines = []
+        for i, nr in enumerate(ranked):
+            v = rows[nr]
+            plain = vorlagen.excerpt(maskieren(texts.get(nr)), None)
+            passage = qa.fundstelle(plain, question or self.question, terms,
+                                    breite=1100 if i < 2 else 420, saetze=6 if i < 2 else 2)
+            lines.append(f"[A{self._mark_template(v)}] Vorlage {nr} · {v.get('committee') or '?'}, "
+                         f"Sitzung am {research_agent._de(v.get('session_date'))} · "  # noqa: SLF001
+                         f"{v.get('kind') or 'Vorlage'} · {' '.join(str(v.get('title') or '').split())[:200]}"
+                         f"\n  STAND: {self._outcome(v)}\n  {passage or plain[:350]}")
+        self.direct = True
+        return ("NEUE VORLAGEN, ZU DENEN DAS PROTOKOLL FEHLT (was über das Ergebnis bekannt ist, sagt "
+                "STAND; ganz lesen mit `read_template`):\n" + "\n".join(lines),
+                f"{research_agent._plural(len(ranked), 'Vorlage', 'Vorlagen')}: "  # noqa: SLF001
+                + " · ".join(trail._short(str(rows[nr].get("title") or "")) for nr in ranked[:2]))  # noqa: SLF001
+
+    def _similar_templates(self, question: str) -> dict[str, float]:
+        """Closeness in meaning, for a question that uses none of the
+        template's words. Empty where the index is not built."""
+        try:
+            hits = self.emb.search_vorlagen(self.store, self.emb.embed([question])[0],
+                                            top_k=400, min_score=0.45)
+        except Exception:  # noqa: BLE001 — the words alone still find most of it
+            _log.warning("qa_agent: template vectors failed", exc_info=True)
+            return {}
+        return {nr: score for nr, score, _text in hits}
+
+    def _template_json(self, number: str, keywords: str = "") -> str:
+        from council import qa
+
+        try:
+            v = json.loads(mcp_tools.get_template(self.store, {"template_number": number}, ""))
+        except mcp_tools.ToolError:
+            return ""
+        v.pop("dossier", None)
+        full = maskieren(v.get("full_text"))
+        room = READ_MAX - 2500
+        if len(full) > room:
+            passage = qa.fundstelle(full, keywords, keywords, breite=room, saetze=14) if keywords else ""
+            full = passage or full[:room] + " …"
+        v["full_text"] = full or None
+        return json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+
+    def read_template(self, template_number: str = "", keywords: str = "", **_: Any) -> tuple[str, str]:
+        found = re.search(r"\d{2}/\d{3,4}(?:/\d{1,2})?", str(template_number or ""))
+        text = self._template_json(found.group(0), keywords) if found else ""
+        if not found or not text:
+            return (f"Keine Vorlage „{template_number}“ im Bestand.", "nichts gefunden")
+        nr = str(json.loads(text).get("template_number") or found.group(0))
+        self.direct = True
+        parts = []
+        ids = self.store.find_decision_ids(template_number=nr)[:6]
+        if ids:
+            rows = self.store.get_decisions_by_ids(ids)
+            have = {c["id"] for c in self.pool.candidates}
+            self.pool.candidates.extend(c for c in rows if c["id"] not in have)
+            parts.append("BESCHLÜSSE ZU DIESER VORLAGE:\n"
+                         + "\n".join(research_agent.decision_line(c) for c in rows))
+        if not ids or nr in self._open_templates():
+            v = self._open_templates().get(nr) or self.store.get_vorlage_by_nr(nr) or {}
+            mark = self._mark_template({**v, "template_number": nr})
+            where = (f"{v.get('committee') or '?'} am {research_agent._de(v['session_date'])}: "  # noqa: SLF001
+                     if v.get("session_date") else "")
+            parts.append(f"MARKER DIESER VORLAGE: [A{mark}]. STAND: {where}{self._outcome(v)}.")
+        parts.append("BERATUNGSFOLGE:\n" + _dense(
+            mcp_tools.get_template_history(self.store, {"template_number": nr}, "")))
+        parts.append("VORLAGE:\n" + text)
+        return "\n\n".join(parts), trail._short(str(json.loads(text).get("title") or ""), 90)  # noqa: SLF001
+
+    # ---- attachments ----------------------------------------------------------
+
+    def search_attachments(self, question: str = "", **_: Any) -> tuple[str, str]:
+        from council import attachment_passages as ap
+
+        wanted = question or self.question
+        rows = ap.attachment_rows(self.store, newest_first(
+            ap.search(self.store, wanted, k=12, docs=16, min_relevance=ap.MIN_RELEVANCE), wanted))
+        if not rows:
+            return ("Dazu steht in den Anlagen nichts.", "nichts gefunden")
+        self.direct = True
+        lines = []
+        for r in rows:
+            label = str(r["label"]).split(" | ")[-1]
+            mark = self._mark("attachment", r["document_id"], {**r, "label": label})
+            self._documents[mark] = int(r["document_id"])
+            lines.append(f"[A{mark}] Anlage {r['document_id']} zur Vorlage {r.get('template_number')} "
+                         f"„{r.get('template_title') or ''}“ · {r['label']}:\n{r['citation']}")
+        documents = list(dict.fromkeys(str(r["label"]).split(" | ")[-1] for r in rows))
+        return ("STELLEN AUS ANLAGEN (neueste Vorlage zuerst — die ersten zwei Ziffern der Nummer sind "
+                "das Jahr, eine ältere Fassung gilt meist nicht mehr; weiterlesen mit "
+                "`read_attachment` und der Zahl hinter „Anlage“):\n" + "\n\n".join(lines),
+                f"{research_agent._plural(len(rows), 'Stelle', 'Stellen')}: "  # noqa: SLF001
+                + " · ".join(trail._short(d) for d in documents[:2]))  # noqa: SLF001
 
     def read_attachment(self, attachment_id: Any = None, keywords: str = "", offset: Any = 0,
                         **_: Any) -> tuple[str, str]:
         from council import qa
 
         try:
-            did = int(attachment_id)
-        except (TypeError, ValueError):
+            did = int(str(attachment_id).strip("[]A "))
+        except ValueError:
             return ("attachment_id fehlt.", "nichts gefunden")
-        # Only what the holdings already carry: a measuring run does not fetch
-        # PDFs from the council information system.
-        row = self.store._conn.execute(  # noqa: SLF001 — measuring variant, read only
-            "SELECT a.label, a.raw_text, a.n_pages, t.template_number FROM council_attachments a "
-            "LEFT JOIN council_templates t ON t.kvonr = a.kvonr WHERE a.document_id = ?",
-            (did,)).fetchone()
-        if not row:
-            return (f"Keine Anlage mit der Kennung {did}.", "nichts gefunden")
-        label, text, pages, nr = tuple(row)
-        text = mcp_tools._sauber(mcp_tools._volltext(text))  # noqa: SLF001
-        if not text:
-            return ("Diese Anlage hat keinen lesbaren Text.", "kein Text")
-        self.read.append({"template_number": nr, "label": label})
-        kopf = f"ANLAGE {did} „{label}“ (Vorlage {nr}, {pages or '?'} Seiten, {len(text)} Zeichen)"
+        did = self._documents.get(did, did)
+        # Only what the holdings already carry — nobody waits for a download.
+        a = self.store.readable_attachment(did)
+        text = mcp_tools._sauber(mcp_tools._volltext(maskieren((a or {}).get("raw_text"))))  # noqa: SLF001
+        if not a or not text:
+            return (f"Zur Kennung {did} gibt es keinen lesbaren Text.", "kein Text")
+        label, nr = str(a.get("label") or "Anlage"), a.get("template_number")
+        self.direct = True
+        start = 0
+        passage = ""
         if keywords.strip():
-            stelle = qa.fundstelle(text, keywords, keywords, breite=READ_MAX - 500, saetze=14)
-            if stelle:
-                return f"{kopf} — die Stellen zu „{keywords}“:\n{stelle}", "Stellen in der Anlage gelesen"
-            kopf += f" — zu „{keywords}“ steht dort nichts; der Anfang"
-        try:
-            ab = max(0, int(offset or 0))
-        except (TypeError, ValueError):
-            ab = 0
-        stueck = text[ab:ab + READ_MAX - 500]
-        rest = len(text) - ab - len(stueck)
-        return (f"{kopf}:\n{stueck}" + (f"\n(… noch {rest} Zeichen, weiter mit offset="
-                                         f"{ab + len(stueck)} oder gezielt mit keywords)" if rest > 0 else ""),
-                "Anlage gelesen")
+            passage = qa.fundstelle(text, keywords, keywords, breite=READ_MAX - 500, saetze=14)
+        if not passage:
+            try:
+                start = max(0, int(offset or 0))
+            except (TypeError, ValueError):
+                start = 0
+        piece = passage or text[start:start + READ_MAX - 500]
+        mark = self._mark("attachment", did, {
+            "document_id": did, "label": label, "url": a.get("url") or ris.file_url(did),
+            "template_number": nr, "template_title": a.get("template_title"), "citation": piece[:400]})
+        head = (f"[A{mark}] ANLAGE {did} „{label}“ (Vorlage {nr}, {a.get('n_pages') or '?'} Seiten, "
+                f"{len(text)} Zeichen)")
+        if passage:
+            return f"{head} — die Stellen zu „{keywords}“:\n{passage}", trail._short(label, 90)  # noqa: SLF001
+        if keywords.strip():
+            head += f" — zu „{keywords}“ steht dort nichts; der Anfang"
+        rest = len(text) - start - len(piece)
+        return (f"{head}:\n{piece}" + (f"\n(… noch {rest} Zeichen, weiter mit offset={start + len(piece)} "
+                                       "oder gezielt mit keywords)" if rest > 0 else ""),
+                trail._short(label, 90))  # noqa: SLF001
+
+    # ---- committees and budget --------------------------------------------------
 
     def committee_seats(self, person: str = "", committee: str = "", **_: Any) -> tuple[str, str]:
-        wer, wo = person.strip().lower(), committee.strip().lower()
-        if not (wer or wo):
-            return ("Nenne `person` oder `committee`.", "Eingabe passte nicht")
-        # The last word of a name: the council information system writes
-        # "Averbeck, Petra" or "Petra Averbeck" depending on the page.
-        nach = wer.split()[-1] if wer else ""
+        who, where = person.strip().lower(), committee.strip().lower()
+        if not (who or where):
+            return ("Nenne `person` oder `committee`.", "nichts gefunden")
+        # The last word of a name: the council information system writes the
+        # first name before or after it, depending on the page.
+        last = who.split()[-1] if who else ""
         rows = [r for r in self.store.committee_seats()
-                if (not nach or nach in str(r.get("name") or "").lower())
-                and (not wo or wo in str(r.get("committee") or "").lower())]
+                if (not last or last in str(r.get("name") or "").lower())
+                and (not where or where in str(r.get("committee") or "").lower())]
         if not rows:
             return ("Dazu steht in der Besetzung der Gremien nichts.", "nichts gefunden")
-        stand = max(str(r.get("fetched_at") or "")[:10] for r in rows)
-        zeilen = [f"- {r['committee']}: {r['name']}"
-                  + (f" ({r['faction']})" if r.get("faction") else "")
-                  + (f", {r['role']}" if r.get("role") else "")
-                  + ("" if r.get("voting") in (None, 1) else ", ohne Stimmrecht")
-                  for r in rows[:80]]
-        return (f"BESETZUNG DER GREMIEN (Ratsinformationssystem, Stand {stand}):\n" + "\n".join(zeilen),
-                "Besetzung der Gremien gelesen")
+        self.direct = True
+        as_of = max(str(r.get("fetched_at") or "")[:10] for r in rows)
+        # The page the seats stand on: the person's, or the committee's.
+        marks = {}
+        for r in rows:
+            page, key, number = (("kp0050", "__kpenr", r.get("kpenr")) if last
+                                 else ("kp0040", "__kgrnr", r.get("kgrnr")))
+            subject = str(r["name"] if last else r["committee"])
+            if number and subject not in marks and len(marks) < 3:
+                marks[subject] = self._mark("page", f"{page}:{number}", {
+                    "label": f"Mitarbeit in Gremien: {subject}" if last else f"Mitglieder: {subject}",
+                    "url": ris.page_url(page, **{key: number}), "template_number": None,
+                    "template_title": None, "citation": f"Ratsinformationssystem, Stand {trail._german_date(as_of)}"})  # noqa: SLF001
+        head = " ".join(f"[A{n}] = {subject}." for subject, n in marks.items())
+        lines = [f"- {r['committee']}: {r['name']}"
+                 + (f" ({r['faction']})" if r.get("faction") else "")
+                 + (f", {r['role']}" if r.get("role") else "")
+                 + ("" if r.get("voting") in (None, 1) else ", ohne Stimmrecht")
+                 for r in rows[:80]]
+        return (f"BESETZUNG DER GREMIEN (Ratsinformationssystem, Stand {as_of}; Marker {head}):\n"
+                + "\n".join(lines),
+                research_agent._plural(len(rows), "Sitz", "Sitze"))  # noqa: SLF001
 
-    def _mcp(self, name: str, args: dict) -> tuple[str, str]:
+    def _budget(self, name: str, args: dict) -> tuple[str, str]:
         try:
-            return _dicht(mcp_tools.TOOLS[name].run(self.store, args, "")), "im Haushalt nachgesehen"
+            text = mcp_tools.TOOLS[name].run(self.store, args, "")
         except mcp_tools.ToolError as exc:
-            return str(exc), "Eingabe passte nicht"
+            return str(exc), "nichts gefunden"
+        data = json.loads(text)
+        if not (data.get("text") or data.get("values") or data.get("rows")):
+            return _dense(text), "nichts gefunden"
+        self.direct = True
+        # Every figure names its document, so the document becomes a source
+        # with a marker: a number from the budget without a link to it is the
+        # one the reader cannot check.
+        for s in data.get("sources") or []:
+            if s.get("url"):
+                in_ris = re.search(r"[?&]id=(\d+)", s["url"]) if ris.is_ris(s["url"]) else None
+                kind, key = ("attachment", in_ris.group(1)) if in_ris else ("document", s["url"])
+                s["marker"] = "[A{}]".format(self._mark(kind, key, {
+                    "label": s.get("label"), "url": s["url"], "template_number": None,
+                    "template_title": None, "citation": s.get("citation") or s.get("as_of") or ""}))
+        labels = [str(data.get("label") or "")] if data.get("label") else [
+            str(s.get("label") or "") for s in data.get("sources") or []]
+        labels = list(dict.fromkeys(x for x in labels if x))
+        return (json.dumps(data, ensure_ascii=False, separators=(",", ":")),
+                " · ".join(trail._short(x) for x in labels[:2]) or "Zahlen gefunden")  # noqa: SLF001
 
     def budget_search(self, **args: Any) -> tuple[str, str]:
-        return self._mcp("budget_search", args)
+        return self._budget("budget_search", args)
 
     def budget_series(self, **args: Any) -> tuple[str, str]:
-        return self._mcp("budget_series", args)
+        return self._budget("budget_series", args)
 
     def budget_document(self, **args: Any) -> tuple[str, str]:
-        return self._mcp("budget_document", args)
+        return self._budget("budget_document", args)
 
 
-def _material(pool: research_agent.Pool, before: dict[str, set], tools: Tools) -> dict:
-    """What the tools brought in, in the shape the gold check reads."""
-    return {
-        "candidates": [{"id": c.get("id"), "session_date": c.get("session_date"),
-                        "committee": c.get("committee"), "title": c.get("title"),
-                        "template_number": c.get("template_number")}
-                       for c in pool.candidates if c.get("id") not in before["decisions"]],
-        "debates": [{"id": w.get("id"), "session_date": w.get("session_date"),
-                     "text": w.get("text"), "answer": w.get("answer"), "speaker": w.get("speaker")}
-                    for w in pool.debates if w.get("id") not in before["speeches"]],
-        "press_releases": [{"id": p.get("id"), "date": p.get("date"), "title": p.get("title")}
-                           for p in pool.press if p.get("id") not in before["press"]],
-        "attachments": list(tools.read),
-    }
+def newest_first(passages: list[dict], question: str) -> list[dict]:
+    """The passages for the model: the newest documents that fit nearly as
+    well as the best, then the best of the rest — newest template first.
+
+    The search knows relevance only. "Was bekommen die Ratsmitglieder?" found
+    four versions of the same by-law, and the one of 2010 stood above the one
+    in force. A question about a past year keeps the order of relevance."""
+    def year(p: dict) -> int:
+        m = re.match(r"(\d{2})/", str(p.get("template_number") or ""))
+        return 2000 + int(m.group(1)) if m else 0
+
+    asked = [int(y) for y in re.findall(r"\b(?:19|20)\d{2}\b", question)]
+    if not passages or (asked and max(asked) < date.today().year - 1):
+        return passages[:PASSAGES]
+    floor = max(p.get("relevance", 0.0) for p in passages) - PASSAGE_SLACK
+    near = sorted((p for p in passages if p.get("relevance", 0.0) >= floor), key=year, reverse=True)
+    chosen = near[:3]
+    chosen += [p for p in passages if all(p["id"] != c["id"] for c in chosen)][:PASSAGES - len(chosen)]
+    return sorted(chosen, key=year, reverse=True)
 
 
-def fuer(store: Any, question: str, candidates: list[dict], debatten: list[dict] | None,
-         presse: list[dict] | None, protokoll: dict) -> Callable[..., Iterator[str]]:
+def rank_open_templates(rows: dict[str, dict], texts: dict[str, str], question: str, terms: str,
+                        similar: dict[str, float] | None = None) -> list[str]:
+    """Template numbers, best first — by the nouns of ``question`` and all
+    ``terms`` in title, committee and text, rare words first, plus closeness
+    in meaning (``similar``).
+
+    The channel before the answer (``qa.finde_aktuelle_vorlagen``) reads
+    titles only and behind strict gates, because its hits go into every
+    prompt. Here someone asked for exactly this, and the text decides: "Was
+    kostet das Schulessen ab 2027?" is answered by a template whose title says
+    "Entgeltordnung". A template that merely mentions one of the words once is
+    no hit — otherwise every search finds six."""
+    from council import qa
+
+    # Verbs and adverbs of a question ("fallen", "gerade", "teurer") stand in
+    # every second template and pushed the right one down.
+    nouns = " ".join(re.findall(r"\b[A-ZÄÖÜ0-9][\wäöüß-]{3,}", question))
+    words, years = qa._frage_woerter_aktuell(f"{nouns} {terms}", set())  # noqa: SLF001
+    folded = {nr: (qa._falte(str(r.get("title") or "")), qa._falte(str(r.get("committee") or "")),  # noqa: SLF001
+                   qa._falte(texts.get(nr) or "")) for nr, r in rows.items()}  # noqa: SLF001
+    score = dict.fromkeys(rows, 0.0)
+    in_title = dict.fromkeys(rows, 0)
+    in_text = dict.fromkeys(rows, 0)
+    for stem in {qa._wortstamm_kurz(w) for w in words}:  # noqa: SLF001
+        hits = {nr: (stem in ti, stem in co, tx.count(stem)) for nr, (ti, co, tx) in folded.items()}
+        n = sum(1 for h in hits.values() if any(h))
+        weight = math.log((len(rows) + 1) / (n + 0.5))
+        for nr, (title, committee, count) in hits.items():
+            in_title[nr] += title
+            in_text[nr] += (count > 0) + (count > 2)
+            score[nr] += weight * (3.0 * title + 1.5 * committee + (0.6 + 0.2 * min(count, 7) if count else 0.0))
+    best = max(score.values(), default=0.0)
+    ranking = {}
+    for nr, (ti, _co, tx) in folded.items():
+        closeness = (similar or {}).get(nr, 0.0)
+        if not (in_title[nr] or in_text[nr] > 1 or closeness >= OPEN_SIMILAR):
+            continue
+        ranking[nr] = (score[nr] + sum(1.0 * (y in ti) + 0.3 * (y in tx) for y in years)
+                       + max(best, 6.0) * max(0.0, closeness - 0.45) * 1.5)
+    ranked = sorted(ranking, key=lambda nr: -ranking[nr])
+    return [nr for nr in ranked if ranking[nr] >= 0.3 * ranking[ranked[0]]]
+
+
+# --------------------------------------------------------------------------- #
+# The loop
+# --------------------------------------------------------------------------- #
+
+@dataclass
+class Record:
+    """What the loop did — for the timing record and the measuring runs.
+    Tool names only: the arguments carry the words of the question, and the
+    timing record also goes to the server log."""
+
+    rounds: int = 0
+    calls: int = 0
+    tools: list[str] = field(default_factory=list)
+    direct: bool = False
+
+
+def lookup(store: Any, question: str, decisions: list[dict], speeches: list[dict] | None,
+           press: list[dict] | None, attachments: list[dict] | None,
+           templates: list[dict] | None, record: Record,
+           ) -> Callable[..., Iterator[str | Step | Found | Discard]]:
     """The stand-in for the model call of ``qa.answer_stream``.
 
-    ``protokoll`` is the timing record of the request; the loop writes what it
-    did under ``"agent"`` — the measuring run reads it from the ``done`` event.
-    """
-    def strom(messages: list[dict], extra: dict, model: str, max_tokens: int) -> Iterator[str]:
+    ``decisions`` … ``templates`` are what already stands in the prompt; the
+    two last ones carry their marker number ``nr``."""
+    def stream(messages: list[dict], extra: dict, model: str, max_tokens: int,
+               ) -> Iterator[str | Step | Found | Discard]:
         from council import qa
+        from council import attachment_passages as ap
 
-        pool = research_agent.Pool(candidates=list(candidates), debates=list(debatten or []),
-                                   press=list(presse or []))
-        before = {"decisions": {c.get("id") for c in pool.candidates},
-                  "speeches": {w.get("id") for w in pool.debates},
-                  "press": {p.get("id") for p in pool.press}}
-        tools = Tools(store, pool, question)
-        werkzeuge = schemas()
-        namen = {w["function"]["name"] for w in werkzeuge}
-        verlauf: list[dict] = [{"role": "user",
-                                "content": messages[-1]["content"] + RULE.format(max_calls=MAX_CALLS)}]
-        verlauf = [*messages[:-1], *verlauf]
-        log: list[dict] = []
-        schon: set[str] = set()
-        calls = rounds = 0
-        antwort = ""
-        fehler = None
-        for runde in range(MAX_ROUNDS):
-            letzte = runde == MAX_ROUNDS - 1 or calls >= MAX_CALLS
-            try:
-                resp = llm.chat_complete(model=model, _feature="qa_answer", temperature=0.2,
-                                         max_tokens=max_tokens, timeout=qa.ANTWORT_FRIST_S,
-                                         messages=verlauf, tools=werkzeuge,
-                                         tool_choice="none" if letzte else "auto", **extra)
-            except Exception as exc:  # noqa: BLE001 — fall back to the one shot below
-                _log.warning("qa_agent: model call failed in round %d", runde + 1, exc_info=True)
-                fehler = f"{type(exc).__name__}: {str(exc)[:200]}"
-                break
-            rounds += 1
-            nachricht = resp.choices[0].message
-            aufrufe = list(getattr(nachricht, "tool_calls", None) or [])
-            if not aufrufe or letzte:
-                antwort = (nachricht.content or "").strip()
-                break
-            verlauf.append({"role": "assistant", "content": nachricht.content or None,
-                            "tool_calls": [{"id": a.id, "type": "function",
-                                            "function": {"name": a.function.name,
-                                                         "arguments": a.function.arguments or "{}"}}
-                                           for a in aufrufe]})
-            for a in aufrufe:
-                name = a.function.name
-                try:
-                    args = json.loads(a.function.arguments or "{}")
-                    if not isinstance(args, dict):
-                        args = {}
-                except ValueError:
-                    args = {}
-                marke = name + json.dumps({k: v for k, v in sorted(args.items()) if k != "why"},
-                                          ensure_ascii=False, sort_keys=True)
-                if calls >= MAX_CALLS or name not in namen:
-                    text = "Nicht ausgeführt: Die Aufrufe sind aufgebraucht. Schreibe jetzt die Antwort."
-                elif marke in schon:
-                    text = "Schon ausgeführt — das Ergebnis steht oben."
+        pool = research_agent.Pool(candidates=list(decisions), debates=list(speeches or []),
+                                   press=list(press or []))
+        before = pool.ids()
+        tools = Tools(store, pool, question, attachments, templates)
+        passages = features.an("anlagen-stellen") and ap.has_index(store)
+        offered = schemas(attachment_search=passages)
+        names = {w["function"]["name"] for w in offered}
+        history: list[dict] = [*messages[:-1], {
+            "role": "user", "content": messages[-1]["content"] + RULE.format(
+                max_calls=MAX_CALLS, attachments=RULE_ATTACHMENTS if passages else "")}]
+        done: set[str] = set()
+        forced = False
+        started = time.monotonic()
+        yield Step(trail.start("search", "Unterlagen mit der Frage abgleichen"))
+        for round_no in range(MAX_ROUNDS):
+            last = (round_no == MAX_ROUNDS - 1 or record.calls >= MAX_CALLS
+                    or time.monotonic() - started > LOOKUP_S)
+            held, sent, calls = "", False, []
+            # Only the very first text is checked for a gap, and only once.
+            check = not (last or forced or record.calls)
+            events = llm.chat_stream_events(
+                model=model, _feature="qa_answer", temperature=0.2, max_tokens=max_tokens,
+                timeout=qa.ANTWORT_FRIST_S, messages=history, tools=offered,
+                tool_choice="none" if last else "required" if forced and not record.calls else "auto",
+                **extra)
+            for kind, content in events:
+                if kind != "text":
+                    calls = content
+                    continue
+                held += content
+                if not sent and (len(held) < (HOLD_FIRST if check else HOLD)
+                                 or (check and _MISS.search(held))):
+                    continue
+                if not sent:
+                    sent = True
+                    yield from _before_answer(pool, before, tools)
+                    yield held
                 else:
-                    schon.add(marke)
-                    calls += 1
-                    try:
-                        text, zeile = getattr(tools, name)(**args)
-                    except Exception:  # noqa: BLE001 — a broken tool does not end the answer
-                        _log.warning("qa_agent: %s failed", name, exc_info=True)
-                        text, zeile = "Das Werkzeug ist gescheitert.", "gescheitert"
-                    log.append({"round": rounds, "tool": name,
-                                "args": {k: v for k, v in args.items() if k != "why"},
-                                "result": zeile, "chars": len(text)})
-                    grenze = RESULT_MAX if name in _FROM_RESEARCH else READ_MAX
-                    text = defuse(text)[0][:grenze]
-                verlauf.append({"role": "tool", "tool_call_id": a.id, "content": text})
-        if not antwort:
-            # A failed round or an empty last message: the answer of the one shot.
-            resp = llm.chat_complete(model=model, _feature="qa_answer", temperature=0.2,
-                                     max_tokens=max_tokens, timeout=qa.ANTWORT_FRIST_S,
-                                     messages=messages, **extra)
-            antwort = (resp.choices[0].message.content or "").strip()
-            fehler = fehler or "leere Antwort nach der Schleife"
-        protokoll["agent"] = {"rounds": rounds, "calls": calls, "log": log, "error": fehler,
-                              "material": _material(pool, before, tools)}
-        yield antwort
+                    yield content
+            record.rounds += 1
+            if check and not calls and not sent and _unfounded(held):
+                forced = True
+                history += [{"role": "assistant", "content": held},
+                            {"role": "user", "content": _LOOK_FIRST}]
+                continue
+            if not calls or last:
+                if not held.strip():
+                    raise RuntimeError("leere Antwort nach dem Nachschlagen")
+                if not sent:
+                    yield from _before_answer(pool, before, tools)
+                    yield held
+                return
+            if sent:
+                yield Discard()
+            history.append({"role": "assistant", "content": held or None, "tool_calls": [
+                {"id": c["id"], "type": "function",
+                 "function": {"name": c["name"], "arguments": c["arguments"] or "{}"}} for c in calls]})
+            for c in calls:
+                text = yield from _run(tools, c, names, done, record)
+                history.append({"role": "tool", "tool_call_id": c["id"], "content": text})
+            record.direct = tools.direct
 
-    return strom
+    return stream
+
+
+def _run(tools: Tools, call: dict, names: set[str], done: set[str],
+         record: Record) -> Iterator[Any]:
+    """Run one tool call; yields its two trail frames, returns the text for
+    the model (``yield from`` hands it back)."""
+    name = call["name"]
+    try:
+        args = json.loads(call["arguments"] or "{}")
+    except ValueError:
+        args = {}
+    if not isinstance(args, dict):
+        args = {}
+    if name not in names:
+        return f"Das Werkzeug „{name}“ gibt es nicht."
+    if record.calls >= MAX_CALLS:
+        return "Nicht ausgeführt: Die Aufrufe sind aufgebraucht. Schreibe jetzt die Antwort."
+    key = name + json.dumps(args, ensure_ascii=False, sort_keys=True)
+    if key in done:
+        return "Schon ausgeführt — das Ergebnis steht oben."
+    done.add(key)
+    record.calls += 1
+    record.tools.append(name)
+    yield Step(trail.start("search", _step_text(name, args)))
+    try:
+        text, line = getattr(tools, name)(**args)
+    except Exception:  # noqa: BLE001 — a broken tool does not end the answer
+        _log.warning("qa_agent: %s failed", name, exc_info=True)
+        text, line = "Das Werkzeug ist gescheitert.", "nicht gelungen"
+    yield Step(trail.result("search", line))
+    return defuse(text)[0][:RESULT_MAX if name in _FROM_RESEARCH else READ_MAX]
+
+
+def _before_answer(pool: research_agent.Pool, before: dict[str, list[int]],
+                   tools: Tools) -> Iterator[Found | Step]:
+    """New sources first, then the last step — the answer follows. Only what
+    was not handed over yet: after a :class:`Discard` this runs again."""
+    decisions = [c for c in pool.candidates if c["id"] not in set(before["decisions"])]
+    speeches = [w for w in pool.debates if w["id"] not in set(before["speeches"])]
+    press = [p for p in pool.press if p["id"] not in set(before["press"])]
+    if decisions or speeches or press or tools.sources:
+        yield Found(decisions, speeches, press, tools.sources, tools.direct)
+        before.update(pool.ids())
+        tools.sources = []
+    yield Step(trail.start("answer", "Antwort schreiben"))
