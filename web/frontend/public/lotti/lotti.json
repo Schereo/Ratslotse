@@ -1,6 +1,6 @@
 {
   "takt": 12,
-  "modell": "2026-08-28 (1ra2kqk)",
+  "modell": "2026-09-04 (1ra2kqk)",
   "gruppen": {
     "kern": {
       "blatt": "lotti-kern.webp",
@@ -13,7 +13,7 @@
         4
       ],
       "anzahl": 20,
-      "kilobyte": 148
+      "kilobyte": 176
     },
     "zustaende": {
       "blatt": "lotti-zustaende.webp",
@@ -26,7 +26,7 @@
         10
       ],
       "anzahl": 97,
-      "kilobyte": 822
+      "kilobyte": 990
     },
     "haltung": {
       "blatt": "lotti-haltung.webp",
@@ -39,7 +39,7 @@
         10
       ],
       "anzahl": 99,
-      "kilobyte": 827
+      "kilobyte": 984
     },
     "gesten": {
       "blatt": "lotti-gesten.webp",
@@ -52,7 +52,7 @@
         10
       ],
       "anzahl": 92,
-      "kilobyte": 772
+      "kilobyte": 907
     },
     "zeigen": {
       "blatt": "lotti-zeigen.webp",
@@ -65,7 +65,7 @@
         7
       ],
       "anzahl": 48,
-      "kilobyte": 334
+      "kilobyte": 369
     },
     "symbole": {
       "blatt": "lotti-symbole.webp",
@@ -78,7 +78,7 @@
         5
       ],
       "anzahl": 30,
-      "kilobyte": 252
+      "kilobyte": 309
     },
     "werkzeug": {
       "blatt": "lotti-werkzeug.webp",
@@ -91,7 +91,7 @@
         7
       ],
       "anzahl": 56,
-      "kilobyte": 494
+      "kilobyte": 578
     }
   },
   "regungen": {

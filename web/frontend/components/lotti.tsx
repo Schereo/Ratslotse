@@ -118,7 +118,7 @@ function subscribeHourly(onChange: () => void): () => void {
   return () => clearInterval(id);
 }
 
-function useSeasonSource(): string | null {
+export function useSeasonSource(): string | null {
   return useSyncExternalStore(subscribeHourly, seasonSource, () => null);
 }
 
