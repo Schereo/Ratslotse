@@ -319,7 +319,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
           {/* The text fades out where the box goes on: on a phone the evidence
               starts below its edge, and nothing said so. As the last child it
               lies below the text once the end is reached, and covers nothing. */}
-          {rollen && <div aria-hidden className={cn("pointer-events-none sticky bottom-0 !-mt-4 mb-px h-8 bg-gradient-to-t from-card to-transparent",
+          {rollen && <div aria-hidden className={cn("pointer-events-none sticky bottom-0 z-[2] !-mt-4 mb-px h-8 bg-gradient-to-t from-card to-transparent",
             kompakt && "rounded-b-2xl")} />}
         </div>
       )}
@@ -466,7 +466,9 @@ function RundeAnsicht({ r, gross, stern, nochmal, woanders }: {
     neben && setZeigt((e.target as Element).closest<HTMLElement>("[data-beleg]")?.dataset.beleg ?? null);
   return (
     <div ref={rundeRef} className={cn(gross && "@4xl/thema:grid @4xl/thema:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] @4xl/thema:items-start @4xl/thema:gap-x-10")}>
-      <div ref={textRef} className={cn("min-w-0", gross && "@4xl/thema:sticky")}
+      {/* z-[1]: both columns are sticky, and the later one covered the star's
+          card, which reaches out of the text column. */}
+      <div ref={textRef} className={cn("min-w-0", gross && "@4xl/thema:sticky @4xl/thema:z-[1]")}
         onMouseOver={marke} onMouseLeave={() => setZeigt(null)} onFocus={marke} onBlur={() => setZeigt(null)}>
         {r.bezug && <p className="mb-1 flex justify-end"><BezugChip r={r.bezug} /></p>}
         <p className={cn("ml-auto w-fit max-w-[92%] text-foreground", gross
