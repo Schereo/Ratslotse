@@ -93,10 +93,10 @@ POOL = 45
 #: s. ``meldestichtage``.
 AKTUELL_MONATE = 6
 #: Wie alt eine Sitzung höchstens sein darf, damit ein Beschluss daraus noch
-#: per Mail kommt. Dasselbe Fenster, in dem ``check_protocols`` nach neuen
-#: Protokollen sucht (``LOOKBACK_DAYS``, von ``tests/test_meldewuerdig.py``
-#: festgehalten): Was älter ist, kommt nur noch über einen Nachlauf herein —
-#: und ein Nachlauf ist keine Neuigkeit.
+#: per Mail kommt. Dasselbe Fenster, in dem ``check_protocols`` Ergebnisse
+#: meldet (``LOOKBACK_DAYS``, von ``tests/test_meldewuerdig.py`` festgehalten).
+#: Gesucht wird dort ein Jahr zurück; was älter ist als dieses Fenster, wird
+#: still nachgetragen — ein Nachtrag ist keine Neuigkeit.
 MELDEFENSTER_TAGE = 90
 #: Wie frisch das Protokoll sein muss. Der Abgleich läuft einmal die Woche;
 #: zwei Wochen lassen einen ausgefallenen Lauf nachholen.

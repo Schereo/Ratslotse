@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Pick up newly published council protocols.
 
-Protocols appear days–weeks after a session. This re-scans the last ~90 days and
-parses any session whose public protocol is now available but not yet stored.
-Idempotent — already-parsed sessions are skipped.
+Protocols appear weeks after a session, some only after months. This re-scans
+the last year (``SEARCH_DAYS``) and parses any session whose public protocol is
+now available but not yet stored. Result mails go out for sessions of the last
+90 days only (``LOOKBACK_DAYS``). Idempotent — already-parsed sessions are
+skipped.
 
 Run daily via cron, e.g. ``0 9 * * *``.
 """
@@ -38,6 +40,13 @@ from kern import notify  # noqa: E402
 
 COUNCIL_DB = ROOT / "data" / "council.sqlite"
 RATSLOTSE_DB = ROOT / "data" / "ratslotse.sqlite"
+#: How far back the run looks for protocols. Until 22.12.2026 it was
+#: ``LOOKBACK_DAYS``: a protocol published later than 90 days after its session
+#: was never fetched. Six were missing on prod by then, the oldest from May.
+#: A session costs one request until its protocol is there.
+SEARCH_DAYS = 365
+#: How old a session may be for its results to go out by mail. The same window
+#: as ``topic_intel.MELDEFENSTER_TAGE`` — older protocols are filled in quietly.
 LOOKBACK_DAYS = 90
 
 #: Kennzahl-Schlüssel: wie viele Schritte dieses Laufs gescheitert sind.
@@ -76,6 +85,16 @@ def _schritt(fehler: list[str], name: str, fn, leer=None):
         traceback.print_exc()
         fehler.append(name)
         return _Leer() if leer is None else leer
+
+
+def ksinrs_to_report(store, ksinrs: list[int], bookmarked: set[int],
+                     today: date | None = None) -> list[int]:
+    """The freshly parsed sessions whose results may go out by mail: those of
+    the last ``LOOKBACK_DAYS``, and any session with a bookmarked agenda item —
+    whoever asked for a result gets it however late it comes."""
+    since = ((today or date.today()) - timedelta(days=LOOKBACK_DAYS)).isoformat()
+    return [k for k in ksinrs
+            if k in bookmarked or ((store.get_session(k) or {}).get("session_date") or "") >= since]
 
 
 def _rebuild_derived(store, fehler: list[str]) -> tuple[int, dict]:
@@ -194,11 +213,11 @@ def main(fehler: list[str] | None = None) -> dict:
     ``fehler`` sammelt die Namen gescheiterter Schritte (s. ``_schritt``).
     """
     fehler = [] if fehler is None else fehler
-    since = (date.today() - timedelta(days=LOOKBACK_DAYS)).isoformat()
+    since = (date.today() - timedelta(days=SEARCH_DAYS)).isoformat()
     # Ein ausdrücklich abonnierter TOP bleibt offen, auch wenn ein Ausschuss
-    # sein Protokoll später als nach 90 Tagen veröffentlicht. Das normale
-    # Fenster bleibt der schnelle Standard; nur echte offene Merker ziehen es
-    # bei Bedarf bis zu ihrer ältesten Sitzung auf.
+    # sein Protokoll später als nach einem Jahr veröffentlicht: Offene Merker
+    # ziehen das Suchfenster bis zu ihrer ältesten Sitzung auf.
+    bookmarked: set[int] = set()
     try:
         from kern.store import Store as _BookmarkStore
         from council.store import CouncilStore as _BookmarkCouncilStore
@@ -206,6 +225,7 @@ def main(fehler: list[str] | None = None) -> dict:
         _bookmarks = _BookmarkStore(RATSLOTSE_DB)
         _pending = _bookmarks.pending_bookmark_ksinrs()
         _bookmarks.close()
+        bookmarked = set(_pending)
         if _pending:
             _council_for_bookmarks = _BookmarkCouncilStore(COUNCIL_DB)
             _dates = [s["session_date"] for k in _pending
@@ -333,8 +353,9 @@ def main(fehler: list[str] | None = None) -> dict:
     from council.ergebnisse import melde_ergebnisse
 
     ratslotse = NwzStore(RATSLOTSE_DB)
+    to_report = ksinrs_to_report(_store, stats.get("ksinrs") or [], bookmarked)
     ergebnisse = _schritt(fehler, "Ergebnis-Meldungen",
-                          lambda: melde_ergebnisse(_store, ratslotse, stats.get("ksinrs") or []), 0)
+                          lambda: melde_ergebnisse(_store, ratslotse, to_report), 0)
     zugestellt = _schritt(fehler, "Zustellung", lambda: notify.zustellen(ratslotse), 0)
     ratslotse.close()
     print(f"Ergebnis-Meldungen: {ergebnisse} eingereiht, {zugestellt} zugestellt.")

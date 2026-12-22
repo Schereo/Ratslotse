@@ -8781,7 +8781,7 @@ class Store:
 
     def pending_bookmark_ksinrs(self) -> list[int]:
         """Sitzungen mit noch offenem Ergebnis-Abo — auch jenseits des
-        normalen 90-Tage-Protokollfensters."""
+        normalen Protokollfensters."""
         return [r[0] for r in self._conn.execute(
             """SELECT DISTINCT ksinr FROM bookmarks
                WHERE kind = 'agenda_item' AND notify_result = 1

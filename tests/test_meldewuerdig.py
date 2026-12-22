@@ -34,13 +34,25 @@ def _beschluss(council: CouncilStore, ksinr: int, sitzung: str, protokoll: str |
 
 
 def test_das_meldefenster_ist_das_fenster_des_protokoll_laufs():
-    """Was älter ist als das Fenster von ``check_protocols``, kommt nur über
-    einen Nachlauf herein. Zöge einer die Zahl allein nach, meldete die Mail
+    """Zwei Mails, eine Grenze: die Ergebnis-Mail aus ``check_protocols`` und
+    die Themen-Mail. Zöge einer die Zahl allein nach, meldete eine von beiden
     wieder Nachgetragenes — oder schwiege über echte Nachzügler."""
     from pathlib import Path
 
     pfad = Path(__file__).resolve().parent.parent / "scripts" / "check_protocols.py"
     assert f"LOOKBACK_DAYS = {MELDEFENSTER_TAGE}\n" in pfad.read_text(encoding="utf-8")
+
+
+def test_spaetes_protokoll_wird_still_nachgetragen(tmp_path):
+    """Seit 22.12.2026 sucht ``check_protocols`` ein Jahr zurück. Das Protokoll
+    vom Mai kommt damit herein, eine Mail löst es nur bei einem Merker aus."""
+    from scripts.check_protocols import ksinrs_to_report
+
+    council = CouncilStore(tmp_path / "council.sqlite")
+    for ksinr, tag in ((1, "2026-05-06"), (2, "2026-08-24"), (3, "2026-05-07")):
+        _beschluss(council, ksinr, tag, "2026-09-27T09:01:00", "Titel")
+    assert ksinrs_to_report(council, [1, 2, 3, 99], {3}, today=SONNTAG) == [2, 3]
+    council.close()
 
 
 def test_nur_frisch_veroeffentlichte_protokolle_juengerer_sitzungen(tmp_path):
