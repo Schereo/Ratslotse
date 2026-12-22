@@ -110,7 +110,9 @@ _Q_LAGE = ChapterSource("lage", _M_ABSCHLUSS, document_id=_D_LAGE,
 _Q_ABSCHLUSS = ChapterSource("abschluss", _M_ABSCHLUSS)
 _Q_ABSCHLUSS_BBO = ChapterSource("abschlussbbo", _M_ABSCHLUSS_BBO)
 _Q_ZUSAMMEN = ChapterSource("zusammen", _M_ZUSAMMEN)
+_Q_AFB062025 = ChapterSource("afb062025", ksinr=4416, title="Stand des Neubaus, Debatte im Finanzausschuss")
 _Q_AFB2025 = ChapterSource("afb2025", ksinr=4552, title="Angepasster Plan für 2025, Debatte im Finanzausschuss")
+_Q_SPORT2023 = ChapterSource("sport2023", ksinr=4113, title="Stand des Neubaus, Präsentation im Sportausschuss")
 _Q_AFB2026 = ChapterSource("afb2026", ksinr=4641, title="Jahresabschluss der Bäder und Stand des Baus, Beratung")
 _Q_SPORT2021 = ChapterSource("sport2021", ksinr=3626, title="Zeitplan und Wertkarten, Bericht im Sportausschuss")
 _Q_RAT2022 = ChapterSource("rat2022", ksinr=3889, title="Einwohnerfragen zum Abriss, Debatte im Rat")
@@ -166,17 +168,18 @@ _KAPITEL = (
                 "Wasserspielplatz. Im Sommer lassen sich die großen Glasfronten öffnen.[[dichtfest]]"
             )),
             ChapterPart("Wie groß die Becken sind", (
-                "So hat es der Rat 2019 beschlossen. 2022 kam ein Sommerbecken draußen mit etwa 200 Quadratmetern "
-                "dazu.[[entwurf]]"
+                "Das ist der Stand vom April 2023.[[sport2023:19]]"
             ), rows=(
-                ("Becken für Gesundheit", "250 m²", "neubau"),
-                ("Lehrschwimmbecken", "125 m²", "neubau"),
-                ("Kursbecken", "125 m²", "neubau"),
-                ("Außenbecken", "100 m²", "neubau"),
-                ("Becken für Eltern und Kinder", "70 m²", "neubau"),
+                ("Becken mit Salzwasser, drinnen", "185 m²", "sport2023:19"),
+                ("Becken mit Salzwasser, draußen", "118 m², das ganze Jahr", "sport2023:19"),
+                ("Lehrschwimmbecken", "9 × 12,50 m", "sport2023:19"),
+                ("Kursbecken", "8 × 12,50 m", "sport2023:19"),
+                ("Becken für Eltern und Kinder", "60 m²", "sport2023:19"),
+                ("Spaßbecken draußen", "280 m², nur im Sommer", "sport2023:19"),
+                ("Schwimmbecken draußen", "185 m², nur im Sommer", "sport2023:19"),
             )),
         ),
-        sources=(_Q_DICHTFEST, _Q_NEUBAU, _Q_ENTWURF),
+        sources=(_Q_DICHTFEST, _Q_SPORT2023),
     ),
     Chapter(
         key="eroeffnung",
@@ -258,7 +261,8 @@ _KAPITEL = (
                 "Er leitete beide Betriebe der Bäder zugleich. Damit fehlte nach Ansicht der Grünen das "
                 "Vier-Augen-Prinzip.[[afb2025:5]] Eine interne Revision, also eine eigene Prüfstelle, gab es im "
                 "Bäderbetrieb nicht.[[revision]] Die Wirtschaftsprüfer sehen nur Stichproben, die betroffenen "
-                "Rechnungen waren zunächst nicht darunter.[[afb122025:10]] Die CDU sagte, weder Controlling noch Ratsmitglieder hätten genug "
+                "Rechnungen waren zunächst nicht darunter.[[afb122025:10]] Den Abschluss des Bäderbetriebs für 2024 "
+                "bestätigten sie nur mit Einschränkung.[[afb122025:36]] Die CDU sagte, weder Controlling noch Ratsmitglieder hätten genug "
                 "vom Bauen verstanden.[[afb2025:5]]"
             )),
             ChapterPart("Was seitdem anders ist", (
@@ -350,7 +354,7 @@ _KAPITEL = (
             ChapterSource("energie", _M_ENERGIE),
             ChapterSource("asuk082025", ksinr=4440, title="Genehmigung für die Erdwärme, Bericht im Umweltausschuss"),
             ChapterSource("asuk092025", ksinr=4441, title="Stand der Erdwärme, Debatte im Umweltausschuss"),
-            ChapterSource("afb062025", ksinr=4416, title="Stand des Neubaus, Debatte im Finanzausschuss"),
+            _Q_AFB062025,
             ChapterSource("laermschutz", url=_PM_LAERMSCHUTZ, label="Stadt Oldenburg · 25.02.2026",
                           title="Strom fürs Flötenteichbad aus Lärmschutzwänden"),
             _Q_DICHTFEST,
@@ -409,6 +413,8 @@ _KAPITEL = (
             ChapterPart("Campingplatz und Zufahrt", (
                 "Der Campingplatz dient als Lager für die Baustelle. Danach bekommt er eine neue Zufahrt vom "
                 "Mühlenhofsweg,[[baeume]] ein eigenes Servicegebäude[[neubau]] und soll das ganze Jahr öffnen.[[entwurf]] "
+                "Der Parkplatz bekommt 152 Stellplätze, 60 davon für die Schule nebenan.[[afb062025:48]] Die bisherige "
+                "Zufahrt wird nach der Eröffnung eine Sackgasse, durch die nur noch Rad- und Fußwege führen.[[sport2023:21]] "
                 "Für Solarmodule auf dem Teich braucht es einen neuen Bebauungsplan, weil der Teich unter "
                 "Landschaftsschutz steht.[[bplan]]"
             )),
@@ -419,7 +425,7 @@ _KAPITEL = (
             ChapterSource("parkplatz", _M_PARKPLATZ),
             ChapterSource("asuk082025", ksinr=4440, title="Genehmigung für die Erdwärme, Bericht im Umweltausschuss"),
             ChapterSource("asuk2026", ksinr=4664, title="Fragen zum Ufer des Flötenteichs, Umweltausschuss"),
-            _Q_NEUBAU, _Q_ENTWURF,
+            _Q_NEUBAU, _Q_ENTWURF, _Q_AFB062025, _Q_SPORT2023,
             ChapterSource("bplan", _M_BPLAN),
         ),
     ),

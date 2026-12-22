@@ -52,6 +52,7 @@ _Q_BESCHLUSS = ChapterSource("beschluss", _M_PLAN)
 _Q_PLAN = ChapterSource("plan", _M_PLAN, document_id=_PLAN, title="Mobilitätsplan Oldenburg 2030, Planwerk")
 _Q_AUSWAHL = ChapterSource("auswahl", _M_AUSWAHL)
 _Q_STAND_2026 = ChapterSource("stand2026", _M_STAND_2026)
+_Q_VKA2025 = ChapterSource("vka2025", ksinr=4403, title="Stand des Mobilitätsplans und Befragung, Präsentation")
 _Q_FOLIEN = ChapterSource("folien", _M_AUSWAHL, document_id=_AUSWAHL_FOLIEN,
                           title="Maßnahmenpriorisierung, Präsentation")
 
@@ -147,7 +148,8 @@ _KAPITEL = (
                 "Das Fahrrad ist danach mit großem Abstand das meistgenutzte Verkehrsmittel "
                 "für Wege in der Stadt. Auf Strecken zwischen fünf und zehn Kilometern wird "
                 "für mehr als die Hälfte der Wege das Auto genutzt, über zehn Kilometer für "
-                "86 %. 17,9 % der Haushalte haben kein Auto.[[befragung]] Die Teilnahme "
+                "86 %. 17,9 % der Haushalte haben kein Auto.[[befragung]] Im Schnitt kommen auf einen "
+                "Haushalt 1,1 Autos und 2,6 Fahrräder.[[vka2025:60]] Die Teilnahme "
                 "kostete die Stadt 84.379,77 € brutto.[[srv]]"
             )),
             ChapterPart("Pendeln", (
@@ -167,6 +169,7 @@ _KAPITEL = (
             ChapterSource("befragung", url=_PM_SRV, label="Stadt Oldenburg · 17.02.2025",
                           title="Fahrrad baut Vorsprung als Verkehrsmittel Nummer 1 aus"),
             ChapterSource("srv", "v:25/0042"),
+            _Q_VKA2025,
             _Q_PLAN,
             ChapterSource("bilanz", "v:20/0477", document_id=232148,
                           title="Evaluation Strategieplan Mobilität und Verkehr 2025"),
@@ -219,7 +222,8 @@ _KAPITEL = (
                 "Schleusenstraße und Herrenweg.[[folien:8]] Der Quellenweg wurde 2024 fertig,[[stand2025]] 2025 "
                 "folgten die Neugestaltung von Katharinenstraße und Haareneschstraße und die "
                 "Fahrradstraße Würzburger Straße. Für 2026 war die Lindenallee "
-                "vorgesehen.[[stand2026]]"
+                "vorgesehen.[[stand2026]] Ein neuer Leitfaden sieht am Rand der Fahrgasse weiße statt "
+                "rote Markierungen vor. Rot bleiben nur Einmündungen.[[vka2026:28]]"
             )),
             ChapterPart("Sieben Premiumrouten", (
                 "Premiumrouten sind besonders gut ausgebaute Radverbindungen, die bis ins Umland "
@@ -250,6 +254,7 @@ _KAPITEL = (
             _Q_PLAN,
             _Q_FOLIEN_2026,
             ChapterSource("wallring", "v:26/0861"),
+            ChapterSource("vka2026", ksinr=4650, title="Leitfaden für Fahrradstraßen, Präsentation"),
         ),
     ),
     Chapter(
@@ -319,10 +324,14 @@ _KAPITEL = (
                 "noch Platz.[[plan:31]] Die Bewohnerparkzone Haarenesch gilt seit dem 01.01.2026, "
                 "weitere waren für 2026 nicht geplant.[[stand2026]] Die im Februar 2023 "
                 "beschlossene Änderung der Parkgebühren ist ausdrücklich nicht Teil des "
-                "Plans.[[beschluss]]"
+                "Plans.[[beschluss]] In der Innenstadt sollten sie bis 2027 in fünf Stufen "
+                "steigen,[[rat2023p:32]] die Erhöhung für 2025 wurde ausgesetzt.[[vka2025:39]]"
             )),
         ),
-        sources=(_Q_PLAN, _Q_STAND_2026, _Q_FOLIEN_2026, _Q_BESCHLUSS),
+        sources=(
+            _Q_PLAN, _Q_STAND_2026, _Q_FOLIEN_2026, _Q_BESCHLUSS, _Q_VKA2025,
+            ChapterSource("rat2023p", ksinr=4073, title="Parkgebühren, Beschluss"),
+        ),
     ),
     Chapter(
         key="umsteigen",
@@ -562,7 +571,7 @@ THEMENAKTE = Themenakte(
         Fact("Bericht", "mindestens einmal im Jahr im Verkehrsausschuss", _M_AUSWAHL),
     ),
     chapters=_KAPITEL,
-    chapters_checked="2026-12-21",
+    chapters_checked="2026-12-22",
     key_figures=(
         # Press release of 17.02.2025: "Radverkehr 2023: 47 Prozent (2009: 43
         # Prozent) Fußverkehr 2023: 21 Prozent (2009: 9 Prozent) MIV 2023: 28

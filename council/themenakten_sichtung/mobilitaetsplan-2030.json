@@ -875,6 +875,90 @@
    "ergebnis": "zur Kenntnis genommen"
   },
   {
+   "ksinr": 4625,
+   "top": "12.4",
+   "punkt": "Ö 12.4",
+   "seite": 18,
+   "datum": "2026-02-23",
+   "gremium": "Rat",
+   "titel": "Park-and-Ride-Konzept: Rat lehnt FDP-Antrag mit 28 Gegenstimmen nach Streit über Mobilitätsplan ab",
+   "beitraege": 14,
+   "worum": "Der Rat lehnte den FDP-Antrag auf ein neues Park-and-Ride-Konzept mit 28 Gegenstimmen ab; SPD, Grüne und Verwaltung verwiesen auf den Mobilitätsplan und laufende Umlandgespräche.",
+   "positionen": [
+    {
+     "fraktion": "FDP",
+     "satz": "Zeigte sich irritiert über die Bewertung geringen P+R-Potenzials, verwies auf das Mobilitätsplan-Gutachten sowie Groningen als Vorbild und forderte eine fundierte Planung."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Unterstützte den Antrag, da P+R im Mobilitätsplan zu zurückhaltend behandelt worden sei, bestehende Plätze falsch lägen und ein Angebot wie in Groningen geprüft werden sollte."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Lehnte den Antrag nicht aus Gegnerschaft zu P+R ab, sondern weil Politik und Verwaltung das Thema bereits im Austausch mit dem Umland bearbeiteten und der Antrag ein Rückschritt sei."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Erläuterte, das Planungsbüro sehe innenstadtnahe Plätze als unattraktiv und empfehle P+R im Pendler-Quellverkehr im Umland; trotz schwieriger Finanzierung plädierte sie für abgestimmte Gespräche."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Hielt einen neuen Beschluss nach Beratung im Verkehrsausschuss für unnötig und warf der FDP eine widersprüchliche Haltung zu Parkgebührenerhöhungen als P+R-Anreiz vor."
+    },
+    {
+     "fraktion": "BSW",
+     "satz": "Unterstützte den Antrag, bemängelte das fehlende P+R-Konzept sowie die Herabstufung vor zwei Jahren und kritisierte den Abbau von Parkplätzen ohne P+R am Stadtrand."
+    },
+    {
+     "fraktion": "Volt",
+     "satz": "Befürwortete den Antrag, da P+R im Mobilitätsplan zu wenig berücksichtigt worden sei und attraktive Plätze an den Innenstadträndern entstehen müssten."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Unterstützte den Antrag nach jahrzehntelangem Stillstand und hielt P+R-Plätze in Wardenburg oder Hatten für zu weit entfernt."
+    }
+   ],
+   "ergebnis": "abgelehnt, mehrheitlich mit 28 Gegenstimmen"
+  },
+  {
+   "ksinr": 4648,
+   "top": "14.1",
+   "punkt": "Ö 14.1",
+   "seite": 14,
+   "datum": "2026-02-16",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Park-and-Ride-Konzept für Oldenburg: FDP-Antrag im Verkehrsausschuss einstimmig abgelehnt",
+   "beitraege": 28,
+   "worum": "Der Verkehrsausschuss lehnte den FDP-Antrag auf Erstellung und Umsetzung eines Park-and-Ride-Konzepts einstimmig ab, nachdem die Verwaltung auf die Priorisierung im Mobilitätsplan 2030 verwiesen hatte.",
+   "positionen": [
+    {
+     "fraktion": "FDP",
+     "satz": "Sah große Vorteile in einem Park-and-Ride- und Bike-and-Ride-Konzept, bemängelte die fehlende Priorisierung und verwies auf Haushaltsmittel zur Aufwertung bestehender Anlagen."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verwies auf die vom Rat beschlossene Priorisierung anderer Teilkonzepte im Mobilitätsplan 2030, begrenzte städtische Einflussmöglichkeiten, Gespräche mit Umlandgemeinden sowie die Aufwertung bestehender Anlagen."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Unterstützte die beschlossenen Prioritäten, wünschte Fortschritte bei bestehenden Anlagen, fragte nach Rahmenbedingungen wie höheren Parkgebühren und verwies auf geringe Nutzung etwa in Sandkrug."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Fragte nach gemeinsamen P+R-Konzepten mit Randgemeinden und Kostenübernahmen und erinnerte an den Ratsbeschluss zum Mobilitätsplan sowie den begrenzten Einfluss der Stadt."
+    },
+    {
+     "fraktion": "Für Oldenburg",
+     "satz": "Sah innenstadtnahe Parkflächen als Grund für geringe P+R-Attraktivität, forderte aber, zuerst P+R-Flächen zu schaffen, bevor innerstädtische Parkplätze abgebaut werden."
+    },
+    {
+     "fraktion": "Volt",
+     "satz": "Wies darauf hin, dass P+R für Familien mit Einzeltickets teurer sein könne als Innenstadtparken, und forderte spezielle P+R-Tickets über die VWG."
+    }
+   ],
+   "ergebnis": "abgelehnt, einstimmig"
+  },
+  {
    "ksinr": 4430,
    "top": "6",
    "punkt": "Ö 6",
@@ -1413,6 +1497,48 @@
    "ergebnis": ""
   },
   {
+   "ksinr": 4065,
+   "top": "11.1",
+   "punkt": "Ö 11.1",
+   "seite": 17,
+   "datum": "2023-11-20",
+   "gremium": "Verkehrsausschuss",
+   "titel": "IBO-Stadtbahnkonzept gegen Regio-S-Bahn: Debatte über zusätzliche Bahnhaltepunkte in Oldenburg",
+   "beitraege": 22,
+   "worum": "Im Verkehrsausschuss stellte die IBO ihr Stadtbahnkonzept mit zusätzlichen Haltepunkten vor, während PRO BAHN, mehrere Fraktionen und die Verwaltung auf den Ausbau des Regio-S-Bahn-Systems setzten.",
+   "positionen": [
+    {
+     "fraktion": "CDU",
+     "satz": "Befürwortete perspektivisch zusätzliche Haltepunkte wie Pferdemarkt, Ofenerdiek und Krusenbusch, kritisierte aber die Uneinigkeit zwischen IBO und PRO BAHN und forderte deren Zusammenarbeit."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Wünschte sich zusätzliche Haltepunkte, hielt das Regio-S-Bahn-Konzept von PRO BAHN für realistischer und bedauerte das Fehlen eines Vertreters der Landesnahverkehrsgesellschaft."
+    },
+    {
+     "fraktion": "Grundmandat",
+     "satz": "Hielt das Konzept von PRO BAHN wegen der Nutzung vorhandener Züge für sinnvoller und rief dazu auf, den Konkurrenzkampf zugunsten der Verkehrswende zu beenden."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Bevorzugte das Regio-S-Bahn-Konzept mit vorhandenen Zügen, forderte aber vorrangig Instandsetzung und zweigleisigen Ausbau der Strecken Richtung Leer und Osnabrück."
+    },
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Hielt das SPNV-Teilkonzept der Verwaltung für unzureichend, regte eine Makroanalyse an und sah einen Widerspruch zwischen den Vorlagen zur Priorisierung weiterer Haltepunkte."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Priorisierte RS 30 bis Apen/Augustfehn, Oldenburg–Osnabrück sowie den Haltepunkt Ofenerdiek und erklärte, alle 250 Maßnahmen des Mobilitätsplans könnten nicht parallel umgesetzt werden."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Sah Einigkeit über künftig mehr Haltestellen, lehnte aber ein weiteres externes Konzept als zu zeit- und kostenintensiv ab, da der beschlossene Mobilitätsplan nun umgesetzt werden müsse."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
    "ksinr": 4064,
    "top": "4",
    "punkt": "Ö 4",
@@ -1900,6 +2026,40 @@
   },
   {
    "ksinr": 4060,
+   "top": "5.1",
+   "punkt": "Ö 5.1",
+   "seite": 7,
+   "datum": "2023-03-13",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Mobilitätsplan 2030: Teilkonzept Radverkehr zu Fahrradstraßen und Premiumnetz vorgestellt",
+   "beitraege": 26,
+   "worum": "Im Verkehrsausschuss stellte das Büro PGV-Alrutz das Mobilitätsplan-Teilkonzept zu Fahrradzonen, Fahrradstraßen und Premiumnetz Radrouten vor und erörterte Zeithorizont, Routen und Beteiligung.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Fragte, wie realistisch eine Umsetzung des Netzes bis 2030 sei, und erkundigte sich nach dem Format und möglichen Bürgerhinweisen bei der Veranstaltung Hallo Fahrrad."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Konnte die vorgesehene Fahrradführung zwischen Hochheider Weg, Bogenstraße, Bürgerstraße und Lindenstraße nicht nachvollziehen."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Fragte nach dem Konfliktpotenzial der geplanten Fahrradstraße Am Bahndamm und Am Schmeel angesichts des hohen Pkw-Aufkommens."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Hinterfragte die Repräsentativität von 280 Beteiligungsantworten und fragte, welchen Einfluss diese auf die Auswahl der Fahrradstraßen hatten."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verwies auf Austausch bei Hallo Fahrrad, drei Informationsveranstaltungen, laufende Arbeiten am Quellenweg sowie an der Fliegerhorst-Achse und betonte, Planmaßnahmen begännen erst nach dem Ratsbeschluss."
+    }
+   ],
+   "ergebnis": "zur Kenntnis genommen"
+  },
+  {
+   "ksinr": 4060,
    "top": "5",
    "punkt": "Ö 5",
    "seite": 5,
@@ -2067,6 +2227,112 @@
     }
    ],
    "ergebnis": "einvernehmliches Ausschussvotum: Mobilitätsplan 2030 vor Ratsbeschluss im Wirtschaftsausschuss (gegebenenfalls in Sondersitzung) beraten und möglichst vor der Sommerpause beschließen"
+  },
+  {
+   "ksinr": 4073,
+   "top": "12.5",
+   "punkt": "Ö 12.5",
+   "seite": 29,
+   "datum": "2023-02-27",
+   "gremium": "Rat",
+   "titel": "Parkgebühren: Rat beschließt gestaffelte Erhöhung bis 2027 gegen Änderungsanträge der Opposition",
+   "beitraege": 8,
+   "worum": "Der Rat beschloss mehrheitlich die stufenweise Anhebung der Parkgebühren ab Juni 2023 bis 2027 im Viertelstundentakt und lehnte Gegenanträge von Linke, CDU und FDP/Volt ab.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Betonte, für Klimaneutralität 2035 brauche es Lenkungswirkung durch gestaffelte Parkgebühren, da Park-and-Ride und Busse bei zu günstigem Autoverkehr nicht funktionierten."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Verwies auf im Städtevergleich sehr niedrige Parkgebühren gegenüber 88 Prozent höheren ÖPNV-Preisen seit 2000, wollte Einnahmen in Radwege und Busspuren reinvestieren und sicherte regelmäßige Evaluation zu."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Lehnte den Stufenplan als sozial unausgewogen ab, befürchtete Ausschluss ärmerer Menschen und Ausweichen auf Privatflächen und beantragte stattdessen eine maßvolle Erhöhung ohne Automatik sowie Sozialticket."
+    },
+    {
+     "fraktion": "Gruppe FDP/Volt",
+     "satz": "Hielt den Vorstoß vor Verabschiedung des Mobilitätsplans für voreilig, kritisierte die Viertelstundentaktung und beantragte, nach den ersten beiden Stufen ab Sommer 2024 neu zu beraten."
+    },
+    {
+     "fraktion": "AfD",
+     "satz": "Hielt die Begründung für unschlüssig, warnte vor Belastungen für Geringverdienende und Einzelhandel und forderte zunächst attraktive Angebote für Kundschaft aus dem Umland."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Kritisierte das Herauslösen der Parkgebühren aus dem Mobilitätsplan, warnte vor dem Verlust von Umlandkunden trotz späterer Evaluation und beantragte eine einmalige moderate Erhöhung."
+    }
+   ],
+   "ergebnis": "angenommen, mehrheitlich; Änderungsanträge von Die Linke, CDU und Gruppe FDP/Volt mehrheitlich abgelehnt"
+  },
+  {
+   "ksinr": 4059,
+   "top": "9.6",
+   "punkt": "Ö 9.6",
+   "seite": 18,
+   "datum": "2023-02-20",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Gebühren für Bewohnerparkausweise: Staffelung nach Fahrzeuglänge und Fünfjahresplan beschlossen",
+   "beitraege": 6,
+   "worum": "Der Verkehrsausschuss beschloss mehrheitlich die von Grünen und SPD beantragte stufenweise Anhebung der Bewohnerparkgebühren bis 2027, gestaffelt nach Fahrzeuglänge und mit Sozialermäßigung.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Begründete die Fünfjahres- und Längenstaffelung mit steigendem Parkdruck, größerem Platzbedarf langer Autos und Verkehrswende und hielt die Gebühr im Vergleich zu 720 Euro Tiefgaragenkosten für verhältnismäßig."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Hielt den Vorschlag des Mobilitätsplans für ausreichend, lehnte die Längenstaffelung per Änderungsantrag als bürokratisch und familienfeindlich ab und vermisste Vorteile für Elektroautos."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Unterstützte den gemeinsamen Antrag und betonte den darin enthaltenen sozialen Aspekt."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Kritisierte die geplante Gebührenerhöhung als zu hoch und sah in der Staffelung nach Fahrzeuglänge einen bürokratischen Mehraufwand."
+    }
+   ],
+   "ergebnis": "angenommen, mehrheitlich bei vier Gegenstimmen; Änderungsantrag FDP/Volt abgelehnt"
+  },
+  {
+   "ksinr": 4059,
+   "top": "9.5",
+   "punkt": "Ö 9.5",
+   "seite": 13,
+   "datum": "2023-02-20",
+   "gremium": "Verkehrsausschuss",
+   "titel": "Änderung der Parkgebühren: Fünfjahres-Stufenplan im Verkehrsausschuss beschlossen",
+   "beitraege": 20,
+   "worum": "Der Verkehrsausschuss beschloss mehrheitlich den Antrag von Grünen und SPD, die Parkgebühren bis 2027 schrittweise zu erhöhen und auf Viertelstunden-Taktung umzustellen.",
+   "positionen": [
+    {
+     "fraktion": "Bündnis 90/Die Grünen",
+     "satz": "Begründete den Fünfjahres-Stufenplan mit Klimaschutzplan und Lenkungswirkung hin zu Parkhäusern und ÖPNV, verwies auf 88 Prozent höhere ÖPNV-Preise seit 2000 und bot begleitende Evaluierung an."
+    },
+    {
+     "fraktion": "SPD",
+     "satz": "Wies Kritik an fehlender Beteiligung unter Verweis auf die Projektbegleitgruppe zurück, hielt die Erhöhung für sozial vertretbar sowie für die Verkehrswende nötig und plädierte für einen runden Tisch."
+    },
+    {
+     "fraktion": "CDU",
+     "satz": "Kritisierte fehlende Beteiligung, das Vorziehen vor dem Mobilitätsplan und Beschlüsse über die Legislaturperiode hinaus, warnte vor Schäden für die Innenstadt und beantragte Vertagung."
+    },
+    {
+     "fraktion": "Die Linke",
+     "satz": "Unterstützte eine sozialverträgliche Anpassung samt Stärkung von ÖPNV und Park-and-Ride, lehnte aber Höhe, Stufenplan und automatische Erhöhungen ab und brachte einen eigenen Änderungsantrag ein."
+    },
+    {
+     "fraktion": "FDP/Volt",
+     "satz": "Hielt die Gebühren zwar für zu niedrig, wollte per Änderungsantrag aber nach den ersten beiden Stufen stoppen, 2024 evaluieren und forderte mehr Vorbereitungszeit sowie Park-and-Ride."
+    },
+    {
+     "fraktion": "Verwaltung",
+     "satz": "Verwies auf einjährige Beteiligung und neun Sitzungen der Projektbegleitgruppe zu den sechs Teilgutachten; laut Gutachten sei Park-and-Ride in Oldenburg derzeit wegen attraktiver Pkw-Anfahrt keine Maßnahme."
+    }
+   ],
+   "ergebnis": "angenommen, mehrheitlich bei vier Gegenstimmen; Vertagungs- und Änderungsanträge abgelehnt"
   },
   {
    "ksinr": 4059,

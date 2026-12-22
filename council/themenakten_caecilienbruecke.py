@@ -349,7 +349,8 @@ _KAPITEL = (
                 "PCB; das Amt rechnete mit rund 12 Tonnen gefährlicher "
                 "Abfälle.[[schadstoffe]] Die erste Ausschreibung für den Abriss der Türme "
                 "brachte kein Angebot; im zweiten Anlauf ging der Auftrag an eine Firma aus "
-                "Wildeshausen.[[wsa2024:70]] Der Rückbau der Türme war bis August 2025 "
+                "Wildeshausen.[[wsa2024:70]] Der Boden an beiden Ufern ist frei von Kampfmitteln, im "
+                "Wasser wird vor dem Bau noch gemessen.[[wsa2024:72]] Der Rückbau der Türme war bis August 2025 "
                 "abgeschlossen.[[freigabe]] Zwischen dem Ausheben des Überbaus und dem Abriss "
                 "der Türme lagen fast fünf Jahre.[[stand2025]]"
             )),
@@ -660,7 +661,7 @@ THEMENAKTE = Themenakte(
              source_url=_PM_FREIGABE, source_label="Stadt Oldenburg · 10.07.2026"),
     ),
     chapters=_KAPITEL,
-    chapters_checked="2026-12-21",
+    chapters_checked="2026-12-22",
     party_questions=_FRAGEN,
     shifts=_VERSCHIEBUNGEN,
     stances=_HALTUNGEN,
