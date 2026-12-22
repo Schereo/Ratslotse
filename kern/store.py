@@ -236,6 +236,10 @@ CREATE TABLE IF NOT EXISTS web_users (
     -- Kalender-Abo (ICS): das Geheimnis in der Abo-Adresse dieses Kontos.
     -- Beim ersten Abruf angelegt, einzeln erneuerbar; NULL = nie abgerufen.
     calendar_token   TEXT,
+    -- Which council member this account is, or works for (the person's number in
+    -- the council information system). Chosen by the account itself under
+    -- „Werkzeuge" and shown to nobody else; NULL = not chosen.
+    council_person_id INTEGER,
     -- „Neu bei Ratslotse" (kern/releases.py): die HÖCHSTE weggeklickte
     -- Version, nicht die zuletzt gezeigte. Als Hochwassermarke, damit zwei
     -- verpasste Releases beide erscheinen und ein Wisch alles darunter
@@ -2280,6 +2284,8 @@ class Store:
                     # Kalender-Abo (ICS): das Geheimnis in der Abo-Adresse,
                     # beim ersten Abruf angelegt, einzeln erneuerbar.
                     self._conn.execute("ALTER TABLE web_users ADD COLUMN calendar_token TEXT")
+                if "council_person_id" not in wu_cols:
+                    self._conn.execute("ALTER TABLE web_users ADD COLUMN council_person_id INTEGER")
                 if "saves_conversations" not in wu_cols:
                     # 6a①②: NULL = noch nie gefragt (Erstnutzungs-Karte),
                     # 1 = Gespräche speichern, 0 = bewusst aus.
@@ -2933,6 +2939,11 @@ class Store:
                 "UPDATE web_users SET display_name = ? WHERE id = ?",
                 ((display_name or "").strip()[:60] or None, user_id),
             )
+
+    def set_council_person(self, user_id: int, person_id: int | None) -> None:
+        with self._conn:
+            self._conn.execute(
+                "UPDATE web_users SET council_person_id = ? WHERE id = ?", (person_id, user_id))
 
     def get_web_user_by_apple_sub(self, apple_sub: str) -> dict | None:
         row = self._conn.execute(
@@ -6644,6 +6655,27 @@ class Store:
              "base": [mit_kontakt, len(rows)], "is_share": True, "lower_is_better": False},
         ]
 
+    def _ergebnis_eigene_gremien(self, tage: int, raus: set[int], heute: date,
+                                 ausschluss_domains: Iterable[str]) -> list[dict]:
+        """How many of the accounts with the tools have said which council
+        member they are. The operator's accounts do not count (``raus``)."""
+        from kern import roles as _roles
+
+        with_tools = [r for r in _roles.ROLES.values() if "council_tools" in r.permissions and r.key != "admin"]
+        marks = ",".join("?" * len(with_tools))
+        rows = [r for r in self._conn.execute(
+            f"SELECT DISTINCT u.id, u.council_person_id FROM web_users u "
+            f"JOIN web_user_roles r ON r.user_id = u.id "
+            f"WHERE u.status = 'active' AND r.role IN ({marks})",
+            [r.key for r in with_tools]) if r["id"] not in raus]
+        chosen = sum(1 for r in rows if r["council_person_id"] is not None)
+        return [
+            {"key": "mit_auswahl", "label": "Konten mit gewähltem Ratsmitglied",
+             "hint": "Anteil der Konten mit Zugang zu den Werkzeugen, ohne Admins — heute.",
+             "value": (chosen / len(rows)) if rows else None, "previous": None,
+             "base": [chosen, len(rows)], "is_share": True, "lower_is_better": False},
+        ]
+
     # ---- Eigene Angaben auf der Personen-Seite --------------------------------
 
     def person_statements(self) -> dict[str, dict]:
@@ -6984,6 +7016,7 @@ class Store:
         "themenseiten": _ergebnis_themenseiten,
         "rats_mail_oeffnungen": _ergebnis_rats_mail_oeffnungen,
         "personenseiten_texte": _ergebnis_personenseiten_texte,
+        "eigene_gremien": _ergebnis_eigene_gremien,
     }
 
     def wirkung(self, tage: int = 30, ausschluss_domains: Iterable[str] = (),

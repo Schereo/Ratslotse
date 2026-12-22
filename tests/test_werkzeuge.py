@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import os
 import sys
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -22,7 +23,7 @@ _BACKEND = Path(__file__).resolve().parents[1] / "web" / "backend"
 sys.path.insert(0, str(_BACKEND))
 
 from fastapi.testclient import TestClient  # noqa: E402
-from app import majorities  # noqa: E402
+from app import majorities, own_committees  # noqa: E402
 from app.main import app  # noqa: E402
 from council import committee_seats as cs  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
@@ -404,6 +405,31 @@ def test_besetzung_wird_als_ganzes_ersetzt(tmp_path):
         store.replace_committee_seats(_rat()[:30])
         rows = store.committee_seats()
         assert len(rows) == 30 and rows[0]["voting"] == 1 and rows[0]["fetched_at"]
+    finally:
+        store.close()
+
+
+# --------------------------------------------------------- eigene Gremien
+
+def test_own_committees_come_first_and_a_former_member_is_asked_again(tmp_path):
+    """The choice outlives a council term: somebody who has left must not go
+    on seeing "their" committees."""
+    rows = _ausschuss("Verkehrsausschuss", ELF)
+    # Person 13 is the first SPD member of the council.
+    next(r for r in rows if r["committee"] == "Verkehrsausschuss" and r["faction"] == "SPD").update(
+        kpenr=14, name="Person 13", role="Ausschussvorsitzende/r")
+    store = CouncilStore(str(tmp_path / "council.sqlite"))
+    try:
+        store.replace_committee_seats(rows)
+        out = own_committees.own_committees(store, 14, date(2026, 12, 22))
+        assert out["person"] == "person-13"
+        assert [(c["key"], c["own"], c["office"]) for c in out["committees"]] == [
+            ("rat", True, None), ("verkehrsausschuss", True, "chair")]
+        assert own_committees.person_id(store, "person-13") == 14
+
+        store.replace_committee_seats([r for r in rows if r["kpenr"] != 14])
+        gone = own_committees.own_committees(store, 14, date(2026, 12, 22))
+        assert gone["person"] is None and not any(c["own"] for c in gone["committees"])
     finally:
         store.close()
 

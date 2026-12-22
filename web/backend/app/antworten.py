@@ -11077,6 +11077,42 @@ class MajorityOverview(TypedDict):
     reachable: bool
 
 
+class CouncilPersonOption(TypedDict):
+    """One member of the council, to choose from."""
+    slug: str
+    name: str
+
+
+class CouncilPersonGroup(TypedDict):
+    #: The faction or group — or the mayor's office.
+    name: str
+    members: list[CouncilPersonOption]
+
+
+class ToolCommittee(TypedDict):
+    #: The key of the majority calculator (``body``).
+    key: str
+    name: str
+    votes: int
+    majority: int
+    #: Does the chosen person sit here?
+    own: bool
+    #: The chosen person's office here.
+    office: Literal["chair", "deputy"] | None
+    #: Does the chosen person vote here, or only take part in the discussion?
+    voting: bool
+    next_session: CommitteeSession | None
+
+
+class ToolCommittees(TypedDict):
+    """The committees of the tools area, the chosen person's own first."""
+    #: Whom this account has chosen (slug), ``None`` before that — and again
+    #: once the person has left the council.
+    person: str | None
+    people: list[CouncilPersonGroup]
+    committees: list[ToolCommittee]
+
+
 class MajorityCalculator(TypedDict):
     bodies: list[MajorityBodyOption]
     #: ``None``, solange die Besetzung noch nie abgerufen wurde.

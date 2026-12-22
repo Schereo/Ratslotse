@@ -14575,6 +14575,60 @@
         "title": "CouncilMembers",
         "type": "object"
       },
+      "CouncilPersonChoice": {
+        "properties": {
+          "slug": {
+            "maxLength": 120,
+            "title": "Slug",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "CouncilPersonChoice",
+        "type": "object"
+      },
+      "CouncilPersonGroup": {
+        "properties": {
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/CouncilPersonOption"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "members"
+        ],
+        "title": "CouncilPersonGroup",
+        "type": "object"
+      },
+      "CouncilPersonOption": {
+        "description": "One member of the council, to choose from.",
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ],
+        "title": "CouncilPersonOption",
+        "type": "object"
+      },
       "CouncilRecess": {
         "description": "Ob gerade Ratspause ist — immer dieselben fünf Felder\n(``council/sitzungspause.py``).",
         "properties": {
@@ -49234,6 +49288,130 @@
         "title": "TodayUpdates",
         "type": "object"
       },
+      "ToolCommittee": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "majority": {
+            "title": "Majority",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_session": {
+            "properties": {
+              "ksinr": {
+                "title": "Ksinr",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "location": {
+                "title": "Location",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "session_date": {
+                "title": "Session Date",
+                "type": "string"
+              },
+              "session_time": {
+                "title": "Session Time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "ksinr",
+              "session_date",
+              "session_time",
+              "location"
+            ],
+            "title": "CommitteeSession",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "office": {
+            "enum": [
+              "chair",
+              "deputy"
+            ],
+            "title": "Office",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "own": {
+            "title": "Own",
+            "type": "boolean"
+          },
+          "votes": {
+            "title": "Votes",
+            "type": "integer"
+          },
+          "voting": {
+            "title": "Voting",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "votes",
+          "majority",
+          "own",
+          "office",
+          "voting",
+          "next_session"
+        ],
+        "title": "ToolCommittee",
+        "type": "object"
+      },
+      "ToolCommittees": {
+        "description": "The committees of the tools area, the chosen person's own first.",
+        "properties": {
+          "committees": {
+            "items": {
+              "$ref": "#/components/schemas/ToolCommittee"
+            },
+            "title": "Committees",
+            "type": "array"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/CouncilPersonGroup"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "person": {
+            "title": "Person",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "person",
+          "people",
+          "committees"
+        ],
+        "title": "ToolCommittees",
+        "type": "object"
+      },
       "TopicDecision": {
         "properties": {
           "committee": {
@@ -65479,6 +65657,28 @@
         ]
       }
     },
+    "/api/tools/committees": {
+      "get": {
+        "description": "Every committee with its size and next session — first those of the\ncouncil member this account has chosen.",
+        "operationId": "tool_committees_api_tools_committees_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolCommittees"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Tool Committees",
+        "tags": [
+          "tools"
+        ]
+      }
+    },
     "/api/tools/majorities": {
       "get": {
         "description": "Sitze je Fraktion, Mehrheitsschwelle und jede Kombination, die mit der\nAuswahl eine Mehrheit ergibt.",
@@ -65553,6 +65753,48 @@
           }
         },
         "summary": "Majority Calculator",
+        "tags": [
+          "tools"
+        ]
+      }
+    },
+    "/api/tools/person": {
+      "put": {
+        "description": "Which council member this account is or works for; ``null`` takes it\nback. It only sorts the committees, it grants nothing.",
+        "operationId": "choose_person_api_tools_person_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CouncilPersonChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolCommittees"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Choose Person",
         "tags": [
           "tools"
         ]
