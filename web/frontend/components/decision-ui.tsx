@@ -446,6 +446,18 @@ export function PartyAttendanceBadge({ party, n }: { party: string; n: number })
   );
 }
 
+/** Does the record say how the vote went? An agenda result ("geändert
+ *  beschlossen") says that something was decided, not by whom. */
+export function voteRecorded(d: Pick<CouncilDecision, "vote" | "no_votes" | "abstentions">): boolean {
+  return !!d.vote || d.no_votes != null || d.abstentions != null;
+}
+
+/** Unanimous only if the record says so. Missing numbers are no evidence:
+ *  "mehrheitlich" without a count used to be shown as "Einstimmig". */
+export function isUnanimous(d: Pick<CouncilDecision, "vote" | "no_votes" | "abstentions">): boolean {
+  return d.vote === "unanimous" || (!d.vote && d.no_votes === 0 && !d.abstentions);
+}
+
 /** Aggregate vote visualisation. The protocols record totals (Gegenstimmen /
  *  Enthaltungen), not per-party votes. Colours follow the outcome — green = für
  *  den Antrag, red = dagegen — so the majority block is red for a rejected motion
@@ -457,9 +469,8 @@ export function VoteBar({ d, presentCount }: { d: CouncilDecision; presentCount?
   const deferred = d.outcome === "postponed";
   const majColor = rejected ? "bg-red-500/80" : deferred ? "bg-amber-500/80" : "bg-green-500/80";
   const dissentColor = rejected ? "bg-green-500/80" : "bg-red-500/80";
-  const unanimous = d.vote === "unanimous" || (gegen === 0 && enth === 0);
 
-  if (unanimous) {
+  if (isUnanimous(d)) {
     return (
       <div>
         <div className={cn("h-3 rounded-full", majColor)} />
@@ -473,12 +484,16 @@ export function VoteBar({ d, presentCount }: { d: CouncilDecision; presentCount?
   const majSize = presentCount && presentCount > gegen + enth ? presentCount - gegen - enth : (gegen + enth) * 3;
   return (
     <div>
-      <div className="flex h-3 overflow-hidden rounded-full">
-        <div className={majColor} style={{ flexGrow: Math.max(majSize, 1) }} />
-        {gegen > 0 && <div className={dissentColor} style={{ flexGrow: gegen }} />}
-        {enth > 0 && <div className="bg-amber-500/80" style={{ flexGrow: enth }} />}
-      </div>
-      <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      {/* A majority without a count of the other side has no proportions to
+          draw; a full bar would read as "everyone". */}
+      {gegen > 0 && (
+        <div className="mb-1.5 flex h-3 overflow-hidden rounded-full">
+          <div className={majColor} style={{ flexGrow: Math.max(majSize, 1) }} />
+          <div className={dissentColor} style={{ flexGrow: gegen }} />
+          {enth > 0 && <div className="bg-amber-500/80" style={{ flexGrow: enth }} />}
+        </div>
+      )}
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <Dot cls={majColor} /> {rejected ? "Mehrheit dagegen" : deferred ? "Mehrheit (vertagt)" : "Mehrheit dafür"}
         </span>
