@@ -198,30 +198,30 @@
    "urheber": "Stadtplanungsamt Oldenburg",
    "stand": "2026-03",
    "seiten": 618,
-   "gelesen": 412,
+   "gelesen": 606,
    "doppelt": 0,
    "vorlagen": [
     "26/0210"
    ],
-   "worum": "Abwägungstabelle des Stadtplanungsamts zum Bebauungsplan N-777 G (Fliegerhorst/Hallensichel-Ost/Entlastungsstraße) für die erneute Veröffentlichung (30.04.–10.06.2025) und deren Wiederholung (21.11.–22.12.2025). Sie fasst 14 Behörden- und 145 private bzw. Verbandsstellungnahmen samt Prüfungsvorschlägen der Verwaltung zusammen (173 gerasterte Seiten per OCR mitgelesen).",
+   "worum": "Abwägungstabelle des Stadtplanungsamts zum Bebauungsplan N-777 G (Fliegerhorst/Hallensichel-Ost/Entlastungsstraße) für die erneute Veröffentlichung (30.04.–10.06.2025) und deren Wiederholung (21.11.–22.12.2025). Sie fasst 14 Behörden- und 145 private bzw. Verbandsstellungnahmen samt Prüfungsvorschlägen der Verwaltung zusammen (einschließlich aller 206 gescannten Seiten).",
    "gliederung": [
     {
      "von": 1,
      "bis": 9,
      "thema": "Behörden Nr. 1–4: Landkreis Ammerland, Bad Zwischenahn, Haaren-Wasseracht, Denkmalpflege",
-     "inhalt": "Der Landkreis Ammerland und die Gemeinde Bad Zwischenahn äußern erhebliche Bedenken gegen die direkte Anbindung der Entlastungsstraße an die Ammerländer Heerstraße und bevorzugen eine Führung über den Posthalterweg. Die Haaren-Wasseracht fordert Regenrückhaltung vor weiterer Versiegelung und benennt die Verrohrung von rund 90 Metern des Brokhauser Wasserzugs; das Landesamt für Denkmalpflege ergänzt die archäologische Meldepflicht."
+     "inhalt": "Der Landkreis Ammerland und die Gemeinde Bad Zwischenahn äußern erhebliche Bedenken gegen die direkte Anbindung an die Ammerländer Heerstraße (Stadt nennt mindestens Qualitätsstufe D bzw. B auf der Ammerländer Heerstraße) und bevorzugen den Posthalterweg. Die Haaren-Wasseracht fordert Regenrückhaltung vor weiterer Versiegelung und benennt ca. 90 m Verrohrung am Brokhauser Wasserzug; das Landesamt für Denkmalpflege ergänzt die archäologische Meldepflicht."
     },
     {
      "von": 10,
      "bis": 25,
      "thema": "Behörden Nr. 5–14: Straßenbau, LWK, VBN, Versorger, Autobahn GmbH, Landesforsten, Amt 432, Gewerbeaufsicht",
-     "inhalt": "NLStBV, LWK, VBN, Telekom, EWE NETZ, Autobahn GmbH, Fernstraßen-Bundesamt, Landesforsten und Gewerbeaufsicht erheben keine grundsätzlichen Einwände und geben fachliche Hinweise zu Straßenbaulast, Agrarstruktur, Buslinien 310/322, Trafostationen, Erdgashochdruckleitungen, A-28-Verkehrsqualität und Waldumwandlung. Amt 432 fordert ein aktualisiertes Entwässerungskonzept, nennt Auflagen im Wasserschutzgebiet Alexandersfeld und verweist auf die §-30-Ausnahmegenehmigung."
+     "inhalt": "NLStBV, LWK, VBN, Telekom, EWE NETZ, Autobahn GmbH, Fernstraßen-Bundesamt, Landesforsten (§ 8 Abs. 4 NWaldLG Waldumwandlung mit mindestens flächengleicher Ersatzaufforstung) und Gewerbeaufsicht erheben keine grundsätzlichen Einwände. Amt 432 fordert ein aktualisiertes Entwässerungskonzept, nennt Auflagen im Wasserschutzgebiet Alexandersfeld und verweist auf die §-30-Ausnahmegenehmigung."
     },
     {
      "von": 26,
      "bis": 35,
      "thema": "Verbände Nr. 1–2 (Mai/Juni 2025): ADFC Oldenburg und BINSE/LBU",
-     "inhalt": "Der ADFC lehnt die Entlastungsstraße als Widerspruch zum Klimaschutzplan 2035 und zur Fahrradstadt ab und fordert Vorrang für die Fahrradstraßenachse FAST FLIN. BINSE/LBU verweist auf Amphibien, Heuschrecken, Brutvögel einschließlich Seidensänger und das Kesselmoor; die Verwaltung verweist auf Masterplan, Hauptverkehrsstraßennetz, Dach-PV-Pflicht, Rad- und ÖPNV-Führung sowie Eingriffskompensation."
+     "inhalt": "Der ADFC lehnt die Entlastungsstraße als Widerspruch zum Klimaschutzplan 2035 und zur Fahrradstadt (47 % Rad-, 68 % Umweltverbundanteil im Binnenverkehr) ab und fordert Vorrang für FAST FLIN. BINSE/LBU verweist auf Amphibien, Heuschrecken, Brutvögel einschließlich Seidensänger und das Kesselmoor; die Verwaltung stellt klar, die Straße sei kein Ergebnis des Masterplan-Beteiligungsverfahrens, sondern übergeordnete Verkehrsplanung."
     },
     {
      "von": 36,
@@ -245,7 +245,7 @@
      "von": 94,
      "bis": 117,
      "thema": "Anlage zu Nr. 7: Antrag auf Ausweisung des Naturschutzgebiets Oldenburger Heidbrook",
-     "inhalt": "Vollständiger Unterschutzstellungsantrag von Umweltverbänden, Initiativen und beratenden ASUK-Mitgliedern vom 07.06.2025 mit Schutzzweck, Abgrenzungskarte, Arten- und Biotoptypenlisten (u. a. 7 Amphibien-, 18 Heuschrecken-, 10 Fledermaus-, 23 Libellen- und 47 Brutvogelarten sowie 16 geschützte Biotoptypen), Bodenbohrungen am Kesselmoor und Klimaschutzbegründung."
+     "inhalt": "Vollständiger Unterschutzstellungsantrag von Umweltverbänden, Initiativen und beratenden ASUK-Mitgliedern vom 07.06.2025 mit Abgrenzungskarte (S. 97), Arten- und Biotoptypenlisten (S. 100–107: u. a. 7 Amphibien-, 18 Heuschrecken-, 10 Fledermaus-, 23 Libellen- und 47 Brutvogelarten sowie 16 geschützte Biotoptypen), LRP-Schutzwürdigkeitstabellen (S. 109–113), Bodenbohrungen am Kesselmoor und Klimaschutzbegründung."
     },
     {
      "von": 118,
@@ -257,7 +257,7 @@
      "von": 137,
      "bis": 162,
      "thema": "Gewerbetreibende Nr. 11: Schmidt Vermögensverwaltungs GmbH und Max Ullmann GmbH samt Gutachten",
-     "inhalt": "Die anwaltlich vertretenen Nachbarbetriebe an der Ammerländer Heerstraße 364 lehnen das Zufahrtsangebot der Stadt vom 21.05.2025 (60 m durch Privatwald) ab, legen ein Gutachten von Stadt+Handel mit prognostizierten Umsatzeinbußen von bis zu 475.000 € pro Jahr vor und bevorzugen Varianten 4 oder 5a. Die Stadt hält die zusätzliche dritte Zufahrt für einen adäquaten Ausgleich und widerspricht der Wettbewerbs- und Umsatzprognose."
+     "inhalt": "Die anwaltlich vertretenen Nachbarbetriebe an der Ammerländer Heerstraße 364 lehnen das Zufahrtsangebot der Stadt vom 21.05.2025 (60 m durch Privatwald) ab, legen ein Gutachten von Stadt+Handel (03.06.2025, S. 151–161) mit prognostizierten Umsatzeinbußen von bis zu 475.000 € pro Jahr vor und bevorzugen Varianten 4 oder 5a. Die Stadt hält die zusätzliche dritte Zufahrt für einen adäquaten Ausgleich."
     },
     {
      "von": 163,
@@ -275,13 +275,13 @@
      "von": 209,
      "bis": 237,
      "thema": "Verband Nr. 24 (BUND) sowie Privatpersonen Nr. 19–23 und Nr. 25–29",
-     "inhalt": "Private Einwender rügen Berg-Ehrenpreis-Funde, das autoarme Quartierskonzept, Britische Dolchschnecke, Uhu, Auslegungsfristen und Flächenverbrauch. Der BUND legt auf zehn Seiten Einwände zu fehlendem Kostenplan, Verkehrssicherungspflicht mit drohendem 100 m breitem Nadelholzkahlschlag, Grundwasserabsenkung, Grasfrosch-Laichteich Nr. 8, Gleyböden und Kulturlandschaft vor."
+     "inhalt": "Private Einwender rügen Berg-Ehrenpreis-Funde (mehr als 100 Exemplare am 04.05.2025), das autoarme Quartierskonzept, Britische Dolchschnecke, Uhu, Auslegungsfristen und Flächenverbrauch. Der BUND legt auf zehn Seiten Einwände zu fehlendem Kostenplan, Verkehrssicherungspflicht mit drohendem 100 m breitem Nadelholzkahlschlag, Grundwasserabsenkung, Grasfrosch-Laichteich Nr. 8, Gleyböden und Kulturlandschaft vor."
     },
     {
      "von": 238,
      "bis": 265,
      "thema": "Verbände Nr. 30 (Health for Future) und Nr. 31 (Heidi BLEIBT) sowie Privatpersonen Nr. 32–38",
-     "inhalt": "Health for Future argumentiert mit Gesundheitsschutz, Biodiversität, Trinkwasserschutzgebiet Alexandersfeld und Baumschutzsatzung; Heidi BLEIBT kündigt Protest gegen die Waldrodung an. Sieben private Stellungnahmen thematisieren Bahnunterführung, Buslinie 310, induzierten Verkehr, Klimakrise, Fledermäuse, Feinstaub und das Naherholungsgebiet Heidbrook."
+     "inhalt": "Health for Future argumentiert mit Gesundheitsschutz, Biodiversität, Trinkwasserschutzgebiet Alexandersfeld und Baumschutzsatzung; Heidi BLEIBT kündigt Protest gegen die Waldrodung an. Sieben private Stellungnahmen thematisieren Bahnunterführung, Buslinie 310, induzierten Verkehr, Klimakrise, Fledermäuse, Feinstaub und das Naherholungsgebiet Heidbrook; die Stadt bekräftigt, die Straße diene der Netzverbindung."
     },
     {
      "von": 266,
@@ -293,7 +293,7 @@
      "von": 285,
      "bis": 304,
      "thema": "Beginn Wiederholung (Nov./Dez. 2025): Privatpersonen Nr. 45–54",
-     "inhalt": "Erste zehn Stellungnahmen der wiederholten Veröffentlichung (21.11.–22.12.2025) gegen mehr Kfz-Verkehr, Kaufkraftabfluss zum Einkaufszentrum Wechloy, Zerstörung von Moor- und Podsol-Gley-Böden, Verlust von Wasserspeichern, instabilen Baugrund, veraltete Verkehrsdaten und Gefährdung von Arten und Nahrungsketten."
+     "inhalt": "Erste zehn Stellungnahmen der wiederholten Veröffentlichung (21.11.–22.12.2025) gegen mehr Kfz-Verkehr, Kaufkraftabfluss zum Einkaufszentrum Wechloy, Zerstörung von Moor- und Podsol-Gley-Böden, Verlust von Wasserspeichern, instabilen Baugrund (Stadt verweist auf Bodenaustausch/Geotextile), veraltete Verkehrsdaten und Gefährdung von Arten und Nahrungsketten."
     },
     {
      "von": 305,
@@ -311,7 +311,7 @@
      "von": 341,
      "bis": 367,
      "thema": "Wiederholung: Privatpersonen Nr. 60–66 (Artenschutz, Kosten, Nullvariante, Klimaschutzplan)",
-     "inhalt": "Sieben Stellungnahmen zu Biotopschutz, Britischer Dolchschnecke, neuer Roter Liste für Fledermäuse, fehlendem hydrologischem Gutachten, auf über 22 Mio. € geschätzten Baukosten, Entsiegelungswettbewerb, Klimaschutzplan 2035 und autoarmem Quartier. Die Stadt verweist auf die Verringerung der Gesamtversiegelung um 1,47 Hektar und 1,32 Hektar Ersatzaufforstung."
+     "inhalt": "Sieben Stellungnahmen zu Biotopschutz, Britischer Dolchschnecke, neuer Roter Liste für Fledermäuse, fehlendem hydrologischem Gutachten (Stadt hält es auf B-Plan-Ebene nicht für erforderlich), auf über 22 Mio. € geschätzten Baukosten, Entsiegelungswettbewerb, Klimaschutzplan 2035 und autoarmem Quartier. Die Stadt verweist auf die Verringerung der Gesamtversiegelung um 1,47 Hektar und 1,32 Hektar Ersatzaufforstung."
     },
     {
      "von": 368,
@@ -323,13 +323,13 @@
      "von": 389,
      "bis": 407,
      "thema": "Wiederholung: Privatpersonen Nr. 74–79 (Einwandomat-Bausteine, Bahnunterführung, Kompensation Eversten)",
-     "inhalt": "Sechs Stellungnahmen mit wiederkehrenden Kernargumenten zu Klimaneutralität 2035, 200 l/m² Wasserspeicherleistung, 6 t CO2/ha Wald, Modal-Split-Rückgang (44 % auf 28 %), Gutachten Dr. Bondzio, Bahnunterführung Alexanderstraße, externer Kompensation in Eversten sowie Britischer Dolchschnecke."
+     "inhalt": "Sechs Stellungnahmen mit wiederkehrenden Kernargumenten zu Klimaneutralität 2035, 200 l/m² Wasserspeicherleistung, 6 t CO2/ha Wald, Modal-Split-Rückgang (44 % auf 28 %), Gutachten Dr. Bondzio, Bahnunterführung Alexanderstraße (Stadt räumt ein, deren Einfluss auf den Verkehrsfluss nicht untersucht zu haben), externer Kompensation in Eversten sowie Britischer Dolchschnecke."
     },
     {
      "von": 408,
      "bis": 432,
      "thema": "Wiederholung: Privatpersonen Nr. 80–88 (Umweltlernen, Kesselmoor, § 30 BNatSchG, Baukosten, ISEK)",
-     "inhalt": "Neun Stellungnahmen zu außerschulischem Umweltlernen, Kesselmoor, fehlender §-30-Ausnahmegenehmigung (Stadt verweist auf Genehmigung vom 04.11.2025), 40 % Baukostensteigerung, ISEK-Leitmotiv gerecht, grün und produktiv, Britischer Dolchschnecke, Seidensänger, Uhu und Trassenauswahl."
+     "inhalt": "Neun Stellungnahmen zu außerschulischem Umweltlernen, Kesselmoor (Stadt bestätigt Lage außerhalb des Geltungsbereichs und gesetzliches Beeinträchtigungsverbot beim Bau), fehlender §-30-Ausnahmegenehmigung (Stadt verweist auf Genehmigung vom 04.11.2025), 40 % Baukostensteigerung, ISEK-Leitmotiv gerecht, grün und produktiv, Britischer Dolchschnecke, Seidensänger, Uhu und Trassenauswahl."
     },
     {
      "von": 433,
@@ -341,7 +341,7 @@
      "von": 457,
      "bis": 483,
      "thema": "Wiederholung: Privatpersonen Nr. 95–105 (ÖPNV-Alternativen, Fledermäuse, Heuschrecken, Seidensänger)",
-     "inhalt": "Elf Stellungnahmen fordern Vorrang für ÖPNV, Radverkehr und den Ausbau der Alexanderstraße bzw. Öffnung von Am Heidbrook und Mittelweg und kritisieren Beeinträchtigungen von Fledermäusen, Sumpfgrashüpfer, Amphibien, Seidensänger sowie hohe Instandhaltungskosten."
+     "inhalt": "Elf Stellungnahmen fordern Vorrang für ÖPNV, Radverkehr und den Ausbau der Alexanderstraße bzw. Öffnung von Am Heidbrook und Mittelweg und kritisieren Beeinträchtigungen von Fledermäusen, Sumpfgrashüpfer, Amphibien, Seidensänger (laut Stadt Vermehrungsgast ohne regelmäßige Brutpopulation) sowie hohe Instandhaltungskosten."
     },
     {
      "von": 484,
@@ -359,7 +359,7 @@
      "von": 530,
      "bis": 564,
      "thema": "Wiederholung: Verband Nr. 121 (NABU-Landesverband Dez. 2025) samt Entomologie-Anhang",
-     "inhalt": "Umfangreiche Ergänzung des NABU zu neuen Roten Listen 2025 (Fledermäuse und Sumpfgrashüpfer jetzt stark gefährdet), Ringelnatter- und Insektenfunden (Anhang S. 544–564), zum Piccoplant-Flächenangebot (Stadt verneint Verkaufsverhandlungen), Lärmaktionsplan, KLAK (09.12.2025), Baumschutzsatzung (in Kraft seit 19.07.2025; redaktionell ergänzt), VCD-Rohdaten der Zählung vom 24.10.2024 (Veröffentlichung auf Homepage angekündigt) und Petitionszahlen."
+     "inhalt": "Umfangreiche Ergänzung des NABU zu neuen Roten Listen 2025 (Fledermäuse und Sumpfgrashüpfer jetzt stark gefährdet), Ringelnatter- und Insektenfunden (gescannter Entomologie-Anhang S. 544–564 mit Hunderten GPS-kartierten Spinnen-, Käfer-, Zikaden-, Fliegen-, Wanzen-, Falter- und Libellennachweisen, u. a. Cicadula flori, Donacia marginata, Notaris scirpi, Ocys sp.), zum Piccoplant-Flächenangebot, KLAK, Baumschutzsatzung und VCD-Rohdaten."
     },
     {
      "von": 565,
@@ -371,7 +371,7 @@
      "von": 592,
      "bis": 618,
      "thema": "Wiederholung: Privatpersonen Nr. 134–145 (Braess-Paradoxon, Am Alexanderhaus, Fadenmolch, Abschluss)",
-     "inhalt": "Zwölf abschließende Stellungnahmen zu induziertem Verkehr (Braess-Paradoxon), Sperrung für Kfz-Durchgangsverkehr, Verkehrszunahme in der Straße Am Alexanderhaus (Stadt räumt mögliche Kanalisierung von Zielverkehren ein, stuft Straße aber bereits als Sammelstraße ein), Eisenbahntunnel Alexanderstraße und Fadenmolchgewässern östlich der Trasse."
+     "inhalt": "Zwölf abschließende Stellungnahmen zu induziertem Verkehr (Braess-Paradoxon), Sperrung für Kfz-Durchgangsverkehr, Verkehrszunahme in der Straße Am Alexanderhaus (Stadt räumt mögliche Kanalisierung ein), Eisenbahntunnel Alexanderstraße und Amphibiengewässern (Stadt beziffert überplantes Grasfrosch-Gewässer Nr. 8 auf 2 bis 5 von rund 400 kartierten Individuen)."
     }
    ]
   },
@@ -382,7 +382,7 @@
    "urheber": "Stadt Oldenburg (Stadtplanungsamt)",
    "stand": "2020-09",
    "seiten": 356,
-   "gelesen": 349,
+   "gelesen": 355,
    "doppelt": 12,
    "vorlagen": [
     "26/0210"
@@ -429,7 +429,7 @@
      "von": 163,
      "bis": 213,
      "thema": "Private Einwender Nr. 10 bis 13: Anliegende Gewerbebetriebe gegen Variante 5",
-     "inhalt": "Vier Gewerbebetriebe an der Ammerländer Heerstraße und aus Bad Zwischenahn lehnen eine sechste Ampel auf rund 1,4 km ab und fordern eine Anbindung über den Posthalterweg (Varianten 4 oder 5a). Die Stadt hält mit Qualitätsstufen B und C sowie Rückstaulängen von 122 m bzw. 95 m an Variante 5 fest."
+     "inhalt": "Vier Gewerbebetriebe an der Ammerländer Heerstraße und aus Bad Zwischenahn lehnen eine sechste Ampel auf rund 1,4 km ab und fordern eine Anbindung über den Posthalterweg (Varianten 4 oder 5a); eingebundene Verkehrsgrafiken (S. 165, 179) zeigen 16.896 Kfz/24 h Richtung Ofen/Wehnen. Die Stadt hält mit Qualitätsstufen B und C sowie Rückstaulängen von 122 m bzw. 95 m an Variante 5 fest."
     },
     {
      "von": 214,
@@ -459,7 +459,7 @@
      "von": 289,
      "bis": 302,
      "thema": "TÖB Nr. 9 bis 13: Versorger, Gewässerschutz und Raumordnung",
-     "inhalt": "Hinweise von Avacon, Telekom und EWE NETZ zu Leitungen sowie Korrektur durch den städtischen Gewässerschutz (keine erlaubnisfreie Versickerung für Gewerbebetriebe, Absatz gestrichen) und redaktionelle LROP-Ergänzungen durch das Stadtplanungsamt."
+     "inhalt": "Hinweise von Avacon, Telekom und EWE NETZ zu Leitungen samt Umbaukonzept für das aus den 1960er Jahren stammende Erdgashochdrucknetz (70-bar-ehem. NATO-Pipeline und 16-bar-Leitungen, S. 296), Korrektur durch den Gewässerschutz (keine erlaubnisfreie Versickerung für Gewerbe) und redaktionelle LROP-Ergänzungen."
     },
     {
      "von": 303,
@@ -488,7 +488,7 @@
    "urheber": "Stadt Oldenburg (Amt für Wirtschaftsförderung, Stabsstelle Fliegerhorst) / Institut für Partizipatives Gestalten (IPG)",
    "stand": "2015",
    "seiten": 182,
-   "gelesen": 162,
+   "gelesen": 174,
    "doppelt": 0,
    "vorlagen": [
     "26/0210"
@@ -541,7 +541,7 @@
      "von": 121,
      "bis": 182,
      "thema": "Anhang Teil B: Fotodokumentation der Werkräume und Impressum",
-     "inhalt": "Abbildungen der Pläne, Plakate und Gruppenarbeiten aus den vier Werkräumen (überwiegend Bildseiten ohne Fließtext) sowie Impressum und Bildnachweise."
+     "inhalt": "Fotodokumentation der Pläne, Plakate, Kinderideen und Akteurskarten aus den vier Werkräumen (u. a. Beiträge von BTB, Traditionsgemeinschaft JaboG 43, Seniorenvertretung, Stadtsportbund, ALSO, VWG, Verkehrsplanung, Lokale Agenda 21, Jade Hochschule und Olegeno sowie Plakate zu Bäkeöffnung, nachhaltigem Gewerbe und Bestandserhalt) sowie Impressum."
     }
    ]
   },
@@ -552,7 +552,7 @@
    "urheber": "itap GmbH, Stadtplanungsamt Oldenburg, OOWV, SHP Ingenieure Hannover",
    "stand": "2025-10-23",
    "seiten": 172,
-   "gelesen": 169,
+   "gelesen": 172,
    "doppelt": 106,
    "vorlagen": [
     "26/0210"
@@ -599,7 +599,7 @@
      "von": 147,
      "bis": 172,
      "thema": "Anlage 6 (Teil 2): Verkehrsqualitäten, VISSIM-Simulation, Zufahrt Ullmann und Steckbriefe 4, 5, 5a",
-     "inhalt": "Bewertet die Leistungsfähigkeit aller Knotenpunkte (HBS und VISSIM 24), untersucht Rückstaus zwischen Entlastungsstraße, Posthalterweg und den Zufahrten der Betriebe Ullmann/Freytag und schließt mit aktualisierten Steckbriefen der Varianten 4, 5 und 5a."
+     "inhalt": "Bewertet die Leistungsfähigkeit aller Knotenpunkte (HBS und VISSIM 24), untersucht Rückstaus zwischen Entlastungsstraße, Posthalterweg und den Zufahrten der Betriebe Ullmann/Freytag und schließt mit den drei aktualisierten SHP-Steckbriefen für Trasse 4 (20 Punkte, 1,44 km), Trasse 5 (20 Punkte, 1,25 km) und Trasse 5a (18 Punkte, 1,44 km) auf den Seiten 170–172."
     }
    ]
   },
@@ -610,7 +610,7 @@
    "urheber": "Planungsbüro Diekmann & Mosebach / Diekmann • Mosebach & Partner; ARGE Lothar Bach, Freilandforschung & Meyer & Rahmel GbR; Kay Fuhrmann",
    "stand": "2025-10-21",
    "seiten": 170,
-   "gelesen": 169,
+   "gelesen": 170,
    "doppelt": 0,
    "vorlagen": [
     "26/0210"
@@ -663,7 +663,7 @@
      "von": 169,
      "bis": 170,
      "thema": "Plan Nr. 1: Bestand Biotoptypen und Pflanzenarten",
-     "inhalt": "Deckblatt und zugehöriger Bestandsplan der Biotoptypen sowie gefährdeter und besonders geschützter Pflanzenarten (Plangrafik ohne auslesbare Textschicht)."
+     "inhalt": "Deckblatt und Bestandsplan Nr. 1 der Biotoptypen sowie gefährdeter und besonders geschützter Pflanzenarten im Maßstab 1:2.000 (Diekmann • Mosebach & Partner) zum Umweltbericht des Bebauungsplans N-777 G."
     }
    ]
   },
@@ -674,7 +674,7 @@
    "urheber": "Stadtplanungsamt Oldenburg",
    "stand": "2026-03-19",
    "seiten": 166,
-   "gelesen": 165,
+   "gelesen": 166,
    "doppelt": 0,
    "vorlagen": [
     "26/0210"
@@ -745,7 +745,7 @@
      "von": 153,
      "bis": 166,
      "thema": "Anlage 3 (Quotientenbildung) und Deckblätter der Anlagen 4 bis 7",
-     "inhalt": "Dokumentiert die mathematische Quotientenbildung für die Varianten 4, 5 und 5a über alle sechs quantifizierten UVPG-Schutzgüter (Gesamtergebnis 0,99 / 0,95 / 1,00) und enthält die Trennblätter für Gehölzliste, Straßenplanung, Regelprofil und OOWV-Lageplan."
+     "inhalt": "Dokumentiert die mathematische Quotientenbildung für die Varianten 4, 5 und 5a über alle sechs quantifizierten UVPG-Schutzgüter (Gesamtergebnis 0,99 / 0,95 / 1,00) und enthält die vollständige Gehölzliste standortgerechter/heimischer Bäume und Sträucher (Anlage 4, S. 163) sowie die Trennblätter für Straßenplanung, Regelprofil und OOWV-Lageplan."
     }
    ]
   },
@@ -1316,12 +1316,12 @@
    "urheber": "Stadt Oldenburg, Fachdienst Liegenschaften",
    "stand": "2020",
    "seiten": 75,
-   "gelesen": 19,
+   "gelesen": 71,
    "doppelt": 0,
    "vorlagen": [
     "20/0667"
    ],
-   "worum": "Vermarktungsexposé für das städtische Investoren- und Bauträgergrundstück FH-23 (41 Wohneinheiten) südlich des zentralen Platzes im Bebauungsplan N-777 E. Es legt Kaufpreis, Mindeststandards und das Punktesystem für die Konzeptvergabe fest.",
+   "worum": "Vermarktungsexposé für das städtische Investoren- und Bauträgergrundstück FH-23 (41 Wohneinheiten) südlich des zentralen Platzes im Bebauungsplan N-777 E samt dem 51-seitigen Handbuch Stadtquartier (Oktober 2019) und der städtischen Vergaberichtlinie für Geschosswohnungsbauflächen (Juni 2019).",
    "gliederung": [
     {
      "von": 1,
@@ -1344,20 +1344,26 @@
     {
      "von": 18,
      "bis": 22,
-     "thema": "Lageplan, Vergabekriterien und Plananhänge",
-     "inhalt": "Lageplan (S. 18, ohne Textschicht), detaillierte Bewertungsmatrix für FH-23 mit 130 Punkten für Wohnungsbau und 130 Punkten für Städtebau (S. 19), städtebaulicher Leitplan (S. 20, ohne Textschicht) sowie Platzhalter für Planzeichenerklärung und Satzungstext des Bebauungsplans N-777 E (S. 21–22)."
+     "thema": "Lageplan, Bewertungsmatrix, Leitplan und B-Plan-Deckblatt",
+     "inhalt": "Grafischer Lageplan (S. 18), detaillierte Bewertungsmatrix für FH-23 mit 130 Punkten für Wohnungsbau und 130 Punkten für Städtebau (S. 19), städtebaulicher Leitplan für N-777 E (S. 20), Deckblatt des seit 12.04.2019 rechtsverbindlichen Bebauungsplans N-777 E (S. 21) sowie Platzhalter für Planzeichenerklärung und Satzungstext (S. 22)."
     },
     {
      "von": 23,
-     "bis": 50,
-     "thema": "Gestaltungshandbuch (Teil 1)",
-     "inhalt": "Eingebundene Bildseiten ohne Textschicht des Gestaltungshandbuchs Fliegerhorst Oldenburg."
+     "bis": 42,
+     "thema": "Handbuch Stadtquartier (Teil A und B): Rolle, Planwerke und Teilbereiche",
+     "inhalt": "Konzepthandbuch N-777 E (Stand Oktober 2019, Machleidt GmbH u. a.): Rolle als Qualitätssicherungsinstrument und Beratung durch den Gestaltungsbeirat, Plangenese von Stadtwerkstatt und Innovationscamps zum Masterplan 2016, bestehende Planwerke sowie Charakterisierung der Teilbereiche A, B1, B2, C1, C2 und Alte Wache."
     },
     {
-     "von": 51,
+     "von": 43,
+     "bis": 61,
+     "thema": "Handbuch Stadtquartier (Teil C): Baukörper, Materialität und Nachhaltigkeit",
+     "inhalt": "Gestalterische Vorgaben zu Gebäudetypologien (inkl. Tiny Houses bis 30 m²), Bestandsbauten, vollflächig begrünten Flachdächern mit mindestens 30 % Photovoltaik, Satteldächern, Staffelgeschossen, Fassadenmaterialien (Putz, Klinker, Holz; Verzicht auf Kunststoffe und Aluminium) sowie Nachhaltigkeit (Gebäudehülle, Holzhybridbau, graue Energie, Regen- und Grauwassernutzung, Solarenergie)."
+    },
+    {
+     "von": 62,
      "bis": 75,
-     "thema": "Gestaltungshandbuch (Teil 2) und Vergaberichtlinie",
-     "inhalt": "Weitere eingebundene Bildseiten ohne Textschicht des Gestaltungshandbuchs sowie der städtischen Vergaberichtlinie."
+     "thema": "Handbuch (Mobilität, Freiräume, Entwässerung, RAL) und Vergaberichtlinie",
+     "inhalt": "Vorgaben zu Hoch- und Tiefgaragen, Radabstellanlagen (Richtwert 2 m²/Person), Freiräumen, Einfriedungen (max. 1,20 m straßenseitig, keine Zäune), Gemeinschaftsgärten, Unterflur-Müllanlagen, kaskadenartiger Entwässerung, RAL-Farbtafeln (S. 72–73) sowie Richtlinie zur Vergabe von Geschosswohnungsbauflächen vom 24.06.2019 (S. 74–75)."
     }
    ]
   },
@@ -1368,7 +1374,7 @@
    "urheber": "Planungsgruppe Grün GmbH (PGG) im Auftrag der Stadt Oldenburg",
    "stand": "2018-11-07",
    "seiten": 69,
-   "gelesen": 66,
+   "gelesen": 68,
    "doppelt": 0,
    "vorlagen": [
     "18/0853"
@@ -1379,11 +1385,11 @@
      "von": 1,
      "bis": 9,
      "thema": "Deckblatt, Verzeichnisse und Einleitung",
-     "inhalt": "Datum 07.11.2018, Inhalts-, Abbildungs-, Tabellen- und Anhangsverzeichnisse sowie Lage des rund 28 Hektar großen Plangebiets N-777 E, Planungsziele und Fachplanungen."
+     "inhalt": "Deckblatt und Impressum der Planungsgruppe Grün GmbH (07.11.2018, Projektnummer 2788), Inhalts-, Abbildungs-, Tabellen- und Anhangsverzeichnisse sowie Lage des rund 28 Hektar großen Plangebiets N-777 E, Planungsziele und Fachplanungen."
     },
     {
      "von": 10,
-     "bis": 21,
+     "bis": 20,
      "thema": "Umweltprüfung: Mensch, Tiere, Pflanzen und biologische Vielfalt",
      "inhalt": "Bewertung von Lärm, Luft, Kampfmitteln, Biotoptypen, geschützten Pflanzenarten, 34 Brutvogelarten, sechs Fledermausarten und Amphibien im alten Schwimmbad samt Vermeidungs- und CEF-Maßnahmen."
     },
@@ -1708,7 +1714,7 @@
    "urheber": "Institut für Partizipatives Gestalten (IPG) und Lotz & Monssen",
    "stand": "2023-03-14",
    "seiten": 44,
-   "gelesen": 41,
+   "gelesen": 43,
    "doppelt": 0,
    "vorlagen": [
     "23/0810"
@@ -1743,7 +1749,7 @@
      "von": 25,
      "bis": 44,
      "thema": "Anhang: Präsentationsfolien",
-     "inhalt": "Folien der zweiten Schulbauwerkstatt mit Tagesablauf, Rückblick auf die erste Werkstatt, Organisationsdiagrammen für Schulgemeinschaft und Lerndörfer, Synergiekonzept für die Aula und Raumverteilung der Thementische."
+     "inhalt": "Folien und Fotodokumentationen der 1. und 2. Schulbauwerkstatt (u. a. vom 20.01.2023) mit Tagesablauf, Atmosphären-Plakaten (Ruheraum, Alles-Raum, Schulgarten, Küche), Ideenplan zu Außenraum, Einfeld-Sportfeld (45 x 27 m), Mensa, Kita-Übergang und Elternzone sowie Organisationsdiagrammen der Lerndörfer."
     }
    ]
   },
@@ -1794,7 +1800,7 @@
    "urheber": "Von der Stadt Oldenburg beauftragtes Sachverständigenbüro für Altlasten",
    "stand": "2025-06-12",
    "seiten": 41,
-   "gelesen": 39,
+   "gelesen": 40,
    "doppelt": 0,
    "vorlagen": [
     "25/0449",
@@ -1830,7 +1836,7 @@
      "von": 33,
      "bis": 41,
      "thema": "Bewertung von PAK und Asbest sowie Gesamtfazit",
-     "inhalt": "Erläuterungen zu PAK und fest gebundenem Asbest nach Angaben des Umweltbundesamtes, Übersicht der Mischproben-Analysen im Vergleich zu BBodSchV-Prüfwerten sowie abschließende Bewertung, dass nach Auffassung des Verfassers weder eine akute Gefahr noch Sanierungsbedarf bestehe, die Ermittlungen der Staatsanwaltschaft jedoch fortdauerten."
+     "inhalt": "Erläuterungen zu PAK und fest gebundenem Asbest einschließlich Screenshot der UBA-Infoseite zu Asbest (S. 37), Übersicht der Mischproben-Analysen im Vergleich zu BBodSchV-Prüfwerten, Gesamtfazit ohne Sanierungsbedarf bei laufenden staatsanwaltschaftlichen Ermittlungen sowie Schlussfolie (S. 41)."
     }
    ]
   },
@@ -2037,12 +2043,12 @@
    "urheber": "Stadt Oldenburg, Fachdienst Naturschutz und technischer Umweltschutz",
    "stand": "2018-12-06",
    "seiten": 36,
-   "gelesen": 28,
+   "gelesen": 36,
    "doppelt": 0,
    "vorlagen": [
     "19/0350"
    ],
-   "worum": "Umweltbericht des Fachdienstes Naturschutz und technischer Umweltschutz zum Bebauungsplan N-777 F (Smart City Lab / ENaQ) und zur 77. Flächennutzungsplanänderung. Er bewertet die Schutzgüter auf dem 17,23 ha großen Areal, die Artenschutzbelange (Brutvögel, Amphibien, Fledermäuse) sowie die Biotop-, Wald- und Baumkompensation auf 3,44 ha externen Flächen.",
+   "worum": "Umweltbericht des Fachdienstes Naturschutz und technischer Umweltschutz zum Bebauungsplan N-777 F (Smart City Lab / ENaQ) und zur 77. Flächennutzungsplanänderung. Er bewertet Schutzgüter, Artenschutz sowie Biotop-, Wald- und Baumkompensation auf 3,44 ha externen Flächen samt Kompensationskarten und Avacon-Stellungnahme zu Hochspannungs- und Fernmeldeleitungen.",
    "gliederung": [
     {
      "von": 1,
@@ -2077,8 +2083,8 @@
     {
      "von": 29,
      "bis": 36,
-     "thema": "Grafische Anlagen ohne Textschicht",
-     "inhalt": "Acht Seiten ohne auslesbaren Text im Anschluss an das Quellenverzeichnis (S. 28 von 28)."
+     "thema": "Lagepläne der Kompensationsflächen und Stellungnahme Avacon",
+     "inhalt": "Vier Lagepläne der externen Ersatzflächen (0,65 ha Etzhorner Weg, 0,98 ha Nordtangente, 1,0 ha Dornsteder Esch in Ohmstede; 0,81 ha Bissel in Großenkneten, S. 29–30) sowie Stellungnahme und Leitungskarten der Avacon Netz GmbH vom 05.02.2019 zu 110-kV-Freileitungs- und Fernmeldekabel-Schutzstreifen auf den Flächen 2 und 3 (S. 31–36)."
     }
    ]
   },
@@ -2089,12 +2095,12 @@
    "urheber": "Stadt Oldenburg, Fachdienst Liegenschaften",
    "stand": "2024-02-27",
    "seiten": 36,
-   "gelesen": 17,
-   "doppelt": 0,
+   "gelesen": 34,
+   "doppelt": 1,
    "vorlagen": [
     "24/0148"
    ],
-   "worum": "Vermarktungsexposé mit Vergabekriterien für das bebaute Investorengrundstück Zum Offizierskasino 10 im Bebauungsplan N-777 D (1. Änderung). Ziel ist der Erhalt und die Sanierung des 1934–1936 errichteten ehemaligen Offizierskasinos sowie ein ergänzender Neubau.",
+   "worum": "Vermarktungsexposé mit Vergabekriterien für das bebaute Investorengrundstück Zum Offizierskasino 10 im Bebauungsplan N-777 D (1. Änderung) samt Satzungstext N-777 D, Grundrissen des Bestandsgebäudes und Vergaberichtlinie Nr. 3. Ziel ist der Erhalt und die Sanierung des 1934–1936 errichteten ehemaligen Offizierskasinos sowie ein ergänzender Neubau.",
    "gliederung": [
     {
      "von": 1,
@@ -2122,41 +2128,91 @@
     },
     {
      "von": 18,
+     "bis": 29,
+     "thema": "Bebauungsplan N-777 D (Satzung, örtliche Bauvorschriften, Anlagen)",
+     "inhalt": "Rechtsverbindlicher Bebauungsplan N-777 D (Fliegerhorst/Mittelweg, seit 11.08.2017): Planzeichenerklärung, textliche Festsetzungen und örtliche Bauvorschriften (Putz-/Klinker-/Holzfassaden, Gründächer unter 15°, Verbot von Kies- und Schotterflächen), Gehölzliste, Kompensationsfläche Nord (1,65 ha in Ohmstede) und Verfahrensvermerke."
+    },
+    {
+     "von": 30,
      "bis": 36,
-     "thema": "Anhang: Grundrisse, Bebauungsplanauszüge und Vergaberichtlinie",
-     "inhalt": "Eingebundene Bildseiten ohne Textschicht mit Auszügen zum Bebauungsplan N-777 D, Grundrissen des Bestandsgebäudes und der Vergaberichtlinie."
+     "thema": "Grundrisse des Offizierskasinos und Vergaberichtlinie Nr. 3",
+     "inhalt": "Grundrisse von Kellergeschoss (mit Kneipkeller und Luftschutzräumen), Erdgeschoss und Dachgeschoss des Gebäudes 50 (M 1:100, S. 30–32) sowie Richtlinie Nr. 3 der Stadt Oldenburg zur Vergabe von Wohnbaugrundstücken vom 22.10.2018 (Verfahren, Bauverpflichtung, Kaufpreisminderungen, Selbstbezugspflicht, Vertragsstrafe, S. 33–36)."
     }
    ]
   },
   {
    "document_id": 299303,
    "titel": "Umweltrelevante Stellungnahmen aus frühzeitiger Beteiligung",
-   "art": "Stellungnahmen (Scan)",
-   "urheber": "",
-   "stand": "",
+   "art": "Stellungnahmen",
+   "urheber": "Behörden und Träger öffentlicher Belange (NLStBV, Landkreis Ammerland, Gemeinde Bad Zwischenahn, Haaren-Wasseracht, IHK, Fachdienst Naturschutz/Umweltschutz, LGLN)",
+   "stand": "09/2019–03/2020",
    "seiten": 35,
-   "gelesen": 0,
+   "gelesen": 35,
    "doppelt": 0,
    "vorlagen": [
     "26/0210"
    ],
-   "worum": "Anlage zur Beschlussvorlage 26/0210 (Satzungsbeschluss Bebauungsplan N-777 G); laut Titel eine Sammlung umweltrelevanter Stellungnahmen aus der frühzeitigen Beteiligung im Bebauungsplanverfahren N-777 G.",
-   "gliederung": []
+   "worum": "Sammlung umwelt- und verkehrsrelevanter Stellungnahmen aus der frühzeitigen Behördenbeteiligung (§ 4 Abs. 1 BauGB) zum Bebauungsplan N-777 G (Fliegerhorst/Hallensichel-Ost/Entlastungsstraße) aus den Jahren 2019 und 2020 samt A29-Kompensationsunterlagen, Zerschneidungskarten der Unteren Naturschutzbehörde und Kampfmittel-Luftbildauswertung.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 16,
+     "thema": "Stellungnahme NLStBV und A29-Kompensationsflächen im Heidbrook",
+     "inhalt": "Schreiben der Niedersächsischen Landesbehörde für Straßenbau und Verkehr vom 04.09.2019 mit Planfeststellungsauszügen und Maßnahmenblättern (Ökokonto 13 Laubmischwald, Ökokonto 14 Wallhecke, Ökokonto 15 Kleingewässer) für die A29-Rastanlagen Ohmstede Ost und West nördlich des Posthalterwegs; Hinweis, dass Variante 5a diese Flächen direkt träfe."
+    },
+    {
+     "von": 17,
+     "bis": 21,
+     "thema": "Stellungnahmen Landkreis Ammerland, Bad Zwischenahn, Haaren-Wasseracht und IHK",
+     "inhalt": "Bedenken von Landkreis Ammerland, Gemeinde Bad Zwischenahn und Oldenburgischer IHK gegen direkt auf die Ammerländer Heerstraße mündende Trassen (insbesondere Variante 5 und 3a–3c) zugunsten einer Anbindung über den Posthalterweg; Forderung der Haaren-Wasseracht nach Regenrückhaltung vor jeder weiteren Versiegelung wegen Überlastung der Ofenerdieker Bäke."
+    },
+    {
+     "von": 22,
+     "bis": 28,
+     "thema": "Stellungnahmen des Fachdienstes Naturschutz und Technischer Umweltschutz",
+     "inhalt": "Gesamtstellungnahme vom 25.09.2019 zu Naturschutz, Gewässerschutz (Wasserschutzzone IIIA, Drosselung 1,5 l/(s*ha), kein Erdwärmeeinsatz), Bodenschutz (sanierungsbedürftige MKW/BTEX-Belastung an Tankanlage 3/NATO-Übergabestation), Kampfmitteln und Immissionsschutz sowie Fachvermerke mit Karten vom März 2020 zur Zerschneidungswirkung der Varianten 4 und 5."
+    },
+    {
+     "von": 29,
+     "bis": 35,
+     "thema": "Kampfmittel-Luftbildauswertung des LGLN und ältere Freigabekarten",
+     "inhalt": "Luftbildauswertung BA-2019-02582 des Kampfmittelbeseitigungsdienstes (Stand 04.02.2020) mit Sondierungsempfehlung im ehemaligen Rüstungsaltlastengebiet und zwei Ergebniskarten sowie zwei Freigabepläne von 2010 für Teilflächen am Heidbrook und Posthalterweg."
+    }
+   ]
   },
   {
    "document_id": 132654,
    "titel": "Anlage 1 Vorlage, Eingegangene Anregungen und Bedenken komplett",
    "art": "Sammlung Stellungnahmen",
-   "urheber": "Stadt Oldenburg (Amt für Umweltschutz und Bauordnung)",
-   "stand": "2014-03",
+   "urheber": "Stadt Oldenburg (Amt für Umweltschutz und Bauordnung) – Sammlung von Verbänden und Trägern öffentlicher Belange",
+   "stand": "03–05/2013",
    "seiten": 34,
-   "gelesen": 0,
+   "gelesen": 34,
    "doppelt": 0,
    "vorlagen": [
     "14/0069/1"
    ],
-   "worum": "Vollständige Sammlung der im Verfahren zur Ausweisung des Naturschutzgebiets Alexanderheide eingegangenen Anregungen und Bedenken als Anlage 1 zur Beschlussvorlage 14/0069/1 (deren Auswertung liegt als Anlage 2 unter 132653 vor).",
-   "gliederung": []
+   "worum": "Vollständige Sammlung der 2013 eingegangenen Stellungnahmen von Naturschutzverbänden und Trägern öffentlicher Belange zum Verordnungsentwurf für das Naturschutzgebiet Alexanderheide (Anlage 1 zu Vorlage 14/0069/1), darunter NABU, BUND, BSH, BINSE, OOWV, EWE NETZ, LBEG, NLStBV, Landesforsten und LGLN.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 15,
+     "thema": "Verbandsbeteiligung der Naturschutz- und Freizeitverbände (§ 63 BNatSchG)",
+     "inhalt": "Stellungnahmen von BINSE (Forderung nach Hundeverbot, Wegegebot und Jagdverbot zum Schutz von Feldlerchen), NABU Oldenburger Land, BUND Oldenburg-Stadt und BSH (Zustimmung mit Hinweis auf kompromissbedingte Südgrenze für eine mögliche Straßenverbindung) sowie Zustimmungen oder Stellungnahmeverzichte weiterer Verbände."
+    },
+    {
+     "von": 16,
+     "bis": 26,
+     "thema": "Träger öffentlicher Belange: Straßenbau, Bergbau, Wasser, Abwasser und Forst",
+     "inhalt": "Schreiben von NLStBV zur L 824 samt Bestätigung der Stadt, LBEG zu EWE-Leitungen und geologischen Untersuchungen, EWE NETZ zur Freistellung künftiger Maßnahmen am Wasserwerk Alexandersfeld, OOWV zur Eignung der östlichen NSG-Spitze für Hochwasserrückhaltung sowie Niedersächsische Landesforsten zur Freistellung der Forstwirtschaft."
+    },
+    {
+     "von": 27,
+     "bis": 34,
+     "thema": "Kampfmittelbeseitigungsdienst, Nachbarkommunen und Leitungsbetreiber",
+     "inhalt": "Hinweise des LGLN-Kampfmittelbeseitigungsdienstes auf mögliche Kampfmittelbelastung sowie Stellungnahmen ohne Einwände von Landwirtschaftskammer, Landkreis Ammerland, Gemeinde Wiefelstede (unter Hinweis auf geplante Wohnbaufläche Am Ostkamp), Telekom und TenneT."
+    }
+   ]
   },
   {
    "document_id": 181838,
@@ -2260,17 +2316,42 @@
   {
    "document_id": 299302,
    "titel": "Oberflächenentwässerungskonzept 2017",
-   "art": "Konzept",
-   "urheber": "",
-   "stand": "2017",
+   "art": "Konzept / Gutachten",
+   "urheber": "Ingenieurgesellschaft Nordwest mbH / Dr. Pecher AG (im Auftrag des OOWV)",
+   "stand": "07.06.2017",
    "seiten": 31,
-   "gelesen": 0,
+   "gelesen": 27,
    "doppelt": 0,
    "vorlagen": [
     "26/0210"
    ],
-   "worum": "Oberflächenentwässerungskonzept aus dem Jahr 2017 für das Fliegerhorst-Areal, beigefügt als Anlage zur Vorlage 26/0210 (Neufassung des Bebauungsplans N-777 G zur Entlastungsstraße und Gewerbeentwicklung). Der Inhalt ist ohne Textschicht nicht maschinell lesbar.",
-   "gliederung": []
+   "worum": "Fortschreibung des Regenwasser-Entwässerungskonzepts für den Fliegerhorst Oldenburg vom 07.06.2017 im Auftrag des OOWV. Es plant Kanalnetze und Regenrückhaltebecken für die Bauabschnitte 1 bis 5 und die Verbindungsstraße, prüft einen Abschlag aus der Alexanderbäke, Dachbegrünung, Starkregenüberflutungen und eine Überlaufmulde zur Flugplatzbäke.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 7,
+     "thema": "Veranlassung, Grundlagen und Bestandsverhältnisse",
+     "inhalt": "Auftrag des OOWV zur Fortschreibung des Entwässerungskonzepts 2015 auf Basis des Masterplans 2016, Topografie (Gefälle ca. 0,4 % von 13 auf 6 mNN), Boden- und Grundwasserverhältnisse, Lage im Trinkwasserschutzgebiet Alexandersfeld sowie bisher ungedrosselte Ableitung des alten Kanalnetzes in Ofenerdieker Bäke, Alexanderbäke und Flugplatzbäke."
+    },
+    {
+     "von": 8,
+     "bis": 15,
+     "thema": "Bauabschnitte, Rückhaltebecken und Voruntersuchung Alexanderbäke",
+     "inhalt": "Entwässerungskonzept für die Bauabschnitte 1 bis 5, Verbindungsstraße und nördliches Bestandsgelände; Dimensionierung von Bäke-Aufweitung (806 m³), RRB 1 (9.053 m³) und RRB 2 (8.415 m³ plus 8.369 m³ Zusatzspeicher); Kanalbemessung auf 5-Jahres-Regen und Vergleich zweier Betriebsweisen für den Abschlag aus der Alexanderbäke."
+    },
+    {
+     "von": 16,
+     "bis": 23,
+     "thema": "Lösungsvariante Abschlag, Dachbegrünung, Starkregen und Überlaufmulde",
+     "inhalt": "Abflusssteuerung des Abschlagsbauwerks an der Alexanderbäke (100 l/s Grundabfluss, bis 1.000 l/s Abschlag in Verbindungsstraße), Variantenrechnung zur Dachbegrünung (ca. 36.000 € brutto Ersparnis im Kanalbau), 2D-Starkregensimulation (T=30, 50, 100 Jahre) mit MIKE 21 sowie Konzeption einer ca. 800 m langen Überlaufmulde von der Ofenerdieker Bäke zur Flugplatzbäke."
+    },
+    {
+     "von": 24,
+     "bis": 31,
+     "thema": "Übersichtslagepläne und Starkregenkarten",
+     "inhalt": "Planunterlagen zum Entwässerungskonzept (Stand 07.06.2017) sowie drei Übersichtslagepläne zur Oberflächenabfluss- und Überstausimulation bei 30-, 50- und 100-jährlichem Starkregen im Maßstab 1:3.500 (Stand Februar 2017)."
+    }
+   ]
   },
   {
    "document_id": 195701,
@@ -2393,12 +2474,12 @@
    "urheber": "Stadt Oldenburg, Amt für Wirtschaftsförderung, Fachdienst Liegenschaften",
    "stand": "2020",
    "seiten": 26,
-   "gelesen": 12,
+   "gelesen": 26,
    "doppelt": 0,
    "vorlagen": [
     "20/0060/1"
    ],
-   "worum": "Exposé zur unverbindlichen Interessenbekundung für das ehemalige Offizierskasino (Zum Offizierskasino 10) im Bebauungsplan N-777 D. Es richtet sich an Bürger, Investoren und Bauträger, um Nutzungs- und Betreiberkonzepte für den Erhalt der als Gemeinbedarfsfläche festgesetzten Liegenschaft zu sammeln.",
+   "worum": "Exposé zur unverbindlichen Interessenbekundung für das ehemalige Offizierskasino (Zum Offizierskasino 10) im Bebauungsplan N-777 D samt Lageplan, B-Plan-Satzung mit Kompensationskarten und Gebäudegrundrissen. Es richtet sich an Bürger, Investoren und Bauträger für den Erhalt der als Gemeinbedarfsfläche festgesetzten Liegenschaft.",
    "gliederung": [
     {
      "von": 1,
@@ -2416,13 +2497,13 @@
      "von": 9,
      "bis": 11,
      "thema": "Fotos und Lageplan",
-     "inhalt": "Bildseiten mit Innen- und Außenaufnahmen des Offizierskasinos (Eingangsbereich, Halle, Kaminzimmer, Bar, Ballsaal, Unterkünfte) sowie Lageplan (S. 11)."
+     "inhalt": "Bildseiten mit Innen- und Außenaufnahmen des Offizierskasinos (Eingangsbereich, Halle, Kaminzimmer, Bar, Ballsaal, Unterkünfte) sowie Lageplan im Maßstab 1:1.500 (Stand 16.01.2020, S. 11)."
     },
     {
      "von": 12,
      "bis": 26,
-     "thema": "Bebauungsplan N-777 D und Grundrisse",
-     "inhalt": "Eingebundene Bildseiten des Bebauungsplans N-777 D mit Planzeichenerklärung und Satzung (S. 12–23) sowie Grundrisse von Kellergeschoss, Erdgeschoss und Dachgeschoss des Offizierskasinos (S. 24–26)."
+     "thema": "Bebauungsplan N-777 D, Kompensationsflächen und Gebäudegrundrisse",
+     "inhalt": "Planzeichnung, Planzeichenerklärung, textliche Festsetzungen und örtliche Bauvorschriften des seit 11.08.2017 rechtsverbindlichen Bebauungsplans N-777 D (S. 12–19; S. 15–17 und 20 teils stark verrauscht), Gehölzliste, Kompensationskarten Nord (1,65 ha Ohmstede) und Süd (3,69 ha Eversten), Verfahrensvermerke (S. 20–23) sowie Grundrisse von Keller-, Erd- und Dachgeschoss (S. 24–26)."
     }
    ]
   },
@@ -2556,17 +2637,36 @@
   {
    "document_id": 299206,
    "titel": "Kampfmittelsuche und –Bergung (2020)",
-   "art": "Gutachten / Bericht (Scan)",
-   "urheber": "",
-   "stand": "2020",
+   "art": "Gutachten / Bericht",
+   "urheber": "HKB Hanseatische Kampfmittelbergung GmbH",
+   "stand": "20.03.2020",
    "seiten": 24,
-   "gelesen": 0,
+   "gelesen": 24,
    "doppelt": 0,
    "vorlagen": [
     "25/0807"
    ],
-   "worum": "Anlage zur Beschlussvorlage 25/0807 (Änderung 1 des Bebauungsplans N-777 D Fliegerhorst/Offizierskasino, Satzungsbeschluss vom 15.12.2025). Laut Titel und Vorlage dokumentiert sie die Kampfmittelsuche und -bergung aus dem Jahr 2020 im Bereich des Offizierskasinos.",
-   "gliederung": []
+   "worum": "Abschlussbericht der HKB Hanseatische Kampfmittelbergung GmbH vom 20.03.2020 über Kampfmittelsuche, Volumenberäumung und Rückbau auf rund 3,9 ha im Bereich des Bebauungsplans N-777 D (Offizierskasino/Mittelweg) zwischen Juli 2017 und April 2019 samt Bestätigung der Kampfmittelfreiheit.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 8,
+     "thema": "Veranlassung, Baugrund, Grundwasser und historische Ausgangslage",
+     "inhalt": "Auftrag der Stadt Oldenburg für rund 3,9 ha im B-Plan N-777 D zwischen Mittelweg und Kleinem Bürgerbusch, Beschreibung der 0,5 bis 1,5 m mächtigen bauschutthaltigen Auffüllungen, Grund- und Stauwasserverhältnisse nahe der Trinkwasserschutzzone IIIA, Freilegung eines stillgelegten Brunnens, keine organoleptischen Bodenauffälligkeiten sowie historische Kampfmittelrecherche (u. a. zwei Verdachtspunkte und verfüllte Trichter)."
+    },
+    {
+     "von": 9,
+     "bis": 16,
+     "thema": "Volumenberäumung, Siebung und Kampfmittelfunde",
+     "inhalt": "Durchführung der flächendeckenden Volumenberäumung auf rund 39.050 m² zwischen Juli 2017 und April 2019, Stubbenrodung, maschineller Aushub und Bodensiebung (später auf zentralem Siebplatz des Loses N-777 E) sowie tabellarische und fotografische Übersicht der gefundenen deutschen und alliierten Kampfmittel."
+    },
+    {
+     "von": 17,
+     "bis": 24,
+     "thema": "Rückbau unterirdischer Anlagen, Kennzahlen und Freigabe",
+     "inhalt": "Rückbau zahlreicher nicht kartierter Keller, Schächte sowie mehrfacher alter Fernwärmeleitungen, Vergleich von Ausschreibungs- und Ist-Mengen in Tabelle 2, Bestätigung der Kampfmittelfreiheit nach ATV DIN 18299/18323 vom 20.05.2019 für Alexanderstraße 461 (39.050 m²) und Räumlageplan."
+    }
+   ]
   },
   {
    "document_id": 299186,
@@ -2872,24 +2972,36 @@
    "urheber": "Stadt Oldenburg, Amt für Wirtschaftsförderung",
    "stand": "2024-01-23",
    "seiten": 16,
-   "gelesen": 15,
+   "gelesen": 16,
    "doppelt": 0,
    "vorlagen": [
     "23/0869/1"
    ],
-   "worum": "Angebotsexposé mit Vergabekriterien zur Beschlussvorlage 23/0869/1 für das städtische Wohnbaugrundstück Los 11 mit dem ehemaligen Stabsgebäude im Bebauungsplan N-777 E. Lesbar ist die Bewertungsmatrix auf Seite 16 mit maximal 300 Punkten für Wohnungsbau und Nutzung, Städtebau sowie Klima und Energie.",
+   "worum": "Verkaufsunterlage der Stadt für das Grundstück mit dem früheren Stabsgebäude von 1936 (Vorlage 23/0869/1): Das Gebäude soll erhalten, daneben sollen Wohnungen gebaut werden.",
    "gliederung": [
     {
      "von": 1,
+     "bis": 5,
+     "thema": "Grundstück und Gebäude",
+     "inhalt": "Rund 10.800 m² am zentralen Platz. Das Stabsgebäude ist seit 2006 nicht mehr geheizt, der Keller stark durchfeuchtet. Die übrigen Kasernengebäude am Platz und die alten Bäume mussten wegen der Kampfmittelräumung weichen."
+    },
+    {
+     "von": 6,
+     "bis": 9,
+     "thema": "Preis, Kampfmittel und Bedingungen",
+     "inhalt": "Der Kaufpreis beträgt rund 3,15 Mio. €, für das Gebäude selbst wird nichts angesetzt. Wer kauft, muss unter dem Gebäude nach Kampfmitteln suchen lassen und innerhalb von drei Jahren bauen und sanieren."
+    },
+    {
+     "von": 10,
      "bis": 15,
-     "thema": "Exposé-Text (nicht lesbare Zeichenkodierung)",
-     "inhalt": "Textteil des Exposés zu Los 11 (ehemaliges Stabsgebäude); die extrahierte Textschicht besteht aufgrund fehlerhafter Schriftkodierung im PDF ausschließlich aus nicht lesbaren Sonderzeichen."
+     "thema": "Vorgaben",
+     "inhalt": "69 Wohnungen und 42 Stellplätze nach dem Leitplan, Gewerbe an der südwestlichen Ecke, Effizienzhausstandard 40 ohne fossile Energie. 30 statt 50 Prozent der Wohnungen müssen preiswert sein, weil der Erhalt des Gebäudes Geld kostet."
     },
     {
      "von": 16,
      "bis": 16,
-     "thema": "Vergabekriterien für Los 11 (BP N-777 E)",
-     "inhalt": "Bewertungsmatrix (Stand 23.01.2024) mit maximal 300 Punkten, aufgeteilt in Wohnungsbau und Nutzung (100 Punkte), Städtebau (100 Punkte) sowie Klima und Energie (100 Punkte einschließlich Energieeffizienz, Klimaanpassung und Mobilität)."
+     "thema": "Punkte für die Vergabe",
+     "inhalt": "Bis zu 300 Punkte für Wohnungen und Nutzung, Städtebau sowie Klima und Energie."
     }
    ]
   },
@@ -3082,30 +3194,36 @@
    "urheber": "Stadt Oldenburg, Amt für Wirtschaftsförderung",
    "stand": "2023-03-30",
    "seiten": 13,
-   "gelesen": 12,
+   "gelesen": 13,
    "doppelt": 0,
    "vorlagen": [
     "23/0395"
    ],
-   "worum": "Anlage zur Beschlussvorlage 23/0395 über die Vermarktung einer städtischen Wohnbaufläche für ein Reihen- oder Kettenhaus für Endnutzerinnen und Endnutzer im Bebauungsplan N-777 E. Lesbar ist nur die Kartenbeschriftung auf Seite 11 für das Grundstück FH-4.",
+   "worum": "Verkaufsunterlage der Stadt für ein Grundstück mit Reihen- oder Kettenhäusern (FH-4) im Bebauungsplan N-777 E, für Menschen, die dort selbst wohnen wollen (Vorlage 23/0395).",
    "gliederung": [
     {
      "von": 1,
+     "bis": 5,
+     "thema": "Der Stadtteil und die Lage",
+     "inhalt": "Vorstellung des Baugebiets, der Lage und der Anbindung."
+    },
+    {
+     "von": 6,
+     "bis": 7,
+     "thema": "Angebot, Erbbaurecht oder Kauf",
+     "inhalt": "1.365 m² für bis zu fünf Häuser. Möglich sind ein Erbbaurecht für 99 Jahre oder der Kauf für 290 € je Quadratmeter. Familien mit Kindern und Haushalte mit kleinem Einkommen zahlen weniger."
+    },
+    {
+     "von": 8,
      "bis": 10,
-     "thema": "Exposé-Text (nicht lesbare Zeichenkodierung)",
-     "inhalt": "Textteil des Exposés; wegen fehlerhafter Schriftkodierung im PDF enthält die extrahierte Textschicht ausschließlich nicht lesbare Zeichen."
+     "thema": "Vorgaben für den Bau",
+     "inhalt": "Keine Stellplätze unter freiem Himmel, 0,6 Stellplätze je Haus, dazu Vorgaben für Dach, Energie und Regenwasser."
     },
     {
      "von": 11,
-     "bis": 11,
-     "thema": "Lageplan Grundstück FH-4",
-     "inhalt": "Lageplan im Maßstab 1:1.000 (Stand 30.03.2023) für das 1.365 m² große Grundstück FH-4 am Nelson-Mandela-Ring / An der Hauptwache mit der Legende Reihenhaus für Endnutzer."
-    },
-    {
-     "von": 12,
      "bis": 13,
-     "thema": "Weitere Anlagen (nicht lesbare Zeichenkodierung)",
-     "inhalt": "Weitere Plan- und Kriterienanhänge mit fehlerhafter Zeichenkodierung in der Textschicht."
+     "thema": "Lageplan und Punkte für die Vergabe",
+     "inhalt": "Karte des Grundstücks und die Bewertung nach Wohnungsbau, Städtebau, Klima und Energie."
     }
    ]
   },
@@ -3138,8 +3256,8 @@
     {
      "von": 10,
      "bis": 13,
-     "thema": "Anhang: Vergaberichtlinie (nicht lesbare Zeichenkodierung)",
-     "inhalt": "Angehängte städtische Vergaberichtlinie; die Textschicht dieser vier Seiten ist aufgrund fehlerhafter Schriftkodierung im PDF nicht lesbar."
+     "thema": "Anhang: Richtlinie für die Vergabe",
+     "inhalt": "Städtische Grundstücke werden nicht mehr nach dem Eingang der Bewerbung vergeben, sondern nach festen Kriterien. Baugruppen können ein eigenes Verfahren bekommen."
     }
    ]
   },
@@ -3252,7 +3370,7 @@
    "urheber": "Stadt Oldenburg (Oldb)",
    "stand": "2020-09-17",
    "seiten": 11,
-   "gelesen": 10,
+   "gelesen": 11,
    "doppelt": 0,
    "vorlagen": [
     "20/0515"
@@ -3266,13 +3384,13 @@
      "inhalt": "Zulässige Nutzungen in GEe 1–7 (Ausschluss von Einzelhandel außer untergeordnetem Werksverkauf bis 10 %), Höhenbezugspunkte, Gebäudelängen bis 70 bzw. 100 m, Zufahrts- und Stellplatzregeln sowie Pflicht zur Nutzung von mindestens 50 % der Dachfläche für erneuerbare Energien."
     },
     {
-     "von": 3,
+     "von": 4,
      "bis": 5,
      "thema": "Schallschutzmaßnahmen (§ 6)",
      "inhalt": "Emissionskontingente nach DIN 45691 für acht Teilflächen (60–63 dB(A) tags, 48–52 dB(A) nachts), passiver Schallschutz nach Lärmpegelbereichen IV und V sowie Ausschluss ungeschützter Außenwohnbereiche bis 35 m Abstand zur Planstraße A und H."
     },
     {
-     "von": 5,
+     "von": 6,
      "bis": 8,
      "thema": "Vegetations-, Freiflächen-, Natur- und Artenschutzfestsetzungen (§§ 7–8)",
      "inhalt": "Alleepflanzungen (mindestens 110 Bäume am Fuß- und Radweg), Gründächer (mindestens 12 cm Substrat), Stellplatzbegrünung, Wald- und Ausgleichsflächen (MF1–MF5), Nisthilfen und 22 Fledermauskästen, 25 Amphibientunnel mit Leiteinrichtungen entlang Planstraße I, Bauzeitenbeschränkungen sowie insektenfreundliche Beleuchtung."
@@ -3281,7 +3399,7 @@
      "von": 9,
      "bis": 11,
      "thema": "Örtliche Bauvorschriften, Überlagerung, Ordnungswidrigkeiten und Gehölzliste (§§ 9–11)",
-     "inhalt": "Vorgaben zu Hecken-Einfriedungen (Verbot von Doppelstabmatten), Verbot von Schottergärten, Dachformen (Flach- und Pultdächer bis 15 Grad), Werbeanlagen, begrünten Mülleinhausungen, Außerkrafttreten früherer Festsetzungen sowie Hinweis auf die Gehölzliste."
+     "inhalt": "Vorgaben zu Hecken-Einfriedungen (Verbot von Doppelstabmatten), Verbot von Schottergärten, Dachformen (Flach- und Pultdächer bis 15 Grad), Werbeanlagen, begrünten Mülleinhausungen, Außerkrafttreten früherer Festsetzungen sowie vollständige Gehölzliste standortgerechter und heimischer Bäume und Sträucher (S. 11)."
     }
    ]
   },
@@ -3534,7 +3652,7 @@
    "urheber": "Stadt Oldenburg",
    "stand": "2025-07-22",
    "seiten": 8,
-   "gelesen": 7,
+   "gelesen": 8,
    "doppelt": 0,
    "vorlagen": [
     "25/0347/1",
@@ -3552,7 +3670,7 @@
      "von": 4,
      "bis": 8,
      "thema": "Örtliche Bauvorschriften (§ 9), Ordnungswidrigkeiten und Anlage Gehölzliste",
-     "inhalt": "Vorgaben zu Putz-, Klinker- und Holzfassaden, Dachfarben, Hecken und Verbot von Doppelstabmattenzäunen und Schottergärten, Mülltonnenbegrünung, 50 % Solarpflicht bei Neubauten, 20 % Fassadenbegrünung, wasserdurchlässigen Stellplätzen, Bußgeldverweis (§ 80 NBauO) sowie Deckblatt zur Anlage 1 (Gehölzliste, S. 7–8 ohne weiteren Text)."
+     "inhalt": "Vorgaben zu Putz-, Klinker- und Holzfassaden, Dachfarben, Hecken und Verbot von Doppelstabmattenzäunen und Schottergärten, Mülltonnenbegrünung, 50 % Solarpflicht bei Neubauten, 20 % Fassadenbegrünung, wasserdurchlässigen Stellplätzen, Bußgeldverweis (§ 80 NBauO) sowie Anlage 1 Gehölzliste (Obstgehölze, Strauch-/Hecken- und Kletterpflanzen Nr. 31–66, S. 7–8)."
     }
    ]
   },
@@ -3762,16 +3880,29 @@
    "document_id": 143374,
    "titel": "Präsentation Baumfällungen Fliegerhorst",
    "art": "Präsentation",
-   "urheber": "Stadt Oldenburg (Amt für Wirtschaftsförderung)",
-   "stand": "2014-12",
+   "urheber": "Stadt Oldenburg (Fachdienst Liegenschaften und Fachdienst Stadtgrünpflege und Friedhöfe)",
+   "stand": "2014-12-05",
    "seiten": 6,
-   "gelesen": 0,
+   "gelesen": 3,
    "doppelt": 0,
    "vorlagen": [
     "14/0922"
    ],
-   "worum": "Präsentation zur Berichtsvorlage 14/0922 im Ausschuss für Stadtgrün, Umwelt und Klima (11.12.2014) über erforderliche Baumfällungen auf dem Fliegerhorst vor Erschließung und Inbetriebnahme der neuen Gemeinschaftsunterkunft für Flüchtlinge.",
-   "gliederung": []
+   "worum": "Sechsseitige Präsentation zur Berichtsvorlage 14/0922 im Umweltausschuss (11.12.2014) über Baumfällungen für die Gemeinschaftsunterkunft auf dem Fliegerhorst: drei Lagepläne zu Kampfmittelsituation und Baumbestand (S. 1–3) sowie drei textfreie Bildseiten (S. 4–6).",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Lagepläne Kampfmittelsituation und Stadtgrünpflege",
+     "inhalt": "Kampfmittelsituation im Maßstab 1:1.000 (S. 1, Büro für Boden- und Grundwasserschutz für FD Liegenschaften, mit Hohlformen, Munitionsfunden, Bombentrichtern und Laufgräben) sowie zwei GIS-Pläne des Fachdienstes Stadtgrünpflege und Friedhöfe vom 05.12.2014 (S. 2–3)."
+    },
+    {
+     "von": 4,
+     "bis": 6,
+     "thema": "Bildseiten ohne Text",
+     "inhalt": "Drei Seiten mit reinen Abbildungen/Fotos ohne erkennbaren Text auch nach Texterkennung."
+    }
+   ]
   },
   {
    "document_id": 199710,
@@ -3805,16 +3936,23 @@
    "document_id": 97326,
    "titel": "Vorhabenbeschreibung",
    "art": "Vorhabenbeschreibung",
-   "urheber": "",
-   "stand": "2011-06",
+   "urheber": "aleo solar Deutschland GmbH",
+   "stand": "2011-05-04",
    "seiten": 5,
-   "gelesen": 0,
+   "gelesen": 5,
    "doppelt": 0,
    "vorlagen": [
     "11/0460"
    ],
-   "worum": "Vorhabenbeschreibung als Anlage zur Beschlussvorlage 11/0460 zum Satzungsbeschluss des vorhabenbezogenen Bebauungsplans Nr. 32 (Photovoltaik-Kraftwerk Fliegerhorst).",
-   "gliederung": []
+   "worum": "Fünfseitige Projektbeschreibung der aleo solar Deutschland GmbH vom 04.05.2011 für die rund 11,23 MW starke Photovoltaik-Freilandanlage auf dem Fliegerhorst Oldenburg samt Modultisch-Schnitt, Draufsicht und Leitungs-/Zufahrtskarte (Anlage zu Vorlage 11/0460).",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 5,
+     "thema": "Projektbeschreibung, technische Daten und Zeichnungen der PV-Anlage",
+     "inhalt": "Leistungs- und Ertragsdaten (ca. 11,23 MW, 48.840 Module auf 1.110 Tischen, ca. 10,447 Mio. kWh/Jahr, ca. 6.780 t CO2-Einsparung, S. 1), Gründung ohne Versiegelung, 2,4 m Zaun mit Kleintierdurchlass, Zufahrt über Crashtor Alexanderstraße und 20-kV-Anbindung Brookweg (S. 2) sowie Schnitt, Draufsicht und Lageplan (S. 3–5)."
+    }
+   ]
   },
   {
    "document_id": 132653,
@@ -3967,46 +4105,67 @@
    "document_id": 191825,
    "titel": "Antrag CDU-Fraktion mit Anlage",
    "art": "Antrag",
-   "urheber": "CDU-Fraktion",
+   "urheber": "CDU-Fraktion im Rat der Stadt Oldenburg / Kompetenzzentrum Bauen und Energie (KoBE e.V.)",
    "stand": "2018-07-19",
    "seiten": 4,
-   "gelesen": 0,
+   "gelesen": 4,
    "doppelt": 0,
    "vorlagen": [
     "18/0578"
    ],
-   "worum": "Gescannte Anlage mit dem Titel Antrag CDU-Fraktion mit Anlage zur Vorlage 18/0578 (Energiekonzept Fliegerhorst). Die Datei besitzt keine Textschicht und ist nicht maschinell lesbar.",
-   "gliederung": []
+   "worum": "Antrag der CDU-Fraktion vom 19.07.2018 für den Ausschuss für Stadtplanung und Bauen (Anlage 1 zu Vorlage 18/0578) samt Schreiben (16.07.2018) und einstimmigem Mitgliederbeschluss (19.06.2018) des Kompetenzzentrums Bauen und Energie (KoBE e.V.) für ein nachhaltiges Energiekonzept im Bereich E des Fliegerhorsts.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "CDU-Antrag sowie Schreiben und Beschluss von KoBE e.V.",
+     "inhalt": "Antrag der CDU-Fraktion vom 19.07.2018 auf Behandlung im öffentlichen Teil des Bauausschusses am 16.08.2018 (S. 1), Schreiben des Vereins KoBE e.V. vom 16.07.2018 mit Kritik an bloßen EnEV-Vorgaben statt CO2-neutralem Energiekonzept für Wohnen (N-777 E) und Gewerbe (S. 2–3) sowie einstimmiger Mitgliederbeschluss vom 19.06.2018 (S. 4)."
+    }
+   ]
   },
   {
    "document_id": 299306,
    "titel": "Ausnahmegenehmigung § 30 Biotope Fliegerhorst",
    "art": "Ausnahmegenehmigung",
-   "urheber": "",
-   "stand": "",
+   "urheber": "Stadt Oldenburg, Fachdienst Naturschutz und technischer Umweltschutz (Untere Naturschutzbehörde)",
+   "stand": "04.11.2025",
    "seiten": 4,
-   "gelesen": 0,
+   "gelesen": 3,
    "doppelt": 0,
    "vorlagen": [
     "26/0210"
    ],
-   "worum": "Anlage zur Beschlussvorlage 26/0210 (Bebauungsplan N-777 G, Satzungsbeschluss); dem Titel nach die Ausnahmegenehmigung für Eingriffe in gesetzlich geschützte Biotope nach § 30 BNatSchG im Bereich Fliegerhorst.",
-   "gliederung": []
+   "worum": "Naturschutzrechtliche Ausnahmegenehmigung der Unteren Naturschutzbehörde vom 04.11.2025 für den Fachdienst Projekt Fliegerhorst zur Beseitigung von zwei gesetzlich geschützten Biotopen (5.240 m² Mesophiles Grünland) im Geltungsbereich des Bebauungsplans N-777 G gegen Ausgleichsauflagen.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Ausnahmegenehmigung, Auflagen, Begründung und Rechtsbehelf",
+     "inhalt": "Genehmigung der Beseitigung von zwei nach § 30 BNatSchG geschützten Biotopen (5.240 m² Sonstiges Mesophiles Grünland) für Entlastungsstraße und Gewerbegebiet im B-Plan N-777 G unter 13 Bewirtschaftungsauflagen für die Ausgleichsfläche (Mähwiese, max. zwei Schnitte, Mäh- und Düngeverbote), Begründung, Rechtsbehelfsbelehrung und leere Schlussseite."
+    }
+   ]
   },
   {
    "document_id": 49979,
    "titel": "Rahmenplan",
    "art": "Plan",
-   "urheber": "Stadt Oldenburg (Amt für Stadtplanung und Geoinformation)",
-   "stand": "2007-07",
+   "urheber": "Arbeitsgemeinschaft Rahmenplan Fliegerhorst Oldenburg (KSV Krüger Schuberth Vandreike / Hanke + Partner Landschaftsarchitekten) für Stadt Oldenburg",
+   "stand": "2006-09-22",
    "seiten": 3,
-   "gelesen": 0,
+   "gelesen": 3,
    "doppelt": 0,
    "vorlagen": [
     "07/0394/1"
    ],
-   "worum": "Dreiteiliger Rahmenplan Fliegerhorst als Anlage zur Beschlussvorlage 07/0394/1 (Ratssitzung am 09.07.2007, einstimmig beschlossen).",
-   "gliederung": []
+   "worum": "Dreiteiliger Rahmenplan Fliegerhorst Oldenburg (Lageplan und 17-teilige Legende, Stand 22.09.2006) als Anlage zur Beschlussvorlage 07/0394/1 (Ratsbeschluss 09.07.2007). Er gliedert Anbindung, Renaturierung der Ofenerdieker Bäke, Wohn- und Gewerbestandort, Ringpromenade, Parklandschaft mit See und neue Wiesen.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Lageplan und 17-teilige Legende zum Rahmenplan Fliegerhorst",
+     "inhalt": "Überarbeiteter Wettbewerbs-Lageplan vom 22.09.2006 (S. 1) und zweispaltige Legende (S. 2–3) zu Anbindung an Alexanderstraße und geplanter nördlicher Tangente Richtung Wechloy, Renaturierung Ofenerdieker und Ofener Bäke, Bürgerbusch/Casino, Quartiersplatz, Campus, Ringpromenade, Shelterbereichen I–IV, Hügellandschaft, Retentionssee, Waldschollen, Wallhecken und historischen Wegen."
+    }
+   ]
   },
   {
    "document_id": 77350,
@@ -4040,15 +4199,15 @@
    "document_id": 116755,
    "titel": "TOP 11.1 - Anlage zur Vorlage",
    "art": "Karte",
-   "urheber": "Stadt Oldenburg (Untere Naturschutzbehörde)",
+   "urheber": "Stadt Oldenburg (Untere Naturschutzbehörde) / Büro für Boden- und Grundwasserschutz Dr. Christoph Erpenbeck",
    "stand": "2013-01-28",
    "seiten": 3,
-   "gelesen": 1,
+   "gelesen": 3,
    "doppelt": 0,
    "vorlagen": [
     "13/0101"
    ],
-   "worum": "Kartenanlage der Unteren Naturschutzbehörde zur Berichtsvorlage 13/0101 (Umfassendes Kartenmaterial des Fliegerhorstes, Maßstab 1:7.500) mit Darstellung von geplantem NSG, Solarpark, Kompensationsflächen, geschützten Biotopen, Wald und Wasserschutzgebieten.",
+   "worum": "Dreiseitiges Kartenwerk im Maßstab 1:7.500 zur Berichtsvorlage 13/0101 mit Übersichtskarte der Unteren Naturschutzbehörde (NSG, Solarpark, Biotope, Wasserschutzgebiete, 28.01.2013) sowie zwei Lageplänen zur Altlast- und Kampfmittelsituation (25.01.2011).",
    "gliederung": [
     {
      "von": 1,
@@ -4059,25 +4218,32 @@
     {
      "von": 2,
      "bis": 3,
-     "thema": "Weitere Kartenblätter ohne Textschicht",
-     "inhalt": "Zwei grafische Seiten ohne auslesbare Textschicht."
+     "thema": "Lagepläne Altlastsituation sowie Hohlformen und Kampfmittelverdacht",
+     "inhalt": "Zwei Lagepläne (M 1:7.500, Stand 25.01.2011, Büro Dr. Erpenbeck auf Basis Agarius 2008): Kontaminationsverdachtsflächen, Grundwasserbelastung/Monitoring, Einzugsgebiet Wasserwerk Alexandersfeld und ehemaliges Munitionslager (S. 2) sowie Blindgängerverdacht, verfüllte Bombentrichter, Stellungen und Laufgräben (S. 3)."
     }
    ]
   },
   {
    "document_id": 133946,
    "titel": "ASUK NSG Regenru¨ckhaltebecken 120414",
-   "art": "Antrag",
-   "urheber": "Fraktion Bündnis 90/DIE GRÜNEN",
-   "stand": "2014-04-12",
+   "art": "Statistik (Fehlzuordnung)",
+   "urheber": "Abfallwirtschaftsbetrieb Stadt Oldenburg",
+   "stand": "2014",
    "seiten": 3,
-   "gelesen": 0,
+   "gelesen": 3,
    "doppelt": 0,
    "vorlagen": [
     "14/0306"
    ],
-   "worum": "Antrag der Fraktion Bündnis 90/DIE GRÜNEN vom 12.04.2014 zur Berichtsvorlage 14/0306 im Ausschuss für Stadtgrün, Umwelt und Klima (15.05.2014) zum Thema Regenrückhaltung außerhalb der Grenzen des geplanten Naturschutzgebiets Alexanderheide.",
-   "gliederung": []
+   "worum": "Unter dem Dateinamen eines Antrags zum NSG-Regenrückhaltebecken ist im Ratsinfosystem tatsächlich eine dreiseitige Abfallmengenstatistik 2013 des Abfallwirtschaftsbetriebs Stadt Oldenburg (Abfallbehandlungsanlage Neuenwege, Wertstoffhöfe Neuenwege und Langenweg, Kompostwerk Oldenburg) abgelegt; sie hat keinen Bezug zum Fliegerhorst.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Abfallmengenstatistik 2013 des Abfallwirtschaftsbetriebs (Fehlzuordnung)",
+     "inhalt": "Monats- und Jahrestabellen 2010–2013 mit Input- und Outputmengen der Abfallbehandlungsanlage Neuenwege (S. 1), der Wertstoffannahmestellen Neuenwege und Langenweg (S. 2–3) sowie des Kompostwerks Oldenburg (S. 3); kein Text zum Antrag oder zum Fliegerhorst."
+    }
+   ]
   },
   {
    "document_id": 136174,
@@ -4111,16 +4277,23 @@
    "document_id": 142905,
    "titel": "Anlagen 1-3",
    "art": "Plan",
-   "urheber": "Stadt Oldenburg (Amt für Wirtschaftsförderung)",
-   "stand": "2014-12",
+   "urheber": "Stadt Oldenburg (Fachdienst Liegenschaften und Fachdienst Stadtgrünpflege und Friedhöfe)",
+   "stand": "2014-12-05",
    "seiten": 3,
-   "gelesen": 0,
+   "gelesen": 3,
    "doppelt": 0,
    "vorlagen": [
     "14/0922"
    ],
-   "worum": "Anlagen 1 bis 3 zur Berichtsvorlage 14/0922 (11.12.2014, Ausschuss für Stadtgrün, Umwelt und Klima) über erforderliche Baumfällungen auf dem Fliegerhorst vor Erschließung und Inbetriebnahme der neuen Gemeinschaftsunterkunft für Flüchtlinge.",
-   "gliederung": []
+   "worum": "Drei Lagepläne als Anlagen 1 bis 3 zur Berichtsvorlage 14/0922 (11.12.2014) über erforderliche Baumfällungen vor Erschließung der Flüchtlings-Gemeinschaftsunterkunft: Kampfmittelsituation im Plangebiet (1:1.000) sowie zwei GIS-Pläne des Fachdienstes Stadtgrünpflege vom 05.12.2014.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 3,
+     "thema": "Kampfmittellageplan und zwei Stadtgrün-Lagepläne (Anlagen 1–3)",
+     "inhalt": "Lageplan der Kampfmittelsituation (M 1:1.000, Fachdienst Liegenschaften) mit geräumten und untersuchten Hohlformen, Blindgängerverdachtspunkten, Bombentrichtern und Laufgräben (S. 1) sowie zwei GIS-Lagepläne des Fachdienstes Stadtgrünpflege und Friedhöfe vom 05.12.2014 (M 1:790 und 1:1.000, S. 2–3)."
+    }
+   ]
   },
   {
    "document_id": 182652,
@@ -4273,13 +4446,20 @@
    "urheber": "NABU Oldenburger Land",
    "stand": "2008-01-28",
    "seiten": 2,
-   "gelesen": 0,
+   "gelesen": 2,
    "doppelt": 0,
    "vorlagen": [
     "08/0083"
    ],
-   "worum": "Antrag des NABU Oldenburger Land vom 28.01.2008 als Anlage zur Berichtsvorlage 08/0083 im Ausschuss für Stadtgrün, Umwelt und Klima (14.02.2008) zu weiteren Untersuchungen auf dem Fliegerhorst Oldenburg.",
-   "gliederung": []
+   "worum": "Antrag des NABU Oldenburger Land vom 28.01.2008 an den Ausschuss für Stadtgrün, Umwelt und Klima (Anlage zu 08/0083) auf weitere flächendeckende Biotop- und Artenerfassungen sowie einen Pflege- und Entwicklungsplan für den gesamten Fliegerhorst.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 2,
+     "thema": "Antrag des NABU auf weitere Bestandserfassungen und Pflegeplan",
+     "inhalt": "Hinweis auf Lücken der studentischen Milieustudie 2007 und veraltete Daten von 2000/2001, Forderung nach Kartierungen von Biotopen, Brut- und Gastvögeln, Fledermäusen, Amphibien, Reptilien, Tagfaltern, Libellen und Heuschrecken sowie nach einem Pflege- und Entwicklungsplan als Planungsgrundlage."
+    }
+   ]
   },
   {
    "document_id": 97336,
@@ -4447,13 +4627,19 @@
    "vorlagen": [
     "19/0844"
    ],
-   "worum": "Zweiseitiger Auszug aus der Kurzfassung des Gutachtens zur Schulentwicklung (Schulentwicklungsplan 2017/18 mit Prognosen bis 2027/28) zur Beschlussvorlage 19/0844 über die Errichtung einer neuen Grundschule auf dem Fliegerhorst.",
+   "worum": "Auszug aus dem Gutachten zur Schulentwicklung vom März 2018, Anlage zur neuen Grundschule auf dem Fliegerhorst (Vorlage 19/0844).",
    "gliederung": [
     {
      "von": 1,
+     "bis": 1,
+     "thema": "Empfehlungen für Grund- und Förderschulen",
+     "inhalt": "Der entstehende Stadtteil Fliegerhorst soll eine eigene Grundschule bekommen. Bestehende Grundschulen sollen erhalten bleiben."
+    },
+    {
+     "von": 2,
      "bis": 2,
-     "thema": "Verweise auf Empfehlungen aus Band 1 und Band 2",
-     "inhalt": "Überschrift des Schulentwicklungsplans 2017/18 (Prognosen bis 2027/28) sowie Verweishinweise auf die Empfehlungen 1 bis 4 aus Band 1 und 1 bis 6 aus Band 2; der inhaltliche Empfehlungstext liegt als nicht auslesbares Bild vor."
+     "thema": "Empfehlungen für die weiteren Schulen",
+     "inhalt": "Oberschulen sollen gestärkt, Gesamtschulen erhalten und Gymnasien baulich unterstützt werden."
     }
    ]
   },
@@ -4508,13 +4694,26 @@
    "urheber": "Stadt Oldenburg",
    "stand": "2022-06",
    "seiten": 2,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "22/0387"
    ],
-   "worum": "Gescannte Satzung zur Erweiterung des Sanierungsgebietes Fliegerhorst als Anlage zur Vorlage 22/0387 (vom Rat am 27.06.2022 einstimmig beschlossen). Ohne Textschicht ist der Inhalt nicht maschinell lesbar.",
-   "gliederung": []
+   "worum": "Änderungssatzung zur Erweiterung des am 20.06.2019 beschlossenen und seit 05.07.2019 rechtsverbindlichen Sanierungsgebiets Fliegerhorst im umfassenden Verfahren (§§ 142, 144, 145, 152–156a BauGB; Anlage zu Vorlage 22/0387, Ratsbeschluss 27.06.2022).",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Änderungssatzung zur Erweiterung des Sanierungsgebiets",
+     "inhalt": "Satzungstext (§§ 1–5) zur Änderung der Sanierungssatzung vom 20.06.2019: räumliche Erweiterung gemäß Lageplan, umfassendes Verfahren nach §§ 152–156a BauGB, Genehmigungspflichten nach §§ 144–145 BauGB und Inkrafttreten mit Bekanntmachung."
+    },
+    {
+     "von": 2,
+     "bis": 2,
+     "thema": "Anlage Lageplan (grafisch ohne Text)",
+     "inhalt": "Angehängter Lageplan zum Geltungsbereich der Erweiterung ohne auslesbaren Text nach Texterkennung."
+    }
+   ]
   },
   {
    "document_id": 249658,
@@ -4616,31 +4815,45 @@
    "document_id": 50315,
    "titel": "Planzeichnung des Geltungsbereiches",
    "art": "Plan",
-   "urheber": "Stadt Oldenburg (Amt für Stadtplanung und Geoinformation)",
-   "stand": "2007-07",
+   "urheber": "Stadt Oldenburg, Amt 40 – Fachdienst Stadtentwicklung und Bauleitplanung",
+   "stand": "2007-06-14",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "07/0482"
    ],
-   "worum": "Planzeichnung des Geltungsbereichs zum Aufstellungsbeschluss des Bebauungsplans N-777 (Fliegerhorst) als Anlage zur Beschlussvorlage 07/0482 (Ausschuss für Stadtplanung und Bauen am 05.07.2007).",
-   "gliederung": []
+   "worum": "Übersichtskarte vom 14.06.2007 im Maßstab 1:10.000 mit Umgrenzung des ursprünglichen Geltungsbereichs für den Aufstellungsbeschluss des Bebauungsplans N-777 (Fliegerhorst) als Anlage zur Beschlussvorlage 07/0482.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Geltungsbereichsplan zum Aufstellungsbeschluss B-Plan N-777",
+     "inhalt": "Planzeichnung im Maßstab 1:10.000 vom 14.06.2007 mit Umgrenzung des gesamten ursprünglichen Geltungsbereichs des Bebauungsplans N-777 (Fliegerhorst) zwischen Alexandersfeld und Brokhausen."
+    }
+   ]
   },
   {
    "document_id": 52249,
    "titel": "TOP 10.2 Antrag BSH/Frau Dr. Kreft-Kohlhage",
    "art": "Antrag",
-   "urheber": "BSH / Beratendes Mitglied (Agenda 21) im ASUK",
-   "stand": "2007-09",
+   "urheber": "Beratendes Mitglied im Ausschuss für Stadtgrün, Umwelt und Klima",
+   "stand": "2007-08-08",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "07/0674"
    ],
-   "worum": "Antrag von BSH und beratendem Mitglied (Agenda 21) als Anlage zur Berichtsvorlage 07/0674 im Ausschuss für Stadtgrün, Umwelt und Klima (13.09.2007) zum Sachstand der faunistischen und floristischen Kartierungen für den Fliegerhorst.",
-   "gliederung": []
+   "worum": "Tagesordnungsantrag eines beratenden Ausschussmitglieds vom 08.08.2007 für den Ausschuss für Stadtgrün, Umwelt und Klima am 13.09.2007 (Anlage zu 07/0674) mit Fragen zum Zeitplan der Fliegerhorst-Planung und zum Stand der floristischen und faunistischen Kartierungen.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Antrag zum Sachstand Planung und Kartierungen Fliegerhorst",
+     "inhalt": "Antrag für die ASUK-Sitzung am 13.09.2007 auf einen Verwaltungsbericht zum zeitlichen Ablauf der Fliegerhorst-Planung sowie zum Sachstand der floristischen und faunistischen Kartierungen und der aktuell untersuchten Tier- und Pflanzengruppen."
+    }
+   ]
   },
   {
    "document_id": 52251,
@@ -4737,13 +4950,20 @@
    "urheber": "NABU Oldenburger Land",
    "stand": "2008-05-27",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "08/0470"
    ],
-   "worum": "Antrag des NABU Oldenburger Land vom 27.05.2008 als Anlage zur Berichtsvorlage 08/0470 im Ausschuss für Stadtgrün, Umwelt und Klima (12.06.2008) zu Baumfällungen auf dem Fliegerhorst.",
-   "gliederung": []
+   "worum": "Antrag des NABU Oldenburger Land vom 27.05.2008 für den Ausschuss für Stadtgrün, Umwelt und Klima (Anlage zu 08/0470) zu weiteren Baumfällungen auf dem Fliegerhorst im März und April 2008 nach Übergabe des Geländes an die BImA.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Anfrage des NABU zu Baumfällungen nach BImA-Übergabe",
+     "inhalt": "Fragen an die Verwaltung zu Kenntnisstand über Baumfällungen im März und April 2008 nach Übergabe an die BImA, zur Einhaltung gesetzlicher Bestimmungen sowie zu etwaigen Absprachen mit der Landwirtschaftskammer Weser-Ems über Einsätze einer Arbeitsgruppe auf dem Gelände."
+    }
+   ]
   },
   {
    "document_id": 65241,
@@ -4811,28 +5031,42 @@
    "urheber": "NABU Oldenburger Land",
    "stand": "2009-10-23",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "09/0807"
    ],
-   "worum": "Antrag des NABU Oldenburger Land vom 23.10.2009 als Anlage TOP 7.1.1 zur Berichtsvorlage 09/0807 (Fliegerhorst Oldenburg – Bericht zu den Anfragen TOP 7.1.1 bis 7.1.4 im Ausschuss für Stadtgrün, Umwelt und Klima).",
-   "gliederung": []
+   "worum": "Antrag des NABU Oldenburger Land vom 23.10.2009 (Anlage TOP 7.1.1 zu 09/0807) auf einen Sachstandsbericht zu Biotoppflegemaßnahmen auf dem Fliegerhorst wegen einer deutlichen Zustandsverschlechterung geschützter Magerrasenflächen durch unsachgemäße Beweidung.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Antrag des NABU zu Biotoppflegemaßnahmen auf dem Fliegerhorst",
+     "inhalt": "Bitte um Sachstandsbericht zu Pflege- und Entwicklungsplan, Auflagen für Bewirtschafter und deren Kontrolle; Kritik an deutlicher Verschlechterung geschützter Magerrasenflächen (§ 28a NNatG) durch unsachgemäße Bewirtschaftung eines von der BImA beauftragten Schäfers."
+    }
+   ]
   },
   {
    "document_id": 77875,
    "titel": "TOP 7.1.2, 14.10.09 Antrag Frau Dr.K.K.Sachstand Nutzung Fliegerhorst",
    "art": "Antrag",
-   "urheber": "Beratendes Mitglied (Agenda 21) im ASUK",
+   "urheber": "Beratendes Mitglied (Lokale Agenda 21) im ASUK",
    "stand": "2009-10-14",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "09/0807"
    ],
-   "worum": "Antrag eines beratenden Mitglieds (Agenda 21) vom 14.10.2009 zum Sachstand Nutzung Fliegerhorst als Anlage TOP 7.1.2 zur Berichtsvorlage 09/0807 im Ausschuss für Stadtgrün, Umwelt und Klima.",
-   "gliederung": []
+   "worum": "Antrag eines beratenden Mitglieds (Lokale Agenda 21) vom 14.10.2009 (Anlage TOP 7.1.2 zu 09/0807) auf Offenlegung des Altlastengutachtens für den Fliegerhorst sowie Bericht zum Stand der Straßenplanung Richtung Ammerländer Heerstraße.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Anfrage zu Altlastengutachten und Straßenplanung Richtung Süden",
+     "inhalt": "Antrag für die ASUK-Sitzung am 12.11.2009 auf Offenlegung der Altlasten- und Schadstofffunde samt Entsorgung und Folgen für Nutzung und Pflegeplan sowie Fragen zu neuen Planungen einer Straße Richtung Ammerländer Heerstraße und betroffenen Ausgleichsflächen."
+    }
+   ]
   },
   {
    "document_id": 77876,
@@ -4841,58 +5075,86 @@
    "urheber": "Ratsfraktion Bündnis 90/DIE GRÜNEN",
    "stand": "2009-10-25",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "09/0807"
    ],
-   "worum": "Antrag der Fraktion Bündnis 90/DIE GRÜNEN vom 25.10.2009 als Anlage TOP 7.1.3 zur Berichtsvorlage 09/0807 (Fliegerhorst Oldenburg – Bericht zu den Anfragen TOP 7.1.1 bis 7.1.4 im Ausschuss für Stadtgrün, Umwelt und Klima).",
-   "gliederung": []
+   "worum": "Antrag der Ratsfraktion Bündnis 90/DIE GRÜNEN vom 25.10.2009 (Anlage TOP 7.1.3 zu 09/0807) auf Erstellung eines Pflege- und Entwicklungskonzepts für den Oldenburger Teil des Fliegerhorsts (möglichst gemeinsam mit dem Landkreis Ammerland) zum kurzfristigen Schutz der Magerrasen.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Antrag der Grünen auf Pflege- und Entwicklungskonzept Fliegerhorst",
+     "inhalt": "Beschlussvorschlag zur Beauftragung der Verwaltung mit einem Pflege- und Entwicklungskonzept für den Fliegerhorst wegen akuter Gefährdung der Magerrasenbiotope durch den von der BImA beauftragten Schäfer, möglichst in Zusammenarbeit mit dem Landkreis Ammerland."
+    }
+   ]
   },
   {
    "document_id": 77877,
    "titel": "TOP 7.1.4, 26.10.09 Antrag Buchwald",
    "art": "Antrag",
-   "urheber": "BSH (beratendes Mitglied im ASUK)",
+   "urheber": "Biologische Schutzgemeinschaft Hunte Weser-Ems (BSH), beratendes Mitglied im ASUK",
    "stand": "2009-10-26",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "09/0807"
    ],
-   "worum": "Antrag des beratenden BSH-Mitglieds vom 26.10.2009 als Anlage TOP 7.1.4 zur Berichtsvorlage 09/0807 (Fliegerhorst Oldenburg – Bericht zu den Anfragen TOP 7.1.1 bis 7.1.4 im Ausschuss für Stadtgrün, Umwelt und Klima).",
-   "gliederung": []
+   "worum": "Tagesordnungsantrag des beratenden BSH-Mitglieds vom 26.10.2009 (Anlage TOP 7.1.4 zu 09/0807) zur Kurzvorstellung der studentischen Milieustudie 2009 der Universität Oldenburg und zur Pflegeproblematik auf den städtischen Flächen des Fliegerhorsts im ASUK am 12.11.2009.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Antrag zur Vorstellung der Milieustudie 2009 und Pflegeproblematik",
+     "inhalt": "E-Mail-Antrag für die ASUK-Sitzung am 12.11.2009, in zehn Minuten Ergebnisse der Milieustudie 2009 des Studiengangs Umweltwissenschaften der Universität Oldenburg vorzustellen und die Pflegeproblematik der offenen Fliegerhorstflächen zu erörtern."
+    }
+   ]
   },
   {
    "document_id": 77878,
    "titel": "TOP 7.2, 14.10.09 Antrag Frau Dr.K.K. Wildschutz Fliegerhorst",
    "art": "Antrag",
-   "urheber": "Beratendes Mitglied (Agenda 21) im ASUK",
+   "urheber": "Beratendes Mitglied (Lokale Agenda 21) im ASUK",
    "stand": "2009-10-14",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "09/0802"
    ],
-   "worum": "Antrag eines beratenden Mitglieds (lokale Agenda) vom 14.10.2009 zum Wildschutz auf dem Fliegerhorst als Anlage zur Berichtsvorlage 09/0802 im Ausschuss für Stadtgrün, Umwelt und Klima.",
-   "gliederung": []
+   "worum": "Tagesordnungsantrag eines beratenden Mitglieds (Lokale Agenda 21) vom 14.10.2009 (Anlage zu 09/0802) für die ASUK-Sitzung am 12.11.2009 zu Vorkehrungen gegen den Einschluss von Wildtieren wie Rehen durch Bau- und Sicherungszäune auf dem Fliegerhorst.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Anfrage zum Wildschutz bei Bauzäunen auf dem Fliegerhorst",
+     "inhalt": "Fragen für die ASUK-Sitzung am 12.11.2009, welche Vorkehrungen gegen das Einschließen von Rehen und anderem Wild durch abgetrennte Bauzäune getroffen werden und wie sich künftige Einzäunungen optimieren lassen."
+    }
+   ]
   },
   {
    "document_id": 77879,
    "titel": "TOP 7.3, 26.10.09 Antrag Buchwald Ergebnis Gutachten Fliegerhorst",
    "art": "Antrag",
-   "urheber": "BSH (beratendes Mitglied im ASUK)",
+   "urheber": "Biologische Schutzgemeinschaft Hunte Weser-Ems (BSH), beratendes Mitglied im ASUK",
    "stand": "2009-10-26",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "09/0804"
    ],
-   "worum": "Antrag des beratenden BSH-Mitglieds vom 26.10.2009 zu Ergebnissen und Bewertung der ökologischen Gutachten 2008 und 2009 auf dem Gelände des Fliegerhorstes Oldenburg als Anlage zur Berichtsvorlage 09/0804 im Ausschuss für Stadtgrün, Umwelt und Klima.",
-   "gliederung": []
+   "worum": "Tagesordnungsantrag des beratenden BSH-Mitglieds vom 26.10.2009 (Anlage zu 09/0804) mit drei Fragen zu Befunden der Luftbildauswertung, der Tiergruppenerfassungen 2007–2009 und zur Einschätzung des ökologischen Potenzials des Fliegerhorsts durch die Stadt.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Anfrage zu ökologischen Gutachten 2008 und 2009 auf dem Fliegerhorst",
+     "inhalt": "Drei Fragen an die Verwaltung für den ASUK am 12.11.2009 zu Luftbildbefunden wertvoller Lebensräume, zu 2007 bis 2009 erfassten Tiergruppen im Rahmen des Landschaftsrahmenplans sowie zur städtischen Bewertung des ökologischen Potenzials."
+    }
+   ]
   },
   {
    "document_id": 80246,
@@ -4942,16 +5204,23 @@
    "document_id": 91984,
    "titel": "TOP 7.7 Anlage 2",
    "art": "Plan",
-   "urheber": "Stadt Oldenburg (Amt für Umweltschutz und Bauordnung)",
-   "stand": "2011-02",
+   "urheber": "Stadt Oldenburg, Amt 40 – Fachdienst Stadtentwicklung und Bauleitplanung",
+   "stand": "2011-02-02",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "11/0091"
    ],
-   "worum": "Anlage 2 zur Berichtsvorlage 11/0091 im Ausschuss für Stadtgrün, Umwelt und Klima (10.02.2011) zur Anfrage der Grünen-Fraktion über das geplante Photovoltaikkraftwerk auf dem Oldenburger Teil des Fliegerhorstes.",
-   "gliederung": []
+   "worum": "Geltungsbereichskarte im Maßstab 1:12.500 (Stand 02.02.2011) zur Änderung Nr. 58 des Flächennutzungsplans 1996 (Photovoltaik-Kraftwerk Fliegerhorst) westlich der Alexanderstraße als Anlage 2 zur Berichtsvorlage 11/0091.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Geltungsbereichsplan FNP-Änderung Nr. 58 (Photovoltaik-Kraftwerk)",
+     "inhalt": "Übersichtskarte im Maßstab 1:12.500 vom 02.02.2011 mit Umgrenzung des Geltungsbereichs der 58. FNP-Änderung für das geplante Photovoltaik-Kraftwerk auf dem Fliegerhorst."
+    }
+   ]
   },
   {
    "document_id": 92103,
@@ -5431,13 +5700,20 @@
    "urheber": "Stadt Oldenburg, Amt für Jugend und Familie",
    "stand": "2017-08",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "17/0616"
    ],
-   "worum": "Lageplan des Fliegerhorst-Geländes als Anlage zur Beschlussvorlage 17/0616 (Schaffung von Kindertagesstätten auf dem ehemaligen Fliegerhorstgelände, vom Rat am 28.08.2017 einstimmig beschlossen). Ohne Textschicht ist der Planinhalt nicht maschinell lesbar.",
-   "gliederung": []
+   "worum": "Übersichtskarte des ehemaligen Fliegerhorsts (Anlage zu Beschlussvorlage 17/0616, Ratsbeschluss 28.08.2017) mit der Verortung der künftigen Kindertagesstätten von KKO e.V. im Südosten (Bereich Mittelweg/Brookweg) und AWO im Nordwesten Richtung Solarpark.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Lageplan künftiger Kita-Standorte von KKO e.V. und AWO",
+     "inhalt": "Kartografische Darstellung des ehemaligen Fliegerhorsts mit Kennzeichnung der künftigen Kita-Standorte von KKO e.V. und AWO im Umfeld von Mittelweg, Brookweg, Peerdebrok und Solarpark."
+    }
+   ]
   },
   {
    "document_id": 182650,
@@ -5487,16 +5763,23 @@
    "document_id": 191783,
    "titel": "Antrag Bündnis 90/DIE GRÜNEN (Vorlage 18/0578)",
    "art": "Antrag",
-   "urheber": "Fraktion Bündnis 90/DIE GRÜNEN",
+   "urheber": "Ratsfraktion Bündnis 90/DIE GRÜNEN",
    "stand": "2018-08-02",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "18/0578"
    ],
-   "worum": "Gescannte Anlage mit dem Titel Antrag Bündnis 90 DIE GRÜNEN zur Vorlage 18/0578 (Energiekonzept Fliegerhorst). Die Datei besitzt keine Textschicht und ist nicht maschinell lesbar.",
-   "gliederung": []
+   "worum": "Tagesordnungsantrag der Ratsfraktion Bündnis 90/DIE GRÜNEN vom 02.08.2018 an den Ausschuss für Stadtplanung und Bauen (Anlage 2 zu Vorlage 18/0578) auf eine Stellungnahme der Verwaltung zum Schreiben des Vereins KoBE vom 16.07.2018 zum Energiekonzept Fliegerhorst.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Antrag der Grünen zum Energiekonzept Fliegerhorst",
+     "inhalt": "Antrag vom 02.08.2018 auf Aufnahme des Tagesordnungspunkts Energiekonzept Fliegerhorst in den Bauausschuss sowie Bitte um Stellungnahme der Verwaltung zum Schreiben des Vereins Kompetenzzentrum Bauen und Energie (KoBE) vom 16.07.2018."
+    }
+   ]
   },
   {
    "document_id": 192178,
@@ -5744,17 +6027,24 @@
   {
    "document_id": 209230,
    "titel": "Bebauungspläne im Stadtteil Fliegerhorst",
-   "art": "Übersichtsplan (Bild)",
+   "art": "Übersichtsplan",
    "urheber": "Stadt Oldenburg",
-   "stand": "",
+   "stand": "2016-08-22",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "19/0844"
    ],
-   "worum": "Anlage zur Beschlussvorlage 19/0844 (Neue Grundschule auf dem Gelände des ehemaligen Fliegerhorstes, Ratsbeschluss vom 25.11.2019). Laut Titel handelt es sich um eine Übersichtskarte der Bebauungspläne im Stadtteil Fliegerhorst.",
-   "gliederung": []
+   "worum": "Übersichtskarte auf Grundlage des Masterplans Fliegerhorst (Ratsbeschluss 22.08.2016) als Anlage zur Grundschulvorlage 19/0844, die die Teilbebauungspläne N-777 A sowie N-777 D bis N-777 H (einschließlich ENaQ) im Stadtteil verortet.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Übersichtskarte der Teilbebauungspläne N-777 A bis H",
+     "inhalt": "Masterplan-Ausschnitt (Ratsbeschluss 22.08.2016) mit Abgrenzung der Teilbebauungspläne N-777 A, N-777 D, N-777 E, N-777 F (ENaQ), N-777 G und N-777 H im Bereich Brookweg und Hugo-Eckener-Straße."
+    }
+   ]
   },
   {
    "document_id": 219618,
@@ -5885,16 +6175,23 @@
    "document_id": 247861,
    "titel": "Ratsbeschluss (Erweiterung des Sanierungsgebietes Fliegerhorst)",
    "art": "Beschluss",
-   "urheber": "Stadt Oldenburg",
-   "stand": "2022-06",
+   "urheber": "Rat der Stadt Oldenburg",
+   "stand": "2022-03-28",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "22/0387"
    ],
-   "worum": "Gescannter Ratsbeschluss als Anlage zur Beschlussvorlage 22/0387 über die Erweiterung des Sanierungsgebietes Fliegerhorst (vom Rat am 27.06.2022 einstimmig beschlossen). Ohne Textschicht ist der Inhalt nicht maschinell lesbar.",
-   "gliederung": []
+   "worum": "Beglaubigter Niederschriftsauszug vom 30.03.2022 über den einstimmigen Ratsbeschluss vom 28.03.2022 (Vorlage 22/0154), das Sanierungsgebiet Fliegerhorst um drei angrenzende Teilbereiche aus den Vorbereitenden Untersuchungen zu erweitern und dies beim Ministerium zu beantragen.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Einstimmiger Ratsbeschluss vom 28.03.2022 zur Sanierungsgebietserweiterung",
+     "inhalt": "Niederschriftsauszug zu TOP 11.2 (22/0154): Erweiterung des am 24.06.2019 festgelegten Sanierungsgebiets Fliegerhorst um drei angrenzende Teilbereiche nach § 142 Abs. 3 BauGB innerhalb des bestehenden Zeit- und Finanzrahmens samt Antragstellung beim Ministerium."
+    }
+   ]
   },
   {
    "document_id": 248003,
@@ -5943,17 +6240,24 @@
   {
    "document_id": 272886,
    "titel": "Lageplan Baugruppe Modellflieger",
-   "art": "Lageplan (Bild)",
-   "urheber": "Stadt Oldenburg",
-   "stand": "2024",
+   "art": "Lageplan",
+   "urheber": "Stadt Oldenburg, Amt 40 – Fachdienst Stadtentwicklung und Bauleitplanung",
+   "stand": "2021-12-23",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "24/0009"
    ],
-   "worum": "Anlage zur Berichtsvorlage 24/0009 (Aktuelle Vermarktungssituation Projekt ModellFlieger im Bebauungsplan N-777 F, Ausschuss für Stadtplanung und Bauen am 15.02.2024). Laut Titel zeigt sie den Lageplan der Baugruppenfläche ModellFlieger.",
-   "gliederung": []
+   "worum": "Städtebaulicher Leitplan auf städtischer Fläche im Bebauungsplan N-777 F (Smart City Lab/ENaQ) im Maßstab 1:1.000 vom 23.12.2021 mit Tiefbauplanung aus der Ämterbeteiligung Oktober 2021 und einer ausgewiesenen Fläche von rund 12.597,59 m² (Anlage zu 24/0009).",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Städtebaulicher Leitplan B-Plan N-777 F (Projekt ModellFlieger)",
+     "inhalt": "Leitplan im Maßstab 1:1.000 vom 23.12.2021 für die städtische Fläche im Bebauungsplan N-777 F (Experimentierfeld Wohnen und Arbeiten / Smart City Lab / ENaQ) mit Angabe einer Fläche von 12.597,59 m² und überlagerter Tiefbauplanung."
+    }
+   ]
   },
   {
    "document_id": 273723,
@@ -6090,17 +6394,24 @@
   {
    "document_id": 287396,
    "titel": "Ergebniskarte LGLN KBD",
-   "art": "Karte (Bild)",
-   "urheber": "Landesamt für Geoinformation und Landesvermessung Niedersachsen (LGLN), Kampfmittelbeseitigungsdienst (KBD)",
-   "stand": "",
+   "art": "Karte",
+   "urheber": "Landesamt für Geoinformation und Landesvermessung Niedersachsen (LGLN), Kampfmittelbeseitigungsdienst",
+   "stand": "2023-07-14",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "25/0030"
    ],
-   "worum": "Anlage zur Berichtsvorlage 25/0030 (Erforderliche Baumfällungen auf dem Fliegerhorst, Ausschuss für Stadtgrün, Umwelt und Klima am 13.02.2025). Laut Titel handelt es sich um die Ergebniskarte des Kampfmittelbeseitigungsdienstes Niedersachsen (LGLN KBD).",
-   "gliederung": []
+   "worum": "Ergebniskarte BA-2023-01017 des LGLN-Kampfmittelbeseitigungsdienstes vom 14.07.2023 im Maßstab 1:3.000 (Anlage zu Berichtsvorlage 25/0030 über Baumfällungen) mit Sondierungsempfehlungen, Bombentrichtern, Blindgängerverdachtspunkten, Trümmern und nicht auswertbaren Waldflächen.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Kampfmittel-Ergebniskarte BA-2023-01017 (14.07.2023)",
+     "inhalt": "Luftbildauswertungskarte im Maßstab 1:3.000 für den Bereich Nelson-Mandela-Ring/Peerdebrok/Brokhauser Weg mit Legende zu Sondierungsempfehlungen, Bombentrichtern (BT), Blindgängerverdacht (BVP), Trümmern, Splittergräben, Schützenlöchern und nicht auswertbaren Waldflächen."
+    }
+   ]
   },
   {
    "document_id": 287464,
@@ -6253,17 +6564,24 @@
   {
    "document_id": 299204,
    "titel": "Entwässerungskonzept (Änderung 1 Bebauungsplan 777 D)",
-   "art": "Plan / Gutachten (Bild)",
-   "urheber": "",
-   "stand": "",
+   "art": "Plan",
+   "urheber": "Oldenburgisch-Ostfriesischer Wasserverband (OOWV)",
+   "stand": "2017-03-15",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "25/0807"
    ],
-   "worum": "Anlage zur Beschlussvorlage 25/0807 (Änderung 1 des Bebauungsplans 777 D Fliegerhorst/Offizierskasino, Satzungsbeschluss vom 15.12.2025). Laut Titel und Begründung handelt es sich um das Entwässerungskonzept für das Plangebiet.",
-   "gliederung": []
+   "worum": "Entwässerungslageplan Bestand/Planung des OOWV im Maßstab 1:1.000 (Stand 15.03.2017) für den Neubau von Regen- und Schmutzwasserkanälen im Bebauungsplan N-777 D (Fliegerhorst-Mittelweg) samt Umverlegung der Ofenerdieker Bäke und Regenrückhaltefläche (Anlage zu 25/0807).",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "OOWV-Lageplan Entwässerungskonzept B-Plan N-777 D",
+     "inhalt": "Lageplan Bestand und Planung vom 15.03.2017 (M 1:1.000) mit vorhandenen und geplanten Schmutz-, Regen- und Mischwasserkanälen, Gewässerverrohrungen, geplantem Regenrückhaltebecken und Umverlegung der Ofenerdieker Bäke."
+    }
+   ]
   },
   {
    "document_id": 299294,
@@ -6312,17 +6630,24 @@
   {
    "document_id": 299304,
    "titel": "Unterschriftenliste 2018 Rettet das Naturschutzgebiet",
-   "art": "Unterschriftenliste (Scan)",
-   "urheber": "",
+   "art": "Unterschriftenliste",
+   "urheber": "Bürgerinitiative / Privatinitiative",
    "stand": "2018",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "26/0210"
    ],
-   "worum": "Anlage zur Beschlussvorlage 26/0210 (Satzungsbeschluss Bebauungsplan N-777 G); laut Titel eine Unterschriftenliste aus dem Jahr 2018 unter dem Motto Rettet das Naturschutzgebiet.",
-   "gliederung": []
+   "worum": "Aufruftext einer Unterschriftenliste aus dem Jahr 2018 (Anlage zu Vorlage 26/0210, Bebauungsplan N-777 G), die mit 420 Unterschriften gegen den Bau der neuen Straße zwischen Alexanderstraße und Ammerländer Heerstraße zum Schutz von Natur, Fledermäusen und Kuckuck protestierte.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Unterschriftenaufruf Rettet das Naturschutzgebiet!! (2018)",
+     "inhalt": "Kurzer Aufruftext gegen die geplante Straße von der Alexanderstraße zur Ammerländer Heerstraße wegen befürchteter Eingriffe in Lebensräume von Fledermäusen und Kuckuck mit Vermerk über 420 Unterschriften."
+    }
+   ]
   },
   {
    "document_id": 299462,

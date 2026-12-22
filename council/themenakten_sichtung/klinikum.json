@@ -270,7 +270,7 @@
    "urheber": "Klinikum Oldenburg gGmbH",
    "stand": "2016-01-13",
    "seiten": 11,
-   "gelesen": 10,
+   "gelesen": 11,
    "doppelt": 0,
    "vorlagen": [
     "16/0070"
@@ -579,13 +579,20 @@
    "urheber": "",
    "stand": "",
    "seiten": 4,
-   "gelesen": 0,
+   "gelesen": 4,
    "doppelt": 0,
    "vorlagen": [
     "17/0863"
    ],
-   "worum": "Vierseitige gescannte Anlage zum FDP-Antrag vom 20.10.2017 (Vorlage 17/0863) zur Benennung der geplanten Verbindungsstraße von der Cloppenburger Straße zum Klinikum nach Dr. med. Elise Troschel; laut Antrag handelt es sich um einen Artikel aus dem Deutschen Ärzteblatt vom 21.06.1969.",
-   "gliederung": []
+   "worum": "Sonderdruck aus dem Deutschen Ärzteblatt von 1969 über Elise Troschel, die erste Ärztin mit Staatsexamen einer deutschen Universität. Anlage zu einem Antrag, eine Straße nach ihr zu benennen.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 4,
+     "thema": "Lebensweg der Ärztin",
+     "inhalt": "Geboren 1869, erst Lehrerin, Studium gegen den Widerstand vieler Professoren, 1901 Staatsexamen in Königsberg. Mit den Bauten und Finanzen des Klinikums hat der Text nichts zu tun."
+    }
+   ]
   },
   {
    "document_id": 247947,
@@ -766,13 +773,20 @@
    "urheber": "",
    "stand": "",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "13/0632"
    ],
-   "worum": "Einseitige Bildanlage zur Berichtsvorlage 13/0632 über die Parksituation beim Klinikum Oldenburg (Anfrage der Arbeitsgemeinschaft Stadtoldenburger Bürgervereine vom 28.08.2013 für den Verkehrsausschuss am 16.09.2013).",
-   "gliederung": []
+   "worum": "Schreiben der Arbeitsgemeinschaft Stadtoldenburger Bürgervereine vom 28.08.2013 an die Stadt: Die Parkplätze rund um das Klinikum reichen nicht aus.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Bitte um mehr Parkplätze",
+     "inhalt": "Das Klinikum versorgt jährlich etwa 37.000 Menschen stationär und 95.000 ambulant. Die Straßen der Umgebung seien zugeparkt. Die Stadt soll Vorschläge für mehr Parkplätze vorlegen."
+    }
+   ]
   },
   {
    "document_id": 180855,

@@ -338,7 +338,11 @@ _KAPITEL = (
                 "19,0 Mio. € netto, mit der nötigen Infrastruktur 31,0 Mio. €; Gründung, "
                 "Altlasten und Erschließung waren darin nicht enthalten.[[studie:237]] Den Nutzen "
                 "für die Wirtschaft der Stadt nannte sie sehr gering: weniger als zehn zusätzliche "
-                "Arbeitsplätze, 8.000 bis 21.000 € Steuern je Saison.[[studie:283]] Über den Bau "
+                "Arbeitsplätze, 8.000 bis 21.000 € Steuern je Saison.[[studie:283]] Im August 2017 "
+                "forderten Vertreter von 33 Sportvereinen einstimmig, kein öffentliches Geld mehr dafür "
+                "auszugeben;[[sportbund2017:1]] ein privat bezahltes Stadion begrüßten "
+                "sie.[[sportbund2017:2]] Den Antrag vertagte der Sportausschuss auf Bitte des "
+                "Stadtsportbunds.[[sport2017:10]] Über den Bau "
                 "wurde damals nicht entschieden, weil der VfB nicht in die 3. Liga "
                 "aufstieg.[[bericht:2]]"
             )),
@@ -355,6 +359,9 @@ _KAPITEL = (
                           title="Stadionstandorte Oldenburg, Untersuchung von Albert Speer & Partner 2014"),
             ChapterSource("rat2016", ksinr=2442, title="Stadionneubau, Auftrag für die Machbarkeitsstudie"),
             ChapterSource("studie", "v:22/0362", document_id=176297, title="Machbarkeitsstudie vom 30.05.2017"),
+            ChapterSource("sportbund2017", "v:17/0726", document_id=179145,
+                          title="Antrag des Stadtsportbundes vom 29.08.2017"),
+            ChapterSource("sport2017", ksinr=2621, title="Antrag des Stadtsportbundes zum Stadion, vertagt"),
             ChapterSource("aufstellung", "v:22/0362"),
             ChapterSource("planung", "v:22/1006"),
             _Q_NEUBAU,
@@ -460,7 +467,11 @@ _KAPITEL = (
             ChapterPart("Pflanzen und Tiere", (
                 "Rund 3,7 Hektar werden zusätzlich versiegelt, voraussichtlich 29 Einzelbäume "
                 "gefällt.[[fnp:31]] Gezählt wurden 33 Vogel- und sieben Fledermausarten; rund "
-                "1.060 m² sind gesetzlich geschützte Biotope.[[begruendung:23]] Der Ausgleich liegt "
+                "1.060 m² sind gesetzlich geschützte Biotope.[[begruendung:23]] Für die 18 "
+                "Libellenarten hat das Gelände eine hohe Bedeutung.[[begruendung:114]] Ein Teil "
+                "ihres Lebensraums wird überbaut;[[begruendung:115]] Regenbecken neben dem Gelände "
+                "können Ersatz bieten, wenn sie naturnah angelegt werden.[[begruendung:139]] Der "
+                "Ausgleich liegt "
                 "überwiegend außerhalb des Geländes, unter anderem in Osternburg, Hude und "
                 "Wardenburg.[[begruendung:67, begruendung:68]]"
             )),
@@ -623,7 +634,8 @@ _HALTUNGEN = (
         "Bauvertrag zu.[[4692:11]]")),
     PartyStance("AfD", (
         "2022 begrüßte sie die Idee eines Neubaus, wollte ihn aber nicht mit Schulden "
-        "bezahlen.[[3874:17]] 2023 stimmte sie der Planung[[4073:14]] und 2024 dem Bau zu,[[4293:10]] 2026 dem Bauvertrag; sie forderte "
+        "bezahlen.[[3874:17]] 2023 stimmte sie der Planung[[4073:14]] und 2024 dem Bau zu,[[4293:10]] 2026 dem "
+        "Bauvertrag; sie forderte "
         "ein eigenes Controlling dafür.[[4692:12]]")),
     PartyStance("Für Oldenburg", (
         "2026 lehnte sie den Bebauungsplan ab: Oldenburg habe ein funktionierendes "

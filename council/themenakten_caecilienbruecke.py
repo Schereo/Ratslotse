@@ -57,6 +57,7 @@ _M_RAT_2026 = (
     "t:prüfung und einleitung einer fachaufsichtsbeschwerde wegen der verzögerungen "
     "beim neubau der cäcilienbrücke"
 )
+_D_ANTRAG_2013 = 119893  # attachment to 13/0322, a scan
 _M_RESOLUTION_2025 = "t:resolution zur beschleunigung des neubaus der cäcilienbrücke"
 
 # Sources several chapters cite.
@@ -67,6 +68,8 @@ _Q_WSA2019 = ChapterSource("wsa2019", ksinr=3120,
                            title="Bericht des Wasser- und Schifffahrtsamts zum Zustand der Brücke")
 _Q_ENTWURF = ChapterSource("entwurf", ksinr=2904, title="Planung zum Ersatz der Cäcilienbrücke")
 _Q_BERICHT2013 = ChapterSource("bericht2013", "v:13/0322")
+_Q_ASB2013 = ChapterSource("asb2013", ksinr=1862,
+                           title="Antrag zur Cäcilienbrücke, Bericht der Verwaltung")
 _Q_RAT2019 = ChapterSource("rat2019", ksinr=3182, title="Einwohnerfragestunde")
 _Q_RAT2023 = ChapterSource("rat2023", ksinr=4089, title="Mobilitätsplan Oldenburg 2030, Beschluss")
 _Q_ASB2026 = ChapterSource("asb2026", ksinr=4606,
@@ -193,7 +196,7 @@ _KAPITEL = (
         ),
         sources=(
             _Q_BERICHT2013,
-            ChapterSource("asb2013", ksinr=1862, title="Antrag zur Cäcilienbrücke, Bericht der Verwaltung"),
+            _Q_ASB2013,
             ChapterSource("bericht2015", "v:15/0181"),
             ChapterSource("resolution2014",
                           "t:resolution cäcilienbrücke|fdp wfo vom 29 03 14 spd vom 30 03 14 "
@@ -356,7 +359,9 @@ _KAPITEL = (
             )),
             ChapterPart("Die Behelfsbrücke", (
                 "Seit der Sperrung führt eine Behelfsbrücke den Fuß- und Radverkehr über den "
-                "Kanal.[[stand2025]] Verpflichtet war das Amt dazu nach Angaben der "
+                "Kanal.[[stand2025]] Gefordert hatte sie der Ausschuss für Stadtplanung und "
+                "Bauen schon 2013, auf Antrag von CDU und FW-BFO.[[antrag2013:1, asb2013:12]] Verpflichtet war "
+                "das Amt dazu nach Angaben der "
                 "Stadtverwaltung nicht; die Breite der Behelfsbrücke sei durch das "
                 "Landschaftsschutzgebiet begrenzt.[[va2020:11]] Sie ist 7,50 Meter breit, "
                 "ihre Rampen sind 3 Meter breit und haben 6 % Gefälle. Für einen gemeinsamen "
@@ -371,6 +376,9 @@ _KAPITEL = (
             ChapterSource("wsa2024", ksinr=4241,
                           title="Präsentation des Wasserstraßen- und Schifffahrtsamts, Anlage 5 zum Protokoll"),
             ChapterSource("schadstoffe", "v:24/0252"),
+            ChapterSource("antrag2013", "v:13/0322", document_id=_D_ANTRAG_2013,
+                          title="Antrag der Gruppe CDU/FW-BFO vom 25.04.2013"),
+            _Q_ASB2013,
             ChapterSource("va2020", ksinr=3410, title="Verkehrsregelung auf der Behelfsbrücke"),
             ChapterSource("regel2020", "v:20/0394"),
         ),
@@ -540,6 +548,8 @@ _VERSCHIEBUNGEN = (
 # (WFO-LKR, Piratenpartei) stand with their lines, without a text here.
 _HALTUNGEN = (
     PartyStance("CDU", (
+        "2013 beantragte sie, dass Stadt und Bevölkerung beim Entwurf der neuen Brücke mitreden und "
+        "die Hunte während des Baus überquert werden kann.[[1862:12]] "
         "2014 gab sie dem Erhalt der Brücke Vorrang vor einem Neubau.[[2106:7]] 2023 sprach sie sich "
         "dafür aus, die neue Brücke wieder für Autos zu öffnen.[[4089:7]] Die Resolution von 2025 "
         "beantragte sie mit.[[4502:6]] 2026 wollte sie prüfen lassen, ob die Stadt den Bau "

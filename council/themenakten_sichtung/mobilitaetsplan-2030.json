@@ -764,13 +764,20 @@
    "urheber": "Amt für Klimaschutz und Mobilität, Fachdienst Mobilität",
    "stand": "2024-04-03",
    "seiten": 1,
-   "gelesen": 0,
+   "gelesen": 1,
    "doppelt": 0,
    "vorlagen": [
     "24/0216"
    ],
-   "worum": "Anlage 2 zur Beschlussvorlage 24/0216 (Mobilitätsplan Oldenburg 2030 – Maßnahmenpriorisierung und Umsetzungsplanung) vom April 2024. Nach Titel und Vorlage handelt es sich um eine Übersichtskarte zum Teilkonzept Radverkehr 2030.",
-   "gliederung": []
+   "worum": "Übersichtskarte vom April 2024: Radrouten im Mobilitätsplan, die bis 2030 zuerst umgesetzt werden sollen (Vorlage 24/0216).",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Karte der Radrouten",
+     "inhalt": "Routen in zwei Prioritäten, dazu die Fahrradstraße Achterdiek ohne Termin und die Radschnellverbindungen der regionalen Machbarkeitsstudie."
+    }
+   ]
   },
   {
    "document_id": 275934,

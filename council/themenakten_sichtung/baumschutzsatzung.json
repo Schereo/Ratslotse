@@ -306,13 +306,38 @@
    "urheber": "IPG",
    "stand": "2024",
    "seiten": 29,
-   "gelesen": 0,
+   "gelesen": 29,
    "doppelt": 0,
    "vorlagen": [
     "24/0368"
    ],
-   "worum": "29-seitige Fotodokumentation der vier Präsenzveranstaltungen im Beteiligungsverfahren zur Baumerhalt- und Entwicklungsstrategie (Anlage 2 zur Berichtsvorlage 24/0368).",
-   "gliederung": []
+   "worum": "Fotos der Plakate von den vier Abenden im Februar und März 2024: handschriftliche Zettel, auf denen Teilnehmende notiert haben, was sie sich beim Baumschutz wünschen oder befürchten.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 8,
+     "thema": "Abend am 21.02.2024 im PFL",
+     "inhalt": "Viele Zettel fordern eine verbindliche Satzung. Ein Zettel hält Vorgaben für private Grundstücke nicht für haltbar und verlangt einen Bürgerentscheid. Gewünscht sind auch Laubkisten und Patenschaften."
+    },
+    {
+     "von": 9,
+     "bis": 15,
+     "thema": "Abend am 22.02.2024 in der IGS Kreyenbrück",
+     "inhalt": "Höhere Strafen für verbotenes Fällen, ein Fördertopf für private Eigentümer, Hilfe beim Laub für ältere Menschen, größere Baumbeete."
+    },
+    {
+     "von": 16,
+     "bis": 22,
+     "thema": "Abend am 28.02.2024 in der Oberschule Ofenerdiek",
+     "inhalt": "Mehrere Zettel verlangen eine Satzung. Andere wollen Ausnahmen oder den eigenen Baum weiter in der Höhe schneiden dürfen."
+    },
+    {
+     "von": 23,
+     "bis": 29,
+     "thema": "Abend am 04.03.2024 im GEO Eversten",
+     "inhalt": "Höhere Bußgelder, Laubkörbe für alles Laub, Unterstützung bei der Baumpflege, mehr Personal in der Stadtverwaltung und Beratung."
+    }
+   ]
   },
   {
    "document_id": 278209,
@@ -486,7 +511,7 @@
    "urheber": "Stadt Oldenburg (Oldb), Untere Naturschutzbehörde",
    "stand": "2015-12-22",
    "seiten": 8,
-   "gelesen": 7,
+   "gelesen": 8,
    "doppelt": 6,
    "vorlagen": [
     "15/0939/1"
@@ -514,7 +539,7 @@
    "urheber": "Stadt Oldenburg (Oldb)",
    "stand": "2023",
    "seiten": 8,
-   "gelesen": 6,
+   "gelesen": 8,
    "doppelt": 1,
    "vorlagen": [
     "24/0018/1"

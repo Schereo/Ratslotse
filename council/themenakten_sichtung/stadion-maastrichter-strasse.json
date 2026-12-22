@@ -8,7 +8,7 @@
    "urheber": "Stadtplanungsamt Oldenburg (Begründung und Umweltbericht); AS&P – Albert Speer & Partner GmbH, SHP Ingenieure, Kohnen Berater & Ingenieure GmbH & Co. KG, PROPROJEKT GmbH (Anlagen)",
    "stand": "2026-02",
    "seiten": 410,
-   "gelesen": 404,
+   "gelesen": 410,
    "doppelt": 218,
    "vorlagen": [
     "26/0173"
@@ -85,7 +85,7 @@
      "von": 222,
      "bis": 244,
      "thema": "Anlage 2 (Teil 3): Lagepläne und Emissionsansätze der Schallstudie",
-     "inhalt": "Anlagen 1 bis 2.3.3 des Schallgutachtens mit Lageplan, Tribünenschnitten, digitalem Simulationsmodell sowie den detaillierten Emissionsansätzen für Stadion, Umfeldzuschauer und Parkflächen."
+     "inhalt": "Anlagen 1 bis 2.3.3 des Schallgutachtens mit Lageplan, Tribünenschnitten, digitalem Simulationsmodell sowie den detaillierten Emissionsansätzen für Stadion, Umfeldzuschauer und Parkflächen; inkl. Lageplan-Entwurf (Stand 26.10.2016: u. a. 1.850 Radstellplätze, 3.158 m² Gästeaufstellfläche für 15 Busse), Tribünenschnitte (28 m Haupt-, 19 m Gegen-/Kopftribüne) und Wohnnutzungs-Lageplan."
     },
     {
      "von": 245,
@@ -150,12 +150,12 @@
    "urheber": "Stadtplanungsamt Oldenburg",
    "stand": "2025-09-18",
    "seiten": 374,
-   "gelesen": 157,
+   "gelesen": 370,
    "doppelt": 0,
    "vorlagen": [
     "25/0547"
    ],
-   "worum": "Entwurfsbegründung zum Bebauungsplan 831 (Stadion Maastrichter Straße) für den Auslegungsbeschluss vom 18.09.2025 samt gesondertem Umweltbericht vom 27.08.2025. Sie begründet Standortwahl, Festsetzungen für ein bis auf 15.000 Plätze ausbaubares Stadion, Lärmschutz, Entwässerung, Altlastensanierung sowie Artenschutz- und Kompensationsmaßnahmen.",
+   "worum": "Entwurfsbegründung zum Bebauungsplan 831 (Stadion Maastrichter Straße) für den Auslegungsbeschluss vom 18.09.2025 samt Umweltbericht vom 27.08.2025 und fünf Fachanlagen (Biotoptypen, Brutvögel, Fledermäuse, sonstige Fauna und Artenschutzbeitrag). Behandelt Standortwahl, Festsetzungen für bis zu 15.000 Plätze, Lärmschutz, Entwässerung, Altlasten sowie Artenschutz und Kompensation.",
    "gliederung": [
     {
      "von": 1,
@@ -249,9 +249,81 @@
     },
     {
      "von": 158,
+     "bis": 176,
+     "thema": "Anlage 1: Biotoptypenkartierung 2023 (Planungsgruppe Grün, 01.04.2025)",
+     "inhalt": "Kartierung von 78.649 m² Untersuchungsfläche: 56 % geringe Wertstufen I–II (u. a. 3 ha Verkehrsflächen, 1,5 ha Brombeergestrüpp, Neophytenfluren mit Riesen-Bärenklau und Staudenknöterich), 40 % Wertstufe III, 2 % Wertstufen IV–V. Rund 1.050 m² geschützte §-30-Biotope (Stillgewässer-Komplex, Flutrasen), drei gefährdete/geschützte Pflanzenarten sowie Biotoptypenkarte."
+    },
+    {
+     "von": 177,
+     "bis": 190,
+     "thema": "Anlage 2: Brutvogelkartierung 2024 (Planungsgruppe Grün, 20.01.2025)",
+     "inhalt": "Sechs Tag- und zwei Nachtbegehungen (März–Juni 2024): Nachweis von 34 Vogelarten, davon 24 mindestens mit Brutverdacht (inkl. Waldohreule am Rand). Beschreibung der planungsrelevanten Arten (Eisvogel, Gartengrasmücke, Gelbspötter, Stieglitz, Stockente, Teichhuhn, Turmfalke, Schleiereule, Waldkauz) samt Ergebnis-Karte."
+    },
+    {
+     "von": 191,
+     "bis": 205,
+     "thema": "Anlage 3: Fledermauserfassung 2024 – Methodik, Artenspektrum und Quartiere",
+     "inhalt": "Acht ganznächtige Detektorbegehungen und drei Horchkisten (Mai–September 2024) im rund 20 ha großen Untersuchungsraum. Nachweis von sieben Fledermausarten (Schwerpunkt Zwerg-, Breitflügel-, Rauhaut- und Wasserfledermaus) sowie zwei Schwarzerlen am Ostrand mit Potenzial für Einzel- oder Balzquartiere."
+    },
+    {
+     "von": 206,
+     "bis": 220,
+     "thema": "Anlage 3: Fledermauserfassung 2024 – Bewertung, Beeinträchtigungen und Karte",
+     "inhalt": "Auswertung der Horchkisten-Aktivitätsverläufe, Artsteckbriefe und Bewertung der Jagd- und Quartierfunktionen: Zwergfledermaus jagt regelmäßig am Süd- und Ostrand (Gebäudequartierverdachte außerhalb), Wasserfledermaus zeitweise am Graben (HK 01). Empfehlung, Gewässer- und Uferstrukturen im Komplex zu erhalten."
+    },
+    {
+     "von": 221,
+     "bis": 246,
+     "thema": "Anlage 4: Fauna-Erfassung 2024 – Gewässer und Amphibien",
+     "inhalt": "Vorstellung der sechs untersuchten Gewässerabschnitte und Amphibienkartierung (März–August 2024): Nachweis von vier Arten (Erdkröte, Grasfrosch, Teichfrosch, Seefrosch), alle vier an Gewässer 5 im Süden, dazu Erdkröten-Wanderkorridore am Verbindungsweg zur BBS III; Gesamtbewertung mittlere bis hohe Bedeutung."
+    },
+    {
+     "von": 247,
+     "bis": 257,
+     "thema": "Anlage 4: Fauna-Erfassung 2024 – Libellen",
+     "inhalt": "Sechs Begehungen an den sechs Gewässerabschnitten (Mai–September 2024): 18 nachgewiesene Libellenarten (26 % des niedersächsischen Spektrums), davon 17 an Gewässer 5 und sieben sicher oder wahrscheinlich bodenständig, inklusive streng geschützter Zarter Rubinjungfer und gefährdeter Kleiner Pechlibelle; hohe Bedeutung."
+    },
+    {
+     "von": 258,
+     "bis": 276,
+     "thema": "Anlage 4: Fauna-Erfassung 2024 – Reptilien und Heuschrecken",
+     "inhalt": "Reptilienkartierung auf sechs Probeflächen mit künstlichen Verstecken (Juni 2024–März 2025) ohne Nachweise (Empfehlung zweier Zusatzbegehungen im Frühjahr 2025). Heuschreckenkartierung (sieben Termine 2024): elf Arten, darunter zwei in Niedersachsen gefährdete Arten (Wiesen-Grashüpfer, Säbel-Dornschrecke); hohe Bedeutung."
+    },
+    {
+     "von": 277,
+     "bis": 291,
+     "thema": "Anlage 4: Fauna-Erfassung 2024 – Laufkäfer",
+     "inhalt": "Erfassung über 20 Bodenfallen auf vier Probeflächen und Handfänge (Mai–Oktober 2024): 296 Individuen aus 56 Laufkäferarten (14 % des niedersächsischen Spektrums), darunter drei in Niedersachsen gefährdete Arten und eine Vorwarnlisten-Art; rund 41 % hygrophile Arten; Gesamtbewertung hohe Bedeutung."
+    },
+    {
+     "von": 292,
+     "bis": 310,
+     "thema": "Anlage 4: Fauna-Erfassung 2024 – Tag- und Nachtfalter sowie Quellen",
+     "inhalt": "14 Erfassungsdurchgänge durch das Biologische Institut Oldenburg (April–September 2024; zwei Abbrüche wegen Störungen durch Passanten): 14 Tagfalterarten ohne Rote-Liste-Arten (Wertstufe II) und 82 Nachtfalterarten mit drei in Niedersachsen gefährdeten und elf Vorwarnlisten-Arten (Wertstufe III/II) samt Literaturliste."
+    },
+    {
+     "von": 311,
+     "bis": 325,
+     "thema": "Anlage 5: Artenschutzbeitrag – Anlass, Rechtsgrundlagen und Methodik",
+     "inhalt": "Artenschutzbeitrag vom 07.08.2025 (Planungsgruppe Grün): Darstellung der Zugriffsverbote (§ 44 BNatSchG), Ausnahmen (§ 45 BNatSchG), des Prüfschemas sowie der Kriterien für Artauswahl, ökologische Gilden und Herleitung des Erhaltungszustands."
+    },
+    {
+     "von": 326,
+     "bis": 341,
+     "thema": "Anlage 5: Artenschutzbeitrag – Relevanzprüfung, Maßnahmen und Gesamtergebnis",
+     "inhalt": "Relevanzprüfung für alle Artengruppen (vertiefte Prüfung für sieben Fledermaus- und sieben Vogelarten; keine FFH-Anhang-IV-Arten bei Pflanzen, Amphibien, Reptilien und Insekten), Wirkfaktoren, Vermeidungsmaßnahmen (Bauzeiten, Baumkontrolle, Lichtschutz) und Fazit: keine Verbotstatbestände, keine Ausnahme erforderlich."
+    },
+    {
+     "von": 342,
+     "bis": 354,
+     "thema": "Anlage 5: Artenschutzbeitrag – Prüfformblätter Fledermäuse",
+     "inhalt": "Einzelartbezogene Prüfblätter nach § 44 BNatSchG für Großer Abendsegler, Kleinabendsegler, Breitflügel-, Zwerg-, Rauhaut-, Mücken- und Wasserfledermaus; mit Bauzeitenregelung, Gehölzkontrolle und Lichtschutz werden Verbotstatbestände und Ausnahmeerfordernis für alle sieben Arten verneint."
+    },
+    {
+     "von": 355,
      "bis": 374,
-     "thema": "Anlagen 1–5 zum Umweltbericht (ohne Textschicht)",
-     "inhalt": "Nicht lesbarer Anhangsteil ohne auslesbare Textschicht (0 Zeichen je Seite); laut Inhaltsverzeichnis auf Seite 73 die Fachberichte zu Biotoptypenkartierung 2023, Brutvogelkartierung 2024, Fledermauserfassung 2024, Fauna-Erfassung 2024 und Artenschutzbeitrag."
+     "thema": "Anlage 5: Artenschutzbeitrag – Prüfformblätter Brutvögel und Quellen",
+     "inhalt": "Einzelartbezogene Prüfblätter für Eisvogel, Gartengrasmücke, Gelbspötter, Stieglitz, Stockente, Teichhuhn (inkl. Ersatzhabitat Maßnahme E 5) und Turmfalke sowie Gildenprüfungen für Gehölz-, Offenland- und Gewässerbrüter; durchgängig keine Verbotstatbestände; abschließendes Quellenverzeichnis."
     }
    ]
   },
@@ -262,12 +334,12 @@
    "urheber": "Stadtplanungsamt Oldenburg",
    "stand": "2025-09",
    "seiten": 300,
-   "gelesen": 83,
-   "doppelt": 0,
+   "gelesen": 296,
+   "doppelt": 206,
    "vorlagen": [
     "25/0548"
    ],
-   "worum": "Entwurfsbegründung zur 82. Änderung des Flächennutzungsplanes für die Darstellung einer Sonderbaufläche Stadion an der Maastrichter Straße einschließlich Umweltbericht (Stand August/September 2025).",
+   "worum": "Entwurfsbegründung zur 82. Änderung des Flächennutzungsplanes für die Darstellung einer Sonderbaufläche Stadion an der Maastrichter Straße samt Umweltbericht (Stand August/September 2025) und den fünf Fachanlagen zu Biotoptypen, Brutvögeln, Fledermäusen, sonstiger Fauna und Artenschutz.",
    "gliederung": [
     {
      "von": 1,
@@ -289,13 +361,13 @@
     },
     {
      "von": 15,
-     "bis": 20,
+     "bis": 19,
      "thema": "Fachplanungen, Bestand, Kampfmittel und Altlasten",
      "inhalt": "Überblick über Landschaftsrahmenplan, benachbarte Nutzungen, Biotoptypen sowie nahezu flächendeckende Bodenbelastungen (Altablagerung Weser-Ems-Halle, Bahnbetriebswerk, Klärschlammbecken, Lärmschutzwall) und punktuelle Kampfmittelverdachtsflächen."
     },
     {
      "von": 20,
-     "bis": 24,
+     "bis": 23,
      "thema": "Planinhalte, Verkehr und Schallemissionen",
      "inhalt": "Darstellung als Sonderbaufläche Stadion, Erschließung für MIV, ÖPNV (rund 500 m zu Hauptbahnhof/ZOB) und Radverkehr (47 % Radverkehrsanteil in Oldenburg). Bewertung der Schall- und Verkehrsgutachten für bis zu 15.000 Zuschauende inklusive Spielbetrieb nach 22:00 Uhr."
     },
@@ -307,43 +379,43 @@
     },
     {
      "von": 30,
-     "bis": 39,
+     "bis": 38,
      "thema": "Umweltbericht: Einleitung, Rechtsgrundlagen und Datengrundlagen",
      "inhalt": "Inhalts- und Tabellenverzeichnis sowie rechtliche Rahmenbedingungen des Umweltberichts vom 27.08.2025 (BauGB, BNatSchG, BImSchG) einschließlich Verweis auf die Anhänge 1–4 und die verwendeten Fachgutachten."
     },
     {
      "von": 39,
-     "bis": 45,
+     "bis": 44,
      "thema": "Umweltbericht: Schutzgut Mensch und Biotoptypen 2023",
      "inhalt": "Bestandsaufnahme zu Altlasten (PAK und MKW), Lärmvorbelastung und Erholungsfunktion sowie Ergebnisse der Biotoptypenkartierung 2023 auf 81.420 m² mit rund 1.059 m² gesetzlich geschützten Biotopen und Vorkommen gefährdeter Pflanzenarten."
     },
     {
      "von": 45,
-     "bis": 51,
+     "bis": 50,
      "thema": "Umweltbericht: Brutvögel und Fledermäuse 2024",
      "inhalt": "Nachweis von 33 Vogelarten (23 mit Brutverdacht/Brutnachweis) mit Ausgleichsmaßnahme in den Bornhorster Huntewiesen (Ökokonto 86) sowie von sieben Fledermausarten mit Schwerpunkt Zwerg- und Wasserfledermaus ohne nachgewiesene Wochenstuben."
     },
     {
      "von": 51,
-     "bis": 56,
+     "bis": 55,
      "thema": "Umweltbericht: Reptilien, Amphibien und Libellen 2024",
      "inhalt": "Kein Nachweis von Reptilien auf sechs Probeflächen; Nachweis von vier Amphibienarten (Erdkröte, Grasfrosch, Teichfrosch, Seefrosch) samt Wanderkorridor sowie 18 Libellenarten (darunter Kleine Pechlibelle) an den sechs untersuchten Gewässern."
     },
     {
      "von": 56,
-     "bis": 62,
+     "bis": 61,
      "thema": "Umweltbericht: Heuschrecken und Laufkäfer 2024",
      "inhalt": "Nachweis von elf Heuschreckenarten (darunter zwei gefährdete Arten der Roten Liste Niedersachsen am südlichen Rückhaltebecken) sowie 56 Laufkäferarten mit 296 Individuen aus 20 Bodenfallen, darunter drei in Niedersachsen gefährdete Arten."
     },
     {
      "von": 62,
-     "bis": 68,
+     "bis": 67,
      "thema": "Umweltbericht: Schmetterlinge, biologische Vielfalt und Fläche",
      "inhalt": "Nachweis von 15 Tagfalterarten (Wertstufe II) und 82 Nachtfalterarten (drei gefährdete und elf Vorwarnlistenarten) sowie Bewertung der biologischen Vielfalt und des Flächenverbrauchs bei 34.628 m² bereits versiegelter Fläche."
     },
     {
      "von": 68,
-     "bis": 74,
+     "bis": 73,
      "thema": "Umweltbericht: Boden, Wasser, Klima, Landschaft und Kulturgüter",
      "inhalt": "Beschreibung des rund 1 m mächtigen Torfhorizonts als Schadstoffbarriere unter 2–5 m Aufschüttung, der Überbauung von Teilen des Nördlichen Zuggrabens (1.900 m³ Retentionsersatz), des Lokalklimas sowie fehlender Denkmale im Plangebiet."
     },
@@ -352,6 +424,84 @@
      "bis": 83,
      "thema": "Umweltbericht: Vermeidung, Wechselwirkungen, Monitoring und Quellen",
      "inhalt": "Nullvariante, schutzgutbezogene Vermeidungsmaßnahmen, Hinweise zu Deponiegasen (Methan, CO2), Monitoringpflichten nach § 4c BauGB (Umwelt-, Boden-, Altlasten- und Kampfmittelbaubegleitung), Zusammenfassung und Literaturverzeichnis."
+    },
+    {
+     "von": 84,
+     "bis": 102,
+     "thema": "Anlage 1: Biotoptypenkartierung 2023 (Planungsgruppe Grün, 01.04.2025)",
+     "inhalt": "Kartierung von 78.649 m² Untersuchungsfläche: 56 % geringe Wertstufen I–II (u. a. 3 ha Verkehrsflächen, 1,5 ha Brombeergestrüpp, Neophytenfluren mit Riesen-Bärenklau und Staudenknöterich), 40 % Wertstufe III, 2 % Wertstufen IV–V. Rund 1.050 m² geschützte §-30-Biotope (Stillgewässer-Komplex, Flutrasen), drei gefährdete/geschützte Pflanzenarten sowie Biotoptypenkarte."
+    },
+    {
+     "von": 103,
+     "bis": 116,
+     "thema": "Anlage 2: Brutvogelkartierung 2024 (Planungsgruppe Grün, 20.01.2025)",
+     "inhalt": "Sechs Tag- und zwei Nachtbegehungen (März–Juni 2024): Nachweis von 34 Vogelarten, davon 24 mindestens mit Brutverdacht (inkl. Waldohreule am Rand). Beschreibung der planungsrelevanten Arten (Eisvogel, Gartengrasmücke, Gelbspötter, Stieglitz, Stockente, Teichhuhn, Turmfalke, Schleiereule, Waldkauz) samt Ergebnis-Karte."
+    },
+    {
+     "von": 117,
+     "bis": 131,
+     "thema": "Anlage 3: Fledermauserfassung 2024 – Methodik, Artenspektrum und Quartiere",
+     "inhalt": "Acht ganznächtige Detektorbegehungen und drei Horchkisten (Mai–September 2024) im rund 20 ha großen Untersuchungsraum. Nachweis von sieben Fledermausarten (Schwerpunkt Zwerg-, Breitflügel-, Rauhaut- und Wasserfledermaus) sowie zwei Schwarzerlen am Ostrand mit Potenzial für Einzel- oder Balzquartiere."
+    },
+    {
+     "von": 132,
+     "bis": 146,
+     "thema": "Anlage 3: Fledermauserfassung 2024 – Bewertung, Beeinträchtigungen und Karte",
+     "inhalt": "Auswertung der Horchkisten-Aktivitätsverläufe, Artsteckbriefe und Bewertung der Jagd- und Quartierfunktionen: Zwergfledermaus jagt regelmäßig am Süd- und Ostrand (Gebäudequartierverdachte außerhalb), Wasserfledermaus zeitweise am Graben (HK 01). Empfehlung, Gewässer- und Uferstrukturen im Komplex zu erhalten."
+    },
+    {
+     "von": 147,
+     "bis": 172,
+     "thema": "Anlage 4: Fauna-Erfassung 2024 – Gewässer und Amphibien",
+     "inhalt": "Vorstellung der sechs untersuchten Gewässerabschnitte und Amphibienkartierung (März–August 2024): Nachweis von vier Arten (Erdkröte, Grasfrosch, Teichfrosch, Seefrosch), alle vier an Gewässer 5 im Süden, dazu Erdkröten-Wanderkorridore am Verbindungsweg zur BBS III; Gesamtbewertung mittlere bis hohe Bedeutung."
+    },
+    {
+     "von": 173,
+     "bis": 183,
+     "thema": "Anlage 4: Fauna-Erfassung 2024 – Libellen",
+     "inhalt": "Sechs Begehungen an den sechs Gewässerabschnitten (Mai–September 2024): 18 nachgewiesene Libellenarten (26 % des niedersächsischen Spektrums), davon 17 an Gewässer 5 und sieben sicher oder wahrscheinlich bodenständig, inklusive streng geschützter Zarter Rubinjungfer und gefährdeter Kleiner Pechlibelle; hohe Bedeutung."
+    },
+    {
+     "von": 184,
+     "bis": 202,
+     "thema": "Anlage 4: Fauna-Erfassung 2024 – Reptilien und Heuschrecken",
+     "inhalt": "Reptilienkartierung auf sechs Probeflächen mit künstlichen Verstecken (Juni 2024–März 2025) ohne Nachweise (Empfehlung zweier Zusatzbegehungen im Frühjahr 2025). Heuschreckenkartierung (sieben Termine 2024): elf Arten, darunter zwei in Niedersachsen gefährdete Arten (Wiesen-Grashüpfer, Säbel-Dornschrecke); hohe Bedeutung."
+    },
+    {
+     "von": 203,
+     "bis": 217,
+     "thema": "Anlage 4: Fauna-Erfassung 2024 – Laufkäfer",
+     "inhalt": "Erfassung über 20 Bodenfallen auf vier Probeflächen und Handfänge (Mai–Oktober 2024): 296 Individuen aus 56 Laufkäferarten (14 % des niedersächsischen Spektrums), darunter drei in Niedersachsen gefährdete Arten und eine Vorwarnlisten-Art; rund 41 % hygrophile Arten; Gesamtbewertung hohe Bedeutung."
+    },
+    {
+     "von": 218,
+     "bis": 236,
+     "thema": "Anlage 4: Fauna-Erfassung 2024 – Tag- und Nachtfalter sowie Quellen",
+     "inhalt": "14 Erfassungsdurchgänge durch das Biologische Institut Oldenburg (April–September 2024; zwei Abbrüche wegen Störungen durch Passanten): 14 Tagfalterarten ohne Rote-Liste-Arten (Wertstufe II) und 82 Nachtfalterarten mit drei in Niedersachsen gefährdeten und elf Vorwarnlisten-Arten (Wertstufe III/II) samt Literaturliste."
+    },
+    {
+     "von": 237,
+     "bis": 251,
+     "thema": "Anlage 5: Artenschutzbeitrag – Anlass, Rechtsgrundlagen und Methodik",
+     "inhalt": "Artenschutzbeitrag vom 07.08.2025 (Planungsgruppe Grün): Darstellung der Zugriffsverbote (§ 44 BNatSchG), Ausnahmen (§ 45 BNatSchG), des Prüfschemas sowie der Kriterien für Artauswahl, ökologische Gilden und Herleitung des Erhaltungszustands."
+    },
+    {
+     "von": 252,
+     "bis": 267,
+     "thema": "Anlage 5: Artenschutzbeitrag – Relevanzprüfung, Maßnahmen und Gesamtergebnis",
+     "inhalt": "Relevanzprüfung für alle Artengruppen (vertiefte Prüfung für sieben Fledermaus- und sieben Vogelarten; keine FFH-Anhang-IV-Arten bei Pflanzen, Amphibien, Reptilien und Insekten), Wirkfaktoren, Vermeidungsmaßnahmen (Bauzeiten, Baumkontrolle, Lichtschutz) und Fazit: keine Verbotstatbestände, keine Ausnahme erforderlich."
+    },
+    {
+     "von": 268,
+     "bis": 280,
+     "thema": "Anlage 5: Artenschutzbeitrag – Prüfformblätter Fledermäuse",
+     "inhalt": "Einzelartbezogene Prüfblätter nach § 44 BNatSchG für Großer Abendsegler, Kleinabendsegler, Breitflügel-, Zwerg-, Rauhaut-, Mücken- und Wasserfledermaus; mit Bauzeitenregelung, Gehölzkontrolle und Lichtschutz werden Verbotstatbestände und Ausnahmeerfordernis für alle sieben Arten verneint."
+    },
+    {
+     "von": 281,
+     "bis": 300,
+     "thema": "Anlage 5: Artenschutzbeitrag – Prüfformblätter Brutvögel und Quellen",
+     "inhalt": "Einzelartbezogene Prüfblätter für Eisvogel, Gartengrasmücke, Gelbspötter, Stieglitz, Stockente, Teichhuhn (inkl. Ersatzhabitat Maßnahme E 5) und Turmfalke sowie Gildenprüfungen für Gehölz-, Offenland- und Gewässerbrüter; durchgängig keine Verbotstatbestände; abschließendes Quellenverzeichnis."
     }
    ]
   },
@@ -362,7 +512,7 @@
    "urheber": "AS+P Albert Speer + Partner GmbH, SHP Ingenieure, Kohnen Berater & Ingenieure GmbH & Co. KG, PROPROJEKT Planungsmanagement & Projektberatung GmbH (im Auftrag der Stadt Oldenburg)",
    "stand": "2017-05-30",
    "seiten": 284,
-   "gelesen": 278,
+   "gelesen": 284,
    "doppelt": 0,
    "vorlagen": [
     "17/0485",
@@ -413,7 +563,7 @@
      "von": 154,
      "bis": 196,
      "thema": "Anlagen zu Funktionalplanung und Sportlärm",
-     "inhalt": "Lagepläne, Grundriss, Schemaschnitte, digitales Simulationsmodell, Emissionsberechnungen für Stadion, Außenflächen und Parkplätze sowie Gebäudelärmkarten für die Szenarien 1 bis 4 und die Schallschutzvarianten 1 bis 3."
+     "inhalt": "Lagepläne, Grundriss, Schemaschnitte, digitales Simulationsmodell, Emissionsberechnungen für Stadion, Außenflächen und Parkplätze sowie Gebäudelärmkarten für die Szenarien 1 bis 4 und die Schallschutzvarianten 1 bis 3; inkl. Lageplan-Entwurf (Stand 26.10.2016: u. a. 1.850 Radstellplätze, 3.158 m² Gästeaufstellfläche für 15 Busse), Tribünenschnitte (28 m Haupt-, 19 m Gegen-/Kopftribüne) und Wohnnutzungs-Lageplan."
     },
     {
      "von": 197,
@@ -454,8 +604,8 @@
    "urheber": "AS+P Albert Speer + Partner GmbH, SHP Ingenieure, Kohnen Berater & Ingenieure GmbH & Co. KG, PROPROJEKT Planungsmanagement & Projektberatung GmbH",
    "stand": "2017-05-30",
    "seiten": 284,
-   "gelesen": 278,
-   "doppelt": 212,
+   "gelesen": 284,
+   "doppelt": 214,
    "vorlagen": [
     "26/0173",
     "26/0172"
@@ -508,7 +658,7 @@
      "von": 154,
      "bis": 196,
      "thema": "Anlagen 1 und 2 zur Schalluntersuchung (Pläne und Sportlärmkarten)",
-     "inhalt": "Lageplan Basisvariante, Grundriss, Tribünenschnitte, digitales Simulationsmodell, Emissionsberechnungen und Gebäudelärmkarten für Szenarien 1–4 sowie Schallschutzvarianten 1–3."
+     "inhalt": "Lageplan Basisvariante, Grundriss, Tribünenschnitte, digitales Simulationsmodell, Emissionsberechnungen und Gebäudelärmkarten für Szenarien 1–4 sowie Schallschutzvarianten 1–3; inkl. Lageplan-Entwurf (Stand 26.10.2016: u. a. 1.850 Radstellplätze, 3.158 m² Gästeaufstellfläche für 15 Busse), Tribünenschnitte (28 m Haupt-, 19 m Gegen-/Kopftribüne) und Wohnnutzungs-Lageplan."
     },
     {
      "von": 197,
@@ -1598,7 +1748,7 @@
    "urheber": "Büro für Boden- und Grundwasserschutz Dr. Christoph Erpenbeck",
    "stand": "2025-05-23",
    "seiten": 43,
-   "gelesen": 42,
+   "gelesen": 43,
    "doppelt": 1,
    "vorlagen": [
     "25/0547"
@@ -1627,7 +1777,7 @@
      "von": 23,
      "bis": 35,
      "thema": "Anlagen 1 bis 4: Lagepläne, Kampfmittelkarte und geologische Schnitte",
-     "inhalt": "Enthalten sind Übersichtskarten und Teilflächenpläne, der Verlauf der 110-kV-Erdkabel, die Ergebniskarte des Kampfmittelbeseitigungsdienstes vom 10.01.2024 sowie die Profilschnitte durch Auffüllung, Klärschlamm, Torf und Sande."
+     "inhalt": "Übersichtskarten und Teilflächenpläne, Verlauf der 110-kV-Erdkabel, Ergebniskarte des Kampfmittelbeseitigungsdienstes vom 10.01.2024 sowie Profilschnitte A-A' und B-B' (Anlage 4.4, M 1:2000/100, GW 10.01.1990) durch Bauschutt/Müll, Niedermoor und Niederterrasse."
     },
     {
      "von": 36,
@@ -1644,8 +1794,8 @@
    "urheber": "Büro für Boden- und Grundwasserschutz Dr. Christoph Erpenbeck",
    "stand": "2025-05-23",
    "seiten": 43,
-   "gelesen": 42,
-   "doppelt": 39,
+   "gelesen": 43,
+   "doppelt": 40,
    "vorlagen": [
     "26/0172",
     "26/0173"
@@ -1674,7 +1824,7 @@
      "von": 23,
      "bis": 35,
      "thema": "Anlagen 1 bis 4: Lagepläne, Kampfmittelkarte und geologische Schnitte",
-     "inhalt": "Enthalten sind Übersichtskarten und Teilflächenpläne, der Verlauf der 110-kV-Erdkabel, die Ergebniskarte des Kampfmittelbeseitigungsdienstes vom 10.01.2024 sowie die Profilschnitte durch Auffüllung, Klärschlamm, Torf und Sande."
+     "inhalt": "Übersichtskarten und Teilflächenpläne, Verlauf der 110-kV-Erdkabel, Ergebniskarte des Kampfmittelbeseitigungsdienstes vom 10.01.2024 sowie Profilschnitte A-A' und B-B' (Anlage 4.4, M 1:2000/100, GW 10.01.1990) durch Bauschutt/Müll, Niedermoor und Niederterrasse."
     },
     {
      "von": 36,
@@ -1773,7 +1923,7 @@
    "urheber": "IFS",
    "stand": "2024-03-05",
    "seiten": 36,
-   "gelesen": 32,
+   "gelesen": 35,
    "doppelt": 0,
    "vorlagen": [
     "24/0158"
@@ -1784,7 +1934,7 @@
      "von": 1,
      "bis": 15,
      "thema": "Baukostenrahmen, Prämissen und Kostenentwicklung",
-     "inhalt": "Dargestellt werden die Ermittlungsgrundlagen und Prämissen nach DIN 276 sowie die geschätzten Netto-Gesamtkosten für die Varianten 7.500 Plätze (47,11 Mio. €), 10.000 Plätze ohne Parkdeck (50,39 Mio. €) und 10.000 Plätze mit Parkdeck (58,38 Mio. €) inklusive Kostenentwicklung seit 2022."
+     "inhalt": "Ermittlungsgrundlagen nach DIN 276, Netto-Gesamtkosten für die Varianten 7.500 Plätze (47,11 Mio. €), 10.000 Plätze ohne Parkdeck (50,39 Mio. €) und 10.000 Plätze mit Parkdeck (58,38 Mio. €) samt AS+P-Standortkonzeptplänen (06.02.2024) auf den Seiten 8, 10 und 12."
     },
     {
      "von": 16,
@@ -1859,7 +2009,7 @@
    "urheber": "Planungsgruppe Grün GmbH",
    "stand": "2025-02-24",
    "seiten": 30,
-   "gelesen": 29,
+   "gelesen": 30,
    "doppelt": 0,
    "vorlagen": [
     "26/0172",
@@ -1889,7 +2039,7 @@
      "von": 24,
      "bis": 30,
      "thema": "Bewertung, Beeinträchtigungen, Hinweise und Literatur",
-     "inhalt": "Bewertet werden Quartierfunktionen, Jagdgebiete und Flugrouten, prognostizierte Eingriffe auf Zwerg- und Wasserfledermaus sowie Empfehlungen zum Erhalt von Gehölz- und Gewässerstrukturen (Seite 30 ohne Text)."
+     "inhalt": "Bewertung von Quartierfunktionen, Jagdgebieten und Flugrouten, prognostizierte Eingriffe auf Zwerg- und Wasserfledermaus, Empfehlungen zum Erhalt von Gehölz- und Gewässerstrukturen, Literatur sowie Karte 1:3.000 zu den Ergebnissen der Detektorbegehung und Horchkistenstandorten."
     }
    ]
   },
@@ -1972,22 +2122,40 @@
    "document_id": 304879,
    "titel": "Entwässerungskonzept – Fortschreibung (geschwärzte Fassung)",
    "art": "Entwässerungskonzept",
-   "urheber": "",
-   "stand": "2025-05-27",
+   "urheber": "Planungsbüro Hahm GmbH, Osnabrück",
+   "stand": "2025-07-17",
    "seiten": 23,
-   "gelesen": 1,
-   "doppelt": 0,
+   "gelesen": 23,
+   "doppelt": 5,
    "vorlagen": [
     "26/0172",
     "26/0173"
    ],
-   "worum": "Geschwärzte Fassung des Entwässerungskonzepts für den Stadionneubau an der Maastrichter Straße zum Satzungsbeschluss des Bebauungsplans 831. Der einzige auslesbare Bestandteil, Seite 23, ist ein Übersichtslageplan (1:1.000) zu bestehenden und geplanten Regenrückhaltebecken, Kanälen und Schutzstreifen.",
+   "worum": "Fortschreibung des Entwässerungskonzepts für den Stadionneubau an der Maastrichter Straße (Stand 17.07.2025, geschwärzte Fassung) mit Detailvermessung, Nachweis zur Unmöglichkeit einer Versickerung, 30-jährlichem Überflutungsnachweis, aktualisierter Kostenschätzung (rd. 1,10 Mio. € brutto) und Übersichtslageplan 1:1.000.",
    "gliederung": [
     {
      "von": 1,
+     "bis": 6,
+     "thema": "Deckblatt, Anlagenverzeichnis und Kurzerläuterungen (Anlage 1)",
+     "inhalt": "Fortschreibung vom 17.07.2025 nach Detailvermessung: Gesamt-Retentionsbedarf 17.635 m³ (davon rd. 3.250 m³ Stadion und 1.900 m³ Ersatz für überbauten Zuggraben). Das RRB Maastrichter Straße fasst maximal 9.900 m³, weshalb das RRB Reserve mit 3.500 m³ benötigt wird. Neuer Sammler DN 1200 unterquert den Lärmschutzwall; Überflutungsschutz erfordert 2.312 m³ zusätzlich auf dem Stadionareal."
+    },
+    {
+     "von": 7,
+     "bis": 12,
+     "thema": "Anhänge 1 und 2: Retentionsberechnungen nach DWA-A 117",
+     "inhalt": "Tabellarische Dimensionierung der Regenrückhaltebecken für das Gesamtgebiet (45,85 ha Einzugsgebiet, 39,46 ha undurchlässige Fläche, 17.635 m³ Speichervolumen, 71,2 h Entleerungszeit) sowie für den Stadionneubau allein (6,83 ha undurchlässige Fläche, 3.224 m³ Speichervolumen, 87,4 h Entleerungszeit)."
+    },
+    {
+     "von": 13,
+     "bis": 18,
+     "thema": "Anhänge 3 und 4: Versickerungsstellungnahme und Überflutungsnachweis (T = 30 a)",
+     "inhalt": "Fachstellungnahme vom 02.07.2025 (Büro für Boden- und Grundwasserschutz): Versickerung ist wegen schadstoffhaltiger Auffüllungen (Auslaugungsgefahr) und stark komprimiertem Torf mit geringer Wasserleitfähigkeit unmöglich. Berechnung nach DIN 1986-100 für 30-jährlichen Regen: 5.318 m³ Gesamtbedarf (144,2 h Entleerungszeit), abzüglich 3.006 m³ im Zuggraben."
+    },
+    {
+     "von": 19,
      "bis": 22,
-     "thema": "Textteil und Anhänge (ohne Textschicht)",
-     "inhalt": "Die Seiten 1 bis 22 enthalten keine auslesbare Textschicht und konnten daher nicht gelesen werden."
+     "thema": "Anlage 2: Grobe Kostenschätzung wasserwirtschaftlicher Anlagen (Stand 30.06.2025)",
+     "inhalt": "Kostenschätzung nur für WEH-Vorflutsicherung (332.350 € netto) und Regenrückhaltung Stadion (453.500 € netto) ohne Grundstücksentwässerung: zusammen 785.850 € netto bzw. rund 1.100.000 € brutto inkl. 18 % Nebenkosten und 19 % MwSt; Vorbehalt fehlender Bodengutachten, nicht enthaltener Leitungsverlegungen und bis zu 20 % Abweichung."
     },
     {
      "von": 23,
@@ -2178,42 +2346,30 @@
    "urheber": "Planungsbüro Hahm",
    "stand": "2025-07-17",
    "seiten": 19,
-   "gelesen": 3,
+   "gelesen": 19,
    "doppelt": 0,
    "vorlagen": [
     "25/0547"
    ],
-   "worum": "Fortschreibung des Entwässerungskonzepts für den Stadionneubau an der Maastrichter Straße vom 17.07.2025 im Auftrag der Stadionplanungsgesellschaft mbH. Aus dem auslesbaren Teil ergeben sich die Gliederung des Berichts sowie der Übersichtslageplan (1:1.000) mit den geplanten Regenrückhaltebecken und Entwässerungsleitungen.",
+   "worum": "Fortschreibung des Entwässerungskonzepts für den Stadionneubau an der Maastrichter Straße vom 17.07.2025 (Planungsbüro Hahm, ohne Anlage 2 Kostenschätzung). Belegt nach Detailvermessung den Bedarf am RRB Reserve (3.500 m³), die fehlende Versickerungsfähigkeit und 2.312 m³ zusätzlichen Überflutungsschutz auf dem Stadionareal.",
    "gliederung": [
     {
      "von": 1,
-     "bis": 1,
-     "thema": "Deckblatt (ohne Textschicht)",
-     "inhalt": "Seite 1 enthält keine auslesbare Textschicht."
+     "bis": 6,
+     "thema": "Deckblatt, Anlagenverzeichnis (ohne Anlage 2) und Kurzerläuterungen",
+     "inhalt": "Fortschreibung vom 17.07.2025 (Anlage 2 Kostenschätzung entfällt): Gesamt-Retentionsbedarf 17.635 m³, davon rd. 3.250 m³ Stadion und 1.900 m³ Ersatz für überbauten Zuggraben. Das RRB Maastrichter Straße fasst maximal 9.900 m³, sodass 3.500 m³ im RRB Reserve nötig sind; zudem neuer Sammler DN 1200 und 2.312 m³ Überflutungsschutz auf dem Stadionareal."
     },
     {
-     "von": 2,
-     "bis": 2,
-     "thema": "Anlagenverzeichnis",
-     "inhalt": "Deckblatt bzw. Anlagenverzeichnis des Planungsbüros Hahm vom 17.07.2025 mit Verweis auf Anlage 1 (Kurzerläuterungen) und Anlage 3 (Übersichtslageplan 1:1.000)."
-    },
-    {
-     "von": 3,
+     "von": 7,
      "bis": 12,
-     "thema": "Kurzerläuterungen und Anhänge (ohne Textschicht)",
-     "inhalt": "Die Seiten 3 bis 12 enthalten keine auslesbare Textschicht und konnten daher inhaltlich nicht geprüft werden."
+     "thema": "Anhänge 1 und 2: Retentionsberechnungen nach DWA-A 117",
+     "inhalt": "Tabellarische Dimensionierung der Regenrückhaltebecken für das Gesamtgebiet (45,85 ha, 17.635 m³ Speichervolumen, 71,2 h Entleerungszeit) und für den Stadionneubau allein (6,83 ha undurchlässige Fläche, 3.224 m³ Speichervolumen, 87,4 h Entleerungszeit)."
     },
     {
      "von": 13,
-     "bis": 13,
-     "thema": "Anhang 3 (Kopfzeile)",
-     "inhalt": "Nur die Kopfzeile weist auf eine E-Mail des Büros Erpenbeck vom 02.07.2025 hin; der eigentliche Inhalt der Seite fehlt in der Textschicht."
-    },
-    {
-     "von": 14,
      "bis": 18,
-     "thema": "Weitere Anhänge (ohne Textschicht)",
-     "inhalt": "Die Seiten 14 bis 18 enthalten keine auslesbare Textschicht."
+     "thema": "Anhänge 3 und 4: Versickerungsstellungnahme und Überflutungsnachweis (T = 30 a)",
+     "inhalt": "Stellungnahme des Büros für Boden- und Grundwasserschutz vom 02.07.2025 (Versickerung wegen Schadstoffauslaugung in Auffüllungen und geringer Durchlässigkeit des Torfs nicht möglich) sowie Berechnung nach DIN 1986-100 für 30-jährlichen Regen (5.318 m³ Bedarf, 144,2 h Entleerungszeit)."
     },
     {
      "von": 19,
@@ -2228,9 +2384,9 @@
    "titel": "Neubau Stadion Maastrichter Str., Oldenburg (Oldb.) - Erfassung der Biotoptypen (Fassung mit Ergänzungen 2024)",
    "art": "Gutachten",
    "urheber": "planungsgruppe grün GmbH",
-   "stand": "2024",
+   "stand": "2025-04-01",
    "seiten": 19,
-   "gelesen": 17,
+   "gelesen": 19,
    "doppelt": 1,
    "vorlagen": [
     "26/0172",
@@ -2242,7 +2398,7 @@
      "von": 1,
      "bis": 4,
      "thema": "Vorsatz und Verzeichnisse",
-     "inhalt": "Seiten 1 und 2 ohne auslesbare Textschicht (Deckblatt/Vorsatz), gefolgt von Inhalts-, Abbildungs- und Tabellenverzeichnis."
+     "inhalt": "Deckblatt und Impressum der Planungsgruppe Grün GmbH (Projektnummer 3138, Stand Oldenburg 01.04.2025, Auftraggeber Stadt Oldenburg; Namen von Projektleitung und Bearbeitung geschwärzt) sowie Inhalts-, Abbildungs- und Tabellenverzeichnis."
     },
     {
      "von": 5,
@@ -2262,22 +2418,34 @@
    "document_id": 275032,
    "titel": "Stadionneubau Maastrichter Straße – Entwässerungskonzept",
    "art": "Entwässerungskonzept",
-   "urheber": "pbh (Planungsgruppe Bauwesen / Heinemann & Ritzmann), Osnabrück",
-   "stand": "2024-01-29",
+   "urheber": "Planungsbüro Hahm GmbH, Osnabrück",
+   "stand": "2024-01-15",
    "seiten": 16,
-   "gelesen": 1,
+   "gelesen": 16,
    "doppelt": 0,
    "vorlagen": [
     "24/0158",
     "24/0166"
    ],
-   "worum": "Vorplanung zum Entwässerungskonzept für den Stadionneubau an der Maastrichter Straße im Auftrag der Stadionplanungsgesellschaft mbH (Anlage zu den Vorlagen 24/0158 und 24/0166).",
+   "worum": "Erstfassung des Entwässerungskonzepts für den Stadionneubau an der Maastrichter Straße (Planungsbüro Hahm, Stand Januar 2024, Anlage zu 24/0158 und 24/0166) mit Retentionsberechnung, grober Kostenschätzung (rd. 1,01 Mio. € brutto) und Übersichtslageplan; noch ohne Detailvermessung, Versickerungsgutachten und 30-jährlichen Überflutungsnachweis.",
    "gliederung": [
     {
      "von": 1,
+     "bis": 5,
+     "thema": "Deckblatt, Anlagenverzeichnis und Kurzerläuterungen (Anlage 1)",
+     "inhalt": "Erstfassung vom 15./18.01.2024: Retentionsbedarf 17.635 m³ gesamt, davon rd. 3.250 m³ Stadion und 1.900 m³ Ersatz für überbauten Zuggraben. Ziel war, möglichst die vollen 13.368 m³ im RRB Maastrichter Straße herzustellen und das RRB Reserve (damals rd. 1.265 m³) zu vermeiden; abschließende Planung noch von Vermessung und Umweltbelangen abhängig."
+    },
+    {
+     "von": 6,
+     "bis": 11,
+     "thema": "Anhänge 1 und 2: Retentionsberechnungen nach DWA-A 117",
+     "inhalt": "Tabellarische Dimensionierung der Regenrückhaltebecken für das Gesamtgebiet (45,85 ha, 17.635 m³ Speichervolumen, 71,2 h Entleerungszeit) und für den Stadionneubau (6,83 ha undurchlässige Fläche, 3.224 m³ Speichervolumen, 87,4 h Entleerungszeit); noch ohne 30-jährlichen Überflutungsnachweis."
+    },
+    {
+     "von": 12,
      "bis": 15,
-     "thema": "Nicht lesbare Seiten ohne Textschicht",
-     "inhalt": "Seiten 1 bis 15 weisen in der Textextraktion keinen Text auf (vermutlich gescannter Bericht oder Abbildungen ohne Texterkennung)."
+     "thema": "Anlage 2: Grobe Kostenschätzung (Stand 18.01.2024)",
+     "inhalt": "Kostenschätzung nur für WEH-Vorflutsicherung (280.000 € netto) und Regenrückhaltung Stadion (437.875 € netto) ohne Grundstücksentwässerung: 717.875 € netto bzw. rund 1.010.000 € brutto inkl. 18 % Nebenkosten und 19 % MwSt; Vorbehalt fehlender Bodengutachten, nicht enthaltener Leitungsverlegung und ±20 % Kostenabweichung."
     },
     {
      "von": 16,
@@ -2292,20 +2460,20 @@
    "titel": "Neubau Stadion Maastrichter Str., Oldenburg (Oldb.) - Erfassung der Biotoptypen",
    "art": "Gutachten",
    "urheber": "planungsgruppe grün GmbH",
-   "stand": "2023-11-27",
+   "stand": "2024-02-08",
    "seiten": 16,
-   "gelesen": 14,
+   "gelesen": 16,
    "doppelt": 0,
    "vorlagen": [
     "24/0166"
    ],
-   "worum": "Kartierbericht vom November 2023 zur Erfassung der Biotoptypen sowie geschützter und gefährdeter Gefäßpflanzen auf der knapp 8 ha großen Untersuchungsfläche nördlich der Maastrichter Straße. Er stuft die erfassten Flächen nach dem niedersächsischen Kartierschlüssel in Wertstufen ein und weist gesetzlich geschützte Biotope aus.",
+   "worum": "Kartierbericht der Planungsgruppe Grün GmbH (Stand 08.02.2024) zur Erfassung der Biotoptypen 2023 sowie geschützter und gefährdeter Gefäßpflanzen auf der knapp 8 ha großen Untersuchungsfläche nördlich der Maastrichter Straße mit Wertstufen-Einstufung und §-30-Biotopen.",
    "gliederung": [
     {
      "von": 1,
      "bis": 4,
      "thema": "Vorsatz und Verzeichnisse",
-     "inhalt": "Seiten 1 und 2 ohne auslesbaren Text (Deckblatt/Vorsatz), gefolgt von Inhalts-, Abbildungs- und Tabellenverzeichnis."
+     "inhalt": "Deckblatt und Impressum der Planungsgruppe Grün GmbH (Projektnummer 3138, Stand Bremen 08.02.2024, Auftraggeber Stadt Oldenburg) sowie Inhalts-, Abbildungs- und Tabellenverzeichnis."
     },
     {
      "von": 5,
@@ -2328,7 +2496,7 @@
    "urheber": "Planungsgruppe Grün GmbH",
    "stand": "2025-01-20",
    "seiten": 14,
-   "gelesen": 12,
+   "gelesen": 13,
    "doppelt": 0,
    "vorlagen": [
     "26/0172",
@@ -2352,7 +2520,7 @@
      "von": 9,
      "bis": 14,
      "thema": "Artenliste, planungsrelevante Arten und Anhang",
-     "inhalt": "Gesamtartenliste mit 34 Arten, Einzelbeschreibungen zu Eisvogel, Gartengrasmücke, Gelbspötter, Goldammer, Schleiereule, Stieglitz, Stockente, Teichhuhn, Turmfalke, Waldkauz und Waldohreule sowie Zusammenfassung, Quellenverzeichnis und Anhangskarte (Seite 14 ohne Textschicht)."
+     "inhalt": "Gesamtartenliste mit 34 Arten, Einzelbeschreibungen zu Eisvogel, Gartengrasmücke, Gelbspötter, Goldammer, Schleiereule, Stieglitz, Stockente, Teichhuhn, Turmfalke, Waldkauz und Waldohreule, Zusammenfassung, Quellen und Ergebniskarte 1:1.600 (Stand 14.01.2025) mit Reviermittelpunkten."
     }
    ]
   },
@@ -2973,13 +3141,26 @@
    "urheber": "Stadtsportbund Oldenburg",
    "stand": "2017-08-29",
    "seiten": 2,
-   "gelesen": 0,
+   "gelesen": 2,
    "doppelt": 0,
    "vorlagen": [
     "17/0726"
    ],
-   "worum": "Antrag des Stadtsportbundes Oldenburg vom 29.08.2017 zur Vorlage 17/0726 gegen den Einsatz öffentlicher Mittel für einen Stadionneubau in Oldenburg.",
-   "gliederung": []
+   "worum": "Antrag des Stadtsportbundes Oldenburg e.V. vom 29.08.2017 an den Sportausschuss (Sitzung 13.09.2017, Vorlage 17/0726), auf Basis eines einstimmigen Votums der Konferenz der Sportvereine den Einsatz öffentlicher Mittel und den Verkauf von Sportanlagen für einen Stadionneubau zu stoppen.",
+   "gliederung": [
+    {
+     "von": 1,
+     "bis": 1,
+     "thema": "Antrag auf Tagesordnungspunkt und Begründung der Vereinskonferenz",
+     "inhalt": "Antrag des Stadtsportbundes Oldenburg e.V. für die Sportausschusssitzung am 13.09.2017 auf Einstellung öffentlicher Mittel (auch über die Weser-Ems-Hallen GmbH) für Gutachten, Planung und Neubau eines Fußballstadions. Verweis auf das einstimmige Votum von 64 Vereinsvertretern aus 33 Vereinen, Sanierungsrückstau und fehlende Sportzeiten für Kinder und Jugendliche."
+    },
+    {
+     "von": 2,
+     "bis": 2,
+     "thema": "Position zu privaten Investoren, Sportanlagenverkauf und Beschlussvorschlag",
+     "inhalt": "Begrüßung eines privat errichteten und betriebenen Stadions, aber einstimmige Ablehnung eines Verkaufs öffentlicher Sportanlagen (Nebenanlagen am Marschwegstadion) zur Eigenkapitalbildung. Antrag, städtische Personal- und Finanzmittel einzustellen, bis ein privater Investor ein Finanzierungskonzept vorlegt."
+    }
+   ]
   },
   {
    "document_id": 179146,
