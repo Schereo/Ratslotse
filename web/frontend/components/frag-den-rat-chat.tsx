@@ -10,6 +10,7 @@ import {
   type AnlagenHinweis, type DebattenHinweis, type PresseHinweis,
 } from "@/components/qa-bausteine";
 import { QuellenBlock } from "@/components/quellen-block";
+import { KiStern } from "@/components/ki-stern";
 import { StromText } from "@/components/strom-text";
 import { useChatBridge } from "@/components/notiz/chat-bridge";
 import { docRefHref, docRefName, type DocRefAttrs } from "@/lib/doc-ref";
@@ -291,7 +292,7 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
             kompakt && "mb-3 rounded-2xl border bg-card shadow-sm")}>
           {runden.map((r, i) => (
             <div key={r.key} ref={i === runden.length - 1 ? letzteRef : undefined}>
-              <RundeAnsicht r={r} gross={gross} woanders={fallbackHref}
+              <RundeAnsicht r={r} gross={gross} stern={rollen} woanders={fallbackHref}
                 nochmal={() => { setRunden((rs) => rs.filter((x) => x.key !== r.key)); void fragen(r.question, false); }} />
             </div>
           ))}
@@ -375,8 +376,10 @@ export function FragDenRatChat({ seite, vorschlaege, fallbackHref, platzhalter, 
  *  were shown; an answer that rested on a press release or an attachment
  *  stood there without any source (Tim). `gross`: with room the list stands
  *  beside the text, as the evidence column does over there. */
-function RundeAnsicht({ r, gross, nochmal, woanders }: {
+function RundeAnsicht({ r, gross, stern, nochmal, woanders }: {
   r: Runde; gross: boolean; nochmal: () => void;
+  /** The AI star at the end of the answer — where no heading carries it. */
+  stern: boolean;
   /** Where the same question goes when it is about another topic. */
   woanders: (frage: string) => string;
 }) {
@@ -440,11 +443,12 @@ function RundeAnsicht({ r, gross, nochmal, woanders }: {
           : "rounded-2xl rounded-br-md bg-primary/[0.08] px-3 py-2 text-sm")}>
           {r.question}
         </p>
-        <div className={cn("text-foreground", gross ? "mt-3 text-lese" : "mt-2 text-[14.5px] leading-relaxed")}>
+        <div className={cn("relative text-foreground", gross ? "mt-3 text-lese" : "mt-2 text-[14.5px] leading-relaxed")}>
           {r.answer ? (
             <StromText text={r.answer} live laeuft={r.schritt != null} sofort={Boolean(r.abgebrochen || r.fehler)} onSchreibt={setSchreibt}>
               {(sichtbar, schreibmarke) => (
-                <AntwortText text={sichtbar} idToNum={idToNum} tabellenHilfen={r.tabellenHilfen} ende={schreibmarke}
+                <AntwortText text={schreibmarke ? sichtbar : sichtbar.trimEnd()} idToNum={idToNum} tabellenHilfen={r.tabellenHilfen}
+                  ende={schreibmarke ?? (stern && !r.schritt && !r.anderesThema ? STERN_AM_ENDE : null)}
                   anlBuchstaben={buchstaben} onAnlage={zurAnlage} quelleHref={(n) => {
                     const id = [...idToNum.entries()].find(([, nr]) => nr === n)?.[0];
                     return id != null ? decisionHref(id) : "#";
@@ -507,6 +511,14 @@ function BezugChip({ r }: { r: DocRefAttrs }) {
 /** Das große Feld (`gross`): Rahmen und Ring sitzen am Feld samt Knopf. */
 const GROSS_FELD = "mx-3.5 mt-3.5 flex h-[3.375rem] items-center gap-1 rounded-2xl border-[1.5px] border-primary/45 bg-card pl-3.5 pr-1.5 transition-shadow focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/40 ab-tablet:mx-6 ab-tablet:mt-6 ab-tablet:h-[3.75rem] ab-tablet:pl-5";
 /** Gespräch und Einwilligung über dem großen Feld, auf seiner Flucht. */
+// Until 22.12.2026 the star stood behind „Anderes Thema fragen →“, as if the
+// arrow pointed at it (Tim). It marks the text, so it ends the text. The box
+// scrolls and would cut a card centred on the star: the card opens above the
+// line, at the left edge — beside the evidence column at the star itself.
+const STERN_AM_ENDE = (
+  <KiStern text="Automatische Antwort aus dem Ratsarchiv. Kann unvollständig sein — Quellen prüfen."
+    className="static ml-1 [&_[role=tooltip]]:bottom-auto [&_[role=tooltip]]:left-0 [&_[role=tooltip]]:mb-0 [&_[role=tooltip]]:-translate-y-full [&_[role=tooltip]]:translate-x-0 @4xl/thema:[&_[role=tooltip]]:left-auto" />
+);
 const GROSS_RAND = "px-3.5 pt-3.5 ab-tablet:px-6 ab-tablet:pt-6";
 const PILLE = "inline-flex min-h-9 items-center whitespace-nowrap rounded-full bg-primary/[0.09] px-4 text-sm font-medium text-primary transition-colors hover:bg-primary/[0.16]";
 
