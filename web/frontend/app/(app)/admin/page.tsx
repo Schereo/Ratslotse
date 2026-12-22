@@ -123,6 +123,8 @@ const FEATURE_LABELS: Record<string, string> = {
   session_highlight: "Bericht vom Abend: Entwurf",
   session_highlight_verify: "Bericht vom Abend: Faktencheck",
   session_highlight_select: "Bericht vom Abend: Auswahl",
+  session_instagram: "Bericht vom Abend: Instagram",
+  session_instagram_verify: "Bericht vom Abend: Instagram, Prüfung",
   council_watcher: "Themen-Wächter (Tagesordnung ↔ Thema)",
   daily_find_story: "Fundstück des Tages",
   decision_places: "Orte eines Beschlusses",

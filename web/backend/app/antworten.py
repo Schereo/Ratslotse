@@ -6234,6 +6234,57 @@ class SessionReportFound(TypedDict):
 SessionReport = SessionReportFound | SessionReportNone
 
 
+class SocialReportSession(TypedDict):
+    committee: str
+    session_date: str
+
+
+class SocialReportEntry(SessionReportEntry):
+    """An entry of the evening report for the social media bot."""
+    #: 0–100, how much the item matters to the city (``agenda_item_impact``);
+    #: 0 where nobody has rated it.
+    impact: int
+
+
+class SocialReportOff(TypedDict):
+    """An item the council took off the agenda that evening."""
+    item_number: str
+    title: str
+    #: The plain-language headline, where the item has one.
+    headline: str | None
+    #: As the chair said it: "abgesetzt", "vertagt", "zurückgezogen".
+    change: str
+    impact: int
+
+
+class SocialReportText(TypedDict):
+    label: str
+    parts: list[SessionReportPart]
+
+
+class SocialReportWording(TypedDict):
+    """The wording for Instagram (``council/session_instagram.py``)."""
+    #: None: the headline of the mail stays.
+    headline: str | None
+    #: In the order of ``chosen``; None: the text of the mail stays.
+    chosen: list[SocialReportText | None]
+
+
+class SocialSessionReportFound(TypedDict):
+    found: Literal[True]
+    ksinr: int
+    session: SocialReportSession
+    headline: str
+    chosen: list[SocialReportEntry]
+    more: list[SocialReportEntry]
+    off: list[SocialReportOff]
+    #: None until the wording is written, or when none of it passed the check.
+    instagram: SocialReportWording | None
+
+
+SocialSessionReport = SocialSessionReportFound | SessionReportNone
+
+
 class DiscoveryOfTheDay(TypedDict):
     """2 Rückgabe-Zweige — was nicht in jedem steht, ist NotRequired."""
     committee: NotRequired[Any]

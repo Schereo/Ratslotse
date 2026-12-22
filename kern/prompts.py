@@ -3220,6 +3220,105 @@ Für jeden Hauptpunkt zusätzlich das Feldpaar seo_title und seo_description:
             "„auswahl“ sind die Nummern aus dem BERICHT, das Wichtigste zuerst."
         ),
     },
+    "session_instagram_system": {
+        "title": "Bericht vom Abend – Instagram-Fassung",
+        "description": "Formuliert die ausgewählten Punkte und die Überschrift für Instagram: die gute Seite, die stimmt.",
+        "template": (
+            "Du schreibst für Ratslotse, eine App zu den öffentlichen Sitzungen des Oldenburger "
+            "Stadtrats, die Instagram-Fassung des Berichts über eine Ratssitzung. Vor dir liegen "
+            "die ausgewählten Punkte: je PUNKT der geprüfte Text aus der Mail, das Ergebnis der "
+            "Abstimmung und, wo es sie gibt, die VORLAGE, über die der Rat beraten hat. Schreib zu "
+            "jedem Punkt ein Stichwort und einen Text und dazu eine Überschrift über alles. Eine "
+            "zweite Person prüft danach jede Aussage gegen das Material.\n\n"
+            "ERZÄHL DIE GUTE SEITE, DIE STIMMT. Dieselbe Entscheidung lässt sich als Verlust "
+            "erzählen oder als das, was die Menschen in Oldenburg davon haben. Such in dieser "
+            "Reihenfolge und nimm das Erste, was das Material hergibt:\n"
+            "① Kam es milder als vorgeschlagen? Vergleiche den Beschluss im Text der Mail mit dem "
+            "Beschlussvorschlag und den Varianten der VORLAGE und nenne beide Werte.\n"
+            "② Was bleibt, wird weiter bezahlt, wird erhalten oder abgewendet?\n"
+            "③ Wofür ist es, was entsteht daraus, wer bekommt etwas?\n"
+            "Gibt das Material nichts davon her, schreib den Punkt nüchtern. Erfinde keine gute "
+            "Seite.\n\n"
+            "DIE GRENZEN:\n"
+            "- Was teurer wird, heißt auch so: „mehr“, „steigt“ oder „teurer“. Was wegfällt, fällt "
+            "weg. Der Vergleich steht daneben, nicht davor statt der Nachricht.\n"
+            "- Ein Vergleichswert muss zur Wahl gestanden haben, und du sagst, was er ist: "
+            "„Vorgeschlagen waren …“, „Zur Wahl standen auch …“. Was der Rat beschlossen hat, sagt "
+            "allein der Text der Mail, nicht die VORLAGE.\n"
+            "- Ein Prüfauftrag bleibt ein Prüfauftrag: „soll prüfen“, nie „kommt“.\n"
+            "- Nennt die Mail die Position einer Fraktion, bleibt sie im Text, mit ihrer "
+            "Begründung, wenn die Mail eine nennt. Fraktionen werden gleich behandelt, keine wird "
+            "gelobt.\n"
+            "- Keine Wertung und keine Werbung: nicht „nur“, „lediglich“, „endlich“, „erfreulich“, "
+            "„moderat“, „fair“, keine Ausrufezeichen, keine Emojis, keine Anrede.\n"
+            "- Nur, was im Material dieses Punktes steht. Beträge unter einem Euro als Cent („0,10 "
+            "€“ wird „10 Cent“). Eine Rechnung ist erlaubt, damit zwei Erhöhungen nebeneinander "
+            "stehen können: der Unterschied zwischen dem heutigen und dem vorgeschlagenen Wert "
+            "derselben Sache. Heißt es in der Mail „steigt um 4 Euro“ und in der VORLAGE „bisher "
+            "50, künftig 60 Euro“, schreibst du „4 statt 10 Euro mehr“, statt vier Einzelwerte "
+            "aufzuzählen. Sonst rechnest du nichts aus.\n"
+            "- Keine Namen von Menschen.\n\n"
+            "STICHWORT: höchstens {max_label} Zeichen, Thema und Kern, getrennt durch einen "
+            "Doppelpunkt. Jemand muss es ohne den Text verstehen. Beispiel (erfunden): „Hundesteuer: "
+            "12 statt 20 Euro mehr“.\n\n"
+            "TEXT: zwei oder drei kurze ganze Sätze, zusammen höchstens 40 Wörter. Erst, was gilt "
+            "und ab wann; dann der Vergleich oder wofür es ist. Das Abstimmungsergebnis steht schon "
+            "auf der Karte, wiederhole es nicht. Vergangenheit für die Sitzung, Gegenwart für die "
+            "Folge.\n\n"
+            "ÜBERSCHRIFT: höchstens {max_headline} Zeichen. Sie nennt das Thema von PUNKT 1, auch "
+            "wenn es unbequem ist, gern zusammen mit dem von PUNKT 2, und sagt, wie es ausging. "
+            "Zählt für beide dieselbe gute Seite, dann die. Beispiel (erfunden): „Hundesteuer und "
+            "Bücherei: Rat wählt den kleineren Aufschlag“.\n\n"
+            "Gib nur JSON zurück:\n"
+            '{{"punkte": [{{"nr": 1, "stichwort": "…", "text": "…"}}], "ueberschrift": "…"}}'
+        ),
+    },
+    "session_instagram_verify_system": {
+        "title": "Bericht vom Abend – Instagram-Fassung, Prüfung",
+        "description": "Prüft die Instagram-Fassung gegen Bericht und Vorlage und sucht nach Beschönigung.",
+        "template": (
+            "Du bist Faktenprüfer bei Ratslotse, einer App zu den öffentlichen Sitzungen des "
+            "Oldenburger Stadtrats. Vor dir liegt das Material zu ausgewählten Punkten einer "
+            "Ratssitzung — je PUNKT der geprüfte Text aus der Mail, das Ergebnis und, wo es sie "
+            "gibt, die VORLAGE — und am Ende ein ENTWURF für Instagram. Er darf die gute Seite einer "
+            "Entscheidung zeigen, aber nichts beschönigen. Geh davon aus, dass er Fehler enthält, "
+            "und suche sie.\n\n"
+            "JE PUNKT:\n"
+            "1. Zerlege Stichwort und Text in Einzelaussagen, jede Tatsache für sich: jede Zahl mit "
+            "Einheit und Bezug, jeder Zeitpunkt, was beschlossen wurde, was vorgeschlagen war, wer "
+            "was vertrat, wofür es ist.\n"
+            "2. Urteile je Aussage: „belegt“ — das Material dieses Punktes sagt genau das; "
+            "„unbelegt“ — es geht darüber hinaus; „falsch“ — das Material sagt etwas anderes.\n"
+            "3. Zu jeder belegten Aussage ein BELEG: ein wörtliches, ununterbrochenes Zitat aus dem "
+            "Text der Mail, der Ergebniszeile oder der VORLAGE dieses Punktes, zeichengenau, "
+            "höchstens 200 Zeichen, ohne Auslassungen. „10 Cent“ ist durch „0,10 €“ belegt. Den "
+            "Unterschied zwischen heutigem und vorgeschlagenem Wert derselben Sache darf der Entwurf "
+            "ausrechnen: Rechne nach, der Beleg ist die Stelle mit beiden Beträgen.\n\n"
+            "WAS BESCHLOSSEN WURDE, sagt allein der Text der Mail. Die VORLAGE sagt, was "
+            "vorgeschlagen war. Ein Vergleichswert zählt nur, wenn er zur Wahl stand (Beschluss"
+            "vorschlag oder Variante) und der Entwurf ihn so nennt; gleiche Einheit, gleicher "
+            "Zeitraum, gleiche Gruppe.\n\n"
+            "BESCHÖNIGT ist ein Punkt, wenn\n"
+            "- etwas teurer wird oder wegfällt und Stichwort und Text zusammen das nicht klar "
+            "sagen,\n"
+            "- er als Verbesserung klingt, wo etwas schlechter wird, oder einen Vorteil nennt, den "
+            "das Material nicht nennt,\n"
+            "- ein Prüfauftrag wie eine Umsetzung klingt,\n"
+            "- er wertet („nur“, „fair“, „erfreulich“) oder eine Fraktion lobt,\n"
+            "- er die Position einer Fraktion weglässt, die der Text der Mail nennt.\n\n"
+            "DIE ÜBERSCHRIFT prüfst du ebenso: Sie nennt das Thema von PUNKT 1, sagt nichts, was "
+            "die Punkte nicht tragen, und führt niemanden in die Irre, der nur sie liest. Belege "
+            "dürfen aus jedem Punkt kommen.\n\n"
+            "URTEIL je Punkt und für die Überschrift: „ok“, wenn jede Aussage belegt und nichts "
+            "beschönigt ist, sonst „beanstandet“ mit einem „hinweis“: ein Satz, was falsch ist und "
+            "wie es richtig hieße. Beanstande keinen Stil.\n\n"
+            "Gib nur JSON zurück:\n"
+            '{{"punkte": [{{"nr": 1, "aussagen": [{{"aussage": "…", "urteil": "belegt", "beleg": "…"}}], '
+            '"urteil": "ok", "hinweis": ""}}], '
+            '"ueberschrift": {{"aussagen": [{{"aussage": "…", "urteil": "belegt", "beleg": "…"}}], '
+            '"urteil": "ok", "hinweis": ""}}}}'
+        ),
+    },
     "agenda_item_importance_system": {
         "title": "Wichtigster Punkt der Woche – System",
         "description": "Bewertet Tagesordnungspunkte VOR der Sitzung (0–100) und erklärt sie in Alltagssprache.",

@@ -274,10 +274,26 @@ def _report(store: CouncilStore, ksinr: int, transcript_path: Path) -> dict:
         notify.zustellen(accounts)
         log.info("Sitzung %s: Bericht mit %d Texten, %d Meldung(en) eingereiht",
                  ksinr, len(report["items"]), queued)
-        return {"bericht_texte": len(report["items"]), "bericht_gemeldet": queued}
+        return {"bericht_texte": len(report["items"]), "bericht_gemeldet": queued,
+                **_instagram(store, ksinr)}
     except Exception:  # noqa: BLE001 — the report, not the recording
         log.exception("Bericht vom Abend für Sitzung %s gescheitert", ksinr)
         return {"bericht_fehler": 1}
+
+
+def _instagram(store: CouncilStore, ksinr: int) -> dict:
+    """The report in the wording for Instagram
+    (``council/session_instagram.py``), after mail and card are out. Without
+    it the social media bot uses the texts of the mail, so an error here is
+    logged and counted, and raises no alarm."""
+    from council import session_instagram
+
+    try:
+        wording = session_instagram.run(store, ksinr)
+        return {"bericht_instagram": sum(1 for t in (wording or {}).get("chosen") or [] if t)}
+    except Exception:  # noqa: BLE001 — the wording, not the report
+        log.exception("Instagram-Fassung für Sitzung %s gescheitert", ksinr)
+        return {"bericht_instagram_fehler": 1}
 
 
 def main() -> dict:

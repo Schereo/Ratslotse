@@ -263,7 +263,8 @@ class WortbeitraegeMixin(StoreBasis):
     def save_session_report(self, ksinr: int, headline: str | None, items: list[dict],
                             version: int, model: str) -> None:
         """Replace the evening report of one session
-        (``council/session_highlight.py``)."""
+        (``council/session_highlight.py``). Its wording for Instagram goes with
+        it: that belonged to the texts that are replaced."""
         now = datetime.now().isoformat(timespec="seconds")
         with self.transaktion():
             self._conn.execute(
@@ -273,12 +274,26 @@ class WortbeitraegeMixin(StoreBasis):
 
     def get_session_report(self, ksinr: int) -> dict | None:
         """The stored evening report: ``headline``, ``items`` (parsed),
-        ``version``, ``model``, ``created_at`` — or ``None``."""
+        ``version``, ``model``, ``created_at``, ``instagram`` (parsed, or
+        ``None``) — or ``None``."""
         row = self._conn.execute(
             "SELECT * FROM council_session_reports WHERE ksinr = ?", (ksinr,)).fetchone()
         if not row:
             return None
-        return {**dict(row), "items": json.loads(row["items"])}
+        return self._session_report(row)
+
+    @staticmethod
+    def _session_report(row) -> dict:
+        d = dict(row)
+        return {**d, "items": json.loads(d["items"]),
+                "instagram": json.loads(d["instagram"]) if d.get("instagram") else None}
+
+    def save_session_report_instagram(self, ksinr: int, wording: dict) -> None:
+        """Keep the wording for Instagram (``council/session_instagram.py``)
+        with the stored report of the session."""
+        with self.transaktion():
+            self._conn.execute("UPDATE council_session_reports SET instagram = ? WHERE ksinr = ?",
+                               (json.dumps(wording, ensure_ascii=False), int(ksinr)))
 
     def latest_session_report(self, since: str) -> dict | None:
         """The evening report of the latest session held on or after ``since``
@@ -294,7 +309,7 @@ class WortbeitraegeMixin(StoreBasis):
         earlier = self._conn.execute(
             "SELECT 1 FROM council_session_reports r JOIN council_sessions s ON s.ksinr = r.ksinr "
             "WHERE s.session_date < ? LIMIT 1", (row["session_date"],)).fetchone()
-        return {**dict(row), "items": json.loads(row["items"]), "first": earlier is None}
+        return {**self._session_report(row), "first": earlier is None}
 
     def live_events(self, ksinr: int) -> list[dict]:
         rows = self._conn.execute(
