@@ -18,6 +18,7 @@ const LABEL: Record<string, string> = {
   n4_vorgang: "Neue Station einer Vorlage", n5_vorabend: "Erinnerung am Vorabend",
   n6_woche: "Wochenvorschau", n7_news: "Neu bei Ratslotse", bundel: "Sammelmeldung",
   n9_session_report: "Bericht nach der Ratssitzung",
+  n9_session_report_off: "Bericht: Link zum Abschalten",
   verify_email: "E-Mail bestätigen", password_reset: "Passwort zurücksetzen",
   email_change: "Neue Adresse bestätigen", email_change_info: "Hinweis zum Adresswechsel",
   passkey_added: "Neuer Passkey",

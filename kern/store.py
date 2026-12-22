@@ -1392,10 +1392,21 @@ MAIL_ANLAESSE: frozenset[str] = frozenset({
 #: Der Anlass für alles, was nicht in ``MAIL_ANLAESSE`` steht.
 MAIL_ANLASS_ANDERE = "andere"
 
+#: Links with a sum of their own in ``mail_returns``: the value in the address
+#: → the kind of mail it stands in. ONLY the anonymous sum knows the link; for
+#: the account it is the kind of mail (:func:`mail_anlass`), because the
+#: privacy policy says "nicht über welchen Link".
+MAIL_LINKS_EIGENS: dict[str, str] = {
+    # The link to the switch in the box of an account's first evening report
+    # (council/session_highlight_mail.py): how many go to switch it off?
+    "n9_session_report_off": "n9_session_report",
+}
+
 
 def mail_anlass(wert: str | None) -> str:
     """Ein gemeldeter Anlass → ein Wert aus ``MAIL_ANLAESSE``, sonst ``andere``."""
     w = (wert or "").strip().lower()
+    w = MAIL_LINKS_EIGENS.get(w, w)
     return w if w in MAIL_ANLAESSE else MAIL_ANLASS_ANDERE
 
 
@@ -5859,15 +5870,20 @@ class Store:
 
         Gegenstück zu ``merke_seitenaufruf`` und mit derselben Haltung: Tag,
         Anlass, angemeldet ja/nein. Kein Konto, keine Kennung — der Anlass im
-        Link ist für alle Empfänger*innen derselben Mail gleich.
+        Link ist für alle Empfänger*innen derselben Mail gleich. A link from
+        ``MAIL_LINKS_EIGENS`` gets a row of its own instead of counting for
+        its mail.
         """
         from datetime import date
+        eigens = (anlass or "").strip().lower()
         try:
             with self._conn:
                 self._conn.execute(
                     "INSERT INTO mail_returns (day, anlass, logged_in, count) VALUES (?, ?, ?, 1) "
                     "ON CONFLICT(day, anlass, logged_in) DO UPDATE SET count = count + 1",
-                    (date.today().isoformat(), mail_anlass(anlass), 1 if angemeldet else 0))
+                    (date.today().isoformat(),
+                     eigens if eigens in MAIL_LINKS_EIGENS else mail_anlass(anlass),
+                     1 if angemeldet else 0))
         except Exception:  # noqa: BLE001 — eine Zählung darf nichts kosten
             logger.exception("Mail-Rückkehr ließ sich nicht zählen")
 
@@ -6768,9 +6784,13 @@ class Store:
 
     def _ergebnis_sitzungsbericht(self, tage: int, raus: set[int], heute: date,
                                   ausschluss_domains: Iterable[str]) -> list[dict]:
-        """Der Bericht nach der Ratssitzung in zwei Zahlen: wie viele Mails
-        hinausgingen, und wie viele Aufrufe über ihre Links zurückkamen
-        (``mail_returns`` zählt anonym, also ohne Abzug der Betreiberkonten)."""
+        """Der Bericht nach der Ratssitzung in vier Zahlen: wie viele Mails
+        hinausgingen, wie viele Aufrufe über ihre Links zurückkamen
+        (``mail_returns`` zählt anonym, also ohne Abzug der Betreiberkonten),
+        wie viele davon getrennt auf den Link zum Abschalten gingen, und wie
+        viele Konten den Bericht abgeschaltet haben."""
+        import json as _json
+
         anlass = "n9_session_report"
         seit = (heute - timedelta(days=tage - 1)).isoformat()
         vor_seit = (heute - timedelta(days=2 * tage - 1)).isoformat()
@@ -6781,10 +6801,23 @@ class Store:
                 + (" AND sent_at < ?" if bis else ""), (anlass, von, *([bis] if bis else []))).fetchall()
             return sum(1 for r in rows if r["owner_id"] not in raus)
 
-        def zurueck(von: str, bis: str | None) -> int:
+        def zurueck(von: str, bis: str | None, link: str = anlass) -> int:
             return int(self._conn.execute(
                 "SELECT COALESCE(SUM(count), 0) FROM mail_returns WHERE anlass = ? AND day >= ?"
-                + (" AND day < ?" if bis else ""), (anlass, von, *([bis] if bis else []))).fetchone()[0] or 0)
+                + (" AND day < ?" if bis else ""), (link, von, *([bis] if bis else []))).fetchone()[0] or 0)
+
+        def abgeschaltet() -> int:
+            """Accounts whose own setting says no — the default is on."""
+            anzahl = 0
+            for r in self._conn.execute("SELECT id, notify_prefs FROM web_users "
+                                        "WHERE status = 'active' AND notify_prefs IS NOT NULL").fetchall():
+                try:
+                    prefs = _json.loads(r["notify_prefs"] or "{}")
+                except ValueError:
+                    continue
+                if r["id"] not in raus and isinstance(prefs, dict) and prefs.get(anlass) is False:
+                    anzahl += 1
+            return anzahl
 
         verschickt, davor = mails(seit, None), mails(vor_seit, seit)
         aufrufe, aufrufe_davor = zurueck(seit, None), zurueck(vor_seit, seit)
@@ -6794,11 +6827,21 @@ class Store:
              "value": verschickt, "previous": davor, "base": None,
              "is_share": False, "lower_is_better": False},
             {"key": "bericht_rueckkehr", "label": "Aufrufe über die Mail je Bericht",
-             "hint": "Aufrufe über einen Link der Mail, geteilt durch die verschickten Mails.",
+             "hint": ("Aufrufe über einen Link der Mail, geteilt durch die verschickten Mails; "
+                      "der Link zum Abschalten zählt nicht mit."),
              "value": round(aufrufe / verschickt, 3) if verschickt else None,
              "previous": round(aufrufe_davor / davor, 3) if davor else None,
              # A ratio, not a share: one mail can bring several visits.
              "base": [aufrufe, verschickt], "is_share": False, "lower_is_better": False},
+            {"key": "bericht_abschalt_link", "label": "Klicks auf den Link zum Abschalten",
+             "hint": "Anonyme Summe. Der Link steht nur in der ersten Berichtsmail eines Kontos.",
+             "value": zurueck(seit, None, anlass + "_off"),
+             "previous": zurueck(vor_seit, seit, anlass + "_off"),
+             "base": None, "is_share": False, "lower_is_better": True},
+            {"key": "bericht_abgeschaltet", "label": "Konten, die den Bericht abgeschaltet haben",
+             "hint": "Heutiger Stand der Einstellungen, ohne Betreiberkonten.",
+             "value": abgeschaltet(), "previous": None,
+             "base": None, "is_share": False, "lower_is_better": True},
         ]
 
     def _ergebnis_themenseiten(self, tage: int, raus: set[int], heute: date,

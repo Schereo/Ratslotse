@@ -34,6 +34,12 @@ went out and the account was active that day"; it now says which kind of mail
 brought the account back. Still not stored: which single mail, which link,
 what time. The privacy policy names the count.
 
+**One link counted on its own (Tim's decision, 22.12.2026).** The link to the
+switch in the first evening report carries a value of its own
+(``kern.store.MAIL_LINKS_EIGENS``) and gets a separate row in
+``mail_returns`` — an anonymous sum. For the account it stays the kind of
+mail, as the policy says.
+
 **Nur eigene Links.** Ein Ratsinfo-Link zum Originaldokument bleibt
 unangetastet; eine fremde Seite bekommt weder unseren Parameter noch das
 Wissen, dass sie aus einer Mail heraus geöffnet wurde.
