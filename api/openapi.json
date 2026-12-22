@@ -46348,6 +46348,33 @@
             "title": "Label",
             "type": "string"
           },
+          "ort": {
+            "description": "A pin on the map of a topic page; its number stands at the row too.",
+            "properties": {
+              "lat": {
+                "title": "Lat",
+                "type": "number"
+              },
+              "lon": {
+                "title": "Lon",
+                "type": "number"
+              },
+              "nr": {
+                "title": "Nr",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nr",
+              "lat",
+              "lon"
+            ],
+            "title": "ThemenakteOrt",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "quelle": {
             "$ref": "#/components/schemas/ThemenakteQuelle"
           },
@@ -46359,7 +46386,8 @@
         "required": [
           "label",
           "value",
-          "quelle"
+          "quelle",
+          "ort"
         ],
         "title": "ThemenakteFakt",
         "type": "object"
@@ -47112,6 +47140,30 @@
           "page_slug"
         ],
         "title": "ThemenakteLink",
+        "type": "object"
+      },
+      "ThemenakteOrt": {
+        "description": "A pin on the map of a topic page; its number stands at the row too.",
+        "properties": {
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "nr": {
+            "title": "Nr",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "nr",
+          "lat",
+          "lon"
+        ],
+        "title": "ThemenakteOrt",
         "type": "object"
       },
       "ThemenaktePartei": {
@@ -59143,7 +59195,7 @@
     },
     "/api/council/sitemap/topics": {
       "get": {
-        "description": "Topic pages (entities with at least one decision, never people).",
+        "description": "Topic pages (entities with at least one decision, never people) and the\ncurated pages no entity stands for.",
         "operationId": "sitemap_topics_api_council_sitemap_topics_get",
         "responses": {
           "200": {

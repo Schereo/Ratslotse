@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams, notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -26,6 +26,8 @@ const EntityMap = dynamic(() => import("@/components/entity-map").then((m) => m.
 
 /** On a curated topic page the map is the head of the fact sheet. */
 const KARTE_STECKBRIEF = "h-44 w-full border-b border-border @4xl/thema:h-52";
+/** Several places all over the city need more of it. */
+const KARTE_ORTE = "h-72 w-full border-b border-border @4xl/thema:h-80";
 
 /** Verwandte Themen als zwei Chip-Zeilen am Fuß einer kuratierten Themenseite.
  *
@@ -98,6 +100,10 @@ function EntityInner({ initial, initialDossier }: {
   const dossier = useFetch<Themenakte>(link ? `/council/themenakte/${link.key}` : null,
     { quiet: true, initial: initialDossier });
 
+  // The rows of the fact sheet that are about a place each carry their pin.
+  const steckbrief = dossier.data?.steckbrief;
+  const pins = useMemo(() => (steckbrief ?? []).flatMap((f) => (f.ort ? [{ ...f.ort, name: f.label }] : [])), [steckbrief]);
+
   if (loading || (link && dossier.loading)) return <DetailSkeleton />;
   if (!data) {
     if (error && !istNichtGefunden(error)) return <AbrufFehler error={error} onRetry={refetch} was="Dieses Thema" />;
@@ -124,7 +130,8 @@ function EntityInner({ initial, initialDossier }: {
     const geo = lage ?? data.geo;
     return (
       <ThemenakteSeite akte={dossier.data} kopfzeile={kopfzeile}
-        karte={geo ? <EntityMap geo={geo} name={dossier.data.title} maxZoom={lage ? 17 : undefined} className={KARTE_STECKBRIEF} /> : undefined}>
+        karte={pins.length > 0 ? <EntityMap pins={pins} name={dossier.data.title} className={KARTE_ORTE} />
+          : geo ? <EntityMap geo={geo} name={dossier.data.title} maxZoom={lage ? 17 : undefined} className={KARTE_STECKBRIEF} /> : undefined}>
         {(data.related ?? []).length > 0 ? <RelatedThemes related={data.related ?? []} /> : undefined}
       </ThemenakteSeite>
     );

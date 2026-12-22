@@ -171,8 +171,15 @@ export function Ueberblick({ akte, karte }: { akte: Themenakte; karte?: React.Re
               // one column there would leave half the card empty.
               <dl className="grid px-5 py-1.5 @2xl/thema:grid-cols-2 @2xl/thema:gap-x-10 @4xl/thema:grid-cols-1">
                 {fakten.map((f, i) => (
-                  <div key={f.label} className={cn("border-border/70 py-3", i > 0 && "border-t", i === 1 && "@2xl/thema:border-t-0 @4xl/thema:border-t")}>
-                    <dt className="text-meta text-muted-foreground">{f.label}</dt>
+                  <div key={f.label} className={cn("relative border-border/70 py-3", f.ort && "pl-9", i > 0 && "border-t", i === 1 && "@2xl/thema:border-t-0 @4xl/thema:border-t")}>
+                    <dt className="text-meta text-muted-foreground">
+                      {f.ort && (
+                        <span className="absolute left-0 top-3 grid h-6 w-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                          <span className="sr-only">Auf der Karte: </span>{f.ort.nr}
+                        </span>
+                      )}
+                      {f.label}
+                    </dt>
                     <dd className="text-pretty text-[0.9375rem] font-medium leading-snug text-foreground">
                       {f.value}<Zitate zitate={[faktZitate[i]]} quellen={quellen} />
                     </dd>

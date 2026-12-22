@@ -428,7 +428,8 @@ def entity_lines(store, slug: str) -> list[str]:
     Bis 23.09.2026 las Lotti den Slug nur als Themenfeld-Schlüssel aus
     ``POLICY_FIELDS`` — auf jeder echten Themen-Seite also ins Leere.
     """
-    e = _frage(getattr(store, "entity_detail", None), slug)
+    from council import themenakten
+    e = _frage(themenakten.topic_detail, store, slug)
     if not e:
         return []
     ent = e.get("entity") or {}

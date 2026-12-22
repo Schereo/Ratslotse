@@ -90,7 +90,7 @@ function Verschoben({ reihen }: { reihen: Reihe[] }) {
           </h3>
         ))}
         {reihen.length > 1 && (
-          <Segmented tone="primary" value={aktiv} onChange={setAktiv} className="bg-card"
+          <Segmented tone="primary" value={aktiv} onChange={setAktiv} className="bg-card [&_button]:whitespace-normal [&_button]:text-balance"
             options={reihen.map((x) => ({ value: x.title, label: x.title }))} />
         )}
       </div>

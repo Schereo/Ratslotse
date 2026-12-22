@@ -5541,7 +5541,8 @@ export interface paths {
         };
         /**
          * Sitemap Topics
-         * @description Topic pages (entities with at least one decision, never people).
+         * @description Topic pages (entities with at least one decision, never people) and the
+         *     curated pages no entity stands for.
          */
         get: operations["sitemap_topics_api_council_sitemap_topics_get"];
         put?: never;
@@ -26941,6 +26942,18 @@ export interface components {
         ThemenakteFakt: {
             /** Label */
             label: string;
+            /**
+             * ThemenakteOrt
+             * @description A pin on the map of a topic page; its number stands at the row too.
+             */
+            ort: {
+                /** Lat */
+                lat: number;
+                /** Lon */
+                lon: number;
+                /** Nr */
+                nr: number;
+            } | null;
             quelle: components["schemas"]["ThemenakteQuelle"];
             /** Value */
             value: string;
@@ -27287,6 +27300,18 @@ export interface components {
             page_slug: string;
             /** Title */
             title: string;
+        };
+        /**
+         * ThemenakteOrt
+         * @description A pin on the map of a topic page; its number stands at the row too.
+         */
+        ThemenakteOrt: {
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Nr */
+            nr: number;
         };
         /**
          * ThemenaktePartei
@@ -39851,4 +39876,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 21cfaf1489dde071b79fb119e1d948365fdd96f61dcc8db8580c85e3db57e327
+// vertrag-sha256: 5d2b801cc11fd4aa6ada9359687728dffc4b4b3619f06d31cf9fa18ee45efca3

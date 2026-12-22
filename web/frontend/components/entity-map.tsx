@@ -14,13 +14,20 @@ const TILES = {
   dark: basemapUrl("dark"),
 };
 
+/** A numbered place; the same number stands beside the map at its text. */
+export type MapPin = { nr: number; name: string; lat: number; lon: number };
+
+const pinHtml = (nr: number) =>
+  `<div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9999px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:13px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.35);border:2px solid hsl(var(--card))">${nr}</div>`;
+
 // Plain Leaflet (no react-leaflet) — client-only (needs `window`), loaded via
 // next/dynamic with ssr:false. No marker-icon images (CircleMarker), so nothing to
 // fetch beyond the tiles (allowed in the CSP img-src).
 /** `maxZoom`: how close the map goes to an outline; 15 keeps a street in its
- *  surroundings, a single structure drawn by hand needs more. */
-export function EntityMap({ geo, name, maxZoom = 15, className }: {
-  geo: EntityGeo; name: string; maxZoom?: number;
+ *  surroundings, a single structure drawn by hand needs more. With `pins` the
+ *  map shows these places instead of the one of `geo`. */
+export function EntityMap({ geo, pins, name, maxZoom = 15, className }: {
+  geo?: EntityGeo; pins?: MapPin[]; name: string; maxZoom?: number;
   /** Height and frame, where the map is part of a larger card. */
   className?: string;
 }) {
@@ -33,7 +40,8 @@ export function EntityMap({ geo, name, maxZoom = 15, className }: {
     void (async () => {
       const L = (await import("leaflet")).default;
       if (cancelled || !ref.current || mapRef.current) return;
-      const map = L.map(ref.current, { scrollWheelZoom: false });
+      // Places in a long strip fit much better between two whole zoom levels.
+      const map = L.map(ref.current, { scrollWheelZoom: false, zoomSnap: pins?.length ? 0.25 : 1 });
       mapRef.current = map;
 
       const isDark = () => document.documentElement.classList.contains("dark");
@@ -51,7 +59,16 @@ export function EntityMap({ geo, name, maxZoom = 15, className }: {
       const color = primary ? `hsl(${primary})` : "#0764a6";
       const dot = { radius: 7, color, weight: 2, fillColor: color, fillOpacity: 0.5 };
 
-      if (geo.geojson) {
+      if (pins?.length) {
+        for (const p of pins) {
+          // Out of the tab order: the rows beside the map say the same.
+          L.marker([p.lat, p.lon], {
+            keyboard: false,
+            icon: L.divIcon({ className: "", html: pinHtml(p.nr), iconSize: [26, 26], iconAnchor: [13, 13] }),
+          }).addTo(map).bindTooltip(p.name, { direction: "top", offset: [0, -12] });
+        }
+        map.fitBounds(L.latLngBounds(pins.map((p) => [p.lat, p.lon] as [number, number])), { padding: [28, 28], maxZoom });
+      } else if (geo?.geojson) {
         const layer = L.geoJSON(geo.geojson as never, {
           style: { color, weight: 4, opacity: 0.9, fillColor: color, fillOpacity: 0.12 },
           pointToLayer: (_f, latlng) => L.circleMarker(latlng, dot),
@@ -62,7 +79,7 @@ export function EntityMap({ geo, name, maxZoom = 15, className }: {
         } catch {
           map.setView([geo.lat, geo.lon], 14);
         }
-      } else {
+      } else if (geo) {
         L.circleMarker([geo.lat, geo.lon], dot).addTo(map).bindTooltip(name);
         map.setView([geo.lat, geo.lon], 14);
       }
@@ -75,7 +92,7 @@ export function EntityMap({ geo, name, maxZoom = 15, className }: {
         mapRef.current = null;
       }
     };
-  }, [geo, name, maxZoom]);
+  }, [geo, pins, name, maxZoom]);
 
   return (
     <div

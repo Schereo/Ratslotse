@@ -2541,7 +2541,7 @@ def decisions(
             committee or outcome or faction or date_from or date_to or kind or category
             or field or party or district or location or topic):
         words = keywords_of_question(out.get("corrected_query") or q)
-        hits = store.topics_by_name(words, limit=2, at_least=2)
+        hits = _topics_by_name(store, words, limit=2, at_least=2)
         # The topic called exactly that is what was meant; next to it
         # "Schulzentrum Alexanderstraße" is only in the way.
         if hits and hits[0]["name"].casefold() == words.casefold():
@@ -5060,11 +5060,11 @@ def preview(kind: str, key: str, store: CouncilStore = Depends(get_council_store
         }
 
     if kind == "thema":
-        e = store.entity_detail(key)
+        from council import themenakten as _themenakten
+        e = _themenakten.topic_detail(store, key)
         if not e:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Thema nicht gefunden.")
         if features.an("themenseiten"):
-            from council import themenakten as _themenakten
             dossier = _themenakten.dossier_for_page(store, key)
             if dossier is not None:
                 title = dossier.title
@@ -5134,11 +5134,27 @@ def sitemap_index(store: CouncilStore = Depends(get_council_store)) -> SitemapIn
         key=items, maxsize=2, per_day=False))
 
 
+def _topics_by_name(store: CouncilStore, query: str, *, limit: int = 6, at_least: int = 1) -> list[dict]:
+    """The topic pages a search shows above its hits; a curated page no entity
+    stands for comes first — it covers what the single entities are part of."""
+    from council import themenakten as _themenakten
+    own = [{k: p[k] for k in ("slug", "name", "kind", "n")}
+           for p in _themenakten.pages_without_entity(store, query)] if query.strip() else []
+    return (own + store.topics_by_name(query, limit=limit, at_least=at_least))[:limit]
+
+
 @router.get("/sitemap/topics")
 def sitemap_topics(store: CouncilStore = Depends(get_council_store)) -> SitemapTopics:
-    """Topic pages (entities with at least one decision, never people)."""
-    return cast(SitemapTopics, response_cache.cached(
-        "council.sitemap_topics", [store], lambda: {"topics": store.sitemap_topics()}, per_day=False))
+    """Topic pages (entities with at least one decision, never people) and the
+    curated pages no entity stands for."""
+    from council import themenakten as _themenakten
+
+    def pages() -> dict:
+        own = [{"slug": p["slug"], "lastmod": p["lastmod"]}
+               for p in _themenakten.pages_without_entity(store) if p["lastmod"]]
+        return {"topics": sorted(store.sitemap_topics() + own, key=lambda t: t["slug"])}
+
+    return cast(SitemapTopics, response_cache.cached("council.sitemap_topics", [store], pages, per_day=False))
 
 
 @router.get("/sitemap/people")
@@ -5281,7 +5297,7 @@ def public_search(
         "ksinr": r.get("ksinr"),
         "summary": _kurz(r.get("simple_summary") or r.get("summary")),
     } for r in rows]
-    topics = cast(list[PublicSearchTopic], store.topics_by_name(searched)) if offset == 0 else []
+    topics = cast(list[PublicSearchTopic], _topics_by_name(store, searched)) if offset == 0 else []
     return {"q": q, "searched": searched, "total": total, "offset": offset, "limit": PUBLIC_SEARCH_LIMIT,
             "decisions": decisions, "topics": topics}
 
@@ -5293,7 +5309,8 @@ def entity(slug: str, store: CouncilStore = Depends(get_council_store)) -> Entit
     Ohne Anmeldung lesbar — es ist eine der geteilten Detailseiten, und alles
     hier ist eine Aggregation öffentlicher Ratsdaten (s. `decision_detail`).
     """
-    data = store.entity_detail(slug)
+    from council import themenakten as _themenakten
+    data = _themenakten.topic_detail(store, slug)
     if not data:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Thema nicht gefunden.")
     data["field_labels"] = {f["field"]: POLICY_FIELDS[f["field"]][0]
@@ -5309,7 +5326,6 @@ def entity(slug: str, store: CouncilStore = Depends(get_council_store)) -> Entit
     data["matters"] = topic_page.matters(rows, store.matter_by_decision([d["id"] for d in rows]))
     data["highlights"] = topic_page.highlights(rows, data["matters"], data["entity"]["name"], date.today())
     if features.an("themenseiten"):
-        from council import themenakten as _themenakten
         data["themenakte"] = _themenakten.dossier_link_for_entity(store, data["entity"]["slug"])
         data["related"] = _themenakten.related_for_page(data["entity"]["slug"], data["related"])
     else:
