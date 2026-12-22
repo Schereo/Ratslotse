@@ -238,7 +238,10 @@ Projekt AUS, weil die `screens`-Konfiguration raw-Werte enthält (`breit`/
 
 - Direktbeschriftung sparsam (Endwerte, größte Differenz); alles andere
   über die Ableseleiste. Kein Tooltip — was nur beim Hovern existiert,
-  fehlt im Ausdruck, im Screenshot und in der Vorlesehilfe.
+  fehlt im Ausdruck, im Screenshot und in der Vorlesehilfe. Ausnahme ist die
+  Trends-Seite (`components/trends/reading.tsx`): Dort hängt eine kleine Karte
+  an der gelesenen Stelle, auch für Finger und Pfeiltasten, und der Wert wird
+  vorgelesen (`aria-valuetext`).
 - SVG: viewBox = gemessene Containerbreite (`lib/use-breite.ts`), Faktor
   1,0. `role="group"` (nicht `img`) + `AbleseBeschreibung` als sr-only.
 - Gendern mit Sternchen („Einwohner*in"). Ehrliche Mengen: nie „viele",

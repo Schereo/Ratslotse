@@ -32,16 +32,25 @@ class TrendsMixin(StoreBasis):
             "ORDER BY s.session_date DESC, a.id LIMIT ?",
             (pattern, f"{first_year}-01-01", until, WORD_ROW_LIMIT + 1))]
 
-    def speeches_like(self, pattern: str, first_year: int) -> list[dict]:
+    def session_agendas(self, ksinrs: Iterable[int]) -> list[dict]:
+        """The public agenda items of these sessions."""
+        ids = sorted(ksinrs)
+        marks = ",".join("?" * len(ids))
+        return [dict(r) for r in self._conn.execute(
+            "SELECT a.ksinr, a.item_number, a.title, s.committee, substr(s.session_date, 1, 10) AS day "
+            "FROM council_agenda_items a JOIN council_sessions s ON s.ksinr = a.ksinr "
+            f"WHERE a.is_public = 1 AND a.ksinr IN ({marks}) ORDER BY a.id", ids)]
+
+    def speeches_like(self, pattern: str, first_year: int, until: str = "9999-12-31") -> list[dict]:
         """Contributions to debates that hold the letters. Without the questions
         of residents: those are their words, not the council's."""
         return [dict(r) for r in self._conn.execute(
             "SELECT p.ksinr, p.top, p.text, s.committee, substr(s.session_date, 1, 10) AS day "
             "FROM council_speeches p JOIN council_sessions s ON s.ksinr = p.ksinr "
             "WHERE p.kind <> 'citizen_question' AND p.text LIKE ? ESCAPE '\\' "
-            "  AND substr(s.session_date, 1, 10) >= ? "
+            "  AND substr(s.session_date, 1, 10) BETWEEN ? AND ? "
             "ORDER BY s.session_date DESC, p.position LIMIT ?",
-            (pattern, f"{first_year}-01-01", WORD_ROW_LIMIT + 1))]
+            (pattern, f"{first_year}-01-01", until, WORD_ROW_LIMIT + 1))]
 
     def minutes_until(self) -> str | None:
         """Day of the latest session whose minutes are read."""
@@ -57,6 +66,15 @@ class TrendsMixin(StoreBasis):
             "FROM council_decisions d JOIN council_sessions s ON s.ksinr = d.ksinr "
             "WHERE s.committee = 'Rat' AND d.kind = 'decision' AND d.vote IN ('unanimous', 'majority') "
             "  AND substr(s.session_date, 1, 10) >= ? GROUP BY d.policy_field", (since,))]
+
+    def divided_decisions(self, since: str) -> list[dict]:
+        """The council's decisions that were not unanimous, newest first."""
+        return [dict(r) for r in self._conn.execute(
+            "SELECT d.id, d.title, d.policy_field AS field, substr(s.session_date, 1, 10) AS day "
+            "FROM council_decisions d JOIN council_sessions s ON s.ksinr = d.ksinr "
+            "WHERE s.committee = 'Rat' AND d.kind = 'decision' AND d.vote = 'majority' "
+            "  AND substr(s.session_date, 1, 10) >= ? "
+            "ORDER BY day DESC, COALESCE(d.importance, 0) DESC, d.id", (since,))]
 
     def contested_decisions(self, since: str, limit: int) -> list[dict]:
         """What the council adopted against the most votes."""
@@ -79,13 +97,21 @@ class TrendsMixin(StoreBasis):
             "  AND substr(s.session_date, 1, 10) >= ? "
             "GROUP BY p.ksinr, p.top ORDER BY contributions DESC, day DESC, p.ksinr LIMIT ?", (since, limit))]
 
-    def item_fields(self, ksinrs: Iterable[int]) -> dict[tuple[int, str], str]:
-        """``(session, item number) -> policy field`` of what was decided or noted there."""
+    def speaker_counts(self, ksinr: int, top: str) -> list[int]:
+        """How the contributions to one item spread over the people, most first.
+        Without names: the page shows the spread, not who."""
+        return [r[0] for r in self._conn.execute(
+            "SELECT COUNT(*) AS n FROM council_speeches WHERE ksinr = ? AND top = ? "
+            "AND kind <> 'citizen_question' GROUP BY speaker ORDER BY n DESC", (ksinr, top))]
+
+    def item_results(self, ksinrs: Iterable[int]) -> dict[tuple[int, str], dict]:
+        """``(session, item number) ->`` policy field and outcome of what was
+        decided or noted there."""
         ids = sorted(ksinrs)
         marks = ",".join("?" * len(ids))
-        return {(r["ksinr"], r["item_number"]): r["policy_field"] for r in self._conn.execute(
-            f"SELECT ksinr, item_number, policy_field FROM council_decisions WHERE ksinr IN ({marks}) "
-            "AND kind = 'decision' AND item_number IS NOT NULL AND policy_field IS NOT NULL ORDER BY id DESC", ids)}
+        return {(r["ksinr"], r["item_number"]): dict(r) for r in self._conn.execute(
+            "SELECT ksinr, item_number, policy_field AS field, outcome FROM council_decisions "
+            f"WHERE ksinr IN ({marks}) AND kind = 'decision' AND item_number IS NOT NULL ORDER BY id DESC", ids)}
 
     def council_evenings(self, first_year: int) -> list[dict]:
         """Begin and end of the council's sessions, from the minutes."""
@@ -93,6 +119,18 @@ class TrendsMixin(StoreBasis):
             "SELECT p.ksinr, p.session_start, p.session_end, substr(s.session_date, 1, 10) AS day "
             "FROM council_protocols p JOIN council_sessions s ON s.ksinr = p.ksinr "
             "WHERE s.committee = 'Rat' AND substr(s.session_date, 1, 10) >= ? ORDER BY day", (f"{first_year}-01-01",))]
+
+    def subject_titles(self, slugs: Iterable[str], first_year: int) -> list[dict]:
+        """What was decided or reported on these places and projects, the most
+        important first."""
+        names = sorted(slugs)
+        marks = ",".join("?" * len(names))
+        return [dict(r) for r in self._conn.execute(
+            "SELECT e.slug, CAST(substr(s.session_date, 1, 4) AS INTEGER) AS year, d.title "
+            "FROM council_entities e JOIN council_entity_links l ON l.entity_id = e.id "
+            "JOIN council_decisions d ON d.id = l.decision_id JOIN council_sessions s ON s.ksinr = d.ksinr "
+            f"WHERE e.slug IN ({marks}) AND d.kind = 'decision' AND substr(s.session_date, 1, 4) >= ? "
+            "GROUP BY e.slug, d.id ORDER BY COALESCE(d.importance, 0) DESC, d.id DESC", (*names, str(first_year)))]
 
     def subject_years(self, first_year: int, limit: int) -> list[dict]:
         """Places and projects that kept coming back, those present in the most

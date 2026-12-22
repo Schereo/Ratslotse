@@ -51038,6 +51038,20 @@
             "title": "Ksinr",
             "type": "integer"
           },
+          "outcome": {
+            "title": "Outcome",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "per_speaker": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Per Speaker",
+            "type": "array"
+          },
           "speakers": {
             "title": "Speakers",
             "type": "integer"
@@ -51055,9 +51069,34 @@
           "item_number",
           "contributions",
           "speakers",
-          "field"
+          "per_speaker",
+          "field",
+          "outcome"
         ],
         "title": "TrendDebate",
+        "type": "object"
+      },
+      "TrendDecision": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "decision_id": {
+            "title": "Decision Id",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision_id",
+          "title",
+          "date"
+        ],
+        "title": "TrendDecision",
         "type": "object"
       },
       "TrendEvening": {
@@ -51101,6 +51140,13 @@
             "title": "Label",
             "type": "string"
           },
+          "latest": {
+            "items": {
+              "$ref": "#/components/schemas/TrendDecision"
+            },
+            "title": "Latest",
+            "type": "array"
+          },
           "votes": {
             "title": "Votes",
             "type": "integer"
@@ -51110,7 +51156,8 @@
           "field",
           "label",
           "votes",
-          "divided"
+          "divided",
+          "latest"
         ],
         "title": "TrendField",
         "type": "object"
@@ -51205,6 +51252,20 @@
             "title": "Field",
             "type": "string"
           },
+          "first_committee": {
+            "title": "First Committee",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "first_date": {
+            "title": "First Date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "word": {
             "title": "Word",
             "type": "string"
@@ -51217,7 +51278,9 @@
         "required": [
           "year",
           "word",
-          "field"
+          "field",
+          "first_date",
+          "first_committee"
         ],
         "title": "TrendNewWord",
         "type": "object"
@@ -51225,6 +51288,16 @@
       "TrendSubject": {
         "description": "A place or project and what was decided or reported on it, year by year.",
         "properties": {
+          "examples": {
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": "Examples",
+            "type": "array"
+          },
           "layers": {
             "items": {
               "$ref": "#/components/schemas/TrendLayer"
@@ -51254,7 +51327,8 @@
           "name",
           "total",
           "years",
-          "layers"
+          "layers",
+          "examples"
         ],
         "title": "TrendSubject",
         "type": "object"
@@ -51308,6 +51382,16 @@
             "title": "Now",
             "type": "integer"
           },
+          "subjects": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Subjects",
+            "type": "array"
+          },
           "year_ago": {
             "title": "Year Ago",
             "type": "integer"
@@ -51319,6 +51403,7 @@
           "counts",
           "now",
           "year_ago",
+          "subjects",
           "items"
         ],
         "title": "TrendTopic",
@@ -51346,8 +51431,8 @@
         "required": [
           "decision_id",
           "title",
-          "no_votes",
-          "date"
+          "date",
+          "no_votes"
         ],
         "title": "TrendVote",
         "type": "object"
@@ -51361,11 +51446,31 @@
             "title": "Agenda",
             "type": "array"
           },
+          "agenda_examples": {
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": "Agenda Examples",
+            "type": "array"
+          },
           "debate": {
             "items": {
               "type": "integer"
             },
             "title": "Debate",
+            "type": "array"
+          },
+          "debate_examples": {
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": "Debate Examples",
             "type": "array"
           },
           "field": {
@@ -51404,6 +51509,8 @@
           "first_year",
           "agenda",
           "debate",
+          "agenda_examples",
+          "debate_examples",
           "forms",
           "minutes_until"
         ],

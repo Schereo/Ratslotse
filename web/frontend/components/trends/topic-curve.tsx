@@ -1,9 +1,10 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { area, curveMonotoneX, line } from "d3-shape";
 import { useGlide } from "@/lib/use-glide";
 import { cn } from "@/lib/utils";
+import { ReadCard, useReading } from "./reading";
 
 /** Room above the highest point and below the lowest, in percent. */
 const TOP = 16;
@@ -12,6 +13,9 @@ const BOTTOM = 4;
 const DRAW = 1100;
 
 type Point = [number, number];
+
+export const sessions = (n: number) => (n === 1 ? "1 Sitzung" : `${n} Sitzungen`);
+const halfYear = (end: string) => `Halbjahr bis ${new Date(end).toLocaleDateString("de-DE", { month: "long", year: "numeric" })}`;
 
 function Shape({ points, width }: { points: Point[]; width: number }) {
   return (
@@ -26,9 +30,13 @@ function Shape({ points, width }: { points: Point[]; width: number }) {
 
 /** Sessions per half-year as an area. It is drawn from left to right once; with
  *  the next topic it bends into the new shape. The numbers stand at three
- *  points only: now, a year ago and the peak. Line and dots do not stretch
- *  with the box, so the dots and numbers are HTML above the picture. */
-export function TopicCurve({ counts, ends, className }: { counts: number[]; ends: string[]; className?: string }) {
+ *  points only: now, a year ago and the peak; every other half-year can be read
+ *  with what it was about. Line and dots do not stretch with the box, so the
+ *  dots and numbers are HTML above the picture. */
+export function TopicCurve({ label, counts, ends, subjects, className }: {
+  label: string; counts: number[]; ends: string[]; subjects: string[][]; className?: string;
+}) {
+  const [at, setAt] = useState<number | null>(null);
   const last = counts.length - 1;
   const max = Math.max(...counts, 4);
   const x = (i: number) => 3 + (i / last) * 94;
@@ -36,22 +44,30 @@ export function TopicCurve({ counts, ends, className }: { counts: number[]; ends
   const peak = counts.indexOf(Math.max(...counts));
   const labelled = new Set([last, last - 2, peak]);
   const year = (i: number) => ends[i].slice(0, 4);
+  const reading = useReading<HTMLDivElement>({
+    count: counts.length, at, onRead: setAt, place: x, label: `${label}: Sitzungen je Halbjahr`,
+    name: (i) => [`${halfYear(ends[i])}: ${sessions(counts[i])}`, ...subjects[i]].join(". "),
+  });
   return (
-    <figure className={cn("flex flex-col", className)} aria-label={`Sitzungen je Halbjahr seit ${year(0)}: ${counts.join(", ")}`} role="img">
-      <div className="relative min-h-44 flex-1 border-b border-border">
+    <figure className={cn("flex flex-col", className)}>
+      <div {...reading} className="relative min-h-44 flex-1 cursor-crosshair touch-pan-y border-b border-border">
+        {at !== null && <span aria-hidden style={{ left: `${x(at)}%` }} className="absolute inset-y-0 w-px bg-[hsl(var(--field)/0.5)] transition-[left] duration-tipp ease-out-strong" />}
         <div className="gb-vorhang absolute inset-0"><Shape points={counts.map((_, i): Point => [x(i), heights[i]])} width={3} /></div>
         {counts.map((n, i) => (
           <span key={i} aria-hidden style={{ left: `${x(i)}%`, top: `${heights[i]}%`, animationDelay: `${(x(i) / 100) * DRAW}ms` }} className="gb-tupfen absolute">
-            <span className={cn("absolute block -translate-x-1/2 -translate-y-1/2 rounded-full border-background bg-[hsl(var(--field))]",
-              i === last ? "h-[18px] w-[18px] border-[3px]" : "h-2 w-2 border-2")} />
+            <span className={cn("absolute block -translate-x-1/2 -translate-y-1/2 rounded-full border-background bg-[hsl(var(--field))] transition-transform duration-tipp ease-out-strong",
+              i === last ? "h-[18px] w-[18px] border-[3px]" : "h-2 w-2 border-2", i === at && (i === last ? "scale-125" : "scale-[2]"))} />
             {labelled.has(i) && (
-              <span className={cn("absolute whitespace-nowrap tabular-nums",
+              <span className={cn("absolute whitespace-nowrap tabular-nums transition-opacity", at !== null && "opacity-0",
                 // Coming from above, the line runs through the place over the last dot.
                 i === last && n < counts[i - 1] ? "right-4 -translate-y-1/2" : "bottom-3 -translate-x-1/2",
                 i === last ? "font-display text-2xl font-bold text-foreground" : "text-xs font-semibold text-muted-foreground")}>{n}</span>
             )}
           </span>
         ))}
+        {at !== null && (
+          <ReadCard x={x(at)} top={heights[at]} below={heights[at] < 50} head={sessions(counts[at])} note={halfYear(ends[at])} example={subjects[at]} />
+        )}
       </div>
       <div aria-hidden className="relative mt-1.5 h-4 text-xs tabular-nums text-muted-foreground">
         {ends.map((_, i) => (i === last || year(i) !== year(i + 1)) && (

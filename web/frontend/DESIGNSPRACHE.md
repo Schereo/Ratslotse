@@ -482,27 +482,41 @@ iOS-Schrift.
   eigene Form und ihre eigene Bewegung, sonst wird die Seite eine Wand gleicher
   Balken. Wo die Farbe wechselt, heißt sie das Themenfeld (§ 2); sonst ist
   alles Hafenblau. Pfeile zeigen die Richtung, sie werten nicht.
+  - **Unter dem Zeiger antwortet jede Grafik** (Tims Wunsch 22.12.2026,
+    `reading.tsx`): Sie bewegt sich, und sie sagt mehr als im Ruhezustand,
+    nämlich worum es ging. Kurve und Bänder zeigen eine kleine Karte an der
+    Stelle (`<ReadCard>`), Jahresspalten schreiben das Jahr in die Kopfzeile
+    der Grafik oder stellen die Uhr. Zeilen treten hervor, die übrigen zurück
+    (`gb-zeile`). Dasselbe geht mit Tippen und Pfeiltasten. Nichts verrutscht
+    dabei: Text, der wechselt, hat seinen Platz schon im Ruhezustand.
   - **Bühne** (`.hh-tafel` + `.trend-stage`) im Ton des gewählten Themas: je
     Thema eine Kachel mit Zahl, Pfeil und kleiner Kurve (auf dem Handy eine
     Scroll-Zeile), darunter das Thema groß mit Kurve je Halbjahr und den
     neuesten Punkten. Zahlen stehen an drei Stellen: heute, Vorjahr,
     Höchststand. Beim Wechsel biegt sich die Kurve in die neue.
   - **Jahresspalten** (`year-columns.tsx`): Jede Spalte ist über die ganze Höhe
-    anfassbar, eine ist gewählt, Pfeiltasten wechseln das Jahr. Ein neues Wort
-    lässt die Säulen stehen und schiebt sie auf die neue Höhe.
+    anfassbar, eine ist gewählt, Pfeiltasten wechseln das Jahr. Die Maus liest
+    im Vorbeifahren, ein Klick hält das Jahr fest. Ein neues Wort lässt die
+    Säulen stehen und schiebt sie auf die neue Höhe.
   - **Neue Wörter** abwechselnd über und unter einer Linie, die einmal
     durchläuft; schmal in zwei Spalten.
   - **Uneins:** je Themenfeld ein Balken vom Schnitt aller Beschlüsse zum
     eigenen Anteil, in Hafenblau, unter dem Schnitt blass. Gezeigt wird der
-    **Anteil** nicht einstimmiger Beschlüsse, nie, wer wie gestimmt hat.
+    **Anteil** nicht einstimmiger Beschlüsse, nie, wer wie gestimmt hat. Ein
+    Klick klappt die letzten drei davon auf.
   - **Debatten** als Sprechblasen, so breit wie die Zahl der Beiträge; die
     längste voll in Hafenblau, die übrigen im Tint. Vorher tippen drei Punkte.
+    **Das Thema steht als Überschrift über seiner Blase**, eine Linie trennt
+    die Debatten: Klein darunter war nicht zu erkennen, was wozu gehört. Unter
+    dem Zeiger zerfällt die Blase in einen Abschnitt je Person, ohne Namen.
     Keine Lautstärke-Welle: Protokolle kürzen Beiträge, ihre Länge sagt nichts.
   - **Sitzungsdauer:** Uhr für das gewählte Jahr, daneben Säulen in
     Hafenblau, je später, desto dunkler; der Strich ist die längste Sitzung.
   - **Was immer wiederkommt:** je Ort ein Band über die Jahre, geschichtet nach
     Themenfeld, höchstens drei plus „Übriges“. Jede Zeile hat ihre eigene
-    Skala, deshalb steht die Zahl am Ende.
+    Skala, deshalb steht die Zahl am Ende. Wer ein Jahr liest, sieht es in
+    allen Zeilen; die Legende hebt ein Themenfeld hervor. Die Zahl am Ende
+    zählt immer das, was gerade zu sehen ist.
 - **Zeitstrahl** (RG-03): 16-px-Rail, Punkte 10 ⌀, letzte Station = gefüllter
   Punkt mit Halo + primary/6-Box „AKTUELLER STAND".
 - **Zeitband** (Pläne der Stadt, `components/plans/time-band.tsx`): ein Plan

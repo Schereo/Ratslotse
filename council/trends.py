@@ -210,6 +210,26 @@ def short_title(title: str) -> str:
     return text or title
 
 
+def subject_key(short: str) -> str:
+    """The same matter under two dashes or in other capitals is one matter."""
+    return short.replace("–", "-").lower()
+
+
+def main_subjects(titles: Iterable[str], limit: int = 1) -> list[str]:
+    """What a pile of agenda titles is about: the subjects that stand there most
+    often, among equals the first. Without the items that only say "Anfragen
+    und Anregungen"."""
+    seen: Counter[str] = Counter()
+    written: dict[str, str] = {}
+    for title in titles:
+        if is_formal(title):
+            continue
+        short = short_title(title)
+        seen[subject_key(short)] += 1
+        written.setdefault(subject_key(short), short)
+    return [written[key] for key, _ in seen.most_common(limit)]
+
+
 # --- One word over twenty years ------------------------------------------------
 
 _FOLD = str.maketrans("äöüÄÖÜ", "aouAOU")

@@ -29194,8 +29194,21 @@ export interface components {
             item_number: string | null;
             /** Ksinr */
             ksinr: number;
+            /** Outcome */
+            outcome: string | null;
+            /** Per Speaker */
+            per_speaker: number[];
             /** Speakers */
             speakers: number;
+            /** Title */
+            title: string;
+        };
+        /** TrendDecision */
+        TrendDecision: {
+            /** Date */
+            date: string;
+            /** Decision Id */
+            decision_id: number;
             /** Title */
             title: string;
         };
@@ -29217,6 +29230,8 @@ export interface components {
             field: string;
             /** Label */
             label: string;
+            /** Latest */
+            latest: components["schemas"]["TrendDecision"][];
             /** Votes */
             votes: number;
         };
@@ -29256,6 +29271,10 @@ export interface components {
         TrendNewWord: {
             /** Field */
             field: string;
+            /** First Committee */
+            first_committee: string | null;
+            /** First Date */
+            first_date: string | null;
             /** Word */
             word: string;
             /** Year */
@@ -29266,6 +29285,8 @@ export interface components {
          * @description A place or project and what was decided or reported on it, year by year.
          */
         TrendSubject: {
+            /** Examples */
+            examples: (string | null)[];
             /** Layers */
             layers: components["schemas"]["TrendLayer"][];
             /** Name */
@@ -29296,6 +29317,8 @@ export interface components {
             label: string;
             /** Now */
             now: number;
+            /** Subjects */
+            subjects: string[][];
             /** Year Ago */
             year_ago: number;
         };
@@ -29314,8 +29337,12 @@ export interface components {
         TrendWord: {
             /** Agenda */
             agenda: number[];
+            /** Agenda Examples */
+            agenda_examples: (string | null)[];
             /** Debate */
             debate: number[];
+            /** Debate Examples */
+            debate_examples: (string | null)[];
             /** Field */
             field: string | null;
             /** First Year */
@@ -41389,4 +41416,4 @@ export interface operations {
     };
 }
 
-// vertrag-sha256: 013dc4623e08ed479806c42578ddb1ea51c141350ca25bea98936063e8b1ca9c
+// vertrag-sha256: acfc20b97d3af77178f139f559c9d0be2a5028ddda87f3dba359a478232ac2ed

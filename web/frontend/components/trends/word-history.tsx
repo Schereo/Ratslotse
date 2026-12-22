@@ -12,6 +12,7 @@ import { cn, formatDate } from "@/lib/utils";
 import type { ApiAntwort } from "@/lib/vertrag";
 import { fieldColour } from "./field-icon";
 import { ItemLink } from "./item-link";
+import { ReadCard, useSpot } from "./reading";
 import { YearColumns } from "./year-columns";
 import type { Overview } from "./view";
 
@@ -56,6 +57,7 @@ function Chart({ h, source, note }: { h: History; source: Source; note: string |
   const values = h[source];
   const subject = `${source}-${h.word}`;
   const [picked, setPicked] = useState({ subject, year: peak(values) });
+  const [over, setOver] = useState<number | null>(null);
   const [open, setOpen] = useState("");
   const [box, inView] = useImBild<HTMLDivElement>();
   if (values.every((n) => n === 0)) {
@@ -63,32 +65,35 @@ function Chart({ h, source, note }: { h: History; source: Source; note: string |
     return <p className="pt-6 text-quelle text-foreground">„{h.word}“ habe ich seit {h.first_year} {where} gefunden.</p>;
   }
   const year = picked.subject === subject ? picked.year : peak(values);
-  const n = values[year];
+  const shown = over ?? year;
+  const examples = source === "agenda" ? h.agenda_examples : h.debate_examples;
   const max = Math.max(FLOOR, ...values);
   const listed = open === subject;
   return (
     <div ref={box} className="pt-6">
       <div aria-live="polite">
         <p key={h.word} className="gb-einblenden font-display text-3xl font-bold leading-tight tracking-tight text-foreground [overflow-wrap:anywhere]">{h.word}</p>
-        <p className="mt-1 text-quelle text-foreground">{n === 0 ? "Nicht" : counted(n, source)} im Jahr {h.first_year + year}</p>
+        <p className="mt-1 text-quelle text-foreground">{values[shown] === 0 ? "Nicht" : counted(values[shown], source)} im Jahr {h.first_year + shown}</p>
+        {/* Always one line: the columns below must not move while the pointer passes over them. */}
+        <p className="min-h-5 truncate text-sm text-muted-foreground">{examples[shown] && `Zum Beispiel: ${examples[shown]}`}</p>
       </div>
-      {n > 0 && (
-        <button type="button" aria-expanded={listed} onClick={() => setOpen(listed ? "" : subject)} className="mt-0.5 min-h-6 text-sm font-medium text-primary hover:underline">
-          {listed ? "Liste schließen" : "Worum ging es?"}
-        </button>
-      )}
-      <YearColumns years={values.length} firstYear={h.first_year} selected={year} onSelect={(i) => setPicked({ subject, year: i })}
-        label={`${UNIT[source][1]} je Jahr`} name={(i) => `${h.first_year + i}: ${counted(values[i], source)}`} className="mt-1 h-52">
+      <button type="button" aria-expanded={listed} onClick={() => setOpen(listed ? "" : subject)}
+        className={cn("mt-0.5 min-h-6 text-sm font-medium text-primary hover:underline", values[year] === 0 && "invisible")}>
+        {listed ? "Liste schließen" : `Alle Punkte aus ${h.first_year + year}`}
+      </button>
+      <YearColumns years={values.length} firstYear={h.first_year} selected={year} onSelect={(i) => setPicked({ subject, year: i })} over={over} onOver={setOver}
+        label={`${UNIT[source][1]} je Jahr`} name={(i) => `${h.first_year + i}: ${counted(values[i], source)}${examples[i] ? `, zum Beispiel ${examples[i]}` : ""}`} className="mt-1 h-52">
         {(i, chosen) => (
           <span aria-hidden className="absolute inset-x-0 bottom-0 top-0 overflow-y-clip">
             {/* A full column pushed down as far as its year falls short of the peak. */}
             <span style={{ transform: `translateY(${values[i] > 0 ? (1 - Math.max(values[i] / max, 0.018)) * 100 : 101}%)`, "--from-y": "101%", animationDelay: `${i * 28}ms`, transitionDelay: `${i * 12}ms` } as CSSProperties}
               className={cn("absolute inset-x-0 bottom-0 top-8 transition-transform duration-buehne ease-out-strong", inView ? "gb-schub" : "opacity-0")}>
-              <span className={cn("absolute bottom-full mb-1 whitespace-nowrap tabular-nums",
-                chosen ? "font-display text-lg font-bold leading-none text-foreground" : "text-xs text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100",
-                i === 0 ? "left-0" : i === values.length - 1 ? "right-0" : "left-1/2 -translate-x-1/2")}>{values[i] || ""}</span>
-              <span className={cn("block h-full rounded-t-[4px] transition-colors duration-buehne",
-                chosen ? "bg-[hsl(var(--field))]" : "bg-[hsl(var(--field)/0.32)] group-hover:bg-[hsl(var(--field)/0.55)]")} />
+              {chosen && values[i] > 0 && (
+                <span className={cn("absolute bottom-full mb-1 whitespace-nowrap font-display text-lg font-bold leading-none tabular-nums text-foreground",
+                  i === 0 ? "left-0" : i === values.length - 1 ? "right-0" : "left-1/2 -translate-x-1/2")}>{values[i]}</span>
+              )}
+              <span className={cn("block h-full rounded-t-[4px] transition-colors duration-fluss",
+                chosen ? "bg-[hsl(var(--field))]" : i === year ? "bg-[hsl(var(--field)/0.6)]" : "bg-[hsl(var(--field)/0.32)]")} />
             </span>
           </span>
         )}
@@ -98,7 +103,7 @@ function Chart({ h, source, note }: { h: History; source: Source; note: string |
           {[h.forms.length > 0 && `Mitgezählt: ${h.forms.join(", ")}.`, note].filter(Boolean).join(" ")}
         </p>
       )}
-      <Aufklapp offen={listed && n > 0}>
+      <Aufklapp offen={listed && values[year] > 0}>
         <YearItems key={`${subject}-${year}`} word={h.word} source={source} year={h.first_year + year} />
       </Aufklapp>
     </div>
@@ -109,6 +114,8 @@ function Chart({ h, source, note }: { h: History; source: Source; note: string |
  *  stand above and below the line in turn, narrow in two columns. */
 function NewWords({ words, chosen, onChoose }: { words: Overview["new_words"]; chosen: string; onChoose: (word: string) => void }) {
   const [box, inView] = useImBild<HTMLOListElement>();
+  const { on, spot } = useSpot<number>();
+  const first = on === null ? null : words[on];
   return (
     <ol ref={box} className="relative mt-4 grid grid-cols-2 gap-x-4 gap-y-3 @2xl:grid-cols-4 @4xl:flex @4xl:h-32 @4xl:gap-0">
       <li aria-hidden className={cn("absolute inset-x-0 top-1/2 -mt-px hidden h-0.5 bg-border [animation-duration:1300ms] [animation-timing-function:linear] @4xl:block", inView ? "gb-balken-auf" : "opacity-0")} />
@@ -118,7 +125,7 @@ function NewWords({ words, chosen, onChoose }: { words: Overview["new_words"]; c
         // Each word when the line gets there.
         const turn = { animationDelay: `${(i / words.length) * 1300}ms` };
         return (
-          <li key={n.word} style={fieldColour(n.field)} className="group @4xl:relative @4xl:min-w-0 @4xl:flex-1">
+          <li key={n.word} {...spot(i)} style={fieldColour(n.field)} className="group @4xl:relative @4xl:min-w-0 @4xl:flex-1">
             <button type="button" aria-pressed={active} onClick={() => onChoose(n.word)} style={turn}
               className={cn("w-full border-l-[3px] py-0.5 pl-2.5 text-left transition-colors", inView ? "gb-einblenden" : "opacity-0",
                 "@4xl:absolute @4xl:w-40 @4xl:border-l-0 @4xl:px-0 @4xl:py-0",
@@ -131,12 +138,19 @@ function NewWords({ words, chosen, onChoose }: { words: Overview["new_words"]; c
             </button>
             <span aria-hidden className={cn("pointer-events-none absolute top-1/2 hidden h-4 w-4 -translate-y-1/2 @4xl:block",
               i === 0 ? "left-0" : i === words.length - 1 ? "right-0" : "left-1/2 -translate-x-1/2")}>
-              <span style={turn} className={cn("block h-full w-full rounded-full border-2 border-card bg-[hsl(var(--field))] transition-shadow",
+              <span style={turn} className={cn("block h-full w-full rounded-full border-2 border-card bg-[hsl(var(--field))] transition-[box-shadow,transform] duration-fluss ease-out-strong group-hover:scale-150",
                 inView ? "gb-tupfen" : "opacity-0", active && "ring-2 ring-[hsl(var(--field))]")} />
             </span>
           </li>
         );
       })}
+      {on !== null && first?.first_date && (
+        // On the other side of the line, so that the word stays readable.
+        <li aria-hidden className="pointer-events-none absolute inset-0 hidden @4xl:block">
+          <ReadCard x={on === 0 ? 0 : on === words.length - 1 ? 100 : ((on + 0.5) / words.length) * 100} top={50} below={on % 2 === 0}
+            head={`Zuerst am ${formatDate(first.first_date)}`} note={first.first_committee} />
+        </li>
+      )}
     </ol>
   );
 }
