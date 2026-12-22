@@ -8,19 +8,20 @@ import { reportUiEvent } from "@/lib/ui-events";
 import { cn, formatDate } from "@/lib/utils";
 import { FieldIcon, fieldColour } from "./field-icon";
 import { ItemLink } from "./item-link";
-import { MiniCurve, TopicCurve } from "./topic-curve";
+import { MiniCurve, sessions, TopicCurve } from "./topic-curve";
 import type { Overview } from "./view";
 
 type Topic = Overview["rising"][number];
 
-const sessions = (n: number) => (n === 1 ? "1 Sitzung" : `${n} Sitzungen`);
-
 function Tile({ t, up, at, chosen, onChoose }: { t: Topic; up: boolean; at: number; chosen: boolean; onChoose: () => void }) {
   const Arrow = up ? ArrowUp : ArrowDown;
+  // Under the pointer the small curve draws itself once more.
+  const [again, setAgain] = useState(0);
   return (
     // `relative`: the sr-only text would otherwise escape the scrolling row and widen the page.
-    <button type="button" aria-pressed={chosen} onClick={onChoose} style={{ ...fieldColour(t.field), animationDelay: `${at * 45}ms` }}
-      className={cn("gb-auf relative w-40 shrink-0 rounded-xl border bg-card px-3 py-2.5 text-left transition-[border-color,box-shadow] duration-fluss @2xl:w-auto",
+    <button type="button" aria-pressed={chosen} onClick={onChoose} onPointerEnter={(e) => { if (e.pointerType === "mouse") setAgain(again + 1); }}
+      style={{ ...fieldColour(t.field), animationDelay: `${at * 45}ms` }}
+      className={cn("gb-auf relative w-40 shrink-0 rounded-xl border bg-card px-3 py-2.5 text-left transition-[border-color,box-shadow,transform] duration-fluss ease-out-strong maus:hover:-translate-y-0.5 maus:hover:shadow-md @2xl:w-auto",
         chosen ? "border-[hsl(var(--field))] shadow-sm ring-1 ring-[hsl(var(--field))]" : "border-transparent hover:border-[hsl(var(--field)/0.45)]")}>
       <span className="block truncate text-sm font-semibold text-foreground">{t.label}</span>
       <span className="mt-1 flex items-end gap-3">
@@ -32,7 +33,7 @@ function Tile({ t, up, at, chosen, onChoose }: { t: Topic; up: boolean; at: numb
           </span>
           <span className="sr-only">{up ? "häufiger" : "seltener"} als sonst</span>
         </span>
-        <MiniCurve counts={t.counts} delay={at * 45} className="h-8 min-w-0 flex-1" />
+        <MiniCurve key={again} counts={t.counts} delay={again ? 0 : at * 45} className="h-8 min-w-0 flex-1" />
       </span>
     </button>
   );
@@ -67,7 +68,7 @@ export function Movements({ data }: { data: Overview }) {
           <p className="mt-1 text-quelle text-foreground">
             {sessions(t.now)} im letzten halben Jahr, {t.year_ago === 0 ? "im selben Halbjahr davor keine" : `ein Jahr davor ${t.year_ago}`}.
           </p>
-          <TopicCurve counts={t.counts} ends={data.curve_ends} className="mt-4 flex-1" />
+          <TopicCurve label={t.label} counts={t.counts} ends={data.curve_ends} subjects={t.subjects} className="mt-4 flex-1" />
         </div>
         <div key={t.label} className="gb-einblenden flex flex-col rounded-xl bg-card px-4 pb-4 pt-3">
           <h5 className="text-sm font-semibold text-foreground">Zuletzt auf der Tagesordnung</h5>

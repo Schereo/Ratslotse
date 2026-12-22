@@ -7274,6 +7274,8 @@ class TrendTopic(TypedDict):
     now: int
     #: The same six months a year earlier.
     year_ago: int
+    #: Per half-year of ``counts`` what stood there most often, up to two subjects.
+    subjects: list[list[str]]
     #: Newest first, each matter once.
     items: list[TrendItem]
 
@@ -7287,6 +7289,15 @@ class TrendNewWord(TypedDict):
     year: int
     word: str
     field: str
+    #: The session in which it came up first.
+    first_date: str | None
+    first_committee: str | None
+
+
+class TrendDecision(TypedDict):
+    decision_id: int
+    title: str
+    date: str
 
 
 class TrendField(TypedDict):
@@ -7295,20 +7306,23 @@ class TrendField(TypedDict):
     votes: int
     #: Votes that were not unanimous.
     divided: int
+    #: The newest of those.
+    latest: list[TrendDecision]
 
 
-class TrendVote(TypedDict):
-    decision_id: int
-    title: str
+class TrendVote(TrendDecision):
     no_votes: int
-    date: str
 
 
 class TrendDebate(TrendItem):
     contributions: int
     #: How many people they came from.
     speakers: int
+    #: Contributions per person, most first, without names.
+    per_speaker: list[int]
     field: str | None
+    #: As in ``council_decisions.outcome``; ``None`` where nothing is recorded.
+    outcome: str | None
 
 
 class TrendLayer(TypedDict):
@@ -7326,6 +7340,8 @@ class TrendSubject(TypedDict):
     years: int
     #: Most frequent field first, the rest last.
     layers: list[TrendLayer]
+    #: Per year one matter it was about, ``None`` for a year without any.
+    examples: list[str | None]
 
 
 class TrendLongestEvening(TypedDict):
@@ -7372,6 +7388,9 @@ class TrendWord(TypedDict):
     agenda: list[int]
     #: Contributions per year that hold it, from the minutes.
     debate: list[int]
+    #: Per year one matter behind the number: what stood there most often.
+    agenda_examples: list[str | None]
+    debate_examples: list[str | None]
     #: Other forms that were counted, most frequent first.
     forms: list[str]
     #: Day of the latest session with minutes.
