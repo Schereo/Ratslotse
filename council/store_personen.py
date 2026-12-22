@@ -137,6 +137,33 @@ class PersonenMixin(StoreBasis):
         ).fetchall()
         return [dict(r) for r in rows]
 
+    def salutations(self, names: list[str], minutes: int = 30) -> dict[str, tuple[str, str | None]]:
+        """``name → ("Herr" | "Frau", office | None)`` as the attendance lists of
+        the latest council minutes print it ("Frau Erste Stadträtin Dr. Julia
+        Figura"). Whoever no list names is missing — never guessed from a first
+        name. Needed because two council members share a surname and the chair
+        only says "Herr Bernhardt" (``council/live_floor.py``)."""
+        from council import live as live_mod
+
+        rows = self._conn.execute(
+            """SELECT p.ksinr, s.committee FROM council_protocols p
+               JOIN council_sessions s ON s.ksinr = p.ksinr
+               WHERE p.raw_text IS NOT NULL ORDER BY s.session_date DESC, p.ksinr DESC""").fetchall()
+        out: dict[str, tuple[str, str | None]] = {}
+        for row in [r for r in rows if live_mod.is_council(r["committee"])][:minutes]:
+            missing = [n for n in names if n not in out]
+            if not missing:
+                break
+            text = self._conn.execute(
+                "SELECT raw_text FROM council_protocols WHERE ksinr = ?", (row["ksinr"],)).fetchone()[0]
+            for name in missing:
+                m = re.search(
+                    r"\b(Herr|Frau)\s+((?:Erste[r]?\s+)?(?:(?:Ober)?[Bb]ürgermeister(?:in)?|Stadt(?:rat|rätin|baurat|baurätin))\s+)?"
+                    + r"\s+".join(re.escape(w) for w in name.split()) + r"\b", text)
+                if m:
+                    out[name] = (m[1], " ".join(m[2].split()) if m[2] else None)
+        return out
+
     def get_attendance(self, ksinr: int) -> list[dict]:
         rows = self._conn.execute(
             "SELECT name, party, role, note FROM council_attendance WHERE ksinr = ? ORDER BY id", (ksinr,)

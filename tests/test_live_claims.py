@@ -16,6 +16,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app.main import app  # noqa: E402
 from council import claim_check, item_brief, live_claims  # noqa: E402
+from council.live_floor import Passage  # noqa: E402
 from council.store import CouncilStore  # noqa: E402
 from kern import llm  # noqa: E402
 from kern.store import Store  # noqa: E402
@@ -23,6 +24,10 @@ from kern.store import Store  # noqa: E402
 RATSLOTSE_DB = os.environ["RATSLOTSE_DB"]
 COUNCIL_DB = os.environ["COUNCIL_DB"]
 SCHEMA_SNAPSHOT = ROOT / "tests" / "schema_staende" / "dev-council.sql"
+
+
+def _passages(segments):
+    return [Passage(t, body) for t, body in segments]
 
 
 # --------------------------------------------------- Migration & deduplication
@@ -70,10 +75,10 @@ def test_migration_creates_table_and_refuses_duplicate_quote(tmp_path):
             "verdict_ms": 2100,
             "model": "test-model",
         }
-        assert store.add_live_claim(4712, row) is True
+        assert store.add_live_claim(4712, row)
         # Same quote with changed whitespace/casing must be refused.
         dup = {**row, "at_seconds": 150, "quote": "  die   gebühr steigt auf 100,20 euro. "}
-        assert store.add_live_claim(4712, dup) is False
+        assert store.add_live_claim(4712, dup) is None
 
         stored = store.live_claims(4712)
         assert len(stored) == 1
@@ -206,8 +211,8 @@ def test_claim_watch_cost_limit_stops_model_calls(tmp_path, monkeypatch):
     monkeypatch.setattr(claim_check, "detect", fake_detect)
 
     watch = live_claims.ClaimWatch(db_path, 4712, max_usd=0.5)
-    watch.on_window(0, 30, [(5.0, "Die Gebühr für die 60-Liter-Tonne beträgt künftig 100 Euro im Jahr.")], "8.2", "A", "SPD")
-    watch.on_window(30, 60, [(35.0, "Die Gebühr für die 60-Liter-Tonne steigt um mehr als 20 Prozent.")], "8.2", "A", "SPD")
+    watch.on_window(0, 30, _passages([(5.0, "Die Gebühr für die 60-Liter-Tonne beträgt künftig 100 Euro im Jahr.")]), "8.2")
+    watch.on_window(30, 60, _passages([(35.0, "Die Gebühr für die 60-Liter-Tonne steigt um mehr als 20 Prozent.")]), "8.2")
     watch.close(timeout=10)
 
     assert detect_calls == 1
@@ -242,8 +247,8 @@ def test_claim_watch_survives_raising_detect(tmp_path, monkeypatch):
     monkeypatch.setattr(claim_check, "check", fake_check)
 
     watch = live_claims.ClaimWatch(db_path, 4712, max_usd=10.0)
-    watch.on_window(0, 30, [(5.0, "Die Kosten für die Tonne liegen im nächsten Jahr bei 100 Euro.")], "8.2", "A", "SPD")
-    watch.on_window(30, 60, [(35.0, "Der jährliche Beitrag für den Haushalt beträgt 75 Euro im Jahr.")], "8.2", "A", "SPD")
+    watch.on_window(0, 30, _passages([(5.0, "Die Kosten für die Tonne liegen im nächsten Jahr bei 100 Euro.")]), "8.2")
+    watch.on_window(30, 60, _passages([(35.0, "Der jährliche Beitrag für den Haushalt beträgt 75 Euro im Jahr.")]), "8.2")
     watch.close(timeout=10)
 
     assert watch.stats["errors"] == 1
@@ -281,8 +286,8 @@ def test_claim_watch_skips_duplicate_quote_before_check(tmp_path, monkeypatch):
     monkeypatch.setattr(claim_check, "check", fake_check)
 
     watch = live_claims.ClaimWatch(db_path, 4712, max_usd=10.0)
-    watch.on_window(0, 30, [(5.0, "Die Grundgebühr für alle Haushalte steigt im Jahr 2027 auf 75 Euro.")], "8.2", "A", "SPD")
-    watch.on_window(30, 60, [(35.0, "Die Grundgebühr für alle Haushalte steigt im Jahr 2027 auf 75 Euro.")], "8.2", "A", "SPD")
+    watch.on_window(0, 30, _passages([(5.0, "Die Grundgebühr für alle Haushalte steigt im Jahr 2027 auf 75 Euro.")]), "8.2")
+    watch.on_window(30, 60, _passages([(35.0, "Die Grundgebühr für alle Haushalte steigt im Jahr 2027 auf 75 Euro.")]), "8.2")
     watch.close(timeout=10)
 
     assert check_calls == 1
@@ -306,35 +311,14 @@ def test_claim_watch_gate_failure_falls_back_to_is_candidate(tmp_path, monkeypat
 
     watch = live_claims.ClaimWatch(db_path, 4712, max_usd=10.0)
     # >= 40 chars without any number or keyword signal → dropped by fallback
-    watch.on_window(0, 30, [(5.0, "Vielen Dank für die gute Zusammenarbeit in diesem Ausschuss heute Abend.")], "8.2", "A", "SPD")
+    watch.on_window(0, 30, _passages([(5.0, "Vielen Dank für die gute Zusammenarbeit in diesem Ausschuss heute Abend.")]), "8.2")
     # >= 40 chars with a number → passes fallback
-    watch.on_window(30, 60, [(35.0, "Die Grundgebühr für alle Haushalte steigt im Jahr 2027 auf 75 Euro.")], "8.2", "A", "SPD")
+    watch.on_window(30, 60, _passages([(35.0, "Die Grundgebühr für alle Haushalte steigt im Jahr 2027 auf 75 Euro.")]), "8.2")
     watch.close(timeout=10)
 
     assert watch.stats["gate_dropped"] == 1
     assert len(detected_texts) == 1
     assert "75 Euro" in detected_texts[0]
-
-
-@pytest.mark.parametrize(
-    ("args", "expected"),
-    [
-        # Same item and speaker across window → keep all.
-        (("8.2", "8.2", "Anna", "Anna", "SPD", "SPD"), ("8.2", "Anna", "SPD")),
-        # Item changed inside window → keep item before, drop changed speaker.
-        (("8.2", "8.3", "Anna", "Ben", "SPD", "CDU"), ("8.2", None, None)),
-        # Item changed with no item before → use new item, drop speaker change.
-        ((None, "8.1", None, "Anna", None, "SPD"), ("8.1", None, None)),
-        # Floor changed from None → speaker inside same item → omit speaker.
-        (("8.2", "8.2", None, "Anna", None, "SPD"), ("8.2", None, None)),
-        # Floor changed from speaker A → speaker B inside same item → omit speaker.
-        (("8.2", "8.2", "Anna", "Ben", "SPD", "CDU"), ("8.2", None, None)),
-        # Floor ended (speaker → None) inside same item → omit speaker.
-        (("8.2", "8.2", "Anna", None, "SPD", None), ("8.2", None, None)),
-    ],
-)
-def test_window_attribution_never_names_wrong_person(args, expected):
-    assert live_claims.window_attribution(*args) == expected
 
 
 def test_falsify_exact_once_and_scoring():
@@ -370,66 +354,33 @@ def test_falsify_exact_once_and_scoring():
     assert res["unexpected_differs"][0]["statement"] == "s2"
 
 
-def test_floor_tracker_real_4715_cases_and_opening_thanks():
-    """Real session 4715 cases (Ellberg → Nzume, Drügemöller → Volt) plus opening thanks."""
-    floor = live_claims.FloorTracker()
+def test_claims_are_renamed_when_the_thanks_correct_the_speaker(tmp_path, monkeypatch):
+    """21.12.2026: "Bitte schön, Herr Bernhardt" was heard, Nicolai Beerheide spoke."""
+    from council.live_floor import ChairFloor, Person  # noqa: PLC0415
 
-    # 1. Ellberg announced at t=5589 (19:57:12); opening signs within 30 s must not clear him.
-    w1 = [
-        (5589.0, "Ja, besten Dank. Jetzt hat sich Herr Ellberg gemeldet. Bitte schön, Herr Ellberg."),
-        (5596.0, "Danach kommt Frau Nzume."),
-        (5602.0, "Sehr geehrter Herr Oberbürgermeister, Herr Ratsvorsitzender, liebe Kolleginnen."),
-        (5624.0, "In Variante 1 soll der Preis um 25 Cent steigen und in Variante 2 geht es um 10 Cent."),
-    ]
-    floor.begin_window("Bernhard Ellberg", "SPD", 5589.0, 5589.0)
-    assert floor.attribute_quote(w1, "um 25 Cent steigen") == ("Bernhard Ellberg", "SPD")
-    floor.end_window(w1)
+    db_path = tmp_path / "council.sqlite"
+    CouncilStore(db_path).close()
+    monkeypatch.setattr(item_brief, "build_session", lambda *a, **k: {})
+    monkeypatch.setattr(claim_check, "gate", lambda *a, **k: 0.9)
+    monkeypatch.setattr(claim_check, "detect", lambda text, **k: [
+        {"quote": "Der Zuschuss steigt auf 40 Millionen Euro", "statement": "s", "kind": "number"}
+    ] if "40 Millionen" in text else [])
+    monkeypatch.setattr(claim_check, "check", lambda *a, **k: {"verdict": "not_found"})
+    floor = ChairFloor([Person("Kurt Bernhardt", "Bündnis 90/Die Grünen", "Herr", chair=True),
+                        Person("Lidia Bernhardt", "AfD", "Frau"),
+                        Person("Nicolai Beerheide", "Bündnis 90/Die Grünen", "Herr")])
+    watch = live_claims.ClaimWatch(db_path, 4715)
+    watch.on_window(0, 60, floor.feed([
+        (0.0, "Gibt es dort Redebedarf? Bitte schön, Herr Bernhardt."),
+        (50.0, "Der Zuschuss steigt auf 40 Millionen Euro, das ist uns zu viel."),
+    ]), "8.8")
+    watch.on_window(60, 160, floor.feed([(150.0, "Besten Dank, Herr Beerheide.")]), "8.8")
+    watch.close(timeout=10)
 
-    # Quote BEFORE closing thanks keeps Ellberg; closing thanks clears him for later quotes/windows.
-    w2 = [
-        (5728.0, "Die Stadt subventioniert die Mittagsverpflegung bereits heute mit rund 50 Cent pro Essen."),
-        (5742.0, "Setzen Sie heute ein Zeichen und stimmen Sie gegen eine Erhöhung. Herzlichen Dank."),
-        (5753.0, "Vielen Dank."),
-        (5755.0, "Tumme bitte. Und danach wäre dann Frau Boldt dran."),
-    ]
-    floor.begin_window("Bernhard Ellberg", "SPD", 5589.0, 5728.0)
-    assert floor.attribute_quote(w2, "rund 50 Cent pro Essen") == ("Bernhard Ellberg", "SPD")
-    floor.end_window(w2)
-
-    # Next window: tracker still carries "Bernhard Ellberg" (same announced_at=5589),
-    # but the floor was cleared — Nzume's claim must NOT be attributed to Ellberg.
-    w3 = [
-        (5772.0, "Wir, Bündnis 90 Grünen, werden der vorgeschlagenen Erhöhung zustimmen."),
-        (5789.0, "Eine Erhöhung um 10 Prozent ist eine moderate Erhöhung."),
-    ]
-    floor.begin_window("Bernhard Ellberg", "SPD", 5589.0, 5772.0)
-    assert floor.attribute_quote(w3, "Eine Erhöhung um 10 Prozent") == (None, None)
-    floor.end_window(w3)
-
-    # 2. TOP 11.1: Drügemöller announced at t=9272; Volt speaker after "Danke." / "Bitte schön." /
-    # "Sehr geehrter Herr Vorsitzender" inside the same window must NOT be attributed to Drügemöller.
-    w_11_1 = [
-        (9626.0, "Danke."),
-        (9629.0, "Vielen Dank."),
-        (9633.0, "Bitte schön."),
-        (9642.0, "Sehr geehrter Herr Vorsitzender, liebe Kolleginnen, wir von Volt werden zustimmen."),
-        (9658.0, "Vorher war es 1 Euro, jetzt geht es aufs 4 Euro."),
-    ]
-    floor.begin_window("Ruth Regina Drügemöller", "Bündnis 90/Die Grünen", 9272.0, 9626.0)
-    assert floor.attribute_quote(w_11_1, "Vorher war es 1 Euro, jetzt geht es aufs 4 Euro.") == (None, None)
-    floor.end_window(w_11_1)
-
-    # 3. Speaker who opens with "Vielen Dank, Herr Vorsitzender" within 30 s keeps their name.
-    w_open = [
-        (100.0, "Bitte schön, Frau Beispiel."),
-        (106.0, "Vielen Dank, Herr Vorsitzender. Ich komme direkt zur Vorlage."),
-    ]
-    floor.begin_window("Anna Beispiel", "CDU", 100.0, 100.0)
-    floor.end_window(w_open)
-
-    w_body = [
-        (145.0, "Die Kosten liegen laut Vorlage bei 2,4 Millionen Euro."),
-    ]
-    floor.begin_window("Anna Beispiel", "CDU", 100.0, 145.0)
-    assert floor.attribute_quote(w_body, "bei 2,4 Millionen Euro") == ("Anna Beispiel", "CDU")
-    floor.end_window(w_body)
+    store = CouncilStore(db_path)
+    try:
+        claim = store.live_claims(4715)[0]
+    finally:
+        store.close()
+    assert (claim["speaker"], claim["party"], claim["at_seconds"]) == (
+        "Nicolai Beerheide", "Bündnis 90/Die Grünen", 50)

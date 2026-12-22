@@ -411,11 +411,35 @@ Karte, die Verfolgung kostete 1,06 $ für die ganze Sitzung. Die Grenze ist
 die Zeitauflösung: Formalien, die im Block in einer Minute durchlaufen,
 erscheinen nicht einzeln. Die Karte sagt dann „TOP 9.4–9.8“.
 
-Wer spricht, liest das Modell nicht aus der Stimme, sondern aus der Ansage
-der Sitzungsleitung („Herr Ellberg, dann Herr Paul“). Ohne Verzeichnis riet es
-die Fraktion in rund 30 % der Fälle falsch; mit der Anwesenheitsliste der
-vorigen Ratssitzung und einem unscharfen Abgleich der Nachnamen stehen Name
-und Fraktion.
+Wer spricht, liest `council/live_floor.py` ohne Modell aus den festen
+Formeln der Sitzungsleitung. Der Aufruf („jetzt wäre Herr Peusch dran“) setzt
+den Namen, der Dank danach („Besten Dank, Herr Peusch“) bestätigt oder
+berichtigt ihn, auch rückwirkend für schon geprüfte Aussagen. Widersprechen
+sich beide, steht kein Name da. „Herr“ und „Frau“ müssen zur Person passen;
+die Anrede kommt aus den Anwesenheitslisten der Protokolle. Verhörte Namen
+findet ein Abgleich nach Schreibweise und Klang („Barg“ für Baak).
+Einwohnerinnen und Einwohner nennt die Karte nie.
+
+Gemessen an drei Sitzungen mit von Hand notierten Rednern, gewichtet nach
+Redezeit (`eval/run_live_speakers.py`, ohne Modellaufruf):
+
+| Sitzung | Modell allein, richtig / falsch | Formeln, richtig / falsch |
+|---|---|---|
+| 21.12.2026 | 59 / 11 % | 92 / 1,5 % |
+| 30.11.2026 | 52 / 11 % | 100 / 0 % |
+| 02.11.2026 | 48 / 7 % | 85 / 0 % |
+
+Die Regeln entstanden an den ersten beiden Sitzungen. Die dritte lag beim
+ersten Versuch bei 74 / 8 %, bevor auch ihre Fehler behoben waren.
+Gesichter oder Stimmen erkennt Ratslotse nicht: Das wären biometrische Daten,
+und am selben Pult stehen Einwohnerinnen und Einwohner.
+
+**Wortliste der Spracherkennung.** Gladia bekommt die Nachnamen des
+Verzeichnisses mit (`council/stream_stt.py::vocabulary`), mehr nicht. Jeder
+Eintrag zieht auch ähnlich Klingendes an sich: Mit Wendungen in der Liste
+stand „der VfB Für Oldenburg“ im Transkript, mit dem Namen Rohr
+„400.000 Rohr“ statt Euro. Namen, die wie Alltagssprache klingen, stehen
+deshalb in `MAGNET_NAMES` und fehlen in der Liste.
 
 **Nur eine Ratssitzung wird verfolgt.** Am 28.09.2026 fiel die Übertragung
 aus, der Sender zeigte sechs Stunden Ersatzprogramm, und der Tracker machte
@@ -522,8 +546,8 @@ erfasstes Ergebnis). Die Überschrift fällt auf die Stichwörter der ersten
 beiden Punkte zurück, wenn sie eine Zahl oder einen Beschluss nennt, den die
 gewählten Texte nicht haben.
 
-Die Spracherkennung läuft mit einem Wortschatz aus Namen und Fraktionen und
-setzt sie an falsche Stellen („2,73 Rohr im Monat“ für Euro). Beide Prompts
+Die Spracherkennung läuft mit einer Namensliste und setzt Namen mitunter an
+falsche Stellen („2,73 Rohr im Monat“ für Euro). Beide Prompts
 nennen das Muster. Wer gewählt, benannt oder bestätigt wird, steht deshalb nie
 mit Namen im Text: Solche Namen fallen nur einmal, und in der Sitzung vom
 30.11.2026 stand an genau so einer Stelle ein Ratsmitglied einer anderen
@@ -581,23 +605,37 @@ Hintergrund-Faden `council/live_claims.py::ClaimWatch`, angestoßen aus
    samt Dokument-Kennung und wörtlichen Belegstellen.
 4. **Zweitprüfung (`live_claim_confirm`):** Nur ein `differs` fragt ein
    zweites Modell einer anderen Familie (`COUNCIL_CLAIM_CONFIRM_MODEL`,
-   Denkaufwand `COUNCIL_CLAIM_CONFIRM_EFFORT`) zusammen mit Dokumenttitel und
-   Tabellenkopf über der Fundstelle vier getrennte Ja/Nein-Fragen
+   Denkaufwand `COUNCIL_CLAIM_CONFIRM_EFFORT`) vier getrennte Ja/Nein-Fragen
    (`satz_vollstaendig`, `gleicher_gegenstand`, `gleicher_bezug`,
-   `werte_verschieden`). Nur wenn alle vier bejaht werden, überlebt `differs`.
+   `werte_verschieden`). Es sieht dazu Dokumenttitel, Tabellenkopf und den
+   Text um die Fundstelle, denn das Jahr steht oft zwei Sätze davor. Drei
+   Stimmen parallel; nur mit Mehrheit überlebt `differs`.
 
 **Schutz gegen falsche Korrekturen.** Kein Urteil überlebt ungeprüft:
 
 - In der Erkennung fliegen Aussagen ohne wörtliches Zitat im Fenster oder mit
   `complete: false` raus.
 - Jede Belegstelle muss im genannten Dokument stehen (wörtlich, unscharf oder
-  als Tabellenzellen in einer Zeile); fehlt sie komplett, wird das Urteil zu
-  `not_found` (`guard="quote"`).
+  als Tabellenzellen in einer Zeile). Steht sie vollständig in einem anderen
+  Dokument der Mappe, gilt dieses als Quelle, nie aber die
+  Vorjahresfassung. Fehlt sie überall, wird das Urteil zu `not_found`
+  (`guard="quote"`).
 - Bei numerischen Aussagen prüft ein mechanischer Zahlenabgleich über die
   gefundenen Belegstellen (inklusive Spannen und „über/unter“-Schranken), ob
   die Zahlen tatsächlich passen oder abweichen.
-- Schlägt die Zweitprüfung bei `differs` fehl oder verneint dieselbe Größe,
-  fällt das Urteil auf `not_found` (`guard="not_same_fact"`).
+- Verneint die Zweitprüfung bei `differs` dieselbe Größe, fällt das Urteil auf
+  `not_found` (`guard="not_same_fact"`). Antwortet sie gar nicht, heißt die
+  Sperre `confirm_failed` und steht als Warnung im Log.
+
+Ein zweiter Anlauf der Prüfung folgt nur, wenn die Belegstelle nirgends steht
+oder eine Zahl als „nicht belegt“ durchfällt. Beides wechselt von Lauf zu Lauf.
+
+**Treffsicherheit** (22.12.2026). Zehn Aussagen mit eingebautem Fehler, fünf
+Läufe: 49 von 50 erkannt. Acht verfälschte Zahlen in einer echten Debatte: 6
+gefunden. In rund zweieinhalb Stunden unveränderter Debatte meldete der
+Faktencheck drei Abweichungen: eine zu Recht („Erhöhung um 10 Prozent“, in der
+Vorlage stehen 10 Cent, also 2,2 %) und zwei Fehlalarme. Deshalb bleibt er
+intern.
 
 **Kostengrenze und Entkopplung.** `ClaimWatch` arbeitet in einem eigenen
 Daemon-Faden mit eigener Datenbankverbindung und einer Warteschlange von
@@ -618,4 +656,7 @@ in `eval/cases_live_claims.json`:
 ```bash
 python eval/run_live_claims.py data/transkripte/rat-2026-11-30-4712.txt --dry
 python eval/run_live_claims.py data/transkripte/rat-2026-11-30-4712.txt --from 19:44 --to 20:05 --through-watch
+python eval/run_live_claims.py --planted     # zehn Aussagen mit eingebautem Fehler
+python eval/run_live_claims.py --confirm     # die Zweitprüfung an markierten Paaren
+python eval/run_live_speakers.py             # wer hatte das Wort
 ```

@@ -311,16 +311,16 @@ class WortbeitraegeMixin(StoreBasis):
     _LIVE_CLAIM_REVIEWS = (None, "ok", "false_alarm")
     _LIVE_CLAIM_SOURCE_KEYS = ("document_id", "label", "url", "page", "quote", "scope")
 
-    def add_live_claim(self, ksinr: int, row: dict) -> bool:
+    def add_live_claim(self, ksinr: int, row: dict) -> int | None:
         """Store one checked live claim for ``ksinr``.
 
-        Returns ``False`` when a claim with the same normalised ``quote_key``
-        already exists for this session.
+        Returns its id, or ``None`` when a claim with the same normalised
+        ``quote_key`` already exists for this session.
         """
         quote = str(row.get("quote") or "").strip()
         quote_key = live_claim_quote_key(quote)
         if not quote_key:
-            return False
+            return None
         raw_source = row.get("source")
         source_json: str | None = None
         if isinstance(raw_source, dict):
@@ -355,7 +355,14 @@ class WortbeitraegeMixin(StoreBasis):
                     str(row.get("created_at") or now),
                 ),
             )
-        return cur.rowcount > 0
+        return int(cur.lastrowid) if cur.rowcount > 0 and cur.lastrowid else None
+
+    def set_live_claim_speaker(self, claim_id: int, speaker: str | None, party: str | None) -> None:
+        """Rename a stored claim after the chair's thanks corrected who spoke."""
+        with self.transaktion():
+            self._conn.execute(
+                "UPDATE council_live_claims SET speaker = ?, party = ? WHERE id = ?",
+                (speaker or None, party or None, int(claim_id)))
 
     def live_claims(self, ksinr: int) -> list[dict]:
         """Return all checked live claims of ``ksinr``, newest first, with ``source`` decoded."""

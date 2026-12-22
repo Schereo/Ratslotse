@@ -72,6 +72,7 @@ import re
 import threading
 from datetime import datetime, timedelta
 
+from council import live_floor
 from council.videos import strip_prefix
 from kern import llm
 
@@ -359,8 +360,16 @@ class LiveTracker:
         self._agenda_text = agenda_text(self.agenda)
         self._roster_text = roster_text(self.people)
         self.state: dict = {"top": None, "speaker": None, "party": None}
-        #: Recording second when ``state["speaker"]`` was announced (for ClaimWatch floor tracking).
-        self.speaker_since: float | None = None
+        #: Who has the floor, read from the chair's own words. As soon as it has
+        #: understood one call it decides the speaker; the model's answer mixed up
+        #: "now", "next" and "thank you" (``council/live_floor.py``).
+        self.floor: live_floor.ChairFloor | None = None
+        try:
+            self.floor = live_floor.ChairFloor(live_floor.directory(store, self.people))
+        except Exception:  # noqa: BLE001 — without it the model names the speaker as before
+            log.exception("Session %s: the floor is not followed", ksinr)
+        #: Speaker as last written to ``council_live_events``, per turn since its start.
+        self._floor_written: dict[float, str | None] = {}
         self.since: datetime = self.started_at
         self.segments: list[tuple[float, str]] = []
         self.updates = 0
@@ -417,6 +426,7 @@ class LiveTracker:
         beliebiger Länge — auch ein kurzes, wenn gerade ein Punkt aufgerufen
         oder das Wort erteilt wurde."""
         self.segments.extend(segments)
+        passages = self._follow_floor(segments)
         window = [s for s in self.segments if t_from - OVERLAP_SECONDS <= s[0] < t_to]
         if not window:
             self._watch_agenda(t_from, t_to, segments, closing, "unklar")
@@ -432,43 +442,30 @@ class LiveTracker:
             # soll trotzdem ankommen.
             self._watch_agenda(t_from, t_to, segments, closing, "unklar")
             raise
-        before_state = dict(self.state)
-        before_speaker_since = self.speaker_since
+        before_top = self.state.get("top")
         self.apply(res, int(t_from), int(t_to), closing, window_text=text)
         self._watch_agenda(t_from, t_to, segments, closing, res.get("broadcast"))
-        self._watch_claims(t_from, t_to, segments, before_state, before_speaker_since)
+        self._watch_claims(t_from, t_to, passages, before_top)
 
-    def _watch_claims(
-        self,
-        t_from: float,
-        t_to: float,
-        segments: list[tuple[float, str]],
-        before_state: dict,
-        before_speaker_since: float | None = None,
-    ) -> None:
+    def _follow_floor(self, segments: list[tuple[float, str]]) -> list[live_floor.Passage]:
+        if self.floor is not None:
+            try:
+                return self.floor.feed(segments)
+            except Exception:  # noqa: BLE001 — a name is an addition, the session is not
+                log.exception("Session %s: the floor is no longer followed", self.ksinr)
+                self.floor = None
+        return [live_floor.Passage(float(t), body) for t, body in segments]
+
+    def _watch_claims(self, t_from: float, t_to: float, passages: list[live_floor.Passage],
+                      before_top: str | None) -> None:
         if self.claim_watch is None or not self.on_air:
             return
-        from council.live_claims import window_attribution  # noqa: PLC0415
-        item, speaker, party = window_attribution(
-            before_state.get("top"),
-            self.state.get("top"),
-            before_state.get("speaker"),
-            self.state.get("speaker"),
-            before_state.get("party"),
-            self.state.get("party"),
-        )
+        # A window in which the item changes still belongs to the item before.
+        item = before_top or self.state.get("top")
         if not item:
             return
         try:
-            self.claim_watch.on_window(
-                t_from,
-                t_to,
-                segments,
-                item,
-                speaker,
-                party,
-                speaker_since=before_speaker_since if speaker else None,
-            )
+            self.claim_watch.on_window(t_from, t_to, passages, item)
         except Exception:  # noqa: BLE001 — addition to an addition
             log.exception("Session %s: live fact check failed for window %.0f–%.0f s",
                           self.ksinr, t_from, t_to)
@@ -543,19 +540,11 @@ class LiveTracker:
             speaker = None
             party = (res.get("party") if res.get("party") == "Verwaltung"
                      and broadcast != "anderes" else None)
-        prev_speaker = self.state.get("speaker")
+        if self.floor is not None and self.floor.heard and broadcast != "anderes":
+            turn = self.floor.current
+            speaker, party = turn.speaker, turn.party
+            events = [e for e in events if e["kind"] != "speaker"] + self._floor_events(self.floor)
         self.state = {"top": top, "speaker": speaker, "party": party}
-        if speaker is None:
-            self.speaker_since = None
-        else:
-            spk_ev = next(
-                (e for e in reversed(events) if e["kind"] == "speaker" and e.get("speaker") == speaker),
-                None,
-            )
-            if speaker != prev_speaker:
-                self.speaker_since = float(spk_ev["at_seconds"]) if spk_ev is not None else float(t_from)
-            elif spk_ev is not None:
-                self.speaker_since = float(spk_ev["at_seconds"])
 
         self._update_air(top_changed and top is not None)
         if not self.on_air:
@@ -645,6 +634,19 @@ class LiveTracker:
         self.store.save_live_state(self.ksinr, row, self.model)
 
     # ---------------------------------------------------------- Ereignisse
+
+    def _floor_events(self, floor: live_floor.ChairFloor) -> list[dict]:
+        """Speaker events for turns that are new or got another name since the last window."""
+        out: list[dict] = []
+        for turn in floor.turns[-8:]:
+            written = self._floor_written.get(turn.since)
+            if turn.kind == "chair" or turn.speaker == written:
+                continue
+            self._floor_written[turn.since] = turn.speaker
+            out.append({"at_seconds": int(turn.since), "kind": "speaker", "item_number": None,
+                        "speaker": turn.speaker, "party": turn.party,
+                        "evidence": turn.evidence[:120] or None})
+        return out
 
     def _events(self, res: dict, t_from: int, window_text: str = "") -> list[dict]:
         """Die Wechsel der Antwort — nur belegte: Ein TOP- oder
